@@ -1,0 +1,20 @@
+{
+ "mode": "retire",
+ "host": "192.168.1.124",
+ "time": "2026-12-20 02:40:14",
+ "loaded_by_before": [],
+ "original": {
+  "md5": "b453996bc7985e7d1a8b48831daa7a7d",
+  "size_or_error": 1105408
+ },
+ "copy": {
+  "md5": "b453996bc7985e7d1a8b48831daa7a7d",
+  "size_or_error": 1105408
+ },
+ "after": {
+  "original_md5": null,
+  "original_read": "Cannot open file: error 2",
+  "kept_md5": "b453996bc7985e7d1a8b48831daa7a7d"
+ },
+ "ok": true
+}

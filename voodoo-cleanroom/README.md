@@ -95,6 +95,10 @@ AmigaMerlin binary is in any game's path on `.124`:
   AmigaMerlin's copies beside two games (Carmageddon 2's three, Unreal Gold's `3DfxSpl2.dll`).
   Since 2026-12-19 those ship only as `<name>.game` and the launchers delete a live copy, so
   every Glide game shows ours (`scripts/fleet/stage-fleetres.py` `splash_inert`).
+  **AmigaMerlin's Glide 2 splash, system32 `3dfxSpl2.dll`, is retired since 2026-12-20** (kept as
+  `3dfxSpl2_am31.dll`). Nothing loaded it. After a clean boot, UT 436, Unreal Gold, Deus Ex and
+  Carmageddon 2 ran from their launchers with no AmigaMerlin DLL in their module lists
+  (`vcr-kmd/evidence/perf_1219/am_cleanup/`).
 - **The rest is not loaded by our stack:** AmigaMerlin's ICD, its Glide 3 and its display
   driver are still installed but unused.
 - **Plan:** the full inventory, the order of removal (one class of file per clean boot) and the

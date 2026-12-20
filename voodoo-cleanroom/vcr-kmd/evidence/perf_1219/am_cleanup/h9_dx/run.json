@@ -1,0 +1,196 @@
+{
+ "label": "h9_dx",
+ "timeline": [
+  {
+   "t": 5,
+   "running": true,
+   "fg": "",
+   "windows": []
+  },
+  {
+   "t": 10,
+   "running": true,
+   "fg": "Deus Ex",
+   "windows": [
+    "Deus Ex"
+   ]
+  },
+  {
+   "t": 15,
+   "running": true,
+   "fg": "Deus Ex",
+   "windows": [
+    "Deus Ex"
+   ]
+  },
+  {
+   "t": 20,
+   "running": true,
+   "fg": "Deus Ex",
+   "windows": [
+    "Deus Ex"
+   ]
+  },
+  {
+   "t": 25,
+   "running": true,
+   "fg": "Deus Ex",
+   "windows": [
+    "Deus Ex"
+   ]
+  },
+  {
+   "t": 30,
+   "running": true,
+   "fg": "Deus Ex",
+   "windows": [
+    "Deus Ex"
+   ]
+  },
+  {
+   "t": 35,
+   "running": true,
+   "fg": "Deus Ex",
+   "windows": [
+    "Deus Ex"
+   ]
+  },
+  {
+   "t": 40,
+   "running": true,
+   "fg": "Deus Ex",
+   "windows": [
+    "Deus Ex"
+   ]
+  },
+  {
+   "t": 45,
+   "running": true,
+   "fg": "Deus Ex",
+   "windows": [
+    "Deus Ex"
+   ]
+  },
+  {
+   "t": 50,
+   "running": true,
+   "fg": "Deus Ex",
+   "windows": [
+    "Deus Ex"
+   ]
+  },
+  {
+   "t": 55,
+   "running": true,
+   "fg": "Deus Ex",
+   "windows": [
+    "Deus Ex"
+   ]
+  },
+  {
+   "t": 60,
+   "running": true,
+   "fg": "Deus Ex",
+   "windows": [
+    "Deus Ex"
+   ]
+  },
+  {
+   "t": 70,
+   "running": true,
+   "fg": "Deus Ex",
+   "windows": [
+    "Deus Ex"
+   ]
+  },
+  {
+   "t": 75,
+   "running": true,
+   "fg": "Deus Ex",
+   "windows": [
+    "Deus Ex"
+   ]
+  },
+  {
+   "t": 80,
+   "running": true,
+   "fg": "Deus Ex",
+   "windows": [
+    "Deus Ex"
+   ]
+  },
+  {
+   "t": 85,
+   "running": true,
+   "fg": "Deus Ex",
+   "windows": [
+    "Deus Ex"
+   ]
+  },
+  {
+   "t": 90,
+   "running": true,
+   "fg": "Deus Ex",
+   "windows": [
+    "Deus Ex"
+   ]
+  }
+ ],
+ "glide2x": "2902ff2532fad724dcc98034139682a8",
+ "fbshot": {
+  "cmd": "fbshot",
+  "vidProcCfg": "02e60101",
+  "start": "03ede000",
+  "stride": "00000010",
+  "w": 1024,
+  "h": 768,
+  "fmt": 1,
+  "tiled": 1,
+  "overlay": 1,
+  "sli_active": 1,
+  "lfb_view": 268435456,
+  "layer": "overlay",
+  "lfbMemoryConfig": "00907e7e",
+  "ap_base": "03e7e000",
+  "ap_line": 8192,
+  "ap_tiles": 16,
+  "board_chips": 4,
+  "sli_chips": 4,
+  "cfgSliLfbCtrl": "1e1f0060",
+  "cfgAALfbCtrl": "00000000",
+  "sli_shift": 2,
+  "pitch_bpp": 2,
+  "gate": "ok",
+  "method": "aperture",
+  "mb1_first": "0447e000",
+  "mb1_end": "04a7c800",
+  "limit": "08000000",
+  "io": "hwcext",
+  "ok": true,
+  "flips": 30,
+  "rechecks": 40,
+  "read_errors": 0,
+  "buffers": [
+   "03ede000",
+   "03e7e000",
+   "03f3e000"
+  ],
+  "unmapped_lines": 0,
+  "clut": 0,
+  "clut_source": "n/a",
+  "tc_clut_bank": 0,
+  "tc_clut_bypass": 0,
+  "tc_clut_applied": true,
+  "tc_clut_exact": false,
+  "tc_clut_kind": "ramp",
+  "tc_clut_1": "050505",
+  "tc_clut_7": "141414",
+  "tc_clut_128": "9c9c9c",
+  "tc_clut_255": "ffffff",
+  "mean_luma": 9.3,
+  "probe_ioctls": 0,
+  "path": "C:\\vcr\\fb_h9_dx.bmp"
+ },
+ "close": "STILL RUNNING after WM_CLOSE + 60 s",
+ "display_after": "{\"width\":1280,\"height\":1024,\"bpp\":32,\"refresh\":85}"
+}

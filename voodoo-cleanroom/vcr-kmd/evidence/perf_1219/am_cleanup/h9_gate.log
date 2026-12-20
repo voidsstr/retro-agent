@@ -1,0 +1,122 @@
+start 02:40:12
+  3dfxSpl2.dll         md5 b453996bc7985e7d1a8b48831daa7a7d r11 yes  loaded by: nothing
+  3dfxSpl3_am31.dll    md5 28cb18687ca97f0bc9ccd19770e49065 r11 yes  loaded by: nothing
+  glide3x_am31.dll     md5 8c376063b95fa9a4d05a03626a2a1e5c r11 yes  loaded by: nothing
+  glide2x_am31.dll     md5 a0d0841a178acda0dfc200ef9e31f5db r11 yes  loaded by: nothing
+  3dfxOGL.dll          md5 8912a1388a15a8f6b3a75b6a1a344ee9 r11 yes  loaded by: nothing
+RESULT: OK  (/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/voodoo-cleanroom/vcr-kmd/evidence/perf_1219/am_cleanup/h9_check.json)
+  C:\WINDOWS\system32\3dfxSpl2.dll: gone
+  C:\WINDOWS\system32\3dfxSpl2_am31.dll: b453996bc7985e7d1a8b48831daa7a7d (= the original)
+RESULT: OK  (/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/voodoo-cleanroom/vcr-kmd/evidence/perf_1219/am_cleanup/h9_retire.json)
+safe-reboot 02:40:15
+  activation ok: activated (LICSTATUS/WMI), no activation nag
+  192.168.1.124 MACs: 00:d0:b7:40:96:a9
+  hold armed for 00:d0:b7:40:96:a9
+  rebooting 192.168.1.124: OK
+  agent gone after 10s - waiting for it to come back
+  192.168.1.124 is BACK, agent answering, 101s after going down
+GAMESYNC idle 
+modules of UnrealTournament.exe (52 DLLs): 3dfx/Glide/splash = GlideDrv.dll, glide2x.dll, glide3x.dll, 3dfxspl3.dll; AmigaMerlin = NONE
+{'t': 5, 'running': True, 'fg': '', 'windows': []}
+{'t': 10, 'running': True, 'fg': '', 'windows': []}
+{'t': 15, 'running': True, 'fg': 'Unreal Tournament', 'windows': ['Unreal Tournament']}
+{'t': 20, 'running': True, 'fg': 'Unreal Tournament', 'windows': ['Unreal Tournament']}
+{'t': 25, 'running': True, 'fg': 'Unreal Tournament', 'windows': ['Unreal Tournament']}
+{'t': 30, 'running': True, 'fg': 'Unreal Tournament', 'windows': ['Unreal Tournament']}
+{'t': 35, 'running': True, 'fg': 'Unreal Tournament', 'windows': ['Unreal Tournament']}
+{'t': 40, 'running': True, 'fg': 'Unreal Tournament', 'windows': ['Unreal Tournament']}
+{'t': 45, 'running': True, 'fg': 'Unreal Tournament', 'windows': ['Unreal Tournament']}
+{'t': 50, 'running': True, 'fg': 'Unreal Tournament', 'windows': ['Unreal Tournament']}
+{'t': 55, 'running': True, 'fg': 'Unreal Tournament', 'windows': ['Unreal Tournament']}
+{'t': 60, 'running': True, 'fg': 'Unreal Tournament', 'windows': ['Unreal Tournament']}
+{'t': 70, 'running': True, 'fg': 'Unreal Tournament', 'windows': ['Unreal Tournament']}
+{'t': 75, 'running': True, 'fg': 'Unreal Tournament', 'windows': ['Unreal Tournament']}
+{'t': 80, 'running': True, 'fg': 'Unreal Tournament', 'windows': ['Unreal Tournament']}
+{'t': 85, 'running': True, 'fg': 'Unreal Tournament', 'windows': ['Unreal Tournament']}
+{'t': 90, 'running': True, 'fg': 'Unreal Tournament', 'windows': ['Unreal Tournament']}
+{'t': 95, 'running': True, 'fg': 'Unreal Tournament', 'windows': ['Unreal Tournament']}
+close: WM_CLOSE, gone after 2 s
+Init: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404)
+Init: grSstOpen Res=7 Ref=7 Buffers=3 (X: 640 Y: 480)
+Exit: Shutting down Glide...
+modules of Unreal.exe (45 DLLs): 3dfx/Glide/splash = GlideDrv.dll, glide2x.dll, glide3x.dll, 3dfxspl3.dll; AmigaMerlin = NONE
+{'t': 5, 'running': True, 'fg': '', 'windows': []}
+{'t': 10, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+{'t': 15, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+{'t': 20, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+{'t': 25, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+{'t': 30, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+{'t': 35, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+{'t': 40, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+{'t': 45, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+{'t': 50, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+{'t': 55, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+{'t': 60, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+{'t': 68, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+{'t': 73, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+{'t': 78, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+{'t': 83, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+{'t': 88, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+{'t': 93, 'running': True, 'fg': 'Unreal', 'windows': ['Unreal']}
+close: STILL RUNNING after WM_CLOSE + 60 s
+!!! Unreal.exe ignored WM_CLOSE - ending it
+SUCCESS: The process "Unreal.exe" with PID 1344 has been terminated.
+
+Init: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404)
+Init: grSstOpen Res=0 Ref=7 Buffers=3
+Exit: Shutting down Glide...
+Init: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404)
+modules of DeusEx.exe (48 DLLs): 3dfx/Glide/splash = GlideDrv.dll, glide2x.dll, glide3x.dll, 3dfxspl3.dll; AmigaMerlin = NONE
+{'t': 5, 'running': True, 'fg': '', 'windows': []}
+{'t': 10, 'running': True, 'fg': 'Deus Ex', 'windows': ['Deus Ex']}
+{'t': 15, 'running': True, 'fg': 'Deus Ex', 'windows': ['Deus Ex']}
+{'t': 20, 'running': True, 'fg': 'Deus Ex', 'windows': ['Deus Ex']}
+{'t': 25, 'running': True, 'fg': 'Deus Ex', 'windows': ['Deus Ex']}
+{'t': 30, 'running': True, 'fg': 'Deus Ex', 'windows': ['Deus Ex']}
+{'t': 35, 'running': True, 'fg': 'Deus Ex', 'windows': ['Deus Ex']}
+{'t': 40, 'running': True, 'fg': 'Deus Ex', 'windows': ['Deus Ex']}
+{'t': 45, 'running': True, 'fg': 'Deus Ex', 'windows': ['Deus Ex']}
+{'t': 50, 'running': True, 'fg': 'Deus Ex', 'windows': ['Deus Ex']}
+{'t': 55, 'running': True, 'fg': 'Deus Ex', 'windows': ['Deus Ex']}
+{'t': 60, 'running': True, 'fg': 'Deus Ex', 'windows': ['Deus Ex']}
+{'t': 70, 'running': True, 'fg': 'Deus Ex', 'windows': ['Deus Ex']}
+{'t': 75, 'running': True, 'fg': 'Deus Ex', 'windows': ['Deus Ex']}
+{'t': 80, 'running': True, 'fg': 'Deus Ex', 'windows': ['Deus Ex']}
+{'t': 85, 'running': True, 'fg': 'Deus Ex', 'windows': ['Deus Ex']}
+{'t': 90, 'running': True, 'fg': 'Deus Ex', 'windows': ['Deus Ex']}
+close: STILL RUNNING after WM_CLOSE + 60 s
+!!! DeusEx.exe ignored WM_CLOSE - ending it
+SUCCESS: The process "DEUSEX.EXE" with PID 548 has been terminated.
+
+Init: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404)
+Init: grSstOpen Res=12 Ref=7 Buffers=3
+Exit: Shutting down Glide...
+Init: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404)
+Init: grSstOpen Res=8 Ref=7 Buffers=2
+modules of CARMA2_HW.EXE (45 DLLs): 3dfx/Glide/splash = glide2x.dll, glide3x.dll, 3dfxspl3.dll; AmigaMerlin = NONE
+{'t': 5, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+{'t': 10, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+{'t': 15, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+{'t': 20, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+{'t': 25, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+{'t': 30, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+{'t': 35, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+{'t': 40, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+{'t': 45, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+{'t': 50, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+{'t': 55, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+{'t': 60, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+{'t': 70, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+{'t': 75, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+{'t': 80, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+{'t': 85, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+{'t': 90, 'running': True, 'fg': 'Carmageddon II', 'windows': ['Carmageddon II']}
+close: WM_CLOSE, gone after 58 s
+  3dfxSpl2.dll         md5 -                                r11 NO  loaded by: nothing
+  3dfxSpl3_am31.dll    md5 28cb18687ca97f0bc9ccd19770e49065 r11 yes  loaded by: nothing
+  glide3x_am31.dll     md5 8c376063b95fa9a4d05a03626a2a1e5c r11 yes  loaded by: nothing
+  glide2x_am31.dll     md5 a0d0841a178acda0dfc200ef9e31f5db r11 yes  loaded by: nothing
+  3dfxOGL.dll          md5 8912a1388a15a8f6b3a75b6a1a344ee9 r11 yes  loaded by: nothing
+RESULT: OK  (/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/voodoo-cleanroom/vcr-kmd/evidence/perf_1219/am_cleanup/h9_check.json)
+released
+done 02:54:58

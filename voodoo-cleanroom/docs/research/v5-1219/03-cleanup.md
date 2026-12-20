@@ -272,7 +272,7 @@ Also read before any removal:
 | Step | Action | Gate after the clean boot | Rollback |
 |---|---|---|---|
 | 1 | ✅ already done: system32 glide2x is g2on3 (`glide2x_am31` kept) | g2on3 gates (§3) | FILECOPY am31 back |
-| 2 | `3dfxSpl2.dll` → rename to `3dfxSpl2_am31.dll` (keep it) | live module check shows it never loaded; UT436/UG/DX/Carma2 start, render, quit | FILECOPY back; no reboot needed |
+| 2 | ✅ done 2026-12-20 (H9, `vcr-kmd/evidence/perf_1219/am_cleanup/`): `3dfxSpl2.dll` → rename to `3dfxSpl2_am31.dll` (keep it) | live module check shows it never loaded; UT436/UG/DX/Carma2 start, render, quit | FILECOPY back; no reboot needed |
 | 3 | `3dfxOGL.dll` → `3dfxOGL_am31.dll`, **after** the harness fix and the OpenGLDrivers read | every OpenGL title starts on retroicd (`GL_VERSION` has `[voodoo-cleanroom 0.1.99]`); Q3/Q2/RTCW/DOOM 3 one bench cell each, fps within noise of the last rows | FILECOPY back |
 | 4 | `glide3x_am31.dll`: the rollback copy only, nothing loads it. Leave it, or move it to `C:\vcr\rollback\` | no consumer (`tasklist /m glide3x_am31.dll` empty) | copy back |
 | 5 | `3dfxvs.dll` / `drivers\3dfxvsm.sys` + service key: first confirm the vcrmp/vcrdd display instance is the only one bound (REGREAD of the Display class instance), then set `3dfxvsm` Start=4 (disabled) **before** deleting any file | the box boots to the vcr-kmd desktop at its mode; `vcrctl info` sane; `fbshot --clut` of the desktop | Start back to its read value; files from the share package. Needs a person if the box will not boot, so take this last, with the user around |

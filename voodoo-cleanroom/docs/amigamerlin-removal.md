@@ -29,7 +29,7 @@ AmigaMerlin 3.1 files all carry the date 2003-04-02 05:25.
 |---|---|---|
 | `system32\glide2x.dll` (94,208 B, `a0d0841a`, `2.70 1.00.01.0106GXP`) | AmigaMerlin's Glide 2 → Glide 3 translator | **replaced 2026-12-18**: system32 `glide2x.dll` is now g2on3 `2902ff25`, and AmigaMerlin's is kept as `glide2x_am31.dll` for rollback. UT 436, Unreal Gold (including its re-open), Deus Ex and Carmageddon 2 were run from their own launchers (`vcr-kmd/evidence/perf_1218/g2on3_sys32/`). Delete the rollback copy once the remaining Glide 2 titles have run |
 | `system32\3dfxSpl3.dll` (1,105,408 B) | the 3dfx splash/shameless plug plugin | **yes**: our h5 Glide calls `LoadLibrary("3dfxspl3.dll")` in `gsst.c` unless `FX_GLIDE_NO_PLUGIN=1`. **Replaced on `.124` 2026-12-18** (ours `ea54675a` in system32, AmigaMerlin's kept as `3dfxSpl3_am31.dll`; loads into UT 436 and the game is unaffected - `vcr-kmd/evidence/perf_1218/splash/onbox/`). **Built 2026-12-18 (user: "write our own splash"):** our own `3dfxspl3.dll`, original art, no Glide change - section 3b |
-| `system32\3dfxSpl2.dll` (1,105,408 B) | the same plugin for Glide 2 | through AmigaMerlin's glide2x only. g2on3 does not load it (to be confirmed with Process Explorer-style module lists) |
+| `system32\3dfxSpl2.dll` (1,105,408 B) | the same plugin for Glide 2 | **retired 2026-12-20** (queue H9): renamed `3dfxSpl2_am31.dll` (md5 `b453996b` = R11's), nothing had it loaded. After one clean boot, UT 436, Unreal Gold, Deus Ex and Carmageddon 2 ran from their own launchers. Each loaded g2on3, our h5 Glide and our splash (`tasklist /m` while it ran) and no AmigaMerlin DLL, and each rendered (`fbshot --clut`, colour table `ramp`). Rollback: `h9_spl2.py rollback`, a FILECOPY (`vcr-kmd/evidence/perf_1219/am_cleanup/`) |
 | `system32\3dfxOGL.dll` (2,646,009 B) | AmigaMerlin's OpenGL ICD | **no**: `OpenGLDrivers\3dfx\DLL` = `retroicd.dll` (ours). Only the vendor-ICD benchmark rows load it |
 | `system32\glide3x_am31.dll` (344,064 B) | AmigaMerlin's Glide 3, kept for A/B rows | no, except deliberate vendor-stack rows |
 | `system32\3dfxvs.dll` + `drivers\3dfxvsm.sys` | AmigaMerlin's display driver and miniport | **no**: `vcrmp`/`vcrdd` drive the card. The `3dfxvs` service key still exists (Start=3), but there is no `3dfxvsm` service key |
@@ -138,20 +138,21 @@ are unchanged, and `FX_GLIDE_NO_PLUGIN=1` still means "no plugin at all".
   | `3dfxvs.dll` | 610,240 | `95634e870d73a33e64ddd138074f523b` | same (system32) |
   | `3dfxvsm.sys` | 174,720 | `83ee5503255fd9f9c2291253221cb466` | same (system32\drivers) |
   | `glide2x.dll` | 94,208 | `a0d0841a178acda0dfc200ef9e31f5db` | same (now `glide2x_am31.dll`) |
-  | `glide3x.dll` | 344,064 | `8c376063b95fa9a4d05a03626a2a1e5c` | `glide3x_am31.dll`: size matches, md5 to read |
-  | `3DfxSpl3.dll` | 1,105,408 | `28cb18687ca97f0bc9ccd19770e49065` | `3dfxSpl3_am31.dll`: size matches, md5 to read |
-  | `3DfxSpl2.dll` | 1,105,408 | `b453996bc7985e7d1a8b48831daa7a7d` | size matches, md5 to read |
+  | `glide3x.dll` | 344,064 | `8c376063b95fa9a4d05a03626a2a1e5c` | `glide3x_am31.dll`: same (read 2026-12-20) |
+  | `3DfxSpl3.dll` | 1,105,408 | `28cb18687ca97f0bc9ccd19770e49065` | `3dfxSpl3_am31.dll`: same (read 2026-12-20) |
+  | `3DfxSpl2.dll` | 1,105,408 | `b453996bc7985e7d1a8b48831daa7a7d` | same (read 2026-12-20; now `3dfxSpl2_am31.dll`) |
   | `dxtn.dll` | 0 | (empty) | AmigaMerlin ships the S3TC library as an empty file |
 
   **Published 2026-12-19** at `Utility\Drivers\AmigaMerlin-3.1-R11-xp-x86\`: the installer under
   its own name, its `driver2k\` folder extracted on the host with `7z x` (never run on a box; the
   empty `dxtn.dll` left out), and `MD5SUMS`. Every file was read back through `/mnt` as it was
   written, and `md5sum -c` over `MD5SUMS` passes. A rollback is one `FILECOPY` from there. The
-  three md5s still to read come from `.124` before the first removal; a mismatch means `.124`'s
-  copy is published beside the package's.
+  three md5s that were still to read were read from `.124` on 2026-12-20, before the H9 removal:
+  all match the package, so no copy of `.124`'s needed publishing beside it.
 - **Order of removal:**
   1. `glide2x.dll`, once g2on3 passes every Glide 2 title;
-  2. `3dfxSpl3.dll` / `3dfxSpl2.dll`, once our Glide no longer loads them;
+  2. `3dfxSpl3.dll` / `3dfxSpl2.dll`, once our Glide no longer loads them. **Done:** `3dfxSpl3.dll` is
+     our own splash since 2026-12-18, and `3dfxSpl2.dll` was retired on 2026-12-20;
   3. `3dfxOGL.dll`, `glide3x_am31.dll`, `3dfxvs.dll`, `3dfxvsm.sys` and the `3dfxvs` service key.
      The rows that compare against the vendor stack need these, so they move to the share with
      the benchmark tooling pointed there.

@@ -1,0 +1,204 @@
+{
+ "label": "h9_ug",
+ "timeline": [
+  {
+   "t": 5,
+   "running": true,
+   "fg": "",
+   "windows": []
+  },
+  {
+   "t": 10,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  },
+  {
+   "t": 15,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  },
+  {
+   "t": 20,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  },
+  {
+   "t": 25,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  },
+  {
+   "t": 30,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  },
+  {
+   "t": 35,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  },
+  {
+   "t": 40,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  },
+  {
+   "t": 45,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  },
+  {
+   "t": 50,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  },
+  {
+   "t": 55,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  },
+  {
+   "t": 60,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  },
+  {
+   "t": 68,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  },
+  {
+   "t": 73,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  },
+  {
+   "t": 78,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  },
+  {
+   "t": 83,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  },
+  {
+   "t": 88,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  },
+  {
+   "t": 93,
+   "running": true,
+   "fg": "Unreal",
+   "windows": [
+    "Unreal"
+   ]
+  }
+ ],
+ "glide2x": "2902ff2532fad724dcc98034139682a8",
+ "fbshot": {
+  "cmd": "fbshot",
+  "vidProcCfg": "02e60101",
+  "start": "03fae000",
+  "stride": "0000000a",
+  "w": 640,
+  "h": 480,
+  "fmt": 1,
+  "tiled": 1,
+  "overlay": 1,
+  "sli_active": 1,
+  "lfb_view": 268435456,
+  "layer": "overlay",
+  "lfbMemoryConfig": "008a7f5e",
+  "ap_base": "03f5e000",
+  "ap_line": 8192,
+  "ap_tiles": 10,
+  "board_chips": 4,
+  "sli_chips": 4,
+  "cfgSliLfbCtrl": "1e070018",
+  "cfgAALfbCtrl": "00000000",
+  "sli_shift": 2,
+  "pitch_bpp": 2,
+  "gate": "ok",
+  "method": "aperture",
+  "mb1_first": "0475e000",
+  "mb1_end": "04b1c500",
+  "limit": "08000000",
+  "io": "hwcext",
+  "ok": true,
+  "flips": 20,
+  "rechecks": 27,
+  "read_errors": 0,
+  "buffers": [
+   "03fae000",
+   "03f5e000",
+   "03f86000"
+  ],
+  "unmapped_lines": 0,
+  "clut": 0,
+  "clut_source": "n/a",
+  "tc_clut_bank": 0,
+  "tc_clut_bypass": 0,
+  "tc_clut_applied": true,
+  "tc_clut_exact": false,
+  "tc_clut_kind": "ramp",
+  "tc_clut_1": "030303",
+  "tc_clut_7": "0e0e0e",
+  "tc_clut_128": "939393",
+  "tc_clut_255": "ffffff",
+  "mean_luma": 22.6,
+  "probe_ioctls": 0,
+  "path": "C:\\vcr\\fb_h9_ug.bmp"
+ },
+ "close": "STILL RUNNING after WM_CLOSE + 60 s",
+ "display_after": "{\"width\":1280,\"height\":1024,\"bpp\":32,\"refresh\":85}"
+}

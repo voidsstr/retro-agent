@@ -1,0 +1,9 @@
+DIRLIST on .124 after the H9 gate (2026-12-20 ~03:00), every file whose name holds 3dfx / glide / spl:
+C:\Games\Carmageddon2 -> 3DfxSpl.dll.game, 3DfxSpl2.dll.game, 3DfxSpl3.dll.game (1,105,408 each), 3dfx_win.bdd, glide.dll.nglide, glide2x.dll.nglide, glide3x.dll.nglide, hardware_3dfx.bdd, nGlideEULA.txt, nglide_config.exe, nglide_readme.txt
+C:\Games\UnrealGold\System -> 3DfxSpl2.dll.game, glide2x.dll.nglide, GlideDrv.dll, GlideDrv.int, nglide_config.exe, nglide_readme.txt
+C:\Games\DeusEx\System -> GLIDEDRV.DLL, GLIDEDRV.INT
+C:\Games\UnrealTournament436\System -> edsplash.bmp, GlideDrv.dll, GlideDrv.int
+No live 3DfxSpl*.dll or glide*.dll sits beside any of the four games: the library ships AmigaMerlin's
+splash copies as *.game and the nGlide wrapper as *.nglide (2026-12-19). So the 3dfxspl3.dll each game
+had loaded (tasklist /m gives names, not paths) is system32's, our vcrsplash, and glide2x.dll is
+system32's g2on3.

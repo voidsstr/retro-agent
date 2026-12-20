@@ -1,0 +1,48 @@
+{
+ "mode": "check",
+ "host": "192.168.1.124",
+ "time": "2026-12-20 02:54:57",
+ "files": {
+  "3dfxSpl2.dll": {
+   "md5": null,
+   "size_or_error": "Cannot open file: error 2",
+   "r11": "b453996bc7985e7d1a8b48831daa7a7d",
+   "matches_r11": false,
+   "loaded_by": [],
+   "tasklist": "INFO: No tasks running with the specified criteria."
+  },
+  "3dfxSpl3_am31.dll": {
+   "md5": "28cb18687ca97f0bc9ccd19770e49065",
+   "size_or_error": 1105408,
+   "r11": "28cb18687ca97f0bc9ccd19770e49065",
+   "matches_r11": true,
+   "loaded_by": [],
+   "tasklist": "INFO: No tasks running with the specified criteria."
+  },
+  "glide3x_am31.dll": {
+   "md5": "8c376063b95fa9a4d05a03626a2a1e5c",
+   "size_or_error": 344064,
+   "r11": "8c376063b95fa9a4d05a03626a2a1e5c",
+   "matches_r11": true,
+   "loaded_by": [],
+   "tasklist": "INFO: No tasks running with the specified criteria."
+  },
+  "glide2x_am31.dll": {
+   "md5": "a0d0841a178acda0dfc200ef9e31f5db",
+   "size_or_error": 94208,
+   "r11": "a0d0841a178acda0dfc200ef9e31f5db",
+   "matches_r11": true,
+   "loaded_by": [],
+   "tasklist": "INFO: No tasks running with the specified criteria."
+  },
+  "3dfxOGL.dll": {
+   "md5": "8912a1388a15a8f6b3a75b6a1a344ee9",
+   "size_or_error": 2646009,
+   "r11": "8912a1388a15a8f6b3a75b6a1a344ee9",
+   "matches_r11": true,
+   "loaded_by": [],
+   "tasklist": "INFO: No tasks running with the specified criteria."
+  }
+ },
+ "ok": true
+}

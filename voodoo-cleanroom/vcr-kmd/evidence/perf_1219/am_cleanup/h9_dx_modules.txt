@@ -1,0 +1,20 @@
+
+Image Name                   PID Modules                                      
+========================= ====== =============================================
+DEUSEX.EXE                   548 ntdll.dll, kernel32.dll, Window.dll,         
+                                 Core.dll, USER32.dll, GDI32.dll, WINMM.dll,  
+                                 ADVAPI32.dll, RPCRT4.dll, Secur32.dll,       
+                                 SHELL32.dll, msvcrt.dll, SHLWAPI.dll,        
+                                 ole32.dll, COMCTL32.dll, comdlg32.dll,       
+                                 Engine.dll, comctl32.dll, DeusEx.dll,        
+                                 CONSYS.dll, Extension.dll, Fire.dll,         
+                                 IpDrv.dll, WSOCK32.dll, WS2_32.dll,          
+                                 WS2HELP.dll, DeusExText.dll, WinDrv.dll,     
+                                 Render.dll, GlideDrv.dll, glide2x.dll,       
+                                 glide3x.dll, ddraw.dll, DCIMAN32.dll,        
+                                 3dfxspl3.dll, Galaxy.dll, CLBCATQ.DLL,       
+                                 COMRes.dll, OLEAUT32.dll, VERSION.dll,       
+                                 dsound.dll, wdmaud.drv, WINTRUST.dll,        
+                                 CRYPT32.dll, MSASN1.dll, IMAGEHLP.dll,       
+                                 msacm32.drv, MSACM32.dll, midimap.dll,       
+                                 KsUser.dll                                   
