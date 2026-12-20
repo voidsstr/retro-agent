@@ -8,15 +8,15 @@ and draw the same picture as today.
 - open source first: 3dfx's GPL Glide release and MIT Mesa;
 - the vintage `retro-3dfx` tree where it is better, labelled as such in `FORKS.md`.
 
-**Status, 2026-12-17 (splash row 2026-12-18):**
+**Status, 2026-12-19:**
 
 | step | state |
 |---|---|
 | 1. Inventory | **done on `.124`**, table below |
 | 2. Our own Glide import library for the ICD | **landed** (`glide-implib/`, `tests/python/test_icd_glide_implib.py`). The ICD's import list is identical to 0.1.97's. The old `libglide3x_retail.dll.a` came from 3dfx's GPL h3 `.def`, not from AmigaMerlin |
-| 3. Our own Glide 2 for the V5 (`g2on3`) | **built and tested** ([`glide2-h5-plan.md`](glide2-h5-plan.md)). On `.124`, UT99 436 runs 2.5-3.1 % faster than AmigaMerlin's translator, with the same colour table and the same scene in the pictures (`vcr-kmd/evidence/perf_1217/g2on3/`). Unreal Gold, Deus Ex and the rest are next |
-| 3b. Our own Glide splash (`3dfxspl3.dll`) | **built and tested off-box** (section 3b): native, python and Wine tests pass; not yet run on `.124` |
-| 4. Remove AmigaMerlin's files from `.124` | **not started.** One class of file per clean `safe-reboot.py` boot, after an activation check |
+| 3. Our own Glide 2 for the V5 (`g2on3`) | **`.124`'s system32 `glide2x.dll` since 2026-12-18** ([`glide2-h5-plan.md`](glide2-h5-plan.md)). On `.124`, UT99 436 runs 2.5-3.1 % faster than AmigaMerlin's translator, with the same colour table and the same scene in the pictures (`vcr-kmd/evidence/perf_1217/g2on3/`). UT 436, Unreal Gold, Deus Ex and Carmageddon 2 run from their own launchers (`vcr-kmd/evidence/perf_1218/g2on3_sys32/`). Still to run: the 32 bpp and AA gates, and Unreal Gold and Deus Ex frame rates |
+| 3b. Our own Glide splash (`3dfxspl3.dll`) | **`.124`'s system32 `3dfxspl3.dll` since 2026-12-18** (section 3b; ours `ea54675a`, AmigaMerlin's kept as `3dfxSpl3_am31.dll`). The library's game-local copies of AmigaMerlin's splash (Carmageddon 2, Unreal Gold) ship inert since 2026-12-19 (`<name>.game`), and each launcher deletes a live copy an older sync left. `.133` and `.143` have resynced; `.124` takes it at its next GAMESYNC |
+| 4. Remove AmigaMerlin's files from `.124` | **prerequisite done 2026-12-19**: the rollback package is on the share with `MD5SUMS` (section 4). Next: read the three md5s still missing on `.124`, then one class of file per clean `safe-reboot.py` boot, after an activation check |
 | 5. Picture and speed gates | applied per step (below) |
 | 6. Docs | the clean-room README section 1 now lists what remains; the main README, `FORKS.md` and the stack figure come at the end |
 
@@ -28,7 +28,7 @@ AmigaMerlin 3.1 files all carry the date 2003-04-02 05:25.
 | file | what it is | still used? |
 |---|---|---|
 | `system32\glide2x.dll` (94,208 B, `a0d0841a`, `2.70 1.00.01.0106GXP`) | AmigaMerlin's Glide 2 → Glide 3 translator | **replaced 2026-12-18**: system32 `glide2x.dll` is now g2on3 `2902ff25`, and AmigaMerlin's is kept as `glide2x_am31.dll` for rollback. UT 436, Unreal Gold (including its re-open), Deus Ex and Carmageddon 2 were run from their own launchers (`vcr-kmd/evidence/perf_1218/g2on3_sys32/`). Delete the rollback copy once the remaining Glide 2 titles have run |
-| `system32\3dfxSpl3.dll` (1,105,408 B) | the 3dfx splash/shameless plug plugin | **yes**: our h5 Glide calls `LoadLibrary("3dfxspl3.dll")` in `gsst.c` unless `FX_GLIDE_NO_PLUGIN=1`. **Replaced on `.124` 2026-12-18** (ours `ea54675a` in system32, AmigaMerlin's kept as `3dfxSpl3_am31.dll`; loads into UT 436 and the game is unaffected - `vcr-kmd/evidence/perf_1218/splash/onbox/`). **Built 2026-12-18 (user: "write our own splash"):** our own `3dfxspl3.dll`, original art, no Glide change - section 3b. Not yet staged on `.124` |
+| `system32\3dfxSpl3.dll` (1,105,408 B) | the 3dfx splash/shameless plug plugin | **yes**: our h5 Glide calls `LoadLibrary("3dfxspl3.dll")` in `gsst.c` unless `FX_GLIDE_NO_PLUGIN=1`. **Replaced on `.124` 2026-12-18** (ours `ea54675a` in system32, AmigaMerlin's kept as `3dfxSpl3_am31.dll`; loads into UT 436 and the game is unaffected - `vcr-kmd/evidence/perf_1218/splash/onbox/`). **Built 2026-12-18 (user: "write our own splash"):** our own `3dfxspl3.dll`, original art, no Glide change - section 3b |
 | `system32\3dfxSpl2.dll` (1,105,408 B) | the same plugin for Glide 2 | through AmigaMerlin's glide2x only. g2on3 does not load it (to be confirmed with Process Explorer-style module lists) |
 | `system32\3dfxOGL.dll` (2,646,009 B) | AmigaMerlin's OpenGL ICD | **no**: `OpenGLDrivers\3dfx\DLL` = `retroicd.dll` (ours). Only the vendor-ICD benchmark rows load it |
 | `system32\glide3x_am31.dll` (344,064 B) | AmigaMerlin's Glide 3, kept for A/B rows | no, except deliberate vendor-stack rows |

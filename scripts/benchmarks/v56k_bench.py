@@ -648,6 +648,15 @@ TEXCOMP_BENCH = "0"
 TEXMODE_CVAR = "r_textureMode"
 BILINEAR = "GL_LINEAR_MIPMAP_NEAREST"
 TRILINEAR = "GL_LINEAR_MIPMAP_LINEAR"
+# TEXTURE DEPTH, r_texturebits (LATCH): pinned to the row's colour depth, which
+# is what every row has run with. A `--cvar r_texturebits=N` knob replaces that
+# pin on BOTH routes, like the pins above: until 2026-12-19 a knob went on the
+# command line after `+set r_texturebits <depth>` while fleetres.cfg still said
+# <depth>, and on id Tech 3 a latched cvar in a cfg the staged autoexec execs
+# can beat the command line (r_mode, measured on .123). The engine prints
+# "texture bits: %d" at every R_Init, and the LAST line is the demo's -
+# verify_texbits().
+TEXBITS_CVAR = "r_texturebits"
 # every launch's environment: our ICD's texture storage as the game asks
 # ("game", the default; an empty `set` removes it from the game's environment).
 # It rides in BENCH_ENV (the panel's environment rows, stated by bench_env() in
@@ -781,6 +790,12 @@ def texmode_logged(raw):
     return _last_logged(raw, "texturemode")
 
 
+def texbits_logged(raw):
+    """r_texturebits as the engine's LAST R_Init printed it ("texture bits: %d",
+    gfxinfo) - or None."""
+    return _last_logged(raw, "texture bits")
+
+
 def texture_attribution(raw):
     """The texture settings a row RAN with, in the engine's own words."""
     return {k: v for k, v in (("texture_mode", texmode_logged(raw)),
@@ -873,11 +888,17 @@ class _IdTech3Bench:
         """The pins as `+set` - one value per cvar: a knob replaces its pin."""
         return f"+set {TEXCOMP_CVAR} {self.texcomp()} +set {TEXMODE_CVAR} {self.texmode()}"
 
+    def texbits(self, depth):
+        """r_texturebits for a row at colour depth `depth`: the depth, or the
+        row's own --cvar knob. Both routes (fleetres.cfg and `+set`) use it."""
+        return self.pinned(TEXBITS_CVAR, str(depth))
+
     def knob_args(self):
-        """The row's --cvar knobs as `+set`, less the ones pin_args() already
-        put on the line - never two values that happen to agree."""
+        """The row's --cvar knobs as `+set`, less the ones pin_args() and the
+        texture depth already put on the line - never two values that happen
+        to agree."""
         return cvar_args({k: v for k, v in (getattr(self, "cvars", None) or {}).items()
-                          if not _pin_name(k)})
+                          if not _pin_name(k) and k.lower() != TEXBITS_CVAR})
 
     def verify_texcomp(self, raw):
         """None when the engine's last renderer init ran with the texture
@@ -890,6 +911,18 @@ class _IdTech3Bench:
                     "compression this row ran with is unknown")
         if (got == "enabled") != (_atoi(want) != 0):
             return f"asked {TEXCOMP_CVAR} {want}, the engine ran with compressed textures {got}"
+        return None
+
+    def verify_texbits(self, raw, depth):
+        """None when the engine's last R_Init printed the texture depth this
+        row asked for, else why not."""
+        want = self.texbits(depth)
+        got = texbits_logged(raw)
+        if got is None:
+            return ("no 'texture bits:' line in the log - the texture depth "
+                    "this row ran with is unknown")
+        if _atoi(got) != _atoi(want):
+            return f"asked {TEXBITS_CVAR} {want}, the engine ran with texture bits {got}"
         return None
 
     def verify_texmode(self, raw):
@@ -1154,7 +1187,7 @@ class Quake3(_IdTech3Bench):
             'seta r_customPixelAspect "1"',
             f'seta r_colorbits "{depth}"',
             f'seta r_depthbits "{zbits}"',
-            f'seta r_texturebits "{depth}"',
+            f'seta r_texturebits "{self.texbits(depth)}"',
             'seta r_stencilbits "0"',
             'seta r_fullscreen "1"',
             'seta r_picmip "0"',
@@ -1194,7 +1227,7 @@ class Quake3(_IdTech3Bench):
         return (f'+set r_glDriver 3dfxogl +set r_mode -1 '
                 f'+set r_customwidth {w} +set r_customheight {h} '
                 f'+set r_customaspect 1 +set r_colorbits {depth} '
-                f'+set r_depthbits {zbits} +set r_texturebits {depth} '
+                f'+set r_depthbits {zbits} +set r_texturebits {self.texbits(depth)} '
                 f'+set r_stencilbits 0 +set r_fullscreen 1 +set r_picmip 0 '
                 f'{self.pin_args()}')
 
@@ -2366,7 +2399,7 @@ class RTCW(_IdTech3Bench):
                   (f'{self.proc} +set fs_basepath "{self.root}" +set fs_homepath "{self.root}" '
                    f'+set logfile 2 +set r_glIgnoreWicked3D {self.ignore_wicked} '
                    f'+set r_glDriver {self.gldriver} +set r_mode {mode} +set r_fullscreen 1 '
-                   f'+set r_colorbits {depth} +set r_texturebits {depth} +set r_depthbits {zbits} '
+                   f'+set r_colorbits {depth} +set r_texturebits {self.texbits(depth)} +set r_depthbits {zbits} '
                    f'+set r_picmip 0 {self.pin_args()} '
                    f'+set r_swapInterval 0 +set com_maxfps 0 +set sv_pure 0 '
                    f'+set s_initsound 0{self.knob_args()} '
@@ -3627,6 +3660,14 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
         if bad:
             row["status"] = "wrong-mode"
             row["notes"] = (row.get("notes", "") + "; " if row.get("notes") else "") + bad
+    # And which texture DEPTH (Quake III, RtCW): a `--cvar r_texturebits` arm
+    # that did not take would be a 32-bit-texture number filed as a 16-bit one.
+    vbits = getattr(title, "verify_texbits", None)
+    if vbits is not None:
+        bad = vbits(raw, depth)
+        if bad:
+            row["status"] = "wrong-texture-depth"
+            row["notes"] = (row.get("notes", "") + "; " if row.get("notes") else "") + bad
     # And which TEXTURES (Quake III, RtCW): compression - the box's own configs
     # ask for it since 2026-12-15 and it is worth ~6%, so a pin that did not take
     # would be a compressed number filed under an uncompressed label - and
@@ -3642,7 +3683,8 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
         f"  free={row.get('mem_avail_mb','?')}MB"
         + ("  !! " + row["notes"] if row["status"] in ("driver-mismatch", "wrong-mode",
                                                        "wrong-texture-compression",
-                                                       "wrong-texture-mode") else ""))
+                                                       "wrong-texture-mode",
+                                                       "wrong-texture-depth") else ""))
     return row
 
 

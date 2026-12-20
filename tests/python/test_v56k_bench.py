@@ -2593,7 +2593,62 @@ def test_a_row_whose_log_shows_other_textures_is_refused(bench):
     loop = src[src.index('for hook, status in (("verify_texcomp", "wrong-texture-compression"),'):]
     assert '("verify_texmode", "wrong-texture-mode")' in loop[:200]
     assert src.index("verify_texcomp") > src.index('getattr(title, "verify_mode", None)')
-    assert '"wrong-texture-mode") else ""' in src                    # said in the run log too
+    assert '"wrong-texture-mode",' in src and '"wrong-texture-depth") else ""' in src  # said in the run log too
+
+
+def test_a_texture_depth_knob_replaces_the_depth_pin_on_both_routes(bench):
+    """r_texturebits is pinned to the row's colour depth, and `--cvar
+    r_texturebits=N` replaces that pin in fleetres.cfg AND on the command line,
+    one value each. Until 2026-12-19 the knob went on the command line after
+    `+set r_texturebits <depth>` while fleetres.cfg still said <depth>, and a
+    latched cvar in a cfg the staged autoexec execs can beat the command line on
+    id Tech 3 - so a 16-bit-texture arm could run 32-bit textures unflagged."""
+    assert bench.TEXBITS_CVAR == "r_texturebits"
+    for depth in (16, 32):
+        q3 = bench.Quake3()
+        assert f'seta r_texturebits "{depth}"' in q3.fleetres_cfg(1024, 768, depth).splitlines()
+        assert _sets(q3.launch_bat(1024, 768, depth, {}), "r_texturebits") == [str(depth)]
+    for name in ("r_texturebits", "R_TextureBits"):
+        q3 = bench.Quake3()
+        q3.cvars = bench.parse_cvar_args([f"{name}=16", "r_primitives=2"])
+        cfg = q3.fleetres_cfg(1024, 768, 32).splitlines()
+        assert 'seta r_texturebits "16"' in cfg and 'seta r_texturebits "32"' not in cfg, name
+        bat = q3.launch_bat(1024, 768, 32, {})
+        assert len(re.findall(r"(?i)\+set r_texturebits ", bat)) == 1, name
+        assert _sets(bat, "r_texturebits") == ["16"], name
+        assert "+set r_primitives 2 +exec bench.cfg" in bat             # the other knobs still ride
+        assert 'r_colorbits "32"' in q3.fleetres_cfg(1024, 768, 32)    # the colour depth is not touched
+    for api in ("amigamerlin", "retrogl", "allours"):
+        rt = bench.TITLES["rtcw"](api)
+        assert _sets(rt.launch_bat(1024, 768, 32, {}), "r_texturebits") == ["32"], api
+        rt.cvars = {"r_texturebits": "16"}
+        bat = rt.launch_bat(1024, 768, 32, {})
+        assert len(re.findall(r"(?i)\+set r_texturebits ", bat)) == 1, api
+        assert _sets(bat, "r_texturebits") == ["16"] and _sets(bat, "r_colorbits") == ["32"], api
+    assert bench.knob_tag({}, {}, {"r_texturebits": "16"}, bench.Quake3()) == "[cvar r_texturebits=16]"
+
+
+def test_the_texture_depth_a_row_ran_with_is_read_from_the_log(bench):
+    """The engine prints "texture bits: %d" at every R_Init and the demo load
+    runs R_Init again, so the LAST line is the row's. A row whose depth did not
+    take is refused as wrong-texture-depth, said in the run log too."""
+    raw = _texcomp_log("q3_matrix")
+    assert bench.texbits_logged(raw) == "32"
+    q3, rt = bench.Quake3(), bench.RTCW()
+    assert q3.verify_texbits(raw, 32) is None
+    bad = q3.verify_texbits(raw, 16)
+    assert bad and "asked r_texturebits 16" in bad and "texture bits 32" in bad
+    q3.cvars = {"r_texturebits": "16"}
+    assert "asked r_texturebits 16" in q3.verify_texbits(raw, 32)      # a knob that did not take
+    two = "texture bits: 32\r\nRE_Shutdown( 0 )\r\ntexture bits: 16\r\n"
+    assert bench.texbits_logged(two) == "16" and q3.verify_texbits(two, 32) is None
+    assert rt.verify_texbits(two, 16) is None
+    assert "unknown" in rt.verify_texbits("GL_RENDERER: Mesa Glide v0.62\r\n", 32)
+    import inspect
+    src = inspect.getsource(bench.run_one)
+    assert 'getattr(title, "verify_texbits", None)' in src
+    assert src.index('getattr(title, "verify_texbits", None)') > src.index('getattr(title, "verify_mode", None)')
+    assert 'row["status"] = "wrong-texture-depth"' in src
 
 
 def test_a_row_records_the_texture_settings_it_ran_with(bench):
