@@ -7,7 +7,7 @@
    "id": "vm-rule",
    "claim": "Every new title is installed in a build VM, its installed tree captured there, staged to the library and pushed to the boxes by GAMESYNC.",
    "file": "CLAUDE.md",
-   "line": 1320,
+   "line": 1343,
    "quote": "every new title is installed in the build VM, its installed tree captured from there, staged to the library, and pushed to the machines by GAMESYNC"
   },
   {
@@ -15,7 +15,7 @@
    "claim": "The XP build VM runs from the disk image xp3.qcow2.",
    "value": "xp3.qcow2",
    "file": "CLAUDE.md",
-   "line": 1329,
+   "line": 1352,
    "quote": "Disk **`xp3.qcow2`**, plus `d2disk.img` as a second IDE disk"
   },
   {
@@ -23,14 +23,14 @@
    "claim": "The XP build VM is a QEMU guest.",
    "value": "QEMU",
    "file": "CLAUDE.md",
-   "line": 1350,
+   "line": 1373,
    "quote": "VNC on `:5`; QEMU monitor at"
   },
   {
    "id": "vm-xp-agent",
    "claim": "The retro agent runs inside the XP build VM.",
    "file": "CLAUDE.md",
-   "line": 1343,
+   "line": 1366,
    "quote": "**The same retro agent runs INSIDE the guest**"
   },
   {
@@ -60,14 +60,14 @@
    "id": "vm-why",
    "claim": "A tree captured from a real machine carries that machine's fingerprints.",
    "file": "CLAUDE.md",
-   "line": 1379,
+   "line": 1402,
    "quote": "**A tree captured from a real machine carries that machine's fingerprints.**"
   },
   {
    "id": "vm-permanent",
    "claim": "A messy or failed install costs nothing in a VM and is permanent on a fleet box.",
    "file": "CLAUDE.md",
-   "line": 1385,
+   "line": 1408,
    "quote": "**A messy or failed install costs nothing in a VM** and is permanent on a fleet box."
   },
   {
@@ -95,35 +95,35 @@
    "id": "title-tree",
    "claim": "A staged title is the installed tree, not the installer.",
    "file": "CLAUDE.md",
-   "line": 1484,
+   "line": 1523,
    "quote": "1. **The installed tree**, not the installer"
   },
   {
    "id": "title-launch",
    "claim": "launch.txt: one line per shortcut.",
    "file": "CLAUDE.md",
-   "line": 1485,
+   "line": 1524,
    "quote": "2. **`launch.txt`**, one line per shortcut:"
   },
   {
    "id": "title-icon",
    "claim": "The icon ships inside the tree.",
    "file": "CLAUDE.md",
-   "line": 1541,
+   "line": 1580,
    "quote": "3. **THE ICON, and ship it INSIDE THE TREE.**"
   },
   {
    "id": "title-reg",
    "claim": "install.reg carries every registry key the game needs.",
    "file": "CLAUDE.md",
-   "line": 1560,
+   "line": 1599,
    "quote": "4. **`install.reg`** for every registry key the game needs"
   },
   {
    "id": "title-fullscreen",
    "claim": "Fullscreen is set in the tree.",
    "file": "CLAUDE.md",
-   "line": 1571,
+   "line": 1610,
    "quote": "5. **Fullscreen**, set in the tree"
   },
   {
@@ -315,7 +315,7 @@
    "id": "host-wins",
    "claim": "On the box the host's published verdict wins.",
    "file": "agent/src/gamesync.c",
-   "line": 4223,
+   "line": 4225,
    "quote": "/* The host's verdict wins: it saw the same rules plus, for the borderline"
   },
   {
@@ -357,7 +357,7 @@
    "id": "merge-reg",
    "claim": "The title's install.reg is merged right after the copy.",
    "file": "agent/src/gamesync.c",
-   "line": 6440,
+   "line": 6442,
    "quote": "gs_merge_reg(dst, titles[i]);"
   },
   {
@@ -378,7 +378,7 @@
    "id": "gameres-probe",
    "claim": "The probe reads EDID, the driver's full mode list and the persisted desktop mode.",
    "file": "CLAUDE.md",
-   "line": 3782,
+   "line": 3860,
    "quote": "— EDID, the driver's full mode list, the persisted desktop mode"
   },
   {
@@ -421,7 +421,7 @@
    "claim": "GAMESYNC STATUS reports titles_gated.",
    "value": "titles_gated",
    "file": "agent/src/gamesync.c",
-   "line": 8216,
+   "line": 8218,
    "quote": "\"\\\"titles_gated\\\":%d,\""
   },
   {
@@ -429,7 +429,7 @@
    "claim": "GAMESYNC STATUS reports titles_skipped.",
    "value": "titles_skipped",
    "file": "agent/src/gamesync.c",
-   "line": 8215,
+   "line": 8217,
    "quote": "\"\\\"titles_done\\\":%d,\\\"titles_total\\\":%d,\\\"titles_skipped\\\":%d,\""
   },
   {
@@ -437,7 +437,7 @@
    "claim": "GAMESYNC STATUS reports failed_files.",
    "value": "failed_files",
    "file": "agent/src/gamesync.c",
-   "line": 8219,
+   "line": 8221,
    "quote": "\"\\\"failed_files\\\":%d,\\\"failed_file\\\":\\\"%s\\\",\""
   },
   {
@@ -445,7 +445,7 @@
    "claim": "GAMESYNC STATUS reports files_written.",
    "value": "files_written",
    "file": "agent/src/gamesync.c",
-   "line": 8226,
+   "line": 8228,
    "quote": "\"\\\"files_written\\\":%ld,\\\"shortcuts_changed\\\":%ld,\""
   },
   {
@@ -453,7 +453,7 @@
    "claim": "GAMESYNC STATUS reports gameres_verify_wrong.",
    "value": "gameres_verify_wrong",
    "file": "agent/src/gamesync.c",
-   "line": 8232,
+   "line": 8234,
    "quote": "\"\\\"gameres_verify_wrong\\\":%d,\\\"gameres_verify_absent\\\":%d,\""
   },
   {
@@ -461,7 +461,7 @@
    "claim": "A skipped title is one with no room on the disk.",
    "value": "no room",
    "file": "agent/src/gamesync.c",
-   "line": 6574,
+   "line": 6576,
    "quote": "\"done: %d/%d title(s) copied, %d skipped (no room), \""
   },
   {
@@ -469,14 +469,14 @@
    "claim": "A gated title is one the machine cannot run.",
    "value": "machine cannot run",
    "file": "agent/src/gamesync.c",
-   "line": 6575,
+   "line": 6577,
    "quote": "\"%d gated (machine cannot run), %d file error(s), \""
   },
   {
    "id": "meaning-failed",
    "claim": "The box is marked provisioned only when nothing failed.",
    "file": "agent/src/gamesync.c",
-   "line": 6624,
+   "line": 6626,
    "quote": "/* Only claim the box is provisioned if nothing failed. A marker written"
   },
   {
@@ -484,7 +484,7 @@
    "claim": "A steady-state box reports 0 files written.",
    "value": "0 file(s) written",
    "file": "agent/src/gamesync.c",
-   "line": 6571,
+   "line": 6573,
    "quote": "`0 file(s) written`, and one that reports the same small non-zero count"
   },
   {
@@ -492,42 +492,42 @@
    "claim": "A settled box reports 0 resolution targets still wrong.",
    "value": "a settled box: 0",
    "file": "agent/src/gamesync.c",
-   "line": 8231,
+   "line": 8233,
    "quote": "(a settled box: 0) and absent from this build; -1 = not yet."
   },
   {
    "id": "shortcut-per-line",
    "claim": "A desktop shortcut is made for every line in launch.txt.",
    "file": "agent/src/gamesync.c",
-   "line": 4479,
+   "line": 4481,
    "quote": "Make a desktop shortcut for EVERY line in launch.txt."
   },
   {
    "id": "icon-explicit",
    "claim": "Each shortcut names its icon explicitly.",
    "file": "CLAUDE.md",
-   "line": 1546,
+   "line": 1585,
    "quote": "**Give the third field explicitly for every shortcut**"
   },
   {
    "id": "auto-arrange",
    "claim": "Auto Arrange is the fleet default.",
    "file": "agent/src/gamesync.c",
-   "line": 4568,
+   "line": 4570,
    "quote": "AUTO-ARRANGE IS THE FLEET DEFAULT"
   },
   {
    "id": "arrange-readback",
    "claim": "Auto Arrange is verified by reading the bit back.",
    "file": "agent/src/gamesync.c",
-   "line": 5072,
+   "line": 5074,
    "quote": "verify by * reading the bit back rather than trusting either call."
   },
   {
    "id": "icons-unchanged",
    "claim": "Icons are left alone when nothing changed.",
    "file": "agent/src/gamesync.c",
-   "line": 6564,
+   "line": 6566,
    "quote": "nothing changed - icons left alone"
   }
  ]

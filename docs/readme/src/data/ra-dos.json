@@ -167,7 +167,7 @@
    "figure": "ra-dos",
    "claim": "stage_win9x_dos.py stages each title from the spec",
    "file": "CLAUDE.md",
-   "line": 1457,
+   "line": 1496,
    "quote": "**The Win9x DOS titles' spec is `scripts/dosgames/specs/win9x-dos.json`**"
   },
   {
@@ -175,7 +175,7 @@
    "figure": "ra-dos",
    "claim": "a real-DOS title copies itself to C:\\GAMES\\<dir>",
    "file": "scripts/dosgames/stage_win9x_dos.py",
-   "line": 151,
+   "line": 152,
    "quote": "this copies it to C:\\\\GAMES\\\\%s, arms the one-shot rundos line in"
   },
   {
@@ -183,7 +183,7 @@
    "figure": "ra-dos",
    "claim": "the game runs before Windows loads, and Windows starts again when it quits",
    "file": "scripts/dosgames/stage_win9x_dos.py",
-   "line": 152,
+   "line": 153,
    "quote": "the game runs before Windows loads,"
   },
   {
@@ -191,7 +191,7 @@
    "figure": "ra-dos",
    "claim": "Windows starts again when it quits",
    "file": "scripts/dosgames/stage_win9x_dos.py",
-   "line": 153,
+   "line": 154,
    "quote": "and Windows starts again when it quits."
   },
   {
@@ -199,7 +199,7 @@
    "figure": "ra-dos",
    "claim": "for a game that runs only in real MS-DOS",
    "file": "scripts/dosgames/stage_win9x_dos.py",
-   "line": 149,
+   "line": 150,
    "quote": "a DOS game that runs ONLY in real MS-DOS."
   },
   {
@@ -207,7 +207,7 @@
    "figure": "ra-dos",
    "claim": "EMS titles pick the boot menu's EMS entry for that one boot",
    "file": "CLAUDE.md",
-   "line": 1431,
+   "line": 1470,
    "quote": "EMS titles pick the boot menu's EMS entry for that one boot (`MENUDEF9.EXE`)."
   },
   {
@@ -215,7 +215,7 @@
    "figure": "ra-dos",
    "claim": "it restarts with FORCE",
    "file": "CLAUDE.md",
-   "line": 1431,
+   "line": 1470,
    "quote": "AUTOEXEC.BAT and restart with FORCE; the game runs before Windows loads."
   }
  ]

@@ -166,14 +166,14 @@
    "id": "mk-latest",
    "fact": "then the latest pointer retro_agent.exe,",
    "file": "agent/Makefile",
-   "line": 183,
+   "line": 184,
    "quote": "echo \"Updating latest pointer at root\""
   },
   {
    "id": "mk-ver",
    "fact": "and the retro_agent.exe.ver sidecar last.",
    "file": "agent/Makefile",
-   "line": 186,
+   "line": 187,
    "quote": "echo \"Publishing version sidecar retro_agent.exe.ver"
   },
   {

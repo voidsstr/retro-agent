@@ -517,10 +517,11 @@ def ra_bench_aa():
                  % (V('aa-levels'), box),
         source='')
     y = _heading(f, 108, None,
-                 'Ours: %s at %s, %s, vsync %s; Unreal Tournament reaches our Glide through '
-                 'AmigaMerlin\'s Glide 2 wrapper. A published run is another PC, its heading '
-                 'naming the site and the CPU: context, not a host-for-host comparison.'
-                 % (cpu, mhz, V('dec-date'), V('vsync-off')))
+                 'Ours: %s at %s, %s, vsync %s. Unreal Tournament: all ours via our Glide 2 '
+                 'layer %s (%s), hybrid via AmigaMerlin\'s wrapper. Published: another PC, '
+                 'its CPU named; context.'
+                 % (cpu, mhz, V('dec-date'), V('vsync-off'), V('ut-layer'),
+                    V('ut-aa-ours-date')))
     levels = [('none', 'no AA'), ('2x', '2x'), ('4x', '4x'), ('8x', '8x')]
 
     def published(prefix, cell):
@@ -546,6 +547,8 @@ def ra_bench_aa():
         ('q2-1024x32', 'Quake II', None, 'aa-proof-q2'),
         ('ss2-1024x32', 'Serious Sam: The Second Encounter', None, 'aa-proof-ss2'),
     ]
+    # UT's all-ours AA rows (queue H7, 2026-12-20): our g2on3 glide2x in place of the wrapper
+    also_ours = {'ut-1024x16': 'ut-1024x16-ours-aa'}
     cats, ours, hyb, pub = [], [], [], []
     for rid, game, prefix, proof in groups:
         fx.cite(proof)
@@ -557,14 +560,20 @@ def ra_bench_aa():
         else:
             pv, head = [None] * len(levels), '%s · %s' % (game, shown)
         mine = fx.rows[rid]['stack']            # UT's Glide 2 path is a hybrid: no ICD in it
+        if rid in also_ours and T(also_ours[rid], 'cell') != cell:
+            raise DataError('%s: %s is %s, its group is %s'
+                            % (DATA, also_ours[rid], T(also_ours[rid], 'cell'), cell))
         for (k, label), p in zip(levels, pv):
             cats.append((head, label))
-            ours.append(fx.series(rid, k, 'all-ours') if mine == 'all-ours' else None)
+            if rid in also_ours:
+                ours.append(fx.series(also_ours[rid], k, 'all-ours'))
+            else:
+                ours.append(fx.series(rid, k, 'all-ours') if mine == 'all-ours' else None)
             hyb.append(fx.series(rid, k, 'hybrid') if mine == 'hybrid' else None)
             pub.append(p)
     f.hbar(cats, {'all-ours': ours, 'hybrid': hyb, 'published': pub}, y=y, unit='fps',
-           labels={'all-ours': 'All ours on %s: our ICD %s, h5 Glide and vcr-kmd'
-                               % (box, V('dec-icd')),
+           labels={'all-ours': 'All ours on %s: our ICD %s (Glide 2 layer for UT), h5 Glide '
+                               'and vcr-kmd' % (box, V('dec-icd')),
                    'hybrid': UT_HYBRID,
                    'published': 'Published, the same demo on another PC'},
            axis_title='frames per second, four chips, vsync off',
@@ -572,12 +581,14 @@ def ra_bench_aa():
 
     f.source = fx.source_line()
     f.note('All ours means our OpenGL ICD, our h5 Glide and our vcr-kmd kernel driver on %s (%s '
-           'at %s); Unreal Tournament\'s rows are a hybrid: it reaches our Glide through '
-           'AmigaMerlin\'s Glide 2 wrapper (%s), with no OpenGL ICD in the path. Each anti-aliasing '
+           'at %s). Unreal Tournament has no OpenGL ICD in its path: its all-ours bars are our '
+           'Glide 2 layer %s over our h5 Glide and vcr-kmd (AA %s, no AA 2026-12-17), and its '
+           'hybrid bars are AmigaMerlin\'s %s wrapper over the same two (%s). Each anti-aliasing '
            'level is the driver\'s own four-chip setting, set for one '
            'clean boot; its cost against the no-AA cell is the evidence it reached the card. The '
            'published rows ran the same demo on other PCs, named with their CPUs: context, not a '
-           'host-for-host comparison.' % (box, cpu, mhz, V('ut-wrapper')))
+           'host-for-host comparison.' % (box, cpu, mhz, V('ut-layer'), V('ut-aa-ours-date'),
+                                          V('ut-wrapper'), V('dec-date')))
     fx.check_all_used()
     return f
 

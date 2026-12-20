@@ -41,6 +41,13 @@ each time.
   one run. A like-for-like AmigaMerlin arm needs its own AA rounds (one AA setting per boot), so it
   was not run here. At cfg 5 our translator is 2.5-3.1 % faster than AmigaMerlin's (2026-12-17).
 
+**The values the README's AA chart draws.** These are one decimal: the first timed cell of each
+round, and the no-AA cell from 2026-12-17 (the same g2on3, glide3x and kernel driver, another boot).
+
+| cell | no AA | 2x | 4x | 8x |
+|---|---|---|---|---|
+| 1024x768x16 | 65.4 | 59.2 | 43.0 | 24.4 |
+
 ## The engine screenshot under live AA (`--engine-shot`)
 
 `v56k_shots.py` has no UT route, and `vcrctl fbshot` refuses to read under multi-chip AA (its read

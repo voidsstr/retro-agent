@@ -82,8 +82,10 @@ stack, optimized and tested, visually and in speed at least as good).** As of 20
 AmigaMerlin binary is in any game's path on `.124`:
 - **Glide 2 games** load our `g2on3` from system32 since 2026-12-18 (AmigaMerlin's translator is kept
   as `glide2x_am31.dll`). UT99 runs 2.5-3.1 % faster on it, and UT99, Unreal Gold, Deus Ex and
-  Carmageddon 2 run from their own launchers (`vcr-kmd/evidence/perf_1218/g2on3_sys32/`). Still to
-  run: 1-chip and AA configurations, Descent 3 (gates in
+  Carmageddon 2 run from their own launchers (`vcr-kmd/evidence/perf_1218/g2on3_sys32/`). It holds
+  under 2x, 4x and 8x AA: UT99 1024x768x16 on four chips at 59.2, 43.0 and 24.4 fps, no wedge
+  (2026-12-20, `vcr-kmd/evidence/perf_1219/g2on3_gates/aa/`). Still to run: 1-chip, a same-boot AA
+  comparison with AmigaMerlin's translator, and Descent 3 (gates in
   [`docs/glide2-h5-plan.md`](docs/glide2-h5-plan.md) section 5).
 - **The ICD's Glide import library** is no longer an issue: since 2026-12-17 the ICD links
   `glide-implib/libglide3x_h5_icd.dll.a`, generated from our own h5 glide3x's exports, with an
@@ -837,7 +839,7 @@ Glide registry key (§6.4).
 | `FX_GLIDE_NUM_TMU` (Glide) | hardware | `1` disables the second TMU (and multitexture) |
 | `SSTH3_SLI_AA_CONFIGURATION` (Glide) | `0` | Voodoo 4/5 SLI/AA topology (§6.3) → pixel format |
 | `FX_GLIDE_SHUTDOWN` | unset | Set: call `grGlideShutdown` when the last context goes (pre-0.1.31 behaviour) |
-| `FX_GAMMA` | `1.3` | Gamma ramp at context creation; `1.0` or `0` leaves the ramp alone; identity restored on exit |
+| `FX_GAMMA` | `1.3` | Gamma ramp at context creation; `1.0` or `0` leaves the ramp alone; identity restored on exit. A game that sets its own ramp replaces it: DOOM 3 does, through `SetDeviceGammaRamp`, and the DAC then holds exactly the game's ramp (read from the colour table with `vcrctl fbshot --clut`, 2026-12-20, `vcr-kmd/evidence/perf_1220/d3_clut/`) |
 | `FX_DITHER` | 4×4 | `0` keeps Glide's 2×2 dither |
 | `FX_LOD_BIAS` | unset (no bias since 0.1.86; `-0.5` before) | Forces a texture LOD bias at every texture setup; unset, the application's own `GL_TEXTURE_LOD_BIAS_EXT` stands (CHANGELOG 0.1.86) |
 | `FX_NO_PALETTED_TEXTURE` | unset | Hide the paletted-texture extensions |
@@ -1508,7 +1510,9 @@ have shadowed it. And **no screenshot exists of our own Glide rendering, or of a
 the Voodoo 2** — capturing those is on the list for the next hardware session.
 The ICD's default gamma 1.3 is loaded into the card's DAC, so it is not visible
 in an engine capture; these frames show geometry, texturing and filtering, not
-the gamma change.
+the gamma change. What the DAC really applies is read with `vcrctl fbshot --clut`
+(since 2026-12-15): for DOOM 3, which sets its own ramp, the table holds that ramp
+exactly ([`vcr-kmd/evidence/perf_1220/d3_clut/`](vcr-kmd/evidence/perf_1220/d3_clut/README.md)).
 
 <table>
 <tr>

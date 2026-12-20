@@ -7,7 +7,7 @@
    "figure": "ra-devloop",
    "claim": "the clean-room stack builds with mingw gcc 13 on Linux",
    "file": "voodoo-cleanroom/README.md",
-   "line": 2026,
+   "line": 2110,
    "quote": "mingw gcc 13 on Linux"
   },
   {
@@ -231,7 +231,7 @@
    "figure": "ra-devloop",
    "claim": "the bench puts our ICD beside the game as retrogl.dll, md5 compared",
    "file": "scripts/benchmarks/v56k_bench.py",
-   "line": 2760,
+   "line": 3257,
    "quote": "Mixin: put our ICD beside the exe as retrogl.dll and make sure the bytes on the box are the bytes we mean (md5 compared, never trusted)."
   },
   {
@@ -239,7 +239,7 @@
    "figure": "ra-devloop",
    "claim": "the build staged is the one in this checkout",
    "file": "scripts/benchmarks/v56k_bench.py",
-   "line": 2686,
+   "line": 3173,
    "quote": "build it in THIS checkout"
   },
   {
@@ -247,7 +247,7 @@
    "figure": "ra-devloop",
    "claim": "staging an older build than the box runs is refused",
    "file": "scripts/benchmarks/v56k_bench.py",
-   "line": 2704,
+   "line": 3191,
    "quote": "an older build than the newest one the box already runs is refused unless"
   },
   {
@@ -359,7 +359,7 @@
    "figure": "ra-devloop",
    "claim": "results go to results.csv (+ versions.json) in the repo",
    "file": "docs/v56k-benchmark-plan.md",
-   "line": 183,
+   "line": 200,
    "quote": "Results live in `scripts/benchmarks/results/<name>/results.csv` (+ `versions.json`)."
   },
   {
@@ -367,7 +367,7 @@
    "figure": "ra-devloop",
    "claim": "each bench cell writes its rows to results.csv in its outdir",
    "file": "scripts/benchmarks/v56k_bench.py",
-   "line": 3935,
+   "line": 4542,
    "quote": "csv_path = args.outdir / \"results.csv\""
   },
   {
@@ -375,7 +375,7 @@
    "figure": "ra-devloop",
    "claim": "the round refuses a results directory outside the repo tree (/tmp)",
    "file": "scripts/benchmarks/v56k_aa_round.py",
-   "line": 1374,
+   "line": 1468,
    "quote": "REFUSING a results directory under /tmp"
   },
   {
@@ -511,7 +511,7 @@
    "figure": "ra-devloop",
    "claim": "C:\\retrogl.log is the ICD tracer",
    "file": "voodoo-cleanroom/README.md",
-   "line": 994,
+   "line": 1048,
    "quote": "### 11.1 `C:\\retrogl.log` — the ICD tracer"
   },
   {
@@ -519,7 +519,7 @@
    "figure": "ra-devloop",
    "claim": "it opens, flushes and closes the file on every line, so it survives a crash",
    "file": "voodoo-cleanroom/README.md",
-   "line": 996,
+   "line": 1050,
    "quote": "opens, flushes and closes the file on every line**, so the log survives a crash."
   },
   {
@@ -527,7 +527,7 @@
    "figure": "ra-devloop",
    "claim": "it records which glide3x.dll was loaded",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1002,
+   "line": 1056,
    "quote": "which `glide3x.dll` was loaded"
   },
   {
@@ -535,7 +535,7 @@
    "figure": "ra-devloop",
    "claim": "it records the grSstWinOpen arguments",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1004,
+   "line": 1058,
    "quote": "the exact `grSstWinOpen` arguments and return value"
   },
   {
@@ -543,7 +543,7 @@
    "figure": "ra-devloop",
    "claim": "and every failure branch",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1005,
+   "line": 1059,
    "quote": "every failure branch."
   },
   {
@@ -559,7 +559,7 @@
    "figure": "ra-devloop",
    "claim": "--clut puts every pixel through the CLUT the DAC uses: the colours the monitor gets",
    "file": "CLAUDE.md",
-   "line": 2778,
+   "line": 2856,
    "quote": "With `--clut` it puts every pixel through the colour table (CLUT) the DAC really uses, so the PNG holds the colours the monitor gets:"
   },
   {
@@ -567,7 +567,7 @@
    "figure": "ra-devloop",
    "claim": "a verified fix gets a test",
    "file": "tests/README.md",
-   "line": 641,
+   "line": 660,
    "quote": "## Adding a test when a fix is verified"
   },
   {
@@ -575,7 +575,7 @@
    "figure": "ra-devloop",
    "claim": "the test asserts the fixed value and the old buggy one",
    "file": "tests/README.md",
-   "line": 646,
+   "line": 665,
    "quote": "Assert both the fixed value AND the old buggy value (documents the failure mode)."
   },
   {
@@ -583,7 +583,7 @@
    "figure": "ra-devloop",
    "claim": "tests/run_all.sh must stay green",
    "file": "tests/README.md",
-   "line": 648,
+   "line": 667,
    "quote": "`bash tests/run_all.sh` must stay green."
   }
  ]

@@ -171,7 +171,7 @@
         },
         {
           "file": "scripts/game-servers/gameservers.py",
-          "line": 1012,
+          "line": 1034,
           "quote": "\"label\": \"Tribes 2\","
         }
       ]
@@ -266,7 +266,7 @@
       "label": "LAN play",
       "claim": "fleet boxes join the host's game servers together",
       "file": "scripts/game-servers/README.md",
-      "line": 676,
+      "line": 692,
       "quote": "Verified with two fleet boxes in the server at once"
     },
     {
@@ -348,7 +348,7 @@
         },
         {
           "file": "docs/fleet-inventory.md",
-          "line": 51,
+          "line": 48,
           "quote": "| Windows 7 |"
         },
         {
@@ -393,12 +393,12 @@
         },
         {
           "file": "agent/src/handlers.c",
-          "line": 98,
+          "line": 100,
           "quote": "{ \"IPXSETUP\", 1, NULL, handle_ipxsetup, 0 },"
         },
         {
           "file": "agent/src/handlers.c",
-          "line": 104,
+          "line": 106,
           "quote": "{ \"PROMPT_WAIT\",1, NULL, handle_prompt_wait, 0 },"
         },
         {
@@ -485,7 +485,7 @@
         },
         {
           "file": "docs/fleet-inventory.md",
-          "line": 55,
+          "line": 51,
           "quote": "Pentium(R) Dual-Core CPU E5300 @ 2.60GHz"
         }
       ]
@@ -597,7 +597,7 @@
       ],
       "claim": "the board carries four VSA-100 chips; our Glide drives them in 4-chip SLI with AA",
       "file": "voodoo-cleanroom/README.md",
-      "line": 123,
+      "line": 135,
       "quote": "Voodoo 5 6000 (Strange God AGP reproduction, `121A:0009`, 4 VSA-100 chips)",
       "also": [
         {
@@ -617,7 +617,7 @@
       "text": "runs the stock DOOM 3",
       "claim": "ICD 0.1.93 runs the unmodified DOOM 3 exe, emulating the features the chip lacks",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 700,
+      "line": 791,
       "quote": "## 0.1.93 — DOOM 3 on the stock exe: cube maps + DOT3 + two-sided stencil emulated"
     },
     {
