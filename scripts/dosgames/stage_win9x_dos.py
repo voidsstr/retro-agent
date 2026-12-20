@@ -206,10 +206,20 @@ def rd_game_bat(t):
                   "pause",
                   "goto done",
                   ":run"]
+    # "dos16m": a DOS/4G(W) or DOS/16M title's memory cap in REAL DOS, e.g.
+    # ":32M". On .243 (128 MB) DOS/4GW 1.97 reset the P1 the moment Descent
+    # started; the build VM at 128 MB showed exception 0Dh, at 64 MB it never
+    # appears (CLAUDE.md, the DALI section). Set for the game only, cleared after.
+    cap = t["real_dos"].get("dos16m")
+    if cap:
+        assert re.fullmatch(r"[0-9A-Za-z:@]{1,16}", cap), cap
+        lines.append("set DOS16M=" + cap)
     for l in t["launch"]:
         assert not re.search(r"[<>()]", l), l
         first = l.split()[0] if l.split() else ""
         lines.append("call " + l if first.upper().endswith(".BAT") else l)
+    if cap:
+        lines.append("set DOS16M=")
     lines += [":done", "C:", "cd \\"]
     return ("\r\n".join(lines) + "\r\n").encode("ascii")
 

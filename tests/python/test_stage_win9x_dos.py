@@ -768,3 +768,19 @@ def test_a_title_a_win98_dos_box_refuses_keeps_its_real_dos_route(lib):
     assert t["real_dos"] == route
     assert said in t["notes"]
     assert "CANNOT run it (measured 2026-12-15" in t["notes"]
+
+
+def test_a_real_dos_dos16m_cap_is_set_for_the_game_only(tmp_path):
+    """DOS/4GW 1.97 reset .243 (128 MB) the moment Descent started in real DOS;
+    the cap is the fix (CLAUDE.md, DALI). A real_dos title can carry it: set just
+    before the game, cleared after, so the rest of real DOS never sees it. A
+    title without one gets no DOS16M line at all."""
+    t = _real_dos_title(tmp_path)
+    assert not any("DOS16M" in c for c in _cmds(sw.rd_game_bat(t)))
+    t["real_dos"]["dos16m"] = ":32M"
+    cmds = _cmds(sw.rd_game_bat(t))
+    g = cmds.index("PRIV.EXE")
+    assert cmds[g - 1] == "set DOS16M=:32M" and cmds[g + 1] == "set DOS16M="
+    t["real_dos"]["dos16m"] = ":32M & del C:\\AUTOEXEC.BAT"
+    with pytest.raises(AssertionError):
+        sw.rd_game_bat(t)
