@@ -34,7 +34,7 @@
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 2108,
+          "line": 2112,
           "quote": "3dfx's leaked/released H5 source; SGI 1991–97 OpenGL"
         },
         {
@@ -83,7 +83,7 @@
       "id": "icd-cleanroom-versions",
       "text": "versions 0.1.x",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2111,
+      "line": 2115,
       "quote": "| ICD size / version | ~2.7 MB / **0.1.x** |"
     },
     {
@@ -91,14 +91,14 @@
       "text": "[voodoo-cleanroom 0.1.N] in GL_VERSION",
       "md": "`[voodoo-cleanroom 0.1.N]` in `GL_VERSION`",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2112,
+      "line": 2116,
       "quote": "the build is in `GL_VERSION` `… [voodoo-cleanroom 0.1.N]`"
     },
     {
       "id": "icd-cleanroom-size",
       "text": "~2.7 MB",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2111,
+      "line": 2115,
       "quote": "| ICD size / version | ~2.7 MB / **0.1.x** |"
     },
     {
@@ -146,7 +146,7 @@
       "id": "icd-vintage-origin",
       "text": "OpenGL, SGI 1991–97 + 3dfx",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2108,
+      "line": 2112,
       "quote": "3dfx's leaked/released H5 source; SGI 1991–97 OpenGL",
       "also": [
         {
@@ -161,7 +161,7 @@
       "text": "versions 0.1.0–0.5.0",
       "md": "versions 0.1.0–0.5.0 (the version is in the renderer string from 0.2.0)",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2111,
+      "line": 2115,
       "quote": "~704 KB / **0.1.0–0.5.0** (the version is in the renderer string from 0.2.0) |"
     },
     {
@@ -169,14 +169,14 @@
       "text": "3Dfx … [retro3dfx 0.x] in the renderer string",
       "md": "`3Dfx … [retro3dfx 0.x]` in the renderer string",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2112,
+      "line": 2116,
       "quote": "`3Dfx … [retro3dfx 0.x]`"
     },
     {
       "id": "icd-vintage-size",
       "text": "~704 KB",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2111,
+      "line": 2115,
       "quote": "~704 KB / **0.1.0–0.5.0**"
     },
     {
@@ -305,7 +305,7 @@
         },
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 2113,
+          "line": 2117,
           "quote": "its own H5 display driver + D3D HAL + miniport"
         }
       ]
@@ -410,7 +410,7 @@
       "text": "4 × VSA-100 · box .124",
       "md": "Voodoo 5 6000 (4 × VSA-100) in `.124`; the whole lane — ICD, Glide and kernel driver — has run there since 2026-09-26",
       "file": "voodoo-cleanroom/README.md",
-      "line": 135,
+      "line": 139,
       "quote": "| **`.124`** | Voodoo 5 6000 (Strange God AGP reproduction, `121A:0009`, 4 VSA-100 chips)",
       "also": [
         {
@@ -434,7 +434,7 @@
       "id": "board-vintage-title",
       "text": "Voodoo 5 5500",
       "file": "voodoo-cleanroom/README.md",
-      "line": 136,
+      "line": 140,
       "quote": "| **`.143`** | Voodoo 5 5500, second adapter behind a GeForce 6800 | The vintage lane's box."
     },
     {
@@ -447,17 +447,17 @@
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 136,
+          "line": 140,
           "quote": "| **`.143`** | Voodoo 5 5500, second adapter behind a GeForce 6800 | The vintage lane's box."
         },
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 291,
+          "line": 295,
           "quote": "Per-run JSON of `driver-bench` runs through 2026-07-24 — this stack's `.124` runs **and** vintage-lane `.143` runs"
         },
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 1461,
+          "line": 1465,
           "quote": "Earlier Voodoo 5 history: on the V5 5500 (2026-08-14) the vintage lane's tuned 0.4.0 ICD"
         },
         {
@@ -496,7 +496,7 @@
       "id": "build-cleanroom-title",
       "text": "mingw gcc 13 on Linux",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2110,
+      "line": 2114,
       "quote": "| Build | mingw gcc 13 on Linux | Wine + MSVC / Windows 2000 DDK |"
     },
     {
@@ -517,7 +517,7 @@
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 2110,
+          "line": 2114,
           "quote": "| Build | mingw gcc 13 on Linux | Wine + MSVC / Windows 2000 DDK |"
         }
       ]
@@ -527,7 +527,7 @@
       "text": "predeploy gate, d3dlab goldens",
       "md": "`predeploy.sh` gate, `d3dlab` goldens",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2114,
+      "line": 2118,
       "quote": "| Tests | `../tests/` | `retro-3dfx/tests/` (`predeploy.sh`, `d3dlab` goldens) |",
       "also": [
         {
@@ -563,7 +563,7 @@
       "id": "yardstick",
       "text": "Both lanes are measured against a third driver, AmigaMerlin 3.1-R11; every benchmark row names its stack.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2116,
+      "line": 2120,
       "quote": "**AmigaMerlin** (3.1-R11 on `.124`) is a third, retail driver — the stable yardstick both lanes are measured against.",
       "also": [
         {

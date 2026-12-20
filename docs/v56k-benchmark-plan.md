@@ -213,10 +213,38 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | UT99 436 (D3DDrv -> AmigaMerlin D3D HAL) | **cfg 5: 1024x768 69.1, 800x600 69.5**; dies at 1280x960+ | **cfg 5: 800x600 68.1 — UT99's real 32-bit route**; dies at 1024x768/32 and above (`process-exited`, records kept) | the answer to "UT99 wouldn't go 32-bit": use D3DDrv at 800x600 |
 | RtCW (`rtcw:openglv5`) | **116-127 fps @640x480 cfg 2** | sweeping | loads its bundled Wicked3D `gl/openglv5.dll` on the first launch after an `r_glDriver` change regardless of `+set`/config (mechanism not fully established). Removing the file to force the ICD WEDGED the box — the runner reads back which ICD loaded instead |
 | Serious Sam TFE / TSE (OpenGL) | not yet measured | not yet measured | the first harness bypassed the staged **disc-mount launcher** and got the CD check it exists to prevent — a harness fault. The bench launcher is now generated from the fleet mount template; untested on the box |
-| Unreal Gold / Deus Ex (Glide) | **H8 done 2026-12-20 (cfg 5, 4 chips, 16 bpp, game-local `glide2x.dll`): Unreal Gold 1024x768 ours (g2on3) 180.25 vs AmigaMerlin's translator 175.6 (+2.6 %), 640x480 207.25 vs 200.2 (+3.5 %), never overlapping; Deus Ex 1024x768 134.2 vs 134.4 (a tie inside its ±4 % run spread)**. The first run (05:05) had stopped at Unreal Gold's first-run wizard: the favourites agent had damaged a UTF-16 `Unreal.ini` (fixed the same day, `scripts/gameindex/cfgtext.py`) | refused: GlideDrv is Glide 2.x, no 32-bit framebuffer | UE1 `-benchmark` never exits. Both now use the engine's own TimeDemo (`v56k_bench` `UnrealGoldFlyby`, `DeusExIntro`; method in `voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ue1_timedemo/README.md`) |
+| Unreal Gold / Deus Ex (Glide) | **H8 done 2026-12-20 (cfg 5, 4 chips, 16 bpp; ours = system32's g2on3, AmigaMerlin's translator staged as the game-local `glide2x.dll`): Unreal Gold 1024x768 ours (g2on3) 180.25 vs AmigaMerlin's translator 175.6 (+2.6 %), 640x480 207.25 vs 200.2 (+3.5 %), never overlapping; Deus Ex 1024x768 134.2 vs 134.4 (a tie inside its ±4 % run spread)**. The first run (05:05) had stopped at Unreal Gold's first-run wizard: the favourites agent had damaged a UTF-16 `Unreal.ini` (fixed the same day, `scripts/gameindex/cfgtext.py`) | refused: GlideDrv is Glide 2.x, no 32-bit framebuffer | UE1 `-benchmark` never exits. Both now use the engine's own TimeDemo (`v56k_bench` `UnrealGoldFlyby`, `DeusExIntro`; method in `voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ue1_timedemo/README.md`) |
 | AA settings cfg 1/3/4/6/7/8 | **blocked** — AA never engages via registry/env on AmigaMerlin's Glide; OUR Glide turns cfg 1 into a malformed 4-chip request and AmigaMerlin's kernel deep-wedges on it (2026-09-26 03:23); on vcr-kmd cfg 1/3/7 all wedged (2026-09-26 16:50) | — | supervised only. The safety net is built and its refusals proven on 86Box, not on silicon and not on master (resume point 2026-09-27 07:30: deploy dependency + steps 15-20); vendor golden via §4.1 |
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
+
+### Resume point (2026-12-20 08:00) - tris and strips measured; the TRILIST gate is running; three more rounds are queued; `.243` is dark
+
+- **`.124` now:** ICD 0.1.100 `aa5b20e2`, Glide 094 C `d2c099dc`, g2on3 `2902ff25`, vcr-kmd. The
+  TRILIST gate (`perf_1220/trilist/gate/run_gate.sh`, part of `after_h8.sh`) has held it since
+  07:39 (deployhold until 12:39). Its round log is `trilist/gate/round_gate.log`.
+- **glidelab tris (07:18-07:20, `perf_1220/tris/README.md`):** a 9-word vertex goes at ~230 MB/s
+  whether sent one triangle a call or as a 256-triangle list (0.486 us a triangle). Strips of 2
+  take 0.321 us. From strips of 4 up the rate is the chip's setup, 3.78 M triangles/s, the same
+  on one chip and on four. The TRILIST list is 2.8 % faster than the deployed list.
+- **ICD strips (0.1.102-strips1, 07:20-07:39, `perf_1220/strips/README.md`): no gain, stays
+  opt-in and off.** Quake III 1024x768x16 -0.7 %, RtCW -0.1 % at chains of 4, with 30 % of RtCW's
+  triangles sent as strips. Strips of 2 read +0.9 % and +3.3 % in one cell each, and strips of 8
+  read -4.3 %. Pictures: 3 pixels of a 32 bpp frame are 2 LSB off (setup rounding), and the 16 bpp
+  differences are a flip race in two torn top rows. 0.1.100 is back (read back OK).
+- **Queued, in order (each its own clean boot, nothing to start by hand):**
+  1. `after_chain2.sh` (pid 761089), after the gate:
+     - `ubcolor/run_ubcolor.sh`: ICD 0.1.103-ubcolor1, `RETROGL_UBCOLOR`, `RETROGL_STRIPS=2` and
+       both, three runs an arm, framecmp pictures;
+     - `tse_speed/run_tse.sh 5`: Serious Sam TSE at its Speed preset against the box's own, the
+       way the published rows were run (queue H10 b);
+     - the asm Glide 094g quake stage into `perf_1220/asmquake` (H10 c);
+     - `tse_speed/run_tse.sh 7`: the same at 4x AA.
+  2. `after_chain3.sh`, after chain 2: `asm_rtcw/run_asm_rtcw.sh`, the 3DNow! triangle setup
+     against the C build in RtCW (where the C setup is 16.9 % of the frame) and Quake III, with
+     ICD profiles of both arms.
+- **H10 (a) is answered** by `perf_1219/rtcw`: RtCW's "67.2 against Wicked3D 91.9" was not like for
+  like. At 32 bpp ours and Wicked3D tie (65-69); at 16 bpp Wicked3D reads 118 against our ~101.
 
 ### Resume point (2026-12-20 07:00) - H8 is timing on `.124`; glidelab tris and the ICD strip candidate are queued behind it; `.243` is dark
 

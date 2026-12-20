@@ -262,6 +262,16 @@ def _times(s):
 
 UT_HYBRID = ("Hybrid: Unreal Tournament through AmigaMerlin's Glide 2 wrapper, over our h5 "
              'Glide and vcr-kmd (no OpenGL ICD)')
+G2_HYBRID = ("Hybrid: the Glide 2 games through AmigaMerlin's Glide 2 wrapper, over our h5 "
+             'Glide and vcr-kmd (no OpenGL ICD)')
+
+
+def _exact(v):
+    """A value label that prints the number exactly, one decimal at least (180.25, 174.2)."""
+    for d in (1, 2):
+        if round(v, d) == v:
+            return '{:,.{d}f}'.format(v, d=d)
+    raise DataError('%s: %r needs more than two decimals' % (DATA, v))
 
 
 def _heading(f, y, title=None, note=None):
@@ -362,26 +372,39 @@ def ra_bench():
     ut = [('800x600', 'ut-800x16'), ('1024x768', 'ut-1024x16')]
     # UT's all-ours rows (2026-12-17): our g2on3 glide2x in place of AmigaMerlin's wrapper
     ut_ours = {'ut-800x16': 'ut-800x16-ours', 'ut-1024x16': 'ut-1024x16-ours'}
+    # Unreal Gold and Deus Ex (2026-12-20, queue H8): each row holds both arms of one
+    # same-boot A/B, AmigaMerlin's wrapper (hybrid) and our g2on3 (all ours); no
+    # AmigaMerlin-own-stack run exists for them, so they have no AmigaMerlin bar
+    ug = [('640x480', 'ug-640x16'), ('1024x768', 'ug-1024x16')]
+    dx = [('1024x768', 'dx-1024x16')]
     cats, ours, hyb, theirs = [], [], [], []
     for group, items, am_row, am_i in (
             ('Quake III Arena · 32-bit colour', q3, 'am-q3', 1),
             ('Quake II · 32-bit colour', q2, 'am-q2', 1),
-            ('Unreal Tournament 436 · Glide 2 · 16-bit', ut, 'am-ut', None)):
+            ('Unreal Tournament 436 · Glide 2 · 16-bit', ut, 'am-ut', None),
+            ('Unreal Gold 226 · Glide 2 · 16-bit', ug, None, None),
+            ('Deus Ex 1.112fm · Glide 2 · 16-bit', dx, None, None)):
         for res, rid in items:
             _check_cell(fx, rid, res)
             cats.append((group, res))
-            mine = fx.rows[rid]['stack']        # UT's AmigaMerlin-wrapper path is a hybrid
-            if rid in ut_ours:
-                _check_cell(fx, ut_ours[rid], res)
-                ours.append(fx.series(ut_ours[rid], 'none', 'all-ours'))
+            mine = fx.rows[rid]['stack']        # the AmigaMerlin-wrapper path is a hybrid
+            if mine == 'hybrid+all-ours':
+                hyb.append(fx.series(rid, 'none', 'hybrid', 0))
+                ours.append(fx.series(rid, 'none', 'all-ours', 1))
             else:
-                ours.append(fx.series(rid, 'none', 'all-ours') if mine == 'all-ours' else None)
-            hyb.append(fx.series(rid, 'none', 'hybrid') if mine == 'hybrid' else None)
-            theirs.append(fx.series(am_row, res, 'amigamerlin', am_i))
+                if rid in ut_ours:
+                    _check_cell(fx, ut_ours[rid], res)
+                    ours.append(fx.series(ut_ours[rid], 'none', 'all-ours'))
+                else:
+                    ours.append(fx.series(rid, 'none', 'all-ours') if mine == 'all-ours' else None)
+                hyb.append(fx.series(rid, 'none', 'hybrid') if mine == 'hybrid' else None)
+            theirs.append(fx.series(am_row, res, 'amigamerlin', am_i) if am_row else None)
     f.hbar(cats, {'all-ours': ours, 'amigamerlin': theirs, 'hybrid': hyb}, y=y, unit='fps',
-           labels={'all-ours': 'All ours: our OpenGL ICD (Glide 2 layer for UT), h5 Glide and vcr-kmd',
+           value_format=_exact,
+           labels={'all-ours': 'All ours: our OpenGL ICD (our Glide 2 layer for the Glide 2 games), '
+                               'h5 Glide and vcr-kmd',
                    'amigamerlin': 'AmigaMerlin %s' % V('am-version'),
-                   'hybrid': UT_HYBRID},
+                   'hybrid': G2_HYBRID},
            axis_title='frames per second, four chips, no anti-aliasing',
            category_title='Resolution', group_title='Game')
 
@@ -394,6 +417,12 @@ def ra_bench():
            '%s wrapper over the same (2026-12-15), and read 65.3 and 63.8 in the same session '
            'as our layer.'
            % (box, cpu, mhz, V('card-chips'), V('am-version'), V('ut-wrapper')))
+    ug_gain = ['{:+.1f} %'.format((N(r, 'none', 1) / N(r, 'none', 0) - 1) * 100)
+               for r in ('ug-1024x16', 'ug-640x16')]
+    f.note('Unreal Gold and Deus Ex (2026-12-20) are timed by their engines\' own timedemos, '
+           'our g2on3 against AmigaMerlin\'s wrapper on one boot: Unreal Gold %s at 1024x768 '
+           'and %s at 640x480, every run; Deus Ex is a tie, its runs varying by about 4 %% '
+           'either way on one boot.' % tuple(ug_gain))
     tiles = _tiles(fx)
     f.note('The tiles: %s.' % '; '.join(
         '%s %s %s%s' % (name, _fps(ours), unit, (', AmigaMerlin %s' % _fps(theirs)) if theirs else '')

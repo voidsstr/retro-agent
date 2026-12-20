@@ -84,7 +84,11 @@ AmigaMerlin binary is in any game's path on `.124`:
   as `glide2x_am31.dll`). UT99 runs 2.5-3.1 % faster on it, and UT99, Unreal Gold, Deus Ex and
   Carmageddon 2 run from their own launchers (`vcr-kmd/evidence/perf_1218/g2on3_sys32/`). It holds
   under 2x, 4x and 8x AA: UT99 1024x768x16 on four chips at 59.2, 43.0 and 24.4 fps, no wedge
-  (2026-12-20, `vcr-kmd/evidence/perf_1219/g2on3_gates/aa/`). Still to run: 1-chip, a same-boot AA
+  (2026-12-20, `vcr-kmd/evidence/perf_1219/g2on3_gates/aa/`). Timed by each engine's own
+  timedemo on one boot against AmigaMerlin's translator, it is 2.6 % faster in Unreal Gold at
+  1024x768 (180.25 against 175.6 fps) and 3.5 % at 640x480, in every run, and ties it in Deus Ex
+  (134.2 against 134.4; that title's runs vary by about 4 %) (2026-12-20,
+  `vcr-kmd/evidence/perf_1220/ue1_timedemo/`). Still to run: 1-chip, a same-boot AA
   comparison with AmigaMerlin's translator, and Descent 3 (gates in
   [`docs/glide2-h5-plan.md`](docs/glide2-h5-plan.md) section 5).
 - **The ICD's Glide import library** is no longer an issue: since 2026-12-17 the ICD links

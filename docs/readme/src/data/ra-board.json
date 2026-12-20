@@ -90,7 +90,7 @@
       "id": "chip_mem",
       "claim": "The card has 256 MB, 64 MB a chip.",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 705,
+      "line": 771,
       "quote": "use the card's 256 MB (64 MB a chip) wherever it helps;"
     },
     {
@@ -272,42 +272,42 @@
       "id": "cfg_glide",
       "claim": "Glide, not the display driver, reads the topology from SSTH3_SLI_AA_CONFIGURATION.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 509,
+      "line": 513,
       "quote": "Glide — not the display driver — reads the topology from"
     },
     {
       "id": "cfg_request",
       "claim": "Glide asks the driver to program it with SLI_AA_REQUEST.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 511,
+      "line": 515,
       "quote": "with `SLI_AA_REQUEST`:"
     },
     {
       "id": "cfg5",
       "claim": "cfg 5: 4-way SLI; the code falls through to the default, all chips SLI.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 519,
+      "line": 523,
       "quote": "| 5 | 4-way SLI (4-chip) | falls through to the default: all chips SLI |"
     },
     {
       "id": "cfg6",
       "claim": "cfg 6 on a 4-chip board: 2-way SLI + 2x AA.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 520,
+      "line": 524,
       "quote": "on a 4-chip board, 2-way SLI + 2× AA"
     },
     {
       "id": "cfg7",
       "claim": "cfg 7 on a 4-chip board: 4x AA with no SLI, 1 sample per chip.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 521,
+      "line": 525,
       "quote": "on a 4-chip board, 4× AA with **no** SLI (1 sample per chip)"
     },
     {
       "id": "cfg8",
       "claim": "cfg 8: 8x AA, no SLI, 2 samples per chip on a 4-chip board.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 522,
+      "line": 526,
       "quote": "| 8 | 8× AA, no SLI | 8 samples (2 per chip on a 4-chip board) |"
     },
     {
@@ -405,35 +405,35 @@
       "id": "v_aa_date",
       "claim": "In-game AA works at 2x, 4x and 8x (2026-09-30).",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 1321,
+      "line": 1387,
       "quote": "### Resume point (2026-09-30 19:30) - in-game AA WORKS at 2x, 4x AND 8x; the to-do list"
     },
     {
       "id": "v_aa_stack",
       "claim": "The AA runs: Quake II 1280x960x32 on our ICD + Glide + vcr-kmd.",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 1333,
+      "line": 1399,
       "quote": "| config | result (Quake II 1280x960x32, our ICD + Glide + vcr-kmd) |"
     },
     {
       "id": "v_aa6",
       "claim": "cfg 6 = 2x works; the user saw smooth AA.",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 1335,
+      "line": 1401,
       "quote": "| 6 = 2x | **works**: 5 launches, splash + console + quit clean; user: smooth AA, looked right |"
     },
     {
       "id": "v_aa7",
       "claim": "cfg 7 = 4x works; the user saw smooth AA.",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 1336,
+      "line": 1402,
       "quote": "| 7 = 4x | **works**: 2 launches, clean; user: smooth AA, looked right |"
     },
     {
       "id": "v_aa8",
       "claim": "cfg 8 = 8x works; the user saw smooth AA.",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 1337,
+      "line": 1403,
       "quote": "| 8 = 8x | **works** (kernel with READ_EN, 16:43): 3 launches, clean; user: smooth AA, looked right |"
     }
   ]

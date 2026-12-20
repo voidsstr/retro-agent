@@ -119,7 +119,7 @@
    "figure": "ra-tests",
    "claim": "the protocol tests run the real client code",
    "file": "tests/README.md",
-   "line": 184,
+   "line": 192,
    "quote": "exercise the real client code directly."
   },
   {
@@ -183,7 +183,7 @@
    "figure": "ra-tests",
    "claim": "native tests compile vcr-kmd headers too",
    "file": "tests/README.md",
-   "line": 76,
+   "line": 84,
    "quote": "TRUE-SOURCE: vcr-kmd include/vcr_gamma.h"
   },
   {
@@ -223,7 +223,7 @@
    "figure": "ra-tests",
    "claim": "the sibling harness is the vintage H5 / SGL lane",
    "file": "tests/README.md",
-   "line": 170,
+   "line": 178,
    "quote": "also invokes the retro-3dfx harness (vintage H5 display driver +"
   },
   {
@@ -359,7 +359,7 @@
    "figure": "ra-tests",
    "claim": "every test also asserts the old buggy computation",
    "file": "tests/README.md",
-   "line": 181,
+   "line": 189,
    "quote": "Each test also asserts the *old buggy* computation to document the"
   },
   {

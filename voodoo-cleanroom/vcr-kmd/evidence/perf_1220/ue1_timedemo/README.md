@@ -128,13 +128,27 @@ ours 179.8-182.3 at 1024x768 and 207.0-210.7 at 640x480, AmigaMerlin 175.2-177.2
 | AmigaMerlin b, 1024x768 | 18295 | 140.3 | 50.6 | 366.8 |
 | **mean of the four runs** | | **ours 134.2, AmigaMerlin 134.4** | | |
 
-- **A tie.** The two arms' means differ by 0.2 %, and each arm spans 129.5-140.3: a run of the same
-  arm on the same boot varies by ±4 %, which is ten times the difference. The warm-up cells count
+- **A tie.** The two arms' means differ by 0.2 %. Our runs span 129.5-140.1 and AmigaMerlin's
+  131.3-140.3: a run of the same arm on the same boot varies by ±4 %, twenty times the difference. The warm-up cells count
   here because Deus Ex's warm-up is the same full intro pass as the timed cell.
 - **The peak differs and the average does not.** AmigaMerlin reaches 366-375 fps in the intro's
   lightest frames and ours 334-339. Those frames are a few milliseconds each and barely move a
   130 s average. Our translator's fixed cost per frame is the likely reason; this round does not
   prove it.
+
+### Summary
+
+fps on `.124`, four chips, no AA. AmigaMerlin's translator is its Glide 2 to Glide 3 wrapper
+(GlideXP, `glide2x_am31.dll` `a0d0841a`, staged beside each game's exe). Ours is g2on3
+`2902ff25` in system32. Both run over the same h5 Glide and vcr-kmd, so the two arms differ
+only in that one DLL. Unreal Gold: the mean of every run above (four at 1024x768, warm-ups included, and
+two at 640x480). Deus Ex: the mean of its four runs.
+
+| title | cell | AmigaMerlin's GlideXP | our g2on3 | ours against theirs |
+|---|---|---|---|---|
+| Unreal Gold 226 | 1024x768x16 | 175.6 | 180.25 | +2.6 % |
+| Unreal Gold 226 | 640x480x16 | 200.2 | 207.25 | +3.5 % |
+| Deus Ex 1.112fm | 1024x768x16 | 134.4 | 134.2 | -0.2 %, a tie |
 
 ### What the cycle times show about the method
 
