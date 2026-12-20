@@ -1876,6 +1876,97 @@ def test_ut99_waits_out_the_demo_instead_of_reading_its_locked_log(bench):
     assert "TEXT:exit" in src and "process_alive" in src
 
 
+def test_ut99_engine_shot_is_opt_in_mid_demo_and_never_touches_a_players_shots(bench, tmp_path, monkeypatch):
+    """--engine-shot (2026-12-20, queue H7): under live multi-chip AA vcrctl fbshot refuses
+    to read, so the only picture is UE1's own `Shot` through GlideDrv's read lock - which our
+    glide3x allows only with RETRO_GLIDE_AA_LFB_READ=1. The shot is F11 (UT's own bind), never
+    F9's SShot (it sets the brightness and flushes the caches), it is taken mid-demo and SAID on
+    the row, and a timed cell without the flag presses no extra key. Only the new Shot*.bmp is
+    fetched and removed - .124 holds 26 earlier ones."""
+    import asyncio, inspect, io, json
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (1024, 768), (40, 80, 120)).save(buf, "BMP")
+    bmp = buf.getvalue()
+    sysdir = bench.UT99Bench("glide").root + "\\System"
+
+    class FakeBox:
+        def __init__(self, names):
+            self.names, self.keys, self.deleted = set(names), [], []
+            self.files = {sysdir + "\\User.ini": b"[Engine.Input]\r\nF9=SShot\r\nF10=Cancel\r\nF11=\r\n"}
+        async def cmd(self, c, timeout=60.0):
+            if c.startswith("DIRLIST"):
+                return 0, json.dumps([{"name": n} for n in sorted(self.names)])
+            if c.startswith("DELETE"):
+                self.deleted.append(c.split("\\")[-1]); self.names.discard(c.split("\\")[-1])
+            return 0, "OK"
+        async def text(self, c, timeout=60.0):
+            if c.startswith("UIKEY"):
+                self.keys.append(c.split()[1])
+                if c.split()[1] == "F11":
+                    self.names.add("Shot0026.bmp")
+            return "OK"
+        async def download(self, path):
+            if path.endswith("Shot0026.bmp"):
+                return bmp
+            return self.files.get(path)
+        async def upload(self, path, data):
+            self.files[path] = data if isinstance(data, bytes) else data.encode()
+
+    sleeps = []
+    async def no_sleep(s):
+        sleeps.append(s)
+    async def gone(_box, _proc):
+        return False
+    monkeypatch.syspath_prepend(str(REPO / "scripts" / "benchmarks"))   # start() imports v56k_diag
+    import v56k_diag
+    monkeypatch.setattr(v56k_diag, "process_alive", gone)
+    monkeypatch.setattr(bench.asyncio, "sleep", no_sleep)
+    # the default: no shot key, no shot, nothing to fetch
+    t = bench.UT99Bench("glide")
+    box = FakeBox({"Shot0000.bmp", "Shot0025.bmp"})
+    asyncio.run(t._ensure_binds(box))
+    assert b"F11=\r\n" in box.files[sysdir + "\\User.ini"]       # a timed cell changes no shot bind
+    t.wait_s = 100
+    t.proc = "NoSuch.exe"
+    asyncio.run(t.start(box))
+    assert box.keys == ["F9", "F10"]
+    assert asyncio.run(t.artifacts(box, tmp_path, "cell")) == ""
+
+    # opt-in: F11=Shot bound, pressed between F9 and F10, mid-demo
+    t2 = bench.UT99Bench("glide")
+    t2.engine_shot = True
+    box2 = FakeBox({"Shot0000.bmp", "Shot0025.bmp"})
+    asyncio.run(t2._ensure_binds(box2))
+    assert b"F11=Shot" in box2.files[sysdir + "\\User.ini"]
+    assert b"F9=timedemo 1|demoplay UTbench.dem" in box2.files[sysdir + "\\User.ini"]
+    t2._shots_before = asyncio.run(t2._list_shots(box2))
+    t2.wait_s = 100
+    t2.proc = "NoSuch.exe"
+    sleeps.clear()
+    asyncio.run(t2.start(box2))
+    assert box2.keys == ["F9", "F11", "F10"]
+    assert 25 in sleeps and 75 in sleeps                # 25 s in, then the rest of the wait
+    note = asyncio.run(t2.artifacts(box2, tmp_path, "cell"))
+    assert "cell-shot.png" in note and "1024x768" in note and "into the demo" in note
+    assert (tmp_path / "cell-shot.png").exists() and not (tmp_path / "cell-shot.bmp").exists()
+    assert box2.deleted == ["Shot0026.bmp"]             # only ours
+    assert {"Shot0000.bmp", "Shot0025.bmp"} <= box2.names
+
+    # a shot that never came is said, never silent
+    t3 = bench.UT99Bench("glide")
+    t3.engine_shot = True
+    box3 = FakeBox({"Shot0000.bmp"})
+    t3._shots_before = {"Shot0000.bmp"}
+    t3._shot_at = 25
+    assert "NONE written" in asyncio.run(t3.artifacts(box3, tmp_path, "c3"))
+    # every other title refuses the flag; the note reaches the row on both paths
+    src = inspect.getsource(bench.run_one)
+    assert "--engine-shot is for Unreal Tournament 436" in src
+    assert src.count("add_note(row, shot_note)") == 2
+    assert not getattr(bench.TITLES["quake3"](), "supports_engine_shot", False)
+
+
 def test_a_run_takes_its_staged_game_local_glide_away_again(bench):
     """A game-local glide3x.dll beats system32 at load time; the all-ours lanes
     stage one, and left behind it silently replaced .124's Glide in normal
@@ -3533,6 +3624,13 @@ def test_local_glide_variants_stage_beside_the_exe_and_plain_lanes_remove_strays
     d3 = b.TITLES["doom3v5"]("allours")
     assert d3.local_glide and d3.tid == "doom3v5:allours"
     assert not b.TITLES["doom3v5"]("retrogl").local_glide
+    # stock DOOM3.exe has the lane too (2026-12-20); "doom3:allours" used to fall through to
+    # Doom3(), AmigaMerlin's lane, silently
+    d3s = b.TITLES["doom3"]("allours")
+    assert type(d3s).__name__ == "Doom3Cleanroom" and d3s.local_glide
+    assert d3s.tid == "doom3:allours" and d3s.proc == "DOOM3.exe"
+    assert not b.TITLES["doom3"]("retrogl").local_glide
+    assert type(b.TITLES["doom3"]()).__name__ == "Doom3"
 
 
 def test_a_cell_that_asks_for_an_exit_file_waits_longer_and_a_forced_close_is_said(bench):

@@ -2327,6 +2327,19 @@ class UT99Bench(Unreal1):
 
     demo = "UTbench.dem"
 
+    # --engine-shot (2026-12-20, queue H7): ONE engine screenshot during the timed demo - UE1's
+    # own `Shot`, which reads the frame back through the render device (GlideDrv: grLfbLock READ).
+    # The only picture there is under live multi-chip AA, where vcrctl fbshot refuses to read; our
+    # glide3x refuses that read lock too unless RETRO_GLIDE_AA_LFB_READ=1 is in the game's
+    # environment (--env). F11 is UT's own bind for `Shot`; F9's default `SShot` sets the brightness
+    # and FLUSHES the caches, which no measurement should carry. Taken SHOT_AT_S into the demo
+    # (mid-demo at every AA level: 2937 frames took 55-117 s): the row carries a note saying so,
+    # since a read-back plus a BMP write costs that run a frame or two.
+    supports_engine_shot = True
+    engine_shot = False
+    SHOT_KEY = "F11"
+    SHOT_AT_S = 25
+
     def __init__(self, api="glide"):
         super().__init__("ut99", "Unreal Tournament 436", r"C:\Games\UnrealTournament436",
                          "UnrealTournament.exe", "UnrealTournament.ini", "bench.log",
@@ -2350,6 +2363,12 @@ class UT99Bench(Unreal1):
         new = re.sub(r"(?m)^F10=.*$", "F10=Exit", new, count=1)
         if "F9=" not in new:
             new = new.replace("[Engine.Input]", f"[Engine.Input]\r\nF9=timedemo 1|demoplay {self.demo}\r\nF10=Exit", 1)
+        if self.engine_shot:
+            key = self.SHOT_KEY
+            if re.search(rf"(?m)^{key}=", new):
+                new = re.sub(rf"(?m)^{key}=.*$", f"{key}=Shot", new, count=1)
+            else:
+                new = new.replace("[Engine.Input]", f"[Engine.Input]\r\n{key}=Shot", 1)
         if new != txt:
             await box.upload(self.user_ini, new.encode("latin-1"))
 
@@ -2358,10 +2377,21 @@ class UT99Bench(Unreal1):
         if "Y" not in chk:
             await box.upload(self.demo_path, (DEMOS / self.demo).read_bytes())
 
+    async def _list_shots(self, box):
+        st, out = await box.cmd(rf"DIRLIST {self.root}\System", timeout=60.0)
+        if st != 0:
+            return None
+        try:
+            names = [e.get("name", "") for e in json.loads(out)]
+        except ValueError:
+            return None
+        return {n for n in names if re.fullmatch(r"(?i)shot\d+\.bmp", n)}
+
     async def prepare(self, box, w, h, depth, env):
         await self._patch_ini(box, w, h, depth)
         await self._ensure_binds(box)
         await self._stage_demo(box)
+        self._shots_before = await self._list_shots(box) if self.engine_shot else None
         await box.upload(self.bat, self.launch_bat(env))
         await box.exec_(f'cmd /c del /f /q "{self.log}"')
         await box.exec_(rf'cmd /c del /f /q "{self.root}\System\Running.ini"')
@@ -2394,7 +2424,14 @@ class UT99Bench(Unreal1):
         await box.text(f"LAUNCH {self.bat}")
         await asyncio.sleep(24)
         await box.text("UIKEY F9")
-        await asyncio.sleep(getattr(self, "wait_s", self.WAIT_BASE_S))
+        wait = getattr(self, "wait_s", self.WAIT_BASE_S)
+        if self.engine_shot:
+            at = min(self.SHOT_AT_S, wait // 2)
+            await asyncio.sleep(at)
+            await box.text(f"UIKEY {self.SHOT_KEY}")
+            self._shot_at = at
+            wait -= at
+        await asyncio.sleep(wait)
         await box.text("UIKEY F10")
         await asyncio.sleep(8)
         import v56k_diag
@@ -2405,6 +2442,38 @@ class UT99Bench(Unreal1):
             await asyncio.sleep(0.5)
             await box.text("UIKEY RETURN")
             await asyncio.sleep(8)
+
+    async def artifacts(self, box, outdir, stem):
+        """The shot this run took (--engine-shot): the newest Shot*.bmp that was not there before
+        the launch, kept as <stem>-shot.png and then deleted from the box (it is ours; a player's
+        screenshots are never touched). Returns the row's note - a missing shot says so."""
+        if not self.engine_shot:
+            return ""
+        before = getattr(self, "_shots_before", None)
+        after = await self._list_shots(box)
+        if before is None or after is None:
+            return "engine shot: UNKNOWN - the System folder could not be listed"
+        new = sorted(after - before)
+        if not new:
+            return (f"engine shot: NONE written ({self.SHOT_KEY}=Shot pressed "
+                    f"{getattr(self, '_shot_at', '?')} s into the demo)")
+        name = new[-1]
+        data = await box.download(rf"{self.root}\System\{name}")
+        if not data or data[:2] != b"BM":
+            return f"engine shot: {name} written but could not be read back"
+        from PIL import Image
+        outdir.mkdir(parents=True, exist_ok=True)
+        tmp = outdir / f"{stem}-shot.bmp"
+        tmp.write_bytes(data)
+        im = Image.open(tmp)
+        size = f"{im.width}x{im.height}"
+        im.convert("RGB").save(outdir / f"{stem}-shot.png")
+        im.close()
+        tmp.unlink()
+        for n in new:
+            await box.cmd(rf"DELETE {self.root}\System\{n}", timeout=60.0)
+        return (f"engine shot {stem}-shot.png ({name} {size}, {self.SHOT_KEY}=Shot "
+                f"{getattr(self, '_shot_at', '?')} s into the demo - this run read a frame back)")
 
     def parse(self, raw):
         # UE1 prints a summary every time timedemo is toggled, so the log holds a
@@ -3311,7 +3380,11 @@ def run_stem(tid, res, depth, cfg):
 
 TITLES = {
     "cs16": lambda api=None: CS16(),
-    "doom3": lambda api=None: Doom3Cleanroom() if api == "retrogl" else Doom3(),
+    # doom3:allours (2026-12-20): stock DOOM3.exe on our system ICD with the pinned h5 Glide beside
+    # it (V56K_CLEANROOM_GLIDE) - a Glide A/B on the exe the ICD rounds measure. Before this,
+    # "doom3:allours" fell through to Doom3(), AmigaMerlin's lane, with no word said.
+    "doom3": lambda api=None: (Doom3Cleanroom(local_glide=(api == "allours"))
+                               if api in ("retrogl", "allours") else Doom3()),
     "doom3v5": lambda api=None: (Doom3Cleanroom(exe="DOOM3_V5.exe", local_glide=(api == "allours"))
                                  if api in ("retrogl", "allours") else Doom3(exe="DOOM3_V5.exe")),
     "quake3": lambda api=None: {"retrogl": Quake3Cleanroom, "allours": Quake3AllOurs}.get(api, Quake3)(),
@@ -3579,6 +3652,13 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
             log(f"    -> skipped: {row['notes']}")
             return row
         title.cvars = cvars
+    if getattr(args, "engine_shot", False):
+        if not getattr(title, "supports_engine_shot", False):
+            row["status"] = "unsupported-knob"
+            row["notes"] = "--engine-shot is for Unreal Tournament 436 (UE1's own Shot)"
+            log(f"    -> skipped: {row['notes']}")
+            return row
+        title.engine_shot = True
     await title.prepare(box, w, h, depth, env)
     # prepare() may have MEASURED the identity (Quake II probes 3dfxgl.dll);
     # the row was built before that, so refresh it - the class default
@@ -3740,6 +3820,15 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
             log(f"    !! CLEANUP FAILED: {type(e).__name__}: {e}")
             row["notes"] = ((row.get("notes", "") + "; ") if row.get("notes") else "") + \
                 f"CLEANUP FAILED: {e}"
+    shot_note = ""
+    artifacts = getattr(title, "artifacts", None)
+    if artifacts is not None and not unkillable:
+        try:
+            shot_note = await artifacts(box, args.outdir, run_stem(title.tid, res, depth, cfg))
+        except Exception as e:
+            shot_note = f"engine shot FAILED: {type(e).__name__}: {e}"
+        if shot_note:
+            log(f"    {shot_note}")
 
     if raw:
         (args.outdir / f"{run_stem(title.tid, res, depth, cfg)}.log").write_text(raw)
@@ -3787,6 +3876,7 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
         row.update(title.attribution(raw))
         add_note(row, close_note)
         add_note(row, gs_note)
+        add_note(row, shot_note)
         # A failed cell is the ONLY time the card will tell us why, so take the
         # flight recorder and the crash dump now. AmigaMerlin has no registry
         # ring of its own (measured: no RLog* anywhere), so this is Dr Watson +
@@ -3817,6 +3907,7 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
     row.update(title.attribution(raw))
     add_note(row, close_note)
     add_note(row, gs_note)
+    add_note(row, shot_note)
     row["status"] = "ok"
     if poll_failures:
         # said, not hidden: a poll that failed is the agent being slow, and a
@@ -4463,6 +4554,10 @@ def main():
                          "Unreal Engine 1 titles), e.g. Engine.GameEngine:CacheSizeMegs=32. "
                          "Recorded in the row and the resume key, and put back "
                          "(read back) after every cell")
+    ap.add_argument("--engine-shot", action="store_true",
+                    help="Unreal Tournament 436: one engine screenshot (UE1's Shot, F11) mid-demo, kept "
+                         "as <cell>-shot.png and noted on the row. Under multi-chip AA our glide3x refuses "
+                         "the read unless --env RETRO_GLIDE_AA_LFB_READ=1; vcrctl fbshot never reads there")
     ap.add_argument("--allow-hazards", "--allow-8xaa", dest="allow_hazards",
                     action="store_true",
                     help="include the configs known or suspected to wedge the "

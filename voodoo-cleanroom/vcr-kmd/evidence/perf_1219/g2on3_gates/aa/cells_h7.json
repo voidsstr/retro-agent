@@ -1,0 +1,6 @@
+[
+ ["ut_aa_warm", "ut99:glide", "1024x768", 16, []],
+ ["ut_aa_1024", "ut99:glide", "1024x768", 16, []],
+ ["ut_aa_1024_b", "ut99:glide", "1024x768", 16, []],
+ ["ut_aa_shot", "ut99:glide", "1024x768", 16, ["--engine-shot", "--env", "RETRO_GLIDE_AA_LFB_READ=1"]]
+]

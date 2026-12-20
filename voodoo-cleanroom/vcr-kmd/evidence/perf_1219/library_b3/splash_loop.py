@@ -74,15 +74,26 @@ async def collect(host, out):
             keep.add(ov[0]["n"] - 1)
         for g in got:
             if g["n"] in keep:
-                b = await c.command_binary(rf"DOWNLOAD {D}\s{g['n']}.bmp", timeout=120)
+                # a read that STOPPED (e.g. "the SLI units changed during the read", the board
+                # opening) writes no file - 2026-12-20's frame 8. Note it and go on, or the folder
+                # is never removed from the box.
+                try:
+                    b = await c.command_binary(rf"DOWNLOAD {D}\s{g['n']}.bmp", timeout=120)
+                except Exception as e:
+                    g["png"] = None
+                    g["missing"] = f"{type(e).__name__}: {e}"[:120]
+                    continue
                 if b[:2] == b"BM":
                     tmp = out / "x.bmp"
                     tmp.write_bytes(b)
                     g["png"] = f"loop_{g['n']:02d}_{g['w']}x{g['h']}.png"
                     Image.open(tmp).convert("RGB").save(out / g["png"])
                     tmp.unlink()
-        await text(c, f'EXEC cmd /c rd /s /q "{D}"')
     finally:
+        try:
+            await text(c, f'EXEC cmd /c rd /s /q "{D}"')
+        except Exception as e:
+            print(f"!!! could not remove {D} from the box: {e} - delete it by hand")
         await c.close()
     return got
 
