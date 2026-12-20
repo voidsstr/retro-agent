@@ -1,0 +1,46 @@
+Winsock Initialized
+Console initialized.
+------- Loading ref_gl.dll -------
+ref_gl version: GL 0.01
+Initializing OpenGL display
+...setting mode 3: 640 480 FS
+...attempting fullscreen
+...using desktop display depth of 8
+...calling CDS: failed
+...calling CDS assuming dual monitors: failed
+...setting windowed mode
+GL PFD: color(16-bits) Z(16-bit)
+ref_gl::R_SetMode() - fullscreen unavailable in this mode
+Initializing OpenGL display
+...setting mode 3: 640 480 W
+...setting windowed mode
+GL PFD: color(16-bits) Z(16-bit)
+GL_VENDOR: 3Dfx Interactive Inc.
+GL_RENDERER: 3Dfx/Voodoo2/2 TMUs/4 MB/stand-alone (Jan 17 2000)
+GL_VERSION: 1.1.0
+GL_EXTENSIONS: GL_ARB_multitexture GL_EXT_abgr GL_EXT_bgra GL_EXT_clip_volume_hint GL_EXT_compiled_vertex_array GL_EXT_packed_pixels GL_EXT_paletted_texture GL_EXT_point_parameters GL_EXT_shared_texture_palette GL_EXT_stencil_wrap GL_EXT_texture_env_add GL_EXT_vertex_array GL_SGIS_texture_edge_clamp GL_SGIS_multitexture WGL_3DFX_gamma_control WGL_EXT_swap_control 
+...allowing CDS
+...enabling GL_EXT_compiled_vertex_array
+...enabling WGL_EXT_swap_control
+...using GL_EXT_point_parameters
+...using GL_EXT_shared_texture_palette
+...using GL_SGIS_multitexture
+------------------------------------
+
+------- sound initialization -------
+Initializing DirectSound
+Creating DS buffers
+...using secondary sound buffer
+   2 channel(s)
+   16 bits/sample
+   22050 bytes/sec
+dsound init succeeded
+sound sampling rate: 22050
+------------------------------------
+CD Audio Initialized
+
+joystick not found -- no valid joysticks (a5)
+
+execing autoexec.cfg
+execing fleetkey.cfg
+execing fleetres.cfg

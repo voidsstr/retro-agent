@@ -538,11 +538,22 @@ the same variable works with the stock 3.02.02 Glide.
     afterwards. Proof: `-093741_vm-fix-early-vgl`, `-093845_vm-fix-early-minigl`
     and `-094408_glqbench-vm-early-vgl`.
   - Test: `tests/python/test_v2run_proves_its_driver.py`.
-  - **The staged `Quake2Win9x` Voodoo launcher has the same trap.** It sets
-    `gl_driver "3dfxgl"` only in `fleetres.cfg`, and its `autoexec.cfg` says
-    that runs before `VID_Init`. That holds whenever `vid_ref` or `gl_mode`
-    changes. It fails after someone picks another GL driver in Quake II's video
-    menu: the Voodoo shortcut then keeps that driver. OPEN.
+  - **The staged Win9x Quake II launchers had the same trap - FIXED
+    2026-12-20.** `Quake2Win9x`'s two launchers and the two mission-pack ones
+    in `Quake2Complete` named their renderer only in `fleetres.cfg`, whose
+    `autoexec.cfg` comment says it runs before `VID_Init` (it does not).
+    Measured in the VM with the shipped files
+    (`results/20261220-113925_vm-q2launcher-latedriver`, tool
+    `tools/q2launcher_check.py`, which plants another run's `config.cfg` and
+    starts the real desktop shortcut). After a run of 3dfx's ICD, the Voodoo
+    shortcut drew with `3dfxvgl`, not the MiniGL it asks for. After a Voodoo
+    run, the software shortcut loaded the MiniGL first. Every one of them now
+    carries its renderer on the start line, as SiN's always did, and all four
+    come from `scripts/fleet/stage-win9x.py`; `Quake2Win9x`'s were hand-staged
+    until then. Test: `tests/python/test_win9x_voodoo.py`
+    (`test_every_win9x_quake2_launcher_loads_its_own_renderer_first`, which
+    runs each launcher through the measured start-up order for five saved
+    configs).
 - Quake II reads `s_khz`/`s_initsound` when DirectSound opens, **before** any
   cfg: they must be early `+set`s on the command line
   (`glquake_win9x_bench.py --cvar` does that).

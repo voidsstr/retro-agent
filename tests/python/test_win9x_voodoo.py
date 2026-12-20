@@ -144,8 +144,10 @@ def test_the_quake2_packs_reuse_the_proven_mechanism():
         assert 'echo set gl_driver "3dfxgl">>%s\\fleetres.cfg' % mod in cmds
         assert 'echo set gl_mode "3">>%s\\fleetres.cfg' % mod in cmds
         # 22 kHz 16-bit sound, 2026-12-05: s_khz early on the line (DirectSound
-        # opens before any cfg), s_loadas8bit in the cfg (read at level load)
-        assert "start /w quake2.exe +set game %s +set s_khz 22" % mod in cmds
+        # opens before any cfg), s_loadas8bit in the cfg (read at level load);
+        # the renderer early too, 2026-12-20 (test_every_win9x_quake2_launcher_*)
+        assert ("start /w quake2.exe +set game %s +set vid_ref gl +set gl_driver 3dfxgl "
+                "+set gl_mode 3 +set vid_fullscreen 1 +set s_khz 22" % mod) in cmds
         assert 'echo set s_loadas8bit "0">>%s\\fleetres.cfg' % mod in cmds
     assert q["requires"]["drop_top"] == ["min_os"], \
         "a title-level min_os win2k refuses the whole tree on Win9x"
@@ -377,13 +379,111 @@ def test_the_wrappers_are_inert_on_the_share():
         assert not os.path.exists(os.path.join(LIB, rel)), rel
 
 
-def test_shipped_quake2win9x_voodoo_launcher_plays_22khz_16bit():
-    """Quake2Win9x's Voodoo launcher is hand-staged (not generated): read the
-    SHARE. 11 kHz 8-bit was the crackle on .243 (2026-12-05); s_khz must be an
-    early +set because Quake II opens DirectSound before it runs any cfg."""
-    p = Path("/mnt/retro-share/Files/Games-Library/Quake2Win9x/Play Quake II - Voodoo.bat")
-    if not p.is_file():
-        pytest.skip("share not mounted - shipped Quake2Win9x launcher NOT checked")
-    cmds = _cmds(p.read_bytes().decode("latin-1"))
-    assert "start /w quake2.exe +set s_khz 22" in cmds
-    assert 'echo set s_loadas8bit "0" >> baseq2\\fleetres.cfg' in cmds
+# --- Quake II on Win9x: the renderer must reach VID_Init -----------------------------
+# Quake II 3.20's start-up order, measured in the Win98 build VM (2026-12-20,
+# tests/python/test_v2run_proves_its_driver.py loaded_driver): early +sets,
+# config.cfg, the early +sets again, VID_Init LOADS THE RENDERER, and only then
+# autoexec.cfg - which execs fleetres.cfg - after which the renderer restarts
+# only if vid_ref, gl_mode or vid_fullscreen changed; gl_driver alone does not.
+# _loads lists every renderer load in order: ("gl", driver) or ("soft", None).
+
+def _loads(cmdline, config_cfg, fleetres_cfg):
+    early = re.findall(r"\+set (\S+) (\S+)", cmdline)
+    cv = {"vid_ref": "soft", "gl_driver": "opengl32", "gl_mode": "3", "sw_mode": "0",
+          "vid_fullscreen": "0"}
+    cv.update(early)
+    cv.update(config_cfg)
+    cv.update(early)
+
+    def load():
+        return ("gl", cv["gl_driver"]) if cv["vid_ref"] == "gl" else ("soft", None)
+    loads = [load()]
+    before = dict(cv)
+    cv.update(fleetres_cfg)
+    if any(cv[k] != before[k] for k in ("vid_ref", "gl_mode", "vid_fullscreen")):
+        loads.append(load())
+    return loads
+
+
+def _launcher(text, cfg_dir):
+    """(the start line, the fleetres.cfg it writes) from a launcher's own lines."""
+    cmds = _cmds(text)
+    run = [c for c in cmds if c.startswith("start /w quake2.exe")]
+    assert len(run) == 1, run
+    cfg = dict(re.findall(r'^echo set (\S+) "([^"]*)" ?>>%s\\fleetres\.cfg$'
+                          % re.escape(cfg_dir), c)[0]
+               for c in cmds if c.endswith("fleetres.cfg") and c.startswith("echo set "))
+    return run[0][len("start /w quake2.exe"):], cfg
+
+
+def test_the_load_model_is_the_measured_one():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from test_v2run_proves_its_driver import loaded_driver
+    for line in ("", "+set s_khz 22", "+set vid_ref gl +set gl_driver 3dfxgl"):
+        for cfg in ({}, {"vid_ref": "gl", "gl_driver": "3dfxvgl"}, {"vid_ref": "soft"},
+                    {"vid_ref": "gl", "gl_driver": "3dfxgl", "gl_mode": "5"}):
+            for fr in ({"vid_ref": "gl", "gl_driver": "3dfxgl", "gl_mode": "3"},
+                       {"vid_ref": "soft", "sw_mode": "3"}):
+                last = _loads(line, cfg, fr)[-1]
+                assert loaded_driver(line, cfg, fr) == (last[1] if last[0] == "gl" else None)
+
+
+# What another run can leave in config.cfg: nothing (a fresh box), the bench's
+# 3dfx ICD, the MiniGL, Microsoft's software GL (NT's default), a software run.
+SAVED_CFGS = [{}, {"vid_ref": "gl", "gl_driver": "3dfxvgl", "gl_mode": "3", "vid_fullscreen": "1"},
+              {"vid_ref": "gl", "gl_driver": "3dfxgl", "gl_mode": "3", "vid_fullscreen": "1"},
+              {"vid_ref": "gl", "gl_driver": "opengl32", "gl_mode": "5", "vid_fullscreen": "1"},
+              {"vid_ref": "soft", "sw_mode": "3", "vid_fullscreen": "1"}]
+Q2_LAUNCHERS = [("Quake2Win9x", "Play Quake II - Voodoo.bat", "baseq2", ("gl", "3dfxgl")),
+                ("Quake2Win9x", "Play Quake II.bat", "baseq2", ("soft", None)),
+                ("Quake2Complete", "Play Quake II - The Reckoning - Voodoo.bat", "xatrix",
+                 ("gl", "3dfxgl")),
+                ("Quake2Complete", "Play Quake II - Ground Zero - Voodoo.bat", "rogue",
+                 ("gl", "3dfxgl"))]
+
+
+@pytest.mark.parametrize("title,name,cfg_dir,want", Q2_LAUNCHERS)
+@pytest.mark.parametrize("saved", range(len(SAVED_CFGS)))
+def test_every_win9x_quake2_launcher_loads_its_own_renderer_first(title, name, cfg_dir, want,
+                                                                   saved):
+    """Whatever the last run saved in config.cfg, the FIRST renderer is the one the
+    launcher asks for, and nothing restarts it: the start line carries the renderer
+    (early +sets beat config.cfg) and fleetres.cfg agrees with it."""
+    line, cfg = _launcher(sw9.crlf(sw9.TITLES[title]["bats"][name]), cfg_dir)
+    assert _loads(line, SAVED_CFGS[saved], cfg) == [want]
+    if want[0] == "gl":
+        assert "+set s_khz 22" in line, "22 kHz: DirectSound opens before any cfg"
+        assert cfg.get("s_loadas8bit") == "0", "16-bit samples, read at level load"
+
+
+def test_the_old_launchers_reproduce_what_the_vm_measured():
+    """The two hand-staged launchers (2026-09-25 to 2026-12-20) named their renderer
+    only in fleetres.cfg. In the VM (voodoo2/results/20261220-113925_vm-q2launcher-
+    latedriver) the Voodoo one drew with 3dfxvgl after a 3dfxvgl run, and the software
+    one loaded the MiniGL first after a Voodoo run. The model says the same."""
+    voodoo = {"vid_ref": "gl", "gl_driver": "3dfxgl", "gl_mode": "3", "vid_fullscreen": "1",
+              "s_loadas8bit": "0"}
+    soft = {"vid_ref": "soft", "sw_mode": "3", "vid_fullscreen": "1"}
+    assert _loads("+set s_khz 22", SAVED_CFGS[1], voodoo) == [("gl", "3dfxvgl")]
+    assert _loads("", SAVED_CFGS[2], soft)[0] == ("gl", "3dfxgl")
+
+
+def test_the_quake2win9x_launchers_are_this_generators():
+    q = sw9.TITLES["Quake2Win9x"]
+    assert set(q) == {"bats"}, "launch.txt and requires.json stay as staged"
+    assert set(q["bats"]) == {"Play Quake II - Voodoo.bat", "Play Quake II.bat"}
+    for text in q["bats"].values():
+        assert "Generated by retro-agent scripts/fleet/stage-win9x.py" in text
+        assert lm.command_com_problems(sw9.crlf(text).encode("ascii")) == []
+    cmds = _cmds(sw9.crlf(q["bats"]["Play Quake II - Voodoo.bat"]))
+    glide = cmds.index(":glide")
+    assert "if exist %windir%\\SYSTEM\\GLIDE2X.DLL goto glide" in cmds[:glide]
+    run = cmds.index([c for c in cmds if c.startswith("start /w quake2.exe")][0])
+    assert cmds[run + 1:run + 4] == ["if exist DESKFIX9.EXE DESKFIX9.EXE", "cls", "goto end"]
+
+
+@_share
+def test_the_share_holds_the_generated_quake2win9x_launchers():
+    r = sw9.Runner(LIB, check=True, writer=object(), titles={"Quake2Win9x": sw9.QUAKE2WIN9X})
+    r.run()
+    assert r.problems == [], r.problems

@@ -1,0 +1,24 @@
+{
+ "label": "old_soft_after_minigl",
+ "shortcut": "Quake II.pif",
+ "tree": "C:\\Games\\Quake2Win9x",
+ "saved": "3dfxgl",
+ "frames": [],
+ "launched": "11:40:43",
+ "appeared_s": null,
+ "gone_s": null,
+ "renderers": [
+  "3Dfx Interactive Voodoo(tm)"
+ ],
+ "refs": [
+  "ref_gl.dll"
+ ],
+ "load_failures": [
+  "...calling CDS: failed",
+  "...calling CDS assuming dual monitors: failed"
+ ],
+ "saved_after": "3dfxgl",
+ "first_renderer": "3Dfx Interactive Voodoo(tm)",
+ "expect": "ref_soft",
+ "ok": false
+}
