@@ -1443,6 +1443,22 @@ dialog **preselects Stand by**. Tests: `tests/python/test_w98vm_build.py`.
   writes the .pif from `_DEFAULT.PIF`, and a launcher that starts in text mode
   sat in a small window. GAMESYNC now sets the PIF's full-screen bit
   (`agent/shared/piffull.h`).
+- **...and since agent 1.106.2 it never offers "Program Requires MS-DOS
+  Mode"** (2026-12-19): the same W386 flags dword's bit 26 (0x0402100A)
+  switches off "Suggest MS-DOS mode as necessary". Micro Machines 2 and Star
+  Control II raised that question when they probed for a memory manager.
+  Answering No left the game running BEHIND the desktop as a taskbar button,
+  which a sweep reads as "renders" and a player reads as nothing happening.
+  With the bit set, both go straight to the game, full screen. A title that
+  needs real DOS gets it from its own staged real_dos launcher, never from
+  that question.
+- **On Win9x, `UpdatePath` does not choose the build a box ends up with.**
+  The agent downloads from `UpdatePath` and only STAGES it. At the next logon,
+  `AGENTRUN.BAT` compares the FLEET share's `.ver` with `agent.ver`, pulls
+  the fleet build over the staged one when they differ, and installs that. To
+  try a build on one Win9x box before publishing it, UPLOAD it as
+  `C:\RETRO_AGENT\retro_agent_new.exe`, leave `agent.ver` equal to the
+  share's version, and restart. Measured in the build VM 2026-12-19.
 - **Some DOS titles cannot run in a Win98 DOS box at all**: Falcon 3.0 (APPS.INF
   raises "Program Requires MS-DOS Mode" - never answer Yes, it rewrites the
   shortcut), EF2000 and Retribution (their extenders page-fault near 2 GB under
