@@ -1,0 +1,16 @@
+start 20:06:26
+[20:12:27]   [1/7] q3tb_warm      quake3:retrogl  1024x768x32  121.8 fps
+[20:13:09]   [2/7] q3tb32_a       quake3:retrogl  1024x768x32  121.4 fps
+[20:13:52]   [3/7] q3tb16_a       quake3:retrogl  1024x768x32  129.5 fps
+[20:14:38]   [4/7] q3tb32_b       quake3:retrogl  1024x768x32  121.0 fps
+[20:15:17]   [5/7] q3tb16_b       quake3:retrogl  1024x768x32  130.4 fps
+[20:15:58]   [6/7] q3tb32_1280    quake3:retrogl  1280x1024x32  79.8 fps
+[20:16:39]   [7/7] q3tb16_1280    quake3:retrogl  1280x1024x32  89.7 fps
+round_tb/q3tb16_1280/quake3-retrogl_1280x1024_32_cfg5.log: texture bits: 16
+round_tb/q3tb16_a/quake3-retrogl_1024x768_32_cfg5.log: texture bits: 16
+round_tb/q3tb16_b/quake3-retrogl_1024x768_32_cfg5.log: texture bits: 16
+round_tb/q3tb32_1280/quake3-retrogl_1280x1024_32_cfg5.log: texture bits: 32
+round_tb/q3tb32_a/quake3-retrogl_1024x768_32_cfg5.log: texture bits: 32
+round_tb/q3tb32_b/quake3-retrogl_1024x768_32_cfg5.log: texture bits: 32
+round_tb/q3tb_warm/quake3-retrogl_1024x768_32_cfg5.log: texture bits: 32
+done 20:16:39

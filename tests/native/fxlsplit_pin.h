@@ -367,12 +367,23 @@ fxls_depth_plan(int depth_test, int depth_mask, unsigned depth_func, int stencil
  * set holds it once, and once the other way round under the same facing - one
  * consistently wound neighbour that faces the same way. Open addressing,
  * slots stamped with the set's generation, so starting a set is one
- * increment. FXLS_SET_TRIS triangles file at most 3 x FXLS_SET_TRIS edges, 3/8
- * of the slots, so a probe always ends. Vertex indices fit 15 bits each
- * (fxlsplit.c refuses a draw with more vertices). */
-#define FXLS_SET_BITS  12
+ * increment. Vertex indices fit 15 bits each (fxlsplit.c refuses a draw with
+ * more vertices).
+ *
+ * Revision 4: a set probes only the first 1 << bits slots, sized to the draw
+ * (fxls_set_bits_for). The edges hash to random slots, so a draw of ~22
+ * gathered triangles (DOOM 3's average) touched ~45 random lines of the whole
+ * 64 KB and every probe missed the cache - on .124 the four probe loads were
+ * 1,235 of the light split's 7,014 samples (2026-12-19 profile). Sized to the
+ * draw, every small draw uses the same few KB, which stay in the cache. A set
+ * holds fxls_set_cap triangles - one per 8 slots, so 3 edges each fill at most
+ * 3/8 and a probe always ends - and one that must hold more (a frustum clip
+ * made more triangles than the draw had) is grown with everything filed kept
+ * (fxls_set_grow): the sets, and so the cuts, are the full range's. */
+#define FXLS_SET_BITS     12      /* the largest range */
+#define FXLS_SET_BITS_MIN 6       /* the smallest: 8 triangles */
 #define FXLS_SET_SIZE  (1u << FXLS_SET_BITS)
-#define FXLS_SET_TRIS  512u
+#define FXLS_SET_TRIS  512u       /* the triangles of a set at the largest range */
 #define FXLS_MAX_VERTS 32768u
 
 #define FXLS_MANY 1u   /* filed more than once */
@@ -386,6 +397,7 @@ typedef struct {
 typedef struct {
    fxls_slot_t slot[FXLS_SET_SIZE];
    unsigned int cur;
+   unsigned int bits;         /* the range: the first 1 << bits slots */
 } fxls_set;
 
 static __inline unsigned int
@@ -395,15 +407,33 @@ fxls_edge_key(unsigned int from, unsigned int to, int facing)
 }
 
 static __inline unsigned int
-fxls_slot(unsigned int key)
+fxls_slot(unsigned int key, unsigned int bits)
 {
-   return (key * 2654435761u) >> (32 - FXLS_SET_BITS);
+   return (key * 2654435761u) >> (32 - bits);
 }
 
-/* an empty set; a set never started is zeroed, generation 0, which this
- * moves off before anything is filed */
+/* the range for a set of up to tris triangles: 8 slots each, at least
+ * FXLS_SET_BITS_MIN and at most FXLS_SET_BITS */
+static __inline unsigned int
+fxls_set_bits_for(unsigned int tris)
+{
+   unsigned int b = FXLS_SET_BITS_MIN;
+   while (b < FXLS_SET_BITS && (1u << (b - 3)) < tris)
+      b++;
+   return b;
+}
+
+/* the triangles a set holds at its range */
+static __inline unsigned int
+fxls_set_cap(const fxls_set *s)
+{
+   return 1u << (s->bits - 3);
+}
+
+/* an empty set probing the first 1 << bits slots; a set never started is
+ * zeroed, generation 0, which this moves off before anything is filed */
 static __inline void
-fxls_set_begin(fxls_set *s)
+fxls_set_begin(fxls_set *s, unsigned int bits)
 {
    if (++s->cur == 0) {
       unsigned int i;
@@ -411,19 +441,22 @@ fxls_set_begin(fxls_set *s)
          s->slot[i].gen = 0;
       s->cur = 1;
    }
+   s->bits = bits < FXLS_SET_BITS_MIN ? FXLS_SET_BITS_MIN
+           : bits > FXLS_SET_BITS ? FXLS_SET_BITS : bits;
 }
 
 /* files key `times` times (1, or 2 to mark it "more" at once) */
 static __inline void
 fxls_set_add(fxls_set *s, unsigned int key, int times)
 {
-   unsigned int i = fxls_slot(key);
+   const unsigned int mask = (1u << s->bits) - 1u;
+   unsigned int i = fxls_slot(key, s->bits);
    while (s->slot[i].gen == s->cur) {
       if (s->slot[i].key == key) {
          s->slot[i].many |= FXLS_MANY;
          return;
       }
-      i = (i + 1) & (FXLS_SET_SIZE - 1);
+      i = (i + 1) & mask;
    }
    s->slot[i].gen = s->cur;
    s->slot[i].key = key;
@@ -434,13 +467,54 @@ fxls_set_add(fxls_set *s, unsigned int key, int times)
 static __inline int
 fxls_set_find(const fxls_set *s, unsigned int key)
 {
-   unsigned int i = fxls_slot(key);
+   const unsigned int mask = (1u << s->bits) - 1u;
+   unsigned int i = fxls_slot(key, s->bits);
    while (s->slot[i].gen == s->cur) {
       if (s->slot[i].key == key)
          return (int) i;
-      i = (i + 1) & (FXLS_SET_SIZE - 1);
+      i = (i + 1) & mask;
    }
    return -1;
+}
+
+/* the set at twice its range with everything filed in it kept - key, count,
+ * a held midpoint term - so it answers exactly as before, at the new range.
+ * Returns 0 at the largest range (the caller draws the set first). A set at
+ * bits b < FXLS_SET_BITS holds at most 3 x 2^(b-3) edges, which keep holds. */
+static __inline int
+fxls_set_grow(fxls_set *s)
+{
+   static fxls_slot_t keep[3u * (FXLS_SET_TRIS / 2u)];
+   const unsigned int size = 1u << s->bits;
+   unsigned int i, n = 0, mask;
+
+   if (s->bits >= FXLS_SET_BITS)
+      return 0;
+   for (i = 0; i < size; i++)
+      if (s->slot[i].gen == s->cur && n < sizeof keep / sizeof keep[0])
+         keep[n++] = s->slot[i];
+   fxls_set_begin(s, s->bits + 1);
+   mask = (1u << s->bits) - 1u;
+   for (i = 0; i < n; i++) {
+      unsigned int j = fxls_slot(keep[i].key, s->bits);
+      while (s->slot[j].gen == s->cur)
+         j = (j + 1) & mask;
+      s->slot[j] = keep[i];
+      s->slot[j].gen = s->cur;
+   }
+   return 1;
+}
+
+/* room for k more triangles in a set holding pend, growing it as needed:
+ * the number of grows, or -1 at the largest range with no room (the caller
+ * decides and draws the set first, as revision 3 did at FXLS_SET_TRIS) */
+static __inline int
+fxls_set_room(fxls_set *s, unsigned int pend, unsigned int k)
+{
+   int grown = 0;
+   while (pend + k > fxls_set_cap(s) && fxls_set_grow(s))
+      grown++;
+   return pend + k <= fxls_set_cap(s) ? grown : -1;
 }
 
 /* how often key was filed: 0, 1, or 2 for more than once */
@@ -636,7 +710,10 @@ static int
 fxls_split_tm(const fxls_node *n0, const fxls_node *n1, const fxls_node *n2,
               const int lev[3], int top, const float *tm0, fxls_sink *s);
 
-static int
+/* revision 2's cut, every term computed where it is needed: the driver cuts
+ * with fxls_split_tm since revision 3, and the tests keep this as the model
+ * it must match bit for bit (inline: no unused-function warning in the ICD) */
+static __inline int
 fxls_split(const fxls_node *n0, const fxls_node *n1, const fxls_node *n2,
            const int lev[3], int top, fxls_sink *s)
 {

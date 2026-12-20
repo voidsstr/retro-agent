@@ -1,0 +1,20 @@
+[20:06:26] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 7 timed cell(s), shots none
+[20:06:26] safe-reboot ...
+[20:09:14]   agent back; settling 150 s
+[20:11:44]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[20:12:27]   [1/7] q3tb_warm      quake3:retrogl  1024x768x32  121.8 fps
+[20:13:09]   [2/7] q3tb32_a       quake3:retrogl  1024x768x32  121.4 fps
+[20:13:52]   [3/7] q3tb16_a       quake3:retrogl  1024x768x32  129.5 fps
+[20:14:38]   [4/7] q3tb32_b       quake3:retrogl  1024x768x32  121.0 fps
+[20:15:17]   [5/7] q3tb16_b       quake3:retrogl  1024x768x32  130.4 fps
+[20:15:58]   [6/7] q3tb32_1280    quake3:retrogl  1280x1024x32  79.8 fps
+[20:16:39]   [7/7] q3tb16_1280    quake3:retrogl  1280x1024x32  89.7 fps
+[20:16:39]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 135040 bytes
+[20:16:39] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1219/texbits/round_tb/round.json
+[20:16:39]   q3tb_warm      1024x768x32  121.8
+[20:16:39]   q3tb32_a       1024x768x32  121.4
+[20:16:39]   q3tb16_a       1024x768x32  129.5
+[20:16:39]   q3tb32_b       1024x768x32  121.0
+[20:16:39]   q3tb16_b       1024x768x32  130.4
+[20:16:39]   q3tb32_1280    1280x1024x32  79.8
+[20:16:39]   q3tb16_1280    1280x1024x32  89.7

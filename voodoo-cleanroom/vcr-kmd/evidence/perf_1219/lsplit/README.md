@@ -146,10 +146,12 @@ The `lightsplit totals` line of the switch-1 picture run (`shots/ls2_1_retrogl.l
 So the chip draws about 38 % more triangles. The loss is 11 ms a frame at 640x480. Spread over the
 12,200 triangles a frame these draws carry (26.3 million over the timedemo's 2,148 frames), that is
 about 0.9 us a triangle. On the host, revision 2's decision alone costs 8-37 ns a triangle, against
-0.2-0.5 ns for 0.1.99's pointer loop (`fx_render_triangles_elts_batched`; table below). On a
-Pentium III that is likely most of the 0.9 us, with the extra pieces the smaller part; revision 3's
-gate profiles both switch positions to measure it. The loss is half as large at 1024x768, likely
-because the chip's longer fill hides more of the CPU work.
+0.2-0.5 ns for 0.1.99's pointer loop (`fx_render_triangles_elts_batched`; table below). This
+paragraph first called the decision "likely most of the 0.9 us" on "a Pentium III". Both were wrong:
+`.124`'s CPU is an **Athlon XP 2400+** (2.0 GHz, 255 MB; `docs/fleet-inventory.md`), and revision 3
+made the decision 2-5x cheaper on the host without moving the box at all (below). The box pays for
+memory and for the cut itself, not for the decision's arithmetic. The loss is half as large at
+1024x768, likely because the chip's longer fill hides more of the CPU work.
 
 `cmp_ls2.txt` (`cmp_ls.py shots ../../perf_1217/d3ref/ref ls2_0 ls2_1 cmp2_`), against the llvmpipe
 reference:
@@ -229,4 +231,95 @@ candidates. `run_lsplit3.sh` gates it on `.124`: DOOM 3 A-B-A-B at 640x480, A-B 
 switch positions under the ICD's sampling profiler (`prof_ls3_*`), Quake III and Quake II once, the
 switch-1 pictures (`shots/ls3_1_*`), then 0.1.99 restored.
 
-(Revision 3's results are filled in as its run finishes.)
+### Revision 3's results: the same picture, the same cost
+
+One clean cfg 5 boot, 19:03-20:01 (`round_ls3.log`, `run_lsplit3.log`).
+
+| cell | `RETROGL_LIGHTSPLIT=0` | `=1` | change |
+|---|---|---|---|
+| DOOM 3 640x480x32, A-B-A-B | 12.0, 12.0 | 10.6, 10.6 | -11.7 % (revision 2: the same) |
+| DOOM 3 1024x768x32 | 9.5 | 9.0 | -5.3 % (the same) |
+| DOOM 3 640x480x32 under the profiler | 11.9 | 10.4 | -12.6 % |
+| Quake III 1024x768x32 (switch unreachable) | | 133.9, 134.3 | 0 |
+| Quake II 1024x768x32 (switch unreachable) | | 170.3, 173.7 | 0 |
+
+The switch-1 picture run (`shots/ls3_1_*`, `cmp_ls3.txt` against revision 2's switch-0 shots) matches
+revision 2's within the capture drift: frames 600, 900, 1800 and 2100 compare identically, frame 300
+reads 5.44 / lit 0.793 where revision 2 read 5.35 / 0.798, no specks anywhere. Its `lightsplit
+totals` line: 26,265,360 triangles, **10,475,511 (40 %) with no candidate edge drawn at once**, the
+rest in 727,246 edge sets (21.7 triangles a set); candidate edges 14,213,966 shared and 18,325,541
+outline; 4,067,133 triangles cut into 14,068,425 pieces with 10,001,292 midpoint vertices; 340,323
+relaxed piece batches; 5,159,232 clip vertices; 0 the gather could not hold. (The picture run is
+not frame-locked, so its counts differ from revision 2's by under 0.5 %.)
+
+**The profile** (`prof_ls3_off/on.txt`, reports `prof_ls3_*.report.txt`, compared with
+`cmp_prof.py`): 93,406 recorded samples with the switch off, 102,476 on, +9,070 (+9.7 %).
+
+| module | off | on | change |
+|---|---|---|---|
+| retroicd.dll (the ICD) | 40,037 | 46,264 | +6,227 |
+| ntdll.dll (5,164 and 8,203 of them at `KiFastSystemCallRet`: inside a system call) | 5,611 | 8,644 | +3,033 |
+| glide3x.dll | 18,981 | 18,952 | -29 |
+| doom3.exe | 25,496 | 25,341 | -155 |
+
+- **Glide did not get slower.** 38 % more triangles cost its CPU side nothing measurable: the pieces
+  go down in the same vertex-array batches.
+- **The light split's own functions are 7,014 samples**: `fxls_gather` 2,665, `fxls_split_tm`
+  2,144, `fxls_decide` 1,750, `fxlsRenderStart` 256, `fxls_clipped_poly` 199.
+- **1,235 of them sit on four instructions, all the same one**: the edge set's probe load, `cmp
+  key, table(slot)` (gather 398 + 242 + 230, decide 365). The set was 4,096 slots of 16 bytes,
+  64 KB, and a set averaged 21.7 triangles. So every draw scattered ~45 probes across the whole
+  table, cold again by the next draw: each probe missed the cache (~70 ns a probe at the busiest
+  site). That is what revision 4 removes.
+- The ntdll growth is not attributed. The light split makes no system call. The earlier DOOM 3
+  profile with no light split (`perf_1215/doom3/prof_doom3v5_640`) recorded 8,523 ntdll samples
+  against this off arm's 5,611, so the count moves that much between runs.
+- **This tool's first version reported busy time as `samples - idle`, which is wrong**: fxprof.c
+  counts a skipped sample (no swap in 100 ms) only in `idle`, so `samples` is already the busy
+  total, and the module rows sum to it. `cmp_prof.py` is corrected and says so. At DOOM 3's ~10
+  fps a frame longer than 100 ms sheds its tail into `idle`, so the recorded difference is a lower
+  bound: the timedemo ran 24-28 s longer with the switch on.
+- The gate left Quake II's game-local `retrogl.dll` on the test build: the round's last Quake
+  cell staged it, and `restore_icd.py` only reported game-local copies. It now restores them
+  with `--local` (reads each back), and did so here: `C:\Games\Quake2Complete\retrogl.dll`
+  `4178176f -> b28e5e02`. (Revision 2's gate ended with a 0.1.99 round, which had put the release
+  back by chance.)
+
+**Verdict: revision 3 kept revision 2's picture and its cost.** The decision was never the cost. The
+profile names a removable part: the edge set's cache misses.
+
+## Revision 4: the edge set sized to the draw
+
+Fork commit `f2d7ec2` (on revision 3), test build `opengl32_retail_v0.1.100ls4.dll`, md5 `1cb0d68b`,
+stamped `[voodoo-cleanroom 0.1.100-lsplit4]`. It cuts exactly what revision 3 cuts:
+
+- **A set probes only the first `1 << bits` slots**, begun at the range the draw's triangles need
+  before clipping: `fxls_draw_tris` over its primitives, 8 slots a triangle (`fxls_set_bits_for`,
+  64 slots at least). DOOM 3's average draw (~36 triangles) probes 8 KB instead of 64 KB. Every
+  draw reuses the same few KB, so they stay in the cache.
+- **A set that must hold more grows rather than fill early.** A frustum clip can make up to seven
+  triangles of one. `fxls_set_room` doubles the range with every filed edge kept (key, count, the
+  held midpoint term: `fxls_set_grow`), and the next set of the draw begins at the grown range.
+  Only the largest range (4,096 slots, 512 triangles) draws a set first, exactly where revision 3
+  drew it, so **the sets, and the cuts, are revision 3's for every draw**.
+- The totals line counts the growths. `fxls_split` (revision 2's cut, the tests' model) is
+  `static __inline`, so the ICD builds with no warning from the light split.
+
+Host proof, `tests/native/test_icd_lightsplit.c` (15 tests):
+- Over the same 600 random meshes, revision 4's set begins at the smallest range and grows through
+  the driver's own `fxls_set_room`: 556 single-set meshes compared, 1,869 growths, **0 triangles cut
+  differently from revision 3**. The 44 meshes of more than 512 gathered triangles are skipped; the
+  driver draws those sets at 512, as revision 3 does.
+- A new test pins the set's mechanics: the range for 0, 8, 9, 36 and 512 triangles; every edge
+  inside the range; a grow keeping count, "more" and a held midpoint term, one step and three at
+  once; -1 and no grow at the largest range; a grow across a generation wrap.
+- Mutations, each failing a test:
+  - a grow that drops the held term;
+  - a hash that ignores the range;
+  - room claimed at the largest range;
+  - a grow that keeps nothing.
+
+`run_lsplit4.sh` gates it on `.124` with revision 3's cells (`cells_ls4.json`: the same, the
+profiles renamed `prof_ls4_*`) and restores 0.1.99 everywhere with `--local`.
+
+(Revision 4's results are filled in as its run finishes.)

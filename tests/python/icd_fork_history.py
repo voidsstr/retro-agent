@@ -156,16 +156,18 @@ FACEDEFAULT = {
 
 LIGHTSPLIT = {
     "name": "the ICD 0.1.100 candidate RETROGL_LIGHTSPLIT (fork retro3dfx-0100-lightsplit 0f9ba30, "
-            "revision 2 b102002, revision 3 0b1b4e1)",
+            "revision 2 b102002, revision 3 0b1b4e1, revision 4 f2d7ec2)",
     "commits": ("0f9ba3069d38948610d4b012744452241e77a19f",
                 "b10200274bdf64a574b35f068c1667d99ca5a84a",
-                "0b1b4e1c59f0b8aefcb2baf157c37331f87d1f71"),
+                "0b1b4e1c59f0b8aefcb2baf157c37331f87d1f71",
+                "f2d7ec2bd526bc5ef94a89d89b33875e6e058027"),
     "subjects": (
         "RETROGL_LIGHTSPLIT: cut a vertex-mode DOT3 triangle where the chip interpolates "
         "its light term badly (candidate, ICD queue B1)",
         "RETROGL_LIGHTSPLIT rev 2: exact coverage - cut only shared edges, nothing under "
         "the pieces (0.1.100-lsplit2)",
         "RETROGL_LIGHTSPLIT rev 3: revision 2's cuts at less cost (0.1.100-lsplit3)",
+        "RETROGL_LIGHTSPLIT rev 4: the edge set's range sized to the draw (0.1.100-lsplit4)",
     ),
 }
 

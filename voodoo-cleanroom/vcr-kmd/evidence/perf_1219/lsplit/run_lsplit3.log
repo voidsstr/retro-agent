@@ -1,0 +1,126 @@
+start 19:03:07
+[19:13:21]   [1/13] d3_warm        doom3:retrogl   640x480x32  10.4 fps
+[19:18:04]   [2/13] d3_off_a       doom3:retrogl   640x480x32  12.0 fps
+[19:23:03]   [3/13] d3_on_a        doom3:retrogl   640x480x32  10.6 fps
+[19:27:47]   [4/13] d3_off_b       doom3:retrogl   640x480x32  12.0 fps
+[19:32:55]   [5/13] d3_on_b        doom3:retrogl   640x480x32  10.6 fps
+[19:38:28]   [6/13] d3_off_1024    doom3:retrogl   1024x768x32  9.5 fps
+[19:44:15]   [7/13] d3_on_1024     doom3:retrogl   1024x768x32  9.0 fps
+[19:48:56]   [8/13] d3p_off        doom3:retrogl   640x480x32  11.9 fps
+[19:54:10]   [9/13] d3p_on         doom3:retrogl   640x480x32  10.4 fps
+[19:55:04]   [10/13] q3_ls_warm     quake3:retrogl  1024x768x32  133.9 fps
+[19:55:45]   [11/13] q3_ls_1024     quake3:retrogl  1024x768x32  134.3 fps
+[19:56:14]   [12/13] q2_ls_warm     quake2:retrogl  1024x768x32  170.3 fps
+[19:56:42]   [13/13] q2_ls_1024     quake2:retrogl  1024x768x32  173.7 fps
+fetched 705444 bytes -> voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/prof_ls3_off.txt
+samples 93406 (header: {'samples': 93406, 'idle': 31319, 'dropped': 0})
+
+by module:
+   42.9 %    40037  retroicd.dll
+   27.3 %    25496  doom3.exe
+   20.3 %    18981  glide3x.dll
+    6.0 %     5611  ntdll.dll
+    2.5 %     2291  kernel32.dll
+    0.5 %      465  opengl32.dll
+    0.5 %      425  msvcrt.dll
+    0.0 %       27  user32.dll
+    0.0 %       16  ?
+    0.0 %       12  advapi32.dll
+    0.0 %       11  ws2_32.dll
+    0.0 %        9  gdi32.dll
+    0.0 %        8  wsock32.dll
+    0.0 %        5  winmm.dll
+    0.0 %        4  dinput.dll
+    0.0 %        3  mswsock.dll
+    0.0 %        3  ddraw.dll
+    0.0 %        2  ws2help.dll
+
+top 80 functions:
+   27.3 %    25496  doom3.exe!?
+    7.2 %     6691  glide3x.dll!_internal_trisetup.isra.0
+    6.8 %     6398  retroicd.dll!_tnl_compact_drawelements
+    6.0 %     5611  ntdll.dll!?
+    3.4 %     3171  retroicd.dll!_clip_tri_4
+    2.5 %     2356  retroicd.dll!__mesa_sse_transform_points3_general
+    2.5 %     2291  kernel32.dll!?
+    1.8 %     1689  glide3x.dll!_grLfbReadRegionOrigin.isra.0
+    1.7 %     1587  glide3x.dll!_grDrawTriangle@12
+    1.5 %     1409  retroicd.dll!_interp_wg
+    1.5 %     1362  retroicd.dll!_fxd3_ensure
+    1.4 %     1273  retroicd.dll!__mesa_x86_cliptest_points4
+    1.4 %     1267  retroicd.dll!_emit_wg
+    1.2 %     1144  glide3x.dll!_grDrawVertexArray@12
+    1.2 %     1079  retroicd.dll!_emit_wgt0
+    1.1 %      994  retroicd.dll!__tnl_vb_bind_arrays
+    1.0 %      922  glide3x.dll!__grDrawVertexList@20
+    0.9 %      876  retroicd.dll!_clip_elt_triangles
+    0.9 %      835  retroicd.dll!_fxd3PaletteForDraw
+    0.8 %      782  glide3x.dll!__grTexDownloadPalette@20
+    0.8 %      753  retroicd.dll!__tnl_wrap_upgrade_vertex
+fetched 769649 bytes -> voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/prof_ls3_on.txt
+samples 102476 (header: {'samples': 102476, 'idle': 38076, 'dropped': 0})
+
+by module:
+   45.1 %    46264  retroicd.dll
+   24.7 %    25341  doom3.exe
+   18.5 %    18952  glide3x.dll
+    8.4 %     8644  ntdll.dll
+    2.3 %     2323  kernel32.dll
+    0.5 %      462  opengl32.dll
+    0.4 %      386  msvcrt.dll
+    0.0 %       34  user32.dll
+    0.0 %       21  advapi32.dll
+    0.0 %       14  ?
+    0.0 %       11  ws2_32.dll
+    0.0 %        6  gdi32.dll
+    0.0 %        5  wsock32.dll
+    0.0 %        4  mswsock.dll
+    0.0 %        3  ws2help.dll
+    0.0 %        3  dinput.dll
+    0.0 %        2  ddraw.dll
+    0.0 %        1  winmm.dll
+
+top 80 functions:
+   24.7 %    25341  doom3.exe!?
+    8.4 %     8644  ntdll.dll!?
+    6.7 %     6818  glide3x.dll!_internal_trisetup.isra.0
+    6.0 %     6141  retroicd.dll!_tnl_compact_drawelements
+    2.8 %     2861  retroicd.dll!_clip_tri_4
+    2.6 %     2665  retroicd.dll!_fxls_gather
+    2.3 %     2388  retroicd.dll!__mesa_sse_transform_points3_general
+    2.3 %     2323  kernel32.dll!?
+    2.1 %     2144  retroicd.dll!_fxls_split_tm
+    1.7 %     1750  retroicd.dll!_fxls_decide
+    1.6 %     1671  glide3x.dll!_grLfbReadRegionOrigin.isra.0
+    1.5 %     1486  glide3x.dll!_grDrawTriangle@12
+    1.4 %     1393  retroicd.dll!_fxd3_ensure
+    1.3 %     1350  retroicd.dll!_interp_wg
+    1.3 %     1282  retroicd.dll!_emit_wg
+    1.2 %     1228  retroicd.dll!__mesa_x86_cliptest_points4
+    1.1 %     1152  glide3x.dll!_grDrawVertexArray@12
+    1.0 %     1024  retroicd.dll!_emit_wgt0
+    0.9 %      946  retroicd.dll!__tnl_vb_bind_arrays
+    0.8 %      866  retroicd.dll!_fxd3PaletteForDraw
+    0.8 %      862  retroicd.dll!_clip_elt_triangles
+box ICD before: 4178176fceee29e1871201e174d5a8e7 (2897042 bytes), kept in /tmp/claude-1000/s/853737761776/scratchpad/box_icd_before_ls3_1.dll
+staged opengl32_retail_v0.1.100ls3.dll 4178176fceee29e1871201e174d5a8e7
+ls3_1_640x480_0.png (640, 480)
+ls3_1_640x480_1.png (640, 480)
+ls3_1_640x480_2.png (640, 480)
+ls3_1_640x480_3.png (640, 480)
+ls3_1_640x480_4.png (640, 480)
+ls3_1_640x480_5.png (640, 480)
+ls3_1_640x480_6.png (640, 480)
+closed cleanly
+doom3: RETROGL_LIGHTSPLIT=1 (fxlsplit.h) - a vertex-mode DOT3 triangle whose per-vertex light term the chip would interpolate badly is drawn whole and then cut at its edge midpoints, each new vertex given the term of its own light vector
+lightsplit totals: RETROGL_LIGHTSPLIT=1 (revision 3) - 0 vertex-mode DOT3 draw(s) cut where their light term needed it; drawn as 0.1.99 drew them: 0 walked twice (two-sided stencil, colour sum), 0 for a stencil write or a depth test the pieces could change, 0 writing colour, 0 alpha-tested, 0 whose light vectors could not be held, 0 without a normalisation-cube term per vertex; 0 triangle(s), 0 with no candidate edge drawn at once, the rest in 0 edge set(s), candidate edges 0 shared and 0 outline (left whole), 0 triangle(s) cut into 0 piece(s) with 0 midpoint vertices, nothing drawn under them; 0 piece batch(es) drawn LEQUAL 256 steps nearer with depth writes off (GL_EQUAL, GL_LEQUAL); 0 clip vertex(es) given the term of their own light vector; 0 triangle(s) drawn at once as 0.1.99 did (the gather could not hold them)
+doom3: RETROGL_LIGHTSPLIT=1 (fxlsplit.h) - a vertex-mode DOT3 triangle whose per-vertex light term the chip would interpolate badly is drawn whole and then cut at its edge midpoints, each new vertex given the term of its own light vector
+lightsplit totals: RETROGL_LIGHTSPLIT=1 (revision 3) - 0 vertex-mode DOT3 draw(s) cut where their light term needed it; drawn as 0.1.99 drew them: 0 walked twice (two-sided stencil, colour sum), 0 for a stencil write or a depth test the pieces could change, 0 writing colour, 0 alpha-tested, 0 whose light vectors could not be held, 0 without a normalisation-cube term per vertex; 0 triangle(s), 0 with no candidate edge drawn at once, the rest in 0 edge set(s), candidate edges 0 shared and 0 outline (left whole), 0 triangle(s) cut into 0 piece(s) with 0 midpoint vertices, nothing drawn under them; 0 piece batch(es) drawn LEQUAL 256 steps nearer with depth writes off (GL_EQUAL, GL_LEQUAL); 0 clip vertex(es) given the term of their own light vector; 0 triangle(s) drawn at once as 0.1.99 did (the gather could not hold them)
+doom3: RETROGL_LIGHTSPLIT=1 (fxlsplit.h) - a vertex-mode DOT3 triangle whose per-vertex light term the chip would interpolate badly is drawn whole and then cut at its edge midpoints, each new vertex given the term of its own light vector
+lightsplit totals: RETROGL_LIGHTSPLIT=1 (revision 3) - 905046 vertex-mode DOT3 draw(s) cut where their light term needed it; drawn as 0.1.99 drew them: 0 walked twice (two-sided stencil, colour sum), 0 for a stencil write or a depth test the pieces could change, 0 writing colour, 0 alpha-tested, 0 whose light vectors could not be held, 0 without a normalisation-cube term per vertex; 26265360 triangle(s), 10475511 with no candidate edge drawn at once, the rest in 727246 edge set(s), candidate edges 14213966 shared and 18325541 outline (left whole), 4067133 triangle(s) cut into 14068425 piece(s) with 10001292 midpoint vertices, nothing drawn under them; 340323 piece batch(es) drawn LEQUAL 256 steps nearer with depth writes off (GL_EQUAL, GL_LEQUAL); 5159232 clip vertex(es) given the term of their own light vector; 0 triangle(s) drawn at once as 0.1.99 did (the gather could not hold them)
+box ICD restored to 4178176fceee29e1871201e174d5a8e7
+system ICD before: 4178176fceee29e1871201e174d5a8e7
+system ICD now:    b28e5e02cb9803d48d20b3faa5ad1b3a - OK
+C:\Games\Quake3\retrogl.dll: unreadable (Cannot open file: error 3)
+C:\Games\Quake2Complete\retrogl.dll: 4178176fceee29e1871201e174d5a8e7
+done 20:01:45

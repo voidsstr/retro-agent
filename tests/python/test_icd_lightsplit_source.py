@@ -11,7 +11,10 @@ share is cut, nothing is drawn under the pieces, so DOOM 3's GL_DST_ALPHA, GL_ZE
 which revision 1 refused, cutting nothing on .124 - is cut. Revision 3 (0.1.100-lsplit3) cuts
 exactly what revision 2 cut at less cost: only a candidate edge (fxls_edge_cand, a square-root free
 bound) is filed or asked about, a triangle with none goes straight to the draw's own batch, and a
-shared edge's midpoint term is computed once.
+shared edge's midpoint term is computed once. Revision 4 (0.1.100-lsplit4) cuts exactly what
+revision 3 cut: the edge set probes a range sized to the draw (the 64 KB set's random probes were
+1,235 of the light split's 7,014 profile samples on .124) and grows with every edge kept, so only
+the largest range ever draws a set early - where revision 3 drew it.
 tests/native/test_icd_lightsplit.c proves the decisions (fxlsplit.h, pinned here byte for byte);
 this file ties them to the TRUE source in the fork clone: the switch and its default, the build
 list, who is a candidate and that a candidate keeps the fast path, that only a draw the render
@@ -218,7 +221,10 @@ def test_triangles_are_gathered_into_an_edge_set_and_decided_at_a_flush():
     c = _read("fxlsplit.c")
     tri = _squash(_func_body(c, "fxls_tri"))
     assert "if(!fxls.active||e0>=fxls_size||e1>=fxls_size||e2>=fxls_size){fxls_now(ctx," in tri
-    assert _at(tri, "if(fxls_pend_n==FXLS_SET_TRIS)fxls_flush(ctx);") < _at(tri, "fxls_gather(ctx,e0,e1,e2);")
+    # revision 4: room is made by growing the set; only the largest range draws it first
+    assert _at(tri, "if(!fxls_room(1))fxls_flush(ctx);") < _at(tri, "fxls_gather(ctx,e0,e1,e2);")
+    assert "FXLS_SET_TRIS)fxls_flush" not in _squash(_code(c)), \
+        "revision 3's fixed-size flush is back - a sized set would be drawn early"
     g = _squash(_func_body(c, "fxls_gather"))
     # revision 3: the long edges from the positions first, the light vectors only then, and a
     # triangle with no candidate edge (or no area) straight to the own batch, before the set
@@ -227,7 +233,8 @@ def test_triangles_are_gathered_into_an_edge_set_and_decided_at_a_flush():
     assert "facing=cands?fxls_facing(n0.v,n1.v,n2.v):-1;" in g
     quick = _at(g, "if(facing<0){if(fxls_own_n+3>FXLS_OWN_MAX)fxls_draw(ctx);"
                    "fxls_own3((GrVertex*)n0.v,(GrVertex*)n1.v,(GrVertex*)n2.v);fxls_quick++;return;}")
-    assert quick < _at(g, "if(fxls_pend_n==0)fxls_set_begin(&fxls_edges);") < _at(g, "fxls_pend_n++;")
+    assert quick < _at(g, "if(fxls_pend_n==0)fxls_set_begin(&fxls_edges,fxls_draw_bits);") \
+        < _at(g, "fxls_pend_n++;")
     assert _at(g, "fxls_pend_c[fxls_pend_n]=(unsignedchar)cands;") < _at(g, "fxls_pend_n++;")
     assert _at(g, "fxls_pend_f[fxls_pend_n]=(unsignedchar)facing;") < _at(g, "fxls_pend_n++;")
     assert "fxls_set_file_cands(&fxls_edges,g0,g1,g2,&n0,&n1,&n2,facing,cands);" in g
@@ -252,6 +259,37 @@ def test_triangles_are_gathered_into_an_edge_set_and_decided_at_a_flush():
     assert dr.endswith("fxls_pool_n=0;fxls_chip(ctx,GL_FALSE);}")
 
 
+def test_a_set_begins_at_the_draw_s_range_and_grows_rather_than_fill_early():
+    """Revision 4: the draw's triangles (before clipping) size its sets; a set that must hold more
+    grows through the header's fxls_set_room (the code the native tests run against revision 3),
+    and the next set begins at the grown range."""
+    c = _read("fxlsplit.c")
+    room = _squash(_func_body(c, "fxls_room"))
+    assert "if(!fxls_pend_n){constunsignedintb=fxls_set_bits_for(k);if(b>fxls_draw_bits)" \
+           "fxls_draw_bits=b;returnk<=(1u<<(fxls_draw_bits-3))?GL_TRUE:GL_FALSE;}" in room
+    assert "grown=fxls_set_room(&fxls_edges,fxls_pend_n,k);" in room
+    assert "if(grown>0){fxls_grown+=(unsignedlong)grown;fxls_draw_bits=fxls_edges.bits;}" in room
+    assert room.endswith("returngrown>=0?GL_TRUE:GL_FALSE;}")
+    start = _squash(_func_body(c, "fxlsRenderStart"))
+    assert _at(start, "fxls_draw_bits=fxls_set_bits_for(fxls_draw_tris(VB));") \
+        < _at(start, "fxls_l[i][0]=p[0];")
+    tris = _squash(_func_body(c, "fxls_draw_tris"))
+    for case in ("caseGL_POINTS:caseGL_LINES:caseGL_LINE_LOOP:caseGL_LINE_STRIP:break;",
+                 "caseGL_TRIANGLES:t+=n/3;break;", "caseGL_QUADS:t+=(n/4)*2;break;",
+                 "default:t+=n>2?n-2:0;break;"):
+        assert case in tris, f"fxls_draw_tris lacks {case}"
+    tot = _func_body(c, "fxlsLogTotals")
+    assert "(revision 4)" in tot and "growth(s) to a bigger range" in tot and "fxls_grown" in tot
+    h = _squash(_code(_read("fxlsplit.h")))
+    # every probe stays in the set's range; a grow re-files what it kept at the new range
+    assert h.count("constunsignedintmask=(1u<<s->bits)-1u;unsignedinti=fxls_slot(key,s->bits);") == 2
+    assert "return(key*2654435761u)>>(32-bits);" in h
+    assert "FXLS_SET_SIZE-1" not in h, "a probe wraps over the whole table again"
+    grow = _squash(_func_body(_read("fxlsplit.h"), "fxls_set_grow"))
+    assert _at(grow, "keep[n++]=s->slot[i];") < _at(grow, "fxls_set_begin(s,s->bits+1);") \
+        < _at(grow, "s->slot[j]=keep[i];s->slot[j].gen=s->cur;")
+
+
 def test_a_clipped_polygon_keeps_copies_of_its_clip_vertices():
     """Mesa's clipper makes every clipped primitive's new vertices from VB->Count again
     (t_vb_cliptmp.h, LastClipped = Count): a gathered triangle must hold copies, not slots."""
@@ -259,7 +297,8 @@ def test_a_clipped_polygon_keeps_copies_of_its_clip_vertices():
     cp = _squash(_func_body(c, "fxls_clipped_poly"))
     assert "for(i=0;i<n;i++)if(elts[i]>=count)fresh++;" in cp
     assert "if(!fxls.active||n>FXLS_POLY_MAX||fresh>FXLS_CV_MAX){" in cp
-    flush = _at(cp, "if(fxls_pend_n+(n-2)>FXLS_SET_TRIS||fxls_cv_n+fresh>FXLS_CV_MAX)fxls_flush(ctx);")
+    flush = _at(cp, "if(!fxls_room(n-2)||fxls_cv_n+fresh>FXLS_CV_MAX){fxls_flush(ctx);"
+                    "(void)fxls_room(n-2);}")
     copy = _at(cp, "fxls_cv[fxls_cv_n]=fxMesa->verts[elts[i]];")
     assert flush < copy, "the copies must go in after the flush that empties the store"
     for line in ("fxls_cvl[fxls_cv_n][0]=fxls_l[elts[i]][0];", "fxls_cvl[fxls_cv_n][2]=fxls_l[elts[i]][2];",

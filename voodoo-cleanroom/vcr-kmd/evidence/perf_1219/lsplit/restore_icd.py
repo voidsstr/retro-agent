@@ -4,8 +4,12 @@ and say what the games' own retrogl.dll copies are. The v56k bench's clean-room 
 game-local retrogl.dll for Quake III / Quake II, so after a DOOM 3 round (which stages the system ICD)
 the candidate stays the box's system ICD until something puts the release back - the lsplit1 gate
 left it there (2026-12-19). Refuses while a game that loads the ICD is running (the file is in use).
+--local puts the same ICD back as each game-local retrogl.dll that EXISTS (never creates one), read
+back: a round whose last Quake cell ran a candidate leaves that candidate beside the game - the lsplit3
+gate left Quake2Complete on the revision-3 test build (2026-12-19), where the lsplit2 gate's closing
+0.1.99 round had put the release back by chance.
 
-  python3 restore_icd.py --icd ../../perf_1218/icd099/opengl32_retail_v0.1.99.dll --want b28e5e02
+  python3 restore_icd.py --icd ../../perf_1218/icd099/opengl32_retail_v0.1.99.dll --want b28e5e02 [--local]
 """
 import argparse, asyncio, hashlib, json, sys
 from pathlib import Path
@@ -45,9 +49,21 @@ async def main(a):
         for p in LOCAL:
             try:
                 b = await c.command_binary(rf"DOWNLOAD {p}")
-                print(f"{p}: {md5(b) if b else 'absent'}")
             except Exception as e:
                 print(f"{p}: unreadable ({e})")
+                continue
+            if not b:
+                print(f"{p}: absent")
+                continue
+            if a.local and b != icd:
+                await c.send_command(rf"UPLOAD {p}", binary_payload=icd)
+                b2 = await c.command_binary(rf"DOWNLOAD {p}")
+                good = b2 == icd
+                ok = ok and good
+                print(f"{p}: {md5(b)} -> {md5(b2) if b2 else 'unreadable'} - "
+                      f"{'OK' if good else '!!! NOT the wanted ICD'}")
+            else:
+                print(f"{p}: {md5(b)}")
         return 0 if ok else 1
     finally:
         await c.close()
@@ -58,4 +74,6 @@ if __name__ == "__main__":
     ap.add_argument("--host", default="192.168.1.124")
     ap.add_argument("--icd", required=True)
     ap.add_argument("--want", required=True, help="md5 prefix the ICD must have")
+    ap.add_argument("--local", action="store_true",
+                    help="also put it back as each game-local retrogl.dll that exists")
     sys.exit(asyncio.run(main(ap.parse_args())))

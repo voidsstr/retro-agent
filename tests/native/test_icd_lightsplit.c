@@ -571,7 +571,7 @@ TEST(the_edge_set_shares_an_edge_only_with_a_neighbour_facing_the_same_way)
    CHECK_EQ_I(fxls_facing(&v[0], &v[2], &v[3]), 1);
    CHECK_EQ_I(fxls_facing(&v[0], &v[2], &v[1]), 0);
    CHECK_EQ_I(fxls_facing(&v[0], &v[0], &v[1]), -1);
-   fxls_set_begin(&set);
+   fxls_set_begin(&set, FXLS_SET_BITS);
    fxls_set_file(&set, 0, 1, 2, &n[0], &n[1], &n[2], 1);
    fxls_set_file(&set, 0, 2, 3, &n[0], &n[2], &n[3], 1);
    longs = fxls_start_levels(&set, 0, 1, 2, &n[0], &n[1], &n[2], 1, lev);
@@ -593,14 +593,14 @@ TEST(the_edge_set_shares_an_edge_only_with_a_neighbour_facing_the_same_way)
    CHECK_EQ_I(fxls_start_level(&set, 2, 0, 1), FXLS_DEPTH);
    CHECK_EQ_I(fxls_start_level(&set, 0, 2, 1), FXLS_DEPTH);
    /* a new set forgets the old one - counts too; a wrapped generation clears every slot */
-   fxls_set_begin(&set);
+   fxls_set_begin(&set, FXLS_SET_BITS);
    CHECK_EQ_I(fxls_set_count(&set, fxls_edge_key(0, 2, 1)), 0);
    fxls_set_file(&set, 0, 1, 2, &n[0], &n[1], &n[2], 1);
    CHECK_EQ_I(fxls_set_count(&set, fxls_edge_key(2, 0, 1)), 1);
    set.cur = 0xffffffffu;
    for (k = 0; k < (int) FXLS_SET_SIZE; k++)
       set.slot[k].gen = 0xffffffffu;
-   fxls_set_begin(&set);
+   fxls_set_begin(&set, FXLS_SET_BITS);
    CHECK_EQ_U(set.cur, 1u);
    CHECK_EQ_I(fxls_set_count(&set, fxls_edge_key(0, 1, 1)), 0);
    /* a thin triangle files its edges as "more": its neighbour leaves the edge
@@ -611,7 +611,7 @@ TEST(the_edge_set_shares_an_edge_only_with_a_neighbour_facing_the_same_way)
    lsp_vertex(&v[3], &n[3], 50.0, -2.5, 1.0f);
    CHECK(fxls_thick(&v[0], &v[3], &v[1]), "a triangle 2.5 px high is thin");
    lsp_vertex(&v[3], &n[3], 50.0, -1.5, 1.0f);
-   fxls_set_begin(&set);
+   fxls_set_begin(&set, FXLS_SET_BITS);
    fxls_set_file(&set, 0, 1, 2, &n[0], &n[1], &n[2], 1);
    fxls_set_file(&set, 1, 0, 3, &n[1], &n[0], &n[3], fxls_facing(&v[1], &v[0], &v[3]));
    CHECK_EQ_I(fxls_facing(&v[1], &v[0], &v[3]), 1);
@@ -619,7 +619,7 @@ TEST(the_edge_set_shares_an_edge_only_with_a_neighbour_facing_the_same_way)
    CHECK_EQ_I(fxls_start_level(&set, 0, 1, 1), FXLS_DEPTH);
    CHECK_EQ_I(fxls_start_level(&set, 1, 0, 1), FXLS_DEPTH);
    lsp_vertex(&v[3], &n[3], 50.0, -2.5, 1.0f);
-   fxls_set_begin(&set);
+   fxls_set_begin(&set, FXLS_SET_BITS);
    fxls_set_file(&set, 0, 1, 2, &n[0], &n[1], &n[2], 1);
    fxls_set_file(&set, 1, 0, 3, &n[1], &n[0], &n[3], 1);
    CHECK_EQ_I(fxls_start_level(&set, 0, 1, 1), 0);
@@ -627,7 +627,7 @@ TEST(the_edge_set_shares_an_edge_only_with_a_neighbour_facing_the_same_way)
    /* a short edge is neither filed nor looked up */
    lsp_vertex(&v[1], &n[1], 7.0, 0.0, 1.0f);
    lsp_vertex(&v[2], &n[2], 7.0, 100.0, 1.0f);
-   fxls_set_begin(&set);
+   fxls_set_begin(&set, FXLS_SET_BITS);
    fxls_set_file(&set, 0, 1, 2, &n[0], &n[1], &n[2], 1);
    CHECK_EQ_I(fxls_set_count(&set, fxls_edge_key(0, 1, 1)), 0);
    longs = fxls_start_levels(&set, 0, 1, 2, &n[0], &n[1], &n[2], 1, lev);
@@ -828,8 +828,8 @@ cv_run(int rule, long *cut, long *pieces)
 
    cv_x0 = cv_y0 = 1 << 30;
    cv_x1 = cv_y1 = -1;
-   fxls_set_begin(&cv_set[0]);
-   fxls_set_begin(&cv_set[1]);
+   fxls_set_begin(&cv_set[0], FXLS_SET_BITS);
+   fxls_set_begin(&cv_set[1], FXLS_SET_BITS);
    for (t = 0; t < cv_ntri; t++) {
       const unsigned int *e = cv_tri[t];
       const int f = fxls_facing(cv_n[e[0]].v, cv_n[e[1]].v, cv_n[e[2]].v);
@@ -1133,8 +1133,10 @@ static fxls_vtx eq_v[EQ_V];
 static fxls_node eq_n[EQ_V];
 static unsigned int eq_tri[EQ_T][3];
 static fxls_vtx eq_pool2[EQ_T * FXLS_TRI_MIDS], eq_pool3[EQ_T * FXLS_TRI_MIDS];
+static fxls_vtx eq_pool4[EQ_T * FXLS_TRI_MIDS];
 static void *eq_out2[EQ_T * FXLS_TRI_PTRS], *eq_out3[EQ_T * FXLS_TRI_PTRS];
-static fxls_set eq_set2, eq_set3;
+static void *eq_out4[EQ_T * FXLS_TRI_PTRS];
+static fxls_set eq_set2, eq_set3, eq_set4;
 static int eq_cands[EQ_T], eq_face[EQ_T];
 
 TEST(revision_3_cuts_exactly_what_revision_2_cut)
@@ -1143,8 +1145,12 @@ TEST(revision_3_cuts_exactly_what_revision_2_cut)
     * as a curved surface's tangent frame turns them, perspective - with
     * folds, doubled faces, thin and empty triangles, under lights near and
     * far: revision 3 (the driver's gather and decide) cuts every triangle
-    * revision 2 cut, into the same pieces bit for bit, and no other. */
+    * revision 2 cut, into the same pieces bit for bit, and no other. And
+    * revision 4 - the same gather into a set that begins at the smallest range
+    * and grows as the driver grows it (fxls_set_room) - cuts exactly what
+    * revision 3 cut: the range changes where an edge sits, never the answer. */
    long meshes = 0, tris = 0, cut2 = 0, quick = 0, filed3 = 0, filed2 = 0, mism = 0;
+   long filed4 = 0, mism4 = 0, grows4 = 0, over4 = 0;
    int m;
 
    for (m = 0; m < 600; m++) {
@@ -1210,14 +1216,14 @@ TEST(revision_3_cuts_exactly_what_revision_2_cut)
       }
       meshes++;
       /* revision 2 */
-      fxls_set_begin(&eq_set2);
+      fxls_set_begin(&eq_set2, FXLS_SET_BITS);
       for (t = 0; t < nt; t++) {
          const unsigned int *e = eq_tri[t];
          r2_set_file(&eq_set2, e[0], e[1], e[2], &eq_n[e[0]], &eq_n[e[1]], &eq_n[e[2]],
                      fxls_facing(eq_n[e[0]].v, eq_n[e[1]].v, eq_n[e[2]].v));
       }
       /* revision 3: the driver's gather */
-      fxls_set_begin(&eq_set3);
+      fxls_set_begin(&eq_set3, FXLS_SET_BITS);
       for (t = 0; t < nt; t++) {
          const unsigned int *e = eq_tri[t];
          eq_cands[t] = lsp_gather_sort(&eq_n[e[0]], &eq_n[e[1]], &eq_n[e[2]], &eq_face[t]);
@@ -1227,6 +1233,66 @@ TEST(revision_3_cuts_exactly_what_revision_2_cut)
          }
          fxls_set_file_cands(&eq_set3, e[0], e[1], e[2], &eq_n[e[0]], &eq_n[e[1]], &eq_n[e[2]],
                              eq_face[t], eq_cands[t]);
+      }
+      /* revision 4: the same gather, the set begun at the smallest range */
+      {
+         unsigned int pend4 = 0;
+         int over = 0;
+         fxls_set_begin(&eq_set4, FXLS_SET_BITS_MIN);
+         for (t = 0; t < nt && !over; t++) {
+            const unsigned int *e = eq_tri[t];
+            int g;
+            if (eq_cands[t] < 0)
+               continue;
+            g = fxls_set_room(&eq_set4, pend4, 1);
+            if (g < 0) {
+               over = 1;      /* the driver draws the set here: no longer one set */
+               break;
+            }
+            grows4 += g;
+            fxls_set_file_cands(&eq_set4, e[0], e[1], e[2], &eq_n[e[0]], &eq_n[e[1]],
+                                &eq_n[e[2]], eq_face[t], eq_cands[t]);
+            pend4++;
+            CHECK(pend4 <= fxls_set_cap(&eq_set4), "a set holds more than its range");
+         }
+         over4 += over;
+         if (!over) {
+            fxls_sink s4;
+            for (i = 0; i < (int) FXLS_SET_SIZE; i++) {
+               CHECK(eq_set4.slot[i].gen != eq_set4.cur || i < (1 << eq_set4.bits),
+                     "an edge filed outside the set's range");
+               filed4 += eq_set4.slot[i].gen == eq_set4.cur;
+            }
+            /* the decide below fills eq_set3's midpoint-term cache; decide
+             * revision 4 first, on its own sink */
+            s4.pool = eq_pool4; s4.pool_n = 0; s4.out = eq_out4; s4.out_n = 0;
+            {
+               fxls_sink s3b;
+               static fxls_set copy3;
+               copy3 = eq_set3;
+               s3b.pool = eq_pool3; s3b.pool_n = 0; s3b.out = eq_out3; s3b.out_n = 0;
+               for (t = 0; t < nt; t++) {
+                  const unsigned int *e = eq_tri[t];
+                  const fxls_node *a = &eq_n[e[0]], *b = &eq_n[e[1]], *c = &eq_n[e[2]];
+                  const unsigned int f3 = s3b.out_n, f4 = s4.out_n;
+                  int made3, made4;
+                  unsigned int q;
+                  if (eq_cands[t] < 0)
+                     continue;
+                  made3 = lsp_decide(&copy3, e, a, b, c, eq_face[t], eq_cands[t], &s3b);
+                  made4 = lsp_decide(&eq_set4, e, a, b, c, eq_face[t], eq_cands[t], &s4);
+                  if (made3 != made4 || s3b.out_n - f3 != s4.out_n - f4) {
+                     mism4++;
+                     continue;
+                  }
+                  for (q = 0; q < s3b.out_n - f3; q++)
+                     if (memcmp(eq_out3[f3 + q], eq_out4[f4 + q], sizeof(fxls_vtx)) != 0) {
+                        mism4++;
+                        break;
+                     }
+               }
+            }
+         }
       }
       for (i = 0; i < (int) FXLS_SET_SIZE; i++) {
          filed2 += eq_set2.slot[i].gen == eq_set2.cur;
@@ -1266,6 +1332,102 @@ TEST(revision_3_cuts_exactly_what_revision_2_cut)
    CHECK(cut2 > 2000, "too few triangles cut for this to test anything");
    CHECK(quick > tris / 4, "too few triangles go straight to the own batch for this to test the sort");
    CHECK(filed3 < filed2, "revision 3 files as many edges as revision 2");
+   printf("    revision 4: %ld mesh(es) compared, %ld held more than one set (skipped), %ld "
+          "growth(s), %ld edges filed; triangles cut differently from revision 3: %ld\n",
+          meshes - over4, over4, grows4, filed4, mism4);
+   CHECK_EQ_I(mism4, 0);
+   CHECK(meshes - over4 > meshes * 9 / 10, "too few meshes compared for revision 4");
+   CHECK(grows4 > meshes, "revision 4's sets hardly grew: the test does not reach the grow");
+}
+
+/* revision 4 (fxlsplit.h fxls_set_bits_for / fxls_set_grow / fxls_set_room):
+ * a set probes the first 1 << bits slots, sized to the draw, and grows with
+ * every edge kept. On .124 the 64 KB range's random probes were 1,235 of the
+ * light split's 7,014 profile samples (2026-12-19). */
+static unsigned int
+rs_highest_live(const fxls_set *set)
+{
+   unsigned int i, hi = 0;
+   for (i = 0; i < FXLS_SET_SIZE; i++)
+      if (set->slot[i].gen == set->cur)
+         hi = i;
+   return hi;
+}
+
+TEST(the_edge_set_s_range_is_sized_to_the_draw_and_a_grow_keeps_every_edge)
+{
+   static fxls_set set;
+   unsigned int k, keys[24];
+   int i;
+
+   CHECK_EQ_U(fxls_set_bits_for(0), (unsigned) FXLS_SET_BITS_MIN);
+   CHECK_EQ_U(fxls_set_bits_for(8), 6u);         /* 64 slots: 8 triangles x 3 edges = 3/8 */
+   CHECK_EQ_U(fxls_set_bits_for(9), 7u);
+   CHECK_EQ_U(fxls_set_bits_for(36), 9u);        /* DOOM 3's average draw: 8 KB, not 64 */
+   CHECK_EQ_U(fxls_set_bits_for(512), (unsigned) FXLS_SET_BITS);
+   CHECK_EQ_U(fxls_set_bits_for(100000), (unsigned) FXLS_SET_BITS);
+   fxls_set_begin(&set, 2);
+   CHECK_EQ_U(set.bits, (unsigned) FXLS_SET_BITS_MIN);
+   CHECK_EQ_U(fxls_set_cap(&set), 8u);
+   fxls_set_begin(&set, 40);
+   CHECK_EQ_U(set.bits, (unsigned) FXLS_SET_BITS);
+   CHECK_EQ_U(fxls_set_cap(&set), FXLS_SET_TRIS);
+
+   /* 24 edges (8 triangles' worth): at the smallest range every one sits in
+    * the first 64 slots; at revision 3's full range they spread over 4096 */
+   for (k = 0; k < 24; k++)
+      keys[k] = fxls_edge_key(3 * k + 1, 3 * k + 2 + (k & 1) * 900, (int) (k & 1));
+   fxls_set_begin(&set, FXLS_SET_BITS);
+   for (k = 0; k < 24; k++)
+      fxls_set_add(&set, keys[k], 1);
+   CHECK(rs_highest_live(&set) >= 64u, "revision 3's range kept 24 random edges in 64 slots");
+   fxls_set_begin(&set, FXLS_SET_BITS_MIN);
+   for (k = 0; k < 24; k++)
+      fxls_set_add(&set, keys[k], k == 5 ? 2 : 1);
+   CHECK(rs_highest_live(&set) < 64u, "an edge filed outside the smallest range");
+   i = fxls_set_find(&set, keys[9]);
+   CHECK(i >= 0, "a filed edge is not found");
+   set.slot[i].tm = 0.625f;
+   set.slot[i].many |= FXLS_HAVE;
+
+   /* room for the 9th triangle: one grow, everything kept - count, "more",
+    * the held midpoint term */
+   CHECK_EQ_I(fxls_set_room(&set, 8, 1), 1);
+   CHECK_EQ_U(set.bits, 7u);
+   CHECK(rs_highest_live(&set) < 128u, "a grown set filed outside its range");
+   for (k = 0; k < 24; k++)
+      CHECK_EQ_I(fxls_set_count(&set, keys[k]), k == 5 ? 2 : 1);
+   i = fxls_set_find(&set, keys[9]);
+   CHECK(i >= 0 && (set.slot[i].many & FXLS_HAVE) && set.slot[i].tm == 0.625f,
+         "a grow lost an edge's midpoint term");
+   CHECK_EQ_I(fxls_set_count(&set, fxls_edge_key(1, 2, 1)), 0);
+   /* no room needed: no grow; three steps at once for a 60-triangle fan */
+   CHECK_EQ_I(fxls_set_room(&set, 8, 1), 0);
+   CHECK_EQ_I(fxls_set_room(&set, 8, 60), 3);
+   CHECK_EQ_U(set.bits, 10u);
+   for (k = 0; k < 24; k++)
+      CHECK_EQ_I(fxls_set_count(&set, keys[k]), k == 5 ? 2 : 1);
+   /* the largest range has no more room: -1, and the set stays as it is -
+    * the caller draws it first, as revision 3 did at FXLS_SET_TRIS */
+   fxls_set_begin(&set, FXLS_SET_BITS);
+   fxls_set_add(&set, keys[0], 1);
+   CHECK_EQ_I(fxls_set_room(&set, FXLS_SET_TRIS - 1, 1), 0);
+   CHECK_EQ_I(fxls_set_room(&set, FXLS_SET_TRIS, 1), -1);
+   CHECK_EQ_I(fxls_set_grow(&set), 0);
+   CHECK_EQ_I(fxls_set_count(&set, keys[0]), 1);
+
+   /* a grow across a generation wrap clears the old slots and keeps the set */
+   set.cur = 0xfffffffeu;
+   fxls_set_begin(&set, FXLS_SET_BITS_MIN);          /* cur 0xffffffff */
+   for (k = 0; k < 24; k++)
+      fxls_set_add(&set, keys[k], 1);
+   for (k = 64; k < FXLS_SET_SIZE; k++)
+      set.slot[k].gen = 0xffffffffu;                 /* stale slots claiming the generation */
+   CHECK_EQ_I(fxls_set_grow(&set), 1);
+   CHECK_EQ_U(set.cur, 1u);
+   CHECK(rs_highest_live(&set) < 128u, "a stale slot survived the wrap");
+   for (k = 0; k < 24; k++)
+      CHECK_EQ_I(fxls_set_count(&set, keys[k]), 1);
 }
 
 TEST(a_shared_edge_s_midpoint_term_is_computed_once)
@@ -1285,7 +1447,7 @@ TEST(a_shared_edge_s_midpoint_term_is_computed_once)
    lsp_vertex(&v[3], &n[3], 0.0, 100.0, 0.9f);
    t1[0] = &n[0]; t1[1] = &n[1]; t1[2] = &n[2];
    t2[0] = &n[0]; t2[1] = &n[2]; t2[2] = &n[3];
-   fxls_set_begin(&set);
+   fxls_set_begin(&set, FXLS_SET_BITS);
    fxls_set_file(&set, 0, 1, 2, &n[0], &n[1], &n[2], 1);
    fxls_set_file(&set, 0, 2, 3, &n[0], &n[2], &n[3], 1);
    CHECK_EQ_I(fxls_cands(&n[0], &n[1], &n[2]), 7);
@@ -1310,7 +1472,7 @@ TEST(a_shared_edge_s_midpoint_term_is_computed_once)
    CHECK(!(set.slot[across].many & FXLS_HAVE), "the second triangle wrote a term as well");
    CHECK(fxls_edge_tm(&n[0], &n[2]) == fxls_edge_tm(&n[2], &n[0]), "the midpoint term depends on the order");
    /* a doubled edge keeps no term: neither triangle cuts it */
-   fxls_set_begin(&set);
+   fxls_set_begin(&set, FXLS_SET_BITS);
    fxls_set_file(&set, 0, 1, 2, &n[0], &n[1], &n[2], 1);
    fxls_set_file(&set, 0, 1, 2, &n[0], &n[1], &n[2], 1);
    fxls_set_file(&set, 0, 2, 3, &n[0], &n[2], &n[3], 1);
@@ -1336,5 +1498,6 @@ MUNIT_MAIN("ICD RETROGL_LIGHTSPLIT: the vertex-mode light term cut per edge (fxl
    RUN(a_cut_mesh_covers_every_pixel_as_often_as_the_mesh);
    RUN(the_candidate_filter_never_refuses_an_edge_the_full_test_cuts);
    RUN(revision_3_cuts_exactly_what_revision_2_cut);
+   RUN(the_edge_set_s_range_is_sized_to_the_draw_and_a_grow_keeps_every_edge);
    RUN(a_shared_edge_s_midpoint_term_is_computed_once);
 })
