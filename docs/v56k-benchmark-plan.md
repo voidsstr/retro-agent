@@ -218,6 +218,26 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-20 13:05) - chain 6 done: the strips are DOOM 3's whole 3.4 %; TSE's frame profiled; `.124` as found
+
+- **`.124` now:** unchanged and checked by chain 6 itself at 13:00: ICD 0.1.100 `aa5b20e2` (system32
+  and the Quake II / Team Arena game-local copies), Glide 094 C `d2c099dc`, no game-local
+  `glide3x.dll` - `BOX STATE: as found`, `perf_1220/after_chain6.log`. Released at 13:00:34.
+- **DOOM 3 split (`perf_1220/d3split/`, 640x480x32, cfg 5, one clean boot, each arm twice):**
+  off 11.9 / 11.9, `RETROGL_UBCOLOR` alone 11.9 / 11.9, `RETROGL_STRIPS=2` alone 11.5 / 11.5
+  (warm-up 11.8). **The strips alone are the 3.4 %; UBCOLOR costs DOOM 3 nothing.** So UBCOLOR
+  can become a default on its own evidence (Quake II and CS 1.6 equal, TSE +1.5 %, DOOM 3 equal);
+  STRIPS stays opt-in - it gains nothing anywhere measured and costs DOOM 3.
+- **TSE frame profile (`perf_1220/tse_prof/prof_tse.report.txt`, 1024x768x32, cfg 5, the deployed
+  stack, UBCOLOR off):** 92,444 samples, 7.5 % idle. `engine.dll` (the game) 41.0 %, our ICD
+  20.6 %, our Glide 18.2 %, `ntdll` 9.1 %, `msvcrt` 5.7 %, `entitiesmp` 3.3 %. Our Glide's
+  biggest entry is WAITING for the board: `__grSstStatus` 5.0 % plus `CommandTransportMakeRoom`
+  1.2 % and `BufferNumPending` 0.6 % (about 6.8 %); then triangle setup 3.9 % and the ICD's
+  `emit_wgt0` 3.2 %. `trans_4_GLubyte_4f_raw` (1.0 %) is the byte-colour round trip UBCOLOR
+  removes, which matches its +1.5 %. The profiler cost 1.6 % (47.9 vs 48.7 fps unprofiled, which
+  read 48.7 before and after). Next step there: name `ntdll`'s 9.1 % (no symbols in the report;
+  heap or lock calls from the engine or from us) before guessing at it.
+
 ### Resume point (2026-12-20 12:15) - the UBCOLOR gate is done: DOOM 3 is 3.4 % slower with both switches; chain 6 splits them; TRILIST +5 % in CS 1.6; `.243` still dark
 
 - **`.124` now:** ICD 0.1.100 `aa5b20e2`, Glide 094 C `d2c099dc`, g2on3 `2902ff25`, vcr-kmd -
