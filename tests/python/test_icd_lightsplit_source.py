@@ -1,4 +1,4 @@
-"""voodoo-cleanroom ICD 0.1.100 candidate: RETROGL_LIGHTSPLIT (fork retro3dfx-gl, branch
+"""voodoo-cleanroom ICD 0.1.100: RETROGL_LIGHTSPLIT, opt-in (fork retro3dfx-gl, branch
 retro3dfx-0100-lightsplit: src/mesa/drivers/glide/fxlsplit.h + fxlsplit.c, hooks in fxtris.c,
 fxvb.c, fxsetup.c, fxapi.c, fxdd.c, fxdrv.h, Makefile.mgw; ICD queue item B1 step 2).
 
@@ -93,15 +93,32 @@ def test_the_pin_is_the_fork_header_byte_for_byte():
         "tests/native/fxlsplit_pin.h differs from the fork's fxlsplit.h - copy it again"
 
 
-def test_the_switch_defaults_on_and_zero_is_0199():
-    """fxdm_onoff: unset or an on word is FXDM_ON, an off word FXDM_OFF, anything else FXDM_ON
-    and logged unknown - so RETROGL_LIGHTSPLIT=0 is 0.1.99 exactly (no candidate is made)."""
+def test_the_switch_is_opt_in_and_unset_is_0199():
+    """0.1.100 (the release): fxdm_offon - only an on word is FXDM_ON; unset, an off word and any
+    other value are FXDM_OFF, the last logged unknown - so an unset RETROGL_LIGHTSPLIT is 0.1.99
+    exactly (no candidate is made). The candidate builds read it with fxdm_onoff (unset = on)."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import icd_fork_history as ifh
+
     rd = _squash(_func_body(_read("fxsetup.c"), "fxDoom3ReadSwitches"))
-    assert 'fxls_mode_cur=fxdm_onoff(getenv("RETROGL_LIGHTSPLIT"),&fxls_known);' in rd
-    onoff = _squash(_func_body(_read("fxdoom3.h"), "fxdm_onoff"))
-    assert "intmode=FXDM_ON" in onoff and "if(fxdm_unset(e)||fxdm_on_word(e))mode=FXDM_ON;" in onoff
-    assert "elseif(fxdm_off_word(e))mode=FXDM_OFF;" in onoff
+    released = ifh.at_or_after(_glide_dir(), ifh.LIGHTSPLIT_OPTIN,
+                               lambda: "fxdm_offon(getenv(\"RETROGL_LIGHTSPLIT\")" in _read("fxsetup.c"))
+    if not released:
+        # a candidate build (revisions 1-4, before d9b2ed2): unset was ON
+        assert 'fxls_mode_cur=fxdm_onoff(getenv("RETROGL_LIGHTSPLIT"),&fxls_known);' in rd
+        pytest.skip("the clone is a RETROGL_LIGHTSPLIT candidate (default on), before 0.1.100's opt-in "
+                    "d9b2ed2 - the opt-in checks did NOT run")
+    assert 'fxls_mode_cur=fxdm_offon(getenv("RETROGL_LIGHTSPLIT"),&fxls_known);' in rd
+    assert 'fxdm_onoff(getenv("RETROGL_LIGHTSPLIT")' not in rd, "RETROGL_LIGHTSPLIT is default-on again"
+    offon = _squash(_func_body(_read("fxdoom3.h"), "fxdm_offon"))
+    assert "intmode=FXDM_OFF,k=1;" in offon and "if(fxdm_on_word(e))mode=FXDM_ON;" in offon
+    assert "elseif(!(fxdm_unset(e)||fxdm_off_word(e)))k=0;" in offon
+    assert "FXDM_ON" not in offon.replace("if(fxdm_on_word(e))mode=FXDM_ON;", ""), \
+        "fxdm_offon turns the switch on somewhere other than for an on word"
     assert re.search(r"int\s+fxls_mode_cur\s*=\s*-1\s*,\s*fxls_known\s*=\s*1\s*;", _code(_read("fxlsplit.c")))
+    api = _read("fxapi.c")
+    assert 'fxls_known ? "" : " [unknown value: 0 applies]"' in api
 
 
 def test_the_icd_build_compiles_the_light_split():

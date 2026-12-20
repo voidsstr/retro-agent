@@ -1,0 +1,14 @@
+# glide3x_h5_094stats.dll - built 2026-12-19 on the dev host, no hardware.
+# voodoo-cleanroom/build-stack.sh --h5-only, run from a scratch copy (its out/ in scratch) over a
+# scratch clone of the fork at the commit below, with the main tree's nasm 2.16.03 on PATH.
+# The commit merges retro3dfx-pixstats b187da7 (FX_GLIDE_STATS + the chip's pixel counters, never
+# run on silicon before) into retro3dfx-094g cc72588 (the code of .124's system32 glide3x.dll,
+# d2c099dc). Four conflicts, each two additions kept side by side; the PartialRow texel count takes
+# PARTIALROW-TEXBYTES' dword count (max_s) for the STATS counter too.
+# Checks (voodoo-cleanroom/tools/glide_dll_check.py):
+#   the same script over cc72588 itself rebuilds d2c099dc's code exactly (--same-code: .text/.data/
+#   .rdata 0 bytes differ after rebasing; only DWARF, image base, link time and checksum differ);
+#   this DLL: --same-exports vs d2c099dc OK (no export, ordinal or import differs), every import
+#   present on XP SP3, no SSE2, C triangle setup (no 3DNow!/MMX).
+fork 0a391c62f8c34b7ec5353107f7139b5ff697ab31 retro3dfx-094g-stats
+glide3x_h5_094stats.dll  6f7937a67b3179fa7e54638a089cc74f  C triangle setup (GLIDE_USE_C_TRISETUP)

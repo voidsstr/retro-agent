@@ -117,6 +117,20 @@ TEST(the_switches_read_their_words_and_default_otherwise)
    CHECK_EQ_I(fxdm_onoff("FALSE", &k), FXDM_OFF);    CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxdm_onoff("2", &k), FXDM_ON);         CHECK_EQ_I(k, 0);
    CHECK_EQ_I(fxdm_onoff("x", NULL), FXDM_ON);       /* known is optional */
+   /* [0.1.100] RETROGL_LIGHTSPLIT is opt-in (fxdm_offon): unset, empty, an off
+    * word and an unknown word are all OFF - the candidate builds read it with
+    * fxdm_onoff, where unset was ON (above) - and only an on word is ON */
+   CHECK_EQ_I(fxdm_offon(NULL, &k), FXDM_OFF);       CHECK_EQ_I(k, 1);
+   CHECK_EQ_I(fxdm_offon("", &k), FXDM_OFF);         CHECK_EQ_I(k, 1);
+   CHECK_EQ_I(fxdm_offon(" \t", &k), FXDM_OFF);      CHECK_EQ_I(k, 1);
+   CHECK_EQ_I(fxdm_offon(" 1 ", &k), FXDM_ON);       CHECK_EQ_I(k, 1);
+   CHECK_EQ_I(fxdm_offon("On", &k), FXDM_ON);        CHECK_EQ_I(k, 1);
+   CHECK_EQ_I(fxdm_offon("TRUE", &k), FXDM_ON);      CHECK_EQ_I(k, 1);
+   CHECK_EQ_I(fxdm_offon("0", &k), FXDM_OFF);        CHECK_EQ_I(k, 1);
+   CHECK_EQ_I(fxdm_offon("no", &k), FXDM_OFF);       CHECK_EQ_I(k, 1);
+   CHECK_EQ_I(fxdm_offon("2", &k), FXDM_OFF);        CHECK_EQ_I(k, 0);   /* never on by accident */
+   CHECK_EQ_I(fxdm_offon("onn", &k), FXDM_OFF);      CHECK_EQ_I(k, 0);
+   CHECK_EQ_I(fxdm_offon("x", NULL), FXDM_OFF);      /* known is optional */
 }
 
 TEST(only_a_doom3_image_is_in_the_default_scope)

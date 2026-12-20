@@ -298,6 +298,25 @@ fxdm_onoff(const char *e, int *known)
    return mode;
 }
 
+/* An opt-in on/off switch (NULL = unset) -> FXDM_ON or FXDM_OFF: ON only for
+ * an on word ("1", "on", "yes", "true", the blanks around it ignored), OFF for
+ * unset, empty or an off word. *known (may be NULL) = 0 for any other value,
+ * which is OFF: an opt-in switch never turns on by accident (fxcolor16.h's
+ * rule). [retro3dfx 0.1.100] RETROGL_LIGHTSPLIT. */
+static __inline int
+fxdm_offon(const char *e, int *known)
+{
+   int mode = FXDM_OFF, k = 1;
+
+   if (fxdm_on_word(e))
+      mode = FXDM_ON;
+   else if (!(fxdm_unset(e) || fxdm_off_word(e)))
+      k = 0;
+   if (known)
+      *known = k;
+   return mode;
+}
+
 /* RETROGL_AA_LOD_BIAS: the texture LOD bias forced while a context renders
  * with anti-aliasing (a non-zero FX_LOD_BIAS wins - 0 is the same as unset;
  * fxsetup.c fxForcedLodBias). Supersampling's resolve averages the samples, which

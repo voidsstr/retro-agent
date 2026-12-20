@@ -90,5 +90,36 @@
    "--env",
    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtcw32.txt"
   ]
+ ],
+ [
+  "rtcwg0_1024",
+  "rtcw:allours",
+  "1024x768",
+  16,
+  []
+ ],
+ [
+  "rtcwgs16_1024",
+  "rtcw:allours",
+  "1024x768",
+  16,
+  [
+   "--env",
+   "FX_GLIDE_STATS=C:\\RETRO_AGENT\\cr\\gs_rtcw16_1219.jsonl",
+   "--env",
+   "FX_GLIDE_STATS_PIXELS=0"
+  ]
+ ],
+ [
+  "rtcwgs32_1024",
+  "rtcw:allours",
+  "1024x768",
+  32,
+  [
+   "--env",
+   "FX_GLIDE_STATS=C:\\RETRO_AGENT\\cr\\gs_rtcw32_1219.jsonl",
+   "--env",
+   "FX_GLIDE_STATS_PIXELS=0"
+  ]
  ]
 ]

@@ -60,7 +60,27 @@ PENDING_MARKERS = {
 # its release: a clone behind it is then checked at THAT branch, as the panel's gates on
 # pending values are (PENDING_MARKERS). Clear it in the release that moves the main tree's
 # clone (test_the_pending_pin_branch_is_not_an_excuse_once_it_is_checked_out).
-PENDING_ICD_PIN_REF = None
+# It covers every ICD pin judged this way - fxcaps_pin.h (test_icd_caps_source.py) and
+# fxdoom3_pin.h (test_icd_doom3_source.py) - and the panel's defaults check (d). Found
+# 2026-12-19: the main tree's clone sat at 0.1.97 (972c3b9) while 0.1.99's pins landed, so
+# those three tests failed in every checkout that reads it; the 0.1.100 pins come from
+# retro3dfx-0100-lightsplit.
+PENDING_ICD_PIN_REF = "origin/retro3dfx-0100-lightsplit"
+
+
+def pending_icd_ref(root):
+    """PENDING_ICD_PIN_REF when the clone at `root` holds it and its checkout is strictly
+    BEHIND it (an ancestor of it, not the same commit): the ICD the pins and the panel's
+    defaults are judged against is then that branch's. None otherwise - a clone at the
+    branch, past it or on another line is judged by its own checkout."""
+    ref = PENDING_ICD_PIN_REF
+    if not ref or not has_ref(root, ref):
+        return None
+    rc1, head = _git(root, "rev-parse", "HEAD")
+    rc2, tip = _git(root, "rev-parse", ref + "^{commit}")
+    if rc1 != 0 or rc2 != 0 or head.strip() == tip.strip():
+        return None
+    return ref if is_ancestor(root, "HEAD", ref) else None
 
 
 def pending_branch(markers):

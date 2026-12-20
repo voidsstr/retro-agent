@@ -171,6 +171,17 @@ LIGHTSPLIT = {
     ),
 }
 
+# ICD 0.1.100, the release: the light split made opt-in (fxdoom3.h fxdm_offon). Before it, every
+# candidate build read RETROGL_LIGHTSPLIT with fxdm_onoff (unset = on).
+LIGHTSPLIT_OPTIN = {
+    "name": "ICD 0.1.100's opt-in RETROGL_LIGHTSPLIT (fork retro3dfx-0100-lightsplit d9b2ed2)",
+    "commits": ("d9b2ed24c3dbc1291cb5dd484ec933a480719b1c",),
+    "subjects": (
+        "ICD 0.1.100: RETROGL_LIGHTSPLIT is opt-in (fxdm_offon - only an on word turns it on; "
+        "unset, an off word or an unknown word is 0.1.99's draw)",
+    ),
+}
+
 
 def _git(where, *args):
     """(returncode, stdout bytes); returncode None when git cannot be run."""

@@ -128,9 +128,21 @@ def _strings(src):
 
 
 def test_the_pin_is_the_fork_header_byte_for_byte():
+    """The pin is the clone's fxdoom3.h - or, while the fork branch it was copied from is
+    pending (fork_source_support.PENDING_ICD_PIN_REF) and the clone's checkout is behind
+    it, that branch's: test_icd_caps_source.py's rule for its pin."""
     d = _glide_dir()
-    assert PIN.read_bytes() == (d / "fxdoom3.h").read_bytes(), \
-        "tests/native/fxdoom3_pin.h differs from the fork's fxdoom3.h - copy it again"
+    pin = PIN.read_bytes()
+    if pin == (d / "fxdoom3.h").read_bytes():
+        return
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import fork_source_support as fss
+
+    root = d.parents[3]                     # <clone>/src/mesa/drivers/glide
+    ref = fss.pending_icd_ref(root)
+    assert ref, "tests/native/fxdoom3_pin.h differs from the fork's fxdoom3.h - copy it again"
+    assert fss.show(root, ref, "src/mesa/drivers/glide/fxdoom3.h") == pin.decode("latin-1"), \
+        f"tests/native/fxdoom3_pin.h is neither the clone's fxdoom3.h nor {ref}'s - copy it again"
 
 
 def test_every_switch_is_read_by_getenv_once_with_the_others():

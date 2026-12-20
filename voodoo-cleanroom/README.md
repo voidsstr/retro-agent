@@ -852,6 +852,33 @@ Glide registry key (§6.4).
 | `MESA_FX_NOSNAP`, `MESA_FX_POINTCAST`, `MESA_FX_MAXLOD` | off | Upstream compatibility switches |
 | `MESA_CODEGEN`, `MESA_NO_ASM`, `MESA_NO_MMX`, `MESA_NO_3DNOW`, `MESA_NO_SSE`, `MESA_FORCE_SSE`, `MESA_NO_DITHER`, `MESA_INFO`, `MESA_DEBUG`, `MESA_VERBOSE`, `LIBGL_DEBUG` | | Mesa core switches. `MESA_NO_SSE` only turns off Mesa's SSE transform assembly — the DLL is still compiled with `-mfpmath=sse` and faults on an SSE-less CPU regardless |
 
+**The `RETROGL_*` switches** are read once, at the first board open, from the
+process environment. The 3dfx Control Panel's rows write them to
+`HKCU\Environment`. Every value the ICD understands is declared in its
+`fxcaps.h` (readable from the DLL with `strings`). A value word matches in either
+case, with blanks around it ignored. A value that is none of a switch's words
+means its default, and `C:\retrogl.log` names it. The default is listed first, in
+bold.
+
+| Variable | Values | Effect |
+|---|---|---|
+| `RETROGL_TEXCOMPRESS` | **`game`**, `0`, `force` | `game`: a texture the game asks to compress is stored as FXT1 on a Voodoo 4/5 (0.1.89). `0`: never compressed. `force` (0.1.92): plain RGB/RGBA levels too, except while the game updates them in place |
+| `RETROGL_COLOR16` | **`0`**, `1` | `1` (0.1.90): a game on a 16-bit display gets a 16-bit colour buffer, as the period ICDs gave it |
+| `RETROGL_EXT_SHADOW` | **`1`**, `0` | Skips a Napalm combine-extension call (and the STW vertex-layout hints) whose arguments equal the last ones sent; `0` is 0.1.86's path (0.1.88, on since 0.1.89) |
+| `RETROGL_EAGER_TEX` | **unset**, `1` | `1` (0.1.88): a texture is downloaded once its specification is done, not at its first bind. No gain measured |
+| `RETROGL_EMULATE` | **`doom3`**, `all`, `0` | Which process is offered the emulated cube maps, DOT3 and two-sided stencil: an image named `doom3*.exe`, every process, or none (0.1.93) |
+| `RETROGL_DOT3` | **`vertex`**, `draw`, `skip`, `0` | DOOM 3's bump pass. `vertex`: the light per vertex, the bump detail in the palette. `draw`: one light direction per draw. `skip`: every DOT3 draw dropped. `0`: DOT3 not offered, so DOOM 3 does not start (0.1.93) |
+| `RETROGL_CUBEMAP` | **`doom3`**, `face`, `skip`, `0` | `doom3` is `face` inside `RETROGL_EMULATE`'s scope and `skip` outside it (0.1.99). `face`: skies and reflections drawn on the card face by face (0.1.94). `skip`: those draws dropped. `0`: cube maps not offered |
+| `RETROGL_STENCIL2S` | **`1`**, `0` | Two-sided stencil: one transform, walked twice, back faces then front faces (0.1.93) |
+| `RETROGL_ZBIAS` | **`1`**, `0` | A constant `glPolygonOffset` becomes the chip's own depth bias, so the draw stays on the batched path (0.1.93) |
+| `RETROGL_LIGHTSPLIT` | **`0`**, `1` | `1` (0.1.100): in `RETROGL_DOT3=vertex`, a triangle is cut where the chip would interpolate the per-vertex light term badly. Closer to a full-OpenGL reference; DOOM 3 5-12 % slower on `.124` |
+| `RETROGL_DOT3PAL` | **`fast`**, `0`, `nodl` | How a DOT3 palette is built: `fast` from cached decoded normals, bit-exact to 0.1.93's (0.1.94); `0` with 0.1.93's builders and download policy, for an A/B; `nodl` is a measurement value that draws a wrong picture |
+| `RETROGL_TNL_COMPACT` | **`1`**, `0` | `glDrawElements` without Mesa 6.2's per-index loopback (0.1.93) |
+| `RETROGL_TNL_REUSE` | **`0`**, `doom3`, `1` | The next draw that transforms the same vertices the same way reuses the positions (0.1.94). No gain measured on `.124` |
+| `RETROGL_VBO` | **`doom3`**, `1`, `0` | Vertex buffer objects offered to every process except the ones `RETROGL_EMULATE` names, to all, or to none (0.1.95). The vertex-buffer guard runs in every mode |
+| `RETROGL_AA_LOD_BIAS` | **`0`**, `auto`, a number in [-2, 0] | A texture LOD bias forced only while a context renders with AA; `auto` is -0.5. A non-zero `FX_LOD_BIAS` wins |
+| `RETROGL_PROF` | unset, a file path | The render thread's sampling profiler (0.1.67) |
+
 Documented in older logs but **not in the current source**:
 `FX_GLIDE_REFRESH_RATE`, `SSTV2_REFRESH_RATE`, `MESA_FX_REFRESH`, `FX_CURSOR`,
 `FX_DUMP_FRONT` (from 0.1.34/0.1.35, see §15.4).
@@ -1591,6 +1618,26 @@ timeline
     09-27 : AA safety net in the kernel and the Glide fork : flip completion rule : integration build on the 86Box Voodoo 3
 ```
 
+```mermaid
+timeline
+    title September 28 to December 8 · AA in games, and System Shock 2 on Glide
+    09-30 : In-game AA 2x, 4x and 8x on four chips
+    12-05 : cvg Glide 2 for a 166 MHz Pentium
+    12-06 : ICD 0.1.86 drops the forced LOD bias, RtCW 21.5 percent faster
+    12-07 : ddglide puts System Shock 2 on Glide, 99.9 fps against 32 on Direct3D
+    12-08 : ddglide renders it at 1280x960 in 32 bpp
+```
+
+```mermaid
+timeline
+    title December 15 to 19 · DOOM 3 on a 2000-era chip
+    12-15 : fbshot shows the colours the monitor gets : ICD 0.1.89 compresses textures by default : ICD 0.1.93 runs the stock DOOM 3
+    12-16 : ICD 0.1.94 : Glide 094 becomes system32's Glide
+    12-17 : ICD 0.1.95 to 0.1.98, DOOM 3 at 12.1 fps : its glass matches a full-OpenGL reference : a new FXT1 encoder : Glide's on-screen statistics
+    12-18 : ICD 0.1.99 draws skies and reflections : our g2on3 is system32's Glide 2 : our own splash
+    12-19 : Voodoo 2 Glide 3 with our splash, in the VM : DOOM 3 launchers keep the bump relief : 16-bit textures worth 7 to 12 percent at 32 bpp
+```
+
 ### 15.2 OpenGL ICD (MesaFX fork)
 
 | Date | Version | Change | Kind | Measured effect | Status |
@@ -1686,6 +1733,8 @@ counts every compressed request in the log, and reads `false` / `no` as shadow-o
 words too, naming a value the switch does not know. One build of these fixes
 (`2358bd33`) was made as a second "0.1.89" and never shipped. Details:
 [`CHANGELOG.md`](CHANGELOG.md).
+
+**0.1.100 (2026-12-19; fork branch `retro3dfx-0100-lightsplit` `0faa1de`, built `aa5b20e2`; the on-box round is `vcr-kmd/evidence/perf_1219/icd0100/`)** adds `RETROGL_LIGHTSPLIT=1`, opt-in (ICD queue B1). In `RETROGL_DOT3=vertex`, the default, the chip interpolates DOOM 3's per-vertex light term linearly, which over a big triangle near a light reads 0.73 of the per-pixel value. With the switch on, such a triangle is cut at perspective-correct edge midpoints, and each new vertex takes the term of its own light vector. Only edges two triangles of the draw share are cut, so every pixel is still drawn once. On `.124` the picture is closer to the full-OpenGL reference on every frame that holds still between captures, with no seam or speck. It costs DOOM 3 12.0 → 10.6 fps at 640x480 and 9.5 → 9.0 at 1024x768, and revisions 2, 3 and 4 measured the same. The profile puts about 44 % of the extra time in the split's own code and most of the rest, by inference, in the chip drawing 38 % more triangles. Unset, an off word or an unknown word is 0.1.99's draw: against revision 4's test build, 5,955 of 5,958 functions are identical, the others being the switch reader and compiler outlining. Evidence: [`vcr-kmd/evidence/perf_1219/lsplit/`](vcr-kmd/evidence/perf_1219/lsplit/README.md); details: [`CHANGELOG.md`](CHANGELOG.md).
 
 **Rejected 2026-12-19: `RETROGL_TEXREVAL`** (fork branch `retro3dfx-texgen` `c4bbd9e` + `db9b3d2`, test build `49bc99d3` stamped `0.1.100-texreval2`; not released, fork master unchanged). It skipped the hardware check, render-state and vertex-state choices when a texture-state update changed nothing they read. On `.124`, in one boot: DOOM 3 640x480 bump 11.8 / 11.8 fps either way, 1024x768 9.5 / 9.5, Quake III and Quake II within 0.1 %. The ICD's own counters say why: in DOOM 3's demo1 only 6,749 of about 3.3 million hardware checks could be skipped (0.2 %, about three a frame), not the ~4,872 a frame the idea assumed. Evidence: [`vcr-kmd/evidence/perf_1219/icd100/`](vcr-kmd/evidence/perf_1219/icd100/README.md).
 

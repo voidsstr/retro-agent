@@ -85,7 +85,7 @@
 #define FXLS_L2_MIN    1e-12f   /* fxls_term's own */
 #define FXLS_L2_MAX    1e15f
 
-/* RETROGL_LIGHTSPLIT is read with fxdoom3.h fxdm_onoff (default on) in fxsetup.c */
+/* RETROGL_LIGHTSPLIT is read with fxdoom3.h fxdm_offon (opt-in: unset is off) in fxsetup.c */
 
 /* a draw's depth plan (fxls_depth_plan) */
 #define FXLS_NO     0   /* drawn whole: the pieces' depth could change the result */

@@ -12,6 +12,65 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.100 — `RETROGL_LIGHTSPLIT=1` (opt-in): DOOM 3's per-vertex light term cut where the chip interpolates it badly; unset is 0.1.99's draw (2026-12-19)
+
+Fork `retro3dfx-0100-lightsplit` off 0.1.99's `7018a68`: revisions 1-4 (`0f9ba30`, `b102002`,
+`0b1b4e1`, `f2d7ec2`), `d9b2ed2` (the switch made opt-in), `4488b57` (build tag), `0faa1de`
+(capability markers). Built **`aa5b20e2`** (2,900,821 bytes, stamped 0.1.100,
+`vcr-kmd/evidence/perf_1219/icd0100/opengl32_retail_v0.1.100.dll`). A first build without the
+markers, `dc30592d`, was made as "0.1.100" and never ran anywhere. ICD queue item B1.
+
+**What it does.** In `RETROGL_DOT3=vertex`, the default, DOOM 3's light term max(0, z/|L|) is
+computed at each vertex and carried in the vertex alpha, and the chip interpolates it linearly. On a
+big triangle near a light that reads 0.73 of the per-pixel value over a lit wall. With the switch on,
+such a triangle is cut at perspective-correct edge midpoints, at most two levels, and every new
+vertex, and every clip vertex, gets the term of its own light vector. Only an edge two triangles of
+the draw share is cut, and nothing is drawn under the pieces, so every pixel is drawn exactly once
+and DOOM 3's `GL_DST_ALPHA, GL_ZERO` bump pass is cut too.
+
+**Why opt-in.** On `.124` (Athlon XP 2400+, four chips, no AA, 32-bit, demo1) the picture is
+closer to the full-OpenGL reference (`perf_1217/d3ref/`) on every frame that does not drift
+between captures (300, 900, 1800, 2100), with the floor and walls lit as the reference lights them
+and no seam, crack or speck. It costs DOOM 3 12.0 → 10.6 fps at 640x480 (-11.7 %) and 9.5 → 9.0
+at 1024x768 (-5.3 %), and three revisions did not move that:
+
+| revision | what changed | DOOM 3 640x480, off → on |
+|---|---|---|
+| 1 `0f9ba30` | drew the whole triangle under its pieces | cut nothing: DOOM 3's bump pass reads the destination |
+| 2 `b102002` | exact coverage: only shared edges cut, nothing under the pieces | 12.0 → 10.6 |
+| 3 `0b1b4e1` | only a candidate edge filed or asked about; a shared midpoint's term computed once | 12.0 → 10.6 |
+| 4 `f2d7ec2` | the edge set's range sized to the draw, grown as it fills | 12.0 → 10.6 |
+
+Revision 3's profile put about 44 % of the extra time in the light split's own functions and the
+rest, most likely, in the chip drawing 38 % more triangles (inferred, not measured). The set's
+probe misses that revision 4 removed were about 8 % of it, worth at most 0.1 fps, and that is what
+revision 4 measured. So it ships as a quality switch: `RETROGL_LIGHTSPLIT=1` in DOOM 3's
+environment. The 3dfx Control Panel has no row for it yet.
+
+**Unset is 0.1.99.** `fxdoom3.h` `fxdm_offon` turns it on only for an on word (`1`, `on`, `yes`,
+`true`); unset, an off word and any other value are off, the last logged as unknown. Against
+revision 4's test build (`1cb0d68b`), 5,955 of 5,958 functions are instruction-identical. The
+others are the switch reader `fxDoom3ReadSwitches` and two the compiler split out differently
+(`fxdm_off_word`, `tnlv_vbo_mode.constprop`); `fxSetupShadowReset` differs by one alignment
+no-op. Revision 4's gate measured its off arm at 0.1.99's 12.0 and 9.5 fps. Against 0.1.99:
+the same 190 imports and 967 exports, no SSE2 instruction (`tools/pe_compare.py`).
+`fxcaps.h` declares `RETROGL_LIGHTSPLIT=0`, `=1` and the default `0`.
+
+**On `.124`: still to run** (`vcr-kmd/evidence/perf_1219/icd0100/run_0100.sh`: DOOM 3 unset /
+set / unset at 640x480, unset at 1024x768, Quake III and Quake II 1024x768x32, then this build
+as the system ICD and every game-local copy).
+
+**Tests:**
+- `tests/native/test_icd_lightsplit.c` (15): the cut per edge, the edge set, exact coverage under a
+  model of the chip's rasterizer, revisions 3 and 4 cutting exactly what revision 2 cut.
+- `tests/native/test_icd_doom3.c`: `fxdm_offon`'s cases, against `fxdm_onoff`'s default-on ones.
+- `tests/python/test_icd_lightsplit_source.py` (14): the switch read with `fxdm_offon`, and the
+  hooks, judged in the fork source (`icd_fork_history.LIGHTSPLIT`).
+- `tests/python/test_icd_caps_source.py`: the three markers are words the parser reads.
+
+Evidence: `vcr-kmd/evidence/perf_1219/lsplit/README.md` (every revision, the pictures, the
+profiles).
+
 ## Candidate, not released — `RETROGL_TEXREVAL` (2026-12-19, rejected on `.124`)
 
 Fork branch `retro3dfx-texgen`: `c4bbd9e` (the change) and `db9b3d2` (the hold update moved above

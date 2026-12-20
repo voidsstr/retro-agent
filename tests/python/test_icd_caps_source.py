@@ -65,6 +65,8 @@ PARSERS = {
     "RETROGL_STENCIL2S": ("fxdoom3.h", ("fxdm_on_word", "fxdm_off_word"), WORD),
     "RETROGL_ZBIAS": ("fxdoom3.h", ("fxdm_on_word", "fxdm_off_word"), WORD),
     "RETROGL_TNL_COMPACT": ("fxdoom3.h", ("fxdm_on_word", "fxdm_off_word"), WORD),
+    # ICD 0.1.100: the light split, opt-in (fxdm_offon reads the same words)
+    "RETROGL_LIGHTSPLIT": ("fxdoom3.h", ("fxdm_on_word", "fxdm_off_word"), WORD),
     # ICD 0.1.94 (fork branches retro3dfx-094-reuse / -palette)
     "RETROGL_TNL_REUSE": ("../../tnl/t_reuse.h", "tnlr_mode", r'tnlr_word\(e, "([^"]*)"\)'),
     "RETROGL_DOT3PAL": ("fxd3pal.h", "fxd3p_mode", WORD),
@@ -114,6 +116,16 @@ def _panel_gates(macro):
 def _icd_checkout_markers():
     return fss.declared_markers((_icd() / GL_DIR / "fxcaps.h").read_text(errors="replace"),
                                 "RETROGL_")
+
+
+def _icd_judged_markers():
+    """The markers of the ICD the panel is judged against: the checkout's, or - while the
+    checkout is behind the pending pin branch (fss.pending_icd_ref) - that branch's."""
+    root = _icd()
+    ref = fss.pending_icd_ref(root)
+    if ref:
+        return fss.declared_markers(fss.show(root, ref, GL_DIR + "/fxcaps.h"), "RETROGL_")
+    return _icd_checkout_markers()
 
 
 def _glide_checkout_markers():
@@ -238,7 +250,7 @@ def test_no_gated_value_is_the_declared_default():
     defaults = {}
     branches = sorted(set(fss.PENDING_MARKERS.values()))
     for root, paths, prefix, ours in ((_icd(), [GL_DIR + "/fxcaps.h"], "RETROGL_",
-                                       _icd_checkout_markers()),
+                                       _icd_judged_markers()),
                                       (GLIDE, [H5], "RETRO3DFX_",
                                        _glide_checkout_markers() if GLIDE else set())):
         if root is None:

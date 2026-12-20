@@ -366,9 +366,12 @@ instead; below, the DOT3 pass: the light per vertex, the bumps by palette.*
 Since ICD 0.1.99 (2026-12-18) skies and reflections are drawn by default:
 face mode draws the cube maps on the card face by face, at the same 12.1 fps,
 and its glass matches a full-OpenGL reference (0.1.97, with the last texture
-offset fixed in 0.1.98). One limit remains: full bump detail needs
-`image_useNormalCompression 1`. With DOOM 3's default normal
-maps, which are not paletted, a bump draw is lit by the per-vertex term alone.
+offset fixed in 0.1.98). Full bump detail needs
+`image_useNormalCompression 1`: DOOM 3's default normal maps are compressed,
+not paletted, and a bump draw over them is lit by the per-vertex term alone.
+Since 2026-12-19 the staged DOOM 3 launchers set it themselves, only on a box
+where our kernel driver runs and our ICD is the system ICD; every bench row
+already set it, and the launcher's own start on `.124` is still to be checked.
 0.1.93 r10 fixed the two defects in the DOT3 pass that an adversarial
 [audit of 0.1.93](voodoo-cleanroom/docs/research/doom3-v5/audit-0.1.93.md)
 found (40 findings confirmed, 5 refuted); 0.1.94 and every release since
