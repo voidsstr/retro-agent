@@ -1,0 +1,20 @@
+# retrogl fxprof v1 samples=983 idle=786 dropped=0 frame_ms=100 frames_kept=590 frames_long=10
+00401505 1 00400000 C:\stktest\stktest.exe
+00401541 170 00400000 C:\stktest\stktest.exe
+00401546 18 00400000 C:\stktest\stktest.exe
+00401536 49 00400000 C:\stktest\stktest.exe
+7c90e4f4 636 7c900000 C:\WINDOWS\system32\ntdll.dll
+0040153b 7 00400000 C:\stktest\stktest.exe
+00401538 65 00400000 C:\stktest\stktest.exe
+00401530 37 00400000 C:\stktest\stktest.exe
+# mod 00400000 000c3000 C:\stktest\stktest.exe
+# mod 76b40000 0002d000 C:\WINDOWS\system32\winmm.dll
+# mod 77c10000 00058000 C:\WINDOWS\system32\msvcrt.dll
+# mod 77dd0000 0009b000 C:\WINDOWS\system32\ADVAPI32.dll
+# mod 77e70000 00092000 C:\WINDOWS\system32\RPCRT4.dll
+# mod 77f10000 00049000 C:\WINDOWS\system32\GDI32.dll
+# mod 77fe0000 00011000 C:\WINDOWS\system32\Secur32.dll
+# mod 7c800000 000f6000 C:\WINDOWS\system32\kernel32.dll
+# mod 7c900000 000af000 C:\WINDOWS\system32\ntdll.dll
+# mod 7e410000 00091000 C:\WINDOWS\system32\USER32.dll
+# stk C:\stktest\prof.txt.stk records=1769 frames=600 dropped=0 chain=4 raw=12

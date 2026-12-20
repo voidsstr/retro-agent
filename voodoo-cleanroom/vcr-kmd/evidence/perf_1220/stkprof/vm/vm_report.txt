@@ -1,0 +1,27 @@
+stack records 1769 (dropped 0), frames 600; chosen by 'max:100': 590 frames, 1.9 s, 983 samples
+chosen frames: median 3.0 ms, longest 11.3 ms, 305.8 fps
+
+by module (chosen frames):
+   64.7 %      636  ntdll.dll
+   35.3 %      347  stktest.exe
+
+time in system modules, by the first game or driver module on the call path:
+   64.7 %      636  ntdll.dll for stktest.exe
+
+inside a system call (EIP at KiFastSystemCallRet), by the call:
+   62.4 %      613  ntdll.dll!~ZwDelayExecution
+    2.3 %       23  ntdll.dll!~ZwQueryPerformanceCounter
+
+... and by its caller [first game or driver module]:
+   62.4 %      613  ntdll.dll!~ZwDelayExecution <- kernel32.dll!~SleepEx [stktest.exe]
+    2.3 %       23  ntdll.dll!~ZwQueryPerformanceCounter <- kernel32.dll!~QueryPerformanceCounter [stktest.exe]
+
+top 8 functions and their callers (heuristic: nearest return addresses):
+   64.7 %      636  ntdll.dll!~KiFastSystemCallRet
+             96.4 %  <- ntdll.dll!~ZwDelayExecution <- kernel32.dll!~SleepEx <- kernel32.dll!~Sleep
+              3.5 %  <- ntdll.dll!~ZwQueryPerformanceCounter <- kernel32.dll!~QueryPerformanceCounter <- kernel32.dll!~SleepEx
+              0.2 %  <- ntdll.dll!~ZwQueryPerformanceCounter <- kernel32.dll!~QueryPerformanceCounter <- stktest.exe!_fxProfFrame
+   35.2 %      346  stktest.exe!_spin_leaf.constprop.0
+            100.0 %  <- stktest.exe!_level2.constprop.0 <- stktest.exe!_level1.constprop.0 <- stktest.exe!_main
+    0.1 %        1  stktest.exe!_sleeper
+            100.0 %  <- kernel32.dll!~SleepEx <- stktest.exe!_level2.constprop.0 <- stktest.exe!_level1.constprop.0
