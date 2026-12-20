@@ -213,10 +213,48 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | UT99 436 (D3DDrv -> AmigaMerlin D3D HAL) | **cfg 5: 1024x768 69.1, 800x600 69.5**; dies at 1280x960+ | **cfg 5: 800x600 68.1 — UT99's real 32-bit route**; dies at 1024x768/32 and above (`process-exited`, records kept) | the answer to "UT99 wouldn't go 32-bit": use D3DDrv at 800x600 |
 | RtCW (`rtcw:openglv5`) | **116-127 fps @640x480 cfg 2** | sweeping | loads its bundled Wicked3D `gl/openglv5.dll` on the first launch after an `r_glDriver` change regardless of `+set`/config (mechanism not fully established). Removing the file to force the ICD WEDGED the box — the runner reads back which ICD loaded instead |
 | Serious Sam TFE / TSE (OpenGL) | not yet measured | not yet measured | the first harness bypassed the staged **disc-mount launcher** and got the CD check it exists to prevent — a harness fault. The bench launcher is now generated from the fleet mount template; untested on the box |
-| Unreal Gold / Deus Ex (Glide) | **H8 stopped 2026-12-20 05:05, re-run pending**: the first cell sat at Unreal Gold's first-run wizard, because the favourites agent had damaged a UTF-16 `Unreal.ini` (fixed the same day, `scripts/gameindex/cfgtext.py`) | refused: GlideDrv is Glide 2.x, no 32-bit framebuffer | UE1 `-benchmark` never exits. Both now use the engine's own TimeDemo (`v56k_bench` `UnrealGoldFlyby`, `DeusExIntro`; method in `voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ue1_timedemo/README.md`) |
+| Unreal Gold / Deus Ex (Glide) | **H8 done 2026-12-20 (cfg 5, 4 chips, 16 bpp, game-local `glide2x.dll`): Unreal Gold 1024x768 ours (g2on3) 180.25 vs AmigaMerlin's translator 175.6 (+2.6 %), 640x480 207.25 vs 200.2 (+3.5 %), never overlapping; Deus Ex 1024x768 134.2 vs 134.4 (a tie inside its ±4 % run spread)**. The first run (05:05) had stopped at Unreal Gold's first-run wizard: the favourites agent had damaged a UTF-16 `Unreal.ini` (fixed the same day, `scripts/gameindex/cfgtext.py`) | refused: GlideDrv is Glide 2.x, no 32-bit framebuffer | UE1 `-benchmark` never exits. Both now use the engine's own TimeDemo (`v56k_bench` `UnrealGoldFlyby`, `DeusExIntro`; method in `voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ue1_timedemo/README.md`) |
 | AA settings cfg 1/3/4/6/7/8 | **blocked** — AA never engages via registry/env on AmigaMerlin's Glide; OUR Glide turns cfg 1 into a malformed 4-chip request and AmigaMerlin's kernel deep-wedges on it (2026-09-26 03:23); on vcr-kmd cfg 1/3/7 all wedged (2026-09-26 16:50) | — | supervised only. The safety net is built and its refusals proven on 86Box, not on silicon and not on master (resume point 2026-09-27 07:30: deploy dependency + steps 15-20); vendor golden via §4.1 |
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
+
+### Resume point (2026-12-20 07:00) - H8 is timing on `.124`; glidelab tris and the ICD strip candidate are queued behind it; `.243` is dark
+
+- **`.124` now:** as at 05:00 - ICD 0.1.100 `aa5b20e2`, Glide 094 C `d2c099dc`, g2on3 `2902ff25`,
+  vcr-kmd. H8 (`perf_1220/ue1_timedemo/run_h8.sh`, pid 531011) holds it until 08:20 at the latest.
+- **H8 so far** (TimeDemo, 4 chips, 16 bpp, game-local `glide2x.dll`; ours = g2on3 `2902ff25`,
+  AmigaMerlin = its translator `a0d0841a`):
+
+  | cell | ours_a | am_a | ours_b | am_b |
+  |---|---|---|---|---|
+  | Unreal Gold 1024x768 | 180.4 | 175.8 | 180.1 | 175.5 |
+  | Unreal Gold 640x480 | 207.2 | 200.2 | 207.3 | 200.2 |
+  | Deus Ex 1024x768 | 134.9 | 132.4 | 132.3 | 140.3 |
+
+  **H8 ended 07:17 (update at 07:30):** Unreal Gold +2.6 % / +3.5 % for ours in every round,
+  Deus Ex a tie (134.2 vs 134.4 over four runs each, spread 129.5-140.3). Tables, every cycle,
+  the `Found Glide:` lines: `perf_1220/ue1_timedemo/README.md`.
+- **Queued behind H8: `perf_1220/after_h8.sh`** (started 06:52, waits for pid 531011), in order:
+  1. `tris/run_tris.sh` - glidelab tris (vcr-kmd `478a4856`): what a triangle costs to send as
+     `grDrawTriangle`, as a list and as strips of 2-64, one chip and four, with and without cull,
+     on the deployed Glide and on the TRILIST candidate. It answers whether the triangle path is
+     bound by the bytes (then strips pay) or by the CPU work per call.
+  2. `strips/run_strips.sh` - **ICD candidate 0.1.102-strips1** (fork `retro3dfx-0102-strips`
+     `920ded0`, `98837d9c`): `RETROGL_STRIPS`, opt-in, sends an indexed GL_TRIANGLES list as Glide
+     strips where it chains. A-B in Quake III and RtCW, then frozen-frame pictures off/on, then
+     0.1.100 goes back. Host tests: `tests/native/test_icd_strips.c`,
+     `tests/python/test_icd_strips_source.py`.
+  3. `trilist/gate/run_gate.sh` - the TRILIST gate, in its own clean boot.
+- **Profile finding (RtCW 1024x768x16, `perf_1219/cull/prof_c16_ref.report.txt`):** 74 of the 78
+  `kernel32` samples are XP SP3's `TlsGetValue`, i.e. 3.4 % of the frame. Our h5 Glide's mingw
+  `getThreadValueFast()` calls it at every API entry (`GR_DCL_GC`), and the C triangle path calls it
+  twice per triangle. TRILIST's `_grDrawTriangleList` takes the GC once per list, so a GC cache on
+  top of it would save little. **Shelved**; it would matter only for apps that draw with
+  `grDrawTriangle` one triangle at a time.
+- **Voodoo 2 (`.243`): DARK since the 02:22 v2batch safe-reboot.** It sends no ARP reply, and 9898
+  and 9897 are unreachable. Its last inventory record is 12-19 23:48 and its last log mirror 00:57.
+  **It needs someone at the box.** The A/B batch `voodoo-cleanroom/voodoo2/plans/ab1220.json` waits
+  for it. The chat's Commander Keen 4 fix was done in the Win98 VM and the library, not on `.243`.
 
 ### Resume point (2026-12-20 05:00) - `.124` runs ICD 0.1.100; g2on3 holds under 2x/4x/8x AA (H7); UE1 titles are timed by their own TimeDemo; H8 next
 

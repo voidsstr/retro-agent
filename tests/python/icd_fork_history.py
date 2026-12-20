@@ -183,6 +183,28 @@ LIGHTSPLIT_OPTIN = {
 }
 
 
+# ICD 0.1.102 candidate RETROGL_STRIPS (fork retro3dfx-0102-strips 920ded0, on 0.1.101-cull3):
+# an indexed GL_TRIANGLES list sent as Glide strips where it chains (fxstrip.h).
+STRIPS = {
+    "name": "the ICD 0.1.102 candidate RETROGL_STRIPS (fork retro3dfx-0102-strips 920ded0)",
+    "commits": ("920ded00be5efb3530efb7f579860a7fff142b21",),
+    "subjects": (
+        "ICD 0.1.102-strips1 candidate: RETROGL_STRIPS (opt-in) sends an indexed GL_TRIANGLES "
+        "list as Glide strips where it chains",
+    ),
+}
+
+# ICD 0.1.103 candidate RETROGL_UBCOLOR (fork retro3dfx-0103-ubcolor dfcd559, on 0.1.102-strips1):
+# a GL_UNSIGNED_BYTE colour array goes into the Glide vertex as its own bytes (fxubcol.h).
+UBCOLOR = {
+    "name": "the ICD 0.1.103 candidate RETROGL_UBCOLOR (fork retro3dfx-0103-ubcolor dfcd559)",
+    "commits": ("dfcd55924ecc378138fad762e512957f8ee8cada",),
+    "subjects": (
+        "ICD 0.1.103-ubcolor1 candidate: RETROGL_UBCOLOR (opt-in) puts a GL_UNSIGNED_BYTE colour "
+        "array into the vertex as its own bytes",
+    ),
+}
+
 def _git(where, *args):
     """(returncode, stdout bytes); returncode None when git cannot be run."""
     try:

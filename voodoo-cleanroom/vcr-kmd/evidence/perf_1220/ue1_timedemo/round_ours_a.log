@@ -1,0 +1,17 @@
+[05:50:39] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 5 timed cell(s), shots none
+[05:50:39]   the box is already held by deployhold.py (voidsstr) until 2026-12-20 08:20:39 (not this round's hold)
+[05:50:39] safe-reboot ...
+[05:52:53]   agent back; settling 150 s
+[05:55:24]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[05:58:43]   [1/5] ug_warm        unrealgold:glide 1024x768x16  180.2 fps
+[06:01:41]   [2/5] ug_1024        unrealgold:glide 1024x768x16  180.4 fps
+[06:04:38]   [3/5] ug_640         unrealgold:glide 640x480x16  207.2 fps
+[06:10:19]   [4/5] dx_warm        deusex:glide    1024x768x16  129.5 fps
+[06:15:59]   [5/5] dx_1024        deusex:glide    1024x768x16  134.9 fps
+[06:16:00]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 84259 bytes
+[06:16:00] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ue1_timedemo/round_ours_a/round.json
+[06:16:00]   ug_warm        1024x768x16  180.19
+[06:16:00]   ug_1024        1024x768x16  180.43
+[06:16:00]   ug_640         640x480x16  207.22
+[06:16:00]   dx_warm        1024x768x16  129.48
+[06:16:00]   dx_1024        1024x768x16  134.91

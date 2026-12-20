@@ -6,7 +6,10 @@ Both engines carry a timedemo of their own. This folder proves how to drive each
 keypress, apart from one F10 for Deus Ex. It then runs H8: our Glide 2 translator against
 AmigaMerlin's in both titles on the Voodoo 5 6000.
 
-**Hardware results: pending.** `run_h8.sh` writes them into `round_*` here; the table goes below.
+**Hardware result (2026-12-20, `.124`, 4 chips, 16 bpp, no AA): our g2on3 beats AmigaMerlin's
+translator in Unreal Gold by 2.6 % at 1024x768 and 3.5 % at 640x480, in every round, and ties it
+in Deus Ex (134.2 against 134.4 fps, inside that title's ±4 % run-to-run spread).** Tables below
+([Results](#results-on-124-2026-12-20)).
 
 ## The two methods (proven under Wine, software renderer)
 
@@ -58,7 +61,8 @@ is logged and the game never exits. The bench always names `Unreal.unr`.
 
 ## How long a run takes: real time below 200 fps
 
-The two resolutions give the same picture in both titles:
+Under Wine the two resolutions give the same picture in both titles (the V5 6000's own cycle times
+are in [Results](#results-on-124-2026-12-20): shorter, and not fixed):
 
 - Below 200 fps the flyby cycle is **51.9 s** and the intro **133.6 s** of real time.
 - Above 200 fps the engine advances game time by 5.0 ms a frame, whatever the real interval:
@@ -88,3 +92,54 @@ Cells, in every arm: an Unreal Gold warm-up, Unreal Gold 1024x768x16 and 640x480
 Deus Ex 1024x768x16. Each arm is its own `v56k_aa_round.py` run, and the round tool requires every
 title's first cell to be a `*_warm` (a cold first run reads low).
 Each game's own `Found Glide:` line names the DLL that really ran: `versions.json` names only system32.
+
+## Results on `.124` (2026-12-20)
+
+One clean cfg 5 boot, four chips, 16 bpp, no AA, 0.1.100 ICD not involved (both titles are
+Glide 2 games). Rounds ran 05:57-07:18 in the order ours, AmigaMerlin, ours, AmigaMerlin. Every
+cell's own log names the DLL that ran: ours `Found Glide: 2.60.00.0415 g2on3 0.1 (glide3
+3.10.00.40404)`, AmigaMerlin's `Found Glide: 2.70 1.00.01.0106GXP`. Logs: `round_*/<cell>/`.
+
+### Unreal Gold 226, castle flyby (fps = mean of cycles 2 and 3; cycle 1 is the cold one)
+
+| arm | warm-up 1024x768 | 1024x768 | 640x480 |
+|---|---|---|---|
+| ours, round a | 180.2 | 180.4 | 207.2 |
+| AmigaMerlin, round a | 175.3 | 175.8 | 200.2 |
+| ours, round b | 180.3 | 180.1 | 207.3 |
+| AmigaMerlin, round b | 175.8 | 175.5 | 200.2 |
+| **ours / AmigaMerlin** | | **+2.6 %** (180.25 / 175.6, four runs each) | **+3.5 %** (207.25 / 200.2) |
+
+The two arms never overlap: our slowest 1024x768 run (180.1) is 4.3 fps above AmigaMerlin's
+fastest (175.8), and repeat runs agree within 0.3 fps. Every cycle of every run:
+ours 179.8-182.3 at 1024x768 and 207.0-210.7 at 640x480, AmigaMerlin 175.2-177.2 and 199.8-203.1.
+
+### Deus Ex 1.112fm, opening cinematic (one ~130 s pass, the engine's own Min/Max/Avg)
+
+| arm, cell | frames | Avg | Min | Max |
+|---|---|---|---|---|
+| ours a, warm-up | 16948 | 129.5 | 40.7 | 335.7 |
+| ours a, 1024x768 | 17618 | 134.9 | 47.8 | 334.1 |
+| AmigaMerlin a, warm-up | 17192 | 131.3 | 47.4 | 372.9 |
+| AmigaMerlin a, 1024x768 | 17329 | 132.4 | 53.0 | 374.7 |
+| ours b, warm-up | 18135 | 140.1 | 51.7 | 335.2 |
+| ours b, 1024x768 | 17297 | 132.3 | 41.3 | 339.3 |
+| AmigaMerlin b, warm-up | 17488 | 133.7 | 49.3 | 372.2 |
+| AmigaMerlin b, 1024x768 | 18295 | 140.3 | 50.6 | 366.8 |
+| **mean of the four runs** | | **ours 134.2, AmigaMerlin 134.4** | | |
+
+- **A tie.** The two arms' means differ by 0.2 %, and each arm spans 129.5-140.3: a run of the same
+  arm on the same boot varies by ±4 %, which is ten times the difference. The warm-up cells count
+  here because Deus Ex's warm-up is the same full intro pass as the timed cell.
+- **The peak differs and the average does not.** AmigaMerlin reaches 366-375 fps in the intro's
+  lightest frames and ours 334-339. Those frames are a few milliseconds each and barely move a
+  130 s average. Our translator's fixed cost per frame is the likely reason; this round does not
+  prove it.
+
+### What the cycle times show about the method
+
+On the V5 6000 a flyby cycle took 48.1-48.9 s at 175-182 fps and 42.7-44.1 s at 200-211 fps,
+not Wine's 51.9 s, and a faster run drew more frames per cycle (8710-8770 at 1024x768 against
+8550-8620 for AmigaMerlin). So a cycle is not a fixed amount of game time on hardware either.
+The comparison is unaffected: both arms ran the same flyby and the engine computes each cycle's
+fps from its own frame count and clock. The 600 s budget held for every cell.
