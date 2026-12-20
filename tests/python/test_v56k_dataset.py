@@ -1216,3 +1216,25 @@ def test_the_real_rounds(ds):
             assert s["aa"] != "none", "a reference frame cannot pass a check it never gets"
     md = ds.render_markdown(d, REPO)
     assert "## Not measured, with the reason" in md
+
+
+def test_a_candidate_icd_builds_rows_are_refused_not_filed_as_the_release(ds, tmp_path):
+    """A candidate build's tag carries a suffix (`voodoo-cleanroom 0.1.100-lsplit4`, the bench's
+    api `opengl-cleanroom-0.1.100-lsplit4`). VER_RE reads its first three numbers, so its rows
+    would have been published as ICD 0.1.100. They are refused, the build named."""
+    r5 = make_round(tmp_path, "cfg5", 5, [
+        warm("quake3:retrogl"),
+        cell("q3_cand", "quake3:retrogl", "1024x768", 32, 133.6, api="opengl-cleanroom-0.1.100-lsplit4"),
+        cell("q3_rel", "quake3:retrogl", "800x600", 32, 150.0)])
+    d = build(ds, tmp_path, [r5])
+    by = {c["name"]: c for c in d["cells"]}
+    assert by["q3_cand"]["reported"] is False
+    assert by["q3_cand"]["icd_version"] == "0.1.100-lsplit4"
+    assert "candidate ICD build (voodoo-cleanroom 0.1.100-lsplit4)" in by["q3_cand"]["excluded_because"]
+    assert by["q3_rel"]["reported"] is True and by["q3_rel"]["icd_version"] == "0.1.89"
+    # the engine string names it too, on any lane (an allours api ends in a Glide variant)
+    row = {"api": "opengl-allours-0.1.100-lsplit4-094stats",
+           "engine": "quake3.exe (retail 1.32c; retrogl.dll voodoo-cleanroom 0.1.100-lsplit4 over OUR h5 glide3x md5 x)"}
+    assert ds.CANDIDATE_ENGINE_RE.search(row["engine"]).group(1) == "0.1.100-lsplit4"
+    assert ds.CANDIDATE_ENGINE_RE.search("retrogl.dll voodoo-cleanroom 0.1.99 over") is None
+    assert ds.CANDIDATE_API_RE.match("opengl-cleanroom-0.1.99") is None

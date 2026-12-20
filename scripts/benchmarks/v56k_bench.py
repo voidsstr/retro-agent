@@ -2792,8 +2792,18 @@ CLEANROOM_ICD = _cleanroom_icd()
 CLEANROOM_TRACE = r"C:\retrogl.log"
 
 
+# Our ICD's build tag (fxdd.c rgl_build_tag): `[voodoo-cleanroom 0.1.N]` for a release, with a
+# suffix for a candidate build (`[voodoo-cleanroom 0.1.100-lsplit4]`). Until 2026-12-19 only the
+# release form was read, so every row a candidate drew was filed `driver-mismatch` as "not our ICD
+# unknown" - and RTCW's AmigaMerlin check, which accepts a Mesa log that names no build of ours,
+# would have filed a candidate of ours as AmigaMerlin. A suffixed version does not compare
+# (_ver_tuple: None), so the downgrade guard ignores it, as it did "unknown"; v56k_dataset refuses
+# a candidate's rows by name rather than file them under the release.
+CLEANROOM_TAG = r"\[voodoo-cleanroom (\d+\.\d+\.\d+(?:-[A-Za-z0-9._]+)?)\]"
+
+
 def cleanroom_version(data):
-    m = re.search(rb"\[voodoo-cleanroom (\d+\.\d+\.\d+)\]", data)
+    m = re.search(CLEANROOM_TAG.encode(), data)
     return m.group(1).decode() if m else "unknown"
 
 
@@ -2808,7 +2818,7 @@ def cleanroom_tag_in_log(raw):
     for key in ("GL_VERSION", "GL_RENDERER"):
         lines = re.findall(key + r":\s*(.+)", raw)
         if lines:
-            m = re.search(r"\[voodoo-cleanroom (\d+\.\d+\.\d+)\]", lines[-1])
+            m = re.search(CLEANROOM_TAG, lines[-1])
             if m:
                 return m.group(1)
     return None

@@ -197,6 +197,12 @@ SHOT_RE = re.compile(r"^(?P<game>[A-Za-z0-9]+)_(?P<w>\d+)x(?P<h>\d+)x(?P<depth>\
 PFD_RE = re.compile(r"(?:GL PFD|PIXELFORMAT):\s*color\((\d+)-bits?\)", re.I)
 CSV_PFD_RE = re.compile(r"color\((\d+)-bits?\)", re.I)
 VER_RE = re.compile(r"(\d+\.\d+\.\d+)")
+# A CANDIDATE ICD build (v56k_bench.CLEANROOM_TAG: `[voodoo-cleanroom 0.1.100-lsplit4]`), as the
+# row's engine names it (every clean-room lane writes `voodoo-cleanroom <ver>` there) or the
+# retrogl lane's api (`opengl-cleanroom-<ver>`, which carries no Glide variant). VER_RE alone
+# reads its first three numbers and would file the candidate's rows as the release.
+CANDIDATE_ENGINE_RE = re.compile(r"voodoo-cleanroom (\d+\.\d+\.\d+-[A-Za-z][A-Za-z0-9._]*)")
+CANDIDATE_API_RE = re.compile(r"opengl-cleanroom-(\d+\.\d+\.\d+-[A-Za-z][A-Za-z0-9._]*)$")
 
 
 class DatasetError(Exception):
@@ -591,6 +597,10 @@ def row_cell(rnd, att, row, plan_by_name=None):
     else:
         me = re.search(r"voodoo-cleanroom (\d+\.\d+\.\d+)", row.get("engine") or "")
         ver = me.group(1) if me and icd_in_path(api) else None
+    cand = CANDIDATE_ENGINE_RE.search(row.get("engine") or "") or CANDIDATE_API_RE.match(api)
+    if cand:
+        ver = cand.group(1)
+        why.append(f"drawn by a candidate ICD build (voodoo-cleanroom {ver}), not a release")
     rj_fps = fnum(m.get("fps"))
     notes = row.get("notes") or ""
     cell = {

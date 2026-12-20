@@ -3499,3 +3499,23 @@ def test_a_cell_that_asks_for_an_exit_file_waits_longer_and_a_forced_close_is_sa
     for _ in range(2):
         i = run.index(att, i) + len(att)
         assert run[i:].lstrip().startswith("add_note(row, close_note)")
+
+
+def test_a_candidate_builds_suffixed_tag_is_read_as_that_build(bench):
+    """2026-12-19, .124: every row the RETROGL_LIGHTSPLIT candidates (`[voodoo-cleanroom
+    0.1.100-lsplit4]`) and RETROGL_TEXREVAL drew was filed `driver-mismatch` - 'not our ICD
+    unknown' - because the tag readers took only `0.1.N]`. A candidate is now read as itself;
+    it still does not compare as a version (no downgrade guard either way); and RtCW's
+    AmigaMerlin check, which accepts a Mesa log naming no build of ours, no longer accepts one."""
+    assert bench.cleanroom_version(b"x [voodoo-cleanroom 0.1.100-lsplit4] y") == "0.1.100-lsplit4"
+    assert bench.cleanroom_version(b"x [voodoo-cleanroom 0.1.100] y") == "0.1.100"
+    assert bench.cleanroom_version(b"x [voodoo-cleanroom 0.1.100-] y") == "unknown"
+    log = "GL_RENDERER: Mesa Glide v0.62 Voodoo5 6000 (tm)\nGL_VERSION: 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.100-lsplit4]\n"
+    assert bench.cleanroom_tag_in_log(log) == "0.1.100-lsplit4"
+    sys32 = r"C:\WINDOWS\system32\retroicd.dll"
+    assert bench.icd_downgrade("0.1.100-lsplit4", {sys32: "0.1.99"}) is None
+    assert bench.icd_downgrade("0.1.99", {sys32: "0.1.100-lsplit4"}) is None   # the rollback stays allowed
+    am = bench.RTCW(api="amigamerlin")
+    ok, note = am.verify_driver("GL_VENDOR: Brian Paul\n" + log)
+    assert ok is False and "0.1.100-lsplit4" in note
+    assert am.verify_driver("GL_VENDOR: Brian Paul\nGL_RENDERER: Mesa Glide v0.63 Voodoo5 6000 (tm)\n") == (True, "")
