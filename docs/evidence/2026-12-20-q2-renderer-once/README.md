@@ -58,6 +58,7 @@ byte for byte afterwards (`config_<label>_before.cfg` is what the box had).
 | `fixed_typical` | new | **new (library)** | typical | **1** | Radeon, mode 9, 1920x1080 FS |
 | `fixed_wrongdriver` | new | new (library) | `gl_driver 3dfxgl` | **1** | Radeon, mode 9 |
 | `fixed_soft` | new | new (library) | `vid_ref soft` | **1** | Radeon, mode 9 |
+| `fixed_settled` | new | **new + favourites, merged by the host at 13:33** (4935 B); launched 13:43 | `gl_driver 3dfxgl` | **1** | Radeon, mode 9 - the merge keeps the fix (`carries_the_library` true) |
 
 Each `<label>_15s.png` is the screen 15 s after the start, Quake II's demo. Every launcher
 run is fullscreen at 1920x1080 (the JSON's `shot.size`); each bisect run is at its own mode,

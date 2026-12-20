@@ -254,6 +254,50 @@ class TheLibrarysOwnCopy(unittest.TestCase):
             sync.library_fingerprint(r"C:\Games\Quake3\baseq3\autoexec.cfg",
                                      "c:/games/quake3/", root=self.root), fp)
 
+    def test_a_gamedir_below_the_title_folder_still_finds_the_title(self):
+        """An Unreal title's favourites live in <title>\\System, and that folder
+        is the gamedir the host records. Taking its last component as the title
+        looked for a library title called "System" and answered None for every
+        Unreal ini on the fleet (FAVS.TXT on .124 and .240, 2026-12-20)."""
+        os.makedirs(os.path.join(self.root, "UnrealGold", "System"))
+        ini = b"[Engine.Engine]\r\nGameRenderDevice=D3DDrv.D3DRenderDevice\r\n"
+        with open(os.path.join(self.root, "UnrealGold", "System", "Unreal.ini"),
+                  "wb") as f:
+            f.write(ini)
+        target = r"C:\Games\UnrealGold\System\Unreal.ini"
+        for gamedir in (r"C:\Games\UnrealGold\System", r"C:\Games\UnrealGold",
+                        "c:/games/unrealgold/system/"):
+            self.assertEqual(
+                sync.library_fingerprint(target, gamedir, root=self.root),
+                sync.fingerprint(ini), gamedir)
+        # the deepest title that ships the file wins: a library title that
+        # happens to share a subfolder's name but does not hold the file is
+        # passed over, never matched
+        os.makedirs(os.path.join(self.root, "System"))
+        self.assertEqual(
+            sync.library_fingerprint(target, r"C:\Games\UnrealGold\System",
+                                     root=self.root), sync.fingerprint(ini))
+
+    def test_the_walk_never_leaves_the_library_or_counts_a_support_folder(self):
+        os.makedirs(os.path.join(self.root, "_patches", "baseq3"))
+        with open(os.path.join(self.root, "_patches", "baseq3", "autoexec.cfg"),
+                  "wb") as f:
+            f.write(b"not a title\r\n")
+        for target, gamedir in [
+                # "." and ".." anywhere: _ci_path tries a plain join first
+                (r"C:\Games\Quake3\..\Quake3\baseq3\autoexec.cfg",
+                 r"C:\Games\Quake3\..\Quake3"),
+                (r"C:\Games\.\Quake3\baseq3\autoexec.cfg", r"C:\Games\.\Quake3"),
+                (r"C:\Games\Quake3\baseq3\.\autoexec.cfg", r"C:\Games\Quake3"),
+                # a support folder is never a title, however it is reached
+                (r"C:\Games\_patches\baseq3\autoexec.cfg", r"C:\Games\_patches"),
+                # a folder, not a file
+                (r"C:\Games\Quake3\baseq3", r"C:\Games\Quake3"),
+        ]:
+            self.assertIsNone(
+                sync.library_fingerprint(target, gamedir, root=self.root),
+                (target, gamedir))
+
     def test_anything_it_cannot_read_is_None_and_never_an_accepted_state(self):
         """None means 'I cannot say'. Letting it become an accepted state would
         make the agent overwrite a config it has never seen."""
@@ -336,6 +380,55 @@ class TheLibraryMovedOn(unittest.TestCase):
         self.assertFalse(sync.carries_the_library("q2", payload, None))
         self.assertFalse(sync.carries_the_library(
             "goldsrc", b'"unterminated', b'"unterminated'))   # the writer refuses it
+
+    def test_a_full_accepted_list_never_pushes_the_librarys_copy_off(self):
+        """The list is capped at db.MAX_ACCEPT, newest first, and the library's
+        copy used to be appended LAST: a target re-rendered every pass filled
+        the list with its own older payloads and the cap cut the one entry that
+        lets FAVAPPLY repair a GAMESYNC revert at the next launch."""
+        import asyncio
+        tmp = tempfile.mkdtemp(prefix="favapply-cap-")
+        try:
+            os.makedirs(os.path.join(tmp, "lib", "Quake2Complete", "baseq2"))
+            new = self.NEW.encode("latin-1")
+            with open(os.path.join(tmp, "lib", "Quake2Complete", "baseq2",
+                                   "autoexec.cfg"), "wb") as f:
+                f.write(new)
+            con = db.connect(os.path.join(tmp, "t.db"))
+            ip, gd = "192.168.1.124", r"C:\Games\Quake2Complete"
+            target = gd + r"\baseq2\autoexec.cfg"
+            full = ["%d:0000000%d" % (100 + i, i) for i in range(db.MAX_ACCEPT)]
+            db.record_staged(con, ip, target, gd, sync.STAGE_DIR + "\\x.fav",
+                             "1:00000000", full)
+
+            class Box:
+                files = {}
+
+                async def send_command(self, cmd, binary_payload=None):
+                    if cmd.startswith("UPLOAD "):
+                        self.files[cmd[7:]] = bytes(binary_payload)
+                    return 0, b"OK"
+
+                async def command_binary(self, cmd, timeout=None):
+                    raise RuntimeError("not found")
+
+            fresh = self._render("q2", self.NEW)
+            # rendered from the previous payload, as every later pass is: the
+            # same file holding last pass's servers
+            prev = self._render("q2", self.NEW, servers=self.SERVERS[:1])
+            self.assertNotEqual(prev, fresh)
+            note = asyncio.run(sync.stage_favorites(
+                Box(), con, ip, target, gd, fresh, prev, engine="q2",
+                library_root=os.path.join(tmp, "lib")))
+            self.assertIsNone(note)
+            accepts = db.staged_row(con, ip, target)["accepts"].split(",")
+            self.assertEqual(len(accepts), db.MAX_ACCEPT)
+            self.assertIn(sync.fingerprint(new), accepts)
+            self.assertEqual(accepts[0], sync.fingerprint(prev))
+            self.assertEqual(accepts[1], sync.fingerprint(new))
+            con.close()
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
     def test_stage_favorites_strikes_a_copy_it_accepted_before(self):
         """The .240 sequence: the library's new copy got into the accepted list

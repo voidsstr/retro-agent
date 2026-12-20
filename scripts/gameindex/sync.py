@@ -685,24 +685,39 @@ def library_fingerprint(target, gamedir, root=None):
 
 
 def library_bytes(target, gamedir, root=None):
-    """The bytes GAMESYNC would leave on `target`, or None - library_fingerprint."""
+    """The bytes GAMESYNC would leave on `target`, or None - library_fingerprint.
+
+    `gamedir` is the folder the target was found in, and that is not always the
+    title's own folder: an Unreal title keeps its favourites in <title>\\System,
+    so its gamedir is `C:\\Games\\UnrealGold\\System`. Until 2026-12-20 the last
+    component was taken as the title - a library title called "System", which
+    does not exist - so for every Unreal ini this answered None and the
+    library's copy was never weighed at all (safe, never wrong, but dead). The
+    title is now the deepest folder of `gamedir` the library holds AND that
+    ships the file; the drive and support folders ("_patches") never count.
+    """
     root = root or LIBRARY_ROOT
     t = target.replace("/", "\\")
     g = gamedir.replace("/", "\\").rstrip("\\")
     if not g or not t.lower().startswith(g.lower() + "\\"):
         return None
-    rel = t[len(g) + 1:].replace("\\", "/")
-    title = g.rpartition("\\")[2]
-    if not title or not rel or ".." in rel.split("/"):
+    rel = t[len(g) + 1:].replace("\\", "/").split("/")
+    comps = g.split("\\")
+    # _ci_path tries a plain join first, so "." and ".." would walk out of the
+    # library: refused anywhere in the path, not only in the part below gamedir
+    if not rel or any(x in ("", ".", "..") for x in rel + comps[1:]):
         return None
-    path = _ci_path(root, [title] + rel.split("/"))
-    if not path:
-        return None
-    try:
-        with open(path, "rb") as f:
-            return f.read()
-    except OSError:
-        return None
+    for i in range(len(comps) - 1, 0, -1):
+        if comps[i].startswith("_"):
+            continue
+        path = _ci_path(root, comps[i:] + rel)
+        if path and os.path.isfile(path):
+            try:
+                with open(path, "rb") as f:
+                    return f.read()
+            except OSError:
+                return None
+    return None
 
 
 # MAY THE AGENT PUT OUR PAYLOAD OVER THE LIBRARY'S OWN COPY? Only when the two
@@ -797,14 +812,17 @@ async def stage_favorites(c, con, ip, target, gamedir, payload_bytes,
     path = STAGE_DIR + "\\" + name
     old_accepts = (prev["accepts"].split(",") if prev and prev["accepts"] else [])
     # Newest first: the state this pass merged from, then everything we have
-    # accepted before. The library's own copy enters the list the first time we
-    # ever merge from it, which is what makes a GAMESYNC revert repairable
-    # without the agent knowing anything about merging.
+    # accepted before. The library's own copy is accepted while the payload
+    # carries it, which is what makes a GAMESYNC revert repairable without the
+    # agent knowing anything about merging - so it goes SECOND, not last: the
+    # list is capped at db.MAX_ACCEPT, and a target re-rendered every pass (a
+    # Quake III list whose servers come and go) had pushed it off the end,
+    # leaving the very file GAMESYNC puts back "foreign" at the next launch.
     accepts = [base] + [a for a in old_accepts if a]
     lib_bytes = library_bytes(target, gamedir, root=library_root)
     lib = None if lib_bytes is None else fingerprint(lib_bytes)
     if lib and carries_the_library(engine, payload_bytes, lib_bytes):
-        accepts.append(lib)
+        accepts.insert(1, lib)
     elif lib:
         # The library's copy is not what this payload was rendered from (it
         # changed, or the box's file differs from it): replacing it would undo

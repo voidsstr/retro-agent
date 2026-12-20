@@ -351,6 +351,17 @@ favourites into it at its next pass. A box still holding the stale payload keeps
 it until GAMESYNC (RESET + START) delivers the library's file again: the host
 renders from what the box holds, never from the library.
 
+Two more ways the library's copy was missing from the list, both fixed the same
+day. **It went in last, and the list is capped at 8** (`db.MAX_ACCEPT`), so a
+target re-rendered at every pass (a Quake III list whose servers come and go)
+pushed it off the end: it now goes second, after the state the pass merged from.
+**And for every Unreal ini it was never looked up at all**: those favourites
+live in `<title>\System`, which is the gamedir the host records, and the title
+was taken as the gamedir's LAST folder - a library title called `System`.
+`sync.library_bytes` now takes the deepest folder of the gamedir that the
+library holds and that ships the file, and refuses `.`/`..` anywhere in the path
+and any `_` support folder.
+
 | the file on disk | the agent |
 |---|---|
 | our staged bytes | settled - writes nothing |
@@ -380,6 +391,44 @@ Two traps that are load-bearing, not tidiness:
 On demand: `FAVAPPLY` applies every staged target on the box, `FAVAPPLY <dir>`
 only the ones belonging to that folder, and either answers with the counts
 (`restored` / `settled` / `foreign` / `no_target` / `failed`) rather than `OK`.
+
+## OPEN: every GAMESYNC rewrites the favourites files, and the host writes them back (2026-12-20)
+
+**Measured on `.124`, `.145`, `.186` and `.240`: two GAMESYNCs back to back, the
+second writes 7-8 files and changes 10 GAMERES values on every box** - so no box
+ever reads "settled" (`0 file(s) written`, `0 value(s) changed`), and every sync
+rebuilds the icon layout. The files are exactly the ones this agent writes, and
+it writes them all back at its next pass (13:43 and 13:53 on `.124`, 13:58 on the
+other three):
+
+| file | the library ships | after a sync |
+|---|---|---|
+| `CounterStrike16\config\serverbrowser.vdf` | a 52-byte stub | the stub, then our list |
+| `Quake2Complete\baseq2\autoexec.cfg`, `Quake3-TeamArena\baseq3\autoexec.cfg` | the staged autoexec | the library's, then ours merged in |
+| `UnrealGold`, `UnrealTournament436`, `UnrealTournament`, `UT2003`, `UT2004` `System\*.ini` | the staged ini | "changed on this box since GAMERES adjusted it - taking the library's copy again", GAMERES sets its 2-3 values in each again (10 in all on `.124` and on `.240`), then ours merged in |
+
+The cause is the design, not a bug in one writer: our favourites live INSIDE
+files the library ships, so GAMESYNC's resume test (size AND time) sees a box
+file that is not the library's, and copies the library's back. GAMERES's ledger
+(`agent/shared/grledger.h`) was built so GAMERES's own edits survive a sync; the
+host writes with `UPLOAD`, outside the agent, so nothing tells the ledger. Between
+the sync and our next pass (up to five minutes) the box has the library's
+favourites, and FAVAPPLY repairs that only at a launch.
+
+Two ways to fix it - neither is built, because each changes how a component works:
+
+* **Keep our entries out of the library's files** where the engine allows it:
+  the Quake II and III autoexecs could `exec` a box-only `fleetfav.cfg`, as they
+  already do `fleetres.cfg` and `FLEETKEY.CFG`, and the library need not ship
+  GoldSrc's 52-byte stub. That needs no agent change. The Unreal inis have no
+  include, so this cannot cover them.
+* **Let the agent vouch for our writes**: route the host's write through the
+  agent's `FAVAPPLY` (not `UPLOAD`), and have FAVAPPLY extend GAMERES's ledger,
+  so the next sync keeps a file that is the library's copy (or GAMERES's
+  adjustment of it) plus our staged favourites. The trap to design around: a
+  ledger entry may only be extended from a state the HOST rendered the payload
+  from. The accept list also holds older states, and extending from one of
+  those would, after a library revert, keep stale content past every later sync.
 
 ## A service, not a timer
 
