@@ -1,0 +1,95 @@
+{
+ "host": "192.168.1.240",
+ "label": "bisect_mode4",
+ "saved": "typical",
+ "extra": [],
+ "bat": "Quake II.bat",
+ "started": "2026-12-20 12:58:34",
+ "tree": "C:\\Games\\Quake2Complete",
+ "foreground_before": "ConsoleWindowClass",
+ "config_before_md5": "85e403fbc4e7e97fd56af9072b68a8d4",
+ "bat_md5": "d8cbba19031a9afdb462f65ebf330137",
+ "bat_start_lines": [
+  "start \"\" quake2.exe +set vid_ref gl +set gl_driver opengl32 +set gl_mode 4 +set vid_fullscreen 1"
+ ],
+ "autoexec_md5": "1386f9578c05d25f5713fee96c4946a6",
+ "line": "+set vid_ref gl +set gl_driver opengl32 +set gl_mode 4 +set vid_fullscreen 1",
+ "fleetres_planted": "set gl_mode \"4\"|set vid_fullscreen \"1\"",
+ "launch": "{\"pid\":272,\"command\":\"\\\"C:\\\\RETRO_AGENT\\\\q2xpt.bat\\\"\"}",
+ "started_after_s": 1.0,
+ "shot": {
+  "file": "bisect_mode4_15s.png",
+  "size": [
+   800,
+   600
+  ],
+  "extrema": [
+   [
+    0,
+    255
+   ],
+   [
+    0,
+    255
+   ],
+   [
+    0,
+    235
+   ]
+  ]
+ },
+ "foreground_in_game": "Quake 2",
+ "quit_keys": [
+  "OK",
+  "OK",
+  "OK"
+ ],
+ "quit": "console",
+ "fleetres_restored": true,
+ "config_restored": true,
+ "refs": [
+  "ref_gl.dll",
+  "ref_gl.dll"
+ ],
+ "loadlibrary": [],
+ "modes": [
+  [
+   "4",
+   "800",
+   "600",
+   "FS"
+  ],
+  [
+   "4",
+   "800",
+   "600",
+   "FS"
+  ]
+ ],
+ "gl_renderer": [
+  "Radeon X1950 Pro",
+  "Radeon X1950 Pro"
+ ],
+ "gl_version": [
+  "2.1.8545 Release",
+  "2.1.8545 Release"
+ ],
+ "could_not_load": [],
+ "execs": [
+  "autoexec.cfg",
+  "fleetkey.cfg",
+  "fleetres.cfg"
+ ],
+ "desktop_after": "{\"width\":1920,\"height\":1080,\"bpp\":32,\"refresh\":60}",
+ "foreground_after": "ConsoleWindowClass",
+ "verdict": {
+  "ref_loads": 2,
+  "ref_gl_loads": 2,
+  "renderers": [
+   "Radeon X1950 Pro",
+   "Radeon X1950 Pro"
+  ],
+  "could_not_load": [],
+  "ok": null
+ }
+}

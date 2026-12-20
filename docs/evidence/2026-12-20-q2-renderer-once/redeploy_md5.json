@@ -1,0 +1,42 @@
+{
+ "Quake II.bat": {
+  "box": "263fab7e8a4d90bac5fd3ffe4bc7d001",
+  "library": "263fab7e8a4d90bac5fd3ffe4bc7d001",
+  "same": true
+ },
+ "Quake II - The Reckoning.bat": {
+  "box": "6713a23936fdd7278ff4497bd8a49126",
+  "library": "6713a23936fdd7278ff4497bd8a49126",
+  "same": true
+ },
+ "Quake II - Ground Zero.bat": {
+  "box": "9626adbc5c43a2942a21a8f27d73ccdf",
+  "library": "9626adbc5c43a2942a21a8f27d73ccdf",
+  "same": true
+ },
+ "Quake II - ThreeWave CTF.bat": {
+  "box": "94c04709f60e48ff3b8ab62f68353f6f",
+  "library": "94c04709f60e48ff3b8ab62f68353f6f",
+  "same": true
+ },
+ "baseq2\\autoexec.cfg": {
+  "box": "c8408e02148f3627676483196c9d79c2",
+  "library": "c8408e02148f3627676483196c9d79c2",
+  "same": true
+ },
+ "xatrix\\autoexec.cfg": {
+  "box": "c8408e02148f3627676483196c9d79c2",
+  "library": "c8408e02148f3627676483196c9d79c2",
+  "same": true
+ },
+ "rogue\\autoexec.cfg": {
+  "box": "c8408e02148f3627676483196c9d79c2",
+  "library": "c8408e02148f3627676483196c9d79c2",
+  "same": true
+ },
+ "ctf\\autoexec.cfg": {
+  "box": "1316eed4fb2c79ea10fd50f8529d6190",
+  "library": "1316eed4fb2c79ea10fd50f8529d6190",
+  "same": true
+ }
+}

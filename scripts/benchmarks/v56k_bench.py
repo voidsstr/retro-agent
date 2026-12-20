@@ -1644,10 +1644,18 @@ class Quake2:
         return self.gl_driver
 
     def fleetres_cfg(self, w, h, depth):
-        """The staged autoexec.cfg sets gl_driver "opengl32" and then execs
-        fleetres.cfg LAST - so this file, not the command line, decides the
-        mode, depth and driver the timedemo runs at. Written per run with the
-        same values the command line carries, so the renderer is built once."""
+        """The launch line's +set decides the renderer: Quake II applies it
+        after config.cfg and BEFORE VID_Init, and runs autoexec.cfg - which
+        execs this file last - only after the renderer is loaded. Written per
+        run with the same values the command line carries, so nothing changes
+        and the renderer is built once.
+
+        Until the library fix of 2026-12-20 that last claim was false at every
+        mode but 1024x768: the staged autoexec also set gl_mode "6", this file
+        then set the run's mode back, and the changed cvar made Quake II load
+        the whole renderer a second time - at the run's mode and driver, so
+        every timedemo still measured what its row says
+        (docs/evidence/2026-12-20-q2-renderer-once)."""
         return "\r\n".join([
             '// written per run by v56k_bench.py - the launcher rewrites this',
             '// file at every start, so overwriting it is harmless.',

@@ -1,0 +1,12 @@
+# retro-gameindex: favourites staged for the agent to put back at
+# game launch (FAVAPPLY / retro_agent.exe -fav). Written by the
+# host's favourites agent - do not edit.
+# gamedir<TAB>target<TAB>payload<TAB>want<TAB>accept,accept,...
+C:\Games\CounterStrike16	C:\Games\CounterStrike16\config\serverbrowser.vdf	C:\RETRO_AGENT\FAVS\servd66c.fav	350:869424f7	52:d0ab2af3
+C:\Games\Quake2Complete	C:\Games\Quake2Complete\baseq2\autoexec.cfg	C:\RETRO_AGENT\FAVS\autofaef.fav	4714:4a8f654a	4773:dd170bd8,4863:bdd7b088,4804:a37d3cb6,4810:c128a0c4,4201:dfc2bfb4,4930:f4b30e7b,4810:506ee05e,4422:c88cbdf3
+C:\Games\Quake3-TeamArena	C:\Games\Quake3-TeamArena\baseq3\autoexec.cfg	C:\RETRO_AGENT\FAVS\autof033.fav	3389:851ffa65	3380:057f927e,3339:2ef82185,3332:d11df6da,2237:f8aeffd2,3371:4ecf8617,3371:909a1a14,3371:e1a8cd11,3371:73c37c02
+C:\Games\UT2003\System	C:\Games\UT2003\System\UT2003.ini	C:\RETRO_AGENT\FAVS\ut204345.fav	13276:d4034491	13118:2c83486a
+C:\Games\UT2004\System	C:\Games\UT2004\System\UT2004.ini	C:\RETRO_AGENT\FAVS\ut20141e.fav	21709:abc427a0	21722:24beccf6,19828:7a737bf5,21755:f17bef13,21770:aef42130,21816:e329a542,21784:d27862d6,21810:5366f709,21785:85bbd27d
+C:\Games\UnrealGold\System	C:\Games\UnrealGold\System\Unreal.ini	C:\RETRO_AGENT\FAVS\unrece7c.fav	10747:d90ac5d8	8765:3ff50ae3,10650:61de3b7e,10678:27f01cfe,8908:8bfd8429
+C:\Games\UnrealTournament436\System	C:\Games\UnrealTournament436\System\UnrealTournament.ini	C:\RETRO_AGENT\FAVS\unre53af.fav	18246:9957665f	18135:ca402b9d,18243:01c89883,18338:5b735ddb,17814:d8889fcb
+C:\Games\UnrealTournament\System	C:\Games\UnrealTournament\System\UnrealTournament.ini	C:\RETRO_AGENT\FAVS\unrebf43.fav	19841:5e205942	19675:c6fb37d5,19838:a16bd740,19933:88e9d819,19409:6cc2c20f

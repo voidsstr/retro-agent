@@ -398,13 +398,13 @@
      "184",
      "240"
     ],
-    "bat": "@echo off\ncd /d \"C:\\Games\\Quake2Complete\"\ncall FLEETRES.BAT\ncd /d \"C:\\Games\\Quake2Complete\"\n> baseq2\\fleetres.cfg echo // written by the launcher at every start - do not edit\n>>baseq2\\fleetres.cfg echo set gl_mode \"%FR_Q2WIDE%\"\n>>baseq2\\fleetres.cfg echo set vid_fullscreen \"1\"\nstart \"\" quake2.exe +set vid_ref gl +set gl_mode %FR_Q2WIDE% +set vid_fullscreen 1 +set logfile 2 +set name {name} +connect {host}:27910\nexit\n"
+    "bat": "@echo off\ncd /d \"C:\\Games\\Quake2Complete\"\ncall FLEETRES.BAT\ncd /d \"C:\\Games\\Quake2Complete\"\n> baseq2\\fleetres.cfg echo // written by the launcher at every start - do not edit\n>>baseq2\\fleetres.cfg echo set gl_mode \"%FR_Q2WIDE%\"\n>>baseq2\\fleetres.cfg echo set vid_fullscreen \"1\"\nstart \"\" quake2.exe +set vid_ref gl +set gl_driver opengl32 +set gl_mode %FR_Q2WIDE% +set vid_fullscreen 1 +set logfile 2 +set name {name} +connect {host}:27910\nexit\n"
    },
    {
     "boxes": [
      "243"
     ],
-    "bat": "@echo off\nif not exist E:\\GAMES\\Quake2Win9x\\quake2.exe goto notree\nE:\ncd \\GAMES\\Quake2Win9x\nif not exist quake2.exe goto notree\nif exist %windir%\\SYSTEM32\\GLIDE2X.DLL goto glide\nif exist %windir%\\SYSTEM\\GLIDE2X.DLL goto glide\necho.\necho  No 3dfx Glide driver is installed - this round needs the Voodoo 2.\necho.\npause\ngoto end\n:glide\necho // written by C:\\FLEETMP\\Q2W9X.BAT for a fleet LAN round > baseq2\\fleetres.cfg\necho set vid_ref \"gl\" >> baseq2\\fleetres.cfg\necho set gl_driver \"3dfxgl\" >> baseq2\\fleetres.cfg\necho set gl_mode \"3\" >> baseq2\\fleetres.cfg\necho set vid_fullscreen \"1\" >> baseq2\\fleetres.cfg\nstart /w quake2.exe +set name {name} +connect {host}:27910\nif exist DESKFIX9.EXE DESKFIX9.EXE\ngoto end\n:notree\necho E:\\GAMES\\Quake2Win9x\\quake2.exe is missing - the managed Quake II tree is not there.\npause\n:end\ncls\n"
+    "bat": "@echo off\nif not exist E:\\GAMES\\Quake2Win9x\\quake2.exe goto notree\nE:\ncd \\GAMES\\Quake2Win9x\nif not exist quake2.exe goto notree\nif exist %windir%\\SYSTEM32\\GLIDE2X.DLL goto glide\nif exist %windir%\\SYSTEM\\GLIDE2X.DLL goto glide\necho.\necho  No 3dfx Glide driver is installed - this round needs the Voodoo 2.\necho.\npause\ngoto end\n:glide\necho // written by C:\\FLEETMP\\Q2W9X.BAT for a fleet LAN round > baseq2\\fleetres.cfg\necho set vid_ref \"gl\" >> baseq2\\fleetres.cfg\necho set gl_driver \"3dfxgl\" >> baseq2\\fleetres.cfg\necho set gl_mode \"3\" >> baseq2\\fleetres.cfg\necho set vid_fullscreen \"1\" >> baseq2\\fleetres.cfg\necho set name \"{name}\" >> baseq2\\fleetres.cfg\nstart /w quake2.exe +set vid_ref gl +set gl_driver 3dfxgl +set gl_mode 3 +set vid_fullscreen 1 +connect {host}:27910\nif exist DESKFIX9.EXE DESKFIX9.EXE\ngoto end\n:notree\necho E:\\GAMES\\Quake2Win9x\\quake2.exe is missing - the managed Quake II tree is not there.\npause\n:end\ncls\n"
    }
   ],
   "query": [

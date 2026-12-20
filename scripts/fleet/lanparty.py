@@ -64,7 +64,10 @@ GAMES = {
                    '+set name {name} +connect ' + HOST + ':27961\r\n'),
     "q2": dict(title="Quake II", query=("q2", 27910), port=27910, exe="quake2.exe",
                bat='@echo off\r\ncd /d "' + G + 'Quake2Complete"\r\ncall FLEETRES.BAT\r\ncd /d "' + G + 'Quake2Complete"\r\n'
-                   'start "" quake2.exe +set gl_mode %FR_Q2WIDE% +set vid_fullscreen 1 +set name {name} +connect ' + HOST + ':27910\r\n'),
+                   # the renderer is an early +set: Quake II loads it before autoexec.cfg
+                   # runs (stage-fleetres.py Q2_GL_START)
+                   'start "" quake2.exe +set vid_ref gl +set gl_driver opengl32 +set gl_mode %FR_Q2WIDE% '
+                   '+set vid_fullscreen 1 +set name {name} +connect ' + HOST + ':27910\r\n'),
     "cs": dict(title="Counter-Strike 1.6", query=("a2s", 27018), port=27015, exe="hl.exe",
                bat='@echo off\r\ncd /d "' + G + 'CounterStrike16"\r\ncall FLEETRES.BAT\r\ncd /d "' + G + 'CounterStrike16"\r\n'
                    'set MESA_FORCE_SSE=1\r\n'

@@ -1295,6 +1295,119 @@ def fleetkey_autoexec(text):
 
 
 # --------------------------------------------------------------------------
+# Quake II's autoexec.cfg runs AFTER VID_Init, so it must not set the renderer.
+#
+# Quake II 3.20 loads its renderer in CL_Init's VID_Init, from config.cfg and
+# the early +sets (Cbuf_AddEarlyCommands runs after config.cfg too), and only
+# then runs autoexec.cfg (FS_ExecAutoexec) and the fleetres.cfg it execs. The
+# staged autoexec.cfg's renderer block said the opposite and set vid_ref gl,
+# gl_driver opengl32 and gl_mode 6. Two costs, both MEASURED:
+#   - Cvar_Set marks a cvar modified on every change, and ref_gl's R_BeginFrame
+#     reloads the whole renderer when gl_mode is marked - even when fleetres.cfg
+#     puts the old value straight back. Every Quake II start on .124 at a mode
+#     other than 1024x768 loaded ref_gl.dll twice: 36 of 36 bench logs at
+#     640x480, 800x600 and 1600x1200, the second load right after "execing
+#     fleetres.cfg" (voodoo-cleanroom/vcr-kmd/evidence/perf_12*). That is a
+#     second Glide open, and two more mode switches on a CRT.
+#   - That reload was also the only thing that made the autoexec's gl_driver
+#     take effect. A gl_driver change alone reloads nothing, so with the reload
+#     gone a launcher that named no driver would draw with whatever the LAST run
+#     saved in config.cfg - the Win98 build VM's late-driver bug of 2026-12-20
+#     (voodoo-cleanroom/voodoo2/results/20261220-113925_vm-q2launcher-latedriver).
+# So the fix is two halves that only work together: every Quake II launcher
+# carries the renderer on its command line (Q2_GL_START below, and
+# stage-win9x.py's Q2_EARLY_GL for the Win9x Voodoo launchers), and the staged
+# autoexec.cfg sets none of it. The model of that start-up, Cvar_Set's modified
+# flag included, is tests/python/test_q2_renderer_once.py.
+# SiN's autoexec.cfg carries the same three lines, but SiN's engine source is
+# not public and no SiN start has been logged twice yet, so SiNGold is not in
+# this - measure it first.
+# --------------------------------------------------------------------------
+Q2_GL_START = "+set vid_ref gl +set gl_driver opengl32"
+Q2_RENDERER_CVARS = ("vid_ref", "gl_driver", "gl_mode")
+Q2_VIDINIT_OLD = [
+    "// Quake II execs autoexec.cfg (FS_ExecAutoexec) BEFORE VID_Init, so setting",
+    "// vid_fullscreen here is read by the video system on startup. config.cfg is",
+    "// rewritten on exit, which is why this lives in autoexec.cfg.",
+]
+Q2_VIDINIT_NEW = [
+    "// Quake II runs this file AFTER VID_Init has loaded the renderer, so this",
+    "// only turns a start that came up windowed fullscreen - the engine sets",
+    "// the mode again to do it. Every fleet launcher asks for fullscreen on",
+    "// its command line. config.cfg is rewritten on exit, which is why this",
+    "// lives in autoexec.cfg.",
+]
+Q2_RENDERER_HEAD_OLD = ("// ---- renderer: OpenGL, not the 320x240 software one "
+                        "-------------------------")
+Q2_RENDERER_NEW = [
+    "// ---- renderer: on each launcher's command line, not here ------------------",
+    "// Quake II runs this file AFTER VID_Init has loaded the renderer, so a",
+    "// renderer set here comes too late. A gl_mode set here that fleetres.cfg",
+    "// then puts back still marks the mode changed, and the engine loads the",
+    "// whole renderer a second time - every start on .124 at a mode other than",
+    "// 1024x768 did, 2026-12-20. A gl_driver set here reaches only such a",
+    "// reload. So each fleet launcher puts vid_ref, gl_driver, gl_mode and",
+    "// vid_fullscreen on its command line, which Quake II applies after",
+    "// config.cfg and before VID_Init, and nothing here sets them.",
+]
+Q2_NOTE_OLD = [
+    "// The renderer (vid_ref, gl_driver, gl_mode / sw_mode) is NOT set here: each",
+    "// launcher writes it into fleetres.cfg at every start - Play Quake II.bat the",
+    "// software renderer, Play Quake II - Voodoo.bat the 3dfx MiniGL (3dfxgl.dll).",
+]
+Q2_NOTE_NEW = [
+    "// The renderer (vid_ref, gl_driver, gl_mode / sw_mode) is NOT set here: each",
+    "// launcher puts it on its command line and writes the same values into",
+    "// fleetres.cfg - Play Quake II.bat the software renderer, Play Quake II -",
+    "// Voodoo.bat the 3dfx MiniGL (3dfxgl.dll).",
+]
+
+
+def _q2_renderer_set(line):
+    """The cvar a live `set <renderer cvar> ...` line sets, else None."""
+    m = re.match(r'(?i)\s*set\s+(\S+)', _live(line))
+    if m and m.group(1).lower() in Q2_RENDERER_CVARS + ("vid_fullscreen",):
+        return m.group(1).lower()
+    return None
+
+
+def q2_renderer_autoexec(text):
+    """The autoexec.cfg transform for Quake II's trees: the renderer block
+    becomes a note that sets nothing, and the two comments that said the file
+    runs before VID_Init say when it really runs. Every live vid_ref, gl_driver
+    or gl_mode set goes, wherever it is; vid_fullscreen keeps the FIRST set (the
+    fullscreen block's) - the renderer block's second one set the same value.
+    Pure and idempotent: applied to its own output it changes nothing."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    out, i, seen_fs = [], 0, False
+    while i < len(lines):
+        if lines[i:i + len(Q2_VIDINIT_OLD)] == Q2_VIDINIT_OLD:
+            out += Q2_VIDINIT_NEW
+            i += len(Q2_VIDINIT_OLD)
+            continue
+        if lines[i:i + len(Q2_NOTE_OLD)] == Q2_NOTE_OLD:
+            out += Q2_NOTE_NEW
+            i += len(Q2_NOTE_OLD)
+            continue
+        if lines[i] == Q2_RENDERER_HEAD_OLD:
+            # the header and its comment lines, up to the first live line
+            i += 1
+            while i < len(lines) and lines[i].strip().startswith("//"):
+                i += 1
+            out += Q2_RENDERER_NEW
+            continue
+        cv = _q2_renderer_set(lines[i])
+        if cv in Q2_RENDERER_CVARS or (cv == "vid_fullscreen" and seen_fs):
+            i += 1
+            continue
+        if cv == "vid_fullscreen":
+            seen_fs = True
+        out.append(lines[i])
+        i += 1
+    return "\n".join(out)
+
+
+# --------------------------------------------------------------------------
 # Per-title recipes.
 #
 #   before : a line that must exist in the .bat; the block is inserted above it
@@ -1323,6 +1436,20 @@ def _q2wide_fix(mod):
     cfg = '>>"%%~dp0%s\\fleetres.cfg" echo set gl_mode ' % mod
     return [(cfg + '"%FR_Q2MODE%"', cfg + '"%FR_Q2WIDE%"'),
             ('+set gl_mode %FR_Q2MODE%', '+set gl_mode %FR_Q2WIDE%')]
+
+
+# Quake II's renderer on the start line (see Q2_GL_START): the launchers on the
+# share already carry MARK and FR_Q2WIDE, so this pair moves their start line.
+# The old line is not a substring of the new one, so a second run finds the new
+# line and skips.
+def _q2gl_start(gameset=""):
+    return ('start "" quake2.exe%s %s +set gl_mode %%FR_Q2WIDE%% +set vid_fullscreen 1'
+            % (gameset, Q2_GL_START))
+
+
+def _q2gl_fix(gameset=""):
+    return [('start "" quake2.exe%s +set gl_mode %%FR_Q2WIDE%%' % gameset,
+             _q2gl_start(gameset))]
 
 
 # RTCW's hand-written LAN pair - "Host RTCW - LAN.bat" / "Join RTCW - LAN.bat" -
@@ -2866,28 +2993,28 @@ exit
         # them: the 'fix' pairs move them to FR_Q2WIDE. Quake2Win9x keeps the
         # STOCK exe and FR_Q2MODE - it is not in this table at all.
         "fix": {
-            "Quake II.bat": _q2wide_fix("baseq2"),
-            "Quake II - The Reckoning.bat": _q2wide_fix("xatrix"),
-            "Quake II - Ground Zero.bat": _q2wide_fix("rogue"),
-            "Quake II - ThreeWave CTF.bat": _q2wide_fix("ctf"),
+            "Quake II.bat": _q2wide_fix("baseq2") + _q2gl_fix(),
+            "Quake II - The Reckoning.bat": _q2wide_fix("xatrix") + _q2gl_fix(" +set game xatrix"),
+            "Quake II - Ground Zero.bat": _q2wide_fix("rogue") + _q2gl_fix(" +set game rogue"),
+            "Quake II - ThreeWave CTF.bat": _q2wide_fix("ctf") + _q2gl_fix(" +set game ctf"),
         },
         "launchers": {
             "Quake II.bat": rec(
                 'cd /d "%~dp0"', [CALL] + q2_cfg("baseq2"),
                 (re.escape('start "" quake2.exe') + r'(?!\s*\+set game)',
-                 'start "" quake2.exe +set gl_mode %FR_Q2WIDE%')),
+                 _q2gl_start())),
             "Quake II - The Reckoning.bat": rec(
                 'cd /d "%~dp0"', [CALL] + q2_cfg("xatrix"),
                 (re.escape('start "" quake2.exe +set game xatrix'),
-                 'start "" quake2.exe +set game xatrix +set gl_mode %FR_Q2WIDE%')),
+                 _q2gl_start(" +set game xatrix"))),
             "Quake II - Ground Zero.bat": rec(
                 'cd /d "%~dp0"', [CALL] + q2_cfg("rogue"),
                 (re.escape('start "" quake2.exe +set game rogue'),
-                 'start "" quake2.exe +set game rogue +set gl_mode %FR_Q2WIDE%')),
+                 _q2gl_start(" +set game rogue"))),
             "Quake II - ThreeWave CTF.bat": rec(
                 'cd /d "%~dp0"', [CALL] + q2_cfg("ctf"),
                 (re.escape('start "" quake2.exe +set game ctf'),
-                 'start "" quake2.exe +set game ctf +set gl_mode %FR_Q2WIDE%')),
+                 _q2gl_start(" +set game ctf"))),
         },
         "cfg_exec": ["baseq2/autoexec.cfg", "xatrix/autoexec.cfg",
                      "rogue/autoexec.cfg", "ctf/autoexec.cfg"],
@@ -2896,6 +3023,11 @@ exit
         # only the exec line (Quake II runs ONE autoexec.cfg, the mod's own).
         "cfg_fleetkey": ["baseq2/autoexec.cfg", "rogue/autoexec.cfg",
                          "xatrix/autoexec.cfg", "ctf/autoexec.cfg"],
+        # ...and no renderer set late - see q2_renderer_autoexec(). The start
+        # lines above carry it instead; so do the Win9x Voodoo launchers that
+        # stage-win9x.py writes for xatrix\ and rogue\.
+        "cfg_q2renderer": ["baseq2/autoexec.cfg", "xatrix/autoexec.cfg",
+                           "rogue/autoexec.cfg", "ctf/autoexec.cfg"],
         # Game-written per-box state ("// generated by quake, do not modify")
         # captured from some machine: gl_mode 6, s_khz 22, freelook 1,
         # cl_run 0 ... - copied back over the player's own on every sync.
@@ -2907,6 +3039,8 @@ exit
     "Quake2Win9x": {
         "payload": False,
         "cfg_fleetkey": ["baseq2/autoexec.cfg"],
+        # its launchers (stage-win9x.py) carry the renderer on the start line
+        "cfg_q2renderer": ["baseq2/autoexec.cfg"],
     },
     "SiNGold": {
         "new": {"Play SiN Gold.bat": ("sin.exe", "base")},
@@ -3909,6 +4043,9 @@ class Runner:
                                    "comment semicolons")
             for rel in spec.get("cfg_fleetkey", []):
                 self.cfg_transform(tdir, title, rel, fleetkey_autoexec, "fleetkey")
+            for rel in spec.get("cfg_q2renderer", []):
+                self.cfg_transform(tdir, title, rel, q2_renderer_autoexec,
+                                   "renderer not set late")
             for rel in spec.get("remove", []):
                 self.remove_stale(tdir, title, rel)
             # AFTER the launcher blocks: a launcher that puts a wrapper in place

@@ -1,0 +1,92 @@
+{
+ "host": "192.168.1.240",
+ "label": "after_typical",
+ "saved": "typical",
+ "bat": "Quake II.bat",
+ "started": "2026-12-20 12:44:15",
+ "tree": "C:\\Games\\Quake2Complete",
+ "foreground_before": "ConsoleWindowClass",
+ "config_before_md5": "85e403fbc4e7e97fd56af9072b68a8d4",
+ "bat_md5": "263fab7e8a4d90bac5fd3ffe4bc7d001",
+ "bat_start_lines": [
+  "rem Fleet launcher. cd first so quake2.exe finds baseq2 wherever the tree lands.",
+  "start \"\" quake2.exe +set vid_ref gl +set gl_driver opengl32 +set gl_mode %FR_Q2WIDE% +set vid_fullscreen 1"
+ ],
+ "autoexec_md5": "c8408e02148f3627676483196c9d79c2",
+ "launch": "{\"pid\":3236,\"command\":\"\\\"C:\\\\Games\\\\Quake2Complete\\\\Quake II.bat\\\"\"}",
+ "started_after_s": 1.0,
+ "shot": {
+  "file": "after_typical_15s.png",
+  "size": [
+   1920,
+   1080
+  ],
+  "extrema": [
+   [
+    0,
+    255
+   ],
+   [
+    0,
+    255
+   ],
+   [
+    0,
+    235
+   ]
+  ]
+ },
+ "foreground_in_game": "Quake 2",
+ "quit_keys": [
+  "OK",
+  "OK",
+  "OK"
+ ],
+ "quit": "console",
+ "config_restored": true,
+ "refs": [
+  "ref_gl.dll",
+  "ref_gl.dll"
+ ],
+ "loadlibrary": [],
+ "modes": [
+  [
+   "9",
+   "1920",
+   "1080",
+   "FS"
+  ],
+  [
+   "9",
+   "1920",
+   "1080",
+   "FS"
+  ]
+ ],
+ "gl_renderer": [
+  "Radeon X1950 Pro",
+  "Radeon X1950 Pro"
+ ],
+ "gl_version": [
+  "2.1.8545 Release",
+  "2.1.8545 Release"
+ ],
+ "could_not_load": [],
+ "execs": [
+  "autoexec.cfg",
+  "fleetkey.cfg",
+  "fleetres.cfg"
+ ],
+ "desktop_after": "{\"width\":1920,\"height\":1080,\"bpp\":32,\"refresh\":60}",
+ "foreground_after": "ConsoleWindowClass",
+ "verdict": {
+  "ref_loads": 2,
+  "ref_gl_loads": 2,
+  "renderers": [
+   "Radeon X1950 Pro",
+   "Radeon X1950 Pro"
+  ],
+  "could_not_load": [],
+  "ok": false
+ }
+}
