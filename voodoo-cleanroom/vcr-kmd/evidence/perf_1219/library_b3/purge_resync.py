@@ -105,7 +105,13 @@ async def one(host):
             res.append(f"{t}: live plugins {liveplug or 'none'}, .game {len(have)}/{len(want_names)}"
                        + ("" if good else "  <-- WRONG"))
         dl = await listing(c, f"{gd}\\Doom3")
-        if dl:
+        if dl and not any(b.lower() in dl for b in LAUNCHERS):
+            # .124 (2026-12-20): a Doom3 folder with none of the library's launchers is not a
+            # GAMESYNC copy - DOOM 3 is gated there and the V5 benchmark campaign staged its own
+            # tree (V56K*.BAT only). Nothing of the library's to compare; say so, never crash.
+            res.append("Doom3: folder present but holds none of the library's launchers "
+                       "(not a GAMESYNC copy here - gated, hand-staged)")
+        elif dl:
             for b in LAUNCHERS:
                 data = await c.command_binary(f"DOWNLOAD {gd}\\Doom3\\{b}")
                 lib = (LIB / "Doom3" / b).read_bytes()

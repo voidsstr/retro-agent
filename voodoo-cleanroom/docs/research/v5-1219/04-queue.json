@@ -98,13 +98,15 @@
    "id": "H5-check-B3-splash",
    "title": "Check the library splash fix on .124 (Carmageddon 2, Unreal Gold), plus Carmageddon 2's g2on3 gate",
    "brief": "Only after B3 is published and validated.\n\n1. GAMESYNC Carmageddon2 and UnrealGold, using the staged-game loop: purge both titles' trees after killing any game process and verify the directories are gone, then GAMESYNC. Confirm landing (failed_files 0, titles_done == titles_total).\n2. DIRLIST both trees: no live 3DfxSpl*.dll, only *.game.\n3. Carmageddon 2 from 'Play Carmageddon 2.bat', with FX_G2ON3_LOG=C:\\vcr\\g2on3_carma2.log set in the launching environment:\n   - EXEC tasklist /m 3dfxSpl3.dll, /m glide2x.dll and /m glide3x.dll should list CARMA2_HW.EXE;\n   - capture the splash (splash_ab.py approach) and an fbshot --clut in the race;\n   - WM_CLOSE;\n   - DOWNLOAD the g2on3 log. Gate: no g2_unsupported lines.\n4. Unreal Gold from its launcher: tasklist /m 3dfxSpl2.dll lists nothing. Wait until the process is gone before starting the next title.\n5. Re-record both titles in compat.py.\n6. Then push to every other box that carries the titles. The Voodoo 2 lane's .243 is excluded: tell that lane instead.",
-   "needs_reboot": false
+   "needs_reboot": false,
+   "status": "DONE 2026-12-20 (vcr-kmd/evidence/perf_1219/library_b3/README.md). .124 purged and resynced: PASS, 51+176=227, failed_files 0. Carmageddon 2 and Unreal Gold run from their launchers on g2on3 + our h5 Glide + our vcrsplash; neither AmigaMerlin plugin is loaded; 0 g2_unsupported. Both recorded verified in compat.py. Our splash photographed on the card for the first time (one frame of its opening phase). .110/.145/.171/.186/.240 already carried the B3 launchers; their leftover live copies were deleted. .184 off."
   },
   {
    "id": "H6-g2on3-32bpp",
    "title": "g2on3 gate: 32 bpp arm, cfg 5, ours against AmigaMerlin's glide2x",
    "brief": "Two clean safe-reboot boots, both at cfg 5:\n- Boot A: g2on3 2902ff25 in system32.\n- Between boots, with no game running: FILECOPY C:\\WINDOWS\\system32\\glide2x_am31.dll|C:\\WINDOWS\\system32\\glide2x.dll, and read the md5 back (a0d0841a).\n- Boot B: AmigaMerlin's glide2x.\n- Afterwards, restore g2on3 2902ff25 and verify its md5.\n\nCells file: a *_warm cell first, then [\"ut436_800x32\",\"ut99:glide\",\"800x600\",32,[]] and [\"ut436_1024x32\",\"ut99:glide\",\"1024x768\",32,[]].\n\nTake one vcrctl fbshot --clut per arm. tc_clut_kind must be identity or ramp, never palette.\n\nGate: ours is at least AmigaMerlin's.\n\nOutput: evidence/perf_1219/g2on3_gates/32bpp.",
-   "needs_reboot": true
+   "needs_reboot": true,
+   "status": "NOT RUN, by decision 2026-12-20: Glide 2 has no 32-bit framebuffer. v56k_bench refuses ut99:glide at depth 32 (UT99Bench.supports, measured: 32-bit GlideDrv rows match their 16-bit twins). .124's desktop is 1280x1024x32 @ 85, so every g2on3 measurement (2026-12-17: +2.5 to +3.1 % over AmigaMerlin's translator at 1024x768x16 and 800x600x16, 4 chips) already ran in the 32 bpp desktop configuration. The 1-chip arm is not run either: v56k_aa_round.py refuses cfg 0 (LABEL has 5-8), and nobody runs this board at one chip."
   },
   {
    "id": "H7-g2on3-aa",
@@ -122,7 +124,8 @@
    "id": "H9-am-cleanup-spl2",
    "title": "AmigaMerlin cleanup step 2: retire system32\\3dfxSpl2.dll (one class of file, one clean boot)",
    "brief": "Prerequisites:\n1. HOST: put the R11 rollback package on the share first, at Utility/Drivers/AmigaMerlin-3.1-R11-xp-x86/. Extract amigamerlin_3.1_r11.exe in its own scratch dir, put each file with sharewrite.py, read every md5 back through /mnt, and write a MANIFEST.txt with Scout 3's md5s, noting that they are R11, not R1.\n2. During H5/H8's UT436, Unreal Gold, Deus Ex and Carmageddon 2 runs, EXEC tasklist /m 3dfxSpl2.dll must have listed nothing.\n\nThen:\n- Rename system32\\3dfxSpl2.dll to 3dfxSpl2_am31.dll (keep it; FILECOPY plus DELETE, md5 read back).\n- One clean safe-reboot boot.\n- Gate: UT436, Unreal Gold, Deus Ex and Carmageddon 2 each start from their launchers, render, and quit.\n- Rollback: copy it back. No reboot is needed.\n\nOptional: in a separate clean boot, step 4. Move system32\\glide3x_am31.dll to C:\\vcr\\rollback\\ after tasklist /m glide3x_am31.dll shows no consumer.\n\nDo NOT touch 3dfxOGL.dll (step 3 waits on the harness fix and a user decision) or 3dfxvs/3dfxvsm (step 5 is for the user).",
-   "needs_reboot": true
+   "needs_reboot": true,
+   "status": "DONE 2026-12-20 (vcr-kmd/evidence/perf_1219/am_cleanup/README.md): 3dfxSpl2.dll is now 3dfxSpl2_am31.dll (md5 b453996b = R11). After one clean boot, UT 436, Unreal Gold, Deus Ex and Carmageddon 2 ran from their launchers with no AmigaMerlin DLL loaded, and all four rendered."
   },
   {
    "id": "H10-optional-measurements",

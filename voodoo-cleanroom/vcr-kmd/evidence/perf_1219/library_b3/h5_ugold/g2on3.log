@@ -1,0 +1,4 @@
+g2on3 0.1 over C:\WINDOWS\system32\glide3x.dll
+grSstWinOpen(hwnd 000d00d6, res 12, ref 7, cf 1, org 0, 3+1) -> ctx 6e4b3574
+grSstWinClose ctx 6e4b3574
+grSstWinOpen(hwnd 000d00d6, res 8, ref 7, cf 1, org 0, 2+1) -> ctx 6e4b3574

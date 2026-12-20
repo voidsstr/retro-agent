@@ -1,0 +1,8 @@
+192.168.1.124 (2026-12-20 03:02-03:20): the purge and the sync ran. The script then stopped with
+"ERROR RetroProtocolError: Cannot open file: error 2" in its DOOM 3 launcher check: .124's C:\Games\Doom3
+is the V5 benchmark campaign's own tree (V56KBENCH.BAT, V56KGLLOG.BAT, V56KSHOT.BAT, V56KSPOT.BAT;
+DOOM 3 is gated on .124), not a GAMESYNC copy, so it has neither library launcher. purge_resync.py now
+reports that case instead of dying. The post-conditions, read directly with GAMESYNC STATUS and DIRLIST:
+PASS; sync done titles 51 done + 176 gated + 0 skipped of 227 (library 227) failed_files 0 written 2378
+shortcuts_changed 0 gameres_verify_wrong 0 gameres_verify_absent 0; Carmageddon2: live plugins none,
+.game 3/3; UnrealGold: live plugins none, .game 1/1; Doom3: not a GAMESYNC copy here (gated, hand-staged)

@@ -1,0 +1,63 @@
+{
+ "label": "h5_carma2",
+ "dir": "C:\\Games\\Carmageddon2",
+ "bat": "Play Carmageddon 2.bat",
+ "image": "CARMA2_HW.EXE",
+ "shots": [
+  {
+   "t_after_overlay": 4,
+   "w": 640,
+   "h": 480,
+   "layer": "overlay",
+   "clut": "ramp",
+   "clut_applied": true,
+   "png": "fb_04s.png"
+  },
+  {
+   "t_after_overlay": 12,
+   "w": 640,
+   "h": 480,
+   "layer": "overlay",
+   "clut": "ramp",
+   "clut_applied": true,
+   "png": "fb_12s.png"
+  },
+  {
+   "t_after_overlay": 25,
+   "w": 640,
+   "h": 480,
+   "layer": "overlay",
+   "clut": "ramp",
+   "clut_applied": true,
+   "png": "fb_25s.png"
+  }
+ ],
+ "modules": {
+  "3dfxSpl.dll": {
+   "image_holds_it": false,
+   "tasklist": "INFO: No tasks running with the specified criteria."
+  },
+  "3dfxSpl2.dll": {
+   "image_holds_it": false,
+   "tasklist": "INFO: No tasks running with the specified criteria."
+  },
+  "3dfxSpl3.dll": {
+   "image_holds_it": true,
+   "tasklist": "Image Name                   PID Modules                                      \r\n========================= ====== =============================================\r\nCARMA2_HW.EXE                908 3dfxspl3.dll"
+  },
+  "glide2x.dll": {
+   "image_holds_it": true,
+   "tasklist": "Image Name                   PID Modules                                      \r\n========================= ====== =============================================\r\nCARMA2_HW.EXE                908 glide2x.dll"
+  },
+  "glide3x.dll": {
+   "image_holds_it": true,
+   "tasklist": "Image Name                   PID Modules                                      \r\n========================= ====== =============================================\r\nCARMA2_HW.EXE                908 glide3x.dll"
+  }
+ },
+ "live_plugins": [],
+ "overlay_at_s": 5.8,
+ "close": "STILL RUNNING 60 s after WM_CLOSE - left for the operator, not forced",
+ "g2on3_log_lines": 2,
+ "g2_unsupported": [],
+ "display_after": "{\"width\":1280,\"height\":1024,\"bpp\":32,\"refresh\":85}"
+}
