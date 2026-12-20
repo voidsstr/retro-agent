@@ -1,0 +1,70 @@
+[04:49:39] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 5 timed cell(s), shots none
+[04:49:39]   the box is already held by deployhold.py (voidsstr) until 2026-12-20 07:19:39 (not this round's hold)
+[04:49:39] safe-reboot ...
+[04:52:00]   agent back; settling 150 s
+[04:54:30]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[05:04:32]   [1/5] ug_warm        unrealgold:glide 1024x768x16  NO RESULT: KeyboardInterrupt  (v56k_bench exit -2)
+[05:04:58]   [2/5] ug_1024        unrealgold:glide 1024x768x16  NO RESULT: KeyboardInterrupt  (v56k_bench exit -2)
+[05:04:58]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 6967 bytes
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/scripts/benchmarks/v56k_aa_round.py", line 1046, in amain
+    return await _amain(a)
+           ^^^^^^^^^^^^^^^
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/scripts/benchmarks/v56k_aa_round.py", line 1230, in _amain
+    if not await alive(a.host):
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/scripts/benchmarks/v56k_aa_round.py", line 764, in alive
+    if "PONG" in (await text(ip, "PING", 20)).upper():
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/scripts/benchmarks/v56k_aa_round.py", line 757, in text
+    st, d = await cmd(ip, c, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/scripts/benchmarks/v56k_aa_round.py", line 747, in cmd
+    await con.connect(SECRET, timeout=20.0)
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/client/retro_protocol.py", line 49, in connect
+    self._reader, self._writer = await asyncio.wait_for(
+                                 ^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    )
+    ^
+  File "/usr/lib/python3.14/asyncio/tasks.py", line 488, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/streams.py", line 48, in open_connection
+    transport, _ = await loop.create_connection(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda: protocol, host, port, **kwds)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/base_events.py", line 1143, in create_connection
+    sock = await self._connect_sock(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+        exceptions, addrinfo, laddr_infos)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/base_events.py", line 1042, in _connect_sock
+    await self.sock_connect(sock, address)
+  File "/usr/lib/python3.14/asyncio/selector_events.py", line 645, in sock_connect
+    return await fut
+           ^^^^^^^^^
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/scripts/benchmarks/v56k_aa_round.py", line 1473, in <module>
+    main()
+    ~~~~^^
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/scripts/benchmarks/v56k_aa_round.py", line 1469, in main
+    raise SystemExit(asyncio.run(amain(a)))
+                     ~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/runners.py", line 204, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/asyncio/runners.py", line 132, in run
+    raise KeyboardInterrupt()
+KeyboardInterrupt

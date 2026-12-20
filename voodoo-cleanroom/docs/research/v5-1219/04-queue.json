@@ -80,7 +80,7 @@
    "title": "DOOM 3 baseline on 0.1.99: profile and the first fbshot --clut of DOOM 3",
    "brief": "One clean safe-reboot boot at cfg 5, through v56k_aa_round.py --host 192.168.1.124 with a *_warm cell first.\n\n(a) RETROGL_PROF on stock DOOM 3, 640x480 bump and 1024x768 bump. This is Scout 1's P1 without the stack walk; it re-ranks the hot spots after T2/T3/VBO-withheld/DOT3. Read C:\\retrogl.log right after each DOOM 3-only cell.\n(b) During a still DOOM 3 scene at 32 bpp, run vcrctl fbshot --clut (plain EXEC) and record tc_clut_kind:\n   - ramp means the ICD's 1.3 gamma reaches the monitor;\n   - identity means DOOM 3's GDI ramp won.\n   This is Scout 1's Q4: it is the only way to know what the monitor gets.\n   Convert the BMP to PNG and look at it.\n\nSave everything under evidence/perf_1219/d3_baseline.",
    "needs_reboot": true,
-   "status": "PART DONE (recorded 2026-12-20). (a) The light split's off arm is 0.1.99's DOOM 3 640x480x32 bump profile (vcr-kmd/evidence/perf_1219/lsplit, prof_ls3_off). 1024x768 was not profiled. (b) NOT RUN: fbshot --clut of DOOM 3, i.e. whether the ICD's 1.3 gamma reaches the monitor (tc_clut_kind)."
+   "status": "DONE 2026-12-20. (a) The light split's off arm is 0.1.99's DOOM 3 640x480x32 bump profile (vcr-kmd/evidence/perf_1219/lsplit, prof_ls3_off); 1024x768 was not profiled. (b) vcr-kmd/evidence/perf_1220/d3_clut: at DOOM 3's defaults tc_clut_kind is identity, so DOOM 3's GDI ramp wins over the ICD's 1.3, which is the game's own choice. With r_gamma 1.6 / r_brightness 1.3 it is a ramp, and all 40 entries read equal id Tech 4's R_SetColorMappings. The player's gamma reaches the monitor exactly."
   },
   {
    "id": "H2-ab-B1-lightsplit",
