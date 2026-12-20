@@ -10,8 +10,10 @@ and =1 (the cut) against the llvmpipe reference (perf_1217/d3ref/ref: ref_640x48
                         by less than 8 - a lone pixel, the signature of a piece's coverage sliver.
 Run-to-run drift between two runs of one build is not zero on this box (perf_1217/d3ref section 2),
 so a few lone pixels are expected either way; read the frames as well as the numbers.
-Usage: cmp_ls.py <shots dir> <reference dir> [<tag 0> <tag 1> [<sheet prefix>]]
-  (tags default ls0 ls1 - revision 1's run; revision 2's are ls2_0 ls2_1, sheets cmp2_)"""
+Usage: cmp_ls.py <shots dir> <reference dir> [<tag 0> <tag 1> [<sheet prefix> [<caption 0> <caption 1>]]]
+  (tags default ls0 ls1 - revision 1's run; revision 2's are ls2_0 ls2_1, sheets cmp2_; the
+  captions default to the switch's two values - give them when the two tags are not 0 and 1,
+  e.g. revision 3 against revision 4, both with the switch on)"""
 import sys
 from pathlib import Path
 from PIL import Image
@@ -20,6 +22,8 @@ import numpy as np
 S, REF = Path(sys.argv[1]), Path(sys.argv[2])
 T0, T1 = (sys.argv[3], sys.argv[4]) if len(sys.argv) > 4 else ("ls0", "ls1")
 SP = sys.argv[5] if len(sys.argv) > 5 else "cmp_"
+C0, C1 = ((sys.argv[6], sys.argv[7]) if len(sys.argv) > 7
+          else ("RETROGL_LIGHTSPLIT=0 (0.1.99)", "RETROGL_LIGHTSPLIT=1"))
 ld = lambda p: np.asarray(Image.open(p).convert("RGB"), dtype=np.float32)
 luma = lambda a: a[..., 0] * 0.299 + a[..., 1] * 0.587 + a[..., 2] * 0.114
 print(f"{'frame':>5s} {'|ls0-ref|':>9s} {'|ls1-ref|':>9s} {'lit 0':>6s} {'lit 1':>6s} "
@@ -60,7 +64,7 @@ for k in range(7):
     W, H = 640, 480
     sheet = Image.new("RGB", (2 * W + 10, 2 * H + 40), (255, 255, 255))
     dr = ImageDraw.Draw(sheet)
-    for j, (n, im) in enumerate([("RETROGL_LIGHTSPLIT=0 (0.1.99)", a0), ("RETROGL_LIGHTSPLIT=1", a1),
+    for j, (n, im) in enumerate([(C0, a0), (C1, a1),
                                  ("llvmpipe reference", r), ("|1 - 0| x4", d)]):
         x, y = (j % 2) * (W + 10), (j // 2) * (H + 20)
         sheet.paste(Image.fromarray(im.astype(np.uint8)), (x, y + 18))

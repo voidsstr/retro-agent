@@ -1,0 +1,32 @@
+[20:20:54] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 13 timed cell(s), shots none
+[20:20:54] safe-reboot ...
+[20:23:07]   agent back; settling 150 s
+[20:25:38]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[20:30:56]   [1/13] d3_warm        doom3:retrogl   640x480x32  10.4 fps
+[20:35:34]   [2/13] d3_off_a       doom3:retrogl   640x480x32  12.0 fps
+[20:40:39]   [3/13] d3_on_a        doom3:retrogl   640x480x32  10.6 fps
+[20:45:26]   [4/13] d3_off_b       doom3:retrogl   640x480x32  12.0 fps
+[20:50:57]   [5/13] d3_on_b        doom3:retrogl   640x480x32  10.6 fps
+[20:57:01]   [6/13] d3_off_1024    doom3:retrogl   1024x768x32  9.5 fps
+[21:03:02]   [7/13] d3_on_1024     doom3:retrogl   1024x768x32  9.0 fps
+[21:07:56]   [8/13] d3p_off        doom3:retrogl   640x480x32  11.8 fps
+[21:13:31]   [9/13] d3p_on         doom3:retrogl   640x480x32  10.4 fps
+[21:14:41]   [10/13] q3_ls_warm     quake3:retrogl  1024x768x32  133.6 fps
+[21:15:22]   [11/13] q3_ls_1024     quake3:retrogl  1024x768x32  133.8 fps
+[21:15:51]   [12/13] q2_ls_warm     quake2:retrogl  1024x768x32  171.2 fps
+[21:16:19]   [13/13] q2_ls_1024     quake2:retrogl  1024x768x32  173.5 fps
+[21:16:20]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 642824 bytes
+[21:16:20] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/round_ls4/round.json
+[21:16:20]   d3_warm        640x480x32  10.4
+[21:16:20]   d3_off_a       640x480x32  12.0
+[21:16:20]   d3_on_a        640x480x32  10.6
+[21:16:20]   d3_off_b       640x480x32  12.0
+[21:16:20]   d3_on_b        640x480x32  10.6
+[21:16:20]   d3_off_1024    1024x768x32  9.5
+[21:16:20]   d3_on_1024     1024x768x32  9.0
+[21:16:20]   d3p_off        640x480x32  11.8
+[21:16:20]   d3p_on         640x480x32  10.4
+[21:16:20]   q3_ls_warm     1024x768x32  133.6
+[21:16:20]   q3_ls_1024     1024x768x32  133.8
+[21:16:20]   q2_ls_warm     1024x768x32  171.2
+[21:16:20]   q2_ls_1024     1024x768x32  173.5

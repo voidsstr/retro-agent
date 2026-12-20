@@ -322,4 +322,52 @@ Host proof, `tests/native/test_icd_lightsplit.c` (15 tests):
 `run_lsplit4.sh` gates it on `.124` with revision 3's cells (`cells_ls4.json`: the same, the
 profiles renamed `prof_ls4_*`) and restores 0.1.99 everywhere with `--local`.
 
-(Revision 4's results are filled in as its run finishes.)
+One clean cfg 5 boot, 20:20-21:21 (`round_ls4.log`, `run_lsplit4.log`), agent 1.106.2:
+
+| cell | `RETROGL_LIGHTSPLIT=0` | `=1` | change |
+|---|---|---|---|
+| DOOM 3 640x480x32, A-B-A-B | 12.0, 12.0 | 10.6, 10.6 | -11.7 % (revision 3: the same) |
+| DOOM 3 1024x768x32 | 9.5 | 9.0 | -5.3 % (the same) |
+| DOOM 3 640x480x32, profiler armed | 11.8 | 10.4 | -11.9 % (no profile was written: below) |
+| Quake III 1024x768x32 (switch unreachable) | | 133.6, 133.8 | 0 |
+| Quake II 1024x768x32 (switch unreachable) | | 171.2, 173.5 | 0 |
+
+**The frame rate did not move.** Revision 3's profile had put the edge set's probe misses at 1,235
+samples: 7.8 % of the 15,827 (recorded and idle) the switch added, about 1.2 s of a 200 s
+timedemo, so removing them could buy ~0.1 fps at most, under the resolution of these cells.
+
+The switch-1 picture run (`shots/ls4_1_*`) against revision 3's (`cmp_ls34.txt`, sheets
+`sheets/cmp34_*.png`, captioned by revision): frames 300, 600, 1800 and 2100 the same (0.03, 0.00,
+0.00 and 0.00 % of pixels changed by more than 8); 900, 1200 and 1500 moved by 9.17, 8.63 and
+3.38 %. Frame 900's difference is one alcove, lit in revision 4's capture and dark in revision 3's
+and in the reference (`sheets/cmp34_900.png`): a flickering light caught at another moment, the
+drift revision 1 measured. Frame 900 had held still in revision 1's pair of runs and moved in this
+one, so which frames drift changes from pair to pair. No specks anywhere. Against the reference with
+revision 2's switch-0 shots (`cmp_ls4.txt`, `sheets/cmp4_*.png`): frame 300 6.53 -> 5.27, lit
+0.706 -> 0.802; 1800 8.85 -> 8.54, lit 0.616 -> 0.637; 2100 7.04 -> 6.05, lit 0.738 -> 0.812.
+
+Its `lightsplit totals` line: 26,256,879 triangles, 10,471,931 with no candidate edge drawn at
+once, the rest in 726,859 edge sets with **27,833 growths to a bigger range**; candidate edges
+14,210,780 shared and 18,318,860 outline; 4,066,014 triangles cut into 14,064,890 pieces with
+9,998,876 midpoint vertices; 340,101 relaxed piece batches; 5,159,152 clip vertices; 0 the gather
+could not hold. All within 0.04 % of revision 3's run, which is the capture's own variation (the
+picture run is not frame-locked).
+
+**No profile.** Both profile cells ran, but neither `C:\RETRO_AGENT\cr\prof_ls4_*.txt` exists on
+the box: the folder lists revision 3's two files and nothing of revision 4's, and the fetch got 0
+bytes. fxprof.c writes the file as the first step of the ICD's atexit handler (`cleangraphics`),
+so that handler never ran. The build does not die at exit: the screenshot run of the same build
+logged its exit through `DllMain PROCESS_DETACH` and `cleangraphics: grGlideShutdown returned`,
+line for line as revision 3's did. The bench scripts were the same for both rounds (no change under
+`scripts/benchmarks/` between them). Most likely, DOOM 3 was still closing 10 s after the bench's
+WM_CLOSE, and `graceful_kill` force-killed it. That is unproven, because the bench did not record
+whether a close had to be forced. Now it does: a cell that sets `RETROGL_PROF` or `FX_GLIDE_STATS`
+waits up to 60 s, and a forced close is noted on the row, naming what it lost (`v56k_bench.py`
+`close_wait_s`, `EXIT_FILE_ENV`; `tests/python/test_v56k_bench.py::test_a_cell_that_asks_for_an_exit_file_waits_longer_and_a_forced_close_is_said`).
+The profile was not re-run. Its purpose was to show the probe misses gone, and the frame rate
+already says they did not matter.
+
+**Verdict: revision 4 is revision 3 at the same cost, so the light split is released OPT-IN as ICD
+0.1.100** (`d9b2ed2`: unset, an off word or an unknown word is 0.1.99's draw; `CHANGELOG.md`). It
+is a quality switch, `RETROGL_LIGHTSPLIT=1`, for a player who prefers the closer lighting at 5-12 %
+of DOOM 3's frame rate. The release build and its on-box round are in `../icd0100/`.

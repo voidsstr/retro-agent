@@ -1,0 +1,48 @@
+start 20:20:54
+[20:30:56]   [1/13] d3_warm        doom3:retrogl   640x480x32  10.4 fps
+[20:35:34]   [2/13] d3_off_a       doom3:retrogl   640x480x32  12.0 fps
+[20:40:39]   [3/13] d3_on_a        doom3:retrogl   640x480x32  10.6 fps
+[20:45:26]   [4/13] d3_off_b       doom3:retrogl   640x480x32  12.0 fps
+[20:50:57]   [5/13] d3_on_b        doom3:retrogl   640x480x32  10.6 fps
+[20:57:01]   [6/13] d3_off_1024    doom3:retrogl   1024x768x32  9.5 fps
+[21:03:02]   [7/13] d3_on_1024     doom3:retrogl   1024x768x32  9.0 fps
+[21:07:56]   [8/13] d3p_off        doom3:retrogl   640x480x32  11.8 fps
+[21:13:31]   [9/13] d3p_on         doom3:retrogl   640x480x32  10.4 fps
+[21:14:41]   [10/13] q3_ls_warm     quake3:retrogl  1024x768x32  133.6 fps
+[21:15:22]   [11/13] q3_ls_1024     quake3:retrogl  1024x768x32  133.8 fps
+[21:15:51]   [12/13] q2_ls_warm     quake2:retrogl  1024x768x32  171.2 fps
+[21:16:19]   [13/13] q2_ls_1024     quake2:retrogl  1024x768x32  173.5 fps
+fetched 0 bytes -> voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/prof_ls4_off.txt
+samples 0 (header: {})
+
+by module:
+
+top 80 functions:
+fetched 0 bytes -> voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/prof_ls4_on.txt
+samples 0 (header: {})
+
+by module:
+
+top 80 functions:
+box ICD before: 1cb0d68bcb9ae2c593b7645389b47808 (2898195 bytes), kept in /tmp/claude-1000/s/853737761776/scratchpad/box_icd_before_ls4_1.dll
+staged opengl32_retail_v0.1.100ls4.dll 1cb0d68bcb9ae2c593b7645389b47808
+ls4_1_640x480_0.png (640, 480)
+ls4_1_640x480_1.png (640, 480)
+ls4_1_640x480_2.png (640, 480)
+ls4_1_640x480_3.png (640, 480)
+ls4_1_640x480_4.png (640, 480)
+ls4_1_640x480_5.png (640, 480)
+ls4_1_640x480_6.png (640, 480)
+still running after WM_CLOSE
+doom3: RETROGL_LIGHTSPLIT=1 (fxlsplit.h) - a vertex-mode DOT3 triangle whose per-vertex light term the chip would interpolate badly is drawn whole and then cut at its edge midpoints, each new vertex given the term of its own light vector
+lightsplit totals: RETROGL_LIGHTSPLIT=1 (revision 4) - 0 vertex-mode DOT3 draw(s) cut where their light term needed it; drawn as 0.1.99 drew them: 0 walked twice (two-sided stencil, colour sum), 0 for a stencil write or a depth test the pieces could change, 0 writing colour, 0 alpha-tested, 0 whose light vectors could not be held, 0 without a normalisation-cube term per vertex; 0 triangle(s), 0 with no candidate edge drawn at once, the rest in 0 edge set(s) (0 growth(s) to a bigger range on the way), candidate edges 0 shared and 0 outline (left whole), 0 triangle(s) cut into 0 piece(s) with 0 midpoint vertices, nothing drawn under them; 0 piece batch(es) drawn LEQUAL 256 steps nearer with depth writes off (GL_EQUAL, GL_LEQUAL); 0 clip vertex(es) given the term of their own light vector; 0 triangle(s) drawn at once as 0.1.99 did (the gather could not hold them)
+doom3: RETROGL_LIGHTSPLIT=1 (fxlsplit.h) - a vertex-mode DOT3 triangle whose per-vertex light term the chip would interpolate badly is drawn whole and then cut at its edge midpoints, each new vertex given the term of its own light vector
+lightsplit totals: RETROGL_LIGHTSPLIT=1 (revision 4) - 0 vertex-mode DOT3 draw(s) cut where their light term needed it; drawn as 0.1.99 drew them: 0 walked twice (two-sided stencil, colour sum), 0 for a stencil write or a depth test the pieces could change, 0 writing colour, 0 alpha-tested, 0 whose light vectors could not be held, 0 without a normalisation-cube term per vertex; 0 triangle(s), 0 with no candidate edge drawn at once, the rest in 0 edge set(s) (0 growth(s) to a bigger range on the way), candidate edges 0 shared and 0 outline (left whole), 0 triangle(s) cut into 0 piece(s) with 0 midpoint vertices, nothing drawn under them; 0 piece batch(es) drawn LEQUAL 256 steps nearer with depth writes off (GL_EQUAL, GL_LEQUAL); 0 clip vertex(es) given the term of their own light vector; 0 triangle(s) drawn at once as 0.1.99 did (the gather could not hold them)
+doom3: RETROGL_LIGHTSPLIT=1 (fxlsplit.h) - a vertex-mode DOT3 triangle whose per-vertex light term the chip would interpolate badly is drawn whole and then cut at its edge midpoints, each new vertex given the term of its own light vector
+lightsplit totals: RETROGL_LIGHTSPLIT=1 (revision 4) - 904613 vertex-mode DOT3 draw(s) cut where their light term needed it; drawn as 0.1.99 drew them: 0 walked twice (two-sided stencil, colour sum), 0 for a stencil write or a depth test the pieces could change, 0 writing colour, 0 alpha-tested, 0 whose light vectors could not be held, 0 without a normalisation-cube term per vertex; 26256879 triangle(s), 10471931 with no candidate edge drawn at once, the rest in 726859 edge set(s) (27833 growth(s) to a bigger range on the way), candidate edges 14210780 shared and 18318860 outline (left whole), 4066014 triangle(s) cut into 14064890 piece(s) with 9998876 midpoint vertices, nothing drawn under them; 340101 piece batch(es) drawn LEQUAL 256 steps nearer with depth writes off (GL_EQUAL, GL_LEQUAL); 5159152 clip vertex(es) given the term of their own light vector; 0 triangle(s) drawn at once as 0.1.99 did (the gather could not hold them)
+box ICD restored to 1cb0d68bcb9ae2c593b7645389b47808
+system ICD before: 1cb0d68bcb9ae2c593b7645389b47808
+system ICD now:    b28e5e02cb9803d48d20b3faa5ad1b3a - OK
+C:\Games\Quake3\retrogl.dll: unreadable (Cannot open file: error 3)
+C:\Games\Quake2Complete\retrogl.dll: 1cb0d68bcb9ae2c593b7645389b47808 -> b28e5e02cb9803d48d20b3faa5ad1b3a - OK
+done 21:21:21

@@ -1934,7 +1934,7 @@ def test_serioussam_puts_the_players_settings_back(bench):
 def test_the_runner_calls_a_titles_cleanup_after_the_kill(bench):
     import inspect
     src = inspect.getsource(bench.run_one)
-    kill = src.index("await graceful_kill(box, title.proc)\n    except (asyncio.TimeoutError, TimeoutError):")
+    kill = src.index("await graceful_kill(box, title.proc, wait_s=wait)\n    except (asyncio.TimeoutError, TimeoutError):")
     clean = src.index('cleanup = getattr(title, "cleanup", None)')
     assert kill < clean
     assert "CLEANUP FAILED" in src
@@ -2954,7 +2954,7 @@ def test_every_caller_of_a_pinned_title_puts_the_configs_back(bench):
         prep = inspect.getsource(cls.prepare)
         assert prep.index("await self.keep_configs(box)") < prep.index("await box."), cls
     run = inspect.getsource(bench.run_one)
-    assert run.index("await graceful_kill(box, title.proc)\n    except") < \
+    assert run.index("await graceful_kill(box, title.proc, wait_s=wait)\n    except") < \
         run.index('cleanup = getattr(title, "cleanup", None)') < run.index("    if not parsed:\n")
     shots = _load("v56k_shots")
     for cls in (shots.Q3Shot, shots.RTCWShot):
@@ -3462,3 +3462,40 @@ def test_local_glide_variants_stage_beside_the_exe_and_plain_lanes_remove_strays
     d3 = b.TITLES["doom3v5"]("allours")
     assert d3.local_glide and d3.tid == "doom3v5:allours"
     assert not b.TITLES["doom3v5"]("retrogl").local_glide
+
+
+def test_a_cell_that_asks_for_an_exit_file_waits_longer_and_a_forced_close_is_said(bench):
+    """2026-12-19, .124: revision 4's light-split round lost both DOOM 3 profiles. RETROGL_PROF
+    is written by the ICD's atexit handler, graceful_kill forces a game 10 s after WM_CLOSE, and
+    nothing recorded whether the close was forced. Such a cell now waits EXIT_FILE_WAIT_S, and a
+    forced close is noted on the row (after attribution, which may replace the notes)."""
+    import asyncio, inspect
+    assert bench.close_wait_s({}) == 10 and bench.close_wait_s(None) == 10
+    assert bench.close_wait_s({"RETROGL_PROF": r"C:\RETRO_AGENT\cr\p.txt"}) == bench.EXIT_FILE_WAIT_S
+    assert bench.close_wait_s({"FX_GLIDE_STATS": r"C:\x.jsonl"}) == bench.EXIT_FILE_WAIT_S
+    assert bench.close_wait_s({"FX_GLIDE_STATS": ""}) == 10          # an empty value unsets it
+    assert bench.EXIT_FILE_WAIT_S > 10
+    calls = []
+    class Stuck:
+        async def exec_(self, cmd, timeout=90):
+            calls.append(cmd)
+            return "doom3.exe  452 Console" if cmd.startswith("cmd /c tasklist") else ""
+    assert asyncio.run(bench.graceful_kill(Stuck(), "doom3.exe", wait_s=0)) is False
+    assert calls[0].startswith('cmd /c taskkill /im "doom3.exe"') and "taskkill /f" in calls[-1]
+    row = {"notes": ""}
+    bench.add_note(row, "")
+    assert row["notes"] == ""
+    bench.add_note(row, "a")
+    bench.add_note(row, "b")
+    assert row["notes"] == "a; b"
+    run = inspect.getsource(bench.run_one)
+    assert "wait = close_wait_s(env)" in run
+    assert run.index("wait = close_wait_s(env)") < run.index("await graceful_kill(box, title.proc, wait_s=wait)")
+    assert "FORCE-killed" in run
+    # the note follows EVERY attribution update, so neither path drops it
+    att = "row.update(title.attribution(raw))\n"
+    assert run.count(att) == 2
+    i = 0
+    for _ in range(2):
+        i = run.index(att, i) + len(att)
+        assert run[i:].lstrip().startswith("add_note(row, close_note)")

@@ -306,6 +306,31 @@ async def graceful_kill(box, image, wait_s=10):
     return False
 
 
+# Files a game's DLLs write only as it CLOSES: RETROGL_PROF's histogram (fxprof.c, from the
+# ICD's atexit handler) and FX_GLIDE_STATS's session line (gstats.c: grSstWinClose, or
+# DLL_PROCESS_DETACH for a session still open). graceful_kill gives a game 10 s after WM_CLOSE
+# and then FORCE-kills it, and a force-kill writes neither. Revision 4's light-split round on
+# .124 (2026-12-19) lost both DOOM 3 profiles, most likely that way: revision 3's identical
+# cells had written theirs, the screenshot run of the same build exited cleanly through
+# grGlideShutdown, and nothing recorded whether the close was forced - which is the other half
+# of this change (run_one notes a forced close on the row). A cell that asks for such a file
+# waits longer.
+EXIT_FILE_ENV = ("RETROGL_PROF", "FX_GLIDE_STATS")
+EXIT_FILE_WAIT_S = 60
+
+
+def close_wait_s(env):
+    """Seconds run_one lets a game exit after WM_CLOSE before forcing it: EXIT_FILE_WAIT_S when
+    the cell sets a variable in EXIT_FILE_ENV (an empty value unsets it), else 10."""
+    return EXIT_FILE_WAIT_S if any((env or {}).get(k) for k in EXIT_FILE_ENV) else 10
+
+
+def add_note(row, text):
+    """Append `text` to the row's notes ("; " between notes); nothing when text is empty."""
+    if text:
+        row["notes"] = ((row.get("notes", "") + "; ") if row.get("notes") else "") + text
+
+
 async def collect_versions(box, glide_key):
     """Everything that decides what a benchmark number MEANS on this box.
 
@@ -3532,11 +3557,21 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
         except Exception as e:
             log(f"       (hang stack capture failed: {type(e).__name__}: {e})")
     unkillable = False
+    wait = close_wait_s(env)
+    closed = True
     try:
-        await graceful_kill(box, title.proc)
+        closed = await graceful_kill(box, title.proc, wait_s=wait)
     except (asyncio.TimeoutError, TimeoutError):
         unkillable = True
         await asyncio.sleep(45)
+    # A forced close is said on the row: files the game writes as it closes (EXIT_FILE_ENV) are
+    # then missing, and a later reader must not have to guess why.
+    close_note = ""
+    if not closed and not unkillable:
+        lost = [k for k in EXIT_FILE_ENV if env.get(k)]
+        close_note = (f"{title.proc} was still running {wait} s after WM_CLOSE and was FORCE-killed"
+                      + (f" - what it writes as it closes ({', '.join(lost)}) is missing" if lost else ""))
+        log(f"    !! {close_note}")
     await asyncio.sleep(3)
     # A title that changed the player's own settings to run puts them back
     # (Serious Sam persists the bench's mode and preset at exit). Logged, and a
@@ -3596,6 +3631,7 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
             row["status"] = "mode-rejected-by-card"
         log(f"    -> {row['status']}  {row.get('notes','')}")
         row.update(title.attribution(raw))
+        add_note(row, close_note)
         # A failed cell is the ONLY time the card will tell us why, so take the
         # flight recorder and the crash dump now. AmigaMerlin has no registry
         # ring of its own (measured: no RLog* anywhere), so this is Dr Watson +
@@ -3624,6 +3660,7 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
 
     row.update(parsed)
     row.update(title.attribution(raw))
+    add_note(row, close_note)
     row["status"] = "ok"
     if poll_failures:
         # said, not hidden: a poll that failed is the agent being slow, and a
