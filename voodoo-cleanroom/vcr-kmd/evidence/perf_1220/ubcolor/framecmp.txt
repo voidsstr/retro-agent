@@ -1,0 +1,3 @@
+q3_off32 vs q3_ub32: 0 pixel(s) differ in 0 of 750 rows compared (1024x768; 9 and 11 rows left out as flip races)
+q3_off32 vs q3_s2_32: 7 pixel(s) differ in 7 of 739 rows compared (1024x768; 9 and 21 rows left out as flip races); first rows 78, 114, 153, 160, 165, 167, 212
+q3_off16 vs q3_ub16: 0 pixel(s) differ in 0 of 739 rows compared (1024x768; 8 and 23 rows left out as flip races)

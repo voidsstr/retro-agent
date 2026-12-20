@@ -602,7 +602,7 @@ def test_v2prof_header_line_is_read_by_icdprof():
     fmt = re.search(r'wsprintfA\(line, "(# retrogl fxprof v1 [^"]*)"\s*"([^"]*)"', h)
     assert fmt, "the profile's header format string moved"
     line = (fmt.group(1) + fmt.group(2)).replace("\\r\\n", "")
-    vals = iter(["512", "40", "3", "7", "689", "28000", "shutdown", ""])
+    vals = iter(["512", "40", "3", "7", "689", "28000", "120", "2519", "shutdown", ""])
     line = re.sub(r"%(lu|s)", lambda m: next(vals), line)
     import importlib.util
     spec = importlib.util.spec_from_file_location(
@@ -610,5 +610,88 @@ def test_v2prof_header_line_is_read_by_icdprof():
     ip = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ip)
     hdr, rows = ip.parse_profile(line + "\n0040a000 5 00400000 C:\\GAMES\\Q2\\QUAKE2.EXE\n")
-    assert hdr == {"samples": 512, "idle": 40, "dropped": 3, "v16": 7, "swaps": 689, "ms": 28000}
+    assert hdr == {"samples": 512, "idle": 40, "dropped": 3, "v16": 7, "swaps": 689, "ms": 28000,
+                   "skip": 120, "skipped": 2519}
     assert rows == [(0x40A000, 5, 0x400000, "quake2.exe")]
+
+
+# 2026-12-20: FX_V2_PROF_SKIP. The swap gate keeps out a load that draws
+# nothing, not one that swaps: Quake II's CL_PrepRefresh calls SCR_UpdateScreen
+# once per model it registers, inline models too. In the W98BUILD VM, demo1
+# made 804 swaps for 688 demo frames (results/20261220-085717_vm-prof-whole),
+# and kernel32 held 5.1 % of that profile, most of it on the return of the
+# VxDCall for VWIN32 0x002A0010 - the Int 21h dispatch file I/O goes through.
+# With FX_V2_PROF_SKIP=120 (results/20261220-090137_vm-prof-skip120) 2,519
+# gated ticks were skipped and that address fell from 668 samples to 40, while
+# the per-frame costs stayed: kernel32's DeviceIoControl return (372) and our
+# 16-bit texture download (539).
+
+def test_v2prof_skip_counts_nothing_before_the_skip_swap():
+    hdr = _v2prof_h()
+    cc = shutil.which("gcc")
+    if not cc:
+        pytest.skip("gcc absent - FX_V2_PROF_SKIP NOT checked")
+    drv = r"""
+#include <stdio.h>
+#include "%s"
+int main(void){
+  unsigned long now, sw, same = 0, n = 0, sk = 0, sa = 0, id = 0;
+  /* skip 0 is exactly the old gate, at every swap count */
+  for (sw = 0; sw < 4; sw++)
+    for (now = 980; now < 1130; now += 3) {
+      int g = v2prof_gate(now, 1000, 1);
+      same += v2prof_tick(now, 1000, 1, sw, 0) == (g ? V2PROF_TICK_SAMPLE : V2PROF_TICK_IDLE);
+      n++;
+    }
+  printf("%%lu %%lu\n", same, n);
+  /* a load: a tick just after each of swaps 0..129, skip 120 */
+  for (sw = 0; sw < 130; sw++)
+    switch (v2prof_tick(5050, 5000, 1, sw, 120)) {
+    case V2PROF_TICK_SKIPPED: sk++; break;
+    case V2PROF_TICK_SAMPLE:  sa++; break;
+    default:                  id++; break;
+    }
+  printf("%%lu %%lu %%lu\n", sk, sa, id);
+  /* outside the gate a tick is idle, before or after the skip point;
+     skipped counts only what the gate would have taken */
+  printf("%%d %%d %%d %%d %%d %%d\n",
+         v2prof_tick(9000, 5000, 1, 10, 120) == V2PROF_TICK_IDLE,
+         v2prof_tick(9000, 5000, 1, 500, 120) == V2PROF_TICK_IDLE,
+         v2prof_tick(5000, 5000, 0, 0, 120) == V2PROF_TICK_IDLE,
+         v2prof_tick(5101, 5000, 1, 119, 120) == V2PROF_TICK_IDLE,
+         v2prof_tick(5100, 5000, 1, 119, 120) == V2PROF_TICK_SKIPPED,
+         v2prof_tick(5100, 5000, 1, 120, 120) == V2PROF_TICK_SAMPLE);
+  printf("%%d\n", V2PROF_TICK_IDLE != V2PROF_TICK_SAMPLE && V2PROF_TICK_IDLE != V2PROF_TICK_SKIPPED
+                  && V2PROF_TICK_SAMPLE != V2PROF_TICK_SKIPPED);
+  return 0; }
+""" % hdr
+    with tempfile.TemporaryDirectory() as d:
+        c = Path(d) / "t.c"
+        c.write_text(drv)
+        exe = Path(d) / "t"
+        r = subprocess.run([cc, "-O1", "-Wall", str(c), "-o", str(exe)], capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        out = subprocess.run([str(exe)], capture_output=True, text=True).stdout.splitlines()
+    assert out[0] == "200 200"          # skip 0: the gate's answer, unchanged
+    assert out[1] == "120 10 0"         # swaps 0..119 skipped, the demo from 120 sampled
+    assert out[2] == "1 1 1 1 1 1"
+    assert out[3] == "1"
+
+
+def test_v2prof_skip_is_read_counted_and_reported():
+    h = _v2prof_h().read_text()
+    opn = h.split("v2prof_open(void)\n{", 1)[1].split("\n}\n", 1)[0]
+    assert re.search(r'GetEnvironmentVariableA\("FX_V2_PROF_SKIP", buf, sizeof buf\)\)\s*'
+                     r'v2prof_skip = v2prof_parse_ulong\(buf\);', opn)
+    loop = h.split("v2prof_main(LPVOID unused)", 1)[1].split("return 0;", 1)[0]
+    before = loop.split("SuspendThread(v2prof_target)", 1)[0]
+    # decided BEFORE the target is suspended, from the swap count the render thread writes
+    assert "v2prof_tick(GetTickCount(), v2prof_lastswap, v2prof_seen," in before
+    assert "v2prof_swaps, v2prof_skip)" in before
+    assert "v2prof_t.skipped++" in before and "v2prof_t.idle++" in before
+    # the sampler thread reads the count the render thread writes: volatile, like lastswap
+    assert re.search(r"static volatile DWORD v2prof_lastswap, v2prof_swaps;", h)
+    # the header line and the trace say how many were skipped
+    assert "skip=%lu skipped=%lu" in h
+    assert "%lu skipped), %lu swaps" in h
+

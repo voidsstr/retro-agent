@@ -1,0 +1,63 @@
+[08:44:06] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 29 timed cell(s), shots none
+[08:44:06]   the box is already held by deployhold.py (voidsstr) until 2026-12-20 10:14:06 (not this round's hold)
+[08:44:06]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[08:44:50]   [1/29] q3_warm        quake3:retrogl  1024x768x16  152.2 fps
+[08:45:24]   [2/29] q3_ref         quake3:retrogl  1024x768x16  152.2 fps
+[08:45:59]   [3/29] q3_ub          quake3:retrogl  1024x768x16  156.6 fps
+[08:46:34]   [4/29] q3_s2          quake3:retrogl  1024x768x16  154.2 fps
+[08:47:09]   [5/29] q3_ref_b       quake3:retrogl  1024x768x16  152.7 fps
+[08:47:44]   [6/29] q3_ub_b        quake3:retrogl  1024x768x16  156.9 fps
+[08:48:19]   [7/29] q3_s2_b        quake3:retrogl  1024x768x16  154.3 fps
+[08:49:00]   [8/29] q3_s2ub        quake3:retrogl  1024x768x16  158.5 fps
+[08:49:57]   [9/29] c_warm         rtcw:retrogl    1024x768x16  90.0 fps
+[08:50:43]   [10/29] c_ref          rtcw:retrogl    1024x768x16  97.4 fps
+[08:51:29]   [11/29] c_ub           rtcw:retrogl    1024x768x16  103.7 fps
+[08:52:15]   [12/29] c_s2           rtcw:retrogl    1024x768x16  96.7 fps
+[08:53:00]   [13/29] c_ref_b        rtcw:retrogl    1024x768x16  100.9 fps
+[08:53:46]   [14/29] c_ub_b         rtcw:retrogl    1024x768x16  103.7 fps
+[08:54:31]   [15/29] c_s2_b         rtcw:retrogl    1024x768x16  103.1 fps
+[08:55:16]   [16/29] c_ref_c        rtcw:retrogl    1024x768x16  100.8 fps
+[08:56:02]   [17/29] c_ub_c         rtcw:retrogl    1024x768x16  104.0 fps
+[08:56:47]   [18/29] c_s2_c         rtcw:retrogl    1024x768x16  103.2 fps
+[08:57:32]   [19/29] c_s2ub         rtcw:retrogl    1024x768x16  107.8 fps
+[08:58:17]   [20/29] c_ref_d        rtcw:retrogl    1024x768x16  100.8 fps
+[08:59:02]   [21/29] c_s2ub_b       rtcw:retrogl    1024x768x16  108.1 fps
+[08:59:47]   [22/29] c640_ref       rtcw:retrogl    640x480x16  104.2 fps
+[09:00:32]   [23/29] c640_ub        rtcw:retrogl    640x480x16  109.1 fps
+[09:01:17]   [24/29] c640_s2        rtcw:retrogl    640x480x16  109.0 fps
+[09:02:16]   [25/29] c32_ref        rtcw:retrogl    1024x768x32  65.1 fps
+[09:03:21]   [26/29] c32_ub         rtcw:retrogl    1024x768x32  66.7 fps
+[09:04:11]   [27/29] q3_32_ref      quake3:retrogl  1024x768x32  121.8 fps
+[09:04:52]   [28/29] q3_32_ub       quake3:retrogl  1024x768x32  122.2 fps
+[09:05:42]   [29/29] c_s2ub_log     rtcw:retrogl    1024x768x16  101.8 fps
+[09:05:43]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1451166 bytes
+[09:05:43] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ubcolor/round_ubcolor/round.json
+[09:05:43]   q3_warm        1024x768x16  152.2
+[09:05:43]   q3_ref         1024x768x16  152.2
+[09:05:43]   q3_ub          1024x768x16  156.6
+[09:05:43]   q3_s2          1024x768x16  154.2
+[09:05:43]   q3_ref_b       1024x768x16  152.7
+[09:05:43]   q3_ub_b        1024x768x16  156.9
+[09:05:43]   q3_s2_b        1024x768x16  154.3
+[09:05:43]   q3_s2ub        1024x768x16  158.5
+[09:05:43]   c_warm         1024x768x16  90.0
+[09:05:43]   c_ref          1024x768x16  97.4
+[09:05:43]   c_ub           1024x768x16  103.7
+[09:05:43]   c_s2           1024x768x16  96.7
+[09:05:43]   c_ref_b        1024x768x16  100.9
+[09:05:43]   c_ub_b         1024x768x16  103.7
+[09:05:43]   c_s2_b         1024x768x16  103.1
+[09:05:43]   c_ref_c        1024x768x16  100.8
+[09:05:43]   c_ub_c         1024x768x16  104.0
+[09:05:43]   c_s2_c         1024x768x16  103.2
+[09:05:43]   c_s2ub         1024x768x16  107.8
+[09:05:43]   c_ref_d        1024x768x16  100.8
+[09:05:43]   c_s2ub_b       1024x768x16  108.1
+[09:05:43]   c640_ref       640x480x16  104.2
+[09:05:43]   c640_ub        640x480x16  109.1
+[09:05:43]   c640_s2        640x480x16  109.0
+[09:05:43]   c32_ref        1024x768x32  65.1
+[09:05:43]   c32_ub         1024x768x32  66.7
+[09:05:43]   q3_32_ref      1024x768x32  121.8
+[09:05:43]   q3_32_ub       1024x768x32  122.2
+[09:05:43]   c_s2ub_log     1024x768x16  101.8

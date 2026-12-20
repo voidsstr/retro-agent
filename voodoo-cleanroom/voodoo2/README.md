@@ -124,6 +124,60 @@ capture is a whole-screen LFB read, a fraction of a second, so **a run with
 A LAUNCH line on Win9x is capped at 127 characters, so set both in a `.bat`
 wrapper. `v2run.py` does that.
 
+### Where the frame goes: `FX_V2_PROF`
+
+    set FX_V2_PROF=E:\GAMES\Quake2Win9x\P.TXT
+    set FX_V2_PROF_SKIP=120              (Quake II demo1: start at the demo)
+    set FX_V2_PROF_SWAPS=1200            (optional: stop early)
+
+`.243` has no profiler, so both Glides carry one (fork `voodoo2-g3`,
+`swlibs/fxmisc/v2prof.h`: `d75df1c`, then `FX_V2_PROF_SKIP` in `99b97af`).
+- At the end of `grSstWinOpen`, after the splash, the calling thread becomes
+  the target.
+- A TIME_CRITICAL thread suspends it about once a millisecond, reads its EIP
+  and resumes it.
+- A sample counts only within 100 ms of a `grBufferSwap`.
+- The final profile is written at `grGlideShutdown`, at DLL detach, or after
+  `FX_V2_PROF_SWAPS` swaps.
+- It is in our ICD's fxprof format, so `scripts/benchmarks/icdprof.py` reads
+  it, with `--dll glide2x.dll=out/glide2x_v2.dll.full` for our Glide's
+  symbols.
+- `v2run.py --prof [--prof-skip N]` sets it up and fetches the result.
+- The sampler costs about 8 % in the VM (31.4 and 31.9 fps against 34.5 for
+  the same Glide unprofiled, `results/20261220-022017_vmb_o2`), so **a
+  `--prof` run is not a timing**.
+
+**A load that swaps gets past the gate, so skip it.** The gate keeps out a
+load that draws nothing. Quake II's `CL_PrepRefresh` calls `SCR_UpdateScreen`
+once per model it registers, inline models included, so its level load is a
+run of swaps with the pak reads in between. Measured in the VM, our Glide 2
+under 3dfx's MiniGL, demo1:
+
+| run | swaps | kernel32 | at the Int 21h return | skipped |
+|---|---|---|---|---|
+| `results/20261220-003912_vm-prof1` (stopped at 300 swaps, after a killed run) | 300 | 12.7 % | 1,265 | - |
+| `results/20261220-085717_vm-prof-whole` | 804 for 688 demo frames | 5.1 % | 668 | - |
+| `results/20261220-090137_vm-prof-skip120` (`FX_V2_PROF_SKIP=120`) | 804 | 2.4 % | 40 | 2,519 ticks |
+
+- **The Int 21h return.** The hot address is `bff712c5` in the VM's Win98 SE
+  `KERNEL32.DLL` (`_FREQASM`, below every export). It is the return of
+  kernel32's `VxDCall` for VWIN32 service `0x002A0010`, the Int 21h dispatch
+  that file I/O on Windows 9x goes through.
+- **Two costs survive the skip, so they belong to the frames.**
+  - kernel32's `DeviceIoControl` return (`bff80df0`, VWIN32 `0x002A001F`;
+    372 samples, 1.7 %), most likely DirectSound talking to its VxD.
+  - Our 16-bit texture download, `__grTexDownload_Default_16_WideS` (539,
+    2.5 %).
+- **Use the skip in every Quake II profile.** demo1's 116 swaps outside the
+  demo set 120. The `ab1220` plan's `--prof` cells use it.
+- **With the load gone**, the frame's CPU on the VM's P166 splits as: 3dfx's
+  MiniGL 41.4 %, Quake II's `ref_gl` 22.2 %, our Glide 2 24.4 % (the asm
+  triangle setup ~19 %), `quake2.exe` 8.3 %. These are an emulator's cycle
+  shares, the order of work for `.243`, not its numbers.
+- Tests: `tests/python/test_voodoo2_glide_fixes.py` compiles the gate, the
+  table, the number parse and the skip verdicts on the host, and checks the
+  hooks in both trees and the header line `icdprof` reads.
+
 ## Testing: `v2run.py`, and the Win98 build VM
 
 `v2run.py` runs one Quake II timedemo on a Win9x Voodoo 2 box, real or the

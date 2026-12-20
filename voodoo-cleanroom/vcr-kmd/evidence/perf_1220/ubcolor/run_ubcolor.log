@@ -1,0 +1,50 @@
+start 08:44:06
+held 192.168.1.124 until 2026-12-20 10:14:06
+[08:44:50]   [1/29] q3_warm        quake3:retrogl  1024x768x16  152.2 fps
+[08:45:24]   [2/29] q3_ref         quake3:retrogl  1024x768x16  152.2 fps
+[08:45:59]   [3/29] q3_ub          quake3:retrogl  1024x768x16  156.6 fps
+[08:46:34]   [4/29] q3_s2          quake3:retrogl  1024x768x16  154.2 fps
+[08:47:09]   [5/29] q3_ref_b       quake3:retrogl  1024x768x16  152.7 fps
+[08:47:44]   [6/29] q3_ub_b        quake3:retrogl  1024x768x16  156.9 fps
+[08:48:19]   [7/29] q3_s2_b        quake3:retrogl  1024x768x16  154.3 fps
+[08:49:00]   [8/29] q3_s2ub        quake3:retrogl  1024x768x16  158.5 fps
+[08:49:57]   [9/29] c_warm         rtcw:retrogl    1024x768x16  90.0 fps
+[08:50:43]   [10/29] c_ref          rtcw:retrogl    1024x768x16  97.4 fps
+[08:51:29]   [11/29] c_ub           rtcw:retrogl    1024x768x16  103.7 fps
+[08:52:15]   [12/29] c_s2           rtcw:retrogl    1024x768x16  96.7 fps
+[08:53:00]   [13/29] c_ref_b        rtcw:retrogl    1024x768x16  100.9 fps
+[08:53:46]   [14/29] c_ub_b         rtcw:retrogl    1024x768x16  103.7 fps
+[08:54:31]   [15/29] c_s2_b         rtcw:retrogl    1024x768x16  103.1 fps
+[08:55:16]   [16/29] c_ref_c        rtcw:retrogl    1024x768x16  100.8 fps
+[08:56:02]   [17/29] c_ub_c         rtcw:retrogl    1024x768x16  104.0 fps
+[08:56:47]   [18/29] c_s2_c         rtcw:retrogl    1024x768x16  103.2 fps
+[08:57:32]   [19/29] c_s2ub         rtcw:retrogl    1024x768x16  107.8 fps
+[08:58:17]   [20/29] c_ref_d        rtcw:retrogl    1024x768x16  100.8 fps
+[08:59:02]   [21/29] c_s2ub_b       rtcw:retrogl    1024x768x16  108.1 fps
+[08:59:47]   [22/29] c640_ref       rtcw:retrogl    640x480x16  104.2 fps
+[09:00:32]   [23/29] c640_ub        rtcw:retrogl    640x480x16  109.1 fps
+[09:01:17]   [24/29] c640_s2        rtcw:retrogl    640x480x16  109.0 fps
+[09:02:16]   [25/29] c32_ref        rtcw:retrogl    1024x768x32  65.1 fps
+[09:03:21]   [26/29] c32_ub         rtcw:retrogl    1024x768x32  66.7 fps
+[09:04:11]   [27/29] q3_32_ref      quake3:retrogl  1024x768x32  121.8 fps
+[09:04:52]   [28/29] q3_32_ub       quake3:retrogl  1024x768x32  122.2 fps
+[09:05:42]   [29/29] c_s2ub_log     rtcw:retrogl    1024x768x16  101.8 fps
+voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ubcolor/retrogl_c_ub_log.log: 7549 B
+strips: RETROGL_STRIPS=2 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as strips wherever this many triangles in a row chain, the rest as lists
+ubcolor: RETROGL_UBCOLOR=1 (fxubcol.h) - a GL_UNSIGNED_BYTE colour array goes into the vertex as its own bytes when only the emit reads it (floats made otherwise)
+ubcolor totals: 59423 draw(s) left their GL_UNSIGNED_BYTE colours as bytes; 0 of them had the floats made (lighting, a vertex program, a fallback, feedback or a DOOM 3 state), 59423 went to the emit as bytes
+strip totals: 3615440 of 3843080 listed triangles sent in 1422580 strip(s), the rest in 132300 list call(s)
+still: False still_rows: False 10 d1da3f3f1d1054adc6166c1bbabe505d 07ab6a992f503e0d28960ce32299d6dc
+still: False still_rows: False 11 b9f3c524918125cdcc563613e3caae71 8d9551df3578bbdbb360ec127c193086
+still: False still_rows: False 21 1b6172945119eff140441d7d0f0cc08f daf91251ad4bea37df51f5c84da57213
+still: False still_rows: False 8 377375193a37667f4c353e57188cf89e 64b1e2f5d287a35c06ff4f6b2ffcb01f
+still: False still_rows: False 23 26b0ae2e045307a556b1ce991df1d06e 24e50b776ce1d0e294f99832f0ebacb7
+q3_off32 vs q3_ub32: 0 pixel(s) differ in 0 of 750 rows compared (1024x768; 9 and 11 rows left out as flip races)
+q3_off32 vs q3_s2_32: 7 pixel(s) differ in 7 of 739 rows compared (1024x768; 9 and 21 rows left out as flip races); first rows 78, 114, 153, 160, 165, 167, 212
+q3_off16 vs q3_ub16: 0 pixel(s) differ in 0 of 739 rows compared (1024x768; 8 and 23 rows left out as flip races)
+system ICD before: b8beea1c75a76f3a6e977f5bb30449a5
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: b8beea1c75a76f3a6e977f5bb30449a5 -> aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+done 09:10:20
+released

@@ -1,6 +1,6 @@
 {
  "name": "ab1220",
- "why": "voodoo2-g3 d75df1c (glide2x_v2 15d2b74a, glide3x_v2 96e0a953) against 3dfx's 3.02.02 kit, MiniGL and 3dfxvgl, Quake II 3.20 640x480x16, 22 kHz 16-bit like the staged launcher; the first batch with nextserver set after demomap (no kills expected)",
+ "why": "voodoo2-g3 99b97af (glide2x_v2 5b6a4768, glide3x_v2 39d495a5; d75df1c plus FX_V2_PROF_SKIP, which only a --prof run reads) against 3dfx's 3.02.02 kit, MiniGL and 3dfxvgl, Quake II 3.20 640x480x16, 22 kHz 16-bit like the staged launcher; the first batch with nextserver set after demomap (no kills expected); the --prof cells skip demo1's load (--prof-skip 120: 804 swaps for 688 demo frames in the VM, results/20261220-085717_vm-prof-whole)",
  "common": [
   "--game-dir",
   "E:\\GAMES\\Quake2Win9x",
@@ -144,7 +144,9 @@
     "keep",
     "--dll",
     "out/glide2x_v2.dll",
-    "--prof"
+    "--prof",
+    "--prof-skip",
+    "120"
    ]
   },
   {
@@ -157,7 +159,9 @@
     "keep",
     "--dll3",
     "out/glide3x_v2.dll",
-    "--prof"
+    "--prof",
+    "--prof-skip",
+    "120"
    ]
   },
   {

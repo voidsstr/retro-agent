@@ -257,6 +257,15 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
   and 4 a fraction past the runs' own 10-14 % spread, which the contact sheets show is capture drift
   (the outlier is a reference run). Box as found. Part 2 (Counter-Strike 1.6, System Shock 2 through
   ddglide) is still to run before TRILIST can be system32's Glide.
+- **ICD UBCOLOR (0.1.103-ubcolor1, 08:44-09:10, `perf_1220/ubcolor/README.md`): a keep, still a
+  switch.** `RETROGL_UBCOLOR` hands a `GL_UNSIGNED_BYTE` colour array to the vertex as its own
+  bytes instead of float and back. It gained +2.8 % in Quake III and +2.9 % in RtCW at 1024x768x16
+  (medians of 2 and 3 runs, each arm's spread 0.1-0.3 fps), +4.7 % in RtCW at 640x480, +2.5 % in
+  RtCW at 32 bpp, and +0.3 % in Quake III at 32 bpp, which is fill-bound. 0 pixels changed at 16
+  and 32 bpp. With `RETROGL_STRIPS=2` added: +4.0 % and +6.9 %, and strips move 7 pixels of a 32 bpp
+  frame by 2 LSB (setup rounding, as `perf_1220/strips` found). Before either becomes the default:
+  a gate over Quake II, DOOM 3, CS 1.6, Jedi Knight II/Academy, SoF2 and Serious Sam TSE. 0.1.100
+  is back (read back OK).
 - **H10 (a) is answered** by `perf_1219/rtcw`: RtCW's "67.2 against Wicked3D 91.9" was not like for
   like. At 32 bpp ours and Wicked3D tie (65-69); at 16 bpp Wicked3D reads 118 against our ~101.
 

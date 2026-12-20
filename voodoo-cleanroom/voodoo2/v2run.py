@@ -182,6 +182,11 @@ async def main():
                          "percent on a P166, so a --prof run is not a timing")
     ap.add_argument("--prof-swaps", type=int, default=0,
                     help="FX_V2_PROF_SWAPS: write the profile at that many swaps after the open")
+    ap.add_argument("--prof-skip", type=int, default=0,
+                    help="FX_V2_PROF_SKIP: count nothing before that many swaps after the open. "
+                         "Quake II's level load swaps once per model it registers, and the swap "
+                         "gate lets those windows in: demo1 made 804 swaps for 688 demo frames "
+                         "(results/20261220-085717_vm-prof-whole), so 120 starts at the demo")
     ap.add_argument("--env", action="append", default=[], type=lambda kv: tuple(kv.split("=", 1)),
                     help="NAME=VALUE set in the batch before the game (repeatable)")
     ap.add_argument("--cvar", action="append", default=[], type=lambda kv: tuple(kv.split("=", 1)),
@@ -260,6 +265,8 @@ async def main():
             env.append(("FX_V2_PROF", prof))
             if a.prof_swaps:
                 env.append(("FX_V2_PROF_SWAPS", str(a.prof_swaps)))
+            if a.prof_skip:
+                env.append(("FX_V2_PROF_SKIP", str(a.prof_skip)))
             res["prof_note"] = "FX_V2_PROF was set: the sampler costs a few percent - not a timing"
         log = gd + "\\baseq2\\qconsole.log"
         await box.cmd("DELETE " + log)

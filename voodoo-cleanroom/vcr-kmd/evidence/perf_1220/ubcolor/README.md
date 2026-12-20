@@ -1,7 +1,9 @@
 # ICD candidate 0.1.103-ubcolor1: `RETROGL_UBCOLOR` (clean-room lane, 2026-12-20)
 
-**Status: built and host-tested. The `.124` A-B round (`run_ubcolor.sh`) is to run after the
-`../after_h8.sh` chain. No result yet: nothing below is measured on silicon.**
+**Status: measured on `.124` 2026-12-20 08:44-09:10 (cfg 5, the boot the TRILIST gate left).
+`RETROGL_UBCOLOR` is +2.8 % in Quake III and +2.9 % in RtCW at 1024x768x16, +4.7 % in RtCW at
+640x480, with the same pixels. With `RETROGL_STRIPS=2` added it is +4.0 % and +6.9 %. Both stay
+switches until a gate across the ICD's other titles has run (see Results).**
 
 ## What it changes
 
@@ -93,4 +95,82 @@ After the cells:
 
 ## Results
 
-(none yet)
+`round_ubcolor.log` and `round_ubcolor/round.json` hold every cell. Medians where an arm has more
+than one run. **The 16 bpp arms are the reliable ones**: the 640x480 and 32 bpp pairs ran once
+each, and in each of them the reference cell came first after a mode or title switch.
+
+**Quake III, 1024x768x16** (`demo four`):
+
+| arm | runs (fps) | median | vs off |
+|---|---|---|---|
+| off | 152.2, 152.7 | 152.45 | |
+| `RETROGL_UBCOLOR=1` | 156.6, 156.9 | 156.75 | **+2.8 %** |
+| `RETROGL_STRIPS=2` | 154.2, 154.3 | 154.25 | +1.2 % |
+| both | 158.5 | 158.5 | **+4.0 %** |
+
+**RtCW, 1024x768x16** (bilinear, compressed textures):
+
+| arm | runs (fps) | median | vs off |
+|---|---|---|---|
+| off | 97.4, 100.9, 100.8, 100.8 | 100.8 | |
+| `RETROGL_UBCOLOR=1` | 103.7, 103.7, 104.0 | 103.7 | **+2.9 %** |
+| `RETROGL_STRIPS=2` | 96.7, 103.1, 103.2 | 103.1 | +2.3 % |
+| both | 107.8, 108.1, 101.8 | 107.8 | **+6.9 %** |
+
+- **Three low readings**, one each in the off, strips and both arms, none in the UBCOLOR arm:
+  - `c_ref` 97.4 and `c_s2` 96.7 are in the first triad after the warm-up;
+  - `c_s2ub_log` 101.8 is the last cell, after the 32 bpp Quake III pair.
+- Without them every arm's spread is 0.1-0.3 fps. The medians count them, and so does the
+  plain mean: off 99.98, UBCOLOR 103.80 (+3.8 %).
+
+**Single pairs:**
+
+| cell | off | `RETROGL_UBCOLOR=1` | `RETROGL_STRIPS=2` |
+|---|---|---|---|
+| RtCW 640x480x16 | 104.2 | 109.1 (+4.7 %) | 109.0 (+4.6 %) |
+| RtCW 1024x768x32 | 65.1 | 66.7 (+2.5 %) | |
+| Quake III 1024x768x32 | 121.8 | 122.2 (+0.3 %) | |
+
+Quake III at 32 bpp is fill-bound, so a CPU saving shows least there. The gains sit at the 3-4 %
+ceiling the profile gave (see "Why it might pay"), which is CPU time.
+
+**What the switches did** (`retrogl_c_ub_log.log`, the last RtCW cell, both on):
+
+- `ubcolor totals:` 59,423 draws left their `GL_UNSIGNED_BYTE` colours as bytes. None of them had
+  the floats made, so all 59,423 went to the emit as bytes.
+- `strip totals:` 3,615,440 of 3,843,080 listed triangles (94.1 %) went to Glide in 1,422,580
+  strips, 2.5 triangles a strip on average. The rest went in 132,300 list calls.
+
+**Pictures** (`framecmp.txt`, `shots/`; Quake III `demo four` frozen at frame 300, no HUD, two
+`fbshot --clut` captures a label; rows that differ between a label's own two captures are left
+out as flip races, `../trilist/framecmp.py`):
+
+| pair | rows compared | pixels that differ |
+|---|---|---|
+| off / `RETROGL_UBCOLOR=1`, 32 bpp | 750 | **0** |
+| off / `RETROGL_UBCOLOR=1`, 16 bpp | 739 | **0** |
+| off / `RETROGL_STRIPS=2`, 32 bpp | 739 | 7, each 2 LSB in one or two channels |
+
+- **UBCOLOR writes the same picture.** That is what the native test proves for all 256 bytes, now
+  seen on the monitor's output.
+- **Strips of 2 move seven pixels by one step.** A strip hands the triangle setup a rotation of
+  each triangle, and the setup can round a gradient differently. `../strips/` found the same: 3
+  pixels at 32 bpp. Measured with a small script over the same captures:
+
+      (621,78) G 18->16   (606,114) B 14->12   (780,153) B 82->80   (885,160) B 50->52
+      (805,165) G,B +2    (812,167) G 138->140 (819,212) R,B +2
+
+**Restore:** the script put 0.1.100 (`aa5b20e2`) back as the system ICD and as Quake III's
+`retrogl.dll`, and read both back.
+
+## What next
+
+- **UBCOLOR is a keep.** It is the same picture for 3-5 % of a CPU-bound frame.
+- **Strips of 2 is a smaller keep** (+1-2 % alone at 1024x768). Its seven pixels a frame are setup
+  rounding and are not visible.
+- **Neither is on by default yet.** Making either the ICD's default needs a gate over the titles
+  that reach this ICD but were not in this round:
+  - Quake II, which draws in immediate mode, so the deferral should never fire;
+  - DOOM 3, which the accept check refuses;
+  - CS 1.6, Jedi Knight II and Academy, SoF2 and Serious Sam TSE.
+  The gate reads each title's `ubcolor totals:` line, its speed and its picture, off against on.

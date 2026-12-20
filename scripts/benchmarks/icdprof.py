@@ -45,6 +45,8 @@ sys.path.insert(0, str(HERE.parents[1]))
 _HDR = re.compile(r"samples=(\d+)\s+idle=(\d+)\s+dropped=(\d+)")
 _HDR_FRAME = re.compile(r"frame_ms=(\d+)\s+frames_kept=(\d+)\s+frames_long=(\d+)")
 _HDR_V2 = re.compile(r"v16=(\d+)\s+swaps=(\d+)\s+ms=(\d+)")
+# FX_V2_PROF_SKIP (voodoo2-g3, 2026-12-20): ticks the swap gate passed before that many swaps
+_HDR_V2SKIP = re.compile(r"skip=(\d+)\s+skipped=(\d+)")
 
 
 def parse_profile(text):
@@ -63,6 +65,9 @@ def parse_profile(text):
                 v = _HDR_V2.search(line)
                 if v:
                     hdr.update(v16=int(v.group(1)), swaps=int(v.group(2)), ms=int(v.group(3)))
+                k = _HDR_V2SKIP.search(line)
+                if k:
+                    hdr.update(skip=int(k.group(1)), skipped=int(k.group(2)))
             continue
         parts = line.split(None, 3)
         if len(parts) < 4:
