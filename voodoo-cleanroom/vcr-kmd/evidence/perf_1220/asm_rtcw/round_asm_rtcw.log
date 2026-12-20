@@ -1,0 +1,43 @@
+[10:11:02] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 18 timed cell(s), shots none
+[10:11:02]   the box is already held by deployhold.py (voidsstr) until 2026-12-20 11:41:02 (not this round's hold)
+[10:11:02] safe-reboot ...
+[10:13:20]   agent back; settling 150 s
+[10:15:50]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[10:16:47]   [1/18] c_warm         rtcw:retrogl    1024x768x16  91.4 fps
+[10:17:48]   [2/18] c_C            rtcw:retrogl    1024x768x16  97.5 fps
+[10:18:36]   [3/18] c_asm          rtcw:allours    1024x768x16  101.8 fps
+[10:19:23]   [4/18] c_C_b          rtcw:retrogl    1024x768x16  93.8 fps
+[10:20:12]   [5/18] c_asm_b        rtcw:allours    1024x768x16  99.8 fps
+[10:20:57]   [6/18] c_C_c          rtcw:retrogl    1024x768x16  99.4 fps
+[10:21:43]   [7/18] c_asm_c        rtcw:allours    1024x768x16  101.3 fps
+[10:22:28]   [8/18] c640_C         rtcw:retrogl    640x480x16  104.5 fps
+[10:23:14]   [9/18] c640_asm       rtcw:allours    640x480x16  106.3 fps
+[10:24:13]   [10/18] c32_C          rtcw:retrogl    1024x768x32  65.9 fps
+[10:25:19]   [11/18] c32_asm        rtcw:allours    1024x768x32  67.6 fps
+[10:26:07]   [12/18] c_C_prof       rtcw:retrogl    1024x768x16  99.2 fps
+[10:26:52]   [13/18] c_asm_prof     rtcw:allours    1024x768x16  100.3 fps
+[10:27:35]   [14/18] q3_warm        quake3:retrogl  1024x768x16  153.1 fps
+[10:28:10]   [15/18] q3_C           quake3:retrogl  1024x768x16  153.3 fps
+[10:28:45]   [16/18] q3_asm         quake3:allours  1024x768x16  155.0 fps
+[10:29:20]   [17/18] q3_C_b         quake3:retrogl  1024x768x16  153.4 fps
+[10:29:54]   [18/18] q3_asm_b       quake3:allours  1024x768x16  155.1 fps
+[10:29:55]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 409795 bytes
+[10:29:55] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/asm_rtcw/round_asm_rtcw/round.json
+[10:29:55]   c_warm         1024x768x16  91.4
+[10:29:55]   c_C            1024x768x16  97.5
+[10:29:55]   c_asm          1024x768x16  101.8
+[10:29:55]   c_C_b          1024x768x16  93.8
+[10:29:55]   c_asm_b        1024x768x16  99.8
+[10:29:55]   c_C_c          1024x768x16  99.4
+[10:29:55]   c_asm_c        1024x768x16  101.3
+[10:29:55]   c640_C         640x480x16  104.5
+[10:29:55]   c640_asm       640x480x16  106.3
+[10:29:55]   c32_C          1024x768x32  65.9
+[10:29:55]   c32_asm        1024x768x32  67.6
+[10:29:55]   c_C_prof       1024x768x16  99.2
+[10:29:55]   c_asm_prof     1024x768x16  100.3
+[10:29:55]   q3_warm        1024x768x16  153.1
+[10:29:55]   q3_C           1024x768x16  153.3
+[10:29:55]   q3_asm         1024x768x16  155.0
+[10:29:55]   q3_C_b         1024x768x16  153.4
+[10:29:55]   q3_asm_b       1024x768x16  155.1

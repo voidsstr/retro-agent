@@ -1,2 +1,5 @@
 build/
 out/
+# v2run.py keeps a game-local Glide it finds on the box as <name>.original in the run
+# folder (to put it back). That can be 3dfx's own DLL, and this repo is public.
+voodoo2/results/**/*.original

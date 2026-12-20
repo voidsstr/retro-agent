@@ -1,0 +1,8 @@
+start cfg 7 09:50:27
+held 192.168.1.124 until 2026-12-20 11:20:28
+[09:59:05]   [1/4] tse_warm       serioussam2:opengl-speed 1024x768x32  18.4 fps
+[10:02:47]   [2/4] tse_speed_32   serioussam2:opengl-speed 1024x768x32  18.8 fps
+[10:06:31]   [3/4] tse_own_32     serioussam2     1024x768x32  16.7 fps
+[10:10:17]   [4/4] tse_speed_16   serioussam2:opengl-speed 1024x768x16  30.8 fps
+done cfg 7 10:10:18
+released

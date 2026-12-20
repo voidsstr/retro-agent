@@ -31,6 +31,7 @@ Which game reaches which Glide on `.243`:
 |---|---|
 | `glide2x_v2.dll` | Glide 2, 3dfx's x86 asm triangle setup (`USE_X86=1`) — the one to deploy |
 | `glide2x_v2_c.dll` | Glide 2, C triangle setup — the A/B control |
+| `glide2x_v2_tc.dll`, `_tcn`, `_tcs` | Glide 2 asm with the vertex continuation (`V2_TRICONT=1`, `3`, `2`; below) — candidates, not deployed |
 | `glide3x_v2.dll` | Glide 3 (`USE_X86=1`, `FXGASM_CROSS=1`) |
 | `*.full` | the same DLLs with symbols |
 | `BUILD.txt` | commit, flags, md5s, the audits |
@@ -343,6 +344,102 @@ Glide. The totals differ because each snapshot catches a different stretch of
 the FIFO. Results: `results/20261219-130127_vm-g3-stock-snap`,
 `results/20261219-135202_vm-g3-ours-snap`, `results/20261219-150102_vm-g3-ct-snap`.
 
+## Fewer FIFO words per triangle: the vertex continuation (2026-12-20, opt-in)
+
+Glide 2 sends every `grDrawTriangle` as a three-vertex packet 3. The setup unit keeps the last
+triangle's three vertices in slots s0 s1 s2. A one-vertex packet with a draw command makes
+(s0 s2 c) in fan mode and (s1 s2 c) in strip mode. So when a and b are two of those vertices,
+sending only c draws the same triangle. 3dfx's MiniGL hands every polygon to Glide 2 as
+separate triangles, a fan of them for a GL polygon. Fork `voodoo2-g3` `7ab0eb3`.
+
+**What it could save.** The measurement build (`V2_FANSTAT=1`: `grDrawTriangle` in C counts
+and the asm procs draw; never deploy it) ran Quake II demo1 under MiniGL in the VM. 1,659,480
+triangles were drawn, and 864,174 of them could continue the one before. Continuing them would
+cut the triangle words in the FIFO from 39,126,417 to 25,971,411 (**-33.6 %**).
+`results/20261220-100924_vm-fanstat`, `-101536_vm-fanstat-patterns`.
+- **The compare must be by value.** In 724,133 calls a vertex pointer matched one in a slot
+  while its values did not, because MiniGL reuses one small vertex array.
+- **Four patterns cover 98.7 % of the continuations,** with c always the new vertex:
+
+| pattern | triangles |
+|---|---|
+| fan, (a b) = (s0 s2) | 625,132 |
+| strip, (a b) = (s2 s1) | 128,427 |
+| strip, (a b) = (s1 s2) | 94,928 |
+| fan, (a b) = (s2 s0) | 4,561 |
+
+**How it works** (`xdraw2.inc`, the default x86 path, all six triangle procs):
+- Each vertex the setup unit is sent leaves a record of what it got: x, y, the raw colour
+  floats, and every data-list word.
+- At the start of a triangle, a and b are compared with the slots' records, word for word.
+- A match sends a one-vertex `DDDDDD` packet with the fan or strip bit, then rotates the
+  slot-to-record map the way the setup unit shifts its slots.
+- Every other packet-3 sender clears the records with `V2TC_FORGET()` (fxglide.h). So do a
+  data-list rebuild, a clear, a swap, a window open or close, and a shutdown. The C senders are
+  points, lines, AA and polygons, all through `TRI_*_BEGIN`. A board switch needs nothing,
+  because the asm continues only for the gc whose triangle it recorded.
+
+**Pictures (86Box, eight frames from the LFB, demo swaps 150-800):**
+
+| build | frames against plain asm |
+|---|---|
+| plain asm, run again (twice) | identical; one run had a 6x6 block at swap 150 that a third run did not |
+| `_tc` (=1, the game's own vertex order) | 123 pixels differ, each by 1 LSB of 565 (at most 0.022 % of a frame) |
+| `_tcs` (=2, plus the two a/b-swapped patterns) | the same 123 pixels as `_tc`, and identical to `_tc` |
+| `_tcn` (=3, `_tc` but never across a y tie) | **identical: 0 pixels** |
+
+- **86Box does not shift its slots.** It replaces the oldest slot (strip) or the second oldest
+  (fan). `vid_voodoo_reg.c` says *"I'm not sure this is the vertex selection algorithm actually
+  used in the 3dfx chips"*. So a continued triangle reaches its setup with the right three
+  vertices in another order.
+- **Its setup sorts by y with strict compares,** so on a y tie it keeps that order and rounds
+  from another reference vertex. A HUD quad's second triangle always has a tie.
+- **`_tcn` refuses exactly those triangles, and its frames are plain asm's, every pixel.** So
+  every continued triangle was the right one, and the 123 pixels are 86Box's tie order, not
+  wrong geometry.
+- How the real setup unit orders its slots is not known. `.243` answers it with `FX_V2_SHOT`
+  (plan `tc1220`).
+
+**Speed in the VM** (three interleaved rounds, fps): stock 2.56 34.7 / 33.4 / 33.6, plain asm
+33.5 / 33.7 / 33.7, `_tc` 33.0 / 32.0 / 33.6, `_tcs` 32.6 / 32.8 / 34.5
+(`results/20261220-10*_vm-tc-time-*`). That is no gain: `_tc` trails by about 2 %, inside a noise
+band that moved stock 4 % between rounds. 86Box charges a sequential PCI write little, so the
+VM sees the extra compares (about 25 instructions a vertex) and not the bus saving. **On
+`.243` it is unmeasured.** `plans/tc1220.json` interleaves stock, plain asm, `_tc` and `_tcn`
+three times, and photographs `_tc`, `_tcn` and `_tcs` against plain asm. Until it runs, the
+default build stays plain asm.
+
+**The chip never culls a continued triangle, and that is required, not incidental.** With
+culling on, Glide's own header asks the setup unit to cull with strip ping-pong correction
+on. The setup unit then flips its cull sign by position in the strip: 86Box toggles
+`cull_pingpong` after every triangle, in fan mode too, and MAME's model flips on strip
+parity. Either would cull a continued triangle that Glide's software test had accepted.
+Our build has `GLIDE_TRI_CULLING=1`: independent triangles are culled in software before
+`.__triBegin`, and `_grUpdateTriPacketHdr` takes the cull bit out of `triPacketHdr`. The
+continuation header is made from `triPacketHdr`, so it never asks the chip to cull. That
+also makes the reversed winding of `_tcs`'s swapped patterns harmless. The VM's demo1
+cannot have exercised culling: 3dfx's MiniGL imports `grCullMode`, but under 86Box's
+model the 94,928 strip continuations would have been culled with the hardware bit on,
+and the frames show no hole.
+
+`tests/python/test_voodoo2_tricont.py` holds all of this:
+- the header bits, read from `cvgdefs.h`;
+- the slot rotations, read from the asm and run against the setup unit's shift model;
+- the asm's match code run both ways at every branch: a fan or strip needs a and b
+  compared in full;
+- the forgets in every C sender and state change;
+- the culling bit;
+- `RET` in the source and `c3` in the built DLL.
+
+Eleven deliberate breaks of the fork each fail it.
+
+Two traps from writing it:
+- **xos.inc's `ret` is a macro.** Inside a proc it expands to the proc's `RET 12`, so a local
+  subroutine must end in a literal `RET`. The first build would have popped the caller's
+  arguments on every compare. The disassembly showed it before anything ran.
+- **The C variant compiles no dispatch block.** The `V2TC_FORGET()` macro must live outside
+  `GLIDE_DISPATCH_SETUP`, or the C build fails to link.
+
 ## Results on `.243` (`results/q2.csv`)
 
 Quake II 3.20, 3dfx MiniGL, timedemo, 640x480x16:
@@ -386,6 +483,10 @@ emulator's fps, useful only against the other arm in the same table.
 | 3dfxvgl | ours before the packed-colour fix | stopped at the first triangle |
 | 3dfxvgl | ours with the fix (`be6b321`) | 33.1 / 33.1 / 33.3 (32.1 with frame captures, not a timing) |
 | 3dfxvgl | ours with COMMAND_TRANSPORT (`26547be`) | 35.8 / 35.7 / 34.9 / 35.1 |
+| MiniGL | stock 3dfx glide2x (2026-12-20, interleaved with the next three) | 34.7 / 33.4 / 33.6 |
+| MiniGL | ours, plain asm (`7ab0eb3`) | 33.5 / 33.7 / 33.7 |
+| MiniGL | ours, vertex continuation `_tc` | 33.0 / 32.0 / 33.6 |
+| MiniGL | ours, vertex continuation `_tcs` | 32.6 / 32.8 / 34.5 |
 
 ## Image quality — what is and is not proven
 

@@ -6,10 +6,17 @@
 #
 #   bash voodoo-cleanroom/voodoo2/build-v2.sh            # asm + C variants
 #   GLIDE_V2_TREE=/path/to/clone bash ...                # another checkout
+#   V2_FANSTAT=1 V2_OUT=<dir> bash ...                    # measurement build (make reads it
+#                                                        # from the environment; gdraw.c)
 #
 # Output: voodoo-cleanroom/voodoo2/out/
 #   glide2x_v2.dll      Glide 2, 3dfx's x86 asm triangle setup (USE_X86=1)
 #   glide2x_v2_c.dll    Glide 2, C triangle setup (the A/B control)
+#   glide2x_v2_tc.dll   Glide 2, asm + vertex continuation: a triangle sharing two
+#                       vertices (by value) with the last is sent as one vertex
+#   glide2x_v2_tcs.dll  ... and also when the game swapped those two (A/B only)
+#   glide2x_v2_tcn.dll  tc, but never across a y tie: frame-identical to plain asm
+#                       in 86Box, whose setup rounds by slot order on a tie
 #   glide3x_v2.dll      Glide 3, asm triangle setup
 #   *.full              the same DLLs unstripped (the audit reads their symbols)
 #   BUILD.txt           commit, flags, md5s, the CPU-instruction audit
@@ -105,8 +112,11 @@ ship(){ # <built dll> <out name>
   SOURCE_DATE_EPOCH=0 ${CROSS}strip --strip-all -o "$OUT/$2" "$OUT/$2.full"
 }
 
-g2(){ # <variant: asm|c> <out name>
+g2(){ # <variant: asm|asmtc|asmtcs|asmtcn|c> <out name>
   local extra=() ; [ "$1" = asm ] && extra=(USE_X86=1)
+  [ "$1" = asmtc ] && extra=(USE_X86=1 V2_TRICONT=1)   # + vertex continuation (xdraw2.inc)
+  [ "$1" = asmtcs ] && extra=(USE_X86=1 V2_TRICONT=2)  # + the a/b-swapped patterns
+  [ "$1" = asmtcn ] && extra=(USE_X86=1 V2_TRICONT=3)  # ... but never across a y tie
   local A=(CROSS=$CROSS FX_GLIDE_HW=cvg FXGASM_CROSS=1 "${extra[@]}" "CPU=$CPUFLAGS" "LDFLAGS=$LDF" "LDLIBS=$LIBS" 'DLLTOOL_FLAGS=--as-flags=--32 -m i386')
   make -C "$TREE/glide2x" -f Makefile.mingw "${A[@]}" clean >/dev/null 2>&1 || true
   make -C "$TREE/glide2x" -f Makefile.mingw "${A[@]}" > "$OUT/build-$2.log" 2>&1 || { tail -30 "$OUT/build-$2.log"; exit 1; }
@@ -128,6 +138,9 @@ g3(){ # glide3x cvg, asm triangle setup (the same P5 fixes, FXGASM_CROSS offsets
 
 rm -f "$OUT"/*.dll "$OUT"/*.full "$OUT"/*.audit
 g2 c   glide2x_v2_c.dll
+g2 asmtc glide2x_v2_tc.dll
+g2 asmtcs glide2x_v2_tcs.dll
+g2 asmtcn glide2x_v2_tcn.dll
 g2 asm glide2x_v2.dll
 g3
 
@@ -135,6 +148,7 @@ g3
   echo "voodoo2 lane build $(date -u +%FT%TZ)"
   echo "tree: $TREE @ $(git -C "$TREE" rev-parse --short HEAD) ($(git -C "$TREE" rev-parse --abbrev-ref HEAD))$(git -C "$TREE" diff --quiet || echo ' +uncommitted')"
   echo "cpu flags: $CPUFLAGS"
+  [ -n "${V2_FANSTAT:-}" ] && echo "V2_FANSTAT=$V2_FANSTAT: a MEASUREMENT build (glide2x_v2.dll counts vertex continuations) - never ship it"
   for f in "$OUT"/*.dll; do echo "$(md5sum "$f" | cut -c1-32)  $(stat -c %s "$f")  $(basename "$f")"; done
   echo "3dfx art signatures found: none (art-signatures.txt)"
   echo "audit (allowed functions only):"; for a in "$OUT"/*.audit; do echo "  $(basename "$a"):"; sed 's/^/    /' "$a"; done

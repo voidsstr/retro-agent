@@ -1,0 +1,212 @@
+{
+ "name": "tc1220",
+ "why": "vertex continuation on the real Voodoo 2 (fork voodoo2-g3 7ab0eb3): MiniGL, Quake II 3.20 demo1 640x480x16, 22 kHz like the staged launcher. Arms interleaved x3: s = 3dfx's 3.02.02 Glide 2.56, o = our plain asm 12edd323, t = continuation 5f1df6c4 (V2_TRICONT=1), n = continuation without y ties 24b195bb (=3). Shots of o t n and x (=2, the a/b-swapped patterns, bdb11829) at the VM's swaps: in 86Box t and x differ from o by 123 pixels at 1 LSB (its setup's slot order on a y tie) and n matches o exactly (results/20261220-10*_vm-tc-shots-*). The VM timed t 2 % under o, inside its noise: 86Box charges little for a sequential PCI write, so this plan is the measurement.",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x",
+  "--cvar",
+  "s_khz=22"
+ ],
+ "cells": [
+  {
+   "label": "w_s",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock"
+   ]
+  },
+  {
+   "label": "s_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock"
+   ]
+  },
+  {
+   "label": "o_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll"
+   ]
+  },
+  {
+   "label": "t_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2_tc.dll"
+   ]
+  },
+  {
+   "label": "n_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2_tcn.dll"
+   ]
+  },
+  {
+   "label": "s_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock"
+   ]
+  },
+  {
+   "label": "o_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll"
+   ]
+  },
+  {
+   "label": "t_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2_tc.dll"
+   ]
+  },
+  {
+   "label": "n_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2_tcn.dll"
+   ]
+  },
+  {
+   "label": "s_c",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock"
+   ]
+  },
+  {
+   "label": "o_c",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll"
+   ]
+  },
+  {
+   "label": "t_c",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2_tc.dll"
+   ]
+  },
+  {
+   "label": "n_c",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2_tcn.dll"
+   ]
+  },
+  {
+   "label": "o_shot",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--shots",
+    "150,250,350,450,550,650,750,800"
+   ]
+  },
+  {
+   "label": "t_shot",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2_tc.dll",
+    "--shots",
+    "150,250,350,450,550,650,750,800"
+   ]
+  },
+  {
+   "label": "n_shot",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2_tcn.dll",
+    "--shots",
+    "150,250,350,450,550,650,750,800"
+   ]
+  },
+  {
+   "label": "x_shot",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2_tcs.dll",
+    "--shots",
+    "150,250,350,450,550,650,750,800"
+   ]
+  }
+ ]
+}

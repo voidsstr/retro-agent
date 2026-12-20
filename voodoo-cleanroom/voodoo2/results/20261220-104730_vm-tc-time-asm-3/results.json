@@ -1,0 +1,160 @@
+{
+  "label": "vm-tc-time-asm-3",
+  "host": "127.0.0.1",
+  "port": 19930,
+  "when": "20261220-104730",
+  "game_dir": "C:\\Games\\Quake2Win9x",
+  "gl_driver": "3dfxgl",
+  "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 12edd32460b9505fce00a6d9530857b4"
+  },
+  "demo": "demo1",
+  "mode": "640x480",
+  "env": {},
+  "cvars": {},
+  "shots": "",
+  "hwprofile": {
+    "profile_hash": "a8c6fcedee0c8076",
+    "profile_version": 1,
+    "hostname": "W98BUILD",
+    "agent_version": "1.106.2",
+    "reported_at": "2026-12-20 10:47:27",
+    "cpu": {
+      "vendor": "GenuineIntel",
+      "brand": "",
+      "family": 5,
+      "model": 2,
+      "stepping": 12,
+      "mhz": 165,
+      "mhz_source": "tsc",
+      "count": 1,
+      "feature_bits": 1,
+      "features": [
+        "fpu"
+      ]
+    },
+    "ram_mb": 63,
+    "gpu": {
+      "name": "Cirrus Logic 5436 PCI",
+      "pci_ven": "0x1013",
+      "pci_dev": "0x00AC",
+      "hardware_id": "PCI\\VEN_1013&DEV_00AC&SUBSYS_00000000&REV_00\\BUS_00&DEV_0C&FUNC_00",
+      "vram_mb": 0,
+      "driver_version": "",
+      "driver_date": " 4-23-1999",
+      "feature_level": "none",
+      "feature_level_num": 0,
+      "source": "EnumDisplayDevices(active)"
+    },
+    "os": {
+      "product": "Windows 98",
+      "version": "4.10.2222",
+      "service_pack": " A ",
+      "level": "win9x",
+      "level_num": 1
+    },
+    "host_policy": {
+      "modern": false,
+      "managed": true,
+      "games_only": false
+    },
+    "directx": {
+      "version": "4.07.00.0700",
+      "major": 7
+    },
+    "capabilities": {
+      "disc_mount": false,
+      "disc_mount_evidence": "",
+      "glide": true,
+      "glide_evidence": "PCI\\VEN_121A&DEV_0002&SUBSYS_00000000&REV_02\\BUS_00&DEV_0A&FUNC_00",
+      "bits": 2
+    },
+    "display": {
+      "width": 640,
+      "height": 480,
+      "bpp": 8,
+      "panel_w": 640,
+      "panel_h": 480,
+      "panel_source": "registry",
+      "edid_w": 0,
+      "edid_h": 0,
+      "panel_hz": 0,
+      "panel_digital": 0,
+      "panel_name": ""
+    },
+    "disk": [
+      {
+        "root": "C:\\",
+        "free_mb": 294,
+        "total_mb": 8047
+      }
+    ],
+    "video_cards": [
+      {
+        "instance": "0000",
+        "name": "S3 Trio32/64 PCI (732/764)",
+        "pci_ven": "0x5333",
+        "pci_dev": "0x8811",
+        "hardware_id": "PCI\\VEN_5333&DEV_8811",
+        "driver_version": "",
+        "driver_date": " 4-23-1999",
+        "attached_to_desktop": false
+      },
+      {
+        "instance": "0001",
+        "name": "Cirrus Logic 5436 PCI",
+        "pci_ven": "0x1013",
+        "pci_dev": "0x00AC",
+        "hardware_id": "PCI\\VEN_1013&DEV_00AC",
+        "driver_version": "",
+        "driver_date": " 4-23-1999",
+        "attached_to_desktop": true
+      }
+    ],
+    "accelerators": [
+      {
+        "device_key": "VEN_121A&DEV_0002&SUBSYS_00000000&REV_02",
+        "pci_ven": "0x121A",
+        "pci_dev": "0x0002",
+        "description": "Voodoo2 3D Accelerator",
+        "count": 1
+      }
+    ],
+    "network": {
+      "interfaces": [
+        {
+          "description": "Realtek RTL8029(AS) Ethernet Adapt",
+          "mac": "00-E0-4C-CB-94-22",
+          "ipv4": [
+            "10.0.2.15"
+          ]
+        }
+      ],
+      "source": "GetAdaptersInfo"
+    },
+    "ipx": {
+      "state": "active",
+      "mechanism": "win98se_template",
+      "winsock": true,
+      "installed": true,
+      "net": "00000000",
+      "node": "00e04ccb9422",
+      "frame": "802.2"
+    }
+  },
+  "nextserver": "quit",
+  "vm_frames": [],
+  "renderer": "3Dfx Interactive Voodoo(tm)",
+  "mode_ran": "640x480",
+  "wall_s": 56.2,
+  "frames": 688,
+  "seconds": 20.4,
+  "fps": 33.7,
+  "trace_lines": 249,
+  "wedged": [],
+  "shots_got": [],
+  "unverified": [],
+  "game_local_after": {
+    "glide2x.dll": null
+  }
+}

@@ -1,1 +1,7 @@
 waiting for after_chain2.sh (pid 761089) 07:44:50
+chain2 ended 10:10:32
+stage quake: every check passed -> /home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/voodoo-cleanroom/vcr-kmd/evidence/perf_1220/asmquake/ab_quake/ab_report.txt
+tse cfg 7 rc=0 10:10:18
+chain2 done 10:10:18
+asm rtcw rc=0 10:29:55
+chain3 done 10:29:55

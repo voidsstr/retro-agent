@@ -1,0 +1,39 @@
+[10:30:29] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 16 timed cell(s), shots none
+[10:30:29]   the box is already held by deployhold.py (voidsstr) until 2026-12-20 12:00:29 (not this round's hold)
+[10:30:29] safe-reboot ...
+[10:32:54]   agent back; settling 150 s
+[10:35:24]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[10:36:27]   [1/16] r_warm         rtcw:allours    1024x768x16  100.8 fps
+[10:37:18]   [2/16] r_off_a        rtcw:allours    1024x768x16  93.2 fps
+[10:38:06]   [3/16] r_on_a         rtcw:allours    1024x768x16  95.1 fps
+[10:38:54]   [4/16] r_off_b        rtcw:allours    1024x768x16  99.8 fps
+[10:39:41]   [5/16] r_on_b         rtcw:allours    1024x768x16  98.7 fps
+[10:40:27]   [6/16] r_off_c        rtcw:allours    1024x768x16  99.4 fps
+[10:41:13]   [7/16] r_on_c         rtcw:allours    1024x768x16  101.7 fps
+[10:41:58]   [8/16] r640_off       rtcw:allours    640x480x16  105.4 fps
+[10:42:44]   [9/16] r640_on        rtcw:allours    640x480x16  105.6 fps
+[10:43:29]   [10/16] r_off_prof     rtcw:allours    1024x768x16  99.2 fps
+[10:44:14]   [11/16] r_on_prof      rtcw:allours    1024x768x16  100.6 fps
+[10:44:57]   [12/16] q_warm         quake3:allours  1024x768x16  153.5 fps
+[10:45:33]   [13/16] q_off_a        quake3:allours  1024x768x16  152.6 fps
+[10:46:08]   [14/16] q_on_a         quake3:allours  1024x768x16  153.8 fps
+[10:46:43]   [15/16] q_off_b        quake3:allours  1024x768x16  152.5 fps
+[10:47:18]   [16/16] q_on_b         quake3:allours  1024x768x16  153.8 fps
+[10:47:18]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 362376 bytes
+[10:47:18] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/tlsfast/round_cand/round.json
+[10:47:18]   r_warm         1024x768x16  100.8
+[10:47:18]   r_off_a        1024x768x16  93.2
+[10:47:18]   r_on_a         1024x768x16  95.1
+[10:47:18]   r_off_b        1024x768x16  99.8
+[10:47:18]   r_on_b         1024x768x16  98.7
+[10:47:18]   r_off_c        1024x768x16  99.4
+[10:47:18]   r_on_c         1024x768x16  101.7
+[10:47:18]   r640_off       640x480x16  105.4
+[10:47:18]   r640_on        640x480x16  105.6
+[10:47:18]   r_off_prof     1024x768x16  99.2
+[10:47:18]   r_on_prof      1024x768x16  100.6
+[10:47:18]   q_warm         1024x768x16  153.5
+[10:47:18]   q_off_a        1024x768x16  152.6
+[10:47:18]   q_on_a         1024x768x16  153.8
+[10:47:18]   q_off_b        1024x768x16  152.5
+[10:47:18]   q_on_b         1024x768x16  153.8

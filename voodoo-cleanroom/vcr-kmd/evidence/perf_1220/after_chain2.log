@@ -10,3 +10,5 @@ shot quake3_640x480x32_cfg5_4chip-noaa.png: identical - 0 pixel(s) differ
 ROUNDING: shot quake2_640x480x32_cfg5_4chip-noaa.png: 18 pixel(s) differ in (571, 142, 585, 149), max delta 1 LSB (0.0059 % of the frame) - within asm-rounding (<= 1 LSB in every channel, <= 153 px = 0.05 % of 640x480): not a finding
 RESULT: OK - 1 matched frame(s) differ only by rounding (asm-rounding; ROUNDING above)
 stage quake: every check passed -> /home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/voodoo-cleanroom/vcr-kmd/evidence/perf_1220/asmquake/ab_quake/ab_report.txt
+tse cfg 7 rc=0 10:10:18
+chain2 done 10:10:18

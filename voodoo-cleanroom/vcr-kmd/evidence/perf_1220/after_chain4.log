@@ -1,1 +1,7 @@
 waiting for after_chain3.sh (pid 770144) 08:13:37
+chain3 ended 10:29:59
+chain2 done 10:10:18
+asm rtcw rc=0 10:29:55
+chain3 done 10:29:55
+tlsfast rc=0 10:52:08
+chain4 done 10:52:08

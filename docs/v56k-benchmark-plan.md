@@ -218,6 +218,33 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-20 11:20) - chains 2-4 done (TSE preset, asm RtCW, TLSFAST); the UBCOLOR gate is running; `.243` still dark
+
+- **`.124` now:** ICD 0.1.100 `aa5b20e2`, Glide 094 C `d2c099dc`, g2on3 `2902ff25`, vcr-kmd, as
+  before. Chain 5 (`after_chain5.sh` -> `ubcolor/gate/run_ubgate.sh`) has held it since 10:52
+  (deployhold until 15:52). It runs the UBCOLOR gate (Quake II, DOOM 3, CS 1.6, TSE), then TRILIST
+  part 2 in CS 1.6.
+- **H10 (b) answered, TSE at the Speed preset (`perf_1220/tse_speed/README.md`):** the preset is
+  worth +14.5 % without AA and +12.6 % at 4x AA, and it is not the gap. Like for like (DGv's demo
+  and preset) we read 49.1 against DGv's 104 and 18.8 against 34. `.124`'s Athlon XP 2400+ is
+  close to DGv's Barton 3000+, and 16 bpp is only +11 % over 32 bpp, so the no-AA deficit is on the
+  CPU side. A TSE frame profile is the next TSE cell.
+- **asm (3DNow!) triangle setup in RtCW (`perf_1220/asm_rtcw/README.md`):** +4.2 % at
+  1024x768x16 (101.0 against 96.9), +1.7 % at 640x480, +2.6 % at 32 bpp; Quake III +1.1 %. The
+  profile does not show the setup's share shrinking. Not the default; the DOOM 3 stage of the asm
+  question is the user's decision.
+- **TLSFAST (`perf_1220/tlsfast/README.md`): keep, folded into the next h5 Glide build.** The
+  `TlsGetValue` calls left the profile (kernel32 83 -> 5 samples). Quake III is +0.8 % in one boot,
+  each arm 0.1 % wide; RtCW is inside its noise. In RtCW the saved time went into the triangle
+  setup, as with the asm setup: the likeliest reading is the setup waiting on the FIFO. No deploy.
+- **UBCOLOR gate, Quake II (10:58-11:02):** off 172.9 / 173.1 / 173.0, `RETROGL_UBCOLOR` 173.0 /
+  173.1 / 173.1, with strips 173.0 / 172.6 / 173.0. All equal, as they must be: the ICD's log counts
+  0 draws with `GL_UNSIGNED_BYTE` colours in Quake II. DOOM 3, CS 1.6 and TSE follow.
+- **Voodoo 2 (`.243`, clean-room lane):** the vertex continuation is built and opt-in (fork
+  `voodoo2-g3` `7ab0eb3`; `voodoo-cleanroom/voodoo2/README.md`). In 86Box every continued
+  triangle was the right one, with no speed gain there. `.243` has been dark since the 02:22
+  reboot; plans `ab1220` and `tc1220` wait for it.
+
 ### Resume point (2026-12-20 08:00) - tris and strips measured; the TRILIST gate is running; four more rounds are queued (TLSFAST added 08:13); `.243` is dark
 
 - **`.124` now:** ICD 0.1.100 `aa5b20e2`, Glide 094 C `d2c099dc`, g2on3 `2902ff25`, vcr-kmd. The

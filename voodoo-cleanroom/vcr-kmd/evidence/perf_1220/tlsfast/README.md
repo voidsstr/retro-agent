@@ -72,6 +72,53 @@ The change cannot alter a pixel: the GC pointer is either exactly right or wrong
 draw into another context. A timedemo that completes with the right frame count shows it was right
 in every frame. No pictures are taken.
 
-## Results
+## Results (2026-12-20 10:31-10:52, `../after_chain4.sh`)
 
-Pending: chain 4 runs after the asm RtCW round (`../asm_rtcw/`).
+Every cell loaded the Glide it was meant to: `926b4a46` in all 16 `cand` cells, `d2c099dc` in all
+6 `ref` cells (md5 read back at load, `run_tlsfast.log`). Every timedemo completed with its full
+frame count (RtCW 421, Quake III 1260).
+
+| cell | `=0` (old lookup) | on | `ref` `d2c099dc` (2nd round, no reboot) |
+|---|---|---|---|
+| RtCW 1024x768x16 | 93.2, 99.8, 99.4 (mean 97.5) | 95.1, 98.7, 101.7 (mean 98.5) | 101.5, 101.7 |
+| RtCW 640x480x16 | 105.4 | 105.6 | 99.6 |
+| Quake III 1024x768x16 | 152.6, 152.5 | 153.8, 153.8 | 153.5 |
+| RtCW, profiled (not a timing) | 99.2 | 100.6 | - |
+
+Warm-ups, not counted: RtCW 100.8 (`cand`) and 96.1 (`ref`); Quake III 153.5 and 153.1.
+
+- **On against `=0`, in one boot:** Quake III **+0.8 %**, with each arm spreading 0.1 %. RtCW
+  +1.1 % on the means, but pair by pair +2.0, -1.1, +2.3 %, so it is inside RtCW's noise.
+- **On against the deployed build:** Quake III +0.2 % (153.8 against 153.5). That is a different
+  round, and two rounds of one boot differ by more than this in RtCW. The `ref` round read
+  101.6 at 1024x768, above both candidate arms, and 99.6 at 640x480, below them. So the
+  cross-round RtCW numbers compare nothing. The true gain over `d2c099dc` lies between
+  the two Quake III readings, +0.2 and +0.8 %. The `=0` path pays one extra test for its
+  `TlsGetValue`, so it is slightly slower than the original.
+
+### Where the time went (RtCW 1024x768x16, frame-gated profile)
+
+| samples | `=0` | on | change |
+|---|---|---|---|
+| all | 4,247 | 4,193 | -54 (-1.3 %) |
+| `kernel32.dll` (the `TlsGetValue` calls) | 83 | 5 | **-78** |
+| triangle setup (`internal_trisetup` and friends) | 380 | 465 | **+85** |
+| `glide3x.dll`, all of it | 701 | 780 | +79 |
+| our ICD | 605 | 527 | -78 |
+| the game | 2,443 | 2,416 | -27 |
+
+**The lookup is gone from the profile, and the time it took went into the triangle setup.** The
+same thing happened with the asm setup in this game (`../asm_rtcw/`). There, a cheaper setup
+did not shrink its own share. The likeliest reading, not proven: in RtCW at 16 bpp the setup
+waits for the command FIFO, so CPU work saved ahead of it turns into waiting inside it. If so,
+the lever in this game is fewer FIFO bytes per triangle (`../strips/`, `../trilist/`,
+`../ubcolor/`), not a cheaper lookup.
+
+### Verdict
+
+**Keep it, as part of the next h5 Glide build, not as a release of its own.** It cannot change a
+pixel. Its tests hold the decision against a model of the TEB, and five mutations of it each fail
+a test. It removes a measured 2 % of a profile, and it is +0.2 to +0.8 % in Quake III. Its asm
+twin `8ab14016` is built and has not run. Fold both into the build that settles the UBCOLOR gate
+(`../ubcolor/gate/`) and the asm question (`../asmquake/`, whose DOOM 3 stage is the user's
+decision). No deploy follows from this round: `.124`'s `system32\glide3x.dll` is still `d2c099dc`.
