@@ -8,31 +8,36 @@ last step; the disassembly showed the status register read ONCE, before the
 loop). After: glide2probe open/60 swaps/close OK, Quake II timedemo 25.2/23.6 fps
 (stock 3dfx 3.02.02: 24.0/23.4).
 
-Reads the fork clone under voodoo-cleanroom/build/retro3dfx-glide-v2
-(gitignored) and SKIPS loudly when it is absent.
+Reads the fork at fork_source_support.V2_PIN, from the gitignored clone under
+voodoo-cleanroom/build/retro3dfx-glide-v2, and SKIPS loudly when there is none.
 """
 import math
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 import pytest
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fork_source_support as fss  # noqa: E402
+
 CR = Path(__file__).resolve().parents[2] / "voodoo-cleanroom"
-MAIN_CR = Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom")
-TREE = next((p / "build/retro3dfx-glide-v2/glide2x/cvg" for p in (CR, MAIN_CR)
-             if (p / "build/retro3dfx-glide-v2/glide2x/cvg").is_dir()), None)
-FORK = TREE.parents[1] if TREE else None          # the fork clone's root
-TREE3 = FORK / "glide3x/cvg" if FORK and (FORK / "glide3x/cvg").is_dir() else None
+# The fork's source AT fss.V2_PIN: the clone's working tree when its HEAD contains the
+# pin, else that commit exported from the clone's object store (fss.v2_fork) - so a
+# clone on an older branch tests the pinned source instead of failing on what it lacks.
+FORK, FORK_GIT, FORK_WHY = fss.v2_fork(CR.parent)
+TREE = FORK / "glide2x/cvg" if FORK else None
+TREE3 = FORK / "glide3x/cvg" if FORK else None
 OUT = CR / "voodoo2/out"
+OUT_WHY = fss.v2_out_why(OUT, FORK_GIT)    # DLLs built from a tree older than the pin
 
 
 def src(rel):
     if TREE is None:
-        pytest.skip("retro3dfx-glide-v2 clone absent - Voodoo 2 fixes NOT checked "
-                    "(git worktree add voodoo-cleanroom/build/retro3dfx-glide-v2 voodoo2)")
+        pytest.skip(FORK_WHY + " - Voodoo 2 fixes NOT checked")
     return (TREE / rel).read_text(errors="replace")
 
 
@@ -71,6 +76,8 @@ def test_built_idle_loop_rereads_status_each_iteration():
     od = shutil.which("i686-w64-mingw32-objdump")
     if not dll.is_file() or not od:
         pytest.skip("glide2x_v2.dll or mingw objdump absent - run build-v2.sh")
+    if OUT_WHY:
+        pytest.skip(OUT_WHY)
     asm = subprocess.run([od, "-d", str(dll)], capture_output=True, text=True).stdout
     fn = asm.split("<_sst1InitIdleFBINoNOP@4>:", 1)[1].split("\n\n", 1)[0]
     lines = [l.split("\t")[-1].strip() for l in fn.splitlines() if "\t" in l]
@@ -158,7 +165,7 @@ def test_video_filter_default_threshold_covers_a_dither_step():
 
 def src3(rel):
     if TREE3 is None:
-        pytest.skip("glide3x/cvg absent in the fork clone - Glide 3 fixes NOT checked")
+        pytest.skip(FORK_WHY + " - Glide 3 fixes NOT checked")
     return (TREE3 / rel).read_text(errors="replace")
 
 
@@ -203,7 +210,7 @@ def test_glide3_fxgasm_cross_offsets_are_32bit():
 # ---- G3: no wait on the chip may spin forever ------------------------------------
 
 def _spin_limits():
-    h = (FORK / "swlibs/fxmisc/v2trace.h").read_text() if FORK else pytest.skip("no fork clone")
+    h = (FORK / "swlibs/fxmisc/v2trace.h").read_text() if FORK else pytest.skip(FORK_WHY)
     import re
     lim = int(re.search(r"#define V2_SPIN_LIMIT\s+(0x[0-9A-Fa-f]+)", h).group(1), 16)
     wed = int(re.search(r"#define V2_SPIN_WEDGED\s+(0x[0-9A-Fa-f]+)", h).group(1), 16)
@@ -250,9 +257,9 @@ PIN = Path(__file__).resolve().parents[1] / "native/vcrsplash_pin.h"
 
 
 def test_splash_is_compiled_in_from_our_art():
-    art = (FORK / "swlibs/fxmisc/vcrsplash_art.h") if FORK else None
-    if art is None or not art.is_file():
-        pytest.skip("no fork clone - splash NOT checked")
+    if FORK is None:
+        pytest.skip(FORK_WHY + " - splash NOT checked")
+    art = FORK / "swlibs/fxmisc/vcrsplash_art.h"     # at the pin: absent is a regression
     # the same art as the V5's splash plugin, byte for byte
     assert art.read_bytes() == PIN.read_bytes()
     for name, g in both("glide/src/gsplash.c", "glide3/src/gsplash.c"):
@@ -281,7 +288,9 @@ def _old_art_bytes():
     voodoo2-g3 deleted them (commit 83ca6d9)."""
     import re, struct
     def show(rel):
-        r = subprocess.run(["git", "-C", str(FORK), "show", "83ca6d9:" + rel],
+        if FORK_GIT is None:
+            pytest.skip(FORK_WHY)
+        r = subprocess.run(["git", "-C", str(FORK_GIT), "show", "83ca6d9:" + rel],
                            capture_output=True, text=True)
         if r.returncode:
             pytest.skip("fork history unavailable")
@@ -322,6 +331,8 @@ def test_built_dlls_carry_no_3dfx_art():
     dlls = [OUT / n for n in ("glide2x_v2.dll", "glide2x_v2_c.dll", "glide3x_v2.dll")]
     if not all(d.is_file() for d in dlls):
         pytest.skip("Voodoo 2 DLLs not built - run build-v2.sh")
+    if OUT_WHY:
+        pytest.skip(OUT_WHY)
     sigs = _signatures()
     for d in dlls:
         data = d.read_bytes()
@@ -331,10 +342,12 @@ def test_built_dlls_carry_no_3dfx_art():
 # ---- FX_V2_SHOT: the frame capture's arithmetic ------------------------------------
 
 def test_v2shot_converts_and_lays_out_a_bmp():
-    hdr = FORK / "swlibs/fxmisc/v2shot.h" if FORK else None
+    if FORK is None:
+        pytest.skip(FORK_WHY + " - FX_V2_SHOT NOT checked")
+    hdr = FORK / "swlibs/fxmisc/v2shot.h"            # at the pin: absent is a regression
     cc = shutil.which("gcc")
-    if hdr is None or not hdr.is_file() or not cc:
-        pytest.skip("v2shot.h or gcc absent")
+    if not cc:
+        pytest.skip("gcc absent - FX_V2_SHOT NOT checked")
     drv = r"""
 #include <stdio.h>
 #include <string.h>
@@ -504,9 +517,10 @@ def test_glide2_never_packs_alpha_alone():
 # ======================================================================
 
 def _v2prof_h():
-    h = FORK / "swlibs/fxmisc/v2prof.h" if FORK else None
-    if h is None or not h.is_file():
-        pytest.skip("v2prof.h absent in the fork clone - FX_V2_PROF NOT checked")
+    if FORK is None:
+        pytest.skip(FORK_WHY + " - FX_V2_PROF NOT checked")
+    h = FORK / "swlibs/fxmisc/v2prof.h"              # at the pin: absent is a regression
+    assert h.is_file(), h
     return h
 
 
@@ -559,14 +573,18 @@ def test_v2prof_is_hooked_at_open_swap_close_shutdown_and_detach_in_both_glides(
     _v2prof_h()
     for tree in (TREE, TREE3):
         if tree is None:
-            pytest.skip("a cvg tree is absent - FX_V2_PROF hooks NOT checked")
+            pytest.skip(FORK_WHY + " - FX_V2_PROF hooks NOT checked")
         src_dir = tree / ("glide/src" if (tree / "glide/src").is_dir() else "glide3/src")
         gsst = (src_dir / "gsst.c").read_text(errors="replace")
         gglide = (src_dir / "gglide.c").read_text(errors="replace")
         gpci = (src_dir / "gpci.c").read_text(errors="replace")
-        # after the splash: the splash's own swaps are not the game's frames
-        assert ("  _GlideRoot.windowsInit = FXTRUE; /* to avoid race with grSstControl() */\n"
-                "  v2prof_open();" in gsst), src_dir
+        # after the splash: the splash's own swaps are not the game's frames. It follows the
+        # windowsInit that ends a successful open, before BAILOUT - not necessarily on the next
+        # line: 7ab0eb3 put V2TC_FORGET() between them in Glide 2, and an adjacency check
+        # failed on that (2026-12-20, found when the V2 tests began reading the pin)
+        wi = gsst.index("  _GlideRoot.windowsInit = FXTRUE; /* to avoid race with grSstControl() */\n")
+        po = gsst.index("  v2prof_open();")
+        assert wi < po < gsst.index("BAILOUT:", wi), src_dir
         assert gsst.index("v2prof_open();") > gsst.index("grSplash(0.0f, 0.0f,")
         close = gsst.split("GR_ENTRY(grSstWinClose", 1)[1][:1200]
         assert 'v2prof_snapshot("close");' in close

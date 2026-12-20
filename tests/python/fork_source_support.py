@@ -14,8 +14,12 @@ never pass. Used by tests/python/test_3dfxctl_settings.py (a gated row's name is
 read by the build that declares its values) and tests/python/test_icd_caps_source.py
 (every marker the panel gates on is declared by the build that implements it).
 """
+import io
+import os
 import re
+import shutil
 import subprocess
+import tarfile
 from pathlib import Path
 
 MAIN_CR = Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom")
@@ -180,3 +184,93 @@ def declared_markers(text, prefix):
             if rx.fullmatch(piece):
                 out.add(piece)
     return out
+
+
+# ---- the Voodoo 2 lane's Glide: fork retro3dfx-glide, branch voodoo2-g3 ----------------
+# The fork commit this repo's Voodoo 2 tests and docs describe. Every checkout's
+# voodoo-cleanroom/build/retro3dfx-glide-v2 is a worktree of build/retro3dfx-glide, so all of
+# them share ONE object store, while each may have any branch checked out: the main tree's
+# sat on `voodoo2` (83ca6d9, 2026-12-05) while voodoo2-g3 moved on, so every Voodoo 2 source
+# test failed in a checkout that reads it - 26 of them, found 2026-12-20 landing 7ab0eb3's
+# tests from a throwaway worktree (test_voodoo2_cmd_transport.py and
+# test_voodoo2_glide_fixes.py had failed there unnoticed since they landed). Bump the pin in
+# the commit whose tests need a newer fork; a newer fork commit alone never needs it.
+V2_PIN = "7ab0eb368d6d826457100ef14289bb61bf2360ce"
+V2_PIN_BRANCH = "voodoo2-g3"
+V2_EXPORT_PATHS = ("glide2x/cvg", "glide3x/cvg", "swlibs")
+
+
+def export_tree(root, ref, dest, paths):
+    """`paths` at commit `ref` of the clone at `root`, written under `dest` once - git archive
+    into a sibling temp dir, renamed into place, so a half-written export is never read - and
+    reused while its .export-of names `ref`. Reads the object store only: the clone's working
+    tree, index and refs are never touched."""
+    dest = Path(dest)
+    mark = dest / ".export-of"
+
+    def current():
+        return mark.is_file() and mark.read_text().strip() == ref
+
+    if current():
+        return dest
+    rc, tar = _git(root, "archive", "--format=tar", ref, *paths)
+    if rc != 0:
+        raise RuntimeError(f"git archive {ref} failed in {root}")
+    tmp = dest.parent / f"{dest.name}.tmp{os.getpid()}"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    with tarfile.open(fileobj=io.BytesIO(tar)) as tf:
+        tf.extractall(tmp, filter="data")
+    (tmp / ".export-of").write_text(ref + "\n")
+    if current():                       # another run finished first
+        shutil.rmtree(tmp, ignore_errors=True)
+        return dest
+    if dest.exists():
+        shutil.rmtree(dest)             # an export of an older pin, or a broken one
+    try:
+        tmp.rename(dest)
+    except OSError:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return dest
+
+
+def v2_fork(repo):
+    """(root, git_root, why) for the Voodoo 2 lane's fork source, judged against V2_PIN.
+
+    root is the clone's WORKING TREE when its HEAD contains V2_PIN - so a local edit is what
+    is tested, and a later fork commit that breaks a pinned feature fails - and otherwise the
+    tree AT V2_PIN, exported from the shared object store into
+    voodoo-cleanroom/build/v2fork-<pin> (gitignored). Files a build GENERATES (fxinline.h,
+    fxgasm.h) are only in a working tree, so a test of one skips loudly on an export, as it
+    does on an unbuilt clone. git_root is a clone to run git in. root is None, and `why` says
+    so, when there is no clone or its store lacks the pin: the caller SKIPS LOUDLY."""
+    clone = clone_root("retro3dfx-glide-v2", "glide2x/cvg", repo)
+    if clone is None:
+        return None, None, ("retro3dfx-glide-v2 clone absent (git -C "
+                            "voodoo-cleanroom/build/retro3dfx-glide worktree add "
+                            "../retro3dfx-glide-v2 %s)" % V2_PIN_BRANCH)
+    if not has_ref(clone, V2_PIN):
+        return None, clone, ("%s lacks the pinned fork commit %s (git -C %s fetch origin %s)"
+                             % (clone, V2_PIN[:7], clone, V2_PIN_BRANCH))
+    if is_ancestor(clone, V2_PIN, "HEAD"):
+        return clone, clone, None
+    dest = Path(repo) / "voodoo-cleanroom" / "build" / ("v2fork-" + V2_PIN[:12])
+    return export_tree(clone, V2_PIN, dest, V2_EXPORT_PATHS), clone, None
+
+
+def v2_out_why(out_dir, git_root):
+    """None when voodoo2/out's DLLs were built from a fork tree that contains V2_PIN, or when
+    it holds no BUILD.txt (no DLLs: the caller's 'absent' skip says so); otherwise why its
+    DLLs cannot answer for the pinned source. Read from the 'tree: <path> @ <sha> (<branch>)'
+    line build-v2.sh writes."""
+    b = Path(out_dir) / "BUILD.txt"
+    if not b.is_file():
+        return None
+    m = re.search(r"^tree: .* @ ([0-9a-f]{7,40}) \(", b.read_text(errors="replace"), re.M)
+    if m is None:
+        return "%s names no fork commit - rebuild with voodoo-cleanroom/voodoo2/build-v2.sh" % b
+    built = m.group(1)
+    if git_root is not None and has_ref(git_root, built) and is_ancestor(git_root, V2_PIN, built):
+        return None
+    return ("voodoo2/out was built from fork %s, which does not contain the pinned %s - "
+            "rebuild with voodoo-cleanroom/voodoo2/build-v2.sh" % (built, V2_PIN[:7]))

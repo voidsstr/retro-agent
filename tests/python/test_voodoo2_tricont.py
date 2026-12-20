@@ -27,37 +27,41 @@ What this pins:
   the proc's RET 12) - in the source and in the built DLL;
 - that the default build carries none of it.
 
-Reads the fork clone under voodoo-cleanroom/build/retro3dfx-glide-v2
-(gitignored) and SKIPS loudly when it is absent.
+Reads the fork at fork_source_support.V2_PIN, from the gitignored clone under
+voodoo-cleanroom/build/retro3dfx-glide-v2, and SKIPS loudly when there is none.
 """
 import random
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fork_source_support as fss  # noqa: E402
+
 CR = Path(__file__).resolve().parents[2] / "voodoo-cleanroom"
-MAIN_CR = Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom")
-SRC = next((p / "build/retro3dfx-glide-v2/glide2x/cvg/glide/src" for p in (CR, MAIN_CR)
-            if (p / "build/retro3dfx-glide-v2/glide2x/cvg/glide/src/xdraw2.inc").is_file()), None)
+# The fork's source AT fss.V2_PIN: the clone's working tree when its HEAD contains the
+# pin, else that commit exported from the clone's object store (fss.v2_fork) - so a
+# clone on an older branch tests the pinned source instead of failing on what it lacks.
+FORK, FORK_GIT, FORK_WHY = fss.v2_fork(CR.parent)
+SRC = FORK / "glide2x/cvg/glide/src" if FORK else None
 OUT = CR / "voodoo2/out"
+OUT_WHY = fss.v2_out_why(OUT, FORK_GIT)    # DLLs built from a tree older than the pin
 
 
 def src(name):
     if SRC is None:
-        pytest.skip("retro3dfx-glide-v2 clone absent - Voodoo 2 continuation NOT checked "
-                    "(git worktree add voodoo-cleanroom/build/retro3dfx-glide-v2 voodoo2-g3)")
+        pytest.skip(FORK_WHY + " - Voodoo 2 continuation NOT checked")
     p = SRC / name if (SRC / name).is_file() else SRC.parent.parent / "incsrc" / name
     return p.read_text(errors="replace")
 
 
 def inc():
-    s = src("xdraw2.inc")
-    if "GLIDE_TRI_CONT" not in s:
-        pytest.skip("this fork checkout predates the vertex continuation (voodoo2-g3 7ab0eb3)")
-    return s
+    # never skipped for a missing GLIDE_TRI_CONT: SRC holds the pin (7ab0eb3) or later
+    return src("xdraw2.inc")
 
 
 def block(text, start, end):
@@ -491,6 +495,8 @@ def test_built_compare_routine_returns_one_word_not_twelve():
     dll = OUT / "glide2x_v2_tc.dll.full"
     if not dll.is_file():
         pytest.skip("glide2x_v2_tc.dll.full absent - run voodoo-cleanroom/voodoo2/build-v2.sh")
+    if OUT_WHY:
+        pytest.skip(OUT_WHY)
     asm = subprocess.run([_objdump(), "-d", str(dll)], capture_output=True, text=True).stdout
     outs = re.findall(r"<(_trisetup\w*@12)\.__tcCmpOut>:\n\s*[0-9a-f]+:\s+([0-9a-f ]+?)\s+\t(.*)", asm)
     assert len(outs) == 6, outs        # cull/nocull x norgb/rgb/argb
@@ -504,6 +510,8 @@ def test_default_build_carries_no_continuation():
     plain, tc = OUT / "glide2x_v2.dll.full", OUT / "glide2x_v2_tc.dll.full"
     if not plain.is_file() or not tc.is_file():
         pytest.skip("Voodoo 2 DLLs not built - run voodoo-cleanroom/voodoo2/build-v2.sh")
+    if OUT_WHY:
+        pytest.skip(OUT_WHY)
     sym = lambda p: subprocess.run([od, "-t", str(p)], capture_output=True, text=True).stdout
     assert not re.search(r"v2tc|__tc", sym(plain))
     assert re.search(r"\b_v2tc_gc\b", sym(tc))

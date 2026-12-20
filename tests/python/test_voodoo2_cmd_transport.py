@@ -22,19 +22,25 @@ ahead of the ICD's packets. So the struct's first eleven fields are an ABI: the
 order 3dfx published (the H5 Glide 3 header's "not exposed via the
 COMMAND_TRANSPORT extension" line) and these offsets.
 
-Reads the fork clone under voodoo-cleanroom/build/retro3dfx-glide-v2 (gitignored)
-and SKIPS loudly when it is absent.
+Reads the fork at fork_source_support.V2_PIN, from the gitignored clone under
+voodoo-cleanroom/build/retro3dfx-glide-v2, and SKIPS loudly when there is none.
 """
 import re
+import sys
 from pathlib import Path
 
 import pytest
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fork_source_support as fss  # noqa: E402
+
 CR = Path(__file__).resolve().parents[2] / "voodoo-cleanroom"
-MAIN_CR = Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom")
-FORK = next((p / "build/retro3dfx-glide-v2" for p in (CR, MAIN_CR)
-             if (p / "build/retro3dfx-glide-v2/glide3x/cvg/glide3/src/diget.c").is_file()), None)
+# The fork's source AT fss.V2_PIN: the clone's working tree when its HEAD contains the
+# pin, else that commit exported from the clone's object store (fss.v2_fork) - so a
+# clone on an older branch tests the pinned source instead of failing on what it lacks.
+FORK, FORK_GIT, FORK_WHY = fss.v2_fork(CR.parent)
 OUT = CR / "voodoo2/out"
+OUT_WHY = fss.v2_out_why(OUT, FORK_GIT)    # DLLs built from a tree older than the pin
 
 ABI = [("triPacketHdr", 0x00), ("cullStripHdr", 0x04), ("paramMask", 0x08),
        ("fifoPtr", 0x0c), ("fifoRead", 0x10), ("fifoRoom", 0x14), ("autoBump", 0x18),
@@ -43,7 +49,7 @@ ABI = [("triPacketHdr", 0x00), ("cullStripHdr", 0x04), ("paramMask", 0x08),
 
 def src(name):
     if FORK is None:
-        pytest.skip("retro3dfx-glide-v2 clone absent - the Voodoo 2 COMMAND_TRANSPORT NOT checked")
+        pytest.skip(FORK_WHY + " - the Voodoo 2 COMMAND_TRANSPORT NOT checked")
     return (FORK / "glide3x/cvg/glide3/src" / name).read_text(errors="replace")
 
 
@@ -170,6 +176,8 @@ def test_the_built_glide3_offers_it():
     dll = OUT / "glide3x_v2.dll"
     if not dll.is_file():
         pytest.skip("voodoo2/out/glide3x_v2.dll absent - built DLL NOT checked (run build-v2.sh)")
+    if OUT_WHY:
+        pytest.skip(OUT_WHY)
     b = dll.read_bytes()
     for s in (b"grCommandTransportInfoExt2\0", b"grCommandTransportMakeRoomExt2\0",
               b"FOGCOORD COMMAND_TRANSPORT RESOLUTION\0", b"FX_V2_CMD_TRANSPORT\0"):
