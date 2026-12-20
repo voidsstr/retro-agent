@@ -1,0 +1,45 @@
+[07:20:33] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 20 timed cell(s), shots none
+[07:20:33]   the box is already held by deployhold.py (voidsstr) until 2026-12-20 08:50:33 (not this round's hold)
+[07:20:33]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[07:21:17]   [1/20] q3_warm        quake3:retrogl  1024x768x16  154.0 fps
+[07:21:51]   [2/20] q3_ref         quake3:retrogl  1024x768x16  154.1 fps
+[07:22:26]   [3/20] q3_s4          quake3:retrogl  1024x768x16  153.1 fps
+[07:23:01]   [4/20] q3_ref_b       quake3:retrogl  1024x768x16  154.3 fps
+[07:23:36]   [5/20] q3_s4_b        quake3:retrogl  1024x768x16  153.2 fps
+[07:24:10]   [6/20] q3_s2          quake3:retrogl  1024x768x16  155.6 fps
+[07:25:01]   [7/20] c_warm         rtcw:retrogl    1024x768x16  96.4 fps
+[07:25:47]   [8/20] c_ref          rtcw:retrogl    1024x768x16  98.4 fps
+[07:26:33]   [9/20] c_s4           rtcw:retrogl    1024x768x16  99.8 fps
+[07:27:19]   [10/20] c_ref_b        rtcw:retrogl    1024x768x16  100.8 fps
+[07:28:05]   [11/20] c_s4_b         rtcw:retrogl    1024x768x16  100.5 fps
+[07:28:51]   [12/20] c_ref_c        rtcw:retrogl    1024x768x16  101.4 fps
+[07:29:35]   [13/20] c_s4_c         rtcw:retrogl    1024x768x16  100.0 fps
+[07:30:20]   [14/20] c_s2           rtcw:retrogl    1024x768x16  103.5 fps
+[07:31:06]   [15/20] c_s8           rtcw:retrogl    1024x768x16  95.9 fps
+[07:31:50]   [16/20] c640_ref       rtcw:retrogl    640x480x16  104.3 fps
+[07:32:36]   [17/20] c640_s4        rtcw:retrogl    640x480x16  102.8 fps
+[07:33:34]   [18/20] c32_ref        rtcw:retrogl    1024x768x32  67.0 fps
+[07:34:38]   [19/20] c32_s4         rtcw:retrogl    1024x768x32  69.0 fps
+[07:35:27]   [20/20] c_s4_log       rtcw:retrogl    1024x768x16  98.9 fps
+[07:35:28]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 861825 bytes
+[07:35:28] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/strips/round_strips/round.json
+[07:35:28]   q3_warm        1024x768x16  154.0
+[07:35:28]   q3_ref         1024x768x16  154.1
+[07:35:28]   q3_s4          1024x768x16  153.1
+[07:35:28]   q3_ref_b       1024x768x16  154.3
+[07:35:28]   q3_s4_b        1024x768x16  153.2
+[07:35:28]   q3_s2          1024x768x16  155.6
+[07:35:28]   c_warm         1024x768x16  96.4
+[07:35:28]   c_ref          1024x768x16  98.4
+[07:35:28]   c_s4           1024x768x16  99.8
+[07:35:28]   c_ref_b        1024x768x16  100.8
+[07:35:28]   c_s4_b         1024x768x16  100.5
+[07:35:28]   c_ref_c        1024x768x16  101.4
+[07:35:28]   c_s4_c         1024x768x16  100.0
+[07:35:28]   c_s2           1024x768x16  103.5
+[07:35:28]   c_s8           1024x768x16  95.9
+[07:35:28]   c640_ref       640x480x16  104.3
+[07:35:28]   c640_s4        640x480x16  102.8
+[07:35:28]   c32_ref        1024x768x32  67.0
+[07:35:28]   c32_s4         1024x768x32  69.0
+[07:35:28]   c_s4_log       1024x768x16  98.9

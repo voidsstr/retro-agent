@@ -1,0 +1,20 @@
+[
+ ["c_warm", "rtcw:retrogl", "1024x768", 16, ["--cvar", "r_textureMode=GL_LINEAR_MIPMAP_NEAREST", "--cvar", "r_ext_compressed_textures=1", "--cvar", "nextdemo=quit"]],
+ ["c_C", "rtcw:retrogl", "1024x768", 16, ["--cvar", "r_textureMode=GL_LINEAR_MIPMAP_NEAREST", "--cvar", "r_ext_compressed_textures=1", "--cvar", "nextdemo=quit"]],
+ ["c_asm", "rtcw:allours", "1024x768", 16, ["--cvar", "r_textureMode=GL_LINEAR_MIPMAP_NEAREST", "--cvar", "r_ext_compressed_textures=1", "--cvar", "nextdemo=quit"]],
+ ["c_C_b", "rtcw:retrogl", "1024x768", 16, ["--cvar", "r_textureMode=GL_LINEAR_MIPMAP_NEAREST", "--cvar", "r_ext_compressed_textures=1", "--cvar", "nextdemo=quit"]],
+ ["c_asm_b", "rtcw:allours", "1024x768", 16, ["--cvar", "r_textureMode=GL_LINEAR_MIPMAP_NEAREST", "--cvar", "r_ext_compressed_textures=1", "--cvar", "nextdemo=quit"]],
+ ["c_C_c", "rtcw:retrogl", "1024x768", 16, ["--cvar", "r_textureMode=GL_LINEAR_MIPMAP_NEAREST", "--cvar", "r_ext_compressed_textures=1", "--cvar", "nextdemo=quit"]],
+ ["c_asm_c", "rtcw:allours", "1024x768", 16, ["--cvar", "r_textureMode=GL_LINEAR_MIPMAP_NEAREST", "--cvar", "r_ext_compressed_textures=1", "--cvar", "nextdemo=quit"]],
+ ["c640_C", "rtcw:retrogl", "640x480", 16, ["--cvar", "r_textureMode=GL_LINEAR_MIPMAP_NEAREST", "--cvar", "r_ext_compressed_textures=1", "--cvar", "nextdemo=quit"]],
+ ["c640_asm", "rtcw:allours", "640x480", 16, ["--cvar", "r_textureMode=GL_LINEAR_MIPMAP_NEAREST", "--cvar", "r_ext_compressed_textures=1", "--cvar", "nextdemo=quit"]],
+ ["c32_C", "rtcw:retrogl", "1024x768", 32, ["--cvar", "r_textureMode=GL_LINEAR_MIPMAP_NEAREST", "--cvar", "r_ext_compressed_textures=1", "--cvar", "nextdemo=quit"]],
+ ["c32_asm", "rtcw:allours", "1024x768", 32, ["--cvar", "r_textureMode=GL_LINEAR_MIPMAP_NEAREST", "--cvar", "r_ext_compressed_textures=1", "--cvar", "nextdemo=quit"]],
+ ["c_C_prof", "rtcw:retrogl", "1024x768", 16, ["--cvar", "r_textureMode=GL_LINEAR_MIPMAP_NEAREST", "--cvar", "r_ext_compressed_textures=1", "--cvar", "nextdemo=quit", "--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_c16_C.txt", "--env", "RETROGL_PROF_FRAME=30"]],
+ ["c_asm_prof", "rtcw:allours", "1024x768", 16, ["--cvar", "r_textureMode=GL_LINEAR_MIPMAP_NEAREST", "--cvar", "r_ext_compressed_textures=1", "--cvar", "nextdemo=quit", "--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_c16_asm.txt", "--env", "RETROGL_PROF_FRAME=30"]],
+ ["q3_warm", "quake3:retrogl", "1024x768", 16, []],
+ ["q3_C", "quake3:retrogl", "1024x768", 16, []],
+ ["q3_asm", "quake3:allours", "1024x768", 16, []],
+ ["q3_C_b", "quake3:retrogl", "1024x768", 16, []],
+ ["q3_asm_b", "quake3:allours", "1024x768", 16, []]
+]

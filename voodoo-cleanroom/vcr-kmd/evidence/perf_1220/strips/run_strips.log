@@ -1,0 +1,36 @@
+start 07:20:33
+held 192.168.1.124 until 2026-12-20 08:50:33
+[07:21:17]   [1/20] q3_warm        quake3:retrogl  1024x768x16  154.0 fps
+[07:21:51]   [2/20] q3_ref         quake3:retrogl  1024x768x16  154.1 fps
+[07:22:26]   [3/20] q3_s4          quake3:retrogl  1024x768x16  153.1 fps
+[07:23:01]   [4/20] q3_ref_b       quake3:retrogl  1024x768x16  154.3 fps
+[07:23:36]   [5/20] q3_s4_b        quake3:retrogl  1024x768x16  153.2 fps
+[07:24:10]   [6/20] q3_s2          quake3:retrogl  1024x768x16  155.6 fps
+[07:25:01]   [7/20] c_warm         rtcw:retrogl    1024x768x16  96.4 fps
+[07:25:47]   [8/20] c_ref          rtcw:retrogl    1024x768x16  98.4 fps
+[07:26:33]   [9/20] c_s4           rtcw:retrogl    1024x768x16  99.8 fps
+[07:27:19]   [10/20] c_ref_b        rtcw:retrogl    1024x768x16  100.8 fps
+[07:28:05]   [11/20] c_s4_b         rtcw:retrogl    1024x768x16  100.5 fps
+[07:28:51]   [12/20] c_ref_c        rtcw:retrogl    1024x768x16  101.4 fps
+[07:29:35]   [13/20] c_s4_c         rtcw:retrogl    1024x768x16  100.0 fps
+[07:30:20]   [14/20] c_s2           rtcw:retrogl    1024x768x16  103.5 fps
+[07:31:06]   [15/20] c_s8           rtcw:retrogl    1024x768x16  95.9 fps
+[07:31:50]   [16/20] c640_ref       rtcw:retrogl    640x480x16  104.3 fps
+[07:32:36]   [17/20] c640_s4        rtcw:retrogl    640x480x16  102.8 fps
+[07:33:34]   [18/20] c32_ref        rtcw:retrogl    1024x768x32  67.0 fps
+[07:34:38]   [19/20] c32_s4         rtcw:retrogl    1024x768x32  69.0 fps
+[07:35:27]   [20/20] c_s4_log       rtcw:retrogl    1024x768x16  98.9 fps
+voodoo-cleanroom/vcr-kmd/evidence/perf_1220/strips/retrogl_c_s4_log.log: 7171 B
+cull: RETROGL_CULL=0 (fxcull.h) - every triangle goes to Glide, which culls
+strips: RETROGL_STRIPS=4 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as strips wherever this many triangles in a row chain, the rest as lists
+strip totals: 1161720 of 3843014 listed triangles sent in 197820 strip(s), the rest in 180275 list call(s)
+still: False still_rows: False 13 eea002c411929eda3ed094d984ba0411 5e83f7c35ad5d134c36b40461c0cc255
+still: False still_rows: False 17 bc6b29701201c83c4af03f541b17fca5 3c7b8b95820fa21b38c935ce85bb1d2e
+still: False still_rows: False 18 2ba6913a0bc5953990ecea98ab98bc25 f7a34e6e2022d9778d0c1c07709f4dc9
+still: False still_rows: False 16 7b944580acc9b7d5c25d2e8e8cea042e 089356bb597c2ded9358d026605411b7
+system ICD before: 98837d9cba0c5bc14511e69714e71153
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 98837d9cba0c5bc14511e69714e71153 -> aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+done 07:39:09
+released

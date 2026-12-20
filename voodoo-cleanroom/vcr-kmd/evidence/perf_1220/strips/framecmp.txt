@@ -1,0 +1,2 @@
+q3_off32 vs q3_s4_32: 3 pixel(s) differ in 3 of 740 rows compared (1024x768; 13 and 17 rows left out as flip races); first rows 153, 226, 256
+q3_off16 vs q3_s4_16: 176 pixel(s) differ in 2 of 735 rows compared (1024x768; 18 and 16 rows left out as flip races); first rows 1, 14
