@@ -1,0 +1,18 @@
+h5 Glide ENV-ONCE candidate (clean-room lane), built 2026-12-20
+
+source   fork voidsstr/retro3dfx-glide, branch retro3dfx-094g-envcache
+commit   7283c457324b2a3c3760d9ec6457283171b0f902
+         "h5: ENV-ONCE - the SLI read toggles read FX_GLIDE_A0_READ_ABORT once, not on every LFB read lock"
+base     cc72588f044c465415eab924541e126215e2aa75 (the deployed 0.94g, system32 glide3x.dll d2c099dc)
+changes  glide3x/h5/minihwc/minihwc.c only
+
+build    PATH=<nasm-install>/bin:$PATH bash voodoo-cleanroom/build-stack.sh <workdir> --h5-only
+         (<workdir>/retro3dfx-glide = a checkout of 7283c45; build-stack.sh's own flags)
+
+out      glide3x_h5_094g_envonce_c_539da38f.dll    C triangle setup   (the build measured on .124)
+         glide3x_h5_094g_envonce_x86_16e19a40.dll  asm triangle setup (built, not run)
+         image base 0x6a0c0000 (auto, from the output path); d2c099dc's is 0x6e440000
+
+reproduces  cc72588f rebuilt the same way = d2c099dc except the image base (all 6,309 HIGHLOW
+            relocations off by exactly the base delta), the export timestamp, the .debug_*
+            sections and the COFF symbols past the last section

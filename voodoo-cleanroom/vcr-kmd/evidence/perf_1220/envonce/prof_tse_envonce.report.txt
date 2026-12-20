@@ -1,0 +1,300 @@
+stack records 96197 (dropped 0), frames 8739; chosen by 'steady:60': 8533 frames, 165.0 s, 84517 samples
+chosen frames: median 20.1 ms, longest 101.2 ms, 51.7 fps
+
+by module (chosen frames):
+   43.0 %    36316  engine.dll
+   23.2 %    19568  retroicd.dll
+   22.2 %    18761  glide3x.dll
+    4.3 %     3636  msvcrt.dll
+    3.6 %     3010  entitiesmp.dll
+    1.7 %     1432  ntdll.dll
+    1.6 %     1316  kernel32.dll
+    0.3 %      281  ?
+    0.1 %       93  gamemp.dll
+    0.0 %       36  serioussam.exe
+    0.0 %       29  user32.dll
+    0.0 %       25  dsound.dll
+    0.0 %       14  gdi32.dll
+
+time in system modules, by the first game or driver module on the call path:
+    2.0 %     1669  msvcrt.dll for engine.dll
+    1.9 %     1575  msvcrt.dll for entitiesmp.dll
+    1.4 %     1192  kernel32.dll for glide3x.dll
+    1.0 %      876  ntdll.dll for (not found)
+    0.5 %      453  ntdll.dll for engine.dll
+    0.3 %      271  msvcrt.dll for retroicd.dll
+    0.1 %      103  msvcrt.dll for glide3x.dll
+    0.1 %       84  kernel32.dll for engine.dll
+    0.1 %       74  ntdll.dll for retroicd.dll
+    0.0 %       22  dsound.dll for engine.dll
+    0.0 %       18  msvcrt.dll for (not found)
+    0.0 %       16  kernel32.dll for (not found)
+    0.0 %       15  user32.dll for serioussam.exe
+    0.0 %       14  gdi32.dll for engine.dll
+    0.0 %       10  kernel32.dll for entitiesmp.dll
+    0.0 %       10  kernel32.dll for retroicd.dll
+    0.0 %       10  ntdll.dll for glide3x.dll
+    0.0 %        7  ntdll.dll for entitiesmp.dll
+    0.0 %        6  ntdll.dll for gamemp.dll
+    0.0 %        6  user32.dll for engine.dll
+
+inside a system call (EIP at KiFastSystemCallRet), by the call:
+    0.2 %      131  ntdll.dll!~ZwDeviceIoControlFile
+    0.1 %       63  user32.dll!~GetDC
+    0.1 %       59  ntdll.dll!~ZwWaitForMultipleObjects
+    0.0 %       37  ntdll.dll!~ZwCreateEvent
+    0.0 %       33  ntdll.dll!~ZwClose
+    0.0 %       31  user32.dll!?
+    0.0 %       25  ntdll.dll!~ZwSetEvent
+    0.0 %       21  gdi32.dll!~ExtTextOutW
+    0.0 %       19  ntdll.dll!~ZwQueryPerformanceCounter
+    0.0 %        9  ntdll.dll!~ZwReleaseMutant
+    0.0 %        6  ntdll.dll!~ZwYieldExecution
+    0.0 %        5  ntdll.dll!~ZwFreeVirtualMemory
+    0.0 %        3  ntdll.dll!~ZwAllocateVirtualMemory
+    0.0 %        2  ntdll.dll!~ZwReadFile
+    0.0 %        1  ntdll.dll!~ZwSetEventBoostPriority
+
+... and by its caller [first game or driver module]:
+    0.2 %      131  ntdll.dll!~ZwDeviceIoControlFile <- kernel32.dll!~ClearCommError [engine.dll]
+    0.1 %       63  user32.dll!~GetDC <- engine.dll!~?GetRenderingTime@CTextureEffectGlobal@@QAENXZ [engine.dll]
+    0.1 %       59  ntdll.dll!~ZwWaitForMultipleObjects <- kernel32.dll!~CreateFileMappingA [no game or driver frame]
+    0.0 %       37  ntdll.dll!~ZwCreateEvent <- kernel32.dll!~CreateEventW [engine.dll]
+    0.0 %       33  ntdll.dll!~ZwClose <- kernel32.dll!~CloseHandle [engine.dll]
+    0.0 %       25  user32.dll!? <- user32.dll!~GetCursorPos [engine.dll]
+    0.0 %       25  ntdll.dll!~ZwSetEvent <- kernel32.dll!~SetEvent [engine.dll]
+    0.0 %       21  gdi32.dll!~ExtTextOutW <- gdi32.dll!~GetObjectType [no game or driver frame]
+    0.0 %       19  ntdll.dll!~ZwQueryPerformanceCounter <- kernel32.dll!~QueryPerformanceCounter [retroicd.dll]
+    0.0 %        9  ntdll.dll!~ZwReleaseMutant <- kernel32.dll!~ReleaseMutex [engine.dll]
+    0.0 %        6  ntdll.dll!~ZwYieldExecution <- user32.dll!~GetInputState [serioussam.exe]
+    0.0 %        4  ntdll.dll!~ZwFreeVirtualMemory <- ntdll.dll!~RtlReAllocateHeap [no game or driver frame]
+    0.0 %        4  user32.dll!? <- user32.dll!~WindowFromDC [engine.dll]
+    0.0 %        3  ntdll.dll!~ZwAllocateVirtualMemory <- ntdll.dll!~RtlReAllocateHeap [no game or driver frame]
+    0.0 %        2  user32.dll!? <- user32.dll!~ReleaseDC [engine.dll]
+    0.0 %        2  ntdll.dll!~ZwReadFile <- kernel32.dll!~ReadFile [no game or driver frame]
+    0.0 %        1  ntdll.dll!~ZwSetEventBoostPriority <- ntdll.dll!~RtlpUnWaitCriticalSection [no game or driver frame]
+    0.0 %        1  ntdll.dll!~ZwFreeVirtualMemory <- ntdll.dll!~RtlReAllocateHeap [retroicd.dll]
+
+top 40 functions and their callers (heuristic: nearest return addresses):
+    9.8 %     8303  engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+             53.9 %  <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+             15.9 %  <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z
+             13.2 %  <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z
+              4.1 %  <- msvcrt.dll!~qsort <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z
+              3.7 %  <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?RenderView@@YAXAAVCWorld@@AAVCEntity@@AAVCAnyProjection3D@@AAVCDrawPort@@@Z
+    7.0 %     5926  glide3x.dll!__grSstStatus@0
+             79.1 %  <- msvcrt.dll!~getenv <- glide3x.dll!_grFinish@0
+             12.7 %  <- glide3x.dll!__grBufferNumPending@0 <- ntdll.dll!~RtlQueryEnvironmentVariable_U
+              2.4 %  <- glide3x.dll!__grHwFifoPtr
+              1.7 %  <- glide3x.dll!__grTex2ppc <- glide3x.dll!__grHwFifoPtr
+              1.2 %  <- glide3x.dll!__grHwFifoPtr <- glide3x.dll!__grChipMask
+    7.0 %     5914  engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ
+             49.6 %  <- engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ <- engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ <- engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ
+             25.6 %  <- engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z
+             15.0 %  <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?RenderView@@YAXAAVCWorld@@AAVCEntity@@AAVCAnyProjection3D@@AAVCDrawPort@@@Z
+              9.0 %  <- engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ <- engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z
+              0.2 %  <- retroicd.dll!__mesa_Enable@4 <- engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ <- engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ
+    4.7 %     3984  glide3x.dll!_internal_trisetup.isra.0
+             86.3 %  <- (no return address found)
+              6.8 %  <- glide3x.dll!_internal_trisetup.isra.0
+              2.9 %  <- glide3x.dll!__trisetup_Default_win_cull_valid@12 <- glide3x.dll!_grDrawVertexArray@12
+              1.3 %  <- glide3x.dll!__trisetup_Default_win_nocull_valid@12 <- glide3x.dll!_grDrawVertexArray@12
+              1.0 %  <- glide3x.dll!__trisetup_Default_win_cull_valid@12
+    3.7 %     3140  retroicd.dll!_emit_wgt0
+             99.8 %  <- retroicd.dll!_run_render
+              0.1 %  <- retroicd.dll!_fxCheckTexSizes <- retroicd.dll!_run_render
+              0.0 %  <- engine.dll!~?ProjectPlacement@CSimpleProjection3D@@QBEXABVCPlacement3D@@AAV2@@Z <- retroicd.dll!_run_render
+    3.4 %     2878  engine.dll!~?RenderModel_View@CModelObject@@AAEXAAVCRenderModel@@@Z
+             35.3 %  <- engine.dll!~?SetCurrentViewport_OGL@CGfxLibrary@@AAEHPAVCViewPort@@@Z <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z
+             16.5 %  <- engine.dll!~?RenderModel_View@CModelObject@@AAEXAAVCRenderModel@@@Z <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+             14.0 %  <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+              9.8 %  <- engine.dll!~?RenderModel_View@CModelObject@@AAEXAAVCRenderModel@@@Z <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z
+              9.6 %  <- engine.dll!~?GetFrame@CAnimObject@@QBEXAAJ0AAM@Z <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+    3.2 %     2682  engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z
+             26.6 %  <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?RenderView@@YAXAAVCWorld@@AAVCEntity@@AAVCAnyProjection3D@@AAVCDrawPort@@@Z <- entitiesmp.dll!~?RenderPlayerView@CPlayer@@QAEXPAVCDrawPort@@H@Z
+             21.7 %  <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+             17.5 %  <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?RenderView@@YAXAAVCWorld@@AAVCEntity@@AAVCAnyProjection3D@@AAVCDrawPort@@@Z
+             16.6 %  <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+              3.5 %  <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z
+    1.8 %     1482  entitiesmp.dll!~?Particles_Growth@@YAXPAVCEntity@@PAVCTextureData@@AAV?$AABBox@M$02@@0J@Z
+             46.4 %  <- entitiesmp.dll!~?Particles_ViewerLocal@@YAXPAVCEntity@@@Z <- entitiesmp.dll!~?RenderParticles@CPlayer@@UAEXXZ <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z
+             29.0 %  <- msvcrt.dll!~qsort <- entitiesmp.dll!~?Particles_Growth@@YAXPAVCEntity@@PAVCTextureData@@AAV?$AABBox@M$02@@0J@Z <- entitiesmp.dll!~?Particles_ViewerLocal@@YAXPAVCEntity@@@Z
+              6.8 %  <- retroicd.dll!__mesa_BindTexture@8 <- entitiesmp.dll!~?Particles_ViewerLocal@@YAXPAVCEntity@@@Z <- entitiesmp.dll!~?RenderParticles@CPlayer@@UAEXXZ
+              6.5 %  <- msvcrt.dll!~perror <- msvcrt.dll!~qsort <- entitiesmp.dll!~?Particles_Growth@@YAXPAVCEntity@@PAVCTextureData@@AAV?$AABBox@M$02@@0J@Z
+              4.5 %  <- entitiesmp.dll!~?Particles_RocketTrail@@YAXPAVCEntity@@M@Z <- entitiesmp.dll!~?Particles_ViewerLocal@@YAXPAVCEntity@@@Z <- entitiesmp.dll!~?RenderParticles@CPlayer@@UAEXXZ
+    1.6 %     1371  engine.dll!~?SetCurrentViewport_OGL@CGfxLibrary@@AAEHPAVCViewPort@@@Z
+             12.1 %  <- engine.dll!~?RenderModel_View@CModelObject@@AAEXAAVCRenderModel@@@Z <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+             11.5 %  <- engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ <- engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ <- engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ
+             10.1 %  <- engine.dll!~?RenderModel_View@CModelObject@@AAEXAAVCRenderModel@@@Z <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z
+              8.0 %  <- engine.dll!~?RenderModel_View@CModelObject@@AAEXAAVCRenderModel@@@Z <- engine.dll!~?RenderModel_View@CModelObject@@AAEXAAVCRenderModel@@@Z <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z
+              4.3 %  <- engine.dll!~?RenderModel_View@CModelObject@@AAEXAAVCRenderModel@@@Z <- engine.dll!~?SetCurrentViewport_OGL@CGfxLibrary@@AAEHPAVCViewPort@@@Z <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z
+    1.5 %     1261  glide3x.dll!__grCommandTransportMakeRoom@12
+             42.0 %  <- (no return address found)
+             19.7 %  <- glide3x.dll!__grValidateTMUState
+             15.7 %  <- glide3x.dll!__grEnableSliCtrl
+              9.4 %  <- glide3x.dll!__grCommandTransportMakeRoom@12
+              7.0 %  <- retroicd.dll!_clip_tri_4
+    1.4 %     1219  glide3x.dll!__grDrawVertexList@20
+             85.0 %  <- (no return address found)
+              3.4 %  <- glide3x.dll!__grDrawVertexList@20
+              3.2 %  <- retroicd.dll!_fxSetupTextureEnvNapalm_NoLock
+              3.1 %  <- glide3x.dll!_grDrawVertexArray@12
+              2.3 %  <- glide3x.dll!_grDrawVertexArray@12 <- retroicd.dll!_fx_check_IsInHardware
+    1.4 %     1207  kernel32.dll!~TlsGetValue
+             32.6 %  <- glide3x.dll!_grDrawTriangle@12 <- glide3x.dll!_grDrawVertexArray@12
+             19.8 %  <- glide3x.dll!_internal_trisetup.isra.0
+              5.6 %  <- glide3x.dll!_grDrawTriangle@12 <- glide3x.dll!__trisetup_Default_win_cull_valid@12 <- glide3x.dll!_grDrawVertexArray@12
+              3.0 %  <- glide3x.dll!_grDrawVertexArray@12 <- retroicd.dll!_fx_check_IsInHardware
+              2.6 %  <- glide3x.dll!__grValidateTMUState <- retroicd.dll!_fxSetupTextureEnvNapalm_NoLock
+    1.4 %     1196  engine.dll!~?RenderView@@YAXAAVCWorld@@AAVCEntity@@AAVCAnyProjection3D@@AAVCDrawPort@@@Z
+             60.2 %  <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?RenderView@@YAXAAVCWorld@@AAVCEntity@@AAVCAnyProjection3D@@AAVCDrawPort@@@Z
+             24.9 %  <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+              5.8 %  <- engine.dll!~?RenderView@@YAXAAVCWorld@@AAVCEntity@@AAVCAnyProjection3D@@AAVCDrawPort@@@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z
+              3.0 %  <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?RenderView@@YAXAAVCWorld@@AAVCEntity@@AAVCAnyProjection3D@@AAVCDrawPort@@@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+              1.8 %  <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?RenderView@@YAXAAVCWorld@@AAVCEntity@@AAVCAnyProjection3D@@AAVCDrawPort@@@Z <- engine.dll!~?RenderView@@YAXAAVCWorld@@AAVCEntity@@AAVCAnyProjection3D@@AAVCDrawPort@@@Z
+    1.4 %     1172  retroicd.dll!__mesa_x86_cliptest_points4
+             97.4 %  <- retroicd.dll!_run_vertex_stage
+              1.5 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!_fxSetupBlend
+              1.0 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!__ac_import_color
+    1.3 %     1089  engine.dll!~?MakeMappingVectors@CMappingDefinition@@QBEXABVCMappingVectors@@AAV2@@Z
+             85.7 %  <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+             14.1 %  <- engine.dll!~?RenderView@@YAXAAVCWorld@@AAVCEntity@@AAVCAnyProjection3D@@AAVCDrawPort@@@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+              0.1 %  <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+              0.1 %  <- msvcrt.dll!~perror <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+    1.3 %     1085  msvcrt.dll!~qsort
+             51.8 %  <- entitiesmp.dll!~?Particles_Growth@@YAXPAVCEntity@@PAVCTextureData@@AAV?$AABBox@M$02@@0J@Z <- entitiesmp.dll!~?Particles_ViewerLocal@@YAXPAVCEntity@@@Z <- entitiesmp.dll!~?RenderParticles@CPlayer@@UAEXXZ
+             15.9 %  <- retroicd.dll!__tnl_run_pipeline <- entitiesmp.dll!~?Particles_Growth@@YAXPAVCEntity@@PAVCTextureData@@AAV?$AABBox@M$02@@0J@Z <- entitiesmp.dll!~?Particles_ViewerLocal@@YAXPAVCEntity@@@Z
+             13.5 %  <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z
+              7.6 %  <- glide3x.dll!_grDrawVertexArray@12 <- entitiesmp.dll!~?Particles_Growth@@YAXPAVCEntity@@PAVCTextureData@@AAV?$AABBox@M$02@@0J@Z <- entitiesmp.dll!~?Particles_ViewerLocal@@YAXPAVCEntity@@@Z
+              2.9 %  <- engine.dll!~?SetCurrentViewport_OGL@CGfxLibrary@@AAEHPAVCViewPort@@@Z <- entitiesmp.dll!~?Particles_Growth@@YAXPAVCEntity@@PAVCTextureData@@AAV?$AABBox@M$02@@0J@Z <- entitiesmp.dll!~?Particles_ViewerLocal@@YAXPAVCEntity@@@Z
+    1.2 %     1015  msvcrt.dll!~modf
+             17.9 %  <- msvcrt.dll!~modf <- entitiesmp.dll!~?Particles_Ghostbuster@@YAXABV?$Vector@M$02@@0JMMM@Z <- entitiesmp.dll!~?Particles_Growth@@YAXPAVCEntity@@PAVCTextureData@@AAV?$AABBox@M$02@@0J@Z
+              6.5 %  <- msvcrt.dll!~modf <- engine.dll!~?SetCurrentViewport_OGL@CGfxLibrary@@AAEHPAVCViewPort@@@Z <- engine.dll!~?Lerp@CPlacement3D@@QAEXABV1@0M@Z
+              6.2 %  <- entitiesmp.dll!~?Particles_Ghostbuster@@YAXABV?$Vector@M$02@@0JMMM@Z <- entitiesmp.dll!~?Particles_Growth@@YAXPAVCEntity@@PAVCTextureData@@AAV?$AABBox@M$02@@0J@Z <- entitiesmp.dll!~?Particles_ViewerLocal@@YAXPAVCEntity@@@Z
+              5.1 %  <- msvcrt.dll!~modf <- engine.dll!~?GetFrame@CAnimObject@@QBEXAAJ0AAM@Z <- engine.dll!~?SetupModelRendering@CModelObject@@QAEXAAVCRenderModel@@@Z
+              4.7 %  <- msvcrt.dll!~modf <- engine.dll!~?Cos@@YAMM@Z <- engine.dll!~?MakeRotationMatrix@@YAXAAV?$Matrix@M$02$02@@ABV?$Vector@M$02@@@Z
+    1.2 %     1013  retroicd.dll!_trans_4_GLubyte_4f_raw
+             69.2 %  <- retroicd.dll!_import
+             28.9 %  <- retroicd.dll!_import <- retroicd.dll!_matrix_invert.isra.0
+              1.9 %  <- retroicd.dll!_import <- retroicd.dll!_fx_render_triangles_elts_batched
+    1.1 %      933  engine.dll!~?PreClip@CPerspectiveProjection3D@@UBEXABV?$Vector@M$02@@AAV2@@Z
+             62.7 %  <- engine.dll!~?Particle_RenderQuad3D@@YAXABV?$Vector@M$02@@000K@Z <- entitiesmp.dll!~?Particles_Growth@@YAXPAVCEntity@@PAVCTextureData@@AAV?$AABBox@M$02@@0J@Z <- entitiesmp.dll!~?Particles_ViewerLocal@@YAXPAVCEntity@@@Z
+             23.5 %  <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+              5.9 %  <- engine.dll!~?Particle_RenderQuad3D@@YAXABV?$Vector@M$02@@000K@Z <- engine.dll!~?Particle_RenderQuad3D@@YAXABV?$Vector@M$02@@000K@Z <- entitiesmp.dll!~?Particles_Growth@@YAXPAVCEntity@@PAVCTextureData@@AAV?$AABBox@M$02@@0J@Z
+              1.4 %  <- engine.dll!~?CreateAttachment@CModelObject@@QAEHAAVCRenderModel@@AAVCAttachmentModelObject@@@Z <- engine.dll!~?SetupModelRendering@CModelObject@@QAEXAAVCRenderModel@@@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+              1.1 %  <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z
+    1.1 %      920  glide3x.dll!_grDrawTriangle@12
+             69.0 %  <- glide3x.dll!_grDrawVertexArray@12
+             11.4 %  <- glide3x.dll!__trisetup_Default_win_cull_valid@12 <- glide3x.dll!_grDrawVertexArray@12
+              7.1 %  <- glide3x.dll!_grDrawVertexArray@12 <- retroicd.dll!_fxSetupTexture_NoLock
+              4.8 %  <- retroicd.dll!_fxSetupTextureSingleTMUNapalm_NoLock <- glide3x.dll!_grDrawVertexArray@12
+              3.3 %  <- glide3x.dll!_grDrawVertexArray@12 <- retroicd.dll!_fx_check_IsInHardware
+    1.0 %      807  glide3x.dll!_grDrawVertexArray@12
+             41.8 %  <- retroicd.dll!_fx_check_IsInHardware
+             29.5 %  <- (no return address found)
+              5.1 %  <- glide3x.dll!_grDrawVertexArray@12 <- retroicd.dll!_fx_check_IsInHardware
+              3.8 %  <- glide3x.dll!__trisetup_Default_win_cull_valid@12
+              3.8 %  <- retroicd.dll!_fxSetupTexture_NoLock <- retroicd.dll!_fx_check_IsInHardware
+    1.0 %      806  engine.dll!~?Particle_RenderQuad3D@@YAXABV?$Vector@M$02@@000K@Z
+            100.0 %  <- entitiesmp.dll!~?Particles_Growth@@YAXPAVCEntity@@PAVCTextureData@@AAV?$AABBox@M$02@@0J@Z <- entitiesmp.dll!~?Particles_ViewerLocal@@YAXPAVCEntity@@@Z <- entitiesmp.dll!~?RenderParticles@CPlayer@@UAEXXZ
+    1.0 %      804  engine.dll!~??1CCollisionInfo@@QAE@XZ
+             58.1 %  <- engine.dll!~??1CCollisionInfo@@QAE@XZ <- engine.dll!~??1CCollisionInfo@@QAE@XZ <- engine.dll!~?ClipMove@CWorld@@QAEXAAVCClipMove@@@Z
+             27.1 %  <- engine.dll!~??1CCollisionInfo@@QAE@XZ <- engine.dll!~?ClipMove@CWorld@@QAEXAAVCClipMove@@@Z <- engine.dll!~?TryToMove@CMovableEntity@@QAEHPAV1@HH@Z
+             11.4 %  <- engine.dll!~??1CCollisionInfo@@QAE@XZ <- engine.dll!~??1CCollisionInfo@@QAE@XZ <- engine.dll!~??1CCollisionInfo@@QAE@XZ
+              1.0 %  <- engine.dll!~?CacheNearPolygons@CMovableEntity@@QAEXXZ <- entitiesmp.dll!~?SetDefaultProperties@CCamera@@UAEXXZ <- engine.dll!~?HandleMovers@CSessionState@@QAEXXZ
+              0.6 %  <- engine.dll!~?TryToMove@CMovableEntity@@QAEHPAV1@HH@Z <- engine.dll!~?DoMoving@CMovableEntity@@UAEXXZ <- engine.dll!~?HandleMovers@CSessionState@@QAEXXZ
+    0.9 %      801  engine.dll!~?TestBrushSector@CCastRay@@QAEXPAVCBrushSector@@@Z
+             76.9 %  <- engine.dll!~?TestThroughSectors@CCastRay@@QAEXXZ <- engine.dll!~?CastRay@CWorld@@QAEXAAVCCastRay@@@Z <- entitiesmp.dll!~?UpdateTargetingInfo@CPlayerWeapons@@QAEXXZ
+             16.4 %  <- engine.dll!~?TestThroughSectors@CCastRay@@QAEXXZ <- engine.dll!~?CastRay@CWorld@@QAEXAAVCCastRay@@@Z <- entitiesmp.dll!~?IsVisible@CEnemyBase@@QAEHPAVCEntity@@@Z
+              1.2 %  <- ntdll.dll!~RtlMultiAppendUnicodeStringBuffer <- ntdll.dll!~strchr <- engine.dll!~?TestThroughSectors@CCastRay@@QAEXXZ
+              1.2 %  <- engine.dll!~?TestThroughSectors@CCastRay@@QAEXXZ <- engine.dll!~?CastRay@CWorld@@QAEXAAVCCastRay@@@Z <- entitiesmp.dll!~?CutWithChainsaw@CPlayerWeapons@@QAEHMMMMMM@Z
+              1.1 %  <- engine.dll!~?TestThroughSectors@CCastRay@@QAEXXZ <- engine.dll!~?CastRay@CWorld@@QAEXAAVCCastRay@@@Z <- entitiesmp.dll!~?LaunchBullet@CBullet@@QAEXHHH@Z
+    0.9 %      729  retroicd.dll!__tnl_vb_bind_arrays
+             86.6 %  <- (no return address found)
+              7.4 %  <- retroicd.dll!__tnl_InvalidateState
+              2.2 %  <- retroicd.dll!__tnl_validate_pipeline
+              1.2 %  <- retroicd.dll!__tnl_InvalidateState <- retroicd.dll!__tnl_validate_pipeline
+              1.0 %  <- retroicd.dll!__tnl_run_pipeline
+    0.7 %      620  glide3x.dll!__grBufferNumPending@0
+             95.8 %  <- ntdll.dll!~RtlQueryEnvironmentVariable_U
+              3.9 %  <- ntdll.dll!~RtlQueryEnvironmentVariable_U <- glide3x.dll!__grChipMask
+              0.3 %  <- glide3x.dll!_grBufferSwap@4
+    0.7 %      585  retroicd.dll!__mesa_sse_transform_points3_perspective
+             48.2 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!_fxSetupBlend
+             46.3 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!__ac_import_color
+              3.1 %  <- retroicd.dll!_run_vertex_stage
+              1.9 %  <- retroicd.dll!_run_vertex_stage <- glide3x.dll!_grCullMode@4 <- retroicd.dll!_fxSetupBlend
+              0.3 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!_fx_render_triangles_elts_batched <- retroicd.dll!_fxSetupBlend
+    0.7 %      571  retroicd.dll!_tnl_compact_drawelements
+             77.8 %  <- (no return address found)
+             10.3 %  <- engine.dll!~?RelativeToAbsoluteSmooth@CPlacement3D@@QAEXABV1@@Z
+              7.5 %  <- retroicd.dll!_tnl_compact_drawelements
+              1.2 %  <- retroicd.dll!__tnl_DrawElements@16 <- engine.dll!~?SetAsCurrent@CTextureData@@QAEXJ@Z
+              1.1 %  <- retroicd.dll!__tnl_DrawElements@16
+    0.6 %      495  retroicd.dll!__mesa_sse_transform_points3_general
+             35.2 %  <- retroicd.dll!_run_vertex_stage <- glide3x.dll!_grCullMode@4 <- retroicd.dll!_fxSetupBlend
+             24.8 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!_fxSetupBlend
+             21.6 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!_matrix_invert.isra.0 <- retroicd.dll!_fxSetupBlend
+              6.9 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!__ac_import_color
+              3.4 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!_fx_render_triangles_elts_batched <- retroicd.dll!_fxSetupBlend
+    0.5 %      456  retroicd.dll!_fx_render_triangles_elts_batched
+             76.5 %  <- (no return address found)
+             10.1 %  <- glide3x.dll!_grCullMode@4
+              4.2 %  <- retroicd.dll!_run_render
+              3.7 %  <- retroicd.dll!_clip_elt_triangles
+              3.1 %  <- retroicd.dll!_fxSetupTexture_NoLock
+    0.5 %      451  engine.dll!~?GetFrame@CAnimObject@@QBEJXZ
+             60.8 %  <- engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ <- engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ <- engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ
+              6.9 %  <- engine.dll!~?RenderModel_View@CModelObject@@AAEXAAVCRenderModel@@@Z <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z
+              4.7 %  <- engine.dll!~?InitTexture@CDrawPort@@QBEXPAVCTextureObject@@H@Z <- engine.dll!~?InitTexture@CDrawPort@@QBEXPAVCTextureObject@@H@Z <- entitiesmp.dll!~??1CPlayerWeapons@@UAE@XZ
+              4.4 %  <- engine.dll!~?RenderModel_View@CModelObject@@AAEXAAVCRenderModel@@@Z <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+              3.5 %  <- engine.dll!~?RenderModel_View@CModelObject@@AAEXAAVCRenderModel@@@Z <- engine.dll!~?SetCurrentViewport_OGL@CGfxLibrary@@AAEHPAVCViewPort@@@Z <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z
+    0.5 %      445  ntdll.dll!~KiFastSystemCallRet
+             29.4 %  <- ntdll.dll!~ZwDeviceIoControlFile <- kernel32.dll!~ClearCommError <- engine.dll!~?GetInput@CInput@@QAEXH@Z
+             14.2 %  <- user32.dll!~GetDC <- engine.dll!~?GetRenderingTime@CTextureEffectGlobal@@QAENXZ <- engine.dll!~?SwapBuffers@CGfxLibrary@@QAEXPAVCViewPort@@@Z
+             13.3 %  <- ntdll.dll!~ZwWaitForMultipleObjects <- kernel32.dll!~CreateFileMappingA <- ntdll.dll!~RtlFreeHeap
+              8.3 %  <- ntdll.dll!~ZwCreateEvent <- kernel32.dll!~CreateEventW <- kernel32.dll!~CreateEventA
+              7.4 %  <- ntdll.dll!~ZwClose <- kernel32.dll!~CloseHandle <- kernel32.dll!~ClearCommError
+    0.5 %      441  engine.dll!~?TestSphereToFrustum@CPerspectiveProjection3D@@UBEJABV?$Vector@M$02@@M@Z
+             56.5 %  <- engine.dll!~?Particle_RenderQuad3D@@YAXABV?$Vector@M$02@@000K@Z <- entitiesmp.dll!~?Particles_Growth@@YAXPAVCEntity@@PAVCTextureData@@AAV?$AABBox@M$02@@0J@Z <- entitiesmp.dll!~?Particles_ViewerLocal@@YAXPAVCEntity@@@Z
+             17.2 %  <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+              6.6 %  <- engine.dll!~?CreateAttachment@CModelObject@@QAEHAAVCRenderModel@@AAVCAttachmentModelObject@@@Z <- engine.dll!~?SetupModelRendering@CModelObject@@QAEXAAVCRenderModel@@@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+              3.6 %  <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z
+              2.3 %  <- engine.dll!~?Particle_RenderSquare@@YAXABV?$Vector@M$02@@MMKM@Z <- entitiesmp.dll!~?Particles_BloodSpray@@YAXW4SprayParticlesType@@V?$Vector@M$02@@1MV?$AABBox@M$02@@1MMK@Z <- entitiesmp.dll!~?SetDefaultProperties@CBloodSpray@@UAEXXZ
+    0.5 %      437  retroicd.dll!_clip_tri_4
+             57.4 %  <- retroicd.dll!_clip_elt_triangles
+             26.1 %  <- glide3x.dll!__grChipMask <- retroicd.dll!_clip_elt_triangles
+             11.0 %  <- glide3x.dll!__grRebuildDataList@0 <- retroicd.dll!_clip_elt_triangles
+              4.6 %  <- glide3x.dll!__grRebuildDataList@0 <- glide3x.dll!__grChipMask <- retroicd.dll!_clip_elt_triangles
+              0.9 %  <- glide3x.dll!__grEnableSliCtrl <- retroicd.dll!_clip_elt_triangles
+    0.5 %      418  engine.dll!~?GetHighPrecisionTimer@CTimer@@QAE?AVCTimerValue@@XZ
+             27.0 %  <- engine.dll!~?SetCurrentViewport_OGL@CGfxLibrary@@AAEHPAVCViewPort@@@Z <- engine.dll!~?RenderModel_View@CModelObject@@AAEXAAVCRenderModel@@@Z <- engine.dll!~?RenderModel@CModelObject@@QAEXAAVCRenderModel@@@Z
+             11.2 %  <- engine.dll!~?SetCurrentViewport_OGL@CGfxLibrary@@AAEHPAVCViewPort@@@Z <- engine.dll!~?RenderModel_View@CModelObject@@AAEXAAVCRenderModel@@@Z <- engine.dll!~?RenderModel_View@CModelObject@@AAEXAAVCRenderModel@@@Z
+              5.5 %  <- engine.dll!~?SetCurrentViewport_OGL@CGfxLibrary@@AAEHPAVCViewPort@@@Z <- engine.dll!~?SetCurrentViewport_OGL@CGfxLibrary@@AAEHPAVCViewPort@@@Z <- engine.dll!~?RenderModel_View@CModelObject@@AAEXAAVCRenderModel@@@Z
+              4.5 %  <- engine.dll!~?SetCurrentViewport_OGL@CGfxLibrary@@AAEHPAVCViewPort@@@Z <- engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ <- engine.dll!~?IsFirstMip@CBrushMip@@QAEHXZ
+              4.3 %  <- engine.dll!~?SetCurrentViewport_OGL@CGfxLibrary@@AAEHPAVCViewPort@@@Z <- engine.dll!~?SetAsCurrent@CTextureData@@QAEXJ@Z <- engine.dll!~?RenderModel_View@CModelObject@@AAEXAAVCRenderModel@@@Z
+    0.5 %      411  retroicd.dll!_emit_wgt0t1
+             98.3 %  <- (no return address found)
+              1.5 %  <- retroicd.dll!_fxCheckTexSizes
+              0.2 %  <- retroicd.dll!_run_render
+    0.5 %      386  glide3x.dll!__grValidateState
+             75.1 %  <- (no return address found)
+              3.9 %  <- glide3x.dll!_grDrawVertexArray@12 <- retroicd.dll!_fx_check_IsInHardware
+              2.3 %  <- glide3x.dll!__grValidateState <- glide3x.dll!__grDrawVertexList@20
+              2.3 %  <- retroicd.dll!_fxSetupTextureEnvNapalm_NoLock
+              2.1 %  <- glide3x.dll!__grDrawVertexList@20
+    0.5 %      384  engine.dll!~?HasAlpha@CModelObject@@QAEHXZ
+             74.0 %  <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z
+             26.0 %  <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z <- engine.dll!~?GetCurrentMipBrushingFactor@CWorldRenderPrefs@@QAEMM@Z <- engine.dll!~?Particle_PrepareEntity@@YAXMHHPAVCEntity@@@Z
+    0.4 %      379  retroicd.dll!__ac_import_texcoord
+             48.3 %  <- retroicd.dll!__ac_import_color
+             21.6 %  <- retroicd.dll!_matrix_invert.isra.0 <- retroicd.dll!__ac_import_color
+             19.5 %  <- retroicd.dll!__tnl_vb_bind_arrays
+              5.5 %  <- retroicd.dll!_fx_render_triangles_elts_batched
+              2.6 %  <- retroicd.dll!_fx_render_triangles_elts_batched <- retroicd.dll!__ac_import_color
+    0.4 %      377  retroicd.dll!__mesa_update_texture
+             39.0 %  <- (no return address found)
+             14.1 %  <- retroicd.dll!__mesa_update_modelview_project
+              6.1 %  <- retroicd.dll!__mesa_update_modelview_project <- retroicd.dll!_fxRunPipeline
+              5.6 %  <- retroicd.dll!__tnl_run_pipeline
+              4.8 %  <- retroicd.dll!__mesa_update_modelview_project <- engine.dll!~?RenderView@@YAXAAVCWorld@@AAVCEntity@@AAVCAnyProjection3D@@AAVCDrawPort@@@Z

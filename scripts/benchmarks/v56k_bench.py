@@ -558,8 +558,13 @@ def title_driver_paths(title):
         cands = by_name_candidates(root, name)
         icd = cands[0] if ("/" in name or "\\" in name) else cands[-1]
     icd = icd or VERSION_FILES["icd"]
-    glide = (rf"{root}\glide3x.dll"
-             if root and getattr(title, "local_glide", False)
+    # The staged copy sits beside the EXE, which is not always the title's root:
+    # Serious Sam's is Bin\SeriousSam.exe. Until 2026-12-20 every TSE +ours row
+    # named <root>\glide3x.dll (md5 "-") while the game loaded Bin\glide3x.dll -
+    # its profile's module list showed the Bin copy at the candidate's image base.
+    gdir = getattr(title, "local_glide_dir", None) or root
+    glide = (rf"{gdir}\glide3x.dll"
+             if gdir and getattr(title, "local_glide", False)
              else VERSION_FILES["glide3x"])
     return icd, glide
 
@@ -2100,6 +2105,7 @@ class SeriousSam:
         if ours not in ("", "ours"):
             raise SystemExit(f"{tid}: the only suffix is +ours, not +{ours}")
         self.local_glide = ours == "ours"
+        self.local_glide_dir = rf"{root}\Bin"        # beside SeriousSam.exe (title_driver_paths)
         base, _, preset = (api or "opengl").partition("-")
         if base not in ("opengl", "d3d"):
             raise SystemExit(f"{tid}: api must be opengl or d3d (optionally -speed/-normal/-quality), not {api!r}")
@@ -2194,7 +2200,7 @@ class SeriousSam:
         # the player's settings first: nothing below may run without them kept
         self._persist_backup = await box.download(self.persist)
         self._persist_saved = True
-        g = await _stage_local_glide(box, rf"{self.root}\Bin", self.local_glide)
+        g = await _stage_local_glide(box, self.local_glide_dir, self.local_glide)
         if g and "OUR h5 glide3x" not in self.engine:
             self.engine = self.engine.rstrip(")") + f"; OUR h5 glide3x md5 {g} game-local in Bin)"
         if self.demo:

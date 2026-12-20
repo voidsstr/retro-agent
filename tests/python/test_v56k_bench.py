@@ -1631,6 +1631,21 @@ def test_each_lane_names_the_driver_files_it_actually_loads(bench):
     assert glide == rf"{rtcw.root}\glide3x.dll"
 
 
+def test_a_title_whose_exe_sits_below_its_root_names_the_glide_it_stages(bench):
+    """TSE's +ours lane stages our Glide in Bin\\, beside SeriousSam.exe, where the
+    game loads it. The row's provenance named <root>\\glide3x.dll (absent, md5 "-")
+    until 2026-12-20; the profile's module list showed Bin\\glide3x.dll loaded."""
+    ours = bench.TITLES["serioussam2"]("opengl-speed+ours")
+    assert ours.local_glide
+    assert bench.title_driver_paths(ours)[1] == rf"{ours.root}\Bin\glide3x.dll"
+    assert bench.title_driver_paths(ours)[1] != rf"{ours.root}\glide3x.dll"     # the old answer
+    plain = bench.TITLES["serioussam2"]("opengl-speed")
+    assert not plain.local_glide
+    assert bench.title_driver_paths(plain)[1] == bench.VERSION_FILES["glide3x"]
+    q2a = bench.Quake2AllOurs()                     # a title with no exe folder keeps its root
+    assert bench.title_driver_paths(q2a)[1] == rf"{q2a.root}\glide3x.dll"
+
+
 def test_our_icd_is_recognised_by_its_tag_in_gl_version_or_gl_renderer(bench):
     """0.1.83 moved the build tag from GL_RENDERER to GL_VERSION (id Tech 3 and
     Torque reset their graphics whenever the renderer string changed). Rows

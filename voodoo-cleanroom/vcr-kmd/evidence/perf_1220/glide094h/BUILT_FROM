@@ -1,0 +1,18 @@
+h5 Glide 094h candidate = the deployed 0.94g + TLSFAST + ENV-ONCE (clean-room lane), built 2026-12-20
+
+source   fork voidsstr/retro3dfx-glide, branch retro3dfx-094h
+commit   e184014c365c560dccf7d8fb5037136fb59aec79 (merge)
+         = cc72588f (deployed 0.94g)
+         + a4b432b  TLSFAST  (branch retro3dfx-094g-tlsfast): GR_DCL_GC reads the GC from the TEB on NT
+         + 7283c45  ENV-ONCE (branch retro3dfx-094g-envcache): FX_GLIDE_A0_READ_ABORT read once
+changes  glide3x/h5/glide3/src/fxglide.h, gthread.c, h5tlsfast.h (TLSFAST); glide3x/h5/minihwc/minihwc.c (ENV-ONCE)
+         - the two never touch the same file; the merges were clean
+
+build    PATH=<nasm-install>/bin:$PATH bash voodoo-cleanroom/build-stack.sh <workdir> --h5-only
+
+out      glide3x_h5_094h_c_f2214f62.dll     C triangle setup,   1,110,819 bytes
+         glide3x_h5_094h_x86_b8c2f406.dll   asm triangle setup, 1,175,022 bytes
+         neither is committed; MD5SUMS names both
+
+objdump  377 %fs: loads (d2c099dc: 2) = TLSFAST; the SLI read toggles call _hwcGetenv only behind
+         a js on the not-read-yet state = ENV-ONCE

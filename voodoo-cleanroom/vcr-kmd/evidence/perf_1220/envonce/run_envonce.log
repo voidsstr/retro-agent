@@ -1,0 +1,34 @@
+start 14:57:57
+held 192.168.1.124 until 2026-12-20 16:12:58
+system ICD before: aa5b20e20f4d8e4e973c2073b158aa31
+system ICD now:    c5d20c524bc8f423a84ade790a9f84b7 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+[15:06:38]   [1/8] tse_warm       serioussam2:opengl-speed 1024x768x32  48.2 fps
+[15:10:19]   [2/8] tse_a1         serioussam2:opengl-speed 1024x768x32  49.4 fps
+[15:13:57]   [3/8] tse_b1         serioussam2:opengl-speed+ours 1024x768x32  52.0 fps
+[15:17:33]   [4/8] tse_a2         serioussam2:opengl-speed 1024x768x32  49.6 fps
+[15:21:20]   [5/8] tse_b2         serioussam2:opengl-speed+ours 1024x768x32  51.9 fps
+[15:24:55]   [6/8] tse_a3         serioussam2:opengl-speed 1024x768x32  49.5 fps
+[15:28:30]   [7/8] tse_b3         serioussam2:opengl-speed+ours 1024x768x32  51.9 fps
+[15:32:08]   [8/8] tse_bstk       serioussam2:opengl-speed+ours 1024x768x32  51.4 fps
+[15:32:08] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/envonce/round/round.json
+stk 7730756 bytes
+# retrogl fxprof v1 samples=86026 idle=9848 dropped=0 frame_ms=100 frames_kept=8580 frames_long=145
+6349e1ee 4 63380000 C:\WINDOWS\system32\retroicd.dll
+# stk C:\RETRO_AGENT\cr\prof_tse_envonce.txt.stk records=96197 frames=8739 dropped=0 chain=4 raw=12
+system ICD before: c5d20c524bc8f423a84ade790a9f84b7
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+envonce done 15:32:14
+released

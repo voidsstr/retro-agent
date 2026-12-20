@@ -218,6 +218,54 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-20 15:45) - our Glide read the registry on every SLI LFB lock: ENV-ONCE is +4.9 % in TSE; 094h built; both boxes stopped to cool
+
+- **`.124` is SHUT DOWN** (15:40, at the user's request, to let it cool). The ENV-ONCE round left it
+  as found first:
+  - ICD 0.1.100 `aa5b20e2` in system32 and the Quake II / Team Arena trees;
+  - system32 Glide `d2c099dc`;
+  - no game-local `glide3x.dll` anywhere, TSE's `Bin\` included;
+  - hold released.
+
+  It is activated (LICSTATUS/WMI), so it boots normally when switched on. It boots from its own disk:
+  the PXE server has logged no request from its MAC since November, across dozens of reboots.
+- **The ICD's stack profiler (`perf_1220/stkprof/`)** is candidate 0.1.100-stkprof1 `c5d20c52`.
+  - It records call paths and frame lengths. Proven in the XP build VM, then run on TSE.
+  - **4.9 % of TSE's demo frame was the registry:** `hwcGetenv` in our h5 Glide. 3dfx's
+    `hwcSLIReadEnable`/`Disable` read `FX_GLIDE_A0_READ_ABORT` (`getenv` plus HKCU and HKLM
+    registry opens) on every call, four calls per SLI LFB read lock and unlock, and TSE reads depth
+    back for its lens flares.
+- **ENV-ONCE (`perf_1220/envonce/`, fork `retro3dfx-094g-envcache` `7283c45`)** reads the variable
+  once. One clean boot, alternating with the deployed Glide, TSE 1024x768x32 Speed, cfg 5:
+  - `d2c099dc`: 49.4 / 49.6 / 49.5;
+  - ENV-ONCE `539da38f`: 52.0 / 51.9 / 51.9;
+  - **+4.9 %**, and the arms do not overlap.
+
+  In its profile `hwcGetenv` is 0.00 % (was 4.88 %) and ntdll 1.7 % (was 6.1 %).
+- **Harness fix:** every TSE `+ours` row named `<root>\glide3x.dll` (md5 `-`) while the game loaded
+  `Bin\glide3x.dll`. The fps were right, the provenance was not. `title_driver_paths` now takes a
+  title's `local_glide_dir`.
+- **094h (`perf_1220/glide094h/`, fork `retro3dfx-094h` `e184014`)** = the deployed 0.94g + TLSFAST
+  + ENV-ONCE: built (C `f2214f62`, asm `b8c2f406`), **not run on the board**. Two things stand
+  before it ships:
+  - its gate: our Glide's titles at cfg 5, then AA once each;
+  - `test_h5_glide_fixes.py`'s H1 guard, which rejects every TLSFAST build (282 TEB reads, all
+    gated). It must learn the difference first.
+
+  Making it system32's Glide is the user's call.
+- **Correction to the 13:05 entry below:** the `perf_1220/tse_prof` profile was NOT frame-gated.
+  The 0.1.100 ICD ignores `RETROGL_PROF_FRAME`; the gate came in 0.1.101. So it counted level
+  loading too. The ntdll heap walk it showed is loading: 60 samples in the demo frames, 1,871
+  outside. Over the demo, ntdll is 6.1 %, and 4.3 points of that is the registry on our Glide's
+  behalf.
+- **`.243` (Voodoo 2)** has been off the network since the 02:22 reboot. Its agent last started
+  12-19 23:48, and nothing answers ARP. It needs its power button. When it is switched on after a
+  long power-off, expect one F1 at POST (the dead CMOS battery: 301 / 163).
+- **Next, when the boxes are back:**
+  - on `.124`, 094h's gate (after the guard test learns TLSFAST);
+  - TRILIST part 2 (System Shock 2 through ddglide, and the other titles that take its path);
+  - on `.243`, the V2 rounds `plans/ab1220.json` / `plans/tc1220.json`.
+
 ### Resume point (2026-12-20 14:10) - the Quake II bench rows stand; `.124` re-synced; `.243` still off the network
 
 - **The bench's Quake II rows stand, but "the renderer is built once" was false off 1024x768.** The
@@ -257,6 +305,9 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
   removes, which matches its +1.5 %. The profiler cost 1.6 % (47.9 vs 48.7 fps unprofiled, which
   read 48.7 before and after). Next step there: name `ntdll`'s 9.1 % (no symbols in the report;
   heap or lock calls from the engine or from us) before guessing at it.
+  **Corrected 15:45: this profile was not frame-gated** - 0.1.100 ignores `RETROGL_PROF_FRAME`. So
+  the 9.1 % mixes the level load with the demo. Over the demo alone, ntdll is 6.1 %, 4.3 points of
+  it the registry read by our Glide's SLI toggles (`perf_1220/stkprof/`, fixed by ENV-ONCE).
 
 ### Resume point (2026-12-20 12:15) - the UBCOLOR gate is done: DOOM 3 is 3.4 % slower with both switches; chain 6 splits them; TRILIST +5 % in CS 1.6; `.243` still dark
 
