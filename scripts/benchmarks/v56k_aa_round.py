@@ -119,7 +119,9 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(REPO / "scripts" / "fleet"))
 from client.retro_protocol import RESP_ERROR, RESP_OK_BINARY, RetroConnection  # noqa: E402
+import deployhold  # noqa: E402
 # the gated Glide-key names every v56k_bench / v56k_shots launch blanks (panel 2.4.0+)
 from v56k_bench import GLIDE_KEY_PINS  # noqa: E402
 
@@ -130,6 +132,14 @@ CLASS_GUID = r"SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-0
 VCRCTL = r"C:\vcr\vcrctl.exe"
 
 LABEL = {5: "4chip-noaa", 6: "4chip-2xaa", 7: "4chip-4xaa", 8: "4chip-8xaa"}
+# The round keeps retro-autodeploy off its box (scripts/fleet/deployhold.py) from before its
+# reboot to its end: on 2026-12-19 autodeploy answered three new library titles with a GAMESYNC
+# on .124 at 20:45, in the middle of a round whose own reboot had just brought the box back, and
+# two DOOM 3 cells ran during it with nothing on either row. A hold expires by itself, so it is
+# refreshed before every cell (the longest one may run cell_timeout) and released on every exit.
+HOLDER = "v56k_aa_round.py pid %d" % os.getpid()
+HOLD_FIRST_MIN = 30
+GAMESYNC_BUSY = ("sizing", "copying")
 AA_CFGS = {6, 7, 8}
 # 1 = a malformed 4-chip request that froze the box (2026-09-26); 3 and 4 are
 # 2-chip AA shapes never measured in a clean boot. Not for an unattended round.
@@ -949,6 +959,64 @@ def reboot(ip):
     return r.returncode == 0, (r.stdout + r.stderr).strip()
 
 
+def hold_box(a, rec, minutes):
+    """Write (or refresh) this round's autodeploy hold on its box. A hold that could not be
+    written is SAID - in the log and in round.json - never assumed."""
+    try:
+        h = deployhold.hold(a.host, minutes, HOLDER, why="benchmark round cfg %s -> %s" % (a.cfg, a.outdir))
+        rec["autodeploy_hold"] = "held until " + h["until_text"]
+        return True
+    except deployhold.HoldTaken as e:   # held already - by someone else, whose hold we leave alone
+        note = "held by %s until %s (not this round's hold)" % (e.record.get("by"), e.record.get("until_text"))
+        if rec.get("autodeploy_hold") != note:
+            log(f"  the box is already {note}")
+        rec["autodeploy_hold"] = note
+        return True
+    except Exception as e:          # noqa: BLE001 - the round goes on, unprotected and saying so
+        rec["autodeploy_hold"] = "NOT HELD: %s: %s" % (type(e).__name__, e)
+        log(f"  !!! autodeploy hold not written ({type(e).__name__}: {e}) - a GAMESYNC may start "
+            f"during the round")
+        return False
+
+
+def release_box(host):
+    """Remove THIS round's hold (deployhold.release by=HOLDER: never another job's)."""
+    try:
+        if deployhold.release(host, by=HOLDER):
+            log("autodeploy hold released")
+    except Exception as e:          # noqa: BLE001
+        log(f"!!! autodeploy hold NOT released ({type(e).__name__}: {e}) - it expires by itself")
+
+
+async def gamesync_state(ip):
+    """GAMESYNC STATUS as a dict, or {"unreadable": why}. Never raises."""
+    try:
+        st, d = await cmd(ip, "GAMESYNC STATUS", 30)
+        txt = d.decode("latin-1", "replace")
+        if st == RESP_ERROR:
+            return {"unreadable": txt.strip()[:120]}
+        j = json.loads(txt)
+        return j if isinstance(j, dict) else {"unreadable": "not a JSON object"}
+    except Exception as e:          # noqa: BLE001
+        return {"unreadable": f"{type(e).__name__}: {e}"[:120]}
+
+
+async def gamesync_wait(ip, wait_s, poll=30.0):
+    """The box's GAMESYNC state once it is not syncing - or, after wait_s, the busy state.
+    A run already going when the round starts (started before the hold, or by hand) would
+    otherwise share the box with every cell."""
+    end = time.time() + wait_s
+    keep = ("state", "current_title", "elapsed_s", "files_written", "titles_done", "titles_total",
+            "unreadable")
+    while True:
+        gs = await gamesync_state(ip)
+        if gs.get("state") not in GAMESYNC_BUSY or time.time() >= end:
+            return {k: gs.get(k) for k in keep if k in gs}
+        log(f"  a GAMESYNC is {gs.get('state')} on the box ({gs.get('current_title') or '?'}) - "
+            f"waiting for it to finish")
+        await asyncio.sleep(poll)
+
+
 async def disarm(ip, class_key, rec):
     ok1, got1 = await set_dword(ip, DIAG, "SliAA", 0)
     ok2, got2 = await set_sz(ip, GLIDE_SVC_KEY, "SSTH3_SLI_AA_CONFIGURATION", 5)
@@ -973,6 +1041,15 @@ async def disarm(ip, class_key, rec):
 
 
 async def amain(a):
+    """The round (_amain); this round's autodeploy hold is released however it ends."""
+    try:
+        return await _amain(a)
+    finally:
+        if not getattr(a, "dry_run", False):
+            release_box(a.host)
+
+
+async def _amain(a):
     outdir = Path(a.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     cfg = a.cfg
@@ -1040,6 +1117,7 @@ async def amain(a):
         rec["updated"] = datetime.now().isoformat(timespec="seconds")
         (outdir / "round.json").write_text(json.dumps(rec, indent=1))
 
+    hold_box(a, rec, HOLD_FIRST_MIN)            # before the reboot: autodeploy answers a box that comes back
     if not a.no_reboot:
         log("safe-reboot ...")
         ok, out = reboot(a.host)
@@ -1059,6 +1137,16 @@ async def amain(a):
         log(f"  agent back; settling {a.settle} s")
         await asyncio.sleep(a.settle)
 
+    gs = await gamesync_wait(a.host, getattr(a, "gamesync_wait", 1200))
+    rec["gamesync_before"] = gs
+    if gs.get("state") in GAMESYNC_BUSY:
+        rec["stopped"] = (f"a GAMESYNC is {gs['state']} on the box ({gs.get('current_title') or '?'}) and did "
+                          f"not finish in {getattr(a, 'gamesync_wait', 1200)} s - a round shares no box with one")
+        save_rec()
+        log(f"  PREFLIGHT: {rec['stopped']}")
+        return 11
+    if gs.get("unreadable"):
+        log(f"  GAMESYNC STATUS could not be read ({gs['unreadable']}) - a sync during the round cannot be ruled out")
     class_key = await glide_class_key(a.host)
     diag = await read_diag(a.host)
     rec["diag_before"] = {k: diag.get(k) for k in ("SliAA", "SliAALive", "SliAAAutoOff", "SliPersistAll",
@@ -1110,6 +1198,7 @@ async def amain(a):
                     rec["stopped"] = why
                     save_rec()
                     return 8
+            hold_box(a, rec, max(HOLD_FIRST_MIN, a.cell_timeout / 60.0 + 15))
             t0 = time.time()
             rc = None
             try:
@@ -1203,6 +1292,7 @@ async def amain(a):
                     before = pngs()
                     argv = shots_argv(a, cfg, shot_dir, shots_env, games=g, res=res_)
                     log(f"  {tag}: {' '.join(argv[2:])}")
+                    hold_box(a, rec, max(HOLD_FIRST_MIN, a.cell_timeout / 60.0 + 15))
                     try:
                         r = subprocess.run(argv, capture_output=True, text=True, timeout=a.cell_timeout,
                                            cwd=str(REPO))
@@ -1241,6 +1331,7 @@ async def amain(a):
                         return 8
             log(f"  shots: {len(rec['shots']['files'])} PNG(s)")
         elif shot_cmd:
+            hold_box(a, rec, max(HOLD_FIRST_MIN, a.cell_timeout * 3 / 60.0 + 15))
             shot_dir = outdir / "shots"
             argv = shot_cmd
             log(f"  shots: {' '.join(argv[2:])}")
@@ -1354,6 +1445,9 @@ def main():
     ap.add_argument("--remove-aaf-leftovers", action="store_true",
                     help="delete FX_GLIDE_AA_* values the preflight finds in a glide/environment key "
                          "(read back absent) instead of refusing")
+    ap.add_argument("--gamesync-wait", type=int, default=1200,
+                    help="seconds to wait for a GAMESYNC already running on the box before the first "
+                         "cell; still running after that = the round stops (exit 11)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     a.only = [x for x in a.only.split(",") if x]

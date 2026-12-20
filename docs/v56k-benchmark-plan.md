@@ -161,6 +161,23 @@ Companion documents:
       FXT1 too; `seta r_force_compressed_textures "0"` in sof2mp.cfg is the fix
       if they look wrong (not set by the tune: unseen).
 
+12. **Nothing else may run on the box during a round - and if something did, the
+    row says so.** On 2026-12-19 `retro-autodeploy` answered three new library
+    titles with a GAMESYNC on `.124` at 20:45:19, right after a round's own
+    `safe-reboot.py` had brought the box back, and two DOOM 3 cells ran inside the
+    eleven-minute sync with nothing on their rows (their numbers happened to equal
+    the arms outside it - luck, not proof). Since then `v56k_aa_round.py` **holds
+    autodeploy off its box** (`scripts/fleet/deployhold.py`, a file under
+    `~/.retro-fleet/autodeploy-holds/`) from before the reboot to its end, refreshed
+    before every cell, released on every exit, and **waits for a GAMESYNC already
+    running** before its first cell (`--gamesync-wait`, exit 11 if it never ends).
+    A hold expires by itself (12 h at most), so a killed round cannot strand the
+    box. Running `v56k_bench.py` by hand? Hold the box yourself:
+    `python3 scripts/fleet/deployhold.py hold 192.168.1.124 60 "<why>"`, then
+    `release`. Either way `v56k_bench.py` reads GAMESYNC STATUS around every cell
+    and puts **"a GAMESYNC ran during the cell"** (or "could not be read") in the
+    row's notes - such a row is not a measurement of the driver alone.
+
 ## 1. Tools and how to run them
 
 | tool | what | run |

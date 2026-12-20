@@ -325,6 +325,48 @@ def close_wait_s(env):
     return EXIT_FILE_WAIT_S if any((env or {}).get(k) for k in EXIT_FILE_ENV) else 10
 
 
+# A GAMESYNC on the box during a cell (2026-12-19, .124: retro-autodeploy started one at 20:45,
+# inside a DOOM 3 round, and two cells ran during it with nothing on their rows). GAMESYNC STATUS
+# is read before the launch and after the close; elapsed_s counts from the START of the last run
+# and keeps counting after it ends, so a run that began during the cell is one whose elapsed_s
+# is shorter than the cell, even if it also finished inside it.
+GS_BUSY = ("sizing", "copying")
+
+
+async def gamesync_snapshot(box):
+    """GAMESYNC STATUS as a dict, or {"unreadable": why}. Never raises."""
+    try:
+        st, out = await box.cmd("GAMESYNC STATUS", timeout=25)
+    except Exception as e:      # noqa: BLE001
+        return {"unreadable": f"{type(e).__name__}: {e}"[:120]}
+    if st != 0:
+        return {"unreadable": out.strip()[:120]}
+    try:
+        d = json.loads(out)
+    except ValueError:
+        return {"unreadable": f"unparsable: {out[:60]!r}"}
+    return d if isinstance(d, dict) else {"unreadable": "not a JSON object"}
+
+
+def gamesync_overlap(before, after, cell_s, slack=5):
+    """What GAMESYNC did on the box while a cell ran, as a row note ("" = nothing)."""
+    b, a = before or {}, after or {}
+    bad = b.get("unreadable") or a.get("unreadable")
+    if bad:
+        return f"GAMESYNC STATUS could not be read around the cell ({bad}) - a sync during it is not ruled out"
+    out = []
+    if b.get("state") in GS_BUSY:
+        out.append(f"a GAMESYNC was {b['state']} as the cell started ({b.get('current_title') or '?'})")
+    if a.get("state") in GS_BUSY:
+        out.append(f"a GAMESYNC was {a['state']} as the cell ended ({a.get('current_title') or '?'})")
+    be, ae = b.get("elapsed_s"), a.get("elapsed_s")
+    if not out and isinstance(ae, int) and isinstance(be, int) and 0 < ae <= cell_s + slack \
+            and (be == 0 or ae + slack < be + cell_s):
+        out.append(f"a GAMESYNC ran during the cell (now {a.get('state')}, "
+                   f"{a.get('files_written')} file(s) written)")
+    return "; ".join(out)
+
+
 def add_note(row, text):
     """Append `text` to the row's notes ("; " between notes); nothing when text is empty."""
     if text:
@@ -3451,6 +3493,8 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
         row["engine"] += " " + tag
     await graceful_kill(box, title.proc)
     await asyncio.sleep(2)
+    gs_before = await gamesync_snapshot(box)
+    t_cell0 = time.monotonic()
 
     # 3. go
     try:
@@ -3582,6 +3626,9 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
         close_note = (f"{title.proc} was still running {wait} s after WM_CLOSE and was FORCE-killed"
                       + (f" - what it writes as it closes ({', '.join(lost)}) is missing" if lost else ""))
         log(f"    !! {close_note}")
+    gs_note = gamesync_overlap(gs_before, await gamesync_snapshot(box), time.monotonic() - t_cell0)
+    if gs_note:
+        log(f"    !! {gs_note}")
     await asyncio.sleep(3)
     # A title that changed the player's own settings to run puts them back
     # (Serious Sam persists the bench's mode and preset at exit). Logged, and a
@@ -3642,6 +3689,7 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
         log(f"    -> {row['status']}  {row.get('notes','')}")
         row.update(title.attribution(raw))
         add_note(row, close_note)
+        add_note(row, gs_note)
         # A failed cell is the ONLY time the card will tell us why, so take the
         # flight recorder and the crash dump now. AmigaMerlin has no registry
         # ring of its own (measured: no RLog* anywhere), so this is Dr Watson +
@@ -3671,6 +3719,7 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
     row.update(parsed)
     row.update(title.attribution(raw))
     add_note(row, close_note)
+    add_note(row, gs_note)
     row["status"] = "ok"
     if poll_failures:
         # said, not hidden: a poll that failed is the agent being slow, and a

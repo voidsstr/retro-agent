@@ -203,6 +203,8 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, REPO)
 
 from client.retro_protocol import RetroConnection  # noqa: E402
+sys.path.insert(0, HERE)
+import deployhold  # noqa: E402
 
 STATE = os.path.expanduser("~/.retro-fleet/autodeploy.json")
 LIBRARY = "/mnt/retro-share/Files/Games-Library"
@@ -230,6 +232,9 @@ MAX_POLLS = 360                 # 2 h: a full library sync is slow over SMB1
 BUSY = ("sizing", "copying")
 FINISHED = ("done", "failed", "skipped")
 AT_REST = ("idle",) + FINISHED
+# A box a job holds off (scripts/fleet/deployhold.py) - a benchmark round, 2026-12-19: this
+# service started a GAMESYNC on .124 in the middle of one, and nothing on its rows said so.
+HOLD_DIR = deployhold.HOLD_DIR
 
 _IP = re.compile(r"^\d{1,3}(?:\.\d{1,3}){3}$")
 _WIN = re.compile(r"^Win(\d+)\.(\d+)$")
@@ -664,6 +669,8 @@ def parse_args(argv=None):
                     help="read-only: PING, HWPROFILE and GAMESYNC STATUS; "
                          "writes nothing, not even the state file")
     ap.add_argument("--state", default=STATE)
+    ap.add_argument("--hold-dir", default=None,
+                    help="where a job holds a box off (default %s; deployhold.py)" % HOLD_DIR)
     ap.add_argument("--status", action="store_true",
                     help="print the records and the current generation, then exit")
     a = ap.parse_args(argv)
@@ -693,6 +700,17 @@ def _failed(w, key, why):
 
 
 async def handle_box(a, w, ip, greeting, titles, generation, st, dupes):
+    # A held box gets nothing from this pass - not a HWPROFILE, not a STATUS, not a sync -
+    # until the hold is released or expires (deployhold.read: an expired, unreadable or
+    # malformed hold holds nothing, and that is said once).
+    held, why_not = deployhold.read(ip, a.hold_dir or HOLD_DIR)
+    if held:
+        w.say("hold:" + ip, "  %s holds %s until %s (%s) - leaving it alone"
+              % (held.get("by") or "?", ip, held.get("until_text") or held["until"],
+                 held.get("why") or "no reason given"))
+        return
+    if why_not != "no hold":
+        w.say("hold:" + ip, "  %s: %s" % (ip, why_not))
     ghost, winver = parse_greeting(greeting)
     if winver is None:
         w.say(ip, "  %s: %r is not a Windows agent - GAMESYNC is Windows-only"

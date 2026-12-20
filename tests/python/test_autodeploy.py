@@ -103,6 +103,12 @@ class Fleet:
         return [c for c in self.calls if c[0] == what and (ip is None or c[1] == ip)]
 
 
+@pytest.fixture(autouse=True)
+def no_real_holds(monkeypatch, tmp_path):
+    """A real hold in ~/.retro-fleet/autodeploy-holds must never decide a test here."""
+    monkeypatch.setattr(ad, "HOLD_DIR", str(tmp_path / "holds"))
+
+
 @pytest.fixture
 def fleet(monkeypatch):
     f = Fleet()

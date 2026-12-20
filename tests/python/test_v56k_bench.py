@@ -3519,3 +3519,55 @@ def test_a_candidate_builds_suffixed_tag_is_read_as_that_build(bench):
     ok, note = am.verify_driver("GL_VENDOR: Brian Paul\n" + log)
     assert ok is False and "0.1.100-lsplit4" in note
     assert am.verify_driver("GL_VENDOR: Brian Paul\nGL_RENDERER: Mesa Glide v0.63 Voodoo5 6000 (tm)\n") == (True, "")
+
+
+def test_a_gamesync_during_a_cell_is_said_on_the_row(bench):
+    """2026-12-19, .124: retro-autodeploy started a GAMESYNC at 20:45 inside a DOOM 3 round (three
+    new library titles, 8 files written) and two cells ran during it with nothing on their rows.
+    GAMESYNC STATUS is read before the launch and after the close; elapsed_s counts from the START
+    of the last run and keeps counting after it ends."""
+    ov = bench.gamesync_overlap
+    quiet_b = {"state": "done", "elapsed_s": 5000}
+    assert ov(quiet_b, {"state": "done", "elapsed_s": 5061}, 60) == ""          # the same old run
+    assert ov({"state": "idle", "elapsed_s": 0}, {"state": "idle", "elapsed_s": 0}, 60) == ""   # never ran
+    # started and FINISHED inside the cell: only elapsed_s shows it
+    note = ov(quiet_b, {"state": "done", "elapsed_s": 40, "files_written": 8}, 60)
+    assert "ran during the cell" in note and "8 file(s)" in note
+    assert "ran during the cell" in ov({"state": "idle", "elapsed_s": 0},
+                                      {"state": "done", "elapsed_s": 30, "files_written": 0}, 60)
+    # busy at either end
+    assert "copying as the cell started (Crysis)" in ov({"state": "copying", "current_title": "Crysis",
+                                                          "elapsed_s": 9}, {"state": "done", "elapsed_s": 80}, 60)
+    assert "sizing as the cell ended" in ov(quiet_b, {"state": "sizing", "elapsed_s": 3}, 60)
+    # an agent that restarted mid-cell (elapsed_s back to 0) is not a sync
+    assert ov(quiet_b, {"state": "idle", "elapsed_s": 0}, 60) == ""
+    # unreadable is not "no sync"
+    assert "could not be read" in ov({"unreadable": "refused"}, quiet_b, 60)
+
+    import asyncio
+
+    class Box:
+        def __init__(self, reply):
+            self.reply = reply
+
+        async def cmd(self, command, timeout=60.0):
+            assert command == "GAMESYNC STATUS"
+            if isinstance(self.reply, Exception):
+                raise self.reply
+            return self.reply
+    snap = lambda r: asyncio.run(bench.gamesync_snapshot(Box(r)))  # noqa: E731
+    assert snap((0, '{"state": "done", "elapsed_s": 7}')) == {"state": "done", "elapsed_s": 7}
+    assert "unreadable" in snap((0xFF, "Unknown command"))
+    assert "unreadable" in snap((0, "not json"))
+    assert "unreadable" in snap(TimeoutError("slow"))
+
+    src = (REPO / "scripts" / "benchmarks" / "v56k_bench.py").read_text()
+    run_one = src[src.index("async def run_one("):]
+    run_one = run_one[:run_one.index("\nasync def ", 10)] if "\nasync def " in run_one[10:] else run_one
+    assert run_one.index("gs_before = await gamesync_snapshot(box)") < run_one.index("# 3. go")
+    assert run_one.index("closed = await graceful_kill(box, title.proc, wait_s=wait)") < \
+        run_one.index("gs_note = gamesync_overlap(gs_before, await gamesync_snapshot(box)")
+    assert run_one.count("add_note(row, close_note)\n") == 2
+    for i in [m for m in range(len(run_one)) if run_one.startswith("add_note(row, close_note)\n", m)]:
+        rest = run_one[i + len("add_note(row, close_note)\n"):].lstrip(" ")
+        assert rest.startswith("add_note(row, gs_note)"), rest[:60]

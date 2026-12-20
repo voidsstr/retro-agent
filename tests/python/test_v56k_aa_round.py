@@ -30,6 +30,12 @@ def rnd():
     return _load("v56k_aa_round")
 
 
+@pytest.fixture(autouse=True)
+def no_real_holds(rnd, monkeypatch, tmp_path):
+    """A round under test holds and releases a box: never in the real ~/.retro-fleet."""
+    monkeypatch.setattr(rnd.deployhold, "HOLD_DIR", str(tmp_path / "holds"))
+
+
 @pytest.fixture(scope="module")
 def shots():
     return _load("v56k_shots")
@@ -1148,3 +1154,89 @@ def test_an_aaf_round_refuses_disagreeing_cells_only_when_it_takes_shots(rnd, tm
         assert rec["aaf"] == {"FX_GLIDE_AA_FILTER": "qx_sharp"} and rec["cells"] == []
     finally:
         rnd.reboot, rnd.alive, rnd.cmd = orig
+
+
+# --- the round keeps retro-autodeploy off its box (2026-12-19) -----------------------------
+# autodeploy answered three new library titles with a GAMESYNC on .124 at 20:45, inside a DOOM 3
+# round whose own reboot had just brought the box back; two cells ran during it, unsaid.
+
+def _hold_round_args(tmp_path, **kw):
+    from types import SimpleNamespace
+    import json as _j
+    cf = tmp_path / "cells.json"
+    cf.write_text(_j.dumps([["q3_warm", "quake3:retrogl", "1024x768", 32, []]]))
+    base = dict(host="192.0.2.7", cfg=5, cells_file=str(cf), only=[], shots_env=[], no_shots=True,
+                shots_games=None, shots_res=None, no_reboot=False, settle=0, cell_timeout=60,
+                allow_suspect=False, attended=False, filter_proven=False, no_trace=False,
+                remove_aaf_leftovers=False, dry_run=False, outdir=str(tmp_path / "round"))
+    base.update(kw)
+    return SimpleNamespace(**base)
+
+
+def test_the_round_holds_its_box_from_before_the_reboot_and_releases_it_however_it_ends(rnd, tmp_path, monkeypatch):
+    import asyncio
+    import json as _j
+    monkeypatch.setattr(rnd.deployhold, "HOLD_DIR", str(tmp_path / "holds"))
+    seen = {}
+
+    def reboot(ip):
+        seen["hold"] = rnd.deployhold.read(ip)[0]
+        return False, "refused for the test"
+    monkeypatch.setattr(rnd, "reboot", reboot)
+    rc = asyncio.run(rnd.amain(_hold_round_args(tmp_path)))
+    assert rc == 2                                        # safe-reboot refused: the round stopped there
+    assert seen["hold"] and seen["hold"]["by"] == rnd.HOLDER       # held BEFORE the reboot
+    assert rnd.deployhold.read("192.0.2.7") == (None, "no hold")   # and released on that early exit
+    rec = _j.loads((tmp_path / "round" / "round.json").read_text())
+    assert rec["autodeploy_hold"].startswith("held until ")
+    # a dry run neither holds nor releases
+    monkeypatch.setattr(rnd, "reboot", lambda ip: (_ for _ in ()).throw(AssertionError("dry run rebooted")))
+    assert asyncio.run(rnd.amain(_hold_round_args(tmp_path, dry_run=True, outdir=str(tmp_path / "dry")))) == 0
+    assert rnd.deployhold.read("192.0.2.7") == (None, "no hold")
+
+
+def test_another_jobs_hold_is_kept_and_never_released_by_the_round(rnd, tmp_path, monkeypatch):
+    import asyncio
+    import json as _j
+    monkeypatch.setattr(rnd.deployhold, "HOLD_DIR", str(tmp_path / "holds"))
+    rnd.deployhold.hold("192.0.2.7", 60, by="an operator", why="installing a driver")
+    monkeypatch.setattr(rnd, "reboot", lambda ip: (False, "refused for the test"))
+    assert asyncio.run(rnd.amain(_hold_round_args(tmp_path))) == 2
+    held = rnd.deployhold.read("192.0.2.7")[0]
+    assert held and held["by"] == "an operator"            # neither overwritten nor released
+    rec = _j.loads((tmp_path / "round" / "round.json").read_text())
+    assert rec["autodeploy_hold"].startswith("held by an operator until ")
+
+
+def test_a_hold_that_cannot_be_written_is_said_and_the_round_goes_on(rnd, tmp_path, monkeypatch):
+    blocker = tmp_path / "not-a-dir"
+    blocker.write_text("x")                                 # a FILE where the hold directory goes
+    monkeypatch.setattr(rnd.deployhold, "HOLD_DIR", str(blocker / "holds"))
+    rec = {}
+    assert rnd.hold_box(_hold_round_args(tmp_path), rec, 30) is False
+    assert rec["autodeploy_hold"].startswith("NOT HELD: ")
+
+
+def test_a_running_gamesync_is_waited_for_and_one_that_never_ends_stops_the_round(rnd, monkeypatch):
+    import asyncio
+    seq = [{"state": "copying", "current_title": "Crysis"}, {"state": "sizing"},
+           {"state": "done", "elapsed_s": 700, "files_written": 8}]
+
+    async def state(ip):
+        return dict(seq.pop(0)) if len(seq) > 1 else dict(seq[0])
+    monkeypatch.setattr(rnd, "gamesync_state", state)
+    got = asyncio.run(rnd.gamesync_wait("192.0.2.7", 60, poll=0))
+    assert got["state"] == "done" and got["files_written"] == 8
+    seq[:] = [{"state": "copying", "current_title": "Crysis"}]
+    got = asyncio.run(rnd.gamesync_wait("192.0.2.7", 0, poll=0))
+    assert got["state"] == "copying"                        # still busy after the wait: the caller stops
+    src = (REPO / "scripts" / "benchmarks" / "v56k_aa_round.py").read_text()
+    body = src[src.index("async def _amain"):src.index("\ndef main()")]
+    assert body.index("hold_box(a, rec, HOLD_FIRST_MIN)") < body.index("ok, out = reboot(a.host)")
+    assert body.index("await gamesync_wait(") < body.index("class_key = await glide_class_key(a.host)")
+    assert "return 11" in body
+    # refreshed before every cell and every shots launch
+    cell = body[body.index("for i, cell in enumerate(cells, 1):"):]
+    assert cell.index("hold_box(a, rec, max(HOLD_FIRST_MIN, a.cell_timeout / 60.0 + 15))") < \
+        cell.index("r = subprocess.run(argv, capture_output=True, text=True, timeout=a.cell_timeout, cwd=str(REPO))")
+    assert body.count("hold_box(a, rec, max(HOLD_FIRST_MIN") == 3

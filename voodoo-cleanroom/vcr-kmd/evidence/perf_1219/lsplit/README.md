@@ -332,6 +332,19 @@ One clean cfg 5 boot, 20:20-21:21 (`round_ls4.log`, `run_lsplit4.log`), agent 1.
 | Quake III 1024x768x32 (switch unreachable) | | 133.6, 133.8 | 0 |
 | Quake II 1024x768x32 (switch unreachable) | | 171.2, 173.5 | 0 |
 
+**Two of these cells shared the box with a GAMESYNC.** `retro-autodeploy` answered three new
+library titles (Crysis, HalfLife2, UnrealTournament3) with a sync on `.124` from 20:45:19 to
+20:56:41 (`~/.retro-fleet/autodeploy.log`: 48 of 225 titles done, 177 gated, 8 files written; an
+earlier sync, 20:12:18-20:14:59, had ended before this round began at 20:20:54). The round log
+stamps a cell when it ends, so the sync began 7 s before `d3_off_b` finished (its close), covered
+all of `d3_on_b` (20:45:26-20:50:57) and all but 20 s of `d3_off_1024` (20:50:57-20:57:01). Their
+numbers equal the same arms outside it - `d3_on_b` 10.6 against `d3_on_a`'s 10.6, `d3_off_1024`
+9.5 against revision 3's 9.5 (`round_ls3.log`, 19:38) - so the table stands. That was luck the
+rows could not have shown: nothing on them said a sync was running. Since then a round holds
+autodeploy off its box from before its reboot to its end, and every bench row says when a
+GAMESYNC overlapped its cell (`docs/v56k-benchmark-plan.md` ground rule 12,
+`scripts/fleet/deployhold.py`).
+
 **The frame rate did not move.** Revision 3's profile had put the edge set's probe misses at 1,235
 samples: 7.8 % of the 15,827 (recorded and idle) the switch added, about 1.2 s of a 200 s
 timedemo, so removing them could buy ~0.1 fps at most, under the resolution of these cells.
