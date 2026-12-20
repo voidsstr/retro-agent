@@ -599,7 +599,7 @@ TEST(the_edge_set_shares_an_edge_only_with_a_neighbour_facing_the_same_way)
    CHECK_EQ_I(fxls_set_count(&set, fxls_edge_key(2, 0, 1)), 1);
    set.cur = 0xffffffffu;
    for (k = 0; k < (int) FXLS_SET_SIZE; k++)
-      set.gen[k] = 0xffffffffu;
+      set.slot[k].gen = 0xffffffffu;
    fxls_set_begin(&set);
    CHECK_EQ_U(set.cur, 1u);
    CHECK_EQ_I(fxls_set_count(&set, fxls_edge_key(0, 1, 1)), 0);
@@ -656,6 +656,37 @@ static int cv_ntri, cv_nmesh, cv_cull = 1;
 static fxls_vtx cv_pool[CV_T * FXLS_TRI_MIDS];
 static void *cv_out[CV_T * FXLS_TRI_PTRS];
 static fxls_set cv_set[2];
+static int cv_cands[CV_T], cv_face[CV_T];   /* the driver's gather: candidates, facing (-1: drawn whole) */
+
+/* fxlsplit.c fxls_gather's sort of one triangle: its long edges from the
+ * positions, their candidates, the facing; -1 when it goes straight to the
+ * draw's own batch (no candidate, or no area) */
+static int
+lsp_gather_sort(const fxls_node *a, const fxls_node *b, const fxls_node *c, int *facing)
+{
+   int cands = fxls_longs(a, b, c);
+   if (cands)
+      cands = fxls_cands_of(a, b, c, cands);
+   *facing = cands ? fxls_facing(a->v, b->v, c->v) : -1;
+   return *facing < 0 ? -1 : cands;
+}
+
+/* fxlsplit.c fxls_decide for one gathered triangle: the start levels and the
+ * shared edges' midpoint terms from the set, then the cut */
+static int
+lsp_decide(fxls_set *set, const unsigned int e[3], const fxls_node *a, const fxls_node *b,
+           const fxls_node *c, int facing, int cands, fxls_sink *s)
+{
+   const fxls_node *n[3];
+   int lev[3];
+   float tm[3];
+
+   n[0] = a;
+   n[1] = b;
+   n[2] = c;
+   fxls_start_levels_tm(set, e, n, facing, cands, lev, tm);
+   return fxls_split_tm(a, b, c, lev, 1, tm, s);
+}
 
 static int
 cv_tl(long long dx, long long dy)
@@ -778,7 +809,7 @@ cv_build(double lx, double ly, double lh, int doubled)
    cv_ntri++;
 }
 
-#define CV_RULE_SET     0   /* the driver's: one edge set, shared edges only */
+#define CV_RULE_SET     0   /* the driver's (fxlsplit.c fxls_gather, fxls_decide): one edge set, shared edges only */
 #define CV_RULE_TWOSETS 1   /* the driver's, the triangles gathered in two sets */
 #define CV_RULE_ALL     2   /* lsplit1's: every long edge may be cut */
 #define CV_RULE_BLIND   3   /* shared edges, the facing ignored */
@@ -803,6 +834,13 @@ cv_run(int rule, long *cut, long *pieces)
       const unsigned int *e = cv_tri[t];
       const int f = fxls_facing(cv_n[e[0]].v, cv_n[e[1]].v, cv_n[e[2]].v);
       fxls_set *set = &cv_set[rule == CV_RULE_TWOSETS && t >= cv_ntri / 2 ? 1 : 0];
+      if (rule == CV_RULE_SET || rule == CV_RULE_TWOSETS) {
+         cv_cands[t] = lsp_gather_sort(&cv_n[e[0]], &cv_n[e[1]], &cv_n[e[2]], &cv_face[t]);
+         if (cv_cands[t] >= 0)
+            fxls_set_file_cands(set, e[0], e[1], e[2], &cv_n[e[0]], &cv_n[e[1]], &cv_n[e[2]],
+                                cv_face[t], cv_cands[t]);
+         continue;
+      }
       fxls_set_file(set, e[0], e[1], e[2], &cv_n[e[0]], &cv_n[e[1]], &cv_n[e[2]],
                     rule == CV_RULE_BLIND && f >= 0 ? 1 : f);
    }
@@ -815,10 +853,14 @@ cv_run(int rule, long *cut, long *pieces)
       const unsigned int *e = cv_tri[t];
       const fxls_node *a = &cv_n[e[0]], *b = &cv_n[e[1]], *c = &cv_n[e[2]];
       const int f = fxls_facing(a->v, b->v, c->v);
-      const fxls_set *set = &cv_set[rule == CV_RULE_TWOSETS && t >= cv_ntri / 2 ? 1 : 0];
+      fxls_set *set = &cv_set[rule == CV_RULE_TWOSETS && t >= cv_ntri / 2 ? 1 : 0];
       unsigned int first = s.out_n, k;
       int lev[3], made;
 
+      if (rule == CV_RULE_SET || rule == CV_RULE_TWOSETS) {
+         made = cv_cands[t] < 0 ? 0 : lsp_decide(set, e, a, b, c, cv_face[t], cv_cands[t], &s);
+         goto drawn;
+      }
       if (rule == CV_RULE_ALL)
          lev[0] = lev[1] = lev[2] = 0;
       else if (rule == CV_RULE_NOCOUNT) {
@@ -835,6 +877,7 @@ cv_run(int rule, long *cut, long *pieces)
          fxls_start_levels(set, e[0], e[1], e[2], a, b, c,
                            rule == CV_RULE_BLIND && f >= 0 ? 1 : f, lev);
       made = fxls_split(a, b, c, lev, 1, &s);
+   drawn:
       if (!made)
          continue;
       cv_raster(a->v, b->v, c->v, -1);
@@ -922,6 +965,363 @@ TEST(a_cut_mesh_covers_every_pixel_as_often_as_the_mesh)
    CHECK(dnocount > 0, "ignoring doubled edges covers every pixel as the mesh did - the test cannot tell");
 }
 
+
+/* ---- revision 3: the candidate filter ---- */
+static unsigned int lsp_rng = 12345u;
+
+static double
+lsp_rand(void)
+{
+   lsp_rng = lsp_rng * 1103515245u + 12345u;
+   return (double) ((lsp_rng >> 8) & 0xffffffu) / 16777216.0;
+}
+
+/* a node with light vector l (no position needed by the filter or the term) */
+static void
+lsp_lnode(fxls_vtx *v, fxls_node *n, const double l[3], float oow)
+{
+   memset(v, 0, sizeof *v);
+   v->f[FXLS_OOW] = oow;
+   n->l[0] = (float) l[0];
+   n->l[1] = (float) l[1];
+   n->l[2] = (float) l[2];
+   v->b[FXLS_PARGB * 4 + 3] = fxls_pack(fxd3p_norm_term(n->l[0], n->l[1], n->l[2]));
+   n->v = v;
+   n->term = (float) v->b[FXLS_PARGB * 4 + 3] * (1.0f / 255.0f);
+}
+
+/* two light vectors theta apart: a on the meridian at elevation e, b further up
+ * it (the term's slope there is cos e - the bound is tight near e = 0), each
+ * turned by phi about z, scaled by ma and mb */
+static void
+lsp_lpair(double e, double theta, double phi, double ma, double mb, double la[3], double lb[3])
+{
+   la[0] = ma * cos(e) * cos(phi);
+   la[1] = ma * cos(e) * sin(phi);
+   la[2] = ma * sin(e);
+   lb[0] = mb * cos(e + theta) * cos(phi);
+   lb[1] = mb * cos(e + theta) * sin(phi);
+   lb[2] = mb * sin(e + theta);
+}
+
+TEST(the_candidate_filter_never_refuses_an_edge_the_full_test_cuts)
+{
+   /* fxls_edge_cand is a bound: an edge it refuses cannot pass fxls_edge_off,
+    * whatever the two ends' weights - the bound is tightest where the term
+    * runs linearly along the edge (elevation near 0) and the midpoint sits at
+    * one end (one end's weight far above the other's). Swept over angles
+    * around the bound's (0.09604 rad), up to opposite vectors (a dot product
+    * that is negative but squares large), elevations, weights and lengths. */
+   long trials = 0, off = 0, refused = 0, asym = 0, missed = 0, off_near = 0;
+   long small = 0, small_refused = 0, big = 0, big_asked = 0;
+   double worst_refused = 0.0;
+   int i;
+
+   for (i = 0; i < 400000; i++) {
+      const double theta = i < 200000 ? 0.0900 + 0.0120 * lsp_rand()
+                         : i < 300000 ? 3.14159265 * lsp_rand() : 3.14159265 - 0.12 * lsp_rand();
+      const double e = (i & 1) ? -0.3 + 0.6 * lsp_rand() : -1.4 + 2.9 * lsp_rand();
+      const double ma = pow(10.0, -2.0 + 6.0 * lsp_rand()), mb = ma * pow(10.0, -3.0 + 6.0 * lsp_rand());
+      const float wa = (float) pow(10.0, -2.0 + 4.0 * lsp_rand()), wb = (float) pow(10.0, -2.0 + 4.0 * lsp_rand());
+      double la[3], lb[3];
+      fxls_vtx va, vb;
+      fxls_node a, b;
+      float tm;
+      int cut, ask;
+
+      lsp_lpair(e, theta, 6.283 * lsp_rand(), ma, mb, la, lb);
+      lsp_lnode(&va, &a, la, wa);
+      lsp_lnode(&vb, &b, lb, wb);
+      tm = fxls_edge_tm(&a, &b);
+      cut = fxls_edge_off(&a, &b, tm);
+      ask = fxls_edge_cand(&a, &b);
+      trials++;
+      if (ask != fxls_edge_cand(&b, &a))
+         asym++;
+      if (tm != fxls_edge_tm(&b, &a))
+         asym++;
+      if (cut) {
+         off++;
+         if (theta < 0.1000)
+            off_near++;
+         if (!ask)
+            missed++;
+      }
+      if (!ask) {
+         refused++;
+         if (theta > worst_refused)
+            worst_refused = theta;
+      }
+      if (theta < 0.0955 && cos(e) > 0.0) {
+         small++;
+         if (!ask)
+            small_refused++;
+      }
+      if (theta > 0.0962) {
+         big++;
+         if (ask)
+            big_asked++;
+      }
+   }
+   printf("    %ld edges: %ld off (%ld of them under 0.1000 rad), %ld refused by the filter "
+          "(widest %.5f rad); %ld under 0.0955 rad, %ld refused; %ld over 0.0962, %ld asked\n",
+          trials, off, off_near, refused, worst_refused, small, small_refused, big, big_asked);
+   CHECK_EQ_I(missed, 0);             /* never refuses an edge that is cut */
+   CHECK_EQ_I(asym, 0);               /* the same answer, the same term, whichever end first */
+   CHECK(off_near > 100, "too few edges near the bound are cut for this to test it");
+   CHECK_EQ_I(big_asked, big);         /* past the bound's angle every edge is asked */
+   CHECK(small_refused * 10 >= small * 9, "the filter refuses too few edges inside its angle");
+   {
+      /* What only the guards can answer. A light vector 1e-7 long has term 0
+       * (fxls_term's own FXLS_L2_MIN) whatever its direction, so beside one
+       * pointing the same way - an angle of 0 - the edge is cut (rise 0.098);
+       * and products that overflow to infinity (one vector 1e15 long) would
+       * make two vectors 45 degrees apart look parallel. Both are asked. */
+      double z[3] = { 0.0, 0.0, 0.0 }, t[3] = { 1e-7, 0.0, 2e-8 }, l[3] = { 1.0, 0.0, 0.2 };
+      double h[3] = { 1e15, 0.0, 0.0 }, g[3] = { 1e5, 0.0, 1e5 };
+      fxls_vtx v0, v1;
+      fxls_node n0, n1;
+      lsp_lnode(&v1, &n1, l, 1.0f);
+      lsp_lnode(&v0, &n0, z, 1.0f);
+      CHECK(fxls_edge_cand(&n0, &n1) && fxls_edge_cand(&n1, &n0), "a light vector of no length is refused");
+      lsp_lnode(&v0, &n0, t, 1.0f);
+      CHECK(fxls_edge_off(&n0, &n1, fxls_edge_tm(&n0, &n1)), "the tiny vector's edge is not cut - the case tests nothing");
+      CHECK(fxls_edge_cand(&n0, &n1) && fxls_edge_cand(&n1, &n0), "a light vector 1e-7 long is refused");
+      lsp_lnode(&v0, &n0, h, 1.0f);
+      lsp_lnode(&v1, &n1, g, 1.0f);
+      CHECK(fxls_edge_off(&n0, &n1, fxls_edge_tm(&n0, &n1)), "the long vector's edge is not cut - the case tests nothing");
+      CHECK(fxls_edge_cand(&n0, &n1) && fxls_edge_cand(&n1, &n0), "a light vector 1e15 long is refused");
+      lsp_lnode(&v0, &n0, l, 1.0f);
+      lsp_lnode(&v1, &n1, l, 1.0f);
+      CHECK(!fxls_edge_cand(&n0, &n1), "two equal light vectors are asked about");
+   }
+}
+
+/* revision 2's filing and start levels, kept here as the reference revision 3
+ * must match: every long edge filed and asked about, each triangle computing
+ * its shared edges' midpoint terms itself (fxls_split) */
+static void
+r2_set_file(fxls_set *s, unsigned int ia, unsigned int ib, unsigned int ic,
+            const fxls_node *a, const fxls_node *b, const fxls_node *c, int facing)
+{
+   int times;
+
+   if (facing < 0)
+      return;
+   times = fxls_thick(a->v, b->v, c->v) ? 1 : 2;
+   if (fxls_edge_long(a, b, 0))
+      fxls_set_add(s, fxls_edge_key(ia, ib, facing), times);
+   if (fxls_edge_long(b, c, 0))
+      fxls_set_add(s, fxls_edge_key(ib, ic, facing), times);
+   if (fxls_edge_long(c, a, 0))
+      fxls_set_add(s, fxls_edge_key(ic, ia, facing), times);
+}
+
+static void
+r2_start_levels(const fxls_set *s, unsigned int ia, unsigned int ib, unsigned int ic,
+                const fxls_node *a, const fxls_node *b, const fxls_node *c, int facing, int lev[3])
+{
+   lev[0] = fxls_edge_long(a, b, 0) ? fxls_start_level(s, ia, ib, facing) : FXLS_DEPTH;
+   lev[1] = fxls_edge_long(b, c, 0) ? fxls_start_level(s, ib, ic, facing) : FXLS_DEPTH;
+   lev[2] = fxls_edge_long(c, a, 0) ? fxls_start_level(s, ic, ia, facing) : FXLS_DEPTH;
+}
+
+#define EQ_GRID 20
+#define EQ_V ((EQ_GRID + 1) * (EQ_GRID + 1) + 8)
+#define EQ_T (2 * EQ_GRID * EQ_GRID + 64)
+static fxls_vtx eq_v[EQ_V];
+static fxls_node eq_n[EQ_V];
+static unsigned int eq_tri[EQ_T][3];
+static fxls_vtx eq_pool2[EQ_T * FXLS_TRI_MIDS], eq_pool3[EQ_T * FXLS_TRI_MIDS];
+static void *eq_out2[EQ_T * FXLS_TRI_PTRS], *eq_out3[EQ_T * FXLS_TRI_PTRS];
+static fxls_set eq_set2, eq_set3;
+static int eq_cands[EQ_T], eq_face[EQ_T];
+
+TEST(revision_3_cuts_exactly_what_revision_2_cut)
+{
+   /* Random warped grids - cells 5 to 120 px, light vectors turned per vertex
+    * as a curved surface's tangent frame turns them, perspective - with
+    * folds, doubled faces, thin and empty triangles, under lights near and
+    * far: revision 3 (the driver's gather and decide) cuts every triangle
+    * revision 2 cut, into the same pieces bit for bit, and no other. */
+   long meshes = 0, tris = 0, cut2 = 0, quick = 0, filed3 = 0, filed2 = 0, mism = 0;
+   int m;
+
+   for (m = 0; m < 600; m++) {
+      const int n = 2 + (int) (lsp_rand() * (EQ_GRID - 1));
+      const double cell = 5.0 + 115.0 * lsp_rand() * lsp_rand();
+      const double lx = -100.0 + 900.0 * lsp_rand(), ly = -100.0 + 700.0 * lsp_rand();
+      const double lh = 2.0 + 400.0 * lsp_rand() * lsp_rand();
+      const double twist = 0.6 * lsp_rand(), persp = 0.004 * lsp_rand();
+      int i, j, k = 0, nt = 0, t;
+      fxls_sink s2, s3;
+
+      for (j = 0; j <= n; j++)
+         for (i = 0; i <= n; i++, k++) {
+            const double x = 10.0 + i * cell + 0.3 * cell * sin(1.7 * j + 0.9 * i + m);
+            const double y = 10.0 + j * cell + 0.3 * cell * cos(1.1 * i - 0.6 * j + m);
+            const double ang = twist * sin(0.013 * x + 0.021 * y + m);
+            double l[3], c = cos(ang), sn = sin(ang);
+            l[0] = lx - x;
+            l[1] = (ly - y) * c - lh * sn;
+            l[2] = (ly - y) * sn + lh * c;
+            lsp_lnode(&eq_v[k], &eq_n[k], l, (float) (1.0 / (1.0 + persp * y)));
+            eq_v[k].f[FXLS_X] = (float) x;
+            eq_v[k].f[FXLS_Y] = (float) y;
+            eq_v[k].f[2] = 0.5f;
+         }
+      for (j = 0; j < n; j++)
+         for (i = 0; i < n; i++) {
+            const unsigned int v00 = (unsigned int) (j * (n + 1) + i), v10 = v00 + 1;
+            const unsigned int v01 = v00 + (unsigned int) n + 1, v11 = v01 + 1;
+            if ((i + j + m) % 3) {
+               eq_tri[nt][0] = v00; eq_tri[nt][1] = v10; eq_tri[nt][2] = v11; nt++;
+               eq_tri[nt][0] = v00; eq_tri[nt][1] = v11; eq_tri[nt][2] = v01; nt++;
+            }
+            else {
+               eq_tri[nt][0] = v00; eq_tri[nt][1] = v10; eq_tri[nt][2] = v01; nt++;
+               eq_tri[nt][0] = v10; eq_tri[nt][1] = v11; eq_tri[nt][2] = v01; nt++;
+            }
+         }
+      /* a fold, a doubled face, an empty triangle, a thin one along an edge */
+      for (i = 0; i < 8 && nt + 4 <= EQ_T; i++) {
+         const int q = (int) (lsp_rand() * (nt - 1));
+         switch (i & 3) {
+         case 0:
+            eq_tri[nt][0] = eq_tri[q][1]; eq_tri[nt][1] = eq_tri[q][0]; eq_tri[nt][2] = eq_tri[q][2];
+            break;
+         case 1:
+            eq_tri[nt][0] = eq_tri[q][0]; eq_tri[nt][1] = eq_tri[q][1]; eq_tri[nt][2] = eq_tri[q][2];
+            break;
+         case 2:
+            eq_tri[nt][0] = eq_tri[q][0]; eq_tri[nt][1] = eq_tri[q][0]; eq_tri[nt][2] = eq_tri[q][1];
+            break;
+         default:
+            eq_v[k] = eq_v[eq_tri[q][0]];
+            eq_n[k] = eq_n[eq_tri[q][0]];
+            eq_n[k].v = &eq_v[k];
+            eq_v[k].f[FXLS_X] = 0.5f * (eq_v[eq_tri[q][0]].f[FXLS_X] + eq_v[eq_tri[q][1]].f[FXLS_X]) + 0.7f;
+            eq_v[k].f[FXLS_Y] = 0.5f * (eq_v[eq_tri[q][0]].f[FXLS_Y] + eq_v[eq_tri[q][1]].f[FXLS_Y]) - 0.4f;
+            eq_tri[nt][0] = eq_tri[q][1]; eq_tri[nt][1] = eq_tri[q][0]; eq_tri[nt][2] = (unsigned int) k;
+            k++;
+            break;
+         }
+         nt++;
+      }
+      meshes++;
+      /* revision 2 */
+      fxls_set_begin(&eq_set2);
+      for (t = 0; t < nt; t++) {
+         const unsigned int *e = eq_tri[t];
+         r2_set_file(&eq_set2, e[0], e[1], e[2], &eq_n[e[0]], &eq_n[e[1]], &eq_n[e[2]],
+                     fxls_facing(eq_n[e[0]].v, eq_n[e[1]].v, eq_n[e[2]].v));
+      }
+      /* revision 3: the driver's gather */
+      fxls_set_begin(&eq_set3);
+      for (t = 0; t < nt; t++) {
+         const unsigned int *e = eq_tri[t];
+         eq_cands[t] = lsp_gather_sort(&eq_n[e[0]], &eq_n[e[1]], &eq_n[e[2]], &eq_face[t]);
+         if (eq_cands[t] < 0) {
+            quick++;
+            continue;
+         }
+         fxls_set_file_cands(&eq_set3, e[0], e[1], e[2], &eq_n[e[0]], &eq_n[e[1]], &eq_n[e[2]],
+                             eq_face[t], eq_cands[t]);
+      }
+      for (i = 0; i < (int) FXLS_SET_SIZE; i++) {
+         filed2 += eq_set2.slot[i].gen == eq_set2.cur;
+         filed3 += eq_set3.slot[i].gen == eq_set3.cur;
+      }
+      s2.pool = eq_pool2; s2.pool_n = 0; s2.out = eq_out2; s2.out_n = 0;
+      s3.pool = eq_pool3; s3.pool_n = 0; s3.out = eq_out3; s3.out_n = 0;
+      for (t = 0; t < nt; t++) {
+         const unsigned int *e = eq_tri[t];
+         const fxls_node *a = &eq_n[e[0]], *b = &eq_n[e[1]], *c = &eq_n[e[2]];
+         const unsigned int f2 = s2.out_n, f3 = s3.out_n;
+         int lev[3], made2, made3;
+         unsigned int q;
+
+         r2_start_levels(&eq_set2, e[0], e[1], e[2], a, b, c, fxls_facing(a->v, b->v, c->v), lev);
+         made2 = fxls_split(a, b, c, lev, 1, &s2);
+         made3 = eq_cands[t] < 0 ? 0 : lsp_decide(&eq_set3, e, a, b, c, eq_face[t], eq_cands[t], &s3);
+         tris++;
+         if (made2)
+            cut2++;
+         if (made2 != made3 || s2.out_n - f2 != s3.out_n - f3) {
+            mism++;
+            continue;
+         }
+         for (q = 0; q < s2.out_n - f2; q++)
+            if (memcmp(eq_out2[f2 + q], eq_out3[f3 + q], sizeof(fxls_vtx)) != 0) {
+               mism++;
+               break;
+            }
+      }
+   }
+   printf("    %ld meshes, %ld triangles: revision 2 cut %ld; revision 3 sent %ld (%.1f %%) straight "
+          "to the own batch and filed %ld edges where revision 2 filed %ld; triangles cut "
+          "differently: %ld\n", meshes, tris, cut2, quick, 100.0 * quick / (tris ? tris : 1),
+          filed3, filed2, mism);
+   CHECK_EQ_I(mism, 0);
+   CHECK(cut2 > 2000, "too few triangles cut for this to test anything");
+   CHECK(quick > tris / 4, "too few triangles go straight to the own batch for this to test the sort");
+   CHECK(filed3 < filed2, "revision 3 files as many edges as revision 2");
+}
+
+TEST(a_shared_edge_s_midpoint_term_is_computed_once)
+{
+   static fxls_set set;
+   fxls_vtx v[4];
+   fxls_node n[4];
+   const fxls_node *t1[3], *t2[3];
+   const unsigned int e1[3] = { 0, 1, 2 }, e2[3] = { 0, 2, 3 };
+   int lev[3], own, across;
+   float tm[3];
+
+   lsp_light[0] = 50.0; lsp_light[1] = 50.0; lsp_light[2] = 20.0;
+   lsp_vertex(&v[0], &n[0], 0.0, 0.0, 1.0f);
+   lsp_vertex(&v[1], &n[1], 100.0, 0.0, 0.7f);
+   lsp_vertex(&v[2], &n[2], 100.0, 100.0, 0.4f);
+   lsp_vertex(&v[3], &n[3], 0.0, 100.0, 0.9f);
+   t1[0] = &n[0]; t1[1] = &n[1]; t1[2] = &n[2];
+   t2[0] = &n[0]; t2[1] = &n[2]; t2[2] = &n[3];
+   fxls_set_begin(&set);
+   fxls_set_file(&set, 0, 1, 2, &n[0], &n[1], &n[2], 1);
+   fxls_set_file(&set, 0, 2, 3, &n[0], &n[2], &n[3], 1);
+   CHECK_EQ_I(fxls_cands(&n[0], &n[1], &n[2]), 7);
+   /* the first triangle computes the diagonal's term and keeps it ... */
+   tm[0] = tm[1] = tm[2] = -1.0f;
+   fxls_start_levels_tm(&set, e1, t1, 1, 7, lev, tm);
+   CHECK_EQ_I(lev[2], 0);
+   CHECK_EQ_I(lev[0], FXLS_DEPTH);
+   CHECK(tm[2] == fxls_edge_tm(&n[2], &n[0]), "the kept term is not the edge's");
+   own = fxls_set_find(&set, fxls_edge_key(2, 0, 1));
+   across = fxls_set_find(&set, fxls_edge_key(0, 2, 1));
+   CHECK(own >= 0 && across >= 0, "the diagonal was not filed both ways round");
+   CHECK((set.slot[own].many & FXLS_HAVE) && !(set.slot[across].many & FXLS_HAVE),
+         "the term went into the wrong slot");
+   CHECK(tm[0] == -1.0f && tm[1] == -1.0f, "a term was made for an outline edge");
+   /* ... and the second takes it, the same bits it would have made */
+   tm[0] = tm[1] = tm[2] = -1.0f;
+   set.slot[own].tm = 0.123f;          /* where it reads it from */
+   fxls_start_levels_tm(&set, e2, t2, 1, 7, lev, tm);
+   CHECK_EQ_I(lev[0], 0);
+   CHECK(tm[0] == 0.123f, "the second triangle did not take the kept term");
+   CHECK(!(set.slot[across].many & FXLS_HAVE), "the second triangle wrote a term as well");
+   CHECK(fxls_edge_tm(&n[0], &n[2]) == fxls_edge_tm(&n[2], &n[0]), "the midpoint term depends on the order");
+   /* a doubled edge keeps no term: neither triangle cuts it */
+   fxls_set_begin(&set);
+   fxls_set_file(&set, 0, 1, 2, &n[0], &n[1], &n[2], 1);
+   fxls_set_file(&set, 0, 1, 2, &n[0], &n[1], &n[2], 1);
+   fxls_set_file(&set, 0, 2, 3, &n[0], &n[2], &n[3], 1);
+   fxls_start_levels_tm(&set, e1, t1, 1, 7, lev, tm);
+   CHECK_EQ_I(lev[2], FXLS_DEPTH);
+   CHECK(!(set.slot[fxls_set_find(&set, fxls_edge_key(2, 0, 1))].many & FXLS_HAVE), "a doubled edge kept a term");
+   /* a triangle of no area asks nothing */
+   fxls_start_levels_tm(&set, e1, t1, -1, 7, lev, tm);
+   CHECK(lev[0] == FXLS_DEPTH && lev[1] == FXLS_DEPTH && lev[2] == FXLS_DEPTH, "facing -1 was asked");
+}
+
 MUNIT_MAIN("ICD RETROGL_LIGHTSPLIT: the vertex-mode light term cut per edge (fxlsplit.h)", {
    RUN(the_term_is_the_one_the_icd_puts_at_every_vertex);
    RUN(the_edge_cut_closes_the_gap_over_the_centre);
@@ -934,4 +1334,7 @@ MUNIT_MAIN("ICD RETROGL_LIGHTSPLIT: the vertex-mode light term cut per edge (fxl
    RUN(which_draws_may_be_cut);
    RUN(the_edge_set_shares_an_edge_only_with_a_neighbour_facing_the_same_way);
    RUN(a_cut_mesh_covers_every_pixel_as_often_as_the_mesh);
+   RUN(the_candidate_filter_never_refuses_an_edge_the_full_test_cuts);
+   RUN(revision_3_cuts_exactly_what_revision_2_cut);
+   RUN(a_shared_edge_s_midpoint_term_is_computed_once);
 })

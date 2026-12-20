@@ -8,7 +8,10 @@ The light split cuts such a triangle at its edge midpoints, each edge decided fr
 vertices, and gives every new vertex - and every clip vertex - the term of its own light vector.
 Revision 2 (0.1.100-lsplit2) draws every pixel exactly once: only an edge two gathered triangles
 share is cut, nothing is drawn under the pieces, so DOOM 3's GL_DST_ALPHA, GL_ZERO bump pass -
-which revision 1 refused, cutting nothing on .124 - is cut.
+which revision 1 refused, cutting nothing on .124 - is cut. Revision 3 (0.1.100-lsplit3) cuts
+exactly what revision 2 cut at less cost: only a candidate edge (fxls_edge_cand, a square-root free
+bound) is filed or asked about, a triangle with none goes straight to the draw's own batch, and a
+shared edge's midpoint term is computed once.
 tests/native/test_icd_lightsplit.c proves the decisions (fxlsplit.h, pinned here byte for byte);
 this file ties them to the TRUE source in the fork clone: the switch and its default, the build
 list, who is a candidate and that a candidate keeps the fast path, that only a draw the render
@@ -217,18 +220,28 @@ def test_triangles_are_gathered_into_an_edge_set_and_decided_at_a_flush():
     assert "if(!fxls.active||e0>=fxls_size||e1>=fxls_size||e2>=fxls_size){fxls_now(ctx," in tri
     assert _at(tri, "if(fxls_pend_n==FXLS_SET_TRIS)fxls_flush(ctx);") < _at(tri, "fxls_gather(ctx,e0,e1,e2);")
     g = _squash(_func_body(c, "fxls_gather"))
-    assert _at(g, "if(fxls_pend_n==0)fxls_set_begin(&fxls_edges);") < _at(g, "fxls_pend_n++;")
-    assert "fxls_set_file(&fxls_edges,g0,g1,g2,&n0,&n1,&n2,fxls_facing(n0.v,n1.v,n2.v));" in g
+    # revision 3: the long edges from the positions first, the light vectors only then, and a
+    # triangle with no candidate edge (or no area) straight to the own batch, before the set
+    assert _at(g, "cands=fxls_longs(&n0,&n1,&n2);") < _at(g, "fxls_node_l(g0,&n0);") \
+        < _at(g, "cands=fxls_cands_of(&n0,&n1,&n2,cands);")
+    assert "facing=cands?fxls_facing(n0.v,n1.v,n2.v):-1;" in g
+    quick = _at(g, "if(facing<0){if(fxls_own_n+3>FXLS_OWN_MAX)fxls_draw(ctx);"
+                   "fxls_own3((GrVertex*)n0.v,(GrVertex*)n1.v,(GrVertex*)n2.v);fxls_quick++;return;}")
+    assert quick < _at(g, "if(fxls_pend_n==0)fxls_set_begin(&fxls_edges);") < _at(g, "fxls_pend_n++;")
+    assert _at(g, "fxls_pend_c[fxls_pend_n]=(unsignedchar)cands;") < _at(g, "fxls_pend_n++;")
+    assert _at(g, "fxls_pend_f[fxls_pend_n]=(unsignedchar)facing;") < _at(g, "fxls_pend_n++;")
+    assert "fxls_set_file_cands(&fxls_edges,g0,g1,g2,&n0,&n1,&n2,facing,cands);" in g
+    assert "fxls_set_file(" not in g, "the gather files every long edge again (revision 2)"
     fl = _squash(_func_body(c, "fxls_flush"))
     assert fl == "staticvoidfxls_flush(GLcontext*ctx){fxls_decide(ctx);fxls_draw(ctx);fxls_cv_n=0;}" \
         or "fxls_decide(ctx);fxls_draw(ctx);fxls_cv_n=0;" in fl
     # a triangle is drawn whole or as its pieces, never both: nothing under the pieces
     dec = _squash(_func_body(c, "fxls_decide"))
-    assert "longs=fxls_start_levels(&fxls_edges,e0,e1,e2,&n0,&n1,&n2,facing,lev);" in dec
-    assert "made=fxls_split(&n0,&n1,&n2,lev,1,&s);" in dec
-    branch = dec[_at(dec, "made=fxls_split("):]
+    assert "fxls_start_levels_tm(&fxls_edges,e,n,fxls_pend_f[t],cands,lev,tm);" in dec
+    assert "made=fxls_split_tm(&n0,&n1,&n2,lev,1,tm,&s);" in dec
+    branch = dec[_at(dec, "made=fxls_split_tm("):]
     assert "if(made){" in branch and \
-        "}elsefxls_own3(fxls_vert(fxMesa,e0),fxls_vert(fxMesa,e1),fxls_vert(fxMesa,e2));" in branch
+        "}elsefxls_own3(fxls_vert(fxMesa,e[0]),fxls_vert(fxMesa,e[1]),fxls_vert(fxMesa,e[2]));" in branch
     assert dec.count("fxls_own3(") == 1, "a triangle reaches the own batch some other way"
     assert "fxls_pend_n=0;" in dec
     # the batches: the draw's own with its depth state, then the pieces relaxed
@@ -294,7 +307,7 @@ def test_the_counters_reach_the_log_and_the_arrays_go_with_the_context():
     args = _squash(tot[tot.rfind('"') + 1:])
     for c in ("fxls_draws", "fxls_why[FXLS_WHY_WALKS]", "fxls_why[FXLS_WHY_DEPTH]", "fxls_why[FXLS_WHY_RGB]",
               "fxls_why[FXLS_WHY_ATEST]", "fxls_why[FXLS_WHY_ARRAYS]", "fxls_noterms", "fxls_tris",
-              "fxls_sets", "fxls_shared", "fxls_outline", "fxls_cut", "fxls_pieces", "fxls_mids",
+              "fxls_quick", "fxls_sets", "fxls_shared", "fxls_outline", "fxls_cut", "fxls_pieces", "fxls_mids",
               "fxls_relaxed", "FXCF_SPLIT_BIAS", "fxls_clipfix", "fxls_lost"):
         assert c in args, f"the totals line no longer prints {c}"
     fmt = tot[_at(tot, '"lightsplit totals'):tot.rfind('"')]

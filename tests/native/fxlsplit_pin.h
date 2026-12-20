@@ -43,6 +43,17 @@
  * triangles are gathered into an edge set (fxls_set) before any of them is
  * decided.
  *
+ * Cost (revision 3). Most of a frame's DOT3 triangles have nothing to cut, so
+ * the work that proves it is kept small. Only a CANDIDATE edge
+ * (fxls_edge_cand: long, and light vectors far enough apart that the edge
+ * could be off - a bound, square-root free, that never refuses an edge the
+ * full test would cut) is filed in the edge set or asked about, and a
+ * triangle with none, or with no long edge at all, goes straight to the
+ * draw's own batch: nobody cuts it, and it changes no neighbour's cut. So
+ * revision 3 cuts exactly what revision 2 cut. A shared edge's midpoint term
+ * is computed once, by whichever of its two triangles is decided first, and
+ * kept in the edge set for the other (fxls_set's tm).
+ *
  * Everything here is Win32-free and Glide-free (a vertex is 16 words, the
  * GrVertex layout of fxglidew.h with FX_PACKEDCOLOR; fxlsplit.c checks the
  * layout at compile time), so the host test includes this header as it is.
@@ -51,12 +62,28 @@
 #define FXLSPLIT_H
 
 #include <math.h>
+#include <stddef.h>
 
 #define FXLS_DEPTH    2        /* levels of edge halving */
 #define FXLS_MIN_LEN2 64.0f    /* an edge shorter than 8 px stays whole */
 #define FXLS_SPREAD   0.25f    /* the two terms along the edge differ by more */
 #define FXLS_RISE     0.05f    /* the midpoint's term is off the drawn mean by more */
 #define FXLS_MIN_ALT  2.0f     /* a triangle lower than this over its longest edge stays whole */
+/* The bounds (revision 3). Along an edge the light vector stays a positive
+ * mix of its two ends, so its direction stays on the arc between theirs, and
+ * the term - max(0, z) of that direction - moves at most as far as the
+ * direction turns. So the midpoint's term lies within theta/2 of the mean of
+ * the two ends' terms (theta the angle between the ends' light vectors), and
+ * the two terms within theta of each other; the alpha bytes add 1/510 to the
+ * mean. An edge whose ends' light vectors part by less than
+ * 2 x (FXLS_RISE - 1/510) = 0.09608 rad can pass neither FXLS_SPREAD nor
+ * FXLS_RISE. FXLS_CAND_COS2 is cos^2 of a slightly smaller angle (0.09608
+ * gives 0.990797), rounded up, so the bound errs towards asking. A light
+ * vector of no length (term 0 whatever its direction), or one long enough for
+ * the products to overflow, is always asked about: FXLS_L2_MIN, FXLS_L2_MAX. */
+#define FXLS_CAND_COS2 0.9908f
+#define FXLS_L2_MIN    1e-12f   /* fxls_term's own */
+#define FXLS_L2_MAX    1e15f
 
 /* RETROGL_LIGHTSPLIT is read with fxdoom3.h fxdm_onoff (default on) in fxsetup.c */
 
@@ -139,7 +166,7 @@ static __inline float
 fxls_term(float x, float y, float z)
 {
    float l2 = x * x + y * y + z * z;
-   if (z > 0.0f && l2 > 1e-12f)
+   if (z > 0.0f && l2 > FXLS_L2_MIN)
       return z / (float) sqrt((double) l2);
    return 0.0f;
 }
@@ -206,6 +233,48 @@ static __inline int
 fxls_edge_cut(const fxls_node *a, const fxls_node *b, float tm, int level)
 {
    return fxls_edge_long(a, b, level) && fxls_edge_off(a, b, tm);
+}
+
+/* Whether the long edge (a, b) is a CANDIDATE: one the full test
+ * (fxls_edge_off) might cut. Square-root free, and it never says no to an
+ * edge fxls_edge_off would cut (FXLS_CAND_COS2): a light vector is of no
+ * length or too long, its light vectors meet at a right angle or more, or
+ * they part by more than the bound's angle. A spread over FXLS_SPREAD needs
+ * no test of its own: each term is its own light vector's (fxd3PaletteForDraw,
+ * fxls_interp, a midpoint's fxls_split), and two terms 0.25 apart are two
+ * vectors at least 0.246 rad apart. Symmetric in a and b to the bit: each
+ * product is the same product (IEEE multiplication commutes), the dot product
+ * sums them in the same order, and the squared lengths are multiplied smaller
+ * first. Were a compiler to break that (-ffast-math may reassociate), one
+ * triangle of an edge could ask and the other not - which leaves the edge
+ * whole (fxls_start_level needs both filings) - and only for an edge at the
+ * bound's own angle, which the full test never cuts (the bound sits below the
+ * cut's angle). */
+static __inline int
+fxls_edge_cand(const fxls_node *a, const fxls_node *b)
+{
+   const float *la = a->l, *lb = b->l;
+   const float aa = la[0] * la[0] + la[1] * la[1] + la[2] * la[2];
+   const float bb = lb[0] * lb[0] + lb[1] * lb[1] + lb[2] * lb[2];
+   float d;
+
+   if (!(aa > FXLS_L2_MIN) || !(bb > FXLS_L2_MIN) || !(aa < FXLS_L2_MAX) || !(bb < FXLS_L2_MAX))
+      return 1;
+   d = la[0] * lb[0] + la[1] * lb[1] + la[2] * lb[2];
+   if (!(d > 0.0f))
+      return 1;
+   return !(d * d >= FXLS_CAND_COS2 * (aa < bb ? aa * bb : bb * aa));
+}
+
+/* the term at the midpoint of the edge (a, b): fxls_term of fxls_mid_l, the
+ * same bits whichever end is first */
+static __inline float
+fxls_edge_tm(const fxls_node *a, const fxls_node *b)
+{
+   float lm[3];
+
+   fxls_mid_l(a->l, a->v->f[FXLS_OOW], b->l, b->v->f[FXLS_OOW], lm);
+   return fxls_term(lm[0], lm[1], lm[2]);
 }
 
 /* The halving level of a piece's edge from slot sa to slot sb (fxls_pattern):
@@ -292,8 +361,8 @@ fxls_depth_plan(int depth_test, int depth_mask, unsigned depth_func, int stencil
    return FXLS_NO;
 }
 
-/* The edge set: the long edges (fxls_edge_long at level 0) of the triangles
- * gathered for one cut, each filed as (from, to, facing) with the number of
+/* The edge set: the candidate edges (long at level 0 and fxls_edge_cand) of
+ * the triangles gathered for one cut, each filed as (from, to, facing) with the number of
  * triangles that filed it, 1 or "more". A triangle's edge is shared when the
  * set holds it once, and once the other way round under the same facing - one
  * consistently wound neighbour that faces the same way. Open addressing,
@@ -306,10 +375,16 @@ fxls_depth_plan(int depth_test, int depth_mask, unsigned depth_func, int stencil
 #define FXLS_SET_TRIS  512u
 #define FXLS_MAX_VERTS 32768u
 
+#define FXLS_MANY 1u   /* filed more than once */
+#define FXLS_HAVE 2u   /* tm holds the edge's midpoint term (fxls_edge_tm) */
 typedef struct {
-   unsigned int key[FXLS_SET_SIZE];
-   unsigned int gen[FXLS_SET_SIZE];
-   unsigned char many[FXLS_SET_SIZE];   /* filed more than once */
+   unsigned int key;
+   unsigned int gen;          /* the set's cur when filed; another value: empty */
+   float tm;                  /* FXLS_HAVE: the edge's midpoint term */
+   unsigned int many;         /* FXLS_MANY, FXLS_HAVE */
+} fxls_slot_t;                /* one probe, one cache line */
+typedef struct {
+   fxls_slot_t slot[FXLS_SET_SIZE];
    unsigned int cur;
 } fxls_set;
 
@@ -333,7 +408,7 @@ fxls_set_begin(fxls_set *s)
    if (++s->cur == 0) {
       unsigned int i;
       for (i = 0; i < FXLS_SET_SIZE; i++)
-         s->gen[i] = 0;
+         s->slot[i].gen = 0;
       s->cur = 1;
    }
 }
@@ -343,29 +418,37 @@ static __inline void
 fxls_set_add(fxls_set *s, unsigned int key, int times)
 {
    unsigned int i = fxls_slot(key);
-   while (s->gen[i] == s->cur) {
-      if (s->key[i] == key) {
-         s->many[i] = 1;
+   while (s->slot[i].gen == s->cur) {
+      if (s->slot[i].key == key) {
+         s->slot[i].many |= FXLS_MANY;
          return;
       }
       i = (i + 1) & (FXLS_SET_SIZE - 1);
    }
-   s->gen[i] = s->cur;
-   s->key[i] = key;
-   s->many[i] = (unsigned char) (times > 1);
+   s->slot[i].gen = s->cur;
+   s->slot[i].key = key;
+   s->slot[i].many = times > 1 ? FXLS_MANY : 0u;
+}
+
+/* the slot holding key, or -1 */
+static __inline int
+fxls_set_find(const fxls_set *s, unsigned int key)
+{
+   unsigned int i = fxls_slot(key);
+   while (s->slot[i].gen == s->cur) {
+      if (s->slot[i].key == key)
+         return (int) i;
+      i = (i + 1) & (FXLS_SET_SIZE - 1);
+   }
+   return -1;
 }
 
 /* how often key was filed: 0, 1, or 2 for more than once */
 static __inline int
 fxls_set_count(const fxls_set *s, unsigned int key)
 {
-   unsigned int i = fxls_slot(key);
-   while (s->gen[i] == s->cur) {
-      if (s->key[i] == key)
-         return s->many[i] ? 2 : 1;
-      i = (i + 1) & (FXLS_SET_SIZE - 1);
-   }
-   return 0;
+   int i = fxls_set_find(s, key);
+   return i < 0 ? 0 : s->slot[i].many & FXLS_MANY ? 2 : 1;
 }
 
 /* the way a triangle faces on screen: 1 or 0 by the sign of its area, -1 when
@@ -398,24 +481,66 @@ fxls_thick(const fxls_vtx *a, const fxls_vtx *b, const fxls_vtx *c)
    return ar * ar >= FXLS_MIN_ALT * FXLS_MIN_ALT * m;
 }
 
-/* Files the long edges of the triangle (ia, ib, ic), vertices a, b, c, which
- * faces `facing`. A thin one (fxls_thick) files them as "more than once", so
- * no triangle cuts an edge it shares with one - nor does it cut its own. */
+/* The candidate edges of the triangle a, b, c: bit k for the edge k to k+1
+ * when it is long at level 0 and fxls_edge_cand says it might be cut. Only
+ * these are filed and asked about; the others are never cut, whatever lies
+ * across them - and the triangle across sees the same two vertices, so it
+ * finds the same. */
+static __inline int
+fxls_cands(const fxls_node *a, const fxls_node *b, const fxls_node *c);
+
+/* the long edges of the triangle a, b, c at level 0, bit k for the edge k to
+ * k+1 - positions only (a node's v), so the driver asks this before it reads a
+ * light vector */
+static __inline int
+fxls_longs(const fxls_node *a, const fxls_node *b, const fxls_node *c)
+{
+   return fxls_edge_long(a, b, 0) | fxls_edge_long(b, c, 0) << 1 | fxls_edge_long(c, a, 0) << 2;
+}
+
+/* the candidates among the long edges `longs` (fxls_longs) */
+static __inline int
+fxls_cands_of(const fxls_node *a, const fxls_node *b, const fxls_node *c, int longs)
+{
+   return ((longs & 1) && fxls_edge_cand(a, b))
+        | ((longs & 2) && fxls_edge_cand(b, c)) << 1
+        | ((longs & 4) && fxls_edge_cand(c, a)) << 2;
+}
+
+static __inline int
+fxls_cands(const fxls_node *a, const fxls_node *b, const fxls_node *c)
+{
+   return fxls_cands_of(a, b, c, fxls_longs(a, b, c));
+}
+
+/* Files the candidate edges `cands` (fxls_cands) of the triangle (ia, ib,
+ * ic), vertices a, b, c, which faces `facing`. A thin one (fxls_thick) files
+ * them as "more than once", so no triangle cuts an edge it shares with one -
+ * nor does it cut its own. */
+static __inline void
+fxls_set_file_cands(fxls_set *s, unsigned int ia, unsigned int ib, unsigned int ic,
+                    const fxls_node *a, const fxls_node *b, const fxls_node *c, int facing,
+                    int cands)
+{
+   int times;
+
+   if (facing < 0 || !cands)
+      return;
+   times = fxls_thick(a->v, b->v, c->v) ? 1 : 2;
+   if (cands & 1)
+      fxls_set_add(s, fxls_edge_key(ia, ib, facing), times);
+   if (cands & 2)
+      fxls_set_add(s, fxls_edge_key(ib, ic, facing), times);
+   if (cands & 4)
+      fxls_set_add(s, fxls_edge_key(ic, ia, facing), times);
+}
+
+/* the same, finding the candidates itself */
 static __inline void
 fxls_set_file(fxls_set *s, unsigned int ia, unsigned int ib, unsigned int ic,
               const fxls_node *a, const fxls_node *b, const fxls_node *c, int facing)
 {
-   int times;
-
-   if (facing < 0)
-      return;
-   times = fxls_thick(a->v, b->v, c->v) ? 1 : 2;
-   if (fxls_edge_long(a, b, 0))
-      fxls_set_add(s, fxls_edge_key(ia, ib, facing), times);
-   if (fxls_edge_long(b, c, 0))
-      fxls_set_add(s, fxls_edge_key(ib, ic, facing), times);
-   if (fxls_edge_long(c, a, 0))
-      fxls_set_add(s, fxls_edge_key(ic, ia, facing), times);
+   fxls_set_file_cands(s, ia, ib, ic, a, b, c, facing, fxls_cands(a, b, c));
 }
 
 /* The level the edge (from, to) of a filed triangle starts at: 0 when it is
@@ -434,31 +559,55 @@ fxls_start_level(const fxls_set *s, unsigned int from, unsigned int to, int faci
        && fxls_set_count(s, fxls_edge_key(to, from, facing)) == 1 ? 0 : FXLS_DEPTH;
 }
 
-/* The start levels of a gathered triangle's edges (fxls_split's lev[]): a
- * short edge FXLS_DEPTH (never cut, whatever lies across it), a long one
- * fxls_start_level's. Returns the mask of its long edges (bit k = edge k to
- * k+1), for the counters. fxlsplit.c fxls_decide calls exactly this. */
+/* The start levels of a gathered triangle's edges (fxls_split's lev[]): an
+ * edge that is not a candidate FXLS_DEPTH (never cut, whatever lies across
+ * it), a candidate fxls_start_level's. Returns the mask of its candidates (bit
+ * k = edge k to k+1), for the counters. */
 static __inline int
 fxls_start_levels(const fxls_set *s, unsigned int ia, unsigned int ib, unsigned int ic,
                   const fxls_node *a, const fxls_node *b, const fxls_node *c, int facing,
                   int lev[3])
 {
-   int longs = 0;
+   const int cands = fxls_cands(a, b, c);
 
-   lev[0] = lev[1] = lev[2] = FXLS_DEPTH;
-   if (fxls_edge_long(a, b, 0)) {
-      longs |= 1;
-      lev[0] = fxls_start_level(s, ia, ib, facing);
+   lev[0] = cands & 1 ? fxls_start_level(s, ia, ib, facing) : FXLS_DEPTH;
+   lev[1] = cands & 2 ? fxls_start_level(s, ib, ic, facing) : FXLS_DEPTH;
+   lev[2] = cands & 4 ? fxls_start_level(s, ic, ia, facing) : FXLS_DEPTH;
+   return cands;
+}
+
+/* fxls_start_levels for the driver, with the candidates the gather found and
+ * each shared edge's midpoint term: tm[k] for an edge that starts at 0. The
+ * term is the one kept in the set when the triangle across was decided first
+ * (the same bits: fxls_edge_tm is symmetric), else computed now and kept for
+ * it. Only the edge's own slot is written. */
+static __inline void
+fxls_start_levels_tm(fxls_set *s, const unsigned int idx[3], const fxls_node *const n[3],
+                     int facing, int cands, int lev[3], float tm[3])
+{
+   int k;
+
+   for (k = 0; k < 3; k++) {
+      const int k1 = k == 2 ? 0 : k + 1;
+      int own, across;
+
+      lev[k] = FXLS_DEPTH;
+      if (facing < 0 || !((cands >> k) & 1))
+         continue;
+      own = fxls_set_find(s, fxls_edge_key(idx[k], idx[k1], facing));
+      across = fxls_set_find(s, fxls_edge_key(idx[k1], idx[k], facing));
+      if (own < 0 || across < 0 || (s->slot[own].many & FXLS_MANY)
+          || (s->slot[across].many & FXLS_MANY))
+         continue;
+      lev[k] = 0;
+      if (s->slot[across].many & FXLS_HAVE)
+         tm[k] = s->slot[across].tm;
+      else {
+         tm[k] = fxls_edge_tm(n[k], n[k1]);
+         s->slot[own].tm = tm[k];
+         s->slot[own].many |= FXLS_HAVE;
+      }
    }
-   if (fxls_edge_long(b, c, 0)) {
-      longs |= 2;
-      lev[1] = fxls_start_level(s, ib, ic, facing);
-   }
-   if (fxls_edge_long(c, a, 0)) {
-      longs |= 4;
-      lev[2] = fxls_start_level(s, ic, ia, facing);
-   }
-   return longs;
 }
 
 /* The most one triangle can make: 3 + 4 x 3 midpoint vertices (two children
@@ -484,8 +633,21 @@ typedef struct {
  * edge is decided from its own two vertices and its level alone
  * (fxls_edge_cut), so the triangle across it decides it alike. */
 static int
+fxls_split_tm(const fxls_node *n0, const fxls_node *n1, const fxls_node *n2,
+              const int lev[3], int top, const float *tm0, fxls_sink *s);
+
+static int
 fxls_split(const fxls_node *n0, const fxls_node *n1, const fxls_node *n2,
            const int lev[3], int top, fxls_sink *s)
+{
+   return fxls_split_tm(n0, n1, n2, lev, top, NULL, s);
+}
+
+/* fxls_split, the top level's midpoint terms given (tm0[k] for an edge at
+ * level 0, fxls_start_levels_tm), or computed when tm0 is NULL */
+static int
+fxls_split_tm(const fxls_node *n0, const fxls_node *n1, const fxls_node *n2,
+              const int lev[3], int top, const float *tm0, fxls_sink *s)
 {
    const fxls_node *slot[6];
    fxls_node mid[3];
@@ -501,10 +663,18 @@ fxls_split(const fxls_node *n0, const fxls_node *n1, const fxls_node *n2,
 
       if (!fxls_edge_long(a, b, lev[k]))
          continue;
-      fxls_mid_l(a->l, a->v->f[FXLS_OOW], b->l, b->v->f[FXLS_OOW], lm);
-      tm = fxls_term(lm[0], lm[1], lm[2]);
-      if (!fxls_edge_off(a, b, tm))
-         continue;
+      if (top && tm0) {
+         tm = tm0[k];
+         if (!fxls_edge_off(a, b, tm))
+            continue;
+         fxls_mid_l(a->l, a->v->f[FXLS_OOW], b->l, b->v->f[FXLS_OOW], lm);
+      }
+      else {
+         fxls_mid_l(a->l, a->v->f[FXLS_OOW], b->l, b->v->f[FXLS_OOW], lm);
+         tm = fxls_term(lm[0], lm[1], lm[2]);
+         if (!fxls_edge_off(a, b, tm))
+            continue;
+      }
       m = s->pool + s->pool_n++;
       fxls_mid_vertex(a->v, b->v, tm, m);
       mid[k].v = m;
@@ -533,7 +703,7 @@ fxls_split(const fxls_node *n0, const fxls_node *n1, const fxls_node *n2,
       pl[0] = fxls_piece_level(p[0], p[1], mask, lev, inner);
       pl[1] = fxls_piece_level(p[1], p[2], mask, lev, inner);
       pl[2] = fxls_piece_level(p[2], p[0], mask, lev, inner);
-      made += fxls_split(slot[p[0]], slot[p[1]], slot[p[2]], pl, 0, s);
+      made += fxls_split_tm(slot[p[0]], slot[p[1]], slot[p[2]], pl, 0, NULL, s);
    }
    return made;
 }

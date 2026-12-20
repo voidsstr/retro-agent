@@ -1,0 +1,2 @@
+192.168.1.143: PASS; sync done titles 49 done + 175 gated + 0 skipped of 224 (library 224) failed_files 0 written 2375; Carmageddon2: live plugins none, .game 3/3; UnrealGold: live plugins none, .game 1/1; Doom3: not installed here
+192.168.1.184: ERROR ConnectionResetError: [Errno 104] Connection reset by peer

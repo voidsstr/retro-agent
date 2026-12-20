@@ -1,0 +1,14 @@
+box ICD before: 725ed4b5c1c0ca698a6f6bd171605215 (2895411 bytes), kept in /tmp/claude-1000/s/853737761776/scratchpad/box_icd_before_ls2_0.dll
+staged opengl32_retail_v0.1.100ls2.dll 725ed4b5c1c0ca698a6f6bd171605215
+ls2_0_640x480_0.png (640, 480)
+ls2_0_640x480_1.png (640, 480)
+ls2_0_640x480_2.png (640, 480)
+ls2_0_640x480_3.png (640, 480)
+ls2_0_640x480_4.png (640, 480)
+ls2_0_640x480_5.png (640, 480)
+ls2_0_640x480_6.png (640, 480)
+closed cleanly
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+box ICD restored to 725ed4b5c1c0ca698a6f6bd171605215
