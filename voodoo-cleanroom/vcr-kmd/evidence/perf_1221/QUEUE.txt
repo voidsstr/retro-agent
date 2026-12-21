@@ -9,3 +9,4 @@ icd0105_d3sse icd0105_d3sse/run_gate.sh
 d3stk d3stk/run_d3stk.sh
 rtstk rtstk/run_rtstk.sh
 icd0105tr icd0105tr/run_gate.sh
+swappend swappend/run_round.sh
