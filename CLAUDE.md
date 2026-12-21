@@ -1416,6 +1416,20 @@ been bitten by:
 * The fleet is **powered on demand** and the user swaps hardware constantly, so
   a box can vanish mid-install. The VM cannot.
 
+### The WINDOWS 7 build VM - for installers that need Win7+ (2026-12-21)
+
+**`~/retro-vm/run-build-w7.sh`** runs Windows 7 Pro x86 (`W7BUILD`, account
+`build`/`password`, auto-logon) with the retro agent on **`127.0.0.1:19940`**,
+VNC `:7`, monitor `~/retro-vm/w7mon.sock`, slirp networking like the XP VM. It was
+built unattended in about ten minutes from the share's Win7 ISO and
+`~/retro-vm/win7build/setup.iso` (`autounattend.xml` + `agentsetup.cmd`: agent
+Run key, UAC and firewall off, `gamesync.done` written so the agent NEVER
+auto-syncs the library). It is unactivated (30-day grace) - a throwaway build
+box. It has an HDA sound card (no host output) because a DirectSound game
+will not start without one - the XP VM has none, which is why Black Thorn would
+not start there. `W7_DATA=<raw image>` attaches a payload disk read-only over USB;
+put payloads on a FAT32 image built on the host, not through slirp SMB.
+
 ### The WINDOWS 98 SE build VM (86Box) - for Win9x/DOS titles (2026-09-30)
 
 **`scripts/vm/win98/`** ([README](scripts/vm/win98/README.md)) builds an 86Box
