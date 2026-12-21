@@ -713,3 +713,187 @@ def test_v2prof_skip_is_read_counted_and_reported():
     assert "skip=%lu skipped=%lu" in h
     assert "%lu skipped), %lu swaps" in h
 
+
+
+# ======================================================================
+# 2026-12-21: FX_V2_TGT (fork swlibs/fxmisc/v2tgt.h, aaedcaf) - count the
+# game's own timer calls. Every FX_V2_PROF profile of Quake II on .243 put
+# 3.0-3.6 % of the frame on the return of the VxDCall inside WINMM's
+# timeGetTime; scripts/fleet/win9x/timer9x measured that call at 2008 clocks
+# (12 us) on the P166, so the profile implied ~110 calls a frame where Quake
+# II's source has a handful. The counting wrappers sit in the import slots of
+# the process's non-system modules for one run, and every slot goes back
+# before the DLL can unload - a slot left pointing into an unloaded Glide is
+# the game's next timeGetTime crashing.
+# ======================================================================
+
+def _v2tgt_h():
+    if FORK is None:
+        pytest.skip(FORK_WHY + " - FX_V2_TGT NOT checked")
+    h = FORK / "swlibs/fxmisc/v2tgt.h"               # at the pin: absent is a regression
+    assert h.is_file(), h
+    return h
+
+
+def test_v2tgt_helpers_mode_paths_clock_and_percent():
+    hdr = _v2tgt_h()
+    cc = shutil.which("gcc")
+    if not cc:
+        pytest.skip("gcc absent - FX_V2_TGT helpers NOT checked")
+    drv = r"""
+#include <stdio.h>
+#include "%s"
+int main(void){
+  printf("%%d %%d %%d %%d %%d %%d\n", v2tgt_mode_parse("count"), v2tgt_mode_parse("FAST"),
+         v2tgt_mode_parse("Count"), v2tgt_mode_parse(""), v2tgt_mode_parse(NULL), v2tgt_mode_parse("1"));
+  printf("%%d %%d %%d %%d %%d %%d\n",
+         v2tgt_under("C:\\WINDOWS\\SYSTEM\\WINMM.DLL", "C:\\WINDOWS"),
+         v2tgt_under("c:\\windows\\system\\winmm.dll", "C:\\WINDOWS\\"),
+         v2tgt_under("C:\\WINDOWSX\\a.dll", "C:\\WINDOWS"),
+         v2tgt_under("E:\\GAMES\\Quake2Win9x\\quake2.exe", "C:\\WINDOWS"),
+         v2tgt_under("C:\\WINDOWS", "C:\\WINDOWS"),
+         v2tgt_under("C:/WINDOWS/SYSTEM/x.dll", "C:\\WINDOWS"));
+  printf("%%lu %%lu %%lu %%lu\n", v2tgt_monotonic(1000, 1001), v2tgt_monotonic(1000, 999),
+         v2tgt_monotonic(0xfffffff0UL, 0x10UL), v2tgt_monotonic(0x10UL, 0xfffffff0UL));
+  printf("%%lu %%lu %%lu\n", v2tgt_ms(166192UL * 37UL + 5UL, 166192UL), v2tgt_ms(5, 0), v2tgt_ms(0, 166192UL));
+  printf("%%lu %%lu %%lu\n", v2tgt_x100(1336, 585), v2tgt_x100(5, 0), v2tgt_x100(340ULL * 100ULL, 10000ULL));
+  return 0; }
+""" % hdr
+    with tempfile.TemporaryDirectory() as d:
+        c = Path(d) / "t.c"
+        c.write_text(drv)
+        exe = Path(d) / "t"
+        r = subprocess.run([cc, "-O1", "-Wall", str(c), "-o", str(exe)], capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        out = subprocess.run([str(exe)], capture_output=True, text=True).stdout.splitlines()
+    assert out[0] == "1 2 1 0 0 0"          # count / fast, any case; anything else is off
+    # under the Windows directory, either slash, any case; a longer name is NOT under it,
+    # nor is the directory itself (a module path always names a file)
+    assert out[1] == "1 1 0 0 0 1"
+    # never backwards - also across the 2^32 ms wrap, which is forwards
+    assert out[2] == "1001 1000 16 16"
+    assert out[3] == "37 0 0"
+    assert out[4] == "228 0 340"            # 1336 calls over 585 frames = 2.28 a frame
+
+
+def test_v2tgt_is_hooked_at_open_swap_shutdown_and_first_at_detach_in_both_glides():
+    _v2tgt_h()
+    for tree in (TREE, TREE3):
+        if tree is None:
+            pytest.skip(FORK_WHY + " - FX_V2_TGT hooks NOT checked")
+        src_dir = tree / ("glide/src" if (tree / "glide/src").is_dir() else "glide3/src")
+        gsst = (src_dir / "gsst.c").read_text(errors="replace")
+        gglide = (src_dir / "gglide.c").read_text(errors="replace")
+        gpci = (src_dir / "gpci.c").read_text(errors="replace")
+        wi = gsst.index("  _GlideRoot.windowsInit = FXTRUE; /* to avoid race with grSstControl() */\n")
+        to = gsst.index("  v2tgt_open();")
+        assert wi < to < gsst.index("BAILOUT:", wi), src_dir     # a successful open only
+        swap = gglide.split("GR_ENTRY(grBufferSwap", 1)[1][:1000]
+        assert "v2tgt_swap();" in swap
+        shut = gglide.split("GR_ENTRY(grGlideShutdown", 1)[1][:500]
+        assert 'v2tgt_close("shutdown");' in shut
+        # detach puts the slots back BEFORE anything else - grGlideShutdown included
+        det = gpci.split("case DLL_PROCESS_DETACH:", 1)[1][:700]
+        assert det.index('v2tgt_close("detach");') < det.index('v2prof_close("detach");') < \
+            det.index("grGlideShutdown();")
+        impl = [p.name for p in src_dir.glob("*.c")
+                if "#define V2TGT_IMPL" in p.read_text(errors="replace")]
+        assert impl == ["gglide.c"], (src_dir, impl)
+
+
+def test_v2tgt_unpatches_first_never_recurses_and_leaves_system_modules_alone():
+    h = _v2tgt_h().read_text()
+    close = h.split("v2tgt_close(const char *why)\n{", 1)[1].split("\n}\n", 1)[0]
+    body = close.split("v2tgt_state = 2;", 1)[1]
+    assert body.lstrip().startswith("v2tgt_unpatch();")   # before the report's first V2TRACE
+    # the wrappers reach Windows through GetProcAddress pointers, never through a slot
+    for w in ("v2tgt_w_tgt(void)", "v2tgt_w_qpc(LARGE_INTEGER *p)", "v2tgt_w_gtc(void)"):
+        wb = h.split(w, 1)[1].split("\n}\n", 1)[0]
+        assert "v2tgt_real[" in wb, w
+        assert not re.search(r"\b(timeGetTime|QueryPerformanceCounter|GetTickCount)\s*\(", wb), w
+    opn = h.split("v2tgt_open(void)\n{", 1)[1].split("\n}\n", 1)[0]
+    # Toolhelp32 is looked up, never imported; WINMM is never loaded by us
+    assert 'GetProcAddress(k32, "CreateToolhelp32Snapshot")' in opn
+    assert "LoadLibrary" not in opn
+    assert 'GetModuleHandleA("WINMM.DLL")' in opn
+    # system modules and the shared arena are skipped; our own module is the one exception
+    assert "v2tgt_under(me.szExePath, windir)" in opn and "v2tgt_under(me.szExePath, sysdir)" in opn
+    assert "b >= 0x80000000UL" in opn
+    # unset = nothing patched, and a mode it does not know is said, not guessed
+    assert opn.index('GetEnvironmentVariableA("FX_V2_TGT"') < opn.index("v2tgt_patch_module(")
+    assert "not count or fast - nothing patched" in opn
+    # every slot written is recorded with its old value
+    pm = h.split("v2tgt_patch_module(unsigned char *base)", 1)[1].split("\n}\n", 1)[0]
+    assert pm.index("v2tgt_slot[v2tgt_nslot].old = *slot;") < pm.index("*slot = (DWORD)wrap[fn];")
+
+
+# ======================================================================
+# 2026-12-21: the magenta stripes - a read of the third colour buffer
+# changed the buffer allocation under the chip. grLfbReadRegion's
+# triple-buffer path writes fbiInit5 (3 colour buffers, 0 aux) straight to
+# the chip; upstream did it BEFORE grLfbLock's idle, so the end of the frame
+# still queued in the command FIFO (weapon, damage blend, HUD) drew with no
+# depth buffer and its depth writes landed in colour memory. On .243 MiniGL
+# 1.45/1.48/SiN's (triple-buffered) striped every third frame read through
+# FX_V2_SHOT; 3dfx's 3.02.02, photographed through tools/g2shot, drew the
+# same frames clean (plan tgt1221). Glide 3's copy never idled at all:
+# fifoLfbP, set so the lock accepts the third buffer, also skips the lock's
+# idle. Both now finish the frame first.
+# ======================================================================
+
+def _read_region(tree, rel):
+    s = (tree / rel).read_text(errors="replace")
+    return s.split("GR_ENTRY(grLfbReadRegion", 1)[1].split("}/* grLfbReadRegion */", 1)[0]
+
+
+REALLOC0 = re.compile(r"sst1InitAllocBuffers\(gc->base_ptr,\s*gc->grColBuf,\s*0\);")
+RESTORE = re.compile(r"sst1InitAllocBuffers\(gc->base_ptr,\s*gc->grColBuf,\s*gc->grAuxBuf\);")
+
+
+def test_glide2_read_region_idles_before_the_allocation_changes():
+    if TREE is None:
+        pytest.skip(FORK_WHY + " - grLfbReadRegion NOT checked")
+    b = _read_region(TREE, "glide/src/glfb.c")
+    realloc = REALLOC0.search(b)
+    assert realloc, "the triple-buffer allocation change is gone"
+    branch = b[:realloc.start()].rsplit("if (swapP && (gc->grAuxBuf > 0))", 1)
+    assert len(branch) == 2, "the allocation change is no longer guarded by swapP && aux"
+    guarded = branch[1]
+    # inside the same guarded block, the fence and the idle come first
+    assert guarded.lstrip().startswith("{"), "a one-line if - no room for the idle (the old bug)"
+    assert guarded.index("P6FENCE;") < guarded.index("grSstIdle();")
+    assert realloc.start() < b.index("grLfbLock(GR_LFB_READ_ONLY")
+    # the allocation is still put back after the read, after the unlock
+    restore = RESTORE.search(b)
+    assert restore and restore.start() > b.index("grLfbUnlock(GR_LFB_READ_ONLY, src_buffer);")
+
+
+def test_glide3_read_region_idles_before_the_allocation_and_the_read():
+    if TREE3 is None:
+        pytest.skip(FORK_WHY + " - Glide 3 grLfbReadRegion NOT checked")
+    b = _read_region(TREE3, "glide3/src/glfb.c")
+    realloc = REALLOC0.search(b)
+    assert realloc, "the triple-buffer allocation change is gone"
+    fifo = b.index("gc->cmdTransportInfo.fifoLfbP = FXTRUE;")
+    lock = b.index("grLfbLock(GR_LFB_READ_ONLY")
+    head = b[:realloc.start()]
+    # unconditional: the read itself needs it, since fifoLfbP skips the lock's idle
+    idle = head.rindex("grSstIdle();")
+    assert head.rindex("P6FENCE;") < idle
+    assert "if (swapP" not in head[head.rindex("P6FENCE;"):idle]
+    # the same idle grLfbLock does: grFinish on the GLIDE3_ALPHA API
+    assert "grFinish();" in head[head.rindex("P6FENCE;"):idle]
+    assert idle < realloc.start() < fifo < lock
+    restore = RESTORE.search(b)
+    assert restore and restore.start() > b.index("gc->cmdTransportInfo.fifoLfbP = FXFALSE;")
+
+
+def test_both_opens_trace_the_buffer_count_the_game_asked_for():
+    for tree, rel in ((TREE, "glide/src/gsst.c"), (TREE3, "glide3/src/gsst.c")):
+        if tree is None:
+            pytest.skip(FORK_WHY + " - open trace NOT checked")
+        s = (tree / rel).read_text(errors="replace")
+        wi = s.index("  _GlideRoot.windowsInit = FXTRUE; /* to avoid race with grSstControl() */\n")
+        t = s.index('V2TRACE("grSstWinOpen ok: %dx%d, %d colour buffer(s), %d aux"')
+        assert wi < t < s.index("BAILOUT:", wi), rel
+        assert "(int)gc->grColBuf, (int)gc->grAuxBuf);" in s[t:t + 300]

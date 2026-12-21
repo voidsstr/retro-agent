@@ -1,0 +1,160 @@
+{
+ "name": "tgt1221",
+ "why": "tgt1221 (2026-12-21, .243): two questions. (1) STRIPES: 3dfx MiniGL 1.45, 1.48 and SiN's drew magenta stripes over Quake II's damage tint on OUR Glide 2 12edd324 in the same three frames (mglstock1221: 359/362/365 with our splash), Quake II's own MiniGL did not - and 3dfx's Glide could not be photographed. tools/g2shot is a glide2x.dll that forwards every call to 3dfx's 3.02.02 (staged as G2STOCK.DLL) and captures at grBufferSwap like our FX_V2_SHOT. FX_GLIDE_NO_SPLASH=1 in all three so the swap numbers match (our splash swaps ~100 times, 3dfx's inside its DLL). (2) TIMER: every profile puts 3.0-3.6 % of the frame on WINMM timeGetTime's VxDCall return; timer9x measured the call at 2008 clocks (12 us) on this P166, so 3.4 % would need ~110 calls a frame where Quake II's source has a handful. FX_V2_TGT=count (fork swlibs/fxmisc/v2tgt.h, build out/tgt1221) counts the game's own timer calls; =fast answers timeGetTime from the TSC. o = tgt1221 with FX_V2_TGT unset, f = fast, MiniGL 332ee07b, demo1 640x480, sound off, interleaved.",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x",
+  "--cvar",
+  "s_initsound=0",
+  "--dll3",
+  "keep"
+ ],
+ "cells": [
+  {
+   "label": "ours148_n",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "mgl148",
+    "--gl-dll",
+    "out/minigl/mgl148.dll",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--env",
+    "FX_GLIDE_NO_SPLASH=1",
+    "--shots",
+    "245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276"
+   ]
+  },
+  {
+   "label": "stock148_n",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "mgl148",
+    "--gl-dll",
+    "out/minigl/mgl148.dll",
+    "--dll",
+    "tools/g2shot/out/glide2x.dll",
+    "--stage",
+    "G2STOCK.DLL=/mnt/retro-share/Files/Drivers/3DFX/Win9x/voodoo2-30202-fleet/GLIDE2X.DLL",
+    "--env",
+    "FX_GLIDE_NO_SPLASH=1",
+    "--shots",
+    "245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276"
+   ]
+  },
+  {
+   "label": "stockq2_n",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll",
+    "tools/g2shot/out/glide2x.dll",
+    "--stage",
+    "G2STOCK.DLL=/mnt/retro-share/Files/Drivers/3DFX/Win9x/voodoo2-30202-fleet/GLIDE2X.DLL",
+    "--env",
+    "FX_GLIDE_NO_SPLASH=1",
+    "--shots",
+    "245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276"
+   ]
+  },
+  {
+   "label": "cnt_q2",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll",
+    "out/tgt1221/glide2x_v2.dll",
+    "--env",
+    "FX_V2_TGT=count",
+    "--env",
+    "FX_V2_TGT_SKIP=120"
+   ]
+  },
+  {
+   "label": "cnt_148",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "mgl148",
+    "--gl-dll",
+    "out/minigl/mgl148.dll",
+    "--dll",
+    "out/tgt1221/glide2x_v2.dll",
+    "--env",
+    "FX_V2_TGT=count",
+    "--env",
+    "FX_V2_TGT_SKIP=120"
+   ]
+  },
+  {
+   "label": "o_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll",
+    "out/tgt1221/glide2x_v2.dll"
+   ]
+  },
+  {
+   "label": "f_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll",
+    "out/tgt1221/glide2x_v2.dll",
+    "--env",
+    "FX_V2_TGT=fast",
+    "--env",
+    "FX_V2_TGT_SKIP=120"
+   ]
+  },
+  {
+   "label": "f_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll",
+    "out/tgt1221/glide2x_v2.dll",
+    "--env",
+    "FX_V2_TGT=fast",
+    "--env",
+    "FX_V2_TGT_SKIP=120"
+   ]
+  },
+  {
+   "label": "o_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll",
+    "out/tgt1221/glide2x_v2.dll"
+   ]
+  },
+  {
+   "label": "o_c",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll",
+    "out/tgt1221/glide2x_v2.dll"
+   ]
+  },
+  {
+   "label": "f_c",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll",
+    "out/tgt1221/glide2x_v2.dll",
+    "--env",
+    "FX_V2_TGT=fast",
+    "--env",
+    "FX_V2_TGT_SKIP=120"
+   ]
+  }
+ ]
+}

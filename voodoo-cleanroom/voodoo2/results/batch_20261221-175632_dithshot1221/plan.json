@@ -1,0 +1,78 @@
+{
+ "name": "dithshot1221",
+ "why": "dithshot1221 (2026-12-21): what FX_GLIDE_LOD_DITHER (the TMU's LOD dither, SST_TLODDITHER, gpci.c) does to Quake II's picture on .243. q2q1221 measured it free in speed (25.0 / 25.3 against 25.1 / 24.4) but its shots compared different demo frames (frame 150 is the console). Our Glide 2 12edd324 under Quake II's MiniGL 332ee07b, sound off, shot at 26 consecutive swaps around 350 and 550 with and without the dither; frames are matched by content (as mglshot1221).",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x"
+ ],
+ "cells": [
+  {
+   "label": "shd0_a",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--shots",
+    "340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365"
+   ]
+  },
+  {
+   "label": "shd1_a",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--env",
+    "FX_GLIDE_LOD_DITHER=1",
+    "--shots",
+    "340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365"
+   ]
+  },
+  {
+   "label": "shd0_b",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--shots",
+    "540,541,542,543,544,545,546,547,548,549,550,551,552,553,554,555,556,557,558,559,560,561,562,563,564,565"
+   ]
+  },
+  {
+   "label": "shd1_b",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--env",
+    "FX_GLIDE_LOD_DITHER=1",
+    "--shots",
+    "540,541,542,543,544,545,546,547,548,549,550,551,552,553,554,555,556,557,558,559,560,561,562,563,564,565"
+   ]
+  }
+ ]
+}

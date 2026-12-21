@@ -1,0 +1,9 @@
+[18:39:57] batch lfb1221 on 192.168.1.243:9898 - 6 cell(s)
+[18:39:57] GAMESYNC idle (titles 0/0, failed_files 0)
+[18:41:50] [1/6] fix148_n   fps 19.2   glide2x.dll=79b8644c, mgl148.dll=4cfb7da7
+[18:43:44] [2/6] fix145_n   fps 18.9   glide2x.dll=79b8644c, mgl145.dll=d3d7c67f
+[18:45:38] [3/6] fix226_n   fps 18.9   glide2x.dll=79b8644c, mgl226.dll=226edb25
+[18:47:32] [4/6] fixq2_n    fps 19.1   glide2x.dll=79b8644c
+[18:49:24] [5/6] g3old_n    fps 15.7   glide3x.dll=22282f3f
+[18:51:23] [6/6] g3fix_n    fps 15.5   glide3x.dll=318596e2
+[18:51:23] summary: voodoo-cleanroom/voodoo2/results/batch_20261221-183957_lfb1221/summary.md

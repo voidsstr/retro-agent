@@ -1,0 +1,9 @@
+[18:04:07] batch mglstock1221 on 192.168.1.243:9898 - 6 cell(s)
+[18:04:07] GAMESYNC idle (titles 0/0, failed_files 0)
+[18:04:56] [1/6] k148s_a    fps 30.4   glide2x.dll=stock (SYSTEM), mgl148.dll=4cfb7da7
+[18:05:45] [2/6] k148s_b    fps 30.4   glide2x.dll=stock (SYSTEM), mgl148.dll=4cfb7da7
+[18:07:23] [3/6] k148o_a    fps 20.9   glide2x.dll=12edd324, mgl148.dll=4cfb7da7
+[18:09:09] [4/6] s226o_a    fps 19.9   glide2x.dll=12edd324, mgl226.dll=226edb25
+[18:10:55] [5/6] h145o_a    fps 20.3   glide2x.dll=12edd324, mgl145.dll=d3d7c67f
+[18:11:44] [6/6] q2s_a      fps 28.8   glide2x.dll=stock (SYSTEM)
+[18:11:44] summary: voodoo-cleanroom/voodoo2/results/batch_20261221-180407_mglstock1221/summary.md

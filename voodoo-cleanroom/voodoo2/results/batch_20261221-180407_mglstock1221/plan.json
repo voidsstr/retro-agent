@@ -1,0 +1,116 @@
+{
+ "name": "mglstock1221",
+ "why": "mglstock1221 (2026-12-21): Kingpin's MiniGL 1.48 (4cfb7da7) over OUR Glide 2 12edd324 drew magenta/violet diagonal stripes over the whole screen in 9 of 52 Quake II frames (mglshot1221: frames 359/362/365 and 542/545/551/554/560/563, Quake II's damage-tint frames), where Quake II's own MiniGL 332ee07b drew a clean red tint. 1.48 is also the only build that imports grTexMaxAddress. Is it 1.48 or our Glide? 1.48 over 3dfx's 3.02.02 Glide in the same windows decides it. Plus 1.48 over ours again (does it repeat), SiN's and Half-Life's builds over ours, and Quake II's own over 3dfx's (the reference frame for a stock-Glide comparison).",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x"
+ ],
+ "cells": [
+  {
+   "label": "k148s_a",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "mgl148",
+    "--gl-dll",
+    "out/minigl/mgl148.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0",
+    "--shots",
+    "340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365"
+   ]
+  },
+  {
+   "label": "k148s_b",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "mgl148",
+    "--gl-dll",
+    "out/minigl/mgl148.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0",
+    "--shots",
+    "540,541,542,543,544,545,546,547,548,549,550,551,552,553,554,555,556,557,558,559,560,561,562,563,564,565"
+   ]
+  },
+  {
+   "label": "k148o_a",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "mgl148",
+    "--gl-dll",
+    "out/minigl/mgl148.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--shots",
+    "340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365"
+   ]
+  },
+  {
+   "label": "s226o_a",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "mgl226",
+    "--gl-dll",
+    "out/minigl/mgl226.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--shots",
+    "340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365"
+   ]
+  },
+  {
+   "label": "h145o_a",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "mgl145",
+    "--gl-dll",
+    "out/minigl/mgl145.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--shots",
+    "340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365"
+   ]
+  },
+  {
+   "label": "q2s_a",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0",
+    "--shots",
+    "340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365"
+   ]
+  }
+ ]
+}

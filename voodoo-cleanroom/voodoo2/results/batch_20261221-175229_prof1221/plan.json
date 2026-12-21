@@ -1,0 +1,65 @@
+{
+ "name": "prof1221",
+ "why": "prof1221 (2026-12-21): where our glide2x 12edd324 spends the render thread under three MiniGL builds, sound off, cached box (FX_V2_PROF, the first 120 swaps skipped). mgl1221 had 3dfx's 3.02.02 Glide ahead of ours by 0.3 % (332ee07b), 0.8 % (Kingpin 1.48) and 2.7 % (SiN's 226edb25). All four builds import the same Glide calls (grDrawTriangle/Line/Point, the same state setters), so the difference is in how often they call what: the per-function split says which of our Glide paths to speed up.",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x"
+ ],
+ "cells": [
+  {
+   "label": "p_q2",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--prof",
+    "--prof-skip",
+    "120"
+   ]
+  },
+  {
+   "label": "p_k148",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "mgl148",
+    "--gl-dll",
+    "out/minigl/mgl148.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--prof",
+    "--prof-skip",
+    "120"
+   ]
+  },
+  {
+   "label": "p_s226",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "mgl226",
+    "--gl-dll",
+    "out/minigl/mgl226.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--prof",
+    "--prof-skip",
+    "120"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+[17:56:32] batch dithshot1221 on 192.168.1.243:9898 - 4 cell(s)
+[17:56:32] GAMESYNC idle (titles 0/0, failed_files 0)
+[17:58:09] [1/4] shd0_a     fps 20.6   glide2x.dll=12edd324
+[17:59:55] [2/4] shd1_a     fps 20.6   glide2x.dll=12edd324
+[18:01:40] [3/4] shd0_b     fps 20.6   glide2x.dll=12edd324
+[18:03:28] [4/4] shd1_b     fps 20.4   glide2x.dll=12edd324
+[18:03:29] summary: voodoo-cleanroom/voodoo2/results/batch_20261221-175632_dithshot1221/summary.md

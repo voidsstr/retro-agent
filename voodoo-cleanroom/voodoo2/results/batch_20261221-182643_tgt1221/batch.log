@@ -1,0 +1,14 @@
+[18:26:43] batch tgt1221 on 192.168.1.243:9898 - 11 cell(s)
+[18:26:43] GAMESYNC idle (titles 0/0, failed_files 0)
+[18:28:28] [1/11] ours148_n  fps 19.3   glide2x.dll=12edd324, mgl148.dll=4cfb7da7
+[18:30:13] [2/11] stock148_n fps 19.9   glide2x.dll=d79d30c0, mgl148.dll=4cfb7da7, G2STOCK.DLL=33688d39
+[18:31:58] [3/11] stockq2_n  fps 19.1   glide2x.dll=d79d30c0, G2STOCK.DLL=33688d39
+[18:32:56] [4/11] cnt_q2     fps 29.1   glide2x.dll=ce0e5a96
+[18:33:53] [5/11] cnt_148    fps 30.0   glide2x.dll=ce0e5a96, mgl148.dll=4cfb7da7
+[18:34:50] [6/11] o_a        fps 29.6   glide2x.dll=ce0e5a96
+[18:35:47] [7/11] f_a        fps 29.6   glide2x.dll=ce0e5a96
+[18:36:44] [8/11] f_b        fps 29.4   glide2x.dll=ce0e5a96
+[18:37:40] [9/11] o_b        fps 29.4   glide2x.dll=ce0e5a96
+[18:38:37] [10/11] o_c        fps 29.5   glide2x.dll=ce0e5a96
+[18:39:35] [11/11] f_c        fps 29.5   glide2x.dll=ce0e5a96
+[18:39:35] summary: voodoo-cleanroom/voodoo2/results/batch_20261221-182643_tgt1221/summary.md

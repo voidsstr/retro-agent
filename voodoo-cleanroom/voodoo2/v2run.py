@@ -95,6 +95,28 @@ def gl_dll_stage(gl_driver, gl_dll):
     return (gl_driver + ".dll", data, gl_dll)
 
 
+# --stage NAME=FILE: an extra game-local file for one run, saved and restored like the Glides.
+# 8.3, no path, and never a name another option or the game owns.
+STAGE_NAME_RE = re.compile(r"^[A-Za-z0-9_]{1,8}\.(dll|DLL)$")
+STAGE_REFUSED = {"glide2x.dll", "glide3x.dll", "opengl32.dll", "ref_gl.dll", "ref_soft.dll", "3dfxgl.dll",
+                 "3dfxvgl.dll", "gamex86.dll"}
+
+
+def extra_stage(spec):
+    """(game-local name, bytes, path) for one --stage NAME=FILE. The use it was made for: g2shot's
+    G2STOCK.DLL, the renamed 3dfx Glide 2 the frame-capture proxy forwards to (tools/g2shot)."""
+    if "=" not in spec:
+        raise ValueError("--stage wants NAME=FILE, not %r" % spec)
+    name, path = spec.split("=", 1)
+    if not STAGE_NAME_RE.match(name) or name.lower() in STAGE_REFUSED:
+        raise ValueError("--stage name %r: an 8.3 .dll name that is not %s" % (name, ", ".join(sorted(STAGE_REFUSED))))
+    with open(path, "rb") as f:
+        data = f.read()
+    if data[:2] != b"MZ":
+        raise ValueError("%s is not a DLL (no MZ header)" % path)
+    return (name, data, path)
+
+
 def run_checks(gl_driver, renderer, staged, trace_requested, trace_lines, family=None):
     """The '!!!' lines a run's results carry: what it cannot prove about which driver and Glide drew.
     staged maps a Glide's file name to True when OUR bytes were staged for it (False: stock).
@@ -259,6 +281,9 @@ async def main():
     ap.add_argument("--gl-dll", default="",
                     help="a 3dfx MiniGL build to stage beside the game as <gl-driver>.dll for this "
                          "run (gl-driver must then be a new 8.3 name, e.g. mgl145); restored after")
+    ap.add_argument("--stage", action="append", default=[], metavar="NAME=FILE",
+                    help="an extra 8.3 DLL to put in the game folder for this run, restored after "
+                         "(g2shot: --dll tools/g2shot/out/glide2x.dll --stage G2STOCK.DLL=<3dfx glide2x>)")
     ap.add_argument("--mode", default="640x480")
     ap.add_argument("--demo", default="demo1")
     ap.add_argument("--shots", default="", help="FX_V2_SHOT_SWAPS, e.g. 2,30,400")
@@ -306,6 +331,10 @@ async def main():
     family = "3dfxgl" if gl_stage else None
     if gl_stage:
         stage.append(gl_stage)
+    extras = [extra_stage(x) for x in a.stage]
+    if len({n.lower() for n, _, _ in extras}) != len(extras):
+        raise SystemExit("--stage names a file twice")
+    stage += extras
     res = {"label": a.label, "host": a.host, "port": a.port, "when": stamp, "game_dir": gd,
            "gl_driver": a.gl_driver,
            "glide": {n: ("stock (SYSTEM)" if b is None else "%s md5 %s" % (os.path.basename(w), md5(b)))

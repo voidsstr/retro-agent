@@ -1,0 +1,7 @@
+[17:45:25] batch mglshot1221 on 192.168.1.243:9898 - 4 cell(s)
+[17:45:25] GAMESYNC idle (titles 0/0, failed_files 0)
+[17:47:02] [1/4] shq2_a     fps 20.3   glide2x.dll=12edd324
+[17:48:40] [2/4] shk148_a   fps 19.8   glide2x.dll=12edd324, mgl148.dll=4cfb7da7
+[17:50:19] [3/4] shq2_b     fps 20.8   glide2x.dll=12edd324
+[17:51:56] [4/4] shk148_b   fps 21.1   glide2x.dll=12edd324, mgl148.dll=4cfb7da7
+[17:51:56] summary: voodoo-cleanroom/voodoo2/results/batch_20261221-174525_mglshot1221/summary.md

@@ -1,0 +1,70 @@
+{
+ "name": "prof1221",
+ "host": "192.168.1.243",
+ "when": "20261221-175229",
+ "stopped": null,
+ "cells": [
+  {
+   "cell": 1,
+   "label": "p_q2",
+   "timing": false,
+   "run": "results/20261221-175230_p_q2",
+   "rc": 0,
+   "fps": 25.6,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 12edd32460b9505fce00a6d9530857b4"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": true,
+   "shots_got": [],
+   "unverified": []
+  },
+  {
+   "cell": 2,
+   "label": "p_k148",
+   "timing": false,
+   "run": "results/20261221-175335_p_k148",
+   "rc": 0,
+   "fps": 26.9,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 12edd32460b9505fce00a6d9530857b4",
+    "mgl148.dll": "mgl148.dll md5 4cfb7da7421ae4f7b919a1b9d30b5128"
+   },
+   "gl_driver": "mgl148",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": true,
+   "shots_got": [],
+   "unverified": []
+  },
+  {
+   "cell": 3,
+   "label": "p_s226",
+   "timing": false,
+   "run": "results/20261221-175440_p_s226",
+   "rc": 0,
+   "fps": 24.6,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 12edd32460b9505fce00a6d9530857b4",
+    "mgl226.dll": "mgl226.dll md5 226edb2549982e019c8d8246990da448"
+   },
+   "gl_driver": "mgl226",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": true,
+   "shots_got": [],
+   "unverified": []
+  }
+ ]
+}

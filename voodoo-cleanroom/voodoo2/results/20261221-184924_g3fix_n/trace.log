@@ -1,0 +1,246 @@
+8926523 pciOpen: pciPlatformInit
+8926583   pciInitializeDDio
+8926679   scanning bus
+8926846 _GlideInitEnvironment: cpuid
+8926915   cpu GenuineIntel family 5 model 2 feat 0
+8926939 sst1InitVoodooFile
+8926996 sst1InitVoodooFile
+8927054 sst1InitVoodooFile
+8927112 sst1InitVoodooFile
+8927170 sst1InitVoodooFile
+8927228 sst1InitVoodooFile
+8927286 sst1InitVoodooFile
+8927344 sst1InitVoodooFile
+8927446 sst1InitVoodooFile
+8927506 sst1InitVoodooFile
+8927564 sst1InitVoodooFile
+8927644 _grSstDetectResources
+8927691 sst1InitVoodooFile
+8927749 detect: device 0 map
+8927807 sst1InitVoodooFile
+8927865 sst1InitVoodooFile
+8927923   voodoo2.ini: 0
+8927981 sst1InitVoodooFile
+8928039   fxremap
+8928097   fxremap done
+8928155   sst1InitNumBoardsInSystem
+8928213 sst1InitNumBoardsInSystem
+8928271 sst1InitVoodooFile
+8928329 sst1InitVoodooFile
+8928386   boardsInSystem 1
+8928444 sst1InitVoodooFile
+8928503   pciMapCardMulti(board 0)
+8928560 pciMapCardMulti: dev 00000003 BAR0 phys 41000000 len 01000000
+8928618   -> cc5c0000 dev 00000003
+8928676   pciMapCardMulti(board 1)
+8928734   -> 00000000 dev 00000003
+8928792   pciMapCardMulti(board 2)
+8928850   -> 00000000 dev 00000003
+8928908   pciMapCardMulti(board 3)
+8928966   -> 00000000 dev 00000003
+8929023   pciMapCardMulti(board 4)
+8929081   -> 00000000 dev 00000003
+8929139   pciMapCardMulti(board 5)
+8929197   -> 00000000 dev 00000003
+8929255   pciMapCardMulti(board 6)
+8929313   -> 00000000 dev 00000003
+8929371   pciMapCardMulti(board 7)
+8929429   -> 00000000 dev 00000003
+8929487   pciMapCardMulti(board 8)
+8929545   -> 00000000 dev 00000003
+8929603   pciMapCardMulti(board 9)
+8929660   -> 00000000 dev 00000003
+8929718   pciMapCardMulti(board 10)
+8929776   -> 00000000 dev 00000003
+8929834   pciMapCardMulti(board 11)
+8929892   -> 00000000 dev 00000003
+8929950   pciMapCardMulti(board 12)
+8930008   -> 00000000 dev 00000003
+8930066   pciMapCardMulti(board 13)
+8930124   -> 00000000 dev 00000003
+8930182   pciMapCardMulti(board 14)
+8930240   -> 00000000 dev 00000003
+8930298   pciMapCardMulti(board 15)
+8930355   -> 00000000 dev 00000003
+8930414 sst1InitVoodooFile
+8930471   devRegs cc5c0000
+8930530   caching
+8930587   sst1InitCaching: CPU has no MTRRs - skipped
+8930645   caching done
+8930703   sst1InitRegisters
+8930761 sst1InitRegisters
+8930819 sst1InitVoodooFile
+8930877 sst1InitVoodooFile
+8930935 sst1InitVoodooFile
+8930992 sst1InitVoodooFile
+8931050 sst1InitDacDetect
+8931109 sst1InitVoodooFile
+8931166   dacdetect: status 0ffff07f fbiInit0 00001c10 fbiInit1 00201102 fbiInit2 80000040 pcicmd 00000002 bar0 41000008
+8931224 sst1InitVoodooFile
+8931282 sst1InitVoodooFile
+8931340 sst1InitVoodooFile
+8931398 sst1InitVoodooFile
+8931456 sst1InitVoodooFile
+8931514 sst1InitVoodooFile
+8931572 sst1InitVoodooFile
+8931630 sst1InitVoodooFile
+8931687 sst1InitVoodooFile
+8931745 sst1InitVoodooFile
+8931803 sst1InitVoodooFile
+8931861 sst1InitVoodooFile
+8931919 sst1InitSetGrxClk
+8931977 sst1InitVoodooFile
+8932123 sst1InitResetTmus
+8932151 sst1InitVoodooFile
+8932212 sst1InitVoodooFile
+8932267 sst1InitVoodooFile
+8932324 sst1InitVoodooFile
+8932382 sst1InitVoodooFile
+8932440 sst1InitVoodooFile
+8932499 sst1InitVoodooFile
+8932556 sst1InitVoodooFile
+8932614 sst1InitVoodooFile
+8932673 sst1InitSliDetect
+8932730 sst1InitVoodooFile
+8932807 sst1InitVoodooFile
+8932846 sst1InitVoodooFile
+8932904 sst1InitVoodooFile
+8932962 sst1InitVoodooFile
+8933019 sst1InitVoodooFile
+8933078 sst1InitVoodooFile
+8933135 sst1InitVoodooFile
+8933193 sst1InitVoodooFile
+8933251 sst1InitVoodooFile
+8933309 sst1InitVoodooFile
+8933367 detect: device 1 map
+8933425 sst1InitVoodooFile
+8933483   devRegs 00000000
+8933541 detect: device 2 map
+8933599 sst1InitVoodooFile
+8933656   devRegs 00000000
+8933714 detect: device 3 map
+8933772 sst1InitVoodooFile
+8933830   devRegs 00000000
+8933888   hwDetect 1
+8934172 sst1InitVoodooFile
+8934518 sst1InitVoodooFile
+8934548 sst1InitVoodooFile
+8934685 sst1InitVoodooFile
+8934710 sst1InitVoodooFile
+8934768 sst1InitVoodooFile
+8934826 sst1InitVideoBuffers
+8934911 sst1InitVoodooFile
+8934965 sst1InitVoodooFile
+8935023 sst1InitVoodooFile
+8935081 sst1InitVoodooFile
+8935139 sst1InitVoodooFile
+8935197 sst1InitVoodooFile
+8935255 sst1InitVoodooFile
+8935313 sst1InitVoodooFile
+8935371 sst1InitVoodooFile
+8935429 sst1InitVoodooFile
+8935487 sst1InitVoodooFile
+8935544 sst1InitVoodooFile
+8935602 sst1InitVoodooFile
+8935660 sst1InitCalcGrxClk
+8935718 sst1InitVoodooFile
+8935776 sst1InitVoodooFile
+8935834 sst1InitVoodooFile
+8935892 sst1InitVoodooFile
+8935950 sst1InitVoodooFile
+8936008 sst1InitVoodooFile
+8936066 sst1InitVoodooFile
+8936124 sst1InitVoodooFile
+8936181 sst1InitVoodooFile
+8936239 sst1InitVoodooFile
+8936297 sst1InitVoodooFile
+8936355   video filter threshold 0x180c18 (default)
+8936442 sst1InitResetTmus
+8936483 sst1InitVoodooFile
+8936543 sst1InitSetGrxClk
+8936598 sst1InitVoodooFile
+8936742 sst1InitResetTmus
+8936772 sst1InitVoodooFile
+8936833 sst1InitVoodooFile
+8936888 sst1InitVoodooFile
+8937044 sst1InitVoodooFile
+8937073 sst1InitVoodooFile
+8937131 sst1InitVoodooFile
+8937189 sst1InitVoodooFile
+8937248 sst1InitResetTmus
+8937305 sst1InitVoodooFile
+8937367 sst1InitResetTmus
+8937421 sst1InitVoodooFile
+8937482 sst1InitVoodooFile
+8937537 sst1InitVoodooFile
+8937595 sst1InitVoodooFile
+8937652 sst1InitVoodooFile
+8937710 sst1InitResetTmus
+8937768 sst1InitVoodooFile
+8937829 sst1InitVoodooFile
+8937884 sst1InitVoodooFile
+8937948 sst1InitVoodooFile
+8938246 sst1InitVoodooFile
+8938278 sst1InitGammaRGB
+8938336 sst1InitVoodooFile
+8938440 sst1InitVoodooFile
+8938463 sst1InitVoodooFile
+8938521 sst1InitVoodooFile
+8938581 sst1InitVoodooFile
+8938637 sst1InitVoodooFile
+8938695 sst1InitCmdFifo
+8938753 sst1InitVoodooFile
+8938811 sst1InitVoodooFile
+8938869 sst1InitVoodooFile
+8938927 sst1InitGammaRGB
+8938987 grSstWinOpen ok: 640x480, 2 colour buffer(s), 1 aux
+8958018 FX_V2_SHOT swap 245 640x480 -> C:\V2\S_245.bmp: written (pre-filter, pre-gamma frame buffer)
+8958309 FX_V2_SHOT swap 246 640x480 -> C:\V2\S_246.bmp: written (pre-filter, pre-gamma frame buffer)
+8958592 FX_V2_SHOT swap 247 640x480 -> C:\V2\S_247.bmp: written (pre-filter, pre-gamma frame buffer)
+8958860 FX_V2_SHOT swap 248 640x480 -> C:\V2\S_248.bmp: written (pre-filter, pre-gamma frame buffer)
+8959139 FX_V2_SHOT swap 249 640x480 -> C:\V2\S_249.bmp: written (pre-filter, pre-gamma frame buffer)
+8959405 FX_V2_SHOT swap 250 640x480 -> C:\V2\S_250.bmp: written (pre-filter, pre-gamma frame buffer)
+8959676 FX_V2_SHOT swap 251 640x480 -> C:\V2\S_251.bmp: written (pre-filter, pre-gamma frame buffer)
+8960078 FX_V2_SHOT swap 252 640x480 -> C:\V2\S_252.bmp: written (pre-filter, pre-gamma frame buffer)
+8960504 FX_V2_SHOT swap 253 640x480 -> C:\V2\S_253.bmp: written (pre-filter, pre-gamma frame buffer)
+8961130 FX_V2_SHOT swap 254 640x480 -> C:\V2\S_254.bmp: written (pre-filter, pre-gamma frame buffer)
+8961683 FX_V2_SHOT swap 255 640x480 -> C:\V2\S_255.bmp: written (pre-filter, pre-gamma frame buffer)
+8962109 FX_V2_SHOT swap 256 640x480 -> C:\V2\S_256.bmp: written (pre-filter, pre-gamma frame buffer)
+8962454 FX_V2_SHOT swap 257 640x480 -> C:\V2\S_257.bmp: written (pre-filter, pre-gamma frame buffer)
+8962811 FX_V2_SHOT swap 258 640x480 -> C:\V2\S_258.bmp: written (pre-filter, pre-gamma frame buffer)
+8963221 FX_V2_SHOT swap 259 640x480 -> C:\V2\S_259.bmp: written (pre-filter, pre-gamma frame buffer)
+8963621 FX_V2_SHOT swap 260 640x480 -> C:\V2\S_260.bmp: written (pre-filter, pre-gamma frame buffer)
+8963927 FX_V2_SHOT swap 261 640x480 -> C:\V2\S_261.bmp: written (pre-filter, pre-gamma frame buffer)
+8964480 FX_V2_SHOT swap 262 640x480 -> C:\V2\S_262.bmp: written (pre-filter, pre-gamma frame buffer)
+8964885 FX_V2_SHOT swap 263 640x480 -> C:\V2\S_263.bmp: written (pre-filter, pre-gamma frame buffer)
+8965331 FX_V2_SHOT swap 264 640x480 -> C:\V2\S_264.bmp: written (pre-filter, pre-gamma frame buffer)
+8965932 FX_V2_SHOT swap 265 640x480 -> C:\V2\S_265.bmp: written (pre-filter, pre-gamma frame buffer)
+8966351 FX_V2_SHOT swap 266 640x480 -> C:\V2\S_266.bmp: written (pre-filter, pre-gamma frame buffer)
+8966952 FX_V2_SHOT swap 267 640x480 -> C:\V2\S_267.bmp: written (pre-filter, pre-gamma frame buffer)
+8967524 FX_V2_SHOT swap 268 640x480 -> C:\V2\S_268.bmp: written (pre-filter, pre-gamma frame buffer)
+8968082 FX_V2_SHOT swap 269 640x480 -> C:\V2\S_269.bmp: written (pre-filter, pre-gamma frame buffer)
+8968560 FX_V2_SHOT swap 270 640x480 -> C:\V2\S_270.bmp: written (pre-filter, pre-gamma frame buffer)
+8969028 FX_V2_SHOT swap 271 640x480 -> C:\V2\S_271.bmp: written (pre-filter, pre-gamma frame buffer)
+8969509 FX_V2_SHOT swap 272 640x480 -> C:\V2\S_272.bmp: written (pre-filter, pre-gamma frame buffer)
+8969893 FX_V2_SHOT swap 273 640x480 -> C:\V2\S_273.bmp: written (pre-filter, pre-gamma frame buffer)
+8970369 FX_V2_SHOT swap 274 640x480 -> C:\V2\S_274.bmp: written (pre-filter, pre-gamma frame buffer)
+8970950 FX_V2_SHOT swap 275 640x480 -> C:\V2\S_275.bmp: written (pre-filter, pre-gamma frame buffer)
+8971450 FX_V2_SHOT swap 276 640x480 -> C:\V2\S_276.bmp: written (pre-filter, pre-gamma frame buffer)
+8995633 grSstWinClose (open 1)
+8995647   COMMAND_TRANSPORT offered: InfoExt2 105899 call(s), MakeRoomExt2 1218 call(s)
+8995704 sst1InitCmdFifo
+8995762 sst1InitVoodooFile
+8995820 sst1InitVoodooFile
+8995878 sst1InitShutdown
+8995936 sst1InitVoodooFile
+8995994 sst1InitSetGrxClk
+8996052 sst1InitVoodooFile
+8996196 sst1InitResetTmus
+8996226 sst1InitVoodooFile
+8996648 DllMain: PROCESS_DETACH (process exit 0)
+8996671 grGlideShutdown (initialized 1)
+8996724 grSstWinClose (open 0)
+8996796   COMMAND_TRANSPORT offered: InfoExt2 105899 call(s), MakeRoomExt2 1218 call(s)
+8996847   grGlideShutdown done
+8996907   pciClose
+8996956   detach done

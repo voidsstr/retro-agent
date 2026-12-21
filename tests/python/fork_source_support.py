@@ -197,7 +197,7 @@ def declared_markers(text, prefix):
 # tests from a throwaway worktree (test_voodoo2_cmd_transport.py and
 # test_voodoo2_glide_fixes.py had failed there unnoticed since they landed). Bump the pin in
 # the commit whose tests need a newer fork; a newer fork commit alone never needs it.
-V2_PIN = "7ab0eb368d6d826457100ef14289bb61bf2360ce"
+V2_PIN = "9b594e61076f61d553fa24fd1fa7a72821e20e7c"
 V2_PIN_BRANCH = "voodoo2-g3"
 V2_EXPORT_PATHS = ("glide2x/cvg", "glide3x/cvg", "swlibs")
 

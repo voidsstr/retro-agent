@@ -178,6 +178,53 @@ under 3dfx's MiniGL, demo1:
 - Tests: `tests/python/test_voodoo2_glide_fixes.py` compiles the gate, the
   table, the number parse and the skip verdicts on the host, and checks the
   hooks in both trees and the header line `icdprof` reads.
+- **A sample at a VxDCall's return is not that call's cost** (measured
+  2026-12-21). Every `.243` profile of Quake II put 3.0-3.6 % of the frame on
+  WINMM `timeGetTime`'s VxDCall return (`bfdf62ca`). Counted directly
+  (`FX_V2_TGT`, below), Quake II calls it **2.00 times a frame at 8,214 clocks:
+  0.30 % of the frame**, and 3dfx's 1.48 MiniGL the same. A thread inside a VxD
+  is suspended only at its return to ring 3, and the TIME_CRITICAL sampler
+  tends to run when the scheduler does, on the way out of such a call. Read
+  a hot VxDCall return as "time near this call", and count it before you
+  optimise it.
+
+### Counting a game's timer calls: `FX_V2_TGT`
+
+    set FX_V2_TGT=count                  (or fast)
+    set FX_V2_TGT_SKIP=120               (Quake II demo1: report from the demo)
+
+Fork `voodoo2-g3` `aaedcaf`, `swlibs/fxmisc/v2tgt.h`, in both Glides.
+- At the end of the first successful `grSstWinOpen`, the import slots that the
+  process's **non-system** modules hold for `timeGetTime`,
+  `QueryPerformanceCounter` and `GetTickCount` point at counting wrappers.
+  Modules under the Windows or system directory, or above 2 GB, are left alone.
+- Each call still goes to Windows. Its RDTSC clocks are added up per caller
+  module.
+- `grGlideShutdown` and DLL detach put every slot back first, then report to
+  `FX_V2_TRACE`: calls and clocks a frame from swap `FX_V2_TGT_SKIP`.
+- `fast` also answers `timeGetTime` from the TSC. It is calibrated against the
+  real call over the first second, re-anchored to it once a second, and never
+  runs backwards. It is an A/B arm, not a default.
+
+Measured on `.243`, Quake II demo1 640x480, sound off, `plans/tgt1221.json`
+(`results/batch_*_tgt1221`):
+
+| | `timeGetTime` a frame | clocks a call | share of the frame | fps (3 runs, interleaved) |
+|---|---|---|---|---|
+| Quake II's MiniGL, Windows' timer | 2.00 | 8,214 | 0.30 % | 29.6 / 29.4 / 29.5 |
+| the same, `FX_V2_TGT=fast` | 2.00 | 1,176 | 0.03 % | 29.6 / 29.4 / 29.5 |
+| MiniGL 1.48, Windows' timer | 2.00 | 8,225 | 0.32 % | (count run) |
+
+- Nothing else calls a timer in the frame. `QueryPerformanceCounter` is never
+  called. Our Glide calls `GetTickCount` 16 times in the whole run.
+- In a tight loop the same call costs 2,008 clocks (`scripts/fleet/win9x/timer9x`,
+  median of 2,000). In the game every call is cold.
+- The fast clock worked: 166,168 clocks/ms, 25 re-anchors, worst disagreement
+  1 ms, nothing held back. It saves 0.27 % of the frame, which is 0.08 fps, under
+  what the bench resolves. **The timer is not worth replacing.**
+- Tests: `tests/python/test_voodoo2_glide_fixes.py` (`test_v2tgt_*`) compiles
+  the helpers on the host and checks the hooks and the unpatch order in both
+  trees.
 
 ## Testing: `v2run.py`, and the Win98 build VM
 
@@ -676,6 +723,87 @@ interleaved passes (the second reversed).
   they save, cached or not.
 - Under the older MiniGL builds 3dfx's Glide stays 0.8-2.7 % ahead (`mgl1221`); `prof1221`
   profiles ours under three of them.
+
+### 2026-12-21 (evening): where `.243`'s frame goes with three MiniGLs, and what LOD dither does
+
+**Profiles** (`results/batch_20261221-175229_prof1221`, our Glide 2 `12edd324`, demo1 640x480,
+sound off, `FX_V2_PROF_SKIP=120`; fps here is not a timing, the sampler costs ~8 %):
+
+| MiniGL | MiniGL | Quake II `ref_gl` | our Glide 2 | `quake2.exe` | `winmm` |
+|---|---|---|---|---|---|
+| Quake II's own `332ee07b` | 37.3 % | 35.5 % | 19.5 % | 3.7 % | 3.4 % |
+| Kingpin's 1.48 | 34.7 % | 37.4 % | 20.0 % | 3.6 % | 3.6 % |
+| SiN's `226edb25` | 37.2 % | 34.5 % | 21.1 % | 3.6 % | 3.0 % |
+
+- **Our Glide is a fifth of the frame**, and half of that is the asm triangle setup
+  (`_trisetup_cull_argb` and its vertex and parameter loops, ~10 %). The 16-bit texture
+  download (`__grTexDownload_Default_16_WideS`, Quake II's dynamic lightmaps) is 2.5 %.
+- **The `winmm` share is not the timer's cost.** Counted, `timeGetTime` is 0.30 % (`FX_V2_TGT`,
+  below).
+- The other three quarters are 3dfx's MiniGL and id's `ref_gl`, neither ours. A faster Quake II
+  on this box mostly means a faster MiniGL: `voodoo-cleanroom/docs/v2-minigl-plan.md`.
+
+**LOD dither** (`FX_GLIDE_LOD_DITHER=1`, the TMU's `SST_TLODDITHER`; `results/batch_20261221-175632_dithshot1221`):
+26 consecutive frames each way, matched by content within each interleaved pair. It moves
+12,353 / 15,398 pixels a frame (median of the two pairs), about 4-5 % of the screen. The mean
+change over the frame is 0.15 / 0.17 levels, and ~500 pixels a frame move by more than 8: the
+mip-level seams turn into a dithered band. It is free in speed (`q2q1221`: 25.0 / 25.3 against
+25.1 / 24.4). **The default stays off**, as in 3dfx's Glide, until someone has judged it on
+`.243`'s monitor. The video filter may already smooth that band.
+
+### 2026-12-21 (night): the magenta stripes were our Glide's, and are fixed
+
+**Three of the four 3dfx MiniGL builds drew magenta bands over every third frame we captured
+over our Glide 2. The fault was ours, in `grLfbReadRegion`, and fork `voodoo2-g3` `9b594e6`
+fixes it.** Quake II's own MiniGL was never affected.
+
+![a striped frame (our Glide 2 12edd324, MiniGL 1.48, swap 251) beside the next, clean one](results/20261221-182643_ours148_n/shot_0251.png)
+
+- **What it looked like.** Frames 251, 254 … 272 (with our splash: 359, 362, 365). One
+  triangle of Quake II's full-screen damage blend was covered in diagonal magenta and violet
+  bands, the HUD had cyan blocks, and the weapon was gone. MiniGL 1.45, 1.48 and SiN's showed
+  it in the same frames every run.
+- **Whose fault.** Until now 3dfx's Glide could not be photographed. `tools/g2shot` is a
+  `glide2x.dll` that forwards every call to 3dfx's 3.02.02 (renamed `G2STOCK.DLL`) and captures
+  at the swap the way `FX_V2_SHOT` does. Through it, 3dfx's Glide drew all 32 frames of the same
+  window clean (`plans/tgt1221.json`, `results/*_stock148_n`). Our frames otherwise matched
+  3dfx's within dither: our swap n is 3dfx's n+1, matched by content.
+- **The cause.** The three MiniGLs open Glide with 3 colour buffers and 1 aux (the new
+  `grSstWinOpen ok:` trace line). Quake II's own double-buffers. On a Voodoo 2 the third
+  buffer's 32-pixel tiles read back swapped, so `grLfbReadRegion` switches the chip to
+  "3 colour, 0 aux" (`fbiInit5`) for the read and switches it back afterwards. That register is
+  written straight to the chip, not through the command FIFO, and upstream wrote it **before**
+  `grLfbLock`'s idle. Whatever was still queued at the swap (the weapon, the damage blend, the
+  HUD) was drawn with no depth buffer, and its depth writes landed in colour memory. The
+  depth values of a tilted plane, read as RGB565, make diagonal colour bands.
+- **The fix.** Glide 2 fences and idles the chip before the allocation changes. Glide 3's copy
+  of the read never idled at all: it sets `fifoLfbP` so `grLfbLock` accepts the third buffer,
+  and that flag also skips the lock's idle. It now idles before both the change and the read.
+- **Who saw it.** A game reads the frame buffer only for a screenshot or `glReadPixels`. In play,
+  the cost was one corrupted frame per read of the third buffer (a screenshot key in Kingpin,
+  SiN or Half-Life over our Glide). It also spoiled every capture we took of those MiniGLs.
+
+| MiniGL | buffers it opens | striped frames, before (`12edd324`) | after (`79b8644c`, `9b594e6`) |
+|---|---|---|---|
+| 1.48 (Kingpin) | 3 colour + 1 aux | 8 of 32 | **0 of 32** |
+| 1.45 (Half-Life) | 3 colour + 1 aux | 3 of 26 | **0 of 32** |
+| SiN's (`226edb25`) | 3 colour + 1 aux | 3 of 26 | **0 of 32** |
+| 3dfx's 3.02.02 under 1.48, through `g2shot` | | 0 of 32 | |
+
+After the fix, 30 of 31 frames match 3dfx's frame n+1 within a few pixels. In the remaining
+one, the differences sit inside a blood spray, and Quake II places its particles at random.
+
+- **Controls** (`plans/lfb1221.json`). Quake II's own MiniGL over the fixed Glide traces
+  `2 colour buffer(s), 1 aux`. Its frames match 3dfx's (through `g2shot`) with a median of 0
+  pixels more than 8 apart (max 333, the particles).
+- **3dfx's ICD (`3dfxvgl`) over our Glide 3** also double-buffers (`2 colour buffer(s), 1 aux`),
+  so its triple-buffer path is not exercised on `.243`. Its frames before (`22282f3f`) and after
+  (`318596e2`) the idle are the same: 0 pixels more than 8 apart in all 29 matched frames. The
+  idle closes the race without changing a frame.
+The repo keeps the frames cited here. All 602 frames of the evening's runs are on the dev host
+in `~/.retro-fleet/v2-evidence/2026-12-21/<run>/` (109 MB).
+Tests: `tests/python/test_voodoo2_glide_fixes.py` (`test_glide2_read_region_*`,
+`test_glide3_read_region_*`, `test_both_opens_trace_*`) and `tests/python/test_g2shot.py`.
 
 ## Results in the VM (86Box, not the chip)
 
