@@ -1,0 +1,40 @@
+[16:58:20] batch mgl1221 on 192.168.1.243:9898 - 22 cell(s)
+[16:58:20] GAMESYNC idle (titles 0/0, failed_files 0)
+[16:59:17] [1/22] w          fps 29.2   glide2x.dll=12edd324
+[17:00:14] [2/22] o_q2_a     fps 29.2   glide2x.dll=12edd324
+[17:01:02] [3/22] s_q2_a     fps 29.3   glide2x.dll=stock (SYSTEM)
+[17:02:01] [4/22] o_s226_a   fps 28.5   glide2x.dll=12edd324, mgl226.dll=226edb25
+[17:02:01]         !!! GL_RENDERER is '3Dfx Interactive Voodoo^2(tm)', not 3dfxgl's - another driver drew this run
+[17:02:50] [5/22] s_s226_a   fps 29.5   glide2x.dll=stock (SYSTEM), mgl226.dll=226edb25
+[17:02:50]         !!! GL_RENDERER is '3Dfx Interactive Voodoo^2(tm)', not 3dfxgl's - another driver drew this run
+[17:03:47] [6/22] o_h145_a   fps 29.3   glide2x.dll=12edd324, mgl145.dll=d3d7c67f
+[17:03:47]         !!! GL_RENDERER is '3Dfx Interactive Voodoo^2(tm)', not 3dfxgl's - another driver drew this run
+[17:04:35] [7/22] s_h145_a   fps 29.4   glide2x.dll=stock (SYSTEM), mgl145.dll=d3d7c67f
+[17:04:35]         !!! GL_RENDERER is '3Dfx Interactive Voodoo^2(tm)', not 3dfxgl's - another driver drew this run
+[17:05:24] [8/22] o_k148_a   fps 30.5   glide2x.dll=12edd324, mgl148.dll=4cfb7da7
+[17:05:24]         !!! GL_RENDERER is '3Dfx Interactive Voodoo^2(tm)', not 3dfxgl's - another driver drew this run
+[17:06:13] [9/22] s_k148_a   fps 30.6   glide2x.dll=stock (SYSTEM), mgl148.dll=4cfb7da7
+[17:06:13]         !!! GL_RENDERER is '3Dfx Interactive Voodoo^2(tm)', not 3dfxgl's - another driver drew this run
+[17:07:02] [10/22] o_k148_b   fps 30.2   glide2x.dll=12edd324, mgl148.dll=4cfb7da7
+[17:07:02]         !!! GL_RENDERER is '3Dfx Interactive Voodoo^2(tm)', not 3dfxgl's - another driver drew this run
+[17:07:51] [11/22] s_k148_b   fps 30.6   glide2x.dll=stock (SYSTEM), mgl148.dll=4cfb7da7
+[17:07:51]         !!! GL_RENDERER is '3Dfx Interactive Voodoo^2(tm)', not 3dfxgl's - another driver drew this run
+[17:08:48] [12/22] o_h145_b   fps 29.1   glide2x.dll=12edd324, mgl145.dll=d3d7c67f
+[17:08:48]         !!! GL_RENDERER is '3Dfx Interactive Voodoo^2(tm)', not 3dfxgl's - another driver drew this run
+[17:09:37] [13/22] s_h145_b   fps 29.7   glide2x.dll=stock (SYSTEM), mgl145.dll=d3d7c67f
+[17:09:37]         !!! GL_RENDERER is '3Dfx Interactive Voodoo^2(tm)', not 3dfxgl's - another driver drew this run
+[17:10:26] [14/22] o_s226_b   fps 28.9   glide2x.dll=12edd324, mgl226.dll=226edb25
+[17:10:26]         !!! GL_RENDERER is '3Dfx Interactive Voodoo^2(tm)', not 3dfxgl's - another driver drew this run
+[17:11:15] [15/22] s_s226_b   fps 29.5   glide2x.dll=stock (SYSTEM), mgl226.dll=226edb25
+[17:11:15]         !!! GL_RENDERER is '3Dfx Interactive Voodoo^2(tm)', not 3dfxgl's - another driver drew this run
+[17:12:03] [16/22] o_q2_b     fps 29.0   glide2x.dll=12edd324
+[17:12:51] [17/22] s_q2_b     fps 29.1   glide2x.dll=stock (SYSTEM)
+[17:13:53] [18/22] shot_q2    fps 27.2   glide2x.dll=12edd324
+[17:14:55] [19/22] shot_s226  fps 27.8   glide2x.dll=12edd324, mgl226.dll=226edb25
+[17:14:55]         !!! GL_RENDERER is '3Dfx Interactive Voodoo^2(tm)', not 3dfxgl's - another driver drew this run
+[17:15:56] [20/22] shot_h145  fps 28.2   glide2x.dll=12edd324, mgl145.dll=d3d7c67f
+[17:15:56]         !!! GL_RENDERER is '3Dfx Interactive Voodoo^2(tm)', not 3dfxgl's - another driver drew this run
+[17:16:58] [21/22] shot_k148  fps 29.6   glide2x.dll=12edd324, mgl148.dll=4cfb7da7
+[17:16:58]         !!! GL_RENDERER is '3Dfx Interactive Voodoo^2(tm)', not 3dfxgl's - another driver drew this run
+[17:18:03] [22/22] z_restore  fps 24.9   glide2x.dll=12edd324
+[17:18:03] summary: voodoo-cleanroom/voodoo2/results/batch_20261221-165820_mgl1221/summary.md

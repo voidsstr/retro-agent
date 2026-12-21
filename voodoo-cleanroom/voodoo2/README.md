@@ -594,6 +594,42 @@ COMMAND.COM). Our Glide 2, 22 kHz 16-bit:
   12-05. `s_primary` and `s_wavonly` trade latency and glitch risk for 2 %, which is not worth
   changing what players hear without someone listening to it first.
 
+### 2026-12-21 (evening): four 3dfx MiniGL builds in Quake II, and ours against 3dfx's Glide again
+
+**Kingpin's MiniGL 1.48 runs Quake II 4.3 % faster than Quake II's own MiniGL.** The library
+holds four 3dfx MiniGL builds, and none had been compared on a Pentium.
+`results/batch_20261221-165820_mgl1221`: Quake II demo1, 640x480, sound off, the cached box.
+Interleaved: pass a in one order, pass b in the reverse order. Each build was staged beside
+`quake2.exe` under its own name through `v2run.py --gl-dll` and loaded with `+set gl_driver`.
+
+| MiniGL (where it ships) | md5 | our Glide 2 `12edd324` | 3dfx's 3.02.02 kit | ours vs stock |
+|---|---|---|---|---|
+| Quake II's own 3dfxgl | `332ee07b` | 29.2 / 29.0 | 29.3 / 29.1 | -0.3 % |
+| SiN Gold | `226edb25` | 28.5 / 28.9 | 29.5 / 29.5 | -2.7 % |
+| Half-Life, 1.45 | `d3d7c67f` | 29.3 / 29.1 | 29.4 / 29.7 | -1.2 % |
+| **Kingpin, 1.48** | **`4cfb7da7`** | **30.5 / 30.2** | **30.6 / 30.6** | -0.8 % |
+
+- **All four advertise the same extensions,** and Quake II takes the same paths with each
+  (shared texture palette, SGIS multitexture, swap control). Each run rendered all 688 frames:
+  1.48 took 22.6 s and 332ee07b 23.5 s.
+- **The renderer strings differ.** 332ee07b prints `3Dfx Interactive Voodoo(tm)`; the other
+  three print `3Dfx Interactive Voodoo^2(tm)`.
+- **Ignore the batch's `!!! GL_RENDERER` flags.** `v2run.py`'s family check knew only the first
+  string, so every staged build was flagged, and every flag is false. The check now accepts
+  both (`MINIGL_RENDERERS`, `tests/python/test_v2run_gl_dll.py`). 3dfxvgl's
+  `3Dfx/Voodoo2/...` still marks the ICD.
+- **Pictures.** At swap 150 all four builds drew the same frame. The only difference was the
+  console cursor's blink, 36 pixels: 1.45 and 1.48 caught it on, 332ee07b and SiN's build off.
+  The shots at swaps 350, 550 and 750 landed on different demo frames. How many swaps a level
+  load makes depends on timing, so a swap number does not name a demo frame. A second batch
+  (`plans/mglshot1221.json`: 26 consecutive swaps around 350 and 550 for 332ee07b and 1.48)
+  matches frames by content before anything is staged.
+- **3dfx's Glide now leads ours by about 1 %.** On the cached box with sound off, stock was
+  ahead in all four pairs, by 0.3 % to 2.7 %. The as-found and mpp1221b rows above had ours
+  ahead (+1.6 %, +0.9 %), so with 332ee07b this is inside the noise. With the other three
+  builds it is not. The open question is which Glide calls the older MiniGLs make that our
+  setup serves more slowly; `tc1221` adds three more stock/ours pairs.
+
 ## Results in the VM (86Box, not the chip)
 
 Quake II 3.20 demo1, 640x480x16. Each row is one VM boot; VM fps is an

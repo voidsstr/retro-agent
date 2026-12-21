@@ -62,14 +62,47 @@ WORK = "C:\\V2"            # on the box: the batch, the trace, the captures
 # GL_RENDERER line, read 33.3 fps - MiniGL over the stock glide2x reads that - and nothing in its
 # results said so.
 RENDERER_OF = {"3dfxgl": "3Dfx Interactive Voodoo(tm)", "3dfxvgl": "3Dfx/Voodoo2/"}
+# The library's other 3dfx MiniGL builds name the chip "Voodoo^2": 226edb25 (SiN), d3d7c67f
+# (Half-Life 1.45) and 4cfb7da7 (Kingpin 1.48) all print "3Dfx Interactive Voodoo^2(tm)" on .243
+# (results/batch_20261221-165820_mgl1221), where Quake II's own 332ee07b prints "Voodoo(tm)".
+# 3dfxvgl's "3Dfx/Voodoo2/..." still tells the ICD apart from every one of them.
+MINIGL_RENDERERS = ("3Dfx Interactive Voodoo(tm)", "3Dfx Interactive Voodoo^2(tm)")
 GLIDE_OF = {"3dfxgl": "glide2x.dll", "3dfxvgl": "glide3x.dll"}
 
 
-def run_checks(gl_driver, renderer, staged, trace_requested, trace_lines):
+# --gl-dll stages another 3dfx MiniGL build beside the game under its own 8.3 name, and Quake II
+# loads it through gl_driver (ref_gl LoadLibrary's the name; one without "opengl32" in it is run
+# as a minidriver, as 3dfxgl is). The names the game folder already uses are refused: the run
+# would replace the game's own driver for the run, and a MiniGL staged as 3dfxvgl would be checked
+# as the ICD. (2026-12-21: four MiniGL builds sit in the library - 332ee07b Quake II, 226edb25 SiN,
+# d3d7c67f Half-Life 1.45, 4cfb7da7 Kingpin 1.48 - and no Pentium comparison of them exists.)
+GL_DLL_NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,7}$")
+GL_DLL_REFUSED = {"3dfxgl", "3dfxvgl", "opengl32", "glide2x", "glide3x", "ref_gl", "ref_soft"}
+
+
+def gl_dll_stage(gl_driver, gl_dll):
+    """(game-local file name, the DLL's bytes, its path) for --gl-dll, or None without one.
+    Raises ValueError for a gl_driver that is not a fresh 8.3 stem."""
+    if not gl_dll:
+        return None
+    if not GL_DLL_NAME_RE.match(gl_driver) or gl_driver in GL_DLL_REFUSED:
+        raise ValueError("--gl-dll needs --gl-driver set to a new 8.3 name (a-z, 0-9, _; at most 8; "
+                         "not one of %s), not %r" % (", ".join(sorted(GL_DLL_REFUSED)), gl_driver))
+    with open(gl_dll, "rb") as f:
+        data = f.read()
+    if data[:2] != b"MZ":
+        raise ValueError("%s is not a DLL (no MZ header)" % gl_dll)
+    return (gl_driver + ".dll", data, gl_dll)
+
+
+def run_checks(gl_driver, renderer, staged, trace_requested, trace_lines, family=None):
     """The '!!!' lines a run's results carry: what it cannot prove about which driver and Glide drew.
-    staged maps a Glide's file name to True when OUR bytes were staged for it (False: stock)."""
+    staged maps a Glide's file name to True when OUR bytes were staged for it (False: stock).
+    family names the driver whose renderer string and Glide gl_driver stands for: "3dfxgl" for a
+    MiniGL build staged through --gl-dll under another name."""
     out = []
-    want = RENDERER_OF.get(gl_driver)
+    gl_driver = family or gl_driver
+    want = MINIGL_RENDERERS if family == "3dfxgl" else RENDERER_OF.get(gl_driver)
     if renderer is None:
         out.append("!!! no GL_RENDERER line in qconsole.log - which driver drew is unknown")
     elif want and not renderer.startswith(want):
@@ -223,6 +256,9 @@ async def main():
     ap.add_argument("--dll", default="keep", help="glide2x.dll to stage game-local: FILE, stock or keep")
     ap.add_argument("--dll3", default="keep", help="glide3x.dll to stage game-local: FILE, stock or keep")
     ap.add_argument("--gl-driver", default="3dfxgl")
+    ap.add_argument("--gl-dll", default="",
+                    help="a 3dfx MiniGL build to stage beside the game as <gl-driver>.dll for this "
+                         "run (gl-driver must then be a new 8.3 name, e.g. mgl145); restored after")
     ap.add_argument("--mode", default="640x480")
     ap.add_argument("--demo", default="demo1")
     ap.add_argument("--shots", default="", help="FX_V2_SHOT_SWAPS, e.g. 2,30,400")
@@ -266,10 +302,16 @@ async def main():
     for name, want in (("glide2x.dll", a.dll), ("glide3x.dll", a.dll3)):
         if want != "keep":
             stage.append((name, None if want == "stock" else open(want, "rb").read(), want))
+    gl_stage = gl_dll_stage(a.gl_driver, a.gl_dll)
+    family = "3dfxgl" if gl_stage else None
+    if gl_stage:
+        stage.append(gl_stage)
     res = {"label": a.label, "host": a.host, "port": a.port, "when": stamp, "game_dir": gd,
            "gl_driver": a.gl_driver,
            "glide": {n: ("stock (SYSTEM)" if b is None else "%s md5 %s" % (os.path.basename(w), md5(b)))
                      for n, b, w in stage},
+           "gl_dll": ({"name": gl_stage[0], "source": gl_stage[2], "md5": md5(gl_stage[1]),
+                       "size": len(gl_stage[1])} if gl_stage else None),
            "demo": a.demo, "mode": a.mode,
            "env": dict(a.env), "cvars": dict(a.cvar), "late": dict(a.late), "shots": a.shots}
 
@@ -424,7 +466,7 @@ async def main():
         res["shots_got"] = got
         res["unverified"] = run_checks(a.gl_driver, res.get("renderer"),
                                        {n: b is not None for n, b, _ in stage}, bool(trace),
-                                       res.get("trace_lines"))
+                                       res.get("trace_lines"), family=family)
     finally:
         try:
             if not await box.running("QUAKE2.EXE"):

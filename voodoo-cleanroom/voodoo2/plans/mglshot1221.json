@@ -1,0 +1,78 @@
+{
+ "name": "mglshot1221",
+ "why": "mglshot1221 (2026-12-21): is Kingpin's MiniGL 1.48 (4cfb7da7) - 30.35 fps against Quake II's own 332ee07b's 29.1 over our glide2x in mgl1221, same extensions - pixel-equal to it? mgl1221's shots at swaps 350/550/750 landed on different demo frames (the swaps made while the level loads depend on timing; at swap 150 the frames were equal but for the console cursor's blink). So each build is shot at 26 consecutive swaps around 350 and 550, and frames are matched by content.",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x"
+ ],
+ "cells": [
+  {
+   "label": "shq2_a",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--shots",
+    "340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365"
+   ]
+  },
+  {
+   "label": "shk148_a",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "mgl148",
+    "--gl-dll",
+    "out/minigl/mgl148.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--shots",
+    "340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365"
+   ]
+  },
+  {
+   "label": "shq2_b",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--shots",
+    "540,541,542,543,544,545,546,547,548,549,550,551,552,553,554,555,556,557,558,559,560,561,562,563,564,565"
+   ]
+  },
+  {
+   "label": "shk148_b",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "mgl148",
+    "--gl-dll",
+    "out/minigl/mgl148.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--shots",
+    "540,541,542,543,544,545,546,547,548,549,550,551,552,553,554,555,556,557,558,559,560,561,562,563,564,565"
+   ]
+  }
+ ]
+}

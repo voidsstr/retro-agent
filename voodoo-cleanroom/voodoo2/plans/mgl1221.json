@@ -1,0 +1,342 @@
+{
+ "name": "mgl1221",
+ "why": "mgl1221 (2026-12-21, V2 rank 3): which 3dfx MiniGL build is fastest for Quake II on the P166 - the library carries four (332ee07b Quake II's own, 226edb25 SiN's, d3d7c67f Half-Life's 1.45, 4cfb7da7 Kingpin's 1.48) and no Pentium comparison exists. Each over our glide2x 12edd324 (o_) and 3dfx's 3.02.02 kit (s_), sound off, demo1 640x480x16, MaxPhysPage=4000, the order reversed in the second pass; then frames 150/350/550/750 of each build through our Glide's FX_V2_SHOT for the picture. GL_FORCE_MMX/K3D unset (no MMX).",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x"
+ ],
+ "cells": [
+  {
+   "label": "w",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "o_q2_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "s_q2_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "o_s226_a",
+   "args": [
+    "--gl-driver",
+    "mgl226",
+    "--gl-dll",
+    "out/minigl/mgl226.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "s_s226_a",
+   "args": [
+    "--gl-driver",
+    "mgl226",
+    "--gl-dll",
+    "out/minigl/mgl226.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "o_h145_a",
+   "args": [
+    "--gl-driver",
+    "mgl145",
+    "--gl-dll",
+    "out/minigl/mgl145.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "s_h145_a",
+   "args": [
+    "--gl-driver",
+    "mgl145",
+    "--gl-dll",
+    "out/minigl/mgl145.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "o_k148_a",
+   "args": [
+    "--gl-driver",
+    "mgl148",
+    "--gl-dll",
+    "out/minigl/mgl148.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "s_k148_a",
+   "args": [
+    "--gl-driver",
+    "mgl148",
+    "--gl-dll",
+    "out/minigl/mgl148.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "o_k148_b",
+   "args": [
+    "--gl-driver",
+    "mgl148",
+    "--gl-dll",
+    "out/minigl/mgl148.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "s_k148_b",
+   "args": [
+    "--gl-driver",
+    "mgl148",
+    "--gl-dll",
+    "out/minigl/mgl148.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "o_h145_b",
+   "args": [
+    "--gl-driver",
+    "mgl145",
+    "--gl-dll",
+    "out/minigl/mgl145.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "s_h145_b",
+   "args": [
+    "--gl-driver",
+    "mgl145",
+    "--gl-dll",
+    "out/minigl/mgl145.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "o_s226_b",
+   "args": [
+    "--gl-driver",
+    "mgl226",
+    "--gl-dll",
+    "out/minigl/mgl226.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "s_s226_b",
+   "args": [
+    "--gl-driver",
+    "mgl226",
+    "--gl-dll",
+    "out/minigl/mgl226.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "o_q2_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "s_q2_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "shot_q2",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--shots",
+    "150,350,550,750"
+   ]
+  },
+  {
+   "label": "shot_s226",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "mgl226",
+    "--gl-dll",
+    "out/minigl/mgl226.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--shots",
+    "150,350,550,750"
+   ]
+  },
+  {
+   "label": "shot_h145",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "mgl145",
+    "--gl-dll",
+    "out/minigl/mgl145.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--shots",
+    "150,350,550,750"
+   ]
+  },
+  {
+   "label": "shot_k148",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "mgl148",
+    "--gl-dll",
+    "out/minigl/mgl148.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--shots",
+    "150,350,550,750"
+   ]
+  },
+  {
+   "label": "z_restore",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  }
+ ]
+}
