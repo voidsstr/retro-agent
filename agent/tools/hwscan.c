@@ -31,7 +31,7 @@ static const char *chipset_name(unsigned ven, unsigned dev)
     if (ven != 0x8086) return NULL;
     switch (dev) {
         case 0x122D: return "Intel 430FX (Triton) - caches <=64MB, max 128MB";
-        case 0x1250: return "Intel 430HX (Triton II) - caches full RAM, max 512MB (business chipset)";
+        case 0x1250: return "Intel 430HX (Triton II) - caches 64MB, or 512MB only with extended tag RAM and CC.ECE set (read 52h bit 2), max 512MB";
         case 0x7030: return "Intel 430VX - caches <=64MB, max 128MB";
         case 0x7100: return "Intel 430TX - caches <=64MB, max 256MB";
         case 0x1237: return "Intel 440FX (Natoma) - P6/PPro era";

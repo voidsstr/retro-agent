@@ -1,0 +1,12 @@
+[16:09:52] batch mpp1221a on 192.168.1.243:9898 - 9 cell(s)
+[16:09:52] GAMESYNC done (titles 179/227, failed_files 0)
+[16:10:52] [1/9] w          fps 23.5   glide2x.dll=stock (SYSTEM)
+[16:11:43] [2/9] s_off_a    fps 27.8   glide2x.dll=stock (SYSTEM)
+[16:12:43] [3/9] o_off_a    fps 27.7   glide2x.dll=12edd324
+[16:13:42] [4/9] s_on_a     fps 23.7   glide2x.dll=stock (SYSTEM)
+[16:14:50] [5/9] o_on_a     fps 23.5   glide2x.dll=12edd324
+[16:15:41] [6/9] s_off_b    fps 27.4   glide2x.dll=stock (SYSTEM)
+[16:16:41] [7/9] o_off_b    fps 27.3   glide2x.dll=12edd324
+[16:17:41] [8/9] s_on_b     fps 22.8   glide2x.dll=stock (SYSTEM)
+[16:18:48] [9/9] o_on_b     fps 23.3   glide2x.dll=12edd324
+[16:18:48] summary: voodoo-cleanroom/voodoo2/results/batch_20261221-160952_mpp1221a/summary.md

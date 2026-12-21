@@ -1,12 +1,17 @@
 /* pci9x - READ-ONLY PCI bus-0 configuration-space probe for Windows 9x.
  *
- *   pci9x [outfile] [noio] [force]
+ *   pci9x [outfile] [noio] [force] [host]
  *
  *   outfile  default C:\RETRO_AGENT\PCI9X.TXT (falls back to C:\PCI9X.TXT)
  *   noio     write the header only and exit 0 - proves the EXE loads on the
  *            box without touching any hardware (run this FIRST)
  *   force    allow running on the NT family (it will fault there; the fault
  *            is caught and reported, nothing else happens)
+ *   host     also dump the host bridge's (00:00.0) whole configuration space,
+ *            all 64 dwords, read twice; a dword the second pass reads
+ *            differently is marked. Read-only like everything else here: the
+ *            same cfg_rd. (1.1, 2026-12-21: .243's 82439HX keeps its L2,
+ *            DRAM-timing and GTE bits there, and nothing had ever read them.)
  *
  * Exit code: 10 = a 3dfx (VEN_121A) function answered on bus 0
  *             0 = scan completed, no 3dfx function answered
@@ -145,6 +150,32 @@ static const char *next_tok(const char *p, char *dst, int max)
 /* Is 'a' inside another present function's memory BAR's 16 MB window, or is
  * another memory BAR inside [base, base+16MB)?  Sizes are NOT probed (that
  * needs a BAR write), so this is a proximity report, not a proof. */
+/* [1.1] host: 00:00.0's 256 bytes, twice, read through cfg_rd only */
+static unsigned long g_hd[2][64];
+
+static void dump_host(void)
+{
+    int pass, i, j, diff;
+    stage("host bridge 00:00.0 dump");
+    for (pass = 0; pass < 2; pass++)
+        for (i = 0; i < 64; i++)
+            g_hd[pass][i] = cfg_rd(0, 0, (unsigned) i * 4);
+    for (i = 0; i < 64; i += 4) {
+        diff = 0;
+        for (j = i; j < i + 4; j++)
+            diff |= g_hd[0][j] != g_hd[1][j];
+        wsprintfA(g_line, "host %02X: %08lX %08lX %08lX %08lX%s", i * 4,
+                  g_hd[0][i], g_hd[0][i + 1], g_hd[0][i + 2], g_hd[0][i + 3],
+                  diff ? "  <- the second pass read this row differently" : "");
+        emit(g_line);
+        if (diff) {
+            wsprintfA(g_line, "  2nd %02X: %08lX %08lX %08lX %08lX", i * 4,
+                      g_hd[1][i], g_hd[1][i + 1], g_hd[1][i + 2], g_hd[1][i + 3]);
+            emit(g_line);
+        }
+    }
+}
+
 static void report_neighbours(unsigned long base, int self)
 {
     int i, j, hits = 0;
@@ -276,7 +307,7 @@ static int run(const char *cmdline)
 {
     char tok[MAX_PATH];
     const char *p = cmdline;
-    int noio = 0, force = 0;
+    int noio = 0, force = 0, host = 0;
     DWORD ver = GetVersion();
     MEMORYSTATUS ms;
     unsigned long save, t;
@@ -287,6 +318,7 @@ static int run(const char *cmdline)
         if (!tok[0]) break;
         if (!lstrcmpiA(tok, "noio")) noio = 1;
         else if (!lstrcmpiA(tok, "force")) force = 1;
+        else if (!lstrcmpiA(tok, "host")) host = 1;
         else lstrcpynA(g_path, tok, sizeof(g_path));
     }
     if (!g_path[0]) lstrcpyA(g_path, "C:\\RETRO_AGENT\\PCI9X.TXT");
@@ -296,7 +328,7 @@ static int run(const char *cmdline)
     GlobalMemoryStatus(&ms);
     g_ramtop = (ms.dwTotalPhys + 0xFFFFFUL) & ~0xFFFFFUL;
 
-    emit("pci9x 1.0 - read-only PCI bus-0 config probe (mechanism #1, ring 3)");
+    emit("pci9x 1.1 - read-only PCI bus-0 config probe (mechanism #1, ring 3)");
     wsprintfA(g_line, "os: GetVersion=%08lX (%s)  RAM total=%lu KB  ram-top~%08lX",
               (unsigned long)ver, (ver & 0x80000000UL) ? "Win9x" : "NT family",
               (unsigned long)(ms.dwTotalPhys / 1024), g_ramtop);
@@ -322,6 +354,8 @@ static int run(const char *cmdline)
         return 3;
     }
 
+    if (host)
+        dump_host();
     stage("scanning bus 0");
     {
         int rc = scan();

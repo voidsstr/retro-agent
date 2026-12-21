@@ -1,0 +1,17 @@
+memlat9x 1.1 - L2 service per page of a fresh 24 MB allocation (read-only)
+ram: total 65040 KB, avail 23948 KB, load 42%
+calibration: one page from the L1 = 425 clocks (3 per line)
+histogram: clocks per page (second read, min of 7) -> pages
+    384-  511 : 2
+   1536- 1663 : 6090
+   1664- 1791 : 52
+ONE speed only above the L1 (1 cluster): this run cannot tell L2 from DRAM - compare it with a run where all memory is known cacheable
+  page    0:   416   465  1631  1629  1629  1629  1629  1629
+  page    8:  1629  1630  1630  1631  1631  1655  1632  1630
+  page   16:  1631  1630  1629  1629  1629  1629  1629  1629
+  page   24:  1629  1630  1629  1629  1629  1629  1652  1629
+  page   32:  1629  1657  1629  1629  1629  1629  1629  1629
+  page   40:  1629  1630  1629  1629  1629  1629  1629  1629
+  page   48:  1629  1630  1629  1629  1629  1629  1629  1629
+  page   56:  1629  1630  1629  1629  1629  1629  1629  1629
+done (sink 0)

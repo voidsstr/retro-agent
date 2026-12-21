@@ -1,0 +1,166 @@
+{
+ "name": "snd1221d",
+ "why": "snd1221d (2026-12-21), after MaxPhysPage=4000 (64 MB, all of it in the 430HX's L2 - mpp1221b: +6-8 % in every arm). Our 12edd324 glide2x under MiniGL, demo1 640x480x16. The four sound paths again on the cached box: DirectSound secondary buffer (the staged default), s_primary 1 (Quake II writes the primary buffer: 'using primary buffer' in snd1221b, +2.8 %), s_wavonly 1 (waveOut, +8.2 % in snd1221), s_initsound 0 (the ceiling). s_khz and s_wavonly are read at S_Init, before any cfg, so they ride the command line; s_primary is CVAR_ARCHIVE, so every cell sets it and the last puts 0 back. Decides the staged launcher's sound setting.",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x"
+ ],
+ "cells": [
+  {
+   "label": "w",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "ds_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "pri_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=1"
+   ]
+  },
+  {
+   "label": "wav_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--cvar",
+    "s_wavonly=1"
+   ]
+  },
+  {
+   "label": "off_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_primary=0",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "ds_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "pri_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=1"
+   ]
+  },
+  {
+   "label": "wav_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--cvar",
+    "s_wavonly=1"
+   ]
+  },
+  {
+   "label": "off_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_primary=0",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "z_restore",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  }
+ ]
+}

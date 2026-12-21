@@ -205,6 +205,18 @@ UBCOLOR = {
     ),
 }
 
+# ICD 0.1.105 candidate RETROGL_TEXROUND (fork retro3dfx-0105-texround 54b8096, on 0.1.104 372aa8a):
+# a 16-bit texel is stored as the code nearest its source under MSB replication (main/texround16.h).
+TEXROUND = {
+    "name": "the ICD 0.1.105 candidate RETROGL_TEXROUND (fork retro3dfx-0105-texround 54b8096)",
+    "commits": ("54b8096b8c91e419bbca588713f9b0f1e14ee8a7",),
+    "subjects": (
+        "ICD 0.1.105 candidate: RETROGL_TEXROUND - a 16-bit texel (565/4444/1555 colour) is "
+        "stored as the code nearest its source under the TMU's MSB replication "
+        "(main/texround16.h); on unless 0 or an off word",
+    ),
+}
+
 def _git(where, *args):
     """(returncode, stdout bytes); returncode None when git cannot be run."""
     try:

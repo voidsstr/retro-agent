@@ -12,6 +12,41 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.105 candidate — `RETROGL_TEXROUND`: 16-bit texels rounded for the texture unit's MSB replication, not truncated (2026-12-21, built; host-only, NOT YET RUN ON SILICON)
+
+Fork branch `retro3dfx-0105-texround`: `54b8096` (sources) and `088f007` (the build stamp), on
+0.1.104 `372aa8a`. Built **`d5f799ba`** (2,932,009 bytes, stamped 0.1.105, no SSE2,
+`vcr-kmd/evidence/perf_1221/icd0105tr/opengl32_retail_v0.1.105tr.dll`).
+
+**Why.** Mesa's `PACK_COLOR_565`, `_4444` and `_1555` keep the top bits of each 8-bit channel.
+The VSA-100's texture unit expands a 4/5/6-bit channel back to 8 bits by MSB replication
+(`{c[4:0], c[4:2]}` for 5 bits), and so does Mesa's own fetch. Truncation followed by
+replication is a contrast stretch: dark channels come back too dark, bright ones too bright
+(mean bias -4/+4 at 4 bits, -2/+2 at 5, -1/+1 at 6), and the worst error is 15/7/3.
+
+**What.** `main/texround16.h` stores the code whose expansion is nearest the source, the lower
+code on a tie, through three 256-byte tables filled once. It covers the three formats this
+driver chooses for 16-bit textures (`fxDDChooseTextureFormat`): 565, 4444 and 1555. That
+includes the driver's own mipmap generator, which stores through the same packers.
+- PSNR over the 256 inputs: 31.85 -> 34.35 dB (4-bit), 37.92 -> 40.52 (5-bit), 44.15 -> 46.30
+  (6-bit); the worst error falls to 8/4/2.
+- Unchanged: the byte-swapped `_REV` branches, the memcpy paths, and ARGB1555's alpha bit
+  (any alpha above 0 is opaque, as before).
+- The cost is one table read per channel instead of a shift and a mask, paid once per texel
+  stored, never per frame.
+
+**Switch.** `RETROGL_TEXROUND`, read in `fxDoom3ReadSwitches` with `fxdm_onoff`: on unless 0
+or an off word. Mesa core defaults it off, so only this driver turns it on. Logged at context
+start. Not declared in `fxcaps.h` until the release.
+
+**Tests.** `native/test_icd_texround.c` (5: replication checked against its own definition,
+nearest for every 8-bit value at 4/5/6 bits, the first input where rounding and truncation part,
+the quoted figures, the table fill; rounding replaced by truncation fails 3 of them, checked) and
+`python/test_icd_texround_source.py` (8, true source; `icd_fork_history.TEXROUND`).
+
+**Gate still to run on `.124`.** Speed, the switch on against `RETROGL_TEXROUND=0`, in Quake III
+at `r_texturebits 16`; and a picture check with `vcrctl fbshot --clut`, the same frame both ways.
+
 ## 0.1.104 — `RETROGL_UBCOLOR` on by default: a byte colour array goes into the vertex as its own bytes; the 0.1.101-0.1.103 candidates' switches and the stack profiler ride along, off (2026-12-21, built; release gate queued on `.124`)
 
 Fork `retro3dfx-0104`, three commits on the stacked candidates:

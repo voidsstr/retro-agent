@@ -1,0 +1,23 @@
+memlat9x 1.0 - L2 service per page of a fresh 24 MB allocation (read-only)
+ram: total 130576 KB, avail 35000 KB, load 42%
+calibration: one page from the L1 = 424 clocks (3 per line)
+histogram: clocks per page (second read, min of 7) -> pages
+    384-  511 : 1
+    512-  639 : 1
+   1536- 1663 : 258
+   2816- 2943 : 5860
+   2944- 3071 : 24
+threshold 4032 clocks/page: 6144 page(s) at L2 speed, 0 page(s) slower (0% slow)
+  quarter 1 of the allocation: 1536 fast, 0 slow
+  quarter 2 of the allocation: 1536 fast, 0 slow
+  quarter 3 of the allocation: 1536 fast, 0 slow
+  quarter 4 of the allocation: 1536 fast, 0 slow
+  page    0:   416   583  2911  2911  2911  2911  2911  2913
+  page    8:  2911  2911  2912  2912  2912  2912  2911  2912
+  page   16:  2911  2911  1629  2911  2911  2911  2911  2911
+  page   24:  2911  2912  2911  2911  2911  2911  2911  2911
+  page   32:  2912  2914  2911  2911  2911  2911  2911  2911
+  page   40:  2911  2912  1629  2912  2911  2911  2913  2911
+  page   48:  2912  2914  2911  2911  2911  2911  2911  2911
+  page   56:  2911  2912  2911  2911  2911  2911  2911  2911
+done (sink 0)

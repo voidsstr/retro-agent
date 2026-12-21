@@ -1,0 +1,47 @@
+pci9x 1.1 - read-only PCI bus-0 config probe (mechanism #1, ring 3)
+os: GetVersion=C0000A04 (Win9x)  RAM total=130576 KB  ram-top~08000000
+stage: before-first-port-io
+cf8: found=8000F800  write 80000000 read back=80000000  -> mechanism #1 PRESENT
+stage: host bridge 00:00.0 dump
+host 00: 12508086 22000006 06000001 00002000
+host 10: 00000000 00000000 00000000 00000000
+host 20: 00000000 00000000 00000000 00000000
+host 30: 00000000 00000000 00000000 00000000
+host 40: 00000000 00000000 00000000 01000000
+host 50: 14410009 03180000 00115051 00000000
+host 60: 20181008 20202020 000000FF 00000000
+host 70: 000A0020 00000000 00000000 00000000
+host 80: 00000000 00000000 00000000 00000000
+host 90: 00001000 00000000 00000000 00000000
+host A0: 00000000 00000000 00000000 00000000
+host B0: 00000000 00000000 00000000 00000000
+host C0: 00000000 00000000 00000000 00000000
+host D0: 00000000 00000000 00000000 00000000
+host E0: 00000000 00000000 00000000 00000000
+host F0: 00000000 00000000 00000F18 00000000
+stage: scanning bus 0
+00:00.0 ven=8086 dev=1250 rev=01 class=060000 hdr=00
+    cmd=0006 sts=2200 bar0=00000000 bar1=00000000 bar2=00000000 bar3=00000000 bar4=00000000 bar5=00000000 rom=00000000 int=00/00
+00:03.0 ven=121A dev=0002 rev=02 class=040000 hdr=00
+    cmd=0002 sts=0080 bar0=41000008 bar1=00000000 bar2=00000000 bar3=00000000 bar4=00000000 bar5=00000000 rom=00000000 int=00/00
+00:04.0 ven=1106 dev=3038 rev=04 class=0C0300 hdr=00
+    cmd=0007 sts=4200 bar0=00000000 bar1=00000000 bar2=00000000 bar3=00000000 bar4=00001001 bar5=00000000 rom=00000000 int=0B/01
+00:07.0 ven=8086 dev=7000 rev=01 class=060100 hdr=80
+    cmd=0007 sts=0280 bar0=00000000 bar1=00000000 bar2=00000000 bar3=00000000 bar4=00000000 bar5=00000000 rom=00000000 int=00/00
+00:07.1 ven=8086 dev=7010 rev=00 class=010180 hdr=00
+    cmd=0005 sts=0280 bar0=00000000 bar1=00000000 bar2=00000000 bar3=00000000 bar4=00001021 bar5=00000000 rom=00000000 int=00/00
+00:0F.0 ven=1013 dev=00AC rev=00 class=030000 hdr=00
+    cmd=0003 sts=0200 bar0=40000000 bar1=00000000 bar2=00000000 bar3=00000000 bar4=00000000 bar5=00000000 rom=00000000 int=00/00
+  >>> 3dfx function found - analysis:
+    command=0002  mem-decode=ON io-decode=off bus-master=off
+    status=0080  (bit13 rcvd-master-abort=0 bit12 rcvd-target-abort=0 bit11 sig-target-abort=0)
+    BAR0 raw=41000008 base=41000000 prefetch=1 type=0
+    BAR0 VERDICT: plausibly assigned above RAM
+    no other memory BAR within 16 MB of it
+    interrupt line=0 (0xFF/0 = none assigned) pin=0 (1=INTA)
+    cfg 0x40 initEnable=00014003
+    function 1 id=FFFFFFFF
+summary: 6 function(s) answered on bus 0; config reads that raced a ring-0 user of 0xCF8: 0
+RESULT: 3DFX_PRESENT count=1 (VEN_121A answers config cycles on bus 0)
+cf8 at exit=8000F800 (was 8000F800 at start)
+stage: done

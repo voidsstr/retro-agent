@@ -1,0 +1,128 @@
+{
+ "name": "mpp1221a",
+ "why": "mpp1221a, the BEFORE arm (127 MB, as found). 2026-12-21: pci9x 1.1 read .243's 82439HX CC=41h - ECE=0, so its 256 KB L2 caches only the first 64 MB of the 128 MB fitted - and memlat9x 1.1 timed a fresh 24 MB allocation: 95 % of its pages refill from DRAM at ~2911 clocks/page against ~1629 for an L2 page. Windows 98 hands out the upper, uncached memory first. mpp1221b repeats these cells after MaxPhysPage=4000 ([386Enh]) and one clean boot, which keeps Windows inside the cached 64 MB.",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x"
+ ],
+ "cells": [
+  {
+   "label": "w",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22"
+   ]
+  },
+  {
+   "label": "s_off_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "o_off_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "s_on_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22"
+   ]
+  },
+  {
+   "label": "o_on_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22"
+   ]
+  },
+  {
+   "label": "s_off_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "o_off_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "s_on_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22"
+   ]
+  },
+  {
+   "label": "o_on_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22"
+   ]
+  }
+ ]
+}
