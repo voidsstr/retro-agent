@@ -1,0 +1,218 @@
+1894489 pciOpen: pciPlatformInit
+1894580   pciInitializeDDio
+1894598   scanning bus
+1894627 _GlideInitEnvironment: cpuid
+1894642   cpu GenuineIntel family 5 model 2 feat 0
+1894665 sst1InitVoodooFile
+1894688 sst1InitVoodooFile
+1894712 sst1InitVoodooFile
+1894735 sst1InitVoodooFile
+1894758 sst1InitVoodooFile
+1894781 sst1InitVoodooFile
+1894804 sst1InitVoodooFile
+1894827 sst1InitVoodooFile
+1894850 sst1InitVoodooFile
+1894874 sst1InitVoodooFile
+1894897 sst1InitVoodooFile
+1894920 sst1InitVoodooFile
+1894943 _grSstDetectResources
+1894966 sst1InitVoodooFile
+1894990 detect: device 0 map
+1895013 sst1InitVoodooFile
+1895036 sst1InitVoodooFile
+1895059   voodoo2.ini: 0
+1895082 sst1InitVoodooFile
+1895105   fxremap
+1895129   fxremap done
+1895152   sst1InitNumBoardsInSystem
+1895175 sst1InitNumBoardsInSystem
+1895198 sst1InitVoodooFile
+1895222 sst1InitVoodooFile
+1895244   boardsInSystem 1
+1895365 sst1InitVoodooFile
+1895383   pciMapCardMulti(board 0)
+1895406 pciMapCardMulti: dev 00000003 BAR0 phys 41000000 len 01000000
+1895430   -> cc9c0000 dev 00000003
+1895453   pciMapCardMulti(board 1)
+1895476   -> 00000000 dev 00000003
+1895499   pciMapCardMulti(board 2)
+1895522   -> 00000000 dev 00000003
+1895545   pciMapCardMulti(board 3)
+1895569   -> 00000000 dev 00000003
+1895592   pciMapCardMulti(board 4)
+1895615   -> 00000000 dev 00000003
+1895638   pciMapCardMulti(board 5)
+1895661   -> 00000000 dev 00000003
+1895684   pciMapCardMulti(board 6)
+1895724   -> 00000000 dev 00000003
+1895757   pciMapCardMulti(board 7)
+1895777   -> 00000000 dev 00000003
+1895800   pciMapCardMulti(board 8)
+1895824   -> 00000000 dev 00000003
+1895847   pciMapCardMulti(board 9)
+1895870   -> 00000000 dev 00000003
+1895893   pciMapCardMulti(board 10)
+1895916   -> 00000000 dev 00000003
+1895939   pciMapCardMulti(board 11)
+1895962   -> 00000000 dev 00000003
+1895985   pciMapCardMulti(board 12)
+1896009   -> 00000000 dev 00000003
+1896032   pciMapCardMulti(board 13)
+1896055   -> 00000000 dev 00000003
+1896078   pciMapCardMulti(board 14)
+1896101   -> 00000000 dev 00000003
+1896124   pciMapCardMulti(board 15)
+1896148   -> 00000000 dev 00000003
+1896209 sst1InitVoodooFile
+1896229   devRegs cc9c0000
+1896252   caching
+1896275   sst1InitCaching: CPU has no MTRRs - skipped
+1896298   caching done
+1896321   sst1InitRegisters
+1896345 sst1InitRegisters
+1896368 sst1InitVoodooFile
+1896391 sst1InitVoodooFile
+1896414 sst1InitVoodooFile
+1896437 sst1InitVoodooFile
+1896460 sst1InitDacDetect
+1896484 sst1InitVoodooFile
+1896507   dacdetect: status 0ffff07f fbiInit0 00001c10 fbiInit1 00201102 fbiInit2 80000040 pcicmd 00000002 bar0 41000008
+1896530 sst1InitVoodooFile
+1896553 sst1InitVoodooFile
+1896576 sst1InitVoodooFile
+1896599 sst1InitVoodooFile
+1896623 sst1InitVoodooFile
+1896646 sst1InitVoodooFile
+1896669 sst1InitVoodooFile
+1896692 sst1InitVoodooFile
+1896715 sst1InitVoodooFile
+1896738 sst1InitVoodooFile
+1896762 sst1InitVoodooFile
+1896785 sst1InitVoodooFile
+1896808 sst1InitSetGrxClk
+1896831 sst1InitVoodooFile
+1896960 sst1InitResetTmus
+1896970 sst1InitVoodooFile
+1896996 sst1InitVoodooFile
+1897017 sst1InitVoodooFile
+1897040 sst1InitVoodooFile
+1897063 sst1InitVoodooFile
+1897086 sst1InitVoodooFile
+1897109 sst1InitVoodooFile
+1897132 sst1InitVoodooFile
+1897155 sst1InitVoodooFile
+1897179 sst1InitSliDetect
+1897202 sst1InitVoodooFile
+1897245 sst1InitVoodooFile
+1897260 sst1InitVoodooFile
+1897283 sst1InitVoodooFile
+1897306 sst1InitVoodooFile
+1897329 sst1InitVoodooFile
+1897352 sst1InitVoodooFile
+1897392 sst1InitVoodooFile
+1897457 sst1InitVoodooFile
+1897480 sst1InitVoodooFile
+1897503 sst1InitVoodooFile
+1897526 detect: device 1 map
+1897549 sst1InitVoodooFile
+1897572   devRegs 00000000
+1897595 detect: device 2 map
+1897619 sst1InitVoodooFile
+1897642   devRegs 00000000
+1897665 detect: device 3 map
+1897688 sst1InitVoodooFile
+1897711   devRegs 00000000
+1897734   hwDetect 1
+1897833 sst1InitVoodooFile
+1897939 sst1InitVoodooFile
+1897955 sst1InitVoodooFile
+1897993 sst1InitVoodooFile
+1898012 sst1InitVoodooFile
+1898036 sst1InitVoodooFile
+1898080 sst1InitVideoBuffers
+1898105 sst1InitVoodooFile
+1898128 sst1InitVoodooFile
+1898151 sst1InitVoodooFile
+1898175 sst1InitVoodooFile
+1898198 sst1InitVoodooFile
+1898221 sst1InitVoodooFile
+1898244 sst1InitVoodooFile
+1898267 sst1InitVoodooFile
+1898290 sst1InitVoodooFile
+1898314 sst1InitVoodooFile
+1898337 sst1InitVoodooFile
+1898360 sst1InitVoodooFile
+1898383 sst1InitVoodooFile
+1898406 sst1InitCalcGrxClk
+1898429 sst1InitVoodooFile
+1898453 sst1InitVoodooFile
+1898476 sst1InitVoodooFile
+1898499 sst1InitVoodooFile
+1898522 sst1InitVoodooFile
+1898545 sst1InitVoodooFile
+1898568 sst1InitVoodooFile
+1898592 sst1InitVoodooFile
+1898615 sst1InitVoodooFile
+1898638 sst1InitVoodooFile
+1898661 sst1InitVoodooFile
+1898684   video filter threshold 0x180c18 (default)
+1898707 sst1InitResetTmus
+1898731 sst1InitVoodooFile
+1898756 sst1InitSetGrxClk
+1898777 sst1InitVoodooFile
+1898905 sst1InitResetTmus
+1898916 sst1InitVoodooFile
+1898942 sst1InitVoodooFile
+1898962 sst1InitVoodooFile
+1899084 sst1InitVoodooFile
+1899101 sst1InitVoodooFile
+1899125 sst1InitVoodooFile
+1899148 sst1InitVoodooFile
+1899172 sst1InitResetTmus
+1899194 sst1InitVoodooFile
+1899221 sst1InitResetTmus
+1899240 sst1InitVoodooFile
+1899266 sst1InitVoodooFile
+1899287 sst1InitVoodooFile
+1899310 sst1InitVoodooFile
+1899333 sst1InitVoodooFile
+1899356 sst1InitResetTmus
+1899379 sst1InitVoodooFile
+1899405 sst1InitVoodooFile
+1899426 sst1InitVoodooFile
+1899455 sst1InitVoodooFile
+1899719 sst1InitVoodooFile
+1899739 sst1InitGammaRGB
+1899762 sst1InitVoodooFile
+1899785 sst1InitVoodooFile
+1899808 sst1InitVoodooFile
+1899831 sst1InitVoodooFile
+1899855 sst1InitVoodooFile
+1899895 sst1InitVoodooFile
+1899924 sst1InitCmdFifo
+1899947 sst1InitVoodooFile
+1899970 sst1InitVoodooFile
+1899993 sst1InitVoodooFile
+1900016 sst1InitGammaRGB
+1901687 FX_V2_PROF: sampling thread 4294878893 (cs 0167) -> C:\V2\P.TXT, final profile at the shutdown
+1901708   FX_V2_PROF_SKIP=120: nothing counts before that swap
+1967030 grSstWinClose (open 1)
+1967574 FX_V2_PROF: snapshot 4272 addresses, 30172 samples (10487 idle, 6 16-bit, 0 dropped, 3017 skipped), 802 swaps -> C:\V2\P.TXT
+1967614   COMMAND_TRANSPORT offered: InfoExt2 105854 call(s), MakeRoomExt2 1222 call(s)
+1967637 sst1InitCmdFifo
+1967660 sst1InitVoodooFile
+1967684 sst1InitVoodooFile
+1967707 sst1InitShutdown
+1967730 sst1InitVoodooFile
+1967753 sst1InitSetGrxClk
+1967776 sst1InitVoodooFile
+1967913 sst1InitResetTmus
+1967927 sst1InitVoodooFile
+1968092 DllMain: PROCESS_DETACH (process exit 0)
+1969075 FX_V2_PROF: wrote 4272 addresses, 30172 samples (10932 idle, 6 16-bit, 0 dropped, 3017 skipped), 802 swaps -> C:\V2\P.TXT
+1969120 grGlideShutdown (initialized 1)
+1969143 grSstWinClose (open 0)
+1969166   COMMAND_TRANSPORT offered: InfoExt2 105854 call(s), MakeRoomExt2 1222 call(s)
+1969189   grGlideShutdown done
+1969212   pciClose
+1969236   detach done

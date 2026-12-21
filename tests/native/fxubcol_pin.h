@@ -1,6 +1,10 @@
 /*
- * fxubcol.h - [retro3dfx 0.1.103 candidate] RETROGL_UBCOLOR: a vertex colour
- * array of GL_UNSIGNED_BYTE goes into the Glide vertex as its own bytes.
+ * fxubcol.h - [retro3dfx 0.1.104] RETROGL_UBCOLOR: a vertex colour array of
+ * GL_UNSIGNED_BYTE goes into the Glide vertex as its own bytes. On by default
+ * since 0.1.104 (0.1.103-ubcolor1 was the opt-in candidate, measured on the
+ * V5 6000 2026-12-20: Quake III +2.8 %, RtCW +2.9 % at 1024x768x16 and +4.7 %
+ * at 640x480, Serious Sam TSE about +1.5 %, DOOM 3 and Quake II unchanged, the
+ * same pixels - retro-agent vcr-kmd/evidence/perf_1220/ubcolor).
  *
  * Without it, _tnl_vb_bind_arrays (tnl/t_array_import.c) converts every
  * colour of every draw to four floats (math/m_translate.c
@@ -24,18 +28,19 @@
  * deferral left there: a stage that replaced it (lighting, DOOM 3's vertex
  * term) is read as before.
  *
- * Needs fxdoom3.h first (fxdm_offon); fxdrv.h includes it right after. No
+ * Needs fxdoom3.h first (fxdm_onoff); fxdrv.h includes it right after. No
  * #include of its own, so the native test compiles exactly this file.
  */
 #ifndef FXUBCOL_H
 #define FXUBCOL_H
 
-/* RETROGL_UBCOLOR: unset, 0 or an off word = off (the float round trip, as
- * 0.1.101); an on word = on; anything else is off and named in the log. */
+/* RETROGL_UBCOLOR: unset or an on word = on (0.1.104's default); 0 or an off
+ * word = off (the float round trip, as 0.1.100); anything else is on and named
+ * in the log (fxdm_onoff's rule: an unknown value is the default). */
 static __inline int
 fxubcol_mode(const char *e, int *known)
 {
-   return fxdm_offon(e, known) == FXDM_ON;
+   return fxdm_onoff(e, known) == FXDM_ON;
 }
 
 /* What the decision reads, gathered by fxRunPipeline from the validated

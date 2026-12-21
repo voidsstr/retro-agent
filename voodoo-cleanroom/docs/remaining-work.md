@@ -1,0 +1,260 @@
+# What is left: Voodoo 5 6000 (clean-room) and Voodoo 2 (2026-12-21)
+
+How this list was made:
+- An inventory workflow read the V5 plan (`docs/v56k-benchmark-plan.md`), the clean-room
+  README, CHANGELOG and FORKS, every evidence README from `perf_1216` to `perf_1220`, the
+  research queue `docs/research/v5-1219/04-queue.json`, the Voodoo 2 README and plans, and
+  git. Seven readers and a critic produced 315 raw items.
+- They are merged here and corrected against the board runs of 2026-12-21.
+- An item's state is the newest evidence for it. The plan's resume points remain the hand-off
+  for each run.
+
+## Closed on 2026-12-21
+
+- `.243` is back on the network. Its first batch since 12-05 ran:
+  - `results/batch_20261221-143327_ab1220`: 15 cells, no kill, no wedge;
+  - the `nextserver` quit fix is proven on the chip (every run ends `==== ShutdownGame ====`);
+  - our Glide 3 (`voodoo2-g3`) ran on silicon for the first time;
+  - the first `.243` profiles exist.
+- The H1 guard test now tells TLSFAST's gated TEB reads from the H1 bug (`9ee8e7c0`).
+- 094h is superseded by **094i** = 094h + TRILIST (fork `retro3dfx-094i` `2b5366c`). Its gate
+  is running.
+- The Win9x Quake II launcher fix reached `.243`: GAMESYNC on 12-21, `failed_files` 0, both
+  launchers equal to the library.
+- The "Quake II is 10 % slower than 12-05" question is answered: it is the sound
+  configuration (below), not the drivers.
+
+## Running
+
+| what | where | evidence |
+|---|---|---|
+| 094i gate, no AA, 62 cells, then AA cfg 7/6/8 (`run_gate_aa.sh`) | `.124` | `vcr-kmd/evidence/perf_1221/glide094i/` |
+| Voodoo 2 sound A/B (`snd1221c`: 8-bit samples, the 12-05 configuration) | `.243` | `voodoo2/results/batch_20261221-*` |
+| optimization research (8 researchers, then a ranking) | host | workflow `wedffjrc4` |
+
+## Waiting on you
+
+These are decisions, or verdicts that need someone looking at the CRT:
+
+1. **Make 094i system32's Glide on `.124`** once its gate passes. The rollback is `d2c099dc`.
+2. **AmigaMerlin removal, step 3**: retiring `3dfxOGL.dll` ends the "AmigaMerlin + Wicked3D"
+   RtCW comparison lane.
+3. **AmigaMerlin removal, step 5**: the display driver, the miniport and the `3dfxvs` service
+   key. This needs you present. Our Glide, the AA disarm and the AA tools still read that key,
+   so it has to move first.
+4. **Trilinear on the V5.** Players get bilinear today. `RETROGL_TRILINEAR=dither` removes the
+   mip line for 1.5-8.6 %. Do you want it, and should it be the default?
+5. **Picture verdicts at the CRT:**
+   - the quincunx AA filters (AAF rounds 4-6);
+   - the Voodoo 2 output filter threshold `0x180c18`;
+   - the Voodoo 2 splash on the screen (it has been captured only from the back buffer).
+6. **The 85 Hz refresh A/B** (attended).
+7. **Policy:** publish compressed-texture "as-played" rows beside the like-for-like ones? With
+   FXT1, every Quake III AA cell beats the published X86 rows. Uncompressed, they trail by
+   1-14 %.
+8. **The 3dfx Control Panel's icon** (it is AmigaMerlin's art), and how FORKS.md labels code
+   taken from the vintage tree.
+9. **The fate of fxD3D and vcr-disp**, and three Direct3D plan decisions (Max Payne blocked).
+10. **The 12-17 plan draft** (`plan-for-review.md`): start it or drop it. Its steps 2-3 have since
+    landed through `amigamerlin-removal.md`.
+11. **The Voodoo 2 deploy route beyond Quake II.** `.243` still carries the hand-placed 12-05
+    `glide2x.dll` (`5d329798`) beside Quake II.
+
+## Voodoo 5 6000 (`.124`, clean-room lane) - open
+
+### Speed against the published rows
+
+| title | ours | published | gap | known cause / next |
+|---|---|---|---|---|
+| Serious Sam TSE 1024x768x32 Speed | 49.1 (52 with ENV-ONCE; 094i in its gate) | DGv 104 | about half | CPU side: engine.dll 41 %, our ICD 21 %, our Glide 18 %. Ship ENV-ONCE + UBCOLOR, then re-profile |
+| UT99 Glide 1024x768x16 | 63.3 (65-66 on g2on3) | DGv 84 (Barton 3000+) | 22-25 % | CPU-bound; profile UT 436 on g2on3 to split game / translator / Glide |
+| RtCW 1024x768x16 | 101.4 | Wicked3D 118.0, same box | 14 % | our ICD's CPU path, about 1.4 ms a frame; re-profile on 094i |
+| Quake III 32-bit, uncompressed | 1024x768x32: 121.8 / 61.7 / 32.9 / 12.9 (none / 2x / 4x / 8x) | X86 130.3 / 66.6 / 37 / 14.2 | 1-14 % | texture bandwidth (the 32-bit fill gap); attended band-height and SDRAM-timing work proposed |
+| Quake II 4x at 32-bit | 51.5 | ML14 60.7 | 15 % | fill-bound; real 16-bit (`RETROGL_COLOR16`) reaches 76.9. Default it, or document the 32-bit cell |
+| Direct3D (UT2003, UT2004, 3DMark) | 9.4 fps flyby | far higher | - | the HAL draws on one chip of four. d3d-plan M4: G52, G48, G53, G49, G50, G47, G54/G56, then 4-chip SLI |
+| DOOM 3 | 12 fps 640x480x32, 9.5 at 1024x768 | none for a V5 6000 | - | scout levers P2 (8 % unattributed kernel time), P3 guard band (+1.5-3.5 %), P5, P6 |
+| Serious Sam TFE (ReinventFX demo) | 75-77 | their V5 5500 81.0 | 5-7 % | no named lever |
+
+Matrix cells never measured:
+- Quake III 640x480x16 8x, and 1280x1024x16 / 1600x1200x16 at every AA level;
+- the 1600x1200x32 AA cells;
+- Quake II 1600x1200x16;
+- TSE 800x600x32, 1280x1024x16 and 1600x1200x16.
+
+All of them can run unattended through `v56k_aa_round.py --cells-file`.
+
+Other speed items:
+- ICD **0.1.104** makes `RETROGL_UBCOLOR` the default (fork `retro3dfx-0104`, built `c8a1f86d`,
+  2026-12-21). Its release gate is queued on `.124` after the Glide 094i gate
+  (`vcr-kmd/evidence/perf_1221/chain_1221.sh`); `.124` still runs 0.1.100.
+- STRIPS stays opt-in (the docs disagree on whether it gains). TNL_REUSE gained nothing: drop
+  it or keep it opt-in.
+- The ICD's stack profiler (`RETROGL_PROF_STACK`) and frame gate (`RETROGL_PROF_FRAME`) ship,
+  off, in 0.1.104. Glide frames are invisible to the profiler.
+- The asm (3DNow!) Glide has never been system32's and has no supervised DOOM 3 stage.
+- TRILIST gate part 2 is open: System Shock 2 through ddglide, and the other `GR_TRIANGLES`
+  titles.
+- Bench defaults for Quake II: COLOR16 (R4) and swap-pending 3 (R5).
+- The 2D desktop is linear with a software cursor (the tiled lab never ran). 2D text
+  acceleration is off. 16 bpp flips run at half rate, unexplained.
+- Late in a long boot, Quake III reads 7-18 % low, cause not isolated. CS 1.6 drifts with run
+  order on 255 MB, so only interleaved arms count.
+
+### Picture and features
+
+- DOOM 3:
+  - At the 0.1.99 defaults, lit areas read 0.73-0.93 of the full-OpenGL reference.
+    `RETROGL_LIGHTSPLIT` fixes that at -5 to -12 % and ships opt-in.
+  - 18 % of DOT3 draws fall back to a flat palette (no bump detail on skinned or curved
+    models).
+  - Specular, heatHaze and bumpyEnvironment are absent: there is no `GL_VERTEX_PROGRAM_ARB`,
+    and no plan item proposes emulating it.
+  - DOOM 3 gets no vertex buffers by default.
+- H9 (h5 Glide): a 32-bit partial-row texture download two texels wide drops a texel at an
+  odd s. It is located; fix it in both Glide variants.
+- ICD bugs I4, I5, I7, I8 and I10. Independent triangles are culled twice. Mesa's
+  `fxt1_decode_1` reads the wrong row for narrow levels.
+- The ICD's default 1.3 gamma, for a game that sets no ramp, is unmeasured.
+- Under multi-chip AA, or while a D3D game holds the display lock, no colour verdict is
+  possible.
+- g2on3:
+  - grAADraw* under `GR_AA_ORDERED` and `ITRGB_DELTA0` are unmeasured, and the gu
+    utilities are not ported;
+  - the Deus Ex fullscreen fbshot is still owed;
+  - there is no same-boot AA comparison with AmigaMerlin's translator.
+- Windowed Glide is unfinished (I6). The 0.1.35 software cursor and `FX_DUMP_FRONT` are lost.
+
+### AA
+
+Working (cfg 6/7/8, four chips, unattended):
+- Quake III, Quake II, UT 436 through g2on3, CS 1.6, TSE and RtCW;
+- DOOM 3 at 4x.
+
+Unproven:
+- the 1600x1200 AA cells, DOOM 3 at 2x, and CS 1.6 at 2x;
+- the 2-chip shapes cfg 3/4 and cfg 1, which froze the box on 09-26 and are refused by the
+  round tool;
+- true 4-way SLI + 2x (`FX_GLIDE_FORCE_OLD_AA` "doesn't work yet");
+- the two AA-path fixes from 10-07, never run on silicon;
+- the D7/D6 scan-out model rounds, which are not on master;
+- SliOffAaCtrl;
+- the AA safety net, proven only on the 86Box bed.
+
+### AmigaMerlin removal (`docs/amigamerlin-removal.md`)
+
+- Step 4 is open: `glide3x_am31.dll` and other vendor files are still in `.124`'s system32.
+- `glide2x_am31.dll` is deleted only once g2on3's gate is formally closed.
+- Steps 3 and 5 are decisions for you (above).
+- Our tools still assume AmigaMerlin's files and keys. The per-title module lists were never
+  taken.
+- `vcr-disp-h5/dist` keeps prebuilt binaries that are not clean-room.
+
+### Tooling, tests and docs
+
+- Tooling defects T1-T4:
+  - `driver-bench` records `driver_version=unknown`;
+  - `game_sweep.py` uses stale paths;
+  - `v56k_bench` recognises our Glide only by size.
+- `aaf_cell_problem()` refuses Glide 2 lanes. `apply_aa_config` writes a key our Glide never
+  reads.
+- GLQuake (MiniGL) has no fps cell. PIXSTATS has never run on silicon.
+- The g2on3 and vcrsplash branches are not on the integration branch or in `build-stack.sh`.
+- Test debt:
+  - §12 has fixes without regression tests;
+  - two ICD 0.1.94 checks were never run;
+  - SiN demo timing was never re-measured (I12);
+  - our ICD on the V5 5500 (`.143`) has not been re-tested since September (I11).
+- Docs drift:
+  - plan §2-5 still describe the AmigaMerlin era;
+  - several "not yet run on hardware" labels sit on builds that ran;
+  - FORKS branch heads are stale;
+  - HSR's status disagrees between README §1 and §15.3;
+  - `docs/fxt1-encoder.md`'s status is stale;
+  - the specpicks editorial record still says the card never anti-aliased;
+  - the 3dfx Control Panel's AA warnings still describe September's freeze.
+- Not a driver item, but it touches every round: the GAMESYNC/favourites fight still rewrites
+  7 files and 10 values on every `.124` pass (`scripts/gameindex/README.md`).
+
+## Voodoo 2 (`.243`, Win98 SE, P166) - open
+
+### Speed
+
+- The goal is to beat 3dfx's 3.02.02 kit in the 1998-99 review benchmarks, at equal or better
+  quality. No doc lists those benchmarks or their numbers yet; the research workflow is
+  collecting them.
+- **ab1220 (12-21):** ours against 3dfx's kit, interleaved.
+
+  | Glide | under | stock fps | ours fps | ours vs stock |
+  |---|---|---|---|---|
+  | Glide 2 (`12edd324`) | MiniGL | 21.6 / 21.3 | 21.7 / 22.0 | +1.6 % |
+  | Glide 3 (`39d495a5`) | 3dfxvgl | 14.9 / 14.9 | 14.8 / 14.8 | -0.7 % |
+  | Glide 2, demo2 | MiniGL | 20.7 | 20.7 | equal |
+
+- **Where the frame goes on the chip** (MiniGL, demo1, our Glide 2, gated profile):
+
+  | part | share |
+  |---|---|
+  | 3dfx's MiniGL | 33.8 % |
+  | Quake II's `ref_gl` | 32.2 % |
+  | our Glide 2 | 17.1 % (triangle setup 10.7 %, texture download 2.1 %) |
+  | `quake2.exe` | 10.3 % |
+  | `winmm` + `kernel32` | 6.5 % |
+
+  - The biggest lever we could own is MiniGL itself, which is closed 3dfx code. Under
+    3dfxvgl, a third of the frame runs from code 3dfxvgl generates at run time (allocation
+    bases `00b80000` and `02730000`); the vintage SGL source calls this `__GL_CODEGEN`.
+  - MiniGL beats 3dfxvgl by 44 % in Quake II, so the ICD is not the path to tune for it.
+- **Sound is the largest single cost on this CPU** (snd1221/b, stock Glide, MiniGL, demo1):
+
+  | sound | fps |
+  |---|---|
+  | off | 24.85 |
+  | 11 kHz, primary buffer | 23.5 |
+  | 11 kHz, secondary buffer | 22.6 |
+  | 22 kHz, primary buffer | 21.85 |
+  | 22 kHz, secondary buffer (as staged) | 21.25 |
+
+  The 12-05 rows that read 24-25 most likely ran at 11 kHz. Quake II reads `s_khz` only at
+  `S_Init`, before `autoexec.cfg`, and those runs were killed, so no `config.cfg` saved the
+  change. snd1221c measured the 12-05 configuration exactly: 23.2 today against 24.0 then, so
+  3 % is unexplained (DirectX 6.1a to 7.0 around 12-15 is the main suspect, unproven).
+- Vertex continuation is a loss on the chip (tc1220, 12-21): `_tc` -4.5 %, `_tcn` -3.7 % against
+  3dfx's, plain asm +1.9 %. The pictures are right. It stays off.
+- Free-quality candidates, not yet adopted by the launchers:
+  - 800x600 cost nothing on 12-05;
+  - `FX_GLIDE_LOD_DITHER`.
+- Half-Life tuning in OpenGL, Glide and Direct3D (your 12-15 request) has not started.
+
+### Picture
+
+- The output filter threshold `0x180c18` has never been judged by eye.
+- There is no like-for-like frame comparison against 3dfx's Glide.
+- LOD bias and trilinear are unverified on our cvg Glide.
+- The splash has been captured only from the back buffer.
+
+### Deploy, library and dependencies
+
+- **Our Glides are game-local only in Quake II.** The Voodoo 2 stack still runs 3dfx's
+  MiniGL, its ICD and its system32 kit.
+- **The voodoo2-lane worktree holds three unpushed commits** (CDFIND9; Kingpin, Rollcage and
+  Forsaken as a WIP) and uncommitted spec, test and README edits.
+- Titles:
+  - Tier 1 titles not staged: MechWarrior 2, Interstate '76, Wipeout 2097, Ignition, Screamer
+    Rally, Requiem, Drakan, MDK, Carmageddon 1 3dfx, Descent 3, AvP;
+  - Deeper Dungeons needs a disc launcher;
+  - the Win9x Direct3D titles and disc launchers are proven only in W98BUILD, not on `.243`;
+  - DAEMON Tools is not on `.243`, so its disc launchers stay suppressed.
+- Agent on Win9x: PROCKILL of a SafeDisc loader hangs it, and DIRLIST reports an unreachable
+  folder as empty.
+- The h3/cvg `glide2x` lacks the lost `79ee51e` XP bring-up guards.
+
+## Vintage H5 lane (`retro-3dfx`)
+
+No activity since 2026-09-04, and no box runs its driver. Its open list, in its own order:
+1. the 4-way scan-out skew (`vidProcCfg` bits 28/29);
+2. single-chip 21 % slower than AmigaMerlin (92.5 against 116.5 at 640x480x16);
+3. the 16/32-bit ratio experiment;
+4. the FIFO-wedge root cause;
+5. a DX=8 build.
+
+The V5 6000 "other drivers" rows have never been run.

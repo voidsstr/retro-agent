@@ -1,0 +1,32 @@
+[
+ [
+  "q3_100_warm",
+  "quake3:retrogl",
+  "1024x768",
+  16,
+  [
+   "--cvar",
+   "r_ext_compressed_textures=0"
+  ]
+ ],
+ [
+  "q3_100_a1",
+  "quake3:retrogl",
+  "1024x768",
+  16,
+  [
+   "--cvar",
+   "r_ext_compressed_textures=0"
+  ]
+ ],
+ [
+  "q3_100_a2",
+  "quake3:retrogl",
+  "1024x768",
+  16,
+  [
+   "--cvar",
+   "r_ext_compressed_textures=0"
+  ]
+ ]
+]

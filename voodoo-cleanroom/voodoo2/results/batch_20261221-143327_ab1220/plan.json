@@ -1,0 +1,196 @@
+{
+ "name": "ab1220",
+ "why": "voodoo2-g3 7ab0eb3 (glide2x_v2 12edd323 - 99b97af's 5b6a4768 with only __LINE__ constants moved by the opt-in continuation code, glide3x_v2 39d495a5; d75df1c plus FX_V2_PROF_SKIP, which only a --prof run reads) against 3dfx's 3.02.02 kit, MiniGL and 3dfxvgl, Quake II 3.20 640x480x16, 22 kHz 16-bit like the staged launcher; the first batch with nextserver set after demomap (no kills expected); the --prof cells skip demo1's load (--prof-skip 120: 804 swaps for 688 demo frames in the VM, results/20261220-085717_vm-prof-whole)",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x",
+  "--cvar",
+  "s_khz=22"
+ ],
+ "cells": [
+  {
+   "label": "w_s2",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock"
+   ]
+  },
+  {
+   "label": "s2_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock"
+   ]
+  },
+  {
+   "label": "o2_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll"
+   ]
+  },
+  {
+   "label": "s3_a",
+   "args": [
+    "--gl-driver",
+    "3dfxvgl",
+    "--dll",
+    "keep",
+    "--dll3",
+    "stock"
+   ]
+  },
+  {
+   "label": "o3_a",
+   "args": [
+    "--gl-driver",
+    "3dfxvgl",
+    "--dll",
+    "keep",
+    "--dll3",
+    "out/glide3x_v2.dll"
+   ]
+  },
+  {
+   "label": "s2_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock"
+   ]
+  },
+  {
+   "label": "o2_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll"
+   ]
+  },
+  {
+   "label": "s3_b",
+   "args": [
+    "--gl-driver",
+    "3dfxvgl",
+    "--dll",
+    "keep",
+    "--dll3",
+    "stock"
+   ]
+  },
+  {
+   "label": "o3_b",
+   "args": [
+    "--gl-driver",
+    "3dfxvgl",
+    "--dll",
+    "keep",
+    "--dll3",
+    "out/glide3x_v2.dll"
+   ]
+  },
+  {
+   "label": "s2_d2",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--demo",
+    "demo2"
+   ]
+  },
+  {
+   "label": "o2_d2",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--demo",
+    "demo2"
+   ]
+  },
+  {
+   "label": "o2_prof",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--prof",
+    "--prof-skip",
+    "120"
+   ]
+  },
+  {
+   "label": "o3_prof",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxvgl",
+    "--dll",
+    "keep",
+    "--dll3",
+    "out/glide3x_v2.dll",
+    "--prof",
+    "--prof-skip",
+    "120"
+   ]
+  },
+  {
+   "label": "o2_shot",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--shots",
+    "5,40,90,400"
+   ]
+  },
+  {
+   "label": "o3_shot",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxvgl",
+    "--dll",
+    "keep",
+    "--dll3",
+    "out/glide3x_v2.dll",
+    "--shots",
+    "5,40,90,400"
+   ]
+  }
+ ]
+}

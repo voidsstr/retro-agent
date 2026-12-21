@@ -1,0 +1,128 @@
+{
+ "name": "snd1221",
+ "why": "ab1220 on 2026-12-21 read 21.45 fps for 3dfx's own 3.02.02 glide2x under MiniGL, Quake II demo1 640x480x16, 22 kHz 16-bit, against 24.0 on 2026-12-05 with the same 22 kHz; the box went from DirectX 6.1a (4.06.03.0518, inventory 2026-10-03) to DirectX 7.0 (4.07.00.0700) around 2026-12-15. Quake II's sound goes through DirectSound, Glide and MiniGL do not use DirectX. So: sound on (DirectSound), sound off (s_initsound 0) and waveOut (s_wavonly 1), stock Glide, alternating, plus ours with sound off (the CPU-bound A/B with no sound path).",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x"
+ ],
+ "cells": [
+  {
+   "label": "w_on",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22"
+   ]
+  },
+  {
+   "label": "st_on_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22"
+   ]
+  },
+  {
+   "label": "st_off_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "st_wav_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_wavonly=1"
+   ]
+  },
+  {
+   "label": "or_off_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "st_on_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22"
+   ]
+  },
+  {
+   "label": "st_off_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "st_wav_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_wavonly=1"
+   ]
+  },
+  {
+   "label": "or_off_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  }
+ ]
+}

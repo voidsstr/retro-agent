@@ -1,0 +1,182 @@
+{
+ "name": "snd1221c",
+ "why": "snd1221/b (2026-12-21) found the 12-05 drop is the sound: stock MiniGL demo1 reads 24.85 with no sound, 22.6 at 11 kHz and 21.25 at 22 kHz (secondary buffer, 16-bit samples). Quake II reads s_khz only at S_Init, BEFORE autoexec.cfg, and the 12-05 runs were killed (no config.cfg saved), so their '22 kHz 16-bit' rows most likely played 11 kHz with 16-bit samples (s_loadas8bit IS read at map load, after fleetres.cfg). Here the 12-05 configurations exactly: 11 kHz with 8-bit samples (its stock 24.0 row), 22 kHz 8-bit, and the 16-bit pair again as the in-batch control. s_loadas8bit goes in bench.cfg (v2run --late) because fleetres.cfg resets it; the last cell restores 22 kHz 16-bit.",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x"
+ ],
+ "cells": [
+  {
+   "label": "w_11_8",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=11",
+    "--cvar",
+    "s_primary=0",
+    "--late",
+    "s_loadas8bit=1"
+   ]
+  },
+  {
+   "label": "k11_8_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=11",
+    "--cvar",
+    "s_primary=0",
+    "--late",
+    "s_loadas8bit=1"
+   ]
+  },
+  {
+   "label": "k22_8_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--late",
+    "s_loadas8bit=1"
+   ]
+  },
+  {
+   "label": "k11_16_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=11",
+    "--cvar",
+    "s_primary=0",
+    "--late",
+    "s_loadas8bit=0"
+   ]
+  },
+  {
+   "label": "k22_16_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--late",
+    "s_loadas8bit=0"
+   ]
+  },
+  {
+   "label": "k11_8_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=11",
+    "--cvar",
+    "s_primary=0",
+    "--late",
+    "s_loadas8bit=1"
+   ]
+  },
+  {
+   "label": "k22_8_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--late",
+    "s_loadas8bit=1"
+   ]
+  },
+  {
+   "label": "k11_16_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=11",
+    "--cvar",
+    "s_primary=0",
+    "--late",
+    "s_loadas8bit=0"
+   ]
+  },
+  {
+   "label": "k22_16_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--late",
+    "s_loadas8bit=0"
+   ]
+  },
+  {
+   "label": "z_restore",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--late",
+    "s_loadas8bit=0"
+   ]
+  }
+ ]
+}

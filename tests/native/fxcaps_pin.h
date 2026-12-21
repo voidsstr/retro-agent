@@ -90,6 +90,24 @@ static const char *const rgl_caps[] = {
    "RETROGL_CAP:RETROGL_VBO=doom3",
    "RETROGL_CAP:RETROGL_VBO=1",
    "RETROGL_DEFAULT:RETROGL_VBO=doom3",
+   /* fxcull.h (0.1.101 candidate, in 0.1.104 opt-in) */
+   "RETROGL_CAP:RETROGL_CULL=0",
+   "RETROGL_CAP:RETROGL_CULL=1",
+   "RETROGL_DEFAULT:RETROGL_CULL=0",
+   /* fxtrilin.h (0.1.101 candidate, in 0.1.104 opt-in) */
+   "RETROGL_CAP:RETROGL_TRILINEAR=0",
+   "RETROGL_CAP:RETROGL_TRILINEAR=dither",
+   "RETROGL_DEFAULT:RETROGL_TRILINEAR=0",
+   /* fxstrip.h (0.1.102 candidate, in 0.1.104 opt-in): 2..64 is the shortest
+    * chain sent as a strip, 1 is FXSTRIP_MIN_DEFAULT */
+   "RETROGL_CAP:RETROGL_STRIPS=0",
+   "RETROGL_CAP:RETROGL_STRIPS=1",
+   "RETROGL_CAP:RETROGL_STRIPS=2",
+   "RETROGL_DEFAULT:RETROGL_STRIPS=0",
+   /* fxubcol.h (0.1.104): on by default */
+   "RETROGL_CAP:RETROGL_UBCOLOR=0",
+   "RETROGL_CAP:RETROGL_UBCOLOR=1",
+   "RETROGL_DEFAULT:RETROGL_UBCOLOR=1",
    0
 };
 

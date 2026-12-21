@@ -1,0 +1,20 @@
+[15:31:46] batch tc1220 on 192.168.1.243:9898 - 17 cell(s)
+[15:31:46] GAMESYNC done (titles 179/227, failed_files 0)
+[15:32:45] [1/17] w_s        fps 21.4   glide2x.dll=stock (SYSTEM)
+[15:33:44] [2/17] s_a        fps 21.4   glide2x.dll=stock (SYSTEM)
+[15:35:00] [3/17] o_a        fps 21.7   glide2x.dll=12edd324
+[15:36:16] [4/17] t_a        fps 20.4   glide2x.dll=5f1df6c4
+[15:37:32] [5/17] n_a        fps 20.7   glide2x.dll=24b195bb
+[15:38:31] [6/17] s_b        fps 21.6   glide2x.dll=stock (SYSTEM)
+[15:39:39] [7/17] o_b        fps 22.0   glide2x.dll=12edd324
+[15:40:55] [8/17] t_b        fps 20.4   glide2x.dll=5f1df6c4
+[15:42:11] [9/17] n_b        fps 20.4   glide2x.dll=24b195bb
+[15:43:10] [10/17] s_c        fps 21.1   glide2x.dll=stock (SYSTEM)
+[15:44:18] [11/17] o_c        fps 21.6   glide2x.dll=12edd324
+[15:45:33] [12/17] t_c        fps 20.4   glide2x.dll=5f1df6c4
+[15:46:49] [13/17] n_c        fps 20.6   glide2x.dll=24b195bb
+[15:48:14] [14/17] o_shot     fps 20.5   glide2x.dll=12edd324
+[15:49:39] [15/17] t_shot     fps 19.1   glide2x.dll=5f1df6c4
+[15:51:04] [16/17] n_shot     fps 18.9   glide2x.dll=24b195bb
+[15:52:29] [17/17] x_shot     fps 19.1   glide2x.dll=bdb11829
+[15:52:30] summary: voodoo-cleanroom/voodoo2/results/batch_20261221-153146_tc1220/summary.md

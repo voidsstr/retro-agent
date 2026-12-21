@@ -99,6 +99,22 @@ def test_v2run_quits_after_the_demo():
     assert demo_end(v2.bench_cfg("demo1", "killserver; quit").decode("ascii")) == "killserver; quit"
 
 
+def test_v2run_late_cvars_land_before_demomap_and_still_quit():
+    """--late (2026-12-21): a cvar Quake II reads at map load (s_loadas8bit, which S_LoadSound
+    reads when demomap registers the sounds) must be set in bench.cfg BEFORE demomap - after it
+    the demo's sounds are already loaded - and must not cost the quit set after demomap. An early
+    --cvar +set would lose to autoexec.cfg -> fleetres.cfg, which sets s_loadas8bit 0."""
+    v2 = load("v2run", V2RUN)
+    lines = v2.bench_cfg("demo1", late=[("s_loadas8bit", "1")]).decode("ascii").splitlines()
+    assert 's_loadas8bit "1"' in lines[lines.index('set s_loadas8bit "1"')]
+    assert lines.index('set s_loadas8bit "1"') < lines.index("demomap demo1.dm2")
+    assert demo_end(lines) == "quit"
+    assert v2.bench_cfg("demo1") == v2.bench_cfg("demo1", late=())  # no --late: as before
+    for bad in [("s_loadas8bit", '1"; quit'), ("bad name", "1"), ('x"', "1")]:
+        with pytest.raises(ValueError):
+            v2.bench_cfg("demo1", late=[bad])
+
+
 def test_glquake_win9x_bench_quits_after_the_demo():
     g = load("glquake_win9x_bench", BENCH / "glquake_win9x_bench.py")
     assert demo_end(g.q2_bench_cfg("demo1").decode("ascii")) == "quit"

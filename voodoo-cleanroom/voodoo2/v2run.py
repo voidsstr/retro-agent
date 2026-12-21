@@ -116,13 +116,22 @@ def run_bat(game_dir, exe, args, trace, shot_prefix, shot_list, env):
 NEXTSERVER_DEFAULT = "quit"
 
 
-def bench_cfg(demo, nextserver=NEXTSERVER_DEFAULT):
+def bench_cfg(demo, nextserver=NEXTSERVER_DEFAULT, late=()):
+    """late: (name, value) pairs set just before demomap - for a cvar Quake II reads at map
+    load, after autoexec.cfg and the fleetres.cfg it execs have run (s_loadas8bit: S_LoadSound
+    reads it when demomap registers the sounds, and fleetres.cfg sets it to 0). An early --cvar
+    +set loses to those files; a late set does not reach S_Init (s_khz, s_primary)."""
     if '"' in nextserver:
         raise ValueError("--nextserver cannot contain a double quote")
+    for name, value in late:
+        if '"' in name + value or not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", name):
+            raise ValueError("--late %s=%s: not a cvar name and a quote-free value" % (name, value))
     return "\r\n".join(["// written per run by v2run.py", 'set logfile "2"',
                         'set cl_maxfps "1000"', 'set gl_swapinterval "0"',
-                        'set timedemo "1"', "demomap %s.dm2" % demo,
-                        'set nextserver "%s"' % nextserver, ""]).encode("ascii")
+                        'set timedemo "1"']
+                       + ['set %s "%s"' % kv for kv in late]
+                       + ["demomap %s.dm2" % demo,
+                          'set nextserver "%s"' % nextserver, ""]).encode("ascii")
 
 
 def game_args(gl_driver, mode, cvars):
@@ -233,6 +242,9 @@ async def main():
                     help="NAME=VALUE set in the batch before the game (repeatable)")
     ap.add_argument("--cvar", action="append", default=[], type=lambda kv: tuple(kv.split("=", 1)),
                     help="quake2: an early +set NAME VALUE on the command line")
+    ap.add_argument("--late", action="append", default=[], type=lambda kv: tuple(kv.split("=", 1)),
+                    help="quake2: NAME=VALUE set in bench.cfg just before demomap (a cvar read at map "
+                         "load, such as s_loadas8bit, which fleetres.cfg would otherwise reset)")
     ap.add_argument("--timeout", type=int, default=240)
     ap.add_argument("--poll", type=int, default=8)
     ap.add_argument("--vmshot", type=float, default=0.0,
@@ -259,7 +271,7 @@ async def main():
            "glide": {n: ("stock (SYSTEM)" if b is None else "%s md5 %s" % (os.path.basename(w), md5(b)))
                      for n, b, w in stage},
            "demo": a.demo, "mode": a.mode,
-           "env": dict(a.env), "cvars": dict(a.cvar), "shots": a.shots}
+           "env": dict(a.env), "cvars": dict(a.cvar), "late": dict(a.late), "shots": a.shots}
 
     c = RetroConnection(a.host, a.port)
     await c.connect(SECRET, timeout=20.0)
@@ -312,7 +324,7 @@ async def main():
             res["prof_note"] = "FX_V2_PROF was set: the sampler costs a few percent - not a timing"
         log = gd + "\\baseq2\\qconsole.log"
         await box.cmd("DELETE " + log)
-        await box.put(gd + "\\baseq2\\bench.cfg", bench_cfg(a.demo, a.nextserver))
+        await box.put(gd + "\\baseq2\\bench.cfg", bench_cfg(a.demo, a.nextserver, a.late))
         res["nextserver"] = a.nextserver
         await box.put(gd + "\\baseq2\\fleetres.cfg", fleetres_cfg(a.gl_driver, Q2_MODES[(w, h)]))
         args = game_args(a.gl_driver, Q2_MODES[(w, h)], a.cvar)

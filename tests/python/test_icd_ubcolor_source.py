@@ -90,7 +90,7 @@ def test_the_pin_is_the_forks_header_and_the_header_includes_nothing():
         "fxubcol.h must stay pure (fxdrv.h includes it after fxdoom3.h; the host test does too)"
     drv = _code(_read("fxdrv.h"))
     assert drv.index('#include "fxdoom3.h"') < drv.index('#include "fxubcol.h"'), \
-        "fxubcol_mode needs fxdoom3.h's fxdm_offon first"
+        "fxubcol_mode needs fxdoom3.h's fxdm_onoff first"
 
 
 def test_the_float_path_the_native_test_copies_is_still_the_sources():

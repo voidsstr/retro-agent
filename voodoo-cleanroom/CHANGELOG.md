@@ -12,6 +12,65 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.104 — `RETROGL_UBCOLOR` on by default: a byte colour array goes into the vertex as its own bytes; the 0.1.101-0.1.103 candidates' switches and the stack profiler ride along, off (2026-12-21, built; release gate queued on `.124`)
+
+Fork `retro3dfx-0104`, three commits on the stacked candidates:
+- `a83861e` merges 0.1.100-stkprof (`e257237`, `RETROGL_PROF_STACK`) onto 0.1.103-ubcolor1
+  (`dfcd559`). The ubcolor branch already carries 0.1.101-cull3 (`RETROGL_CULL`,
+  `RETROGL_TRILINEAR=dither`, `RETROGL_PROF_FRAME`) and 0.1.102-strips1 (`RETROGL_STRIPS`).
+- `59f5184` makes `RETROGL_UBCOLOR` default on (`fxdm_onoff`). It also declares CULL,
+  TRILINEAR, STRIPS and UBCOLOR in `fxcaps.h`, which the candidates had not done, so the 3dfx
+  Control Panel can see them.
+- `372aa8a` is the build tag.
+
+Built **`c8a1f86d`** (2,930,718 bytes, stamped 0.1.104,
+`vcr-kmd/evidence/perf_1221/icd0104/opengl32_retail_v0.1.104.dll`). The DLL has no SSE2.
+
+**What changes for a game.**
+- Quake III-engine games hand every draw a `GL_UNSIGNED_BYTE` colour array. The colours now go
+  into the Glide vertex as bytes, where 0.1.100 converted each to four floats and the emit packed
+  them back.
+- That round trip returns the byte it started from for all 256 values
+  (`tests/native/test_icd_ubcolor.c`), so the picture cannot change.
+- The bytes are used only when the emit alone reads the colours (`fxubcol_accept`). Lighting, a
+  vertex program, a software fallback, feedback mode and DOOM 3's own render states still get
+  the floats.
+- `RETROGL_UBCOLOR=0` (or `off`, `no`, `false`) gives back 0.1.100's path.
+- Every other new switch is off unless set.
+
+**Measured as the candidate** (`perf_1220/ubcolor/`, cfg 5, interleaved, the same DLL with the
+switch on and off):
+
+| title | gain |
+|---|---|
+| Quake III 1024x768x16 | +2.8 % |
+| RtCW 1024x768x16 | +2.9 % |
+| RtCW 640x480x16 | +4.7 % |
+| Serious Sam TSE | about +1.5 % |
+| Quake II, CS 1.6 | equal (they never reach the path) |
+| DOOM 3 | equal (chain 6 in `perf_1220/`: the 3.4 % it lost with both switches on was STRIPS alone) |
+
+The frozen Quake III frames were identical at 16 and 32 bpp.
+
+**Gate** (`perf_1221/icd0104/run_gate.sh`, queued after the Glide 094i gate in
+`perf_1221/chain_1221.sh`):
+- the default against `RETROGL_UBCOLOR=0` from the same DLL in Quake III 16/32, RtCW
+  1024x768 and 640x480, Quake II, DOOM 3, CS 1.6 and TSE (the last two on the system ICD);
+- three runs of 0.1.100 itself;
+- frozen frames of 0.1.104 on, 0.1.104 off and 0.1.100, which must be the same frame.
+
+**Not yet on hardware as 0.1.104. `.124` still runs 0.1.100 (`aa5b20e2`).**
+
+**Tests.**
+- `test_icd_ubcolor.c` asserts the new default. Against the 0.1.103 header it fails 3 of its 4
+  tests (checked).
+- `test_icd_caps_source.py` registers the four switches' parsers and accepts a parser spread
+  over two headers. Bad markers fail it (`STRIPS=99`, `TRILINEAR=bogus`, `UBCOLOR=maybe`,
+  checked).
+- The pins are `fxubcol_pin.h` and `fxcaps_pin.h`.
+- `fork_source_support.PENDING_ICD_PIN_REF` is `origin/retro3dfx-0104`: a clone still on
+  0.1.97-0.1.100 is judged at that branch until the release moves the main tree's clone.
+
 ## 0.1.100 — `RETROGL_LIGHTSPLIT=1` (opt-in): DOOM 3's per-vertex light term cut where the chip interpolates it badly; unset is 0.1.99's draw (2026-12-19)
 
 Fork `retro3dfx-0100-lightsplit` off 0.1.99's `7018a68`: revisions 1-4 (`0f9ba30`, `b102002`,

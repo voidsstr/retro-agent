@@ -1,0 +1,162 @@
+{
+ "name": "snd1221b",
+ "why": "snd1221 (2026-12-21): stock 3.02.02 glide2x under MiniGL, demo1 640x480x16 - DirectSound 21.45, s_initsound 0 24.85, s_wavonly 1 23.2 fps; on 2026-12-05 under DirectX 6.1a the same 22 kHz DirectSound read 24.0. Quake II rejects an emulated DirectSound driver (DSCAPS_EMULDRIVER), so this is the SB16's DirectSound HAL under DirectX 7.0. Here: s_primary 1 (Quake II writes the primary buffer, DSSCL_WRITEPRIMARY - DirectSound mixes nothing) against the secondary buffer, each at 22 and 11 kHz (does the cost scale with the sample rate?). s_khz and s_primary are CVAR_ARCHIVE, so every cell sets both and the last cell puts 22 kHz / secondary back.",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x"
+ ],
+ "cells": [
+  {
+   "label": "w_sec22",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "sec22_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "pri22_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=1"
+   ]
+  },
+  {
+   "label": "sec11_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=11",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "pri11_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=11",
+    "--cvar",
+    "s_primary=1"
+   ]
+  },
+  {
+   "label": "sec22_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "pri22_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=1"
+   ]
+  },
+  {
+   "label": "sec11_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=11",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "pri11_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=11",
+    "--cvar",
+    "s_primary=1"
+   ]
+  },
+  {
+   "label": "z_restore",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  }
+ ]
+}

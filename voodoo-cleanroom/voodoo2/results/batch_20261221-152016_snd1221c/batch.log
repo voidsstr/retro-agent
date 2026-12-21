@@ -1,0 +1,13 @@
+[15:20:16] batch snd1221c on 192.168.1.243:9898 - 10 cell(s)
+[15:20:16] GAMESYNC done (titles 179/227, failed_files 0)
+[15:21:16] [1/10] w_11_8     fps 23.0   glide2x.dll=stock (SYSTEM)
+[15:22:15] [2/10] k11_8_a    fps 23.1   glide2x.dll=stock (SYSTEM)
+[15:23:14] [3/10] k22_8_a    fps 21.8   glide2x.dll=stock (SYSTEM)
+[15:24:13] [4/10] k11_16_a   fps 22.4   glide2x.dll=stock (SYSTEM)
+[15:25:13] [5/10] k22_16_a   fps 21.6   glide2x.dll=stock (SYSTEM)
+[15:26:12] [6/10] k11_8_b    fps 23.3   glide2x.dll=stock (SYSTEM)
+[15:27:11] [7/10] k22_8_b    fps 22.0   glide2x.dll=stock (SYSTEM)
+[15:28:11] [8/10] k11_16_b   fps 22.9   glide2x.dll=stock (SYSTEM)
+[15:29:10] [9/10] k22_16_b   fps 21.5   glide2x.dll=stock (SYSTEM)
+[15:30:10] [10/10] z_restore  fps 21.4   glide2x.dll=stock (SYSTEM)
+[15:30:10] summary: voodoo-cleanroom/voodoo2/results/batch_20261221-152016_snd1221c/summary.md

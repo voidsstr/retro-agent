@@ -20,8 +20,10 @@
  *   emit reads them: the switch on, packed colour, no software fallback, no
  *   lighting, no vertex program, GL_RENDER, and no DOOM 3 state - each fact
  *   alone refuses, over every combination;
- * - RETROGL_UBCOLOR is opt-in: unset and the off words are off; the on words
- *   are on; anything else is off and marked unknown (fxdm_offon).
+ * - RETROGL_UBCOLOR is on by default since ICD 0.1.104: unset and the on words
+ *   are on; the off words are off; anything else is on and marked unknown
+ *   (fxdm_onoff). Until 0.1.104 it was opt-in (fxdm_offon), and this test
+ *   asserted unset = off.
  *
  * fx_pack_ub is copied here from fxvbtmp.h; tests/python/
  * test_icd_ubcolor_source.py checks the fork still has exactly this body.
@@ -169,9 +171,9 @@ TEST(accept_only_when_nothing_else_reads) {
    CHECK_EQ_U(accepted, 1);   /* exactly one combination of 320 */
 }
 
-TEST(the_switch_is_opt_in_and_names_what_it_does_not_know) {
-   static const char *const off[] = { NULL, "", " ", "0", "off", "no", "false", "OFF", " 0 " };
-   static const char *const on[] = { "1", "on", "yes", "true", "ON", " 1 ", "\ton" };
+TEST(the_switch_is_on_by_default_and_names_what_it_does_not_know) {
+   static const char *const off[] = { "0", "off", "no", "false", "OFF", " 0 " };
+   static const char *const on[] = { NULL, "", " ", "1", "on", "yes", "true", "ON", " 1 ", "\ton" };
    static const char *const odd[] = { "2", "maybe", "01", "onn", "1x" };
    unsigned i;
    int known;
@@ -187,14 +189,14 @@ TEST(the_switch_is_opt_in_and_names_what_it_does_not_know) {
    }
    for (i = 0; i < sizeof odd / sizeof odd[0]; i++) {
       known = -1;
-      CHECK_EQ_I(fxubcol_mode(odd[i], &known), 0);
+      CHECK_EQ_I(fxubcol_mode(odd[i], &known), 1);   /* the default applies */
       CHECK_EQ_I(known, 0);
    }
 }
 
-MUNIT_MAIN("MesaFX RETROGL_UBCOLOR: colour bytes into the vertex (ICD 0.1.103 candidate, " UBCOL_FROM ")", {
+MUNIT_MAIN("MesaFX RETROGL_UBCOLOR: colour bytes into the vertex (ICD 0.1.104, on by default, " UBCOL_FROM ")", {
    RUN(the_round_trip_is_the_identity_for_every_byte);
    RUN(pack_writes_what_the_emit_writes);
    RUN(accept_only_when_nothing_else_reads);
-   RUN(the_switch_is_opt_in_and_names_what_it_does_not_know);
+   RUN(the_switch_is_on_by_default_and_names_what_it_does_not_know);
 })

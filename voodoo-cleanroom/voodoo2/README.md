@@ -404,10 +404,28 @@ cut the triangle words in the FIFO from 39,126,417 to 25,971,411 (**-33.6 %**).
 33.5 / 33.7 / 33.7, `_tc` 33.0 / 32.0 / 33.6, `_tcs` 32.6 / 32.8 / 34.5
 (`results/20261220-10*_vm-tc-time-*`). That is no gain: `_tc` trails by about 2 %, inside a noise
 band that moved stock 4 % between rounds. 86Box charges a sequential PCI write little, so the
-VM sees the extra compares (about 25 instructions a vertex) and not the bus saving. **On
-`.243` it is unmeasured.** `plans/tc1220.json` interleaves stock, plain asm, `_tc` and `_tcn`
-three times, and photographs `_tc`, `_tcn` and `_tcs` against plain asm. Until it runs, the
-default build stays plain asm.
+VM sees the extra compares (about 25 instructions a vertex) and not the bus saving.
+
+**On `.243` it is a loss of about 4 %, with the right picture** (2026-12-21,
+`results/batch_20261221-153146_tc1220`, demo1, MiniGL, three interleaved rounds, fps):
+
+| build | runs | mean | vs 3dfx's |
+|---|---|---|---|
+| 3dfx's 3.02.02 | 21.4 / 21.6 / 21.1 | 21.37 | - |
+| ours, plain asm (`12edd324`) | 21.7 / 22.0 / 21.6 | 21.77 | +1.9 % |
+| `_tc` (`5f1df6c4`) | 20.4 / 20.4 / 20.4 | 20.40 | -4.5 % |
+| `_tcn` (`24b195bb`) | 20.7 / 20.4 / 20.6 | 20.57 | -3.7 % |
+
+- The real chip's bus did not pay for the compares either. The continuation fires for about half
+  of MiniGL's triangles and cuts the FIFO's triangle words by a third (the VM's count, above), and
+  the frame still got slower. Most likely the P166's CPU, not the PCI bus, sets the pace: the
+  Pentium's write buffers absorb the FIFO writes, and the by-value compares (about 25
+  instructions a vertex) are paid on every vertex.
+- **The real setup unit draws a continued triangle correctly.** `FX_V2_SHOT` frames 150 to 800
+  of `_tc`, `_tcn` and `_tcs` match plain asm pixel for pixel. The two exceptions are the
+  console cursor's blink at frame 150 and the random blood particles at frame 800, and those
+  differ between the continuation builds too.
+- **The default build stays plain asm.** The continuation code stays in the fork, off.
 
 **The chip never culls a continued triangle, and that is required, not incidental.** With
 culling on, Glide's own header asks the setup unit to cull with strip ping-pong correction
@@ -467,7 +485,70 @@ now use them (`stage-win9x.py` `SIN_LOW`). The half-size 8-bit preset was the
 likeliest grain in SiN. Also found: SiN's 10 KB `autoexec.cfg` overflowed the
 engine's 8 KB command buffer and never ran (validator `config-too-big`).
 
-**The `voodoo2-g3` builds have not been run on `.243` yet.**
+### 2026-12-21: the first `voodoo2-g3` batch on `.243`, and what the sound costs
+
+All rows below are Quake II 3.20 demo1 at 640x480x16, with one clean boot and the arms
+interleaved. Every run ended by itself (`==== ShutdownGame ====`), so the `nextserver` fix is
+proven on the chip: no kills and no reboots between cells.
+
+**Ours against 3dfx's 3.02.02 kit** (`results/batch_20261221-143327_ab1220`, 22 kHz 16-bit):
+
+| path | 3dfx's kit | ours | |
+|---|---|---|---|
+| MiniGL + Glide 2 (`12edd324`) | 21.6 / 21.3 | 21.7 / 22.0 | +1.6 % |
+| 3dfxvgl + Glide 3 (`39d495a5`) | 14.9 / 14.9 | 14.8 / 14.8 | -0.7 % |
+| MiniGL + Glide 2, demo2 | 20.7 | 20.7 | equal |
+| MiniGL + Glide 2, sound off (`snd1221`) | 24.8 / 24.9 | 25.0 / 25.1 | +0.8 % |
+
+**The sound is the biggest cost on this CPU** (stock Glide 2 under MiniGL;
+`batch_20261221-145720_snd1221`, `-150801_snd1221b`, `-152016_snd1221c`):
+
+| sound | fps | vs off |
+|---|---|---|
+| off (`s_initsound 0`) | 24.85 | - |
+| 11 kHz, 8-bit samples (Quake II's defaults) | 23.2 | -6.6 % |
+| 11 kHz, 16-bit samples | 22.6 | -9.1 % |
+| 22 kHz, 8-bit samples | 21.9 | -11.9 % |
+| 22 kHz, 16-bit samples (as staged since 12-05) | 21.55 | -13.3 % |
+| 22 kHz 16-bit, primary buffer (`s_primary 1`) | 21.85 | -12.1 % |
+| 11 kHz 16-bit, primary buffer | 23.5 | -5.4 % |
+| waveOut (`s_wavonly 1`) at 22 kHz 16-bit | 23.2 | -6.6 % |
+
+What these numbers show:
+- **The 12-05 rows above most likely played at 11 kHz.**
+  - Quake II reads `s_khz` once, in `S_Init`, which runs before `autoexec.cfg` and the
+    `fleetres.cfg` it execs.
+  - The 12-05 runs were killed, so no `config.cfg` ever saved the new rate.
+  - `s_loadas8bit` did take effect, because sounds load at the map.
+  - So that "22 kHz 16-bit" row (24.4) was 11 kHz with 16-bit samples. Today's runs set
+    `s_khz` on the command line, before `S_Init`, and the console reads "sound sampling rate:
+    22050".
+- **3 % stays unexplained.** The 12-05 configuration exactly (11 kHz, 8-bit) reads 23.2 today
+  against 24.0 then.
+  - `.243` went from DirectX 6.1a to DirectX 7.0 around 12-15 for its Direct3D titles.
+  - Quake II refuses an emulated DirectSound driver, so this is the Sound Blaster 16's own
+    DirectSound driver.
+  - The agent went from 1.101.0 to 1.106.2. The devices are the same as on 12-05.
+- **waveOut beats DirectSound by 8 % at 22 kHz** on this DirectX 7 box. It is a launcher
+  candidate for `.243`, once someone has listened to it.
+
+**Where the frame goes on the chip** (gated `FX_V2_PROF`, demo1, 804 swaps, 120 skipped; a
+`--prof` run is not a timing):
+
+| part | MiniGL + our Glide 2 (`o2_prof`) | 3dfxvgl + our Glide 3 (`o3_prof`) |
+|---|---|---|
+| the GL layer (3dfx's) | 3dfxgl 33.8 % | 3dfxvgl 21.9 % + **33.2 % code it generates at run time** |
+| Quake II's `ref_gl` | 32.2 % | 26.6 % |
+| our Glide | 17.1 % (triangle setup 10.7 %, 16-bit texture download 2.1 %, `grTexSource` 0.8 %) | 4.8 % (texture download 1.6 %, `grTexSource` 1.5 %) |
+| `quake2.exe` | 10.3 % | 8.8 % |
+| `winmm` + `kernel32` | 6.5 % | 4.6 % |
+
+- 3dfxvgl's run-time code sits in two private allocations (bases `00b80000` and `02730000`).
+  The vintage SGL source carries the same `__GL_CODEGEN` vertex-shape generator
+  (`retro-3dfx/.../SWLIBS/OPENGL/GLIDE3X/GLCORE/VC_CACHE.C`).
+- MiniGL runs Quake II 44 % faster than 3dfxvgl here, so the ICD is not the path to tune for
+  it.
+- The largest share we do not own is the GL layer itself.
 
 ## Results in the VM (86Box, not the chip)
 
@@ -512,11 +593,13 @@ the same variable works with the stock 3.02.02 Glide.
     `demomap`, and their fallback types `quit` before any TILDE.
   - Measured in the W98BUILD VM: the log now ends `==== ShutdownGame ====` and
     `quake2.exe` exits by itself, with sound off and at 22 kHz
-    (`results/20261220-0155*`, `-0156*`). Not yet run on `.243`.
-  - Until it is: **a kill still leaves DirectSound and the CPU worse** (fps 25 →
-    16.6, then "Initializing DirectSound" hangs). So a run whose `results.json`
-    carries the kill note still needs a reboot of `.243`
-    (`scripts/fleet/safe-reboot.py`) before the next batch.
+    (`results/20261220-0155*`, `-0156*`). **Proven on `.243` on 2026-12-21**: 44
+    consecutive runs in four batches (15 + 9 + 10 + 10), every one ending by itself, with no reboot
+    between them.
+  - A kill still leaves DirectSound and the CPU worse (fps 25 → 16.6, then
+    "Initializing DirectSound" hangs). So a run whose `results.json` carries the
+    kill note still needs a reboot of `.243` (`scripts/fleet/safe-reboot.py`)
+    before the next batch.
   - Test: `tests/python/test_q2_bench_nextserver.py`.
 - **A run that changed only the GL driver drew with the PREVIOUS run's** (found
   2026-12-20). The bench quits cleanly now, so Quake II saves `config.cfg` at

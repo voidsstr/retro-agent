@@ -67,9 +67,11 @@ PENDING_MARKERS = {
 # It covers every ICD pin judged this way - fxcaps_pin.h (test_icd_caps_source.py) and
 # fxdoom3_pin.h (test_icd_doom3_source.py) - and the panel's defaults check (d). Found
 # 2026-12-19: the main tree's clone sat at 0.1.97 (972c3b9) while 0.1.99's pins landed, so
-# those three tests failed in every checkout that reads it; the 0.1.100 pins come from
-# retro3dfx-0100-lightsplit.
-PENDING_ICD_PIN_REF = "origin/retro3dfx-0100-lightsplit"
+# those three tests failed in every checkout that reads it; the 0.1.100 pins came from
+# retro3dfx-0100-lightsplit, and the 0.1.104 pins (RETROGL_UBCOLOR on by default, CULL,
+# TRILINEAR, STRIPS and UBCOLOR declared) come from retro3dfx-0104 (2026-12-21), which
+# descends from it and from the main tree's 0.1.97.
+PENDING_ICD_PIN_REF = "origin/retro3dfx-0104"
 
 
 def pending_icd_ref(root):

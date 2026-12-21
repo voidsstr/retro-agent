@@ -72,6 +72,16 @@ PARSERS = {
     "RETROGL_DOT3PAL": ("fxd3pal.h", "fxd3p_mode", WORD),
     # ICD 0.1.95: who is offered vertex buffers (tnl/t_vboguard.h)
     "RETROGL_VBO": ("../../tnl/t_vboguard.h", "tnlv_vbo_mode", r'tnlv_word\(e, "([^"]*)"\)'),
+    # ICD 0.1.104 declares the switches the 0.1.101-0.1.103 candidates added. CULL and
+    # UBCOLOR read the on/off words (fxdm_offon / fxdm_onoff); TRILINEAR reads "dither"
+    # itself and the rest through fxdm_offon; STRIPS reads 0..64 itself - 0 is off, 1 the
+    # default chain, 2.. that chain - and the on/off words through fxdm_offon
+    "RETROGL_CULL": ("fxdoom3.h", ("fxdm_on_word", "fxdm_off_word"), WORD),
+    "RETROGL_UBCOLOR": ("fxdoom3.h", ("fxdm_on_word", "fxdm_off_word"), WORD),
+    "RETROGL_TRILINEAR": (("fxtrilin.h", "fxdoom3.h"), ("fxtri_mode", "fxdm_on_word", "fxdm_off_word"),
+                          r'(?:strcmp|fxdm_word)\(e, "([^"]*)"\)'),
+    "RETROGL_STRIPS": (("fxstrip.h", "fxdoom3.h"), ("fxstrip_mode", "fxdm_on_word", "fxdm_off_word"),
+                       r'fxdm_word\(e, "([^"]*)"\)|v <= (FXSTRIP_MIN_MAX)'),
     # numbers: fxaalb_bias ("auto", "0", [-2, 0], "*") and FX_LOD_BIAS (atof)
     "RETROGL_AA_LOD_BIAS": None,
     "FX_LOD_BIAS": None,
@@ -168,12 +178,20 @@ def test_every_icd_marker_is_a_value_its_parser_reads():
                 assert -2.0 <= float(val) <= 0.0, m
             continue
         hdr, fn, rx = p
-        assert (d / hdr).is_file(), f"{m}: {hdr} (its parser's header) is not in this clone"
-        src = (d / hdr).read_text(errors="replace")
+        hdrs = (hdr,) if isinstance(hdr, str) else hdr
+        for h in hdrs:
+            assert (d / h).is_file(), f"{m}: {h} (its parser's header) is not in this clone"
+        src = "".join((d / h).read_text(errors="replace") for h in hdrs)
         body = "".join(_func_body(src, f) for f in ((fn,) if isinstance(fn, str) else fn))
-        words = set(re.findall(rx, body))
+        words = {w for g in re.findall(rx, body) for w in ((g,) if isinstance(g, str) else g) if w}
         assert words, f"{fn}: the word pattern no longer matches its body"
-        assert val in words, f"{m}: '{val}' is not a word {fn} ({hdr}) reads"
+        if var == "RETROGL_STRIPS" and "FXSTRIP_MIN_MAX" in words:
+            # fxstrip_mode reads a number up to FXSTRIP_MIN_MAX itself
+            top = int(re.search(r"#define\s+FXSTRIP_MIN_MAX\s+(\d+)", src).group(1))
+            if re.fullmatch(r"\d+", val):
+                assert int(val) <= top, f"{m}: {val} is past FXSTRIP_MIN_MAX ({top})"
+                continue
+        assert val in words, f"{m}: '{val}' is not a word {fn} ({hdrs}) reads"
     for var, kinds in seen.items():
         assert any(k == "RETROGL_DEFAULT" for k, _ in kinds), f"{var}: no default marker"
         assert any(k == "RETROGL_CAP" for k, _ in kinds), f"{var}: a default and no value"

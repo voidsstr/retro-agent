@@ -1,0 +1,18 @@
+[14:33:27] batch ab1220 on 192.168.1.243:9898 - 15 cell(s)
+[14:33:27] GAMESYNC done (titles 179/227, failed_files 0)
+[14:34:43] [1/15] w_s2       fps 21.6   glide2x.dll=stock (SYSTEM)
+[14:35:42] [2/15] s2_a       fps 21.6   glide2x.dll=stock (SYSTEM)
+[14:36:50] [3/15] o2_a       fps 21.7   glide2x.dll=12edd324
+[14:38:03] [4/15] s3_a       fps 14.9   glide3x.dll=stock (SYSTEM)
+[14:39:24] [5/15] o3_a       fps 14.8   glide3x.dll=39d495a5
+[14:40:24] [6/15] s2_b       fps 21.3   glide2x.dll=stock (SYSTEM)
+[14:41:40] [7/15] o2_b       fps 22.0   glide2x.dll=12edd324
+[14:42:53] [8/15] s3_b       fps 14.9   glide3x.dll=stock (SYSTEM)
+[14:44:14] [9/15] o3_b       fps 14.8   glide3x.dll=39d495a5
+[14:45:22] [10/15] s2_d2      fps 20.7   glide2x.dll=stock (SYSTEM)
+[14:46:29] [11/15] o2_d2      fps 20.7   glide2x.dll=12edd324
+[14:47:46] [12/15] o2_prof    fps 19.1   glide2x.dll=12edd324
+[14:49:16] [13/15] o3_prof    fps 13.3   glide3x.dll=39d495a5
+[14:50:36] [14/15] o2_shot    fps 21.2   glide2x.dll=12edd324
+[14:52:02] [15/15] o3_shot    fps 14.9   glide3x.dll=39d495a5
+[14:52:02] summary: voodoo-cleanroom/voodoo2/results/batch_20261221-143327_ab1220/summary.md
