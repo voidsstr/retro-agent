@@ -1,0 +1,154 @@
+{
+ "name": "snd1221e",
+ "why": "snd1221e (2026-12-21) = snd1221d with lines COMMAND.COM can hold: snd1221d's waveOut and sound-off cells carried three and two +set's and v2run refused them (the game line must stay within 126 characters). Quake II executes config.cfg BEFORE S_Init and s_khz/s_primary are CVAR_ARCHIVE, so each waveOut cell follows a cell that sets s_khz 22 / s_primary 0 explicitly and carries only s_wavonly 1 (not archived, read at S_Init). Our 12edd324 glide2x, MiniGL, demo1 640x480x16, MaxPhysPage=4000.",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x"
+ ],
+ "cells": [
+  {
+   "label": "w",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "ds_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "wav_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_wavonly=1"
+   ]
+  },
+  {
+   "label": "pri_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=1"
+   ]
+  },
+  {
+   "label": "off_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "ds_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "wav_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_wavonly=1"
+   ]
+  },
+  {
+   "label": "pri_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=1"
+   ]
+  },
+  {
+   "label": "off_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "z_restore",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  }
+ ]
+}

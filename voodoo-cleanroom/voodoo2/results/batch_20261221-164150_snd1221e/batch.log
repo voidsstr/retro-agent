@@ -1,0 +1,13 @@
+[16:41:50] batch snd1221e on 192.168.1.243:9898 - 10 cell(s)
+[16:41:51] GAMESYNC idle (titles 0/0, failed_files 0)
+[16:42:56] [1/10] w          fps 25.2   glide2x.dll=12edd324
+[16:44:01] [2/10] ds_a       fps 25.2   glide2x.dll=12edd324
+[16:45:06] [3/10] wav_a      fps 25.5   glide2x.dll=12edd324
+[16:46:11] [4/10] pri_a      fps 25.7   glide2x.dll=12edd324
+[16:47:08] [5/10] off_a      fps 29.3   glide2x.dll=12edd324
+[16:48:13] [6/10] ds_b       fps 25.0   glide2x.dll=12edd324
+[16:49:18] [7/10] wav_b      fps 25.6   glide2x.dll=12edd324
+[16:50:23] [8/10] pri_b      fps 25.3   glide2x.dll=12edd324
+[16:51:21] [9/10] off_b      fps 29.3   glide2x.dll=12edd324
+[16:52:26] [10/10] z_restore  fps 25.0   glide2x.dll=12edd324
+[16:52:26] summary: voodoo-cleanroom/voodoo2/results/batch_20261221-164150_snd1221e/summary.md

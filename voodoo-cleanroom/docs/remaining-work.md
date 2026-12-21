@@ -23,14 +23,35 @@ How this list was made:
   launchers equal to the library.
 - The "Quake II is 10 % slower than 12-05" question is answered: it is the sound
   configuration (below), not the drivers.
+- **094i passed its no-AA gate** (`vcr-kmd/evidence/perf_1221/glide094i/README.md`):
+  - Serious Sam TSE +6.3 %, all three pairs;
+  - RtCW 16-bit +5.7 %;
+  - Quake III 16-bit +1.1 %;
+  - DOOM 3 +1.7 %;
+  - nothing slower.
+
+  Its AA gate is queued.
+- **`.243`'s missing 64 MB of cache, found and fixed.** The 430HX caches only the first 64 MB
+  of the 128 (`CC[ECE]=0`), and Windows 98 hands out the uncached top first.
+  `MaxPhysPage=4000` is kept on the box:
+  - Quake II +6-8 %;
+  - 29.2-29.5 fps with sound off, ahead of every period P166 + Voodoo 2 number;
+  - `docs/machines/192.168.1.243-N5R5L9.md`, fleetbook #398.
+- **The Voodoo 2 sound path stays DirectSound at 22 kHz 16-bit.** On the cached box the
+  primary buffer and waveOut gain only 2 %. waveOut's earlier 8 % lead was the memory lottery.
+- **Serious Sam TSE's "DGv 104" is not a target we can reach by the driver.** Its card ran at
+  183 MHz under Wicked3D, and TSE's own engine time would cap this CPU near 108 fps even with
+  a free driver. The fair rows are RG 50.8 (1.4 GHz) and 3DC ~63 (scaled to 2 GHz). 094i
+  reads 52.1.
 
 ## Running
 
 | what | where | evidence |
 |---|---|---|
-| 094i gate, no AA, 62 cells, then AA cfg 7/6/8 (`run_gate_aa.sh`) | `.124` | `vcr-kmd/evidence/perf_1221/glide094i/` |
-| Voodoo 2 sound A/B (`snd1221c`: 8-bit samples, the 12-05 configuration) | `.243` | `voodoo2/results/batch_20261221-*` |
-| optimization research (8 researchers, then a ranking) | host | workflow `wedffjrc4` |
+| ICD 0.1.104 gate, then 094i's AA gate (cfg 7/6/8) | `.124` | `vcr-kmd/evidence/perf_1221/chain_1221.sh` |
+| then ICD 0.1.105 texround gate, then the cfg 7 overlay-filter / LOD-dither round | `.124` | `vcr-kmd/evidence/perf_1221/after_chain.sh` |
+| the four 3dfx MiniGL builds in Quake II (`mgl1221`) | `.243` | `voodoo2/plans/mgl1221.json` |
+| three V5 code candidates: Glide copy plan, DOT3 palette in SSE, exact strips | host | workflow `wsd8j1j8t` |
 
 ## Waiting on you
 

@@ -1,0 +1,9 @@
+[
+ ["d3_warm", "doom3:allours", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1"]],
+ ["d3_stk", "doom3:allours", "640x480", 32,
+  ["--max-run", "1800", "--cvar", "image_useNormalCompression=1",
+   "--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_d3_stk.txt",
+   "--env", "RETROGL_PROF_STACK=1",
+   "--env", "RETROGL_PROF_FRAME=1000"]],
+ ["d3_t", "doom3:allours", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1"]]
+]

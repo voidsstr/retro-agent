@@ -1,0 +1,212 @@
+start 14:29:04
+held 192.168.1.124 until 2026-12-21 19:29:05
+[14:37:38]   [1/62] tse_warm       serioussam2:opengl-speed 1024x768x32  48.4 fps
+[14:41:20]   [2/62] tse_a1         serioussam2:opengl-speed 1024x768x32  48.6 fps
+[14:44:57]   [3/62] tse_b1         serioussam2:opengl-speed+ours 1024x768x32  51.4 fps
+[14:48:34]   [4/62] tse_a2         serioussam2:opengl-speed 1024x768x32  48.7 fps
+[14:52:21]   [5/62] tse_b2         serioussam2:opengl-speed+ours 1024x768x32  52.3 fps
+[14:55:58]   [6/62] tse_a3         serioussam2:opengl-speed 1024x768x32  49.7 fps
+[14:59:33]   [7/62] tse_b3         serioussam2:opengl-speed+ours 1024x768x32  52.5 fps
+[15:00:21]   [8/62] rt16_warm      rtcw:retrogl    1024x768x16  96.0 fps
+[15:01:11]   [9/62] rt16_a1        rtcw:retrogl    1024x768x16  97.6 fps
+[15:01:58]   [10/62] rt16_b1        rtcw:allours    1024x768x16  103.9 fps
+[15:02:43]   [11/62] rt16_a2        rtcw:retrogl    1024x768x16  90.1 fps
+[15:03:30]   [12/62] rt16_b2        rtcw:allours    1024x768x16  103.1 fps
+[15:04:17]   [13/62] rt16_a3        rtcw:retrogl    1024x768x16  99.5 fps
+[15:05:15]   [14/62] rt16_b3        rtcw:allours    1024x768x16  96.6 fps
+[15:05:59]   [15/62] q3_16_warm     quake3:retrogl  1024x768x16  153.0 fps
+[15:06:34]   [16/62] q3_16_a1       quake3:retrogl  1024x768x16  153.2 fps
+[15:07:09]   [17/62] q3_16_b1       quake3:allours  1024x768x16  154.9 fps
+[15:07:43]   [18/62] q3_16_a2       quake3:retrogl  1024x768x16  153.0 fps
+[15:08:18]   [19/62] q3_16_b2       quake3:allours  1024x768x16  154.7 fps
+[15:08:53]   [20/62] q3_16_a3       quake3:retrogl  1024x768x16  153.4 fps
+[15:09:28]   [21/62] q3_16_b3       quake3:allours  1024x768x16  154.9 fps
+[15:10:04]   [22/62] q3_32_warm     quake3:retrogl  1024x768x32  121.7 fps
+[15:10:39]   [23/62] q3_32_a1       quake3:retrogl  1024x768x32  122.1 fps
+[15:11:14]   [24/62] q3_32_b1       quake3:allours  1024x768x32  122.3 fps
+[15:11:49]   [25/62] q3_32_a2       quake3:retrogl  1024x768x32  122.0 fps
+[15:12:25]   [26/62] q3_32_b2       quake3:allours  1024x768x32  122.2 fps
+[15:13:00]   [27/62] q3_32_a3       quake3:retrogl  1024x768x32  122.0 fps
+[15:13:36]   [28/62] q3_32_b3       quake3:allours  1024x768x32  122.3 fps
+[15:14:37]   [29/62] cs_warm        cs16            1024x768x32  50.4 fps
+[15:15:25]   [30/62] cs_a1          cs16            1024x768x32  78.0 fps
+[15:16:13]   [31/62] cs_b1          cs16:allours    1024x768x32  87.4 fps
+[15:16:54]   [32/62] cs_a2          cs16            1024x768x32  101.8 fps
+[15:17:35]   [33/62] cs_b2          cs16:allours    1024x768x32  113.7 fps
+[15:18:16]   [34/62] cs_a3          cs16            1024x768x32  118.2 fps
+[15:18:58]   [35/62] cs_b3          cs16:allours    1024x768x32  116.9 fps
+[15:21:45]   [36/62] ut_warm        ut99:glide      1024x768x16  65.8 fps
+[15:24:33]   [37/62] ut_a1          ut99:glide      1024x768x16  65.8 fps
+[15:27:19]   [38/62] ut_b1          ut99:glide+ours 1024x768x16  66.0 fps
+[15:30:06]   [39/62] ut_a2          ut99:glide      1024x768x16  65.2 fps
+[15:32:52]   [40/62] ut_b2          ut99:glide+ours 1024x768x16  65.3 fps
+[15:35:38]   [41/62] ut_a3          ut99:glide      1024x768x16  65.2 fps
+[15:38:25]   [42/62] ut_b3          ut99:glide+ours 1024x768x16  64.8 fps
+[15:39:00]   [43/62] q2_warm        quake2:retrogl  1024x768x32  170.3 fps
+[15:39:29]   [44/62] q2_a1          quake2:retrogl  1024x768x32  173.3 fps
+[15:39:58]   [45/62] q2_b1          quake2:allours  1024x768x32  173.2 fps
+[15:40:26]   [46/62] q2_a2          quake2:retrogl  1024x768x32  173.2 fps
+[15:40:55]   [47/62] q2_b2          quake2:allours  1024x768x32  173.0 fps
+[15:44:13]   [48/62] ug_warm        unrealgold:glide 1024x768x16  180.3 fps
+[15:47:11]   [49/62] ug_a1          unrealgold:glide 1024x768x16  180.6 fps
+[15:50:09]   [50/62] ug_b1          unrealgold:glide+ours 1024x768x16  179.9 fps
+[15:53:07]   [51/62] ug_a2          unrealgold:glide 1024x768x16  180.3 fps
+[15:56:06]   [52/62] ug_b2          unrealgold:glide+ours 1024x768x16  180.3 fps
+[16:01:45]   [53/62] dx_warm        deusex:glide    1024x768x16  133.1 fps
+[16:07:24]   [54/62] dx_a1          deusex:glide    1024x768x16  134.4 fps
+[16:13:04]   [55/62] dx_b1          deusex:glide+ours 1024x768x16  148.9 fps
+[16:18:43]   [56/62] dx_a2          deusex:glide    1024x768x16  131.6 fps
+[16:24:23]   [57/62] dx_b2          deusex:glide+ours 1024x768x16  130.9 fps
+[16:29:04]   [58/62] d3_warm        doom3:retrogl   640x480x32  12.1 fps
+[16:33:49]   [59/62] d3_a1          doom3:retrogl   640x480x32  12.1 fps
+[16:38:31]   [60/62] d3_b1          doom3:allours   640x480x32  12.3 fps
+[16:43:25]   [61/62] d3_a2          doom3:retrogl   640x480x32  12.1 fps
+[16:48:14]   [62/62] d3_b2          doom3:allours   640x480x32  12.3 fps
+round/cs_a1/cs16_1024x768_32_cfg5.log:  | 77.971 fps
+round/cs_a1.log: glide3x.dll md5 d2c099dcec69 | 77.971 fps
+round/cs_a2/cs16_1024x768_32_cfg5.log:  | 101.798 fps
+round/cs_a2.log: glide3x.dll md5 d2c099dcec69 | 101.798 fps
+round/cs_a3/cs16_1024x768_32_cfg5.log:  | 118.165 fps
+round/cs_a3.log: glide3x.dll md5 d2c099dcec69 | 118.165 fps
+round/cs_b1/cs16-allours_1024x768_32_cfg5.log:  | 87.380 fps
+round/cs_b1.log: glide3x.dll md5 877684c2b8fd | 87.38 fps
+round/cs_b2/cs16-allours_1024x768_32_cfg5.log:  | 113.729 fps
+round/cs_b2.log: glide3x.dll md5 877684c2b8fd | 113.729 fps
+round/cs_b3/cs16-allours_1024x768_32_cfg5.log:  | 116.881 fps
+round/cs_b3.log: glide3x.dll md5 877684c2b8fd | 116.881 fps
+round/cs_warm/cs16_1024x768_32_cfg5.log:  | 50.367 fps
+round/cs_warm.log: glide3x.dll md5 d2c099dcec69 | 50.367 fps
+round/d3_a1/doom3-retrogl_640x480_32_cfg5.log:  | 12.1 fps
+round/d3_a1.log: glide3x.dll md5 d2c099dcec69 | 12.1 fps
+round/d3_a2/doom3-retrogl_640x480_32_cfg5.log:  | 12.1 fps
+round/d3_a2.log: glide3x.dll md5 d2c099dcec69 | 12.1 fps
+round/d3_b1/doom3-allours_640x480_32_cfg5.log:  | 12.3 fps
+round/d3_b1.log: glide3x.dll md5 877684c2b8fd | 12.3 fps
+round/d3_b2/doom3-allours_640x480_32_cfg5.log:  | 12.3 fps
+round/d3_b2.log: glide3x.dll md5 877684c2b8fd | 12.3 fps
+round/d3_warm/doom3-retrogl_640x480_32_cfg5.log:  | 12.1 fps
+round/d3_warm.log: glide3x.dll md5 d2c099dcec69 | 12.1 fps
+round/dx_a1/deusex-glide_1024x768_16_cfg5.log:  | Avg 134.38 fps
+round/dx_a1.log: glide3x.dll md5 d2c099dcec69 | 134.38 fps
+round/dx_a2/deusex-glide_1024x768_16_cfg5.log:  | Avg 131.57 fps
+round/dx_a2.log: glide3x.dll md5 d2c099dcec69 | 131.57 fps
+round/dx_b1/deusex-glide+ours_1024x768_16_cfg5.log:  | Avg 148.94 fps
+round/dx_b1.log: glide3x.dll md5 877684c2b8fd | 148.94 fps
+round/dx_b2/deusex-glide+ours_1024x768_16_cfg5.log:  | Avg 130.88 fps
+round/dx_b2.log: glide3x.dll md5 877684c2b8fd | 130.88 fps
+round/dx_warm/deusex-glide_1024x768_16_cfg5.log:  | Avg 133.11 fps
+round/dx_warm.log: glide3x.dll md5 d2c099dcec69 | 133.11 fps
+round/q2_a1.log: glide3x.dll md5 d2c099dcec69 | 173.3 fps
+round/q2_a1/quake2-retrogl_1024x768_32_cfg5.log:  | 688 frames, 4.0 seconds: 173.3 fps
+round/q2_a2.log: glide3x.dll md5 d2c099dcec69 | 173.2 fps
+round/q2_a2/quake2-retrogl_1024x768_32_cfg5.log:  | 688 frames, 4.0 seconds: 173.2 fps
+round/q2_b1.log: glide3x.dll md5 877684c2b8fd | 173.2 fps
+round/q2_b1/quake2-allours_1024x768_32_cfg5.log:  | 688 frames, 4.0 seconds: 173.2 fps
+round/q2_b2.log: glide3x.dll md5 877684c2b8fd | 173.0 fps
+round/q2_b2/quake2-allours_1024x768_32_cfg5.log:  | 688 frames, 4.0 seconds: 173.0 fps
+round/q2_warm.log: glide3x.dll md5 d2c099dcec69 | 170.3 fps
+round/q2_warm/quake2-retrogl_1024x768_32_cfg5.log:  | 688 frames, 4.0 seconds: 170.3 fps
+round/q3_16_a1.log: glide3x.dll md5 d2c099dcec69 | 153.2 fps
+round/q3_16_a1/quake3-retrogl_1024x768_16_cfg5.log:  | 1260 frames, 8.2 seconds: 153.2 fps
+round/q3_16_a2.log: glide3x.dll md5 d2c099dcec69 | 153.0 fps
+round/q3_16_a2/quake3-retrogl_1024x768_16_cfg5.log:  | 1260 frames, 8.2 seconds: 153.0 fps
+round/q3_16_a3.log: glide3x.dll md5 d2c099dcec69 | 153.4 fps
+round/q3_16_a3/quake3-retrogl_1024x768_16_cfg5.log:  | 1260 frames, 8.2 seconds: 153.4 fps
+round/q3_16_b1.log: glide3x.dll md5 877684c2b8fd | 154.9 fps
+round/q3_16_b1/quake3-allours_1024x768_16_cfg5.log:  | 1260 frames, 8.1 seconds: 154.9 fps
+round/q3_16_b2.log: glide3x.dll md5 877684c2b8fd | 154.7 fps
+round/q3_16_b2/quake3-allours_1024x768_16_cfg5.log:  | 1260 frames, 8.1 seconds: 154.7 fps
+round/q3_16_b3.log: glide3x.dll md5 877684c2b8fd | 154.9 fps
+round/q3_16_b3/quake3-allours_1024x768_16_cfg5.log:  | 1260 frames, 8.1 seconds: 154.9 fps
+round/q3_16_warm.log: glide3x.dll md5 d2c099dcec69 | 153.0 fps
+round/q3_16_warm/quake3-retrogl_1024x768_16_cfg5.log:  | 1260 frames, 8.2 seconds: 153.0 fps
+round/q3_32_a1.log: glide3x.dll md5 d2c099dcec69 | 122.1 fps
+round/q3_32_a1/quake3-retrogl_1024x768_32_cfg5.log:  | 1260 frames, 10.3 seconds: 122.1 fps
+round/q3_32_a2.log: glide3x.dll md5 d2c099dcec69 | 122.0 fps
+round/q3_32_a2/quake3-retrogl_1024x768_32_cfg5.log:  | 1260 frames, 10.3 seconds: 122.0 fps
+round/q3_32_a3.log: glide3x.dll md5 d2c099dcec69 | 122.0 fps
+round/q3_32_a3/quake3-retrogl_1024x768_32_cfg5.log:  | 1260 frames, 10.3 seconds: 122.0 fps
+round/q3_32_b1.log: glide3x.dll md5 877684c2b8fd | 122.3 fps
+round/q3_32_b1/quake3-allours_1024x768_32_cfg5.log:  | 1260 frames, 10.3 seconds: 122.3 fps
+round/q3_32_b2.log: glide3x.dll md5 877684c2b8fd | 122.2 fps
+round/q3_32_b2/quake3-allours_1024x768_32_cfg5.log:  | 1260 frames, 10.3 seconds: 122.2 fps
+round/q3_32_b3.log: glide3x.dll md5 877684c2b8fd | 122.3 fps
+round/q3_32_b3/quake3-allours_1024x768_32_cfg5.log:  | 1260 frames, 10.3 seconds: 122.3 fps
+round/q3_32_warm.log: glide3x.dll md5 d2c099dcec69 | 121.7 fps
+round/q3_32_warm/quake3-retrogl_1024x768_32_cfg5.log:  | 1260 frames, 10.4 seconds: 121.7 fps
+round/rt16_a1.log: glide3x.dll md5 d2c099dcec69 | 97.6 fps
+round/rt16_a1/rtcw-retrogl_1024x768_16_cfg5.log:  | 421 frames, 4.3 seconds: 97.6 fps
+round/rt16_a2.log: glide3x.dll md5 d2c099dcec69 | 90.1 fps
+round/rt16_a2/rtcw-retrogl_1024x768_16_cfg5.log:  | 421 frames, 4.7 seconds: 90.1 fps
+round/rt16_a3.log: glide3x.dll md5 d2c099dcec69 | 99.5 fps
+round/rt16_a3/rtcw-retrogl_1024x768_16_cfg5.log:  | 421 frames, 4.2 seconds: 99.5 fps
+round/rt16_b1.log: glide3x.dll md5 877684c2b8fd | 103.9 fps
+round/rt16_b1/rtcw-allours_1024x768_16_cfg5.log:  | 421 frames, 4.1 seconds: 103.9 fps
+round/rt16_b2.log: glide3x.dll md5 877684c2b8fd | 103.1 fps
+round/rt16_b2/rtcw-allours_1024x768_16_cfg5.log:  | 421 frames, 4.1 seconds: 103.1 fps
+round/rt16_b3.log: glide3x.dll md5 877684c2b8fd | 96.6 fps
+round/rt16_b3/rtcw-allours_1024x768_16_cfg5.log:  | 421 frames, 4.4 seconds: 96.6 fps
+round/rt16_warm.log: glide3x.dll md5 d2c099dcec69 | 96.0 fps
+round/rt16_warm/rtcw-retrogl_1024x768_16_cfg5.log:  | 421 frames, 4.4 seconds: 96.0 fps
+round/tse_a1.log: glide3x.dll md5 d2c099dcec69 | 48.6 fps
+round/tse_a1/serioussam2-opengl-speed_1024x768_32_cfg5.log:  | 
+round/tse_a2.log: glide3x.dll md5 d2c099dcec69 | 48.7 fps
+round/tse_a2/serioussam2-opengl-speed_1024x768_32_cfg5.log:  | 
+round/tse_a3.log: glide3x.dll md5 d2c099dcec69 | 49.7 fps
+round/tse_a3/serioussam2-opengl-speed_1024x768_32_cfg5.log:  | 
+round/tse_b1.log: glide3x.dll md5  | 51.4 fps
+round/tse_b1/serioussam2-opengl-speed+ours_1024x768_32_cfg5.log:  | 
+round/tse_b2.log: glide3x.dll md5  | 52.3 fps
+round/tse_b2/serioussam2-opengl-speed+ours_1024x768_32_cfg5.log:  | 
+round/tse_b3.log: glide3x.dll md5  | 52.5 fps
+round/tse_b3/serioussam2-opengl-speed+ours_1024x768_32_cfg5.log:  | 
+round/tse_warm.log: glide3x.dll md5 d2c099dcec69 | 48.4 fps
+round/tse_warm/serioussam2-opengl-speed_1024x768_32_cfg5.log:  | 
+round/ug_a1.log: glide3x.dll md5 d2c099dcec69 | 180.59 fps
+round/ug_a1/unrealgold-glide_1024x768_16_cfg5.log:  | 
+round/ug_a2.log: glide3x.dll md5 d2c099dcec69 | 180.3 fps
+round/ug_a2/unrealgold-glide_1024x768_16_cfg5.log:  | 
+round/ug_b1.log: glide3x.dll md5 877684c2b8fd | 179.95 fps
+round/ug_b1/unrealgold-glide+ours_1024x768_16_cfg5.log:  | 
+round/ug_b2.log: glide3x.dll md5 877684c2b8fd | 180.34 fps
+round/ug_b2/unrealgold-glide+ours_1024x768_16_cfg5.log:  | 
+round/ug_warm.log: glide3x.dll md5 d2c099dcec69 | 180.33 fps
+round/ug_warm/unrealgold-glide_1024x768_16_cfg5.log:  | 
+round/ut_a1.log: glide3x.dll md5 d2c099dcec69 | 65.82 fps
+round/ut_a1/ut99-glide_1024x768_16_cfg5.log:  | Avg 65.82 fps
+round/ut_a2.log: glide3x.dll md5 d2c099dcec69 | 65.16 fps
+round/ut_a2/ut99-glide_1024x768_16_cfg5.log:  | Avg 65.16 fps
+round/ut_a3.log: glide3x.dll md5 d2c099dcec69 | 65.24 fps
+round/ut_a3/ut99-glide_1024x768_16_cfg5.log:  | Avg 65.24 fps
+round/ut_b1.log: glide3x.dll md5 877684c2b8fd | 65.99 fps
+round/ut_b1/ut99-glide+ours_1024x768_16_cfg5.log:  | Avg 65.99 fps
+round/ut_b2.log: glide3x.dll md5 877684c2b8fd | 65.34 fps
+round/ut_b2/ut99-glide+ours_1024x768_16_cfg5.log:  | Avg 65.34 fps
+round/ut_b3.log: glide3x.dll md5 877684c2b8fd | 64.8 fps
+round/ut_b3/ut99-glide+ours_1024x768_16_cfg5.log:  | Avg 64.80 fps
+round/ut_warm.log: glide3x.dll md5 d2c099dcec69 | 65.82 fps
+round/ut_warm/ut99-glide_1024x768_16_cfg5.log:  | Avg 65.82 fps
+system ICD before: aa5b20e20f4d8e4e973c2073b158aa31
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+done 16:48:27
+released

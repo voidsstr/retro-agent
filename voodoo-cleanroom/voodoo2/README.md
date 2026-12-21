@@ -550,6 +550,50 @@ What these numbers show:
   it.
 - The largest share we do not own is the GL layer itself.
 
+### 2026-12-21 (later): the L2 caches only 64 MB of the 128, and `MaxPhysPage=4000` fixes it
+
+**Every row above was taken with Windows handing Quake II memory the L2 does not cache.**
+
+- **The cause.** The Deskpro 2000's 430HX reads `CC[ECE]=0`, so its 256 KB L2 covers only the
+  first 64 MB, and Windows 98 hands a fresh allocation the top of memory first.
+- **The fix.** `MaxPhysPage=4000` in `SYSTEM.INI` `[386Enh]` keeps Windows inside the cached
+  64 MB. Measured with `scripts/fleet/win9x/memlat9x`; detail and revert in
+  `docs/machines/192.168.1.243-N5R5L9.md`. The box keeps it.
+- **The runs.** Each arm had its own clean boot (`results/batch_20261221-160952_mpp1221a`,
+  `-162224_mpp1221b`). Quake II demo1, 640x480x16, MiniGL:
+
+| Glide | sound | 128 MB (as found) | 64 MB, all cached | |
+|---|---|---|---|---|
+| 3dfx's 3.02.02 kit | off | 27.8 / 27.4 | 29.3 / 29.1 | +5.8 % |
+| ours `12edd324` | off | 27.7 / 27.3 | 29.4 / 29.5 | +7.1 % |
+| 3dfx's 3.02.02 kit | 22 kHz 16-bit, DirectSound | 23.7 / 22.8 | 25.1 / 25.3 | +8.4 % |
+| ours `12edd324` | 22 kHz 16-bit, DirectSound | 23.5 / 23.3 | 25.0 / 25.2 | +7.3 % |
+
+- **Sound off, 29.3-29.5 fps beats every period P166 + Voodoo 2 Quake II demo1 number we
+  have:** 26.7 and 25.8, both with sound off or in dispute.
+- **The 128 MB column is not one number.** The same cells read 24.85 sound off earlier the
+  same afternoon, depending on how much of Quake II's memory landed above 64 MB. This is the
+  "3 % unexplained" above, and more.
+
+**The sound paths, measured again on the cached box** (`batch_20261221-164150_snd1221e`;
+`-163410_snd1221d` lost its waveOut and sound-off cells to a game line too long for
+COMMAND.COM). Our Glide 2, 22 kHz 16-bit:
+
+| sound path | runs | mean | vs DirectSound |
+|---|---|---|---|
+| DirectSound, secondary buffer (Quake II's default; staged) | 25.2, 25.0 (+ 24.9, 25.1 in snd1221d) | 25.05 | - |
+| DirectSound, primary buffer (`s_primary 1`) | 25.7, 25.3 (+ 25.6, 25.7) | 25.6 | +2.1 % |
+| waveOut (`s_wavonly 1`) | 25.5, 25.6 | 25.55 | +2.0 % |
+| off (`s_initsound 0`) | 29.3, 29.3 | 29.3 | +17 % |
+
+- **The 8 % waveOut lead was the memory lottery, not waveOut.** On the cached box the three
+  sound paths sit within about 2 %.
+- **What sound costs.** 22 kHz 16-bit costs 14 % of the frame, and that is the game's own
+  mixer.
+- **The launchers keep DirectSound at 22 kHz 16-bit.** 11 kHz 8-bit was the crackle on
+  12-05. `s_primary` and `s_wavonly` trade latency and glitch risk for 2 %, which is not worth
+  changing what players hear without someone listening to it first.
+
 ## Results in the VM (86Box, not the chip)
 
 Quake II 3.20 demo1, 640x480x16. Each row is one VM boot; VM fps is an
