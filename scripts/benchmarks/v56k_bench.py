@@ -1876,9 +1876,18 @@ class Unreal1:
 
     def __init__(self, tid, name, root, exe, ini, logname, mapname, api="glide",
                  seconds=60):
-        self.tid = f"{tid}:{api}"
+        # "<api>+ours" (e.g. glide+ours, 2026-12-21): the pinned h5 Glide (V56K_CLEANROOM_GLIDE)
+        # staged in System\ beside the exe. GlideDrv loads system32's glide2x.dll (g2on3 on .124),
+        # whose glide3x.dll import resolves from the exe's folder first - so this one file puts a
+        # candidate Glide 3 under a UE1 title with nothing in system32 changed. Every other lane
+        # deletes a stray System\glide3x.dll (_stage_glide).
+        ours = str(api).endswith("+ours")
+        api = str(api)[:-len("+ours")] if ours else api
+        self.tid = f"{tid}:{api}{'+ours' if ours else ''}"
         self.name = name
         self.api = api
+        self.local_glide = ours
+        self.local_glide_dir = rf"{root}\System"
         self.engine = f"{exe} ({self.api_devices[api].split('.')[0]})"
         self.proc = exe
         self.root = root
@@ -1892,6 +1901,16 @@ class Unreal1:
 
     def supports(self, w, h, depth):
         return None
+
+    async def _stage_glide(self, box):
+        """Our pinned Glide in System\\ for a +ours lane; on every other lane a stray
+        copy is deleted, so a candidate never outlives its rows (unstage_local_glide)."""
+        return await _stage_local_glide(box, self.local_glide_dir, self.local_glide)
+
+    async def identify(self, box):
+        """The runner's once-per-title probe: stage before the sidecar hashes the
+        title's drivers, so a +ours row names the Glide it ran (title_driver_paths)."""
+        await self._stage_glide(box)
 
     async def _patch_ini(self, box, w, h, depth):
         raw = await box.download(self.ini)
@@ -2007,6 +2026,7 @@ class Unreal1:
             f"{sec}:{k}={'(absent)' if v is None else v}" for sec, kv in orig.items() for k, v in kv.items())
 
     async def prepare(self, box, w, h, depth, env):
+        await self._stage_glide(box)
         await self._patch_ini(box, w, h, depth)
         await box.upload(self.bat, self.launch_bat(env))
         await box.exec_(f'cmd /c del /f /q "{self.log}"')
@@ -2363,7 +2383,7 @@ class UnrealGoldFlyby(_KeptFiles, Unreal1):
         super().__init__("unrealgold", "Unreal Gold", r"C:\Games\UnrealGold", "Unreal.exe",
                          "Unreal.ini", "Unreal.log", "Unreal.unr", api=api)
         self.cycles = int(cycles or self.CYCLES)
-        self.engine = (f"Unreal.exe 226 ({self.api_devices[api].split('.')[0]}, "
+        self.engine = (f"Unreal.exe 226 ({self.api_devices[self.api].split('.')[0]}, "
                        f"castle flyby timedemo x{self.cycles})")
         self.exec_path = rf"{self.root}\System\{self.EXEC_FILE}"
         self.kept_cfgs = (self.exec_path,)       # the bench's own file: removed after the run
@@ -2379,6 +2399,7 @@ class UnrealGoldFlyby(_KeptFiles, Unreal1):
         return "\r\n".join(lines) + "\r\n"
 
     async def prepare(self, box, w, h, depth, env):
+        await self._stage_glide(box)
         await self.keep_configs(box)
         await self._patch_ini(box, w, h, depth)
         await box.upload(self.exec_path, f"timedemo 1 0 {self.cycles}\r\n".encode("ascii"))
@@ -2462,7 +2483,7 @@ class DeusExIntro(_KeptFiles, Unreal1):
     def __init__(self, api="glide"):
         super().__init__("deusex", "Deus Ex", r"C:\Games\DeusEx", "DeusEx.exe",
                          "DeusEx.ini", "DeusEx.log", "DX.dx", api=api)
-        self.engine = f"DeusEx.exe 1.112fm ({self.api_devices[api].split('.')[0]}, 00_Intro timedemo)"
+        self.engine = f"DeusEx.exe 1.112fm ({self.api_devices[self.api].split('.')[0]}, 00_Intro timedemo)"
         self.exec_path = rf"{self.root}\System\{self.EXEC_FILE}"
         self.user_ini = rf"{self.root}\System\User.ini"
         # User.ini carries the run's F10=Exit; the exec file is the bench's own. Both are put back
@@ -2479,6 +2500,7 @@ class DeusExIntro(_KeptFiles, Unreal1):
         return "\r\n".join(lines) + "\r\n"
 
     async def prepare(self, box, w, h, depth, env):
+        await self._stage_glide(box)
         await self.keep_configs(box)
         await self._patch_ini(box, w, h, depth)
         raw = await self._read(box, self.user_ini)
@@ -2606,7 +2628,7 @@ class UT99Bench(Unreal1):
         super().__init__("ut99", "Unreal Tournament 436", r"C:\Games\UnrealTournament436",
                          "UnrealTournament.exe", "UnrealTournament.ini", "bench.log",
                          "DM-Gothic", api=api)
-        self.engine = f"UnrealTournament.exe 436 ({self.api_devices[api].split('.')[0]}, UTbench.dem)"
+        self.engine = f"UnrealTournament.exe 436 ({self.api_devices[self.api].split('.')[0]}, UTbench.dem)"
         self.user_ini = rf"{self.root}\System\User.ini"
         self.demo_path = rf"{self.root}\System\{self.demo}"
 
@@ -2651,6 +2673,7 @@ class UT99Bench(Unreal1):
         return {n for n in names if re.fullmatch(r"(?i)shot\d+\.bmp", n)}
 
     async def prepare(self, box, w, h, depth, env):
+        await self._stage_glide(box)
         await self._patch_ini(box, w, h, depth)
         await self._ensure_binds(box)
         await self._stage_demo(box)
@@ -3009,8 +3032,16 @@ class CS16:
     # playing", after which a quiet log means rendering, not a hang.
     up_re = r"(?i)playing demo|demo from|timedemo|de_dust|GL_RENDERER"
 
-    def __init__(self, root=r"C:\Games\CounterStrike16"):
+    def __init__(self, root=r"C:\Games\CounterStrike16", local_glide=False):
         self.root = root
+        # cs16:allours (2026-12-21): the pinned h5 Glide (V56K_CLEANROOM_GLIDE) beside hl.exe. The
+        # registered ICD (system32) imports glide3x.dll, and that import resolves from the exe's
+        # folder first - so the candidate draws with nothing in system32 changed. The plain lane
+        # deletes a stray copy.
+        self.local_glide = local_glide
+        self.local_glide_dir = root
+        if local_glide:
+            self.tid = "cs16:allours"
         self.log = rf"{root}\qconsole.log"
         self.bat = rf"{root}\V56KBENCH.BAT"
         self.recbat = rf"{root}\V56KREC.BAT"
@@ -3105,6 +3136,7 @@ class CS16:
     async def identify(self, box):
         """Which OpenGL driver will hl.exe load? A game-local opengl32.dll wins
         over the registered ICD; label by what is really there."""
+        await _stage_local_glide(box, self.local_glide_dir, self.local_glide)
         if getattr(self, "_identified", False):
             return
         self._identified = True
@@ -3642,7 +3674,7 @@ def run_stem(tid, res, depth, cfg):
 
 
 TITLES = {
-    "cs16": lambda api=None: CS16(),
+    "cs16": lambda api=None: CS16(local_glide=(api == "allours")),
     # doom3:allours (2026-12-20): stock DOOM3.exe on our system ICD with the pinned h5 Glide beside
     # it (V56K_CLEANROOM_GLIDE) - a Glide A/B on the exe the ICD rounds measure. Before this,
     # "doom3:allours" fell through to Doom3(), AmigaMerlin's lane, with no word said.

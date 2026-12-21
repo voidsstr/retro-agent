@@ -3977,3 +3977,37 @@ def test_ue1_key_binds_keep_a_utf16_user_ini_utf16(bench):
         assert f"F9=timedemo 1|demoplay {t.demo}\r\n" in text and "F10=Exit\r\n" in text
         assert bench.cfgtext.mixed(text, codec) is None
         assert text.replace("\r\n", "").count("\n") == 0
+
+
+def test_cs16_and_the_ue1_titles_have_a_lane_that_stages_our_glide_beside_the_exe(bench):
+    """2026-12-21: CS 1.6 (registered ICD -> glide3x.dll) and the UE1 Glide titles (system32
+    glide2x.dll = g2on3 -> glide3x.dll) had no lane that put a candidate h5 Glide under them, so a
+    Glide gate could only reach them by swapping system32. The import resolves from the exe's own
+    folder first, so `cs16:allours` stages it beside hl.exe and `<ue1>:<api>+ours` in System\\."""
+    cs = bench.TITLES["cs16"]("allours")
+    assert cs.local_glide and cs.tid == "cs16:allours"
+    assert bench.title_driver_paths(cs)[1] == rf"{cs.root}\glide3x.dll"
+    plain = bench.TITLES["cs16"]()
+    assert not plain.local_glide and plain.tid == "cs16"
+    assert bench.title_driver_paths(plain)[1] == bench.VERSION_FILES["glide3x"]
+    for key in ("ut99", "unrealgold", "deusex"):
+        ours = bench.TITLES[key]("glide+ours")
+        assert ours.local_glide, key
+        assert ours.api == "glide", key                   # the render device is still GlideDrv
+        assert ours.tid.endswith(":glide+ours"), (key, ours.tid)
+        assert "GlideDrv" in ours.engine, key
+        assert bench.title_driver_paths(ours)[1] == rf"{ours.root}\System\glide3x.dll", key
+        stock = bench.TITLES[key]("glide")
+        assert not stock.local_glide and stock.tid.endswith(":glide"), key
+        assert bench.title_driver_paths(stock)[1] == bench.VERSION_FILES["glide3x"], key
+
+
+def test_every_ue1_and_cs16_prepare_stages_or_clears_the_local_glide(bench):
+    """A lane that stages a game-local Glide must also be the thing that removes a stray one: every
+    prepare() of these titles starts by staging (want=True) or deleting (want=False) System\\glide3x.dll
+    (CS 1.6: beside hl.exe) - the same rule the id Tech titles follow."""
+    import inspect
+    for cls in (bench.Unreal1, bench.UnrealGoldFlyby, bench.DeusExIntro, bench.UT99Bench):
+        src = inspect.getsource(cls.prepare)
+        assert "_stage_glide(box)" in src, cls.__name__
+    assert "_stage_local_glide(box, self.local_glide_dir, self.local_glide)" in inspect.getsource(bench.CS16.identify)

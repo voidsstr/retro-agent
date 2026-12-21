@@ -28,9 +28,37 @@ def src(rel):
 
 def test_h1_tls_accessor_uses_tlsgetvalue_not_fs_asm():
     h = src("glide3/src/fxglide.h")
-    body = h.split("static __inline unsigned long getThreadValueFast (void)", 1)[1][:1500]
-    assert "TlsGetValue(_GlideRoot.tlsIndex)" in body
-    assert "%%fs" not in body.split("#else", 1)[0]
+    body = h.split("static __inline unsigned long getThreadValueFast (void)", 1)[1][:2500]
+    gcc = body.split("#else", 1)[0]
+    assert "TlsGetValue(_GlideRoot.tlsIndex)" in gcc
+    assert h1_gcc_accessor_ok(gcc), "getThreadValueFast reads %fs without TLSFAST's gate - the H1 bug"
+
+
+def h1_gcc_accessor_ok(gcc):
+    """The gcc branch of getThreadValueFast is H1-safe when it has no %fs read at all (H1, 2026-09-24),
+    or when its only %fs read is TLSFAST's (fork a4b432b, 2026-12-20): inside `if (_grTlsFast) {`,
+    with the slot offset passed IN as an input operand from _GlideRoot.tlsOffset, and TlsGetValue
+    still returned on every other path. H1's fault was a %fs read whose register nobody loaded."""
+    if "%%fs" not in gcc:
+        return True
+    if gcc.count("%%fs") != 1 or "if (_grTlsFast)" not in gcc:
+        return False
+    gated = gcc.split("if (_grTlsFast)", 1)[1].split("}", 1)[0]
+    return ("%%fs" in gated and '"r" (_GlideRoot.tlsOffset)' in gated
+            and "%%fs" not in gcc.split("if (_grTlsFast)", 1)[0])
+
+
+def test_h1_accessor_rule_passes_tlsfast_and_fails_the_h1_bug():
+    """Both directions of h1_gcc_accessor_ok, on the texts it judges."""
+    h1_fixed = " return (unsigned long) TlsGetValue(_GlideRoot.tlsIndex);\n}"
+    tlsfast = (' if (_grTlsFast) {\n  unsigned long v;\n  __asm__ __volatile__ ("movl %%fs:(%1), %0" : "=r" (v) '
+               ': "r" (_GlideRoot.tlsOffset) : "memory");\n  return v;\n }\n'
+               " return (unsigned long) TlsGetValue(_GlideRoot.tlsIndex);\n}")
+    h1_bug = (' unsigned long t;\n __asm__ __volatile__ ("movl %%fs:(%%eax), %0" : "=r" (t));\n return t;\n}')
+    ungated = (' unsigned long v;\n __asm__ __volatile__ ("movl %%fs:(%1), %0" : "=r" (v) '
+               ': "r" (_GlideRoot.tlsOffset));\n return v;\n}')
+    assert h1_gcc_accessor_ok(h1_fixed) and h1_gcc_accessor_ok(tlsfast)
+    assert not h1_gcc_accessor_ok(h1_bug) and not h1_gcc_accessor_ok(ungated)
 
 
 def test_h4_slave_regs_checked_and_zero_base_refused():
@@ -68,13 +96,87 @@ def test_h6_xp_escape_probed_and_h7_bpp_condition():
     assert "outputBpp != 32 &&" in g and "outputBpp != 32 ||" not in g
 
 
+TEB_READ = re.compile(r"mov\s+%fs:\((%e[a-z]{2})\),%e[a-z]{2}")
+LOAD_GLOBAL = re.compile(r"mov\s+0x([0-9a-f]+),(%e[a-z]{2})\s*$")
+FUNC = re.compile(r"^[0-9a-f]+ <([^>]+)>:\s*$")
+
+
+def raw_teb_reads(dis_lines, gate_addr=None):
+    """(crt, tlsfast, bad) TEB reads in an objdump -d listing. crt: the C runtime's own (the TEB
+    self-pointer at fs:0x18, in a CRT function). tlsfast: a read whose register the instruction
+    before loaded from ONE global (TLSFAST's _GlideRoot.tlsOffset), in a function that tests the
+    _grTlsFast gate. bad: anything else - H1's fault was `mov %fs:(%eax),%eax` with eax loaded by
+    nobody (365 such reads)."""
+    crt, ok, bad, offsets = [], [], [], set()
+    starts = [i for i, l in enumerate(dis_lines) if FUNC.match(l)]
+    def func_of(i):
+        s = max((x for x in starts if x <= i), default=0)
+        e = min((x for x in starts if x > i), default=len(dis_lines))
+        return FUNC.match(dis_lines[s]).group(1) if FUNC.match(dis_lines[s]) else "", dis_lines[s:e]
+    for i, l in enumerate(dis_lines):
+        m = TEB_READ.search(l)
+        if not m:
+            continue
+        name, body = func_of(i)
+        prev = dis_lines[i - 1] if i else ""
+        if "$0x18," in prev and "CRT" in name.upper():
+            crt.append(i)
+            continue
+        lg = LOAD_GLOBAL.search(prev)
+        gated = gate_addr is not None and any(("0x%x" % gate_addr) in b for b in body)
+        if lg and lg.group(2) == m.group(1) and gated:
+            ok.append(i)
+            offsets.add(lg.group(1))
+        else:
+            bad.append(i)
+    if len(offsets) > 1:              # every TLSFAST read loads the SAME global
+        bad.extend(ok)
+        ok = []
+    return crt, ok, bad
+
+
+def tlsfast_gate_addr(dll):
+    """The VMA of __grTlsFast in a built DLL, from its symbol and section tables (None: no gate)."""
+    h = subprocess.run(["i686-w64-mingw32-objdump", "-h", str(dll)], capture_output=True, text=True).stdout
+    vma = {int(m.group(1)) + 1: int(m.group(2), 16)
+           for m in re.finditer(r"^\s*(\d+)\s+\S+\s+[0-9a-f]+\s+([0-9a-f]+)", h, re.M)}
+    t = subprocess.run(["i686-w64-mingw32-objdump", "-t", str(dll)], capture_output=True, text=True).stdout
+    m = re.search(r"\(sec\s+(\d+)\).*\(nx \d\) 0x([0-9a-f]+) __grTlsFast$", t, re.M)
+    return vma[int(m.group(1))] + int(m.group(2), 16) if m and int(m.group(1)) in vma else None
+
+
 def test_built_dll_has_no_raw_teb_tls_reads():
     dll = next((p / "out/glide3x_h5.dll" for p in (CR, MAIN_CR) if (p / "out/glide3x_h5.dll").exists()), None)
     if dll is None or not shutil_which("i686-w64-mingw32-objdump"):
         pytest.skip("no built glide3x_h5.dll or objdump - artifact NOT checked")
     dis = subprocess.run(["i686-w64-mingw32-objdump", "-d", str(dll)], capture_output=True, text=True).stdout
-    # 2 = the C runtime's own reads, same as the working h3 build; 365 = the H1 bug
-    assert len(re.findall(r"mov\s+%fs:\(%eax\),%eax", dis)) <= 2
+    crt, tlsfast, bad = raw_teb_reads(dis.splitlines(), tlsfast_gate_addr(dll))
+    # 2 = the C runtime's own reads, same as the working h3 build; 365 = the H1 bug.
+    # A TLSFAST build (2026-12-21: 094i 877684c2 has 2 + 375) passes only when every other
+    # read is TLSFAST's gated load.
+    assert len(crt) <= 2 and not bad, f"{len(bad)} TEB read(s) that are neither the CRT's nor TLSFAST's"
+
+
+def test_teb_read_classifier_passes_tlsfast_and_fails_the_h1_bug():
+    """raw_teb_reads on hand-made listings: TLSFAST's shape passes, H1's (no load of the register)
+    and a hard-coded offset fail, and two different offset globals fail."""
+    crt = ["63041000 <__CRT_INIT@12>:", "63041028:\tb8 18 00 00 00\tmov    $0x18,%eax",
+           "6304102d:\t64 8b 00\tmov    %fs:(%eax),%eax"]
+    fast = ["63041500 <_grGet@12>:", "6304156b:\ta1 90 a8 17 63\tmov    0x6317a890,%eax",
+            "63041570:\t85 c0\ttest   %eax,%eax", "63041578:\ta1 48 70 0b 63\tmov    0x630b7048,%eax",
+            "6304157d:\t64 8b 00\tmov    %fs:(%eax),%eax"]
+    h1 = ["63041600 <_grGetString@4>:", "63041610:\t55\tpush   %ebp",
+          "63041611:\t64 8b 00\tmov    %fs:(%eax),%eax"]
+    hard = ["63041700 <_grFoo@4>:", "63041701:\ta1 90 a8 17 63\tmov    0x6317a890,%eax",
+            "63041706:\tb8 10 0e 00 00\tmov    $0xe10,%eax", "6304170b:\t64 8b 00\tmov    %fs:(%eax),%eax"]
+    other = ["63041800 <_grBar@4>:", "63041801:\ta1 90 a8 17 63\tmov    0x6317a890,%eax",
+             "63041806:\ta1 4c 70 0b 63\tmov    0x630b704c,%eax", "6304180b:\t64 8b 00\tmov    %fs:(%eax),%eax"]
+    g = 0x6317a890
+    assert raw_teb_reads(crt + fast, g) == ([2], [7], [])
+    assert raw_teb_reads(crt + h1, g)[2] == [5]                     # H1: nobody loaded eax
+    assert raw_teb_reads(fast, None)[2] == [4]                      # no gate in the DLL
+    assert raw_teb_reads(fast + hard, g)[2] == [8]                  # a hard-coded slot offset
+    assert raw_teb_reads(fast + other, g)[1] == []                  # two offset globals: neither passes
 
 
 def shutil_which(x):
