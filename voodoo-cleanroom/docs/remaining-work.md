@@ -48,10 +48,12 @@ How this list was made:
 
 | what | where | evidence |
 |---|---|---|
-| ICD 0.1.104 gate, then 094i's AA gate (cfg 7/6/8) | `.124` | `vcr-kmd/evidence/perf_1221/chain_1221.sh` |
-| then ICD 0.1.105 texround gate, then the cfg 7 overlay-filter / LOD-dither round | `.124` | `vcr-kmd/evidence/perf_1221/after_chain.sh` |
-| the four 3dfx MiniGL builds in Quake II (`mgl1221`) | `.243` | `voodoo2/plans/mgl1221.json` |
+| ICD 0.1.104 gate (finishing), then 094i's AA gate (cfg 7/6/8) | `.124` | `vcr-kmd/evidence/perf_1221/chain_1221.sh` |
+| then the steps in `QUEUE.txt`, each with its own clean boot: the cfg 7 overlay-filter / LOD-dither round, the SLI band-height round (`sliband`, never measured before), the three code candidates once reviewed, the DOOM 3 stack profile, the 0.1.105 texround gate | `.124` | `vcr-kmd/evidence/perf_1221/queue_main_1221b.sh` |
+| `tc1221` (vertex continuation; three more ours/stock pairs), then `mglshot1221` (MiniGL frames matched by content), then `prof1221` (our Glide's profile under three MiniGL builds) | `.243` | `voodoo2/plans/` |
 | three V5 code candidates: Glide copy plan, DOT3 palette in SSE, exact strips | host | workflow `wsd8j1j8t` |
+| the plan for our own Voodoo 2 MiniGL (Quake II first) | host | workflow `wf2akmwib` -> `docs/v2-minigl-plan.md` |
+| `vcrsamp`, a sampling profiler for titles that do not load our ICD (UT99 on Glide first) | host | workflow `wsi2fmkcr` -> `tools/vcrsamp/` |
 
 ## Waiting on you
 
@@ -80,6 +82,10 @@ These are decisions, or verdicts that need someone looking at the CRT:
     landed through `amigamerlin-removal.md`.
 11. **The Voodoo 2 deploy route beyond Quake II.** `.243` still carries the hand-placed 12-05
     `glide2x.dll` (`5d329798`) beside Quake II.
+12. **Quake II at 800x600 on `.243`'s Voodoo 2.** It costs nothing there: 25.0 fps at both
+    800x600 and 640x480 (`voodoo2/README.md`, 12-21 evening). The Voodoo launchers draw 640x480.
+    Switching them is a launcher-only change, and it waits until you have seen 800x600 on
+    `.243`'s monitor.
 
 ## Voodoo 5 6000 (`.124`, clean-room lane) - open
 
@@ -225,25 +231,23 @@ Unproven:
     3dfxvgl, a third of the frame runs from code 3dfxvgl generates at run time (allocation
     bases `00b80000` and `02730000`); the vintage SGL source calls this `__GL_CODEGEN`.
   - MiniGL beats 3dfxvgl by 44 % in Quake II, so the ICD is not the path to tune for it.
-- **Sound is the largest single cost on this CPU** (snd1221/b, stock Glide, MiniGL, demo1):
-
-  | sound | fps |
-  |---|---|
-  | off | 24.85 |
-  | 11 kHz, primary buffer | 23.5 |
-  | 11 kHz, secondary buffer | 22.6 |
-  | 22 kHz, primary buffer | 21.85 |
-  | 22 kHz, secondary buffer (as staged) | 21.25 |
-
-  The 12-05 rows that read 24-25 most likely ran at 11 kHz. Quake II reads `s_khz` only at
-  `S_Init`, before `autoexec.cfg`, and those runs were killed, so no `config.cfg` saved the
-  change. snd1221c measured the 12-05 configuration exactly: 23.2 today against 24.0 then, so
-  3 % is unexplained (DirectX 6.1a to 7.0 around 12-15 is the main suspect, unproven).
+- **Sound costs 14 % of the frame, and it is the game's own mixer** (cached box, `snd1221e`,
+  our Glide 2, MiniGL, demo1): off 29.3, DirectSound 25.05 (staged), DirectSound primary
+  buffer 25.6, waveOut 25.55. The "3 % unexplained" and waveOut's 8 % lead on the uncached box
+  were the memory lottery that `MaxPhysPage=4000` ended. The launchers keep DirectSound at
+  22 kHz 16-bit.
+- **The MiniGL builds** (`mgl1221`, sound off): Kingpin's 1.48 runs Quake II 4.3 % faster than
+  Quake II's own (30.4 against 29.1). 3dfx's Glide led ours under all four builds, by 0.3 %
+  (Quake II's) to 2.7 % (SiN's). Our triangle setup and download are 3dfx's own assembly, so
+  the gap is in the C paths; `prof1221` is queued to find it. Content-matched frames
+  (`mglshot1221`) decide whether 1.48 may be staged.
+- **Dynamic lights cost about 10 %** (`q2q1221`: `gl_dynamic 0` 27.2 / 27.8 against 25.0).
+  This is a ceiling covering the game, the MiniGL and our download (2.1 % of the frame).
 - Vertex continuation is a loss on the chip (tc1220, 12-21): `_tc` -4.5 %, `_tcn` -3.7 % against
   3dfx's, plain asm +1.9 %. The pictures are right. It stays off.
 - Free-quality candidates, not yet adopted by the launchers:
-  - 800x600 cost nothing on 12-05;
-  - `FX_GLIDE_LOD_DITHER`.
+  - 800x600 cost nothing on 12-05 and again on 12-21 (25.0 against 24.75; decision 12 above);
+  - `FX_GLIDE_LOD_DITHER`: free in speed (25.15 against 24.75), picture not yet judged.
 - Half-Life tuning in OpenGL, Glide and Direct3D (your 12-15 request) has not started.
 
 ### Picture

@@ -1,0 +1,16 @@
+[17:18:46] batch q2q1221 on 192.168.1.243:9898 - 13 cell(s)
+[17:18:46] GAMESYNC idle (titles 0/0, failed_files 0)
+[17:19:51] [1/13] w          fps 25.2   glide2x.dll=12edd324
+[17:20:56] [2/13] m640_a     fps 25.1   glide2x.dll=12edd324
+[17:22:01] [3/13] m800_a     fps 25.0   glide2x.dll=12edd324
+[17:23:06] [4/13] dith_a     fps 25.0   glide2x.dll=12edd324
+[17:24:04] [5/13] dyn0_a     fps 27.2   glide2x.dll=12edd324
+[17:25:09] [6/13] m640_b     fps 24.4   glide2x.dll=12edd324
+[17:26:14] [7/13] m800_b     fps 25.0   glide2x.dll=12edd324
+[17:27:11] [8/13] dith_b     fps 25.3   glide2x.dll=12edd324
+[17:28:08] [9/13] dyn0_b     fps 27.8   glide2x.dll=12edd324
+[17:29:18] [10/13] shot640    fps 24.0   glide2x.dll=12edd324
+[17:30:31] [11/13] shot800    fps 23.4   glide2x.dll=12edd324
+[17:31:49] [12/13] shotdith   fps 23.9   glide2x.dll=12edd324
+[17:32:55] [13/13] z_restore  fps 25.1   glide2x.dll=12edd324
+[17:32:55] summary: voodoo-cleanroom/voodoo2/results/batch_20261221-171846_q2q1221/summary.md

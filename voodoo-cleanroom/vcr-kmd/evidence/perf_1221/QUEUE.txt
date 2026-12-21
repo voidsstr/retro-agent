@@ -1,0 +1,10 @@
+# .124 queue (clean-room lane), read by queue_main_1221b.sh before every step: the FIRST line whose
+# folder holds a READY file and is not in QUEUE.done runs next. A step makes its own clean boot and
+# takes and releases its own deployhold. READY = the coordinator reviewed the step's script.
+aafilt aafilt/run_round.sh
+sliband sliband/run_round.sh
+glide094j_copyplan glide094j_copyplan/run_gate.sh
+icd0105_xstrips icd0105_xstrips/run_gate.sh
+icd0105_d3sse icd0105_d3sse/run_gate.sh
+d3stk d3stk/run_d3stk.sh
+icd0105tr icd0105tr/run_gate.sh

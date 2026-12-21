@@ -630,6 +630,36 @@ Interleaved: pass a in one order, pass b in the reverse order. Each build was st
   builds it is not. The open question is which Glide calls the older MiniGLs make that our
   setup serves more slowly; `tc1221` adds three more stock/ours pairs.
 
+### 2026-12-21 (evening): 800x600 is free on `.243`, and what dynamic lights cost
+
+**Quake II runs as fast at 800x600 as at 640x480 on this box.** `results/batch_20261221-171846_q2q1221`:
+demo1, our Glide 2 `12edd324` under Quake II's own MiniGL, DirectSound at 22 kHz 16-bit (as
+staged), the cached box. Two interleaved passes:
+
+| arm | pass a | pass b |
+|---|---|---|
+| 640x480 (as staged) | 25.1 | 24.4 |
+| 800x600 (`--mode 800x600`) | 25.0 | 25.0 |
+| 640x480 + LOD dither (`FX_GLIDE_LOD_DITHER=1`) | 25.0 | 25.3 |
+| 640x480, dynamic lights off (`gl_dynamic 0`) | 27.2 | 27.8 |
+
+The warm-up run read 25.2 and the closing run 25.1.
+
+- **The frame is CPU-bound, not fill-bound.** At 800x600 the card fills about 1.4 million
+  pixels a frame. At 25 fps that is roughly 36 Mpixel/s, against the Voodoo 2's 90.
+  - Quality: 800x600 draws 56 % more pixels for the same speed.
+  - The Voodoo launchers stay at 640x480 (`gl_mode 3`). Moving `.243` to 800x600 is a launcher
+    change: GAMERES writes no mode for Quake2Win9x, so the launcher is the only writer. It waits
+    until someone has looked at `.243`'s monitor at 800x600. These runs scanned it out with
+    nobody watching, and the captures are read from the card, not from the screen.
+- **Dynamic lights cost about 10 %.** That is a ceiling, not a target: it covers the game
+  rebuilding lightmaps, the MiniGL converting them, and our Glide downloading them. The
+  profile above puts our Glide's 16-bit download at 2.1 % of the frame.
+- **LOD dither is free in speed. Its picture is not judged yet.**
+  - Frame 150 is the console during the level load, identical with and without it.
+  - The later shots landed on different demo frames, as in the MiniGL batch.
+  - The dense-window method of `plans/mglshot1221.json` is the way to compare it.
+
 ## Results in the VM (86Box, not the chip)
 
 Quake II 3.20 demo1, 640x480x16. Each row is one VM boot; VM fps is an

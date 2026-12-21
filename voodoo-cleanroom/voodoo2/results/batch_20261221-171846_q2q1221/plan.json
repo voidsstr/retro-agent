@@ -1,0 +1,232 @@
+{
+ "name": "q2q1221",
+ "why": "q2q1221 (2026-12-21): quality for free on the cached P166? Quake II demo1 over the MiniGL and our glide2x 12edd324, the staged sound (DirectSound 22 kHz 16-bit), MaxPhysPage=4000: 640x480 (staged) against 800x600 (the Voodoo 2's top mode), FX_GLIDE_LOD_DITHER, and gl_dynamic 0 as the ceiling of a lightmap-download diff (V2 rank 8: worth building only if it reads >= 2 %). Interleaved, then frames 150/350/550/750 at 640, 800 and 640 dithered.",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x"
+ ],
+ "cells": [
+  {
+   "label": "w",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "m640_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "m800_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--mode",
+    "800x600"
+   ]
+  },
+  {
+   "label": "dith_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--env",
+    "FX_GLIDE_LOD_DITHER=1"
+   ]
+  },
+  {
+   "label": "dyn0_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--late",
+    "gl_dynamic=0"
+   ]
+  },
+  {
+   "label": "m640_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "m800_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--mode",
+    "800x600"
+   ]
+  },
+  {
+   "label": "dith_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--env",
+    "FX_GLIDE_LOD_DITHER=1"
+   ]
+  },
+  {
+   "label": "dyn0_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--late",
+    "gl_dynamic=0"
+   ]
+  },
+  {
+   "label": "shot640",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--shots",
+    "150,350,550,750"
+   ]
+  },
+  {
+   "label": "shot800",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--mode",
+    "800x600",
+    "--shots",
+    "150,350,550,750"
+   ]
+  },
+  {
+   "label": "shotdith",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--env",
+    "FX_GLIDE_LOD_DITHER=1",
+    "--shots",
+    "150,350,550,750"
+   ]
+  },
+  {
+   "label": "z_restore",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  }
+ ]
+}
