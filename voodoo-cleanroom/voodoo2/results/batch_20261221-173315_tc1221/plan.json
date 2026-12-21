@@ -1,0 +1,180 @@
+{
+ "name": "tc1221",
+ "why": "tc1221 (2026-12-21): vertex continuation again, on the CACHED .243 (MaxPhysPage=4000) with sound off, as research v2-glide-cpu#1 asks. tc1220 ran before the cache fix with 22 kHz DirectSound: t (5f1df6c4, V2_TRICONT=1) -4.5 %, n (24b195bb, =3) -3.7 %, o (our plain asm 12edd324) +1.9 % against s (3dfx's 3.02.02). With the CPU no longer stalled on uncached memory, the setup's bus share is larger, which is the case continuation was built for. MiniGL 332ee07b, demo1 640x480, interleaved x3 (b reversed). n's frames matched o's in tc1220.",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x"
+ ],
+ "cells": [
+  {
+   "label": "w_s",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "s_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "o_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "t_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2_tc.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "n_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2_tcn.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "n_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2_tcn.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "t_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2_tc.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "o_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "s_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "s_c",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "o_c",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "t_c",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2_tc.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  },
+  {
+   "label": "n_c",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2_tcn.dll",
+    "--cvar",
+    "s_initsound=0"
+   ]
+  }
+ ]
+}

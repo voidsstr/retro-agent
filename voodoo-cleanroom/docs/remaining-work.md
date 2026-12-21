@@ -243,8 +243,8 @@ Unproven:
   (`mglshot1221`) decide whether 1.48 may be staged.
 - **Dynamic lights cost about 10 %** (`q2q1221`: `gl_dynamic 0` 27.2 / 27.8 against 25.0).
   This is a ceiling covering the game, the MiniGL and our download (2.1 % of the frame).
-- Vertex continuation is a loss on the chip (tc1220, 12-21): `_tc` -4.5 %, `_tcn` -3.7 % against
-  3dfx's, plain asm +1.9 %. The pictures are right. It stays off.
+- **Vertex continuation is closed.** It lost on the uncached box (tc1220: -4.5 % / -3.7 %) and on
+  the cached one (tc1221: -5.0 % / -5.6 %; plain asm +0.2 % against 3dfx's). It stays off.
 - Free-quality candidates, not yet adopted by the launchers:
   - 800x600 cost nothing on 12-05 and again on 12-21 (25.0 against 24.75; decision 12 above);
   - `FX_GLIDE_LOD_DITHER`: free in speed (25.15 against 24.75), picture not yet judged.

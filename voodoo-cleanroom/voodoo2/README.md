@@ -660,6 +660,23 @@ The warm-up run read 25.2 and the closing run 25.1.
   - The later shots landed on different demo frames, as in the MiniGL batch.
   - The dense-window method of `plans/mglshot1221.json` is the way to compare it.
 
+**Vertex continuation stays off, and our Glide equals 3dfx's under Quake II's MiniGL.**
+`results/batch_20261221-173315_tc1221`: the cached box, sound off, MiniGL `332ee07b`, three
+interleaved passes (the second reversed).
+
+| Glide 2 | runs | mean | vs 3dfx's |
+|---|---|---|---|
+| 3dfx's 3.02.02 kit | 29.0 / 29.3 / 29.0 | 29.10 | - |
+| ours, plain asm (`12edd324`) | 29.2 / 29.1 / 29.2 | 29.17 | +0.2 % |
+| ours, continuation `V2_TRICONT=1` (`5f1df6c4`) | 27.7 / 27.7 / 27.5 | 27.63 | -5.0 % |
+| ours, continuation never across a y tie, `=3` (`24b195bb`) | 27.4 / 27.5 / 27.5 | 27.47 | -5.6 % |
+
+- The research bet was that, with memory cached, the setup's bus writes would weigh more and
+  continuation would pay. It does not. On a P5 the extra compares cost more than the writes
+  they save, cached or not.
+- Under the older MiniGL builds 3dfx's Glide stays 0.8-2.7 % ahead (`mgl1221`); `prof1221`
+  profiles ours under three of them.
+
 ## Results in the VM (86Box, not the chip)
 
 Quake II 3.20 demo1, 640x480x16. Each row is one VM boot; VM fps is an

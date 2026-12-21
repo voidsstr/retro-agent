@@ -1,0 +1,7 @@
+[
+ ["rt_warm", "rtcw:allours", "1024x768", 16, []],
+ ["rt_stk", "rtcw:allours", "1024x768", 16,
+  ["--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rt_stk.txt",
+   "--env", "RETROGL_PROF_STACK=1"]],
+ ["rt_t", "rtcw:allours", "1024x768", 16, []]
+]

@@ -1,0 +1,268 @@
+{
+ "name": "tc1221",
+ "host": "192.168.1.243",
+ "when": "20261221-173315",
+ "stopped": null,
+ "cells": [
+  {
+   "cell": 1,
+   "label": "w_s",
+   "timing": false,
+   "run": "results/20261221-173315_w_s",
+   "rc": 0,
+   "fps": 29.2,
+   "glide": {
+    "glide2x.dll": "stock (SYSTEM)"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": null,
+   "prof": false,
+   "shots_got": [],
+   "unverified": []
+  },
+  {
+   "cell": 2,
+   "label": "s_a",
+   "timing": true,
+   "run": "results/20261221-173403_s_a",
+   "rc": 0,
+   "fps": 29.0,
+   "glide": {
+    "glide2x.dll": "stock (SYSTEM)"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": null,
+   "prof": false,
+   "shots_got": [],
+   "unverified": []
+  },
+  {
+   "cell": 3,
+   "label": "o_a",
+   "timing": true,
+   "run": "results/20261221-173451_o_a",
+   "rc": 0,
+   "fps": 29.2,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 12edd32460b9505fce00a6d9530857b4"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": []
+  },
+  {
+   "cell": 4,
+   "label": "t_a",
+   "timing": true,
+   "run": "results/20261221-173548_t_a",
+   "rc": 0,
+   "fps": 27.7,
+   "glide": {
+    "glide2x.dll": "glide2x_v2_tc.dll md5 5f1df6c48e8278c6a979d0f454ffcfc7"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": []
+  },
+  {
+   "cell": 5,
+   "label": "n_a",
+   "timing": true,
+   "run": "results/20261221-173645_n_a",
+   "rc": 0,
+   "fps": 27.4,
+   "glide": {
+    "glide2x.dll": "glide2x_v2_tcn.dll md5 24b195bb618c822b102acaa6fe1634d8"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": []
+  },
+  {
+   "cell": 6,
+   "label": "n_b",
+   "timing": true,
+   "run": "results/20261221-173742_n_b",
+   "rc": 0,
+   "fps": 27.5,
+   "glide": {
+    "glide2x.dll": "glide2x_v2_tcn.dll md5 24b195bb618c822b102acaa6fe1634d8"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": []
+  },
+  {
+   "cell": 7,
+   "label": "t_b",
+   "timing": true,
+   "run": "results/20261221-173839_t_b",
+   "rc": 0,
+   "fps": 27.7,
+   "glide": {
+    "glide2x.dll": "glide2x_v2_tc.dll md5 5f1df6c48e8278c6a979d0f454ffcfc7"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": []
+  },
+  {
+   "cell": 8,
+   "label": "o_b",
+   "timing": true,
+   "run": "results/20261221-173936_o_b",
+   "rc": 0,
+   "fps": 29.1,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 12edd32460b9505fce00a6d9530857b4"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": []
+  },
+  {
+   "cell": 9,
+   "label": "s_b",
+   "timing": true,
+   "run": "results/20261221-174033_s_b",
+   "rc": 0,
+   "fps": 29.3,
+   "glide": {
+    "glide2x.dll": "stock (SYSTEM)"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": null,
+   "prof": false,
+   "shots_got": [],
+   "unverified": []
+  },
+  {
+   "cell": 10,
+   "label": "s_c",
+   "timing": true,
+   "run": "results/20261221-174121_s_c",
+   "rc": 0,
+   "fps": 29.0,
+   "glide": {
+    "glide2x.dll": "stock (SYSTEM)"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": null,
+   "prof": false,
+   "shots_got": [],
+   "unverified": []
+  },
+  {
+   "cell": 11,
+   "label": "o_c",
+   "timing": true,
+   "run": "results/20261221-174209_o_c",
+   "rc": 0,
+   "fps": 29.2,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 12edd32460b9505fce00a6d9530857b4"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": []
+  },
+  {
+   "cell": 12,
+   "label": "t_c",
+   "timing": true,
+   "run": "results/20261221-174306_t_c",
+   "rc": 0,
+   "fps": 27.5,
+   "glide": {
+    "glide2x.dll": "glide2x_v2_tc.dll md5 5f1df6c48e8278c6a979d0f454ffcfc7"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": []
+  },
+  {
+   "cell": 13,
+   "label": "n_c",
+   "timing": true,
+   "run": "results/20261221-174403_n_c",
+   "rc": 0,
+   "fps": 27.5,
+   "glide": {
+    "glide2x.dll": "glide2x_v2_tcn.dll md5 24b195bb618c822b102acaa6fe1634d8"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": []
+  }
+ ]
+}
