@@ -16,16 +16,26 @@
  *   - a triangle is ONE packet 3 (vcrdd_3d.c tri_pk3), the words the direct
  *     path writes to sVx .. sTow1, built before the first one is stored.
  * The ring's read pointer is read only when the ring is short. Every wait is
- * bounded (VCR_CF_SPIN_CAP register reads, one budget per call).
+ * bounded: VCR_CF_SPIN_CAP register reads, one budget per call - except a
+ * drain's read-pointer wait, which may hold a queued megabyte of the chip's
+ * work: its SPIN_CAP counts reads WITHOUT PROGRESS and restarts while the
+ * chip comes nearer the writer, VCR_CF_DRAIN_CAP reads in all (about 10 s on
+ * .124, inside XP's display watchdog: include/vcr_cmdfifo.h
+ * vcr_cf_drain_budget), and its idle tail has a SPIN_CAP of its own.
  *
  * TWO LEVELS (design 3.5). A CPU access to video memory needs the chip done
  * with it: VcrDd2dSync then DRAINS the ring (the read pointer at the write
  * position, the engine idle) and it stays armed. Any direct register writer
- * (VcrDdRoom - 2D, text, Blt, the Glide 3D reset; the texture flush), a
- * Glide hand-over, a harness escape, DrvAssertMode(FALSE), the teardown and
- * the last context gone DISARM it: a drain, then cmdFifo0 off. Direct and
- * ring writes are never mixed - an enabled cmdFifo0 nobody feeds makes PIO
- * writes vanish (G01).
+ * (VcrDdRoom - 2D, text, Blt, the Glide 3D reset; the texture flush; a tiled
+ * render target's resolve or unresolve copy, vcrdd_trt.c), a Glide
+ * hand-over, a harness escape, DrvAssertMode(FALSE), the teardown and the
+ * last context gone DISARM it: a drain, then cmdFifo0 off. Direct and ring
+ * writes are never mixed - an enabled cmdFifo0 nobody feeds makes PIO writes
+ * vanish (G01). So with tiled render targets on (Diag\\D3DFeat bit 0, as
+ * .124 runs) every fullscreen flip of a target the 3D engine drew, and every
+ * Lock of one, disarms the ring and the next draw arms it again - counted
+ * under its own reason (VCR_CF_D_TRT) until the copies go through the ring
+ * (G47 phase 1b).
  *
  * A FAILURE (a stall, a read pointer out of the ring, an arm that reads back
  * wrong) logs 515 what 3 and 4, turns cmdFifo0 off, resets the engine
@@ -46,6 +56,8 @@
  */
 #include "vcrdd.h"
 
+#define ARM_READS 64u           /* the arm's read-back: readPtrL until two reads agree */
+
 static ULONG cf_rd(VCR_PDEV *pd, ULONG off)
 {
     return *(volatile ULONG *)(pd->pjRegs + off);
@@ -64,6 +76,20 @@ static void cf_fence(VCR_PDEV *pd)
     __asm__ __volatile__("xchgl %%eax, %0" : "+m"(dummy) : : "eax", "memory");
     pd->cf.ring.since_fence = 0;
     pd->cf.cnt[VCR_CF_C_FENCES]++;
+}
+
+/* Diag\\D3DFeat bit 1 (the frame profile, include/vcr_prof.h): a wait on the
+ * chip that the ring path makes counts where the direct path's does - the
+ * read-pointer polls for room in the ring and the arm's reads in `room` (513
+ * what 29; `reads` join its read count), a disarm's drain in `sync`. Log-only:
+ * the clock and adds, never a register; nothing with the profile off */
+static void cf_prof(VCR_PDEV *pd, ULONG k, vcr_cyc t0, ULONG reads)
+{
+    if (!pd->prof_on)
+        return;
+    if (k == VCR_PROF_ROOM)
+        pd->prof.room_reads += reads;
+    vcr_prof_add(&pd->prof, k, vcr_rdtsc() - t0);
 }
 
 static const char *cf_refusal(ULONG why)
@@ -192,12 +218,14 @@ static BOOL cf_trust(VCR_PDEV *pd, ULONG rp)
  * failed (cf_fail ran). No register read while the ring has room; short, a
  * fence (the chip must see what is written before we wait on it), then the
  * read pointer until it made room - one VCR_CF_SPIN_CAP budget for the whole
- * call; at the end of the ring the JMP back to the base, fenced on both
- * sides, at most once (a request is at most 4 KB, a lap a megabyte) */
+ * call, the wait timed as the profile's room (cf_prof); at the end of the
+ * ring the JMP back to the base, fenced on both sides, at most once (a
+ * request is at most 4 KB, a lap a megabyte) */
 static volatile vcr_u32 *cf_ring_begin(VCR_PDEV *pd, ULONG ndw)
 {
     vcr_cf *f = &pd->cf;
     ULONG budget = VCR_CF_SPIN_CAP, rp = 0, fenced = 0, wrapped = 0;
+    vcr_cyc t0 = 0;
     for (;;) {
         int r = vcr_cf_check(&f->ring, ndw << 2);
         if (r == VCR_CF_OK)
@@ -220,6 +248,7 @@ static volatile vcr_u32 *cf_ring_begin(VCR_PDEV *pd, ULONG ndw)
             continue;
         }
         if (!fenced) {
+            t0 = pd->prof_on ? vcr_rdtsc() : 0;     /* D3DFeat bit 1: the clock only */
             cf_fence(pd);
             fenced = 1;
         }
@@ -234,6 +263,8 @@ static volatile vcr_u32 *cf_ring_begin(VCR_PDEV *pd, ULONG ndw)
         }
         vcr_cf_update_read(&f->ring, rp);
     }
+    if (fenced)                 /* a wait that made room - a failure is not a measured wait */
+        cf_prof(pd, VCR_PROF_ROOM, t0, VCR_CF_SPIN_CAP - budget);
     if (vcr_cf_fence_due(&f->ring, ndw))
         cf_fence(pd);
     return f->va + (f->ring.wofs >> 2);
@@ -314,12 +345,16 @@ void VcrDdCfInit(VCR_PDEV *pd, ULONG word, ULONG device, ULONG sli_chips)
 
 /* the arm (design 3.3): the direct path's own drain, then - the cheap tests
  * passed - both command FIFOs' baseSize and the idle rule; then the ten
- * stores of vcr_cf_init_seq and their read-back. TRUE: armed, staging on */
+ * stores of vcr_cf_init_seq and their read-back. Those reads (and the stores
+ * between them) are the profile's room (cf_prof): with tiled render targets
+ * an arm can come every frame. TRUE: armed, staging on */
 BOOL VcrDdCfWant(VCR_PDEV *pd)
 {
     vcr_cf *f = &pd->cf;
     vcr_regw w[10];
-    ULONG why, bs0 = 0, bs1 = 0, run = 0, s = 0, i, n, budget = 64, rp = 0, depth, bs;
+    ULONG why, bs0 = 0, bs1 = 0, run = 0, s = 0, i, n, budget = ARM_READS, rp = 0, depth, bs;
+    ULONG reads = 0;
+    vcr_cyc t0 = 0;
     if (f->armed)
         return TRUE;
     /* a swallow left by a failure part-way through a staged function ends
@@ -330,6 +365,7 @@ BOOL VcrDdCfWant(VCR_PDEV *pd)
     if (!why) {
         VcrDd2dSync(pd);                /* bounded; a give-up turns g2d_ok off */
         if (pd->g2d_ok) {
+            t0 = pd->prof_on ? vcr_rdtsc() : 0;     /* D3DFeat bit 1: the clock only */
             bs0 = cf_rd(pd, VCR_CF_BASESIZE0);
             bs1 = cf_rd(pd, VCR_CF_BASESIZE1);
             /* just synced: idle within a few reads, or refused for this call */
@@ -337,11 +373,14 @@ BOOL VcrDdCfWant(VCR_PDEV *pd)
                 s = cf_rd(pd, 0);
                 run = vcr_idle_run(s, pd->g2d_fifo_full, run);
             }
+            reads = 2 + i;
         }
         why = vcr_cf_arm_why(f->on, f->failed, pd->exclusive_pid != 0, f->sli_chips != 0,
                              pd->g2d_ok, bs0, bs1, run);
     }
     if (why) {
+        if (reads)
+            cf_prof(pd, VCR_PROF_ROOM, t0, reads);
         cf_refused(pd, why, bs0, bs1);
         return FALSE;
     }
@@ -354,6 +393,7 @@ BOOL VcrDdCfWant(VCR_PDEV *pd)
         rp = 0xffffffffu;
     depth = cf_rd(pd, VCR_CF_DEPTH0);
     bs = cf_rd(pd, VCR_CF_BASESIZE0);
+    cf_prof(pd, VCR_PROF_ROOM, t0, reads + (ARM_READS - budget) + 2);
     if (!vcr_cf_init_ok(rp, depth, bs, VCR_CF_BASE, VCR_CF_SIZE)) {
         /* the ring never ran: off again, and no reset - nothing was queued */
         cf_wr(pd, VCR_CF_BASESIZE0, 0);
@@ -455,21 +495,31 @@ void VcrDdCfFlush(VCR_PDEV *pd)
 
 /* VcrDd2dSync while armed: the staged writes out, a fence, the read pointer
  * at the write position, then the engine idle (VcrDd2dSync's own rule, three
- * reads) - one VCR_CF_SPIN_CAP budget. The ring stays armed. FALSE: failed */
+ * reads). TWO budgets (include/vcr_cmdfifo.h vcr_cf_drain_budget): the
+ * read-pointer wait fails after VCR_CF_SPIN_CAP reads in which the chip came
+ * no nearer the writer - a queued megabyte may be seconds of its work, and a
+ * chip still fetching is no wedge - or VCR_CF_DRAIN_CAP reads in all; the
+ * idle tail has a VCR_CF_SPIN_CAP of its own, VcrDd2dSync's. The ring stays
+ * armed. FALSE: failed */
 BOOL VcrDdCfDrain(VCR_PDEV *pd)
 {
     vcr_cf *f = &pd->cf;
-    ULONG budget = VCR_CF_SPIN_CAP, rp = 0, run = 0, s = 0;
+    ULONG budget = VCR_CF_SPIN_CAP, total = VCR_CF_DRAIN_CAP, had, idle = VCR_CF_SPIN_CAP;
+    ULONG rp = 0, run = 0, s = 0;
+    vcr_i32 left;
     if (!f->armed)
         return TRUE;
     if (f->stage_n && !cf_stage_out(pd))
         return FALSE;
     cf_fence(pd);
+    left = vcr_cf_outstanding(&f->ring);
     for (;;) {
+        had = budget;
         if (!cf_readptr(pd, &budget, &rp)) {
             cf_fail(pd, VCR_CF_E_DRAIN, rp);
             return FALSE;
         }
+        total -= had - budget;
         if (!cf_trust(pd, rp)) {
             cf_fail(pd, VCR_CF_E_RANGE, rp);
             return FALSE;
@@ -477,9 +527,10 @@ BOOL VcrDdCfDrain(VCR_PDEV *pd)
         vcr_cf_update_read(&f->ring, rp);
         if (vcr_cf_drained(&f->ring, rp))
             break;
+        budget = vcr_cf_drain_budget(&f->ring, &left, budget, total);
     }
-    while (budget && run < VCR_IDLE_READS) {
-        budget--;
+    while (idle && run < VCR_IDLE_READS) {
+        idle--;
         s = cf_rd(pd, 0);
         run = vcr_idle_run(s, pd->g2d_fifo_full, run);
     }
@@ -493,15 +544,23 @@ BOOL VcrDdCfDrain(VCR_PDEV *pd)
 }
 
 /* before a direct register write: drained, then cmdFifo0 off (read back - an
- * enabled cmdFifo0 nobody feeds swallows the PIO writes that follow).
- * FALSE: failed (the ring is off either way, and the engine was reset) */
+ * enabled cmdFifo0 nobody feeds swallows the PIO writes that follow). The
+ * drain, with work queued, is the profile's sync, as it is inside
+ * VcrDd2dSync - reached here without it (VcrDdRoom, the texture flush, a
+ * hand-over). FALSE: failed (the ring is off either way, and the engine was
+ * reset) */
 BOOL VcrDdCfDisarm(VCR_PDEV *pd, ULONG why)
 {
     vcr_cf *f = &pd->cf;
+    ULONG busy = pd->g2d_busy;
+    vcr_cyc t0;
     if (!f->armed)
         return TRUE;
+    t0 = pd->prof_on && busy ? vcr_rdtsc() : 0;    /* D3DFeat bit 1: the clock only */
     if (!VcrDdCfDrain(pd))
         return FALSE;
+    if (busy)
+        cf_prof(pd, VCR_PROF_SYNC, t0, 0);
     cf_wr(pd, VCR_CF_BASESIZE0, 0);
     if (cf_rd(pd, VCR_CF_BASESIZE0) & VCR_CMDFIFO_EN) {
         cf_fail(pd, VCR_CF_E_VERIFY, cf_rd(pd, VCR_CF_READPTRL0));
@@ -523,9 +582,10 @@ void VcrDdQuiesce(VCR_PDEV *pd, ULONG why)
 }
 
 /* the counters (515 what 6-8, and 10: the disarms by reason, in VCR_CF_D_*
- * order), when anything was armed or failed since the last report - never per
- * frame. Each line fits the ring's 95 characters with every value at its
- * widest (tests/python/test_vcr_kmd_cmdfifo.py) */
+ * order - b..d the three a frame can cost: direct, texflush, trt), when
+ * anything was armed or failed since the last report - never per frame. Each
+ * line fits the ring's 95 characters with every value at its widest
+ * (tests/python/test_vcr_kmd_cmdfifo.py) - the eight reasons exactly */
 static void cf_report(VCR_PDEV *pd)
 {
     vcr_cf *f = &pd->cf;
@@ -545,9 +605,9 @@ static void cf_report(VCR_PDEV *pd)
           "command FIFO: %u refused, %u fences, %u stalls, %u failed",
           k[VCR_CF_C_REFUSALS], k[VCR_CF_C_FENCES], k[VCR_CF_C_STALLS], k[VCR_CF_C_FAILS]);
     VcrDd(VCR_LV_INFO, VCR_EV_DD_CMDFIFO, VCR_CFE_DISARMS, d[VCR_CF_D_DIRECT],
-          d[VCR_CF_D_TEXFLUSH], d[VCR_CF_D_GLIDE], "disarms by reason %u/%u/%u/%u/%u/%u/%u",
+          d[VCR_CF_D_TEXFLUSH], d[VCR_CF_D_TRT], "disarms %u/%u/%u/%u/%u/%u/%u/%u",
           d[VCR_CF_D_DIRECT], d[VCR_CF_D_TEXFLUSH], d[VCR_CF_D_ASSERT], d[VCR_CF_D_TERM],
-          d[VCR_CF_D_GLIDE], d[VCR_CF_D_TOOL], d[VCR_CF_D_CTXGONE]);
+          d[VCR_CF_D_GLIDE], d[VCR_CF_D_TOOL], d[VCR_CF_D_CTXGONE], d[VCR_CF_D_TRT]);
 }
 
 /* the last context gone, DrvAssertMode(FALSE), the teardown: the ring

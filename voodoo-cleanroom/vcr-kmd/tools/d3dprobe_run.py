@@ -55,8 +55,9 @@ BEFORE the upload (where the run starts) and again AFTER the probe has exited
 - never during it - and the run's own entries are judged: "on" needs the ring
 armed during the run (515 what 1, or the arm counter of 515 what 6 grown),
 no failure (515/3, 515/5, the counter of 515/8), no refusal (515/2, the
-counter of 515/8) and, for fifolap, at least --expect-wraps wraps (default 3)
-for every fifolap frame (515/6's text); "off" needs no event 515 at all. The
+counter of 515/8) and, for fifolap, at least --expect-wraps wraps (default 2,
+LAP_WRAPS_DEFAULT) for every fifolap frame (515/6's text); "off" needs no
+event 515 at all. The
 counters are per PDEV (a 515/9 starts one), so a run on a desktop that armed
 before is judged by what its counters grew by. Unmet, the RESULT gains
 "expect_fifo" with "why" and an "error", and the run fails: a probe pass on
@@ -95,6 +96,16 @@ CF_EVENT = 515
 CF_FIRST_ARM, CF_REFUSED, CF_FAILED, CF_PRINT, CF_RESET = 1, 2, 3, 4, 5
 CF_COUNT_A, CF_COUNT_B, CF_COUNT_C, CF_SWITCH, CF_DISARMS = 6, 7, 8, 9, 10
 _CF_WRAPS = re.compile(r"\b(\d+) wraps\b")       # 515/6's text: "... %u drains, %u wraps"
+# --expect-wraps' default: the wraps a fifolap frame makes at the LEAST. A
+# frame is 32768 triangles (d3dprobe.c LAP_TRIS), each one packet 3: 25 dwords
+# (a header and three vertices of 8: X Y, four float colour channels, Z, Wfbi)
+# - 3,276,800 B, 3.14 laps of 1,044,448 B (vcr_cmdfifo.h: VCR_CF_SIZE less
+# VCR_CF_END_ADJUST) - or, with D3DFastSetup bit 0's packed colour, 16 dwords
+# (vertices of 5: X Y ARGB Z Wfbi; include/vcr_vtxplan.h's table) - 2,097,152 B,
+# 2.008 laps. So 3 failed every correct packed run; 2 holds for both, whether
+# a frame starts the ring afresh (an arm resets it to its base) or not.
+# tests/python/test_vcr_kmd_cmdfifo_probe.py derives it from those sources
+LAP_WRAPS_DEFAULT = 2
 SCENE_TRIS_MAX = 100000                          # d3dprobe.exe's --tris bound
 
 
@@ -206,7 +217,7 @@ def arg_refusal(a):
     expect = getattr(a, "expect_fifo", None)
     if expect is not None and a.mode == "caps":
         return "--expect-fifo with caps: caps creates no device - nothing for a command FIFO to carry"
-    if getattr(a, "expect_wraps", 3) < 0:
+    if getattr(a, "expect_wraps", LAP_WRAPS_DEFAULT) < 0:
         return f"--expect-wraps {a.expect_wraps}: a count of wraps a fifolap frame, 0 or more"
     fill_opts = [f"--{n}" for n in ("zt", "blend", "point") if getattr(a, n, False)]
     if getattr(a, "tex", 1) != 1 and scene is None:
@@ -336,7 +347,7 @@ async def main_async(a):
         else:
             hdr, post = await ring_read(a, after_seq)
             verdict = (cmdfifo_verdict(ring_before, post, after_seq, expect, lap_frames_of(res),
-                                       getattr(a, "expect_wraps", 3)) if hdr is not None else
+                                       getattr(a, "expect_wraps", LAP_WRAPS_DEFAULT)) if hdr is not None else
                        {"expect": expect, "ok": False, "why": [f"not read after the run: {post}"]})
         res["expect_fifo"] = verdict
         if not verdict["ok"]:
@@ -440,7 +451,7 @@ def _wraps(e):
     return int(m.group(1)) if m else None
 
 
-def cmdfifo_verdict(pre, post, after, expect, lap_frames=0, wraps_per_frame=3):
+def cmdfifo_verdict(pre, post, after, expect, lap_frames=0, wraps_per_frame=LAP_WRAPS_DEFAULT):
     """--expect-fifo's judgement of a run from the flight recorder (design
     G47 5.4). pre: the entries read before the run (seq <= after); post:
     those read after it (seq > after). -> a dict: "ok", "why" (a list, empty
@@ -573,9 +584,10 @@ def main():
                     help="Diag\\D3DCmdFifo: read the flight recorder before and after the run and "
                          "fail unless the Direct3D command FIFO ran (on: armed, no failure or refusal, "
                          "fifolap's wraps) or never appeared (off: no event 515)")
-    ap.add_argument("--expect-wraps", type=int, default=3, metavar="N",
-                    help="--expect-fifo on: wraps of the ring each fifolap frame must make (default 3; "
-                         "about 2 with D3DFastSetup bit 0's packed colour)")
+    ap.add_argument("--expect-wraps", type=int, default=LAP_WRAPS_DEFAULT, metavar="N",
+                    help="--expect-fifo on: wraps of the ring each fifolap frame must make (default "
+                         f"{LAP_WRAPS_DEFAULT}: a frame is 3.14 laps, 2.01 with D3DFastSetup bit 0's "
+                         "packed colour; 3 asks the unpacked frame's)")
     ap.add_argument("--timeout", type=int, default=180,
                     help="seconds of WORK; the EXECW adds the pace gate's worst case per switch")
     ap.add_argument("--tool", default=r"C:\vcr\vcrctl.exe",

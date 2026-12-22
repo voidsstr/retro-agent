@@ -8,8 +8,13 @@
  * user over the 20 h the title had been open). The counters split that time:
  *   room   waiting for room in chip 0's 31-entry PCI FIFO (VcrDdRoom), the
  *          status reads included - the CPU waiting for the chip to drain;
+ *          with the command FIFO armed (Diag\D3DCmdFifo, G47) also the
+ *          read-pointer polls for room in the ring and the arm's register
+ *          reads (display/vcrdd_cmdfifo.c cf_prof): the same CPU-waits-for-
+ *          the-chip time, so the ring path never reads as a free one;
  *   sync   waiting for the engine to go idle (VcrDd2dSync, the calls that
- *          found work queued);
+ *          found work queued), and the ring's drain inside a disarm
+ *          (VcrDdCfDisarm with work queued - reached without VcrDd2dSync);
  *   copy   the tiled shadows' resolve/unresolve copies (vcrdd_trt.c copy(),
  *          its two syncs included);
  *   lock   DirectDraw Lock (Dd_Lock, a resolve copy and the sync included);
@@ -17,10 +22,11 @@
  *          runtime retries counts as a call and as `busy`);
  *   dp2    the Direct3D calls (D3d_DrawPrimitives2 and D3d_Clear2, whole).
  * Each counter is INCLUSIVE of what it calls: a sync inside a Lock counts in
- * sync and in lock, a FIFO wait inside a DP2 call in room and in dp2. The
- * window is the time between two accepted flips, so window - (dp2 + lock +
- * flip + the other DirectDraw calls) is what the game and the D3D runtime
- * spent in user mode.
+ * sync and in lock, a FIFO wait inside a DP2 call in room and in dp2 (and a
+ * ring wait for room while a drain sends the last staged writes in room and
+ * in sync). The window is the time between two accepted flips, so window -
+ * (dp2 + lock + flip + the other DirectDraw calls) is what the game and the
+ * D3D runtime spent in user mode.
  *
  * LOG-ONLY: the counters read the CPU's time-stamp counter (rdtsc) and add.
  * They write no register, read no extra status and change no decision. Every
@@ -44,8 +50,8 @@ typedef unsigned long long vcr_cyc;
 
 enum {
     VCR_PROF_DP2 = 0,       /* D3d_DrawPrimitives2 + D3d_Clear2 */
-    VCR_PROF_ROOM,          /* VcrDdRoom */
-    VCR_PROF_SYNC,          /* VcrDd2dSync with work queued */
+    VCR_PROF_ROOM,          /* VcrDdRoom; the ring's room waits and arm reads */
+    VCR_PROF_SYNC,          /* VcrDd2dSync with work queued; a disarm's drain */
     VCR_PROF_LOCK,          /* Dd_Lock */
     VCR_PROF_COPY,          /* a tiled shadow's resolve or unresolve */
     VCR_PROF_FLIP,          /* Dd_Flip, every call */
@@ -60,7 +66,7 @@ typedef struct vcr_prof_ctr {
 typedef struct vcr_prof {
     vcr_cyc       t0;           /* the accepted flip that began the window; 0 = none yet */
     unsigned long frames;       /* accepted flips since t0 */
-    unsigned long room_reads;   /* status reads VcrDdRoom made */
+    unsigned long room_reads;   /* status reads VcrDdRoom made; the ring's reads in room */
     unsigned long flip_busy;    /* Flip calls answered WASSTILLDRAWING */
     unsigned long tris;         /* triangles sent to the setup unit */
     vcr_prof_ctr  c[VCR_PROF_N];

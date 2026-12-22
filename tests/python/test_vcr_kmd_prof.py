@@ -10,7 +10,11 @@ this file pins the WIRING in the true sources:
     original function when unarmed;
   - the profile code writes no register and reads no extra status: it is
     log-only, so arming it cannot change what the chip does;
-  - the five report lines fit the ring's 95 characters even at 8 digits a value.
+  - the five report lines fit the ring's 95 characters even at 8 digits a value;
+  - the Direct3D command FIFO's waits on the chip (D3DCmdFifo, G47; review
+    2026-12-22) count where the direct path's do: its read-pointer polls for
+    room and the arm's reads in room, a disarm's drain in sync - so the ring
+    path never reads as a free one.
 Why: System Shock 2's game thread spent 77 % of its time in this driver
 (kernel mode) at ~33 fps on .124, and nothing could say where.
 """
@@ -42,10 +46,11 @@ D2D = _code(_read("display/vcrdd_2d.c"))
 D3D = _code(_read("display/vcrdd_d3d.c"))
 DDR = _code(_read("display/vcrdd_ddraw.c"))
 TRT = _code(_read("display/vcrdd_trt.c"))
+CFC = _code(_read("display/vcrdd_cmdfifo.c"))
 MPC = _code(_read("miniport/vcrmp.c"))
 DISPLAY = {n: _code(_read(f"display/{n}")) for n in
            ("vcrdd.c", "vcrdd_2d.c", "vcrdd_3d.c", "vcrdd_d3d.c", "vcrdd_ddraw.c",
-            "vcrdd_trt.c", "vcrdd_punt.c", "vcrdd_escape.c", "vcrdd_lab.c")}
+            "vcrdd_trt.c", "vcrdd_punt.c", "vcrdd_escape.c", "vcrdd_lab.c", "vcrdd_cmdfifo.c")}
 
 
 def test_the_switch_is_d3dfeat_bit_1_armed_on_any_chip():
@@ -124,6 +129,50 @@ def test_each_counter_times_what_it_claims():
     # triangles: counted where the context counts them, on success only
     assert D3D.count("if (w->c->pd->prof_on)") == 2
     assert D3D.count("w->c->pd->prof.tris++;") == 2
+
+
+def test_the_command_fifos_waits_are_counted_too():
+    """Diag\\D3DCmdFifo (G47) moves the HAL's register writes into a ring, and
+    its waits on the chip move with them: the read-pointer polls when the ring
+    is short (cf_ring_begin), the arm's register reads (VcrDdCfWant) and a
+    disarm's drain (VcrDdRoom, the texture flush, a tiled target's copy). The
+    first build timed none of them, so with D3DFeat bit 1 the ring path read
+    as ~0 room (review 2026-12-22). Now: room and its reads, and sync."""
+    prof = _fn(CFC, "static void cf_prof(VCR_PDEV *pd, ULONG k, vcr_cyc t0, ULONG reads)")
+    assert prof.index("if (!pd->prof_on)") < prof.index("vcr_rdtsc()")
+    assert re.search(r"if \(k == VCR_PROF_ROOM\)\s+pd->prof\.room_reads \+= reads;", prof)
+    assert "vcr_prof_add(&pd->prof, k, vcr_rdtsc() - t0);" in prof
+    # the ring short: the clock from the first poll's fence; counted when the
+    # wait made room - every failure returns before (a give-up is no measured wait)
+    begin = _fn(CFC, "static volatile vcr_u32 *cf_ring_begin(VCR_PDEV *pd, ULONG ndw)")
+    t0 = begin.index("t0 = pd->prof_on ? vcr_rdtsc() : 0;")
+    assert begin.index("if (!fenced) {") < t0 < begin.index("cf_fence(pd);", t0) < begin.index("fenced = 1;")
+    add = begin.index("cf_prof(pd, VCR_PROF_ROOM, t0, VCR_CF_SPIN_CAP - budget);")
+    assert re.search(r"if \(fenced\)\s+cf_prof\(pd, VCR_PROF_ROOM", begin)
+    assert begin.rindex("return NULL;") < add < begin.index("return f->va + (f->ring.wofs >> 2);")
+    # the arm: from its first register read; its reads counted, refused or armed
+    want = _fn(CFC, "BOOL VcrDdCfWant(VCR_PDEV *pd)")
+    w0 = want.index("t0 = pd->prof_on ? vcr_rdtsc() : 0;")
+    assert want.index("VcrDd2dSync(pd);") < w0 < want.index("bs0 = cf_rd(pd, VCR_CF_BASESIZE0);")
+    assert "reads = 2 + i;" in want
+    assert want.index("cf_prof(pd, VCR_PROF_ROOM, t0, reads);") < want.index("cf_refused(pd, why, bs0, bs1);")
+    full = want.index("cf_prof(pd, VCR_PROF_ROOM, t0, reads + (ARM_READS - budget) + 2);")
+    assert want.index("bs = cf_rd(pd, VCR_CF_BASESIZE0);") < full < want.index("if (!vcr_cf_init_ok(")
+    # a disarm's drain, when work was queued - as VcrDd2dSync times only those
+    dis = _fn(CFC, "BOOL VcrDdCfDisarm(VCR_PDEV *pd, ULONG why)")
+    assert "ULONG busy = pd->g2d_busy;" in dis
+    d0 = dis.index("t0 = pd->prof_on && busy ? vcr_rdtsc() : 0;")
+    assert d0 < dis.index("if (!VcrDdCfDrain(pd))") < dis.index("cf_prof(pd, VCR_PROF_SYNC, t0, 0);")
+    assert re.search(r"if \(busy\)\s+cf_prof\(pd, VCR_PROF_SYNC, t0, 0\);", dis)
+    # never counted twice: VcrDd2dSync times its own drain and never disarms
+    sync = _fn(D2D, "void VcrDd2dSync(VCR_PDEV *pd)")
+    assert "VcrDdCfDisarm" not in sync and "if (pd->cf.armed) {" in sync
+    assert sync.index("vcr_rdtsc()") < sync.index("VcrDdCfDrain(pd);")
+    # the drain itself reads no clock (its callers time it)
+    assert "vcr_rdtsc" not in _fn(CFC, "BOOL VcrDdCfDrain(VCR_PDEV *pd)")
+    # log-only: the profile helper touches no register
+    for reg in ("cf_rd(", "cf_wr(", "pjRegs", "cf_fence("):
+        assert reg not in prof, reg
 
 
 def test_the_timed_wrappers_are_what_the_runtime_calls():

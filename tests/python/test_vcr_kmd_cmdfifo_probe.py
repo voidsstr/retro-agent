@@ -268,7 +268,8 @@ def test_perf_scene_setup_is_refused_where_it_cannot_mean_what_it_says():
 
 BASE = dict(mode="perf", res="640x480", bpp=16, frames=200, full=False, novsync=True, tests="",
             zfmt=None, noz=False, pace=None, fill=None, tex=1, zt=False, blend=False, point=False,
-            minify=1, scene=None, tris=None, expect_fifo=None, expect_wraps=3)
+            minify=1, scene=None, tris=None, expect_fifo=None,
+            expect_wraps=d3dprobe_run.LAP_WRAPS_DEFAULT)
 
 
 def test_the_scene_arguments_pass_through_only_when_given():
@@ -386,6 +387,57 @@ def test_on_windowed_counts_what_the_run_added_to_the_desktop_pdev():
     assert _verdict(pre, [OTHER(6), CA(7, 6, 12), CC(8)], 5, per=2)["ok"]
     # fifosync alone: no wraps asked for
     assert _verdict(pre, [OTHER(6), CA(7, 6, 4), CC(8)], 5, frames=0)["ok"]
+
+
+def _define(src, name):
+    m = re.search(rf"#define {name}\s+(\w+)", src)
+    assert m, name
+    return int(m.group(1).rstrip("uU"), 0)
+
+
+def test_the_wrap_default_is_what_a_packed_fifolap_frame_makes():
+    """--expect-wraps' default from the TRUE sources (review 2026-12-22): a
+    fifolap frame is LAP_TRIS triangles (d3dprobe.c), each ONE packet 3 of a
+    header and three untextured vertices (RGB, A, Z, Wfbi - include/
+    vcr_vtxplan.h's table: 27 writes a triangle with float colour, 18 with
+    D3DFastSetup bit 0's packed colour, each the vertex's words and its
+    command, three times), and a lap of the ring is VCR_CF_SIZE less
+    VCR_CF_END_ADJUST (include/vcr_cmdfifo.h). A frame wraps the ring at least
+    floor(bytes / lap) times whether it starts the ring afresh or not - 3 with
+    float colour, but 2 packed: the old default of 3 failed every correct
+    packed run. The default must be met by both."""
+    tris = eval(re.search(r"#define LAP_TRIS (\([^)]*\))", PROBE).group(1),
+                {"__builtins__": {}}, {n: int(_const(n)) for n in ("LAP_LAYERS", "LAP_TILES")})
+    assert tris == 32768
+    cfh = _read("include/vcr_cmdfifo.h")
+    lap = _define(cfh, "VCR_CF_SIZE") - _define(cfh, "VCR_CF_END_ADJUST")
+    assert lap == 1044448
+    table = _read("include/vcr_vtxplan.h")
+    writes = {}
+    for form, label in (("float", "off (the proven)"), ("packed", "0x01 packed")):
+        m = re.search(re.escape(label) + r"\s+(\d+)\s+(\d+)\s+(\d+)", table)
+        assert m, label
+        writes[form] = int(m.group(1))                  # the untextured column
+    assert writes == {"float": 27, "packed": 18}
+    # a packet 3: a header and three vertices, each a vertex's writes less its command
+    pk3 = {f: 1 + 3 * (w // 3 - 1) for f, w in writes.items()}
+    assert pk3 == {"float": 25, "packed": 16}
+    assert "a packet 3 of 25 dwords" in PROBE           # the probe's own account agrees
+    floor = {f: tris * dw * 4 // lap for f, dw in pk3.items()}
+    assert floor == {"float": 3, "packed": 2}
+    assert d3dprobe_run.LAP_WRAPS_DEFAULT == min(floor.values()) == 2
+    # the runner's every fallback is the constant, never a literal
+    for site in ('getattr(a, "expect_wraps", LAP_WRAPS_DEFAULT)',
+                 "wraps_per_frame=LAP_WRAPS_DEFAULT", "default=LAP_WRAPS_DEFAULT"):
+        assert site in RUN, site
+    assert not re.search(r'getattr\(a, "expect_wraps", \d', RUN)
+    # and a correct packed run passes with it: 3 frames of 2.008 laps = 6 wraps
+    pre = [SW(1), ARM(2), CA(3, 5, 4), CC(4)]
+    v = d3dprobe_run.cmdfifo_verdict(_ent(pre), _ent([CA(5, 6, 10), CC(6)]), 4, "on", 3)
+    assert v["ok"] and v["wraps"] == 6, v
+    # one short of that does not
+    v = d3dprobe_run.cmdfifo_verdict(_ent(pre), _ent([CA(5, 6, 9), CC(6)]), 4, "on", 3)
+    assert not v["ok"] and "at least 6 expected (2 a frame)" in v["why"][0], v
 
 
 def test_on_fullscreen_a_new_pdev_counts_from_zero_not_from_the_old_one():
@@ -546,7 +598,7 @@ def test_without_the_expectation_the_ring_is_never_read(monkeypatch, tmp_path):
 
 def test_the_runner_documents_and_parses_the_options():
     for opt in ('"--scene", choices=("setup",)', '"--tris", type=int', '"--expect-fifo", choices=("on", "off")',
-                '"--expect-wraps", type=int, default=3'):
+                '"--expect-wraps", type=int, default=LAP_WRAPS_DEFAULT'):
         assert opt in RUN, opt
     start = RUN.index('"""')
     doc = RUN[start:RUN.index('"""', start + 3)]

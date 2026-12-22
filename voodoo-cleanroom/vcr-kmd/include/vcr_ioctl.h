@@ -229,7 +229,7 @@
 #define VCR_CFE_COUNT_B         7u      /* counters: b=triangles c=state packets d=KB (+ polls) */
 #define VCR_CFE_COUNT_C         8u      /* counters: b=refusals c=fences d=failures (+ stalls) */
 #define VCR_CFE_SWITCH          9u      /* the switch at init: b=word c=on for this PDEV d=ring size */
-#define VCR_CFE_DISARMS         10u     /* the disarms by reason (VCR_CF_D_* order): b=direct c=texflush d=glide */
+#define VCR_CFE_DISARMS         10u     /* the disarms by reason (VCR_CF_D_* order): b=direct c=texflush d=trt */
 #define VCR_CFE_NEXT_FREE       11u
 /* reserved codes: G02 defines IOCTL_VCR_ENGINE_LOST, VCR_ESC_ENGINE_FAULT and
  * VCR_EV_ENGINE_LOST with exactly these values, and nothing else takes them */

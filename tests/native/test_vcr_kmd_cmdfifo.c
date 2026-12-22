@@ -25,6 +25,14 @@
  *     never ahead of the writer, a stalled chip is a STALL (never a write), and
  *     a drain ends with the read pointer at the write position - at every
  *     reader speed, across thousands of laps' worth of wraps;
+ *   - the drain's budget (review 2026-12-22, vcr_cf_drain_budget): a chip that
+ *     fetches a whole lap slower than one VCR_CF_SPIN_CAP of reads DRAINS (the
+ *     build before the review called it a wedge - an engine reset mid-frame),
+ *     a standing one fails after exactly VCR_CF_SPIN_CAP reads, one that stops
+ *     part-way VCR_CF_SPIN_CAP reads after its last progress, and one that
+ *     creeps without arriving at VCR_CF_DRAIN_CAP; the bytes outstanding
+ *     (vcr_cf_outstanding) are 0 when drained and fall at every step the chip
+ *     takes, the JMP included;
  *   - the arm decision's order (the cheap tests first, a foreign FIFO never
  *     re-initialised), the layout test, and the per-chip switch bits.
  * tests/python/test_vcr_kmd_cmdfifo.py pins the wiring in the true sources and
@@ -444,6 +452,65 @@ static int drain(writer *w, chip *c, unsigned budget)
     }
 }
 
+/* the drain as display/vcrdd_cmdfifo.c VcrDdCfDrain runs it since the
+ * 2026-12-22 review, against the model: the chip fetches `speed` dwords every
+ * `every` reads and stops for good once it has fetched `stop` (0 = never);
+ * one read a poll (the driver's cf_readptr spends two or more - the budgets
+ * count reads either way). `restart` 0 is the build before the review: one
+ * VCR_CF_SPIN_CAP for the whole wait. 1 = drained, 0 = failed; *reads = the
+ * reads it spent */
+static int drain_budgeted(writer *w, chip *c, unsigned every, unsigned stop, int restart,
+                          unsigned *reads)
+{
+    vcr_u32 budget = VCR_CF_SPIN_CAP, total = VCR_CF_DRAIN_CAP, had;
+    vcr_i32 left = vcr_cf_outstanding(&w->r), last = left;
+    unsigned n = 0;
+    for (;;) {
+        vcr_u32 rp;
+        vcr_i32 now;
+        had = budget;
+        if (!budget) {                  /* cf_readptr: the budget ran out first */
+            *reads = n;
+            return 0;
+        }
+        budget--;
+        n++;
+        if (n % every == 0)
+            chip_tick(c);
+        if (stop && c->fetched >= stop)
+            c->speed = 0;
+        rp = VCR_CF_BASE + c->rpos;
+        total -= had - budget;
+        if (!vcr_cf_readptr_plausible(&w->r, rp))
+            w->implausible++;
+        vcr_cf_update_read(&w->r, rp);
+        now = vcr_cf_outstanding(&w->r);
+        if (now > last || now < 0)
+            w->implausible++;           /* the count never grows during a drain */
+        last = now;
+        if (vcr_cf_drained(&w->r, rp)) {
+            *reads = n;
+            return 1;
+        }
+        if (restart)
+            budget = vcr_cf_drain_budget(&w->r, &left, budget, total);
+        if (budget > total)
+            w->implausible++;           /* the invariant the helper keeps */
+    }
+}
+
+/* a lap queued behind a stalled chip, from a fresh ring: the bytes written */
+static unsigned fill_lap(writer *w)
+{
+    unsigned written = 0;
+    memset(&CH, 0, sizeof CH);
+    memset(w, 0, sizeof *w);
+    vcr_cf_reset(&w->r, VCR_CF_BASE, VCR_CF_SIZE);
+    while (write_req(w, &CH, 4096, 1) == 1)
+        written += 4096;
+    return written;
+}
+
 static void ring_run(unsigned speed, unsigned reqs, unsigned seed, unsigned maxreq)
 {
     writer w;
@@ -553,6 +620,139 @@ TEST(the_room_model_at_its_edges) {
 
 /* ---- the arm decision, the layout, the switch ------------------------------------- */
 
+TEST(the_drains_budget_restarts_only_on_progress) {
+    vcr_cf_ring r, bad;
+    vcr_i32 left, l2;
+    /* the bounds: 8 SPIN_CAPs, about 10 s at .124's ~0.6 us a read - a third
+     * of XP's display watchdog (V56K-SLI-FINDINGS section 22) */
+    CHECK_EQ_U(VCR_CF_SPIN_CAP, 2000000u);
+    CHECK_EQ_U(VCR_CF_DRAIN_CAP, 16000000u);
+    vcr_cf_reset(&r, VCR_CF_BASE, VCR_CF_SIZE);
+    CHECK_EQ_I(vcr_cf_outstanding(&r), 0);
+    vcr_cf_advance(&r, 4096);
+    CHECK_EQ_I(vcr_cf_outstanding(&r), 4096);
+    left = vcr_cf_outstanding(&r);
+    /* the chip stood: the budget runs on down */
+    CHECK_EQ_U(vcr_cf_drain_budget(&r, &left, 17, 1000), 17u);
+    CHECK_EQ_I(left, 4096);
+    /* 64 bytes nearer: a fresh SPIN_CAP */
+    vcr_cf_update_read(&r, VCR_CF_BASE + 64);
+    CHECK_EQ_I(vcr_cf_outstanding(&r), 4096 - 64);
+    CHECK_EQ_U(vcr_cf_drain_budget(&r, &left, 17, VCR_CF_DRAIN_CAP - 100), VCR_CF_SPIN_CAP);
+    CHECK_EQ_I(left, 4096 - 64);
+    /* the same place again: no restart */
+    CHECK_EQ_U(vcr_cf_drain_budget(&r, &left, 5, VCR_CF_DRAIN_CAP - 105), 5u);
+    /* progress with less than a SPIN_CAP of the cap left: only the cap's rest */
+    vcr_cf_update_read(&r, VCR_CF_BASE + 128);
+    CHECK_EQ_U(vcr_cf_drain_budget(&r, &left, 5, 1234), 1234u);
+    CHECK_EQ_U(vcr_cf_drain_budget(&r, &left, 0, 0), 0u);      /* and none once it is spent */
+    /* a pointer credited past the writer (negative) is never progress */
+    bad = r;
+    l2 = left;
+    bad.room_read = (vcr_i32)(vcr_cf_lap(&bad) - VCR_CF_MARGIN) + 8;
+    CHECK_EQ_I(vcr_cf_outstanding(&bad), -8);
+    CHECK_EQ_U(vcr_cf_drain_budget(&bad, &l2, 9, 1000), 9u);
+    CHECK_EQ_I(l2, left);
+    /* across the JMP: the tail it skips counts until the chip jumps, and the
+     * jump is progress */
+    vcr_cf_reset(&r, VCR_CF_BASE, VCR_CF_SIZE);
+    while (vcr_cf_check(&r, 4096) == VCR_CF_OK) {
+        vcr_cf_advance(&r, 4096);
+        vcr_cf_update_read(&r, VCR_CF_BASE + r.wofs);
+    }
+    CHECK_EQ_I(vcr_cf_outstanding(&r), 0);
+    {
+        vcr_u32 jmp_at = VCR_CF_BASE + r.wofs, tail = vcr_cf_lap(&r) - r.wofs;
+        vcr_cf_wrap(&r);
+        vcr_cf_advance(&r, 64);
+        CHECK_EQ_I(vcr_cf_outstanding(&r), (vcr_i32)(tail + 64));
+        left = vcr_cf_outstanding(&r);
+        vcr_cf_update_read(&r, jmp_at);                 /* still at the JMP */
+        CHECK_EQ_U(vcr_cf_drain_budget(&r, &left, 3, 1000), 3u);
+        vcr_cf_update_read(&r, VCR_CF_BASE + 32);       /* through it */
+        CHECK_EQ_I(vcr_cf_outstanding(&r), 32);
+        CHECK_EQ_U(vcr_cf_drain_budget(&r, &left, 3, VCR_CF_DRAIN_CAP), VCR_CF_SPIN_CAP);
+        CHECK_EQ_I(left, 32);
+        vcr_cf_update_read(&r, VCR_CF_BASE + 64);
+        CHECK(vcr_cf_drained(&r, VCR_CF_BASE + 64), "at the writer");
+        CHECK_EQ_I(vcr_cf_outstanding(&r), 0);
+    }
+}
+
+TEST(a_slow_chip_drains_a_standing_one_fails) {
+    writer w;
+    unsigned written, dw, reads = 0;
+    /* a lap queued, the chip fetching one dword every 16 reads: about 4.2
+     * million reads, twice one SPIN_CAP. The build before the review spent
+     * ONE SPIN_CAP on the whole wait and called it a wedge */
+    written = fill_lap(&w);
+    dw = written / 4u;
+    CHECK(written + 4096 > VCR_CF_SIZE - VCR_CF_END_ADJUST - VCR_CF_MARGIN, "a whole lap queued");
+    CHECK_EQ_I(vcr_cf_outstanding(&w.r), (vcr_i32)written);
+    CHECK(dw * 16u > VCR_CF_SPIN_CAP, "slower than one SPIN_CAP");
+    CH.speed = 1;
+    CHECK_EQ_I(drain_budgeted(&w, &CH, 16, 0, 0, &reads), 0);
+    CHECK_EQ_U(reads, VCR_CF_SPIN_CAP);
+    /* ... and now: drained, every dword fetched once and in order */
+    written = fill_lap(&w);
+    CH.speed = 1;
+    CHECK_EQ_I(drain_budgeted(&w, &CH, 16, 0, 1, &reads), 1);
+    CHECK_EQ_U(reads, dw * 16u);
+    CHECK_EQ_U(CH.next_read, w.next_write);
+    CHECK_EQ_U(CH.bad + w.overwrites + w.implausible, 0u);
+    CHECK_EQ_I(vcr_cf_outstanding(&w.r), 0);
+    /* a chip that stands: exactly one SPIN_CAP, nothing fetched */
+    fill_lap(&w);
+    CHECK_EQ_I(drain_budgeted(&w, &CH, 16, 0, 1, &reads), 0);
+    CHECK_EQ_U(reads, VCR_CF_SPIN_CAP);
+    CHECK_EQ_U(CH.fetched, 0u);
+    /* one that stops half-way: a SPIN_CAP after its last step */
+    fill_lap(&w);
+    CH.speed = 1;
+    CHECK_EQ_I(drain_budgeted(&w, &CH, 16, dw / 2u, 1, &reads), 0);
+    CHECK_EQ_U(CH.fetched, dw / 2u);
+    CHECK_EQ_U(reads, (dw / 2u) * 16u + VCR_CF_SPIN_CAP);
+    CHECK_EQ_U(CH.bad + w.overwrites + w.implausible, 0u);
+    /* one that creeps without arriving: the cap, to the read */
+    fill_lap(&w);
+    CH.speed = 1;
+    CHECK(dw * 64u > VCR_CF_DRAIN_CAP, "slower than the cap");
+    CHECK_EQ_I(drain_budgeted(&w, &CH, 64, 0, 1, &reads), 0);
+    CHECK_EQ_U(reads, VCR_CF_DRAIN_CAP);
+    CHECK(CH.fetched > 0 && CH.fetched < dw, "moving, not arrived");
+    CHECK_EQ_U(CH.bad + w.overwrites + w.implausible, 0u);
+}
+
+TEST(a_slow_drain_through_the_jumps) {
+    writer w;
+    unsigned i, reads = 0;
+    /* a ring that has wrapped many times, a lap queued, the drain slow
+     * enough to need its budget restarted across the JMP */
+    memset(&CH, 0, sizeof CH);
+    memset(&w, 0, sizeof w);
+    vcr_cf_reset(&w.r, VCR_CF_BASE, VCR_CF_SIZE);
+    CH.speed = 3;
+    srand(12);
+    for (i = 0; i < 3000; i++) {
+        vcr_i32 out;
+        CHECK_EQ_I(write_req(&w, &CH, 4u * (1u + (unsigned)rand() % 1024u), 4u * RDW), 1);
+        out = vcr_cf_outstanding(&w.r);
+        if (out < (vcr_i32)((w.next_write - CH.next_read) * 4u) ||
+            out > (vcr_i32)(VCR_CF_SIZE - VCR_CF_END_ADJUST - VCR_CF_MARGIN)) {
+            CHECK(0, "the outstanding count left what the model holds");
+            break;
+        }
+    }
+    CHECK(w.wraps > 4, "wrapped");
+    CH.speed = 1;
+    CHECK_EQ_I(drain_budgeted(&w, &CH, 16, 0, 1, &reads), 1);
+    CHECK(reads > VCR_CF_SPIN_CAP, "a wait the old single budget would have failed");
+    CHECK_EQ_U(CH.next_read, w.next_write);
+    CHECK_EQ_U(CH.jumps, w.wraps);
+    CHECK_EQ_U(CH.bad + w.overwrites + w.implausible, 0u);
+    CHECK_EQ_I(vcr_cf_outstanding(&w.r), 0);
+}
+
 TEST(the_arm_decision_cheap_tests_first) {
     unsigned on = 0x1feu, off = 0;
     CHECK_EQ_U(vcr_cf_arm_why(0, 1, 1, 4, 0, on, on, 0), VCR_CF_R_OFF);
@@ -605,6 +805,9 @@ MUNIT_MAIN("vcr-kmd Direct3D command FIFO (vcr_cmdfifo.h, D3DCmdFifo)", {
     RUN(the_ring_never_overwrites_what_the_chip_has_not_read);
     RUN(a_stalled_chip_is_a_stall_never_a_write);
     RUN(the_room_model_at_its_edges);
+    RUN(the_drains_budget_restarts_only_on_progress);
+    RUN(a_slow_chip_drains_a_standing_one_fails);
+    RUN(a_slow_drain_through_the_jumps);
     RUN(the_arm_decision_cheap_tests_first);
     RUN(the_window_must_lie_clear_of_the_desktop);
     RUN(the_switch_is_a_bit_per_chip);

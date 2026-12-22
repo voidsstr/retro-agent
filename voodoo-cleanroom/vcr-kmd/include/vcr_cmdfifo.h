@@ -84,6 +84,8 @@
 #define VCR_CF_THRESH       ((0xfu << 5) | 0x8u)    /* cmdFifoThresh: Glide, not a Banshee */
 #define VCR_CF_THRESH_H3    ((0x9u << 5) | 0x2u)    /* ... and on a Banshee (minihwc.c) */
 #define VCR_CF_SPIN_CAP     2000000u      /* register reads per wait = vcrdd_2d.c SPIN_CAP */
+#define VCR_CF_DRAIN_CAP    (8u * VCR_CF_SPIN_CAP)  /* reads a drain's read-pointer wait may
+                                                     * spend in all: vcr_cf_drain_budget */
 #define VCR_CF_STAGE_MAX    64u           /* register writes collected before they are packed */
 #define VCR_CF_PACK_MAX     (2u * VCR_CF_STAGE_MAX)    /* dwords: a header per write at worst */
 
@@ -138,7 +140,8 @@ enum {
     VCR_CF_E_RANGE,         /* the read pointer read outside the ring, or unaligned */
     VCR_CF_E_PACK,          /* a register write no packet-1 header can carry */
     VCR_CF_E_VERIFY,        /* the arm read back other than it wrote: the ring never ran */
-    VCR_CF_E_DRAIN,         /* a drain: the read pointer never reached the write position */
+    VCR_CF_E_DRAIN,         /* a drain: the read pointer stood still VCR_CF_SPIN_CAP reads, or
+                             * had not reached the write position in VCR_CF_DRAIN_CAP */
     VCR_CF_E_IDLE           /* a drain: the chip never read idle afterwards */
 };
 
@@ -151,6 +154,11 @@ enum {
     VCR_CF_D_GLIDE,         /* a Glide hand-over (GETLINEARADDR, HWCSETEXCLUSIVE, SLI/AA, PCI) */
     VCR_CF_D_TOOL,          /* a harness escape (register, PCI, snapshot, reset, clock, FIFO) */
     VCR_CF_D_CTXGONE,       /* the PDEV's last Direct3D context went away */
+    VCR_CF_D_TRT,           /* a tiled render target's resolve or unresolve copy (Diag\D3DFeat
+                             * bit 0, vcrdd_trt.c copy(): the 2D engine, direct) - every
+                             * fullscreen flip and every Lock of a tiled target that the 3D
+                             * engine drew since, until the copies go through the ring (G47
+                             * phase 1b). Appended: the reasons before it keep their numbers */
     VCR_CF_D_N
 };
 
@@ -419,6 +427,46 @@ static __inline int vcr_cf_fence_due(const vcr_cf_ring *r, vcr_u32 ndw)
 static __inline int vcr_cf_drained(const vcr_cf_ring *r, vcr_u32 readptrl)
 {
     return readptrl == r->base + r->wofs;
+}
+
+/* the bytes the chip has yet to fetch, as the room model counts them: what was
+ * written - a jumped lap's skipped tail included - less what was credited.
+ * 0 on a fresh or drained ring; negative only after a read pointer was
+ * credited past the writer, which a chip cannot do */
+static __inline vcr_i32 vcr_cf_outstanding(const vcr_cf_ring *r)
+{
+    return (vcr_i32)(vcr_cf_lap(r) - VCR_CF_MARGIN) - r->room_read;
+}
+
+/* THE DRAIN'S BUDGET (review 2026-12-22). A drain waits for the chip to fetch
+ * EVERYTHING queued - up to a lap, a megabyte that can hold seconds of chip
+ * time (a frame of large textured triangles) - where the direct path never
+ * queues more than chip 0's 31-entry FIFO and spends a SPIN_CAP per wait, one
+ * triangle at a time. One VCR_CF_SPIN_CAP for the whole queue made such a
+ * frame a "wedge": an engine reset mid-frame and the direct path for the rest
+ * of the PDEV. So the read-pointer wait's budget measures NO PROGRESS, as the
+ * direct path's waits do: VCR_CF_SPIN_CAP reads of a pointer that comes no
+ * nearer the writer. It restarts only when the chip came nearer - `left`, the
+ * bytes outstanding at the last restart, went down - and never to more than
+ * `total`, what the whole wait has left of VCR_CF_DRAIN_CAP: a pointer that
+ * keeps moving without arriving still ends there. 8 SPIN_CAPs are about 10 s
+ * at .124's ~0.6 us a read (G02: two SPIN_CAPs ~2.4 s), a third of the ~30 s
+ * XP's display watchdog allows a thread inside the driver before 0xEA (the
+ * vintage lane's 50-100 s spins always lost to it, its 2 s ones never did:
+ * retro-3dfx V56K-SLI-FINDINGS section 22). A pointer that stands, or one
+ * credited past the writer, is no progress; each restart needs fewer bytes
+ * outstanding, so even without the cap there are at most a lap's dwords of
+ * them. The idle tail after the wait has a SPIN_CAP of its own (VcrDd2dSync's).
+ * Call after vcr_cf_update_read; `budget` <= `total` going in stays so */
+static __inline vcr_u32 vcr_cf_drain_budget(const vcr_cf_ring *r, vcr_i32 *left, vcr_u32 budget,
+                                            vcr_u32 total)
+{
+    vcr_i32 now = vcr_cf_outstanding(r);
+    if (now >= 0 && now < *left) {
+        *left = now;
+        return total < VCR_CF_SPIN_CAP ? total : VCR_CF_SPIN_CAP;
+    }
+    return budget;
 }
 
 /* ---- the arm decision ---------------------------------------------------------------- */

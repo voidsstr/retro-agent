@@ -117,10 +117,11 @@
  * never in the default list, and path-agnostic - they pass on the direct path
  * too, so d3dprobe_run.py --expect-fifo on|off reads event 515 after the run):
  * fifolap draws 32768 triangles a frame - four layers of 64x64 tiles, a little
- * over three laps of the ring - and checks all 16384 tile centres a frame
- * against the top layer, 3 frames; fifosync locks, fills and draws one managed
- * 8x8 texture 64 times in one frame and checks every cell shows its own
- * colour. See test_fifolap / test_fifosync.
+ * over three laps of the ring (two with D3DFastSetup bit 0's packed colour:
+ * d3dprobe_run.py --expect-wraps defaults to 2) - and checks all 16384 tile
+ * centres a frame against the top layer, 3 frames; fifosync locks, fills and
+ * draws one managed 8x8 texture 64 times in one frame and checks every cell
+ * shows its own colour. See test_fifolap / test_fifosync.
  *
  * The 3D state a Glide program leaves behind (G03, vcr-kmd Diag\D3DSafe bit 1):
  * residue (explicit, never in the default list) draws one frame whose every

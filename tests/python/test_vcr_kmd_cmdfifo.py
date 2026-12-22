@@ -25,7 +25,12 @@ decision) is native: tests/native/test_vcr_kmd_cmdfifo.c. This file pins:
     state it did not see) goes out as the direct path's own writes, staged;
   - the two levels (a drain keeps the ring, a direct writer disarms it), the
     hand-overs that disarm it, the heap floor, the integer-only rule, the
-    bounded waits, and every 515 line whole in the ring (95 characters).
+    bounded waits, and every 515 line whole in the ring (95 characters);
+  - the 2026-12-22 review's fixes: a drain's read-pointer wait on a budget
+    that restarts while the chip comes nearer the writer (VCR_CF_DRAIN_CAP in
+    all) and an idle tail with a budget of its own; a tiled render target's
+    resolve/unresolve copy disarming under its own reason (trt), reported in
+    515/10 with every other reason.
 """
 import re
 import shutil
@@ -89,6 +94,7 @@ MPC = _read("miniport/vcrmp.c")
 MPH = _read("miniport/vcrmp.h")
 MK = _read("Makefile")
 README = _read("README.md")
+TRT = _read("display/vcrdd_trt.c")
 
 
 # ---- the switch ---------------------------------------------------------------------------
@@ -202,9 +208,26 @@ def test_two_levels_a_drain_keeps_the_ring_a_direct_writer_disarms_it():
         pos = _order(f, "EngRestoreFloatingPointState(c->fpu);",
                      "if (c->pd->cf.armed) VcrDdCfFlush(c->pd);")
         assert f.rindex("vcr_cr_drop(&c->pd->cr);") > pos[-1], sig
-    # the drain: staged out, a fence, the read pointer at the write position, idle
-    _order(_c(CFC, "BOOL VcrDdCfDrain("), "cf_stage_out(pd)", "cf_fence(pd);", "vcr_cf_drained(",
-           "vcr_idle_run(")
+    # the drain: staged out, a fence, the read pointer at the write position,
+    # the budget restarted only on progress (review 2026-12-22), then idle
+    _order(_c(CFC, "BOOL VcrDdCfDrain("), "cf_stage_out(pd)", "cf_fence(pd);",
+           "left = vcr_cf_outstanding(&f->ring);", "vcr_cf_update_read(&f->ring, rp);",
+           "if (vcr_cf_drained(&f->ring, rp)) break;",
+           "budget = vcr_cf_drain_budget(&f->ring, &left, budget, total);", "vcr_idle_run(")
+    # a tiled render target's resolve/unresolve copy (vcrdd_trt.c copy(), D3DFeat
+    # bit 0) is the 2D engine's, written direct: disarmed after the first sync,
+    # under its OWN reason - VcrDdRoom would count it as `direct` - so 515/10
+    # shows what it costs (every fullscreen flip of a drawn target on .124)
+    cp = _c(TRT, "static BOOL copy(")
+    first = cp.index("VcrDd2dSync(pd);")
+    dis = cp.index("if (pd->cf.armed) VcrDdCfDisarm(pd, VCR_CF_D_TRT);")
+    assert first < dis < cp.index("ok = VcrDd2dCopyTiled(") < cp.rindex("VcrDd2dSync(pd);")
+    assert cp.count("VcrDdCfDisarm(") == 1 and "VcrDdQuiesce(" not in cp
+    # its only caller of the 2D copy: no other way round the reason
+    for name, src in (("vcrdd_trt.c", TRT), ("vcrdd_2d.c", D2D), ("vcrdd_3d.c", E3D), ("vcrdd_d3d.c", D3D),
+                      ("vcrdd_ddraw.c", DDR), ("vcrdd_escape.c", ESC), ("vcrdd.c", DDC)):
+        calls = len(re.findall(r"\bVcrDd2dCopyTiled\(", _code(src)))
+        assert calls == (1 if name == "vcrdd_trt.c" else 1 if name == "vcrdd_2d.c" else 0), (name, calls)
     # the disarm: drained, cmdFifo0 off, read back
     _order(_c(CFC, "BOOL VcrDdCfDisarm("), "VcrDdCfDrain(pd)", "cf_wr(pd, VCR_CF_BASESIZE0, 0);",
            "cf_rd(pd, VCR_CF_BASESIZE0) & VCR_CMDFIFO_EN")
@@ -274,14 +297,25 @@ def test_every_wait_is_bounded_and_the_module_is_integer_only():
     assert rp.count("(*budget)--;") == 2, rp
     _order(_c(CFC, "static volatile vcr_u32 *cf_ring_begin("), "ULONG budget = VCR_CF_SPIN_CAP",
            "cf_readptr(pd, &budget, &rp)")
-    _order(_c(CFC, "BOOL VcrDdCfDrain("), "ULONG budget = VCR_CF_SPIN_CAP",
-           "while (budget && run < VCR_IDLE_READS) {")
+    # the drain (review 2026-12-22): the read-pointer wait's SPIN_CAP restarts
+    # only while the chip comes nearer the writer, every read also spent from
+    # VCR_CF_DRAIN_CAP; the idle tail has a SPIN_CAP of its own
+    assert re.search(r"#define VCR_CF_DRAIN_CAP\s+\(8u \* VCR_CF_SPIN_CAP\)", CFH)
+    _order(_c(CFC, "BOOL VcrDdCfDrain("),
+           "ULONG budget = VCR_CF_SPIN_CAP, total = VCR_CF_DRAIN_CAP, had, idle = VCR_CF_SPIN_CAP;",
+           "had = budget;", "if (!cf_readptr(pd, &budget, &rp)) {", "cf_fail(pd, VCR_CF_E_DRAIN, rp);",
+           "total -= had - budget;", "budget = vcr_cf_drain_budget(&f->ring, &left, budget, total);",
+           "while (idle && run < VCR_IDLE_READS) {", "idle--;")
+    # the helper never hands out more than SPIN_CAP, nor more than the cap leaves
+    db = _c(CFH, "static __inline vcr_u32 vcr_cf_drain_budget(")
+    _order(db, "vcr_i32 now = vcr_cf_outstanding(r);", "if (now >= 0 && now < *left) {", "*left = now;",
+           "return total < VCR_CF_SPIN_CAP ? total : VCR_CF_SPIN_CAP;", "return budget;")
     # the loops: two for(;;) (cf_ring_begin, the drain) and two while (cf_readptr,
     # the drain's idle run) on a SPIN_CAP budget; the arm's bounded idle wait;
     # two counted copies (a packet into the ring, the stage). Nothing else loops.
     assert code.count("for (;;)") == 2
     assert re.findall(r"\bwhile \([^)]*\)", code) == ["while (*budget)",
-                                                     "while (budget && run < VCR_IDLE_READS)"]
+                                                     "while (idle && run < VCR_IDLE_READS)"]
     assert sorted(re.findall(r"\bfor \((\w[^;)]*;[^;)]*);", code)) == sorted(
         ["i = 0; i < ndw", "i = 0; i < 4 * VCR_IDLE_READS && run < VCR_IDLE_READS", "i = 0; i < n"])
     assert len(re.findall(r"\bfor \(", code)) == 5
@@ -615,8 +649,9 @@ def test_every_515_line_is_whole_in_the_ring():
     """The ring keeps 95 characters a message (VCR_LOG_MSG_LEN 96): every
     vcrdd_cmdfifo.c line, expanded at its worst (%x 8, %u 10 - every counter
     at 2^32 - 1 - %s the longest string it can be), fits, so no line is ever
-    cut. That is why the seven disarm reasons have a line of their own (what
-    10): beside the four counters of what 8 they came to 175 characters."""
+    cut. That is why the disarm reasons have a line of their own (what 10):
+    beside the four counters of what 8 they came to 175 characters - and
+    eight is all that line holds (95 exactly)."""
     src = CFC
     width = int(re.search(r"#define VCR_LOG_MSG_LEN\s+(\d+)", _read("include/vcr_log.h")).group(1)) - 1
     assert width == 95
@@ -639,6 +674,27 @@ def test_every_515_line_is_whole_in_the_ring():
     whats = sorted({a[2] for a in calls})
     assert whats == sorted(f"VCR_CFE_{w}" for w in ("FIRST_ARM", "REFUSED", "FAILED", "PRINT", "RESET",
                                                   "COUNT_A", "COUNT_B", "COUNT_C", "SWITCH", "DISARMS"))
+
+
+def test_the_disarm_reasons_are_appended_and_all_reported():
+    """VCR_CF_D_TRT (review 2026-12-22) went on the END of the reasons, so the
+    seven before it keep their numbers, and 515 what 10 reports every reason
+    in enum order - b..d the three a frame can cost (direct, texflush, trt)."""
+    enum = CFH[CFH.index("VCR_CF_D_DIRECT = 0,"):]
+    enum = enum[:enum.index("};")]
+    names = re.findall(r"\b(VCR_CF_D_\w+)", _code(enum))
+    assert names == ["VCR_CF_D_DIRECT", "VCR_CF_D_TEXFLUSH", "VCR_CF_D_ASSERT", "VCR_CF_D_TERM",
+                     "VCR_CF_D_GLIDE", "VCR_CF_D_TOOL", "VCR_CF_D_CTXGONE", "VCR_CF_D_TRT", "VCR_CF_D_N"]
+    call = next(a for a in _vcrdd_calls(_code(CFC)) if a[2] == "VCR_CFE_DISARMS")
+    assert call[3:6] == ["d[VCR_CF_D_DIRECT]", "d[VCR_CF_D_TEXFLUSH]", "d[VCR_CF_D_TRT]"], call
+    assert _cstr(call[6]) == "disarms " + "/".join(["%u"] * (len(names) - 1))
+    assert call[7:] == [f"d[{n}]" for n in names[:-1]], call
+    # the disarm counts every reason below VCR_CF_D_N
+    assert "if (why < VCR_CF_D_N) f->disarms[why]++;" in _c(CFC, "BOOL VcrDdCfDisarm(")
+    # the decode table and the ABI comment name it
+    line = next(ln for ln in EVH.splitlines() if "VCR_EV_DD_CMDFIFO" in ln)
+    assert "direct/texflush/assert/term/glide/tool/ctxgone/trt" in line and "d=trt" in line
+    assert re.search(r"#define VCR_CFE_DISARMS\s+10u\s+/\*[^\n]*\bd=trt \*/", IOH)
 
 
 def test_event_515_is_decoded_and_its_switch_word_named_bit_by_bit():

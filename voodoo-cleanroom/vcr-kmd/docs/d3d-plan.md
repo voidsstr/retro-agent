@@ -245,7 +245,11 @@ These follow, roughly in this order. Each item is a design under `designs/`; mos
    `tests/python/test_vcr_kmd_cmdfifo_probe.py`): `d3dprobe render --tests fifolap,fifosync`, `perf --scene setup`
    and `d3dprobe_run.py --expect-fifo on|off`. Next: the bed pass with `D3DCmdFifo=3`, then boot A (absent) and
    boot B (1) on `.124` with the pass table of design §7; phase 1b (the texture flush in the ring, bit 2) only after
-   that.
+   that. **The 2026-12-22 review:** with `Diag\D3DFeat` bit 0 (tiled render targets, `.124`'s setting) every
+   fullscreen flip of a drawn target resolves through a direct 2D copy, so phase 1a disarms and re-arms the ring
+   EVERY FRAME there (515/10's `trt`) - phase 1b should carry those copies through the ring too. The same review
+   gave a drain a no-progress budget (`VCR_CF_DRAIN_CAP` in all), timed the ring's waits in the `D3DFeat` bit 1
+   profile, and set `--expect-wraps` to 2 (a packed-colour `fifolap` frame wraps twice).
 7. G54 and G56 remove the idle waits at flip and Lock.
 8. G51 adds 4-chip SLI for fullscreen D3D (XL, last).
 

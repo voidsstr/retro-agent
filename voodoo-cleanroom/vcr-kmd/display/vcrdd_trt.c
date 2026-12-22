@@ -178,12 +178,20 @@ BOOL VcrDdTrtShadow(VCR_PDEV *pd, PDD_SURFACE_LOCAL s, ULONG bytespp, ULONG is_z
 }
 
 /* the copy, between two syncs: the engine may still be drawing the source, and
- * nothing may look at the destination before the copy is done */
+ * nothing may look at the destination before the copy is done. The copy is
+ * the 2D engine's, written DIRECT: with the Direct3D command FIFO armed
+ * (Diag\D3DCmdFifo) it is disarmed first, under its own reason - the copy
+ * comes at every fullscreen flip of a target the 3D engine drew and at every
+ * Lock of one, so 515 what 10 must show that cost apart from the other direct
+ * writers (VcrDdRoom would disarm it as VCR_CF_D_DIRECT). The next draw arms
+ * it again. Through the ring as 2D packets: G47 phase 1b */
 static BOOL copy(VCR_PDEV *pd, trt_ent *e, ULONG what)
 {
     BOOL ok;
     vcr_cyc t0 = pd->prof_on ? vcr_rdtsc() : 0;     /* D3DFeat bit 1: the clock only */
     VcrDd2dSync(pd);
+    if (pd->cf.armed)
+        VcrDdCfDisarm(pd, VCR_CF_D_TRT);    /* failed: off as well (cf_fail) */
     ok = VcrDd2dCopyTiled(pd, what == VCR_TRT_COPY_RESOLVE, e->off, e->pitch, e->shadow,
                           e->tiles, e->bytespp, (LONG)e->w, (LONG)e->h);
     VcrDd2dSync(pd);
