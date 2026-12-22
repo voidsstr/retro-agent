@@ -41,6 +41,12 @@
  *             bilinear; --minify K: K texels a pixel, no mip levels. Divide
  *             mpix_s by the core clock (`vcrctl clock get`, read BEFORE the
  *             run, never during) for pixels per clock.
+ *   d3dprobe perf --scene setup [--tex 0|1] [--tris N] ...
+ *             THE TRIANGLE PATH (design G47 5.3): N triangles a frame (default
+ *             20000, 1-100000), legs of 2 px, at fixed pseudo-random places,
+ *             one Clear and one Present a frame - "tris_s" is the HAL's setup
+ *             and transport, not fill. --tex 0: diffuse only; 1 (default): a
+ *             64x64 checker MODULATE. --novsync for the HAL's number.
  *   --pace MS  raise the floor between display-mode switches (never below
  *             vcr_pace.h's 3 s; decimal, at most 30000 - anything else is
  *             refused before anything switches); only --full switches modes.
@@ -106,6 +112,15 @@
  * 32 bpp target (8 on 16 bpp) and their alpha through alpha test EQUAL - see
  * test_iterexact. It prints a CRC32 of each frame's quad, which boot A
  * (D3DFastSetup 0) and boot D (0x03, 0x13) must print the same.
+ *
+ * The Direct3D command FIFO (vcr-kmd Diag\D3DCmdFifo, design G47; explicit,
+ * never in the default list, and path-agnostic - they pass on the direct path
+ * too, so d3dprobe_run.py --expect-fifo on|off reads event 515 after the run):
+ * fifolap draws 32768 triangles a frame - four layers of 64x64 tiles, a little
+ * over three laps of the ring - and checks all 16384 tile centres a frame
+ * against the top layer, 3 frames; fifosync locks, fills and draws one managed
+ * 8x8 texture 64 times in one frame and checks every cell shows its own
+ * colour. See test_fifolap / test_fifosync.
  *
  * The 3D state a Glide program leaves behind (G03, vcr-kmd Diag\D3DSafe bit 1):
  * residue (explicit, never in the default list) draws one frame whose every
@@ -335,6 +350,10 @@ static int g_fill_blend;        /* --blend: SRCALPHA/INVSRCALPHA - a read-modify
 static int g_fill_zt;           /* --zt: Z test LESSEQUAL + Z write, each layer nearer (all pass) */
 static int g_fill_minify = 1;   /* --minify K: K texels a pixel along each axis (1 = 1:1) */
 static int g_fill_point;        /* --point: point sampling (default bilinear) */
+/* perf --scene setup (G47 5.3): the triangle-path scene - --tex 0|1 is its
+ * texture, --tris N its triangles a frame */
+static int g_scene_setup;
+static int g_tris, g_tris_given;    /* --tris N (not given: 20000) */
 
 /* --zfmt's names; D3DFMT_UNKNOWN for anything else (refused, nothing created) */
 static D3DFORMAT zfmt_named(const char *v)
@@ -689,6 +708,91 @@ static int perf_fill(const char *adapter, int w, int h)
     return 0;
 }
 
+/* perf --scene setup (design G47 section 5.3; G78 owns the full set of perf
+ * scenes): the existing perf scene is fill-bound and cannot see the triangle
+ * path. This one draws g_tris small triangles a frame (legs of 2 px, about 3
+ * pixels each) at fixed pseudo-random places, one Clear and one Present a
+ * frame, so the number is the HAL's setup and transport. --tex 0: diffuse
+ * only; --tex 1 (the default): a 64x64 checker, MODULATE, point sampled.
+ * The vertices are made once, before the clock starts; DrawPrimitiveUP takes
+ * them SETUP_BATCH triangles at a time. Run it --novsync for the HAL's
+ * number (diagnostic), and with vsync for the campaign's. */
+#define SETUP_BATCH 1000
+#define SETUP_TRIS_DEFAULT 20000
+
+static int perf_setup(const char *adapter, int w, int h)
+{
+    IDirect3DTexture8 *tx = NULL;
+    VT *v;
+    double t_start, dt;
+    int f, i, n, ntri = g_tris_given ? g_tris : SETUP_TRIS_DEFAULT;
+    DWORD seed = 0x2545f491u;
+
+    v = (VT *)malloc((size_t)ntri * 3 * sizeof *v);
+    if (!v || (g_fill_tex && !(tx = checker(64, 0xffff0000, 0xff0000ff)))) {
+        const char *what = v ? "texture" : "vertex array";
+        free(v);
+        say("RESULT {\"mode\":\"perf\",\"sub\":\"setup\",\"adapter\":\"%s\","
+            "\"error\":\"the setup scene's %s was not created\"%s}", adapter, what,
+            cmdfifo_json_held());
+        return 3;
+    }
+    for (i = 0; i < ntri; i++) {
+        float x, y;
+        VT *p = v + 3 * i;
+        seed = seed * 1664525u + 1013904223u;
+        x = (float)(8 + (int)((seed >> 8) % (DWORD)(w > 24 ? w - 16 : 8)));
+        seed = seed * 1664525u + 1013904223u;
+        y = (float)(8 + (int)((seed >> 8) % (DWORD)(h > 24 ? h - 16 : 8)));
+        p[0].x = x;        p[0].y = y;        p[0].u = 0; p[0].v = 0;
+        p[1].x = x + 2.0f; p[1].y = y;        p[1].u = 1; p[1].v = 0;
+        p[2].x = x;        p[2].y = y + 2.0f; p[2].u = 0; p[2].v = 1;
+        for (n = 0; n < 3; n++) {
+            p[n].z = 0.5f;
+            p[n].rhw = 1.0f;
+            p[n].c = 0xffffffff;
+        }
+    }
+    IDirect3DDevice8_SetTexture(g_dev, 0, (IDirect3DBaseTexture8 *)tx);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLOROP,
+                                          tx ? D3DTOP_MODULATE : D3DTOP_SELECTARG1);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLORARG1,
+                                          tx ? D3DTA_TEXTURE : D3DTA_DIFFUSE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_MINFILTER, D3DTEXF_POINT);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_MAGFILTER, D3DTEXF_POINT);
+    IDirect3DDevice8_SetVertexShader(g_dev, FVF_T);
+    say("setup: %d triangles a frame (legs of 2 px), %d a DrawPrimitiveUP, texture %s", ntri,
+        SETUP_BATCH, tx ? "on (MODULATE)" : "off");
+    t_start = now_s();
+    for (f = 0; f < g_frames && !g_focus_lost; f++) {
+        pump();
+        IDirect3DDevice8_Clear(g_dev, 0, NULL, D3DCLEAR_TARGET, 0x00202060, 1.0f, 0);
+        IDirect3DDevice8_BeginScene(g_dev);
+        for (i = 0; i < ntri; i += n) {
+            n = ntri - i < SETUP_BATCH ? ntri - i : SETUP_BATCH;
+            IDirect3DDevice8_DrawPrimitiveUP(g_dev, D3DPT_TRIANGLELIST, n, v + 3 * i, sizeof *v);
+        }
+        IDirect3DDevice8_EndScene(g_dev);
+        IDirect3DDevice8_Present(g_dev, NULL, NULL, NULL, NULL);
+    }
+    dt = now_s() - t_start;
+    IDirect3DDevice8_SetTexture(g_dev, 0, NULL);
+    if (tx)
+        IDirect3DTexture8_Release(tx);
+    free(v);
+    /* the RESULT without its closing brace: main says it before the release
+     * (the FIFO's "after":null) and again after it, as the plain perf does */
+    js("{\"mode\":\"perf\",\"sub\":\"setup\",\"adapter\":\"%s\",\"w\":%d,\"h\":%d,"
+       "\"bpp\":%d,\"fmt\":%u,\"tris_per_frame\":%d,\"tex\":%d,\"frames\":%d,\"frames_run\":%d,"
+       "\"seconds\":%.3f,\"fps\":%.2f,\"tris_s\":%.0f%s", adapter, w, h, g_bpp, (unsigned)g_fmt,
+       ntri, g_fill_tex ? 1 : 0, g_frames, f, dt, dt > 0 ? f / dt : 0.0,
+       dt > 0 ? (double)ntri * f / dt : 0.0, focus_json());
+    return 0;
+}
+
 /* the screen pixel at the centre of texel (tx,ty) of a size-texel texture
  * stretched over [Q0,Q1) */
 static int tpx(int t, int size) { return Q0 + (int)((t + 0.5) * (Q1 - Q0) / size); }
@@ -997,6 +1101,298 @@ static void test_iterexact(const char *t)
     js("%s{\"test\":\"%s\",\"at\":\"crc32\",\"pixels\":%d,\"rgb\":\"%08lx\",\"alpha\":\"%08lx\","
        "\"ok\":%d}", sep(), t, ITX_S * ITX_S, crc_rgb, crc_a, whole);
     if (whole) g_pass++; else g_fail++;
+}
+
+/* ---- the Direct3D command FIFO's checks: fifolap, fifosync (vcr-kmd Diag\D3DCmdFifo) ----
+ * Design G47 section 5. Explicit, never in the default list, and PATH-
+ * AGNOSTIC: both pass on the direct path too (boot A records that), so a pass
+ * does not say which path drew - d3dprobe_run.py --expect-fifo on|off reads
+ * the flight recorder after the run for that (event 515).
+ *
+ * fifolap: LAP_LAYERS layers of 64 x 64 tiles of 4 x 4 pixels over the
+ * readback window, each tile two triangles: 32768 a frame. The HAL sends RGB,
+ * A, Z and Wfbi for every triangle, so one is a packet 3 of 25 dwords (a
+ * header, three vertices of x, y, four float colour channels, z and w): 3.2
+ * MB a frame, a little over three laps of the 1020 KB ring (two with
+ * D3DFastSetup bit 0's packed colour). DrawPrimitiveUP in batches of
+ * LAP_BATCH, alpha blending switched on and off between the batches at
+ * ONE/ZERO - the same picture, but a state packet before every batch, so
+ * state crosses the wraps too. LAP_FRAMES frames, each read back. Every tile
+ * of a layer has its own colour and every layer its own blue; the 2x2 centre
+ * of every tile - 16384 pixels a frame - must show the LAST layer's colour:
+ * a packet lost, repeated or reordered at a wrap or a fence shows an earlier
+ * layer's colour, or the clear's black, which no tile has. Each channel is
+ * the middle of its 565 step and the check compares 565 values (555 on a
+ * 1555 back buffer: pix_q), so a 16 bpp target stores the colour exactly and
+ * a 32 bpp one cannot leave the step through an iterator a count or two off:
+ * the transport is checked here, the iterator by iterexact. The RESULT's
+ * entry gives "frames", "checked", "wrong" and the first wrong pixel with
+ * what it "shows" ("layer N", "clear" or "other").
+ *
+ * fifosync: ONE managed 8x8 R5G6B5 texture, point sampled, SELECTARG1
+ * (TEXTURE). 64 times in ONE frame: LockRect, fill with T_i, UnlockRect, then
+ * a 32 x 32 quad in cell i of an 8 x 8 grid. The runtime brings the change to
+ * the card's copy (a TEXBLT, or a lock of that copy) while quad i-1 may still
+ * be queued in the ring: the driver must drain it first, and flush the
+ * texture cache after. A missing drain shows quad i-1 in a later colour, a
+ * missing flush the stale one; the centre of every cell must show its own
+ * T_i, compared as the back buffer holds it (pix_q - how the TMU widens a 565
+ * texel is not this check's business), and a wrong cell says which T_j it
+ * "shows". It also turns the ring on and off 64 times a frame (phase 1a: the
+ * texture-cache flush is a direct writer). */
+#define LAP_TILES 64            /* 64 x 64 tiles of 4 x 4 px: the 256 x 256 readback window */
+#define LAP_LAYERS 4
+#define LAP_BATCH 1024          /* triangles a DrawPrimitiveUP */
+#define LAP_FRAMES 3
+#define LAP_TRIS (LAP_LAYERS * LAP_TILES * LAP_TILES * 2)       /* 32768 a frame */
+#define SYNC_N 64               /* uploads and quads in the one frame: 8 x 8 cells of 32 x 32 */
+
+/* fifolap: tile (tx, ty) of layer k as 565 fields - unique within a layer
+ * (r5, g6 and blue's bit 0 carry tx and ty), each layer its own blue bits 1-2,
+ * blue's bit 3 always set, so never black */
+static void lap_565(int tx, int ty, int k, int *r5, int *g6, int *b5)
+{
+    *r5 = tx & 31;
+    *g6 = ty & 63;
+    *b5 = 8 | (tx >> 5 & 1) | (k & 3) << 1;
+}
+
+/* ... and the D3DCOLOR drawn: each channel the middle of its 565 step */
+static DWORD lap_color(int tx, int ty, int k)
+{
+    int r5, g6, b5;
+    lap_565(tx, ty, k, &r5, &g6, &b5);
+    return 0xff000000u | (DWORD)(r5 << 3 | 4) << 16 | (DWORD)(g6 << 2 | 2) << 8 |
+           (DWORD)(b5 << 3 | 4);
+}
+
+/* a 0x00RRGGBB (read back, or drawn) as its 565 value */
+static DWORD pix565(DWORD c)
+{
+    return (c >> 19 & 31) << 11 | (c >> 10 & 63) << 5 | (c >> 3 & 31);
+}
+
+/* ... as the back buffer can hold it, for every compare of these two checks:
+ * 565 at 16 bpp and at 32 bpp, 555 on a 1555 / x555 back buffer (another
+ * driver's 16 bpp; a 565 green would split one 555 value in two) */
+static DWORD pix_q(DWORD c)
+{
+    if (g_fmt == D3DFMT_X1R5G5B5 || g_fmt == D3DFMT_A1R5G5B5)
+        return (c >> 19 & 31) << 10 | (c >> 11 & 31) << 5 | (c >> 3 & 31);
+    return pix565(c);
+}
+
+/* a 565 value as the 0x00RRGGBB a 16 bpp read back gives (bit replication) */
+static DWORD pix888(DWORD v)
+{
+    DWORD r = v >> 11 & 31, g = v >> 5 & 63, b = v & 31;
+    return (r << 3 | r >> 2) << 16 | (g << 2 | g >> 4) << 8 | (b << 3 | b >> 2);
+}
+
+/* fifosync: T_i as a 565 word - every i its own (r5 and blue's bit 0 carry
+ * i), blue's bit 4 always set, so never black */
+static DWORD sync_565(int i)
+{
+    return (DWORD)((i & 31) << 11 | (5 * i & 63) << 5 | (16 | (i >> 5 & 1)));
+}
+
+/* what a wrong fifolap pixel shows: the clear, an earlier layer of its own
+ * tile, or anything else */
+static const char *lap_seen(int tx, int ty, DWORD got)
+{
+    static char b[16];
+    int k;
+    if (pix_q(got) == 0)
+        return "clear";
+    for (k = 0; k < LAP_LAYERS; k++)
+        if (pix_q(got) == pix_q(lap_color(tx, ty, k) & 0xffffff)) {
+            _snprintf(b, sizeof b, "layer %d", k);
+            b[sizeof b - 1] = 0;
+            return b;
+        }
+    return "other";
+}
+
+/* which T_j a wrong fifosync cell shows, -1 for none */
+static int sync_seen(DWORD got)
+{
+    int j;
+    for (j = 0; j < SYNC_N; j++)
+        if (pix_q(got) == pix_q(pix888(sync_565(j))))
+            return j;
+    return -1;
+}
+
+static void lap_vtx(VC *v, float x, float y, DWORD c)
+{
+    v->x = x;
+    v->y = y;
+    v->z = 0.5f;
+    v->rhw = 1.0f;
+    v->c = c;
+}
+
+static void test_fifolap(const char *t)
+{
+    static VC v[LAP_BATCH * 3];
+    int f, k, tx, ty, x, y, n, blend, ok, batches = 0, frames = 0, checked = 0, wrong = 0;
+    int wf = -1, wx = -1, wy = -1;
+    DWORD got, want, wgot = 0, wwant = 0;
+    const char *seen = "";
+
+    untextured();
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZENABLE, D3DZB_FALSE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_SRCBLEND, D3DBLEND_ONE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_DESTBLEND, D3DBLEND_ZERO);
+    for (f = 0; f < LAP_FRAMES && !g_focus_lost; f++) {
+        if (!frame_begin(0))
+            break;
+        IDirect3DDevice8_SetVertexShader(g_dev, FVF_C);
+        n = blend = 0;
+        for (k = 0; k < LAP_LAYERS; k++)
+            for (ty = 0; ty < LAP_TILES; ty++)
+                for (tx = 0; tx < LAP_TILES; tx++) {
+                    float x0 = (float)(4 * tx), y0 = (float)(4 * ty);
+                    DWORD c = lap_color(tx, ty, k);
+                    VC *p = v + 3 * n;
+                    lap_vtx(p + 0, x0, y0, c);
+                    lap_vtx(p + 1, x0 + 4, y0, c);
+                    lap_vtx(p + 2, x0, y0 + 4, c);
+                    lap_vtx(p + 3, x0 + 4, y0, c);
+                    lap_vtx(p + 4, x0 + 4, y0 + 4, c);
+                    lap_vtx(p + 5, x0, y0 + 4, c);
+                    n += 2;
+                    if (n == LAP_BATCH) {
+                        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ALPHABLENDENABLE,
+                                                        (DWORD)blend);
+                        IDirect3DDevice8_DrawPrimitiveUP(g_dev, D3DPT_TRIANGLELIST, n, v,
+                                                         sizeof v[0]);
+                        blend = !blend;
+                        batches++;
+                        n = 0;
+                    }
+                }
+        if (n) {                        /* none with these sizes; kept for any other */
+            IDirect3DDevice8_DrawPrimitiveUP(g_dev, D3DPT_TRIANGLELIST, n, v, sizeof v[0]);
+            batches++;
+        }
+        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ALPHABLENDENABLE, FALSE);
+        frame_end();
+        frames++;
+        for (ty = 0; ty < LAP_TILES; ty++)
+            for (tx = 0; tx < LAP_TILES; tx++)
+                for (y = 4 * ty + 1; y <= 4 * ty + 2; y++)
+                    for (x = 4 * tx + 1; x <= 4 * tx + 2; x++) {
+                        if (x >= g_rw || y >= g_rh)
+                            continue;
+                        got = px(x, y);
+                        want = lap_color(tx, ty, LAP_LAYERS - 1) & 0xffffff;
+                        checked++;
+                        if (pix_q(got) != pix_q(want) && wrong++ == 0) {
+                            wf = f;
+                            wx = x;
+                            wy = y;
+                            wgot = got;
+                            wwant = want;
+                            seen = lap_seen(tx, ty, got);
+                        }
+                    }
+    }
+    ok = frames == LAP_FRAMES && checked == LAP_FRAMES * LAP_TILES * LAP_TILES * 4 && !wrong;
+    if (frames && checked < frames * LAP_TILES * LAP_TILES * 4)
+        say("  %s: only %d of %d tile pixels were read back (via %s) - not a pass", t, checked,
+            frames * LAP_TILES * LAP_TILES * 4, g_readvia);
+    say("  %s: %d frame(s) of %d triangles, %d batches of %d (alpha blend ONE/ZERO switched"
+        " between them); %d of %d tile pixels wrong -> %s", t, frames, LAP_TRIS, batches,
+        LAP_BATCH, wrong, checked, ok ? "ok" : "FAIL");
+    if (wrong)
+        say("  %s: first wrong pixel, frame %d (%d,%d): got %06lx want %06lx - shows %s", t, wf,
+            wx, wy, wgot, wwant, seen);
+    js("%s{\"test\":\"%s\",\"at\":\"tiles\",\"frames\":%d,\"tris_per_frame\":%d,\"batch\":%d,"
+       "\"checked\":%d,\"wrong\":%d", sep(), t, frames, LAP_TRIS, LAP_BATCH, checked, wrong);
+    if (wrong)
+        js(",\"first\":{\"frame\":%d,\"x\":%d,\"y\":%d,\"got\":\"%06lx\",\"want\":\"%06lx\","
+           "\"shows\":\"%s\"}", wf, wx, wy, wgot, wwant, seen);
+    js(",\"ok\":%d}", ok);
+    if (ok) g_pass++; else g_fail++;
+}
+
+static void test_fifosync(const char *t)
+{
+    IDirect3DTexture8 *tx = NULL;
+    D3DLOCKED_RECT lr;
+    HRESULT hr;
+    int i, x, y, ok, drawn = 0, checked = 0, wrong = 0, wi = -1, wseen = -1;
+    DWORD got, wgot = 0;
+
+    hr = IDirect3DDevice8_CreateTexture(g_dev, 8, 8, 1, 0, D3DFMT_R5G6B5, D3DPOOL_MANAGED, &tx);
+    if (FAILED(hr) || !tx) {
+        say("  %s: CreateTexture(8x8 R5G6B5, MANAGED) %08lx -> FAIL", t, hr);
+        js("%s{\"test\":\"%s\",\"at\":\"texture\",\"error\":\"CreateTexture %08lx\",\"ok\":0}",
+           sep(), t, hr);
+        g_fail++;
+        return;
+    }
+    if (frame_begin(0)) {
+        IDirect3DDevice8_SetTexture(g_dev, 0, (IDirect3DBaseTexture8 *)tx);
+        IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+        IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+        IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+        IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+        IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_MINFILTER, D3DTEXF_POINT);
+        IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_MAGFILTER, D3DTEXF_POINT);
+        IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_MIPFILTER, D3DTEXF_NONE);
+        IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_TEXCOORDINDEX, 0);
+        for (i = 0; i < SYNC_N && !g_focus_lost; i++) {
+            WORD c = (WORD)sync_565(i);
+            float x0 = (float)(32 * (i % 8)), y0 = (float)(32 * (i / 8));
+            hr = IDirect3DTexture8_LockRect(tx, 0, &lr, NULL, 0);
+            if (FAILED(hr)) {
+                say("  %s: LockRect #%d %08lx", t, i, hr);
+                break;
+            }
+            for (y = 0; y < 8; y++)
+                for (x = 0; x < 8; x++)
+                    ((WORD *)((BYTE *)lr.pBits + y * lr.Pitch))[x] = c;
+            IDirect3DTexture8_UnlockRect(tx, 0);
+            quad_t(x0, y0, x0 + 32, y0 + 32, 0xffffffff, 1.0f);
+            drawn++;
+        }
+        frame_end();
+    }
+    IDirect3DDevice8_SetTexture(g_dev, 0, NULL);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_MIPFILTER, D3DTEXF_NONE);
+    untextured();
+    IDirect3DTexture8_Release(tx);
+    for (i = 0; i < drawn; i++) {
+        x = 32 * (i % 8) + 16;
+        y = 32 * (i / 8) + 16;
+        if (x >= g_rw || y >= g_rh)
+            continue;
+        got = px(x, y);
+        checked++;
+        if (pix_q(got) != pix_q(pix888(sync_565(i))) && wrong++ == 0) {
+            wi = i;
+            wgot = got;
+            wseen = sync_seen(got);
+        }
+    }
+    ok = drawn == SYNC_N && checked == SYNC_N && !wrong;
+    if (drawn && checked < drawn)
+        say("  %s: only %d of %d cells were read back (via %s) - not a pass", t, checked, drawn,
+            g_readvia);
+    say("  %s: %d upload(s) and quads in one frame; %d of %d cells wrong -> %s", t, drawn, wrong,
+        checked, ok ? "ok" : "FAIL");
+    if (wrong)
+        say("  %s: first wrong cell %d: got %06lx want %06lx - shows T_%d", t, wi, wgot,
+            pix888(sync_565(wi)), wseen);
+    js("%s{\"test\":\"%s\",\"at\":\"cells\",\"uploads\":%d,\"checked\":%d,\"wrong\":%d", sep(), t,
+       drawn, checked, wrong);
+    if (wrong)
+        js(",\"first\":{\"cell\":%d,\"got\":\"%06lx\",\"want\":\"%06lx\",\"shows\":%d}", wi, wgot,
+           pix888(sync_565(wi)), wseen);
+    js(",\"ok\":%d}", ok);
+    if (ok) g_pass++; else g_fail++;
 }
 
 /* ---- the VSA-100 texture path (vcr-kmd Diag\D3DBigTex) ------------------------------
@@ -1912,6 +2308,12 @@ static void run_test(const char *t)
     } else if (!strcmp(t, "iterexact")) {
         /* explicit: D3DFastSetup bit 0's proof - the colour and alpha, exactly */
         test_iterexact(t);
+    } else if (!strcmp(t, "fifolap")) {
+        /* explicit: D3DCmdFifo's wraps and fences, pixel by pixel (G47 5.1) */
+        test_fifolap(t);
+    } else if (!strcmp(t, "fifosync")) {
+        /* explicit: D3DCmdFifo's drain before a texture upload, and the flush (G47 5.2) */
+        test_fifosync(t);
     } else if (!strcmp(t, "tex2mod") || !strcmp(t, "tex2add")) {
         /* two stages, the second TMU: stage 0 the red/blue checker (x diffuse
          * white), stage 1 a solid texture that MODULATEs (grey 0x80) or ADDs
@@ -2113,7 +2515,7 @@ int main(int argc, char **argv)
     HRESULT hr;
     int i;
     DWORD pace;
-    const char *bad_pace = NULL, *bad_zfmt = NULL;
+    const char *bad_pace = NULL, *bad_zfmt = NULL, *bad_scene = NULL;
 
     /* A crash must die at once, not sit behind a Watson / "has encountered a
      * problem" box: that box keeps the process - and a fullscreen mode it
@@ -2144,6 +2546,14 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--blend")) g_fill_blend = 1;
         else if (!strcmp(a, "--zt")) g_fill_zt = 1;
         else if (!strcmp(a, "--point")) g_fill_point = 1;
+        else if (!strcmp(a, "--scene") && v) {
+            if (!strcmp(v, "setup"))
+                g_scene_setup = 1;
+            else
+                bad_scene = v;
+            i++;
+        }
+        else if (!strcmp(a, "--tris") && v) { g_tris = atoi(v); g_tris_given = 1; i++; }
         else if (!strcmp(a, "--zfmt") && v) {
             if ((g_zfmt = zfmt_named(v)) == D3DFMT_UNKNOWN)
                 bad_zfmt = v;
@@ -2177,6 +2587,17 @@ int main(int argc, char **argv)
     }
     if (g_fill < -1) {
         say("RESULT {\"mode\":\"%s\",\"error\":\"--fill %d: 0-64 layers\"}", mode, g_fill);
+        return 2;
+    }
+    /* perf --scene setup: refused before any device or switch when it cannot
+     * mean what it says - another scene name, outside perf, beside --fill, a
+     * --tex other than 0 or 1, a --tris outside 1-100000 or without the scene */
+    if (bad_scene || (g_scene_setup && (strcmp(mode, "perf") || g_fill >= 0 || g_fill_tex < 0 ||
+                                        g_fill_tex > 1)) ||
+        (g_tris_given && (!g_scene_setup || g_tris < 1 || g_tris > 100000))) {
+        say("RESULT {\"mode\":\"%s\",\"error\":\"--scene %s: the one scene is setup, perf only and"
+            " not with --fill; --tex 0 or 1; --tris 1-100000, with --scene only\"}", mode,
+            bad_scene ? bad_scene : g_scene_setup ? "setup" : "(none)");
         return 2;
     }
 
@@ -2376,6 +2797,20 @@ int main(int argc, char **argv)
     IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZENABLE, D3DZB_FALSE);
     IDirect3DDevice8_SetRenderState(g_dev, D3DRS_DITHERENABLE, FALSE);
 
+    if (!strcmp(mode, "perf") && g_scene_setup) {
+        int rc = perf_setup(id.Description, (int)pp.BackBufferWidth, (int)pp.BackBufferHeight);
+        /* flushed before the release, "after":null - and again once the
+         * device is gone, with the FIFO's "after": the host reads the LAST */
+        if (!rc)
+            say("RESULT %s%s}", g_json, cmdfifo_json_held());
+        if (!release_device()) {
+            say_not_released("perf");
+            return 4;
+        }
+        if (!rc)
+            say("RESULT %s%s}", g_json, cmdfifo_json());
+        return rc ? rc : (g_focus_lost ? 5 : 0);
+    }
     if (!strcmp(mode, "perf") && g_fill >= 0) {
         int rc = perf_fill(id.Description, (int)pp.BackBufferWidth, (int)pp.BackBufferHeight);
         if (!release_device()) {

@@ -241,8 +241,11 @@ These follow, roughly in this order. Each item is a design under `designs/`; mos
    bed or on silicon):** packet-1 state and one packet 3 a triangle from a ring at Glide's window
    `[0x18000, 0x117000)`, armed at the first Direct3D draw only when both command FIFOs are off and no Glide program
    owns the chip, disarmed before every direct writer, event 515. Host-tested only (`tests/native/test_vcr_kmd_cmdfifo.c`,
-   `tests/python/test_vcr_kmd_cmdfifo.py`). Next: the bed pass with `D3DCmdFifo=3`, then boot A (absent) and boot B (1)
-   on `.124` with the pass table of design §7; phase 1b (the texture flush in the ring, bit 2) only after that.
+   `tests/python/test_vcr_kmd_cmdfifo.py`). The probe side of design §5 is built too (host-tested,
+   `tests/python/test_vcr_kmd_cmdfifo_probe.py`): `d3dprobe render --tests fifolap,fifosync`, `perf --scene setup`
+   and `d3dprobe_run.py --expect-fifo on|off`. Next: the bed pass with `D3DCmdFifo=3`, then boot A (absent) and
+   boot B (1) on `.124` with the pass table of design §7; phase 1b (the texture flush in the ring, bit 2) only after
+   that.
 7. G54 and G56 remove the idle waits at flip and Lock.
 8. G51 adds 4-chip SLI for fullscreen D3D (XL, last).
 

@@ -790,7 +790,13 @@ def test_every_d3dprobe_result_after_the_first_read_carries_the_fifo():
             js = list(re.finditer(r"\bjs\([^;]*?\);", pm[first:first + m.start()]))
             assert js and "cmdfifo_json()" in js[-1].group(0), stmt
         said += 1
-    assert said == 8, said
+    # 10: perf --scene setup (G47 5.3, 2026-12-22) says its numbers twice like
+    # the plain perf - before the release ("after":null) and after it
+    assert said == 10, said
+    assert re.search(r'int rc = perf_setup\(id\.Description, \(int\)pp\.BackBufferWidth, '
+                     r'\(int\)pp\.BackBufferHeight\);\s+if \(!rc\)\s+say\("RESULT %s%s\}", g_json, '
+                     r'cmdfifo_json_held\(\)\);\s+if \(!release_device\(\)\) \{\s+say_not_released\("perf"\);',
+                     pm)
     # the two partial RESULTs of a refused release, then why: the LAST line
     for tail in ('say("RESULT %s%s}", g_json, cmdfifo_json_held());\n        if (!release_device()) {\n'
                  '            say_not_released("perf");',
@@ -805,7 +811,15 @@ def test_every_d3dprobe_result_after_the_first_read_carries_the_fifo():
     assert perf.index('say("RESULT %s%s}", g_json, cmdfifo_json_held());') < perf.index("release_device()") < \
         perf.index('say("RESULT %s%s}", g_json, cmdfifo_json());')
     assert perf.index("release_device()") > perf.index("dt = now_s() - t0;")
-    assert pm.count("cmdfifo_json_held()") == 1 and PROBE.count("cmdfifo_json_held(") == 2
+    # held() is used there, by perf --scene setup's same pair (G47 5.3) and by
+    # that scene's own error RESULT, said with the device still up - nowhere else
+    setup = pm[pm.index('if (!strcmp(mode, "perf") && g_scene_setup) {'):]
+    setup = setup[:setup.index('if (!strcmp(mode, "perf") && g_fill >= 0) {')]
+    assert setup.index('say("RESULT %s%s}", g_json, cmdfifo_json_held());') < \
+        setup.index("release_device()") < setup.index('say("RESULT %s%s}", g_json, cmdfifo_json());')
+    ps = _code(_fn(PROBE, "static int perf_setup("))
+    assert ps.count("cmdfifo_json_held()") == 1 and "cmdfifo_json()" not in ps
+    assert pm.count("cmdfifo_json_held()") == 2 and PROBE.count("cmdfifo_json_held(") == 4
 
 
 # ---- d3dprobe_run: a stale FIFO is a failure that names itself ----------------------------

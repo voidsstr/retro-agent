@@ -9,6 +9,10 @@
     d3dprobe_run.py 192.168.1.124 perf --full --res 800x600 --frames 300
     d3dprobe_run.py 192.168.1.124 perf --full --novsync --res 1280x1024 --fill 8 --tex 1 --zt
                                         (fill rate: 8 full-screen layers a frame)
+    d3dprobe_run.py 192.168.1.124 perf --full --novsync --scene setup --tex 0 --tris 20000
+                                        (the triangle path: small triangles, tris_s)
+    d3dprobe_run.py 192.168.1.124 render --full --tests fifolap,fifosync --expect-fifo on
+                                        (Diag\\D3DCmdFifo: the probe's checks, then the ring)
 
 Uploads out/d3dprobe.exe to C:\\vcr\\d3dprobe\\, runs it through `start /wait`
 (a normal desktop window - a device needs one) under EXECW, and prints the
@@ -44,6 +48,22 @@ pace gate refused is held to the exit and never read under - and a FIFO on
 before such a run is reported the same way ("not read after it"). A RESULT
 without "cmdfifo" (another driver) is judged as before.
 
+--expect-fifo on|off (Diag\\D3DCmdFifo, design G47 section 5.4): fifolap and
+fifosync pass on the direct path too, so a pass alone says nothing about the
+command FIFO. With --expect-fifo the flight recorder is read with `vcrctl log`
+BEFORE the upload (where the run starts) and again AFTER the probe has exited
+- never during it - and the run's own entries are judged: "on" needs the ring
+armed during the run (515 what 1, or the arm counter of 515 what 6 grown),
+no failure (515/3, 515/5, the counter of 515/8), no refusal (515/2, the
+counter of 515/8) and, for fifolap, at least --expect-wraps wraps (default 3)
+for every fifolap frame (515/6's text); "off" needs no event 515 at all. The
+counters are per PDEV (a 515/9 starts one), so a run on a desktop that armed
+before is judged by what its counters grew by. Unmet, the RESULT gains
+"expect_fifo" with "why" and an "error", and the run fails: a probe pass on
+the direct path proves nothing about the FIFO. A ring that cannot be read
+before the run refuses it (nothing uploaded); one that wrapped during the run
+is not a pass.
+
 A run that does not end civilly - the EXECW's timeout marker in the reply, no
 reply at all, or no RESULT line (a crash skips the lab's exit hold) - is
 cleaned up before this returns, and fails: PROCLIST, a d3dprobe.exe that was
@@ -55,6 +75,7 @@ fails too.
 import argparse
 import asyncio
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -64,8 +85,17 @@ sys.path.insert(0, str(KMD.parents[1]))
 sys.path.insert(0, str(HERE))
 from client.retro_protocol import RetroConnection  # noqa: E402
 import mode_sweep as ms  # noqa: E402  (the cleanup every tool that launches a lab shares)
+import vcrlog  # noqa: E402  (the flight recorder's TSV, for --expect-fifo)
 
 DIR = r"C:\vcr\d3dprobe"
+
+# event 515, the Direct3D command FIFO (VCR_EV_DD_CMDFIFO, include/vcr_events.h),
+# by 'what' - its a field (VCR_CFE_*, include/vcr_ioctl.h; a test pins them)
+CF_EVENT = 515
+CF_FIRST_ARM, CF_REFUSED, CF_FAILED, CF_PRINT, CF_RESET = 1, 2, 3, 4, 5
+CF_COUNT_A, CF_COUNT_B, CF_COUNT_C, CF_SWITCH, CF_DISARMS = 6, 7, 8, 9, 10
+_CF_WRAPS = re.compile(r"\b(\d+) wraps\b")       # 515/6's text: "... %u drains, %u wraps"
+SCENE_TRIS_MAX = 100000                          # d3dprobe.exe's --tris bound
 
 
 async def call(a, cmd, payload=None, timeout=60):
@@ -125,6 +155,11 @@ def lab_args(a, log):
     pace = lab_pace_s(a)
     if pace is not None:
         args += f" --pace {int(round(pace * 1000))}"   # d3dprobe.exe: decimal ms
+    if getattr(a, "scene", None):
+        # perf --scene setup: the triangle-path scene (G47 5.3)
+        args += f" --scene {a.scene} --tex {getattr(a, 'tex', 1)}"
+        if getattr(a, "tris", None) is not None:
+            args += f" --tris {a.tris}"
     fill = getattr(a, "fill", None)
     if fill is not None:
         # perf --fill: the fill-rate mode (L full-screen quads a frame)
@@ -155,8 +190,26 @@ def arg_refusal(a):
     if getattr(a, "noz", False) and a.mode == "caps":
         return "--noz with caps: caps creates no device, so there is no depth buffer to leave out"
     fill = getattr(a, "fill", None)
+    scene = getattr(a, "scene", None)
+    tris = getattr(a, "tris", None)
+    if scene is not None:
+        if a.mode != "perf":
+            return f"--scene with {a.mode}: the scenes are perf scenes"
+        if fill is not None:
+            return "--scene with --fill: one perf scene at a time"
+        if getattr(a, "tex", 1) not in (0, 1):
+            return f"--tex {a.tex} with --scene {scene}: 0 or 1 texture stages"
+        if tris is not None and not 1 <= tris <= SCENE_TRIS_MAX:
+            return f"--tris {tris}: 1-{SCENE_TRIS_MAX} triangles a frame"
+    elif tris is not None:
+        return "--tris without --scene: it sizes the setup scene only"
+    expect = getattr(a, "expect_fifo", None)
+    if expect is not None and a.mode == "caps":
+        return "--expect-fifo with caps: caps creates no device - nothing for a command FIFO to carry"
+    if getattr(a, "expect_wraps", 3) < 0:
+        return f"--expect-wraps {a.expect_wraps}: a count of wraps a fifolap frame, 0 or more"
     fill_opts = [f"--{n}" for n in ("zt", "blend", "point") if getattr(a, n, False)]
-    if getattr(a, "tex", 1) != 1:
+    if getattr(a, "tex", 1) != 1 and scene is None:
         fill_opts.append("--tex")
     if getattr(a, "minify", 1) != 1:
         fill_opts.append("--minify")
@@ -213,6 +266,15 @@ async def main_async(a):
               f"lists there: the default refresh lets it pick)  {ms.rates(calc, modes[0])}"
               + (f"\n  each of its 2 switches >= {pace:g} s from the last (--pace)" if pace else "")
               + f"\n  monitor {ms.describe(rng)}", flush=True)
+    expect = getattr(a, "expect_fifo", None)
+    ring_before = after_seq = None
+    if expect:
+        # where the run starts in the flight recorder - before anything is
+        # uploaded or run; a ring that cannot be read refuses the run
+        hdr, ring_before = await ring_read(a, 0)
+        if hdr is None:
+            return refused(a, f"--expect-fifo needs vcr-kmd's flight recorder: {ring_before}")
+        after_seq = ring_mark(hdr, ring_before)
     await call(a, rf"MKDIR {DIR}")
     await call(a, rf"UPLOAD {DIR}\d3dprobe.exe", (KMD / "out" / "d3dprobe.exe").read_bytes())
     log = rf"{DIR}\{a.mode}.log"
@@ -265,6 +327,22 @@ async def main_async(a):
     skip_note = named_skips(a, res)
     if skip_note:
         res["skipped_named"] = skip_note
+    if expect:
+        # after the probe has exited (start /wait), never during it; a run
+        # that did not end civilly may still be alive - not read, not a pass
+        if trouble:
+            verdict = {"expect": expect, "ok": False,
+                       "why": ["not read: the run did not end civilly"]}
+        else:
+            hdr, post = await ring_read(a, after_seq)
+            verdict = (cmdfifo_verdict(ring_before, post, after_seq, expect, lap_frames_of(res),
+                                       getattr(a, "expect_wraps", 3)) if hdr is not None else
+                       {"expect": expect, "ok": False, "why": [f"not read after the run: {post}"]})
+        res["expect_fifo"] = verdict
+        if not verdict["ok"]:
+            msg = f"EXPECT-FIFO {expect.upper()} NOT MET: " + "; ".join(verdict["why"])
+            ms.banner("COMMAND FIFO (G47)", msg)
+            res["error"] = msg + (f" (and: {res['error']})" if "error" in res else "")
     stale = stale_cmdfifo(res)
     if stale:
         # a failure that shows up as itself, not as 9/40
@@ -331,11 +409,127 @@ def stale_cmdfifo(res):
             "Clear it first (vcrctl fifo --guard, or Diag\\D3DSafe bit 0) and run again")
 
 
+async def ring_read(a, after):
+    """(header, entries) of `vcrctl log <after>` on the box - the flight
+    recorder's entries with seq > after - or (None, why) when it could not
+    be read (another driver, an older vcrctl, no answer)."""
+    try:
+        _, text = await call_st(a, f"EXEC {a.tool} log {int(after)}", 60)
+    except Exception as e:  # no answer
+        return None, f"vcrctl log did not answer: {type(e).__name__}: {e}"
+    hdr, entries = vcrlog.parse_tsv(text)
+    if not hdr:
+        return None, "vcrctl log gave no #vcrlog header: " + " ".join(text.split())[:160]
+    return hdr, entries
+
+
+def ring_mark(hdr, entries):
+    """the last seq logged before the run: the header's next_seq (the newest
+    seq when the read began) or a later entry the read still caught"""
+    try:
+        newest = int(hdr.get("next_seq", 0))
+    except (TypeError, ValueError):
+        newest = 0
+    return max([newest] + [e["seq"] for e in entries])
+
+
+def _wraps(e):
+    """the wrap count in a 515/6 line's text (its fields carry arms,
+    disarms and drains); None when the text does not say"""
+    m = _CF_WRAPS.search(e.get("msg", "")) if e else None
+    return int(m.group(1)) if m else None
+
+
+def cmdfifo_verdict(pre, post, after, expect, lap_frames=0, wraps_per_frame=3):
+    """--expect-fifo's judgement of a run from the flight recorder (design
+    G47 5.4). pre: the entries read before the run (seq <= after); post:
+    those read after it (seq > after). -> a dict: "ok", "why" (a list, empty
+    when ok) and what was counted. The counters of 515/6 and 515/8 are per
+    PDEV - a 515/9 line starts one - and cumulative, so the run's share is the
+    last report after `after` minus the last before it IN THE SAME PDEV (none
+    before it: a PDEV the run made, from zero)."""
+    why = []
+    out = {"expect": expect, "entries": len(post)}
+    if post and post[0]["seq"] > after + 1:
+        why.append(f"the ring lost {post[0]['seq'] - after - 1} entries logged during the run "
+                   "(it wrapped) - the run cannot be judged from it")
+    ev = [e for e in post if e["code"] == CF_EVENT]
+    if expect == "off":
+        if ev:
+            why.append(f"event 515 is in the ring ({len(ev)} entries; the first, what {ev[0]['a']}: "
+                       f"{ev[0]['msg']!r}) - Diag\\D3DCmdFifo is set")
+        out.update(ok=not why, why=why)
+        return out
+    noted = set()
+    for what, label in ((CF_FAILED, "a failure (515/3)"), (CF_RESET, "an engine reset (515/5)"),
+                        (CF_REFUSED, "a refusal (515/2)")):
+        hits = [e for e in ev if e["a"] == what]
+        if hits:
+            why.append(f"{label}: {hits[0]['msg']!r}")
+            noted.add(what)
+    seg, base, last = 0, {}, {}
+    for e in sorted(list(pre) + list(post), key=lambda x: x["seq"]):
+        if e["code"] != CF_EVENT:
+            continue
+        if e["a"] == CF_SWITCH:
+            seg += 1
+        elif e["a"] in (CF_COUNT_A, CF_COUNT_C):
+            (base if e["seq"] <= after else last)[(seg, e["a"])] = e
+    arms = wraps = refusals = fails = 0
+    wraps_known = True
+    for (sg, what), e in last.items():
+        b = base.get((sg, what))
+        if what == CF_COUNT_A:
+            arms += e["b"] - (b["b"] if b else 0)
+            w1, w0 = _wraps(e), (_wraps(b) if b else 0)
+            if w1 is None or w0 is None:
+                wraps_known = False
+            else:
+                wraps += w1 - w0
+        else:
+            refusals += e["b"] - (b["b"] if b else 0)
+            fails += e["d"] - (b["d"] if b else 0)
+    first_arm = any(e["a"] == CF_FIRST_ARM for e in ev)
+    if not first_arm and arms <= 0:
+        unused = [e["msg"] for e in ev if e["a"] == CF_SWITCH and not e["c"]]
+        why.append("the command FIFO was never armed during the run (no 515/1, and no 515/6 "
+                   "counted an arm)" + (f"; the switch line said {unused[0]!r}" if unused else ""))
+    if refusals > 0 and CF_REFUSED not in noted:
+        why.append(f"{refusals} refusal(s) counted during the run (515/8 b)")
+    if fails > 0 and CF_FAILED not in noted:
+        why.append(f"{fails} failure(s) counted during the run (515/8 d)")
+    if lap_frames:
+        need = wraps_per_frame * lap_frames
+        if not wraps_known:
+            why.append("the wrap count could not be read from 515/6's text")
+        elif wraps < need:
+            why.append(f"{wraps} wrap(s) of the ring for {lap_frames} fifolap frame(s) - at least "
+                       f"{need} expected ({wraps_per_frame} a frame)")
+    out.update(ok=not why, why=why, first_arm=first_arm, arms=arms, wraps=wraps if wraps_known
+               else None, refusals=refusals, failures=fails)
+    return out
+
+
+def lap_frames_of(res):
+    """the fifolap frames the RESULT says were drawn (its "tiles" entry)"""
+    n = 0
+    for c in res.get("checks") or () if isinstance(res, dict) else ():
+        if isinstance(c, dict) and c.get("test") == "fifolap" and c.get("at") == "tiles":
+            try:
+                n += int(c.get("frames") or 0)
+            except (TypeError, ValueError):
+                pass
+    return n
+
+
 def exit_code(a, res):
     if "error" in res or res.get("fail"):
         return 1
     if stale_cmdfifo(res):
         return 1                        # even if a caller dropped the "error" it was given
+    ef = res.get("expect_fifo")
+    if isinstance(ef, dict) and not ef.get("ok"):
+        return 1                        # the same: an unmet --expect-fifo is never a pass
     return 1 if named_skips(a, res) else 0
 
 
@@ -370,6 +564,18 @@ def main():
     ap.add_argument("--blend", action="store_true", help="--fill: SRCALPHA/INVSRCALPHA blending")
     ap.add_argument("--point", action="store_true", help="--fill: point sampling (default bilinear)")
     ap.add_argument("--minify", type=int, default=1, help="--fill: texels a pixel, 1-16, no mips")
+    ap.add_argument("--scene", choices=("setup",),
+                    help="perf: the triangle-path scene (G47 5.3) - small triangles, one Clear and "
+                         "one Present a frame; --tex 0|1, --tris N")
+    ap.add_argument("--tris", type=int, default=None,
+                    help=f"--scene setup: triangles a frame, 1-{SCENE_TRIS_MAX} (default 20000)")
+    ap.add_argument("--expect-fifo", choices=("on", "off"), default=None,
+                    help="Diag\\D3DCmdFifo: read the flight recorder before and after the run and "
+                         "fail unless the Direct3D command FIFO ran (on: armed, no failure or refusal, "
+                         "fifolap's wraps) or never appeared (off: no event 515)")
+    ap.add_argument("--expect-wraps", type=int, default=3, metavar="N",
+                    help="--expect-fifo on: wraps of the ring each fifolap frame must make (default 3; "
+                         "about 2 with D3DFastSetup bit 0's packed colour)")
     ap.add_argument("--timeout", type=int, default=180,
                     help="seconds of WORK; the EXECW adds the pace gate's worst case per switch")
     ap.add_argument("--tool", default=r"C:\vcr\vcrctl.exe",
