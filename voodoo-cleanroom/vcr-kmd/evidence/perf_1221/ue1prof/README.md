@@ -63,6 +63,13 @@ every module that ran.
   fast path in UT (it falls back when Glide's TLS index is 64 or more), or UT's fps does not follow
   this thread's CPU time the way the profile suggests. **The next UE1 profile on 094i settles it:**
   `TlsGetValue` either disappears from glide3x's callees or it does not.
+  - **Settled 2026-12-22: there was no contradiction.** The gate's B cells never loaded 094i. UE1
+    reaches Glide 3 through g2on3, which loads it by full path from system32 and never from the
+    game's folder (`g2on3.c` `g3_open`). So both arms ran 0.94g, and "loading `877684c2`" named the
+    file the bench staged, not the one the game loaded (`../glide094i/README.md`, "Correction").
+  - `../ue1prof2/` repeated this profile, meant for 094i, and its module check shows 0.94g again.
+  - `../ue1prof3/` and `../ue1gate/` point g2on3 at the staged copy with `FX_G2ON3_GLIDE3`, and
+    check g2on3's own log in every cell.
 - **Unreal Gold's flyby downloads textures all the time.** 6.4 % of its samples are in
   `__grTexDownload_*`, and 5.4 % wait on the board (`__grSstStatus`, `__grBufferNumPending`). The
   registry sets `FX_GLIDE_SWAPPENDINGCOUNT=1` for these titles, so the CPU may run only one swap

@@ -1,0 +1,26 @@
+dx: rc=0 end=secs taken=90180 records=90180 pid=1044 tid=992
+dx: # retrogl fxprof v1 samples=90180 idle=0 dropped=0 src=vcrsamp v=1 pid=1044 tid=992 exe=DEUSEX.EXE pick=busiest hz=1000 bucket_ms=1000 ticks=90180 wall_ms=90000
+dx: # vcrsamp end=secs ticks=90180 taken=90180 idle=0 ctx_fail=0 resume_fail=0 wall_ms=90000 rate_hz=1002 timer=mm tick_timeouts=0 suspended_us_mean=31 suspended_us_max=5527 suspended_ms_total=2806 sample
+  samples 90180 (header: {'samples': 90180, 'idle': 0, 'dropped': 0})
+  
+  by module:
+     27.9 %    25132  render.dll
+     27.6 %    24919  engine.dll
+     18.9 %    17039  core.dll
+     13.8 %    12442  glide3x.dll
+      3.6 %     3268  glidedrv.dll
+      2.8 %     2513  kernel32.dll
+      1.5 %     1384  extension.dll
+      1.3 %     1202  msvcrt.dll
+      0.8 %      751  deusex.dll
+      0.7 %      613  deusex.exe
+      0.6 %      534  glide2x.dll
+      0.1 %      135  ntdll.dll
+      0.1 %      112  windrv.dll
+      0.1 %       56  fire.dll
+      0.1 %       55  user32.dll
+      0.0 %       25  window.dll
+  
+  top 60 functions:
+     27.8 %    25031  render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+dx: profiled 127.4 fps, unprofiled 129.9 fps after it, warm-up 131.3 - sampling cost -1.9 %

@@ -1,0 +1,16 @@
+# the modules this run's samples fall in: base size md5 origin naming path [library]
+011f0000 0001c000 5fc2add20d2afc1bdf068d8c2611d312 game   --exports    C:\Games\UnrealTournament436\System\Fire.dll  library: same
+04b80000 00024000 9261d20e08276dd3a3cb1fccee709ae4 game   --exports    C:\Games\UnrealTournament436\System\GlideDrv.dll  library: same
+10100000 001b7000 ccf104341c7452b06295d421167dba95 game   --exports    C:\Games\UnrealTournament436\System\Core.dll  library: same
+10300000 002c8000 30e34c2a9e0eab908c5da6f322f4e2d7 game   --exports    C:\Games\UnrealTournament436\System\Engine.dll  library: same
+10900000 00063000 7dadcc7e3a9a3d66001e3b37cf636f0e game   --exports    C:\Games\UnrealTournament436\System\UnrealTournament.exe  library: same
+10b00000 00065000 6f18d6bb2b3dc12d0d2e5ad5cc66586b game   --exports    C:\Games\UnrealTournament436\System\Render.dll  library: same
+11000000 00079000 532bee3d7d03a9af85b00e56c22bed0b game   --exports    C:\Games\UnrealTournament436\System\Window.dll  library: same
+11100000 0001f000 25242ac38ff1f40826fab099d3314555 game   --exports    C:\Games\UnrealTournament436\System\WinDrv.dll  library: same
+6ca40000 0001b000 2902ff2532fad724dcc98034139682a8 system --dll voodoo-cleanroom/vcr-kmd/evidence/perf_1217/g2on3/glide2x_g2on3_79983c9.dll C:\WINDOWS\system32\glide2x.dll
+6e440000 001e3000 d2c099dcec69fad30b6aace6d3eecf5f system --dll voodoo-cleanroom/out/glide3x_h5.dll C:\WINDOWS\system32\glide3x.dll
+77c10000 00058000 355edbb4d412b01f1740c17e3f50fa00 system --exports    C:\WINDOWS\system32\msvcrt.dll
+7c800000 000f6000 c24b983d211c34da8fcc1ac38477971d system --exports    C:\WINDOWS\system32\kernel32.dll
+7c900000 000af000 27d9ed8cb8b62d1e0a8e5ace6cf52e2f system --exports    C:\WINDOWS\system32\ntdll.dll
+7c9c0000 00817000 0cf50b1f45dab08430c1dbb79fe2ca5b system --exports    C:\WINDOWS\system32\SHELL32.dll
+7e410000 00091000 b26b135ff1b9f60c9388b4a7d16f600b system --exports    C:\WINDOWS\system32\USER32.dll

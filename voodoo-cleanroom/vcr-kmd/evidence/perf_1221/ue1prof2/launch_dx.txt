@@ -1,0 +1,3 @@
+LAUNCH C:\vcr\vcrsamp.exe DeusEx.exe C:\vcr\ue1prof_dx.txt --nth 2 --wait 900 --delay 45 --secs 90 --stack --log C:\vcr\ue1prof_dx.log --quiet
+  -> status 0: {"pid":1708,"command":"C:\\vcr\\vcrsamp.exe DeusEx.exe C:\\vcr\\ue1prof_dx.txt --nth 2 --wait 900 --delay 45 --secs 90 --stack --log C:\\vcr\\ue1prof_dx.log --quiet"}
+vcrsamp pid 1280 waits up to 900 s for the second DeusEx.exe to start (the round's warm-up is the first); window: DX.dx, then 00_Intro's load, then 133.6 s of cinematic; samples from about 46 s to 136 s

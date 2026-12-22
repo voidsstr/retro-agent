@@ -1,0 +1,6 @@
+vcrsamp: UnrealTournament.exe pid 848 started: instance 1 since vcrsamp did - not sampled, waiting for instance 2 (--nth)
+vcrsamp: target UnrealTournament.exe pid 300
+vcrsamp:   thread 132: 1000 ms CPU in 1000 ms  <- sampled
+vcrsamp: sampling thread 132 of UnrealTournament.exe (pid 300) at about 1000 Hz for 28 s with stacks -> C:\vcr\ue1prof_ut.txt
+vcrsamp: wrote C:\vcr\ue1prof_ut.txt: 28020 samples, 7961 addresses, 43 modules; stack records -> .stk
+vcrsamp: done: end=secs, 28020 samples in 28000 ms

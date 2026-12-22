@@ -1,0 +1,26 @@
+ug: rc=0 end=process-exit taken=88967 records=88967 pid=1240 tid=1804
+ug: # retrogl fxprof v1 samples=88967 idle=0 dropped=0 src=vcrsamp v=1 pid=1240 tid=1804 exe=Unreal.exe pick=busiest hz=1000 bucket_ms=1000 ticks=88968 wall_ms=8889
+ug: # vcrsamp end=process-exit ticks=88968 taken=88967 idle=0 ctx_fail=0 resume_fail=0 wall_ms=88897 rate_hz=1000 timer=mm tick_timeouts=0 suspended_us_mean=32 suspended_us_max=29004 suspended_ms_total=28
+  samples 88967 (header: {'samples': 88967, 'idle': 0, 'dropped': 0})
+  
+  by module:
+     41.2 %    36681  render.dll
+     23.7 %    21089  glide3x.dll
+      9.1 %     8069  core.dll
+      7.7 %     6874  engine.dll
+      6.4 %     5719  glidedrv.dll
+      6.0 %     5372  fire.dll
+      2.3 %     2006  kernel32.dll
+      1.4 %     1280  msvcrt.dll
+      0.9 %      803  glide2x.dll
+      0.5 %      447  unreal.exe
+      0.4 %      361  ntdll.dll
+      0.2 %      134  windrv.dll
+      0.1 %       84  user32.dll
+      0.0 %       33  window.dll
+      0.0 %       15  gdi32.dll
+  
+  top 60 functions:
+     41.1 %    36599  render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+      8.6 %     7663  core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+ug: profiled 172.9 fps, unprofiled 180.4 fps after it, warm-up 179.3 - sampling cost -4.2 %
