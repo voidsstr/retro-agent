@@ -1015,7 +1015,7 @@ def test_a_high_byte_in_a_config_survives_a_merge(con, monkeypatch):
 
 def test_a_box_that_could_not_be_reindexed_is_not_written(con, tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "t.db"))
-    monkeypatch.setattr(sync, "live_agents", lambda: ["10.9.9.9"])
+    monkeypatch.setattr(sync, "live_agents", lambda **k: ["10.9.9.9"])
 
     async def refresh(_con, ip, force=False):
         return False, None, "ERROR ConnectionRefusedError: [Errno 111] refused"
@@ -1037,7 +1037,7 @@ def test_every_local_server_silent_on_an_address_we_do_not_hold_fails_the_pass(
         tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "t.db"))
     monkeypatch.setattr(sync, "ME", "192.0.2.77")        # TEST-NET-1: never ours
-    monkeypatch.setattr(sync, "live_agents", lambda: [])
+    monkeypatch.setattr(sync, "live_agents", lambda **k: [])
     monkeypatch.setattr(sync, "refresh_servers", lambda c, e: {})
     monkeypatch.setattr(sync, "probe_local_servers",
                         lambda c: (len(sync.LOCAL_SERVERS),
