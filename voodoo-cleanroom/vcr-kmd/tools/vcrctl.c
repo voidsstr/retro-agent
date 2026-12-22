@@ -274,6 +274,14 @@ static int cmd_info(void)
         printf(",\"d3d_fastsetup\":%u", v.d3d_fastsetup);
     else
         printf(",\"d3d_fastsetup\":null");
+    /* Diag\\D3DCmdFifo as latched at boot (vcr_ioctl.h VCR_D3DCMDFIFO_*;
+     * appended after d3d_fastsetup, G47): read back before a command FIFO
+     * boot - the ring's 515 what 9 says whether this PDEV turned it on. null
+     * from a miniport older than the field */
+    if (VCR_INFO_HAS(v, d3d_cmdfifo))
+        printf(",\"d3d_cmdfifo\":%u", v.d3d_cmdfifo);
+    else
+        printf(",\"d3d_cmdfifo\":null");
     /* The Glide exclusive owner lives in the DISPLAY driver (the screen's
      * PDEV, vcrdd_escape.c) - vcr_info.exclusive_pid is the miniport's and
      * nothing fills it - so it is asked for separately (VCR_ESC_DD_STATS):

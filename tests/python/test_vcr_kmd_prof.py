@@ -66,11 +66,13 @@ def test_the_switch_is_d3dfeat_bit_1_armed_on_any_chip():
     # appended to the PDEV right after tiled targets' switch - and since
     # 2026-12-07 followed by the vertex transport's (D3DFastSetup, G48/G58:
     # its bits, its FIFO credit, and the count of the setup words written),
-    # appended after it: no field before prof_on moved
+    # appended after it, then (2026-12-22) by the Direct3D command FIFO's
+    # state (D3DCmdFifo, G47): no field before prof_on moved
     pdev = DDH[DDH.index("typedef struct VCR_PDEV {"):DDH.index("} VCR_PDEV;")]
     fields = [ln.split() for ln in pdev.splitlines() if ln.strip().endswith(";")]
-    assert fields[-6:-3] == [["ULONG", "trt;"], ["ULONG", "prof_on;"], ["vcr_prof", "prof;"]]
-    assert fields[-3:] == [["ULONG", "d3d_fast;"], ["vcr_credit", "cr;"], ["ULONG", "vtx_sent;"]]
+    assert fields[-7:-4] == [["ULONG", "trt;"], ["ULONG", "prof_on;"], ["vcr_prof", "prof;"]]
+    assert fields[-4:] == [["ULONG", "d3d_fast;"], ["vcr_credit", "cr;"], ["ULONG", "vtx_sent;"],
+                           ["vcr_cf", "cf;"]]
 
 
 def test_nothing_reads_the_clock_unless_armed():

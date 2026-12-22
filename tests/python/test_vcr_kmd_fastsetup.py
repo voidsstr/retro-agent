@@ -84,10 +84,12 @@ def test_the_switch_is_one_boot_time_word_off_by_default():
     assert "ULONG     d3dfastsetup;" in MPH
     fill = _code(_fn(MPC, "static void fill_info("))
     assert "v->d3d_fastsetup = x->d3dfastsetup;" in fill
-    # an APPENDED vcr_info field, the last one, after the log gate's
+    # an APPENDED vcr_info field, after the log gate's (and since 2026-12-22
+    # followed only by Diag\\D3DCmdFifo's, G47)
     info = IOH[IOH.index("typedef struct vcr_info {"):IOH.index("} vcr_info;")]
     fields = [ln.split() for ln in _code(info).splitlines() if ln.strip().endswith(";")]
-    assert fields[-2:] == [["vcr_u32", "log_send;"], ["vcr_u32", "d3d_fastsetup;"]]
+    assert fields[-3:] == [["vcr_u32", "log_send;"], ["vcr_u32", "d3d_fastsetup;"],
+                           ["vcr_u32", "d3d_cmdfifo;"]]
     # no vcr_info flag bit for it (the M0.1 rule: switch words are fields)
     assert "FASTSETUP" not in "".join(re.findall(r"#define VCR_INFO_F_\w+[^\n]*", IOH)).upper()
 
@@ -171,11 +173,12 @@ def test_the_display_dll_arms_it_after_the_window_and_never_unarmed():
                                        _code(f.read_text(encoding="latin-1"))))
     assert sets == [("vcrdd_2d.c", "d3d_fast &= ~(VCR_FS_CREDIT | VCR_FS_VERIFY | VCR_FS_NORESERVE);"),
                     ("vcrdd_2d.c", "d3d_fast = 0;"), ("vcrdd_2d.c", "d3d_fast = fast;")], sets
-    # appended LAST to the PDEV, after the profile counters
+    # appended LAST to the PDEV, after the profile counters (and since
+    # 2026-12-22 followed only by the Direct3D command FIFO's state, G47)
     pdev = DDH[DDH.index("typedef struct VCR_PDEV {"):DDH.index("} VCR_PDEV;")]
     fields = [ln.split() for ln in pdev.splitlines() if ln.strip().endswith(";")]
-    assert fields[-5:] == [["ULONG", "prof_on;"], ["vcr_prof", "prof;"], ["ULONG", "d3d_fast;"],
-                           ["vcr_credit", "cr;"], ["ULONG", "vtx_sent;"]]
+    assert fields[-6:] == [["ULONG", "prof_on;"], ["vcr_prof", "prof;"], ["ULONG", "d3d_fast;"],
+                           ["vcr_credit", "cr;"], ["ULONG", "vtx_sent;"], ["vcr_cf", "cf;"]]
 
 
 # ---- the proven path, with the switch 0 ----------------------------------------------------
@@ -293,7 +296,15 @@ def test_any_other_writer_voids_the_credit():
     stale_sites = sorted((f.name, n) for f in (KMD / "display").glob("*.c")
                          for n in [_code(f.read_text(encoding="latin-1")).count("vcr_cr_reserve_stale(")]
                          if n)
-    assert stale_sites == [("vcrdd.c", 1), ("vcrdd_2d.c", 1), ("vcrdd_escape.c", 2)], stale_sites
+    # (vcrdd_cmdfifo.c, 2026-12-22: the Direct3D command FIFO's failure path
+    # resets the engine through the miniport, as G01's reset does - its
+    # bookkeeping inline, because DrvAssertMode reaches it and G01's
+    # VcrDdEngineWasReset must stay out of DrvAssertMode's reach)
+    assert stale_sites == [("vcrdd.c", 1), ("vcrdd_2d.c", 1), ("vcrdd_cmdfifo.c", 1),
+                           ("vcrdd_escape.c", 2)], stale_sites
+    fail = _code(_fn(_read("display/vcrdd_cmdfifo.c"), "static void cf_fail("))
+    assert fail.index("IOCTL_VCR_RESET_ENGINE") < fail.index("vcr_cr_reserve_stale(&pd->cr);") < \
+        fail.index("pd->cr.full = pd->g2d_fifo_full;") < fail.index("g_vcr_eng_resets++;")
     # the header's helper: a drop, then the flag - stores only
     st = _code(_fn(FCH, "static __inline void vcr_cr_reserve_stale(vcr_credit *c)"))
     assert re.sub(r"\s+", " ", st).strip().endswith("{ vcr_cr_drop(c); c->stale = 1; }")
@@ -566,6 +577,7 @@ HARNESS = r'''
 #include "vcr_prof.h"
 #include "vcr_fifocredit.h"
 #include "vcr_vtxplan.h"
+#include "vcr_cmdfifo.h"
 
 typedef unsigned int ULONG;
 typedef unsigned int DWORD;
@@ -583,6 +595,7 @@ typedef struct VCR_PDEV {
     vcr_prof prof;
     vcr_credit cr;
     ULONG vtx_sent;
+    vcr_cf cf;
 } VCR_PDEV;
 /*@TYPES@*/
 
@@ -629,6 +642,15 @@ static void VcrDd(ULONG lv, ULONG code, ULONG a, ULONG b, ULONG c, ULONG d, cons
   va_start(ap, fmt); vcr_vsnprintf(e->msg, sizeof e->msg, fmt, ap); va_end(ap);
   va_start(ap, fmt); vcr_vsnprintf(e->full, sizeof e->full, fmt, ap); va_end(ap);
   nlogs++; }
+
+/* the Direct3D command FIFO's entry points (Diag\\D3DCmdFifo, vcrdd_cmdfifo.c,
+ * 2026-12-22): with cf all zero - the switch absent, as in every case here -
+ * the hooks in VcrDdRoom, VcrDd3dRoom and VcrDd3dTriangle never call them */
+static int cf_calls;
+static BOOL VcrDdCfDisarm(VCR_PDEV *pd, ULONG why) { (void)pd; (void)why; cf_calls++; return FALSE; }
+static BOOL VcrDdCfStageRoom(VCR_PDEV *pd, ULONG n) { (void)pd; (void)n; cf_calls++; return FALSE; }
+static BOOL tri_pk3(VCR_PDEV *pd, const vcr3d_draw *d, const UCHAR *a, const UCHAR *b, const UCHAR *c)
+{ (void)pd; (void)d; (void)a; (void)b; (void)c; cf_calls++; return FALSE; }
 
 /*@FUNCS@*/
 
@@ -1005,6 +1027,11 @@ int main(void)
         CHECK((int)P.vtx_sent == count(T_W));
         CHECK(P.vtx_sent == 16u * 3u * (vcr_vtx_words(d.sm, d.packed) + 1u));
       } }
+
+    /* 15. Diag\\D3DCmdFifo absent (cf all zero): not one call into it, in any
+     * case above - the traffic compared write for write is the direct path's */
+    CHECK(cf_calls == 0);
+    CHECK(!P.cf.on && !P.cf.armed && !P.cf.staging);
 
     printf("%s: %d failure(s)\n", fails ? "FAILED" : "PASSED", fails);
     return fails != 0;

@@ -215,15 +215,16 @@ and [its anti-aliasing modes](voodoo-cleanroom/docs/research/doom3-v5/r08-quincu
 <img src="docs/readme/ra-frame.svg" alt="How a frame reaches the monitor on the Voodoo 5 6000, in three bands. User mode, three ways in: OpenGL games (Counter-Strike 1.6 and UT99 through the system opengl32.dll, Quake II and III loading our ICD by name) reach the MesaFX ICD, which transforms, clips and lights on the CPU, sends GL state to Glide only on change and hands Glide batches of triangles; the Dark Engine's DirectX 6 (System Shock 2, Thief Gold) goes through ddglide into the same h5 Glide 3; Direct3D games go through the DirectX runtime. Glide asks vcrdd.dll through HWCEXT escapes for the card and its memory, then writes its own command FIFO straight to the chips. Kernel mode, vcr-kmd: vcrdd.dll answers those escapes and carries the DirectDraw and Direct3D HALs, which write the PCI FIFO on one chip; vcrmp.sys sets the modes inside the monitor's EDID ranges, SLI and AA on all four chips, and the board clock. The board: chip 0, the master, takes the command stream, chips 1 to 3 snoop its writes, each chip draws its own bands or samples, and the video units scan out each chip's lines and sum the AA samples, digitally within a pair and in analog between the pairs, for the CRT." width="100%">
 
 *Three ways into the card, the kernel pair beside the path, and the four chips' work. Glide's
-command FIFO goes straight to the chips; the kernel driver keeps none of its own.*
+command FIFO goes straight to the chips; by default the kernel driver keeps none of its own.*
 
 1. **Game to ICD.** Mesa transforms, clips and lights every vertex on the CPU;
    the card only rasterizes. The ICD turns GL state into Glide state, sent only
    when it changes, and hands Glide batches of triangles.
 2. **Glide to the card.** Glide asks the display driver, through HWCEXT
    escapes, for the card's details and for its memory mapped into the game's
-   process, then writes its command FIFO straight to the chips. The kernel
-   driver keeps no FIFO of its own.
+   process, then writes its command FIFO straight to the chips. By default
+   the kernel driver keeps no FIFO of its own (its opt-in Direct3D ring,
+   `Diag\D3DCmdFifo`, is off and not yet run on silicon).
 3. **Master to slaves.** The command stream goes through the master; the
    slaves snoop it, so every chip runs the same commands.
 4. **Drawing and scan-out.** In SLI each chip draws, and scans out, only its

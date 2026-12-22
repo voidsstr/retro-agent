@@ -1392,6 +1392,7 @@ DD_HARNESS = r'''
 #include "vcr_events.h"
 #include "vcr_fifoguard.h"
 #include "vcr_fifocredit.h"
+#include "vcr_cmdfifo.h"
 
 typedef unsigned int ULONG;
 typedef unsigned int DWORD;
@@ -1411,6 +1412,7 @@ typedef struct VCR_PDEV {
     ULONG  fog_valid;
     ULONG  fifo_guard, fifo_recoveries, fg_bs, fg_owner, fg_logged[16], fg_tell;
     vcr_credit cr;
+    vcr_cf cf;      /* the Direct3D command FIFO (D3DCmdFifo, G47, 2026-12-22) */
 } VCR_PDEV;
 ULONG g_vcr_eng_resets;
 ULONG VcrDdFifoGuard(VCR_PDEV *pd, ULONG where);
@@ -1543,6 +1545,17 @@ int main(void)
     /* armed, both off - the normal case: two reads, nothing else */
     world(1, 0, 0);
     CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_DP2) == VCR_FG_NOTHING && nreads == 2 && nioctl == 0 && nlogs == 0);
+    /* the Direct3D command FIFO armed (Diag\\D3DCmdFifo, G47): cmdFifo0 on
+     * is OURS - the guard answers NOTHING before its first read, at every
+     * site, however the FIFO reads, and never asks or resets */
+    { static const ULONG SITES2[] = { VCR_FG_AT_DP2, VCR_FG_AT_CLEAR2, VCR_FG_AT_CONTEXT,
+                                      VCR_FG_AT_STALL, VCR_FG_AT_UNMAP };
+      int i;
+      for (i = 0; i < (int)(sizeof SITES2 / sizeof SITES2[0]); i++) {
+          world(1, 0x1fe, 0); P.cf.armed = 1; P.exclusive_pid = 0;
+          CHECK(VcrDdFifoGuard(&P, SITES2[i]) == VCR_FG_NOTHING && nreads == 0 && nioctl == 0 &&
+                nlogs == 0 && g_vcr_eng_resets == 0);
+      } }
     /* a dead read is not an enabled FIFO: nothing asked */
     world(1, 0xffffffffu, 0);
     CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_DP2) == VCR_FG_NO_BUS && nioctl == 0);

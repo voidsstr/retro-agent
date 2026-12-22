@@ -270,10 +270,10 @@
     },
     {
       "id": "fifo",
-      "claim": "The command FIFO is Glide's alone; the kernel pair keeps none of its own.",
+      "claim": "By default the command FIFO is Glide's; the kernel pair's own ring (Diag\\D3DCmdFifo) is an opt-in switch, off.",
       "file": "voodoo-cleanroom/vcr-kmd/README.md",
       "line": 76,
-      "quote": "No command FIFO of our own and no interrupts: the CMDFIFO is Glide's alone"
+      "quote": "No interrupts, and by default no command FIFO of our own: the CMDFIFO is Glide's"
     },
     {
       "id": "glide_lfb",

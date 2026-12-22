@@ -1344,11 +1344,27 @@ static void ctx_free(vcr_d3dctx *c)
     memset(c, 0, sizeof *c);
 }
 
+/* Diag\\D3DCmdFifo (vcrdd_cmdfifo.c): the PDEV's LAST Direct3D context gone -
+ * its command FIFO drained and off, and its counters said (515 what 6-8).
+ * Another context of the PDEV still open: nothing */
+static void cf_ctx_gone(VCR_PDEV *pd)
+{
+    ULONG i;
+    if (!pd || !pd->cf.on)
+        return;
+    for (i = 0; i < MAX_CTX; i++)
+        if (g_ctx[i].in_use && g_ctx[i].pd == pd)
+            return;
+    VcrDdCfIdle(pd, VCR_CF_D_CTXGONE);
+}
+
 static DWORD APIENTRY D3d_ContextDestroy(LPD3DNTHAL_CONTEXTDESTROYDATA p)
 {
     vcr_d3dctx *c = ctx_of(p->dwhContext);
+    VCR_PDEV *pd = c ? c->pd : NULL;
     if (c)
         ctx_free(c);
+    cf_ctx_gone(pd);
     p->ddrval = c ? DD_OK : D3DNTHAL_CONTEXT_BAD;
     return DDHAL_DRIVER_HANDLED;
 }
@@ -1357,8 +1373,11 @@ static DWORD APIENTRY D3d_ContextDestroyAll(LPD3DNTHAL_CONTEXTDESTROYALLDATA p)
 {
     ULONG i;
     for (i = 0; i < MAX_CTX; i++)
-        if (g_ctx[i].in_use && g_ctx[i].pid == p->dwPID)
+        if (g_ctx[i].in_use && g_ctx[i].pid == p->dwPID) {
+            VCR_PDEV *pd = g_ctx[i].pd;
             ctx_free(&g_ctx[i]);
+            cf_ctx_gone(pd);
+        }
     p->ddrval = DD_OK;
     return DDHAL_DRIVER_HANDLED;
 }
@@ -2208,6 +2227,8 @@ static DWORD APIENTRY D3d_DrawPrimitives2(LPD3DNTHAL_DRAWPRIMITIVES2DATA p)
     w.nsets = nsets;
     hr = walk(&w, cmds, p->dwCommandLength, p->lpdwRStates, &p->dwErrorOffset);
     EngRestoreFloatingPointState(c->fpu);
+    if (c->pd->cf.armed)                        /* Diag\\D3DCmdFifo: nothing left behind */
+        VcrDdCfFlush(c->pd);
     vcr_cr_drop(&c->pd->cr);                    /* G48: the credit ends with the call */
     p->ddrval = hr;
     return DDHAL_DRIVER_HANDLED;
@@ -2244,6 +2265,8 @@ static DWORD APIENTRY D3d_Clear2(LPD3DNTHAL_CLEAR2DATA p)
         clear_rects(&w, p->dwFlags, p->dwFillColor, z, &r, 1);
     }
     EngRestoreFloatingPointState(c->fpu);
+    if (c->pd->cf.armed)                        /* Diag\\D3DCmdFifo: as DrawPrimitives2 */
+        VcrDdCfFlush(c->pd);
     vcr_cr_drop(&c->pd->cr);                    /* ... and exit */
     p->ddrval = DD_OK;
     return DDHAL_DRIVER_HANDLED;

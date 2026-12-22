@@ -106,7 +106,8 @@ The UT2003 flyby ran at 640x480x16 with **9.41 fps average and 2.07 minimum**, s
 ran 4-6 fps at 1280x960. The causes, from `reports/perf.md`:
 
 - **No command FIFO.** Every register write is an uncached PCI store into chip 0's 31-entry FIFO, with a status read
-  before every vertex (G47, G48).
+  before every vertex (G47, G48). *G47 phase 1a is built behind `Diag\D3DCmdFifo` (2026-12-22, default OFF, NOT yet
+  run on the 86Box bed or on silicon): see M4 item 6.*
 - **Strips and fans are sent as independent triangles** (G49).
 - **One pixel per clock.** 2PPC is never programmed; it is worth about 1.7x at 16 bpp (G50).
 - **One chip of four.** 3dfx defaulted D3D to 4-chip SLI (G51, effort XL).
@@ -235,7 +236,13 @@ These follow, roughly in this order. Each item is a design under `designs/`; mos
 3. G53 stops re-sending all state per DP2.
 4. G49 adds strip and fan setup mode.
 5. G50 turns on 2PPC (16 bpp, single texture).
-6. G47 builds a frame-buffer CMDFIFO with packet-3 vertices.
+6. G47 builds a frame-buffer CMDFIFO with packet-3 vertices. **Phase 1a implemented 2026-12-22 behind
+   `Diag\D3DCmdFifo` (bit 0 a VSA-100, bit 1 a Banshee/Voodoo3 for the 86Box bed; default OFF, NOT yet run on the
+   bed or on silicon):** packet-1 state and one packet 3 a triangle from a ring at Glide's window
+   `[0x18000, 0x117000)`, armed at the first Direct3D draw only when both command FIFOs are off and no Glide program
+   owns the chip, disarmed before every direct writer, event 515. Host-tested only (`tests/native/test_vcr_kmd_cmdfifo.c`,
+   `tests/python/test_vcr_kmd_cmdfifo.py`). Next: the bed pass with `D3DCmdFifo=3`, then boot A (absent) and boot B (1)
+   on `.124` with the pass table of design §7; phase 1b (the texture flush in the ring, bit 2) only after that.
 7. G54 and G56 remove the idle waits at flip and Lock.
 8. G51 adds 4-chip SLI for fullscreen D3D (XL, last).
 

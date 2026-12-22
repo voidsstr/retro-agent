@@ -160,8 +160,10 @@ TEST(the_d3d_switch_words_are_appended_to_vcr_info) {
     CHECK_EQ_U(OFF(vcr_info, log_send), 452);   /* the log gate (G52 A), appended 2026-12-07 */
     /* Diag\D3DFastSetup (G48/G58), appended after log_send the same day */
     CHECK_EQ_U(OFF(vcr_info, d3d_fastsetup), 456);
-    CHECK_EQ_U(sizeof(vcr_info), 460);          /* was 444 (ending at mon_src), then 452 (d3dfeat),
-                                                 * then 456 (log_send) */
+    /* Diag\D3DCmdFifo (G47 phase 1a), appended after it 2026-12-22 */
+    CHECK_EQ_U(OFF(vcr_info, d3d_cmdfifo), 460);
+    CHECK_EQ_U(sizeof(vcr_info), 464);          /* was 444 (ending at mon_src), then 452 (d3dfeat),
+                                                 * then 456 (log_send), then 460 (d3d_fastsetup) */
     CHECK_EQ_U(VCR_D3DSAFE_FIFO, 0x1u);         /* Diag\D3DSafe bit 0: G01 */
     CHECK_EQ_U(VCR_D3DSAFE_BASELINE, 0x2u);     /* bit 1: G03, the Direct3D baseline */
     CHECK((VCR_D3DSAFE_FIFO & VCR_D3DSAFE_BASELINE) == 0, "one bit of the word each");
@@ -183,6 +185,49 @@ TEST(the_d3d_switch_words_are_appended_to_vcr_info) {
     CHECK(!VCR_INFO_HAS(v, d3d_fastsetup), "an older miniport arms no vertex transport");
     v.size = sizeof v;
     CHECK(VCR_INFO_HAS(v, d3d_fastsetup), "a new miniport fills D3DFastSetup");
+    v.size = 460;                               /* the vertex transport's miniport (2026-12-07..21) */
+    CHECK(VCR_INFO_HAS(v, d3d_fastsetup), "it filled D3DFastSetup");
+    CHECK(!VCR_INFO_HAS(v, d3d_cmdfifo), "an older miniport arms no command FIFO");
+    v.size = sizeof v;
+    CHECK(VCR_INFO_HAS(v, d3d_cmdfifo), "a new miniport fills D3DCmdFifo");
+}
+
+/* Diag\D3DCmdFifo (2026-12-22, design G47 phase 1a, include/vcr_ioctl.h
+ * M0.1): one bit each - bit 2 (the texture flush in the ring, phase 1b)
+ * reserved, nothing reused - and event 515's 'what' codes 1-10, 11 the next
+ * free (10, the disarms by reason, has its own line so every 515 line fits
+ * the ring at its widest). Old values: no bit and no event (the HAL had no
+ * command FIFO) */
+TEST(every_d3dcmdfifo_bit_has_one_owner) {
+    static const unsigned bits[] = {
+        VCR_D3DCMDFIFO_ARM, VCR_D3DCMDFIFO_V3, VCR_D3DCMDFIFO_TEXFLUSH, VCR_D3DCMDFIFO_PARANOID,
+        VCR_D3DCMDFIFO_BISECT,
+    };
+    static const unsigned whats[] = {
+        VCR_CFE_FIRST_ARM, VCR_CFE_REFUSED, VCR_CFE_FAILED, VCR_CFE_PRINT, VCR_CFE_RESET,
+        VCR_CFE_COUNT_A, VCR_CFE_COUNT_B, VCR_CFE_COUNT_C, VCR_CFE_SWITCH, VCR_CFE_DISARMS,
+    };
+    unsigned i, seen = 0;
+    for (i = 0; i < sizeof bits / sizeof bits[0]; i++) {
+        CHECK(bits[i] != 0 && (bits[i] & (bits[i] - 1)) == 0, "a D3DCmdFifo switch is one bit");
+        CHECK((seen & bits[i]) == 0, "no two D3DCmdFifo switches share a bit");
+        seen |= bits[i];
+    }
+    CHECK_EQ_U(VCR_D3DCMDFIFO_ARM, 0x01u);      /* arm on a VSA-100 */
+    CHECK_EQ_U(VCR_D3DCMDFIFO_V3, 0x02u);       /* ... on a Banshee/Voodoo3: the 86Box bed */
+    CHECK_EQ_U(VCR_D3DCMDFIFO_TEXFLUSH, 0x04u); /* reserved: phase 1b */
+    CHECK_EQ_U(VCR_D3DCMDFIFO_PARANOID, 0x08u); /* diagnosis */
+    CHECK_EQ_U(VCR_D3DCMDFIFO_BISECT, 0x10u);   /* diagnosis */
+    CHECK_EQ_U(VCR_D3DCMDFIFO_IMPLEMENTED & VCR_D3DCMDFIFO_RESERVED, 0u);
+    CHECK_EQ_U(seen, VCR_D3DCMDFIFO_IMPLEMENTED | VCR_D3DCMDFIFO_RESERVED);
+    CHECK_EQ_U(VCR_D3DCMDFIFO_RESERVED, VCR_D3DCMDFIFO_TEXFLUSH);
+    for (i = 0; i < sizeof whats / sizeof whats[0]; i++)
+        CHECK_EQ_U(whats[i], i + 1);            /* 1..10 in order, none skipped or shared */
+    CHECK_EQ_U(VCR_CFE_NEXT_FREE, 11u);
+    CHECK_EQ_U(VCR_EV_DD_CMDFIFO, 515);
+    /* its own word: the other switch words keep their bits */
+    CHECK_EQ_U(VCR_FS_IMPLEMENTED, VCR_FS_PACKED | VCR_FS_CREDIT | VCR_FS_W1SHARE |
+                                   VCR_FS_VERIFY | VCR_FS_NORESERVE);
 }
 
 /* Diag\D3DFastSetup (2026-12-07, designs G48/G58, include/vcr_ioctl.h M0.1):
@@ -370,7 +415,11 @@ TEST(the_d3d_plan_event_ids_are_allocated_once) {
     CHECK_EQ_U(VCR_EV_POKE, 405);
     CHECK_EQ_U(VCR_EV_DD_D3D, 513);
     CHECK(event_id_known(309) && event_id_known(406) && event_id_known(514), "in the table");
-    CHECK(!event_id_known(310) && !event_id_known(407) && !event_id_known(515), "the next ids are free");
+    /* 515: the Direct3D command FIFO (G47 phase 1a, 2026-12-22) - the next
+     * display DLL id after 514; old value: 515 free */
+    CHECK_EQ_U(VCR_EV_DD_CMDFIFO, 515);
+    CHECK(event_id_known(515), "515 in the table");
+    CHECK(!event_id_known(310) && !event_id_known(407) && !event_id_known(516), "the next ids are free");
 }
 
 /* 2026-12-04, G01 review round 1: the table's reservations are enforced, not
@@ -526,6 +575,7 @@ MUNIT_MAIN("vcr-kmd HWCEXT ABI", {
     RUN(the_d3d_plan_event_ids_are_allocated_once);
     RUN(every_d3dsafe_bit_has_one_owner);
     RUN(every_d3dfastsetup_bit_has_one_owner);
+    RUN(every_d3dcmdfifo_bit_has_one_owner);
     RUN(every_514_what_has_one_owner);
     RUN(the_reserved_codes_stay_reserved);
 })

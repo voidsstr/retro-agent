@@ -176,6 +176,8 @@ typedef struct VCR_EXT {
                                      * render targets (vcr_tiledrt.h) - the display DLL acts on it */
     ULONG     d3dfastsetup;         /* Diag\\D3DFastSetup (default 0): the Direct3D vertex transport
                                      * (vcr_ioctl.h VCR_FS_*) - the display DLL acts on it */
+    ULONG     d3dcmdfifo;           /* Diag\\D3DCmdFifo (default 0): the Direct3D command FIFO
+                                     * (G47, vcr_ioctl.h VCR_D3DCMDFIFO_*) - the display DLL acts on it */
     ULONG     bridge_bus, bridge_slot, bridge_found;
     ULONG     sli_active;           /* = sli_chips != 0 */
     ULONG     glide_chips;          /* chips Glide is told about (1 until slaves are mapped) */

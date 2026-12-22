@@ -92,8 +92,13 @@ BASE_DIAG = {
 # Glide program owns the chip (the inverted colours on .124) - not yet run on
 # the card, so OFF like the rest; with it off DrvSetPalette and the release are
 # the build before it, write for write.
+# D3DCmdFifo (2026-12-22, design G47 phase 1a): the Direct3D HAL's own
+# command FIFO (cmdFifo0) - not yet run on silicon, so OFF; with it absent no
+# line of the new transport runs and the register traffic is the build
+# before it (tests/python/test_vcr_kmd_fastsetup.py runs the vertex path
+# with it absent; tests/python/test_vcr_kmd_cmdfifo.py pins the off path).
 NEW_DIAG = {"D3DBigTex": "0", "DdHeapFloor": "0", "ClutRead": "0", "D3DSafe": "0",
-            "D3DFeat": "0", "D3DFastSetup": "0", "PalGuard": "0"}
+            "D3DFeat": "0", "D3DFastSetup": "0", "PalGuard": "0", "D3DCmdFifo": "0"}
 # KILL switches: they only gate an EXPLICIT request, so absent = the request is
 # honoured and the base behaviour is unchanged - nothing touches the hardware
 # until a caller asks. CoreClock (2026-09-29): 0 refuses IOCTL_VCR_CLOCK's
@@ -171,7 +176,7 @@ def test_the_display_driver_arms_nothing_new_without_its_flag():
 
 
 def test_the_readme_rows_say_off():
-    for name in ("D3DBigTex", "DdHeapFloor", "ClutRead", "D3DFastSetup", "PalGuard"):
+    for name in ("D3DBigTex", "DdHeapFloor", "ClutRead", "D3DFastSetup", "PalGuard", "D3DCmdFifo"):
         row = next(ln for ln in README.splitlines() if ln.startswith(f"| `{name}` |"))
         assert re.search(r"default OFF|NOT yet on silicon", row, re.I), name
     row = next(ln for ln in README.splitlines() if ln.startswith("| `ClutRead` |"))

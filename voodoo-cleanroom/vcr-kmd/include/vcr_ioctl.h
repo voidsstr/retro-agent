@@ -118,13 +118,32 @@
  *                   (G48, an experiment for supervised runs); nothing without bit 1
  *     bit 7         VCR_FS_PRUNE, reserved - Glide's parameter pruning (G58 part C)
  *     bits 8-31     free
+ *   Diag\D3DCmdFifo  ONE DWORD for the Direct3D HAL's own COMMAND FIFO (design
+ *                   G47, 2026-12-22), absent = 0 = every bit off, read at boot,
+ *                   reported in vcr_info.d3d_cmdfifo. NOT yet run on silicon.
+ *                   With every bit off the register traffic and the DirectDraw
+ *                   heap are the proven driver's; with bit 0 the HAL fills
+ *                   cmdFifo0 at Glide's window [0x18000, 0x117000) through the
+ *                   LFB (include/vcr_cmdfifo.h, display/vcrdd_cmdfifo.c)
+ *     bit 0         VCR_D3DCMDFIFO_ARM - arm the ring on a VSA-100 at the first
+ *                   Direct3D draw (never at boot or at a mode set)
+ *     bit 1         VCR_D3DCMDFIFO_V3 - allow it on a Banshee/Voodoo3: the 86Box
+ *                   bed's pre-silicon pass. Never on a fleet box
+ *     bit 2         VCR_D3DCMDFIFO_TEXFLUSH, reserved - phase 1b: the texture
+ *                   cache flush through the ring instead of a disarm
+ *     bit 3         VCR_D3DCMDFIFO_PARANOID - diagnosis: a fence after every
+ *                   packet and a full range check of every read-pointer poll
+ *     bit 4         VCR_D3DCMDFIFO_BISECT - diagnosis: drain at the end of every
+ *                   DrawPrimitives2 and Clear2 (no run-ahead across calls)
+ *     bits 5-31     free
  *   lab             NOT a d3d-plan item and NOT a switch: the tiled buffer lab
  *                   (measurement only, vcr_tiled.h) - escape +14 VCR_ESC_LAB,
  *                   514 'what' 24 VCR_DDE_LAB (past the reservations: escape
  *                   +13 is G02's, 'what' 7-15 G02's and 16-23 G03's). RAM
  *                   only, in the display DLL: no Diag bit, no vcr_info field,
  *                   no IOCTL
- *   vcr_info        grows by appended FIELDS (d3dsafe, d3dfeat, d3d_fastsetup),
+ *   vcr_info        grows by appended FIELDS (d3dsafe, d3dfeat, d3d_fastsetup,
+ *                   d3d_cmdfifo),
  *                   never by more VCR_INFO_F_* bits for these words; read
  *                   through VCR_INFO_HAS
  *   IOCTL 0xa10     IOCTL_VCR_FIFO_GUARD (G01); 0xa11 reserved -
@@ -140,6 +159,11 @@
  *                   D3DSafe/D3DFeat bit), 2-6 G01, 7-15 reserved for G02, 16 G03's
  *                   residue read, 17-23 reserved for G03, 24 VCR_DDE_LAB (the
  *                   lab, above) - next free what 25
+ *                   515 VCR_EV_DD_CMDFIFO - the Direct3D command FIFO (G47), by
+ *                   'what' (VCR_CFE_* below): 1 first arm, 2 refused, 3 failure,
+ *                   4 its fingerprint, 5 the reset after it, 6-8 the counters,
+ *                   9 the switch at init, 10 the disarms by reason - next free
+ *                   event 516, what 11
  *                   513 VCR_EV_DD_D3D what 28-32: the profile report (D3DFeat
  *                   bit 1); 33-37: Diag\D3DFastSetup (G48/G58) - 33 armed,
  *                   34 a context's FIFO line, 35 its setup-payload line, 36 a
@@ -185,6 +209,28 @@
 #define VCR_FS_IMPLEMENTED      (VCR_FS_PACKED | VCR_FS_CREDIT | VCR_FS_W1SHARE | VCR_FS_VERIFY | \
                                  VCR_FS_NORESERVE)
 #define VCR_FS_RESERVED         (VCR_FS_STRIP | VCR_FS_AUTOSTRIP | VCR_FS_PRUNE)
+/* Diag\\D3DCmdFifo (the table above): the Direct3D command FIFO, G47. The
+ * display DLL acts on IMPLEMENTED bits only; TEXFLUSH is held for phase 1b */
+#define VCR_D3DCMDFIFO_ARM      0x01u   /* bit 0: arm the ring on a VSA-100 */
+#define VCR_D3DCMDFIFO_V3       0x02u   /* bit 1: ... and on a Banshee/Voodoo3 (the 86Box bed) */
+#define VCR_D3DCMDFIFO_TEXFLUSH 0x04u   /* bit 2, reserved: the texture flush in the ring (phase 1b) */
+#define VCR_D3DCMDFIFO_PARANOID 0x08u   /* bit 3: a fence after every packet, every poll range-checked */
+#define VCR_D3DCMDFIFO_BISECT   0x10u   /* bit 4: drain at the end of every DP2/Clear2 */
+#define VCR_D3DCMDFIFO_IMPLEMENTED (VCR_D3DCMDFIFO_ARM | VCR_D3DCMDFIFO_V3 | \
+                                    VCR_D3DCMDFIFO_PARANOID | VCR_D3DCMDFIFO_BISECT)
+#define VCR_D3DCMDFIFO_RESERVED (VCR_D3DCMDFIFO_TEXFLUSH)
+/* event 515 VCR_EV_DD_CMDFIFO by 'what' (its a field), one owner each */
+#define VCR_CFE_FIRST_ARM       1u      /* the first arm of a PDEV: b=base c=size d=baseSize read back */
+#define VCR_CFE_REFUSED         2u      /* an arm refused, once per reason per PDEV */
+#define VCR_CFE_FAILED          3u      /* a failure: b=why (VCR_CF_E_*) c=readPtrL d=status */
+#define VCR_CFE_PRINT           4u      /* its fingerprint: aMin, aMax, depth<<16|holeCount */
+#define VCR_CFE_RESET           5u      /* the engine reset after a failure: the direct path from here */
+#define VCR_CFE_COUNT_A         6u      /* counters: b=arms c=disarms d=drains (+ wraps) */
+#define VCR_CFE_COUNT_B         7u      /* counters: b=triangles c=state packets d=KB (+ polls) */
+#define VCR_CFE_COUNT_C         8u      /* counters: b=refusals c=fences d=failures (+ stalls) */
+#define VCR_CFE_SWITCH          9u      /* the switch at init: b=word c=on for this PDEV d=ring size */
+#define VCR_CFE_DISARMS         10u     /* the disarms by reason (VCR_CF_D_* order): b=direct c=texflush d=glide */
+#define VCR_CFE_NEXT_FREE       11u
 /* reserved codes: G02 defines IOCTL_VCR_ENGINE_LOST, VCR_ESC_ENGINE_FAULT and
  * VCR_EV_ENGINE_LOST with exactly these values, and nothing else takes them */
 #define VCR_RESERVED_IOCTL_FN_G02   0xa11u               /* VCR_CTL(0xa11): IOCTL_VCR_ENGINE_LOST */
@@ -279,6 +325,10 @@ typedef struct vcr_info {
      * G48/G58 - the M0.1 table above): VCR_FS_* bits, 0 = the proven vertex
      * transport. Absent (an older miniport): off */
     vcr_u32 d3d_fastsetup;
+    /* Diag\\D3DCmdFifo as read at boot (appended 2026-12-22, design G47 - the
+     * M0.1 table above): VCR_D3DCMDFIFO_* bits, 0 = no command FIFO of the
+     * HAL's own. Absent (an older miniport): off */
+    vcr_u32 d3d_cmdfifo;
 } vcr_info;
 /* did the miniport that answered fill `field`? It sets size to ITS
  * sizeof(vcr_info), so an appended field is told apart from a real 0. */

@@ -157,6 +157,13 @@ static BOOL room_loop(VCR_PDEV *pd, ULONG n, vcr_credit *k)
 BOOL VcrDdRoom(VCR_PDEV *pd, ULONG n)
 {
     vcr_cr_drop(&pd->cr);
+    /* a direct writer: never with the Direct3D command FIFO armed
+     * (Diag\\D3DCmdFifo, vcrdd_cmdfifo.c) - drained and off first. Off
+     * either way after it: a disarm that failed turned cmdFifo0 off and reset
+     * the engine, so the loop below is the direct path's (FALSE at once when
+     * that reset turned acceleration off) */
+    if (pd->cf.armed)
+        VcrDdCfDisarm(pd, VCR_CF_D_DIRECT);
     return room_loop(pd, n, NULL);
 }
 
@@ -230,6 +237,11 @@ BOOL VcrDd3dRoom(VCR_PDEV *pd, ULONG n)
 {
     ULONG i, s = 0, fast = pd->d3d_fast;
     vcr_cyc t0 = 0;
+    /* the Direct3D command FIFO armed (Diag\\D3DCmdFifo): the writes that
+     * follow are collected (vcrdd_3d.c w3) - room in the stage, not the PCI
+     * FIFO; nothing here reads the chip */
+    if (pd->cf.staging)
+        return VcrDdCfStageRoom(pd, n);
     if (!(fast & VCR_FS_CREDIT))
         return room_loop(pd, n, &pd->cr);       /* the proven path, read for read */
     /* a give-up stops everything, as on the proven path (give_up dropped the
@@ -288,6 +300,13 @@ void VcrDd2dSync(VCR_PDEV *pd)
         return;
     if (pd->prof_on)            /* D3DFeat bit 1: the clock only, nothing else */
         t0 = vcr_rdtsc();
+    /* the Direct3D command FIFO armed (Diag\\D3DCmdFifo, vcrdd_cmdfifo.c):
+     * drained - the read pointer at the write position, then this idle rule,
+     * one bound - and armed still. A failure there resets the engine itself */
+    if (pd->cf.armed) {
+        VcrDdCfDrain(pd);
+        idle = 3;
+    }
     /* idle must read more than once: busy can drop for a cycle between two
      * queued operations */
     for (i = 0; i < SPIN_CAP && idle < 3; i++) {
@@ -817,6 +836,10 @@ ULONG VcrDdFifoGuard(VCR_PDEV *pd, ULONG where)
     ULONG bs0, bs1, pid, r;
     if (!pd->fifo_guard || !pd->pjRegs)
         return VCR_FG_NOTHING;      /* OFF: nothing read, every caller's path is today's */
+    /* the Direct3D command FIFO armed (Diag\\D3DCmdFifo): cmdFifo0 is OURS,
+     * not a stale Glide stream - never a reason to reset */
+    if (pd->cf.armed)
+        return VCR_FG_NOTHING;
     /* both FIFOs: the decision counts cmdFifo1 too */
     bs0 = rd(pd, VCR_CMD_BASESIZE(0));
     bs1 = rd(pd, VCR_CMD_BASESIZE(1));
@@ -987,7 +1010,8 @@ void VcrDd2dInit(VCR_PDEV *pd)
     VIDEO_PUBLIC_ACCESS_RANGES r;
     vcr_info info;
     DWORD rc;
-    ULONG safe, feat, fastword = 0;
+    ULONG safe, feat, fastword = 0, cfword = 0, cfdev = 0, cfsli = 0;
+    memset(&pd->cf, 0, sizeof pd->cf);  /* the Direct3D command FIFO: off (Diag\\D3DCmdFifo) */
     pd->pjRegs = NULL;
     pd->g2d_ok = pd->g2d_busy = 0;
     pd->text_off = 1;               /* engine text only when the miniport says so */
@@ -1067,6 +1091,12 @@ void VcrDd2dInit(VCR_PDEV *pd)
          * armed (fast_arm) once the register window below is mapped: the
          * credit's reserve is read from the chip */
         fastword = VCR_INFO_HAS(info, d3d_fastsetup) ? info.d3d_fastsetup : 0;
+        /* Diag\\D3DCmdFifo (G47): likewise the word only - an appended field,
+         * absent from an older miniport's vcr_info. Judged (VcrDdCfInit) once
+         * the register window is mapped and the 2D engine tested */
+        cfword = VCR_INFO_HAS(info, d3d_cmdfifo) ? info.d3d_cmdfifo : 0;
+        cfdev = info.device;
+        cfsli = VCR_INFO_HAS(info, sli_chips) ? info.sli_chips : 0;
         if (safe || feat)
             VcrDd(VCR_LV_INFO, VCR_EV_DD_ENGINE, VCR_DDE_ARMED, safe, feat,
                   safe & ~VCR_D3DSAFE_IMPLEMENTED,
@@ -1093,6 +1123,8 @@ void VcrDd2dInit(VCR_PDEV *pd)
           pd->pjRegs, pd->g2d_fifo_full);
     if (fastword)                       /* absent (the default): nothing read, nothing logged */
         fast_arm(pd, fastword);
+    if (cfword)                         /* absent (the default): nothing read, nothing logged */
+        VcrDdCfInit(pd, cfword, cfdev, cfsli);
     if (pd->g2d_ok && !pd->text_off && !pd->text_mask)
         pd->text_mask = (PUCHAR)EngAllocMem(0, VCR_TEXT_MASK_BYTES, VCRDD_TAG);
     if (pd->g2d_ok)
@@ -1106,6 +1138,8 @@ void VcrDd2dTerm(VCR_PDEV *pd)
     VIDEO_MEMORY req;
     if (!pd->pjRegs)
         return;
+    if (pd->cf.on)                      /* the Direct3D command FIFO off, its counters */
+        VcrDdCfIdle(pd, VCR_CF_D_TERM);
     VcrDd2dSync(pd);
     req.RequestedVirtualAddress = pd->pjRegs;
     VcrIoctl(pd->hDriver, IOCTL_VIDEO_FREE_PUBLIC_ACCESS_RANGES, &req, sizeof req, NULL, 0,

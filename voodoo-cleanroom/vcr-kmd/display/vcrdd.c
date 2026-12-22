@@ -621,6 +621,11 @@ BOOL APIENTRY DrvAssertMode(DHPDEV dhpdev, BOOL bEnable)
             pd->fog_valid = 0;
             pd->fg_tell = 1;
         }
+        /* Diag\\D3DCmdFifo (vcrdd_cmdfifo.c): the mode set turned any SLI/AA
+         * session off - the next arm decides on the miniport's count, not on
+         * one cached before the switch. One IOCTL, no register touched */
+        if (pd->cf.on)
+            VcrDdCfSliRefresh(pd);
         /* The Glide 3D reset (Diag\\Reset3D) does NOT run here. A display
          * driver cannot tell a killed owner from a live one: an alt-tabbed
          * DirectDraw-exclusive Glide game re-asserts its PDEV while its
@@ -642,6 +647,12 @@ BOOL APIENTRY DrvAssertMode(DHPDEV dhpdev, BOOL bEnable)
          * screen (vcrdd_ddraw.c flip_stats_log: log only) */
         VcrDdFlipStatsLog(pd);
 #endif
+        /* the Direct3D command FIFO (Diag\\D3DCmdFifo): drained and off before
+         * the chip goes to anyone else - the ring is never armed while a
+         * Glide program holds the chip, so nothing here touches a live game's
+         * stream - then its counters (515 what 6-8) */
+        if (pd->cf.on)
+            VcrDdCfIdle(pd, VCR_CF_D_ASSERT);
         VcrDd2dSync(pd);        /* nothing of ours in flight across the reset */
         VcrIoctl(pd->hDriver, IOCTL_VIDEO_RESET_DEVICE, NULL, 0, NULL, 0, NULL);
     }

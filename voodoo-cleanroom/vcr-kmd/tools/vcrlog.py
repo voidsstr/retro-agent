@@ -10,8 +10,10 @@ Three sources, one decoder:
 Event names come from include/vcr_events.h itself (the VCR_EVENT(...) table),
 so the C side and this decoder cannot drift. So do the names of the bits two
 display-engine events pack into b (BIT_FIELDS below): the Diag\\D3DSafe word
-of 514 what 1 (VCR_D3DSAFE_*, include/vcr_ioctl.h) and what the Direct3D
-baseline's residue read found, 514 what 16 (VCR_3D_RES_*, include/vcr_3dseq.h).
+of 514 what 1 (VCR_D3DSAFE_*, include/vcr_ioctl.h), what the Direct3D
+baseline's residue read found, 514 what 16 (VCR_3D_RES_*, include/vcr_3dseq.h),
+and the Diag\\D3DCmdFifo word of 515 what 9 (VCR_D3DCMDFIFO_*, the Direct3D
+command FIFO's switch line, 2026-12-22).
 """
 import argparse
 import asyncio
@@ -27,7 +29,8 @@ SRC = {1: "mp", 2: "dd", 3: "esc", 4: "tool"}
 LEVEL = {0: "ERR", 1: "WRN", 2: "inf", 3: "dbg", 4: "trc"}
 # (code, a = 'what') -> (label, header, the #define prefix of b's bit names)
 BIT_FIELDS = {(514, 1): ("D3DSafe", IOCTL_H, "VCR_D3DSAFE_"),
-              (514, 16): ("found", SEQ_H, "VCR_3D_RES_")}
+              (514, 16): ("found", SEQ_H, "VCR_3D_RES_"),
+              (515, 9): ("D3DCmdFifo", IOCTL_H, "VCR_D3DCMDFIFO_")}
 _bit_names = {}
 
 

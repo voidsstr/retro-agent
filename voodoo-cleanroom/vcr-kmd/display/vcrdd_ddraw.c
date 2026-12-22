@@ -48,13 +48,18 @@ static void fill_pixfmt(VCR_PDEV *pd, DDPIXELFORMAT *pf)
  * include/vcr_ddheap.h's (host-tested): with Diag\DdHeapFloor = 1 the heap
  * starts one page up, because offset 0 is what the heap manager answers for
  * "no memory" - the first block of a heap at 0 is lost, and a single-pass
- * allocation of it fails. Absent/0: the layout as it has always been. */
+ * allocation of it fails. Absent/0: the layout as it has always been.
+ * Diag\\D3DCmdFifo on for this PDEV (vcrdd_cmdfifo.c, decided at
+ * DrvEnableSurface, before this is asked): the heap starts above the
+ * Direct3D command FIFO's ring, [0x18000, 0x117000) - no surface may lie
+ * where the chip fetches commands from. */
 static void heap_range(VCR_PDEV *pd, ULONG *start, ULONG *end)
 {
     vcr_u32 s, e;
     vcr_dd_heap_range((vcr_u32)(pd->pjScreen - (PUCHAR)pd->pvRamBase),
                       (vcr_u32)pd->lDelta * pd->cy, pd->cjVram,
-                      pd->dd_heap_floor ? VCR_DD_HEAP_FLOOR : 0, &s, &e);
+                      pd->cf.on ? VCR_CF_HEAP_FLOOR
+                      : pd->dd_heap_floor ? VCR_DD_HEAP_FLOOR : 0, &s, &e);
     *start = s;
     *end = e;
 }

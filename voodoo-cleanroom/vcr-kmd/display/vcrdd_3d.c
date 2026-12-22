@@ -27,8 +27,15 @@
 #include "../include/vcr_tiled.h"    /* the tiled buffer lab's stride words */
 #include "../include/vcr_vtxplan.h"  /* what a vertex carries (D3DFastSetup bits 0, 4) */
 
+/* one 3D register write. With the Direct3D command FIFO armed
+ * (Diag\\D3DCmdFifo, vcrdd_cmdfifo.c) it is collected instead, in order, and
+ * goes out as packet 1; off (the default) it is the store it always was */
 static void w3(VCR_PDEV *pd, ULONG off, ULONG v)
 {
+    if (pd->cf.staging) {
+        VcrDdCfStage(pd, off, v);
+        return;
+    }
     *(volatile ULONG *)(pd->pjRegs + V3D_BASE + off) = v;
 }
 
@@ -58,6 +65,11 @@ BOOL VcrDd3dTarget(VCR_PDEV *pd, const vcr3d_target *t)
                                 t->z_pitch, t->width, t->height, w), i, tiled;
     if (!n)
         return FALSE;
+    /* the first 3D write of a prepare (vcrdd_d3d.c): the Direct3D command FIFO
+     * armed here when it is on and is not (Diag\\D3DCmdFifo, vcrdd_cmdfifo.c) -
+     * refused, the writes below are the direct path's */
+    if (pd->cf.on && !pd->cf.armed)
+        VcrDdCfWant(pd);
     /* the tiled buffer lab (vcrdd_lab.c, measurement only): words of 0 - the
      * lab off, or a buffer it refused - change no write (vcr_tiled.h) */
     tiled = vcr_tiled_patch(w, n, t->col_word, t->aux_word);
@@ -328,10 +340,52 @@ static BOOL emit(VCR_PDEV *pd, const vcr_regw *w, ULONG n)
     return TRUE;
 }
 
+/* a triangle as ONE packet 3 into the Direct3D command FIFO (Diag\\D3DCmdFifo,
+ * design G47 3.4): the header writes sSetupMode - exactly the state's
+ * (vcr_cf_pk3_ok) - and the three vertices follow, each the words the direct
+ * path writes to sVx .. sTow1 (vertex_seq: the same builder, the command
+ * write left off - code 0 is sBeginTriCMD after the first vertex and
+ * sDrawTriCMD after the others). The whole packet is built here before the
+ * first word is stored: the chip counts every store into the ring */
+static BOOL tri_pk3(VCR_PDEV *pd, const vcr3d_draw *d, const UCHAR *a, const UCHAR *b,
+                    const UCHAR *c)
+{
+    vcr_regw w[VCR_VTX_SEQ_MAX];
+    vcr_u32 pk[1 + 3 * VCR_VTX_WORDS_MAX];
+    const UCHAR *v[3];
+    ULONG nw = vcr_vtx_words(d->sm, d->packed), ndw = 1, i, j;
+    volatile vcr_u32 *p;
+    v[0] = a;
+    v[1] = b;
+    v[2] = c;
+    pk[0] = vcr_cf_pk3(pd->cf.smode, 3, VCR_CF_PK3_INDEPENDENT, d->packed);
+    if (!pk[0] || nw > VCR_VTX_WORDS_MAX)
+        return FALSE;
+    for (i = 0; i < 3; i++) {
+        if (vertex_seq(d, v[i], V3D_SDRAWTRICMD, w) != nw + 1)
+            return FALSE;
+        for (j = 0; j < nw; j++)
+            pk[ndw++] = w[j].val;
+    }
+    p = VcrDdCfBegin(pd, ndw);
+    if (!p)
+        return FALSE;
+    for (i = 0; i < ndw; i++)
+        p[i] = pk[i];
+    VcrDdCfEnd(pd, ndw);
+    pd->cf.cnt[VCR_CF_C_TRIS]++;
+    if (pd->d3d_fast || pd->prof_on)
+        pd->vtx_sent += ndw;
+    pd->g2d_busy = 1;
+    return TRUE;
+}
+
 BOOL VcrDd3dTriangle(VCR_PDEV *pd, const vcr3d_draw *d, const UCHAR *a, const UCHAR *b,
                      const UCHAR *c)
 {
     vcr_regw w[VCR_VTX_SEQ_MAX];
+    if (pd->cf.armed && pd->cf.smode_ok && vcr_cf_pk3_ok(pd->cf.smode, d->sm, d->packed))
+        return tri_pk3(pd, d, a, b, c);
     if (!emit(pd, w, vertex_seq(d, a, V3D_SBEGINTRICMD, w)))
         return FALSE;
     if (!emit(pd, w, vertex_seq(d, b, V3D_SDRAWTRICMD, w)))
@@ -357,6 +411,13 @@ BOOL VcrDd3dTriangle(VCR_PDEV *pd, const vcr3d_draw *d, const UCHAR *a, const UC
 BOOL VcrDd3dTexFlush(VCR_PDEV *pd, ULONG base, ULONG addr)
 {
     ULONG lin = pd->tex_ext ? vcr_tex_unmunge(base) : base;
+    /* direct 2D and texture-port writes follow: never with the Direct3D
+     * command FIFO armed (vcrdd_cmdfifo.c) - drained and off first. Off either
+     * way after it (a failed disarm reset the engine), so the flush below is
+     * the direct path's - the callers ignore FALSE, and a flush skipped would
+     * leave a stale texture in the TMU's cache */
+    if (pd->cf.armed)
+        VcrDdCfDisarm(pd, VCR_CF_D_TEXFLUSH);
     if (!VcrDd3dRoom(pd, 7))
         return FALSE;
     *(volatile ULONG *)(pd->pjRegs + 0x100070) = 0x100;         /* 2D: NOP | GO */

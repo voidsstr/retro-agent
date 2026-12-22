@@ -85,6 +85,11 @@ static void hwc(VCR_PDEV *pd, const vcr_hwc_req *rq, vcr_hwc_res *rs, ULONG cjOu
      * refill sees; a killed owner is cleared only by DrvAssertMode, which
      * marks it too. Stores only, armed or not */
     vcr_cr_reserve_stale(&pd->cr);
+    /* the Direct3D command FIFO (Diag\\D3DCmdFifo, vcrdd_cmdfifo.c): a Glide
+     * program is about to map, own or reprogram the chip - drained and off
+     * first, whatever the request. Re-armed by the next Direct3D draw */
+    if (pd->cf.armed)
+        VcrDdQuiesce(pd, VCR_CF_D_GLIDE);
 
     switch (rq->which) {
     case VCR_HWC_GETDRIVERVERSION:
@@ -221,6 +226,10 @@ static void hwc(VCR_PDEV *pd, const vcr_hwc_req *rq, vcr_hwc_res *rs, ULONG cjOu
         }
         pd->pal_held = 0;
         pd->pal_logged_for = 0;
+        /* RESTORE_MODE's mode set turned SLI/AA off: the command FIFO's next
+         * arm decides on the miniport's count (Diag\\D3DCmdFifo) */
+        if (pd->cf.on)
+            VcrDdCfSliRefresh(pd);
         break;
 
     case VCR_HWC_UNMAP_MEMORY:
@@ -253,6 +262,8 @@ static void hwc(VCR_PDEV *pd, const vcr_hwc_req *rq, vcr_hwc_res *rs, ULONG cjOu
         memset(&sr, 0, sizeof sr);
         rc = VcrIoctl(pd->hDriver, IOCTL_VCR_SLI, (PVOID)&rq->opt.sliAA,
                       sizeof rq->opt.sliAA, &sr, sizeof sr, NULL);
+        if (pd->cf.on && !rc)       /* Diag\\D3DCmdFifo: no arm while SLI/AA is live */
+            pd->cf.sli_chips = sr.sli_chips;
         /* < 0 refused, nothing written - a bad request, a shape with no
          * video mux (EINVAL), memory info the vendor AA recipe cannot place
          * (EINVAL), or AA while Diag\SliAA = 0 (EDENIED) - and Glide (or
@@ -287,6 +298,16 @@ static void hwc(VCR_PDEV *pd, const vcr_hwc_req *rq, vcr_hwc_res *rs, ULONG cjOu
 
 /* ---- DrvEscape --------------------------------------------------------------- */
 
+/* the harness escapes that reach the chip behind the HAL's back: a register
+ * or PCI poke, a snapshot, the engine reset, the core clock, G01's FIFO
+ * guard, the tiled buffer lab */
+static int cf_tool_escape(ULONG iEsc)
+{
+    return iEsc == VCR_ESC_REG || iEsc == VCR_ESC_PCI || iEsc == VCR_ESC_SNAPSHOT ||
+           iEsc == VCR_ESC_RESET_ENGINE || iEsc == VCR_ESC_CLOCK || iEsc == VCR_ESC_FIFO ||
+           iEsc == VCR_ESC_LAB;
+}
+
 ULONG APIENTRY DrvEscape(SURFOBJ *pso, ULONG iEsc, ULONG cjIn, PVOID pvIn,
                          ULONG cjOut, PVOID pvOut)
 {
@@ -295,6 +316,11 @@ ULONG APIENTRY DrvEscape(SURFOBJ *pso, ULONG iEsc, ULONG cjIn, PVOID pvIn,
 
     if (!pd)
         return 0;
+    /* the Direct3D command FIFO (Diag\\D3DCmdFifo, vcrdd_cmdfifo.c): drained
+     * and off before a tool touches the chip. "No vcrctl while a Direct3D game
+     * runs" stands - this only makes a slip harmless */
+    if (pd->cf.armed && cf_tool_escape(iEsc))
+        VcrDdQuiesce(pd, VCR_CF_D_TOOL);
 
     switch (iEsc) {
     case QUERYESCSUPPORT:

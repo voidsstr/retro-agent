@@ -30,6 +30,7 @@
 #include "../include/vcr_fifocredit.h"
 #include "../include/vcr_ddheap.h"
 #include "../include/vcr_text.h"
+#include "../include/vcr_cmdfifo.h"
 
 #define VCRDD_TAG           0x44524356      /* 'VCRD' */
 
@@ -149,6 +150,11 @@ typedef struct VCR_PDEV {
      * takes each triangle's share for 513 what 35. A store, no register
      * access; it wraps, and only differences are read. Appended LAST, after cr */
     ULONG       vtx_sent;
+    /* the Direct3D HAL's own command FIFO (Diag\\D3DCmdFifo, design G47;
+     * include/vcr_cmdfifo.h, vcrdd_cmdfifo.c). All zero - the default - is
+     * off: every hook tests cf.on or cf.armed first and the register traffic
+     * is the proven driver's. Appended LAST, after vtx_sent */
+    vcr_cf      cf;
 } VCR_PDEV;
 
 /* vcrdd_log.c */
@@ -218,6 +224,37 @@ void  VcrDdEngineWasReset(VCR_PDEV *pd, ULONG idle);
 ULONG VcrDdFifoEscape(VCR_PDEV *pd, ULONG cjIn, PVOID pvIn, ULONG cjOut, PVOID pvOut);
 const char *VcrDdFifoAnswer(ULONG r);
 extern ULONG g_vcr_eng_resets;
+
+/* vcrdd_cmdfifo.c: the Direct3D HAL's own command FIFO (Diag\\D3DCmdFifo,
+ * design G47, include/vcr_cmdfifo.h). Off (pd->cf.on 0, the default) nothing
+ * here is reached: every hook tests cf.on or cf.armed first.
+ *   VcrDdCfInit      VcrDd2dInit: the switch for this PDEV, logged once
+ *   VcrDdCfWant      the first 3D write of a prepare (VcrDd3dTarget): arm if
+ *                    not armed - TRUE = the ring is ours and staging is on
+ *   VcrDdCfStage     vcrdd_3d.c w3() while staging: one register write collected
+ *   VcrDdCfStageRoom VcrDd3dRoom while staging: room for n writes in the stage
+ *   VcrDdCfBegin/End a packet of ndw dwords straight into the ring (the staged
+ *                    writes go out first): Begin answers where, NULL = failed
+ *   VcrDdCfFlush     the end of DrawPrimitives2/Clear2: the staged writes out,
+ *                    a fence (bit 4: a drain)
+ *   VcrDdCfDrain     VcrDd2dSync while armed: the chip has fetched and done
+ *                    everything; the ring stays armed
+ *   VcrDdCfDisarm    drain, then cmdFifo0 off - before any direct register write
+ *   VcrDdQuiesce     disarm if armed, then VcrDd2dSync
+ *   VcrDdCfIdle      VcrDdQuiesce, then the counters (515 what 6-8) if new
+ *   VcrDdCfSliRefresh the SLI/AA chip count again from the miniport */
+void  VcrDdCfInit(VCR_PDEV *pd, ULONG word, ULONG device, ULONG sli_chips);
+BOOL  VcrDdCfWant(VCR_PDEV *pd);
+void  VcrDdCfStage(VCR_PDEV *pd, ULONG off, ULONG v);
+BOOL  VcrDdCfStageRoom(VCR_PDEV *pd, ULONG n);
+volatile vcr_u32 *VcrDdCfBegin(VCR_PDEV *pd, ULONG ndw);
+void  VcrDdCfEnd(VCR_PDEV *pd, ULONG ndw);
+void  VcrDdCfFlush(VCR_PDEV *pd);
+BOOL  VcrDdCfDrain(VCR_PDEV *pd);
+BOOL  VcrDdCfDisarm(VCR_PDEV *pd, ULONG why);
+void  VcrDdQuiesce(VCR_PDEV *pd, ULONG why);
+void  VcrDdCfIdle(VCR_PDEV *pd, ULONG why);
+void  VcrDdCfSliRefresh(VCR_PDEV *pd);
 
 /* vcrdd_ddraw.c (with the public DDK's DirectDraw headers) */
 #ifdef VCR_HAVE_DDI
