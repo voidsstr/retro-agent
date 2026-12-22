@@ -195,8 +195,16 @@ Other speed items:
     `RETROGL_LIGHTSPLIT` fixes that at -5 to -12 % and ships opt-in.
   - 18 % of DOT3 draws fall back to a flat palette (no bump detail on skinned or curved
     models).
-  - Specular, heatHaze and bumpyEnvironment are absent: there is no `GL_VERTEX_PROGRAM_ARB`,
-    and no plan item proposes emulating it.
+  - Specular, heatHaze and bumpyEnvironment are absent: there is no `GL_VERTEX_PROGRAM_ARB`.
+  - **Specular now has a design** (2026-12-22, `docs/research/doom3-v5/impl-nv10-design.md`,
+    reviewed: 11 findings, all applied).
+    - An opt-in `RETROGL_NV10` would make DOOM 3's own NV10 back end (`r_renderer nv10`) run on our
+      ICD, through a subset of `NV_register_combiners`.
+    - Every pass is exact to 8 bits except the specular exponent, which is approximate: coherent
+      draws keep 91-100 % of the highlight energy.
+    - Estimated cost: 12.1 to 9.2-10.7 fps at 640x480.
+    - It is built after 0.1.105 and 0.1.106-quality merge, because it touches the same `fxdd.c`
+      checks.
   - DOOM 3 gets no vertex buffers by default.
 - H9 (h5 Glide): a 32-bit partial-row texture download two texels wide drops a texel at an
   odd s. **Being fixed** in Glide 094k (workflow `wtkrteszr`, `perf_1222/glide094k/`).
