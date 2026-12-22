@@ -1,0 +1,50 @@
+{
+ "label": "fiforate",
+ "host": "192.168.1.243",
+ "port": 9898,
+ "when": "20261222-100457",
+ "game_dir": "E:\\GAMES\\Quake2Win9x",
+ "gl_driver": "3dfxgl",
+ "glide": {
+  "glide2x.dll": "glide2x_v2_fiforate_9e3a84c6.dll md5 9e3a84c6621363b19fe148e92589f2f7"
+ },
+ "gl_dll": null,
+ "demo": "demo1",
+ "mode": "640x480",
+ "env": {
+  "FX_V2_FIFORATE": "1"
+ },
+ "cvars": {
+  "s_initsound": "0"
+ },
+ "late": {},
+ "shots": "",
+ "pins": {},
+ "game_local_before": {
+  "glide2x.dll": {
+   "size": 244750,
+   "md5": "79b8644c26571c85756c4f34fac4cab7"
+  }
+ },
+ "nextserver": "quit",
+ "dialogs_before": [],
+ "vm_frames": [],
+ "renderer": "3Dfx Interactive Voodoo^2(tm)",
+ "mode_ran": "640x480",
+ "wall_s": 48.3,
+ "frames": 688,
+ "seconds": 23.2,
+ "fps": 29.6,
+ "dialogs_after": [],
+ "trace_lines": 258,
+ "wedged": [],
+ "shots_got": [],
+ "unverified": [],
+ "game_local_after": {
+  "glide2x.dll": {
+   "size": 244750,
+   "md5": "79b8644c26571c85756c4f34fac4cab7"
+  }
+ }
+}
+results: /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/voodoo2/results/20261222-100457_fiforate

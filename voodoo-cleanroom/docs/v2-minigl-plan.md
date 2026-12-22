@@ -340,6 +340,19 @@ stores cost step C almost nothing. Nothing measured says so.
 - WP13's reading on `.243` settles it before WP8 builds the asm loops. If the exposed cost is
   near this bound, step C's value is the instructions it removes, and the gate's margin is gone
   in the pessimistic case.
+- **WP13's reading, `.243`, 2026-12-22** (P54C 166 MHz, 430HX; `glide2x_v2.dll` `9e3a84c6`, fork
+  `deaaaa4`; `voodoo-cleanroom/voodoo2/results/20261222-100457_fiforate/trace.log`, two passes
+  that agree):
+  - Back to back: **7.56 clocks a word**, the same with the chip idle and behind four full-screen
+    clears. So the bus sets the rate (about 88 MB/s), not the chip's FIFO.
+  - Spread between FP instructions: **7.73 clocks a word over 6.09 clocks of x87 work alone, so a
+    store exposes 1.64 clocks.** The P5 overlaps the PCI write with the FP work.
+  - **So the pessimistic bound above does not hold for a spread loop.** Step C's ~48,000 words cost
+    about 0.08M clocks a frame exposed, not 0.3M. Issued back to back they would cost about 0.36M.
+    The emit loop's store spreading (WP8) is therefore what step C's margin rests on. Keep the
+    stores between FP instructions, and never batch a vertex's words at the end.
+  - Quake II ran at 29.6 fps in that run, the same as without the switch (the self-test runs
+    once, at the open).
 - After the speed-up, 640x480 stays CPU-bound: about 41 of the card's 90 Mpix/s. 800x600 (about
   64) may become fill-bound.
 
@@ -1331,7 +1344,7 @@ Each of these is its own arm:
 | R1 | Pixel parity needs bit-identical vertex floats (§3.4) | step A plus DN1 observation of the transform, clip, snap and colour arithmetic; `g2diff` on floats in the VM; `.243` shots |
 | R2 | Speed tricks change the floats | the rule in §3.4: keep a trick only with bit-identical floats or equal `.243` shots; otherwise drop it or ask (DN3) |
 | R3 | Hardware culling in fans and strips is unverified: ping-pong in fan mode, the cull sign against the y origin, BDDBDD. 86Box flips in fan mode | probe cases on `.243` and in the VM (Q3, Q21); `MGLX_CULL`; the default comes from the `.243` shots |
-| R4 | The CMDFIFO write rate on the 430HX is unknown. At about 15 clocks per dword the loop becomes bus-bound, about +0.17M clocks per frame *(estimate)*. Below that limit, bus time that Glide's setup hides today can still stay with step C: up to about 0.3M clocks a frame, which puts the pessimistic case on the gate (§3.3, "If the bus is exposed") | WP13's self-test before WP8 commits to the asm loops; WP13 times back-to-back and spread stores |
+| R4 | The CMDFIFO write rate on the 430HX was unknown. **Measured 2026-12-22 (WP13, `.243`): 7.56 clocks a word back to back, 1.64 exposed when spread over x87 work (§3.3).** At about 15 clocks per dword the loop becomes bus-bound, about +0.17M clocks per frame *(estimate)*. Below that limit, bus time that Glide's setup hides today can still stay with step C: up to about 0.3M clocks a frame, which puts the pessimistic case on the gate (§3.3, "If the bus is exposed") | WP13's self-test before WP8 commits to the asm loops; WP13 times back-to-back and spread stores |
 | R5 | A packet error hangs the board: a wrong count, a layout that differs from paramMask, writing past the room, the wrap, a Glide call with a packet open | the stateSerial; `MGLX_VALIDATE`; host packet tests; asm equal to C; 86Box with `fifoscan` first; `.243` only after the VM is clean |
 | R6 | The cost model is wrong: shares come from attribution, and the clocks per vertex are modelled | G-A gives a measured number early; an mglx profile (perf M6); the stop rules |
 | R7 | DN1 is refused | a GL-spec implementation plus pixel diffs; expect DN3 |
