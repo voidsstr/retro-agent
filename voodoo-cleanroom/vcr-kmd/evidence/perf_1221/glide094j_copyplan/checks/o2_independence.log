@@ -1,0 +1,3 @@
+control: the real texts pass (both pairs)
+A (P1 in the -O2 pair only): caught. -O2 plan==no-plan digests: False; -O2 plan==-O1 plan: False; ['mismatches 22372 of 22372']
+B (shared header change in the -O2 pair only): caught. -O2 plan==no-plan digests: True; -O2 plan==-O1 plan: False; ['mismatches 0 of 22372']

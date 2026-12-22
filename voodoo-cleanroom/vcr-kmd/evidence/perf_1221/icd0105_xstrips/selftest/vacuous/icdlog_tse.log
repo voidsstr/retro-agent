@@ -1,0 +1,4 @@
+strips: RETROGL_STRIPS=2 (fxstrip.h) exact - an indexed GL_TRIANGLES list goes to Glide as fans
+strips: RETROGL_STRIPS=0 (fxstrip.h) off - x
+strips: RETROGL_STRIPS=2 (fxstrip.h) 0.1.102 - x
+strip totals: 0 of 5000 listed triangles sent in 0 strip(s), 0 in 0 fan(s), the rest in 40 list call(s); the exact rule ended 0 fan(s) at a y tie, 0 at an area in doubt and 0 at a triangle Glide culls

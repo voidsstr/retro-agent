@@ -1,0 +1,21 @@
+# md5 of the 11 'layout' digest lines each harness build prints (run_harness_flags.py's builds; the -O1 and -O2 pairs are the test's own)
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O0/harness_noplan
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O0/harness_noplan_o2
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O0/harness_plan
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O0/harness_plan_o2
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O2-fastmath-strict/harness_noplan
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O2-fastmath-strict/harness_noplan_o2
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O2-fastmath-strict/harness_plan
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O2-fastmath-strict/harness_plan_o2
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O2-strict/harness_noplan
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O2-strict/harness_noplan_o2
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O2-strict/harness_plan
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O2-strict/harness_plan_o2
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O3-fastmath-strict/harness_noplan
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O3-fastmath-strict/harness_noplan_o2
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O3-fastmath-strict/harness_plan
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O3-fastmath-strict/harness_plan_o2
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O1-test/harness_plan (the test's own build)
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O1-test/harness_noplan (the test's own build)
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O1-test/harness_plan_o2 (the test's own build)
+effe6939c0de9c3d9e59aaf18b23e3c3  harness_O1-test/harness_noplan_o2 (the test's own build)

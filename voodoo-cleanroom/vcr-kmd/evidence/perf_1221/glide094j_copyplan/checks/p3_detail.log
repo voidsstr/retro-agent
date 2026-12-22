@@ -1,0 +1,6 @@
+P3_plan_built_before_terminator -> ['plans generic 22355 icd_t1 6 icd_t1q 2 icd_t1f 3 icd_t2 6 none 0 stale 0 nwords_bad 6275', 'mismatches 6275 of 22372'] layout lines equal to compiled-out: 0/11
+P1_trisetup_c_is_b -> ['plans generic 22354 icd_t1 6 icd_t1q 3 icd_t1f 3 icd_t2 6 none 0 stale 0 nwords_bad 0', 'mismatches 22372 of 22372'] layout lines equal to compiled-out: 0/11
+P2_vertexlist_reverse_order -> ['plans generic 22354 icd_t1 6 icd_t1q 3 icd_t1f 3 icd_t2 6 none 0 stale 0 nwords_bad 0', 'mismatches 20016 of 22372'] layout lines equal to compiled-out: 0/11
+P4_header_t2_copies_t1_before_s1 -> ['plans generic 22354 icd_t1 6 icd_t1q 3 icd_t1f 3 icd_t2 6 none 0 stale 0 nwords_bad 0', 'mismatches 6 of 22372'] layout lines equal to compiled-out: 10/11
+P6_3dfx_loop_c_reads_b -> ['plans generic 22354 icd_t1 6 icd_t1q 3 icd_t1f 3 icd_t2 6 none 0 stale 0 nwords_bad 0', 'mismatches 21630 of 22372'] layout lines equal to compiled-out: 0/11
+P8_env_read_again_in_rebuild -> harness (plan) did not build:

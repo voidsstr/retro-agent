@@ -1,0 +1,25 @@
+== native test_glide_copyplan.c against a mutated header (scratch copies)
+N0_control (no mutation): rc 0; failing: []; last: ['-- h5 Glide COPYPLAN: the per-vertex copy from a plan (pinned copy: tests/native/h5copyplan_pin.h): 8/8 tests passed --']
+N1_t2_copies_t1_before_s1: rc 1; failing: ['every_list_the_rebuild_makes_is_copied_word_for_word', 'the_icd_layouts_take_their_straight_line_copies']; last: ['    FAIL /tmp/claude-1000/s/853737761776/scratchpad/copyplan/work/mut/N1_t2_copies_t1_before_s1/test_glide_copyplan.c:411: check_list(dl, &p) (31) != 0 (0)']
+N2_generic_copy_off_by_one: rc 1; failing: ['every_list_the_rebuild_makes_is_copied_word_for_word', 'the_icd_layouts_take_their_straight_line_copies', 'a_layout_is_an_icd_kind_only_when_every_offset_matches', 'the_plan_never_reads_the_list_while_it_copies', 'the_plan_stops_where_3dfx_s_loop_stops', 'a_list_longer_than_a_plan_holds_is_left_to_3dfx_s_loop']; last: ['    FAIL /tmp/claude-1000/s/853737761776/scratchpad/copyplan/work/mut/N2_generic_copy_off_by_one/test_glide_copyplan.c:533: check_list(dl, &p) (31) != 0 (0)']
+N3_build_runs_past_a_single_0: rc -11; failing: []; last: ['    FAIL /tmp/claude-1000/s/853737761776/scratchpad/copyplan/work/mut/N3_build_runs_past_a_single_0/test_glide_copyplan.c:407: p.nWords (10) != 2u + (unsigned)n (7)']
+N4_00_turns_it_off: rc 1; failing: ['only_zero_turns_it_off_and_off_is_3dfx_s_loop']; last: ['    FAIL /tmp/claude-1000/s/853737761776/scratchpad/copyplan/work/mut/N4_00_turns_it_off/test_glide_copyplan.c:572: h5cpEnvOn("00") (0) != 1u (1)']
+N5_max_words_13: rc 1; failing: ['every_list_the_rebuild_makes_is_copied_word_for_word', 'a_list_longer_than_a_plan_holds_is_left_to_3dfx_s_loop']; last: ['    FAIL /tmp/claude-1000/s/853737761776/scratchpad/copyplan/work/mut/N5_max_words_13/test_glide_copyplan.c:538: H5CP_MAX_WORDS (13) != 16 (16)']
+N6_t1q_detects_s0_at_24: rc 1; failing: ['every_list_the_rebuild_makes_is_copied_word_for_word', 'the_icd_layouts_take_their_straight_line_copies', 'a_layout_is_an_icd_kind_only_when_every_offset_matches']; last: ['    FAIL /tmp/claude-1000/s/853737761776/scratchpad/copyplan/work/mut/N6_t1q_detects_s0_at_24/test_glide_copyplan.c:463: p.kind (1) != kind[l] (3)']
+N7_t1f_dispatch_copies_t1: rc 1; failing: ['every_list_the_rebuild_makes_is_copied_word_for_word', 'the_icd_layouts_take_their_straight_line_copies']; last: ['    FAIL /tmp/claude-1000/s/853737761776/scratchpad/copyplan/work/mut/N7_t1f_dispatch_copies_t1/test_glide_copyplan.c:411: check_list(dl, &p) (31) != 0 (0)']
+N8_list_stores_descending: rc 1; failing: ['every_list_the_rebuild_makes_is_copied_word_for_word', 'the_icd_layouts_take_their_straight_line_copies', 'a_layout_is_an_icd_kind_only_when_every_offset_matches', 'the_plan_never_reads_the_list_while_it_copies', 'the_plan_stops_where_3dfx_s_loop_stops', 'a_list_longer_than_a_plan_holds_is_left_to_3dfx_s_loop']; last: ['    FAIL /tmp/claude-1000/s/853737761776/scratchpad/copyplan/work/mut/N8_list_stores_descending/test_glide_copyplan.c:533: check_list(dl, &p) (28) != 0 (0)']
+
+== tests/python/test_h5_glide_copyplan.py against mutated fork texts (in memory)
+P0_control (no mutation): 0 of 9 not passing: -
+P1_trisetup_c_is_b: 2 of 9 not passing: test_the_converted_consumers_keep_3dfx_s_loop_as_the_none_branch=FAIL, test_the_real_consumers_write_the_same_fifo_words=FAIL
+P2_vertexlist_reverse_order: 2 of 9 not passing: test_the_converted_consumers_keep_3dfx_s_loop_as_the_none_branch=FAIL, test_the_real_consumers_write_the_same_fifo_words=FAIL
+P3_plan_built_before_terminator: 2 of 9 not passing: test_fx_glide_copyplan_is_read_once_and_only_zero_turns_it_off=FAIL, test_the_real_consumers_write_the_same_fifo_words=FAIL
+P4_header_t2_copies_t1_before_s1: 2 of 9 not passing: test_the_pin_is_the_fork_header_byte_for_byte=FAIL, test_the_real_consumers_write_the_same_fifo_words=FAIL
+P5_trilist_guard_changed_same_output: 1 of 9 not passing: test_the_converted_consumers_keep_3dfx_s_loop_as_the_none_branch=FAIL
+P6_3dfx_loop_c_reads_b: 3 of 9 not passing: test_copyplan_is_additive_and_gated=FAIL, test_the_converted_consumers_keep_3dfx_s_loop_as_the_none_branch=FAIL, test_the_real_consumers_write_the_same_fifo_words=FAIL
+P7_gate_without_gdbg: 1 of 9 not passing: test_the_plan_needs_the_c_packet3_setup_and_a_release_build=FAIL
+P8_env_read_again_in_rebuild: 2 of 9 not passing: test_fx_glide_copyplan_is_read_once_and_only_zero_turns_it_off=FAIL, test_the_real_consumers_write_the_same_fifo_words=FAIL
+P9_plan_not_last_gc_field: 1 of 9 not passing: test_the_plan_is_the_gc_s_last_field=FAIL
+P10_unmarked_walker_added: 1 of 9 not passing: test_the_converted_consumers_keep_3dfx_s_loop_as_the_none_branch=FAIL
+P11_pin_one_byte_changed: 1 of 9 not passing: test_the_pin_is_the_fork_header_byte_for_byte=FAIL
+P12_unmarked_walker_outside_a_block: 2 of 9 not passing: test_copyplan_is_additive_and_gated=FAIL, test_every_tsudatalist_walker_is_converted_or_left_on_purpose=FAIL

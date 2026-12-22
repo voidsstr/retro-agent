@@ -1,0 +1,17 @@
+functions: 596 vs 596; only in first: []; only in second: []
+changed (15):
+  _DllMain@12: 50 -> 50 instructions
+  __GlideInitEnvironment: 3772 -> 3782 instructions
+  __grDrawTriangleList@16: 216 -> 424 instructions
+  __grDrawVertexList@20: 445 -> 654 instructions
+  __grRebuildDataList@0: 194 -> 285 instructions
+  __grSstDetectResources: 250 -> 250 instructions
+  _grDeviceQuery@8: 39 -> 39 instructions
+  _grGet@12: 616 -> 616 instructions
+  _grGlideShutdown@0: 68 -> 68 instructions
+  _grSstSelect@4: 53 -> 53 instructions
+  _grSstVidMode@8: 15 -> 15 instructions
+  _grSstWinOpenExt@32: 1863 -> 1863 instructions
+  _grSurfaceCreateContext@4: 118 -> 118 instructions
+  _grSurfaceReleaseContext@4: 96 -> 96 instructions
+  _internal_trisetup.isra.0: 224 -> 420 instructions

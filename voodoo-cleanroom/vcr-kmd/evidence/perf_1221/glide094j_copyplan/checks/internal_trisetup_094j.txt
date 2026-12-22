@@ -1,0 +1,422 @@
+662764d0 <_internal_trisetup.isra.0>:
+662764d0:	push   %ebp
+662764d1:	mov    %edx,%ebp
+662764d3:	push   %edi
+662764d4:	mov    %eax,%edi
+662764d6:	push   %esi
+662764d7:	mov    %ecx,%esi
+662764d9:	push   %ebx
+662764da:	sub    $0x3c,%esp
+662764dd:	mov    0x6637ae30,%ecx
+662764e3:	test   %ecx,%ecx
+662764e5:	je     662766c0 <_internal_trisetup.isra.0+0x1f0>
+662764eb:	mov    0x662b7048,%eax
+662764f0:	mov    %fs:(%eax),%eax
+662764f3:	mov    %eax,%ebx
+662764f5:	test   %eax,%eax
+662764f7:	je     662766b0 <_internal_trisetup.isra.0+0x1e0>
+662764fd:	mov    0x96ec(%ebx),%edx
+66276503:	test   %edx,%edx
+66276505:	jne    6627651b <_internal_trisetup.isra.0+0x4b>
+66276507:	mov    0x96e4(%ebx),%eax
+6627650d:	test   %eax,%eax
+6627650f:	je     6627651b <_internal_trisetup.isra.0+0x4b>
+66276511:	mov    (%eax),%eax
+66276513:	test   %eax,%eax
+66276515:	jne    662766b0 <_internal_trisetup.isra.0+0x1e0>
+6627651b:	test   %ebp,%ebp
+6627651d:	jne    6627652d <_internal_trisetup.isra.0+0x5d>
+6627651f:	mov    0xb90(%ebx),%eax
+66276525:	test   %eax,%eax
+66276527:	jne    662767e0 <_internal_trisetup.isra.0+0x310>
+6627652d:	test   %edi,%edi
+6627652f:	jne    66276660 <_internal_trisetup.isra.0+0x190>
+66276535:	mov    0x4c(%ebx),%eax
+66276538:	lea    0x4(%eax),%edi
+6627653b:	cmp    %edi,0xe14(%ebx)
+66276541:	jl     662766e0 <_internal_trisetup.isra.0+0x210>
+66276547:	mov    0xe0c(%ebx),%ecx
+6627654d:	and    $0xfffffffc,%edi
+66276550:	mov    0x9554(%ebx),%edx
+66276556:	mov    %ecx,0x18(%esp)
+6627655a:	add    %ecx,%edi
+6627655c:	sub    %edx,%edi
+6627655e:	sar    $0x2,%edi
+66276561:	cmp    0x662b74c8,%edi
+66276567:	jl     66276575 <_internal_trisetup.isra.0+0xa5>
+66276569:	xchg   %eax,0x662b7040
+6627656f:	mov    %ecx,0x9554(%ebx)
+66276575:	mov    0x96e0(%ebx),%eax
+6627657b:	test   %eax,%eax
+6627657d:	je     6627664e <_internal_trisetup.isra.0+0x17e>
+66276583:	mov    0xe04(%ebx),%eax
+66276589:	mov    0x18(%esp),%ecx
+6627658d:	or     $0xc0,%eax
+66276592:	mov    %eax,(%ecx)
+66276594:	mov    0x973c(%ebx),%eax
+6627659a:	test   %eax,%eax
+6627659c:	je     66276708 <_internal_trisetup.isra.0+0x238>
+662765a2:	mov    0x50(%esp),%edx
+662765a6:	lea    0x4(%ecx),%ebp
+662765a9:	cmp    $0x4,%eax
+662765ac:	mov    %esi,0x24(%esp)
+662765b0:	mov    %edx,0x28(%esp)
+662765b4:	mov    0x54(%esp),%edx
+662765b8:	mov    %edx,0x2c(%esp)
+662765bc:	je     66276a40 <_internal_trisetup.isra.0+0x570>
+662765c2:	ja     662768f8 <_internal_trisetup.isra.0+0x428>
+662765c8:	cmp    $0x2,%eax
+662765cb:	je     662768a0 <_internal_trisetup.isra.0+0x3d0>
+662765d1:	cmp    $0x3,%eax
+662765d4:	jne    66276960 <_internal_trisetup.isra.0+0x490>
+662765da:	lea    0x24(%esp),%edx
+662765de:	lea    0x30(%esp),%ecx
+662765e2:	lea    0x0(%esi),%esi
+662765e8:	lea    %cs:0x0(%esi,%eiz,1),%esi
+662765f0:	mov    (%edx),%eax
+662765f2:	add    $0x4,%edx
+662765f5:	add    $0x20,%ebp
+662765f8:	mov    (%eax),%esi
+662765fa:	mov    %esi,-0x20(%ebp)
+662765fd:	mov    0x4(%eax),%esi
+66276600:	mov    %esi,-0x1c(%ebp)
+66276603:	mov    0x10(%eax),%esi
+66276606:	mov    %esi,-0x18(%ebp)
+66276609:	mov    0x8(%eax),%esi
+6627660c:	mov    %esi,-0x14(%ebp)
+6627660f:	mov    0xc(%eax),%esi
+66276612:	mov    %esi,-0x10(%ebp)
+66276615:	mov    0x1c(%eax),%esi
+66276618:	mov    %esi,-0xc(%ebp)
+6627661b:	mov    0x14(%eax),%esi
+6627661e:	mov    %esi,-0x8(%ebp)
+66276621:	mov    0x18(%eax),%eax
+66276624:	mov    %eax,-0x4(%ebp)
+66276627:	cmp    %edx,%ecx
+66276629:	jne    662765f0 <_internal_trisetup.isra.0+0x120>
+6627662b:	mov    0x18(%esp),%ebp
+6627662f:	add    $0x64,%ebp
+66276632:	mov    0xe0c(%ebx),%eax
+66276638:	mov    %eax,0x18(%esp)
+6627663c:	mov    %ebp,0xe0c(%ebx)
+66276642:	mov    0x18(%esp),%eax
+66276646:	sub    %ebp,%eax
+66276648:	add    %eax,0xe14(%ebx)
+6627664e:	add    $0x3c,%esp
+66276651:	mov    $0x1,%eax
+66276656:	pop    %ebx
+66276657:	pop    %esi
+66276658:	pop    %edi
+66276659:	pop    %ebp
+6627665a:	ret
+6627665b:	lea    %cs:0x0(%esi,%eiz,1),%esi
+66276660:	mov    0x6637ae30,%eax
+66276665:	test   %eax,%eax
+66276667:	je     66276888 <_internal_trisetup.isra.0+0x3b8>
+6627666d:	mov    0x662b7048,%eax
+66276672:	mov    %fs:(%eax),%eax
+66276675:	mov    %eax,%edx
+66276677:	test   %eax,%eax
+66276679:	je     662766b0 <_internal_trisetup.isra.0+0x1e0>
+6627667b:	mov    0x96ec(%edx),%eax
+66276681:	test   %eax,%eax
+66276683:	jne    662767f0 <_internal_trisetup.isra.0+0x320>
+66276689:	mov    0x96e4(%edx),%eax
+6627668f:	test   %eax,%eax
+66276691:	je     662767f0 <_internal_trisetup.isra.0+0x320>
+66276697:	mov    (%eax),%eax
+66276699:	test   %eax,%eax
+6627669b:	je     662767f0 <_internal_trisetup.isra.0+0x320>
+662766a1:	lea    0x0(%esi,%eiz,1),%esi
+662766a8:	lea    %cs:0x0(%esi,%eiz,1),%esi
+662766b0:	xor    %eax,%eax
+662766b2:	add    $0x3c,%esp
+662766b5:	pop    %ebx
+662766b6:	pop    %esi
+662766b7:	pop    %edi
+662766b8:	pop    %ebp
+662766b9:	ret
+662766ba:	lea    0x0(%esi),%esi
+662766c0:	mov    0x662b7044,%eax
+662766c5:	mov    %eax,(%esp)
+662766c8:	call   *0x663c42d4
+662766ce:	sub    $0x4,%esp
+662766d1:	mov    %eax,%ebx
+662766d3:	jmp    662764f5 <_internal_trisetup.isra.0+0x25>
+662766d8:	lea    %cs:0x0(%esi,%eiz,1),%esi
+662766e0:	mov    %edi,(%esp)
+662766e3:	mov    $0x204,%ecx
+662766e8:	mov    $0x662a2dc0,%ebp
+662766ed:	mov    %ecx,0x8(%esp)
+662766f1:	mov    %ebp,0x4(%esp)
+662766f5:	call   66248e30 <__grCommandTransportMakeRoom@12>
+662766fa:	sub    $0xc,%esp
+662766fd:	jmp    66276547 <_internal_trisetup.isra.0+0x77>
+66276702:	lea    0x0(%esi),%esi
+66276708:	mov    0x18(%esp),%edi
+6627670c:	movss  (%esi),%xmm0
+66276710:	mov    0x124(%ebx),%edx
+66276716:	movss  %xmm0,0x4(%edi)
+6627671b:	lea    0xc(%edi),%eax
+6627671e:	movss  0x4(%esi),%xmm0
+66276723:	test   %edx,%edx
+66276725:	movss  %xmm0,0x8(%edi)
+6627672a:	je     66276a90 <_internal_trisetup.isra.0+0x5c0>
+66276730:	mov    %edx,0x1c(%esp)
+66276734:	lea    0x128(%ebx),%ecx
+6627673a:	mov    %edx,%edi
+6627673c:	mov    %ecx,%ebp
+6627673e:	xchg   %ax,%ax
+66276740:	movss  (%esi,%edi,1),%xmm0
+66276745:	mov    %eax,%edx
+66276747:	mov    0x0(%ebp),%edi
+6627674a:	add    $0x4,%eax
+6627674d:	add    $0x4,%ebp
+66276750:	movss  %xmm0,-0x4(%eax)
+66276755:	test   %edi,%edi
+66276757:	jne    66276740 <_internal_trisetup.isra.0+0x270>
+66276759:	mov    0x50(%esp),%edi
+6627675d:	mov    %edx,%esi
+6627675f:	mov    0x1c(%esp),%edx
+66276763:	add    $0xc,%esi
+66276766:	movss  (%edi),%xmm0
+6627676a:	movss  %xmm0,(%eax)
+6627676e:	movss  0x4(%edi),%xmm0
+66276773:	mov    %ecx,%edi
+66276775:	movss  %xmm0,0x4(%eax)
+6627677a:	mov    %edx,%eax
+6627677c:	mov    0x50(%esp),%edx
+66276780:	movss  (%edx,%eax,1),%xmm0
+66276785:	mov    %esi,%ebp
+66276787:	mov    (%edi),%eax
+66276789:	add    $0x4,%esi
+6627678c:	add    $0x4,%edi
+6627678f:	movss  %xmm0,-0x4(%esi)
+66276794:	test   %eax,%eax
+66276796:	jne    66276780 <_internal_trisetup.isra.0+0x2b0>
+66276798:	mov    0x54(%esp),%eax
+6627679c:	add    $0xc,%ebp
+6627679f:	mov    0x1c(%esp),%edx
+662767a3:	movss  (%eax),%xmm0
+662767a7:	movss  %xmm0,(%esi)
+662767ab:	movss  0x4(%eax),%xmm0
+662767b0:	movss  %xmm0,0x4(%esi)
+662767b5:	lea    0x0(%esi),%esi
+662767b8:	lea    %cs:0x0(%esi,%eiz,1),%esi
+662767c0:	movss  (%eax,%edx,1),%xmm0
+662767c5:	add    $0x4,%ebp
+662767c8:	mov    (%ecx),%edx
+662767ca:	add    $0x4,%ecx
+662767cd:	movss  %xmm0,-0x4(%ebp)
+662767d2:	test   %edx,%edx
+662767d4:	jne    662767c0 <_internal_trisetup.isra.0+0x2f0>
+662767d6:	jmp    6627663c <_internal_trisetup.isra.0+0x16c>
+662767db:	lea    %cs:0x0(%esi,%eiz,1),%esi
+662767e0:	call   662459a0 <__grValidateState>
+662767e5:	jmp    6627652d <_internal_trisetup.isra.0+0x5d>
+662767ea:	lea    0x0(%esi),%esi
+662767f0:	mov    0xb28(%edx),%eax
+662767f6:	mov    0x54(%esp),%edi
+662767fa:	mov    0x50(%esp),%ecx
+662767fe:	mov    0x1e0(%edx),%edx
+66276804:	and    $0xfffffffc,%eax
+66276807:	lea    (%esi,%eax,1),%ebp
+6627680a:	add    %eax,%edi
+6627680c:	mov    %edi,0x18(%esp)
+66276810:	add    %eax,%ecx
+66276812:	movss  (%ecx,%eax,1),%xmm0
+66276817:	movss  0x4(%ecx,%eax,1),%xmm3
+6627681d:	mov    0x18(%esp),%ecx
+66276821:	movss  0x0(%ebp,%eax,1),%xmm1
+66276827:	movups %xmm3,%xmm2
+6627682a:	subss  %xmm0,%xmm1
+6627682e:	subss  0x4(%ecx,%eax,1),%xmm2
+66276834:	subss  (%ecx,%eax,1),%xmm0
+66276839:	mulss  %xmm2,%xmm1
+6627683d:	movss  0x4(%ebp,%eax,1),%xmm2
+66276843:	subss  %xmm3,%xmm2
+66276847:	mulss  %xmm2,%xmm0
+6627684b:	subss  %xmm0,%xmm1
+6627684f:	movss  %xmm1,0x18(%esp)
+66276855:	testl  $0x7fffffff,0x18(%esp)
+6627685d:	je     662766b0 <_internal_trisetup.isra.0+0x1e0>
+66276863:	test   %edx,%edx
+66276865:	je     66276535 <_internal_trisetup.isra.0+0x65>
+6627686b:	shl    $0x1f,%edx
+6627686e:	mov    $0xffffffff,%eax
+66276873:	xor    0x18(%esp),%edx
+66276877:	js     66276535 <_internal_trisetup.isra.0+0x65>
+6627687d:	jmp    662766b2 <_internal_trisetup.isra.0+0x1e2>
+66276882:	lea    0x0(%esi),%esi
+66276888:	mov    0x662b7044,%eax
+6627688d:	mov    %eax,(%esp)
+66276890:	call   *0x663c42d4
+66276896:	sub    $0x4,%esp
+66276899:	mov    %eax,%edx
+6627689b:	jmp    66276677 <_internal_trisetup.isra.0+0x1a7>
+662768a0:	lea    0x24(%esp),%edx
+662768a4:	lea    0x30(%esp),%ecx
+662768a8:	lea    %cs:0x0(%esi,%eiz,1),%esi
+662768b0:	mov    (%edx),%eax
+662768b2:	add    $0x4,%edx
+662768b5:	add    $0x1c,%ebp
+662768b8:	mov    (%eax),%esi
+662768ba:	mov    %esi,-0x1c(%ebp)
+662768bd:	mov    0x4(%eax),%esi
+662768c0:	mov    %esi,-0x18(%ebp)
+662768c3:	mov    0x10(%eax),%esi
+662768c6:	mov    %esi,-0x14(%ebp)
+662768c9:	mov    0x8(%eax),%esi
+662768cc:	mov    %esi,-0x10(%ebp)
+662768cf:	mov    0xc(%eax),%esi
+662768d2:	mov    %esi,-0xc(%ebp)
+662768d5:	mov    0x14(%eax),%esi
+662768d8:	mov    %esi,-0x8(%ebp)
+662768db:	mov    0x18(%eax),%eax
+662768de:	mov    %eax,-0x4(%ebp)
+662768e1:	cmp    %edx,%ecx
+662768e3:	jne    662768b0 <_internal_trisetup.isra.0+0x3e0>
+662768e5:	mov    0x18(%esp),%ebp
+662768e9:	add    $0x58,%ebp
+662768ec:	jmp    66276632 <_internal_trisetup.isra.0+0x162>
+662768f1:	lea    0x0(%esi,%eiz,1),%esi
+662768f8:	cmp    $0x5,%eax
+662768fb:	jne    66276960 <_internal_trisetup.isra.0+0x490>
+662768fd:	lea    0x24(%esp),%edx
+66276901:	lea    0x30(%esp),%ecx
+66276905:	lea    0x0(%esi),%esi
+66276908:	lea    %cs:0x0(%esi,%eiz,1),%esi
+66276910:	mov    (%edx),%eax
+66276912:	add    $0x4,%edx
+66276915:	add    $0x24,%ebp
+66276918:	mov    (%eax),%esi
+6627691a:	mov    %esi,-0x24(%ebp)
+6627691d:	mov    0x4(%eax),%esi
+66276920:	mov    %esi,-0x20(%ebp)
+66276923:	mov    0x10(%eax),%esi
+66276926:	mov    %esi,-0x1c(%ebp)
+66276929:	mov    0x8(%eax),%esi
+6627692c:	mov    %esi,-0x18(%ebp)
+6627692f:	mov    0xc(%eax),%esi
+66276932:	mov    %esi,-0x14(%ebp)
+66276935:	mov    0x14(%eax),%esi
+66276938:	mov    %esi,-0x10(%ebp)
+6627693b:	mov    0x18(%eax),%esi
+6627693e:	mov    %esi,-0xc(%ebp)
+66276941:	mov    0x20(%eax),%esi
+66276944:	mov    %esi,-0x8(%ebp)
+66276947:	mov    0x24(%eax),%eax
+6627694a:	mov    %eax,-0x4(%ebp)
+6627694d:	cmp    %edx,%ecx
+6627694f:	jne    66276910 <_internal_trisetup.isra.0+0x440>
+66276951:	mov    0x18(%esp),%ebp
+66276955:	add    $0x70,%ebp
+66276958:	jmp    66276632 <_internal_trisetup.isra.0+0x162>
+6627695d:	lea    0x0(%esi),%esi
+66276960:	lea    0x24(%esp),%ecx
+66276964:	lea    0x9744(%ebx),%edi
+6627696a:	lea    0x0(%esi),%esi
+66276970:	mov    0x9740(%ebx),%esi
+66276976:	mov    (%ecx),%edx
+66276978:	lea    0x0(,%esi,4),%eax
+6627697f:	add    %eax,%ebp
+66276981:	add    %edi,%eax
+66276983:	cmp    $0x10,%esi
+66276986:	ja     66276a28 <_internal_trisetup.isra.0+0x558>
+6627698c:	jmp    *0x662a2dcc(,%esi,4)
+66276993:	lea    %cs:0x0(%esi,%eiz,1),%esi
+66276998:	mov    -0x40(%eax),%esi
+6627699b:	mov    (%edx,%esi,1),%esi
+6627699e:	mov    %esi,-0x40(%ebp)
+662769a1:	mov    -0x3c(%eax),%esi
+662769a4:	mov    (%edx,%esi,1),%esi
+662769a7:	mov    %esi,-0x3c(%ebp)
+662769aa:	mov    -0x38(%eax),%esi
+662769ad:	mov    (%edx,%esi,1),%esi
+662769b0:	mov    %esi,-0x38(%ebp)
+662769b3:	mov    -0x34(%eax),%esi
+662769b6:	mov    (%edx,%esi,1),%esi
+662769b9:	mov    %esi,-0x34(%ebp)
+662769bc:	mov    -0x30(%eax),%esi
+662769bf:	mov    (%edx,%esi,1),%esi
+662769c2:	mov    %esi,-0x30(%ebp)
+662769c5:	mov    -0x2c(%eax),%esi
+662769c8:	mov    (%edx,%esi,1),%esi
+662769cb:	mov    %esi,-0x2c(%ebp)
+662769ce:	mov    -0x28(%eax),%esi
+662769d1:	mov    (%edx,%esi,1),%esi
+662769d4:	mov    %esi,-0x28(%ebp)
+662769d7:	mov    -0x24(%eax),%esi
+662769da:	mov    (%edx,%esi,1),%esi
+662769dd:	mov    %esi,-0x24(%ebp)
+662769e0:	mov    -0x20(%eax),%esi
+662769e3:	mov    (%edx,%esi,1),%esi
+662769e6:	mov    %esi,-0x20(%ebp)
+662769e9:	mov    -0x1c(%eax),%esi
+662769ec:	mov    (%edx,%esi,1),%esi
+662769ef:	mov    %esi,-0x1c(%ebp)
+662769f2:	mov    -0x18(%eax),%esi
+662769f5:	mov    (%edx,%esi,1),%esi
+662769f8:	mov    %esi,-0x18(%ebp)
+662769fb:	mov    -0x14(%eax),%esi
+662769fe:	mov    (%edx,%esi,1),%esi
+66276a01:	mov    %esi,-0x14(%ebp)
+66276a04:	mov    -0x10(%eax),%esi
+66276a07:	mov    (%edx,%esi,1),%esi
+66276a0a:	mov    %esi,-0x10(%ebp)
+66276a0d:	mov    -0xc(%eax),%esi
+66276a10:	mov    (%edx,%esi,1),%esi
+66276a13:	mov    %esi,-0xc(%ebp)
+66276a16:	mov    -0x8(%eax),%esi
+66276a19:	mov    (%edx,%esi,1),%esi
+66276a1c:	mov    %esi,-0x8(%ebp)
+66276a1f:	mov    -0x4(%eax),%eax
+66276a22:	mov    (%edx,%eax,1),%eax
+66276a25:	mov    %eax,-0x4(%ebp)
+66276a28:	lea    0x30(%esp),%eax
+66276a2c:	add    $0x4,%ecx
+66276a2f:	cmp    %ecx,%eax
+66276a31:	jne    66276970 <_internal_trisetup.isra.0+0x4a0>
+66276a37:	jmp    66276632 <_internal_trisetup.isra.0+0x162>
+66276a3c:	lea    0x0(%esi,%eiz,1),%esi
+66276a40:	lea    0x24(%esp),%edx
+66276a44:	lea    0x30(%esp),%ecx
+66276a48:	lea    %cs:0x0(%esi,%eiz,1),%esi
+66276a50:	mov    (%edx),%eax
+66276a52:	add    $0x4,%edx
+66276a55:	add    $0x20,%ebp
+66276a58:	mov    (%eax),%esi
+66276a5a:	mov    %esi,-0x20(%ebp)
+66276a5d:	mov    0x4(%eax),%esi
+66276a60:	mov    %esi,-0x1c(%ebp)
+66276a63:	mov    0x10(%eax),%esi
+66276a66:	mov    %esi,-0x18(%ebp)
+66276a69:	mov    0x8(%eax),%esi
+66276a6c:	mov    %esi,-0x14(%ebp)
+66276a6f:	mov    0x2c(%eax),%esi
+66276a72:	mov    %esi,-0x10(%ebp)
+66276a75:	mov    0xc(%eax),%esi
+66276a78:	mov    %esi,-0xc(%ebp)
+66276a7b:	mov    0x14(%eax),%esi
+66276a7e:	mov    %esi,-0x8(%ebp)
+66276a81:	mov    0x18(%eax),%eax
+66276a84:	mov    %eax,-0x4(%ebp)
+66276a87:	cmp    %edx,%ecx
+66276a89:	jne    66276a50 <_internal_trisetup.isra.0+0x580>
+66276a8b:	jmp    6627662b <_internal_trisetup.isra.0+0x15b>
+66276a90:	mov    0x50(%esp),%eax
+66276a94:	mov    0x50(%esp),%edx
+66276a98:	movss  (%eax),%xmm0
+66276a9c:	mov    0x18(%esp),%eax
+66276aa0:	movss  %xmm0,0xc(%eax)
+66276aa5:	lea    0x1c(%eax),%ebp
+66276aa8:	movss  0x4(%edx),%xmm0
+66276aad:	mov    0x54(%esp),%edx
+66276ab1:	movss  %xmm0,0x10(%eax)
+66276ab6:	movss  (%edx),%xmm0
+66276aba:	movss  %xmm0,0x14(%eax)
+66276abf:	movss  0x4(%edx),%xmm0
+66276ac4:	movss  %xmm0,0x18(%eax)
+66276ac9:	jmp    6627663c <_internal_trisetup.isra.0+0x16c>
+66276ace:	xchg   %ax,%ax
+

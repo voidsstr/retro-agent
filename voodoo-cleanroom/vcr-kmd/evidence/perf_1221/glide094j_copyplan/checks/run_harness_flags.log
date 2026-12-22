@@ -1,0 +1,8 @@
+O2-fastmath-strict   OK     1.0s  builds=2  plans generic 22354 icd_t1 6 icd_t1q 3 icd_t1f 3 icd_t2 6 none 0 stale 0 nwords_bad 0 | mismatches 0 of 22372
+   flags: -std=gnu11 -O2 -ffast-math -mfpmath=sse -w
+O3-fastmath-strict   OK     1.2s  builds=2  plans generic 22354 icd_t1 6 icd_t1q 3 icd_t1f 3 icd_t2 6 none 0 stale 0 nwords_bad 0 | mismatches 0 of 22372
+   flags: -std=gnu11 -O3 -ffast-math -mfpmath=sse -w
+O2-strict            OK     1.0s  builds=2  plans generic 22354 icd_t1 6 icd_t1q 3 icd_t1f 3 icd_t2 6 none 0 stale 0 nwords_bad 0 | mismatches 0 of 22372
+   flags: -std=gnu11 -O2 -w -Werror=implicit-function-declaration -Werror=incompatible-pointer-types
+O0                   OK     1.2s  builds=2  plans generic 22354 icd_t1 6 icd_t1q 3 icd_t1f 3 icd_t2 6 none 0 stale 0 nwords_bad 0 | mismatches 0 of 22372
+   flags: -std=gnu11 -O0 -w -Werror=implicit-function-declaration -Werror=incompatible-pointer-types

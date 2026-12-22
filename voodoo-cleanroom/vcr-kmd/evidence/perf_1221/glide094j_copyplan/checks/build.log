@@ -1,0 +1,490 @@
+== retro3dfx-glide: glide3x h5 (Voodoo4/5), C triangle setup ==
+fifo.c: In function ‘_grHwFifoPtr’:
+fifo.c:1268:9: warning: variable ‘status’ set but not used [-Wunused-but-set-variable]
+ 1268 |   FxU32 status, readPtrL1, readPtrL2;
+      |         ^~~~~~
+fifo.c: In function ‘_grHwFifoPtrSlave’:
+fifo.c:1336:9: warning: variable ‘status’ set but not used [-Wunused-but-set-variable]
+ 1336 |   FxU32 status, readPtrL1, readPtrL2;
+      |         ^~~~~~
+distate.c: In function ‘_grValidateTMUState’:
+distate.c:1455:14: warning: variable ‘tmuSource’ set but not used [-Wunused-but-set-variable]
+ 1455 |   FxI32 tmu, tmuSource;
+      |              ^~~~~~~~~
+gstrip.c: In function ‘_grDrawVertexList’:
+gstrip.c:188:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+  188 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gsfc.c: In function ‘grSurfaceCalcTextureWHD’:
+gsfc.c:970:5: warning: unused variable ‘offset’ [-Wunused-variable]
+  970 |     offset = 0;
+      |     ^~~~~~
+gsfc.c: At top level:
+gsfc.c:270:14: warning: ‘renderSurfaces’ defined but not used [-Wunused-variable]
+  270 | static FxU32 renderSurfaces[GSFC_MAX_RENDER_SURFACES];
+      |              ^~~~~~~~~~~~~~
+gaa.c: In function ‘aaVpDrawArrayEdgeSense’:
+gaa.c:304:19: warning: variable ‘v1a’ set but not used [-Wunused-but-set-variable]
+  304 |   float *fa, *fb, v1a, v2a;
+      |                   ^~~
+gaa.c: In function ‘_grAADrawPoints’:
+gaa.c:609:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+  609 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gaa.c: In function ‘_grAADrawLineStrip’:
+gaa.c:839:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+  839 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gaa.c: In function ‘_grAADrawTriangles’:
+gaa.c:1379:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+ 1379 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gaa.c: In function ‘_grAAVpDrawTriangles’:
+gaa.c:1551:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+ 1551 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gaa.c: In function ‘_grAADrawVertexList’:
+gaa.c:1729:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+ 1729 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gdraw.c: In function ‘_grDrawPoints’:
+gdraw.c:463:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+  463 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gdraw.c: In function ‘_grDrawLineStrip’:
+gdraw.c:786:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+  786 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gdraw.c:767:9: warning: variable ‘vertexParamOffset’ set but not used [-Wunused-but-set-variable]
+  767 |   FxU32 vertexParamOffset;
+      |         ^~~~~~~~~~~~~~~~~
+gdraw.c: In function ‘_grDrawTriangles_Default’:
+gdraw.c:1094:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+ 1094 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gglide.c: In function ‘_grBufferNumPending’:
+gglide.c:3115:5: warning: variable ‘dummy’ set but not used [-Wunused-but-set-variable]
+ 3115 |     dummy,
+      |     ^~~~~
+gglide.c: In function ‘_grRebuildDataList’:
+gglide.c:5689:12: warning: variable ‘tmu1’ set but not used [-Wunused-but-set-variable]
+ 5689 |   SstRegs *tmu1;
+      |            ^~~~
+gglide.c:5688:12: warning: variable ‘tmu0’ set but not used [-Wunused-but-set-variable]
+ 5688 |   SstRegs *tmu0;
+      |            ^~~~
+In file included from ../../incsrc/h3.h:30,
+                 from fxglide.h:524,
+                 from gglide.c:641:
+gglide.c: In function ‘_grBufferClear2D’:
+../../incsrc/fxhal.h:214:28: warning: ‘clip0min’ may be used uninitialized [-Wmaybe-uninitialized]
+  214 |         #define SET(d,s) d = s
+fxcmd.h:530:33: note: in expansion of macro ‘SET’
+  530 | #    define SET_FIFO(d,s)       SET(d,s)
+      |                                 ^~~
+fxcmd.h:819:3: note: in expansion of macro ‘SET_FIFO’
+  819 |   SET_FIFO(*_regGroupFifoPtr++, (__val)); \
+      |   ^~~~~~~~
+gglide.c:1091:3: note: in expansion of macro ‘REG_GROUP_SET_WAX’
+ 1091 |   REG_GROUP_SET_WAX(gc->gRegs, dstXY, clip0min);
+      |   ^~~~~~~~~~~~~~~~~
+gglide.c:950:5: note: ‘clip0min’ was declared here
+  950 |     clip0min, clip0max, dstBaseAddr, dstFormat, colorFore, command;
+      |     ^~~~~~~~
+gglide.c:1088:56: warning: ‘width’ may be used uninitialized [-Wmaybe-uninitialized]
+ 1088 |   REG_GROUP_SET_WAX(gc->gRegs, dstSize, (height << 16) | width);
+../../incsrc/fxhal.h:214:30: note: in definition of macro ‘SET’
+  214 |         #define SET(d,s) d = s
+      |                              ^
+fxcmd.h:819:3: note: in expansion of macro ‘SET_FIFO’
+  819 |   SET_FIFO(*_regGroupFifoPtr++, (__val)); \
+      |   ^~~~~~~~
+gglide.c:1088:3: note: in expansion of macro ‘REG_GROUP_SET_WAX’
+ 1088 |   REG_GROUP_SET_WAX(gc->gRegs, dstSize, (height << 16) | width);
+      |   ^~~~~~~~~~~~~~~~~
+gglide.c:957:9: note: ‘width’ was declared here
+  957 |   FxU32 width, height;
+      |         ^~~~~
+gglide.c:1088:49: warning: ‘height’ may be used uninitialized [-Wmaybe-uninitialized]
+ 1088 |   REG_GROUP_SET_WAX(gc->gRegs, dstSize, (height << 16) | width);
+      |                                         ~~~~~~~~^~~~~~
+../../incsrc/fxhal.h:214:30: note: in definition of macro ‘SET’
+  214 |         #define SET(d,s) d = s
+      |                              ^
+fxcmd.h:819:3: note: in expansion of macro ‘SET_FIFO’
+  819 |   SET_FIFO(*_regGroupFifoPtr++, (__val)); \
+      |   ^~~~~~~~
+gglide.c:1088:3: note: in expansion of macro ‘REG_GROUP_SET_WAX’
+ 1088 |   REG_GROUP_SET_WAX(gc->gRegs, dstSize, (height << 16) | width);
+      |   ^~~~~~~~~~~~~~~~~
+gglide.c:957:16: note: ‘height’ was declared here
+  957 |   FxU32 width, height;
+      |                ^~~~~~
+gtex.c: In function ‘_grTexCalcBaseAddressTiled’:
+gtex.c:450:5: warning: variable ‘byteOffset’ set but not used [-Wunused-but-set-variable]
+  450 |     byteOffset, offsetX, offsetY;
+      |     ^~~~~~~~~~
+gtex.c: In function ‘grTexMipMapMode’:
+gtex.c:2517:10: warning: variable ‘tBig’ set but not used [-Wunused-but-set-variable]
+ 2517 |   FxBool tBig = FXFALSE;
+      |          ^~~~
+gthread.c:47:25: warning: ‘tlsIndex’ defined but not used [-Wunused-variable]
+   47 | static DWORD            tlsIndex;
+      |                         ^~~~~~~~
+winsurf.c: In function ‘_grCreateWindowSurface’:
+winsurf.c:182:9: warning: variable ‘bpp’ set but not used [-Wunused-but-set-variable]
+  182 |   FxI32 bpp = 16;
+      |         ^~~
+../../minihwc/minihwc.c: In function ‘displayMonitor’:
+../../minihwc/minihwc.c:1334:11: warning: variable ‘vendorID’ set but not used [-Wunused-but-set-variable]
+ 1334 |     FxI32 vendorID;
+      |           ^~~~~~~~
+../../minihwc/minihwc.c: In function ‘getRegPath’:
+../../minihwc/minihwc.c:1389:68: warning: pointer targets in passing argument 5 of ‘RegQueryValueExA’ differ in signedness [-Wpointer-sign]
+ 1389 |         if (RegQueryValueEx(hKey, "\\Device\\Video0", NULL, &type, strval, &szData) == ERROR_SUCCESS) {
+      |                                                                    ^~~~~~
+      |                                                                    |
+      |                                                                    char *
+In file included from /usr/share/mingw-w64/include/windows.h:76,
+                 from ../../minihwc/hwcext.h:142,
+                 from ../../minihwc/minihwc.c:746:
+/usr/share/mingw-w64/include/winreg.h:421:112: note: expected ‘LPBYTE’ {aka ‘unsigned char *’} but argument is of type ‘char *’
+  421 |   WINADVAPI LONG WINAPI RegQueryValueExA(HKEY hKey,LPCSTR lpValueName,LPDWORD lpReserved,LPDWORD lpType,LPBYTE lpData,LPDWORD lpcbData);
+      |                                                                                                         ~~~~~~~^~~~~~
+../../minihwc/minihwc.c: In function ‘hwcInitRegisters’:
+../../minihwc/minihwc.c:2232:27: warning: variable ‘sgramColor’ set but not used [-Wunused-but-set-variable]
+ 2232 |     sgramMode, sgramMask, sgramColor;
+      |                           ^~~~~~~~~~
+../../minihwc/minihwc.c:2232:16: warning: variable ‘sgramMask’ set but not used [-Wunused-but-set-variable]
+ 2232 |     sgramMode, sgramMask, sgramColor;
+      |                ^~~~~~~~~
+../../minihwc/minihwc.c:2232:5: warning: variable ‘sgramMode’ set but not used [-Wunused-but-set-variable]
+ 2232 |     sgramMode, sgramMask, sgramColor;
+      |     ^~~~~~~~~
+../../minihwc/minihwc.c:2231:20: warning: variable ‘memSpeedInMHz’ set but not used [-Wunused-but-set-variable]
+ 2231 |     grxSpeedInMHz, memSpeedInMHz,
+      |                    ^~~~~~~~~~~~~
+../../minihwc/minihwc.c:2231:5: warning: variable ‘grxSpeedInMHz’ set but not used [-Wunused-but-set-variable]
+ 2231 |     grxSpeedInMHz, memSpeedInMHz,
+      |     ^~~~~~~~~~~~~
+../../minihwc/minihwc.c: In function ‘hwcInitFifo’:
+../../minihwc/minihwc.c:2823:5: warning: variable ‘cagpRegs’ set but not used [-Wunused-but-set-variable]
+ 2823 |     cagpRegs;                   /* pointer to Cmd/AGP regs */
+      |     ^~~~~~~~
+../../minihwc/minihwc.c: In function ‘hwcInitVideo’:
+../../minihwc/minihwc.c:5392:7: warning: variable ‘retVal’ set but not used [-Wunused-but-set-variable]
+ 5392 |       retVal = FXFALSE;
+      |       ^~~~~~
+../../minihwc/minihwc.c:5550:7: warning: variable ‘strideInTiles’ set but not used [-Wunused-but-set-variable]
+ 5550 |       strideInTiles,
+      |       ^~~~~~~~~~~~~
+../../minihwc/minihwc.c:5545:7: warning: variable ‘aaMark’ set but not used [-Wunused-but-set-variable]
+ 5545 |       aaMark,
+      |       ^~~~~~
+../../minihwc/minihwc.c:5544:7: warning: variable ‘tileLinearMark’ set but not used [-Wunused-but-set-variable]
+ 5544 |       tileLinearMark,
+      |       ^~~~~~~~~~~~~~
+../../minihwc/minihwc.c: In function ‘hwcRestoreVideo’:
+../../minihwc/minihwc.c:6104:7: warning: this ‘else’ clause does not guard... [-Wmisleading-indentation]
+ 6104 |     } else
+      |       ^~~~
+../../minihwc/minihwc.c:6106:7: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘else’
+ 6106 |       CloseHandle(hDevice);
+      |       ^~~~~~~~~~~
+../../minihwc/minihwc.c:6122:7: warning: variable ‘retVal’ set but not used [-Wunused-but-set-variable]
+ 6122 |       retVal = FXFALSE;
+      |       ^~~~~~
+../../minihwc/minihwc.c: In function ‘hwcInitAGPFifo’:
+../../minihwc/minihwc.c:6913:5: warning: variable ‘cagpRegs’ set but not used [-Wunused-but-set-variable]
+ 6913 |     cagpRegs;                   /* pointer to Cmd/AGP regs */
+      |     ^~~~~~~~
+../../minihwc/minihwc.c: In function ‘hwcGetenv’:
+../../minihwc/minihwc.c:9597:47: warning: pointer targets in passing argument 5 of ‘RegQueryValueExA’ differ in signedness [-Wpointer-sign]
+ 9597 |     if (RegQueryValueEx(hKey, a, NULL, &type, strval, &szData) == ERROR_SUCCESS) {
+      |                                               ^~~~~~
+      |                                               |
+      |                                               char *
+/usr/share/mingw-w64/include/winreg.h:421:112: note: expected ‘LPBYTE’ {aka ‘unsigned char *’} but argument is of type ‘char *’
+  421 |   WINADVAPI LONG WINAPI RegQueryValueExA(HKEY hKey,LPCSTR lpValueName,LPDWORD lpReserved,LPDWORD lpType,LPBYTE lpData,LPDWORD lpcbData);
+      |                                                                                                         ~~~~~~~^~~~~~
+../../minihwc/minihwc.c:9609:47: warning: pointer targets in passing argument 5 of ‘RegQueryValueExA’ differ in signedness [-Wpointer-sign]
+ 9609 |     if (RegQueryValueEx(hKey, a, NULL, &type, strval, &szData) == ERROR_SUCCESS) {
+      |                                               ^~~~~~
+      |                                               |
+      |                                               char *
+/usr/share/mingw-w64/include/winreg.h:421:112: note: expected ‘LPBYTE’ {aka ‘unsigned char *’} but argument is of type ‘char *’
+  421 |   WINADVAPI LONG WINAPI RegQueryValueExA(HKEY hKey,LPCSTR lpValueName,LPDWORD lpReserved,LPDWORD lpType,LPBYTE lpData,LPDWORD lpcbData);
+      |                                                                                                         ~~~~~~~^~~~~~
+../../minihwc/minihwc.c: In function ‘hwcQueryContext’:
+../../minihwc/minihwc.c:9707:13: warning: variable ‘retExtVal’ set but not used [-Wunused-but-set-variable]
+ 9707 |       FxU32 retExtVal;
+      |             ^~~~~~~~~
+../../minihwc/minihwc.c: In function ‘hwcCalcSipValue’:
+../../minihwc/minihwc.c:10219:21: warning: variable ‘temp’ set but not used [-Wunused-but-set-variable]
+10219 |   FxU32 sipMonitor, temp;
+      |                     ^~~~
+../../minihwc/minihwc.c: At top level:
+../../minihwc/minihwc.c:1321:1: warning: ‘displayMonitor’ defined but not used [-Wunused-function]
+ 1321 | displayMonitor( HMONITOR handle, HDC dc, LPRECT rect, LPARAM param )
+      | ^~~~~~~~~~~~~~
+../../minihwc/minihwc.c: In function ‘hwcAAReadRegion16’:
+../../minihwc/minihwc.c:7643:7: warning: ‘hwcReadRegionFunc’ may be used uninitialized [-Wmaybe-uninitialized]
+ 7643 |       hwcReadRegionFunc(bInfo, bInfo->regInfo.rawLfbBase + bInfo->buffInfo.colBuffStart0[colBufNum],
+      |       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 7644 |                         src_x, src_y, src_width, src_height, bInfo->buffInfo.bufLfbStride, buffer,
+      |                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 7645 |                         renderMask, compareMask);
+      |                         ~~~~~~~~~~~~~~~~~~~~~~~~
+../../minihwc/minihwc.c:7533:10: note: ‘hwcReadRegionFunc’ was declared here
+ 7533 |   void (*hwcReadRegionFunc)(hwcBoardInfo *bInfo, FxU32 src, FxU32 src_x, FxU32 src_y, FxU32 src_width, FxU32 src_height, FxU32 strideInBytes, FxU16 *dst, FxU32 renderMask, FxU32 compareMask);
+      |          ^~~~~~~~~~~~~~~~~
+../../minihwc/win_mode.c: In function ‘checkResolutions’:
+../../minihwc/win_mode.c:583:11: warning: variable ‘hResult’ set but not used [-Wunused-but-set-variable]
+  583 |   HRESULT hResult;
+      |           ^~~~~~~
+  dual_abi: /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-copyplan/build/retro3dfx-glide/glide3x/h5/lib/glide3x.dll now exports grFoo@N + _grFoo@N
+== retro3dfx-glide: glide3x h5 (Voodoo4/5), asm triangle setup (x86/3DNow!/MMX/SSE) ==
+fifo.c: In function ‘_grHwFifoPtr’:
+fifo.c:1268:9: warning: variable ‘status’ set but not used [-Wunused-but-set-variable]
+ 1268 |   FxU32 status, readPtrL1, readPtrL2;
+      |         ^~~~~~
+fifo.c: In function ‘_grHwFifoPtrSlave’:
+fifo.c:1336:9: warning: variable ‘status’ set but not used [-Wunused-but-set-variable]
+ 1336 |   FxU32 status, readPtrL1, readPtrL2;
+      |         ^~~~~~
+distate.c: In function ‘_grValidateTMUState’:
+distate.c:1455:14: warning: variable ‘tmuSource’ set but not used [-Wunused-but-set-variable]
+ 1455 |   FxI32 tmu, tmuSource;
+      |              ^~~~~~~~~
+gsfc.c: In function ‘grSurfaceCalcTextureWHD’:
+gsfc.c:970:5: warning: unused variable ‘offset’ [-Wunused-variable]
+  970 |     offset = 0;
+      |     ^~~~~~
+gsfc.c: At top level:
+gsfc.c:270:14: warning: ‘renderSurfaces’ defined but not used [-Wunused-variable]
+  270 | static FxU32 renderSurfaces[GSFC_MAX_RENDER_SURFACES];
+      |              ^~~~~~~~~~~~~~
+gaa.c: In function ‘aaVpDrawArrayEdgeSense’:
+gaa.c:304:19: warning: variable ‘v1a’ set but not used [-Wunused-but-set-variable]
+  304 |   float *fa, *fb, v1a, v2a;
+      |                   ^~~
+gaa.c: In function ‘_grAADrawPoints’:
+gaa.c:609:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+  609 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gaa.c: In function ‘_grAADrawLineStrip’:
+gaa.c:839:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+  839 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gaa.c: In function ‘_grAADrawTriangles’:
+gaa.c:1379:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+ 1379 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gaa.c: In function ‘_grAAVpDrawTriangles’:
+gaa.c:1551:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+ 1551 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gaa.c: In function ‘_grAADrawVertexList’:
+gaa.c:1729:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+ 1729 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gdraw.c: In function ‘_grDrawPoints’:
+gdraw.c:463:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+  463 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gdraw.c: In function ‘_grDrawLineStrip’:
+gdraw.c:786:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+  786 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gdraw.c:767:9: warning: variable ‘vertexParamOffset’ set but not used [-Wunused-but-set-variable]
+  767 |   FxU32 vertexParamOffset;
+      |         ^~~~~~~~~~~~~~~~~
+gdraw.c: In function ‘_grDrawTriangles_Default’:
+gdraw.c:1094:30: warning: division ‘sizeof (float *) / sizeof (float)’ does not compute the number of array elements [-Wsizeof-pointer-div]
+ 1094 |     stride = sizeof(float *) / sizeof (float);
+      |                              ^
+gglide.c: In function ‘_grBufferNumPending’:
+gglide.c:3115:5: warning: variable ‘dummy’ set but not used [-Wunused-but-set-variable]
+ 3115 |     dummy,
+      |     ^~~~~
+gglide.c: In function ‘_grRebuildDataList’:
+gglide.c:5689:12: warning: variable ‘tmu1’ set but not used [-Wunused-but-set-variable]
+ 5689 |   SstRegs *tmu1;
+      |            ^~~~
+gglide.c:5688:12: warning: variable ‘tmu0’ set but not used [-Wunused-but-set-variable]
+ 5688 |   SstRegs *tmu0;
+      |            ^~~~
+In file included from ../../incsrc/h3.h:30,
+                 from fxglide.h:524,
+                 from gglide.c:641:
+gglide.c: In function ‘_grBufferClear2D’:
+../../incsrc/fxhal.h:214:28: warning: ‘clip0min’ may be used uninitialized [-Wmaybe-uninitialized]
+  214 |         #define SET(d,s) d = s
+fxcmd.h:530:33: note: in expansion of macro ‘SET’
+  530 | #    define SET_FIFO(d,s)       SET(d,s)
+      |                                 ^~~
+fxcmd.h:819:3: note: in expansion of macro ‘SET_FIFO’
+  819 |   SET_FIFO(*_regGroupFifoPtr++, (__val)); \
+      |   ^~~~~~~~
+gglide.c:1091:3: note: in expansion of macro ‘REG_GROUP_SET_WAX’
+ 1091 |   REG_GROUP_SET_WAX(gc->gRegs, dstXY, clip0min);
+      |   ^~~~~~~~~~~~~~~~~
+gglide.c:950:5: note: ‘clip0min’ was declared here
+  950 |     clip0min, clip0max, dstBaseAddr, dstFormat, colorFore, command;
+      |     ^~~~~~~~
+gglide.c:1088:56: warning: ‘width’ may be used uninitialized [-Wmaybe-uninitialized]
+ 1088 |   REG_GROUP_SET_WAX(gc->gRegs, dstSize, (height << 16) | width);
+../../incsrc/fxhal.h:214:30: note: in definition of macro ‘SET’
+  214 |         #define SET(d,s) d = s
+      |                              ^
+fxcmd.h:819:3: note: in expansion of macro ‘SET_FIFO’
+  819 |   SET_FIFO(*_regGroupFifoPtr++, (__val)); \
+      |   ^~~~~~~~
+gglide.c:1088:3: note: in expansion of macro ‘REG_GROUP_SET_WAX’
+ 1088 |   REG_GROUP_SET_WAX(gc->gRegs, dstSize, (height << 16) | width);
+      |   ^~~~~~~~~~~~~~~~~
+gglide.c:957:9: note: ‘width’ was declared here
+  957 |   FxU32 width, height;
+      |         ^~~~~
+gglide.c:1088:49: warning: ‘height’ may be used uninitialized [-Wmaybe-uninitialized]
+ 1088 |   REG_GROUP_SET_WAX(gc->gRegs, dstSize, (height << 16) | width);
+      |                                         ~~~~~~~~^~~~~~
+../../incsrc/fxhal.h:214:30: note: in definition of macro ‘SET’
+  214 |         #define SET(d,s) d = s
+      |                              ^
+fxcmd.h:819:3: note: in expansion of macro ‘SET_FIFO’
+  819 |   SET_FIFO(*_regGroupFifoPtr++, (__val)); \
+      |   ^~~~~~~~
+gglide.c:1088:3: note: in expansion of macro ‘REG_GROUP_SET_WAX’
+ 1088 |   REG_GROUP_SET_WAX(gc->gRegs, dstSize, (height << 16) | width);
+      |   ^~~~~~~~~~~~~~~~~
+gglide.c:957:16: note: ‘height’ was declared here
+  957 |   FxU32 width, height;
+      |                ^~~~~~
+gtex.c: In function ‘_grTexCalcBaseAddressTiled’:
+gtex.c:450:5: warning: variable ‘byteOffset’ set but not used [-Wunused-but-set-variable]
+  450 |     byteOffset, offsetX, offsetY;
+      |     ^~~~~~~~~~
+gtex.c: In function ‘grTexMipMapMode’:
+gtex.c:2517:10: warning: variable ‘tBig’ set but not used [-Wunused-but-set-variable]
+ 2517 |   FxBool tBig = FXFALSE;
+      |          ^~~~
+gthread.c:47:25: warning: ‘tlsIndex’ defined but not used [-Wunused-variable]
+   47 | static DWORD            tlsIndex;
+      |                         ^~~~~~~~
+winsurf.c: In function ‘_grCreateWindowSurface’:
+winsurf.c:182:9: warning: variable ‘bpp’ set but not used [-Wunused-but-set-variable]
+  182 |   FxI32 bpp = 16;
+      |         ^~~
+../../minihwc/minihwc.c: In function ‘displayMonitor’:
+../../minihwc/minihwc.c:1334:11: warning: variable ‘vendorID’ set but not used [-Wunused-but-set-variable]
+ 1334 |     FxI32 vendorID;
+      |           ^~~~~~~~
+../../minihwc/minihwc.c: In function ‘getRegPath’:
+../../minihwc/minihwc.c:1389:68: warning: pointer targets in passing argument 5 of ‘RegQueryValueExA’ differ in signedness [-Wpointer-sign]
+ 1389 |         if (RegQueryValueEx(hKey, "\\Device\\Video0", NULL, &type, strval, &szData) == ERROR_SUCCESS) {
+      |                                                                    ^~~~~~
+      |                                                                    |
+      |                                                                    char *
+In file included from /usr/share/mingw-w64/include/windows.h:76,
+                 from ../../minihwc/hwcext.h:142,
+                 from ../../minihwc/minihwc.c:746:
+/usr/share/mingw-w64/include/winreg.h:421:112: note: expected ‘LPBYTE’ {aka ‘unsigned char *’} but argument is of type ‘char *’
+  421 |   WINADVAPI LONG WINAPI RegQueryValueExA(HKEY hKey,LPCSTR lpValueName,LPDWORD lpReserved,LPDWORD lpType,LPBYTE lpData,LPDWORD lpcbData);
+      |                                                                                                         ~~~~~~~^~~~~~
+../../minihwc/minihwc.c: In function ‘hwcInitRegisters’:
+../../minihwc/minihwc.c:2232:27: warning: variable ‘sgramColor’ set but not used [-Wunused-but-set-variable]
+ 2232 |     sgramMode, sgramMask, sgramColor;
+      |                           ^~~~~~~~~~
+../../minihwc/minihwc.c:2232:16: warning: variable ‘sgramMask’ set but not used [-Wunused-but-set-variable]
+ 2232 |     sgramMode, sgramMask, sgramColor;
+      |                ^~~~~~~~~
+../../minihwc/minihwc.c:2232:5: warning: variable ‘sgramMode’ set but not used [-Wunused-but-set-variable]
+ 2232 |     sgramMode, sgramMask, sgramColor;
+      |     ^~~~~~~~~
+../../minihwc/minihwc.c:2231:20: warning: variable ‘memSpeedInMHz’ set but not used [-Wunused-but-set-variable]
+ 2231 |     grxSpeedInMHz, memSpeedInMHz,
+      |                    ^~~~~~~~~~~~~
+../../minihwc/minihwc.c:2231:5: warning: variable ‘grxSpeedInMHz’ set but not used [-Wunused-but-set-variable]
+ 2231 |     grxSpeedInMHz, memSpeedInMHz,
+      |     ^~~~~~~~~~~~~
+../../minihwc/minihwc.c: In function ‘hwcInitFifo’:
+../../minihwc/minihwc.c:2823:5: warning: variable ‘cagpRegs’ set but not used [-Wunused-but-set-variable]
+ 2823 |     cagpRegs;                   /* pointer to Cmd/AGP regs */
+      |     ^~~~~~~~
+../../minihwc/minihwc.c: In function ‘hwcInitVideo’:
+../../minihwc/minihwc.c:5392:7: warning: variable ‘retVal’ set but not used [-Wunused-but-set-variable]
+ 5392 |       retVal = FXFALSE;
+      |       ^~~~~~
+../../minihwc/minihwc.c:5550:7: warning: variable ‘strideInTiles’ set but not used [-Wunused-but-set-variable]
+ 5550 |       strideInTiles,
+      |       ^~~~~~~~~~~~~
+../../minihwc/minihwc.c:5545:7: warning: variable ‘aaMark’ set but not used [-Wunused-but-set-variable]
+ 5545 |       aaMark,
+      |       ^~~~~~
+../../minihwc/minihwc.c:5544:7: warning: variable ‘tileLinearMark’ set but not used [-Wunused-but-set-variable]
+ 5544 |       tileLinearMark,
+      |       ^~~~~~~~~~~~~~
+../../minihwc/minihwc.c: In function ‘hwcRestoreVideo’:
+../../minihwc/minihwc.c:6104:7: warning: this ‘else’ clause does not guard... [-Wmisleading-indentation]
+ 6104 |     } else
+      |       ^~~~
+../../minihwc/minihwc.c:6106:7: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘else’
+ 6106 |       CloseHandle(hDevice);
+      |       ^~~~~~~~~~~
+../../minihwc/minihwc.c:6122:7: warning: variable ‘retVal’ set but not used [-Wunused-but-set-variable]
+ 6122 |       retVal = FXFALSE;
+      |       ^~~~~~
+../../minihwc/minihwc.c: In function ‘hwcInitAGPFifo’:
+../../minihwc/minihwc.c:6913:5: warning: variable ‘cagpRegs’ set but not used [-Wunused-but-set-variable]
+ 6913 |     cagpRegs;                   /* pointer to Cmd/AGP regs */
+      |     ^~~~~~~~
+../../minihwc/minihwc.c: In function ‘hwcGetenv’:
+../../minihwc/minihwc.c:9597:47: warning: pointer targets in passing argument 5 of ‘RegQueryValueExA’ differ in signedness [-Wpointer-sign]
+ 9597 |     if (RegQueryValueEx(hKey, a, NULL, &type, strval, &szData) == ERROR_SUCCESS) {
+      |                                               ^~~~~~
+      |                                               |
+      |                                               char *
+/usr/share/mingw-w64/include/winreg.h:421:112: note: expected ‘LPBYTE’ {aka ‘unsigned char *’} but argument is of type ‘char *’
+  421 |   WINADVAPI LONG WINAPI RegQueryValueExA(HKEY hKey,LPCSTR lpValueName,LPDWORD lpReserved,LPDWORD lpType,LPBYTE lpData,LPDWORD lpcbData);
+      |                                                                                                         ~~~~~~~^~~~~~
+../../minihwc/minihwc.c:9609:47: warning: pointer targets in passing argument 5 of ‘RegQueryValueExA’ differ in signedness [-Wpointer-sign]
+ 9609 |     if (RegQueryValueEx(hKey, a, NULL, &type, strval, &szData) == ERROR_SUCCESS) {
+      |                                               ^~~~~~
+      |                                               |
+      |                                               char *
+/usr/share/mingw-w64/include/winreg.h:421:112: note: expected ‘LPBYTE’ {aka ‘unsigned char *’} but argument is of type ‘char *’
+  421 |   WINADVAPI LONG WINAPI RegQueryValueExA(HKEY hKey,LPCSTR lpValueName,LPDWORD lpReserved,LPDWORD lpType,LPBYTE lpData,LPDWORD lpcbData);
+      |                                                                                                         ~~~~~~~^~~~~~
+../../minihwc/minihwc.c: In function ‘hwcQueryContext’:
+../../minihwc/minihwc.c:9707:13: warning: variable ‘retExtVal’ set but not used [-Wunused-but-set-variable]
+ 9707 |       FxU32 retExtVal;
+      |             ^~~~~~~~~
+../../minihwc/minihwc.c: In function ‘hwcCalcSipValue’:
+../../minihwc/minihwc.c:10219:21: warning: variable ‘temp’ set but not used [-Wunused-but-set-variable]
+10219 |   FxU32 sipMonitor, temp;
+      |                     ^~~~
+../../minihwc/minihwc.c: At top level:
+../../minihwc/minihwc.c:1321:1: warning: ‘displayMonitor’ defined but not used [-Wunused-function]
+ 1321 | displayMonitor( HMONITOR handle, HDC dc, LPRECT rect, LPARAM param )
+      | ^~~~~~~~~~~~~~
+../../minihwc/minihwc.c: In function ‘hwcAAReadRegion16’:
+../../minihwc/minihwc.c:7643:7: warning: ‘hwcReadRegionFunc’ may be used uninitialized [-Wmaybe-uninitialized]
+ 7643 |       hwcReadRegionFunc(bInfo, bInfo->regInfo.rawLfbBase + bInfo->buffInfo.colBuffStart0[colBufNum],
+      |       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 7644 |                         src_x, src_y, src_width, src_height, bInfo->buffInfo.bufLfbStride, buffer,
+      |                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 7645 |                         renderMask, compareMask);
+      |                         ~~~~~~~~~~~~~~~~~~~~~~~~
+../../minihwc/minihwc.c:7533:10: note: ‘hwcReadRegionFunc’ was declared here
+ 7533 |   void (*hwcReadRegionFunc)(hwcBoardInfo *bInfo, FxU32 src, FxU32 src_x, FxU32 src_y, FxU32 src_width, FxU32 src_height, FxU32 strideInBytes, FxU16 *dst, FxU32 renderMask, FxU32 compareMask);
+      |          ^~~~~~~~~~~~~~~~~
+../../minihwc/win_mode.c: In function ‘checkResolutions’:
+../../minihwc/win_mode.c:583:11: warning: variable ‘hResult’ set but not used [-Wunused-but-set-variable]
+  583 |   HRESULT hResult;
+      |           ^~~~~~~
+  dual_abi: /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-copyplan/build/retro3dfx-glide/glide3x/h5/lib/glide3x.dll now exports grFoo@N + _grFoo@N
+
+== --h5-only: the two h5 variants (no h3/cvg/glide2x lane, no MesaFX) ==
+-rwxrwxr-x+ 1 voidsstr voidsstr 1115548 Dec 21 17:29 /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-copyplan/out/glide3x_h5.dll
+-rwxrwxr-x+ 1 voidsstr voidsstr 1175022 Dec 21 17:29 /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-copyplan/out/glide3x_h5_x86.dll
