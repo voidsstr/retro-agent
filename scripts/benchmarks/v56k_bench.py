@@ -1869,6 +1869,10 @@ def glide2_depth_refusal(api, depth):
 # handed LoadLibrary. Every UE1 Glide cell sets that log (Unreal1.g2on3_plan), deletes it before
 # the run and reads it back after the close (Unreal1.glide_load_check): a cell whose log is
 # missing, or names another Glide 3, fails on its row and is never filed under the candidate.
+# Loading is not drawing: g2on3 also writes one line per grSstWinOpen with the context the Glide
+# 3 handed back (00000000: no window). A game that never opened a Glide window, or whose last
+# open failed, did not run its timedemo through that Glide 3 - UE1 then falls back to its
+# software renderer and still prints an average - so that cell is not verified either.
 G2ON3_LOG_NAME = "V56KG2ON3.LOG"   # in the title's System\ (always there): one log per cell
 G2ON3_OVER_RE = re.compile(r"(?m)^g2on3 (\S+) over (.+?)[ \t\r]*$")            # g3_load
 G2ON3_NOT_FOUND_RE = re.compile(r"(?m)^glide3x\.dll NOT FOUND[^\r\n]*")        # g3_open found none
@@ -1876,6 +1880,14 @@ G2ON3_MISSING_RE = re.compile(                                                 #
     r"(?m)^(.+?): (\d+) Glide 3 entry point\(s\) missing - refusing to run on it")
 G2ON3_REFUSED_RE = re.compile(r"(?m)^REFUSED (.+?) \(refusal #\d+\)")          # g2_unsupported
 G2ON3_PER_CALL_RE = re.compile(r"(?m)^.*(?:LOD/aspect out of range|ITRGB_DELTA0 drawn as iterated RGB)")
+G2ON3_OPEN_RE = re.compile(r"(?m)^grSstWinOpen\([^\r\n]*\) -> ctx ([0-9A-Fa-f]+)[ \t\r]*$")  # grSstWinOpen
+# The names g2on3 reads, as a cell's --env may set them. Both are used by path on the box:
+# prepare() deletes the log, the check reads the log and hashes the Glide 3 after the run.
+# The Glide 3 must end in .dll: LoadLibrary adds .dll to a name with no extension, so any other
+# value is a file the check would hash while g2on3 loaded another. The log needs an extension
+# (a name without one is most often a folder).
+G2ON3_ENV_NAMES = ("FX_G2ON3_LOG", "FX_G2ON3_GLIDE3")
+_G2ON3_PATH_BAD = frozenset('*?"%^&|<>()')     # a wildcard, or a character cmd acts on
 # The game's own log names the Glide 2 it bound: "Found Glide: 2.60.00.0415 g2on3 0.1 (glide3
 # 3.10.00.40404)" is g2on3; "Found Glide: 2.70 1.00.01.0106GXP" is AmigaMerlin's glide2x, which
 # the H8 A/B arm stages beside the exe (perf_1220/ue1_timedemo/stage_glide2.py) - a game that
@@ -1893,6 +1905,53 @@ def _winpath_absolute(path):
     return bool(re.match(r"^(?:[A-Za-z]:\\|\\\\)", str(path or "").strip().replace("/", "\\")))
 
 
+def cmd_env_value(env, name):
+    """(spellings, value) of `name` in a launch batch's environment. cmd's names are
+    case-insensitive - `set fx_g2on3_log=...` sets FX_G2ON3_LOG - and the batch writes the
+    cell's names in order, so the LAST spelling's value is the one the game gets. spellings: the
+    keys that spell `name` ([] and None when nothing sets it)."""
+    keys = [k for k in (env or {}) if str(k).upper() == name.upper()]
+    return keys, (env[keys[-1]] if keys else None)
+
+
+def g2on3_value_problem(name, value):
+    """Why `value` cannot be a cell's `name` (FX_G2ON3_LOG / FX_G2ON3_GLIDE3), or None when it
+    can. A blank value can: `set NAME=` unsets the name. Anything else must name one file by an
+    absolute path on a drive, because the bench uses it on the box: prepare() deletes the log
+    with cmd's del, which under /q takes every file of a folder - or every match of a wildcard -
+    without asking; the check reads the log and hashes the Glide 3 after the run, through the
+    agent, which would resolve a relative path against its own folder while g2on3 resolves it
+    against the game's System\\ (the batch cds there)."""
+    v = str(value)
+    if v == "":
+        return None
+    if v != v.strip():
+        return "has white space at an end"
+    if "/" in v:
+        return "uses / - write the path with backslashes"
+    bad = sorted(set(v) & _G2ON3_PATH_BAD)
+    if bad:
+        return f"holds {' '.join(bad)} - a wildcard, or a character cmd acts on"
+    if not re.match(r"[A-Za-z]:\\", v):
+        return "is not an absolute path on a drive (X:\\...)"
+    if v.endswith("\\"):
+        return "ends in \\ - that names a folder, not a file"
+    if "\\\\" in v:
+        return "has an empty folder name (\\\\)"
+    if name.upper() == "FX_G2ON3_GLIDE3":
+        if not v.casefold().endswith(".dll"):
+            return "does not end in .dll"
+    elif not re.search(r"\.[A-Za-z0-9]{1,8}$", v.rsplit("\\", 1)[-1]):
+        return "has no file extension (.log) - a name without one is most often a folder"
+    return None
+
+
+def glide2_banner(raw):
+    """The last "Found Glide:" text of a game log (the Glide 2 the game bound), None if none."""
+    found = [b.strip() for b in GLIDE2_BANNER_RE.findall(raw or "")]
+    return found[-1] if found and found[-1] else None
+
+
 def g2on3_verdict(log_text, expected, banner=None, ours=False):
     """What one UE1 Glide cell's g2on3 log says about the Glide 3 the cell ran on.
 
@@ -1901,15 +1960,20 @@ def g2on3_verdict(log_text, expected, banner=None, ours=False):
     banner: the game log's last "Found Glide:" text, None when it printed none. ours: a "+ours"
     cell, whose candidate is reachable only through g2on3.
 
-    -> {"status", "expected", "loaded", "version", "over", "refused", "per_call", "banner", "why"}
-    status: "ok" (it ran on `expected`); "driver-mismatch" (it did not: another file, or none);
-    "driver-unverified" (nothing shows which Glide 3 ran); "not-g2on3" (a plain cell whose game
-    bound another glide2x - nothing of g2on3's to judge; the row only says so). REFUSED and
-    per-call lines are listed, and fail nothing by themselves."""
+    -> {"status", "expected", "loaded", "version", "over", "opens", "ctx", "refused", "per_call",
+        "banner", "why"}
+    status: "ok" (it ran on `expected` and its last grSstWinOpen got a context); "driver-mismatch"
+    (it did not: another file, or none); "driver-unverified" (nothing shows which Glide 3 ran, or
+    that a Glide window was ever open on it); "not-g2on3" (a plain cell whose game bound another
+    glide2x - nothing of g2on3's to judge; the row only says so). opens: how many grSstWinOpen
+    lines; ctx: the last one's context (hex). REFUSED and per-call lines are listed, and fail
+    nothing by themselves."""
     text = log_text or ""
     over = [(v, p.strip()) for v, p in G2ON3_OVER_RE.findall(text)]
+    opens = G2ON3_OPEN_RE.findall(text)
     out = {"status": "ok", "expected": expected, "loaded": over[-1][1] if over else None,
            "version": over[-1][0] if over else None, "over": [p for _, p in over],
+           "opens": len(opens), "ctx": opens[-1].lower() if opens else None,
            "refused": [m.strip() for m in G2ON3_REFUSED_RE.findall(text)],
            "per_call": len(G2ON3_PER_CALL_RE.findall(text)), "banner": banner, "why": ""}
 
@@ -1945,6 +2009,15 @@ def g2on3_verdict(log_text, expected, banner=None, ours=False):
     wrong = [p for p in out["over"] if _winpath_key(p) != _winpath_key(expected)]
     if wrong:
         return done("driver-mismatch", f"g2on3 ran over {wrong[-1]}, not {expected}")
+    # loaded is not drawing: the game must have opened its Glide window on it
+    if not opens:
+        return done("driver-unverified",
+                    f"g2on3 loaded {out['loaded']}, but the game never opened a Glide window through "
+                    f"it (no grSstWinOpen in the log) - the run did not draw on that Glide 3")
+    if int(opens[-1], 16) == 0:
+        return done("driver-unverified",
+                    f"the game's last grSstWinOpen on {out['loaded']} failed (ctx {opens[-1]}) - the run "
+                    f"did not draw on that Glide 3")
     return out
 
 
@@ -2092,25 +2165,47 @@ class Unreal1:
         A GlideDrv cell gets FX_G2ON3_LOG = this title's per-cell log and, on "+ours",
         FX_G2ON3_GLIDE3 = the staged file - each only where the cell's --env does not set it: an
         explicit value wins, and a blank one is `set NAME=`, which UNSETS the name (g2on3 then
-        takes its own default, system32). The plan says where the log is and which Glide 3
-        g2on3 must name. The OpenGL and D3D lanes have no g2on3 in their path: (env, None)."""
+        takes its own default, system32). The --env names are matched as cmd matches them, case
+        and all: `fx_g2on3_log` is FX_G2ON3_LOG (cmd_env_value). The plan says where the log is
+        and which Glide 3 g2on3 must name. The OpenGL and D3D lanes have no g2on3 in their
+        path: (env, None)."""
         if self.api != "glide":
             return env, None
         env = dict(env or {})
         add = {}
-        if "FX_G2ON3_LOG" not in env:
+        log_keys, log_env = cmd_env_value(env, "FX_G2ON3_LOG")
+        g3_keys, g3 = cmd_env_value(env, "FX_G2ON3_GLIDE3")
+        if not log_keys:
             add["FX_G2ON3_LOG"] = self.g2on3_log
-        g3 = env.get("FX_G2ON3_GLIDE3")
         if g3:
             expected = g3
-        elif g3 is None and self.local_glide:
+        elif not g3_keys and self.local_glide:
             add["FX_G2ON3_GLIDE3"] = expected = title_driver_paths(self)[1]
         else:
             expected = VERSION_FILES["glide3x"]
-        plan = {"log": env.get("FX_G2ON3_LOG", self.g2on3_log), "expected": expected,
-                "log_from_env": "FX_G2ON3_LOG" in env,
-                "glide3_from_env": "FX_G2ON3_GLIDE3" in env, "glide3_env": g3}
+        plan = {"log": log_env if log_keys else self.g2on3_log, "expected": expected,
+                "log_from_env": bool(log_keys),
+                "glide3_from_env": bool(g3_keys), "glide3_env": g3}
         return {**add, **env}, plan
+
+    def g2on3_env_problems(self, env):
+        """Why this cell's own FX_G2ON3_LOG / FX_G2ON3_GLIDE3 cannot be used ([] when they can):
+        a value g2on3_value_problem refuses, or a name spelled twice. Always [] off the GlideDrv
+        lane, where no g2on3 reads them and they pass through untouched. Asked by main() before
+        anything reaches the box, and by prepare() before it deletes anything."""
+        if self.api != "glide":
+            return []
+        out = []
+        for name in G2ON3_ENV_NAMES:
+            keys, _ = cmd_env_value(env, name)
+            if len(keys) > 1:
+                out.append(f"{name} is set {len(keys)} times ({', '.join(keys)}) - cmd's names are "
+                           f"case-insensitive, so the cell must say it once")
+            for k in keys:
+                why = g2on3_value_problem(name, env[k])
+                if why:
+                    out.append(f"--env {k}={env[k]} {why}")
+        return out
 
     def g2on3_env(self, env):
         """The launch batch's environment: the cell's, plus g2on3's (g2on3_plan)."""
@@ -2130,16 +2225,29 @@ class Unreal1:
     async def _g2on3_ready(self, box, env):
         """Before the launch (never inside the timed run): this cell's g2on3 plan, and its log
         deleted and PROVEN gone - g2on3 appends, so a leftover would read as this cell's lines.
-        Raises, and the cell is not run, when the log is still there or the agent cannot say.
+        Raises, and the cell is not run, when the cell's own FX_G2ON3_* values cannot be used
+        (g2on3_env_problems - asked before this step's first box call, so nothing is deleted;
+        main() refuses the same values before the bench touches the box at all), when the log
+        path is a FOLDER on the box (cmd's `del /q <folder>` empties it: the del is guarded, and
+        nothing is deleted), when the log is still there, or when the agent cannot say.
         A blank FX_G2ON3_LOG in the cell's --env (unset: no log) is left to the check after the
         run, which fails the cell as unverified. The OpenGL and D3D lanes: no plan, no box call."""
+        probs = self.g2on3_env_problems(env)
+        if probs:
+            self._g2on3 = None
+            raise RetroProtocolError("g2on3: " + "; ".join(probs) + " - not run, nothing deleted")
         self._g2on3 = plan = self.g2on3_plan(env)[1]
         if plan is None or not plan["log"]:
             return
-        await box.exec_(f'cmd /c del /f /q "{plan["log"]}"')
-        if await _IdTech3Bench._exists(box, plan["log"]):
+        log_ = plan["log"]
+        out = await box.exec_(f'cmd /c if exist "{log_}\\*" (echo V56K-G2ON3-LOG-IS-A-FOLDER) '
+                              f'else (del /f /q "{log_}")')
+        if "V56K-G2ON3-LOG-IS-A-FOLDER" in (out or ""):
             raise RetroProtocolError(
-                f"{plan['log']} is still there after del: g2on3 appends to it, so this cell's "
+                f"FX_G2ON3_LOG {log_} is a folder on the box, not a file - nothing deleted, not run")
+        if await _IdTech3Bench._exists(box, log_):
+            raise RetroProtocolError(
+                f"{log_} is still there after del: g2on3 appends to it, so this cell's "
                 f"lines could not be told from an earlier run's - not run")
 
     async def glide_load_check(self, box, outdir, stem, raw, claimed_md5="", reachable=True):
@@ -2152,8 +2260,7 @@ class Unreal1:
         plan = getattr(self, "_g2on3", None)
         if self.api != "glide" or plan is None:
             return None
-        found = [b.strip() for b in GLIDE2_BANNER_RE.findall(raw or "")]
-        banner = found[-1] if found and found[-1] else None
+        banner = glide2_banner(raw)
         g, why, saved = None, None, None
         if not plan["log"]:
             why = "FX_G2ON3_LOG is blank in this cell's --env (unset), so g2on3 wrote no log"
@@ -4013,6 +4120,29 @@ TITLES = {
         r"C:\Games\SeriousSamSecondEncounter", api=api),
 }
 
+# The titles whose factory builds an Unreal1 - the only ones that run g2on3 (on their Glide
+# lane). main() builds just these to check a cell's FX_G2ON3_* values before amain touches the
+# box: their constructors only set attributes. tests pin this list against TITLES.
+UE1_TIDS = ("ut", "ut99", "unrealgold", "deusex")
+
+
+def ue1_g2on3_env_problems(specs, env):
+    """main()'s check: for each (tid, api) spec of a UE1 title, why the cell's --env cannot run
+    on its Glide lane (Unreal1.g2on3_env_problems), as one message per title. A spec that cannot
+    be built is left to amain, which reports it as it always has; other titles are not looked at."""
+    out = []
+    for tid, api in specs:
+        if tid not in UE1_TIDS:
+            continue
+        try:
+            t = TITLES[tid](api) if api else TITLES[tid]()
+        except Exception:       # noqa: BLE001 - amain says what is wrong with the spec
+            continue
+        probs = t.g2on3_env_problems(env) if isinstance(t, Unreal1) else []
+        if probs:
+            out.append(f"{t.tid}: " + "; ".join(probs))
+    return out
+
 
 # --------------------------------------------------------------------------- #
 # one run
@@ -4164,22 +4294,69 @@ async def quiesce(box):
         pass
 
 
+def _g2on3_set_aside(outdir, stem):
+    """Before a cell's check: an earlier attempt's <stem>-g2on3.txt is moved into diag/ (as
+    <stem>-g2on3-earlier-<HHMMSS>.txt), so the name only ever holds THIS attempt's log - a check
+    that reads nothing (the game could not be closed, the log could not be read) must not leave
+    the last attempt's lines under this cell's name. Never raises: the row matters more.
+    -> None when there was nothing to move, else (old, new): new is where the earlier log is now
+    (None: it had to be deleted; old: it could be neither moved nor deleted)."""
+    old = Path(outdir) / f"{stem}-g2on3.txt"
+    if not old.exists():
+        return None
+    diag = Path(outdir) / "diag"
+    try:
+        diag.mkdir(parents=True, exist_ok=True)
+        base = f"{stem}-g2on3-earlier-{time.strftime('%H%M%S')}"
+        dest, n = diag / f"{base}.txt", 1
+        while dest.exists():
+            n += 1
+            dest = diag / f"{base}-{n}.txt"
+        old.rename(dest)
+        log(f"    (an earlier attempt's g2on3 log for this cell is kept as diag/{dest.name})")
+        return old, dest
+    except OSError as e:
+        try:
+            old.unlink()
+            log(f"    (an earlier attempt's g2on3 log for this cell could not be kept ({e}) - deleted)")
+            return old, None
+        except OSError as e2:
+            log(f"    !!! {old} is an earlier attempt's g2on3 log and could be neither moved nor "
+                f"deleted ({e2}) - it is NOT this cell's")
+            return old, old
+
+
 async def g2on3_after_cell(box, title, args, stem, raw, claimed_md5, reachable, versions=None):
     """run_one's after-the-close step for a title with a glide_load_check (the UE1 titles): the
     verdict on the Glide 3 the cell ran on, said in the run log and kept in versions.json under
     "g2on3" -> <cell stem> (a list: a retried cell keeps both attempts). A check that raises is a
-    verdict too (driver-unverified), never a lost row. None: nothing to check (not a GlideDrv
-    cell)."""
+    verdict too (driver-unverified - or not-g2on3 when the game log says it bound another
+    glide2x, as glide_load_check would judge it), never a lost row. None: nothing to check (not
+    a GlideDrv cell)."""
     check = getattr(title, "glide_load_check", None)
     if check is None:
         return None
+    if getattr(title, "_g2on3", None) is not None:
+        moved = _g2on3_set_aside(args.outdir, stem)
+        if moved and moved[1] != moved[0] and versions is not None:
+            # an earlier attempt's entry names its saved log by path: follow it to diag/
+            for earlier in versions.get("g2on3", {}).get(stem, []):
+                if earlier.get("log_saved") == str(moved[0]):
+                    earlier["log_saved"] = str(moved[1]) if moved[1] else None
     try:
         g = await check(box, args.outdir, stem, raw, claimed_md5, reachable=reachable)
     except Exception as e:      # noqa: BLE001 - the cell's row must survive its own check
+        # judged as glide_load_check judges a log it could not read: the game log's banner
+        # still decides whether g2on3 was in the path at all (a plain cell whose game bound
+        # another glide2x is "not-g2on3", a note); anything else is unverified
         plan = getattr(title, "_g2on3", None) or {}
-        g = g2on3_verdict(None, plan.get("expected", "?"))
-        g.update(status="driver-unverified",
-                 why=f"g2on3's log could not be checked ({type(e).__name__}: {e})")
+        g = g2on3_verdict(None, plan.get("expected", "?"), glide2_banner(raw),
+                          getattr(title, "local_glide", False))
+        failed = f"g2on3's log could not be checked ({type(e).__name__}: {e})"
+        if g["status"] == "not-g2on3":
+            g["extra"] = [f"(and {failed})"]
+        else:
+            g.update(status="driver-unverified", why=failed)
     if g is None:
         return None
     log(g2on3_line(g))
@@ -4189,8 +4366,8 @@ async def g2on3_after_cell(box, title, args, stem, raw, claimed_md5, reachable, 
     if versions is not None:
         versions.setdefault("g2on3", {}).setdefault(stem, []).append(
             {k: g.get(k) for k in ("status", "why", "expected", "loaded", "version", "md5", "size",
-                                   "over", "refused", "per_call", "banner", "log", "log_saved",
-                                   "log_from_env", "glide3_from_env", "extra")})
+                                   "over", "opens", "ctx", "refused", "per_call", "banner", "log",
+                                   "log_saved", "log_from_env", "glide3_from_env", "extra")})
         try:
             (args.outdir / "versions.json").write_text(json.dumps(versions, indent=2))
         except OSError as e:
@@ -5249,6 +5426,15 @@ def main():
     for c in args.configs:
         if c not in AA_CONFIGS:
             ap.error(f"config {c} is not one of {sorted(AA_CONFIGS)}")
+    # Both refused HERE, before the box is touched: amain quiesces the box before it reads --env
+    # (a KEY with no '=' used to crash it there), and a UE1 Glide cell's FX_G2ON3_LOG is deleted
+    # on the box by prepare() - a folder, a wildcard or a relative path must never get that far.
+    bad_env = [e for e in args.env if "=" not in e]
+    if bad_env:
+        ap.error(f"--env takes KEY=VAL, got {bad_env}")
+    g2on3_probs = ue1_g2on3_env_problems(args.titles, dict(e.split("=", 1) for e in args.env))
+    if g2on3_probs:
+        ap.error(" | ".join(g2on3_probs))
     args.outdir = Path(args.outdir) if args.outdir else \
         Path(__file__).resolve().parent / "results" / f"v56k_{args.host}"
 

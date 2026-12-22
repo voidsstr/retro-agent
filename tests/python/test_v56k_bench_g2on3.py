@@ -16,6 +16,10 @@ The fix, and what these tests hold it to:
   ("g2on3 <ver> over <path>") and the file it names is hashed on the box;
 - a cell whose log is missing, or names another Glide 3, FAILS (driver-mismatch /
   driver-unverified) and the row carries the md5 of what really ran;
+- loading is not drawing: a log with no successful grSstWinOpen on that Glide 3 is unverified;
+- a cell's own FX_G2ON3_LOG / FX_G2ON3_GLIDE3 must name one file by an absolute drive path
+  (main() refuses anything else before the box is touched, prepare() again before its del), the
+  del never empties a folder, and the names are matched as cmd matches them (case-insensitive);
 - the OpenGL/D3D UE1 lanes and every non-UE1 title are untouched.
 
 The g2on3 log lines below are the shapes g2on3.c writes (g3_load / g2_unsupported); the first
@@ -37,11 +41,16 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 SYS32_G3 = r"C:\WINDOWS\system32\glide3x.dll"
 
-# perf_1219/library_b3/h5_ugold/g2on3.log (.124, 2026-12-19), byte for byte
+# perf_1219/library_b3/h5_ugold/g2on3.log (.124, 2026-12-19), byte for byte (test_the_real_log_...)
+REAL_LOG_FILE = REPO / "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/library_b3/h5_ugold/g2on3.log"
 REAL_SYS32_LOG = ("g2on3 0.1 over C:\\WINDOWS\\system32\\glide3x.dll\r\n"
                   "grSstWinOpen(hwnd 000d00d6, res 12, ref 7, cf 1, org 0, 3+1) -> ctx 6e4b3574\r\n"
                   "grSstWinClose ctx 6e4b3574\r\n"
-                  "grSstWinOpen(hwnd 000d00d6, res 8, ref 7, cf 1, org 0, 3+1) -> ctx 6e4b3574\r\n")
+                  "grSstWinOpen(hwnd 000d00d6, res 8, ref 7, cf 1, org 0, 2+1) -> ctx 6e4b3574\r\n")
+# g2on3 writes this after EVERY grSstWinOpen once a Glide 3 is loaded (g2on3.c grSstWinOpen):
+# the context the Glide 3 handed back, 00000000 when the window did not open
+OPEN = "grSstWinOpen(hwnd 000d00d6, res 8, ref 7, cf 1, org 0, 2+1) -> ctx 6e4b3574\r\n"
+OPEN_FAILED = "grSstWinOpen(hwnd 000d00d6, res 8, ref 7, cf 1, org 0, 2+1) -> ctx 00000000\r\n"
 G2ON3_BANNER = "Init: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404)\r\n"
 AM_BANNER = "Init: Found Glide: 2.70 1.00.01.0106GXP\r\n"
 
@@ -65,8 +74,9 @@ def bench():
 UE1_KEYS = ("ut", "ut99", "unrealgold", "deusex")    # Unreal1, UT99Bench, UnrealGoldFlyby, DeusExIntro
 
 
-def _over(path, ver="0.1"):
-    return f"g2on3 {ver} over {path}\r\n"
+def _over(path, ver="0.1", opened=True):
+    """g2on3's load line, and (opened) the window the game then opened on that Glide 3."""
+    return f"g2on3 {ver} over {path}\r\n" + (OPEN if opened else "")
 
 
 def _sets(bat, name):
@@ -77,13 +87,15 @@ class _G2Box:
     """An agent over an in-memory file table, enough for prepare(), the g2on3 check and
     run_one: every call recorded in order. `undeletable` paths survive `del`; `unreadable` ones
     are there but DOWNLOAD fails (Box.download answers None, as for a missing file); `unclear`
-    ones make the existence probe answer nonsense. `on_launch` is the game: it runs at LAUNCH and
-    may write the game log and g2on3's log."""
+    ones make the existence probe answer nonsense; `folders` are directories: `if exist
+    "<folder>\\*"` is true for them, and a `del /f /q "<folder>"` takes every file in them, as
+    cmd's does. `on_launch` is the game: it runs at LAUNCH and may write the game log and g2on3's
+    log."""
 
     def __init__(self, files=None):
         self.files = dict(files or {})
         self.calls = []
-        self.undeletable, self.unreadable, self.unclear = set(), set(), set()
+        self.undeletable, self.unreadable, self.unclear, self.folders = set(), set(), set(), set()
         self.on_launch = None
         self.aa = ""
         self.ip = "10.0.0.9"
@@ -103,16 +115,23 @@ class _G2Box:
             p = m.group(1)
             if p in self.unclear:
                 return "The network path was not found.\r\n"
-            there = p in self.files or p in self.unreadable
+            there = p in self.files or p in self.unreadable or p in self.folders
             return "V56K-CFG-PRESENT\r\n" if there else "V56K-CFG-ABSENT\r\n"
         m = re.search(r'if exist "([^"]+)" \(for %I', cmd)         # file_identity's size probe
         if m:
             d = self.files.get(m.group(1))
             return f"{len(d)}\r\n" if d is not None else "-\r\n"
+        m = re.search(r'if exist "([^"]+)\\\*" \(echo (V56K-[A-Z0-9-]+)\) else ', cmd)
+        if m and m.group(1) in self.folders:
+            return m.group(2) + "\r\n"                   # cmd runs only the echo
         m = re.search(r'del /f /q "([^"]+)"', cmd)
         if m:
-            if m.group(1) not in self.undeletable:
-                self.files.pop(m.group(1), None)
+            p = m.group(1)
+            if p in self.folders:                        # cmd's del /q on a folder: every file in it
+                for f in [f for f in self.files if f.startswith(p + "\\")]:
+                    del self.files[f]
+            elif p not in self.undeletable:
+                self.files.pop(p, None)
             return ""
         return ""
 
@@ -241,6 +260,9 @@ def test_prepare_deletes_g2on3s_log_and_refuses_a_cell_whose_log_survives(bench,
             asyncio.run(t.prepare(box, 1024, 768, 16, {}))
             assert log not in box.files, (key, api)
             dels = [i for i, c in enumerate(box.calls) if c[0] == "exec" and f'del /f /q "{log}"' in c[1]]
+            # one command: the del runs only when the name is not a folder
+            assert [box.calls[i][1] for i in dels] == [
+                f'cmd /c if exist "{log}\\*" (echo V56K-G2ON3-LOG-IS-A-FOLDER) else (del /f /q "{log}")'], (key, api)
             probes = [i for i, c in enumerate(box.calls) if c[0] == "exec" and "V56K-CFG-PRESENT" in c[1]
                       and log in c[1]]
             assert dels and probes and dels[0] < probes[0], (key, api)
@@ -462,8 +484,11 @@ def test_glide_load_check_reads_the_log_back_and_hashes_what_g2on3_loaded(bench,
     g = asyncio.run(t.glide_load_check(box, tmp_path, "s8", G2ON3_BANNER, "f" * 32))
     assert g["status"] == "ok" and g["md5"] == md5 and "later reading" in g["extra"][0]
     # a relative FX_G2ON3_GLIDE3: g2on3 names exactly that, but LoadLibrary searched for it -
-    # which file it found is not known
-    asyncio.run(t.prepare(box, 1024, 768, 16, {"FX_G2ON3_GLIDE3": "glide3x.dll"}))
+    # which file it found is not known. main() and prepare() refuse such a value
+    # (test_main_refuses_...); the check still judges it should one ever reach a box.
+    with pytest.raises(bench.RetroProtocolError, match="not an absolute path"):
+        asyncio.run(t.prepare(box, 1024, 768, 16, {"FX_G2ON3_GLIDE3": "glide3x.dll"}))
+    t._g2on3 = t.g2on3_plan({"FX_G2ON3_GLIDE3": "glide3x.dll"})[1]
     box.files[log] = _over("glide3x.dll").encode()
     g = asyncio.run(t.glide_load_check(box, tmp_path, "s7", G2ON3_BANNER, md5))
     assert g["status"] == "driver-unverified" and "relative" in g["why"]
@@ -686,3 +711,379 @@ def test_the_title_claim_says_how_g2on3_chooses_and_the_false_comment_is_gone(be
     src = inspect.getsource(bench.Unreal1.__init__)
     assert "whose glide3x.dll import resolves from the exe's folder first - so this one file" not in src
     assert "FX_G2ON3_GLIDE3" in src and "never from" in src
+
+
+# --------------------------------------------------------------------------- #
+# 7. loading is not drawing: the game must have opened its Glide window on it
+# --------------------------------------------------------------------------- #
+
+def test_the_real_log_fixture_is_the_evidence_file_byte_for_byte(bench):
+    """The fixture claims to be .124's real log; this holds it to that (it was not: its second
+    open read 3+1). Both real g2on3 logs on record judge ok, with their windows counted."""
+    if not REAL_LOG_FILE.is_file():
+        pytest.skip(f"{REAL_LOG_FILE} is not in this checkout - the fixture was NOT checked against it")
+    assert REAL_LOG_FILE.read_bytes() == REAL_SYS32_LOG.encode()
+    g = bench.g2on3_verdict(REAL_LOG_FILE.read_bytes().decode("latin-1"), SYS32_G3)
+    assert g["status"] == "ok" and g["opens"] == 2 and g["ctx"] == "6e4b3574", g
+    carma = REAL_LOG_FILE.parent.parent / "h5_carma2" / "g2on3.log"
+    g = bench.g2on3_verdict(carma.read_bytes().decode("latin-1"), SYS32_G3)
+    assert g["status"] == "ok" and g["opens"] == 1 and g["ctx"] == "6e4b3574", g
+
+
+def test_a_glide_3_that_was_loaded_but_never_drawn_on_is_not_verified(bench):
+    """g2on3 writes "over" when it LOADS a Glide 3 and one grSstWinOpen line per window, with the
+    context (00000000: the window did not open). No window, or a last open that failed, means
+    the timedemo did not draw through that Glide 3 (UE1 falls back to software and still prints
+    an average) - unverified, never ok. A failed open followed by a good one is fine."""
+    v = bench.g2on3_verdict
+    staged = r"C:\Games\UnrealTournament436\System\glide3x.dll"
+    none = v(_over(staged, opened=False), staged)
+    assert none["status"] == "driver-unverified" and "never opened a Glide window" in none["why"]
+    assert none["opens"] == 0 and none["ctx"] is None and none["loaded"] == staged
+    failed = v(_over(staged, opened=False) + OPEN_FAILED, staged)
+    assert failed["status"] == "driver-unverified" and "failed (ctx 00000000)" in failed["why"]
+    assert failed["opens"] == 1 and failed["ctx"] == "00000000"
+    # the LAST open decides: good then failed is unverified, failed then good is ok
+    assert v(_over(staged) + OPEN_FAILED, staged)["status"] == "driver-unverified"
+    ok = v(_over(staged, opened=False) + OPEN_FAILED + OPEN, staged)
+    assert ok["status"] == "ok" and ok["opens"] == 2 and ok["ctx"] == "6e4b3574"
+    # g2on3's own words for a re-open, and a close, are not opens
+    assert v(_over(staged, opened=False) + "grSstWinOpen while open - closing the old context first\r\n"
+             "grSstWinClose ctx 6e4b3574\r\n", staged)["status"] == "driver-unverified"
+    # the wrong Glide 3 is still a mismatch, window or not
+    assert v(_over(SYS32_G3, opened=False), staged)["status"] == "driver-mismatch"
+    assert bench.g2on3_line(none).startswith("    !!! GLIDE 3 NOT VERIFIED (g2on3)")
+
+
+def test_every_over_line_and_every_failure_line_counts_wherever_it_sits(bench):
+    """Two processes appending, or a load and a failure, in one log: the wrong file FIRST and
+    the right one last is still a mismatch; a NOT FOUND beside an over line is a mismatch."""
+    v = bench.g2on3_verdict
+    staged = r"C:\Games\UnrealGold\System\glide3x.dll"
+    first = v(_over(SYS32_G3) + _over(staged), staged)
+    assert first["status"] == "driver-mismatch" and SYS32_G3 in first["why"], first
+    nf = v(_over(staged) + "glide3x.dll NOT FOUND (beside glide2x.dll, system dir, FX_G2ON3_GLIDE3) "
+           "- every call fails\r\n", staged)
+    assert nf["status"] == "driver-mismatch" and "NOT FOUND" in nf["why"], nf
+
+
+def test_the_window_count_reaches_versions_json(bench, tmp_path, monkeypatch, capsys):
+    """versions.json keeps how many windows g2on3 opened and the last context, beside the path."""
+    monkeypatch.setattr(bench, "_stage_local_glide", _no_stage)
+    t = bench.TITLES["ut99"]("glide")
+    box = _G2Box({**_ini_files(t), SYS32_G3: b"sys"})
+    asyncio.run(t.prepare(box, 1024, 768, 16, {}))
+    box.files[t._g2on3["log"]] = REAL_SYS32_LOG.encode()
+    versions = {}
+    g = asyncio.run(bench.g2on3_after_cell(box, t, SimpleNamespace(outdir=tmp_path), "st", G2ON3_BANNER,
+                                           "", True, versions))
+    rec = versions["g2on3"]["st"][-1]
+    assert g["status"] == "ok" and rec["opens"] == 2 and rec["ctx"] == "6e4b3574", rec
+    assert json.loads((tmp_path / "versions.json").read_text())["g2on3"]["st"][-1]["opens"] == 2
+    capsys.readouterr()
+
+
+# --------------------------------------------------------------------------- #
+# 8. what a cell's own --env may name: one file, by an absolute drive path
+# --------------------------------------------------------------------------- #
+
+GOOD_LOGS = ("", r"C:\vcr\g2on3_ue1gate_ug_a1.log", r"C:\RETRO_AGENT\cr\g2on3_fs_ut_fs.log",
+             r"C:\Games\UnrealTournament436\System\V56KG2ON3.LOG", r"D:\some dir\g2on3.txt")
+GOOD_G3S = ("", r"C:\Games\UnrealTournament436\System\glide3x.dll", r"C:\Games\UnrealGold\System\glide3x.dll",
+            r"C:\Games\DeusEx\System\glide3x.dll", r"C:\WINDOWS\system32\glide3x.dll", r"C:\vcr\g3cand\GLIDE3X.DLL")
+BAD_LOGS = {
+    r"C:\vcr": "extension",                       # a folder, most likely: del /q would empty it
+    "C:\\vcr\\": "ends in",
+    r"C:\vcr\*.log": "wildcard",
+    r"C:\vcr\g2on3_?.log": "wildcard",
+    "g2on3.log": "absolute",                      # the agent and g2on3 resolve it differently
+    r"System\g2on3.log": "absolute",
+    r"\vcr\g2on3.log": "absolute",
+    r"C:g2on3.log": "absolute",
+    r"\\server\share\g2on3.log": "absolute",
+    " C:\\vcr\\g2on3.log": "white space",
+    "C:\\vcr\\g2on3.log ": "white space",
+    "C:/vcr/g2on3.log": "backslashes",
+    r"C:\vcr\a&b.log": "cmd acts on",
+    'C:\\vcr\\a"b.log': "cmd acts on",
+    r"C:\%TEMP%\g2on3.log": "cmd acts on",
+    r"C:\vcr\a^b.log": "cmd acts on",
+    r"C:\vcr (old)\g2on3.log": "cmd acts on",
+    r"C:\vcr\\g2on3.log": "empty folder",
+}
+BAD_G3S = {r"C:\vcr\glide3x": ".dll", r"C:\vcr\glide3x.dl_": ".dll", "glide3x.dll": "absolute",
+           r"C:\vcr\*.dll": "wildcard", "C:\\vcr\\": "ends in"}
+
+
+def test_g2on3_value_problem_takes_one_file_by_an_absolute_drive_path(bench):
+    """Every value the queued cells use is taken (perf_1221/perf_1222: blank, the three staged
+    System\\glide3x.dll, C:\\vcr\\g2on3_<step>_<cell>.log, C:\\RETRO_AGENT\\cr\\g2on3_fs_<cell>.log);
+    a folder, a wildcard, a relative path or a character cmd acts on is not."""
+    p = bench.g2on3_value_problem
+    for v in GOOD_LOGS:
+        assert p("FX_G2ON3_LOG", v) is None, v
+    for v in GOOD_G3S:
+        assert p("FX_G2ON3_GLIDE3", v) is None, v
+    for v, why in BAD_LOGS.items():
+        got = p("FX_G2ON3_LOG", v)
+        assert got and why in got, (v, got)
+    for v, why in BAD_G3S.items():
+        got = p("FX_G2ON3_GLIDE3", v)
+        assert got and why in got, (v, got)
+    # the name is cmd's, case and all
+    assert p("fx_g2on3_glide3", r"C:\vcr\glide3x") and p("Fx_G2on3_Log", r"C:\vcr")
+
+
+def test_g2on3_names_are_matched_as_cmd_matches_them(bench):
+    """cmd's names are case-insensitive: `set fx_g2on3_log=X` IS FX_G2ON3_LOG. A cell spelling a
+    name its own way must not get a second line from the bench (cmd would take the bench's, the
+    last), and the plan must use the cell's value."""
+    assert bench.cmd_env_value({"a": "1", "B": "2", "A": "3"}, "A") == (["a", "A"], "3")
+    assert bench.cmd_env_value({}, "A") == ([], None)
+    mine, other = r"C:\vcr\g2on3_x.log", r"C:\vcr\g3cand\glide3x.dll"
+    for key in UE1_KEYS:
+        t = bench.TITLES[key]("glide+ours")
+        env = {"fx_g2on3_log": mine, "Fx_G2on3_Glide3": other}
+        bat = t.launch_bat(env).split("\r\n")
+        sets = [ln for ln in bat if ln.lower().startswith(("set fx_g2on3_log=", "set fx_g2on3_glide3="))]
+        assert sets == [f"set fx_g2on3_log={mine}", f"set Fx_G2on3_Glide3={other}"], (key, sets)
+        plan = t.g2on3_plan(env)[1]
+        assert plan["log"] == mine and plan["expected"] == other, (key, plan)
+        assert plan["log_from_env"] and plan["glide3_from_env"], key
+        # a blank, in any case, unsets: system32 expected, nothing added
+        plan = t.g2on3_plan({"fx_g2on3_glide3": ""})[1]
+        assert plan["expected"] == SYS32_G3 and plan["glide3_from_env"], key
+        assert not [ln for ln in t.launch_bat({"fx_g2on3_glide3": ""}).split("\r\n")
+                    if ln.startswith("set FX_G2ON3_GLIDE3=")], key
+        # the same name twice, in two spellings: refused (which one the cell meant is not known)
+        probs = t.g2on3_env_problems({"FX_G2ON3_LOG": mine, "fx_g2on3_log": mine})
+        assert probs and "set 2 times" in probs[0], (key, probs)
+
+
+def test_prepare_refuses_an_unusable_g2on3_value_before_it_deletes_anything(bench, monkeypatch):
+    """Defense behind main(): a cell whose own FX_G2ON3_LOG / FX_G2ON3_GLIDE3 cannot be used never
+    reaches the del, nor the launch; the OpenGL and D3D lanes, where no g2on3 reads the names,
+    pass them through as before."""
+    monkeypatch.setattr(bench, "_stage_local_glide", _no_stage)
+    for key in UE1_KEYS:
+        for api in ("glide", "glide+ours"):
+            t = bench.TITLES[key](api)
+            for env in ({"FX_G2ON3_LOG": r"C:\vcr"}, {"FX_G2ON3_LOG": r"C:\vcr\*.log"},
+                        {"fx_g2on3_log": "g2on3.log"}, {"FX_G2ON3_GLIDE3": "glide3x.dll"}):
+                box = _G2Box({**_ini_files(t), r"C:\vcr\keep.log": b"keep"})
+                t._g2on3 = {"stale": True}
+                with pytest.raises(bench.RetroProtocolError, match="nothing deleted"):
+                    asyncio.run(t.prepare(box, 1024, 768, 16, env))
+                assert not [c for c in box.calls if c[0] == "exec" and "del " in c[1]], (key, api, env)
+                assert not [c for c in box.calls if c[0] == "upload" and c[1] == t.bat], (key, api, env)
+                assert t._g2on3 is None and box.files[r"C:\vcr\keep.log"] == b"keep", (key, api, env)
+        for api in ("opengl", "d3d"):
+            t = bench.TITLES[key](api)
+            assert t.g2on3_env_problems({"FX_G2ON3_LOG": r"C:\vcr"}) == [], (key, api)
+
+
+def test_prepare_never_empties_a_folder_named_as_the_log(bench, monkeypatch):
+    """A log path that passes every check here can still be a FOLDER on the box (a folder named
+    x.log). `del /f /q <folder>` would delete every file in it without asking: the del runs in
+    the same command as a folder test, and the cell stops with the folder's files untouched."""
+    monkeypatch.setattr(bench, "_stage_local_glide", _no_stage)
+    for key in UE1_KEYS:
+        t = bench.TITLES[key]("glide")
+        log = rf"{t.root}\System\{bench.G2ON3_LOG_NAME}"
+        box = _G2Box({**_ini_files(t), log + r"\inside.txt": b"keep"})
+        box.folders.add(log)
+        with pytest.raises(bench.RetroProtocolError, match="is a folder on the box"):
+            asyncio.run(t.prepare(box, 1024, 768, 16, {}))
+        assert box.files[log + r"\inside.txt"] == b"keep", key
+        assert not [c for c in box.calls if c[0] == "upload" and c[1] == t.bat], key
+
+
+def test_main_refuses_unusable_g2on3_values_before_the_box_is_touched(bench, monkeypatch, capsys):
+    """amain quiesces the box before it reads --env, so main() refuses: a KEY with no '=' (it
+    crashed amain after the quiesce), and a UE1 Glide cell's unusable FX_G2ON3_* value (prepare()
+    deletes the log on the box). Other titles and the UE1 OpenGL/D3D lanes pass as before, and
+    every value the queued cells use is taken."""
+    ran = []
+
+    async def fake_amain(args):
+        ran.append(args)
+        return 0
+    monkeypatch.setattr(bench, "amain", fake_amain)
+
+    def main(*argv):
+        monkeypatch.setattr(sys, "argv", ["v56k_bench.py", "--host", "192.0.2.1", *argv])
+        n = len(ran)
+        with pytest.raises(SystemExit) as e:
+            bench.main()
+        return e.value.code, len(ran) > n, capsys.readouterr().err
+
+    refused = [
+        ("--titles", "ut99:glide+ours", "--env", r"FX_G2ON3_LOG=C:\vcr"),
+        ("--titles", "deusex", "--env", "fx_g2on3_glide3=glide3x.dll"),
+        ("--titles", "quake3,unrealgold:glide", "--env", r"FX_G2ON3_LOG=C:\vcr\*.log"),
+        ("--titles", "ut", "--env", r"FX_G2ON3_LOG=C:\a.log", "--env", r"fx_g2on3_log=C:\b.log"),
+        ("--titles", "ut99:glide", "--env", "FX_GLIDE_SWAPINTERVAL"),
+        ("--titles", "quake3", "--env", "NOEQUALS"),
+    ]
+    for argv in refused:
+        code, reached, err = main(*argv)
+        assert code == 2 and not reached, (argv, code, err)
+        assert ("FX_G2ON3" in err.upper()) or ("KEY=VAL" in err), (argv, err)
+    taken = [
+        ("--titles", "quake3", "--env", r"FX_G2ON3_LOG=C:\vcr"),           # not a UE1 title
+        ("--titles", "ut:opengl,deusex:d3d", "--env", r"FX_G2ON3_LOG=C:\vcr"),
+        ("--titles", "ut99:glide+ours", "--env", r"FX_G2ON3_GLIDE3=C:\Games\UnrealTournament436\System\glide3x.dll",
+         "--env", r"FX_G2ON3_LOG=C:\RETRO_AGENT\cr\g2on3_fs_ut_fs.log"),
+        ("--titles", "unrealgold:glide+ours", "--env", "FX_G2ON3_GLIDE3=", "--env",
+         r"FX_G2ON3_LOG=C:\vcr\g2on3_ue1gate_ug_a1.log"),
+        ("--titles", "ut99:glide", "--env", "FX_GLIDE_SWAPINTERVAL=0"),
+    ]
+    for argv in taken:
+        code, reached, err = main(*argv)
+        assert code == 0 and reached, (argv, code, err)
+
+
+def test_main_checks_exactly_the_titles_that_build_an_unreal1(bench):
+    """main() builds only UE1_TIDS to check them: a new UE1 title missing from that list would
+    reach the box with an unchecked log path."""
+    ue1 = set()
+    for key, make in bench.TITLES.items():
+        for api in (None, "glide", "glide+ours", "opengl", "d3d"):
+            try:
+                t = make(api) if api else make()
+            except (Exception, SystemExit):
+                continue
+            if isinstance(t, bench.Unreal1):
+                ue1.add(key)
+    assert ue1 == set(bench.UE1_TIDS) == set(UE1_KEYS)
+    probs = bench.ue1_g2on3_env_problems([(k, None) for k in bench.TITLES], {"FX_G2ON3_LOG": r"C:\vcr"})
+    assert len(probs) == len(UE1_KEYS) and all("FX_G2ON3_LOG" in p for p in probs), probs
+    # a spec that cannot be built is left to amain, as before
+    assert bench.ue1_g2on3_env_problems([("ut", "nosuchapi")], {"FX_G2ON3_LOG": r"C:\vcr"}) == []
+
+
+# --------------------------------------------------------------------------- #
+# 9. the check's edges: a raising check, a foreign Glide 2 end to end, an earlier attempt's log
+# --------------------------------------------------------------------------- #
+
+def test_a_check_that_raises_still_reads_the_game_logs_banner(bench, tmp_path, capsys):
+    """The exception path judges as glide_load_check would without a log: a plain cell whose game
+    bound AmigaMerlin's glide2x had no g2on3 in its path - a note, not a failure; a +ours cell, or
+    one that bound g2on3, is unverified and says why."""
+    for api, raw, want in (("glide", AM_BANNER, "not-g2on3"), ("glide+ours", AM_BANNER, "driver-unverified"),
+                           ("glide", G2ON3_BANNER, "driver-unverified")):
+        t = bench.TITLES["ut99"](api)
+        t._g2on3 = t.g2on3_plan({})[1]
+
+        async def broken(*a, **k):
+            raise OSError("disk full")
+        t.glide_load_check = broken
+        g = asyncio.run(bench.g2on3_after_cell(_G2Box(), t, SimpleNamespace(outdir=tmp_path), "st", raw,
+                                               "", True, {}))
+        assert g["status"] == want, (api, raw, g)
+        assert "OSError: disk full" in bench.g2on3_note(g), (api, g)
+        row = {"status": "ok", "notes": "", "glide3x_md5": ""}
+        bench.apply_g2on3(row, g)
+        assert row["status"] == ("ok" if want == "not-g2on3" else want), (api, row)
+    capsys.readouterr()
+
+
+def test_run_one_files_a_plain_cell_that_bound_another_glide2x_as_ok_with_a_note(bench, tmp_path,
+                                                                                 monkeypatch, capsys):
+    """The H8 A/B arm stages AmigaMerlin's glide2x beside the exe: the game never loads g2on3, so
+    there is no g2on3 log. A plain cell is still an ok row, noted; the game log's banner is what
+    says so (run_one hands the check the raw game log)."""
+    t = bench.TITLES["ut"]("glide")
+    claim = hashlib.md5(b"system32 0.94g").hexdigest()
+    box = _G2Box({**_ini_files(t), SYS32_G3: b"system32 0.94g"})
+    box.on_launch = _game(t, None, banner=AM_BANNER)
+    row = _run(bench, t, box, tmp_path, monkeypatch,
+               versions={"effective": {t.tid: {"glide3x": {"md5": claim}}}})
+    assert row["status"] == "ok" and row["avg_fps"] == 55.5, row
+    assert "not g2on3" in row["notes"] and "2.70 1.00.01.0106GXP" in row["notes"], row["notes"]
+    assert row["glide3x_md5"] == claim
+    assert "(no g2on3 in this cell:" in capsys.readouterr().out
+
+
+def test_an_empty_log_beside_another_glide2x_on_plus_ours_is_unverified(bench, tmp_path, monkeypatch):
+    """The data path: g2on3's log was fetched and is EMPTY, and the game bound AmigaMerlin's
+    glide2x. A +ours cell cannot show it ran the candidate - unverified, never a plain note."""
+    monkeypatch.setattr(bench, "_stage_local_glide", _no_stage)
+    t = bench.TITLES["deusex"]("glide+ours")
+    box = _G2Box(_ini_files(t))
+    asyncio.run(t.prepare(box, 1024, 768, 16, {}))
+    box.files[t._g2on3["log"]] = b""
+    g = asyncio.run(t.glide_load_check(box, tmp_path, "dx_empty", AM_BANNER))
+    assert g["status"] == "driver-unverified" and g["log_saved"], g
+
+
+def test_an_earlier_attempts_g2on3_log_never_stands_under_this_cells_name(bench, tmp_path, monkeypatch, capsys):
+    """<stem>-g2on3.txt is THIS attempt's log or nothing: an earlier attempt's is moved into
+    diag/ before the check, so a check that reads nothing (the game could not be closed) leaves
+    no stale lines under the cell's name, and a second earlier one in the same second is kept
+    beside the first, not over it."""
+    monkeypatch.setattr(bench, "_stage_local_glide", _no_stage)
+    monkeypatch.setattr(bench.time, "strftime", lambda *a, **k: "120000")
+    t = bench.TITLES["ut99"]("glide+ours")
+    box = _G2Box(_ini_files(t))
+    asyncio.run(t.prepare(box, 1024, 768, 16, {}))
+    args = SimpleNamespace(outdir=tmp_path)
+    kept = tmp_path / "st-g2on3.txt"
+    kept.write_bytes(b"attempt 1")
+    g = asyncio.run(bench.g2on3_after_cell(box, t, args, "st", G2ON3_BANNER, "", False, {}))
+    assert g["status"] == "driver-unverified" and not kept.exists()
+    assert (tmp_path / "diag" / "st-g2on3-earlier-120000.txt").read_bytes() == b"attempt 1"
+    kept.write_bytes(b"attempt 2")
+    box.files[t._g2on3["log"]] = b"attempt 3 " + _over(r"C:\x\glide3x.dll").encode()
+    asyncio.run(bench.g2on3_after_cell(box, t, args, "st", G2ON3_BANNER, "", True, {}))
+    assert kept.read_bytes().startswith(b"attempt 3")
+    assert (tmp_path / "diag" / "st-g2on3-earlier-120000.txt").read_bytes() == b"attempt 1"
+    assert (tmp_path / "diag" / "st-g2on3-earlier-120000-2.txt").read_bytes() == b"attempt 2"
+    assert "kept as diag/st-g2on3-earlier-120000-2.txt" in capsys.readouterr().out
+    # off the Glide lane there is no check, and nothing is moved
+    gl = bench.TITLES["ut99"]("opengl")
+    (tmp_path / "gl-g2on3.txt").write_bytes(b"x")
+    assert asyncio.run(bench.g2on3_after_cell(box, gl, args, "gl", "", "", True, {})) is None
+    assert (tmp_path / "gl-g2on3.txt").exists()
+
+
+def test_an_earlier_attempts_versions_entry_follows_its_log_into_diag(bench, tmp_path, monkeypatch, capsys):
+    """A retried cell keeps both attempts in versions.json, each naming its saved log by path.
+    When the earlier attempt's log is moved into diag/, its entry follows it there - and says
+    None once the log had to be deleted - so no entry names a file that holds another attempt's
+    lines (or nothing)."""
+    monkeypatch.setattr(bench, "_stage_local_glide", _no_stage)
+    monkeypatch.setattr(bench.time, "strftime", lambda *a, **k: "120000")
+    t = bench.TITLES["ut99"]("glide")
+    box = _G2Box({**_ini_files(t), SYS32_G3: b"sys"})
+    asyncio.run(t.prepare(box, 1024, 768, 16, {}))
+    args, versions = SimpleNamespace(outdir=tmp_path), {}
+    kept = tmp_path / "st-g2on3.txt"
+
+    def attempt(text, reachable=True):
+        if text is not None:
+            box.files[t._g2on3["log"]] = text.encode()
+        return asyncio.run(bench.g2on3_after_cell(box, t, args, "st", G2ON3_BANNER, "", reachable,
+                                                  versions))
+
+    g1 = attempt(REAL_SYS32_LOG)
+    assert g1["status"] == "ok" and versions["g2on3"]["st"][0]["log_saved"] == str(kept)
+    attempt(None, reachable=False)                      # the game could not be closed: no log read
+    first, second = versions["g2on3"]["st"]
+    moved = tmp_path / "diag" / "st-g2on3-earlier-120000.txt"
+    assert first["log_saved"] == str(moved) and moved.read_bytes() == REAL_SYS32_LOG.encode()
+    assert second["log_saved"] is None and not kept.exists()
+    on_disk = json.loads((tmp_path / "versions.json").read_text())["g2on3"]["st"]
+    assert on_disk[0]["log_saved"] == str(moved), on_disk
+    # a third attempt reads its log; a fourth finds the third's could not be moved, only deleted
+    attempt(REAL_SYS32_LOG)
+    assert versions["g2on3"]["st"][2]["log_saved"] == str(kept)
+
+    def no_rename(self, target):
+        raise OSError("no rename here")
+    monkeypatch.setattr(type(kept), "rename", no_rename)
+    attempt(None, reachable=False)
+    st = versions["g2on3"]["st"]
+    assert st[2]["log_saved"] is None and not kept.exists(), st
+    assert st[0]["log_saved"] == str(moved)              # the first attempt's entry is left alone
+    assert "could not be kept" in capsys.readouterr().out
