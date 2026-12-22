@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""deployhold.py - keep retro-autodeploy off ONE box for a while.
+"""deployhold.py - keep retro-autodeploy AND retro-gameindex off ONE box for a while.
 
 Why (2026-12-19, .124): retro-autodeploy answers every new library title with
 GAMESYNC RESET + START on each box that answers - and it started one on the
@@ -17,7 +17,9 @@ A hold is one small file, <hold dir>/<ip>.json:
      "until_text": "2026-12-19 23:12:25"}
 
 autodeploy skips a box while a hold that names it has not expired, and says so
-once per hold. A hold EXPIRES on its own - a benchmark that crashes must not
+once per hold. Since 2026-12-22 the favourites agent (scripts/gameindex/sync.py
+held_boxes) does too: no sweep connect, no probe, no read, no write - it had
+reached .243 inside 10 to 20 of 28 timed Half-Life demos. A hold EXPIRES on its own - a benchmark that crashes must not
 keep a box from ever getting its games again - so a long job refreshes its hold
 (hold() again) rather than writing a far-off expiry once. An unreadable,
 malformed or expired hold holds nothing, and says why to whoever reads it.

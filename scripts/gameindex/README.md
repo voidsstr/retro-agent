@@ -42,6 +42,16 @@ it" is not "it was written" (`arrival_done`). `status.json` carries
 `arrivals` (each arrival pass and its outcome) and `arrivals_due`.
 Tests: `tests/python/test_gameindex_arrivals.py`.
 
+**A box a job HOLDS is left completely alone** (2026-12-22, `scripts/fleet/deployhold.py`).
+No sweep connect, no index probe, no favourites read or write, until the hold is released or
+expires. The first sweep after that sees the box arrive and writes it at once. Why: the hold kept
+only `retro-autodeploy` off a box, and during the Half-Life campaign on `.243` this agent reached
+the box inside 10 to 20 of 28 timed demos (`voodoo-cleanroom/voodoo2/results/hl1222/host_contacts.json`).
+The 30 s sweep alone connected to a held box twice a minute. A benchmark that rewrites a game's
+config (the V5 bench does for UT99) must not have favourites merged into it under its feet either.
+An unreadable, malformed or expired hold holds nothing. `status.json` lists the boxes it left
+alone as `held`. Tests: `tests/python/test_gameindex_holds.py`.
+
 Steps 2 and 4 are what "refresh only if there are changes" means in practice.
 Without them every pass would rewrite every config on every machine every five
 minutes — which on a Pentium III over SMB is not free, and would clobber a

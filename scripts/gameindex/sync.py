@@ -22,6 +22,7 @@ successful write must never look the same in the log.
 import argparse
 import asyncio
 import errno
+import importlib.util
 import json
 import logging
 import os
@@ -42,6 +43,15 @@ import db          # noqa: E402
 import favorites   # noqa: E402
 import masters     # noqa: E402
 import status      # noqa: E402
+
+# A box a job holds off (scripts/fleet/deployhold.py): a benchmark round, a timed Voodoo 2 campaign.
+# Loaded by path, not through sys.path, so scripts/fleet can never shadow a module of this package.
+_DH_SPEC = importlib.util.spec_from_file_location(
+    "deployhold", Path(__file__).resolve().parent.parent / "fleet" / "deployhold.py")
+deployhold = importlib.util.module_from_spec(_DH_SPEC)
+_DH_SPEC.loader.exec_module(deployhold)
+# Where holds live. None = deployhold.HOLD_DIR; the tests point it at a scratch directory.
+HOLD_DIR = None
 
 SECRET = os.environ.get("RETRO_AGENT_SECRET", "retro-agent-secret")
 SUBNET = os.environ.get("RETRO_FLEET_SUBNET", "192.168.1")
@@ -154,7 +164,41 @@ log = logging.getLogger("gameindex.sync")
 
 # --- fleet discovery ---------------------------------------------------------
 
-def live_agents(subnet=SUBNET, timeout=1.5, workers=128):
+def held_boxes(hold_dir=None, now=None):
+    """{ip: hold record} for every box a job holds off right now (scripts/fleet/deployhold.py).
+
+    A held box gets NOTHING from this agent - not the arrival sweep's TCP connect, not an index
+    probe, not a favourites read or write - until the hold is released or expires. Measured
+    2026-12-22: during the Half-Life campaign on .243 this agent reached the box inside 10 to 20
+    of 28 timed demos (results/hl1222/host_contacts.json), and the 30 s arrival sweep connected
+    to every held box twice a minute; a timed run must not be poked, and a benchmark that is
+    rewriting a game's config must not have favourites merged into it under its feet.
+    deployhold.read decides: an unreadable, malformed or expired hold holds nothing."""
+    d = hold_dir or HOLD_DIR or deployhold.HOLD_DIR
+    try:
+        names = sorted(os.listdir(d))
+    except OSError:
+        return {}
+    out = {}
+    for name in names:
+        if not name.endswith(".json"):
+            continue
+        ip = name[:-len(".json")]
+        rec, _why = deployhold.read(ip, d, now=now)
+        if rec:
+            out[ip] = rec
+    return out
+
+
+def _hold_text(ip, rec):
+    return "%s holds %s until %s (%s)" % (rec.get("by") or "?", ip,
+                                          rec.get("until_text") or rec.get("until"),
+                                          rec.get("why") or "no reason given")
+
+
+def live_agents(subnet=SUBNET, timeout=1.5, workers=128, exclude=()):
+    """Every address on the /24 whose :9898 accepts a connection - except `exclude` (the held
+    boxes), which are not even connected to."""
     import concurrent.futures as cf
 
     def probe(ip):
@@ -168,7 +212,8 @@ def live_agents(subnet=SUBNET, timeout=1.5, workers=128):
         finally:
             s.close()
 
-    ips = [f"{subnet}.{i}" for i in range(2, 255)]
+    skip = set(exclude)
+    ips = [f"{subnet}.{i}" for i in range(2, 255) if f"{subnet}.{i}" not in skip]
     with cf.ThreadPoolExecutor(workers) as ex:
         return [ip for ip in ex.map(probe, ips) if ip]
 
@@ -1355,7 +1400,16 @@ async def run_once(dry_run=False, force=False, only_ip=None, report=None,
     t0 = time.time()
 
     report["phase"] = "discovering agents"
-    ips = [only_ip] if only_ip else live_agents()
+    held = held_boxes()
+    report["held"] = [{"ip": ip, "by": rec.get("by"),
+                       "until": rec.get("until_text") or rec.get("until"),
+                       "why": rec.get("why") or ""} for ip, rec in sorted(held.items())]
+    for ip, rec in sorted(held.items()):
+        log.info("[%s] %s - left alone this pass", ip, _hold_text(ip, rec))
+    if only_ip:
+        ips = [] if only_ip in held else [only_ip]
+    else:
+        ips = live_agents(exclude=held)
     report["agents"] = list(ips)
     log.info("agents up: %s", ", ".join(ips) if ips else
              "none (the fleet is powered on demand - this is normal)")
@@ -1626,7 +1680,7 @@ def run_forever(interval=DEFAULT_INTERVAL, status_path=None, watch=DEFAULT_WATCH
             if kwargs.get("only_ip"):
                 continue
             try:
-                new = arrivals.saw(live_agents(), time.monotonic())
+                new = arrivals.saw(live_agents(exclude=held_boxes()), time.monotonic())
             except Exception:  # noqa: BLE001
                 log.warning("arrival sweep failed", exc_info=True)
                 continue
