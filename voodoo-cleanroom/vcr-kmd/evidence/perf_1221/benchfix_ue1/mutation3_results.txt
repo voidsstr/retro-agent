@@ -1,0 +1,94 @@
+M05 killed   g2on3 vars on the OpenGL/D3D lanes: 3 test(s) failed: prepare_deletes_g2on3s_log_and_refuses_a_cell_wh, run_one_leaves_the_opengl_ue1_lane_as_it_was, the_opengl_and_d3d_ue1_lanes_and_every_other_tit
+M06 killed   no path comparison: 6 test(s) failed: a_glide_3_that_was_loaded_but_never_drawn_on_is_, apply_g2on3_fails_the_row_and_puts_the_real_md5_, every_over_line_and_every_failure_line_counts_wh, g2on3_verdict_reads_every_shape_of_the_log, glide_load_check_reads_the_log_back_and_hashes_w, run_one_fails_a_plus_ours_ue1_cell_that_ran_syst
+M07 killed   case-sensitive path comparison: 1 test(s) failed: g2on3_verdict_reads_every_shape_of_the_log
+M08 killed   only the first over line judged: 1 test(s) failed: g2on3_verdict_reads_every_shape_of_the_log
+M09 killed   no log taken as ok: 5 test(s) failed: a_game_that_bound_another_glide2x_is_never_filed, apply_g2on3_fails_the_row_and_puts_the_real_md5_, g2on3_verdict_reads_every_shape_of_the_log, glide_load_check_reads_the_log_back_and_hashes_w, the_game_logs_banner_decides_whether_g2on3_was_i
+M10 killed   NOT FOUND ignored: 3 test(s) failed: every_over_line_and_every_failure_line_counts_wh, g2on3_verdict_reads_every_shape_of_the_log, run_one_on_a_plain_glide_cell_and_on_a_failed_ce
+M11 killed   entry points missing ignored: 1 test(s) failed: g2on3_verdict_reads_every_shape_of_the_log
+M12 killed   REFUSED names stop at a space: 1 test(s) failed: g2on3_verdict_reads_every_shape_of_the_log
+M13 killed   per-call lines not counted: 1 test(s) failed: g2on3_verdict_reads_every_shape_of_the_log
+M14 killed   another glide2x's banner ignored: 5 test(s) failed: a_check_that_raises_still_reads_the_game_logs_ba, a_game_that_bound_another_glide2x_is_never_filed, apply_g2on3_fails_the_row_and_puts_the_real_md5_, run_one_files_a_plain_cell_that_bound_another_gl, the_game_logs_banner_decides_whether_g2on3_was_i
+M15 killed   +ours on another glide2x only noted: 4 test(s) failed: a_check_that_raises_still_reads_the_game_logs_ba, a_game_that_bound_another_glide2x_is_never_filed, an_empty_log_beside_another_glide2x_on_plus_ours, the_game_logs_banner_decides_whether_g2on3_was_i
+M16 killed   a g2on3 log beside another banner accepted: 1 test(s) failed: a_game_that_bound_another_glide2x_is_never_filed
+M17 killed   apply never fails the row: 3 test(s) failed: a_check_that_raises_still_reads_the_game_logs_ba, apply_g2on3_fails_the_row_and_puts_the_real_md5_, run_one_fails_a_plus_ours_ue1_cell_that_ran_syst
+M18 killed   apply keeps the claimed md5: 2 test(s) failed: apply_g2on3_fails_the_row_and_puts_the_real_md5_, run_one_fails_a_plus_ours_ue1_cell_that_ran_syst
+M19 killed   apply takes an unverified verdict's md5: 1 test(s) failed: apply_g2on3_fails_the_row_and_puts_the_real_md5_
+M22 killed   DeusExIntro.prepare skips the log: 6 test(s) failed: an_empty_log_beside_another_glide2x_on_plus_ours, every_ue1_prepare_and_launch_batch_goes_through_, prepare_deletes_g2on3s_log_and_refuses_a_cell_wh, prepare_never_empties_a_folder_named_as_the_log, prepare_refuses_an_unusable_g2on3_value_before_i, the_game_logs_banner_decides_whether_g2on3_was_i
+M23 killed   UT99Bench.launch_bat bypasses g2on3_env: 2 test(s) failed: a_glidedrv_cell_points_g2on3_at_its_log_and_the_, every_ue1_prepare_and_launch_batch_goes_through_
+M24 killed   the log is not kept locally: 4 test(s) failed: an_earlier_attempts_g2on3_log_never_stands_under, an_earlier_attempts_versions_entry_follows_its_l, glide_load_check_reads_the_log_back_and_hashes_w, run_one_fails_a_plus_ours_ue1_cell_that_ran_syst
+M25 killed   an unclosed game's log read anyway: 2 test(s) failed: an_earlier_attempts_versions_entry_follows_its_l, glide_load_check_reads_the_log_back_and_hashes_w
+M26 killed   an unreadable log taken for no log: 1 test(s) failed: glide_load_check_reads_the_log_back_and_hashes_w
+M27 killed   a relative path accepted: 1 test(s) failed: glide_load_check_reads_the_log_back_and_hashes_w
+M28 killed   the loaded file not hashed on the box: 6 test(s) failed: an_earlier_attempts_versions_entry_follows_its_l, glide_load_check_judges_an_explicit_env_by_its_o, glide_load_check_reads_the_log_back_and_hashes_w, run_one_fails_a_plus_ours_ue1_cell_that_ran_syst, run_one_on_a_plain_glide_cell_and_on_a_failed_ce, the_window_count_reaches_versions_json
+M29 killed   ok accepted without an md5: 1 test(s) failed: glide_load_check_reads_the_log_back_and_hashes_w
+M30 killed   check inside the timed window: 1 test(s) failed: run_one_fails_a_plus_ours_ue1_cell_that_ran_syst
+M31 killed   check before the close: 1 test(s) failed: run_one_fails_a_plus_ours_ue1_cell_that_ran_syst
+M32 killed   failed cells lose the verdict: 2 test(s) failed: run_one_applies_the_verdict_on_both_branches_aft, run_one_on_a_plain_glide_cell_and_on_a_failed_ce
+M33 killed   measured cells lose the verdict: 3 test(s) failed: run_one_applies_the_verdict_on_both_branches_aft, run_one_fails_a_plus_ours_ue1_cell_that_ran_syst, run_one_files_a_plain_cell_that_bound_another_gl
+M34 killed   driver-unverified not flagged in the fps line: 1 test(s) failed: run_one_applies_the_verdict_on_both_branches_aft
+M35 killed   every eff record carries glide3x_source: 1 test(s) failed: the_title_claim_says_how_g2on3_chooses_and_the_f
+M36 killed   the claim line drops the source: 1 test(s) failed: the_title_claim_says_how_g2on3_chooses_and_the_f
+M37 killed   the false comment restored: 1 test(s) failed: the_title_claim_says_how_g2on3_chooses_and_the_f
+M38 killed   unverified line drops its md5 word: 1 test(s) failed: the_run_log_line_never_hands_a_gate_script_the_c
+M39 killed   the line ignores the md5 read back: 2 test(s) failed: run_one_fails_a_plus_ours_ue1_cell_that_ran_syst, the_run_log_line_never_hands_a_gate_script_the_c
+M40 killed   versions.json does not get the verdict: 4 test(s) failed: a_check_that_raises_is_an_unverified_verdict_nev, an_earlier_attempts_versions_entry_follows_its_l, run_one_fails_a_plus_ours_ue1_cell_that_ran_syst, the_window_count_reaches_versions_json
+M41 killed   a raising check loses the row: 2 test(s) failed: a_check_that_raises_is_an_unverified_verdict_nev, a_check_that_raises_still_reads_the_game_logs_ba
+M44 killed   reachable not passed to the check: 1 test(s) failed: run_one_applies_the_verdict_on_both_branches_aft
+M45 killed   no claim-diff note: 2 test(s) failed: glide_load_check_judges_an_explicit_env_by_its_o, glide_load_check_reads_the_log_back_and_hashes_w
+M46 killed   Unreal1.launch_bat bypasses g2on3_env: 4 test(s) failed: a_glidedrv_cell_points_g2on3_at_its_log_and_the_, every_ue1_prepare_and_launch_batch_goes_through_, run_one_fails_a_plus_ours_ue1_cell_that_ran_syst, run_one_on_a_plain_glide_cell_and_on_a_failed_ce
+M01 killed   +ours: FX_G2ON3_GLIDE3 not added: 4 test(s) failed: a_check_that_raises_is_an_unverified_verdict_nev, a_glidedrv_cell_points_g2on3_at_its_log_and_the_, glide_load_check_reads_the_log_back_and_hashes_w, run_one_fails_a_plus_ours_ue1_cell_that_ran_syst
+M02 killed   auto FX_G2ON3_LOG beats an explicit one: 3 test(s) failed: a_glidedrv_cell_points_g2on3_at_its_log_and_the_, g2on3_names_are_matched_as_cmd_matches_them, glide_load_check_judges_an_explicit_env_by_its_o
+M03 killed   auto FX_G2ON3_GLIDE3 beats an explicit one: 4 test(s) failed: a_glidedrv_cell_points_g2on3_at_its_log_and_the_, g2on3_names_are_matched_as_cmd_matches_them, glide_load_check_judges_an_explicit_env_by_its_o, glide_load_check_reads_the_log_back_and_hashes_w
+M04 killed   blank FX_G2ON3_GLIDE3 read as not set: 3 test(s) failed: a_glidedrv_cell_points_g2on3_at_its_log_and_the_, g2on3_names_are_matched_as_cmd_matches_them, glide_load_check_judges_an_explicit_env_by_its_o
+M20 killed   prepare does not delete the log: 3 test(s) failed: glide_load_check_judges_an_explicit_env_by_its_o, prepare_deletes_g2on3s_log_and_refuses_a_cell_wh, prepare_never_empties_a_folder_named_as_the_log
+M21 killed   prepare does not prove the log gone: 1 test(s) failed: prepare_deletes_g2on3s_log_and_refuses_a_cell_wh
+M42 killed   the banner not read from the game log: 3 test(s) failed: a_check_that_raises_still_reads_the_game_logs_ba, run_one_files_a_plain_cell_that_bound_another_gl, the_game_logs_banner_decides_whether_g2on3_was_i
+M43 killed   the FIRST banner taken: 1 test(s) failed: the_game_logs_banner_decides_whether_g2on3_was_i
+N01 killed   a relative / driveless value taken: 4 test(s) failed: g2on3_value_problem_takes_one_file_by_an_absolut, glide_load_check_reads_the_log_back_and_hashes_w, main_refuses_unusable_g2on3_values_before_the_bo, prepare_refuses_an_unusable_g2on3_value_before_i
+N02 killed   wildcards and cmd characters taken: 3 test(s) failed: g2on3_value_problem_takes_one_file_by_an_absolut, main_refuses_unusable_g2on3_values_before_the_bo, prepare_refuses_an_unusable_g2on3_value_before_i
+N03 killed   a trailing backslash taken: 1 test(s) failed: g2on3_value_problem_takes_one_file_by_an_absolut
+N04 killed   a log name with no extension taken: 4 test(s) failed: g2on3_value_problem_takes_one_file_by_an_absolut, main_checks_exactly_the_titles_that_build_an_unr, main_refuses_unusable_g2on3_values_before_the_bo, prepare_refuses_an_unusable_g2on3_value_before_i
+N05 killed   a Glide 3 not ending in .dll taken: 1 test(s) failed: g2on3_value_problem_takes_one_file_by_an_absolut
+N06 killed   white space at an end taken: 1 test(s) failed: g2on3_value_problem_takes_one_file_by_an_absolut
+N07 killed   forward slashes taken: 1 test(s) failed: g2on3_value_problem_takes_one_file_by_an_absolut
+N08 killed   an empty folder name taken: 1 test(s) failed: g2on3_value_problem_takes_one_file_by_an_absolut
+N09 killed   env names matched case-sensitively: 3 test(s) failed: g2on3_names_are_matched_as_cmd_matches_them, main_refuses_unusable_g2on3_values_before_the_bo, prepare_refuses_an_unusable_g2on3_value_before_i
+N10 killed   the FIRST spelling's value taken: 1 test(s) failed: g2on3_names_are_matched_as_cmd_matches_them
+N11 killed   a name spelled twice taken: 2 test(s) failed: g2on3_names_are_matched_as_cmd_matches_them, main_refuses_unusable_g2on3_values_before_the_bo
+N12 killed   no value checked at all: 5 test(s) failed: g2on3_names_are_matched_as_cmd_matches_them, glide_load_check_reads_the_log_back_and_hashes_w, main_checks_exactly_the_titles_that_build_an_unr, main_refuses_unusable_g2on3_values_before_the_bo, prepare_refuses_an_unusable_g2on3_value_before_i
+N13 killed   values refused on the OpenGL/D3D lanes too: 2 test(s) failed: main_refuses_unusable_g2on3_values_before_the_bo, prepare_refuses_an_unusable_g2on3_value_before_i
+N14 killed   prepare trusts main alone (no check of its own): 2 test(s) failed: glide_load_check_reads_the_log_back_and_hashes_w, prepare_refuses_an_unusable_g2on3_value_before_i
+N15 killed   prepare deletes before it checks: 5 test(s) failed: glide_load_check_judges_an_explicit_env_by_its_o, prepare_deletes_g2on3s_log_and_refuses_a_cell_wh, prepare_never_empties_a_folder_named_as_the_log, prepare_refuses_an_unusable_g2on3_value_before_i, run_one_leaves_the_opengl_ue1_lane_as_it_was
+N16 killed   the del not guarded against a folder: 2 test(s) failed: prepare_deletes_g2on3s_log_and_refuses_a_cell_wh, prepare_never_empties_a_folder_named_as_the_log
+N17 killed   the folder marker ignored: 1 test(s) failed: prepare_never_empties_a_folder_named_as_the_log
+N18 killed   the folder test on the bare name (a file reads as a folder): 2 test(s) failed: prepare_deletes_g2on3s_log_and_refuses_a_cell_wh, prepare_never_empties_a_folder_named_as_the_log
+N19 killed   main: --env KEY with no '=' not refused: 1 test(s) failed: main_refuses_unusable_g2on3_values_before_the_bo
+N20 killed   main: the UE1 values not checked: 1 test(s) failed: main_refuses_unusable_g2on3_values_before_the_bo
+N21 killed   main: Deus Ex not checked: 2 test(s) failed: main_checks_exactly_the_titles_that_build_an_unr, main_refuses_unusable_g2on3_values_before_the_bo
+N22 killed   main's helper never reports: 2 test(s) failed: main_checks_exactly_the_titles_that_build_an_unr, main_refuses_unusable_g2on3_values_before_the_bo
+N23 killed   loaded taken as drawn (no window needed): 1 test(s) failed: a_glide_3_that_was_loaded_but_never_drawn_on_is_
+N24 killed   a failed window (ctx 0) taken as drawn: 1 test(s) failed: a_glide_3_that_was_loaded_but_never_drawn_on_is_
+N25 killed   the FIRST window judged: 1 test(s) failed: a_glide_3_that_was_loaded_but_never_drawn_on_is_
+N26 killed   a raising check ignores the banner (round 1): 1 test(s) failed: a_check_that_raises_still_reads_the_game_logs_ba
+N27 killed   a raising check forgets +ours: 1 test(s) failed: a_check_that_raises_still_reads_the_game_logs_ba
+N28 killed   a raising not-g2on3 check says nothing of the failure: 1 test(s) failed: a_check_that_raises_still_reads_the_game_logs_ba
+N29 killed   an earlier attempt's log left in place: 2 test(s) failed: an_earlier_attempts_g2on3_log_never_stands_under, an_earlier_attempts_versions_entry_follows_its_l
+N30 killed   an earlier attempt's log copied, not moved: 2 test(s) failed: an_earlier_attempts_g2on3_log_never_stands_under, an_earlier_attempts_versions_entry_follows_its_l
+N31 killed   a second earlier log written over the first: 1 test(s) failed: an_earlier_attempts_g2on3_log_never_stands_under
+N32 killed   versions.json without the window count: 1 test(s) failed: the_window_count_reaches_versions_json
+N33 killed   the auto log added beside a case-variant: 1 test(s) failed: g2on3_names_are_matched_as_cmd_matches_them
+N34 killed   glide3_from_env case-sensitive: 1 test(s) failed: g2on3_names_are_matched_as_cmd_matches_them
+N35 killed   log_from_env case-sensitive: 1 test(s) failed: g2on3_names_are_matched_as_cmd_matches_them
+N36 killed   a refused cell keeps its stale plan: 1 test(s) failed: prepare_refuses_an_unusable_g2on3_value_before_i
+N37 killed   a window open read from any grSstWin line: 3 test(s) failed: a_glide_3_that_was_loaded_but_never_drawn_on_is_, the_real_log_fixture_is_the_evidence_file_byte_f, the_window_count_reaches_versions_json
+P01 killed   earlier entries not re-pointed: 1 test(s) failed: an_earlier_attempts_versions_entry_follows_its_l
+P02 killed   a deleted log re-pointed to the string 'None': 1 test(s) failed: an_earlier_attempts_versions_entry_follows_its_l
+P03 killed   every earlier entry re-pointed, whatever it named: 1 test(s) failed: an_earlier_attempts_versions_entry_follows_its_l
+P04 killed   a deleted log reported as left in place: 1 test(s) failed: an_earlier_attempts_versions_entry_follows_its_l
+P05 killed   a moved log reported as left in place: 1 test(s) failed: an_earlier_attempts_versions_entry_follows_its_l
+R01 killed   only the LAST over line judged: 1 test(s) failed: every_over_line_and_every_failure_line_counts_wh
+R02 killed   NOT FOUND judged only without an over line: 1 test(s) failed: every_over_line_and_every_failure_line_counts_wh
+R03 killed   the data path forgets +ours: 1 test(s) failed: an_empty_log_beside_another_glide2x_on_plus_ours
+R04 killed   run_one hands the check no game log: 1 test(s) failed: run_one_files_a_plain_cell_that_bound_another_gl
+restored: /home/voidsstr/development/retro-agent/.claude/worktrees/benchfix-ue1/scripts/benchmarks/v56k_bench.py md5 1dec7b8534b27d8659dfc60b31fd31b9
+killed 92/92

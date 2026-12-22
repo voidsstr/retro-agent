@@ -1,0 +1,29 @@
+lanes compared: 141; identical: 129; different: 12
+  deusex:None                      ue1-glide=True  {'bat': False, 'prep_result': True, 'prep_calls': False, 'eff': True, 'eff_extra_key': True}
+  deusex:glide                     ue1-glide=True  {'bat': False, 'prep_result': True, 'prep_calls': False, 'eff': True, 'eff_extra_key': True}
+  deusex:glide+ours                ue1-glide=True  {'bat': False, 'prep_result': True, 'prep_calls': False, 'eff': True, 'eff_extra_key': True}
+  unrealgold:None                  ue1-glide=True  {'bat': False, 'prep_result': True, 'prep_calls': False, 'eff': True, 'eff_extra_key': True}
+  unrealgold:glide                 ue1-glide=True  {'bat': False, 'prep_result': True, 'prep_calls': False, 'eff': True, 'eff_extra_key': True}
+  unrealgold:glide+ours            ue1-glide=True  {'bat': False, 'prep_result': True, 'prep_calls': False, 'eff': True, 'eff_extra_key': True}
+  ut:None                          ue1-glide=True  {'bat': False, 'prep_result': True, 'prep_calls': False, 'eff': True, 'eff_extra_key': True}
+  ut:glide                         ue1-glide=True  {'bat': False, 'prep_result': True, 'prep_calls': False, 'eff': True, 'eff_extra_key': True}
+  ut:glide+ours                    ue1-glide=True  {'bat': False, 'prep_result': True, 'prep_calls': False, 'eff': True, 'eff_extra_key': True}
+  ut99:None                        ue1-glide=True  {'bat': False, 'prep_result': True, 'prep_calls': False, 'eff': True, 'eff_extra_key': True}
+  ut99:glide                       ue1-glide=True  {'bat': False, 'prep_result': True, 'prep_calls': False, 'eff': True, 'eff_extra_key': True}
+  ut99:glide+ours                  ue1-glide=True  {'bat': False, 'prep_result': True, 'prep_calls': False, 'eff': True, 'eff_extra_key': True}
+ut:glide  batch ['+ set FX_G2ON3_LOG=C:\\Games\\UnrealTournament436\\System\\V56KG2ON3.LOG']
+          prepare ['+ (\'exec\', \'cmd /c if exist "C:\\\\Games\\\\UnrealTournament436\\\\System\\\\V56KG2ON3.LOG\\\\*" (echo V56K-G2ON3-LOG-IS-A-FOLDER) else (del /f /q "C:\\\\Games\\\\UnrealTournament436\\\\System\\\\V56KG2ON3.LOG")\')', '+ (\'exec\', \'cmd /c if exist "C:\\\\Games\\\\UnrealTournament436\\\\System\\\\V56KG2ON3.LOG" (echo V56K-CFG-PRESENT) else (echo V56K-CFG-ABSENT)\')']
+ut:glide+ours  batch ['+ set FX_G2ON3_LOG=C:\\Games\\UnrealTournament436\\System\\V56KG2ON3.LOG', '+ set FX_G2ON3_GLIDE3=C:\\Games\\UnrealTournament436\\System\\glide3x.dll']
+               prepare ['+ (\'exec\', \'cmd /c if exist "C:\\\\Games\\\\UnrealTournament436\\\\System\\\\V56KG2ON3.LOG\\\\*" (echo V56K-G2ON3-LOG-IS-A-FOLDER) else (del /f /q "C:\\\\Games\\\\UnrealTournament436\\\\System\\\\V56KG2ON3.LOG")\')', '+ (\'exec\', \'cmd /c if exist "C:\\\\Games\\\\UnrealTournament436\\\\System\\\\V56KG2ON3.LOG" (echo V56K-CFG-PRESENT) else (echo V56K-CFG-ABSENT)\')']
+ut99:glide  batch ['+ set FX_G2ON3_LOG=C:\\Games\\UnrealTournament436\\System\\V56KG2ON3.LOG']
+            prepare ['+ (\'exec\', \'cmd /c if exist "C:\\\\Games\\\\UnrealTournament436\\\\System\\\\V56KG2ON3.LOG\\\\*" (echo V56K-G2ON3-LOG-IS-A-FOLDER) else (del /f /q "C:\\\\Games\\\\UnrealTournament436\\\\System\\\\V56KG2ON3.LOG")\')', '+ (\'exec\', \'cmd /c if exist "C:\\\\Games\\\\UnrealTournament436\\\\System\\\\V56KG2ON3.LOG" (echo V56K-CFG-PRESENT) else (echo V56K-CFG-ABSENT)\')']
+ut99:glide+ours  batch ['+ set FX_G2ON3_LOG=C:\\Games\\UnrealTournament436\\System\\V56KG2ON3.LOG', '+ set FX_G2ON3_GLIDE3=C:\\Games\\UnrealTournament436\\System\\glide3x.dll']
+                 prepare ['+ (\'exec\', \'cmd /c if exist "C:\\\\Games\\\\UnrealTournament436\\\\System\\\\V56KG2ON3.LOG\\\\*" (echo V56K-G2ON3-LOG-IS-A-FOLDER) else (del /f /q "C:\\\\Games\\\\UnrealTournament436\\\\System\\\\V56KG2ON3.LOG")\')', '+ (\'exec\', \'cmd /c if exist "C:\\\\Games\\\\UnrealTournament436\\\\System\\\\V56KG2ON3.LOG" (echo V56K-CFG-PRESENT) else (echo V56K-CFG-ABSENT)\')']
+unrealgold:glide  batch ['+ set FX_G2ON3_LOG=C:\\Games\\UnrealGold\\System\\V56KG2ON3.LOG']
+                  prepare ['+ (\'exec\', \'cmd /c if exist "C:\\\\Games\\\\UnrealGold\\\\System\\\\V56KG2ON3.LOG\\\\*" (echo V56K-G2ON3-LOG-IS-A-FOLDER) else (del /f /q "C:\\\\Games\\\\UnrealGold\\\\System\\\\V56KG2ON3.LOG")\')', '+ (\'exec\', \'cmd /c if exist "C:\\\\Games\\\\UnrealGold\\\\System\\\\V56KG2ON3.LOG" (echo V56K-CFG-PRESENT) else (echo V56K-CFG-ABSENT)\')']
+unrealgold:glide+ours  batch ['+ set FX_G2ON3_LOG=C:\\Games\\UnrealGold\\System\\V56KG2ON3.LOG', '+ set FX_G2ON3_GLIDE3=C:\\Games\\UnrealGold\\System\\glide3x.dll']
+                       prepare ['+ (\'exec\', \'cmd /c if exist "C:\\\\Games\\\\UnrealGold\\\\System\\\\V56KG2ON3.LOG\\\\*" (echo V56K-G2ON3-LOG-IS-A-FOLDER) else (del /f /q "C:\\\\Games\\\\UnrealGold\\\\System\\\\V56KG2ON3.LOG")\')', '+ (\'exec\', \'cmd /c if exist "C:\\\\Games\\\\UnrealGold\\\\System\\\\V56KG2ON3.LOG" (echo V56K-CFG-PRESENT) else (echo V56K-CFG-ABSENT)\')']
+deusex:glide  batch ['+ set FX_G2ON3_LOG=C:\\Games\\DeusEx\\System\\V56KG2ON3.LOG']
+              prepare ['+ (\'exec\', \'cmd /c if exist "C:\\\\Games\\\\DeusEx\\\\System\\\\V56KG2ON3.LOG\\\\*" (echo V56K-G2ON3-LOG-IS-A-FOLDER) else (del /f /q "C:\\\\Games\\\\DeusEx\\\\System\\\\V56KG2ON3.LOG")\')', '+ (\'exec\', \'cmd /c if exist "C:\\\\Games\\\\DeusEx\\\\System\\\\V56KG2ON3.LOG" (echo V56K-CFG-PRESENT) else (echo V56K-CFG-ABSENT)\')']
+deusex:glide+ours  batch ['+ set FX_G2ON3_LOG=C:\\Games\\DeusEx\\System\\V56KG2ON3.LOG', '+ set FX_G2ON3_GLIDE3=C:\\Games\\DeusEx\\System\\glide3x.dll']
+                   prepare ['+ (\'exec\', \'cmd /c if exist "C:\\\\Games\\\\DeusEx\\\\System\\\\V56KG2ON3.LOG\\\\*" (echo V56K-G2ON3-LOG-IS-A-FOLDER) else (del /f /q "C:\\\\Games\\\\DeusEx\\\\System\\\\V56KG2ON3.LOG")\')', '+ (\'exec\', \'cmd /c if exist "C:\\\\Games\\\\DeusEx\\\\System\\\\V56KG2ON3.LOG" (echo V56K-CFG-PRESENT) else (echo V56K-CFG-ABSENT)\')']

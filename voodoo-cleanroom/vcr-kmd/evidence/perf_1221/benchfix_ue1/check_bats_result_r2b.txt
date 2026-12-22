@@ -1,0 +1,4 @@
+cells 1071 in 103 files
+round 1 vs round 2 batch differs on 0 cell(s) []
+q2once bench vs round 2 batch differs on 73 cell(s), by lane: {'ut99:glide': 26, 'unrealgold:glide': 12, 'deusex:glide': 10, 'ut99:glide+ours': 15, 'unrealgold:glide+ours': 5, 'deusex:glide+ours': 5}
+constructor/launch_bat exceptions: 0 []

@@ -1,0 +1,26 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+..........................................ssssssssss.................... [ 18%]
+................................................ssssssssssssssssssssssss [ 24%]
+ssssss.................................................................. [ 30%]
+........................................................................ [ 36%]
+........................................................................ [ 42%]
+........................................................................ [ 48%]
+..................................................s..................... [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 84%]
+........................................................................ [ 91%]
+........................................................................ [ 97%]
+..s.s...s......s..................                                       [100%]
+=========================== short test summary info ============================
+SKIPPED [10] tests/python/test_h5_glide_094g.py:95: no retro3dfx-glide clone whose working tree is the 094g integration (gosd.h + h5aafilter.h + h5partialrow.h) - the integration's source was NOT checked
+SKIPPED [29] tests/python/test_h5_glide_osd.py:112: no retro3dfx-glide clone carrying gosd.h (fork branch retro3dfx-osd) - the FX_GLIDE_OSD hooks were NOT checked
+SKIPPED [1] tests/python/test_h5_glide_osd.py:789: no built Glide DLL with the OSD markers under voodoo-cleanroom/out or the fork clone's lib - the built-artifact markers were NOT checked
+SKIPPED [1] tests/python/test_v56k_aa_round.py:743: no retro3dfx-glide clone carries h5aafilter.h - the DLL's strings were NOT read
+SKIPPED [1] tests/python/test_voodoo2_glide_fixes.py:78: glide2x_v2.dll or mingw objdump absent - run build-v2.sh
+SKIPPED [1] tests/python/test_voodoo2_glide_fixes.py:105: fxinline.h not generated - run build-v2.sh
+SKIPPED [1] tests/python/test_voodoo2_glide_fixes.py:200: glide3x fxinline.h not generated - run build-v2.sh
+SKIPPED [1] tests/python/test_voodoo2_glide_fixes.py:333: Voodoo 2 DLLs not built - run build-v2.sh

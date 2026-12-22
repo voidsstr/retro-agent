@@ -1,0 +1,6 @@
+R01 killed   only the LAST over line judged: 1 test(s) failed: every_over_line_and_every_failure_line_counts_wh
+R02 killed   NOT FOUND judged only without an over line: 1 test(s) failed: every_over_line_and_every_failure_line_counts_wh
+R03 killed   the data path forgets +ours: 1 test(s) failed: an_empty_log_beside_another_glide2x_on_plus_ours
+R04 killed   run_one hands the check no game log: 1 test(s) failed: run_one_files_a_plain_cell_that_bound_another_gl
+restored: /home/voidsstr/development/retro-agent/.claude/worktrees/benchfix-ue1/scripts/benchmarks/v56k_bench.py md5 30a03e8e05066d749d0dca002c5fc28b
+killed 4/4
