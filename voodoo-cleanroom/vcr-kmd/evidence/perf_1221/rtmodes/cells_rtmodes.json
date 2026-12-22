@@ -1,0 +1,17 @@
+[
+ ["rtm_warm", "rtcw:allours", "1024x768", 16, []],
+ ["rtm_01", "rtcw:allours", "1024x768", 16, ["--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_01.txt", "--env", "RETROGL_PROF_STACK=1"]],
+ ["rtm_02", "rtcw:allours", "1024x768", 16, ["--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_02.txt", "--env", "RETROGL_PROF_STACK=1"]],
+ ["rtm_03", "rtcw:allours", "1024x768", 16, ["--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_03.txt", "--env", "RETROGL_PROF_STACK=1"]],
+ ["rtm_04", "rtcw:allours", "1024x768", 16, ["--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_04.txt", "--env", "RETROGL_PROF_STACK=1"]],
+ ["rtm_05", "rtcw:allours", "1024x768", 16, ["--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_05.txt", "--env", "RETROGL_PROF_STACK=1"]],
+ ["rtm_06", "rtcw:allours", "1024x768", 16, ["--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_06.txt", "--env", "RETROGL_PROF_STACK=1"]],
+ ["rtm_07", "rtcw:allours", "1024x768", 16, ["--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_07.txt", "--env", "RETROGL_PROF_STACK=1"]],
+ ["rtm_08", "rtcw:allours", "1024x768", 16, ["--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_08.txt", "--env", "RETROGL_PROF_STACK=1"]],
+ ["rtm_09", "rtcw:allours", "1024x768", 16, ["--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_09.txt", "--env", "RETROGL_PROF_STACK=1"]],
+ ["rtm_10", "rtcw:allours", "1024x768", 16, ["--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_10.txt", "--env", "RETROGL_PROF_STACK=1"]],
+ ["rtm_11", "rtcw:allours", "1024x768", 16, ["--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_11.txt", "--env", "RETROGL_PROF_STACK=1"]],
+ ["rtm_12", "rtcw:allours", "1024x768", 16, ["--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_12.txt", "--env", "RETROGL_PROF_STACK=1"]],
+ ["rtm_13", "rtcw:allours", "1024x768", 16, ["--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_13.txt", "--env", "RETROGL_PROF_STACK=1"]],
+ ["rtm_14", "rtcw:allours", "1024x768", 16, ["--env", "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_14.txt", "--env", "RETROGL_PROF_STACK=1"]]
+]

@@ -1,0 +1,490 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-22T09:32:29",
+ "cells": [
+  {
+   "name": "rt16_warm",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=2"
+   ],
+   "fps": 98.5,
+   "seconds": 72.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_p1a",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=1"
+   ],
+   "fps": 103.2,
+   "seconds": 63.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_p2a",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=2"
+   ],
+   "fps": 104.7,
+   "seconds": 60.8,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_p4a",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=4"
+   ],
+   "fps": 105.4,
+   "seconds": 73.3,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_p4b",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=4"
+   ],
+   "fps": 105.2,
+   "seconds": 66.3,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_p2b",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=2"
+   ],
+   "fps": 105.5,
+   "seconds": 65.9,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_p1b",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=1"
+   ],
+   "fps": 105.8,
+   "seconds": 64.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_p2c",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=2"
+   ],
+   "fps": 104.3,
+   "seconds": 62.8,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_p4c",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=4"
+   ],
+   "fps": 105.8,
+   "seconds": 64.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_p1c",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=1"
+   ],
+   "fps": 105.8,
+   "seconds": 65.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_p1d",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=1"
+   ],
+   "fps": 105.7,
+   "seconds": 65.3,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_p4d",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=4"
+   ],
+   "fps": 104.6,
+   "seconds": 64.5,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_p2d",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=2"
+   ],
+   "fps": 105.7,
+   "seconds": 68.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt32_warm",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=2"
+   ],
+   "fps": 67.4,
+   "seconds": 85.5,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt32_p1a",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=1"
+   ],
+   "fps": 63.3,
+   "seconds": 80.9,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt32_p2a",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=2"
+   ],
+   "fps": 60.4,
+   "seconds": 79.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt32_p4a",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=4"
+   ],
+   "fps": 67.9,
+   "seconds": 81.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt32_p4b",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=4"
+   ],
+   "fps": 66.2,
+   "seconds": 73.7,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt32_p2b",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=2"
+   ],
+   "fps": 68.5,
+   "seconds": 76.4,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt32_p1b",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=1"
+   ],
+   "fps": 67.8,
+   "seconds": 78.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_16_warm",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=2"
+   ],
+   "fps": 157.7,
+   "seconds": 46.5,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_16_p1a",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=1"
+   ],
+   "fps": 158.0,
+   "seconds": 35.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_16_p2a",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=2"
+   ],
+   "fps": 158.1,
+   "seconds": 35.3,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_16_p4a",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=4"
+   ],
+   "fps": 158.5,
+   "seconds": 35.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_16_p4b",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=4"
+   ],
+   "fps": 158.6,
+   "seconds": 35.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_16_p2b",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=2"
+   ],
+   "fps": 157.9,
+   "seconds": 35.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_16_p1b",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=1"
+   ],
+   "fps": 157.9,
+   "seconds": 35.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_warm",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=2"
+   ],
+   "fps": 169.7,
+   "seconds": 30.3,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_p1a",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=1"
+   ],
+   "fps": 172.5,
+   "seconds": 28.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_p2a",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=2"
+   ],
+   "fps": 172.9,
+   "seconds": 28.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_p4a",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=4"
+   ],
+   "fps": 173.8,
+   "seconds": 28.5,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_p4b",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=4"
+   ],
+   "fps": 172.7,
+   "seconds": 35.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_p2b",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=2"
+   ],
+   "fps": 173.0,
+   "seconds": 28.5,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_p1b",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SWAPPENDINGCOUNT=1"
+   ],
+   "fps": 172.2,
+   "seconds": 28.5,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "autodeploy_hold": "held by deployhold.py (voidsstr) until 2026-12-22 11:32:29 (not this round's hold)",
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 105s after going down",
+ "gamesync_before": {
+  "state": "idle",
+  "current_title": "",
+  "elapsed_s": 0,
+  "files_written": 0,
+  "titles_done": 0,
+  "titles_total": 0
+ },
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2026-12-22T10:08:43",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-22T10:08:43"
+}
