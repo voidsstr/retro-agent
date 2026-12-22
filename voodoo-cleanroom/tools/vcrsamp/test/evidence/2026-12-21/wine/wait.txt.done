@@ -1,0 +1,2 @@
+rc=0 end=secs taken=5981 records=5981 pid=628 tid=632 warn=low-cpu
+done: end=secs, 5981 samples in 6000 ms

@@ -1,0 +1,2 @@
+rc=7 end=none taken=0 records=0 pid=1692 tid=0
+no thread of pid 1692 used any CPU in the 1000 ms window - nothing to profile (--thread first samples the first thread anyway)

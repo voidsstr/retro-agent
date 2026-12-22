@@ -1,0 +1,1 @@
+pid=1808 main_tid=1488 decoy_tid=888 mode=wait secs=14

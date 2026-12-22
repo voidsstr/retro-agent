@@ -1,0 +1,24 @@
+# retrogl fxprof v1 samples=5997 idle=0 dropped=0 src=vcrsamp v=1 pid=1328 tid=1112 exe=vstarget.exe pick=busiest hz=1000 bucket_ms=1000 ticks=5997 wall_ms=6000 end=secs
+# vcrsamp v1 target=vstarget.exe matched=vstarget.exe pid=1328 tid=1112 pick=busiest pick_ms=1000 pick_cpu_ms=1000 low_cpu=0 threads=2 unreadable=0 hz=1000 secs=6 wait_s=30 delay_s=2 stack=1 chain=32 raw=32 snap=4096 bucket_ms=1000 new=1 nth=1 instance=0 instances_seen=0
+# vcrsamp thread 1112 cpu_ms=1000 created_ms=0 picked
+# vcrsamp thread 2044 cpu_ms=78 created_ms=0
+# vcrsamp end=secs ticks=5997 taken=5997 idle=0 ctx_fail=0 resume_fail=0 wall_ms=6000 rate_hz=999 timer=mm tick_timeouts=0 suspended_us_mean=31 suspended_us_max=269 suspended_ms_total=186 sampler_cpu_ms=0
+# vcrsamp stack on_stack=5997 not_on_stack=0 tib_fail=0 copy_fail=0 chain_depth=5993 chain_off_stack=0 chain_down=4 chain_read_fail=0 reads_past_copy=0 frames=6 records=5997 records_dropped=0 records_folded=0
+# vcrsamp modules=4 refreshes=4 refresh_fail=0 truncated=0 conflicts=0 no_room=0
+# vcrsamp frames: one .stk frame is 1000 ms of wall time from the start of sampling (the last one partial); icdprof's fps line counts those slices, not the game's frames
+00401506 4473 00400000 C:\vcrsamp_test\vstarget.exe
+0040150b 1466 00400000 C:\vcrsamp_test\vstarget.exe
+00401500 35 00400000 C:\vcrsamp_test\vstarget.exe
+0040150c 15 00400000 C:\vcrsamp_test\vstarget.exe
+00401535 2 00400000 C:\vcrsamp_test\vstarget.exe
+00401510 1 00400000 C:\vcrsamp_test\vstarget.exe
+00401521 1 00400000 C:\vcrsamp_test\vstarget.exe
+00401532 1 00400000 C:\vcrsamp_test\vstarget.exe
+00401534 1 00400000 C:\vcrsamp_test\vstarget.exe
+0040175e 1 00400000 C:\vcrsamp_test\vstarget.exe
+7c80932e 1 7c800000 C:\WINDOWS\system32\kernel32.dll
+# mod 00400000 0003f000 C:\vcrsamp_test\vstarget.exe
+# mod 77c10000 00058000 C:\WINDOWS\system32\msvcrt.dll
+# mod 7c800000 000f6000 C:\WINDOWS\system32\kernel32.dll
+# mod 7c900000 000af000 C:\WINDOWS\system32\ntdll.dll
+# stk C:\vcrsamp_test\out\deep.txt.stk records=5997 frames=6 dropped=0 chain=32 raw=32

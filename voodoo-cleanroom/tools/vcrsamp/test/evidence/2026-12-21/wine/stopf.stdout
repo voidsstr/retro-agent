@@ -1,0 +1,6 @@
+vcrsamp: target vstarget.exe pid 712
+vcrsamp:   thread 716: 1000 ms CPU in 1000 ms  <- sampled
+vcrsamp:   thread 720: 100 ms CPU in 1000 ms
+vcrsamp: sampling thread 716 of vstarget.exe (pid 712) at about 1000 Hz for 60 s -> Z:\w\out\stopf.txt
+vcrsamp: wrote Z:\w\out\stopf.txt: 4012 samples, 2 addresses, 5 modules
+vcrsamp: done: end=stop-file, 4012 samples in 4025 ms

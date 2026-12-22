@@ -1,0 +1,2 @@
+rc=0 end=process-exit taken=4745 records=4745 pid=1324 tid=928
+done: end=process-exit, 4745 samples in 4746 ms

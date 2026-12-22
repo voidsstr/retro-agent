@@ -1,0 +1,42 @@
+# retrogl fxprof v1 samples=5990 idle=0 dropped=0 src=vcrsamp v=1 pid=668 tid=676 exe=vstarget.exe pick=tid hz=1000 bucket_ms=1000 ticks=5990 wall_ms=6000 end=secs
+# vcrsamp v1 target=vstarget.exe matched=vstarget.exe pid=668 tid=676 pick=tid pick_ms=1000 pick_cpu_ms=100 low_cpu=0 threads=2 unreadable=0 hz=1000 secs=6 wait_s=0 delay_s=1 stack=1 chain=8 raw=16 snap=4096 bucket_ms=1000 new=0 nth=1 instance=0 instances_seen=0
+# vcrsamp thread 672 cpu_ms=1010 created_ms=0
+# vcrsamp thread 676 cpu_ms=100 created_ms=9 picked
+# vcrsamp end=secs ticks=5990 taken=5990 idle=0 ctx_fail=0 resume_fail=0 wall_ms=6000 rate_hz=998 timer=mm tick_timeouts=0 suspended_us_mean=89 suspended_us_max=1043 suspended_ms_total=535 sampler_cpu_ms=0
+# vcrsamp stack on_stack=5990 not_on_stack=0 tib_fail=0 copy_fail=0 chain_depth=0 chain_off_stack=401 chain_down=5589 chain_read_fail=0 reads_past_copy=0 frames=6 records=5990 records_dropped=0 records_folded=0
+# vcrsamp modules=5 refreshes=4 refresh_fail=0 truncated=0 conflicts=0 no_room=0
+# vcrsamp frames: one .stk frame is 1000 ms of wall time from the start of sampling (the last one partial); icdprof's fps line counts those slices, not the game's frames
+7bc0ba5c 5415 7bc00000 C:\windows\system32\ntdll.dll
+ee5f5711 385 00000000 ?
+7bc0bfdc 142 7bc00000 C:\windows\system32\ntdll.dll
+004015e3 5 00400000 Z:\w\vstarget.exe
+ee5f569c 5 00000000 ?
+ee5f5660 4 00000000 ?
+004015d8 3 00400000 Z:\w\vstarget.exe
+ee5f565c 3 00000000 ?
+ee5f56ab 3 00000000 ?
+ee5f57b5 3 00000000 ?
+004015df 2 00400000 Z:\w\vstarget.exe
+ee5f5672 2 00000000 ?
+ee5f5707 2 00000000 ?
+ee5f572b 2 00000000 ?
+004015a0 1 00400000 Z:\w\vstarget.exe
+004015ee 1 00400000 Z:\w\vstarget.exe
+7b077482 1 7b000000 C:\windows\system32\kernelbase.dll
+7b60d200 1 7b600000 C:\windows\system32\kernel32.dll
+7bc0bfd0 1 7bc00000 C:\windows\system32\ntdll.dll
+7bc0c620 1 7bc00000 C:\windows\system32\ntdll.dll
+7bc64e19 1 7bc00000 C:\windows\system32\ntdll.dll
+ee5f564c 1 00000000 ?
+ee5f5666 1 00000000 ?
+ee5f566f 1 00000000 ?
+ee5f5696 1 00000000 ?
+ee5f569e 1 00000000 ?
+ee5f56b7 1 00000000 ?
+ee5f56c9 1 00000000 ?
+# mod 00400000 0003f000 Z:\w\vstarget.exe
+# mod 65680000 00280000 C:\windows\system32\msvcrt.dll
+# mod 7b000000 0051b000 C:\windows\system32\kernelbase.dll
+# mod 7b600000 00156000 C:\windows\system32\kernel32.dll
+# mod 7bc00000 002ba000 C:\windows\system32\ntdll.dll
+# stk Z:\w\out\decoy.txt.stk records=5990 frames=6 dropped=0 chain=8 raw=16

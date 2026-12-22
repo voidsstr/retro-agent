@@ -1,0 +1,12 @@
+ok     spin   rc=0 samples=7983 picked tid=1868 (main 1868) spin_leaf 99.9 % of 7983; icdprof call path spin_leaf <- level2 <- level1 <- main in 99.9 % of 7983 records; the EBP chain alone reaches main in 100.0 %; target iter/s sampled 6239.5 vs not 6423.0 (-2.9 %)
+ok     exit   rc=0 done: rc=0 end=process-exit taken=4745 records=4745 pid=1324 tid=928
+ok     nth    rc=0 sampled pid 888 = the second run's 888 (the first was 744, logged as skipped: True); instance=2 instances_seen=2
+ok     deep   rc=0 walks: depth 5993 off-stack 0 down 4 read-fail 0; 5993/5997 chains are 32 frames all in deep()
+ok     wait   rc=0 EIP by module [('ntdll.dll', 5998)]; chain reaches wait_leaf/level2 in 100.0 % of 5998 records; icdprof's 8-deep call path names wait_leaf in 99.9 %
+ok     decoy  rc=0 tid=1124 (decoy 1124) EIP in decoy_leaf 0.1 % of 5986; chain reaches decoy_main in 100.0 % of 5986, through decoy_leaf (its 1 ms busy loop, mostly inside QueryPerformanceCounter) in 16.1 %
+ok     idle   rc=7 (want 7): vcrsamp: ERROR: no thread of pid 1692 used any CPU in the 1000 ms window - nothing to profile (--thread first samples the first thread anyway)
+ok     none   rc=4 (want 4): vcrsamp: ERROR: no process named nosuch.exe (waited 1 s)
+ok     args   rc=2 (want 2): vcrsamp: ERROR: --hz: not a whole number in range (1..1000)
+ok     cost   target iter/s alone 6534.5 (median of 10 s) vs sampled 6239.5 (6 s): -4.5 %
+ok     resume rc=0: vcrsamp: thread 152 was not suspended - nothing to undo
+ok     stopf  rc=0 done: rc=0 end=stop-file taken=4025 records=0 pid=1428 tid=1916

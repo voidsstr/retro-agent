@@ -1,0 +1,4 @@
+vcrsamp: target vstarget.exe pid 656
+vcrsamp: ERROR:   thread 660 cpu 0 ms
+vcrsamp: ERROR:   thread 664 cpu 0 ms
+vcrsamp: ERROR: no thread of pid 656 used any CPU in the 1000 ms window - nothing to profile (--thread first samples the first thread anyway)

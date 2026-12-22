@@ -1,0 +1,7 @@
+samples 3998 (header: {'samples': 3998, 'idle': 0, 'dropped': 0})
+
+by module:
+  100.0 %     3998  vstarget.exe
+
+top 60 functions:
+  100.0 %     3998  vstarget.exe!?

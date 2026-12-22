@@ -1,0 +1,19 @@
+stack records 7983 (dropped 0), frames 8; chosen by 'all': 8 frames, 8.0 s, 7983 samples
+chosen frames: median 1000.0 ms, longest 1000.0 ms, 1.0 fps
+
+by module (chosen frames):
+  100.0 %     7980  vstarget.exe
+    0.0 %        3  kernel32.dll
+
+time in system modules, by the first game or driver module on the call path:
+    0.0 %        3  kernel32.dll for vstarget.exe
+
+(no ntdll export table given: the system calls cannot be named)
+
+top 5 functions and their callers (heuristic: nearest return addresses):
+   99.9 %     7976  vstarget.exe!_spin_leaf
+            100.0 %  <- vstarget.exe!_level2 <- vstarget.exe!_level1 <- vstarget.exe!_main
+    0.1 %        4  vstarget.exe!_level2
+            100.0 %  <- vstarget.exe!_level1 <- vstarget.exe!_main <- vstarget.exe!___tmainCRTStartup
+    0.0 %        3  kernel32.dll!?
+            100.0 %  <- vstarget.exe!_level2 <- vstarget.exe!_level1 <- vstarget.exe!_main

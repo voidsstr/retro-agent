@@ -1,0 +1,6 @@
+vcrsamp: target vstarget.exe pid 600
+vcrsamp:   thread 604: 1010 ms CPU in 1000 ms  <- sampled
+vcrsamp:   thread 608: 100 ms CPU in 1000 ms
+vcrsamp: sampling thread 604 of vstarget.exe (pid 600) at about 1000 Hz for 6 s with stacks -> Z:\w\out\deep.txt
+vcrsamp: wrote Z:\w\out\deep.txt: 5991 samples, 5 addresses, 5 modules; stack records -> .stk
+vcrsamp: done: end=secs, 5991 samples in 6000 ms

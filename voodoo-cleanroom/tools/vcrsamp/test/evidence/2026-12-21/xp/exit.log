@@ -1,0 +1,6 @@
+vcrsamp: target vstarget.exe pid 1324
+vcrsamp:   thread 928: 1000 ms CPU in 1000 ms  <- sampled
+vcrsamp:   thread 1984: 78 ms CPU in 1000 ms
+vcrsamp: sampling thread 928 of vstarget.exe (pid 1324) at about 1000 Hz for 60 s with stacks -> C:\vcrsamp_test\out\exit.txt
+vcrsamp: wrote C:\vcrsamp_test\out\exit.txt: 4745 samples, 6 addresses, 4 modules; stack records -> .stk
+vcrsamp: done: end=process-exit, 4745 samples in 4746 ms

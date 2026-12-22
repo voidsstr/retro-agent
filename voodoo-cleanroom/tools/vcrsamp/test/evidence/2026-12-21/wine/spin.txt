@@ -1,0 +1,21 @@
+# retrogl fxprof v1 samples=7979 idle=0 dropped=0 src=vcrsamp v=1 pid=388 tid=392 exe=vstarget.exe pick=busiest hz=1000 bucket_ms=1000 ticks=7979 wall_ms=8000 end=secs
+# vcrsamp v1 target=vstarget.exe matched=vstarget.exe pid=388 tid=392 pick=busiest pick_ms=1000 pick_cpu_ms=1000 low_cpu=0 threads=2 unreadable=0 hz=1000 secs=8 wait_s=30 delay_s=2 stack=1 chain=8 raw=16 snap=4096 bucket_ms=1000 new=1 nth=1 instance=0 instances_seen=0
+# vcrsamp thread 392 cpu_ms=1000 created_ms=0 picked
+# vcrsamp thread 396 cpu_ms=100 created_ms=10
+# vcrsamp end=secs ticks=7979 taken=7979 idle=0 ctx_fail=0 resume_fail=0 wall_ms=8000 rate_hz=997 timer=mm tick_timeouts=0 suspended_us_mean=88 suspended_us_max=1700 suspended_ms_total=706 sampler_cpu_ms=190
+# vcrsamp stack on_stack=7979 not_on_stack=0 tib_fail=0 copy_fail=0 chain_depth=0 chain_off_stack=0 chain_down=7979 chain_read_fail=0 reads_past_copy=0 frames=8 records=7979 records_dropped=0 records_folded=0
+# vcrsamp modules=5 refreshes=5 refresh_fail=0 truncated=0 conflicts=0 no_room=0
+# vcrsamp frames: one .stk frame is 1000 ms of wall time from the start of sampling (the last one partial); icdprof's fps line counts those slices, not the game's frames
+00401506 6005 00400000 Z:\w\vstarget.exe
+0040150b 1969 00400000 Z:\w\vstarget.exe
+00401500 1 00400000 Z:\w\vstarget.exe
+0040150c 1 00400000 Z:\w\vstarget.exe
+0040170a 1 00400000 Z:\w\vstarget.exe
+00401754 1 00400000 Z:\w\vstarget.exe
+7b6268ca 1 7b600000 C:\windows\system32\kernel32.dll
+# mod 00400000 0003f000 Z:\w\vstarget.exe
+# mod 65680000 00280000 C:\windows\system32\msvcrt.dll
+# mod 7b000000 0051b000 C:\windows\system32\kernelbase.dll
+# mod 7b600000 00156000 C:\windows\system32\kernel32.dll
+# mod 7bc00000 002ba000 C:\windows\system32\ntdll.dll
+# stk Z:\w\out\spin.txt.stk records=7979 frames=8 dropped=0 chain=8 raw=16

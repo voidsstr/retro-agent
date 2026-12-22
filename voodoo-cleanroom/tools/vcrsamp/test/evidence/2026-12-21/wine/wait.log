@@ -1,0 +1,7 @@
+vcrsamp: target vstarget.exe pid 628
+vcrsamp:   thread 632: 0 ms CPU in 1000 ms  <- sampled
+vcrsamp:   thread 636: 100 ms CPU in 1000 ms
+vcrsamp: WARNING: thread 632 used 0 ms of CPU in 1000 ms (under 2 %): the samples will mostly show where it waits
+vcrsamp: sampling thread 632 of vstarget.exe (pid 628) at about 1000 Hz for 6 s with stacks -> Z:\w\out\wait.txt
+vcrsamp: wrote Z:\w\out\wait.txt: 5981 samples, 20 addresses, 5 modules; stack records -> .stk
+vcrsamp: done: end=secs, 5981 samples in 6000 ms

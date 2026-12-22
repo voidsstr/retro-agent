@@ -1,0 +1,1 @@
+pid=152 main_tid=1868 decoy_tid=836 mode=spin secs=24

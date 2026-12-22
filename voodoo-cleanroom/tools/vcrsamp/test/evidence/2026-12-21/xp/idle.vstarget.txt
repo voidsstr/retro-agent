@@ -1,0 +1,1 @@
+pid=1692 main_tid=1788 decoy_tid=1760 mode=idle secs=8

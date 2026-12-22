@@ -1,0 +1,7 @@
+vcrsamp: vstarget.exe pid 768 started: instance 1 since vcrsamp did - not sampled, waiting for instance 2 (--nth)
+vcrsamp: target vstarget.exe pid 780
+vcrsamp:   thread 784: 1000 ms CPU in 1000 ms  <- sampled
+vcrsamp:   thread 788: 100 ms CPU in 1000 ms
+vcrsamp: sampling thread 784 of vstarget.exe (pid 780) at about 1000 Hz for 4 s with stacks -> Z:\w\out\nth.txt
+vcrsamp: wrote Z:\w\out\nth.txt: 3988 samples, 3 addresses, 5 modules; stack records -> .stk
+vcrsamp: done: end=secs, 3988 samples in 4000 ms

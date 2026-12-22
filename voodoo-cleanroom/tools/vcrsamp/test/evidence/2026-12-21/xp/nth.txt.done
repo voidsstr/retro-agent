@@ -1,0 +1,2 @@
+rc=0 end=secs taken=4000 records=4000 pid=888 tid=1488
+done: end=secs, 4000 samples in 4001 ms

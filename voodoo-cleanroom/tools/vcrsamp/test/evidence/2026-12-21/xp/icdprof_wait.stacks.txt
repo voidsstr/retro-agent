@@ -1,0 +1,21 @@
+stack records 5998 (dropped 0), frames 6; chosen by 'all': 6 frames, 6.0 s, 5998 samples
+chosen frames: median 1000.0 ms, longest 1000.0 ms, 1.0 fps
+
+by module (chosen frames):
+  100.0 %     5998  ntdll.dll
+
+time in system modules, by the first game or driver module on the call path:
+  100.0 %     5998  ntdll.dll for vstarget.exe
+
+inside a system call (EIP at KiFastSystemCallRet), by the call:
+   99.9 %     5993  ntdll.dll!~ZwWaitForSingleObject
+    0.1 %        5  ntdll.dll!~ZwWriteFile
+
+... and by its caller [first game or driver module]:
+   99.9 %     5993  ntdll.dll!~ZwWaitForSingleObject <- kernel32.dll!~WaitForSingleObjectEx [vstarget.exe]
+    0.1 %        5  ntdll.dll!~ZwWriteFile <- kernel32.dll!~WriteFile [vstarget.exe]
+
+top 5 functions and their callers (heuristic: nearest return addresses):
+  100.0 %     5998  ntdll.dll!~KiFastSystemCallRet
+             99.9 %  <- ntdll.dll!~ZwWaitForSingleObject <- kernel32.dll!~WaitForSingleObjectEx <- kernel32.dll!~WaitForSingleObject
+              0.1 %  <- ntdll.dll!~ZwWriteFile <- kernel32.dll!~WriteFile <- ntdll.dll!~RtlAcquirePebLock

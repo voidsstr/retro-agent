@@ -1,0 +1,11 @@
+spin 0
+exit 0
+deep 0
+wait 0
+idle 7
+decoy 0
+none 4
+args 2
+stopf 0
+resume 0
+nth 0

@@ -1,0 +1,4 @@
+# the modules this run's samples fall in: base size md5 origin naming path [library]
+00400000 0003f000 c2e4d7dacf2990dc5f6c9329fda566a9 other  --exports    C:\vcrsamp_test\vstarget.exe
+77c10000 00058000 355edbb4d412b01f1740c17e3f50fa00 system --exports    C:\WINDOWS\system32\msvcrt.dll
+7c800000 000f6000 c24b983d211c34da8fcc1ac38477971d system --exports    C:\WINDOWS\system32\kernel32.dll

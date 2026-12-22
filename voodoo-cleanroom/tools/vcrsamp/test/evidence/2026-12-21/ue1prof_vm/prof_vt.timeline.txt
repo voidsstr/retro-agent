@@ -1,0 +1,5 @@
+# slice ms samples: the three modules with most samples (share of the slice)
+   0  1000   998  vstarget.exe 100.0 %
+   1  1000  1000  vstarget.exe 100.0 %
+   2  1000  1000  vstarget.exe 100.0 %
+   3  1000  1000  vstarget.exe 100.0 %

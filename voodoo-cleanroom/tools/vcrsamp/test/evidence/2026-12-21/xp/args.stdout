@@ -1,0 +1,22 @@
+usage: vcrsamp <exe-name|pid> <out-path> [--wait S] [--delay S] [--secs S]
+               [--hz N] [--stack] [--thread busiest|first|<tid>] [--new] [--nth N]
+               [--pick-ms MS] [--bucket-ms MS] [--chain N] [--raw N] [--snap BYTES]
+               [--log FILE] [--quiet] [--stop-file FILE]
+       vcrsamp --resume <tid>
+Samples one thread of another process and writes an fxprof-format profile
+(and <out-path>.stk with --stack) for scripts/benchmarks/icdprof.py.
+  --wait S       wait up to S s for the process to appear (default 0: it must exist)
+  --delay S      then wait S s before choosing the thread (a level load)
+  --secs S       sample for S s, or until the process exits (default 30, max 3600)
+  --hz N         samples a second, about (default 1000, max 1000)
+  --stack        also record the EBP chain and the words at ESP (<out>.stk)
+  --thread T     busiest (default: most CPU over --pick-ms), first, or a thread id
+  --new          only a process that started after vcrsamp did
+  --nth N        the Nth of those (implies --new): --nth 2 skips a warm-up run
+  --bucket-ms MS one .stk frame per MS of wall time (default 1000)
+  --chain N --raw N --snap B  EBP-chain depth (8, max 32), words at ESP (16, max 64),
+                 bytes of stack copied per sample (4096, max 65536)
+  --stop-file F  stop early when F exists (default <out-path>.stop)
+  --resume T     resume thread T once: recovery if vcrsamp was killed mid-sample
+Writes <out-path>.done (rc=N ...) last, on success and on failure.
+vcrsamp: ERROR: --hz: not a whole number in range (1..1000)
