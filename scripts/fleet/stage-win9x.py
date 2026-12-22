@@ -95,14 +95,15 @@ rem NT-only. The desktop shortcut starts in this folder, which is also where
 rem Quake looks for ID1.
 rem
 rem VOODOO holds a copy of GLQUAKE.EXE beside the 3dfx MiniGL, named
-rem OPENGL32.DLL - the Quake II 3.20 build, which has no P6 or MMX
-rem instructions and so runs on a Pentium without MMX. Windows loads a DLL
-rem from the exe's own folder first, so only THIS launcher uses the MiniGL.
-rem The shared GLQUAKE.EXE keeps the system OpenGL on every other box.
+rem OPENGL32.DLL - since 2026-12-21 Kingpin's MiniGL 1.48, 2.7 percent faster
+rem than the Quake II 3.20 build this folder had, and like it measured running
+rem on a Pentium without MMX - .243's P54C. Windows loads a DLL from the exe's
+rem own folder first, so only THIS launcher uses the MiniGL. The shared
+rem GLQUAKE.EXE keeps the system OpenGL on every other box.
 rem
 rem 640x480x16 is the mode EVERY Voodoo scans out: a Voodoo 1 has no 800x600
-rem and no Voodoo 1 or 2 has a 32-bit mode. On .243's Voodoo 2 it ran 49.4,
-rem 49.8 and 44.9 fps in demo1-3. The Voodoo 2's 800x600 is Q1V800.BAT -
+rem and no Voodoo 1 or 2 has a 32-bit mode. On .243's Voodoo 2 it runs demo1
+rem at 51.5 and demo2 at 52.2 fps. The Voodoo 2's 800x600 is Q1V800.BAT -
 rem measured working there too, so the old note that an 8 MB card cannot
 rem hold it was wrong. A Voodoo 1 or 2 renders at its own mode whatever the
 rem desktop is, so FLEETRES does not apply here.
@@ -331,8 +332,18 @@ def q1pack_rules():
     return rules
 
 
+# ---- the 3dfx MiniGL beside GLQuake: Kingpin's 1.48 (2026-12-21, .243) -------
+# MEASURED (voodoo-cleanroom/voodoo2/README.md, results/glq148_1221): GLQuake's
+# demo1 and demo2 at 640x480x16 as Q1V640.BAT runs them, interleaved, three
+# runs each - 1.48 51.5 / 52.2 fps against the folder's 332ee07b (Quake II
+# 3.20's MiniGL) 50.1 / 51.3, every 1.48 run above every 332ee07b run. The
+# frames: results/glq148_1221/shots. The same file Quake II's trees carry
+# (Q2_MINIGL below), pinned once.
+MINIGL_148 = {"lib": "Kingpin/3dfxgl.dll", "md5": "4cfb7da7421ae4f7b919a1b9d30b5128"}
+
+
 QUAKE1 = {
-    "copies": dict(Q1_PACK_SOURCES),
+    "copies": dict(Q1_PACK_SOURCES, **{"VOODOO/OPENGL32.DLL": MINIGL_148}),
     "bats": dict({
         "Q1V640.BAT": Q1V640,
         "Q1V800.BAT": Q1V800,
@@ -781,7 +792,7 @@ HALFLIFE1 = {
 # Quake II paths. It opens 3 colour buffers + 1 aux, which a Voodoo 2's 4 MB
 # frame buffer holds at 640x480 and 800x600. Its GL_RENDERER is "3Dfx
 # Interactive Voodoo^2(tm)", where 332ee07b's is "...Voodoo(tm)".
-Q2_MINIGL = {"lib": "Kingpin/3dfxgl.dll", "md5": "4cfb7da7421ae4f7b919a1b9d30b5128"}
+Q2_MINIGL = MINIGL_148
 
 
 # ---- Quake II mission packs on Quake2Complete --------------------------------

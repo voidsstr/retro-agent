@@ -51,7 +51,7 @@ How this list was made:
 
 | what | where | evidence |
 |---|---|---|
-| then the steps in `QUEUE.txt`, each with its own clean boot: the cfg 7 overlay-filter / LOD-dither round, the SLI band-height round (`sliband`, never measured before), the three code candidates once reviewed, the DOOM 3 stack profile, the 0.1.105 texround gate | `.124` | `vcr-kmd/evidence/perf_1221/queue_main_1221b.sh` |
+| the steps in `QUEUE.txt`, each with its own clean boot. The cfg 7 overlay-filter / LOD-dither round is done (below). Next: the SLI band-height round (`sliband`, never measured before), the three code candidates once reviewed, the DOOM 3 stack profile, the 0.1.105 texround gate, the UE1 profile (`ue1prof`, vcrsamp) | `.124` | `vcr-kmd/evidence/perf_1221/queue_main_1221b.sh` |
 | three V5 code candidates: Glide copy plan, DOT3 palette in SSE, exact strips | host | workflow `wsd8j1j8t` |
 | the plan for our own Voodoo 2 MiniGL (Quake II first) | host | workflow `wf2akmwib` -> `docs/v2-minigl-plan.md` |
 | `vcrsamp`, a sampling profiler for titles that do not load our ICD (UT99 on Glide first) | host | workflow `wsi2fmkcr` -> `tools/vcrsamp/` |
@@ -74,6 +74,10 @@ These are decisions, or verdicts that need someone looking at the CRT:
    mip line for 1.5-8.6 %. Do you want it, and should it be the default?
 5. **Picture verdicts at the CRT:**
    - the quincunx AA filters (AAF rounds 4-6);
+   - **the video filter under 4x AA** (`vcr-kmd/evidence/perf_1221/aafilt/README.md`). Below 1024 px, point
+     sampling (`SSTH3_OVERLAYMODE=-1`) or the 4x1 tap (`2`) is 7.5-15.7 % faster than the default 2x2 box
+     filter: Quake III 800x600x32 46.8 -> 53.8, Quake II 800x600x16 71.5 -> 82.7. Is the picture as good?
+     Turning the AA LOD dither off draws sharper textures for 2.6-3.6 %. Is that worth it?
    - the Voodoo 2 output filter threshold `0x180c18`;
    - the Voodoo 2 splash on the screen (it has been captured only from the back buffer).
 6. **The 85 Hz refresh A/B** (attended).
@@ -257,6 +261,9 @@ Unproven:
   `3dfxgl.dll` (`stage-win9x.py` `Q2_MINIGL`), `.243` has it through GAMESYNC, and as the
   launcher runs it (DirectSound 22 kHz) it is +1.2 % (25.6 against 25.3, every run ahead;
   `ship148_1221`). With sound off it was +4.3 %; why the saving shrinks with sound is open.
+- **GLQuake's MiniGL is 1.48 too** (2026-12-21 night): `Quake1\VOODOO\OPENGL32.DLL`, +2.7 % in demo1 and
+  +1.7 % in demo2 on `.243`, frames the same once the game clock is fixed (`voodoo2/README.md`). Hexen II's
+  `VOODOO\OPENGL32.DLL` is the same `332ee07b`; its A/B (`plans/glh148_1221.sh`) is running.
 - **Dynamic lights cost about 10 %** (`q2q1221`: `gl_dynamic 0` 27.2 / 27.8 against 25.0).
   This is a ceiling covering the game, the MiniGL and our download (2.1 % of the frame).
 - **Vertex continuation is closed.** It lost on the uncached box (tc1220: -4.5 % / -3.7 %) and on

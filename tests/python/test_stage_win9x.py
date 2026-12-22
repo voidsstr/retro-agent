@@ -612,6 +612,19 @@ def test_both_quake2_trees_carry_kingpins_minigl_1_48():
     assert "+set gl_driver 3dfxgl" in sw9.Q2_EARLY_GL
 
 
+def test_glquakes_voodoo_folder_carries_the_same_minigl_1_48():
+    """GLQuake on Win9x loads the MiniGL as VOODOO\\OPENGL32.DLL beside its own GLQUAKE.EXE
+    (Q1V640.BAT and the mission-pack launchers). 1.48 runs demo1 51.5 and demo2 52.2 fps against
+    the folder's earlier 332ee07b's 50.1 / 51.3 on .243, every run above every run (2026-12-21,
+    voodoo-cleanroom/voodoo2/results/glq148_1221). ONE pin for all three trees, so a later change
+    of MiniGL cannot reach Quake II and miss Quake."""
+    assert sw9.QUAKE1["copies"]["VOODOO/OPENGL32.DLL"] is sw9.MINIGL_148 is sw9.Q2_MINIGL
+    v640 = sw9.QUAKE1["bats"]["Q1V640.BAT"]
+    assert "Kingpin's MiniGL 1.48" in v640 and "start /w VOODOO\\GLQUAKE.EXE" in v640
+    # a lone percent sign in a batch line is eaten by both shells' expansion
+    assert "%" not in v640.split("if not exist")[0].replace("%windir%", "")
+
+
 def test_quake1_mission_packs():
     """Scourge of Armagon and Dissolution of Eternity (2026-10-01): the packs'
     data from the share's TOSEC zips, md5-pinned; each pack gets a Win9x Voodoo

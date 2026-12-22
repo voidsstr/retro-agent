@@ -856,6 +856,58 @@ kHz, it is 1.2 % faster on `.243`, and every 1.48 run beat every 332ee07b run.**
   (`test_quake2s_own_minigl_is_1_48_and_says_voodoo2_tm`) and
   `tests/python/test_v2run_proves_its_driver.py`.
 
+### 2026-12-21 (night): GLQuake's MiniGL is 1.48 too, and the picture check that needed a control
+
+**`Quake1\VOODOO\OPENGL32.DLL` is now the same MiniGL 1.48 (`4cfb7da7`) in place of Quake II
+3.20's `332ee07b`. GLQuake runs 2.7 % faster in demo1 and 1.7 % in demo2 on `.243`, and every 1.48
+run beat every 332ee07b run. The frames are the same.**
+
+- **The timing** (`plans/glq148_1221.sh`, `results/glq148_1221/`): GLQuake 0.97 as `Q1V640.BAT`
+  runs it, 640x480x16 with its own sound, over 3dfx's system Glide 2 3.02.02 (GLQuake has no
+  game-local Glide). The runs went w o n n o o n. An "n" arm staged 1.48 through the new
+  `glquake_win9x_bench.py --stage OPENGL32.DLL=...`, which keeps the original outside the repo
+  and puts it back afterwards. Every n arm read back `332ee07b`, `ok: true`
+  (`results_n*.json` `game_local_after`). `--expect-renderer` would have failed any run whose
+  GL_RENDERER was not the MiniGL meant.
+
+| MiniGL | demo1 | demo2 |
+|---|---|---|
+| Quake II 3.20's `332ee07b` (the folder's) | 49.9 / 50.1 / 50.4 = **50.1** | 51.3 / 51.5 / 51.1 = **51.3** |
+| **Kingpin's 1.48 `4cfb7da7`** | 51.7 / 51.5 / 51.2 = **51.5** | 52.1 / 52.2 / 52.2 = **52.2** |
+
+- **The picture needed a control, because a GLQuake timedemo is not frame-deterministic.**
+  `q1shots.py` (new) stages our Glide 2 (`79b8644c`) beside `GLQUAKE.EXE` for one run, writes
+  frames through `FX_V2_SHOT`, and compares runs (`compare --window N`).
+  - First two runs (`shots/`): median 8,291 pixels apart per frame, 55,917 at most. The
+    console sat at a different height in frames 60-62, and the ammo counter read 52 against 53.
+  - Each MiniGL run twice (`plans/glq148_shots2_1221.sh`, `shots2/`): stock against stock
+    differed MORE (median 32,511) than stock against 1.48 (6,279-29,690). Quake moves entities
+    by real frame time, so frame N is a different moment in every run.
+  - With the game's clock fixed (`+host_framerate 0.02 +con_notifytime 0`,
+    `plans/glq148_shots3_1221.sh`, `shots3/`), all four runs show the same view. Walls, ceiling,
+    weapon and HUD are pixel-identical between the MiniGLs. Particles differ, because Quake
+    places them at random. A floor seen at a grazing angle speckles in the same region and
+    density between two runs of ONE MiniGL as between the two MiniGLs, and its mean brightness
+    is the same in all four (25, 18, 11). In frames where the runs' game state matched (195,
+    196, 204, 205, 207, 890), 1.48 and 332ee07b were 6-34 pixels apart out of 307,200.
+  - Medians: stock/stock 11,367, 1.48/1.48 8,885, stock/1.48 3,847 and 2,092
+    (`shots3/cmp_*.json`). `shots3/residual.json` counts the pixels that differ in both
+    stock/1.48 pairs and in neither same-MiniGL pair: median 320 a frame. The rest is the
+    grazing floor in frames 899-902, which moves between runs of one MiniGL too.
+  - The repo keeps frames 200, 898 and 900 of the four `shots3` runs and three comparison sheets
+    (`sheets/`). All 306 frames are on the dev host in
+    `~/.retro-fleet/v2-evidence/2026-12-21/glq148_1221/` (md5-checked copy).
+- **The staging.** `stage-win9x.py` pins the file once (`MINIGL_148`; `Q2_MINIGL` is the same
+  object). `--only Quake1` wrote `VOODOO/OPENGL32.DLL` and the new `Q1V640.BAT` text, each read
+  back through `/mnt`. The mission-pack launchers (`-hipnotic`, `-rogue`) use the same folder and
+  so get it too.
+- **To undo it:** drop `"VOODOO/OPENGL32.DLL"` from `QUAKE1["copies"]` and put `332ee07b` back
+  from `Files/Games/Windows XP/Quake II v3.20/3dfxgl.dll` with `sharewrite.py`.
+- Tests: `tests/python/test_stage_win9x.py` (`test_glquakes_voodoo_folder_carries_the_same_minigl_1_48`),
+  `tests/python/test_glquake_win9x_bench.py` (the `--stage` save/restore, a part-way failure
+  restoring everything, Hexen II's `DATA1` log, and the Quake II check accepting both MiniGL
+  builds) and `tests/python/test_q1shots.py`.
+
 ## Results in the VM (86Box, not the chip)
 
 Quake II 3.20 demo1, 640x480x16. Each row is one VM boot; VM fps is an

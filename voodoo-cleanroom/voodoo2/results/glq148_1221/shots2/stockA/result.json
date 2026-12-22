@@ -1,0 +1,58 @@
+{
+ "label": "stockA",
+ "host": "192.168.1.243",
+ "exe": "E:\\GAMES\\Quake1\\VOODOO\\GLQUAKE.EXE",
+ "demo": "demo1",
+ "staged": {
+  "GLIDE2X.DLL": {
+   "source": "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/voodoo2/out/glide2x_v2.dll",
+   "md5": "79b8644c26571c85756c4f34fac4cab7"
+  }
+ },
+ "started": "2026-12-21 20:41:51",
+ "game_local_before": {
+  "E:\\GAMES\\Quake1\\VOODOO\\GLIDE2X.DLL": null
+ },
+ "renderer": "3Dfx Interactive Voodoo(tm)",
+ "timedemo": "969 frames  29.2 seconds  33.1 fps",
+ "shots_got": [
+  195,
+  196,
+  197,
+  198,
+  199,
+  200,
+  201,
+  202,
+  203,
+  204,
+  205,
+  206,
+  207,
+  890,
+  891,
+  892,
+  893,
+  894,
+  895,
+  896,
+  897,
+  898,
+  899,
+  900,
+  901,
+  902,
+  903,
+  904,
+  905,
+  906,
+  907,
+  908
+ ],
+ "game_local_after": {
+  "E:\\GAMES\\Quake1\\VOODOO\\GLIDE2X.DLL": {
+   "after": "absent",
+   "ok": true
+  }
+ }
+}

@@ -99,13 +99,125 @@ async def kill_image(c, image):
             await cmd(c, "PROCKILL %d" % p["pid"])
 
 
+# --stage NAME=FILE (2026-12-21): a file beside the exe for this invocation only - another 3dfx
+# MiniGL as VOODOO\OPENGL32.DLL, say. The file already there is read first and kept OUTSIDE the
+# repo (KEEP_DIR: it is usually a vendor binary, and the results folder is committed), the staged
+# bytes are read back before any run, and the original is put back - and read back - in a finally,
+# whatever the runs did. An unreadable original stops the run before anything is touched.
+STAGE_NAME_RE = re.compile(r"^[A-Za-z0-9_]{1,8}\.[Dd][Ll][Ll]$")
+KEEP_DIR = os.path.expanduser(os.path.join("~", ".retro-fleet", "v2-evidence", "rollback"))
+
+
+def parse_stage(spec):
+    """(NAME upper-cased, bytes, local path) for one --stage NAME=FILE."""
+    if "=" not in spec:
+        raise ValueError("--stage wants NAME=FILE, not %r" % spec)
+    name, path = spec.split("=", 1)
+    if not STAGE_NAME_RE.match(name):
+        raise ValueError("--stage name %r: an 8.3 .dll name beside the exe" % name)
+    with open(path, "rb") as f:
+        data = f.read()
+    if data[:2] != b"MZ":
+        raise ValueError("%s is not a DLL (no MZ header)" % path)
+    return name.upper(), data, path
+
+
+def _md5(b):
+    import hashlib
+    return hashlib.md5(b).hexdigest()
+
+
+async def read_file(c, path):
+    st, d = await cmd(c, "DOWNLOAD " + path)
+    if st == 1 or (st == 0 and d and not d.startswith(b"ERR")):
+        return d
+    return None
+
+
+async def exists(c, path):
+    folder, name = path.rsplit("\\", 1)
+    st, d = await cmd(c, "DIRLIST " + folder)
+    try:
+        j = json.loads(d)
+    except (ValueError, TypeError):
+        raise RuntimeError("DIRLIST %s did not answer JSON - cannot tell whether %s is there" % (folder, name))
+    ents = j.get("entries", []) if isinstance(j, dict) else j
+    return any(str(e.get("name", "")).upper() == name.upper() for e in ents)
+
+
+async def stage_files(c, exedir, stages, done, keep_dir=None, host="box"):
+    """Stage every (NAME, bytes, path) beside the exe. Each file is appended to the CALLER's list
+    `done` - (remote path, original bytes or None, before {size, md5} or None) - before it is
+    touched, so restore_files(done) puts back everything that was touched even when this raises
+    part-way through."""
+    keep_dir = keep_dir or os.path.join(KEEP_DIR, host)
+    for name, data, path in stages:
+        here = exedir + "\\" + name
+        old = None
+        if await exists(c, here):
+            old = await read_file(c, here)
+            if old is None:
+                raise RuntimeError("%s exists but could not be read - not touching it" % here)
+            os.makedirs(keep_dir, exist_ok=True)
+            keep = os.path.join(keep_dir, "%s_%s" % (name, _md5(old)))
+            if not os.path.exists(keep):
+                with open(keep, "wb") as f:
+                    f.write(old)
+        done.append((here, old, {"size": len(old), "md5": _md5(old)} if old is not None else None))
+        if old is not None:
+            await cmd(c, "DELETE " + here)
+            if await exists(c, here):
+                raise RuntimeError("%s could not be deleted" % here)
+        await cmd(c, "UPLOAD " + here, binary_payload=data)
+        back = await read_file(c, here)
+        if back is None or _md5(back) != _md5(data):
+            raise RuntimeError("%s did not read back as %s (%s) - not run"
+                               % (here, path, _md5(back)[:8] if back else "unreadable"))
+    return done
+
+
+async def restore_files(c, done):
+    """Put every original back (or remove a file that was not there) and read it back.
+    Returns {remote path: {"after": md5 or "absent", "ok": bool}}."""
+    out = {}
+    for here, old, _before in reversed(done):
+        try:
+            await cmd(c, "DELETE " + here)
+            if old is not None:
+                await cmd(c, "UPLOAD " + here, binary_payload=old)
+                back = await read_file(c, here)
+                ok = back is not None and _md5(back) == _md5(old)
+                out[here] = {"after": _md5(back) if back else "unreadable", "ok": ok}
+            else:
+                gone = not await exists(c, here)
+                out[here] = {"after": "absent" if gone else "still there", "ok": gone}
+        except Exception as e:  # noqa: BLE001 - every file gets its attempt; the banner says it
+            out[here] = {"after": "error: %s" % e, "ok": False}
+        if not out[here]["ok"]:
+            print("!" * 72 + "\n!!! %s WAS NOT PUT BACK (%s) - the box is not as found\n" % (here, out[here]["after"])
+                  + "!" * 72, flush=True)
+    return out
+
+
+def renderer_check(expect, renderer):
+    """None, or why a run with --expect-renderer cannot count."""
+    if not expect:
+        return None
+    if renderer is None:
+        return "no GL_RENDERER line in qconsole.log - which driver drew is unknown"
+    if not renderer.startswith(expect):
+        return "GL_RENDERER is %r, not %r - another driver drew this run" % (renderer, expect)
+    return None
+
+
 async def one_run(c, a, w, h, demo):
     base = a.basedir.rstrip("\\")
     image = a.exe.replace("/", "\\").split("\\")[-1].upper()   # GLQUAKE.EXE, WINQUAKE.EXE ...
-    log = base + "\\ID1\\QCONSOLE.LOG"
+    log = base + "\\%s\\QCONSOLE.LOG" % getattr(a, "gamedir", "ID1")
     await cmd(c, "DELETE " + log)
-    line = ("LAUNCH %s\\%s -basedir %s -width %d -height %d -bpp %d -condebug +timedemo %s"
-            % (base, a.exe, base, w, h, a.bpp, demo))
+    extra = getattr(a, "game_args", "")
+    line = ("LAUNCH %s\\%s -basedir %s -width %d -height %d -bpp %d%s -condebug +timedemo %s"
+            % (base, a.exe, base, w, h, a.bpp, (" " + extra) if extra else "", demo))
     t0 = time.time()
     st, d = await cmd(c, line)
     if st != 0:
@@ -132,6 +244,9 @@ async def one_run(c, a, w, h, demo):
     else:
         res["error"] = "no timedemo line in qconsole.log within %ds" % a.timeout
         res["log_tail"] = text[-600:]
+    unproven = renderer_check(getattr(a, "expect_renderer", None), res["renderer"])
+    if unproven and "error" not in res:
+        res["error"] = unproven         # a number from an unknown driver is not a result
     # Leave cleanly. After a timedemo quake.rc's demo loop plays the next demo,
     # so TILDE opens the console and `quit` from the console exits at once. If
     # nothing was playing, TILDE opened the main menu instead: ESCAPE drops back
@@ -168,8 +283,12 @@ Q2_MODES = {(320, 240): 0, (400, 300): 1, (512, 384): 2, (640, 480): 3,
 
 Q2_WORK = "C:\\Q2B"   # on the box: the batch Quake II starts from
 
-# What each gl_driver prints as GL_RENDERER (W98BUILD VM and .243, 2026-12-19/20)
-Q2_RENDERER_OF = {"3dfxgl": "3Dfx Interactive Voodoo(tm)", "3dfxvgl": "3Dfx/Voodoo2/"}
+# What each gl_driver prints as GL_RENDERER (W98BUILD VM and .243, 2026-12-19/20). 3dfxgl names
+# two MiniGL builds: the library's Quake II trees carry 1.48 ("Voodoo^2(tm)", Kingpin's) since
+# 2026-12-21, and the 3.20 media's own build says "Voodoo(tm)". Either is 3dfx's MiniGL; the
+# check is that the MiniGL drew - not 3dfx's ICD, not the system opengl32.
+Q2_RENDERER_OF = {"3dfxgl": ("3Dfx Interactive Voodoo^2(tm)", "3Dfx Interactive Voodoo(tm)"),
+                  "3dfxvgl": ("3Dfx/Voodoo2/",)}
 
 
 def q2_game_args(ref, gl_driver, mode, cvars):
@@ -208,7 +327,8 @@ def q2_renderer_check(ref, gl_driver, renderer):
         return "no GL_RENDERER line in qconsole.log - which driver drew is unknown"
     want = Q2_RENDERER_OF.get(gl_driver)
     if want and not renderer.startswith(want):
-        return "GL_RENDERER is %r, not %s's - another driver drew this run" % (renderer, gl_driver)
+        return "GL_RENDERER is %r, not %s's (%s) - another driver drew this run" % (
+            renderer, gl_driver, " or ".join(want))
     return None
 
 
@@ -332,7 +452,24 @@ async def main():
                     type=lambda kv: tuple(kv.split("=", 1)),
                     help="quake2: NAME=VALUE as an early +set on quake2.exe's command line "
                          "(applied before sound/video init); repeatable, 127-char limit")
+    ap.add_argument("--gamedir", default="ID1",
+                    help="glquake: the game folder that holds qconsole.log (Hexen II: DATA1)")
+    ap.add_argument("--game-args", dest="game_args", default="",
+                    help="glquake: more of the launcher's switches, before -condebug "
+                         "(Hexen II's: --game-args='-heapsize 32768 -nocdaudio' - with the '=', "
+                         "or argparse takes the leading '-' for an option)")
+    ap.add_argument("--stage", action="append", default=[], metavar="NAME=FILE",
+                    help="glquake: put FILE beside the exe as NAME for this invocation (e.g. "
+                         "OPENGL32.DLL=<another 3dfx MiniGL>); the original is kept outside the repo "
+                         "and put back afterwards; repeatable")
+    ap.add_argument("--expect-renderer", dest="expect_renderer", default=None,
+                    help="glquake: a run whose GL_RENDERER does not start with this is an error")
     a = ap.parse_args()
+    stages = [parse_stage(x) for x in a.stage]
+    if len({n for n, _d, _p in stages}) != len(stages):
+        raise SystemExit("--stage names a file twice")
+    if stages and a.game != "glquake":
+        raise SystemExit("--stage is for --game glquake (v2run.py stages Quake II's files)")
 
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     outdir = os.path.join(REPO, "scripts", "benchmarks", "results",
@@ -352,15 +489,28 @@ async def main():
         await asyncio.sleep(3)
         st, d = await cmd(c, "PROCLIST")
         meta["processes_during_run"] = sorted(set(names(d)))
-        for part in a.matrix.split(";"):
-            mode, demos = part.split(":")
-            w, h = (int(x) for x in mode.split("x"))
-            for demo in demos.split(","):
-                for r in range(a.runs):
-                    res = await (one_run_q2 if a.game == "quake2" else one_run)(c, a, w, h, demo)
-                    res["run"] = r + 1
-                    results.append(res)
-                    print(json.dumps(res), flush=True)
+        exedir = (a.basedir.rstrip("\\") + "\\" + a.exe.replace("/", "\\")).rsplit("\\", 1)[0]
+        staged = []
+        try:
+            if stages:
+                image = a.exe.replace("/", "\\").split("\\")[-1]
+                if await running(c, image):
+                    raise RuntimeError("%s is running - nothing is staged beside it" % image)
+                await stage_files(c, exedir, stages, staged, host=a.host)
+                meta["game_local_before"] = {h: b for h, _o, b in staged}
+                meta["staged"] = {exedir + "\\" + n: {"source": p, "md5": _md5(dd)} for n, dd, p in stages}
+            for part in a.matrix.split(";"):
+                mode, demos = part.split(":")
+                w, h = (int(x) for x in mode.split("x"))
+                for demo in demos.split(","):
+                    for r in range(a.runs):
+                        res = await (one_run_q2 if a.game == "quake2" else one_run)(c, a, w, h, demo)
+                        res["run"] = r + 1
+                        results.append(res)
+                        print(json.dumps(res), flush=True)
+        finally:
+            if staged:
+                meta["game_local_after"] = await restore_files(c, staged)
     finally:
         try:
             await cmd(c, "LAUNCH %s\\%sDESKFIX9.EXE" % (a.basedir.rstrip("\\"),
