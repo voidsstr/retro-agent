@@ -1,0 +1,843 @@
+{
+ "meta": {
+  "what": "GL call subset and window-system contract per title, for a clean-room Voodoo 2 MiniGL; Quake II first",
+  "legend": {
+   "titles": "Q2 = Quake II 3.20 ref_gl b6d33427 (Quake2Win9x and Quake2Complete), Q1 = GLQuake VOODOO\\GLQUAKE.EXE bcf40493, H2 = Hexen II VOODOO\\GLH2.EXE c450ea8a, HL = Half-Life hw.dll 374a87fd, SiN = SiN Gold ref_gl 050bdfd6, KP = Kingpin ref_gl 99256901",
+   "freq": "frame-hot = many per frame; frame = every frame, a few to tens; level = map load/registration; init = context creation and vid_restart; rare = console command, menu, cinematic; never-default = only with a non-default cvar or an extension 3dfx does not advertise. Q2 frequencies assume default cvars: the staged autoexec.cfg sets vid_fullscreen and execs fleetkey.cfg and the launcher-written fleetres.cfg (gl_mode, vid_fullscreen only); .243's own config.cfg was not read.",
+   "mgl332": "export size class in 3dfx 332ee07b from the export table: 'stub-run 16B' = inside the 302-entry run of 16-byte exports at RVA 0x1000; 'NB' = distance to the next export (an upper bound, may include static code). An entry of 16 bytes or less is a no-op, a tiny function or a jump/fall-through into shared code, and size alone cannot tell which (148's glVertex3fv is 16B and plainly does work), so 'stub' is not proof of a no-op. '148:' notes where build 4cfb7da7 differs."
+  },
+  "board_and_bench": ".243 P166 Win98SE, one Voodoo 2; Quake II demo1 640x480x16, sound off, MiniGL 332ee07b over our glide2x 12edd324; bench: quake2.exe +set logfile 2 +set vid_ref gl +set gl_driver 3dfxgl +set gl_mode 3 +exec bench.cfg (logfile 2, cl_maxfps 1000, gl_swapinterval 0, timedemo 1, demomap demo1.dm2). Measured shot run: ref_gl loaded once and mode 3 set once, before autoexec.cfg -> fleetkey.cfg -> fleetres.cfg -> bench.cfg; 688 frames in 25.3 s (27.2 fps with the shot captures). So one context per run here, though a fleetres.cfg gl_mode that differs from the command line reloads the renderer in the same process"
+ },
+ "titles": {
+  "Q2": {
+   "bins": "ref_gl.dll b6d33427 (234,496 B, 1998-10-16; its strings match id's GPL 3.21 source); quake2.exe 57dd2cf4 (Quake2Win9x) / d4fe1288 (Quake2Complete)",
+   "minigl": "3dfxgl.dll 332ee07b loaded by name from gl_driver",
+   "path": "QGL minidriver"
+  },
+  "Q1": {
+   "bins": "Quake1\\VOODOO\\GLQUAKE.EXE bcf40493 (1997-11-12)",
+   "minigl": "VOODOO\\OPENGL32.DLL = 332ee07b (the same build as Q2)",
+   "path": "static import OPENGL32.dll"
+  },
+  "H2": {
+   "bins": "HexenII\\VOODOO\\GLH2.EXE c450ea8a (1997-09-05)",
+   "minigl": "VOODOO\\OPENGL32.DLL = 332ee07b; HexenII\\Glroot-3dfx-minigl\\opengl32.dll 914847f5 (126,464 B, 46 glide2x imports) sits unused",
+   "path": "static import OPENGL32.dll"
+  },
+  "HL": {
+   "bins": "hw.dll 374a87fd (1,175,552 B, 1.1.0.8, 2001-09-21)",
+   "minigl": "3dfxgl.dll = gldrv\\3dfxgl.dll = d3d7c67f '3Dfx MiniGL 1.45'",
+   "path": "QGL (Play * - Voodoo.bat: hl.exe -nosierra -full -gl -gldrv 3dfxgl.dll -w 640 -h 480 -toconsole [-game dmc|tfc]; gldrv\\drvmap.txt)"
+  },
+  "SiN": {
+   "bins": "ref_gl.dll 050bdfd6 (278,528 B, 2001-01-22; ref_soft.dll is a byte copy of it; ref_soft_real.dll d5320ca5; ref_gl_amd.dll 4dd5b116)",
+   "minigl": "3dfxgl.dll 226edb25 (FileVersion 1.4)",
+   "path": "QGL minidriver (sin.exe +set vid_ref gl +set gl_driver 3dfxgl +set gl_mode 3 +set vid_fullscreen 1 +set s_khz 22)",
+   "measured": "SiN demo1 11.6-12.0 fps on .243 (sin.csv)"
+  },
+  "KP": {
+   "bins": "ref_gl.dll 99256901 (278,528 B, 1999-06-18)",
+   "minigl": "3dfxgl.dll 4cfb7da7 '3Dfx MiniGL 1.48'",
+   "path": "QGL minidriver (kingpin.exe +set vid_ref gl +set gl_driver 3dfxgl +set gl_mode 0 +set vid_fullscreen 1, after a DAEMON Tools mount)",
+   "measured": "requires.json: menu and sr1 in-game with timerefresh 60.4 fps (vsync-capped) at 640x480, measured in the W98BUILD VM (86Box Voodoo 2), not on .243"
+  }
+ },
+ "functions": [
+  {
+   "name": "glBegin",
+   "titles": "Q2 Q1 H2 (+SiN KP HL)",
+   "freq": "Q2 frame-hot",
+   "args": "Q2 default: GL_POLYGON (world+bmodel surfaces, SGIS single pass, flowing), GL_TRIANGLE_FAN (alias, warps EmitWaterPolys, null model), GL_TRIANGLE_STRIP (alias, beams), GL_TRIANGLES (all particles in ONE Begin), GL_QUADS (every Draw_Char/Draw_Pic/Draw_Fill is its own Begin/End; sky faces; sprites; polyblend). Non-default only: GL_POINTS (point_parameters path), GL_LINE_STRIP (gl_showtris), GL_LINES (stereo), FAN (gl_flashblend 1), STRIP (gl_shadows 1). Q1/H2: QUADS, TRIANGLE_FAN, TRIANGLE_STRIP, POLYGON, TRIANGLES.",
+   "notes": "3dfx sends each polygon as separate grDrawTriangle calls; imports no grDrawPolygon*/VertexList.",
+   "mgl332": "64B; 148: 128B"
+  },
+  {
+   "name": "glEnd",
+   "titles": "Q2 Q1 H2",
+   "freq": "Q2 frame-hot",
+   "args": "()",
+   "notes": "1 per primitive; 2D draws one quad per Begin/End.",
+   "mgl332": "16B; 148: 48B"
+  },
+  {
+   "name": "glVertex3fv",
+   "titles": "Q2 Q1 H2",
+   "freq": "Q2 frame-hot",
+   "args": "world verts (VERTEXSIZE 7 floats: xyz s t ls lt) after 2x glMTexCoord2fSGIS; alias s_lerped[] after glTexCoord2f+glColor4f; particle origin; sprites, beams, sky (MakeSkyVec), warps",
+   "notes": "3dfx: vertex/clip path; clipper recursive over 5 planes, fdiv per intersection (~5.3 % of render thread)",
+   "mgl332": "2128B; 148: 16B, outside the stub run"
+  },
+  {
+   "name": "glVertex3f",
+   "titles": "Q2 Q1 H2",
+   "freq": "Q2 frame",
+   "args": "particles (2 of 3 verts), null model, polyblend quad (10,+-100,+-100); Q1/H2 alias verts (GL_DrawAliasFrame)",
+   "mgl332": "16B"
+  },
+  {
+   "name": "glVertex2f",
+   "titles": "Q2 Q1 H2",
+   "freq": "Q2 frame",
+   "args": "all 2D: HUD, console chars (8x8), pics, Draw_Fill, Draw_FadeScreen, cinematic quad",
+   "mgl332": "48B; 148: 2944B"
+  },
+  {
+   "name": "glTexCoord2f",
+   "titles": "Q2 Q1 H2",
+   "freq": "Q2 frame-hot",
+   "args": "alias (from glcmds), warps (turbulent s,t), sky, 2D (sl,tl..sh,th; conchars fcol..+0.0625), particles (0.0625,0.0625)(1.0625,0.0625)(0.0625,1.0625) i.e. outside [0,1] with REPEAT",
+   "notes": "particle coords exceed 1.0 and rely on GL_REPEAT",
+   "mgl332": "336B"
+  },
+  {
+   "name": "glMTexCoord2fSGIS",
+   "titles": "Q2 Q1 (+SiN KP HL when SGIS chosen)",
+   "freq": "Q2 frame-hot (2 per world vertex)",
+   "args": "(GL_TEXTURE0_SGIS 0x835E, s(+scroll), t) then (GL_TEXTURE1_SGIS 0x835F, lightmap s, t); Q1 identical in R_DrawSequentialPoly",
+   "notes": "via wglGetProcAddress; world s,t are repeat counts that can lie far outside [0,1], so check them against the TMU's S/W, T/W range in the Voodoo 2 spec; 3dfx also returns glMTexCoord2fvSGIS (no caller found in Q2/Q1)",
+   "mgl332": "not exported (wglGetProcAddress name)"
+  },
+  {
+   "name": "glSelectTextureSGIS",
+   "titles": "Q2 Q1",
+   "freq": "Q2 frame (per surface through GL_MBind; cached)",
+   "args": "GL_TEXTURE0_SGIS / GL_TEXTURE1_SGIS",
+   "notes": "selects the unit for glBindTexture, glTexEnvf, glEnable/glDisable(GL_TEXTURE_2D): per-unit state needed (Q2 GL_EnableMultitexture toggles TEXTURE_2D on unit 1)",
+   "mgl332": "not exported (wglGetProcAddress name)"
+  },
+  {
+   "name": "glColor4f",
+   "titles": "Q2 Q1 H2",
+   "freq": "Q2 frame-hot (per alias vertex)",
+   "args": "alias (l*shadelight r,g,b, alpha); (1,1,1,1) resets (11 call sites); alpha surfaces (ii,ii,ii,0.33|0.66|1) ii=inverse_intensity 0.5; warps (ii,ii,ii,1); beams (r,g,b,alpha); fade (0,0,0,0.8); shadow (0,0,0,0.5); shells (shadelight,alpha) with TEXTURE_2D off",
+   "notes": "3dfx ~60 instructions per call (measured)",
+   "mgl332": "288B; 148: 16B, outside the stub run"
+  },
+  {
+   "name": "glColor4fv",
+   "titles": "Q2 Q1 H2",
+   "freq": "Q2 frame while a screen blend is active",
+   "args": "R_PolyBlend(v_blend)",
+   "mgl332": "272B; 148: 16B, outside the stub run"
+  },
+  {
+   "name": "glColor4ubv",
+   "titles": "Q2 H2",
+   "freq": "Q2 frame (per particle)",
+   "args": "particle colour from d_8to24table, alpha from particle",
+   "mgl332": "112B; 148: 16B, outside the stub run"
+  },
+  {
+   "name": "glColor3f",
+   "titles": "Q2 Q1 H2",
+   "freq": "Q2 frame-few; Q1/H2 frame-hot (alias per-vertex glColor3f(l,l,l) in GLQuake)",
+   "args": "Q2 (1,1,1) in R_DrawWorld, R_DrawBrushModel, R_DrawNullModel and after Draw_Fill; Draw_Fill palette colour/255; flashblend dlights colour*0.2 then (0,0,0) (gl_flashblend 1 only); stereo pattern lines",
+   "mgl332": "last export, size unknown (gap 42368 incl. CRT); 148: 16B, outside the stub run"
+  },
+  {
+   "name": "glColor3fv",
+   "titles": "Q2",
+   "freq": "rare",
+   "args": "R_DrawNullModel(shadelight)",
+   "mgl332": "288B; 148: 16B, outside the stub run"
+  },
+  {
+   "name": "glColor3ubv",
+   "titles": "Q1 H2",
+   "freq": "Q1/H2 frame (particles)",
+   "args": "d_8to24table[color]",
+   "mgl332": "96B; 148: 16B, outside the stub run"
+  },
+  {
+   "name": "glBindTexture",
+   "titles": "Q2 Q1 H2 (+all)",
+   "freq": "Q2 frame (per surface, cached per unit) + level",
+   "args": "(GL_TEXTURE_2D, n). Q2 names: 0 = cinematic (Draw_StretchRaw), 1024-1151 lightmaps, 1152 scrap, 1153+ images (<=1024 images); glGenTextures never called. Q1/H2 names count up from 1, never deleted.",
+   "notes": "Q1/H2 get it with LoadLibrary('opengl32.dll')+GetProcAddress('glBindTexture') because GL_EXT_texture_object is not advertised",
+   "mgl332": "1792B"
+  },
+  {
+   "name": "glTexImage2D",
+   "titles": "Q2 Q1 H2",
+   "freq": "level; Q2 cinematic 256x256 every frame of a .cin; H2 whole 128x128 lightmap per modified lightmap per frame",
+   "args": "Q2: (2D, lvl 0..N, GL_COLOR_INDEX8_EXT 0x80E5, w,h,0, GL_COLOR_INDEX, UNSIGNED_BYTE) solid textures + every mip to 1x1 and 8-bit skies; (2D, lvl, 4, w,h,0, GL_RGBA, UNSIGNED_BYTE) textures with any alpha<255; (2D,0,3,128,128,0,GL_RGBA,UNSIGNED_BYTE) lightmaps; (2D,0,COLOR_INDEX8_EXT,256,256,...) cinematics. Q1: internal 3/4 + GL_RGBA; lightmaps internal 1 + GL_LUMINANCE 128x128. H2: internal 1 + GL_COLOR_INDEX (3DFX global palette) for solid textures incl. mips; 3/4 + GL_RGBA; lightmaps 1 + GL_LUMINANCE. border always 0.",
+   "notes": "game builds all mips itself; sizes power of two <=256 (game clamps); Q2 does NOT clamp aspect (Voodoo max 8:1), H2 clamps 8:1 itself",
+   "mgl332": "2976B; 148: 2992B"
+  },
+  {
+   "name": "glTexSubImage2D",
+   "titles": "Q2 Q1",
+   "freq": "frame (dynamic/animated lightmaps)",
+   "args": "Q2 SGIS path: (2D,0, light_s, light_t, smax, tmax (<=18), GL_RGBA, UNSIGNED_BYTE) arbitrary rectangles in 128x128 lightmaps; Q2 non-SGIS LM_UploadBlock: (2D,0,0,0,128,h,GL_RGBA,...) full-width rows. Q1: (2D,0,0,t,128,h,GL_LUMINANCE,...) full-width row ranges only. H2 does not import it.",
+   "notes": "Glide partial download is by row range: a rectangle needs a host copy of the lightmap",
+   "mgl332": "960B"
+  },
+  {
+   "name": "glTexParameterf",
+   "titles": "Q2 Q1 H2",
+   "freq": "level (per texture) + init",
+   "args": "MIN gl_filter_min (default GL_LINEAR_MIPMAP_NEAREST) / MAG GL_LINEAR for mipped; non-mip pics and skies MIN=MAG=GL_LINEAR; conchars NEAREST/NEAREST; lightmaps LINEAR/LINEAR; WRAP_S/T GL_REPEAT once at init; gl_texturemode change re-applies to every image (rare). H2 adds WRAP GL_CLAMP (Draw_Pic; R_DrawSpriteModel calls it between glBegin and the first glVertex).",
+   "notes": "per-texture-object state; Q2 never uses CLAMP",
+   "mgl332": "1808B"
+  },
+  {
+   "name": "glTexEnvf",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame-few (cached per unit by GL_TexEnv)",
+   "args": "(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE | GL_MODULATE); Q1 adds GL_BLEND on unit 1 (env colour never set = 0,0,0,0 -> prev*(1-Ct))",
+   "notes": "Q2 world: unit0 REPLACE, unit1 MODULATE",
+   "mgl332": "1136B"
+  },
+  {
+   "name": "glDeleteTextures",
+   "titles": "Q2",
+   "freq": "level (GL_FreeUnusedImages at R_EndRegistration; all at shutdown/vid_restart)",
+   "args": "(1, &texnum)",
+   "notes": "Q1/H2 never delete",
+   "mgl332": "stub-run 16B"
+  },
+  {
+   "name": "glColorTableEXT",
+   "titles": "Q2 (+SiN KP HL); Q1 fetches it only",
+   "freq": "init + every cinematic start/end + vid_restart",
+   "args": "(GL_SHARED_TEXTURE_PALETTE_EXT 0x81FB, GL_RGB, 256, GL_RGB, GL_UNSIGNED_BYTE, rgb[768])",
+   "notes": "one shared palette for every P8 texture on both TMUs; SiN also has '...using GL_EXT_texture_palette' (per-texture palette branch? unmeasured)",
+   "mgl332": "not exported (wglGetProcAddress name)"
+  },
+  {
+   "name": "3DFX_set_global_palette",
+   "titles": "H2",
+   "freq": "init + VID_SetPalette",
+   "args": "(unsigned long pal[256]) entries 0xFF000000|R<<16|G<<8|B (Glide palette layout)",
+   "notes": "wglGetProcAddress name = the extension name; must be non-NULL when advertised (else Sys_Error)",
+   "mgl332": "not exported (wglGetProcAddress name)"
+  },
+  {
+   "name": "glEnable",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame (tens)",
+   "args": "Q2: GL_TEXTURE_2D (per unit), GL_BLEND, GL_ALPHA_TEST, GL_DEPTH_TEST, GL_CULL_FACE, GL_SCISSOR_TEST (menu), GL_SHARED_TEXTURE_PALETTE_EXT (init); non-default GL_POINT_SMOOTH. HL likely GL_POLYGON_OFFSET_FILL, KP likely GL_FOG.",
+   "mgl332": "6304B; 148: 6480B"
+  },
+  {
+   "name": "glDisable",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame (tens)",
+   "args": "same caps as glEnable",
+   "mgl332": "5488B; 148: 5600B"
+  },
+  {
+   "name": "glBlendFunc",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame-few",
+   "args": "Q2: (SRC_ALPHA, ONE_MINUS_SRC_ALPHA) default/alpha surfaces/particles/sprites/fade; (ZERO, SRC_COLOR) set every frame by R_BlendLightmaps but only drawn without SGIS; (ONE,ONE) gl_flashblend 1 / gl_saturatelighting 1 only. Q1: + (ZERO, ONE_MINUS_SRC_COLOR) lightmap pass, (ONE,ONE) dlights (gl_flashblend default 1). H2: + (ONE_MINUS_SRC_ALPHA, SRC_ALPHA).",
+   "mgl332": "768B; 148: 880B"
+  },
+  {
+   "name": "glAlphaFunc",
+   "titles": "Q2 Q1 H2",
+   "freq": "init (H2 also per menu frame)",
+   "args": "(GL_GREATER, 0.666); H2 also (GL_ALWAYS, 0) in Draw_FadeScreen",
+   "mgl332": "80B; 148: 96B"
+  },
+  {
+   "name": "glDepthFunc",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame",
+   "args": "Q2 GL_LEQUAL (gl_ztrick 0); Q1/H2 gl_ztrick 1 default: LEQUAL on odd frames, GEQUAL on even",
+   "mgl332": "448B"
+  },
+  {
+   "name": "glDepthMask",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame",
+   "args": "0/1 (GL_FALSE/GL_TRUE): translucent entities, particles, lightmap pass, beams",
+   "mgl332": "48B"
+  },
+  {
+   "name": "glDepthRange",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame",
+   "args": "Q2 (0,1) every frame; weapon (min, min+0.3*(max-min)) then back. Q1/H2 ztrick: (0,0.49999)+LEQUAL / (1,0.5)+GEQUAL alternate frames with NO depth clear; weapon 0.3 compression of either",
+   "notes": "depth values must follow glDepthRange incl. a reversed range; a scheme that ignores it breaks ztrick and the weapon hack",
+   "mgl332": "64B"
+  },
+  {
+   "name": "glClear",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame",
+   "args": "Q2 GL_DEPTH_BUFFER_BIT every frame (gl_clear 0); COLOR|DEPTH under scissor in the player-setup menu; COLOR in R_SetPalette. Q1/H2 with ztrick: no clear per frame unless gl_clear 1",
+   "mgl332": "176B"
+  },
+  {
+   "name": "glClearColor",
+   "titles": "Q2 Q1 H2",
+   "freq": "init/rare",
+   "args": "Q2 (1,0,0.5,0.5) default, (0.3,0.3,0.3,1) menu model, (0,0,0,0) R_SetPalette; Q1/H2 (1,0,0,0)",
+   "mgl332": "80B"
+  },
+  {
+   "name": "glCullFace",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame",
+   "args": "GL_FRONT every frame (R_SetupGL) with GL_CULL_FACE on (gl_cull 1); GL_BACK only for the left-handed weapon",
+   "notes": "glFrontFace never called",
+   "mgl332": "208B"
+  },
+  {
+   "name": "glShadeModel",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame (per alias model)",
+   "args": "GL_SMOOTH alias models (and dlights), GL_FLAT otherwise (init default)",
+   "mgl332": "32B"
+  },
+  {
+   "name": "glPolygonMode",
+   "titles": "Q2 Q1 H2",
+   "freq": "init",
+   "args": "(GL_FRONT_AND_BACK, GL_FILL) only",
+   "mgl332": "stub-run 16B"
+  },
+  {
+   "name": "glMatrixMode",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame (~6)",
+   "args": "GL_PROJECTION, GL_MODELVIEW",
+   "mgl332": "8144B; 148: 7840B"
+  },
+  {
+   "name": "glLoadIdentity",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame (~5)",
+   "args": "()",
+   "mgl332": "48B"
+  },
+  {
+   "name": "glOrtho",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame (x2)",
+   "args": "(0, w, h, 0, -99999, 99999): y-down 2D",
+   "mgl332": "224B"
+  },
+  {
+   "name": "glFrustum",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame (x1)",
+   "args": "MYgluPerspective(fov_y, aspect, zNear 4, zFar 4096)",
+   "mgl332": "224B"
+  },
+  {
+   "name": "glRotatef",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame (5 view + 3 per entity)",
+   "args": "view (-90,1,0,0)(90,0,0,1) + 3 view angles; R_RotateForEntity 3; sky (time*skyrotate, axis)",
+   "mgl332": "1200B"
+  },
+  {
+   "name": "glTranslatef",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame (1 + 1 per entity)",
+   "args": "view origin, entity origin, sky r_origin; Q1 also alias scale_origin",
+   "mgl332": "144B"
+  },
+  {
+   "name": "glScalef",
+   "titles": "Q2 Q1 H2",
+   "freq": "Q2 rare; Q1/H2 frame (per alias model)",
+   "args": "Q2 (-1,1,1) on PROJECTION for the left-handed weapon; Q1/H2 alias scale (non-uniform modelview), mirror (r_mirroralpha, non-default)",
+   "mgl332": "144B"
+  },
+  {
+   "name": "glPushMatrix",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame (per alias/brush entity, sky)",
+   "args": "()",
+   "notes": "stack depth >=2 on MODELVIEW and PROJECTION (Q2 left hand pushes PROJECTION)",
+   "mgl332": "128B"
+  },
+  {
+   "name": "glPopMatrix",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame",
+   "args": "()",
+   "mgl332": "192B"
+  },
+  {
+   "name": "glLoadMatrixf",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame (x1)",
+   "args": "r_world_matrix before alpha surfaces / water",
+   "mgl332": "80B"
+  },
+  {
+   "name": "glGetFloatv",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame (x1)",
+   "args": "(GL_MODELVIEW_MATRIX, r_world_matrix)",
+   "notes": "must return the exact current matrix",
+   "mgl332": "160B; 148: 192B"
+  },
+  {
+   "name": "glViewport",
+   "titles": "Q2 Q1 H2",
+   "freq": "frame (2-3)",
+   "args": "3D (x, y2, w, h) from refdef; 2D (0,0,w,h)",
+   "mgl332": "176B; 148: 192B"
+  },
+  {
+   "name": "glScissor",
+   "titles": "Q2",
+   "freq": "rare (player-setup menu)",
+   "args": "(x, h-height-y, width, height) with GL_SCISSOR_TEST",
+   "mgl332": "1852B; 148: last export, size unknown"
+  },
+  {
+   "name": "glDrawBuffer",
+   "titles": "Q2 Q1 H2",
+   "freq": "Q2 frame; Q1/H2 rare",
+   "args": "Q2 GL_BACK every frame (GLimp_BeginFrame); GL_FRONT only with gl_drawbuffer GL_FRONT; BACK_LEFT/RIGHT stereo only. Q1/H2 GL_FRONT for the loading disc/plaque then GL_BACK",
+   "mgl332": "160B"
+  },
+  {
+   "name": "glGetError",
+   "titles": "Q2",
+   "freq": "frame (GLimp_EndFrame, only asserted) + init",
+   "args": "()",
+   "notes": "return GL_NO_ERROR",
+   "mgl332": "stub-run 16B"
+  },
+  {
+   "name": "glGetString",
+   "titles": "Q2 Q1 H2 (+all)",
+   "freq": "init",
+   "args": "VENDOR, RENDERER (x2 in Q2: R_Init and VerifyDriver), VERSION, EXTENSIONS (Q1/H2 scan it at every offset)",
+   "mgl332": "112B"
+  },
+  {
+   "name": "glFinish",
+   "titles": "Q2 Q1 H2",
+   "freq": "never-default (gl_finish 0)",
+   "args": "()",
+   "mgl332": "16B"
+  },
+  {
+   "name": "glReadPixels",
+   "titles": "Q2 Q1 H2",
+   "freq": "rare (screenshot cmd)",
+   "args": "Q2 (0,0,w,h,GL_RGB,GL_UNSIGNED_BYTE) -> TGA bottom-up; Q1/H2 (glx,gly,glwidth,glheight,GL_RGB,UNSIGNED_BYTE); envmap debug (0,0,256,256,GL_RGBA)",
+   "notes": "332 imports grLfbLock/grLfbUnlock, the later builds grLfbReadRegion (which one serves glReadPixels is inferred, not seen)",
+   "mgl332": "400B; 148: 624B"
+  },
+  {
+   "name": "glReadBuffer",
+   "titles": "Q1 H2",
+   "freq": "rare (envmap cmd)",
+   "args": "GL_FRONT / GL_BACK",
+   "mgl332": "stub-run 16B"
+  },
+  {
+   "name": "glHint",
+   "titles": "Q1 H2",
+   "freq": "never-default (gl_affinemodels 1)",
+   "args": "(GL_PERSPECTIVE_CORRECTION_HINT, GL_FASTEST|GL_NICEST)",
+   "mgl332": "stub-run 16B"
+  },
+  {
+   "name": "wglSwapIntervalEXT",
+   "titles": "Q2 (+SiN KP)",
+   "freq": "init + whenever gl_swapinterval changes",
+   "args": "1 (default) at init; 0 once the bench's bench.cfg sets gl_swapinterval 0",
+   "notes": "via wglGetProcAddress",
+   "mgl332": "not exported (wglGetProcAddress name)"
+  },
+  {
+   "name": "glLockArraysEXT",
+   "titles": "Q2 SiN KP",
+   "freq": "never (GL_EXT_compiled_vertex_array not advertised)",
+   "args": "(0, num_xyz)",
+   "mgl332": "not exported (wglGetProcAddress name)"
+  },
+  {
+   "name": "glPointParameterfEXT",
+   "titles": "Q2 SiN KP",
+   "freq": "never (GL_EXT_point_parameters not advertised)",
+   "args": "MIN/MAX size, DISTANCE_ATTENUATION (fv)",
+   "notes": "advertising it moves Q2 particles to GL_POINTS",
+   "mgl332": "not exported (wglGetProcAddress name)"
+  },
+  {
+   "name": "glArrayElement",
+   "titles": "Q2",
+   "freq": "never-default (gl_vertex_arrays 1)",
+   "args": "with glEnableClientState(VERTEX_ARRAY, COLOR_ARRAY), glVertexPointer(3,GL_FLOAT,16), glColorPointer(3,GL_FLOAT,0)",
+   "notes": "all 16-byte stub-run entries in 3dfx (the task brief already records glArrayElement as a stub), so alias models would not draw on that path",
+   "mgl332": "stub-run 16B"
+  },
+  {
+   "name": "glPointSize",
+   "titles": "Q2",
+   "freq": "never-default (point path)",
+   "args": "(gl_particle_size)",
+   "mgl332": "stub-run 16B"
+  },
+  {
+   "name": "glPolygonOffset",
+   "titles": "HL",
+   "freq": "HL decals (gl_polyoffset 4 from hw/3Dfx*.cfg); args unmeasured",
+   "args": "",
+   "notes": "has a body in every 3dfx build; grDepthBiasLevel is imported",
+   "mgl332": "320B; 148: 720B"
+  },
+  {
+   "name": "glFogf",
+   "titles": "KP (likely)",
+   "freq": "unmeasured (Kingpin cvar gl_fog)",
+   "args": "",
+   "notes": "glFogf/fv/i/iv have bodies in every 3dfx build; grFogMode, grFogColorValue, grFogTable and guFogGenerate* are imported",
+   "mgl332": "240B"
+  },
+  {
+   "name": "glMultiTexCoord2fARB",
+   "titles": "KP HL",
+   "freq": "only if GL_ARB_multitexture advertised (3dfx does not)",
+   "args": "with glActiveTextureARB",
+   "notes": "keep ARB out to stay on the SGIS path 3dfx gives them",
+   "mgl332": "not exported (wglGetProcAddress name)"
+  },
+  {
+   "name": "glNormal3f",
+   "titles": "SiN/HL/KP? (unmeasured)",
+   "freq": "unknown",
+   "args": "",
+   "notes": "outside the stub run in 226 (16B), 145 and 148 (32B)",
+   "mgl332": "stub-run 16B; 148: 32B"
+  },
+  {
+   "name": "glVertex2fv",
+   "titles": "KP? (unmeasured)",
+   "freq": "unknown",
+   "args": "",
+   "notes": "outside the stub run only in 148 (Kingpin's build)",
+   "mgl332": "stub-run 16B; 148: 16B, outside the stub run"
+  },
+  {
+   "name": "glMultMatrixf",
+   "titles": "HL/SiN/KP? (unmeasured)",
+   "freq": "unknown",
+   "args": "",
+   "notes": "implemented in all four builds (also glMultMatrixd); not called by Q2/Q1/H2",
+   "mgl332": "192B"
+  },
+  {
+   "name": "glGetIntegerv",
+   "titles": "HL/SiN/KP? (unmeasured)",
+   "freq": "unknown",
+   "args": "",
+   "notes": "implemented (384B); not called by Q2/Q1/H2",
+   "mgl332": "384B"
+  },
+  {
+   "name": "glColor4ub",
+   "titles": "HL/SiN/KP? (unmeasured)",
+   "freq": "unknown",
+   "args": "",
+   "notes": "implemented; 896B in 148",
+   "mgl332": "112B; 148: 896B"
+  },
+  {
+   "name": "glTexCoord2fv",
+   "titles": "unmeasured",
+   "freq": "unknown",
+   "args": "",
+   "notes": "16B outside the stub run; not called by Q2/Q1/H2",
+   "mgl332": "16B"
+  },
+  {
+   "name": "glPixelStorei",
+   "titles": "unmeasured",
+   "freq": "unknown",
+   "args": "",
+   "notes": "16B outside the stub run",
+   "mgl332": "16B"
+  }
+ ],
+ "wgl_functions": [
+  {
+   "name": "wglChoosePixelFormat",
+   "titles": "Q2 SiN KP (direct); Q1 H2 via GDI32 ChoosePixelFormat",
+   "freq": "init",
+   "contract": "pfd asked: DRAW_TO_WINDOW|SUPPORT_OPENGL|DOUBLEBUFFER, PFD_TYPE_RGBA, cColorBits 24, cDepthBits 32 (+PFD_STEREO only with cl_stereo). Must return nonzero",
+   "mgl332": "16B"
+  },
+  {
+   "name": "wglSetPixelFormat",
+   "titles": "Q2 SiN KP; Q1 H2 via GDI32",
+   "freq": "init",
+   "contract": "must not return FALSE",
+   "mgl332": "896B"
+  },
+  {
+   "name": "wglDescribePixelFormat",
+   "titles": "Q2 SiN KP; GDI may call it",
+   "freq": "init",
+   "contract": "fill pfd: cColorBits 16, cDepthBits 16 (Q2 prints 'GL PFD: color(16-bits) Z(16-bit)' with 3dfx), no PFD_STEREO; return value ignored by Q2",
+   "mgl332": "224B"
+  },
+  {
+   "name": "wglCreateContext",
+   "titles": "all",
+   "freq": "init / vid_restart",
+   "contract": "non-NULL HGLRC (Q2 fails otherwise)",
+   "mgl332": "1568B; 148: 1744B"
+  },
+  {
+   "name": "wglMakeCurrent",
+   "titles": "all",
+   "freq": "init; shutdown with (NULL,NULL)",
+   "contract": "TRUE",
+   "mgl332": "32B"
+  },
+  {
+   "name": "wglDeleteContext",
+   "titles": "all",
+   "freq": "shutdown / vid_restart",
+   "contract": "close the Glide window; .243 trace at exit: grSstWinClose -> sst1InitShutdown -> grGlideShutdown -> glide DllMain PROCESS_DETACH",
+   "mgl332": "80B; 148: 112B"
+  },
+  {
+   "name": "wglSwapBuffers",
+   "titles": "Q2 SiN KP (direct); Q1 H2 via GDI32 SwapBuffers",
+   "freq": "frame",
+   "contract": "grBufferSwap(interval); must return TRUE (Q2 Sys_Error otherwise); exactly one grBufferSwap per call keeps the harness shot indices",
+   "mgl332": "48B"
+  },
+  {
+   "name": "wglGetProcAddress",
+   "titles": "all",
+   "freq": "init",
+   "contract": "Q2: wglSwapIntervalEXT, glColorTableEXT, glMTexCoord2fSGIS, glSelectTextureSGIS (others only if advertised). Q1: glColorTableEXT always, the two SGIS names. H2: '3DFX_set_global_palette'. Return NULL for unknown names. 3dfx's table strings: 3DFX_set_global_palette, gl3DfxNullExt, wglSwapIntervalEXT, glColorTableEXT, glSelectTextureSGIS, glMTexCoord2fSGIS, glMTexCoord2fvSGIS",
+   "mgl332": "304B; 148: 688B"
+  },
+  {
+   "name": "wglGetCurrentContext",
+   "titles": "Q1 H2",
+   "freq": "shutdown",
+   "contract": "current HGLRC",
+   "mgl332": "16B"
+  },
+  {
+   "name": "wglGetCurrentDC",
+   "titles": "Q1 H2",
+   "freq": "shutdown",
+   "contract": "current HDC",
+   "mgl332": "32B"
+  }
+ ],
+ "extensions": {
+  "advertised_by_3dfx": "3DFX_set_global_palette WGL_EXT_swap_control GL_EXT_paletted_texture GL_EXT_shared_texture_palette GL_SGIS_multitexture (single trailing space; identical in all four builds; measured on .243 for 332ee07b, and for 226/145/148 in batch mgl1221). Each build also carries the same string without GL_SGIS_multitexture (presumably for one-TMU boards, inference).",
+  "q2_runtime_on_243": "...GL_EXT_compiled_vertex_array not found / ...enabling WGL_EXT_swap_control / ...GL_EXT_point_parameters not found / ...using GL_EXT_shared_texture_palette / ...using GL_SGIS_multitexture (qconsole, results/20261221-171252_shot_q2)",
+  "probes": {
+   "Q2": "strstr: GL_EXT_compiled_vertex_array|GL_SGI_compiled_vertex_array -> glLockArraysEXT/glUnlockArraysEXT; WGL_EXT_swap_control -> wglSwapIntervalEXT; GL_EXT_point_parameters -> glPointParameterfEXT/fvEXT; GL_EXT_paletted_texture AND GL_EXT_shared_texture_palette -> glColorTableEXT; GL_SGIS_multitexture -> glMTexCoord2fSGIS, glSelectTextureSGIS. No ARB probe. Each gated by gl_ext_* cvars, all default 1.",
+   "SiN": "the Q2 set and messages (seen on .143), plus a '...using GL_EXT_texture_palette' message string; no ARB.",
+   "KP": "the Q2 set, but GL_ARB_multitexture first (glMultiTexCoord2fARB, glActiveTextureARB), then GL_SGIS_multitexture.",
+   "HL": "GL_EXT_paletted_texture + GL_EXT_shared_texture_palette -> glColorTableEXT; 'GL_EXT_texture_object ' -> glBindTextureEXT (a '-gl11' string sits beside it, as GLQuake's opt-out switch); GL_EXT_vertex_array; 'GL_ARB_multitexture ' -> glMultiTexCoord2fARB/glActiveTextureARB; 'GL_SGIS_multitexture ' -> glMTexCoord2fSGIS/glSelectTextureSGIS; GL_ATI_pn_triangles -> glPNTrianglesiATI.",
+   "Q1": "'GL_SGIS_multitexture ' WITH the trailing space (-nomtex) -> SGIS + gl_texsort 0 (single-pass R_DrawSequentialPoly); GL_EXT_texture_object -> glBindTextureEXT, absent -> LoadLibrary('opengl32.dll')+GetProcAddress('glBindTexture'); wglGetProcAddress('glColorTableEXT') always, but the 8-bit path runs only if GL_EXT_shared_texture_palette is NOT in the string (inverted test), so never on 3dfx; vertex-array probe is #if 0.",
+   "H2": "renderer prefix '3dfx' -> searches '3DFX_set_global_palette' (Sys_Error if wglGetProcAddress then fails); 'gl3DfxDisplayModeEXT' only if in the string (Sys_Error if then not returned); GL_EXT_texture_object as Q1. No multitexture."
+  },
+  "rules": [
+   "Advertise the 3dfx string byte for byte, order and trailing space included: Q1 and HL search 'GL_SGIS_multitexture ' with the space.",
+   "Adding GL_ARB_multitexture moves HL and Kingpin off the SGIS path 3dfx gives them.",
+   "Adding GL_EXT_point_parameters switches Q2/SiN/KP particles to GL_POINTS (different pixels; Glide 2 has no sized points).",
+   "Removing either palette extension changes Q2 textures (RGBA instead of P8) and Q2 skies (env/*.tga instead of env/*.pcx); removing GL_EXT_shared_texture_palette would turn GLQuake's 8-bit path ON.",
+   "Every function a title fetches through an advertised name must come back non-NULL: H2 Sys_Errors on '3DFX_set_global_palette', Q1/H2 on glBindTextureEXT if GL_EXT_texture_object were added.",
+   "GL_EXTENSIONS is only strstr'd, never copied; GL_RENDERER is strcpy'd into 1000/1024-byte buffers."
+  ]
+ },
+ "wgl_contract": {
+  "minidriver_path": "Q2/SiN/KP (and HL with -gldrv): LoadLibrary(gl_driver) then GetProcAddress for every QGL name (Q2's QGL table: 357 distinct names with no NULL checks; two are misspelt, glGetLevelParameterfv/iv, which no 3dfx build exports, so they come back NULL and are never called). A missing export only crashes when called, but export the full 368-name set 3dfx exports (identical in all four builds), as stubs where unused. minidriver = gl_driver does not contain 'opengl32': the game then calls the DLL's own wglChoosePixelFormat/wglSetPixelFormat/wglDescribePixelFormat. HL also imports GDI32 ChoosePixelFormat/SetPixelFormat/DescribePixelFormat; which path it takes with 3dfxgl.dll is unmeasured.",
+  "static_import_path": "Q1/H2: the EXE imports OPENGL32.dll by name (50 names each, 51 together; any missing name stops the EXE loading). So the DLL must be the game folder's OPENGL32.DLL. Pixel format and swap go through GDI32 ChoosePixelFormat/SetPixelFormat/SwapBuffers, which Win9x GDI forwards to the loaded OPENGL32's wgl* exports (standard behaviour, relied on, not measured here). The DLL loads at process start, before any window, so it must not touch Glide in DllMain.",
+  "q2_init_order": "QGL_Init putenv SSTV2_GAMMA=%f and SST_GAMMA=%f (g = 2*(0.8-(vid_gamma-0.5))+1; 1.6 at vid_gamma 1) BEFORE LoadLibrary -> ChangeDisplaySettings(w x h, CDS_FULLSCREEN, desktop depth 16) -> window class 'Quake 2', WS_POPUP|WS_VISIBLE, WS_EX_TOPMOST, at 0,0, size w x h -> GetDC -> wglChoosePixelFormat (!=0) -> wglSetPixelFormat (!=FALSE) -> wglDescribePixelFormat -> wglCreateContext (!=NULL) -> wglMakeCurrent (TRUE) -> VerifyDriver: lowercased GL_RENDERER must not be 'gdi generic' -> R_Init: 4 glGetString, extension probes, GL_SetDefaultState, image and lightmap uploads.",
+  "q2_per_frame": "R_BeginFrame: wglSwapIntervalEXT if gl_swapinterval changed, glDrawBuffer(GL_BACK), 2D setup, R_Clear; ...; GLimp_EndFrame: glGetError, wglSwapBuffers (FALSE -> Sys_Error).",
+  "q2_shutdown_and_vid_restart": "wglMakeCurrent(NULL,NULL), wglDeleteContext, ReleaseDC, DestroyWindow, ChangeDisplaySettings(0,0), FreeLibrary. vid_restart repeats the whole init in the same process: new window, new context, every texture uploaded again, palette re-sent. The MiniGL must shut Glide down and re-open it cleanly.",
+  "q1_h2_order": "static load -> window -> GDI ChoosePixelFormat/SetPixelFormat (same pfd as Q2) -> wglCreateContext -> wglMakeCurrent -> GL_Init (glGetString x4, probes); per frame GDI SwapBuffers; shutdown wglGetCurrentContext, wglGetCurrentDC, wglMakeCurrent(NULL,NULL), wglDeleteContext.",
+  "window": "3dfx's MiniGL imports WindowFromDC, GetClientRect, GetWindowLongA/SetWindowLongA, CallWindowProcA, GetActiveWindow and grSstControl, and has a GL_IGNORE_ACTIVATE string. Inference: it takes hwnd and size from the DC and subclasses the game window to handle activation. Ours needs an equivalent so that alt-tab and exit return the monitor to the 2D card through the Voodoo 2 pass-through.",
+  "resolution": "open Glide at the window's client size: Q2 gl_mode 3 = 640x480 (bench), 4 = 800x600 (one Voodoo 2's maximum); Q1/H2 -width/-height; HL -w/-h.",
+  "gamma": "No 3dfx build imports grGammaCorrectionValue, so the MiniGL never sets gamma through the Glide API. Q2, SiN, KP and HL putenv SSTV2_GAMMA=%f and SST_GAMMA=%f before loading the driver, and Glide reads them at init. GLQUAKE.EXE and GLH2.EXE carry no such string. The MiniGL imports SetEnvironmentVariableA and carries 'SST_DUALHEAD=1', so it sets at least one Glide variable itself (inference). Q2's texture gammatable is the identity for GL_RENDERER_VOODOO. Harness shots are pre-gamma.",
+  "renderer_string_contracts": "Q2/SiN/KP: lowercased renderer contains 'voodoo' and not 'rush' -> GL_RENDERER_VOODOO (the only effect is the identity texture gamma and putenv on vid_gamma change). Q1: prefix '3dfx' or contains 'Glide' -> gl_max_size 256. Its Check_Gamma 'Voodoo'/'3Dfx' test runs before GL_Init sets the strings, so it is dead and vid_gamma is 0.7 unless -gamma. H2: prefix '3dfx' -> is_3dfx (gl_max_size 256, 8:1 aspect clamp, global-palette textures). HL: '3Dfx' and 'Voodoo(tm)' -> hw/3DfxVoodoo1.cfg, 'Voodoo^2' -> hw/3DfxVoodoo2.cfg, other '3Dfx' -> hw/3Dfx.cfg (the three files are identical: gl_ztrick 1, gl_overbright 1, gl_cull 1, gl_smoothmodels 1, gl_affinemodels 0, gl_polyblend 1, gl_flashblend 0, gl_playermip 0, gl_nocolors 0, gl_dither 1, gl_spriteblend 1, gl_polyoffset 4, gl_lightholes 1, gl_overdraw 0, gl_keeptjunctions 1, gl_max_size 256, vgui_emulatemouse 1).",
+  "strings_3dfx_returns": "GL_VENDOR '3Dfx Interactive Inc.'; GL_RENDERER '3Dfx Interactive Voodoo(tm)' (332ee07b on .243's Voodoo 2) or '3Dfx Interactive Voodoo^2(tm)' (226/145/148 on the same board); GL_VERSION '1.1'. Either renderer string satisfies every title's test.",
+  "env_like_strings_in_3dfx": "QGL_GRAB_GAMMA, GL_IGNORE_ACTIVATE, GL_FRONTONLY (all); SST_DUALHEAD=1 (not 148); FX_GLIDE_ALLOC_COLOR, QGL_GRAB_NO_GAMMA/NO_SUBDITHER/NO_FILTER/NO_PROCESS (226/145/148); GL_FORCE_MMX, GL_FORCE_K3D (148). These are presumably environment switches it reads. v2run.py sets FX_V2_TRACE, FX_V2_SHOT and FX_V2_SHOT_SWAPS (our Glide's) plus any extra pairs it is given, so none of these names by default."
+ },
+ "state_q2": {
+  "blend": "SRC_ALPHA/ONE_MINUS_SRC_ALPHA; ZERO/SRC_COLOR (set each frame, drawn only without SGIS); ONE/ONE non-default",
+  "alpha_test": "GREATER 0.666; on in 2D and for alias/sprites, off for the 3D world (R_SetupGL)",
+  "depth": "test on in 3D, off in 2D; func LEQUAL; mask toggled for translucent entities, particles and beams; range (0,1), weapon (0,0.3); depth clear every frame (gl_ztrick 0, gl_clear 0). The gldepthmin/max ztrick exists but defaults off in Q2 and on in Q1/H2/HL",
+  "cull": "GL_CULL_FACE on in 3D with glCullFace(GL_FRONT); GL_BACK for the left-handed weapon; off in 2D",
+  "texenv": "unit0 REPLACE, unit1 MODULATE for the world; MODULATE for alias, warps, alpha surfaces and particles; REPLACE otherwise",
+  "shade": "FLAT default, SMOOTH for alias models",
+  "matrices": "2D glOrtho(0,w,h,0,-99999,99999); 3D glFrustum near 4, far 4096, 5 rotates + translate, read back with glGetFloatv; per entity Push/Translate/Rotate x3/Pop; stacks at least 2 deep",
+  "never_used_by_q2_q1_h2": "polygon offset, fog, stencil, color mask, clip planes, lighting, texgen, line width, point size (default paths), polygon modes other than FILL, glClearDepth, glFrontFace, display lists, glDrawPixels/glBitmap/raster pos, accumulation, GL_CLAMP (Q2/Q1; H2 uses CLAMP)",
+  "scissor": "player-setup menu only"
+ },
+ "textures": {
+  "q2": [
+   "Solid textures (no alpha<255) with the palette extensions: internal GL_COLOR_INDEX8_EXT, data GL_COLOR_INDEX/UNSIGNED_BYTE. Indices come from Q2's own RGB565 to 8-bit table (pics/16to8.dat) over its gamma/intensity-adjusted RGBA. Full mip chains for walls and skins; level 0 only for pics, the scrap and skies. That is Glide GR_TEXFMT_P_8 with one shared palette (grTexDownloadTable on both TMUs).",
+   "Skies: with the palette extensions Q2 loads env/<name><side>.pcx (8-bit, uploaded directly as P8); without them, env/*.tga.",
+   "Alpha textures: internal 4 (gl_tex_alpha_format) from GL_RGBA/UNSIGNED_BYTE, mips as for solid. The Glide format (4444 or 1555) and the rounding are 3dfx's choice, unmeasured.",
+   "Lightmaps: 128x128 (BLOCK_WIDTH), up to 128 (names 1024-1151), internal 3 (gl_tex_solid_format) from GL_RGBA, no mips, LINEAR/LINEAR, updated per frame by glTexSubImage2D rectangles.",
+   "Sizes: power of two (gl_round_down 1), at most 256, at least 1, down to 1x1. Q2 does not clamp aspect, so the MiniGL must handle more than 8:1 if an asset has it (not checked).",
+   "Names: 0 = cinematic (256x256 re-specified every cinematic frame), 1152 = scrap 256x256, 1153 and up = images; 8x8 particle texture with alpha; conchars NEAREST.",
+   "Defaults: gl_texturemode GL_LINEAR_MIPMAP_NEAREST (MIN), GL_LINEAR (MAG); gl_picmip 0; intensity 2 (textures pre-scaled, alpha surfaces and warps drawn at colour 0.5); WRAP is always REPEAT."
+  ],
+  "q1": "RGBA internal 3/4 (gl_solid_format/gl_alpha_format), names from 1, never deleted; lightmaps GL_LUMINANCE internal 1 at 128x128, with glTexSubImage2D over full-width row ranges; unit 1 uses GL_BLEND texenv; the 8-bit palette path is never used on 3dfx; gl_max_size 256; defaults gl_texsort 0 with SGIS, gl_ztrick 1, gl_flashblend 1, gl_keeptjunctions 0, filters LINEAR_MIPMAP_NEAREST/LINEAR; 8x8 particle texture; two-layer sky textures; player skins re-uploaded on colour change.",
+  "h2": "Textures without alpha go through fxPalTexImage2D, which maps them through the inverse palette (gfx/invpal.lmp) and calls glTexImage2D(2D, lvl, internal 1, w, h, 0, GL_COLOR_INDEX, UNSIGNED_BYTE) for every mip. Their palette is set with 3DFX_set_global_palette. Alpha textures stay RGBA internal 4. Lightmaps: GL_LUMINANCE internal 1, whole 128x128 re-upload per modified lightmap per frame. The game clamps aspect to 8:1; gl_max_size 256; GL_CLAMP on pics and sprites.",
+  "hl_sin_kp": "HL: palette textures (gl_palette_tex), shared-palette probe, gl_max_size 256 via its cfg. SiN: GL_Upload8bit/GL_Upload32bit/GL_Upload8bitLuminance, detail textures, env maps (glTexGen* are 16-byte stub-run entries in every 3dfx build). KP: detail textures, reflections, specular. Formats and frequencies are unmeasured."
+ },
+ "screenshots": {
+  "q2": "console 'screenshot': glReadPixels(0,0,w,h,GL_RGB,GL_UNSIGNED_BYTE) into a TGA (bottom-up rows; the game swaps RGB to BGR). Which buffer 3dfx reads is fixed by the MiniGL (its glReadBuffer is a 16-byte stub-run entry) and unmeasured. Rare.",
+  "q1_h2": "glReadPixels(glx,gly,glwidth,glheight,GL_RGB,UNSIGNED_BYTE) into a TGA; 'envmap' debug: glDrawBuffer/glReadBuffer(GL_FRONT) plus 6x glReadPixels(0,0,256,256,GL_RGBA).",
+  "harness": "The shot cells are not glReadPixels: our glide2x FX_V2_SHOT writes the back buffer at listed grBufferSwap counts (150/350/550/750 here), pre-filter and pre-gamma. Counting is per process and includes the splash's swaps. A replacement MiniGL must issue the same grBufferSwap sequence as 3dfx's: one per wglSwapBuffers, plus any at context creation (measure). Otherwise the cells compare different frames."
+ },
+ "milestone1_quake2": {
+  "implement_gl_47": [
+   "glAlphaFunc",
+   "glBegin",
+   "glBindTexture",
+   "glBlendFunc",
+   "glClear",
+   "glClearColor",
+   "glColor3f",
+   "glColor3fv",
+   "glColor4f",
+   "glColor4fv",
+   "glColor4ubv",
+   "glCullFace",
+   "glDeleteTextures",
+   "glDepthFunc",
+   "glDepthMask",
+   "glDepthRange",
+   "glDisable",
+   "glDrawBuffer",
+   "glEnable",
+   "glEnd",
+   "glFinish",
+   "glFrustum",
+   "glGetError",
+   "glGetFloatv",
+   "glGetString",
+   "glLoadIdentity",
+   "glLoadMatrixf",
+   "glMatrixMode",
+   "glOrtho",
+   "glPolygonMode",
+   "glPopMatrix",
+   "glPushMatrix",
+   "glReadPixels",
+   "glRotatef",
+   "glScalef",
+   "glScissor",
+   "glShadeModel",
+   "glTexCoord2f",
+   "glTexEnvf",
+   "glTexImage2D",
+   "glTexParameterf",
+   "glTexSubImage2D",
+   "glTranslatef",
+   "glVertex2f",
+   "glVertex3f",
+   "glVertex3fv",
+   "glViewport"
+  ],
+  "implement_wgl_8": [
+   "wglChoosePixelFormat",
+   "wglSetPixelFormat",
+   "wglDescribePixelFormat",
+   "wglCreateContext",
+   "wglMakeCurrent",
+   "wglDeleteContext",
+   "wglSwapBuffers",
+   "wglGetProcAddress"
+  ],
+  "via_wglGetProcAddress_4": [
+   "wglSwapIntervalEXT",
+   "glColorTableEXT",
+   "glSelectTextureSGIS",
+   "glMTexCoord2fSGIS"
+  ],
+  "trivial_or_never_on_default_path": "glFinish (gl_finish 0), glScissor (menu), glColor3fv (null model), glScalef (left hand), glReadPixels (screenshot), glPolygonMode (FILL only), glGetError (return 0)",
+  "export_as_stubs": "the other names of 3dfx's 368-name export table (identical in all four builds: every GL 1.1 entry point, the wgl layer/font/share/copy functions, wglGetPixelFormat, wglGetDefaultProcAddress, DllInitialize, the Glmf* functions, glDebugEntry). Q2's QGL table asks for 357 names and 3dfx exports 355 of them; internal DLL name OPENGL32.dll.",
+  "strings": "GL_VENDOR '3Dfx Interactive Inc.', GL_RENDERER '3Dfx Interactive Voodoo(tm)' (what 332ee07b returns on this board), GL_VERSION '1.1', GL_EXTENSIONS = the 3dfx string exactly",
+  "must_hold": [
+   "wglSwapBuffers returns TRUE and makes exactly one grBufferSwap; wglSwapIntervalEXT(0) means no vsync wait",
+   "P8 textures with the shared palette (glColorTableEXT) on both TMUs; P8 skies",
+   "two-unit single pass: unit0 REPLACE texture, unit1 MODULATE lightmap, per-unit bind/env/enable state",
+   "glDepthRange honoured, including the weapon's (0,0.3)",
+   "glTexSubImage2D rectangles on 128x128 lightmaps every frame",
+   "texture names from 0 up to about 2200 without glGenTextures; glDeleteTextures and re-use at level change",
+   "glGetFloatv(GL_MODELVIEW_MATRIX) exact; matrix stacks at least 2 deep (PROJECTION too)",
+   "full teardown and re-init across vid_restart / FreeLibrary"
+  ]
+ },
+ "per_title_additions": {
+  "Q1": "OPENGL32.DLL name and the 50 static imports. Beyond Q2's milestone set they add glColor3ubv, glHint and glReadBuffer, plus wglCreateContext/DeleteContext/MakeCurrent/GetProcAddress/GetCurrentContext/GetCurrentDC. They do not include glBindTexture, glColor3fv, glColor4ubv, glDeleteTextures, glGetError or glScissor. glBindTexture through GetProcAddress; GDI forwarding of the pixel format and swap; wglGetCurrentContext/DC; GL_BLEND texenv on unit 1 with the default env colour over GL_LUMINANCE lightmaps; glTexSubImage2D GL_LUMINANCE row ranges; ztrick (glDepthRange (1,0.5)+GEQUAL, no depth clear); blends (ZERO, ONE_MINUS_SRC_COLOR) and (ONE,ONE) dlight fans (gl_flashblend 1); glScalef in the alias modelview; glDrawBuffer(GL_FRONT) while loading; renderer prefix '3dfx'.",
+  "H2": "OPENGL32.DLL name and 50 static imports (Q1's set minus glTexSubImage2D, plus glColor4ubv; same additions beyond Q2); '3DFX_set_global_palette' in GL_EXTENSIONS and from wglGetProcAddress; glTexImage2D internal 1 + GL_COLOR_INDEX against that palette; glBlendFunc(ONE_MINUS_SRC_ALPHA, SRC_ALPHA); glAlphaFunc(GL_ALWAYS,0); GL_CLAMP (one call between glBegin and the first glVertex: what 3dfx does with it is unmeasured, so do not reject state calls inside Begin/End without checking); whole-lightmap glTexImage2D per frame; ztrick; glDrawBuffer(GL_FRONT) for the loading plaque; no multitexture.",
+  "HL": "QGL table (export everything); ARB then SGIS multitexture (SGIS with the 3dfx string); glPolygonOffset + GL_POLYGON_OFFSET_FILL for decals (gl_polyoffset 4); ztrick (gl_ztrick 1); overbright (gl_overbright 1, blend mode unmeasured); paletted textures (gl_palette_tex); SSTV2_GAMMA putenv; renderer string picks hw/3DfxVoodoo*.cfg. Runtime stream unmeasured.",
+  "SiN": "Q2's contract plus detail textures (r_detaildist/r_detailthresh), env maps (env/envmap.tga, env/goldenvmap.tga), portals (gl_showportals), 8-bit luminance uploads (GL_Upload8bitLuminance), and a palette branch with messages '...using GL_EXT_texture_palette' / '...ignoring GL_EXT_shared_texture_palette'; SSTV2_GAMMA putenv. Runtime stream unmeasured.",
+  "KP": "Q2's contract plus ARB-first multitexture (stays SGIS with the 3dfx string), fog (gl_fog cvar; glFog* have bodies in 3dfx), detail textures (r_detail_alpha/dist/scale), gl_specular, gl_reflections; SSTV2_GAMMA putenv. Runtime stream unmeasured."
+ },
+ "minigl_builds": {
+  "common": "OPENGL32.dll internal name; 368 named exports, ordinal base 1; 368 distinct RVAs (no aliases, no forwarders), all in .text; same name set in all four. Stub run: a contiguous run of 16-byte entries from RVA 0x1000 in a fixed order: gl* names, mostly alphabetical but not strictly; then wglCopyContext, wglCreateLayerContext, wglShareLists, wglUseFontBitmapsA/W, the wgl layer functions, wglUseFontOutlinesA/W, DllInitialize (RVA 0x2240), the Glmf* metafile functions, glDebugEntry, wglGetDefaultProcAddress, wglGetPixelFormat. 302 entries in 332, 301 in 226/145, 300 in 148. 226/145/148 move glColorPointer, glDrawElements, glTexCoordPointer and glVertexPointer to the end of the run, still 16B; glArrayElement stays in place. Stub-run members include glGenTextures, glDeleteTextures, glGetError, glHint, glPolygonMode, glReadBuffer, glPointSize, glLineWidth, glColorMask, glTexEnvi, glTexParameteri, glArrayElement, glDrawArrays, glTexGen*, glColor3ub, glVertex4f, glClearDepth, glFrontFace, glIsEnabled, glLoadMatrixd, glRotated/Scaled/Translated, glFlush, lighting, display lists, glDrawPixels. Resources: RT_VERSION, and RT_DIALOG 101 'OpenGL Tracing Utility' (only 332 imports DialogBoxParamA). Overlay strings: FrameTime/DC/TEXMEM/TRIS/VERTS (QueryPerformanceCounter, grSstPerfStats).",
+  "332ee07b": {
+   "for": "Q2, Q1, H2",
+   "ver": "'3Dfx OpenGL 1.1 For Quake(TM)' 1.1.0.1, 1997-12-19, 142,848 B",
+   "glide_imports": 53,
+   "readpixels": "imports grLfbLock/grLfbUnlock",
+   "renderer": "Voodoo(tm), Voodoo Rush(tm)",
+   "implemented": "glReadPixels 400, wglChoosePixelFormat 16, wglSetPixelFormat 896, wglCreateContext 1568, wglDeleteContext 80, wglMakeCurrent 32, wglDescribePixelFormat 224, wglGetCurrentContext 16, wglGetCurrentDC 32, wglSwapBuffers 48, glGetIntegerv 384, glGetFloatv 160, glGetString 112, glEnable 6304, glDisable 5488, glBindTexture 1792, glTexSubImage2D 960, glTexImage2D 2976, glTexEnvf 1136, glTexParameterf 1808, glFogf 240, glFogi 112, glFogfv 224, glFogiv 608, glPushMatrix 128, glPopMatrix 192, glDepthRange 64, glViewport 176, glLoadIdentity 48, glLoadMatrixf 80, glRotatef 1200, glMultMatrixf 192, glMultMatrixd 240, glTranslatef 144, glScalef 144, glFrustum 224, glOrtho 224, glMatrixMode 8144, wglGetProcAddress 304, glFinish 16, glClearColor 80, glClear 176, glCullFace 208, glShadeModel 32, glBlendFunc 768, glDepthFunc 448, glDrawBuffer 160, glPixelStorei 16, glDepthMask 48, glAlphaFunc 80, glPolygonOffset 320, glBegin 64, glEnd 16, glTexCoord2fv 16, glTexCoord2f 336, glColor3fv 288, glColor3ubv 96, glColor4ub 112, glColor4ubv 112, glColor4f 288, glColor4fv 272, glVertex2f 48, glVertex3f 16, glVertex3fv 2128, glScissor 1852, glColor3f (last; size unknown)"
+  },
+  "226edb25": {
+   "for": "SiN",
+   "ver": "FileVersion '1.4', 1998-10-21, 137,728 B",
+   "glide_imports": 52,
+   "readpixels": "imports grLfbReadRegion",
+   "renderer": "adds Voodoo^2(tm)",
+   "changes": "glNormal3f moves out of the stub run (16B); glVertex2f and glVertex3f are 16B entries directly ahead of glVertex3fv (2128B), the same pattern as glVertex3f in 332; glReadPixels 624, wglCreateContext 1936, glBlendFunc 880, glAlphaFunc 96, glScissor 1792; adds FX_GLIDE_ALLOC_COLOR and QGL_GRAB_NO_*"
+  },
+  "d3d7c67f": {
+   "for": "HL",
+   "ver": "'3Dfx MiniGL 1.45', 1998-10-29, 137,728 B",
+   "glide_imports": 52,
+   "readpixels": "imports grLfbReadRegion",
+   "changes": "laid out like 226; ten exports and the last one (glColor3f) differ in size: glBegin 96, glEnd 32, glNormal3f 32, glVertex2f 48, glVertex3fv 2752, wglCreateContext 2080, wglDeleteContext 96, glMatrixMode 7680, glEnable 6352, glDisable 5536"
+  },
+  "4cfb7da7": {
+   "for": "KP",
+   "ver": "'3Dfx MiniGL 1.48', 1999-03-07, 141,824 B",
+   "glide_imports": 53,
+   "readpixels": "imports grLfbReadRegion",
+   "renderer": "adds Voodoo3 (tm), Voodoo Banshee(tm) or better, Graphics Accelerator",
+   "changes": "adds grTexMaxAddress, GL_FORCE_MMX/K3D, glVertex2fv; drops SST_DUALHEAD; wglGetProcAddress 688, glPolygonOffset 720, glBegin 128, glEnd 48, glBlendFunc 880, glReadPixels 624, wglCreateContext 1744; glColor3f/3fv/4f/4fv/4ubv/3ubv are 16B entries directly ahead of glColor4ub (896B), and glVertex3fv/2fv/3f 16B entries ahead of glVertex2f (2944B): thin entry points ahead of one larger body each (inference from layout only)"
+  },
+  "fps_q2_demo1_mgl1221": "332ee07b 29.0-29.3, 226 28.5-29.5, 145 29.1-29.7, 148 30.2-30.6 (fastest), over our glide2x (o_) and the stock glide2x (s_), sound off (batch_20261221-165820_mgl1221)"
+ },
+ "glide_imports_3dfx": {
+  "all_four": "grAlphaBlendFunction grAlphaCombine grAlphaTestFunction grAlphaTestReferenceValue grBufferClear grBufferNumPending grBufferSwap grClipWindow grColorCombine grColorMask grConstantColorValue grCullMode grDepthBiasLevel grDepthBufferFunction grDepthBufferMode grDepthMask grDrawLine grDrawPoint grDrawTriangle grFogColorValue grFogMode grFogTable grGlideGetState grGlideInit grGlideSetState grGlideShutdown grHints grRenderBuffer grSstControl grSstIdle grSstOrigin grSstPerfStats grSstQueryHardware grSstResetPerfStats grSstSelect grSstWinClose grSstWinOpen grTexCalcMemRequired grTexClampMode grTexCombine grTexDownloadMipMap grTexDownloadMipMapLevelPartial grTexDownloadTable grTexFilterMode grTexMinAddress grTexMipMapMode grTexSource grTexTextureMemRequired guFogGenerateExp guFogGenerateExp2 guFogGenerateLinear",
+  "per_build": "grLfbLock/grLfbUnlock only in 332; grLfbReadRegion in 226/145/148; grTexMaxAddress only in 148",
+  "never_imported": "grDitherMode, grTexLodBiasValue, grGammaCorrectionValue, grChromakey*, grTexNCCTable, grTexMultibase*, grTexDetailControl, grDrawPolygon*/PlanarPolygon*, grAADraw*, grLfbWriteRegion, grTexDownloadMipMapLevel (only the Partial variant). So, for pixel identity, those Glide states stay at their grSstWinOpen defaults.",
+  "system": "kernel32 (CRT, LoadLibraryA/GetProcAddress, QueryPerformanceCounter/Frequency, SetEnvironmentVariableA, VirtualAlloc), user32 WindowFromDC GetClientRect Get/SetWindowLongA CallWindowProcA GetActiveWindow MessageBoxA EndDialog SendDlgItemMessageA (+DialogBoxParamA in 332). No gdi32 import."
+ },
+ "open_items": [
+  "Runtime call streams for HL, SiN and KP (and exact Q2 counts per frame) are unmeasured. All four carry id's QGL logger: 'gl_log 1' writes <gamedir>/gl.log with every core qgl call between '*** R_BeginFrame ***' markers. Arguments are logged only for AlphaFunc, Begin, BindTexture, BlendFunc, Color4f/4fv, Enable/Disable, Hint, PolygonMode, TexEnvf/i and TexParameterf/i, and extension pointers are not logged. This is the game's own feature, needs no shim, and is clean-room safe; it changes timing, so use it for counting only.",
+  "3dfx's Glide-level choices are what decide pixel identity: texture formats and RGBA to 16-bit rounding, combine modes, Z or W depth and how glDepthRange maps, mipmap mode and dither, clamp, origin and colour format, grSstWinOpen args, swaps at context creation. Our own glide2x can log them, with arguments and texel bytes, while 3dfx's MiniGL runs. That is black-box observation at our own API boundary; the current trace does not yet log grSstWinOpen or the state calls.",
+  "Whether 16-byte exports such as glDeleteTextures are no-ops: check from texture addresses reused after level changes in that Glide log.",
+  "Q2 assets with an aspect over 8:1 (pak scan); SiN's GL_EXT_texture_palette branch; HL's overbright blend; KP's fog usage."
+ ],
+ "read": {
+  "read": [
+   "id Software GPL sources from GitHub, used only to learn which GL calls, states and extensions the games make (no code copied): Quake-2 (ref_gl, win32 qgl_win.c/glw_imp.c), Quake (WinQuake gl_*.c), Hexen II H2MP/code (videogamepreservation/hexen2 mirror)",
+   "export/import tables, strings, version and dialog resources of the four 3dfx MiniGLs and the game binaries (pefile + string dumps only)",
+   "existing measurements and our own code: qconsole.log and trace.log of results/20261221-171252_shot_q2, summary.md and plan.json of batch_20261221-165820_mgl1221, sin.csv, a SiN qconsole from .143 (evidence-readiness factcheck), voodoo2/v2run.py (bench_cfg, game_args, env), scripts/fleet/stage-fleetres.py (Quake II fleetres.cfg), voodoo2/README.md and research/2026-12-19/03-opengl-path.md excerpts",
+   "staged trees read-only on /mnt/retro-share (launchers, autoexec, hw/*.cfg, requires.json), searched case-insensitively"
+  ],
+  "not_read": "3dfx's leaked OpenGL/MiniGL sources (SWLIBS/OPENGL, 3DFXGL, LIBGL); no disassembly of any MiniGL code; the Voodoo2 and OpenGL 1.1 specs were not needed for this part; no fleet machine or VM contacted; no repository file edited"
+ }
+}
