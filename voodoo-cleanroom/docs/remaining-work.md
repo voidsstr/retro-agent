@@ -19,6 +19,11 @@ How this list was made:
   triangles (`perf_1221/icd0105_xstrips`).
 - **The swap-pending count is not a lever.** 1, 2 and 4 read the same in RtCW, Quake III,
   Quake II and TSE. The default 2 stays, and R5 below is answered (`perf_1221/swappend2`).
+- **The 094i gate never tested the UE1 titles** (`perf_1221/glide094i/README.md`, "Correction").
+  - UT99, Unreal Gold and Deus Ex reach Glide 3 through g2on3. g2on3 loads it by full path from
+    system32, so the bench's `+ours` copy beside the game was never loaded.
+  - Those rows, COPYPLAN's UT99 row and `ue1prof2` all ran 0.94g in both arms.
+  - `ue1gate`, `ue1prof3` and a bench fix are being written (workflow `wdo410y2a`).
 - **RtCW's two speeds are the game's first demo frame** (`perf_1221/rtmodes`).
   - The timedemo clock includes that frame, and the game's own work in it (`cgame`, `wolfmp`, with
     the thread partly blocked) varies by up to about 135 ms. That moves a run between 100.7 and
@@ -94,6 +99,7 @@ How this list was made:
 | what | where | evidence |
 |---|---|---|
 | the steps in `QUEUE.txt`, each with its own clean boot: `ue1prof2` (UE1 vcrsamp profiles on 094i: did TLSFAST remove `TlsGetValue`?), `overlap2` (the CPU's actual lead over the bus). `deploy0104` waits for your READY (below) | `.124` | `vcr-kmd/evidence/perf_1221/queue_main_1222.sh` |
+| the UE1 rows the 094i gate never ran: `ue1gate` (094i against 0.94g, `FX_G2ON3_GLIDE3` and a g2on3 log per cell), `ue1prof3`, and a bench fix so `+ours` is true for g2on3 titles | host, then `.124` | workflow `wdo410y2a` |
 | the shadow-FIFO "software bus master" for our h5 Glide: design, plus a step-0 FIFO-session trace build, an offline simulator and an unarmed `.124` step, each reviewed | host | workflow `whh2qdby8` |
 | ICD 0.1.105 = TEXROUND + D3SSE + COMPACT2: COMPACT2's review, then the merge, build and release gate | host | workflow `wkpoq8wow` |
 | quality fixes: ICD 0.1.106-quality (I4, I5, I7, I8, I10, the FXT1 fetch row, the double cull) and Glide 094k (H9 and any other still-open H item), each with tests, review and an unarmed gate | host | workflow `wtkrteszr` |
@@ -149,7 +155,7 @@ These are decisions, or verdicts that need someone looking at the CRT:
 | title | ours | published | gap | known cause / next |
 |---|---|---|---|---|
 | Serious Sam TSE 1024x768x32 Speed | 52.0-53.3 (0.1.104 + 094i, `swappend2`) | DGv 104 (183 MHz card); fair rows RG 50.8 (1.4 GHz), 3DC ~63 (scaled to 2 GHz) | ahead of RG, ~17 % behind 3DC | CPU side: engine 43 %, our ICD 22 %, our Glide 21 % (`tsestk`). `__grSstStatus` 6.5 % is the board draining under each lens-flare depth read: keep the read lock open between flare reads. `tsestk2` re-profiles on 0.1.104 |
-| UT99 Glide 1024x768x16 | 63.3 (65-66 on g2on3) | DGv 84 (Barton 3000+) | 22-25 % | CPU-bound: the game's modules 71-80 %, our glide3x 14-23 %, g2on3 under 1 % (`ue1prof`, 094g). Next: the same profile on 094i, to see whether TLSFAST removed `TlsGetValue`'s 2.7 % (its gate read UT 65.4 both ways) |
+| UT99 Glide 1024x768x16 | 63.3 (65-66 on g2on3) | DGv 84 (Barton 3000+) | 22-25 % | CPU-bound: the game's modules 71-80 %, our glide3x 14-23 %, g2on3 under 1 % (`ue1prof`, 094g). Next: `ue1gate` (094i has never run here: the 094i gate's UT rows ran 0.94g in both arms) and `ue1prof3` (did TLSFAST remove `TlsGetValue`'s 2.7 %?) |
 | RtCW 1024x768x16 | 104.3-105.8 (0.1.104 + 094i). Runs at 98.6-102.7 are the game's first demo frame; the body runs 105.2-106.3 profiled | Wicked3D 118.0, same box | 11 % | `__grDrawTriangleList` is 2.66 ms of a 9.45 ms frame: the CPU stalled on the bus (`rtmodes`). COPYPLAN neutral, exact strips slower, CPU cull equal. The CPU runs at least 920 B ahead of the bus (`overlap`), so next is the shadow-FIFO "software bus master" (designing, `whh2qdby8`; up to the 2.66 ms) and the fused vertex path (+1-2 %) |
 | Quake III 32-bit, uncompressed | 1024x768x32: 121.8 / 61.7 / 32.9 / 12.9 (none / 2x / 4x / 8x) | X86 130.3 / 66.6 / 37 / 14.2 | 1-14 % | texture bandwidth (the 32-bit fill gap); attended band-height and SDRAM-timing work proposed |
 | Quake II 4x at 32-bit | 51.5 | ML14 60.7 | 15 % | fill-bound; real 16-bit (`RETROGL_COLOR16`) reaches 76.9. Default it, or document the 32-bit cell |

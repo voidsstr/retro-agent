@@ -6,6 +6,28 @@ slower. With AA (2x, 4x, 8x; below) every title reads the same in both arms: AA 
 094i's changes are on the CPU side. `.124`'s system32 Glide stays 0.94g C (`d2c099dc`) until the
 deploy (`../deploy0104/`) is run; making it system32's Glide is the user's call.
 
+## Correction (2026-12-22): the UE1 rows compared 0.94g with 0.94g
+
+- **Under UT99, Unreal Gold and Deus Ex, both arms ran 0.94g (`d2c099dc`).**
+  - Those titles reach Glide 3 through system32's `glide2x.dll`, our g2on3.
+  - g2on3 loads its Glide 3 by full path: `FX_G2ON3_GLIDE3` if set, else the copy beside itself in
+    system32 (`g2on3.c` `g3_open`). It never looks in the game's folder, by design, so a game-local
+    nGlide cannot capture it.
+  - So the 094i staged in each game's `System\` was never loaded. The md5 the bench printed for those
+    cells is the file it staged, not the file the game loaded.
+- **Found by** `../ue1prof2/`'s own module check: in its UT round, `glide3x.dll` came from system32,
+  md5 `d2c099dc`.
+- **What it changes:**
+  - The UT99, Unreal Gold and Deus Ex rows in the no-AA table, and UT99's cfg 7 and cfg 8 rows,
+    measure one DLL against itself.
+  - Deus Ex's 133.0 against 139.9 is therefore that title's run-to-run noise.
+  - "the UE1 titles ... do not move" is not a result. **094i has never run under a UE1 title.**
+- **Every other row stands.** The ICD imports Glide 3 by name, so the copy beside the exe wins. The
+  profiles' `# mod` lines confirm 094i under RtCW and TSE (`../rtmodes/`, `../tsestk2/`).
+- **Next:** `../ue1gate/` measures the UE1 rows with `FX_G2ON3_GLIDE3` pointing at the staged copy,
+  and checks g2on3's own log in every cell. Until it runs, the only UE1 check before a deploy is
+  `../deploy0104/`'s smoke round: one `ut99:glide` cell, with a floor 3 % under 0.94g's lowest A.
+
 ## The candidate
 
 | | |

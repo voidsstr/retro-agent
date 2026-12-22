@@ -218,10 +218,18 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
-### Resume point (2026-12-22 11:45) - RtCW's two speeds are the game's first demo frame; the CPU runs at least 920 B ahead of the bus; a shadow-FIFO design and its measurement build are under way
+### Resume point (2026-12-22 11:50) - RtCW's two speeds are the game's first demo frame; the CPU runs at least 920 B ahead of the bus; 094i has never run under a UE1 title; a shadow-FIFO design is under way
 
 - **`.124` still runs the 12-20 state** (ICD 0.1.100 `aa5b20e2`, system32 Glide 094g C `d2c099dc`).
   Every step put it back. **`deploy0104` still has no READY file:** that deploy is the user's decision.
+- **094i has never run under a UE1 title** (`perf_1221/glide094i/README.md`, "Correction").
+  - UT99, Unreal Gold and Deus Ex reach Glide 3 through g2on3. g2on3 loads it by full path from
+    system32, never from the game's folder.
+  - So the bench's `+ours` copy beside those games was never loaded. The 094i gate's UE1 rows and
+    COPYPLAN's UT99 row compared 0.94g with 0.94g, and `ue1prof2` profiles 0.94g again.
+  - Being written (workflow `wdo410y2a`): `ue1gate` (094i against 0.94g with `FX_G2ON3_GLIDE3` and a
+    g2on3 log per cell), `ue1prof3`, and a bench fix that makes `+ours` set and check both.
+  - `deploy0104` would be 094i's first UE1 run. Its smoke round has one UT cell with a 3 % floor.
 - **`tsestk2`:** in TSE's demo frames, `grFinish` under the LFB lock is 5.2 % of the frame. No driver
   change is planned (`perf_1221/tsestk2`).
 - **`rtmodes`:** RtCW's timedemo clock includes the demo's first frame (`perf_1221/rtmodes`).

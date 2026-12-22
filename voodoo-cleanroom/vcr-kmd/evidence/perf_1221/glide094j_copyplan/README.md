@@ -12,6 +12,14 @@ committed**. The gate (`run_gate.sh`) was dry-run only when it was written. **Th
 
 ## Result on .124 (2026-12-21 22:30-23:22): neutral, NOT adopted
 
+> **Correction (2026-12-22): the UT99 row compared 0.94g with 0.94g.** UT99 reaches Glide 3 through
+> g2on3, which loads it by full path from system32 and never from the game's folder (`g2on3.c`
+> `g3_open`). So neither arm loaded 094j: both ran system32's 0.94g `d2c099dc`, and the md5 the bench
+> printed for those cells is the file it staged. The generic plan was never measured. Every other row
+> stands: the ICD loads the copy beside the exe. Found by `../ue1prof2/`'s module check; details in
+> `../glide094i/README.md` "Correction".
+
+
 The gate ran in full: 57 cells, one clean cfg 5 boot, every cell loaded 71b714bf, and only the off
 cells carried `FX_GLIDE_COPYPLAN=0` (`ab_summary.txt`, `round.log`, `run_gate.log`). The box was left
 as found (`box_state_after.txt`).
