@@ -1,0 +1,15 @@
+caught   no PROF trap: FAILED tests/python/test_ringcost_step.py::test_all_twelve_signals_are_trapped_and_quieted_for_the_put_back
+caught   CLEANED before the put-back: FAILED tests/python/test_ringcost_step.py::test_all_twelve_signals_are_trapped_and_quieted_for_the_put_back
+caught   no quiet_signals in the end path: FAILED tests/python/test_ringcost_step.py::test_all_twelve_signals_are_trapped_and_quieted_for_the_put_back
+caught   on_exit does not stop the step: FAILED tests/python/test_ringcost_step.py::test_a_signal_during_the_bench_stops_it_then_puts_the_box_back[ALRM]
+caught   release twice: FAILED tests/python/test_ringcost_step.py::test_the_real_path_in_order_and_the_costs_written
+caught   selftest outside the guard: FAILED tests/python/test_ringcost_step.py::test_the_dry_run_is_offline_and_touches_nothing[0100-d2c099dc]
+caught   no CPU check on the run: FAILED tests/python/test_ringcost_step.py::test_the_real_path_in_order_and_the_costs_written
+caught   no CPU check on the read: FAILED tests/python/test_ringcost_step.py::test_the_real_path_in_order_and_the_costs_written
+caught   the hold never released at the end: FAILED tests/python/test_ringcost_step.py::test_all_twelve_signals_are_trapped_and_quieted_for_the_put_back
+caught   0104 checked against 0100's ICD: FAILED tests/python/test_ringcost_step.py::test_the_real_path_in_order_and_the_costs_written
+caught   no md5 check: FAILED tests/python/test_ringcost_step.py::test_a_wrong_exe_is_refused_before_anything_runs[another exe-<lambda>-- not run]
+caught   SIGINT not at its default in a step: FAILED tests/python/test_ringcost_step.py::test_a_signal_during_the_bench_stops_it_then_puts_the_box_back[ALRM]
+caught   a step not in its own session: FAILED tests/python/test_ringcost_step.py::test_a_signal_during_the_bench_stops_it_then_puts_the_box_back[ALRM]
+caught   put-back skips box_state: FAILED tests/python/test_ringcost_step.py::test_an_early_failure_puts_the_box_back_and_releases[stub0-1]
+14 mutations, 14 caught

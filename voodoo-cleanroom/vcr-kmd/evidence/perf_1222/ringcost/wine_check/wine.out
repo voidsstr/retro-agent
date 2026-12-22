@@ -1,0 +1,10 @@
+ringcost 1: Intel(R) Core(TM) Ultra 9 285K, 3686.4 MHz, 65 lines in Z:\w\wine.jsonl (1148 ms)
+rc=0
+ringcost 1: Intel(R) Core(TM) Ultra 9 285K, 3686.4 MHz, 40 lines in Z:\w\wineq.jsonl (700 ms)
+rc=0
+ringcost: unknown argument --bogus
+rc=2
+ringcost: --reps 3..64, --pollute 0..8, --pfw-dist 64..4096 in whole lines
+rc=2
+ringcost: cannot open Z:\nonexistent\dir\x.jsonl
+rc=2

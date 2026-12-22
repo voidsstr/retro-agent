@@ -1,0 +1,2 @@
+# exe_check.py on ringcost_1ad47d74.exe (md5 1ad47d74d278525254d9fd3579d50116), built by build.sh from sources md5 a3e52c9e22e0d19a31b092750ce202ef (ringcost.c + ringcost_logic.h) with i686-w64-mingw32-gcc (GCC) 13-win32
+ringcost_1ad47d74.exe: 66 imports from kernel32.dll, msvcrt.dll checked against XP SP3; gated instructions: _cp_movq 16, _mmx_done 2, _wr_mov_pfw 1, _write_frame 1; PASS

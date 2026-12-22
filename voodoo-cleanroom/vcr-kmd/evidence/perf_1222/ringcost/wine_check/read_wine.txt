@@ -1,0 +1,36 @@
+CPU: Intel(R) Core(TM) Ultra 9 285K (GenuineIntel, family 6 model 198 stepping 2); TSC 3686.40 MHz against QPC
+  MMX 1, SSE 1, SSE2 1, MMXExt 0, 3DNow! 0, 3DNowExt 0, PRFCHW bit 1 -> PREFETCHW yes, FEMMS no
+  L1D 0 KB 0-way 0 B lines; L2 4096 KB (assoc code 8) 64 B lines; OS 6.1 build 7601 Service Pack 1
+frame: 699924 B in 1523 packets; {'reps': 9, 'pollute_x': 1, 'pfw_dist': 512, 'seed': 20261222, 'quick': 0}
+ring base_16k   ok  VirtualAlloc 16 KB + a 64 KB committed tail, PAGE_READWRITE
+ring plain_64k  ok  VirtualAlloc 64 KB + a 64 KB committed tail, PAGE_READWRITE
+ring alias_64k  ok  a 64 KB page-file section mapped 2 times back to back (1 views + 1 guard view aliasing the first)
+ring plain_1m   ok  VirtualAlloc 1024 KB + a 64 KB committed tail, PAGE_READWRITE
+ring alias_1m   ok  a 64 KB page-file section mapped 17 times back to back (16 views + 1 guard view aliasing the first)
+dst  cached_16k   ok; protect asked 0x4 got 0x4; reads 0.6 cycles a line (1.0x cached) = cached
+dst  uncached_64k ok; protect asked 0x204 got 0x204; reads 0.8 cycles a line (1.32x cached) = cached
+dst  wc_64k       ok; protect asked 0x404 got 0x4; reads 0.7 cycles a line (1.24x cached) = cached
+RDTSC: 22 cycles
+
+write cost (32-bit mov stores), cycles a byte (median) | ms per 700 KB | miss cycles a byte over base_16k:
+  warm     pfw none : base_16k 0.278 | 0.053; plain_64k 0.171 | 0.032 | -0.107; alias_64k 0.170 | 0.032 | -0.108; plain_1m 0.160 | 0.030 | -0.119; alias_1m 0.165 | 0.031 | -0.113
+  warm     pfw hook : base_16k 0.178 | 0.034 | -0.100; plain_64k 0.470 | 0.089 | +0.192; alias_64k 0.209 | 0.040 | -0.069; plain_1m 0.378 | 0.072 | +0.099; alias_1m 0.214 | 0.041 | -0.064
+  warm     pfw block: base_16k 0.310 | 0.059 | +0.032; plain_64k 0.173 | 0.033 | -0.106; alias_64k 0.173 | 0.033 | -0.105; plain_1m 0.145 | 0.028 | -0.133; alias_1m 0.143 | 0.027 | -0.135
+  cold     pfw none : base_16k 0.131 | 0.025; plain_64k 0.173 | 0.033 | +0.042; alias_64k 0.170 | 0.032 | +0.039; plain_1m 0.151 | 0.029 | +0.020; alias_1m 0.138 | 0.026 | +0.007
+  cold     pfw hook : base_16k 0.175 | 0.033 | +0.044; plain_64k 0.210 | 0.040 | +0.079; alias_64k 0.224 | 0.043 | +0.093; plain_1m 0.219 | 0.042 | +0.088; alias_1m 0.214 | 0.041 | +0.083
+  cold     pfw block: base_16k 0.133 | 0.025 | +0.002; plain_64k 0.173 | 0.033 | +0.042; alias_64k 0.173 | 0.033 | +0.042; plain_1m 0.137 | 0.026 | +0.006; alias_1m 0.137 | 0.026 | +0.006
+  polluted pfw none : base_16k 0.669 | 0.127; plain_64k 0.578 | 0.110 | -0.091; alias_64k 0.730 | 0.139 | +0.061; plain_1m 0.465 | 0.088 | -0.204; alias_1m 0.381 | 0.072 | -0.288
+  polluted pfw hook : base_16k 0.524 | 0.099 | -0.145; plain_64k 0.387 | 0.074 | -0.282; alias_64k 0.443 | 0.084 | -0.225; plain_1m 0.500 | 0.095 | -0.169; alias_1m 0.508 | 0.096 | -0.161
+  polluted pfw block: base_16k 0.385 | 0.073 | -0.284; plain_64k 0.290 | 0.055 | -0.378; alias_64k 0.345 | 0.066 | -0.323; plain_1m 0.403 | 0.077 | -0.266; alias_1m 0.476 | 0.090 | -0.193
+
+copy-out issue cost (cycles a byte, MB/s, cycles a slice):
+  cached_16k   mov  (none ) slice    64: 0.193 c/B, 19065 MB/s, 12 cycles a slice
+  cached_16k   movq (emms ) slice    64: 0.188 c/B, 19638 MB/s, 12 cycles a slice
+  cached_16k   mov  (none ) slice   896: 0.228 c/B, 16141 MB/s, 205 cycles a slice
+  cached_16k   movq (emms ) slice   896: 0.091 c/B, 40524 MB/s, 82 cycles a slice
+  cached_16k   mov  (none ) slice  4096: 0.129 c/B, 28577 MB/s, 528 cycles a slice
+  cached_16k   movq (emms ) slice  4096: 0.079 c/B, 46532 MB/s, 324 cycles a slice
+SKIPPED copy to uncached_64k: VirtualQuery says 0x204 but its reads run at 1.32x the cached buffer's: the attribute is not in force - no uncached rows: the copy's issue cost is the cached_16k rows
+SKIPPED copy to wc_64k: VirtualAlloc took protect 0x404 and VirtualQuery says 0x4: the attribute was not granted - this Windows gives user mode no write-combined memory: the copy's issue cost is the cached_16k rows
+site stand-in: 23.5 cycles a check (a stand-in for P1's fast path (RDTSC + sec. 5.2's arithmetic), not its code)
+sec. 3.5's rule: the plain 1 MB mirror costs -0.023 ms per 700 KB warm (below zero: the 1 MB ring ran no slower than the 16 KB one - no miss cost to see) - not over 0.3 ms: the aliased mirror stays a P4 knob

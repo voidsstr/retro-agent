@@ -1,0 +1,21 @@
+# wine_check.sh on ringcost_1ad47d74.exe (md5 1ad47d74d278525254d9fd3579d50116), 2026-12-22 17:41, Wine in retro-wine:bookworm on Intel(R) Core(TM) Ultra 9 285K
+ringcost 1: Intel(R) Core(TM) Ultra 9 285K, 3686.4 MHz, 65 lines in Z:\w\wine.jsonl (1148 ms)
+rc=0
+ringcost 1: Intel(R) Core(TM) Ultra 9 285K, 3686.4 MHz, 40 lines in Z:\w\wineq.jsonl (700 ms)
+rc=0
+ringcost: unknown argument --bogus
+rc=2
+ringcost: --reps 3..64, --pollute 0..8, --pfw-dist 64..4096 in whole lines
+rc=2
+ringcost: cannot open Z:\nonexistent\dir\x.jsonl
+rc=2
+ok   the full run ends rc 0 with its summary line
+ok   the quick run ends rc 0
+ok   a bad argument is exit 2
+ok   --reps 2 is exit 2
+ok   an output it cannot open is exit 2
+ok   rcstep.py read accepts both files
+ok   rcstep.py read --expect-cpu AuthenticAMD:6:8 REFUSES them (not .124's CPU)
+ok   PAGE_NOCACHE and PAGE_WRITECOMBINE, not in force under Wine, are reported skipped, never measured
+ok   the header names these sources (exe_check.txt's sources md5)
+WINE CHECK: PASS
