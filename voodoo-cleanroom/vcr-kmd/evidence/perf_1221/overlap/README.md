@@ -3,6 +3,9 @@
 Clean-room lane, `.124` (Athlon XP 2400+, Voodoo 5 6000 behind the HiNT bridge, PCI-66).
 `run_overlap.sh` is the queue step. **It ran on 2026-12-22, 11:11-11:18: the result is below.**
 
+> **2026-12-22 12:03: `../overlap2/` measured the lead itself: 940 B (4.1 us of bus time), for every group
+> size and for 1 chip and 4.**
+
 ## Result (2026-12-22, `.124`)
 
 One clean boot, three sessions of the default sweep (5 rounds x 100 batches):

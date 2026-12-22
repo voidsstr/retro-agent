@@ -218,7 +218,7 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
-### Resume point (2026-12-22 11:50) - RtCW's two speeds are the game's first demo frame; the CPU runs at least 920 B ahead of the bus; 094i has never run under a UE1 title; a shadow-FIFO design is under way
+### Resume point (2026-12-22 12:10) - RtCW's two speeds are the game's first demo frame; the CPU runs 940 B ahead of the bus; 094i has never run under a UE1 title; a shadow-FIFO design is under way
 
 - **`.124` still runs the 12-20 state** (ICD 0.1.100 `aa5b20e2`, system32 Glide 094g C `d2c099dc`).
   Every step put it back. **`deploy0104` still has no READY file:** that deploy is the user's decision.
@@ -238,12 +238,16 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
   - The other 419 frames run 105.2-106.3 fps in every run.
   - **RtCW A/Bs now compare the body fps** (`analyse_rtmodes.py`) or many interleaved runs.
   - The DNS lookup after the demo is outside the clock.
-- **`overlap`:** the CPU runs **at least 920 B** (4 us) ahead of the PCI-66 bus, 2-4x the estimate.
-  Groups up to 896 B never stall (`perf_1221/overlap`). So the lead limits neither overlap design.
-- **Queue now (`queue_main_1222.sh`):**
-  1. `ue1prof2`: UE1 vcrsamp profiles on 094i (running).
-  2. `overlap2`: the lead's actual size, with groups up to 168 KB and spins up to 100 us.
-  3. `deploy0104`, only with READY.
+- **`overlap` + `overlap2`:** the CPU runs **940 B ahead of the PCI-66 bus**, 4.1 us of bus time, 2-4x
+  the estimate (`perf_1221/overlap2`). That holds for every group from 1.8 KB to 168 KB and for 1 chip
+  and 4.
+  - So a software bus master needs slices of at most about 940 B, each followed by at least 4.1 us
+    of other CPU work.
+  - RtCW's 2.66 ms stall then takes at least 650 slices a frame, out of room for about 1,500.
+- **`ue1prof2`:** caught by its own module check. It ran 0.94g, not 094i (above). As a repeat of
+  `ue1prof` it agrees within 0.4 points per module, so the method can resolve half a point.
+- **Queue now (`queue_main_1222.sh`):** only `deploy0104`, which waits for READY. `ue1gate` and
+  `ue1prof3` join it, ahead of `deploy0104`, once they are reviewed.
 - **Being built on the host (workflows):**
   - ICD 0.1.105 (`wkpoq8wow`);
   - 0.1.106-quality + Glide 094k (`wtkrteszr`);
