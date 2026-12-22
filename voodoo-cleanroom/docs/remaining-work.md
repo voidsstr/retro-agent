@@ -107,7 +107,6 @@ How this list was made:
 | the D3D HAL command FIFO (G47 phase 1a): built, reviewed and on `master` (`b5314706`), `Diag\D3DCmdFifo` default OFF, host-tested only. Its 86Box A/B did NOT run: the bed's XP is at its activation prompt (below) | host | `vcr-kmd/evidence/86box_v3/cmdfifo_1221` |
 | DOOM 3's NV10 back end (`RETROGL_NV10`, opt-in; `impl-nv10-design.md`), stage 1: the reference tools (retail call fixture, a float `NV_register_combiners` evaluator, the specular model) and the core combiner state with the extension gated (fork branch `retro3dfx-0107-nv10` on 0.1.105). Each track gets an adversarial review. Host and Wine only | host + Wine | workflow `w16w8dmb2` |
 | mglx milestone 1, our own Voodoo 2 MiniGL | host + Wine | workflow `w34l0pz5q` |
-| Half-Life tuning on the Voodoo 2: OpenGL (MiniGL 1.45 / 1.48, 3dfx's or our Glide), Direct3D, software | `.243` | workflow `wuk0m6e1i` -> `voodoo2/results/hl1222/` |
 
 ## Waiting on you
 
@@ -344,8 +343,20 @@ Unproven:
 - Free-quality candidates, not yet adopted by the launchers:
   - 800x600 cost nothing on 12-05 and again on 12-21 (25.0 against 24.75; decision 12 above);
   - `FX_GLIDE_LOD_DITHER`: free in speed (25.15 against 24.75), picture not yet judged.
-- Half-Life tuning in OpenGL, Glide and Direct3D (your 12-15 request) started on 12-22 (workflow
-  `wuk0m6e1i`, `voodoo2/results/hl1222/`).
+- **Half-Life (your 12-15 request) is measured: the staged launcher stays** (`voodoo2/results/hl1222/`).
+  It is MiniGL 1.45 over 3dfx's Glide at 640x480: 25.44 fps renderer-only and 19.86 as played
+  (timedemo of our own `c0a0` demo, 1,102 frames).
+  - The three GL paths cannot be told apart by speed: every difference is 1.5 % or less, against a
+    5 % spread inside one arm. The staged one has the best picture.
+  - MiniGL 1.48 and our Glide as it ships both band the ceiling-light glows. Ours dithers 2x2 with
+    no blend dither subtraction by default, where 3dfx's Glide draws 4x4; `SSTH3_ALPHADITHERMODE=3`
+    brings it close. The default is the next V2 picture fix.
+  - `-d3d` draws on the Cirrus 2D card, not the Voodoo 2. Software runs at 10.0 fps.
+  - 800x600 costs nothing here either (25.51 / 19.56). If you approve it after seeing it on the
+    monitor, it ships as an extra shortcut like Quake's `Q1V800.BAT`, never as a change to the
+    shared 640x480 launcher (TFC and DMC use it too).
+  - Open defect: "invalid page fault in KERNEL32.DLL at bff9dfff" at quit, in 4 of 14 runs of the
+    staged path. It is kernel32 re-raising an access violation; the real fault site is unknown.
 
 ### Picture
 
