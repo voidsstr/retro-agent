@@ -244,10 +244,16 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
   **It has no READY file: making them `.124`'s system drivers is the user's decision**
   (`voodoo-cleanroom/docs/remaining-work.md`, "Waiting on you" 1). To run it,
   `touch voodoo-cleanroom/vcr-kmd/evidence/perf_1221/deploy0104/READY` while the queue runs.
-- **Queue (`queue_main_1221b.sh`, each step its own clean boot):** aafilt, sliband, the three
-  workflow candidates once reviewed (094j COPYPLAN, 0.1.105 XSTRIPS, 0.1.105 D3PALSSE), d3stk,
-  rtstk, icd0105tr (16-bit texture rounding), swappend (`FX_GLIDE_SWAPPENDINGCOUNT` 1-4 on four
-  chips), deploy0104.
+- **Queue (`queue_main_1221b.sh`, each step its own clean boot):** aafilt (done), sliband, the
+  three workflow candidates once reviewed (094j COPYPLAN, 0.1.105 XSTRIPS, 0.1.105 D3PALSSE),
+  d3stk, rtstk, icd0105tr (16-bit texture rounding), swappend (`FX_GLIDE_SWAPPENDINGCOUNT` 1-4 on
+  four chips), ue1prof (UT99, Unreal Gold and Deus Ex through vcrsamp), deploy0104.
+- **aafilt (done 20:37, `perf_1221/aafilt/README.md`):** under cfg 7 below 1024 px, point
+  sampling the video output (`SSTH3_OVERLAYMODE=-1`) or the 4x1 tap (`2`) beats the default 2x2
+  box filter. Quake III 640x480x32 76.6 -> 82.4, 800x600x32 46.8 -> 53.8, Quake II 800x600x16
+  71.5 -> 82.7, UT99 54.4 -> 55.5. 1024x768 is the same (Optimal drops the box filter there).
+  LOD dither off: -2.6 to -3.6 %. Multi-chip AA cannot be photographed, so any default change
+  waits for the user's CRT verdict ("Waiting on you" 5).
 - **`.243` (Voodoo 2):** the magenta stripes over MiniGL 1.45, 1.48 and SiN's were our Glide's
   `grLfbReadRegion`. It changed the buffer allocation before the chip had finished drawing. Fixed
   in fork `voodoo2-g3` `9b594e6` (`voodoo-cleanroom/voodoo2/README.md`, 2026-12-21 night).
