@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+r"""q2_dynamic.py - read-only: can Quake II's frames on .124 show H9 at all? (2026-12-22)
+
+H9 is a 32-bit partial texture row of two texels (094i sent only the first). Quake II reaches that
+path only through its dynamic lightmap uploads (glTexSubImage2D of a surface's lightmap rectangle
+when a light style animates or a dynamic light touches it), and only while those lightmaps are
+32-bit textures. So this reads the box's Quake II configs - DOWNLOAD only, nothing written - and
+works out the four cvars that decide it, with the engine's own defaults where nothing sets them:
+
+  gl_dynamic           "1"        0 = no lightmap is ever re-uploaded: H9 unreachable
+  gl_monolightmap      "0"        anything else changes the lightmap format: judged by hand
+  gl_texturesolidmode  "default"  the RGB lightmap's internal format; default / GL_RGB / GL_RGB8
+                                  reach our ICD's ARGB8888 (TEXFMT); GL_RGB5 and smaller are 16-bit
+  gl_flashblend        "0"        1 = dynamic lights become blended spheres (light styles still
+                                  re-upload lightmaps, so this is a note, not a stop)
+
+Order read, as Quake II 3.20 executes them: config.cfg, then autoexec.cfg with every `exec` it makes
+followed one level deep (the bench's and the shots' own cfgs set none of the four; default.cfg sits
+inside pak0.pak and is not read - id's ships binds, not these four). gl_dynamic,
+gl_flashblend and gl_monolightmap are not archive cvars, so config.cfg holds them only if someone
+wrote them there by hand. Exit 0 = the default 32-bit dynamic lightmap path (H9 rows reachable);
+1 = not (the reason is printed); 2 = a file could not be read.
+
+  python3 q2_dynamic.py [--host 192.168.1.124] [--root C:\Games\Quake2Complete]
+  python3 q2_dynamic.py --selftest        (no network: the parser against built-in cases)
+"""
+import argparse, asyncio, sys
+
+DEFAULTS = {"gl_dynamic": "1", "gl_monolightmap": "0", "gl_texturesolidmode": "default", "gl_flashblend": "0"}
+WIDE_SOLID = ("default", "gl_rgb", "gl_rgb8")
+
+
+def commands(text):
+    """Quake-style command lines: `//` comments and `;` separators outside quotes, then tokens."""
+    out = []
+    for raw in text.replace("\r", "\n").split("\n"):
+        cur, toks, q, i = "", [], False, 0
+        cmds = []
+        while i < len(raw):
+            ch = raw[i]
+            if ch == '"':
+                q = not q
+                cur += ch
+            elif not q and raw.startswith("//", i):
+                break
+            elif not q and ch == ";":
+                cmds.append(cur)
+                cur = ""
+            else:
+                cur += ch
+            i += 1
+        cmds.append(cur)
+        for c in cmds:
+            toks, t, q = [], "", False
+            for ch in c:
+                if ch == '"':
+                    q = not q
+                    continue
+                if ch.isspace() and not q:
+                    if t:
+                        toks.append(t)
+                        t = ""
+                    continue
+                t += ch
+            if t:
+                toks.append(t)
+            if toks:
+                out.append(toks)
+    return out
+
+
+def assignment(toks):
+    """(cvar, value) when the command sets one of ours, else None."""
+    if toks[0].lower() in ("set", "seta", "sets", "setu") and len(toks) >= 3:
+        name, val = toks[1].lower(), toks[2]
+    elif len(toks) >= 2:
+        name, val = toks[0].lower(), toks[1]
+    else:
+        return None
+    return (name, val) if name in DEFAULTS else None
+
+
+def walk(read, order=("config.cfg", "autoexec.cfg")):
+    """read(name) -> text, None (absent) or raises. Returns (effective, sources, notes)."""
+    eff = dict(DEFAULTS)
+    src = {k: "engine default" for k in DEFAULTS}
+    notes = []
+
+    def run(name, depth):
+        text = read(name)
+        if text is None:
+            notes.append(f"{name}: absent")
+            return
+        notes.append(f"{name}: {len(text)} bytes")
+        for toks in commands(text):
+            a = assignment(toks)
+            if a:
+                eff[a[0]] = a[1]
+                src[a[0]] = f"{name}: {' '.join(toks)}"
+            elif toks[0].lower() == "exec" and len(toks) >= 2:
+                if depth >= 1:
+                    notes.append(f"{name}: exec {toks[1]} not followed (more than one level deep)")
+                else:
+                    run(toks[1], depth + 1)
+
+    for n in order:
+        run(n, 0)
+    return eff, src, notes
+
+
+def verdict(eff):
+    """(reachable, reasons, remarks)"""
+    why, rem = [], []
+    try:
+        dyn = float(eff["gl_dynamic"])
+    except ValueError:
+        dyn = 0.0
+    if dyn == 0.0:
+        why.append(f"gl_dynamic {eff['gl_dynamic']!r}: no lightmap is ever re-uploaded")
+    if eff["gl_monolightmap"].strip()[:1] not in ("0", ""):
+        why.append(f"gl_monolightmap {eff['gl_monolightmap']!r}: not the default RGB lightmap - judge by hand")
+    if eff["gl_texturesolidmode"].strip().lower() not in WIDE_SOLID:
+        why.append(f"gl_texturesolidmode {eff['gl_texturesolidmode']!r}: a 16-bit-or-smaller lightmap")
+    try:
+        if float(eff["gl_flashblend"]) != 0.0:
+            rem.append("gl_flashblend on: dynamic lights do not touch lightmaps (light styles still do)")
+    except ValueError:
+        pass
+    return not why, why, rem
+
+
+def report(eff, src, notes):
+    for n in notes:
+        print("read", n)
+    for k in DEFAULTS:
+        print(f"{k:20} {eff[k]!r:12} ({src[k]})")
+    ok, why, rem = verdict(eff)
+    for r in rem:
+        print("NOTE:", r)
+    print("Q2 H9 PATH: " + ("reachable - 32-bit dynamic lightmaps re-uploaded by sub-rectangle" if ok
+                           else "NOT reachable: " + "; ".join(why)))
+    return 0 if ok else 1
+
+
+async def fetch(host, root):
+    sys.path.insert(0, "scripts/benchmarks")
+    from v56k_bench import Box
+    b = Box(host)
+    texts = {}
+
+    async def get(name):
+        if name in texts:
+            return
+        data = await b.download(rf"{root}\baseq2\{name}")
+        texts[name] = None if data is None else data.decode("latin-1", "replace")
+
+    await get("config.cfg")
+    await get("autoexec.cfg")
+    # the files autoexec.cfg execs (one level), fetched before the walk so it stays synchronous
+    for toks in commands(texts.get("autoexec.cfg") or ""):
+        if toks[0].lower() == "exec" and len(toks) >= 2:
+            await get(toks[1])
+    return texts
+
+
+def selftest():
+    cases = [
+        ("nothing set", {}, True),
+        ("autoexec turns dynamic lights off", {"autoexec.cfg": 'bind w +forward\nset gl_dynamic "0"\n'}, False),
+        ("config off, autoexec back on", {"config.cfg": "gl_dynamic 0\n", "autoexec.cfg": "gl_dynamic 1 // on\n"}, True),
+        ("a comment does not count", {"autoexec.cfg": '// set gl_dynamic 0\necho "gl_dynamic 0"\n'}, True),
+        ("; separates commands", {"autoexec.cfg": 'set gl_flashblend 1; set gl_dynamic 0\n'}, False),
+        ("quoted ; is one argument", {"autoexec.cfg": 'echo "a;gl_dynamic 0"\n'}, True),
+        ("an exec'd file is followed", {"autoexec.cfg": "exec fleetres.cfg\n", "fleetres.cfg": "gl_dynamic 0\n"}, False),
+        ("exec order: the exec'd file, then the rest", {"autoexec.cfg": "exec x.cfg\ngl_dynamic 1\n",
+                                                        "x.cfg": "gl_dynamic 0\n"}, True),
+        ("16-bit lightmaps", {"config.cfg": 'set gl_texturesolidmode "GL_RGB5"\n'}, False),
+        ("GL_RGB8 stays 32-bit", {"config.cfg": 'set gl_texturesolidmode "GL_RGB8"\n'}, True),
+        ("mono lightmaps", {"autoexec.cfg": "gl_monolightmap L\n"}, False),
+        ("flashblend is a note only", {"autoexec.cfg": "gl_flashblend 1\n"}, True),
+        ("CRLF and case", {"autoexec.cfg": "SET GL_DYNAMIC 0\r\n"}, False),
+    ]
+    bad = 0
+    for name, files, want in cases:
+        eff, src, notes = walk(lambda n, f=files: f.get(n))
+        got = verdict(eff)[0]
+        ok = got == want
+        bad += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} {name}: reachable={got} (want {want}) gl_dynamic={eff['gl_dynamic']!r}")
+    print("SELFTEST:", "all", len(cases), "cases pass" if not bad else f"{bad} case(s) FAILED")
+    return 1 if bad else 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--host", default="192.168.1.124")
+    ap.add_argument("--root", default=r"C:\Games\Quake2Complete")
+    ap.add_argument("--selftest", action="store_true")
+    a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    try:
+        texts = asyncio.run(fetch(a.host, a.root))
+    except Exception as e:                          # noqa: BLE001
+        print(f"!!! could not read Quake II's configs on {a.host}: {type(e).__name__}: {e}")
+        return 2
+    eff, src, notes = walk(lambda n: texts.get(n))
+    return report(eff, src, notes)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

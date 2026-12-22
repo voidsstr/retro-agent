@@ -1,0 +1,224 @@
+# run_gate.sh dry runs, 2026-12-22 (DRY_RUN=1; nothing talked to the box - see run_gate.sh)
+# ---- DRY_STATE=0104 (the box after deploy0104: 094i 877684c2 + ICD 0.1.104 c8a1f86d)
+start 14:26:41 - DRY RUN: nothing below talks to the box
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py [--glide 877684c2 --icd c8a1f86d] > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/box_state_before.txt
+DRY: planning for box state 0104; scratch /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104
+box state 0104: system32 glide3x 877684c2 (both arms run over it; never written here), ICD c8a1f86d (put back at the end)
+DRY (not run): python3 scripts/fleet/deployhold.py hold 192.168.1.124 300 ...  + traps: EXIT puts the box back unless the end path did (games_gone.py; restore_icd.py --icd opengl32_retail_v0.1.104.dll --want c8a1f86d --local; box_state.py --glide 877684c2 --icd c8a1f86d) and releases the hold; INT/TERM/HUP/USR1/USR2/ALRM stop the running step with SIGINT first (any other signal bash ends on: the EXIT trap does, then bash ends with it)
+== round_main_a1 14:26:41: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d)
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0104/opengl32_retail_v0.1.104.dll
+    md5 c8a1f86d  build tag 0.1.104
+    staging it over 0.1.100         : allowed
+DRY main_a1 ICD choice: ok, nothing left the process
+DRY round_main_a1 plan: ok - 12 bench runs = 12 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_main_a1.log
+== round_d3_a1 14:26:41: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d) --no-reboot
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0104/opengl32_retail_v0.1.104.dll
+    md5 c8a1f86d  build tag 0.1.104
+    staging it over 0.1.100         : allowed
+DRY d3_a1 ICD choice: ok, nothing left the process
+DRY round_d3_a1 plan: ok - 2 bench runs = 2 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_d3_a1.log
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.104.dll --want c8a1f86d
+== round_tse_a1 14:26:41: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d) --no-reboot
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0104/opengl32_retail_v0.1.104.dll
+    md5 c8a1f86d  build tag 0.1.104
+    staging it over 0.1.100         : allowed
+DRY tse_a1 ICD choice: ok, nothing left the process
+DRY round_tse_a1 plan: ok - 2 bench runs = 2 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_tse_a1.log
+== round_main_b 14:26:41: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-quality_7cc87709.dll (7cc87709) --no-reboot
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/opengl32_retail_v0.1.106-quality_7cc87709.dll
+    md5 7cc87709  build tag 0.1.106-quality
+    staging it over 0.1.100         : allowed
+DRY main_b ICD choice: ok, nothing left the process
+DRY round_main_b plan: ok - 20 bench runs = 20 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_main_b.log
+== round_d3_b 14:26:41: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-quality_7cc87709.dll (7cc87709) --no-reboot
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/opengl32_retail_v0.1.106-quality_7cc87709.dll
+    md5 7cc87709  build tag 0.1.106-quality
+    staging it over 0.1.100         : allowed
+DRY d3_b ICD choice: ok, nothing left the process
+DRY round_d3_b plan: ok - 3 bench runs = 3 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_d3_b.log
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.106-quality_7cc87709.dll --want 7cc87709
+== round_tse_b 14:26:41: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-quality_7cc87709.dll (7cc87709) --no-reboot
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/opengl32_retail_v0.1.106-quality_7cc87709.dll
+    md5 7cc87709  build tag 0.1.106-quality
+    staging it over 0.1.100         : allowed
+DRY tse_b ICD choice: ok, nothing left the process
+DRY round_tse_b plan: ok - 3 bench runs = 3 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_tse_b.log
+== round_main_a2 14:26:41: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d) --no-reboot
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0104/opengl32_retail_v0.1.104.dll
+    md5 c8a1f86d  build tag 0.1.104
+    staging it over 0.1.100         : allowed
+DRY main_a2 ICD choice: ok, nothing left the process
+DRY round_main_a2 plan: ok - 12 bench runs = 12 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_main_a2.log
+== round_d3_a2 14:26:42: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d) --no-reboot
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0104/opengl32_retail_v0.1.104.dll
+    md5 c8a1f86d  build tag 0.1.104
+    staging it over 0.1.100         : allowed
+DRY d3_a2 ICD choice: ok, nothing left the process
+DRY round_d3_a2 plan: ok - 2 bench runs = 2 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_d3_a2.log
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.104.dll --want c8a1f86d
+== round_tse_a2 14:26:42: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d) --no-reboot
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0104/opengl32_retail_v0.1.104.dll
+    md5 c8a1f86d  build tag 0.1.104
+    staging it over 0.1.100         : allowed
+DRY tse_a2 ICD choice: ok, nothing left the process
+DRY round_tse_a2 plan: ok - 2 bench runs = 2 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_tse_a2.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py q3a32 --title quake3 --depth 32  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3a32.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-quality_7cc87709.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py q3b32 --title quake3 --depth 32  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3b32.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py q3a32r --title quake3 --depth 32  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3a32r.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py q3a16 --title quake3 --depth 16  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3a16.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-quality_7cc87709.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py q3b16 --title quake3 --depth 16  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3b16.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py q3a16r --title quake3 --depth 16  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3a16r.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py rta16 --title rtcw --depth 16 --texmode GL_LINEAR_MIPMAP_NEAREST --lane retrogl --at 300; icdlog fetch icdlog_shot_rta16.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-quality_7cc87709.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py rtb16 --title rtcw --depth 16 --texmode GL_LINEAR_MIPMAP_NEAREST --lane retrogl --at 300; icdlog fetch icdlog_shot_rtb16.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py rta16r --title rtcw --depth 16 --texmode GL_LINEAR_MIPMAP_NEAREST --lane retrogl --at 300; icdlog fetch icdlog_shot_rta16r.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py q3a32L --title quake3 --depth 32 --env FX_LOD_BIAS=1 --lane retrogl --at 300; icdlog fetch icdlog_shot_q3a32L.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-quality_7cc87709.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py q3b32L --title quake3 --depth 32 --env FX_LOD_BIAS=1 --lane retrogl --at 300; icdlog fetch icdlog_shot_q3b32L.log
+DRY trishot.py (through xshot.py) takes every option the shots pass: ok, nothing left the process
+  q3o32 vs q3x32: 58 pixel(s) differ in 1 of 747 rows compared (1024x768; 17 and 4 rows left out as flip races); first rows 19
+  q3o32 vs q3o32b: 58 pixel(s) differ in 1 of 739 rows compared (1024x768; 17 and 15 rows left out as flip races); first rows 19
+DRY framecmp.py on the xstrips gate's real frames: ok, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/framecmp.py voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots q3a32 q3b32  q3a32 q3a32r  q3a16 q3b16  q3a16 q3a16r  rta16 rtb16  rta16 rta16r  q3a32 q3a32L  q3a32L q3b32L > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/framecmp.txt
+DRY (not run): put_back - python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/games_gone.py --host 192.168.1.124 (wait, WM_CLOSE, never forced); python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.104.dll --want c8a1f86d --local (up to 3 tries); python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py --glide 877684c2 --icd c8a1f86d > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/box_state_after.txt; then CLEANED=1
+  SELFTEST ok (11 checks)
+DRY games_gone.py --selftest (every wait/close decision, simulated box): ok, nothing left the process
+  Quake III 1024x768x32: q3a32/q3b32/q3a32r, 733 of 768 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise); B-specific 0 px -> SAME FRAME
+  Quake III 1024x768x16: q3a16/q3b16/q3a16r, 736 of 768 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise); B-specific 0 px -> SAME FRAME
+  RtCW 1024x768x16: rta16/rtb16/rta16r, 732 of 768 rows stable in all three; B vs A1 1 px, B vs A2 1 px, A1 vs A2 0 px (repeat noise); B-specific 1 px -> DIFFERS, and the title set its own LOD bias ('
+  CONTROL q3a32 vs q3a32L (FX_LOD_BIAS=1): 7 px differ over 735 rows -> the comparison sees a LOD-bias change
+  I4 q3a32L vs q3b32L (both FX_LOD_BIAS=1; 0.1.104's two-TMU passes kept whatever bias the TMU last had, 0.1.106 gives both TMUs the forced bias): 0 px differ over 750 rows (reported only)
+PROBLEMS: none
+DRY q106sum.py on a synthetic good set (exit 0 wanted): ok, nothing left the process
+  !!! round_main_b/q3_16_b2: icd md5 c8a1f86d (want B 7cc87709)
+  !!! round_d3_a2/d3_a2: no results.csv row
+  !!! main_a1: a 'lodbias:' line in an A (0.1.104) process - 0.1.104 cannot print it
+  !!! I7: tse_a1 process #1 (SeriousSam.exe) wrote 193 lines, one of them x150: a per-frame writer?
+  !!! shot q3a32: its game log names build 0.1.106-quality (want 0.1.104)
+  !!! Quake III 1024x768x16: B differs from both A shots in 3 px (rows [165, 167, 212]) and its log printed no 'lodbias:' line - not expected from any of the six fixes
+  !!! control: FX_LOD_BIAS=1 changed no pixel - the frame verdicts give no verdict
+DRY: q106sum.py reports all seven planted faults and exits 1
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/q106sum.py voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q --glide 877684c2 > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/q106sum.txt
+DRY (not run): the EXIT trap - python3 scripts/fleet/deployhold.py release 192.168.1.124
+DRY RESULT: every step planned, nothing talked to the box
+done 14:26:43
+rc=0
+
+# ---- DRY_STATE=0100 (the box before deploy0104: 094g d2c099dc + ICD 0.1.100 aa5b20e2)
+start 14:26:43 - DRY RUN: nothing below talks to the box
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py [--glide 877684c2 --icd c8a1f86d] > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/box_state_before.txt
+DRY: planning for box state 0100; scratch /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100
+box state 0100: system32 glide3x d2c099dc (both arms run over it; never written here), ICD aa5b20e2 (put back at the end)
+DRY (not run): python3 scripts/fleet/deployhold.py hold 192.168.1.124 300 ...  + traps: EXIT puts the box back unless the end path did (games_gone.py; restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local; box_state.py) and releases the hold; INT/TERM/HUP/USR1/USR2/ALRM stop the running step with SIGINT first (any other signal bash ends on: the EXIT trap does, then bash ends with it)
+== round_main_a1 14:26:43: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d)
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0104/opengl32_retail_v0.1.104.dll
+    md5 c8a1f86d  build tag 0.1.104
+    staging it over 0.1.100         : allowed
+DRY main_a1 ICD choice: ok, nothing left the process
+DRY round_main_a1 plan: ok - 12 bench runs = 12 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_main_a1.log
+== round_d3_a1 14:26:43: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d) --no-reboot
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0104/opengl32_retail_v0.1.104.dll
+    md5 c8a1f86d  build tag 0.1.104
+    staging it over 0.1.100         : allowed
+DRY d3_a1 ICD choice: ok, nothing left the process
+DRY round_d3_a1 plan: ok - 2 bench runs = 2 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_d3_a1.log
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.104.dll --want c8a1f86d
+== round_tse_a1 14:26:43: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d) --no-reboot
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0104/opengl32_retail_v0.1.104.dll
+    md5 c8a1f86d  build tag 0.1.104
+    staging it over 0.1.100         : allowed
+DRY tse_a1 ICD choice: ok, nothing left the process
+DRY round_tse_a1 plan: ok - 2 bench runs = 2 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_tse_a1.log
+== round_main_b 14:26:43: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-quality_7cc87709.dll (7cc87709) --no-reboot
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/opengl32_retail_v0.1.106-quality_7cc87709.dll
+    md5 7cc87709  build tag 0.1.106-quality
+    staging it over 0.1.100         : allowed
+DRY main_b ICD choice: ok, nothing left the process
+DRY round_main_b plan: ok - 20 bench runs = 20 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_main_b.log
+== round_d3_b 14:26:44: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-quality_7cc87709.dll (7cc87709) --no-reboot
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/opengl32_retail_v0.1.106-quality_7cc87709.dll
+    md5 7cc87709  build tag 0.1.106-quality
+    staging it over 0.1.100         : allowed
+DRY d3_b ICD choice: ok, nothing left the process
+DRY round_d3_b plan: ok - 3 bench runs = 3 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_d3_b.log
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.106-quality_7cc87709.dll --want 7cc87709
+== round_tse_b 14:26:44: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-quality_7cc87709.dll (7cc87709) --no-reboot
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/opengl32_retail_v0.1.106-quality_7cc87709.dll
+    md5 7cc87709  build tag 0.1.106-quality
+    staging it over 0.1.100         : allowed
+DRY tse_b ICD choice: ok, nothing left the process
+DRY round_tse_b plan: ok - 3 bench runs = 3 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_tse_b.log
+== round_main_a2 14:26:44: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d) --no-reboot
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0104/opengl32_retail_v0.1.104.dll
+    md5 c8a1f86d  build tag 0.1.104
+    staging it over 0.1.100         : allowed
+DRY main_a2 ICD choice: ok, nothing left the process
+DRY round_main_a2 plan: ok - 12 bench runs = 12 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_main_a2.log
+== round_d3_a2 14:26:44: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d) --no-reboot
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0104/opengl32_retail_v0.1.104.dll
+    md5 c8a1f86d  build tag 0.1.104
+    staging it over 0.1.100         : allowed
+DRY d3_a2 ICD choice: ok, nothing left the process
+DRY round_d3_a2 plan: ok - 2 bench runs = 2 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_d3_a2.log
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.104.dll --want c8a1f86d
+== round_tse_a2 14:26:44: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d) --no-reboot
+  v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0104/opengl32_retail_v0.1.104.dll
+    md5 c8a1f86d  build tag 0.1.104
+    staging it over 0.1.100         : allowed
+DRY tse_a2 ICD choice: ok, nothing left the process
+DRY round_tse_a2 plan: ok - 2 bench runs = 2 cells, nothing left the process
+DRY (not run): icdlog.py clear; the round; icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/icdlog_tse_a2.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py q3a32 --title quake3 --depth 32  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3a32.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-quality_7cc87709.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py q3b32 --title quake3 --depth 32  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3b32.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py q3a32r --title quake3 --depth 32  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3a32r.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py q3a16 --title quake3 --depth 16  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3a16.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-quality_7cc87709.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py q3b16 --title quake3 --depth 16  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3b16.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py q3a16r --title quake3 --depth 16  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3a16r.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py rta16 --title rtcw --depth 16 --texmode GL_LINEAR_MIPMAP_NEAREST --lane retrogl --at 300; icdlog fetch icdlog_shot_rta16.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-quality_7cc87709.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py rtb16 --title rtcw --depth 16 --texmode GL_LINEAR_MIPMAP_NEAREST --lane retrogl --at 300; icdlog fetch icdlog_shot_rtb16.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py rta16r --title rtcw --depth 16 --texmode GL_LINEAR_MIPMAP_NEAREST --lane retrogl --at 300; icdlog fetch icdlog_shot_rta16r.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py q3a32L --title quake3 --depth 32 --env FX_LOD_BIAS=1 --lane retrogl --at 300; icdlog fetch icdlog_shot_q3a32L.log
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-quality_7cc87709.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots python3 xshot.py trishot.py q3b32L --title quake3 --depth 32 --env FX_LOD_BIAS=1 --lane retrogl --at 300; icdlog fetch icdlog_shot_q3b32L.log
+DRY trishot.py (through xshot.py) takes every option the shots pass: ok, nothing left the process
+  q3o32 vs q3x32: 58 pixel(s) differ in 1 of 747 rows compared (1024x768; 17 and 4 rows left out as flip races); first rows 19
+  q3o32 vs q3o32b: 58 pixel(s) differ in 1 of 739 rows compared (1024x768; 17 and 15 rows left out as flip races); first rows 19
+DRY framecmp.py on the xstrips gate's real frames: ok, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/framecmp.py voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/shots q3a32 q3b32  q3a32 q3a32r  q3a16 q3b16  q3a16 q3a16r  rta16 rtb16  rta16 rta16r  q3a32 q3a32L  q3a32L q3b32L > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/framecmp.txt
+DRY (not run): put_back - python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/games_gone.py --host 192.168.1.124 (wait, WM_CLOSE, never forced); python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local (up to 3 tries); python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/box_state_after.txt; then CLEANED=1
+  SELFTEST ok (11 checks)
+DRY games_gone.py --selftest (every wait/close decision, simulated box): ok, nothing left the process
+  Quake III 1024x768x32: q3a32/q3b32/q3a32r, 733 of 768 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise); B-specific 0 px -> SAME FRAME
+  Quake III 1024x768x16: q3a16/q3b16/q3a16r, 736 of 768 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise); B-specific 0 px -> SAME FRAME
+  RtCW 1024x768x16: rta16/rtb16/rta16r, 732 of 768 rows stable in all three; B vs A1 1 px, B vs A2 1 px, A1 vs A2 0 px (repeat noise); B-specific 1 px -> DIFFERS, and the title set its own LOD bias ('
+  CONTROL q3a32 vs q3a32L (FX_LOD_BIAS=1): 7 px differ over 735 rows -> the comparison sees a LOD-bias change
+  I4 q3a32L vs q3b32L (both FX_LOD_BIAS=1; 0.1.104's two-TMU passes kept whatever bias the TMU last had, 0.1.106 gives both TMUs the forced bias): 0 px differ over 750 rows (reported only)
+PROBLEMS: none
+DRY q106sum.py on a synthetic good set (exit 0 wanted): ok, nothing left the process
+  !!! round_main_b/q3_16_b2: icd md5 c8a1f86d (want B 7cc87709)
+  !!! round_d3_a2/d3_a2: no results.csv row
+  !!! main_a1: a 'lodbias:' line in an A (0.1.104) process - 0.1.104 cannot print it
+  !!! I7: tse_a1 process #1 (SeriousSam.exe) wrote 193 lines, one of them x150: a per-frame writer?
+  !!! shot q3a32: its game log names build 0.1.106-quality (want 0.1.104)
+  !!! Quake III 1024x768x16: B differs from both A shots in 3 px (rows [165, 167, 212]) and its log printed no 'lodbias:' line - not expected from any of the six fixes
+  !!! control: FX_LOD_BIAS=1 changed no pixel - the frame verdicts give no verdict
+DRY: q106sum.py reports all seven planted faults and exits 1
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/q106sum.py voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q --glide d2c099dc > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/q106sum.txt
+DRY (not run): the EXIT trap - python3 scripts/fleet/deployhold.py release 192.168.1.124
+DRY RESULT: every step planned, nothing talked to the box
+done 14:26:45
+rc=0

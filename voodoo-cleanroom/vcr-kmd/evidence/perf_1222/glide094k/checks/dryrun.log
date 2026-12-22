@@ -1,0 +1,288 @@
+bash -n voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/run_gate.sh: ok (exit 0)
+### DRY_RUN=1 DRY_STATE=0100 (the box as it is now: 094g d2c099dc + ICD 0.1.100 aa5b20e2)
+start 12:03:38 - DRY RUN: nothing below talks to the box
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py [--glide 877684c2 --icd c8a1f86d] > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/box_state_before.txt
+DRY: planning for box state 0100; scratch /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100
+box state 0100: system32 glide3x d2c099dc (never written here), ICD aa5b20e2 (the lanes stage these same bytes)
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/local_glides.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/local_glides_before.txt  (a game-local glide3x.dll = not run)
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/q2_dynamic.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/q2_dynamic.txt  (Quake II's lightmap cvars, read-only)
+DRY (not run): python3 scripts/fleet/deployhold.py hold 192.168.1.124 300 ...  + EXIT trap until the end path has run: python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/unstage_glides.py --arm glide3x_h5_094i_c_877684c2.dll --arm glide3x_h5_094k_c_1a9c053b.dll; restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local; then deployhold release
+== round_a1 12:03:38: V56K_CLEANROOM_GLIDE=glide3x_h5_094i_c_877684c2.dll (877684c2), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll (aa5b20e2), cells_a1.json
+[12:03:38] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 13 timed cell(s), shots none
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a1/q2_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a1/q2_i1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a1/q2_i2
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a1/q3_16_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a1/q3_16_i1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a1/q3_16_i2
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a1/rt16_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a1/rt16_i1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a1/rt16_i2
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a1/tse_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a1/tse_i1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-run 1800 --cvar image_useNormalCompression=1 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a1/d3_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-run 1800 --cvar image_useNormalCompression=1 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a1/d3_i1
+GUARD: nothing tried to leave the process (rc 0)
+DRY round_a1: plan ok - 13 bench runs = 13 cells, nothing left the process
+== round_b 12:03:38: V56K_CLEANROOM_GLIDE=glide3x_h5_094k_c_1a9c053b.dll (1a9c053b), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll (aa5b20e2), cells_b.json --no-reboot
+[12:03:38] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 21 timed cell(s), shots none
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/q2_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/q2_k1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/q2_k2
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/q2_k3
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/q2_k4
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/q3_16_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/q3_16_k1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/q3_16_k2
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/q3_16_k3
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/q3_16_k4
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/rt16_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/rt16_k1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/rt16_k2
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/rt16_k3
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/rt16_k4
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/tse_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/tse_k1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/tse_k2
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-run 1800 --cvar image_useNormalCompression=1 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/d3_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-run 1800 --cvar image_useNormalCompression=1 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/d3_k1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-run 1800 --cvar image_useNormalCompression=1 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_b/d3_k2
+GUARD: nothing tried to leave the process (rc 0)
+DRY round_b: plan ok - 21 bench runs = 21 cells, nothing left the process
+== round_a2 12:03:38: V56K_CLEANROOM_GLIDE=glide3x_h5_094i_c_877684c2.dll (877684c2), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll (aa5b20e2), cells_a2.json --no-reboot
+[12:03:38] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 13 timed cell(s), shots none
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a2/q2_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a2/q2_i3
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a2/q2_i4
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a2/q3_16_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a2/q3_16_i3
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a2/q3_16_i4
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a2/rt16_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a2/rt16_i3
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a2/rt16_i4
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a2/tse_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a2/tse_i2
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-run 1800 --cvar image_useNormalCompression=1 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a2/d3_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-run 1800 --cvar image_useNormalCompression=1 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/round_a2/d3_i2
+GUARD: nothing tried to leave the process (rc 0)
+DRY round_a2: plan ok - 13 bench runs = 13 cells, nothing left the process
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094i_c_877684c2.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --outdir voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_i1
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094k_c_1a9c053b.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --outdir voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_k1
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094k_c_1a9c053b.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --outdir voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_k2
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094i_c_877684c2.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --outdir voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_i2
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094i_c_877684c2.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --outdir voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_i3
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094k_c_1a9c053b.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --outdir voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_k3
+DRY: v56k_shots.py takes every option the frame step passes (its --help, under the guard)
+arms: i x3, k x3; a pixel counts when a channel moves more than 8 levels
+frame                                     same max cross min cross max  verdict
+quake2_1024x768x32_cfg5_4chip-noaa.png      0.000%    0.000%    0.000%  same
+RESULT: no frame the switch changes beyond the runs' own spread
+GUARD: nothing tried to leave the process (rc 0)
+arms: i x3, k x3; strong = a channel moved more than 8 levels
+quake2_1024x768x32_cfg5_4chip-noaa.png: no pixel differs across the arms where the runs agree; unstable (runs of one arm disagree) 30 px
+    -> /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/q2diff/quake2_1024x768x32_cfg5_4chip-noaa_diff.png
+GUARD: nothing tried to leave the process (rc 0)
+DRY: q2_dynamic.py --console on the 094i gate's Quake II cell logs (the step reads $G/round_*/q2_*/quake2-*.log)
+voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/round/q2_a1/quake2-retrogl_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/round/q2_a2/quake2-retrogl_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/round/q2_b1/quake2-allours_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/round/q2_b2/quake2-allours_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/round/q2_warm/quake2-retrogl_1024x768_32_cfg5.log: multitexture
+Q2 CONSOLE: every run that logged it (5) took the multitexture path: every lightmap re-upload is a surface rectangle, H9's path
+GUARD: nothing tried to leave the process (rc 0)
+ok   nothing set: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   autoexec turns dynamic lights off: not (want not) gl_dynamic='0' gl_ext_multitexture='1'
+ok   config off, autoexec back on: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   a comment does not count: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   ; separates commands: not (want not) gl_dynamic='0' gl_ext_multitexture='1'
+ok   quoted ; is one argument: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   an exec'd file is followed: not (want not) gl_dynamic='0' gl_ext_multitexture='1'
+ok   exec order: the exec'd file, then the rest: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   16-bit lightmaps: not (want not) gl_dynamic='1' gl_ext_multitexture='1'
+ok   GL_RGB8 stays 32-bit: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   mono lightmaps: not (want not) gl_dynamic='1' gl_ext_multitexture='1'
+ok   flashblend is a note only: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   CRLF and case: not (want not) gl_dynamic='0' gl_ext_multitexture='1'
+ok   config.cfg turns multitexture off: single (want single) gl_dynamic='1' gl_ext_multitexture='0'
+ok   a file config.cfg execs turns it off: single (want single) gl_dynamic='1' gl_ext_multitexture='0'
+ok   autoexec.cfg turning it off is too late: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   autoexec.cfg turning it back on is too late: single (want single) gl_dynamic='1' gl_ext_multitexture='0'
+ok   dynamic lights off outranks the path: not (want not) gl_dynamic='0' gl_ext_multitexture='0'
+ok   the engine's own config line: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   console - R_Init took the multitexture path: 'multitexture' (want 'multitexture')
+ok   console - gl_ext_multitexture 0: 'single texture (gl_ext_multitexture 0)' (want 'single texture (gl_ext_multitexture 0)')
+ok   console - an ICD without the extension: 'single texture (the ICD does not offer GL_SGIS_multitexture)' (want 'single texture (the ICD does not offer GL_SGIS_multitexture)')
+ok   console - the extension string alone is not the path: None (want None)
+ok   console - the last R_Init wins (vid_restart): 'multitexture' (want 'multitexture')
+SELFTEST: all 24 cases pass
+GUARD: nothing tried to leave the process (rc 0)
+built /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/syn_good 
+GUARD: nothing tried to leave the process (rc 0)
+NOTE: 7 cell(s) - round_a1/tse_warm, round_a1/tse_i1, round_b/tse_warm, round_b/tse_k1, round_b/tse_k2, round_a2/tse_warm, round_a2/tse_i2 - could not be hashed on the box; their md5 is the bench's record of the file it staged, not a read-back.
+CHECKS: every cell ran and loaded its round's Glide (i 877684c2, k 1a9c053b) over ICD aa5b20e2
+GUARD: nothing tried to leave the process (rc 0)
+DRY: ab_summary.py passes a synthetic good set (094i gate cells, md5s swapped for k)
+built /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0100/syn_faults (faults planted)
+GUARD: nothing tried to leave the process (rc 0)
+  round_a1/d3_i1: icd md5 c8a1f86d (want aa5b20e2)
+  round_b/q2_k2: glide3x md5 877684c2b8fddd6bbd012b5e774d1a4d (want 1a9c053b, arm k)
+  round_b/q3_16_k3: row status 'failed'
+  round_b/tse_warm: glide3x md5 877684c2 (want 1a9c053b, arm k)
+  round_a2/rt16_i4: the cell never ran (no log, no results.csv)
+  round_a2/rt16_i4: no result
+  round_a2/rt16_i4: glide3x md5 not recorded (want 877684c2, arm i)
+DRY: ab_summary.py reports every planted fault and exits 1
+SELFTEST: all 17 cases pass
+GUARD: nothing tried to leave the process (rc 0)
+DRY: unstage_glides.py decides every simulated case right, with nothing leaving the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/ab_summary.py --icd aa5b20e2 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/ab_summary.txt
+DRY (not run): box_cleanup > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/cleanup_after.txt: python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/unstage_glides.py --arm glide3x_h5_094i_c_877684c2.dll --arm glide3x_h5_094k_c_1a9c053b.dll; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local; then CLEANED=1 (the EXIT trap only releases the hold)
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/local_glides.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/local_glides_after.txt
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py --glide d2c099dc --icd aa5b20e2 > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/box_state_after.txt
+DRY RESULT: every step planned, nothing talked to the box
+done 12:03:39
+### exit 0
+
+### DRY_RUN=1 DRY_STATE=0104 (after deploy0104: 094i 877684c2 + ICD 0.1.104 c8a1f86d)
+start 12:03:39 - DRY RUN: nothing below talks to the box
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py [--glide 877684c2 --icd c8a1f86d] > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/box_state_before.txt
+DRY: planning for box state 0104; scratch /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104
+box state 0104: system32 glide3x 877684c2 (never written here), ICD c8a1f86d (the lanes stage these same bytes)
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/local_glides.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/local_glides_before.txt  (a game-local glide3x.dll = not run)
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/q2_dynamic.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/q2_dynamic.txt  (Quake II's lightmap cvars, read-only)
+DRY (not run): python3 scripts/fleet/deployhold.py hold 192.168.1.124 300 ...  + EXIT trap until the end path has run: python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/unstage_glides.py --arm glide3x_h5_094i_c_877684c2.dll --arm glide3x_h5_094k_c_1a9c053b.dll; restore_icd.py --icd opengl32_retail_v0.1.104.dll --want c8a1f86d --local; then deployhold release
+== round_a1 12:03:39: V56K_CLEANROOM_GLIDE=glide3x_h5_094i_c_877684c2.dll (877684c2), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d), cells_a1.json
+[12:03:39] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 13 timed cell(s), shots none
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a1/q2_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a1/q2_i1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a1/q2_i2
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a1/q3_16_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a1/q3_16_i1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a1/q3_16_i2
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a1/rt16_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a1/rt16_i1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a1/rt16_i2
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a1/tse_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a1/tse_i1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-run 1800 --cvar image_useNormalCompression=1 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a1/d3_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-run 1800 --cvar image_useNormalCompression=1 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a1/d3_i1
+GUARD: nothing tried to leave the process (rc 0)
+DRY round_a1: plan ok - 13 bench runs = 13 cells, nothing left the process
+== round_b 12:03:39: V56K_CLEANROOM_GLIDE=glide3x_h5_094k_c_1a9c053b.dll (1a9c053b), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d), cells_b.json --no-reboot
+[12:03:39] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 21 timed cell(s), shots none
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/q2_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/q2_k1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/q2_k2
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/q2_k3
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/q2_k4
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/q3_16_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/q3_16_k1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/q3_16_k2
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/q3_16_k3
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/q3_16_k4
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/rt16_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/rt16_k1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/rt16_k2
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/rt16_k3
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/rt16_k4
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/tse_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/tse_k1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/tse_k2
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-run 1800 --cvar image_useNormalCompression=1 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/d3_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-run 1800 --cvar image_useNormalCompression=1 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/d3_k1
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-run 1800 --cvar image_useNormalCompression=1 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_b/d3_k2
+GUARD: nothing tried to leave the process (rc 0)
+DRY round_b: plan ok - 21 bench runs = 21 cells, nothing left the process
+== round_a2 12:03:39: V56K_CLEANROOM_GLIDE=glide3x_h5_094i_c_877684c2.dll (877684c2), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d), cells_a2.json --no-reboot
+[12:03:39] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 13 timed cell(s), shots none
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a2/q2_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a2/q2_i3
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake2:allours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a2/q2_i4
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a2/q3_16_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a2/q3_16_i3
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_ext_compressed_textures=0 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a2/q3_16_i4
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a2/rt16_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a2/rt16_i3
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar r_textureMode=GL_LINEAR_MIPMAP_NEAREST --cvar r_ext_compressed_textures=1 --cvar nextdemo=quit --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a2/rt16_i4
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a2/tse_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a2/tse_i2
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-run 1800 --cvar image_useNormalCompression=1 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a2/d3_warm
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-run 1800 --cvar image_useNormalCompression=1 --outdir /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/round_a2/d3_i2
+GUARD: nothing tried to leave the process (rc 0)
+DRY round_a2: plan ok - 13 bench runs = 13 cells, nothing left the process
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094i_c_877684c2.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --outdir voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_i1
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094k_c_1a9c053b.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --outdir voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_k1
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094k_c_1a9c053b.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --outdir voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_k2
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094i_c_877684c2.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --outdir voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_i2
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094i_c_877684c2.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --outdir voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_i3
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094k_c_1a9c053b.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --outdir voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_k3
+DRY: v56k_shots.py takes every option the frame step passes (its --help, under the guard)
+arms: i x3, k x3; a pixel counts when a channel moves more than 8 levels
+frame                                     same max cross min cross max  verdict
+quake2_1024x768x32_cfg5_4chip-noaa.png      0.000%    0.000%    0.000%  same
+RESULT: no frame the switch changes beyond the runs' own spread
+GUARD: nothing tried to leave the process (rc 0)
+arms: i x3, k x3; strong = a channel moved more than 8 levels
+quake2_1024x768x32_cfg5_4chip-noaa.png: no pixel differs across the arms where the runs agree; unstable (runs of one arm disagree) 30 px
+    -> /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/q2diff/quake2_1024x768x32_cfg5_4chip-noaa_diff.png
+GUARD: nothing tried to leave the process (rc 0)
+DRY: q2_dynamic.py --console on the 094i gate's Quake II cell logs (the step reads $G/round_*/q2_*/quake2-*.log)
+voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/round/q2_a1/quake2-retrogl_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/round/q2_a2/quake2-retrogl_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/round/q2_b1/quake2-allours_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/round/q2_b2/quake2-allours_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/round/q2_warm/quake2-retrogl_1024x768_32_cfg5.log: multitexture
+Q2 CONSOLE: every run that logged it (5) took the multitexture path: every lightmap re-upload is a surface rectangle, H9's path
+GUARD: nothing tried to leave the process (rc 0)
+ok   nothing set: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   autoexec turns dynamic lights off: not (want not) gl_dynamic='0' gl_ext_multitexture='1'
+ok   config off, autoexec back on: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   a comment does not count: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   ; separates commands: not (want not) gl_dynamic='0' gl_ext_multitexture='1'
+ok   quoted ; is one argument: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   an exec'd file is followed: not (want not) gl_dynamic='0' gl_ext_multitexture='1'
+ok   exec order: the exec'd file, then the rest: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   16-bit lightmaps: not (want not) gl_dynamic='1' gl_ext_multitexture='1'
+ok   GL_RGB8 stays 32-bit: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   mono lightmaps: not (want not) gl_dynamic='1' gl_ext_multitexture='1'
+ok   flashblend is a note only: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   CRLF and case: not (want not) gl_dynamic='0' gl_ext_multitexture='1'
+ok   config.cfg turns multitexture off: single (want single) gl_dynamic='1' gl_ext_multitexture='0'
+ok   a file config.cfg execs turns it off: single (want single) gl_dynamic='1' gl_ext_multitexture='0'
+ok   autoexec.cfg turning it off is too late: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   autoexec.cfg turning it back on is too late: single (want single) gl_dynamic='1' gl_ext_multitexture='0'
+ok   dynamic lights off outranks the path: not (want not) gl_dynamic='0' gl_ext_multitexture='0'
+ok   the engine's own config line: reachable (want reachable) gl_dynamic='1' gl_ext_multitexture='1'
+ok   console - R_Init took the multitexture path: 'multitexture' (want 'multitexture')
+ok   console - gl_ext_multitexture 0: 'single texture (gl_ext_multitexture 0)' (want 'single texture (gl_ext_multitexture 0)')
+ok   console - an ICD without the extension: 'single texture (the ICD does not offer GL_SGIS_multitexture)' (want 'single texture (the ICD does not offer GL_SGIS_multitexture)')
+ok   console - the extension string alone is not the path: None (want None)
+ok   console - the last R_Init wins (vid_restart): 'multitexture' (want 'multitexture')
+SELFTEST: all 24 cases pass
+GUARD: nothing tried to leave the process (rc 0)
+built /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/syn_good 
+GUARD: nothing tried to leave the process (rc 0)
+  round_a2/d3_warm: icd md5 aa5b20e2 (want c8a1f86d)
+  round_a2/d3_i2: icd md5 aa5b20e2 (want c8a1f86d)
+GUARD: nothing tried to leave the process (rc 1)
+DRY: ab_summary.py refuses 0.1.100 rows against the 0104 pin, as it must
+built /tmp/claude-1000/s/853737761776/scratchpad/quality1222/dry3/s0104/syn_faults (faults planted)
+GUARD: nothing tried to leave the process (rc 0)
+  round_a1/d3_i1: icd md5 c8a1f86d (want aa5b20e2)
+  round_b/q2_k2: glide3x md5 877684c2b8fddd6bbd012b5e774d1a4d (want 1a9c053b, arm k)
+  round_b/q3_16_k3: row status 'failed'
+  round_b/tse_warm: glide3x md5 877684c2 (want 1a9c053b, arm k)
+  round_a2/rt16_i4: the cell never ran (no log, no results.csv)
+  round_a2/rt16_i4: no result
+  round_a2/rt16_i4: glide3x md5 not recorded (want 877684c2, arm i)
+DRY: ab_summary.py reports every planted fault and exits 1
+SELFTEST: all 17 cases pass
+GUARD: nothing tried to leave the process (rc 0)
+DRY: unstage_glides.py decides every simulated case right, with nothing leaving the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/ab_summary.py --icd c8a1f86d voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/ab_summary.txt
+DRY (not run): box_cleanup > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/cleanup_after.txt: python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/unstage_glides.py --arm glide3x_h5_094i_c_877684c2.dll --arm glide3x_h5_094k_c_1a9c053b.dll; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.104.dll --want c8a1f86d --local; then CLEANED=1 (the EXIT trap only releases the hold)
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/local_glides.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/local_glides_after.txt
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py --glide 877684c2 --icd c8a1f86d > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/box_state_after.txt
+DRY RESULT: every step planned, nothing talked to the box
+done 12:03:41
+### exit 0

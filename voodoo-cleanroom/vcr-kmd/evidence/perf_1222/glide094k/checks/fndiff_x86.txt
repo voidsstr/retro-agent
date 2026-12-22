@@ -1,0 +1,3 @@
+functions: 1050 vs 1050; only in first: []; only in second: []
+changed (1):
+  _grTexDownloadMipMapLevelPartialRowExt@44: 449 -> 456 instructions

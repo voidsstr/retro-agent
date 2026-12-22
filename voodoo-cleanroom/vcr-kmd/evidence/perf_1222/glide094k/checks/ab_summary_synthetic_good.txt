@@ -1,0 +1,59 @@
+round     cell        lane                           mode         arm      fps  glide3x  from    check
+round_a1  q2_warm     quake2:allours                 1024x768x32  warm   173.2  877684c2 box     ok
+round_a1  q2_i1       quake2:allours                 1024x768x32  i      173.2  877684c2 box     ok
+round_a1  q2_i2       quake2:allours                 1024x768x32  i      173.0  877684c2 box     ok
+round_a1  q3_16_warm  quake3:allours                 1024x768x16  warm   154.9  877684c2 box     ok
+round_a1  q3_16_i1    quake3:allours                 1024x768x16  i      154.9  877684c2 box     ok
+round_a1  q3_16_i2    quake3:allours                 1024x768x16  i      154.7  877684c2 box     ok
+round_a1  rt16_warm   rtcw:allours                   1024x768x16  warm   103.9  877684c2 box     ok
+round_a1  rt16_i1     rtcw:allours                   1024x768x16  i      103.9  877684c2 box     ok
+round_a1  rt16_i2     rtcw:allours                   1024x768x16  i      103.1  877684c2 box     ok
+round_a1  tse_warm    serioussam2:opengl-speed+ours  1024x768x32  warm    51.4  877684c2 staged  ok
+round_a1  tse_i1      serioussam2:opengl-speed+ours  1024x768x32  i       51.4  877684c2 staged  ok
+round_a1  d3_warm     doom3:allours                  640x480x32   warm    12.3  877684c2 box     ok
+round_a1  d3_i1       doom3:allours                  640x480x32   i       12.3  877684c2 box     ok
+round_b   q2_warm     quake2:allours                 1024x768x32  warm   173.2  1a9c053b box     ok
+round_b   q2_k1       quake2:allours                 1024x768x32  k      173.2  1a9c053b box     ok
+round_b   q2_k2       quake2:allours                 1024x768x32  k      173.0  1a9c053b box     ok
+round_b   q2_k3       quake2:allours                 1024x768x32  k      173.2  1a9c053b box     ok
+round_b   q2_k4       quake2:allours                 1024x768x32  k      173.0  1a9c053b box     ok
+round_b   q3_16_warm  quake3:allours                 1024x768x16  warm   154.9  1a9c053b box     ok
+round_b   q3_16_k1    quake3:allours                 1024x768x16  k      154.9  1a9c053b box     ok
+round_b   q3_16_k2    quake3:allours                 1024x768x16  k      154.7  1a9c053b box     ok
+round_b   q3_16_k3    quake3:allours                 1024x768x16  k      154.9  1a9c053b box     ok
+round_b   q3_16_k4    quake3:allours                 1024x768x16  k      154.9  1a9c053b box     ok
+round_b   rt16_warm   rtcw:allours                   1024x768x16  warm   103.9  1a9c053b box     ok
+round_b   rt16_k1     rtcw:allours                   1024x768x16  k      103.9  1a9c053b box     ok
+round_b   rt16_k2     rtcw:allours                   1024x768x16  k      103.1  1a9c053b box     ok
+round_b   rt16_k3     rtcw:allours                   1024x768x16  k       96.6  1a9c053b box     ok
+round_b   rt16_k4     rtcw:allours                   1024x768x16  k      103.9  1a9c053b box     ok
+round_b   tse_warm    serioussam2:opengl-speed+ours  1024x768x32  warm    51.4  1a9c053b staged  ok
+round_b   tse_k1      serioussam2:opengl-speed+ours  1024x768x32  k       51.4  1a9c053b staged  ok
+round_b   tse_k2      serioussam2:opengl-speed+ours  1024x768x32  k       52.3  1a9c053b staged  ok
+round_b   d3_warm     doom3:allours                  640x480x32   warm    12.3  1a9c053b box     ok
+round_b   d3_k1       doom3:allours                  640x480x32   k       12.3  1a9c053b box     ok
+round_b   d3_k2       doom3:allours                  640x480x32   k       12.3  1a9c053b box     ok
+round_a2  q2_warm     quake2:allours                 1024x768x32  warm   173.2  877684c2 box     ok
+round_a2  q2_i3       quake2:allours                 1024x768x32  i      173.2  877684c2 box     ok
+round_a2  q2_i4       quake2:allours                 1024x768x32  i      173.0  877684c2 box     ok
+round_a2  q3_16_warm  quake3:allours                 1024x768x16  warm   154.9  877684c2 box     ok
+round_a2  q3_16_i3    quake3:allours                 1024x768x16  i      154.9  877684c2 box     ok
+round_a2  q3_16_i4    quake3:allours                 1024x768x16  i      154.9  877684c2 box     ok
+round_a2  rt16_warm   rtcw:allours                   1024x768x16  warm   103.9  877684c2 box     ok
+round_a2  rt16_i3     rtcw:allours                   1024x768x16  i       96.6  877684c2 box     ok
+round_a2  rt16_i4     rtcw:allours                   1024x768x16  i      103.9  877684c2 box     ok
+round_a2  tse_warm    serioussam2:opengl-speed+ours  1024x768x32  warm    51.4  877684c2 staged  ok
+round_a2  tse_i2      serioussam2:opengl-speed+ours  1024x768x32  i       52.3  877684c2 staged  ok
+round_a2  d3_warm     doom3:allours                  640x480x32   warm    12.3  877684c2 box     ok
+round_a2  d3_i2       doom3:allours                  640x480x32   i       12.3  877684c2 box     ok
+
+title  i = 094i 877684c2              k = 094k 1a9c053b                   k/i  pairs k>i  drift a2/a1
+q2     173.2 / 173 / 173.2 / 173      173.2 / 173 / 173.2 / 173        +0.00%  0/4             +0.00%  [+0.0%, +0.0%, +0.0%, +0.0%]
+q3_16  154.9 / 154.7 / 154.9 / 154.9  154.9 / 154.7 / 154.9 / 154.9    +0.00%  0/4             +0.06%  [+0.0%, +0.0%, +0.0%, +0.0%]
+rt16   103.9 / 103.1 / 96.6 / 103.9   103.9 / 103.1 / 96.6 / 103.9     +0.00%  0/4             -3.14%  [+0.0%, +0.0%, +0.0%, +0.0%]
+tse    51.4 / 52.3                    51.4 / 52.3                      +0.00%  0/2             +1.75%  [+0.0%, +0.0%]
+d3     12.3 / 12.3                    12.3 / 12.3                      +0.00%  0/2             +0.00%  [+0.0%, +0.0%]
+
+NOTE: 7 cell(s) - round_a1/tse_warm, round_a1/tse_i1, round_b/tse_warm, round_b/tse_k1, round_b/tse_k2, round_a2/tse_warm, round_a2/tse_i2 - could not be hashed on the box; their md5 is the bench's record of the file it staged, not a read-back.
+CHECKS: every cell ran and loaded its round's Glide (i 877684c2, k 1a9c053b) over ICD aa5b20e2
+exit 0

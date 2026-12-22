@@ -1,0 +1,37 @@
+== tests/python/test_glide094k_gate.py against mutated copies (scratch /tmp/claude-1000/s/853737761776/scratchpad/quality1222/mutrev/mutrev)
+ok   [GATE] G0 control (no mutation): rc 0; 0 failed, 35 passed
+ok   [GATE] G1 end path: no box_cleanup (the reviewed end path): rc 1; 3 failed, 32 passed: test_a_full_run_reads_quake_iis_path_from_the_rounds_logs_before_the_frames, test_the_end_path_takes_both_arms_away_before_the_icd_and_the_last_check, test_the_lightmap_path_banners_are_said_and_do_not_stop_the_gate
+ok   [GATE] G2 EXIT trap: no box_cleanup (the reviewed trap): rc 1; 1 failed, 34 passed: test_a_gate_killed_mid_round_puts_the_box_back_from_its_exit_trap
+ok   [GATE] G3 only the k arm unstaged: rc 1; 4 failed, 31 passed: test_a_full_run_reads_quake_iis_path_from_the_rounds_logs_before_the_frames, test_a_gate_killed_mid_round_puts_the_box_back_from_its_exit_trap, test_the_end_path_takes_both_arms_away_before_the_icd_and_the_last_check, test_the_lightmap_path_banners_are_said_and_do_not_stop_the_gate
+ok   [GATE] G4 CLEANED never set (the trap cleans again): rc 1; 1 failed, 34 passed: test_the_end_path_takes_both_arms_away_before_the_icd_and_the_last_check
+ok   [GATE] G5 the ICD restored before the Glides go: rc 1; 1 failed, 34 passed: test_a_gate_killed_mid_round_puts_the_box_back_from_its_exit_trap
+ok   [GATE] G6 trap set before the hold (a refused hold releases another's): rc 1; 1 failed, 34 passed: test_a_refused_hold_or_a_copy_already_there_touches_nothing
+ok   [GATE] G6b trap set before the local-copy precheck: rc 1; 1 failed, 34 passed: test_a_refused_hold_or_a_copy_already_there_touches_nothing
+ok   [GATE] G7 no console check after the rounds: rc 1; 2 failed, 33 passed: test_a_full_run_reads_quake_iis_path_from_the_rounds_logs_before_the_frames, test_the_lightmap_path_banners_are_said_and_do_not_stop_the_gate
+ok   [GATE] G7b the console check reads every log, not Quake II's: rc 1; 1 failed, 34 passed: test_a_full_run_reads_quake_iis_path_from_the_rounds_logs_before_the_frames
+ok   [GATE] G7c the console check's answer not said: rc 1; 1 failed, 34 passed: test_the_lightmap_path_banners_are_said_and_do_not_stop_the_gate
+ok   [GATE] G8 the reviewed header's reason for A B B A: rc 1; 1 failed, 34 passed: test_the_gates_stated_reason_for_its_block_design_is_true
+ok   [GATE] G9 no banner for the single-texture path: rc 1; 1 failed, 34 passed: test_the_lightmap_path_banners_are_said_and_do_not_stop_the_gate
+ok   [UNSTAGE] U0 control (no mutation): rc 0; 0 failed, 35 passed
+ok   [UNSTAGE] U1 deletes any glide3x.dll, the gate's or not: rc 1; 2 failed, 33 passed: test_a_copy_that_is_not_the_gates_is_left_exactly_as_it_is, test_the_tools_own_selftest_passes
+ok   [UNSTAGE] U2 does not wait for a running game: rc 1; 3 failed, 32 passed: test_a_game_that_never_leaves_gets_its_copy_renamed_aside, test_a_running_game_is_waited_for_and_never_stopped, test_the_tools_own_selftest_passes
+ok   [UNSTAGE] U3 trusts the delete's answer, not the listing: rc 1; 1 failed, 34 passed: test_the_listing_decides_not_the_delete_answer
+ok   [UNSTAGE] U4 the adapter stops the game before deleting: rc 1; 1 failed, 34 passed: test_the_real_adapter_speaks_the_agents_formats_and_deletes_as_v56k_bench_does
+ok   [UNSTAGE] U5 a held copy is not renamed aside: rc 1; 4 failed, 31 passed: test_a_game_that_never_leaves_gets_its_copy_renamed_aside, test_a_second_held_copy_gets_a_new_aside_name, test_the_listing_decides_not_the_delete_answer, test_the_tools_own_selftest_passes
+ok   [UNSTAGE] U6 renamed copies from earlier runs ignored: rc 1; 2 failed, 33 passed: test_a_renamed_copy_from_an_earlier_run_goes_once_nothing_holds_it, test_the_tools_own_selftest_passes
+ok   [UNSTAGE] U7 a dead agent not noticed: rc 1; 2 failed, 33 passed: test_a_dead_agent_is_said_and_nothing_else_is_sent, test_the_tools_own_selftest_passes
+ok   [UNSTAGE] U8 a folder that cannot be listed is skipped quietly: rc 1; 2 failed, 33 passed: test_a_folder_that_cannot_be_listed_fails_the_run_and_the_rest_is_still_cleaned, test_the_tools_own_selftest_passes
+ok   [UNSTAGE] U9 DOOM 3's folder held only by DOOM3_V5.exe: rc 1; 4 failed, 31 passed: test_a_game_that_never_leaves_gets_its_copy_renamed_aside, test_a_running_game_is_waited_for_and_never_stopped, test_the_folders_are_local_glides_nine_and_every_lane_is_there, test_the_tools_own_selftest_passes
+ok   [UNSTAGE] U10 a held renamed copy reported as clean: rc 1; 5 failed, 30 passed: test_a_game_that_never_leaves_gets_its_copy_renamed_aside, test_a_renamed_copy_from_an_earlier_run_goes_once_nothing_holds_it, test_a_second_held_copy_gets_a_new_aside_name, test_the_listing_decides_not_the_delete_answer, test_the_tools_own_selftest_passes
+ok   [UNSTAGE] U11 a second held copy overwrites the first's aside name: rc 1; 2 failed, 33 passed: test_a_second_held_copy_gets_a_new_aside_name, test_the_tools_own_selftest_passes
+ok   [UNSTAGE] U12 an unreadable copy is deleted anyway: rc 1; 2 failed, 33 passed: test_a_copy_that_cannot_be_read_is_not_deleted, test_the_tools_own_selftest_passes
+ok   [Q2DYN] Q0 control (no mutation): rc 0; 0 failed, 35 passed
+ok   [Q2DYN] Q1 gl_ext_multitexture not judged (the reviewed rule): rc 1; 4 failed, 31 passed: test_multitexture_off_in_config_cfg_is_the_single_texture_path_and_the_reviewed_tool_missed_it, test_q2_dynamics_own_selftest_passes, test_report_exit_codes, test_the_renderer_decides_before_autoexec_cfg
+ok   [Q2DYN] Q2 multitexture read after autoexec.cfg: rc 1; 2 failed, 33 passed: test_q2_dynamics_own_selftest_passes, test_the_renderer_decides_before_autoexec_cfg
+ok   [Q2DYN] Q3 the default of gl_ext_multitexture is 0: rc 1; 3 failed, 32 passed: test_gl_ext_multitexture_is_read_with_the_engines_default, test_q2_dynamics_own_selftest_passes, test_report_exit_codes
+ok   [Q2DYN] Q4 console: the first R_Init line wins: rc 1; 1 failed, 34 passed: test_console_reads_what_quake_ii_did
+ok   [Q2DYN] Q5 console: a single-texture run ignored: rc 1; 1 failed, 34 passed: test_console_reads_what_quake_ii_did
+ok   [Q2DYN] Q6 console: no R_Init line counts as multitexture: rc 1; 1 failed, 34 passed: test_console_reads_what_quake_ii_did
+ok   [Q2DYN] Q7 report: the single-texture path exits 0: rc 1; 1 failed, 34 passed: test_report_exit_codes
+ok   [Q2DYN] Q8 the extension string counts as the path: rc 1; 2 failed, 33 passed: test_console_reads_what_quake_ii_did, test_q2_dynamics_own_selftest_passes
+RESULT: every mutation caught, every control passes

@@ -1,0 +1,20 @@
+== native tests/native/test_h5_partialrow_32bit.c against a mutated pinned header (scratch copies)
+N0_control (no mutation): rc 0; failing: []
+N1_rule_removed (094i behaviour): rc 1; failing: ['h9_rule_moves_only_a_two_dword_32bit_row_to_column_2', 'fixed_every_texel_of_every_row_patch_is_sent', 'old_misses_exactly_the_h9_rows', 'only_the_h9_rows_change_routine', 'a_full_32bit_row_and_the_moved_row_use_the_whole_level_layout', 'the_moved_row_stays_in_the_table_and_the_counter_is_unchanged']
+N2_rule_on_max_s_1: rc 1; failing: ['h9_rule_moves_only_a_two_dword_32bit_row_to_column_2', 'fixed_every_texel_of_every_row_patch_is_sent', 'old_misses_exactly_the_h9_rows', 'only_the_h9_rows_change_routine', 'a_full_32bit_row_and_the_moved_row_use_the_whole_level_layout', 'the_moved_row_stays_in_the_table_and_the_counter_is_unchanged']
+N3_rule_picks_column_3 (same routine in the built tables): rc 1; failing: ['h9_rule_moves_only_a_two_dword_32bit_row_to_column_2', 'old_misses_exactly_the_h9_rows', 'only_the_h9_rows_change_routine', 'a_full_32bit_row_and_the_moved_row_use_the_whole_level_layout', 'the_moved_row_stays_in_the_table_and_the_counter_is_unchanged']
+N4_rule_on_16bpp: rc 1; failing: ['h9_rule_moves_only_a_two_dword_32bit_row_to_column_2', 'fixed_every_texel_of_every_row_patch_is_sent', 'old_misses_exactly_the_h9_rows', 'only_the_h9_rows_change_routine', 'a_full_32bit_row_and_the_moved_row_use_the_whole_level_layout', 'the_moved_row_stays_in_the_table_and_the_counter_is_unchanged']
+N5_rule_on_max_s_up_to_2: rc 1; failing: ['h9_rule_moves_only_a_two_dword_32bit_row_to_column_2', 'fixed_every_texel_of_every_row_patch_is_sent', 'only_the_h9_rows_change_routine', 'a_full_32bit_row_and_the_moved_row_use_the_whole_level_layout']
+
+== tests/python/test_h5_partialrow_32bit.py against mutated fork texts (in memory)
+P0_control (no mutation): 0 of 11 not passing: -
+P1_fix_call_removed (094i's gtexdl.c): 4 of 11 not passing: test_each_check_ran=FAIL(3 of 4), test_every_check_passes=FAIL, test_the_fix_is_one_call_and_one_header_function=FAIL, test_the_old_block_is_shown_wrong=FAIL
+P2_header_rule_removed: 5 of 11 not passing: test_each_check_ran=FAIL(3 of 4), test_every_check_passes=FAIL, test_the_fix_is_one_call_and_one_header_function=FAIL, test_the_old_block_is_shown_wrong=FAIL, test_the_pin_is_the_fix_commits_header=FAIL
+P3_header_rule_on_max_s_1: 6 of 11 not passing: test_each_check_ran=FAIL(4 of 4), test_every_check_passes=FAIL, test_the_asm_tables_send_every_selected_row_whole=FAIL, test_the_fix_is_one_call_and_one_header_function=FAIL, test_the_old_block_is_shown_wrong=FAIL, test_the_pin_is_the_fix_commits_header=FAIL
+P4_header_rule_column_3 (equivalent in the built tables): 2 of 11 not passing: test_the_fix_is_one_call_and_one_header_function=FAIL, test_the_pin_is_the_fix_commits_header=FAIL
+P5_32_wides_sends_t0_twice: 3 of 11 not passing: test_each_check_ran=FAIL(3 of 4), test_every_check_passes=FAIL, test_the_old_block_is_shown_wrong=FAIL
+P6_c_table_col2_is_32_1: 4 of 11 not passing: test_each_check_ran=FAIL(4 of 4), test_every_check_passes=FAIL, test_the_asm_tables_send_every_selected_row_whole=FAIL, test_the_old_block_is_shown_wrong=FAIL
+P7_3dnow_table_col2_is_32_1: 1 of 11 not passing: test_the_asm_tables_send_every_selected_row_whole=FAIL
+P8_asm_routine_4_bytes_a_step: 1 of 11 not passing: test_the_asm_routine_sends_its_dword_count_in_one_packet=FAIL
+P9_16_2_start_fixed (the reported whole-level bug): 1 of 11 not passing: test_the_whole_level_16bpp_2wide_report_ran=FAIL
+P10_pin_one_byte_changed: 1 of 11 not passing: test_the_pin_is_the_fix_commits_header=FAIL
