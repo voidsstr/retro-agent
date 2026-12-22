@@ -1,0 +1,30 @@
+{
+ "name": "dith1222explore",
+ "what": "dither1222 Measure stage: one untimed shot run over 3dfx's Glide (g2shot proxy + G2STOCK.DLL = 3dfx 3.02.02 GLIDE2X.DLL 33688d39), 32 sparse swaps across demo1, to choose the picture windows (explosions, water, particles, HUD)",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x",
+  "--gl-driver",
+  "3dfxgl",
+  "--dll3",
+  "keep",
+  "--cvar",
+  "s_initsound=0",
+  "--env",
+  "FX_GLIDE_NO_SPLASH=1"
+ ],
+ "cells": [
+  {
+   "label": "d22x3dfx",
+   "timing": false,
+   "args": [
+    "--dll",
+    "/tmp/claude-1000/s/853737761776/scratchpad/m1222/dlls/g2shot/glide2x.dll",
+    "--stage",
+    "G2STOCK.DLL=/mnt/retro-share/Files/Drivers/3DFX/Win9x/voodoo2-30202-fleet/GLIDE2X.DLL",
+    "--shots",
+    "30,51,72,93,114,135,156,177,198,219,240,261,282,303,324,345,366,387,408,429,450,471,492,513,534,555,576,597,618,639,660,681"
+   ]
+  }
+ ]
+}

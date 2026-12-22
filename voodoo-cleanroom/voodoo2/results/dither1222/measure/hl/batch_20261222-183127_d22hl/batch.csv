@@ -1,0 +1,3 @@
+n,cell,timed,tainted,fps,frames,seconds,gl_renderer,minigl_md5,engine_dll,quiet_for,seen_s,polls_during_demo,quit,dir
+1,Sa,False,False,17.844,1102,61.756,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,0.0,80.3,8,console quit,batch_20261222-183127_d22hl/20261222-183127_Sa
+2,Sc,False,False,,,,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,0.0,,3,not quit; a dialog is up - left alone (never PROCKILL a faulted Win9x process),batch_20261222-183127_d22hl/20261222-183358_Sc

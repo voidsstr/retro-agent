@@ -1,0 +1,190 @@
+{
+ "name": "dith1222speed",
+ "what": "dither1222 Measure stage: Quake II demo1 timedemo 640x480, MiniGL 1.48 (tree's own 3dfxgl.dll 4cfb7da7), arm A = glide2x 79b8644c (deployed), arm B = candidate f469ceea; sound as the launcher (s_khz 22, s_primary 0) A B B A B A A B after one untimed warm-up per arm, then renderer only (s_initsound 0) A B B A; --poll 90 on timed cells so no runner poll lands in the demo",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x",
+  "--gl-driver",
+  "3dfxgl",
+  "--dll3",
+  "keep"
+ ],
+ "cells": [
+  {
+   "label": "d22wA",
+   "timing": false,
+   "args": [
+    "--dll",
+    "/tmp/claude-1000/s/853737761776/scratchpad/m1222/dlls/A/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "4"
+   ]
+  },
+  {
+   "label": "d22wB",
+   "timing": false,
+   "args": [
+    "--dll",
+    "/tmp/claude-1000/s/853737761776/scratchpad/m1222/dlls/B/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "4"
+   ]
+  },
+  {
+   "label": "d22A1",
+   "args": [
+    "--dll",
+    "/tmp/claude-1000/s/853737761776/scratchpad/m1222/dlls/A/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "d22B1",
+   "args": [
+    "--dll",
+    "/tmp/claude-1000/s/853737761776/scratchpad/m1222/dlls/B/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "d22B2",
+   "args": [
+    "--dll",
+    "/tmp/claude-1000/s/853737761776/scratchpad/m1222/dlls/B/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "d22A2",
+   "args": [
+    "--dll",
+    "/tmp/claude-1000/s/853737761776/scratchpad/m1222/dlls/A/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "d22B3",
+   "args": [
+    "--dll",
+    "/tmp/claude-1000/s/853737761776/scratchpad/m1222/dlls/B/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "d22A3",
+   "args": [
+    "--dll",
+    "/tmp/claude-1000/s/853737761776/scratchpad/m1222/dlls/A/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "d22A4",
+   "args": [
+    "--dll",
+    "/tmp/claude-1000/s/853737761776/scratchpad/m1222/dlls/A/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "d22B4",
+   "args": [
+    "--dll",
+    "/tmp/claude-1000/s/853737761776/scratchpad/m1222/dlls/B/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "d22rA1",
+   "args": [
+    "--dll",
+    "/tmp/claude-1000/s/853737761776/scratchpad/m1222/dlls/A/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "d22rB1",
+   "args": [
+    "--dll",
+    "/tmp/claude-1000/s/853737761776/scratchpad/m1222/dlls/B/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "d22rB2",
+   "args": [
+    "--dll",
+    "/tmp/claude-1000/s/853737761776/scratchpad/m1222/dlls/B/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "d22rA2",
+   "args": [
+    "--dll",
+    "/tmp/claude-1000/s/853737761776/scratchpad/m1222/dlls/A/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--poll",
+    "90"
+   ]
+  }
+ ]
+}

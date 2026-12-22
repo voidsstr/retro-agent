@@ -1,0 +1,307 @@
+{
+ "host_time_start": 1797983039.4065845,
+ "ping": "PONG",
+ "anchor": [
+  {
+   "t0": 1797983039.4088094,
+   "t1": 1797983039.8296843,
+   "uptime_s": 95010
+  },
+  {
+   "t0": 1797983040.0800755,
+   "t1": 1797983040.446892,
+   "uptime_s": 95011
+  },
+  {
+   "t0": 1797983040.6972106,
+   "t1": 1797983041.057222,
+   "uptime_s": 95011
+  },
+  {
+   "t0": 1797983041.3075674,
+   "t1": 1797983041.6712525,
+   "uptime_s": 95012
+  },
+  {
+   "t0": 1797983041.921604,
+   "t1": 1797983042.2814565,
+   "uptime_s": 95013
+  },
+  {
+   "t0": 1797983042.5317507,
+   "t1": 1797983042.898377,
+   "uptime_s": 95013
+  },
+  {
+   "t0": 1797983043.1487195,
+   "t1": 1797983043.5168307,
+   "uptime_s": 95014
+  },
+  {
+   "t0": 1797983043.7671854,
+   "t1": 1797983044.130715,
+   "uptime_s": 95014
+  },
+  {
+   "t0": 1797983044.381129,
+   "t1": 1797983044.7406366,
+   "uptime_s": 95015
+  },
+  {
+   "t0": 1797983044.9909809,
+   "t1": 1797983045.3505497,
+   "uptime_s": 95016
+  },
+  {
+   "t0": 1797983045.601017,
+   "t1": 1797983045.9557662,
+   "uptime_s": 95016
+  },
+  {
+   "t0": 1797983046.206118,
+   "t1": 1797983046.5657873,
+   "uptime_s": 95017
+  }
+ ],
+ "sysinfo": {
+  "hostname": "N5R5L9",
+  "agent_version": "1.106.2",
+  "uptime_seconds": 95017,
+  "cpu": {
+   "architecture": "x86",
+   "processors": 1,
+   "processor_type": 586,
+   "processor_level": 5,
+   "processor_revision": 524
+  },
+  "memory": {
+   "total_mb": 63,
+   "avail_mb": 29,
+   "load_percent": 74,
+   "total_page_mb": 211,
+   "avail_page_mb": 180
+  },
+  "os": {
+   "product": "Windows 98",
+   "version": "4.10.2222",
+   "platform_id": 1,
+   "csd_version": " A "
+  },
+  "drives": [
+   {
+    "root": "A:\\",
+    "type": "removable"
+   },
+   {
+    "root": "C:\\",
+    "type": "fixed",
+    "free_mb": 179,
+    "total_mb": 1220
+   },
+   {
+    "root": "D:\\",
+    "type": "fixed",
+    "free_mb": 2047,
+    "total_mb": 2047
+   },
+   {
+    "root": "E:\\",
+    "type": "fixed",
+    "free_mb": 2047,
+    "total_mb": 2047
+   },
+   {
+    "root": "S:\\",
+    "type": "network",
+    "free_mb": 2047,
+    "total_mb": 2047
+   },
+   {
+    "root": "W:\\",
+    "type": "network",
+    "free_mb": 2047,
+    "total_mb": 2047
+   },
+   {
+    "root": "Y:\\",
+    "type": "network",
+    "free_mb": 2047,
+    "total_mb": 2047
+   }
+  ]
+ },
+ "gamesync": {
+  "state": "done",
+  "percent": 100,
+  "titles_done": 179,
+  "titles_total": 227,
+  "titles_skipped": 0,
+  "titles_gated": 48,
+  "mb_done": 24723,
+  "mb_total": 24723,
+  "mbps": 0.0,
+  "current_title": "Kingpin",
+  "current_file": "CDFIND9.EXE",
+  "failed_files": 0,
+  "failed_file": "",
+  "elapsed_s": 73411,
+  "provisioned": true,
+  "files_written": 8,
+  "shortcuts_changed": 0,
+  "gameres_changed": 4,
+  "gameres_kept": 7,
+  "gameres_verify_wrong": 0,
+  "gameres_verify_absent": 0,
+  "qbinds_written": 0,
+  "qbinds_not_executed": 0,
+  "dx_installed": 0,
+  "dx_failed": 0,
+  "dx_reboot_pending": false,
+  "since_progress_s": 0,
+  "stalled_s": 0,
+  "starved_s": 0,
+  "cpu_busy_pct": -1,
+  "new_image": false,
+  "dest": "E:\\GAMES",
+  "message": "complete - 179 title(s)"
+ },
+ "winlist": {
+  "windows": [
+   {
+    "hwnd": "00000190",
+    "title": "C:\\RETRO_~1\\TIMER9X.EXE 2000 C:\\RETRO_AGENT\\TIMER9X.TXT",
+    "class": "tty",
+    "rect": {
+     "left": 3000,
+     "top": 3000,
+     "right": 3160,
+     "bottom": 3024
+    },
+    "visible": true,
+    "pid": -179333
+   },
+   {
+    "hwnd": "00000104",
+    "title": "Program Manager",
+    "class": "Progman",
+    "rect": {
+     "left": 0,
+     "top": 0,
+     "right": 800,
+     "bottom": 600
+    },
+    "visible": true,
+    "pid": -123929
+   }
+  ],
+  "foreground": {
+   "hwnd": "0000039C",
+   "pid": -80253,
+   "class": "tty",
+   "title": ""
+  }
+ },
+ "dialogs": [],
+ "procs": [
+  "DDHELP.EXE",
+  "EXPLORER.EXE",
+  "KERNEL32.DLL",
+  "MMTASK.TSK",
+  "MPREXE.EXE",
+  "MSGSRV32.EXE",
+  "MSTASK.EXE",
+  "RETRO_AGENT.EXE",
+  "SYSTRAY.EXE",
+  "TASKMON.EXE",
+  "WINOA386.MOD"
+ ],
+ "q2_dlls": [
+  [
+   "3dfxgl.dll",
+   141824
+  ],
+  [
+   "g2probe.log",
+   2512
+  ],
+  [
+   "glide2x.dll",
+   244750
+  ],
+  [
+   "ref_gl.dll",
+   234496
+  ],
+  [
+   "ref_soft.dll",
+   193024
+  ]
+ ],
+ "hl_dlls": [
+  [
+   "3dfxgl.dll",
+   137728
+  ],
+  [
+   "Mss32.dll",
+   351744
+  ],
+  [
+   "WONAuth.dll",
+   640512
+  ],
+  [
+   "WONCrypt.dll",
+   640000
+  ],
+  [
+   "hl_res.dll",
+   49152
+  ],
+  [
+   "hw.dll",
+   1175552
+  ],
+  [
+   "logo.bmp",
+   288056
+  ],
+  [
+   "sw.dll",
+   1056768
+  ],
+  [
+   "transmit.dll",
+   163840
+  ],
+  [
+   "vgui.dll",
+   352256
+  ],
+  [
+   "voice_miles.dll",
+   53248
+  ]
+ ],
+ "v2_dlls": [
+  [
+   "T.LOG",
+   7785
+  ]
+ ],
+ "md5": {
+  "E:\\GAMES\\Quake2Win9x\\glide2x.dll": [
+   "79b8644c26571c85756c4f34fac4cab7",
+   244750
+  ],
+  "E:\\GAMES\\Quake2Win9x\\glide3x.dll": [
+   "ERR",
+   "Cannot open file: error 2"
+  ],
+  "E:\\GAMES\\Quake2Win9x\\3dfxgl.dll": [
+   "4cfb7da7421ae4f7b919a1b9d30b5128",
+   141824
+  ]
+ },
+ "host_time_end": 1797983047.6089976
+}

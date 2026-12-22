@@ -1,0 +1,63 @@
+{
+  "tag": "d22hl",
+  "when": "20261222-183127",
+  "host": "192.168.1.243",
+  "cells": "Sa Sc",
+  "mstar": "a",
+  "winner": "b",
+  "demo_md5": "70d6dba4cc23b838dd9a6311016fb45e",
+  "rows": [
+    {
+      "n": 1,
+      "cell": "Sa",
+      "timed": false,
+      "dir": "batch_20261222-183127_d22hl/20261222-183127_Sa",
+      "tainted": false,
+      "fps": 17.844,
+      "frames": 1102,
+      "seconds": 61.756,
+      "renderer": "gl",
+      "gl_renderer": "3Dfx Interactive Voodoo^2(tm)",
+      "minigl_md5": "d3d7c67f2004431488d03b801804c601",
+      "engine_dll": "hw.dll",
+      "quiet_for": 0.0,
+      "seen_s": 80.3,
+      "polls_during_demo": 8,
+      "quit": "console quit",
+      "wall_s": 140,
+      "unverified": [
+        "!!! 8 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)",
+        "!!! a shot run (snapshots and a fixed host_framerate) - not a timing"
+      ],
+      "fault": null,
+      "glreset": null
+    },
+    {
+      "n": 2,
+      "cell": "Sc",
+      "timed": false,
+      "dir": "batch_20261222-183127_d22hl/20261222-183358_Sc",
+      "tainted": false,
+      "fps": null,
+      "frames": null,
+      "seconds": null,
+      "renderer": "gl",
+      "gl_renderer": "3Dfx Interactive Voodoo^2(tm)",
+      "minigl_md5": "d3d7c67f2004431488d03b801804c601",
+      "engine_dll": "hw.dll",
+      "quiet_for": 0.0,
+      "seen_s": null,
+      "polls_during_demo": 3,
+      "quit": "not quit; a dialog is up - left alone (never PROCKILL a faulted Win9x process)",
+      "wall_s": 134,
+      "unverified": [
+        "!!! 3 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)"
+      ],
+      "fault": null,
+      "glreset": null
+    }
+  ],
+  "retro_chat_stopped": false,
+  "stopped": "Sc: error: a dialog came up during the run: [('Half-Life', '')]",
+  "quiet": {}
+}

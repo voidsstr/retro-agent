@@ -1,0 +1,62 @@
+{
+ "name": "dith1222explore",
+ "host": "192.168.1.243",
+ "when": "20261222-181004",
+ "stopped": null,
+ "cells": [
+  {
+   "cell": 1,
+   "label": "d22x3dfx",
+   "timing": false,
+   "run": "results/20261222-181004_d22x3dfx",
+   "rc": 0,
+   "fps": 20.8,
+   "glide": {
+    "glide2x.dll": "glide2x.dll md5 d79d30c079615c11756bb9b767fb1d3d",
+    "G2STOCK.DLL": "GLIDE2X.DLL md5 33688d39d219b8531397665d5d57e455"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [
+    30,
+    51,
+    72,
+    93,
+    114,
+    135,
+    156,
+    177,
+    198,
+    219,
+    240,
+    261,
+    282,
+    303,
+    324,
+    345,
+    366,
+    387,
+    408,
+    429,
+    450,
+    471,
+    492,
+    513,
+    534,
+    555,
+    576,
+    597,
+    618,
+    639,
+    660,
+    681
+   ],
+   "unverified": []
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+shotmatch window q2fixed_fA (640x480)
+  R1 results/20261222-182245_d22f3dfx1
+  R2 results/20261222-182805_d22f3dfx2
+  M1 results/20261222-182430_d22fA
+  M2 results/20261222-182430_d22fA
+  offsets against R1: R2 +0, M1 -1, M2 -1
+    267 edge           R2=267 0px | M1=268 303818px d231 1box EDGE | M2=268 303818px d231 1box EDGE  (M1 and M2 has no counterpart in its captured frames)
+    268 ambiguous      R2=268 0px | M1=267 151830px d17 1box AMBIGUOUS | M2=267 151830px d17 1box AMBIGUOUS  (M1's best match (swap 267, 151830 differing pixels) is not clearly better than its second (291183); M2's best match (swap 267, 151830 differing pixels) is not clearly better than its second (291183))
+    269 ambiguous      R2=269 0px | M1=268 130842px d17 1box AMBIGUOUS | M2=268 130842px d17 1box AMBIGUOUS  (M1's best match (swap 268, 130842 differing pixels) is not clearly better than its second (248885); M2's best match (swap 268, 130842 differing pixels) is not clearly better than its second (248885))
+    270 clean     FAIL R2=270 0px | M1=269 104720px d17 1box | M2=269 104720px d17 1box
+    271 clean     FAIL R2=271 0px | M1=270 139854px d17 1box | M2=270 139854px d17 1box
+    272 clean     FAIL R2=272 0px | M1=271 132281px d25 1box | M2=271 132281px d25 1box
+    273 clean     FAIL R2=273 0px | M1=272 99421px d17 1box | M2=272 99421px d17 1box
+    274 ambiguous      R2=274 0px | M1=273 179985px d33 1box AMBIGUOUS | M2=273 179985px d33 1box AMBIGUOUS  (M1's best match (swap 273, 179985 differing pixels) is not clearly better than its second (302177); M2's best match (swap 273, 179985 differing pixels) is not clearly better than its second (302177))
+    330 edge           R2=330 0px | M1=330 288506px d223 1box EDGE | M2=330 288506px d223 1box EDGE  (M1 and M2 has no counterpart in its captured frames)
+    331 clean     FAIL R2=331 0px | M1=330 57497px d17 1box | M2=330 57497px d17 1box
+    332 clean     FAIL R2=332 0px | M1=331 55587px d17 1box | M2=331 55587px d17 1box
+    333 clean     FAIL R2=333 0px | M1=332 52448px d16 1box | M2=332 52448px d16 1box
+    334 clean     FAIL R2=334 0px | M1=333 50572px d17 1box | M2=333 50572px d17 1box
+    335 clean     FAIL R2=335 0px | M1=334 49964px d17 1box | M2=334 49964px d17 1box
+    336 clean     FAIL R2=336 0px | M1=335 47958px d17 1box | M2=335 47958px d17 1box
+    337 clean     FAIL R2=337 0px | M1=336 49622px d17 1box | M2=336 49622px d17 1box
+    519 edge           R2=519 0px | M1=519 302572px d156 1box EDGE | M2=519 302572px d156 1box EDGE  (M1 and M2 has no counterpart in its captured frames)
+    520 clean     FAIL R2=520 0px | M1=519 113425px d17 1box | M2=519 113425px d17 1box
+    521 clean     FAIL R2=521 0px | M1=520 40717px d9 1box | M2=520 40717px d9 1box
+    522 clean     FAIL R2=522 0px | M1=521 45435px d9 1box | M2=521 45435px d9 1box
+    523 clean     FAIL R2=523 0px | M1=522 129335px d17 1box | M2=522 129335px d17 1box
+    524 ambiguous      R2=524 0px | M1=523 140886px d17 1box AMBIGUOUS | M2=523 140886px d17 1box AMBIGUOUS  (M1's best match (swap 523, 140886 differing pixels) is not clearly better than its second (274017); M2's best match (swap 523, 140886 differing pixels) is not clearly better than its second (274017))
+    525 clean     FAIL R2=525 0px | M1=524 127114px d17 1box | M2=524 127114px d17 1box
+    526 ambiguous      R2=526 0px | M1=525 140136px d17 1box AMBIGUOUS | M2=525 140136px d17 1box AMBIGUOUS  (M1's best match (swap 525, 140136 differing pixels) is not clearly better than its second (272838); M2's best match (swap 525, 140136 differing pixels) is not clearly better than its second (272838))
+    593 edge           R2=593 0px | M1=593 267150px d255 1box EDGE | M2=593 267150px d255 1box EDGE  (M1 and M2 has no counterpart in its captured frames)
+    594 clean     FAIL R2=594 0px | M1=593 45256px d17 1box | M2=593 45256px d17 1box
+    595 ambiguous      R2=595 0px | M1=594 159945px d17 1box AMBIGUOUS | M2=594 159945px d17 1box AMBIGUOUS  (M1's best match (swap 594, 159945 differing pixels) is not clearly better than its second (292578); M2's best match (swap 594, 159945 differing pixels) is not clearly better than its second (292578))
+    596 clean     FAIL R2=596 0px | M1=595 141832px d17 1box | M2=595 141832px d17 1box
+    597 clean     FAIL R2=597 0px | M1=596 131488px d24 1box | M2=596 131488px d24 1box
+    598 ambiguous      R2=598 0px | M1=597 161182px d25 1box AMBIGUOUS | M2=597 161182px d25 1box AMBIGUOUS  (M1's best match (swap 597, 161182 differing pixels) is not clearly better than its second (291077); M2's best match (swap 597, 161182 differing pixels) is not clearly better than its second (291077))
+    599 ambiguous      R2=599 0px | M1=598 172862px d25 1box AMBIGUOUS | M2=598 172862px d25 1box AMBIGUOUS  (M1's best match (swap 598, 172862 differing pixels) is not clearly better than its second (303217); M2's best match (swap 598, 172862 differing pixels) is not clearly better than its second (303217))
+    600 ambiguous      R2=600 0px | M1=599 165009px d25 1box AMBIGUOUS | M2=599 165009px d25 1box AMBIGUOUS  (M1's best match (swap 599, 165009 differing pixels) is not clearly better than its second (303005); M2's best match (swap 599, 165009 differing pixels) is not clearly better than its second (303005))
+  note: no mglspy log of this window: coverage unknown (--spy)
+  covers: nothing known (no mglspy log)
+VERDICT q2fixed_fA: FAIL - 19 clean, 0 noisy, 9 ambiguous, 4 edge frame(s), 3229052 differing pixel(s)
+!!! q2fixed_fA: 3229052 differing pixel(s) in 19 clean frame(s): 270, 271, 272, 273, 331, 332, 333, 334, 335, 336, 337, 520 ...
+!!! q2fixed_fA: 9 ambiguous frame(s): 268, 269, 274, 524, 526, 595, 598, 599, 600
+!!! q2fixed_fA: 19 clean frame(s), 20 needed
+!!! coverage missing across these windows: world, alias_model, weapon, hud, pic_2d, polyblend, warp, alpha_surface, sky, sprite_or_beam, dynamic_light, console_text
+SHOTMATCH: FAIL

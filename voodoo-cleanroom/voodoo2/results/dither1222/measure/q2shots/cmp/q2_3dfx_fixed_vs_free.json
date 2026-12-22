@@ -1,0 +1,226 @@
+{
+ "label": "3dfx fixedtime vs 3dfx free-running (what the frame clock changes)",
+ "x": "v2clean/voodoo-cleanroom/voodoo2/results/20261222-182245_d22f3dfx1",
+ "y": "v2clean/voodoo-cleanroom/voodoo2/results/20261222-181438_d22s3dfx1",
+ "window": 3,
+ "summary": {
+  "of_px": 307200,
+  "dominant_offset": 0,
+  "offsets": {
+   "0": 32
+  },
+  "all": {
+   "frames": 32,
+   "median_gt8": 1208.5,
+   "max_gt8": 43659,
+   "max_gt8_frame": 334,
+   "median_any": 4554.0,
+   "max_any": 76935
+  },
+  "at_dominant_offset": {
+   "frames": 32,
+   "median_gt8": 1208.5,
+   "max_gt8": 43659,
+   "max_gt8_frame": 334,
+   "median_any": 4554.0,
+   "max_any": 76935
+  },
+  "bar": "median 0 and max <= 11 of 307,200 (> 8 in a channel)",
+  "within_bar_all": false,
+  "within_bar_dominant": false
+ },
+ "per_frame": {
+  "267": {
+   "offset": 0,
+   "px_gt8": 0,
+   "px_any": 0,
+   "max_gap": 0
+  },
+  "268": {
+   "offset": 0,
+   "px_gt8": 6652,
+   "px_any": 18609,
+   "max_gap": 198
+  },
+  "269": {
+   "offset": 0,
+   "px_gt8": 6767,
+   "px_any": 26245,
+   "max_gap": 223
+  },
+  "270": {
+   "offset": 0,
+   "px_gt8": 2891,
+   "px_any": 18068,
+   "max_gap": 25
+  },
+  "271": {
+   "offset": 0,
+   "px_gt8": 12409,
+   "px_any": 20934,
+   "max_gap": 207
+  },
+  "272": {
+   "offset": 0,
+   "px_gt8": 2961,
+   "px_any": 29652,
+   "max_gap": 41
+  },
+  "273": {
+   "offset": 0,
+   "px_gt8": 116,
+   "px_any": 459,
+   "max_gap": 65
+  },
+  "274": {
+   "offset": 0,
+   "px_gt8": 276,
+   "px_any": 609,
+   "max_gap": 33
+  },
+  "330": {
+   "offset": 0,
+   "px_gt8": 0,
+   "px_any": 0,
+   "max_gap": 0
+  },
+  "331": {
+   "offset": 0,
+   "px_gt8": 27605,
+   "px_any": 54766,
+   "max_gap": 255
+  },
+  "332": {
+   "offset": 0,
+   "px_gt8": 32513,
+   "px_any": 60657,
+   "max_gap": 247
+  },
+  "333": {
+   "offset": 0,
+   "px_gt8": 35407,
+   "px_any": 69293,
+   "max_gap": 247
+  },
+  "334": {
+   "offset": 0,
+   "px_gt8": 43659,
+   "px_any": 76935,
+   "max_gap": 255
+  },
+  "335": {
+   "offset": 0,
+   "px_gt8": 33440,
+   "px_any": 62249,
+   "max_gap": 239
+  },
+  "336": {
+   "offset": 0,
+   "px_gt8": 25216,
+   "px_any": 41611,
+   "max_gap": 255
+  },
+  "337": {
+   "offset": 0,
+   "px_gt8": 15792,
+   "px_any": 28621,
+   "max_gap": 223
+  },
+  "519": {
+   "offset": 0,
+   "px_gt8": 0,
+   "px_any": 0,
+   "max_gap": 0
+  },
+  "520": {
+   "offset": 0,
+   "px_gt8": 2895,
+   "px_any": 10286,
+   "max_gap": 24
+  },
+  "521": {
+   "offset": 0,
+   "px_gt8": 3093,
+   "px_any": 12036,
+   "max_gap": 25
+  },
+  "522": {
+   "offset": 0,
+   "px_gt8": 1892,
+   "px_any": 7820,
+   "max_gap": 17
+  },
+  "523": {
+   "offset": 0,
+   "px_gt8": 38,
+   "px_any": 158,
+   "max_gap": 9
+  },
+  "524": {
+   "offset": 0,
+   "px_gt8": 525,
+   "px_any": 1288,
+   "max_gap": 17
+  },
+  "525": {
+   "offset": 0,
+   "px_gt8": 0,
+   "px_any": 0,
+   "max_gap": 0
+  },
+  "526": {
+   "offset": 0,
+   "px_gt8": 0,
+   "px_any": 0,
+   "max_gap": 0
+  },
+  "593": {
+   "offset": 0,
+   "px_gt8": 0,
+   "px_any": 0,
+   "max_gap": 0
+  },
+  "594": {
+   "offset": 0,
+   "px_gt8": 474,
+   "px_any": 576,
+   "max_gap": 214
+  },
+  "595": {
+   "offset": 0,
+   "px_gt8": 428,
+   "px_any": 617,
+   "max_gap": 156
+  },
+  "596": {
+   "offset": 0,
+   "px_gt8": 247,
+   "px_any": 473,
+   "max_gap": 99
+  },
+  "597": {
+   "offset": 0,
+   "px_gt8": 178,
+   "px_any": 405,
+   "max_gap": 148
+  },
+  "598": {
+   "offset": 0,
+   "px_gt8": 164,
+   "px_any": 361,
+   "max_gap": 36
+  },
+  "599": {
+   "offset": 0,
+   "px_gt8": 2066,
+   "px_any": 13514,
+   "max_gap": 66
+  },
+  "600": {
+   "offset": 0,
+   "px_gt8": 40,
+   "px_any": 98,
+   "max_gap": 187
+  }
+ }
+}

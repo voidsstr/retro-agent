@@ -1,0 +1,1603 @@
+{
+ "tool": "shotmatch",
+ "version": 1,
+ "min_clean": 20,
+ "windows": [
+  {
+   "name": "q2free_sA",
+   "pass": false,
+   "verdict": "FAIL",
+   "why": [
+    "3340822 differing pixel(s) in 19 clean frame(s): 270, 271, 272, 273, 331, 332, 333, 334, 335, 336, 337, 520 ...",
+    "9 ambiguous frame(s): 268, 269, 274, 524, 526, 595, 598, 599, 600",
+    "19 clean frame(s), 20 needed"
+   ],
+   "clean_frames": 19,
+   "noisy_frames": 0,
+   "ambiguous_frames": 9,
+   "edge_frames": 4,
+   "differing_pixels": 3340822,
+   "noisy_to_review": [],
+   "covers": [],
+   "covers_clean": [],
+   "runs": {
+    "r1": "results/20261222-181438_d22s3dfx1",
+    "r2": "results/20261222-181948_d22s3dfx2",
+    "m1": "results/20261222-181622_d22sA",
+    "m2": "results/20261222-181622_d22sA"
+   },
+   "notes": [
+    "no mglspy log of this window: coverage unknown (--spy)"
+   ],
+   "frames": [
+    {
+     "r1": 267,
+     "r2": {
+      "frame": 267,
+      "pixels": 0,
+      "second": 303086,
+      "match": "unique",
+      "candidates": 4,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 269,
+      "pixels": 303810,
+      "second": 303818,
+      "match": "edge",
+      "candidates": 4,
+      "max_delta": 140,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        303810
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 269,
+      "pixels": 303810,
+      "second": 303818,
+      "match": "edge",
+      "candidates": 4,
+      "max_delta": 140,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        303810
+       ]
+      ]
+     },
+     "kind": "edge",
+     "why": "M1 and M2 has no counterpart in its captured frames"
+    },
+    {
+     "r1": 268,
+     "r2": {
+      "frame": 268,
+      "pixels": 0,
+      "second": 292399,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 267,
+      "pixels": 159094,
+      "second": 291403,
+      "match": "ambiguous",
+      "candidates": 5,
+      "max_delta": 198,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        159094
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 267,
+      "pixels": 159094,
+      "second": 291403,
+      "match": "ambiguous",
+      "candidates": 5,
+      "max_delta": 198,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        159094
+       ]
+      ]
+     },
+     "kind": "ambiguous",
+     "why": "M1's best match (swap 267, 159094 differing pixels) is not clearly better than its second (291403); M2's best match (swap 267, 159094 differing pixels) is not clearly better than its second (291403)"
+    },
+    {
+     "r1": 269,
+     "r2": {
+      "frame": 269,
+      "pixels": 0,
+      "second": 233299,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 268,
+      "pixels": 136961,
+      "second": 246685,
+      "match": "ambiguous",
+      "candidates": 6,
+      "max_delta": 181,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        136961
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 268,
+      "pixels": 136961,
+      "second": 246685,
+      "match": "ambiguous",
+      "candidates": 6,
+      "max_delta": 181,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        136961
+       ]
+      ]
+     },
+     "kind": "ambiguous",
+     "why": "M1's best match (swap 268, 136961 differing pixels) is not clearly better than its second (246685); M2's best match (swap 268, 136961 differing pixels) is not clearly better than its second (246685)"
+    },
+    {
+     "r1": 270,
+     "r2": {
+      "frame": 270,
+      "pixels": 0,
+      "second": 233762,
+      "match": "unique",
+      "candidates": 7,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 269,
+      "pixels": 103577,
+      "second": 249705,
+      "match": "unique",
+      "candidates": 7,
+      "max_delta": 165,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        103577
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 269,
+      "pixels": 103577,
+      "second": 249705,
+      "match": "unique",
+      "candidates": 7,
+      "max_delta": 165,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        103577
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 271,
+     "r2": {
+      "frame": 271,
+      "pixels": 0,
+      "second": 292399,
+      "match": "unique",
+      "candidates": 7,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 270,
+      "pixels": 143446,
+      "second": 301547,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 115,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        143446
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 270,
+      "pixels": 143446,
+      "second": 301547,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 115,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        143446
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 272,
+     "r2": {
+      "frame": 272,
+      "pixels": 0,
+      "second": 233299,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 271,
+      "pixels": 138681,
+      "second": 300499,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 107,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        138681
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 271,
+      "pixels": 138681,
+      "second": 300499,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 107,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        138681
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 273,
+     "r2": {
+      "frame": 273,
+      "pixels": 0,
+      "second": 233762,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 272,
+      "pixels": 100450,
+      "second": 294376,
+      "match": "unique",
+      "candidates": 4,
+      "max_delta": 82,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        100450
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 272,
+      "pixels": 100450,
+      "second": 294376,
+      "match": "unique",
+      "candidates": 4,
+      "max_delta": 82,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        100450
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 274,
+     "r2": {
+      "frame": 274,
+      "pixels": 0,
+      "second": 301140,
+      "match": "unique",
+      "candidates": 4,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 273,
+      "pixels": 180036,
+      "second": 302175,
+      "match": "ambiguous",
+      "candidates": 3,
+      "max_delta": 33,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        180036
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 273,
+      "pixels": 180036,
+      "second": 302175,
+      "match": "ambiguous",
+      "candidates": 3,
+      "max_delta": 33,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        180036
+       ]
+      ]
+     },
+     "kind": "ambiguous",
+     "why": "M1's best match (swap 273, 180036 differing pixels) is not clearly better than its second (302175); M2's best match (swap 273, 180036 differing pixels) is not clearly better than its second (302175)"
+    },
+    {
+     "r1": 330,
+     "r2": {
+      "frame": 330,
+      "pixels": 0,
+      "second": 287365,
+      "match": "unique",
+      "candidates": 4,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 330,
+      "pixels": 288506,
+      "second": 293634,
+      "match": "edge",
+      "candidates": 4,
+      "max_delta": 223,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        288506
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 330,
+      "pixels": 288506,
+      "second": 293634,
+      "match": "edge",
+      "candidates": 4,
+      "max_delta": 223,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        288506
+       ]
+      ]
+     },
+     "kind": "edge",
+     "why": "M1 and M2 has no counterpart in its captured frames"
+    },
+    {
+     "r1": 331,
+     "r2": {
+      "frame": 331,
+      "pixels": 0,
+      "second": 287365,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 330,
+      "pixels": 101202,
+      "second": 289602,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 255,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        101202
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 330,
+      "pixels": 101202,
+      "second": 289602,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 255,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        101202
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 332,
+     "r2": {
+      "frame": 332,
+      "pixels": 0,
+      "second": 282352,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 331,
+      "pixels": 55148,
+      "second": 283515,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 16,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        55148
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 331,
+      "pixels": 55148,
+      "second": 283515,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 16,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        55148
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 333,
+     "r2": {
+      "frame": 333,
+      "pixels": 0,
+      "second": 282352,
+      "match": "unique",
+      "candidates": 7,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 332,
+      "pixels": 52245,
+      "second": 283744,
+      "match": "unique",
+      "candidates": 7,
+      "max_delta": 16,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        52245
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 332,
+      "pixels": 52245,
+      "second": 283744,
+      "match": "unique",
+      "candidates": 7,
+      "max_delta": 16,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        52245
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 334,
+     "r2": {
+      "frame": 334,
+      "pixels": 0,
+      "second": 249179,
+      "match": "unique",
+      "candidates": 7,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 333,
+      "pixels": 49364,
+      "second": 251619,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 17,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        49364
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 333,
+      "pixels": 49364,
+      "second": 251619,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 17,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        49364
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 335,
+     "r2": {
+      "frame": 335,
+      "pixels": 0,
+      "second": 249179,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 334,
+      "pixels": 48768,
+      "second": 251968,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 17,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        48768
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 334,
+      "pixels": 48768,
+      "second": 251968,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 17,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        48768
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 336,
+     "r2": {
+      "frame": 336,
+      "pixels": 0,
+      "second": 271887,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 335,
+      "pixels": 49157,
+      "second": 273075,
+      "match": "unique",
+      "candidates": 4,
+      "max_delta": 17,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        49157
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 335,
+      "pixels": 49157,
+      "second": 273075,
+      "match": "unique",
+      "candidates": 4,
+      "max_delta": 17,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        49157
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 337,
+     "r2": {
+      "frame": 337,
+      "pixels": 0,
+      "second": 271887,
+      "match": "unique",
+      "candidates": 4,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 336,
+      "pixels": 49517,
+      "second": 272831,
+      "match": "unique",
+      "candidates": 3,
+      "max_delta": 17,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        49517
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 336,
+      "pixels": 49517,
+      "second": 272831,
+      "match": "unique",
+      "candidates": 3,
+      "max_delta": 17,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        49517
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 519,
+     "r2": {
+      "frame": 519,
+      "pixels": 0,
+      "second": 301393,
+      "match": "unique",
+      "candidates": 4,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 519,
+      "pixels": 302572,
+      "second": 302991,
+      "match": "edge",
+      "candidates": 4,
+      "max_delta": 156,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        302572
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 519,
+      "pixels": 302572,
+      "second": 302991,
+      "match": "edge",
+      "candidates": 4,
+      "max_delta": 156,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        302572
+       ]
+      ]
+     },
+     "kind": "edge",
+     "why": "M1 and M2 has no counterpart in its captured frames"
+    },
+    {
+     "r1": 520,
+     "r2": {
+      "frame": 520,
+      "pixels": 0,
+      "second": 296529,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 519,
+      "pixels": 117207,
+      "second": 297544,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 33,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        117207
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 519,
+      "pixels": 117207,
+      "second": 297544,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 33,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        117207
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 521,
+     "r2": {
+      "frame": 521,
+      "pixels": 0,
+      "second": 284160,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 520,
+      "pixels": 40539,
+      "second": 285390,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 9,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        40539
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 520,
+      "pixels": 40539,
+      "second": 285390,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 9,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        40539
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 522,
+     "r2": {
+      "frame": 522,
+      "pixels": 0,
+      "second": 284160,
+      "match": "unique",
+      "candidates": 7,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 521,
+      "pixels": 45491,
+      "second": 284799,
+      "match": "unique",
+      "candidates": 7,
+      "max_delta": 9,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        45491
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 521,
+      "pixels": 45491,
+      "second": 284799,
+      "match": "unique",
+      "candidates": 7,
+      "max_delta": 9,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        45491
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 523,
+     "r2": {
+      "frame": 523,
+      "pixels": 0,
+      "second": 250379,
+      "match": "unique",
+      "candidates": 7,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 522,
+      "pixels": 129328,
+      "second": 265568,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 17,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        129328
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 522,
+      "pixels": 129328,
+      "second": 265568,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 17,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        129328
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 524,
+     "r2": {
+      "frame": 524,
+      "pixels": 0,
+      "second": 259422,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 523,
+      "pixels": 140858,
+      "second": 274017,
+      "match": "ambiguous",
+      "candidates": 5,
+      "max_delta": 17,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        140858
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 523,
+      "pixels": 140858,
+      "second": 274017,
+      "match": "ambiguous",
+      "candidates": 5,
+      "max_delta": 17,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        140858
+       ]
+      ]
+     },
+     "kind": "ambiguous",
+     "why": "M1's best match (swap 523, 140858 differing pixels) is not clearly better than its second (274017); M2's best match (swap 523, 140858 differing pixels) is not clearly better than its second (274017)"
+    },
+    {
+     "r1": 525,
+     "r2": {
+      "frame": 525,
+      "pixels": 0,
+      "second": 250379,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 524,
+      "pixels": 127114,
+      "second": 265360,
+      "match": "unique",
+      "candidates": 4,
+      "max_delta": 17,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        127114
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 524,
+      "pixels": 127114,
+      "second": 265360,
+      "match": "unique",
+      "candidates": 4,
+      "max_delta": 17,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        127114
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 526,
+     "r2": {
+      "frame": 526,
+      "pixels": 0,
+      "second": 259422,
+      "match": "unique",
+      "candidates": 4,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 525,
+      "pixels": 140136,
+      "second": 272839,
+      "match": "ambiguous",
+      "candidates": 3,
+      "max_delta": 17,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        140136
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 525,
+      "pixels": 140136,
+      "second": 272839,
+      "match": "ambiguous",
+      "candidates": 3,
+      "max_delta": 17,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        140136
+       ]
+      ]
+     },
+     "kind": "ambiguous",
+     "why": "M1's best match (swap 525, 140136 differing pixels) is not clearly better than its second (272839); M2's best match (swap 525, 140136 differing pixels) is not clearly better than its second (272839)"
+    },
+    {
+     "r1": 593,
+     "r2": {
+      "frame": 593,
+      "pixels": 0,
+      "second": 265752,
+      "match": "unique",
+      "candidates": 4,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 593,
+      "pixels": 267150,
+      "second": 305204,
+      "match": "edge",
+      "candidates": 4,
+      "max_delta": 255,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        267150
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 593,
+      "pixels": 267150,
+      "second": 305204,
+      "match": "edge",
+      "candidates": 4,
+      "max_delta": 255,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        267150
+       ]
+      ]
+     },
+     "kind": "edge",
+     "why": "M1 and M2 has no counterpart in its captured frames"
+    },
+    {
+     "r1": 594,
+     "r2": {
+      "frame": 594,
+      "pixels": 0,
+      "second": 265752,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 593,
+      "pixels": 45624,
+      "second": 305204,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 214,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        45624
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 593,
+      "pixels": 45624,
+      "second": 305204,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 214,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        45624
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 595,
+     "r2": {
+      "frame": 595,
+      "pixels": 0,
+      "second": 291825,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 594,
+      "pixels": 160000,
+      "second": 292568,
+      "match": "ambiguous",
+      "candidates": 6,
+      "max_delta": 157,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        160000
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 594,
+      "pixels": 160000,
+      "second": 292568,
+      "match": "ambiguous",
+      "candidates": 6,
+      "max_delta": 157,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        160000
+       ]
+      ]
+     },
+     "kind": "ambiguous",
+     "why": "M1's best match (swap 594, 160000 differing pixels) is not clearly better than its second (292568); M2's best match (swap 594, 160000 differing pixels) is not clearly better than its second (292568)"
+    },
+    {
+     "r1": 596,
+     "r2": {
+      "frame": 596,
+      "pixels": 0,
+      "second": 285649,
+      "match": "unique",
+      "candidates": 7,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 595,
+      "pixels": 141959,
+      "second": 291917,
+      "match": "unique",
+      "candidates": 7,
+      "max_delta": 124,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        141959
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 595,
+      "pixels": 141959,
+      "second": 291917,
+      "match": "unique",
+      "candidates": 7,
+      "max_delta": 124,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        141959
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 597,
+     "r2": {
+      "frame": 597,
+      "pixels": 0,
+      "second": 299133,
+      "match": "unique",
+      "candidates": 7,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 596,
+      "pixels": 131594,
+      "second": 297567,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 83,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        131594
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 596,
+      "pixels": 131594,
+      "second": 297567,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 83,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        131594
+       ]
+      ]
+     },
+     "kind": "clean",
+     "pass": false
+    },
+    {
+     "r1": 598,
+     "r2": {
+      "frame": 598,
+      "pixels": 0,
+      "second": 285649,
+      "match": "unique",
+      "candidates": 6,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 597,
+      "pixels": 161265,
+      "second": 291079,
+      "match": "ambiguous",
+      "candidates": 5,
+      "max_delta": 41,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        161265
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 597,
+      "pixels": 161265,
+      "second": 291079,
+      "match": "ambiguous",
+      "candidates": 5,
+      "max_delta": 41,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        161265
+       ]
+      ]
+     },
+     "kind": "ambiguous",
+     "why": "M1's best match (swap 597, 161265 differing pixels) is not clearly better than its second (291079); M2's best match (swap 597, 161265 differing pixels) is not clearly better than its second (291079)"
+    },
+    {
+     "r1": 599,
+     "r2": {
+      "frame": 599,
+      "pixels": 0,
+      "second": 301551,
+      "match": "unique",
+      "candidates": 5,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 598,
+      "pixels": 172877,
+      "second": 303228,
+      "match": "ambiguous",
+      "candidates": 4,
+      "max_delta": 25,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        172877
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 598,
+      "pixels": 172877,
+      "second": 303228,
+      "match": "ambiguous",
+      "candidates": 4,
+      "max_delta": 25,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        172877
+       ]
+      ]
+     },
+     "kind": "ambiguous",
+     "why": "M1's best match (swap 598, 172877 differing pixels) is not clearly better than its second (303228); M2's best match (swap 598, 172877 differing pixels) is not clearly better than its second (303228)"
+    },
+    {
+     "r1": 600,
+     "r2": {
+      "frame": 600,
+      "pixels": 0,
+      "second": 301551,
+      "match": "unique",
+      "candidates": 4,
+      "max_delta": 0,
+      "boxes": []
+     },
+     "m1": {
+      "frame": 599,
+      "pixels": 165016,
+      "second": 303022,
+      "match": "ambiguous",
+      "candidates": 3,
+      "max_delta": 25,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        165016
+       ]
+      ]
+     },
+     "m2": {
+      "frame": 599,
+      "pixels": 165016,
+      "second": 303022,
+      "match": "ambiguous",
+      "candidates": 3,
+      "max_delta": 25,
+      "boxes": [
+       [
+        0,
+        0,
+        640,
+        480,
+        165016
+       ]
+      ]
+     },
+     "kind": "ambiguous",
+     "why": "M1's best match (swap 599, 165016 differing pixels) is not clearly better than its second (303022); M2's best match (swap 599, 165016 differing pixels) is not clearly better than its second (303022)"
+    }
+   ],
+   "swaps": [
+    267,
+    600
+   ],
+   "size": [
+    640,
+    480
+   ],
+   "mask": [],
+   "mask_learnt": [],
+   "offsets": {
+    "r2": 0,
+    "m1": -1,
+    "m2": -1
+   },
+   "coverage_source": null
+  }
+ ],
+ "coverage_missing": [
+  "world",
+  "alias_model",
+  "weapon",
+  "hud",
+  "pic_2d",
+  "polyblend",
+  "warp",
+  "alpha_surface",
+  "sky",
+  "sprite_or_beam",
+  "dynamic_light",
+  "console_text"
+ ],
+ "verdict": "FAIL"
+}

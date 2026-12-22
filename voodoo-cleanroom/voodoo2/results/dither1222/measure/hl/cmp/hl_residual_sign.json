@@ -1,0 +1,276 @@
+{
+ "candidate_vs_3dfx_1831": {
+  "359": {
+   "gt8": 4,
+   "any": 27127,
+   "gt8_darker_RGB": [
+    3,
+    0,
+    0
+   ],
+   "gt8_brighter_RGB": [
+    0,
+    0,
+    1
+   ],
+   "maxgap": 16
+  },
+  "360": {
+   "gt8": 10,
+   "any": 27976,
+   "gt8_darker_RGB": [
+    4,
+    1,
+    2
+   ],
+   "gt8_brighter_RGB": [
+    1,
+    3,
+    3
+   ],
+   "maxgap": 16
+  },
+  "361": {
+   "gt8": 9,
+   "any": 28256,
+   "gt8_darker_RGB": [
+    3,
+    1,
+    2
+   ],
+   "gt8_brighter_RGB": [
+    0,
+    4,
+    3
+   ],
+   "maxgap": 20
+  },
+  "419": {
+   "gt8": 329,
+   "any": 49259,
+   "gt8_darker_RGB": [
+    64,
+    71,
+    39
+   ],
+   "gt8_brighter_RGB": [
+    52,
+    156,
+    78
+   ],
+   "maxgap": 32
+  },
+  "420": {
+   "gt8": 328,
+   "any": 49331,
+   "gt8_darker_RGB": [
+    59,
+    78,
+    39
+   ],
+   "gt8_brighter_RGB": [
+    47,
+    162,
+    75
+   ],
+   "maxgap": 32
+  },
+  "421": {
+   "gt8": 340,
+   "any": 49265,
+   "gt8_darker_RGB": [
+    62,
+    74,
+    41
+   ],
+   "gt8_brighter_RGB": [
+    45,
+    163,
+    78
+   ],
+   "maxgap": 32
+  },
+  "539": {
+   "gt8": 45,
+   "any": 59068,
+   "gt8_darker_RGB": [
+    4,
+    1,
+    5
+   ],
+   "gt8_brighter_RGB": [
+    5,
+    16,
+    19
+   ],
+   "maxgap": 16
+  },
+  "540": {
+   "gt8": 40,
+   "any": 58395,
+   "gt8_darker_RGB": [
+    2,
+    2,
+    0
+   ],
+   "gt8_brighter_RGB": [
+    1,
+    16,
+    25
+   ],
+   "maxgap": 16
+  },
+  "541": {
+   "gt8": 38,
+   "any": 57622,
+   "gt8_darker_RGB": [
+    0,
+    3,
+    2
+   ],
+   "gt8_brighter_RGB": [
+    3,
+    17,
+    16
+   ],
+   "maxgap": 16
+  }
+ },
+ "3dfx_1344_vs_3dfx_1831": {
+  "359": {
+   "gt8": 1,
+   "any": 24435,
+   "gt8_darker_RGB": [
+    0,
+    0,
+    0
+   ],
+   "gt8_brighter_RGB": [
+    0,
+    0,
+    1
+   ],
+   "maxgap": 16
+  },
+  "360": {
+   "gt8": 4,
+   "any": 24908,
+   "gt8_darker_RGB": [
+    2,
+    0,
+    1
+   ],
+   "gt8_brighter_RGB": [
+    0,
+    0,
+    1
+   ],
+   "maxgap": 16
+  },
+  "361": {
+   "gt8": 5,
+   "any": 25160,
+   "gt8_darker_RGB": [
+    2,
+    0,
+    1
+   ],
+   "gt8_brighter_RGB": [
+    0,
+    1,
+    1
+   ],
+   "maxgap": 16
+  },
+  "419": {
+   "gt8": 71,
+   "any": 38691,
+   "gt8_darker_RGB": [
+    7,
+    29,
+    31
+   ],
+   "gt8_brighter_RGB": [
+    0,
+    5,
+    9
+   ],
+   "maxgap": 16
+  },
+  "420": {
+   "gt8": 61,
+   "any": 38682,
+   "gt8_darker_RGB": [
+    3,
+    23,
+    27
+   ],
+   "gt8_brighter_RGB": [
+    0,
+    5,
+    12
+   ],
+   "maxgap": 16
+  },
+  "421": {
+   "gt8": 77,
+   "any": 38830,
+   "gt8_darker_RGB": [
+    2,
+    28,
+    37
+   ],
+   "gt8_brighter_RGB": [
+    0,
+    5,
+    12
+   ],
+   "maxgap": 16
+  },
+  "539": {
+   "gt8": 37,
+   "any": 47394,
+   "gt8_darker_RGB": [
+    3,
+    0,
+    7
+   ],
+   "gt8_brighter_RGB": [
+    4,
+    13,
+    15
+   ],
+   "maxgap": 16
+  },
+  "540": {
+   "gt8": 32,
+   "any": 46961,
+   "gt8_darker_RGB": [
+    0,
+    0,
+    0
+   ],
+   "gt8_brighter_RGB": [
+    2,
+    14,
+    21
+   ],
+   "maxgap": 16
+  },
+  "541": {
+   "gt8": 23,
+   "any": 46723,
+   "gt8_darker_RGB": [
+    0,
+    1,
+    1
+   ],
+   "gt8_brighter_RGB": [
+    2,
+    11,
+    11
+   ],
+   "maxgap": 16
+  }
+ }
+}

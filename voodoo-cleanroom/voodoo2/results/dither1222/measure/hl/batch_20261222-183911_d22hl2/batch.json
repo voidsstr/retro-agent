@@ -1,0 +1,39 @@
+{
+  "tag": "d22hl2",
+  "when": "20261222-183911",
+  "host": "192.168.1.243",
+  "cells": "Sc",
+  "mstar": "a",
+  "winner": "b",
+  "demo_md5": "70d6dba4cc23b838dd9a6311016fb45e",
+  "rows": [
+    {
+      "n": 1,
+      "cell": "Sc",
+      "timed": false,
+      "dir": "batch_20261222-183911_d22hl2/20261222-183911_Sc",
+      "tainted": false,
+      "fps": 17.714,
+      "frames": 1102,
+      "seconds": 62.212,
+      "renderer": "gl",
+      "gl_renderer": "3Dfx Interactive Voodoo^2(tm)",
+      "minigl_md5": "d3d7c67f2004431488d03b801804c601",
+      "engine_dll": "hw.dll",
+      "quiet_for": 0.0,
+      "seen_s": 100.1,
+      "polls_during_demo": 2,
+      "quit": "console quit",
+      "wall_s": 164,
+      "unverified": [
+        "!!! 2 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)",
+        "!!! a shot run (snapshots and a fixed host_framerate) - not a timing"
+      ],
+      "fault": null,
+      "glreset": null
+    }
+  ],
+  "retro_chat_stopped": false,
+  "stopped": null,
+  "quiet": {}
+}
