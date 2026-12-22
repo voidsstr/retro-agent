@@ -1,0 +1,11 @@
+[19:19:04] batch deploy1221 on 192.168.1.243:9898 - 8 cell(s)
+[19:19:04] GAMESYNC idle (titles 0/0, failed_files 0)
+[19:20:17] [1/8] w_new      fps 25.2   glide2x.dll=79b8644c
+[19:21:22] [2/8] o1         fps 25.2   glide2x.dll=12edd324
+[19:22:27] [3/8] n1         fps 25.2   glide2x.dll=79b8644c
+[19:23:32] [4/8] n2         fps 25.1   glide2x.dll=79b8644c
+[19:24:37] [5/8] o2         fps 24.9   glide2x.dll=12edd324
+[19:25:43] [6/8] o3         fps 24.8   glide2x.dll=12edd324
+[19:26:56] [7/8] n3         fps 25.2   glide2x.dll=79b8644c
+[19:28:09] [8/8] z_restore  fps 24.9   glide2x.dll=79b8644c
+[19:28:09] summary: voodoo-cleanroom/voodoo2/results/batch_20261221-191904_deploy1221/summary.md

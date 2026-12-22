@@ -50,7 +50,6 @@ How this list was made:
 |---|---|---|
 | ICD 0.1.104 gate (finishing), then 094i's AA gate (cfg 7/6/8) | `.124` | `vcr-kmd/evidence/perf_1221/chain_1221.sh` |
 | then the steps in `QUEUE.txt`, each with its own clean boot: the cfg 7 overlay-filter / LOD-dither round, the SLI band-height round (`sliband`, never measured before), the three code candidates once reviewed, the DOOM 3 stack profile, the 0.1.105 texround gate | `.124` | `vcr-kmd/evidence/perf_1221/queue_main_1221b.sh` |
-| `tc1221` (vertex continuation; three more ours/stock pairs), then `mglshot1221` (MiniGL frames matched by content), then `prof1221` (our Glide's profile under three MiniGL builds) | `.243` | `voodoo2/plans/` |
 | three V5 code candidates: Glide copy plan, DOT3 palette in SSE, exact strips | host | workflow `wsd8j1j8t` |
 | the plan for our own Voodoo 2 MiniGL (Quake II first) | host | workflow `wf2akmwib` -> `docs/v2-minigl-plan.md` |
 | `vcrsamp`, a sampling profiler for titles that do not load our ICD (UT99 on Glide first) | host | workflow `wsi2fmkcr` -> `tools/vcrsamp/` |
@@ -80,8 +79,9 @@ These are decisions, or verdicts that need someone looking at the CRT:
 9. **The fate of fxD3D and vcr-disp**, and three Direct3D plan decisions (Max Payne blocked).
 10. **The 12-17 plan draft** (`plan-for-review.md`): start it or drop it. Its steps 2-3 have since
     landed through `amigamerlin-removal.md`.
-11. **The Voodoo 2 deploy route beyond Quake II.** `.243` still carries the hand-placed 12-05
-    `glide2x.dll` (`5d329798`) beside Quake II.
+11. **The Voodoo 2 deploy route beyond Quake II.** Quake II itself now runs the current build
+    (`79b8644c`, our splash, since 12-21 19:30; the 12-05 `5d329798` it replaced is the
+    rollback). Every other title on `.243` still runs 3dfx's 3.02.02 from SYSTEM.
 12. **Quake II at 800x600 on `.243`'s Voodoo 2.** It costs nothing there: 25.0 fps at both
     800x600 and 640x480 (`voodoo2/README.md`, 12-21 evening). The Voodoo launchers draw 640x480.
     Switching them is a launcher-only change, and it waits until you have seen 800x600 on
@@ -239,8 +239,14 @@ Unproven:
 - **The MiniGL builds** (`mgl1221`, sound off): Kingpin's 1.48 runs Quake II 4.3 % faster than
   Quake II's own (30.4 against 29.1). 3dfx's Glide led ours under all four builds, by 0.3 %
   (Quake II's) to 2.7 % (SiN's). Our triangle setup and download are 3dfx's own assembly, so
-  the gap is in the C paths; `prof1221` is queued to find it. Content-matched frames
-  (`mglshot1221`) decide whether 1.48 may be staged.
+  the gap is not in one place: `prof1221` puts our Glide at 19.5-21.1 % of the frame, half of it
+  3dfx's own triangle-setup assembly, and no C path above 1 % (`grTexSource` 0.8 %). The
+  `winmm` 3.0-3.6 % in every profile is sampling bias, not the timer: counted, `timeGetTime` is
+  0.30 % (`FX_V2_TGT`, fork `aaedcaf`), and a TSC clock in its place changes nothing.
+- **The magenta stripes were ours, and are fixed** (fork `voodoo2-g3` `9b594e6`). MiniGL 1.45,
+  1.48 and SiN's open 3 colour buffers; reading the third one changed the buffer allocation
+  under a chip still drawing. 0 of 32 frames striped after the fix (8 of 32 before), and the
+  frames match 3dfx's Glide within dither. So 1.48 may be staged on the picture.
 - **Dynamic lights cost about 10 %** (`q2q1221`: `gl_dynamic 0` 27.2 / 27.8 against 25.0).
   This is a ceiling covering the game, the MiniGL and our download (2.1 % of the frame).
 - **Vertex continuation is closed.** It lost on the uncached box (tc1220: -4.5 % / -3.7 %) and on
@@ -253,7 +259,9 @@ Unproven:
 ### Picture
 
 - The output filter threshold `0x180c18` has never been judged by eye.
-- There is no like-for-like frame comparison against 3dfx's Glide.
+- ~~There is no like-for-like frame comparison against 3dfx's Glide.~~ There is one
+  (`voodoo2/tools/g2shot`, a proxy that photographs 3dfx's 3.02.02 at the swap): under Quake
+  II's MiniGL our frames match 3dfx's with a median of 0 pixels more than 8 apart.
 - LOD bias and trilinear are unverified on our cvg Glide.
 - The splash has been captured only from the back buffer.
 

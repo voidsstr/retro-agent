@@ -94,7 +94,18 @@ They skip loudly when the clone or the build is absent.
 
 Game-local, beside the exe. It shadows `C:\WINDOWS\SYSTEM\GLIDE2X.DLL` /
 `GLIDE3X.DLL` for that game only: `E:\GAMES\Quake2Win9x\glide2x.dll` (MiniGL)
-or `…\glide3x.dll` (3dfxvgl). Rollback = delete that file. System Glide
+or `…\glide3x.dll` (3dfxvgl). Rollback = delete that file.
+
+**Deployed on `.243` (2026-12-21 19:30): Quake II's `glide2x.dll` = `79b8644c`** (fork
+`voodoo2-g3` `9b594e6`: our splash, the read-path idle). It replaced the hand-placed 12-05 build
+`5d329798` (fork `38d0bfc` + uncommitted changes, 3dfx's splash path, not rebuildable). The swap
+was timed first against `12edd324`, the build every 12-21 batch staged and timed (each run put
+the 12-05 file back after it): `plans/deploy1221.json`, the launcher's DirectSound 22 kHz 16-bit,
+demo1, `12edd324` 25.2 / 24.9 / 24.8, `79b8644c` 25.2 / 25.1 / 25.2. The tool is
+`tools/deploy_glide243.py <dll> --expect-now <md5 prefix>`. It refuses while Quake II runs, reads
+the file back and keeps what it replaced. The 12-05 build is in
+`~/.retro-fleet/v2-evidence/rollback/` on the dev host. Not in the staged library, so a purge of
+the title or a re-image removes it: put it back with the same tool. System Glide
 (3dfx 3.02.02 reference, glide2x md5 `33688d39…`) is untouched. It must stay
 so: `.243`'s HKLM `Run` value `Voodoo2` calls the system `GLIDE3X.DLL` at every
 logon.
