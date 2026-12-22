@@ -1,8 +1,76 @@
 # glidelab overlap: how far the CPU runs ahead of the V5 6000's bus (2026-12-22)
 
 Clean-room lane, `.124` (Athlon XP 2400+, Voodoo 5 6000 behind the HiNT bridge, PCI-66).
-**Status: built and host-tested. It has NOT run on hardware.** `run_overlap.sh` is the queue
-step. There is no `READY` file: the coordinator reviews the step, then queues it.
+`run_overlap.sh` is the queue step. **It ran on 2026-12-22, 11:11-11:18: the result is below.**
+
+## Result (2026-12-22, `.124`)
+
+One clean boot, three sessions of the default sweep (5 rounds x 100 batches):
+- `c0_sys`: the system32 Glide 094g `d2c099dc` at cfg 0 (one chip);
+- `c5_sys`: the same Glide at cfg 5 (four chips);
+- `c5_094i`: the 094i candidate `877684c2`, staged beside glidelab, at cfg 5.
+
+`.124` was as found afterwards: no staged file, AA value 5 (`box_state_after.txt`,
+`local_glides_after.txt`, `aa_after.txt`).
+
+**Every sanity check holds:**
+- **TSC:** 2004.54-2004.55 MHz at the start and the end of each session.
+- **Spins alone:** the S asked, plus 0.02 us.
+- **One triangle with no spin:** 0.4851 us (cfg 0) and 0.4864 us (cfg 5), against tris's 0.4857 and
+  0.4909. That is 230-231 MB/s, and the four-chip broadcast costs no bus time.
+- **`comb` ≥ max(`tri`, `spin`)** within noise everywhere. The worst cell is 0.12 % under.
+
+| K (bytes a group) | S = 0.5 us | S = 1 us | S = 2 us | S = 4 us |
+|---|---|---|---|---|
+| 1 (112 B) | 0.395 us hidden (81 %) | 0.401 (83 %) | 0.394 (81 %) | 0.389 (80 %) |
+| 2 (224 B) | 0.520 (100 %) | 0.783 (81 %) | 0.780 (80 %) | 0.780 (80 %) |
+| 4 (448 B) | 0.519 (100 %) | 1.019 (100 %) | 1.577 (81 %) | 1.575 (81 %) |
+| 8 (896 B) | 0.523 (100 %) | 1.024 (100 %) | 2.024 (100 %) | 3.169 (82 %) |
+| 16 (1.8 KB) | 0.519 (100 %) | 1.019 (100 %) | 2.017 (100 %) | **3.986 (99 %), 920 B** |
+| 32 (3.5 KB) | 0.529 (100 %) | 1.023 (100 %) | 2.021 (100 %) | **3.987 (99 %), 920 B** |
+
+This is `c0_sys`. `c5_sys` agrees with it within 0.03 us in every cell, and `c5_094i` within
+0.05 us: 094i hides slightly more because its issue cost is about 0.005 us a triangle lower
+(`run_overlap.log`, `overlap.jsonl`). The percentage is `hidden_frac`.
+
+### What it says
+
+- **A group that fits the lead drains whole during the spin, less the CPU's own issue time.** For
+  K = 1 to 8 with a long enough spin, the hidden time is the group's drain minus about 0.09 us a
+  triangle (0.085 us on 094i): the CPU's own cost of `grDrawTriangle`. Groups of up to 896 B never
+  stall.
+- **The lead is at least 920 B,** about 4 us of bus time. Even the 1.8 KB and 3.5 KB groups, which
+  stall the CPU until only the lead is left, hide the whole 4 us spin. Only the sweep's limit stops
+  the reading there. A follow-up with longer spins and bigger groups measures the actual size:
+  `../overlap2/`.
+- **That is 2-4x host-fifo.md §5's estimate.** It put the CPU's own buffers at 0.25-0.5 KB: four 64-byte
+  write-combining buffers plus the store queue. The rest must be posted beyond the CPU, in the
+  northbridge and the HiNT bridge (inferred).
+- **This is how Wicked3D's per-triangle path hides its transfer.** RtCW sends Wicked3D the same bytes,
+  but it emits one triangle (112 B) at a time between its own per-triangle work, which overlap allows
+  by construction. Our batched path builds a whole array and sends it in one burst. Everything past
+  the lead then waits on the bus, which is RtCW's 2.66 ms in `__grDrawTriangleList` (`../rtmodes/`).
+
+### The decision it informs
+
+The lead does not limit either design:
+- **(a) Fused emission** needs about 36-112 B.
+- **(b) The software "bus master"** can trickle slices of up to about 900 B.
+
+The gains are bounded by the work each design can put under the drain:
+- **(a)** hides only the ICD's own per-vertex work. In RtCW's demo that is emit 0.39 + clip test 0.19 +
+  transform 0.17 + render loop and clipping about 0.3, so about 1 ms of a 9.45 ms frame. That bounds
+  it near +11 %; expect about half.
+- **(b)** can also hide the transfer under the game's own 3.5 ms. It is bounded by the stall, 2.66 ms,
+  less one more pass over about 0.6 MB a frame. Draining 700 KB a frame in slices of 0.9 KB needs about
+  800 Glide entries a frame, each at least 4 us after the last. Nothing has counted RtCW's entries yet.
+
+**Two measurements are worth making before (b):**
+- the lead's real size (`../overlap2/`);
+- RtCW's Glide entries a frame and the time between them: a counter in the Glide, or the stack
+  profiler's samples.
+
+**(a) can be designed now.**
 
 ## Why
 
