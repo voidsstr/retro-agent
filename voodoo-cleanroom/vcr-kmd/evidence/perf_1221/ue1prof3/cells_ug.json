@@ -1,0 +1,5 @@
+[
+ ["ug_warm", "unrealgold:glide+ours", "1024x768", 16, ["--env", "FX_G2ON3_GLIDE3=C:\\Games\\UnrealGold\\System\\glide3x.dll", "--env", "FX_G2ON3_LOG=C:\\vcr\\g2on3_ue1prof3_ug_warm.log"]],
+ ["ug_stk", "unrealgold:glide+ours", "1024x768", 16, ["--env", "FX_G2ON3_GLIDE3=C:\\Games\\UnrealGold\\System\\glide3x.dll", "--env", "FX_G2ON3_LOG=C:\\vcr\\g2on3_ue1prof3_ug_stk.log"]],
+ ["ug_t", "unrealgold:glide+ours", "1024x768", 16, ["--env", "FX_G2ON3_GLIDE3=C:\\Games\\UnrealGold\\System\\glide3x.dll", "--env", "FX_G2ON3_LOG=C:\\vcr\\g2on3_ue1prof3_ug_t.log"]]
+]

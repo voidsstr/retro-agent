@@ -1,0 +1,3 @@
+[
+ ["ut_pic_warm", "ut99:glide+ours", "1024x768", 16, ["--env", "FX_G2ON3_GLIDE3=C:\\Games\\UnrealTournament436\\System\\glide3x.dll", "--env", "FX_G2ON3_LOG=C:\\vcr\\g2on3_ue1gate_ut_pic_warm.log"]]
+]

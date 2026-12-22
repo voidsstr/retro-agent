@@ -18,4 +18,6 @@ rtmodes rtmodes/run_rtmodes.sh
 overlap overlap/run_overlap.sh
 ue1prof2 ue1prof2/run_ue1prof2.sh
 overlap2 overlap2/run_overlap2.sh
+ue1gate ue1gate/run_ue1gate.sh
+ue1prof3 ue1prof3/run_ue1prof3.sh
 deploy0104 deploy0104/run_deploy.sh

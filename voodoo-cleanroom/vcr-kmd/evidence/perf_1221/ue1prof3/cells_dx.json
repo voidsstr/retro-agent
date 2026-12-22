@@ -1,0 +1,5 @@
+[
+ ["dx_warm", "deusex:glide+ours", "1024x768", 16, ["--env", "FX_G2ON3_GLIDE3=C:\\Games\\DeusEx\\System\\glide3x.dll", "--env", "FX_G2ON3_LOG=C:\\vcr\\g2on3_ue1prof3_dx_warm.log"]],
+ ["dx_stk", "deusex:glide+ours", "1024x768", 16, ["--env", "FX_G2ON3_GLIDE3=C:\\Games\\DeusEx\\System\\glide3x.dll", "--env", "FX_G2ON3_LOG=C:\\vcr\\g2on3_ue1prof3_dx_stk.log"]],
+ ["dx_t", "deusex:glide+ours", "1024x768", 16, ["--env", "FX_G2ON3_GLIDE3=C:\\Games\\DeusEx\\System\\glide3x.dll", "--env", "FX_G2ON3_LOG=C:\\vcr\\g2on3_ue1prof3_dx_t.log"]]
+]
