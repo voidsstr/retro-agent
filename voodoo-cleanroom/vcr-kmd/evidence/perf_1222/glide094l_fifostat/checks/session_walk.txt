@@ -1,0 +1,11 @@
+# session_walk.py over the 26 preprocessed h5 translation units of retro3dfx-094l-fifostat
+# (source as of build 3, 2026-12-22: token-identical hook placement to 914cb72 - the later edits were
+# comments, four blank lines, and the fence macro computing fsFenceDist first)
+{'start': 234, 'explicit end': 227, 'GR_END idle': 112, 'closed by GR_END': 2, 'start while open': 4, 'open at function end': 1}
+gaa.i grAADrawTriangle closed by GR_END
+gglide.i _grTriFill start while open
+gglide.i grBufferClear start while open
+gglide.i grBufferClearExt start while open
+gglide.i grCheckForRoom open at function end
+gsst.i _grSstResetPerfStats closed by GR_END
+gtex.i grTexNCCTable start while open

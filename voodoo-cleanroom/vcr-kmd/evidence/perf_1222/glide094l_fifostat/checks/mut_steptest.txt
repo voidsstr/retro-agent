@@ -1,0 +1,18 @@
+KILLED fifostep: unstage deletes any glide3x.dll: test_the_selftest_passes_every_case_and_leaves_the_process_never
+KILLED fifostep: a trace anywhere accepted: test_a_cell_that_writes_where_the_step_does_not_look_is_refused[bad0]
+KILLED fifostep: UE1 without g2on3 at the staged Glide accepted: test_a_ue1_cell_that_lets_g2on3_load_system32s_glide_is_refused
+KILLED fifostep: a selftest case dropped (the floor of 56): test_the_selftest_passes_every_case_and_leaves_the_process_never
+KILLED cells: rt_fs has no window: test_each_title_is_a_warm_up_a_traced_and_an_untraced_cell
+KILLED cells: tse_t traced too: test_each_title_is_a_warm_up_a_traced_and_an_untraced_cell
+KILLED cells: ut_t lets g2on3 pick its Glide: test_each_title_is_a_warm_up_a_traced_and_an_untraced_cell
+KILLED cells: q3_fs runs another picmip than q3_t: test_each_title_is_a_warm_up_a_traced_and_an_untraced_cell
+KILLED script: DOOM 3 dropped: test_the_dry_run_plans_every_round_and_touches_nothing[0100-opengl32_retail_v0.1.100.dll (aa5b20e2)]
+KILLED script: arms itself: test_the_script_never_arms_itself - Ass...
+KILLED script: the dry run writes into the evidence folder: test_the_dry_run_plans_every_round_and_touches_nothing[0100-opengl32_retail_v0.1.100.dll (aa5b20e2)]
+   (removed files.txt, written by the mutant)
+KILLED script: every round reboots: test_the_dry_run_plans_every_round_and_touches_nothing[0100-opengl32_retail_v0.1.100.dll (aa5b20e2)]
+KILLED script: 0104 stages 0.1.100: test_the_dry_run_plans_every_round_and_touches_nothing[0104-opengl32_retail_v0.1.104.dll (c8a1f86d)]
+KILLED script: the round in the foreground (not a stoppable step): test_the_real_paths_control_flow_over_a_stub
+KILLED script: the games not closed before the fetch: test_the_real_paths_control_flow_over_a_stub
+UNMUTATED: rc 0 ['11 passed in 40.52s']
+ALL MUTANTS KILLED

@@ -1,0 +1,8 @@
+GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)
+SIGQUIT, untrapped, EXIT trap set: rc 0; printed: went-on|reached-its-end|EXIT-trap-ran|
+SIGPROF, untrapped, EXIT trap set: rc 155; printed: |
+SIGXCPU, untrapped, EXIT trap set: rc 152; printed: EXIT-trap-ran|
+SIGTERM, untrapped, EXIT trap set: rc 143; printed: EXIT-trap-ran|
+SIGXCPU, then a second SIGXCPU inside the EXIT trap the first ran: rc 152; printed: EXIT-trap-start|
+a normal exit, then SIGXCPU inside the EXIT trap: rc 152; printed: EXIT-trap-start|
+SIGXCPU trapped as an echo, sent inside the EXIT trap: rc 0; printed: EXIT-trap-start|XCPU-reported|EXIT-trap-end|

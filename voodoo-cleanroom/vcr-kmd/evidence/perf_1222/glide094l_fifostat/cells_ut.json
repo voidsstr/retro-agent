@@ -1,0 +1,5 @@
+[
+ ["ut_warm", "ut99:glide+ours", "1024x768", 16, ["--env", "FX_G2ON3_GLIDE3=C:\\Games\\UnrealTournament436\\System\\glide3x.dll", "--env", "FX_G2ON3_LOG=C:\\RETRO_AGENT\\cr\\g2on3_fs_ut_warm.log"]],
+ ["ut_fs", "ut99:glide+ours", "1024x768", 16, ["--env", "FX_G2ON3_GLIDE3=C:\\Games\\UnrealTournament436\\System\\glide3x.dll", "--env", "FX_G2ON3_LOG=C:\\RETRO_AGENT\\cr\\g2on3_fs_ut_fs.log", "--env", "FX_GLIDE_FIFOSTAT=C:\\RETRO_AGENT\\cr\\fifostat_ut_fs.bin", "--env", "FX_GLIDE_FIFOSTAT_FRAMES=1000,100", "--env", "FX_GLIDE_FIFOSTAT_MAX=1048576", "--env", "FX_GLIDE_FIFOSTAT_EVCAP=8192"]],
+ ["ut_t", "ut99:glide+ours", "1024x768", 16, ["--env", "FX_G2ON3_GLIDE3=C:\\Games\\UnrealTournament436\\System\\glide3x.dll", "--env", "FX_G2ON3_LOG=C:\\RETRO_AGENT\\cr\\g2on3_fs_ut_t.log"]]
+]

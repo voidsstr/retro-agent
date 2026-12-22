@@ -1,0 +1,260 @@
+### bash -n run_fifostat.sh
+bash -n: ok
+
+### DRY_RUN=1 DRY_STATE=0100 bash run_fifostat.sh
+start 15:57:41 - DRY RUN: nothing below talks to the box
+15 cell(s), 5 traced; a fifostat.err is looked for in: C:\Games\ReturnToCastleWolfenstein, C:\Games\SeriousSamSecondEncounter, C:\Games\SeriousSamSecondEncounter\Bin, C:\Games\Quake3-TeamArena, C:\Games\UnrealTournament436, C:\Games\UnrealTournament436\System, C:\Games\Doom3
+GUARD: nothing tried to leave the process (rc 0)
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py [--glide 877684c2 --icd c8a1f86d] > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/box_state_before.txt
+DRY: planning for box state 0100; scratch <scratch>/dry0100
+box state 0100: system32 glide3x d2c099dc (never written here), ICD aa5b20e2 (the lanes stage these same bytes)
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/local_glides.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/local_glides_before.txt  (a game-local glide3x.dll = not run)
+DRY (not run): python3 scripts/fleet/deployhold.py hold 192.168.1.124 150 ...  + traps: INT/TERM/HUP/QUIT/USR1/USR2/ALRM/PIPE/XCPU/XFSZ/VTALRM/PROF end the step; the EXIT trap, until the end path has run, first stops the running step (SIGINT, 180 s; SIGINT, 60 s; SIGTERM, 20 s), then: fifostep.py close; fifostep.py fetch (the rounds that started); fifostep.py unstage 448c4535; restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local; deployhold release
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/fifostep.py clear voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_rt.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_tse.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_q3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_ut.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_d3.json --save voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/prev  (exit 1 = not run)
+== round_rt 15:57:41: V56K_CLEANROOM_GLIDE=glide3x_h5_094l_fifostat_c_448c4535.dll (448c4535), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll (aa5b20e2), cells_rt.json
+[15:57:41] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 3 timed cell(s), shots none
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --env FX
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir
+GUARD: nothing tried to leave the process (rc 0)
+DRY round_rt: plan ok - 3 bench runs = 3 cells, nothing left the process
+  rt_fs batch: set FX_GLIDE_SWAPINTERVAL=0
+  rt_fs batch: set FX_GLIDE_SWAPPENDINGCOUNT=
+  rt_fs batch: set FX_GLIDE_NO_PLUGIN=
+  rt_fs batch: set FX_GAMMA=
+  rt_fs batch: set FX_GLIDE_OSD= 
+  rt_fs batch: set FX_GLIDE_OSD_KEY= 
+  rt_fs batch: set FX_GLIDE_OSD_POS= 
+  rt_fs batch: set FX_GLIDE_AA_FILTER= 
+  rt_fs batch: set FX_GLIDE_AA_LOD_BIAS= 
+  rt_fs batch: set FX_GLIDE_AA8_ROOKS= 
+  rt_fs batch: set FX_GLIDE_FIFOSTAT=C:\RETRO_AGENT\cr\fifostat_rt_fs.bin
+  rt_fs batch: set FX_GLIDE_FIFOSTAT_FRAMES=150,100
+  rt_fs batch: set FX_GLIDE_FIFOSTAT_MAX=1048576
+  rt_fs batch: set FX_GLIDE_FIFOSTAT_EVCAP=8192
+== round_tse 15:57:41: V56K_CLEANROOM_GLIDE=glide3x_h5_094l_fifostat_c_448c4535.dll (448c4535), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll (aa5b20e2), cells_tse.json --no-reboot
+[15:57:41] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 3 timed cell(s), shots none
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --n
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --n
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --n
+GUARD: nothing tried to leave the process (rc 0)
+DRY round_tse: plan ok - 3 bench runs = 3 cells, nothing left the process
+  tse_fs batch: set FX_GLIDE_SWAPINTERVAL=0
+  tse_fs batch: set FX_GLIDE_SWAPPENDINGCOUNT=
+  tse_fs batch: set FX_GLIDE_NO_PLUGIN=
+  tse_fs batch: set FX_GAMMA=
+  tse_fs batch: set FX_GLIDE_OSD= 
+  tse_fs batch: set FX_GLIDE_OSD_KEY= 
+  tse_fs batch: set FX_GLIDE_OSD_POS= 
+  tse_fs batch: set FX_GLIDE_AA_FILTER= 
+  tse_fs batch: set FX_GLIDE_AA_LOD_BIAS= 
+  tse_fs batch: set FX_GLIDE_AA8_ROOKS= 
+  tse_fs batch: set FX_GLIDE_FIFOSTAT=C:\RETRO_AGENT\cr\fifostat_tse_fs.bin
+  tse_fs batch: set FX_GLIDE_FIFOSTAT_FRAMES=2000,100
+  tse_fs batch: set FX_GLIDE_FIFOSTAT_MAX=1048576
+  tse_fs batch: set FX_GLIDE_FIFOSTAT_EVCAP=8192
+== round_q3 15:57:41: V56K_CLEANROOM_GLIDE=glide3x_h5_094l_fifostat_c_448c4535.dll (448c4535), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll (aa5b20e2), cells_q3.json --no-reboot
+[15:57:41] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 3 timed cell(s), shots none
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar
+GUARD: nothing tried to leave the process (rc 0)
+DRY round_q3: plan ok - 3 bench runs = 3 cells, nothing left the process
+  q3_fs batch: set FX_GLIDE_SWAPINTERVAL=0
+  q3_fs batch: set FX_GLIDE_SWAPPENDINGCOUNT=
+  q3_fs batch: set FX_GLIDE_NO_PLUGIN=
+  q3_fs batch: set FX_GAMMA=
+  q3_fs batch: set FX_GLIDE_OSD= 
+  q3_fs batch: set FX_GLIDE_OSD_KEY= 
+  q3_fs batch: set FX_GLIDE_OSD_POS= 
+  q3_fs batch: set FX_GLIDE_AA_FILTER= 
+  q3_fs batch: set FX_GLIDE_AA_LOD_BIAS= 
+  q3_fs batch: set FX_GLIDE_AA8_ROOKS= 
+  q3_fs batch: set FX_GLIDE_FIFOSTAT=C:\RETRO_AGENT\cr\fifostat_q3_fs.bin
+  q3_fs batch: set FX_GLIDE_FIFOSTAT_FRAMES=500,100
+  q3_fs batch: set FX_GLIDE_FIFOSTAT_MAX=1048576
+  q3_fs batch: set FX_GLIDE_FIFOSTAT_EVCAP=8192
+== round_ut 15:57:42: V56K_CLEANROOM_GLIDE=glide3x_h5_094l_fifostat_c_448c4535.dll (448c4535), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll (aa5b20e2), cells_ut.json --no-reboot
+[15:57:42] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 3 timed cell(s), shots none
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles ut99:glide+ours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --env
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles ut99:glide+ours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --env
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles ut99:glide+ours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --env
+GUARD: nothing tried to leave the process (rc 0)
+DRY round_ut: plan ok - 3 bench runs = 3 cells, nothing left the process
+  ut_fs batch: set FX_GLIDE_SWAPINTERVAL=0
+  ut_fs batch: set FX_GLIDE_SWAPPENDINGCOUNT=
+  ut_fs batch: set FX_GLIDE_NO_PLUGIN=
+  ut_fs batch: set FX_GAMMA=
+  ut_fs batch: set FX_GLIDE_OSD= 
+  ut_fs batch: set FX_GLIDE_OSD_KEY= 
+  ut_fs batch: set FX_GLIDE_OSD_POS= 
+  ut_fs batch: set FX_GLIDE_AA_FILTER= 
+  ut_fs batch: set FX_GLIDE_AA_LOD_BIAS= 
+  ut_fs batch: set FX_GLIDE_AA8_ROOKS= 
+  ut_fs batch: set FX_G2ON3_GLIDE3=C:\Games\UnrealTournament436\System\glide3x.dll
+  ut_fs batch: set FX_G2ON3_LOG=C:\RETRO_AGENT\cr\g2on3_fs_ut_fs.log
+  ut_fs batch: set FX_GLIDE_FIFOSTAT=C:\RETRO_AGENT\cr\fifostat_ut_fs.bin
+  ut_fs batch: set FX_GLIDE_FIFOSTAT_FRAMES=1000,100
+  ut_fs batch: set FX_GLIDE_FIFOSTAT_MAX=1048576
+  ut_fs batch: set FX_GLIDE_FIFOSTAT_EVCAP=8192
+== round_d3 15:57:42: V56K_CLEANROOM_GLIDE=glide3x_h5_094l_fifostat_c_448c4535.dll (448c4535), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll (aa5b20e2), cells_d3.json --no-reboot
+[15:57:42] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 3 timed cell(s), shots none
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-ru
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-ru
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-ru
+GUARD: nothing tried to leave the process (rc 0)
+DRY round_d3: plan ok - 3 bench runs = 3 cells, nothing left the process
+  d3_fs batch: set FX_GLIDE_SWAPINTERVAL=0
+  d3_fs batch: set FX_GLIDE_SWAPPENDINGCOUNT=
+  d3_fs batch: set FX_GLIDE_NO_PLUGIN=
+  d3_fs batch: set FX_GAMMA=
+  d3_fs batch: set FX_GLIDE_OSD= 
+  d3_fs batch: set FX_GLIDE_OSD_KEY= 
+  d3_fs batch: set FX_GLIDE_OSD_POS= 
+  d3_fs batch: set FX_GLIDE_AA_FILTER= 
+  d3_fs batch: set FX_GLIDE_AA_LOD_BIAS= 
+  d3_fs batch: set FX_GLIDE_AA8_ROOKS= 
+  d3_fs batch: set FX_GLIDE_FIFOSTAT=C:\RETRO_AGENT\cr\fifostat_d3_fs.bin
+  d3_fs batch: set FX_GLIDE_FIFOSTAT_FRAMES=500,12
+  d3_fs batch: set FX_GLIDE_FIFOSTAT_MAX=1048576
+  d3_fs batch: set FX_GLIDE_FIFOSTAT_EVCAP=8192
+SELFTEST: all 56 cases pass
+GUARD: nothing tried to leave the process (rc 0)
+DRY: fifostep.py's chores decide every simulated case right, and check/loads/sim run on synthetic traces
+DRY (not run): signals reported and ignored from here; box_cleanup > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cleanup_after.txt: fifostep.py close ...; fifostep.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_rt.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_tse.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_q3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_ut.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_d3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/traces; fifostep.py unstage 448c4535 ... --wait 60; restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/local_glides.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/local_glides_after.txt
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py --glide d2c099dc --icd aa5b20e2 > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/box_state_after.txt; then CLEANED=1
+DRY (not run): python3 scripts/fleet/deployhold.py release 192.168.1.124
+DRY (not run): fifostep.py check voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_rt.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_tse.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_q3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_ut.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_d3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/traces > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/check.txt; fifostep.py loads voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/round_<t> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_<t>.json --md5 448c4535 --g2on3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/traces > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/loads.txt; fifostep.py sim voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_rt.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_tse.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_q3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_ut.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_d3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/traces > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/sim.txt
+DRY RESULT: every step planned, nothing talked to the box
+done 15:57:43
+exit 0
+
+### DRY_RUN=1 DRY_STATE=0104 bash run_fifostat.sh
+start 15:57:43 - DRY RUN: nothing below talks to the box
+15 cell(s), 5 traced; a fifostat.err is looked for in: C:\Games\ReturnToCastleWolfenstein, C:\Games\SeriousSamSecondEncounter, C:\Games\SeriousSamSecondEncounter\Bin, C:\Games\Quake3-TeamArena, C:\Games\UnrealTournament436, C:\Games\UnrealTournament436\System, C:\Games\Doom3
+GUARD: nothing tried to leave the process (rc 0)
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py [--glide 877684c2 --icd c8a1f86d] > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/box_state_before.txt
+DRY: planning for box state 0104; scratch <scratch>/dry0104
+box state 0104: system32 glide3x 877684c2 (never written here), ICD c8a1f86d (the lanes stage these same bytes)
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/local_glides.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/local_glides_before.txt  (a game-local glide3x.dll = not run)
+DRY (not run): python3 scripts/fleet/deployhold.py hold 192.168.1.124 150 ...  + traps: INT/TERM/HUP/QUIT/USR1/USR2/ALRM/PIPE/XCPU/XFSZ/VTALRM/PROF end the step; the EXIT trap, until the end path has run, first stops the running step (SIGINT, 180 s; SIGINT, 60 s; SIGTERM, 20 s), then: fifostep.py close; fifostep.py fetch (the rounds that started); fifostep.py unstage 448c4535; restore_icd.py --icd opengl32_retail_v0.1.104.dll --want c8a1f86d --local; deployhold release
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/fifostep.py clear voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_rt.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_tse.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_q3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_ut.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_d3.json --save voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/prev  (exit 1 = not run)
+== round_rt 15:57:43: V56K_CLEANROOM_GLIDE=glide3x_h5_094l_fifostat_c_448c4535.dll (448c4535), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d), cells_rt.json
+[15:57:43] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 3 timed cell(s), shots none
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --env FX
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles rtcw:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --outdir
+GUARD: nothing tried to leave the process (rc 0)
+DRY round_rt: plan ok - 3 bench runs = 3 cells, nothing left the process
+  rt_fs batch: set FX_GLIDE_SWAPINTERVAL=0
+  rt_fs batch: set FX_GLIDE_SWAPPENDINGCOUNT=
+  rt_fs batch: set FX_GLIDE_NO_PLUGIN=
+  rt_fs batch: set FX_GAMMA=
+  rt_fs batch: set FX_GLIDE_OSD= 
+  rt_fs batch: set FX_GLIDE_OSD_KEY= 
+  rt_fs batch: set FX_GLIDE_OSD_POS= 
+  rt_fs batch: set FX_GLIDE_AA_FILTER= 
+  rt_fs batch: set FX_GLIDE_AA_LOD_BIAS= 
+  rt_fs batch: set FX_GLIDE_AA8_ROOKS= 
+  rt_fs batch: set FX_GLIDE_FIFOSTAT=C:\RETRO_AGENT\cr\fifostat_rt_fs.bin
+  rt_fs batch: set FX_GLIDE_FIFOSTAT_FRAMES=150,100
+  rt_fs batch: set FX_GLIDE_FIFOSTAT_MAX=1048576
+  rt_fs batch: set FX_GLIDE_FIFOSTAT_EVCAP=8192
+== round_tse 15:57:43: V56K_CLEANROOM_GLIDE=glide3x_h5_094l_fifostat_c_448c4535.dll (448c4535), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d), cells_tse.json --no-reboot
+[15:57:43] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 3 timed cell(s), shots none
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --n
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --n
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles serioussam2:opengl-speed+ours --resolutions 1024x768 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --n
+GUARD: nothing tried to leave the process (rc 0)
+DRY round_tse: plan ok - 3 bench runs = 3 cells, nothing left the process
+  tse_fs batch: set FX_GLIDE_SWAPINTERVAL=0
+  tse_fs batch: set FX_GLIDE_SWAPPENDINGCOUNT=
+  tse_fs batch: set FX_GLIDE_NO_PLUGIN=
+  tse_fs batch: set FX_GAMMA=
+  tse_fs batch: set FX_GLIDE_OSD= 
+  tse_fs batch: set FX_GLIDE_OSD_KEY= 
+  tse_fs batch: set FX_GLIDE_OSD_POS= 
+  tse_fs batch: set FX_GLIDE_AA_FILTER= 
+  tse_fs batch: set FX_GLIDE_AA_LOD_BIAS= 
+  tse_fs batch: set FX_GLIDE_AA8_ROOKS= 
+  tse_fs batch: set FX_GLIDE_FIFOSTAT=C:\RETRO_AGENT\cr\fifostat_tse_fs.bin
+  tse_fs batch: set FX_GLIDE_FIFOSTAT_FRAMES=2000,100
+  tse_fs batch: set FX_GLIDE_FIFOSTAT_MAX=1048576
+  tse_fs batch: set FX_GLIDE_FIFOSTAT_EVCAP=8192
+== round_q3 15:57:43: V56K_CLEANROOM_GLIDE=glide3x_h5_094l_fifostat_c_448c4535.dll (448c4535), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d), cells_q3.json --no-reboot
+[15:57:43] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 3 timed cell(s), shots none
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles quake3:allours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --cvar
+GUARD: nothing tried to leave the process (rc 0)
+DRY round_q3: plan ok - 3 bench runs = 3 cells, nothing left the process
+  q3_fs batch: set FX_GLIDE_SWAPINTERVAL=0
+  q3_fs batch: set FX_GLIDE_SWAPPENDINGCOUNT=
+  q3_fs batch: set FX_GLIDE_NO_PLUGIN=
+  q3_fs batch: set FX_GAMMA=
+  q3_fs batch: set FX_GLIDE_OSD= 
+  q3_fs batch: set FX_GLIDE_OSD_KEY= 
+  q3_fs batch: set FX_GLIDE_OSD_POS= 
+  q3_fs batch: set FX_GLIDE_AA_FILTER= 
+  q3_fs batch: set FX_GLIDE_AA_LOD_BIAS= 
+  q3_fs batch: set FX_GLIDE_AA8_ROOKS= 
+  q3_fs batch: set FX_GLIDE_FIFOSTAT=C:\RETRO_AGENT\cr\fifostat_q3_fs.bin
+  q3_fs batch: set FX_GLIDE_FIFOSTAT_FRAMES=500,100
+  q3_fs batch: set FX_GLIDE_FIFOSTAT_MAX=1048576
+  q3_fs batch: set FX_GLIDE_FIFOSTAT_EVCAP=8192
+== round_ut 15:57:43: V56K_CLEANROOM_GLIDE=glide3x_h5_094l_fifostat_c_448c4535.dll (448c4535), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d), cells_ut.json --no-reboot
+[15:57:44] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 3 timed cell(s), shots none
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles ut99:glide+ours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --env
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles ut99:glide+ours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --env
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles ut99:glide+ours --resolutions 1024x768 --depths 16 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --env
+GUARD: nothing tried to leave the process (rc 0)
+DRY round_ut: plan ok - 3 bench runs = 3 cells, nothing left the process
+  ut_fs batch: set FX_GLIDE_SWAPINTERVAL=0
+  ut_fs batch: set FX_GLIDE_SWAPPENDINGCOUNT=
+  ut_fs batch: set FX_GLIDE_NO_PLUGIN=
+  ut_fs batch: set FX_GAMMA=
+  ut_fs batch: set FX_GLIDE_OSD= 
+  ut_fs batch: set FX_GLIDE_OSD_KEY= 
+  ut_fs batch: set FX_GLIDE_OSD_POS= 
+  ut_fs batch: set FX_GLIDE_AA_FILTER= 
+  ut_fs batch: set FX_GLIDE_AA_LOD_BIAS= 
+  ut_fs batch: set FX_GLIDE_AA8_ROOKS= 
+  ut_fs batch: set FX_G2ON3_GLIDE3=C:\Games\UnrealTournament436\System\glide3x.dll
+  ut_fs batch: set FX_G2ON3_LOG=C:\RETRO_AGENT\cr\g2on3_fs_ut_fs.log
+  ut_fs batch: set FX_GLIDE_FIFOSTAT=C:\RETRO_AGENT\cr\fifostat_ut_fs.bin
+  ut_fs batch: set FX_GLIDE_FIFOSTAT_FRAMES=1000,100
+  ut_fs batch: set FX_GLIDE_FIFOSTAT_MAX=1048576
+  ut_fs batch: set FX_GLIDE_FIFOSTAT_EVCAP=8192
+== round_d3 15:57:44: V56K_CLEANROOM_GLIDE=glide3x_h5_094l_fifostat_c_448c4535.dll (448c4535), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll (c8a1f86d), cells_d3.json --no-reboot
+[15:57:44] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 3 timed cell(s), shots none
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-ru
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-ru
+   /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py --host 192.168.1.124 --titles doom3:allours --resolutions 640x480 --depths 32 --configs 5 --env FX_GLIDE_SWAPINTERVAL=0 --no-resume --max-ru
+GUARD: nothing tried to leave the process (rc 0)
+DRY round_d3: plan ok - 3 bench runs = 3 cells, nothing left the process
+  d3_fs batch: set FX_GLIDE_SWAPINTERVAL=0
+  d3_fs batch: set FX_GLIDE_SWAPPENDINGCOUNT=
+  d3_fs batch: set FX_GLIDE_NO_PLUGIN=
+  d3_fs batch: set FX_GAMMA=
+  d3_fs batch: set FX_GLIDE_OSD= 
+  d3_fs batch: set FX_GLIDE_OSD_KEY= 
+  d3_fs batch: set FX_GLIDE_OSD_POS= 
+  d3_fs batch: set FX_GLIDE_AA_FILTER= 
+  d3_fs batch: set FX_GLIDE_AA_LOD_BIAS= 
+  d3_fs batch: set FX_GLIDE_AA8_ROOKS= 
+  d3_fs batch: set FX_GLIDE_FIFOSTAT=C:\RETRO_AGENT\cr\fifostat_d3_fs.bin
+  d3_fs batch: set FX_GLIDE_FIFOSTAT_FRAMES=500,12
+  d3_fs batch: set FX_GLIDE_FIFOSTAT_MAX=1048576
+  d3_fs batch: set FX_GLIDE_FIFOSTAT_EVCAP=8192
+SELFTEST: all 56 cases pass
+GUARD: nothing tried to leave the process (rc 0)
+DRY: fifostep.py's chores decide every simulated case right, and check/loads/sim run on synthetic traces
+DRY (not run): signals reported and ignored from here; box_cleanup > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cleanup_after.txt: fifostep.py close ...; fifostep.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_rt.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_tse.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_q3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_ut.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_d3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/traces; fifostep.py unstage 448c4535 ... --wait 60; restore_icd.py --icd opengl32_retail_v0.1.104.dll --want c8a1f86d --local
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/local_glides.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/local_glides_after.txt
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py --glide 877684c2 --icd c8a1f86d > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/box_state_after.txt; then CLEANED=1
+DRY (not run): python3 scripts/fleet/deployhold.py release 192.168.1.124
+DRY (not run): fifostep.py check voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_rt.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_tse.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_q3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_ut.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_d3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/traces > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/check.txt; fifostep.py loads voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/round_<t> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_<t>.json --md5 448c4535 --g2on3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/traces > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/loads.txt; fifostep.py sim voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_rt.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_tse.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_q3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_ut.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/cells_d3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/traces > voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/sim.txt
+DRY RESULT: every step planned, nothing talked to the box
+done 15:57:44
+exit 0

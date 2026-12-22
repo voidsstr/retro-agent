@@ -1,0 +1,5 @@
+[
+ ["d3_warm", "doom3:allours", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1"]],
+ ["d3_fs", "doom3:allours", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1", "--env", "FX_GLIDE_FIFOSTAT=C:\\RETRO_AGENT\\cr\\fifostat_d3_fs.bin", "--env", "FX_GLIDE_FIFOSTAT_FRAMES=500,12", "--env", "FX_GLIDE_FIFOSTAT_MAX=1048576", "--env", "FX_GLIDE_FIFOSTAT_EVCAP=8192"]],
+ ["d3_t", "doom3:allours", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1"]]
+]

@@ -1,0 +1,52 @@
+KILLED today: no lead term: test_the_self_check_passes_with_the_bus_that_made_the_trace
+KILLED today: bus never advanced: test_the_self_check_passes_with_the_bus_that_made_the_trace
+KILLED today: reads never clamp: test_a_read_of_the_card_clamps_the_modelled_bus
+KILLED today: noend bytes ignored: test_noend_bytes_still_load_the_modelled_bus
+KILLED push: lead ignored: test_b_a_big_session_drained_at_the_swap_stalls_exactly_what_does_not_fit
+KILLED push: copy not charged: test_b_the_copy_and_the_bookkeeping_are_charged
+KILLED b: backlog never drains: test_b_sessions_with_room_to_trickle_stall_nothing
+KILLED b: stall not removed: test_b_a_big_session_drained_at_the_swap_stalls_exactly_what_does_not_fit
+KILLED b: slice ignored: test_b_a_small_slice_leaves_the_rest_for_the_swap
+KILLED b: trickle ignores the backlog: test_b_a_trickle_never_stalls_and_the_swaps_own_packet_is_drained
+KILLED b: noend bytes dropped: test_b_noend_bytes_are_carried_and_sync_points_drain
+KILLED b: bookkeeping free: test_b_the_copy_and_the_bookkeeping_are_charged
+KILLED b: no drain at event end: test_b_a_trickle_never_stalls_and_the_swaps_own_packet_is_drained
+KILLED b: offset reset each frame: test_b_the_offset_and_the_backlog_carry_into_the_next_frame
+KILLED items: swap read at start: test_the_self_check_passes_with_the_bus_that_made_the_trace
+KILLED items: noidle lock is a read: test_a_noidle_lfb_lock_is_not_a_read_and_an_idle_one_is
+KILLED fit: no gap criterion: test_the_intrinsic_cost_is_fitted_from_sessions_that_cannot_have_stalled
+KILLED fit: no size criterion: test_the_intrinsic_cost_is_fitted_from_sessions_that_cannot_have_stalled
+KILLED selfcheck: always pass: test_the_self_check_fails_with_the_wrong_bus_or_lead[460-940]
+KILLED selfcheck: no nothing-to-check: test_a_trace_with_no_stall_is_nothing_to_check
+KILLED usable: WRITE frames kept: test_frames_that_cannot_be_modelled_are_refused_with_the_reason
+KILLED usable: dropped records kept: test_frames_that_cannot_be_modelled_are_refused_with_the_reason
+KILLED usable: event cap ignored: test_frames_that_cannot_be_modelled_are_refused_with_the_reason
+KILLED parse: no length check: test_a_torn_short_or_foreign_file_is_refused
+KILLED? parse: file table skipped: rc 1 osim_mut_t6enxrrg/fifosim.py:161: TraceError
+=========================== short test summary info ============================
+ERROR tests/python/test_fifosim.py::test_a_trace_the_c_code_wrote_reads_back_field_for_field
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+KILLED parse: row fields shifted: test_a_trace_the_c_code_wrote_reads_back_field_for_field
+KILLED parse: tsc as u32: test_the_tsc_rate_is_read_as_64_bits - a...
+KILLED parse: no magic check: test_a_torn_short_or_foreign_file_is_refused
+KILLED main: FAIL exits 0: test_the_command_line - AssertionError: ...
+KILLED analyse: b verified always: test_analyse_reports_a_foreign_build_and_marks_b_unverified_when_the_check_fails
+KILLED today: the positive half only (the reviewed reading): test_timing_noise_alone_is_not_a_stall
+KILLED today: the clean offset ignored: test_timing_noise_alone_is_not_a_stall
+KILLED fit: no clean offset: test_timing_noise_alone_is_not_a_stall
+KILLED b: the removed stall clamped (the reviewed reading): test_timing_noise_alone_is_not_a_stall
+KILLED b: the clean offset ignored: test_timing_noise_alone_is_not_a_stall
+KILLED analyse: (b) without the clean offset: test_timing_noise_alone_is_not_a_stall
+KILLED analyse: today without the clean offset: test_timing_noise_alone_is_not_a_stall
+KILLED selfcheck: the frames not judged: test_the_stall_in_the_wrong_frames_fails_even_when_the_total_matches
+KILLED selfcheck: the total not judged: test_the_stall_in_the_wrong_frames_fails_even_when_the_total_matches
+KILLED selfcheck: frame_tol defaults to tol: test_the_stall_in_the_wrong_frames_fails_even_when_the_total_matches
+KILLED selfcheck: r judged (frames that are alike fail): test_the_stall_in_the_wrong_frames_fails_even_when_the_total_matches
+KILLED main: --frame-tol not passed: test_the_command_line - AssertionError: ...
+KILLED parse: frames seen not checked: test_a_partial_row_after_a_full_frame_table_is_numbered_from_the_header
+KILLED parse: the partial row numbered by its index: test_a_partial_row_after_a_full_frame_table_is_numbered_from_the_header
+KILLED analyse: any 094l build accepted: test_analyse_reports_a_foreign_build_and_marks_b_unverified_when_the_check_fails
+KILLED report: the hooks said to leave the stalls: test_the_command_line - assert 'taken ou...
+KILLED analyse: hooks not subtracted: test_the_command_line - assert 1.0408545...
+ALL MUTANTS KILLED

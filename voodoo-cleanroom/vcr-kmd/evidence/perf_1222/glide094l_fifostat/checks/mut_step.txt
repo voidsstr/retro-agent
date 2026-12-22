@@ -1,0 +1,45 @@
+KILLED delete_proven: DELETE trusted, folder never listed: clear: a file DELETE cannot remove fails: 0 (want 1)
+KILLED clear: old copies not deleted: clear: old trace gone: True (want False)
+KILLED clear: an old fifostat.err kept on the box: clear: old fifostat.err gone and kept: (True, True) (want (False, True))
+KILLED clear: an unlistable title folder passes: clear: a title folder missing fails: 0 (want 1)
+KILLED clear: cr unlistable passes: clear: cr unlistable fails: 0 (want 1)
+KILLED fetch: a short copy deletes the box's file: fetch: a short copy is LEFT on the box: (0, False) (want (1, True))
+KILLED fetch: a missing trace passes: fetch: a missing trace fails and is named: (0, True) (want (1, True))
+KILLED fetch: a fifostat.err does not fail: fetch: a fifostat.err fails loudly, is kept and deleted: (0, True, False) (want (1, True, False))
+KILLED fetch: a fifostat.err left on the box: fetch: a fifostat.err fails loudly, is kept and deleted: (1, True, True) (want (1, True, False))
+KILLED unstage: any glide3x.dll deleted: unstage: ours deleted, another LEFT and failing: (0, False, False) (want (1, False, True))
+KILLED unstage: running games not looked for: unstage: a game that exits within the wait -> waited, then deleted: (0, False, False, False) (want (0, Tr
+KILLED unstage: no wait for a running game: unstage: a game that exits within the wait -> waited, then deleted: (1, False, False, False) (want (0, Tr
+KILLED unstage: a running game is stopped: unstage: a game that exits within the wait -> waited, then deleted: (0, True, False, True) (want (0, True
+KILLED close: a running game is stopped: close: a game WM_CLOSE does not end fails, named, NEVER forced: (1, True, ['WolfMP.exe'], True) (want (1,
+KILLED unstage: process names compared case-sensitively: close: a game that leaves within the wait is never asked: (0, [], False) (want (0, [], True))
+KILLED unstage: an unreadable PROCLIST passes: unstage: PROCLIST unreadable fails, the Glide still deleted: (0, False) (want (1, False))
+KILLED check: build not checked: check: another build fails: 0 (want 1)
+KILLED check: any 094l build accepted (the v1 build's swap is timed from its loop): check: the v1 build (its swap timed from the loop) fails: 0 (want 1)
+KILLED check: the window write's cost not said: check: a window copy says its write is in the cell's time: (0, False) (want (0, True))
+KILLED check: the window write's cost said of every copy: check: a copy written at close does not: (0, True) (want (0, False))
+KILLED check: exe not checked: check: another exe fails: 0 (want 1)
+KILLED check: window not checked: check: another window fails: 0 (want 1)
+KILLED check: an unfinished window passes: check: window not ended fails: 0 (want 1)
+KILLED check: the asm build passes: check: the asm build fails: 0 (want 1)
+KILLED check: chip count not checked: check: 1 chip fails: 0 (want 1)
+KILLED loads: md5 not checked: loads: another md5 fails: 0 (want 1)
+KILLED loads: g2on3's Glide not checked: loads: g2on3 over system32's fails: 0 (want 1)
+KILLED cells: a trace for another cell accepted: cells: a trace named for another cell is refused: 'accepted' (want 'refused')
+KILLED cells: a trace anywhere accepted: cells: a trace outside C:\RETRO_AGENT\cr is refused: 'accepted' (want 'refused')
+KILLED cells: a window of one number accepted (a default count): cells: a window that is not <first>,<count> is refused: 'accepted' (want 'refused')
+KILLED cells: UE1 without g2on3 pointed at the staged Glide accepted: cells: a UE1 +ours cell without FX_G2ON3_GLIDE3 is refused: 'accepted' (want 'refused')
+KILLED close: a running game never asked: close: a game that stays is asked once with WM_CLOSE after the wait, and goes: (1, [], [], False) (want (
+KILLED close: asked at once, no wait: close: a game that leaves within the wait is never asked: (0, ['DOOM3.exe'], True) (want (0, [], True))
+KILLED close: forced (taskkill /f): close: a game that stays is asked once with WM_CLOSE after the wait, and goes: (1, [], ['EXEC cmd /c task
+KILLED close: the image name unquoted: close: a game that stays is asked once with WM_CLOSE after the wait, and goes: (0, ['DOOM3.exe'], ['EXEC 
+KILLED close: asked again on every poll: close: a game WM_CLOSE does not end fails, named, NEVER forced: (1, True, ['WolfMP.exe', 'WolfMP.exe', 'W
+KILLED close: a game that stays passes: close: a game WM_CLOSE does not end fails, named, NEVER forced: (0, True, ['WolfMP.exe'], False) (want (1
+KILLED close: no give-up (waits forever): close: a game WM_CLOSE does not end fails, named, NEVER forced: (0, False, ['WolfMP.exe'], False) (want (
+KILLED close: an unreadable PROCLIST passes: close: PROCLIST unreadable -> 2: 0 (want 2)
+KILLED close: the title's own spelling lost: close: a game that stays is asked once with WM_CLOSE after the wait, and goes: (0, ['doom3.exe'], ['EXEC 
+KILLED synth: the v1 build by default: check: the fetched set passes: 1 (want 0)
+KILLED sim: fifosim's exit ignored: sim: a torn trace -> 2: 0 (want 2)
+KILLED err dirs: only the game root: clear: an old fifostat.err in tse_fs's stage folder (not its root) goes: (0, True) (want (0, False))
+UNMUTATED copy: rc 0 SELFTEST: all 56 cases pass
+ALL MUTANTS KILLED

@@ -1,0 +1,364 @@
+== all_ok_0100: rc 0 (want 0) ok
+   CALL guard.py fifostep.py files cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL box_state.py
+   CALL local_glides.py
+   CALL deployhold.py hold 192.168.1.124 150 h5 Glide 094l FIFOSTAT traces run_fifostat.sh)
+   CALL fifostep.py clear cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json --save prev
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_rt.json --outdir round_rt [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_tse.json --outdir round_tse --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_q3.json --outdir round_q3 --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_ut.json --outdir round_ut --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_d3.json --outdir round_d3 --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL fifostep.py fetch cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json traces
+   CALL fifostep.py unstage 5ed2fc64 cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local
+   CALL local_glides.py
+   CALL box_state.py --glide d2c099dc --icd aa5b20e2
+   CALL deployhold.py release 192.168.1.124
+   CALL fifostep.py check cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json traces
+   CALL fifostep.py loads round_rt cells_rt.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_tse cells_tse.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_q3 cells_q3.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_ut cells_ut.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_d3 cells_d3.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py sim cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json traces
+   out: RESULT: every round ran, the box is put back, every trace is this build's and every model ran
+   check: box steps in order: !!! WRONG at /fifostep.py close cells_rt.json/
+   check: the first round reboots (no --no-reboot): 0 (want 0) ok
+   check: every round stages the fifostat DLL and the 0.1.100 ICD: 5 (want 5) ok
+   check: close names every cells file: 0 (want 1) !!! WRONG
+   check: fetch names every cells file: 1 (want 1) ok
+   check: unstage waits at most 60 s for a game: 0 (want 1) !!! WRONG
+   check: released once: 1 (want 1) ok
+== all_ok_0104: rc 0 (want 0) ok
+   CALL guard.py fifostep.py files cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL box_state.py
+   CALL box_state.py --glide 877684c2 --icd c8a1f86d
+   CALL local_glides.py
+   CALL deployhold.py hold 192.168.1.124 150 h5 Glide 094l FIFOSTAT traces run_fifostat.sh)
+   CALL fifostep.py clear cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json --save prev
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_rt.json --outdir round_rt [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.104.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_tse.json --outdir round_tse --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.104.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_q3.json --outdir round_q3 --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.104.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_ut.json --outdir round_ut --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.104.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_d3.json --outdir round_d3 --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.104.dll]
+   CALL fifostep.py fetch cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json traces
+   CALL fifostep.py unstage 5ed2fc64 cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL restore_icd.py --icd opengl32_retail_v0.1.104.dll --want c8a1f86d --local
+   CALL local_glides.py
+   CALL box_state.py --glide 877684c2 --icd c8a1f86d
+   CALL deployhold.py release 192.168.1.124
+   CALL fifostep.py check cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json traces
+   CALL fifostep.py loads round_rt cells_rt.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_tse cells_tse.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_q3 cells_q3.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_ut cells_ut.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_d3 cells_d3.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py sim cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json traces
+   out: RESULT: every round ran, the box is put back, every trace is this build's and every model ran
+   check: every round stages the 0.1.104 ICD: 5 (want 5) ok
+   check: restore puts 0.1.104 back: 1 (want 1) ok
+   check: the after-state read is 0104's: 2 (want 2) ok
+== neither_state: rc 1 (want 1) ok
+   CALL guard.py fifostep.py files cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL box_state.py
+   CALL box_state.py --glide 877684c2 --icd c8a1f86d
+   out: !!! .124 is neither 094g d2c099dc + ICD 0.1.100 aa5b20e2 nor 094i 877684c2 + ICD 0.1.104 c8a1f86d - not run
+   check: no hold taken: 0 (want 0) ok
+   check: no round: 0 (want 0) ok
+== q3_fails: rc 1 (want 1) ok
+   CALL guard.py fifostep.py files cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL box_state.py
+   CALL local_glides.py
+   CALL deployhold.py hold 192.168.1.124 150 h5 Glide 094l FIFOSTAT traces run_fifostat.sh)
+   CALL fifostep.py clear cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json --save prev
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_rt.json --outdir round_rt [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_tse.json --outdir round_tse --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_q3.json --outdir round_q3 --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL fifostep.py fetch cells_rt.json cells_tse.json cells_q3.json traces
+   CALL fifostep.py unstage 5ed2fc64 cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local
+   CALL local_glides.py
+   CALL box_state.py --glide d2c099dc --icd aa5b20e2
+   CALL deployhold.py release 192.168.1.124
+   CALL fifostep.py check cells_rt.json cells_tse.json cells_q3.json traces
+   CALL fifostep.py loads round_rt cells_rt.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_tse cells_tse.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_q3 cells_q3.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py sim cells_rt.json cells_tse.json cells_q3.json traces
+   out: !!! round_q3 rc=1
+   out: !!! round_q3 failed: the rounds after it were NOT run (its failed cell may have left the board wedged)
+   out: RESULT: !!! FAILED: round_q3
+   check: rounds after q3 not run: 0 (want 0) ok
+   check: fetch names the rounds that ran: 1 (want 1) ok
+   check: the box still put back: 1 (want 1) ok
+   check: released once: 1 (want 1) ok
+Terminated                 env FIFOSTAT_STOP_WAIT=8 FIFOSTAT_STOP_WAIT2=4 FIFOSTAT_TERM_WAIT=4 "$@" PATH=$W/bin:$PATH STUBLOG=$STUBLOG /usr/bin/setsid bash $R/$REL/$script > $W/$name.out 2>&1
+== tse_killed: rc 143 (want 143) ok
+   CALL guard.py fifostep.py files cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL box_state.py
+   CALL local_glides.py
+   CALL deployhold.py hold 192.168.1.124 150 h5 Glide 094l FIFOSTAT traces run_fifostat.sh)
+   CALL fifostep.py clear cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json --save prev
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_rt.json --outdir round_rt [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_tse.json --outdir round_tse --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL fifostep.py fetch cells_rt.json cells_tse.json traces
+   CALL fifostep.py unstage 5ed2fc64 cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local
+   CALL local_glides.py
+   CALL box_state.py --glide d2c099dc --icd aa5b20e2
+   CALL deployhold.py release 192.168.1.124
+   ROUND OUTLIVED THE STEP
+   out: == the step is ending before its end path (14:22:23): putting the box back
+   out: !!! the step did NOT finish: read cleanup_after.txt, local_glides_after.txt and box_state_after.txt
+   check: rounds after tse not run: 0 (want 0) ok
+   check: the round was stopped with ONE SIGINT: 0 (want 1) !!! WRONG
+   check: no SIGTERM was needed: 0 (want 0) ok
+   check: the trap fetches the rounds that started: 1 (want 1) ok
+   check: the round ENDED before any of the box was put back, in order: !!! WRONG at /ROUND ended/
+   check: the box is put back once: 2 (want 3) !!! WRONG
+   check: no round outlived the step: 1 (want 0) !!! WRONG
+   check: no host checks after a stopped step: 0 (want 0) ok
+== tse_group_int: rc 1 (want 130) !!! WRONG
+   CALL guard.py fifostep.py files cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL box_state.py
+   CALL local_glides.py
+   CALL deployhold.py hold 192.168.1.124 150 h5 Glide 094l FIFOSTAT traces run_fifostat.sh)
+   CALL fifostep.py clear cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json --save prev
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_rt.json --outdir round_rt [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_tse.json --outdir round_tse --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   ROUND got INT
+   ROUND ended
+   CALL fifostep.py fetch cells_rt.json cells_tse.json traces
+   CALL fifostep.py unstage 5ed2fc64 cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local
+   CALL local_glides.py
+   CALL box_state.py --glide d2c099dc --icd aa5b20e2
+   CALL deployhold.py release 192.168.1.124
+   CALL fifostep.py check cells_rt.json cells_tse.json traces
+   CALL fifostep.py loads round_rt cells_rt.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_tse cells_tse.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py sim cells_rt.json cells_tse.json traces
+   out: !!! round_tse rc=130
+   out: !!! round_tse failed: the rounds after it were NOT run (its failed cell may have left the board wedged)
+   out: RESULT: !!! FAILED: round_tse
+   check: the round got one SIGINT, the step's: 1 (want 1) ok
+   check: the step said which signal stopped it: 0 (want 1) !!! WRONG
+   check: the round ENDED before any of the box was put back, in order: !!! WRONG at /fifostep.py close cells_rt.json/
+   check: the box is put back once: 2 (want 3) !!! WRONG
+   check: no round outlived the step: 0 (want 0) ok
+   check: no host checks after a stopped step: 4 (want 0) !!! WRONG
+checks/flow_test.sh: line 92: 4035929 User defined signal 1      env FIFOSTAT_STOP_WAIT=8 FIFOSTAT_STOP_WAIT2=4 FIFOSTAT_TERM_WAIT=4 "$@" PATH=$W/bin:$PATH STUBLOG=$STUBLOG /usr/bin/setsid bash $R/$REL/$script > $W/$name.out 2>&1
+== tse_usr1: rc 138 (want 138) ok
+   CALL guard.py fifostep.py files cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL box_state.py
+   CALL local_glides.py
+   CALL deployhold.py hold 192.168.1.124 150 h5 Glide 094l FIFOSTAT traces run_fifostat.sh)
+   CALL fifostep.py clear cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json --save prev
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_rt.json --outdir round_rt [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_tse.json --outdir round_tse --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL fifostep.py fetch cells_rt.json cells_tse.json traces
+   CALL fifostep.py unstage 5ed2fc64 cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local
+   CALL local_glides.py
+   CALL box_state.py --glide d2c099dc --icd aa5b20e2
+   CALL deployhold.py release 192.168.1.124
+   ROUND OUTLIVED THE STEP
+   out: == the step is ending before its end path (14:22:24): putting the box back
+   out: !!! the step did NOT finish: read cleanup_after.txt, local_glides_after.txt and box_state_after.txt
+   check: SIGUSR1 is trapped, not fatal to bash: 0 (want 1) !!! WRONG
+   check: the round ENDED before any of the box was put back, in order: !!! WRONG at /ROUND ended/
+   check: the box is put back once: 2 (want 3) !!! WRONG
+   check: no round outlived the step: 1 (want 0) !!! WRONG
+   check: no host checks after a stopped step: 0 (want 0) ok
+Terminated                 env FIFOSTAT_STOP_WAIT=8 FIFOSTAT_STOP_WAIT2=4 FIFOSTAT_TERM_WAIT=4 "$@" PATH=$W/bin:$PATH STUBLOG=$STUBLOG /usr/bin/setsid bash $R/$REL/$script > $W/$name.out 2>&1
+== tse_deaf: rc 143 (want 143) ok
+   CALL guard.py fifostep.py files cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL box_state.py
+   CALL local_glides.py
+   CALL deployhold.py hold 192.168.1.124 150 h5 Glide 094l FIFOSTAT traces run_fifostat.sh)
+   CALL fifostep.py clear cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json --save prev
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_rt.json --outdir round_rt [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_tse.json --outdir round_tse --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL fifostep.py fetch cells_rt.json cells_tse.json traces
+   CALL fifostep.py unstage 5ed2fc64 cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local
+   CALL local_glides.py
+   CALL box_state.py --glide d2c099dc --icd aa5b20e2
+   CALL deployhold.py release 192.168.1.124
+   ROUND OUTLIVED THE STEP
+   out: == the step is ending before its end path (14:22:24): putting the box back
+   out: !!! the step did NOT finish: read cleanup_after.txt, local_glides_after.txt and box_state_after.txt
+   check: SIGINT, SIGINT, SIGTERM, in that order: !!! WRONG at /ROUND got INT/
+   check: two SIGINTs: 0 (want 2) !!! WRONG
+   check: the round ENDED before any of the box was put back, in order: !!! WRONG at /ROUND ended/
+   check: the box is put back once: 2 (want 3) !!! WRONG
+   check: no round outlived the step: 1 (want 0) !!! WRONG
+   check: no host checks after a stopped step: 0 (want 0) ok
+Terminated                 env FIFOSTAT_STOP_WAIT=8 FIFOSTAT_STOP_WAIT2=4 FIFOSTAT_TERM_WAIT=4 "$@" PATH=$W/bin:$PATH STUBLOG=$STUBLOG /usr/bin/setsid bash $R/$REL/$script > $W/$name.out 2>&1
+== tse_stuck: rc 143 (want 143) ok
+   CALL guard.py fifostep.py files cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL box_state.py
+   CALL local_glides.py
+   CALL deployhold.py hold 192.168.1.124 150 h5 Glide 094l FIFOSTAT traces run_fifostat.sh)
+   CALL fifostep.py clear cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json --save prev
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_rt.json --outdir round_rt [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_tse.json --outdir round_tse --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL fifostep.py fetch cells_rt.json cells_tse.json traces
+   CALL fifostep.py unstage 5ed2fc64 cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local
+   CALL local_glides.py
+   CALL box_state.py --glide d2c099dc --icd aa5b20e2
+   CALL deployhold.py release 192.168.1.124
+   ROUND OUTLIVED THE STEP
+   out: == the step is ending before its end path (14:22:25): putting the box back
+   out: !!! the step did NOT finish: read cleanup_after.txt, local_glides_after.txt and box_state_after.txt
+   check: SIGINT, SIGINT, SIGTERM, in that order: !!! WRONG at /ROUND got INT/
+   check: nothing put back beside a round still running: 4 (want 0) !!! WRONG
+   check: the hold is not released beside it: 1 (want 0) !!! WRONG
+   check: the step says the round is STILL running: 0 (want 2) !!! WRONG
+   check: the round did outlive the step (this test ended it): 1 (want 1) ok
+== race_start: rc 1 (want 143) !!! WRONG
+   CALL guard.py fifostep.py files cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL box_state.py
+   CALL local_glides.py
+   CALL deployhold.py hold 192.168.1.124 150 h5 Glide 094l FIFOSTAT traces run_fifostat.sh)
+   CALL fifostep.py clear cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json --save prev
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_rt.json --outdir round_rt [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_tse.json --outdir round_tse --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   ROUND never stopped
+   CALL fifostep.py fetch cells_rt.json cells_tse.json traces
+   CALL fifostep.py unstage 5ed2fc64 cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local
+   CALL local_glides.py
+   CALL box_state.py --glide d2c099dc --icd aa5b20e2
+   CALL deployhold.py release 192.168.1.124
+   CALL fifostep.py check cells_rt.json cells_tse.json traces
+   CALL fifostep.py loads round_rt cells_rt.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_tse cells_tse.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py sim cells_rt.json cells_tse.json traces
+   out: !!! round_tse rc=99
+   out: !!! round_tse failed: the rounds after it were NOT run (its failed cell may have left the board wedged)
+   out: RESULT: !!! FAILED: round_tse
+   check: the round was stopped with ONE SIGINT: 0 (want 1) !!! WRONG
+   check: the round ENDED before any of the box was put back, in order: !!! WRONG at /ROUND ended/
+   check: the box is put back once: 2 (want 3) !!! WRONG
+   check: no round outlived the step: 1 (want 0) !!! WRONG
+   check: no host checks after a stopped step: 4 (want 0) !!! WRONG
+== term_during_putback: rc 0 (want 0) ok
+   CALL guard.py fifostep.py files cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL box_state.py
+   CALL local_glides.py
+   CALL deployhold.py hold 192.168.1.124 150 h5 Glide 094l FIFOSTAT traces run_fifostat.sh)
+   CALL fifostep.py clear cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json --save prev
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_rt.json --outdir round_rt [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_tse.json --outdir round_tse --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_q3.json --outdir round_q3 --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_ut.json --outdir round_ut --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_d3.json --outdir round_d3 --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL fifostep.py fetch cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json traces
+   CALL fifostep.py unstage 5ed2fc64 cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL local_glides.py
+   CALL box_state.py --glide d2c099dc --icd aa5b20e2
+   CALL deployhold.py release 192.168.1.124
+   CALL fifostep.py check cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json traces
+   CALL fifostep.py loads round_rt cells_rt.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_tse cells_tse.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_q3 cells_q3.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_ut cells_ut.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_d3 cells_d3.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py sim cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json traces
+   out: RESULT: every round ran, the box is put back, every trace is this build's and every model ran
+   check: the put-back finished: 2 (want 3) !!! WRONG
+   check: the box put back once: 1 (want 1) ok
+   check: the host checks ran: 2 (want 2) ok
+   check: the signal was reported and ignored: 0 (want 1) !!! WRONG
+== clear_fails_term_in_trap: rc 1 (want 1) ok
+   CALL guard.py fifostep.py files cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL box_state.py
+   CALL local_glides.py
+   CALL deployhold.py hold 192.168.1.124 150 h5 Glide 094l FIFOSTAT traces run_fifostat.sh)
+   CALL fifostep.py clear cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json --save prev
+   CALL fifostep.py unstage 5ed2fc64 cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL local_glides.py
+   CALL box_state.py --glide d2c099dc --icd aa5b20e2
+   CALL deployhold.py release 192.168.1.124
+   out: !!! the box's old files could not be cleared - not run
+   out: == the step is ending before its end path (14:22:56): putting the box back
+   out: !!! the step did NOT finish: read cleanup_after.txt, local_glides_after.txt and box_state_after.txt
+   check: the trap's put-back finished: 2 (want 3) !!! WRONG
+   check: the box put back once: 1 (want 1) ok
+   check: the signal was reported and ignored: 0 (want 1) !!! WRONG
+== clear_fails: rc 1 (want 1) ok
+   CALL guard.py fifostep.py files cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL box_state.py
+   CALL local_glides.py
+   CALL deployhold.py hold 192.168.1.124 150 h5 Glide 094l FIFOSTAT traces run_fifostat.sh)
+   CALL fifostep.py clear cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json --save prev
+   CALL fifostep.py unstage 5ed2fc64 cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local
+   CALL local_glides.py
+   CALL box_state.py --glide d2c099dc --icd aa5b20e2
+   CALL deployhold.py release 192.168.1.124
+   out: !!! the box's old files could not be cleared - not run
+   out: == the step is ending before its end path (14:22:56): putting the box back
+   out: !!! the step did NOT finish: read cleanup_after.txt, local_glides_after.txt and box_state_after.txt
+   check: no round: 0 (want 0) ok
+   check: nothing fetched (no round started): 0 (want 0) ok
+   check: the trap still closes, unstages and restores: 2 (want 3) !!! WRONG
+   check: released once: 1 (want 1) ok
+== fetch_fails: rc 1 (want 1) ok
+   CALL guard.py fifostep.py files cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL box_state.py
+   CALL local_glides.py
+   CALL deployhold.py hold 192.168.1.124 150 h5 Glide 094l FIFOSTAT traces run_fifostat.sh)
+   CALL fifostep.py clear cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json --save prev
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_rt.json --outdir round_rt [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_tse.json --outdir round_tse --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_q3.json --outdir round_q3 --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_ut.json --outdir round_ut --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_d3.json --outdir round_d3 --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL fifostep.py fetch cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json traces
+   CALL fifostep.py unstage 5ed2fc64 cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local
+   CALL local_glides.py
+   CALL box_state.py --glide d2c099dc --icd aa5b20e2
+   CALL deployhold.py release 192.168.1.124
+   CALL fifostep.py check cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json traces
+   CALL fifostep.py loads round_rt cells_rt.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_tse cells_tse.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_q3 cells_q3.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_ut cells_ut.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_d3 cells_d3.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py sim cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json traces
+   out: !!! fetch rc=1: a trace or log is missing, LEFT on the box, or a fifostat.err was found (see above)
+   out: RESULT: !!! FAILED: cleanup
+   check: the rest of the cleanup still runs: 3 (want 3) ok
+== close_fails: rc 0 (want 1) !!! WRONG
+   CALL guard.py fifostep.py files cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL box_state.py
+   CALL local_glides.py
+   CALL deployhold.py hold 192.168.1.124 150 h5 Glide 094l FIFOSTAT traces run_fifostat.sh)
+   CALL fifostep.py clear cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json --save prev
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_rt.json --outdir round_rt [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_tse.json --outdir round_tse --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_q3.json --outdir round_q3 --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_ut.json --outdir round_ut --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots --cell-timeout 2400 --cells-file cells_d3.json --outdir round_d3 --no-reboot [GLIDE=glide3x_h5_094l_fifostat_c_5ed2fc64.dll ICD=opengl32_retail_v0.1.100.dll]
+   CALL fifostep.py fetch cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json traces
+   CALL fifostep.py unstage 5ed2fc64 cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json
+   CALL restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local
+   CALL local_glides.py
+   CALL box_state.py --glide d2c099dc --icd aa5b20e2
+   CALL deployhold.py release 192.168.1.124
+   CALL fifostep.py check cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json traces
+   CALL fifostep.py loads round_rt cells_rt.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_tse cells_tse.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_q3 cells_q3.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_ut cells_ut.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py loads round_d3 cells_d3.json --md5 5ed2fc64 --g2on3 traces
+   CALL fifostep.py sim cells_rt.json cells_tse.json cells_q3.json cells_ut.json cells_d3.json traces
+   out: RESULT: every round ran, the box is put back, every trace is this build's and every model ran
+   check: the rest of the cleanup still runs: 4 (want 4) ok
+   check: the result names the cleanup: 0 (want 1) !!! WRONG
+FLOW: !!! SOME SCENARIOS WRONG

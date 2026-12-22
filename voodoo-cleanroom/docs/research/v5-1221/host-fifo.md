@@ -104,8 +104,10 @@ Code/H5` (proprietary: read for guidance, paraphrased only), `SPEC` = `H5/DOCS/a
     emit (3.8 %) plus transform and clip test (3.7 %), about 0.73 ms a frame. That bounds the gain
     near 0.7 ms (9.74 to about 9.0 ms, 102 to 110 fps); expect about half.
   - **(b) A software "bus master":** build packets in cached RAM, and from every GL or Glide entry
-    trickle at most 256-512 bytes into the FIFO. Drain fully at sync points: swap, grFinish, LFB
-    access and texture download. This could also hide the transfer under the game's own 3.6 ms. The
+    trickle at most 256-512 bytes into the FIFO. Drain fully at sync points: swap, grFinish and LFB
+    access. (Corrected 2026-12-22: a texture download is not one. In our Glide it travels as
+    packet-5 FIFO packets, `gtexdl.c`/`xtexdl_def.c`, so it needs no drain; the full list is
+    `../v5-1222/shadow-fifo.md` sections 4 and 4.3.) This could also hide the transfer under the game's own 3.6 ms. The
     gain is bounded by the store-stall share (up to 2.7 ms), minus one more read of about 0.6 MB a
     frame. It is more invasive and adds latency.
 - **Keep uncached reads out of the hot path.** Each one closes the open write-combining line, and the

@@ -1,0 +1,45 @@
+KILLED no EXIT trap: check: the round was stopped with ONE SIGINT: 0 (want 1) !!! WRONG
+KILLED RAN set after the round (a killed round's trace not fetched): check: fetch names the rounds that ran: 0 (want 1) !!! WRONG
+KILLED rounds go on after a failed one: check: rounds after q3 not run: 2 (want 0) !!! WRONG
+KILLED every round reboots: check: box steps in order: !!! WRONG at /cells_tse.json.*--no-reboot/
+KILLED no round reboots: check: the first round reboots (no --no-reboot): 1 (want 0) !!! WRONG
+KILLED 0104 stages 0.1.100: check: every round stages the 0.1.104 ICD: 0 (want 5) !!! WRONG
+KILLED an unknown box state runs anyway: check: no hold taken: 2 (want 0) !!! WRONG
+KILLED a failed clear runs anyway: == clear_fails_term_in_trap: rc 0 (want 1) !!! WRONG
+KILLED cleanup stops at a failed fetch: == fetch_fails: rc 0 (want 1) !!! WRONG
+KILLED a failed round still exits 0: == q3_fails: rc 0 (want 1) !!! WRONG
+KILLED a failed cleanup still exits 0: == fetch_fails: rc 0 (want 1) !!! WRONG
+KILLED released twice: check: released once: 2 (want 1) !!! WRONG
+KILLED the hold never released by the trap: check: the round ENDED before any of the box was put back, in order: !!! WRONG at /deployhold.py release/
+KILLED restore before unstage: check: box steps in order: !!! WRONG at /restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local/
+KILLED no close in the put-back: check: box steps in order: !!! WRONG at /fifostep.py close cells_rt.json/
+KILLED close after fetch: check: box steps in order: !!! WRONG at /fifostep.py fetch/
+KILLED a failed close is not a failure: == close_fails: rc 0 (want 1) !!! WRONG
+KILLED the trap does not stop the running step: check: the round was stopped with ONE SIGINT: 0 (want 1) !!! WRONG
+KILLED the round in the foreground again (the reviewed shape): check: the round was stopped with ONE SIGINT: 0 (want 1) !!! WRONG
+KILLED no session of its own (no setsid): check: the round was stopped with ONE SIGINT: 0 (want 1) !!! WRONG
+KILLED SIGINT left ignored in the step (no --default-signal): check: the round was stopped with ONE SIGINT: 0 (want 1) !!! WRONG
+KILLED SIGTERM first, no SIGINT: check: the round was stopped with ONE SIGINT: 0 (want 1) !!! WRONG
+KILLED no second SIGINT: check: SIGINT, SIGINT, SIGTERM, in that order: !!! WRONG at /ROUND got INT/
+KILLED no SIGTERM: check: SIGINT, SIGINT, SIGTERM, in that order: !!! WRONG at /ROUND got TERM/
+KILLED a step that outlives SIGTERM is not marked stuck: check: nothing put back beside a round still running: 5 (want 0) !!! WRONG
+KILLED the box put back beside a stuck step: check: nothing put back beside a round still running: 5 (want 0) !!! WRONG
+KILLED no $! fallback (a signal before CHILD=$! stops nothing): check: the round was stopped with ONE SIGINT: 0 (want 1) !!! WRONG
+KILLED no wait for the step to lead its group: check: the round was stopped with ONE SIGINT: 0 (want 1) !!! WRONG
+KILLED run_step returns at the first interrupted wait: == term_during_putback: rc 1 (want 0) !!! WRONG
+KILLED SIGINT/TERM/HUP not trapped: check: the step said which signal stopped it: 0 (want 1) !!! WRONG
+KILLED SIGUSR1 not trapped: check: SIGUSR1 is trapped, not fatal to bash: 0 (want 1) !!! WRONG
+KILLED signals not quiet in the end path's put-back: == term_during_putback: rc 143 (want 0) !!! WRONG
+KILLED signals not quiet in the trap's put-back: == clear_fails_term_in_trap: rc 143 (want 1) !!! WRONG
+KILLED CLEANED set before the put-back (the reviewed order): check: the trap put the box back after the cut-off put-back, in order: !!! WRONG at /fifostep.py close/
+KILLED SIGQUIT not trapped: == tse_quit: rc 1 (want 131) !!! WRONG
+KILLED SIGPIPE not trapped: check: SIGPIPE is trapped: 0 (want 1) !!! WRONG
+KILLED SIGXCPU not trapped: check: SIGXCPU is trapped: 0 (want 1) !!! WRONG
+KILLED SIGXFSZ not trapped: check: SIGXFSZ is trapped: 0 (want 1) !!! WRONG
+KILLED SIGVTALRM not trapped: check: SIGVTALRM is trapped: 0 (want 1) !!! WRONG
+KILLED SIGPROF not trapped: check: SIGPROF is trapped: 0 (want 1) !!! WRONG
+KILLED QUIT, XCPU, VTALRM and PROF not quiet in the put-back (the old list): == putback_more_signals: rc 131 (want 0) !!! WRONG
+KILLED PIPE and XFSZ keep their stopping traps in the put-back: == log_reader_gone: rc 139 (want 141) !!! WRONG
+KILLED PIPE and XFSZ reported in the put-back, not ignored: == log_reader_gone: rc 139 (want 141) !!! WRONG
+UNMUTATED: rc 0 ['FLOW: every scenario took the expected path']
+ALL MUTANTS KILLED

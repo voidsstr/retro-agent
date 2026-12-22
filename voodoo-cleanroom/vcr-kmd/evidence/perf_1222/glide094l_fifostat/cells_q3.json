@@ -1,0 +1,5 @@
+[
+ ["q3_warm", "quake3:allours", "1024x768", 16, ["--cvar", "r_ext_compressed_textures=0"]],
+ ["q3_fs", "quake3:allours", "1024x768", 16, ["--cvar", "r_ext_compressed_textures=0", "--env", "FX_GLIDE_FIFOSTAT=C:\\RETRO_AGENT\\cr\\fifostat_q3_fs.bin", "--env", "FX_GLIDE_FIFOSTAT_FRAMES=500,100", "--env", "FX_GLIDE_FIFOSTAT_MAX=1048576", "--env", "FX_GLIDE_FIFOSTAT_EVCAP=8192"]],
+ ["q3_t", "quake3:allours", "1024x768", 16, ["--cvar", "r_ext_compressed_textures=0"]]
+]

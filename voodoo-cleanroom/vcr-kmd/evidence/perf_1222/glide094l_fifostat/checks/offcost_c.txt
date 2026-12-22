@@ -1,0 +1,175 @@
+trace globals in the candidate: GC __grFifoStatGC 0x643fc6a4, MR __grFifoStatMr 0x643fc6a0, ON __grFifoStatOn 0x643fc6a8
+functions: base 596, candidate 620; only in the base: none
+only in the candidate (24): ___udivmoddi4, __grFifoStatClose, __grFifoStatDetach, __grFifoStatEnd, __grFifoStatEnd.part.0, __grFifoStatEvBegin, __grFifoStatEvEnd, __grFifoStatOpen, __grFifoStatRoomWait, __grFifoStatStart, __grFifoStatSwapEnd, __grFifoStatWrap, _fsgApi.part.0, _fsgCalibrate, _fsgFail, _fsgPause.isra.0, _fsgPut, _fsgWriteFile, _h5fs_close, _h5fs_env_u32.part.0, _h5fs_ev_end, _h5fs_frame_begin, _h5fs_put.part.0, _h5fs_serialize.constprop.0
+changed (95), instructions base -> candidate, ON tests, MR refs:
+  _DllMain@12: 50 -> 64  ON tests 0  MR 0
+  __FifoFlush: 11 -> 18  ON tests 0  MR 0
+  ___mingw_fprintf: 37 -> 53  ON tests 0  MR 0
+  __grAADrawLineStrip@16: 2617 -> 2715  ON tests 7  MR 0
+  __grAADrawPoints@12: 744 -> 799  ON tests 4  MR 0
+  __grAAOffsetValue: 167 -> 192  ON tests 2  MR 0
+  __grBufferClear2D: 397 -> 543  ON tests 12  MR 0
+  __grChipMask: 100 -> 119  ON tests 2  MR 0
+  __grCommandTransportMakeRoom@12: 399 -> 452  ON tests 2  MR 2
+  __grDisableSliCtrl: 101 -> 127  ON tests 2  MR 0
+  __grDrawLineStrip@16: 1652 -> 1696  ON tests 4  MR 0
+  __grDrawPoints@12: 535 -> 584  ON tests 4  MR 0
+  __grDrawTriangleList@16: 216 -> 238  ON tests 2  MR 0
+  __grDrawTriangles_Default@12: 434 -> 481  ON tests 4  MR 0
+  __grDrawVertexList@20: 445 -> 502  ON tests 4  MR 0
+  __grEnableSliCtrl: 216 -> 237  ON tests 2  MR 0
+  __grFlushCommonStateRegs: 209 -> 276  ON tests 6  MR 0
+  __grHwFifoPtrSlave: 35 -> 33  ON tests 0  MR 0
+  __grLfbLock: 837 -> 920  ON tests 9  MR 0
+  __grLfbUnlock: 323 -> 423  ON tests 10  MR 0
+  __grRenderBuffer: 140 -> 190  ON tests 4  MR 0
+  __grRenderMode: 120 -> 145  ON tests 2  MR 0
+  __grSet32: 52 -> 79  ON tests 2  MR 0
+  __grSstIsBusy@0: 97 -> 142  ON tests 3  MR 0
+  __grSstOrigin: 112 -> 133  ON tests 2  MR 0
+  __grSstResetPerfStats@0: 58 -> 73  ON tests 1  MR 0
+  __grSstStatus@0: 46 -> 78  ON tests 1  MR 0
+  __grTex2ppc: 246 -> 342  ON tests 11  MR 0
+  __grTexDownloadMipMapLevelPartialTiled: 756 -> 933  ON tests 22  MR 0
+  __grTexDownloadNccTable@20: 187 -> 229  ON tests 3  MR 0
+  __grTexDownloadNccTableExt@20: 187 -> 229  ON tests 3  MR 0
+  __grTexDownloadPalette@20: 768 -> 908  ON tests 13  MR 0
+  __grTexDownloadPaletteExt@20: 768 -> 908  ON tests 13  MR 0
+  __grTexDownload_Default_16_1@24: 114 -> 148  ON tests 4  MR 0
+  __grTexDownload_Default_16_2@24: 57 -> 75  ON tests 2  MR 0
+  __grTexDownload_Default_16_WideS@24: 96 -> 108  ON tests 2  MR 0
+  __grTexDownload_Default_32_1@24: 59 -> 75  ON tests 2  MR 0
+  __grTexDownload_Default_32_WideS@24: 97 -> 112  ON tests 2  MR 0
+  __grTexDownload_Default_4_4@24: 61 -> 79  ON tests 2  MR 0
+  __grTexDownload_Default_4_8@24: 60 -> 78  ON tests 2  MR 0
+  __grTexDownload_Default_4_WideS@24: 84 -> 99  ON tests 2  MR 0
+  __grTexDownload_Default_8_1@24: 235 -> 287  ON tests 6  MR 0
+  __grTexDownload_Default_8_2@24: 114 -> 148  ON tests 4  MR 0
+  __grTexDownload_Default_8_4@24: 85 -> 100  ON tests 2  MR 0
+  __grTexDownload_Default_8_WideS@24: 96 -> 108  ON tests 2  MR 0
+  __grTriFill: 913 -> 1252  ON tests 32  MR 0
+  __grValidateClipState: 92 -> 118  ON tests 2  MR 0
+  __grValidateState: 1306 -> 1623  ON tests 29  MR 0
+  __grValidateTMUState: 944 -> 1230  ON tests 25  MR 0
+  _aaDrawArrayEdgeSense: 377 -> 413  ON tests 2  MR 0
+  _aaVpDrawArrayEdgeSense: 842 -> 872  ON tests 2  MR 0
+  _assertDefaultState: 582 -> 598  ON tests 2  MR 0
+  _g3LodBiasPerChip: 149 -> 174  ON tests 2  MR 0
+  _grAADrawTriangle@24: 259 -> 294  ON tests 3  MR 0
+  _grAuxBuffer@4: 101 -> 118  ON tests 2  MR 0
+  _grBufferClear@12: 1147 -> 1479  ON tests 32  MR 0
+  _grBufferClearExt@16: 1420 -> 1809  ON tests 35  MR 0
+  _grBufferSwap@4: 567 -> 755  ON tests 18  MR 0
+  _grCheckForRoom@4: 46 -> 56  ON tests 1  MR 0
+  _grFinish@0: 63 -> 90  ON tests 1  MR 0
+  _grFlush@0: 84 -> 141  ON tests 3  MR 0
+  _grFogTable@4: 127 -> 144  ON tests 2  MR 0
+  _grGet@12: 616 -> 645  ON tests 1  MR 0
+  _grGlideSetState@4: 347 -> 442  ON tests 8  MR 0
+  _grLfbLock@24: 132 -> 166  ON tests 1  MR 0
+  _grLfbReadRegion@28: 22 -> 79  ON tests 1  MR 0
+  _grLfbUnlock@8: 89 -> 120  ON tests 1  MR 0
+  _grLfbWriteRegion@36: 52 -> 110  ON tests 1  MR 0
+  _grRenderBuffer@4: 249 -> 269  ON tests 2  MR 0
+  _grReset@4: 117 -> 138  ON tests 2  MR 0
+  _grSstWinClose@4: 133 -> 137  ON tests 0  MR 0
+  _grSstWinOpenExt@32: 1863 -> 1950  ON tests 8  MR 0
+  _grSurfaceSetAuxSurface@4: 125 -> 145  ON tests 2  MR 0
+  _grSurfaceSetRenderingSurface@8: 131 -> 151  ON tests 2  MR 0
+  _grTBufferWriteMaskExt@4: 371 -> 457  ON tests 6  MR 0
+  _grTexChromaMode@8: 136 -> 158  ON tests 2  MR 0
+  _grTexChromaRange@16: 159 -> 176  ON tests 2  MR 0
+  _grTexClampMode@12: 173 -> 195  ON tests 2  MR 0
+  _grTexDownloadMipMap@16: 204 -> 259  ON tests 4  MR 0
+  _grTexDownloadMipMapLevelPartial@40: 363 -> 401  ON tests 4  MR 0
+  _grTexDownloadMipMapLevelPartialRowExt@44: 449 -> 484  ON tests 4  MR 0
+  _grTexFilterMode@12: 141 -> 163  ON tests 2  MR 0
+  _grTexLodBiasValue@8: 163 -> 187  ON tests 2  MR 0
+  _grTexMipMapMode@12: 245 -> 269  ON tests 2  MR 0
+  _grTexMultibase@8: 144 -> 178  ON tests 2  MR 0
+  _grTexMultibaseAddress@20: 189 -> 214  ON tests 2  MR 0
+  _grTexNCCTable@4: 137 -> 177  ON tests 3  MR 0
+  _grTexSource@16: 444 -> 497  ON tests 4  MR 0
+  _internal_trisetup.isra.0: 224 -> 239  ON tests 2  MR 0
+  _osdClip1.isra.0: 60 -> 85  ON tests 3  MR 0
+  _osdColor.isra.0: 60 -> 85  ON tests 3  MR 0
+  _osdExtra.isra.0: 149 -> 244  ON tests 9  MR 0
+  _osdFans: 99 -> 122  ON tests 2  MR 0
+  _osdMain.isra.0: 66 -> 97  ON tests 3  MR 0
+  _osdNop.isra.0: 36 -> 59  ON tests 2  MR 0
+total ON tests in shared functions 475, in the trace's own functions 4; writes of ON (only fifostat.c may write it): _fsgPause.isra.0 1, __grFifoStatOpen 1
+changed functions with no ON test and no MR reference (layout or register changes only): 5
+
+=== __grDrawTriangleList@16: 216 -> 238 instructions, ON tests 2
+  @@ base 22-24 cand 22-24 (replace)
+  - mov    0xb90(%edi),%eax
+  - test   %eax,%eax
+  + mov    0xb90(%edi),%ebp
+  + test   %ebp,%ebp
+  @@ base 48-49 cand 48-49 (replace)
+  - mov    0x28(%esp),%eax
+  + mov    0x28(%esp),%esi
+  @@ base 50-51 cand 50-51 (replace)
+  - test   %eax,%eax
+  + test   %esi,%esi
+  @@ base 54-56 cand 54-56 (replace)
+  - mov    0x2c(%esp),%esi
+  - test   %esi,%esi
+  + mov    0x2c(%esp),%ecx
+  + test   %ecx,%ecx
+  @@ base 126-127 cand 126-127 (replace)
+  - mov    0x9554(%edi),%edx
+  + mov    0x9554(%edi),%eax
+  @@ base 128-129 cand 128-129 (replace)
+  - sub    %edx,%esi
+  + sub    %eax,%esi
+  @@ base 130-132 cand 130-135 (replace)
+  - cmp    ADDR,%esi
+  - jl     ADDR <>
+  + cmp    %esi,ADDR
+  + jg     ADDR <>
+  + mov    ON,%eax
+  + test   %eax,%eax
+  + jne    ADDR <>
+  @@ base 134-136 cand 137-139 (replace)
+  - mov    0x96e0(%edi),%eax
+  - test   %eax,%eax
+  + mov    0x96e0(%edi),%ebx
+  + test   %ebx,%ebx
+  @@ base 145-145 cand 148-166 (insert)
+  + mov    %esi,0x4(%esp)
+  + mov    $0x17e,%eax
+  + mov    %eax,0xc(%esp)
+  + mov    $ADDR,%eax
+  + mov    %eax,0x8(%esp)
+  + mov    %edi,(%esp)
+  + call   ADDR <>
+  + nop
+  + mov    0x96e0(%edi),%edx
+  + test   %edx,%edx
+  + jne    ADDR <>
+  + mov    ON,%eax
+  + test   %eax,%eax
+  + je     ADDR <>
+  + mov    %edi,(%esp)
+  + call   ADDR <>
+  + jmp    ADDR <>
+  + lea    0x0(%esi),%esi
+  @@ base 146-150 cand 167-171 (replace)
+  - mov    $0x17e,%ecx
+  - mov    $ADDR,%ebx
+  - mov    %ecx,0x8(%esp)
+  - mov    %ebx,0x4(%esp)
+  + mov    $0x17e,%eax
+  + mov    $ADDR,%edx
+  + mov    %eax,0x8(%esp)
+  + mov    %edx,0x4(%esp)
+  @@ base 153-154 cand 174-175 (replace)
+  - nop
+  + mov    0xe0c(%edi),%ecx
+  @@ base 168-168 cand 189-190 (insert)
+  + lea    %cs:0x0(%esi,%eiz,1),%esi
+
+=== _grDrawTriangle@12: 33 -> 33 instructions, ON tests 0
+
+=== _grCullMode@4: 33 -> 33 instructions, ON tests 0
