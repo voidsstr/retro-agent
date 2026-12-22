@@ -1,0 +1,69 @@
+[16:48:39] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 32 timed cell(s), shots none
+[16:48:39]   the box is already held by deployhold.py (voidsstr) until 2026-12-21 20:48:39 (not this round's hold)
+[16:48:40]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[16:49:24]   [1/32] q3_16_warm     quake3:retrogl  1024x768x16  155.8 fps
+[16:49:59]   [2/32] q3_16_on1      quake3:retrogl  1024x768x16  156.4 fps
+[16:50:34]   [3/32] q3_16_off1     quake3:retrogl  1024x768x16  152.2 fps
+[16:51:09]   [4/32] q3_16_on2      quake3:retrogl  1024x768x16  156.7 fps
+[16:51:44]   [5/32] q3_16_off2     quake3:retrogl  1024x768x16  152.2 fps
+[16:52:19]   [6/32] q3_16_on3      quake3:retrogl  1024x768x16  156.6 fps
+[16:52:54]   [7/32] q3_16_off3     quake3:retrogl  1024x768x16  152.3 fps
+[16:53:29]   [8/32] q3_32_warm     quake3:retrogl  1024x768x32  121.9 fps
+[16:54:05]   [9/32] q3_32_on1      quake3:retrogl  1024x768x32  122.3 fps
+[16:54:52]   [10/32] q3_32_off1     quake3:retrogl  1024x768x32  121.9 fps
+[16:55:27]   [11/32] q3_32_on2      quake3:retrogl  1024x768x32  122.3 fps
+[16:56:02]   [12/32] q3_32_off2     quake3:retrogl  1024x768x32  121.8 fps
+[16:56:53]   [13/32] rt16_warm      rtcw:retrogl    1024x768x16  98.0 fps
+[16:57:45]   [14/32] rt16_on1       rtcw:retrogl    1024x768x16  86.4 fps
+[16:58:32]   [15/32] rt16_off1      rtcw:retrogl    1024x768x16  99.2 fps
+[16:59:16]   [16/32] rt16_on2       rtcw:retrogl    1024x768x16  100.0 fps
+[17:00:02]   [17/32] rt16_off2      rtcw:retrogl    1024x768x16  97.1 fps
+[17:00:48]   [18/32] rt16_on3       rtcw:retrogl    1024x768x16  103.6 fps
+[17:01:33]   [19/32] rt16_off3      rtcw:retrogl    1024x768x16  97.9 fps
+[17:02:20]   [20/32] rt640_warm     rtcw:retrogl    640x480x16  107.9 fps
+[17:03:06]   [21/32] rt640_on1      rtcw:retrogl    640x480x16  102.7 fps
+[17:03:51]   [22/32] rt640_off1     rtcw:retrogl    640x480x16  103.5 fps
+[17:04:37]   [23/32] rt640_on2      rtcw:retrogl    640x480x16  104.9 fps
+[17:05:23]   [24/32] rt640_off2     rtcw:retrogl    640x480x16  104.0 fps
+[17:06:00]   [25/32] q2_warm        quake2:retrogl  1024x768x16  168.9 fps
+[17:06:28]   [26/32] q2_on1         quake2:retrogl  1024x768x16  173.4 fps
+[17:06:57]   [27/32] q2_off1        quake2:retrogl  1024x768x16  173.7 fps
+[17:11:51]   [28/32] d3_warm        doom3:retrogl   640x480x32  11.9 fps
+[17:16:41]   [29/32] d3_on1         doom3:retrogl   640x480x32  11.9 fps
+[17:21:31]   [30/32] d3_off1        doom3:retrogl   640x480x32  11.9 fps
+[17:26:08]   [31/32] d3_on2         doom3:retrogl   640x480x32  11.9 fps
+[17:30:48]   [32/32] d3_off2        doom3:retrogl   640x480x32  11.9 fps
+[17:30:52]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1464092 bytes
+[17:30:52] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0104/round_main/round.json
+[17:30:52]   q3_16_warm     1024x768x16  155.8
+[17:30:52]   q3_16_on1      1024x768x16  156.4
+[17:30:52]   q3_16_off1     1024x768x16  152.2
+[17:30:52]   q3_16_on2      1024x768x16  156.7
+[17:30:52]   q3_16_off2     1024x768x16  152.2
+[17:30:52]   q3_16_on3      1024x768x16  156.6
+[17:30:52]   q3_16_off3     1024x768x16  152.3
+[17:30:52]   q3_32_warm     1024x768x32  121.9
+[17:30:52]   q3_32_on1      1024x768x32  122.3
+[17:30:52]   q3_32_off1     1024x768x32  121.9
+[17:30:52]   q3_32_on2      1024x768x32  122.3
+[17:30:52]   q3_32_off2     1024x768x32  121.8
+[17:30:52]   rt16_warm      1024x768x16  98.0
+[17:30:52]   rt16_on1       1024x768x16  86.4
+[17:30:52]   rt16_off1      1024x768x16  99.2
+[17:30:52]   rt16_on2       1024x768x16  100.0
+[17:30:52]   rt16_off2      1024x768x16  97.1
+[17:30:52]   rt16_on3       1024x768x16  103.6
+[17:30:52]   rt16_off3      1024x768x16  97.9
+[17:30:52]   rt640_warm     640x480x16  107.9
+[17:30:52]   rt640_on1      640x480x16  102.7
+[17:30:52]   rt640_off1     640x480x16  103.5
+[17:30:52]   rt640_on2      640x480x16  104.9
+[17:30:52]   rt640_off2     640x480x16  104.0
+[17:30:52]   q2_warm        1024x768x16  168.9
+[17:30:52]   q2_on1         1024x768x16  173.4
+[17:30:52]   q2_off1        1024x768x16  173.7
+[17:30:52]   d3_warm        640x480x32  11.9
+[17:30:52]   d3_on1         640x480x32  11.9
+[17:30:52]   d3_off1        640x480x32  11.9
+[17:30:52]   d3_on2         640x480x32  11.9
+[17:30:52]   d3_off2        640x480x32  11.9

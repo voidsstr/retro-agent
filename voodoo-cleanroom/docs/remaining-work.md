@@ -18,7 +18,7 @@ How this list was made:
   - the first `.243` profiles exist.
 - The H1 guard test now tells TLSFAST's gated TEB reads from the H1 bug (`9ee8e7c0`).
 - 094h is superseded by **094i** = 094h + TRILIST (fork `retro3dfx-094i` `2b5366c`). Its gate
-  is running.
+  passed both its gates (below).
 - The Win9x Quake II launcher fix reached `.243`: GAMESYNC on 12-21, `failed_files` 0, both
   launchers equal to the library.
 - The "Quake II is 10 % slower than 12-05" question is answered: it is the sound
@@ -30,7 +30,10 @@ How this list was made:
   - DOOM 3 +1.7 %;
   - nothing slower.
 
-  Its AA gate is queued.
+  Its AA gate passed too: equal in both arms at 2x, 4x and 8x (AA is fill-bound).
+- **ICD 0.1.104 passed its gate** (`vcr-kmd/evidence/perf_1221/icd0104/README.md`):
+  `RETROGL_UBCOLOR` on against off on the same DLL, Quake III 1024x768x16 +2.8 %, TSE +1.8 %,
+  the rest equal; 32-bit frames identical.
 - **`.243`'s missing 64 MB of cache, found and fixed.** The 430HX caches only the first 64 MB
   of the 128 (`CC[ECE]=0`), and Windows 98 hands out the uncached top first.
   `MaxPhysPage=4000` is kept on the box:
@@ -48,7 +51,6 @@ How this list was made:
 
 | what | where | evidence |
 |---|---|---|
-| ICD 0.1.104 gate (finishing), then 094i's AA gate (cfg 7/6/8) | `.124` | `vcr-kmd/evidence/perf_1221/chain_1221.sh` |
 | then the steps in `QUEUE.txt`, each with its own clean boot: the cfg 7 overlay-filter / LOD-dither round, the SLI band-height round (`sliband`, never measured before), the three code candidates once reviewed, the DOOM 3 stack profile, the 0.1.105 texround gate | `.124` | `vcr-kmd/evidence/perf_1221/queue_main_1221b.sh` |
 | three V5 code candidates: Glide copy plan, DOT3 palette in SSE, exact strips | host | workflow `wsd8j1j8t` |
 | the plan for our own Voodoo 2 MiniGL (Quake II first) | host | workflow `wf2akmwib` -> `docs/v2-minigl-plan.md` |
@@ -58,7 +60,11 @@ How this list was made:
 
 These are decisions, or verdicts that need someone looking at the CRT:
 
-1. **Make 094i system32's Glide on `.124`** once its gate passes. The rollback is `d2c099dc`.
+1. **Make ICD 0.1.104 and Glide 094i `.124`'s system drivers.** Both passed their gates on
+   12-21 (0.1.104: Quake III 16-bit +2.8 %, TSE +1.8 %; 094i: TSE +6.3 %, RtCW +5.7 %, equal
+   at 2x/4x/8x AA). The step is built and tested (`vcr-kmd/evidence/perf_1221/deploy0104/`): it
+   stages both, runs a smoke round and rolls both back by itself if any title reads low. It
+   runs when its folder gets a `READY` file. The rollback is 0.1.100 `aa5b20e2` + 0.94g `d2c099dc`.
 2. **AmigaMerlin removal, step 3**: retiring `3dfxOGL.dll` ends the "AmigaMerlin + Wicked3D"
    RtCW comparison lane.
 3. **AmigaMerlin removal, step 5**: the display driver, the miniport and the `3dfxvs` service

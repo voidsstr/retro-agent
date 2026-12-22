@@ -1,0 +1,53 @@
+chain start 15:46:35
+no-AA gate ended 16:48:37
+    ubcolor: RETROGL_UBCOLOR=0 (fxubcol.h) - every colour array is converted to floats and packed back
+block 6: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe' (pid=151
+    host process : C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=0 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as a list
+    ubcolor: RETROGL_UBCOLOR=1 (fxubcol.h) - a GL_UNSIGNED_BYTE colour array goes into the vertex as its own bytes when only the emit reads it (floats made otherwise)
+block 7: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe' (pid=103
+    host process : C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=0 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as a list
+    ubcolor: RETROGL_UBCOLOR=0 (fxubcol.h) - every colour array is converted to floats and packed back
+system ICD before: c8a1f86d84f149cb9de5e269db243ae5
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: c8a1f86d84f149cb9de5e269db243ae5 -> aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake2Complete\retrogl.dll: c8a1f86d84f149cb9de5e269db243ae5 -> aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+done 18:07:14
+released
+[19:41:37]   [15/15] q2_b2          quake2:allours  1024x768x32  20.3 fps
+system ICD before: aa5b20e20f4d8e4e973c2073b158aa31
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+done 19:41:41
+released
+chain done 19:41:41

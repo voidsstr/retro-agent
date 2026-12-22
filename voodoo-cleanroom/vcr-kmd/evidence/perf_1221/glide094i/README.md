@@ -1,10 +1,10 @@
 # h5 Glide 094i on the V5 6000: the no-AA release gate (clean-room lane, 2026-12-21)
 
-**Result: 094i passes without AA.** Serious Sam TSE gains 6.3 %, consistently in all three pairs.
-RtCW at 16 bpp gains 5.7 %. Quake III 16-bit gains 1.1 % and DOOM 3 1.7 %. No title is slower.
-The AA gate (cfg 7, 6 and 8, `run_gate_aa.sh`) is queued behind ICD 0.1.104's gate in
-`../chain_1221.sh`. `.124`'s system32 Glide stays 0.94g C (`d2c099dc`) until both gates have
-passed and the deploy is decided.
+**Result: 094i passes both gates.** Without AA, Serious Sam TSE gains 6.3 %, consistently in all
+three pairs. RtCW at 16 bpp gains 5.7 %. Quake III 16-bit gains 1.1 % and DOOM 3 1.7 %. No title is
+slower. With AA (2x, 4x, 8x; below) every title reads the same in both arms: AA is fill-bound, and
+094i's changes are on the CPU side. `.124`'s system32 Glide stays 0.94g C (`d2c099dc`) until the
+deploy (`../deploy0104/`) is run; making it system32's Glide is the user's call.
 
 ## The candidate
 
@@ -14,7 +14,7 @@ passed and the deploy is decided.
 | fork | `voidsstr/retro3dfx-glide` branch `retro3dfx-094i`, `2b5366c` (merge of `retro3dfx-094g-trilist` into 094h = 0.94g + TLSFAST + ENV-ONCE) |
 | C build | `glide3x_h5_094i_c_877684c2.dll` (the one gated here) |
 | asm build | `glide3x_h5_094i_x86_12dc3edb.dll` (not gated) |
-| DLLs | candidates, not committed |
+| DLLs | the C build is committed here (`deploy0104`'s candidate); the asm build is not |
 
 ## The run
 
@@ -54,3 +54,30 @@ passed and the deploy is decided.
 - **Deus Ex** has one high B run. The other pair is equal.
 - **Quake III 32 bpp, Quake II and the UE1 titles** are bound by the card, or by the game, at
   these modes, and do not move.
+
+## The AA gate (2026-12-21 18:10-19:42)
+
+`run_gate_aa.sh`: one clean `safe-reboot.py` boot per setting through `v56k_aa_round.py`
+(`Diag\SliAA` armed and read back for that round only, disarmed with cfg 5 afterwards; the ring is
+in `round_aa*/ring_cfg*.txt`). A = system32's 0.94g (`d2c099dc`), B = 094i (`877684c2`) beside the
+exe, a warm-up then a1 b1 a2 b2 per title. Cells: `cells_094i_aa_cfg{7,6,8}.json`, logs
+`round_aa{7,6,8}.log` and `round_aa*/`. **Every A cell's log names `glide3x.dll md5 d2c099dc` and
+every B cell's `877684c2`.** After the last round the box was as found (`run_gate_aa.log`: no
+game-local Glide, ICD `aa5b20e2` in system32 and both game folders).
+
+| setting | title | mode | A (0.94g) | B (094i) |
+|---|---|---|---|---|
+| cfg 7 (4x) | Quake III, demo four | 1024x768x32 | 32.8 / 32.8 | 32.9 / 32.9 |
+| cfg 7 (4x) | UT99 (436, Glide) | 1024x768x16 | 43.1 / 43.0 | 43.1 / 42.9 |
+| cfg 7 (4x) | Quake II | 1024x768x32 | 51.5 / 51.5 | 51.5 / 51.5 |
+| cfg 7 (4x) | CS 1.6 | 1024x768x32 | 37.0 / 44.4 | 42.6 / 47.4 |
+| cfg 6 (2x) | Quake II | 1024x768x32 | 89.4 / 89.5 | 89.5 / 89.5 |
+| cfg 8 (8x) | Quake III, demo four | 1024x768x32 | 12.9 / 12.9 | 12.9 / 12.9 |
+| cfg 8 (8x) | UT99 (436, Glide) | 1024x768x16 | 24.3 / 24.4 | 24.4 / 24.4 |
+| cfg 8 (8x) | Quake II | 1024x768x32 | 20.3 / 20.3 | 20.3 / 20.3 |
+
+- **CS 1.6 says nothing here.** Its cells climbed with run order (warm-up 32.4, then 37.0, 42.6,
+  44.4, 47.4), as in every round on this box; only the other titles' interleaved pairs count.
+- The warm-ups read like their title's A arm (Quake III 32.8 at 4x and 12.9 at 8x, UT99 43.2 and
+  24.4, Quake II 51.3, 89.0 and 20.3).
+

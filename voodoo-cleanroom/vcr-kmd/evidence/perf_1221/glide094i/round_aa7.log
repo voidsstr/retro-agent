@@ -1,0 +1,49 @@
+[18:07:15] AA round cfg 7 (4chip-4xaa) on 192.168.1.124: 20 timed cell(s), shots none
+[18:07:15]   the box is already held by deployhold.py (voidsstr) until 2026-12-21 22:07:15 (not this round's hold)
+[18:07:15] safe-reboot ...
+[18:09:46]   agent back; settling 150 s
+[18:12:16]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[18:12:16]   armed: Diag\SliAA = 1 (read back)
+[18:13:29]   [1/20] q3_warm        quake3:retrogl  1024x768x32  32.8 fps
+[18:14:36]   [2/20] q3_a1          quake3:retrogl  1024x768x32  32.8 fps
+[18:15:43]   [3/20] q3_b1          quake3:allours  1024x768x32  32.9 fps
+[18:16:48]   [4/20] q3_a2          quake3:retrogl  1024x768x32  32.8 fps
+[18:17:54]   [5/20] q3_b2          quake3:allours  1024x768x32  32.9 fps
+[18:19:07]   [6/20] cs_warm        cs16            1024x768x32  32.4 fps
+[18:20:07]   [7/20] cs_a1          cs16            1024x768x32  37.0 fps
+[18:21:07]   [8/20] cs_b1          cs16:allours    1024x768x32  42.6 fps
+[18:22:06]   [9/20] cs_a2          cs16            1024x768x32  44.4 fps
+[18:23:00]   [10/20] cs_b2          cs16:allours    1024x768x32  47.4 fps
+[18:26:50]   [11/20] ut_warm        ut99:glide      1024x768x16  43.2 fps
+[18:30:41]   [12/20] ut_a1          ut99:glide      1024x768x16  43.1 fps
+[18:34:30]   [13/20] ut_b1          ut99:glide+ours 1024x768x16  43.1 fps
+[18:38:20]   [14/20] ut_a2          ut99:glide      1024x768x16  43.0 fps
+[18:42:09]   [15/20] ut_b2          ut99:glide+ours 1024x768x16  42.9 fps
+[18:42:51]   [16/20] q2_warm        quake2:retrogl  1024x768x32  51.3 fps
+[18:43:32]   [17/20] q2_a1          quake2:retrogl  1024x768x32  51.5 fps
+[18:44:12]   [18/20] q2_b1          quake2:allours  1024x768x32  51.5 fps
+[18:44:48]   [19/20] q2_a2          quake2:retrogl  1024x768x32  51.5 fps
+[18:45:28]   [20/20] q2_b2          quake2:allours  1024x768x32  51.5 fps
+[18:45:29]   disarmed: SliAA=0 cfg(svc)=5 cfg(class)=5
+[18:45:29]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 409096 bytes
+[18:45:29] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/round_aa7/round.json
+[18:45:29]   q3_warm        1024x768x32  32.8
+[18:45:29]   q3_a1          1024x768x32  32.8
+[18:45:29]   q3_b1          1024x768x32  32.9
+[18:45:29]   q3_a2          1024x768x32  32.8
+[18:45:29]   q3_b2          1024x768x32  32.9
+[18:45:29]   cs_warm        1024x768x32  32.398
+[18:45:29]   cs_a1          1024x768x32  37.046
+[18:45:29]   cs_b1          1024x768x32  42.598
+[18:45:29]   cs_a2          1024x768x32  44.401
+[18:45:29]   cs_b2          1024x768x32  47.363
+[18:45:29]   ut_warm        1024x768x16  43.17
+[18:45:29]   ut_a1          1024x768x16  43.07
+[18:45:29]   ut_b1          1024x768x16  43.08
+[18:45:29]   ut_a2          1024x768x16  43.04
+[18:45:29]   ut_b2          1024x768x16  42.93
+[18:45:29]   q2_warm        1024x768x32  51.3
+[18:45:29]   q2_a1          1024x768x32  51.5
+[18:45:29]   q2_b1          1024x768x32  51.5
+[18:45:29]   q2_a2          1024x768x32  51.5
+[18:45:29]   q2_b2          1024x768x32  51.5

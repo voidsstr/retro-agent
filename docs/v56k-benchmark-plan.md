@@ -218,6 +218,41 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-21 19:45) - ICD 0.1.104 and Glide 094i passed their gates; the deploy is held for the user
+
+- **`.124` still runs the 12-20 state:** ICD 0.1.100 `aa5b20e2` (system32 and the Quake II / Team
+  Arena trees) and system32 Glide 094g C `d2c099dc`. Every gate staged its candidate and put
+  this back (`box_state.py`: as found).
+- **ICD 0.1.104 `c8a1f86d`** (`retro3dfx-gl` `retro3dfx-0104` `372aa8a`; gate
+  `voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0104/`). `RETROGL_UBCOLOR` on by default
+  against the same DLL with it off: Quake III 1024x768x16 **+2.8 %** (156.6 against 152.2), TSE
+  **+1.8 %**, everything else equal. 32 bpp frames identical.
+- **h5 Glide 094i C `877684c2`** (`retro3dfx-glide` `retro3dfx-094i` `2b5366c` = 094g + TLSFAST +
+  ENV-ONCE + TRILIST; gate `perf_1221/glide094i/`). Without AA, against system32's 094g: TSE
+  **+6.3 %**, RtCW 16 bpp +5.7 % (noisy), DOOM 3 +1.7 %, Quake III 16 bpp +1.1 %, the rest equal.
+  With AA (`run_gate_aa.sh`, one clean boot per setting): equal at cfg 7 (4x; Quake III 32.9 /
+  32.8, UT99 43.1 / 43.0, Quake II 51.5 / 51.5) and cfg 6 (2x; Quake II 89.5 / 89.4).
+  cfg 8 (8x; Quake III 12.9 / 12.9, UT99 24.4 / 24.35, Quake II 20.3 / 20.3). Every A cell
+  loaded system32's `d2c099dc` and every B cell `877684c2`; the box ended as found.
+- **Both binary checks pass for 094i:** `test_h5_glide_fixes.py`'s TEB-read rule (2 CRT reads +
+  375 gated TLSFAST reads, 0 others) and no SSE2-only instruction (SSE1 as in 094g: 2,792 against
+  2,774 `%xmm` lines).
+- **The deploy is `perf_1221/deploy0104/run_deploy.sh`, the LAST line of `QUEUE.txt`** (every
+  earlier step expects and restores 0.1.100 + 094g). It stages both, reads them back, then runs a
+  smoke round on the deployed lanes (`smoke_check.py`: every cell must finish, and no title may
+  fall below the replaced state's lowest A arm less 3 %). Otherwise it rolls both back.
+  **It has no READY file: making them `.124`'s system drivers is the user's decision**
+  (`voodoo-cleanroom/docs/remaining-work.md`, "Waiting on you" 1). To run it,
+  `touch voodoo-cleanroom/vcr-kmd/evidence/perf_1221/deploy0104/READY` while the queue runs.
+- **Queue (`queue_main_1221b.sh`, each step its own clean boot):** aafilt, sliband, the three
+  workflow candidates once reviewed (094j COPYPLAN, 0.1.105 XSTRIPS, 0.1.105 D3PALSSE), d3stk,
+  rtstk, icd0105tr (16-bit texture rounding), swappend (`FX_GLIDE_SWAPPENDINGCOUNT` 1-4 on four
+  chips), deploy0104.
+- **`.243` (Voodoo 2):** the magenta stripes over MiniGL 1.45, 1.48 and SiN's were our Glide's
+  `grLfbReadRegion`. It changed the buffer allocation before the chip had finished drawing. Fixed
+  in fork `voodoo2-g3` `9b594e6` (`voodoo-cleanroom/voodoo2/README.md`, 2026-12-21 night).
+  Win98's `timeGetTime` costs Quake II 0.30 % of the frame, not the profiles' 3.4 %.
+
 ### Resume point (2026-12-20 15:45) - our Glide read the registry on every SLI LFB lock: ENV-ONCE is +4.9 % in TSE; 094h built; both boxes stopped to cool
 
 - **`.124` is SHUT DOWN** (15:40, at the user's request, to let it cool). The ENV-ONCE round left it

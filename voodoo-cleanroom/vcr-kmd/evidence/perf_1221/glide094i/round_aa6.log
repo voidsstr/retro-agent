@@ -1,0 +1,19 @@
+[18:45:30] AA round cfg 6 (4chip-2xaa) on 192.168.1.124: 5 timed cell(s), shots none
+[18:45:30]   the box is already held by deployhold.py (voidsstr) until 2026-12-21 22:07:15 (not this round's hold)
+[18:45:30] safe-reboot ...
+[18:47:52]   agent back; settling 150 s
+[18:50:23]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[18:50:23]   armed: Diag\SliAA = 1 (read back)
+[18:50:59]   [1/5] q2_warm        quake2:retrogl  1024x768x32  89.0 fps
+[18:51:33]   [2/5] q2_a1          quake2:retrogl  1024x768x32  89.4 fps
+[18:52:08]   [3/5] q2_b1          quake2:allours  1024x768x32  89.5 fps
+[18:52:42]   [4/5] q2_a2          quake2:retrogl  1024x768x32  89.5 fps
+[18:53:17]   [5/5] q2_b2          quake2:allours  1024x768x32  89.5 fps
+[18:53:17]   disarmed: SliAA=0 cfg(svc)=5 cfg(class)=5
+[18:53:17]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 104557 bytes
+[18:53:17] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/round_aa6/round.json
+[18:53:17]   q2_warm        1024x768x32  89.0
+[18:53:17]   q2_a1          1024x768x32  89.4
+[18:53:17]   q2_b1          1024x768x32  89.5
+[18:53:17]   q2_a2          1024x768x32  89.5
+[18:53:17]   q2_b2          1024x768x32  89.5

@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1219/trilin/trishot.py", line 193, in <module>
+    sys.exit(asyncio.run(main()))
+             ~~~~~~~~~~~^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/runners.py", line 204, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1219/trilin/trishot.py", line 146, in main
+    await t.identify(box)
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py", line 3390, in identify
+    ver = await self.stage_icd(box)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py", line 3318, in stage_icd
+    await guard_icd_downgrade(box, data, (dest, SYSTEM_ICD_DLL))
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/v56k_bench.py", line 3263, in guard_icd_downgrade
+    raise RetroProtocolError(why)
+client.retro_protocol.RetroProtocolError: the build to stage is voodoo-cleanroom 0.1.100, older than the 0.1.104 the box already runs (C:\Games\Quake3-TeamArena\retrogl.dll); set V56K_ALLOW_ICD_DOWNGRADE=1 if an old build is the point
