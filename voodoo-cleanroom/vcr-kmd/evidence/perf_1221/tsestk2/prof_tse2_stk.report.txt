@@ -1,0 +1,237 @@
+stack records 96971 (dropped 0), frames 8740; chosen by 'steady:60': 8513 frames, 164.9 s, 84323 samples
+chosen frames: median 20.2 ms, longest 91.5 ms, 51.6 fps
+
+by module (chosen frames):
+   44.3 %    37331  engine.dll
+   22.5 %    18977  retroicd.dll
+   22.5 %    18944  glide3x.dll
+    4.5 %     3774  msvcrt.dll
+    3.8 %     3193  entitiesmp.dll
+    1.8 %     1477  ntdll.dll
+    0.4 %      307  ?
+    0.1 %      121  kernel32.dll
+    0.1 %       78  gamemp.dll
+    0.0 %       36  dsound.dll
+    0.0 %       36  user32.dll
+    0.0 %       35  serioussam.exe
+    0.0 %       14  gdi32.dll
+
+time in system modules, by the first game or driver module on the call path:
+    2.1 %     1789  msvcrt.dll for engine.dll
+    1.9 %     1589  msvcrt.dll for entitiesmp.dll
+    1.1 %      937  ntdll.dll for (not found)
+    0.5 %      426  ntdll.dll for engine.dll
+    0.3 %      265  msvcrt.dll for retroicd.dll
+    0.1 %      113  msvcrt.dll for glide3x.dll
+    0.1 %       91  ntdll.dll for retroicd.dll
+    0.1 %       82  kernel32.dll for engine.dll
+    0.0 %       35  dsound.dll for engine.dll
+    0.0 %       25  kernel32.dll for (not found)
+    0.0 %       18  user32.dll for serioussam.exe
+    0.0 %       15  msvcrt.dll for (not found)
+    0.0 %       14  gdi32.dll for engine.dll
+    0.0 %       13  user32.dll for engine.dll
+    0.0 %       12  ntdll.dll for glide3x.dll
+    0.0 %        7  kernel32.dll for retroicd.dll
+    0.0 %        7  ntdll.dll for entitiesmp.dll
+    0.0 %        4  kernel32.dll for entitiesmp.dll
+    0.0 %        4  user32.dll for glide3x.dll
+    0.0 %        3  kernel32.dll for gamemp.dll
+
+(no ntdll export table given: the system calls cannot be named)
+
+top 30 functions and their callers (heuristic: nearest return addresses):
+   44.3 %    37331  engine.dll!?
+             76.7 %  <- engine.dll!? <- engine.dll!? <- engine.dll!?
+              7.4 %  <- engine.dll!? <- engine.dll!? <- entitiesmp.dll!?
+              5.8 %  <- engine.dll!? <- entitiesmp.dll!? <- entitiesmp.dll!?
+              3.6 %  <- entitiesmp.dll!? <- entitiesmp.dll!? <- entitiesmp.dll!?
+              1.0 %  <- gamemp.dll!? <- serioussam.exe!? <- serioussam.exe!?
+              0.9 %  <- msvcrt.dll!? <- engine.dll!? <- engine.dll!?
+    7.0 %     5916  glide3x.dll!__grDrawTriangleList@16
+             50.4 %  <- glide3x.dll!__grValidateState
+             22.9 %  <- retroicd.dll!_clip_tri_4
+             19.2 %  <- (no return address found)
+              5.4 %  <- retroicd.dll!_fxSetupTextureEnvNapalm_NoLock
+              1.2 %  <- glide3x.dll!__grValidateState <- retroicd.dll!_fxSetupTextureEnvNapalm_NoLock
+              0.7 %  <- glide3x.dll!_grDrawVertexArray@12
+    6.7 %     5691  glide3x.dll!__grSstStatus@0
+             78.2 %  <- glide3x.dll!_grFinish@0
+             13.6 %  <- glide3x.dll!__grBufferNumPending@0
+              3.6 %  <- glide3x.dll!__grHwFifoPtr
+              1.2 %  <- retroicd.dll!_fx_sh_grTexCombineExtPair <- glide3x.dll!__grHwFifoPtr
+              0.6 %  <- glide3x.dll!__grHwFifoPtr <- glide3x.dll!__grCommandTransportMakeRoom@12
+              0.5 %  <- glide3x.dll!__grCommandTransportMakeRoom@12 <- glide3x.dll!__grHwFifoPtr
+    4.5 %     3774  msvcrt.dll!?
+             24.9 %  <- engine.dll!? <- engine.dll!? <- engine.dll!?
+             21.7 %  <- entitiesmp.dll!? <- entitiesmp.dll!? <- entitiesmp.dll!?
+             12.3 %  <- msvcrt.dll!? <- engine.dll!? <- engine.dll!?
+              9.1 %  <- msvcrt.dll!? <- entitiesmp.dll!? <- entitiesmp.dll!?
+              4.4 %  <- retroicd.dll!__tnl_run_pipeline <- entitiesmp.dll!? <- entitiesmp.dll!?
+              2.9 %  <- retroicd.dll!__tnl_draw_range_elements <- retroicd.dll!__mesa_validate_DrawElements
+    3.8 %     3193  entitiesmp.dll!?
+             27.2 %  <- entitiesmp.dll!? <- entitiesmp.dll!? <- engine.dll!?
+             19.4 %  <- engine.dll!? <- engine.dll!? <- engine.dll!?
+             14.0 %  <- entitiesmp.dll!? <- entitiesmp.dll!? <- entitiesmp.dll!?
+             12.6 %  <- entitiesmp.dll!? <- engine.dll!? <- engine.dll!?
+             11.8 %  <- msvcrt.dll!? <- entitiesmp.dll!? <- entitiesmp.dll!?
+              3.4 %  <- msvcrt.dll!? <- msvcrt.dll!? <- entitiesmp.dll!?
+    2.6 %     2178  retroicd.dll!_emit_wgt0
+             96.9 %  <- (no return address found)
+              1.8 %  <- retroicd.dll!_fxCheckTexSizes
+              1.1 %  <- retroicd.dll!_run_render
+              0.2 %  <- retroicd.dll!_run_render <- retroicd.dll!_fxCheckTexSizes
+              0.0 %  <- retroicd.dll!_fx_check_IsInHardware <- retroicd.dll!_fxCheckTexSizes
+    1.8 %     1477  ntdll.dll!?
+             38.7 %  <- ntdll.dll!? <- ntdll.dll!? <- ntdll.dll!?
+             10.0 %  <- engine.dll!? <- gamemp.dll!? <- serioussam.exe!?
+              6.6 %  <- engine.dll!? <- engine.dll!? <- serioussam.exe!?
+              5.3 %  <- kernel32.dll!? <- dsound.dll!? <- dsound.dll!?
+              3.6 %  <- ntdll.dll!? <- kernel32.dll!? <- kernel32.dll!?
+              3.5 %  <- msvcrt.dll!? <- msvcrt.dll!? <- msvcrt.dll!?
+    1.6 %     1348  glide3x.dll!__grDrawVertexList@20
+             90.0 %  <- (no return address found)
+              3.2 %  <- retroicd.dll!_fxSetupTextureEnvNapalm_NoLock
+              3.0 %  <- glide3x.dll!_grDrawVertexArray@12
+              1.6 %  <- glide3x.dll!_grDrawVertexArray@12 <- retroicd.dll!_fx_check_IsInHardware
+              0.6 %  <- glide3x.dll!_grDrawVertexArray@12 <- glide3x.dll!__trisetup_Default_win_cull_valid@12
+              0.4 %  <- glide3x.dll!__grValidateState
+    1.4 %     1141  retroicd.dll!__mesa_x86_cliptest_points4
+             93.3 %  <- retroicd.dll!_run_vertex_stage
+              2.0 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!_run_render
+              1.7 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!_fx_check_IsInHardware
+              1.5 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!_fxSetupBlend
+              0.5 %  <- retroicd.dll!_run_vertex_stage <- glide3x.dll!_grCullMode@4
+              0.3 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!__tnl_run_pipeline
+    1.3 %     1108  glide3x.dll!__grCommandTransportMakeRoom@12
+             66.3 %  <- (no return address found)
+             19.4 %  <- glide3x.dll!__grCommandTransportMakeRoom@12
+              5.2 %  <- retroicd.dll!_fx_sh_grTexCombineExtPair
+              4.0 %  <- glide3x.dll!__grTex2ppc
+              1.2 %  <- glide3x.dll!__grTraceSync
+              0.9 %  <- glide3x.dll!__grHwFifoPtr
+    0.9 %      718  retroicd.dll!__tnl_vb_bind_arrays
+             82.5 %  <- (no return address found)
+              8.6 %  <- retroicd.dll!__tnl_InvalidateState
+              1.8 %  <- retroicd.dll!__tnl_validate_pipeline
+              1.5 %  <- retroicd.dll!__tnl_draw_range_elements
+              1.3 %  <- retroicd.dll!__tnl_run_pipeline
+              1.3 %  <- retroicd.dll!__tnl_draw_range_elements <- retroicd.dll!__mesa_validate_DrawElements
+    0.8 %      691  glide3x.dll!__grBufferNumPending@0
+            100.0 %  <- (no return address found)
+    0.8 %      681  retroicd.dll!__mesa_sse_transform_points3_perspective
+             52.6 %  <- retroicd.dll!_run_vertex_stage
+             43.5 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!_fxSetupBlend
+              2.3 %  <- retroicd.dll!_run_vertex_stage <- glide3x.dll!_grCullMode@4 <- retroicd.dll!_fxSetupBlend
+              0.6 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!_run_render <- retroicd.dll!_fxSetupBlend
+              0.3 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!__mesa_make_temp_chan_image <- retroicd.dll!_fxSetupBlend
+              0.3 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!_clip_elt_triangles <- retroicd.dll!_fx_check_IsInHardware
+    0.8 %      661  retroicd.dll!_fx_render_triangles_elts_batched
+             28.9 %  <- retroicd.dll!_fx_check_IsInHardware <- retroicd.dll!_run_render
+             27.4 %  <- retroicd.dll!_fx_render_triangles_elts_batched <- retroicd.dll!_fx_check_IsInHardware <- retroicd.dll!_run_render
+             18.5 %  <- retroicd.dll!_clip_elt_triangles
+             10.3 %  <- retroicd.dll!_run_render
+              3.9 %  <- retroicd.dll!_fx_check_IsInHardware <- retroicd.dll!_invert_matrix_3d_no_rot <- retroicd.dll!_run_render
+              2.0 %  <- retroicd.dll!_fx_check_IsInHardware <- retroicd.dll!_run_vertex_stage <- retroicd.dll!_run_render
+    0.7 %      586  retroicd.dll!_tnl_compact_drawelements
+             88.1 %  <- (no return address found)
+              8.2 %  <- retroicd.dll!_tnl_compact_drawelements
+              2.6 %  <- retroicd.dll!__tnl_DrawElements@16
+              0.7 %  <- retroicd.dll!__tnl_run_pipeline <- retroicd.dll!_fxRunPipeline
+              0.3 %  <- glide3x.dll!__grTraceSync <- retroicd.dll!__tnl_run_pipeline <- retroicd.dll!_fxRunPipeline
+              0.2 %  <- glide3x.dll!__grValidateTMUState <- glide3x.dll!__grEnableSliCtrl
+    0.7 %      567  retroicd.dll!__mesa_sse_transform_points3_general
+             26.3 %  <- retroicd.dll!_run_vertex_stage <- glide3x.dll!_grCullMode@4 <- retroicd.dll!_fxSetupBlend
+             24.5 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!_fxSetupBlend
+             15.2 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!_matrix_invert.isra.0 <- retroicd.dll!_fxSetupBlend
+             14.5 %  <- retroicd.dll!_run_vertex_stage
+              4.4 %  <- retroicd.dll!_run_vertex_stage <- glide3x.dll!_grCullMode@4 <- retroicd.dll!_run_render
+              2.6 %  <- retroicd.dll!_run_vertex_stage <- glide3x.dll!_grCullMode@4
+    0.6 %      480  retroicd.dll!_clip_tri_4
+             99.8 %  <- retroicd.dll!_clip_elt_triangles
+              0.2 %  <- retroicd.dll!_clip_tri_4 <- retroicd.dll!_clip_elt_triangles
+    0.6 %      475  retroicd.dll!_fx_check_IsInHardware
+             33.3 %  <- (no return address found)
+              8.8 %  <- retroicd.dll!_matrix_invert.isra.0
+              7.8 %  <- retroicd.dll!_clip_elt_triangles
+              6.5 %  <- retroicd.dll!_fxCheckIsInHardware
+              5.1 %  <- retroicd.dll!_invert_matrix_3d_no_rot <- retroicd.dll!_matrix_invert.isra.0
+              5.1 %  <- retroicd.dll!_fx_check_IsInHardware <- retroicd.dll!_invert_matrix_3d_no_rot <- retroicd.dll!_run_vertex_stage
+    0.5 %      437  glide3x.dll!_grTexSource@16
+             74.6 %  <- (no return address found)
+              7.1 %  <- retroicd.dll!_fx_sh_grTexSource
+              6.2 %  <- glide3x.dll!__grEnableSliCtrl
+              4.8 %  <- glide3x.dll!__grValidateState
+              2.7 %  <- retroicd.dll!_clip_tri_4
+              1.8 %  <- retroicd.dll!_fxSetupTextureEnvNapalm_NoLock
+    0.5 %      424  retroicd.dll!__mesa_update_texture
+             47.9 %  <- (no return address found)
+             21.0 %  <- retroicd.dll!__mesa_update_modelview_project
+              7.5 %  <- retroicd.dll!_fxDDUpdateDDPointers
+              5.9 %  <- retroicd.dll!__mesa_update_modelview_project <- retroicd.dll!_fxRunPipeline
+              4.2 %  <- retroicd.dll!__tnl_run_pipeline
+              2.8 %  <- retroicd.dll!__mesa_update_state
+    0.5 %      411  retroicd.dll!_emit_wgt0t1
+             97.1 %  <- (no return address found)
+              1.2 %  <- retroicd.dll!_fxCheckTexSizes
+              1.2 %  <- retroicd.dll!_run_render
+              0.5 %  <- retroicd.dll!_run_vertex_stage <- retroicd.dll!_fxCheckTexSizes
+    0.4 %      362  glide3x.dll!__grValidateTMUState
+             53.3 %  <- glide3x.dll!__grEnableSliCtrl
+             33.4 %  <- (no return address found)
+              7.7 %  <- glide3x.dll!__grValidateState
+              3.6 %  <- retroicd.dll!_fxSetupTextureEnvNapalm_NoLock
+              0.8 %  <- glide3x.dll!__grValidateTMUState
+              0.6 %  <- retroicd.dll!__tnl_wrap_upgrade_vertex
+    0.4 %      362  retroicd.dll!__mesa_BindTexture@8
+             23.8 %  <- (no return address found)
+             18.2 %  <- retroicd.dll!__mesa_TexEnvfv@12
+             11.3 %  <- retroicd.dll!__mesa_validate_DrawElements
+             10.5 %  <- engine.dll!? <- engine.dll!? <- engine.dll!?
+              5.0 %  <- retroicd.dll!_fxDDUpdateDDPointers
+              3.9 %  <- retroicd.dll!__mesa_TexEnvfv@12 <- engine.dll!? <- engine.dll!?
+    0.4 %      351  glide3x.dll!__grValidateState
+             73.8 %  <- (no return address found)
+             13.1 %  <- retroicd.dll!_fxSetupTextureEnvNapalm_NoLock
+              4.0 %  <- glide3x.dll!__grValidateState
+              2.3 %  <- glide3x.dll!_grDrawVertexArray@12
+              0.9 %  <- retroicd.dll!_fxDDReadPixels8888
+              0.9 %  <- retroicd.dll!__tnl_fixup_vertex
+    0.4 %      349  glide3x.dll!_grDrawVertexArray@12
+             32.4 %  <- (no return address found)
+             20.3 %  <- retroicd.dll!_fx_check_IsInHardware
+              7.2 %  <- retroicd.dll!_fx_render_triangles_elts_batched
+              7.2 %  <- retroicd.dll!_quad
+              5.7 %  <- glide3x.dll!__trisetup_Default_win_cull_valid@12
+              4.3 %  <- glide3x.dll!__trisetup_Default_win_nocull_valid@12
+    0.4 %      344  retroicd.dll!_fxSetupTextureEnvNapalm_NoLock
+             88.7 %  <- (no return address found)
+              1.7 %  <- glide3x.dll!__grValidateState
+              1.7 %  <- retroicd.dll!_fxSetupTextureSingleTMUNapalm_NoLock <- retroicd.dll!_fx_render_triangles_elts_batched
+              1.7 %  <- retroicd.dll!_fxSetupTextureSingleTMUNapalm_NoLock <- retroicd.dll!_fx_check_IsInHardware
+              1.7 %  <- retroicd.dll!_fxSetupTextureSingleTMUNapalm_NoLock
+              1.5 %  <- retroicd.dll!_fxSetupTextureSingleTMUNapalm_NoLock <- retroicd.dll!_fx_render_triangles_elts_batched <- retroicd.dll!_fx_check_IsInHardware
+    0.4 %      337  retroicd.dll!_interp_wgt0
+             90.2 %  <- retroicd.dll!_clip_tri_4 <- retroicd.dll!_clip_elt_triangles
+              9.8 %  <- retroicd.dll!_clip_quad_4 <- retroicd.dll!_clip_render_quads_verts
+    0.4 %      318  retroicd.dll!__ac_import_texcoord
+             38.1 %  <- (no return address found)
+             18.9 %  <- retroicd.dll!__tnl_vb_bind_arrays
+             12.3 %  <- retroicd.dll!_run_vertex_stage
+              9.7 %  <- retroicd.dll!_matrix_invert.isra.0
+              6.0 %  <- retroicd.dll!_matrix_invert.isra.0 <- retroicd.dll!_run_render
+              4.7 %  <- retroicd.dll!_matrix_invert.isra.0 <- retroicd.dll!_fxCheckTexSizes
+    0.4 %      307  ?
+             71.3 %  <- engine.dll!? <- engine.dll!? <- engine.dll!?
+             11.7 %  <- engine.dll!? <- engine.dll!? <- entitiesmp.dll!?
+              7.2 %  <- gdi32.dll!? <- engine.dll!? <- engine.dll!?
+              6.2 %  <- engine.dll!? <- entitiesmp.dll!? <- entitiesmp.dll!?
+              2.0 %  <- engine.dll!? <- serioussam.exe!? <- serioussam.exe!?
+              1.0 %  <- gdi32.dll!? <- engine.dll!?
+    0.3 %      274  retroicd.dll!_fx_sh_grTexCombineExtPair
+             49.6 %  <- (no return address found)
+             14.6 %  <- glide3x.dll!__grTraceSync
+              6.2 %  <- retroicd.dll!_fxSetupTextureEnvNapalm_NoLock
+              5.5 %  <- retroicd.dll!_fx_sh_grTexCombineExtPair <- glide3x.dll!__grTraceSync
+              4.4 %  <- glide3x.dll!__grTraceSync <- retroicd.dll!_fx_sh_grTexCombineExtPair
+              4.4 %  <- retroicd.dll!_fx_sh_grTexCombineExtPair
