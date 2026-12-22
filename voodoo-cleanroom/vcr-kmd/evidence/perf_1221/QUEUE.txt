@@ -16,4 +16,5 @@ swappend2 swappend2/run_round.sh
 tsestk2 tsestk2/run_tsestk2.sh
 rtmodes rtmodes/run_rtmodes.sh
 overlap overlap/run_overlap.sh
+ue1prof2 ue1prof2/run_ue1prof2.sh
 deploy0104 deploy0104/run_deploy.sh
