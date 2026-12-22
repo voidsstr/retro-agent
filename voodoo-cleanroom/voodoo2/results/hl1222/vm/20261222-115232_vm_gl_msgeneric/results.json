@@ -1,0 +1,376 @@
+{
+  "label": "vm_gl_msgeneric",
+  "arm": "",
+  "condition": "",
+  "host": "127.0.0.1",
+  "port": 19898,
+  "when": "20261222-115232",
+  "game": "hl",
+  "game_dir": "C:\\HL1222\\HalfLife1",
+  "renderer": "gl",
+  "mode": "512x384x16",
+  "nosound": true,
+  "windowed": true,
+  "game_line": "hl.exe -nosierra -windowed -gl -gldrv opengl32.dll -w 512 -h 384 -toconsole -nocdaudio -condebug -nosound +exec v2hl.cfg",
+  "game_line_chars": 120,
+  "env": {
+    "SSTV2_GAMMA": "1.000000"
+  },
+  "cvars": {},
+  "demo": {
+    "name": "v2hl1",
+    "source": "/home/voidsstr/.retro-fleet/v2-evidence/hl1222/v2hl1.dem",
+    "md5": "70d6dba4cc23b838dd9a6311016fb45e",
+    "size": 678355
+  },
+  "shots_wanted": [
+    360,
+    480
+  ],
+  "host_framerate": "0.04",
+  "fx_shots": [],
+  "quiet_for": 0.0,
+  "poll": 8,
+  "glide": {},
+  "gl_driver": "opengl32",
+  "gl_dll": null,
+  "hwprofile": {
+    "profile_hash": "b1c8be444fb64507",
+    "profile_version": 1,
+    "hostname": "XPBUILD",
+    "agent_version": "1.105.1",
+    "reported_at": "2026-12-22 11:51:52",
+    "cpu": {
+      "vendor": "GenuineIntel",
+      "brand": "Intel(R) Core(TM) Ultra 9 285K",
+      "family": 6,
+      "model": 198,
+      "stepping": 2,
+      "mhz": 3685,
+      "mhz_source": "registry",
+      "count": 2,
+      "feature_bits": 255,
+      "features": [
+        "fpu",
+        "mmx",
+        "cmov",
+        "sse",
+        "sse2",
+        "sse3",
+        "ssse3",
+        "sse4.1"
+      ]
+    },
+    "ram_mb": 2047,
+    "gpu": {
+      "name": "Cirrus Logic 5446 Compatible Graphics Adapter",
+      "pci_ven": "0x1013",
+      "pci_dev": "0x00B8",
+      "hardware_id": "PCI\\VEN_1013&DEV_00B8&SUBSYS_11001AF4&REV_00",
+      "vram_mb": 4,
+      "driver_version": "5.1.2535.0",
+      "driver_date": "7-1-2001",
+      "feature_level": "none",
+      "feature_level_num": 0,
+      "source": "EnumDisplayDevices(active)"
+    },
+    "os": {
+      "product": "Windows XP",
+      "version": "5.1.2600",
+      "service_pack": "Service Pack 3",
+      "level": "winxp",
+      "level_num": 3
+    },
+    "host_policy": {
+      "modern": false,
+      "managed": true,
+      "games_only": false
+    },
+    "directx": {
+      "version": "4.09.00.0904",
+      "major": 9
+    },
+    "capabilities": {
+      "disc_mount": false,
+      "disc_mount_evidence": "",
+      "glide": false,
+      "glide_evidence": "",
+      "bits": 0
+    },
+    "display": {
+      "width": 640,
+      "height": 480,
+      "bpp": 16,
+      "panel_w": 640,
+      "panel_h": 480,
+      "panel_source": "registry",
+      "edid_w": 0,
+      "edid_h": 0,
+      "panel_hz": 0,
+      "panel_digital": 0,
+      "panel_name": ""
+    },
+    "disk": [
+      {
+        "root": "C:\\",
+        "free_mb": 23417,
+        "total_mb": 61428
+      },
+      {
+        "root": "E:\\",
+        "free_mb": 120,
+        "total_mb": 3064
+      },
+      {
+        "root": "F:\\",
+        "free_mb": 24353,
+        "total_mb": 40948
+      }
+    ],
+    "video_cards": [
+      {
+        "instance": "0000",
+        "name": "Cirrus Logic 5446 Compatible Graphics Adapter",
+        "pci_ven": "0x1013",
+        "pci_dev": "0x00B8",
+        "hardware_id": "pci\\ven_1013&dev_00b8",
+        "driver_version": "5.1.2535.0",
+        "driver_date": "7-1-2001",
+        "attached_to_desktop": true
+      }
+    ],
+    "accelerators": [],
+    "network": {
+      "interfaces": [
+        {
+          "description": "Realtek RTL8139 Family PCI Fast Ethernet NIC - Packet Scheduler Miniport",
+          "mac": "52-54-00-12-34-56",
+          "ipv4": [
+            "10.0.2.15"
+          ]
+        }
+      ],
+      "source": "GetAdaptersInfo"
+    },
+    "ipx": {
+      "state": "active",
+      "mechanism": "netcfg",
+      "winsock": true,
+      "installed": true,
+      "net": "00000000",
+      "node": "525400123456",
+      "frame": "auto"
+    }
+  },
+  "procs_before": [
+    "ALG.EXE",
+    "CMD.EXE",
+    "CSRSS.EXE",
+    "DEMO32.EXE",
+    "EXPLORER.EXE",
+    "LSASS.EXE",
+    "RETRO_AGENT.EXE",
+    "RETRO_CHAT.EXE",
+    "SERVICES.EXE",
+    "SMSS.EXE",
+    "SPOOLSV.EXE",
+    "SVCHOST.EXE",
+    "SYSTEM",
+    "WINLOGON.EXE",
+    "[SYSTEM PROCESS]"
+  ],
+  "dialogs_before": [
+    {
+      "hwnd": "00180106",
+      "title": "Windows - Wrong Volume",
+      "pid": 468
+    }
+  ],
+  "root_dlls_before": [],
+  "mod_files_before": 48,
+  "registry_before": {
+    "A3D Support": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "CPUMHZ": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "CrashInitializingVideoMode": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "EngineAllowWindowed": {
+      "type": "REG_DWORD",
+      "data": 1
+    },
+    "EngineD3DDevice": {
+      "type": "REG_SZ",
+      "data": "Default"
+    },
+    "EngineDLL": {
+      "type": "REG_SZ",
+      "data": "sw.dll"
+    },
+    "EngineGLDriver": {
+      "type": "REG_SZ",
+      "data": "Default"
+    },
+    "EngineModeBPP": {
+      "type": "REG_DWORD",
+      "data": 32
+    },
+    "EngineModeCaptured": {
+      "type": "REG_DWORD",
+      "data": 1
+    },
+    "EngineModeH": {
+      "type": "REG_DWORD",
+      "data": 768
+    },
+    "EngineModeW": {
+      "type": "REG_DWORD",
+      "data": 1024
+    },
+    "EngineModeWindowed": {
+      "type": "REG_DWORD",
+      "data": 1
+    },
+    "EngineType": {
+      "type": "REG_DWORD",
+      "data": 1
+    },
+    "Key": {
+      "type": "REG_SZ",
+      "md5": "withdrawn - a plain md5 of a CD key is no secret",
+      "len": 13,
+      "redacted": true
+    },
+    "LauncherBPP": {
+      "type": "REG_DWORD",
+      "data": 16
+    },
+    "LauncherHeight": {
+      "type": "REG_DWORD",
+      "data": 480
+    },
+    "LauncherWidth": {
+      "type": "REG_DWORD",
+      "data": 640
+    },
+    "ScreenBPP": {
+      "type": "REG_DWORD",
+      "data": 32
+    },
+    "ScreenHeight": {
+      "type": "REG_DWORD",
+      "data": 768
+    },
+    "ScreenWidth": {
+      "type": "REG_DWORD",
+      "data": 1024
+    },
+    "ScreenWindowed": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "User Token 2": {
+      "type": "REG_SZ",
+      "data": ""
+    },
+    "User Token 3": {
+      "type": "REG_SZ",
+      "data": ""
+    },
+    "Version": {
+      "type": "REG_DWORD",
+      "data": 1
+    }
+  },
+  "config_cfg_before": {
+    "md5": "39574ac6f7dd49782bd3f80ac26d296e",
+    "size": 1779
+  },
+  "config_cfg_is_library": true,
+  "minigl": {
+    "name": "opengl32.dll",
+    "md5": null,
+    "size": null
+  },
+  "screens": [],
+  "dialogs_during": [
+    {
+      "hwnd": "00180106",
+      "title": "Windows - Wrong Volume",
+      "pid": 468
+    },
+    {
+      "hwnd": "000C00B6",
+      "title": "Half-Life",
+      "pid": 1668
+    }
+  ],
+  "error": "a dialog came up during the run: ['Windows - Wrong Volume', 'Half-Life']",
+  "cvars_pre": {},
+  "post_printed": false,
+  "cvars_seen": {},
+  "log_lines": 0,
+  "frames_line_seen_s": null,
+  "polls_before_line": 3,
+  "poll_times": [
+    0.0,
+    8.0,
+    16.0
+  ],
+  "polls_during_demo": 3,
+  "quit_focus": [
+    {
+      "hwnd": "000A0142",
+      "pid": 1668,
+      "class": "#32770",
+      "title": ""
+    }
+  ],
+  "dialogs_at_quit": [
+    {
+      "hwnd": "00180106",
+      "title": "Windows - Wrong Volume",
+      "pid": 468
+    },
+    {
+      "hwnd": "000C00B6",
+      "title": "Half-Life",
+      "pid": 1668
+    }
+  ],
+  "quit": "not quit; a dialog is up - left alone (never PROCKILL a faulted Win9x process)",
+  "wall_s": 16.0,
+  "dialogs_after": [
+    {
+      "hwnd": "00180106",
+      "title": "Windows - Wrong Volume",
+      "pid": 468
+    },
+    {
+      "hwnd": "000C00B6",
+      "title": "Half-Life",
+      "pid": 1668
+    }
+  ],
+  "snapshots": [],
+  "fx_shots_got": [],
+  "mod_new_files": [
+    "v2hl.cfg",
+    "v2hl1.dem",
+    "v2post.cfg"
+  ],
+  "mod_changed_files": [],
+  "restore_error": "hl.exe still running - the tree and registry were left as they are",
+  "engine_dll": null,
+  "unverified": [
+    "!!! EngineDLL could not be read after the run - which engine ran is unknown",
+    "!!! no gl_dump 'GL Renderer:' line - which GL driver drew is unknown",
+    "!!! 3 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)"
+  ]
+}

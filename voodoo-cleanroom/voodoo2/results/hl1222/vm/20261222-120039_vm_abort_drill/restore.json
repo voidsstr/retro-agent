@@ -1,0 +1,108 @@
+{
+  "when": "20261222-120124",
+  "from": "voodoo-cleanroom/voodoo2/results/hl1222/vm/20261222-120039_vm_abort_drill",
+  "snapshots_deleted": [],
+  "config_cfg_restored": true,
+  "registry_after_run": {
+    "A3D Support": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "CPUMHZ": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "CrashInitializingVideoMode": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "EngineAllowWindowed": {
+      "type": "REG_DWORD",
+      "data": 1
+    },
+    "EngineD3DDevice": {
+      "type": "REG_SZ",
+      "data": "Default"
+    },
+    "EngineDLL": {
+      "type": "REG_SZ",
+      "data": "sw.dll"
+    },
+    "EngineGLDriver": {
+      "type": "REG_SZ",
+      "data": "Default"
+    },
+    "EngineModeBPP": {
+      "type": "REG_DWORD",
+      "data": 16
+    },
+    "EngineModeCaptured": {
+      "type": "REG_DWORD",
+      "data": 1
+    },
+    "EngineModeH": {
+      "type": "REG_DWORD",
+      "data": 384
+    },
+    "EngineModeW": {
+      "type": "REG_DWORD",
+      "data": 512
+    },
+    "EngineModeWindowed": {
+      "type": "REG_DWORD",
+      "data": 1
+    },
+    "EngineType": {
+      "type": "REG_DWORD",
+      "data": 2
+    },
+    "Key": {
+      "type": "REG_SZ",
+      "md5": "withdrawn - a plain md5 of a CD key is no secret",
+      "len": 13,
+      "redacted": true
+    },
+    "LauncherBPP": {
+      "type": "REG_DWORD",
+      "data": 16
+    },
+    "LauncherHeight": {
+      "type": "REG_DWORD",
+      "data": 480
+    },
+    "LauncherWidth": {
+      "type": "REG_DWORD",
+      "data": 640
+    },
+    "ScreenBPP": {
+      "type": "REG_DWORD",
+      "data": 16
+    },
+    "ScreenHeight": {
+      "type": "REG_DWORD",
+      "data": 384
+    },
+    "ScreenWidth": {
+      "type": "REG_DWORD",
+      "data": 512
+    },
+    "ScreenWindowed": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "User Token 2": {
+      "type": "REG_SZ",
+      "data": ""
+    },
+    "User Token 3": {
+      "type": "REG_SZ",
+      "data": ""
+    },
+    "Version": {
+      "type": "REG_DWORD",
+      "data": 1
+    }
+  },
+  "registry_restored": [],
+  "root_dlls_after": []
+}

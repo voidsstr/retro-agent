@@ -1,0 +1,30 @@
+3587k surface cache
+ZZ alias alive 
+Playing demo from v2hl1.dem.
+S1 at 120 
+S2 at 240 
+1102 frames 3.260 seconds 338.075 fps
+No demos listed with startdemos
+]zz
+]alias
+ZZ alias alive 
+Current alias commands:
+s2 : w100;w10;w10;echo S2 at 240;snapshot 
+
+s1 : w100;w10;w10;echo S1 at 120;snapshot;s2 
+
+w100 : w10;w10;w10;w10;w10;w10;w10;w10;w10;w10 
+
+w10 : wait;wait;wait;wait;wait;wait;wait;wait;wait;wait 
+
+zz : echo ZZ alias alive 
+
+]alias v2q "echo Q1;fps_max;gamma;brightness;texgamma;lightgamma;hisound;volume;gl_ztrick;gl_overbright;gl_dither;gl_spriteblend;gl_polyoffset;gl_max_size;echo Q2"
+]v2q
+Q1 
+"fps_max" is "72.0"
+"gamma" is "2.500000"
+"brightness" is "1.000000"
+"texgamma" is "2.0"
+"lightgamma" is "2.5"
+Q2 

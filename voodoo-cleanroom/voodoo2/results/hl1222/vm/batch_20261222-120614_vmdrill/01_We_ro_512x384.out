@@ -1,0 +1,280 @@
+{
+ "label": "We_ro_512x384",
+ "arm": "e",
+ "condition": "ro",
+ "host": "127.0.0.1",
+ "port": 19898,
+ "when": "20261222-120614",
+ "game": "hl",
+ "game_dir": "C:\\HL1222\\HalfLife1",
+ "renderer": "soft",
+ "mode": "512x384x16",
+ "nosound": true,
+ "windowed": true,
+ "game_line": "hl.exe -nosierra -windowed -soft -w 512 -h 384 -toconsole -nocdaudio -condebug -nosound +exec v2hl.cfg",
+ "game_line_chars": 102,
+ "env": {},
+ "cvars": {},
+ "demo": {
+  "name": "v2hl1",
+  "source": "/home/voidsstr/.retro-fleet/v2-evidence/hl1222/v2hl1.dem",
+  "md5": "70d6dba4cc23b838dd9a6311016fb45e",
+  "size": 678355
+ },
+ "shots_wanted": [],
+ "host_framerate": null,
+ "fx_shots": [],
+ "quiet_for": 0.0,
+ "poll": 8,
+ "glide": {},
+ "gl_driver": null,
+ "gl_dll": null,
+ "dialogs_before": [
+  {
+   "hwnd": "00180106",
+   "title": "Windows - Wrong Volume",
+   "pid": 468
+  }
+ ],
+ "root_dlls_before": [],
+ "mod_files_before": 48,
+ "root_names_before": [
+  "Blue Shift.bat",
+  "Deathmatch Classic.bat",
+  "HOW-TO-RUN.txt",
+  "Half-Life.bat",
+  "Mss32.dll",
+  "Mssv12.asi",
+  "Opposing Force.bat",
+  "Team Fortress Classic.bat",
+  "TeamFortressClassic.ico",
+  "WONAuth.dll",
+  "WONCrypt.dll",
+  "gldrv",
+  "hl.dat",
+  "hl.exe",
+  "hl_res.dll",
+  "hw.dll",
+  "kver.kp",
+  "language.inf",
+  "launch.txt",
+  "logo.bmp",
+  "logos",
+  "readme.txt",
+  "sierra.inf",
+  "sw.dll",
+  "tf15.ico",
+  "tf15icon.ico",
+  "transmit.dll",
+  "valve",
+  "valve.ico",
+  "version.txt",
+  "vgui.dll",
+  "voice_miles.dll",
+  "voice_tweak.exe"
+ ],
+ "mod_names_before": [
+  "1024_textscheme.txt",
+  "1152_textscheme.txt",
+  "1280_textscheme.txt",
+  "1600_textscheme.txt",
+  "320_textscheme.txt",
+  "400_textscheme.txt",
+  "512_textscheme.txt",
+  "640_textscheme.txt",
+  "800_textscheme.txt",
+  "SAVE",
+  "autoexec.cfg",
+  "cached.wad",
+  "cl_dlls",
+  "config.cfg",
+  "decals.wad",
+  "delta.lst",
+  "dlls",
+  "download.txt",
+  "events",
+  "fonts.wad",
+  "gfx",
+  "gfx.wad",
+  "halflife.wad",
+  "hw",
+  "liblist.gam",
+  "liquids.wad",
+  "listenserver.cfg",
+  "mapcycle.txt",
+  "maps",
+  "media",
+  "models",
+  "overviews",
+  "pak0.pak",
+  "profile.lst",
+  "resource",
+  "rooms.lst",
+  "scripts",
+  "server.cfg",
+  "settings.scr",
+  "spraypaint.wad",
+  "sprites",
+  "titles.txt",
+  "user.scr",
+  "v2rec.cfg",
+  "valve.rc",
+  "voice_ban.dt",
+  "woncomm.lst",
+  "xeno.wad"
+ ],
+ "config_cfg_before": {
+  "md5": "39574ac6f7dd49782bd3f80ac26d296e",
+  "size": 1779
+ },
+ "config_cfg_is_library": true,
+ "screens": [],
+ "frames": 1102,
+ "seconds": 3.274,
+ "fps": 336.545,
+ "exe_version": "1.1.0.8",
+ "exe_build": "21:53:21 Sep 14 2001 (1786)",
+ "cvars_pre": {
+  "fps_max": "72.0",
+  "host_framerate": "0",
+  "gamma": "2.5",
+  "brightness": "0.0",
+  "texgamma": "2.0",
+  "lightgamma": "2.5"
+ },
+ "post_printed": true,
+ "log_lines": 28,
+ "frames_line_seen_s": 8.0,
+ "polls_before_line": 1,
+ "polls_during_demo": 1,
+ "post_typed": true,
+ "quit": "console quit",
+ "wall_s": 16.0,
+ "dialogs_after": [],
+ "snapshots": [],
+ "shots_by_frame": false,
+ "fx_shots_got": [],
+ "mod_new_files": [
+  "qconsole.log",
+  "v2hl.cfg",
+  "v2hl1.dem",
+  "v2post.cfg"
+ ],
+ "mod_changed_files": [
+  "config.cfg",
+  "voice_ban.dt"
+ ],
+ "config_cfg_restored": true,
+ "registry_after_run": {
+  "A3D Support": {
+   "type": "REG_DWORD",
+   "data": 0
+  },
+  "CPUMHZ": {
+   "type": "REG_DWORD",
+   "data": 0
+  },
+  "CrashInitializingVideoMode": {
+   "type": "REG_DWORD",
+   "data": 0
+  },
+  "EngineAllowWindowed": {
+   "type": "REG_DWORD",
+   "data": 1
+  },
+  "EngineD3DDevice": {
+   "type": "REG_SZ",
+   "data": "Default"
+  },
+  "EngineDLL": {
+   "type": "REG_SZ",
+   "data": "sw.dll"
+  },
+  "EngineGLDriver": {
+   "type": "REG_SZ",
+   "data": "Default"
+  },
+  "EngineModeBPP": {
+   "type": "REG_DWORD",
+   "data": 16
+  },
+  "EngineModeCaptured": {
+   "type": "REG_DWORD",
+   "data": 1
+  },
+  "EngineModeH": {
+   "type": "REG_DWORD",
+   "data": 384
+  },
+  "EngineModeW": {
+   "type": "REG_DWORD",
+   "data": 512
+  },
+  "EngineModeWindowed": {
+   "type": "REG_DWORD",
+   "data": 1
+  },
+  "EngineType": {
+   "type": "REG_DWORD",
+   "data": 1
+  },
+  "Key": {
+   "type": "REG_SZ",
+   "md5": "withdrawn - a plain md5 of a CD key is no secret",
+   "len": 13,
+   "redacted": true
+  },
+  "LauncherBPP": {
+   "type": "REG_DWORD",
+   "data": 16
+  },
+  "LauncherHeight": {
+   "type": "REG_DWORD",
+   "data": 480
+  },
+  "LauncherWidth": {
+   "type": "REG_DWORD",
+   "data": 640
+  },
+  "ScreenBPP": {
+   "type": "REG_DWORD",
+   "data": 16
+  },
+  "ScreenHeight": {
+   "type": "REG_DWORD",
+   "data": 384
+  },
+  "ScreenWidth": {
+   "type": "REG_DWORD",
+   "data": 512
+  },
+  "ScreenWindowed": {
+   "type": "REG_DWORD",
+   "data": 0
+  },
+  "User Token 2": {
+   "type": "REG_SZ",
+   "data": ""
+  },
+  "User Token 3": {
+   "type": "REG_SZ",
+   "data": ""
+  },
+  "Version": {
+   "type": "REG_DWORD",
+   "data": 1
+  }
+ },
+ "registry_restored": [
+  "EngineType"
+ ],
+ "root_dlls_after": [],
+ "engine_dll": "sw.dll",
+ "unverified": [
+  "!!! 1 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)"
+ ]
+}
+!!! 1 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)
+results: /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/voodoo2/results/hl1222/batch_20261222-120614_vmdrill/20261222-120614_We_ro_512x384
+
+--- stderr ---

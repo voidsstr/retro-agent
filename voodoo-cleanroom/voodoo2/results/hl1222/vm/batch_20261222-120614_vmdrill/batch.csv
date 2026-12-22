@@ -1,0 +1,4 @@
+n,cell,timed,fps,frames,seconds,gl_renderer,minigl_md5,engine_dll,quiet_for,seen_s,polls_during_demo,quit,dir
+1,We_ro_512x384,False,336.545,1102,3.274,,,sw.dll,0.0,8.0,1,console quit,batch_20261222-120614_vmdrill/20261222-120614_We_ro_512x384
+2,e_ro_512x384,True,329.712,1102,3.342,,,sw.dll,9,9.0,0,console quit,batch_20261222-120614_vmdrill/20261222-120636_e_ro_512x384
+3,Se_512x384,False,331.443,1102,3.325,,,sw.dll,9,9.0,0,console quit,batch_20261222-120614_vmdrill/20261222-120700_Se_512x384

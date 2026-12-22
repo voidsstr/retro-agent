@@ -1,0 +1,78 @@
+{
+  "tag": "vmdrill",
+  "when": "20261222-120614",
+  "host": "127.0.0.1",
+  "cells": "We.ro@512x384 e.ro@512x384 Se@512x384",
+  "mstar": "b",
+  "winner": "b",
+  "demo_md5": "70d6dba4cc23b838dd9a6311016fb45e",
+  "rows": [
+    {
+      "n": 1,
+      "cell": "We_ro_512x384",
+      "timed": false,
+      "dir": "batch_20261222-120614_vmdrill/20261222-120614_We_ro_512x384",
+      "fps": 336.545,
+      "frames": 1102,
+      "seconds": 3.274,
+      "renderer": "soft",
+      "gl_renderer": null,
+      "minigl_md5": null,
+      "engine_dll": "sw.dll",
+      "quiet_for": 0.0,
+      "seen_s": 8.0,
+      "polls_during_demo": 1,
+      "quit": "console quit",
+      "wall_s": 19,
+      "unverified": [
+        "!!! 1 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)"
+      ]
+    },
+    {
+      "n": 2,
+      "cell": "e_ro_512x384",
+      "timed": true,
+      "dir": "batch_20261222-120614_vmdrill/20261222-120636_e_ro_512x384",
+      "fps": 329.712,
+      "frames": 1102,
+      "seconds": 3.342,
+      "renderer": "soft",
+      "gl_renderer": null,
+      "minigl_md5": null,
+      "engine_dll": "sw.dll",
+      "quiet_for": 9,
+      "seen_s": 9.0,
+      "polls_during_demo": 0,
+      "quit": "console quit",
+      "wall_s": 20,
+      "unverified": []
+    },
+    {
+      "n": 3,
+      "cell": "Se_512x384",
+      "timed": false,
+      "dir": "batch_20261222-120614_vmdrill/20261222-120700_Se_512x384",
+      "fps": 331.443,
+      "frames": 1102,
+      "seconds": 3.325,
+      "renderer": "soft",
+      "gl_renderer": null,
+      "minigl_md5": null,
+      "engine_dll": "sw.dll",
+      "quiet_for": 9,
+      "seen_s": 9.0,
+      "polls_during_demo": 0,
+      "quit": "console quit",
+      "wall_s": 28,
+      "unverified": [
+        "!!! a shot run (snapshots and a fixed host_framerate) - not a timing"
+      ]
+    }
+  ],
+  "retro_chat_stopped": true,
+  "retro_chat_relaunched": true,
+  "stopped": null,
+  "quiet": {
+    "e@512x384": 9
+  }
+}

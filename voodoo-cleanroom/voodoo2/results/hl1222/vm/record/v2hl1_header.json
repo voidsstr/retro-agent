@@ -1,0 +1,32 @@
+{
+ "size": 678355,
+ "md5": "70d6dba4cc23b838dd9a6311016fb45e",
+ "demo_protocol": 5,
+ "net_protocol": 45,
+ "map": "c0a0",
+ "game_dir": "valve",
+ "map_crc": "00000000",
+ "directory_offset": 678167,
+ "entries": [
+  {
+   "type": 0,
+   "description": "LOADING",
+   "flags": 0,
+   "cd_track": -1,
+   "time": 0.0,
+   "frames": 0,
+   "offset": 544,
+   "length": 22607
+  },
+  {
+   "type": 1,
+   "description": "Playback",
+   "flags": 0,
+   "cd_track": -1,
+   "time": 43.972,
+   "frames": 1098,
+   "offset": 23151,
+   "length": 655016
+  }
+ ]
+}

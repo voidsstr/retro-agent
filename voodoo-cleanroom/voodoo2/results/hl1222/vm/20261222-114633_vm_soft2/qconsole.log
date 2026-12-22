@@ -1,0 +1,17 @@
+3587k surface cache
+V2HL begin 
+Protocol version 45
+Exe version 1.1.0.8
+Exe build: 21:53:21 Sep 14 2001 (1786)
+"fps_max" is "72.0"
+"host_framerate" is "0"
+"gamma" is "2.5"
+"brightness" is "0.0"
+"texgamma" is "2.0"
+"lightgamma" is "2.5"
+V2HL timedemo 
+Playing demo from v2hl1.dem.
+1102 frames 3.215 seconds 342.778 fps
+No demos listed with startdemos
+]v2post
+]quit
