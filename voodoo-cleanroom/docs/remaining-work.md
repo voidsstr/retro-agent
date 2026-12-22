@@ -11,6 +11,9 @@ How this list was made:
 
 ## Closed on 2026-12-22
 
+- **DOOM 3 NV10 stage 1 is built and reviewed** (host and Wine only; `vcr-kmd/evidence/perf_1222/icdnv10/`).
+  - S0: `tools/nvxref.py` reads the retail `DOOM3.exe` 1.3 in place and pins its combiner calls; `tests/native/nvref.h` is a float `NV_register_combiners` reference; `tools/nvspec_model.py` is the specular model. Seven of the design's figures did not reproduce, so the model's own are pinned.
+  - S1 (ICD 0.1.107-nv10 candidate, fork `retro3dfx-0107-nv10` `cff1231`, DLL `3451e92b`): the 13 entry points, state, queries and display lists behind `RETROGL_NV10`; unset, the extension string is 0.1.105's. The review found `COLOR_SUM_CLAMP_NV` starting FALSE (the spec says TRUE) and `(int)(v + 0.5f)` taking 0.49999997 as 1; both fixed.
 - **D3SSE passed its gate** and goes into ICD 0.1.105. It builds DOOM 3's DOT3 palette with
   SSE1: DOOM 3 640x480x32 +0.69 %, faster in every cell (`vcr-kmd/evidence/perf_1221/icd0105_d3sse`).
 - **COPYPLAN (Glide 094j) is neutral and not adopted.** `__grDrawTriangleList` is bound by its
@@ -111,7 +114,7 @@ How this list was made:
 | ICD 0.1.105 = TEXROUND + D3PALSSE + COMPACT2: built (fork `retro3dfx-0105` `b42ed8d`, DLL `a73eb2b5`), host tests 241 passed; its gate was reviewed (9 findings fixed) and is queued | `.124` | `vcr-kmd/evidence/perf_1221/icd0105` |
 | quality fixes, both queued (above): ICD 0.1.106-quality (fork `retro3dfx-0106-quality` `455aae9`, DLL `7cc87709`: I4 LOD bias, I5, I8, I10, the FXT1 fetch row; I7 and the double cull need no change) and Glide 094k (fork `retro3dfx-094k-h9` `83a06f2`, DLLs C `1a9c053b` / asm `9b869ed6`: H9, a 32-bit two-texel partial row that sent one dword). The review caught I4's first fallback writing h5's 0.5 bias on a Voodoo 2/3 (half a mip blurrier there; fixed); both gates now put the box back on every exit. Host tests 121 passed, all four dry runs rc 0 | `.124` | `vcr-kmd/evidence/perf_1222/icd0106q`, `glide094k` |
 | the D3D HAL command FIFO (G47 phase 1a): built, reviewed and on `master` (`b5314706`), `Diag\D3DCmdFifo` default OFF, host-tested only. Its 86Box A/B did NOT run: the bed's XP is at its activation prompt (below) | host | `vcr-kmd/evidence/86box_v3/cmdfifo_1221` |
-| DOOM 3's NV10 back end (`RETROGL_NV10`, opt-in; `impl-nv10-design.md`), stage 1: the reference tools (retail call fixture, a float `NV_register_combiners` evaluator, the specular model) and the core combiner state with the extension gated (fork branch `retro3dfx-0107-nv10` on 0.1.105). Each track gets an adversarial review. Host and Wine only | host + Wine | workflow `w16w8dmb2` |
+| DOOM 3's NV10 back end (`RETROGL_NV10`, opt-in; `impl-nv10-design.md`), stage 2: the classifier and `RETROGL_NV10_TRACE` (S2), then the hardware setup for P1, P2, P3/P5 and the ambient pass (S3) and DOOM 3's own trace under Wine (S0e), each adversarially reviewed. Fork branch `retro3dfx-0107-nv10` from `cff1231`. Host and Wine only | host + Wine | workflow `w06gxubcs`, `vcr-kmd/evidence/perf_1222/icdnv10s2/` |
 
 ## Waiting on you
 
