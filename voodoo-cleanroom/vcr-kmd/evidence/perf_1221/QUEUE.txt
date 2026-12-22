@@ -4,6 +4,7 @@
 aafilt aafilt/run_round.sh
 sliband sliband/run_round.sh
 glide094j_copyplan glide094j_copyplan/run_gate.sh
+tsestk tsestk/run_tsestk.sh
 icd0105_xstrips icd0105_xstrips/run_gate.sh
 icd0105_d3sse icd0105_d3sse/run_gate.sh
 d3stk d3stk/run_d3stk.sh
