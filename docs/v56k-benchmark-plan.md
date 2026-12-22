@@ -218,6 +218,34 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-22 11:45) - RtCW's two speeds are the game's first demo frame; the CPU runs at least 920 B ahead of the bus; a shadow-FIFO design and its measurement build are under way
+
+- **`.124` still runs the 12-20 state** (ICD 0.1.100 `aa5b20e2`, system32 Glide 094g C `d2c099dc`).
+  Every step put it back. **`deploy0104` still has no READY file:** that deploy is the user's decision.
+- **`tsestk2`:** in TSE's demo frames, `grFinish` under the LFB lock is 5.2 % of the frame. No driver
+  change is planned (`perf_1221/tsestk2`).
+- **`rtmodes`:** RtCW's timedemo clock includes the demo's first frame (`perf_1221/rtmodes`).
+  - The game's own work in that frame varies by up to about 135 ms. That alone moves a run between
+    100.7 and 104.9 fps.
+  - The other 419 frames run 105.2-106.3 fps in every run.
+  - **RtCW A/Bs now compare the body fps** (`analyse_rtmodes.py`) or many interleaved runs.
+  - The DNS lookup after the demo is outside the clock.
+- **`overlap`:** the CPU runs **at least 920 B** (4 us) ahead of the PCI-66 bus, 2-4x the estimate.
+  Groups up to 896 B never stall (`perf_1221/overlap`). So the lead limits neither overlap design.
+- **Queue now (`queue_main_1222.sh`):**
+  1. `ue1prof2`: UE1 vcrsamp profiles on 094i (running).
+  2. `overlap2`: the lead's actual size, with groups up to 168 KB and spins up to 100 us.
+  3. `deploy0104`, only with READY.
+- **Being built on the host (workflows):**
+  - ICD 0.1.105 (`wkpoq8wow`);
+  - 0.1.106-quality + Glide 094k (`wtkrteszr`);
+  - G47 (`wayesy1tf`);
+  - DOOM 3 NV10 design (`wibay1j55`);
+  - **new: the shadow-FIFO "software bus master" design + its step-0 FIFO-session trace build and
+    simulator (`whh2qdby8`).** RtCW's 2.66 ms bus stall of a 9.45 ms frame is the prize.
+- **`.243` (Voodoo 2):** Half-Life tuning (`wuk0m6e1i`). mglx M1 is being built on the host
+  (`w34l0pz5q`).
+
 ### Resume point (2026-12-22 10:50) - D3SSE passed; COPYPLAN, exact strips and the swap-pending count are not levers; three profiling steps queued; 0.1.105 and the quality fixes are being built
 
 - **`.124` still runs the 12-20 state** (ICD 0.1.100 `aa5b20e2`, system32 Glide 094g C `d2c099dc`).
