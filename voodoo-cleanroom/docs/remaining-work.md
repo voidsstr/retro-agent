@@ -98,12 +98,12 @@ How this list was made:
 
 | what | where | evidence |
 |---|---|---|
-| the steps in `QUEUE.txt`, each with its own clean boot: `deploy0104` waits for your READY (below). `ue1gate` and `ue1prof3` go ahead of it once reviewed | `.124` | `vcr-kmd/evidence/perf_1221/queue_main_1222.sh` |
-| the UE1 rows the 094i gate never ran: `ue1gate` (094i against 0.94g, `FX_G2ON3_GLIDE3` and a g2on3 log per cell), `ue1prof3`, and a bench fix so `+ours` is true for g2on3 titles | host, then `.124` | workflow `wdo410y2a` |
+| the steps in `QUEUE.txt`, each with its own clean boot: `ue1gate` (running since 14:23), `ue1prof3`, the ICD 0.1.105 gate (`icd0105`, about 2.6 h); `deploy0104` waits for your READY (below) | `.124` | `vcr-kmd/evidence/perf_1221/queue_main_1222.sh` |
+| the UE1 rows the 094i gate never ran: `ue1gate` is running (094i against 0.94g under UT 436, Unreal Gold and Deus Ex). The bench fix landed: a UE1 GlideDrv cell now proves its Glide 3 from g2on3's own log, and 094i's first UE1 run is proven that way | `.124` | `vcr-kmd/evidence/perf_1221/ue1gate`, `benchfix_ue1` |
 | the shadow-FIFO "software bus master" for our h5 Glide: design, plus a step-0 FIFO-session trace build, an offline simulator and an unarmed `.124` step, each reviewed | host | workflow `whh2qdby8` |
-| ICD 0.1.105 = TEXROUND + D3SSE + COMPACT2: COMPACT2's review, then the merge, build and release gate | host | workflow `wkpoq8wow` |
+| ICD 0.1.105 = TEXROUND + D3PALSSE + COMPACT2: built (fork `retro3dfx-0105` `b42ed8d`, DLL `a73eb2b5`), host tests 241 passed; its gate was reviewed (9 findings fixed) and is queued | `.124` | `vcr-kmd/evidence/perf_1221/icd0105` |
 | quality fixes: ICD 0.1.106-quality (I4, I5, I7, I8, I10, the FXT1 fetch row, the double cull) and Glide 094k (H9 and any other still-open H item), each with tests, review and an unarmed gate | host | workflow `wtkrteszr` |
-| the D3D HAL command FIFO (G47) behind a default-off switch, A/B on the 86Box Voodoo 3 bed | host | workflow `wayesy1tf` |
+| the D3D HAL command FIFO (G47 phase 1a): built and reviewed, `Diag\D3DCmdFifo` default OFF, host-tested only. Its 86Box A/B did NOT run: the bed's XP is at its activation prompt (below) | host | `vcr-kmd/evidence/86box_v3/cmdfifo_1221` |
 | mglx milestone 1, our own Voodoo 2 MiniGL | host + Wine | workflow `w34l0pz5q` |
 | Half-Life tuning on the Voodoo 2: OpenGL (MiniGL 1.45 / 1.48, 3dfx's or our Glide), Direct3D, software | `.243` | workflow `wuk0m6e1i` -> `voodoo2/results/hl1222/` |
 
@@ -147,6 +147,11 @@ These are decisions, or verdicts that need someone looking at the CRT:
     800x600 and 640x480 (`voodoo2/README.md`, 12-21 evening). The Voodoo launchers draw 640x480.
     Switching them is a launcher-only change, and it waits until you have seen 800x600 on
     `.243`'s monitor.
+13. **The 86Box Voodoo 3 bed's Windows XP is at its activation prompt** (found 2026-12-22 by G47's
+    bed run). 86Box syncs the guest clock to the host, so its grace has run out; no session starts,
+    so the agent never runs and nothing can be tested there. G47's A/B needs the bed. Activating it
+    the way the build VM was (2026-11-23, the private `xp-activation` skill) is your call; a fresh XP
+    install for the bed is the other route.
 
 ## Voodoo 5 6000 (`.124`, clean-room lane) - open
 
