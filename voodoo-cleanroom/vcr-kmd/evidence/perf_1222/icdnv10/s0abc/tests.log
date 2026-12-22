@@ -1,0 +1,78 @@
+date: 2026-12-22T17:32:15-05:00
+host: Linux 7.0.0-48-generic
+python 3.14.4 numpy 2.5.3 pytest 9.1.1 capstone 5.0.7 pefile 2024.8.26
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+worktree: /home/voidsstr/development/retro-agent/.claude/worktrees/q2once (branch worktree-q2once, HEAD 05b497e0); the S0 files are untracked
+
+$ cd tests && python3 -m pytest python/test_nvxref.py python/test_nvspec_model.py -p no:cacheprovider -o addopts= -v -rfEs
+python/test_nvxref.py::test_fixture_holds_enum_arguments_only PASSED     [  5%]
+python/test_nvxref.py::test_fixture_equals_design_section2 PASSED        [ 11%]
+python/test_nvxref.py::test_live_exe_equals_the_fixture PASSED           [ 16%]
+python/test_nvxref.py::test_live_shared_pushes_need_the_predecessor_walk PASSED [ 22%]
+python/test_nvxref.py::test_synthetic_shared_pushes PASSED               [ 27%]
+python/test_nvxref.py::test_synthetic_alternatives_loop_and_region PASSED [ 33%]
+python/test_nvxref.py::test_synthetic_loop_member_must_reach_the_back_edge PASSED [ 38%]
+python/test_nvxref.py::test_synthetic_pointer_rule_needs_call_first PASSED [ 44%]
+python/test_nvxref.py::test_synthetic_refusals PASSED                    [ 50%]
+python/test_nvxref.py::test_nvref_c_transcribes_the_fixture PASSED       [ 55%]
+python/test_nvspec_model.py::test_f_at_the_design_angles PASSED          [ 61%]
+python/test_nvspec_model.py::test_lobe_rule_and_f75 PASSED               [ 66%]
+python/test_nvspec_model.py::test_table_error_per_lobe_at_its_chosen_size PASSED [ 72%]
+python/test_nvspec_model.py::test_coherent_energy_table PASSED           [ 77%]
+python/test_nvspec_model.py::test_wide_angle_rows PASSED                 [ 83%]
+python/test_nvspec_model.py::test_ratio_output_truncates_to_8_bits PASSED [ 88%]
+python/test_nvspec_model.py::test_one_normal_set_cannot_carry_the_wide_angle_claims PASSED [ 94%]
+python/test_nvspec_model.py::test_incoherent_table PASSED                [100%]
+============================== 18 passed in 3.65s ==============================
+rc=0
+
+$ gcc -std=c11 -O0 -g -Wall -I tests/native -I tests/native/stubs tests/native/test_nvref.c -lm -o $SCRATCH/test_nvref && $SCRATCH/test_nvref
+build rc=0 (compiler output above this line, if any)
+== nvref (NV_register_combiners reference, design S0b) ==
+  [ ok ] t_mappings_table4
+  [ ok ] t_scale_bias_order_and_clamp
+  [ ok ] t_dot_products
+  [ ok ] t_dot_then_sum_interpretation
+  [ ok ] t_mux_sense_and_incoming_spare0
+  [ ok ] t_portions_read_the_incoming_set
+  [ ok ] t_general_component_usage
+  [ ok ] t_number_of_stages
+  [ ok ] t_final_combiner_formula
+  [ ok ] t_final_pseudo_registers
+  [ ok ] t_register_set_table1
+  [ ok ] t_texel_table2
+  [ ok ] t_initial_state_tables5_6
+  [ ok ] t_undefined_reads_show
+  [ ok ] t_setter_errors
+  [ ok ] t_p4_specular_f
+  [ ok ] t_fixture_passes_in_code_order
+-- nvref (NV_register_combiners reference, design S0b): 17/17 tests passed --
+rc=0
+
+$ the same build with -fsanitize=undefined,float-cast-overflow -fno-sanitize-recover=all (new nvref.h)
+build rc=0
+-- nvref (NV_register_combiners reference, design S0b): 17/17 tests passed --
+rc=0
+
+$ these tests over nvref.h as it was before the review (md5 838d542afbf1742e502c328a951d813f): plain, then UBSan
+838d542afbf1742e502c328a951d813f
+build rc=0
+== nvref (NV_register_combiners reference, design S0b) ==
+    FAIL /tmp/claude-1000/s/853737761776/scratchpad/s0fix/oldhdr2/test_nvref.c:887: nvr_parameterfv(&s, GL_NUM_GENERAL_COMBINERS_NV, &lo) (0) != GL_INVALID_VALUE (1281)
+    FAIL /tmp/claude-1000/s/853737761776/scratchpad/s0fix/oldhdr2/test_nvref.c:888: a refused ngc changes nothing
+  [FAIL] t_setter_errors
+-- nvref (NV_register_combiners reference, design S0b): 16/17 tests passed --
+rc=1  (the float below 1/2 accepted as 1)
+build rc=0
+== nvref (NV_register_combiners reference, design S0b) ==
+nvref.h:401:17: runtime error: nan is outside the range of representable values of type 'int'
+rc=1  (NaN converted to int; aborts in t_setter_errors)
+
+$ python3 voodoo-cleanroom/tools/nvxref.py --check voodoo-cleanroom/tools/fixtures/nv10_retail_calls.json
+  0x4bf1da CombinerParameterfvNV(GL_CONSTANT_COLOR1_NV, <ptr>)  [in a loop]  [pointer: reg edx (lea edx, [esp + 0x3c] at 0x4bf1d0)]
+fixture matches: voodoo-cleanroom/tools/fixtures/nv10_retail_calls.json
+rc=0
+
+$ md5sum /mnt/retro-share/Files/Games-Library/Doom3/DOOM3.exe; stat -c %s (read in place)
+7cd77c22b38c223ef1047083e374875a  /mnt/retro-share/Files/Games-Library/Doom3/DOOM3.exe
+5832704 bytes

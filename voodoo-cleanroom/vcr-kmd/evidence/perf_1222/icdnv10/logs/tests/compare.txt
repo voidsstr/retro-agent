@@ -1,0 +1,24 @@
+# python3 logs/tests/compare.py <runs dir> - the junit XML of runall.sh's three runs and of the candidate root with
+# expected_test_changes.diff applied (2026-12-22, after the review: the candidate is cff1231)
+intree: 944 tests - 943 passed, 0 failed, 1 skipped (184.188 s)
+ctl: 944 tests - 943 passed, 0 failed, 1 skipped (184.786 s)
+cand: 944 tests - 935 passed, 8 failed, 1 skipped (184.454 s)
+cand+expected: 944 tests - 942 passed, 1 failed, 1 skipped (184.701 s)
+in-tree vs control root: 0 tests differ
+control root -> candidate root (only the clone differs):
+  passed -> FAILED  python.test_icd094_merge_source::test_every_drop_reason_has_its_own_code_and_its_own_counter
+  passed -> FAILED  python.test_icd094_merge_source::test_the_reason_check_fails_on_the_textual_merge
+  passed -> FAILED  python.test_icd094_merge_source::test_the_reason_check_fails_on_two_reasons_trading_counters
+  passed -> FAILED  python.test_icd_build_tag_source::test_gl_version_is_mesas_answer_plus_the_tag
+  passed -> FAILED  python.test_icd_caps_source::test_every_icd_marker_is_a_value_its_parser_reads
+  passed -> FAILED  python.test_icd_caps_source::test_the_pin_is_the_forks_fxcaps_byte_for_byte
+  passed -> FAILED  python.test_icd_doom3_source::test_a_dot3_draw_emits_only_the_normal_maps_coordinates
+  passed -> FAILED  python.test_icd_fork_history::test_the_merge_guards_fail_on_a_release_tree_that_lost_a_counter
+candidate root -> candidate root + expected_test_changes.diff:
+  FAILED -> passed  python.test_icd094_merge_source::test_every_drop_reason_has_its_own_code_and_its_own_counter
+  FAILED -> passed  python.test_icd094_merge_source::test_the_reason_check_fails_on_the_textual_merge
+  FAILED -> passed  python.test_icd094_merge_source::test_the_reason_check_fails_on_two_reasons_trading_counters
+  FAILED -> passed  python.test_icd_caps_source::test_every_icd_marker_is_a_value_its_parser_reads
+  FAILED -> passed  python.test_icd_caps_source::test_the_pin_is_the_forks_fxcaps_byte_for_byte
+  FAILED -> passed  python.test_icd_doom3_source::test_a_dot3_draw_emits_only_the_normal_maps_coordinates
+  FAILED -> passed  python.test_icd_fork_history::test_the_merge_guards_fail_on_a_release_tree_that_lost_a_counter

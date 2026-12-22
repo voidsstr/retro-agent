@@ -1,0 +1,90 @@
+glide3rec_gen: 67 glide3x entry points (recording vertices and the state)
+u rc=0
+f rc=0
+n1 rc=0
+non rc=0
+nratio rc=0
+nfold rc=0
+nnospec rc=0
+n0 rc=0
+noff rc=0
+nbad rc=0
+uo rc=0
+fo rc=0
+uc rc=0
+fc rc=0
+ud rc=0
+fd rc=0
+u3 rc=0
+f3 rc=0
+r rc=0
+rf rc=0
+ro rc=0
+r3 rc=0
+nv10_wine: ICD md5 3451e92b4f4d5f73b2e266a05eb8fe4d
+reference ICD md5 a73eb2b53d134e16d83e492016f6dbf2
+  u       ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  f       ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  n1      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=1 | --nv
+  non     ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=on | --nv
+  nratio  ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=ratio | --nv
+  nfold   ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=fold | --nv
+  nnospec ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=nospec | --nv
+  n0      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=0 | plain
+  noff    ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=off | plain
+  nbad    ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=bogus | plain
+  uo      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  fo      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  uc      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  fc      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  ud      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  fd      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  u3      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_NV10=(unset) | plain
+  f3      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_NV10=flat | --nv
+  r       ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.105] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  rf      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.105] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | plain
+  ro      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.105] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  r3      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.105] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_NV10=(unset) | plain
+u extension string: 1432 bytes, 61 names, NV register combiners absent
+same n0      u      : 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same noff    u      : 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same nbad    u      : 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same u       r      : the extension string, byte for byte (1432 bytes)
+same u       r       (0.1.105): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same uo      ro     : the extension string, byte for byte (1364 bytes)
+same uo      ro      (0.1.105): 8 steps, 203 draws, vertex and state hashes and every draw's state line equal
+same u3      r3     : the extension string, byte for byte (1062 bytes)
+same u3      r3      (0.1.105): 8 steps, 208 draws, vertex and state hashes and every draw's state line equal
+same u       rf     : the extension string, byte for byte (1432 bytes)
+same u       rf      (0.1.105): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same fo      uo     : 8 steps, 203 draws, vertex and state hashes and every draw's state line equal
+fo      not advertised: all 13 entry points raise GL_INVALID_OPERATION and write nothing
+same fc      uc     : 8 steps, 331 draws, vertex and state hashes and every draw's state line equal
+fc      not advertised: all 13 entry points raise GL_INVALID_OPERATION and write nothing
+same fd      ud     : 8 steps, 336 draws, vertex and state hashes and every draw's state line equal
+fd      not advertised: all 13 entry points raise GL_INVALID_OPERATION and write nothing
+same f3      u3     : 8 steps, 208 draws, vertex and state hashes and every draw's state line equal
+f3      not advertised: all 13 entry points raise GL_INVALID_OPERATION and write nothing
+same f       u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+f: phase B - 16 SEQ lines all err=0, 64 CHECKs ok; drawn with source alpha 0: B A ambient, B P1 falloff, B P1 translucent, B P2 bump.L, B P2 translucent, B P4 bump.H, B P4 translucent, B fallback alpha-only; no draw: B P3 after A, B P3 ignore, B P3 inverse, B P3 modulate, B P3 translucent, B P5 specular, B P5 translucent, B fallback rgb, B feedback
+same n1      u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same non     u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same nratio  u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same nfold   u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same nnospec u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same n1      f       (every mode is S1's): 28 steps, 837 draws, vertex and state hashes and every draw's state line equal
+same non     f       (every mode is S1's): 28 steps, 837 draws, vertex and state hashes and every draw's state line equal
+same nratio  f       (every mode is S1's): 28 steps, 837 draws, vertex and state hashes and every draw's state line equal
+same nfold   f       (every mode is S1's): 28 steps, 837 draws, vertex and state hashes and every draw's state line equal
+same nnospec f       (every mode is S1's): 28 steps, 837 draws, vertex and state hashes and every draw's state line equal
+f: nv10 totals: 8 states drawn with source alpha 0, 8 draws dropped, soft 1 (0 dropped) - as the probe made them
+same u       r      : C:\retrogl.log, 64 lines, once the nv10 line, the RETROGL_NV10 caps markers, pids, handles and addresses are taken out
+same uo      ro     : C:\retrogl.log, 60 lines, once the nv10 line, the RETROGL_NV10 caps markers, pids, handles and addresses are taken out
+same u3      r3     : C:\retrogl.log, 62 lines, once the nv10 line, the RETROGL_NV10 caps markers, pids, handles and addresses are taken out
+same u       rf     : C:\retrogl.log, 64 lines, once the nv10 line, the RETROGL_NV10 caps markers, pids, handles and addresses are taken out
+  u       nv10: mode 0, scope nv10_probe.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)
+  f       nv10: mode flat, scope nv10_probe.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S1, no classifier yet: a draw under combiners that writes R, G or B is dropped, any other is drawn untextured with source alpha 0 (fxnv10.h)
+  fo      nv10: mode flat, scope nv10_probe.exe (not in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised (out of scope); its entry points raise GL_INVALID_OPERATION (fxnv10.h)
+  nbad    nv10: mode 0 [unknown value: 0 applies], scope nv10_probe.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)
+  f       nv10 totals: RETROGL_NV10=flat (S1, no classifier) - unknown: 8 combiner state(s) drawn with source alpha 0, 8 draw(s) dropped (they write R, G or B); soft 1 (software-fallback bits under combiners, converted, never taken; 0 of those draws dropped)
+RESULT: PASS

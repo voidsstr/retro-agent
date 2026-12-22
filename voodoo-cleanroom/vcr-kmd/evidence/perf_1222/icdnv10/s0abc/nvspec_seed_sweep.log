@@ -1,0 +1,33 @@
+$ python3 voodoo-cleanroom/tools/nvspec_model.py --seed-sweep 30
+seed sweep (31 sets): min..max
+  coherent_64 0/2    energy_set 0.993..1.000  energy_single 0.993..1.000  exact 0.467..0.542
+  coherent_64 0/8    energy_set 0.986..0.999  energy_single 0.986..0.999  exact 0.464..0.536
+  coherent_64 10/2   energy_set 0.986..0.990  energy_single 0.987..0.991  exact 0.425..0.502
+  coherent_64 10/8   energy_set 0.960..0.993  energy_single 0.960..0.993  exact 0.410..0.495
+  coherent_64 20/2   energy_set 0.990..0.997  energy_single 0.990..0.997  exact 0.301..0.391
+  coherent_64 20/8   energy_set 0.947..0.970  energy_single 0.947..0.969  exact 0.301..0.389
+  coherent_64 25/2   energy_set 0.989..0.996  energy_single 0.855..0.893  exact 0.233..0.324
+  coherent_64 25/8   energy_set 0.965..0.991  energy_single 0.806..0.854  exact 0.236..0.326
+  coherent_64 30/2   energy_set 0.987..0.997  energy_single 0.256..0.313  exact 0.171..0.239
+  coherent_64 30/8   energy_set 0.947..0.989  energy_single 0.367..0.465  exact 0.175..0.244
+  coherent_64 35/2   energy_set 0.981..0.993  energy_single 0.000..0.000  exact 0.111..0.174
+  coherent_64 35/8   energy_set 0.943..0.991  energy_single 0.068..0.102  exact 0.117..0.171
+  coherent_64 40/2   energy_set 0.973..0.991  energy_single 0.000..0.000  exact 0.069..0.116
+  coherent_64 40/8   energy_set 0.922..0.985  energy_single 0.000..0.000  exact 0.072..0.122
+  coherent_64 50/2   energy_set 0.965..0.996  energy_single 0.000..0.000  exact 0.022..0.052
+  coherent_64 50/8   energy_set 0.810..0.993  energy_single 0.000..0.000  exact 0.024..0.053
+  wide        50/2   energy_clip2 0.966..0.998  energy_x4 0.935..0.982  energy_lobe90 0.963..0.992  energy_effective 0.671..1.720  exact 0.020..0.050
+  wide        50/8   energy_clip2 0.827..0.994  energy_x4 0.795..0.965  energy_lobe90 0.825..0.982  energy_effective 0.675..1.421  exact 0.024..0.052
+  wide        55/2   energy_clip2 0.929..1.005  energy_x4 0.941..0.987  energy_lobe90 0.958..1.003  energy_effective 0.577..1.687  exact 0.010..0.029
+  wide        55/8   energy_clip2 0.851..0.968  energy_x4 0.830..0.964  energy_lobe90 0.840..0.978  energy_effective 0.591..1.543  exact 0.012..0.030
+  wide        60/2   energy_clip2 0.810..0.995  energy_x4 0.890..1.004  energy_lobe90 0.902..0.998  energy_effective 0.363..2.242  exact 0.003..0.016
+  wide        60/8   energy_clip2 0.695..0.984  energy_x4 0.678..0.977  energy_lobe90 0.677..0.990  energy_effective 0.551..1.673  exact 0.005..0.016
+  wide        65/2   energy_clip2 0.652..1.039  energy_x4 0.828..1.033  energy_lobe90 0.741..1.056  energy_effective 0.408..14.714  exact 0.000..0.010
+  wide        65/8   energy_clip2 0.232..0.981  energy_x4 0.232..0.994  energy_lobe90 0.225..1.017  energy_effective 0.376..4.130  exact 0.001..0.010
+  wide        70/2   energy_clip2 0.000..0.964  energy_x4 0.000..1.012  energy_lobe90 0.000..1.016  energy_effective 0.000..605.835  exact 0.000..0.006
+  wide        70/8   energy_clip2 0.000..0.885  energy_x4 0.000..1.069  energy_lobe90 0.000..1.075  energy_effective 0.117..13.109  exact 0.000..0.005
+  incoherent  0-20   exact 0.421..0.475  flat 0.841..0.847  effective 0.409..0.460
+  incoherent  20-40  exact 0.196..0.212  flat 0.159..0.163  effective 0.196..0.205
+  incoherent  40-60  exact 0.030..0.043  flat 0.000..0.000  effective 0.031..0.041
+  incoherent  0-60   exact 0.219..0.239  flat 0.328..0.340  effective 0.216..0.233
+rc=0

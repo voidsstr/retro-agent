@@ -1,0 +1,163 @@
+# The reviewer's own 20 native mutants (reviewer_run_mutants.py, the review's script copied byte for
+# byte), each one text substitution in a copy of tests/native/fxnv10_pin.h, built and run as run_all.sh
+# builds it.
+#
+# 1. As the review ran them, on the REVIEWED test and pin (bfda3c6): 8 survived - R2-R7 (the review's
+#    F2, F3 and F5 gaps), R8 and R13. R1 was killed because the reviewed test pinned the WRONG initial
+#    clamp (0): the mutant was the spec's value.
+#    base: SURVIVED
+#    R1 init: colour-sum clamp TRUE (the spec's table): KILLED
+#    R2 FOG+ALPHA rejected on the RGB portion only: SURVIVED
+#    R3 muxSum stored raw (not normalised to 1): SURVIVED
+#    R4 cdDot stored raw (not normalised to 1): SURVIVED
+#    R5 glGet COLOR_SUM_CLAMP answers the enable: SURVIVED
+#    R6 restore keeps the current enable (TEXTURE_BIT pop loses it): SURVIVED
+#    R7 final G may take SPARE0_PLUS_SECONDARY (E,F only): SURVIVED
+#    R8 final: BLUE usage of a product allowed on G (rule dropped for BLUE only) - control: SURVIVED
+#    R9 general input: TEXTURE register bound ignores nunits (any TEXTUREi < 8): KILLED
+#    R10 scale 4 accepted with bias -1/2: KILLED
+#    R11 duplicate check misses cd == sum: KILLED
+#    R12 NUM_GENERAL: float form truncates (2.4 ok, 1.49 ok, 2.5 -> 2 accepted): KILLED
+#    R13 enable: a re-enable bumps the serial: SURVIVED
+#    R14 getter output: SUM_OUTPUT answers cd: KILLED
+#    R15 constants: +inf stored as inf (no upper clamp for inf): KILLED
+#    R16 the switch: 'on' is not a mode: KILLED
+#    R17 alpha-portion BLUE usage refused: KILLED
+#    R18 final: mapping may be any of the eight: KILLED
+#    R19 init: final B = SPARE0 (not SPARE0 + SECONDARY): KILLED
+#    R20 colour-sum clamp: only exactly 1 is TRUE: KILLED
+#
+# 2. Rerun on the fixed test and pin (cff1231). R1 and R12 cannot apply: their anchors are the two
+#    lines the fixes replaced. R8 and R13 survive by design (they are the native harness's controls C1
+#    and C2: R8 adds '&& 1', a no-op; R13 changes what a re-enable commit does, which the ask-then-
+#    commit protocol never reaches). Every other mutant is killed.
+base: SURVIVED
+R1 init: colour-sum clamp TRUE (the spec's table): ANCHOR COUNT 0 - not applied
+R2 FOG+ALPHA rejected on the RGB portion only: KILLED
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 1
+      [FAIL] every_spec_error_changes_nothing
+      [FAIL] fxnv10_h_agrees_with_s0bs_reference
+      FAIL <out>/m02/test_icd_nv10_state.c:802: bad[NEW] (1) != 0 (0)
+      FAIL <out>/m02/test_icd_nv10_state.c:1527: diff[0] (64) != 0 (0)
+      FAIL <out>/m02/test_icd_nv10_state.c:1528: odd (128) != 0 (0)
+R3 muxSum stored raw (not normalised to 1): KILLED
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 0
+      [FAIL] getters_round_trip
+      FAIL <out>/m03/test_icd_nv10_state.c:1030: muxSum 7 reads 1
+      FAIL <out>/m03/test_icd_nv10_state.c:1031: stored as 1, not 7
+R4 cdDot stored raw (not normalised to 1): KILLED
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 0
+      [FAIL] getters_round_trip
+      FAIL <out>/m04/test_icd_nv10_state.c:1029: cdDot 7 reads 1
+      FAIL <out>/m04/test_icd_nv10_state.c:1031: stored as 1, not 7
+R5 glGet COLOR_SUM_CLAMP answers the enable: KILLED
+      [FAIL] the_initial_state_is_the_specs_table
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 0
+      [FAIL] getters_round_trip
+      FAIL <out>/m05/test_icd_nv10_state.c:580: a new context reads the colour-sum clamp TRUE
+      FAIL <out>/m05/test_icd_nv10_state.c:1058: glGet: count, colour flag, value
+      FAIL <out>/m05/test_icd_nv10_state.c:1058: glGet: count, colour flag, value
+R6 restore keeps the current enable (TEXTURE_BIT pop loses it): KILLED
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 0
+      [FAIL] push_and_pop_restore_the_program
+      FAIL <out>/m06/test_icd_nv10_state.c:1107: c.s.serial (29) != ser + 1u (28)
+      FAIL <out>/m06/test_icd_nv10_state.c:1108: c.flushes (29) != fl + 1 (28)
+      FAIL <out>/m06/test_icd_nv10_state.c:1134: c.s.enabled (0) != 1u (1)
+      FAIL <out>/m06/test_icd_nv10_state.c:1135: the program and the enable are back
+R7 final G may take SPARE0_PLUS_SECONDARY (E,F only): KILLED
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 1
+      [FAIL] every_spec_error_changes_nothing
+      [FAIL] fxnv10_h_agrees_with_s0bs_reference
+      FAIL <out>/m07/test_icd_nv10_state.c:802: bad[NEW] (1) != 0 (0)
+      FAIL <out>/m07/test_icd_nv10_state.c:1527: diff[0] (2) != 0 (0)
+      FAIL <out>/m07/test_icd_nv10_state.c:1528: odd (4) != 0 (0)
+R8 final: BLUE usage of a product allowed on G (rule dropped for BLUE only) - control: SURVIVED
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 0
+R9 general input: TEXTURE register bound ignores nunits (any TEXTUREi < 8): KILLED
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 3
+      [FAIL] every_spec_error_changes_nothing
+      [FAIL] fxnv10_h_agrees_with_s0bs_reference
+      FAIL <out>/m09/test_icd_nv10_state.c:802: bad[NEW] (3) != 0 (0)
+      FAIL <out>/m09/test_icd_nv10_state.c:1527: diff[0] (43690) != 0 (0)
+      FAIL <out>/m09/test_icd_nv10_state.c:1528: odd (87380) != 0 (0)
+R10 scale 4 accepted with bias -1/2: KILLED
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 1
+      [FAIL] every_spec_error_changes_nothing
+      [FAIL] fxnv10_h_agrees_with_s0bs_reference
+      FAIL <out>/m10/test_icd_nv10_state.c:802: bad[NEW] (1) != 0 (0)
+      FAIL <out>/m10/test_icd_nv10_state.c:1527: diff[0] (4580) != 0 (0)
+      FAIL <out>/m10/test_icd_nv10_state.c:1528: odd (7300) != 0 (0)
+R11 duplicate check misses cd == sum: KILLED
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 1
+      [FAIL] every_spec_error_changes_nothing
+      [FAIL] fxnv10_h_agrees_with_s0bs_reference
+      FAIL <out>/m11/test_icd_nv10_state.c:802: bad[NEW] (1) != 0 (0)
+      FAIL <out>/m11/test_icd_nv10_state.c:1527: diff[0] (4320) != 0 (0)
+      FAIL <out>/m11/test_icd_nv10_state.c:1528: odd (7320) != 0 (0)
+R12 NUM_GENERAL: float form truncates (2.4 ok, 1.49 ok, 2.5 -> 2 accepted): ANCHOR COUNT 0 - not applied
+R13 enable: a re-enable bumps the serial: SURVIVED
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 0
+R14 getter output: SUM_OUTPUT answers cd: KILLED
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 0
+      [FAIL] the_edges_the_spec_allows_are_accepted
+      [FAIL] getters_round_trip
+      FAIL <out>/m14/test_icd_nv10_state.c:828: sum to SECONDARY_COLOR stored
+      FAIL <out>/m14/test_icd_nv10_state.c:1024: bad (1) != 0 (0)
+R15 constants: +inf stored as inf (no upper clamp for inf): KILLED
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 0
+      [FAIL] constants_are_clamped_to_0_1
+      [FAIL] fxnv10_h_agrees_with_s0bs_reference
+      FAIL <out>/m15/test_icd_nv10_state.c:943: -0 -> +0, NaN -> 0, +inf -> 1, -inf -> 0
+      FAIL <out>/m15/test_icd_nv10_state.c:1623: bad (8) != 0 (0)
+R16 the switch: 'on' is not a mode: KILLED
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 0
+      [FAIL] the_switch_reads_its_words
+      FAIL <out>/m16/test_icd_nv10_state.c:1217: bad (2) != 0 (0)
+      FAIL <out>/m16/test_icd_nv10_state.c:1229: fxnv10_installs(fxnv10_mode(W[i].e, NULL)) (0) != W[i].mode != FXNV_OFF (1)
+      FAIL <out>/m16/test_icd_nv10_state.c:1229: fxnv10_installs(fxnv10_mode(W[i].e, NULL)) (0) != W[i].mode != FXNV_OFF (1)
+      FAIL <out>/m16/test_icd_nv10_state.c:1232: known (9) != 11 (11)
+R17 alpha-portion BLUE usage refused: KILLED
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 0
+      [FAIL] the_edges_the_spec_allows_are_accepted
+      [FAIL] a_call_that_changes_nothing_returns_before_any_flush
+      [FAIL] getters_round_trip
+      [FAIL] push_and_pop_restore_the_program
+      [FAIL] fxnv10_h_agrees_with_s0bs_reference
+R18 final: mapping may be any of the eight: KILLED
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 2
+      [FAIL] every_spec_error_changes_nothing
+      [FAIL] fxnv10_h_agrees_with_s0bs_reference
+      FAIL <out>/m18/test_icd_nv10_state.c:802: bad[NEW] (2) != 0 (0)
+      FAIL <out>/m18/test_icd_nv10_state.c:1527: diff[0] (1764) != 0 (0)
+      FAIL <out>/m18/test_icd_nv10_state.c:1528: odd (3276) != 0 (0)
+R19 init: final B = SPARE0 (not SPARE0 + SECONDARY): KILLED
+      [FAIL] the_initial_state_is_the_specs_table
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 0
+      [FAIL] fxnv10_h_agrees_with_s0bs_reference
+      FAIL <out>/m19/test_icd_nv10_state.c:565: final B = SPARE0 + SECONDARY
+      FAIL <out>/m19/test_icd_nv10_state.c:1459: init_diffs(&s, &r) (1) != 0 (0)
+      FAIL <out>/m19/test_icd_nv10_state.c:1461: init_diffs(&s, &r) (2) != 1 (1)
+R20 colour-sum clamp: only exactly 1 is TRUE: KILLED
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 0
+      [FAIL] a_call_that_changes_nothing_returns_before_any_flush
+      [FAIL] getters_round_trip
+      [FAIL] fxnv10_h_agrees_with_s0bs_reference
+      FAIL <out>/m20/test_icd_nv10_state.c:893: first (1) != 0 (0)
+      FAIL <out>/m20/test_icd_nv10_state.c:1058: glGet: count, colour flag, value
+
+# 3. R1 and R12 re-anchored on the fixed code with the same intent (reviewer_reanchored.py): both killed
+base: SURVIVED
+R1' init: colour-sum clamp FALSE (R1 inverted: the reviewed value, now the bug): KILLED
+      [FAIL] the_initial_state_is_the_specs_table
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 0
+      [FAIL] a_call_that_changes_nothing_returns_before_any_flush
+      [FAIL] fxnv10_h_agrees_with_s0bs_reference
+      FAIL <out>/r01/test_icd_nv10_state.c:544: s.colorSumClamp (0) != 1u (1)
+      FAIL <out>/r01/test_icd_nv10_state.c:580: a new context reads the colour-sum clamp TRUE
+R12' NUM_GENERAL: float form truncates (2.5 -> 2 accepted): KILLED
+      [FAIL] num_general_two_is_accepted_three_rejected
+      60 failing calls: wrong ones OLD 0, OFF 0, NEW 0
+      [FAIL] fxnv10_h_agrees_with_s0bs_reference
+      FAIL <out>/r02/test_icd_nv10_state.c:623: geterr(&c) (0) != E_VALUE (1281)
+      FAIL <out>/r02/test_icd_nv10_state.c:632: num_general(&c) (2) != 1 (1)
+      FAIL <out>/r02/test_icd_nv10_state.c:633: fxnv_round_count(1.5f) (1) != 2 (2)

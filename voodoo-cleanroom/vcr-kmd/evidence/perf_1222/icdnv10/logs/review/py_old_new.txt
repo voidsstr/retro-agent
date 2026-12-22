@@ -1,0 +1,11 @@
+A0 the reviewed test, unmutated (bfda3c6, its pin): failing none
+A  F4/Q6 newfallback not cleared: SURVIVED (the reviewed test)
+A  F4 every fallback cleared under combiners: SURVIVED (the reviewed test)
+A  F6 the colour comment says zero: n/a on bfda3c6 (the anchor is the new comment) - the reviewed test reads no comment of that function (_code blanks them)
+A  F6 the alpha call's comment dropped: n/a on bfda3c6 (the anchor is the new comment) - the reviewed test reads no comment of that function (_code blanks them)
+B0 the new test, unmutated (cff1231): failing none
+B  F4/Q6 newfallback not cleared: KILLED by test_the_code_a_game_reaches_tests_only_what_the_switch_alone_can_set (the new test)
+B  F4 every fallback cleared under combiners: KILLED by test_the_code_a_game_reaches_tests_only_what_the_switch_alone_can_set (the new test)
+B  F6 the colour comment says zero: KILLED by test_the_s1_zero_setup_says_what_each_combine_gives (the new test)
+B  F6 the alpha call's comment dropped: KILLED by test_the_s1_zero_setup_says_what_each_combine_gives (the new test)
+C  the new test with SRC := bfda3c6 (and bfda3c6's pin): failing ['test_the_s1_zero_setup_says_what_each_combine_gives']

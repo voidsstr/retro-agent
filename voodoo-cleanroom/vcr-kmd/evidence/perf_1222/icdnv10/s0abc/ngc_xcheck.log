@@ -1,0 +1,8 @@
+date: 2026-12-22T17:44:32-05:00
+inputs: nvref.h dd1c062b89eaf21083c26da6e5800256, fxnv10_pin.h fc795329fc088b3faacd5d6ec1b36fc0 (S1's file, read only)
+$ gcc -std=c11 -O0 -Wall -I tests/native -I tests/native/stubs voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10/s0abc/ngc_xcheck.c -lm -o $SCRATCH/ngc_xcheck && $SCRATCH/ngc_xcheck
+build rc=0
+nvref.h vs S1's fxnv_set_param: 2164260878 floats compared, 0 disagree
+floorf(x + 0.5f) over [0.5, 2.5): 18874368 floats, 0 differ from exact half-up
+the float below 1/2, 0x1.fffffep-2: floorf(x + 0.5f) = 1, exact = 0
+rc=0

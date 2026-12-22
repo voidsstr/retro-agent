@@ -1,0 +1,23 @@
+# the per-draw Glide state dumps of this run (GLIDE3REC_DUMP), kept on the dev host only: md5, lines, bytes
+06ebc6ab3d4aa22cd0ea87e70323ac28  f3.dump  208 lines  45655 bytes
+3970edf89296972b1d372bcc30512dd7  fc.dump  331 lines  126537 bytes
+b8c9e8c07b9f31e67849e4042605b653  fd.dump  336 lines  128943 bytes
+9fab90875a40159da4be451844a96ffc  f.dump  837 lines  396508 bytes
+1bac5134acaf00357361a0cb9d66408d  fo.dump  203 lines  64358 bytes
+7cc65c3d39dcc0bf555c02ccdba52049  n0.dump  367 lines  146694 bytes
+9fab90875a40159da4be451844a96ffc  n1.dump  837 lines  396508 bytes
+7cc65c3d39dcc0bf555c02ccdba52049  nbad.dump  367 lines  146694 bytes
+9fab90875a40159da4be451844a96ffc  nfold.dump  837 lines  396508 bytes
+9fab90875a40159da4be451844a96ffc  nnospec.dump  837 lines  396508 bytes
+7cc65c3d39dcc0bf555c02ccdba52049  noff.dump  367 lines  146694 bytes
+9fab90875a40159da4be451844a96ffc  non.dump  837 lines  396508 bytes
+9fab90875a40159da4be451844a96ffc  nratio.dump  837 lines  396508 bytes
+06ebc6ab3d4aa22cd0ea87e70323ac28  r3.dump  208 lines  45655 bytes
+7cc65c3d39dcc0bf555c02ccdba52049  r.dump  367 lines  146694 bytes
+7cc65c3d39dcc0bf555c02ccdba52049  rf.dump  367 lines  146694 bytes
+1bac5134acaf00357361a0cb9d66408d  ro.dump  203 lines  64358 bytes
+06ebc6ab3d4aa22cd0ea87e70323ac28  u3.dump  208 lines  45655 bytes
+3970edf89296972b1d372bcc30512dd7  uc.dump  331 lines  126537 bytes
+b8c9e8c07b9f31e67849e4042605b653  ud.dump  336 lines  128943 bytes
+7cc65c3d39dcc0bf555c02ccdba52049  u.dump  367 lines  146694 bytes
+1bac5134acaf00357361a0cb9d66408d  uo.dump  203 lines  64358 bytes

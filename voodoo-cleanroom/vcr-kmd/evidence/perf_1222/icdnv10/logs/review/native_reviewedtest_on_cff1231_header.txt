@@ -1,0 +1,26 @@
+    FAIL tests/native/test_icd_nv10_state.c:497: s.colorSumClamp (1) != 0u (0)
+    FAIL tests/native/test_icd_nv10_state.c:805: first (0) != 1 (1)
+    FAIL tests/native/test_icd_nv10_state.c:806: k (2) != 3 (3)
+    FAIL tests/native/test_icd_nv10_state.c:807: c.flushes (2) != 3 (3)
+    FAIL tests/native/test_icd_nv10_state.c:810: c.flushes (3) != 4 (4)
+    FAIL tests/native/test_icd_nv10_state.c:1024: one value changed
+    FAIL tests/native/test_icd_nv10_state.c:1026: fxnv_restore(&c.s, &saved, 0) (0) != 1 (1)
+    FAIL tests/native/test_icd_nv10_state.c:1027: fxnv_restore(&c.s, &saved, 1) (0) != 1 (1)
+    FAIL tests/native/test_icd_nv10_state.c:1029: c.s.serial (43) != ser + 1u (44)
+== ICD 0.1.107-nv10 S1: GL_NV_register_combiners' state, errors, queries, switch (fxnv10.h) ==
+    fxnv10.h: pinned copy: tests/native/fxnv10_pin.h (== fork bfda3c6 fxnv10.h)
+  [ ok ] header_under_test
+  [FAIL] the_initial_state_is_the_specs_table
+  [ ok ] num_general_two_is_accepted_three_rejected
+    57 failing calls: wrong ones OLD 0, OFF 0, NEW 0
+  [ ok ] every_spec_error_changes_nothing
+  [ ok ] the_edges_the_spec_allows_are_accepted
+  [FAIL] a_call_that_changes_nothing_returns_before_any_flush
+  [ ok ] constants_are_clamped_to_0_1
+  [ ok ] getters_round_trip
+  [FAIL] push_and_pop_restore_the_program
+  [ ok ] the_switch_reads_its_words
+  [ ok ] advertised_only_with_a_mode_in_scope_with_cube_maps_and_dot3
+  [ ok ] s1_every_draw_under_combiners_takes_the_defined_fallback
+  [ ok ] exe_name_is_the_file_after_the_last_separator
+-- ICD 0.1.107-nv10 S1: GL_NV_register_combiners' state, errors, queries, switch (fxnv10.h): 10/13 tests passed --

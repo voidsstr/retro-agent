@@ -1,0 +1,102 @@
+# ICD 0.1.107-nv10 (NV10 S1) - the build, 2026-12-22 (rebuilt after the review)
+
+fork worktree : voodoo-cleanroom/build/cand-nv10/build/retro3dfx-gl (gitignored), branch retro3dfx-0107-nv10
+branch head   : cff1231c2bfc342711e9a413a3587c18b22ef056 (NV10 S1: NUM_GENERAL_COMBINERS_NV from a float rounds on the float itself)
+build tag     : bfda3c6 (ICD 0.1.107-nv10 build tag); the review's fixes sit after it, the tag stays the source's
+base          : b42ed8da30da757a88d430e12394751b4f8ef2da (retro3dfx-0105: ICD 0.1.105's build tag)
+pushed        : no
+
+## commits (oldest first)
+6dbb0bc2deb426d7ee1f00a90d18138ff4f1f4ee NV10 S1: fxnv10.h - GL_NV_register_combiners' state, validation, queries and the RETROGL_NV10 switch, pure C
+f48f18b194ad54d26928ee1bc7ab96a1f83a0a00 NV10 S1: main/nvcombine.c - the 13 GL_NV_register_combiners entry points, the per-context state, display lists
+9a658bc71122fdfaa835069079495ee89851a932 NV10 S1: enable, IsEnabled, the four Get forms and Push/PopAttrib for GL_NV_register_combiners
+0a13b3c78942ec525b1adb6d77942b84dd05f671 NV10 S1: RETROGL_NV10 - read once, the entry points installed only when it names a mode, the extension only in scope with cube maps and DOT3
+2691858347cda49d282610eb8e6df7ef0b0efae7 NV10 S1: every draw under combiners takes the defined fallback (no classifier yet)
+bfda3c6c12c04e92388abe874f47895a116a2104 ICD 0.1.107-nv10 build tag (NV10 S1 candidate)
+ab396afd47855cd8307cbba70b901212a312182c NV10 S1 (review F1): COLOR_SUM_CLAMP_NV starts TRUE, as the spec's New State table says
+638ce20318b4ea3adc7f57d34eb3ec8c8fa3824f NV10 S1 (review F6): the zero setup's comments say what each combine gives
+cff1231c2bfc342711e9a413a3587c18b22ef056 NV10 S1: NUM_GENERAL_COMBINERS_NV from a float rounds on the float itself
+
+## change against 0.1.105
+ src/mesa/drivers/glide/fxapi.c   |  37 +++
+ src/mesa/drivers/glide/fxcaps.h  |   9 +
+ src/mesa/drivers/glide/fxdd.c    |  42 +++-
+ src/mesa/drivers/glide/fxdrv.h   |  18 ++
+ src/mesa/drivers/glide/fxnv10.h  | 777 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ src/mesa/drivers/glide/fxsetup.c |  49 ++++
+ src/mesa/drivers/glide/fxtris.c  |  29 +++
+ src/mesa/drivers/glide/fxvb.c    |   4 +-
+ src/mesa/main/attrib.c           |  43 ++++
+ src/mesa/main/dlist.c            | 222 +++++++++++++++++
+ src/mesa/main/dlist.h            |   6 +
+ src/mesa/main/enable.c           |  20 ++
+ src/mesa/main/extensions.c       |   1 +
+ src/mesa/main/get.c              |  85 +++++++
+ src/mesa/main/mtypes.h           |   9 +
+ src/mesa/main/nvcombine.c        | 344 ++++++++++++++++++++++++++
+ src/mesa/main/nvcombine.h        |  83 +++++++
+ src/mesa/sources                 |   1 +
+ 18 files changed, 1776 insertions(+), 3 deletions(-)
+
+## the build
+cd voodoo-cleanroom/build/cand-nv10 && MESA_LOG=$PWD/mesa.log DRVSUFFIX=-nv10 bash build-mesafx-retail.sh
+  (the script is cand-quality's, paths aside: make clean, then the retail build linking the
+   AmigaMerlin glide3x import lib; CPU=pentium3 TUNE=pentium4; the make log shows
+   -Wall -O2 -ffast-math -march=pentium3 -mtune=pentium4 -mfpmath=sse on every one of its 170
+   compile lines; the 171st gcc line is the link). That tree's .buildnum was set back to 106
+   first, so the rebuild carries the first build's version and the tag in fxdd.c is unchanged:
+   the review's fixes are the same candidate, and no new tag commit was needed (as icd0106q's
+   rebuild after its review).
+version       : 0.1.107-nv10 (.buildnum 107, VERSION 0.1)
+GL_VERSION    : 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10]
+output        : cand-nv10/out/opengl32_retail_v0.1.107-nv10.dll, 2961916 bytes, md5 3451e92b4f4d5f73b2e266a05eb8fe4d
+evidence copy : opengl32_retail_v0.1.107-nv10_3451e92b.dll (the same bytes; never committed)
+withdrawn     : opengl32_retail_v0.1.107-nv10_d4048c97.dll (built from bfda3c6, the reviewed source): taken out
+                of this folder; nothing ever ran it but the host and Wine
+afterwards    : the 160 tracked build products the build rewrites in the fork worktree (158 .o, one .a,
+                lib/opengl32.dll) checked out again and its 5 new .o files removed: git status empty
+
+## compiler warnings, against ICD 0.1.105's build (cand-0105/mesa.log, the same script)
+candidate: 543 warnings; 0.1.105: 543 warnings
+the two lists as (file, message) with line:column removed, sorted: IDENTICAL
+main/nvcombine.c: 0 warnings; no new warning in any file
+
+## the DLL against 0.1.105 (opengl32_retail_v0.1.105_a73eb2b5.dll), read with the helpers test_icd_nv10_source.py uses
+candidate opengl32_retail_v0.1.107-nv10_3451e92b.dll: 195 imported names - gdi32.dll 17, glide3x.dll 67, kernel32.dll 43, msvcrt.dll 52, user32.dll 16
+0.1.105   opengl32_retail_v0.1.105_a73eb2b5.dll: 195 imported names - gdi32.dll 17, glide3x.dll 67, kernel32.dll 43, msvcrt.dll 52, user32.dll 16
+imports identical to 0.1.105's: True
+exports: candidate 966, 0.1.105 966, identical: True
+the 13 GL_NV_register_combiners entry points exported: candidate 13, 0.1.105 13
+SSE2 scan candidate: 5997 functions, 398786 instructions, 0 functions with SSE2 []
+SSE2 scan 0.1.105  : 5972 functions, 395736 instructions, 0 functions with SSE2 []
+nm candidate: __mesa_nvcombine_install present
+nm candidate: __mesa_nvcombine_get present
+nm candidate: __mesa_dlist_init_nvcombine present
+nm candidate: __mesa_CombinerInputNV@24 present
+nm candidate: __mesa_CombinerOutputNV@40 present
+nm candidate: __mesa_FinalCombinerInputNV@16 present
+nm candidate: __mesa_GetCombinerOutputParameterivNV@16 present
+tag [voodoo-cleanroom 0.1.107-nv10] in the DLL: True
+
+## the rebuilt DLL against the reviewed one (what the three fix commits changed in the code)
+d4048c97 (bfda3c6) against 3451e92b (cff1231), function by function (objdump -d): image
+addresses masked, immediates and offsets kept, the alignment padding after each function's
+last instruction left out
+functions: 5997 and 5997; only in one of them: []
+functions whose code differs: 2
+  __mesa_nvcombine_install: 98 -> 98 instructions, 2 lines of diff
+     -movl $0x0,0x16ff0(%edx)
+     +movl $0x1,0x16ff0(%edx)
+  _nvc_param: 190 -> 196 instructions, 32 lines of diff
+  (__mesa_nvcombine_install: fxnv_init, inlined - the colour-sum clamp's initial value, review F1;
+   _nvc_param: fxnv_round_count, inlined - the rounding fix; 638ce20 changed comments only)
+
+## integration: git merge-tree (the trivial form, which writes nothing) against the other 0.1.105/0.1.106 branches
+retro3dfx-0105-texround (088f007): 1 conflict hunk(s) with this branch; 0.1.105 itself (b42ed8d) has 0 with it
+retro3dfx-0105-d3sse (3e1020c): 1 conflict hunk(s) with this branch; 0.1.105 itself (b42ed8d) has 1 with it
+retro3dfx-0105-xstrips (24232e6): 2 conflict hunk(s) with this branch; 0.1.105 itself (b42ed8d) has 2 with it
+retro3dfx-0105-compact2 (75bdf70): 1 conflict hunk(s) with this branch; 0.1.105 itself (b42ed8d) has 1 with it
+retro3dfx-0106-quality (455aae9): 2 conflict hunk(s) with this branch; 0.1.105 itself (b42ed8d) has 2 with it
+the same counts as the reviewed head bfda3c6: every conflict is the build tag line (fxdd.c
+rgl_build_tag) or one 0.1.105 itself already has with that branch (xstrips: the texround log line
+in fxapi.c; quality: the #include line in fxsetup.c); none is in NV10 code

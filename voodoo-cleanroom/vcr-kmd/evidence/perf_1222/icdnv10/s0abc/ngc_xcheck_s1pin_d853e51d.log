@@ -1,0 +1,9 @@
+date: 2026-12-22T17:24:41-05:00
+inputs: nvref.h dd1c062b89eaf21083c26da6e5800256, fxnv10_pin.h d853e51d51cf9e5198dabdd446124481 (S1's file, read only)
+$ gcc -std=c11 -O0 -Wall -I tests/native -I tests/native/stubs voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10/s0abc/ngc_xcheck.c -lm -o $SCRATCH/ngc_xcheck && $SCRATCH/ngc_xcheck
+build rc=0
+DIFF x = 0x1.fffffep-2 (0.49999997): nvref.h refuses, n 1 | S1 ICD accepts, n 1
+nvref.h vs S1's fxnv_set_param: 2164260877 floats compared, 1 disagree
+floorf(x + 0.5f) over [0.5, 2.5): 18874368 floats, 0 differ from exact half-up
+the float below 1/2, 0x1.fffffep-2: floorf(x + 0.5f) = 1, exact = 0
+rc=1

@@ -1,0 +1,73 @@
+{
+ "schema": "nvxref/1",
+ "what": "GL_NV_register_combiners calls of DOOM 3 1.3 (NV10 back end), read from the retail exe by voodoo-cleanroom/tools/nvxref.py: enum arguments only, first argument first, passes in code order",
+ "exe": {"file": "DOOM3.exe", "md5": "7cd77c22b38c223ef1047083e374875a", "size": 5832704},
+ "list": {"enable": "GL_REGISTER_COMBINERS_NV", "loop_calls": "the interaction function", "disable": "GL_REGISTER_COMBINERS_NV"},
+ "passes": [
+  {"label": "A", "calls": [
+   {"fn": "CombinerParameteriNV", "args": ["GL_NUM_GENERAL_COMBINERS_NV", 2]},
+   {"fn": "CombinerParameterfvNV", "args": ["GL_CONSTANT_COLOR0_NV", "<ptr>"]},
+   {"fn": "CombinerInputNV", "args": ["GL_COMBINER0_NV", "GL_RGB", "GL_VARIABLE_A_NV", "GL_CONSTANT_COLOR0_NV", "GL_EXPAND_NORMAL_NV", "GL_RGB"]},
+   {"fn": "CombinerInputNV", "args": ["GL_COMBINER0_NV", "GL_RGB", "GL_VARIABLE_B_NV", "GL_TEXTURE0_ARB", "GL_EXPAND_NORMAL_NV", "GL_RGB"]},
+   {"fn": "CombinerOutputNV", "args": ["GL_COMBINER0_NV", "GL_RGB", "GL_PRIMARY_COLOR_NV", "GL_DISCARD_NV", "GL_DISCARD_NV", "GL_NONE", "GL_NONE", "GL_TRUE", "GL_FALSE", "GL_FALSE"]},
+   {"fn": "CombinerInputNV", "args": ["GL_COMBINER1_NV", "GL_ALPHA", "GL_VARIABLE_A_NV", "GL_PRIMARY_COLOR_NV", "GL_UNSIGNED_IDENTITY_NV", "GL_BLUE"]},
+   {"fn": "CombinerInputNV", "args": ["GL_COMBINER1_NV", "GL_ALPHA", "GL_VARIABLE_B_NV", "GL_TEXTURE1_ARB", "GL_UNSIGNED_IDENTITY_NV", "GL_ALPHA"]},
+   {"fn": "CombinerOutputNV", "args": ["GL_COMBINER1_NV", "GL_ALPHA", "GL_PRIMARY_COLOR_NV", "GL_DISCARD_NV", "GL_DISCARD_NV", "GL_NONE", "GL_NONE", "GL_FALSE", "GL_FALSE", "GL_FALSE"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_A_NV", "GL_ZERO", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_B_NV", "GL_ZERO", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_C_NV", "GL_ZERO", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_D_NV", "GL_ZERO", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_G_NV", "GL_PRIMARY_COLOR_NV", "GL_UNSIGNED_IDENTITY_NV", "GL_ALPHA"]}
+  ]},
+  {"label": "P1", "calls": [
+   {"fn": "CombinerParameteriNV", "args": ["GL_NUM_GENERAL_COMBINERS_NV", 1]},
+   {"fn": "CombinerOutputNV", "args": ["GL_COMBINER0_NV", "GL_ALPHA", "GL_DISCARD_NV", "GL_DISCARD_NV", "GL_DISCARD_NV", "GL_NONE", "GL_NONE", "GL_FALSE", "GL_FALSE", "GL_FALSE"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_A_NV", "GL_ZERO", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_B_NV", "GL_ZERO", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_C_NV", "GL_ZERO", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_D_NV", "GL_ZERO", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_G_NV", "GL_TEXTURE0_ARB", "GL_UNSIGNED_IDENTITY_NV", "GL_ALPHA"]}
+  ]},
+  {"label": "P2", "calls": [
+   {"fn": "CombinerParameteriNV", "args": ["GL_NUM_GENERAL_COMBINERS_NV", 1]},
+   {"fn": "CombinerInputNV", "args": ["GL_COMBINER0_NV", "GL_RGB", "GL_VARIABLE_A_NV", "GL_TEXTURE1_ARB", "GL_EXPAND_NORMAL_NV", "GL_RGB"]},
+   {"fn": "CombinerInputNV", "args": ["GL_COMBINER0_NV", "GL_RGB", "GL_VARIABLE_B_NV", "GL_TEXTURE0_ARB", "GL_EXPAND_NORMAL_NV", "GL_RGB"]},
+   {"fn": "CombinerOutputNV", "args": ["GL_COMBINER0_NV", "GL_RGB", "GL_SPARE0_NV", "GL_DISCARD_NV", "GL_DISCARD_NV", "GL_NONE", "GL_NONE", "GL_TRUE", "GL_FALSE", "GL_FALSE"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_G_NV", "GL_SPARE0_NV", "GL_UNSIGNED_IDENTITY_NV", "GL_BLUE"]}
+  ]},
+  {"label": "P4", "calls": [
+   {"fn": "CombinerParameteriNV", "args": ["GL_NUM_GENERAL_COMBINERS_NV", 2]},
+   {"fn": "CombinerInputNV", "args": ["GL_COMBINER0_NV", "GL_RGB", "GL_VARIABLE_A_NV", "GL_TEXTURE1_ARB", "GL_EXPAND_NORMAL_NV", "GL_RGB"]},
+   {"fn": "CombinerInputNV", "args": ["GL_COMBINER0_NV", "GL_RGB", "GL_VARIABLE_B_NV", "GL_TEXTURE0_ARB", "GL_EXPAND_NORMAL_NV", "GL_RGB"]},
+   {"fn": "CombinerOutputNV", "args": ["GL_COMBINER0_NV", "GL_RGB", "GL_PRIMARY_COLOR_NV", "GL_DISCARD_NV", "GL_DISCARD_NV", "GL_SCALE_BY_TWO_NV", "GL_BIAS_BY_NEGATIVE_ONE_HALF_NV", "GL_TRUE", "GL_FALSE", "GL_FALSE"]},
+   {"fn": "CombinerOutputNV", "args": ["GL_COMBINER0_NV", "GL_ALPHA", "GL_DISCARD_NV", "GL_DISCARD_NV", "GL_DISCARD_NV", "GL_NONE", "GL_NONE", "GL_FALSE", "GL_FALSE", "GL_FALSE"]},
+   {"fn": "CombinerOutputNV", "args": ["GL_COMBINER1_NV", "GL_RGB", "GL_PRIMARY_COLOR_NV", "GL_DISCARD_NV", "GL_DISCARD_NV", "GL_NONE", "GL_NONE", "GL_FALSE", "GL_FALSE", "GL_FALSE"]},
+   {"fn": "CombinerInputNV", "args": ["GL_COMBINER1_NV", "GL_ALPHA", "GL_VARIABLE_A_NV", "GL_PRIMARY_COLOR_NV", "GL_UNSIGNED_IDENTITY_NV", "GL_BLUE"]},
+   {"fn": "CombinerInputNV", "args": ["GL_COMBINER1_NV", "GL_ALPHA", "GL_VARIABLE_B_NV", "GL_PRIMARY_COLOR_NV", "GL_UNSIGNED_IDENTITY_NV", "GL_BLUE"]},
+   {"fn": "CombinerOutputNV", "args": ["GL_COMBINER1_NV", "GL_ALPHA", "GL_PRIMARY_COLOR_NV", "GL_DISCARD_NV", "GL_DISCARD_NV", "GL_SCALE_BY_TWO_NV", "GL_BIAS_BY_NEGATIVE_ONE_HALF_NV", "GL_FALSE", "GL_FALSE", "GL_FALSE"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_D_NV", "GL_PRIMARY_COLOR_NV", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_A_NV", "GL_ZERO", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_B_NV", "GL_ZERO", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_C_NV", "GL_ZERO", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_G_NV", "GL_PRIMARY_COLOR_NV", "GL_UNSIGNED_IDENTITY_NV", "GL_ALPHA"]}
+  ]},
+  {"label": "P3/P5", "calls": [
+   {"fn": "CombinerParameteriNV", "args": ["GL_NUM_GENERAL_COMBINERS_NV", 1]},
+   {"fn": "CombinerInputNV", "args": ["GL_COMBINER0_NV", "GL_RGB", "GL_VARIABLE_A_NV", "GL_TEXTURE0_ARB", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"alternatives": [
+    {"fn": "CombinerInputNV", "args": ["GL_COMBINER0_NV", "GL_RGB", "GL_VARIABLE_B_NV", "GL_PRIMARY_COLOR_NV", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+    {"fn": "CombinerInputNV", "args": ["GL_COMBINER0_NV", "GL_RGB", "GL_VARIABLE_B_NV", "GL_PRIMARY_COLOR_NV", "GL_UNSIGNED_INVERT_NV", "GL_RGB"]},
+    {"fn": "CombinerInputNV", "args": ["GL_COMBINER0_NV", "GL_RGB", "GL_VARIABLE_B_NV", "GL_ZERO", "GL_UNSIGNED_INVERT_NV", "GL_RGB"]}
+   ]},
+   {"fn": "CombinerInputNV", "args": ["GL_COMBINER0_NV", "GL_RGB", "GL_VARIABLE_C_NV", "GL_TEXTURE1_ARB", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "CombinerInputNV", "args": ["GL_COMBINER0_NV", "GL_RGB", "GL_VARIABLE_D_NV", "GL_CONSTANT_COLOR1_NV", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "CombinerOutputNV", "args": ["GL_COMBINER0_NV", "GL_RGB", "GL_SPARE0_NV", "GL_SPARE1_NV", "GL_DISCARD_NV", "GL_NONE", "GL_NONE", "GL_FALSE", "GL_FALSE", "GL_FALSE"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_A_NV", "GL_SPARE1_NV", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_B_NV", "GL_SPARE0_NV", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_C_NV", "GL_ZERO", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_D_NV", "GL_ZERO", "GL_UNSIGNED_IDENTITY_NV", "GL_RGB"]},
+   {"fn": "FinalCombinerInputNV", "args": ["GL_VARIABLE_G_NV", "GL_ZERO", "GL_UNSIGNED_IDENTITY_NV", "GL_ALPHA"]},
+   {"fn": "CombinerParameterfvNV", "args": ["GL_CONSTANT_COLOR1_NV", "<ptr>"], "loop": true}
+  ]}
+ ]
+}

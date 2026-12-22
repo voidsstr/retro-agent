@@ -1,0 +1,26 @@
+### cand: root /tmp/claude-1000/s/853737761776/scratchpad/root_cand
+### clone: /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-nv10/build/retro3dfx-gl at cff1231 NV10 S1: NUM_GENERAL_COMBINERS_NV from a float rounds on the float itself
+### native: gcc -std=c11 -O0 -g -Wall -I tests/native -I tests/native/stubs <test> -lm
+  test_icd_color16                         rc=0 warnings=0 -- ICD 0.1.90 RETROGL_COLOR16 (fxcolor16.h): 10/10 tests passed --
+  test_icd_color_buffers                   rc=0 warnings=0 -- MesaFX colour-buffer count (ICD 0.1.81 -> 0.1.82): 3/3 tests passed --
+  test_icd_cubeface                        rc=0 warnings=0 -- ICD 0.1.94 RETROGL_CUBEMAP=face (fxcube.h): 18/18 tests passed --
+  test_icd_cubeface_default                rc=0 warnings=0 -- ICD 0.1.99 RETROGL_CUBEMAP default doom3 (fxdoom3.h fxcm_mode/fxcm_active): 6/6 tests passed --
+  test_icd_d3palspeed                      rc=0 warnings=0 -- ICD 0.1.94 DOT3 palette made cheap (fxd3pal.h): 22/22 tests passed --
+  test_icd_d3palsse                        rc=0 warnings=0 -- ICD 0.1.105 candidate: DOT3 palettes with SSE (fxd3psse.h): 13/13 tests passed --
+  test_icd_doom3                           rc=0 warnings=0 -- ICD 0.1.93 DOOM 3-class features (fxdoom3.h): 25/25 tests passed --
+  test_icd_exit_shutdown                   rc=0 warnings=0 -- MesaFX ICD shuts Glide down at process exit (fix 0.1.62): 5/5 tests passed --
+  test_icd_gamma_report                    rc=0 warnings=0 -- MesaFX ICD reports the real DAC ramp to WGL_3DFX_gamma_control (fix 0.1.77): 5/5 tests passed --
+  test_icd_lightsplit                      rc=0 warnings=0 -- ICD RETROGL_LIGHTSPLIT: the vertex-mode light term cut per edge (fxlsplit.h): 15/15 tests passed --
+  test_icd_lodbias_rule                    rc=0 warnings=0 -- ICD 0.1.106-quality I4: one LOD-bias rule per TMU, the board's own open-time bias, no write by default (fxlodbias.h): 12/12 tests passed --
+  test_icd_nv10_state                      rc=0 warnings=0 -- ICD 0.1.107-nv10 S1: GL_NV_register_combiners' state, errors, queries, switch (fxnv10.h): 14/14 tests passed --
+  test_icd_statetex                        rc=0 warnings=0 -- ICD 0.1.88/0.1.89/0.1.91 RETROGL_EXT_SHADOW (default on) / RETROGL_EAGER_TEX (fxstatetex.h): 24/24 tests passed --
+  test_icd_strips                          rc=0 warnings=0 -- MesaFX RETROGL_STRIPS: GL_TRIANGLES lists as Glide strips (ICD 0.1.102 candidate): 8/8 tests passed --
+  test_icd_texcompress                     rc=0 warnings=0 -- ICD 0.1.89/0.1.91/0.1.92 RETROGL_TEXCOMPRESS (fxtexcomp.h): 22/22 tests passed --
+  test_icd_texround                        rc=0 warnings=0 -- MesaFX RETROGL_TEXROUND: 16-bit texels rounded for the TMU's MSB replication (ICD 0.1.105 candidate, true source: voodoo-cleanroom/build/retro3dfx-gl src/mesa/main/texround16.h): 5/5 tests passed --
+  test_icd_tnlreuse                        rc=0 warnings=0 -- ICD 0.1.94 transformed-vertex reuse (tnl/t_reuse.h): 15/15 tests passed --
+  test_icd_ubcolor                         rc=0 warnings=0 -- MesaFX RETROGL_UBCOLOR: colour bytes into the vertex (ICD 0.1.104, on by default, true source: voodoo-cleanroom/build/retro3dfx-gl fxubcol.h): 4/4 tests passed --
+  test_icd_vboguard                        rc=0 warnings=0 -- ICD 0.1.95 vertex-buffer guard + RETROGL_VBO (tnl/t_vboguard.h): 12/12 tests passed --
+  test_icd_xstrips                         rc=0 warnings=0 -- icd_xstrips (fxstrip_exact_pin.h): 14/14 tests passed --
+### native cand: 20 binaries, 0 failed or did not build, tests 252/252 passed, 0 compiler warnings
+### python: python3 -m pytest tests/python/test_icd*.py -p no:cacheprovider -q -rfEs
+### python cand rc=1: SKIPPED [1] tests/python/test_icd_caps_source.py:329: this checkout reads its own retro3dfx-gl clone, not the main tree's - whether the main tree's clone is past the pending pin branch was NOT checked

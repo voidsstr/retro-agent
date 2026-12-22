@@ -1,0 +1,130 @@
+ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+EXTSTR GL_ARB_multitexture GL_SGIS_multitexture GL_ARB_point_sprite GL_ARB_texture_compression GL_ARB_texture_cube_map GL_ARB_texture_env_add GL_ARB_texture_env_combine GL_ARB_texture_env_dot3 GL_ARB_texture_mirrored_repeat GL_ARB_transpose_matrix GL_ARB_window_pos GL_EXT_abgr GL_EXT_bgra GL_EXT_blend_equation_separate GL_EXT_blend_func_separate GL_EXT_blend_subtract GL_EXT_clip_volume_hint GL_EXT_compiled_vertex_array GL_EXT_copy_texture GL_EXT_draw_range_elements GL_EXT_fog_coord GL_EXT_multi_draw_arrays GL_EXT_packed_pixels GL_EXT_paletted_texture GL_EXT_polygon_offset GL_EXT_rescale_normal GL_EXT_secondary_color GL_EXT_separate_specular_color GL_EXT_shared_texture_palette GL_EXT_stencil_two_side GL_EXT_stencil_wrap GL_EXT_subtexture GL_EXT_texture GL_EXT_texture3D GL_EXT_texture_compression_s3tc GL_EXT_texture_edge_clamp GL_EXT_texture_env_add GL_EXT_texture_env_combine GL_EXT_texture_env_dot3 GL_EXT_texture_lod_bias GL_EXT_texture_object GL_EXT_vertex_array GL_3DFX_texture_compression_FXT1 GL_APPLE_packed_pixels GL_ATI_blend_equation_separate GL_IBM_multimode_draw_arrays GL_IBM_rasterpos_clip GL_IBM_texture_mirrored_repeat GL_INGR_blend_func_separate GL_MESA_window_pos GL_NV_blend_square GL_NV_light_max_exponent GL_NV_register_combiners GL_NV_texgen_reflection GL_SGIS_texture_edge_clamp GL_SGIS_texture_lod GL_SUN_multi_draw_arrays GL_S3_s3tc WGL_3DFX_gamma_control WGL_EXT_swap_control WGL_EXT_extensions_string WGL_ARB_extensions_string
+NVEXT 1
+PROC glCombinerParameterfvNV wgl=1 drv=1 export=1 same=1
+PROC glCombinerParameterivNV wgl=1 drv=1 export=1 same=1
+PROC glCombinerParameterfNV wgl=1 drv=1 export=1 same=1
+PROC glCombinerParameteriNV wgl=1 drv=1 export=1 same=1
+PROC glCombinerInputNV wgl=1 drv=1 export=1 same=1
+PROC glCombinerOutputNV wgl=1 drv=1 export=1 same=1
+PROC glFinalCombinerInputNV wgl=1 drv=1 export=1 same=1
+PROC glGetCombinerInputParameterfvNV wgl=1 drv=1 export=1 same=1
+PROC glGetCombinerInputParameterivNV wgl=1 drv=1 export=1 same=1
+PROC glGetCombinerOutputParameterfvNV wgl=1 drv=1 export=1 same=1
+PROC glGetCombinerOutputParameterivNV wgl=1 drv=1 export=1 same=1
+PROC glGetFinalCombinerInputParameterfvNV wgl=1 drv=1 export=1 same=1
+PROC glGetFinalCombinerInputParameterivNV wgl=1 drv=1 export=1 same=1
+PROCS 13/13
+SAFE enable=0 disable=0 isenabled=0/0 num=1/0 max=2/0 clamp=1/0 c0=0,0,0,0/0 c1=0,0,0,0/0 reg=0/0
+STEP 01 A fill hash=62f075740722338d verts=2607 calls=144 state=c8cd88a418d2dfa3 draws=144
+STEP 02 A falloff alpha hash=8b1076e119207016 verts=2976 calls=167 state=a0de891633dae418 draws=167
+STEP 03 A dot3 vertex hash=c69cd67c2e1e397d verts=3333 calls=187 state=29a2368dcdf7a518 draws=187
+STEP 04 A dot3 palette hash=48e672accff61297 verts=3733 calls=198 state=bbc0dfe3f6059a0f draws=198
+STEP 05 A diffuse hash=7b3b4b29fed82c22 verts=4086 calls=223 state=1c3bb984bba28bf1 draws=223
+STEP 06 A cube dropped hash=54aa325b10b01900 verts=4515 calls=228 state=9992bedb7cc26522 draws=228
+STEP 07 A two-sided stencil hash=3136a2f730964440 verts=5043 calls=356 state=2290627d097194a2 draws=356
+STEP 08 A plain textured hash=3514e0d8e9ee94d6 verts=5419 calls=367 state=2e30a4ad30bc7f14 draws=367
+ERR phaseA 0
+STEP 09 B shadows (combiners off) hash=615c1952349d4f0e verts=5947 calls=495 state=b2d085812754e894 draws=495
+SEQ enable err=0
+SEQ B A ambient err=0
+STEP 10 B A ambient hash=6f8a415c85512592 verts=6257 calls=521 state=6383980611258dd4 draws=521
+SEQ B P3 after A err=0
+STEP 11 B P3 after A hash=6f8a415c85512592 verts=6257 calls=521 state=6383980611258dd4 draws=521
+SEQ B P1 falloff err=0
+STEP 12 B P1 falloff hash=c77f7b67c46b2a10 verts=6560 calls=548 state=0408a0df4ea9cc44 draws=548
+SEQ B P2 bump.L err=0
+STEP 13 B P2 bump.L hash=c1be6cd393dba4d1 verts=6863 calls=575 state=21c30b5e4c177d24 draws=575
+SEQ B P3 modulate err=0
+STEP 14 B P3 modulate hash=c1be6cd393dba4d1 verts=6863 calls=575 state=21c30b5e4c177d24 draws=575
+SEQ B P3 inverse err=0
+STEP 15 B P3 inverse hash=c1be6cd393dba4d1 verts=6863 calls=575 state=21c30b5e4c177d24 draws=575
+SEQ B P3 ignore err=0
+STEP 16 B P3 ignore hash=c1be6cd393dba4d1 verts=6863 calls=575 state=21c30b5e4c177d24 draws=575
+SEQ B P4 bump.H err=0
+STEP 17 B P4 bump.H hash=0a1d68fdad98cf1d verts=7143 calls=601 state=eff4d03c9b7cbae4 draws=601
+SEQ B P5 specular err=0
+STEP 18 B P5 specular hash=0a1d68fdad98cf1d verts=7143 calls=601 state=eff4d03c9b7cbae4 draws=601
+SEQ disable err=0
+STEP 19 B shadows between hash=a7ed1d80e871a4c5 verts=7651 calls=729 state=74b1bba61de2b464 draws=729
+SEQ B P1 translucent err=0
+STEP 20 B P1 translucent hash=34061d658d980717 verts=7915 calls=753 state=320579213d19abf4 draws=753
+SEQ B P2 translucent err=0
+STEP 21 B P2 translucent hash=63f45d311295a595 verts=8173 calls=778 state=94be55f9f0e40ebe draws=778
+SEQ B P3 translucent err=0
+STEP 22 B P3 translucent hash=63f45d311295a595 verts=8173 calls=778 state=94be55f9f0e40ebe draws=778
+SEQ B P4 translucent err=0
+STEP 23 B P4 translucent hash=2f2b0c1e0e888204 verts=8418 calls=801 state=c28d0f62fe627984 draws=801
+SEQ B P5 translucent err=0
+STEP 24 B P5 translucent hash=2f2b0c1e0e888204 verts=8418 calls=801 state=c28d0f62fe627984 draws=801
+STEP 25 B fallback alpha-only hash=445805b82ce7092e verts=8662 calls=827 state=8d336e33e01c0508 draws=827
+STEP 26 B fallback rgb hash=445805b82ce7092e verts=8662 calls=827 state=8d336e33e01c0508 draws=827
+CHECK feedback under combiners ok values=1078
+STEP 27 B feedback hash=445805b82ce7092e verts=8662 calls=827 state=8d336e33e01c0508 draws=827
+STEP 28 B off again hash=265353fa1a636875 verts=8944 calls=837 state=425d1a850fd18d98 draws=837
+ERR phaseB 0
+CHECK num.f=2 ok num=2
+CHECK num.f=1 ok num=1
+CHECK num.iv=2 ok num=2
+CHECK num.fv=1 ok num=1
+CHECK max=2 ok max=2
+CHECK clamp=1 ok b=1 d=1 f=1 i=1
+CHECK clamp=0 under combiners ok b=0 i=0
+CHECK num.f=0.49999997 INVALID_VALUE ok err=501 want=501
+CHECK num.f=0.49999997 changed nothing ok num=1
+CHECK c0.fv clamped ok 1 0 0.5 1
+CHECK c0 as int ok 7fffffff 0 3fffffff 7fffffff
+CHECK c0 as bool ok 1 0 1 1
+CHECK c1.iv ok 1 2.32831e-10 0.5 0
+CHECK in.iv ok 84c1 8538 1905
+CHECK in.fv ok 33984
+CHECK out.iv ok 852c 853e 8541 1
+CHECK out.fv ok 34110
+CHECK out dots and mux read 1 ok 1 1 1
+CHECK fin.iv ok 852c 1906 0 8536
+CHECK fin.fv ok 0
+CHECK forms no error ok err=0 want=0
+CHECK num=3 INVALID_VALUE ok err=501 want=501
+CHECK num=3 changed nothing ok num=2
+CHECK num=0 INVALID_VALUE ok err=501 want=501
+CHECK num=2 accepted ok err=0 want=0
+CHECK num=2 set ok num=2
+CHECK rgb usage on alpha ok err=502 want=502
+CHECK alpha input unchanged ok 1906
+CHECK blue on rgb ok err=502 want=502
+CHECK fog alpha ok err=502 want=502
+CHECK fog alpha on the alpha portion ok err=502 want=502
+CHECK dot on alpha ok err=501 want=501
+CHECK half scale with bias ok err=502 want=502
+CHECK rgb output unchanged ok 852c 853e
+CHECK duplicate output ok err=502 want=502
+CHECK final G rgb ok err=502 want=502
+CHECK final A spare0+secondary ok err=502 want=502
+CHECK final E e_times_f ok err=502 want=502
+CHECK final G e_times_f blue ok err=502 want=502
+CHECK final G spare0+secondary blue ok err=502 want=502
+CHECK final G unchanged ok 1906
+CHECK final mapping ok err=500 want=500
+CHECK final A unchanged ok 0
+CHECK stage 2 of 2 ok err=500 want=500
+CHECK general variable E ok err=500 want=500
+CHECK texture2 of 2 units ok err=500 want=500
+CHECK scalar form of a colour ok err=500 want=500
+CHECK bad getter writes nothing ok wrote
+CHECK bad getter pname ok err=500 want=500
+CHECK inside begin/end ok err=502 want=502
+CHECK begin/end changed nothing ok num=2
+CHECK pop texture|enable ok num=2 c0=0.1..0.4 in=84c1 en=1
+CHECK pop enable only ok num=1 en=1
+CHECK pop texture only ok num=2 en=1
+CHECK attrib no error ok err=0 want=0
+CHECK compile changed nothing ok num=1 getter=84c1
+CHECK compile no error ok err=0 want=0
+CHECK call list ok num=2 c1=0.5
+CHECK compile and execute ok num=1
+CHECK call list 2 ok num=1
+CHECK bad value compiles ok err=0 want=0
+CHECK bad value at execute ok err=501 want=501
+CHECK bad list changed nothing ok num=1
+CHECKS 64 failed 0
+DONE

@@ -1,0 +1,122 @@
+mutation runs, 2026-12-22 17:29, mirror /tmp/claude-1000/s/853737761776/scratchpad/mut/repo
+  input ee7de6885b05961ebf154a6b7eb2f0f9 tests/pytest.ini
+  input 427f5d0f096280c9675492d0df2769c4 tests/python/test_nvxref.py
+  input 6ed86744f096dd29262966c847613f79 tests/python/test_nvspec_model.py
+  input dd1c062b89eaf21083c26da6e5800256 tests/native/nvref.h
+  input bf3d363c83483d38d16e67e5802ef32e tests/native/test_nvref.c
+  input 9f337beca77da0c98abe7e15f5a2938f tests/native/munit.h
+  input 4538014ce75e27631045d4af22a9a2d7 voodoo-cleanroom/tools/nvxref.py
+  input 318d7a1253af080f5085d6bbac1967c7 voodoo-cleanroom/tools/nvspec_model.py
+  input faecc48ac505722283415b3da746da03 voodoo-cleanroom/tools/fixtures/nv10_retail_calls.json
+BASELINE nvxref  10 passed, 0 failed, 0 errors
+BASELINE nvspec  8 passed, 0 failed, 0 errors
+BASELINE nvref   17/17 passed, rc 0, warnings: 0
+BASELINE nvref_ub 17/17 passed, rc 0, warnings: 0
+X1    nvxref KILLED   nvxref.py | the backward walk ignores jump-target predecessors | 6 passed, 2 failed, 2 errors | failing: test_live_exe_equals_the_fixture, test_live_shared_pushes_need_the_predecessor_walk, test_synthetic_alternatives_loop_and_region, test_synthetic_shared_pushes
+X2    nvxref KILLED   nvxref.py | arguments returned last-pushed first | 5 passed, 3 failed, 2 errors | failing: test_live_exe_equals_the_fixture, test_live_shared_pushes_need_the_predecessor_walk, test_synthetic_loop_member_must_reach_the_back_edge, test_synthetic_refusals, test_synthetic_shared_pushes
+X3    nvxref KILLED   nvxref.py | pointer rule without "call first": first mov [X], eax | 7 passed, 1 failed, 2 errors | failing: test_live_exe_equals_the_fixture, test_live_shared_pushes_need_the_predecessor_walk, test_synthetic_pointer_rule_needs_call_first
+X4    nvxref KILLED   nv10_retail_calls.json | fixture: P4 stage 0 output without x2 / -1/2 | 7 passed, 3 failed, 0 errors | failing: test_fixture_equals_design_section2, test_live_exe_equals_the_fixture, test_nvref_c_transcribes_the_fixture
+X5    nvxref KILLED   nv10_retail_calls.json | fixture: P4's stage-1 RGB output dropped | 7 passed, 3 failed, 0 errors | failing: test_fixture_equals_design_section2, test_live_exe_equals_the_fixture, test_nvref_c_transcribes_the_fixture
+X6    nvxref KILLED   nv10_retail_calls.json | fixture: the three B alternatives merged into one call | 8 passed, 2 failed, 0 errors | failing: test_fixture_equals_design_section2, test_live_exe_equals_the_fixture
+X7    nvxref KILLED   nvxref.py | no function region: the walk follows the tail jump | 7 passed, 3 failed, 0 errors | failing: test_live_exe_equals_the_fixture, test_live_shared_pushes_need_the_predecessor_walk, test_synthetic_alternatives_loop_and_region
+X8    nvxref KILLED   nv10_retail_calls.json | fixture: P3/P5's loop flag dropped | 8 passed, 2 failed, 0 errors | failing: test_fixture_equals_design_section2, test_live_exe_equals_the_fixture
+X9    nvxref KILLED   nv10_retail_calls.json | fixture: an address in place of <ptr> | 6 passed, 4 failed, 0 errors | failing: test_fixture_equals_design_section2, test_fixture_holds_enum_arguments_only, test_live_exe_equals_the_fixture, test_nvref_c_transcribes_the_fixture
+X10   nvxref KILLED   nvxref.py | an unknown enum value is written as hex, not refused | 9 passed, 1 failed, 0 errors | failing: test_synthetic_refusals
+X11   nvxref KILLED   nvxref.py | calls inside the loop are not marked | 7 passed, 3 failed, 0 errors | failing: test_live_exe_equals_the_fixture, test_synthetic_alternatives_loop_and_region, test_synthetic_loop_member_must_reach_the_back_edge
+X12   nvxref KILLED   test_nvref.c | test_nvref.c: P2's G transcribed with ALPHA, not BLUE | 9 passed, 1 failed, 0 errors | failing: test_nvref_c_transcribes_the_fixture
+X12c  nvref  KILLED   test_nvref.c | the same mutant, seen by the C test | 16/17 passed, rc 1, warnings: 0 | failing: t_fixture_passes_in_code_order
+N1    nvref  KILLED   nvref.h | bias after scale | 13/17 passed, rc 1, warnings: 0 | failing: t_dot_products, t_fixture_passes_in_code_order, t_p4_specular_f, t_scale_bias_order_and_clamp
+N2    nvref  KILLED   nvref.h | mux sense reversed (pre 2000-08-11) | 15/17 passed, rc 1, warnings: 0 | failing: t_mux_sense_and_incoming_spare0, t_undefined_reads_show
+N3    nvref  KILLED   nvref.h | AB dot not replicated: component products | 13/17 passed, rc 1, warnings: 0 | failing: t_dot_products, t_dot_then_sum_interpretation, t_fixture_passes_in_code_order, t_p4_specular_f
+N4    nvref  KILLED   nvref.h | UNSIGNED_IDENTITY without the clamp at 0 | 15/17 passed, rc 1, warnings: 0 | failing: t_mappings_table4, t_p4_specular_f
+N5    nvref  KILLED   nvref.h | FOG alpha 0 with fog off (2000-04-04 history reading) | 11/17 passed, rc 1, warnings: 0 | failing: t_fixture_passes_in_code_order, t_general_component_usage, t_initial_state_tables5_6, t_number_of_stages, t_register_set_table1, t_undefined_reads_show
+N6    nvref  KILLED   nvref.h | initial B = TEXTURE#, UNSIGNED_IDENTITY (pre 2000-10-31) | 13/17 passed, rc 1, warnings: 0 | failing: t_initial_state_tables5_6, t_number_of_stages, t_p4_specular_f, t_undefined_reads_show
+N7    nvref  KILLED   nvref.h | final RGB without min(., 1) | 16/17 passed, rc 1, warnings: 0 | failing: t_final_combiner_formula
+N8    nvref  KILLED   nvref.h | COLOR_SUM_CLAMP ignored (never clamps) | 16/17 passed, rc 1, warnings: 0 | failing: t_final_pseudo_registers
+N9    nvref  KILLED   nvref.h | ngc = MAX rejected (the Errors-section reading) | 11/17 passed, rc 1, warnings: 0 | failing: t_fixture_passes_in_code_order, t_mappings_table4, t_mux_sense_and_incoming_spare0, t_number_of_stages, t_p4_specular_f, t_setter_errors
+N10   nvref  KILLED   nvref.h | portions run one after the other, RGB first (alpha reads RGB's writes) | 16/17 passed, rc 1, warnings: 0 | failing: t_portions_read_the_incoming_set
+N11   nvref  KILLED   nvref.h | BLUE usage ignored on the alpha portion | 13/17 passed, rc 1, warnings: 0 | failing: t_fixture_passes_in_code_order, t_general_component_usage, t_p4_specular_f, t_portions_read_the_incoming_set
+N12   nvref  KILLED   nvref.h | portions one after the other, alpha first (the mux reads the stage's own SPARE0.a) | 15/17 passed, rc 1, warnings: 0 | failing: t_mux_sense_and_incoming_spare0, t_undefined_reads_show
+N13   nvref  KILLED   nvref.h | undefined registers read as 0, not NaN | 14/17 passed, rc 1, warnings: 0 | failing: t_dot_products, t_register_set_table1, t_undefined_reads_show
+N14   nvref  KILLED   nvref.h | CombinerInputNV stores before its semantic check | 16/17 passed, rc 1, warnings: 0 | failing: t_setter_errors
+N15   nvref  KILLED   nvref.h | E_TIMES_F from the unmapped registers | 16/17 passed, rc 1, warnings: 0 | failing: t_final_pseudo_registers
+N16   nvref  KILLED   nvref.h | nvr_eval evaluates a state the spec rejects | rc -11 (abort), warnings: 0 | failing: t_setter_errors
+N17   nvref  KILLED   nvref.h | Table .2: an ALPHA texel replicated to RGB | 16/17 passed, rc 1, warnings: 0 | failing: t_texel_table2
+N18   nvref  KILLED   nvref.h | constant colours not clamped to [0, 1] | 16/17 passed, rc 1, warnings: 0 | failing: t_register_set_table1
+N19   nvref  KILLED   nvref.h | final G's BLUE usage ignored | 15/17 passed, rc 1, warnings: 0 | failing: t_final_combiner_formula, t_fixture_passes_in_code_order
+N20   nvref  KILLED   nvref.h | dot product with a sum refused (pre-2003 error) | 16/17 passed, rc 1, warnings: 0 | failing: t_dot_then_sum_interpretation
+N21   nvref  KILLED   nvref.h | every stage runs, whatever NUM_GENERAL_COMBINERS says | 11/17 passed, rc 1, warnings: 0 | failing: t_final_pseudo_registers, t_fixture_passes_in_code_order, t_general_component_usage, t_initial_state_tables5_6, t_number_of_stages, t_undefined_reads_show
+N22   nvref  KILLED   nvref.h | fog usage error checked on the portion (pre 2000-06-08) | 16/17 passed, rc 1, warnings: 0 | failing: t_setter_errors
+S1    nvspec KILLED   nvspec_model.py | f with the bias after the scale | 1 passed, 7 failed, 0 errors | failing: test_coherent_energy_table, test_f_at_the_design_angles, test_incoherent_table, test_lobe_rule_and_f75, test_one_normal_set_cannot_carry_the_wide_angle_claims, test_table_error_per_lobe_at_its_chosen_size, test_wide_angle_rows
+S2    nvspec KILLED   nvspec_model.py | the f = 1/2 crossing solved with sqrt 2 | 5 passed, 3 failed, 0 errors | failing: test_coherent_energy_table, test_lobe_rule_and_f75, test_table_error_per_lobe_at_its_chosen_size
+S3    nvspec KILLED   nvspec_model.py | no x4 rule: G clipped at 2 up to 75 degrees | 7 passed, 1 failed, 0 errors | failing: test_lobe_rule_and_f75
+S4    nvspec KILLED   nvspec_model.py | R_c without the 3-degree margin | 6 passed, 2 failed, 0 errors | failing: test_lobe_rule_and_f75, test_table_error_per_lobe_at_its_chosen_size
+S5    nvspec KILLED   nvspec_model.py | bilinear without the half-texel offset | 3 passed, 5 failed, 0 errors | failing: test_coherent_energy_table, test_incoherent_table, test_one_normal_set_cannot_carry_the_wide_angle_claims, test_table_error_per_lobe_at_its_chosen_size, test_wide_angle_rows
+S6    nvspec KILLED   nvspec_model.py | ratio expanded without repeating its top bits | 6 passed, 2 failed, 0 errors | failing: test_coherent_energy_table, test_lobe_rule_and_f75
+S7    nvspec KILLED   nvspec_model.py | ratio truncated to 5 bits | 5 passed, 3 failed, 0 errors | failing: test_coherent_energy_table, test_one_normal_set_cannot_carry_the_wide_angle_claims, test_wide_angle_rows
+S8    nvspec KILLED   nvspec_model.py | tilt law median 10 degrees | 4 passed, 3 failed, 1 errors | failing: test_coherent_energy_table, test_incoherent_table, test_one_normal_set_cannot_carry_the_wide_angle_claims, test_wide_angle_rows
+S9    nvspec KILLED   nvspec_model.py | effective table rounded, not truncated (pooled) | 7 passed, 1 failed, 0 errors | failing: test_wide_angle_rows
+S10   nvspec KILLED   nvspec_model.py | normals not stored as 8-bit texels | 6 passed, 2 failed, 0 errors | failing: test_coherent_energy_table, test_one_normal_set_cannot_carry_the_wide_angle_claims
+S11   nvspec KILLED   nvspec_model.py | F > 0.1 tested on the 0-1 scale (dense) | 7 passed, 1 failed, 0 errors | failing: test_table_error_per_lobe_at_its_chosen_size
+S12   nvspec SURVIVED nvspec_model.py | no zero outer ring | 8 passed, 0 failed, 0 errors
+S13   nvspec KILLED   nvspec_model.py | 4096 normals per set | 6 passed, 2 failed, 0 errors | failing: test_incoherent_table, test_one_normal_set_cannot_carry_the_wide_angle_claims
+S14   nvspec KILLED   nvspec_model.py | no G = 1 fallback for the flat normal (single lobe) | 7 passed, 1 failed, 0 errors | failing: test_coherent_energy_table
+S15   nvspec KILLED   nvspec_model.py | served band not widened by the 10-degree spread | 7 passed, 1 failed, 0 errors | failing: test_table_error_per_lobe_at_its_chosen_size
+S16   nvspec SURVIVED nvspec_model.py | GeForce2 F rounded, not truncated | 8 passed, 0 failed, 0 errors
+R3    nvref  KILLED   nvref.h | ALPHA usage ignored on the RGB portion (review) | 16/17 passed, rc 1, warnings: 0 | failing: t_general_component_usage
+R11   nvref  KILLED   nvref.h | ab == sum not refused (review) | 16/17 passed, rc 1, warnings: 0 | failing: t_setter_errors
+R12   nvref  KILLED   nvref.h | ngc from a float truncated, not rounded (review) | 16/17 passed, rc 1, warnings: 0 | failing: t_setter_errors
+R12g  nvref_ub KILLED   nvref.h | the range check before the conversion removed: the code before the review (NaN cast to int); UBSan build | rc 1 (abort: UBSan "nan is outside the range of representable values of type 'int'"), warnings: 0 | failing: t_setter_errors
+R12g-plain nvref  KILLED   nvref.h | the same, plain build: its NaN case is invisible here (x86-64 cvttss2si gives INT_MIN, refused by accident), but 0x1.fffffep-2 is not: floorf(x + 0.5f) rounds it up to 1, accepted | 16/17 passed, rc 1, warnings: 0 | failing: t_setter_errors
+R12n  nvref_ub KILLED   nvref.h | the range check written so NaN passes it; UBSan build | rc 1 (abort: UBSan "nan is outside the range of representable values of type 'int'"), warnings: 0 | failing: t_setter_errors
+R12n-plain nvref  SURVIVED nvref.h | the same, plain build: EXPECTED TO SURVIVE (only NaN gets through, and (int) NaN is INT_MIN on x86-64, refused by accident; R12n is its UBSan run) | 17/17 passed, rc 0, warnings: 0
+R12u  nvref_ub KILLED   nvref.h | the range check without its upper bound (1e30 and +inf reach the conversion); UBSan build | rc 1 (abort: UBSan "inf is outside the range of representable values of type 'int'"), warnings: 0 | failing: t_setter_errors
+R20   nvref  KILLED   nvref.h | UNSIGNED_INVERT without its clamp at 1 (review) | 15/17 passed, rc 1, warnings: 0 | failing: t_final_pseudo_registers, t_mappings_table4
+Y6    nvxref KILLED   nvxref.py | a loop member need not reach the back edge (review) | 9 passed, 1 failed, 0 errors | failing: test_synthetic_loop_member_must_reach_the_back_edge
+Z1    nvspec KILLED   nvspec_model.py | ratio product rounded, not truncated (review) | 7 passed, 1 failed, 0 errors | failing: test_ratio_output_truncates_to_8_bits
+Z1c   nvspec KILLED   nvspec_model.py | ratio product not clamped at 255 | 6 passed, 2 failed, 0 errors | failing: test_coherent_energy_table, test_ratio_output_truncates_to_8_bits
+Z17   nvspec KILLED   nvspec_model.py | the 60-degree lobe at 64x64 (review) | 7 passed, 1 failed, 0 errors | failing: test_table_error_per_lobe_at_its_chosen_size
+Z18   nvspec KILLED   nvspec_model.py | the 75-degree lobe at 64x64 (review) | 7 passed, 1 failed, 0 errors | failing: test_table_error_per_lobe_at_its_chosen_size
+Z19   nvspec KILLED   nvspec_model.py | every lobe at 64x64, the first draft (review) | 7 passed, 1 failed, 0 errors | failing: test_table_error_per_lobe_at_its_chosen_size
+Z22   nvspec KILLED   nvspec_model.py | the pipeline's tables ignore their size (always 64x64) | 7 passed, 1 failed, 0 errors | failing: test_table_error_per_lobe_at_its_chosen_size
+ZINJ  nvspec KILLED   nvspec_model.py | VALUE INJECTION, not a code slip: the design's 0.66 put in for G-clipped-at-2 at 70/2 (the pre-review bound ended at 0.66) | 7 passed, 1 failed, 0 errors | failing: test_wide_angle_rows
+
+per test: the mutants that kill it
+  nvxref  test_fixture_holds_enum_arguments_only                     X9
+  nvxref  test_fixture_equals_design_section2                        X4, X5, X6, X8, X9
+  nvxref  test_live_exe_equals_the_fixture                           X1, X2, X3, X4, X5, X6, X7, X8, X9, X11
+  nvxref  test_live_shared_pushes_need_the_predecessor_walk          X1, X2, X3, X7
+  nvxref  test_synthetic_shared_pushes                               X1, X2
+  nvxref  test_synthetic_alternatives_loop_and_region                X1, X7, X11
+  nvxref  test_synthetic_loop_member_must_reach_the_back_edge        X2, X11, Y6
+  nvxref  test_synthetic_pointer_rule_needs_call_first               X3
+  nvxref  test_synthetic_refusals                                    X2, X10
+  nvxref  test_nvref_c_transcribes_the_fixture                       X4, X5, X9, X12
+  nvspec  test_f_at_the_design_angles                                S1
+  nvspec  test_lobe_rule_and_f75                                     S1, S2, S3, S4, S6
+  nvspec  test_table_error_per_lobe_at_its_chosen_size               S1, S2, S4, S5, S11, S15, Z17, Z18, Z19, Z22
+  nvspec  test_coherent_energy_table                                 S1, S2, S5, S6, S7, S8, S10, S14, Z1c
+  nvspec  test_wide_angle_rows                                       S1, S5, S7, S8, S9, ZINJ
+  nvspec  test_ratio_output_truncates_to_8_bits                      Z1, Z1c
+  nvspec  test_one_normal_set_cannot_carry_the_wide_angle_claims     S1, S5, S7, S8, S10, S13
+  nvspec  test_incoherent_table                                      S1, S5, S8, S13
+  nvref   t_mappings_table4                                          N4, N9, R20
+  nvref   t_scale_bias_order_and_clamp                               N1
+  nvref   t_dot_products                                             N1, N3, N13
+  nvref   t_dot_then_sum_interpretation                              N3, N20
+  nvref   t_mux_sense_and_incoming_spare0                            N2, N9, N12
+  nvref   t_portions_read_the_incoming_set                           N10, N11
+  nvref   t_general_component_usage                                  N5, N11, N21, R3
+  nvref   t_number_of_stages                                         N5, N6, N9, N21
+  nvref   t_final_combiner_formula                                   N7, N19
+  nvref   t_final_pseudo_registers                                   N8, N15, N21, R20
+  nvref   t_register_set_table1                                      N5, N13, N18
+  nvref   t_texel_table2                                             N17
+  nvref   t_initial_state_tables5_6                                  N5, N6, N21
+  nvref   t_undefined_reads_show                                     N2, N5, N6, N12, N13, N21
+  nvref   t_setter_errors                                            N9, N14, N16, N22, R11, R12, R12g-plain, R12g, R12n, R12u
+  nvref   t_p4_specular_f                                            N1, N3, N4, N6, N9, N11
+  nvref   t_fixture_passes_in_code_order                             X12c, N1, N3, N5, N9, N11, N19, N21
+
+mutants: 68, killed 65, survived 3 (S12, S16, R12n-plain)
+tests killed by no mutant: none

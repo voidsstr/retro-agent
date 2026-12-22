@@ -1,0 +1,4 @@
+old differs at 0x1.fffffep-2: old 1 exact 0
+old differs at -0x1.fffffep-2: old -1 exact 0
+all 4294967296 float bit patterns: new (cff1231) != exact 0; old (bfda3c6) != exact 2
+RESULT: PASS (new exact everywhere; old wrong at exactly 2 patterns)

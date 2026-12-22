@@ -1,0 +1,66 @@
+mutation runs, 2026-12-22 17:28, mirror /tmp/claude-1000/s/853737761776/scratchpad/mut/repo
+  input ee7de6885b05961ebf154a6b7eb2f0f9 tests/pytest.ini
+  input b5a3dc42a39b1b4f429e2fdf66b39b18 tests/python/test_nvxref.py  (OLD TEST, from /tmp/claude-1000/s/853737761776/scratchpad/s0fix/old)
+  input 1df38a0f59940b0183862def95ec2a71 tests/python/test_nvspec_model.py  (OLD TEST, from /tmp/claude-1000/s/853737761776/scratchpad/s0fix/old)
+  input dd1c062b89eaf21083c26da6e5800256 tests/native/nvref.h
+  input c01d6709ec523460cbc7043ef5797ffa tests/native/test_nvref.c  (OLD TEST, from /tmp/claude-1000/s/853737761776/scratchpad/s0fix/old)
+  input 9f337beca77da0c98abe7e15f5a2938f tests/native/munit.h
+  input 4538014ce75e27631045d4af22a9a2d7 voodoo-cleanroom/tools/nvxref.py
+  input 318d7a1253af080f5085d6bbac1967c7 voodoo-cleanroom/tools/nvspec_model.py
+  input faecc48ac505722283415b3da746da03 voodoo-cleanroom/tools/fixtures/nv10_retail_calls.json
+BASELINE nvxref  9 passed, 0 failed, 0 errors
+BASELINE nvspec  7 passed, 0 failed, 0 errors
+BASELINE nvref   16/16 passed, rc 0, warnings: 0
+BASELINE nvref_ub 16/16 passed, rc 0, warnings: 0
+R3    nvref  SURVIVED nvref.h | ALPHA usage ignored on the RGB portion (review) | 16/16 passed, rc 0, warnings: 0
+R11   nvref  SURVIVED nvref.h | ab == sum not refused (review) | 16/16 passed, rc 0, warnings: 0
+R12   nvref  SURVIVED nvref.h | ngc from a float truncated, not rounded (review) | 16/16 passed, rc 0, warnings: 0
+R12g  nvref_ub SURVIVED nvref.h | the range check before the conversion removed: the code before the review (NaN cast to int); UBSan build | 16/16 passed, rc 0, warnings: 0
+R12n  nvref_ub SURVIVED nvref.h | the range check written so NaN passes it; UBSan build | 16/16 passed, rc 0, warnings: 0
+R12u  nvref_ub SURVIVED nvref.h | the range check without its upper bound (1e30 and +inf reach the conversion); UBSan build | 16/16 passed, rc 0, warnings: 0
+R20   nvref  SURVIVED nvref.h | UNSIGNED_INVERT without its clamp at 1 (review) | 16/16 passed, rc 0, warnings: 0
+Y6    nvxref SURVIVED nvxref.py | a loop member need not reach the back edge (review) | 9 passed, 0 failed, 0 errors
+Z1    nvspec SURVIVED nvspec_model.py | ratio product rounded, not truncated (review) | 7 passed, 0 failed, 0 errors
+Z1c   nvspec KILLED   nvspec_model.py | ratio product not clamped at 255 | 6 passed, 1 failed, 0 errors | failing: test_coherent_energy_table
+Z17   nvspec SURVIVED nvspec_model.py | the 60-degree lobe at 64x64 (review) | 7 passed, 0 failed, 0 errors
+Z18   nvspec SURVIVED nvspec_model.py | the 75-degree lobe at 64x64 (review) | 7 passed, 0 failed, 0 errors
+Z19   nvspec SURVIVED nvspec_model.py | every lobe at 64x64, the first draft (review) | 7 passed, 0 failed, 0 errors
+Z22   nvspec SURVIVED nvspec_model.py | the pipeline's tables ignore their size (always 64x64) | 7 passed, 0 failed, 0 errors
+ZINJ  nvspec SURVIVED nvspec_model.py | VALUE INJECTION, not a code slip: the design's 0.66 put in for G-clipped-at-2 at 70/2 (the pre-review bound ended at 0.66) | 7 passed, 0 failed, 0 errors
+
+per test: the mutants that kill it (this subset)
+  nvxref  test_fixture_holds_enum_arguments_only                     NONE
+  nvxref  test_fixture_equals_design_section2                        NONE
+  nvxref  test_live_exe_equals_the_fixture                           NONE
+  nvxref  test_live_shared_pushes_need_the_predecessor_walk          NONE
+  nvxref  test_synthetic_shared_pushes                               NONE
+  nvxref  test_synthetic_alternatives_loop_and_region                NONE
+  nvxref  test_synthetic_pointer_rule_needs_call_first               NONE
+  nvxref  test_synthetic_refusals                                    NONE
+  nvxref  test_nvref_c_transcribes_the_fixture                       NONE
+  nvspec  test_f_at_the_design_angles                                NONE
+  nvspec  test_lobe_rule_and_f75                                     NONE
+  nvspec  test_table_error_per_lobe_at_its_chosen_size               NONE
+  nvspec  test_coherent_energy_table                                 Z1c
+  nvspec  test_wide_angle_rows                                       NONE
+  nvspec  test_one_normal_set_cannot_carry_the_wide_angle_claims     NONE
+  nvspec  test_incoherent_table                                      NONE
+  nvref   t_mappings_table4                                          NONE
+  nvref   t_scale_bias_order_and_clamp                               NONE
+  nvref   t_dot_products                                             NONE
+  nvref   t_dot_then_sum_interpretation                              NONE
+  nvref   t_mux_sense_and_incoming_spare0                            NONE
+  nvref   t_portions_read_the_incoming_set                           NONE
+  nvref   t_number_of_stages                                         NONE
+  nvref   t_final_combiner_formula                                   NONE
+  nvref   t_final_pseudo_registers                                   NONE
+  nvref   t_register_set_table1                                      NONE
+  nvref   t_texel_table2                                             NONE
+  nvref   t_initial_state_tables5_6                                  NONE
+  nvref   t_undefined_reads_show                                     NONE
+  nvref   t_setter_errors                                            NONE
+  nvref   t_p4_specular_f                                            NONE
+  nvref   t_fixture_passes_in_code_order                             NONE
+
+mutants: 15, killed 1, survived 14 (R3, R11, R12, R12g, R12n, R12u, R20, Y6, Z1, Z17, Z18, Z19, Z22, ZINJ)
+subset run (15 mutants named): which tests no mutant kills is judged by the full run only

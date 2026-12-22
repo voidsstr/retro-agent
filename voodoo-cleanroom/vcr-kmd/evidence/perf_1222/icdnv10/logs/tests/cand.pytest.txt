@@ -1,0 +1,242 @@
+........................................................................ [  7%]
+.................................................FFF.................... [ 15%]
+....................................................F....F.....Fs....... [ 22%]
+........................................................................ [ 30%]
+........................................................................ [ 38%]
+........................................................................ [ 45%]
+........................................................................ [ 53%]
+........F...............................................F............... [ 61%]
+........................................................................ [ 68%]
+........................................................................ [ 76%]
+........................................................................ [ 83%]
+........................................................................ [ 91%]
+........................................................................ [ 99%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+_________ test_every_drop_reason_has_its_own_code_and_its_own_counter __________
+
+    def test_every_drop_reason_has_its_own_code_and_its_own_counter():
+>       check_skip_reasons(*_skip_sources(_glide_dir()))
+
+tests/python/test_icd094_merge_source.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+drv = '\n\n\n\n\n\n\n#ifndef FXDRV_H\n#define FXDRV_H\n\n\n\n#include "glheader.h"\n\n\n#if defined(__linux__)\n#include <si...      return 1;\n   return fxcf_prime(depth_test, depth_mask, depth_func, alpha_test, stencil_writes);\n}\n\n#endif \n'
+dd = '\n\n\n\n\n\n\n#ifdef HAVE_CONFIG_H\n#include "conf.h"\n#endif\n\n#if defined(FX)\n\n#include "image.h"\n#include "mty...\n\n\n\nextern int gl_fx_dummy_function_dd(void);\nint\ngl_fx_dummy_function_dd(void)\n{\n   return 0;\n}\n\n#endif \n'
+tris = '\n\n\n\n#include "glheader.h"\n\n#ifdef FX\n\n#include "imports.h"\n#include "mtypes.h"\n#include "macros.h"\n#includ...\n\nextern int gl_fx_dummy_function_tris(void);\nint\ngl_fx_dummy_function_tris(void)\n{\n   return 0;\n}\n\n#endif \n'
+
+    def check_skip_reasons(drv, dd, tris):
+        """drv/dd/tris = the text of the headers (fxdrv.h, fxdoom3.h, fxcube.h), fxdd.c,
+        fxtris.c. Raises AssertionError unless every drop reason has its own code and
+        its own counter - the one SKIP_COUNTERS names."""
+        drv, dd, tris = _code(drv), _code(dd), _code(tris)
+        named = {m.group(1): int(m.group(2))
+                 for m in re.finditer(r"#define\s+(FXD3_WHY_\w+)\s+(\d+)", drv)}
+        assert named, "no FXD3_WHY_* code in the headers"
+    
+        def value(tok):
+            return int(tok) if tok.isdigit() else named[tok]
+    
+        classify = _func_body(dd, "fxd3_classify")
+        set_at = re.findall(r"\*why\s*=\s*(\w+)\s*;", classify)
+        set_at += re.findall(r"fxMesa->d3why\s*=\s*(FXD3_WHY_\w+|\d+)\s*;", tris)
+        reasons = sorted({t for t in set_at if t != "0"})
+>       assert set(named) <= set(reasons), \
+            f"a defined reason is never given: {sorted(set(named) - set(reasons))}"
+E       AssertionError: a defined reason is never given: ['FXD3_WHY_NV_UNKNOWN']
+E       assert {'FXD3_WHY_CF...Y_NV_UNKNOWN'} <= {'1', '2', '3...CF_SOFT', ...}
+E         
+E         Extra items in the left set:
+E         'FXD3_WHY_NV_UNKNOWN'
+
+tests/python/test_icd094_merge_source.py:128: AssertionError
+_______________ test_the_reason_check_fails_on_the_textual_merge _______________
+
+    def test_the_reason_check_fails_on_the_textual_merge():
+        """The merge as git made it: auditfix's `*why = 4` beside the cube's
+        FXD3_WHY_CF_NOTREADY 4 - and the skip block that tested 4 for auditfix
+        before the cube's branch. Both must fail the check."""
+        drv, dd, tris = _skip_sources(_glide_dir())
+        assert "*why = FXD3_WHY_D3_UNSERVED;" in dd
+        # as git merged it: auditfix's literal 4, no name, tested as 4
+>       with pytest.raises(AssertionError, match="share a d3why code"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'share a d3why code'
+E         Actual message: "a defined reason is never given: ['FXD3_WHY_NV_UNKNOWN']\nassert {'FXD3_WHY_CF...Y_NV_UNKNOWN'} <= {'1', '2', '3...PALETTE', ...}\n  \n  Extra items in the left set:\n  'FXD3_WHY_NV_UNKNOWN'"
+
+tests/python/test_icd094_merge_source.py:179: AssertionError
+_________ test_the_reason_check_fails_on_two_reasons_trading_counters __________
+
+    def test_the_reason_check_fails_on_two_reasons_trading_counters():
+        """[0.1.94 review] A merge that pairs a reason with ANOTHER reason's counter
+        keeps every code and every counter distinct - only the pairing sees it:
+        RETROGL_DOT3=skip drops counted as "normal map not paletted", and two cube
+        reasons swapped. Also the literal reasons moved where they are set."""
+        drv, dd, tris = _skip_sources(_glide_dir())
+        old = ("if (fxMesa->d3why == 1)\n         fxd3_skipped++;\n      else if (fxMesa->d3why == 2)\n"
+               "         fxd3_nopal++;")
+        assert old in tris
+        new = old.replace("fxd3_skipped", "@").replace("fxd3_nopal", "fxd3_skipped").replace("@", "fxd3_nopal")
+>       with pytest.raises(AssertionError, match="another reason's counter"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: "another reason's counter"
+E         Actual message: "a defined reason is never given: ['FXD3_WHY_NV_UNKNOWN']\nassert {'FXD3_WHY_CF...Y_NV_UNKNOWN'} <= {'1', '2', '3...CF_SOFT', ...}\n  \n  Extra items in the left set:\n  'FXD3_WHY_NV_UNKNOWN'"
+
+tests/python/test_icd094_merge_source.py:203: AssertionError
+_________________ test_gl_version_is_mesas_answer_plus_the_tag _________________
+
+    def test_gl_version_is_mesas_answer_plus_the_tag():
+        src = _fork("fxdd.c")
+        tags = re.findall(r'static const char rgl_build_tag\[\] = "(\[voodoo-cleanroom \d+\.\d+\.\d+\])";', src)
+>       assert len(tags) == 1, "rgl_build_tag is missing or duplicated"
+E       AssertionError: rgl_build_tag is missing or duplicated
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/python/test_icd_build_tag_source.py:40: AssertionError
+______________ test_every_icd_marker_is_a_value_its_parser_reads _______________
+
+    def test_every_icd_marker_is_a_value_its_parser_reads():
+        d = _icd() / GL_DIR
+        markers = sorted(_icd_checkout_markers())
+        assert "RETROGL_CAPS 1" in markers
+        seen = {}
+        for m in markers:
+            if m == "RETROGL_CAPS 1":
+                continue
+            kind, rest = m.split(":", 1)
+            var, val = rest.split("=", 1)
+            assert len(m) <= 96, m
+            seen.setdefault(var, set()).add((kind, val))
+>           assert var in PARSERS, f"{m}: no parser registered for {var} here - its markers go unchecked"
+E           AssertionError: RETROGL_CAP:RETROGL_NV10=0: no parser registered for RETROGL_NV10 here - its markers go unchecked
+E           assert 'RETROGL_NV10' in {'RETROGL_TEXCOMPRESS': ('fxtexcomp.h', 'fxtc_mode', 'fxtc_word\\(e, "([^"]*)"\\)'), 'RETROGL_COLOR16': ('fxcolor16.h'... 'fxst_shadow_switch', '"([^"]*)"'), 'RETROGL_EMULATE': ('fxdoom3.h', 'fxem_mode', 'fxdm_word\\(e, "([^"]*)"\\)'), ...}
+
+tests/python/test_icd_caps_source.py:180: AssertionError
+________________ test_the_pin_is_the_forks_fxcaps_byte_for_byte ________________
+
+    def test_the_pin_is_the_forks_fxcaps_byte_for_byte():
+        """The pin is the clone's fxcaps.h - or, while the fork branch it was copied from is
+        pending (fork_source_support.PENDING_ICD_PIN_REF), that branch's, with the clone's
+        checkout BEHIND the branch (an ancestor of it: the same line, not another one)."""
+        root = _icd()
+        pin = PIN.read_bytes()
+        if pin == (root / GL_DIR / "fxcaps.h").read_bytes():
+            return
+        ref = fss.PENDING_ICD_PIN_REF
+        assert ref, "tests/native/fxcaps_pin.h differs from the fork's fxcaps.h - copy it again"
+        if not fss.has_ref(root, ref):
+            pytest.skip(f"the pin is not this clone's fxcaps.h, and {ref}, the pending branch it "
+                        f"was copied from, is not in {root} - the pin was NOT checked")
+        assert fss.show(root, ref, GL_DIR + "/fxcaps.h") == pin.decode("latin-1"), \
+            f"tests/native/fxcaps_pin.h is neither the clone's fxcaps.h nor {ref}'s - copy it again"
+>       assert fss.is_ancestor(root, "HEAD", ref), \
+            f"the clone's checkout is not behind {ref}: the pin came from another line"
+E       AssertionError: the clone's checkout is not behind origin/retro3dfx-0104: the pin came from another line
+E       assert False
+E        +  where False = <function is_ancestor at 0x7d5e150a4720>(PosixPath('/tmp/claude-1000/s/853737761776/scratchpad/root_cand/voodoo-cleanroom/build/retro3dfx-gl'), 'HEAD', 'origin/retro3dfx-0104')
+E        +    where <function is_ancestor at 0x7d5e150a4720> = fss.is_ancestor
+
+tests/python/test_icd_caps_source.py:312: AssertionError
+___________ test_a_dot3_draw_emits_only_the_normal_maps_coordinates ____________
+
+    def test_a_dot3_draw_emits_only_the_normal_maps_coordinates():
+        """[0.1.93-fix] fxChooseVertexState picks the emitted units through
+        fxdoom3.h fxd3_emit_units, fed the draw's DOT3 state. 975be02 read
+        ctx->Texture._EnabledUnits directly: a DOT3 draw has units 0x3, so the
+        sources were swapped and unit 1's light vector reached ST0, which the
+        single-TMU normal map samples (the 0.1.93 audit, confirmed). Every raw
+        _EnabledUnits test in the function is gone, so the mask cannot be bypassed."""
+        body = _func_body(_live(_read("fxvb.c")), "fxChooseVertexState")
+        m = re.search(r"units\s*=\s*fxd3_emit_units\s*\(\s*ctx->Texture\._EnabledUnits\s*,"
+                      r"\s*fxMesa->d3state\s*==\s*FXD3S_DOT3\s*,"
+                      r"\s*fxMesa->d3state\s*==\s*FXD3S_DOT3V\s*\)", body)
+>       assert m, "fxChooseVertexState must take its units from fxd3_emit_units(d3state)"
+E       AssertionError: fxChooseVertexState must take its units from fxd3_emit_units(d3state)
+E       assert None
+
+tests/python/test_icd_doom3_source.py:368: AssertionError
+_______ test_the_merge_guards_fail_on_a_release_tree_that_lost_a_counter _______
+
+scratch = PosixPath('/tmp/pytest-of-voidsstr/pytest-2131/forkhist0/fork')
+tmp_path = PosixPath('/tmp/pytest-of-voidsstr/pytest-2131/test_the_merge_guards_fail_on_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d5e14c95160>
+
+    def test_the_merge_guards_fail_on_a_release_tree_that_lost_a_counter(scratch, tmp_path, monkeypatch):
+        """(a) A tree at or after the integration whose doom3 totals line lost a
+        counter, and whose FXD3_WHY_D3_UNSERVED moved from fxdrv.h to fxdoom3.h (no
+        behaviour change). The old gate looked for that name in fxdrv.h: it skipped all
+        six checks there, or ran them on the shared clone and passed. Judged by its
+        history the tree is checked - and FAILS: the conversion count, the 22
+        counters, the label pairing and (when the cross compiler is here) mingw's
+        -Werror=format. The reason check still passes: moving the define is no defect."""
+        # the release this checkout's clone is at (a worktree of the shared repository:
+        # the scratch clone's own HEAD is that repository's, fork master)
+        clone = next((c for c in CLONES if (c / ".git").exists()), None)
+        head = _git(clone, "rev-parse", "HEAD") if clone else ""
+        if not head or ifh.judge(scratch, ifh.INTEGRATION_094, head) is not True:
+            pytest.skip(f"no fork clone here is at or after 43b2e84 ({head[:7] or 'none'}) - this check "
+                        "did NOT run")
+        tree = _merge_tree(scratch, tmp_path, head, "lost_counter")
+        g = tree / "src/mesa/drivers/glide"
+        drv = (g / "fxdrv.h").read_text(errors="replace")
+        define = "#define FXD3_WHY_D3_UNSERVED 7\n"
+        assert drv.count(define) == 1
+        (g / "fxdrv.h").write_text(drv.replace(define, ""))
+        with open(g / "fxdoom3.h", "a") as f:
+            f.write("\n#ifndef FXD3_WHY_D3_UNSERVED\n" + define + "#endif\n")
+        _drop_a_counter(tree)
+        assert "FXD3_WHY_D3_UNSERVED" not in (g / "fxdrv.h").read_text(), "the old gate's probe is gone"
+        merge = _module("test_icd094_merge_source")
+        real = next((c for c in merge.CANDIDATES if (c / "fxdrv.h").is_file()), g)
+        monkeypatch.setattr(merge, "CANDIDATES", (g, real))
+        assert merge._clone() == g, "the tree's own clone is chosen, never the second"
+>       merge.test_every_drop_reason_has_its_own_code_and_its_own_counter()
+
+tests/python/test_icd_fork_history.py:364: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/python/test_icd094_merge_source.py:169: in test_every_drop_reason_has_its_own_code_and_its_own_counter
+    check_skip_reasons(*_skip_sources(_glide_dir()))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+drv = '\n\n\n\n\n\n\n#ifndef FXDRV_H\n#define FXDRV_H\n\n\n\n#include "glheader.h"\n\n\n#if defined(__linux__)\n#include <si...      return 1;\n   return fxcf_prime(depth_test, depth_mask, depth_func, alpha_test, stencil_writes);\n}\n\n#endif \n'
+dd = '\n\n\n\n\n\n\n#ifdef HAVE_CONFIG_H\n#include "conf.h"\n#endif\n\n#if defined(FX)\n\n#include "image.h"\n#include "mty...\n\n\n\nextern int gl_fx_dummy_function_dd(void);\nint\ngl_fx_dummy_function_dd(void)\n{\n   return 0;\n}\n\n#endif \n'
+tris = '\n\n\n\n#include "glheader.h"\n\n#ifdef FX\n\n#include "imports.h"\n#include "mtypes.h"\n#include "macros.h"\n#includ...\n\nextern int gl_fx_dummy_function_tris(void);\nint\ngl_fx_dummy_function_tris(void)\n{\n   return 0;\n}\n\n#endif \n'
+
+    def check_skip_reasons(drv, dd, tris):
+        """drv/dd/tris = the text of the headers (fxdrv.h, fxdoom3.h, fxcube.h), fxdd.c,
+        fxtris.c. Raises AssertionError unless every drop reason has its own code and
+        its own counter - the one SKIP_COUNTERS names."""
+        drv, dd, tris = _code(drv), _code(dd), _code(tris)
+        named = {m.group(1): int(m.group(2))
+                 for m in re.finditer(r"#define\s+(FXD3_WHY_\w+)\s+(\d+)", drv)}
+        assert named, "no FXD3_WHY_* code in the headers"
+    
+        def value(tok):
+            return int(tok) if tok.isdigit() else named[tok]
+    
+        classify = _func_body(dd, "fxd3_classify")
+        set_at = re.findall(r"\*why\s*=\s*(\w+)\s*;", classify)
+        set_at += re.findall(r"fxMesa->d3why\s*=\s*(FXD3_WHY_\w+|\d+)\s*;", tris)
+        reasons = sorted({t for t in set_at if t != "0"})
+>       assert set(named) <= set(reasons), \
+            f"a defined reason is never given: {sorted(set(named) - set(reasons))}"
+E       AssertionError: a defined reason is never given: ['FXD3_WHY_NV_UNKNOWN']
+E       assert {'FXD3_WHY_CF...Y_NV_UNKNOWN'} <= {'1', '2', '3...CF_SOFT', ...}
+E         
+E         Extra items in the left set:
+E         'FXD3_WHY_NV_UNKNOWN'
+
+tests/python/test_icd094_merge_source.py:128: AssertionError
+=========================== short test summary info ============================
+FAILED tests/python/test_icd094_merge_source.py::test_every_drop_reason_has_its_own_code_and_its_own_counter
+FAILED tests/python/test_icd094_merge_source.py::test_the_reason_check_fails_on_the_textual_merge
+FAILED tests/python/test_icd094_merge_source.py::test_the_reason_check_fails_on_two_reasons_trading_counters
+FAILED tests/python/test_icd_build_tag_source.py::test_gl_version_is_mesas_answer_plus_the_tag
+FAILED tests/python/test_icd_caps_source.py::test_every_icd_marker_is_a_value_its_parser_reads
+FAILED tests/python/test_icd_caps_source.py::test_the_pin_is_the_forks_fxcaps_byte_for_byte
+FAILED tests/python/test_icd_doom3_source.py::test_a_dot3_draw_emits_only_the_normal_maps_coordinates
+FAILED tests/python/test_icd_fork_history.py::test_the_merge_guards_fail_on_a_release_tree_that_lost_a_counter
+SKIPPED [1] tests/python/test_icd_caps_source.py:329: this checkout reads its own retro3dfx-gl clone, not the main tree's - whether the main tree's clone is past the pending pin branch was NOT checked

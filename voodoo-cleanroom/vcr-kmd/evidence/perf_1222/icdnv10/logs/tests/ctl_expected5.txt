@@ -1,0 +1,12 @@
+# The expected test changes (expected_test_changes.diff) applied to a copy of tests/ whose clone is the SHARED clone (088f007, unchanged)
+# command (from that copy's root): PYTHONDONTWRITEBYTECODE=1 python3 -m pytest tests/python/test_icd094_merge_source.py tests/python/test_icd_doom3_source.py tests/python/test_icd_caps_source.py tests/python/test_icd_fork_history.py tests/python/test_icd_build_tag_source.py -p no:cacheprovider -q -rfEs
+# 66 tests: 61 passed, 4 failed, 1 skipped
+FAILED tests/python/test_icd094_merge_source.py::test_every_drop_reason_has_its_own_code_and_its_own_counter
+FAILED tests/python/test_icd094_merge_source.py::test_the_reason_check_fails_on_two_reasons_trading_counters
+FAILED tests/python/test_icd_caps_source.py::test_the_pin_is_the_forks_fxcaps_byte_for_byte
+FAILED tests/python/test_icd_fork_history.py::test_the_merge_guards_fail_on_a_release_tree_that_lost_a_counter
+SKIPPED [1] tests/python/test_icd_caps_source.py:330: this checkout reads its own retro3dfx-gl clone, not the main tree's - whether the main tree's clone is past the pending pin branch was NOT checked
+# so: the doom3 regex/comment change and the caps PARSERS row hold on both clones; the SKIP_COUNTERS rows
+# (merge + fork_history) and the re-copied fxcaps_pin.h belong with the move of the clone to retro3dfx-0107-nv10
+# rerun 2026-12-22 after the review, from a fresh copy (the tests and the shared clone unchanged): the same
+# 66 tests, 61 passed, the same 4 failed, 1 skipped (2.0 s)

@@ -1,0 +1,80 @@
+--- a/tests/python/test_icd094_merge_source.py
++++ b/tests/python/test_icd094_merge_source.py
+@@ -106,7 +106,9 @@
+                  "FXD3_WHY_D3_UNSERVED": "fxd3_unserved",
+                  "FXD3_WHY_CF_NOTREADY": "fxcf_notready",
+                  "FXD3_WHY_CF_SOFT": "fxcf_soft",
+-                 "FXD3_WHY_CF_PALETTE": "fxcf_paletted"}
++                 "FXD3_WHY_CF_PALETTE": "fxcf_paletted",
++                 "FXD3_WHY_NV_UNKNOWN": "fxnv_unknown",      # [0.1.107-nv10] fxdd.c fx_check_IsInHardware
++                 "FXD3_WHY_NV_SOFT": "fxnv_softdrop"}        # [0.1.107-nv10] fxtris.c fxCheckIsInHardware
+ 
+ 
+ def check_skip_reasons(drv, dd, tris):
+@@ -124,6 +126,7 @@
+     classify = _func_body(dd, "fxd3_classify")
+     set_at = re.findall(r"\*why\s*=\s*(\w+)\s*;", classify)
+     set_at += re.findall(r"fxMesa->d3why\s*=\s*(FXD3_WHY_\w+|\d+)\s*;", tris)
++    set_at += re.findall(r"fxMesa->d3why\s*=\s*(FXD3_WHY_\w+|\d+)\s*;", dd)
+     reasons = sorted({t for t in set_at if t != "0"})
+     assert set(named) <= set(reasons), \
+         f"a defined reason is never given: {sorted(set(named) - set(reasons))}"
+--- a/tests/python/test_icd_doom3_source.py
++++ b/tests/python/test_icd_doom3_source.py
+@@ -361,10 +361,12 @@
+     sources were swapped and unit 1's light vector reached ST0, which the
+     single-TMU normal map samples (the 0.1.93 audit, confirmed). Every raw
+     _EnabledUnits test in the function is gone, so the mask cannot be bypassed."""
+-    body = _func_body(_live(_read("fxvb.c")), "fxChooseVertexState")
++    body = _func_body(re.sub(r"/\*.*?\*/", " ", _live(_read("fxvb.c")), flags=re.S),
++                      "fxChooseVertexState")
+     m = re.search(r"units\s*=\s*fxd3_emit_units\s*\(\s*ctx->Texture\._EnabledUnits\s*,"
+                   r"\s*fxMesa->d3state\s*==\s*FXD3S_DOT3\s*,"
+-                  r"\s*fxMesa->d3state\s*==\s*FXD3S_DOT3V\s*\)", body)
++                  r"\s*fxMesa->d3state\s*==\s*FXD3S_DOT3V"
++                  r"(?:\s*\|\|\s*fxMesa->d3state\s*==\s*FXD3S_NV_ZERO)?\s*\)", body)
+     assert m, "fxChooseVertexState must take its units from fxd3_emit_units(d3state)"
+     rest = body[m.end():]
+     assert "_EnabledUnits" not in rest, \
+--- a/tests/python/test_icd_caps_source.py
++++ b/tests/python/test_icd_caps_source.py
+@@ -57,6 +57,7 @@
+ WORD = r'fxdm_word\(e, "([^"]*)"\)'
+ PARSERS = {
+     "RETROGL_TEXCOMPRESS": ("fxtexcomp.h", "fxtc_mode", r'fxtc_word\(e, "([^"]*)"\)'),
++    "RETROGL_NV10": ("fxnv10.h", "fxnv10_mode", r'fxnv10_word\(e, "([^"]*)"\)'),
+     "RETROGL_COLOR16": ("fxcolor16.h", "fxc16_switch", r"e\[0\] == '(.)'"),
+     "RETROGL_EXT_SHADOW": ("fxstatetex.h", "fxst_shadow_switch", r'"([^"]*)"'),
+     "RETROGL_EMULATE": ("fxdoom3.h", "fxem_mode", WORD),
+--- a/tests/native/fxcaps_pin.h
++++ b/tests/native/fxcaps_pin.h
+@@ -108,6 +108,29 @@
+    "RETROGL_CAP:RETROGL_UBCOLOR=0",
+    "RETROGL_CAP:RETROGL_UBCOLOR=1",
+    "RETROGL_DEFAULT:RETROGL_UBCOLOR=1",
++   /* main/texround16.h (0.1.105): on by default; 0 = 0.1.104's truncation */
++   "RETROGL_CAP:RETROGL_TEXROUND=0",
++   "RETROGL_CAP:RETROGL_TEXROUND=1",
++   "RETROGL_DEFAULT:RETROGL_TEXROUND=1",
++   /* fxd3psse.h (0.1.105): on by default where CPUID reports SSE and MMX (the
++    * integer builders otherwise); 0 = 0.1.104's integer builders */
++   "RETROGL_CAP:RETROGL_D3PALSSE=0",
++   "RETROGL_CAP:RETROGL_D3PALSSE=1",
++   "RETROGL_DEFAULT:RETROGL_D3PALSSE=1",
++   /* tnl/t_array_api.c RETROGL_COMPACT2 (0.1.105): on by default; 0 = 0.1.104's
++    * compaction passes (RETROGL_TNL_COMPACT=0 still turns the compaction off) */
++   "RETROGL_CAP:RETROGL_COMPACT2=0",
++   "RETROGL_CAP:RETROGL_COMPACT2=1",
++   "RETROGL_DEFAULT:RETROGL_COMPACT2=1",
++   /* fxnv10.h RETROGL_NV10 (0.1.107-nv10 candidate, opt-in):
++    * GL_NV_register_combiners for DOOM 3's NV10 back end, advertised only in
++    * RETROGL_EMULATE's scope with cube maps and DOT3; 1 and on are flat */
++   "RETROGL_CAP:RETROGL_NV10=0",
++   "RETROGL_CAP:RETROGL_NV10=flat",
++   "RETROGL_CAP:RETROGL_NV10=ratio",
++   "RETROGL_CAP:RETROGL_NV10=fold",
++   "RETROGL_CAP:RETROGL_NV10=nospec",
++   "RETROGL_DEFAULT:RETROGL_NV10=0",
+    0
+ };
+ 
