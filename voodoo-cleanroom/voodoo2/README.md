@@ -16,7 +16,7 @@ Which game reaches which Glide on `.243`:
 | path | DLL | game |
 |---|---|---|
 | Glide 2 directly | `glide2x.dll` | Glide titles (Hexen II, Unreal…) |
-| 3dfx's MiniGL (`3dfxgl.dll`) | `glide2x.dll` | Quake II, SiN, GLQuake (`gl_driver 3dfxgl`) |
+| 3dfx's MiniGL (`3dfxgl.dll`) | `glide2x.dll` | Quake II, SiN, GLQuake (`gl_driver 3dfxgl`), Half-Life (`-gldrv 3dfxgl.dll`) |
 | 3dfx's OpenGL ICD (`3dfxvgl.dll`) | `glide3x.dll` | Quake II with `gl_driver 3dfxvgl`, any OpenGL title |
 
 ## Build
@@ -953,6 +953,106 @@ beat every 332ee07b run. The frames are the same.** That is a much larger gain t
   `tests/python/test_glquake_win9x_bench.py` (the `--stage` save/restore, a part-way failure
   restoring everything, Hexen II's `DATA1` log, and the Quake II check accepting both MiniGL
   builds) and `tests/python/test_q1shots.py`.
+
+### 2026-12-22: Half-Life in OpenGL, Glide and Direct3D - the staged launcher stays
+
+**Half-Life 1.1.0.8 keeps its Voodoo launcher as staged: `hl.exe -gl -gldrv 3dfxgl.dll`, the
+tree's MiniGL 1.45 (`d3d7c67f`) over 3dfx's system Glide 2, 640x480x16. The three GL paths
+measured no different in speed, and the staged one draws the best picture, so the library does
+not change.** An adversarial review re-derived the work the same day and accepted no library
+change. Write-up, method and evidence: [`results/hl1222/README.md`](results/hl1222/README.md).
+Runner `hlrun.py`, batches `hlbatch.py`, tree check `hlverify.py`, tests
+`tests/python/test_v2run_hl.py`.
+
+- **The runs.** Each figure is one `timedemo` of our own demo (`v2hl1.dem`, the c0a0 tram ride,
+  1,102 frames) on the cached box.
+  - Renderer only (ro) is `-nosound` plus `FX_GLIDE_SWAPINTERVAL=0`. As played (ap) is the
+    launcher's sound and vsync.
+  - Arm a ran in all three batches (`h1vp`, `h2` as x, `h4` as v).
+  - The demo is ours, so these numbers do not compare with the 1998-99 reviews' figures.
+
+| arm | ro fps | ap fps | picture against a (like frames) |
+|---|---|---|---|
+| **a: MiniGL 1.45 over 3dfx's Glide (staged)** | 25.602, 25.436, 25.661, 25.459, 24.944, 25.536 = **25.44** | 19.567, 20.347, 19.647, 20.545, 19.517, 19.540 = **19.86** | the reference: smooth white light glows, 4x4 dither |
+| b: Kingpin's MiniGL 1.48 (`4cfb7da7`) over 3dfx's Glide | 25.328, 25.381 = 25.35 | 19.973, 20.559 = 20.27 | **worse**: glows banded and orange-brown (median 2, worst 732 of 307,200 px) |
+| c: MiniGL 1.45 over our Glide 2 (`79b8644c`) | 25.147, 25.229 = 25.19 | 19.922, 20.520 = 20.22 | **worse**: 2x2 dither, glows banded and warm (median 22, worst 601) |
+| d: `-d3d` | not timed | not timed | draws on the Cirrus 2D card (`cirrusmm.dll`), not the Voodoo 2: under 0.74 fps |
+| e: software (`sw.dll`) | 10.030, 10.006 = 10.02 | 8.371, 8.582 = 8.48 | point-sampled texels, 8-bit banding, no filtering |
+| a at 800x600x16 | 25.555, 25.466 = 25.51 | 19.611, 19.499 = 19.56 | as a, finer polygon edges |
+
+The picture bar is the Quake II one above: median 0 and at most 11 of 307,200 pixels more than
+8 apart. 1.45 was not run against itself in GL, so that noise floor is borrowed.
+
+- **Speed: no measurable difference between the GL paths.** By the rule that moved Quake,
+  Quake II and Hexen II (every run of one arm above every run of the other, in both
+  conditions), no Glide arm is faster.
+  - 1.45 led 1.48 and our Glide on both renderer-only runs of each batch, by 0.2 % and 0.9 %
+    at the closest. Two runs against two land in a named order by chance one time in six.
+  - As played, the staged arm had the lower mean both times (1.48 +1.5 %, ours +0.6 %).
+  - The six as-played runs of a spread over 5.2 % of their mean, more than three times the
+    largest difference between two GL arms' means in one batch.
+- **The picture decides, for 1.45.** 1.48's glows band into warm contour stripes, and so do
+  our Glide's as it ships. That also overrides the design's tie-break toward one MiniGL 1.48 pin
+  for Quake, Quake II, Hexen II and Half-Life.
+- **Software is 2.5x slower, and Direct3D never reaches the card.** `hw.dll` calls
+  `DirectDrawCreate(NULL, ...)`, the primary display, which on `.243` is the Cirrus. Valve's
+  readme says the same.
+- **800x600 cost nothing and is not adopted (decision 12, the user's).**
+  - The P166 is the limit, as in Quake II.
+  - Nobody has seen 800x600 on `.243`'s monitor.
+  - The launcher is shared by Half-Life, TFC and DMC, and gated on `glide`, which admits any
+    present 3dfx card with a driver. A Voodoo 1 with 2 MB of framebuffer cannot hold
+    800x600x16 with two buffers and Z (2.88 MB).
+  - If the user approves it after the monitor check, it ships as an additional "Half-Life -
+    3dfx Voodoo 800x600" shortcut with its own `.reg`, generated in `stage-win9x.py` as Quake's
+    `Q1V800.BAT` is. The 640x480 launchers and `HLV9X.REG` stay.
+- **Our Glide is not deployed for Half-Life (decision 11).**
+  - It is not faster, and its default dither is 2x2 with no blend dither-subtraction.
+    `gpci.c` reads `SSTH3_ALPHADITHERMODE` (any value but 3, and unset) as `disableDitherSub`,
+    and `grDitherMode` then picks `SST_DITHER2x2`. 3dfx's kit draws 4x4.
+  - With `SSTH3_ALPHADITHERMODE=3` the glows came out smooth and white (median 3, worst 319):
+    close, but not under the bar. Its speed was not measured.
+  - **A live `glide2x.dll` - ours or anyone's - never goes into `HalfLife1`.**
+    - The game folder is searched before SYSTEM, so it would bind both `3dfxgl.dll` copies on
+      every box with the title.
+    - Our Voodoo 2-only Glide would break all three Voodoo shortcuts on any other 3dfx card.
+    - NT boxes would reach it through the "3Dfx Mini Driver" option and through `hl.exe`'s own
+      `glide2x` probe.
+    - GAMESYNC never deletes it, and it breaks `stage-fleetres.py`'s INERT NAMES rule.
+
+Found on the way (detail in the results README):
+- **The demo carries a 400x300 view.** The software renderer recorded it at 400x300, and
+  `hw.dll` (GL and Direct3D) draws into the recorded `ref_params.viewport`. Played as recorded,
+  every GL frame was a 400x300 corner of the screen. `hlrun.py` now plays a per-run copy with
+  the viewport rewritten to the run's mode. GL batches before 13:44 are superseded; speed was
+  the same either way.
+- **Half-Life faults at quit on `.243`, in every renderer.** "Invalid page fault in module
+  KERNEL32.DLL at 0167:bff9dfff" came up in 26 of 60 runs, always after the fps line and the
+  config write. The staged path (1.45 over 3dfx's Glide, 640x480) faulted in 4 of its 14
+  quits with the rewritten demo, and at 800x600 in 5 of 6.
+  - bff9dfff is the `int3` after kernel32's own `push 0; push 0; push 1; push C0000005h;
+    call bff767d3`, the call that re-raises an access violation. So the dialog does not name
+    the code that faulted.
+  - The cause is not found. It is an open defect of the staged launcher on `.243`.
+  - The runner closes the dialog with its own Close button, and runs `glreset9x` after a GL
+    fault.
+- **Gamma is not in any frame**, because the captures read the framebuffer before the gamma
+  table.
+  - `hw.dll`'s `QGL_Init` sets `SSTV2_GAMMA`, `SST_GAMMA` and `SSTH3_GAMMA` to 1.0 only when its
+    second argument contains `3dfxgamma`. Nothing here supplies that string, so each Glide
+    should apply the 1.30 that `.243` keeps in its registry.
+  - That is not confirmed at the monitor, and our Glide's ramp was not compared with 3dfx's.
+- **MiniGL 1.48 special-cases `hl.exe` and `heretic2.exe`** (`GetModuleFileNameA`, flag
+  `0x10021c78`). For them it closes Glide when the window loses the focus and reopens it on
+  regaining it, where other programs get `grSstControl`. Its tests of the flag in
+  `glBegin`/`glEnd` are dead code, so the flag does not change what it draws. Its only Glide
+  import beyond 1.45's is `grTexMaxAddress`. So arm b is 1.48 as `hl.exe` really gets it.
+- **Two host services were not held off.** `deployhold.py` holds only `retro-autodeploy`.
+  `retro-gameindex` (every 5 minutes) and `retro-chat-daemon` (every ~10 minutes) touched
+  `.243` inside 10 of the 28 timed demos for certain and up to 20 possibly, with no arm bias
+  visible (`results/hl1222/host_contacts.json`). Hold them off too for the next timed run.
+- **The box was put back.** The tree matches the library (`verify_after.json`), SYSTEM's
+  Glide is the kit's, the Valve registry settings read as before, and no dialog is up.
 
 ## Results in the VM (86Box, not the chip)
 

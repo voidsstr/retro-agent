@@ -1,0 +1,1725 @@
+{
+ "what": "Host services that talked to .243 during the 28 timed Half-Life demos of 2026-12-22. deployhold.py holds off retro-autodeploy only; retro-gameindex and retro-chat-daemon were not held off.",
+ "source": "journalctl --user -u retro-gameindex / -u retro-chat-daemon, 2026-12-22 12:10-15:35, lines naming 192.168.1.243 (1,599 gameindex lines in 84 distinct seconds; 20 daemon claims). Host clock, the same clock as each run's launch time.",
+ "method": [
+  "launch = when the runner saved the run's qconsole.log (it does so right after computing wall_s) minus wall_s: hlrun.py's t0, within the 1-2 s of that last read",
+  "the demo starts a load time L after launch and lasts `seconds`; it ended before frames_line_seen_s, so L <= frames_line_seen_s - seconds",
+  "L is not measured in a timed run (the runner is silent until quiet_for). The warm-ups' polls bound it to 4.0-20.2 s (1.48 4.0-12.7, 1.45 8.7-17.4, our Glide 12.2-20.2, 800x600 9.1-17.1); the shot runs loaded in 7.8-22.5 s, and one in 28-36 s (s3dith: our Glide with SSTH3_ALPHADITHERMODE=3 and frame captures). Counts are given for four bounds: 4-20 s (the review's), 4-22.5 s, 8-17.5 s, and 4-36 s, which is any load a timed run's own timing allows",
+  "a contact is CERTAIN inside the demo when its whole window lies inside [launch + Lmax, launch + Lmin + seconds], POSSIBLE when its window overlaps [launch + Lmin, launch + Lmax + seconds]",
+  "contact windows: gameindex probe = its logged second and the one before; gameindex favourites read = the 5 s before its 37 log lines; chat-daemon claim = the 10 s before the claim line (discovery probes the subnet first). Point contacts give the same counts, except 8 rather than 7 certain at 4-36 s",
+  "headline: 10 of 28 certain and 20 possible with 4-20 s; 7 certain even with 4-36 s"
+ ],
+ "summary": {
+  "load_4_20": {
+   "timed_runs": 28,
+   "certain": 10,
+   "possible": 20
+  },
+  "load_4_22.5": {
+   "timed_runs": 28,
+   "certain": 10,
+   "possible": 20
+  },
+  "load_8_17.5": {
+   "timed_runs": 28,
+   "certain": 11,
+   "possible": 18
+  },
+  "load_4_36": {
+   "timed_runs": 28,
+   "certain": 7,
+   "possible": 20
+  }
+ },
+ "contacts": [
+  {
+   "kind": "gameindex probe",
+   "start": "12:11:13",
+   "end": "12:11:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "12:12:23",
+   "end": "12:12:28",
+   "journal_lines": 37
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "12:14:52",
+   "end": "12:15:02",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "12:16:13",
+   "end": "12:16:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "12:17:23",
+   "end": "12:17:28",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "12:21:13",
+   "end": "12:21:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "12:22:24",
+   "end": "12:22:29",
+   "journal_lines": 37
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "12:25:04",
+   "end": "12:25:14",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "12:26:13",
+   "end": "12:26:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "12:27:23",
+   "end": "12:27:28",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "12:31:13",
+   "end": "12:31:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "12:32:25",
+   "end": "12:32:30",
+   "journal_lines": 37
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "12:35:16",
+   "end": "12:35:26",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "12:36:13",
+   "end": "12:36:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "12:37:26",
+   "end": "12:37:31",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "12:41:13",
+   "end": "12:41:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "12:42:23",
+   "end": "12:42:28",
+   "journal_lines": 37
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "12:45:28",
+   "end": "12:45:38",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "12:46:13",
+   "end": "12:46:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "12:47:24",
+   "end": "12:47:29",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "12:51:13",
+   "end": "12:51:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "12:52:27",
+   "end": "12:52:32",
+   "journal_lines": 37
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "12:55:40",
+   "end": "12:55:50",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "12:56:13",
+   "end": "12:56:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "12:57:23",
+   "end": "12:57:28",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "13:01:13",
+   "end": "13:01:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "13:02:29",
+   "end": "13:02:34",
+   "journal_lines": 37
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "13:05:52",
+   "end": "13:06:02",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "13:06:13",
+   "end": "13:06:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "13:07:27",
+   "end": "13:07:32",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "13:11:13",
+   "end": "13:11:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "13:12:25",
+   "end": "13:12:30",
+   "journal_lines": 37
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "13:16:05",
+   "end": "13:16:15",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "13:16:13",
+   "end": "13:16:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "13:17:23",
+   "end": "13:17:28",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "13:21:13",
+   "end": "13:21:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "13:22:24",
+   "end": "13:22:29",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "13:26:13",
+   "end": "13:26:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "13:26:17",
+   "end": "13:26:27",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "13:27:23",
+   "end": "13:27:28",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "13:31:13",
+   "end": "13:31:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "13:32:24",
+   "end": "13:32:29",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "13:36:13",
+   "end": "13:36:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "13:36:29",
+   "end": "13:36:39",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "13:37:24",
+   "end": "13:37:29",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "13:41:13",
+   "end": "13:41:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "13:42:24",
+   "end": "13:42:29",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "13:46:13",
+   "end": "13:46:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "13:46:41",
+   "end": "13:46:51",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "13:47:23",
+   "end": "13:47:28",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "13:51:13",
+   "end": "13:51:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "13:52:23",
+   "end": "13:52:28",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "13:56:13",
+   "end": "13:56:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "13:56:53",
+   "end": "13:57:03",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "13:57:26",
+   "end": "13:57:31",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "14:01:13",
+   "end": "14:01:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "14:02:24",
+   "end": "14:02:29",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "14:06:13",
+   "end": "14:06:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "14:07:05",
+   "end": "14:07:15",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "14:07:24",
+   "end": "14:07:29",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "14:11:13",
+   "end": "14:11:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "14:12:24",
+   "end": "14:12:29",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "14:16:13",
+   "end": "14:16:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "14:17:17",
+   "end": "14:17:27",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "14:17:27",
+   "end": "14:17:32",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "14:21:13",
+   "end": "14:21:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "14:22:25",
+   "end": "14:22:30",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "14:26:13",
+   "end": "14:26:14",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "14:26:14",
+   "end": "14:26:15",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "14:27:25",
+   "end": "14:27:30",
+   "journal_lines": 37
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "14:27:29",
+   "end": "14:27:39",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "14:31:13",
+   "end": "14:31:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "14:32:24",
+   "end": "14:32:29",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "14:36:13",
+   "end": "14:36:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "14:37:25",
+   "end": "14:37:30",
+   "journal_lines": 37
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "14:37:41",
+   "end": "14:37:51",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "14:41:13",
+   "end": "14:41:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "14:42:24",
+   "end": "14:42:29",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "14:46:13",
+   "end": "14:46:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "14:47:24",
+   "end": "14:47:29",
+   "journal_lines": 37
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "14:47:53",
+   "end": "14:48:03",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "14:51:13",
+   "end": "14:51:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "14:52:25",
+   "end": "14:52:30",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "14:56:13",
+   "end": "14:56:14",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "14:56:14",
+   "end": "14:56:15",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "14:57:28",
+   "end": "14:57:33",
+   "journal_lines": 37
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "14:58:05",
+   "end": "14:58:15",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "15:01:13",
+   "end": "15:01:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "15:02:26",
+   "end": "15:02:31",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "15:06:13",
+   "end": "15:06:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "15:07:25",
+   "end": "15:07:30",
+   "journal_lines": 37
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "15:08:17",
+   "end": "15:08:27",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "15:11:13",
+   "end": "15:11:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "15:12:25",
+   "end": "15:12:30",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "15:16:13",
+   "end": "15:16:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "15:17:24",
+   "end": "15:17:29",
+   "journal_lines": 37
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "15:18:29",
+   "end": "15:18:39",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "15:21:13",
+   "end": "15:21:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "15:22:25",
+   "end": "15:22:30",
+   "journal_lines": 37
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "15:26:13",
+   "end": "15:26:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "15:27:25",
+   "end": "15:27:30",
+   "journal_lines": 37
+  },
+  {
+   "kind": "chat-daemon discovery claim",
+   "start": "15:28:41",
+   "end": "15:28:51",
+   "journal_lines": 1
+  },
+  {
+   "kind": "gameindex probe",
+   "start": "15:31:13",
+   "end": "15:31:14",
+   "journal_lines": 2
+  },
+  {
+   "kind": "gameindex favourites read",
+   "start": "15:32:26",
+   "end": "15:32:31",
+   "journal_lines": 37
+  }
+ ],
+ "runs": [
+  {
+   "batch": "batch_20261222-134747_h1vp",
+   "run": "20261222-135038_a_ro",
+   "label": "a_ro",
+   "arm": "a",
+   "condition": "ro",
+   "mode": "640x480x16",
+   "fps": 25.602,
+   "seconds": 43.043,
+   "frames_line_seen_s": 74.1,
+   "wall_s": 82.1,
+   "launch": "13:50:40",
+   "load_4_20": {
+    "certain": [
+     "gameindex probe 13:51:14"
+    ],
+    "possible": [
+     "gameindex probe 13:51:14"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [
+     "gameindex probe 13:51:14"
+    ],
+    "possible": [
+     "gameindex probe 13:51:14"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [
+     "gameindex probe 13:51:14"
+    ],
+    "possible": [
+     "gameindex probe 13:51:14"
+    ]
+   },
+   "load_4_36": {
+    "certain": [
+     "gameindex probe 13:51:14"
+    ],
+    "possible": [
+     "gameindex probe 13:51:14"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-134747_h1vp",
+   "run": "20261222-135216_b_ro",
+   "label": "b_ro",
+   "arm": "b",
+   "condition": "ro",
+   "mode": "640x480x16",
+   "fps": 25.328,
+   "seconds": 43.509,
+   "frames_line_seen_s": 65.1,
+   "wall_s": 73.1,
+   "launch": "13:52:20",
+   "load_4_20": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 13:52:28"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 13:52:28"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 13:52:28"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-134747_h1vp",
+   "run": "20261222-135347_e_ro",
+   "label": "e_ro",
+   "arm": "e",
+   "condition": "ro",
+   "mode": "640x480x16",
+   "fps": 10.03,
+   "seconds": 109.87,
+   "frames_line_seen_s": 138.1,
+   "wall_s": 146.2,
+   "launch": "13:53:49",
+   "load_4_20": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": []
+   }
+  },
+  {
+   "batch": "batch_20261222-134747_h1vp",
+   "run": "20261222-135629_e_ro",
+   "label": "e_ro",
+   "arm": "e",
+   "condition": "ro",
+   "mode": "640x480x16",
+   "fps": 10.006,
+   "seconds": 110.136,
+   "frames_line_seen_s": 138.1,
+   "wall_s": 146.2,
+   "launch": "13:56:32",
+   "load_4_20": {
+    "certain": [
+     "chat-daemon discovery claim 13:57:03",
+     "gameindex favourites read 13:57:31"
+    ],
+    "possible": [
+     "chat-daemon discovery claim 13:57:03",
+     "gameindex favourites read 13:57:31"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [
+     "gameindex favourites read 13:57:31"
+    ],
+    "possible": [
+     "chat-daemon discovery claim 13:57:03",
+     "gameindex favourites read 13:57:31"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [
+     "chat-daemon discovery claim 13:57:03",
+     "gameindex favourites read 13:57:31"
+    ],
+    "possible": [
+     "chat-daemon discovery claim 13:57:03",
+     "gameindex favourites read 13:57:31"
+    ]
+   },
+   "load_4_36": {
+    "certain": [
+     "gameindex favourites read 13:57:31"
+    ],
+    "possible": [
+     "chat-daemon discovery claim 13:57:03",
+     "gameindex favourites read 13:57:31"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-134747_h1vp",
+   "run": "20261222-135912_b_ro",
+   "label": "b_ro",
+   "arm": "b",
+   "condition": "ro",
+   "mode": "640x480x16",
+   "fps": 25.381,
+   "seconds": 43.419,
+   "frames_line_seen_s": 65.1,
+   "wall_s": 73.1,
+   "launch": "13:59:15",
+   "load_4_20": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": []
+   }
+  },
+  {
+   "batch": "batch_20261222-134747_h1vp",
+   "run": "20261222-140043_a_ro",
+   "label": "a_ro",
+   "arm": "a",
+   "condition": "ro",
+   "mode": "640x480x16",
+   "fps": 25.436,
+   "seconds": 43.324,
+   "frames_line_seen_s": 74.1,
+   "wall_s": 82.1,
+   "launch": "14:00:45",
+   "load_4_20": {
+    "certain": [
+     "gameindex probe 14:01:14"
+    ],
+    "possible": [
+     "gameindex probe 14:01:14"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [
+     "gameindex probe 14:01:14"
+    ],
+    "possible": [
+     "gameindex probe 14:01:14"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [
+     "gameindex probe 14:01:14"
+    ],
+    "possible": [
+     "gameindex probe 14:01:14"
+    ]
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": [
+     "gameindex probe 14:01:14"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-134747_h1vp",
+   "run": "20261222-140222_a_ap",
+   "label": "a_ap",
+   "arm": "a",
+   "condition": "ap",
+   "mode": "640x480x16",
+   "fps": 19.567,
+   "seconds": 56.321,
+   "frames_line_seen_s": 104.1,
+   "wall_s": 150.9,
+   "launch": "14:02:24",
+   "load_4_20": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 14:02:29"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 14:02:29"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 14:02:29"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-134747_h1vp",
+   "run": "20261222-140512_b_ap",
+   "label": "b_ap",
+   "arm": "b",
+   "condition": "ap",
+   "mode": "640x480x16",
+   "fps": 19.973,
+   "seconds": 55.174,
+   "frames_line_seen_s": 91.1,
+   "wall_s": 99.2,
+   "launch": "14:05:16",
+   "load_4_20": {
+    "certain": [
+     "gameindex probe 14:06:14"
+    ],
+    "possible": [
+     "gameindex probe 14:06:14"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [
+     "gameindex probe 14:06:14"
+    ],
+    "possible": [
+     "gameindex probe 14:06:14"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [
+     "gameindex probe 14:06:14"
+    ],
+    "possible": [
+     "gameindex probe 14:06:14"
+    ]
+   },
+   "load_4_36": {
+    "certain": [
+     "gameindex probe 14:06:14"
+    ],
+    "possible": [
+     "gameindex probe 14:06:14"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-134747_h1vp",
+   "run": "20261222-140709_e_ap",
+   "label": "e_ap",
+   "arm": "e",
+   "condition": "ap",
+   "mode": "640x480x16",
+   "fps": 8.371,
+   "seconds": 131.644,
+   "frames_line_seen_s": 193.1,
+   "wall_s": 239.9,
+   "launch": "14:07:12",
+   "load_4_20": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 14:07:29"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 14:07:29"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 14:07:29"
+    ]
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 14:07:29"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-134747_h1vp",
+   "run": "20261222-141126_e_ap",
+   "label": "e_ap",
+   "arm": "e",
+   "condition": "ap",
+   "mode": "640x480x16",
+   "fps": 8.582,
+   "seconds": 128.404,
+   "frames_line_seen_s": 193.1,
+   "wall_s": 201.2,
+   "launch": "14:11:28",
+   "load_4_20": {
+    "certain": [
+     "gameindex favourites read 14:12:29"
+    ],
+    "possible": [
+     "gameindex favourites read 14:12:29"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [
+     "gameindex favourites read 14:12:29"
+    ],
+    "possible": [
+     "gameindex favourites read 14:12:29"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [
+     "gameindex favourites read 14:12:29"
+    ],
+    "possible": [
+     "gameindex favourites read 14:12:29"
+    ]
+   },
+   "load_4_36": {
+    "certain": [
+     "gameindex favourites read 14:12:29"
+    ],
+    "possible": [
+     "gameindex favourites read 14:12:29"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-134747_h1vp",
+   "run": "20261222-141504_b_ap",
+   "label": "b_ap",
+   "arm": "b",
+   "condition": "ap",
+   "mode": "640x480x16",
+   "fps": 20.559,
+   "seconds": 53.602,
+   "frames_line_seen_s": 91.1,
+   "wall_s": 99.2,
+   "launch": "14:15:07",
+   "load_4_20": {
+    "certain": [],
+    "possible": [
+     "gameindex probe 14:16:14"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": [
+     "gameindex probe 14:16:14"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": [
+     "gameindex probe 14:16:14"
+    ]
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": [
+     "gameindex probe 14:16:14"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-134747_h1vp",
+   "run": "20261222-141701_a_ap",
+   "label": "a_ap",
+   "arm": "a",
+   "condition": "ap",
+   "mode": "640x480x16",
+   "fps": 20.347,
+   "seconds": 54.159,
+   "frames_line_seen_s": 104.1,
+   "wall_s": 150.9,
+   "launch": "14:17:04",
+   "load_4_20": {
+    "certain": [
+     "gameindex favourites read 14:17:32"
+    ],
+    "possible": [
+     "chat-daemon discovery claim 14:17:27",
+     "gameindex favourites read 14:17:32"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [
+     "gameindex favourites read 14:17:32"
+    ],
+    "possible": [
+     "chat-daemon discovery claim 14:17:27",
+     "gameindex favourites read 14:17:32"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [
+     "gameindex favourites read 14:17:32"
+    ],
+    "possible": [
+     "chat-daemon discovery claim 14:17:27",
+     "gameindex favourites read 14:17:32"
+    ]
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": [
+     "chat-daemon discovery claim 14:17:27",
+     "gameindex favourites read 14:17:32"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-143354_h2",
+   "run": "20261222-143523_x_ro",
+   "label": "x_ro",
+   "arm": "x",
+   "condition": "ro",
+   "mode": "640x480x16",
+   "fps": 25.661,
+   "seconds": 42.945,
+   "frames_line_seen_s": 74.1,
+   "wall_s": 82.1,
+   "launch": "14:35:26",
+   "load_4_20": {
+    "certain": [],
+    "possible": [
+     "gameindex probe 14:36:14"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": [
+     "gameindex probe 14:36:14"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [
+     "gameindex probe 14:36:14"
+    ],
+    "possible": [
+     "gameindex probe 14:36:14"
+    ]
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": [
+     "gameindex probe 14:36:14"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-143354_h2",
+   "run": "20261222-143702_c_ro",
+   "label": "c_ro",
+   "arm": "c",
+   "condition": "ro",
+   "mode": "640x480x16",
+   "fps": 25.147,
+   "seconds": 43.822,
+   "frames_line_seen_s": 74.1,
+   "wall_s": 120.9,
+   "launch": "14:37:06",
+   "load_4_20": {
+    "certain": [
+     "chat-daemon discovery claim 14:37:51"
+    ],
+    "possible": [
+     "gameindex favourites read 14:37:30",
+     "chat-daemon discovery claim 14:37:51"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [
+     "chat-daemon discovery claim 14:37:51"
+    ],
+    "possible": [
+     "gameindex favourites read 14:37:30",
+     "chat-daemon discovery claim 14:37:51"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [
+     "gameindex favourites read 14:37:30",
+     "chat-daemon discovery claim 14:37:51"
+    ],
+    "possible": [
+     "gameindex favourites read 14:37:30",
+     "chat-daemon discovery claim 14:37:51"
+    ]
+   },
+   "load_4_36": {
+    "certain": [
+     "chat-daemon discovery claim 14:37:51"
+    ],
+    "possible": [
+     "gameindex favourites read 14:37:30",
+     "chat-daemon discovery claim 14:37:51"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-143354_h2",
+   "run": "20261222-143924_c_ro",
+   "label": "c_ro",
+   "arm": "c",
+   "condition": "ro",
+   "mode": "640x480x16",
+   "fps": 25.229,
+   "seconds": 43.68,
+   "frames_line_seen_s": 74.1,
+   "wall_s": 120.9,
+   "launch": "14:39:27",
+   "load_4_20": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": []
+   }
+  },
+  {
+   "batch": "batch_20261222-143354_h2",
+   "run": "20261222-144145_x_ro",
+   "label": "x_ro",
+   "arm": "x",
+   "condition": "ro",
+   "mode": "640x480x16",
+   "fps": 25.459,
+   "seconds": 43.285,
+   "frames_line_seen_s": 74.1,
+   "wall_s": 82.1,
+   "launch": "14:41:48",
+   "load_4_20": {
+    "certain": [
+     "gameindex favourites read 14:42:29"
+    ],
+    "possible": [
+     "gameindex favourites read 14:42:29"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [
+     "gameindex favourites read 14:42:29"
+    ],
+    "possible": [
+     "gameindex favourites read 14:42:29"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [
+     "gameindex favourites read 14:42:29"
+    ],
+    "possible": [
+     "gameindex favourites read 14:42:29"
+    ]
+   },
+   "load_4_36": {
+    "certain": [
+     "gameindex favourites read 14:42:29"
+    ],
+    "possible": [
+     "gameindex favourites read 14:42:29"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-143354_h2",
+   "run": "20261222-144324_x_ap",
+   "label": "x_ap",
+   "arm": "x",
+   "condition": "ap",
+   "mode": "640x480x16",
+   "fps": 19.647,
+   "seconds": 56.089,
+   "frames_line_seen_s": 104.1,
+   "wall_s": 112.2,
+   "launch": "14:43:27",
+   "load_4_20": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": []
+   }
+  },
+  {
+   "batch": "batch_20261222-143354_h2",
+   "run": "20261222-144533_c_ap",
+   "label": "c_ap",
+   "arm": "c",
+   "condition": "ap",
+   "mode": "640x480x16",
+   "fps": 19.922,
+   "seconds": 55.315,
+   "frames_line_seen_s": 104.1,
+   "wall_s": 151.0,
+   "launch": "14:45:37",
+   "load_4_20": {
+    "certain": [
+     "gameindex probe 14:46:14"
+    ],
+    "possible": [
+     "gameindex probe 14:46:14"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [
+     "gameindex probe 14:46:14"
+    ],
+    "possible": [
+     "gameindex probe 14:46:14"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [
+     "gameindex probe 14:46:14"
+    ],
+    "possible": [
+     "gameindex probe 14:46:14"
+    ]
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": [
+     "gameindex probe 14:46:14"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-143354_h2",
+   "run": "20261222-144825_c_ap",
+   "label": "c_ap",
+   "arm": "c",
+   "condition": "ap",
+   "mode": "640x480x16",
+   "fps": 20.52,
+   "seconds": 53.703,
+   "frames_line_seen_s": 104.1,
+   "wall_s": 151.0,
+   "launch": "14:48:29",
+   "load_4_20": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": []
+   }
+  },
+  {
+   "batch": "batch_20261222-143354_h2",
+   "run": "20261222-145117_x_ap",
+   "label": "x_ap",
+   "arm": "x",
+   "condition": "ap",
+   "mode": "640x480x16",
+   "fps": 20.545,
+   "seconds": 53.639,
+   "frames_line_seen_s": 104.1,
+   "wall_s": 151.0,
+   "launch": "14:51:20",
+   "load_4_20": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 14:52:30"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 14:52:30"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 14:52:30"
+    ]
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 14:52:30"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-145742_h4",
+   "run": "20261222-145954_v_ro",
+   "label": "v_ro",
+   "arm": "v",
+   "condition": "ro",
+   "mode": "640x480x16",
+   "fps": 24.944,
+   "seconds": 44.18,
+   "frames_line_seen_s": 74.1,
+   "wall_s": 82.1,
+   "launch": "14:59:56",
+   "load_4_20": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": []
+   }
+  },
+  {
+   "batch": "batch_20261222-145742_h4",
+   "run": "20261222-150133_v_ro_800x600",
+   "label": "v_ro_800x600",
+   "arm": "v",
+   "condition": "ro",
+   "mode": "800x600x16",
+   "fps": 25.555,
+   "seconds": 43.122,
+   "frames_line_seen_s": 74.1,
+   "wall_s": 82.1,
+   "launch": "15:01:35",
+   "load_4_20": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 15:02:31"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 15:02:31"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 15:02:31"
+    ]
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 15:02:31"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-145742_h4",
+   "run": "20261222-150311_v_ro_800x600",
+   "label": "v_ro_800x600",
+   "arm": "v",
+   "condition": "ro",
+   "mode": "800x600x16",
+   "fps": 25.466,
+   "seconds": 43.273,
+   "frames_line_seen_s": 74.1,
+   "wall_s": 120.9,
+   "launch": "15:03:14",
+   "load_4_20": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": []
+   }
+  },
+  {
+   "batch": "batch_20261222-145742_h4",
+   "run": "20261222-150532_v_ro",
+   "label": "v_ro",
+   "arm": "v",
+   "condition": "ro",
+   "mode": "640x480x16",
+   "fps": 25.536,
+   "seconds": 43.155,
+   "frames_line_seen_s": 74.1,
+   "wall_s": 82.1,
+   "launch": "15:05:35",
+   "load_4_20": {
+    "certain": [
+     "gameindex probe 15:06:14"
+    ],
+    "possible": [
+     "gameindex probe 15:06:14"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [
+     "gameindex probe 15:06:14"
+    ],
+    "possible": [
+     "gameindex probe 15:06:14"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [
+     "gameindex probe 15:06:14"
+    ],
+    "possible": [
+     "gameindex probe 15:06:14"
+    ]
+   },
+   "load_4_36": {
+    "certain": [
+     "gameindex probe 15:06:14"
+    ],
+    "possible": [
+     "gameindex probe 15:06:14"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-145742_h4",
+   "run": "20261222-150711_v_ap",
+   "label": "v_ap",
+   "arm": "v",
+   "condition": "ap",
+   "mode": "640x480x16",
+   "fps": 19.517,
+   "seconds": 56.464,
+   "frames_line_seen_s": 104.1,
+   "wall_s": 112.2,
+   "launch": "15:07:13",
+   "load_4_20": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 15:07:30",
+     "chat-daemon discovery claim 15:08:27"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 15:07:30",
+     "chat-daemon discovery claim 15:08:27"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 15:07:30",
+     "chat-daemon discovery claim 15:08:27"
+    ]
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 15:07:30",
+     "chat-daemon discovery claim 15:08:27"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-145742_h4",
+   "run": "20261222-150920_v_ap_800x600",
+   "label": "v_ap_800x600",
+   "arm": "v",
+   "condition": "ap",
+   "mode": "800x600x16",
+   "fps": 19.611,
+   "seconds": 56.192,
+   "frames_line_seen_s": 104.1,
+   "wall_s": 151.4,
+   "launch": "15:09:23",
+   "load_4_20": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": []
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": []
+   }
+  },
+  {
+   "batch": "batch_20261222-145742_h4",
+   "run": "20261222-151211_v_ap_800x600",
+   "label": "v_ap_800x600",
+   "arm": "v",
+   "condition": "ap",
+   "mode": "800x600x16",
+   "fps": 19.499,
+   "seconds": 56.515,
+   "frames_line_seen_s": 104.1,
+   "wall_s": 151.0,
+   "launch": "15:12:14",
+   "load_4_20": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 15:12:30"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 15:12:30"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 15:12:30"
+    ]
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": [
+     "gameindex favourites read 15:12:30"
+    ]
+   }
+  },
+  {
+   "batch": "batch_20261222-145742_h4",
+   "run": "20261222-151503_v_ap",
+   "label": "v_ap",
+   "arm": "v",
+   "condition": "ap",
+   "mode": "640x480x16",
+   "fps": 19.54,
+   "seconds": 56.396,
+   "frames_line_seen_s": 104.1,
+   "wall_s": 151.1,
+   "launch": "15:15:05",
+   "load_4_20": {
+    "certain": [],
+    "possible": [
+     "gameindex probe 15:16:14"
+    ]
+   },
+   "load_4_22.5": {
+    "certain": [],
+    "possible": [
+     "gameindex probe 15:16:14"
+    ]
+   },
+   "load_8_17.5": {
+    "certain": [],
+    "possible": [
+     "gameindex probe 15:16:14"
+    ]
+   },
+   "load_4_36": {
+    "certain": [],
+    "possible": [
+     "gameindex probe 15:16:14"
+    ]
+   }
+  }
+ ]
+}
