@@ -218,6 +218,44 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-22 14:45) - 094i runs under a UE1 title for the first time (ue1gate, running); ICD 0.1.105 is built and its gate is queued
+
+- **`.124` still runs the 12-20 state** (ICD 0.1.100 `aa5b20e2`, system32 Glide 094g C `d2c099dc`).
+  Each step puts it back. **`deploy0104` still has no READY file:** that deploy is the user's decision.
+- **The bench now proves which Glide 3 a UE1 GlideDrv cell ran on** (landed 14:20, `perf_1221/benchfix_ue1`).
+  - `+ours` points g2on3 at the staged file with `FX_G2ON3_GLIDE3`, and every GlideDrv cell writes a
+    g2on3 log.
+  - After the run, the log must name the expected Glide 3 and show a window opened (`grSstWinOpen`,
+    ctx not 0). Otherwise the cell fails.
+- **`ue1gate` is running** (started 14:23, about 95 min plus pictures). It is 094i against 0.94g under
+  UT 436, Unreal Gold and Deus Ex, 1024x768x16 cfg 5.
+  - First proof: `ut_b1` shows `g2on3 0.1 over C:\Games\UnrealTournament436\System\glide3x.dll`, md5
+    `877684c2`, ctx `630b7574` inside 094i's image, `per_call` 0. So the log costs UT nothing, and
+    `deploy0104`'s UT floor stays valid.
+  - So far: UT A 65.7 / 65.3, B 65.9 / 65.2 fps.
+- **Queue (`queue_main_1222.sh`, `perf_1221/QUEUE.txt`):** `ue1gate` (running), then:
+  1. `ue1prof3`: the UE1 profile on 094i; does TLSFAST remove TlsGetValue?
+  2. `icd0105`: the **ICD 0.1.105 release gate**, about 2.6 h;
+  3. `deploy0104`: no READY.
+- **ICD 0.1.105 is built:** 0.1.104 + `RETROGL_TEXROUND` + `RETROGL_D3PALSSE` + `RETROGL_COMPACT2`,
+  each on unless 0.
+  - Fork `retro3dfx-0105` `b42ed8d` (pushed to GitHub with `retro3dfx-0105-compact2`), DLL `a73eb2b5`.
+  - Host tests: 241 passed.
+  - The gate's adversarial review found 9 faults. It would have passed with no DOOM 3 frames run, or
+    with one disturbed run hiding a regression. All fixed and pinned by `test_icd0105_gate.py` (72).
+  - It starts from either baseline: this one, or `deploy0104`'s.
+  - When it lands, move `tests/native/fxcaps_pin.h` and `PENDING_ICD_PIN_REF` to 0.1.105
+    (`perf_1221/icd0105/README.md`).
+- **Still being built on the host (workflows):**
+  - 0.1.106-quality + Glide 094k (`wtkrteszr`);
+  - G47 (`wayesy1tf`);
+  - the shadow-FIFO design + step-0 trace (`whh2qdby8`);
+  - mglx M1 (`w34l0pz5q`).
+- **`.243`:** Half-Life tuning (`wuk0m6e1i`).
+- **Stopping a queue step:** kill its whole process group, never its bash alone. Bash runs the EXIT
+  trap, re-raises the signal and leaves the round running (`retro-3dfx/FINDINGS.md`, 14:40).
+  `ue1gate`/`ue1prof3` handle a stop themselves (`ue1gate/steplib.sh`).
+
 ### Resume point (2026-12-22 12:10) - RtCW's two speeds are the game's first demo frame; the CPU runs 940 B ahead of the bus; 094i has never run under a UE1 title; a shadow-FIFO design is under way
 
 - **`.124` still runs the 12-20 state** (ICD 0.1.100 `aa5b20e2`, system32 Glide 094g C `d2c099dc`).
