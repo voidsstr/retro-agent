@@ -49,6 +49,17 @@ GUARD_OK = "GUARD: nothing tried to leave the process (rc 0)"
 
 pytestmark = pytest.mark.skipif(not STEP.is_file(), reason=f"{STEP} is not there")
 
+# The step refuses to plan without the DLL it stages, and DLLs are never committed: in a clean
+# checkout (the push worktree, a fresh clone) the dry run and the flow test cannot run. They skip
+# LOUDLY there; a DLL that is present but wrong still fails them, because then the step is broken.
+FIFOSTAT_DLL = DIR / "glide3x_h5_094l_fifostat_c_448c4535.dll"
+
+
+def _need_the_dll():
+    if not FIFOSTAT_DLL.is_file():
+        pytest.skip(f"{FIFOSTAT_DLL.name} is not in this checkout (DLLs are never committed): "
+                    "the step's dry run and flow test were NOT run here")
+
 
 def guarded(*args):
     return subprocess.run([sys.executable, str(GUARD), str(STEP), *map(str, args)], capture_output=True,
@@ -152,6 +163,7 @@ def listing(d):
 @pytest.mark.parametrize("state, icd", [("0100", "opengl32_retail_v0.1.100.dll (aa5b20e2)"),
                                         ("0104", "opengl32_retail_v0.1.104.dll (c8a1f86d)")])
 def test_the_dry_run_plans_every_round_and_touches_nothing(tmp_path, state, icd):
+    _need_the_dll()
     before = listing(DIR)
     r = subprocess.run(["bash", str(SCRIPT)], capture_output=True, text=True, timeout=600, cwd=str(ROOT),
                        env=dict(os.environ, DRY_RUN="1", DRY_STATE=state, DRY_OUT=str(tmp_path / "dry"),
@@ -168,6 +180,7 @@ def test_the_dry_run_plans_every_round_and_touches_nothing(tmp_path, state, icd)
 
 
 def test_the_real_paths_control_flow_over_a_stub():
+    _need_the_dll()
     flow = DIR / "checks/flow_test.sh"
     env = dict(os.environ)
     if os.environ.get("FIFOSTEP_SCRIPT"):
