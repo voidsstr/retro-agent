@@ -903,6 +903,52 @@ run beat every 332ee07b run. The frames are the same.**
   so get it too.
 - **To undo it:** drop `"VOODOO/OPENGL32.DLL"` from `QUAKE1["copies"]` and put `332ee07b` back
   from `Files/Games/Windows XP/Quake II v3.20/3dfxgl.dll` with `sharewrite.py`.
+
+### 2026-12-21 (night): Hexen II's MiniGL is 1.48 as well, 15-17 % faster
+
+**`HexenII\VOODOO\OPENGL32.DLL` is now MiniGL 1.48 (`4cfb7da7`) in place of Quake II 3.20's
+`332ee07b`. On `.243`, GLH2.EXE runs demo1 17 % faster and demo2 15 % faster, and every 1.48 run
+beat every 332ee07b run. The frames are the same.** That is a much larger gain than GLQuake's +2.7 %.
+
+- **The timing** (`plans/glh148_1221.sh`, `results/glh148_1221/`): GLH2.EXE as
+  `Play Hexen II - Voodoo.bat` runs it, 640x480x16, `-heapsize 32768 -nocdaudio`, its own sound,
+  over 3dfx's system Glide 2 3.02.02. The arms ran w o n n o o n. Each "n" arm staged 1.48 with
+  `glquake_win9x_bench.py --stage` and put the original back; `--expect-renderer` checked each
+  arm's GL_RENDERER (1.48 reports "...Voodoo^2(tm)", 332ee07b "...Voodoo(tm)").
+
+| MiniGL | demo1 (668 frames) | demo2 (2,111 frames) |
+|---|---|---|
+| Quake II 3.20's `332ee07b` (the folder's) | 24.1 / 25.0 / 25.0 = **24.7** | 20.1 / 20.2 / 20.0 = **20.1** |
+| **Kingpin's 1.48 `4cfb7da7`** | 29.0 / 28.9 / 28.9 = **28.9** | 23.1 / 23.2 / 23.1 = **23.1** |
+
+- **The picture** (`plans/glh148_shots_1221.sh`, `results/glh148_1221/shots_fixed/`): four
+  runs of demo2 with the game clock fixed (`+host_framerate 0.02`): 332ee07b, 1.48, 332ee07b,
+  1.48. Each run had our Glide 2 staged beside GLH2.EXE so `FX_V2_SHOT` could write frames
+  195-207 and 890-910.
+  - Fixing the clock does not make Hexen II repeat itself. One MiniGL against itself differed
+    by a median of 55,085 pixels a frame (332ee07b) and 49,547 (1.48); the two MiniGLs, 66,900
+    and 67,239.
+  - The difference is the same kind of difference. There is no colour bias: the mean per-channel
+    difference is under 0.8 levels in every pair. The status bar differs by a median of 3,457-3,716
+    pixels between runs of one MiniGL and 3,675-3,927 between the two, because it animates.
+  - The difference images have the same block pattern in both kinds of pair. The blocks are
+    Hexen II's lightmaps, whose light styles animate with game time, and the menu's spinning
+    cursor. The menu is up during this demo. `shots_fixed/f200_stock_m148_and_diffs.png` shows
+    frame 200: 332ee07b, 1.48, and below them each one's difference from the other 332ee07b run,
+    amplified six times.
+  - At frame 200 the two MiniGLs differ less than two runs of 332ee07b do (mean |d| 1.69 against
+    1.79). At frame 900, a moving scene, they differ more (3.91-4.04 against 3.37-3.47), with the
+    same pattern.
+  - The repo keeps frames 200 and 900 of the four runs. All 128 frames, and the 32 of an earlier
+    check whose clock was not fixed (`shots/`), are on the dev host in
+    `~/.retro-fleet/v2-evidence/2026-12-21/glh148_1221/` (copy checked with `diff -r`).
+- **The staging.** `stage-win9x.py` gained `HEXENII`: the `MINIGL_148` pin as
+  `VOODOO/OPENGL32.DLL`, and `Play Hexen II - Voodoo.bat`. The hand-staged launcher failed the
+  COMMAND.COM check: its REM lines held parentheses and a percent-tilde. The generator's text has
+  the same 26 command lines and rewritten REM lines. Both files were written with `--only HexenII`
+  and read back through `/mnt`; `--check` reports both current.
+- **To undo it:** drop `"VOODOO/OPENGL32.DLL"` from `HEXENII["copies"]` and put `332ee07b` back
+  from `Files/Games/Windows XP/Quake II v3.20/3dfxgl.dll` with `sharewrite.py`.
 - Tests: `tests/python/test_stage_win9x.py` (`test_glquakes_voodoo_folder_carries_the_same_minigl_1_48`),
   `tests/python/test_glquake_win9x_bench.py` (the `--stage` save/restore, a part-way failure
   restoring everything, Hexen II's `DATA1` log, and the Quake II check accepting both MiniGL

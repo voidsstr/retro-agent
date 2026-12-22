@@ -1,0 +1,12 @@
+held 192.168.1.243 until 2026-12-21 22:37:52
+stockA "timedemo": "2111 frames 115.8 seconds  18.2 fps" "renderer": "3Dfx Interactive Voodoo(tm)" 21:57:17
+m148A "timedemo": "2111 frames 107.2 seconds  19.7 fps" "renderer": "3Dfx Interactive Voodoo^2(tm)" 22:01:31
+stockB "timedemo": "2111 frames 115.8 seconds  18.2 fps" "renderer": "3Dfx Interactive Voodoo(tm)" 22:05:58
+m148B "timedemo": "2111 frames 106.8 seconds  19.8 fps" "renderer": "3Dfx Interactive Voodoo^2(tm)" 22:10:13
+glreset: OK: Glide opened and closed on board 0 - the passthrough is back on the 2D card
+stockA vs stockB {'frames': 32, 'median_px': 55085.0, 'max_px': 77543, 'max_frame': 890, 'offsets': {'-1': 1, '0': 21, '1': 9, '2': 1}}
+m148A vs m148B {'frames': 32, 'median_px': 49546.5, 'max_px': 76632, 'max_frame': 892, 'offsets': {'-1': 1, '0': 21, '1': 9, '2': 1}}
+stockA vs m148A {'frames': 32, 'median_px': 66899.5, 'max_px': 79980, 'max_frame': 890, 'offsets': {'-3': 1, '-2': 4, '-1': 3, '0': 21, '1': 2, '4': 1}}
+stockB vs m148B {'frames': 32, 'median_px': 67239.0, 'max_px': 84337, 'max_frame': 890, 'offsets': {'-3': 1, '-2': 2, '-1': 3, '0': 20, '1': 6}}
+done 22:10:29
+released

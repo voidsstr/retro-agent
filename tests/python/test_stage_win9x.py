@@ -625,6 +625,28 @@ def test_glquakes_voodoo_folder_carries_the_same_minigl_1_48():
     assert "%" not in v640.split("if not exist")[0].replace("%windir%", "")
 
 
+
+def test_hexen2s_voodoo_launcher_carries_the_same_minigl_1_48():
+    """Hexen II's Voodoo launcher loads VOODOO\\OPENGL32.DLL beside its own GLH2.EXE. Kingpin's 1.48
+    runs demo1 28.9 and demo2 23.1 fps against the folder's earlier 332ee07b's 24.7 / 20.1 on .243,
+    every run above every run (2026-12-21, voodoo-cleanroom/voodoo2/results/glh148_1221): the
+    same pin as Quake's and Quake II's trees. The launcher was hand-staged and failed the
+    COMMAND.COM check; the generator owns it now, with the share's commands unchanged."""
+    assert sw9.HEXENII["copies"]["VOODOO/OPENGL32.DLL"] is sw9.MINIGL_148 is sw9.Q2_MINIGL
+    bat = sw9.HEXENII["bats"]["Play Hexen II - Voodoo.bat"]
+    assert sw9.libmeta.command_com_problems(sw9.crlf(bat).encode("ascii")) == []
+    cmds = [l for l in bat.split("\n") if l and not l.lower().startswith("rem")]
+    # the run, the Voodoo 4/5 redirect, the Glide check and the desktop repaint, as on the share
+    assert "start /w VOODOO\\GLH2.EXE -width 640 -height 480 -bpp 16 -heapsize 32768 -nocdaudio" in cmds
+    assert 'call "Play Hexen II.bat"' in cmds
+    assert "if exist %windir%\\SYSTEM\\GLIDE2X.DLL goto glide" in cmds
+    assert "if exist VOODOO\\DESKFIX9.EXE VOODOO\\DESKFIX9.EXE" in cmds
+    assert len(cmds) == 26
+    # its comment names the MiniGL the folder now holds, not the one it replaced
+    assert "Kingpin's 3dfx MiniGL" in bat and "Quake II 3.20 build - the same file" not in bat
+    # the other Hexen II launchers are stage-fleetres.py's: no file has two generators
+    assert not set(sw9.HEXENII["bats"]) & set(sf.H2_LAUNCHERS)
+
 def test_quake1_mission_packs():
     """Scourge of Armagon and Dissolution of Eternity (2026-10-01): the packs'
     data from the share's TOSEC zips, md5-pinned; each pack gets a Win9x Voodoo

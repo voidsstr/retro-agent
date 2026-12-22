@@ -396,6 +396,91 @@ QUAKE1 = {
     },
 }
 
+
+# ==========================================================================
+# Hexen II (1997) - HexenII: the Voodoo launcher's MiniGL
+# ==========================================================================
+# MEASURED (voodoo-cleanroom/voodoo2/README.md, results/glh148_1221): GLH2.EXE's demo1 and demo2
+# at 640x480x16 as "Play Hexen II - Voodoo.bat" runs them, interleaved, three runs each - Kingpin's
+# MiniGL 1.48 28.9 / 23.1 fps against the folder's 332ee07b (Quake II 3.20's MiniGL) 24.7 / 20.1,
+# every 1.48 run above every 332ee07b run. The frames: results/glh148_1221/shots_fixed. The same
+# pinned file as Quake's and Quake II's trees (MINIGL_148).
+#
+# The launcher was hand-staged and failed the COMMAND.COM check (parentheses and a percent-tilde
+# in REM lines). The generator owns it now: the same 26 command lines byte for byte, the REM text
+# rewritten without those characters and the MiniGL comment brought up to date. The other Hexen II
+# launchers stay stage-fleetres.py's (Play, Host, Join) or hand-staged (Software).
+H2_VOODOO_BAT = r"""@echo off
+rem Hexen II - Voodoo launcher, 3dfx Glide.
+rem
+rem RUNS UNDER BOTH SHELLS: Win98 COMMAND.COM on .243 and XP cmd.exe.
+rem So no percent-tilde-dp0, no cd /d and no start "title" - all NT-only. The desktop
+rem shortcut starts in this folder, which is also where Hexen II looks for
+rem data1.
+rem
+rem VOODOO holds a copy of GLH2.EXE beside a 3dfx MiniGL named OPENGL32.DLL.
+rem Windows loads a DLL from the exe's own folder first, so only THIS
+rem launcher uses the MiniGL; the root glh2.exe keeps the system OpenGL on
+rem every other box. Since 2026-12-21 the MiniGL is Kingpin's 3dfx MiniGL
+rem 1.48 - the file Quake's and Quake II's Voodoo launchers use - in place
+rem of Quake II 3.20's build. Measured on .243's Voodoo 2: demo1 28.9 against
+rem 24.7 fps, demo2 23.1 against 20.1, every 1.48 run ahead. Written by
+rem scripts/fleet/stage-win9x.py, which owns this file. The 1997 MiniGL
+rem parked in Glroot-3dfx-minigl stays out of the load path. glh2.exe's own
+rem two cmov disassembly hits are switch jump tables, not code - checked
+rem 2026-09-24 - so it runs on a Pentium without CMOV.
+rem
+rem 640x480x16: a Voodoo 2 has no 32-bit mode, and an 8 MB card cannot hold
+rem 800x600 with a depth buffer. A Voodoo 1 or 2 renders at its own mode no
+rem matter what the desktop is, so FLEETRES does not apply here.
+rem
+rem Agents older than 1.84.0 ignore the glide requirement in requires.json,
+rem so this launcher checks for Glide itself rather than failing in the game.
+if not exist VOODOO\GLH2.EXE goto notree
+rem
+rem A VOODOO 4/5 - VSA-100, PCI 121A:0009 - IS NOT A VOODOO 1/2. This MiniGL
+rem cannot drive one: on .124, a V5 6000, its wglCreateContext fails before
+rem grSstWinOpen, 2026-09-28. On that card the SYSTEM OpenGL driver is
+rem itself Glide-backed, so this shortcut runs Play Hexen II.bat there: the
+rem same glh2, on the 3dfx card. On a box where another card drives the
+rem desktop, such as .143, that is the other card. NT only, through reg.exe;
+rem Win98 keeps the MiniGL.
+if not exist %windir%\system32\reg.exe goto novsa
+rem Enum\PCI's subkeys are the WHOLE id, VEN_121A&DEV_0009&SUBSYS_...&REV_..,
+rem so list them and match the prefix - a query of ...\PCI\VEN_121A&DEV_0009
+rem finds no such key: the first version of this test, 2026-09-28.
+reg query "HKLM\SYSTEM\CurrentControlSet\Enum\PCI" 2>nul | find /i "VEN_121A&DEV_0009" >nul
+if errorlevel 1 goto novsa
+echo This is a 3dfx Voodoo 4/5. The Voodoo 1/2 MiniGL cannot drive it, so
+echo Hexen II runs through the system OpenGL driver instead.
+call "Play Hexen II.bat"
+goto end
+:novsa
+if exist %windir%\SYSTEM32\GLIDE2X.DLL goto glide
+if exist %windir%\SYSTEM\GLIDE2X.DLL goto glide
+echo.
+echo  No 3dfx Glide driver is installed on this machine.
+echo  This shortcut is for a 3dfx Voodoo card - use Play Hexen II instead.
+echo.
+pause
+goto end
+:glide
+start /w VOODOO\GLH2.EXE -width 640 -height 480 -bpp 16 -heapsize 32768 -nocdaudio
+rem A fullscreen Glide game can leave the 2D desktop unpainted when it exits,
+rem which looks exactly like a hung machine. Repaint it.
+if exist VOODOO\DESKFIX9.EXE VOODOO\DESKFIX9.EXE
+goto end
+:notree
+echo VOODOO\GLH2.EXE is missing - the Hexen II tree is incomplete.
+pause
+:end
+"""
+
+HEXENII = {
+    "copies": {"VOODOO/OPENGL32.DLL": MINIGL_148},
+    "bats": {"Play Hexen II - Voodoo.bat": H2_VOODOO_BAT},
+}
+
 # ==========================================================================
 # Descent II (1996) - Descent2: the DOS game in a Windows 9x DOS box
 # ==========================================================================
@@ -2751,6 +2836,7 @@ MIDTOWNMADNESS = {
 
 TITLES = {
     "Quake1": QUAKE1,
+    "HexenII": HEXENII,
     "Descent2": DESCENT2,
     "SiNGold": SINGOLD,
     "HalfLife1": HALFLIFE1,

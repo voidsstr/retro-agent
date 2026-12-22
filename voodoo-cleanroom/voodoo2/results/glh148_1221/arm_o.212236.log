@@ -1,0 +1,8 @@
+{"demo": "demo1", "asked": "640x480x16", "renderer": "3Dfx Interactive Voodoo(tm)", "wall_s": 90.4, "frames": 668, "seconds": 26.7, "fps": 25.0, "note": "had to be killed", "run": 1}
+{"demo": "demo2", "asked": "640x480x16", "renderer": "3Dfx Interactive Voodoo(tm)", "wall_s": 171.1, "frames": 2111, "seconds": 104.4, "fps": 20.2, "note": "had to be killed", "run": 1}
+csv: voodoo-cleanroom/voodoo2/results/glh148_1221/results.csv
+| mode | demo | runs (fps) | mean |
+|---|---|---|---|
+| 640x480x16 | demo1 | 25.0 | 25.0 |
+| 640x480x16 | demo2 | 20.2 | 20.2 |
+results: /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/scripts/benchmarks/results/192.168.1.243_glquake-voodoo2-12mb_20261221-212236

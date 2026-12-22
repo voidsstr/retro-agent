@@ -1,0 +1,71 @@
+{
+ "label": "m148A",
+ "host": "192.168.1.243",
+ "exe": "E:\\GAMES\\HexenII\\VOODOO\\GLH2.EXE",
+ "demo": "demo2",
+ "staged": {
+  "GLIDE2X.DLL": {
+   "source": "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/voodoo2/out/glide2x_v2.dll",
+   "md5": "79b8644c26571c85756c4f34fac4cab7"
+  },
+  "OPENGL32.DLL": {
+   "source": "voodoo-cleanroom/voodoo2/out/minigl/mgl148.dll",
+   "md5": "4cfb7da7421ae4f7b919a1b9d30b5128"
+  }
+ },
+ "started": "2026-12-21 21:57:17",
+ "game_local_before": {
+  "E:\\GAMES\\HexenII\\VOODOO\\GLIDE2X.DLL": null,
+  "E:\\GAMES\\HexenII\\VOODOO\\OPENGL32.DLL": {
+   "size": 142848,
+   "md5": "332ee07bf420eae26476223be1cbab1d"
+  }
+ },
+ "renderer": "3Dfx Interactive Voodoo^2(tm)",
+ "timedemo": "2111 frames 107.2 seconds  19.7 fps",
+ "note": "had to be killed - run glreset9x before the next Glide title",
+ "shots_got": [
+  195,
+  196,
+  197,
+  198,
+  199,
+  200,
+  201,
+  202,
+  203,
+  204,
+  205,
+  206,
+  207,
+  890,
+  891,
+  892,
+  893,
+  894,
+  895,
+  896,
+  897,
+  898,
+  899,
+  900,
+  901,
+  902,
+  903,
+  904,
+  905,
+  906,
+  907,
+  908
+ ],
+ "game_local_after": {
+  "E:\\GAMES\\HexenII\\VOODOO\\OPENGL32.DLL": {
+   "after": "332ee07bf420eae26476223be1cbab1d",
+   "ok": true
+  },
+  "E:\\GAMES\\HexenII\\VOODOO\\GLIDE2X.DLL": {
+   "after": "absent",
+   "ok": true
+  }
+ }
+}

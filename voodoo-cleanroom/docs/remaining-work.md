@@ -267,8 +267,10 @@ Unproven:
   launcher runs it (DirectSound 22 kHz) it is +1.2 % (25.6 against 25.3, every run ahead;
   `ship148_1221`). With sound off it was +4.3 %; why the saving shrinks with sound is open.
 - **GLQuake's MiniGL is 1.48 too** (2026-12-21 night): `Quake1\VOODOO\OPENGL32.DLL`, +2.7 % in demo1 and
-  +1.7 % in demo2 on `.243`, frames the same once the game clock is fixed (`voodoo2/README.md`). Hexen II's
-  `VOODOO\OPENGL32.DLL` is the same `332ee07b`; its A/B (`plans/glh148_1221.sh`) is running.
+  +1.7 % in demo2 on `.243`, frames the same once the game clock is fixed (`voodoo2/README.md`).
+- **Hexen II's MiniGL is 1.48 too** (2026-12-21 night): `HexenII\VOODOO\OPENGL32.DLL`, demo1 28.9 against
+  24.7 fps (+17 %) and demo2 23.1 against 20.1 (+15 %) on `.243`, frames the same (`results/glh148_1221`).
+  `stage-win9x.py` owns its Voodoo launcher now.
 - **Dynamic lights cost about 10 %** (`q2q1221`: `gl_dynamic 0` 27.2 / 27.8 against 25.0).
   This is a ceiling covering the game, the MiniGL and our download (2.1 % of the frame).
 - **Vertex continuation is closed.** It lost on the uncached box (tc1220: -4.5 % / -3.7 %) and on
