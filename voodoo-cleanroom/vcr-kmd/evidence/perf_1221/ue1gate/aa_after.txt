@@ -1,0 +1,1 @@
+AA: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide SSTH3_SLI_AA_CONFIGURATION = 5 - as wanted, nothing written

@@ -1,0 +1,67 @@
+g2on3 log check: 23 cell(s); A = system32 (C:\WINDOWS\system32\glide3x.dll), B = the cell's FX_G2ON3_GLIDE3
+  ut_warm        A  warm-up  ok     over C:\WINDOWS\system32\glide3x.dll
+  ut_a1          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  ut_b1          B  timed    ok     over C:\Games\UnrealTournament436\System\glide3x.dll
+  ut_b2          B  timed    ok     over C:\Games\UnrealTournament436\System\glide3x.dll
+  ut_a2          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  ut_a3          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  ut_b3          B  timed    ok     over C:\Games\UnrealTournament436\System\glide3x.dll
+  ug_warm        A  warm-up  ok     over C:\WINDOWS\system32\glide3x.dll
+  ug_a1          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  ug_b1          B  timed    ok     over C:\Games\UnrealGold\System\glide3x.dll
+  ug_b2          B  timed    ok     over C:\Games\UnrealGold\System\glide3x.dll
+  ug_a2          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  ug_a3          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  ug_b3          B  timed    ok     over C:\Games\UnrealGold\System\glide3x.dll
+  dx_warm        A  warm-up  ok     over C:\WINDOWS\system32\glide3x.dll
+  dx_a1          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  dx_b1          B  timed    ok     over C:\Games\DeusEx\System\glide3x.dll
+  dx_b2          B  timed    ok     over C:\Games\DeusEx\System\glide3x.dll
+  dx_a2          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  dx_a3          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  dx_b3          B  timed    ok     over C:\Games\DeusEx\System\glide3x.dll
+  dx_b4          B  timed    ok     over C:\Games\DeusEx\System\glide3x.dll
+  dx_a4          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+
+every run in order (round.json):
+    #  cell           arm kind          fps  g2on3
+    1  ut_warm        A   warm-up     65.25  ok: over C:\WINDOWS\system32\glide3x.dll
+    2  ut_a1          A   timed       65.73  ok: over C:\WINDOWS\system32\glide3x.dll
+    3  ut_b1          B   timed       65.92  ok: over C:\Games\UnrealTournament436\System\glide3x.dll
+    4  ut_b2          B   timed       65.24  ok: over C:\Games\UnrealTournament436\System\glide3x.dll
+    5  ut_a2          A   timed       65.33  ok: over C:\WINDOWS\system32\glide3x.dll
+    6  ut_a3          A   timed       65.25  ok: over C:\WINDOWS\system32\glide3x.dll
+    7  ut_b3          B   timed       65.57  ok: over C:\Games\UnrealTournament436\System\glide3x.dll
+    8  ug_warm        A   warm-up    180.30  ok: over C:\WINDOWS\system32\glide3x.dll
+    9  ug_a1          A   timed      180.53  ok: over C:\WINDOWS\system32\glide3x.dll
+   10  ug_b1          B   timed      181.07  ok: over C:\Games\UnrealGold\System\glide3x.dll
+   11  ug_b2          B   timed      180.78  ok: over C:\Games\UnrealGold\System\glide3x.dll
+   12  ug_a2          A   timed      180.16  ok: over C:\WINDOWS\system32\glide3x.dll
+   13  ug_a3          A   timed      180.29  ok: over C:\WINDOWS\system32\glide3x.dll
+   14  ug_b3          B   timed      180.79  ok: over C:\Games\UnrealGold\System\glide3x.dll
+   15  dx_warm        A   warm-up    130.43  ok: over C:\WINDOWS\system32\glide3x.dll
+   16  dx_a1          A   timed      133.11  ok: over C:\WINDOWS\system32\glide3x.dll
+   17  dx_b1          B   timed      146.85  ok: over C:\Games\DeusEx\System\glide3x.dll
+   18  dx_b2          B   timed      140.43  ok: over C:\Games\DeusEx\System\glide3x.dll
+   19  dx_a2          A   timed      141.63  ok: over C:\WINDOWS\system32\glide3x.dll
+   20  dx_a3          A   timed      153.49  ok: over C:\WINDOWS\system32\glide3x.dll
+   21  dx_b3          B   timed      138.33  ok: over C:\Games\DeusEx\System\glide3x.dll
+   22  dx_b4          B   timed      142.72  ok: over C:\Games\DeusEx\System\glide3x.dll
+   23  dx_a4          A   timed      131.71  ok: over C:\WINDOWS\system32\glide3x.dll
+
+per title, VERIFIED timed cells only (warm-up and picture cells are not timed):
+  title         A mean  n  spread   B mean  n   B vs A  pass rule (information for deploy0104)
+  ut99           65.44  3    0.48    65.58  3    0.2 %  met: B 65.58 >= A 65.44 - spread 0.48 = 64.96; no REFUSED line only in B
+      A: ut_a1=65.7 ut_a2=65.3 ut_a3=65.2
+      B: ut_b1=65.9 ut_b2=65.2 ut_b3=65.6
+      REFUSED: none in any cell of this title
+  unrealgold    180.33  3    0.37   180.88  3    0.3 %  met: B 180.88 >= A 180.33 - spread 0.37 = 179.96; no REFUSED line only in B
+      A: ug_a1=180.5 ug_a2=180.2 ug_a3=180.3
+      B: ug_b1=181.1 ug_b2=180.8 ug_b3=180.8
+      REFUSED: none in any cell of this title
+  deusex        139.99  4   21.78   142.08  4    1.5 %  met: B 142.08 >= A 139.99 - spread 21.78 = 118.21; no REFUSED line only in B
+      A: dx_a1=133.1 dx_a2=141.6 dx_a3=153.5 dx_a4=131.7
+      B: dx_b1=146.8 dx_b2=140.4 dx_b3=138.3 dx_b4=142.7
+      REFUSED: none in any cell of this title
+
+every cell verified; the pass rule is met for every title

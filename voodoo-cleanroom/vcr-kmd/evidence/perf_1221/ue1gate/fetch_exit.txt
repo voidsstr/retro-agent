@@ -1,0 +1,28 @@
+  ut_warm: none on the box - the copy fetched earlier is kept
+  ut_a1: none on the box - the copy fetched earlier is kept
+  ut_b1: none on the box - the copy fetched earlier is kept
+  ut_b2: none on the box - the copy fetched earlier is kept
+  ut_a2: none on the box - the copy fetched earlier is kept
+  ut_a3: none on the box - the copy fetched earlier is kept
+  ut_b3: none on the box - the copy fetched earlier is kept
+  ug_warm: none on the box - the copy fetched earlier is kept
+  ug_a1: none on the box - the copy fetched earlier is kept
+  ug_b1: none on the box - the copy fetched earlier is kept
+  ug_b2: none on the box - the copy fetched earlier is kept
+  ug_a2: none on the box - the copy fetched earlier is kept
+  ug_a3: none on the box - the copy fetched earlier is kept
+  ug_b3: none on the box - the copy fetched earlier is kept
+  dx_warm: none on the box - the copy fetched earlier is kept
+  dx_a1: none on the box - the copy fetched earlier is kept
+  dx_b1: none on the box - the copy fetched earlier is kept
+  dx_b2: none on the box - the copy fetched earlier is kept
+  dx_a2: none on the box - the copy fetched earlier is kept
+  dx_a3: none on the box - the copy fetched earlier is kept
+  dx_b3: none on the box - the copy fetched earlier is kept
+  dx_b4: none on the box - the copy fetched earlier is kept
+  dx_a4: none on the box - the copy fetched earlier is kept
+  ut_pic_warm: none on the box - the copy fetched earlier is kept
+  ug_pic_warm: none on the box - the copy fetched earlier is kept
+  dx_pic_warm: none on the box - the copy fetched earlier is kept
+fetched into voodoo-cleanroom/vcr-kmd/evidence/perf_1221/ue1gate/g2on3: 26 of 26 cell(s) have a log
+C:\vcr\g2on3_ue1gate_*: 0 file(s), 0 deleted and listed gone

@@ -1,0 +1,24 @@
+  ut_warm: 154 B, 3 line(s) -> ut_warm.log
+  ut_a1: 154 B, 3 line(s) -> ut_a1.log
+  ut_b1: 170 B, 3 line(s) -> ut_b1.log
+  ut_b2: 170 B, 3 line(s) -> ut_b2.log
+  ut_a2: 154 B, 3 line(s) -> ut_a2.log
+  ut_a3: 154 B, 3 line(s) -> ut_a3.log
+  ut_b3: 170 B, 3 line(s) -> ut_b3.log
+  ug_warm: 154 B, 3 line(s) -> ug_warm.log
+  ug_a1: 154 B, 3 line(s) -> ug_a1.log
+  ug_b1: 161 B, 3 line(s) -> ug_b1.log
+  ug_b2: 161 B, 3 line(s) -> ug_b2.log
+  ug_a2: 154 B, 3 line(s) -> ug_a2.log
+  ug_a3: 154 B, 3 line(s) -> ug_a3.log
+  ug_b3: 161 B, 3 line(s) -> ug_b3.log
+  dx_warm: 154 B, 3 line(s) -> dx_warm.log
+  dx_a1: 154 B, 3 line(s) -> dx_a1.log
+  dx_b1: 157 B, 3 line(s) -> dx_b1.log
+  dx_b2: 157 B, 3 line(s) -> dx_b2.log
+  dx_a2: 154 B, 3 line(s) -> dx_a2.log
+  dx_a3: 154 B, 3 line(s) -> dx_a3.log
+  dx_b3: 157 B, 3 line(s) -> dx_b3.log
+  dx_b4: 157 B, 3 line(s) -> dx_b4.log
+  dx_a4: 154 B, 3 line(s) -> dx_a4.log
+fetched into voodoo-cleanroom/vcr-kmd/evidence/perf_1221/ue1gate/g2on3: 23 of 23 cell(s) have a log

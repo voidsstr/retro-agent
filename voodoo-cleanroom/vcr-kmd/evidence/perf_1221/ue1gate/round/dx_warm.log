@@ -1,0 +1,24 @@
+[15:08:02] box 192.168.1.124 NSC-C543575F526  agent 1.106.2
+[15:08:03] crash dialogs suppressed: {'DoReport': '0x0', 'ShowUI': '0x0', 'ErrorMode': '0x2', 'VisualNotification': '0x0'}
+[15:08:03] gpu  vcr-kmd Voodoo 5 6000 (open driver)  64 MB  (0x121A:0x0009)
+[15:08:03] glide settings key: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide
+[15:08:03] quiescing background processes
+[15:08:04] matrix: 1 run(s)
+[15:08:04] capturing software versions (driver files, game binaries, OS, agent)
+[15:08:05]   Glide settings in force (env > HKCU > HKLM 3dfxvs\Device0\glide): FX_GLIDE_2PPC=1 FX_GLIDE_ALLOC_COLOR=-1 FX_GLIDE_ANALOG_SLI=1 FX_GLIDE_BPP=16 FX_GLIDE_LOD_BIAS=0 FX_GLIDE_LOD_DITHER=0 FX_GLIDE_SWAPINTERVAL=1 FX_GLIDE_SWAPPENDINGCOUNT=1 FX_GLIDE_TAA_TOGGLE_KEY=* FX_GL_16BPP_ZPRECISION=1 FX_GL_32BPP_ZPRECISION=1 FX_GL_COMPRESS_LEGACY_TEXTURES=1 FX_GL_FORCE_16BPP_TEXTURES=0 FX_GL_GUARDBAND_ENABLED=0 FX_GL_HSR=0 SSTH3_ALPHADITHERMODE=3 SSTH3_SLI_AA_CONFIGURATION=5
+[15:08:05]   every launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per cell> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) RETROGL_COLOR16=(unset) RETROGL_EMULATE=(unset) RETROGL_DOT3=(unset) RETROGL_CUBEMAP=(unset) RETROGL_STENCIL2S=(unset) RETROGL_ZBIAS=(unset) RETROGL_AA_LOD_BIAS=(unset) RETROGL_TNL_COMPACT=(unset) RETROGL_TNL_REUSE=(unset) RETROGL_VBO=(unset) FX_GLIDE_OSD=(blank: unset, over the Glide key) FX_GLIDE_OSD_KEY=(blank: unset, over the Glide key) FX_GLIDE_OSD_POS=(blank: unset, over the Glide key) FX_GLIDE_AA_FILTER=(blank: unset, over the Glide key) FX_GLIDE_AA_LOD_BIAS=(blank: unset, over the Glide key) FX_GLIDE_AA8_ROOKS=(blank: unset, over the Glide key) FX_G2ON3_GLIDE3=(unset) FX_G2ON3_LOG=C:\vcr\g2on3_ue1gate_dx_warm.log - a value above for one of these names does not reach a run
+[15:08:05]   Deus Ex: C:\Games\DeusEx\System\DeusEx.exe  253952 B  md5 795137104d97
+[15:08:05]   glide3x: 1096413 B  md5 d2c099dcec69
+[15:08:05]   icd: 2646009 B  md5 8912a1388a15
+[15:08:05]   vcr_display: 136299 B  md5 f8364ee63bf1
+[15:08:05]   vcr_miniport: 138035 B  md5 a47e964cbc51
+[15:08:05] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/ue1gate/round/dx_warm/versions.json
+[15:08:06]     deusex:glide loads icd C:\WINDOWS\system32\retroicd.dll md5 aa5b20e20f4d, glide3x C:\WINDOWS\system32\glide3x.dll md5 d2c099dcec69 - expected: g2on3's own default, system32 unless a cell's --env sets FX_G2ON3_GLIDE3; every cell reads g2on3's log for the file it really loaded
+[15:08:06] [1/1]
+[15:08:12] --- Deus Ex [glide]  1024x768x16  cfg=5 (4chip-noaa)
+[15:08:12]     User.ini: 5941 bytes - kept, put back byte for byte after every run
+[15:08:12]     V56KTD.TXT: not there - kept, put back byte for byte after every run
+[15:13:41]     cleanup: User.ini: put back, 5941 bytes, read back; V56KTD.TXT: the run's copy removed (there was none before)
+[15:13:41]     g2on3 0.1 over C:\WINDOWS\system32\glide3x.dll: glide3x.dll md5 d2c099dcec69 - the Glide 3 this cell expected
+[15:13:41]     -> 130.43 fps   [GlideDrv.dll]  free=179MB
+[15:13:41] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1221/ue1gate/round/dx_warm/results.csv

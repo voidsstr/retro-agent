@@ -1,0 +1,4 @@
+  ut_pic_warm    B  picture  ok     over C:\Games\UnrealTournament436\System\glide3x.dll
+  ug_pic_warm    B  picture  ok     over C:\Games\UnrealGold\System\glide3x.dll
+  dx_pic_warm    B  picture  ok     over C:\Games\DeusEx\System\glide3x.dll
+g2on3: all 3 cell(s) ran over the Glide 3 their arm names

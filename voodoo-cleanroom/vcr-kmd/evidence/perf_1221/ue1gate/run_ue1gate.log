@@ -1,0 +1,177 @@
+start 14:23:09
+.124 as found: system32 glide3x d2c099dc, ICD aa5b20e2, glide2x g2on3 2902ff25, no game-local Glide, AA value 5
+held 192.168.1.124 until 2026-12-22 18:23:10
+rebooted 14:24:53; settling 150 s
+C:\vcr\g2on3_ue1gate_*: 0 file(s), 0 deleted and listed gone
+C:\vcr\ue1gate_pic_*: 0 file(s), 0 deleted and listed gone
+timed round: 23 cells (20 timed, 3 warm-ups; UT 7, UG 7, DX 9), about 95 min - start 14:27:23
+[14:30:12]   [1/23] ut_warm        ut99:glide      1024x768x16  65.2 fps
+[14:32:59]   [2/23] ut_a1          ut99:glide      1024x768x16  65.7 fps
+[14:35:46]   [3/23] ut_b1          ut99:glide+ours 1024x768x16  65.9 fps
+[14:38:32]   [4/23] ut_b2          ut99:glide+ours 1024x768x16  65.2 fps
+[14:41:19]   [5/23] ut_a2          ut99:glide      1024x768x16  65.3 fps
+[14:44:05]   [6/23] ut_a3          ut99:glide      1024x768x16  65.2 fps
+[14:46:52]   [7/23] ut_b3          ut99:glide+ours 1024x768x16  65.6 fps
+[14:50:11]   [8/23] ug_warm        unrealgold:glide 1024x768x16  180.3 fps
+[14:53:10]   [9/23] ug_a1          unrealgold:glide 1024x768x16  180.5 fps
+[14:56:08]   [10/23] ug_b1          unrealgold:glide+ours 1024x768x16  181.1 fps
+[14:59:07]   [11/23] ug_b2          unrealgold:glide+ours 1024x768x16  180.8 fps
+[15:02:05]   [12/23] ug_a2          unrealgold:glide 1024x768x16  180.2 fps
+[15:05:03]   [13/23] ug_a3          unrealgold:glide 1024x768x16  180.3 fps
+[15:08:02]   [14/23] ug_b3          unrealgold:glide+ours 1024x768x16  180.8 fps
+[15:13:41]   [15/23] dx_warm        deusex:glide    1024x768x16  130.4 fps
+[15:19:21]   [16/23] dx_a1          deusex:glide    1024x768x16  133.1 fps
+[15:25:01]   [17/23] dx_b1          deusex:glide+ours 1024x768x16  146.8 fps
+[15:30:43]   [18/23] dx_b2          deusex:glide+ours 1024x768x16  140.4 fps
+[15:36:24]   [19/23] dx_a2          deusex:glide    1024x768x16  141.6 fps
+[15:42:04]   [20/23] dx_a3          deusex:glide    1024x768x16  153.5 fps
+[15:47:44]   [21/23] dx_b3          deusex:glide+ours 1024x768x16  138.3 fps
+[15:53:24]   [22/23] dx_b4          deusex:glide+ours 1024x768x16  142.7 fps
+[15:59:04]   [23/23] dx_a4          deusex:glide    1024x768x16  131.7 fps
+  ut_warm: 154 B, 3 line(s) -> ut_warm.log
+  ut_a1: 154 B, 3 line(s) -> ut_a1.log
+  ut_b1: 170 B, 3 line(s) -> ut_b1.log
+  ut_b2: 170 B, 3 line(s) -> ut_b2.log
+  ut_a2: 154 B, 3 line(s) -> ut_a2.log
+  ut_a3: 154 B, 3 line(s) -> ut_a3.log
+  ut_b3: 170 B, 3 line(s) -> ut_b3.log
+  ug_warm: 154 B, 3 line(s) -> ug_warm.log
+  ug_a1: 154 B, 3 line(s) -> ug_a1.log
+  ug_b1: 161 B, 3 line(s) -> ug_b1.log
+  ug_b2: 161 B, 3 line(s) -> ug_b2.log
+  ug_a2: 154 B, 3 line(s) -> ug_a2.log
+  ug_a3: 154 B, 3 line(s) -> ug_a3.log
+  ug_b3: 161 B, 3 line(s) -> ug_b3.log
+  dx_warm: 154 B, 3 line(s) -> dx_warm.log
+  dx_a1: 154 B, 3 line(s) -> dx_a1.log
+  dx_b1: 157 B, 3 line(s) -> dx_b1.log
+  dx_b2: 157 B, 3 line(s) -> dx_b2.log
+  dx_a2: 154 B, 3 line(s) -> dx_a2.log
+  dx_a3: 154 B, 3 line(s) -> dx_a3.log
+  dx_b3: 157 B, 3 line(s) -> dx_b3.log
+  dx_b4: 157 B, 3 line(s) -> dx_b4.log
+  dx_a4: 154 B, 3 line(s) -> dx_a4.log
+fetched into voodoo-cleanroom/vcr-kmd/evidence/perf_1221/ue1gate/g2on3: 23 of 23 cell(s) have a log
+C:\vcr\g2on3_ue1gate_*: 23 file(s), 23 deleted and listed gone
+== picture ut: one untimed B cell, fbshot --clut 50 s after its game starts - 15:59:06
+[16:01:54]   [1/1] ut_pic_warm    ut99:glide+ours 1024x768x16  65.3 fps
+picture ut rc=0
+  UnrealTournament.exe pid 1276 up 15 s after the start; the picture 50 s later
+  fbshot: ok=True layer=overlay 1024x768 flips=18 clut_applied=True clut_kind=ramp mean_luma=60.7
+  -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/ue1gate/pic_ut.png
+== picture ug: one untimed B cell, fbshot --clut 75 s after its game starts - 16:01:54
+[16:05:15]   [1/1] ug_pic_warm    unrealgold:glide+ours 1024x768x16  180.1 fps
+picture ug rc=0
+  Unreal.exe pid 1748 up 15 s after the start; the picture 75 s later
+  fbshot: ok=True layer=overlay 1024x768 flips=15 clut_applied=True clut_kind=ramp mean_luma=58.3
+  -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/ue1gate/pic_ug.png
+== picture dx: one untimed B cell, fbshot --clut 90 s after its game starts - 16:05:15
+[16:10:56]   [1/1] dx_pic_warm    deusex:glide+ours 1024x768x16  133.4 fps
+picture dx rc=0
+  DeusEx.exe pid 1608 up 15 s after the start; the picture 90 s later
+  fbshot: ok=True layer=overlay 1024x768 flips=21 clut_applied=True clut_kind=ramp mean_luma=25.3
+  -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/ue1gate/pic_dx.png
+  ut_pic_warm: 170 B, 3 line(s) -> ut_pic_warm.log
+  ug_pic_warm: 161 B, 3 line(s) -> ug_pic_warm.log
+  dx_pic_warm: 157 B, 3 line(s) -> dx_pic_warm.log
+fetched into voodoo-cleanroom/vcr-kmd/evidence/perf_1221/ue1gate/g2on3: 3 of 3 cell(s) have a log
+  ut_pic_warm    B  picture  ok     over C:\Games\UnrealTournament436\System\glide3x.dll
+  ug_pic_warm    B  picture  ok     over C:\Games\UnrealGold\System\glide3x.dll
+  dx_pic_warm    B  picture  ok     over C:\Games\DeusEx\System\glide3x.dll
+g2on3: all 3 cell(s) ran over the Glide 3 their arm names
+g2on3 log check: 23 cell(s); A = system32 (C:\WINDOWS\system32\glide3x.dll), B = the cell's FX_G2ON3_GLIDE3
+  ut_warm        A  warm-up  ok     over C:\WINDOWS\system32\glide3x.dll
+  ut_a1          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  ut_b1          B  timed    ok     over C:\Games\UnrealTournament436\System\glide3x.dll
+  ut_b2          B  timed    ok     over C:\Games\UnrealTournament436\System\glide3x.dll
+  ut_a2          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  ut_a3          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  ut_b3          B  timed    ok     over C:\Games\UnrealTournament436\System\glide3x.dll
+  ug_warm        A  warm-up  ok     over C:\WINDOWS\system32\glide3x.dll
+  ug_a1          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  ug_b1          B  timed    ok     over C:\Games\UnrealGold\System\glide3x.dll
+  ug_b2          B  timed    ok     over C:\Games\UnrealGold\System\glide3x.dll
+  ug_a2          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  ug_a3          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  ug_b3          B  timed    ok     over C:\Games\UnrealGold\System\glide3x.dll
+  dx_warm        A  warm-up  ok     over C:\WINDOWS\system32\glide3x.dll
+  dx_a1          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  dx_b1          B  timed    ok     over C:\Games\DeusEx\System\glide3x.dll
+  dx_b2          B  timed    ok     over C:\Games\DeusEx\System\glide3x.dll
+  dx_a2          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  dx_a3          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+  dx_b3          B  timed    ok     over C:\Games\DeusEx\System\glide3x.dll
+  dx_b4          B  timed    ok     over C:\Games\DeusEx\System\glide3x.dll
+  dx_a4          A  timed    ok     over C:\WINDOWS\system32\glide3x.dll
+
+every run in order (round.json):
+    #  cell           arm kind          fps  g2on3
+    1  ut_warm        A   warm-up     65.25  ok: over C:\WINDOWS\system32\glide3x.dll
+    2  ut_a1          A   timed       65.73  ok: over C:\WINDOWS\system32\glide3x.dll
+    3  ut_b1          B   timed       65.92  ok: over C:\Games\UnrealTournament436\System\glide3x.dll
+    4  ut_b2          B   timed       65.24  ok: over C:\Games\UnrealTournament436\System\glide3x.dll
+    5  ut_a2          A   timed       65.33  ok: over C:\WINDOWS\system32\glide3x.dll
+    6  ut_a3          A   timed       65.25  ok: over C:\WINDOWS\system32\glide3x.dll
+    7  ut_b3          B   timed       65.57  ok: over C:\Games\UnrealTournament436\System\glide3x.dll
+    8  ug_warm        A   warm-up    180.30  ok: over C:\WINDOWS\system32\glide3x.dll
+    9  ug_a1          A   timed      180.53  ok: over C:\WINDOWS\system32\glide3x.dll
+   10  ug_b1          B   timed      181.07  ok: over C:\Games\UnrealGold\System\glide3x.dll
+   11  ug_b2          B   timed      180.78  ok: over C:\Games\UnrealGold\System\glide3x.dll
+   12  ug_a2          A   timed      180.16  ok: over C:\WINDOWS\system32\glide3x.dll
+   13  ug_a3          A   timed      180.29  ok: over C:\WINDOWS\system32\glide3x.dll
+   14  ug_b3          B   timed      180.79  ok: over C:\Games\UnrealGold\System\glide3x.dll
+   15  dx_warm        A   warm-up    130.43  ok: over C:\WINDOWS\system32\glide3x.dll
+   16  dx_a1          A   timed      133.11  ok: over C:\WINDOWS\system32\glide3x.dll
+   17  dx_b1          B   timed      146.85  ok: over C:\Games\DeusEx\System\glide3x.dll
+   18  dx_b2          B   timed      140.43  ok: over C:\Games\DeusEx\System\glide3x.dll
+   19  dx_a2          A   timed      141.63  ok: over C:\WINDOWS\system32\glide3x.dll
+   20  dx_a3          A   timed      153.49  ok: over C:\WINDOWS\system32\glide3x.dll
+   21  dx_b3          B   timed      138.33  ok: over C:\Games\DeusEx\System\glide3x.dll
+   22  dx_b4          B   timed      142.72  ok: over C:\Games\DeusEx\System\glide3x.dll
+   23  dx_a4          A   timed      131.71  ok: over C:\WINDOWS\system32\glide3x.dll
+
+per title, VERIFIED timed cells only (warm-up and picture cells are not timed):
+  title         A mean  n  spread   B mean  n   B vs A  pass rule (information for deploy0104)
+  ut99           65.44  3    0.48    65.58  3    0.2 %  met: B 65.58 >= A 65.44 - spread 0.48 = 64.96; no REFUSED line only in B
+      A: ut_a1=65.7 ut_a2=65.3 ut_a3=65.2
+      B: ut_b1=65.9 ut_b2=65.2 ut_b3=65.6
+      REFUSED: none in any cell of this title
+  unrealgold    180.33  3    0.37   180.88  3    0.3 %  met: B 180.88 >= A 180.33 - spread 0.37 = 179.96; no REFUSED line only in B
+      A: ug_a1=180.5 ug_a2=180.2 ug_a3=180.3
+      B: ug_b1=181.1 ug_b2=180.8 ug_b3=180.8
+      REFUSED: none in any cell of this title
+  deusex        139.99  4   21.78   142.08  4    1.5 %  met: B 142.08 >= A 139.99 - spread 21.78 = 118.21; no REFUSED line only in B
+      A: dx_a1=133.1 dx_a2=141.6 dx_a3=153.5 dx_a4=131.7
+      B: dx_b1=146.8 dx_b2=140.4 dx_b3=138.3 dx_b4=142.7
+      REFUSED: none in any cell of this title
+
+every cell verified; the pass rule is met for every title
+UE1 094i gate: every cell ran the Glide its arm names; the pass rule is met for UT, UG and DX
+no UE1 game runs on the box
+C:\vcr\g2on3_ue1gate_*: 0 file(s), 0 deleted and listed gone
+C:\vcr\ue1gate_pic_*: 0 file(s), 0 deleted and listed gone
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+AA: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide SSTH3_SLI_AA_CONFIGURATION = 5 - as wanted, nothing written
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+.124 is as found (no UE1 game running, glide3x d2c099dc, ICD aa5b20e2, no game-local Glide, AA value 5, no log of this step left in C:\vcr)
+released
+ue1gate done 16:10:59 rc=0

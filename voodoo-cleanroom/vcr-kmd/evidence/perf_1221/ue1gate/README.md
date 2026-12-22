@@ -1,4 +1,4 @@
-# UE1 gate for 094i: the first time 094i runs under UT 436, Unreal Gold and Deus Ex (clean-room lane, `.124`, written 2026-12-22, NOT RUN)
+# UE1 gate for 094i: the first time 094i runs under UT 436, Unreal Gold and Deus Ex (clean-room lane, `.124`, written 2026-12-22, RUN 14:23-16:11: PASSED)
 
 **Status: written and checked offline only. Not armed:** no `READY`, and no line in `../QUEUE.txt`.
 It must run **before** `../deploy0104/`: arm A is system32's Glide, and that deploy replaces it.
@@ -6,6 +6,31 @@ It must run **before** `../deploy0104/`: arm A is system32's Glide, and that dep
 **The question:** under the three UE1 Glide titles, is 094i (`877684c2`) at least as fast as 0.94g
 (`d2c099dc`), and does it refuse anything 0.94g does not? The answer is information for the
 `deploy0104` decision. The step deploys nothing.
+
+## Result (run 2026-12-22 14:23-16:11, rc 0)
+
+**094i passes under every UE1 title, and the result rests on proof, not inference.** Each of the 20
+timed cells was verified from g2on3's own log: arm A ran `C:\WINDOWS\system32\glide3x.dll`
+(094g `d2c099dc`, contexts at `0x6e4b3574`, inside 094g's image) and arm B ran the staged
+`<game>\System\glide3x.dll` (094i `877684c2`, contexts at `0x630b7574`, inside 094i's image). Every
+cell had one open, no REFUSED line and no per-call line (`per_call` 0).
+
+| title (1024x768x16, cfg 5, 4 chips, no AA) | A: 094g, fps | B: 094i, fps | B vs A |
+|---|---|---|---|
+| UT 436 | 65.7 / 65.3 / 65.2 (mean 65.44) | 65.9 / 65.2 / 65.6 (mean 65.58) | +0.2 %, inside the spread |
+| Unreal Gold | 180.5 / 180.2 / 180.3 (mean 180.33) | 181.1 / 180.8 / 180.8 (mean 180.88) | +0.3 %, every B run above every A run |
+| Deus Ex | 133.1 / 141.6 / 153.5 / 131.7 (mean 139.99) | 146.8 / 140.4 / 138.3 / 142.7 (mean 142.08) | +1.5 %, NOT significant: A alone spans 131.7-153.5 |
+
+- **For `deploy0104`:** 094i costs nothing under UE1, so its UT floor (63.2 = 65.2 x 0.97) stands.
+  The UE1 rows the 094i gate never ran are now covered.
+- **Deus Ex's timedemo is too noisy to rank Glides** at this run count (21.8 fps spread in arm A). A
+  Deus Ex A/B needs more runs, or the frame-time log, before any claim smaller than about 10 %.
+- **Pictures** (`pic_ut.png`, `pic_ug.png`, `pic_dx.png`, one untimed B cell each, `fbshot --clut`):
+  all three render correctly with the colours the monitor gets (`clut_applied` true, `clut_kind`
+  ramp). The horizontal bands are the capture spanning 15-18 flips of a moving scene, not a fault.
+- **The box** was put back as found: no UE1 game running, system32 Glide `d2c099dc`, ICD
+  `aa5b20e2`, no game-local Glide in any of the nine folders, AA value 5, no step log left in
+  `C:\vcr`. The hold was released, and `ue1prof3` started at 16:10:59.
 
 ## Why this step exists
 
