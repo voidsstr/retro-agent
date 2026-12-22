@@ -767,6 +767,23 @@ HALFLIFE1 = {
 }
 
 
+# ---- Quake II's MiniGL: Kingpin's 3dfx MiniGL 1.48 (2026-12-21, .243) ----------
+# MEASURED, voodoo-cleanroom/voodoo2/README.md (2026-12-21 evening and night): of
+# the library's four 3dfx MiniGL builds, Kingpin's 1.48 runs Quake II fastest on
+# the P166 + Voodoo 2 - demo1 640x480, sound off, interleaved: 30.5 / 30.2 against
+# Quake II's own 332ee07b's 29.2 / 29.0 over our Glide 2, and 30.6 / 30.6 against
+# 29.3 / 29.1 over 3dfx's 3.02.02 (results/batch_20261221-165820_mgl1221). The
+# profile puts the gain in the MiniGL itself, 34.7 % of the frame against 37.3 %
+# (prof1221), not in buffering: the bench runs gl_swapinterval 0. Picture: over
+# the fixed Glide 2 (fork voodoo2-g3 9b594e6) its frames 245-276 match
+# 332ee07b's frame for frame, median 0 pixels more than 8 apart, at most 11 of
+# 307,200 (plans/lfb1221.json fix148_n against fixq2_n). Same extensions, same
+# Quake II paths. It opens 3 colour buffers + 1 aux, which a Voodoo 2's 4 MB
+# frame buffer holds at 640x480 and 800x600. Its GL_RENDERER is "3Dfx
+# Interactive Voodoo^2(tm)", where 332ee07b's is "...Voodoo(tm)".
+Q2_MINIGL = {"lib": "Kingpin/3dfxgl.dll", "md5": "4cfb7da7421ae4f7b919a1b9d30b5128"}
+
+
 # ---- Quake II mission packs on Quake2Complete --------------------------------
 # The base game on Win9x is Quake2Win9x; the packs live in Quake2Complete, whose
 # own launchers are cmd.exe. These are Quake2Win9x's proven Voodoo launcher with
@@ -824,7 +841,9 @@ def q2pack_bat(pack, moddir):
 
 
 QUAKE2COMPLETE = {
-    "copies": {"DESKFIX9.EXE": DESKFIX9},
+    # the packs' launchers load 3dfxgl.dll from this tree: the same MiniGL as
+    # Quake2Win9x's, byte for byte (Q2_MINIGL above)
+    "copies": {"DESKFIX9.EXE": DESKFIX9, "3dfxgl.dll": Q2_MINIGL},
     "bats": {
         "Play Quake II - The Reckoning - Voodoo.bat": q2pack_bat("The Reckoning", "xatrix"),
         "Play Quake II - Ground Zero - Voodoo.bat": q2pack_bat("Ground Zero", "rogue"),
@@ -905,6 +924,7 @@ Q2W9X_SOFT_BAT = "\n".join([
     ":end"]) + "\n"
 
 QUAKE2WIN9X = {
+    "copies": {"3dfxgl.dll": Q2_MINIGL},
     "bats": {
         "Play Quake II - Voodoo.bat": Q2W9X_VOODOO_BAT,
         "Play Quake II.bat": Q2W9X_SOFT_BAT,

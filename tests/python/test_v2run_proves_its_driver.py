@@ -37,7 +37,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 V2 = ROOT / "voodoo-cleanroom" / "voodoo2"
 VGL = "3Dfx/Voodoo2/2 TMUs/4 MB/stand-alone (Jan 17 2000)"
-MINIGL = "3Dfx Interactive Voodoo(tm)"
+# Quake II's own 3dfxgl.dll: Kingpin's MiniGL 1.48 since 2026-12-21 (stage-win9x.py Q2_MINIGL);
+# the 332ee07b it replaced printed "3Dfx Interactive Voodoo(tm)"
+MINIGL = "3Dfx Interactive Voodoo^2(tm)"
 
 
 @pytest.fixture(scope="module")

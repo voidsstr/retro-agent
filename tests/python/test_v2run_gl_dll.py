@@ -90,9 +90,13 @@ def test_the_other_minigl_builds_renderer_is_minigl(v2):
                          {"glide2x.dll": True, "mgl148.dll": True}, True, 240, family="3dfxgl") == []
 
 
-def test_quake2s_own_minigl_must_still_say_voodoo_tm(v2):
-    # without --gl-dll the game's own 3dfxgl.dll is 332ee07b: a "Voodoo^2" there is another build
-    got = v2.run_checks("3dfxgl", "3Dfx Interactive Voodoo^2(tm)", {"glide2x.dll": True}, True, 240)
+def test_quake2s_own_minigl_is_1_48_and_says_voodoo2_tm(v2):
+    # without --gl-dll the game's own 3dfxgl.dll is 1.48 (4cfb7da7) since 2026-12-21
+    # (stage-win9x.py Q2_MINIGL): its "Voodoo^2" is the expected string ...
+    assert v2.run_checks("3dfxgl", "3Dfx Interactive Voodoo^2(tm)", {"glide2x.dll": True}, True,
+                         240) == []
+    # ... and a "Voodoo(tm)" there is 332ee07b, a Quake II tree not synced since the change
+    got = v2.run_checks("3dfxgl", "3Dfx Interactive Voodoo(tm)", {"glide2x.dll": True}, True, 240)
     assert len(got) == 1 and "another driver drew" in got[0]
 
 

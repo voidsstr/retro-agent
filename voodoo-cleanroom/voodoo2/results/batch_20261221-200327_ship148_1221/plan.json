@@ -1,0 +1,122 @@
+{
+ "name": "ship148_1221",
+ "why": "ship148_1221 (2026-12-21, .243): Quake II's MiniGL in the library is now Kingpin's 1.48 (4cfb7da7, scripts/fleet/stage-win9x.py Q2_MINIGL; GAMESYNC brought it to E:\\GAMES\\Quake2Win9x). mgl1221 measured it 4.3 % faster with sound off; this times it as the staged launcher runs it - DirectSound 22 kHz 16-bit - against the 332ee07b it replaced, staged as mgl332. n = the tree's own 3dfxgl.dll (1.48; GL_RENDERER must say Voodoo^2), o = 332ee07b. Both over our Glide 2 79b8644c (the deployed one). demo1 640x480x16, o n n o o n after a warm-up.",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x"
+ ],
+ "cells": [
+  {
+   "label": "w_own",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "o1",
+   "args": [
+    "--gl-driver",
+    "mgl332",
+    "--gl-dll",
+    "out/minigl/q2_3dfxgl.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "n1",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "n2",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "o2",
+   "args": [
+    "--gl-driver",
+    "mgl332",
+    "--gl-dll",
+    "out/minigl/q2_3dfxgl.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "o3",
+   "args": [
+    "--gl-driver",
+    "mgl332",
+    "--gl-dll",
+    "out/minigl/q2_3dfxgl.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  },
+  {
+   "label": "n3",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  }
+ ]
+}

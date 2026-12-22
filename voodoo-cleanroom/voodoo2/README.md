@@ -816,6 +816,46 @@ in `~/.retro-fleet/v2-evidence/2026-12-21/<run>/` (109 MB).
 Tests: `tests/python/test_voodoo2_glide_fixes.py` (`test_glide2_read_region_*`,
 `test_glide3_read_region_*`, `test_both_opens_trace_*`) and `tests/python/test_g2shot.py`.
 
+### 2026-12-21 (night): both Quake II trees in the library now ship MiniGL 1.48
+
+**Quake2Win9x and Quake2Complete now carry Kingpin's 3dfx MiniGL 1.48 as their `3dfxgl.dll`, in
+place of Quake II's own `332ee07b`. Run as the staged launcher runs it, with DirectSound at 22
+kHz, it is 1.2 % faster on `.243`, and every 1.48 run beat every 332ee07b run.**
+
+- **The staging.** `scripts/fleet/stage-win9x.py` pins the file (`Q2_MINIGL`, md5 `4cfb7da7`,
+  copied from `Games-Library/Kingpin`). `--only Quake2Win9x --only Quake2Complete` wrote both
+  copies, and each was read back through `/mnt`. Only the two Win9x Voodoo launchers load it.
+  They need the `glide` capability and Win9x, so no XP box uses it.
+- **Proven through GAMESYNC, not by hand.** `.243` was re-synced (RESET + START):
+  `state=done`, 179 titles copied and 48 gated (all 227 library titles), 0 failed files. Both
+  trees on the box then read `4cfb7da7`. Quake II's game-local Glide was still ours,
+  `79b8644c`. The first attempt planned 30 GB, because `MaxPhysPage=4000` had given the box a
+  new gate profile hash with no verdicts published; that is fixed and written up in
+  [`docs/machines/192.168.1.243-N5R5L9.md`](../../docs/machines/192.168.1.243-N5R5L9.md).
+- **The timing** (`plans/ship148_1221.json`, `results/batch_20261221-200327_ship148_1221`):
+  demo1 640x480x16, our Glide 2 `79b8644c`, the launcher's sound. 332ee07b was staged as
+  `mgl332` through `--gl-dll`; the cells ran o n n o o n after a warm-up.
+
+| MiniGL | runs | mean |
+|---|---|---|
+| Quake II's own `332ee07b` | 25.2 / 25.4 / 25.3 | 25.3 |
+| **Kingpin's 1.48 `4cfb7da7`** (the tree's own, as staged) | **25.7 / 25.6 / 25.5** | **25.6** |
+
+- **Sound takes most of the lead.** With sound off, 1.48 saved 1.4 ms a frame (`mgl1221`,
+  +4.3 %). With the launcher's DirectSound it saves 0.5 ms (+1.2 %). Why the saving shrinks is
+  not known.
+- **The picture.** Over the fixed Glide, 1.48's frames 245-276 matched Quake II's own MiniGL
+  frame for frame: median 0 pixels more than 8 apart, at most 11 of 307,200.
+- **The renderer string** is `3Dfx Interactive Voodoo^2(tm)`. `v2run.py`'s `RENDERER_OF`
+  expects it for `3dfxgl`, so a tree still on 332ee07b (`Voodoo(tm)`) is flagged as unsynced.
+- **To undo it:** remove `"3dfxgl.dll": Q2_MINIGL` from both specs in `stage-win9x.py`, put
+  Quake II's own file back from `Files/Games/Windows XP/Quake II v3.20/3dfxgl.dll` (`332ee07b`,
+  the original media) with `sharewrite.py`, and re-sync `.243`.
+- Tests: `tests/python/test_stage_win9x.py`
+  (`test_both_quake2_trees_carry_kingpins_minigl_1_48`), `tests/python/test_v2run_gl_dll.py`
+  (`test_quake2s_own_minigl_is_1_48_and_says_voodoo2_tm`) and
+  `tests/python/test_v2run_proves_its_driver.py`.
+
 ## Results in the VM (86Box, not the chip)
 
 Quake II 3.20 demo1, 640x480x16. Each row is one VM boot; VM fps is an

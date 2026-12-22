@@ -18,6 +18,13 @@ a8c6fcedee0c8076	@follows	d931bfe6c33fae5e
 # mode change gave .243 a NEW profile hash. Its curated set follows it here.
 b9a3b8c66827032c	@follows	d931bfe6c33fae5e
 #
+# .243 with MaxPhysPage=4000 (2026-12-21: the 430HX caches only the first 64 MB of the 128, so
+# Windows 98 is held to the cached 64 MB - docs/machines/192.168.1.243-N5R5L9.md). RAM is hashed
+# (16 MB buckets), so the box reported 63 MB and a NEW profile hash; with no file published for it
+# GAMESYNC fell back to the local rules, which cannot see this curated set, and planned 30 GB (it
+# was aborted after 182 files of StarCraft). Its curated set follows it here.
+7ce4428f9d839a08	@follows	d931bfe6c33fae5e
+#
 # .243 (Compaq Deskpro 2000, Pentium 166, Voodoo 2, Win98) - the user curated this box on 2026-09-29:
 # "prioritize quake / quake 2 / unreal tournament, then flight simulator games; you can eject other
 # games unless they are noteworthy from a 3d perspective in this era". Everything below is "no" on its

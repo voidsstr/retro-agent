@@ -61,11 +61,13 @@ WORK = "C:\\V2"            # on the box: the batch, the trace, the captures
 # 3dfxvgl profile run (results/20261220-092701_vm-g3-prof-skip120) left no trace, no profile and no
 # GL_RENDERER line, read 33.3 fps - MiniGL over the stock glide2x reads that - and nothing in its
 # results said so.
-RENDERER_OF = {"3dfxgl": "3Dfx Interactive Voodoo(tm)", "3dfxvgl": "3Dfx/Voodoo2/"}
+RENDERER_OF = {"3dfxgl": "3Dfx Interactive Voodoo^2(tm)", "3dfxvgl": "3Dfx/Voodoo2/"}
 # The library's other 3dfx MiniGL builds name the chip "Voodoo^2": 226edb25 (SiN), d3d7c67f
 # (Half-Life 1.45) and 4cfb7da7 (Kingpin 1.48) all print "3Dfx Interactive Voodoo^2(tm)" on .243
-# (results/batch_20261221-165820_mgl1221), where Quake II's own 332ee07b prints "Voodoo(tm)".
-# 3dfxvgl's "3Dfx/Voodoo2/..." still tells the ICD apart from every one of them.
+# (results/batch_20261221-165820_mgl1221), where Quake II's original 332ee07b prints "Voodoo(tm)".
+# Since 2026-12-21 the library's Quake2Win9x/3dfxgl.dll IS 1.48 (scripts/fleet/stage-win9x.py
+# Q2_MINIGL), so a game-own run must say "Voodoo^2(tm)": a "Voodoo(tm)" there is 332ee07b, a
+# tree that has not been synced since. 3dfxvgl's "3Dfx/Voodoo2/..." still tells the ICD apart.
 MINIGL_RENDERERS = ("3Dfx Interactive Voodoo(tm)", "3Dfx Interactive Voodoo^2(tm)")
 GLIDE_OF = {"3dfxgl": "glide2x.dll", "3dfxvgl": "glide3x.dll"}
 

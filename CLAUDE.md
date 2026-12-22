@@ -2031,6 +2031,12 @@ refusing`, 0 MB copied.
   and immediately started copying 18 GB, `RedneckRampage` ("not wanted on .243") first. After
   changing a box's desktop mode, carry its overrides with `<new hash>\t@follows\t<old hash>` in
   `scripts/gamegate/overrides.txt` and publish BEFORE its next sync.
+  **RAM is hashed too (16 MB buckets), and so is everything else in the profile.** On
+  2026-12-21 `.243`'s `MaxPhysPage=4000` (Windows held to the 64 MB the 430HX caches) made it
+  63 MB and a new hash. The next sync planned 30 GB, and StarCraft ("not wanted") was copying
+  when it was aborted. **After ANY change to what `HWPROFILE` reports** (RAM, the desktop mode on
+  a box with no EDID, the GPU, the clock), run `python3 scripts/gamegate/publish_all.py
+  --verify-only <ip>`: `0/N rows` means the box is about to sync with no curation.
 - **The host planner measured the disk floor on C:**, while GAMESYNC writes to `GamesDir` (`.243`:
   E:, 64 GB free, C: 433 MB) - so the published file refused large titles the box has room for.
   The fetch now reads `GamesDir` (REGREAD) and measures that drive. **Rule verdicts are cached

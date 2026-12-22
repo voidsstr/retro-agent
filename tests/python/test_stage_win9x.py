@@ -598,6 +598,20 @@ def test_the_share_is_what_the_generator_makes():
                               "run it (or fix the generator, never the share): %s" % r.problems)
 
 
+def test_both_quake2_trees_carry_kingpins_minigl_1_48():
+    """Quake II on Win9x draws through Kingpin's 3dfx MiniGL 1.48 (2026-12-21, .243): 4.3 %
+    faster than Quake II's own 332ee07b over both Glides, the gain inside the MiniGL (34.7 % of
+    the frame against 37.3 %) with vsync off, and the same frames (median 0 pixels more than 8
+    apart, at most 11) - voodoo-cleanroom/voodoo2/README.md. The base game and the mission
+    packs load 3dfxgl.dll from different trees, so both carry the same pinned file."""
+    pin = sw9.Q2_MINIGL
+    assert pin == {"lib": "Kingpin/3dfxgl.dll", "md5": "4cfb7da7421ae4f7b919a1b9d30b5128"}
+    assert sw9.QUAKE2WIN9X["copies"]["3dfxgl.dll"] is pin
+    assert sw9.QUAKE2COMPLETE["copies"]["3dfxgl.dll"] is pin
+    # the launchers still name the MiniGL 3dfxgl, the name the tree now holds 1.48 under
+    assert "+set gl_driver 3dfxgl" in sw9.Q2_EARLY_GL
+
+
 def test_quake1_mission_packs():
     """Scourge of Armagon and Dissolution of Eternity (2026-10-01): the packs'
     data from the share's TOSEC zips, md5-pinned; each pack gets a Win9x Voodoo

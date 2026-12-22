@@ -253,6 +253,10 @@ Unproven:
   1.48 and SiN's open 3 colour buffers; reading the third one changed the buffer allocation
   under a chip still drawing. 0 of 32 frames striped after the fix (8 of 32 before), and the
   frames match 3dfx's Glide within dither. So 1.48 may be staged on the picture.
+- **1.48 is staged** (2026-12-21 night): both Quake II trees in the library carry it as
+  `3dfxgl.dll` (`stage-win9x.py` `Q2_MINIGL`), `.243` has it through GAMESYNC, and as the
+  launcher runs it (DirectSound 22 kHz) it is +1.2 % (25.6 against 25.3, every run ahead;
+  `ship148_1221`). With sound off it was +4.3 %; why the saving shrinks with sound is open.
 - **Dynamic lights cost about 10 %** (`q2q1221`: `gl_dynamic 0` 27.2 / 27.8 against 25.0).
   This is a ceiling covering the game, the MiniGL and our download (2.1 % of the frame).
 - **Vertex continuation is closed.** It lost on the uncached box (tc1220: -4.5 % / -3.7 %) and on
