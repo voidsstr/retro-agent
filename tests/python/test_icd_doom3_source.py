@@ -290,23 +290,46 @@ def test_prioritize_textures_dirties_texture_state_only_for_a_driver_hook():
     assert "PrioritizeTexture" not in _read("fxdd.c")
 
 
+def _compaction_bodies(api):
+    """the compaction's bodies: tnl_compact_drawelements (0.1.92 .. 0.1.104, and the 0.1.105
+    texround candidate), or - in a tree with the 0.1.105 candidate RETROGL_COMPACT2 (fork branch
+    retro3dfx-0105-compact2), where that name dispatches - 0.1.104's renamed
+    tnl_compact_drawelements_0104 and tnl_compact2_drawelements"""
+    if re.search(r"^tnl_compact2_drawelements\s*\(", api, re.M):
+        return ("tnl_compact_drawelements_0104", "tnl_compact2_drawelements")
+    return ("tnl_compact_drawelements",)
+
+
 def test_drawelements_compaction_is_switchable_and_counted():
     """RETROGL_TNL_COMPACT (tnl/t_array_api.c, r07 T1): read by getenv, tried
     only when the arrays are not locked, with 0.1.92's per-index loopback as
     the path when it declines; new stamps are zeroed when the map grows (a
     garbage stamp equal to the live generation would remap a vertex wrongly);
-    every array swapped for a draw is put back."""
+    every array swapped for a draw is put back. Under the 0.1.105 candidate
+    RETROGL_COMPACT2 each of its two bodies is switched off and guarded, the
+    dispatcher sends 0 to 0.1.104's, and the candidate puts back the enabled
+    arrays it swapped (tnlc_put_back) after its rebase and its gather."""
     api = (_glide_dir().parents[1] / "tnl" / "t_array_api.c").read_text(errors="replace")
-    body = _func_body(api, "tnl_compact_drawelements")
-    assert "tnl_compact_mode == 0" in body, "the off switch must stop it"
+    bodies = _compaction_bodies(api)
+    code = re.sub(r"/\*.*?\*/", " ", api, flags=re.S)
+    for b in bodies:
+        body = _func_body(code, b)
+        assert "tnl_compact_mode == 0" in body, f"{b}: the off switch must stop it"
+        for guard in ("ctx->VertexProgram._Enabled", "ctx->Array.LockCount"):
+            assert guard in body, (b, guard)
     sw = _func_body(_read("fxsetup.c"), "fxDoom3ReadSwitches")
     assert re.search(r'tnl_compact_mode = fxdm_onoff\(getenv\("RETROGL_TNL_COMPACT"\)', sw)
-    for guard in ("ctx->VertexProgram._Enabled", "ctx->Array.LockCount"):
-        assert guard in body, guard
     grow = _func_body(api, "tnlc_grow_map")
     assert re.search(r"tnlc\.stamp\[i\] = 0;", grow), "new stamps must be cleared"
     draw = _func_body(api, "tnlc_draw")
     assert "*a[k] = saved[k];" in draw, "the swapped arrays must be restored"
+    if len(bodies) == 2:
+        disp = re.sub(r"\s+", " ", _func_body(code, "tnl_compact_drawelements"))
+        assert ("if (tnl_compact2_mode == 0) return tnl_compact_drawelements_0104(ctx, mode, "
+                "count, ind); return tnl_compact2_drawelements(ctx, mode, count, ind); }") in disp
+        assert "*ea[e] = saved[e];" in _func_body(code, "tnlc_put_back")
+        c2 = _func_body(code, "tnl_compact2_drawelements")
+        assert c2.count("tnlc_put_back(ea, saved, ne);") == 2, "after the rebase and the gather"
     de = _func_body(api, "_tnl_DrawElements")
     assert de.index("tnl_compact_drawelements") < de.rindex("fallback_drawelements")
     assert de.index("ctx->Array.LockCount") < de.index("tnl_compact_drawelements")

@@ -142,8 +142,19 @@ def test_the_off_path_arms_nothing():
         "the reuse block must be the first thing the compute branch does, behind the switch"
 
 
+def _compaction_bodies(api):
+    """the compaction's bodies: tnl_compact_drawelements (0.1.92 .. 0.1.104, and the 0.1.105
+    texround candidate), or - in a tree with the 0.1.105 candidate RETROGL_COMPACT2 (fork branch
+    retro3dfx-0105-compact2), where that name dispatches - 0.1.104's renamed
+    tnl_compact_drawelements_0104 and tnl_compact2_drawelements"""
+    if re.search(r"^tnl_compact2_drawelements\s*\(", api, re.M):
+        return ("tnl_compact_drawelements_0104", "tnl_compact2_drawelements")
+    return ("tnl_compact_drawelements",)
+
+
 def test_only_an_unlocked_range_arms_and_from_the_original_array():
     api = _code(_read("tnl/t_array_api.c"))
+    bodies = _compaction_bodies(api)
     dre = _func_body(api, "_tnl_draw_range_elements")
     locked = dre.index("if (ctx->Array.LockCount)")
     other = dre.index("else {", locked)
@@ -153,8 +164,10 @@ def test_only_an_unlocked_range_arms_and_from_the_original_array():
     # the compaction the ORIGINAL array (saved[0]) with the rebase's first
     # vertex or the gather's source list
     assert api.count("count, ui_indices, NULL, 0, NULL )") == 2, "both locked callers"
-    assert len(re.findall(r"&ctx->Array\.Vertex, 0, NULL\s*\)", api)) == 3, \
-        "Mesa's own range paths (DrawRangeElements, compaction branch 0, DrawElements)"
+    assert len(re.findall(r"&ctx->Array\.Vertex, 0, NULL\s*\)", api)) == 2 + len(bodies), \
+        "Mesa's own range paths (DrawRangeElements, DrawElements, each compaction body's branch 0)"
+    for b in bodies:
+        assert len(re.findall(r"&ctx->Array\.Vertex, 0, NULL\s*\)", _func_body(api, b))) == 1, b
     assert re.search(r"tnlc_draw\(ctx, mode, range, count, tnlc\.elts, a, na, saved, "
                      r"&saved\[0\], minv, NULL\);", api), "the rebase keys on its first vertex"
     assert re.search(r"tnlc_draw\(ctx, mode, nv, \(GLsizei\) n, tnlc\.elts, a, na, saved, "
@@ -162,6 +175,30 @@ def test_only_an_unlocked_range_arms_and_from_the_original_array():
     draw = _func_body(api, "tnlc_draw")
     assert draw.index("_tnl_draw_range_elements(ctx, mode, nverts, count, elts, pos, first, src)") \
         < draw.index("*a[k] = saved[k];"), "the arrays are restored after the draw"
+    if "tnl_compact2_drawelements" in bodies:
+        # RETROGL_COMPACT2 draws itself: the same keys from the same ORIGINAL array - saved[0] is
+        # the first ENABLED array, the position (tnlc_arrays lists it first, and the candidate
+        # declines a draw without one) - and the enabled arrays put back after each draw
+        c2 = _func_body(api, "tnl_compact2_drawelements")
+        assert _func_body(api, "tnlc_arrays").split("{", 1)[1].split(";")[1].strip() == \
+            "a[n++] = &ctx->Array.Vertex"
+        head = c2[:c2.index("n = (GLuint) count;")]
+        assert "!ctx->Array.Vertex.Enabled" in head and "return GL_FALSE;" in head
+        calls = re.findall(r"_tnl_draw_range_elements\(([^;]*)\);", c2)
+        assert [re.sub(r"\s+", " ", c) for c in calls] == [
+            "ctx, mode, maxv + 1, count, (GLuint *) ind, &ctx->Array.Vertex, 0, NULL",
+            "ctx, mode, range, count, elts, &saved[0], minv, NULL",
+            "ctx, mode, uniq, count, tnlc.elts, &saved[0], 0, tnlc.src",
+            "ctx, mode, nv, (GLsizei) m, elts, &saved[0], 0, src"], \
+            "the rebase keys on its first vertex, each gather on its source list"
+        reb = c2[c2.index("tnl_compact_n[1]++;"):]
+        reb = reb[:reb.index("return GL_TRUE;")]           # the rebase, to its return
+        assert reb.count("tnlc_put_back(") == 1 and reb.index("&saved[0], minv, NULL);") \
+            < reb.index("tnlc_put_back(ea, saved, ne);"), "the rebase restores after its draw"
+        gat = c2[c2.index("tnl_compact_n[2]++;"):]           # the gather, to the end
+        assert gat.count("tnlc_put_back(") == 1 and max(
+            gat.index("&saved[0], 0, tnlc.src);"), gat.index("&saved[0], 0, src);")) \
+            < gat.index("tnlc_put_back(ea, saved, ne);"), "the gather restores after its draws"
     da = _func_body(api, "_tnl_DrawArrays")
     assert "tnlr_arm(ctx, &ctx->Array.Vertex, j - minimum, NULL)" in da
     assert da.index("_tnl_vb_bind_arrays( ctx, j - minimum, j + nr )") \

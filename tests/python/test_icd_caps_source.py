@@ -82,6 +82,13 @@ PARSERS = {
                           r'(?:strcmp|fxdm_word)\(e, "([^"]*)"\)'),
     "RETROGL_STRIPS": (("fxstrip.h", "fxdoom3.h"), ("fxstrip_mode", "fxdm_on_word", "fxdm_off_word"),
                        r'fxdm_word\(e, "([^"]*)"\)|v <= (FXSTRIP_MIN_MAX)'),
+    # ICD 0.1.105 declares the switches of its three candidates, each on unless 0 or an
+    # off word: TEXROUND and COMPACT2 are read with fxdm_onoff in fxsetup.c, D3PALSSE
+    # with fxd3s_mode (fxd3psse.h), which hands the string to fxdm_onoff
+    "RETROGL_TEXROUND": ("fxdoom3.h", ("fxdm_on_word", "fxdm_off_word"), WORD),
+    "RETROGL_D3PALSSE": (("fxd3psse.h", "fxdoom3.h"), ("fxd3s_mode", "fxdm_on_word", "fxdm_off_word"),
+                         WORD),
+    "RETROGL_COMPACT2": ("fxdoom3.h", ("fxdm_on_word", "fxdm_off_word"), WORD),
     # numbers: fxaalb_bias ("auto", "0", [-2, 0], "*") and FX_LOD_BIAS (atof)
     "RETROGL_AA_LOD_BIAS": None,
     "FX_LOD_BIAS": None,

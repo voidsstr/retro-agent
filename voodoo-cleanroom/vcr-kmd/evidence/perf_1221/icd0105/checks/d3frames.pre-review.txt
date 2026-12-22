@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+r"""d3frames.py - ../../perf_1220/trilist/gate/d3shots_tl.py, writing into THIS folder (clean-room lane,
+ICD 0.1.105 release gate, 2026-12-22).
+
+d3shots_tl.py plays DOOM 3's demo1 (stock DOOM3.exe) on the box's system ICD, which must already be
+the one named by --want-icd, with a Glide staged beside DOOM3.exe, and has the engine take its own
+screenshots at fixed demo frames (`+wait 300 +screenshot` seven times). It saves the PNGs and the
+console log in `<its own folder>/shots_d3`. This runs that code unchanged, loaded as a module, with
+its folder pointed here (the module global HERE), so this gate's frames land in icd0105/shots_d3 and
+the TRILIST gate's evidence is not touched. The arguments are d3shots_tl.py's own.
+
+  d3frames.py --tag on1 --glide <h5 glide3x.dll> --want-icd a73eb2b5 --cvar image_useNormalCompression=1
+              [--env RETROGL_COMPACT2=0] [--res 640x480] [--waits 300,300,...]
+
+Whatever d3shots_tl.py does to the box, this does: it refuses unless the system ICD is --want-icd and
+no glide3x.dll is already beside DOOM3.exe, and it removes the Glide it staged in a `finally`.
+"""
+import argparse
+import asyncio
+import importlib.util
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SRC = HERE.parents[1] / "perf_1220" / "trilist" / "gate" / "d3shots_tl.py"
+
+
+def load():
+    spec = importlib.util.spec_from_file_location("d3shots_tl", SRC)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--tag", required=True)
+    ap.add_argument("--glide", required=True, help="the h5 glide3x.dll to stage beside DOOM3.exe")
+    ap.add_argument("--want-icd", required=True, help="md5 prefix the box's system ICD must already be")
+    ap.add_argument("--res", default="640x480")
+    ap.add_argument("--waits", default="300,300,300,300,300,300,300")
+    ap.add_argument("--env", action="append", default=[], metavar="KEY=VAL")
+    ap.add_argument("--cvar", action="append", default=[], metavar="NAME=VAL")
+    a = ap.parse_args()
+    if not Path(a.glide).is_absolute():
+        ap.error("--glide must be an absolute path")
+    mod = load()
+    mod.HERE = HERE
+    asyncio.run(mod.main(a))
+
+
+if __name__ == "__main__":
+    main()

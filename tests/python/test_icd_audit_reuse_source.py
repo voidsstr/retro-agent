@@ -20,6 +20,13 @@ retro3dfx-gl, branch retro3dfx-094-reuse.
     state bits pending for the next drawn draw;
   - the 3dfx Control Panel no longer claims a dropped draw costs no CPU work.
 
+The compaction checks hold for each of its bodies: tnl_compact_drawelements up to
+ICD 0.1.104 (and on the texround candidate); in a tree with the 0.1.105
+candidate RETROGL_COMPACT2 (fork branch retro3dfx-0105-compact2) that name is a
+dispatcher, and the bodies are 0.1.104's, renamed tnl_compact_drawelements_0104,
+and tnl_compact2_drawelements, whose gather copies live in tnlc_gather2 - one
+data grow each, so the region holds a sixth tnlc_realloc.
+
 Which clone runs these checks is decided by the clone's git HISTORY, not by
 looking for the fix (icd_fork_history.py): a clone at or after fork 6caafb4 /
 56d102b (by ancestry, or a commit carrying either's subject) runs them, so a
@@ -79,6 +86,16 @@ def _func_body(src, name):
     return src[m.start():i]
 
 
+def _bodies(api):
+    """the compaction's bodies: tnl_compact_drawelements (0.1.92 .. 0.1.104, and the 0.1.105
+    texround candidate), or - in a tree with the 0.1.105 candidate RETROGL_COMPACT2, where that
+    name dispatches - 0.1.104's renamed tnl_compact_drawelements_0104 and
+    tnl_compact2_drawelements"""
+    if re.search(r"^tnl_compact2_drawelements\s*\(", api, re.M):
+        return ("tnl_compact_drawelements_0104", "tnl_compact2_drawelements")
+    return ("tnl_compact_drawelements",)
+
+
 def test_no_scratch_grow_keeps_a_pointer_across_a_failed_mesa_realloc():
     api = _code(_read("tnl/t_array_api.c"))
     helper = _func_body(api, "tnlc_realloc")
@@ -87,13 +104,22 @@ def test_no_scratch_grow_keeps_a_pointer_across_a_failed_mesa_realloc():
     free = helper.index("_mesa_free(old)")
     assert m < ret < free, "on a failed malloc the old block must be returned to the caller untouched"
     assert "_mesa_realloc" not in helper
-    for fn in ("tnlc_grow", "tnlc_grow_map", "tnl_compact_drawelements"):
+    bodies = _bodies(api)
+    for fn in ("tnlc_grow", "tnlc_grow_map", "tnl_compact_drawelements",
+               *(b for b in bodies if b != "tnl_compact_drawelements")):
         body = _func_body(api, fn)
         assert "_mesa_realloc(" not in body, f"{fn} calls _mesa_realloc (frees the old block on failure)"
-    # all four grows go through the helper
+    # all the grows go through the helper: tnlc_grow's, tnlc_grow_map's two and one data grow
+    # per compaction body (four grows; five with RETROGL_COMPACT2's second body)
+    for fn, n in (("tnlc_grow", 1), ("tnlc_grow_map", 2), *((b, 1) for b in bodies)):
+        assert _func_body(api, fn).count("tnlc_realloc(") == n, fn
+    for b in bodies:
+        assert re.search(r"\(GLubyte \*\) tnlc_realloc\(tnlc\.data\[\w+\], tnlc\.datasize\[\w+\], "
+                         r"esz \* lim\);", _func_body(api, b)), f"{b}: its data grow"
     region = api[api.index("int tnl_compact_mode = -1;"):]
     region = region[:region.index("_tnl_DrawElements(")]
-    assert region.count("tnlc_realloc(") == 5, "the definition and the four grows"
+    assert region.count("tnlc_realloc(") == 4 + len(bodies), \
+        "the definition and the grows (four, or five with RETROGL_COMPACT2)"
 
 
 def test_the_dot3_per_vertex_array_keeps_no_freed_pointer():
@@ -137,17 +163,36 @@ def test_the_compaction_sums_are_64_bit_and_printed_without_lu():
 
 
 def test_the_sums_count_only_draws_that_were_compacted():
-    body = _code(_func_body(_read("tnl/t_array_api.c"), "tnl_compact_drawelements"))
-    adds = [m.start() for m in re.finditer(r"tnl_compact_idx \+=", body)]
-    assert len(adds) == 2, "one add in the rebase, one in the gather"
-    rebase, gather = body.index("tnl_compact_n[1]++"), body.index("tnl_compact_n[2]++")
-    assert rebase < adds[0] < gather < adds[1]
-    assert "return GL_FALSE" not in body[adds[1]:], "a gather that declines after the add was counted"
-    assert body.rindex("return GL_FALSE", 0, gather) < gather
+    api = _code(_read("tnl/t_array_api.c"))
+    for b in _bodies(api):                      # each compaction body counts its own draws
+        body = _func_body(api, b)
+        adds = [m.start() for m in re.finditer(r"tnl_compact_idx \+=", body)]
+        assert len(adds) == 2, f"{b}: one add in the rebase, one in the gather"
+        rebase, gather = body.index("tnl_compact_n[1]++"), body.index("tnl_compact_n[2]++")
+        assert rebase < adds[0] < gather < adds[1], b
+        assert "return GL_FALSE" not in body[adds[1]:], \
+            f"{b}: a gather that declines after the add was counted"
+        assert body.rindex("return GL_FALSE", 0, gather) < gather, b
 
 
 def test_the_gather_copies_without_a_call_per_vertex():
-    body = _code(_func_body(_read("tnl/t_array_api.c"), "tnl_compact_drawelements"))
+    api = _code(_read("tnl/t_array_api.c"))
+    bodies = _bodies(api)
+    if "tnl_compact2_drawelements" in bodies:
+        # RETROGL_COMPACT2's gather copies in tnlc_gather2, block by block, with its own macro
+        c2 = _func_body(api, "tnl_compact2_drawelements")
+        assert c2.count("tnlc_gather2(") == 2 and "_mesa_memcpy(" not in c2, \
+            "the candidate's gathers go through tnlc_gather2"
+        g = _func_body(api, "tnlc_gather2")
+        sw = g[g.index("switch (esz)"):]
+        for n in (4, 8, 12, 16):
+            assert re.search(r"case %d:\s*TNLC_GATHER2\(%d\);\s*break;" % (n, n), sw), n
+        assert "_mesa_memcpy(" in sw[sw.index("default:"):], "other sizes keep the call"
+        assert sw.count("_mesa_memcpy(") == 1, "only the default case calls"
+        assert ("__builtin_memcpy(dst + j * (N), base + (GLsizeiptr) src[j] * sb, (N))"
+                in g[g.index("#define TNLC_GATHER2(N)"):g.index("switch (esz)")])
+        assert "#undef TNLC_GATHER2" in g
+    body = _func_body(api, bodies[0])           # 0.1.104's gather (the _0104 body under COMPACT2)
     sw = body[body.index("switch (esz)"):]
     sw = sw[:sw.index("a[k]->Ptr = tnlc.data[k];")]
     for n in (4, 8, 12, 16):
