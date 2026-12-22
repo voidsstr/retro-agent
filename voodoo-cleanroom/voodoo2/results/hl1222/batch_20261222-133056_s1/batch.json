@@ -1,0 +1,94 @@
+{
+  "tag": "s1",
+  "when": "20261222-133056",
+  "host": "192.168.1.243",
+  "cells": "Sa Sb Se",
+  "mstar": "b",
+  "winner": "b",
+  "demo_md5": "70d6dba4cc23b838dd9a6311016fb45e",
+  "rows": [
+    {
+      "n": 1,
+      "cell": "Sa",
+      "timed": false,
+      "dir": "batch_20261222-133056_s1/20261222-133056_Sa",
+      "tainted": false,
+      "fps": 18.068,
+      "frames": 1102,
+      "seconds": 60.993,
+      "renderer": "gl",
+      "gl_renderer": "3Dfx Interactive Voodoo^2(tm)",
+      "minigl_md5": "d3d7c67f2004431488d03b801804c601",
+      "engine_dll": "hw.dll",
+      "quiet_for": 0.0,
+      "seen_s": 81.1,
+      "polls_during_demo": 8,
+      "quit": "FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button",
+      "wall_s": 182,
+      "unverified": [
+        "!!! 8 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)",
+        "!!! a shot run (snapshots and a fixed host_framerate) - not a timing"
+      ],
+      "fault": {
+        "program": "HL",
+        "kind": "invalid page fault",
+        "module": "KERNEL32.DLL",
+        "address": "0167:bff9dfff"
+      },
+      "glreset": "OK: Glide opened and closed on board 0 - the passthrough is back on the 2D card"
+    },
+    {
+      "n": 2,
+      "cell": "Sb",
+      "timed": false,
+      "dir": "batch_20261222-133056_s1/20261222-133408_Sb",
+      "tainted": false,
+      "fps": 17.88,
+      "frames": 1102,
+      "seconds": 61.633,
+      "renderer": "gl",
+      "gl_renderer": "3Dfx Interactive Voodoo^2(tm)",
+      "minigl_md5": "4cfb7da7421ae4f7b919a1b9d30b5128",
+      "engine_dll": "hw.dll",
+      "quiet_for": 0.0,
+      "seen_s": 80.3,
+      "polls_during_demo": 8,
+      "quit": "console quit",
+      "wall_s": 139,
+      "unverified": [
+        "!!! 8 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)",
+        "!!! a shot run (snapshots and a fixed host_framerate) - not a timing"
+      ],
+      "fault": null,
+      "glreset": null
+    },
+    {
+      "n": 3,
+      "cell": "Se",
+      "timed": false,
+      "dir": "batch_20261222-133056_s1/20261222-133637_Se",
+      "tainted": false,
+      "fps": 8.657,
+      "frames": 1102,
+      "seconds": 127.298,
+      "renderer": "soft",
+      "gl_renderer": null,
+      "minigl_md5": null,
+      "engine_dll": "sw.dll",
+      "quiet_for": 0.0,
+      "seen_s": 145.2,
+      "polls_during_demo": 16,
+      "quit": "console quit",
+      "wall_s": 198,
+      "unverified": [
+        "!!! 16 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)",
+        "!!! a shot run (snapshots and a fixed host_framerate) - not a timing"
+      ],
+      "fault": null,
+      "glreset": null
+    }
+  ],
+  "retro_chat_stopped": false,
+  "stopped": null,
+  "quiet": {}
+}

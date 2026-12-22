@@ -1,0 +1,131 @@
+{
+ "label": "dproof",
+ "arm": "",
+ "condition": "",
+ "host": "192.168.1.243",
+ "port": 9898,
+ "when": "20261222-130350",
+ "game": "hl",
+ "game_dir": "E:\\GAMES\\HalfLife1",
+ "renderer": "d3d",
+ "mode": "640x480x16",
+ "nosound": true,
+ "windowed": false,
+ "game_line": "hl.exe -nosierra -full -d3d -w 640 -h 480 -toconsole -nocdaudio -condebug -nosound +exec v2hl.cfg",
+ "game_line_chars": 97,
+ "env": {},
+ "cvars": {},
+ "demo": {
+  "name": "v2hl1",
+  "source": "/home/voidsstr/.retro-fleet/v2-evidence/hl1222/v2hl1.dem",
+  "md5": "70d6dba4cc23b838dd9a6311016fb45e",
+  "size": 678355
+ },
+ "shots_wanted": [],
+ "host_framerate": null,
+ "fx_shots": [],
+ "quiet_for": 0.0,
+ "poll": 8,
+ "glide": {},
+ "gl_driver": null,
+ "gl_dll": null,
+ "dialogs_before": [],
+ "root_dlls_before": [],
+ "mod_files_before": 47,
+ "hklm_microsoft_quake": "absent",
+ "displaycfg_before": "{\"width\":800,\"height\":600,\"bpp\":16,\"refresh\":0,\"registry_refresh\":0}",
+ "config_cfg_before": {
+  "md5": "39574ac6f7dd49782bd3f80ac26d296e",
+  "size": 1779
+ },
+ "config_cfg_is_library": true,
+ "preexisting": {
+  "E:\\GAMES\\HalfLife1\\valve\\qconsole.log": {
+   "md5": "9e29359aa3381b535781d1076e50a506",
+   "size": 735
+  }
+ },
+ "quiet_s": 301.5,
+ "screens": [
+  "screen_090s.png",
+  "screen_180s.png",
+  "screen_300s.png"
+ ],
+ "exe_version": "1.1.0.8",
+ "exe_build": "17:57:36 Sep 20 2001 (1792)",
+ "gl_vendor": "cirrusmm.dll",
+ "gl_renderer": "Cirrus Logic 5436 PCI",
+ "gl_version": "6.0",
+ "cvars_pre": {
+  "fps_max": "72.0",
+  "host_framerate": "0",
+  "gamma": "2.5",
+  "brightness": "0.0",
+  "texgamma": "2.0",
+  "lightgamma": "2.5",
+  "gl_ztrick": "0",
+  "gl_overbright": "1",
+  "gl_dither": "1",
+  "gl_spriteblend": "1",
+  "gl_polyoffset": "-0.001",
+  "gl_max_size": "256",
+  "gl_round_down": "3",
+  "gl_picmip": "0",
+  "gl_keeptjunctions": "1",
+  "gl_lightholes": "1",
+  "gl_wateramp": "0.3",
+  "gl_palette_tex": "1",
+  "r_dynamic": "1"
+ },
+ "post_printed": false,
+ "log_lines": 33,
+ "frames_line_seen_s": null,
+ "polls_before_line": 150,
+ "polls_during_demo": 150,
+ "error": "no frames line in qconsole.log within 1500 s",
+ "killed": true,
+ "note": "hl.exe had to be killed: DirectSound may be degraded and the passthrough may need glreset9x",
+ "quit": "killed",
+ "wall_s": 1569.4,
+ "dialogs_after": [],
+ "snapshots": [],
+ "shots_by_frame": false,
+ "fx_shots_got": [],
+ "mod_new_files": [
+  "v2hl.cfg",
+  "v2hl1.dem",
+  "v2post.cfg"
+ ],
+ "mod_changed_files": [
+  "qconsole.log"
+ ],
+ "displaycfg_after": "{\"width\":800,\"height\":600,\"bpp\":16,\"refresh\":0,\"registry_refresh\":0}",
+ "preexisting_restored": [
+  "E:\\GAMES\\HalfLife1\\valve\\qconsole.log"
+ ],
+ "config_cfg_restored": true,
+ "registry_restored": [
+  "EngineModeBPP",
+  "EngineModeH",
+  "EngineModeW",
+  "EngineType",
+  "ScreenBPP",
+  "ScreenHeight",
+  "ScreenWidth"
+ ],
+ "root_dlls_after": [],
+ "engine_dll": "hw.dll",
+ "engine_type_after": 3,
+ "engine_dll_from": "EngineType=3",
+ "unverified": [
+  "!!! gl_dump does not say Microsoft Corp. / Direct3D (vendor 'cirrusmm.dll', renderer 'Cirrus Logic 5436 PCI')",
+  "!!! 150 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)",
+  "!!! agent SCREENSHOTs were taken during the run - not a timing"
+ ]
+}
+!!! gl_dump does not say Microsoft Corp. / Direct3D (vendor 'cirrusmm.dll', renderer 'Cirrus Logic 5436 PCI')
+!!! 150 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)
+!!! agent SCREENSHOTs were taken during the run - not a timing
+results: /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/voodoo2/results/hl1222/batch_20261222-123152_h1/20261222-130350_dproof
+
+--- stderr ---

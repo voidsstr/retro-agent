@@ -1,0 +1,38 @@
+{
+  "tag": "h2wc",
+  "when": "20261222-143054",
+  "host": "192.168.1.243",
+  "cells": "Wc.ro",
+  "mstar": "a",
+  "winner": "b",
+  "demo_md5": "70d6dba4cc23b838dd9a6311016fb45e",
+  "rows": [
+    {
+      "n": 1,
+      "cell": "Wc_ro",
+      "timed": false,
+      "dir": "batch_20261222-143054_h2wc/20261222-143054_Wc_ro",
+      "tainted": false,
+      "fps": null,
+      "frames": null,
+      "seconds": null,
+      "renderer": "gl",
+      "gl_renderer": "3Dfx Interactive Voodoo^2(tm)",
+      "minigl_md5": "d3d7c67f2004431488d03b801804c601",
+      "engine_dll": "hw.dll",
+      "quiet_for": 0.0,
+      "seen_s": null,
+      "polls_during_demo": 3,
+      "quit": "killed",
+      "wall_s": 105,
+      "unverified": [
+        "!!! 3 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)"
+      ],
+      "fault": null,
+      "glreset": "OK: Glide opened and closed on board 0 - the passthrough is back on the 2D card"
+    }
+  ],
+  "retro_chat_stopped": false,
+  "stopped": "Wc_ro: killed: True",
+  "quiet": {}
+}

@@ -1,0 +1,16 @@
+Using secondary sound buffer
+joystick found
+
+WARNING: UDP_OpenSocket: port 27015 setsockopt IP_MULTICAST_LOOP: WSAENOPROTOOPT
+WARNING: UDP_OpenSocket: port 27005 setsockopt IP_MULTICAST_LOOP: WSAENOPROTOOPT
+WARNING: UDP_OpenSocket: port 27025 setsockopt IP_MULTICAST_LOOP: WSAENOPROTOOPT
+NET Ports:  server 27015, client 27005
+Server IP address 192.168.1.243:27015
+Server IPX address 00000000:00a024b9e9fb:27015
+Connecting to 192.168.1.240...
+Connection accepted by 192.168.1.240:27015
+
+BUILD 1792 SERVER (0 CRC)
+Server # 1
+MMSYSTEM004 The specified device is already in use. Wait until it is free, and then try again.
+Unable to initialize wave input. You won't be able to speak to other players through a microphone.

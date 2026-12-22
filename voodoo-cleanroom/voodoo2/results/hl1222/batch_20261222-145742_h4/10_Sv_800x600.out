@@ -1,0 +1,221 @@
+{
+ "label": "Sv_800x600",
+ "arm": "",
+ "condition": "",
+ "host": "192.168.1.243",
+ "port": 9898,
+ "when": "20261222-151754",
+ "game": "hl",
+ "game_dir": "E:\\GAMES\\HalfLife1",
+ "renderer": "gl",
+ "mode": "800x600x16",
+ "nosound": true,
+ "windowed": false,
+ "game_line": "hl.exe -nosierra -full -gl -gldrv 3dfxgl.dll -w 800 -h 600 -toconsole -nocdaudio -condebug -nosound +exec v2hl.cfg",
+ "game_line_chars": 114,
+ "env": {
+  "FX_GLIDE_SWAPINTERVAL": "0"
+ },
+ "cvars": {},
+ "demo": {
+  "name": "v2hl1",
+  "source": "/home/voidsstr/.retro-fleet/v2-evidence/hl1222/v2hl1.dem",
+  "source_md5": "70d6dba4cc23b838dd9a6311016fb45e",
+  "md5": "e77d39a63bd6a64fc6f73a55a09bcacb",
+  "size": 678355,
+  "viewport_recorded": {
+   "0,0,0,0": 5,
+   "0,0,400,300": 1098
+  },
+  "viewport_played": "0,0,800,600",
+  "viewport_frames_rewritten": 1098
+ },
+ "shots_wanted": [
+  119,
+  120,
+  121,
+  179,
+  180,
+  181,
+  359,
+  360,
+  361,
+  419,
+  420,
+  421,
+  539,
+  540,
+  541,
+  599,
+  600,
+  601,
+  719,
+  720,
+  721,
+  899,
+  900,
+  901
+ ],
+ "host_framerate": "0.04",
+ "fx_shots": [],
+ "quiet_for": 74.0,
+ "poll": 8,
+ "glide": {},
+ "gl_driver": "3dfxgl",
+ "gl_dll": null,
+ "dialogs_before": [],
+ "root_dlls_before": [],
+ "mod_files_before": 47,
+ "config_cfg_before": {
+  "md5": "39574ac6f7dd49782bd3f80ac26d296e",
+  "size": 1779
+ },
+ "config_cfg_is_library": true,
+ "minigl": {
+  "name": "3dfxgl.dll",
+  "md5": "d3d7c67f2004431488d03b801804c601",
+  "size": 137728
+ },
+ "preexisting": {
+  "E:\\GAMES\\HalfLife1\\valve\\qconsole.log": {
+   "md5": "9e29359aa3381b535781d1076e50a506",
+   "size": 735
+  }
+ },
+ "quiet_s": 74.0,
+ "screens": [],
+ "frames": 1102,
+ "seconds": 66.323,
+ "fps": 16.616,
+ "exe_version": "1.1.0.8",
+ "exe_build": "17:57:36 Sep 20 2001 (1792)",
+ "gl_vendor": "3Dfx Interactive Inc.",
+ "gl_renderer": "3Dfx Interactive Voodoo^2(tm)",
+ "gl_version": "1.1",
+ "cvars_pre": {
+  "fps_max": "72.0",
+  "host_framerate": "0",
+  "gamma": "2.5",
+  "brightness": "0.0",
+  "texgamma": "2.0",
+  "lightgamma": "2.5",
+  "gl_ztrick": "1",
+  "gl_overbright": "1",
+  "gl_dither": "1",
+  "gl_spriteblend": "1",
+  "gl_polyoffset": "4",
+  "gl_max_size": "256",
+  "gl_round_down": "3",
+  "gl_picmip": "0",
+  "gl_keeptjunctions": "1",
+  "gl_lightholes": "1",
+  "gl_wateramp": "0.3",
+  "gl_palette_tex": "1",
+  "r_dynamic": "1"
+ },
+ "post_printed": true,
+ "log_lines": 64,
+ "frames_line_seen_s": 82.1,
+ "polls_before_line": 1,
+ "polls_during_demo": 1,
+ "post_typed": true,
+ "quit_focus": [
+  {
+   "hwnd": "00000F08",
+   "pid": -1071401,
+   "class": "#32770",
+   "title": "Hl"
+  }
+ ],
+ "dialogs_at_quit": [
+  {
+   "hwnd": "00000F08",
+   "title": "Hl",
+   "pid": -1071401
+  }
+ ],
+ "quit": "FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button",
+ "fault": {
+  "pngs": [
+   "fault_1.png",
+   "fault_2.png"
+  ],
+  "title": "Hl",
+  "details": "HL caused an invalid page fault in\r\nmodule KERNEL32.DLL at 0167:bff9dfff.\r\nRegisters:\r\nEAX=0085fe38 CS=0167 EIP=bff9dfff EFLGS=00000256\r\nEBX=8162db10 SS=016f ESP=0085fc88 EBP=0085fe38\r\nECX=0000016f DS=016f ESI=00000305 FS=449f\r\nEDX=0085fe28 ES=016f EDI=00000d17 GS=0000\r\nBytes at CS:EIP:\r\ncc a1 e0 9c fc bf 8b 00 66 64 f7 05 1c 00 00 00 \r\nStack dump:\r\nbfdf0000 8162db54 81631d04 8162c68c 0000217f c1403460 bff940a8 0085fce4 00000010 81630c9c 00000024 bff7a3a0 81609000 81630cc0 00000010 00000000 ",
+  "summary": {
+   "program": "HL",
+   "kind": "invalid page fault",
+   "module": "KERNEL32.DLL",
+   "address": "0167:bff9dfff"
+  },
+  "closed_with": "its Close button",
+  "hl_exited": true
+ },
+ "wall_s": 134.0,
+ "dialogs_after": [],
+ "glreset": "OK: Glide opened and closed on board 0 - the passthrough is back on the 2D card",
+ "snapshots": [
+  "E:\\GAMES\\HalfLife1\\c0a00000.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00001.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00002.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00003.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00004.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00005.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00006.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00007.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00008.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00009.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00010.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00011.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00012.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00013.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00014.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00015.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00016.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00017.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00018.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00019.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00020.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00021.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00022.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00023.bmp"
+ ],
+ "shots_by_frame": true,
+ "fx_shots_got": [],
+ "mod_new_files": [
+  "v2hl.cfg",
+  "v2hl1.dem",
+  "v2post.cfg"
+ ],
+ "mod_changed_files": [
+  "config.cfg",
+  "qconsole.log",
+  "voice_ban.dt"
+ ],
+ "preexisting_restored": [
+  "E:\\GAMES\\HalfLife1\\valve\\qconsole.log"
+ ],
+ "config_cfg_restored": true,
+ "registry_restored": [
+  "EngineModeBPP",
+  "EngineModeH",
+  "EngineModeW",
+  "EngineType",
+  "ScreenBPP",
+  "ScreenHeight",
+  "ScreenWidth"
+ ],
+ "root_dlls_after": [],
+ "engine_dll": "hw.dll",
+ "engine_type_after": 2,
+ "engine_dll_from": "EngineType=2",
+ "unverified": [
+  "!!! 1 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)",
+  "!!! a shot run (snapshots and a fixed host_framerate) - not a timing"
+ ]
+}
+!!! 1 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)
+!!! a shot run (snapshots and a fixed host_framerate) - not a timing
+results: /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/voodoo2/results/hl1222/batch_20261222-145742_h4/20261222-151754_Sv_800x600
+
+--- stderr ---

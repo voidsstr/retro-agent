@@ -1,0 +1,33 @@
+joystick found
+
+V2HL begin 
+Protocol version 45
+Exe version 1.1.0.8
+Exe build: 17:57:36 Sep 20 2001 (1792)
+GL Vendor: cirrusmm.dll
+GL Renderer: Cirrus Logic 5436 PCI
+GL Version: 6.0
+GL Extensions: GL_SGIS_multitexture
+"fps_max" is "72.0"
+"host_framerate" is "0"
+"gamma" is "2.5"
+"brightness" is "0.0"
+"texgamma" is "2.0"
+"lightgamma" is "2.5"
+"gl_ztrick" is "0"
+"gl_overbright" is "1"
+"gl_dither" is "1"
+"gl_spriteblend" is "1"
+"gl_polyoffset" is "-0.001"
+"gl_max_size" is "256"
+"gl_round_down" is "3"
+"gl_picmip" is "0"
+"gl_keeptjunctions" is "1"
+"gl_lightholes" is "1"
+"gl_wateramp" is "0.3"
+"gl_palette_tex" is "1"
+"r_dynamic" is "1"
+V2HL timedemo 
+Playing demo from v2hl1.dem.
+]uit
+]uit

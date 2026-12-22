@@ -1,0 +1,11 @@
+n,cell,timed,tainted,fps,frames,seconds,gl_renderer,minigl_md5,engine_dll,quiet_for,seen_s,polls_during_demo,quit,dir
+1,Wc_ro,False,False,25.097,1102,43.91,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,0.0,64.1,6,console quit,batch_20261222-143354_h2/20261222-143354_Wc_ro
+2,x_ro,True,False,25.661,1102,42.945,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,74.0,74.1,0,console quit,batch_20261222-143354_h2/20261222-143523_x_ro
+3,c_ro,True,False,25.147,1102,43.822,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,74.0,74.1,0,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-143354_h2/20261222-143702_c_ro
+4,c_ro,True,False,25.229,1102,43.68,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,74.0,74.1,0,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-143354_h2/20261222-143924_c_ro
+5,x_ro,True,False,25.459,1102,43.285,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,74.0,74.1,0,console quit,batch_20261222-143354_h2/20261222-144145_x_ro
+6,x_ap,True,False,19.647,1102,56.089,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,103.6,104.1,0,console quit,batch_20261222-143354_h2/20261222-144324_x_ap
+7,c_ap,True,False,19.922,1102,55.315,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,103.6,104.1,0,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-143354_h2/20261222-144533_c_ap
+8,c_ap,True,False,20.52,1102,53.703,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,103.6,104.1,0,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-143354_h2/20261222-144825_c_ap
+9,x_ap,True,False,20.545,1102,53.639,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,103.6,104.1,0,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-143354_h2/20261222-145117_x_ap
+10,Sc,False,False,18.48,1102,59.633,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,74.0,82.1,1,console quit,batch_20261222-143354_h2/20261222-145408_Sc

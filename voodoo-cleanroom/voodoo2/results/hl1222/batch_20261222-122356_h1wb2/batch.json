@@ -1,0 +1,42 @@
+{
+  "tag": "h1wb2",
+  "when": "20261222-122356",
+  "host": "192.168.1.243",
+  "cells": "Wb.ro",
+  "mstar": "b",
+  "winner": "b",
+  "demo_md5": "70d6dba4cc23b838dd9a6311016fb45e",
+  "rows": [
+    {
+      "n": 1,
+      "cell": "Wb_ro",
+      "timed": false,
+      "dir": "batch_20261222-122356_h1wb2/20261222-122356_Wb_ro",
+      "tainted": false,
+      "fps": 25.27,
+      "frames": 1102,
+      "seconds": 43.608,
+      "renderer": "gl",
+      "gl_renderer": "3Dfx Interactive Voodoo^2(tm)",
+      "minigl_md5": "4cfb7da7421ae4f7b919a1b9d30b5128",
+      "engine_dll": null,
+      "quiet_for": 0.0,
+      "seen_s": 56.1,
+      "polls_during_demo": 6,
+      "quit": "not quit; a dialog is up - left alone (never PROCKILL a faulted Win9x process)",
+      "wall_s": 108,
+      "unverified": [
+        "!!! EngineDLL could not be read after the run - which engine ran is unknown",
+        "!!! 6 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)"
+      ],
+      "fault": null,
+      "glreset": null
+    }
+  ],
+  "retro_chat_stopped": false,
+  "stopped": "Wb_ro: restore_error: hl.exe still running - the tree and registry were left as they are",
+  "quiet": {
+    "a@640x480": 74.0,
+    "b@640x480": 65
+  }
+}

@@ -1,0 +1,2 @@
+n,cell,timed,tainted,fps,frames,seconds,gl_renderer,minigl_md5,engine_dll,quiet_for,seen_s,polls_during_demo,quit,dir
+1,Wb_ro,False,False,25.011,1102,44.061,3Dfx Interactive Voodoo^2(tm),4cfb7da7421ae4f7b919a1b9d30b5128,,0.0,56.1,6,not quit; a dialog is up - left alone (never PROCKILL a faulted Win9x process),batch_20261222-121820_h1/20261222-121820_Wb_ro

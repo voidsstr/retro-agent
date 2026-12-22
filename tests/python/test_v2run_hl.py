@@ -373,3 +373,191 @@ def test_batch_stops(hb):
     for bad in ({"killed": True}, {"restore_error": "x"}, {"dialogs_after": [{"hwnd": "1"}]},
                 {"root_dlls_after": ["mgl148.dll"]}, {"error": "a dialog came up"}):
         assert hb.stop_reason(dict(bad, fps=30.0), True)
+
+
+def test_batch_quiet_windows(hb):
+    q = {("a", "640x480"): 100, ("e", "640x480"): 300}
+    assert hb.quiet_for(q, ("a", "640x480"), "Wa_ro", 1.4) == 0.0        # a warm-up polls from the launch
+    assert hb.quiet_for(q, ("d", "640x480"), "dproof", 1.4) == 0.0
+    assert hb.quiet_for(q, ("a", "640x480"), "a_ro", 1.4) == 100
+    assert hb.quiet_for(q, ("a", "640x480"), "a_ap", 1.4) == 140          # as played is slower
+    assert hb.quiet_for(q, ("b", "640x480"), "b_ro", 1.4) == 300          # no window of its own: the longest
+    assert hb.quiet_for(q, ("v", "800x600"), "v_ro_800x600", 1.4) == 0.0  # nothing known at that mode
+
+
+def test_preexisting_log_names(hl):
+    gd, mod = r"E:\GAMES\HalfLife1", r"E:\GAMES\HalfLife1\valve"
+    assert hl.pre_name(mod + r"\qconsole.log", gd, mod) == "qconsole.log.preexisting"
+    assert hl.pre_name(gd + r"\qconsole.log", gd, mod) == "root_qconsole.log.preexisting"
+    assert hl.pre_name(gd + r"\fps.txt", gd, mod) == "root_fps.txt.preexisting"
+    src = (V2 / "hlrun.py").read_text()
+    # a log that was there before the run is read, kept and put back - never just deleted
+    assert "pre_logs[p] = b" in src and "await box.put(p, pre_logs[p])" in src
+
+
+def test_engine_from_registry(hl):
+    """.243's WON tree writes no EngineDLL: EngineType (written from the switch at every start)
+    says which engine loaded"""
+    r = hl.engine_from_registry({"EngineType": {"type": "REG_DWORD", "data": 2}})
+    assert r["engine_dll"] == "hw.dll" and r["engine_dll_from"] == "EngineType=2"
+    assert hl.engine_from_registry({"EngineType": {"data": 3}})["engine_dll"] == "hw.dll"
+    assert hl.engine_from_registry({"EngineType": {"data": 1}})["engine_dll"] == "sw.dll"
+    r = hl.engine_from_registry({"EngineDLL": {"data": "sw.dll"}, "EngineType": {"data": 1}})
+    assert r["engine_dll"] == "sw.dll" and r["engine_dll_from"] == "EngineDLL"
+    assert hl.engine_from_registry({})["engine_dll"] is None
+    base = {"gl_renderer": "3Dfx Interactive Voodoo^2(tm)", "gl_vendor": "3Dfx Interactive Inc.", "post_printed": True}
+    ok = hl.run_checks(dict(base, **hl.engine_from_registry({"EngineType": {"data": 2}})), "gl", False, False)
+    assert not any("Engine" in x for x in ok)
+    bad = hl.run_checks(dict(base, **hl.engine_from_registry({"EngineType": {"data": 3}})), "gl", False, False)
+    assert any("EngineType=3, not 2" in x for x in bad)
+
+
+# ---- a Win9x fault dialog: read through wintext9x, closed with its own button ------------------
+WINTEXT_FAULT = (  # the real WINTEXT.TXT from .243, 2026-12-22 (hl.exe at quit under MiniGL 1.48)
+    'DIALOG hwnd=00000A04 "Hl" rect=198,224,602,348 fg=1\r\n'
+    '  [Button] id=1  rect=513,257,588,280 text="&Close"\r\n'
+    '  [Button] id=4  rect=513,313,588,336 text="&Details>>"\r\n'
+    '  [Edit] id=8  rect=212,348,589,481 text="HL caused an invalid page fault in\r\n'
+    'module KERNEL32.DLL at 0167:bff9dfff.\r\n'
+    'Registers:\r\n'
+    'EAX=0085fe38 CS=0167 EIP=bff9dfff EFLGS=00000212\r\n'
+    'EBX=8162dc64 SS=016f ESP=0085fc88 EBP=0085fe38\r\n'
+    'ECX=0000016f DS=016f ESI=00000305 FS=13bf\r\n'
+    'EDX=0085fe28 ES=016f EDI=00000d17 GS=0000\r\n'
+    'Bytes at CS:EIP:\r\n'
+    'cc a1 e0 9c fc bf 8b 00 66 64 f7 05 1c 00 00 00 \r\n'
+    'Stack dump:\r\n'
+    'bfdf0000 8162dca8 81630d78 8162e49c 000016c6 c1516440 bff940a8 0085fce4 00000038 816318dc 00000024 bff7a3a0 81609000 81631900 00000038 00000000 "\r\n'
+    '  [Static] id=9  rect=212,257,244,289 text=""\r\n'
+    '  [Static] id=3  rect=254,257,485,333 text="This program has performed an illegal operation and will be shut down.\n'
+    '\n'
+    'If the problem persists, contact the program vendor."\r\n'
+    '  [Static] id=7  rect=201,493,201,493 text=""\r\n'
+    '--end--\r\n'
+)
+
+
+def test_parse_wintext_fault_dialog(hl):
+    parsed = hl.parse_wintext(WINTEXT_FAULT)
+    """the real WINTEXT.TXT from .243, 2026-12-22: hl.exe at quit under MiniGL 1.48"""
+    parsed = hl.parse_wintext(WINTEXT_FAULT)
+    assert [d["title"] for d in parsed] == ["Hl"]
+    fd = hl.fault_dialogs(parsed)
+    assert len(fd) == 1 and fd[0]["fg"] and fd[0]["rect"] == (198, 224, 602, 348)
+    assert hl.button(fd[0], "Close") == (550, 268)                   # "&Close": & ignored
+    assert hl.button(fd[0], "Details") == (550, 324)
+    edit = [c for c in fd[0]["controls"] if c["cls"] == "Edit"][0]["text"]
+    assert "Registers:" in edit and "Stack dump:" in edit            # a multi-line text stays whole
+    sm = hl.fault_summary(edit)
+    assert sm == {"program": "HL", "kind": "invalid page fault", "module": "KERNEL32.DLL", "address": "0167:bff9dfff"}
+    assert hl.fault_summary("no fault here") is None
+    dis = hl.parse_wintext('DIALOG hwnd=1 "X" rect=0,0,9,9 fg=0\r\n  [Button] id=1 DISABLED  rect=0,0,9,9 text="OK"\r\n--end--\r\n')
+    assert dis[0]["controls"][0]["enabled"] is False and hl.button(dis[0], "OK") is None
+
+
+def test_fault_is_closed_never_killed(hl):
+    src = (V2 / "hlrun.py").read_text()
+    body = src[src.index("async def fault_close"):src.index("async def glreset")]
+    assert 'cmd("PROCKILL' not in body and "box.kill(" not in body
+    assert 'button(d, "Close")' in body and 'button(d, "Details")' in body
+
+
+def test_batch_goes_on_after_a_closed_fault(hb):
+    ok = {"fps": 25.0, "renderer": "gl", "fault": {"hl_exited": True, "summary": {"module": "KERNEL32.DLL"}},
+          "glreset": "OK closed"}
+    assert hb.stop_reason(ok, True) is None
+    assert hb.stop_reason(dict(ok, glreset="FAIL no board"), True)
+    assert hb.stop_reason(dict(ok, glreset=None), True)                 # a GL run needs the reset
+    assert hb.stop_reason(dict(ok, renderer="soft", glreset=None), True) is None   # software opens no Glide
+    assert hb.stop_reason({"fps": 25.0, "fault": {"what": "the dialog is not a fault dialog - left alone"}}, True)
+
+
+# ---- the demo's recorded viewport (hw.dll draws the 3D view into it) ------------------------------
+def _demo(viewports, extra=b""):
+    """a minimal HLDEMO: a LOADING segment with one network frame at 0,0,0,0 and a Playback segment
+    with one network frame per viewport, a console command, a sound, a buffer and the end marker"""
+    import struct
+
+    def netframe(vp):
+        info = bytearray(436)
+        struct.pack_into("<4i", info, 4 + 208, *vp)
+        struct.pack_into("<i", info, 4 + 192, 0)
+        msg = b"\x01\x02\x03"
+        return bytes([1]) + struct.pack("<fi", 0.0, 0) + bytes(info) + bytes(28) + struct.pack("<i", len(msg)) + msg
+
+    end = bytes([5]) + struct.pack("<fi", 0.0, 0)
+    seg0 = netframe((0, 0, 0, 0)) + end
+    seg1 = (b"".join(netframe(v) for v in viewports)
+            + bytes([3]) + struct.pack("<fi", 0, 0) + b"cmd".ljust(64, b"\0")
+            + bytes([8]) + struct.pack("<fi", 0, 0) + struct.pack("<ii", 0, 4) + b"a.wa" + bytes(16)
+            + bytes([9]) + struct.pack("<fi", 0, 0) + struct.pack("<i", 2) + b"zz" + extra + end)
+    head = bytearray(544)
+    head[:8] = b"HLDEMO\0\0"
+    struct.pack_into("<ii", head, 8, 5, 45)
+    off0 = 544
+    off1 = off0 + len(seg0)
+    diroff = off1 + len(seg1)
+    struct.pack_into("<iI", head, 536, 0, diroff)
+    ent = b""
+    for i, (o, s) in enumerate(((off0, seg0), (off1, seg1))):
+        ent += struct.pack("<i64siifiii", i, b"seg", 0, -1, 0.0, 1, o, len(s))
+    return bytes(head) + seg0 + seg1 + struct.pack("<i", 2) + ent
+
+
+def test_demo_viewports_are_read_from_every_network_frame(hl):
+    d = _demo([(0, 0, 400, 300)] * 3)
+    assert len(hl.demo_frames(d)) == 4
+    assert hl.demo_viewports(d) == {(0, 0, 0, 0): 1, (0, 0, 400, 300): 3}
+
+
+def test_demo_viewport_rewrite_changes_only_the_viewports(hl):
+    d = _demo([(0, 0, 400, 300)] * 3)
+    b, n = hl.demo_with_viewport(d, 640, 480)
+    assert n == 3 and len(b) == len(d)
+    assert hl.demo_viewports(b) == {(0, 0, 0, 0): 1, (0, 0, 640, 480): 3}   # the zero one stays
+    changed = [i for i, (x, y) in enumerate(zip(d, b)) if x != y]
+    vps = [p + hl.DEMO_VIEWPORT + k for p, _ in hl.demo_frames(d) for k in range(16)]
+    assert changed and set(changed) <= set(vps)
+    assert hl.demo_with_viewport(b, 640, 480) == (b, 3)                   # idempotent
+
+
+def test_demo_walker_refuses_what_it_cannot_account_for(hl):
+    d = bytearray(_demo([(0, 0, 400, 300)]))
+    with pytest.raises(ValueError):
+        hl.demo_frames(b"NOTADEMO" + bytes(d[8:]))
+    p = hl.demo_frames(bytes(d))[-1][0] + 436 + 28 + 4 + 3      # the byte after the last message
+    d[p] = 77                                                    # an unknown frame type
+    with pytest.raises(ValueError):
+        hl.demo_frames(bytes(d))
+
+
+def test_the_viewport_is_rewritten_by_default(hl):
+    src = (V2 / "hlrun.py").read_text()
+    assert 'ap.add_argument("--demo-viewport", default="mode"' in src
+    assert '"viewport_played"' in src and '"source_md5"' in src
+
+
+def test_dialog_texts_keep_the_message(hl):
+    t = ('DIALOG hwnd=000009E8 "Half-Life" rect=200,200,440,300 fg=1\r\n'
+         '  [Static] id=-1  rect=210,210,240,240 text=""\r\n'
+         '  [Static] id=65535  rect=250,210,430,250 text="Could not do it.\r\nTry again."\r\n'
+         '  [Button] id=2  rect=300,260,380,284 text="OK"\r\n--end--\r\n')
+    got = hl.dialog_texts(hl.parse_wintext(t))
+    assert got == [{"title": "Half-Life", "text": "Could not do it. Try again.", "buttons": ["OK"]}]
+
+
+def test_hl_exe_menu_is_not_an_error(hl):
+    """the WINTEXT of hl.exe's own menu, read on .243 under our Glide (2026-12-22)"""
+    t = ('DIALOG hwnd=00000B60 "Half-Life" rect=0,0,640,480 fg=0\r\n'
+         + "".join('  [Button] id=%d  rect=70,%d,226,%d text=""\r\n' % (i, y, y + 26)
+                   for i, y in ((1016, 180), (1017, 244), (1021, 276), (1015, 308), (1018, 372), (1024, 404), (1, 436)))
+         + '  [Button] id=1173  rect=592,10,611,29 text=""\r\n'
+         + '  [Button] id=1174  rect=611,10,630,29 text="C"\r\n--end--\r\n')
+    d = hl.parse_wintext(t)
+    assert len(d) == 1 and len(d[0]["controls"]) == 9 and hl.is_launcher_menu(d[0])
+    box = hl.parse_wintext('DIALOG hwnd=1 "Half-Life" rect=0,0,9,9 fg=1\r\n'
+                           '  [Static] id=65535  rect=0,0,9,9 text="Could not load the map."\r\n'
+                           '  [Button] id=2  rect=0,0,9,9 text="OK"\r\n--end--\r\n')
+    assert not hl.is_launcher_menu(box[0])                      # a message box with text is an error
+    fault = hl.parse_wintext(WINTEXT_FAULT)
+    assert not hl.is_launcher_menu(fault[0])

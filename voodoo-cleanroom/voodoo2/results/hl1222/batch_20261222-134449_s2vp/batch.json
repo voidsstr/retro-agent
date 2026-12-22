@@ -1,0 +1,39 @@
+{
+  "tag": "s2vp",
+  "when": "20261222-134449",
+  "host": "192.168.1.243",
+  "cells": "Sa",
+  "mstar": "b",
+  "winner": "b",
+  "demo_md5": "70d6dba4cc23b838dd9a6311016fb45e",
+  "rows": [
+    {
+      "n": 1,
+      "cell": "Sa",
+      "timed": false,
+      "dir": "batch_20261222-134449_s2vp/20261222-134449_Sa",
+      "tainted": false,
+      "fps": 17.569,
+      "frames": 1102,
+      "seconds": 62.724,
+      "renderer": "gl",
+      "gl_renderer": "3Dfx Interactive Voodoo^2(tm)",
+      "minigl_md5": "d3d7c67f2004431488d03b801804c601",
+      "engine_dll": "hw.dll",
+      "quiet_for": 0.0,
+      "seen_s": 81.1,
+      "polls_during_demo": 8,
+      "quit": "console quit",
+      "wall_s": 143,
+      "unverified": [
+        "!!! 8 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)",
+        "!!! a shot run (snapshots and a fixed host_framerate) - not a timing"
+      ],
+      "fault": null,
+      "glreset": null
+    }
+  ],
+  "retro_chat_stopped": false,
+  "stopped": null,
+  "quiet": {}
+}

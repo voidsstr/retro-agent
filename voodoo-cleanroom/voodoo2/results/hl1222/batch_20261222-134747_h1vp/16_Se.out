@@ -1,0 +1,196 @@
+{
+ "label": "Se",
+ "arm": "",
+ "condition": "",
+ "host": "192.168.1.243",
+ "port": 9898,
+ "when": "20261222-142225",
+ "game": "hl",
+ "game_dir": "E:\\GAMES\\HalfLife1",
+ "renderer": "soft",
+ "mode": "640x480x16",
+ "nosound": true,
+ "windowed": false,
+ "game_line": "hl.exe -nosierra -full -soft -w 640 -h 480 -toconsole -nocdaudio -condebug -nosound +exec v2hl.cfg",
+ "game_line_chars": 98,
+ "env": {},
+ "cvars": {},
+ "demo": {
+  "name": "v2hl1",
+  "source": "/home/voidsstr/.retro-fleet/v2-evidence/hl1222/v2hl1.dem",
+  "source_md5": "70d6dba4cc23b838dd9a6311016fb45e",
+  "md5": "c8198a9508bba85ca0d782ce7eeeb0f3",
+  "size": 678355,
+  "viewport_recorded": {
+   "0,0,0,0": 5,
+   "0,0,400,300": 1098
+  },
+  "viewport_played": "0,0,640,480",
+  "viewport_frames_rewritten": 1098
+ },
+ "shots_wanted": [
+  119,
+  120,
+  121,
+  179,
+  180,
+  181,
+  359,
+  360,
+  361,
+  419,
+  420,
+  421,
+  539,
+  540,
+  541,
+  599,
+  600,
+  601,
+  719,
+  720,
+  721,
+  899,
+  900,
+  901
+ ],
+ "host_framerate": "0.04",
+ "fx_shots": [],
+ "quiet_for": 138.0,
+ "poll": 8,
+ "glide": {},
+ "gl_driver": null,
+ "gl_dll": null,
+ "dialogs_before": [],
+ "root_dlls_before": [],
+ "mod_files_before": 47,
+ "config_cfg_before": {
+  "md5": "39574ac6f7dd49782bd3f80ac26d296e",
+  "size": 1779
+ },
+ "config_cfg_is_library": true,
+ "preexisting": {
+  "E:\\GAMES\\HalfLife1\\valve\\qconsole.log": {
+   "md5": "9e29359aa3381b535781d1076e50a506",
+   "size": 735
+  }
+ },
+ "quiet_s": 138.0,
+ "screens": [],
+ "frames": 1102,
+ "seconds": 126.865,
+ "fps": 8.686,
+ "exe_version": "1.1.0.8",
+ "exe_build": "21:53:21 Sep 14 2001 (1786)",
+ "cvars_pre": {
+  "fps_max": "72.0",
+  "host_framerate": "0",
+  "gamma": "2.5",
+  "brightness": "0.0",
+  "texgamma": "2.0",
+  "lightgamma": "2.5"
+ },
+ "post_printed": true,
+ "log_lines": 31,
+ "frames_line_seen_s": 146.1,
+ "polls_before_line": 1,
+ "polls_during_demo": 1,
+ "post_typed": true,
+ "quit_focus": [
+  {
+   "hwnd": "00000B18",
+   "pid": -1071401,
+   "class": "#32770",
+   "title": "Hl"
+  }
+ ],
+ "dialogs_at_quit": [
+  {
+   "hwnd": "00000B18",
+   "title": "Hl",
+   "pid": -1071401
+  }
+ ],
+ "quit": "FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button",
+ "fault": {
+  "pngs": [
+   "fault_1.png",
+   "fault_2.png"
+  ],
+  "title": "Hl",
+  "details": "HL caused an invalid page fault in\r\nmodule KERNEL32.DLL at 0167:bff9dfff.\r\nRegisters:\r\nEAX=0085fe38 CS=0167 EIP=bff9dfff EFLGS=00000256\r\nEBX=816310a8 SS=016f ESP=0085fc88 EBP=0085fe38\r\nECX=0000016f DS=016f ESI=00000305 FS=1927\r\nEDX=0085fe28 ES=016f EDI=00000d17 GS=0000\r\nBytes at CS:EIP:\r\ncc a1 e0 9c fc bf 8b 00 66 64 f7 05 1c 00 00 00 \r\nStack dump:\r\nbfdf0000 816310ec 816361ac 8162e49c 00001d50 c1514a30 bff940a8 0085fce4 0000003c 8162f864 00000024 bff7a3a0 81609000 8162f888 0000003c 00000000 ",
+  "summary": {
+   "program": "HL",
+   "kind": "invalid page fault",
+   "module": "KERNEL32.DLL",
+   "address": "0167:bff9dfff"
+  },
+  "closed_with": "its Close button",
+  "hl_exited": true
+ },
+ "wall_s": 198.0,
+ "dialogs_after": [],
+ "snapshots": [
+  "E:\\GAMES\\HalfLife1\\c0a00000.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00001.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00002.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00003.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00004.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00005.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00006.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00007.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00008.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00009.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00010.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00011.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00012.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00013.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00014.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00015.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00016.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00017.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00018.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00019.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00020.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00021.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00022.bmp",
+  "E:\\GAMES\\HalfLife1\\c0a00023.bmp"
+ ],
+ "shots_by_frame": true,
+ "fx_shots_got": [],
+ "mod_new_files": [
+  "v2hl.cfg",
+  "v2hl1.dem",
+  "v2post.cfg"
+ ],
+ "mod_changed_files": [
+  "config.cfg",
+  "qconsole.log",
+  "voice_ban.dt"
+ ],
+ "preexisting_restored": [
+  "E:\\GAMES\\HalfLife1\\valve\\qconsole.log"
+ ],
+ "config_cfg_restored": true,
+ "registry_restored": [
+  "EngineModeBPP",
+  "EngineModeH",
+  "EngineModeW",
+  "ScreenBPP",
+  "ScreenHeight",
+  "ScreenWidth"
+ ],
+ "root_dlls_after": [],
+ "engine_dll": "sw.dll",
+ "engine_type_after": 1,
+ "engine_dll_from": "EngineType=1",
+ "unverified": [
+  "!!! 1 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)",
+  "!!! a shot run (snapshots and a fixed host_framerate) - not a timing"
+ ]
+}
+!!! 1 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)
+!!! a shot run (snapshots and a fixed host_framerate) - not a timing
+results: /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/voodoo2/results/hl1222/batch_20261222-134747_h1vp/20261222-142225_Se
+
+--- stderr ---

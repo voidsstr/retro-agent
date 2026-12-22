@@ -1,0 +1,143 @@
+{
+ "label": "b_ap",
+ "arm": "b",
+ "condition": "ap",
+ "host": "192.168.1.243",
+ "port": 9898,
+ "when": "20261222-141504",
+ "game": "hl",
+ "game_dir": "E:\\GAMES\\HalfLife1",
+ "renderer": "gl",
+ "mode": "640x480x16",
+ "nosound": false,
+ "windowed": false,
+ "game_line": "hl.exe -nosierra -full -gl -gldrv mgl148.dll -w 640 -h 480 -toconsole -nocdaudio -condebug +exec v2hl.cfg",
+ "game_line_chars": 105,
+ "env": {},
+ "cvars": {},
+ "demo": {
+  "name": "v2hl1",
+  "source": "/home/voidsstr/.retro-fleet/v2-evidence/hl1222/v2hl1.dem",
+  "source_md5": "70d6dba4cc23b838dd9a6311016fb45e",
+  "md5": "c8198a9508bba85ca0d782ce7eeeb0f3",
+  "size": 678355,
+  "viewport_recorded": {
+   "0,0,0,0": 5,
+   "0,0,400,300": 1098
+  },
+  "viewport_played": "0,0,640,480",
+  "viewport_frames_rewritten": 1098
+ },
+ "shots_wanted": [],
+ "host_framerate": null,
+ "fx_shots": [],
+ "quiet_for": 91.0,
+ "poll": 8,
+ "glide": {
+  "mgl148.dll": "mgl148.dll md5 4cfb7da7421ae4f7b919a1b9d30b5128"
+ },
+ "gl_driver": "mgl148",
+ "gl_dll": {
+  "name": "mgl148.dll",
+  "source": "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/voodoo2/out/minigl/mgl148.dll",
+  "md5": "4cfb7da7421ae4f7b919a1b9d30b5128"
+ },
+ "dialogs_before": [],
+ "root_dlls_before": [],
+ "mod_files_before": 47,
+ "config_cfg_before": {
+  "md5": "39574ac6f7dd49782bd3f80ac26d296e",
+  "size": 1779
+ },
+ "config_cfg_is_library": true,
+ "minigl": {
+  "name": "mgl148.dll",
+  "md5": "4cfb7da7421ae4f7b919a1b9d30b5128",
+  "size": 141824
+ },
+ "preexisting": {
+  "E:\\GAMES\\HalfLife1\\valve\\qconsole.log": {
+   "md5": "9e29359aa3381b535781d1076e50a506",
+   "size": 735
+  }
+ },
+ "quiet_s": 91.1,
+ "screens": [],
+ "frames": 1102,
+ "seconds": 53.602,
+ "fps": 20.559,
+ "exe_version": "1.1.0.8",
+ "exe_build": "17:57:36 Sep 20 2001 (1792)",
+ "gl_vendor": "3Dfx Interactive Inc.",
+ "gl_renderer": "3Dfx Interactive Voodoo^2(tm)",
+ "gl_version": "1.1",
+ "cvars_pre": {
+  "fps_max": "72.0",
+  "host_framerate": "0",
+  "gamma": "2.5",
+  "brightness": "0.0",
+  "texgamma": "2.0",
+  "lightgamma": "2.5",
+  "hisound": "1.0",
+  "volume": "0.7",
+  "gl_ztrick": "1",
+  "gl_overbright": "1",
+  "gl_dither": "1",
+  "gl_spriteblend": "1",
+  "gl_polyoffset": "4",
+  "gl_max_size": "256",
+  "gl_round_down": "3",
+  "gl_picmip": "0",
+  "gl_keeptjunctions": "1",
+  "gl_lightholes": "1",
+  "gl_wateramp": "0.3",
+  "gl_palette_tex": "1",
+  "r_dynamic": "1"
+ },
+ "post_printed": true,
+ "log_lines": 68,
+ "frames_line_seen_s": 91.1,
+ "polls_before_line": 0,
+ "polls_during_demo": 0,
+ "post_typed": true,
+ "quit": "console quit",
+ "wall_s": 99.2,
+ "dialogs_after": [],
+ "snapshots": [],
+ "shots_by_frame": false,
+ "fx_shots_got": [],
+ "mod_new_files": [
+  "v2hl.cfg",
+  "v2hl1.dem",
+  "v2post.cfg"
+ ],
+ "mod_changed_files": [
+  "config.cfg",
+  "qconsole.log",
+  "voice_ban.dt"
+ ],
+ "game_local_after": {
+  "mgl148.dll": null
+ },
+ "preexisting_restored": [
+  "E:\\GAMES\\HalfLife1\\valve\\qconsole.log"
+ ],
+ "config_cfg_restored": true,
+ "registry_restored": [
+  "EngineModeBPP",
+  "EngineModeH",
+  "EngineModeW",
+  "EngineType",
+  "ScreenBPP",
+  "ScreenHeight",
+  "ScreenWidth"
+ ],
+ "root_dlls_after": [],
+ "engine_dll": "hw.dll",
+ "engine_type_after": 2,
+ "engine_dll_from": "EngineType=2",
+ "unverified": []
+}
+results: /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/voodoo2/results/hl1222/batch_20261222-134747_h1vp/20261222-141504_b_ap
+
+--- stderr ---

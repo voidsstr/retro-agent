@@ -1,0 +1,2 @@
+n,cell,timed,tainted,fps,frames,seconds,gl_renderer,minigl_md5,engine_dll,quiet_for,seen_s,polls_during_demo,quit,dir
+1,We_ro,False,False,9.994,1102,110.262,,,sw.dll,0.0,120.2,14,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-122731_h1/20261222-122731_We_ro

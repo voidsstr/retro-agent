@@ -14,7 +14,10 @@ proof of section 3.3):
     conds  ro  renderer only: -nosound, plus FX_GLIDE_SWAPINTERVAL=0 on a Glide arm
            ap  as played: sound and vsync as the staged launcher leaves them
     W      an untimed warm-up: polls from the launch, and its launch-to-frames-line time x 1.15
-           becomes the quiet window of every later cell of that arm and mode
+           becomes the quiet window of every later cell of that arm and mode (x --ap-factor more
+           for an as-played cell: vsync and sound make it slower). An arm with no warm-up of its
+           own takes the longest window known at its mode; a timed cell whose polls still landed
+           in the demo raises its arm's window for the cells after it and is marked tainted
 
 What it adds to hlrun.py: the hold on the box refreshed before every cell (one holder, so it is
 one hold), GAMESYNC checked idle before every cell, RETRO_CHAT.EXE stopped once for the batch and
@@ -132,11 +135,29 @@ def hold(ip, minutes, why):
     return r.stdout.strip()
 
 
+def quiet_for(quiet, key, label, ap_factor):
+    """the quiet window for one cell: 0 for a warm-up and the proof run (they poll from the
+    launch), the arm's own window, else the longest known at that mode; x ap_factor as played"""
+    if label.startswith("W") or label == "dproof":
+        return 0.0
+    q = quiet.get(key) or max([v for (arm, mode), v in quiet.items() if mode == key[1]] or [0.0])
+    return q * (ap_factor if "_ap" in label else 1.0)
+
+
 def stop_reason(res, timed):
     """why the batch must stop after this cell, or None"""
     for k in ("killed", "restore_error", "finally_error", "error"):
         if res.get(k):
             return "%s: %s" % (k, res[k])
+    f = res.get("fault")
+    if f is not None:
+        # a fault dialog closed with its own button after a finished demo is recorded and the
+        # batch goes on; anything less is left for a person
+        if not f.get("hl_exited"):
+            return "a dialog was left up: %s" % (f.get("what") or f.get("title"))
+        if res.get("renderer") == "gl" and not str(res.get("glreset", "")).startswith("OK"):
+            # a Glide game that did not shut down: the passthrough must be handed back first
+            return "after the fault, glreset9x said %r" % res.get("glreset")
     if res.get("dialogs_after"):
         return "a dialog after the run: %r" % res["dialogs_after"]
     if res.get("root_dlls_after"):
@@ -159,6 +180,8 @@ async def main(argv=None):
     ap.add_argument("--hold-minutes", type=int, default=240)
     ap.add_argument("--why", default="hl1222 Half-Life Voodoo 2 matrix")
     ap.add_argument("--pause", type=int, default=10, help="seconds between cells")
+    ap.add_argument("--quiet-factor", type=float, default=1.15, help="warm-up time x this = the quiet window")
+    ap.add_argument("--ap-factor", type=float, default=1.4, help="an as-played cell's window x this")
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--hlrun-arg", action="append", default=[], metavar="ARG",
                     help="passed to every hlrun.py call (the XP VM: --game-dir=..., --windowed, --shell=...)")
@@ -194,12 +217,10 @@ async def main(argv=None):
                                               hold(a.host, a.hold_minutes, a.why)), flush=True)
             gs = await agent(a.host, a.port, "GAMESYNC STATUS")
             gtxt = gs[0][1]
-            if re.search(r'"state"\s*:\s*"(running|copying|starting)', gtxt):
+            if re.search(r'"state"\s*:\s*"(sizing|copying)"', gtxt):
                 stopped = "GAMESYNC is running on the box: %s" % gtxt[:200]
                 break
-            q = quiet.get(key) or quiet.get((key[0], "640x480")) or 0.0
-            if label.startswith("W") or label == "dproof":
-                q = 0.0
+            q = quiet_for(quiet, key, label, a.ap_factor)
             cmd = [sys.executable, os.path.join(HERE, "hlrun.py"), "--host", a.host, "--port", str(a.port),
                    "--hl-demo", DEMO, "--demo-md5", DEMO_MD5, "--out-root", bdir, "--label", label,
                    "--quiet-for", "%.0f" % q] + args + a.hlrun_arg
@@ -213,19 +234,30 @@ async def main(argv=None):
                 break
             rdir = m.group(1).strip()
             res = json.load(open(os.path.join(rdir, "results.json")))
+            pdd = res.get("polls_during_demo") or 0
             row = {"n": i, "cell": label, "timed": timed, "dir": os.path.relpath(rdir, OUT_ROOT),
+                   "tainted": bool(timed and pdd),
                    "fps": res.get("fps"), "frames": res.get("frames"), "seconds": res.get("seconds"),
                    "renderer": res.get("renderer"), "gl_renderer": res.get("gl_renderer"),
                    "minigl_md5": (res.get("minigl") or {}).get("md5"), "engine_dll": res.get("engine_dll"),
                    "quiet_for": q, "seen_s": res.get("frames_line_seen_s"),
                    "polls_during_demo": res.get("polls_during_demo"), "quit": res.get("quit"),
-                   "wall_s": round(time.time() - t), "unverified": res.get("unverified")}
+                   "wall_s": round(time.time() - t), "unverified": res.get("unverified"),
+                   "fault": (res.get("fault") or {}).get("summary") if res.get("fault") else None,
+                   "glreset": res.get("glreset")}
             rows.append(row)
             print("   -> fps %s frames %s seen %ss quit %r unverified %s" % (
                 row["fps"], row["frames"], row["seen_s"], row["quit"], len(row["unverified"] or [])), flush=True)
-            if label.startswith("W") and res.get("frames_line_seen_s"):
-                quiet[key] = round(res["frames_line_seen_s"] * 1.15)
+            seen = res.get("frames_line_seen_s")
+            if label.startswith("W") and seen:
+                quiet[key] = round(seen * a.quiet_factor / (a.ap_factor if "_ap" in label else 1.0))
                 print("   quiet window for %s: %ss" % ("@".join(key), quiet[key]), flush=True)
+            elif timed and pdd and seen:
+                base = round(seen * a.quiet_factor / (a.ap_factor if "_ap" in label else 1.0))
+                if base > quiet.get(key, 0):
+                    quiet[key] = base
+                    print("   !!! %d poll(s) landed in the demo - tainted; window for %s raised to %ss"
+                          % (pdd, "@".join(key), base), flush=True)
             why = stop_reason(res, timed)
             if why:
                 stopped = "%s: %s" % (label, why)
@@ -245,12 +277,11 @@ async def main(argv=None):
             json.dump(batch, f, indent=2)
         with open(os.path.join(bdir, "batch.csv"), "w", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["n", "cell", "timed", "fps", "frames", "seconds", "gl_renderer", "minigl_md5",
-                        "engine_dll", "quiet_for", "seen_s", "polls_during_demo", "quit", "dir"])
+            cols = ("n", "cell", "timed", "tainted", "fps", "frames", "seconds", "gl_renderer", "minigl_md5",
+                    "engine_dll", "quiet_for", "seen_s", "polls_during_demo", "quit", "dir")
+            w.writerow(cols)
             for r in rows:
-                w.writerow([r[k] for k in ("n", "cell", "timed", "fps", "frames", "seconds", "gl_renderer",
-                                           "minigl_md5", "engine_dll", "quiet_for", "seen_s",
-                                           "polls_during_demo", "quit", "dir")])
+                w.writerow([r.get(k) for k in cols])
     print("batch:", bdir, "STOPPED: " + stopped if stopped else "complete")
     return 1 if stopped else 0
 

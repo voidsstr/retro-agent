@@ -1,0 +1,11 @@
+DIALOG hwnd=00000B60 "Half-Life" rect=0,0,640,480 fg=0
+  [Button] id=1016  rect=70,180,226,206 text=""
+  [Button] id=1017  rect=70,244,226,270 text=""
+  [Button] id=1021  rect=70,276,226,302 text=""
+  [Button] id=1015  rect=70,308,226,334 text=""
+  [Button] id=1018  rect=70,372,226,398 text=""
+  [Button] id=1024  rect=70,404,226,430 text=""
+  [Button] id=1  rect=70,436,226,462 text=""
+  [Button] id=1173  rect=592,10,611,29 text=""
+  [Button] id=1174  rect=611,10,630,29 text="C"
+--end--

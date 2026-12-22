@@ -1,0 +1,17 @@
+n,cell,timed,tainted,fps,frames,seconds,gl_renderer,minigl_md5,engine_dll,quiet_for,seen_s,polls_during_demo,quit,dir
+1,Wa_ro,False,False,23.533,1102,46.828,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,0.0,64.2,6,console quit,batch_20261222-134747_h1vp/20261222-134747_Wa_ro
+2,Wb_ro,False,False,25.395,1102,43.394,3Dfx Interactive Voodoo^2(tm),4cfb7da7421ae4f7b919a1b9d30b5128,hw.dll,0.0,56.1,6,console quit,batch_20261222-134747_h1vp/20261222-134916_Wb_ro
+3,a_ro,True,False,25.602,1102,43.043,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,74.0,74.1,0,console quit,batch_20261222-134747_h1vp/20261222-135038_a_ro
+4,b_ro,True,False,25.328,1102,43.509,3Dfx Interactive Voodoo^2(tm),4cfb7da7421ae4f7b919a1b9d30b5128,hw.dll,65.0,65.1,0,console quit,batch_20261222-134747_h1vp/20261222-135216_b_ro
+5,e_ro,True,False,10.03,1102,109.87,,,sw.dll,138.0,138.1,0,console quit,batch_20261222-134747_h1vp/20261222-135347_e_ro
+6,e_ro,True,False,10.006,1102,110.136,,,sw.dll,138.0,138.1,0,console quit,batch_20261222-134747_h1vp/20261222-135629_e_ro
+7,b_ro,True,False,25.381,1102,43.419,3Dfx Interactive Voodoo^2(tm),4cfb7da7421ae4f7b919a1b9d30b5128,hw.dll,65.0,65.1,0,console quit,batch_20261222-134747_h1vp/20261222-135912_b_ro
+8,a_ro,True,False,25.436,1102,43.324,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,74.0,74.1,0,console quit,batch_20261222-134747_h1vp/20261222-140043_a_ro
+9,a_ap,True,False,19.567,1102,56.321,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,103.6,104.1,0,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-134747_h1vp/20261222-140222_a_ap
+10,b_ap,True,False,19.973,1102,55.174,3Dfx Interactive Voodoo^2(tm),4cfb7da7421ae4f7b919a1b9d30b5128,hw.dll,91.0,91.1,0,console quit,batch_20261222-134747_h1vp/20261222-140512_b_ap
+11,e_ap,True,False,8.371,1102,131.644,,,sw.dll,193.2,193.1,0,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-134747_h1vp/20261222-140709_e_ap
+12,e_ap,True,False,8.582,1102,128.404,,,sw.dll,193.2,193.1,0,console quit,batch_20261222-134747_h1vp/20261222-141126_e_ap
+13,b_ap,True,False,20.559,1102,53.602,3Dfx Interactive Voodoo^2(tm),4cfb7da7421ae4f7b919a1b9d30b5128,hw.dll,91.0,91.1,0,console quit,batch_20261222-134747_h1vp/20261222-141504_b_ap
+14,a_ap,True,False,20.347,1102,54.159,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,103.6,104.1,0,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-134747_h1vp/20261222-141701_a_ap
+15,Sb,False,False,18.526,1102,59.485,3Dfx Interactive Voodoo^2(tm),4cfb7da7421ae4f7b919a1b9d30b5128,hw.dll,65.0,81.1,2,console quit,batch_20261222-134747_h1vp/20261222-141952_Sb
+16,Se,False,False,8.686,1102,126.865,,,sw.dll,138.0,146.1,1,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-134747_h1vp/20261222-142225_Se

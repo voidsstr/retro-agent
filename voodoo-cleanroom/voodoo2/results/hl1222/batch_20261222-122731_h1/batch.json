@@ -1,0 +1,47 @@
+{
+  "tag": "h1",
+  "when": "20261222-122731",
+  "host": "192.168.1.243",
+  "cells": "We.ro a.ro b.ro e.ro e.ro b.ro a.ro a.ap b.ap e.ap e.ap b.ap a.ap dproof",
+  "mstar": "b",
+  "winner": "b",
+  "demo_md5": "70d6dba4cc23b838dd9a6311016fb45e",
+  "rows": [
+    {
+      "n": 1,
+      "cell": "We_ro",
+      "timed": false,
+      "dir": "batch_20261222-122731_h1/20261222-122731_We_ro",
+      "tainted": false,
+      "fps": 9.994,
+      "frames": 1102,
+      "seconds": 110.262,
+      "renderer": "soft",
+      "gl_renderer": null,
+      "minigl_md5": null,
+      "engine_dll": "sw.dll",
+      "quiet_for": 0.0,
+      "seen_s": 120.2,
+      "polls_during_demo": 14,
+      "quit": "FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button",
+      "wall_s": 174,
+      "unverified": [
+        "!!! 14 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)"
+      ],
+      "fault": {
+        "program": "HL",
+        "kind": "invalid page fault",
+        "module": "KERNEL32.DLL",
+        "address": "0167:bff9dfff"
+      },
+      "glreset": null
+    }
+  ],
+  "retro_chat_stopped": false,
+  "stopped": "We_ro: after the fault, glreset9x said None",
+  "quiet": {
+    "a@640x480": 74.0,
+    "b@640x480": 65.0,
+    "e@640x480": 138
+  }
+}

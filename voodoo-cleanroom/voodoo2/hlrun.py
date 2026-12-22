@@ -59,6 +59,7 @@ import io
 import json
 import os
 import re
+import struct
 import sys
 import time
 
@@ -108,6 +109,12 @@ LEFTOVER_RE = re.compile(r"^(glide2x|glide3x|g2stock|opengl32)\.dll$|^mgl[a-z0-9
 SHELL_9X = r"C:\WINDOWS\COMMAND.COM /E:4096 /C"
 SHELL_NT = r"C:\WINDOWS\system32\cmd.exe /C"
 GLRESET = r"C:\RETRO_AGENT\GLRESET9.EXE"
+WINTEXT = r"C:\RETRO_AGENT\WINTEXT9.EXE"       # scripts/fleet/win9x/wintext9x.c
+WINTEXT_OUT = r"C:\RETRO_AGENT\WINTEXT.TXT"
+DIALOG_RE = re.compile(r'^DIALOG hwnd=(\w+) "(.*?)" rect=(-?\d+),(-?\d+),(-?\d+),(-?\d+) fg=(\d)', re.M)
+CONTROL_RE = re.compile(r'^  \[(.*?)\] id=(-?\d+) (DISABLED )?(CHECKED )? rect=(-?\d+),(-?\d+),(-?\d+),(-?\d+) '
+                        r'text="(.*?)"(?=\r?\n(?:  \[|DIALOG |--end--)|\r?\n?\Z)', re.M | re.S)
+FAULT_RE = re.compile(r"(\S+) caused an? (.+?) in\s+module (\S+) at ([0-9A-Fa-f]{4}:[0-9A-Fa-f]{8})", re.S)
 
 
 # ---- pure parts (tests/python/test_v2run_hl.py) ----------------------------------------------
@@ -183,6 +190,77 @@ def check_cvars(cvars):
                 or value != value.strip():
             raise ValueError("--cvar %s=%s: a cvar name and a value without quotes, ';' or line "
                              "breaks" % (name, value))
+
+
+# GoldSrc demo frames (the HL SDK's demo_info_t; hldemo's layout): a 9-byte header (type, float
+# time, int frame), then per type: 0/1 a network message (436 bytes of demo_info, 7 sequence
+# ints, an int length and the message), 2 none, 3 a 64-byte console command, 4 32 bytes of
+# client data, 5 the end of the segment, 6 an 84-byte event, 7 8 bytes of weapon animation,
+# 8 a sound (two ints, the sample name, 16 bytes), 9 a buffer (int length + data).
+DEMO_INFO = 436
+DEMO_VIEWPORT = 4 + 208          # timestamp, then ref_params_t.viewport[4] at 208
+DEMO_HARDWARE = 4 + 192          # ref_params_t.hardware
+
+
+def demo_frames(d):
+    """(offset of each network frame's demo_info, segment index) for every network frame, walking
+    the directory's segments exactly; raises ValueError on anything it cannot account for"""
+    if d[:8] != b"HLDEMO\0\0":
+        raise ValueError("no HLDEMO header")
+    diroff = struct.unpack_from("<I", d, 540)[0]
+    n = struct.unpack_from("<i", d, diroff)[0]
+    if not 0 < n < 64:
+        raise ValueError("%d directory entries" % n)
+    out = []
+    for i in range(n):
+        off, length = struct.unpack_from("<ii", d, diroff + 4 + i * 92 + 84)
+        p, end = off, off + length
+        while True:
+            if p + 9 > end:
+                raise ValueError("segment %d runs past its end at %d" % (i, p))
+            typ = d[p]
+            p += 9
+            if typ in (0, 1):
+                out.append((p, i))
+                p += DEMO_INFO + 28
+                p += 4 + struct.unpack_from("<i", d, p)[0]
+            elif typ == 2:
+                pass
+            elif typ in (3, 4, 6, 7):
+                p += {3: 64, 4: 32, 6: 84, 7: 8}[typ]
+            elif typ == 5:
+                break
+            elif typ == 8:
+                p += 8 + struct.unpack_from("<i", d, p + 4)[0] + 16
+            elif typ == 9:
+                p += 4 + struct.unpack_from("<i", d, p)[0]
+            else:
+                raise ValueError("frame type %d at %d" % (typ, p - 9))
+    return out
+
+
+def demo_viewports(d):
+    """{(x, y, w, h): count} over the recorded network frames"""
+    got = {}
+    for p, _ in demo_frames(d):
+        vp = struct.unpack_from("<4i", d, p + DEMO_VIEWPORT)
+        got[vp] = got.get(vp, 0) + 1
+    return got
+
+
+def demo_with_viewport(d, w, h):
+    """the demo with every recorded viewport that is not 0,0,0,0 rewritten to 0,0,w,h, and how many
+    were rewritten. hw.dll (GL and -d3d) draws the 3D view into the viewport the demo recorded; sw.dll
+    ignores it. v2hl1 was recorded by the software renderer at 400x300, so played as recorded it
+    put the 3D view in a 400x300 corner of a 640x480 screen under every hardware renderer (measured
+    on .243, 2026-12-22: snapshots and the -d3d GDI frames). Nothing else in the demo changes."""
+    b = bytearray(d)
+    n = 0
+    for p, _ in demo_frames(d):
+        if struct.unpack_from("<4i", d, p + DEMO_VIEWPORT) != (0, 0, 0, 0):
+            struct.pack_into("<4i", b, p + DEMO_VIEWPORT, 0, 0, w, h)
+            n += 1
+    return bytes(b), n
 
 
 def hl_cfg(demo, cvars=(), shots=(), host_framerate="0.04"):
@@ -402,6 +480,24 @@ def foreground(winlist_text):
     return {} if isinstance(j, list) else (j.get("foreground") or {})
 
 
+ENGINE_TYPE = {"soft": 1, "gl": 2, "d3d": 3}
+
+
+def engine_from_registry(after_run):
+    """which engine DLL hl.exe loaded, from the Settings values the run left: EngineDLL where the
+    tree's install wrote one (the XP VM), else EngineType, which hl.exe writes from its switch at
+    every start - 2 and 3 load hw.dll, anything else sw.dll (hl.exe 0x423b40-0x423d40, 0x463cae)"""
+    ed = (after_run.get("EngineDLL") or {}).get("data")
+    et = (after_run.get("EngineType") or {}).get("data")
+    out = {"engine_dll": ed, "engine_type_after": et}
+    if ed:
+        out["engine_dll_from"] = "EngineDLL"
+    elif isinstance(et, int):
+        out["engine_dll"] = "hw.dll" if et in (2, 3) else "sw.dll"
+        out["engine_dll_from"] = "EngineType=%d" % et
+    return out
+
+
 def run_checks(res, renderer, staged_glide, trace_wanted, expect_minigl_md5=None):
     """the '!!!' lines: what this run cannot prove about which engine, renderer, MiniGL and Glide
     drew it, and anything that makes it not a clean timing"""
@@ -412,6 +508,10 @@ def run_checks(res, renderer, staged_glide, trace_wanted, expect_minigl_md5=None
         out.append("!!! EngineDLL could not be read after the run - which engine ran is unknown")
     elif eng != want_dll:
         out.append("!!! hl.exe recorded EngineDLL=%s, not %s - another engine ran" % (eng, want_dll))
+    et = res.get("engine_type_after")
+    if isinstance(et, int) and et != ENGINE_TYPE[renderer]:
+        out.append("!!! hl.exe recorded EngineType=%d, not %d - it parsed another renderer switch"
+                   % (et, ENGINE_TYPE[renderer]))
     ren, ven = res.get("gl_renderer"), res.get("gl_vendor")
     if renderer == "gl":
         if ren is None:
@@ -492,6 +592,150 @@ async def close(c):
         pass
 
 
+def parse_wintext(text):
+    """wintext9x's WINTEXT.TXT -> [{hwnd, title, rect, fg, controls: [{cls, id, text, rect}]}]; a
+    control's text may hold line breaks (a fault dialog's details)"""
+    out = []
+    heads = list(DIALOG_RE.finditer(text or ""))
+    for i, m in enumerate(heads):
+        body = text[m.end():heads[i + 1].start() if i + 1 < len(heads) else len(text)]
+        ctl = [{"cls": c.group(1), "id": int(c.group(2)), "enabled": not c.group(3),
+                "rect": tuple(int(c.group(k)) for k in (5, 6, 7, 8)), "text": c.group(9)}
+               for c in CONTROL_RE.finditer(body)]
+        out.append({"hwnd": m.group(1), "title": m.group(2), "fg": m.group(7) == "1",
+                    "rect": tuple(int(m.group(k)) for k in (3, 4, 5, 6)), "controls": ctl})
+    return out
+
+
+def fault_dialogs(parsed):
+    """the 'has performed an illegal operation' dialogs among parse_wintext()'s"""
+    return [d for d in parsed if any("illegal operation" in c["text"] for c in d["controls"])]
+
+
+def button(dialog, label):
+    """the centre of the dialog's push button whose text starts with label (& ignored), or None"""
+    for c in dialog["controls"]:
+        if c["cls"].lower() == "button" and c["text"].replace("&", "").startswith(label) and c["enabled"]:
+            l, t, r, b = c["rect"]
+            return (l + r) // 2, (t + b) // 2
+    return None
+
+
+def fault_summary(details):
+    m = FAULT_RE.search(details or "")
+    if not m:
+        return None
+    return {"program": m.group(1), "kind": " ".join(m.group(2).split()), "module": m.group(3),
+            "address": m.group(4)}
+
+
+async def read_dialogs(box):
+    """every visible #32770 and its controls, through WINTEXT9 (None when it is not on the box)"""
+    if not await box.exists(WINTEXT):
+        return None
+    await box.cmd("DELETE " + WINTEXT_OUT)
+    await box.cmd("LAUNCH " + WINTEXT)
+    for _ in range(10):
+        await asyncio.sleep(1.0)
+        t = await box.read(WINTEXT_OUT)
+        if t and b"--end--" in t:
+            return t.decode("latin-1", "replace")
+    return None
+
+
+def dialog_texts(parsed):
+    """[{title, text}] for every dialog in a parsed WINTEXT dump: its static and edit texts joined,
+    so a message box's message is on record"""
+    out = []
+    for d in parsed:
+        txt = [c["text"] for c in d["controls"] if c["cls"].lower() in ("static", "edit") and c["text"].strip()]
+        out.append({"title": d["title"], "text": " | ".join(t.replace("\r\n", " ").replace("\n", " ") for t in txt)[:600],
+                    "buttons": [c["text"].replace("&", "") for c in d["controls"] if c["cls"].lower() == "button"]})
+    return out
+
+
+def is_launcher_menu(d):
+    """hl.exe's own menu (the WON launcher: a 'Half-Life' #32770 of picture buttons and no text).
+    It can show for a moment while the engine loads (seen under our Glide, 2026-12-22: 640x480 at
+    0,0, buttons 1016/1017/1021/1015/1018/1024/1 and 1173/1174) and is no error"""
+    btn = [c for c in d["controls"] if c["cls"].lower() == "button"]
+    txt = [c for c in d["controls"] if c["cls"].lower() in ("static", "edit") and c["text"].strip()]
+    return d["title"] == "Half-Life" and not txt and len(btn) >= 5
+
+
+async def dialog_capture(box, out, tag):
+    """photograph and read (WINTEXT9) the dialogs up now; touches nothing"""
+    rec = {}
+    try:
+        st, bmp = await box.cmd("SCREENSHOT 0")
+        bmp_to_png(bmp, os.path.join(out, "%s.png" % tag))
+        rec["png"] = "%s.png" % tag
+    except Exception as e:  # noqa: BLE001
+        rec["screenshot_error"] = str(e)[:100]
+    t = await read_dialogs(box)
+    if t is not None:
+        save(out, "%s_wintext.txt" % tag, t)
+        parsed = parse_wintext(t)
+        rec["dialogs"] = dialog_texts(parsed)
+        rec["launcher_menu_hwnds"] = [d["hwnd"] for d in parsed if is_launcher_menu(d)]
+        rec["only_launcher_menu"] = bool(parsed) and all(is_launcher_menu(d) for d in parsed)
+    return rec
+
+
+async def fault_close(box, out):
+    """a Win9x fault dialog over hl.exe: photograph it, open its Details (its own button), keep the
+    text, then press its own Close button and wait for hl.exe to go. A faulted Win9x process is
+    never PROCKILLed (CLAUDE.md: that froze the Win98 build VM). Any other dialog is left alone."""
+    rec = {}
+
+    async def shot(name):
+        try:
+            st, bmp = await box.cmd("SCREENSHOT 0")
+            bmp_to_png(bmp, os.path.join(out, name))
+            rec.setdefault("pngs", []).append(name)
+        except Exception as e:  # noqa: BLE001
+            rec.setdefault("errors", []).append("%s: %s" % (name, str(e)[:100]))
+
+    await shot("fault_1.png")
+    t = await read_dialogs(box)
+    if t is None:
+        rec["what"] = "WINTEXT9 gave nothing - the dialog was left alone"
+        return rec
+    save(out, "fault_wintext_1.txt", t)
+    fd = fault_dialogs(parse_wintext(t))
+    if not fd:
+        rec["what"] = "the dialog is not a fault dialog - left alone"
+        return rec
+    d = fd[0]
+    rec["title"] = d["title"]
+    det = button(d, "Details")
+    if det:
+        await box.cmd("UICLICK %d %d" % det)
+        await asyncio.sleep(2.0)
+        t2 = await read_dialogs(box)
+        if t2:
+            save(out, "fault_wintext_2.txt", t2)
+            fd2 = fault_dialogs(parse_wintext(t2))
+            if fd2:
+                d = fd2[0]
+        await shot("fault_2.png")
+    details = max((c["text"] for c in d["controls"] if c["cls"].lower() == "edit"), key=len, default="")
+    rec["details"] = details[:1200]
+    rec["summary"] = fault_summary(details)
+    cl = button(d, "Close")
+    if not cl:
+        rec["what"] = "no Close button found - left alone"
+        return rec
+    await box.cmd("UICLICK %d %d" % cl)
+    rec["closed_with"] = "its Close button"
+    for _ in range(10):
+        await asyncio.sleep(3)
+        if not await box.running(IMAGE):
+            rec["hl_exited"] = True
+            break
+    return rec
+
+
 async def glreset(box):
     """hand the monitor back to the 2D card after a KILLED Glide game (scripts/fleet/win9x/glreset9x.c)"""
     if not await box.exists(GLRESET):
@@ -558,7 +802,7 @@ async def quit_game(box, res, ignore=(), demo_done=True):
             break
         for k in before:
             await box.cmd(k)
-            await asyncio.sleep(1.0)
+            await asyncio.sleep(2.5)    # the console's slide; a letter typed sooner was lost ('quit' -> 'uit')
         await type_line(box, "quit")
         for _ in range(10):
             await asyncio.sleep(3)
@@ -571,6 +815,8 @@ async def quit_game(box, res, ignore=(), demo_done=True):
     if d:
         res["dialogs_at_quit"] = d
         return "not quit; a dialog is up - left alone (never PROCKILL a faulted Win9x process)"
+    if res.get("dialog_during"):
+        res["dialog_during_gone_by_quit"] = True     # the one seen while polling closed by itself
     await box.kill(IMAGE)
     await asyncio.sleep(3)
     res["killed"] = True
@@ -605,6 +851,10 @@ async def main(argv=None):
     ap.add_argument("--hl-demo", required=True, help="the demo file on this host")
     ap.add_argument("--demo-md5", default="", help="refuse a --hl-demo whose md5 is not this")
     ap.add_argument("--demo-name", default="v2hl1")
+    ap.add_argument("--demo-viewport", default="mode", choices=("mode", "keep"),
+                    help="mode (default): rewrite the demo's recorded viewport to the run's mode before "
+                         "staging it; keep: play it as recorded (v2hl1: 400x300, a corner of the screen "
+                         "under hw.dll)")
     ap.add_argument("--shots-at", default="", help="snapshot at these demo frames (sets host_framerate)")
     ap.add_argument("--host-framerate", default="0.04")
     ap.add_argument("--fx-shots", default="", help="FX_V2_SHOT_SWAPS for our Glide or g2shot (swap numbers)")
@@ -651,6 +901,11 @@ async def main(argv=None):
         raise SystemExit("%s is not a Half-Life demo (no HLDEMO magic)" % a.hl_demo)
     if a.demo_md5 and md5(demo) != a.demo_md5:
         raise SystemExit("%s is md5 %s, not the pinned %s" % (a.hl_demo, md5(demo), a.demo_md5))
+    demo_src = demo
+    vp_recorded = demo_viewports(demo)
+    vp_rewritten = 0
+    if a.demo_viewport == "mode":
+        demo, vp_rewritten = demo_with_viewport(demo, w, h)
 
     # the game-local files: (name, bytes or None for SYSTEM's, source)
     stage = []
@@ -693,7 +948,10 @@ async def main(argv=None):
            "when": stamp, "game": "hl", "game_dir": gd, "renderer": a.renderer, "mode": "%dx%dx%d" % (w, h, bpp),
            "nosound": a.nosound, "windowed": a.windowed, "game_line": game_line(args),
            "game_line_chars": len(game_line(args)), "env": dict(env), "cvars": dict(a.cvar),
-           "demo": {"name": a.demo_name, "source": a.hl_demo, "md5": md5(demo), "size": len(demo)},
+           "demo": {"name": a.demo_name, "source": a.hl_demo, "source_md5": md5(demo_src), "md5": md5(demo),
+                    "size": len(demo), "viewport_recorded": {"%d,%d,%d,%d" % k: v for k, v in vp_recorded.items()},
+                    "viewport_played": ("as recorded" if a.demo_viewport == "keep" else "0,0,%d,%d" % (w, h)),
+                    "viewport_frames_rewritten": vp_rewritten},
            "shots_wanted": shots, "host_framerate": a.host_framerate if shots else None,
            "fx_shots": fx_shots, "quiet_for": a.quiet_for, "poll": a.poll,
            "glide": {n: ("stock (SYSTEM)" if b is None else "%s md5 %s" % (os.path.basename(s), md5(b)))
@@ -710,6 +968,7 @@ async def main(argv=None):
     reg_before = None
     cfg_saved = None        # valve\config.cfg's bytes before
     cfg_existed = None      # unknown until checked: an early failure must not delete config.cfg
+    pre_logs = {}           # a qconsole.log / fps.txt that was there before the run -> its bytes
     chat = False
     launched = False
     staged_any = False
@@ -794,6 +1053,14 @@ async def main(argv=None):
             res["minigl"] = {"name": gldrv, "md5": md5(mg) if mg else None, "size": len(mg) if mg else None}
         await box.cmd("MKDIR " + WORK)
         for p in (mod + "\\qconsole.log", gd + "\\qconsole.log", gd + "\\fps.txt"):
+            if await box.exists(p):
+                # not this run's: kept, and put back after it (the library ships none of them)
+                b = await box.read(p)
+                if b is None:
+                    raise RuntimeError("%s exists but could not be read - not touching it" % p)
+                pre_logs[p] = b
+                save(out, pre_name(p, gd, mod), b)
+                res.setdefault("preexisting", {})[p] = {"md5": md5(b), "size": len(b)}
             await box.cmd("DELETE " + p)
             if await box.exists(p):
                 raise RuntimeError("%s could not be deleted - it would stand as this run's" % p)
@@ -840,6 +1107,7 @@ async def main(argv=None):
         res["screens"] = shots_taken
 
         text, misses, seen_at, unchanged, last = "", [], None, 0, None
+        launcher_seen = set()
         while time.time() - t0 < a.timeout:
             d = await box.read(mod + "\\qconsole.log") or await box.read(gd + "\\qconsole.log")
             now = time.time() - t0
@@ -860,10 +1128,19 @@ async def main(argv=None):
                     break
                 wl = await box.winlist()
                 dl = dialogs(wl, res.get("dialogs_before") or ()) if wl else []
+                dl = [x for x in dl if x["hwnd"] not in launcher_seen]
                 if dl:
-                    res["dialogs_during"] = dl
-                    res["error"] = "a dialog came up during the run: %r" % [x["title"] for x in dl]
-                    break
+                    res.setdefault("dialogs_during", []).extend(dl)
+                    cap = await dialog_capture(box, out, "dialog_during_%d" % len(res["dialogs_during"]))
+                    res.setdefault("dialog_during", []).append(cap)
+                    if cap.get("only_launcher_menu"):
+                        # hl.exe's own menu showing while the engine loads: noted, not an error
+                        launcher_seen.update(x["hwnd"] for x in dl)
+                        res["launcher_menu_seen_s"] = round(now, 1)
+                    else:
+                        res["error"] = "a dialog came up during the run: %r" % [
+                            (x.get("title"), x.get("text")) for x in (cap.get("dialogs") or dl)]
+                        break
             await asyncio.sleep(a.poll)
         save(out, "qconsole.log", text)
         info = parse_log(text)
@@ -885,6 +1162,12 @@ async def main(argv=None):
             res["post_typed"] = await type_line(box, "exec " + POST_NAME)
             await asyncio.sleep(4)
         res["quit"] = await quit_game(box, res, res.get("dialogs_before") or (), demo_done="fps" in res)
+        if res["quit"].startswith("not quit; a dialog is up"):
+            res["fault"] = await fault_close(box, out)
+            if res["fault"].get("hl_exited"):
+                sm = res["fault"].get("summary") or {}
+                res["quit"] = "FAULTED at quit: %s in %s at %s - closed with its Close button" % (
+                    sm.get("kind", "?"), sm.get("module", "?"), sm.get("address", "?"))
         res["wall_s"] = round(time.time() - t0, 1)
         d = await box.read(mod + "\\qconsole.log")
         if d:
@@ -906,7 +1189,8 @@ async def main(argv=None):
                 bmp_to_png(bmp, os.path.join(out, "dialog_after.png"))
             except Exception as e:  # noqa: BLE001
                 res["dialog_screenshot_error"] = str(e)[:200]
-        if res.get("killed") and a.renderer == "gl":
+        if (res.get("killed") or (res.get("fault") or {}).get("hl_exited")) and a.renderer == "gl":
+            # a Glide game that did not shut down may leave the Voodoo 2's passthrough switched in
             res["glreset"] = await glreset(box)
 
         # the evidence: trace, snapshots, our Glide's frames
@@ -969,14 +1253,16 @@ async def main(argv=None):
                 res["restore_error"] = "hl.exe still running - the tree and registry were left as they are"
             else:
                 await restore(box, a, res, out, gd, mod, stage, saved, staged_any, reg_before,
-                              cfg_saved, cfg_existed, trace, shots)
+                              cfg_saved, cfg_existed, trace, shots, pre_logs=pre_logs)
             dfx = gd + "\\DESKFIX9.EXE"
             if launched and await box.exists(dfx):
                 await box.cmd("LAUNCH " + dfx)
             if a.shell == SHELL_9X:
                 try:
                     import win9xclose
-                    leftw = await win9xclose.close_dos_boxes(c, log=lambda *x: None)
+                    # what it closes is recorded: it answers a dialog with its default button
+                    leftw = await win9xclose.close_dos_boxes(
+                        c, log=lambda *x: res.setdefault("win9xclose_log", []).append(" ".join(map(str, x))))
                     if leftw:
                         res["dos_boxes_left"] = leftw
                 except Exception as e:  # noqa: BLE001
@@ -990,8 +1276,7 @@ async def main(argv=None):
         finally:
             if c is not None:
                 await close(c)
-            ed = (res.get("registry_after_run") or {}).get("EngineDLL") or {}
-            res["engine_dll"] = ed.get("data")
+            res.update(engine_from_registry(res.get("registry_after_run") or {}))
             if launched:
                 res["unverified"] = run_checks(res, a.renderer, any(n == "glide2x.dll" and b is not None
                                                                      for n, b, _ in stage),
@@ -1006,6 +1291,12 @@ async def main(argv=None):
         print(line)
     print("results:", out)
     return 0
+
+
+def pre_name(path, gd, mod):
+    """the evidence name for a log that was in the tree before a run"""
+    name = path.rsplit("\\", 1)[-1]
+    return name + ".preexisting" if path.lower().startswith(mod.lower() + "\\") else "root_" + name + ".preexisting"
 
 
 def reg_before_from_results(saved, now, key=None):
@@ -1066,9 +1357,15 @@ async def restore_only(a):
                 snaps += [folder + "\\" + n for n in new_shots(res[key], lst)]
         rec["snapshots_deleted"] = snaps
         res2 = {"snapshots": snaps}
+        pre_logs = {}
+        for p, v in (res.get("preexisting") or {}).items():
+            b = open(os.path.join(out, pre_name(p, gd, mod)), "rb").read()
+            if md5(b) != v.get("md5"):
+                raise SystemExit("%s does not match the md5 results.json recorded" % pre_name(p, gd, mod))
+            pre_logs[p] = b
         ns = argparse.Namespace(demo_name=(res.get("demo") or {}).get("name", "v2hl1"))
         await restore(box, ns, res2, out, gd, mod, stage, saved, bool(stage), reg_before,
-                      cfg_saved, cfg_existed, None, None)
+                      cfg_saved, cfg_existed, None, None, pre_logs=pre_logs)
         rec.update({k: v for k, v in res2.items() if k != "snapshots"})
         if a.glreset:
             rec["glreset"] = await glreset(box)
@@ -1087,7 +1384,7 @@ async def restore_only(a):
 
 
 async def restore(box, a, res, out, gd, mod, stage, saved, staged_any, reg_before, cfg_saved, cfg_existed,
-                  trace, shots):
+                  trace, shots, pre_logs=None):
     """put everything back and check each piece; any failure is a restore_error (stops a batch)"""
     errs = []
     # 1. game-local DLLs
@@ -1109,6 +1406,12 @@ async def restore(box, a, res, out, gd, mod, stage, saved, staged_any, reg_befor
         await box.cmd("DELETE " + p)
         if await box.exists(p):
             errs.append("%s is still there" % p)
+        elif p in (pre_logs or {}):
+            try:
+                await box.put(p, pre_logs[p])               # read back by put()
+                res.setdefault("preexisting_restored", []).append(p)
+            except Exception as e:  # noqa: BLE001
+                errs.append("the earlier %s was NOT put back: %s" % (p, str(e)[:100]))
     for path in res.get("snapshots") or []:
         await box.cmd("DELETE " + path)
         if await box.exists(path):
@@ -1138,6 +1441,7 @@ async def restore(box, a, res, out, gd, mod, stage, saved, staged_any, reg_befor
         for name, t, d in writes:
             await box.ok(regwrite_cmd(name, t, d))
         back = await box.regread("HKCU", SETTINGS) or {}
+        res["registry_after"] = redacted(back)
         still, cannot2, _ = reg_restore_plan(reg_before, back)
         if still or cannot or cannot2:
             errs.append("registry values NOT put back: %s" % ([n for n, _, _ in still] + cannot + cannot2))

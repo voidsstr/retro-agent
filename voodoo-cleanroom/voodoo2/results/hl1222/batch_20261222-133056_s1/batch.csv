@@ -1,0 +1,4 @@
+n,cell,timed,tainted,fps,frames,seconds,gl_renderer,minigl_md5,engine_dll,quiet_for,seen_s,polls_during_demo,quit,dir
+1,Sa,False,False,18.068,1102,60.993,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,0.0,81.1,8,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-133056_s1/20261222-133056_Sa
+2,Sb,False,False,17.88,1102,61.633,3Dfx Interactive Voodoo^2(tm),4cfb7da7421ae4f7b919a1b9d30b5128,hw.dll,0.0,80.3,8,console quit,batch_20261222-133056_s1/20261222-133408_Sb
+3,Se,False,False,8.657,1102,127.298,,,sw.dll,0.0,145.2,16,console quit,batch_20261222-133056_s1/20261222-133637_Se

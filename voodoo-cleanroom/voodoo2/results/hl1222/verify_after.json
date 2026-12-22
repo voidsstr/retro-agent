@@ -1,0 +1,83 @@
+{
+ "host": "192.168.1.243",
+ "game_dir": "E:\\GAMES\\HalfLife1",
+ "files": {
+  "hl.exe": {
+   "library": "77cce9925d2a039ae38b679b1225e944",
+   "tree": "77cce9925d2a039ae38b679b1225e944",
+   "ok": true
+  },
+  "hw.dll": {
+   "library": "374a87fd6175a6a9541656bc959bc822",
+   "tree": "374a87fd6175a6a9541656bc959bc822",
+   "ok": true
+  },
+  "sw.dll": {
+   "library": "8dca902ec1e31441adf5fde45c90b378",
+   "tree": "8dca902ec1e31441adf5fde45c90b378",
+   "ok": true
+  },
+  "3dfxgl.dll": {
+   "library": "d3d7c67f2004431488d03b801804c601",
+   "tree": "d3d7c67f2004431488d03b801804c601",
+   "ok": true
+  },
+  "gldrv\\3dfxgl.dll": {
+   "library": "d3d7c67f2004431488d03b801804c601",
+   "tree": "d3d7c67f2004431488d03b801804c601",
+   "ok": true
+  },
+  "gldrv\\drvmap.txt": {
+   "library": "caf09fc53b15b1618267111a3001a47b",
+   "tree": "caf09fc53b15b1618267111a3001a47b",
+   "ok": true
+  },
+  "valve\\config.cfg": {
+   "library": "39574ac6f7dd49782bd3f80ac26d296e",
+   "tree": "39574ac6f7dd49782bd3f80ac26d296e",
+   "ok": true
+  },
+  "valve\\autoexec.cfg": {
+   "library": "b2f1b07102dcaae433fd5812b6fbc184",
+   "tree": "b2f1b07102dcaae433fd5812b6fbc184",
+   "ok": true
+  },
+  "HLV9X.REG": {
+   "library": "0d53de64913f22f5d77750da1a4bc5c9",
+   "tree": "0d53de64913f22f5d77750da1a4bc5c9",
+   "ok": true
+  },
+  "Play Half-Life - Voodoo.bat": {
+   "library": "51de646736bffb491107a06b03c97382",
+   "tree": "51de646736bffb491107a06b03c97382",
+   "ok": true
+  },
+  "DESKFIX9.EXE": {
+   "library": "7b71bd5bc0a322072d214778243d9059",
+   "tree": "7b71bd5bc0a322072d214778243d9059",
+   "ok": true
+  },
+  "install.reg": {
+   "library": "b3902cd0b9c0aa23a07d2c7c08e2d175",
+   "tree": "b3902cd0b9c0aa23a07d2c7c08e2d175",
+   "ok": true
+  },
+  "E:\\GAMES\\HalfLife1 (not in the library)": [],
+  "E:\\GAMES\\HalfLife1\\valve (not in the library)": [
+   "qconsole.log"
+  ],
+  "valve\\qconsole.log (there before the runs)": {
+   "md5": "9e29359aa3381b535781d1076e50a506",
+   "expected": "9e29359aa3381b535781d1076e50a506",
+   "ok": true
+  }
+ },
+ "problems": [],
+ "system_glide2x": {
+  "md5": "33688d39d219b8531397665d5d57e455",
+  "kit_md5": "33688d39d219b8531397665d5d57e455",
+  "is_kit": true
+ },
+ "hl_running": false,
+ "ok": true
+}

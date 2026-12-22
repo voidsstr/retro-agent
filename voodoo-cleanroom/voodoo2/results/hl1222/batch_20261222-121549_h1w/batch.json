@@ -1,0 +1,39 @@
+{
+  "tag": "h1w",
+  "when": "20261222-121549",
+  "host": "192.168.1.243",
+  "cells": "Wa.ro",
+  "mstar": "b",
+  "winner": "b",
+  "demo_md5": "70d6dba4cc23b838dd9a6311016fb45e",
+  "rows": [
+    {
+      "n": 1,
+      "cell": "Wa_ro",
+      "timed": false,
+      "dir": "batch_20261222-121549_h1w/20261222-121549_Wa_ro",
+      "tainted": false,
+      "fps": 23.237,
+      "frames": 1102,
+      "seconds": 47.425,
+      "renderer": "gl",
+      "gl_renderer": "3Dfx Interactive Voodoo^2(tm)",
+      "minigl_md5": "d3d7c67f2004431488d03b801804c601",
+      "engine_dll": null,
+      "quiet_for": 0.0,
+      "seen_s": 64.1,
+      "polls_during_demo": 6,
+      "quit": "console quit",
+      "wall_s": 79,
+      "unverified": [
+        "!!! EngineDLL could not be read after the run - which engine ran is unknown",
+        "!!! 6 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)"
+      ]
+    }
+  ],
+  "retro_chat_stopped": false,
+  "stopped": null,
+  "quiet": {
+    "a@640x480": 74
+  }
+}

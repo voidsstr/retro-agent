@@ -1,0 +1,20 @@
+DIALOG hwnd=00000B08 "Hl" rect=198,224,602,348 fg=1
+  [Button] id=1  rect=513,257,588,280 text="&Close"
+  [Button] id=4  rect=513,313,588,336 text="&Details>>"
+  [Edit] id=8  rect=212,348,589,481 text="HL caused an invalid page fault in
+module KERNEL32.DLL at 0167:bff9dfff.
+Registers:
+EAX=0085fe38 CS=0167 EIP=bff9dfff EFLGS=00000212
+EBX=8162db9c SS=016f ESP=0085fc88 EBP=0085fe38
+ECX=0000016f DS=016f ESI=00000305 FS=11d7
+EDX=0085fe28 ES=016f EDI=00000d17 GS=0000
+Bytes at CS:EIP:
+cc a1 e0 9c fc bf 8b 00 66 64 f7 05 1c 00 00 00 
+Stack dump:
+bfdf0000 8162dbe0 81630d4c 8162e49c 000016f9 c1516440 bff940a8 0085fce4 000000e8 81634434 00000024 bff7a3a0 81609000 81634458 000000e8 00000000 "
+  [Static] id=9  rect=212,257,244,289 text=""
+  [Static] id=3  rect=254,257,485,333 text="This program has performed an illegal operation and will be shut down.
+
+If the problem persists, contact the program vendor."
+  [Static] id=7  rect=201,493,201,493 text=""
+--end--

@@ -1,0 +1,14 @@
+n,cell,timed,tainted,fps,frames,seconds,gl_renderer,minigl_md5,engine_dll,quiet_for,seen_s,polls_during_demo,quit,dir
+1,a_ro,True,False,25.218,1102,43.698,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,74.0,74.1,0,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-123152_h1/20261222-123152_a_ro
+2,b_ro,True,False,25.475,1102,43.259,3Dfx Interactive Voodoo^2(tm),4cfb7da7421ae4f7b919a1b9d30b5128,hw.dll,65.0,65.1,0,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-123152_h1/20261222-123413_b_ro
+3,e_ro,True,False,10.005,1102,110.146,,,sw.dll,138.0,138.1,0,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-123152_h1/20261222-123625_e_ro
+4,e_ro,True,False,9.991,1102,110.304,,,sw.dll,138.0,138.1,0,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-123152_h1/20261222-123947_e_ro
+5,b_ro,True,False,25.145,1102,43.827,3Dfx Interactive Voodoo^2(tm),4cfb7da7421ae4f7b919a1b9d30b5128,hw.dll,65.0,65.1,0,console quit,batch_20261222-123152_h1/20261222-124308_b_ro
+6,a_ro,True,False,25.476,1102,43.257,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,74.0,74.1,0,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-123152_h1/20261222-124438_a_ro
+7,a_ap,True,False,19.749,1102,55.802,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,103.6,104.1,0,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-123152_h1/20261222-124659_a_ap
+8,b_ap,True,False,20.141,1102,54.715,3Dfx Interactive Voodoo^2(tm),4cfb7da7421ae4f7b919a1b9d30b5128,hw.dll,91.0,91.1,0,console quit,batch_20261222-123152_h1/20261222-124950_b_ap
+9,e_ap,True,False,8.49,1102,129.796,,,sw.dll,193.2,193.1,0,console quit,batch_20261222-123152_h1/20261222-125147_e_ap
+10,e_ap,True,False,8.608,1102,128.02,,,sw.dll,193.2,193.1,0,console quit,batch_20261222-123152_h1/20261222-125525_e_ap
+11,b_ap,True,False,19.405,1102,56.79,3Dfx Interactive Voodoo^2(tm),4cfb7da7421ae4f7b919a1b9d30b5128,hw.dll,91.0,91.1,0,FAULTED at quit: invalid page fault in KERNEL32.DLL at 0167:bff9dfff - closed with its Close button,batch_20261222-123152_h1/20261222-125902_b_ap
+12,a_ap,True,False,20.235,1102,54.46,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,103.6,104.1,0,console quit,batch_20261222-123152_h1/20261222-130141_a_ap
+13,dproof,False,False,,,,Cirrus Logic 5436 PCI,,hw.dll,0.0,,150,killed,batch_20261222-123152_h1/20261222-130350_dproof

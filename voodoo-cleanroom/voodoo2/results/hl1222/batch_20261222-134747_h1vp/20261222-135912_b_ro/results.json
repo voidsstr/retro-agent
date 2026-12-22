@@ -1,0 +1,681 @@
+{
+  "label": "b_ro",
+  "arm": "b",
+  "condition": "ro",
+  "host": "192.168.1.243",
+  "port": 9898,
+  "when": "20261222-135912",
+  "game": "hl",
+  "game_dir": "E:\\GAMES\\HalfLife1",
+  "renderer": "gl",
+  "mode": "640x480x16",
+  "nosound": true,
+  "windowed": false,
+  "game_line": "hl.exe -nosierra -full -gl -gldrv mgl148.dll -w 640 -h 480 -toconsole -nocdaudio -condebug -nosound +exec v2hl.cfg",
+  "game_line_chars": 114,
+  "env": {
+    "FX_GLIDE_SWAPINTERVAL": "0"
+  },
+  "cvars": {},
+  "demo": {
+    "name": "v2hl1",
+    "source": "/home/voidsstr/.retro-fleet/v2-evidence/hl1222/v2hl1.dem",
+    "source_md5": "70d6dba4cc23b838dd9a6311016fb45e",
+    "md5": "c8198a9508bba85ca0d782ce7eeeb0f3",
+    "size": 678355,
+    "viewport_recorded": {
+      "0,0,0,0": 5,
+      "0,0,400,300": 1098
+    },
+    "viewport_played": "0,0,640,480",
+    "viewport_frames_rewritten": 1098
+  },
+  "shots_wanted": [],
+  "host_framerate": null,
+  "fx_shots": [],
+  "quiet_for": 65.0,
+  "poll": 8,
+  "glide": {
+    "mgl148.dll": "mgl148.dll md5 4cfb7da7421ae4f7b919a1b9d30b5128"
+  },
+  "gl_driver": "mgl148",
+  "gl_dll": {
+    "name": "mgl148.dll",
+    "source": "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/voodoo2/out/minigl/mgl148.dll",
+    "md5": "4cfb7da7421ae4f7b919a1b9d30b5128"
+  },
+  "hwprofile": {
+    "profile_hash": "7ce4428f9d839a08",
+    "profile_version": 1,
+    "hostname": "N5R5L9",
+    "agent_version": "1.106.2",
+    "reported_at": "2026-12-22 13:59:32",
+    "cpu": {
+      "vendor": "GenuineIntel",
+      "brand": "",
+      "family": 5,
+      "model": 2,
+      "stepping": 12,
+      "mhz": 165,
+      "mhz_source": "tsc",
+      "count": 1,
+      "feature_bits": 1,
+      "features": [
+        "fpu"
+      ]
+    },
+    "ram_mb": 63,
+    "gpu": {
+      "name": "Cirrus Logic 5436 PCI",
+      "pci_ven": "0x1013",
+      "pci_dev": "0x00AC",
+      "hardware_id": "PCI\\VEN_1013&DEV_00AC&SUBSYS_00000000&REV_00\\BUS_00&DEV_0F&FUNC_00",
+      "vram_mb": 0,
+      "driver_version": "",
+      "driver_date": " 4-23-1999",
+      "feature_level": "none",
+      "feature_level_num": 0,
+      "source": "EnumDisplayDevices(active)"
+    },
+    "os": {
+      "product": "Windows 98",
+      "version": "4.10.2222",
+      "service_pack": " A ",
+      "level": "win9x",
+      "level_num": 1
+    },
+    "host_policy": {
+      "modern": false,
+      "managed": true,
+      "games_only": false
+    },
+    "directx": {
+      "version": "4.07.00.0700",
+      "major": 7
+    },
+    "capabilities": {
+      "disc_mount": false,
+      "disc_mount_evidence": "",
+      "glide": true,
+      "glide_evidence": "PCI\\VEN_121A&DEV_0002&SUBSYS_00000000&REV_02\\BUS_00&DEV_03&FUNC_00",
+      "bits": 2
+    },
+    "display": {
+      "width": 800,
+      "height": 600,
+      "bpp": 16,
+      "panel_w": 800,
+      "panel_h": 600,
+      "panel_source": "registry",
+      "edid_w": 0,
+      "edid_h": 0,
+      "panel_hz": 0,
+      "panel_digital": 0,
+      "panel_name": ""
+    },
+    "disk": [
+      {
+        "root": "C:\\",
+        "free_mb": 199,
+        "total_mb": 1220
+      },
+      {
+        "root": "D:\\",
+        "free_mb": 3693,
+        "total_mb": 4016
+      },
+      {
+        "root": "E:\\",
+        "free_mb": 56521,
+        "total_mb": 72277
+      }
+    ],
+    "video_cards": [
+      {
+        "instance": "0000",
+        "name": "Cirrus Logic 5436 PCI",
+        "pci_ven": "0x1013",
+        "pci_dev": "0x00AC",
+        "hardware_id": "PCI\\VEN_1013&DEV_00AC",
+        "driver_version": "",
+        "driver_date": " 4-23-1999",
+        "attached_to_desktop": true
+      }
+    ],
+    "accelerators": [
+      {
+        "device_key": "VEN_121A&DEV_0002&SUBSYS_00000000&REV_02",
+        "pci_ven": "0x121A",
+        "pci_dev": "0x0002",
+        "description": "Voodoo2 3D Accelerator",
+        "count": 1
+      }
+    ],
+    "network": {
+      "interfaces": [
+        {
+          "description": "ELNK3 Ethernet Adapter",
+          "mac": "00-A0-24-B9-E9-FB",
+          "ipv4": [
+            "192.168.1.243"
+          ]
+        }
+      ],
+      "source": "GetAdaptersInfo"
+    },
+    "ipx": {
+      "state": "active",
+      "mechanism": "win98se_template",
+      "winsock": true,
+      "installed": true,
+      "net": "00000000",
+      "node": "00a024b9e9fb",
+      "frame": "802.2"
+    }
+  },
+  "procs_before": [
+    "DDHELP.EXE",
+    "EXPLORER.EXE",
+    "KERNEL32.DLL",
+    "MMTASK.TSK",
+    "MPREXE.EXE",
+    "MSGSRV32.EXE",
+    "MSTASK.EXE",
+    "RETRO_AGENT.EXE",
+    "SYSTRAY.EXE",
+    "TASKMON.EXE",
+    "WINOA386.MOD"
+  ],
+  "dialogs_before": [],
+  "root_dlls_before": [],
+  "mod_files_before": 47,
+  "root_names_before": [
+    "3dfxgl.dll",
+    "Blue Shift.bat",
+    "DESKFIX9.EXE",
+    "Deathmatch Classic.bat",
+    "FLEETRES.BAT",
+    "FLEETRES.EXE",
+    "HL.dat",
+    "HLV9X.REG",
+    "HOW-TO-RUN.txt",
+    "Half-Life.bat",
+    "KNOWN-BROKEN-bshift-and-gearbox.txt",
+    "Mss32.dll",
+    "Mssv12.asi",
+    "Opposing Force.bat",
+    "Play Deathmatch Classic - Voodoo.bat",
+    "Play Half-Life - Voodoo.bat",
+    "Play Team Fortress Classic - Voodoo.bat",
+    "SERVERS-fleet.txt",
+    "Team Fortress Classic.bat",
+    "TeamFortressClassic.ico",
+    "WONAuth.dll",
+    "WONCrypt.dll",
+    "bshift",
+    "dmc",
+    "favsvrs.dat",
+    "gearbox",
+    "gldrv",
+    "hl.exe",
+    "hl_res.dll",
+    "hw.dll",
+    "install.reg",
+    "kver.kp",
+    "language.inf",
+    "launch.txt",
+    "logo.bmp",
+    "logos",
+    "readme.txt",
+    "requires.json",
+    "sierra.inf",
+    "sw.dll",
+    "tf15.ico",
+    "tf15icon.ico",
+    "tfc",
+    "transmit.dll",
+    "valve",
+    "valve.ico",
+    "version.txt",
+    "vgui.dll",
+    "voice_miles.dll",
+    "voice_tweak.exe"
+  ],
+  "mod_names_before": [
+    "1024_textscheme.txt",
+    "1152_textscheme.txt",
+    "1280_textscheme.txt",
+    "1600_textscheme.txt",
+    "320_textscheme.txt",
+    "400_textscheme.txt",
+    "512_textscheme.txt",
+    "640_textscheme.txt",
+    "800_textscheme.txt",
+    "autoexec.cfg",
+    "cached.wad",
+    "cl_dlls",
+    "config.cfg",
+    "decals.wad",
+    "delta.lst",
+    "dlls",
+    "download.txt",
+    "events",
+    "fonts.wad",
+    "gfx",
+    "gfx.wad",
+    "halflife.wad",
+    "hw",
+    "liblist.gam",
+    "liquids.wad",
+    "listenserver.cfg",
+    "mapcycle.txt",
+    "maps",
+    "media",
+    "models",
+    "overviews",
+    "pak0.pak",
+    "profile.lst",
+    "qconsole.log",
+    "resource",
+    "rooms.lst",
+    "scripts",
+    "server.cfg",
+    "settings.scr",
+    "spraypaint.wad",
+    "sprites",
+    "titles.txt",
+    "user.scr",
+    "valve.rc",
+    "voice_ban.dt",
+    "woncomm.lst",
+    "xeno.wad"
+  ],
+  "registry_before": {
+    "A3D Support": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "CPUMHZ": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "EngineD3DDevice": {
+      "type": "REG_SZ",
+      "data": "Default"
+    },
+    "EngineGLDriver": {
+      "type": "REG_SZ",
+      "data": "Default"
+    },
+    "EngineModeBPP": {
+      "type": "REG_DWORD",
+      "data": 32
+    },
+    "EngineModeCaptured": {
+      "type": "REG_DWORD",
+      "data": 1
+    },
+    "EngineModeH": {
+      "type": "REG_DWORD",
+      "data": 768
+    },
+    "EngineModeW": {
+      "type": "REG_DWORD",
+      "data": 1024
+    },
+    "EngineModeWindowed": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "EngineType": {
+      "type": "REG_DWORD",
+      "data": 1
+    },
+    "Key": {
+      "type": "REG_SZ",
+      "fp": "30d3e8e5461c3bf7",
+      "len": 13,
+      "redacted": true
+    },
+    "LauncherBPP": {
+      "type": "REG_DWORD",
+      "data": 16
+    },
+    "LauncherHeight": {
+      "type": "REG_DWORD",
+      "data": 480
+    },
+    "LauncherWidth": {
+      "type": "REG_DWORD",
+      "data": 640
+    },
+    "Net Sort Order": {
+      "type": "REG_SZ",
+      "data": "1;"
+    },
+    "ScreenBPP": {
+      "type": "REG_DWORD",
+      "data": 32
+    },
+    "ScreenHeight": {
+      "type": "REG_DWORD",
+      "data": 768
+    },
+    "ScreenWidth": {
+      "type": "REG_DWORD",
+      "data": 1024
+    },
+    "ScreenWindowed": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "User Token 2": {
+      "type": "REG_SZ",
+      "data": ""
+    },
+    "User Token 3": {
+      "type": "REG_SZ",
+      "data": ""
+    },
+    "Version": {
+      "type": "REG_DWORD",
+      "data": 1
+    }
+  },
+  "config_cfg_before": {
+    "md5": "39574ac6f7dd49782bd3f80ac26d296e",
+    "size": 1779
+  },
+  "config_cfg_is_library": true,
+  "minigl": {
+    "name": "mgl148.dll",
+    "md5": "4cfb7da7421ae4f7b919a1b9d30b5128",
+    "size": 141824
+  },
+  "preexisting": {
+    "E:\\GAMES\\HalfLife1\\valve\\qconsole.log": {
+      "md5": "9e29359aa3381b535781d1076e50a506",
+      "size": 735
+    }
+  },
+  "quiet_s": 65.1,
+  "screens": [],
+  "frames": 1102,
+  "seconds": 43.419,
+  "fps": 25.381,
+  "exe_version": "1.1.0.8",
+  "exe_build": "17:57:36 Sep 20 2001 (1792)",
+  "gl_vendor": "3Dfx Interactive Inc.",
+  "gl_renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "gl_version": "1.1",
+  "cvars_pre": {
+    "fps_max": "72.0",
+    "host_framerate": "0",
+    "gamma": "2.5",
+    "brightness": "0.0",
+    "texgamma": "2.0",
+    "lightgamma": "2.5",
+    "gl_ztrick": "1",
+    "gl_overbright": "1",
+    "gl_dither": "1",
+    "gl_spriteblend": "1",
+    "gl_polyoffset": "4",
+    "gl_max_size": "256",
+    "gl_round_down": "3",
+    "gl_picmip": "0",
+    "gl_keeptjunctions": "1",
+    "gl_lightholes": "1",
+    "gl_wateramp": "0.3",
+    "gl_palette_tex": "1",
+    "r_dynamic": "1"
+  },
+  "post_printed": true,
+  "cvars_seen": {
+    "fps_max": "72.0",
+    "host_framerate": "0",
+    "gamma": "2.500000",
+    "brightness": "1.000000",
+    "texgamma": "2.0",
+    "lightgamma": "2.5",
+    "gl_ztrick": "1",
+    "gl_overbright": "1",
+    "gl_dither": "1",
+    "gl_spriteblend": "1",
+    "gl_polyoffset": "4",
+    "gl_max_size": "256",
+    "gl_round_down": "3",
+    "gl_picmip": "0",
+    "gl_keeptjunctions": "1",
+    "gl_lightholes": "1",
+    "gl_wateramp": "0.000000",
+    "gl_palette_tex": "1",
+    "r_dynamic": "1"
+  },
+  "log_lines": 63,
+  "frames_line_seen_s": 65.1,
+  "polls_before_line": 0,
+  "poll_times": [],
+  "polls_during_demo": 0,
+  "post_typed": true,
+  "quit": "console quit",
+  "wall_s": 73.1,
+  "dialogs_after": [],
+  "snapshots": [],
+  "shots_by_frame": false,
+  "fx_shots_got": [],
+  "mod_new_files": [
+    "v2hl.cfg",
+    "v2hl1.dem",
+    "v2post.cfg"
+  ],
+  "mod_changed_files": [
+    "config.cfg",
+    "qconsole.log",
+    "voice_ban.dt"
+  ],
+  "game_local_after": {
+    "mgl148.dll": null
+  },
+  "preexisting_restored": [
+    "E:\\GAMES\\HalfLife1\\valve\\qconsole.log"
+  ],
+  "config_cfg_restored": true,
+  "registry_after_run": {
+    "A3D Support": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "CPUMHZ": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "EngineD3DDevice": {
+      "type": "REG_SZ",
+      "data": "Default"
+    },
+    "EngineGLDriver": {
+      "type": "REG_SZ",
+      "data": "Default"
+    },
+    "EngineModeBPP": {
+      "type": "REG_DWORD",
+      "data": 16
+    },
+    "EngineModeCaptured": {
+      "type": "REG_DWORD",
+      "data": 1
+    },
+    "EngineModeH": {
+      "type": "REG_DWORD",
+      "data": 480
+    },
+    "EngineModeW": {
+      "type": "REG_DWORD",
+      "data": 640
+    },
+    "EngineModeWindowed": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "EngineType": {
+      "type": "REG_DWORD",
+      "data": 2
+    },
+    "Key": {
+      "type": "REG_SZ",
+      "fp": "30d3e8e5461c3bf7",
+      "len": 13,
+      "redacted": true
+    },
+    "LauncherBPP": {
+      "type": "REG_DWORD",
+      "data": 16
+    },
+    "LauncherHeight": {
+      "type": "REG_DWORD",
+      "data": 480
+    },
+    "LauncherWidth": {
+      "type": "REG_DWORD",
+      "data": 640
+    },
+    "Net Sort Order": {
+      "type": "REG_SZ",
+      "data": "1;"
+    },
+    "ScreenBPP": {
+      "type": "REG_DWORD",
+      "data": 16
+    },
+    "ScreenHeight": {
+      "type": "REG_DWORD",
+      "data": 480
+    },
+    "ScreenWidth": {
+      "type": "REG_DWORD",
+      "data": 640
+    },
+    "ScreenWindowed": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "User Token 2": {
+      "type": "REG_SZ",
+      "data": ""
+    },
+    "User Token 3": {
+      "type": "REG_SZ",
+      "data": ""
+    },
+    "Version": {
+      "type": "REG_DWORD",
+      "data": 1
+    }
+  },
+  "registry_restored": [
+    "EngineModeBPP",
+    "EngineModeH",
+    "EngineModeW",
+    "EngineType",
+    "ScreenBPP",
+    "ScreenHeight",
+    "ScreenWidth"
+  ],
+  "registry_after": {
+    "A3D Support": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "CPUMHZ": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "EngineD3DDevice": {
+      "type": "REG_SZ",
+      "data": "Default"
+    },
+    "EngineGLDriver": {
+      "type": "REG_SZ",
+      "data": "Default"
+    },
+    "EngineModeBPP": {
+      "type": "REG_DWORD",
+      "data": 32
+    },
+    "EngineModeCaptured": {
+      "type": "REG_DWORD",
+      "data": 1
+    },
+    "EngineModeH": {
+      "type": "REG_DWORD",
+      "data": 768
+    },
+    "EngineModeW": {
+      "type": "REG_DWORD",
+      "data": 1024
+    },
+    "EngineModeWindowed": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "EngineType": {
+      "type": "REG_DWORD",
+      "data": 1
+    },
+    "Key": {
+      "type": "REG_SZ",
+      "fp": "30d3e8e5461c3bf7",
+      "len": 13,
+      "redacted": true
+    },
+    "LauncherBPP": {
+      "type": "REG_DWORD",
+      "data": 16
+    },
+    "LauncherHeight": {
+      "type": "REG_DWORD",
+      "data": 480
+    },
+    "LauncherWidth": {
+      "type": "REG_DWORD",
+      "data": 640
+    },
+    "Net Sort Order": {
+      "type": "REG_SZ",
+      "data": "1;"
+    },
+    "ScreenBPP": {
+      "type": "REG_DWORD",
+      "data": 32
+    },
+    "ScreenHeight": {
+      "type": "REG_DWORD",
+      "data": 768
+    },
+    "ScreenWidth": {
+      "type": "REG_DWORD",
+      "data": 1024
+    },
+    "ScreenWindowed": {
+      "type": "REG_DWORD",
+      "data": 0
+    },
+    "User Token 2": {
+      "type": "REG_SZ",
+      "data": ""
+    },
+    "User Token 3": {
+      "type": "REG_SZ",
+      "data": ""
+    },
+    "Version": {
+      "type": "REG_DWORD",
+      "data": 1
+    }
+  },
+  "root_dlls_after": [],
+  "engine_dll": "hw.dll",
+  "engine_type_after": 2,
+  "engine_dll_from": "EngineType=2",
+  "unverified": []
+}
