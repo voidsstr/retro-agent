@@ -1,0 +1,121 @@
+[21:47:49] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 57 timed cell(s), shots none
+[21:47:49]   the box is already held by deployhold.py (voidsstr) until 2026-12-22 02:47:49 (not this round's hold)
+[21:47:49] safe-reboot ...
+[21:50:04]   agent back; settling 150 s
+[21:52:34]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[21:53:30]   [1/57] rt16_warm      rtcw:allours    1024x768x16  93.2 fps
+[21:54:25]   [2/57] rt16_off1      rtcw:allours    1024x768x16  100.7 fps
+[21:55:13]   [3/57] rt16_on1       rtcw:allours    1024x768x16  100.3 fps
+[21:56:00]   [4/57] rt16_on2       rtcw:allours    1024x768x16  100.6 fps
+[21:56:46]   [5/57] rt16_off2      rtcw:allours    1024x768x16  101.4 fps
+[21:57:31]   [6/57] rt16_off3      rtcw:allours    1024x768x16  101.6 fps
+[21:58:17]   [7/57] rt16_on3       rtcw:allours    1024x768x16  102.1 fps
+[21:59:03]   [8/57] rt16_on4       rtcw:allours    1024x768x16  101.6 fps
+[21:59:49]   [9/57] rt16_off4      rtcw:allours    1024x768x16  98.8 fps
+[22:00:35]   [10/57] rt16_off5      rtcw:allours    1024x768x16  101.4 fps
+[22:01:21]   [11/57] rt16_on5       rtcw:allours    1024x768x16  103.4 fps
+[22:05:05]   [12/57] tse_warm       serioussam2:opengl-speed+ours 1024x768x32  51.3 fps
+[22:08:49]   [13/57] tse_off1       serioussam2:opengl-speed+ours 1024x768x32  51.3 fps
+[22:12:31]   [14/57] tse_on1        serioussam2:opengl-speed+ours 1024x768x32  51.3 fps
+[22:16:05]   [15/57] tse_on2        serioussam2:opengl-speed+ours 1024x768x32  51.2 fps
+[22:19:41]   [16/57] tse_off2       serioussam2:opengl-speed+ours 1024x768x32  51.4 fps
+[22:23:15]   [17/57] tse_off3       serioussam2:opengl-speed+ours 1024x768x32  51.4 fps
+[22:26:53]   [18/57] tse_on3        serioussam2:opengl-speed+ours 1024x768x32  51.3 fps
+[22:27:47]   [19/57] q3_16_warm     quake3:allours  1024x768x16  152.7 fps
+[22:28:22]   [20/57] q3_16_off1     quake3:allours  1024x768x16  154.4 fps
+[22:28:57]   [21/57] q3_16_on1      quake3:allours  1024x768x16  154.4 fps
+[22:29:32]   [22/57] q3_16_on2      quake3:allours  1024x768x16  154.2 fps
+[22:30:07]   [23/57] q3_16_off2     quake3:allours  1024x768x16  154.3 fps
+[22:30:42]   [24/57] q3_16_off3     quake3:allours  1024x768x16  154.2 fps
+[22:31:17]   [25/57] q3_16_on3      quake3:allours  1024x768x16  154.5 fps
+[22:31:52]   [26/57] q3_32_warm     quake3:allours  1024x768x32  121.6 fps
+[22:32:27]   [27/57] q3_32_off1     quake3:allours  1024x768x32  122.1 fps
+[22:33:02]   [28/57] q3_32_on1      quake3:allours  1024x768x32  122.2 fps
+[22:33:38]   [29/57] q3_32_on2      quake3:allours  1024x768x32  122.0 fps
+[22:34:13]   [30/57] q3_32_off2     quake3:allours  1024x768x32  122.0 fps
+[22:34:48]   [31/57] q3_32_off3     quake3:allours  1024x768x32  122.0 fps
+[22:35:23]   [32/57] q3_32_on3      quake3:allours  1024x768x32  122.0 fps
+[22:36:23]   [33/57] cs_warm        cs16:allours    1024x768x32  51.5 fps
+[22:37:11]   [34/57] cs_warm2       cs16:allours    1024x768x32  84.4 fps
+[22:37:53]   [35/57] cs_off1        cs16:allours    1024x768x32  105.5 fps
+[22:38:34]   [36/57] cs_on1         cs16:allours    1024x768x32  133.4 fps
+[22:39:16]   [37/57] cs_on2         cs16:allours    1024x768x32  133.7 fps
+[22:39:57]   [38/57] cs_off2        cs16:allours    1024x768x32  134.3 fps
+[22:40:39]   [39/57] cs_off3        cs16:allours    1024x768x32  133.8 fps
+[22:41:21]   [40/57] cs_on3         cs16:allours    1024x768x32  134.5 fps
+[22:41:52]   [41/57] q2_warm        quake2:allours  1024x768x32  169.8 fps
+[22:42:20]   [42/57] q2_off1        quake2:allours  1024x768x32  172.2 fps
+[22:42:55]   [43/57] q2_on1         quake2:allours  1024x768x32  172.8 fps
+[22:43:23]   [44/57] q2_on2         quake2:allours  1024x768x32  172.6 fps
+[22:43:52]   [45/57] q2_off2        quake2:allours  1024x768x32  172.6 fps
+[22:44:21]   [46/57] q2_off3        quake2:allours  1024x768x32  172.5 fps
+[22:44:49]   [47/57] q2_on3         quake2:allours  1024x768x32  172.3 fps
+[22:47:36]   [48/57] ut_warm        ut99:glide+ours 1024x768x16  65.7 fps
+[22:50:22]   [49/57] ut_off1        ut99:glide+ours 1024x768x16  65.4 fps
+[22:53:09]   [50/57] ut_on1         ut99:glide+ours 1024x768x16  65.3 fps
+[22:55:56]   [51/57] ut_on2         ut99:glide+ours 1024x768x16  65.0 fps
+[22:58:43]   [52/57] ut_off2        ut99:glide+ours 1024x768x16  65.2 fps
+[23:03:21]   [53/57] d3_warm        doom3:allours   640x480x32  12.2 fps
+[23:07:57]   [54/57] d3_off1        doom3:allours   640x480x32  12.2 fps
+[23:12:33]   [55/57] d3_on1         doom3:allours   640x480x32  12.2 fps
+[23:17:27]   [56/57] d3_on2         doom3:allours   640x480x32  12.2 fps
+[23:22:14]   [57/57] d3_off2        doom3:allours   640x480x32  12.2 fps
+[23:22:17]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1430110 bytes
+[23:22:17] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094j_copyplan/round/round.json
+[23:22:17]   rt16_warm      1024x768x16  93.2
+[23:22:17]   rt16_off1      1024x768x16  100.7
+[23:22:17]   rt16_on1       1024x768x16  100.3
+[23:22:17]   rt16_on2       1024x768x16  100.6
+[23:22:17]   rt16_off2      1024x768x16  101.4
+[23:22:17]   rt16_off3      1024x768x16  101.6
+[23:22:17]   rt16_on3       1024x768x16  102.1
+[23:22:17]   rt16_on4       1024x768x16  101.6
+[23:22:17]   rt16_off4      1024x768x16  98.8
+[23:22:17]   rt16_off5      1024x768x16  101.4
+[23:22:17]   rt16_on5       1024x768x16  103.4
+[23:22:17]   tse_warm       1024x768x32  51.3
+[23:22:17]   tse_off1       1024x768x32  51.3
+[23:22:17]   tse_on1        1024x768x32  51.3
+[23:22:17]   tse_on2        1024x768x32  51.2
+[23:22:17]   tse_off2       1024x768x32  51.4
+[23:22:17]   tse_off3       1024x768x32  51.4
+[23:22:17]   tse_on3        1024x768x32  51.3
+[23:22:17]   q3_16_warm     1024x768x16  152.7
+[23:22:17]   q3_16_off1     1024x768x16  154.4
+[23:22:17]   q3_16_on1      1024x768x16  154.4
+[23:22:17]   q3_16_on2      1024x768x16  154.2
+[23:22:17]   q3_16_off2     1024x768x16  154.3
+[23:22:17]   q3_16_off3     1024x768x16  154.2
+[23:22:17]   q3_16_on3      1024x768x16  154.5
+[23:22:17]   q3_32_warm     1024x768x32  121.6
+[23:22:17]   q3_32_off1     1024x768x32  122.1
+[23:22:17]   q3_32_on1      1024x768x32  122.2
+[23:22:17]   q3_32_on2      1024x768x32  122.0
+[23:22:17]   q3_32_off2     1024x768x32  122.0
+[23:22:17]   q3_32_off3     1024x768x32  122.0
+[23:22:17]   q3_32_on3      1024x768x32  122.0
+[23:22:17]   cs_warm        1024x768x32  51.513
+[23:22:17]   cs_warm2       1024x768x32  84.383
+[23:22:17]   cs_off1        1024x768x32  105.512
+[23:22:17]   cs_on1         1024x768x32  133.357
+[23:22:17]   cs_on2         1024x768x32  133.724
+[23:22:17]   cs_off2        1024x768x32  134.321
+[23:22:17]   cs_off3        1024x768x32  133.785
+[23:22:17]   cs_on3         1024x768x32  134.542
+[23:22:17]   q2_warm        1024x768x32  169.8
+[23:22:17]   q2_off1        1024x768x32  172.2
+[23:22:17]   q2_on1         1024x768x32  172.8
+[23:22:17]   q2_on2         1024x768x32  172.6
+[23:22:17]   q2_off2        1024x768x32  172.6
+[23:22:17]   q2_off3        1024x768x32  172.5
+[23:22:17]   q2_on3         1024x768x32  172.3
+[23:22:17]   ut_warm        1024x768x16  65.7
+[23:22:17]   ut_off1        1024x768x16  65.37
+[23:22:17]   ut_on1         1024x768x16  65.3
+[23:22:17]   ut_on2         1024x768x16  64.98
+[23:22:17]   ut_off2        1024x768x16  65.2
+[23:22:17]   d3_warm        640x480x32  12.2
+[23:22:17]   d3_off1        640x480x32  12.2
+[23:22:17]   d3_on1         640x480x32  12.2
+[23:22:17]   d3_on2         640x480x32  12.2
+[23:22:17]   d3_off2        640x480x32  12.2

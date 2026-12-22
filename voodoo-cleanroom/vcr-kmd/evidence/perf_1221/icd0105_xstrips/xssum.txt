@@ -1,0 +1,114 @@
+== round_xs_d3: 5 cell(s)
+   not counted: d3_warm 11.9
+   d3      x unset (default)   11.9, 11.9                   median   11.90
+   d3      s RETROGL_STRIPS=2  11.9, 11.9                   median   11.90  +0.0 % vs x
+== round_xs_main: 23 cell(s)
+   not counted: q3_16_warm 154.2, q3_32_warm 121.6, q2_warm 170.3, q3_xlog 154.8
+   q3_16   x unset (default)   154.5, 154.1, 154.1          median  154.10  -1.5 % vs o
+   q3_16   o RETROGL_STRIPS=0  155.7, 156.5, 156.6          median  156.50
+   q3_16   s RETROGL_STRIPS=2  157.6, 158.2, 158.0          median  158.00  +1.0 % vs o
+   q3_32   x unset (default)   122.8, 122.8                 median  122.80  +0.4 % vs o
+   q3_32   o RETROGL_STRIPS=0  122.2, 122.3                 median  122.25
+   q3_32   s RETROGL_STRIPS=2  120.9, 120.9                 median  120.90  -1.1 % vs o
+   q2      x unset (default)   173.2, 172.8                 median  173.00  -0.0 % vs o
+   q2      o RETROGL_STRIPS=0  173.0, 173.1                 median  173.05
+== round_xs_rt: 21 cell(s)
+   not counted: rt16_warm 98.2, rt640_warm 106.3, rt_xlog 103.1
+   rt16    x unset (default)   95.6, 103.2, 103.2           median  103.20  +0.3 % vs o
+   rt16    o RETROGL_STRIPS=0  98.8, 103.6, 102.9           median  102.90
+   rt16    s RETROGL_STRIPS=2  104.3, 107.6, 107.8          median  107.60  +4.6 % vs o
+   rt640   x unset (default)   106.1, 106.7, 106.6          median  106.60  -1.5 % vs o
+   rt640   o RETROGL_STRIPS=0  108.5, 108.2, 108.1          median  108.20
+   rt640   s RETROGL_STRIPS=2  111.5, 110.2, 113.0          median  111.50  +3.0 % vs o
+== round_xs_tse: 7 cell(s)
+   not counted: tse_warm 48.6
+   tse     x unset (default)   48.7, 49.8                   median   49.25  -1.2 % vs o
+   tse     o RETROGL_STRIPS=0  49.3, 50.4                   median   49.85
+   tse     s RETROGL_STRIPS=2  49.3, 49.5                   median   49.40  -0.9 % vs o
+== icdlog_main.log: the round's last cell (x)
+   quake3.exe pid 372: exact, exited (FreeLibrary)
+      totals (the whole process): 4019476 listed triangles; 968583 (24.1 %) in 461156 fan(s) (2.10 a fan), 0 in 0 strip(s), 403614 list call(s); fans cut at a tie 55304, at an area 210723, at a culled triangle 426612; vertices not sent 1014854 of 12058428 (8.4 %; Glide culls part of a list before the FIFO, so the list path sends fewer than that)
+      last frame (swap 1294): 3382 listed triangles, 684 in 317 fan(s), 0 in 0 strip(s)
+== icdlog_rt.log: the round's last cell (x)
+   WolfMP.exe pid 1156: exact, exited (process exit)
+      totals (the whole process): 3843020 listed triangles; 411600 (10.7 %) in 202020 fan(s) (2.04 a fan), 0 in 0 strip(s), 230257 list call(s); fans cut at a tie 18060, at an area 324240, at a culled triangle 61740; vertices not sent 419160 of 11529060 (3.6 %; Glide culls part of a list before the FIFO, so the list path sends fewer than that)
+      last frame (swap 496): 9148 listed triangles, 980 in 481 fan(s), 0 in 0 strip(s)
+== icdlog_d3.log: the round's last cell (s: RETROGL_STRIPS=2 - DOOM 3 must still get the list path)
+   DOOM3.exe pid 620: off, exited (process exit)
+== icdlog_tse.log: one process per cell, in cell order
+   SeriousSam.exe pid 2016: exact, exited (process exit)
+      totals (the whole process): 60945930 listed triangles; 4706873 (7.7 %) in 2336341 fan(s) (2.01 a fan), 0 in 0 strip(s), 4421525 list call(s); fans cut at a tie 499816, at an area 3427224, at a culled triangle 3142133; vertices not sent 4741064 of 182837790 (2.6 %; Glide culls part of a list before the FIFO, so the list path sends fewer than that)
+      last frame (swap 8299): 7642 listed triangles, 1141 in 568 fan(s), 0 in 0 strip(s)
+   SeriousSam.exe pid 1648: exact, exited (process exit)
+      totals (the whole process): 61040414 listed triangles; 4714336 (7.7 %) in 2340083 fan(s) (2.01 a fan), 0 in 0 strip(s), 4429368 list call(s); fans cut at a tie 500737, at an area 3432865, at a culled triangle 3147742; vertices not sent 4748506 of 183121242 (2.6 %; Glide culls part of a list before the FIFO, so the list path sends fewer than that)
+      last frame (swap 8290): 7642 listed triangles, 1141 in 568 fan(s), 0 in 0 strip(s)
+   SeriousSam.exe pid 2028: off, TERMINATED (no PROCESS_DETACH)
+   SeriousSam.exe pid 1036: 0.1.102, exited (process exit)
+      totals (the whole process): 61996963 listed triangles; 0 (0.0 %) in 0 fan(s) (0.00 a fan), 52770230 in 19410479 strip(s), 4061779 list call(s); fans cut at a tie 0, at an area 0, at a culled triangle 0; vertices not sent 66719502 of 185990889 (35.9 %; Glide culls part of a list before the FIFO, so the list path sends fewer than that)
+      last frame (swap 8415): 7642 listed triangles, 0 in 0 fan(s), 7285 in 2585 strip(s)
+   SeriousSam.exe pid 1416: off, exited (process exit)
+   SeriousSam.exe pid 1152: 0.1.102, exited (process exit)
+      totals (the whole process): 62319897 listed triangles; 0 (0.0 %) in 0 fan(s) (0.00 a fan), 53039712 in 19514551 strip(s), 4083471 list call(s); fans cut at a tie 0, at an area 0, at a culled triangle 0; vertices not sent 67050322 of 186959691 (35.9 %; Glide culls part of a list before the FIFO, so the list path sends fewer than that)
+      last frame (swap 8430): 7642 listed triangles, 0 in 0 fan(s), 7285 in 2585 strip(s)
+   SeriousSam.exe pid 1984: exact, exited (process exit)
+      totals (the whole process): 62544174 listed triangles; 4822100 (7.7 %) in 2393541 fan(s) (2.01 a fan), 0 in 0 strip(s), 4536363 list call(s); fans cut at a tie 512713, at an area 3520134, at a culled triangle 3217392; vertices not sent 4857118 of 187632522 (2.6 %; Glide culls part of a list before the FIFO, so the list path sends fewer than that)
+      last frame (swap 8478): 7642 listed triangles, 1141 in 568 fan(s), 0 in 0 strip(s)
+   note: tse_o1: terminated (no PROCESS_DETACH); nothing at its exit is needed
+   note: 3 exact process(es) counted fans
+== shot q3x32: icdlog_shot_q3x32.log, shots/q3x32/run.json
+   quake3.exe pid 460: exact, exited (FreeLibrary)
+      totals (the whole process): 7676445 listed triangles; 1791217 (23.3 %) in 871323 fan(s) (2.06 a fan), 0 in 0 strip(s), 772781 list call(s); fans cut at a tie 85031, at an area 228489, at a culled triangle 1086579; vertices not sent 1839788 of 23029335 (8.0 %; Glide culls part of a list before the FIFO, so the list path sends fewer than that)
+      last frame (swap 3201): 2412 listed triangles, 563 in 274 fan(s), 0 in 0 strip(s)
+   note: closed by itself
+== shot q3o32: icdlog_shot_q3o32.log, shots/q3o32/run.json
+   quake3.exe pid 1880: off, exited (FreeLibrary)
+   note: closed by itself
+== shot q3s32: icdlog_shot_q3s32.log, shots/q3s32/run.json
+   quake3.exe pid 1432: 0.1.102, exited (FreeLibrary)
+      totals (the whole process): 9368817 listed triangles; 0 (0.0 %) in 0 fan(s) (0.00 a fan), 8845762 in 2379887 strip(s), 408596 list call(s); fans cut at a tie 0, at an area 0, at a culled triangle 0; vertices not sent 12931750 of 28106451 (46.0 %; Glide culls part of a list before the FIFO, so the list path sends fewer than that)
+      last frame (swap 3903): 2412 listed triangles, 0 in 0 fan(s), 2276 in 610 strip(s)
+   note: closed by itself
+== shot q3o32b: icdlog_shot_q3o32b.log, shots/q3o32b/run.json
+   quake3.exe pid 1904: off, exited (FreeLibrary)
+   note: closed by itself
+== shot q3x16: icdlog_shot_q3x16.log, shots/q3x16/run.json
+   quake3.exe pid 824: exact, exited (FreeLibrary)
+      totals (the whole process): 14121997 listed triangles; 3290486 (23.3 %) in 1600985 fan(s) (2.06 a fan), 0 in 0 strip(s), 1422740 list call(s); fans cut at a tie 156932, at an area 420225, at a culled triangle 2005314; vertices not sent 3379002 of 42365991 (8.0 %; Glide culls part of a list before the FIFO, so the list path sends fewer than that)
+      last frame (swap 5864): 2412 listed triangles, 563 in 274 fan(s), 0 in 0 strip(s)
+   note: closed by itself
+== shot q3o16: icdlog_shot_q3o16.log, shots/q3o16/run.json
+   quake3.exe pid 300: off, exited (FreeLibrary)
+   note: closed by itself
+== shot q3s16: icdlog_shot_q3s16.log, shots/q3s16/run.json
+   quake3.exe pid 656: 0.1.102, exited (FreeLibrary)
+      totals (the whole process): 13574661 listed triangles; 0 (0.0 %) in 0 fan(s) (0.00 a fan), 12815646 in 3448749 strip(s), 592506 list call(s); fans cut at a tie 0, at an area 0, at a culled triangle 0; vertices not sent 18733794 of 40723983 (46.0 %; Glide culls part of a list before the FIFO, so the list path sends fewer than that)
+      last frame (swap 5638): 2412 listed triangles, 0 in 0 fan(s), 2276 in 610 strip(s)
+   note: closed by itself
+== shot rtx16: icdlog_shot_rtx16.log, shots/rtx16/run.json
+   WolfMP.exe pid 1532: exact, TERMINATED (no PROCESS_DETACH)
+   note: FORCED close (run.json close=false)
+   !!! NO VERDICT: TERMINATED (no PROCESS_DETACH): its exit lines were lost - the close was forced
+== shot rto16: icdlog_shot_rto16.log, shots/rto16/run.json
+   WolfMP.exe pid 540: off, exited (process exit)
+   note: closed by itself
+== shot rts16: icdlog_shot_rts16.log, shots/rts16/run.json
+   WolfMP.exe pid 128: 0.1.102, exited (process exit)
+      totals (the whole process): 50355908 listed triangles; 0 (0.0 %) in 0 fan(s) (0.00 a fan), 47397130 in 18692662 strip(s), 1719585 list call(s); fans cut at a tie 0, at an area 0, at a culled triangle 0; vertices not sent 57408936 of 151067724 (38.0 %; Glide culls part of a list before the FIFO, so the list path sends fewer than that)
+      last frame (swap 5537): 9234 listed triangles, 0 in 0 fan(s), 8692 in 3429 strip(s)
+   note: closed by itself
+== framecmp.txt
+   q3o32 vs q3s32 (positive control): q3o32 vs q3s32: 230 pixel(s) differ in 9 of 739 rows compared (1024x768; 17 and 15 rows left out as flip races); first rows 19, 78, 114, 153, 160, 165, 167, 212
+      the control sees a change: 230 px
+   q3o16 vs q3s16 (positive control): q3o16 vs q3s16: 3 pixel(s) differ in 3 of 737 rows compared (1024x768; 18 and 15 rows left out as flip races); first rows 165, 167, 212
+      the control sees a change: 3 px
+   rto16 vs rts16 (positive control): rto16 vs rts16: 1 pixel(s) differ in 1 of 732 rows compared (1024x768; 18 and 18 rows left out as flip races); first rows 527
+      the control sees a change: 1 px
+   q3o32 vs q3o32b (the repeat): q3o32 vs q3o32b: 58 pixel(s) differ in 1 of 739 rows compared (1024x768; 17 and 15 rows left out as flip races); first rows 19
+      !!! 58 pixel(s) differ: the frozen frame does not repeat
+   q3x32 vs q3o32 (THE CLAIM): q3x32 vs q3o32: 58 pixel(s) differ in 1 of 747 rows compared (1024x768; 4 and 17 rows left out as flip races); first rows 19
+      !!! FAIL: 58 pixel(s) differ - the exact rule changed the picture
+   q3x16 vs q3o16 (THE CLAIM): q3x16 vs q3o16: 0 pixel(s) differ in 0 of 736 rows compared (1024x768; 20 and 18 rows left out as flip races)
+      PASS: 0 pixels differ, with 563 of the frame's 2412 listed triangles sent in 274 fan(s)
+   rtx16 vs rto16 (THE CLAIM): rtx16 vs rto16: 0 pixel(s) differ in 0 of 740 rows compared (1024x768; 12 and 18 rows left out as flip races)
+      !!! NO VERDICT: the x shot is not valid (TERMINATED (no PROCESS_DETACH): its exit lines were lost - the close was forced)
+== verdict: !!! a required result is missing, unmeasured or wrong

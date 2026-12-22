@@ -1,0 +1,85 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-21T23:22:25",
+ "cells": [
+  {
+   "name": "tse_warm",
+   "title": "serioussam2:opengl-speed+ours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 50.8,
+   "seconds": 225.3,
+   "bench_rc": 0
+  },
+  {
+   "name": "tse_stk",
+   "title": "serioussam2:opengl-speed+ours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_tse_stk.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1",
+    "--env",
+    "RETROGL_PROF_FRAME=60"
+   ],
+   "fps": 51.7,
+   "seconds": 224.4,
+   "bench_rc": 0
+  },
+  {
+   "name": "tse_t",
+   "title": "serioussam2:opengl-speed+ours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 52.4,
+   "seconds": 215.0,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "autodeploy_hold": "held by deployhold.py (voidsstr) until 2026-12-22 00:37:25 (not this round's hold)",
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 113s after going down",
+ "gamesync_before": {
+  "state": "idle",
+  "current_title": "",
+  "elapsed_s": 0,
+  "files_written": 0,
+  "titles_done": 0,
+  "titles_total": 0
+ },
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2026-12-21T23:38:32",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-21T23:38:32"
+}

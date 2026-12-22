@@ -1,0 +1,25 @@
+[01:14:31] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 9 timed cell(s), shots none
+[01:14:31]   the box is already held by deployhold.py (voidsstr) until 2026-12-22 03:44:31 (not this round's hold)
+[01:14:31] safe-reboot ...
+[01:17:04]   agent back; settling 150 s
+[01:19:34]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[01:24:24]   [1/9] d3_warm        doom3:retrogl   640x480x32  11.9 fps
+[01:29:15]   [2/9] d3_off1        doom3:retrogl   640x480x32  11.9 fps
+[01:34:01]   [3/9] d3_on1         doom3:retrogl   640x480x32  12.0 fps
+[01:39:05]   [4/9] d3_on2         doom3:retrogl   640x480x32  12.0 fps
+[01:43:58]   [5/9] d3_off2        doom3:retrogl   640x480x32  11.9 fps
+[01:48:53]   [6/9] d3_off3        doom3:retrogl   640x480x32  11.9 fps
+[01:53:45]   [7/9] d3_on3         doom3:retrogl   640x480x32  12.0 fps
+[01:58:57]   [8/9] d3p_off        doom3:retrogl   640x480x32  11.7 fps
+[02:03:57]   [9/9] d3p_on         doom3:retrogl   640x480x32  11.8 fps
+[02:03:58]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 534572 bytes
+[02:03:58] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105_d3sse/round_d3sse/round.json
+[02:03:58]   d3_warm        640x480x32  11.9
+[02:03:58]   d3_off1        640x480x32  11.9
+[02:03:58]   d3_on1         640x480x32  12.0
+[02:03:58]   d3_on2         640x480x32  12.0
+[02:03:58]   d3_off2        640x480x32  11.9
+[02:03:58]   d3_off3        640x480x32  11.9
+[02:03:58]   d3_on3         640x480x32  12.0
+[02:03:58]   d3p_off        640x480x32  11.7
+[02:03:58]   d3p_on         640x480x32  11.8

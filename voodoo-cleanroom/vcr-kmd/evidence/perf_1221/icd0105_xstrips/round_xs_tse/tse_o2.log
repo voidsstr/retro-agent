@@ -1,0 +1,21 @@
+[01:03:39] box 192.168.1.124 NSC-C543575F526  agent 1.106.2
+[01:03:40] crash dialogs suppressed: {'DoReport': '0x0', 'ShowUI': '0x0', 'ErrorMode': '0x2', 'VisualNotification': '0x0'}
+[01:03:40] gpu  vcr-kmd Voodoo 5 6000 (open driver)  64 MB  (0x121A:0x0009)
+[01:03:40] glide settings key: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide
+[01:03:40] quiescing background processes
+[01:03:41] matrix: 1 run(s)
+[01:03:41] capturing software versions (driver files, game binaries, OS, agent)
+[01:03:43]   Glide settings in force (env > HKCU > HKLM 3dfxvs\Device0\glide): FX_GLIDE_2PPC=1 FX_GLIDE_ALLOC_COLOR=-1 FX_GLIDE_ANALOG_SLI=1 FX_GLIDE_BPP=16 FX_GLIDE_LOD_BIAS=0 FX_GLIDE_LOD_DITHER=0 FX_GLIDE_SWAPINTERVAL=1 FX_GLIDE_SWAPPENDINGCOUNT=1 FX_GLIDE_TAA_TOGGLE_KEY=* FX_GL_16BPP_ZPRECISION=1 FX_GL_32BPP_ZPRECISION=1 FX_GL_COMPRESS_LEGACY_TEXTURES=1 FX_GL_FORCE_16BPP_TEXTURES=0 FX_GL_GUARDBAND_ENABLED=0 FX_GL_HSR=0 SSTH3_ALPHADITHERMODE=3 SSTH3_SLI_AA_CONFIGURATION=5
+[01:03:43]   every launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per cell> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) RETROGL_COLOR16=(unset) RETROGL_EMULATE=(unset) RETROGL_DOT3=(unset) RETROGL_CUBEMAP=(unset) RETROGL_STENCIL2S=(unset) RETROGL_ZBIAS=(unset) RETROGL_AA_LOD_BIAS=(unset) RETROGL_TNL_COMPACT=(unset) RETROGL_TNL_REUSE=(unset) RETROGL_VBO=(unset) FX_GLIDE_OSD=(blank: unset, over the Glide key) FX_GLIDE_OSD_KEY=(blank: unset, over the Glide key) FX_GLIDE_OSD_POS=(blank: unset, over the Glide key) FX_GLIDE_AA_FILTER=(blank: unset, over the Glide key) FX_GLIDE_AA_LOD_BIAS=(blank: unset, over the Glide key) FX_GLIDE_AA8_ROOKS=(blank: unset, over the Glide key) RETROGL_STRIPS=0 - a value above for one of these names does not reach a run
+[01:03:43]   Serious Sam - The Second Encounter: SeriousSam.exe  - B  md5 -
+[01:03:43]   glide3x: 1096413 B  md5 d2c099dcec69
+[01:03:43]   icd: 2646009 B  md5 8912a1388a15
+[01:03:43]   vcr_display: 136299 B  md5 f8364ee63bf1
+[01:03:43]   vcr_miniport: 138035 B  md5 a47e964cbc51
+[01:03:43] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105_xstrips/round_xs_tse/tse_o2/versions.json
+[01:03:44]     serioussam2:opengl-speed loads icd C:\WINDOWS\system32\retroicd.dll md5 d8de66ed408d, glide3x C:\WINDOWS\system32\glide3x.dll md5 d2c099dcec69
+[01:03:44] [1/1]
+[01:03:50] --- Serious Sam - The Second Encounter [opengl]  1024x768x32  cfg=5 (4chip-noaa)
+[01:07:14]     cleanup: PersistentSymbols.ini restored (21539 B, read back)
+[01:07:14]     -> 50.4 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=182MB
+[01:07:14] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105_xstrips/round_xs_tse/tse_o2/results.csv

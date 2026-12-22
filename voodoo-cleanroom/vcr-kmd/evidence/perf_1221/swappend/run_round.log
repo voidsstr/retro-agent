@@ -1,0 +1,45 @@
+start 02:04:02
+held 192.168.1.124 until 2026-12-22 03:34:04
+[02:09:48]   [1/18] q3_warm        quake3:allours  1024x768x32  121.8 fps
+[02:10:25]   [2/18] q3_p2a         quake3:allours  1024x768x32  121.8 fps
+[02:11:01]   [3/18] q3_p3a         quake3:allours  1024x768x32  122.0 fps
+[02:11:38]   [4/18] q3_p4a         quake3:allours  1024x768x32  122.7 fps
+[02:12:13]   [5/18] q3_p1a         quake3:allours  1024x768x32  121.4 fps
+[02:12:49]   [6/18] q3_p1b         quake3:allours  1024x768x32  122.1 fps
+[02:13:25]   [7/18] q3_p4b         quake3:allours  1024x768x32  123.0 fps
+[02:14:00]   [8/18] q3_p3b         quake3:allours  1024x768x32  122.8 fps
+[02:14:37]   [9/18] q3_p2b         quake3:allours  1024x768x32  122.3 fps
+[02:15:40]   [10/18] rt_warm        rtcw:allours    1024x768x16  100.7 fps
+[02:16:40]   [11/18] rt_p2a         rtcw:allours    1024x768x16  100.0 fps
+[02:17:45]   [12/18] rt_p3a         rtcw:allours    1024x768x16  98.6 fps
+[02:18:52]   [13/18] rt_p4a         rtcw:allours    1024x768x16  105.9 fps
+[02:19:57]   [14/18] rt_p1a         rtcw:allours    1024x768x16  105.9 fps
+[02:21:04]   [15/18] rt_p1b         rtcw:allours    1024x768x16  105.6 fps
+[02:22:06]   [16/18] rt_p4b         rtcw:allours    1024x768x16  105.6 fps
+[02:23:19]   [17/18] rt_p3b         rtcw:allours    1024x768x16  105.6 fps
+[02:24:30]   [18/18] rt_p2b         rtcw:allours    1024x768x16  98.7 fps
+[02:24:30] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/swappend/round/round.json
+system ICD before: c8a1f86d84f149cb9de5e269db243ae5
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: c8a1f86d84f149cb9de5e269db243ae5 -> aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+swappend done 02:24:35
+released

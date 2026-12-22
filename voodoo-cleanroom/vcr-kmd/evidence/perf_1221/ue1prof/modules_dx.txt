@@ -1,0 +1,21 @@
+# the modules this run's samples fall in: base size md5 origin naming path [library]
+00c70000 0002c000 e266d58daad697d3cd926e1fa7caffee game   --exports    C:\Games\DeusEx\SYSTEM\CONSYS.dll  library: same
+00d70000 000ba000 9312365832a29e4babe8518c147da163 game   --exports    C:\Games\DeusEx\SYSTEM\Extension.dll  library: same
+01090000 0001c000 694b91490525a967270d8b04fa53217e game   --exports    C:\Games\DeusEx\SYSTEM\Fire.dll  library: same
+04590000 00025000 6559a750e3ede3a5f19411af3c90dcaf game   --exports    C:\Games\DeusEx\SYSTEM\GlideDrv.dll  library: same
+10000000 00043000 f661bb0c328e328eea62f6f7ed481e7d game   --exports    C:\Games\DeusEx\SYSTEM\DeusEx.dll  library: same
+10100000 001b8000 96eeca0942ad9bf5fd1b614e7a0bb974 game   --exports    C:\Games\DeusEx\SYSTEM\Core.dll  library: same
+10300000 002ba000 0af95a7328719b1d4eb26374aad8ae9a game   --exports    C:\Games\DeusEx\SYSTEM\Engine.dll  library: same
+10900000 00066000 795137104d97da1bf4282fd6979bb38d game   --exports    C:\Games\DeusEx\SYSTEM\DEUSEX.EXE  library: same
+10b00000 00063000 58156d2504100836969e33fddd18b2d4 game   --exports    C:\Games\DeusEx\SYSTEM\Render.dll  library: same
+11000000 00064000 402918688316437df177f3e0db3f0610 game   --exports    C:\Games\DeusEx\SYSTEM\Window.dll  library: same
+11100000 00028000 441a52eedaf0087b2edae29b5c5d107c game   --exports    C:\Games\DeusEx\SYSTEM\WinDrv.dll  library: same
+6ca40000 0001b000 2902ff2532fad724dcc98034139682a8 system --dll voodoo-cleanroom/vcr-kmd/evidence/perf_1217/g2on3/glide2x_g2on3_79983c9.dll C:\WINDOWS\system32\glide2x.dll
+6e440000 001e3000 d2c099dcec69fad30b6aace6d3eecf5f system --dll voodoo-cleanroom/out/glide3x_h5.dll C:\WINDOWS\system32\glide3x.dll
+774e0000 0013d000 ecce74bc6168375016450a86a164d976 system --exports    C:\WINDOWS\system32\ole32.dll
+77c10000 00058000 355edbb4d412b01f1740c17e3f50fa00 system --exports    C:\WINDOWS\system32\msvcrt.dll
+77e70000 00092000 b979d9d1c8073da21a7f80345f306a1d system --exports    C:\WINDOWS\system32\RPCRT4.dll
+7c800000 000f6000 c24b983d211c34da8fcc1ac38477971d system --exports    C:\WINDOWS\system32\kernel32.dll
+7c900000 000af000 27d9ed8cb8b62d1e0a8e5ace6cf52e2f system --exports    C:\WINDOWS\system32\ntdll.dll
+7c9c0000 00817000 0cf50b1f45dab08430c1dbb79fe2ca5b system --exports    C:\WINDOWS\system32\SHELL32.dll
+7e410000 00091000 b26b135ff1b9f60c9388b4a7d16f600b system --exports    C:\WINDOWS\system32\USER32.dll

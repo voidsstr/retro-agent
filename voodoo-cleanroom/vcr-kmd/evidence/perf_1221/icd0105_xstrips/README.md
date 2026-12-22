@@ -1,9 +1,41 @@
 # ICD candidate 0.1.105-xstrips3: `RETROGL_STRIPS`' exact rule, on by default (clean-room lane, 2026-12-21)
 
+> **Outcome (2026-12-22): the gate ran on .124. The exact rule is slower (-1.2 to -1.5 % in Quake III 16-bit, RtCW 640 and TSE) and is NOT adopted.** See "Result on .124" below. The rest of this page is the candidate as written before the run.
+
 **Status: built and tested on the host 2026-12-21. NOT RUN ON `.124`.** `run_gate.sh` is the gate.
 It is line 7 of `../QUEUE.txt`. It runs only once the coordinator has reviewed it and put `READY`
 in this folder: **reviewed and made READY on 2026-12-21.** Nothing here is measured on silicon: not the speed, and not the
 claim that the pixels are the list path's.
+
+## Result on .124 (2026-12-21 23:38 - 2026-12-22 01:14): slower, NOT adopted
+
+`run_gate.log`, `xssum.txt`, `framecmp.txt`. The step exited 1 (`a required result is missing`), but
+the speed result alone decides it:
+
+| row | x (exact rule, default) | o (`RETROGL_STRIPS=0`, the list path) | s (`=2`, 0.1.102's strips) |
+|---|---|---|---|
+| Quake III 16-bit | 154.10 (**-1.5 %** vs o) | 156.50 | 158.00 (+1.0 %) |
+| Quake III 32-bit | 122.80 (+0.4 %) | 122.25 | 120.90 (-1.1 %) |
+| Quake II 32-bit | 173.00 (0 %) | 173.05 | - |
+| RtCW 1024x768x16 | 103.20 (+0.3 %) | 102.90 | 107.60 (+4.6 %) |
+| RtCW 640x480x16 | 106.60 (**-1.5 %**) | 108.20 | 111.50 (+3.0 %) |
+| TSE 1024x768x32 | 49.25 (**-1.2 %**) | 49.85 | 49.40 (-0.9 %) |
+| DOOM 3 640x480x32 | 11.90 | - | 11.90 (DOOM 3 keeps the list path) |
+
+- **The exact rule finds too little to send as strips.** Its fans average 2.06 triangles in Quake III
+  and 2.01 in TSE (23 %, 11 % and 8 % of listed triangles in Quake III, RtCW and TSE), because a fan
+  is cut at every tie, every area change and every culled triangle. The per-fan overhead then costs
+  more than the vertices it saves.
+- **0.1.102's inexact strips still win RtCW by 3-5 %**, but they change the picture (the reason the
+  exact rule exists), so they stay off by default.
+- **Pictures:** Quake III 16-bit, exact against the list path: 0 pixels differ, with 563 of the
+  frame's 2,412 triangles sent in 274 fans. RtCW: 0 pixels differ, but the exact shot's process was
+  closed by force, so its fan counts were lost and the gate rightly gives no verdict. The Quake III
+  32-bit "FAIL" is **not** the exact rule's. Its 58 differing pixels are in row 19, and two shots of
+  the unchanged list path (`q3o32` against `q3o32b`) differ in the same 58 pixels of the same row. That
+  frozen frame does not repeat, and later gates need the repeat control this one had.
+- **Decision: not adopted.** `RETROGL_STRIPS` stays at the 0.1.104 default; branch
+  `retro3dfx-0105-xstrips` stays as a record.
 
 ## The builds
 

@@ -1,0 +1,266 @@
+stack records 88859 (dropped 0), frames 89; chosen by 'all': 89 frames, 89.0 s, 88859 samples
+chosen frames: median 1000.0 ms, longest 1000.0 ms, 1.0 fps
+
+by module (chosen frames):
+   41.3 %    36663  render.dll
+   23.4 %    20817  glide3x.dll
+    9.2 %     8135  core.dll
+    7.8 %     6910  engine.dll
+    6.4 %     5682  glidedrv.dll
+    6.1 %     5454  fire.dll
+    2.2 %     1990  kernel32.dll
+    1.5 %     1342  msvcrt.dll
+    0.9 %      782  glide2x.dll
+    0.5 %      446  unreal.exe
+    0.4 %      373  ntdll.dll
+    0.1 %      133  windrv.dll
+    0.1 %       81  user32.dll
+    0.0 %       30  window.dll
+    0.0 %       21  gdi32.dll
+
+time in system modules, by the first game or driver module on the call path:
+    2.0 %     1775  kernel32.dll for glide3x.dll
+    0.8 %      753  msvcrt.dll for core.dll
+    0.4 %      338  msvcrt.dll for engine.dll
+    0.3 %      242  msvcrt.dll for render.dll
+    0.2 %      210  ntdll.dll for glide3x.dll
+    0.1 %      109  kernel32.dll for render.dll
+    0.1 %       84  kernel32.dll for engine.dll
+    0.1 %       82  ntdll.dll for core.dll
+    0.0 %       32  ntdll.dll for unreal.exe
+    0.0 %       30  ntdll.dll for (not found)
+    0.0 %       25  user32.dll for unreal.exe
+    0.0 %       24  user32.dll for windrv.dll
+    0.0 %       22  user32.dll for glide3x.dll
+    0.0 %       21  gdi32.dll for (not found)
+    0.0 %       19  kernel32.dll for core.dll
+    0.0 %       13  ntdll.dll for render.dll
+    0.0 %       10  user32.dll for engine.dll
+    0.0 %        9  msvcrt.dll for (not found)
+    0.0 %        5  ntdll.dll for windrv.dll
+    0.0 %        2  kernel32.dll for glidedrv.dll
+
+inside a system call (EIP at KiFastSystemCallRet), by the call:
+    0.2 %      201  user32.dll!~ChangeDisplaySettingsExA
+    0.0 %       22  gdi32.dll!~SetDIBitsToDevice
+    0.0 %       19  ntdll.dll!~ZwYieldExecution
+    0.0 %        6  user32.dll!~DestroyWindow
+    0.0 %        6  ntdll.dll!~ZwFreeVirtualMemory
+    0.0 %        4  ntdll.dll!~ZwClose
+    0.0 %        4  gdi32.dll!~DdEntry20
+    0.0 %        3  ntdll.dll!~ZwUnmapViewOfSection
+    0.0 %        2  user32.dll!~RedrawWindow
+    0.0 %        2  ntdll.dll!~ZwWaitForSingleObject
+    0.0 %        2  user32.dll!~DeleteMenu
+    0.0 %        2  ntdll.dll!~ZwRequestWaitReplyPort
+    0.0 %        1  user32.dll!~EnableWindow
+    0.0 %        1  user32.dll!~CharLowerBuffA
+    0.0 %        1  user32.dll!~KillTimer
+
+... and by its caller [first game or driver module]:
+    0.2 %      201  user32.dll!~ChangeDisplaySettingsExA <- user32.dll!~ChangeDisplaySettingsExA [glide3x.dll]
+    0.0 %       22  gdi32.dll!~SetDIBitsToDevice <- gdi32.dll!~SetDIBitsToDevice [no game or driver frame]
+    0.0 %       19  ntdll.dll!~ZwYieldExecution <- user32.dll!~SetKeyboardState [unreal.exe]
+    0.0 %        6  ntdll.dll!~ZwFreeVirtualMemory <- kernel32.dll!~VirtualFreeEx [unreal.exe]
+    0.0 %        5  user32.dll!~DestroyWindow <- windrv.dll!~?Init@UWindowsClient@@UAEXPAVUEngine@@@Z [windrv.dll]
+    0.0 %        4  ntdll.dll!~ZwClose <- kernel32.dll!~CloseHandle [unreal.exe]
+    0.0 %        4  gdi32.dll!~DdEntry20 <- gdi32.dll!~GdiEntry3 [glide3x.dll]
+    0.0 %        3  ntdll.dll!~ZwUnmapViewOfSection <- kernel32.dll!~UnmapViewOfFile [no game or driver frame]
+    0.0 %        2  user32.dll!~RedrawWindow <- ddraw.dll!~DirectDrawCreateEx [glide3x.dll]
+    0.0 %        2  ntdll.dll!~ZwWaitForSingleObject <- kernel32.dll!~WaitForSingleObjectEx [glide3x.dll]
+    0.0 %        2  user32.dll!~DeleteMenu <- user32.dll!~DeleteMenu [no game or driver frame]
+    0.0 %        2  ntdll.dll!~ZwRequestWaitReplyPort <- ntdll.dll!~CsrClientCallServer [unreal.exe]
+    0.0 %        1  user32.dll!~EnableWindow <- user32.dll!~MoveWindow [unreal.exe]
+    0.0 %        1  user32.dll!~DestroyWindow <- window.dll!~?SnoopKeyDown@FControlSnoop@@UAEXPAVWWindow@@H@Z [window.dll]
+    0.0 %        1  user32.dll!~CharLowerBuffA <- user32.dll!~EnumDisplayDevicesA [no game or driver frame]
+    0.0 %        1  user32.dll!~KillTimer <- user32.dll!~CopyImage [no game or driver frame]
+    0.0 %        1  gdi32.dll!~ExtEscape <- gdi32.dll!~ExtEscape [glide3x.dll]
+
+top 40 functions and their callers (heuristic: nearest return addresses):
+   41.2 %    36589  render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             65.5 %  <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             25.7 %  <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+              2.6 %  <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+              1.4 %  <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- windrv.dll!~?Init@UWindowsClient@@UAEXPAVUEngine@@@Z
+    8.7 %     7752  core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+             32.1 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+             13.7 %  <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- user32.dll!~PeekMessageW <- user32.dll!~GetDC
+             10.0 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+              8.9 %  <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+    7.5 %     6668  engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+             19.0 %  <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+             11.5 %  <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             10.3 %  <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+             10.1 %  <- (no return address found)
+    6.3 %     5635  glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+             28.5 %  <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+             20.0 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             15.5 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             10.1 %  <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+    5.4 %     4800  glide3x.dll!__grTexDownload_Default_8_WideS@24
+             53.8 %  <- glide3x.dll!__grRebuildDataList@0
+             29.4 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+             10.5 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+              4.7 %  <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+    3.5 %     3135  fire.dll!~GPackage
+             54.9 %  <- fire.dll!~??4UIceTexture@@QAEAAV0@ABV0@@Z <- fire.dll!~?ConstantTimeTick@UWetTexture@@UAEXXZ
+             43.3 %  <- fire.dll!~??4UIceTexture@@QAEAAV0@ABV0@@Z <- fire.dll!~?ConstantTimeTick@UFireTexture@@UAEXXZ
+              1.8 %  <- fire.dll!~??4UIceTexture@@QAEAAV0@ABV0@@Z <- fire.dll!~?ConstantTimeTick@UFireTexture@@UAEXXZ <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+              0.1 %  <- fire.dll!~??4UIceTexture@@QAEAAV0@ABV0@@Z <- fire.dll!~?ConstantTimeTick@UWetTexture@@UAEXXZ <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+    3.0 %     2658  glide3x.dll!__grSstStatus@0
+             95.8 %  <- glide3x.dll!__grBufferNumPending@0 <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- windrv.dll!~?Init@UWindowsClient@@UAEXPAVUEngine@@@Z
+              2.2 %  <- glide3x.dll!__grSstStatus@0 <- glide3x.dll!__grBufferNumPending@0 <- glide3x.dll!__grChipMask
+              0.9 %  <- glide3x.dll!__grHwFifoPtr <- glide3x.dll!__grCommandTransportMakeRoom@12
+              0.3 %  <- glide3x.dll!__grTraceSync <- glide3x.dll!__grHwFifoPtr <- glide3x.dll!__grTex2ppc
+    2.4 %     2146  glide3x.dll!__grBufferNumPending@0
+             95.5 %  <- glide3x.dll!_grGet@12 <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- windrv.dll!~?Init@UWindowsClient@@UAEXPAVUEngine@@@Z
+              4.3 %  <- glide3x.dll!__grBufferNumPending@0 <- glide3x.dll!__grChipMask <- glide3x.dll!_grBufferSwap@4
+              0.2 %  <- glide3x.dll!_grGet@12 <- glide2x.dll!grBufferNumPending@0 <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+              0.0 %  <- glide3x.dll!__grBufferNumPending@0 <- glide3x.dll!_grBufferSwap@4
+    2.2 %     1968  kernel32.dll!~TlsGetValue
+             11.0 %  <- glide3x.dll!__grValidateTMUState
+              8.1 %  <- glide3x.dll!__grTex2ppc
+              5.7 %  <- glide3x.dll!__grValidateState
+              4.0 %  <- glide3x.dll!_grAlphaTestFunction@4 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+    1.9 %     1653  fire.dll!~?ApplyWetTexture@UWetTexture@@AAEXXZ
+             98.6 %  <- fire.dll!~?ConstantTimeTick@UWetTexture@@UAEXXZ
+              1.3 %  <- fire.dll!~?ConstantTimeTick@UWetTexture@@UAEXXZ <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+              0.1 %  <- fire.dll!~?ConstantTimeTick@UWetTexture@@UAEXXZ <- fire.dll!~?ConstantTimeTick@UWetTexture@@UAEXXZ <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+    1.6 %     1431  glide3x.dll!__grValidateTMUState
+             82.3 %  <- (no return address found)
+              8.3 %  <- glide3x.dll!__grAlphaBlendFunction <- glide3x.dll!__grFogMode
+              3.5 %  <- glide3x.dll!__grFogMode
+              3.2 %  <- glide3x.dll!__grValidateState
+    1.4 %     1222  glide3x.dll!__grDrawVertexList@20
+             46.5 %  <- (no return address found)
+             35.6 %  <- glide3x.dll!_grTexCombine@28
+              9.8 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+              4.4 %  <- glide3x.dll!_grDrawVertexArrayContiguous@16 <- glide2x.dll!guColorCombineFunction@4
+    1.1 %     1014  glide3x.dll!__grValidateState
+             89.2 %  <- (no return address found)
+              6.0 %  <- glide3x.dll!__grDrawVertexList@20
+              1.6 %  <- glide3x.dll!_grDrawVertexArrayContiguous@16 <- glide2x.dll!guColorCombineFunction@4
+              1.0 %  <- glide3x.dll!_grDrawVertexArrayContiguous@16 <- glide2x.dll!grTexCombine@28
+    1.0 %      891  glide3x.dll!__grTex2ppc
+             58.7 %  <- glide3x.dll!__grValidateTMUState
+             38.5 %  <- glide3x.dll!__grTex2ppc <- glide3x.dll!__grValidateTMUState
+              1.3 %  <- glide3x.dll!__grCommandTransportMakeRoom@12 <- glide3x.dll!__grValidateTMUState
+              0.6 %  <- glide3x.dll!__grChipMask <- glide3x.dll!__grValidateTMUState
+    1.0 %      859  glide3x.dll!__grTexDownload_Default_16_WideS@24
+             52.6 %  <- (no return address found)
+             42.8 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+              1.6 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+              1.0 %  <- glide3x.dll!_grTexDownloadMipMapLevelPartial@40 <- glide3x.dll!__grValidateTMUState
+    0.9 %      774  glide3x.dll!_grTexSource@16
+             37.1 %  <- glide3x.dll!__grValidateState
+             19.6 %  <- glide3x.dll!_grTexCombine@28
+              7.8 %  <- glide3x.dll!__grValidateState <- glide3x.dll!__grChipMask
+              7.0 %  <- glide3x.dll!_grTexDownloadTable@8
+    0.8 %      722  glide3x.dll!__grTexDownloadPalette@20
+             92.5 %  <- glide3x.dll!_grTexSource@16
+              3.3 %  <- glide2x.dll!guColorCombineFunction@4 <- glide3x.dll!_grTexSource@16
+              1.4 %  <- glide3x.dll!_grTexDownloadTable@8
+              1.4 %  <- glide3x.dll!__grChipMask <- glide3x.dll!_grTexSource@16
+    0.7 %      584  fire.dll!~?RedrawSparks@UFireTexture@@AAEXXZ
+             48.6 %  <- fire.dll!~?ConstantTimeTick@UFireTexture@@UAEXXZ <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+             38.0 %  <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- fire.dll!~?ConstantTimeTick@UFireTexture@@UAEXXZ <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+             12.3 %  <- glide2x.dll!? <- glide2x.dll!grHints@8 <- fire.dll!~?ConstantTimeTick@UFireTexture@@UAEXXZ
+              1.0 %  <- glide2x.dll!grHints@8 <- fire.dll!~?ConstantTimeTick@UFireTexture@@UAEXXZ <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+    0.5 %      468  msvcrt.dll!~_ftol
+             34.4 %  <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+             28.4 %  <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             23.3 %  <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+              6.6 %  <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+    0.5 %      446  unreal.exe!?
+             36.5 %  <- unreal.exe!? <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+             11.9 %  <- unreal.exe!? <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+              8.5 %  <- unreal.exe!? <- unreal.exe!? <- unreal.exe!?
+              7.2 %  <- unreal.exe!? <- unreal.exe!? <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+    0.5 %      443  glide3x.dll!__grUpdateParamIndex@0
+            100.0 %  <- glide3x.dll!__grValidateState
+    0.4 %      352  glide3x.dll!__grChipMask
+             18.5 %  <- glide3x.dll!__grValidateState
+             13.4 %  <- glide3x.dll!_grTexSource@16 <- glide3x.dll!_grTexCombine@28
+             11.6 %  <- glide3x.dll!__grRebuildDataList@0 <- glide3x.dll!_grTexSource@16 <- glide3x.dll!__grValidateState
+             10.5 %  <- glide2x.dll!guColorCombineFunction@4 <- glide3x.dll!_grTexFilterMode@12 <- glide3x.dll!_grAlphaTestFunction@4
+    0.4 %      316  glide3x.dll!_grTexCombine@28
+             80.1 %  <- glide2x.dll!grTexSource@16
+              9.8 %  <- (no return address found)
+              6.3 %  <- glide2x.dll!grTexCombine@28
+              3.2 %  <- glide2x.dll!grTexCombine@28 <- glide3x.dll!_grColorCombine@20
+    0.3 %      277  ntdll.dll!~KiFastSystemCallRet
+             72.6 %  <- user32.dll!~ChangeDisplaySettingsExA <- user32.dll!~ChangeDisplaySettingsExA <- ddraw.dll!~DirectDrawCreateEx
+              7.9 %  <- gdi32.dll!~SetDIBitsToDevice <- gdi32.dll!~SetDIBitsToDevice <- gdi32.dll!~SetDIBits
+              6.9 %  <- ntdll.dll!~ZwYieldExecution <- user32.dll!~SetKeyboardState <- user32.dll!~PeekMessageW
+              2.2 %  <- ntdll.dll!~ZwFreeVirtualMemory <- kernel32.dll!~VirtualFreeEx <- kernel32.dll!~VirtualFree
+    0.3 %      246  glide3x.dll!_grTexFilterMode@12
+             47.2 %  <- glide3x.dll!_grAlphaBlendFunction@16 <- glide3x.dll!_grAlphaTestFunction@4 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+             26.0 %  <- glide3x.dll!_grAlphaTestFunction@4 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+             17.5 %  <- glide3x.dll!_grAlphaTestFunction@4 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+              7.7 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+    0.3 %      228  glide2x.dll!?
+             23.2 %  <- glide2x.dll!grHints@8 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+             13.2 %  <- glide2x.dll!grHints@8 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             11.0 %  <- glide2x.dll!grTexCombine@28
+              7.9 %  <- glide2x.dll!grTexSource@16 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+    0.3 %      224  glide3x.dll!__grRebuildDataList@0
+             83.0 %  <- glide3x.dll!__grUpdateParamIndex@0 <- glide3x.dll!__grValidateState
+             17.0 %  <- glide3x.dll!__grValidateState
+    0.2 %      222  msvcrt.dll!~_atoldbl
+             38.7 %  <- msvcrt.dll!~_atoldbl <- msvcrt.dll!~$I10_OUTPUT <- msvcrt.dll!~_atoldbl
+             32.9 %  <- msvcrt.dll!~$I10_OUTPUT <- msvcrt.dll!~_atoldbl <- msvcrt.dll!~_atoldbl
+              9.0 %  <- msvcrt.dll!~_atoldbl <- msvcrt.dll!~_atoldbl <- msvcrt.dll!~_atoldbl
+              7.2 %  <- msvcrt.dll!~_atoldbl <- msvcrt.dll!~_atoldbl <- msvcrt.dll!~$I10_OUTPUT
+    0.2 %      222  glide3x.dll!_grVertexLayout@12
+             96.4 %  <- glide2x.dll!? <- glide2x.dll!grHints@8 <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+              2.3 %  <- glide2x.dll!? <- glide2x.dll!grHints@8 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+              0.9 %  <- glide2x.dll!? <- glide2x.dll!grHints@8 <- glide3x.dll!_grDepthMask@4
+              0.5 %  <- glide3x.dll!_grAlphaCombine@20 <- glide2x.dll!? <- glide2x.dll!grHints@8
+    0.2 %      185  glide3x.dll!_grAlphaBlendFunction@16
+             50.3 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             24.9 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+             16.2 %  <- glide2x.dll!grDrawPolygonVertexList@8 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+              2.2 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+    0.2 %      176  glide3x.dll!_grDrawVertexArrayContiguous@16
+             22.2 %  <- glide2x.dll!guColorCombineFunction@4 <- glide3x.dll!_grTexFilterMode@12
+             19.3 %  <- glide2x.dll!guColorCombineFunction@4
+             15.3 %  <- glide2x.dll!grTexCombine@28
+              9.1 %  <- glide3x.dll!_grColorCombine@20 <- glide2x.dll!guColorCombineFunction@4 <- glide3x.dll!_grTexFilterMode@12
+    0.2 %      152  glide3x.dll!__grColorCombine
+             98.0 %  <- glide3x.dll!__grAlphaControlsITRGBLighting <- glide3x.dll!__grValidateState
+              2.0 %  <- glide3x.dll!__grValidateState
+    0.2 %      147  glide3x.dll!__grAlphaCombine
+             99.3 %  <- glide3x.dll!__grChipMask <- glide3x.dll!__grValidateState
+              0.7 %  <- glide3x.dll!__grValidateState
+    0.2 %      138  glide3x.dll!_grColorCombine@20
+             31.2 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             23.9 %  <- glide2x.dll!guColorCombineFunction@4 <- glide3x.dll!_grTexFilterMode@12
+             14.5 %  <- glide2x.dll!guColorCombineFunction@4 <- glide3x.dll!_grTexFilterMode@12 <- glide3x.dll!_grAlphaBlendFunction@16
+             14.5 %  <- glide2x.dll!guColorCombineFunction@4
+    0.1 %      129  glide3x.dll!__grFogMode
+            100.0 %  <- glide3x.dll!__grValidateState
+    0.1 %      121  glide3x.dll!__grTexCalcBaseAddress
+             41.3 %  <- glide3x.dll!_grTexSource@16 <- glide3x.dll!__grValidateState
+             34.7 %  <- glide3x.dll!_grTexSource@16 <- glide3x.dll!_grTexCombine@28
+              9.1 %  <- glide3x.dll!_grTexSource@16 <- glide3x.dll!_grDepthMask@4
+              8.3 %  <- glide3x.dll!_grTexSource@16
+    0.1 %      121  glide3x.dll!__grCommandTransportMakeRoom@12
+             57.0 %  <- (no return address found)
+             19.0 %  <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+              7.4 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+              3.3 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+    0.1 %      118  windrv.dll!~?Init@UWindowsClient@@UAEXPAVUEngine@@@Z
+             38.1 %  <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+             21.2 %  <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- windrv.dll!~?Init@UWindowsClient@@UAEXPAVUEngine@@@Z <- windrv.dll!~?Init@UWindowsClient@@UAEXPAVUEngine@@@Z
+              9.3 %  <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- windrv.dll!~?Init@UWindowsClient@@UAEXPAVUEngine@@@Z
+              7.6 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+    0.1 %      115  glide3x.dll!_grTexDownloadMipMapLevelPartial@40
+             59.1 %  <- glide3x.dll!__grValidateTMUState
+             11.3 %  <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+              7.8 %  <- glide3x.dll!_grTexDownloadMipMapLevel@32
+              7.0 %  <- glide3x.dll!__grTexDownloadPalette@20
+    0.1 %      110  glide3x.dll!_grAlphaCombine@20
+             40.0 %  <- glide2x.dll!guAlphaSource@4 <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z
+             30.9 %  <- glide2x.dll!guAlphaSource@4 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+             20.0 %  <- glide2x.dll!guAlphaSource@4 <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+              4.5 %  <- glide2x.dll!guAlphaSource@4 <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z <- engine.dll!~?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z

@@ -1,0 +1,7 @@
+q3o32 vs q3o32b: 58 pixel(s) differ in 1 of 739 rows compared (1024x768; 17 and 15 rows left out as flip races); first rows 19
+q3x32 vs q3o32: 58 pixel(s) differ in 1 of 747 rows compared (1024x768; 4 and 17 rows left out as flip races); first rows 19
+q3o32 vs q3s32: 230 pixel(s) differ in 9 of 739 rows compared (1024x768; 17 and 15 rows left out as flip races); first rows 19, 78, 114, 153, 160, 165, 167, 212
+q3x16 vs q3o16: 0 pixel(s) differ in 0 of 736 rows compared (1024x768; 20 and 18 rows left out as flip races)
+q3o16 vs q3s16: 3 pixel(s) differ in 3 of 737 rows compared (1024x768; 18 and 15 rows left out as flip races); first rows 165, 167, 212
+rtx16 vs rto16: 0 pixel(s) differ in 0 of 740 rows compared (1024x768; 12 and 18 rows left out as flip races)
+rto16 vs rts16: 1 pixel(s) differ in 1 of 732 rows compared (1024x768; 18 and 18 rows left out as flip races); first rows 527

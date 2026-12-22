@@ -1,0 +1,3 @@
+LAUNCH C:\vcr\vcrsamp.exe UnrealTournament.exe C:\vcr\ue1prof_ut.txt --nth 2 --wait 900 --delay 32 --secs 28 --stack --log C:\vcr\ue1prof_ut.log --quiet
+  -> status 0: {"pid":1888,"command":"C:\\vcr\\vcrsamp.exe UnrealTournament.exe C:\\vcr\\ue1prof_ut.txt --nth 2 --wait 900 --delay 32 --secs 28 --stack --log C:\\vcr\\ue1prof_ut.log --quiet"}
+vcrsamp pid 1896 waits up to 900 s for the second UnrealTournament.exe to start (the round's warm-up is the first); window: UTbench.dem: F9 24 s after the launch, the demo's map load, then 2937 frames (about 45 s at 65 fps): samples from about 34 s to 62 s

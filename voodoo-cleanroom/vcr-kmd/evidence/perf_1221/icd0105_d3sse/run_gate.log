@@ -1,0 +1,77 @@
+start 01:14:29
+held 192.168.1.124 until 2026-12-22 03:44:31
+C:\retrogl.log: cleared
+[01:24:24]   [1/9] d3_warm        doom3:retrogl   640x480x32  11.9 fps
+[01:29:15]   [2/9] d3_off1        doom3:retrogl   640x480x32  11.9 fps
+[01:34:01]   [3/9] d3_on1         doom3:retrogl   640x480x32  12.0 fps
+[01:39:05]   [4/9] d3_on2         doom3:retrogl   640x480x32  12.0 fps
+[01:43:58]   [5/9] d3_off2        doom3:retrogl   640x480x32  11.9 fps
+[01:48:53]   [6/9] d3_off3        doom3:retrogl   640x480x32  11.9 fps
+[01:53:45]   [7/9] d3_on3         doom3:retrogl   640x480x32  12.0 fps
+[01:58:57]   [8/9] d3p_off        doom3:retrogl   640x480x32  11.7 fps
+[02:03:57]   [9/9] d3p_on         doom3:retrogl   640x480x32  11.8 fps
+cell         arm   mode        frames  seconds      fps
+d3_warm      -     640x480_32    2148    180.4  11.9069
+d3_off1      off   640x480_32    2148    180.1  11.9267
+d3_on1       on    640x480_32    2148    178.7  12.0201
+d3_on2       on    640x480_32    2148    178.6  12.0269
+d3_off2      off   640x480_32    2148    179.9  11.9400
+d3_off3      off   640x480_32    2148    180.1  11.9267
+d3_on3       on    640x480_32    2148    179.1  11.9933
+d3p_off      -     640x480_32    2148    183.9  11.6803
+d3p_on       -     640x480_32    2148    181.6  11.8282
+-- 640x480_32
+on   n=3 mean 12.0134 fps  min 11.9933  max 12.0269  spread 0.28 %
+off  n=3 mean 11.9311 fps  min 11.9267  max 11.9400  spread 0.11 %
+on / off - 1 = +0.69 %  (on faster in every cell)
+fetched 773055 bytes -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105_d3sse/prof_d3sse_off.txt
+samples 108428 (header: {'samples': 108428, 'idle': 22102, 'dropped': 0, 'frame_ms': 1000, 'frames_kept': 4963, 'frames_long': 5})
+
+by module:
+   43.6 %    47305  retroicd.dll
+   24.9 %    26963  doom3.exe
+   20.9 %    22680  glide3x.dll
+    7.0 %     7612  ntdll.dll
+    2.5 %     2680  kernel32.dll
+    0.5 %      525  opengl32.dll
+    0.5 %      493  msvcrt.dll
+    0.1 %       55  ?
+fetched 769708 bytes -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105_d3sse/prof_d3sse_on.txt
+samples 107953 (header: {'samples': 107953, 'idle': 21638, 'dropped': 0, 'frame_ms': 1000, 'frames_kept': 5044, 'frames_long': 5})
+
+by module:
+   42.6 %    45949  retroicd.dll
+   25.1 %    27044  doom3.exe
+   21.1 %    22775  glide3x.dll
+    7.6 %     8237  ntdll.dll
+    2.5 %     2737  kernel32.dll
+    0.5 %      529  msvcrt.dll
+    0.5 %      527  opengl32.dll
+    0.0 %       46  ?
+function                                        off   off %       on    on %
+retroicd.dll!_fxd3_ensure                      1650   1.52%      123   0.11%
+retroicd.dll!_fxd3s_build_ratio                   0   0.00%      640   0.59%
+retroicd.dll!_fxd3s_build                         0   0.00%        0   0.00%
+retroicd.dll!_fxd3PaletteForDraw                996   0.92%      982   0.91%
+glide3x.dll!__grTexDownloadPalette@20           930   0.86%      935   0.87%
+palette code (the first three)                 1650   1.52%      763   0.71%
+all samples                                  108428           107953
+palette code on / off: 0.462 of the samples, 0.464 of the share; share 1.52 % -> 0.71 % of the profile
+last cell: d3palsse: RETROGL_D3PALSSE=1 (fxd3psse.h) - each palette's entries four at a time with SSE (bit-exact to fxd3pal.h's integer builders)
+last cell: d3palsse: RETROGL_D3PALSSE=1 (fxd3psse.h) - each palette's entries four at a time with SSE (bit-exact to fxd3pal.h's integer builders)
+last cell: d3palsse: RETROGL_D3PALSSE=1 (fxd3psse.h) - each palette's entries four at a time with SSE (bit-exact to fxd3pal.h's integer builders)
+last cell: d3palsse totals: RETROGL_D3PALSSE=1 - 627045 of the 746857 palette(s) built above were built with SSE (fxd3psse.h); the rest are flat palettes, fxd3pal.h's integer builders' or RETROGL_DOT3PAL=0's
+system ICD before: 68ab24f1cca857afb71498e125c7b8e3
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+done 02:04:02
+released

@@ -1,0 +1,26 @@
+ut: rc=0 end=secs taken=27960 records=27960 pid=384 tid=1836
+ut: # retrogl fxprof v1 samples=27960 idle=0 dropped=0 src=vcrsamp v=1 pid=384 tid=1836 exe=UnrealTournament.exe pick=busiest hz=1000 bucket_ms=1000 ticks=27960 wal
+ut: # vcrsamp end=secs ticks=27960 taken=27960 idle=0 ctx_fail=0 resume_fail=0 wall_ms=28000 rate_hz=998 timer=mm tick_timeouts=0 suspended_us_mean=33 suspended_us_max=64937 suspended_ms_total=938 sampler
+  samples 27960 (header: {'samples': 27960, 'idle': 0, 'dropped': 0})
+  
+  by module:
+     30.7 %     8596  engine.dll
+     26.1 %     7293  render.dll
+     17.4 %     4867  core.dll
+     15.4 %     4311  glide3x.dll
+      3.9 %     1102  glidedrv.dll
+      2.7 %      768  kernel32.dll
+      1.6 %      445  msvcrt.dll
+      0.9 %      262  unrealtournament.exe
+      0.6 %      169  glide2x.dll
+      0.2 %       68  ntdll.dll
+      0.1 %       39  fire.dll
+      0.1 %       20  windrv.dll
+      0.1 %       18  user32.dll
+      0.0 %        2  window.dll
+  
+  top 60 functions:
+     30.4 %     8487  engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+     26.0 %     7279  render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+     16.7 %     4673  core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+ut: profiled 63.1 fps, unprofiled 65.6 fps after it, warm-up 64.6 - sampling cost -3.8 %

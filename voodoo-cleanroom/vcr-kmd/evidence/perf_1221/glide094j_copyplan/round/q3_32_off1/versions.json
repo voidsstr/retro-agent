@@ -1,0 +1,167 @@
+{
+  "probed": "2026-12-22T03:31:54.627718+00:00",
+  "files": {
+    "glide3x": {
+      "path": "C:\\WINDOWS\\system32\\glide3x.dll",
+      "size": "1096413",
+      "md5": "d2c099dcec69fad30b6aace6d3eecf5f"
+    },
+    "glide2x": {
+      "path": "C:\\WINDOWS\\system32\\glide2x.dll",
+      "size": "78848",
+      "md5": "2902ff2532fad724dcc98034139682a8"
+    },
+    "icd": {
+      "path": "C:\\WINDOWS\\system32\\3dfxOGL.dll",
+      "size": "2646009",
+      "md5": "8912a1388a15a8f6b3a75b6a1a344ee9"
+    },
+    "display": {
+      "path": "C:\\WINDOWS\\system32\\3dfxvs.dll",
+      "size": "610240",
+      "md5": "95634e870d73a33e64ddd138074f523b"
+    },
+    "miniport": {
+      "path": "C:\\WINDOWS\\system32\\drivers\\3dfxvsm.sys",
+      "size": "174720",
+      "md5": "83ee5503255fd9f9c2291253221cb466"
+    },
+    "vcr_display": {
+      "path": "C:\\WINDOWS\\system32\\vcrdd.dll",
+      "size": "136299",
+      "md5": "f8364ee63bf1341166534e4190058760"
+    },
+    "vcr_miniport": {
+      "path": "C:\\WINDOWS\\system32\\drivers\\vcrmp.sys",
+      "size": "138035",
+      "md5": "a47e964cbc51541f80111b8d58f0e2aa"
+    }
+  },
+  "agent_ver": "1.106.2",
+  "os": {
+    "product": "Windows XP",
+    "version": "5.1.2600",
+    "service_pack": "Service Pack 3",
+    "level": "winxp",
+    "level_num": 3
+  },
+  "os_str": "Windows XP 5.1.2600 Service Pack 3",
+  "hostname": "NSC-C543575F526",
+  "cpu_mhz": 2004,
+  "cpu": "AMD Athlon(tm) XP 2400+",
+  "gpu": {
+    "name": "vcr-kmd Voodoo 5 6000 (open driver)",
+    "driver_version": "0.1.0.0",
+    "vram_mb": null,
+    "pci": "0x121A:0x0009"
+  },
+  "display_class": {
+    "InfPath": "oem6.inf",
+    "ProviderName": "vcr-kmd (retro-agent voodoo-cleanroom)",
+    "DriverDate": "9-25-2026",
+    "DriverVersion": "0.1.0.0",
+    "DriverDesc": "vcr-kmd Voodoo 5 6000 (open driver)"
+  },
+  "glide_settings": {
+    "sources": {
+      "HKLM\\SYSTEM\\CurrentControlSet\\Services\\3dfxvs\\Device0\\glide": {
+        "SSTH3_ALPHADITHERMODE": "3",
+        "FX_GL_16BPP_ZPRECISION": "1",
+        "FX_GL_32BPP_ZPRECISION": "1",
+        "FX_GL_COMPRESS_LEGACY_TEXTURES": "1",
+        "FX_GLIDE_LOD_BIAS": "0",
+        "FX_GLIDE_SWAPPENDINGCOUNT": "1",
+        "FX_GLIDE_BPP": "16",
+        "FX_GLIDE_ALLOC_COLOR": "-1",
+        "FX_GLIDE_SWAPINTERVAL": "0",
+        "FX_GL_FORCE_16BPP_TEXTURES": "0",
+        "FX_GL_GUARDBAND_ENABLED": "0",
+        "FX_GL_HSR": "0",
+        "FX_GLIDE_2PPC": "1",
+        "FX_GLIDE_TAA_TOGGLE_KEY": "*",
+        "FX_GLIDE_ANALOG_SLI": "1",
+        "SSTH3_SLI_AA_CONFIGURATION": "5",
+        "FX_GLIDE_LOD_DITHER": "0"
+      },
+      "HKCU\\Software\\3Dfx Interactive\\Voodoo5\\glide": null,
+      "HKCU\\Environment": {
+        "FX_GLIDE_SWAPINTERVAL": "1"
+      },
+      "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment": {
+        "FX_GLIDE_SWAPINTERVAL": "1"
+      },
+      "HKCU\\SYSTEM\\CurrentControlSet\\Services\\3dfxvs\\Device0\\glide": null
+    },
+    "effective": {
+      "SSTH3_ALPHADITHERMODE": "3",
+      "FX_GL_16BPP_ZPRECISION": "1",
+      "FX_GL_32BPP_ZPRECISION": "1",
+      "FX_GL_COMPRESS_LEGACY_TEXTURES": "1",
+      "FX_GLIDE_LOD_BIAS": "0",
+      "FX_GLIDE_SWAPPENDINGCOUNT": "1",
+      "FX_GLIDE_BPP": "16",
+      "FX_GLIDE_ALLOC_COLOR": "-1",
+      "FX_GLIDE_SWAPINTERVAL": "1",
+      "FX_GL_FORCE_16BPP_TEXTURES": "0",
+      "FX_GL_GUARDBAND_ENABLED": "0",
+      "FX_GL_HSR": "0",
+      "FX_GLIDE_2PPC": "1",
+      "FX_GLIDE_TAA_TOGGLE_KEY": "*",
+      "FX_GLIDE_ANALOG_SLI": "1",
+      "SSTH3_SLI_AA_CONFIGURATION": "5",
+      "FX_GLIDE_LOD_DITHER": "0"
+    }
+  },
+  "launch_env": {
+    "SSTH3_SLI_AA_CONFIGURATION": "<per cell>",
+    "FX_GLIDE_SWAPINTERVAL": "0",
+    "FX_GLIDE_SWAPPENDINGCOUNT": "",
+    "FX_GLIDE_NO_PLUGIN": "",
+    "FX_GAMMA": "",
+    "FX_DITHER": "",
+    "FX_LOD_BIAS": "",
+    "RETROGL_TEXCOMPRESS": "",
+    "RETROGL_COLOR16": "",
+    "RETROGL_EMULATE": "",
+    "RETROGL_DOT3": "",
+    "RETROGL_CUBEMAP": "",
+    "RETROGL_STENCIL2S": "",
+    "RETROGL_ZBIAS": "",
+    "RETROGL_AA_LOD_BIAS": "",
+    "RETROGL_TNL_COMPACT": "",
+    "RETROGL_TNL_REUSE": "",
+    "RETROGL_VBO": "",
+    "FX_GLIDE_OSD": " ",
+    "FX_GLIDE_OSD_KEY": " ",
+    "FX_GLIDE_OSD_POS": " ",
+    "FX_GLIDE_AA_FILTER": " ",
+    "FX_GLIDE_AA_LOD_BIAS": " ",
+    "FX_GLIDE_AA8_ROOKS": " ",
+    "FX_GLIDE_COPYPLAN": "0"
+  },
+  "glide_key_blanked": {},
+  "titles": {
+    "quake3:allours": {
+      "path": "C:\\Games\\Quake3-TeamArena\\quake3.exe",
+      "size": "872448",
+      "md5": "b5cf3dd55e045aac6096ff97379d0cab",
+      "engine": "quake3.exe (retail 1.32c)"
+    }
+  },
+  "effective": {
+    "quake3:allours": {
+      "lane": "opengl-allours-0.1.100-094j_copyplan_c_71b714bf",
+      "icd": {
+        "path": "C:\\Games\\Quake3-TeamArena\\retrogl.dll",
+        "size": "2900821",
+        "md5": "aa5b20e20f4d8e4e973c2073b158aa31"
+      },
+      "icd_source": "the title's own ICD",
+      "glide3x": {
+        "path": "C:\\Games\\Quake3-TeamArena\\glide3x.dll",
+        "size": "1115548",
+        "md5": "71b714bfae252d9df4075dcbbfcc12b3"
+      }
+    }
+  }
+}

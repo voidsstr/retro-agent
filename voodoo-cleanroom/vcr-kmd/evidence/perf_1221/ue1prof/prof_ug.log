@@ -1,0 +1,6 @@
+vcrsamp: Unreal.exe pid 1664 started: instance 1 since vcrsamp did - not sampled, waiting for instance 2 (--nth)
+vcrsamp: target Unreal.exe pid 2032
+vcrsamp:   thread 240: 1015 ms CPU in 1000 ms  <- sampled
+vcrsamp: sampling thread 240 of Unreal.exe (pid 2032) at about 1000 Hz for 90 s with stacks -> C:\vcr\ue1prof_ug.txt
+vcrsamp: wrote C:\vcr\ue1prof_ug.txt: 88859 samples, 12282 addresses, 33 modules; stack records -> .stk
+vcrsamp: done: end=process-exit, 88859 samples in 88952 ms

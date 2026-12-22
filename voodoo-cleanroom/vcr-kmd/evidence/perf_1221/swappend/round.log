@@ -1,0 +1,43 @@
+[02:04:04] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 18 timed cell(s), shots none
+[02:04:04]   the box is already held by deployhold.py (voidsstr) until 2026-12-22 03:34:04 (not this round's hold)
+[02:04:04] safe-reboot ...
+[02:06:34]   agent back; settling 150 s
+[02:09:04]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[02:09:48]   [1/18] q3_warm        quake3:allours  1024x768x32  121.8 fps
+[02:10:25]   [2/18] q3_p2a         quake3:allours  1024x768x32  121.8 fps
+[02:11:01]   [3/18] q3_p3a         quake3:allours  1024x768x32  122.0 fps
+[02:11:38]   [4/18] q3_p4a         quake3:allours  1024x768x32  122.7 fps
+[02:12:13]   [5/18] q3_p1a         quake3:allours  1024x768x32  121.4 fps
+[02:12:49]   [6/18] q3_p1b         quake3:allours  1024x768x32  122.1 fps
+[02:13:25]   [7/18] q3_p4b         quake3:allours  1024x768x32  123.0 fps
+[02:14:00]   [8/18] q3_p3b         quake3:allours  1024x768x32  122.8 fps
+[02:14:37]   [9/18] q3_p2b         quake3:allours  1024x768x32  122.3 fps
+[02:15:40]   [10/18] rt_warm        rtcw:allours    1024x768x16  100.7 fps
+[02:16:40]   [11/18] rt_p2a         rtcw:allours    1024x768x16  100.0 fps
+[02:17:45]   [12/18] rt_p3a         rtcw:allours    1024x768x16  98.6 fps
+[02:18:52]   [13/18] rt_p4a         rtcw:allours    1024x768x16  105.9 fps
+[02:19:57]   [14/18] rt_p1a         rtcw:allours    1024x768x16  105.9 fps
+[02:21:04]   [15/18] rt_p1b         rtcw:allours    1024x768x16  105.6 fps
+[02:22:06]   [16/18] rt_p4b         rtcw:allours    1024x768x16  105.6 fps
+[02:23:19]   [17/18] rt_p3b         rtcw:allours    1024x768x16  105.6 fps
+[02:24:30]   [18/18] rt_p2b         rtcw:allours    1024x768x16  98.7 fps
+[02:24:30]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 389039 bytes
+[02:24:30] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/swappend/round/round.json
+[02:24:30]   q3_warm        1024x768x32  121.8
+[02:24:30]   q3_p2a         1024x768x32  121.8
+[02:24:30]   q3_p3a         1024x768x32  122.0
+[02:24:30]   q3_p4a         1024x768x32  122.7
+[02:24:30]   q3_p1a         1024x768x32  121.4
+[02:24:30]   q3_p1b         1024x768x32  122.1
+[02:24:30]   q3_p4b         1024x768x32  123.0
+[02:24:30]   q3_p3b         1024x768x32  122.8
+[02:24:30]   q3_p2b         1024x768x32  122.3
+[02:24:30]   rt_warm        1024x768x16  100.7
+[02:24:30]   rt_p2a         1024x768x16  100.0
+[02:24:30]   rt_p3a         1024x768x16  98.6
+[02:24:30]   rt_p4a         1024x768x16  105.9
+[02:24:30]   rt_p1a         1024x768x16  105.9
+[02:24:30]   rt_p1b         1024x768x16  105.6
+[02:24:30]   rt_p4b         1024x768x16  105.6
+[02:24:30]   rt_p3b         1024x768x16  105.6
+[02:24:30]   rt_p2b         1024x768x16  98.7

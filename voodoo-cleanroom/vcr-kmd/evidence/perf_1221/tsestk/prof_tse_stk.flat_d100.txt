@@ -1,0 +1,63 @@
+samples 92417 (header: {'samples': 92417, 'idle': 5138, 'dropped': 0})
+
+by module:
+   42.8 %    39568  engine.dll
+   21.9 %    20243  retroicd.dll
+   20.7 %    19172  glide3x.dll
+    5.5 %     5049  msvcrt.dll
+    4.8 %     4477  ntdll.dll
+    3.4 %     3188  entitiesmp.dll
+    0.3 %      274  ?
+    0.2 %      215  kernel32.dll
+    0.1 %      106  gamemp.dll
+    0.0 %       42  serioussam.exe
+    0.0 %       32  user32.dll
+    0.0 %       32  dsound.dll
+    0.0 %       19  gdi32.dll
+
+top 45 functions:
+   42.8 %    39568  engine.dll!?
+    6.5 %     5990  glide3x.dll!__grSstStatus@0
+    6.2 %     5717  glide3x.dll!__grDrawTriangleList@16
+    5.5 %     5049  msvcrt.dll!?
+    4.8 %     4477  ntdll.dll!?
+    3.4 %     3188  entitiesmp.dll!?
+    3.4 %     3119  retroicd.dll!_emit_wgt0
+    1.4 %     1276  glide3x.dll!__grDrawVertexList@20
+    1.3 %     1212  glide3x.dll!__grCommandTransportMakeRoom@12
+    1.2 %     1122  retroicd.dll!__mesa_x86_cliptest_points4
+    1.2 %     1070  retroicd.dll!_trans_4_GLubyte_4f_raw
+    0.8 %      702  glide3x.dll!__grBufferNumPending@0
+    0.7 %      655  retroicd.dll!__tnl_vb_bind_arrays
+    0.7 %      607  retroicd.dll!__mesa_sse_transform_points3_perspective
+    0.6 %      589  retroicd.dll!_tnl_compact_drawelements
+    0.6 %      543  retroicd.dll!__mesa_sse_transform_points3_general
+    0.5 %      445  retroicd.dll!_fx_render_triangles_elts_batched
+    0.5 %      443  retroicd.dll!_clip_tri_4
+    0.4 %      407  retroicd.dll!__mesa_update_texture
+    0.4 %      405  glide3x.dll!__grValidateTMUState
+    0.4 %      404  retroicd.dll!_emit_wgt0t1
+    0.4 %      399  retroicd.dll!_fx_check_IsInHardware
+    0.4 %      394  glide3x.dll!_grTexSource@16
+    0.4 %      372  retroicd.dll!__mesa_BindTexture@8
+    0.4 %      367  glide3x.dll!_grDrawVertexArray@12
+    0.4 %      346  retroicd.dll!__ac_import_texcoord
+    0.4 %      344  glide3x.dll!__grValidateState
+    0.3 %      319  retroicd.dll!_interp_wgt0
+    0.3 %      300  retroicd.dll!_fxSetupTextureEnvNapalm_NoLock
+    0.3 %      291  glide3x.dll!__grHwFifoPtr
+    0.3 %      288  retroicd.dll!_fx_sh_grTexCombineExtPair
+    0.3 %      274  ?!?
+    0.3 %      264  retroicd.dll!_fxRunPipeline
+    0.3 %      254  retroicd.dll!_clip_elt_triangles
+    0.2 %      217  retroicd.dll!__mesa_HashLookup
+    0.2 %      215  kernel32.dll!?
+    0.2 %      208  glide3x.dll!_grTexAlphaCombineExt@44
+    0.2 %      208  retroicd.dll!__mesa_TexEnvfv@12
+    0.2 %      208  retroicd.dll!__mesa_update_state
+    0.2 %      205  retroicd.dll!_fxSetupSingleTMU_NoLock
+    0.2 %      202  retroicd.dll!_client_state
+    0.2 %      183  retroicd.dll!_run_vertex_stage
+    0.2 %      180  retroicd.dll!_fx_sh_grColorCombineExt.constprop.0
+    0.2 %      175  retroicd.dll!__tnl_validate_pipeline
+    0.2 %      168  glide3x.dll!__grChipMask

@@ -1,0 +1,199 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-22T01:14:31",
+ "cells": [
+  {
+   "name": "d3_warm",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1"
+   ],
+   "fps": 11.9,
+   "seconds": 290.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_off1",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_D3PALSSE=0"
+   ],
+   "fps": 11.9,
+   "seconds": 290.4,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_on1",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1"
+   ],
+   "fps": 12.0,
+   "seconds": 285.8,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_on2",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1"
+   ],
+   "fps": 12.0,
+   "seconds": 304.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_off2",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_D3PALSSE=0"
+   ],
+   "fps": 11.9,
+   "seconds": 292.7,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_off3",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_D3PALSSE=0"
+   ],
+   "fps": 11.9,
+   "seconds": 294.9,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_on3",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1"
+   ],
+   "fps": 12.0,
+   "seconds": 292.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3p_off",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_D3PALSSE=0",
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_d3sse_off.txt",
+    "--env",
+    "RETROGL_PROF_FRAME=1000"
+   ],
+   "fps": 11.7,
+   "seconds": 312.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3p_on",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_d3sse_on.txt",
+    "--env",
+    "RETROGL_PROF_FRAME=1000"
+   ],
+   "fps": 11.8,
+   "seconds": 299.9,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "autodeploy_hold": "held by deployhold.py (voidsstr) until 2026-12-22 03:44:31 (not this round's hold)",
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 116s after going down",
+ "gamesync_before": {
+  "state": "idle",
+  "current_title": "",
+  "elapsed_s": 0,
+  "files_written": 0,
+  "titles_done": 0,
+  "titles_total": 0
+ },
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2026-12-22T02:03:58",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-22T02:03:58"
+}

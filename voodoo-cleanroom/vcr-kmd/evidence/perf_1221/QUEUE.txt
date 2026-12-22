@@ -12,4 +12,6 @@ rtstk rtstk/run_rtstk.sh
 icd0105tr icd0105tr/run_gate.sh
 swappend swappend/run_round.sh
 ue1prof ue1prof/run_ue1prof.sh
+swappend2 swappend2/run_round.sh
+tsestk2 tsestk2/run_tsestk2.sh
 deploy0104 deploy0104/run_deploy.sh

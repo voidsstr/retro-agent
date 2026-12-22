@@ -1,0 +1,9 @@
+function                                        off   off %       on    on %
+retroicd.dll!_fxd3_ensure                      1650   1.52%      123   0.11%
+retroicd.dll!_fxd3s_build_ratio                   0   0.00%      640   0.59%
+retroicd.dll!_fxd3s_build                         0   0.00%        0   0.00%
+retroicd.dll!_fxd3PaletteForDraw                996   0.92%      982   0.91%
+glide3x.dll!__grTexDownloadPalette@20           930   0.86%      935   0.87%
+palette code (the first three)                 1650   1.52%      763   0.71%
+all samples                                  108428           107953
+palette code on / off: 0.462 of the samples, 0.464 of the share; share 1.52 % -> 0.71 % of the profile

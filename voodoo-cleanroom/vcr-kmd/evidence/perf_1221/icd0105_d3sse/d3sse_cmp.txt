@@ -1,0 +1,14 @@
+cell         arm   mode        frames  seconds      fps
+d3_warm      -     640x480_32    2148    180.4  11.9069
+d3_off1      off   640x480_32    2148    180.1  11.9267
+d3_on1       on    640x480_32    2148    178.7  12.0201
+d3_on2       on    640x480_32    2148    178.6  12.0269
+d3_off2      off   640x480_32    2148    179.9  11.9400
+d3_off3      off   640x480_32    2148    180.1  11.9267
+d3_on3       on    640x480_32    2148    179.1  11.9933
+d3p_off      -     640x480_32    2148    183.9  11.6803
+d3p_on       -     640x480_32    2148    181.6  11.8282
+-- 640x480_32
+on   n=3 mean 12.0134 fps  min 11.9933  max 12.0269  spread 0.28 %
+off  n=3 mean 11.9311 fps  min 11.9267  max 11.9400  spread 0.11 %
+on / off - 1 = +0.69 %  (on faster in every cell)

@@ -1,10 +1,33 @@
 # ICD 0.1.105 candidate RETROGL_D3PALSSE: DOOM 3's DOT3 palettes with SSE1 (clean-room lane, 2026-12-21)
 
+> **Outcome (2026-12-22): the gate ran on .124. DOOM 3 +0.69 %, faster in every cell; PASSES and goes into ICD 0.1.105.** See "Result on .124" below. The rest of this page is the candidate as written before the run.
+
 **Status: built and host-tested, NOT yet run on .124.** The palettes are bit-exact to 0.1.104's on the
 host, for every input, as the DLL's own machine code computes them. Whether the change is any faster
 on the Athlon XP is not known yet, and the dev host cannot say (see "Host timing"). `run_gate.sh`
 measures it on .124. `../QUEUE.txt` lists this step, and `queue_main_1221b.sh` runs it once READY exists. READY means the
 coordinator has reviewed the script: **it was reviewed and made READY on 2026-12-21.**
+
+## Result on .124 (2026-12-22 01:14-02:04): faster in every cell, PASSES; goes into 0.1.105
+
+`d3sse_cmp.txt`, `d3sse_prof.txt`, `run_gate.log`:
+
+| arm | DOOM 3 640x480x32 (fps from frames / seconds) | mean |
+|---|---|---|
+| on (SSE palettes) | 12.0201 / 12.0269 / 11.9933 | **12.0134** |
+| off (`RETROGL_D3PALSSE=0`) | 11.9267 / 11.9400 / 11.9267 | 11.9311 |
+
+- **+0.69 %, and every on cell is faster than every off cell** (spreads 0.28 % and 0.11 %).
+- **The profile pair says why.** The palette code fell from 1.52 % to 0.71 % of the samples on the
+  Athlon XP itself: `_fxd3_ensure` 1,650 samples, against 123 + `_fxd3s_build_ratio` 640.
+- **The ICD's log proves the SSE path ran on the box:** 627,045 of the 746,857 palettes built in the
+  last cell were built with SSE.
+- **Pixels were not compared on the card.** They need not be: the builders are bit-exact to the
+  integer builders on the host. The code uses only IEEE basic operations (mul, add, min, max,
+  truncating converts; no `rcpps`/`rsqrtps`, whose results differ between CPU makers), so the
+  Athlon computes the same bits.
+- **Decision: adopted into ICD 0.1.105**, together with TEXROUND (and COMPACT2 if its review and the
+  release gate pass). The box was left as found (`box_state_after.txt`).
 
 ## What changed, and why
 

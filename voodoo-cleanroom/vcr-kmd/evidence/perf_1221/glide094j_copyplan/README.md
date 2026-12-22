@@ -1,5 +1,7 @@
 # h5 Glide COPYPLAN (094j) for the Voodoo 5 6000 (.124), 2026-12-21
 
+> **Outcome (2026-12-21): the gate ran on .124. COPYPLAN is neutral (RtCW +0.8 %, inside its own spread; every other title equal) and is NOT adopted.** See "Result on .124" below. The rest of this page is the candidate as written before the run.
+
 **Clean-room lane. A candidate: built and tested on the host, not run on the card, not deployed.**
 Candidate h5 Glide `glide3x_h5_094j_copyplan_c_71b714bf.dll` (C triangle-setup build, md5
 `71b714bf`). Fork `voidsstr/retro3dfx-glide`, branch `retro3dfx-094j-copyplan`, commit `de073c8`, on
@@ -7,6 +9,34 @@ Candidate h5 Glide `glide3x_h5_094j_copyplan_c_71b714bf.dll` (C triangle-setup b
 committed**. The gate (`run_gate.sh`) was dry-run only when it was written. **The coordinator reviewed it on
 2026-12-21, set its cells to an ABBA order and made it READY** (`../QUEUE.txt` lists this folder), so
 `queue_main_1221b.sh` runs it when the queue reaches it.
+
+## Result on .124 (2026-12-21 22:30-23:22): neutral, NOT adopted
+
+The gate ran in full: 57 cells, one clean cfg 5 boot, every cell loaded 71b714bf, and only the off
+cells carried `FX_GLIDE_COPYPLAN=0` (`ab_summary.txt`, `round.log`, `run_gate.log`). The box was left
+as found (`box_state_after.txt`).
+
+| title | off (`FX_GLIDE_COPYPLAN=0`) | on (the plan) | on/off | pairs on > off |
+|---|---|---|---|---|
+| RtCW 1024x768x16 | 100.7 / 101.4 / 101.6 / 98.8 / 101.4 | 100.3 / 100.6 / 102.1 / 101.6 / 103.4 | +0.81 % | 3 of 5 |
+| TSE 1024x768x32 | 51.3 / 51.4 / 51.4 | 51.3 / 51.2 / 51.3 | -0.19 % | 0 of 3 |
+| Quake III 16-bit | 154.4 / 154.3 / 154.2 | 154.4 / 154.2 / 154.5 | +0.04 % | 1 of 3 |
+| Quake III 32-bit | 122.1 / 122.0 / 122.0 | 122.2 / 122.0 / 122.0 | +0.03 % | 1 of 3 |
+| CS 1.6 | 105.5 / 134.3 / 133.8 | 133.4 / 133.7 / 134.5 | see below | 2 of 3 |
+| Quake II 32-bit | 172.2 / 172.6 / 172.5 | 172.8 / 172.6 / 172.3 | +0.08 % | 1 of 3 |
+| UT99 Glide 16-bit | 65.4 / 65.2 | 65.3 / 65.0 | -0.22 % | 0 of 2 |
+| DOOM 3 640x480x32 | 12.2 / 12.2 | 12.2 / 12.2 | 0 % | 0 of 2 |
+
+- **RtCW, the cell the plan was built for, moved +0.8 %, within its own run-to-run spread**
+  (98.8-101.6 in the off arm alone). Every other title is equal.
+- **CS 1.6's first off cell (105.5) is the warm-up drift, not the arm.** CS climbs with run order on
+  this box (51.5 -> 84.4 -> 105.5 -> 133-134 here); after it settles, the arms are equal.
+- **Why so little:** `__grDrawTriangleList` is store-bound. The plan removes the per-float walk of
+  `tsuDataList`, but the CPU still waits on the same bytes going out over PCI at ~230 MB/s
+  (`../rtstk/README.md`; `voodoo-cleanroom/docs/research/v5-1221/host-fifo.md`). Fewer instructions
+  around the same stores buy nothing measurable.
+- **Decision: not adopted.** The fork branch `retro3dfx-094j-copyplan` stays as a record; 094i stays
+  the Glide candidate.
 
 ## Why
 

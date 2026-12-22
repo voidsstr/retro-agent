@@ -1,0 +1,6 @@
+vcrsamp: DEUSEX.EXE pid 1808 started: instance 1 since vcrsamp did - not sampled, waiting for instance 2 (--nth)
+vcrsamp: target DEUSEX.EXE pid 488
+vcrsamp:   thread 652: 1015 ms CPU in 1000 ms  <- sampled
+vcrsamp: sampling thread 652 of DEUSEX.EXE (pid 488) at about 1000 Hz for 90 s with stacks -> C:\vcr\ue1prof_dx.txt
+vcrsamp: wrote C:\vcr\ue1prof_dx.txt: 90070 samples, 13250 addresses, 36 modules; stack records -> .stk
+vcrsamp: done: end=secs, 90070 samples in 90000 ms

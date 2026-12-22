@@ -1,0 +1,47 @@
+[23:56:41] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 21 timed cell(s), shots none
+[23:56:41]   the box is already held by deployhold.py (voidsstr) until 2026-12-22 03:08:38 (not this round's hold)
+[23:56:41]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[23:57:27]   [1/21] rt16_warm      rtcw:retrogl    1024x768x16  98.2 fps
+[23:58:19]   [2/21] rt16_x1        rtcw:retrogl    1024x768x16  95.6 fps
+[23:59:15]   [3/21] rt16_o1        rtcw:retrogl    1024x768x16  98.8 fps
+[00:00:02]   [4/21] rt16_s1        rtcw:retrogl    1024x768x16  104.3 fps
+[00:00:48]   [5/21] rt16_o2        rtcw:retrogl    1024x768x16  103.6 fps
+[00:01:33]   [6/21] rt16_s2        rtcw:retrogl    1024x768x16  107.6 fps
+[00:02:18]   [7/21] rt16_x2        rtcw:retrogl    1024x768x16  103.2 fps
+[00:03:04]   [8/21] rt16_s3        rtcw:retrogl    1024x768x16  107.8 fps
+[00:03:48]   [9/21] rt16_x3        rtcw:retrogl    1024x768x16  103.2 fps
+[00:04:34]   [10/21] rt16_o3        rtcw:retrogl    1024x768x16  102.9 fps
+[00:05:19]   [11/21] rt640_warm     rtcw:retrogl    640x480x16  106.3 fps
+[00:06:03]   [12/21] rt640_x1       rtcw:retrogl    640x480x16  106.1 fps
+[00:06:48]   [13/21] rt640_o1       rtcw:retrogl    640x480x16  108.5 fps
+[00:07:34]   [14/21] rt640_s1       rtcw:retrogl    640x480x16  111.5 fps
+[00:08:18]   [15/21] rt640_o2       rtcw:retrogl    640x480x16  108.2 fps
+[00:09:03]   [16/21] rt640_s2       rtcw:retrogl    640x480x16  110.2 fps
+[00:09:49]   [17/21] rt640_x2       rtcw:retrogl    640x480x16  106.7 fps
+[00:10:33]   [18/21] rt640_s3       rtcw:retrogl    640x480x16  113.0 fps
+[00:11:19]   [19/21] rt640_x3       rtcw:retrogl    640x480x16  106.6 fps
+[00:12:04]   [20/21] rt640_o3       rtcw:retrogl    640x480x16  108.1 fps
+[00:12:49]   [21/21] rt_xlog        rtcw:retrogl    1024x768x16  103.1 fps
+[00:12:50]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 953067 bytes
+[00:12:50] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105_xstrips/round_xs_rt/round.json
+[00:12:50]   rt16_warm      1024x768x16  98.2
+[00:12:50]   rt16_x1        1024x768x16  95.6
+[00:12:50]   rt16_o1        1024x768x16  98.8
+[00:12:50]   rt16_s1        1024x768x16  104.3
+[00:12:50]   rt16_o2        1024x768x16  103.6
+[00:12:50]   rt16_s2        1024x768x16  107.6
+[00:12:50]   rt16_x2        1024x768x16  103.2
+[00:12:50]   rt16_s3        1024x768x16  107.8
+[00:12:50]   rt16_x3        1024x768x16  103.2
+[00:12:50]   rt16_o3        1024x768x16  102.9
+[00:12:50]   rt640_warm     640x480x16  106.3
+[00:12:50]   rt640_x1       640x480x16  106.1
+[00:12:50]   rt640_o1       640x480x16  108.5
+[00:12:50]   rt640_s1       640x480x16  111.5
+[00:12:50]   rt640_o2       640x480x16  108.2
+[00:12:50]   rt640_s2       640x480x16  110.2
+[00:12:50]   rt640_x2       640x480x16  106.7
+[00:12:50]   rt640_s3       640x480x16  113.0
+[00:12:50]   rt640_x3       640x480x16  106.6
+[00:12:50]   rt640_o3       640x480x16  108.1
+[00:12:50]   rt_xlog        1024x768x16  103.1
