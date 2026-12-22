@@ -90,7 +90,7 @@ $(OUT)/vcrctl.exe: tools/vcrctl.c $(PACE_H) tools/vcr_sliaa.h $(wildcard include
 # not part of `all`, so a tree without the SDK still builds the driver.
 GLIDE_SDK ?= ../out/sdk/include
 glidelab: $(OUT)/glidelab.exe
-$(OUT)/glidelab.exe: tools/glidelab.c $(PACE_H) | $(OUT)
+$(OUT)/glidelab.exe: tools/glidelab.c tools/glidelab_ov.h $(PACE_H) | $(OUT)
 	$(CC) -O1 -Wall -march=i586 -I$(GLIDE_SDK) tools/glidelab.c -o $@ -static -lgdi32 -luser32 -ladvapi32
 
 # the self-checking lab programs (Win32 user mode): DirectDraw, Direct3D 8, GDI.

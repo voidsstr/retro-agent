@@ -12,6 +12,9 @@
     glidelab_run.py 192.168.1.124 fill --res 1280x1024 --cfg 0 --layers 8 --frames 120 --tex 1
     glidelab_run.py 192.168.1.124 fill --res 1280x1024 --cfg 0 --layers 8 --frames 120 \\
         --tex 1 --zt --no2ppc
+    # how far the CPU runs ahead of the bus (overlap, 2026-12-22), a committed build:
+    glidelab_run.py 192.168.1.124 overlap --cfg 5 --glide C:\\WINDOWS\\system32\\glide3x.dll \\
+        --exe evidence/perf_1221/overlap/glidelab_overlap_<md5>.exe
 
 Uploads out/glidelab.exe to C:\\vcr\\glidelab\\, writes the SLI/AA config the
 way the bench runner does (registry + env), runs it through `start /wait` (a
@@ -151,6 +154,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -381,21 +385,29 @@ def fill_option_refusal(a):
 
 
 TRIS_OPTIONS = ("tris_tex", "tris_z", "tris_cull", "tris_rounds", "tris_batches", "tris_kinds")
+# the four overlap takes as well - its vertex and its rounds; --tris-cull and
+# --tris-kinds are tris's alone (glidelab.c refuses them in overlap)
+TRIS_OVERLAP_OPTIONS = ("tris_tex", "tris_z", "tris_rounds", "tris_batches")
 
 
 def tris_option_refusal(a):
     """None, or why the --tris-* options cannot be passed: they are glidelab
-    tris's (glidelab.exe refuses them in any other mode), and their ranges are
-    glidelab.c's - refused here, before anything connects or switches."""
+    tris's (glidelab.exe refuses them in any other mode, but for the four
+    overlap takes), and their ranges are glidelab.c's - refused here, before
+    anything connects or switches."""
     # `is not`: 0 is a value given (--tris-z 0), not an absent option
     given = [k for k in TRIS_OPTIONS
              if getattr(a, k, None) is not None and getattr(a, k, None) is not False]
     if not given:
         return None
-    if getattr(a, "mode", None) != "tris" or getattr(a, "then", None):
+    mode, then = getattr(a, "mode", None), getattr(a, "then", None)
+    if mode == "overlap" and not then:
+        if any(k not in TRIS_OVERLAP_OPTIONS for k in given):
+            return ("--tris-cull / --tris-kinds REFUSED: they are tris options overlap does not "
+                    "take (it draws one kind, grDrawTriangle, with culling off)")
+    elif mode != "tris" or then:
         return ("--tris-* REFUSED: they are tris options, and tris runs alone (MODE "
-                f"{getattr(a, 'mode', None)}" + (f", --then {a.then}" if getattr(a, "then", None)
-                                                  else "") + ")")
+                f"{mode}" + (f", --then {then}" if then else "") + ")")
     rounds, batches = getattr(a, "tris_rounds", None), getattr(a, "tris_batches", None)
     if rounds is not None and not 1 <= rounds <= 32:
         return f"--tris-rounds {rounds} REFUSED: 1 to 32"
@@ -441,6 +453,137 @@ def tris_args(a):
     return out
 
 
+# overlap (2026-12-22): glidelab_ov.h's limits and glidelab.c's defaults
+OV_OPTIONS = ("ov_k", "ov_spin")
+OV_K_DEFAULT = "1,2,4,8,16,32"
+OV_SPIN_DEFAULT = "0,0.5,1,2,4"
+OV_TRIS_BATCH = 1536            # triangles a batch (glidelab.c TRIS_BATCH)
+OV_MAX_LIST = 8                 # entries a list
+OV_MAX_SPIN_NS = 100000         # 100 us
+# the work estimate's bounds: a triangle at twice what perf_1220/tris measured
+# (0.486 us), every spin unhidden, and each cell's log line flushed to disk
+OV_TRI_US_BOUND = 1.0
+OV_CELL_S = 0.1
+OV_CALIBRATE_S = 0.25           # the TSC timed against the counter, twice ~100 ms
+
+
+def ov_k_list(s):
+    """glidelab_ov.h ov_parse_k on the host: [K, ...], or None for a list
+    glidelab.exe refuses - whole numbers dividing 1536, strictly ascending,
+    1 to 8 of them, single commas, nothing else."""
+    if not isinstance(s, str) or not s:
+        return None
+    toks = s.split(",")
+    if not 1 <= len(toks) <= OV_MAX_LIST:
+        return None
+    out = []
+    for t in toks:
+        if not re.fullmatch(r"[1-9][0-9]{0,3}", t):
+            return None
+        v = int(t)
+        if v > OV_TRIS_BATCH or OV_TRIS_BATCH % v or (out and v <= out[-1]):
+            return None
+        out.append(v)
+    return out
+
+
+def ov_spin_list(s):
+    """glidelab_ov.h ov_parse_spin on the host: [ns, ...], or None for a list
+    glidelab.exe refuses - microseconds 0 to 100 with at most 3 decimals, the
+    first 0, strictly ascending, 1 to 8 of them."""
+    if not isinstance(s, str) or not s:
+        return None
+    toks = s.split(",")
+    if not 1 <= len(toks) <= OV_MAX_LIST:
+        return None
+    out = []
+    for t in toks:
+        m = re.fullmatch(r"(0|[1-9][0-9]{0,2})(?:\.([0-9]{1,3}))?", t)
+        if not m:
+            return None
+        v = int(m.group(1)) * 1000 + int((m.group(2) or "").ljust(3, "0"))
+        if v > OV_MAX_SPIN_NS or (not out and v) or (out and v <= out[-1]):
+            return None
+        out.append(v)
+    return out
+
+
+def overlap_work_s(k_list, spin_ns, rounds, batches):
+    """The most an overlap session's own work takes, in seconds: every cell
+    every round - a warm batch and `batches` timed ones of 1536 triangles at
+    OV_TRI_US_BOUND us with every spin unhidden, then the spins alone - plus
+    a log line a cell and the two TSC calibrations. The opens and closes are
+    session_budget's."""
+    us = 0.0
+    for k in k_list:
+        groups = OV_TRIS_BATCH // k
+        for ns in spin_ns:
+            spin = groups * ns / 1000.0
+            us += (batches + 1) * (OV_TRIS_BATCH * OV_TRI_US_BOUND + spin) + batches * spin
+    cells = len(k_list) * len(spin_ns)
+    return rounds * (us / 1e6 + cells * OV_CELL_S) + OV_CALIBRATE_S
+
+
+def overlap_option_refusal(a):
+    """None, or why an overlap session cannot be asked for as given: --ov-k /
+    --ov-spin are overlap's (glidelab.exe refuses them in any other mode), the
+    lists are glidelab_ov.h's, and the work must fit --timeout - all refused
+    here, before anything connects or switches."""
+    mode, then = getattr(a, "mode", None), getattr(a, "then", None)
+    given = [k for k in OV_OPTIONS if getattr(a, k, None) is not None]
+    if given and (mode != "overlap" or then):
+        return ("--ov-k / --ov-spin REFUSED: they are overlap options, and overlap runs alone "
+                f"(MODE {mode}" + (f", --then {then}" if then else "") + ")")
+    if mode != "overlap":
+        return None
+    kraw = getattr(a, "ov_k", None)
+    sraw = getattr(a, "ov_spin", None)
+    k = ov_k_list(OV_K_DEFAULT if kraw is None else kraw)
+    if k is None:
+        return (f"--ov-k {kraw!r} REFUSED: 1 to {OV_MAX_LIST} whole numbers dividing "
+                f"{OV_TRIS_BATCH}, strictly ascending, comma-separated")
+    spin = ov_spin_list(OV_SPIN_DEFAULT if sraw is None else sraw)
+    if spin is None:
+        return (f"--ov-spin {sraw!r} REFUSED: 1 to {OV_MAX_LIST} microsecond values 0 to "
+                f"{OV_MAX_SPIN_NS // 1000} with at most 3 decimals, the first 0, strictly "
+                "ascending, comma-separated")
+    rounds = getattr(a, "tris_rounds", None) or 5
+    batches = getattr(a, "tris_batches", None) or 100
+    work = overlap_work_s(k, spin, rounds, batches)
+    timeout = getattr(a, "timeout", 180)
+    if work > timeout:
+        return (f"overlap REFUSED: {len(k)} x {len(spin)} cells x {rounds} rounds x {batches} "
+                f"batches can take {work:.0f} s of work and --timeout is {timeout} s - raise "
+                "--timeout or ask for fewer cells, rounds or batches")
+    return None
+
+
+def lab_exe(a):
+    """The glidelab.exe a run uploads: --exe, else this tree's out/glidelab.exe"""
+    exe = getattr(a, "exe", None)
+    return Path(exe) if exe else KMD / "out" / "glidelab.exe"
+
+
+def exe_refusal(a):
+    """None, or why --exe cannot be uploaded: it must be a file, and an .exe"""
+    exe = getattr(a, "exe", None)
+    if exe is None:
+        return None
+    if not Path(exe).is_file() or not exe.lower().endswith(".exe"):
+        return f"--exe {exe!r} REFUSED: not an .exe file on this host"
+    return None
+
+
+def overlap_args(a):
+    """glidelab's argv for the overlap lists given (none: glidelab's defaults)"""
+    out = []
+    if getattr(a, "ov_k", None) is not None:
+        out += ["--ov-k", a.ov_k]
+    if getattr(a, "ov_spin", None) is not None:
+        out += ["--ov-spin", a.ov_spin]
+    return out
+
+
 def option_echo_error(res, a, mode):
     """None, or why a session's RESULT does not show the fill case / --no2ppc
     it was started with. glidelab.exe ignores an option it does not know
@@ -457,6 +600,20 @@ def option_echo_error(res, a, mode):
         tt, tz = getattr(a, "tris_tex", None), getattr(a, "tris_z", None)
         want.update(tex=2 if tt is None else tt, z=1 if tz is None else tz,
                     cull=int(bool(getattr(a, "tris_cull", False))))
+    if mode == "overlap":
+        # the vertex, the rounds and the cells asked (glidelab.c's defaults
+        # for what was not given); the spins compared in whole ns
+        tt, tz = getattr(a, "tris_tex", None), getattr(a, "tris_z", None)
+        kraw, sraw = getattr(a, "ov_k", None), getattr(a, "ov_spin", None)
+        want.update(tex=2 if tt is None else tt, z=1 if tz is None else tz,
+                    rounds=getattr(a, "tris_rounds", None) or 5,
+                    batches=getattr(a, "tris_batches", None) or 100,
+                    k=ov_k_list(OV_K_DEFAULT if kraw is None else kraw),
+                    spin_ns=ov_spin_list(OV_SPIN_DEFAULT if sraw is None else sraw))
+        spins = res.get("spin_us")
+        res = dict(res, spin_ns=[round(x * 1000) for x in spins]
+                   if isinstance(spins, list) and all(isinstance(x, (int, float)) for x in spins)
+                   else spins)
     wrong = {k: (v, res.get(k)) for k, v in want.items() if (v or k in res) and res.get(k) != v}
     if not wrong:
         return None
@@ -657,6 +814,10 @@ async def run_mode(box, a, mode):
         args += ["--maplog", maplog]
     if mode == "tris":
         args += tris_args(a)
+    if mode == "overlap":
+        # the four tris options it takes (the refusal keeps the other two
+        # out), then its own lists
+        args += tris_args(a) + overlap_args(a)
     if mode == "residue":
         why = residue_refusal(a, mode)
         if why:
@@ -905,7 +1066,11 @@ async def main_async(a):
                     "build (fork 631221b or later) first")
         return 2
     await box.text(rf"MKDIR {DIR}")
-    await box.upload(rf"{DIR}\glidelab.exe", (KMD / "out" / "glidelab.exe").read_bytes())
+    exe = lab_exe(a).read_bytes()
+    if getattr(a, "exe", None):
+        # a named build (a step's committed copy): which one ran, in the run's own log
+        print(f"  glidelab.exe: {a.exe} md5 {hashlib.md5(exe).hexdigest()}", flush=True)
+    await box.upload(rf"{DIR}\glidelab.exe", exe)
     put_back = None
     if a.cfg is not None:
         inst, _ = await vb.find_display_instance(box)
@@ -962,7 +1127,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("host")
     ap.add_argument("mode", choices=("fill", "bands", "texmem", "edges", "tbuffer", "cycle",
-                                     "abandon", "residue", "tris"))
+                                     "abandon", "residue", "tris", "overlap"))
     ap.add_argument("--res", default="640x480")
     ap.add_argument("--refresh", type=int, default=60,
                     help=f"one of {', '.join(map(str, GLIDE_HZ))} (glidelab.c's table)")
@@ -1052,6 +1217,16 @@ def main():
                     help="tris: batches of 1536 triangles a kind a round, 1 to 10000 (default 100)")
     ap.add_argument("--tris-kinds", default=None,
                     help="tris: tri, list, strip1..64 (dividing 1536), comma-separated")
+    ap.add_argument("--ov-k", default=None,
+                    help=f"overlap: triangles a group, up to {OV_MAX_LIST} divisors of 1536, "
+                         f"ascending (default {OV_K_DEFAULT})")
+    ap.add_argument("--ov-spin", default=None,
+                    help=f"overlap: us of register-only spin after each group, up to "
+                         f"{OV_MAX_LIST} values 0 to 100 with at most 3 decimals, ascending, the "
+                         f"first 0 (default {OV_SPIN_DEFAULT})")
+    ap.add_argument("--exe", default=None,
+                    help="the glidelab.exe to upload (default out/glidelab.exe, this tree's own "
+                         "build): a step names a committed build it checked by md5")
     a = ap.parse_args()
     if a.cycles > MAX_CYCLES:
         ap.error(f"--cycles {a.cycles} REFUSED: at most {MAX_CYCLES} (each open and each "
@@ -1059,7 +1234,8 @@ def main():
     if a.trace_cfg and not a.trace:
         ap.error("--trace-cfg REFUSED without --trace 1 or 2 (the dumps are part of a trace)")
     why = (bad_refresh(a.refresh) or aa_lfb_read_refusal(a) or fill_option_refusal(a)
-           or residue_refusal(a) or tris_option_refusal(a))
+           or residue_refusal(a) or tris_option_refusal(a) or overlap_option_refusal(a)
+           or exe_refusal(a))
     if why:
         ap.error(why)
     sys.exit(asyncio.run(main_async(a)))

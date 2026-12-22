@@ -46,6 +46,13 @@
  *            by round. --tris-tex 0..2 / --tris-z 0|1 shape the vertex (RtCW's
  *            9 words by default), --tris-cull tests culling with none dropped,
  *            --tris-kinds picks the kinds. The comment above do_tris().
+ *   overlap  (2026-12-22) how far the CPU gets ahead of the bus: tris's
+ *            grDrawTriangle in groups of K, each group followed by S us of
+ *            spin that touches registers only, timed against the triangles
+ *            alone and the spin alone - the time hidden is the transfer the
+ *            CPU's work overlapped. --ov-k / --ov-spin pick the cells;
+ *            --tris-tex, --tris-z, --tris-rounds, --tris-batches apply. The
+ *            comment above do_overlap().
  *   abandon  open, draw, and exit WITHOUT grSstWinClose/grGlideShutdown -
  *            what a crashed or force-killed game leaves; the kernel driver
  *            must put the desktop back and turn SLI off by itself. Run it,
@@ -173,6 +180,8 @@
 #include "glide.h"
 #include "g3ext.h"          /* the Napalm extensions residue leaves state through */
 #include "vcr_pace.h"
+#define OV_SNPRINTF _snprintf       /* msvcrt's, as every other RESULT here is written */
+#include "glidelab_ov.h"            /* overlap's arithmetic - the host tests compile it too */
 
 /* 2 open/close pairs already exercise enable -> disable -> enable; the 10 this
  * used to default to were 20 re-syncs of .124's CRT ~0.3 s apart (2026-09-26) */
@@ -392,6 +401,16 @@ static int         g_tris, g_tris_tex = 2, g_tris_z = 1, g_tris_cull;
 static int         g_tris_rounds = 5, g_tris_batches = 100;
 static const char *g_tris_kinds = "tri,list,strip2,strip4,strip8,strip16,strip64";
 static const char *g_tris_bad;
+/* overlap's own options (2026-12-22), outside O as well: --ov-k LIST and --ov-spin LIST
+ * as given - the argv loop only stores them, glidelab_ov.h parses them after it (a list
+ * that is not one is refused there, before anything loads). g_ov = one was given
+ * (refused in any other mode); g_tris_only = --tris-cull or --tris-kinds, the two tris
+ * options overlap does not take (the other four shape its vertex and its rounds) */
+static int         g_ov, g_tris_only;
+static const char *g_ov_k_arg = "1,2,4,8,16,32", *g_ov_spin_arg = "0,0.5,1,2,4";
+static int         g_ov_k[OV_MAX_LIST], g_ov_nk;
+static unsigned    g_ov_s[OV_MAX_LIST];
+static int         g_ov_ns;
 
 /* SSTH3_SLI_AA_CONFIGURATION values that turn anti-aliasing on (Glide's
  * gpci.c: 1 = 2-sample on one chip, 3/6 = 2-sample, 4/7 = 4-sample, 8 =
@@ -1673,6 +1692,10 @@ static int do_residue(void)
 #define TRIS_MAX_KINDS   12
 #define TRIS_MAX_LEN     64
 #define TRIS_MAX_VERTS   (TRIS_BATCH * 3)
+/* overlap draws this batch in groups (glidelab_ov.h): the same 1536 triangles, and
+ * --tris-rounds' 32 rounds fit its per-round arrays */
+typedef char ov_batch_is_the_tris_batch[TRIS_BATCH == OV_TRIS_BATCH ? 1 : -1];
+typedef char ov_rounds_fit[OV_MAX_ROUNDS >= 32 ? 1 : -1];
 
 typedef struct { float x, y, ooz, oow; FxU32 argb; float s0, t0, s1, t1; } trvtx;   /* 36 B */
 typedef struct { char name[16]; int kind, len; } tris_kind_t;    /* kind 0 tri, 1 list, 2 strip */
@@ -1803,8 +1826,8 @@ static void tris_batch(const tris_kind_t *k)
     }
 }
 
-/* tris's state on top of flat_state(): the vertex layout, Z, the cull, the
- * colour and the textures. 0, or the exit code after a RESULT that says why */
+/* tris's state on top of flat_state() (overlap's too): the vertex layout, Z, the
+ * cull, the colour and the textures. 0, or the exit code after a RESULT that says why */
 static int tris_state(void)
 {
     static unsigned short tex[8 * 8];
@@ -1820,8 +1843,8 @@ static int tris_state(void)
     p_grVertexLayout(GR_PARAM_ST1, 28, g_tris_tex >= 2 ? GR_PARAM_ENABLE : GR_PARAM_DISABLE);
     if (g_tris_z) {
         if (!p_grDepthBufferMode || !p_grDepthBufferFunction || !p_grDepthMask) {
-            say("RESULT {\"mode\":\"tris\",\"error\":\"a depth entry point is missing\"%s}",
-                tail_json());
+            say("RESULT {\"mode\":\"%s\",\"error\":\"a depth entry point is missing\"%s}",
+                O.mode, tail_json());
             return 9;
         }
         p_grDepthBufferMode(GR_DEPTHBUFFER_ZBUFFER);
@@ -1838,15 +1861,15 @@ static int tris_state(void)
     if (!p_grTexMinAddress || !p_grTexMaxAddress || !p_grTexTextureMemRequired ||
         !p_grTexDownloadMipMap || !p_grTexSource || !p_grTexCombine || !p_grTexFilterMode ||
         !p_grTexMipMapMode || !p_grTexClampMode) {
-        say("RESULT {\"mode\":\"tris\",\"error\":\"a texture entry point is missing\"%s}",
-            tail_json());
+        say("RESULT {\"mode\":\"%s\",\"error\":\"a texture entry point is missing\"%s}",
+            O.mode, tail_json());
         return 9;
     }
     if (p_grGet)
         p_grGet(GR_NUM_TMU, sizeof ntmu, &ntmu);
     if (ntmu < g_tris_tex) {
-        say("RESULT {\"mode\":\"tris\",\"error\":\"--tris-tex %d needs %d TMUs and this Glide "
-            "reports %d\"%s}", g_tris_tex, g_tris_tex, (int)ntmu, tail_json());
+        say("RESULT {\"mode\":\"%s\",\"error\":\"--tris-tex %d needs %d TMUs and this Glide "
+            "reports %d\"%s}", O.mode, g_tris_tex, g_tris_tex, (int)ntmu, tail_json());
         return 9;
     }
     for (i = 0; i < 64; i++)
@@ -1860,8 +1883,8 @@ static int tris_state(void)
         FxU32 need = p_grTexTextureMemRequired(GR_MIPMAPLEVELMASK_BOTH, &info);
         FxU32 lo = p_grTexMinAddress(tmu), hi = p_grTexMaxAddress(tmu), a = 0;
         if (!tex_slot(lo, hi, need, &a)) {
-            say("RESULT {\"mode\":\"tris\",\"error\":\"no room for an 8x8 texture on TMU %d\"%s}",
-                tmu, tail_json());
+            say("RESULT {\"mode\":\"%s\",\"error\":\"no room for an 8x8 texture on TMU %d\"%s}",
+                O.mode, tmu, tail_json());
             return 9;
         }
         p_grTexDownloadMipMap(tmu, a, GR_MIPMAPLEVELMASK_BOTH, &info);
@@ -1965,6 +1988,148 @@ static int do_tris(void)
     return g_focus_lost ? 12 : 0;
 }
 
+/* ---- overlap (2026-12-22): how far the CPU gets ahead of the bus ----------------------
+ *
+ * On .124 our Glide sends its commands as CPU stores, write-combined, into a command FIFO
+ * in the card's memory, over the V5 6000's PCI-66 at about 230 MB/s (tris above: 0.486 us
+ * a 112-byte triangle), and the chip cannot fetch them itself (docs/research/v5-1221/
+ * host-fifo.md: no bus mastering, AGP strapped off). In RtCW 27.6 % of a frame is the
+ * CPU stalled on those stores (perf_1221/rtstk). The transfer can only be hidden under
+ * CPU work done while the stores drain - and only as far as the CPU can run ahead of the
+ * bus: its write-combining buffers (four of 64 bytes on the K7), then whatever the
+ * northbridge and the HiNT bridge post. That lead decides the design of any overlap
+ * (host-fifo.md 5): this measures it.
+ *
+ * A cell (K, S) is tris's `tri` kind - the strip16 triangles, one grDrawTriangle each,
+ * one 3dfx packet each (tris_bytes(); 112 bytes with RtCW's vertex, --tris-tex 2 and
+ * --tris-z 1) - in groups of K, each group followed by S us of spin that touches
+ * registers only (glidelab_ov.h ov_spin: RDTSC, SUB, CMP, JB - nothing that serializes,
+ * nothing uncached, so the stores before it keep draining while it runs). A batch is the
+ * TRIS_BATCH triangles in groups, --tris-batches batches timed from a grFinish to a
+ * grFinish, after one warm batch. Per cell and round, us a group:
+ *   comb    the groups with their spins
+ *   spin    the same spins with no triangle (grFinish around them as well)
+ * and from the medians over the rounds run (glidelab_ov.h ov_row):
+ *   tri     the comb of the same K's S = 0 cell: the triangles alone
+ *   hidden  tri + spin - comb; "hidden_frac" = hidden / min(tri, spin); "hidden_bytes" =
+ *           hidden x bytes a group / tri, the bus bytes that moved while the CPU spun
+ * The cells take turns round by round (--tris-rounds), as do_tris's kinds do, so a drift
+ * on the box shows in every cell alike. The spins are timed by the TSC, its rate measured
+ * against QueryPerformanceCounter before the rounds ("tsc_mhz") and again after them
+ * ("tsc_mhz_end": a rate that moved says the spins were not the length asked). --ov-k and
+ * --ov-spin pick the cells; their limits are glidelab_ov.h's, refused before anything
+ * loads. Reading it: at a spin longer than the lead takes to drain, "hidden_bytes" rises
+ * with K to a level and stays there - that level is the lead. A group smaller than the
+ * lead hides at most its own transfer, less what the CPU takes to issue it; a spin
+ * shorter than the drain is hidden whole ("hidden_frac" 1). */
+
+/* one batch: the TRIS_BATCH triangles of tris_triples() in groups of k, each group
+ * followed by `ticks` TSC ticks of spin (0: none) */
+static void ov_batch(int k, int groups, uint32_t ticks)
+{
+    void **v = g_trl;
+    int g, j;
+    for (g = 0; g < groups; g++) {
+        for (j = 0; j < k; j++, v += 3)
+            p_grDrawTriangle(v[0], v[1], v[2]);
+        ov_spin(ticks);
+    }
+}
+
+/* the spins of one batch, with no triangle */
+static void ov_spins(int groups, uint32_t ticks)
+{
+    int g;
+    for (g = 0; g < groups; g++)
+        ov_spin(ticks);
+}
+
+/* the TSC's rate in MHz, timed against the performance counter across ~100 ms (each
+ * end read in the same order, counter then TSC); 0 when there is no counter */
+static double ov_calibrate(void)
+{
+    LARGE_INTEGER f, q0, q1;
+    uint64_t t0, t1;
+    if (!QueryPerformanceFrequency(&f) || f.QuadPart <= 0)
+        return 0.0;
+    QueryPerformanceCounter(&q0);
+    t0 = ov_rdtsc();
+    Sleep(100);
+    QueryPerformanceCounter(&q1);
+    t1 = ov_rdtsc();
+    return ov_mhz(t1 - t0, q1.QuadPart - q0.QuadPart, f.QuadPart);
+}
+
+static int do_overlap(void)
+{
+    static ov_cell_t cell[OV_MAX_CELLS];
+    static char out[OV_OUT_BYTES];
+    static const tris_kind_t tri = { "tri", 0, 1 };      /* what overlap sends: tris's kind 0 */
+    uint32_t ticks[OV_MAX_CELLS];
+    const int words = tris_words();
+    const double bytes = tris_bytes(&tri, words);
+    const int n = ov_cells(g_ov_k, g_ov_nk, g_ov_s, g_ov_ns, cell);
+    double mhz, mhz_end, t0;
+    int r, i, b, rc, at, len, full = 0;
+    if ((rc = tris_state()) != 0)
+        return g_focus_lost ? 12 : rc;
+    mhz = ov_calibrate();
+    if (!(mhz >= OV_MIN_MHZ && mhz <= OV_MAX_MHZ)) {
+        say("RESULT {\"mode\":\"overlap\",\"error\":\"the TSC measured %.3f MHz against "
+            "QueryPerformanceCounter - no rate to time a spin by\"%s}", mhz, tail_json());
+        return 9;
+    }
+    for (i = 0; i < n; i++)
+        ticks[i] = ov_ticks(cell[i].s_ns, mhz);
+    say("overlap: %d cell(s) (%d K x %d spin) x %d round(s), %d batch(es) of %d triangles, "
+        "%d words a vertex (tex %d, Z %d), %.0f bytes a triangle, TSC %.3f MHz", n, g_ov_nk,
+        g_ov_ns, g_tris_rounds, g_tris_batches, TRIS_BATCH, words, g_tris_tex, g_tris_z,
+        bytes, mhz);
+    tris_triples();
+    p_grBufferClear(0, 0, 0xffff);
+    for (r = 0; r < g_tris_rounds && !g_focus_lost; r++) {
+        for (i = 0; i < n && !g_focus_lost; i++) {
+            ov_cell_t *const q = &cell[i];
+            ov_batch(q->k, q->groups, ticks[i]);        /* warm: caches, FIFO, state */
+            p_grFinish();
+            t0 = now_s();
+            for (b = 0; b < g_tris_batches; b++)
+                ov_batch(q->k, q->groups, ticks[i]);
+            p_grFinish();
+            q->comb[r] = (now_s() - t0) * 1e6 / ((double)q->groups * g_tris_batches);
+            pump();
+            t0 = now_s();                               /* the FIFO is idle: finished above */
+            for (b = 0; b < g_tris_batches; b++)
+                ov_spins(q->groups, ticks[i]);
+            p_grFinish();
+            q->spin[r] = (now_s() - t0) * 1e6 / ((double)q->groups * g_tris_batches);
+            say("  round %d K %4d S %7.3f us: %.4f us a group, the spin alone %.4f", r, q->k,
+                q->s_ns / 1000.0, q->comb[r], q->spin[r]);
+            pump();
+        }
+        if (i == n)
+            full = r + 1;           /* a round cut short (focus lost) is not counted */
+    }
+    r = full;
+    mhz_end = ov_calibrate();
+    at = _snprintf(out, sizeof out, "RESULT {\"mode\":\"overlap\",\"res\":\"%s\",\"cfg\":%d,"
+                   "\"chips\":%d,\"tex\":%d,\"z\":%d,\"words_per_vertex\":%d,"
+                   "\"bytes_per_tri\":%.1f,\"batch\":%d,\"batches\":%d,\"rounds\":%d,"
+                   "\"rounds_run\":%d,\"tsc_mhz\":%.3f,\"tsc_mhz_end\":%.3f,", O.res, O.cfg,
+                   chips_in_use(), g_tris_tex, g_tris_z, words, bytes, TRIS_BATCH,
+                   g_tris_batches, g_tris_rounds, r, mhz, mhz_end);
+    len = at > 0 && at < (int)sizeof out
+        ? ov_format_lists(out + at, sizeof out - at, g_ov_k, g_ov_nk, g_ov_s, g_ov_ns) : -1;
+    at = len < 0 ? -1 : at + len;
+    len = at > 0 ? ov_format_cells(out + at, sizeof out - at, cell, n, r, bytes) : -1;
+    if (len < 0) {
+        say("RESULT {\"mode\":\"overlap\",\"error\":\"the result did not fit\"%s}", tail_json());
+        return 9;
+    }
+    say("%s%s}", out, tail_json());
+    return g_focus_lost ? 12 : 0;
+}
+
 int main(int argc, char **argv)
 {
     int i, rescode = -1, hzcode = -1, rc = 0, c, cycles_asked;
@@ -2046,7 +2211,7 @@ int main(int argc, char **argv)
             if (v)
                 i++;
         }
-        else if (!strcmp(a, "--tris-cull")) { g_tris = 1; g_tris_cull = 1; }
+        else if (!strcmp(a, "--tris-cull")) { g_tris = 1; g_tris_only = 1; g_tris_cull = 1; }
         else if (!strcmp(a, "--tris-rounds")) {
             g_tris = 1;
             if (!tris_count(v, 32, &g_tris_rounds))     /* `us` holds 32 rounds */
@@ -2063,10 +2228,25 @@ int main(int argc, char **argv)
         }
         else if (!strcmp(a, "--tris-kinds")) {
             g_tris = 1;
+            g_tris_only = 1;
             if (v)
                 g_tris_kinds = v;
             else
                 g_tris_bad = "--tris-kinds needs a list";
+            if (v)
+                i++;
+        }
+        /* overlap's lists: only stored here - parsed after the loop, where a list
+         * that is not one (or none at all: "") is refused, never dropped */
+        else if (!strcmp(a, "--ov-k")) {
+            g_ov = 1;
+            g_ov_k_arg = v ? v : "";
+            if (v)
+                i++;
+        }
+        else if (!strcmp(a, "--ov-spin")) {
+            g_ov = 1;
+            g_ov_spin_arg = v ? v : "";
             if (v)
                 i++;
         }
@@ -2122,13 +2302,33 @@ int main(int argc, char **argv)
     }
     /* tris's options: refused in any other mode, and a bad value refused
      * here, before the DLL loads or anything switches */
-    if (g_tris && strcmp(O.mode, "tris")) {
+    if (g_tris && strcmp(O.mode, "tris") && strcmp(O.mode, "overlap")) {
         say("RESULT {\"mode\":\"%s\",\"error\":\"--tris-* are tris options, not %s's\"}",
             O.mode, O.mode);
         return 2;
     }
+    /* overlap takes tris's vertex and rounds (--tris-tex/-z/-rounds/-batches); it
+     * draws one kind and cannot cull - those two are tris's alone */
+    if (g_tris_only && strcmp(O.mode, "tris")) {
+        say("RESULT {\"mode\":\"%s\",\"error\":\"--tris-cull and --tris-kinds are tris "
+            "options, not %s's\"}", O.mode, O.mode);
+        return 2;
+    }
     if (g_tris_bad) {
         say("RESULT {\"mode\":\"%s\",\"error\":\"%s\"}", O.mode, g_tris_bad);
+        return 2;
+    }
+    /* overlap's lists: refused in any other mode, and a list out of glidelab_ov.h's
+     * limits refused here as well - never clamped, never cut short */
+    if (g_ov && strcmp(O.mode, "overlap")) {
+        say("RESULT {\"mode\":\"%s\",\"error\":\"--ov-* are overlap options, not %s's\"}",
+            O.mode, O.mode);
+        return 2;
+    }
+    if (!strcmp(O.mode, "overlap") &&
+        ((g_ov_nk = ov_parse_k(g_ov_k_arg, g_ov_k, &why)) < 0 ||
+         (g_ov_ns = ov_parse_spin(g_ov_spin_arg, g_ov_s, &why)) < 0)) {
+        say("RESULT {\"mode\":\"overlap\",\"error\":\"%s\"}", why);
         return 2;
     }
     /* a multi-chip AA LFB read froze .124 (cfg 3): opting our Glide back in
@@ -2450,6 +2650,8 @@ int main(int argc, char **argv)
             rc = do_tbuffer();
         } else if (!strcmp(O.mode, "tris")) {
             rc = do_tris();
+        } else if (!strcmp(O.mode, "overlap")) {
+            rc = do_overlap();
         } else if (!strcmp(O.mode, "residue")) {
             rc = do_residue();          /* G03: leaves its classes; the close below is clean */
         } else if (!strcmp(O.mode, "abandon")) {

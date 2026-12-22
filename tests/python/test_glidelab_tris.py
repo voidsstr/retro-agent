@@ -227,7 +227,10 @@ def test_every_triangle_is_on_screen_and_negative_so_cull_positive_drops_none():
 def test_glidelab_refuses_tris_options_before_anything_loads():
     main = _func(GLIDELAB, "int main(int argc, char **argv)")
     load = main.index("LoadLibraryA(O.dll)")
-    for cond in ('if (g_tris && strcmp(O.mode, "tris")) {', "if (g_tris_bad) {"):
+    # (overlap takes four of them since 2026-12-22 - its own refusals are
+    # test_glidelab_overlap.py's; every other mode still refuses them all)
+    for cond in ('if (g_tris && strcmp(O.mode, "tris") && strcmp(O.mode, "overlap")) {',
+                 "if (g_tris_bad) {"):
         at = main.index(cond)
         blk = _func(main, cond)
         assert at < load and "RESULT" in blk and "return 2;" in blk, cond
@@ -285,6 +288,6 @@ def test_glidelab_run_passes_tris_options_and_checks_the_result_shows_them():
     assert "tex" in glidelab_run.option_echo_error({"tex": 2, "z": 0, "cull": 1, "no2ppc": 0},
                                                    a, "tris")
     src = (TOOLS / "glidelab_run.py").read_text()
-    assert '"abandon", "residue", "tris"))' in src
-    assert "or residue_refusal(a) or tris_option_refusal(a))" in src
+    assert '"abandon", "residue", "tris", "overlap"))' in src
+    assert "or residue_refusal(a) or tris_option_refusal(a) or overlap_option_refusal(a)" in src
     assert 'if mode == "tris":\n        args += tris_args(a)' in src
