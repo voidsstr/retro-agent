@@ -233,8 +233,11 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 
   UE1 costs 094i nothing, so `deploy0104`'s UT floor (63.2) stands. The pictures are correct through
   the CLUT.
-- **Queue (`queue_main_1222.sh`, `perf_1221/QUEUE.txt`)**, `ue1prof3` running since 16:11, then:
-  1. `icd0105`: the ICD 0.1.105 release gate, about 2.6 h;
+- **`ue1prof3` done** (16:11-16:50): TLSFAST removed `TlsGetValue` from every UE1 frame, but glide3x +
+  kernel32 moved only 18.0 -> 17.1 % (UT), 25.4 -> 25.7 % (UG), 16.5 -> 16.2 % (DX). The cost is the
+  lookup's memory access, not the call.
+- **Queue (`queue_main_1222.sh`, `perf_1221/QUEUE.txt`)**:
+  1. `icd0105`: the ICD 0.1.105 release gate, running since 16:50, about 2.6 h;
   2. `../perf_1222/glide094k`: Glide 094k (H9, the 32-bit two-texel partial row), about 1 h 45 min;
   3. `../perf_1222/icd0106q`: ICD 0.1.106-quality (I4 LOD bias, I5, I8, I10, the FXT1 fetch row),
      about 2 h 15 min;
