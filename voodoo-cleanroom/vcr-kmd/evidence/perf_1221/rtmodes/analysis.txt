@@ -1,0 +1,93 @@
+run   fps  | load frame X | first demo frame F: ms  timed  busy | frame F+420 (long?) | body 419 frames: fps   median  p99  >15ms
+01   101.8 |  82  521.1 |  84  198.9  184.6   51 % | 504  179.4 (yes) | 106.05   9.41 10.28   1
+02   100.7 |  78  543.9 |  80  350.3  200.2   30 % | 500  172.5 (yes) | 105.26   9.41 11.00   1
+03   102.6 |  76  480.0 |  78  168.1  149.3   53 % | 498  107.8 (yes) | 105.97   9.41 10.87   1
+04   104.8 |  76  363.4 |  78   75.9   70.6   98 % | 498  148.4 (yes) | 106.17   9.40 10.89   1
+05   102.7 |  73  631.1 |  75  148.8  129.5   55 % | 495  103.3 (yes) | 105.55   9.41 10.68   1
+06   104.7 |  77  324.4 |  79   93.3   69.5   80 % | 499  132.4 (yes) | 106.03   9.40 10.70   1
+07   104.9 |  79  326.6 |  81   90.1   69.7   82 % | 501   96.2 (yes) | 106.25   9.40 10.47   1
+08   103.8 |  96  326.4 |  98   90.8   73.2   84 % | 518  167.5 (yes) | 105.21   9.40 11.07   3
+09   104.9 |  80  348.1 |  82   69.1   67.1   99 % | 502   60.8 (yes) | 106.18   9.40 10.49   1
+10   104.6 |  76  427.9 |  78  116.3   82.1   59 % | 498  134.8 (yes) | 106.27   9.39 10.74   1
+11   103.5 |  74  322.2 |  76  109.0  107.9   95 % | 496   99.4 (yes) | 105.81   9.42 10.66   1
+12   104.6 |  73  303.5 |  75   70.1   69.3  101 % | 495   73.3 (yes) | 105.93   9.40 10.65   1
+13   104.6 |  74  313.1 |  76   71.2   65.2   99 % | 496  102.3 (yes) | 105.82   9.41 10.96   1
+14   101.1 |  83  523.0 |  85  238.7  194.2   37 % | 505  151.6 (yes) | 105.54   9.42 10.99   1
+
+the game's fps: 100.7-104.9 (spread 4.2 %); the body's fps: 105.21-106.27 (spread 1.0 %)
+
+the first demo frame's busy samples, runs ordered by its length:
+  09  F   69.1 ms, timed   67.1 ms, 35 samples: glide3x.dll 17, retroicd.dll 9, wolfmp.exe 5, cgame_mp_x86.dll 4 | __grTexDownload_Default_16_WideS@24 14, __mesa_x86_cliptest_points4 9, ? 5
+  12  F   70.1 ms, timed   69.3 ms, 36 samples: glide3x.dll 19, retroicd.dll 9, cgame_mp_x86.dll 5, wolfmp.exe 2, ntdll.dll 1 | __grTexDownload_Default_16_WideS@24 14, __mesa_x86_cliptest_points4 9, ? 5
+  13  F   71.2 ms, timed   65.2 ms, 36 samples: glide3x.dll 19, retroicd.dll 10, wolfmp.exe 3, cgame_mp_x86.dll 3, ntdll.dll 1 | __grTexDownload_Default_16_WideS@24 14, __mesa_x86_cliptest_points4 10, __grDrawTriangleList@16 4
+  04  F   75.9 ms, timed   70.6 ms, 38 samples: glide3x.dll 18, retroicd.dll 13, wolfmp.exe 4, cgame_mp_x86.dll 3 | __grTexDownload_Default_16_WideS@24 16, __mesa_x86_cliptest_points4 13, ? 4
+  07  F   90.1 ms, timed   69.7 ms, 38 samples: glide3x.dll 16, retroicd.dll 13, cgame_mp_x86.dll 4, ntdll.dll 2, wolfmp.exe 1 | __grTexDownload_Default_16_WideS@24 15, __mesa_x86_cliptest_points4 11, ? 4
+  08  F   90.8 ms, timed   73.2 ms, 39 samples: glide3x.dll 16, retroicd.dll 15, wolfmp.exe 4, ntdll.dll 2, cgame_mp_x86.dll 2 | __grTexDownload_Default_16_WideS@24 13, __mesa_x86_cliptest_points4 12, ? 4
+  06  F   93.3 ms, timed   69.5 ms, 38 samples: glide3x.dll 17, retroicd.dll 14, wolfmp.exe 3, cgame_mp_x86.dll 3, ntdll.dll 1 | __grTexDownload_Default_16_WideS@24 15, __mesa_x86_cliptest_points4 12, ? 3
+  11  F  109.0 ms, timed  107.9 ms, 53 samples: cgame_mp_x86.dll 22, glide3x.dll 14, retroicd.dll 11, wolfmp.exe 5, ntdll.dll 1 | ? 22, __grTexDownload_Default_16_WideS@24 11, __mesa_x86_cliptest_points4 8
+  10  F  116.3 ms, timed   82.1 ms, 35 samples: retroicd.dll 16, glide3x.dll 10, wolfmp.exe 5, ntdll.dll 2, cgame_mp_x86.dll 2 | __grTexDownload_Default_16_WideS@24 9, _interp_wgt0t1 9, __mesa_x86_cliptest_points4 6
+  05  F  148.8 ms, timed  129.5 ms, 42 samples: cgame_mp_x86.dll 25, wolfmp.exe 12, retroicd.dll 4, ntdll.dll 1 | ? 25, ? 12, __mesa_x86_cliptest_points4 4
+  03  F  168.1 ms, timed  149.3 ms, 46 samples: cgame_mp_x86.dll 35, wolfmp.exe 10, ntdll.dll 1 | ? 35, ? 10, ? 1
+  01  F  198.9 ms, timed  184.6 ms, 52 samples: cgame_mp_x86.dll 21, retroicd.dll 21, wolfmp.exe 5, ddraw.dll 5 | ? 21, __mesa_CullFace@4 12, __mesa_x86_cliptest_points4 9
+  14  F  238.7 ms, timed  194.2 ms, 45 samples: wolfmp.exe 20, cgame_mp_x86.dll 17, ddraw.dll 7, ntdll.dll 1 | ? 20, ? 17, ? 7
+  02  F  350.3 ms, timed  200.2 ms, 53 samples: wolfmp.exe 49, ddraw.dll 4 | ? 49, ? 4
+
+the demo body pooled over every run: 5866 frames, 28344 samples, mean frame 9.447 ms (105.9 fps)
+by module:    share    ms a frame
+   37.5 %    3.539   wolfmp.exe
+   32.6 %    3.076   glide3x.dll
+   21.6 %    2.040   retroicd.dll
+    5.4 %    0.509   cgame_mp_x86.dll
+    2.1 %    0.198   ntdll.dll
+    0.4 %    0.041   ?
+    0.2 %    0.016   msvcrt.dll
+    0.1 %    0.009   user32.dll
+    0.1 %    0.006   kernel32.dll
+    0.0 %    0.003   winmm.dll
+    0.0 %    0.002   ws2help.dll
+    0.0 %    0.002   ddraw.dll
+    0.0 %    0.002   mswsock.dll
+    0.0 %    0.002   gdi32.dll
+    0.0 %    0.001   ws2_32.dll
+
+top 40 functions:    share    ms a frame
+   37.5 %    3.539   wolfmp.exe!?
+   28.1 %    2.656   glide3x.dll!__grDrawTriangleList@16
+    5.4 %    0.509   cgame_mp_x86.dll!?
+    2.3 %    0.218   retroicd.dll!_emit_wgt0
+    2.1 %    0.198   ntdll.dll!?
+    2.0 %    0.186   retroicd.dll!__mesa_x86_cliptest_points4
+    1.8 %    0.173   retroicd.dll!_emit_wgt0t1
+    1.8 %    0.173   retroicd.dll!__mesa_sse_transform_points3_general
+    1.2 %    0.113   retroicd.dll!_fx_render_triangles_elts_batched
+    0.8 %    0.076   retroicd.dll!_clip_tri_4
+    0.7 %    0.069   retroicd.dll!__tnl_vb_bind_arrays
+    0.7 %    0.065   retroicd.dll!__mesa_update_texture
+    0.7 %    0.063   retroicd.dll!_clip_elt_triangles
+    0.5 %    0.049   glide3x.dll!_grTexSource@16
+    0.5 %    0.044   retroicd.dll!_interp_wgt0
+    0.4 %    0.041   ?
+    0.4 %    0.040   retroicd.dll!__ac_import_texcoord
+    0.4 %    0.037   retroicd.dll!__mesa_HashLookup
+    0.4 %    0.037   retroicd.dll!_fx_check_IsInHardware
+    0.4 %    0.035   glide3x.dll!__grValidateTMUState
+    0.4 %    0.035   retroicd.dll!__mesa_BindTexture@8
+    0.4 %    0.035   glide3x.dll!__grCommandTransportMakeRoom@12
+    0.3 %    0.032   retroicd.dll!_fx_sh_grTexCombineExtPair
+    0.3 %    0.031   glide3x.dll!__grDrawVertexList@20
+    0.3 %    0.028   glide3x.dll!__grSstStatus@0
+    0.3 %    0.026   retroicd.dll!__tnl_validate_pipeline
+    0.3 %    0.025   retroicd.dll!__mesa_update_state
+    0.3 %    0.024   glide3x.dll!_internal_trisetup.isra.0
+    0.2 %    0.023   retroicd.dll!_fxSetupSingleTMU_NoLock
+    0.2 %    0.021   glide3x.dll!_grDrawVertexArray@12
+    0.2 %    0.020   retroicd.dll!_run_vertex_stage
+    0.2 %    0.020   retroicd.dll!_fxSetupDoubleTMU_NoLock
+    0.2 %    0.020   retroicd.dll!_fxRunPipeline
+    0.2 %    0.019   retroicd.dll!__mesa_validate_DrawElements
+    0.2 %    0.018   glide3x.dll!_grTexColorCombineExt@44
+    0.2 %    0.017   glide3x.dll!_grTexAlphaCombineExt@44
+    0.2 %    0.016   retroicd.dll!_client_state
+    0.2 %    0.016   retroicd.dll!_fxSetupTextureEnvNapalm_NoLock
+    0.2 %    0.016   glide3x.dll!__grTex2ppc
+    0.2 %    0.016   msvcrt.dll!?

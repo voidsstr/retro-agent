@@ -1,0 +1,37 @@
+[10:50:39] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 15 timed cell(s), shots none
+[10:50:39]   the box is already held by deployhold.py (voidsstr) until 2026-12-22 12:05:38 (not this round's hold)
+[10:50:39] safe-reboot ...
+[10:52:57]   agent back; settling 150 s
+[10:55:27]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[10:56:43]   [1/15] rtm_warm       rtcw:allours    1024x768x16  94.5 fps
+[10:57:44]   [2/15] rtm_01         rtcw:allours    1024x768x16  101.8 fps
+[10:58:44]   [3/15] rtm_02         rtcw:allours    1024x768x16  100.7 fps
+[10:59:43]   [4/15] rtm_03         rtcw:allours    1024x768x16  102.6 fps
+[11:00:41]   [5/15] rtm_04         rtcw:allours    1024x768x16  104.8 fps
+[11:01:41]   [6/15] rtm_05         rtcw:allours    1024x768x16  102.7 fps
+[11:02:39]   [7/15] rtm_06         rtcw:allours    1024x768x16  104.7 fps
+[11:03:44]   [8/15] rtm_07         rtcw:allours    1024x768x16  104.9 fps
+[11:04:53]   [9/15] rtm_08         rtcw:allours    1024x768x16  103.8 fps
+[11:05:57]   [10/15] rtm_09         rtcw:allours    1024x768x16  104.9 fps
+[11:06:54]   [11/15] rtm_10         rtcw:allours    1024x768x16  104.6 fps
+[11:07:50]   [12/15] rtm_11         rtcw:allours    1024x768x16  103.5 fps
+[11:08:47]   [13/15] rtm_12         rtcw:allours    1024x768x16  104.6 fps
+[11:09:47]   [14/15] rtm_13         rtcw:allours    1024x768x16  104.6 fps
+[11:11:04]   [15/15] rtm_14         rtcw:allours    1024x768x16  101.1 fps
+[11:11:04]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 353882 bytes
+[11:11:04] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/rtmodes/round/round.json
+[11:11:04]   rtm_warm       1024x768x16  94.5
+[11:11:04]   rtm_01         1024x768x16  101.8
+[11:11:04]   rtm_02         1024x768x16  100.7
+[11:11:04]   rtm_03         1024x768x16  102.6
+[11:11:04]   rtm_04         1024x768x16  104.8
+[11:11:04]   rtm_05         1024x768x16  102.7
+[11:11:04]   rtm_06         1024x768x16  104.7
+[11:11:04]   rtm_07         1024x768x16  104.9
+[11:11:04]   rtm_08         1024x768x16  103.8
+[11:11:04]   rtm_09         1024x768x16  104.9
+[11:11:04]   rtm_10         1024x768x16  104.6
+[11:11:04]   rtm_11         1024x768x16  103.5
+[11:11:04]   rtm_12         1024x768x16  104.6
+[11:11:04]   rtm_13         1024x768x16  104.6
+[11:11:04]   rtm_14         1024x768x16  101.1

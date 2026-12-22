@@ -1,0 +1,60 @@
+fetched 104956 bytes -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/rtmodes/prof_rtm_10.txt
+samples 6814 (header: {'samples': 6814, 'idle': 6689, 'dropped': 0, 'frame_ms': 0, 'frames_kept': 0, 'frames_long': 0})
+
+by module:
+   42.5 %     2898  glide3x.dll
+   37.9 %     2584  wolfmp.exe
+   10.0 %      679  retroicd.dll
+    5.2 %      352  ntdll.dll
+    2.2 %      147  cgame_mp_x86.dll
+    1.0 %       70  ?
+    0.5 %       36  user32.dll
+    0.2 %       11  ddraw.dll
+    0.1 %       10  kernel32.dll
+    0.1 %       10  gdi32.dll
+    0.1 %       10  msvcrt.dll
+    0.0 %        3  winmm.dll
+    0.0 %        2  ws2_32.dll
+    0.0 %        2  mswsock.dll
+
+top 40 functions:
+   37.9 %     2584  wolfmp.exe!?
+   15.4 %     1052  glide3x.dll!__grBufferNumPending@0
+   14.9 %     1013  glide3x.dll!__grSstStatus@0
+    9.7 %      660  glide3x.dll!__grDrawTriangleList@16
+    5.2 %      352  ntdll.dll!?
+    2.2 %      147  cgame_mp_x86.dll!?
+    1.0 %       70  ?!?
+    0.9 %       59  retroicd.dll!_emit_wgt0
+    0.8 %       52  retroicd.dll!__mesa_sse_transform_points3_general
+    0.7 %       48  retroicd.dll!__mesa_x86_cliptest_points4
+    0.6 %       44  glide3x.dll!__grTexDownload_Default_16_WideS@24
+    0.6 %       40  retroicd.dll!_emit_wgt0t1
+    0.6 %       39  retroicd.dll!__mesa_unpack_color_span_chan
+    0.5 %       36  user32.dll!?
+    0.5 %       32  retroicd.dll!_fx_render_triangles_elts_batched
+    0.5 %       32  retroicd.dll!__mesa_texstore_rgb565
+    0.2 %       17  retroicd.dll!_clip_tri_4
+    0.2 %       17  retroicd.dll!__tnl_vb_bind_arrays
+    0.2 %       16  glide3x.dll!__grValidateTMUState
+    0.2 %       14  retroicd.dll!_clip_elt_triangles
+    0.2 %       14  retroicd.dll!__mesa_HashLookup
+    0.2 %       12  retroicd.dll!__mesa_update_texture
+    0.2 %       12  retroicd.dll!__ac_import_texcoord
+    0.2 %       12  retroicd.dll!__mesa_memcpy
+    0.2 %       11  glide3x.dll!_grTexSource@16
+    0.2 %       11  retroicd.dll!__mesa_BindTexture@8
+    0.2 %       11  retroicd.dll!_interp_wgt0
+    0.2 %       11  ddraw.dll!?
+    0.1 %       10  retroicd.dll!_interp_wgt0t1
+    0.1 %       10  kernel32.dll!?
+    0.1 %       10  gdi32.dll!?
+    0.1 %       10  msvcrt.dll!?
+    0.1 %       10  glide3x.dll!__grValidateState
+    0.1 %       10  retroicd.dll!_fxSetupSingleTMU_NoLock
+    0.1 %       10  retroicd.dll!__tnl_flush_vtx
+    0.1 %        9  glide3x.dll!__grTexDownload_Default_32_WideS@24
+    0.1 %        9  retroicd.dll!_fx_check_IsInHardware
+    0.1 %        9  retroicd.dll!_fx_sh_grTexCombineExtPair
+    0.1 %        9  glide3x.dll!__grUpdateParamIndex@0
+    0.1 %        9  retroicd.dll!_client_state

@@ -1,0 +1,58 @@
+start 10:50:37
+held 192.168.1.124 until 2026-12-22 12:05:38
+cleared: no prof_rtm_ file in C:\RETRO_AGENT\cr
+[10:56:43]   [1/15] rtm_warm       rtcw:allours    1024x768x16  94.5 fps
+[10:57:44]   [2/15] rtm_01         rtcw:allours    1024x768x16  101.8 fps
+[10:58:44]   [3/15] rtm_02         rtcw:allours    1024x768x16  100.7 fps
+[10:59:43]   [4/15] rtm_03         rtcw:allours    1024x768x16  102.6 fps
+[11:00:41]   [5/15] rtm_04         rtcw:allours    1024x768x16  104.8 fps
+[11:01:41]   [6/15] rtm_05         rtcw:allours    1024x768x16  102.7 fps
+[11:02:39]   [7/15] rtm_06         rtcw:allours    1024x768x16  104.7 fps
+[11:03:44]   [8/15] rtm_07         rtcw:allours    1024x768x16  104.9 fps
+[11:04:53]   [9/15] rtm_08         rtcw:allours    1024x768x16  103.8 fps
+[11:05:57]   [10/15] rtm_09         rtcw:allours    1024x768x16  104.9 fps
+[11:06:54]   [11/15] rtm_10         rtcw:allours    1024x768x16  104.6 fps
+[11:07:50]   [12/15] rtm_11         rtcw:allours    1024x768x16  103.5 fps
+[11:08:47]   [13/15] rtm_12         rtcw:allours    1024x768x16  104.6 fps
+[11:09:47]   [14/15] rtm_13         rtcw:allours    1024x768x16  104.6 fps
+[11:11:04]   [15/15] rtm_14         rtcw:allours    1024x768x16  101.1 fps
+[11:11:04] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/rtmodes/round/round.json
+stk 01 550080 bytes
+stk 02 516960 bytes
+stk 03 592612 bytes
+stk 04 576928 bytes
+stk 05 574928 bytes
+stk 06 581988 bytes
+stk 07 543776 bytes
+stk 08 685228 bytes
+stk 09 568324 bytes
+stk 10 549800 bytes
+stk 11 560892 bytes
+stk 12 572380 bytes
+stk 13 595024 bytes
+stk 14 698756 bytes
+profile files deleted from the box
+system ICD before: c8a1f86d84f149cb9de5e269db243ae5
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+rtmodes done 11:11:15
+released

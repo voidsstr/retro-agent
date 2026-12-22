@@ -1,0 +1,268 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-22T10:50:39",
+ "cells": [
+  {
+   "name": "rtm_warm",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 94.5,
+   "seconds": 76.5,
+   "bench_rc": 0
+  },
+  {
+   "name": "rtm_01",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_01.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1"
+   ],
+   "fps": 101.8,
+   "seconds": 61.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "rtm_02",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_02.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1"
+   ],
+   "fps": 100.7,
+   "seconds": 59.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "rtm_03",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_03.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1"
+   ],
+   "fps": 102.6,
+   "seconds": 58.7,
+   "bench_rc": 0
+  },
+  {
+   "name": "rtm_04",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_04.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1"
+   ],
+   "fps": 104.8,
+   "seconds": 58.9,
+   "bench_rc": 0
+  },
+  {
+   "name": "rtm_05",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_05.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1"
+   ],
+   "fps": 102.7,
+   "seconds": 60.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "rtm_06",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_06.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1"
+   ],
+   "fps": 104.7,
+   "seconds": 57.8,
+   "bench_rc": 0
+  },
+  {
+   "name": "rtm_07",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_07.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1"
+   ],
+   "fps": 104.9,
+   "seconds": 64.9,
+   "bench_rc": 0
+  },
+  {
+   "name": "rtm_08",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_08.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1"
+   ],
+   "fps": 103.8,
+   "seconds": 69.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "rtm_09",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_09.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1"
+   ],
+   "fps": 104.9,
+   "seconds": 63.8,
+   "bench_rc": 0
+  },
+  {
+   "name": "rtm_10",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_10.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1"
+   ],
+   "fps": 104.6,
+   "seconds": 56.8,
+   "bench_rc": 0
+  },
+  {
+   "name": "rtm_11",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_11.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1"
+   ],
+   "fps": 103.5,
+   "seconds": 55.8,
+   "bench_rc": 0
+  },
+  {
+   "name": "rtm_12",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_12.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1"
+   ],
+   "fps": 104.6,
+   "seconds": 57.4,
+   "bench_rc": 0
+  },
+  {
+   "name": "rtm_13",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_13.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1"
+   ],
+   "fps": 104.6,
+   "seconds": 60.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "rtm_14",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_rtm_14.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1"
+   ],
+   "fps": 101.1,
+   "seconds": 76.1,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "autodeploy_hold": "held by deployhold.py (voidsstr) until 2026-12-22 12:05:38 (not this round's hold)",
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 101s after going down",
+ "gamesync_before": {
+  "state": "idle",
+  "current_title": "",
+  "elapsed_s": 0,
+  "files_written": 0,
+  "titles_done": 0,
+  "titles_total": 0
+ },
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2026-12-22T11:11:04",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-22T11:11:04"
+}
