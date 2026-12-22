@@ -218,6 +218,43 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-22 10:50) - D3SSE passed; COPYPLAN, exact strips and the swap-pending count are not levers; three profiling steps queued; 0.1.105 and the quality fixes are being built
+
+- **`.124` still runs the 12-20 state** (ICD 0.1.100 `aa5b20e2`, system32 Glide 094g C `d2c099dc`).
+  Every step since put it back (`box_state.py`: as found). **`deploy0104` still has no READY file**:
+  making 0.1.104 + 094i the system drivers is the user's decision.
+- **Done overnight and this morning** (`voodoo-cleanroom/vcr-kmd/evidence/perf_1221/`):
+  - `icd0105_d3sse`: **passes**. DOOM 3 640x480x32 12.0134 against 11.9311 (+0.69 %), every cell.
+    It goes into 0.1.105.
+  - `glide094j_copyplan`: neutral, not adopted. `__grDrawTriangleList` is bound by its stores.
+  - `icd0105_xstrips`: slower, not adopted. Fans average 2.06 triangles.
+  - `swappend` + `swappend2`: `FX_GLIDE_SWAPPENDINGCOUNT` 1, 2 and 4 read the same in RtCW 16 and
+    32-bit, Quake III, Quake II and TSE. The default 2 stays. The first sweep's slow runs at 2
+    were **RtCW's two speeds**: 3 of 20 runs read 98.6-100.0 and the rest 102.2-105.9, in one
+    boot, whatever the setting.
+  - `tsestk`: the stack file was the 12-20 one left on the box. ICD 0.1.100 writes none, and it
+    was deleted. The true flat profile on 0.1.100 + 094i: engine 42.8 %, ICD 21.9 %, Glide 20.7 %.
+  - `ue1prof` (vcrsamp, 094g): UT, Unreal Gold and Deus Ex spend 71-80 % in the game's
+    modules, 14-23 % in our glide3x and under 1 % in g2on3.
+- **Queue now (`queue_main_1222.sh`, each step its own clean boot):**
+  1. `tsestk2`: TSE's stack profile on 0.1.104 + 094i, which writes `.stk` files. The box's old
+     profile files are deleted first, and the `# mod` lines are checked.
+  2. `rtmodes`: 14 RtCW 1024x768x16 runs, each profiled, to compare fast and slow runs.
+  3. `overlap`: glidelab's new mode measures how far the CPU runs ahead of the bus, at cfg 0
+     and cfg 5 and on 094i. It is the input to the FIFO interleave (`docs/research/v5-1221/host-fifo.md`).
+  4. `deploy0104`, only with READY.
+- **Being built on the host (workflows):**
+  - ICD 0.1.105 = TEXROUND + D3SSE + COMPACT2, with its release gate (`wkpoq8wow`);
+  - ICD 0.1.106-quality (I4, I5, I7, I8, I10, the FXT1 fetch row, the double cull) and Glide 094k
+    (H9), each with an unarmed gate in `perf_1222/` (`wtkrteszr`);
+  - the D3D HAL command FIFO, G47 (`wayesy1tf`).
+- **Designed, not built:** the fused one-pass vertex path
+  (`voodoo-cleanroom/docs/research/v5-1222/fused-vertex-path.md`). Its first step is a measurement.
+- **`.243` (Voodoo 2):**
+  - WP13's FIFO rate is 7.56 clocks a word back to back and 1.64 exposed when spread between
+    FP work (`voodoo2/results/20261222-100457_fiforate`);
+  - Half-Life tuning runs there now (workflow `wuk0m6e1i`).
+
 ### Resume point (2026-12-21 19:45) - ICD 0.1.104 and Glide 094i passed their gates; the deploy is held for the user
 
 - **`.124` still runs the 12-20 state:** ICD 0.1.100 `aa5b20e2` (system32 and the Quake II / Team

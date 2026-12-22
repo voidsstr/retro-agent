@@ -1,4 +1,4 @@
-# What is left: Voodoo 5 6000 (clean-room) and Voodoo 2 (2026-12-21)
+# What is left: Voodoo 5 6000 (clean-room) and Voodoo 2 (2026-12-22)
 
 How this list was made:
 - An inventory workflow read the V5 plan (`docs/v56k-benchmark-plan.md`), the clean-room
@@ -8,6 +8,34 @@ How this list was made:
 - They are merged here and corrected against the board runs of 2026-12-21.
 - An item's state is the newest evidence for it. The plan's resume points remain the hand-off
   for each run.
+
+## Closed on 2026-12-22
+
+- **D3SSE passed its gate** and goes into ICD 0.1.105. It builds DOOM 3's DOT3 palette with
+  SSE1: DOOM 3 640x480x32 +0.69 %, faster in every cell (`vcr-kmd/evidence/perf_1221/icd0105_d3sse`).
+- **COPYPLAN (Glide 094j) is neutral and not adopted.** `__grDrawTriangleList` is bound by its
+  stores, so fewer instructions around them change nothing (`perf_1221/glide094j_copyplan`).
+- **Exact strips (XSTRIPS) are slower and not adopted.** Quake III's fans average 2.06
+  triangles (`perf_1221/icd0105_xstrips`).
+- **The swap-pending count is not a lever.** 1, 2 and 4 read the same in RtCW, Quake III,
+  Quake II and TSE. The default 2 stays, and R5 below is answered (`perf_1221/swappend2`).
+- **RtCW has two speeds in one boot, whatever the setting.** 3 of 20 runs read 98.6-100.0
+  and the rest 102.2-105.9. Compare it only in interleaved pairs.
+- **TSE's CPU profile on 0.1.100 + 094i** (`perf_1221/tsestk`): engine 42.8 %, our ICD 21.9 %,
+  our Glide 20.7 %. `__grSstStatus` (6.5 %) is the board draining under each lens-flare depth
+  read. The 12-21 run's stack file turned out to be the 12-20 file left on the box; profile
+  steps now clear the box first.
+- **UE1 on Glide profiled** (`perf_1221/ue1prof`, UT, Unreal Gold and Deus Ex on 094g): the
+  game's modules are 71-80 % of the CPU, our glide3x 14-23 %, g2on3 under 1 %, and
+  `TlsGetValue` 2.7 %.
+- **A fused one-pass vertex path for the ICD is designed**
+  (`docs/research/v5-1222/fused-vertex-path.md`). It is exact by construction, estimated at
+  +1-2 % per title, and is the vehicle for COMPACT2 without its gather copy. Its first step
+  is a measurement.
+- **Voodoo 2: the FIFO write rate is measured** (WP13, `voodoo2/results/20261222-100457_fiforate`).
+  A word costs 7.56 clocks back to back (the PCI bus sets the rate), and 1.64 exposed when
+  spread between FP work. mglx's step C therefore costs about 0.08M clocks a frame on the bus,
+  not the pessimistic 0.3M.
 
 ## Closed on 2026-12-21
 
@@ -51,15 +79,12 @@ How this list was made:
 
 | what | where | evidence |
 |---|---|---|
-| the steps in `QUEUE.txt`, each with its own clean boot. The cfg 7 overlay-filter / LOD-dither round is done (below), and so is the SLI band-height round (no lever: the default band is right, `perf_1221/sliband/README.md`). Done since:
-- the DOOM 3 stack profile: research P2 had nothing to remove, it was the game's own `Sleep` after the demo (`perf_1221/d3stk`);
-- the RtCW stack profile: `__grDrawTriangleList` is 27.6 % of the demo (`perf_1221/rtstk`);
-- the 0.1.105 TEXROUND gate: passed, +2.1 to +3.3 dB at the same speed (`perf_1221/icd0105tr`).
-
-The three code candidates were reviewed and made READY. COPYPLAN runs from 21:47, then XSTRIPS, then D3PALSSE. Then swappend and the UE1 profile (`ue1prof`, vcrsamp). | `.124` | `vcr-kmd/evidence/perf_1221/queue_main_1221b.sh` |
-| three V5 code candidates: Glide copy plan, DOT3 palette in SSE, exact strips | host | workflow `wsd8j1j8t` |
-| the plan for our own Voodoo 2 MiniGL (Quake II first) | host | workflow `wf2akmwib` -> `docs/v2-minigl-plan.md` |
-| `vcrsamp`, a sampling profiler for titles that do not load our ICD (UT99 on Glide first) | host | workflow `wsi2fmkcr` -> `tools/vcrsamp/` |
+| the steps in `QUEUE.txt`, each with its own clean boot: `tsestk2` (TSE's stack profile on 0.1.104 + 094i: who calls `__grSstStatus`), `rtmodes` (14 RtCW runs profiled: what the slow speed does), `overlap` (glidelab: how far the CPU runs ahead of the bus, for the FIFO interleave). `deploy0104` waits for your READY (below) | `.124` | `vcr-kmd/evidence/perf_1221/queue_main_1222.sh` |
+| ICD 0.1.105 = TEXROUND + D3SSE + COMPACT2: COMPACT2's review, then the merge, build and release gate | host | workflow `wkpoq8wow` |
+| quality fixes: ICD 0.1.106-quality (I4, I5, I7, I8, I10, the FXT1 fetch row, the double cull) and Glide 094k (H9 and any other still-open H item), each with tests, review and an unarmed gate | host | workflow `wtkrteszr` |
+| the D3D HAL command FIFO (G47) behind a default-off switch, A/B on the 86Box Voodoo 3 bed | host | workflow `wayesy1tf` |
+| mglx milestone 1, our own Voodoo 2 MiniGL | host + Wine | workflow `w34l0pz5q` |
+| Half-Life tuning on the Voodoo 2: OpenGL (MiniGL 1.45 / 1.48, 3dfx's or our Glide), Direct3D, software | `.243` | workflow `wuk0m6e1i` -> `voodoo2/results/hl1222/` |
 
 ## Waiting on you
 
@@ -108,13 +133,13 @@ These are decisions, or verdicts that need someone looking at the CRT:
 
 | title | ours | published | gap | known cause / next |
 |---|---|---|---|---|
-| Serious Sam TSE 1024x768x32 Speed | 49.1 (52 with ENV-ONCE; 094i in its gate) | DGv 104 | about half | CPU side: engine.dll 41 %, our ICD 21 %, our Glide 18 %. Ship ENV-ONCE + UBCOLOR, then re-profile |
-| UT99 Glide 1024x768x16 | 63.3 (65-66 on g2on3) | DGv 84 (Barton 3000+) | 22-25 % | CPU-bound; profile UT 436 on g2on3 to split game / translator / Glide |
-| RtCW 1024x768x16 | 101.4 | Wicked3D 118.0, same box | 14 % | our ICD's CPU path, about 1.4 ms a frame; re-profile on 094i |
+| Serious Sam TSE 1024x768x32 Speed | 52.0-53.3 (0.1.104 + 094i, `swappend2`) | DGv 104 (183 MHz card); fair rows RG 50.8 (1.4 GHz), 3DC ~63 (scaled to 2 GHz) | ahead of RG, ~17 % behind 3DC | CPU side: engine 43 %, our ICD 22 %, our Glide 21 % (`tsestk`). `__grSstStatus` 6.5 % is the board draining under each lens-flare depth read: keep the read lock open between flare reads. `tsestk2` re-profiles on 0.1.104 |
+| UT99 Glide 1024x768x16 | 63.3 (65-66 on g2on3) | DGv 84 (Barton 3000+) | 22-25 % | CPU-bound: the game's modules 71-80 %, our glide3x 14-23 %, g2on3 under 1 % (`ue1prof`, 094g). Next: the same profile on 094i, to see whether TLSFAST removed `TlsGetValue`'s 2.7 % (its gate read UT 65.4 both ways) |
+| RtCW 1024x768x16 | 104.3-105.8 (0.1.104 + 094i; some runs 98.6-100 in the same boot) | Wicked3D 118.0, same box | 11 % | `__grDrawTriangleList` 27.6 % is store-bound (COPYPLAN neutral, exact strips slower, CPU cull equal). Next: `rtmodes` (the slow speed), `overlap` (the FIFO interleave, at most ~0.7 ms a frame), the fused vertex path (+1-2 %) |
 | Quake III 32-bit, uncompressed | 1024x768x32: 121.8 / 61.7 / 32.9 / 12.9 (none / 2x / 4x / 8x) | X86 130.3 / 66.6 / 37 / 14.2 | 1-14 % | texture bandwidth (the 32-bit fill gap); attended band-height and SDRAM-timing work proposed |
 | Quake II 4x at 32-bit | 51.5 | ML14 60.7 | 15 % | fill-bound; real 16-bit (`RETROGL_COLOR16`) reaches 76.9. Default it, or document the 32-bit cell |
 | Direct3D (UT2003, UT2004, 3DMark) | 9.4 fps flyby | far higher | - | the HAL draws on one chip of four. d3d-plan M4: G52, G48, G53, G49, G50, G47, G54/G56, then 4-chip SLI |
-| DOOM 3 | 12 fps 640x480x32, 9.5 at 1024x768 | none for a V5 6000 | - | scout levers P2 (8 % unattributed kernel time), P3 guard band (+1.5-3.5 %), P5, P6 |
+| DOOM 3 | 12.0 fps 640x480x32 (D3SSE +0.69 %), 9.5 at 1024x768 | none for a V5 6000 | - | COMPACT2 in 0.1.105 (compaction is 8.1 % of the demo); the fused vertex path; P3 guard band (+1.5-3.5 %). P2 was the game's own `Sleep` after the demo (`d3stk`) |
 | Serious Sam TFE (ReinventFX demo) | 75-77 | their V5 5500 81.0 | 5-7 % | no named lever |
 
 Matrix cells never measured:
@@ -126,9 +151,8 @@ Matrix cells never measured:
 All of them can run unattended through `v56k_aa_round.py --cells-file`.
 
 Other speed items:
-- ICD **0.1.104** makes `RETROGL_UBCOLOR` the default (fork `retro3dfx-0104`, built `c8a1f86d`,
-  2026-12-21). Its release gate is queued on `.124` after the Glide 094i gate
-  (`vcr-kmd/evidence/perf_1221/chain_1221.sh`); `.124` still runs 0.1.100.
+- ICD **0.1.104** (`RETROGL_UBCOLOR` on by default, `c8a1f86d`) and Glide **094i** passed their
+  gates on 12-21; `.124` still runs 0.1.100 + 094g until you READY `deploy0104` (above).
 - STRIPS stays opt-in (the docs disagree on whether it gains). TNL_REUSE gained nothing: drop
   it or keep it opt-in.
 - The ICD's stack profiler (`RETROGL_PROF_STACK`) and frame gate (`RETROGL_PROF_FRAME`) ship,
@@ -136,7 +160,8 @@ Other speed items:
 - The asm (3DNow!) Glide has never been system32's and has no supervised DOOM 3 stage.
 - TRILIST gate part 2 is open: System Shock 2 through ddglide, and the other `GR_TRIANGLES`
   titles.
-- Bench defaults for Quake II: COLOR16 (R4) and swap-pending 3 (R5).
+- Bench defaults for Quake II: COLOR16 (R4). Swap-pending (R5) is answered: 1, 2 and 4 read
+  the same (`swappend2`).
 - The 2D desktop is linear with a software cursor (the tiled lab never ran). 2D text
   acceleration is off. 16 bpp flips run at half rate, unexplained.
 - Late in a long boot, Quake III reads 7-18 % low, cause not isolated. CS 1.6 drifts with run
@@ -153,9 +178,10 @@ Other speed items:
     and no plan item proposes emulating it.
   - DOOM 3 gets no vertex buffers by default.
 - H9 (h5 Glide): a 32-bit partial-row texture download two texels wide drops a texel at an
-  odd s. It is located; fix it in both Glide variants.
+  odd s. **Being fixed** in Glide 094k (workflow `wtkrteszr`, `perf_1222/glide094k/`).
 - ICD bugs I4, I5, I7, I8 and I10. Independent triangles are culled twice. Mesa's
-  `fxt1_decode_1` reads the wrong row for narrow levels.
+  `fxt1_decode_1` reads the wrong row for narrow levels. **Being fixed** in candidate
+  0.1.106-quality (workflow `wtkrteszr`, `vcr-kmd/evidence/perf_1222/icd0106q/`).
 - The ICD's default 1.3 gamma, for a game that sets no ramp, is unmeasured.
 - Under multi-chip AA, or while a D3D game holds the display lock, no colour verdict is
   possible.
@@ -222,8 +248,12 @@ Unproven:
 ### Speed
 
 - The goal is to beat 3dfx's 3.02.02 kit in the 1998-99 review benchmarks, at equal or better
-  quality. No doc lists those benchmarks or their numbers yet; the research workflow is
-  collecting them.
+  quality. Quake II demo1 with sound off, 29.3-29.5 fps, already beats every period P166 +
+  Voodoo 2 number we have (26.7 and 25.8, `voodoo2/README.md`). No doc yet lists the period
+  numbers for the other titles.
+- **The FIFO write rate is measured** (12-22, WP13): 7.56 clocks a word back to back, 1.64
+  exposed when spread between FP work. That is the cost model for mglx's step C
+  (`docs/v2-minigl-plan.md` §3.3).
 - **ab1220 (12-21):** ours against 3dfx's kit, interleaved.
 
   | Glide | under | stock fps | ours fps | ours vs stock |
@@ -278,7 +308,8 @@ Unproven:
 - Free-quality candidates, not yet adopted by the launchers:
   - 800x600 cost nothing on 12-05 and again on 12-21 (25.0 against 24.75; decision 12 above);
   - `FX_GLIDE_LOD_DITHER`: free in speed (25.15 against 24.75), picture not yet judged.
-- Half-Life tuning in OpenGL, Glide and Direct3D (your 12-15 request) has not started.
+- Half-Life tuning in OpenGL, Glide and Direct3D (your 12-15 request) started on 12-22 (workflow
+  `wuk0m6e1i`, `voodoo2/results/hl1222/`).
 
 ### Picture
 
