@@ -75,6 +75,15 @@ beforehand - each is otherwise a boot failure with nothing on the screen:
 
 ## Traps (each cost time)
 
+- **The guest no longer logs on: its XP is not activated (found 2026-12-22).**
+  - 86Box sets the guest's clock from the host: `vm/86box.cfg` has no `time_sync` key, which means "enabled, local".
+  - The copy's grace has run out, so boot stops at "This copy of Windows must be activated with Microsoft before you
+    can log on".
+  - Answering No brings a new copy of the prompt back within 20 s, most likely AutoAdminLogon retrying.
+  - The agent therefore never starts: :19920 accepts a connection and then resets it.
+  - Until it is fixed, `deploy_box.py` and the labs cannot run here.
+  - Activating it, or setting its clock back, is the operator's decision. The routes are in
+    `evidence/86box_v3/cmdfifo_1221/README.md`.
 - **86Box's status register does not count queued 2D writes as busy.**
   `status[9]` covers started work and the command FIFO; a 2D operation written
   straight to the registers sits in the emulator's FIFO ring meanwhile, and only

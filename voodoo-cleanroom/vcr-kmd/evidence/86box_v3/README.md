@@ -15,3 +15,4 @@ evidence per install (recorder log, register snapshot, screenshot).
 | vcrkmd_battery_d3d1.jsonl | the whole battery on that build: gdilab 0 bad, ddlab blt/flip 0 bad, d3dprobe 26/26 x2 |
 | rt32/ | the 32 bpp render-target build (5be6a59): no 16 bpp regression, the Voodoo3 32 bpp refusal |
 | int_20260927/ | the integration build (worktree-vk-int 5e4ca36): install, regression vs these baselines (plus a same-session A/B against 5be6a59), the flip counters and the Diag\FlipDeadline A/B, the D3D refusal layers (runtime vs CanCreateSurface), the SLI/AA refusals and `sliaa off` against a stale owner - [README](int_20260927/README.md) |
+| cmdfifo_1221/ | G47 `Diag\D3DCmdFifo` A/B, 2026-12-22: NOT RUN. The guest stops at the XP activation prompt (the grace is spent) and the agent never starts. Lockout screenshots, plus the routes to unblock it, which are the operator's decision - [README](cmdfifo_1221/README.md) |
