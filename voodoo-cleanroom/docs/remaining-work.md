@@ -23,7 +23,9 @@ How this list was made:
   - UT99, Unreal Gold and Deus Ex reach Glide 3 through g2on3. g2on3 loads it by full path from
     system32, so the bench's `+ours` copy beside the game was never loaded.
   - Those rows, COPYPLAN's UT99 row and `ue1prof2` all ran 0.94g in both arms.
-  - `ue1gate`, `ue1prof3` and a bench fix are being written (workflow `wdo410y2a`).
+  - **Closed at 16:11: `ue1gate` passed.** The bench fix makes each UE1 `+ours` cell prove its Glide 3
+    from g2on3's own log. 094i against 094g: UT 436 +0.2 %, Unreal Gold +0.3 %, Deus Ex +1.5 % (noise:
+    one arm spans 131.7-153.5). The pictures are correct through the CLUT (`perf_1221/ue1gate`).
 - **RtCW's two speeds are the game's first demo frame** (`perf_1221/rtmodes`).
   - The timedemo clock includes that frame, and the game's own work in it (`cgame`, `wolfmp`, with
     the thread partly blocked) varies by up to about 135 ms. That moves a run between 100.7 and
@@ -98,8 +100,7 @@ How this list was made:
 
 | what | where | evidence |
 |---|---|---|
-| the steps in `QUEUE.txt`, each with its own clean boot: `ue1gate` (running since 14:23), `ue1prof3`, the ICD 0.1.105 gate (`icd0105`, about 2.6 h), the Glide 094k gate (`../perf_1222/glide094k`, about 1 h 45 min), the ICD 0.1.106-quality gate (`../perf_1222/icd0106q`, about 2 h 15 min), the FIFOSTAT traces (`../perf_1222/glide094l_fifostat`); `deploy0104` waits for your READY (below) | `.124` | `vcr-kmd/evidence/perf_1221/queue_main_1222.sh` |
-| the UE1 rows the 094i gate never ran: `ue1gate` is running (094i against 0.94g under UT 436, Unreal Gold and Deus Ex). The bench fix landed: a UE1 GlideDrv cell now proves its Glide 3 from g2on3's own log, and 094i's first UE1 run is proven that way | `.124` | `vcr-kmd/evidence/perf_1221/ue1gate`, `benchfix_ue1` |
+| the steps in `QUEUE.txt`, each with its own clean boot: `ue1prof3` (running since 16:11), the ICD 0.1.105 gate (`icd0105`, about 2.6 h), the Glide 094k gate (`../perf_1222/glide094k`, about 1 h 45 min), the ICD 0.1.106-quality gate (`../perf_1222/icd0106q`, about 2 h 15 min), the FIFOSTAT traces (`../perf_1222/glide094l_fifostat`); `deploy0104` waits for your READY (below) | `.124` | `vcr-kmd/evidence/perf_1221/queue_main_1222.sh` |
 | the shadow-FIFO "software bus master" for our h5 Glide: the design is reviewed and committed (`docs/research/v5-1222/shadow-fifo.md`; planning range 0 to +12 % in RtCW; the review's major fix is a write-through while an LFB lock is held). Its step-0 trace (Glide 094l FIFOSTAT, fork `retro3dfx-094l-fifostat` `a23e3d1`, DLL `448c4535`) is queued after the 0.1.106-quality gate. P1 goes ahead only if the traces, replayed through `fifosim.py`, predict at least +3 %. Before that: `fifosim.py` must learn the cap, the lock write-through, `grLfbUnlock` as a drain and the three ICD site placements, and P0b needs a `grFifoStatMarkExt` export | `.124` | `vcr-kmd/evidence/perf_1222/glide094l_fifostat` |
 | ICD 0.1.105 = TEXROUND + D3PALSSE + COMPACT2: built (fork `retro3dfx-0105` `b42ed8d`, DLL `a73eb2b5`), host tests 241 passed; its gate was reviewed (9 findings fixed) and is queued | `.124` | `vcr-kmd/evidence/perf_1221/icd0105` |
 | quality fixes, both queued (above): ICD 0.1.106-quality (fork `retro3dfx-0106-quality` `455aae9`, DLL `7cc87709`: I4 LOD bias, I5, I8, I10, the FXT1 fetch row; I7 and the double cull need no change) and Glide 094k (fork `retro3dfx-094k-h9` `83a06f2`, DLLs C `1a9c053b` / asm `9b869ed6`: H9, a 32-bit two-texel partial row that sent one dword). The review caught I4's first fallback writing h5's 0.5 bias on a Voodoo 2/3 (half a mip blurrier there; fixed); both gates now put the box back on every exit. Host tests 121 passed, all four dry runs rc 0 | `.124` | `vcr-kmd/evidence/perf_1222/icd0106q`, `glide094k` |
@@ -161,7 +162,7 @@ These are decisions, or verdicts that need someone looking at the CRT:
 | title | ours | published | gap | known cause / next |
 |---|---|---|---|---|
 | Serious Sam TSE 1024x768x32 Speed | 52.0-53.3 (0.1.104 + 094i, `swappend2`) | DGv 104 (183 MHz card); fair rows RG 50.8 (1.4 GHz), 3DC ~63 (scaled to 2 GHz) | ahead of RG, ~17 % behind 3DC | CPU side: engine 43 %, our ICD 22 %, our Glide 21 % (`tsestk`). `__grSstStatus` 6.5 % is the board draining under each lens-flare depth read: keep the read lock open between flare reads. `tsestk2` re-profiles on 0.1.104 |
-| UT99 Glide 1024x768x16 | 63.3 (65-66 on g2on3) | DGv 84 (Barton 3000+) | 22-25 % | CPU-bound: the game's modules 71-80 %, our glide3x 14-23 %, g2on3 under 1 % (`ue1prof`, 094g). Next: `ue1gate` (094i has never run here: the 094i gate's UT rows ran 0.94g in both arms) and `ue1prof3` (did TLSFAST remove `TlsGetValue`'s 2.7 %?) |
+| UT99 Glide 1024x768x16 | 63.3 (65.4 on g2on3 with 094g, 65.6 with 094i: `ue1gate`) | DGv 84 (Barton 3000+) | 22-25 % | CPU-bound: the game's modules 71-80 %, our glide3x 14-23 %, g2on3 under 1 % (`ue1prof`, 094g). `ue1gate` passed (094i +0.2 %, inside the spread). Next: `ue1prof3`, running (did TLSFAST remove `TlsGetValue`'s 2.7 %?) |
 | RtCW 1024x768x16 | 104.3-105.8 (0.1.104 + 094i). Runs at 98.6-102.7 are the game's first demo frame; the body runs 105.2-106.3 profiled | Wicked3D 118.0, same box | 11 % | `__grDrawTriangleList` is 2.66 ms of a 9.45 ms frame: the CPU stalled on the bus (`rtmodes`). COPYPLAN neutral, exact strips slower, CPU cull equal. The CPU runs 940 B ahead of the bus (`overlap2`), so next is the shadow-FIFO "software bus master" (designing, `whh2qdby8`; up to the 2.66 ms) and the fused vertex path (+1-2 %) |
 | Quake III 32-bit, uncompressed | 1024x768x32: 121.8 / 61.7 / 32.9 / 12.9 (none / 2x / 4x / 8x) | X86 130.3 / 66.6 / 37 / 14.2 | 1-14 % | texture bandwidth (the 32-bit fill gap); attended band-height and SDRAM-timing work proposed |
 | Quake II 4x at 32-bit | 51.5 | ML14 60.7 | 15 % | fill-bound; real 16-bit (`RETROGL_COLOR16`) reaches 76.9. Default it, or document the 32-bit cell |

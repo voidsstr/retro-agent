@@ -218,6 +218,43 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-22 16:15) - the UE1 094i gate passed; 0.1.106-quality, Glide 094k and the FIFOSTAT traces are queued behind the 0.1.105 gate
+
+- **`.124` still runs the 12-20 state** (ICD 0.1.100 `aa5b20e2`, system32 Glide 094g C `d2c099dc`).
+  Each step puts it back. **`deploy0104` still has no READY file:** that deploy is the user's decision.
+- **`ue1gate` PASSED** (14:23-16:11, rc 0, `perf_1221/ue1gate/README.md` "Result"). Every timed cell
+  proved its Glide from g2on3's own log.
+
+  | title | 094g | 094i | change |
+  |---|---|---|---|
+  | UT 436 | 65.44 | 65.58 | +0.2 % |
+  | Unreal Gold | 180.33 | 180.88 | +0.3 %, every B run above every A run |
+  | Deus Ex | 139.99 | 142.08 | +1.5 %, noise: arm A spans 131.7-153.5 |
+
+  UE1 costs 094i nothing, so `deploy0104`'s UT floor (63.2) stands. The pictures are correct through
+  the CLUT.
+- **Queue (`queue_main_1222.sh`, `perf_1221/QUEUE.txt`)**, `ue1prof3` running since 16:11, then:
+  1. `icd0105`: the ICD 0.1.105 release gate, about 2.6 h;
+  2. `../perf_1222/glide094k`: Glide 094k (H9, the 32-bit two-texel partial row), about 1 h 45 min;
+  3. `../perf_1222/icd0106q`: ICD 0.1.106-quality (I4 LOD bias, I5, I8, I10, the FXT1 fetch row),
+     about 2 h 15 min;
+  4. `../perf_1222/glide094l_fifostat`: the shadow-FIFO step-0 traces (Glide 094l FIFOSTAT, five
+     titles);
+  5. `deploy0104`: no READY.
+- **On `master` since 14:45:**
+  - G47 phase 1a, the D3D HAL command FIFO (default off, host-tested; the 86Box bed is at XP's
+    activation prompt);
+  - the 0.1.106-quality and 094k candidates with their reviewed gates;
+  - the shadow-FIFO design (planning range 0 to +12 % in RtCW) and its FIFOSTAT step.
+
+  Fork branches pushed: `retro3dfx-0106-quality` `455aae9`, `retro3dfx-094k-h9` `83a06f2` and
+  `retro3dfx-094l-fifostat` `a23e3d1`.
+- **Still on the host (workflows):**
+  - DOOM 3 NV10 stage 1 (`w16w8dmb2`): reference tools and the core combiner state, fork
+    `retro3dfx-0107-nv10`;
+  - mglx M1 (`w34l0pz5q`);
+  - Half-Life on `.243` (`wuk0m6e1i`).
+
 ### Resume point (2026-12-22 14:45) - 094i runs under a UE1 title for the first time (ue1gate, running); ICD 0.1.105 is built and its gate is queued
 
 - **`.124` still runs the 12-20 state** (ICD 0.1.100 `aa5b20e2`, system32 Glide 094g C `d2c099dc`).
