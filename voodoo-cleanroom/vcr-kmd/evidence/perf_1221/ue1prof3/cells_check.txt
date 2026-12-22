@@ -1,0 +1,1 @@
+9 cell(s) (0 A, 9 B): every cell carries its own g2on3 log and names its Glide 3

@@ -1,0 +1,4 @@
+  ug_warm        B  warm-up  ok     over C:\Games\UnrealGold\System\glide3x.dll
+  ug_stk         B  timed    ok     over C:\Games\UnrealGold\System\glide3x.dll
+  ug_t           B  timed    ok     over C:\Games\UnrealGold\System\glide3x.dll
+g2on3: all 3 cell(s) ran over the Glide 3 their arm names

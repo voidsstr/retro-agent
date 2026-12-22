@@ -1,0 +1,244 @@
+stack records 27931 (dropped 0), frames 28; chosen by 'all': 28 frames, 28.0 s, 27931 samples
+chosen frames: median 1000.0 ms, longest 1000.0 ms, 1.0 fps
+
+by module (chosen frames):
+   31.3 %     8750  engine.dll
+   27.0 %     7552  render.dll
+   17.2 %     4793  core.dll
+   17.0 %     4757  glide3x.dll
+    4.1 %     1146  glidedrv.dll
+    1.5 %      418  msvcrt.dll
+    0.8 %      216  unrealtournament.exe
+    0.5 %      134  glide2x.dll
+    0.3 %       80  ntdll.dll
+    0.1 %       40  fire.dll
+    0.1 %       17  windrv.dll
+    0.1 %       17  kernel32.dll
+    0.0 %        8  user32.dll
+    0.0 %        3  window.dll
+
+time in system modules, by the first game or driver module on the call path:
+    1.2 %      322  msvcrt.dll for core.dll
+    0.2 %       69  msvcrt.dll for engine.dll
+    0.2 %       64  ntdll.dll for unrealtournament.exe
+    0.1 %       25  msvcrt.dll for render.dll
+    0.1 %       14  ntdll.dll for core.dll
+    0.0 %        9  kernel32.dll for core.dll
+    0.0 %        4  kernel32.dll for render.dll
+    0.0 %        4  user32.dll for unrealtournament.exe
+    0.0 %        2  user32.dll for engine.dll
+    0.0 %        2  ntdll.dll for render.dll
+    0.0 %        2  kernel32.dll for engine.dll
+    0.0 %        2  msvcrt.dll for unrealtournament.exe
+    0.0 %        2  kernel32.dll for unrealtournament.exe
+    0.0 %        1  user32.dll for glide3x.dll
+    0.0 %        1  user32.dll for windrv.dll
+
+inside a system call (EIP at KiFastSystemCallRet), by the call:
+    0.1 %       39  ntdll.dll!~ZwReadFile
+    0.1 %       16  ntdll.dll!~ZwSetInformationFile
+    0.0 %        6  ntdll.dll!~ZwYieldExecution
+    0.0 %        2  ntdll.dll!~ZwAllocateVirtualMemory
+
+... and by its caller [first game or driver module]:
+    0.1 %       39  ntdll.dll!~ZwReadFile <- kernel32.dll!~ReadFile [unrealtournament.exe]
+    0.1 %       16  ntdll.dll!~ZwSetInformationFile <- kernel32.dll!~SetFilePointer [unrealtournament.exe]
+    0.0 %        6  ntdll.dll!~ZwYieldExecution <- user32.dll!~SetKeyboardState [unrealtournament.exe]
+    0.0 %        2  ntdll.dll!~ZwAllocateVirtualMemory <- kernel32.dll!~VirtualAllocEx [unrealtournament.exe]
+
+top 40 functions and their callers (heuristic: nearest return addresses):
+   31.0 %     8653  engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+             37.8 %  <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+              9.4 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+              7.5 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+              6.2 %  <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- unrealtournament.exe!?
+   27.0 %     7540  render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             46.0 %  <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             27.7 %  <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+              8.4 %  <- glide3x.dll!__grValidateState <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+              3.3 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+   16.5 %     4615  core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+             32.8 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+             15.2 %  <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+              7.6 %  <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+              6.2 %  <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+    4.1 %     1135  glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+             22.6 %  <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             17.4 %  <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+             13.3 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             11.7 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+    2.1 %      588  glide3x.dll!__grValidateTMUState
+             59.4 %  <- glide3x.dll!__grEnableSliCtrl <- glide3x.dll!_grTexSource@16
+             21.1 %  <- glide3x.dll!_grTexSource@16
+              6.6 %  <- glide3x.dll!__grEnableSliCtrl
+              4.8 %  <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- glide3x.dll!_grTexSource@16
+    1.9 %      542  glide3x.dll!__grTex2ppc
+             37.3 %  <- glide3x.dll!__grValidateTMUState
+             24.5 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- glide3x.dll!__grValidateTMUState
+              7.9 %  <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- glide3x.dll!__grValidateTMUState
+              5.0 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- glide3x.dll!__grValidateTMUState
+    1.7 %      479  glide3x.dll!__grDrawVertexList@20
+             59.1 %  <- glide2x.dll!grTexDownloadTable@12 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+             32.6 %  <- (no return address found)
+              5.4 %  <- glide3x.dll!_grDrawVertexArrayContiguous@16 <- glide2x.dll!guColorCombineFunction@4
+              0.8 %  <- glide3x.dll!_grDrawVertexArrayContiguous@16 <- glide2x.dll!grTexCombine@28
+    1.4 %      388  glide3x.dll!__grTexDownloadPalette@20
+             59.5 %  <- glide3x.dll!__grValidateTMUState <- glide3x.dll!__grEnableSliCtrl <- glide3x.dll!_grTexSource@16
+             17.3 %  <- glide3x.dll!__grValidateTMUState <- glide3x.dll!_grTexSource@16
+             11.1 %  <- glide3x.dll!_grTexSource@16
+              3.9 %  <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- glide3x.dll!_grTexSource@16
+    1.2 %      336  glide3x.dll!__grValidateState
+             47.3 %  <- (no return address found)
+             45.8 %  <- glide2x.dll!grTexDownloadTable@12
+              1.5 %  <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+              1.2 %  <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+    1.0 %      268  glide3x.dll!__grChipMask
+             54.1 %  <- glide3x.dll!__grValidateTMUState <- glide3x.dll!__grEnableSliCtrl
+             16.4 %  <- glide3x.dll!_grTexSource@16 <- glide3x.dll!__grValidateState
+              5.2 %  <- glide3x.dll!__grValidateState <- glide2x.dll!grTexDownloadTable@12
+              4.5 %  <- glide3x.dll!__grEnableSliCtrl <- glide3x.dll!_grTexSource@16
+    0.8 %      236  glide3x.dll!__grEnableSliCtrl
+             76.7 %  <- glide3x.dll!_grTexSource@16 <- glide3x.dll!__grValidateState
+             17.4 %  <- glide3x.dll!__grValidateState
+              1.7 %  <- glide3x.dll!__grValidateState <- glide2x.dll!grTexDownloadTable@12
+              1.7 %  <- glide2x.dll!grTexDownloadTable@12 <- glide3x.dll!__grValidateState
+    0.8 %      216  unrealtournament.exe!?
+             38.4 %  <- unrealtournament.exe!? <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+             11.1 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+              7.4 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+              6.5 %  <- unrealtournament.exe!? <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+    0.7 %      193  glide3x.dll!__grTexDownload_Default_8_WideS@24
+             22.3 %  <- (no return address found)
+             21.8 %  <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+             15.0 %  <- glide3x.dll!__grTraceSync
+             14.0 %  <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- glide3x.dll!__grTraceSync
+    0.5 %      131  glide3x.dll!__grSstStatus@0
+             48.9 %  <- glide2x.dll!guColorCombineFunction@4 <- glide3x.dll!__grBufferNumPending@0 <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+             13.7 %  <- glide3x.dll!__grBufferNumPending@0 <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- windrv.dll!~?Unlock@UWindowsViewport@@UAEXH@Z
+              7.6 %  <- glide3x.dll!_grDrawVertexArrayContiguous@16 <- glide3x.dll!__grBufferNumPending@0 <- glide2x.dll!guColorCombineFunction@4
+              7.6 %  <- glide3x.dll!__grHwFifoPtr <- glide3x.dll!__grCommandTransportMakeRoom@12
+    0.4 %      122  glide3x.dll!_grTexSource@16
+             48.4 %  <- glide3x.dll!__grValidateState
+             16.4 %  <- (no return address found)
+             16.4 %  <- glide2x.dll!grTexSource@16
+              4.9 %  <- glide3x.dll!_grTexDownloadTable@8
+    0.4 %      102  glide3x.dll!__grUpdateParamIndex@0
+             72.5 %  <- glide3x.dll!_grTexSource@16 <- glide3x.dll!__grValidateState
+             14.7 %  <- glide3x.dll!__grValidateState <- glide2x.dll!grTexDownloadTable@12
+             10.8 %  <- glide3x.dll!__grValidateState
+              1.0 %  <- glide3x.dll!__grValidateState <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+    0.3 %       83  msvcrt.dll!~_ftol
+             21.7 %  <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+             21.7 %  <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+             10.8 %  <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+              9.6 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+    0.3 %       83  glide3x.dll!_grDrawVertexArrayContiguous@16
+             44.6 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glide2x.dll!guColorCombineFunction@4
+             24.1 %  <- glide2x.dll!guColorCombineFunction@4
+              6.0 %  <- glide2x.dll!grDrawPolygonVertexList@8 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+              4.8 %  <- glide2x.dll!guColorCombineFunction@4 <- glide2x.dll!grDrawPolygonVertexList@8
+    0.3 %       83  msvcrt.dll!~wscanf
+             30.1 %  <- msvcrt.dll!~_vsnwprintf <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+             18.1 %  <- msvcrt.dll!~_vsnwprintf <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+             12.0 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- msvcrt.dll!~_vsnwprintf <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+             10.8 %  <- msvcrt.dll!~wscanf <- msvcrt.dll!~_vsnwprintf <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+    0.3 %       78  glide3x.dll!__grFogMode
+             85.9 %  <- glide3x.dll!_grTexSource@16 <- glide3x.dll!__grValidateState
+             11.5 %  <- glide3x.dll!__grValidateState
+              1.3 %  <- glide3x.dll!__grValidateState <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+              1.3 %  <- glide3x.dll!__grValidateState <- glide2x.dll!grTexDownloadTable@12
+    0.3 %       71  glide3x.dll!__grRebuildDataList@0
+             77.5 %  <- glide3x.dll!_grTexSource@16 <- glide3x.dll!__grValidateState
+             14.1 %  <- glide3x.dll!__grValidateState
+              8.5 %  <- glide3x.dll!__grValidateState <- glide2x.dll!grTexDownloadTable@12
+    0.3 %       71  glide3x.dll!__grAlphaCombine
+             88.7 %  <- glide3x.dll!_grTexSource@16 <- glide3x.dll!__grValidateState
+              9.9 %  <- glide3x.dll!__grValidateState
+              1.4 %  <- glide2x.dll!grTexDownloadTable@12 <- glide3x.dll!__grValidateState
+    0.2 %       69  glide3x.dll!_grColorCombine@20
+             66.7 %  <- glide2x.dll!guColorCombineFunction@4
+             11.6 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+              8.7 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+              7.2 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glide2x.dll!guColorCombineFunction@4
+    0.2 %       67  glide3x.dll!__grAlphaBlendFunction
+             86.6 %  <- glide3x.dll!_grTexSource@16 <- glide3x.dll!__grValidateState
+              7.5 %  <- glide3x.dll!__grValidateState
+              3.0 %  <- glide3x.dll!__grValidateState <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+              1.5 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- glide3x.dll!__grValidateState <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+    0.2 %       66  glide3x.dll!_grAlphaBlendFunction@16
+             53.0 %  <- glide2x.dll!grDrawPolygonVertexList@8 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+             19.7 %  <- glide2x.dll!grDrawPlanarPolygonVertexList@8 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+             16.7 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             10.6 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+    0.2 %       63  ntdll.dll!~KiFastSystemCallRet
+             61.9 %  <- ntdll.dll!~ZwReadFile <- kernel32.dll!~ReadFile <- unrealtournament.exe!?
+             25.4 %  <- ntdll.dll!~ZwSetInformationFile <- kernel32.dll!~SetFilePointer <- unrealtournament.exe!?
+              9.5 %  <- ntdll.dll!~ZwYieldExecution <- user32.dll!~SetKeyboardState <- unrealtournament.exe!?
+              3.2 %  <- ntdll.dll!~ZwAllocateVirtualMemory <- kernel32.dll!~VirtualAllocEx <- kernel32.dll!~VirtualAlloc
+    0.2 %       58  glide3x.dll!__grColorCombine
+             87.9 %  <- glide3x.dll!_grTexSource@16 <- glide3x.dll!__grValidateState
+             10.3 %  <- glide3x.dll!__grValidateState
+              1.7 %  <- glide3x.dll!__grValidateState <- glide2x.dll!grTexDownloadTable@12
+    0.2 %       58  glide3x.dll!_grTexFilterMode@12
+             44.8 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+             36.2 %  <- glide2x.dll!grDrawPlanarPolygonVertexList@8 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+              6.9 %  <- glide2x.dll!guAlphaSource@4 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+              3.4 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+    0.2 %       52  msvcrt.dll!~modf
+             67.3 %  <- msvcrt.dll!~modf <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             19.2 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+              3.8 %  <- msvcrt.dll!~modf <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+              3.8 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+    0.2 %       52  glide3x.dll!__grCommandTransportMakeRoom@12
+             25.0 %  <- (no return address found)
+             23.1 %  <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+              7.7 %  <- msvcrt.dll!~perror
+              7.7 %  <- glide3x.dll!__grEnableSliCtrl
+    0.2 %       51  glide3x.dll!__grTexDownload_Default_16_WideS@24
+             82.4 %  <- (no return address found)
+             11.8 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+              2.0 %  <- glide3x.dll!_grTexDownloadMipMapLevelPartial@40 <- glide3x.dll!__grValidateTMUState
+              2.0 %  <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+    0.2 %       48  glide3x.dll!__grBufferNumPending@0
+             72.9 %  <- glide3x.dll!_grGet@12 <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- windrv.dll!~?Unlock@UWindowsViewport@@UAEXH@Z
+             12.5 %  <- glide2x.dll!guColorCombineFunction@4 <- glide3x.dll!__grBufferNumPending@0 <- glide3x.dll!_grBufferSwap@4
+              6.2 %  <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- glide3x.dll!_grGet@12 <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+              4.2 %  <- glide3x.dll!__grBufferNumPending@0 <- glide3x.dll!_grBufferSwap@4
+    0.2 %       44  glide3x.dll!__grSstOrigin
+             56.8 %  <- glide3x.dll!_grTexSource@16 <- glide3x.dll!__grValidateState
+             22.7 %  <- glide3x.dll!__grValidateState
+              9.1 %  <- glide3x.dll!__grValidateState <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+              4.5 %  <- glide3x.dll!__grValidateState <- glide2x.dll!grTexDownloadTable@12
+    0.2 %       44  glide3x.dll!_grDepthMask@4
+             18.2 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             15.9 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+             13.6 %  <- glide2x.dll!grDrawPlanarPolygonVertexList@8 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+             13.6 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+    0.1 %       36  glide3x.dll!_hwcTraceOn
+             66.7 %  <- glide3x.dll!__grChipMask <- glide3x.dll!__grValidateTMUState <- glide3x.dll!__grEnableSliCtrl
+             25.0 %  <- glide3x.dll!__grChipMask <- glide3x.dll!__grEnableSliCtrl
+              8.3 %  <- glide3x.dll!__grChipMask <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- glide3x.dll!__grEnableSliCtrl
+    0.1 %       34  msvcrt.dll!~_wcsicmp
+             73.5 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+             23.5 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+              2.9 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+    0.1 %       33  glide2x.dll!guColorCombineFunction@4
+             21.2 %  <- glide2x.dll!grDrawPolygonVertexList@8 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             21.2 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             18.2 %  <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+             12.1 %  <- glide2x.dll!grDrawPolygonVertexList@8 <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z <- glidedrv.dll!~?ResetBlending@UGlideRenderDevice@@QAEXK@Z
+    0.1 %       32  glide3x.dll!__grDitherMode
+             81.2 %  <- glide3x.dll!_grTexSource@16 <- glide3x.dll!__grValidateState
+             12.5 %  <- glide3x.dll!__grValidateState
+              3.1 %  <- glide3x.dll!__grValidateState <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+              3.1 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- glide3x.dll!__grValidateState <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+    0.1 %       31  glide3x.dll!__grUpdateTriPacketHdr
+             45.2 %  <- glide3x.dll!_grTexSource@16 <- glide3x.dll!__grValidateState
+             29.0 %  <- glide3x.dll!__grValidateState
+             12.9 %  <- glide3x.dll!__grValidateState <- glide2x.dll!grTexDownloadTable@12
+              3.2 %  <- glide3x.dll!__grValidateState <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+    0.1 %       31  msvcrt.dll!~memmove
+             45.2 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+             25.8 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+             16.1 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+              6.5 %  <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z <- engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ

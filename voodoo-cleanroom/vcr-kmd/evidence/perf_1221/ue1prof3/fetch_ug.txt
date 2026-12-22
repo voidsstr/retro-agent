@@ -1,0 +1,4 @@
+  ug_warm: 161 B, 3 line(s) -> ug_warm.log
+  ug_stk: 161 B, 3 line(s) -> ug_stk.log
+  ug_t: 161 B, 3 line(s) -> ug_t.log
+fetched into voodoo-cleanroom/vcr-kmd/evidence/perf_1221/ue1prof3/g2on3: 3 of 3 cell(s) have a log

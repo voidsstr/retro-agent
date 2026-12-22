@@ -1,0 +1,156 @@
+start 16:10:59
+.124 as found: system32 glide3x d2c099dc, ICD aa5b20e2
+held 192.168.1.124 until 2026-12-22 18:11:01
+rebooted 16:12:51; settling 150 s (the round's own settle after a reboot)
+C:\vcr\vcrsamp.exe: ab31fa86 = ab31fa86 (59121 bytes)
+C:\vcr\g2on3_ue1prof3_*: 0 file(s), 0 deleted and listed gone
+vcrsamp pid 636 waits up to 900 s for the second UnrealTournament.exe to start (the round's warm-up is the first); window: UTbench.dem: F9 24 s after the launch, the demo's map load, then 2937 frames (about 45 s at 65 fps): samples from about 34 s to 62 s
+[16:18:12]   [1/3] ut_warm        ut99:glide+ours 1024x768x16  64.6 fps
+[16:21:00]   [2/3] ut_stk         ut99:glide+ours 1024x768x16  63.4 fps
+[16:23:47]   [3/3] ut_t           ut99:glide+ours 1024x768x16  65.8 fps
+ut: rc=0 end=secs taken=27931 records=27931 pid=1776 tid=460
+ut: # retrogl fxprof v1 samples=27931 idle=0 dropped=0 src=vcrsamp v=1 pid=1776 tid=460 exe=UnrealTournament.exe pick=busiest hz=1000 bucket_ms=1000 ticks=27931 wal
+ut: # vcrsamp end=secs ticks=27931 taken=27931 idle=0 ctx_fail=0 resume_fail=0 wall_ms=28000 rate_hz=997 timer=mm tick_timeouts=0 suspended_us_mean=32 suspended_us_max=9977 suspended_ms_total=900 sampler_
+  samples 27931 (header: {'samples': 27931, 'idle': 0, 'dropped': 0})
+  
+  by module:
+     31.3 %     8750  engine.dll
+     27.0 %     7552  render.dll
+     17.2 %     4793  core.dll
+     17.0 %     4757  glide3x.dll
+      4.1 %     1146  glidedrv.dll
+      1.5 %      418  msvcrt.dll
+      0.8 %      216  unrealtournament.exe
+      0.5 %      134  glide2x.dll
+      0.3 %       80  ntdll.dll
+      0.1 %       40  fire.dll
+      0.1 %       17  kernel32.dll
+      0.1 %       17  windrv.dll
+      0.0 %        8  user32.dll
+      0.0 %        3  window.dll
+  
+  top 60 functions:
+     31.0 %     8653  engine.dll!~?ToLocal@ABrush@@UBE?AVFCoords@@XZ
+     27.0 %     7540  render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+     16.5 %     4615  core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+ut: profiled 63.4 fps, unprofiled 65.8 fps after it, warm-up 64.6 - sampling cost -3.6 %
+  ut_warm: 170 B, 3 line(s) -> ut_warm.log
+  ut_stk: 170 B, 3 line(s) -> ut_stk.log
+  ut_t: 170 B, 3 line(s) -> ut_t.log
+fetched into voodoo-cleanroom/vcr-kmd/evidence/perf_1221/ue1prof3/g2on3: 3 of 3 cell(s) have a log
+ut: g2on3 ran over System\glide3x.dll in every cell
+ut: the profiled System\glide3x.dll matches 094i 877684c2 by path and SizeOfImage (md5 of the local file; the box's copy was gone) - with g2on3's check above, 094i's
+ut: glide3x.dll module:   17.0 %     4757
+ut: kernel32.dll module:   0.1 %       17
+ut: kernel32!TlsGetValue: NOT IN THE FRAME - absent from the top 60 functions (the last listed has 0.1 %) with kernel32.dll's exports read (md5 c24b983d); kernel32.dll as a whole has 0.1 %
+vcrsamp pid 1360 waits up to 900 s for the second Unreal.exe to start (the round's warm-up is the first); window: the castle flyby: a few seconds' load, then three 51.9 s cycles (below 200 fps a cycle is fixed real time); samples from about 62 s to 152 s = cycles 2 and 3, the row's own
+[16:27:14]   [1/3] ug_warm        unrealgold:glide+ours 1024x768x16  180.1 fps
+[16:30:12]   [2/3] ug_stk         unrealgold:glide+ours 1024x768x16  173.2 fps
+[16:33:11]   [3/3] ug_t           unrealgold:glide+ours 1024x768x16  181.4 fps
+ug: rc=0 end=process-exit taken=88557 records=88557 pid=988 tid=1292
+ug: # retrogl fxprof v1 samples=88557 idle=0 dropped=0 src=vcrsamp v=1 pid=988 tid=1292 exe=Unreal.exe pick=busiest hz=1000 bucket_ms=1000 ticks=88558 wall_ms=88803
+ug: # vcrsamp end=process-exit ticks=88558 taken=88557 idle=0 ctx_fail=0 resume_fail=0 wall_ms=88803 rate_hz=997 timer=mm tick_timeouts=0 suspended_us_mean=33 suspended_us_max=23698 suspended_ms_total=295
+  samples 88557 (header: {'samples': 88557, 'idle': 0, 'dropped': 0})
+  
+  by module:
+     41.4 %    36659  render.dll
+     25.6 %    22644  glide3x.dll
+      9.0 %     7968  core.dll
+      8.0 %     7121  engine.dll
+      6.2 %     5507  glidedrv.dll
+      6.1 %     5410  fire.dll
+      1.5 %     1344  msvcrt.dll
+      0.8 %      692  glide2x.dll
+      0.5 %      457  ntdll.dll
+      0.4 %      391  unreal.exe
+      0.2 %      154  windrv.dll
+      0.1 %       92  user32.dll
+      0.1 %       61  kernel32.dll
+      0.0 %       38  window.dll
+      0.0 %       19  gdi32.dll
+  
+  top 60 functions:
+     41.3 %    36570  render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+      8.6 %     7609  core.dll!~??0FRegistryObjectInfo@@QAE@ABV0@@Z
+ug: profiled 173.2 fps, unprofiled 181.4 fps after it, warm-up 180.1 - sampling cost -4.5 %
+  ug_warm: 161 B, 3 line(s) -> ug_warm.log
+  ug_stk: 161 B, 3 line(s) -> ug_stk.log
+  ug_t: 161 B, 3 line(s) -> ug_t.log
+fetched into voodoo-cleanroom/vcr-kmd/evidence/perf_1221/ue1prof3/g2on3: 3 of 3 cell(s) have a log
+ug: g2on3 ran over System\glide3x.dll in every cell
+ug: the profiled System\glide3x.dll matches 094i 877684c2 by path and SizeOfImage (md5 of the local file; the box's copy was gone) - with g2on3's check above, 094i's
+ug: glide3x.dll module:   25.6 %    22644
+ug: kernel32.dll module:   0.1 %       61
+ug: kernel32!TlsGetValue: NOT IN THE FRAME - absent from the top 60 functions (the last listed has 0.1 %) with kernel32.dll's exports read (md5 c24b983d); kernel32.dll as a whole has 0.1 %
+vcrsamp pid 1268 waits up to 900 s for the second DeusEx.exe to start (the round's warm-up is the first); window: DX.dx, then 00_Intro's load, then 133.6 s of cinematic; samples from about 46 s to 136 s
+[16:39:02]   [1/3] dx_warm        deusex:glide+ours 1024x768x16  128.0 fps
+[16:44:43]   [2/3] dx_stk         deusex:glide+ours 1024x768x16  130.1 fps
+[16:50:23]   [3/3] dx_t           deusex:glide+ours 1024x768x16  131.5 fps
+dx: rc=0 end=secs taken=89955 records=89955 pid=1912 tid=1712
+dx: # retrogl fxprof v1 samples=89955 idle=0 dropped=0 src=vcrsamp v=1 pid=1912 tid=1712 exe=DEUSEX.EXE pick=busiest hz=1000 bucket_ms=1000 ticks=89955 wall_ms=9000
+dx: # vcrsamp end=secs ticks=89955 taken=89955 idle=0 ctx_fail=0 resume_fail=0 wall_ms=90000 rate_hz=999 timer=mm tick_timeouts=0 suspended_us_mean=30 suspended_us_max=1816 suspended_ms_total=2722 sampler
+  samples 89955 (header: {'samples': 89955, 'idle': 0, 'dropped': 0})
+  
+  by module:
+     28.8 %    25879  render.dll
+     27.4 %    24612  engine.dll
+     18.7 %    16784  core.dll
+     16.1 %    14471  glide3x.dll
+      3.7 %     3287  glidedrv.dll
+      1.6 %     1401  extension.dll
+      1.3 %     1211  msvcrt.dll
+      1.0 %      855  deusex.dll
+      0.7 %      587  deusex.exe
+      0.5 %      452  glide2x.dll
+      0.1 %      127  ntdll.dll
+      0.1 %       96  windrv.dll
+      0.1 %       62  user32.dll
+      0.1 %       56  fire.dll
+      0.1 %       52  kernel32.dll
+      0.0 %       23  window.dll
+  
+  top 60 functions:
+     28.7 %    25781  render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+dx: profiled 130.1 fps, unprofiled 131.5 fps after it, warm-up 128.0 - sampling cost -1.1 %
+  dx_warm: 157 B, 3 line(s) -> dx_warm.log
+  dx_stk: 157 B, 3 line(s) -> dx_stk.log
+  dx_t: 157 B, 3 line(s) -> dx_t.log
+fetched into voodoo-cleanroom/vcr-kmd/evidence/perf_1221/ue1prof3/g2on3: 3 of 3 cell(s) have a log
+dx: g2on3 ran over System\glide3x.dll in every cell
+dx: the profiled System\glide3x.dll matches 094i 877684c2 by path and SizeOfImage (md5 of the local file; the box's copy was gone) - with g2on3's check above, 094i's
+dx: glide3x.dll module:   16.1 %    14471
+dx: kernel32.dll module:   0.1 %       52
+dx: kernel32!TlsGetValue: NOT IN THE FRAME - absent from the top 60 functions (the last listed has 0.1 %) with kernel32.dll's exports read (md5 c24b983d); kernel32.dll as a whole has 0.1 %
+  ut_warm        B  warm-up  ok     over C:\Games\UnrealTournament436\System\glide3x.dll
+  ut_stk         B  timed    ok     over C:\Games\UnrealTournament436\System\glide3x.dll
+  ut_t           B  timed    ok     over C:\Games\UnrealTournament436\System\glide3x.dll
+  ug_warm        B  warm-up  ok     over C:\Games\UnrealGold\System\glide3x.dll
+  ug_stk         B  timed    ok     over C:\Games\UnrealGold\System\glide3x.dll
+  ug_t           B  timed    ok     over C:\Games\UnrealGold\System\glide3x.dll
+  dx_warm        B  warm-up  ok     over C:\Games\DeusEx\System\glide3x.dll
+  dx_stk         B  timed    ok     over C:\Games\DeusEx\System\glide3x.dll
+  dx_t           B  timed    ok     over C:\Games\DeusEx\System\glide3x.dll
+g2on3: all 9 cell(s) ran over the Glide 3 their arm names
+C:\vcr: deleted 13 of 13 vcrsamp file(s) - as found
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+.124 is as found (glide3x d2c099dc, ICD aa5b20e2, no game-local Glide)
+ue1prof3 done 16:50:35
+no UE1 game runs on the box
+released

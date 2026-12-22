@@ -1,0 +1,11 @@
+  ut_warm: none on the box - the copy fetched earlier is kept
+  ut_stk: none on the box - the copy fetched earlier is kept
+  ut_t: none on the box - the copy fetched earlier is kept
+  ug_warm: none on the box - the copy fetched earlier is kept
+  ug_stk: none on the box - the copy fetched earlier is kept
+  ug_t: none on the box - the copy fetched earlier is kept
+  dx_warm: none on the box - the copy fetched earlier is kept
+  dx_stk: none on the box - the copy fetched earlier is kept
+  dx_t: none on the box - the copy fetched earlier is kept
+fetched into voodoo-cleanroom/vcr-kmd/evidence/perf_1221/ue1prof3/g2on3: 9 of 9 cell(s) have a log
+C:\vcr\g2on3_ue1prof3_*: 0 file(s), 0 deleted and listed gone

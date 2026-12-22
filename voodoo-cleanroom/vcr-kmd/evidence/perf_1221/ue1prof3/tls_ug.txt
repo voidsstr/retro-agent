@@ -1,0 +1,3 @@
+ug: glide3x.dll module:   25.6 %    22644
+ug: kernel32.dll module:   0.1 %       61
+ug: kernel32!TlsGetValue: NOT IN THE FRAME - absent from the top 60 functions (the last listed has 0.1 %) with kernel32.dll's exports read (md5 c24b983d); kernel32.dll as a whole has 0.1 %

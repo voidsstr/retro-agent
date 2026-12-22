@@ -1,0 +1,3 @@
+LAUNCH C:\vcr\vcrsamp.exe Unreal.exe C:\vcr\ue1prof_ug.txt --nth 2 --wait 900 --delay 60 --secs 90 --stack --log C:\vcr\ue1prof_ug.log --quiet
+  -> status 0: {"pid":1288,"command":"C:\\vcr\\vcrsamp.exe Unreal.exe C:\\vcr\\ue1prof_ug.txt --nth 2 --wait 900 --delay 60 --secs 90 --stack --log C:\\vcr\\ue1prof_ug.log --quiet"}
+vcrsamp pid 1360 waits up to 900 s for the second Unreal.exe to start (the round's warm-up is the first); window: the castle flyby: a few seconds' load, then three 51.9 s cycles (below 200 fps a cycle is fixed real time); samples from about 62 s to 152 s = cycles 2 and 3, the row's own

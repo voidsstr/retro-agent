@@ -1,0 +1,4 @@
+  dx_warm        B  warm-up  ok     over C:\Games\DeusEx\System\glide3x.dll
+  dx_stk         B  timed    ok     over C:\Games\DeusEx\System\glide3x.dll
+  dx_t           B  timed    ok     over C:\Games\DeusEx\System\glide3x.dll
+g2on3: all 3 cell(s) ran over the Glide 3 their arm names

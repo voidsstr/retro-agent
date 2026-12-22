@@ -1,0 +1,4 @@
+C:\WINDOWS\system32\glide2x.dll: 2902ff25 (78848 B) - g2on3, as this step assumes
+C:\Games\UnrealTournament436\System\glide2x.dll: absent - GlideDrv loads system32's g2on3
+C:\Games\UnrealGold\System\glide2x.dll: absent - GlideDrv loads system32's g2on3
+C:\Games\DeusEx\System\glide2x.dll: absent - GlideDrv loads system32's g2on3

@@ -1,6 +1,39 @@
-# UE1 profiles on 094i, with g2on3 pointed at it (clean-room lane, `.124`, written 2026-12-22, NOT RUN)
+# UE1 profiles on 094i, with g2on3 pointed at it (clean-room lane, `.124`, written 2026-12-22, RUN 16:11-16:50)
 
-**Status: written and checked offline only. Not armed:** no `READY`, and no line in `../QUEUE.txt`.
+**Status: RUN on 2026-12-22, 16:11-16:50, rc 0.** The result is below. The sections after it are
+the step as it was written before the run.
+
+## Result
+
+**094i's TLSFAST removed `TlsGetValue` from every UE1 frame, but most of its time moved into our Glide
+rather than disappearing.** Every cell ran over the Glide its arm names (g2on3's own log, "all 3
+cell(s) ran over the Glide 3 their arm names" in each round). The box was put back as found.
+
+| | UT 436 | Unreal Gold | Deus Ex |
+|---|---|---|---|
+| `kernel32!TlsGetValue` from glide3x: 094g (`../ue1prof/`) | 2.7 % | 2.2 % | 2.8 % |
+| `kernel32!TlsGetValue`: 094i (this step) | not in the frame | not in the frame | not in the frame |
+| `kernel32.dll`, whole module: 094g / 094i | 2.6 / 0.1 % | 2.0 / 0.1 % | 2.7 / 0.1 % |
+| our `glide3x.dll`: 094g / 094i | 15.4 / 17.0 % | 23.4 / 25.6 % | 13.8 / 16.1 % |
+| **glide3x + kernel32: 094g / 094i** | **18.0 / 17.1 %** | **25.4 / 25.7 %** | **16.5 / 16.2 %** |
+
+- **The saving is under one point of the busiest thread**, against 2.2-2.8 % that `TlsGetValue` held.
+  That matches `../ue1gate`'s fps: UT +0.2 %, Unreal Gold +0.3 %, Deus Ex +1.5 % (noise) [V].
+- **So the lookup was not the call; it is the lookup's memory access** [I]. TLSFAST reads the slot
+  through the TEB inline, and the samples that sat on `TlsGetValue` now sit on the Glide entry points
+  that make the lookup (`GR_DCL_GC`). A single-context fast path (one global `gc`, guarded) is the
+  remaining lever there. It is worth at most about 1-2 % of a UE1 frame, because the game's own
+  modules take 71-80 %.
+- **Our Glide's top functions under 094i** (`prof_*.flat.txt`):
+  - UT: `__grValidateTMUState` 2.1 %, `__grTex2ppc` 1.9 %, `__grDrawVertexList` 1.7 %,
+    `__grTexDownloadPalette` 1.4 %, `__grValidateState` 1.2 %, `__grChipMask` 1.0 % (already
+    redundancy-checked: real changes only), `__grEnableSliCtrl` 0.8 % (called from `grLfbUnlock`);
+  - Unreal Gold: `__grTexDownload_Default_8_WideS` 5.5 % (+ `_16_WideS` 1.0 %), `__grSstStatus` 3.0 %
+    and `__grBufferNumPending` 2.3 % (waiting on the board at 180 fps), `__grValidateTMUState` 2.0 %;
+  - Deus Ex: `prof_dx.flat.txt`.
+- **`__grEnableSliCtrl` in UT means GlideDrv takes LFB locks in its steady frames** [I]. The FIFOSTAT
+  trace step (`../../perf_1222/glide094l_fifostat`, queued) counts them, and the shadow-FIFO design
+  treats each unlock as a drain.
 
 **The question:** did 094i's TLSFAST remove `kernel32!TlsGetValue` from the UE1 titles' frame? On
 0.94g it took 2.7 / 2.2 / 2.8 % of the game's thread (UT 436 / Unreal Gold / Deus Ex) in
