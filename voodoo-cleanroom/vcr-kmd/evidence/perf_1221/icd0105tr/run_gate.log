@@ -1,0 +1,54 @@
+start 21:30:13
+held 192.168.1.124 until 2026-12-22 00:00:14
+C:\retrogl.log: cleared
+[21:35:52]   [1/12] q3_16_warm     quake3:retrogl  1024x768x16  154.7 fps
+[21:36:27]   [2/12] q3_16_on1      quake3:retrogl  1024x768x16  154.8 fps
+[21:37:02]   [3/12] q3_16_off1     quake3:retrogl  1024x768x16  154.6 fps
+[21:37:37]   [4/12] q3_16_on2      quake3:retrogl  1024x768x16  155.4 fps
+[21:38:11]   [5/12] q3_16_off2     quake3:retrogl  1024x768x16  155.4 fps
+[21:38:46]   [6/12] q3_16_on3      quake3:retrogl  1024x768x16  155.0 fps
+[21:39:21]   [7/12] q3_16_off3     quake3:retrogl  1024x768x16  155.3 fps
+[21:39:56]   [8/12] q3_800_warm    quake3:retrogl  800x600x16  156.1 fps
+[21:40:30]   [9/12] q3_800_on1     quake3:retrogl  800x600x16  155.1 fps
+[21:41:05]   [10/12] q3_800_off1    quake3:retrogl  800x600x16  155.8 fps
+[21:41:40]   [11/12] q3_800_on2     quake3:retrogl  800x600x16  155.4 fps
+[21:42:15]   [12/12] q3_800_off2    quake3:retrogl  800x600x16  155.9 fps
+voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105tr/icdlog_tr.log: 7501 B, 1 block(s)
+block 1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake3-TeamArena\quake3.exe' (pid=1364) ###
+    host process : C:\Games\Quake3-TeamArena\quake3.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=0 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as a list
+    ubcolor: RETROGL_UBCOLOR=1 (fxubcol.h) - a GL_UNSIGNED_BYTE colour array goes into the vertex as its own bytes when only the emit reads it (floats made otherwise)
+    ubcolor totals: 125464 draw(s) left their GL_UNSIGNED_BYTE colours as bytes; 0 of them had the floats made (lighting, a vertex program, a fallback, feedback or a DOOM 3 state), 125464 went to the emit as bytes
+blocks with TEXROUND on: 0
+blocks with TEXROUND off: 1
+still: False still_rows: False 26 264f0ffd01a412aa34d5696cb9c74546 8412d95772fb50ef5206bae86ae1d8da
+still: False still_rows: False 23 d258297d6c60f647945de40edf25f35c e056294e6c1833e09957bb4a05d0f599
+still: False still_rows: False 16 929d60ac4db9cdcfdec82ec23acc94cd c795cafc8fa573419435983f8900fa4c
+still: False still_rows: False 20 96427e8a23d0530546c292eb2c37b8eb 99f9b894ada5b32457564e7150687a94
+still: False still_rows: False 23 d26afaa926e9e9d2a644cb4c9707822e fd76b8de3ed3c026bae99e45a27fa934
+still: False still_rows: False 22 d50ee11770161e25add53809abfb18d2 5fb5ed9163783c90149dd0dbdbcaf894
+depth 32: 706/768 rows, 722944 px compared
+  on  vs ref: PSNR  43.23 dB, mean error R/G/B -0.427 -0.290 -0.604
+  off vs ref: PSNR  39.90 dB, mean error R/G/B -1.639 -0.777 -2.047
+  on and off differ in 484774 px (67.06 %)
+  verdict: on is closer to the 8888 frame (+3.32 dB)
+depth 16: 722/768 rows, 739328 px compared
+  on  vs ref: PSNR  37.27 dB, mean error R/G/B -0.218 -0.258 -0.188
+  off vs ref: PSNR  35.21 dB, mean error R/G/B -1.331 -0.737 -1.340
+  on and off differ in 135043 px (18.27 %)
+  verdict: on is closer to the 8888 frame (+2.06 dB)
+system ICD before: aa5b20e20f4d8e4e973c2073b158aa31
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: d5f799ba16af36dd5a76302179cee9cc -> aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+done 21:47:47
+released

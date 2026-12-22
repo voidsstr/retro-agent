@@ -1,0 +1,31 @@
+[21:30:14] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 12 timed cell(s), shots none
+[21:30:14]   the box is already held by deployhold.py (voidsstr) until 2026-12-22 00:00:14 (not this round's hold)
+[21:30:14] safe-reboot ...
+[21:32:38]   agent back; settling 150 s
+[21:35:08]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[21:35:52]   [1/12] q3_16_warm     quake3:retrogl  1024x768x16  154.7 fps
+[21:36:27]   [2/12] q3_16_on1      quake3:retrogl  1024x768x16  154.8 fps
+[21:37:02]   [3/12] q3_16_off1     quake3:retrogl  1024x768x16  154.6 fps
+[21:37:37]   [4/12] q3_16_on2      quake3:retrogl  1024x768x16  155.4 fps
+[21:38:11]   [5/12] q3_16_off2     quake3:retrogl  1024x768x16  155.4 fps
+[21:38:46]   [6/12] q3_16_on3      quake3:retrogl  1024x768x16  155.0 fps
+[21:39:21]   [7/12] q3_16_off3     quake3:retrogl  1024x768x16  155.3 fps
+[21:39:56]   [8/12] q3_800_warm    quake3:retrogl  800x600x16  156.1 fps
+[21:40:30]   [9/12] q3_800_on1     quake3:retrogl  800x600x16  155.1 fps
+[21:41:05]   [10/12] q3_800_off1    quake3:retrogl  800x600x16  155.8 fps
+[21:41:40]   [11/12] q3_800_on2     quake3:retrogl  800x600x16  155.4 fps
+[21:42:15]   [12/12] q3_800_off2    quake3:retrogl  800x600x16  155.9 fps
+[21:42:15]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 239396 bytes
+[21:42:15] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105tr/round_tr/round.json
+[21:42:15]   q3_16_warm     1024x768x16  154.7
+[21:42:15]   q3_16_on1      1024x768x16  154.8
+[21:42:15]   q3_16_off1     1024x768x16  154.6
+[21:42:15]   q3_16_on2      1024x768x16  155.4
+[21:42:15]   q3_16_off2     1024x768x16  155.4
+[21:42:15]   q3_16_on3      1024x768x16  155.0
+[21:42:15]   q3_16_off3     1024x768x16  155.3
+[21:42:15]   q3_800_warm    800x600x16  156.1
+[21:42:15]   q3_800_on1     800x600x16  155.1
+[21:42:15]   q3_800_off1    800x600x16  155.8
+[21:42:15]   q3_800_on2     800x600x16  155.4
+[21:42:15]   q3_800_off2    800x600x16  155.9

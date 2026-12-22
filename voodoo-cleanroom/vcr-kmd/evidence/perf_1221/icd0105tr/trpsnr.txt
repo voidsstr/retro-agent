@@ -1,0 +1,10 @@
+depth 32: 706/768 rows, 722944 px compared
+  on  vs ref: PSNR  43.23 dB, mean error R/G/B -0.427 -0.290 -0.604
+  off vs ref: PSNR  39.90 dB, mean error R/G/B -1.639 -0.777 -2.047
+  on and off differ in 484774 px (67.06 %)
+  verdict: on is closer to the 8888 frame (+3.32 dB)
+depth 16: 722/768 rows, 739328 px compared
+  on  vs ref: PSNR  37.27 dB, mean error R/G/B -0.218 -0.258 -0.188
+  off vs ref: PSNR  35.21 dB, mean error R/G/B -1.331 -0.737 -1.340
+  on and off differ in 135043 px (18.27 %)
+  verdict: on is closer to the 8888 frame (+2.06 dB)

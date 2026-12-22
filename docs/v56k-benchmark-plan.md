@@ -244,10 +244,26 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
   **It has no READY file: making them `.124`'s system drivers is the user's decision**
   (`voodoo-cleanroom/docs/remaining-work.md`, "Waiting on you" 1). To run it,
   `touch voodoo-cleanroom/vcr-kmd/evidence/perf_1221/deploy0104/READY` while the queue runs.
-- **Queue (`queue_main_1221b.sh`, each step its own clean boot):** aafilt (done), sliband, the
-  three workflow candidates once reviewed (094j COPYPLAN, 0.1.105 XSTRIPS, 0.1.105 D3PALSSE),
-  d3stk, rtstk, icd0105tr (16-bit texture rounding), swappend (`FX_GLIDE_SWAPPENDINGCOUNT` 1-4 on
-  four chips), ue1prof (UT99, Unreal Gold and Deus Ex through vcrsamp), deploy0104.
+- **Queue (`queue_main_1221b.sh`, each step its own clean boot):** aafilt, sliband, d3stk, rtstk and
+  icd0105tr are done. The three workflow candidates were reviewed and made READY at 21:4x and run
+  next: 094j COPYPLAN (from 21:47), then 0.1.105 XSTRIPS, then 0.1.105 D3PALSSE. COPYPLAN's cells
+  were set to an ABBA order first. After them: swappend (`FX_GLIDE_SWAPPENDINGCOUNT` 1-4 on four
+  chips), ue1prof (UT99, Unreal Gold and Deus Ex through vcrsamp), and deploy0104.
+- **icd0105tr (done 21:47, `perf_1221/icd0105tr/README.md`): TEXROUND passes.** 16-bit textures are
+  rounded to the nearest code under MSB replication instead of truncated.
+  - Quake III's frozen frame comes closer to the ARGB8888-texture reference: 43.23 against
+    39.90 dB at 32 bpp, 37.27 against 35.21 dB at 16 bpp.
+  - The truncation's dark bias is gone: blue's mean error goes from -2.0 to -0.6.
+  - Same speed: 1024x768x16 155.07 / 155.10.
+  - It goes into the 0.1.105 release with whichever other 0.1.105 candidates pass.
+- **rtstk (done 21:30, `perf_1221/rtstk/README.md`):** inside RtCW 1024x768x16's demo, Glide is 31.4 %
+  of the frame and the ICD 21.2 %. `__grDrawTriangleList` alone is 27.6 % (2.7 ms a frame), and that
+  is COPYPLAN's target. The flat profile's waits on the chip (`_grBufferNumPending`,
+  `_grSstStatus`, 23 %) fall after the demo, not in it.
+- **d3stk (done 21:21, `perf_1221/d3stk/README.md`):** DOOM 3's "8 % in the kernel" (research P2) was
+  the game's own 60 Hz `Sleep` after the timedemo. Inside the demo's 2,146 frames, all system modules
+  are 1.1 %. The demo's time: ICD 51.2 %, Glide 24.2 %, game 23.4 %. Clipping and compaction (14.8 %)
+  are the next target; no candidate touches them yet.
 - **sliband (done 20:59, `perf_1221/sliband/README.md`):** the SLI band height is not a lever. 16 lines
   equals the default 32 (Quake III 1024x768x32 122.2 / 121.6); 8 lines is 1.1-1.8 % slower in Quake III
   32-bit and +0.7 % in RtCW 16-bit, inside noise. A band height moves no pixel (arm 4: 0 px). Default kept.
