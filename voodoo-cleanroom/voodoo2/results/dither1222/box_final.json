@@ -1,0 +1,80 @@
+{
+ "v2dith_running_before_delete": false,
+ "v2dith_contents_before_delete": [
+  "V2DITH.EXE",
+  "RUN.BAT",
+  "R00.LOG",
+  "R05.LOG",
+  "R06.LOG",
+  "R01.LOG",
+  "R02.LOG",
+  "R03.LOG",
+  "R04.LOG",
+  "R07.LOG",
+  "R08.LOG"
+ ],
+ "delete": [
+  0,
+  "OK"
+ ],
+ "e_root_after": [
+  "SAVE",
+  "GAMES",
+  "t3vvtk05"
+ ],
+ "v2dith_gone": true,
+ "processes_after": [
+  "KERNEL32.DLL",
+  "MSGSRV32.EXE",
+  "MPREXE.EXE",
+  "mmtask.tsk",
+  "MSTASK.EXE",
+  "EXPLORER.EXE",
+  "TASKMON.EXE",
+  "SYSTRAY.EXE",
+  "RETRO_AGENT.EXE",
+  "WINOA386.MOD",
+  "DDHELP.EXE",
+  "WINOA386.MOD"
+ ],
+ "windows_after": [
+  [
+   "C:\\RETRO_~1\\TIMER9X.EXE 2000 C:\\RETRO_AGENT\\TIMER9X.TXT",
+   "tty"
+  ],
+  [
+   "Program Manager",
+   "Progman"
+  ]
+ ],
+ "dialogs_after": [],
+ "E:\\GAMES\\Quake2Win9x\\glide2x.dll": {
+  "md5": "79b8644c26571c85756c4f34fac4cab7",
+  "size": 244750
+ },
+ "C:\\WINDOWS\\SYSTEM\\GLIDE2X.DLL": {
+  "md5": "33688d39d219b8531397665d5d57e455",
+  "size": 226304
+ },
+ "C:\\WINDOWS\\SYSTEM\\GLIDE3X.DLL": {
+  "md5": "d3adeab79052c96694c5f2a5c67e68f0",
+  "size": 256512
+ },
+ "glide_dlls_in E:\\GAMES\\Quake2Win9x": [
+  "glide2x.dll"
+ ],
+ "glide_dlls_in C:\\WINDOWS\\SYSTEM": [
+  "GLIDE2X.DLL",
+  "GLIDE3X.DLL"
+ ],
+ "retro_agent_tool_outputs": [
+  [
+   "WINTEXT.TXT",
+   "2026-12-22 21:47:34"
+  ],
+  [
+   "GLRESET.TXT",
+   "2026-12-22 20:20:36"
+  ]
+ ]
+}

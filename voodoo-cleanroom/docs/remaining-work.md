@@ -358,7 +358,12 @@ Unproven:
     5 % spread inside one arm. The staged one has the best picture.
   - MiniGL 1.48 and our Glide as it ships both band the ceiling-light glows. Ours dithers 2x2 with
     no blend dither subtraction by default, where 3dfx's Glide draws 4x4; `SSTH3_ALPHADITHERMODE=3`
-    brings it close. The default is the next V2 picture fix.
+    brings it close.
+  - **That default is fixed in the fork, not yet deployed** (2026-12-22, `voodoo2/results/dither1222`).
+    Measured black-box on `.243`, 3dfx's Glide does what the game asks: 4x4 with blend dither
+    subtraction, 2x2 without. Fork `voodoo2-g3-dither` `eb967c4` now does the same. Its frames of
+    the test scene equal 3dfx's in every pixel, in Glide 2 and Glide 3. Next: deploy it and repeat
+    the Half-Life glow comparison.
   - `-d3d` draws on the Cirrus 2D card, not the Voodoo 2. Software runs at 10.0 fps.
   - 800x600 costs nothing here either (25.51 / 19.56). If you approve it after seeing it on the
     monitor, it ships as an extra shortcut like Quake's `Q1V800.BAT`, never as a change to the
