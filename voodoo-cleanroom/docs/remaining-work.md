@@ -98,12 +98,12 @@ How this list was made:
 
 | what | where | evidence |
 |---|---|---|
-| the steps in `QUEUE.txt`, each with its own clean boot: `ue1gate` (running since 14:23), `ue1prof3`, the ICD 0.1.105 gate (`icd0105`, about 2.6 h); `deploy0104` waits for your READY (below) | `.124` | `vcr-kmd/evidence/perf_1221/queue_main_1222.sh` |
+| the steps in `QUEUE.txt`, each with its own clean boot: `ue1gate` (running since 14:23), `ue1prof3`, the ICD 0.1.105 gate (`icd0105`, about 2.6 h), the Glide 094k gate (`../perf_1222/glide094k`, about 1 h 45 min), the ICD 0.1.106-quality gate (`../perf_1222/icd0106q`, about 2 h 15 min); `deploy0104` waits for your READY (below) | `.124` | `vcr-kmd/evidence/perf_1221/queue_main_1222.sh` |
 | the UE1 rows the 094i gate never ran: `ue1gate` is running (094i against 0.94g under UT 436, Unreal Gold and Deus Ex). The bench fix landed: a UE1 GlideDrv cell now proves its Glide 3 from g2on3's own log, and 094i's first UE1 run is proven that way | `.124` | `vcr-kmd/evidence/perf_1221/ue1gate`, `benchfix_ue1` |
 | the shadow-FIFO "software bus master" for our h5 Glide: design, plus a step-0 FIFO-session trace build, an offline simulator and an unarmed `.124` step, each reviewed | host | workflow `whh2qdby8` |
 | ICD 0.1.105 = TEXROUND + D3PALSSE + COMPACT2: built (fork `retro3dfx-0105` `b42ed8d`, DLL `a73eb2b5`), host tests 241 passed; its gate was reviewed (9 findings fixed) and is queued | `.124` | `vcr-kmd/evidence/perf_1221/icd0105` |
-| quality fixes: ICD 0.1.106-quality (I4, I5, I7, I8, I10, the FXT1 fetch row, the double cull) and Glide 094k (H9 and any other still-open H item), each with tests, review and an unarmed gate | host | workflow `wtkrteszr` |
-| the D3D HAL command FIFO (G47 phase 1a): built and reviewed, `Diag\D3DCmdFifo` default OFF, host-tested only. Its 86Box A/B did NOT run: the bed's XP is at its activation prompt (below) | host | `vcr-kmd/evidence/86box_v3/cmdfifo_1221` |
+| quality fixes, both queued (above): ICD 0.1.106-quality (fork `retro3dfx-0106-quality` `455aae9`, DLL `7cc87709`: I4 LOD bias, I5, I8, I10, the FXT1 fetch row; I7 and the double cull need no change) and Glide 094k (fork `retro3dfx-094k-h9` `83a06f2`, DLLs C `1a9c053b` / asm `9b869ed6`: H9, a 32-bit two-texel partial row that sent one dword). The review caught I4's first fallback writing h5's 0.5 bias on a Voodoo 2/3 (half a mip blurrier there; fixed); both gates now put the box back on every exit. Host tests 121 passed, all four dry runs rc 0 | `.124` | `vcr-kmd/evidence/perf_1222/icd0106q`, `glide094k` |
+| the D3D HAL command FIFO (G47 phase 1a): built, reviewed and on `master` (`b5314706`), `Diag\D3DCmdFifo` default OFF, host-tested only. Its 86Box A/B did NOT run: the bed's XP is at its activation prompt (below) | host | `vcr-kmd/evidence/86box_v3/cmdfifo_1221` |
 | mglx milestone 1, our own Voodoo 2 MiniGL | host + Wine | workflow `w34l0pz5q` |
 | Half-Life tuning on the Voodoo 2: OpenGL (MiniGL 1.45 / 1.48, 3dfx's or our Glide), Direct3D, software | `.243` | workflow `wuk0m6e1i` -> `voodoo2/results/hl1222/` |
 
