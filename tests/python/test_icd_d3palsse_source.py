@@ -643,4 +643,8 @@ def test_the_evidence_folder_holds_what_its_md5sums_say():
             continue                                   # a DLL is untracked: not in a plain clone
         assert hashlib.md5(p.read_bytes()).hexdigest() == md5, name
         n += 1
-    assert n, "MD5SUMS names nothing the folder holds"
+    if not n:
+        # MD5SUMS names only the DLL, and the DLL is never committed: a clean checkout (the push
+        # worktree, CI) has none of it. That is not a pass either, so say so.
+        pytest.skip("perf_1221/icd0105_d3sse: no file MD5SUMS names is in this checkout "
+                    "(the DLL lives on the dev host only) - NOT checked")
