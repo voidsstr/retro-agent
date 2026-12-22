@@ -51,7 +51,7 @@ How this list was made:
 
 | what | where | evidence |
 |---|---|---|
-| the steps in `QUEUE.txt`, each with its own clean boot. The cfg 7 overlay-filter / LOD-dither round is done (below). Next: the SLI band-height round (`sliband`, never measured before), the three code candidates once reviewed, the DOOM 3 stack profile, the 0.1.105 texround gate, the UE1 profile (`ue1prof`, vcrsamp) | `.124` | `vcr-kmd/evidence/perf_1221/queue_main_1221b.sh` |
+| the steps in `QUEUE.txt`, each with its own clean boot. The cfg 7 overlay-filter / LOD-dither round is done (below), and so is the SLI band-height round (no lever: the default band is right, `perf_1221/sliband/README.md`). Next: the three code candidates once reviewed, the DOOM 3 stack profile, the 0.1.105 texround gate, the UE1 profile (`ue1prof`, vcrsamp) | `.124` | `vcr-kmd/evidence/perf_1221/queue_main_1221b.sh` |
 | three V5 code candidates: Glide copy plan, DOT3 palette in SSE, exact strips | host | workflow `wsd8j1j8t` |
 | the plan for our own Voodoo 2 MiniGL (Quake II first) | host | workflow `wf2akmwib` -> `docs/v2-minigl-plan.md` |
 | `vcrsamp`, a sampling profiler for titles that do not load our ICD (UT99 on Glide first) | host | workflow `wsi2fmkcr` -> `tools/vcrsamp/` |

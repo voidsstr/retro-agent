@@ -248,6 +248,9 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
   three workflow candidates once reviewed (094j COPYPLAN, 0.1.105 XSTRIPS, 0.1.105 D3PALSSE),
   d3stk, rtstk, icd0105tr (16-bit texture rounding), swappend (`FX_GLIDE_SWAPPENDINGCOUNT` 1-4 on
   four chips), ue1prof (UT99, Unreal Gold and Deus Ex through vcrsamp), deploy0104.
+- **sliband (done 20:59, `perf_1221/sliband/README.md`):** the SLI band height is not a lever. 16 lines
+  equals the default 32 (Quake III 1024x768x32 122.2 / 121.6); 8 lines is 1.1-1.8 % slower in Quake III
+  32-bit and +0.7 % in RtCW 16-bit, inside noise. A band height moves no pixel (arm 4: 0 px). Default kept.
 - **aafilt (done 20:37, `perf_1221/aafilt/README.md`):** under cfg 7 below 1024 px, point
   sampling the video output (`SSTH3_OVERLAYMODE=-1`) or the 4x1 tap (`2`) beats the default 2x2
   box filter. Quake III 640x480x32 76.6 -> 82.4, 800x600x32 46.8 -> 53.8, Quake II 800x600x16

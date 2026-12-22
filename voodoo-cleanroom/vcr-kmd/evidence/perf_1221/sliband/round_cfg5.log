@@ -1,0 +1,49 @@
+[20:37:53] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 21 timed cell(s), shots none
+[20:37:53]   the box is already held by deployhold.py (voidsstr) until 2026-12-21 22:37:53 (not this round's hold)
+[20:37:53] safe-reboot ...
+[20:40:13]   agent back; settling 150 s
+[20:42:43]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[20:43:26]   [1/21] q3_1024_32_warm quake3:retrogl  1024x768x32  122.0 fps
+[20:44:03]   [2/21] q3_1024_32_b5_1 quake3:retrogl  1024x768x32  121.8 fps
+[20:44:39]   [3/21] q3_1024_32_b4_1 quake3:retrogl  1024x768x32  122.4 fps
+[20:45:15]   [4/21] q3_1024_32_b3_1 quake3:retrogl  1024x768x32  120.2 fps
+[20:45:51]   [5/21] q3_1024_32_b3_2 quake3:retrogl  1024x768x32  120.4 fps
+[20:46:27]   [6/21] q3_1024_32_b4_2 quake3:retrogl  1024x768x32  121.9 fps
+[20:47:03]   [7/21] q3_1024_32_b5_2 quake3:retrogl  1024x768x32  121.4 fps
+[20:47:45]   [8/21] q3_1280_32_warm quake3:retrogl  1280x1024x32  79.9 fps
+[20:48:26]   [9/21] q3_1280_32_b5_1 quake3:retrogl  1280x1024x32  79.7 fps
+[20:49:08]   [10/21] q3_1280_32_b4_1 quake3:retrogl  1280x1024x32  79.7 fps
+[20:49:50]   [11/21] q3_1280_32_b3_1 quake3:retrogl  1280x1024x32  78.3 fps
+[20:50:31]   [12/21] q3_1280_32_b3_2 quake3:retrogl  1280x1024x32  78.3 fps
+[20:51:14]   [13/21] q3_1280_32_b4_2 quake3:retrogl  1280x1024x32  79.6 fps
+[20:51:56]   [14/21] q3_1280_32_b5_2 quake3:retrogl  1280x1024x32  79.8 fps
+[20:53:00]   [15/21] rt_1024_16_warm rtcw:retrogl    1024x768x16  96.8 fps
+[20:54:01]   [16/21] rt_1024_16_b5_1 rtcw:retrogl    1024x768x16  101.3 fps
+[20:55:06]   [17/21] rt_1024_16_b4_1 rtcw:retrogl    1024x768x16  101.2 fps
+[20:56:08]   [18/21] rt_1024_16_b3_1 rtcw:retrogl    1024x768x16  102.1 fps
+[20:57:18]   [19/21] rt_1024_16_b3_2 rtcw:retrogl    1024x768x16  101.9 fps
+[20:58:26]   [20/21] rt_1024_16_b4_2 rtcw:retrogl    1024x768x16  101.2 fps
+[20:59:31]   [21/21] rt_1024_16_b5_2 rtcw:retrogl    1024x768x16  101.2 fps
+[20:59:32]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 416801 bytes
+[20:59:32] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/sliband/round_cfg5/round.json
+[20:59:32]   q3_1024_32_warm 1024x768x32  122.0
+[20:59:32]   q3_1024_32_b5_1 1024x768x32  121.8
+[20:59:32]   q3_1024_32_b4_1 1024x768x32  122.4
+[20:59:32]   q3_1024_32_b3_1 1024x768x32  120.2
+[20:59:32]   q3_1024_32_b3_2 1024x768x32  120.4
+[20:59:32]   q3_1024_32_b4_2 1024x768x32  121.9
+[20:59:32]   q3_1024_32_b5_2 1024x768x32  121.4
+[20:59:32]   q3_1280_32_warm 1280x1024x32  79.9
+[20:59:32]   q3_1280_32_b5_1 1280x1024x32  79.7
+[20:59:32]   q3_1280_32_b4_1 1280x1024x32  79.7
+[20:59:32]   q3_1280_32_b3_1 1280x1024x32  78.3
+[20:59:32]   q3_1280_32_b3_2 1280x1024x32  78.3
+[20:59:32]   q3_1280_32_b4_2 1280x1024x32  79.6
+[20:59:32]   q3_1280_32_b5_2 1280x1024x32  79.8
+[20:59:32]   rt_1024_16_warm 1024x768x16  96.8
+[20:59:32]   rt_1024_16_b5_1 1024x768x16  101.3
+[20:59:32]   rt_1024_16_b4_1 1024x768x16  101.2
+[20:59:32]   rt_1024_16_b3_1 1024x768x16  102.1
+[20:59:32]   rt_1024_16_b3_2 1024x768x16  101.9
+[20:59:32]   rt_1024_16_b4_2 1024x768x16  101.2
+[20:59:32]   rt_1024_16_b5_2 1024x768x16  101.2

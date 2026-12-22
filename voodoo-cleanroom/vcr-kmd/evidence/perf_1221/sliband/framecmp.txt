@@ -1,0 +1,2 @@
+q3_b5 vs q3_b4: 0 pixel(s) differ in 0 of 742 rows compared (1024x768; 14 and 12 rows left out as flip races)
+q3_b5 vs q3_b3: 136 pixel(s) differ in 3 of 743 rows compared (1024x768; 14 and 11 rows left out as flip races); first rows 0, 392, 397
