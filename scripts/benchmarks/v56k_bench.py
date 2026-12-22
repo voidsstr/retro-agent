@@ -534,6 +534,11 @@ def title_driver_paths(title):
       rtcw:retrogl     system32\\retroicd.dll  + system32\\glide3x.dll
       rtcw:allours     system32\\retroicd.dll  + <game>\\glide3x.dll
       rtcw:openglv5ours <game>\\gl\\openglv5.dll + <game>\\glide3x.dll (Wicked3D over ours)
+      <ue1>:glide      GlideDrv: system32\\glide2x.dll (g2on3 on .124) + system32\\glide3x.dll
+      <ue1>:glide+ours GlideDrv: g2on3 + <game>\\System\\glide3x.dll - ONLY because the cell
+                       points FX_G2ON3_GLIDE3 at it (Unreal1.g2on3_plan); g2on3 never looks
+                       in the game's folder. Each cell reads g2on3's log back for the file
+                       it really loaded (Unreal1.glide_load_check).
 
     A title whose engine loads its driver BY NAME (`gl_load_name`: id Tech 2/3's
     gl_driver / r_glDriver) does not go through opengl32 and the registration at
@@ -649,10 +654,16 @@ async def collect_effective_drivers(box, title):
             icd, how = reg, why
         else:
             how = f"UNKNOWN - {why}; {icd} is the offline default, not a reading"
-    return {"lane": getattr(title, "api", ""),
-            "icd": await file_identity(box, icd),
-            "icd_source": how,
-            "glide3x": await file_identity(box, glide)}
+    out = {"lane": getattr(title, "api", ""),
+           "icd": await file_identity(box, icd),
+           "icd_source": how,
+           "glide3x": await file_identity(box, glide)}
+    # A title that knows HOW its Glide 3 is chosen says so (the UE1 GlideDrv lanes: g2on3,
+    # Unreal1.glide3x_source) - the claim line and versions.json carry it. No other lane has one.
+    src = getattr(title, "glide3x_source", None)
+    if src:
+        out["glide3x_source"] = src
+    return out
 
 
 async def apply_aa_config(box, glide_key, cfg):
@@ -1839,6 +1850,165 @@ def glide2_depth_refusal(api, depth):
     return None
 
 
+# --------------------------------------------------------------------------- #
+# g2on3: the Glide 3 a UE1 GlideDrv cell really runs on (2026-12-22)
+# --------------------------------------------------------------------------- #
+# UE1's GlideDrv (UT 436, Unreal Gold, Deus Ex) binds glide2x.dll by name, and on .124 that is
+# system32's copy: our g2on3 (md5 2902ff25; fork voidsstr/retro3dfx-glide, branch
+# retro3dfx-g2on3, 79983c9). g2on3 imports only KERNEL32 and msvcrt and loads its Glide 3 BY
+# FULL PATH (glide2x/g2on3/g2on3.c, g3_open): the file FX_G2ON3_GLIDE3 names when it is set and
+# not empty (that file or nothing), else glide3x.dll beside itself, else the system directory.
+# It never looks in the game's folder. So a glide3x.dll staged in System\ beside the exe runs
+# only when FX_G2ON3_GLIDE3 names it - every "+ours" UE1 cell before this ran system32's Glide 3
+# (0.94g d2c099dc on .124) under a row that named the staged candidate: the 094i gate's UE1
+# rows, COPYPLAN's UT row and ue1prof2 among them.
+#
+# g2on3 says what it did in the file FX_G2ON3_LOG names (g2log: fopen "a" at its first line,
+# every line flushed; a folder that does not exist gives no log, silently), and "g2on3 <ver>
+# over <path>" is the line it writes once it HAS loaded a Glide 3 - <path> being the file it
+# handed LoadLibrary. Every UE1 Glide cell sets that log (Unreal1.g2on3_plan), deletes it before
+# the run and reads it back after the close (Unreal1.glide_load_check): a cell whose log is
+# missing, or names another Glide 3, fails on its row and is never filed under the candidate.
+G2ON3_LOG_NAME = "V56KG2ON3.LOG"   # in the title's System\ (always there): one log per cell
+G2ON3_OVER_RE = re.compile(r"(?m)^g2on3 (\S+) over (.+?)[ \t\r]*$")            # g3_load
+G2ON3_NOT_FOUND_RE = re.compile(r"(?m)^glide3x\.dll NOT FOUND[^\r\n]*")        # g3_open found none
+G2ON3_MISSING_RE = re.compile(                                                 # g3_load refused it
+    r"(?m)^(.+?): (\d+) Glide 3 entry point\(s\) missing - refusing to run on it")
+G2ON3_REFUSED_RE = re.compile(r"(?m)^REFUSED (.+?) \(refusal #\d+\)")          # g2_unsupported
+G2ON3_PER_CALL_RE = re.compile(r"(?m)^.*(?:LOD/aspect out of range|ITRGB_DELTA0 drawn as iterated RGB)")
+# The game's own log names the Glide 2 it bound: "Found Glide: 2.60.00.0415 g2on3 0.1 (glide3
+# 3.10.00.40404)" is g2on3; "Found Glide: 2.70 1.00.01.0106GXP" is AmigaMerlin's glide2x, which
+# the H8 A/B arm stages beside the exe (perf_1220/ue1_timedemo/stage_glide2.py) - a game that
+# binds it never loads g2on3, so there is no g2on3 log to read.
+GLIDE2_BANNER_RE = re.compile(r"Found Glide:[ \t]*([^\r\n]*)")
+G2ON3_FAILS = ("driver-mismatch", "driver-unverified")
+
+
+def _winpath_key(path):
+    """A Windows path for comparison: trimmed, unquoted, backslashes, case-folded."""
+    return str(path or "").strip().strip('"').replace("/", "\\").casefold()
+
+
+def _winpath_absolute(path):
+    return bool(re.match(r"^(?:[A-Za-z]:\\|\\\\)", str(path or "").strip().replace("/", "\\")))
+
+
+def g2on3_verdict(log_text, expected, banner=None, ours=False):
+    """What one UE1 Glide cell's g2on3 log says about the Glide 3 the cell ran on.
+
+    log_text: the log, None when there is none. expected: the full path g2on3 must name (the
+    cell's FX_G2ON3_GLIDE3 when set, else system32's glide3x.dll, g2on3's default on .124).
+    banner: the game log's last "Found Glide:" text, None when it printed none. ours: a "+ours"
+    cell, whose candidate is reachable only through g2on3.
+
+    -> {"status", "expected", "loaded", "version", "over", "refused", "per_call", "banner", "why"}
+    status: "ok" (it ran on `expected`); "driver-mismatch" (it did not: another file, or none);
+    "driver-unverified" (nothing shows which Glide 3 ran); "not-g2on3" (a plain cell whose game
+    bound another glide2x - nothing of g2on3's to judge; the row only says so). REFUSED and
+    per-call lines are listed, and fail nothing by themselves."""
+    text = log_text or ""
+    over = [(v, p.strip()) for v, p in G2ON3_OVER_RE.findall(text)]
+    out = {"status": "ok", "expected": expected, "loaded": over[-1][1] if over else None,
+           "version": over[-1][0] if over else None, "over": [p for _, p in over],
+           "refused": [m.strip() for m in G2ON3_REFUSED_RE.findall(text)],
+           "per_call": len(G2ON3_PER_CALL_RE.findall(text)), "banner": banner, "why": ""}
+
+    def done(status, why):
+        out.update(status=status, why=why)
+        return out
+
+    other_glide2 = bool(banner) and "g2on3" not in banner.casefold()
+    if other_glide2:
+        if text.strip():
+            return done("driver-unverified",
+                        f"the game says it bound 'Found Glide: {banner}', yet g2on3 wrote a log - the "
+                        f"two disagree")
+        if ours:
+            return done("driver-unverified",
+                        f"the game bound 'Found Glide: {banner}', not g2on3 - whether it ran the "
+                        f"staged Glide 3 is not known")
+        return done("not-g2on3", f"the game bound 'Found Glide: {banner}', not g2on3: which Glide 3 "
+                                 f"it runs is not checked here")
+    if log_text is None:
+        return done("driver-unverified", "g2on3 wrote no log"
+                    + (" although the game says it bound g2on3" if banner else ""))
+    nf = G2ON3_NOT_FOUND_RE.findall(text)
+    if nf:
+        return done("driver-mismatch", f"g2on3 loaded no Glide 3 ({nf[-1].strip()})")
+    miss = G2ON3_MISSING_RE.findall(text)
+    if miss:
+        return done("driver-mismatch", f"g2on3 refused {miss[-1][0].strip()}: {miss[-1][1]} Glide 3 "
+                                       f"entry point(s) missing - it ran on no Glide 3")
+    if not over:
+        return done("driver-unverified", "g2on3's log has no 'over' line - it never said it loaded "
+                                         "a Glide 3" if text.strip() else "g2on3's log is empty")
+    wrong = [p for p in out["over"] if _winpath_key(p) != _winpath_key(expected)]
+    if wrong:
+        return done("driver-mismatch", f"g2on3 ran over {wrong[-1]}, not {expected}")
+    return out
+
+
+def g2on3_line(g):
+    """The run log's line for a verdict. Every one contains `glide3x.dll md5 <md5>` - the md5 read
+    back from the box, never the title's claim - because a runner script greps the LAST such
+    line of a cell's log (perf_1221/glide094i/run_gate.sh: `glide3x[^ ]* md5 [0-9a-f]*`), and
+    this line comes after the title's claim line. Where nothing was read the word is UNREAD,
+    NONE or UNVERIFIED, none of which starts with a hex digit: the script gets an empty md5
+    instead of the claim."""
+    md5 = (g.get("md5") or "")[:12] or "UNREAD"
+    st = g["status"]
+    if st == "ok":
+        return (f"    g2on3 {g['version']} over {g['loaded']}: glide3x.dll md5 {md5} - the Glide 3 "
+                f"this cell expected")
+    if st == "driver-mismatch":
+        return (f"    !!! DRIVER MISMATCH (g2on3): {g['why']} - NOT the expected {g['expected']}: "
+                f"glide3x.dll md5 {md5 if g.get('loaded') else 'NONE'}")
+    if st == "driver-unverified":
+        return (f"    !!! GLIDE 3 NOT VERIFIED (g2on3): {g['why']} - the fps cannot be filed under "
+                f"{g['expected']}: glide3x.dll md5 UNVERIFIED")
+    return f"    (no g2on3 in this cell: {g['why']} - glide3x.dll md5 UNVERIFIED)"
+
+
+def g2on3_note(g):
+    """The row's note for a verdict (add_note)."""
+    st = g["status"]
+    if st == "ok":
+        s = f"g2on3 {g['version']} ran over {g['loaded']} (md5 {g.get('md5') or '?'}), read from its log"
+    elif st == "driver-mismatch":
+        s = (f"DRIVER MISMATCH (g2on3): {g['why']}"
+             + (f" (md5 {g['md5']})" if g.get("md5") else "") + f" - expected {g['expected']}")
+    elif st == "driver-unverified":
+        s = f"GLIDE 3 NOT VERIFIED (g2on3): {g['why']} - expected {g['expected']}"
+    else:
+        s = g["why"]
+    if g.get("extra"):
+        s += "; " + "; ".join(g["extra"])
+    if g.get("refused"):
+        names = sorted(set(g["refused"]))
+        s += f"; g2on3 REFUSED {len(g['refused'])} call(s): {', '.join(names)[:160]}"
+    if g.get("per_call"):
+        s += (f"; g2on3 logged {g['per_call']} per-call line(s) during the run, each a flushed "
+              f"write")
+    return s
+
+
+def apply_g2on3(row, g, set_status=True):
+    """Put a g2on3 verdict on the row: the md5 of the Glide 3 g2on3 loaded, read back from the
+    box, replaces the title's claim in glide3x_md5; the note says what ran. With set_status, a
+    cell that did not run on the Glide 3 it expected - or cannot show which one it ran - is
+    failed the way verify_driver fails one (driver-mismatch / driver-unverified), so its fps is
+    never filed under the candidate. None: nothing to apply."""
+    if not g:
+        return
+    # ok / mismatch: g2on3 named the file it loaded, so its md5 is what drew. An unverified
+    # verdict keeps the title's claim - the status and the note say it is not a reading.
+    if g["status"] in ("ok", "driver-mismatch") and re.fullmatch(r"[0-9a-f]{32}", g.get("md5") or ""):
+        row["glide3x_md5"] = g["md5"]
+    add_note(row, g2on3_note(g))
+    if set_status and g["status"] in G2ON3_FAILS:
+        row["status"] = g["status"]
+
+
 class Unreal1:
     """Unreal Engine 1 (UT99 / Unreal Gold / Deus Ex), `-benchmark -seconds=N`.
 
@@ -1877,10 +2047,17 @@ class Unreal1:
     def __init__(self, tid, name, root, exe, ini, logname, mapname, api="glide",
                  seconds=60):
         # "<api>+ours" (e.g. glide+ours, 2026-12-21): the pinned h5 Glide (V56K_CLEANROOM_GLIDE)
-        # staged in System\ beside the exe. GlideDrv loads system32's glide2x.dll (g2on3 on .124),
-        # whose glide3x.dll import resolves from the exe's folder first - so this one file puts a
-        # candidate Glide 3 under a UE1 title with nothing in system32 changed. Every other lane
-        # deletes a stray System\glide3x.dll (_stage_glide).
+        # staged in System\ beside the exe. On the OpenGL lane the registered ICD imports
+        # glide3x.dll by name, and the loader searches the exe's folder before system32, so that
+        # is the copy it would load (not read back per cell). GlideDrv is different: it binds
+        # system32's glide2x.dll (g2on3 on .124), and g2on3 has NO glide3x.dll import - it loads
+        # its Glide 3 by FULL PATH, FX_G2ON3_GLIDE3 or else beside itself (system32), never from
+        # the game's folder. Until 2026-12-22 this comment said the staged file reached GlideDrv
+        # through an import that resolves from the exe's folder; it never did, and every
+        # glide+ours cell ran system32's Glide 3. A Glide cell now points g2on3 at the staged
+        # file and reads g2on3's log after the run (g2on3_plan, glide_load_check). D3DDrv goes
+        # through Direct3D: nothing on a d3d+ours cell is known to load the staged file. Every
+        # lane without +ours deletes a stray System\glide3x.dll (_stage_glide).
         ours = str(api).endswith("+ours")
         api = str(api)[:-len("+ours")] if ours else api
         self.tid = f"{tid}:{api}{'+ours' if ours else ''}"
@@ -1898,6 +2075,8 @@ class Unreal1:
         self.mapname = mapname
         self.seconds = seconds
         self.wrapper = rf"{root}\System\glide2x.dll"
+        self.g2on3_log = rf"{root}\System\{G2ON3_LOG_NAME}"
+        self._g2on3 = None        # this cell's g2on3 plan (prepare), read by glide_load_check
 
     def supports(self, w, h, depth):
         return None
@@ -1906,6 +2085,130 @@ class Unreal1:
         """Our pinned Glide in System\\ for a +ours lane; on every other lane a stray
         copy is deleted, so a candidate never outlives its rows (unstage_local_glide)."""
         return await _stage_local_glide(box, self.local_glide_dir, self.local_glide)
+
+    def g2on3_plan(self, env):
+        """(launch environment, plan) for one cell.
+
+        A GlideDrv cell gets FX_G2ON3_LOG = this title's per-cell log and, on "+ours",
+        FX_G2ON3_GLIDE3 = the staged file - each only where the cell's --env does not set it: an
+        explicit value wins, and a blank one is `set NAME=`, which UNSETS the name (g2on3 then
+        takes its own default, system32). The plan says where the log is and which Glide 3
+        g2on3 must name. The OpenGL and D3D lanes have no g2on3 in their path: (env, None)."""
+        if self.api != "glide":
+            return env, None
+        env = dict(env or {})
+        add = {}
+        if "FX_G2ON3_LOG" not in env:
+            add["FX_G2ON3_LOG"] = self.g2on3_log
+        g3 = env.get("FX_G2ON3_GLIDE3")
+        if g3:
+            expected = g3
+        elif g3 is None and self.local_glide:
+            add["FX_G2ON3_GLIDE3"] = expected = title_driver_paths(self)[1]
+        else:
+            expected = VERSION_FILES["glide3x"]
+        plan = {"log": env.get("FX_G2ON3_LOG", self.g2on3_log), "expected": expected,
+                "log_from_env": "FX_G2ON3_LOG" in env,
+                "glide3_from_env": "FX_G2ON3_GLIDE3" in env, "glide3_env": g3}
+        return {**add, **env}, plan
+
+    def g2on3_env(self, env):
+        """The launch batch's environment: the cell's, plus g2on3's (g2on3_plan)."""
+        return self.g2on3_plan(env)[0]
+
+    @property
+    def glide3x_source(self):
+        """How a GlideDrv cell's Glide 3 is chosen, for versions.json and the run log's claim
+        line (collect_effective_drivers). None off the GlideDrv lane."""
+        if self.api != "glide":
+            return None
+        return (("expected: g2on3 is pointed at the staged file (FX_G2ON3_GLIDE3)" if self.local_glide
+                 else "expected: g2on3's own default, system32")
+                + " unless a cell's --env sets FX_G2ON3_GLIDE3; every cell reads g2on3's log for "
+                  "the file it really loaded")
+
+    async def _g2on3_ready(self, box, env):
+        """Before the launch (never inside the timed run): this cell's g2on3 plan, and its log
+        deleted and PROVEN gone - g2on3 appends, so a leftover would read as this cell's lines.
+        Raises, and the cell is not run, when the log is still there or the agent cannot say.
+        A blank FX_G2ON3_LOG in the cell's --env (unset: no log) is left to the check after the
+        run, which fails the cell as unverified. The OpenGL and D3D lanes: no plan, no box call."""
+        self._g2on3 = plan = self.g2on3_plan(env)[1]
+        if plan is None or not plan["log"]:
+            return
+        await box.exec_(f'cmd /c del /f /q "{plan["log"]}"')
+        if await _IdTech3Bench._exists(box, plan["log"]):
+            raise RetroProtocolError(
+                f"{plan['log']} is still there after del: g2on3 appends to it, so this cell's "
+                f"lines could not be told from an earlier run's - not run")
+
+    async def glide_load_check(self, box, outdir, stem, raw, claimed_md5="", reachable=True):
+        """After the close (never inside the timed run): which Glide 3 this cell really ran on.
+
+        Fetches g2on3's log (kept as <stem>-g2on3.txt beside the cell's game log), judges it
+        against the cell's plan (g2on3_verdict, with the game log's "Found Glide:" banner) and
+        reads back the md5 of the file g2on3 named. A log that cannot be read is a verdict
+        (driver-unverified), never a guess. None off the GlideDrv lane."""
+        plan = getattr(self, "_g2on3", None)
+        if self.api != "glide" or plan is None:
+            return None
+        found = [b.strip() for b in GLIDE2_BANNER_RE.findall(raw or "")]
+        banner = found[-1] if found and found[-1] else None
+        g, why, saved = None, None, None
+        if not plan["log"]:
+            why = "FX_G2ON3_LOG is blank in this cell's --env (unset), so g2on3 wrote no log"
+        elif not reachable:
+            why = "the game could not be closed (taskkill timed out), so g2on3's log was not read"
+        else:
+            data = await box.download(plan["log"])
+            if data is None:
+                # Box.download answers None for a file that is not there AND for one the agent
+                # could not read; only the first may be taken for "no log"
+                try:
+                    there = await _IdTech3Bench._exists(box, plan["log"])
+                except RuntimeError as e:
+                    there, why = None, f"no telling whether g2on3's log {plan['log']} exists ({e})"
+                if there:
+                    why = f"g2on3's log {plan['log']} is there but could not be read"
+                if why is None:
+                    g = g2on3_verdict(None, plan["expected"], banner, self.local_glide)
+            else:
+                saved = Path(outdir) / f"{stem}-g2on3.txt"
+                saved.parent.mkdir(parents=True, exist_ok=True)
+                saved.write_bytes(data)
+                g = g2on3_verdict(data.decode("latin-1", "replace"), plan["expected"], banner,
+                                  self.local_glide)
+        if g is None:
+            g = g2on3_verdict(None, plan["expected"], banner, self.local_glide)
+            if g["status"] != "not-g2on3":
+                g.update(status="driver-unverified", why=why)
+        extra = []
+        if g["status"] in ("ok", "driver-mismatch") and g["loaded"]:
+            if not _winpath_absolute(g["loaded"]):
+                if g["status"] == "ok":
+                    g.update(status="driver-unverified",
+                             why=f"g2on3 was handed a relative path ({g['loaded']}): which file "
+                                 f"LoadLibrary found is not known")
+            else:
+                ident = await file_identity(box, g["loaded"])
+                g["size"] = ident["size"]
+                g["md5"] = "" if ident["md5"] == "-" else ident["md5"]
+                if g["status"] == "ok" and not g["md5"]:
+                    g.update(status="driver-unverified",
+                             why=f"g2on3 ran over {g['loaded']}, but that file could not be read "
+                                 f"back for its md5")
+        claim = claimed_md5 or ""
+        if g["status"] == "ok" and re.fullmatch(r"[0-9a-f]{32}", claim) and g.get("md5") != claim:
+            if plan["glide3_from_env"]:
+                how = plan["glide3_env"] or "blank, i.e. unset: g2on3's own default"
+                extra.append(f"the cell's --env set FX_G2ON3_GLIDE3 ({how}): glide3x_md5 is the file "
+                             f"g2on3 loaded, not the title's {claim[:12]}")
+            else:
+                extra.append(f"the title probe hashed {claim[:12]}; after the cell {g['loaded']} read "
+                             f"{g['md5'][:12]} - the row carries the later reading")
+        g.update(log=plan["log"], log_saved=str(saved) if saved else None, extra=extra,
+                 log_from_env=plan["log_from_env"], glide3_from_env=plan["glide3_from_env"])
+        return g
 
     async def identify(self, box):
         """The runner's once-per-title probe: stage before the sidecar hashes the
@@ -1992,7 +2295,7 @@ class Unreal1:
 
     def launch_bat(self, env):
         lines = ["@echo off"]
-        for k, v in env.items():
+        for k, v in self.g2on3_env(env).items():
             lines.append(f'set {k}={v}')
         lines += [
             rf'cd /d "{self.root}\System"',
@@ -2027,6 +2330,7 @@ class Unreal1:
 
     async def prepare(self, box, w, h, depth, env):
         await self._stage_glide(box)
+        await self._g2on3_ready(box, env)
         await self._patch_ini(box, w, h, depth)
         await box.upload(self.bat, self.launch_bat(env))
         await box.exec_(f'cmd /c del /f /q "{self.log}"')
@@ -2393,13 +2697,14 @@ class UnrealGoldFlyby(_KeptFiles, Unreal1):
         return glide2_depth_refusal(self.api, depth)
 
     def launch_bat(self, env):
-        lines = ["@echo off"] + [f"set {k}={v}" for k, v in env.items()]
+        lines = ["@echo off"] + [f"set {k}={v}" for k, v in self.g2on3_env(env).items()]
         lines += [rf'cd /d "{self.root}\System"',
                   f"{self.exe} {self.mapname} -nosound -EXEC={self.EXEC_FILE}"]
         return "\r\n".join(lines) + "\r\n"
 
     async def prepare(self, box, w, h, depth, env):
         await self._stage_glide(box)
+        await self._g2on3_ready(box, env)
         await self.keep_configs(box)
         await self._patch_ini(box, w, h, depth)
         await box.upload(self.exec_path, f"timedemo 1 0 {self.cycles}\r\n".encode("ascii"))
@@ -2495,12 +2800,13 @@ class DeusExIntro(_KeptFiles, Unreal1):
         return glide2_depth_refusal(self.api, depth)
 
     def launch_bat(self, env):
-        lines = ["@echo off"] + [f"set {k}={v}" for k, v in env.items()]
+        lines = ["@echo off"] + [f"set {k}={v}" for k, v in self.g2on3_env(env).items()]
         lines += [rf'cd /d "{self.root}\System"', f"{self.exe} -nosound -EXEC={self.EXEC_FILE}"]
         return "\r\n".join(lines) + "\r\n"
 
     async def prepare(self, box, w, h, depth, env):
         await self._stage_glide(box)
+        await self._g2on3_ready(box, env)
         await self.keep_configs(box)
         await self._patch_ini(box, w, h, depth)
         raw = await self._read(box, self.user_ini)
@@ -2633,7 +2939,7 @@ class UT99Bench(Unreal1):
         self.demo_path = rf"{self.root}\System\{self.demo}"
 
     def launch_bat(self, env):
-        lines = ["@echo off"] + [f'set {k}={v}' for k, v in env.items()]
+        lines = ["@echo off"] + [f'set {k}={v}' for k, v in self.g2on3_env(env).items()]
         lines += [rf'cd /d "{self.root}\System"',
                   f'{self.exe} -log=bench.log -nosound']
         return "\r\n".join(lines) + "\r\n"
@@ -2674,6 +2980,7 @@ class UT99Bench(Unreal1):
 
     async def prepare(self, box, w, h, depth, env):
         await self._stage_glide(box)
+        await self._g2on3_ready(box, env)
         await self._patch_ini(box, w, h, depth)
         await self._ensure_binds(box)
         await self._stage_demo(box)
@@ -3857,6 +4164,40 @@ async def quiesce(box):
         pass
 
 
+async def g2on3_after_cell(box, title, args, stem, raw, claimed_md5, reachable, versions=None):
+    """run_one's after-the-close step for a title with a glide_load_check (the UE1 titles): the
+    verdict on the Glide 3 the cell ran on, said in the run log and kept in versions.json under
+    "g2on3" -> <cell stem> (a list: a retried cell keeps both attempts). A check that raises is a
+    verdict too (driver-unverified), never a lost row. None: nothing to check (not a GlideDrv
+    cell)."""
+    check = getattr(title, "glide_load_check", None)
+    if check is None:
+        return None
+    try:
+        g = await check(box, args.outdir, stem, raw, claimed_md5, reachable=reachable)
+    except Exception as e:      # noqa: BLE001 - the cell's row must survive its own check
+        plan = getattr(title, "_g2on3", None) or {}
+        g = g2on3_verdict(None, plan.get("expected", "?"))
+        g.update(status="driver-unverified",
+                 why=f"g2on3's log could not be checked ({type(e).__name__}: {e})")
+    if g is None:
+        return None
+    log(g2on3_line(g))
+    if g.get("refused"):
+        log(f"    !! g2on3 REFUSED {len(g['refused'])} call(s): "
+            f"{', '.join(sorted(set(g['refused'])))[:160]}")
+    if versions is not None:
+        versions.setdefault("g2on3", {}).setdefault(stem, []).append(
+            {k: g.get(k) for k in ("status", "why", "expected", "loaded", "version", "md5", "size",
+                                   "over", "refused", "per_call", "banner", "log", "log_saved",
+                                   "log_from_env", "glide3_from_env", "extra")})
+        try:
+            (args.outdir / "versions.json").write_text(json.dumps(versions, indent=2))
+        except OSError as e:
+            log(f"    (versions.json not updated with the g2on3 verdict: {e})")
+    return g
+
+
 async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
     meta = AA_CONFIGS[cfg]
     res = f"{w}x{h}"
@@ -4124,6 +4465,11 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
             shot_note = f"engine shot FAILED: {type(e).__name__}: {e}"
         if shot_note:
             log(f"    {shot_note}")
+    # Which Glide 3 a UE1 GlideDrv cell really ran on, from g2on3's own log, read after the
+    # close and never inside the timed run (Unreal1.glide_load_check). Applied below: as a note
+    # on a failed cell, as the status too on a measured one (apply_g2on3).
+    g2 = await g2on3_after_cell(box, title, args, run_stem(title.tid, res, depth, cfg), raw,
+                                row.get("glide3x_md5", ""), not unkillable, versions)
 
     if raw:
         (args.outdir / f"{run_stem(title.tid, res, depth, cfg)}.log").write_text(raw)
@@ -4172,6 +4518,7 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
         add_note(row, close_note)
         add_note(row, gs_note)
         add_note(row, shot_note)
+        apply_g2on3(row, g2, set_status=False)     # the failure stays the status
         # A failed cell is the ONLY time the card will tell us why, so take the
         # flight recorder and the crash dump now. AmigaMerlin has no registry
         # ring of its own (measured: no RLog* anywhere), so this is Dr Watson +
@@ -4258,11 +4605,15 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
         if bad:
             row["status"] = status
             row["notes"] = (row.get("notes", "") + "; " if row.get("notes") else "") + bad
+    # And which GLIDE 3 (the UE1 GlideDrv titles): g2on3's log names the file it loaded; a cell
+    # that ran on another one, or cannot show which, is failed here like a driver mismatch.
+    apply_g2on3(row, g2)
     log(f"    -> {parsed['avg_fps']} fps   [{row.get('gl_renderer','?')}]"
         f"  free={row.get('mem_avail_mb','?')}MB"
         + ("  !! " + row["notes"] if row["status"] in ("driver-mismatch", "wrong-mode",
                                                        "wrong-texture-compression",
                                                        "wrong-texture-mode",
+                                                       "driver-unverified",
                                                        "wrong-texture-depth") else ""))
     return row
 
@@ -4691,7 +5042,8 @@ async def amain(args):
                 versions["effective"][t.tid] = eff
                 log(f"    {t.tid} loads icd {eff['icd']['path']} "
                     f"md5 {str(eff['icd']['md5'])[:12]}, glide3x "
-                    f"{eff['glide3x']['path']} md5 {str(eff['glide3x']['md5'])[:12]}")
+                    f"{eff['glide3x']['path']} md5 {str(eff['glide3x']['md5'])[:12]}"
+                    + (f" - {eff['glide3x_source']}" if eff.get("glide3x_source") else ""))
                 write_versions()
             except Exception as e:
                 log(f"    (effective driver probe failed for {t.tid}: {type(e).__name__})")

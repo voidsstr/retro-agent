@@ -3982,8 +3982,11 @@ def test_ue1_key_binds_keep_a_utf16_user_ini_utf16(bench):
 def test_cs16_and_the_ue1_titles_have_a_lane_that_stages_our_glide_beside_the_exe(bench):
     """2026-12-21: CS 1.6 (registered ICD -> glide3x.dll) and the UE1 Glide titles (system32
     glide2x.dll = g2on3 -> glide3x.dll) had no lane that put a candidate h5 Glide under them, so a
-    Glide gate could only reach them by swapping system32. The import resolves from the exe's own
-    folder first, so `cs16:allours` stages it beside hl.exe and `<ue1>:<api>+ours` in System\\."""
+    Glide gate could only reach them by swapping system32. An ICD's glide3x.dll import resolves
+    from the exe's own folder first, so `cs16:allours` stages it beside hl.exe. `<ue1>:<api>+ours`
+    stages it in System\\ - but g2on3 has no such import (it loads by full path: FX_G2ON3_GLIDE3,
+    else beside itself), so a GlideDrv cell reaches the staged file only through FX_G2ON3_GLIDE3,
+    which the bench sets and then checks in g2on3's log (2026-12-22, test_v56k_bench_g2on3.py)."""
     cs = bench.TITLES["cs16"]("allours")
     assert cs.local_glide and cs.tid == "cs16:allours"
     assert bench.title_driver_paths(cs)[1] == rf"{cs.root}\glide3x.dll"
