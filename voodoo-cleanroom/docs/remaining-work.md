@@ -53,6 +53,12 @@ How this list was made:
   (`docs/research/v5-1222/fused-vertex-path.md`). It is exact by construction, estimated at
   +1-2 % per title, and is the vehicle for COMPACT2 without its gather copy. Its first step
   is a measurement.
+- **mglx milestone 1 is built** (`minigl/`, our own Voodoo 2 MiniGL, MIT, host and Wine only). It has 3dfx's 368
+  exports at 3dfx's ordinals, 58 GL entry points and no C runtime, and passes the P54C audit. Quake II demo1
+  runs over it under Wine, and two runs send identical Glide streams. The adversarial review's 1 MEDIUM and
+  5 LOW findings are fixed. The MEDIUM one was `wglGetProcAddress("3DFX_set_global_palette")` answering NULL,
+  which stops Hexen II at video init. **Next: its gate on `.243`** (`voodoo2/plans/mglx_gate.json`: 3dfx's
+  MiniGL 1.45 against mglx, Quake II demo1), once the dither workflow releases the box.
 - **Voodoo 2: the FIFO write rate is measured** (WP13, `voodoo2/results/20261222-100457_fiforate`).
   A word costs 7.56 clocks back to back (the PCI bus sets the rate), and 1.64 exposed when
   spread between FP work. mglx's step C therefore costs about 0.08M clocks a frame on the bus,
@@ -106,7 +112,6 @@ How this list was made:
 | quality fixes, both queued (above): ICD 0.1.106-quality (fork `retro3dfx-0106-quality` `455aae9`, DLL `7cc87709`: I4 LOD bias, I5, I8, I10, the FXT1 fetch row; I7 and the double cull need no change) and Glide 094k (fork `retro3dfx-094k-h9` `83a06f2`, DLLs C `1a9c053b` / asm `9b869ed6`: H9, a 32-bit two-texel partial row that sent one dword). The review caught I4's first fallback writing h5's 0.5 bias on a Voodoo 2/3 (half a mip blurrier there; fixed); both gates now put the box back on every exit. Host tests 121 passed, all four dry runs rc 0 | `.124` | `vcr-kmd/evidence/perf_1222/icd0106q`, `glide094k` |
 | the D3D HAL command FIFO (G47 phase 1a): built, reviewed and on `master` (`b5314706`), `Diag\D3DCmdFifo` default OFF, host-tested only. Its 86Box A/B did NOT run: the bed's XP is at its activation prompt (below) | host | `vcr-kmd/evidence/86box_v3/cmdfifo_1221` |
 | DOOM 3's NV10 back end (`RETROGL_NV10`, opt-in; `impl-nv10-design.md`), stage 1: the reference tools (retail call fixture, a float `NV_register_combiners` evaluator, the specular model) and the core combiner state with the extension gated (fork branch `retro3dfx-0107-nv10` on 0.1.105). Each track gets an adversarial review. Host and Wine only | host + Wine | workflow `w16w8dmb2` |
-| mglx milestone 1, our own Voodoo 2 MiniGL | host + Wine | workflow `w34l0pz5q` |
 
 ## Waiting on you
 

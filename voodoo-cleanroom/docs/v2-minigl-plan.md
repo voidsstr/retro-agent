@@ -488,7 +488,8 @@ follow:
   - `glPolygonMode`: FILL only;
   - `glGetError`: always 0, as 3dfx's 16-byte entry suggests. Errors are logged instead, never
     raised.
-- Names for `wglGetProcAddress`, which returns non-NULL for exactly these:
+- Names for `wglGetProcAddress`, which returns non-NULL for exactly these seven (six functions;
+  the last two names give the same one):
 
 | name | stack pop | use |
 |---|---|---|
@@ -497,10 +498,12 @@ follow:
 | `glSelectTextureSGIS` | `@4` | GL_SGIS_multitexture |
 | `glMTexCoord2fSGIS` | `@12` | GL_SGIS_multitexture |
 | `glMTexCoord2fvSGIS` | `@8` | GL_SGIS_multitexture (GLQuake, HL) |
-| `gl3DfxSetPaletteEXT` | `@4` | 3DFX_set_global_palette. It must be non-NULL because it is advertised; Hexen II stops with a Sys_Error otherwise |
+| `gl3DfxSetPaletteEXT` | `@4` | 3DFX_set_global_palette, by the function's own name. None of 3dfx's four builds holds a "SetPaletteEXT" string, so they most likely do not answer it; mglx keeps it (until observed: Q22) |
+| `3DFX_set_global_palette` | `@4` | the same function under the extension's name, which 3dfx's four builds hold among the names their `wglGetProcAddress` knows and which Hexen II asks for. It must be non-NULL because the extension is advertised; Hexen II stops with a Sys_Error otherwise. In `exports.txt` an `#alias` line, not a row (review 2026-12-22: the table had only the function's name, so Hexen II got NULL) |
 
 - Every other name returns NULL with one log line. ARB and point-parameter names are always NULL.
-  Which names 3dfx's `wglGetProcAddress` answers is checked with the probe (Q22).
+  Which names 3dfx's `wglGetProcAddress` answers is checked with the probe (Q22); its table's
+  strings also hold `gl3DfxNullExt`, which mglx does not advertise and answers NULL.
 
 ### 4.3 Stubs, and how failure shows
 
@@ -1096,7 +1099,8 @@ It then checks the recorded stream:
 - `grSstWinClose` and `grGlideShutdown` at `wglDeleteContext`;
 - no Glide call during DllMain;
 - a called stub writes `!!! STUB` and returns 0;
-- `wglGetProcAddress` is non-NULL for exactly the six names of §4.2;
+- `wglGetProcAddress` is non-NULL for the six function names of §4.2 (the host tests check the
+  seventh name, `3DFX_set_global_palette`);
 - before every `grBufferClear` made for a GL clear with the depth bit, the depth buffer mode is
   enabled, and the last `grDepthMask` comes after the last `grColorMask` and equals the GL depth
   mask. The clip window is the scissor box or the whole window;

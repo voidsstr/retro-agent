@@ -1,0 +1,73 @@
+; glide2x.def - the Glide 2 functions mglx calls (plan section 5.2). MIT licence: see README.md.
+;
+; Our own list. Each name is decorated as our glide2x.dll and 3dfx's stock glide2x.dll export it
+; (voodoo-cleanroom/voodoo2/tools/g2shot/exports.txt holds the stock set): _name@N, N the stdcall
+; stack pop. The Makefile turns this file into out/libglide2x.a with dlltool, so mglx's import
+; table names exactly these. A name that only our fork exports may never go here: mglx must load
+; on the stock glide2x too. src/mgl_glide.h declares the same functions;
+; tests/python/test_minigl_build.py checks the two against each other, against g2shot's list and
+; against the fork's glide.h.
+;
+; Kept out on purpose (plan sections 4.6-4.10): grGammaCorrectionValue, grDitherMode,
+; grTexLodBiasValue, grTexNCCTable, grTexDetailControl, grAADraw*, grChromakey*, grLfbWriteRegion.
+; Adding a name here is a decision for the mgl.h owner.
+;
+; Line form: <symbol in the import library> == <name in glide2x.dll's export table>
+LIBRARY "glide2x.dll"
+EXPORTS
+    grAlphaBlendFunction@16 == _grAlphaBlendFunction@16
+    grAlphaCombine@20 == _grAlphaCombine@20
+    grAlphaTestFunction@4 == _grAlphaTestFunction@4
+    grAlphaTestReferenceValue@4 == _grAlphaTestReferenceValue@4
+    grBufferClear@12 == _grBufferClear@12
+    grBufferNumPending@0 == _grBufferNumPending@0
+    grBufferSwap@4 == _grBufferSwap@4
+    grClipWindow@16 == _grClipWindow@16
+    grColorCombine@20 == _grColorCombine@20
+    grColorMask@8 == _grColorMask@8
+    grConstantColorValue@4 == _grConstantColorValue@4
+    grCullMode@4 == _grCullMode@4
+    grDepthBiasLevel@4 == _grDepthBiasLevel@4
+    grDepthBufferFunction@4 == _grDepthBufferFunction@4
+    grDepthBufferMode@4 == _grDepthBufferMode@4
+    grDepthMask@4 == _grDepthMask@4
+    grDrawLine@8 == _grDrawLine@8
+    grDrawPoint@4 == _grDrawPoint@4
+    grDrawPolygonVertexList@8 == _grDrawPolygonVertexList@8
+    grDrawTriangle@12 == _grDrawTriangle@12
+    grFogColorValue@4 == _grFogColorValue@4
+    grFogMode@4 == _grFogMode@4
+    grFogTable@4 == _grFogTable@4
+    grGlideGetState@4 == _grGlideGetState@4
+    grGlideInit@0 == _grGlideInit@0
+    grGlideSetState@4 == _grGlideSetState@4
+    grGlideShutdown@0 == _grGlideShutdown@0
+    grHints@8 == _grHints@8
+    grLfbLock@24 == _grLfbLock@24
+    grLfbReadRegion@28 == _grLfbReadRegion@28
+    grLfbUnlock@8 == _grLfbUnlock@8
+    grRenderBuffer@4 == _grRenderBuffer@4
+    grSstControl@4 == _grSstControl@4
+    grSstIdle@0 == _grSstIdle@0
+    grSstOrigin@4 == _grSstOrigin@4
+    grSstPerfStats@4 == _grSstPerfStats@4
+    grSstQueryHardware@4 == _grSstQueryHardware@4
+    grSstResetPerfStats@0 == _grSstResetPerfStats@0
+    grSstSelect@4 == _grSstSelect@4
+    grSstWinClose@0 == _grSstWinClose@0
+    grSstWinOpen@28 == _grSstWinOpen@28
+    grTexCalcMemRequired@16 == _grTexCalcMemRequired@16
+    grTexClampMode@12 == _grTexClampMode@12
+    grTexCombine@28 == _grTexCombine@28
+    grTexDownloadMipMap@16 == _grTexDownloadMipMap@16
+    grTexDownloadMipMapLevelPartial@40 == _grTexDownloadMipMapLevelPartial@40
+    grTexDownloadTable@12 == _grTexDownloadTable@12
+    grTexFilterMode@12 == _grTexFilterMode@12
+    grTexMaxAddress@4 == _grTexMaxAddress@4
+    grTexMinAddress@4 == _grTexMinAddress@4
+    grTexMipMapMode@12 == _grTexMipMapMode@12
+    grTexSource@16 == _grTexSource@16
+    grTexTextureMemRequired@8 == _grTexTextureMemRequired@8
+    guFogGenerateExp@8 == _guFogGenerateExp@8
+    guFogGenerateExp2@8 == _guFogGenerateExp2@8
+    guFogGenerateLinear@12 == _guFogGenerateLinear@12

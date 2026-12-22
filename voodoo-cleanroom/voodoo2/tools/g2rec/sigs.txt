@@ -1,0 +1,181 @@
+# g2rec signature table: one row per export of 3dfx's glide2x.dll (3.02.02, md5 33688d39), the
+# same 163 names as ../g2shot/exports.txt. gen.py refuses a table whose names or stack pops
+# differ from that list, or whose argument sizes do not add up to the pop.
+#
+# Interface facts only - names, argument order and types, as our Glide 2 fork's glide.h and
+# glideutl.h declare them (voodoo-cleanroom/build/v2fork-*/glide2x/cvg/glide/src/), written in
+# our own notation. README.md says what each column means and how a value is printed.
+#
+# Row:   <export> <class> <ret> [<name>:<type> ...] [!fake] [!through]
+#   class   setup misc swap state tex draw lfb query - which calls a frame filter keeps
+#   ret     void i u x b f p a u16 - what comes back; non-void (except f) is logged as .ret
+#   types   i u x e b u8 i16 u16 f p h a fn s out v c vn in ti raw   (README "Argument types")
+#   !fake     fake mode answers with a C function in g2rec_fake.h (else: return 0)
+#   !through  call through the recorder even though nothing comes back (it acts afterwards)
+#
+# The pci*/pio* rows are 3dfx's PCI library, exported by the same DLL. No MiniGL calls them;
+# their arguments are logged as raw dwords.
+
+_ConvertAndDownloadRle@64 tex void tmu:e start:a thisLod:e largeLod:e aspect:e fmt:e evenOdd:x data:p bm_h:i u0:u v0:u width:u height:u dest_width:u dest_height:u tlut:p
+__pciFetchRegister@16 misc x a0:raw a1:raw a2:raw a3:raw
+__pciUpdateRegister@20 misc x a0:raw a1:raw a2:raw a3:raw a4:raw
+_grAADrawLine@8 draw void v1:v v2:v
+_grAADrawPoint@4 draw void pt:v
+_grAADrawPolygon@12 draw void nverts:c ilist:in vlist:vn
+_grAADrawPolygonVertexList@8 draw void nverts:c vlist:vn
+_grAADrawTriangle@24 draw void a:v b:v c:v ab_aa:b bc_aa:b ca_aa:b
+_grAlphaBlendFunction@16 state void rgb_sf:e rgb_df:e alpha_sf:e alpha_df:e
+_grAlphaCombine@20 state void function:e factor:e local:e other:e invert:b
+_grAlphaControlsITRGBLighting@4 state void enable:b
+_grAlphaTestFunction@4 state void function:e
+_grAlphaTestReferenceValue@4 state void value:u8
+_grBufferClear@12 draw void color:x alpha:u8 depth:u16
+_grBufferNumPending@0 query i
+_grBufferSwap@4 swap void interval:i !through
+_grCheckForRoom@4 query void n:i
+_grChromakeyMode@4 state void mode:e
+_grChromakeyValue@4 state void value:x
+_grClipWindow@16 state void minx:u miny:u maxx:u maxy:u
+_grColorCombine@20 state void function:e factor:e local:e other:e invert:b
+_grColorMask@8 state void rgb:b alpha:b
+_grConstantColorValue4@16 state void a:f r:f g:f b:f
+_grConstantColorValue@4 state void value:x
+_grCullMode@4 state void mode:e
+_grDepthBiasLevel@4 state void level:i16
+_grDepthBufferFunction@4 state void function:e
+_grDepthBufferMode@4 state void mode:e
+_grDepthMask@4 state void mask:b
+_grDisableAllEffects@0 state void
+_grDitherMode@4 state void mode:e
+_grDrawLine@8 draw void v1:v v2:v
+_grDrawPlanarPolygon@12 draw void nverts:c ilist:in vlist:vn
+_grDrawPlanarPolygonVertexList@8 draw void nverts:c vlist:vn
+_grDrawPoint@4 draw void pt:v
+_grDrawPolygon@12 draw void nverts:c ilist:in vlist:vn
+_grDrawPolygonVertexList@8 draw void nverts:c vlist:vn
+_grDrawTriangle@12 draw void a:v b:v c:v
+_grErrorSetCallback@4 setup void fnc:fn
+_grFogColorValue@4 state void color:x
+_grFogMode@4 state void mode:x
+_grFogTable@4 state void table:p
+_grGammaCorrectionValue@4 state void value:f
+_grGlideGetState@4 state void state:out !fake
+_grGlideGetVersion@4 setup void version:out !fake
+_grGlideInit@0 setup void
+_grGlideSetState@4 state void state:p
+_grGlideShamelessPlug@4 setup void on:b
+_grGlideShutdown@0 setup void !through
+_grHints@8 state void type:e mask:x
+_grLfbConstantAlpha@4 state void alpha:u8
+_grLfbConstantDepth@4 state void depth:u16
+_grLfbLock@24 lfb b type:x buffer:e mode:e origin:e pipeline:b info:out !fake
+_grLfbReadRegion@28 lfb b src:e x:u y:u w:u h:u stride:u dst:out !fake
+_grLfbUnlock@8 lfb b type:x buffer:e !fake
+_grLfbWriteColorFormat@4 state void format:e
+_grLfbWriteColorSwizzle@8 state void swizzle:b swap:b
+_grLfbWriteRegion@32 lfb b dst:e x:u y:u srcfmt:e w:u h:u stride:i data:p !fake
+_grRenderBuffer@4 state void buffer:e
+_grResetTriStats@0 query void
+_grSplash@20 misc void x:f y:f w:f h:f frame:u
+_grSstConfigPipeline@12 setup void chip:x reg:x value:x
+_grSstControl@4 setup b code:x !fake
+_grSstIdle@0 query void
+_grSstIsBusy@0 query b
+_grSstOrigin@4 state void origin:e
+_grSstPerfStats@4 query void stats:out !fake
+_grSstQueryBoards@4 setup b hw:out !fake
+_grSstQueryHardware@4 setup b hw:out !fake
+_grSstResetPerfStats@0 query void
+_grSstScreenHeight@0 query u !fake
+_grSstScreenWidth@0 query u !fake
+_grSstSelect@4 setup void which:i
+_grSstStatus@0 query x
+_grSstVRetraceOn@0 query b !fake
+_grSstVidMode@8 setup void which:u timing:p
+_grSstVideoLine@0 query u
+_grSstWinClose@0 setup void
+_grSstWinOpen@28 setup b hwnd:h res:e refresh:e cformat:e origin:e ncol:i naux:i !fake
+_grTexCalcMemRequired@16 query u lodmin:e lodmax:e aspect:e fmt:e !fake
+_grTexClampMode@12 state void tmu:e s:e t:e
+_grTexCombine@28 state void tmu:e rgb_fn:e rgb_factor:e alpha_fn:e alpha_factor:e rgb_invert:b alpha_invert:b
+_grTexCombineFunction@8 state void tmu:e fnc:e
+_grTexDetailControl@16 state void tmu:e lod_bias:i scale:u8 max:f
+_grTexDownloadMipMap@16 tex void tmu:e start:a evenOdd:x info:ti
+_grTexDownloadMipMapLevel@32 tex void tmu:e start:a thisLod:e largeLod:e aspect:e fmt:e evenOdd:x data:p
+_grTexDownloadMipMapLevelPartial@40 tex void tmu:e start:a thisLod:e largeLod:e aspect:e fmt:e evenOdd:x data:p t:i max_t:i
+_grTexDownloadTable@12 tex void tmu:e type:e data:p
+_grTexDownloadTablePartial@20 tex void tmu:e type:e data:p start:i end:i
+_grTexFilterMode@12 state void tmu:e min:e mag:e
+_grTexLodBiasValue@8 state void tmu:e bias:f
+_grTexMaxAddress@4 query a tmu:e !fake
+_grTexMinAddress@4 query a tmu:e
+_grTexMipMapMode@12 state void tmu:e mode:e lod_blend:b
+_grTexMultibase@8 state void tmu:e enable:b
+_grTexMultibaseAddress@20 state void tmu:e range:e start:a evenOdd:x info:ti
+_grTexNCCTable@8 state void tmu:e table:e
+_grTexSource@16 state void tmu:e start:a evenOdd:x info:ti
+_grTexTextureMemRequired@8 query u evenOdd:x info:ti !fake
+_grTriStats@8 query void processed:out drawn:out !fake
+_gu3dfGetInfo@8 misc b file:s info:out
+_gu3dfLoad@8 misc b file:s data:out
+_guAADrawTriangleWithClip@12 draw void a:v b:v c:v
+_guAlphaSource@4 state void mode:e
+_guColorCombineFunction@4 state void fnc:e
+_guDrawPolygonVertexListWithClip@8 draw void nverts:c vlist:vn
+_guDrawTriangleWithClip@12 draw void a:v b:v c:v
+_guEncodeRLE16@16 misc i dst:out src:p w:u h:u
+_guEndianSwapBytes@4 misc u16 value:u16 !fake
+_guEndianSwapWords@4 misc x value:x !fake
+_guFbReadRegion@24 lfb void x:i y:i w:i h:i buf:out stride:i
+_guFbWriteRegion@24 lfb void x:i y:i w:i h:i buf:p stride:i
+_guFogGenerateExp2@8 misc void table:out density:f !fake
+_guFogGenerateExp@8 misc void table:out density:f !fake
+_guFogGenerateLinear@12 misc void table:out near:f far:f !fake
+_guFogTableIndexToW@4 misc f i:i !fake
+_guMPDrawTriangle@12 draw void a:v b:v c:v
+_guMPInit@0 setup void
+_guMPTexCombineFunction@4 state void fnc:e
+_guMPTexSource@8 state void tmu:e mmid:i
+_guMovieSetName@4 misc void name:s
+_guMovieStart@0 misc void
+_guMovieStop@0 misc void
+_guTexAllocateMemory@60 tex i tmu:e mask:u8 width:i height:i fmt:e mm_mode:e small_lod:e large_lod:e aspect:e s_clamp:e t_clamp:e min:e mag:e lod_bias:f trilinear:b !fake
+_guTexChangeAttributes@48 tex b mmid:i width:i height:i fmt:e mm_mode:e small_lod:e large_lod:e aspect:e s_clamp:e t_clamp:e min:e mag:e
+_guTexCombineFunction@8 state void tmu:e fnc:e
+_guTexCreateColorMipMap@0 misc p
+_guTexDownloadMipMap@12 tex void mmid:i src:p ncc:p
+_guTexDownloadMipMapLevel@12 tex void mmid:i lod:e src:p
+_guTexGetCurrentMipMap@4 query i tmu:e !fake
+_guTexGetMipMapInfo@4 query p mmid:i
+_guTexMemQueryAvail@4 query u tmu:e !fake
+_guTexMemReset@0 tex void
+_guTexSource@4 state void mmid:i
+_pciClose@0 misc x
+_pciDeviceExists@4 misc x a0:raw
+_pciFindCard@12 misc x a0:raw a1:raw a2:raw
+_pciFindCardMulti@16 misc x a0:raw a1:raw a2:raw a3:raw
+_pciFindCardMultiFunc@20 misc x a0:raw a1:raw a2:raw a3:raw a4:raw
+_pciFindFreeMTRR@4 misc x a0:raw
+_pciFindMTRRMatch@16 misc x a0:raw a1:raw a2:raw a3:raw
+_pciGetConfigData@20 misc x a0:raw a1:raw a2:raw a3:raw a4:raw
+_pciGetErrorCode@0 misc x
+_pciGetErrorString@0 misc p
+_pciLinearRangeSetPermission@12 misc x a0:raw a1:raw a2:raw
+_pciMapCard@20 misc x a0:raw a1:raw a2:raw a3:raw a4:raw
+_pciMapCardMulti@24 misc x a0:raw a1:raw a2:raw a3:raw a4:raw a5:raw
+_pciMapPhysicalDeviceToLinear@16 misc x a0:raw a1:raw a2:raw a3:raw
+_pciMapPhysicalToLinear@12 misc x a0:raw a1:raw a2:raw
+_pciOpen@0 misc x
+_pciOpenEx@4 misc x a0:raw
+_pciOutputDebugString@4 misc void text:s
+_pciSetConfigData@20 misc x a0:raw a1:raw a2:raw a3:raw a4:raw
+_pciSetMTRR@16 misc x a0:raw a1:raw a2:raw a3:raw
+_pciSetMTRRAmdK6@16 misc x a0:raw a1:raw a2:raw a3:raw
+_pciSetPassThroughBase@8 misc x a0:raw a1:raw
+_pciUnmapPhysical@8 misc x a0:raw a1:raw
+_pioInByte@4 misc x port:raw
+_pioInLong@4 misc x port:raw
+_pioInWord@4 misc x port:raw
+_pioOutByte@8 misc x port:raw value:raw
+_pioOutLong@8 misc x port:raw value:raw
+_pioOutWord@8 misc x port:raw value:raw
