@@ -176,6 +176,9 @@ Settled, do not redo:
 - Candidates [I]: Glide FIFO-full waits, vcr-kmd escapes, LFB locks, swap waits.
 - P1's stack walk names them. If it is FIFO waiting, the CPU is not the limit for that slice, and the work is batching or fewer register writes per triangle. If it is LFB locks, the cause is P5.
 - **Expected:** unknown until attributed. The ceiling is about +8 %.
+- **Attributed 2026-12-21 (`vcr-kmd/evidence/perf_1221/d3stk`): not in the demo.** The flat profile
+  counted the frames after the timedemo, where DOOM 3 `Sleep`s to its 60 Hz cap. Within the demo's
+  2,146 frames all system modules are 1.1 % and `KiFastSystemCallRet` about 0.2 %. Nothing to remove.
 
 ### P3. Guard band (r07 T5)
 
