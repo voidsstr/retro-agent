@@ -7,8 +7,10 @@ two major and seven minor problems before it ran; all are fixed ([The review](#t
 
 **It ran and did not pass, and no cell that ran undisturbed shows 0.1.105 slower or wrong**
 ([Result](#result-2026-12-22-2104)). Three causes:
-- DOOM 3 lost its CD key, not frames to the driver. Its three rounds run again behind a key guard in
-  [`../../perf_1222/icd0105_d3redo`](../../perf_1222/icd0105_d3redo/README.md).
+- DOOM 3 lost its CD key, not frames to the driver. Its three rounds ran again behind a key guard in
+  [`../../perf_1222/icd0105_d3redo`](../../perf_1222/icd0105_d3redo/README.md) (21:04-21:57) and **pass**:
+  0.1.105 is **2.42 % faster** than 0.1.104 in DOOM 3, in every cell, and COMPACT2 alone is worth
+  +1.66 %. With them, 14 of the 16 criteria pass.
 - One RtCW run stalled.
 - Counter-Strike ran 22-32 % slower for the rest of the boot after Serious Sam was force-killed.
 
@@ -328,7 +330,7 @@ Serious Sam was force-killed, so the regime belongs to the box's state, not to a
   that boot.
 
 **What it means for 0.1.105.** It cannot pass without DOOM 3, RtCW and Counter-Strike verdicts.
-- DOOM 3 comes from the redo step.
+- DOOM 3 came from the redo step, and passes (`../../perf_1222/icd0105_d3redo/summary.txt`).
 - RtCW and Counter-Strike need rounds of their own, with Counter-Strike before anything that can be
   force-killed. Its rounds could also go in 0.1.106's gate, since 0.1.106 is 0.1.105 plus the quality fixes.
 
@@ -384,7 +386,7 @@ Also found and fixed while fixing these:
 
 ## Open
 
-- **The gate ran (above).** Its open verdicts are DOOM 3 (the redo step), RtCW and Counter-Strike.
+- **The gate ran (above).** DOOM 3 passed in the redo step. RtCW and Counter-Strike are still open: both need runs in a boot with no forced kill before them.
 - **The review's fixes met the card:**
   - the board check ran after every shot and frames run;
   - the hold was refreshed through four hours;

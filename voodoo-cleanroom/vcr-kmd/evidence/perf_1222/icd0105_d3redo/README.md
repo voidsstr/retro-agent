@@ -1,7 +1,40 @@
-# ICD 0.1.105 gate: its DOOM 3 speed step again (`.124`, clean-room lane, 2026-12-22)
+# ICD 0.1.105 gate: its DOOM 3 speed step again (`.124`, clean-room lane, RAN 2026-12-22 21:04-21:57)
 
 A queue step (`../../perf_1221/QUEUE.txt`) that runs the three DOOM 3 rounds of the ICD 0.1.105 release
 gate (`../../perf_1221/icd0105`) again, in a clean boot of its own, and judges the whole gate with them.
+
+## Result (21:57): DOOM 3 passes; 14 of the gate's 16 criteria pass, and the 2 left are not the driver's
+
+All thirteen DOOM 3 runs played the timedemo. The key guard found the library's copy, read-only, before
+every round and after it (`d3key.txt`), and the step's put-back left the box as the gate found it.
+
+| criterion | before (gate alone) | now |
+|---|---|---|
+| speed d3 - DOOM 3 640x480x32 | no verdict (no 0.1.104 arm) | **PASS**: 0.1.105 12.536 fps (12.510, 12.561) against 0.1.104 12.239 (12.239, 12.239): **+2.42 %, faster in every cell** |
+| doom3 pairs - COMPACT2 on against off | no verdict (one pair) | **PASS**: +1.69 % (d3_r1 12.510 / d3_c1 12.302) and +1.64 % (d3_r2 12.561 / d3_c2 12.359), beyond the 0.46 % noise in both |
+| cells | FAIL (5 DOOM 3 cells sat at the menu) | **PASS**: 79 of 79, each on its arm's ICD and on 094i |
+| ICD logs, compact2 on the card, DOOM 3 exit, box restored | PASS | PASS (this step's rounds and put-back) |
+| speed rt16 - RtCW 1024x768x16 | no verdict | no verdict (the gate's rows, unchanged) |
+| speed cs - Counter-Strike 1.6 1024x768x32 | no verdict | no verdict (the gate's rows, unchanged) |
+
+- **What DOOM 3's +2.42 % is made of.** 0.1.105 with COMPACT2 off against 0.1.104: +0.75 %, the D3PALSSE
+  palettes (627,256 of 747,126 built with SSE in the profiler run) and TEXROUND.
+  COMPACT2's one-pass numbering adds +1.66 %: in the profiler run it drew 1,176,909 of 1,182,411 gathered
+  draws, and numbered 5,502 chunk by chunk.
+- **The two criteria left have no driver cause:**
+  - **RtCW:** 0.1.104's `rt16_o4` demo body ran 45.97 fps, a stall; its other three bodies ran
+    105.23-105.89.
+    0.1.105's four ran 105.00-106.56 (mean 105.98, against 105.61 for 0.1.104's three: +0.35 %, inside
+    0.1.105's own 1.5 % spread).
+    A disturbed arm gives no verdict, never a wider allowance.
+  - **Counter-Strike:** the slow regime that follows a forced kill (`../../perf_1221/icd0105/README.md`,
+    "Result"; retro-3dfx FINDINGS 2026-12-22 21:15).
+    0.1.105 ran 130.1 and 130.5 fps before Serious Sam was force-killed, and 88.5 and 93.4 after it.
+    0.1.104 ran only after it (92.5-101.0, climbing).
+  - Both need runs in a boot with no forced kill before them: Counter-Strike first, then RtCW.
+- **0.1.105 measured slower nowhere.** It was faster in Quake II (+0.30 %, every cell) and DOOM 3
+  (+2.42 %, every cell), and level in Quake III (16 bpp +0.27 %, 32 bpp equal) and TSE (-0.17 %, inside
+  the noise). The 16 bpp pictures differ where TEXROUND rounds (0 px with `RETROGL_TEXROUND=0`).
 
 ## Why: DOOM 3 lost its CD key, and every later run sat at its main menu
 
@@ -85,7 +118,18 @@ c = RETROGL_COMPACT2=0. Thirteen DOOM 3 runs; about 70 minutes with the boot.
 
 ## After the queue
 
-`doomkey` on `.124` stays read-only until the bench guards the key itself. That is a v56k_bench.py change,
-made outside the running queue: it checks the key before and after every DOOM 3 run, and ends a cell that
-sits at the menu early. Then clear the attribute: `attrib -r C:\Games\Doom3\base\doomkey`. A read-only
-file would make a later GAMESYNC of a changed library copy fail on it, loudly.
+- **`doomkey` on `.124` stays read-only until the bench guards the key itself.** That is a v56k_bench.py
+  change, made outside the running queue (branch `worktree-d3keyfix`, reviewed 2026-12-22):
+  - it checks the key before and after every DOOM 3 run;
+  - it ends a cell that sits at the menu early;
+  - it gives DOOM 3 60 s to exit instead of 10.
+
+  Once the queue runs with it, clear the attribute: `attrib -r C:\Games\Doom3\base\doomkey`. A
+  read-only file would make a later GAMESYNC of a changed library copy fail on it, loudly.
+- **`d3key.py` judges more strictly than DOOM 3 does.** It wants the library copy's bytes. DOOM 3 1.3 reads
+  only the first 16 characters of the key line. When the file is writable, it writes those 16 back with
+  its own comment text (130 bytes).
+  - Here the file stayed read-only, so the two never differed (the engine printed `Couldn't write`).
+  - On a writable file, every healthy run would look like a lost key to `d3key.py`, so do not reuse it
+    there. The bench's guard compares the 16 characters the engine reads (the review of that branch
+    found the difference).

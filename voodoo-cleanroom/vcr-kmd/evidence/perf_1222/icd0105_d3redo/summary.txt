@@ -1,0 +1,191 @@
+icd0105_d3redo (started 21:04:04): the ICD 0.1.105 gate's verdict with its three DOOM 3 rounds (doom3_105a,
+doom3_104, doom3_105b), their ICD logs and the put-back replaced by this step's, which ran them in a clean
+boot of its own. Every other row is the gate's, from its own boot (../../perf_1221/icd0105, from 16:50);
+the gate's own put-back is judged in ../../perf_1221/icd0105/summary.txt.
+
+ICD 0.1.105 release gate on .124 - gatesum.py, 2026-12-22 21:57:19
+r = 0.1.105 (a73eb2b5), c = r with RETROGL_COMPACT2=0, o = 0.1.104 (c8a1f86d); h5 Glide 094i (877684c2) beside every game
+
+== cells, in the order they ran
+round       cell         arm        fps how           icd      glide    tag      problems
+main_105a   q3_16_warm   -     157.8000 game fps      a73eb2b5 877684c2 0.1.105  
+main_105a   q3_16_r1     r     159.0000 game fps      a73eb2b5 877684c2 0.1.105  
+main_105a   q3_16_r2     r     157.7000 game fps      a73eb2b5 877684c2 0.1.105  
+main_105a   q3_32_warm   -     122.3301 frames/s      a73eb2b5 877684c2 0.1.105  
+main_105a   q3_32_r1     r     122.3301 frames/s      a73eb2b5 877684c2 0.1.105  
+main_105a   q3_32_r2     r     122.3301 frames/s      a73eb2b5 877684c2 0.1.105  
+main_105a   q2_warm      -     171.2000 game fps      a73eb2b5 877684c2 0.1.105  
+main_105a   q2_r1        r     173.5000 game fps      a73eb2b5 877684c2 0.1.105  
+main_105a   q2_r2        r     173.4000 game fps      a73eb2b5 877684c2 0.1.105  
+main_105a   rt16_warm    -      99.9000 game fps      a73eb2b5 877684c2 0.1.105  
+main_105a   rt16_r1      r     102.7000 game fps      a73eb2b5 877684c2 0.1.105  
+main_105a   rt16_r2      r     100.2000 game fps      a73eb2b5 877684c2 0.1.105  
+main_104    q3_16_warm   -     157.1000 game fps      c8a1f86d 877684c2 0.1.104  
+main_104    q3_16_o1     o     158.4000 game fps      c8a1f86d 877684c2 0.1.104  
+main_104    q3_16_o2     o     158.1000 game fps      c8a1f86d 877684c2 0.1.104  
+main_104    q3_16_o3     o     158.2000 game fps      c8a1f86d 877684c2 0.1.104  
+main_104    q3_16_o4     o     158.3000 game fps      c8a1f86d 877684c2 0.1.104  
+main_104    q3_32_warm   -     122.3301 frames/s      c8a1f86d 877684c2 0.1.104  
+main_104    q3_32_o1     o     122.3301 frames/s      c8a1f86d 877684c2 0.1.104  
+main_104    q3_32_o2     o     122.3301 frames/s      c8a1f86d 877684c2 0.1.104  
+main_104    q3_32_o3     o     122.3301 frames/s      c8a1f86d 877684c2 0.1.104  
+main_104    q3_32_o4     o     122.3301 frames/s      c8a1f86d 877684c2 0.1.104  
+main_104    q2_warm      -     166.0000 game fps      c8a1f86d 877684c2 0.1.104  
+main_104    q2_o1        o     173.3000 game fps      c8a1f86d 877684c2 0.1.104  
+main_104    q2_o2        o     172.8000 game fps      c8a1f86d 877684c2 0.1.104  
+main_104    q2_o3        o     173.0000 game fps      c8a1f86d 877684c2 0.1.104  
+main_104    q2_o4        o     172.8000 game fps      c8a1f86d 877684c2 0.1.104  
+main_104    rt16_warm    -     100.6000 game fps      c8a1f86d 877684c2 0.1.104  
+main_104    rt16_o1      o     102.1000 game fps      c8a1f86d 877684c2 0.1.104  
+main_104    rt16_o2      o     101.8000 game fps      c8a1f86d 877684c2 0.1.104  
+main_104    rt16_o3      o     103.5000 game fps      c8a1f86d 877684c2 0.1.104  
+main_104    rt16_o4      o     103.1000 game fps      c8a1f86d 877684c2 0.1.104  
+main_105b   q3_16_warm   -     158.3000 game fps      a73eb2b5 877684c2 0.1.105  
+main_105b   q3_16_r3     r     159.1000 game fps      a73eb2b5 877684c2 0.1.105  
+main_105b   q3_16_r4     r     158.9000 game fps      a73eb2b5 877684c2 0.1.105  
+main_105b   q3_32_warm   -     122.3301 frames/s      a73eb2b5 877684c2 0.1.105  
+main_105b   q3_32_r3     r     122.3301 frames/s      a73eb2b5 877684c2 0.1.105  
+main_105b   q3_32_r4     r     122.3301 frames/s      a73eb2b5 877684c2 0.1.105  
+main_105b   q2_warm      -     171.4000 game fps      a73eb2b5 877684c2 0.1.105  
+main_105b   q2_r3        r     173.6000 game fps      a73eb2b5 877684c2 0.1.105  
+main_105b   q2_r4        r     173.5000 game fps      a73eb2b5 877684c2 0.1.105  
+main_105b   rt16_warm    -     100.2000 game fps      a73eb2b5 877684c2 0.1.105  
+main_105b   rt16_r3      r     105.4000 game fps      a73eb2b5 877684c2 0.1.105  
+main_105b   rt16_r4      r     102.0000 game fps      a73eb2b5 877684c2 0.1.105  
+doom3_105a  d3_warm      -      12.3947 frames/s      a73eb2b5 877684c2 0.1.105  
+doom3_105a  d3_r1        r      12.5102 frames/s      a73eb2b5 877684c2 0.1.105  
+doom3_105a  d3_c1        c      12.3024 frames/s      a73eb2b5 877684c2 0.1.105  
+doom3_104   d3_warm      -      12.2323 frames/s      c8a1f86d 877684c2 0.1.104  
+doom3_104   d3_o1        o      12.2393 frames/s      c8a1f86d 877684c2 0.1.104  
+doom3_104   d3_o2        o      12.2393 frames/s      c8a1f86d 877684c2 0.1.104  
+doom3_105b  d3_warm      -      12.4666 frames/s      a73eb2b5 877684c2 0.1.105  
+doom3_105b  d3_c2        c      12.3590 frames/s      a73eb2b5 877684c2 0.1.105  
+doom3_105b  d3_r2        r      12.5614 frames/s      a73eb2b5 877684c2 0.1.105  
+doom3_105b  d3_proof     -      12.3236 frames/s      a73eb2b5 877684c2 0.1.105  
+sys_105a    cs_warm      -      51.2004 frames/s      a73eb2b5 877684c2 -        
+sys_105a    cs_warm2     -     109.7920 game fps      a73eb2b5 877684c2 -        
+sys_105a    cs_warm3     -     129.4720 game fps      a73eb2b5 877684c2 -        
+sys_105a    cs_warm4     -     130.1950 game fps      a73eb2b5 877684c2 -        
+sys_105a    cs_r1        r     130.5150 game fps      a73eb2b5 877684c2 -        
+sys_105a    cs_r2        r     130.0660 game fps      a73eb2b5 877684c2 -        
+sys_105a    tse_warm     -      52.5948 note frames/s a73eb2b5 877684c2 -        
+sys_105a    tse_r1       r      52.6430 note frames/s a73eb2b5 877684c2 -        
+sys_104     cs_warm      -      54.4157 frames/s      c8a1f86d 877684c2 -        
+sys_104     cs_warm2     -      81.0643 frames/s      c8a1f86d 877684c2 -        
+sys_104     cs_warm3     -      84.7458 frames/s      c8a1f86d 877684c2 -        
+sys_104     cs_o1        o      92.5270 frames/s      c8a1f86d 877684c2 -        
+sys_104     cs_o2        o      97.1460 frames/s      c8a1f86d 877684c2 -        
+sys_104     cs_o3        o      99.9713 frames/s      c8a1f86d 877684c2 -        
+sys_104     cs_o4        o     101.0247 frames/s      c8a1f86d 877684c2 -        
+sys_104     tse_warm     -      53.2932 note frames/s c8a1f86d 877684c2 -        
+sys_104     tse_o1       o      53.2210 note frames/s c8a1f86d 877684c2 -        
+sys_104     tse_o2       o      53.1728 note frames/s c8a1f86d 877684c2 -        
+sys_105b    cs_warm      -      53.6668 frames/s      a73eb2b5 877684c2 -        
+sys_105b    cs_warm2     -      79.7954 frames/s      a73eb2b5 877684c2 -        
+sys_105b    cs_warm3     -      82.7657 frames/s      a73eb2b5 877684c2 -        
+sys_105b    cs_r3        r      88.5218 frames/s      a73eb2b5 877684c2 -        
+sys_105b    cs_r4        r      93.3953 frames/s      a73eb2b5 877684c2 -        
+sys_105b    tse_warm     -      53.6123 note frames/s a73eb2b5 877684c2 -        
+sys_105b    tse_r2       r      53.5701 note frames/s a73eb2b5 877684c2 -        
+
+== RtCW: the game's fps and the demo body's (419 frames from the frame records)
+rt16_r1    game   102.70  body   106.47
+rt16_r2    game   100.20  body   105.00
+rt16_o1    game   102.10  body   105.23
+rt16_o2    game   101.80  body   105.72
+rt16_o3    game   103.50  body   105.89
+rt16_o4    game   103.10  body    45.97
+rt16_r3    game   105.40  body   106.56
+rt16_r4    game   102.00  body   105.88
+
+== criteria
+PASS        speed q3_16 - Quake III 1024x768x16: 0.1.105 158.675 fps (n=4, spread 0.89 %) vs 0.1.104 158.250 (n=4, spread 0.19 %): +0.27 %, noise 0.89 %; the arms overlap
+PASS        speed q3_32 - Quake III 1024x768x32: 0.1.105 122.330 fps (n=4, spread 0.00 %) vs 0.1.104 122.330 (n=4, spread 0.00 %): +0.00 %, noise 0.00 %; the arms overlap
+PASS        speed q2 - Quake II 1024x768x32: 0.1.105 173.500 fps (n=4, spread 0.12 %) vs 0.1.104 172.975 (n=4, spread 0.29 %): +0.30 %, noise 0.29 %; 0.1.105 faster in every cell
+NO VERDICT  speed rt16 - RtCW 1024x768x16 (demo-body fps from the frame records): 0.1.104 spread beyond this title's 2 % ceiling - a disturbed run gives no verdict, never a wider allowance; 0.1.105 105.980 fps (n=4, spread 1.48 %) vs 0.1.104 90.705 (n=4, spread 130.34 %): +16.84 %
+NO VERDICT  speed cs - Counter-Strike 1.6 1024x768x32: still warming up in sys_104, sys_105b (a first timed run more than 3 % below that round's fastest)
+PASS        speed tse - Serious Sam TSE 1024x768x32: 0.1.105 53.107 fps (n=2, spread 1.76 %) vs 0.1.104 53.197 (n=2, spread 0.09 %): -0.17 %, noise 1.76 %; the arms overlap
+PASS        speed d3 - DOOM 3 640x480x32: 0.1.105 12.536 fps (n=2, spread 0.41 %) vs 0.1.104 12.239 (n=2, spread 0.00 %): +2.42 %, noise 0.41 %; 0.1.105 faster in every cell
+PASS        doom3 pairs: 0.1.105 against its RETROGL_COMPACT2=0 partner, noise 0.46 % (spreads 0.41 % and 0.46 %) - COMPACT2 faster than its partner beyond the noise in both pairs: d3_r1 12.5102 vs d3_c1 12.3024 (+1.69 %); d3_r2 12.5614 vs d3_c2 12.3590 (+1.64 %)
+PASS        cells: 79 of 79 planned cells ran, on the arm's ICD and on 094i
+PASS        icd log, timed rounds: each process's switch lines are its arm's
+    icdlog_main_105a.log (last cell rt16_r2, arm r): as its arm
+    icdlog_main_104.log (last cell rt16_o4, arm o): as its arm
+    icdlog_main_105b.log (last cell rt16_r4, arm r): as its arm
+    icdlog_doom3_105a.log (last cell d3_c1, arm c): as its arm
+    icdlog_doom3_104.log (last cell d3_o2, arm o): as its arm
+    icdlog_doom3_105b.log (last cell d3_proof, arm r): as its arm
+    icdlog_sys_105a.log: 8 process(es) for 8 run(s), 7 exited cleanly
+    icdlog_sys_104.log: 10 process(es) for 10 run(s), 10 exited cleanly
+    icdlog_sys_105b.log: 7 process(es) for 7 run(s), 7 exited cleanly
+PASS        pictures 32 bpp: 0.1.105 = 0.1.104: within the frame's own noise - cross-arm pairs differ in 0, 0, 1, 1 row(s) (0, 0, 97, 97 px); the repeats in 1, 0; this frame's run-to-run noise: 3 row(s)
+    shot q3r32: ok
+    shot q3o32: ok
+    shot q3o32b: ok
+    shot q3r32b: ok
+    shot q3r16: ok
+    shot q3o16: ok
+    shot q3t16: ok
+    shot q3t16b: ok
+    shot q3o16b: ok
+    shot q3r16b: ok
+    repeat q3r32 vs q3r32b: 97 px in 1 of 746 rows compared (rows 398)
+    repeat q3o32 vs q3o32b: 0 px in 0 of 732 rows compared
+    cross  q3r32 vs q3o32: 0 px in 0 of 746 rows compared
+    cross  q3r32 vs q3o32b: 0 px in 0 of 742 rows compared
+    cross  q3r32b vs q3o32: 97 px in 1 of 737 rows compared (rows 398)
+    cross  q3r32b vs q3o32b: 97 px in 1 of 730 rows compared (rows 398)
+PASS        pictures 16 bpp: 0.1.105 != 0.1.104 (TEXROUND acts): every cross-arm pair beyond the frame's own noise - cross-arm pairs differ in 745, 745, 752, 754 row(s) (138353, 138420, 139709, 140061 px); the repeats in 0, 0; this frame's run-to-run noise: 3 row(s)
+    repeat q3r16 vs q3r16b: 0 px in 0 of 749 rows compared
+    repeat q3o16 vs q3o16b: 0 px in 0 of 750 rows compared
+    cross  q3r16 vs q3o16: 138353 px in 745 of 745 rows compared (rows 3, 4, 5, 6, 9, 10, 11, 12 ...)
+    cross  q3r16 vs q3o16b: 138420 px in 745 of 745 rows compared (rows 4, 5, 6, 7, 8, 9, 10, 11 ...)
+    cross  q3r16b vs q3o16: 139709 px in 752 of 752 rows compared (rows 3, 4, 5, 6, 9, 10, 11, 12 ...)
+    cross  q3r16b vs q3o16b: 140061 px in 754 of 754 rows compared (rows 4, 5, 6, 7, 8, 9, 10, 11 ...)
+PASS        pictures 16 bpp: RETROGL_TEXROUND=0 = 0.1.104: 0 pixels differ across the arms
+    repeat q3t16 vs q3t16b: 0 px in 0 of 731 rows compared
+    repeat q3o16 vs q3o16b: 0 px in 0 of 750 rows compared
+    cross  q3t16 vs q3o16: 0 px in 0 of 746 rows compared
+    cross  q3t16 vs q3o16b: 0 px in 0 of 751 rows compared
+    cross  q3t16b vs q3o16: 0 px in 0 of 735 rows compared
+    cross  q3t16b vs q3o16b: 0 px in 0 of 734 rows compared
+PASS        compact2 on the card: 6 process(es) drew gathers from COMPACT2's one-pass numbering, and every COMPACT2 process's gathers add up
+    icdlog_doom3_105b.log (last cell d3_proof) (arm r): 1182411 gathered - 1176909 drawn from the one pass's numbering, 5502 numbered chunk by chunk, 6 pass(es) ran again
+    icdlog_sys_105a.log process 7 (serioussam.exe) (arm r): 1876 gathered - 1875 drawn from the one pass's numbering, 1 numbered chunk by chunk, 5 pass(es) ran again
+    icdlog_sys_105b.log process 6 (serioussam.exe) (arm r): 1912 gathered - 1911 drawn from the one pass's numbering, 1 numbered chunk by chunk, 5 pass(es) ran again
+    icdlog_sys_105b.log process 7 (serioussam.exe) (arm r): 1915 gathered - 1914 drawn from the one pass's numbering, 1 numbered chunk by chunk, 5 pass(es) ran again
+    icdlog_d3f_on1.log (arm r): 1186603 gathered - 1181087 drawn from the one pass's numbering, 5516 numbered chunk by chunk, 6 pass(es) ran again
+    icdlog_d3f_on2.log (arm r): 1186904 gathered - 1181386 drawn from the one pass's numbering, 5518 numbered chunk by chunk, 6 pass(es) ran again
+    icdlog_sys_105a.log process 8 (serioussam.exe): no totals (it ended no context - closed by force)
+    45 process(es) read, 19 with COMPACT2 on and no gather (Quake III, RtCW, CS 1.6 gather none); 0 log(s) not there
+PASS        doom3 frames: 2 frame(s) repeat exactly in both arms and are identical across them (640x480_5.png, 640x480_6.png); 5 drift; 4 drifting frame(s) to look at (640x480_0.png, 640x480_1.png, 640x480_3.png, 640x480_4.png)
+    run on1 (COMPACT2 on): 7 frame(s); ok
+    run on2 (COMPACT2 on): 7 frame(s); ok
+    run off1 (RETROGL_COMPACT2=0): 7 frame(s); ok
+    run off2 (RETROGL_COMPACT2=0): 7 frame(s); ok
+    frame 640x480_0.png: same max 2.005 %, cross max 9.793 % - drifts; cross max beyond the same-arm max - to look at
+    frame 640x480_1.png: same max 15.842 %, cross max 28.230 % - drifts; cross max beyond the same-arm max - to look at
+    frame 640x480_2.png: same max 9.240 %, cross max 9.126 % - drifts; within spread
+    frame 640x480_3.png: same max 5.080 %, cross max 12.145 % - drifts; cross max beyond the same-arm max - to look at
+    frame 640x480_4.png: same max 12.334 %, cross max 12.361 % - drifts; cross max beyond the same-arm max - to look at
+    frame 640x480_5.png: same max 0.000 %, cross max 0.000 % - identical in all four runs
+    frame 640x480_6.png: same max 0.000 %, cross max 0.000 % - identical in all four runs
+PASS        doom3 exit: COMPACT2's one pass numbered 1176909 gathered draw(s) (5502 chunk by chunk, 6 pass(es) ran again; 1182411 gathered in all), D3PALSSE built 627256 of 747126 palette(s) with SSE   [does not decide the gate]
+    (last of 3) tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 1728805 on Mesa's own range path, 622417 rebased, 1182411 gathered (1190019 chunk(s)), 0 per-index loopback; compacted draws: 206224962 indices, 82218028 unique vertices, 158266995
+    (last of 3) compact2 totals: RETROGL_COMPACT2=1 - of the gathered draws above, 1176909 drawn from the one pass's numbering, 5502 numbered chunk by chunk; 6 pass(es) ran again after the map grew; 2332871 draw(s) numbered by the one pass then went to Mes
+    (last of 1) d3palsse totals: RETROGL_D3PALSSE=1 - 627256 of the 747126 palette(s) built above were built with SSE (fxd3psse.h); the rest are flat palettes, fxd3pal.h's integer builders' or RETROGL_DOT3PAL=0's
+PASS        box restored: as the gate found it
+    box_state_after.txt: BOX STATE: as found
+    local_glides_after.txt: LOCAL GLIDES: none - as found
+
+== notes
+  BASELINE: ICD aa5b20e2 everywhere, system32 Glide d2c099dc - put back at the end
+  CS 1.6 sys_105a: warm-ups 51.2, 109.8, 129.5, 130.2; timed 130.5, 130.1
+  CS 1.6 sys_104: warm-ups 54.4, 81.1, 84.7; timed 92.5, 97.1, 100.0, 101.0
+  CS 1.6 sys_105b: warm-ups 53.7, 79.8, 82.8; timed 88.5, 93.4
+  DOOM 3: COMPACT2 on / off - 1 = +1.66 % over the means (2 and 2 runs)
+  DOOM 3: 0.1.105 with RETROGL_COMPACT2=0 / 0.1.104 - 1 = +0.75 % (D3PALSSE and TEXROUND against 0.1.104; ../icd0105_d3sse measured D3PALSSE alone at +0.69 %)
+  TSE tse_r1: no compact2 totals line (the process did not exit cleanly)
+  TSE tse_r2: compact2 totals: RETROGL_COMPACT2=1 - of the gathered draws above, 1914 drawn from the one pass's numbering, 1 numbered chunk by chunk; 5 pass(es) ran again after the map grew; 879235 draw(s) numbered by the one pass then went to 
+
+== GATE: NOT PASSED - 2 of 16 required criteria are not PASS: speed rt16 - RtCW 1024x768x16 (demo-body fps from the frame records); speed cs - Counter-Strike 1.6 1024x768x32
