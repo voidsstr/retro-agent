@@ -413,6 +413,39 @@ def test_run243_refuses_a_timer9x_or_a_dialog_and_touches_nothing(tmp_path):
     assert err is None and ok is False
 
 
+def test_run243_exempts_the_agents_own_console_by_pid_and_nothing_else(tmp_path):
+    """.243, 2026-12-23: the window titled "C:\\RETRO_~1\\TIMER9X.EXE 2000 ..." is the AGENT'S
+    OWN console - Win9x retitles it with the last command the agent EXECed in it (WINLIST pid
+    -179333 = PROCLIST RETRO_AGENT.EXE 4294787963). It must not stop the run, and it must never
+    be mistaken for a finished DOS box; the same title on another process's window still stops
+    it, and a dialog stops it whoever owns it."""
+    title = "C:\\RETRO_~1\\TIMER9X.EXE 2000 C:\\RETRO_AGENT\\TIMER9X.TXT"
+    plist = json.dumps([{"name": "C:\\WINDOWS\\EXPLORER.EXE", "pid": 4294843367},
+                        {"name": "C:\\RETRO_AGENT\\RETRO_AGENT.EXE", "pid": 4294787963}])
+    mine = run243.agent_pids(plist)
+    assert mine == {4294787963}
+    console = {"class": "tty", "title": title, "pid": -179333}         # the real .243 numbers
+    assert run243.windows_problem(json.dumps({"windows": [console]}), mine) is None
+    assert run243.windows_problem(json.dumps({"windows": [console]})) is not None   # pid-blind: refused
+    other = dict(console, pid=-80253)
+    assert "TIMER9X" in (run243.windows_problem(json.dumps({"windows": [other]}), mine) or "")
+    dlg = {"class": "#32770", "title": "Quake 2", "pid": -179333}
+    assert "#32770" in (run243.windows_problem(json.dumps({"windows": [dlg]}), mine) or "")
+    assert run243.agent_pids("not json") == set()
+    # end to end: the run goes ahead past the agent's console and touches nothing it owns
+    out = fake_out(tmp_path)
+    ag = FakeAgent(procs=["C:\\RETRO_AGENT\\RETRO_AGENT.EXE"],
+                   windows=[{"class": "tty", "title": title, "pid": 6}])     # FakeAgent's pid for it
+    ok, err, _, _ = drive(out, ag)
+    assert err is None and ok is True
+    assert not [c for c in ag.cmds if c.startswith(("PROCKILL", "EXEC", "UIKEY"))]
+    assert [c for c in ag.cmds if c.startswith("LAUNCH")] == ["LAUNCH C:\\PKTTIME\\RUN.BAT 5eed1234"]
+    ag = FakeAgent(procs=["C:\\RETRO_AGENT\\RETRO_AGENT.EXE"],
+                   windows=[{"class": "tty", "title": title, "pid": 99}])    # someone else's window
+    ok, err, _, _ = drive(out, ag)
+    assert err and "TIMER9X" in err and not [c for c in ag.cmds if c.startswith(("UPLOAD", "LAUNCH"))]
+
+
 def test_run243_never_reads_an_earlier_runs_report(tmp_path):
     """a DONE.TXT and TIME.TXT left from an earlier run (another nonce) are deleted before the
     LAUNCH; one that cannot be deleted stops the run before it starts; and a box whose batch

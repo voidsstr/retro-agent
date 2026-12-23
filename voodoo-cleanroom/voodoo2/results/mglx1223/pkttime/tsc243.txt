@@ -1,0 +1,1 @@
+pkttime: voodoo-cleanroom/minigl/out/pkttime3/243_time.txt, cpu family=5 model=2 signature=0x0000052c stepping=12 tsc_overhead=13 vendor=GenuineIntel, check PASS, 16 rows

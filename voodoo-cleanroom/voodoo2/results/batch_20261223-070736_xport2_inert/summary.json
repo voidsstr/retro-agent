@@ -1,0 +1,49 @@
+{
+ "name": "xport2_inert",
+ "host": "192.168.1.243",
+ "port": 9898,
+ "when": "20261223-070736",
+ "stopped": "RuntimeError: safe-reboot.py exit 7",
+ "reboot": true,
+ "needs_reboot": false,
+ "step": null,
+ "attended": null,
+ "config_cfg": {},
+ "box_initial": null,
+ "box_final": null,
+ "host_contacts": {
+  "lines": [
+   {
+    "t": 1798027658.300864,
+    "unit": "retro-chat-daemon",
+    "msg": "2026-12-23 07:07:38,300 [WARNING] [192.168.1.243] wait conn lost: ConnectionResetError(104, 'Connection reset by peer'), reconnecting"
+   },
+   {
+    "t": 1798027755.711644,
+    "unit": "retro-chat-daemon",
+    "msg": "2026-12-23 07:09:15,711 [INFO] [192.168.1.243] no reply for 122s (OSError(113, \"Connect call failed ('192.168.1.243', 9898)\")) - releasing it; discovery reclaims it when it is back"
+   },
+   {
+    "t": 1798027945.549605,
+    "unit": "retro-gameindex",
+    "msg": "07:12:25 [192.168.1.243] deployhold.py (voidsstr) holds 192.168.1.243 until 2026-12-23 07:57:36 (v2batch.py pid 2144445 (xport2_inert)) - left alone this pass"
+   },
+   {
+    "t": 1798028245.549705,
+    "unit": "retro-gameindex",
+    "msg": "07:17:25 [192.168.1.243] deployhold.py (voidsstr) holds 192.168.1.243 until 2026-12-23 07:57:36 (v2batch.py pid 2144445 (xport2_inert)) - left alone this pass"
+   },
+   {
+    "t": 1798028545.549887,
+    "unit": "retro-gameindex",
+    "msg": "07:22:25 [192.168.1.243] deployhold.py (voidsstr) holds 192.168.1.243 until 2026-12-23 07:57:36 (v2batch.py pid 2144445 (xport2_inert)) - left alone this pass"
+   }
+  ],
+  "counts": {
+   "retro-chat-daemon": 2,
+   "retro-gameindex": 3
+  },
+  "source": "journalctl --user -u retro-gameindex -u retro-chat-daemon, lines naming 192.168.1.243; retro-gameindex is held off by deployhold, retro-chat-daemon is not (its PROMPT_WAIT long-poll every 30 s and its keepalive PING are not journaled)"
+ },
+ "cells": []
+}

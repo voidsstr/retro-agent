@@ -1,0 +1,19 @@
+emitter clocks a frame on the P54C (tsc on GenuineIntel family 5 model 2 rates; 166 MHz; reference frame 5496689 clocks = 30.2 fps, MiniGL 1.48 over cff8df2d on .243)
+  as_built           2826631 clocks  17.03 ms   51.4% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x  807.7 =   2348149  [tsc on GenuineIntel family 5 model 2]
+      0x0002b800  9 words   824.7 v/fr x  551.2 =    454511  [tsc on GenuineIntel family 5 model 2]
+      0x0000a000  5 words    44.0 v/fr x  545.0 =     23971  [tsc on GenuineIntel family 5 model 2]
+  c_all              3086550 clocks  18.59 ms   56.2% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x  808.5 =   2350424  [tsc on GenuineIntel family 5 model 2]
+      0x0002b800  9 words   824.7 v/fr x  863.6 =    712161  [tsc on GenuineIntel family 5 model 2]
+      0x0000a000  5 words    44.0 v/fr x  544.9 =     23965  [tsc on GenuineIntel family 5 model 2]
+  x87_all            2245314 clocks  13.53 ms   40.8% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x  607.8 =   1766832  [as built - 200.0: the packed twin's x87 saving (tsc on GenuineIntel family 5 model 2), est]
+      0x0002b800  9 words   824.7 v/fr x  551.2 =    454511  [tsc on GenuineIntel family 5 model 2]
+      0x0000a000  5 words    44.0 v/fr x  545.0 =     23971  [tsc on GenuineIntel family 5 model 2]
+  packed_as_built    2216507 clocks  13.35 ms   40.3% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x  594.7 =   1728778  [tsc on GenuineIntel family 5 model 2]
+      0x0002b800  9 words   824.7 v/fr x  562.3 =    463694  [tsc on GenuineIntel family 5 model 2]
+      0x0000a000  5 words    44.0 v/fr x  546.5 =     24036  [tsc on GenuineIntel family 5 model 2]
+x87 bodies for every unpacked layout would save 581317 clocks a frame (10.6% of the reference frame) against as built (the asm takes 49.6% of those vertices)
+decision rule (>= 3% of the reference frame): PAYS - write the unpacked x87 body

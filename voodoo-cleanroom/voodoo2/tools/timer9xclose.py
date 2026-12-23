@@ -2,18 +2,28 @@
 """timer9xclose.py [--host 192.168.1.243] [--go] [--out DIR] - close the finished TIMER9X.EXE
 console window on .243, once, gracefully, and record it (the review of 2026-12-23, R2 10).
 
-What it is [V]. scripts/fleet/win9x/timer9x.c is the lane's own timeGetTime cost study
-(2026-12-21); its default arguments are 2000 and C:\\RETRO_AGENT\\TIMER9X.TXT. The window
-"C:\\RETRO_~1\\TIMER9X.EXE 2000 C:\\RETRO_AGENT\\TIMER9X.TXT" (class tty, iconic at 3000,3000)
-is in results/iter1222/measure/state/pre_211959.json's WINLIST with no TIMER9X.EXE in its
-PROCLIST: the program had finished and only its console stayed. dither1222/README.md L251
-left it alone as another job's. It is the lane's leftover; nothing else uses that title.
+What it is - CORRECTED in the hardware phase of 2026-12-23 [V]: on .243 that window is the
+AGENT'S OWN CONSOLE, not a finished DOS box. Its WINLIST pid (-179333) is RETRO_AGENT.EXE's
+PROCLIST pid (4294787963) modulo 2**32. On Win9x the agent runs an EXEC's command.com in its own
+console, and WinOldAp retitles that window with the last command it ran: the 2026-12-21 timer
+study ran "C:\\RETRO_~1\\TIMER9X.EXE 2000 C:\\RETRO_AGENT\\TIMER9X.TXT" through EXEC
+(scripts/fleet/win9x/README.md: "EXEC returns before it finishes"), the box has not rebooted
+since (uptime 138,795 s at 06:53), and no window titled "RETRO_~2" (the agent console's own
+title there, agent/shared/consolemin.h) exists. scripts/fleet/win9xclose.py says the same
+thing: "The agent's console is retitled with its last command, so it can only be excluded by
+pid - closing it would kill the agent." WM_CLOSE on it is CTRL_CLOSE_EVENT, and the agent stops
+(agent/src/main.c console_handler); on Win9x nothing restarts it. So this tool NEVER closes a
+window owned by the agent's process: such a window is reported as the agent's console and left
+alone, and with nothing else titled TIMER9X the result is "nothing to close".
 
 What it does with --go (without it: prints the plan, contacts nothing):
   - a deployhold for the span, released in a finally; one connection, 15 s timeouts, closed
     gracefully;
   - REFUSES unless: TIMER9X.EXE is not running (a live study is somebody's measurement); the
     only TIMER9X window is that exact title, class tty; and no #32770 dialog is up;
+  - a window owned by the agent's own process (PROCLIST RETRO_AGENT.EXE, compared modulo
+    2**32) is the agent's console whatever its title: never closed, recorded in
+    "agent_console";
   - DOWNLOADs C:\\RETRO_AGENT\\TIMER9X.TXT (read only) into the record, as the run's output;
   - WINKEY9X.EXE "<title>" CLOSE (WM_CLOSE, as scripts/fleet/win9xclose.py closes a DOS
     box); if Win98 then asks "Windows cannot shut down this program" - a #32770 titled like
@@ -54,8 +64,20 @@ def windows(winlist_text):
     return (j.get("windows", []) if isinstance(j, dict) else j), (j.get("foreground") or {} if isinstance(j, dict) else {})
 
 
-def timer_windows(wins):
-    return [w for w in wins if "TIMER9X" in str(w.get("title", "")).upper() and w.get("class") != "#32770"]
+def agent_pids(proclist_text):
+    """the agent's own pids, unsigned (WINLIST reports a pid signed on Win9x, PROCLIST unsigned)"""
+    return {int(p.get("pid")) & 0xFFFFFFFF for p in json.loads(proclist_text)
+            if str(p.get("name", "")).split("\\")[-1].upper() == "RETRO_AGENT.EXE"}
+
+
+def owned_by(w, pids):
+    return w.get("pid") is not None and (int(w.get("pid")) & 0xFFFFFFFF) in pids
+
+
+def timer_windows(wins, mine=()):
+    """the TIMER9X-titled windows that are not dialogs and not the agent's own console"""
+    return [w for w in wins if "TIMER9X" in str(w.get("title", "")).upper() and w.get("class") != "#32770"
+            and not owned_by(w, mine)]
 
 
 def dialogs(wins):
@@ -80,16 +102,32 @@ async def close(c, log=print, sleep=asyncio.sleep):
     if running(procs):
         raise Refused("TIMER9X.EXE is running (pid %s): a live study, not a leftover - nothing closed"
                       % ", ".join(str(p.get("pid")) for p in running(procs)))
+    mine = agent_pids(procs)
+    if not mine:
+        raise Refused("RETRO_AGENT.EXE is not in PROCLIST - the agent's console cannot be told apart "
+                      "from a DOS box; nothing closed")
     wins, _ = windows(await c.command_text("WINLIST"))
     rec["before"] = [w for w in wins if w.get("class") in ("tty", "#32770")]
     d = dialogs(wins)
     if d:
         raise Refused("a dialog is up before anything was done: %s - nothing closed"
                       % "; ".join("%r (pid %s)" % (x.get("title"), x.get("pid")) for x in d))
-    tw = timer_windows(wins)
+    own = [w for w in wins if "TIMER9X" in str(w.get("title", "")).upper() and w.get("class") != "#32770"
+           and owned_by(w, mine)]
+    if own:
+        rec["agent_console"] = own
+        log("  %r is the agent's own console (pid %s = RETRO_AGENT.EXE): left alone"
+            % (own[0].get("title"), own[0].get("pid")))
+    tw = timer_windows(wins, mine)
     if not tw:
-        rec["result"] = "nothing to close: no TIMER9X window"
+        rec["result"] = ("nothing to close: the only TIMER9X window is the agent's own console "
+                         "(retitled by the last command it ran) - left alone" if own
+                         else "nothing to close: no TIMER9X window")
         return rec
+    if own:
+        raise Refused("a TIMER9X window beside the agent's own console, which carries a TIMER9X title "
+                      "too: WINKEY9X finds a window by its title and could close the agent's console - "
+                      "nothing closed")
     other = [w for w in tw if w.get("title") not in TITLES or w.get("class") != "tty"]
     if other:
         raise Refused("a TIMER9X window that is not the recorded one: %s - nothing closed"
@@ -109,20 +147,20 @@ async def close(c, log=print, sleep=asyncio.sleep):
         rec["steps"].append("staged WINKEY9X.EXE (scripts/fleet/win9xclose.py ensure_winkey)")
     for _ in range(ROUNDS):
         wins, fg = windows(await c.command_text("WINLIST"))
-        tw = timer_windows(wins)
+        tw = timer_windows(wins, mine)
         d = dialogs(wins)
         if not tw and not d:
             break
         if d:
-            mine = [x for x in d if x.get("title") in TITLES]
-            if len(mine) != len(d):
+            ours = [x for x in d if x.get("title") in TITLES]
+            if len(ours) != len(d):
                 raise Refused("a dialog that is not TIMER9X's: %s - left as it is" % "; ".join(
-                    repr(x.get("title")) for x in d if x not in mine))
+                    repr(x.get("title")) for x in d if x not in ours))
             if fg.get("class") == "#32770" and fg.get("title") in TITLES:
                 step = "UIKEY Y"
             else:
                 step = winkey_line("Y")
-            log("  dialog %r: Y (terminate the finished program's console)" % mine[0].get("title"))
+            log("  dialog %r: Y (terminate the finished program's console)" % ours[0].get("title"))
         else:
             step = winkey_line("CLOSE")
             log("  closing %r" % tw[0].get("title"))
@@ -131,7 +169,7 @@ async def close(c, log=print, sleep=asyncio.sleep):
         await sleep(4)
     wins, _ = windows(await c.command_text("WINLIST"))
     rec["after"] = [w for w in wins if w.get("class") in ("tty", "#32770")]
-    left = timer_windows(wins) + dialogs(wins)
+    left = timer_windows(wins, mine) + dialogs(wins)
     rec["result"] = "closed" if not left else "STILL OPEN: %s" % "; ".join(repr(w.get("title")) for w in left)
     return rec
 
@@ -139,7 +177,10 @@ async def close(c, log=print, sleep=asyncio.sleep):
 def steps(host):
     return ["deployhold.py hold %s 15 timer9xclose (released in a finally)" % host,
             "connect %s:9898, timeout %.0f s; PING" % (host, TIMEOUT),
-            "PROCLIST: refuse if TIMER9X.EXE runs (a live study)",
+            "PROCLIST: refuse if TIMER9X.EXE runs (a live study), or if RETRO_AGENT.EXE is not there "
+            "(its pid tells the agent's own console apart)",
+            "a window owned by RETRO_AGENT.EXE is the agent's console, whatever its title: never closed "
+            "(on .243 the TIMER9X-titled window IS the agent's console - result 'nothing to close')",
             "WINLIST: refuse on any #32770, or a TIMER9X window titled other than %r" % TITLE,
             "DOWNLOAD %s into the record (read only)" % OUTPUT,
             "%s; answer Y to the 'Windows cannot shut down this program' dialog titled like it "
@@ -185,7 +226,7 @@ def main(argv=None):
     with open(os.path.join(out, "record.json"), "w") as f:
         json.dump(rec, f, indent=1)
     print("%s (%s)" % (rec.get("result"), os.path.join(out, "record.json")))
-    return 0 if rec.get("result") in ("closed", "nothing to close: no TIMER9X window") else 1
+    return 0 if rec.get("result") == "closed" or str(rec.get("result", "")).startswith("nothing to close") else 1
 
 
 if __name__ == "__main__":

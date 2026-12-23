@@ -1,0 +1,146 @@
+{
+ "assumptions": {
+  "as_built": {
+   "clocks_per_frame": 2826631.0352278156,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 17.027897802577204,
+   "rows": [
+    {
+     "clocks_per_frame": 2348149.3881378104,
+     "clocks_per_vertex": 807.7213880072304,
+     "how": "tsc on GenuineIntel family 5 model 2",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 454510.590626937,
+     "clocks_per_vertex": 551.1501173871012,
+     "how": "tsc on GenuineIntel family 5 model 2",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 23971.05646306818,
+     "clocks_per_vertex": 545.0127840909091,
+     "how": "tsc on GenuineIntel family 5 model 2",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.5142425136378315
+  },
+  "c_all": {
+   "clocks_per_frame": 3086550.1666435124,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 18.59367570267176,
+   "rows": [
+    {
+     "clocks_per_frame": 2350423.857087249,
+     "clocks_per_vertex": 808.5037646422522,
+     "how": "tsc on GenuineIntel family 5 model 2",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 712161.0008138611,
+     "clocks_per_vertex": 863.5829995856926,
+     "how": "tsc on GenuineIntel family 5 model 2",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 23965.308742402216,
+     "clocks_per_vertex": 544.8821022727273,
+     "how": "tsc on GenuineIntel family 5 model 2",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.5615290062206871
+  },
+  "packed_as_built": {
+   "clocks_per_frame": 2216507.407511508,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 13.352454262117519,
+   "rows": [
+    {
+     "clocks_per_frame": 1728777.8824227436,
+     "clocks_per_vertex": 594.668668782647,
+     "how": "tsc on GenuineIntel family 5 model 2",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 463693.556867306,
+     "clocks_per_vertex": 562.2855959121669,
+     "how": "tsc on GenuineIntel family 5 model 2",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 24035.968221458774,
+     "clocks_per_vertex": 546.4886363636364,
+     "how": "tsc on GenuineIntel family 5 model 2",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.40324411871594906
+  },
+  "x87_all": {
+   "clocks_per_frame": 2245313.609803457,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 13.525985601225644,
+   "rows": [
+    {
+     "clocks_per_frame": 1766831.9627134516,
+     "clocks_per_vertex": 607.7585917266575,
+     "how": "as built - 200.0: the packed twin's x87 saving (tsc on GenuineIntel family 5 model 2), est",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 454510.590626937,
+     "clocks_per_vertex": 551.1501173871012,
+     "how": "tsc on GenuineIntel family 5 model 2",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 23971.05646306818,
+     "clocks_per_vertex": 545.0127840909091,
+     "how": "tsc on GenuineIntel family 5 model 2",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.40848476515701443
+  }
+ },
+ "eligible_share": 0.49550706033376124,
+ "gain_share_of_ref_frame": 0.10575774848081708,
+ "gain_x87_over_as_built": 581317.4254243588,
+ "label": "tsc on GenuineIntel family 5 model 2",
+ "pays": true,
+ "ref_frame_clocks": 5496688.741721855
+}

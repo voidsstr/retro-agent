@@ -1,0 +1,230 @@
+{
+ "label": "preflight",
+ "when": "2026-12-23 06:50:32",
+ "host": "192.168.1.243",
+ "port": 9898,
+ "ping": "PONG",
+ "winlist": {
+  "windows": [
+   {
+    "hwnd": "00000190",
+    "title": "C:\\RETRO_~1\\TIMER9X.EXE 2000 C:\\RETRO_AGENT\\TIMER9X.TXT",
+    "class": "tty",
+    "rect": {
+     "left": 3000,
+     "top": 3000,
+     "right": 3160,
+     "bottom": 3024
+    },
+    "visible": true,
+    "pid": -179333
+   },
+   {
+    "hwnd": "00000104",
+    "title": "Program Manager",
+    "class": "Progman",
+    "rect": {
+     "left": 0,
+     "top": 0,
+     "right": 800,
+     "bottom": 600
+    },
+    "visible": true,
+    "pid": -123929
+   }
+  ],
+  "foreground": {
+   "hwnd": "0000039C",
+   "pid": -80253,
+   "class": "tty",
+   "title": ""
+  }
+ },
+ "proclist": [
+  {
+   "pid": 4293895895,
+   "name": "C:\\WINDOWS\\SYSTEM\\KERNEL32.DLL",
+   "threads": 4,
+   "parent_pid": 2124358911
+  },
+  {
+   "pid": 4294938983,
+   "name": "C:\\WINDOWS\\SYSTEM\\MSGSRV32.EXE",
+   "threads": 1,
+   "parent_pid": 4293895895
+  },
+  {
+   "pid": 4294961143,
+   "name": "C:\\WINDOWS\\SYSTEM\\MPREXE.EXE",
+   "threads": 1,
+   "parent_pid": 4294938983
+  },
+  {
+   "pid": 4294839383,
+   "name": "C:\\WINDOWS\\SYSTEM\\mmtask.tsk",
+   "threads": 1,
+   "parent_pid": 4294938983
+  },
+  {
+   "pid": 4294838727,
+   "name": "C:\\WINDOWS\\SYSTEM\\MSTASK.EXE",
+   "threads": 2,
+   "parent_pid": 4294961143
+  },
+  {
+   "pid": 4294843367,
+   "name": "C:\\WINDOWS\\EXPLORER.EXE",
+   "threads": 4,
+   "parent_pid": 4294938983
+  },
+  {
+   "pid": 4294867335,
+   "name": "C:\\WINDOWS\\TASKMON.EXE",
+   "threads": 1,
+   "parent_pid": 4294843367
+  },
+  {
+   "pid": 4294899795,
+   "name": "C:\\WINDOWS\\SYSTEM\\SYSTRAY.EXE",
+   "threads": 1,
+   "parent_pid": 4294843367
+  },
+  {
+   "pid": 4294787963,
+   "name": "C:\\RETRO_AGENT\\RETRO_AGENT.EXE",
+   "threads": 8,
+   "parent_pid": 4294780459
+  },
+  {
+   "pid": 4294787719,
+   "name": "C:\\WINDOWS\\SYSTEM\\WINOA386.MOD",
+   "threads": 1,
+   "parent_pid": 4294787963
+  },
+  {
+   "pid": 4294785455,
+   "name": "C:\\WINDOWS\\SYSTEM\\DDHELP.EXE",
+   "threads": 2,
+   "parent_pid": 4294791543
+  },
+  {
+   "pid": 4294887043,
+   "name": "C:\\WINDOWS\\SYSTEM\\WINOA386.MOD",
+   "threads": 1,
+   "parent_pid": 4294791855
+  }
+ ],
+ "gamesync": {
+  "state": "done",
+  "percent": 100,
+  "titles_done": 179,
+  "titles_total": 227,
+  "titles_skipped": 0,
+  "titles_gated": 48,
+  "mb_done": 24723,
+  "mb_total": 24723,
+  "mbps": 0.0,
+  "current_title": "Kingpin",
+  "current_file": "CDFIND9.EXE",
+  "failed_files": 0,
+  "failed_file": "",
+  "elapsed_s": 117002,
+  "provisioned": true,
+  "files_written": 8,
+  "shortcuts_changed": 0,
+  "gameres_changed": 4,
+  "gameres_kept": 7,
+  "gameres_verify_wrong": 0,
+  "gameres_verify_absent": 0,
+  "qbinds_written": 0,
+  "qbinds_not_executed": 0,
+  "dx_installed": 0,
+  "dx_failed": 0,
+  "dx_reboot_pending": false,
+  "since_progress_s": 0,
+  "stalled_s": 0,
+  "starved_s": 0,
+  "cpu_busy_pct": -1,
+  "new_image": false,
+  "dest": "E:\\GAMES",
+  "message": "complete - 179 title(s)"
+ },
+ "dir_dlls": [
+  "3dfxgl.dll",
+  "glide2x.dll",
+  "ref_gl.dll",
+  "ref_soft.dll"
+ ],
+ "dir_files": [
+  [
+   "3.20_Changes.txt",
+   4327
+  ],
+  [
+   "3dfxgl.dll",
+   141824
+  ],
+  [
+   "DESKFIX9.EXE",
+   4608
+  ],
+  [
+   "Play Quake II - Voodoo.bat",
+   2883
+  ],
+  [
+   "Play Quake II.bat",
+   1325
+  ],
+  [
+   "Q2.ico",
+   766
+  ],
+  [
+   "README-FLEET.txt",
+   1041
+  ],
+  [
+   "g2probe.log",
+   2512
+  ],
+  [
+   "glide2x.dll",
+   238606
+  ],
+  [
+   "launch.txt",
+   259
+  ],
+  [
+   "license.txt",
+   13336
+  ],
+  [
+   "quake2.exe",
+   362496
+  ],
+  [
+   "readme.txt",
+   60435
+  ],
+  [
+   "ref_gl.dll",
+   234496
+  ],
+  [
+   "ref_soft.dll",
+   193024
+  ],
+  [
+   "requires.json",
+   1038
+  ]
+ ],
+ "md5": {
+  "glide2x.dll": "cff8df2dc0681bf6608c34b6b32f42da",
+  "3dfxgl.dll": "4cfb7da7421ae4f7b919a1b9d30b5128",
+  "glide3x.dll": null
+ },
+ "dialogs": []
+}

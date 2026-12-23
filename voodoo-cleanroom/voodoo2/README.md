@@ -311,16 +311,32 @@ with the box not put back, and still look fine. The tools now refuse those.
 | `tools/inertjudge.py` | the speed rule is plan 6.5's: within 1 % AND inside R's spread, both numbers reported; an untimed sound-on warm-up (`sw_ref`) before `sref_1`; "box put back" | [V] `test_v2_gate_stepb.py` |
 | `tools/probejudge.py` | `plans/xport2_probe.json`: PASS only when the transport answered with ABI 1, 44 bytes, flags 0 and a layout step C could use, no packet in any log, the box put back | [V] `test_v2_gate_stepb.py` (12 failure cases) |
 | `tools/shotmatch.py --batch` | a window whose run is no evidence (an `unverified` line, no `results.json`, a packet) is UNVERIFIED | [V] `test_shotmatch.py` |
-| `tools/timer9xclose.py` | closes the `TIMER9X.EXE` console window the 2026-12-21 timer study left on `.243` (below), gracefully, and only that | [V] `test_v2_timer9xclose.py` |
+| `tools/timer9xclose.py` | closes a finished `TIMER9X.EXE` DOS box, gracefully, and only that; **never a window owned by the agent's own process**, whatever its title (below: on `.243` the TIMER9X window IS the agent's console) | [V] `test_v2_timer9xclose.py` |
 
-**The `TIMER9X.EXE` window on `.243`.** It is the lane's own leftover:
-- [V] `pre_211959.json`'s WINLIST shows `C:\RETRO_~1\TIMER9X.EXE 2000 C:\RETRO_AGENT\TIMER9X.TXT`,
-  class `tty`, iconic at (3000, 3000), and PROCLIST has no `TIMER9X.EXE`: a finished DOS box.
-- [V] The program is `scripts/fleet/win9x/timer9x.c`, the 2026-12-21 `timeGetTime` study
-  (`results/dither1222/README.md`, `iter1222/MEASURE.md`).
-- `timer9xclose.py --go` closes it with WINKEY9X and answers the "Windows cannot shut down this
-  program" prompt with Yes. It refuses a running `TIMER9X.EXE`, a window with another title or
-  class, and any other dialog. NOT RUN yet.
+**The `TIMER9X.EXE` window on `.243` is the AGENT'S OWN CONSOLE (corrected 2026-12-23, hardware phase).**
+The review called it a finished DOS box and wrote `timer9xclose.py` to close it. It is not one, and
+closing it would have stopped the agent (WM_CLOSE on the agent's console is `CTRL_CLOSE_EVENT`,
+`agent/src/main.c` `console_handler`; nothing restarts an agent on Win9x).
+- [V] Its WINLIST pid, -179333, is PROCLIST's `RETRO_AGENT.EXE` pid 4294787963 modulo 2^32
+  (`results/mglx1223/state/pre_*.json`).
+- [V] On Win9x the agent runs an `EXEC`'s `command.com` in its own console, and WinOldAp retitles that
+  window with the last command it ran. The 2026-12-21 timer study ran
+  `C:\RETRO_~1\TIMER9X.EXE 2000 C:\RETRO_AGENT\TIMER9X.TXT` through `EXEC`
+  (`scripts/fleet/win9x/README.md`: "EXEC returns before it finishes").
+- [V] The box has not rebooted since: SYSINFO uptime 138,795 s at 06:53 on 12-23 (booted 12-21 about
+  16:20). No window titled `RETRO_~2`, the agent console's own title there (`agent/shared/consolemin.h`),
+  exists. It sits minimized at (3000, 3000), as `AGENTRUN.BAT`'s `START /m` leaves the agent's console.
+- [V] `scripts/fleet/win9xclose.py`, which `safe-reboot.py` and `v2run.py` use, already knew this: "The
+  agent's console is retitled with its last command, so it can only be excluded by pid - closing it would
+  kill the agent." That is why every 12-22/23 run left it alone.
+- So `timer9xclose.py` now never closes a window the agent's process owns, refuses when `RETRO_AGENT.EXE`
+  is not in PROCLIST, and refuses a second TIMER9X window beside the console (WINKEY9X finds a window by
+  title). [V] Run against `.243` at 07:01 on 12-23: "nothing to close", after PING, PROCLIST and WINLIST
+  only (`results/mglx1223/timer9xclose/record.json`).
+- `minigl/tools/pkttime/run243.py` would have refused pkttime on that title. It now exempts the agent's
+  own console by pid, never by title; a dialog still stops it whoever owns it. [V] pkttime then ran
+  (`results/mglx1223/`).
+- After the next reboot the console reads `RETRO_~2` again, until the next EXEC retitles it.
 
 ### Reading the emulated chip when it stops: `tools/vmsup.py`
 

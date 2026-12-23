@@ -1,0 +1,41 @@
+{
+ "title": "C:\\RETRO_~1\\TIMER9X.EXE 2000 C:\\RETRO_AGENT\\TIMER9X.TXT",
+ "evidence": [
+  "results/iter1222/measure/state/pre_211959.json (WINLIST: the window; PROCLIST: no TIMER9X.EXE)",
+  "results/dither1222/README.md L251",
+  "scripts/fleet/win9x/timer9x.c"
+ ],
+ "steps": [],
+ "when": "2026-12-23 07:01:13",
+ "before": [
+  {
+   "hwnd": "00000190",
+   "title": "C:\\RETRO_~1\\TIMER9X.EXE 2000 C:\\RETRO_AGENT\\TIMER9X.TXT",
+   "class": "tty",
+   "rect": {
+    "left": 3000,
+    "top": 3000,
+    "right": 3160,
+    "bottom": 3024
+   },
+   "visible": true,
+   "pid": -179333
+  }
+ ],
+ "agent_console": [
+  {
+   "hwnd": "00000190",
+   "title": "C:\\RETRO_~1\\TIMER9X.EXE 2000 C:\\RETRO_AGENT\\TIMER9X.TXT",
+   "class": "tty",
+   "rect": {
+    "left": 3000,
+    "top": 3000,
+    "right": 3160,
+    "bottom": 3024
+   },
+   "visible": true,
+   "pid": -179333
+  }
+ ],
+ "result": "nothing to close: the only TIMER9X window is the agent's own console (retitled by the last command it ran) - left alone"
+}

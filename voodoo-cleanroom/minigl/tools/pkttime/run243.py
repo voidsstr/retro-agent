@@ -20,8 +20,11 @@ trip to the box):
     timeouts (>= 8 s: the P166 answers slowly);
   - before anything: WINLIST has no #32770 dialog and no window of the lane's tools or a game,
     and PROCLIST runs no TIMER9X.EXE, PKTTIME.EXE or game - found ones are REPORTED, never
-    closed or killed (a finished TIMER9X.EXE console stood on .243 from 2026-12-21: the lane's
-    timeGetTime study left it; voodoo2/tools/timer9xclose.py closes it, once, gracefully);
+    closed or killed. The agent's OWN console is exempt, by pid (PROCLIST RETRO_AGENT.EXE),
+    never by title: Win9x retitles it with the last command the agent EXECed in it, and on
+    .243 it has read "C:\\RETRO_~1\\TIMER9X.EXE 2000 ..." since the 2026-12-21 timer study
+    (found 2026-12-23 in the hardware phase; it is NOT a finished DOS box, and closing it
+    would stop the agent);
   - RETRO_CHAT.EXE, the box's own chat client, is stopped for the run (it polls the agent) and
     started again afterwards, whatever happened;
   - the three outputs and any earlier DEMO1.PKR are DELETEd first, and DIRLIST must show them
@@ -97,7 +100,8 @@ def steps(host, reps, wait):
     return ["refuse a --wait over %d s (a %d-minute hold, %d later waits of 60 s)" % (max_wait(), HOLD_MIN, MORE_WAITS),
             "deployhold.py hold %s %d pkttime run243 (refreshed before every wait, released in a finally)" % (host, HOLD_MIN),
             "connect %s:9898, timeout %.0f s; PING" % (host, TIMEOUT),
-            "WINLIST: stop on a #32770 dialog or a lane tool/game window (report, close nothing)",
+            "WINLIST: stop on a #32770 dialog or a lane tool/game window (report, close nothing; "
+            "the agent's own console is exempt by pid, whatever its title)",
             "PROCLIST: stop on any of %s (report, kill nothing); stop %s if it runs" % (", ".join(REFUSE_PROCS), CHAT),
             "MKDIR %s; DELETE %s and %s; UPLOAD %s, RUN.BAT and the recording in 1 MB pieces D0..Dn; "
             "DIRLIST: every piece at its size, no output left" % (BOX_DIR, ", ".join(OUTPUTS), REC[1], EXE[1]),
@@ -122,9 +126,27 @@ async def session(connect, host, fn):
         await conn.close()
 
 
-def windows_problem(text):
+def agent_pids(text):
+    """the agent's own pids from a PROCLIST answer, unsigned (WINLIST reports a pid SIGNED on
+    Win9x, PROCLIST the same pid unsigned: compare modulo 2**32, as scripts/fleet/win9xclose.py
+    does). Empty when PROCLIST does not parse."""
+    try:
+        return {int(p.get("pid")) & 0xFFFFFFFF for p in json.loads(text)
+                if str(p.get("name", "")).split("\\")[-1].lower() == "retro_agent.exe"}
+    except (ValueError, AttributeError, TypeError):
+        return set()
+
+
+def windows_problem(text, mine=()):
     """the windows that stop a run: any #32770 dialog, and a window of the lane's tools or a
-    game (by title); WINLIST is {"windows": [...]} (agent/src/input.c) or, older, a bare list"""
+    game (by title); WINLIST is {"windows": [...]} (agent/src/input.c) or, older, a bare list.
+
+    One exception, by pid and never by title: the agent's OWN console (class tty, owned by a pid
+    in `mine`, from agent_pids). On Win9x the agent runs an EXEC's command.com in its own console,
+    and WinOldAp retitles that window with the last command it ran - on .243 since 2026-12-21 it
+    reads "C:\\RETRO_~1\\TIMER9X.EXE 2000 C:\\RETRO_AGENT\\TIMER9X.TXT" (WINLIST pid -179333 =
+    PROCLIST RETRO_AGENT.EXE 4294787963, 2026-12-23). It is not a lane tool's window, and
+    closing it would stop the agent. A dialog stops the run whoever owns it."""
     try:
         wins = json.loads(text)
     except ValueError:
@@ -134,6 +156,8 @@ def windows_problem(text):
     for w in wins or []:
         cls = str(w.get("class", ""))
         title = str(w.get("title", ""))
+        if cls == "tty" and w.get("pid") is not None and (int(w.get("pid")) & 0xFFFFFFFF) in mine:
+            continue
         if cls == "#32770" or any(k in title.upper() for k in WINDOW_WORDS):
             bad.append("%s %r (pid %s)" % (cls, title, w.get("pid")))
     return "; ".join(bad) or None
@@ -204,14 +228,17 @@ async def run(outdir, host, reps, wait, connect, hold, sleep, log=print, nonce=N
     if wait > max_wait():
         raise Refused("--wait %d s is more than one %d-minute hold covers (%d s at most)" % (wait, HOLD_MIN, max_wait()))
     chat = {"stopped": False, "started": False}
+    mine = set()
     hold("hold", host)
     try:
         async def before(c):
             await c.command_text("PING")
-            w = windows_problem(await c.command_text("WINLIST"))
+            wtext = await c.command_text("WINLIST")
+            plist = await c.command_text("PROCLIST")
+            mine.update(agent_pids(plist))
+            w = windows_problem(wtext, mine)
             if w:
                 raise Refused("windows open on %s: %s - find out what started them; nothing closed" % (host, w))
-            plist = await c.command_text("PROCLIST")
             p = procs_problem(plist)
             if p:
                 raise Refused("running on %s: %s - nothing killed" % (host, p))
@@ -253,7 +280,7 @@ async def run(outdir, host, reps, wait, connect, hold, sleep, log=print, nonce=N
                 got["DONE.TXT"] = done
                 for name in ("TIME.TXT", "CHECK.TXT"):
                     got[name] = await c.command_binary("DOWNLOAD %s\\%s" % (BOX_DIR, name))
-                w = windows_problem(await c.command_text("WINLIST"))
+                w = windows_problem(await c.command_text("WINLIST"), mine)
                 if w:
                     log("after the run: %s (left as it is)" % w)
                 for name in list(blobs) + list(OUTPUTS) + [REC[1]]:
