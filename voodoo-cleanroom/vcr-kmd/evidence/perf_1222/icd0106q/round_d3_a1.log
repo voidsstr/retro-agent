@@ -1,0 +1,9 @@
+[23:37:53] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 2 timed cell(s), shots none
+[23:37:53]   the box is already held by deployhold.py (voidsstr) until 2026-12-23 04:25:12 (not this round's hold)
+[23:37:54]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[23:42:31]   [1/2] d3_warm        doom3:retrogl   640x480x32  11.9 fps
+[23:47:34]   [2/2] d3_a1          doom3:retrogl   640x480x32  11.9 fps
+[23:47:36]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 367080 bytes
+[23:47:36] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/round_d3_a1/round.json
+[23:47:36]   d3_warm        640x480x32  11.9
+[23:47:36]   d3_a1          640x480x32  11.9

@@ -1,9 +1,46 @@
-# ICD candidate 0.1.106-quality: I4, I5, I7, I8, I10, the FXT1 fetch row, the double cull. Built, host-tested and reviewed; the gate is written but NOT RUN (2026-12-22)
+# ICD candidate 0.1.106-quality: I4, I5, I7, I8, I10, the FXT1 fetch row, the double cull. Gate RAN 2026-12-22 23:25 - 2026-12-23 01:09: PASSED (`PROBLEMS: none`)
 
 **Lane:** clean-room (`voodoo-cleanroom/`), our MesaFX ICD on the Voodoo 5 6000 in `.124`. This is **not** the vintage SGL ICD.
-**Status:** there is no silicon result yet. `run_gate.sh` below is written and dry-run. It is **not armed**: no READY file exists.
-It goes into the `.124` queue only when the coordinator arms it (see [the gate](#the-gate-run_gatesh-written-dry-run-not-armed)).
+**Status:** the gate ran in the `.124` queue and passed ([Result](#result-2026-12-23-0109)). Quake II reads 0.45 % slower in every pair; that is reported, not judged, and is the first thing the 0.1.106 merge looks at.
 **Reviewed** (adversarial review, 2026-12-22, verdict "fix"). Its one major finding, I4's fallback bias on the Voodoo 2 and 3, is fixed in **`455aae9`**, and the DLL is rebuilt from it: **`7cc87709`**. The first build, `9d55b460`, is removed from this folder. The gate was rewritten so the box is put back however it ends. See [The review](#the-review-2026-12-22-what-it-found-and-what-changed).
+
+## Result (2026-12-23 01:09)
+
+`q106sum.py` exit 0, `PROBLEMS: none` (`q106sum.txt`). One clean cfg 5 boot (4 chips, no AA), arm A = 0.1.104
+(`c8a1f86d`), arm B = 0.1.106-quality (`7cc87709`), rounds A B A, all over system32's Glide 094g (`d2c099dc`).
+The box was put back as found (`box_state_after.txt`).
+
+| verdict | result |
+|---|---|
+| 1. cells | every timed cell on its round's ICD: 12 + 2 + 2 (A), 20 + 3 + 3 (B), 12 + 2 + 2 (A) |
+| 3. logs (I7) | no line repeated 100 times and no process past 400 lines; the most is DOOM 3's 143 lines (0.067 a frame). No `lodbias:` line anywhere: none of these titles sets a LOD bias, so I4 changes nothing for them by default |
+| 4. frames | **B-specific 0 px** in Quake III 1024x768x32 and x16 and RtCW 1024x768x16. The control (`FX_LOD_BIAS=1`) differs by 10,388 px, so the comparison could see a bias change |
+| I4 under a forced bias | `q3a32L` against `q3b32L`, both with `FX_LOD_BIAS=1`: 168,049 px differ over 733 rows (reported only). 0.1.104's two-TMU passes kept whatever bias a TMU last had; 0.1.106 gives both TMUs the forced bias |
+
+**Speed (reported only; none of the fixes is meant to change it):**
+
+| title | 0.1.104 runs | 0.1.106-quality runs | mean B-A |
+|---|---|---|---|
+| Quake II 1024x768x32 | 173.6 173.8 / 173.6 173.3 | 173.0 172.7 172.7 172.8 | **-0.45 %**, every pair -0.29 to -0.63 % |
+| Quake III 1024x768x16 | 156.2 156.4 / 156.3 156.8 | 156.7 157.2 156.9 156.6 | +0.27 % |
+| Quake III 1024x768x32 | 122.3 122.3 / 122.3 122.2 | 122.3 122.4 122.4 122.4 | +0.08 % |
+| RtCW 1024x768x16 | 100.7 101.7 / 98.5 101.1 | 102.2 102.6 102.8 99.1 | +1.19 % (pairs -1.98 to +4.37 %: noise) |
+| Serious Sam TSE | 50.3 / 50.1 | 50.3 50.4 | +0.30 % |
+| DOOM 3 640x480x32 | 11.9 / 11.9 | 11.9 11.9 | 0 |
+
+- **Quake II's -0.45 % is small and consistent:** all four B runs (172.7-173.0) are below all four A runs
+  (173.3-173.8), and A ran on both sides of B. Two changes in this branch can cost a CPU-bound title:
+  - **I4 now runs its rule at every texture setup**: two `fxSetupLodBias` calls per two-TMU setup, about 20 cycles
+    each. In the default configuration they always end in "nothing to write". Quake II rebinds a lightmap or a
+    texture for nearly every surface.
+  - **I4's three context fields sit in the middle of `tfxMesaContext`** (after `haveGlobalPaletteTexture`), so
+    every field after them moved.
+  - Which one it is is not measured. The 0.1.106 merge (0.1.105 + this branch) answers both: a one-flag early exit
+    in `fxSetupLodBias` for a context with no application bias, no forced bias and nothing written yet, and the
+    fields moved to the end of the struct. Its gate measures Quake II against 0.1.105.
+- **Forced closes:** DOOM 3 after all 7 of its runs and TSE after 4 of 7 (the bench's 10 s close allowance, in
+  the q2once copy of the bench). The rounds after them (`main_b`, `main_a2`) show no general slowdown; compare
+  retro-3dfx FINDINGS 2026-12-22 23:40.
 
 ## The build
 

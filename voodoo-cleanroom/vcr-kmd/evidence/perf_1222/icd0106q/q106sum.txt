@@ -1,0 +1,71 @@
+ICD 0.1.106-quality gate: voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q
+  A = 0.1.104 c8a1f86d, B = 0.1.106-quality 7cc87709
+== 1. CELLS: the ICD each timed cell loaded (results.csv icd_md5)
+  round_main_a1  arm A (c8a1f86d): 12 cells, 12 with a row, 12 right
+  round_d3_a1    arm A (c8a1f86d): 2 cells, 2 with a row, 2 right
+  round_tse_a1   arm A (c8a1f86d): 2 cells, 2 with a row, 2 right
+  round_main_b   arm B (7cc87709): 20 cells, 20 with a row, 20 right
+  round_d3_b     arm B (7cc87709): 3 cells, 3 with a row, 3 right
+  round_tse_b    arm B (7cc87709): 3 cells, 3 with a row, 3 right
+  round_main_a2  arm A (c8a1f86d): 12 cells, 12 with a row, 12 right
+  round_d3_a2    arm A (c8a1f86d): 2 cells, 2 with a row, 2 right
+  round_tse_a2   arm A (c8a1f86d): 2 cells, 2 with a row, 2 right
+
+== 2. SPEED: B against A, pairs a1-b1 ... (A's runs on both sides of B's)
+  title     A median  B median pairs  mean B-A  range of the pair differences
+  d3           11.90     11.90     2    +0.00%  +0.00 .. +0.00 %
+           A a1=11.9 a2=11.9   B b1=11.9 b2=11.9
+  q2_32       173.60    172.75     4    -0.45%  -0.63 .. -0.29 %
+           A a1=173.6 a2=173.8 a3=173.6 a4=173.3   B b1=173.0 b2=172.7 b3=172.7 b4=172.8
+  q3_16       156.35    156.80     4    +0.27%  -0.13 .. +0.51 %
+           A a1=156.2 a2=156.4 a3=156.3 a4=156.8   B b1=156.7 b2=157.2 b3=156.9 b4=156.6
+  q3_32       122.30    122.40     4    +0.08%  +0.00 .. +0.16 %
+           A a1=122.3 a2=122.3 a3=122.3 a4=122.2   B b1=122.3 b2=122.4 b3=122.4 b4=122.4
+  rt16        100.90    102.40     4    +1.19%  -1.98 .. +4.37 %
+           A a1=100.7 a2=101.7 a3=98.5 a4=101.1   B b1=102.2 b2=102.6 b3=102.8 b4=99.1
+  tse          50.20     50.35     2    +0.30%  +0.00 .. +0.60 %
+           A a1=50.3 a2=50.1   B b1=50.3 b2=50.4
+
+== 3. C:\retrogl.log (I7: lines per process; I4: 'lodbias:' lines)
+  main_a1        A #1 quake3.exe         53 lines   7365 B, 0.042 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  d3_a1          A #1 DOOM3.exe         130 lines  23357 B, 0.061 lines a frame over 2148 frames; most repeated x3: wglCreateContext(hdc=#) enter [curPFD=#]
+  tse_a1         A #1 SeriousSam.exe     43 lines   6369 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  tse_a1         A #2 SeriousSam.exe     55 lines   7489 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  main_b         B #1 quake3.exe         53 lines   7365 B, 0.042 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  d3_b           B #1 DOOM3.exe         143 lines  27120 B, 0.067 lines a frame over 2148 frames; most repeated x3: wglCreateContext: activation pump dispatched=# paints-validated=# quit
+  tse_b          B #1 SeriousSam.exe     55 lines   7492 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  tse_b          B #2 SeriousSam.exe     55 lines   7488 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  tse_b          B #3 SeriousSam.exe     55 lines   7484 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  main_a2        A #1 quake3.exe         53 lines   7361 B, 0.042 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  d3_a2          A #1 DOOM3.exe         143 lines  27120 B, 0.067 lines a frame over 2148 frames; most repeated x3: wglCreateContext: activation pump dispatched=# paints-validated=# quit
+  tse_a2         A #1 SeriousSam.exe     55 lines   7492 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  tse_a2         A #2 SeriousSam.exe     55 lines   7491 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  shot_q3a32     A #1 quake3.exe         54 lines   7566 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3b32     B #1 quake3.exe         54 lines   7566 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3a32r    A #1 quake3.exe         54 lines   7566 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3a16     A #1 quake3.exe         54 lines   7623 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3b16     B #1 quake3.exe         54 lines   7623 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3a16r    A #1 quake3.exe         54 lines   7623 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_rta16     A #1 WolfMP.exe         56 lines   7732 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  shot_rtb16     B #1 WolfMP.exe         56 lines   7734 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  shot_rta16r    A #1 WolfMP.exe         56 lines   7733 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  shot_q3a32L    A #1 quake3.exe         54 lines   7590 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3b32L    B #1 quake3.exe         54 lines   7587 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+
+== 4. FRAMES: one frozen frame per label (trishot.py), compared over rows stable in every label
+  (q3b32: trishot's own check says the frame MOVED between its two captures)
+  (q3a32r: trishot's own check says the frame MOVED between its two captures)
+  Quake III 1024x768x32: q3a32/q3b32/q3a32r, 725 of 768 rows stable in all three; B vs A1 111 px, B vs A2 0 px, A1 vs A2 111 px (repeat noise); B-specific 0 px -> SAME FRAME
+  (q3a16: trishot's own check says the frame MOVED between its two captures)
+  (q3b16: trishot's own check says the frame MOVED between its two captures)
+  (q3a16r: trishot's own check says the frame MOVED between its two captures)
+  Quake III 1024x768x16: q3a16/q3b16/q3a16r, 742 of 768 rows stable in all three; B vs A1 99 px, B vs A2 0 px, A1 vs A2 99 px (repeat noise); B-specific 0 px -> SAME FRAME
+  (rta16: trishot's own check says the frame MOVED between its two captures)
+  (rta16r: trishot's own check says the frame MOVED between its two captures)
+  RtCW 1024x768x16: rta16/rtb16/rta16r, 726 of 768 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise); B-specific 0 px -> SAME FRAME
+  (q3a32L: trishot's own check says the frame MOVED between its two captures)
+  CONTROL q3a32 vs q3a32L (FX_LOD_BIAS=1): 10388 px differ over 741 rows -> the comparison sees a LOD-bias change
+  (q3b32L: trishot's own check says the frame MOVED between its two captures)
+  I4 q3a32L vs q3b32L (both FX_LOD_BIAS=1; 0.1.104's two-TMU passes kept whatever bias the TMU last had, 0.1.106 gives both TMUs the forced bias): 168049 px differ over 733 rows (reported only)
+
+PROBLEMS: none
