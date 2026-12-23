@@ -1,0 +1,12 @@
+[
+ [
+  "tse_b2_warm",
+  "serioussam2:opengl-speed+ours",
+  "1024x768",
+  32,
+  [
+   "--env",
+   "FX_GLIDE_STATS=C:\\RETRO_AGENT\\cr\\rtcs_b2_tse.gstats"
+  ]
+ ]
+]

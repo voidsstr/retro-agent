@@ -1,0 +1,33 @@
+[
+ [
+  "rt16_warm",
+  "rtcw:allours",
+  "1024x768",
+  16,
+  []
+ ],
+ [
+  "rt16_r1",
+  "rtcw:allours",
+  "1024x768",
+  16,
+  [
+   "--env",
+   "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\g105_rt16_r1.txt",
+   "--env",
+   "RETROGL_PROF_STACK=1"
+  ]
+ ],
+ [
+  "rt16_r2",
+  "rtcw:allours",
+  "1024x768",
+  16,
+  [
+   "--env",
+   "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\g105_rt16_r2.txt",
+   "--env",
+   "RETROGL_PROF_STACK=1"
+  ]
+ ]
+]
