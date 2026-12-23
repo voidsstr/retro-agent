@@ -60,9 +60,16 @@ How this list was made:
   exports at 3dfx's ordinals, 58 GL entry points and no C runtime, and passes the P54C audit. Quake II demo1
   runs over it under Wine, and two runs send identical Glide streams. The adversarial review's 1 MEDIUM and
   5 LOW findings are fixed. The MEDIUM one was `wglGetProcAddress("3DFX_set_global_palette")` answering NULL,
-  which stops Hexen II at video init. **Next: its gate on `.243`** (`voodoo2/plans/mglx_gate.json`: 3dfx's
-  MiniGL 1.45 against mglx, Quake II demo1). The dither work no longer holds `.243`; the gate waits for the
-  mglx runner commit (B) and the WP8 transport work.
+  which stops Hexen II at video init.
+- **mglx step C (WP8) is built, host and Wine only** (2026-12-23): our own CMDFIFO packet emitters, with x87 bodies
+  for the packed 7- and 9-word layouts, and the fork's transport (`voodoo2-g3-xport` `26b5243`: `fxV2XGetTransport`,
+  refused unless the init code left hole counting on, i.e. not under `SSTV2_CMDFIFO_NOHOLES` or `_DIRECT`). Its
+  P5-table estimate is 1.9-2.4M clocks a frame against the 0.90M planned, so the loops get timed on `.243` first.
+  **Running now (workflow `v2-mglx-m1-243`):** the transport merged onto the pixel-exact unpacked-colour Glide
+  (`voodoo2-g3-xport2`), mglx's unpacked layouts, a CPU-only timing tool (`pkttime`), then on `.243` mglx's
+  milestone-1 gate in Glide-call mode (step B) against Quake II's own MiniGL `332ee07b`, with the staged MiniGL
+  1.48 reported beside it, and a check that the transport build is inert. **Step C does not run on silicon yet:**
+  the plan wants a clean step C in the 86Box VM first, and that VM belongs to another session (below).
 - **Voodoo 2: the FIFO write rate is measured** (WP13, `voodoo2/results/20261222-100457_fiforate`).
   A word costs 7.56 clocks back to back (the PCI bus sets the rate), and 1.64 exposed when
   spread between FP work. mglx's step C therefore costs about 0.08M clocks a frame on the bus,
