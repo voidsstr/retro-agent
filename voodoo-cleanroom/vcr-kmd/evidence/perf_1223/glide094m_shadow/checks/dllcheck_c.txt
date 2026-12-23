@@ -1,0 +1,16 @@
+DLL glide3x_h5_094m_shadow_c_1cc1e525.dll
+    md5 1cc1e5253d64461841d1800268e18cfd  1196474 B  base 0x62ac0000  linked 2026-12-23 09:28:16 UTC  checksum 0x00126bb1  subsystem 4.0
+    sections: .text 0x69b30, .data 0x750, .rdata 0x131fc, .eh_frame 0x906c, .bss 0x10bcb4, .edata 0x2b1c, .idata 0xb8c, .tls 0x8, .reloc 0x48ac, .debug_aranges 0x690, .debug_info 0x2a16f, .debug_abbrev 0x53fe, .debug_line 0x1000f, .debug_str 0x362, .debug_line_str 0x30cd, .debug_loclists 0x1347b, .debug_rnglists 0xc38
+    exports 392; imports advapi32.dll 3, ddraw.dll 1, gdi32.dll 4, kernel32.dll 29, msvcrt.dll 54, user32.dll 14
+    XP SP3 imports: all present
+    instructions 110176: base 105198, cpuid 2, repbsf 8, sse1 2920, x87 2048
+    3DNow!/MMX/cpuid: cpuid 2
+    SSE2-or-later: 0 (0 outside the CPUID probe)
+    rep bsf (objdump 'tzcnt') in: ___d2b_D2A, ___strtodg, ___trailz_D2A
+    same_exports vs /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/glide3x_h5_094k_c_1a9c053b.dll (1a9c053b882edd6bbd012b5e774d1a4d):
+        exports_only_here: none
+        exports_only_in_ref: none
+        ordinals_differ: none
+        imports_only_here: none
+        imports_only_in_ref: none
+RESULT: OK

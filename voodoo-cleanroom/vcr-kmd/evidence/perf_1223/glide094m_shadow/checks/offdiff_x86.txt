@@ -1,0 +1,4 @@
+# IMAGE_BASE=0x6f180000 checks/build_off.sh <export of e3c0992> x86 off_x86.dll <nasm>  ->  md5 298bc9f9f848bf9efbf913539aa79f3d, 1175382 B
+# python3 checks/offdiff.py ../../perf_1222/glide094k/glide3x_h5_094k_x86_9b869ed6.dll off_x86.dll <clone> 83a06f2 e3c0992
+functions: 1050 vs 1050; changed 22; differing instructions 47, of which a room check's __LINE__ that moved: 47
+RESULT: OK - the switched-off build is 094k's code
