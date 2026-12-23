@@ -369,13 +369,21 @@ Unproven:
       8 off 3dfx's frame fell from median 15,313 to 127 (max 605). Quake II's `glide2x.dll` is now
       `f469ceea`; a smoke run after the swap played demo1 at 25.5 fps on our Glide.
     - The lane's bar (median 0, at most 11) is still missed. What is left is one 565 step, down in
-      red and green, on vertex-coloured models and particles only; the cause is unknown. **Next:
-      find it.** In Half-Life the candidate also departs at three lights where the old build did
-      not (f359-361, f419-421); Half-Life keeps 3dfx's Glide (decision 11).
+      red and green, on vertex-coloured models and particles only. **The cause is found**
+      (`voodoo2/results/iter1222`): our Glide 2 packs each vertex colour into one word, so R, G and
+      A lose their fraction and B is rounded, where 3dfx's Glide hands the chip the float. The x87
+      control word is not it: no Glide sets it, and 3dfx's frames do not change under any of six.
+      Fork `3184842` (branch `voodoo2-g3-iter`, not pushed) builds Glide 2 unpacked; its glide2x
+      `593e9493` equals 3dfx in every pixel of all 15 test frames and all six dither scenes.
+      **Next: measure it in Quake II and Half-Life**, pictures and speed (it sends two or three
+      more FIFO words per vertex-coloured vertex). In Half-Life the candidate also departs at three
+      lights where the old build did not (f359-361, f419-421); whether that is the same cause
+      is not known (both builds packed the colour). Half-Life keeps 3dfx's Glide (decision 11).
     - **Still to adopt, after the mglx WP8 workflow ends** (its branch `voodoo2-g3-xport` and its
-      tests read `V2_PIN`): move `V2_PIN` to `eb967c4`, rebuild `voodoo2/out/` from it (out/ still
-      holds `79b8644c`, so never deploy `out/glide2x_v2.dll` before the rebuild), and merge `eb967c4`
-      into `voodoo2-g3-xport` and `voodoo2-g3-fiforate`, or either would bring the 2x2 default back.
+      tests read `V2_PIN`): move `V2_PIN` to `eb967c4` (or to `3184842` once that is measured in
+      the games), rebuild `voodoo2/out/` from it (out/ still holds `79b8644c`, so never deploy
+      `out/glide2x_v2.dll` before the rebuild), and merge `eb967c4` into `voodoo2-g3-xport` and
+      `voodoo2-g3-fiforate`, or either would bring the 2x2 default back.
   - `-d3d` draws on the Cirrus 2D card, not the Voodoo 2. Software runs at 10.0 fps.
   - 800x600 costs nothing here either (25.51 / 19.56). If you approve it after seeing it on the
     monitor, it ships as an extra shortcut like Quake's `Q1V800.BAT`, never as a change to the

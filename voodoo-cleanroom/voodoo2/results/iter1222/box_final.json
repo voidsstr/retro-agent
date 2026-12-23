@@ -1,0 +1,56 @@
+{
+ "state": {
+  "when": "2026-12-22T20:50:57",
+  "registry": {
+   "Software\\3Dfx Interactive\\Voodoo2\\Glide": "{\"root\":\"HKLM\",\"path\":\"Software\\\\3Dfx Interactive\\\\Voodoo2\\\\Glide\",\"values\":[{\"name\":\"(Default)\",\"type\":\"REG_SZ\",\"data\":\"\"},{\"name\":\"SSTV2_RGAMMA\",\"type\":\"REG_SZ\",\"data\":\"1.30\"},{\"name\":\"SSTV2_GGAMMA\",\"type\":\"REG_SZ\",\"data\":\"1.30\"},{\"name\":\"SSTV2_BGAMMA\",\"type\":\"REG_SZ\",\"data\":\"1.30\"}],\"subkeys\":[]}",
+   "Software\\3Dfx Interactive\\Voodoo2": "{\"root\":\"HKLM\",\"path\":\"Software\\\\3Dfx Interactive\\\\Voodoo2\",\"values\":[{\"name\":\"(Default)\",\"type\":\"REG_SZ\",\"data\":\"\"}],\"subkeys\":[\"D3D\",\"Glide\",\"PropPage\"]}"
+  },
+  "voodoo2_ini": {
+   "C:\\WINDOWS": [],
+   "C:\\WINDOWS\\SYSTEM": [],
+   "C:\\WINDOWS\\COMMAND": [],
+   "C:\\": [],
+   "C:\\RETRO_AGENT": []
+  },
+  "files": {
+   "E:\\GAMES\\Quake2Win9x\\glide2x.dll": {
+    "md5": "f469ceea753904b1264f3597b2ec7bfc",
+    "size": 244750
+   },
+   "C:\\WINDOWS\\SYSTEM\\GLIDE2X.DLL": {
+    "md5": "33688d39d219b8531397665d5d57e455",
+    "size": 226304
+   },
+   "C:\\WINDOWS\\SYSTEM\\GLIDE3X.DLL": {
+    "md5": "d3adeab79052c96694c5f2a5c67e68f0",
+    "size": 256512
+   }
+  }
+ },
+ "procs": [
+  "DDHELP.EXE",
+  "EXPLORER.EXE",
+  "KERNEL32.DLL",
+  "MMTASK.TSK",
+  "MPREXE.EXE",
+  "MSGSRV32.EXE",
+  "MSTASK.EXE",
+  "RETRO_AGENT.EXE",
+  "SYSTRAY.EXE",
+  "TASKMON.EXE",
+  "WINOA386.MOD",
+  "WINOA386.MOD"
+ ],
+ "test_running": false,
+ "dialogs": [],
+ "E_root": [
+  "GAMES",
+  "SAVE",
+  "t3vvtk05"
+ ],
+ "scratch_gone": true,
+ "glide_dlls_in E:\\GAMES\\Quake2Win9x": [
+  "glide2x.dll"
+ ],
+ "when": "2026-12-22T20:51:00"
+}
