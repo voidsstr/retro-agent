@@ -1,0 +1,29 @@
+[06:12:12] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 11 timed cell(s), shots none
+[06:12:12]   the box is already held by icd0106/run_gate.sh pid 1842457 until 2026-12-23 14:02:12 (not this round's hold)
+[06:12:12] safe-reboot ...
+[06:14:28]   agent back; settling 150 s
+[06:16:59]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[06:17:59]   [1/11] cs_warm        cs16            1024x768x32  46.4 fps
+[06:18:53]   [2/11] cs_warm2       cs16            1024x768x32  57.6 fps
+[06:19:42]   [3/11] cs_warm3       cs16            1024x768x32  62.1 fps
+[06:20:36]   [4/11] cs_warm4       cs16            1024x768x32  61.5 fps
+[06:21:23]   [5/11] cs_warm5       cs16            1024x768x32  75.7 fps
+[06:22:10]   [6/11] cs_warm6       cs16            1024x768x32  83.3 fps
+[06:22:52]   [7/11] cs_warm7       cs16            1024x768x32  98.5 fps
+[06:23:33]   [8/11] cs_warm8       cs16            1024x768x32  126.0 fps
+[06:24:14]   [9/11] cs_warm9       cs16            1024x768x32  129.0 fps
+[06:24:56]   [10/11] cs_a1          cs16            1024x768x32  129.7 fps
+[06:25:37]   [11/11] cs_a2          cs16            1024x768x32  131.0 fps
+[06:25:37]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 262404 bytes
+[06:25:37] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106/round_cs_a1/all/round.json
+[06:25:37]   cs_warm        1024x768x32  46.436
+[06:25:37]   cs_warm2       1024x768x32  57.56
+[06:25:37]   cs_warm3       1024x768x32  62.081
+[06:25:37]   cs_warm4       1024x768x32  61.457
+[06:25:37]   cs_warm5       1024x768x32  75.72
+[06:25:37]   cs_warm6       1024x768x32  83.328
+[06:25:37]   cs_warm7       1024x768x32  98.516
+[06:25:37]   cs_warm8       1024x768x32  126.005
+[06:25:37]   cs_warm9       1024x768x32  129.035
+[06:25:37]   cs_a1          1024x768x32  129.696
+[06:25:37]   cs_a2          1024x768x32  130.977

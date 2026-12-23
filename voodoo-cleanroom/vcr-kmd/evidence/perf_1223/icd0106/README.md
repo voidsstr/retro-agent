@@ -1,4 +1,4 @@
-# ICD candidate 0.1.106 = 0.1.105 + 0.1.106-quality, plus a LOD-bias early exit. Gate written and dry-run, NOT armed
+# ICD candidate 0.1.106 = 0.1.105 + 0.1.106-quality, plus a LOD-bias early exit. Gate RAN 2026-12-23 06:12-08:14: NOT PASSED (Quake III 16-bit -0.25 %, TSE -0.27 %; every picture the same)
 
 Clean-room lane, 2026-12-23. Our MesaFX ICD for the Voodoo 5 6000 in `.124`.
 
@@ -9,6 +9,34 @@ Clean-room lane, 2026-12-23. Our MesaFX ICD for the Voodoo 5 6000 in `.124`.
 - **The gate is written, reviewed twice and dry-run. It is NOT armed:** there is no `READY` file and no queue line. Every review finding that was right is applied ("After the review", at the end). The gate needs master's `scripts/benchmarks/v56k_bench.py` (DOOM 3's 60 s close and its CD-key guard) and refuses any other (`checks/benchfeat.py`). To arm it: add the queue line, then `READY`. The queue line (relative to `perf_1221`) is:
 
       ../perf_1223/icd0106 ../perf_1223/icd0106/run_gate.sh
+
+## Result (2026-12-23 08:14): NOT PASSED on two speed criteria of about a quarter of a percent
+
+`g106sum.txt` holds the whole summary; `run_gate.log` the run. One clean cfg 5 boot, A (0.1.105 `a73eb2b5`) B A,
+every cell on its arm (section 1: 83 of 83 rows carry the right ICD md5).
+
+| criterion | A (0.1.105) | B (0.1.106) | B - A | verdict |
+|---|---|---|---|---|
+| Quake III 1024x768x16 | 157.2 157.3 157.3 157.3 | 157.0 156.8 156.9 156.8 | -0.25 %, all four pairs below | **FAIL**: 0.40 fps beyond A's 0.10 spread |
+| Serious Sam TSE 1024x768x32 | 49.392 49.440 | 49.308 49.259 | -0.27 %, both pairs below | **FAIL**: 0.13 fps beyond A's 0.05 spread |
+| Quake III 1024x768x32 | 122.2 122.3 122.3 122.2 | 122.4 122.3 122.3 122.4 | +0.08 % | ok |
+| Quake II 1024x768x32 | 173.1 173.4 173.3 173.4 | 173.6 173.5 173.6 173.2 | +0.10 %, B slower in 1 of 4 pairs | ok: the -0.45 % the 0.1.106-quality gate measured is gone |
+| RtCW 1024x768x16 | 96.1 100.5 97.2 100.3 | 98.1 99.5 98.5 103.2 | +1.32 % | ok (A's spread 4.4) |
+| DOOM 3 640x480x32 | 12.142 12.163 | 12.149 12.149 | -0.03 % | ok |
+| Counter-Strike 1.6 1024x768x32 | 129.7 131.0 / 99.3 100.3 | 130.7 131.7 133.5 131.8 | +14.6 % | ok, but see below |
+| frames (trishot) | Quake III x32 and x16, RtCW x16 | | 0 px B-specific in all three | SAME FRAME; the FX_LOD_BIAS=1 control sees a bias change (9,747 px) |
+| logs (I7) | at most 159 lines a process (DOOM 3), no repeated line | | | ok |
+
+**What the two failures are, and are not.**
+- Both are titles where the CPU sets the speed (Quake III at 16 bits, TSE). The fill-bound Quake III 32-bit cell and Quake II do not move.
+- The 0.1.106-quality build, against 0.1.104, read the opposite way: Quake III 16-bit **+0.27 %**, TSE **+0.30 %**, Quake II -0.45 % (`../../perf_1222/icd0106q/q106sum.txt`). This build fixed Quake II and lost about the same in the other two.
+- Shifts of this size changing sign from one build to the next fit code and data layout. A different link order or struct offset moves hot code across cache lines. They do not fit added work: 0.1.106's one new per-setup cost is a flag test.
+- That is [I], not measured. A profile of A against B in Quake III 16-bit would tell. So would a layout-pinned build (the same code, hot functions in a fixed order) that reads the same both ways.
+- The quality fixes are untouched by this: the pictures are 0 px apart where they should be, and I4 behaves as designed under a forced bias.
+
+**Counter-Strike again showed a slow second A round:** 99.3 and 100.3 fps after 0.1.106's round, against 129.7 and 131.0 before it. Available memory was 168-169 MB in that round against 174-175 before (`results.csv` mem_avail_mb). The gate's rule calls B within A's spread (A's range 31.6). The measurement step `../cswarm` (being written) is meant to find the cause.
+
+**The box after the gate:** `box_state_after.txt` and `local_glides_after.txt` read as before the gate; the hold was released by name.
 
 ## What 0.1.106 is
 

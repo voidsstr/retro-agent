@@ -1,0 +1,479 @@
+benchfeat: v56k_bench.py: md5 54c0b054 - the one the gate was dry-run with; v56k_aa_round.py: md5 b197dd02 - the one the gate was dry-run with
+benchfeat: ok - DOOM 3 closes get >= 60 s (close_allowance_s, read by close_wait_s), and its CD key is checked before the launch, after the close, after the cell
+start 06:12:08
+box state 0100: system32 glide3x d2c099dc (both arms run over it; never written here), ICD aa5b20e2 (put back at the end)
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+HOLD: 192.168.1.124 held by icd0106/run_gate.sh pid 1842457 until 2026-12-23 11:12:10
+no game that loads the ICD is running
+system ICD before: aa5b20e20f4d8e4e973c2073b158aa31
+system ICD now:    a73eb2b53d134e16d83e492016f6dbf2 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+== round_cs_a1 06:12:12: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.105_a73eb2b5.dll (a73eb2b5), 1 piece(s)
+  piece all 06:12:12: 11 cell(s), gate hold 470 min
+[06:17:59]   [1/11] cs_warm        cs16            1024x768x32  46.4 fps
+[06:18:53]   [2/11] cs_warm2       cs16            1024x768x32  57.6 fps
+[06:19:42]   [3/11] cs_warm3       cs16            1024x768x32  62.1 fps
+[06:20:36]   [4/11] cs_warm4       cs16            1024x768x32  61.5 fps
+[06:21:23]   [5/11] cs_warm5       cs16            1024x768x32  75.7 fps
+[06:22:10]   [6/11] cs_warm6       cs16            1024x768x32  83.3 fps
+[06:22:52]   [7/11] cs_warm7       cs16            1024x768x32  98.5 fps
+[06:23:33]   [8/11] cs_warm8       cs16            1024x768x32  126.0 fps
+[06:24:14]   [9/11] cs_warm9       cs16            1024x768x32  129.0 fps
+[06:24:56]   [10/11] cs_a1          cs16            1024x768x32  129.7 fps
+[06:25:37]   [11/11] cs_a2          cs16            1024x768x32  131.0 fps
+  icdlog_cs_a1.log: 11 process(es), 649 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+system ICD before: a73eb2b53d134e16d83e492016f6dbf2
+system ICD now:    8b5f1da7c7a72098219d5c37441ffd48 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+== round_cs_b 06:25:40: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106_8b5f1da7.dll (8b5f1da7) --no-reboot, 1 piece(s)
+  piece all 06:25:40: 8 cell(s), gate hold 350 min
+[06:26:21]   [1/8] cs_warm        cs16            1024x768x32  119.0 fps
+[06:27:02]   [2/8] cs_warm2       cs16            1024x768x32  131.2 fps
+[06:27:43]   [3/8] cs_warm3       cs16            1024x768x32  132.2 fps
+[06:28:24]   [4/8] cs_warm4       cs16            1024x768x32  132.1 fps
+[06:29:05]   [5/8] cs_b1          cs16            1024x768x32  130.7 fps
+[06:29:46]   [6/8] cs_b2          cs16            1024x768x32  131.7 fps
+[06:30:27]   [7/8] cs_b3          cs16            1024x768x32  133.5 fps
+[06:31:08]   [8/8] cs_b4          cs16            1024x768x32  131.8 fps
+  icdlog_cs_b.log: 8 process(es), 472 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+system ICD before: 8b5f1da7c7a72098219d5c37441ffd48
+system ICD now:    a73eb2b53d134e16d83e492016f6dbf2 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+== round_cs_a2 06:31:11: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.105_a73eb2b5.dll (a73eb2b5) --no-reboot, 1 piece(s)
+  piece all 06:31:11: 6 cell(s), gate hold 300 min
+[06:32:13]   [1/6] cs_warm        cs16            1024x768x32  70.7 fps
+[06:32:59]   [2/6] cs_warm2       cs16            1024x768x32  87.7 fps
+[06:33:47]   [3/6] cs_warm3       cs16            1024x768x32  92.0 fps
+[06:34:28]   [4/6] cs_warm4       cs16            1024x768x32  95.2 fps
+[06:35:08]   [5/6] cs_a3          cs16            1024x768x32  99.3 fps
+[06:35:50]   [6/6] cs_a4          cs16            1024x768x32  100.3 fps
+  icdlog_cs_a2.log: 6 process(es), 354 lines, 0 'lodbias:' line(s)
+  pagereads calib/after_cs calib_1: value 66911, writes 428, pages_in 352096, pages_out 6848
+  pagereads calib/after_cs calib_2: value 66935, writes 428, pages_in 352165, pages_out 6848
+  pagereads calib/after_cs calib_3: value 66935, writes 428, pages_in 352165, pages_out 6848
+== round_main_a1 06:35:53: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.105_a73eb2b5.dll (a73eb2b5) --no-reboot, 5 piece(s)
+  piece q2rt 06:35:53: 6 cell(s), gate hold 300 min
+[06:36:25]   [1/6] q2_32_warm     quake2:retrogl  1024x768x32  170.6 fps
+[06:36:54]   [2/6] q2_32_a1       quake2:retrogl  1024x768x32  173.1 fps
+[06:37:22]   [3/6] q2_32_a2       quake2:retrogl  1024x768x32  173.4 fps
+[06:38:13]   [4/6] rt16_warm      rtcw:retrogl    1024x768x16  99.0 fps
+[06:38:59]   [5/6] rt16_a1        rtcw:retrogl    1024x768x16  96.1 fps
+[06:39:46]   [6/6] rt16_a2        rtcw:retrogl    1024x768x16  100.5 fps
+  pagereads main_a1/q3_32_warm before: value 76949, writes 898, pages_in 394488, pages_out 14368
+  piece q3_32_warm 06:39:48: 1 cell(s), gate hold 300 min
+[06:40:32]   [1/1] q3_32_warm     quake3:retrogl  1024x768x32  122.3 fps
+  pagereads main_a1/q3_32_warm after: value 78931, writes 898, pages_in 405122, pages_out 14368
+  pagereads main_a1/q3_32_a1 before: value 78931, writes 898, pages_in 405122, pages_out 14368
+  piece q3_32_a1 06:40:33: 1 cell(s), gate hold 300 min
+[06:41:08]   [1/1] q3_32_a1       quake3:retrogl  1024x768x32  122.2 fps
+  pagereads main_a1/q3_32_a1 after: value 78989, writes 898, pages_in 405182, pages_out 14368
+  pagereads main_a1/q3_32_a2 before: value 78990, writes 898, pages_in 405183, pages_out 14368
+  piece q3_32_a2 06:41:09: 1 cell(s), gate hold 300 min
+[06:41:44]   [1/1] q3_32_a2       quake3:retrogl  1024x768x32  122.3 fps
+  pagereads main_a1/q3_32_a2 after: value 78998, writes 898, pages_in 405191, pages_out 14368
+  piece q316 06:41:45: 3 cell(s), gate hold 300 min
+[06:42:20]   [1/3] q3_16_warm     quake3:retrogl  1024x768x16  157.1 fps
+[06:42:55]   [2/3] q3_16_a1       quake3:retrogl  1024x768x16  157.2 fps
+[06:43:30]   [3/3] q3_16_a2       quake3:retrogl  1024x768x16  157.3 fps
+  icdlog_main_a1.log: 1 process(es), 57 lines, 0 'lodbias:' line(s)
+== round_main_b 06:43:30: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106_8b5f1da7.dll (8b5f1da7) --no-reboot, 7 piece(s)
+  piece q2rt 06:43:30: 10 cell(s), gate hold 430 min
+[06:44:01]   [1/10] q2_32_warm     quake2:retrogl  1024x768x32  170.1 fps
+[06:44:29]   [2/10] q2_32_b1       quake2:retrogl  1024x768x32  173.6 fps
+[06:44:57]   [3/10] q2_32_b2       quake2:retrogl  1024x768x32  173.5 fps
+[06:45:26]   [4/10] q2_32_b3       quake2:retrogl  1024x768x32  173.6 fps
+[06:45:54]   [5/10] q2_32_b4       quake2:retrogl  1024x768x32  173.2 fps
+[06:46:39]   [6/10] rt16_warm      rtcw:retrogl    1024x768x16  98.8 fps
+[06:47:30]   [7/10] rt16_b1        rtcw:retrogl    1024x768x16  98.1 fps
+[06:48:29]   [8/10] rt16_b2        rtcw:retrogl    1024x768x16  99.5 fps
+[06:49:17]   [9/10] rt16_b3        rtcw:retrogl    1024x768x16  98.5 fps
+[06:50:02]   [10/10] rt16_b4        rtcw:retrogl    1024x768x16  103.2 fps
+  pagereads main_b/q3_32_warm before: value 96654, writes 1512, pages_in 467469, pages_out 24192
+  piece q3_32_warm 06:50:04: 1 cell(s), gate hold 300 min
+[06:50:48]   [1/1] q3_32_warm     quake3:retrogl  1024x768x32  122.2 fps
+  pagereads main_b/q3_32_warm after: value 98771, writes 1512, pages_in 478293, pages_out 24192
+  pagereads main_b/q3_32_b1 before: value 98773, writes 1512, pages_in 478295, pages_out 24192
+  piece q3_32_b1 06:50:49: 1 cell(s), gate hold 300 min
+[06:51:24]   [1/1] q3_32_b1       quake3:retrogl  1024x768x32  122.4 fps
+  pagereads main_b/q3_32_b1 after: value 98789, writes 1512, pages_in 478311, pages_out 24192
+  pagereads main_b/q3_32_b2 before: value 98789, writes 1512, pages_in 478311, pages_out 24192
+  piece q3_32_b2 06:51:25: 1 cell(s), gate hold 300 min
+[06:52:00]   [1/1] q3_32_b2       quake3:retrogl  1024x768x32  122.3 fps
+  pagereads main_b/q3_32_b2 after: value 98812, writes 1512, pages_in 478341, pages_out 24192
+  pagereads main_b/q3_32_b3 before: value 98812, writes 1512, pages_in 478341, pages_out 24192
+  piece q3_32_b3 06:52:01: 1 cell(s), gate hold 300 min
+[06:52:36]   [1/1] q3_32_b3       quake3:retrogl  1024x768x32  122.3 fps
+  pagereads main_b/q3_32_b3 after: value 98820, writes 1512, pages_in 478349, pages_out 24192
+  pagereads main_b/q3_32_b4 before: value 98820, writes 1512, pages_in 478349, pages_out 24192
+  piece q3_32_b4 06:52:37: 1 cell(s), gate hold 300 min
+[06:53:13]   [1/1] q3_32_b4       quake3:retrogl  1024x768x32  122.4 fps
+  pagereads main_b/q3_32_b4 after: value 98865, writes 1512, pages_in 478469, pages_out 24192
+  piece q316 06:53:13: 5 cell(s), gate hold 300 min
+[06:53:48]   [1/5] q3_16_warm     quake3:retrogl  1024x768x16  156.8 fps
+[06:54:23]   [2/5] q3_16_b1       quake3:retrogl  1024x768x16  157.0 fps
+[06:54:58]   [3/5] q3_16_b2       quake3:retrogl  1024x768x16  156.8 fps
+[06:55:33]   [4/5] q3_16_b3       quake3:retrogl  1024x768x16  156.9 fps
+[06:56:07]   [5/5] q3_16_b4       quake3:retrogl  1024x768x16  156.8 fps
+  icdlog_main_b.log: 1 process(es), 57 lines, 0 'lodbias:' line(s)
+== round_main_a2 06:56:08: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.105_a73eb2b5.dll (a73eb2b5) --no-reboot, 5 piece(s)
+  piece q2rt 06:56:08: 6 cell(s), gate hold 300 min, V56K_ALLOW_ICD_DOWNGRADE=1
+[06:56:37]   [1/6] q2_32_warm     quake2:retrogl  1024x768x32  170.4 fps
+[06:57:05]   [2/6] q2_32_a3       quake2:retrogl  1024x768x32  173.3 fps
+[06:57:33]   [3/6] q2_32_a4       quake2:retrogl  1024x768x32  173.4 fps
+[06:58:18]   [4/6] rt16_warm      rtcw:retrogl    1024x768x16  99.0 fps
+[06:59:03]   [5/6] rt16_a3        rtcw:retrogl    1024x768x16  97.2 fps
+[06:59:48]   [6/6] rt16_a4        rtcw:retrogl    1024x768x16  100.3 fps
+  pagereads main_a2/q3_32_warm before: value 106918, writes 1896, pages_in 514999, pages_out 30336
+  piece q3_32_warm 06:59:50: 1 cell(s), gate hold 300 min, V56K_ALLOW_ICD_DOWNGRADE=1
+[07:00:32]   [1/1] q3_32_warm     quake3:retrogl  1024x768x32  121.9 fps
+  pagereads main_a2/q3_32_warm after: value 108804, writes 1896, pages_in 524817, pages_out 30336
+  pagereads main_a2/q3_32_a3 before: value 108804, writes 1896, pages_in 524817, pages_out 30336
+  piece q3_32_a3 07:00:33: 1 cell(s), gate hold 300 min
+[07:01:09]   [1/1] q3_32_a3       quake3:retrogl  1024x768x32  122.3 fps
+  pagereads main_a2/q3_32_a3 after: value 108855, writes 1896, pages_in 525647, pages_out 30336
+  pagereads main_a2/q3_32_a4 before: value 108855, writes 1896, pages_in 525647, pages_out 30336
+  piece q3_32_a4 07:01:10: 1 cell(s), gate hold 300 min
+[07:01:45]   [1/1] q3_32_a4       quake3:retrogl  1024x768x32  122.2 fps
+  pagereads main_a2/q3_32_a4 after: value 108916, writes 1896, pages_in 525740, pages_out 30336
+  piece q316 07:01:46: 3 cell(s), gate hold 300 min
+[07:02:20]   [1/3] q3_16_warm     quake3:retrogl  1024x768x16  157.0 fps
+[07:02:55]   [2/3] q3_16_a3       quake3:retrogl  1024x768x16  157.3 fps
+[07:03:30]   [3/3] q3_16_a4       quake3:retrogl  1024x768x16  157.3 fps
+  icdlog_main_a2.log: 1 process(es), 57 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+system ICD before: a73eb2b53d134e16d83e492016f6dbf2
+system ICD now:    a73eb2b53d134e16d83e492016f6dbf2 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: a73eb2b53d134e16d83e492016f6dbf2
+C:\Games\Quake2Complete\retrogl.dll: a73eb2b53d134e16d83e492016f6dbf2
+== round_tse_a1 07:03:33: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.105_a73eb2b5.dll (a73eb2b5) --no-reboot, 1 piece(s)
+  piece all 07:03:33: 2 cell(s), gate hold 300 min
+[07:07:14]   [1/2] tse_warm       serioussam2:opengl-speed 1024x768x32  49.5 fps
+[07:10:49]   [2/2] tse_a1         serioussam2:opengl-speed 1024x768x32  49.4 fps
+  icdlog_tse_a1.log: 2 process(es), 118 lines, 0 'lodbias:' line(s)
+== round_d3_a1 07:10:50: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.105_a73eb2b5.dll (a73eb2b5) --no-reboot, 2 piece(s)
+  pagereads d3_a1/d3_warm before: value 119267, writes 1980, pages_in 574209, pages_out 31680
+  piece d3_warm 07:10:51: 1 cell(s), gate hold 300 min
+[07:15:39]   [1/1] d3_warm        doom3:retrogl   640x480x32  12.1 fps
+  pagereads d3_a1/d3_warm after: value 130497, writes 2676, pages_in 621392, pages_out 42816
+  pagereads d3_a1/d3_a1 before: value 130505, writes 2676, pages_in 621414, pages_out 42816
+  piece d3_a1 07:15:41: 1 cell(s), gate hold 300 min
+[07:20:49]   [1/1] d3_a1          doom3:retrogl   640x480x32  12.1 fps
+  pagereads d3_a1/d3_a1 after: value 143653, writes 3078, pages_in 668486, pages_out 49248
+  icdlog_d3_a1.log: 1 process(es), 159 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+system ICD before: a73eb2b53d134e16d83e492016f6dbf2
+system ICD now:    8b5f1da7c7a72098219d5c37441ffd48 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: a73eb2b53d134e16d83e492016f6dbf2
+C:\Games\Quake2Complete\retrogl.dll: a73eb2b53d134e16d83e492016f6dbf2
+== round_tse_b 07:20:57: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106_8b5f1da7.dll (8b5f1da7) --no-reboot, 1 piece(s)
+  piece all 07:20:58: 3 cell(s), gate hold 300 min
+[07:24:46]   [1/3] tse_warm       serioussam2:opengl-speed 1024x768x32  49.4 fps
+[07:28:24]   [2/3] tse_b1         serioussam2:opengl-speed 1024x768x32  49.3 fps
+[07:31:58]   [3/3] tse_b2         serioussam2:opengl-speed 1024x768x32  49.3 fps
+  icdlog_tse_b.log: 3 process(es), 171 lines, 0 'lodbias:' line(s)
+== round_d3_b 07:31:59: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106_8b5f1da7.dll (8b5f1da7) --no-reboot, 3 piece(s)
+  pagereads d3_b/d3_warm before: value 160523, writes 3198, pages_in 742996, pages_out 51168
+  piece d3_warm 07:32:00: 1 cell(s), gate hold 300 min
+[07:36:50]   [1/1] d3_warm        doom3:retrogl   640x480x32  12.2 fps
+  pagereads d3_b/d3_warm after: value 171428, writes 3438, pages_in 789178, pages_out 55008
+  pagereads d3_b/d3_b1 before: value 171449, writes 3438, pages_in 789241, pages_out 55008
+  piece d3_b1 07:36:57: 1 cell(s), gate hold 300 min
+[07:41:38]   [1/1] d3_b1          doom3:retrogl   640x480x32  12.2 fps
+  pagereads d3_b/d3_b1 after: value 184123, writes 3714, pages_in 836356, pages_out 59424
+  pagereads d3_b/d3_b2 before: value 184154, writes 3714, pages_in 836414, pages_out 59424
+  piece d3_b2 07:41:45: 1 cell(s), gate hold 300 min
+[07:46:28]   [1/1] d3_b2          doom3:retrogl   640x480x32  12.1 fps
+  pagereads d3_b/d3_b2 after: value 195004, writes 4002, pages_in 881256, pages_out 64032
+  icdlog_d3_b.log: 1 process(es), 159 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+system ICD before: 8b5f1da7c7a72098219d5c37441ffd48
+system ICD now:    a73eb2b53d134e16d83e492016f6dbf2 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: a73eb2b53d134e16d83e492016f6dbf2
+C:\Games\Quake2Complete\retrogl.dll: a73eb2b53d134e16d83e492016f6dbf2
+== round_tse_a2 07:46:38: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.105_a73eb2b5.dll (a73eb2b5) --no-reboot, 1 piece(s)
+  piece all 07:46:38: 2 cell(s), gate hold 300 min
+[07:50:21]   [1/2] tse_warm       serioussam2:opengl-speed 1024x768x32  49.5 fps
+[07:54:01]   [2/2] tse_a2         serioussam2:opengl-speed 1024x768x32  49.4 fps
+  icdlog_tse_a2.log: 2 process(es), 118 lines, 0 'lodbias:' line(s)
+== round_d3_a2 07:54:02: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.105_a73eb2b5.dll (a73eb2b5) --no-reboot, 2 piece(s)
+  pagereads d3_a2/d3_warm before: value 206469, writes 4044, pages_in 931092, pages_out 64704
+  piece d3_warm 07:54:04: 1 cell(s), gate hold 300 min
+[07:58:45]   [1/1] d3_warm        doom3:retrogl   640x480x32  12.2 fps
+  pagereads d3_a2/d3_warm after: value 218925, writes 4325, pages_in 978757, pages_out 69200
+  pagereads d3_a2/d3_a2 before: value 218951, writes 4325, pages_in 978804, pages_out 69200
+  piece d3_a2 07:58:49: 1 cell(s), gate hold 300 min
+[08:03:16]   [1/1] d3_a2          doom3:retrogl   640x480x32  12.2 fps
+  pagereads d3_a2/d3_a2 after: value 228352, writes 4565, pages_in 1020859, pages_out 73040
+  icdlog_d3_a2.log: 1 process(es), 159 lines, 0 'lodbias:' line(s)
+  pagereads calib/after_d3 calib_1: value 228409, writes 4565, pages_in 1020969, pages_out 73040
+  pagereads calib/after_d3 calib_2: value 228501, writes 4565, pages_in 1021195, pages_out 73040
+  pagereads calib/after_d3 calib_3: value 228513, writes 4565, pages_in 1021214, pages_out 73040
+== shot q3a32 08:03:23: arm A quake3 32bpp 
+still: False still_rows: False 13 9ccedb7949e4b26d71b56459c212f106 6e98b644b58516953533992b2b79fece
+  icdlog_shot_q3a32.log: 1 process(es), 58 lines, 0 'lodbias:' line(s)
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot q3b32 08:04:19: arm B quake3 32bpp 
+still: False still_rows: False 19 a1b57c743e59fe07f3b4d9a39e10b5b1 c43e920e7d3caff3fdd57e386cba172d
+  icdlog_shot_q3b32.log: 1 process(es), 58 lines, 0 'lodbias:' line(s)
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot q3a32r 08:05:15: arm A quake3 32bpp  (V56K_ALLOW_ICD_DOWNGRADE=1)
+still: False still_rows: False 26 ab8eebab0bfcdd65c238610d0c56cef2 8c6668044ae95021e48ff00deebc2ef1
+  icdlog_shot_q3a32r.log: 1 process(es), 58 lines, 0 'lodbias:' line(s)
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot q3a16 08:06:10: arm A quake3 16bpp 
+still: False still_rows: False 23 31bfac15062a94e8af6ba7de20973406 56337005b3fe470072809e5a3d46492c
+  icdlog_shot_q3a16.log: 1 process(es), 58 lines, 0 'lodbias:' line(s)
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot q3b16 08:07:04: arm B quake3 16bpp 
+still: False still_rows: False 15 a39c187423122829f35ff1d480efc079 e6ae162f282b773069362fc7bf327129
+  icdlog_shot_q3b16.log: 1 process(es), 58 lines, 0 'lodbias:' line(s)
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot q3a16r 08:07:58: arm A quake3 16bpp  (V56K_ALLOW_ICD_DOWNGRADE=1)
+still: False still_rows: False 11 79db137ab213c9048b24b5f794818bdf 196944ea42af6ad44a9de1dc0dc81273
+  icdlog_shot_q3a16r.log: 1 process(es), 58 lines, 0 'lodbias:' line(s)
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot rta16 08:08:52: arm A rtcw 16bpp --texmode GL_LINEAR_MIPMAP_NEAREST
+still: False still_rows: True 14 f22e9c861acd3766b251be9ad06d4275 73a083865236facfc01fcaa322ea7402
+  icdlog_shot_rta16.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot rtb16 08:10:06: arm B rtcw 16bpp --texmode GL_LINEAR_MIPMAP_NEAREST
+still: False still_rows: True 13 0e39f58d597b4ed75bd915490c322107 f5620c34b0c0d3945ebbf4fe323a8ab5
+  icdlog_shot_rtb16.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot rta16r 08:11:25: arm A rtcw 16bpp --texmode GL_LINEAR_MIPMAP_NEAREST (V56K_ALLOW_ICD_DOWNGRADE=1)
+still: False still_rows: True 14 103e5712aa6603c6b3b42a067c664008 9cb09e9f648da4fafaebc92f26b1c968
+  icdlog_shot_rta16r.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot q3a32L 08:12:41: arm A quake3 32bpp --env FX_LOD_BIAS=1
+still: False still_rows: False 20 0b611a0f67939c40da5a8442fd11d8d8 2abb850dc4ea093007ae8f469df932b8
+  icdlog_shot_q3a32L.log: 1 process(es), 58 lines, 0 'lodbias:' line(s)
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot q3b32L 08:13:37: arm B quake3 32bpp --env FX_LOD_BIAS=1
+still: False still_rows: False 22 b180aef8e626a4c64f48c776797881ed 731a59de2e8aa9c0d252308a873894a8
+  icdlog_shot_q3b32L.log: 1 process(es), 58 lines, 0 'lodbias:' line(s)
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+q3a32 vs q3b32: 0 pixel(s) differ in 0 of 736 rows compared (1024x768; 13 and 19 rows left out as flip races)
+q3a32 vs q3a32r: 0 pixel(s) differ in 0 of 730 rows compared (1024x768; 13 and 26 rows left out as flip races)
+q3a16 vs q3b16: 0 pixel(s) differ in 0 of 736 rows compared (1024x768; 23 and 15 rows left out as flip races)
+q3a16 vs q3a16r: 178 pixel(s) differ in 2 of 736 rows compared (1024x768; 23 and 11 rows left out as flip races); first rows 0, 1
+rta16 vs rtb16: 0 pixel(s) differ in 0 of 742 rows compared (1024x768; 14 and 13 rows left out as flip races)
+rta16 vs rta16r: 0 pixel(s) differ in 0 of 744 rows compared (1024x768; 14 and 14 rows left out as flip races)
+q3a32 vs q3a32L: 10062 pixel(s) differ in 564 of 736 rows compared (1024x768; 13 and 20 rows left out as flip races); first rows 139, 140, 141, 142, 143, 144, 145, 146
+q3a32L vs q3b32L: 166382 pixel(s) differ in 522 of 729 rows compared (1024x768; 20 and 21 rows left out as flip races); first rows 2, 3, 5, 6, 7, 8, 10, 11
+no game that loads the ICD is running
+system ICD before: a73eb2b53d134e16d83e492016f6dbf2
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 8b5f1da7c7a72098219d5c37441ffd48 -> aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake2Complete\retrogl.dll: a73eb2b53d134e16d83e492016f6dbf2 -> aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+!!! g106sum: a required result is missing or wrong
+ICD 0.1.106 gate: voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106
+  A = 0.1.105 a73eb2b5, B = 0.1.106 8b5f1da7
+== 1. CELLS: the ICD each cell loaded (results.csv icd_md5), round by round
+  round_cs_a1    arm A (a73eb2b5): 11 cells, 11 with a row, 11 right
+  round_cs_b     arm B (8b5f1da7): 8 cells, 8 with a row, 8 right
+  round_cs_a2    arm A (a73eb2b5): 6 cells, 6 with a row, 6 right
+  round_main_a1  arm A (a73eb2b5): 12 cells, 12 with a row, 12 right
+  round_main_b   arm B (8b5f1da7): 20 cells, 20 with a row, 20 right
+  round_main_a2  arm A (a73eb2b5): 12 cells, 12 with a row, 12 right
+  round_tse_a1   arm A (a73eb2b5): 2 cells, 2 with a row, 2 right
+  round_d3_a1    arm A (a73eb2b5): 2 cells, 2 with a row, 2 right
+  round_tse_b    arm B (8b5f1da7): 3 cells, 3 with a row, 3 right
+  round_d3_b     arm B (8b5f1da7): 3 cells, 3 with a row, 3 right
+  round_tse_a2   arm A (a73eb2b5): 2 cells, 2 with a row, 2 right
+  round_d3_a2    arm A (a73eb2b5): 2 cells, 2 with a row, 2 right
+
+== 2. SPEED: B against A (A's runs before and after B's); judged
+  rule: B fails when mean(A) - mean(B) > max(A's range, the title's resolution); Quake II also when B is slower in every pair a1-b1 ... and their mean <= -0.25 %; Counter-Strike gets no verdict when a round's first timed run is more than 3 % below its fastest
+  cs cs_a1: 46.4 57.6 62.1 61.5 75.7 83.3 98.5 126.0 129.0 129.7 131.0  -> first timed cs_a1 129.7 against the round's fastest 131.0 (cs_a2): warm
+  cs cs_b: 119.0 131.2 132.2 132.1 130.7 131.7 133.5 131.8  -> first timed cs_b1 130.7 against the round's fastest 133.5 (cs_b3): warm
+  cs cs_a2: 70.7 87.7 92.0 95.2 99.3 100.3  -> first timed cs_a3 99.3 against the round's fastest 100.3 (cs_a4): warm
+  cs     A mean  115.071 (range 31.639, resolution 0.001, spread used 31.639)  B mean  131.906  B-A +14.63 %  -> within A's spread  [fps: avg_fps]
+         A's mean time - B's: +0.3 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +0.81 +0.51 +34.35 +31.41 %, mean +16.77 %
+         A a1=129.696 a2=130.977 a3=99.338 a4=100.272   B b1=130.744 b2=131.651 b3=133.463 b4=131.768
+  d3     A mean   12.153 (range 0.021, resolution 0.013, spread used 0.021)  B mean   12.149  B-A -0.03 %  -> within A's spread  [fps: frames/seconds]
+         A's mean time - B's: -2.2 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +0.06 -0.11 %, mean -0.03 %
+         A a1=12.142 a2=12.163   B b1=12.149 b2=12.149
+  q2_32  A mean  173.300 (range 0.300, resolution 0.100, spread used 0.300)  B mean  173.475  B-A +0.10 %  -> within A's spread  [fps: avg_fps]
+         A's mean time - B's: +2.0 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +0.29 +0.06 +0.17 -0.12 %, mean +0.10 %
+         Quake II rule: B slower in 1 of 4 pairs, mean +0.10 % (fails: every pair and <= -0.25 %) -> ok
+         A a1=173.100 a2=173.400 a3=173.300 a4=173.400   B b1=173.600 b2=173.500 b3=173.600 b4=173.200
+  q3_16  A mean  157.275 (range 0.100, resolution 0.100, spread used 0.100)  B mean  156.875  B-A -0.25 %  -> B SLOWER than A by 0.400 fps, beyond A's own spread  [fps: avg_fps]
+         A's mean time - B's: -2.0 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : -0.13 -0.32 -0.25 -0.32 %, mean -0.25 %
+         A a1=157.200 a2=157.300 a3=157.300 a4=157.300   B b1=157.000 b2=156.800 b3=156.900 b4=156.800
+  q3_32  A mean  122.250 (range 0.100, resolution 0.100, spread used 0.100)  B mean  122.350  B-A +0.08 %  -> within A's spread  [fps: avg_fps]
+         A's mean time - B's: -0.9 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +0.16 +0.00 +0.00 +0.16 %, mean +0.08 %
+         A a1=122.200 a2=122.300 a3=122.300 a4=122.200   B b1=122.400 b2=122.300 b3=122.300 b4=122.400
+  rt16   A mean   98.525 (range 4.400, resolution 0.100, spread used 4.400)  B mean   99.825  B-A +1.32 %  -> within A's spread  [fps: avg_fps]
+         A's mean time - B's: +0.6 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +2.08 -1.00 +1.34 +2.89 %, mean +1.33 %
+         A a1=96.100 a2=100.500 a3=97.200 a4=100.300   B b1=98.100 b2=99.500 b3=98.500 b4=103.200
+  tse    A mean   49.416 (range 0.048, resolution 0.036, spread used 0.048)  B mean   49.284  B-A -0.27 %  -> B SLOWER than A by 0.132 fps, beyond A's own spread  [fps: the note's frames in s]
+         A's mean time - B's: +2.2 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : -0.17 -0.37 %, mean -0.27 %
+         A a1=49.392 a2=49.440   B b1=49.308 b2=49.259
+
+== 3. C:\retrogl.log (I7: lines per process; I4: 'lodbias:' lines); judged
+  cs_a1          A #1 hl.exe             59 lines   8499 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #2 hl.exe             59 lines   8496 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #3 hl.exe             59 lines   8499 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #4 hl.exe             59 lines   8499 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #5 hl.exe             59 lines   8496 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #6 hl.exe             59 lines   8496 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #7 hl.exe             59 lines   8499 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #8 hl.exe             59 lines   8496 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #9 hl.exe             59 lines   8499 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #10 hl.exe             59 lines   8499 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #11 hl.exe             59 lines   8496 B, 0.056 lines a frame over 1045 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_b           B #1 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_b           B #2 hl.exe             59 lines   8499 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_b           B #3 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_b           B #4 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_b           B #5 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_b           B #6 hl.exe             59 lines   8500 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_b           B #7 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_b           B #8 hl.exe             59 lines   8500 B, 0.056 lines a frame over 1045 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a2          A #1 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a2          A #2 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a2          A #3 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a2          A #4 hl.exe             59 lines   8500 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a2          A #5 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a2          A #6 hl.exe             59 lines   8503 B, 0.056 lines a frame over 1045 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  main_a1        A #1 quake3.exe         57 lines   8480 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  main_b         B #1 quake3.exe         57 lines   8481 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  main_a2        A #1 quake3.exe         57 lines   8484 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  tse_a1         A #1 SeriousSam.exe     59 lines   8625 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  tse_a1         A #2 SeriousSam.exe     59 lines   8622 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  d3_a1          A #1 DOOM3.exe         159 lines  30850 B, 0.074 lines a frame over 2148 frames; most repeated x3: wglCreateContext(hdc=#) enter [curPFD=#]
+  tse_b          B #1 SeriousSam.exe     59 lines   8622 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  tse_b          B #2 SeriousSam.exe     59 lines   8623 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  tse_b          B #3 SeriousSam.exe     53 lines   8368 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  d3_b           B #1 DOOM3.exe         159 lines  30850 B, 0.074 lines a frame over 2148 frames; most repeated x3: wglCreateContext(hdc=#) enter [curPFD=#]
+  tse_a2         A #1 SeriousSam.exe     59 lines   8625 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  tse_a2         A #2 SeriousSam.exe     59 lines   8625 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  d3_a2          A #1 DOOM3.exe         159 lines  30849 B, 0.074 lines a frame over 2148 frames; most repeated x3: wglCreateContext(hdc=#) enter [curPFD=#]
+  shot_q3a32     A #1 quake3.exe         58 lines   8685 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3b32     B #1 quake3.exe         58 lines   8681 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3a32r    A #1 quake3.exe         58 lines   8682 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3a16     A #1 quake3.exe         58 lines   8745 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3b16     B #1 quake3.exe         58 lines   8745 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3a16r    A #1 quake3.exe         58 lines   8745 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_rta16     A #1 WolfMP.exe         60 lines   8855 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  shot_rtb16     B #1 WolfMP.exe         60 lines   8852 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  shot_rta16r    A #1 WolfMP.exe         60 lines   8852 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  shot_q3a32L    A #1 quake3.exe         58 lines   8709 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3b32L    B #1 quake3.exe         58 lines   8709 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+
+== 4. FRAMES: one frozen frame per label (trishot.py), over rows stable in every label; judged
+  (q3a32: trishot's own check says the frame MOVED between its two captures)
+  (q3b32: trishot's own check says the frame MOVED between its two captures)
+  (q3a32r: trishot's own check says the frame MOVED between its two captures)
+  Quake III 1024x768x32: q3a32/q3b32/q3a32r, 715 of 768 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise, bound 1000); B-specific 0 px -> SAME FRAME
+  (q3a16: trishot's own check says the frame MOVED between its two captures)
+  (q3b16: trishot's own check says the frame MOVED between its two captures)
+  (q3a16r: trishot's own check says the frame MOVED between its two captures)
+  Quake III 1024x768x16: q3a16/q3b16/q3a16r, 729 of 768 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise, bound 1000); B-specific 0 px -> SAME FRAME
+  RtCW 1024x768x16: rta16/rtb16/rta16r, 732 of 768 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise, bound 1000); B-specific 0 px -> SAME FRAME
+  (q3a32L: trishot's own check says the frame MOVED between its two captures)
+  CONTROL (FX_LOD_BIAS=1 as B): q3a32/q3a32L/q3a32r, 716 of 768 rows stable in all three; B vs A1 9747 px, B vs A2 9747 px, A1 vs A2 0 px (repeat noise, bound 1000); B-specific 9747 px -> the comparison sees a LOD-bias change
+  (q3b32L: trishot's own check says the frame MOVED between its two captures)
+  I4 q3a32L vs q3b32L (both FX_LOD_BIAS=1; 0.1.105's two-TMU passes kept whatever bias the TMU last had, 0.1.106 gives both TMUs the forced bias): 166079 px differ over 728 rows (reported only)
+
+== 5. PAGING: XP's memory counters around each DOOM 3 and Quake III 32-bit cell (reported only)
+  page reads = every hard-fault read (page file, file cache, mapped files and images, WMI's own start); page writes / pages out = changed pages written out to free memory (page file or a changed mapped file): the pressure signal
+  calib/after_cs         page reads  calibration: a read that starts WMI (after the quiesce's kill) +24, a read with WMI running +0
+  calib/after_cs         page writes calibration: a read that starts WMI (after the quiesce's kill) +0, a read with WMI running +0
+  calib/after_cs         pages out   calibration: a read that starts WMI (after the quiesce's kill) +0, a read with WMI running +0
+  main_a1/q3_32_warm     page reads +1982, page writes +0, pages out +0  fps 122.3
+  main_a1/q3_32_a1       page reads +58, page writes +0, pages out +0  fps 122.2
+  main_a1/q3_32_a2       page reads +8, page writes +0, pages out +0  fps 122.3
+  main_b/q3_32_warm      page reads +2117, page writes +0, pages out +0  fps 122.2
+  main_b/q3_32_b1        page reads +16, page writes +0, pages out +0  fps 122.4
+  main_b/q3_32_b2        page reads +23, page writes +0, pages out +0  fps 122.3
+  main_b/q3_32_b3        page reads +8, page writes +0, pages out +0  fps 122.3
+  main_b/q3_32_b4        page reads +45, page writes +0, pages out +0  fps 122.4
+  main_a2/q3_32_warm     page reads +1886, page writes +0, pages out +0  fps 121.9
+  main_a2/q3_32_a3       page reads +51, page writes +0, pages out +0  fps 122.3
+  main_a2/q3_32_a4       page reads +61, page writes +0, pages out +0  fps 122.2
+  d3_a1/d3_warm          page reads +11230, page writes +696, pages out +11136  fps 12.1
+  d3_a1/d3_a1            page reads +13148, page writes +402, pages out +6432  fps 12.1
+  d3_b/d3_warm           page reads +10905, page writes +240, pages out +3840  fps 12.2
+  d3_b/d3_b1             page reads +12674, page writes +276, pages out +4416  fps 12.2
+  d3_b/d3_b2             page reads +10850, page writes +288, pages out +4608  fps 12.1
+  d3_a2/d3_warm          page reads +12456, page writes +281, pages out +4496  fps 12.2
+  d3_a2/d3_a2            page reads +9401, page writes +240, pages out +3840  fps 12.2
+  calib/after_d3         page reads  calibration: a read that starts WMI (after the quiesce's kill) +92, a read with WMI running +12
+  calib/after_d3         page writes calibration: a read that starts WMI (after the quiesce's kill) +0, a read with WMI running +0
+  calib/after_d3         pages out   calibration: a read that starts WMI (after the quiesce's kill) +0, a read with WMI running +0
+  d3     run : page reads per cell median 11762 (min 9401, max 13148, 4 cell(s)); page writes per cell median 282 (min 240, max 402, 4 cell(s)); pages out per cell median 4512 (min 3840, max 6432, 4 cell(s))
+  d3     warm: page reads per cell median 11230 (min 10905, max 12456, 3 cell(s)); page writes per cell median 281 (min 240, max 696, 3 cell(s)); pages out per cell median 4496 (min 3840, max 11136, 3 cell(s))
+  q3_32  run : page reads per cell median 34 (min 8, max 61, 8 cell(s)); page writes per cell median 0 (min 0, max 0, 8 cell(s)); pages out per cell median 0 (min 0, max 0, 8 cell(s))
+  q3_32  warm: page reads per cell median 1982 (min 1886, max 2117, 3 cell(s)); page writes per cell median 0 (min 0, max 0, 3 cell(s)); pages out per cell median 0 (min 0, max 0, 3 cell(s))
+
+== 6. CLOSES of DOOM 3 and TSE, from the kernel ring each piece saved (reported only)
+  (master's v56k bench records no close duration; FINDINGS 2026-12-22 23:40 read them from the ring. The ring does not say whether a close was forced: the row's note does. A time is a close time only on a row with no FORCE note)
+  tse_a1/tse_warm: pid 1908: board back 12:07:13 UTC (SLI/AA off: Glide asked), desktop mode +0.07 s, Glide's views released +0.46 s (the kill, not a close) - bench: FORCE-killed after WM_CLOSE (row note)
+  tse_a1/tse_a1: pid 984: board back 12:10:50 UTC (SLI/AA off: Glide asked), desktop mode +0.06 s, Glide's views released +0.40 s - bench: gone within the bench's close allowance
+  d3_a1/d3_warm: pid 372: board back 12:15:17 UTC (SLI/AA off: display reset), desktop mode +0.20 s, Glide's views released +18.94 s - bench: gone within the bench's close allowance
+  d3_a1/d3_a1: pid 1968: board back 12:20:21 UTC (SLI/AA off: display reset), desktop mode +3.66 s, Glide's views released +19.93 s - bench: gone within the bench's close allowance
+  tse_b/tse_warm: pid 268: board back 12:24:46 UTC (SLI/AA off: Glide asked), desktop mode +0.07 s, Glide's views released +0.46 s (the kill, not a close) - bench: FORCE-killed after WM_CLOSE (row note)
+  tse_b/tse_b1: pid 1684: board back 12:28:24 UTC (SLI/AA off: Glide asked), desktop mode +0.07 s, Glide's views released +0.46 s - bench: gone within the bench's close allowance
+  tse_b/tse_b2: pid 1804: board back 12:32:00 UTC (SLI/AA off: Glide asked), desktop mode +0.07 s, no 'released views' line in the window (the kill, not a close) - bench: FORCE-killed after WM_CLOSE (row note)
+  d3_b/d3_warm: pid 1852: board back 12:36:37 UTC (SLI/AA off: display reset), desktop mode +1.34 s, Glide's views released +11.38 s - bench: gone within the bench's close allowance
+  d3_b/d3_b1: pid 428: board back 12:41:31 UTC (SLI/AA off: display reset), desktop mode +0.28 s, Glide's views released +5.93 s - bench: gone within the bench's close allowance
+  d3_b/d3_b2: pid 1756: board back 12:46:19 UTC (SLI/AA off: display reset), desktop mode +0.24 s, Glide's views released +6.36 s - bench: gone within the bench's close allowance
+  tse_a2/tse_warm: pid 1608: board back 12:50:21 UTC (SLI/AA off: Glide asked), desktop mode +0.07 s, Glide's views released +0.31 s (the kill, not a close) - bench: FORCE-killed after WM_CLOSE (row note)
+  tse_a2/tse_a2: pid 1756: board back 12:54:01 UTC (SLI/AA off: Glide asked), desktop mode +0.71 s, Glide's views released +1.49 s (the kill, not a close) - bench: FORCE-killed after WM_CLOSE (row note)
+  d3_a2/d3_warm: pid 2044: board back 12:58:33 UTC (SLI/AA off: display reset), desktop mode +0.19 s, Glide's views released +5.84 s - bench: gone within the bench's close allowance
+  d3_a2/d3_a2: pid 1088: board back 13:03:12 UTC (SLI/AA off: display reset), desktop mode +0.10 s, Glide's views released +4.18 s - bench: gone within the bench's close allowance
+
+== 7. DOOM 3's CD key (base\doomkey), as the bench's guard reports it (never the key)
+  d3_a1/d3_warm: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_a1/d3_a1: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_b/d3_warm: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_b/d3_b1: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_b/d3_b2: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_a2/d3_warm: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_a2/d3_a2: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+
+PROBLEMS:
+  !!! speed q3_16: B's mean 156.875 is 0.400 fps below A's 157.275, beyond A's own spread 0.100 fps
+  !!! speed tse: B's mean 49.284 is 0.132 fps below A's 49.416, beyond A's own spread 0.048 fps
+done 08:14:40 (exit 1)
+RELEASE: the hold icd0106/run_gate.sh pid 1842457 wrote on 192.168.1.124 is removed

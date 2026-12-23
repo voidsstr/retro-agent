@@ -1,0 +1,177 @@
+ICD 0.1.106 gate: voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106
+  A = 0.1.105 a73eb2b5, B = 0.1.106 8b5f1da7
+== 1. CELLS: the ICD each cell loaded (results.csv icd_md5), round by round
+  round_cs_a1    arm A (a73eb2b5): 11 cells, 11 with a row, 11 right
+  round_cs_b     arm B (8b5f1da7): 8 cells, 8 with a row, 8 right
+  round_cs_a2    arm A (a73eb2b5): 6 cells, 6 with a row, 6 right
+  round_main_a1  arm A (a73eb2b5): 12 cells, 12 with a row, 12 right
+  round_main_b   arm B (8b5f1da7): 20 cells, 20 with a row, 20 right
+  round_main_a2  arm A (a73eb2b5): 12 cells, 12 with a row, 12 right
+  round_tse_a1   arm A (a73eb2b5): 2 cells, 2 with a row, 2 right
+  round_d3_a1    arm A (a73eb2b5): 2 cells, 2 with a row, 2 right
+  round_tse_b    arm B (8b5f1da7): 3 cells, 3 with a row, 3 right
+  round_d3_b     arm B (8b5f1da7): 3 cells, 3 with a row, 3 right
+  round_tse_a2   arm A (a73eb2b5): 2 cells, 2 with a row, 2 right
+  round_d3_a2    arm A (a73eb2b5): 2 cells, 2 with a row, 2 right
+
+== 2. SPEED: B against A (A's runs before and after B's); judged
+  rule: B fails when mean(A) - mean(B) > max(A's range, the title's resolution); Quake II also when B is slower in every pair a1-b1 ... and their mean <= -0.25 %; Counter-Strike gets no verdict when a round's first timed run is more than 3 % below its fastest
+  cs cs_a1: 46.4 57.6 62.1 61.5 75.7 83.3 98.5 126.0 129.0 129.7 131.0  -> first timed cs_a1 129.7 against the round's fastest 131.0 (cs_a2): warm
+  cs cs_b: 119.0 131.2 132.2 132.1 130.7 131.7 133.5 131.8  -> first timed cs_b1 130.7 against the round's fastest 133.5 (cs_b3): warm
+  cs cs_a2: 70.7 87.7 92.0 95.2 99.3 100.3  -> first timed cs_a3 99.3 against the round's fastest 100.3 (cs_a4): warm
+  cs     A mean  115.071 (range 31.639, resolution 0.001, spread used 31.639)  B mean  131.906  B-A +14.63 %  -> within A's spread  [fps: avg_fps]
+         A's mean time - B's: +0.3 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +0.81 +0.51 +34.35 +31.41 %, mean +16.77 %
+         A a1=129.696 a2=130.977 a3=99.338 a4=100.272   B b1=130.744 b2=131.651 b3=133.463 b4=131.768
+  d3     A mean   12.153 (range 0.021, resolution 0.013, spread used 0.021)  B mean   12.149  B-A -0.03 %  -> within A's spread  [fps: frames/seconds]
+         A's mean time - B's: -2.2 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +0.06 -0.11 %, mean -0.03 %
+         A a1=12.142 a2=12.163   B b1=12.149 b2=12.149
+  q2_32  A mean  173.300 (range 0.300, resolution 0.100, spread used 0.300)  B mean  173.475  B-A +0.10 %  -> within A's spread  [fps: avg_fps]
+         A's mean time - B's: +2.0 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +0.29 +0.06 +0.17 -0.12 %, mean +0.10 %
+         Quake II rule: B slower in 1 of 4 pairs, mean +0.10 % (fails: every pair and <= -0.25 %) -> ok
+         A a1=173.100 a2=173.400 a3=173.300 a4=173.400   B b1=173.600 b2=173.500 b3=173.600 b4=173.200
+  q3_16  A mean  157.275 (range 0.100, resolution 0.100, spread used 0.100)  B mean  156.875  B-A -0.25 %  -> B SLOWER than A by 0.400 fps, beyond A's own spread  [fps: avg_fps]
+         A's mean time - B's: -2.0 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : -0.13 -0.32 -0.25 -0.32 %, mean -0.25 %
+         A a1=157.200 a2=157.300 a3=157.300 a4=157.300   B b1=157.000 b2=156.800 b3=156.900 b4=156.800
+  q3_32  A mean  122.250 (range 0.100, resolution 0.100, spread used 0.100)  B mean  122.350  B-A +0.08 %  -> within A's spread  [fps: avg_fps]
+         A's mean time - B's: -0.9 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +0.16 +0.00 +0.00 +0.16 %, mean +0.08 %
+         A a1=122.200 a2=122.300 a3=122.300 a4=122.200   B b1=122.400 b2=122.300 b3=122.300 b4=122.400
+  rt16   A mean   98.525 (range 4.400, resolution 0.100, spread used 4.400)  B mean   99.825  B-A +1.32 %  -> within A's spread  [fps: avg_fps]
+         A's mean time - B's: +0.6 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +2.08 -1.00 +1.34 +2.89 %, mean +1.33 %
+         A a1=96.100 a2=100.500 a3=97.200 a4=100.300   B b1=98.100 b2=99.500 b3=98.500 b4=103.200
+  tse    A mean   49.416 (range 0.048, resolution 0.036, spread used 0.048)  B mean   49.284  B-A -0.27 %  -> B SLOWER than A by 0.132 fps, beyond A's own spread  [fps: the note's frames in s]
+         A's mean time - B's: +2.2 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : -0.17 -0.37 %, mean -0.27 %
+         A a1=49.392 a2=49.440   B b1=49.308 b2=49.259
+
+== 3. C:\retrogl.log (I7: lines per process; I4: 'lodbias:' lines); judged
+  cs_a1          A #1 hl.exe             59 lines   8499 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #2 hl.exe             59 lines   8496 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #3 hl.exe             59 lines   8499 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #4 hl.exe             59 lines   8499 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #5 hl.exe             59 lines   8496 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #6 hl.exe             59 lines   8496 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #7 hl.exe             59 lines   8499 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #8 hl.exe             59 lines   8496 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #9 hl.exe             59 lines   8499 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #10 hl.exe             59 lines   8499 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a1          A #11 hl.exe             59 lines   8496 B, 0.056 lines a frame over 1045 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_b           B #1 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_b           B #2 hl.exe             59 lines   8499 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_b           B #3 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_b           B #4 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_b           B #5 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_b           B #6 hl.exe             59 lines   8500 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_b           B #7 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_b           B #8 hl.exe             59 lines   8500 B, 0.056 lines a frame over 1045 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a2          A #1 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a2          A #2 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a2          A #3 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a2          A #4 hl.exe             59 lines   8500 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a2          A #5 hl.exe             59 lines   8503 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  cs_a2          A #6 hl.exe             59 lines   8503 B, 0.056 lines a frame over 1045 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike#
+  main_a1        A #1 quake3.exe         57 lines   8480 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  main_b         B #1 quake3.exe         57 lines   8481 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  main_a2        A #1 quake3.exe         57 lines   8484 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  tse_a1         A #1 SeriousSam.exe     59 lines   8625 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  tse_a1         A #2 SeriousSam.exe     59 lines   8622 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  d3_a1          A #1 DOOM3.exe         159 lines  30850 B, 0.074 lines a frame over 2148 frames; most repeated x3: wglCreateContext(hdc=#) enter [curPFD=#]
+  tse_b          B #1 SeriousSam.exe     59 lines   8622 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  tse_b          B #2 SeriousSam.exe     59 lines   8623 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  tse_b          B #3 SeriousSam.exe     53 lines   8368 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  d3_b           B #1 DOOM3.exe         159 lines  30850 B, 0.074 lines a frame over 2148 frames; most repeated x3: wglCreateContext(hdc=#) enter [curPFD=#]
+  tse_a2         A #1 SeriousSam.exe     59 lines   8625 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  tse_a2         A #2 SeriousSam.exe     59 lines   8625 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  d3_a2          A #1 DOOM3.exe         159 lines  30849 B, 0.074 lines a frame over 2148 frames; most repeated x3: wglCreateContext(hdc=#) enter [curPFD=#]
+  shot_q3a32     A #1 quake3.exe         58 lines   8685 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3b32     B #1 quake3.exe         58 lines   8681 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3a32r    A #1 quake3.exe         58 lines   8682 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3a16     A #1 quake3.exe         58 lines   8745 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3b16     B #1 quake3.exe         58 lines   8745 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3a16r    A #1 quake3.exe         58 lines   8745 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_rta16     A #1 WolfMP.exe         60 lines   8855 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  shot_rtb16     B #1 WolfMP.exe         60 lines   8852 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  shot_rta16r    A #1 WolfMP.exe         60 lines   8852 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  shot_q3a32L    A #1 quake3.exe         58 lines   8709 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3b32L    B #1 quake3.exe         58 lines   8709 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+
+== 4. FRAMES: one frozen frame per label (trishot.py), over rows stable in every label; judged
+  (q3a32: trishot's own check says the frame MOVED between its two captures)
+  (q3b32: trishot's own check says the frame MOVED between its two captures)
+  (q3a32r: trishot's own check says the frame MOVED between its two captures)
+  Quake III 1024x768x32: q3a32/q3b32/q3a32r, 715 of 768 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise, bound 1000); B-specific 0 px -> SAME FRAME
+  (q3a16: trishot's own check says the frame MOVED between its two captures)
+  (q3b16: trishot's own check says the frame MOVED between its two captures)
+  (q3a16r: trishot's own check says the frame MOVED between its two captures)
+  Quake III 1024x768x16: q3a16/q3b16/q3a16r, 729 of 768 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise, bound 1000); B-specific 0 px -> SAME FRAME
+  RtCW 1024x768x16: rta16/rtb16/rta16r, 732 of 768 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise, bound 1000); B-specific 0 px -> SAME FRAME
+  (q3a32L: trishot's own check says the frame MOVED between its two captures)
+  CONTROL (FX_LOD_BIAS=1 as B): q3a32/q3a32L/q3a32r, 716 of 768 rows stable in all three; B vs A1 9747 px, B vs A2 9747 px, A1 vs A2 0 px (repeat noise, bound 1000); B-specific 9747 px -> the comparison sees a LOD-bias change
+  (q3b32L: trishot's own check says the frame MOVED between its two captures)
+  I4 q3a32L vs q3b32L (both FX_LOD_BIAS=1; 0.1.105's two-TMU passes kept whatever bias the TMU last had, 0.1.106 gives both TMUs the forced bias): 166079 px differ over 728 rows (reported only)
+
+== 5. PAGING: XP's memory counters around each DOOM 3 and Quake III 32-bit cell (reported only)
+  page reads = every hard-fault read (page file, file cache, mapped files and images, WMI's own start); page writes / pages out = changed pages written out to free memory (page file or a changed mapped file): the pressure signal
+  calib/after_cs         page reads  calibration: a read that starts WMI (after the quiesce's kill) +24, a read with WMI running +0
+  calib/after_cs         page writes calibration: a read that starts WMI (after the quiesce's kill) +0, a read with WMI running +0
+  calib/after_cs         pages out   calibration: a read that starts WMI (after the quiesce's kill) +0, a read with WMI running +0
+  main_a1/q3_32_warm     page reads +1982, page writes +0, pages out +0  fps 122.3
+  main_a1/q3_32_a1       page reads +58, page writes +0, pages out +0  fps 122.2
+  main_a1/q3_32_a2       page reads +8, page writes +0, pages out +0  fps 122.3
+  main_b/q3_32_warm      page reads +2117, page writes +0, pages out +0  fps 122.2
+  main_b/q3_32_b1        page reads +16, page writes +0, pages out +0  fps 122.4
+  main_b/q3_32_b2        page reads +23, page writes +0, pages out +0  fps 122.3
+  main_b/q3_32_b3        page reads +8, page writes +0, pages out +0  fps 122.3
+  main_b/q3_32_b4        page reads +45, page writes +0, pages out +0  fps 122.4
+  main_a2/q3_32_warm     page reads +1886, page writes +0, pages out +0  fps 121.9
+  main_a2/q3_32_a3       page reads +51, page writes +0, pages out +0  fps 122.3
+  main_a2/q3_32_a4       page reads +61, page writes +0, pages out +0  fps 122.2
+  d3_a1/d3_warm          page reads +11230, page writes +696, pages out +11136  fps 12.1
+  d3_a1/d3_a1            page reads +13148, page writes +402, pages out +6432  fps 12.1
+  d3_b/d3_warm           page reads +10905, page writes +240, pages out +3840  fps 12.2
+  d3_b/d3_b1             page reads +12674, page writes +276, pages out +4416  fps 12.2
+  d3_b/d3_b2             page reads +10850, page writes +288, pages out +4608  fps 12.1
+  d3_a2/d3_warm          page reads +12456, page writes +281, pages out +4496  fps 12.2
+  d3_a2/d3_a2            page reads +9401, page writes +240, pages out +3840  fps 12.2
+  calib/after_d3         page reads  calibration: a read that starts WMI (after the quiesce's kill) +92, a read with WMI running +12
+  calib/after_d3         page writes calibration: a read that starts WMI (after the quiesce's kill) +0, a read with WMI running +0
+  calib/after_d3         pages out   calibration: a read that starts WMI (after the quiesce's kill) +0, a read with WMI running +0
+  d3     run : page reads per cell median 11762 (min 9401, max 13148, 4 cell(s)); page writes per cell median 282 (min 240, max 402, 4 cell(s)); pages out per cell median 4512 (min 3840, max 6432, 4 cell(s))
+  d3     warm: page reads per cell median 11230 (min 10905, max 12456, 3 cell(s)); page writes per cell median 281 (min 240, max 696, 3 cell(s)); pages out per cell median 4496 (min 3840, max 11136, 3 cell(s))
+  q3_32  run : page reads per cell median 34 (min 8, max 61, 8 cell(s)); page writes per cell median 0 (min 0, max 0, 8 cell(s)); pages out per cell median 0 (min 0, max 0, 8 cell(s))
+  q3_32  warm: page reads per cell median 1982 (min 1886, max 2117, 3 cell(s)); page writes per cell median 0 (min 0, max 0, 3 cell(s)); pages out per cell median 0 (min 0, max 0, 3 cell(s))
+
+== 6. CLOSES of DOOM 3 and TSE, from the kernel ring each piece saved (reported only)
+  (master's v56k bench records no close duration; FINDINGS 2026-12-22 23:40 read them from the ring. The ring does not say whether a close was forced: the row's note does. A time is a close time only on a row with no FORCE note)
+  tse_a1/tse_warm: pid 1908: board back 12:07:13 UTC (SLI/AA off: Glide asked), desktop mode +0.07 s, Glide's views released +0.46 s (the kill, not a close) - bench: FORCE-killed after WM_CLOSE (row note)
+  tse_a1/tse_a1: pid 984: board back 12:10:50 UTC (SLI/AA off: Glide asked), desktop mode +0.06 s, Glide's views released +0.40 s - bench: gone within the bench's close allowance
+  d3_a1/d3_warm: pid 372: board back 12:15:17 UTC (SLI/AA off: display reset), desktop mode +0.20 s, Glide's views released +18.94 s - bench: gone within the bench's close allowance
+  d3_a1/d3_a1: pid 1968: board back 12:20:21 UTC (SLI/AA off: display reset), desktop mode +3.66 s, Glide's views released +19.93 s - bench: gone within the bench's close allowance
+  tse_b/tse_warm: pid 268: board back 12:24:46 UTC (SLI/AA off: Glide asked), desktop mode +0.07 s, Glide's views released +0.46 s (the kill, not a close) - bench: FORCE-killed after WM_CLOSE (row note)
+  tse_b/tse_b1: pid 1684: board back 12:28:24 UTC (SLI/AA off: Glide asked), desktop mode +0.07 s, Glide's views released +0.46 s - bench: gone within the bench's close allowance
+  tse_b/tse_b2: pid 1804: board back 12:32:00 UTC (SLI/AA off: Glide asked), desktop mode +0.07 s, no 'released views' line in the window (the kill, not a close) - bench: FORCE-killed after WM_CLOSE (row note)
+  d3_b/d3_warm: pid 1852: board back 12:36:37 UTC (SLI/AA off: display reset), desktop mode +1.34 s, Glide's views released +11.38 s - bench: gone within the bench's close allowance
+  d3_b/d3_b1: pid 428: board back 12:41:31 UTC (SLI/AA off: display reset), desktop mode +0.28 s, Glide's views released +5.93 s - bench: gone within the bench's close allowance
+  d3_b/d3_b2: pid 1756: board back 12:46:19 UTC (SLI/AA off: display reset), desktop mode +0.24 s, Glide's views released +6.36 s - bench: gone within the bench's close allowance
+  tse_a2/tse_warm: pid 1608: board back 12:50:21 UTC (SLI/AA off: Glide asked), desktop mode +0.07 s, Glide's views released +0.31 s (the kill, not a close) - bench: FORCE-killed after WM_CLOSE (row note)
+  tse_a2/tse_a2: pid 1756: board back 12:54:01 UTC (SLI/AA off: Glide asked), desktop mode +0.71 s, Glide's views released +1.49 s (the kill, not a close) - bench: FORCE-killed after WM_CLOSE (row note)
+  d3_a2/d3_warm: pid 2044: board back 12:58:33 UTC (SLI/AA off: display reset), desktop mode +0.19 s, Glide's views released +5.84 s - bench: gone within the bench's close allowance
+  d3_a2/d3_a2: pid 1088: board back 13:03:12 UTC (SLI/AA off: display reset), desktop mode +0.10 s, Glide's views released +4.18 s - bench: gone within the bench's close allowance
+
+== 7. DOOM 3's CD key (base\doomkey), as the bench's guard reports it (never the key)
+  d3_a1/d3_warm: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_a1/d3_a1: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_b/d3_warm: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_b/d3_b1: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_b/d3_b2: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_a2/d3_warm: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_a2/d3_a2: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+
+PROBLEMS:
+  !!! speed q3_16: B's mean 156.875 is 0.400 fps below A's 157.275, beyond A's own spread 0.100 fps
+  !!! speed tse: B's mean 49.284 is 0.132 fps below A's 49.416, beyond A's own spread 0.048 fps

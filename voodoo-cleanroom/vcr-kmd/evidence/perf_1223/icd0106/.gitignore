@@ -1,2 +1,4 @@
 # the candidate DLL lives here on the dev host only; MD5SUMS records it
 *.dll
+# the kernel ring dumps are committed xz-compressed (ring_cfg5.txt.xz; `xz -dk` restores the file g106sum.py reads)
+ring_cfg5.txt

@@ -1,0 +1,17 @@
+[06:56:08] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 6 timed cell(s), shots none
+[06:56:08]   the box is already held by icd0106/run_gate.sh pid 1842457 until 2026-12-23 11:56:08 (not this round's hold)
+[06:56:08]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[06:56:37]   [1/6] q2_32_warm     quake2:retrogl  1024x768x32  170.4 fps
+[06:57:05]   [2/6] q2_32_a3       quake2:retrogl  1024x768x32  173.3 fps
+[06:57:33]   [3/6] q2_32_a4       quake2:retrogl  1024x768x32  173.4 fps
+[06:58:18]   [4/6] rt16_warm      rtcw:retrogl    1024x768x16  99.0 fps
+[06:59:03]   [5/6] rt16_a3        rtcw:retrogl    1024x768x16  97.2 fps
+[06:59:48]   [6/6] rt16_a4        rtcw:retrogl    1024x768x16  100.3 fps
+[06:59:48]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1389509 bytes
+[06:59:48] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106/round_main_a2/q2rt/round.json
+[06:59:48]   q2_32_warm     1024x768x32  170.4
+[06:59:48]   q2_32_a3       1024x768x32  173.3
+[06:59:48]   q2_32_a4       1024x768x32  173.4
+[06:59:48]   rt16_warm      1024x768x16  99.0
+[06:59:48]   rt16_a3        1024x768x16  97.2
+[06:59:48]   rt16_a4        1024x768x16  100.3
