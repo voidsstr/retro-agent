@@ -18,7 +18,9 @@ THE FULL 0.1.105 VERDICT (the line "== ICD 0.1.105 FULL VERDICT") is PASS only w
     speed cs are PASS, and
   - speed cs and speed rt16 here are PASS, and
   - this step's own "cells" and "icd log, timed rounds" are PASS (the runs were on the arm's ICD and on
-    094i): the gate requires the same two of its own runs.
+    094i): the gate requires the same two of its own runs, and
+  - no goal-A close was FORCE-killed, could not be killed, or (RtCW: no cleanup line on a measured run) had
+    its taskkill time out: goal A is judged in a boot free of forced kills.
 
 GOAL B - the DIAGNOSIS of Counter-Strike's slowdown - is this script's own, and says what the data shows
 and never why: per boot, CS fps before and after one Serious Sam TSE run, whether that run was
@@ -30,8 +32,10 @@ diagnosis's own, NOT gatesum's:
   UNCLEAR         between the two, or the pre-TSE runs themselves more than 10 % below this step's fastest
                   goal-A 0.1.105 run (the boot was not in the fast regime before the TSE)
   NO DATA         no timed run before the TSE, or fewer than 3 runs after it
-Boot 2 is the control: its TSE run has 60 s to exit (FX_GLIDE_STATS set, which nothing in this stack
-reads); if it was forced anyway, or did not run, the control is VOID.
+Each boot starts with its own safe-reboot (b1_pre's, b2_pre's), so the two differ only in the TSE cell's
+FX_GLIDE_STATS. Boot 2 is the control: its TSE run has 60 s to exit (FX_GLIDE_STATS set, which nothing in
+this stack reads); if it was forced anyway, or did not run, the control is VOID; if boot 1's run was not
+force-killed either, there is NO CONTRAST to draw.
 
 Exit status: 0 when the full verdict is PASS (--plan: when the cells files are as planned), else 1.
 """
@@ -70,12 +74,19 @@ B_NAMES = {"pre": WARMS + ["cs_pre1", "cs_pre2", "cs_pre3"],
 TSE_NAME = {1: "tse_b1_warm", 2: "tse_b2_warm"}
 STATS_ENV = r"FX_GLIDE_STATS=C:\RETRO_AGENT\cr\rtcs_b2_tse.gstats"
 TSE_EXTRA = {1: [], 2: ["--env", STATS_ENV]}
-# the snapshots, in the order taken: (tag, what it follows)
-SNAPS = {1: (("S0", "goal A"), ("S0T", "b1_pre"), ("S1", "the TSE run"), ("S2", "b1_post")),
+# the snapshots, in the order taken: (tag, what it follows). No S0: b1_pre's safe-reboot would leave it in
+# goal A's boot, which the ring windows cannot compare
+SNAPS = {1: (("S0T", "b1_pre"), ("S1", "the TSE run"), ("S2", "b1_post")),
          2: (("C0T", "b2_pre"), ("C1", "the TSE run"), ("C2", "b2_post"))}
 REPRO, MIN_POST = 0.10, 3
 FORCED = "FORCE-killed"                      # v56k_bench run_one: "... was FORCE-killed" (never bare FORCE:
 UNKILLABLE = "hung-unkillable"               # every cell log carries FX_GL_FORCE_16BPP_TEXTURES)
+# v56k_bench titles of this step's cells whose cleanup step ALWAYS logs a line ("cleanup: ..." or "!! CLEANUP
+# FAILED"): run_one skips it only when its taskkill timed out (unkillable), so a measured cell of one of these
+# with no such line had its close time out. Counter-Strike (cs16) has no cleanup step: there that leaves no
+# trace. Pinned against v56k_bench by test_close_of_cleanup_titles_are_the_benchs
+CLEANUP_TIDS = ("rtcw", "serioussam", "serioussam2")
+NOT_CLEAN = ("forced", "unkillable", "kill-timeout")
 LEVEL = {0: "ERROR", 1: "WARN", 2: "INFO", 3: "DEBUG", 4: "TRACE"}
 OWN_LINE = re.compile(r"^FIFO (?:query|request) @6:|core clock at first request")
 INFO_KEYS = ("cur", "cur_mode", "exclusive_pid", "hwc_requests", "dd_mode", "glide_chips", "sli_active",
@@ -84,6 +95,9 @@ INFO_KEYS = ("cur", "cur_mode", "exclusive_pid", "hwc_requests", "dd_mode", "gli
 FIFO_KEYS = ("answer", "result", "on_before", "owners", "owner_pid", "forgotten", "resets", "fails", "refusals",
              "slots")
 CLOCK_KEYS = ("result", "boot_khz", "cur_khz", "glide_pid", "chips")
+# snap.py's typeperf item (perf.json), in its PERF_COUNTERS order (pinned by a test)
+PERF_KEYS = ("cpu_pct", "privileged_pct", "interrupt_pct", "dpc_pct", "interrupts_per_s", "cache_mb",
+             "pool_nonpaged_mb")
 
 
 def load(name, path):
@@ -154,8 +168,9 @@ def d3redo_rows(path):
     return rows, ""
 
 
-def full_verdict(gs, crit, d3path):
-    """the one line: the d3redo's 14 PASS plus this step's speed cs and speed rt16"""
+def full_verdict(gs, crit, d3path, forced_a=()):
+    """the one line: the d3redo's 14 PASS plus this step's speed cs and speed rt16 - and no goal-A close that
+    was not clean (forced_a: forced_in over goal A)"""
     rows, prob = d3redo_rows(d3path)
     why = [prob] if prob else []
     kept = [(v, t) for v, t in rows if not t.startswith(DECIDE)]
@@ -176,6 +191,9 @@ def full_verdict(gs, crit, d3path):
         v = here.get(k, (gs.NOV, k))[0]
         if v != gs.PASS:
             why.append(f"{here.get(k, (None, k))[1]} here: {v}")
+    if forced_a:
+        why.append("a goal-A close was not clean (" + ", ".join(f"{r}/{n} {w}" for r, n, w in forced_a)
+                   + "): goal A is judged only in a boot free of forced kills")
     n_ok = sum(v == gs.PASS for v, _ in kept) + sum(here.get(k, ("",))[0] == gs.PASS for k in DECIDE)
     if not why:
         return True, (f"== ICD 0.1.105 FULL VERDICT: PASS - {n_ok} of 16 required criteria: the {len(kept)} PASS "
@@ -216,13 +234,15 @@ def goal_a(gs, root, out, notes):
 
 
 def forced_in(root, rounds):
-    """[(round, cell, what)] for every cell of these rounds whose close was forced"""
+    """[(round, cell, what)] for every cell of these rounds whose close was NOT clean: forced, unkillable, or
+    kill-timeout (a CLEANUP_TIDS title only - a Counter-Strike cell whose taskkill timed out leaves no trace
+    on a measured row)"""
     hits = []
     for rnd in rounds:
         rd = root / f"round_{rnd}"
         for cell in read_cells(root, rnd) or []:
-            what = close_of(rd, cell[0])
-            if what in ("forced", "unkillable"):
+            what = close_of(rd, cell[0], cleanup=str(cell[1]).split(":")[0] in CLEANUP_TIDS)
+            if what in NOT_CLEAN:
                 hits.append((rnd, cell[0], what))
     return hits
 
@@ -237,15 +257,16 @@ def read_text(p):
 
 
 def close_of(rd, name, cleanup=False):
-    """how a cell's game was closed - forced / unkillable / clean / unknown / not run - from v56k_bench's
-    own words in the round's cell log (<round>/<cell>.log) and the cell's results.csv:
-      forced      "<exe> was still running <wait> s after WM_CLOSE and was FORCE-killed" (run_one)
-      unkillable  status hung-unkillable (taskkill itself timed out)
-      clean       neither, the cell measured (bench exit 0, status ok) and - with cleanup=True, for a
-                  title with a cleanup step (Serious Sam's PersistentSymbols.ini) - its "cleanup:" or
-                  "CLEANUP FAILED" line there: run_one skips the cleanup only when taskkill timed out,
-                  which on a measured cell leaves no other word on the row
-      unknown     anything else (the cell failed, or the cleanup line is missing)"""
+    """how a cell's game was closed - forced / unkillable / kill-timeout / clean / unknown / not run - from
+    v56k_bench's own words in the round's cell log (<round>/<cell>.log) and the cell's results.csv:
+      forced        "<exe> was still running <wait> s after WM_CLOSE and was FORCE-killed" (run_one)
+      unkillable    status hung-unkillable (taskkill itself timed out, and the cell measured nothing)
+      kill-timeout  cleanup=True (a CLEANUP_TIDS title), the cell measured (bench exit 0, status ok) and
+                    neither "cleanup:" nor "CLEANUP FAILED" in its log: run_one skips the cleanup only when
+                    its taskkill timed out, which on a measured cell leaves no other word on the row - the
+                    game may have outlived the run
+      clean         neither, the cell measured, and (cleanup=True) its cleanup line is there
+      unknown       anything else (the cell did not measure)"""
     log, csvt = read_text(rd / f"{name}.log"), read_text(rd / name / "results.csv")
     rj = round_cells(rd).get(name)
     if rj is None and log is None and csvt is None:
@@ -262,7 +283,7 @@ def close_of(rd, name, cleanup=False):
     if rj is None or rj.get("bench_rc") != 0 or row is None or row.get("status") != "ok":
         return "unknown"
     if cleanup and not re.search(r"\bcleanup: |CLEANUP FAILED", log or ""):
-        return "unknown"
+        return "kill-timeout"
     return "clean"
 
 
@@ -296,6 +317,10 @@ def phase_runs(gs, root, rnd):
             c["problems"].append(f"status {row.get('status')}")
         if (row.get("icd_md5") or "")[:32] != gs.MD5["r"]:
             c["problems"].append(f"icd_md5 {(row.get('icd_md5') or '-')[:8]}, not 0.1.105's")
+        # gatesum.cells' own Glide check (094i by the row's md5, or - TSE's row has none - by the engine text)
+        g3 = (row.get("glide3x_md5") or "").strip()
+        if not (g3 == gs.G094I or (g3 in ("", "-") and gs.G094I[:8] in (row.get("engine") or ""))):
+            c["problems"].append(f"Glide {g3[:8] or '-'} is not 094i {gs.G094I[:8]}")
         c["fps"] = gs.csv_fps(row)[0]
         try:
             c["mem"] = int(row.get("mem_avail_mb") or "")
@@ -404,6 +429,8 @@ def snap(root, tag):
     s["display"] = (f"{dc.get('width')}x{dc.get('height')}x{dc.get('bpp')}@{dc.get('refresh')}"
                     if isinstance(dc, dict) and "width" in dc else None)
     s["info"], s["fifo"], s["clock"] = (vcrctl_json(d / f"vcrctl_{k}.txt") for k in ("info", "fifo", "clock"))
+    pf = read_json(d / "perf.json")
+    s["perf"] = pf.get("counters") if isinstance(pf, dict) and isinstance(pf.get("counters"), dict) else None
     s["ring_hdr"], s["ring"] = read_ring(d / f"ring_rtcs_{tag}.txt")
     return s
 
@@ -421,6 +448,14 @@ def field(j, k):
     return "-" if v is None else str(v)
 
 
+def perf_cell(p, k):
+    """one typeperf counter of a snapshot: mean (min-max) of its samples, or -"""
+    m = (p or {}).get(k)
+    if not isinstance(m, dict) or m.get("mean") is None:
+        return "-"
+    return f"{m['mean']:.1f} ({m['min']:.0f}-{m['max']:.0f})"
+
+
 def snap_rows(ss):
     """(label, [value per snapshot]) for the table"""
     rows = [("taken", ["yes" if s["taken"] else "NO" for s in ss]),
@@ -430,6 +465,7 @@ def snap_rows(ss):
     for k in ("avail_mb", "load_percent", "avail_page_mb"):
         rows.append((f"memory {k}", [str(s["mem"].get(k)) if s["mem"] else "-" for s in ss]))
     rows.append(("display (DISPLAYCFG)", [s["display"] or "-" for s in ss]))
+    rows += [(f"perf {k}", [perf_cell(s.get("perf"), k) for s in ss]) for k in PERF_KEYS]
     rows += [(f"info {k}", [field(s["info"], k) for s in ss]) for k in INFO_KEYS]
     rows += [(f"fifo {k}", [field(s["fifo"], k) for s in ss]) for k in FIFO_KEYS]
     rows += [(f"clock {k}", [field(s["clock"], k) for s in ss]) for k in CLOCK_KEYS]
@@ -508,10 +544,13 @@ def ring_window(prev, cur, seen):
 
 
 CLOSE_WORDS = {"forced": "FORCE-killed", "unkillable": "could not be killed (hung-unkillable)",
-               "clean": "exited by itself", "unknown": "close not confirmed (the cell failed, or no cleanup line)",
+               "kill-timeout": "measured, but its taskkill timed out (no cleanup line: the bench skips the "
+                               "cleanup only then), so it may have outlived the run",
+               "clean": "exited by itself", "unknown": "close not confirmed (the cell did not measure)",
                "not run": "did not run"}
-# the rounds of each boot before and after its TSE run, for the other forced closes in that boot
-BEFORE = {1: [r for r, _ in GOAL_A] + ["b1_pre"], 2: ["b2_pre"]}
+# the rounds of each boot before and after its TSE run, for the other forced closes in that boot (each boot
+# starts with its pre round's safe-reboot)
+BEFORE = {1: ["b1_pre"], 2: ["b2_pre"]}
 AFTER = {1: ["b1_post"], 2: ["b2_post"]}
 
 
@@ -556,6 +595,12 @@ def statements(res):
         out.append(f"CONTROL VOID: boot 2's TSE run {CLOSE_WORDS[c2]}"
                    + (" even with 60 s to exit" if c2 == "forced" else "")
                    + f", so the control says nothing about a clean exit (Counter-Strike after it: {v2} - {w2}).")
+    elif c1 != "forced":
+        cv = "no contrast"
+        out.append(f"NO CONTRAST: boot 2's TSE run exited by itself, but boot 1's was not a FORCE-killed run "
+                   + ("either: it exited by itself too" if c1 == "clean" else f"either ({CLOSE_WORDS[c1]})")
+                   + f", so there is no forced kill to set the clean exit against (Counter-Strike after boot 2's: "
+                   f"{v2} - {w2}).")
     else:
         cv = "valid"
         out.append({"NOT REPRODUCED": f"The clean-exit control AVOIDED the slowdown: Counter-Strike kept its speed "
@@ -582,6 +627,13 @@ def statements(res):
         out.append("Together: one forced TSE kill did not slow Counter-Strike in this boot. The gate's boot "
                    "force-killed TSE twice in a row (sys_105a's tse_warm and tse_r1) before its slow runs; this "
                    "data does not say which difference matters.")
+    elif c1 == "clean" and c2 == "clean" and v1 == "REPRODUCED" and v2 == "NOT REPRODUCED":
+        out.append("Together: both TSE runs exited by themselves and only boot 1 slowed, so what differed "
+                   "between the boots was not a forced kill (boot 2's TSE cell also set FX_GLIDE_STATS, which "
+                   "nothing in this stack reads).")
+    elif c1 == "clean" and c2 == "clean" and v1 == "REPRODUCED" and v2 == "REPRODUCED":
+        out.append("Together: Counter-Strike slowed after both TSE runs and neither was force-killed: in this "
+                   "data the slowdown did not need a forced kill.")
     out.append("No cause is claimed. The snapshot differences below say what changed between the snapshots, "
                "not why Counter-Strike's speed changed.")
     head = (f"== DIAGNOSIS RESULT: boot 1 - TSE {c1}, Counter-Strike after it {v1}; boot 2 (control) - TSE {c2}, "
@@ -631,8 +683,8 @@ def diagnosis(gs, root, cs_a, out):
         tags = SNAPS[boot]
         ss = [snap(root, t) for t, _ in tags]
         out += ["", f"== snapshots, boot {boot}: " + ", ".join(f"{t} after {w}" for t, w in tags)
-                + ("  (S0T and C0T are this step's additions to the asked-for S0/S1/S2 and the control's two)"
-                   if boot == 1 else "")]
+                + ("  (S0T and C0T, just before each TSE run, stand in for the asked-for S0: b1_pre's "
+                   "safe-reboot would leave an S0 in goal A's boot)" if boot == 1 else "")]
         rows = snap_rows(ss)
         width = 26
         out.append(f"{'':<{width}s}" + "".join(f"{t:<22s}" for t, _ in tags))
@@ -683,8 +735,9 @@ def main(argv):
     cs, crit = goal_a(gs, root, out, notes)
     forced_a = forced_in(root, [r for r, _ in GOAL_A])
     if forced_a:
-        notes.append("a goal-A cell's close was forced, so later goal-A runs did not run in a boot free of forced "
-                     "kills: " + ", ".join(f"{r}/{n} ({w})" for r, n, w in forced_a))
+        notes.append("a goal-A cell's close was not clean, so later goal-A runs did not run in a boot free of "
+                     "forced kills (the full verdict is NOT PASSED for it): "
+                     + ", ".join(f"{r}/{n} ({w})" for r, n, w in forced_a))
     try:
         base = [l for l in (root / "box_state_before.txt").read_text("latin-1", "replace").splitlines()
                 if l.startswith("BASELINE:")]
@@ -701,7 +754,7 @@ def main(argv):
     out += lines
     out += ["", "== notes"] + [f"  {n}" for n in notes or ["(none)"]]
     res = diagnosis(gs, root, cs, out)
-    passed, line = full_verdict(gs, crit, a.d3redo)
+    passed, line = full_verdict(gs, crit, a.d3redo, forced_a)
     out += ["", statements(res)[0], line]
     text = "\n".join(out) + "\n"
     (root / "summary.txt").write_text(text)
