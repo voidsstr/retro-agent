@@ -1,0 +1,83 @@
+{
+ "name": "xport2_probe",
+ "why": "xport2_probe (the review of 2026-12-23, R1 4): the zero-packet probe - before any step C on silicon, does the fork's _fxV2XGetTransport@4 answer on a real init on the real board? mglx over results/xport2_1223/out/glide2x_v2.dll (91c78e4a, fork voodoo2-g3-xport2 2c02e4c: the transport is there) with MGLX_TRANSPORT=2: mglx looks the transport up, calls it and checks it exactly as step C does (ABI 1, 44 bytes, no NULL member), logs what the fork answered - 'pkt: step B - MGLX_TRANSPORT=2 (probe): transport ABI 1, 44 bytes, flags ..., serial ..., paramMask ..., cullStripHdr ..., vertexBytes ..., fifoRoom ..., fifoPtr ..., CMDFIFO mode as step C needs; nothing written' - and stays at step B: em.tp stays 0, no FIFO word is read or written, makeRoom and forget are never called. A non-NULL answer is itself the CMDFIFO mode the fork's init recorded for this board (sst1InitCmdFifoMode: hole counting on, held in memory). FX_V2_CMD_TRANSPORT is NOT set: the probe must see the transport. One untimed run, sound off, demo1 640x480, the twelve pins of 6.5; then z_restore. NOT RUN YET. Judge it with tools/probejudge.py <batch>: PASS needs the batch whole, box_final matching, every mglx log proving no packet (v2run.mglx_packet_proof: step B, pkt counters 0), and at least one probe line per context with ABI 1, 44 bytes, flags 0, a paramMask inside bits 21:10, a cullStripHdr that carries it with packet type 3, a vertex size of whole words, room in the FIFO and a FIFO pointer. A NULL answer logs 'pkt: step B - _fxV2XGetTransport@4 answered NULL ...' and FAILs the probe, not the box. Run it with v2batch.py --reboot plans/xport2_probe.json (one clean boot).",
+ "step": "B",
+ "md5": {
+  "../minigl/out/mglx.dll": "a271cca022308f339e1bdb0dcb5aba29",
+  "out/glide2x_v2.dll": "cff8df2dc0681bf6608c34b6b32f42da",
+  "results/xport2_1223/out/glide2x_v2.dll": "91c78e4aef8adf72ede5a15063f5ec2b"
+ },
+ "box_final": {
+  "glide2x.dll": "cff8df2dc0681bf6608c34b6b32f42da",
+  "3dfxgl.dll": "4cfb7da7421ae4f7b919a1b9d30b5128",
+  "absent": [
+   "mglx.dll",
+   "mgl332.dll",
+   "mgl148.dll"
+  ]
+ },
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x"
+ ],
+ "cells": [
+  {
+   "label": "probe",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "mglx",
+    "--gl-dll",
+    "../minigl/out/mglx.dll",
+    "--dll3",
+    "keep",
+    "--dll",
+    "results/xport2_1223/out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--env",
+    "MGLX_TRANSPORT=2",
+    "--pin",
+    "gl_ext_multitexture=1",
+    "--pin",
+    "gl_ext_palettedtexture=1",
+    "--pin",
+    "gl_ext_swapinterval=1",
+    "--pin",
+    "gl_ext_compiled_vertex_array=1",
+    "--pin",
+    "gl_ext_pointparameters=1",
+    "--pin",
+    "gl_vertex_arrays=0",
+    "--pin",
+    "gl_finish=0",
+    "--pin",
+    "gl_texturemode=GL_LINEAR_MIPMAP_NEAREST",
+    "--pin",
+    "gl_texturealphamode=default",
+    "--pin",
+    "gl_texturesolidmode=default",
+    "--pin",
+    "gl_modulate=1",
+    "--pin",
+    "gl_shadows=0"
+   ]
+  },
+  {
+   "label": "z_restore",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  }
+ ]
+}

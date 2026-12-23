@@ -126,7 +126,10 @@ def _quake2_runner(path):
     t = path.read_text()
     m = re.search(r"\nasync def (main|one_run_q2)\(.*?(?=\n(?:async )?def |\Z)", t, re.S)
     assert m, f"{path.name}: the Quake II runner is not where this test looks"
-    return m.group(0)
+    # v2run.py ends the game in its own coroutine since 2026-12-23 (quit_game: the fault dialog is
+    # closed, never killed under); the order of the keys is read there
+    q = re.search(r"\nasync def quit_game\(.*?(?=\n(?:async )?def |\Z)", t, re.S)
+    return (q.group(0) if q and "quit_game(" in m.group(0) else "") + m.group(0)
 
 
 @pytest.mark.parametrize("path", [V2RUN, BENCH / "glquake_win9x_bench.py"], ids=lambda p: p.name)

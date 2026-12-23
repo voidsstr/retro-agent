@@ -305,6 +305,8 @@ def test_the_pins_are_confirmed_from_quake2s_rewrite(v2):
 MGLX_PLANS = ("mglx_m1load", "mglx_shot", "mglx_gate")
 ARM_A = ["--gl-driver", "mgl332", "--gl-dll", "out/minigl/q2_3dfxgl.dll"]
 ARM_B = ["--gl-driver", "mglx", "--gl-dll", "../minigl/out/mglx.dll"]
+ARM_M = ["--gl-driver", "mgl148", "--gl-dll", "out/minigl/mgl148.dll"]     # Kingpin's MiniGL 1.48 (4cfb7da7)
+HOLD_B = ["MGLX_TRANSPORT=0", "FX_V2_CMD_TRANSPORT=0"]                   # step B by the plan (2026-12-23)
 
 
 def plan(name):
@@ -320,13 +322,15 @@ def arm_of(args):
         return "A"
     if args[:4] == ARM_B:
         return "B"
+    if args[:4] == ARM_M:
+        return "M"
     return None
 
 
 @pytest.mark.parametrize("name", MGLX_PLANS)
 def test_both_arms_of_every_plan_carry_the_same_pins(v2, name):
     p = plan(name)
-    arms = {"A": [], "B": []}
+    arms = {"A": [], "B": [], "M": []}
     for c in p["cells"][:-1]:
         a = arm_of(c["args"])
         assert a, (name, c["label"], "every cell but z_restore is an arm")
@@ -341,7 +345,9 @@ def test_both_arms_of_every_plan_carry_the_same_pins(v2, name):
 def test_every_plan_is_v2batch_json_and_ends_with_z_restore(v2, name):
     text = (V2 / "plans" / (name + ".json")).read_text()
     p = json.loads(text)
-    assert list(p) == ["name", "why", "common", "cells"] and p["name"] == name
+    # the review of 2026-12-23: a step B plan, the md5 of every file it stages, the box it leaves
+    assert list(p) == ["name", "why", "step", "md5", "box_final", "common", "cells"] and p["name"] == name
+    assert p["step"] == "B" and p["box_final"]["glide2x.dll"] == "cff8df2dc0681bf6608c34b6b32f42da"
     assert text == json.dumps(p, indent=1), "the layout v2batch.py writes plan.json in"
     assert p["common"] == ["--game-dir", "E:\\GAMES\\Quake2Win9x"]
     z = p["cells"][-1]
@@ -376,13 +382,15 @@ def test_the_m1load_plan_is_one_cell_per_arm(v2):
 
 
 def test_the_gate_plan_is_a_warmup_abbaabbaab_and_a_sound_pair(v2):
+    # A B with the extra arm M (2026-12-23): A B M M B A A B M M B A A B M, then B A M with sound
     cells = plan("mglx_gate")["cells"]
     seq = [(arm_of(c["args"]), c.get("timing", True), opts(c["args"], "--cvar")) for c in cells[:-1]]
     assert seq[0] == ("A", False, ["s_initsound=0"])
-    assert "".join(a for a, t, s in seq[1:11]) == "ABBAABBAAB"
-    assert all(t is True and s == ["s_initsound=0"] for _, t, s in seq[1:11])
-    assert [(a, t, s) for a, t, s in seq[11:]] == [("B", True, ["s_khz=22", "s_primary=0"]),
-                                                   ("A", True, ["s_khz=22", "s_primary=0"])]
+    assert "".join(a for a, t, s in seq[1:16]) == "ABMMBAABMMBAABM"
+    assert all(t is True and s == ["s_initsound=0"] for _, t, s in seq[1:16])
+    assert [(a, t, s) for a, t, s in seq[16:]] == [("B", True, ["s_khz=22", "s_primary=0"]),
+                                                   ("A", True, ["s_khz=22", "s_primary=0"]),
+                                                   ("M", True, ["s_khz=22", "s_primary=0"])]
     assert all("--shots" not in c["args"] and "--mode" not in c["args"] for c in cells)
     assert "--reboot" in plan("mglx_gate")["why"]
 
@@ -399,7 +407,19 @@ def test_the_shot_plan_has_the_five_windows(v2):
         for c in group:
             assert c["timing"] is False and opts(c["args"], "--cvar") == ["s_initsound=0"]
             assert opts(c["args"], "--shots") == [",".join(map(str, range(lo, hi + 1)))], c["label"]
-            assert opts(c["args"], "--env") == env and (opts(c["args"], "--mode") or ["640x480"]) == [mode]
+            want_env = env + (HOLD_B if arm_of(c["args"]) == "B" else [])
+            assert opts(c["args"], "--env") == want_env and (opts(c["args"], "--mode") or ["640x480"]) == [mode]
+
+
+@pytest.mark.parametrize("name", MGLX_PLANS)
+def test_every_mglx_cell_holds_itself_at_step_b(v2, name):
+    """the review of 2026-12-23 (R2 1): the plan does not lean on cff8df2d lacking the transport -
+    every mglx cell sets both switches, which v2run.step_b_by_env reads as step B"""
+    for c in plan(name)["cells"]:
+        if arm_of(c["args"]) == "B":
+            env = opts(c["args"], "--env")
+            assert [e for e in env if e in HOLD_B] == HOLD_B, (name, c["label"])
+            assert v2.step_b_by_env([tuple(e.split("=", 1)) for e in env]), (name, c["label"])
 
 
 def test_the_332ee07b_arm_is_quake2s_own_minigl(v2):

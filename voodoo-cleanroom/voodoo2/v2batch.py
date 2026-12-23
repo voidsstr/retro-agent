@@ -30,14 +30,41 @@ What it adds to running v2run.py by hand, each for a reason this lane has paid f
   Quake II archives the renderer cvars and gl_driver there, nobody had read .243's, and the
   mglx gate needs it naming 3dfxgl again at the end (docs/v2-minigl-plan.md 1.3, 6.5, R21, R25).
 
+- **It stops at the first cell v2run.py did not finish cleanly**: any nonzero exit (a refused
+  run, an exception), a kill, a fault dialog closed, a dialog left up, a restore_error. A
+  stop that leaves the box needing a reboot (a kill, a fault, a failed glreset9x, quake2.exe
+  still up) is "needs_reboot" in summary.json, and **the next batch on that host refuses to
+  start without --reboot** (DirectSound stays degraded until one).
+- **The plan is checked before anything on the box changes** (the review of 2026-12-23):
+  no "--step-c" or "--attended" in any args (step C is the operator's choice, never a
+  plan's); a plan that stages mglx says "step": "B" or "C"; in a step B plan every mglx cell
+  holds itself at step B with its own --env (MGLX_TRANSPORT=0 or 2, FX_V2_CMD_TRANSPORT=0); a
+  plan's "md5" ({path: md5}) pins every file it stages - required with "step" - and each file
+  must still hash to it. A step C plan runs only with v2batch --step-c, and on any host but
+  the 86Box VMs also --attended OPERATOR --stepc-record FILE (gate.stepc_record_problems: a
+  passing VM step C batch, a passing inert check on this host, the asm packet diff); the
+  record goes into summary.json "attended".
+- **It reads the game folder before the first cell and after the last** (summary.json
+  "box_initial", "box_final": the md5s of glide2x.dll, glide3x.dll and 3dfxgl.dll and every
+  DLL there), matched against the plan's "box_final" ({"glide2x.dll": md5, ..., "absent":
+  [...]}) or, without one, against what it found first. A box not as the plan expects is
+  refused before the first cell; a mismatch at the end prints a banner, and gate.py and
+  tools/inertjudge.py FAIL the batch.
+- **It records the host services' journal lines naming the box** (summary.json
+  "host_contacts", per cell): retro-gameindex is held off by deployhold; retro-chat-daemon is
+  not, and is not stopped - it serves every Win98 agent, and a Win98 box's Winsock does not
+  survive an RST. Its long-poll and keepalive are not journaled at all.
+
 The batch's own folder is results/batch_<stamp>_<name>/: plan.json, batch.log, and the
 summary; each cell's run folder is the usual results/<stamp>_<label>/, named in the summary.
 """
 import argparse
 import asyncio
 import datetime
+import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -50,6 +77,11 @@ from client.retro_protocol import RetroConnection  # noqa: E402
 SECRET = os.environ.get("RETRO_AGENT_SECRET", "retro-agent-secret")
 BUSY = ("sizing", "copying")          # agent/src/gamesync.c state names
 GAME_DIR_DEFAULT = r"C:\Games\Quake2Win9x"   # v2run.py --game-dir's default
+VM_AGENTS = {("127.0.0.1", 19930), ("127.0.0.1", 19931)}   # the 86Box Win98 VMs (v2run.VM_AGENTS)
+NEVER_IN_A_PLAN = ("--step-c", "--attended")
+FILE_FLAGS = ("--dll", "--dll3", "--gl-dll")       # v2run.py: FILE, or keep / stock (not --gl-dll)
+BOX_DLLS = ("glide2x.dll", "glide3x.dll", "3dfxgl.dll")
+JOURNAL_UNITS = ("retro-gameindex", "retro-chat-daemon")
 
 
 def log(fh, msg):
@@ -164,6 +196,232 @@ def newest_run(label, after):
     return best
 
 
+def v2run_module():
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import v2run
+    return v2run
+
+
+def file_md5(path):
+    with open(path, "rb") as f:
+        return hashlib.md5(f.read()).hexdigest()
+
+
+def plan_files(plan):
+    """[(where, flag, path as written)] for every file the plan stages: --dll/--dll3/--gl-dll FILE
+    and --stage NAME=FILE, in common and in every cell"""
+    out = []
+    for where, args in [("common", plan.get("common", []))] + [
+            (c.get("label"), c.get("args", [])) for c in plan.get("cells", [])]:
+        for i, x in enumerate(args[:-1]):
+            v = args[i + 1]
+            if x in FILE_FLAGS and v not in ("keep", "stock", ""):
+                out.append((where, x, v))
+            elif x == "--stage" and "=" in v:
+                out.append((where, x, v.split("=", 1)[1]))
+    return out
+
+
+def cell_args(plan, cell):
+    return list(plan.get("common", [])) + list(cell.get("args", []))
+
+
+def arg_values(args, flag):
+    return [args[i + 1] for i, x in enumerate(args[:-1]) if x == flag]
+
+
+def cell_env(args):
+    return [tuple(v.split("=", 1)) for v in arg_values(args, "--env")]
+
+
+def stages_mglx(plan, cell):
+    """the cell stages mglx: --gl-driver mglx, or a staged file whose bytes carry its RT_VERSION"""
+    args = cell_args(plan, cell)
+    if "mglx" in arg_values(args, "--gl-driver"):
+        return True
+    v2run = v2run_module()
+    for f in arg_values(args, "--gl-dll") + [v.split("=", 1)[1] for v in arg_values(args, "--stage") if "=" in v]:
+        p = f if os.path.isabs(f) else os.path.join(HERE, f)
+        try:
+            with open(p, "rb") as fh:
+                if v2run.mglx_version(fh.read()):
+                    return True
+        except OSError:
+            pass
+    return False
+
+
+def plan_problems(plan, step_c=False, attended="", record=None, host="", port=0):
+    """why this plan may not run as given; [] when it may. Decided before anything on the box changes."""
+    bad = []
+    for where, args in [("common", plan.get("common", []))] + [
+            (c.get("label"), c.get("args", [])) for c in plan.get("cells", [])]:
+        for x in args:
+            if x in NEVER_IN_A_PLAN or x.startswith(("--step-c=", "--attended=")):
+                bad.append("%s: a plan never carries %s - step C is the operator's choice, on the "
+                           "v2batch.py command line" % (where, x))
+    step = plan.get("step")
+    if step not in (None, "B", "C"):
+        bad.append('"step" is %r: "B" or "C"' % (step,))
+    mg = [c for c in plan.get("cells", []) if stages_mglx(plan, c)]
+    if mg and step is None:
+        bad.append('the plan stages mglx (%s) and says no "step": "B" or "C"' % mg[0].get("label"))
+    v2run = v2run_module()
+    if step == "B":
+        loose = [c.get("label") for c in mg if not v2run.step_b_by_env(cell_env(cell_args(plan, c)))]
+        if loose:
+            bad.append("a step B plan whose mglx cells do not hold themselves at step B (--env "
+                       "MGLX_TRANSPORT=0 or 2, or FX_V2_CMD_TRANSPORT=0): %s" % ", ".join(map(str, loose)))
+    if step == "C":
+        if not step_c:
+            bad.append("a step C plan: run it with v2batch.py --step-c, never by accident")
+        elif (host, port) not in VM_AGENTS:
+            if not (attended or "").strip():
+                bad.append("a step C plan on %s:%s, which is not an 86Box VM: --attended OPERATOR "
+                           "(the person at the box) is required" % (host, port))
+            if plan.get("attended") is not True:
+                bad.append('a step C plan on real hardware must say "attended": true')
+            import gate
+            rp = gate.stepc_record_problems(record, host) if record else \
+                ["--stepc-record FILE is required for step C on real hardware"]
+            bad += rp
+    elif step_c:
+        bad.append("--step-c given for a plan that is not a step C plan")
+    pins = plan.get("md5")
+    files = plan_files(plan)
+    if pins is None:
+        if step is not None and files:
+            bad.append('a plan with "step" pins the md5 of every file it stages ("md5": {path: md5})')
+    else:
+        for where, flag, f in files:
+            want = pins.get(f)
+            p = f if os.path.isabs(f) else os.path.join(HERE, f)
+            if want is None:
+                bad.append("%s: %s %s has no md5 pin in the plan" % (where, flag, f))
+                continue
+            try:
+                got = file_md5(p)
+            except OSError as e:
+                bad.append("%s: %s cannot be read (%s)" % (where, f, e))
+                continue
+            if got != want:
+                bad.append("%s: %s is %s, the plan pins %s" % (where, f, got, want))
+    return sorted(set(bad), key=bad.index)
+
+
+async def box_state(host, port, gd):
+    """the game folder as the box has it: the md5 of each of BOX_DLLS (None: absent) and every DLL
+    there. One connection, closed gracefully; DIRLIST and DOWNLOAD only."""
+    c = RetroConnection(host, port)
+    await c.connect(SECRET, timeout=20.0)
+    try:
+        st, d = await c.send_command("DIRLIST " + gd)
+        if st == 0xFF:
+            raise RuntimeError("DIRLIST %s -> %s" % (gd, d[:120]))
+        names = sorted(e["name"] for e in json.loads(d) if not e.get("is_dir"))
+        dlls = sorted(n for n in names if n.lower().endswith(".dll"))
+        md5s = {}
+        for n in BOX_DLLS:
+            hit = [x for x in dlls if x.lower() == n]
+            if not hit:
+                md5s[n] = None
+                continue
+            st, b = await c.send_command("DOWNLOAD %s\\%s" % (gd, hit[0]))
+            ok = st == 1 or (st == 0 and b and not b.startswith(b"ERR"))
+            md5s[n] = hashlib.md5(b).hexdigest() if ok else "UNREADABLE"
+        return {"when": time.strftime("%Y-%m-%d %H:%M:%S"), "game_dir": gd, "md5": md5s, "dlls": dlls}
+    finally:
+        await c.close()
+
+
+def box_compare(state, expect, initial=None):
+    """(match, why) for the game folder read back: every md5 the plan's "box_final" names (or, for
+    a DLL it does not name, the one found before the first cell), nothing in its "absent" list,
+    and no DLL that was not there before"""
+    why = []
+    if not state:
+        return False, ["the game folder could not be read"]
+    expect = expect or {}
+    for n in BOX_DLLS:
+        if n in expect:
+            if state["md5"].get(n) != expect[n]:
+                why.append("%s is %s, the plan expects %s" % (n, state["md5"].get(n), expect[n]))
+        elif initial is not None and state["md5"].get(n) != initial["md5"].get(n):
+            why.append("%s is %s, it was %s before the first cell" % (n, state["md5"].get(n), initial["md5"].get(n)))
+    have = {x.lower() for x in state.get("dlls", [])}
+    for n in expect.get("absent", []):
+        if n.lower() in have:
+            why.append("%s is in the game folder" % n)
+    if initial is not None:
+        new = sorted(x for x in state.get("dlls", []) if x.lower() not in {y.lower() for y in initial.get("dlls", [])})
+        if new:
+            why.append("left in the game folder: %s" % ", ".join(new))
+    return not why, why
+
+
+def needs_reboot(res):
+    """does a cell's results.json say the box needs a reboot before the next Glide timing?"""
+    re_ = res.get("restore_error") or ""
+    return bool(res.get("killed") or "killed" in (res.get("note") or "")
+                or res.get("quit") in ("killed", "fault closed", "left")
+                or "glreset9x" in re_ or "still running" in re_)
+
+
+def previous_batch(host, before):
+    """(dir, summary) of the newest earlier batch on this host in results/, or (None, None)"""
+    root = os.path.join(HERE, "results")
+    for d in sorted((x for x in os.listdir(root) if x.startswith("batch_") and x < before), reverse=True):
+        try:
+            with open(os.path.join(root, d, "summary.json")) as f:
+                summ = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if summ.get("host") == host:
+            return d, summ
+    return None, None
+
+
+def previous_needs_reboot(summ):
+    if not summ:
+        return False
+    if "needs_reboot" in summ:
+        return bool(summ["needs_reboot"])
+    return "needed a kill" in (summ.get("stopped") or "")      # a batch from before the field
+
+
+IP_RE_CACHE = {}
+
+
+def journal_contacts(host, since, until):
+    """the host services' journal lines naming the box between two epoch times:
+    {"lines": [{"t": epoch, "unit", "msg"}], "counts": {unit: n}} or {"unavailable": why}"""
+    pat = IP_RE_CACHE.setdefault(host, re.compile(r"(?<![\d.])%s(?![\d])" % re.escape(host)))
+    cmd = ["journalctl", "--user", "--no-pager", "-o", "json", "--since", "@%d" % int(since),
+           "--until", "@%d" % int(until + 1)]
+    for u in JOURNAL_UNITS:
+        cmd += ["-u", u]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    except Exception as e:  # noqa: BLE001 - the record says it could not be read
+        return {"unavailable": "%s: %s" % (type(e).__name__, e)}
+    if getattr(r, "returncode", 1) != 0:
+        return {"unavailable": "journalctl exit %s: %s" % (r.returncode, (r.stderr or "")[:200])}
+    lines, counts = [], {}
+    for ln in (r.stdout or "").splitlines():
+        try:
+            j = json.loads(ln)
+        except ValueError:
+            continue
+        msg = j.get("MESSAGE")
+        if not isinstance(msg, str) or not pat.search(msg):
+            continue
+        unit = (j.get("_SYSTEMD_USER_UNIT") or j.get("USER_UNIT") or "?").replace(".service", "")
+        counts[unit] = counts.get(unit, 0) + 1
+        lines.append({"t": int(j.get("__REALTIME_TIMESTAMP", "0")) / 1e6, "unit": unit, "msg": msg[:200]})
+    return {"lines": lines, "counts": counts}
+
+
 async def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--host", required=True)
@@ -173,11 +431,21 @@ async def main():
     ap.add_argument("--settle", type=int, default=150, help="seconds after the agent is back")
     ap.add_argument("--sync-wait", type=int, default=5400, help="the most to wait for GAMESYNC (s)")
     ap.add_argument("--cell-hold", type=int, default=20, help="minutes the hold is refreshed to, per cell")
+    ap.add_argument("--step-c", action="store_true",
+                    help='run a "step": "C" plan (mglx writes packets); never needed for any other')
+    ap.add_argument("--attended", default="", metavar="OPERATOR",
+                    help="the person at the box: required with --step-c on any host but the 86Box VMs")
+    ap.add_argument("--stepc-record", default="", metavar="FILE",
+                    help="the step C record a step C plan on real hardware needs (gate.stepc_record_problems)")
     a = ap.parse_args()
 
     plan = json.load(open(a.plan))
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    bdir = os.path.join(HERE, "results", "batch_%s_%s" % (stamp, plan.get("name", "batch")))
+    while True:     # one folder per batch: a second batch in the same second waits for the next one
+        stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        bdir = os.path.join(HERE, "results", "batch_%s_%s" % (stamp, plan.get("name", "batch")))
+        if not os.path.exists(bdir):
+            break
+        time.sleep(1)
     os.makedirs(bdir)
     json.dump(plan, open(os.path.join(bdir, "plan.json"), "w"), indent=1)
     fh = open(os.path.join(bdir, "batch.log"), "w")
@@ -185,8 +453,30 @@ async def main():
     cells_out = []
     cfgs = {}
     stopped = None
+    reboot_needed = False       # this batch left the box needing one
+    rebooted = False
+    prev_needs = False
+    box = {"initial": None, "final": None}
+    attended = None
+    t_start = time.time()
+    gd = game_dir_of(plan)
     try:
         log(fh, "batch %s on %s:%d - %d cell(s)" % (plan.get("name"), a.host, a.port, len(plan["cells"])))
+        # read before anything can refuse: a refused batch carries the last one's need for a reboot
+        # forward (its summary says needs_reboot), or the next batch would read this one and lose it
+        prev_dir, prev = previous_batch(a.host, os.path.basename(bdir))
+        prev_needs = previous_needs_reboot(prev)
+        # the plan first: nothing on the box changes before it may run
+        probs = plan_problems(plan, a.step_c, a.attended, a.stepc_record, a.host, a.port)
+        if probs:
+            raise RuntimeError("REFUSED, the plan may not run: " + "; ".join(probs))
+        if plan.get("step") == "C" and (a.host, a.port) not in VM_AGENTS:
+            with open(a.stepc_record if os.path.isabs(a.stepc_record) else os.path.join(HERE, a.stepc_record)) as f:
+                attended = {"operator": a.attended.strip(), "stepc_record": a.stepc_record, "record": json.load(f)}
+            log(fh, "STEP C on real hardware, attended by %s" % attended["operator"])
+        if prev_needs and not a.reboot:
+            raise RuntimeError("REFUSED: the last batch on %s (%s) stopped needing a reboot (%s) - run "
+                               "this one with --reboot" % (a.host, prev_dir, (prev or {}).get("stopped")))
         hold(a.host, a.cell_hold + 30, why)
         await wait_sync_idle(fh, a.host, a.port, a.sync_wait)
         if a.reboot:
@@ -202,6 +492,7 @@ async def main():
                 if time.time() - t0 > 600:
                     raise RuntimeError("the agent did not answer on :%d within 10 min" % a.port)
                 await asyncio.sleep(15)
+            rebooted = True
             log(fh, "agent back; settling %d s" % a.settle)
             await asyncio.sleep(a.settle)
             await wait_sync_idle(fh, a.host, a.port, a.sync_wait)
@@ -215,10 +506,24 @@ async def main():
         cfgs["before"] = config_record(bdir, "config_before.cfg", before)
         log(fh, "config.cfg before the first cell: %s" % (
             "none on the box" if cfgs["before"] is None else "%(size)d bytes, gl_driver %(gl_driver)s" % cfgs["before"]))
+        try:
+            box["initial"] = await box_state(a.host, a.port, gd)
+        except Exception as e:  # noqa: BLE001 - no cell runs without the game folder on record
+            raise RuntimeError("the game folder %s could not be read before the first cell (%s: %s)"
+                               % (gd, type(e).__name__, e))
+        log(fh, "game folder before the first cell: %s" % ", ".join(
+            "%s %s" % (n, (m or "absent")[:8]) for n, m in box["initial"]["md5"].items()))
+        if plan.get("box_final"):
+            ok, bwhy = box_compare(box["initial"], plan["box_final"])
+            if not ok:
+                raise RuntimeError("REFUSED: the box is not as the plan expects before the first cell: "
+                                   + "; ".join(bwhy))
         for i, cell in enumerate(plan["cells"], 1):
             hold(a.host, a.cell_hold, why)
             args = [sys.executable, os.path.join(HERE, "v2run.py"), "--host", a.host, "--port", str(a.port),
                     "--label", cell["label"]] + absolutize(plan.get("common", [])) + absolutize(cell.get("args", []))
+            if plan.get("step") == "C" and a.step_c:
+                args += ["--step-c"] + (["--attended", a.attended.strip()] if a.attended.strip() else [])
             t0 = time.time()
             r = subprocess.run(args, capture_output=True, text=True)
             run = newest_run(cell["label"], t0)
@@ -234,7 +539,9 @@ async def main():
                    "unverified": res.get("unverified") or [],
                    "gl_dll_md5": (res.get("gl_dll") or {}).get("md5"),
                    "mglx": (res.get("mglx") or {}).get("expected"), "pins": res.get("pins"),
-                   "dialogs_after": res.get("dialogs_after")}
+                   "dialogs_after": res.get("dialogs_after"), "quit": res.get("quit"),
+                   "glreset": res.get("glreset"), "step_c_guard": (res.get("step_c_guard") or {}).get("verdict"),
+                   "start": t0, "end": time.time()}
             cells_out.append(row)
             log(fh, "[%d/%d] %-10s fps %-6s %s%s" % (i, len(plan["cells"]), cell["label"], row["fps"],
                     ", ".join("%s=%s" % (k, v.split(" md5 ")[-1][:8] if " md5 " in v else v)
@@ -242,13 +549,21 @@ async def main():
                     "" if not (row["note"] or row["error"]) else "  !! %s" % (row["note"] or row["error"])))
             for line in row["unverified"]:
                 log(fh, "        %s" % line)
-            if r.returncode != 0 and not res:
+            if needs_reboot(res):
+                reboot_needed = True
+            if r.returncode != 0:
                 fh.write(r.stdout[-3000:] + r.stderr[-3000:])
-                stopped = "cell %d (%s): v2run exit %d and no results.json" % (i, cell["label"], r.returncode)
+                stopped = "cell %d (%s): v2run exit %d%s%s" % (
+                    i, cell["label"], r.returncode, "" if res else " and no results.json",
+                    " - %s" % res["refused"] if res.get("refused") else "")
                 break
             if res.get("note") and "killed" in res["note"]:
                 stopped = ("cell %d (%s) needed a kill: DirectSound may be degraded for every later "
                            "cell in this boot" % (i, cell["label"]))
+                break
+            if res.get("quit") == "fault closed":
+                stopped = ("cell %d (%s): quake2.exe faulted (its fault dialog was closed): every later "
+                           "cell in this boot would measure the damage" % (i, cell["label"]))
                 break
             if res.get("restore_error"):
                 stopped = "cell %d (%s): %s" % (i, cell["label"], res["restore_error"])
@@ -256,6 +571,12 @@ async def main():
     except Exception as e:  # noqa: BLE001
         stopped = "%s: %s" % (type(e).__name__, e)
     finally:
+        if box["initial"] is not None:
+            try:
+                box["final"] = await box_state(a.host, a.port, gd)
+            except Exception as e:  # noqa: BLE001 - a box that cannot be read back does not match
+                box["final"] = None
+                box["final_error"] = "%s: %s" % (type(e).__name__, e)
         if "path" in cfgs:
             try:
                 cfgs["after"] = config_record(bdir, "config_after.cfg",
@@ -266,10 +587,36 @@ async def main():
                 cfgs["after"] = {"error": "%s: %s" % (type(e).__name__, e)}
                 log(fh, "config.cfg after the last cell could not be read: %s" % cfgs["after"]["error"])
         release(a.host)
+        box_final = None
+        if box["initial"] is not None:
+            ok, bwhy = box_compare(box["final"], plan.get("box_final"), box["initial"])
+            if box.get("final_error"):
+                bwhy = ["the game folder could not be read back (%s)" % box["final_error"]]
+            box_final = dict(box["final"] or {}, match=ok, why=bwhy, expected=plan.get("box_final"))
+            if ok:
+                log(fh, "game folder after the last cell: as it should be (%s)" % ", ".join(
+                    "%s %s" % (n, (m or "absent")[:8]) for n, m in box["final"]["md5"].items()))
+            else:
+                log(fh, "!" * 72)
+                log(fh, "!!! THE GAME FOLDER IS NOT AS IT SHOULD BE AFTER THE LAST CELL: %s" % "; ".join(bwhy))
+                log(fh, "!" * 72)
+        contacts = journal_contacts(a.host, t_start, time.time())
+        for c in cells_out:
+            c["host_contacts"] = [x for x in contacts.get("lines", []) if c["start"] <= x["t"] <= c["end"]]
+        if contacts.get("counts"):
+            log(fh, "host services naming %s in the journal: %s" % (a.host, ", ".join(
+                "%s %d" % kv for kv in sorted(contacts["counts"].items()))))
         if stopped:
             log(fh, "STOPPED: %s" % stopped)
-        summ = {"name": plan.get("name"), "host": a.host, "when": stamp, "stopped": stopped,
-                "reboot": bool(a.reboot), "config_cfg": cfgs, "cells": cells_out}
+        needs = reboot_needed or (prev_needs and not rebooted)
+        summ = {"name": plan.get("name"), "host": a.host, "port": a.port, "when": stamp, "stopped": stopped,
+                "reboot": bool(a.reboot), "needs_reboot": needs, "step": plan.get("step"),
+                "attended": attended, "config_cfg": cfgs, "box_initial": box["initial"],
+                "box_final": box_final, "host_contacts": dict(contacts, source=(
+                    "journalctl --user -u %s, lines naming %s; retro-gameindex is held off by deployhold, "
+                    "retro-chat-daemon is not (its PROMPT_WAIT long-poll every 30 s and its keepalive "
+                    "PING are not journaled)" % (" -u ".join(JOURNAL_UNITS), a.host))),
+                "cells": cells_out}
         json.dump(summ, open(os.path.join(bdir, "summary.json"), "w"), indent=1)
         with open(os.path.join(bdir, "summary.md"), "w") as f:
             f.write("| # | cell | driver | Glide | fps | notes |\n|---|---|---|---|---|---|\n")
@@ -285,8 +632,11 @@ async def main():
                 if k in cfgs:
                     f.write("\nconfig.cfg %s: %s\n" % (k, "none" if v is None else v.get("error") or
                                                        "gl_driver %s, md5 %s" % (v.get("gl_driver"), v.get("md5"))))
+            if box_final is not None:
+                f.write("\ngame folder after the last cell: %s\n" % (
+                    "as it should be" if box_final["match"] else "**NOT AS IT SHOULD BE: %s**" % "; ".join(box_final["why"])))
             if stopped:
-                f.write("\n**Stopped:** %s\n" % stopped)
+                f.write("\n**Stopped:** %s%s\n" % (stopped, " - **the next batch needs --reboot**" if needs else ""))
         log(fh, "summary: %s" % os.path.relpath(os.path.join(bdir, "summary.md"), ROOT))
         fh.close()
     return 1 if stopped else 0

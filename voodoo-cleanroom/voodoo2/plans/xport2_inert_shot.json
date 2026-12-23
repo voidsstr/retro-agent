@@ -1,6 +1,20 @@
 {
  "name": "xport2_inert_shot",
- "why": "xport2_inert_shot (TASK B 2026-12-23): the pixel half of plans/xport2_inert.json. plans/mglx_shot.json's windows, cells and order (swaps 140-160, 340-365 and 540-565 with the default splash, 245-276 with FX_GLIDE_NO_SPLASH=1, and 340-365 at 800x600), every cell Kingpin's MiniGL 1.48 (4cfb7da7, staged as mgl148): R1 and R2 over the lane's out/glide2x_v2.dll (cff8df2d, fork voodoo2-g3-iter e2706dd), M1 and M2 over results/xport2_1223/out/glide2x_v2.dll (91c78e4a, fork voodoo2-g3-xport2 2c02e4c; check its md5 against results/xport2_1223/out/BUILD.txt first). Sound off, the twelve pins of 6.5. NOT RUN YET. Judge it with tools/shotmatch.py --batch on the batch folder (it reads the roles by label): every window must PASS, i.e. M1 and M2 equal R1 pixel for pixel in every clean frame - 'frames identical to cff8df2d'. No mglx run, so no step C. Both DLLs carry FX_V2_SHOT ([V] 2026-12-23: v2shot.h and V2SHOT_ON_SWAP in gglide.c of both forks; the name 3 times in each DLL's strings). FX_V2_SHOT writes 24-bit BMPs: 19-37 MB per run on the box, fetched and deleted one at a time; raw frames are archived under ~/.retro-fleet/v2-evidence/, never committed. Not timings; z_restore last.",
+ "why": "xport2_inert_shot (TASK B 2026-12-23): the pixel half of plans/xport2_inert.json. plans/mglx_shot.json's windows, cells and order (swaps 140-160, 340-365 and 540-565 with the default splash, 245-276 with FX_GLIDE_NO_SPLASH=1, and 340-365 at 800x600), every cell Kingpin's MiniGL 1.48 (4cfb7da7, staged as mgl148): R1 and R2 over the lane's out/glide2x_v2.dll (cff8df2d, fork voodoo2-g3-iter e2706dd), M1 and M2 over results/xport2_1223/out/glide2x_v2.dll (91c78e4a, fork voodoo2-g3-xport2 2c02e4c; check its md5 against results/xport2_1223/out/BUILD.txt first). Sound off, the twelve pins of 6.5. NOT RUN YET. Judge it with tools/shotmatch.py --batch on the batch folder (it reads the roles by label): every window must PASS, i.e. M1 and M2 equal R1 pixel for pixel in every clean frame - 'frames identical to cff8df2d'. No mglx run, so no step C. Both DLLs carry FX_V2_SHOT ([V] 2026-12-23: v2shot.h and V2SHOT_ON_SWAP in gglide.c of both forks; the name 3 times in each DLL's strings). FX_V2_SHOT writes 24-bit BMPs: 19-37 MB per run on the box, fetched and deleted one at a time; raw frames are archived under ~/.retro-fleet/v2-evidence/, never committed. Not timings; z_restore last. Pins (the review of 2026-12-23): v2batch.py checks every staged file against \"md5\" before the first cell and reads the game folder back after the last against \"box_final\"; inertjudge.py and gate.py fail a batch without a matching box_final.",
+ "md5": {
+  "out/glide2x_v2.dll": "cff8df2dc0681bf6608c34b6b32f42da",
+  "out/minigl/mgl148.dll": "4cfb7da7421ae4f7b919a1b9d30b5128",
+  "results/xport2_1223/out/glide2x_v2.dll": "91c78e4aef8adf72ede5a15063f5ec2b"
+ },
+ "box_final": {
+  "glide2x.dll": "cff8df2dc0681bf6608c34b6b32f42da",
+  "3dfxgl.dll": "4cfb7da7421ae4f7b919a1b9d30b5128",
+  "absent": [
+   "mglx.dll",
+   "mgl332.dll",
+   "mgl148.dll"
+  ]
+ },
  "common": [
   "--game-dir",
   "E:\\GAMES\\Quake2Win9x"

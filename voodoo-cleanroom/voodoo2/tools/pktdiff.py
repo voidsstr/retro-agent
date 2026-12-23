@@ -392,8 +392,8 @@ def run_oracle(oracle, draws):
     if not todo:
         return
     if not oracle or not os.path.isfile(oracle) or not os.access(oracle, os.X_OK):
-        raise PktDiffError("no oracle at %r: build it with the fork's "
-                           "glide2x/cvg/glide/pktref/build.sh check <dir> (fork_pktref_seq)" % oracle)
+        raise PktDiffError("no oracle at %r: build it with voodoo2/tools/pktref_build.sh <fork checkout> "
+                           "<unpacked|packed> <dir> (fork_pktref_seq, in the logs' colour form)" % oracle)
     out, cur = [], None
     for d in todo:
         if (d.pi, d.cull) != cur:

@@ -294,6 +294,34 @@ repo keeps the sheet and the host keeps every frame.
 - its command-FIFO parser sizes one kind of packet differently from the chip
   (below).
 
+### What the runners refuse, and what each run must prove (review of 2026-12-23)
+
+Two reviews of the transport work found ways a run on `.243` could write packets, or end
+with the box not put back, and still look fine. The tools now refuse those.
+
+| tool | rule | evidence |
+|---|---|---|
+| `v2run.py` | refuses (exit 3) to stage mglx over a `glide2x.dll` that exports `_fxV2XGetTransport@4` unless `MGLX_TRANSPORT` or `FX_V2_CMD_TRANSPORT` holds it at step B, or `--step-c` (and off the 86Box VMs `--attended OPERATOR`) is given. `MGLX_TRANSPORT=2` (the probe) counts as held. | [V] `test_v2run_proves_its_driver.py` |
+| `v2run.py` | the mglx packet proof is strict: the log must be whole (no `!!! log truncated`), name a step for every context, and show `pkts 0`; a build without the emitter needs no counters. `results.json` `mglx_packet_proof`, `mglx_probe` | [V] `test_v2_gate_stepb.py` |
+| `v2run.py` | the quit: a console `quit`, then TILDE `quit`, then a faulted game's dialog closed (never PROCKILL behind a dialog), then a kill only with no dialog up; a kill or fault close is recorded (`quit`, `killed`) and runs glreset9x | [V] `test_v2run_proves_its_driver.py` |
+| `v2batch.py` | judges the plan before it touches the box: `--step-c`/`--attended` never in a cell; a plan with mglx names its `step`; a step B plan holds every mglx cell by the environment; every md5 pin matches the file here; a step C plan runs only with `--step-c`, and off the VMs only attended with `--stepc-record` | [V] `test_plan_problems`, `test_the_committed_plans_may_run_as_their_step_says` |
+| `v2batch.py` | reads the game folder (`glide2x.dll`, `glide3x.dll`, `3dfxgl.dll` and the MiniGL names) before the first cell and after the last; refuses to start on a box that is not as the plan's `box_final` says; records `box_final` with a banner when it is wrong | [V] `test_the_batch_reads_the_game_folder_back_and_says_when_it_is_wrong` |
+| `v2batch.py` | stops on any cell's nonzero exit, a kill, a fault close or a restore error; after such a batch the next one on that host refuses without `--reboot` (`needs_reboot`, carried by a refused batch too) | [V] `test_any_nonzero_exit_stops_the_batch_and_says_why`, `test_a_kill_or_a_fault_stops_the_batch_and_the_next_one_needs_a_reboot` |
+| `gate.py` | a packet anywhere is a FAIL unless `--step-c`; on `.243` `--step-c` also needs the attended record (VM batch and gate, inert batch and verdict, the asm packet diff SAME); "box put back" from `box_final` | [V] `test_v2_gate_stepb.py`, `test_v2_gate.py` |
+| `tools/inertjudge.py` | the speed rule is plan 6.5's: within 1 % AND inside R's spread, both numbers reported; an untimed sound-on warm-up (`sw_ref`) before `sref_1`; "box put back" | [V] `test_v2_gate_stepb.py` |
+| `tools/probejudge.py` | `plans/xport2_probe.json`: PASS only when the transport answered with ABI 1, 44 bytes, flags 0 and a layout step C could use, no packet in any log, the box put back | [V] `test_v2_gate_stepb.py` (12 failure cases) |
+| `tools/shotmatch.py --batch` | a window whose run is no evidence (an `unverified` line, no `results.json`, a packet) is UNVERIFIED | [V] `test_shotmatch.py` |
+| `tools/timer9xclose.py` | closes the `TIMER9X.EXE` console window the 2026-12-21 timer study left on `.243` (below), gracefully, and only that | [V] `test_v2_timer9xclose.py` |
+
+**The `TIMER9X.EXE` window on `.243`.** It is the lane's own leftover:
+- [V] `pre_211959.json`'s WINLIST shows `C:\RETRO_~1\TIMER9X.EXE 2000 C:\RETRO_AGENT\TIMER9X.TXT`,
+  class `tty`, iconic at (3000, 3000), and PROCLIST has no `TIMER9X.EXE`: a finished DOS box.
+- [V] The program is `scripts/fleet/win9x/timer9x.c`, the 2026-12-21 `timeGetTime` study
+  (`results/dither1222/README.md`, `iter1222/MEASURE.md`).
+- `timer9xclose.py --go` closes it with WINKEY9X and answers the "Windows cannot shut down this
+  program" prompt with Yes. It refuses a running `TIMER9X.EXE`, a window with another title or
+  class, and any other dialog. NOT RUN yet.
+
 ### Reading the emulated chip when it stops: `tools/vmsup.py`
 
 86Box parses the Voodoo 2's command FIFO itself. On a header it does not
@@ -1080,6 +1108,13 @@ Found on the way (detail in the results README):
   `retro-gameindex` (every 5 minutes) and `retro-chat-daemon` (every ~10 minutes) touched
   `.243` inside 10 of the 28 timed demos for certain and up to 20 possibly, with no arm bias
   visible (`results/hl1222/host_contacts.json`). Hold them off too for the next timed run.
+  - Since 2026-12-22 `deployhold.py` holds `retro-gameindex` too.
+  - `retro-chat-daemon` is still not held, by decision (review of 2026-12-23, R2 4). It is
+    a shared service with no hold support, and stopping it while Win98 agents are connected is
+    what CLAUDE.md forbids (the Win98 RST crash). Its contacts are the same for every arm.
+    `v2batch.py` records them instead: `summary.json` `host_contacts` (the journal lines
+    naming the host, per cell). A contact inside a timed cell is evidence to weigh, not a
+    refusal.
 - **The box was put back.** The tree matches the library (`verify_after.json`), SYSTEM's
   Glide is the kit's, the Valve registry settings read as before, and no dialog is up.
 

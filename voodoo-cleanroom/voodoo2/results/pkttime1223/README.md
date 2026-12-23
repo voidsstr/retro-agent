@@ -176,6 +176,30 @@ The two mglx builds differ in 9 bytes: the git id in the version line (`24de96bc
 `make dll` builds differ from them the same way [V]: `a7a42de4...` at `b4815918+`, and
 `8ac027ef...` at `8c1d9ab9+` (9 bytes against `a0dcd3fc`).
 
+### The clean rebuild (2026-12-23, review round 2)
+
+`out/pkttime3` was built by `wine.sh` from a clean tree (mglx `3e915aa5`, no `+`). It is the
+pkttime that `minigl/tools/pkttime/run243.py` sends to `.243`.
+
+| file | md5 |
+|---|---|
+| `out/pkttime3/pkttime.exe` (40,960 B; the nonce and the recording's md5 in a `run` line) | `08d9bc25b3a1356d5a4858858dd77df0` |
+| `out/pkttime3/mglx/mglx.dll` (the code pkttime links) = `minigl/out/mglx.dll`, which the plans pin | `a271cca022308f339e1bdb0dcb5aba29` |
+| `out/pkttime3/mglx_rec.dll` (the recorder) | `70e65e24d1412c2bb9c99e7e5e0052db` |
+| `out/pkttime3/demo1.pktrec` (8,134,648 B) | `e18f7e4a2d8376f62b61bed1e8691bc7` |
+| `out/pkttime3/demo1.trace` | `98a521163bca7dd6d846285533082af4` |
+
+What changed, and what did not:
+- [V] The recording differs from `0aded946` in 9 bytes, offsets 37-45: the build stamp in its
+  header (`c03e7529+` became `3e915aa5`) (`cmp -l`). The batches are byte for byte the same.
+- [V] `check.txt` and `time.txt` give the same counts and words as `pkttime2`, but for the stamp,
+  the new `run` line and the host clocks.
+- [V] `pktcost.py p5` over each build's own disassembly and trace prints the same output, line for
+  line. The trace differs only because `pkttime.exe` moved its code.
+- [V] `wine.sh` ends `pkttime under Wine: PASS`. `test_minigl_pkttime.py` with
+  `MGLX_PKTTIME_OUT=out/pkttime3`: 20 passed.
+- Nothing here ran on `.243`.
+
 ## Reproduce (dev host, docker image `retro-wine-gl:bookworm`)
 
     M=voodoo-cleanroom/minigl

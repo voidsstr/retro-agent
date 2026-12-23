@@ -545,6 +545,9 @@ def test_a_batch_folder(tmp_path):
             sh = 0
             cur = {"r1": blink(0), "r2": blink(1), "m1": blink(3), "m2": lambda k: False}[role]
             write_run(root / run, {k + sh: scene(k - nums[0], cursor=cur(k)) for k in nums})
+            # a run with no results.json is no evidence (gate.py's rule, which --batch applies to
+            # each window since 2026-12-23): these are 332ee07b-style runs, nothing unverified
+            (root / run / "results.json").write_text(json.dumps({"gl_driver": "mgl332", "unverified": []}))
             n += 1
             cells.append({"cell": n, "label": "%s_%s" % (role, g), "run": run})
     cells.append({"cell": n + 1, "label": "z_restore", "run": "results/2026_z"})
@@ -571,3 +574,12 @@ def test_a_batch_folder(tmp_path):
     assert rc == 3 and res["verdict"] == "INSUFFICIENT"
     assert S.main(["--batch", str(tmp_path / "nothing")]) == 2
     assert S.main(["--batch", str(bdir), "--r1", "x"]) == 2
+    # one run's results.json gone, or carrying an unverified line: that window is no evidence
+    (root / "results/2026_m2_w140" / "results.json").unlink()
+    (root / "results/2026_r2_s340" / "results.json").write_text(json.dumps({"unverified": ["!!! pins"]}))
+    S.main(["--batch", str(bdir), "--root", str(root), "-o", str(out)])
+    res = json.loads(out.read_text())
+    s340, w140 = res["windows"][:2]
+    assert not s340["pass"] and not w140["pass"] and res["verdict"] == "INSUFFICIENT"
+    assert "UNVERIFIED" in " ".join(s340["why"]) and "!!! pins" in " ".join(s340["why"])
+    assert "no readable results.json" in " ".join(w140["why"])

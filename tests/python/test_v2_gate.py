@@ -20,6 +20,10 @@ V2 = ROOT / "voodoo-cleanroom" / "voodoo2"
 G2 = "c" * 32
 B_MD5 = "b" * 32
 LOG = b"mglx 0.1.7 1a2b3c4 2026-12-21 personality=332 exe=quake2.exe\r\n"
+# a whole step B log: the head, the step line, a summary with no pkt counter - what proves no packet
+# (v2run.mglx_packet_proof; the review of 2026-12-23: a log with no step line no longer does)
+STEP_B_LOG = (LOG + b"pkt: step B - glide2x.dll has no _fxV2XGetTransport@4 (3dfx's Glide, or a fork "
+              b"without the transport)\r\n" + b"summary wglDeleteContext: frames=802 begins=792855\r\n")
 
 
 @pytest.fixture(scope="module")
@@ -71,7 +75,14 @@ def cells_for(gate, a=(20.0, 20.1, 19.9, 20.2, 20.0), b=(22.2, 22.0, 22.1, 22.3,
     return cells
 
 
-def write_batch(tmp_path, cells, reboot=True, after="3dfxgl", stopped=None, logs=None):
+# v2batch.py's read of the game folder after the last cell (gate.py's "box put back" check)
+BOX_FINAL = {"md5": {"glide2x.dll": "cff8df2dc0681bf6608c34b6b32f42da", "glide3x.dll": None,
+                     "3dfxgl.dll": "4cfb7da7421ae4f7b919a1b9d30b5128"}, "dlls": ["3DFXGL.DLL", "GLIDE2X.DLL"],
+             "match": True, "why": []}
+
+
+def write_batch(tmp_path, cells, reboot=True, after="3dfxgl", stopped=None, logs=None,
+                host="192.168.1.243", port=9898):
     bdir = tmp_path / "batch_20261222-010000_mglx_gate"
     bdir.mkdir()
     rows = []
@@ -80,10 +91,11 @@ def write_batch(tmp_path, cells, reboot=True, after="3dfxgl", stopped=None, logs
         run.mkdir()
         (run / "results.json").write_text(json.dumps(res))
         if "mglx_log" in res:
-            (run / "mglx.log").write_bytes((logs or {}).get(label, LOG))
+            (run / "mglx.log").write_bytes((logs or {}).get(label, STEP_B_LOG))
         rows.append({"cell": i, "label": label, "timing": timing, "run": str(run), "fps": res.get("fps")})
-    summ = {"name": "mglx_gate", "host": "192.168.1.243", "stopped": stopped, "reboot": reboot,
-            "config_cfg": {"after": None if after is None else {"gl_driver": after}}, "cells": rows}
+    summ = {"name": "mglx_gate", "host": host, "port": port, "stopped": stopped, "reboot": reboot,
+            "config_cfg": {"after": None if after is None else {"gl_driver": after}}, "cells": rows,
+            "box_final": BOX_FINAL}
     (bdir / "summary.json").write_text(json.dumps(summ))
     (bdir / "batch.log").write_text("batch mglx_gate\n")
     return bdir
@@ -110,8 +122,8 @@ def sub(tmp_path, name):
     return d
 
 
-def judge(gate, bdir, shot_path):
-    return gate.verdict(gate.load_batch(str(bdir)), gate.load_shots([str(shot_path)] if shot_path else []))
+def judge(gate, bdir, shot_path, **kw):
+    return gate.verdict(gate.load_batch(str(bdir)), gate.load_shots([str(shot_path)] if shot_path else []), **kw)
 
 
 def failed(v):
@@ -216,20 +228,22 @@ def test_one_bad_run_fails_the_gate(gate, tmp_path, key, value, check):
     assert clean["pass"] is True and check in failed(v) and v["pass"] is False
 
 
-@pytest.mark.parametrize("line", [b"!!! STUB glArrayElement", b"!!! UNSUPPORTED glTexEnvi GL_BLEND",
-                                  b"log truncated"])
-def test_the_saved_mglx_log_is_read_again(gate, tmp_path, line):
+@pytest.mark.parametrize("line,also", [(b"!!! STUB glArrayElement", []),
+                                       (b"!!! UNSUPPORTED glTexEnvi GL_BLEND", []),
+                                       (b"log truncated", ["no packet"])])     # a cut log proves no "no packet"
+def test_the_saved_mglx_log_is_read_again(gate, tmp_path, line, also):
     # results.json can say nothing (an older runner); the log beside it still fails the gate
-    bdir = write_batch(tmp_path, cells_for(gate), logs={"mglx_3": LOG + line + b"\r\n"})
-    assert failed(judge(gate, bdir, shots(tmp_path))) == ["mglx log"]
+    bdir = write_batch(tmp_path, cells_for(gate), logs={"mglx_3": STEP_B_LOG + line + b"\r\n"})
+    assert failed(judge(gate, bdir, shots(tmp_path))) == ["mglx log"] + also
 
 
 def test_a_missing_or_foreign_mglx_log_fails(gate, tmp_path):
+    # neither proves which step the run drew with either: "no packet" fails beside "mglx log"
     bdir = write_batch(tmp_path, cells_for(gate), logs={"mglx_2": b"mglx 0.1.6 0000000 x\r\n"})
-    assert failed(judge(gate, bdir, shots(tmp_path))) == ["mglx log"]
+    assert failed(judge(gate, bdir, shots(tmp_path))) == ["mglx log", "mglx steps", "no packet"]
     bdir = write_batch(sub(tmp_path, "gone"), cells_for(gate))
     (Path(json.loads((bdir / "summary.json").read_text())["cells"][2]["run"]) / "mglx.log").unlink()
-    assert failed(judge(gate, bdir, shots(tmp_path))) == ["mglx log"]
+    assert failed(judge(gate, bdir, shots(tmp_path))) == ["mglx log", "no packet"]
 
 
 def test_two_mglx_builds_in_one_batch_fail(gate, tmp_path):
@@ -353,9 +367,12 @@ def cells3(gate, a=(20.0, 20.1, 19.9, 20.2, 20.0), b=(22.2, 22.0, 22.1, 22.3, 22
 
 
 def judge3(gate, tmp_path, cells_logs, shot=True, name="b3"):
+    """a three-arm batch writes packets (arm B is step C): judged as plans/mglx_gate_c.json's
+    first run is, in an 86Box VM with step C allowed (gate.py --step-c); the .243 rule and the
+    attended record are tests/python/test_v2_gate_stepb.py's"""
     cells, logs = cells_logs
-    bdir = write_batch(sub(tmp_path, name), cells, logs=logs)
-    return judge(gate, bdir, shots(sub(tmp_path, name + "s")) if shot else None)
+    bdir = write_batch(sub(tmp_path, name), cells, logs=logs, host="127.0.0.1", port=19930)
+    return judge(gate, bdir, shots(sub(tmp_path, name + "s")) if shot else None, allow_packets=True)
 
 
 def test_a_three_arm_batch_that_meets_the_gate_passes(gate, tmp_path):
@@ -525,17 +542,20 @@ def test_a_two_arm_batch_keeps_its_mglx_runs_on_one_step(gate, tmp_path):
     blabs = [lab for lab, _, r in cells if "mglx_log" in r]
     step_b = LOG + SW % (b"1", b"0", b"default") + b"pkt: step B - glide2x.dll has no x\r\n" + SUMMARY_B
     assert failed(judge(gate, write_batch(tmp_path, cells, logs={k: step_b for k in blabs}), shots(tmp_path))) == []
-    assert failed(judge(gate, write_batch(sub(tmp_path, "c"), cells, logs={k: log_c() for k in blabs}),
-                        shots(tmp_path))) == []
+    # all at step C: on .243 that is a packet on silicon, refused; in an 86Box VM with --step-c, fine
+    allc = {k: log_c() for k in blabs}
+    assert failed(judge(gate, write_batch(sub(tmp_path, "c"), cells, logs=allc), shots(tmp_path))) == ["no packet"]
+    assert failed(judge(gate, write_batch(sub(tmp_path, "cvm"), cells, logs=allc, host="127.0.0.1", port=19931),
+                        shots(tmp_path), allow_packets=True)) == []
     mixed = {k: step_b for k in blabs}
     mixed[blabs[2]] = log_c()
     v = judge(gate, write_batch(sub(tmp_path, "m"), cells, logs=mixed), shots(tmp_path))
-    assert failed(v) == ["mglx steps"]
+    assert failed(v) == ["mglx steps", "no packet"]
     # every run drew with both steps (a context on each): one step per arm, so none may
     both = {k: log_c() + step_b[len(LOG) + len(SW % (b"1", b"0", b"default")):] for k in blabs}
     assert all(b"pkt: step C" in x and b"pkt: step B" in x for x in both.values())
     v = judge(gate, write_batch(sub(tmp_path, "both"), cells, logs=both), shots(tmp_path))
-    assert failed(v) == ["mglx steps"] and "drew with both steps" in gate.render(v)
+    assert failed(v) == ["mglx steps", "no packet"] and "drew with both steps" in gate.render(v)
 
 
 def test_the_gate_reads_what_the_step_c_plan_writes(gate):
@@ -645,9 +665,13 @@ def test_the_step_c_shots_and_the_inert_check_are_planned_over_the_xport_glide2x
     assert opt(v, "--gl-driver") == ["mglx"] and opt(v, "--dll") == [xport] and opt(v, "--shots") == []
     assert opt(v, "--env") == ["MGLX_VALIDATE=1"] and pins_ok(v)
     assert [c["label"] for c in rest] == [c["label"] for c in shot["cells"]]
+    hold = ["--env", "MGLX_TRANSPORT=0", "--env", "FX_V2_CMD_TRANSPORT=0"]     # step B by mglx_shot.json itself
+
+    def unheld(args):
+        return args[:-4] if args[-4:] == hold else args
     for c, c0 in zip(rest, shot["cells"]):
         assert opt(c0, "--dll") == [old] and opt(c, "--dll") == [xport], c["label"]
-        assert [x if x != xport else old for x in c["args"]] == c0["args"] and c.get("timing") == c0.get("timing")
+        assert [x if x != xport else old for x in c["args"]] == unheld(c0["args"]) and c.get("timing") == c0.get("timing")
         assert not any(e.startswith("MGLX_") for e in opt(c, "--env")), c["label"]
 
     inert = json.loads((V2 / "plans" / "xport_inert.json").read_text())

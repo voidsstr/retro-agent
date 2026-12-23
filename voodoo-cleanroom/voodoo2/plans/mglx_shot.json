@@ -1,6 +1,21 @@
 {
  "name": "mglx_shot",
- "why": "mglx_shot (docs/v2-minigl-plan.md 6.5, 6.6; WP10): the frames of the pixel gate. Per window 332ee07b twice (r1, r2) and mglx twice (m1, m2), interleaved, one window per run; shotmatch.py matches the frames by content and its verdicts go to gate.py --shots. Windows: swaps 140-160, 340-365 and 540-565 with the default splash (as mglshot1221), 245-276 with FX_GLIDE_NO_SPLASH=1 (the window tgt1221 and lfb1221 shot), and 340-365 at 800x600 (gl_mode 4, the other M1 size: the clip window and the 12.4 ranges change with it). Both arms over the same out/glide2x_v2.dll, sound off. Both arms pin the twelve renderer cvars of plan 6.5 (v2run.py --pin = MGLX_PINS; they are CVAR_ARCHIVE, so .243's unread config.cfg would decide them otherwise - R25): the command line has no room for them, so v2run.py execs them from the end of the run's config.cfg, where an early +set acts, confirms each from Quake II's rewrite of the file, and puts the box's own config.cfg back after the run; v2batch.py downloads it into the batch folder first. FX_V2_SHOT writes 24-bit BMPs: 19-30 MB per run on the box (37 MB at 800x600), fetched and deleted one at a time. Not timings; z_restore last. No packet (2026-12-23): out/glide2x_v2.dll (cff8df2d) has no transport, so mglx draws step B; shotmatch.py --batch refuses a window whose mglx run's own log does not prove it wrote no packet (no 'pkt: step C' line, the summary's pkt counters 0 - v2run.mglx_packet_proof), and gate.py reads this batch's logs again with --other-batch.",
+ "why": "mglx_shot (docs/v2-minigl-plan.md 6.5, 6.6; WP10): the frames of the pixel gate. Per window 332ee07b twice (r1, r2) and mglx twice (m1, m2), interleaved, one window per run; shotmatch.py matches the frames by content and its verdicts go to gate.py --shots. Windows: swaps 140-160, 340-365 and 540-565 with the default splash (as mglshot1221), 245-276 with FX_GLIDE_NO_SPLASH=1 (the window tgt1221 and lfb1221 shot), and 340-365 at 800x600 (gl_mode 4, the other M1 size: the clip window and the 12.4 ranges change with it). Both arms over the same out/glide2x_v2.dll, sound off. Both arms pin the twelve renderer cvars of plan 6.5 (v2run.py --pin = MGLX_PINS; they are CVAR_ARCHIVE, so .243's unread config.cfg would decide them otherwise - R25): the command line has no room for them, so v2run.py execs them from the end of the run's config.cfg, where an early +set acts, confirms each from Quake II's rewrite of the file, and puts the box's own config.cfg back after the run; v2batch.py downloads it into the batch folder first. FX_V2_SHOT writes 24-bit BMPs: 19-30 MB per run on the box (37 MB at 800x600), fetched and deleted one at a time. Not timings; z_restore last. No packet (2026-12-23): out/glide2x_v2.dll (cff8df2d) has no transport, so mglx draws step B; shotmatch.py --batch refuses a window whose mglx run's own log does not prove it wrote no packet (no 'pkt: step C' line, the summary's pkt counters 0 - v2run.mglx_packet_proof), and gate.py reads this batch's logs again with --other-batch. Step B by the plan itself (the review of 2026-12-23): \"step\": \"B\", and every mglx cell also sets --env MGLX_TRANSPORT=0 --env FX_V2_CMD_TRANSPORT=0, so mglx stays at step B even over a glide2x with the transport; v2run.py refuses any mglx run over a glide2x that exports _fxV2XGetTransport@4 with nothing holding it at step B; v2batch.py checks every staged file against \"md5\" before the first cell, refuses a step B plan whose mglx cells do not hold themselves, and after the last cell reads the game folder back against \"box_final\" (glide2x.dll cff8df2d, 3dfxgl.dll 4cfb7da7, no mglx.dll, mgl332.dll or mgl148.dll left); gate.py fails a batch without a matching box_final.",
+ "step": "B",
+ "md5": {
+  "../minigl/out/mglx.dll": "a271cca022308f339e1bdb0dcb5aba29",
+  "out/glide2x_v2.dll": "cff8df2dc0681bf6608c34b6b32f42da",
+  "out/minigl/q2_3dfxgl.dll": "332ee07bf420eae26476223be1cbab1d"
+ },
+ "box_final": {
+  "glide2x.dll": "cff8df2dc0681bf6608c34b6b32f42da",
+  "3dfxgl.dll": "4cfb7da7421ae4f7b919a1b9d30b5128",
+  "absent": [
+   "mglx.dll",
+   "mgl332.dll",
+   "mgl148.dll"
+  ]
+ },
  "common": [
   "--game-dir",
   "E:\\GAMES\\Quake2Win9x"
@@ -87,7 +102,11 @@
     "--pin",
     "gl_modulate=1",
     "--pin",
-    "gl_shadows=0"
+    "gl_shadows=0",
+    "--env",
+    "MGLX_TRANSPORT=0",
+    "--env",
+    "FX_V2_CMD_TRANSPORT=0"
    ]
   },
   {
@@ -171,7 +190,11 @@
     "--pin",
     "gl_modulate=1",
     "--pin",
-    "gl_shadows=0"
+    "gl_shadows=0",
+    "--env",
+    "MGLX_TRANSPORT=0",
+    "--env",
+    "FX_V2_CMD_TRANSPORT=0"
    ]
   },
   {
@@ -255,7 +278,11 @@
     "--pin",
     "gl_modulate=1",
     "--pin",
-    "gl_shadows=0"
+    "gl_shadows=0",
+    "--env",
+    "MGLX_TRANSPORT=0",
+    "--env",
+    "FX_V2_CMD_TRANSPORT=0"
    ]
   },
   {
@@ -339,7 +366,11 @@
     "--pin",
     "gl_modulate=1",
     "--pin",
-    "gl_shadows=0"
+    "gl_shadows=0",
+    "--env",
+    "MGLX_TRANSPORT=0",
+    "--env",
+    "FX_V2_CMD_TRANSPORT=0"
    ]
   },
   {
@@ -423,7 +454,11 @@
     "--pin",
     "gl_modulate=1",
     "--pin",
-    "gl_shadows=0"
+    "gl_shadows=0",
+    "--env",
+    "MGLX_TRANSPORT=0",
+    "--env",
+    "FX_V2_CMD_TRANSPORT=0"
    ]
   },
   {
@@ -507,7 +542,11 @@
     "--pin",
     "gl_modulate=1",
     "--pin",
-    "gl_shadows=0"
+    "gl_shadows=0",
+    "--env",
+    "MGLX_TRANSPORT=0",
+    "--env",
+    "FX_V2_CMD_TRANSPORT=0"
    ]
   },
   {
@@ -595,7 +634,11 @@
     "--pin",
     "gl_modulate=1",
     "--pin",
-    "gl_shadows=0"
+    "gl_shadows=0",
+    "--env",
+    "MGLX_TRANSPORT=0",
+    "--env",
+    "FX_V2_CMD_TRANSPORT=0"
    ]
   },
   {
@@ -683,7 +726,11 @@
     "--pin",
     "gl_modulate=1",
     "--pin",
-    "gl_shadows=0"
+    "gl_shadows=0",
+    "--env",
+    "MGLX_TRANSPORT=0",
+    "--env",
+    "FX_V2_CMD_TRANSPORT=0"
    ]
   },
   {
@@ -771,7 +818,11 @@
     "--pin",
     "gl_modulate=1",
     "--pin",
-    "gl_shadows=0"
+    "gl_shadows=0",
+    "--env",
+    "MGLX_TRANSPORT=0",
+    "--env",
+    "FX_V2_CMD_TRANSPORT=0"
    ]
   },
   {
@@ -859,7 +910,11 @@
     "--pin",
     "gl_modulate=1",
     "--pin",
-    "gl_shadows=0"
+    "gl_shadows=0",
+    "--env",
+    "MGLX_TRANSPORT=0",
+    "--env",
+    "FX_V2_CMD_TRANSPORT=0"
    ]
   },
   {

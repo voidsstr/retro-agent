@@ -1148,9 +1148,9 @@ def test_xport_built_dlls_pass_the_p54c_audit():
 # colour define is set to 1. Every layout line ends with serial=+N, and the oracle exits 3 when
 # the layout changed and the transport's state serial did not.
 
-PKTREF_PIN = "2c02e4c4fc9f6034af98ddc8f0e3249427760eeb"   # 12399ea + the shipped form + serial
+PKTREF_PIN = "bd0cd78728e2d8a01acef63f46b37ec024f234ce"   # 2c02e4c + setstate (grGlideSetState)
 PKTREF = "glide2x/cvg/glide/pktref"
-PKTREF_EXAMPLES = ("colour", "cull", "params", "serial", "split")
+PKTREF_EXAMPLES = ("colour", "cull", "params", "serial", "setstate", "split")
 
 
 def _pktref_tree():
@@ -1294,7 +1294,40 @@ def test_pktref_serial_moves_with_every_layout_change():
     assert dirs[:3] == ["state", "cull", "state"] and same(lays[1], lays[2])  # cull=negative twice
     for name in PKTREF_EXAMPLES:     # every layout line of every recording says how far it moved
         for out in (name + ".out", name + ".packed.out"):
-            assert all(re.fullmatch(r"\+[12]", x.get("serial", "")) for x in _layouts(ex / out)), out
+            assert all(re.fullmatch(r"\+[123]", x.get("serial", "")) for x in _layouts(ex / out)), out
+
+
+def test_pktref_setstate_runs_update_param_index_and_moves_the_serial_by_three():
+    """examples/setstate.txt (review 2026-12-23, R1 7): grGlideSetState recomputes the parameter set
+    in _grUpdateParamIndex - the path grHints(STWHINT) and _grValidateState take - and every
+    setstate line moves the serial by 3 (_grUpdateParamIndex, _grRebuildDataList,
+    _grUpdateTriPacketHdr), the same state twice included; the hint adds W0 to the same state."""
+    tree = _pktref_or_skip("the setstate route")
+    ex = tree / PKTREF / "examples"
+    dirs = [ln.split()[0] for ln in (ex / "setstate.txt").read_text().split("\n")
+            if ln.split() and ln.split()[0] in ("setstate", "cull", "state")]
+    assert dirs.count("setstate") >= 5 and "state" not in dirs, dirs
+    for out in ("setstate.out", "setstate.seq.out", "setstate.packed.out", "setstate.packed.seq.out"):
+        lays = _layouts(ex / out)
+        assert [x["serial"] for x in lays] == ["+3" if d == "setstate" else "+1" for d in dirs], out
+    lays = _layouts(ex / "setstate.out")
+    assert [x["paramIndex"] for x in lays[:5]] == ["0x05", "0x05", "0x0b", "0x2b", "0x3b"]
+    assert lays[0] == lays[1]                              # the same state again: only the serial
+    assert int(lays[4]["vertexBytes"]) == int(lays[3]["vertexBytes"]) + 4   # hints=2: + W0
+    assert (ex / "setstate.out").read_text().count("setstate words=") == dirs.count("setstate")
+
+
+def test_pktref_records_catch_update_param_index_without_its_bump(tmp_path):
+    """A copy of gglide.c without _grUpdateParamIndex's increment: the exit-3 check cannot see it
+    (the next two bumps move the serial before any field changes), the setstate recordings can"""
+    tree = _pktref_or_skip("the _grUpdateParamIndex bump")
+    sh = _pktref_shadow(tree, tmp_path / "t", drop="the parameter set may differ")
+    rc, lines, text = _pktref_check(sh, tmp_path / "o")
+    assert rc == 1, text[-3000:]
+    assert ("check: %d match, 2 differ" % (2 * len(PKTREF_EXAMPLES) - 2)) in lines, text[-1000:]
+    assert [ln for ln in lines if ln.startswith("DIFFERS")] == [
+        "DIFFERS: fork_pktref < setstate.txt vs setstate.out",
+        "DIFFERS: fork_pktref_seq < setstate.txt vs setstate.seq.out"], text[-1000:]
 
 
 def test_pktref_catches_a_layout_change_without_a_serial_bump(tmp_path):

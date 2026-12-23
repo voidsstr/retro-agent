@@ -15,9 +15,13 @@ PASS needs every check: the batch ran whole after one clean boot; a warm-up over
 timing; per sound setting (s_initsound 0, and the launcher's sound) the timed runs in the order
 R X X R R X X R R X; every run 688 frames of demo1 at 640x480, the plan's pins held, no '!!!'
 line, no dialog left open, the game folder and config.cfg put back; config.cfg names 3dfxgl
-after the last cell; and per sound setting |median(X) - median(R)| no larger than the spread
-(max - min) of the R runs. The pixel half is tools/shotmatch.py --batch on the
-xport2_inert_shot batch: every window PASS. Exit 0 PASS, 1 FAIL, 2 unreadable.
+after the last cell; the batch's own read of the game folder after the last cell matching
+(summary.json box_final: glide2x.dll cff8df2d, 3dfxgl.dll 4cfb7da7, nothing staged left); and per
+sound setting BOTH |median(X) / median(R) - 1| <= 1 % AND |median(X) - median(R)| no larger than
+the spread (max - min) of the R runs - a noisy R alone cannot pass a slower X (the review of
+2026-12-23). Untimed cells (the warm-ups: one before each sound setting) are not in the order.
+The pixel half is tools/shotmatch.py --batch on the xport2_inert_shot batch: every window PASS.
+Exit 0 PASS, 1 FAIL, 2 unreadable.
 """
 import argparse
 import json
@@ -34,6 +38,7 @@ REF_MD5 = "cff8df2dc0681bf6608c34b6b32f42da"     # out/glide2x_v2.dll, fork e270
 CAND_MD5 = "91c78e4aef8adf72ede5a15063f5ec2b"    # results/xport2_1223/out/glide2x_v2.dll, 2c02e4c
 GL_MD5 = gate.M_MD5                               # Kingpin's MiniGL 1.48 (out/minigl/mgl148.dll)
 ORDER = "RXXRRXXRRX"
+MAX_REL = 0.01          # |median X / median R - 1| at most 1 %, as well as inside R's spread
 
 
 def verdict(batch, ref=REF_MD5, cand=CAND_MD5, gl=GL_MD5):
@@ -102,6 +107,9 @@ def verdict(batch, ref=REF_MD5, cand=CAND_MD5, gl=GL_MD5):
         after_cfg = gate.v2run.config_cvars(batch["config_after"]).get("gl_driver")
     check("config.cfg names 3dfxgl", after_cfg == "3dfxgl",
           "after the last cell config.cfg says gl_driver %s" % after_cfg)
+    bfp = gate.box_final_problems(summ)
+    check("box put back", not bfp, "; ".join(bfp[:4]) if bfp else
+          "after the last cell the game folder read back as it should be (summary.json box_final)")
 
     speed = {}
     for setting, off in (("sound off", True), ("sound on", False)):
@@ -115,9 +123,13 @@ def verdict(batch, ref=REF_MD5, cand=CAND_MD5, gl=GL_MD5):
         if len(fr) >= 2 and fx and None not in fr + fx:
             mr, mx = statistics.median(fr), statistics.median(fx)
             spread = max(fr) - min(fr)
-            s.update(median_r=mr, median_x=mx, spread_r=spread, diff=mx - mr, ratio=mx / mr)
-            check("speed, %s" % setting, abs(mx - mr) <= spread,
-                  "median R %.3f, median X %.3f (%+.3f, x%.4f); R's spread %.3f" % (mr, mx, mx - mr, mx / mr, spread))
+            rel = mx / mr - 1
+            s.update(median_r=mr, median_x=mx, spread_r=spread, diff=mx - mr, ratio=mx / mr, rel=rel)
+            in_spread, in_rel = abs(mx - mr) <= spread, abs(rel) <= MAX_REL
+            check("speed, %s" % setting, in_spread and in_rel,
+                  "median R %.3f, median X %.3f (%+.3f, %+.2f %%: %s 1 %%); R's spread %.3f (%s)" % (
+                      mr, mx, mx - mr, 100 * rel, "within" if in_rel else "OUTSIDE", spread,
+                      "the difference is inside it" if in_spread else "the difference is OUTSIDE it"))
         else:
             check("speed, %s" % setting, False, "no complete set of timed runs (R %s, X %s)" % (fr, fx))
         speed[setting] = s

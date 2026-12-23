@@ -19,8 +19,8 @@ now name this build: two for the inert check and two for step C. None of them ha
 
 | | |
 |---|---|
-| fork branch | `voodoo2-g3-xport2`, pushed; head **`2c02e4c`** |
-| commits | `174026f` merges `voodoo2-g3-xport` `26b5243` onto `e2706dd`; `2c02e4c` states the transport's contract for unpacked colour and builds the packet oracle in the shipped form |
+| fork branch | `voodoo2-g3-xport2`, pushed; head **`bd0cd78`** (the DLLs' sources are `2c02e4c`'s) |
+| commits | `174026f` merges `voodoo2-g3-xport` `26b5243` onto `e2706dd`; `2c02e4c` states the transport's contract for unpacked colour and builds the packet oracle in the shipped form; `bd0cd78` adds the oracle's `setstate` directive and touches only `glide2x/cvg/glide/pktref/` |
 | builds | `out/` (gitignored); `candidate_BUILD.txt` is its `BUILD.txt` |
 | deployed | no. `.243` still runs cff8df2d (`e2706dd`) |
 | plans that use it | `../../plans/xport_inert.json`, `xport_inert_shot.json`, `mglx_gate_c.json`, `mglx_shot_c.json`, all NOT RUN |
@@ -35,7 +35,10 @@ now name this build: two for the inert check and two for step C. None of them ha
 | `glide2x_v2_tcs.dll` | `b22b9be3fa5f0a9689cfda7334f8b9bb` | 242190 |
 | `glide3x_v2.dll` | `63dc4ae6aade6675a2ee98dfb57372ab` | 262158 |
 
-Rebuild with the clone at `2c02e4c` (`out/` is gitignored, so a run elsewhere needs this):
+Rebuild with the clone at `2c02e4c` or `bd0cd78` (`out/` is gitignored, so a run elsewhere
+needs this). [V] `git diff --stat 2c02e4c bd0cd78 -- glide2x glide3x swlibs` lists only the
+seven `pktref/` files, none of which a DLL build reads, so `out/` was not rebuilt for
+`bd0cd78` and its md5s stand:
 
     GLIDE_V2_TREE=$PWD/voodoo-cleanroom/build/v2fork-xport2 \
     V2_OUT=$PWD/voodoo-cleanroom/voodoo2/results/xport2_1223/out \
@@ -99,7 +102,7 @@ sent (255, 128, 0, 255) as 0xffffff00 instead of 0xffff8000 (fork `pktref/README
 from scratch (gglide.c 2332-2540) before it calls `_grUpdateTriPacketHdr`. The serial is
 still right: `_grRebuildDataList` bumps at its top, and the call it ends in bumps again after
 the last write. The merge message (`174026f`) has it right. The commit is pushed, so it is not
-amended.
+amended; `bd0cd78`'s message carries the correction (review of 2026-12-23, R1 6).
 
 ## The oracle (`pktref/`) in the shipped form
 
@@ -137,6 +140,22 @@ Checked 2026-12-23:
 | mutation: `_grRebuildDataList`'s bump removed | [V] 0/10 match |
 | mutation: G and B swapped in the data list | [V] 8 differ |
 | mutation: packed-colour bit forced on | [V] 8 differ |
+
+**`setstate` (`bd0cd78`, review of 2026-12-23, R1 7).** The `state` directive calls
+`_grRebuildDataList` directly, so no recording ran the first of the three bumps, the one in
+`_grUpdateParamIndex`: the path `grGlideSetState`, `grHints(GR_HINT_STWHINT)` and
+`_grValidateState` take. `setstate key=<n> ...` calls the public `grGlideSetState` (in
+`gglide.c`, linked already) with a copy of the gc's state; the keys are the fields
+`_grUpdateParamIndex` reads. `examples/setstate.txt` walks RGB + 1/z, + A + 1/w, + S0 T0,
++ W0 (`hints=2`) and a cull change.
+
+| check | result |
+|---|---|
+| `build.sh check`, shipped form | [V] 12 match, 0 differ; the ten older recordings unchanged |
+| the packed form, through `voodoo2/tools/pktref_build.sh ... packed` | [V] 12 match, 0 differ; `colour=packed` proven |
+| every `setstate` line | [V] `serial=+3`, the same state twice included; paramIndex 0x05, 0x05, 0x0b, 0x2b, 0x3b |
+| mutation: `_grUpdateParamIndex`'s bump removed | [V] 10 match, 2 differ: `setstate` only. The exit-3 check cannot see it, because the next two bumps move the serial before any field changes; the recorded `+3` does |
+| not covered | `grHints` itself (diglide.c) and `_grValidateState` (gsst.c) are not linked: both reach the layout only through `_grUpdateParamIndex` [V source] |
 
 ## Same code: the only differences are the transport, the serial and the mode record
 
@@ -263,6 +282,10 @@ What this proves and what it does not:
   same packets.
 - The oracle runs Glide's C setup, not the asm setup that `glide2x_v2.dll` uses. [V] The
   function compare shows the asm setup (`_trisetup*`) identical in both builds.
+- **So "the same stream" is the C path's.** [I] The asm setup writes the same words: nobody has
+  compared it with the C path packet by packet. That diff (asm against C, the same draws) is a
+  precondition of the first step C run: `gate.py`'s step C record names it (`asm_diff`), and
+  `plans/mglx_gate_c.json` and `mglx_shot_c.json` say so (review of 2026-12-23, R1 3).
 - The state calls (combine, texture, depth) were not replayed as calls: the replay sets the
   parameter set they lead to. [V] Their code is identical in both builds (function compare).
   The one function they share with the transport, `_grUpdateParamIndex`, differs only by the
@@ -285,7 +308,9 @@ What this proves and what it does not:
 | `test_pktref_oracle_builds_and_reproduces_its_recorded_examples` | the shipped form by default: `colour: unpacked`, 10 match |
 | `test_pktref_packed_form_still_reproduces_its_records` | the packed records: 10 match |
 | `test_pktref_records_the_shipped_unpacked_colour_and_keeps_the_packed_record` | the four float words; no bit 28; the packed 0xffffff00 / 0xffff8000 kept |
-| `test_pktref_serial_moves_with_every_layout_change` | +2 per state, +1 per cull, in both forms; every layout line carries it |
+| `test_pktref_serial_moves_with_every_layout_change` | +2 per state, +1 per cull, in both forms; every layout line carries it (+3 for setstate) |
+| `test_pktref_setstate_runs_update_param_index_and_moves_the_serial_by_three` | `PKTREF_PIN = bd0cd78`: +3 per setstate in all four recordings, the repeated state equal, the hint adds W0 |
+| `test_pktref_records_catch_update_param_index_without_its_bump` | a copy without `_grUpdateParamIndex`'s bump: `10 match, 2 differ`, `setstate` only |
 | `test_pktref_catches_a_layout_change_without_a_serial_bump` | a copy without the bump exits 3 with the message |
 | `test_the_step_c_plans_name_the_builds_they_run` (test_v2_gate.py) | the four plans name 91c78e4a / `2c02e4c` and cff8df2d / `e2706dd`, nothing replaced since |
 
@@ -306,16 +331,19 @@ serial changed, the oracle's check disabled, a plan naming 0b4553a9).
   iterated RGB is X Y R G B (A) Z W ..., so mglx writes those packets with its C body. That
   changes what step C costs on the P54C (F7: estimate 1.9-2.4M clocks a frame against 0.90M
   planned). Measure it.
-- **The packet tools' oracle is still `26b5243`'s.** Since retro-agent `ec4a016d` (another
-  job) they work in the unpacked form: g2rec's fake transport sends it by default, and
-  `voodoo2/tools/pktref_build.sh` builds the oracle in the form asked for and proves it.
-  `PKTREF_FORK` still defaults to `build/v2fork-xport` (`26b5243`).
+- **The packet tools' oracle is `build/v2fork-xport2` since 2026-12-23** (review R2 9):
+  `PKTREF_FORK` defaults there in `minigl/wine/q2pkt.sh`, `test_g2rec_xport.py`,
+  `test_pktdiff.py`, `test_minigl_wine.py` and `minigl/README.md`. `test_pktdiff.py`'s frames are
+  in the packed form, so it now builds its oracle packed through
+  `voodoo2/tools/pktref_build.sh` (which proves the form) instead of `build.sh check`, which
+  at `2c02e4c` and later builds the unpacked form. [V] `test_pktdiff.py` and
+  `test_g2rec_xport.py` pass against `bd0cd78` (35 tests). Before 2026-12-23 it was `build/v2fork-xport`
+  (`26b5243`).
   - [V] Built unpacked by `pktref_build.sh`, `26b5243`'s oracle writes the same packets as
     `2c02e4c`'s: the three demo1 replays above give the same three md5s, and four of the five
     examples match once ` serial=+N` is removed.
   - It cannot read `serial.txt`: the `cull` directive is new in `2c02e4c` (exit 2).
-  - So moving the default to `build/v2fork-xport2` adds only the serial check. Those files
-    belong to another job and were not changed here.
+  - So moving the default to `build/v2fork-xport2` adds only the serial check.
 - Step B and step C still differ in a few clipped polygons that are not convex on screen (an
   XFAIL in `test_minigl_wine.py`; the open decision in `minigl/CHANGELOG.md`). Not changed here.
 

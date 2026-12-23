@@ -11,6 +11,11 @@ packet oracle, fork_pktref_seq, built from the fork checkout and RUN AS A BLACK 
 is data; no fork source is read); those tests SKIP LOUDLY without the fork checkout (or set
 PKTREF_SEQ to a built one). The unroller and the stream comparison need no oracle.
 
+The frames here are in the PACKED colour form (one ARGB word, paramMask bit 28), so the oracle
+is built packed by voodoo2/tools/pktref_build.sh, which proves the form it built - from any fork
+checkout that carries the oracle with its one colour define (26b5243 or 2c02e4c; 2c02e4c's own
+"build.sh check" builds the unpacked form). A given PKTREF_SEQ must answer the packed mask too.
+
 PKTDIFF_PY=<a copy of pktdiff.py> runs every test against that copy (how the checks were shown
 to fail against a broken tool).
 """
@@ -26,8 +31,9 @@ import pytest
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TOOL = os.environ.get("PKTDIFF_PY") or os.path.join(ROOT, "voodoo-cleanroom", "voodoo2", "tools",
                                                      "pktdiff.py")
-FORK = os.environ.get("PKTREF_FORK") or os.path.join(ROOT, "voodoo-cleanroom", "build", "v2fork-xport")
+FORK = os.environ.get("PKTREF_FORK") or os.path.join(ROOT, "voodoo-cleanroom", "build", "v2fork-xport2")
 PKTREF = os.path.join("glide2x", "cvg", "glide", "pktref", "build.sh")
+BUILD = os.path.join(ROOT, "voodoo-cleanroom", "voodoo2", "tools", "pktref_build.sh")
 
 spec = importlib.util.spec_from_file_location("pktdiff_under_test", TOOL)
 pd = importlib.util.module_from_spec(spec)
@@ -127,19 +133,33 @@ def write(tmp_path, name, lines):
     return str(p)
 
 
+def rgb_mask(seq):
+    """the paramMask the oracle answers for RGB alone: 0x10000400 packed, 0x00000400 unpacked"""
+    r = subprocess.run([seq], input="state paramIndex=0x01 cull=disable\n", capture_output=True,
+                       text=True, timeout=60)
+    for line in r.stdout.splitlines():
+        if line.startswith("layout ") and "paramMask=0x" in line:
+            return line.split("paramMask=0x", 1)[1][:8]
+    return None
+
+
 @pytest.fixture(scope="module")
 def oracle(tmp_path_factory):
     seq = os.environ.get("PKTREF_SEQ")
     if seq:
+        got = rgb_mask(seq)
+        if got != "10000400":
+            pytest.fail("PKTREF_SEQ=%s answers paramMask 0x%s for RGB, not the packed 0x10000400 "
+                        "these frames are in" % (seq, got))
         return seq
     if not os.path.isfile(os.path.join(FORK, PKTREF)):
         pytest.skip("!!! step B NOT turned into packet words: no fork checkout with the packet "
                     "oracle at %s (PKTREF_FORK, or PKTREF_SEQ=<a built fork_pktref_seq>)" % FORK)
     out = str(tmp_path_factory.mktemp("pktref"))
-    b = subprocess.run(["sh", PKTREF, "check", out], cwd=FORK, capture_output=True, text=True, timeout=600)
+    b = subprocess.run(["sh", BUILD, FORK, "packed", out], capture_output=True, text=True, timeout=600)
     seq = os.path.join(out, "fork_pktref_seq")
-    if b.returncode != 0 or not os.path.isfile(seq):
-        pytest.fail("the fork's packet oracle did not build: %s" % (b.stdout + b.stderr)[-2000:])
+    if b.returncode != 0 or not os.path.isfile(seq) or "colour=packed" not in b.stdout:
+        pytest.fail("the fork's packet oracle did not build packed: %s" % (b.stdout + b.stderr)[-2000:])
     return seq
 
 

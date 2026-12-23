@@ -835,6 +835,7 @@ def unproven_packets(rdir):
     does, or when the run is not an mglx run): v2run.mglx_packet_proof, the .243 rule"""
     lp = os.path.join(rdir, "mglx.log")
     is_mglx = os.path.exists(lp)
+    res = {}
     try:
         with open(os.path.join(rdir, "results.json")) as f:
             res = json.load(f)
@@ -850,8 +851,39 @@ def unproven_packets(rdir):
     if os.path.exists(lp):
         with open(lp, "rb") as f:
             log = f.read()
-    ok, why, _ = v2run.mglx_packet_proof(log)
+    ok, why, _ = v2run.mglx_packet_proof(log, res.get("mglx_emitter"))
     return None if ok else why
+
+
+def unverified_lines(rdir):
+    """what makes this run no evidence, by gate.py's rule (its "no !!!", "game folder put back"
+    and "mglx log" checks): the results.json "unverified" lines, a restore_error or a kill, no
+    results.json at all, and for an mglx run its saved log read again (v2run.mglx_log_checks:
+    another build's first line, a STUB, an UNSUPPORTED or a cap). [] = none."""
+    try:
+        with open(os.path.join(rdir, "results.json")) as f:
+            res = json.load(f)
+    except (OSError, ValueError) as e:
+        return ["no readable results.json (%s)" % e]
+    out = list(res.get("unverified") or [])
+    if res.get("restore_error"):
+        out.append("restore_error: %s" % res["restore_error"])
+    if res.get("killed") or "killed" in (res.get("note") or ""):
+        out.append("quake2.exe was killed")
+    m = res.get("mglx")
+    if m or "mglx_log" in res:
+        if V2 not in sys.path:
+            sys.path.insert(0, V2)
+        import v2run
+        lp = os.path.join(rdir, "mglx.log")
+        log = None
+        if os.path.exists(lp):
+            with open(lp, "rb") as f:
+                log = f.read()
+        _, lines = v2run.mglx_log_checks((m or {}).get("expected") or "", log,
+                                         res.get("mglx_log") or v2run.MGLX_LOG_PATH)
+        out += [x for x in lines if x not in out]
+    return out
 
 
 def batch_windows(bdir, root, spies, step_c=False):
@@ -885,6 +917,12 @@ def batch_windows(bdir, root, spies, step_c=False):
         if pk:
             out.append((gname, None, None, "PACKETS - no step C on silicon (plan 6.5; --step-c for "
                         "plans/mglx_shot_c.json): " + "; ".join("%s: %s" % (r.upper(), w) for r, w in pk)))
+            continue
+        uv = [(r, unverified_lines(dirs[r])) for r in ROLES]
+        uv = [(r, w) for r, w in uv if w]
+        if uv:
+            out.append((gname, None, None, "UNVERIFIED - a run that is no evidence (gate.py's rule): "
+                        + "; ".join("%s: %s" % (r.upper(), w[0][:160]) for r, w in uv)))
             continue
         spy = spies.get(gname)
         if spy is None:

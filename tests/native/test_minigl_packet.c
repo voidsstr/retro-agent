@@ -995,11 +995,78 @@ TEST(t_attach)
     attach();
     CHECK(g_ctx.em.tp == 0, "a smaller structure");
     g_tp.size = (FxU32)sizeof g_tp;
-    g_tp.forget = 0;
+    /* each of the eight members in turn (the review of 2026-12-23: nulling forget alone let a
+       copy with the fifoPtr or makeRoom check removed pass) */
+    {
+        static const char *const member[8] = { "fifoPtr", "fifoRoom", "cullStripHdr", "paramMask",
+                                                "vertexBytes", "stateSerial", "makeRoom", "forget" };
+        int m;
+        for (m = 0; m < 8; m++) {
+            char what[64];
+            tp_reset();
+            switch (m) {
+            case 0: g_tp.fifoPtr = 0; break;
+            case 1: g_tp.fifoRoom = 0; break;
+            case 2: g_tp.cullStripHdr = 0; break;
+            case 3: g_tp.paramMask = 0; break;
+            case 4: g_tp.vertexBytes = 0; break;
+            case 5: g_tp.stateSerial = 0; break;
+            case 6: g_tp.makeRoom = 0; break;
+            default: g_tp.forget = 0; break;
+            }
+            g_nl = 0;
+            attach();
+            snprintf(what, sizeof what, "a NULL %s: no transport", member[m]);
+            CHECK(g_ctx.em.tp == 0, what);
+            snprintf(what, sizeof what, "a NULL %s: the NULL-member line", member[m]);
+            CHECK(has_line("!!! pkt: step B - the transport has a NULL member"), what);
+            snprintf(what, sizeof what, "a NULL %s: no step C line", member[m]);
+            CHECK(count_prefix("pkt: step C") == 0, what);
+        }
+        tp_reset();
+    }
+    /* MGLX_TRANSPORT=2, the zero-packet probe: the same lookup and checks, the struct logged,
+       and step B - em.tp stays 0, and neither makeRoom nor forget is called */
+    g_serial = 7;
+    g_pm = 0x003F7C00u;
+    g_hdr = 0x003F7C03u;
+    g_vb = 40;
+    g_room = 4096;
+    g_mr_calls = g_forget_calls = g_get_calls = 0;
+    mgl_sw.transport = MGL_TRANSPORT_PROBE;
+    g_nl = 0;
     attach();
-    CHECK(g_ctx.em.tp == 0, "a NULL member");
-    CHECK(has_line("!!! pkt: step B - the transport has a NULL member"), "NULL member");
+    CHECK(g_ctx.em.tp == 0, "the probe: no transport kept");
+    CHECK(g_get_calls == 1 && g_get_abi == 1, "the probe: the export called once, ABI 1");
+    CHECK(g_mr_calls == 0 && g_forget_calls == 0, "the probe: neither makeRoom nor forget");
+    CHECK(count_prefix("pkt: step C") == 0, "the probe: no step C line");
+    {
+        char want[400];
+        snprintf(want, sizeof want, "pkt: step B - MGLX_TRANSPORT=2 (probe): transport ABI 1, %u "
+                 "bytes, flags 0x1, serial 7, paramMask 0x003f7c00, cullStripHdr 0x003f7c03, "
+                 "vertexBytes 40, fifoRoom 4096, fifoPtr %08X, CMDFIFO mode as step C needs; "
+                 "nothing written", (unsigned)sizeof g_tp, (unsigned)(size_t)g_ptr);
+        CHECK(has_line(want), "the probe's line");
+    }
+    /* the probe still takes every step B reason before it */
+    g_get_null = 1;
+    g_nl = 0;
+    attach();
+    CHECK(g_ctx.em.tp == 0 && count_prefix("pkt: step B - MGLX_TRANSPORT=2") == 0 &&
+          count_prefix("pkt: step B - _fxV2XGetTransport@4(1) returned NULL") == 1,
+          "the probe over a NULL answer says NULL");
+    g_get_null = 0;
+    g_tp.forget = 0;
+    g_nl = 0;
+    attach();
+    CHECK(g_ctx.em.tp == 0 && count_prefix("pkt: step B - MGLX_TRANSPORT=2") == 0 &&
+          has_line("!!! pkt: step B - the transport has a NULL member"),
+          "the probe over a NULL member says so");
     g_tp.forget = fake_forget;
+    mgl_sw.transport = 1;
+    g_nl = 0;
+    attach();
+    CHECK(g_ctx.em.tp == &g_tp, "after the probe, MGLX_TRANSPORT=1 is step C again");
     mgl_sw.transport = 0;
     g_gmh_calls = 0;
     attach();

@@ -10,7 +10,7 @@ WP8 step C of voodoo-cleanroom/docs/v2-minigl-plan.md, clean-room lane, 2026-12-
   default and what the shipping fork sends (the oracle built with GLIDE_PACKED_RGB=0 by
   voodoo2/tools/pktref_build.sh), and packed with G2REC_XPORT_PACKED=1 (GLIDE_PACKED_RGB=1, the
   oracle's own examples checked too). SKIPS LOUDLY without the fork checkout (PKTREF_FORK, default
-  voodoo-cleanroom/build/v2fork-xport).
+  voodoo-cleanroom/build/v2fork-xport2).
 - pktref_build.sh writes nothing into the fork checkout and refuses a build.sh that does not name
   the define exactly once.
 """
@@ -24,7 +24,7 @@ import pytest
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 NATIVE = os.path.join(ROOT, "tests", "native", "test_g2rec_xport.c")
 HEADER = os.path.join(ROOT, "voodoo-cleanroom", "voodoo2", "tools", "g2rec", "g2rec_xport.h")
-FORK = os.environ.get("PKTREF_FORK", os.path.join(ROOT, "voodoo-cleanroom", "build", "v2fork-xport"))
+FORK = os.environ.get("PKTREF_FORK", os.path.join(ROOT, "voodoo-cleanroom", "build", "v2fork-xport2"))
 PKTREF = os.path.join("glide2x", "cvg", "glide", "pktref", "build.sh")
 BUILD = os.path.join(ROOT, "voodoo-cleanroom", "voodoo2", "tools", "pktref_build.sh")
 CULLS = ("disable", "negative", "positive")
@@ -71,7 +71,7 @@ def git_status(path):
 def test_every_layout_is_the_oracles(native, tmp_path, form):
     if not os.path.isfile(os.path.join(FORK, PKTREF)):
         pytest.skip("!!! the fake's 768 %s layouts NOT compared with the fork's packet oracle: no fork "
-                    "checkout at %s (PKTREF_FORK; default voodoo-cleanroom/build/v2fork-xport)" % (form, FORK))
+                    "checkout at %s (PKTREF_FORK; default voodoo-cleanroom/build/v2fork-xport2)" % (form, FORK))
     before = git_status(FORK)
     out = str(tmp_path / "pktref")
     b = subprocess.run(["sh", BUILD, FORK, form, out], capture_output=True, text=True, timeout=600)

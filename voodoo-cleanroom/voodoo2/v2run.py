@@ -32,12 +32,27 @@ dialog (WINLIST, class #32770) left open when the game has gone.
     python3 voodoo-cleanroom/voodoo2/v2run.py --port 19930 --dll voodoo-cleanroom/voodoo2/out/glide2x_v2.dll \\
         --shots 2,10,20,30,45,60,80,400,1200 --vmshot 12 --label vm-ours
 
+Step C is never run by accident (the review of 2026-12-23). Before anything is uploaded, a run
+that stages mglx (by --gl-driver mglx, or by an mglx RT_VERSION in any staged DLL) is judged
+against the export table of the glide2x.dll the game will load - the --dll file, or the box's
+game-local or SYSTEM copy for keep and stock. If that glide2x exports the transport
+(fxV2XGetTransport, any decoration) the run is refused unless --env MGLX_TRANSPORT=0 or 2 (2: the
+zero-packet probe) or FX_V2_CMD_TRANSPORT=0 holds mglx at step B, or --step-c is given; --step-c
+on any host but the 86Box VMs (127.0.0.1:19930/19931) also needs --attended OPERATOR. A plan
+never carries either flag (v2batch.py refuses one that does). The verdict is results.json
+"step_c_guard".
+
 Rules this follows (CLAUDE.md, the Win9x sections): agent-internal commands
 plus LAUNCH only - no EXEC of a shell; DOWNLOAD to read a file; a LAUNCH line
 under 127 characters; a graceful close; RETRO_CHAT.EXE stopped for the run and
-started again. A Quake II that does not quit is asked to by console, and killed
-only as a last resort (a kill degrades DirectSound until the next reboot: the
-result says so).
+started again. A Quake II that does not quit is asked to by console - typed only
+while quake2.exe has the focus - and then: a fault dialog over it is closed with
+its own Close button (hlrun.py's way; a faulted Win9x process is never
+PROCKILLed), any other dialog is left alone and the run says so (restore_error:
+a batch stops), and only with no dialog up is it killed (a kill degrades
+DirectSound until the next reboot: the result says so). After a kill or a fault
+exit, glreset9x hands the monitor back to the 2D card (results.json "glreset").
+Only files this run changed are put back, each read back and compared.
 """
 import argparse
 import asyncio
@@ -223,6 +238,147 @@ def mglx_version(data):
     return "mglx %s.%s.%s" % m.groups() if m else None
 
 
+# ---- step C on silicon: never by accident (the review of 2026-12-23, R1 1 and R2 1) ---------------
+# mglx writes packet-3 words into the CMDFIFO itself (step C) whenever the glide2x.dll in its process
+# exports the transport and nothing holds it at step B (minigl/src/emit_pkt.c mgl_pkt_attach). Plan
+# 6.5: no step C on .243 before a clean one in the 86Box VM, and the user present for the first.
+TRANSPORT_NAME_RE = re.compile(r"_?fxV2XGetTransport(@\d+)?")   # the fork's .def exports four forms
+SYSTEM_GLIDE2X = "C:\\WINDOWS\\SYSTEM\\GLIDE2X.DLL"           # what Win98 loads without a game-local one
+VM_AGENTS = {("127.0.0.1", 19930), ("127.0.0.1", 19931)}       # the 86Box Win98 VMs (scripts/vm/win98)
+MGLX_TRANSPORT_PROBE = 2                                       # minigl/src/mgl.h MGL_TRANSPORT_PROBE
+
+
+def pe_exports(data):
+    """the names in a PE's export table: a list ([] when it exports nothing), or None when the bytes
+    are not a PE whose table can be read - which the guard reads as 'may have the transport'"""
+    try:
+        if not data or data[:2] != b"MZ":
+            return None
+        pe = struct.unpack_from("<I", data, 0x3C)[0]
+        if data[pe:pe + 4] != b"PE\0\0":
+            return None
+        nsec = struct.unpack_from("<H", data, pe + 6)[0]
+        optsize = struct.unpack_from("<H", data, pe + 20)[0]
+        opt = pe + 24
+        magic = struct.unpack_from("<H", data, opt)[0]
+        if magic not in (0x10B, 0x20B):
+            return None
+        dd = opt + (96 if magic == 0x10B else 112)
+        if struct.unpack_from("<I", data, dd - 4)[0] < 1:      # NumberOfRvaAndSizes
+            return []
+        erva = struct.unpack_from("<I", data, dd)[0]
+        if not erva:
+            return []
+        secs = [struct.unpack_from("<IIII", data, opt + optsize + 40 * i + 8) for i in range(nsec)]
+
+        def off(rva):
+            for vsize, va, rawsize, rawptr in secs:
+                if va <= rva < va + max(vsize, rawsize):
+                    return rva - va + rawptr
+            raise ValueError("RVA %#x lies in no section" % rva)
+
+        e = off(erva)
+        nnames, names_rva = struct.unpack_from("<I", data, e + 24)[0], struct.unpack_from("<I", data, e + 32)[0]
+        if nnames > 65536:
+            return None
+        out = []
+        if nnames:
+            table = off(names_rva)
+            for i in range(nnames):
+                p = off(struct.unpack_from("<I", data, table + 4 * i)[0])
+                out.append(data[p:data.index(b"\0", p)].decode("latin-1"))
+        return out
+    except (struct.error, ValueError, IndexError):
+        return None
+
+
+def transport_exports(data):
+    """the transport export names a glide2x's bytes carry (a list, empty for none), or None when
+    its export table cannot be read"""
+    ex = pe_exports(data)
+    return None if ex is None else [n for n in ex if TRANSPORT_NAME_RE.fullmatch(n)]
+
+
+def mglx_env_int(value):
+    """the number mglx reads from a switch's value (minigl/src/log.c env_int: decimal, or hex after
+    0x, an optional '-', at most 31 characters), or None where it keeps the switch's default"""
+    b = ("" if value is None else str(value)).encode("latin-1", "replace")
+    if not b or len(b) >= 32:
+        return None
+    i, neg, seen, v = 0, False, False, 0
+    if b[:1] == b"-":
+        neg, i = True, 1
+    if b[i:i + 1] == b"0" and b[i + 1:i + 2] in (b"x", b"X"):
+        i += 2
+        while i < len(b):
+            ch = chr(b[i])
+            d = int(ch, 16) if ch in "0123456789abcdefABCDEF" else -1
+            if d < 0 or v > 0x0FFFFFFF:
+                break
+            v, i, seen = v * 16 + d, i + 1, True
+    else:
+        while i < len(b) and 48 <= b[i] <= 57:
+            if v > 214748363:
+                break
+            v, i, seen = v * 10 + b[i] - 48, i + 1, True
+    if not seen or i < len(b):
+        return None
+    v = v - (1 << 32) if v >= 1 << 31 else v
+    return -v if neg else v
+
+
+def env_value(env, name):
+    """the value a Win9x process sees for name in --env's (NAME, VALUE) list: names in any case,
+    the last one set wins; None when it is not set"""
+    v = None
+    for kv in env or ():
+        if len(kv) == 2 and kv[0].upper() == name.upper():
+            v = kv[1]
+    return v
+
+
+def step_b_by_env(env):
+    """the --env setting that holds mglx at step B whatever glide2x it gets, or None: mglx's own
+    switch at 0 (off) or 2 (the probe), or the fork's FX_V2_CMD_TRANSPORT exactly "0" (gsst.c
+    fxV2XGetTransport reads it so: any other value leaves the transport on)"""
+    t = mglx_env_int(env_value(env, "MGLX_TRANSPORT"))
+    if t == 0:
+        return "MGLX_TRANSPORT=0"
+    if t == MGLX_TRANSPORT_PROBE:
+        return "MGLX_TRANSPORT=2 (the zero-packet probe)"
+    if env_value(env, "FX_V2_CMD_TRANSPORT") == "0":
+        return "FX_V2_CMD_TRANSPORT=0"
+    return None
+
+
+def step_c_guard(mglx_staged, transport, env, step_c=False, attended="", host="", port=0):
+    """(may_run, verdict) for one run, decided before anything is uploaded.
+
+    mglx_staged: the run stages mglx (--gl-driver mglx, or an mglx RT_VERSION in a staged DLL).
+    transport: the transport exports of the glide2x.dll the game will load (transport_exports():
+    a non-empty list, [] for none, None when its bytes could not be read or parsed)."""
+    vm = (host, port) in VM_AGENTS
+    if step_c and not vm and not (attended or "").strip():
+        return False, ("REFUSED: --step-c on %s:%s, which is not one of the 86Box VMs (127.0.0.1:19930 "
+                       "or 19931), needs --attended OPERATOR - the person at the box" % (host, port))
+    if not mglx_staged:
+        return True, "no mglx staged: no step C is possible"
+    held = step_b_by_env(env)
+    if held:
+        return True, "step B: %s" % held
+    if transport == []:
+        return True, "step B: the glide2x.dll the game loads exports no transport"
+    what = ("exports %s" % ", ".join(transport)) if transport else \
+        "could not be read as a PE, so nothing shows it lacks the transport"
+    if not step_c:
+        return False, ("REFUSED: this run stages mglx over a glide2x.dll that %s, and nothing holds "
+                       "mglx at step B: it would write packets into the CMDFIFO (step C). Hold it at "
+                       "step B with --env MGLX_TRANSPORT=0 (or FX_V2_CMD_TRANSPORT=0, or MGLX_TRANSPORT=2 "
+                       "for the zero-packet probe), or give --step-c for an attended step C run" % what)
+    return True, ("STEP C allowed (--step-c; the glide2x.dll %s; %s)"
+                  % (what, "attended by %s" % attended.strip() if (attended or "").strip() else "an 86Box VM"))
+
+
 STUB_RE = re.compile(r"!!! STUB\b\s*(\S*)")
 UNSUPPORTED_RE = re.compile(r"!!! UNSUPPORTED\b\s*(.*)")
 # what the run drew with (WP8): mglx logs its switches once, one "pkt: step C - ..." or
@@ -237,18 +393,35 @@ PKT_COUNTERS = ("pkts", "pkt_verts", "pkt_refused", "pkt_preps")
 PKT_COUNTER_RE = re.compile(r"\b(pkts|pkt_verts|pkt_refused|pkt_preps)=(\d+)")
 
 
-def mglx_packet_proof(log):
+# a log that lost lines, or lost what came before (minigl/src/log.c log_emit and log_open): an
+# ordinary "pkt: step C" line can be among the dropped ones, so such a log proves nothing
+LOG_INCOMPLETE_RE = re.compile(r"log truncated|log full|started again|dropped by MGLX_LOG_MAX")
+
+
+def mglx_has_emitter(data):
+    """True when an mglx build's bytes carry the step C emitter (its "pkt: step" lines and the
+    transport's export name, minigl/src/emit_pkt.c), False when they do not, None for no bytes.
+    The version line cannot tell: every build so far says "mglx 0.1.1"."""
+    if not data:
+        return None
+    return b"pkt: step" in data or b"_fxV2XGetTransport@4" in data
+
+
+def mglx_packet_proof(log, emitter=None):
     """does an mglx run's own log PROVE it wrote no packet into the CMDFIFO? (the .243 rule: no
     step C on silicon until the 86Box VM's clean step C and the user present, plan 6.5)
 
     mglx logs "pkt: step C - ..." or "pkt: step B - <why>" each time it attaches to a context
     (minigl/src/emit_pkt.c mgl_pkt_attach), and only an attach at step C can write a packet;
     its summary lines count pkts, pkt_verts, pkt_refused and pkt_preps when they are not 0
-    (log.c mgl_summary). Proven: no step C line, and either no step line at all (an mglx built
-    before step C, which has no emitter) or a summary line with every pkt counter 0.
+    (log.c mgl_summary). Proven: the log is whole (no "log truncated", "log full", "started
+    again" or "dropped by MGLX_LOG_MAX" line), no step C line, and a step B line with a summary
+    line whose pkt counters are all 0. Only a build shown to have no emitter (emitter False:
+    v2run's results "mglx_emitter", read from the staged bytes) may leave the step line out;
+    emitter None (nobody looked) is read as an emitter build.
     Returns (proven, why, info)."""
     text = (log or b"").decode("latin-1", "replace")
-    steps, counters, summary = [], {}, False
+    steps, counters, summary, cut = [], {}, False, []
     for ln in text.splitlines():
         m = PKT_STEP_RE.search(ln)
         if m:
@@ -257,7 +430,10 @@ def mglx_packet_proof(log):
             summary = True
             for k, v in PKT_COUNTER_RE.findall(ln):
                 counters[k] = max(counters.get(k, 0), int(v))
-    info = {"steps": sorted(set(steps)), "summary": summary, "counters": counters}
+        if LOG_INCOMPLETE_RE.search(ln):
+            cut.append(ln.strip())
+    info = {"steps": sorted(set(steps)), "summary": summary, "counters": counters,
+            "incomplete": cut, "emitter": emitter}
     if log is None:
         return False, "no mglx log", info
     if "C" in steps:
@@ -265,11 +441,40 @@ def mglx_packet_proof(log):
     nz = {k: v for k, v in counters.items() if v}
     if nz:
         return False, "the summary counts %s" % " ".join("%s=%d" % kv for kv in sorted(nz.items())), info
-    if steps and not summary:
-        return False, "step B logged, but no summary line: its pkt counters are not shown", info
+    if cut:
+        return False, ("the log is not whole (%s): a 'pkt: step C' line may be among the lines it "
+                       "lost" % cut[0][:100]), info
     if not steps:
-        return True, "no 'pkt: step' line: an mglx without step C (no emitter), no packet possible", info
+        if emitter is False:
+            return True, "no 'pkt: step' line from an mglx built without the emitter: no packet possible", info
+        return False, ("no 'pkt: step' line, and the staged mglx %s: the step it drew with is not "
+                       "shown" % ("has the step C emitter" if emitter else
+                                  "is not known to lack the step C emitter")), info
+    if not summary:
+        return False, "step B logged, but no summary line: its pkt counters are not shown", info
     return True, "step B only, pkt counters 0 in the summary", info
+
+
+# the zero-packet probe (MGLX_TRANSPORT=2, minigl/src/emit_pkt.c mgl_pkt_attach): the fork's
+# transport looked up, called and checked as step C does, its fields logged, nothing written
+PROBE_RE = re.compile(
+    r"pkt: step B - MGLX_TRANSPORT=2 \(probe\): transport ABI (\d+), (\d+) bytes, flags 0x([0-9a-fA-F]+), "
+    r"serial (\d+), paramMask 0x([0-9a-fA-F]+), cullStripHdr 0x([0-9a-fA-F]+), vertexBytes (-?\d+), "
+    r"fifoRoom (-?\d+), fifoPtr ([0-9A-F]{8}), CMDFIFO mode as step C needs; nothing written")
+
+
+def mglx_probe(log):
+    """every probe line of an mglx log, in order, as {abi, size, flags, serial, paramMask,
+    cullStripHdr, vertexBytes, fifoRoom, fifoPtr} (ints); [] when there is none"""
+    out = []
+    for ln in (log or b"").decode("latin-1", "replace").splitlines():
+        m = PROBE_RE.search(ln)
+        if m:
+            g = m.groups()
+            out.append({"abi": int(g[0]), "size": int(g[1]), "flags": int(g[2], 16),
+                        "serial": int(g[3]), "paramMask": int(g[4], 16), "cullStripHdr": int(g[5], 16),
+                        "vertexBytes": int(g[6]), "fifoRoom": int(g[7]), "fifoPtr": int(g[8], 16)})
+    return out
 
 
 def mglx_log_checks(expected, log, path=MGLX_LOG_PATH):
@@ -590,9 +795,194 @@ class Box:
         except (ValueError, KeyError, AttributeError):
             return None
 
+    async def winlist(self):
+        """WINLIST's answer as text, or None when it cannot be read"""
+        try:
+            st, d = await self.cmd("WINLIST")
+        except Exception:  # noqa: BLE001 - an unreadable WINLIST is reported as such
+            return None
+        if st == 0xFF or d is None:
+            return None
+        return d.decode("latin-1", "replace") if isinstance(d, bytes) else d
+
+    async def pids(self, image):
+        """the pids of image (unsigned: WINLIST reports them signed on Win9x)"""
+        st, d = await self.cmd("PROCLIST")
+        if st == 0xFF:
+            return set()
+        j = json.loads(d)
+        lst = j if isinstance(j, list) else j.get("processes", [])
+        return {int(p["pid"]) & 0xFFFFFFFF for p in lst if p["name"].split("\\")[-1].upper() == image.upper()}
+
 
 def add_restore_error(res, msg):
     res["restore_error"] = res["restore_error"] + "; " + msg if res.get("restore_error") else msg
+
+
+# ---- quake2.exe that will not quit (the review of 2026-12-23, R2 2): hlrun.py's way -------------
+# Keys go to the FOCUSED window, so a quit is typed only while quake2.exe has the focus. A Win9x
+# fault dialog over it is closed with its own Close button: a faulted Win9x process is never
+# PROCKILLed (CLAUDE.md: that froze the Win98 build VM, a held Win16Mutex). Any other dialog is
+# left alone and the run says so. Only with no #32770 up is quake2.exe killed, and after a kill or
+# a fault exit glreset9x hands the monitor back to the 2D card before the next Glide run.
+IMAGE = "QUAKE2.EXE"
+GLRESET = r"C:\RETRO_AGENT\GLRESET9.EXE"         # scripts/fleet/win9x/glreset9x.c
+GLRESET_OUT = r"C:\RETRO_AGENT\GLRESET.TXT"
+WINTEXT = r"C:\RETRO_AGENT\WINTEXT9.EXE"         # scripts/fleet/win9x/wintext9x.c
+WINTEXT_OUT = r"C:\RETRO_AGENT\WINTEXT.TXT"
+
+
+def foreground_of(winlist_text):
+    try:
+        j = json.loads(winlist_text)
+    except (TypeError, ValueError):
+        return None
+    return None if isinstance(j, list) else (j.get("foreground") or {})
+
+
+def game_focused(winlist_text, pids):
+    """True when the foreground window is quake2.exe's and not a dialog: only then may keys be typed"""
+    fg = foreground_of(winlist_text) or {}
+    try:
+        pid = int(fg.get("pid")) & 0xFFFFFFFF
+    except (TypeError, ValueError):
+        return False
+    return pid in pids and fg.get("class") != "#32770"
+
+
+async def read_dialogs(box):
+    """every visible #32770 and its controls, through WINTEXT9 (None when it is not on the box)"""
+    if not await box.exists(WINTEXT):
+        return None
+    await box.cmd("DELETE " + WINTEXT_OUT)
+    await box.cmd("LAUNCH " + WINTEXT)
+    for _ in range(10):
+        await asyncio.sleep(1.0)
+        t = await box.read(WINTEXT_OUT)
+        if t and b"--end--" in t:
+            return t.decode("latin-1", "replace")
+    return None
+
+
+async def fault_close(box, out):
+    """a Win9x fault dialog over quake2.exe: photograph it, open its Details (its own button), keep
+    the text, then press its own Close button and wait for quake2.exe to go (hlrun.py fault_close;
+    the parsers are hlrun's). Any other dialog is left alone."""
+    import hlrun   # here, not at the top: hlrun imports this module
+    rec = {}
+
+    async def shot(name):
+        try:
+            st, bmp = await box.cmd("SCREENSHOT 0")
+            from PIL import Image
+            Image.open(io.BytesIO(bmp)).save(os.path.join(out, name), optimize=True)
+            rec.setdefault("pngs", []).append(name)
+        except Exception as e:  # noqa: BLE001 - a missed photo is not a failed close
+            rec.setdefault("errors", []).append("%s: %s" % (name, str(e)[:100]))
+
+    await shot("fault_1.png")
+    t = await read_dialogs(box)
+    if t is None:
+        rec["what"] = "WINTEXT9 gave nothing - the dialog was left alone"
+        return rec
+    with open(os.path.join(out, "fault_wintext_1.txt"), "w") as f:
+        f.write(t)
+    fd = hlrun.fault_dialogs(hlrun.parse_wintext(t))
+    if not fd:
+        rec["what"] = "the dialog is not a fault dialog - left alone"
+        return rec
+    d = fd[0]
+    rec["title"] = d["title"]
+    det = hlrun.button(d, "Details")
+    if det:
+        await box.cmd("UICLICK %d %d" % det)
+        await asyncio.sleep(2.0)
+        t2 = await read_dialogs(box)
+        if t2:
+            with open(os.path.join(out, "fault_wintext_2.txt"), "w") as f:
+                f.write(t2)
+            fd2 = hlrun.fault_dialogs(hlrun.parse_wintext(t2))
+            if fd2:
+                d = fd2[0]
+        await shot("fault_2.png")
+    details = max((c["text"] for c in d["controls"] if c["cls"].lower() == "edit"), key=len, default="")
+    rec["details"] = details[:1200]
+    rec["summary"] = hlrun.fault_summary(details)
+    cl = hlrun.button(d, "Close")
+    if not cl:
+        rec["what"] = "no Close button found - left alone"
+        return rec
+    await box.cmd("UICLICK %d %d" % cl)
+    rec["closed_with"] = "its Close button"
+    for _ in range(10):
+        await asyncio.sleep(3)
+        if not await box.running(IMAGE):
+            rec["exited"] = True
+            break
+    return rec
+
+
+async def glreset(box):
+    """glreset9x after a killed or faulted Glide game: its answer (OK... / FAIL...), or why there is none"""
+    if not await box.exists(GLRESET):
+        return "GLRESET9.EXE not on the box"
+    await box.cmd("DELETE " + GLRESET_OUT)
+    await box.cmd("LAUNCH " + GLRESET)
+    for _ in range(20):
+        await asyncio.sleep(1.5)
+        t = await box.read(GLRESET_OUT)
+        if t and t.decode("latin-1", "replace").startswith(("OK", "FAIL")):
+            return t.decode("latin-1", "replace").strip()
+    return "no verdict in 30 s"
+
+
+async def quit_game(box, res, out):
+    """quake2.exe is still up after the timedemo. Returns how it ended: 'console quit', 'TILDE +
+    console quit', 'exited', 'fault closed', 'killed', or 'left' (it is still running: a dialog is
+    up that is not a fault dialog, WINLIST could not be read, or the close did not end it)"""
+    # a disconnected client's console is already open: type quit there first. TILDE on a
+    # disconnected client runs "d1" (the demo loop) rather than opening the console.
+    for how, keys in (("console quit", ("UIKEY TEXT:quit", "UIKEY RETURN")),
+                      ("TILDE + console quit", ("UIKEY TILDE", "UIKEY TEXT:quit", "UIKEY RETURN"))):
+        pids = await box.pids(IMAGE)
+        if not pids:
+            return "exited"
+        wl = await box.winlist()
+        if not (wl and game_focused(wl, pids)):
+            res.setdefault("quit_focus", []).append(foreground_of(wl) if wl else None)
+            break
+        for k in keys:
+            await box.cmd(k)
+            await asyncio.sleep(1.5)
+        await asyncio.sleep(5)
+        if not await box.running(IMAGE):
+            return how
+    if not await box.running(IMAGE):
+        return "exited"
+    wl = await box.winlist()
+    if wl is None:
+        add_restore_error(res, "quake2.exe did not quit and WINLIST could not be read - left alone "
+                               "(no kill without knowing that no dialog is up)")
+        return "left"
+    up = dialogs(wl)
+    if up:
+        res["dialogs_at_quit"] = up
+        rec = await fault_close(box, out)
+        res["fault_close"] = rec
+        if rec.get("exited"):
+            res["note"] = ("quake2.exe faulted and its fault dialog was closed with its Close button: "
+                           "DirectSound may be degraded until a reboot")
+            return "fault closed"
+        add_restore_error(res, "quake2.exe did not quit and a dialog is up (%s): %s - the box was "
+                               "left as it is, it needs a person" % (
+                                   ", ".join(repr(d["title"]) for d in up)[:200],
+                                   rec.get("what") or "closing it did not end quake2.exe"))
+        return "left"
+    await box.kill(IMAGE)
+    await asyncio.sleep(3)
+    res["killed"] = True
+    res["note"] = "quake2.exe had to be killed: DirectSound may be degraded until a reboot"
+    return "killed"
 
 
 async def restore_config(box, gd, cfg, saved, pins, out, res, ran=True):
@@ -624,6 +1014,67 @@ async def restore_config(box, gd, cfg, saved, pins, out, res, ran=True):
     except Exception as e:  # noqa: BLE001 - a failed restore is reported; the rest of the finally runs
         info["restored"] = False
         add_restore_error(res, "baseq2\\config.cfg was NOT put back (%s)" % e)
+
+
+class Refused(RuntimeError):
+    """the run was refused before anything on the box changed (the step C guard)"""
+
+
+async def restore(box, res, a, gd, cfg, cfg_saved, cfg_touched, launched, stage, saved, touched, out,
+                  chat, c):
+    """put back what this run changed, each step guarded: an exception is a restore_error ("restore
+    not verified: ..."), never a silent skip of the steps after it"""
+    try:
+        if await box.running(IMAGE):
+            add_restore_error(res, "quake2.exe still running - the game folder was left as it is%s" % (
+                " and retro_chat.exe was not started again" if chat else ""))
+            return
+    except Exception as e:  # noqa: BLE001
+        add_restore_error(res, "restore not verified: PROCLIST failed (%s) - nothing was put back" % e)
+        return
+    if cfg_touched:      # first: it reports its own failure and never raises
+        await restore_config(box, gd, cfg, cfg_saved, a.pin, out, res, launched)
+    for name, local, _ in stage:
+        if name not in touched:
+            continue
+        here = gd + "\\" + name
+        try:
+            if local is not None:
+                await box.cmd("DELETE " + here)
+            if name in saved:
+                await box.put(here, saved[name])
+            back = await box.read(here)
+            res.setdefault("game_local_after", {})[name] = \
+                None if back is None else {"size": len(back), "md5": md5(back)}
+            if name in saved and (back is None or md5(back) != md5(saved[name])):
+                add_restore_error(res, "the original game-local %s was NOT put back" % name)
+            if name not in saved and back is not None:
+                add_restore_error(res, "%s is still in the game folder" % name)
+        except Exception as e:  # noqa: BLE001
+            add_restore_error(res, "restore not verified: %s (%s)" % (name, e))
+    try:
+        await box.cmd("DELETE " + gd + "\\baseq2\\bench.cfg")
+        dfx = gd + "\\DESKFIX9.EXE"
+        if await box.exists(dfx):
+            await box.cmd("LAUNCH " + dfx)
+    except Exception as e:  # noqa: BLE001
+        add_restore_error(res, "restore not verified: bench.cfg / DESKFIX9 (%s)" % e)
+    try:
+        import win9xclose
+        closed = []
+        left = await win9xclose.close_dos_boxes(c, log=lambda *x: closed.append(" ".join(map(str, x)).strip()))
+        if closed:
+            res["dos_boxes_closed"] = closed     # what it closed or answered is on record
+        if left:
+            res["dos_boxes_left"] = left
+    except Exception as e:  # noqa: BLE001
+        res["dos_box_close_error"] = str(e)
+    if chat:
+        try:
+            await asyncio.sleep(3)
+            await box.cmd(r"LAUNCH C:\RETRO_AGENT\retro_chat.exe")
+        except Exception as e:  # noqa: BLE001
+            add_restore_error(res, "restore not verified: retro_chat.exe not started again (%s)" % e)
 
 
 async def main():
@@ -676,6 +1127,12 @@ async def main():
                     help='the commands run when the timedemo ends (default "quit"); written AFTER '
                          'demomap, because SV_Map clears nextserver for a map name without a +')
     ap.add_argument("--label", default="run")
+    ap.add_argument("--step-c", action="store_true",
+                    help="let mglx write packets (step C) over a glide2x that exports the transport. "
+                         "Never from a plan (v2batch.py refuses one that carries it); on any host but "
+                         "the 86Box VMs it also needs --attended")
+    ap.add_argument("--attended", default="", metavar="OPERATOR",
+                    help="the person at the box for a --step-c run on real hardware")
     a = ap.parse_args()
 
     w, h = (int(x) for x in a.mode.split("x"))
@@ -697,6 +1154,7 @@ async def main():
         raise SystemExit("--stage names a file twice")
     stage += extras
     res = {"label": a.label, "host": a.host, "port": a.port, "when": stamp, "game_dir": gd,
+           "step_c": bool(a.step_c), "attended": a.attended.strip() or None,
            "gl_driver": a.gl_driver,
            "glide": {n: ("stock (SYSTEM)" if b is None else "%s md5 %s" % (os.path.basename(w), md5(b)))
                      for n, b, w in stage},
@@ -709,6 +1167,10 @@ async def main():
         raise SystemExit("--pin names a cvar twice")
     # mglx is known by its RT_VERSION; a --gl-driver mglx whose bytes are not mglx proves nothing
     mglx = mglx_version(gl_stage[1]) if gl_stage else None
+    # the step C guard: is mglx in this run at all (under any staged name)?
+    mglx_staged = a.gl_driver == "mglx" or any(b is not None and mglx_version(b) for _, b, _ in stage)
+    if mglx:
+        res["mglx_emitter"] = mglx_has_emitter(gl_stage[1])
     more = []
     if a.gl_driver == "mglx" and not mglx:
         more.append("!!! --gl-driver mglx, but the staged %s carries no mglx RT_VERSION - this is not "
@@ -726,6 +1188,8 @@ async def main():
     cfg_saved = None                          # (bytes or None for none) once it has been read
     cfg_touched = False
     launched = False
+    touched = set()       # the game-local names this run deleted or wrote: only these are put back
+    began = False         # nothing on the box was changed before this turns True
 
     c = RetroConnection(a.host, a.port)
     await c.connect(SECRET, timeout=20.0)
@@ -734,6 +1198,29 @@ async def main():
     chat = False
     try:
         res["hwprofile"] = json.loads(await box.ok("HWPROFILE"))
+        # step C on silicon never by accident: judged against the glide2x.dll the game will load,
+        # before anything on the box changes
+        g2 = {"source": None, "transport_exports": None}
+        if mglx_staged:
+            mine = [b for n, b, _ in stage if n.lower() == "glide2x.dll"]
+            if mine and mine[0] is not None:
+                g2["source"], g2_bytes = "--dll %s" % a.dll, mine[0]
+            else:
+                here = gd + "\\glide2x.dll"
+                if not mine and await box.exists(here):
+                    g2["source"], g2_bytes = here, await box.read(here)
+                else:
+                    g2["source"], g2_bytes = SYSTEM_GLIDE2X, await box.read(SYSTEM_GLIDE2X)
+            if g2_bytes is not None:
+                g2["md5"] = md5(g2_bytes)
+                g2["transport_exports"] = transport_exports(g2_bytes)
+        may, why = step_c_guard(mglx_staged, g2["transport_exports"], a.env, a.step_c, a.attended,
+                                a.host, a.port)
+        res["step_c_guard"] = dict(g2, mglx_staged=mglx_staged, may_run=may, verdict=why)
+        if not may:
+            res["refused"] = why
+            raise Refused(why)
+        began = True
         st, d = await box.cmd("PROCLIST")
         chat = "RETRO_CHAT.EXE" in names(d)
         if chat:
@@ -752,10 +1239,12 @@ async def main():
                     f.write(old)
                 saved[name] = old
                 res.setdefault("game_local_before", {})[name] = {"size": len(old), "md5": md5(old)}
+                touched.add(name)
                 await box.ok("DELETE " + here)
                 if await box.exists(here):
                     raise RuntimeError("%s could not be deleted" % here)
             if local is not None:
+                touched.add(name)
                 await box.put(here, local)
 
         # work folder, old outputs gone
@@ -854,24 +1343,17 @@ async def main():
             res["error"] = "no timedemo line in qconsole.log within %ds" % a.timeout
         for _ in range(15):
             await asyncio.sleep(2)
-            if not await box.running("QUAKE2.EXE"):
+            if not await box.running(IMAGE):
+                res["quit"] = "exited"
                 break
         else:
-            # what was up while it would not quit (a crash or error box is a #32770 too)
-            res["dialogs_at_quit"] = await box.winlist_dialogs()
-            # a disconnected client's console is already open: type quit there first. TILDE on a
-            # disconnected client runs "d1" (the demo loop) rather than opening the console.
-            for keys in (("UIKEY TEXT:quit", "UIKEY RETURN"),
-                         ("UIKEY TILDE", "UIKEY TEXT:quit", "UIKEY RETURN")):
-                for k in keys:
-                    await box.cmd(k)
-                    await asyncio.sleep(1.5)
-                await asyncio.sleep(5)
-                if not await box.running("QUAKE2.EXE"):
-                    break
-            if await box.running("QUAKE2.EXE"):
-                await box.kill("QUAKE2.EXE")
-                res["note"] = "quake2.exe had to be killed: DirectSound may be degraded until a reboot"
+            res["quit"] = await quit_game(box, res, out)
+            if res["quit"] in ("killed", "fault closed"):
+                # the Voodoo 2's passthrough may still show the 3D side: hand it back to the 2D card
+                res["glreset"] = await glreset(box)
+                if not res["glreset"].startswith("OK"):
+                    add_restore_error(res, "glreset9x after the %s: %s" % (
+                        "kill" if res["quit"] == "killed" else "fault", res["glreset"]))
         await asyncio.sleep(3)
         # before DESKFIX9 and close_dos_boxes (the finally), which answer what they find
         res["dialogs_after"] = await box.winlist_dialogs()
@@ -885,6 +1367,9 @@ async def main():
                     f.write(lg)
             res["mglx"], lines = mglx_log_checks(mglx, lg, mglx_log)
             more += lines
+            ok, why, _ = mglx_packet_proof(lg, res.get("mglx_emitter"))
+            res["mglx_packet_proof"] = {"proven": ok, "why": why}
+            res["mglx_probe"] = mglx_probe(lg)
 
         # the flight recorder and the captures
         if trace:
@@ -922,38 +1407,9 @@ async def main():
                                        res.get("trace_lines"), family=family) + more
     finally:
         try:
-            if not await box.running("QUAKE2.EXE"):
-                if cfg_touched:      # first: it reports its own failure and never raises
-                    await restore_config(box, gd, cfg, cfg_saved, a.pin, out, res, launched)
-                for name, local, _ in stage:
-                    here = gd + "\\" + name
-                    if local is not None:
-                        await box.cmd("DELETE " + here)
-                    if name in saved:
-                        await box.put(here, saved[name])
-                    back = await box.read(here)
-                    res.setdefault("game_local_after", {})[name] = \
-                        None if back is None else {"size": len(back), "md5": md5(back)}
-                    if name in saved and (back is None or md5(back) != md5(saved[name])):
-                        add_restore_error(res, "the original game-local %s was NOT put back" % name)
-                    if name not in saved and back is not None:
-                        add_restore_error(res, "%s is still in the game folder" % name)
-            else:
-                res["restore_error"] = "quake2.exe still running - the game folder was left as it is"
-            await box.cmd("DELETE " + gd + "\\baseq2\\bench.cfg")
-            dfx = gd + "\\DESKFIX9.EXE"
-            if await box.exists(dfx):
-                await box.cmd("LAUNCH " + dfx)
-            try:
-                import win9xclose
-                left = await win9xclose.close_dos_boxes(c, log=lambda *x: None)
-                if left:
-                    res["dos_boxes_left"] = left
-            except Exception as e:  # noqa: BLE001
-                res["dos_box_close_error"] = str(e)
-            if chat:
-                await asyncio.sleep(3)
-                await box.cmd(r"LAUNCH C:\RETRO_AGENT\retro_chat.exe")
+            if began:
+                await restore(box, res, a, gd, cfg, cfg_saved, cfg_touched, launched, stage, saved,
+                              touched, out, chat, c)
         finally:
             await c.close()
             with open(os.path.join(out, "results.json"), "w") as f:
@@ -965,4 +1421,8 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except Refused as e:
+        print("REFUSED:", e)
+        sys.exit(3)

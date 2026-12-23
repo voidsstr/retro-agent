@@ -1,6 +1,21 @@
 {
  "name": "mglx_m1load",
- "why": "mglx_m1load (docs/v2-minigl-plan.md 6.5, WP10): does mglx load and draw Quake II on silicon? One 332ee07b cell (Quake II's own MiniGL, out/minigl/q2_3dfxgl.dll staged as mgl332) and one mglx cell (../minigl/out/mglx.dll staged as mglx), both over the same out/glide2x_v2.dll, sound off, demo1 640x480, no shots. v2run.py proves the mglx run from its log - the first line names the staged RT_VERSION, no STUB or UNSUPPORTED line - and fails a dialog left open. Both arms pin the twelve renderer cvars of plan 6.5 (v2run.py --pin = MGLX_PINS; they are CVAR_ARCHIVE, so .243's unread config.cfg would decide them otherwise - R25): the command line has no room for them, so v2run.py execs them from the end of the run's config.cfg, where an early +set acts, confirms each from Quake II's rewrite of the file, and puts the box's own config.cfg back after the run; v2batch.py downloads it into the batch folder first. Not timings. The first run of a step-C build on .243 is attended, with --env MGLX_VALIDATE=1 added to the mglx cell (plan 6.5). z_restore leaves Quake II on its own 3dfxgl. No packet (2026-12-23): out/glide2x_v2.dll (cff8df2d) has no transport, so mglx draws step B; its log must prove it (no 'pkt: step C' line, the summary's pkt counters 0 - v2run.mglx_packet_proof): give this batch to gate.py --other-batch, which refuses otherwise.",
+ "why": "mglx_m1load (docs/v2-minigl-plan.md 6.5, WP10): does mglx load and draw Quake II on silicon? One 332ee07b cell (Quake II's own MiniGL, out/minigl/q2_3dfxgl.dll staged as mgl332) and one mglx cell (../minigl/out/mglx.dll staged as mglx), both over the same out/glide2x_v2.dll, sound off, demo1 640x480, no shots. v2run.py proves the mglx run from its log - the first line names the staged RT_VERSION, no STUB or UNSUPPORTED line - and fails a dialog left open. Both arms pin the twelve renderer cvars of plan 6.5 (v2run.py --pin = MGLX_PINS; they are CVAR_ARCHIVE, so .243's unread config.cfg would decide them otherwise - R25): the command line has no room for them, so v2run.py execs them from the end of the run's config.cfg, where an early +set acts, confirms each from Quake II's rewrite of the file, and puts the box's own config.cfg back after the run; v2batch.py downloads it into the batch folder first. Not timings. mglx here is a step C build held at step B by its env; its first step C run on .243 is the attended v_mglx cell of plans/mglx_gate_c.json or mglx_shot_c.json (plan 6.5), never this plan. z_restore leaves Quake II on its own 3dfxgl. No packet (2026-12-23): out/glide2x_v2.dll (cff8df2d) has no transport, so mglx draws step B; its log must prove it (no 'pkt: step C' line, the summary's pkt counters 0 - v2run.mglx_packet_proof): give this batch to gate.py --other-batch, which refuses otherwise. Step B by the plan itself (the review of 2026-12-23): \"step\": \"B\", and every mglx cell also sets --env MGLX_TRANSPORT=0 --env FX_V2_CMD_TRANSPORT=0, so mglx stays at step B even over a glide2x with the transport; v2run.py refuses any mglx run over a glide2x that exports _fxV2XGetTransport@4 with nothing holding it at step B; v2batch.py checks every staged file against \"md5\" before the first cell, refuses a step B plan whose mglx cells do not hold themselves, and after the last cell reads the game folder back against \"box_final\" (glide2x.dll cff8df2d, 3dfxgl.dll 4cfb7da7, no mglx.dll, mgl332.dll or mgl148.dll left); gate.py fails a batch without a matching box_final.",
+ "step": "B",
+ "md5": {
+  "../minigl/out/mglx.dll": "a271cca022308f339e1bdb0dcb5aba29",
+  "out/glide2x_v2.dll": "cff8df2dc0681bf6608c34b6b32f42da",
+  "out/minigl/q2_3dfxgl.dll": "332ee07bf420eae26476223be1cbab1d"
+ },
+ "box_final": {
+  "glide2x.dll": "cff8df2dc0681bf6608c34b6b32f42da",
+  "3dfxgl.dll": "4cfb7da7421ae4f7b919a1b9d30b5128",
+  "absent": [
+   "mglx.dll",
+   "mgl332.dll",
+   "mgl148.dll"
+  ]
+ },
  "common": [
   "--game-dir",
   "E:\\GAMES\\Quake2Win9x"
@@ -83,7 +98,11 @@
     "--pin",
     "gl_modulate=1",
     "--pin",
-    "gl_shadows=0"
+    "gl_shadows=0",
+    "--env",
+    "MGLX_TRANSPORT=0",
+    "--env",
+    "FX_V2_CMD_TRANSPORT=0"
    ]
   },
   {

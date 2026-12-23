@@ -43,11 +43,23 @@ median, mglx / 1.48 and 332ee07b / 1.48 - never judged; the order is then A B M 
 M.
 
 No step C on silicon (the .243 rule until the 86Box VM's clean step C, with the user present -
-plan 6.5): on the command line gate.py REFUSES a batch in which any mglx run's own log does not
-prove it wrote no packet (v2run.mglx_packet_proof: no "pkt: step C" line, and the summary's pkt
-counters 0), and so with every --other-batch given (the shot batch, the load batch). --step-c
-lifts that for plans/mglx_gate_c.json, the attended step C gate. verdict() called from Python
-keeps the check but judges it only with allow_packets=False.
+plan 6.5): gate.py REFUSES a batch in which any mglx run's own log does not prove it wrote no
+packet (v2run.mglx_packet_proof: a whole log, no "pkt: step C" line, a step B line and a summary
+whose pkt counters are 0 - only a build shown to have no emitter may leave the step line out),
+and so with every --other-batch given (the shot batch, the load batch). --step-c lifts that for
+plans/mglx_gate_c.json, the attended step C gate - and on any host but the 86Box VMs only when
+the batch's summary.json carries the attended record v2batch.py wrote for it (an operator, and a
+step C record: a passing VM step C batch, a passing inert check on this host and the asm
+packet diff; attended_problems). verdict() takes allow_packets=False by default (the review of
+2026-12-23): step C is an explicit opt-in from Python too.
+
+Every batch must also carry v2batch.py's box_final (the game folder read back after the last
+cell and matched against the plan's "box_final", or against what the batch found before its
+first cell): a batch without a matching one FAILS "box put back".
+
+A plan with "step": "B" (plans/mglx_gate.json, mglx_shot.json, mglx_m1load.json) holds every mglx
+cell at step B by its own --env (MGLX_TRANSPORT=0, FX_V2_CMD_TRANSPORT=0): those runs are arm B,
+not the three-arm batch's T.
 
 G-A (after step A, the parity build) is reported beside it: mglx more than 5 % slower than
 332ee07b means stop and profile before step B.
@@ -89,9 +101,13 @@ COVERAGE = ("world", "alias_model", "weapon", "hud", "pic_2d", "polyblend", "war
 
 
 def load_batch(bdir):
-    """summary.json, batch.log, config_after.cfg and each cell's results.json and mglx.log"""
+    """summary.json, plan.json, batch.log, config_after.cfg and each cell's results.json and mglx.log"""
     with open(os.path.join(bdir, "summary.json")) as f:
         summ = json.load(f)
+    plan = {}
+    if os.path.exists(os.path.join(bdir, "plan.json")):
+        with open(os.path.join(bdir, "plan.json")) as f:
+            plan = json.load(f)
     blog = ""
     if os.path.exists(os.path.join(bdir, "batch.log")):
         with open(os.path.join(bdir, "batch.log")) as f:
@@ -111,7 +127,8 @@ def load_batch(bdir):
             with open(os.path.join(run, "mglx.log"), "rb") as f:
                 log = f.read()
         cells.append({"row": row, "res": res, "mglx_log": log})
-    return {"dir": bdir, "summary": summ, "batch_log": blog, "config_after": after, "cells": cells}
+    return {"dir": bdir, "summary": summ, "plan": plan, "batch_log": blog, "config_after": after,
+            "cells": cells}
 
 
 def env_zero(env, name):
@@ -120,8 +137,7 @@ def env_zero(env, name):
     (minigl/src/log.c env_int; a value it cannot read leaves the default)"""
     for k, v in (env or {}).items():
         if k.upper() == name:
-            m = re.fullmatch(r"-?(?:0[xX]([0-9a-fA-F]+)|([0-9]+))", str(v))
-            return bool(m) and int(m.group(1) or m.group(2), 16 if m.group(1) else 10) == 0
+            return v2run.mglx_env_int(v) == 0
     return False
 
 
@@ -131,10 +147,13 @@ def mglx_switches_env(res):
             if k.upper().startswith("MGLX_") and k.upper() != "MGLX_LOG"}
 
 
-def arm(res):
+def arm(res, step=None):
     """'B' for an mglx run, 'T' for an mglx run at MGLX_TRANSPORT=0, 'A' for a 332ee07b run, 'M'
-    for a MiniGL 1.48 run, None for anything else (z_restore)"""
+    for a MiniGL 1.48 run, None for anything else (z_restore). step: the plan's "step" - in a
+    step B plan every mglx run is B, whatever holds it at step B"""
     if "mglx_log" in res or res.get("mglx"):
+        if step == "B":
+            return "B"
         return "T" if env_zero(res.get("env"), "MGLX_TRANSPORT") else "B"
     md5 = (res.get("gl_dll") or {}).get("md5")
     if md5 == A_MD5:
@@ -153,7 +172,7 @@ def packet_problems(batches):
             if not ("mglx_log" in c["res"] or c["res"].get("mglx")):
                 continue
             n += 1
-            ok, why, _ = v2run.mglx_packet_proof(c["mglx_log"])
+            ok, why, _ = v2run.mglx_packet_proof(c["mglx_log"], c["res"].get("mglx_emitter"))
             if not ok:
                 bad.append("%s/%s: %s" % (os.path.basename(os.path.normpath(b["dir"])),
                                           c["row"].get("label"), why))
@@ -167,8 +186,9 @@ def step_of(info):
     return None if not steps else steps.pop() if len(steps) == 1 else "mixed"
 
 
-def steps_problems(three, arm_cells, infos):
-    """what the "mglx steps" check finds: each mglx arm drew with the step it stands for"""
+def steps_problems(three, arm_cells, infos, step=None):
+    """what the "mglx steps" check finds: each mglx arm drew with the step it stands for (step: the
+    plan's "step"; in a step B plan the B runs set MGLX_TRANSPORT themselves)"""
     bad = []
     seen = {}
     timed_sw = {}
@@ -188,6 +208,8 @@ def steps_problems(three, arm_cells, infos):
                     lab, "; ".join(lines[:2]) or "no pkt: step line"))
             elif info.get("pkts"):
                 bad.append("%s: MGLX_TRANSPORT=0, but its summary counts pkts=%d" % (lab, info["pkts"]))
+        elif step == "B" and st == "C":
+            bad.append("%s: a step B plan, but its log says %s" % (lab, "; ".join(lines[:2])))
         elif three:
             if st != "C":
                 bad.append("%s: the step C arm, but its log says %s" % (
@@ -197,7 +219,7 @@ def steps_problems(three, arm_cells, infos):
         if c["row"].get("timing", True):
             sw = info.get("switches")
             env = mglx_switches_env(c["res"])
-            if a == "T":
+            if a == "T" or step == "B":
                 env = {k: v for k, v in env.items() if k != "MGLX_TRANSPORT"}
             if env:
                 bad.append("%s: a timing with %s set" % (lab, ", ".join("%s=%s" % kv for kv in sorted(env.items()))))
@@ -212,7 +234,8 @@ def steps_problems(three, arm_cells, infos):
             if sw.get("hdrfirst", "0") != "0":       # mglx logs it only when set (minigl/src/log.c)
                 bad.append("%s: a timing with MGLX_HDRFIRST on (the VM's header-first store order, "
                            "not silicon's)" % lab)
-            if sw.get("transport") != ("0" if a == "T" else "1"):
+            held = a == "T" or (step == "B" and env_zero(c["res"].get("env"), "MGLX_TRANSPORT"))
+            if sw.get("transport") != ("0" if held else "1"):
                 bad.append("%s: its log says transport=%s" % (lab, sw.get("transport")))
             timed_sw[lab] = {k: v for k, v in sw.items() if k not in ("log", "transport")}
     if three and seen.get("B") and "T" not in seen:
@@ -226,6 +249,77 @@ def steps_problems(three, arm_cells, infos):
             first[0], " ".join("%s=%s" % kv for kv in sorted(first[1].items())),
             other[0], " ".join("%s=%s" % kv for kv in sorted(other[1].items()))))
     return bad
+
+
+VM_AGENTS = v2run.VM_AGENTS
+
+
+def box_final_problems(summ):
+    """why v2batch.py's end-of-batch read of the box (summary.json "box_final") does not show the
+    game folder as it should be; [] when it does"""
+    bf = summ.get("box_final")
+    if not isinstance(bf, dict):
+        return ["no box_final in summary.json: nothing read the game folder back after the last cell"]
+    if bf.get("match") is not True:
+        return ["box_final: %s" % ("; ".join(bf.get("why") or []) or "no match")]
+    return []
+
+
+def on_a_vm(summ):
+    return (summ.get("host"), summ.get("port")) in VM_AGENTS
+
+
+def stepc_record_problems(path, host):
+    """what is missing from an attended step C record (plan 6.5) for a step C batch on `host`:
+    {"vm_batch": a step C batch run in an 86Box VM, "vm_gate": gate.py --step-c --json PASS over it,
+     "inert_batch": an inert check on `host`, "inert_verdict": inertjudge.py --json PASS over it,
+     "asm_diff": {"verdict": "SAME", ...} - mglx's step C words against the shipped DLL's own
+     packets (the asm triangle setup, R1 3)}; paths relative to voodoo2/ or absolute. [] = complete."""
+    def rd(p):
+        with open(p if os.path.isabs(p) else os.path.join(HERE, p)) as f:
+            return json.load(f)
+    try:
+        rec = rd(path)
+    except (OSError, ValueError, TypeError) as e:
+        return ["the step C record %s cannot be read (%s)" % (path, e)]
+    bad = []
+    for key in ("vm_batch", "vm_gate", "inert_batch", "inert_verdict", "asm_diff"):
+        if not rec.get(key):
+            bad.append("the step C record names no %s" % key)
+    if bad:
+        return bad
+    try:
+        vm = rd(os.path.join(rec["vm_batch"], "summary.json"))
+        vplan = rd(os.path.join(rec["vm_batch"], "plan.json"))
+        if not on_a_vm(vm):
+            bad.append("vm_batch ran on %s:%s, not an 86Box VM" % (vm.get("host"), vm.get("port")))
+        if vm.get("stopped") or vplan.get("step") != "C":
+            bad.append("vm_batch stopped, or is not a step C plan")
+        g = rd(rec["vm_gate"])
+        if g.get("pass") is not True or g.get("batch") != os.path.basename(os.path.normpath(rec["vm_batch"])):
+            bad.append("vm_gate is not a PASS of gate.py --step-c over vm_batch")
+        ib = rd(os.path.join(rec["inert_batch"], "summary.json"))
+        if ib.get("host") != host or ib.get("stopped"):
+            bad.append("inert_batch is not a whole batch on %s" % host)
+        iv = rd(rec["inert_verdict"])
+        if iv.get("pass") is not True:
+            bad.append("inert_verdict is not a PASS")
+        ad = rd(rec["asm_diff"])
+        if ad.get("verdict") != "SAME":
+            bad.append("asm_diff does not say SAME (%s)" % ad.get("verdict"))
+    except (OSError, ValueError, TypeError, AttributeError) as e:
+        bad.append("the step C record's evidence cannot be read (%s)" % e)
+    return bad
+
+
+def attended_problems(summ):
+    """for a step C batch on real hardware: what its summary.json lacks of the attended record"""
+    if on_a_vm(summ):
+        return []
+    att = summ.get("attended") or {}
+    if not (att.get("operator") or "").strip():
+        return ["a step C batch on %s with no operator recorded (v2batch.py --attended)" % summ.get("host")]
+    return stepc_record_problems(att.get("stepc_record"), summ.get("host"))
 
 
 def sound_off(res):
@@ -272,7 +366,7 @@ def pixel_verdict(windows):
     return {"pass": ok, "windows": rows, "missing": missing, "why": why}
 
 
-def verdict(batch, windows=None, allow_packets=True, others=()):
+def verdict(batch, windows=None, allow_packets=False, others=()):
     checks = []
 
     def check(name, ok, detail):
@@ -286,7 +380,8 @@ def verdict(batch, windows=None, allow_packets=True, others=()):
           "v2batch.py --reboot" if summ.get("reboot") is True else
           ("batch.log names safe-reboot" if "safe-reboot" in batch["batch_log"] else
            "the batch was not run with --reboot"))
-    arms = [arm(c["res"]) for c in cells]
+    step = (batch.get("plan") or {}).get("step")
+    arms = [arm(c["res"], step) for c in cells]
     three = "T" in arms
     has_m = "M" in arms
     unknown = [c["row"].get("label") for c, a in zip(cells, arms)
@@ -340,6 +435,9 @@ def verdict(batch, windows=None, allow_packets=True, others=()):
     kills = [c["row"].get("label") for c in cells if "killed" in (c["res"].get("note") or "")]
     check("game folder put back", not rest and not kills, "; ".join(rest + ["%s: killed" % k for k in kills])
           if rest or kills else "every staged file and config.cfg put back, no kill")
+    bfp = box_final_problems(summ)
+    check("box put back", not bfp, "; ".join(bfp[:4]) if bfp else
+          "after the last cell the game folder read back as it should be (summary.json box_final)")
     logs = []
     infos = []
     for a, c in arm_cells:
@@ -359,7 +457,7 @@ def verdict(batch, windows=None, allow_packets=True, others=()):
         logs += ["%s: %s" % (c["row"].get("label"), x) for x in lines]
     check("mglx log", not logs, "; ".join(logs[:6]) if logs else
           "every mglx run: its log names the staged build, no STUB, no UNSUPPORTED, no cap")
-    sp = steps_problems(three, arm_cells, infos)
+    sp = steps_problems(three, arm_cells, infos, step)
     steps_seen = sorted({"%s:%s" % (a, step_of(i)) for (a, _), i in zip(arm_cells, infos) if i is not None})
     check("mglx steps", not sp, "; ".join(sp[:6]) if sp else
           "%s; every timed mglx run read the same switches but transport, without the validator" % (
@@ -368,6 +466,11 @@ def verdict(batch, windows=None, allow_packets=True, others=()):
                          "T:B": "T drew step B (MGLX_TRANSPORT=0)"}.get(x, x) for x in steps_seen)
               or "no mglx log read"))
     pk, pk_n = packet_problems([batch] + list(others))
+    if allow_packets:
+        att = attended_problems(summ)
+        check("step C attended", not att, "; ".join(att[:4]) if att else
+              ("an 86Box VM" if on_a_vm(summ) else "operator %s, step C record complete"
+               % (summ.get("attended") or {}).get("operator")))
     check("no packet", allow_packets or not pk,
           ("step C allowed (--step-c); " if allow_packets else "") +
           ("; ".join(pk[:6]) if pk else
@@ -429,7 +532,9 @@ def verdict(batch, windows=None, allow_packets=True, others=()):
     if "ratio" in speed:
         ga = {"ratio": speed["ratio"], "stop": speed["ratio"] < GA_STOP}
     return {"pass": all(c["ok"] for c in checks), "checks": checks, "speed": speed, "sound": sound,
-            "pixels": pix, "ga": ga, "order": order, "t_arm": t_arm, "m_arm": m_arm}
+            "pixels": pix, "ga": ga, "order": order, "t_arm": t_arm, "m_arm": m_arm,
+            "batch": os.path.basename(os.path.normpath(batch["dir"])), "host": summ.get("host"),
+            "step_c": bool(allow_packets)}
 
 
 def render(v, bdir=""):

@@ -26,10 +26,12 @@ Glide was staged and wrote no trace.
 COMMAND.COM keeps 127 characters of a batch line, so run_bat() refuses a longer game line; the
 renderer's +sets fit because the batch cds into the game folder and needs no +set basedir.
 """
+import hashlib
 import importlib.util
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -435,8 +437,36 @@ def run_main(v2, monkeypatch, tmp_path, box, args):
     return json.loads((runs[0] / "results.json").read_text()), runs[0]
 
 
-def staged(tmp_path, mglx=True):
-    (tmp_path / "glide2x_v2.dll").write_bytes(b"MZ our glide2x" + bytes(100))
+def tiny_pe(exports=("_grGlideInit@0", "_grSstWinOpen@28"), tag=b""):
+    """a minimal PE32 DLL whose export table names `exports` (the step C guard reads it)"""
+    names = [n.encode() for n in exports]
+    n = len(names)
+    edir, eat = 0x1000, 0x1000 + 40
+    npt, ords = eat + 4 * n, eat + 8 * n
+    strs, rvas = b"", []
+    for nm in names:
+        rvas.append(ords + 2 * n + len(strs))
+        strs += nm + b"\0"
+    body = (struct.pack("<IIHHIIIIIII", 0, 0, 0, 0, 0, 1, n, n, eat, npt, ords)
+            + struct.pack("<%dI" % n, *([0x1000] * n)) + struct.pack("<%dI" % n, *rvas)
+            + struct.pack("<%dH" % n, *range(n)) + strs)
+    raw = body.ljust(0x200, b"\0")
+    opt = bytearray(0xE0)
+    struct.pack_into("<H", opt, 0, 0x10B)
+    struct.pack_into("<I", opt, 92, 16)                       # NumberOfRvaAndSizes
+    struct.pack_into("<II", opt, 96, edir, len(body))         # DataDirectory[0]: exports
+    sec = b".edata\0\0" + struct.pack("<IIII", len(body), 0x1000, 0x200, 0x200) + bytes(16)
+    hdr = (b"MZ" + bytes(0x3A) + struct.pack("<I", 0x40) + b"PE\0\0"
+           + struct.pack("<HHIIIHH", 0x14C, 1, 0, 0, 0, 0xE0, 0x2102) + bytes(opt) + sec)
+    return hdr.ljust(0x200, b"\0") + raw + tag
+
+
+XPORT = ("_fxV2XGetTransport", "_fxV2XGetTransport@4", "_grGlideInit@0", "fxV2XGetTransport",
+         "fxV2XGetTransport@4")
+
+
+def staged(tmp_path, mglx=True, glide=None):
+    (tmp_path / "glide2x_v2.dll").write_bytes(glide if glide is not None else tiny_pe(tag=b"our glide2x"))
     (tmp_path / "gl.dll").write_bytes(mglx_dll() if mglx else b"MZ a 3dfx MiniGL" + bytes(200))
     return str(tmp_path / "glide2x_v2.dll"), str(tmp_path / "gl.dll")
 
@@ -569,6 +599,284 @@ def test_a_config_cfg_too_big_for_the_command_buffer_is_refused_untouched(v2, mo
     assert not [x for x in res.get("unverified", []) if "pins" in x]
 
 
+# ---- the step C guard (the review of 2026-12-23, R1 1 / R2 1): no packet on silicon by accident -----
+# mglx writes CMDFIFO packets itself whenever its glide2x exports the transport and nothing holds it
+# at step B. v2run judges the glide2x the game will load BEFORE anything on the box changes.
+
+def test_the_export_table_is_read(v2):
+    assert v2.pe_exports(tiny_pe(XPORT)) == list(XPORT)
+    assert v2.transport_exports(tiny_pe(XPORT)) == [x for x in XPORT if "Transport" in x]
+    assert v2.transport_exports(tiny_pe()) == []
+    assert v2.transport_exports(tiny_pe(())) == []
+    for junk in (None, b"", b"MZ our glide2x" + bytes(100), b"PK\3\4", tiny_pe(XPORT)[:0x210]):
+        assert v2.transport_exports(junk) is None          # unreadable: nothing shows it lacks one
+
+
+@pytest.mark.parametrize("path,want", [
+    ("results/xport2_1223/out/glide2x_v2.dll", ["_fxV2XGetTransport", "_fxV2XGetTransport@4",
+                                                "fxV2XGetTransport", "fxV2XGetTransport@4"]),
+    ("out/glide2x_v2.dll", [])])
+def test_the_real_builds_read_as_they_are(v2, path, want):
+    f = V2 / path
+    if not f.exists():
+        pytest.skip("%s is not built here - NOT checked" % path)
+    assert v2.transport_exports(f.read_bytes()) == want
+
+
+@pytest.mark.parametrize("value,num", [("0", 0), ("00", 0), ("0x0", 0), ("-0", 0), ("2", 2), ("0x2", 2),
+                                       ("1", 1), ("", None), (" 0", None), ("0 ", None), ("0x", None),
+                                       ("x", None), ("9" * 40, None), (None, None)])
+def test_the_switch_is_read_as_mglx_reads_it(v2, value, num):
+    assert v2.mglx_env_int(value) == num
+
+
+def test_what_holds_mglx_at_step_b(v2):
+    sb = v2.step_b_by_env
+    assert sb([("MGLX_TRANSPORT", "0")]) == "MGLX_TRANSPORT=0"
+    assert sb([("mglx_transport", "0x0")]) == "MGLX_TRANSPORT=0"          # COMMAND.COM upper-cases it
+    assert "probe" in sb([("MGLX_TRANSPORT", "2")])
+    assert sb([("FX_V2_CMD_TRANSPORT", "0")]) == "FX_V2_CMD_TRANSPORT=0"
+    # the fork reads its switch as exactly "0" (gsst.c fxV2XGetTransport): "00" leaves it on
+    assert sb([("FX_V2_CMD_TRANSPORT", "00")]) is None
+    assert sb([("MGLX_TRANSPORT", "1")]) is None and sb([]) is None
+    assert sb([("MGLX_TRANSPORT", "0"), ("MGLX_TRANSPORT", "1")]) is None   # the last one wins
+    assert sb([("MGLX_TRANSPORT",)]) is None                                 # a bare --env NAME
+
+
+def test_the_guard_decides(v2):
+    g = v2.step_c_guard
+    xp = ["_fxV2XGetTransport@4"]
+    assert g(False, xp, [])[0] is True                                       # no mglx: no step C
+    assert g(True, [], [])[0] is True                                        # cff8df2d: no transport
+    may, why = g(True, xp, [])
+    assert may is False and "REFUSED" in why and "_fxV2XGetTransport@4" in why
+    assert g(True, None, [])[0] is False                                     # unreadable glide2x
+    assert g(True, xp, [("MGLX_TRANSPORT", "0")]) == (True, "step B: MGLX_TRANSPORT=0")
+    assert g(True, xp, [("FX_V2_CMD_TRANSPORT", "0")])[0] is True
+    assert g(True, xp, [("MGLX_TRANSPORT", "2")])[0] is True
+    # --step-c: an 86Box VM may; real hardware needs the person at it
+    assert g(True, xp, [], True, "", "127.0.0.1", 19930)[0] is True
+    assert g(True, xp, [], True, "", "127.0.0.1", 19931)[0] is True
+    may, why = g(True, xp, [], True, "", "192.168.1.243", 9898)
+    assert may is False and "--attended" in why
+    assert g(True, xp, [], True, "  ", "192.168.1.243", 9898)[0] is False
+    may, why = g(True, xp, [], True, "perry", "192.168.1.243", 9898)
+    assert may is True and "attended by perry" in why
+    # --step-c refuses a non-VM host even when the run would be step B anyway
+    assert g(False, [], [], True, "", "192.168.1.243", 9898)[0] is False
+
+
+def test_mglx_over_a_transport_glide2x_is_refused_before_anything_changes(v2, monkeypatch, tmp_path):
+    glide, gl = staged(tmp_path, glide=tiny_pe(XPORT))
+    files = box_files()
+    box = FakeBox(files, mglx_dll(), open(glide, "rb").read(), log=GOOD_LOG)
+    sent = []
+    real = box.send_command
+
+    async def spy(text, binary_payload=None):
+        sent.append(text)
+        return await real(text, binary_payload)
+
+    box.send_command = spy
+    with pytest.raises(v2.Refused, match="CMDFIFO"):
+        run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl))
+    assert sent == ["HWPROFILE"], sent                     # read the profile; changed nothing
+    assert box.files == {k.lower(): v for k, v in files.items()} and box.bat is None
+    (out,) = sorted((tmp_path / "results").iterdir())
+    res = json.loads((out / "results.json").read_text())
+    g = res["step_c_guard"]
+    assert g["may_run"] is False and g["mglx_staged"] is True and "REFUSED" in res["refused"]
+    assert g["transport_exports"] == ["_fxV2XGetTransport", "_fxV2XGetTransport@4", "fxV2XGetTransport",
+                                      "fxV2XGetTransport@4"]
+
+
+@pytest.mark.parametrize("env,ok", [(["--env", "MGLX_TRANSPORT=0"], True),
+                                    (["--env", "FX_V2_CMD_TRANSPORT=0"], True),
+                                    (["--env", "MGLX_TRANSPORT=2"], True),
+                                    (["--env", "FX_V2_CMD_TRANSPORT=00"], False),
+                                    (["--step-c"], False),
+                                    (["--step-c", "--attended", "perry"], True)])
+def test_step_b_by_switch_or_an_attended_step_c(v2, monkeypatch, tmp_path, env, ok):
+    glide, gl = staged(tmp_path, glide=tiny_pe(XPORT))
+    box = FakeBox(box_files(), mglx_dll(), open(glide, "rb").read(), log=GOOD_LOG)
+    if not ok:
+        with pytest.raises(v2.Refused):
+            run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl) + env)
+        assert box.bat is None
+        return
+    res, _ = run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl) + env)
+    assert res["step_c_guard"]["may_run"] is True and box.bat is not None
+    assert ("STEP C" in res["step_c_guard"]["verdict"]) == ("--step-c" in env)
+    assert box.get(GD + "\\glide2x.dll") == b"MZ box glide2x" and "restore_error" not in res
+
+
+@pytest.mark.parametrize("local", [True, False])
+def test_keep_judges_the_glide2x_on_the_box(v2, monkeypatch, tmp_path, local):
+    _, gl = staged(tmp_path)
+    files = box_files()
+    if local:
+        files[GD + "\\glide2x.dll"] = tiny_pe(XPORT)
+    else:
+        del files[GD + "\\glide2x.dll"]
+        files[v2.SYSTEM_GLIDE2X] = tiny_pe(XPORT)
+    box = FakeBox(files, mglx_dll(), None, log=GOOD_LOG)
+    with pytest.raises(v2.Refused):
+        run_main(v2, monkeypatch, tmp_path, box, ["--gl-driver", "mglx", "--gl-dll", gl, "--dll", "keep"])
+    (out,) = sorted((tmp_path / "results").iterdir())
+    g = json.loads((out / "results.json").read_text())["step_c_guard"]
+    assert g["source"] == (GD + "\\glide2x.dll" if local else v2.SYSTEM_GLIDE2X)
+
+
+def test_a_run_without_mglx_reads_no_glide2x_for_the_guard(v2, monkeypatch, tmp_path):
+    glide, gl = staged(tmp_path, mglx=False, glide=tiny_pe(XPORT))
+    box = FakeBox(box_files(), None, open(glide, "rb").read())
+    res, _ = run_main(v2, monkeypatch, tmp_path, box,
+                      ["--gl-driver", "mgl148", "--gl-dll", gl, "--dll", glide, "--cvar", "s_initsound=0"])
+    assert res["step_c_guard"]["mglx_staged"] is False and res["step_c_guard"]["may_run"] is True
+    assert res["unverified"] == []
+
+
+def test_mglx_staged_under_another_name_is_still_mglx(v2, monkeypatch, tmp_path):
+    glide, _ = staged(tmp_path, glide=tiny_pe(XPORT))
+    (tmp_path / "x.dll").write_bytes(mglx_dll())
+    box = FakeBox(box_files(), None, open(glide, "rb").read())
+    with pytest.raises(v2.Refused):
+        run_main(v2, monkeypatch, tmp_path, box, ["--gl-driver", "3dfxgl", "--dll", glide,
+                                                  "--stage", "MGLX2.DLL=%s" % (tmp_path / "x.dll")])
+
+
+# ---- a Quake II that will not quit (R2 2): typed only with the focus, a fault dialog closed with
+# its own Close button, any other dialog left alone, a kill only with no dialog up, then glreset9x
+
+# wintext9x's format (tests/python/test_v2run_hl.py has a real one from .243)
+FAULT_TEXT = ('DIALOG hwnd=00020020 "QUAKE2" rect=100,100,500,300 fg=1\r\n'
+              '  [Button] id=1  rect=300,250,380,270 text="&Close"\r\n'
+              '  [Button] id=4  rect=400,250,480,270 text="&Details>>"\r\n'
+              '  [Static] id=3  rect=110,110,490,130 text="This program has performed an illegal '
+              'operation and will be shut down."\r\n--end--\r\n')
+
+
+class StuckBox(FakeBox):
+    """quake2.exe stays up after the timedemo: `focus` gives it the foreground, `quits` makes a
+    typed quit end it, `dlg` puts a #32770 over it ('fault' with WINTEXT9 on the box, or 'other')"""
+
+    def __init__(self, files, *, focus=False, quits=False, dlg=None, glreset=b"OK passthrough to 2D"):
+        super().__init__(files)
+        self.focus, self.quits, self.dlg, self.glreset_out = focus, quits, dlg, glreset
+        self.sent, self.typed = [], ""
+        if dlg == "fault":
+            self.files[r"c:\retro_agent\wintext9.exe"] = b"MZ"
+        self.files[r"c:\retro_agent\glreset9.exe"] = b"MZ"
+        self.dirs.add(r"c:\retro_agent")
+
+    def run_game(self):
+        super().run_game()
+        self.running = True
+
+    async def send_command(self, text, binary_payload=None):
+        self.sent.append(text)
+        verb, _, arg = text.partition(" ")
+        if verb == "WINLIST":
+            wins = [{"hwnd": "00010010", "title": "Program Manager", "class": "Progman", "pid": 1}]
+            fg = {"hwnd": "00010010", "pid": 1, "class": "Progman"}
+            if self.running:
+                wins.append({"hwnd": "00030030", "title": "Quake 2", "class": "Quake 2", "pid": -2 ** 32 + 7})
+                if self.focus and not self.dlg:
+                    fg = {"hwnd": "00030030", "pid": -2 ** 32 + 7, "class": "Quake 2"}
+            if self.dlg and self.running:
+                wins.append({"hwnd": "00020020", "title": "QUAKE2", "class": "#32770", "pid": 7})
+                fg = {"hwnd": "00020020", "pid": 7, "class": "#32770"}
+            return 0, json.dumps({"windows": wins, "foreground": fg}).encode()
+        if verb == "UIKEY":
+            self.typed += arg + "|"
+            if self.quits and self.typed.endswith("TEXT:quit|RETURN|"):
+                self.running = False
+            return 0, b"OK"
+        if verb == "UICLICK":
+            if self.dlg == "fault" and arg == "340 260":       # its Close button
+                self.running, self.dlg = False, None
+            return 0, b"OK"
+        if verb == "SCREENSHOT":
+            return 0xFF, b"ERR no screen here"
+        if verb == "PROCKILL":
+            self.running = False
+            return 0, b"OK"
+        if verb == "LAUNCH" and arg.upper().endswith("WINTEXT9.EXE"):
+            self.files[r"c:\retro_agent\wintext.txt"] = FAULT_TEXT.encode()
+            return 0, b'{"pid": 11}'
+        if verb == "LAUNCH" and arg.upper().endswith("GLRESET9.EXE"):
+            self.files[r"c:\retro_agent\glreset.txt"] = self.glreset_out
+            return 0, b'{"pid": 12}'
+        return await super().send_command(text, binary_payload)
+
+
+def stuck_run(v2, monkeypatch, tmp_path, **kw):
+    glide, gl = staged(tmp_path, mglx=False)
+    box = StuckBox(box_files(), **kw)
+    res, _ = run_main(v2, monkeypatch, tmp_path, box,
+                      ["--gl-driver", "mgl148", "--gl-dll", gl, "--dll", glide, "--cvar", "s_initsound=0"])
+    return res, box
+
+
+def test_a_quit_is_typed_only_while_quake2_has_the_focus(v2, monkeypatch, tmp_path):
+    res, box = stuck_run(v2, monkeypatch, tmp_path, focus=True, quits=True)
+    assert res["quit"] == "console quit" and box.typed == "TEXT:quit|RETURN|"
+    assert not [t for t in box.sent if t.startswith("PROCKILL")] and "glreset" not in res
+    assert "restore_error" not in res and box.get(GD + "\\glide2x.dll") == b"MZ box glide2x"
+
+
+def test_no_focus_no_keys_no_dialog_a_kill_and_glreset(v2, monkeypatch, tmp_path):
+    res, box = stuck_run(v2, monkeypatch, tmp_path, focus=False)
+    assert box.typed == "" and res["quit_focus"][0]["class"] == "Progman"
+    assert res["quit"] == "killed" and res["killed"] is True and "killed" in res["note"]
+    assert [t for t in box.sent if t.startswith("PROCKILL")] == ["PROCKILL 7"]
+    assert res["glreset"] == "OK passthrough to 2D" and "restore_error" not in res
+    assert box.sent.index("PROCKILL 7") < box.sent.index("LAUNCH C:\\RETRO_AGENT\\GLRESET9.EXE")
+
+
+def test_a_failed_glreset_after_a_kill_is_a_restore_error(v2, monkeypatch, tmp_path):
+    res, _ = stuck_run(v2, monkeypatch, tmp_path, glreset=b"FAIL grSstOpen")
+    assert res["quit"] == "killed" and "glreset9x after the kill: FAIL grSstOpen" in res["restore_error"]
+
+
+def test_a_fault_dialog_is_closed_with_its_own_button_never_prockilled(v2, monkeypatch, tmp_path):
+    res, box = stuck_run(v2, monkeypatch, tmp_path, focus=True, dlg="fault")
+    assert box.typed == ""                                   # the dialog had the focus: no keys
+    assert not [t for t in box.sent if t.startswith("PROCKILL")]
+    assert res["quit"] == "fault closed" and res["fault_close"]["closed_with"] == "its Close button"
+    assert "UICLICK 340 260" in box.sent and res["glreset"].startswith("OK")
+    assert box.get(GD + "\\glide2x.dll") == b"MZ box glide2x" and "restore_error" not in res
+
+
+def test_any_other_dialog_leaves_the_box_alone(v2, monkeypatch, tmp_path):
+    res, box = stuck_run(v2, monkeypatch, tmp_path, focus=True, dlg="other")
+    assert not [t for t in box.sent if t.startswith(("PROCKILL", "UICLICK", "UIKEY"))]
+    assert res["quit"] == "left" and box.running is True
+    assert "a dialog is up" in res["restore_error"] and "still running" in res["restore_error"]
+    assert res["dialogs_at_quit"][0]["title"] == "QUAKE2"
+    # the game folder is left as it is: our glide2x stays until a person has looked
+    assert box.get(GD + "\\glide2x.dll") != b"MZ box glide2x"
+
+
+def test_an_exception_before_the_save_loop_touches_no_file(v2, monkeypatch, tmp_path):
+    # a box that dies after the guard: nothing was deleted, so nothing is "put back" over it
+    glide, gl = staged(tmp_path, mglx=False)
+    files = box_files()
+    box = FakeBox(files, None, open(glide, "rb").read())
+    real = box.send_command
+
+    async def dies(text, binary_payload=None):
+        if text == "PROCLIST":
+            raise ConnectionResetError("box gone")
+        return await real(text, binary_payload)
+
+    box.send_command = dies
+    with pytest.raises(ConnectionResetError):
+        run_main(v2, monkeypatch, tmp_path, box,
+                 ["--gl-driver", "mgl148", "--gl-dll", gl, "--dll", glide, "--cvar", "s_initsound=0"])
+    assert box.files == {k.lower(): v for k, v in files.items()}
+
+
 # ---- v2batch.py: the box's own config.cfg, before the first cell and after the last -------------
 
 @pytest.fixture(scope="module")
@@ -593,9 +901,10 @@ def test_the_batch_reads_the_game_dir_its_cells_run_in(v2b):
         assert v2b.game_dir_of(json.loads((V2 / "plans" / (name + ".json")).read_text())) == GD
 
 
-def run_batch(v2b, monkeypatch, tmp_path, box, plan, after_cell=None):
+def run_batch(v2b, monkeypatch, tmp_path, box, plan, after_cell=None, cell_res=None, argv=()):
     """v2batch.main() with the box faked, each v2run.py cell faked (it writes a results.json) and
-    no deployhold.py, safe-reboot.py or GAMESYNC: what is left is the batch's own bookkeeping"""
+    no deployhold.py, safe-reboot.py or GAMESYNC: what is left is the batch's own bookkeeping.
+    cell_res(label) -> (rc, extra results) for a cell that ends otherwise than well"""
     events = []
     real_send = box.send_command
 
@@ -609,6 +918,12 @@ def run_batch(v2b, monkeypatch, tmp_path, box, plan, after_cell=None):
     def run(args, **kw):
         if "deployhold.py" in " ".join(map(str, args)):
             return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+        if args[0] == "journalctl":
+            events.append(("journal", args))
+            return types.SimpleNamespace(returncode=0, stderr="", stdout=json.dumps(
+                {"MESSAGE": "claimed fake:9898", "_SYSTEMD_USER_UNIT": "retro-chat-daemon.service",
+                 "__REALTIME_TIMESTAMP": str(int(1e6 * (time.time() - 1)))}) + "\n")
+        events.append(("argv", args))
         label = args[args.index("--label") + 1]
         count[0] += 1
         events.append(("cell", label))
@@ -617,10 +932,14 @@ def run_batch(v2b, monkeypatch, tmp_path, box, plan, after_cell=None):
         res = {"label": label, "fps": 22.0, "gl_driver": "mglx", "glide": {"glide2x.dll": "g md5 " + "c" * 32},
                "gl_dll": {"md5": "b" * 32}, "mglx": {"expected": "mglx 0.1.7"}, "pins": dict(_PINS),
                "dialogs_after": [], "unverified": []}
+        rc = 0
+        if cell_res:
+            rc, extra = cell_res(label)
+            res.update(extra)
         (d / "results.json").write_text(json.dumps(res))
         if after_cell:
             after_cell(label, box)
-        return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+        return types.SimpleNamespace(returncode=rc, stdout="", stderr="")
 
     async def idle(*a, **k):
         return {"state": "idle"}
@@ -631,9 +950,10 @@ def run_batch(v2b, monkeypatch, tmp_path, box, plan, after_cell=None):
     monkeypatch.setattr(v2b, "wait_sync_idle", idle)
     p = tmp_path / "plan.json"
     p.write_text(json.dumps(plan))
-    monkeypatch.setattr(sys, "argv", ["v2batch.py", "--host", "fake", "--plan", str(p)])
+    monkeypatch.setattr(sys, "argv", ["v2batch.py", "--host", "fake", "--plan", str(p)] + list(argv))
+    before = set((tmp_path / "results").glob("batch_*")) if (tmp_path / "results").is_dir() else set()
     rc = asyncio.run(v2b.main())
-    (bdir,) = (tmp_path / "results").glob("batch_*")
+    (bdir,) = set((tmp_path / "results").glob("batch_*")) - before
     return rc, bdir, events
 
 
@@ -690,3 +1010,164 @@ def test_no_cell_runs_when_the_boxs_config_cfg_cannot_be_read(v2b, monkeypatch, 
     assert rc == 1 and "could not be read before the first cell" in summ["stopped"]
     assert summ["cells"] == [] and not [e for e in events if e[0] == "cell"]
     assert "error" in summ["config_cfg"]["after"]
+
+
+# ---- v2batch.py: the review of 2026-12-23 (R2 1, 2, 3) ------------------------------------------
+GOOD_BOX = {"glide2x.dll": hashlib.md5(b"MZ box glide2x").hexdigest(), "3dfxgl.dll": hashlib.md5(b"MZ 1.48").hexdigest(),
+            "absent": ["mglx.dll", "mgl332.dll", "mgl148.dll"]}
+
+
+def plan_with(**kw):
+    p = dict(PLAN, **kw)
+    return json.loads(json.dumps(p))
+
+
+def test_the_batch_reads_the_game_folder_back_and_says_when_it_is_wrong(v2b, monkeypatch, tmp_path):
+    rc, bdir, events = run_batch(v2b, monkeypatch, tmp_path, FakeBox(box_files()), plan_with(box_final=GOOD_BOX))
+    summ = json.loads((bdir / "summary.json").read_text())
+    assert rc == 0 and summ["box_final"]["match"] is True and summ["box_final"]["why"] == []
+    assert summ["box_initial"]["md5"]["glide2x.dll"] == GOOD_BOX["glide2x.dll"]
+    # the downloads of the game folder: before the first cell and after the last
+    dl = [i for i, e in enumerate(events) if e == ("agent", "DOWNLOAD " + GD + "\\GLIDE2X.DLL")
+          or e == ("agent", "DOWNLOAD " + GD + "\\glide2x.dll")]
+    cells = [i for i, e in enumerate(events) if e[0] == "cell"]
+    assert dl and dl[0] < cells[0] and dl[-1] > cells[-1]
+    # host contacts are recorded, per cell too
+    assert summ["host_contacts"]["counts"] == {"retro-chat-daemon": 1}
+    # a stale DLL left after the last cell: summary, banner, gate
+    sub2 = tmp_path / "two"
+    sub2.mkdir()
+
+    def stale(label, b):
+        if label == "z_restore":
+            b.files[(GD + "\\mglx.dll").lower()] = b"MZ left"
+            b.files[(GD + "\\glide2x.dll").lower()] = b"MZ other glide2x"
+    rc, bdir, _ = run_batch(v2b, monkeypatch, sub2, FakeBox(box_files()), plan_with(box_final=GOOD_BOX), stale)
+    summ = json.loads((bdir / "summary.json").read_text())
+    assert summ["box_final"]["match"] is False
+    why = "; ".join(summ["box_final"]["why"])
+    assert "glide2x.dll is" in why and "mglx.dll is in the game folder" in why
+    assert "THE GAME FOLDER IS NOT AS IT SHOULD BE" in (bdir / "batch.log").read_text()
+    sys.path.insert(0, str(V2))
+    import gate
+    assert gate.box_final_problems(summ)
+
+
+def test_the_batch_refuses_a_box_that_is_not_as_the_plan_expects(v2b, monkeypatch, tmp_path):
+    files = box_files()
+    files[GD + "\\mgl148.dll"] = b"MZ stale"
+    rc, bdir, events = run_batch(v2b, monkeypatch, tmp_path, FakeBox(files), plan_with(box_final=GOOD_BOX))
+    summ = json.loads((bdir / "summary.json").read_text())
+    assert rc == 1 and "not as the plan expects before the first cell" in summ["stopped"]
+    assert not [e for e in events if e[0] == "cell"]
+
+
+def test_any_nonzero_exit_stops_the_batch_and_says_why(v2b, monkeypatch, tmp_path):
+    plan = plan_with(cells=[{"label": "a_1", "args": []}, {"label": "a_2", "args": []},
+                            {"label": "z_restore", "timing": False, "args": []}])
+    refused = "REFUSED: this run stages mglx over a glide2x.dll that exports _fxV2XGetTransport@4"
+    rc, bdir, events = run_batch(v2b, monkeypatch, tmp_path, FakeBox(box_files()), plan,
+                                 cell_res=lambda l: (3, {"refused": refused}) if l == "a_1" else (0, {}))
+    summ = json.loads((bdir / "summary.json").read_text())
+    assert rc == 1 and "v2run exit 3" in summ["stopped"] and refused in summ["stopped"]
+    assert [e[1] for e in events if e[0] == "cell"] == ["a_1"]
+
+
+def test_a_kill_or_a_fault_stops_the_batch_and_the_next_one_needs_a_reboot(v2b, monkeypatch, tmp_path):
+    plan = plan_with(cells=[{"label": "a_1", "args": []}, {"label": "a_2", "args": []},
+                            {"label": "z_restore", "timing": False, "args": []}])
+    for sub_, extra, word in (("k", {"killed": True, "quit": "killed", "note": "quake2.exe had to be killed"},
+                               "needed a kill"),
+                              ("f", {"quit": "fault closed", "note": "quake2.exe faulted"}, "faulted")):
+        d = tmp_path / sub_
+        d.mkdir()
+        rc, bdir, events = run_batch(v2b, monkeypatch, d, FakeBox(box_files()), plan,
+                                     cell_res=lambda l, e=extra: (0, e) if l == "a_1" else (0, {}))
+        summ = json.loads((bdir / "summary.json").read_text())
+        assert rc == 1 and word in summ["stopped"] and summ["needs_reboot"] is True, sub_
+        # the next batch on that host refuses without --reboot, and passes the need on
+        rc2, bdir2, ev2 = run_batch(v2b, monkeypatch, d, FakeBox(box_files()), PLAN)
+        summ2 = json.loads((bdir2 / "summary.json").read_text())
+        assert rc2 == 1 and "run this one with --reboot" in summ2["stopped"] and summ2["needs_reboot"] is True
+        assert not [e for e in ev2 if e[0] == "cell"]
+        # a refused plan does not lose it either
+        rc3, bdir3, _ = run_batch(v2b, monkeypatch, d, FakeBox(box_files()), plan_with(step="X"))
+        summ3 = json.loads((bdir3 / "summary.json").read_text())
+        assert rc3 == 1 and "REFUSED" in summ3["stopped"] and summ3["needs_reboot"] is True
+
+
+def test_a_batch_from_before_the_field_that_needed_a_kill_counts(v2b):
+    assert v2b.previous_needs_reboot({"stopped": "cell 4 (mglx_2) needed a kill: DirectSound ..."}) is True
+    assert v2b.previous_needs_reboot({"stopped": None}) is False and v2b.previous_needs_reboot(None) is False
+    assert v2b.previous_needs_reboot({"needs_reboot": False, "stopped": "x needed a kill"}) is False
+    for res, want in (({"killed": True}, True), ({"quit": "fault closed"}, True), ({"quit": "left"}, True),
+                      ({"restore_error": "glreset9x answered ERR"}, True), ({"quit": "console quit"}, False),
+                      ({}, False)):
+        assert v2b.needs_reboot(res) is want, res
+
+
+def test_the_plan_is_judged_before_the_box_is_touched(v2b, monkeypatch, tmp_path):
+    rc, bdir, events = run_batch(v2b, monkeypatch, tmp_path, FakeBox(box_files()),
+                                 plan_with(cells=[{"label": "m_1", "args": ["--gl-driver", "mglx"]},
+                                                  {"label": "z_restore", "timing": False, "args": []}]))
+    summ = json.loads((bdir / "summary.json").read_text())
+    assert rc == 1 and 'says no "step"' in summ["stopped"]
+    assert not [e for e in events if e[0] in ("cell", "agent")]
+
+
+def write_pinned(tmp_path, name, data):
+    (tmp_path / name).write_bytes(data)
+    return hashlib.md5(data).hexdigest()
+
+
+def test_plan_problems(v2b, monkeypatch, tmp_path):
+    monkeypatch.setattr(v2b, "HERE", str(tmp_path))
+    g = write_pinned(tmp_path, "g.dll", b"MZ glide")
+    m = write_pinned(tmp_path, "m.dll", b"MZ mglx")
+    mg = ["--gl-driver", "mglx", "--gl-dll", "m.dll", "--dll", "g.dll"]
+    held = mg + ["--env", "MGLX_TRANSPORT=0", "--env", "FX_V2_CMD_TRANSPORT=0"]
+
+    def P(cells, **kw):
+        return dict({"name": "t", "common": [], "cells": [{"label": "c%d" % i, "args": a} for i, a in enumerate(cells)]},
+                    **kw)
+    pp = v2b.plan_problems
+    pins = {"g.dll": g, "m.dll": m}
+    assert pp(P([held], step="B", md5=pins), host="192.168.1.243", port=9898) == []
+    # a plan never carries the operator's switches
+    assert "never carries --step-c" in "; ".join(pp(P([held + ["--step-c"]], step="B", md5=pins)))
+    assert "never carries --attended" in "; ".join(pp(P([held + ["--attended", "x"]], step="B", md5=pins)))
+    # mglx without a step; a step B plan whose cell does not hold itself
+    assert 'says no "step"' in "; ".join(pp(P([held], md5=pins)))
+    assert "do not hold themselves" in "; ".join(pp(P([mg], step="B", md5=pins)))
+    assert pp(P([mg + ["--env", "MGLX_TRANSPORT=2"]], step="B", md5=pins)) == []        # the probe holds too
+    # pins: absent, missing for one file, wrong
+    assert "pins the md5" in "; ".join(pp(P([held], step="B")))
+    assert "has no md5 pin" in "; ".join(pp(P([held], step="B", md5={"g.dll": g})))
+    assert "the plan pins" in "; ".join(pp(P([held], step="B", md5={"g.dll": g, "m.dll": "0" * 32})))
+    # step C: only with --step-c; off the VMs only attended, with "attended": true and a record
+    c = P([mg], step="C", md5=pins)
+    assert "--step-c, never by accident" in "; ".join(pp(c))
+    assert pp(c, True, host="127.0.0.1", port=19930) == []
+    bad = "; ".join(pp(c, True, host="192.168.1.243", port=9898))
+    assert "--attended OPERATOR" in bad and '"attended": true' in bad and "--stepc-record" in bad
+    ca = dict(c, attended=True)
+    assert "--stepc-record FILE is required" in "; ".join(pp(ca, True, "voidsstr", None, "192.168.1.243", 9898))
+    assert "cannot be read" in "; ".join(pp(ca, True, "voidsstr", str(tmp_path / "none.json"), "192.168.1.243", 9898))
+    assert "not a step C plan" in "; ".join(pp(P([held], step="B", md5=pins), True))
+
+
+@pytest.mark.parametrize("name", ["mglx_gate", "mglx_shot", "mglx_m1load", "xport2_inert", "xport2_inert_shot",
+                                  "xport2_probe", "mglx_gate_c", "mglx_shot_c"])
+def test_the_committed_plans_may_run_as_their_step_says(v2b, name):
+    """every pinned file as built here matches its pin (the plans name the final md5s), the step B
+    and pin-only plans pass on .243 as they stand, and the step C plans do not"""
+    plan = json.loads((V2 / "plans" / (name + ".json")).read_text())
+    missing = [f for f in plan["md5"] if not (V2 / f).is_file()]
+    if missing:
+        pytest.skip("not built here: %s - the pins NOT checked against the files" % ", ".join(missing))
+    probs = v2b.plan_problems(plan, host="192.168.1.243", port=9898)
+    if plan.get("step") == "C":
+        assert plan.get("attended") is True and any("--step-c, never by accident" in x for x in probs), probs
+        assert v2b.plan_problems(plan, True, host="127.0.0.1", port=19930) == []
+    else:
+        assert probs == [], probs

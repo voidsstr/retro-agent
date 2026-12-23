@@ -27,9 +27,11 @@ Every check asserts the right value AND refuses the value a bug would give.
 """
 import asyncio
 import importlib.util
+import hashlib
 import json
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -121,10 +123,11 @@ def c_format(src, head):
         i += m.end()
 
 
-def synthetic_report(family=5, model=2, verdict="PASS"):
+def synthetic_report(family=5, model=2, verdict="PASS", run=("0123abcd", 1234, "0" * 32)):
     src = (PT / "pkttime.c").read_text()
     head = c_format(src, "pkttime 1 mode=") % ("time", "C:\\PKTTIME\\DEMO1.PKR", "c03e7529+", 300, 703,
                                                 19160, 722, 5)
+    runl = c_format(src, "run nonce=") % run
     cpu = c_format(src, "cpu vendor=") % ("GenuineIntel", family, model, 12, 0x52c, 40)
     lay = c_format(src, "layout %s pmask=")
     rows = []
@@ -134,7 +137,7 @@ def synthetic_report(family=5, model=2, verdict="PASS"):
         rows.append(lay % (p, pm, words, 100, 10, verts, 7, verts * words, 3, str(clk), str(clk + 99),
                            "%.1f" % (clk / verts) if verts else "-", "%.1f" % (clk / 100)))
     check = c_format(src, "check recorded_ret_mismatch=") % (0, 0, 0, 0, 0, 0, -1, verdict)
-    return "\r\n".join([head, cpu, "log pkt: step C - transport ABI 1"] + rows + [check, "END"]) + "\r\n"
+    return "\r\n".join([head, runl, cpu, "log pkt: step C - transport ABI 1"] + rows + [check, "END"]) + "\r\n"
 
 
 def test_the_report_parses_as_pkttime_writes_it():
@@ -142,6 +145,7 @@ def test_the_report_parses_as_pkttime_writes_it():
     assert r["end"] and r["check"]["verdict"] == "PASS"
     assert r["cpu"]["family"] == "5" and r["cpu"]["signature"] == "0x0000052c"
     assert r["head"]["mode"] == "time" and r["head"]["reps"] == "5"
+    assert r["run"] == {"nonce": "0123abcd", "recording_bytes": "1234", "recording_md5": "0" * 32}
     assert len(r["rows"]) == 6                         # every layout line, the zero-vertex one too
     ua = [x for x in r["rows"] if x["pass"] == "UA" and x["pmask"] == "0x0000bc00"][0]
     assert ua["vertices"] == 70259 and ua["clocks"] == 47000000 and ua["body"] == "c"
@@ -263,9 +267,15 @@ def test_p5_btb_carries_from_call_to_call():
 
 # ---- run243.py: the .243 plan (c), against a fake agent ------------------------------------
 class FakeAgent:
-    def __init__(self, procs=(), windows=(), done=True):
+    """the agent and RUN.BAT: UPLOAD keeps the bytes, LAUNCH 'runs' the batch - joins the pieces
+    as COPY /B would and writes the three outputs with the nonce - unless `done` is False"""
+    def __init__(self, procs=(), windows=(), done=True, stale=None, garble=False, sticky=()):
         self.cmds, self.files, self.closed = [], {}, 0
         self.procs, self.windows, self.done = list(procs), list(windows), done
+        self.garble, self.sticky = garble, set(sticky)
+        if stale:                                   # an earlier run's outputs, another nonce
+            self.files.update({"DONE.TXT": b"done 99999999\r\n",
+                               "TIME.TXT": synthetic_report(run=("99999999", 5, "1" * 32)).encode()})
 
     async def command_text(self, cmd):
         self.cmds.append(cmd)
@@ -273,9 +283,26 @@ class FakeAgent:
         if verb == "WINLIST":
             return json.dumps({"windows": self.windows})
         if verb == "PROCLIST":
-            return json.dumps([{"name": n, "pid": 4} for n in ["KERNEL32.DLL", "EXPLORER.EXE"] + self.procs])
+            return json.dumps([{"name": n, "pid": 4 + k} for k, n in
+                               enumerate(["KERNEL32.DLL", "EXPLORER.EXE"] + self.procs)])
         if verb == "DIRLIST":
-            return json.dumps([{"name": n, "size": len(b)} for n, b in self.files.items()])
+            return json.dumps([{"name": n, "size": len(b), "is_dir": False} for n, b in self.files.items()])
+        if verb == "DELETE":
+            name = cmd.split("\\")[-1]
+            if name not in self.sticky:
+                self.files.pop(name, None)
+        if verb == "LAUNCH" and "RUN.BAT" in cmd and self.done:
+            nonce = cmd.split()[-1]
+            bat = self.files["RUN.BAT"].decode()
+            parts = re.search(r"copy /b (\S+) DEMO1\.PKR", bat).group(1).split("+")
+            rec = b"".join(self.files[p] for p in parts)
+            if self.garble:
+                rec = rec[:-1] + b"X"
+            self.files["DEMO1.PKR"] = rec
+            run = (nonce, len(rec), hashlib.md5(rec).hexdigest())
+            self.files["TIME.TXT"] = synthetic_report(run=run).encode()
+            self.files["CHECK.TXT"] = synthetic_report(run=run).encode()
+            self.files["DONE.TXT"] = ("done %s\r\n" % nonce).encode()
         return "OK"
 
     async def send_command(self, cmd, binary_payload=None):
@@ -286,23 +313,24 @@ class FakeAgent:
     async def command_binary(self, cmd):
         self.cmds.append(cmd)
         name = cmd.split("\\")[-1]
-        if name == "DONE.TXT" and not self.done:
+        if name not in self.files:
             raise RuntimeError("no such file")
-        if name == "TIME.TXT":
-            return synthetic_report().encode()
-        return b"done\r\n"
+        return self.files[name]
 
     async def close(self):
         self.closed += 1
 
 
+REC_BYTES = 2 * (1 << 20) + 1234       # three pieces: 1 MB, 1 MB, 1234 bytes
+
+
 def fake_out(tmp_path):
     (tmp_path / "pkttime.exe").write_bytes(b"MZ" + b"\0" * 100)
-    (tmp_path / "demo1.pktrec").write_bytes(b"\1" * 1234)
+    (tmp_path / "demo1.pktrec").write_bytes(bytes(range(256)) * (REC_BYTES // 256) + b"\7" * (REC_BYTES % 256))
     return str(tmp_path)
 
 
-def drive(out, agent):
+def drive(out, agent, wait=150):
     holds, waits = [], []
 
     async def connect(host):
@@ -316,7 +344,8 @@ def drive(out, agent):
     ok = None
     err = None
     try:
-        ok = asyncio.run(run243.run(out, "192.168.1.243", 5, 150, connect, hold, sleep, log=lambda *a: None))
+        ok = asyncio.run(run243.run(out, "192.168.1.243", 5, wait, connect, hold, sleep, log=lambda *a: None,
+                                    nonce="5eed1234"))
     except run243.Refused as e:
         err = str(e)
     return ok, err, holds, waits
@@ -326,28 +355,39 @@ def test_run243_dry_run_contacts_nothing(tmp_path, capsys):
     assert run243.main([fake_out(tmp_path)]) == 0
     out = capsys.readouterr().out
     assert "nothing contacted" in out and "deployhold" in out and "LAUNCH C:\\PKTTIME\\RUN.BAT" in out
-    assert len(run243.launch_line()) < 127
+    assert len(run243.launch_line(secrets.token_hex(4))) < 127
     assert run243.main([str(tmp_path / "missing")]) == 2
+    assert run243.main([fake_out(tmp_path), "--wait", str(run243.max_wait() + 1)]) == 1   # longer than the hold
 
 
 def test_run243_runs_the_plan_and_never_execs(tmp_path):
     out = fake_out(tmp_path)
     ag = FakeAgent()
     ok, err, holds, waits = drive(out, ag)
-    assert err is None and ok is True                      # a family 5 report, PASS, END
-    assert holds == [("hold", "192.168.1.243"), ("release", "192.168.1.243")]
+    assert err is None and ok is True                      # a family 5 report, PASS, END, this run's
+    # the hold: taken, refreshed before the wait, released
+    assert holds == [("hold", "192.168.1.243")] * 2 + [("release", "192.168.1.243")]
     verbs = [c.split()[0] for c in ag.cmds]
     assert "EXEC" not in verbs and "PROCKILL" not in verbs and "REBOOT" not in verbs
     assert verbs[:3] == ["PING", "WINLIST", "PROCLIST"]
+    # the old outputs are deleted, then everything is sent, then DIRLIST, then the one LAUNCH
+    first_up = verbs.index("UPLOAD")
+    assert [c.split("\\")[-1] for c in ag.cmds[:first_up] if c.startswith("DELETE")] == \
+        ["DONE.TXT", "TIME.TXT", "CHECK.TXT", "DEMO1.PKR"]
     assert verbs.index("LAUNCH") > verbs.index("DIRLIST") > max(i for i, v in enumerate(verbs) if v == "UPLOAD")
-    assert [c for c in ag.cmds if c.startswith("LAUNCH")] == ["LAUNCH C:\\PKTTIME\\RUN.BAT"]
+    assert [c for c in ag.cmds if c.startswith("LAUNCH")] == ["LAUNCH C:\\PKTTIME\\RUN.BAT 5eed1234"]
+    ups = [c.split("\\")[-1] for c in ag.cmds if c.startswith("UPLOAD")]
+    assert ups == ["PKTTIME.EXE", "D0", "D1", "D2", "RUN.BAT"]          # never one 8 MB frame
     assert waits[0] == 150 and ag.closed == 2              # closed before the wait, and after
-    bat = ag.files["RUN.BAT"].decode()
-    assert "\r\n" in bat and bat.rstrip().endswith("cls") and "PKTTIME.EXE time DEMO1.PKR TIME.TXT 5" in bat
+    bat = ag.files.get("RUN.BAT") or b""
+    assert bat == b""                                       # deleted at the end, like everything
+    bat = run243.run_bat(5, 3).decode()
+    assert "\r\n" in bat and bat.rstrip().endswith("cls")
+    assert "copy /b D0+D1+D2 DEMO1.PKR" in bat and "PKTTIME.EXE time DEMO1.PKR TIME.TXT 5 %1" in bat
+    assert "PKTTIME.EXE check DEMO1.PKR CHECK.TXT 1 %1" in bat and "echo done %1>DONE.TXT" in bat
     assert all(len(ln) < 127 for ln in bat.splitlines())
     assert (tmp_path / "243_time.txt").read_text().startswith("pkttime 1 mode=time")
-    deletes = [c for c in ag.cmds if c.startswith("DELETE")]
-    assert len(deletes) == 6
+    assert ag.files == {}                                   # every file deleted
 
 
 def test_run243_refuses_a_timer9x_or_a_dialog_and_touches_nothing(tmp_path):
@@ -360,13 +400,85 @@ def test_run243_refuses_a_timer9x_or_a_dialog_and_touches_nothing(tmp_path):
         assert not any(c.split()[0] in ("UPLOAD", "LAUNCH", "PROCKILL", "EXEC", "DELETE") for c in ag.cmds)
     # a report from the host's CPU is not a P54C result
     ag = FakeAgent()
+    real = ag.command_text
 
-    async def host_report(cmd):
-        ag.cmds.append(cmd)
-        return synthetic_report(6, 198).encode() if cmd.endswith("TIME.TXT") else b"done"
-    ag.command_binary = host_report
+    async def host_cpu(cmd):
+        r = await real(cmd)
+        if cmd.startswith("LAUNCH"):
+            t = ag.files["TIME.TXT"].decode().replace(" family=5 ", " family=6 ")
+            ag.files["TIME.TXT"] = t.encode()
+        return r
+    ag.command_text = host_cpu
     ok, err, _, _ = drive(out, ag)
     assert err is None and ok is False
+
+
+def test_run243_never_reads_an_earlier_runs_report(tmp_path):
+    """a DONE.TXT and TIME.TXT left from an earlier run (another nonce) are deleted before the
+    LAUNCH; one that cannot be deleted stops the run before it starts; and a box whose batch
+    never ran leaves the run without a report - never with the old one"""
+    out = fake_out(tmp_path)
+    ok, err, _, _ = drive(out, FakeAgent(stale=True))
+    assert err is None and ok is True                        # deleted, then this run's
+    ag = FakeAgent(stale=True, sticky={"DONE.TXT"})
+    ok, err, _, _ = drive(out, ag)
+    assert err and "DONE.TXT" in err and "earlier run" in err
+    assert not [c for c in ag.cmds if c.startswith("LAUNCH")]
+    ok, err, holds, waits = drive(out, FakeAgent(done=False))
+    assert err and "no DONE.TXT" in err
+    assert len(waits) == 1 + run243.MORE_WAITS and holds.count(("hold", "192.168.1.243")) == 2 + run243.MORE_WAITS
+
+
+def test_run243_checks_the_nonce_and_the_recordings_md5(tmp_path):
+    out = fake_out(tmp_path)
+    ok, err, _, _ = drive(out, FakeAgent(garble=True))       # a piece did not join as sent
+    assert err is None and ok is False
+    rec = (tmp_path / "demo1.pktrec").read_bytes()
+    good = synthetic_report(run=("5eed1234", len(rec), hashlib.md5(rec).hexdigest()))
+    assert run243.report_problems("TIME.TXT", good, "5eed1234", rec) == []
+    assert any("nonce" in x for x in run243.report_problems("TIME.TXT", good, "77777777", rec))
+    assert any("no run line" in x for x in run243.report_problems(
+        "TIME.TXT", synthetic_report().replace("run nonce=", "xrun nonce="), "5eed1234", rec))
+    assert any("END" in x for x in run243.report_problems("TIME.TXT", good.split("END")[0], "5eed1234", rec))
+
+
+def test_run243_stops_the_chat_client_and_starts_it_again(tmp_path):
+    out = fake_out(tmp_path)
+    ag = FakeAgent(procs=["C:\\RETRO_AGENT\\RETRO_CHAT.EXE"])
+    ok, err, _, _ = drive(out, ag)
+    assert err is None and ok is True
+    kills = [c for c in ag.cmds if c.startswith("PROCKILL")]
+    assert kills == ["PROCKILL 6"]                            # its own pid, nothing else
+    launches = [c for c in ag.cmds if c.startswith("LAUNCH")]
+    assert launches == ["LAUNCH C:\\PKTTIME\\RUN.BAT 5eed1234", run243.CHAT_LAUNCH]
+    assert ag.cmds.index(kills[0]) < ag.cmds.index(launches[0])
+    # started again even when the run is refused after it was stopped
+    ag = FakeAgent(procs=["C:\\RETRO_AGENT\\RETRO_CHAT.EXE"], stale=True, sticky={"TIME.TXT"})
+    ok, err, _, _ = drive(out, ag)
+    assert err and [c for c in ag.cmds if c.startswith("LAUNCH")] == [run243.CHAT_LAUNCH]
+
+
+# ---- pktmd5.h: the recording's digest on the box ----------------------------------------
+def test_pkttime_md5_is_md5(tmp_path):
+    """pktmd5.h (built for the host) against hashlib: every padding case (55, 56, 63, 64, 119,
+    120 bytes ...) and a buffer of a few MB - run243.py compares it with hashlib's"""
+    if shutil.which("gcc") is None:
+        pytest.skip("no host gcc - pktmd5.h NOT checked")
+    (tmp_path / "m.c").write_text(
+        '#include <stdio.h>\n#include <stdlib.h>\ntypedef unsigned int FxU32;\n#include "pktmd5.h"\n'
+        'int main(int c, char **v) { FILE *f = fopen(v[1], "rb"); long n; unsigned char *b; char h[33];\n'
+        '  fseek(f, 0, SEEK_END); n = ftell(f); fseek(f, 0, SEEK_SET); b = malloc(n + 1);\n'
+        '  if (n && fread(b, 1, n, f) != (size_t)n) return 1; pkt_md5_hex(b, (FxU32)n, h);\n'
+        '  puts(h); return 0; }\n')
+    subprocess.run(["gcc", "-O2", "-I", str(PT), "-o", str(tmp_path / "m"), str(tmp_path / "m.c")], check=True)
+    rng = __import__("random").Random(1223)
+    for n in (0, 1, 55, 56, 57, 63, 64, 65, 119, 120, 127, 128, 129, 1000, 3 * (1 << 20) + 17):
+        data = bytes(rng.getrandbits(8) for _ in range(min(n, 4096))) * (n // 4096 + 1)
+        data = data[:n]
+        (tmp_path / "d").write_bytes(data)
+        out = subprocess.run([str(tmp_path / "m"), str(tmp_path / "d")], capture_output=True, text=True,
+                             check=True).stdout.strip()
+        assert out == hashlib.md5(data).hexdigest(), n
 
 
 # ---- the build: pkttime.exe from the DLL's own objects ---------------------------------------

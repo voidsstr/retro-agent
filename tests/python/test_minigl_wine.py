@@ -38,7 +38,7 @@ Opt-in, because each needs docker and takes minutes:
   /mnt/retro-share or Q2DIR, and plays demo1 twice under MGLX_STRICT=1).
 - MGLX_Q2PKT=1: q2pkt.sh (the same tree; four runs, about 1 GB of logs in
   minigl/out/q2pkt-test, which git ignores; it needs the fork checkout with the packet oracle,
-  voodoo-cleanroom/build/v2fork-xport, or PKTREF_SEQ). Two verdicts: the runs' health and the
+  voodoo-cleanroom/build/v2fork-xport2, or PKTREF_SEQ). Two verdicts: the runs' health and the
   step C packet streams (asm emitter = C emitter = validated) over every timedemo frame must
   pass; step B's triangles against step C's are SAME, or this test XFAILS LOUDLY when the only
   regions that differ are clipped polygons that are not convex on screen (the open decision
@@ -491,7 +491,7 @@ def q2pkt_run():
     need_wine("MGLX_Q2PKT", "Quake II step B against step C")
     if not (Q2DIR / "quake2.exe").is_file() or not (Q2DIR / "baseq2" / "pak0.pak").is_file():
         pytest.skip("no Quake II tree at %s (set Q2DIR) - Quake II NOT run" % Q2DIR)
-    fork = Path(os.environ.get("PKTREF_FORK", ROOT / "voodoo-cleanroom" / "build" / "v2fork-xport"))
+    fork = Path(os.environ.get("PKTREF_FORK", ROOT / "voodoo-cleanroom" / "build" / "v2fork-xport2"))
     if not os.environ.get("PKTREF_SEQ") and not (fork / "glide2x/cvg/glide/pktref/build.sh").is_file():
         pytest.skip("no fork checkout with the packet oracle at %s (PKTREF_FORK, or PKTREF_SEQ) - "
                     "step B cannot be turned into packet words - q2pkt NOT run" % fork)
