@@ -1,0 +1,488 @@
+queue-main-c start 09:32:27
+chain ended 09:32:27
+== swappend2 start 09:32:27
+   2: 104.7 / 105.5 / 104.3 / 105.7            median  105.10  
+   4: 105.4 / 105.2 / 105.8 / 104.6            median  105.30  +0.2 % vs 2
+   1 vs 2: every 1 run above every 2 run: no (min 1 103.2, max 2 105.7)
+   4 vs 2: every 4 run above every 2 run: no (min 4 104.6, max 2 105.7)
+== rt32  (warm-up, not counted: [67.4])
+   1: 63.3 / 67.8                              median   65.55  +1.7 % vs 2
+   2: 60.4 / 68.5                              median   64.45  
+   4: 67.9 / 66.2                              median   67.05  +4.0 % vs 2
+   1 vs 2: every 1 run above every 2 run: no (min 1 63.3, max 2 68.5)
+   4 vs 2: every 4 run above every 2 run: no (min 4 66.2, max 2 68.5)
+== q3_16  (warm-up, not counted: [157.7])
+   1: 158 / 157.9                              median  157.95  -0.0 % vs 2
+   2: 158.1 / 157.9                            median  158.00  
+   4: 158.5 / 158.6                            median  158.55  +0.3 % vs 2
+   1 vs 2: every 1 run above every 2 run: no (min 1 157.9, max 2 158.1)
+   4 vs 2: every 4 run above every 2 run: yes (min 4 158.5, max 2 158.1)
+== q2  (warm-up, not counted: [169.7])
+   1: 172.5 / 172.2                            median  172.35  -0.3 % vs 2
+   2: 172.9 / 173                              median  172.95  
+   4: 173.8 / 172.7                            median  173.25  +0.2 % vs 2
+   1 vs 2: every 1 run above every 2 run: no (min 1 172.2, max 2 173)
+   4 vs 2: every 4 run above every 2 run: no (min 4 172.7, max 2 173)
+== tse  (warm-up, not counted: [52.2])
+   1: 52.1 / 52.1                              median   52.10  -1.0 % vs 2
+   2: 52 / 53.3                                median   52.65  
+   4: 52.2 / 53.3                              median   52.75  +0.2 % vs 2
+   1 vs 2: every 1 run above every 2 run: no (min 1 52.1, max 2 53.3)
+   4 vs 2: every 4 run above every 2 run: no (min 4 52.2, max 2 53.3)
+swappend2 done 10:34:13
+released
+== swappend2 end 10:34:13
+== tsestk2 start 10:34:13
+stk 7792680 bytes
+# retrogl fxprof v1 samples=84382 idle=12046 dropped=0 frame_ms=60 frames_kept=8529 frames_long=201
+63054659 1 63040000 C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll
+# stk C:\RETRO_AGENT\cr\prof_tse2_stk.txt.stk records=96971 frames=8740 dropped=0 chain=4 raw=12
+# mod 63040000 001e7000 C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll
+# mod 63380000 0030f000 C:\WINDOWS\system32\retroicd.dll
+system ICD before: c8a1f86d84f149cb9de5e269db243ae5
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+tsestk2 done 10:50:37
+released
+== tsestk2 end 10:50:37
+== rtmodes start 10:50:37
+stk 10 549800 bytes
+stk 11 560892 bytes
+stk 12 572380 bytes
+stk 13 595024 bytes
+stk 14 698756 bytes
+profile files deleted from the box
+system ICD before: c8a1f86d84f149cb9de5e269db243ae5
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+rtmodes done 11:11:15
+released
+== rtmodes end 11:11:15
+== overlap start 11:11:15
+    16    2.000   7.7940   7.7900   2.0204  2.0165  0.998    464
+    16    4.000   7.8118   7.7900   4.0206  3.9988  0.995    920
+    32    0.000  15.5837  15.5837   0.0049  0.0049      -      -
+    32    0.500  15.5646  15.5837   0.5227  0.5418  1.037    125
+    32    1.000  15.5706  15.5837   1.0221  1.0351  1.013    238
+    32    2.000  15.5656  15.5837   2.0217  2.0398  1.009    469
+    32    4.000  15.5956  15.5837   4.0202  4.0083  0.997    922
+C:\vcr\glidelab\g094i\glide3x.dll: gone (the folder is left, empty)
+AA: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide SSTH3_SLI_AA_CONFIGURATION = 5 - as wanted, nothing written
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+.124 is as found (glide3x d2c099dc, ICD aa5b20e2, no game-local Glide, AA value 5, nothing staged)
+released
+overlap done 11:18:04 rc=0
+== overlap end 11:18:04
+== ue1prof2 start 11:18:04
+      0.1 %       55  user32.dll
+      0.0 %       25  window.dll
+  
+  top 60 functions:
+     27.8 %    25031  render.dll!~?AssertGoodEnough@FSpanBuffer@@QAEXPAG@Z
+dx: profiled 127.4 fps, unprofiled 129.9 fps after it, warm-up 131.3 - sampling cost -1.9 %
+!!! dx: modules_dx.txt names no 094i glide3x.dll in System\ - this profile is NOT 094i's
+6e440000 001e3000 d2c099dcec69fad30b6aace6d3eecf5f system --dll voodoo-cleanroom/out/glide3x_h5.dll C:\WINDOWS\system32\glide3x.dll
+C:\vcr: deleted 13 of 13 vcrsamp file(s) - as found
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+.124 is as found (glide3x d2c099dc, ICD aa5b20e2, no game-local Glide)
+ue1prof2 done 11:57:30
+released
+== ue1prof2 end 11:57:30
+== overlap2 start 11:57:30
+  1536    0.000 746.9944 746.9944   0.4377  0.4377      -      -
+  1536    2.000 747.6649 746.9944   2.4491  1.7786  0.726    410
+  1536    4.000 747.6928 746.9944   4.4419  3.7435  0.843    862
+  1536    8.000 751.0638 746.9944   8.4461  4.3767  0.518   1008
+  1536   16.000 761.0278 746.9944  16.4453  2.4119  0.147    555
+  1536   32.000 774.7260 746.9944  32.4529  4.7213  0.145   1087
+  1536   64.000 808.1660 746.9944  64.4495  3.2779  0.051    755
+  1536  100.000 842.9377 746.9944 100.4504  4.5071  0.045   1038
+AA: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide SSTH3_SLI_AA_CONFIGURATION = 5 - as wanted, nothing written
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+.124 is as found (glide3x d2c099dc, ICD aa5b20e2, no game-local Glide, AA value 5)
+released
+overlap2 done 12:03:08 rc=0
+== overlap2 end 12:03:08
+== ue1gate start 14:23:08
+every cell verified; the pass rule is met for every title
+UE1 094i gate: every cell ran the Glide its arm names; the pass rule is met for UT, UG and DX
+no UE1 game runs on the box
+C:\vcr\g2on3_ue1gate_*: 0 file(s), 0 deleted and listed gone
+C:\vcr\ue1gate_pic_*: 0 file(s), 0 deleted and listed gone
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+AA: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide SSTH3_SLI_AA_CONFIGURATION = 5 - as wanted, nothing written
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+.124 is as found (no UE1 game running, glide3x d2c099dc, ICD aa5b20e2, no game-local Glide, AA value 5, no log of this step left in C:\vcr)
+released
+ue1gate done 16:10:59 rc=0
+== ue1gate end 16:10:59
+== ue1prof3 start 16:10:59
+  ug_warm        B  warm-up  ok     over C:\Games\UnrealGold\System\glide3x.dll
+  ug_stk         B  timed    ok     over C:\Games\UnrealGold\System\glide3x.dll
+  ug_t           B  timed    ok     over C:\Games\UnrealGold\System\glide3x.dll
+  dx_warm        B  warm-up  ok     over C:\Games\DeusEx\System\glide3x.dll
+  dx_stk         B  timed    ok     over C:\Games\DeusEx\System\glide3x.dll
+  dx_t           B  timed    ok     over C:\Games\DeusEx\System\glide3x.dll
+g2on3: all 9 cell(s) ran over the Glide 3 their arm names
+C:\vcr: deleted 13 of 13 vcrsamp file(s) - as found
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+.124 is as found (glide3x d2c099dc, ICD aa5b20e2, no game-local Glide)
+ue1prof3 done 16:50:35
+no UE1 game runs on the box
+released
+== ue1prof3 end 16:50:35
+== icd0105 start 16:50:35
+!!! icd0105 rc=1
+    run on2 (COMPACT2 on): 7 frame(s); ok
+    run off1 (RETROGL_COMPACT2=0): 7 frame(s); ok
+    run off2 (RETROGL_COMPACT2=0): 7 frame(s); ok
+    frame 640x480_0.png: same max 2.005 %, cross max 9.793 % - drifts; cross max beyond the same-arm max - to look at
+    frame 640x480_1.png: same max 15.842 %, cross max 28.230 % - drifts; cross max beyond the same-arm max - to look at
+    frame 640x480_2.png: same max 9.240 %, cross max 9.126 % - drifts; within spread
+    frame 640x480_3.png: same max 5.080 %, cross max 12.145 % - drifts; cross max beyond the same-arm max - to look at
+    frame 640x480_4.png: same max 12.334 %, cross max 12.361 % - drifts; cross max beyond the same-arm max - to look at
+    frame 640x480_5.png: same max 0.000 %, cross max 0.000 % - identical in all four runs
+    frame 640x480_6.png: same max 0.000 %, cross max 0.000 % - identical in all four runs
+PASS        doom3 exit: COMPACT2's one pass numbered 1177240 gathered draw(s) (5498 chunk by chunk, 6 pass(es) ran again; 1182738 gathered in all), D3PALSSE built 627366 of 747253 palette(s) with SSE   [does not decide the gate]
+    (last of 3) tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 1726801 on Mesa's own range path, 622459 rebased, 1182738 gathered (1190342 chunk(s)), 0 per-index loopback; compacted draws: 206249298 indices, 82227026 unique vertices, 158286872
+    (last of 3) compact2 totals: RETROGL_COMPACT2=1 - of the gathered draws above, 1177240 drawn from the one pass's numbering, 5498 numbered chunk by chunk; 6 pass(es) ran again after the map grew; 2330905 draw(s) numbered by the one pass then went to Mes
+    (last of 1) d3palsse totals: RETROGL_D3PALSSE=1 - 627366 of the 747253 palette(s) built above were built with SSE (fxd3psse.h); the rest are flat palettes, fxd3pal.h's integer builders' or RETROGL_DOT3PAL=0's
+PASS        box restored: as the gate found it
+    box_state_after.txt: BOX STATE: as found
+    local_glides_after.txt: LOCAL GLIDES: none - as found
+
+== notes
+  BASELINE: ICD aa5b20e2 everywhere, system32 Glide d2c099dc - put back at the end
+  CS 1.6 sys_105a: warm-ups 51.2, 109.8, 129.5, 130.2; timed 130.5, 130.1
+  CS 1.6 sys_104: warm-ups 54.4, 81.1, 84.7; timed 92.5, 97.1, 100.0, 101.0
+  CS 1.6 sys_105b: warm-ups 53.7, 79.8, 82.8; timed 88.5, 93.4
+  DOOM 3: COMPACT2 on / off - 1 = +0.93 % over the means (1 and 1 runs)
+  TSE tse_r1: no compact2 totals line (the process did not exit cleanly)
+  TSE tse_r2: compact2 totals: RETROGL_COMPACT2=1 - of the gathered draws above, 1914 drawn from the one pass's numbering, 1 numbered chunk by chunk; 5 pass(es) ran again after the map grew; 879235 draw(s) numbered by the one pass then went to 
+
+== GATE: NOT PASSED - 5 of 16 required criteria are not PASS: speed rt16 - RtCW 1024x768x16 (demo-body fps from the frame records); speed cs - Counter-Strike 1.6 1024x768x32; speed d3 - DOOM 3 640x480x32; doom3 pairs; cells
+done 21:04:04 (exit 1)
+RELEASE: the hold icd0105/run_gate.sh pid 988874 wrote on 192.168.1.124 is removed
+== icd0105 end 21:04:04
+== ../perf_1222/icd0105_d3redo start 21:04:04
+!!! ../perf_1222/icd0105_d3redo rc=1
+    run off1 (RETROGL_COMPACT2=0): 7 frame(s); ok
+    run off2 (RETROGL_COMPACT2=0): 7 frame(s); ok
+    frame 640x480_0.png: same max 2.005 %, cross max 9.793 % - drifts; cross max beyond the same-arm max - to look at
+    frame 640x480_1.png: same max 15.842 %, cross max 28.230 % - drifts; cross max beyond the same-arm max - to look at
+    frame 640x480_2.png: same max 9.240 %, cross max 9.126 % - drifts; within spread
+    frame 640x480_3.png: same max 5.080 %, cross max 12.145 % - drifts; cross max beyond the same-arm max - to look at
+    frame 640x480_4.png: same max 12.334 %, cross max 12.361 % - drifts; cross max beyond the same-arm max - to look at
+    frame 640x480_5.png: same max 0.000 %, cross max 0.000 % - identical in all four runs
+    frame 640x480_6.png: same max 0.000 %, cross max 0.000 % - identical in all four runs
+PASS        doom3 exit: COMPACT2's one pass numbered 1176909 gathered draw(s) (5502 chunk by chunk, 6 pass(es) ran again; 1182411 gathered in all), D3PALSSE built 627256 of 747126 palette(s) with SSE   [does not decide the gate]
+    (last of 3) tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 1728805 on Mesa's own range path, 622417 rebased, 1182411 gathered (1190019 chunk(s)), 0 per-index loopback; compacted draws: 206224962 indices, 82218028 unique vertices, 158266995
+    (last of 3) compact2 totals: RETROGL_COMPACT2=1 - of the gathered draws above, 1176909 drawn from the one pass's numbering, 5502 numbered chunk by chunk; 6 pass(es) ran again after the map grew; 2332871 draw(s) numbered by the one pass then went to Mes
+    (last of 1) d3palsse totals: RETROGL_D3PALSSE=1 - 627256 of the 747126 palette(s) built above were built with SSE (fxd3psse.h); the rest are flat palettes, fxd3pal.h's integer builders' or RETROGL_DOT3PAL=0's
+PASS        box restored: as the gate found it
+    box_state_after.txt: BOX STATE: as found
+    local_glides_after.txt: LOCAL GLIDES: none - as found
+
+== notes
+  BASELINE: ICD aa5b20e2 everywhere, system32 Glide d2c099dc - put back at the end
+  CS 1.6 sys_105a: warm-ups 51.2, 109.8, 129.5, 130.2; timed 130.5, 130.1
+  CS 1.6 sys_104: warm-ups 54.4, 81.1, 84.7; timed 92.5, 97.1, 100.0, 101.0
+  CS 1.6 sys_105b: warm-ups 53.7, 79.8, 82.8; timed 88.5, 93.4
+  DOOM 3: COMPACT2 on / off - 1 = +1.66 % over the means (2 and 2 runs)
+  DOOM 3: 0.1.105 with RETROGL_COMPACT2=0 / 0.1.104 - 1 = +0.75 % (D3PALSSE and TEXROUND against 0.1.104; ../icd0105_d3sse measured D3PALSSE alone at +0.69 %)
+  TSE tse_r1: no compact2 totals line (the process did not exit cleanly)
+  TSE tse_r2: compact2 totals: RETROGL_COMPACT2=1 - of the gathered draws above, 1914 drawn from the one pass's numbering, 1 numbered chunk by chunk; 5 pass(es) ran again after the map grew; 879235 draw(s) numbered by the one pass then went to 
+
+== GATE: NOT PASSED - 2 of 16 required criteria are not PASS: speed rt16 - RtCW 1024x768x16 (demo-body fps from the frame records); speed cs - Counter-Strike 1.6 1024x768x32
+done 21:57:20 (exit 1)
+RELEASE: the hold icd0105_d3redo/run_gate.sh pid 2022808 wrote on 192.168.1.124 is removed
+== ../perf_1222/icd0105_d3redo end 21:57:20
+== ../perf_1222/glide094k start 21:57:20
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+UNSTAGE: no game-local glide3x.dll in any of the 9 folders - every title is on system32's Glide
+system ICD before: aa5b20e20f4d8e4e973c2073b158aa31
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+done 23:25:11
+released
+== ../perf_1222/glide094k end 23:25:11
+== ../perf_1222/icd0106q start 23:25:11
+  shot_q3b32     B #1 quake3.exe         54 lines   7566 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3a32r    A #1 quake3.exe         54 lines   7566 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3a16     A #1 quake3.exe         54 lines   7623 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3b16     B #1 quake3.exe         54 lines   7623 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3a16r    A #1 quake3.exe         54 lines   7623 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_rta16     A #1 WolfMP.exe         56 lines   7732 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  shot_rtb16     B #1 WolfMP.exe         56 lines   7734 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  shot_rta16r    A #1 WolfMP.exe         56 lines   7733 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  shot_q3a32L    A #1 quake3.exe         54 lines   7590 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3b32L    B #1 quake3.exe         54 lines   7587 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+
+== 4. FRAMES: one frozen frame per label (trishot.py), compared over rows stable in every label
+  (q3b32: trishot's own check says the frame MOVED between its two captures)
+  (q3a32r: trishot's own check says the frame MOVED between its two captures)
+  Quake III 1024x768x32: q3a32/q3b32/q3a32r, 725 of 768 rows stable in all three; B vs A1 111 px, B vs A2 0 px, A1 vs A2 111 px (repeat noise); B-specific 0 px -> SAME FRAME
+  (q3a16: trishot's own check says the frame MOVED between its two captures)
+  (q3b16: trishot's own check says the frame MOVED between its two captures)
+  (q3a16r: trishot's own check says the frame MOVED between its two captures)
+  Quake III 1024x768x16: q3a16/q3b16/q3a16r, 742 of 768 rows stable in all three; B vs A1 99 px, B vs A2 0 px, A1 vs A2 99 px (repeat noise); B-specific 0 px -> SAME FRAME
+  (rta16: trishot's own check says the frame MOVED between its two captures)
+  (rta16r: trishot's own check says the frame MOVED between its two captures)
+  RtCW 1024x768x16: rta16/rtb16/rta16r, 726 of 768 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise); B-specific 0 px -> SAME FRAME
+  (q3a32L: trishot's own check says the frame MOVED between its two captures)
+  CONTROL q3a32 vs q3a32L (FX_LOD_BIAS=1): 10388 px differ over 741 rows -> the comparison sees a LOD-bias change
+  (q3b32L: trishot's own check says the frame MOVED between its two captures)
+  I4 q3a32L vs q3b32L (both FX_LOD_BIAS=1; 0.1.104's two-TMU passes kept whatever bias the TMU last had, 0.1.106 gives both TMUs the forced bias): 168049 px differ over 733 rows (reported only)
+
+PROBLEMS: none
+done 01:09:24 (exit 0)
+released
+== ../perf_1222/icd0106q end 01:09:24
+== ../perf_1222/glide094l_fifostat start 01:09:24
+!!! ../perf_1222/glide094l_fifostat rc=1
+LOADS: !!! 3 cell(s) did not
+round_q3:
+  q3_warm     153.5 fps  ok - ran the staged 448c4535
+  q3_fs       148.8 fps  ok - ran the staged 448c4535
+  q3_t        154.1 fps  ok - ran the staged 448c4535
+LOADS: every cell ran the staged build
+round_ut:
+  ut_warm     66.12 fps  ok - ran the staged 448c4535
+  ut_fs       59.78 fps  ok - ran the staged 448c4535
+  ut_t        65.93 fps  ok - ran the staged 448c4535
+LOADS: every cell ran the staged build
+round_d3:
+  d3_warm      12.2 fps  ok - ran the staged 448c4535
+  d3_fs        11.5 fps  ok - ran the staged 448c4535
+  d3_t         12.2 fps  ok - ran the staged 448c4535
+LOADS: every cell ran the staged build
+SIM (fifosim.py --subtract-hooks; R 230 MB/s, L 940 B; b<slice>: frame ms and change):
+  rt_fs    rc 0  PASS             frame 9.740 ms, stall 1.576 (model 1.403, per-frame err 11 %), 678 KiB 2871 sessions/frame, 100 frame(s)
+           b512: 9.00 (-7.6 %)  b1024: 8.90 (-8.7 %)  b2048: 8.90 (-8.7 %)  b4096: 8.90 (-8.7 %)
+  tse_fs   rc 0  PASS             frame 25.540 ms, stall 0.999 (model 1.180, per-frame err 25 %), 849 KiB 8274 sessions/frame, 100 frame(s)
+           b512: 25.11 (-1.7 %)  b1024: 25.11 (-1.7 %)  b2048: 25.11 (-1.7 %)  b4096: 25.11 (-1.7 %)
+  q3_fs    rc 0  PASS             frame 6.395 ms, stall 0.302 (model 0.342, per-frame err 22 %), 261 KiB 1719 sessions/frame, 100 frame(s)
+           b512: 6.29 (-1.6 %)  b1024: 6.29 (-1.6 %)  b2048: 6.29 (-1.6 %)  b4096: 6.29 (-1.6 %)
+  ut_fs    rc 1  FAIL             frame 10.282 ms, stall 0.337 (model 0.193, per-frame err 43 %), 247 KiB 4724 sessions/frame, 100 frame(s)
+           b512: 10.15 (-1.3 %)  b1024: 10.15 (-1.3 %)  b2048: 10.15 (-1.3 %)  b4096: 10.15 (-1.3 %)
+  d3_fs    rc 0  NOTHING TO CHECK frame 3.358 ms, stall 0.002 (model 0.003), 3 KiB 76 sessions/frame, 12 frame(s)
+           b512: 3.36 (+0.0 %)  b1024: 3.36 (+0.0 %)  b2048: 3.36 (+0.0 %)  b4096: 3.36 (+0.0 %)
+SIM: worst fifosim exit 1 (0 ok, 1 self-check FAIL, 2 unreadable)
+RESULT: !!! FAILED: loads sim
+done 01:54:13
+== ../perf_1222/glide094l_fifostat end 01:54:13
+== ../perf_1222/ringcost start 01:54:13
+  cold     pfw hook : base_16k 0.525 | 0.183 | +0.201; plain_64k 0.693 | 0.242 | +0.368; alias_64k 0.688 | 0.240 | +0.364; plain_1m 2.808 | 0.981 | +2.484; alias_1m 0.716 | 0.250 | +0.391
+  cold     pfw block: base_16k 0.332 | 0.116 | +0.008; plain_64k 0.498 | 0.174 | +0.174; alias_64k 0.491 | 0.172 | +0.167; plain_1m 2.617 | 0.914 | +2.292; alias_1m 0.514 | 0.179 | +0.190
+  polluted pfw none : base_16k 2.823 | 0.986; plain_64k 2.992 | 1.045 | +0.169; alias_64k 2.998 | 1.047 | +0.175; plain_1m 5.594 | 1.953 | +2.771; alias_1m 2.946 | 1.029 | +0.123
+  polluted pfw hook : base_16k 2.894 | 1.010 | +0.071; plain_64k 3.033 | 1.059 | +0.210; alias_64k 3.026 | 1.056 | +0.203; plain_1m 5.527 | 1.930 | +2.704; alias_1m 2.976 | 1.039 | +0.153
+  polluted pfw block: base_16k 2.835 | 0.990 | +0.012; plain_64k 2.965 | 1.035 | +0.142; alias_64k 2.972 | 1.038 | +0.150; plain_1m 5.447 | 1.902 | +2.624; alias_1m 2.906 | 1.015 | +0.084
+
+copy-out issue cost (cycles a byte, MB/s, cycles a slice):
+  cached_16k   mov  (none ) slice    64: 0.702 c/B, 2857 MB/s, 45 cycles a slice
+  cached_16k   movq (femms) slice    64: 1.051 c/B, 1908 MB/s, 67 cycles a slice
+  cached_16k   mov  (none ) slice   896: 0.535 c/B, 3746 MB/s, 479 cycles a slice
+  cached_16k   movq (femms) slice   896: 0.425 c/B, 4715 MB/s, 381 cycles a slice
+  cached_16k   mov  (none ) slice  4096: 0.586 c/B, 3420 MB/s, 2401 cycles a slice
+  cached_16k   movq (femms) slice  4096: 0.414 c/B, 4842 MB/s, 1696 cycles a slice
+  uncached_64k mov  (none ) slice    64: 17.348 c/B, 116 MB/s, 1110 cycles a slice
+  uncached_64k movq (femms) slice    64: 9.944 c/B, 202 MB/s, 636 cycles a slice
+  uncached_64k mov  (none ) slice   896: 15.161 c/B, 132 MB/s, 13584 cycles a slice
+  uncached_64k movq (femms) slice   896: 7.661 c/B, 262 MB/s, 6865 cycles a slice
+  uncached_64k mov  (none ) slice  4096: 15.027 c/B, 133 MB/s, 61549 cycles a slice
+  uncached_64k movq (femms) slice  4096: 7.532 c/B, 266 MB/s, 30853 cycles a slice
+SKIPPED copy to wc_64k: VirtualAlloc with protect 0x404 failed, error 87 - this Windows gives user mode no write-combined memory: the copy's issue cost is the cached_16k rows
+site stand-in: 34.9 cycles a check (a stand-in for P1's fast path (RDTSC + sec. 5.2's arithmetic), not its code)
+sec. 3.5's rule: the plain 1 MB mirror costs 0.922 ms per 700 KB warm - OVER 0.3 ms: the aliased mirror moves into P1
+MEASURED costs (ringcost ringcost.jsonl (md5 5fd6fd15) on AMD Athlon(tm) XP 2400+ at 2004.55 MHz: temp warm, pfw none, copy mov slice 896): miss_cpb plain 2.6394, aliased 0.0195; copy 3746.4 MB/s; site 34.9; plain mirror 0.9216 ms per 700 KB -> aliased mirror INTO P1 -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/ringcost/costs.json
+MEASURED costs (ringcost ringcost.jsonl (md5 5fd6fd15) on AMD Athlon(tm) XP 2400+ at 2004.55 MHz: temp cold, pfw none, copy mov slice 896): miss_cpb plain 2.5504, aliased 0.2172; copy 3746.4 MB/s; site 34.9; plain mirror 0.8905 ms per 700 KB -> aliased mirror INTO P1 -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/ringcost/costs_cold.json
+MEASURED costs (ringcost ringcost.jsonl (md5 5fd6fd15) on AMD Athlon(tm) XP 2400+ at 2004.55 MHz: temp polluted, pfw none, copy mov slice 896): miss_cpb plain 2.7712, aliased 0.1234; copy 3746.4 MB/s; site 34.9; plain mirror 0.9676 ms per 700 KB -> aliased mirror INTO P1 -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/ringcost/costs_polluted.json
+MEASURED costs (ringcost ringcost.jsonl (md5 5fd6fd15) on AMD Athlon(tm) XP 2400+ at 2004.55 MHz: temp warm, pfw none, copy movq slice 896): miss_cpb plain 2.6394, aliased 0.0195; copy 4714.6 MB/s; site 34.9; plain mirror 0.9216 ms per 700 KB -> aliased mirror INTO P1 -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/ringcost/costs_movq.json
+MEASURED costs (ringcost ringcost.jsonl (md5 5fd6fd15) on AMD Athlon(tm) XP 2400+ at 2004.55 MHz: temp warm, pfw hook, copy mov slice 896): miss_cpb plain 2.5646, aliased 0.1971; copy 3746.4 MB/s; site 34.9; plain mirror 0.8955 ms per 700 KB -> aliased mirror INTO P1 -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/ringcost/costs_warm_hook.json
+MEASURED costs (ringcost ringcost.jsonl (md5 5fd6fd15) on AMD Athlon(tm) XP 2400+ at 2004.55 MHz: temp warm, pfw block, copy mov slice 896): miss_cpb plain 2.3813, aliased 0.0206; copy 3746.4 MB/s; site 34.9; plain mirror 0.8315 ms per 700 KB -> aliased mirror INTO P1 -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/ringcost/costs_warm_block.json
+RESULT: ringcost ran on .124's Athlon XP, the box is put back, costs.json is ready for shadowsim.py --costs
+done 01:58:56
+== ../perf_1222/ringcost end 01:58:56
+== ../perf_1222/icd0105_rtcs start 01:58:56
+!!! ../perf_1222/icd0105_rtcs rc=1
+-- S0T -> S2 (the whole window): processes appeared: none; gone: none; same name, new pid: wmiprvse.exe; threads: lsass.exe 22->20, svchost.exe 70->69
+
+== snapshots, boot 2: C0T after b2_pre, C1 after the TSE run, C2 after b2_post
+                          C0T                   C1                    C2                    
+taken                     yes                   yes                   yes                   
+memory avail_mb           174                   178                   175                   
+memory load_percent       31                    30                    31                    
+perf cpu_pct              0.0 (0-0)             0.0 (0-0)             0.9 (0-3)             
+perf privileged_pct       0.0 (0-0)             0.0 (0-0)             0.6 (0-2)             
+perf interrupts_per_s     76.4 (65-86)          83.2 (68-112)         220.2 (177-302)       
+perf cache_mb             19.4 (19-19)          18.3 (18-18)          24.1 (24-24)          
+perf pool_nonpaged_mb     15.3 (15-15)          15.3 (15-15)          15.4 (15-15)          
+info log_next_seq         2235                  2513                  3878                  
+ring next_seq             2235                  2513                  3878                  
+unchanged: snap.py status=ok; processes=20; memory avail_page_mb=523; display (DISPLAYCFG)=1280x1024x32@85; perf interrupt_pct=0.0 (0-0); perf dpc_pct=0.0 (0-0); info cur=1280x1024x32@85; info cur_mode=159; info exclusive_pid=0; info hwc_requests=1; info dd_mode=159; info glide_chips=4; info sli_active=0; info sli_chips=0; info sli_result=0; info flags=44944; info boot_attempts=1; info boot_good=1; info clock_6k_hz=28338064; info nmodes=204; fifo answer=both FIFOs off; fifo result=0; fifo on_before=False; fifo owners=0; fifo owner_pid=0; fifo forgotten=0; fifo resets=0; fifo fails=0; fifo refusals=0; fifo slots=none; clock result=0; clock boot_khz=166806; clock cur_khz=166806; clock glide_pid=0; clock chips=166806/166806/166806/166806; ring boot_count=193
+-- C0T -> C1 (the TSE run in between):
+   processes appeared: none; gone: none; same name, new pid: wmiprvse.exe; threads: svchost.exe 69->67, lsass.exe 21->20, svchost.exe 11->10, svchost.exe 15->14, alg.exe 6->5
+   ring: 278 line(s) (INFO 277, WARN 1)
+     WARN x1: hwcext 17 (seq 2457, pid 1084)
+     new in this boot's ring (INFO): gamma ramp loaded (entry 64 404040, 128 808080) (seq 2458, pid 1084)
+-- C1 -> C2 (b2_post in between):
+   processes appeared: none; gone: none; same name, new pid: wmiprvse.exe; threads: svchost.exe 67->69
+   ring: 1365 line(s) (INFO 1360, WARN 5)
+     WARN x5: hwcext 17 (seq 2731, pid 1520)
+-- C0T -> C2 (the whole window): processes appeared: none; gone: none; same name, new pid: wmiprvse.exe; threads: lsass.exe 21->20, svchost.exe 11->10, svchost.exe 15->14, alg.exe 6->5
+
+== DIAGNOSIS RESULT: boot 1 - TSE clean, Counter-Strike after it NOT REPRODUCED; boot 2 (control) - TSE clean, Counter-Strike after it NOT REPRODUCED; control no contrast
+== ICD 0.1.105 FULL VERDICT: NOT PASSED - speed rt16 - RtCW 1024x768x16 (demo-body fps from the frame records) here: NO VERDICT; speed cs - Counter-Strike 1.6 1024x768x32 here: NO VERDICT
+done 03:11:26 (exit 1)
+RELEASE: the hold icd0105_rtcs/run_gate.sh pid 3215579 wrote on 192.168.1.124 is removed
+== ../perf_1222/icd0105_rtcs end 03:11:26
+nothing runnable for 3 h; 1 step(s) not READY
+queue-main-c done 06:11:26
