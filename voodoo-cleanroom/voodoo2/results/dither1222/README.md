@@ -30,8 +30,9 @@ Wherever the application kept 4x4, **106,890 of 307,200 pixels** differed from
 Half-Life glows in [`../hl1222`](../hl1222/README.md).
 
 **The fix:** fork `voidsstr/retro3dfx-glide`, branch `voodoo2-g3-dither`, commit
-`eb967c4` (on top of `9b594e6`; committed, not pushed). It makes the default do
-what 3dfx's does. Its candidate DLLs are:
+`eb967c4` (on top of `9b594e6`). The branch is on GitHub since 2026-12-22; it is
+not merged into `voodoo2-g3`. It makes the default do what 3dfx's does. Its
+candidate DLLs are:
 - glide2x `f469ceea753904b1264f3597b2ec7bfc`;
 - glide3x `029ae06ccbeb011423d60413f3b96059`.
 
@@ -39,6 +40,11 @@ Both draw **every pixel of every scene equal to 3dfx's**, in Glide 2 and
 Glide 3. `SSTH3_ALPHADITHERMODE` (Glide 2) and `FX_GLIDE_NO_DITHER_SUB`
 (Glide 3) stay as explicit overrides with their old meanings, and still draw
 the old frames.
+
+**It is not deployed.** The games were then measured with it
+([`MEASURE.md`](MEASURE.md)). It is not slower, and it removes 99 % of Quake
+II's difference from 3dfx's frame. But Quake II's pictures still miss the
+lane's bar, so the deploy gate failed. See "Deploy decision" below.
 
 ## Method
 
@@ -242,12 +248,76 @@ exited. No kill was needed, so no `glreset9x`.
 - A finished `TIMER9X.EXE` console window was already up before this test. It
   belongs to another job and was left alone.
 
-## Not done here
+## The games, measured with the candidate
 
-- The candidate is **not deployed**. `.243`'s games still run `79b8644c`.
-- Quake II and Half-Life were not re-measured with it. The Half-Life glow
-  comparison in `../hl1222` is the next check.
-- The fork branch is not pushed.
+[`MEASURE.md`](MEASURE.md) has the full record; every number there is
+recounted from committed files under [`measure/`](measure/). In short:
+
+- **Speed, Quake II `demo1`, 688 frames:**
+  - With sound: A (`79b8644c`) averaged 25.625 fps (spread 0.7), B (`f469ceea`)
+    25.525. B is not slower: 25.525 >= 24.925.
+  - Renderer only: A averaged 29.90 (spread 0.4), B 29.80. Not slower:
+    29.80 >= 29.50.
+- **Quake II pictures, fixed frame clock, 28 frames.** Each count is pixels of
+  307,200 differing from 3dfx's by more than 8 in a channel.
+  - A: median 15,313, max 48,106.
+  - B: median **127**, max **605**. It is within 11 in only 3 frames, and at 0
+    in none.
+  - 3dfx against itself: 0 in all 32 frames.
+- **Half-Life pictures, 24 frames:**
+  - A: median 26.5, max 615. B: median 2.5, max 340. 3dfx against itself:
+    median 2, max 77.
+  - In the two glow crops (f360, f420), B equals 3dfx to 3dfx's own noise.
+  - At three other lights B alone departs, by up to 32 in a channel.
+
+## Deploy decision (Apply stage, 2026-12-22)
+
+**Not deployed.** Quake II's `glide2x.dll` on `.243` is still `79b8644c`.
+
+| gate | result |
+|---|---|
+| 1. The review recommends deploying, or its blockers are fixed | **Held.** The review's one blocker for deploying was the unpushed fork branch, and `voodoo2-g3-dither` is now on GitHub at `eb967c4` |
+| 2. The candidate matches 3dfx's black-box output pixel for pixel | **Held.** 0 pixels differ in all six scenes, in Glide 2 and Glide 3 (table above) |
+| 3. Quake II speed: B mean >= A mean - A spread, in both conditions | **Held.** 25.525 >= 24.925 with sound, 29.80 >= 29.50 renderer only |
+| 4. The pictures are within the bar where the old default was not | **FAILED.** The bar is median 0 and at most 11 px > 8. In Quake II B has median 127 and max 605, in 25 of 28 frames above 11. 3dfx meets the same bar against itself in all 32 frames, so the bar can be met. In Half-Life B has median 2.5 and max 340, against 3dfx's own 2 and 77, and frames 419-421 are far above that floor (328-340 against 61-77). The bar holds in the two glow crops |
+
+What gate 4 sees is not dither:
+- **In Quake II** it is one 565 step, almost always down in red and green, on
+  vertex-coloured models and particles only.
+- **In Half-Life** the excess is in frames 419-421. Most of it is runs of lit
+  wall pixels at the right edge, where A departs too. Some is at three lights
+  where only B departs.
+
+Both causes are unknown. The candidate is a large step towards 3dfx's picture,
+but not yet 3dfx's picture.
+
+When the residual is fixed or the bar is changed, the deploy and its rollback
+are one command each:
+
+```bash
+cd voodoo-cleanroom/voodoo2
+# deploy the measured file (f469ceea; out/ is gitignored, rebuild from eb967c4 if it is gone)
+python3 tools/deploy_glide243.py results/dither1222/out/glide2x_v2.dll --expect-now 79b8644c
+# rollback: the tool saves the file it replaced as
+# results/deploy_<stamp>/glide2x_replaced_79b8644c.dll.original
+python3 tools/deploy_glide243.py results/deploy_<stamp>/glide2x_replaced_79b8644c.dll.original \
+    --expect-now f469ceea
+```
+
+Adopting it also means:
+- fast-forwarding the fork's `voodoo2-g3` to `eb967c4`;
+- moving `V2_PIN` in `tests/python/fork_source_support.py`;
+- rebuilding `voodoo2/out/` from `eb967c4`;
+- merging `eb967c4` into the other `voodoo2-g3-*` topic branches
+  (`voodoo2-g3-fiforate`, `voodoo2-g3-xport`), by their owners.
+
+None of that was done, because nothing was deployed.
+
+## Still open
+
+- The residual in Quake II (one 565 step on vertex-coloured models and
+  particles). Finding it is the next step before this fix can be deployed.
+- The Half-Life excess at the three lights in frames 359-361 and 419-421.
 
 ## Files
 
@@ -276,10 +346,17 @@ python3 ../../tools/v2dither/v2dith_compare.py --table compare.json
   gave.
 - `tests/python/test_voodoo2_dither.py` checks the source at `eb967c4`:
   - the pin, both `gglide.c` and `gpci.c`, the bit values, and the open's 4x4;
-  - the old decision at `9b594e6`.
+  - the old decision at `9b594e6`, read at a literal (`OLD_REF`), not at the
+    lane pin, which moves when a newer fork is adopted.
 - It also checks this folder:
   - every frame PNG decodes to the checksum the box logged for each run and
     scene;
   - every pixel count is recounted from the pictures;
   - this README's table equals `compare.json`;
   - the candidate's build record and the box's final state.
+- `tests/python/test_voodoo2_dither_measure.py` recounts `MEASURE.md` from the
+  committed run records and frames:
+  - the speed runs, means and rule;
+  - the Quake II and Half-Life tables, and the glow crops;
+  - the lights where only B departs (`measure/tools/hllights.py`, re-run);
+  - the box's final state, and the gate-4 numbers this README quotes.

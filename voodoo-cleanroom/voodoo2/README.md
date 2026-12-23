@@ -1007,9 +1007,13 @@ The picture bar is the Quake II one above: median 0 and at most 11 of 307,200 pi
     3dfx Voodoo 800x600" shortcut with its own `.reg`, generated in `stage-win9x.py` as Quake's
     `Q1V800.BAT` is. The 640x480 launchers and `HLV9X.REG` stay.
 - **Our Glide is not deployed for Half-Life (decision 11).**
-  - It is not faster, and its default dither is 2x2 with no blend dither-subtraction.
-    `gpci.c` reads `SSTH3_ALPHADITHERMODE` (any value but 3, and unset) as `disableDitherSub`,
-    and `grDitherMode` then picks `SST_DITHER2x2`. 3dfx's kit draws 4x4.
+  - It is not faster. Its default dither was 2x2 with no blend dither-subtraction, where
+    3dfx's kit draws 4x4: `gpci.c` read `SSTH3_ALPHADITHERMODE` (any value but 3, and unset) as
+    `disableDitherSub`, and `grDitherMode` then picked `SST_DITHER2x2`.
+    - **Fixed in fork `eb967c4`** (next section): its dither is 3dfx's in every test scene, and
+      its glows match 3dfx's in the two crops measured.
+    - That build is not deployed either. Its Quake II pictures still miss the lane's bar, and
+      at three lights in Half-Life it departs where the deployed build does not.
   - With `SSTH3_ALPHADITHERMODE=3` the glows came out smooth and white (median 3, worst 319):
     close, but not under the bar. Its speed was not measured.
   - **A live `glide2x.dll` - ours or anyone's - never goes into `HalfLife1`.**
@@ -1054,6 +1058,98 @@ Found on the way (detail in the results README):
 - **The box was put back.** The tree matches the library (`verify_after.json`), SYSTEM's
   Glide is the kit's, the Valve registry settings read as before, and no dialog is up.
 
+### 2026-12-22 (evening): the dither fix - 3dfx's dither in every test scene, not yet 3dfx's picture in the games
+
+**Not deployed.** Quake II's `glide2x.dll` on `.243` stays `79b8644c`. The records are
+[`results/dither1222/README.md`](results/dither1222/README.md) (the black-box test and the deploy
+decision) and [`results/dither1222/MEASURE.md`](results/dither1222/MEASURE.md) (the games).
+
+**What 3dfx's Glide does** (3.02.02, Glide 2 and Glide 3 alike). This was learned black-box with
+our own `tools/v2dither`; nothing of 3dfx's was disassembled. It does what the application asks:
+- `GR_DITHER_4x4` draws 4x4 with alpha-blend dither subtraction;
+- `GR_DITHER_2x2` draws 2x2 without it;
+- `GR_DITHER_DISABLE` draws no dither;
+- `grSstWinOpen` asks for 4x4.
+
+**What ours did:** 2x2 without subtraction for every request. Only `SSTH3_ALPHADITHERMODE=3`
+(Glide 2) or `FX_GLIDE_NO_DITHER_SUB=0` (Glide 3) forced 4x4. Quake II and Half-Life keep 4x4,
+so their frames got 2x2 dither where 3dfx's draw 4x4, and their blends lost the dither
+subtraction.
+
+**The fix:** fork `voidsstr/retro3dfx-glide`, branch `voodoo2-g3-dither`, commit `eb967c4`.
+- It is one commit on `9b594e6`, pushed on 2026-12-22 and not merged into `voodoo2-g3`.
+- `swlibs/fxmisc/v2dither.h` decides the dither bits from the request, as 3dfx's Glide does.
+- Both environment variables stay as explicit overrides with their old meanings.
+- Candidates: glide2x `f469ceea` (the asm build, the variant deployed for Quake II) and glide3x
+  `029ae06c`.
+
+Pixels of 307,200 differing from 3dfx's Glide 2 frame of the same scene (`V2DITH.EXE`, 640x480).
+The full 22-run table is in the results README:
+
+| Glide | build | environment | no call | 4x4 | 2x2 | DISABLE |
+|---|---|---|---|---|---|---|
+| 3dfx 2 and 3 | 2.56.00.0459 / 3.03.00.0670 | unset | 0 | 0 | 0 | 0 |
+| ours 2 | `79b8644c` (deployed) | unset | 106,890 | 106,890 | 0 | 0 |
+| ours 3 | `318596e2` | unset | 106,890 | 106,890 | 0 | 0 |
+| ours 2 | `f469ceea` (candidate) | unset | **0** | **0** | **0** | **0** |
+| ours 3 | `029ae06c` (candidate) | unset | **0** | **0** | **0** | **0** |
+| ours 2 | `f469ceea` | `SSTH3_ALPHADITHERMODE=3` | 0 | 0 | 106,890 | 0 |
+| ours 3 | `029ae06c` | `FX_GLIDE_NO_DITHER_SUB=1` | 106,890 | 106,890 | 0 | 0 |
+
+**Speed:** Quake II `demo1`, 688 frames, A = `79b8644c` and B = `f469ceea`, run alternately.
+
+| condition | A runs | A mean (spread) | B runs | B mean | B >= A mean - A spread? |
+|---|---|---|---|---|---|
+| sound (DirectSound 22 kHz, as the launcher) | 25.7, 25.7, 25.9, 25.2 | 25.625 (0.7) | 25.8, 25.8, 25.5, 25.0 | 25.525 | yes (25.525 >= 24.925) |
+| renderer only (`s_initsound 0`) | 29.7, 30.1 | 29.90 (0.4) | 29.7, 29.9 | 29.80 | yes (29.80 >= 29.50) |
+
+B is not slower, and not faster either: the arms differ by 0.1 fps, one step of Quake II's
+timer.
+
+**Pictures:** pixels of 307,200 differing from 3dfx's frame by more than 8 in a channel. The
+lane's bar is median 0 and at most 11.
+
+| | A `79b8644c` | B `f469ceea` | 3dfx against itself |
+|---|---|---|---|
+| Quake II, fixed frame clock, 28 frames (our n against 3dfx's n+1) | median 15,313, max 48,106 | median **127**, max **605**; within 11 in 3 frames | 0 in all 32 |
+| Half-Life, 24 frames (`host_framerate 0.04`) | median 26.5, max 615 | median **2.5**, max **340** | median 2, max 77 |
+| Half-Life glow crops f360 and f420 | 57 and 272 | **0 and 0** | 0 and 0 |
+
+- **Quake II:** B removes 99 % of the difference. The world, the HUD and the full-screen blends
+  are now exact.
+- **What is left in Quake II is not dither.** It is one 565 step, almost always down in red and
+  green, on vertex-coloured models and particles only.
+- **Half-Life:** B is close to 3dfx's run-to-run floor except in frames 419-421 (328-340 against
+  61-77). There are two parts:
+  - runs of lit wall pixels at the right edge, where A departs more than B;
+  - three lights where only B departs: up to 66 px, gaps up to 32, darker in red on average.
+- The causes of both are not known.
+
+**Deploy decision (the Apply stage's four gates):**
+- Gates 1-3 held:
+  - the review's blocker (the unpushed branch) is fixed;
+  - the black-box match is pixel for pixel;
+  - B is not slower.
+- **Gate 4 failed:** "the pictures are within the bar where the old default was not". B misses
+  the bar in Quake II, where 3dfx meets it against itself.
+
+So nothing changed on `.243`.
+
+When the residual is found, the deploy is `tools/deploy_glide243.py
+results/dither1222/out/glide2x_v2.dll --expect-now 79b8644c`. Adopting the fix also means:
+- fast-forwarding the fork's `voodoo2-g3` to `eb967c4`;
+- moving `V2_PIN`;
+- rebuilding `out/`.
+
+The results README lists all of it under "Deploy decision".
+
+**Tests:**
+- `tests/native/test_v2dither.c`;
+- `tests/python/test_voodoo2_dither.py`: the source at `eb967c4`, and the old decision at
+  `9b594e6`;
+- `tests/python/test_voodoo2_dither_measure.py`: every number above, recounted from the
+  committed frames and run records.
+
 ## Results in the VM (86Box, not the chip)
 
 Quake II 3.20 demo1, 640x480x16. Each row is one VM boot; VM fps is an
@@ -1085,6 +1181,12 @@ the same variable works with the stock 3.02.02 Glide.
 
 ## Known issues
 
+- **The deployed glide2x (`79b8644c`) dithers 2x2 where 3dfx's draws 4x4** (found 2026-12-22).
+  - Every 4x4 request gets 2x2 without blend dither-subtraction. That covers Quake II,
+    Half-Life and the open's default.
+  - It is fixed in fork `eb967c4` (`voodoo2-g3-dither`), which is not deployed. That build's
+    Quake II pictures still differ from 3dfx's by one 565 step on models and particles.
+  - Details: `results/dither1222/`.
 - **Quake II never hung on exit after a timedemo. The bench never asked it to quit**
   (found 2026-12-20). Retail 3.20's `SV_Map` sets `nextserver` to "" for any map
   name without a `+`, and `demomap` goes through `SV_Map`. So the `set nextserver

@@ -16,7 +16,12 @@ voodoo-cleanroom/voodoo2/tools/v2dither. Evidence: voodoo-cleanroom/voodoo2/resu
 Two halves:
 - The source half reads the fork AT eb967c4 from the gitignored clone under
   voodoo-cleanroom/build/retro3dfx-glide-v2. It SKIPS LOUDLY when the clone or the commit is
-  absent; the branch is not pushed.
+  absent. The branch is on origin since 2026-12-22 (not merged into voodoo2-g3: the candidate
+  was not deployed, see results/dither1222/README.md); a clone without it:
+  git -C <clone> fetch origin voodoo2-g3-dither.
+- The old decision is read at OLD_REF (9b594e6, the source of the deployed 79b8644c), a literal:
+  fork_source_support.V2_PIN moves when a newer fork is adopted, and these checks read the OLD
+  code on purpose.
 - The evidence half needs only the committed folder. It decodes every committed frame PNG back to
   the 565 pixels and checks:
   - each frame's FNV-1a against the checksum the box itself logged for that run and scene;
@@ -45,6 +50,9 @@ PIN = REPO / "tests" / "native" / "v2dither_pin.h"
 
 DITHER_REF = "eb967c44fe50cd8274aad9924ff28cfc06783541"
 DITHER_BRANCH = "voodoo2-g3-dither"
+# The fork commit eb967c4 replaced: its decision is the 2x2-for-everything bug, and it is the
+# source of the glide2x deployed on .243 (79b8644c). Not the lane pin, which moves on adoption.
+OLD_REF = "9b594e61076f61d553fa24fd1fa7a72821e20e7c"
 CLONE = fss.clone_root("retro3dfx-glide-v2", "glide2x/cvg", REPO)
 SRC = {"glide2x": "glide2x/cvg/glide/src", "glide3x": "glide3x/cvg/glide3/src"}
 CVG = {"glide2x": "glide2x/cvg", "glide3x": "glide3x/cvg"}
@@ -76,8 +84,8 @@ def fork(path, ref=DITHER_REF):
     if CLONE is None:
         pytest.skip("retro3dfx-glide-v2 clone absent - the Voodoo 2 dither change is NOT checked")
     if not fss.has_ref(CLONE, ref):
-        pytest.skip("%s lacks fork commit %s (branch %s, not pushed) - the Voodoo 2 dither change "
-                    "is NOT checked" % (CLONE, ref[:7], DITHER_BRANCH))
+        pytest.skip("%s lacks fork commit %s (git -C %s fetch origin %s) - the Voodoo 2 dither "
+                    "change is NOT checked" % (CLONE, ref[:7], CLONE, DITHER_BRANCH))
     return fss.show(CLONE, ref, path)
 
 
@@ -89,9 +97,11 @@ def test_pin_is_the_fork_header_byte_for_byte():
     assert PIN.read_bytes().decode("latin-1") == fork("swlibs/fxmisc/v2dither.h")
 
 
-def test_the_change_is_on_top_of_the_lane_pin():
+def test_the_change_is_on_top_of_the_deployed_fork_commit():
     fork("swlibs/fxmisc/v2dither.h")
-    assert fss.is_ancestor(CLONE, fss.V2_PIN, DITHER_REF)
+    assert fss.is_ancestor(CLONE, OLD_REF, DITHER_REF)
+    # one commit, nothing else of the lane's in between
+    assert fss._git(CLONE, "rev-parse", DITHER_REF + "^")[1].decode().strip() == OLD_REF
 
 
 @pytest.mark.parametrize("glide", sorted(SRC))
@@ -148,16 +158,17 @@ def test_the_open_asks_for_4x4(glide):
     assert re.search(r"grDitherMode\s*\(\s*GR_DITHER_4x4\s*\)", code(fork(SRC[glide] + "/gsst.c")))
 
 
-def test_the_lane_pin_had_the_2x2_default():
-    """The old buggy decision, at fork 9b594e6: what eb967c4 replaced."""
-    g2 = code(fork("glide2x/cvg/glide/src/gpci.c", fss.V2_PIN))
+def test_the_old_fork_commit_had_the_2x2_default():
+    """The old buggy decision, at fork 9b594e6 (the deployed 79b8644c's source): what eb967c4
+    replaced. Read at the literal OLD_REF, never at the lane pin, which moves on adoption."""
+    g2 = code(fork("glide2x/cvg/glide/src/gpci.c", OLD_REF))
     assert 'switch(GLIDE_GETENV("SSTH3_ALPHADITHERMODE", 1L))' in g2
     assert re.search(r"case 1: case 2: _GlideRoot\.environment\.disableDitherSub = FXTRUE;", g2)
-    g3 = code(fork("glide3x/cvg/glide3/src/gpci.c", fss.V2_PIN))
+    g3 = code(fork("glide3x/cvg/glide3/src/gpci.c", OLD_REF))
     assert re.search(r'GETENV\("FX_GLIDE_NO_DITHER_SUB"\)\) == NULL\) \{ '
                      r'_GlideRoot\.environment\.disableDitherSub = FXTRUE;', g3)
     for glide in SRC:
-        gg = code(fork(SRC[glide] + "/gglide.c", fss.V2_PIN))
+        gg = code(fork(SRC[glide] + "/gglide.c", OLD_REF))
         assert ("if (_GlideRoot.environment.disableDitherSub == FXTRUE) { fbzMode |= SST_DITHER2x2; "
                 "fbzMode &= ~(SST_ENDITHERSUBTRACT); }") in gg
 

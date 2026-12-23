@@ -13,7 +13,10 @@ Cirrus 2D), one boot, agent 1.106.2.
 | **B** | ours, `f469ceea753904b1264f3597b2ec7bfc` | the candidate (fork `eb967c4`), 244,750 B like A |
 | **3dfx** | 3dfx 3.02.02 `GLIDE2X.DLL`, `33688d39` | Quake II: through our `g2shot` capture proxy. Half-Life: the system copy |
 
-**Nothing was deployed.** Quake II's `glide2x.dll` is still `79b8644c`.
+**Nothing was deployed**, here or in the Apply stage after it: Quake II's
+`glide2x.dll` is still `79b8644c`. B misses the lane's picture bar in Quake II
+(section 2), and that was a deploy gate; see "Deploy decision" in
+[README.md](README.md).
 
 **How the runs were made**
 - The runners were `v2run.py`/`v2batch.py` and `hlrun.py`/`hlbatch.py` from a
@@ -33,16 +36,23 @@ Cirrus 2D), one boot, agent 1.106.2.
 | Is either arm faster? (strict rule: every run of one above every run of the other) | **No**, in both conditions |
 | Quake II pictures: does B meet the bar (median 0, at most 11 of 307,200 px, > 8 in a channel)? | **No.** Median **127**, max **605** with a fixed frame clock. A: median 15,313, max 48,106. 3dfx against itself: 0 in every frame |
 | Half-Life pictures: does B meet the bar? | **No.** Median **2.5**, max **340**. A: median 26.5, max 615. **3dfx against itself also fails:** median 2, max 77 |
-| The Half-Life glows (the reason for the fix) | **Fixed.** In the lightglow crops (f360, f420) B differs from 3dfx exactly as much as 3dfx differs from itself: 0 px by more than 8 |
+| The Half-Life glows (the reason for the fix) | **Fixed in the two crops measured** (f360, f420): there B differs from 3dfx exactly as much as 3dfx differs from itself, 0 px by more than 8 (A: 57 and 272). **Not at every light:** at two other lights in f419-421, B alone departs (26-30 and 59-66 px > 8, gaps up to 32), and at a third in f359-361 (2-7 px). See "The f419-421 excess" |
 
 The candidate removes the dither difference: in Quake II, 99 % of the pixels
 that differed from 3dfx's no longer do.
 
-**What is left is not dither.** It is one 565 step, almost always DOWN in red
-and green. It appears only on Quake II's vertex-coloured models and particles,
-and on a few runs of wall pixels in Half-Life frames 419-421. The world, the HUD
-and the full-screen blends are exact. The cause is not known yet; see "What is
-left" below.
+**What is left in Quake II is not dither.** It is one 565 step, almost always
+DOWN in red and green, on Quake II's vertex-coloured models and particles only.
+The world, the HUD and the full-screen blends are exact.
+
+**In Half-Life two things are left.**
+- In frames 419-421, both our builds depart on runs of lit wall pixels at the
+  right edge.
+- B alone departs at three lights: two in f419-421 and one in f359-361. Over
+  each light it is darker in red on average.
+
+The causes are not known yet; see "What is left in Quake II" and "The f419-421
+excess" below.
 
 ## 1. Speed: Quake II demo1 timedemo
 
@@ -383,8 +393,9 @@ Two more comparisons:
 - `hl1222` never measured this. So the "median 0, at most 11" bar cannot be met
   in Half-Life by 3dfx's own Glide, and a fair reading compares B with that
   floor.
-- By that reading B equals 3dfx everywhere **except frames 419-421**: 329-340
-  against 3dfx's 61-77.
+- By that reading B is close to 3dfx's floor everywhere **except frames
+  419-421**: elsewhere it is at most 15 px above it (f541: 38 against 23), and
+  there it has 329-340 against 61-77.
 
 **The glows.** Lightglow crops of 90x60 px at f360 (308,52) and f420 (332,0)
 (`measure/png/hl_f360_lightglow_x4.png`, `hl_f420_lightglow_x4.png`,
@@ -395,18 +406,58 @@ Two more comparisons:
 | f360 | 0 px > 8; 320 differ by one step (max 8) | 0 px > 8; 328 differ (max 8) | **57** px > 8 (max 32), 972 differ |
 | f420 | 0 px > 8; 681 differ (max 8) | 0 px > 8; 680 differ (max 8) | **272** px > 8 (max 48), 2,076 differ |
 
-The banding and warm cast of A's glows are gone. B's glow is 3dfx's, to 3dfx's
-own run-to-run noise.
+In these two crops the banding and warm cast of A's glows are gone, and B's
+glow is 3dfx's to 3dfx's own run-to-run noise. **That holds for these two crops
+only.** At three other lights B departs where neither A nor 3dfx's other run
+does (next paragraph).
 
-**The f419-421 excess:**
-- It is a few vertical runs of pixels on lit wall texture near the right edge
-  of the frame, around x 549 and x 615-639 (`hl_f421_residual_x4.png`,
+**The f419-421 excess.** B has 328-340 px > 8 in these frames, against 3dfx's
+own 61-77. The table splits them by where they fall. Each cell is pixels > 8
+against 3dfx 18:31 (`measure/tools/hllights.py`, record
+`measure/hl/cmp/hl_b_only_lights.json`):
+
+| part of the frame | f419: B / A / 3dfx 13:44 | f420 | f421 |
+|---|---|---|---|
+| the right edge, lit wall texture, x 608-639 | 180 / 208 / 25 | 184 / 244 / 23 | 184 / 252 / 27 |
+| the second ceiling-light glow, x 368-399, y 80-111 | 27 / 0 / 0 | 26 / 0 / 0 | 30 / 0 / 0 |
+| a lit spot low in the frame, x 384-399, y 416-447 | 59 / 0 / 0 | 66 / 0 / 0 | 63 / 0 / 0 |
+| everywhere else | 63 / 367 / 46 | 52 / 345 / 38 | 63 / 363 / 50 |
+| the whole frame | 329 / 575 / 71 | 328 / 589 / 61 | 340 / 615 / 77 |
+
+**The right edge is ours, not only B's.**
+- It is vertical runs of lit wall pixels (`hl_f421_residual_x4.png`,
   `hl_f421_residual_3dfxnoise_x4.png`, `hl_f421_f540_diffmaps.png`).
-- It is mostly brighter in green: of B's > 8 pixels at f420, 162 are brighter
-  in G and 78 darker.
-- It is not in the glows.
-- Its cause is not known. It is not the same signature as Quake II's
-  (darker R/G).
+- A has more of them than B (208-252 against 180-184). 3dfx's other run has
+  23-27 there.
+- At f420, 124 of B's are brighter in green and 28 darker. That is most of the
+  whole frame's split (162 brighter in G, 78 darker).
+
+**The two lights are B's alone.** Neither A nor 3dfx 13:44 has a pixel > 8
+there (`hl_f420_ceilinglight2_x4.png`, `hl_f420_litspot_x4.png`).
+- **The ceiling-light glow** sits just below the f420 crop's window. B's gaps
+  reach 16-20 and go both ways: at f420, 8 pixels are darker in red and 3
+  brighter; 12 are brighter in green and 5 darker.
+- **The lit spot** has gaps up to 24-32, mostly darker. At f420, over its > 8
+  pixels, B averages 90.1 / 90.5 / 86.7 (R/G/B) against 3dfx's
+  99.9 / 95.1 / 90.3.
+- **The whole box moves, not only those pixels.** Over each box, B is darker
+  than 3dfx 18:31 on average, and A and 3dfx 13:44 are not:
+
+  | box, mean difference from 3dfx 18:31 (R, G, B) | B | A | 3dfx 13:44 |
+  |---|---|---|---|
+  | ceiling-light glow, f420 | -0.47, -0.14, -0.14 | +0.12, -0.13, +0.15 | +0.05, 0.00, -0.02 |
+  | lit spot, f420 | -2.09, -1.23, -1.27 | +0.28, +0.16, +0.38 | +0.05, +0.01, +0.12 |
+
+**A third light, in f359-361,** at x 384-399, y 128-143, just below the f360
+crop's window: B has 2 / 7 / 6 px > 8 there, A and 3dfx 13:44 none.
+
+**Over all 24 frames:**
+- In the 16x16 tiles where A and 3dfx 13:44 have no pixel > 8, B has **459**.
+- In the tiles where B and 3dfx 13:44 have none, A has **1,438**.
+- B is better on balance, but it is not 3dfx's picture everywhere A was.
+
+**The causes are not known.** The lights' darker red is the direction of Quake
+II's residual. That they are the same thing is not shown.
 
 ## 4. Anomalies
 
@@ -491,12 +542,16 @@ Snapshots (`measure/state/`):
   analysis.
 
 **`measure/hl/`:** both batches. The rerun and 3dfx 18:31 include all 24 frames.
-The stopped run keeps its records and one frame.
+The stopped run keeps its records and one frame. `cmp/hl_b_only_lights.json`
+(added by the Apply stage) is `hllights.py`'s record of the f419-421 partition,
+the B-only lights and the tile totals.
 
 **`measure/png/`:** the crops and maps named above.
 
 **`measure/tools/`:** the helpers used here:
 - `boxstate.py`, `speedan.py`, `shotcmp.py`, `residual.py`, `cropsheet.py`;
+- `hllights.py` (Apply stage): where B departs in Half-Life and A and 3dfx's
+  other run do not;
 - the contact monitor and the hold keeper.
 
 **`measure/plans/`:** the five plans.
