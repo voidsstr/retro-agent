@@ -4,8 +4,19 @@
 FCOMI or SSE; RDTSC present), Windows 98 SE, DirectX 7, Intel 430HX, 128 MB with
 `MaxPhysPage=4000` (Windows stays in the L2-cached 64 MB), one Voodoo 2 12 MB (4 MB frame
 buffer, 2 x 4 MB texture), Cirrus 2D card with pass-through.
-**Code:** `voodoo-cleanroom/minigl/` (does not exist yet; MIT). The Glide side is our fork
+**Code:** `voodoo-cleanroom/minigl/` (MIT). The Glide side is our fork
 `voidsstr/retro3dfx-glide`, branch `voodoo2-g3` (GPL).
+**Status 2026-12-22:** milestone 1 is built (`minigl/`, mglx 0.1.1: steps A and B, commit
+45623054; the runner side, 3f0fbdd7) and runs under Wine; nothing has run on `.243`. **WP8
+(step C)** is built and integrated on the host and under Wine only: the fork's transport
+(branch `voodoo2-g3-xport`), `emit_pkt.c` with the validator, the x87 loops of `emit_x87.S`,
+g2rec's transport (fake mode decodes and checks every packet; proxy mode forwards), mglsmoke's
+step C modes, and Quake II's demo1 compared step B against step C (`minigl/wine/q2pkt.sh`,
+`voodoo2/tools/pktdiff.py`): the step C streams agree, and the triangles agree but for 9
+clipped polygons that are not convex on screen (`minigl/CHANGELOG.md`, an open decision). Not
+done for WP8: the VM step C (§6.3 step 4) and everything on `.243`; the plans are
+prepared (`voodoo2/plans/xport_inert.json`, `xport_inert_shot.json`, `mglx_gate_c.json`,
+`mglx_shot_c.json`), NOT RUN.
 **Status 2026-12-21:** plan only. Nothing is built. Written from three independent design
 readings (API subset, performance, picture quality; `docs/research/v2-minigl-1221/`) and checked against the files in §2.2.
 An adversarial review on 2026-12-21 corrected it in place; what it changed and what it left
@@ -287,7 +298,7 @@ vertices is inferred.
 
 **Clocks per vertex:**
 
-| clocks per vertex | 3dfx | ours, step C |
+| clocks per vertex | 3dfx | ours, step C (as planned; see "As built" below) |
 |---|---|---|
 | vertex processing | 189 | 82 |
 | clip test and clipper | 60 | 9 (the slow path; the test sits inside the divide) |
@@ -305,8 +316,8 @@ vertices is inferred.
 | (c), Glide 3 public API | about 1.18M |
 | (c'), Glide 3 transport | about 0.90M |
 | step C, staged-copy variant | about 1.08M |
-| ours, step C | about 0.90M |
-| ours, step C, bus exposed (upper estimate, below) | about 1.20M |
+| ours, step C | about 0.90M as planned; **about 1.9-2.4M as built** (WP8 review, "As built" below) |
+| ours, step C, bus exposed (upper estimate, below) | about 1.20M (as planned) |
 
 **Speed-up on demo1** (today 29.3 fps sound off, 25.05 sound on):
 
@@ -320,7 +331,64 @@ vertices is inferred.
 
 - Step B alone may fail the gate in the pessimistic case. Step C is what makes +8 % likely, if
   the bus stays hidden. If it does not, the pessimistic case lands on the gate.
-- The planning figure is +25-35 % with sound off.
+- The planning figure is +25-35 % with sound off. **Re-based on the WP8 build below (WP8 review,
+  2026-12-23): about +11 % to +23 % in the base case, and the middle and pessimistic cases no
+  longer clear the gate** *(estimate)*.
+
+**As built (WP8, re-based by the WP8 review, 2026-12-23)** *(estimate: instruction counts from
+the built object, clocks from the P5 timing tables, workload from Quake II's demo1 under Wine -
+nothing here has been timed on `.243`)*. The 154 clocks a vertex above was a design target. The
+x87 loops as built (`minigl/src/emit_x87.S`, its top comment) cost more:
+- one vertex, transformed, tested, packed and stored: about 181 clocks (7-word layout) and 204
+  (9-word), against the 82 + 9 planned for "vertex processing" and "clip test". The loops do
+  the work the plan put there, at the instruction counts the schedule needs (200 and 222).
+- a triangle: about 40 clocks of control for independent triangles, 26 for a strip or fan once
+  continued, 61-68 with mglx's own cull test (on in Quake II: `MGLX_CULL` default).
+- a packet's end: the records still held are stored back to back, because no later vertex has
+  x87 work to hide them in - 21 or 27 words for a start or a triangles packet, about 159 or
+  204 clocks at 7.56 a word, 7 or 9 words for a continued one. §9.1's rules hold the backlog:
+  the header goes last, and a vertex that might be abandoned (its triangle not yet past the
+  cull test) is never written. The open decision on draining two records a vertex is in
+  `minigl/CHANGELOG.md` (WP8 review).
+- a call: its setup and exit, 97-116 instructions since the prepared state (`mgl_pkt_prep`,
+  WP8 review; 225-267 before), plus the C wrapper's check of that state, about 60
+  instructions a batch.
+
+Demo1's step C workload, per timedemo frame (Wine, `q2pkt.sh`, 688 frames; g2rec's packet
+logs and mglx's counters): 717.5 packets (456.9 7-word starts with 2,029.7 vertices, 69.7
+independent-triangle packets with 876.6, 179.6 9-word starts with 824.3, about 11
+continuations), 28,711 FIFO words, about 1,050-1,180 calls of the loops, about 1,200
+triangles culled by mglx, and the prepared state made 29 times a frame (23,553 in 802 frames).
+
+| per frame, step C's x87 loops | clocks |
+|---|---|
+| vertices written, about 3,750 | about 0.69M |
+| vertices of culled triangles, transformed and never written: about 1,900 (the glVertex calls less the vertices written and those of the other paths; 1,200-2,400) | about 0.22-0.45M |
+| triangle control and the cull test, about 3,100 triangles (1,900 kept, 1,200 culled) | about 0.2M |
+| packet ends stored back to back (about 16,200 of the 28,711 words) | about 0.12M |
+| call setup and exit, and the C side's check of the prepared state | about 0.12M (0.19M before the prepared state) |
+| **the loops** | **about 1.3-1.6M** |
+| the rest of mglx: the API, `mgl_flush`, `emit_pkt.c`'s C around the loops, step B's fallbacks (the batches step C refuses, about 410 a frame, and the clipped polygons, about 115, through Glide; mglx's counters over the run's 802 frames) | about 0.55-0.8M |
+| **mglx as a whole** | **about 1.9-2.4M** (the plan's step C: 0.90M) |
+
+Against the +8 % bar (§1.3: 2.95M today, 0.42M to remove) the as-built mglx must stay under
+about 2.53M in the base case, 1.67M in the middle case (85 % of the shares, ours × 1.25) and
+1.09M in the pessimistic one (70 %, ours × 1.5):
+- base: passes, about 32.4-35.9 fps (+11 % to +23 %);
+- middle: about 26.9-30.0 fps (-8 % to +2 %): fails;
+- pessimistic: about 23.0-25.7 fps (-21 % to -12 %): fails, slower than 332ee07b.
+
+What the model leaves out, all of which add: an FXCH right after an FSTP (about 4 clocks a
+vertex), branch-target-buffer misses on the loops' `jmp *F_RET`, code cache misses (the two
+layouts' loops are 7.3 KB of the P54C's 8 KB code cache), and, before the WP8 review, the
+colour clamp's stubs on every channel at exactly 0 or 255 (all 567,365 9-word vertices of
+demo1 had alpha 255, and 72 % of the 7-word ones; about 0.02-0.03M a frame the model never
+counted, gone since the review).
+
+So the next step is a measurement, not more asm: an RDTSC timing build of these loops on
+`.243` (per call, per vertex, the packet ends, the C wrapper), then `mglx_gate_c.json` against
+332ee07b. Until then the planning figure above is the base case's, and the gate may fail (§1.3,
+G-C: stop, record, ask).
 
 **If the bus is exposed** *(estimate)*. The "5" in the clocks-per-vertex table assumes the FIFO
 stores cost step C almost nothing. Nothing measured says so.
@@ -332,7 +400,8 @@ stores cost step C almost nothing. Nothing measured says so.
   can be bus time hidden inside those 121 clocks.
 - Step C still writes about 48,000 words a frame: about 5,860 vertices at 7 or 9 words, plus
   about 1,000 headers. With hardware culling, back faces still cost their words, where Glide's
-  software cull sends none.
+  software cull sends none. (As built, with mglx's own cull on: 28,711 words a frame in demo1
+  under Wine - WP8 review.)
 - At 6 clocks per exposed word that is about 0.3M clocks a frame, or about 50 per vertex, that
   step C keeps. The P5's write buffers are a few entries deep, so a vertex's 7-9 stores issued
   back to back can stall even when the average rate is under the bus limit. The emit loop
@@ -864,7 +933,8 @@ All are read once at `wglCreateContext` with `GetEnvironmentVariableA` and logge
 | `MGLX_LOG_MAX` | 262144 | log size cap in bytes; a `log truncated` line marks the cap |
 | `MGLX_STRICT` | 0 | 1: the first stub or unsupported call ends the process (Wine and VM only) |
 | `MGLX_TRANSPORT` | 1 | 0: step B even when the export exists |
-| `MGLX_VALIDATE` | 0 | 1: step C copies each packet to a ring and parses it again |
+| `MGLX_VALIDATE` | 0 | 1: step C copies each packet to a ring and parses it again, and makes the x87 loops' prepared state again at every batch to check the kept one (WP8 review) |
+| `MGLX_HDRFIRST` | 0 | 1: step C stores each packet's header first, then its words in address order - the 86Box VM's order (§6.4 step 4), never a timing or silicon's; logged only when set |
 | `MGLX_IDENT` | 0 | 1: ` [mglx 0.1.N]` on GL_VERSION |
 | `MGLX_PERSONALITY` | by exe name | 332, 226, 145 or 148 |
 | `MGLX_IGNORE_ACTIVATE` | 0 | 1: no window subclass |
@@ -1156,8 +1226,24 @@ VM step.
    (the `_tc` result in `v2/README.md`), so packet-form differences are judged on `.243`.
    86Box also flips the cull sign inside fans, so steps B and C run with `MGLX_CULL=sw` in the
    VM; `hw` is judged on `.243` only (Q21).
-4. **Step C.** `fifoscan`/`vmsup` snapshots decode mglx's packets; `MGLX_VALIDATE=1` is clean;
-   no CMDFIFO error.
+4. **Step C**, with `MGLX_HDRFIRST=1`. 86Box's Voodoo 2 has no CMDFIFO hole counting (spec
+   11.3.1.2): `vid_voodoo.c` stores a CMDFIFO word and counts it (`cmdfifo_depth_wr++`), and the
+   FIFO thread reads words in address order as soon as the count moves (`vid_voodoo_fifo.c`,
+   `cmdfifo_get`) - it runs the words in the order they arrive. mglx stores a packet's vertex
+   words first and its header last (§9.1), so 86Box would parse the header slot's stale word:
+   0, a packet-0 NOP, on the first lap; later a vertex's X as a header. (Read in the local
+   86Box source, `~/retro-vm/86box/`, by the WP8 review, 2026-12-23; the review read MAME's
+   `command_fifo::write`, whose below-aMin branch also releases the unwritten word, the same
+   way.) `MGLX_HDRFIRST=1` makes mglx build each packet whole in its validator's ring and store
+   the header first, then the words in address order, so in the VM:
+   - `fifoscan`/`vmsup` snapshots decode mglx's packets; `MGLX_VALIDATE=1` is clean; no CMDFIFO
+     error. That proves the packets' CONTENTS - the counts, the layout, the wrap.
+   - It does not prove the store order silicon gets. That silicon accepts header-last, including a
+     packet at fifoStart right after makeRoom's wrap, is Q25, observed on the first attended
+     `.243` run (§6.5).
+   - The other way, spec 11.3.1.2's hole counting added to the local 86Box, was not taken: it
+     changes an emulator another session's VMs share, and 86Box's own CMDFIFO path is then no
+     longer the one being trusted. It stays open.
 5. **Eviction.** Set `SSTV2_TMU_MEMSIZE` lower (our Glide reads it in `init/info.c:296` and
    `607`). The picture must stay correct.
 6. **Restart and activation.** Three vid_restarts in one run. One alt-tab: the pass-through must
@@ -1203,6 +1289,9 @@ otherwise, and nobody has read that file.
   person ("Recovery on Win9x needs a person" in CLAUDE.md).
 - So the first one runs after WP13's reading and a clean VM step C, with `MGLX_VALIDATE=1`, and
   with the user told beforehand.
+- It is also the first run of the header-last store order: the VM ran header first (§6.4 step 4).
+  It answers Q25 - the log reaching the end of the demo with no hang, and a packet at fifoStart
+  after a wrap in it (mglx's `pkt` counters and `MGLX_VALIDATE`'s clean log).
 
 **WP10 adds to `v2run.py`, for a `--gl-dll` run of mglx:**
 - set `MGLX_LOG=C:\V2\mglx.log`;
@@ -1349,7 +1438,7 @@ Each of these is its own arm:
 | R2 | Speed tricks change the floats | the rule in §3.4: keep a trick only with bit-identical floats or equal `.243` shots; otherwise drop it or ask (DN3) |
 | R3 | Hardware culling in fans and strips is unverified: ping-pong in fan mode, the cull sign against the y origin, BDDBDD. 86Box flips in fan mode | probe cases on `.243` and in the VM (Q3, Q21); `MGLX_CULL`; the default comes from the `.243` shots |
 | R4 | The CMDFIFO write rate on the 430HX was unknown. **Measured 2026-12-22 (WP13, `.243`): 7.56 clocks a word back to back, 1.64 exposed when spread over x87 work (§3.3).** At about 15 clocks per dword the loop becomes bus-bound, about +0.17M clocks per frame *(estimate)*. Below that limit, bus time that Glide's setup hides today can still stay with step C: up to about 0.3M clocks a frame, which puts the pessimistic case on the gate (§3.3, "If the bus is exposed") | WP13's self-test before WP8 commits to the asm loops; WP13 times back-to-back and spread stores |
-| R5 | A packet error hangs the board: a wrong count, a layout that differs from paramMask, writing past the room, the wrap, a Glide call with a packet open | the stateSerial; `MGLX_VALIDATE`; host packet tests; asm equal to C; 86Box with `fifoscan` first; `.243` only after the VM is clean |
+| R5 | A packet error hangs the board: a wrong count, a layout that differs from paramMask, writing past the room, the wrap, a Glide call with a packet open. And 86Box cannot test the header-last order: it has no hole counting and runs words in arrival order (§6.4 step 4), so the VM runs `MGLX_HDRFIRST=1` and proves the packets' contents only | the stateSerial; `MGLX_VALIDATE`; host packet tests; asm equal to C; 86Box with `fifoscan` first (header first); `.243` only after the VM is clean, the first run attended (Q25) |
 | R6 | The cost model is wrong: shares come from attribution, and the clocks per vertex are modelled | G-A gives a measured number early; an mglx profile (perf M6); the stop rules |
 | R7 | DN1 is refused | a GL-spec implementation plus pixel diffs; expect DN3 |
 | R8 | s/w and t/w overflow the 14.18 range on repeating textures | shift s and t by whole repeats only for a primitive that would overflow, since the shift changes the floats (§4.9, Q12); a host test; long repeating surfaces inside the shot windows |
@@ -1403,9 +1492,11 @@ and on `.243`, mglprobe, the GL shim, `gl_log 1`. The results go into
 | Q22 | Which names 3dfx's `wglGetProcAddress` answers | probe |
 | Q23 | 3dfx's Glide sequence for each GL clear: depth only with the depth test off, colour only, both inside a scissor; the clip window and the depth clear value it uses; what it puts back afterwards | g2rec call sequence around `grBufferClear`; probe: each clear form, then a known draw |
 | Q24 | How 3dfx maps GL_DEPTH_TEST off: `GR_CMP_ALWAYS` with the depth buffer on, or the depth buffer off; with or without `grDepthMask(FXFALSE)`. The spec does not say whether the chip writes the aux buffer with the depth enable clear and the write mask set | g2rec `grDepthBufferMode`, `grDepthBufferFunction`, `grDepthMask` around 2D; probe on `.243`: a quad with the test off, then a test-on quad behind it (the second shows only if the first wrote no depth) |
+| Q25 | Does the chip accept mglx's store order: every vertex word of a packet, then its header last, relying on hole counting (spec 11.3.1.2) - including a packet at fifoStart right after makeRoom's wrap. 86Box cannot say (no hole counting; §6.4 step 4); not a DN1 question | the first attended step C run on `.243` (§6.5): demo1 to its end with `MGLX_VALIDATE=1`, no hang, wraps counted |
 
 Without DN1, Q1-Q17, Q21-Q22 and Q23-Q24 can only be approached through the GL 1.1 spec and
-pixel diffs on `.243`. A diff shows that something differs, not why.
+pixel diffs on `.243`. A diff shows that something differs, not why. Q25 is about the chip, not
+3dfx's MiniGL: `.243` answers it without DN1.
 
 The results file `v2-minigl-observed.md` keeps one row per answered question: the Q number, the
 run id and batch folder, the GL input (the probe case or demo window), the Glide output observed
@@ -1568,7 +1659,7 @@ FX_ENTRY const FxV2XTransport * FX_CALL fxV2XGetTransport(FxU32 abiWanted);
 | **WP5** immediate mode, transform, clip, API emitters (steps A, B) | §4.7, §4.8; the `mgl_flush`, `mgl_clip` and `MglXf` contracts of §9.1; the near plane always and the far plane behind `MGLX_FARCLIP`; `MGLX_CULL` as §4.7 defines it; no float-to-int C casts in hot code (§3.3) | WP0 | vtx.c, xform.c, clip.c, emit_api.c | `test_minigl_xform.c`, `_clip.c` (R_PolyBlend's quad; a quad across the far plane; ooz never outside 0..65535), `_flush.c`, `_color.c` (k round trip, provoking vertex); exact floats in L0b at PC24; the L1 stream checks | 750 | WP0 |
 | **WP6** textures | §4.9; sub-image updates sent where the game issues them, never deferred past a later draw | WP0 | tex.c, texconv.c, texmem.c; glColorTableEXT, gl3DfxSetPaletteEXT | `test_minigl_texconv.c`, `_texmem.c`; the mglsmoke order check; the VM eviction run | 730 | WP0; Q19 answered before integration |
 | **WP7** frame-buffer operations | glClear by the sequence of §4.6 (the depth buffer mode, `grColorMask(colour, FXFALSE)`, `grDepthMask` last, the clip window = the scissor box or the whole window, `grBufferClear`, then the cached state back through state.c), glClearColor, glDrawBuffer, glFinish, glReadPixels, the swap interval | §4.5, §4.6, §4.11 | lfb.c and the clear/draw-buffer entries | `test_minigl_clear.c`; the mglsmoke clear rule; probe readback | 180 | WP0; WP4's state cache |
-| **WP8** transport and packet emitters (step C) | fork (GPL): `fxV2XGetTransport` (ABI 1), stateSerial increments in `_grUpdateParamIndex` and `_grUpdateTriPacketHdr`, the `FX_V2_CMD_TRANSPORT=0` switch, a fork test like `tests/python/test_voodoo2_cmd_transport.py`. mglx (MIT): emit_pkt.c (C emitter for every layout; the `MGLX_VALIDATE` validator), emit_x87.S (7- and 9-word loops). emit_x87.S is written from the spec and the ABI without opening `xdraw2.*` (§2.5). Stores are spread between FP instructions, FSTPs before each `fdiv` (§3.3) | §3, §9.1 (the transport ABI and the `mgl_emit_pkt` contract), the spec's packet 3 (§11.3) | the export, the emitters | `test_minigl_packet.c`, `test_minigl_x87.py`; VM `fifoscan`; `.243` only after the VM is clean, and the first `.243` run attended (§6.5) | 650 (50 GPL + 600 MIT) | WP0; integrates after WP5; WP13 first |
+| **WP8** transport and packet emitters (step C) | fork (GPL): `fxV2XGetTransport` (ABI 1), stateSerial increments in `_grUpdateParamIndex` and `_grUpdateTriPacketHdr`, the `FX_V2_CMD_TRANSPORT=0` switch, a fork test like `tests/python/test_voodoo2_cmd_transport.py`. mglx (MIT): emit_pkt.c (C emitter for every layout; the `MGLX_VALIDATE` validator), emit_x87.S (7- and 9-word loops). emit_x87.S is written from the spec and the ABI without opening `xdraw2.*` (§2.5). Stores are spread between FP instructions, FSTPs before each `fdiv` (§3.3) **Status 2026-12-22:** built and integrated on the host and under Wine (tests `test_minigl_packet.c`, `test_minigl_x87_emit.py`, `test_g2rec_xport.*`, `test_pktdiff.py`, the Wine opt-ins of `test_minigl_wine.py`); the VM step and `.243` not yet (status at the top) | §3, §9.1 (the transport ABI and the `mgl_emit_pkt` contract), the spec's packet 3 (§11.3) | the export, the emitters | `test_minigl_packet.c`, `test_minigl_x87.py`; VM `fifoscan`; `.243` only after the VM is clean, and the first `.243` run attended (§6.5) | 650 (50 GPL + 600 MIT) | WP0; integrates after WP5; WP13 first |
 | **WP9** Wine harness | `mgl/wine/`: mglsmoke.c, q2wine.sh, run.sh; `tests/python/test_minigl_wine.py` | the g2on3_wine pattern; WP1's fake mode | the harness | itself; SKIPs loudly without docker | 500 | WP1 (fake mode); WP0 for a DLL to run |
 | **WP10** runner, plans, gate | `v2run.py` support for mglx (log, proof, STUB check, a `config.cfg` backup and restore around a `--gl-dll` run, and a DOWNLOAD of `baseq2\config.cfg` into the batch folder before the first run) with cases in `tests/python/test_v2run_gl_dll.py` and `test_v2run_proves_its_driver.py`; plans `mglx_m1load.json`, `mglx_shot.json` (with the 800x600 window), `mglx_gate.json`, each arm with the §6.5 cvar pins; `v2/gate.py` with tests; the shot windows' content coverage (§6.6) | §6.5, §6.6 | the runner changes, plans, gate | the named tests; a test that both arms of every plan carry the same pins | 280 | – |
 | **WP11** observation | runs g2rec, the probe, the GL shim and `gl_log` against 332ee07b (and later the other builds) under Wine (call streams only), in the VM and on `.243` | WP1, WP2, DN1 | `voodoo-cleanroom/docs/v2-minigl-observed.md`: Q1-Q24, each with the run that answered it, in the row format of §8.2 | – (it produces data) | doc | WP1, WP2, DN1 |
