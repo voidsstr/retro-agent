@@ -128,6 +128,7 @@ How this list was made:
 
 These are decisions, or verdicts that need someone looking at the CRT:
 
+0. **`.243` (the Voodoo 2) needs someone at the machine, now (2026-12-23).** A safe-reboot at 07:07 went down and never came back: no ARP, no agent, nothing on 139. Most likely it is stuck at "Windows is shutting down" (an orphaned DOS console VM was up, and Win98 will not shut down while one runs) or at the POST F1 prompt. Look at the screen, then power it on. Nothing was half-done: the V2 job stopped before its first cell (`voodoo2/results/mglx1223/README.md`, "The reboot that did not come back").
 1. **Make ICD 0.1.104 and Glide 094i `.124`'s system drivers.** Both passed their gates on
    12-21 (0.1.104: Quake III 16-bit +2.8 %, TSE +1.8 %; 094i: TSE +6.3 %, RtCW +5.7 %, equal
    at 2x/4x/8x AA). The step is built and tested (`vcr-kmd/evidence/perf_1221/deploy0104/`): it
