@@ -1,0 +1,362 @@
+[06:50:05][MAIN ] Connection from 192.168.1.132:60372
+[06:50:05][MAIN ] Assigned slot 0 (2/10 active)
+[06:50:05][MAIN ] Auth failed for slot 0 (192.168.1.132:60372)
+[06:50:05][MAIN ] Client 0 (192.168.1.132:60372) disconnected
+[06:50:17][MAIN ] Connection from 192.168.1.132:34470
+[06:50:17][MAIN ] Assigned slot 0 (2/10 active)
+[06:50:17][PROTO] AUTH: success
+[06:50:17][MAIN ] Client 0 (192.168.1.132:34470) authenticated
+[06:50:17][MAIN ] [0] CMD: "PING" (4 bytes)
+[06:50:17][MAIN ] Client 0 (192.168.1.132:34470) disconnected
+[06:50:19][MAIN ] Connection from 192.168.1.132:34480
+[06:50:19][MAIN ] Assigned slot 0 (2/10 active)
+[06:50:19][PROTO] AUTH: success
+[06:50:19][MAIN ] Client 0 (192.168.1.132:34480) authenticated
+[06:50:19][MAIN ] Client 0 (192.168.1.132:34480) disconnected
+[06:50:51][MAIN ] Connection from 192.168.1.132:58016
+[06:50:51][MAIN ] Assigned slot 0 (2/10 active)
+[06:50:51][PROTO] AUTH: success
+[06:50:51][MAIN ] Client 0 (192.168.1.132:58016) authenticated
+[06:50:51][MAIN ] [0] CMD: "PING" (4 bytes)
+[06:50:51][MAIN ] [0] CMD: "WINLIST" (7 bytes)
+[06:50:51][INPUT] WINLIST: found 2 visible windows
+[06:50:51][MAIN ] [0] CMD: "PROCLIST" (8 bytes)
+[06:50:51][PROTO] frame_send: 1151 bytes
+[06:50:51][MAIN ] [0] CMD: "GAMESYNC STATUS" (15 bytes)
+[06:50:51][MAIN ] [0] CMD: "DIRLIST E:\GAMES\Quake2Win9x" (28 bytes)
+[06:50:51][FILE ] DIRLIST: FindFirstFileA("E:\GAMES\Quake2Win9x\*")
+[06:50:51][FILE ] DIRLIST: entry: baseq2 (0 bytes, dir)
+[06:50:51][FILE ] DIRLIST: entry: 3.20_Changes.txt (4327 bytes)
+[06:50:51][FILE ] DIRLIST: entry: 3dfxgl.dll (141824 bytes)
+[06:50:51][FILE ] DIRLIST: entry: DESKFIX9.EXE (4608 bytes)
+[06:50:51][FILE ] DIRLIST: entry: license.txt (13336 bytes)
+[06:50:51][FILE ] DIRLIST: entry: Play Quake II.bat (1325 bytes)
+[06:50:51][FILE ] DIRLIST: entry: Play Quake II - Voodoo.bat (2883 bytes)
+[06:50:51][FILE ] DIRLIST: entry: Q2.ico (766 bytes)
+[06:50:51][FILE ] DIRLIST: entry: quake2.exe (362496 bytes)
+[06:50:51][FILE ] DIRLIST: entry: README-FLEET.txt (1041 bytes)
+[06:50:51][FILE ] DIRLIST: entry: readme.txt (60435 bytes)
+[06:50:51][FILE ] DIRLIST: entry: ref_gl.dll (234496 bytes)
+[06:50:51][FILE ] DIRLIST: entry: ref_soft.dll (193024 bytes)
+[06:50:51][FILE ] DIRLIST: entry: requires.json (1038 bytes)
+[06:50:51][FILE ] DIRLIST: entry: launch.txt (259 bytes)
+[06:50:51][FILE ] DIRLIST: entry: tourney (0 bytes, dir)
+[06:50:51][FILE ] DIRLIST: entry: glide2x.dll (238606 bytes)
+[06:50:51][FILE ] DIRLIST: entry: g2probe.log (2512 bytes)
+[06:50:51][PROTO] frame_send: 2090 bytes
+[06:50:51][MAIN ] [0] CMD: "DOWNLOAD E:\GAMES\Quake2Win9x\glide2x.dll" (41 bytes)
+[06:50:51][FILE ] DOWNLOAD: CreateFileA("E:\GAMES\Quake2Win9x\glide2x.dll") = OK
+[06:50:51][FILE ] DOWNLOAD: GetFileSize = 238606 bytes
+[06:50:51][PROTO] frame_send: 238607 bytes
+[06:50:51][MAIN ] [0] CMD: "DOWNLOAD E:\GAMES\Quake2Win9x\3dfxgl.dll" (40 bytes)
+[06:50:51][FILE ] DOWNLOAD: CreateFileA("E:\GAMES\Quake2Win9x\3dfxgl.dll") = OK
+[06:50:51][FILE ] DOWNLOAD: GetFileSize = 141824 bytes
+[06:50:51][PROTO] frame_send: 141825 bytes
+[06:50:51][MAIN ] Client 0 (192.168.1.132:58016) disconnected
+[06:51:08][MAIN ] Connection from 192.168.1.132:56750
+[06:51:08][MAIN ] Assigned slot 0 (2/10 active)
+[06:51:08][PROTO] AUTH: success
+[06:51:08][MAIN ] Client 0 (192.168.1.132:56750) authenticated
+[06:51:08][MAIN ] Client 0 (192.168.1.132:56750) disconnected
+[06:51:47][MAIN ] Connection from 192.168.1.132:58030
+[06:51:47][MAIN ] Assigned slot 0 (2/10 active)
+[06:51:47][PROTO] AUTH: success
+[06:51:47][MAIN ] Client 0 (192.168.1.132:58030) authenticated
+[06:51:47][MAIN ] [0] CMD: "PING" (4 bytes)
+[06:51:47][MAIN ] Client 0 (192.168.1.132:58030) disconnected
+[06:51:57][MAIN ] Connection from 192.168.1.132:52152
+[06:51:57][MAIN ] Assigned slot 0 (2/10 active)
+[06:51:57][PROTO] AUTH: success
+[06:51:57][MAIN ] Client 0 (192.168.1.132:52152) authenticated
+[06:51:57][MAIN ] Client 0 (192.168.1.132:52152) disconnected
+[06:52:46][MAIN ] Connection from 192.168.1.132:53432
+[06:52:46][MAIN ] Assigned slot 0 (2/10 active)
+[06:52:46][PROTO] AUTH: success
+[06:52:46][MAIN ] Client 0 (192.168.1.132:53432) authenticated
+[06:52:46][MAIN ] Client 0 (192.168.1.132:53432) disconnected
+[06:53:17][MAIN ] Connection from 192.168.1.132:36498
+[06:53:17][MAIN ] Assigned slot 0 (2/10 active)
+[06:53:17][PROTO] AUTH: success
+[06:53:17][MAIN ] Client 0 (192.168.1.132:36498) authenticated
+[06:53:17][MAIN ] [0] CMD: "PING" (4 bytes)
+[06:53:17][MAIN ] Client 0 (192.168.1.132:36498) disconnected
+[06:53:35][MAIN ] Connection from 192.168.1.132:53490
+[06:53:35][MAIN ] Assigned slot 0 (2/10 active)
+[06:53:35][PROTO] AUTH: success
+[06:53:35][MAIN ] Client 0 (192.168.1.132:53490) authenticated
+[06:53:35][MAIN ] Client 0 (192.168.1.132:53490) disconnected
+[06:53:56][MAIN ] Connection from 192.168.1.132:52372
+[06:53:56][MAIN ] Assigned slot 0 (2/10 active)
+[06:53:56][PROTO] AUTH: success
+[06:53:56][MAIN ] Client 0 (192.168.1.132:52372) authenticated
+[06:53:56][MAIN ] [0] CMD: "SYSINFO" (7 bytes)
+[06:53:57][MAIN ] Client 0 (192.168.1.132:52372) disconnected
+[06:54:24][MAIN ] Connection from 192.168.1.132:38182
+[06:54:24][MAIN ] Assigned slot 0 (2/10 active)
+[06:54:24][PROTO] AUTH: success
+[06:54:24][MAIN ] Client 0 (192.168.1.132:38182) authenticated
+[06:54:24][MAIN ] Client 0 (192.168.1.132:38182) disconnected
+[06:54:47][MAIN ] Connection from 192.168.1.132:50368
+[06:54:47][MAIN ] Assigned slot 0 (2/10 active)
+[06:54:47][PROTO] AUTH: success
+[06:54:47][MAIN ] Client 0 (192.168.1.132:50368) authenticated
+[06:54:47][MAIN ] [0] CMD: "PING" (4 bytes)
+[06:54:47][MAIN ] Client 0 (192.168.1.132:50368) disconnected
+[06:55:13][MAIN ] Connection from 192.168.1.132:36098
+[06:55:13][MAIN ] Assigned slot 0 (2/10 active)
+[06:55:13][PROTO] AUTH: success
+[06:55:13][MAIN ] Client 0 (192.168.1.132:36098) authenticated
+[06:55:13][MAIN ] Client 0 (192.168.1.132:36098) disconnected
+[06:56:02][MAIN ] Connection from 192.168.1.132:39596
+[06:56:02][MAIN ] Assigned slot 0 (2/10 active)
+[06:56:02][PROTO] AUTH: success
+[06:56:02][MAIN ] Client 0 (192.168.1.132:39596) authenticated
+[06:56:02][MAIN ] Client 0 (192.168.1.132:39596) disconnected
+[06:56:25][MAIN ] Connection from 192.168.1.132:39194
+[06:56:25][MAIN ] Assigned slot 0 (2/10 active)
+[06:56:25][PROTO] AUTH: success
+[06:56:25][MAIN ] Client 0 (192.168.1.132:39194) authenticated
+[06:56:25][MAIN ] [0] CMD: "PING" (4 bytes)
+[06:56:25][MAIN ] Client 0 (192.168.1.132:39194) disconnected
+[06:56:51][MAIN ] Connection from 192.168.1.132:41924
+[06:56:51][MAIN ] Assigned slot 0 (2/10 active)
+[06:56:51][PROTO] AUTH: success
+[06:56:51][MAIN ] Client 0 (192.168.1.132:41924) authenticated
+[06:56:51][MAIN ] Client 0 (192.168.1.132:41924) disconnected
+[06:57:40][MAIN ] Connection from 192.168.1.132:53030
+[06:57:40][MAIN ] Assigned slot 0 (2/10 active)
+[06:57:40][PROTO] AUTH: success
+[06:57:40][MAIN ] Client 0 (192.168.1.132:53030) authenticated
+[06:57:40][MAIN ] Client 0 (192.168.1.132:53030) disconnected
+[06:57:56][MAIN ] Connection from 192.168.1.132:53482
+[06:57:56][MAIN ] Assigned slot 0 (2/10 active)
+[06:57:56][PROTO] AUTH: success
+[06:57:56][MAIN ] Client 0 (192.168.1.132:53482) authenticated
+[06:57:56][MAIN ] [0] CMD: "PING" (4 bytes)
+[06:57:56][MAIN ] Client 0 (192.168.1.132:53482) disconnected
+[06:58:29][MAIN ] Connection from 192.168.1.132:56014
+[06:58:29][MAIN ] Assigned slot 0 (2/10 active)
+[06:58:29][PROTO] AUTH: success
+[06:58:29][MAIN ] Client 0 (192.168.1.132:56014) authenticated
+[06:58:29][MAIN ] Client 0 (192.168.1.132:56014) disconnected
+[06:59:18][MAIN ] Connection from 192.168.1.132:33110
+[06:59:18][MAIN ] Assigned slot 0 (2/10 active)
+[06:59:18][PROTO] AUTH: success
+[06:59:18][MAIN ] Client 0 (192.168.1.132:33110) authenticated
+[06:59:18][MAIN ] Client 0 (192.168.1.132:33110) disconnected
+[06:59:26][MAIN ] Connection from 192.168.1.132:60012
+[06:59:26][MAIN ] Assigned slot 0 (2/10 active)
+[06:59:26][PROTO] AUTH: success
+[06:59:26][MAIN ] Client 0 (192.168.1.132:60012) authenticated
+[06:59:26][MAIN ] [0] CMD: "PING" (4 bytes)
+[06:59:26][MAIN ] Client 0 (192.168.1.132:60012) disconnected
+[07:00:07][MAIN ] Connection from 192.168.1.132:58934
+[07:00:07][MAIN ] Assigned slot 0 (2/10 active)
+[07:00:07][PROTO] AUTH: success
+[07:00:07][MAIN ] Client 0 (192.168.1.132:58934) authenticated
+[07:00:07][MAIN ] Client 0 (192.168.1.132:58934) disconnected
+[07:00:56][MAIN ] Connection from 192.168.1.132:33502
+[07:00:56][MAIN ] Assigned slot 0 (2/10 active)
+[07:00:56][PROTO] AUTH: success
+[07:00:56][MAIN ] Client 0 (192.168.1.132:33502) authenticated
+[07:00:56][MAIN ] Client 0 (192.168.1.132:33502) disconnected
+[07:00:56][MAIN ] Connection from 192.168.1.132:33508
+[07:00:56][MAIN ] Assigned slot 0 (2/10 active)
+[07:00:56][PROTO] AUTH: success
+[07:00:56][MAIN ] Client 0 (192.168.1.132:33508) authenticated
+[07:00:56][MAIN ] [0] CMD: "PING" (4 bytes)
+[07:00:56][MAIN ] Client 0 (192.168.1.132:33508) disconnected
+[07:01:32][MAIN ] Connection from 192.168.1.132:44548
+[07:01:32][MAIN ] Assigned slot 0 (2/10 active)
+[07:01:32][PROTO] AUTH: success
+[07:01:32][MAIN ] Client 0 (192.168.1.132:44548) authenticated
+[07:01:32][MAIN ] [0] CMD: "PING" (4 bytes)
+[07:01:32][MAIN ] [0] CMD: "PROCLIST" (8 bytes)
+[07:01:32][PROTO] frame_send: 1151 bytes
+[07:01:32][MAIN ] [0] CMD: "WINLIST" (7 bytes)
+[07:01:32][INPUT] WINLIST: found 2 visible windows
+[07:01:32][MAIN ] Client 0 (192.168.1.132:44548) disconnected
+[07:01:45][MAIN ] Connection from 192.168.1.132:47458
+[07:01:45][MAIN ] Assigned slot 0 (2/10 active)
+[07:01:45][PROTO] AUTH: success
+[07:01:45][MAIN ] Client 0 (192.168.1.132:47458) authenticated
+[07:01:45][MAIN ] Client 0 (192.168.1.132:47458) disconnected
+[07:01:52][MAIN ] Connection from 192.168.1.132:48080
+[07:01:52][MAIN ] Assigned slot 0 (2/10 active)
+[07:01:52][PROTO] AUTH: success
+[07:01:52][MAIN ] Client 0 (192.168.1.132:48080) authenticated
+[07:01:52][MAIN ] [0] CMD: "PING" (4 bytes)
+[07:01:52][MAIN ] [0] CMD: "WINLIST" (7 bytes)
+[07:01:52][INPUT] WINLIST: found 2 visible windows
+[07:01:52][MAIN ] [0] CMD: "PROCLIST" (8 bytes)
+[07:01:52][PROTO] frame_send: 1151 bytes
+[07:01:52][MAIN ] [0] CMD: "MKDIR C:\PKTTIME" (16 bytes)
+[07:01:52][FILE ] MKDIR: CreateDirectoryA("C:") = 183
+[07:01:52][FILE ] MKDIR: CreateDirectoryA("C:\PKTTIME") final = OK
+[07:01:52][MAIN ] [0] CMD: "DELETE C:\PKTTIME\DONE.TXT" (26 bytes)
+[07:01:52][FILE ] DELETE: delete_tree("C:\PKTTIME\DONE.TXT") failed, error 3
+[07:01:52][MAIN ] [0] CMD: "DELETE C:\PKTTIME\TIME.TXT" (26 bytes)
+[07:01:52][FILE ] DELETE: delete_tree("C:\PKTTIME\TIME.TXT") failed, error 3
+[07:01:52][MAIN ] [0] CMD: "DELETE C:\PKTTIME\CHECK.TXT" (27 bytes)
+[07:01:52][FILE ] DELETE: delete_tree("C:\PKTTIME\CHECK.TXT") failed, error 3
+[07:01:52][MAIN ] [0] CMD: "DELETE C:\PKTTIME\DEMO1.PKR" (27 bytes)
+[07:01:52][FILE ] DELETE: delete_tree("C:\PKTTIME\DEMO1.PKR") failed, error 3
+[07:01:52][MAIN ] [0] CMD: "UPLOAD C:\PKTTIME\PKTTIME.EXE" (29 bytes)
+[07:01:52][PROTO] frame_recv: 40960 bytes
+[07:01:52][FILE ] UPLOAD: CreateFileA("C:\PKTTIME\PKTTIME.EXE") = OK
+[07:01:52][FILE ] UPLOAD: Complete, 40960 bytes to "C:\PKTTIME\PKTTIME.EXE"
+[07:01:52][MAIN ] [0] CMD: "UPLOAD C:\PKTTIME\D0" (20 bytes)
+[07:01:53][PROTO] frame_recv: 1048576 bytes
+[07:01:53][FILE ] UPLOAD: CreateFileA("C:\PKTTIME\D0") = OK
+[07:01:53][FILE ] UPLOAD: Complete, 1048576 bytes to "C:\PKTTIME\D0"
+[07:01:53][MAIN ] [0] CMD: "UPLOAD C:\PKTTIME\D1" (20 bytes)
+[07:01:54][PROTO] frame_recv: 1048576 bytes
+[07:01:54][FILE ] UPLOAD: CreateFileA("C:\PKTTIME\D1") = OK
+[07:01:54][FILE ] UPLOAD: Complete, 1048576 bytes to "C:\PKTTIME\D1"
+[07:01:54][MAIN ] [0] CMD: "UPLOAD C:\PKTTIME\D2" (20 bytes)
+[07:01:55][PROTO] frame_recv: 1048576 bytes
+[07:01:55][FILE ] UPLOAD: CreateFileA("C:\PKTTIME\D2") = OK
+[07:01:55][FILE ] UPLOAD: Complete, 1048576 bytes to "C:\PKTTIME\D2"
+[07:01:55][MAIN ] [0] CMD: "UPLOAD C:\PKTTIME\D3" (20 bytes)
+[07:01:56][PROTO] frame_recv: 1048576 bytes
+[07:01:56][FILE ] UPLOAD: CreateFileA("C:\PKTTIME\D3") = OK
+[07:01:56][FILE ] UPLOAD: Complete, 1048576 bytes to "C:\PKTTIME\D3"
+[07:01:56][MAIN ] [0] CMD: "UPLOAD C:\PKTTIME\D4" (20 bytes)
+[07:01:57][PROTO] frame_recv: 1048576 bytes
+[07:01:57][FILE ] UPLOAD: CreateFileA("C:\PKTTIME\D4") = OK
+[07:01:57][FILE ] UPLOAD: Complete, 1048576 bytes to "C:\PKTTIME\D4"
+[07:01:57][MAIN ] [0] CMD: "UPLOAD C:\PKTTIME\D5" (20 bytes)
+[07:01:59][PROTO] frame_recv: 1048576 bytes
+[07:01:59][FILE ] UPLOAD: CreateFileA("C:\PKTTIME\D5") = OK
+[07:01:59][FILE ] UPLOAD: Complete, 1048576 bytes to "C:\PKTTIME\D5"
+[07:01:59][MAIN ] [0] CMD: "UPLOAD C:\PKTTIME\D6" (20 bytes)
+[07:02:00][PROTO] frame_recv: 1048576 bytes
+[07:02:00][FILE ] UPLOAD: CreateFileA("C:\PKTTIME\D6") = OK
+[07:02:00][FILE ] UPLOAD: Complete, 1048576 bytes to "C:\PKTTIME\D6"
+[07:02:00][MAIN ] [0] CMD: "UPLOAD C:\PKTTIME\D7" (20 bytes)
+[07:02:00][PROTO] frame_recv: 794616 bytes
+[07:02:00][FILE ] UPLOAD: CreateFileA("C:\PKTTIME\D7") = OK
+[07:02:01][FILE ] UPLOAD: Complete, 794616 bytes to "C:\PKTTIME\D7"
+[07:02:01][MAIN ] [0] CMD: "UPLOAD C:\PKTTIME\RUN.BAT" (25 bytes)
+[07:02:01][FILE ] UPLOAD: CreateFileA("C:\PKTTIME\RUN.BAT") = OK
+[07:02:01][FILE ] UPLOAD: Complete, 185 bytes to "C:\PKTTIME\RUN.BAT"
+[07:02:01][MAIN ] [0] CMD: "DIRLIST C:\PKTTIME" (18 bytes)
+[07:02:01][FILE ] DIRLIST: FindFirstFileA("C:\PKTTIME\*")
+[07:02:01][FILE ] DIRLIST: entry: PKTTIME.EXE (40960 bytes)
+[07:02:01][FILE ] DIRLIST: entry: D0 (1048576 bytes)
+[07:02:01][FILE ] DIRLIST: entry: D1 (1048576 bytes)
+[07:02:01][FILE ] DIRLIST: entry: D2 (1048576 bytes)
+[07:02:01][FILE ] DIRLIST: entry: D3 (1048576 bytes)
+[07:02:01][FILE ] DIRLIST: entry: D4 (1048576 bytes)
+[07:02:01][FILE ] DIRLIST: entry: D5 (1048576 bytes)
+[07:02:01][FILE ] DIRLIST: entry: D6 (1048576 bytes)
+[07:02:01][FILE ] DIRLIST: entry: D7 (794616 bytes)
+[07:02:01][FILE ] DIRLIST: entry: RUN.BAT (185 bytes)
+[07:02:01][PROTO] frame_send: 1099 bytes
+[07:02:01][MAIN ] [0] CMD: "LAUNCH C:\PKTTIME\RUN.BAT 660d4ebc" (34 bytes)
+[07:02:01][EXEC ] LAUNCH: cmdline="command.com /c C:\PKTTIME\RUN.BAT 660d4ebc"
+[07:02:01][EXEC ] LAUNCH OK, PID=4294836099
+[07:02:01][MAIN ] Client 0 (192.168.1.132:48080) disconnected
+[07:02:34][MAIN ] Connection from 192.168.1.132:38282
+[07:02:34][MAIN ] Assigned slot 0 (2/10 active)
+[07:02:34][PROTO] AUTH: success
+[07:02:34][MAIN ] Client 0 (192.168.1.132:38282) authenticated
+[07:02:34][MAIN ] Client 0 (192.168.1.132:38282) disconnected
+[07:02:34][MAIN ] Connection from 192.168.1.132:38284
+[07:02:34][MAIN ] Assigned slot 0 (2/10 active)
+[07:02:34][PROTO] AUTH: success
+[07:02:34][MAIN ] Client 0 (192.168.1.132:38284) authenticated
+[07:02:34][MAIN ] [0] CMD: "PING" (4 bytes)
+[07:02:34][MAIN ] Client 0 (192.168.1.132:38284) disconnected
+[07:03:23][MAIN ] Connection from 192.168.1.132:45980
+[07:03:23][MAIN ] Assigned slot 0 (2/10 active)
+[07:03:23][PROTO] AUTH: success
+[07:03:23][MAIN ] Client 0 (192.168.1.132:45980) authenticated
+[07:03:23][MAIN ] Client 0 (192.168.1.132:45980) disconnected
+[07:04:04][MAIN ] Connection from 192.168.1.132:42464
+[07:04:04][MAIN ] Assigned slot 0 (2/10 active)
+[07:04:04][PROTO] AUTH: success
+[07:04:04][MAIN ] Client 0 (192.168.1.132:42464) authenticated
+[07:04:04][MAIN ] [0] CMD: "PING" (4 bytes)
+[07:04:04][MAIN ] Client 0 (192.168.1.132:42464) disconnected
+[07:04:12][MAIN ] Connection from 192.168.1.132:49990
+[07:04:12][MAIN ] Assigned slot 0 (2/10 active)
+[07:04:12][PROTO] AUTH: success
+[07:04:12][MAIN ] Client 0 (192.168.1.132:49990) authenticated
+[07:04:12][MAIN ] Client 0 (192.168.1.132:49990) disconnected
+[07:04:31][MAIN ] Connection from 192.168.1.132:57922
+[07:04:31][MAIN ] Assigned slot 0 (2/10 active)
+[07:04:31][PROTO] AUTH: success
+[07:04:31][MAIN ] Client 0 (192.168.1.132:57922) authenticated
+[07:04:31][MAIN ] [0] CMD: "DOWNLOAD C:\PKTTIME\DONE.TXT" (28 bytes)
+[07:04:31][FILE ] DOWNLOAD: CreateFileA("C:\PKTTIME\DONE.TXT") = OK
+[07:04:31][FILE ] DOWNLOAD: GetFileSize = 15 bytes
+[07:04:31][MAIN ] [0] CMD: "DOWNLOAD C:\PKTTIME\TIME.TXT" (28 bytes)
+[07:04:31][FILE ] DOWNLOAD: CreateFileA("C:\PKTTIME\TIME.TXT") = OK
+[07:04:31][FILE ] DOWNLOAD: GetFileSize = 4850 bytes
+[07:04:31][PROTO] frame_send: 4851 bytes
+[07:04:31][MAIN ] [0] CMD: "DOWNLOAD C:\PKTTIME\CHECK.TXT" (29 bytes)
+[07:04:31][FILE ] DOWNLOAD: CreateFileA("C:\PKTTIME\CHECK.TXT") = OK
+[07:04:31][FILE ] DOWNLOAD: GetFileSize = 4854 bytes
+[07:04:31][PROTO] frame_send: 4855 bytes
+[07:04:31][MAIN ] [0] CMD: "WINLIST" (7 bytes)
+[07:04:31][INPUT] WINLIST: found 2 visible windows
+[07:04:31][MAIN ] [0] CMD: "DELETE C:\PKTTIME\PKTTIME.EXE" (29 bytes)
+[07:04:31][FILE ] DELETE: DeleteFileA("C:\PKTTIME\PKTTIME.EXE") = OK
+[07:04:31][MAIN ] [0] CMD: "DELETE C:\PKTTIME\D0" (20 bytes)
+[07:04:31][FILE ] DELETE: DeleteFileA("C:\PKTTIME\D0") = OK
+[07:04:31][MAIN ] [0] CMD: "DELETE C:\PKTTIME\D1" (20 bytes)
+[07:04:31][FILE ] DELETE: DeleteFileA("C:\PKTTIME\D1") = OK
+[07:04:31][MAIN ] [0] CMD: "DELETE C:\PKTTIME\D2" (20 bytes)
+[07:04:31][FILE ] DELETE: DeleteFileA("C:\PKTTIME\D2") = OK
+[07:04:31][MAIN ] [0] CMD: "DELETE C:\PKTTIME\D3" (20 bytes)
+[07:04:31][FILE ] DELETE: DeleteFileA("C:\PKTTIME\D3") = OK
+[07:04:31][MAIN ] [0] CMD: "DELETE C:\PKTTIME\D4" (20 bytes)
+[07:04:31][FILE ] DELETE: DeleteFileA("C:\PKTTIME\D4") = OK
+[07:04:31][MAIN ] [0] CMD: "DELETE C:\PKTTIME\D5" (20 bytes)
+[07:04:31][FILE ] DELETE: DeleteFileA("C:\PKTTIME\D5") = OK
+[07:04:31][MAIN ] [0] CMD: "DELETE C:\PKTTIME\D6" (20 bytes)
+[07:04:31][FILE ] DELETE: DeleteFileA("C:\PKTTIME\D6") = OK
+[07:04:31][MAIN ] [0] CMD: "DELETE C:\PKTTIME\D7" (20 bytes)
+[07:04:31][FILE ] DELETE: DeleteFileA("C:\PKTTIME\D7") = OK
+[07:04:31][MAIN ] [0] CMD: "DELETE C:\PKTTIME\RUN.BAT" (25 bytes)
+[07:04:31][FILE ] DELETE: DeleteFileA("C:\PKTTIME\RUN.BAT") = OK
+[07:04:31][MAIN ] [0] CMD: "DELETE C:\PKTTIME\DONE.TXT" (26 bytes)
+[07:04:31][FILE ] DELETE: DeleteFileA("C:\PKTTIME\DONE.TXT") = OK
+[07:04:31][MAIN ] [0] CMD: "DELETE C:\PKTTIME\TIME.TXT" (26 bytes)
+[07:04:31][FILE ] DELETE: DeleteFileA("C:\PKTTIME\TIME.TXT") = OK
+[07:04:31][MAIN ] [0] CMD: "DELETE C:\PKTTIME\CHECK.TXT" (27 bytes)
+[07:04:31][FILE ] DELETE: DeleteFileA("C:\PKTTIME\CHECK.TXT") = OK
+[07:04:31][MAIN ] [0] CMD: "DELETE C:\PKTTIME\DEMO1.PKR" (27 bytes)
+[07:04:31][FILE ] DELETE: DeleteFileA("C:\PKTTIME\DEMO1.PKR") = OK
+[07:04:31][MAIN ] [0] CMD: "DIRLIST C:\PKTTIME" (18 bytes)
+[07:04:31][FILE ] DIRLIST: FindFirstFileA("C:\PKTTIME\*")
+[07:04:31][MAIN ] Client 0 (192.168.1.132:57922) disconnected
+[07:05:01][MAIN ] Connection from 192.168.1.132:43438
+[07:05:01][MAIN ] Assigned slot 0 (2/10 active)
+[07:05:01][PROTO] AUTH: success
+[07:05:01][MAIN ] Client 0 (192.168.1.132:43438) authenticated
+[07:05:01][MAIN ] Client 0 (192.168.1.132:43438) disconnected
+[07:05:34][MAIN ] Connection from 192.168.1.132:32934
+[07:05:34][MAIN ] Assigned slot 0 (2/10 active)
+[07:05:34][PROTO] AUTH: success
+[07:05:34][MAIN ] Client 0 (192.168.1.132:32934) authenticated
+[07:05:34][MAIN ] [0] CMD: "PING" (4 bytes)
+[07:05:34][MAIN ] Client 0 (192.168.1.132:32934) disconnected
+[07:05:50][MAIN ] Connection from 192.168.1.132:43950
+[07:05:50][MAIN ] Assigned slot 0 (2/10 active)
+[07:05:50][PROTO] AUTH: success
+[07:05:50][MAIN ] Client 0 (192.168.1.132:43950) authenticated
+[07:05:50][MAIN ] Client 0 (192.168.1.132:43950) disconnected
+[07:06:14][GAMEINDEX] scan complete (changed): 37 game(s), hash=ed685375, 16884ms
+[07:06:39][MAIN ] Connection from 192.168.1.132:34576
+[07:06:39][MAIN ] Assigned slot 0 (2/10 active)
+[07:06:39][PROTO] AUTH: success
+[07:06:39][MAIN ] Client 0 (192.168.1.132:34576) authenticated
+[07:06:39][MAIN ] Client 0 (192.168.1.132:34576) disconnected
+[07:07:04][MAIN ] Connection from 192.168.1.132:53608
+[07:07:04][MAIN ] Assigned slot 0 (2/10 active)
+[07:07:04][PROTO] AUTH: success
+[07:07:04][MAIN ] Client 0 (192.168.1.132:53608) authenticated
+[07:07:04][MAIN ] [0] CMD: "PING" (4 bytes)
+[07:07:04][MAIN ] Client 0 (192.168.1.132:53608) disconnected
