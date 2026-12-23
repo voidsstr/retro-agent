@@ -1,0 +1,7 @@
+*.exe
+# the kernel ring dumps are kept xz-compressed (ring_cfg5.txt.xz, made by run_cswarm.sh after each round)
+ring_cfg5.txt
+# scratch of build.sh, wine_test.sh, test_cswarm_recorder.py and a dry run when TMPDIR / DRY_OUT is not set
+.tmp/
+# Python byte code from running the selftests by hand
+__pycache__/

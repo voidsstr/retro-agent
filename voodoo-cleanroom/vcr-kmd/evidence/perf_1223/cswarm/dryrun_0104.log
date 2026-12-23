@@ -1,0 +1,166 @@
+start 10:20:55 - DRY RUN: nothing below talks to the box: 35 plan steps, 28 cells
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py [--glide 877684c2 --icd c8a1f86d] > voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/box_state_before.txt
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/local_glides.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/local_glides_before.txt (no glide3x.dll beside a game)
+DRY: planning for box state 0104; scratch /tmp/claude-1000/s/853737761776/scratchpad/cswarm/dry0104
+box state 0104: system32 glide3x 877684c2 (every cell runs over it; never written here), ICD c8a1f86d (put back at the end)
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105/gatebox.py hold --by "cswarm/run_cswarm.sh pid <pid>" 300 "CS slowness measurement (perf_1223/cswarm/run_cswarm.sh)" (refreshed to 300 min before every step; exit 3 = another job's hold is live: not run) + traps: EXIT puts the box back unless the end path did (games_gone.py; restore_icd.py --icd opengl32_retail_v0.1.104.dll --want c8a1f86d --local; cswbox.py unstage; box_state.py --glide 877684c2 --icd c8a1f86d; local_glides.py) and releases the hold by name; INT/TERM/HUP/USR1/ USR2/ALRM stop the running step with SIGINT first (any other signal bash ends on: the EXIT trap does, then bash ends with it)
+== stage 10:20:55
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py stage --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --cpuloop voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cpuloop_4041bdfa.exe --memtrim voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/memtrim_105d6cc0.exe (MKDIR C:\RETRO_AGENT\cr if absent, UPLOAD both, DOWNLOAD each back: md5 must match)
+== system ICD A (a73eb2b5) 10:20:55
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106/games_gone.py --host 192.168.1.124; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.105_a73eb2b5.dll --want a73eb2b5
+== boot 10:20:55: the step's ONE clean cfg 5 boot (v56k_aa_round safe-reboot, no cell)
+DRY round_boot plan (THE safe-reboot, arm A): ok - 0 bench run(s) = 0, nothing left the process
+== [1/28] cs01_warm 10:20:55: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs01_warm --when before
+DRY round_cs01_warm plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs01_warm --when after
+== [2/28] cs02 10:20:55: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs02 --when before
+DRY round_cs02 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs02 --when after
+== [3/28] cs03 10:20:55: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs03 --when before
+DRY round_cs03 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs03 --when after
+== [4/28] cs04 10:20:55: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs04 --when before
+DRY round_cs04 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs04 --when after
+== [5/28] cs05 10:20:55: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs05 --when before
+DRY round_cs05 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs05 --when after
+== [6/28] cs06 10:20:55: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs06 --when before
+DRY round_cs06 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs06 --when after
+== [7/28] cs07 10:20:55: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs07 --when before
+DRY round_cs07 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs07 --when after
+== [8/28] cs08 10:20:55: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs08 --when before
+DRY round_cs08 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs08 --when after
+== [9/28] cs09 10:20:55: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs09 --when before
+DRY round_cs09 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs09 --when after
+== [10/28] cs10 10:20:55: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs10 --when before
+DRY round_cs10 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs10 --when after
+== system ICD B (8b5f1da7) 10:20:55
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106/games_gone.py --host 192.168.1.124; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.106_8b5f1da7.dll --want 8b5f1da7
+== [11/28] cs11 10:20:55: arm B (8b5f1da7), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs11 --when before
+DRY round_cs11 plan (--no-reboot, arm B): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs11 --when after
+== [12/28] cs12 10:20:56: arm B (8b5f1da7), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs12 --when before
+DRY round_cs12 plan (--no-reboot, arm B): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs12 --when after
+== [13/28] cs13 10:20:56: arm B (8b5f1da7), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs13 --when before
+DRY round_cs13 plan (--no-reboot, arm B): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs13 --when after
+== [14/28] cs14 10:20:56: arm B (8b5f1da7), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs14 --when before
+DRY round_cs14 plan (--no-reboot, arm B): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs14 --when after
+== system ICD A (a73eb2b5) 10:20:56
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106/games_gone.py --host 192.168.1.124; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.105_a73eb2b5.dll --want a73eb2b5
+== [15/28] cs15 10:20:56: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs15 --when before
+DRY round_cs15 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs15 --when after
+== [16/28] cs16 10:20:56: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs16 --when before
+DRY round_cs16 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs16 --when after
+== [17/28] cs17 10:20:56: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs17 --when before
+DRY round_cs17 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs17 --when after
+== [18/28] cs18 10:20:56: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs18 --when before
+DRY round_cs18 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs18 --when after
+== [19/28] cs19 10:20:56: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs19 --when before
+DRY round_cs19 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs19 --when after
+== [20/28] cs20 10:20:56: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs20 --when before
+DRY round_cs20 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs20 --when after
+== trim 10:20:56
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py trim --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads (PROCLIST + WINLIST: refused if a game runs; a mem read, a counter read, memtrim.exe trim, a counter read, a mem read)
+== [21/28] cs21 10:20:56: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs21 --when before
+DRY round_cs21 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs21 --when after
+== [22/28] cs22 10:20:56: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs22 --when before
+DRY round_cs22 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs22 --when after
+== [23/28] cs23 10:20:56: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs23 --when before
+DRY round_cs23 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs23 --when after
+== [24/28] tse1_warm 10:20:56: arm A (a73eb2b5), cells_tse.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step tse1_warm --when before
+DRY round_tse1_warm plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step tse1_warm --when after
+== [25/28] cs24 10:20:56: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs24 --when before
+DRY round_cs24 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs24 --when after
+== [26/28] cs25 10:20:56: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs25 --when before
+DRY round_cs25 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs25 --when after
+== [27/28] cs26 10:20:57: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs26 --when before
+DRY round_cs26 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs26 --when after
+== [28/28] cs27 10:20:57: arm A (a73eb2b5), cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs27 --when before
+DRY round_cs27 plan (--no-reboot, arm A): ok - 1 bench run(s) = 1, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py around --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --step cs27 --when after
+== calib 10:20:57
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py calib --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads --label end (a counter read between every two reads: k0 k1, mem, k2, wmiprvse killed as the bench's quiesce does, k3, mem (starts WMI), k4, mem, k5, procs, k6, the CPU loop, k7, files, k8)
+DRY (not run): put_back - gatebox.py hold (60 min); python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106/games_gone.py --host 192.168.1.124 (wait, WM_CLOSE, never forced); python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.104.dll --want c8a1f86d --local (up to 3 tries); python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswbox.py unstage --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/reads; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py --glide 877684c2 --icd c8a1f86d > voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/box_state_after.txt; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/local_glides.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/local_glides_after.txt; then CLEANED=1
+DRY: no evidence of an earlier run in the folder
+  SELFTEST ok: parsers (cpuloop v2 loop and counter lines), the allowlist, read-set order and rows, the size bound on fetched files, the mem fallbacks, calib order, trim refusals and order, stage/unstage (also cut off by a cancel)
+DRY cswbox.py --selftest: ok, nothing left the process
+  SELFTEST ok: plan check, the observations header (0100 and 0104), blocks with uptime, wmic and counter deltas, set and calib costs, working sets, CPU per process with started/ended ones, config changes, correlations, qpf, trim/TSE/swap lines with their trends, partial and empty sets, the CSV
+DRY cswsum.py --selftest: ok, nothing left the process
+  SELFTEST ok: classifier (SSE2, MMX, AVX, newer than K7), disassembly walk, XP export tables
+DRY exechk.py --selftest: ok, nothing left the process
+  SELFTEST ok (11 checks)
+DRY games_gone.py --selftest (icd0106's, reused by path): ok, nothing left the process
+  plan: OK - 28 cells (27 Counter-Strike, 1 TSE)
+DRY cswsum.py --check-plan (plan.txt = the brief, and the cells files agree): ok, nothing left the process
+  cswarm summary - /tmp/claude-1000/s/853737761776/scratchpad/cswarm/dry0104
+  0 of 28 cells have a bench row; 0 memory reads, 0 CPU-loop reads, 0 counter reads, 0 process lists, 0 file-read sets
+DRY cswsum.py on the dry run's own (empty) results - it must run on partial results: ok, nothing left the process
+  voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cpuloop_4041bdfa.exe: PE32 i386 console, subsystem 4.0; 63 imports from kernel32.dll, msvcrt.dll checked against XP SP3; 10161 instructions, SSE2 0, MMX/3DNow! 0, AVX 0, newer than K7 0, SSE1 0 and TZCNT 5 (allowed); PASS
+DRY exechk.py cpuloop_4041bdfa.exe: ok
+  voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/memtrim_105d6cc0.exe: PE32 i386 console, subsystem 4.0; 62 imports from kernel32.dll, msvcrt.dll checked against XP SP3; 9633 instructions, SSE2 0, MMX/3DNow! 0, AVX 0, newer than K7 0, SSE1 0 and TZCNT 5 (allowed); PASS
+DRY exechk.py memtrim_105d6cc0.exe: ok
+  ok   full (4.0 s)
+  ok   sigint (2.2 s)
+  ok   stage_fail (0.5 s)
+  ok   hold_refused (0.2 s)
+  ok   round_fail (1.2 s)
+  ok   agent_dead (1.4 s)
+  ok   putback_game (6.0 s)
+  ok   state_0104 (4.0 s)
+  ok   neither (0.2 s)
+  RECORDER TEST OK
+DRY test_cswarm_recorder.py (run_cswarm.sh itself, box tools recorded): ok
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswsum.py voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm --csv voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswsum.csv > voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cswsum.txt
+DRY (not run): the EXIT trap - python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105/gatebox.py release --by "cswarm/run_cswarm.sh pid <pid>"
+done 10:21:17
+DRY RUN OK - every step planned, every local tool tested, nothing talked to the box

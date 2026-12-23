@@ -1,0 +1,81 @@
+== exes: cpuloop_4041bdfa.exe 4041bdfa5351480137cea1c9773f4b00, memtrim_105d6cc0.exe 105d6cc01d56b956fe2efd440e62a1ae; container cswarm-7
+== wine: wine-8.0 (Debian 8.0~repack-4)
+== cswarm_cpuloop.exe
+ctr v2 at=start qpf=10000000 qpc=5236918408472 tick_ms=523691840 sppi=1 ncpu=24 cpu_idle=106626041600000 cpu_kern=110192966600000 cpu_user=14102293100000 cpu_dpc=0 cpu_intr=0 intr_count=0 gst_idle=106626041600000 gst_kern=110192966600000 gst_user=14102293100000 spi=1 spi_len=312 avail_pages=9485182 commit_pages=8646526 commit_limit=18135878 faults=0 cow_faults=0 trans_faults=0 cache_trans=0 dz_faults=0 pages_in=0 page_reads=0 cache_reads=0 cache_ios=0 dirty_pages_out=0 dirty_writes=0 mapped_pages_out=0 mapped_writes=0 ppool_pages=0 nppool_pages=0 ppool_allocs=0 ppool_frees=0 nppool_allocs=0 nppool_frees=0 free_ptes=0 syscache_res=0 ppool_res=0 drv_res=0 code_res=0 cc_copy_wait=0 cc_copy_wait_miss=0 cc_readahead_ios=0 cc_lazy_ios=0 cc_lazy_pages=0 io_rd_ops=0 io_wr_ops=0 io_rd_kb=0 io_wr_kb=0 ctx_switches=0 syscalls=0 gms_avail_kb=37940728 gms_load=40
+cpuloop v2 iters=100000000 qpf=10000000 gst=1 sppi=1 crit=1 pclass_was=20 n_wall_us=157807 n_tsc=581723611 n_cpu_us=150000 n_idle_us=2840000 n_kern_us=2950000 n_user_us=790000 n_dpc_us=0 n_intr_us=0 n_intr_n=0 n_mhz=3686.30 c_wall_us=148610 c_tsc=547831946 c_cpu_us=150000 c_idle_us=2670000 c_kern_us=2690000 c_user_us=840000 c_dpc_us=0 c_intr_us=0 c_intr_n=0 c_mhz=3686.38 chk=f41a5939/1275042 same=1
+ctr v2 at=end qpf=10000000 qpc=5236921478180 tick_ms=523692147 sppi=1 ncpu=24 cpu_idle=106626096900000 cpu_kern=110193023200000 cpu_user=14102309400000 cpu_dpc=0 cpu_intr=0 intr_count=0 gst_idle=106626096900000 gst_kern=110193023200000 gst_user=14102309400000 spi=1 spi_len=312 avail_pages=9476430 commit_pages=8655278 commit_limit=18135878 faults=0 cow_faults=0 trans_faults=0 cache_trans=0 dz_faults=0 pages_in=0 page_reads=0 cache_reads=0 cache_ios=0 dirty_pages_out=0 dirty_writes=0 mapped_pages_out=0 mapped_writes=0 ppool_pages=0 nppool_pages=0 ppool_allocs=0 ppool_frees=0 nppool_allocs=0 nppool_frees=0 free_ptes=0 syscache_res=0 ppool_res=0 drv_res=0 code_res=0 cc_copy_wait=0 cc_copy_wait_miss=0 cc_readahead_ios=0 cc_lazy_ios=0 cc_lazy_pages=0 io_rd_ops=0 io_wr_ops=0 io_rd_kb=0 io_wr_kb=0 ctx_switches=0 syscalls=0 gms_avail_kb=37940728 gms_load=40
+rc=0
+== cswarm_cpuloop.exe
+ctr v2 at=start qpf=10000000 qpc=5236921588861 tick_ms=523692158 sppi=1 ncpu=24 cpu_idle=106626098900000 cpu_kern=110193025200000 cpu_user=14102310000000 cpu_dpc=0 cpu_intr=0 intr_count=0 gst_idle=106626098900000 gst_kern=110193025200000 gst_user=14102310000000 spi=1 spi_len=312 avail_pages=9474410 commit_pages=8657298 commit_limit=18135878 faults=0 cow_faults=0 trans_faults=0 cache_trans=0 dz_faults=0 pages_in=0 page_reads=0 cache_reads=0 cache_ios=0 dirty_pages_out=0 dirty_writes=0 mapped_pages_out=0 mapped_writes=0 ppool_pages=0 nppool_pages=0 ppool_allocs=0 ppool_frees=0 nppool_allocs=0 nppool_frees=0 free_ptes=0 syscache_res=0 ppool_res=0 drv_res=0 code_res=0 cc_copy_wait=0 cc_copy_wait_miss=0 cc_readahead_ios=0 cc_lazy_ios=0 cc_lazy_pages=0 io_rd_ops=0 io_wr_ops=0 io_rd_kb=0 io_wr_kb=0 ctx_switches=0 syscalls=0 gms_avail_kb=37897640 gms_load=40
+cpuloop v2 iters=100000000 qpf=10000000 gst=1 sppi=1 crit=1 pclass_was=20 n_wall_us=153981 n_tsc=567617033 n_cpu_us=150000 n_idle_us=2660000 n_kern_us=2840000 n_user_us=870000 n_dpc_us=0 n_intr_us=0 n_intr_n=0 n_mhz=3686.28 c_wall_us=148456 c_tsc=547265216 c_cpu_us=150000 c_idle_us=2540000 c_kern_us=2670000 c_user_us=830000 c_dpc_us=0 c_intr_us=0 c_intr_n=0 c_mhz=3686.39 chk=f41a5939/1275042 same=1
+ctr v2 at=end qpf=10000000 qpc=5236924619966 tick_ms=523692461 sppi=1 ncpu=24 cpu_idle=106626151100000 cpu_kern=110193080500000 cpu_user=14102327000000 cpu_dpc=0 cpu_intr=0 intr_count=0 gst_idle=106626151100000 gst_kern=110193080500000 gst_user=14102327000000 spi=1 spi_len=312 avail_pages=9465470 commit_pages=8666238 commit_limit=18135878 faults=0 cow_faults=0 trans_faults=0 cache_trans=0 dz_faults=0 pages_in=0 page_reads=0 cache_reads=0 cache_ios=0 dirty_pages_out=0 dirty_writes=0 mapped_pages_out=0 mapped_writes=0 ppool_pages=0 nppool_pages=0 ppool_allocs=0 ppool_frees=0 nppool_allocs=0 nppool_frees=0 free_ptes=0 syscache_res=0 ppool_res=0 drv_res=0 code_res=0 cc_copy_wait=0 cc_copy_wait_miss=0 cc_readahead_ios=0 cc_lazy_ios=0 cc_lazy_pages=0 io_rd_ops=0 io_wr_ops=0 io_rd_kb=0 io_wr_kb=0 ctx_switches=0 syscalls=0 gms_avail_kb=37897640 gms_load=40
+rc=0
+== cswarm_cpuloop.exe 1000000
+ctr v2 at=start qpf=10000000 qpc=5236924731058 tick_ms=523692473 sppi=1 ncpu=24 cpu_idle=106626153200000 cpu_kern=110193082800000 cpu_user=14102327400000 cpu_dpc=0 cpu_intr=0 intr_count=0 gst_idle=106626153200000 gst_kern=110193082800000 gst_user=14102327400000 spi=1 spi_len=312 avail_pages=9465369 commit_pages=8666339 commit_limit=18135878 faults=0 cow_faults=0 trans_faults=0 cache_trans=0 dz_faults=0 pages_in=0 page_reads=0 cache_reads=0 cache_ios=0 dirty_pages_out=0 dirty_writes=0 mapped_pages_out=0 mapped_writes=0 ppool_pages=0 nppool_pages=0 ppool_allocs=0 ppool_frees=0 nppool_allocs=0 nppool_frees=0 free_ptes=0 syscache_res=0 ppool_res=0 drv_res=0 code_res=0 cc_copy_wait=0 cc_copy_wait_miss=0 cc_readahead_ios=0 cc_lazy_ios=0 cc_lazy_pages=0 io_rd_ops=0 io_wr_ops=0 io_rd_kb=0 io_wr_kb=0 ctx_switches=0 syscalls=0 gms_avail_kb=37861476 gms_load=40
+cpuloop v2 iters=1000000 qpf=10000000 gst=1 sppi=1 crit=1 pclass_was=20 n_wall_us=1972 n_tsc=7270002 n_cpu_us=0 n_idle_us=10000 n_kern_us=10000 n_user_us=50000 n_dpc_us=0 n_intr_us=0 n_intr_n=0 n_mhz=3686.05 c_wall_us=1968 c_tsc=7252878 c_cpu_us=0 c_idle_us=30000 c_kern_us=30000 c_user_us=20000 c_dpc_us=0 c_intr_us=0 c_intr_n=0 c_mhz=3686.15 chk=6afbf479/122220 same=1
+ctr v2 at=end qpf=10000000 qpc=5236924775065 tick_ms=523692477 sppi=1 ncpu=24 cpu_idle=106626153600000 cpu_kern=110193083200000 cpu_user=14102328100000 cpu_dpc=0 cpu_intr=0 intr_count=0 gst_idle=106626153600000 gst_kern=110193083200000 gst_user=14102328100000 spi=1 spi_len=312 avail_pages=9465369 commit_pages=8666339 commit_limit=18135878 faults=0 cow_faults=0 trans_faults=0 cache_trans=0 dz_faults=0 pages_in=0 page_reads=0 cache_reads=0 cache_ios=0 dirty_pages_out=0 dirty_writes=0 mapped_pages_out=0 mapped_writes=0 ppool_pages=0 nppool_pages=0 ppool_allocs=0 ppool_frees=0 nppool_allocs=0 nppool_frees=0 free_ptes=0 syscache_res=0 ppool_res=0 drv_res=0 code_res=0 cc_copy_wait=0 cc_copy_wait_miss=0 cc_readahead_ios=0 cc_lazy_ios=0 cc_lazy_pages=0 io_rd_ops=0 io_wr_ops=0 io_rd_kb=0 io_wr_kb=0 ctx_switches=0 syscalls=0 gms_avail_kb=37861476 gms_load=40
+rc=0
+== cswarm_cpuloop.exe 5
+cpuloop v2 usage: cpuloop.exe [iters 1000000..400000000] | cpuloop.exe ctr
+rc=2
+== cswarm_cpuloop.exe 999999999999
+cpuloop v2 usage: cpuloop.exe [iters 1000000..400000000] | cpuloop.exe ctr
+rc=2
+== cswarm_cpuloop.exe 12x
+cpuloop v2 usage: cpuloop.exe [iters 1000000..400000000] | cpuloop.exe ctr
+rc=2
+== cswarm_cpuloop.exe ctr
+ctr v2 at=only qpf=10000000 qpc=5236925207366 tick_ms=523692520 sppi=1 ncpu=24 cpu_idle=106626161300000 cpu_kern=110193091500000 cpu_user=14102329900000 cpu_dpc=0 cpu_intr=0 intr_count=0 gst_idle=106626161300000 gst_kern=110193091500000 gst_user=14102329900000 spi=1 spi_len=312 avail_pages=9465168 commit_pages=8666540 commit_limit=18135878 faults=0 cow_faults=0 trans_faults=0 cache_trans=0 dz_faults=0 pages_in=0 page_reads=0 cache_reads=0 cache_ios=0 dirty_pages_out=0 dirty_writes=0 mapped_pages_out=0 mapped_writes=0 ppool_pages=0 nppool_pages=0 ppool_allocs=0 ppool_frees=0 nppool_allocs=0 nppool_frees=0 free_ptes=0 syscache_res=0 ppool_res=0 drv_res=0 code_res=0 cc_copy_wait=0 cc_copy_wait_miss=0 cc_readahead_ios=0 cc_lazy_ios=0 cc_lazy_pages=0 io_rd_ops=0 io_wr_ops=0 io_rd_kb=0 io_wr_kb=0 ctx_switches=0 syscalls=0 gms_avail_kb=37860672 gms_load=40
+rc=0
+== cswarm_cpuloop.exe ctr x
+cpuloop v2 usage: cpuloop.exe [iters 1000000..400000000] | cpuloop.exe ctr
+rc=2
+== cswarm_memtrim.exe
+memtrim v1 usage: memtrim.exe trim|list
+rc=2
+== cswarm_memtrim.exe list
+  pid=48 name=services.exe ws_kb=18136 result=listed
+  pid=68 name=explorer.exe ws_kb=18048 result=listed
+  pid=100 name=winedevice.exe ws_kb=16628 result=listed
+  pid=164 name=svchost.exe ws_kb=10124 result=listed
+  pid=184 name=plugplay.exe ws_kb=17004 result=listed
+  pid=220 name=winedevice.exe ws_kb=24468 result=listed
+  pid=292 name=services.exe ws_kb=9776 result=listed
+  pid=304 name=winedevice.exe ws_kb=11356 result=listed
+  pid=400 name=cswarm_memtrim.exe result=skipped
+memtrim v1 mode=list refused=0 how=EmptyWorkingSet debugpriv=0 procs=9 trimmed=0 failed=0 unopened=0 skipped=1 listed=8 ws_before_kb=125540 ws_after_kb=0
+rc=0
+== cswarm_memtrim.exe trim
+  pid=48 name=services.exe ws_kb=18136->18136 result=trimmed
+  pid=68 name=explorer.exe ws_kb=18048->18048 result=trimmed
+  pid=100 name=winedevice.exe ws_kb=16628->16628 result=trimmed
+  pid=164 name=svchost.exe ws_kb=10124->10124 result=trimmed
+  pid=184 name=plugplay.exe ws_kb=17004->17004 result=trimmed
+  pid=220 name=winedevice.exe ws_kb=24468->24468 result=trimmed
+  pid=292 name=services.exe ws_kb=9776->9776 result=trimmed
+  pid=304 name=winedevice.exe ws_kb=11356->11356 result=trimmed
+  pid=408 name=cswarm_memtrim.exe result=skipped
+memtrim v1 mode=trim refused=0 how=EmptyWorkingSet debugpriv=1 procs=9 trimmed=8 failed=0 unopened=0 skipped=1 listed=0 ws_before_kb=125540 ws_after_kb=125540
+rc=0
+== (hl.exe started)
+== cswarm_memtrim.exe trim
+memtrim v1 mode=trim refused=1 why=game-running game=hl.exe pid=416
+rc=3
+== cswarm_memtrim.exe list
+memtrim v1 mode=list refused=1 why=game-running game=hl.exe pid=416
+rc=3
+== (hl.exe ended)
+== cswarm_memtrim.exe trim
+  pid=48 name=services.exe ws_kb=18136->18136 result=trimmed
+  pid=100 name=winedevice.exe ws_kb=16628->16628 result=trimmed
+  pid=164 name=svchost.exe ws_kb=10124->10124 result=trimmed
+  pid=184 name=plugplay.exe ws_kb=17004->17004 result=trimmed
+  pid=220 name=winedevice.exe ws_kb=24468->24468 result=trimmed
+  pid=292 name=services.exe ws_kb=12124->12124 result=trimmed
+  pid=304 name=winedevice.exe ws_kb=11356->11356 result=trimmed
+  pid=448 name=cswarm_memtrim.exe result=skipped
+memtrim v1 mode=trim refused=0 how=EmptyWorkingSet debugpriv=1 procs=8 trimmed=7 failed=0 unopened=0 skipped=1 listed=0 ws_before_kb=109840 ws_after_kb=109840
+rc=0
+docker rc=0
+== verdict (the checks above, run on this log)
+WINE TEST OK

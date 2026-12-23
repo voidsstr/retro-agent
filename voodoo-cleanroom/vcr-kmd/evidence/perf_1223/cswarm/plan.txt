@@ -1,0 +1,44 @@
+# cswarm plan - one step per line, in order. run_cswarm.sh runs it; cswsum.py --check-plan holds it to
+# the brief (install A, reboot, A x10, B x4, A x6, the trim, A x3, TSE once, A x4) and to the cells files.
+#   stage            put cpuloop.exe and memtrim.exe in C:\RETRO_AGENT\cr (md5 read back)
+#   icd <arm>        no game holding the ICD, then <arm> as the system ICD, read back
+#   boot             the clean cfg 5 boot: v56k_aa_round with the safe-reboot and no cell
+#   cell <name> <arm>  reads, ONE v56k_aa_round cell (--no-reboot) with V56K_CLEANROOM_ICD=<arm>, reads
+#   trim             memtrim.exe trim (refused if a game runs), a mem read on each side
+#   calib            what the reads cost
+# A = ICD 0.1.105 a73eb2b5, B = ICD 0.1.106 8b5f1da7 (both read-only, md5-checked)
+stage
+icd A
+boot
+cell cs01_warm A
+cell cs02 A
+cell cs03 A
+cell cs04 A
+cell cs05 A
+cell cs06 A
+cell cs07 A
+cell cs08 A
+cell cs09 A
+cell cs10 A
+icd B
+cell cs11 B
+cell cs12 B
+cell cs13 B
+cell cs14 B
+icd A
+cell cs15 A
+cell cs16 A
+cell cs17 A
+cell cs18 A
+cell cs19 A
+cell cs20 A
+trim
+cell cs21 A
+cell cs22 A
+cell cs23 A
+cell tse1_warm A
+cell cs24 A
+cell cs25 A
+cell cs26 A
+cell cs27 A
+calib
