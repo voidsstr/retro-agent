@@ -1,0 +1,25 @@
+trim 2026-12-23T15:51:13Z: memtrim.exe trim
+  pid=0 name=[System Process] result=skipped
+  pid=4 name=System result=skipped
+  pid=584 name=smss.exe ws_kb=112->32 result=trimmed
+  pid=648 name=csrss.exe result=skipped
+  pid=680 name=winlogon.exe ws_kb=492->104 result=trimmed
+  pid=724 name=services.exe ws_kb=836->72 result=trimmed
+  pid=740 name=lsass.exe ws_kb=1312->108 result=trimmed
+  pid=924 name=svchost.exe ws_kb=1196->72 result=trimmed
+  pid=1008 name=svchost.exe ws_kb=1356->88 result=trimmed
+  pid=1116 name=svchost.exe ws_kb=6736->220 result=trimmed
+  pid=1288 name=svchost.exe ws_kb=628->80 result=trimmed
+  pid=1408 name=svchost.exe ws_kb=1032->84 result=trimmed
+  pid=1580 name=spoolsv.exe ws_kb=128->72 result=trimmed
+  pid=1108 name=explorer.exe ws_kb=4796->152 result=trimmed
+  pid=1468 name=retro_agent.exe result=skipped
+  pid=1516 name=NvMixerTray.exe ws_kb=200->48 result=trimmed
+  pid=1616 name=agentwd.exe ws_kb=252->48 result=trimmed
+  pid=1632 name=wscntfy.exe ws_kb=200->48 result=trimmed
+  pid=1692 name=alg.exe ws_kb=224->64 result=trimmed
+  pid=1856 name=wmiprvse.exe ws_kb=6176->140 result=trimmed
+  pid=704 name=cmd.exe ws_kb=2420->84 result=trimmed
+  pid=1836 name=cswarm_memtrim.exe result=skipped
+memtrim v1 mode=trim refused=0 how=EmptyWorkingSet debugpriv=1 procs=22 trimmed=17 failed=0 unopened=0 skipped=5 listed=0 ws_before_kb=28096 ws_after_kb=1516
+

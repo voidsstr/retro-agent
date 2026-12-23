@@ -1,0 +1,22 @@
+{
+ "utc": "2026-12-23T15:26:26Z",
+ "cr_existed": true,
+ "mkdir_sent": false,
+ "cr_created": false,
+ "files": {
+  "C:\\RETRO_AGENT\\cr\\cswarm_cpuloop.exe": {
+   "local": "voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/cpuloop_4041bdfa.exe",
+   "md5": "4041bdfa5351480137cea1c9773f4b00",
+   "existed_before": false,
+   "md5_box": "4041bdfa5351480137cea1c9773f4b00",
+   "ok": true
+  },
+  "C:\\RETRO_AGENT\\cr\\cswarm_memtrim.exe": {
+   "local": "voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/memtrim_105d6cc0.exe",
+   "md5": "105d6cc01d56b956fe2efd440e62a1ae",
+   "existed_before": false,
+   "md5_box": "105d6cc01d56b956fe2efd440e62a1ae",
+   "ok": true
+  }
+ }
+}

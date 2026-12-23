@@ -5,3 +5,5 @@ ring_cfg5.txt
 .tmp/
 # Python byte code from running the selftests by hand
 __pycache__/
+# the queue's arming file is never committed
+READY

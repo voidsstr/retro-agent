@@ -1,0 +1,778 @@
+start 10:26:25: 35 plan steps, 28 cells
+box state 0100: system32 glide3x d2c099dc (every cell runs over it; never written here), ICD aa5b20e2 (put back at the end)
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+HOLD: 192.168.1.124 held by cswarm/run_cswarm.sh pid 2885996 until 2026-12-23 15:26:26
+== stage 10:26:26
+    stage C:\RETRO_AGENT\cr\cswarm_cpuloop.exe: 4041bdfa -> box 4041bdfa OK
+    stage C:\RETRO_AGENT\cr\cswarm_memtrim.exe: 105d6cc0 -> box 105d6cc0 OK
+  stage: both tools on the box, md5 read back (C:\RETRO_AGENT\cr was there)
+== system ICD A (a73eb2b5) 10:26:26
+no game that loads the ICD is running
+system ICD before: aa5b20e20f4d8e4e973c2073b158aa31
+system ICD now:    a73eb2b53d134e16d83e492016f6dbf2 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+== boot 10:26:28: the step's ONE clean cfg 5 boot (v56k_aa_round safe-reboot, no cell)
+[10:26:28] safe-reboot ...
+[10:28:44]   agent back; settling 150 s
+== [1/28] cs01_warm 10:31:15: arm A (a73eb2b5), cells_cs.json
+    sys   cs01_warm before: avail 136 MB, up 225 s
+    cpu   cs01_warm before: normal 399.7 ms (own 406 ms, dpc+intr 0+0 us), critical 399.4 ms, 2004.54 MHz TSC, qpf 3579545; counters read
+    mem   cs01_warm before: avail 130.7 MB, cache 36.3 MB, pool np 15.0 p 11.0 MB, page reads 7689 (1.31 s)
+    procs cs01_warm before: 24 processes; largest svchost.exe 16.4 MB, explorer.exe 12.0 MB, wuauclt.exe 6.4 MB (0.35 s)
+    files cs01_warm before: config.cfg bd8b83f3, 0 changed, registry read (0.2 s)
+    mem2  cs01_warm before: avail 129.1 MB, cache 36.6 MB, pool np 15.0 p 11.0 MB, page reads 7750 (0.12 s)
+    ctr   cs01_warm before: avail 131 MB, pages in 37629, page reads 7759, faults 127374, spi=1 (0.11 s)
+[10:32:26]   [1/1] cs01_warm      cs16            1024x768x32  50.6 fps
+    sys   cs01_warm after: avail 134 MB, up 296 s
+    cpu   cs01_warm after: normal 401.1 ms (own 406 ms, dpc+intr 0+0 us), critical 399.4 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs01_warm after: avail 131.3 MB, cache 36.9 MB, pool np 15.2 p 11.0 MB, page reads 11979 (0.54 s)
+    procs cs01_warm after: 22 processes; largest svchost.exe 16.4 MB, explorer.exe 12.4 MB, wmiprvse.exe 6.0 MB (0.18 s)
+    files cs01_warm after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.14 s)
+    mem2  cs01_warm after: avail 131.0 MB, cache 37.0 MB, pool np 15.2 p 11.0 MB, page reads 12001 (0.12 s)
+    ctr   cs01_warm after: avail 133 MB, pages in 62522, page reads 12001, faults 319118, spi=1 (0.03 s)
+== [2/28] cs02 10:32:33: arm A (a73eb2b5), cells_cs.json
+    sys   cs02 before: avail 134 MB, up 304 s
+    cpu   cs02 before: normal 399.8 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs02 before: avail 131.0 MB, cache 37.1 MB, pool np 15.2 p 11.0 MB, page reads 12002 (0.11 s)
+    procs cs02 before: 22 processes; largest svchost.exe 16.4 MB, explorer.exe 12.4 MB, wmiprvse.exe 6.0 MB (0.16 s)
+    files cs02 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs02 before: avail 131.0 MB, cache 37.1 MB, pool np 15.2 p 11.0 MB, page reads 12002 (0.11 s)
+    ctr   cs02 before: avail 133 MB, pages in 62523, page reads 12002, faults 330169, spi=1 (0.03 s)
+[10:33:34]   [1/1] cs02           cs16            1024x768x32  55.5 fps
+    sys   cs02 after: avail 146 MB, up 365 s
+    cpu   cs02 after: normal 400.9 ms (own 391 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs02 after: avail 143.1 MB, cache 33.0 MB, pool np 15.2 p 11.0 MB, page reads 15515 (0.46 s)
+    procs cs02 after: 22 processes; largest svchost.exe 12.3 MB, explorer.exe 8.0 MB, wmiprvse.exe 6.0 MB (0.18 s)
+    files cs02 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.14 s)
+    mem2  cs02 after: avail 142.9 MB, cache 33.1 MB, pool np 15.2 p 11.1 MB, page reads 15525 (0.12 s)
+    ctr   cs02 after: avail 145 MB, pages in 85492, page reads 15525, faults 523653, spi=1 (0.04 s)
+== [3/28] cs03 10:33:42: arm A (a73eb2b5), cells_cs.json
+    sys   cs03 before: avail 145 MB, up 372 s
+    cpu   cs03 before: normal 402.0 ms (own 406 ms, dpc+intr 0+0 us), critical 399.7 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs03 before: avail 143.2 MB, cache 33.1 MB, pool np 15.2 p 11.1 MB, page reads 15527 (0.12 s)
+    procs cs03 before: 22 processes; largest svchost.exe 12.3 MB, explorer.exe 8.0 MB, wmiprvse.exe 6.0 MB (0.16 s)
+    files cs03 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs03 before: avail 143.2 MB, cache 33.1 MB, pool np 15.2 p 11.1 MB, page reads 15527 (0.11 s)
+    ctr   cs03 before: avail 145 MB, pages in 85501, page reads 15527, faults 534921, spi=1 (0.03 s)
+[10:34:41]   [1/1] cs03           cs16            1024x768x32  62.1 fps
+    sys   cs03 after: avail 163 MB, up 432 s
+    cpu   cs03 after: normal 400.3 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs03 after: avail 160.8 MB, cache 27.1 MB, pool np 15.2 p 11.0 MB, page reads 18664 (0.56 s)
+    procs cs03 after: 22 processes; largest svchost.exe 7.2 MB, wmiprvse.exe 6.0 MB, explorer.exe 5.4 MB (0.18 s)
+    files cs03 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.1 s)
+    mem2  cs03 after: avail 160.5 MB, cache 27.2 MB, pool np 15.2 p 11.0 MB, page reads 18683 (0.12 s)
+    ctr   cs03 after: avail 162 MB, pages in 108544, page reads 18683, faults 728437, spi=1 (0.03 s)
+== [4/28] cs04 10:34:49: arm A (a73eb2b5), cells_cs.json
+    sys   cs04 before: avail 163 MB, up 440 s
+    cpu   cs04 before: normal 399.7 ms (own 406 ms, dpc+intr 0+0 us), critical 399.5 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs04 before: avail 160.7 MB, cache 27.2 MB, pool np 15.2 p 11.0 MB, page reads 18684 (0.12 s)
+    procs cs04 before: 22 processes; largest svchost.exe 7.2 MB, wmiprvse.exe 6.0 MB, explorer.exe 5.4 MB (0.16 s)
+    files cs04 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs04 before: avail 160.5 MB, cache 27.2 MB, pool np 15.2 p 11.0 MB, page reads 18684 (0.11 s)
+    ctr   cs04 before: avail 162 MB, pages in 108545, page reads 18684, faults 739763, spi=1 (0.03 s)
+[10:35:48]   [1/1] cs04           cs16            1024x768x32  60.3 fps
+    sys   cs04 after: avail 172 MB, up 499 s
+    cpu   cs04 after: normal 400.0 ms (own 391 ms, dpc+intr 0+0 us), critical 399.8 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs04 after: avail 169.1 MB, cache 20.2 MB, pool np 15.2 p 11.2 MB, page reads 21685 (0.52 s)
+    procs cs04 after: 22 processes; largest svchost.exe 6.7 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.2 s)
+    files cs04 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.11 s)
+    mem2  cs04 after: avail 168.8 MB, cache 20.3 MB, pool np 15.2 p 11.2 MB, page reads 21695 (0.12 s)
+    ctr   cs04 after: avail 171 MB, pages in 130995, page reads 21695, faults 931082, spi=1 (0.03 s)
+== [5/28] cs05 10:35:56: arm A (a73eb2b5), cells_cs.json
+    sys   cs05 before: avail 171 MB, up 507 s
+    cpu   cs05 before: normal 400.6 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs05 before: avail 169.2 MB, cache 20.3 MB, pool np 15.2 p 11.2 MB, page reads 21696 (0.11 s)
+    procs cs05 before: 22 processes; largest svchost.exe 6.7 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files cs05 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs05 before: avail 169.2 MB, cache 20.3 MB, pool np 15.2 p 11.2 MB, page reads 21696 (0.12 s)
+    ctr   cs05 before: avail 171 MB, pages in 130996, page reads 21696, faults 941953, spi=1 (0.03 s)
+[10:36:49]   [1/1] cs05           cs16            1024x768x32  74.0 fps
+    sys   cs05 after: avail 174 MB, up 561 s
+    cpu   cs05 after: normal 399.8 ms (own 406 ms, dpc+intr 0+0 us), critical 401.2 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs05 after: avail 171.3 MB, cache 18.2 MB, pool np 15.2 p 11.3 MB, page reads 24350 (0.63 s)
+    procs cs05 after: 22 processes; largest svchost.exe 7.0 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.18 s)
+    files cs05 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.12 s)
+    mem2  cs05 after: avail 170.7 MB, cache 18.3 MB, pool np 15.2 p 11.3 MB, page reads 24372 (0.12 s)
+    ctr   cs05 after: avail 172 MB, pages in 149891, page reads 24372, faults 1130194, spi=1 (0.03 s)
+== [6/28] cs06 10:36:57: arm A (a73eb2b5), cells_cs.json
+    sys   cs06 before: avail 173 MB, up 569 s
+    cpu   cs06 before: normal 399.6 ms (own 406 ms, dpc+intr 0+0 us), critical 399.6 ms, 2004.54 MHz TSC, qpf 3579545; counters read
+    mem   cs06 before: avail 170.7 MB, cache 18.3 MB, pool np 15.2 p 11.3 MB, page reads 24373 (0.12 s)
+    procs cs06 before: 22 processes; largest svchost.exe 7.0 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files cs06 before: config.cfg bd8b83f3, 0 changed, registry read (0.07 s)
+    mem2  cs06 before: avail 171.0 MB, cache 18.4 MB, pool np 15.2 p 11.3 MB, page reads 24374 (0.11 s)
+    ctr   cs06 before: avail 173 MB, pages in 149893, page reads 24374, faults 1140939, spi=1 (0.03 s)
+[10:37:51]   [1/1] cs06           cs16            1024x768x32  86.4 fps
+    sys   cs06 after: avail 172 MB, up 623 s
+    cpu   cs06 after: normal 399.5 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.54 MHz TSC, qpf 3579545; counters read
+    mem   cs06 after: avail 169.1 MB, cache 19.7 MB, pool np 15.3 p 11.3 MB, page reads 26905 (0.51 s)
+    procs cs06 after: 22 processes; largest svchost.exe 7.5 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.19 s)
+    files cs06 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.14 s)
+    mem2  cs06 after: avail 168.8 MB, cache 19.8 MB, pool np 15.2 p 11.3 MB, page reads 26914 (0.12 s)
+    ctr   cs06 after: avail 171 MB, pages in 163029, page reads 26914, faults 1329104, spi=1 (0.03 s)
+== [7/28] cs07 10:37:59: arm A (a73eb2b5), cells_cs.json
+    sys   cs07 before: avail 171 MB, up 630 s
+    cpu   cs07 before: normal 401.6 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs07 before: avail 169.3 MB, cache 19.3 MB, pool np 15.2 p 11.3 MB, page reads 26915 (0.11 s)
+    procs cs07 before: 22 processes; largest svchost.exe 7.8 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files cs07 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs07 before: avail 169.3 MB, cache 19.3 MB, pool np 15.2 p 11.3 MB, page reads 26915 (0.12 s)
+    ctr   cs07 before: avail 171 MB, pages in 163030, page reads 26915, faults 1339853, spi=1 (0.03 s)
+[10:38:46]   [1/1] cs07           cs16            1024x768x32  103.6 fps
+    sys   cs07 after: avail 172 MB, up 678 s
+    cpu   cs07 after: normal 400.1 ms (own 406 ms, dpc+intr 0+0 us), critical 399.6 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs07 after: avail 169.3 MB, cache 19.7 MB, pool np 15.3 p 11.3 MB, page reads 28853 (0.69 s)
+    procs cs07 after: 22 processes; largest svchost.exe 7.4 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.19 s)
+    files cs07 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.12 s)
+    mem2  cs07 after: avail 169.4 MB, cache 19.8 MB, pool np 15.3 p 11.3 MB, page reads 28874 (0.11 s)
+    ctr   cs07 after: avail 171 MB, pages in 173958, page reads 28874, faults 1525919, spi=1 (0.03 s)
+== [8/28] cs08 10:38:54: arm A (a73eb2b5), cells_cs.json
+    sys   cs08 before: avail 172 MB, up 685 s
+    cpu   cs08 before: normal 399.7 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.54 MHz TSC, qpf 3579545; counters read
+    mem   cs08 before: avail 169.4 MB, cache 19.8 MB, pool np 15.3 p 11.3 MB, page reads 28875 (0.12 s)
+    procs cs08 before: 22 processes; largest svchost.exe 7.7 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files cs08 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs08 before: avail 169.1 MB, cache 19.9 MB, pool np 15.3 p 11.3 MB, page reads 28875 (0.11 s)
+    ctr   cs08 before: avail 171 MB, pages in 173959, page reads 28875, faults 1536659, spi=1 (0.04 s)
+[10:39:40]   [1/1] cs08           cs16            1024x768x32  109.6 fps
+    sys   cs08 after: avail 172 MB, up 733 s
+    cpu   cs08 after: normal 400.5 ms (own 406 ms, dpc+intr 0+0 us), critical 399.5 ms, 2004.54 MHz TSC, qpf 3579545; counters read
+    mem   cs08 after: avail 169.3 MB, cache 19.4 MB, pool np 15.3 p 11.4 MB, page reads 30784 (0.61 s)
+    procs cs08 after: 22 processes; largest svchost.exe 7.4 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.2 s)
+    files cs08 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.12 s)
+    mem2  cs08 after: avail 169.2 MB, cache 19.4 MB, pool np 15.3 p 11.4 MB, page reads 30805 (0.12 s)
+    ctr   cs08 after: avail 171 MB, pages in 184786, page reads 30805, faults 1722975, spi=1 (0.03 s)
+== [9/28] cs09 10:39:49: arm A (a73eb2b5), cells_cs.json
+    sys   cs09 before: avail 172 MB, up 740 s
+    cpu   cs09 before: normal 399.8 ms (own 406 ms, dpc+intr 0+0 us), critical 399.4 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs09 before: avail 169.3 MB, cache 19.4 MB, pool np 15.3 p 11.4 MB, page reads 30806 (0.12 s)
+    procs cs09 before: 22 processes; largest svchost.exe 7.4 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files cs09 before: config.cfg bd8b83f3, 0 changed, registry read (0.06 s)
+    mem2  cs09 before: avail 169.1 MB, cache 19.5 MB, pool np 15.3 p 11.4 MB, page reads 30806 (0.11 s)
+    ctr   cs09 before: avail 171 MB, pages in 184787, page reads 30806, faults 1733778, spi=1 (0.03 s)
+[10:40:36]   [1/1] cs09           cs16            1024x768x32  110.9 fps
+    sys   cs09 after: avail 171 MB, up 789 s
+    cpu   cs09 after: normal 399.5 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.54 MHz TSC, qpf 3579545; counters read
+    mem   cs09 after: avail 168.3 MB, cache 20.1 MB, pool np 15.3 p 11.4 MB, page reads 32763 (0.5 s)
+    procs cs09 after: 22 processes; largest svchost.exe 7.4 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.19 s)
+    files cs09 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.09 s)
+    mem2  cs09 after: avail 168.1 MB, cache 20.2 MB, pool np 15.3 p 11.4 MB, page reads 32772 (0.12 s)
+    ctr   cs09 after: avail 170 MB, pages in 195555, page reads 32772, faults 1920071, spi=1 (0.03 s)
+== [10/28] cs10 10:40:44: arm A (a73eb2b5), cells_cs.json
+    sys   cs10 before: avail 171 MB, up 796 s
+    cpu   cs10 before: normal 400.3 ms (own 406 ms, dpc+intr 0+0 us), critical 399.4 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs10 before: avail 168.1 MB, cache 20.2 MB, pool np 15.3 p 11.4 MB, page reads 32773 (0.12 s)
+    procs cs10 before: 22 processes; largest svchost.exe 7.4 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files cs10 before: config.cfg bd8b83f3, 0 changed, registry read (0.03 s)
+    mem2  cs10 before: avail 168.1 MB, cache 20.3 MB, pool np 15.3 p 11.4 MB, page reads 32773 (0.12 s)
+    ctr   cs10 before: avail 170 MB, pages in 195556, page reads 32773, faults 1930930, spi=1 (0.03 s)
+[10:41:31]   [1/1] cs10           cs16            1024x768x32  104.7 fps
+    sys   cs10 after: avail 172 MB, up 843 s
+    cpu   cs10 after: normal 399.8 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs10 after: avail 169.5 MB, cache 19.5 MB, pool np 15.3 p 11.4 MB, page reads 34666 (0.6 s)
+    procs cs10 after: 22 processes; largest svchost.exe 7.4 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.18 s)
+    files cs10 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.11 s)
+    mem2  cs10 after: avail 169.2 MB, cache 19.6 MB, pool np 15.3 p 11.4 MB, page reads 34687 (0.12 s)
+    ctr   cs10 after: avail 171 MB, pages in 206486, page reads 34687, faults 2117368, spi=1 (0.03 s)
+== system ICD B (8b5f1da7) 10:41:39
+no game that loads the ICD is running
+system ICD before: a73eb2b53d134e16d83e492016f6dbf2
+system ICD now:    8b5f1da7c7a72098219d5c37441ffd48 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+== [11/28] cs11 10:41:42: arm B (8b5f1da7), cells_cs.json
+    sys   cs11 before: avail 170 MB, up 854 s
+    cpu   cs11 before: normal 400.0 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs11 before: avail 168.7 MB, cache 20.5 MB, pool np 15.3 p 11.4 MB, page reads 34886 (0.11 s)
+    procs cs11 before: 22 processes; largest svchost.exe 7.7 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files cs11 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs11 before: avail 168.6 MB, cache 20.5 MB, pool np 15.3 p 11.4 MB, page reads 34886 (0.11 s)
+    ctr   cs11 before: avail 170 MB, pages in 208834, page reads 34886, faults 2140394, spi=1 (0.03 s)
+[10:42:30]   [1/1] cs11           cs16            1024x768x32  104.9 fps
+    sys   cs11 after: avail 172 MB, up 902 s
+    cpu   cs11 after: normal 401.7 ms (own 391 ms, dpc+intr 0+0 us), critical 399.4 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs11 after: avail 169.9 MB, cache 19.5 MB, pool np 15.3 p 11.4 MB, page reads 36930 (0.62 s)
+    procs cs11 after: 22 processes; largest svchost.exe 7.4 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.18 s)
+    files cs11 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.11 s)
+    mem2  cs11 after: avail 169.9 MB, cache 19.6 MB, pool np 15.3 p 11.4 MB, page reads 36951 (0.11 s)
+    ctr   cs11 after: avail 172 MB, pages in 221041, page reads 36951, faults 2325736, spi=1 (0.03 s)
+== [12/28] cs12 10:42:37: arm B (8b5f1da7), cells_cs.json
+    sys   cs12 before: avail 173 MB, up 910 s
+    cpu   cs12 before: normal 399.8 ms (own 422 ms, dpc+intr 15625+0 us), critical 400.6 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs12 before: avail 169.8 MB, cache 19.6 MB, pool np 15.3 p 11.4 MB, page reads 36958 (0.11 s)
+    procs cs12 before: 22 processes; largest svchost.exe 7.7 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files cs12 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs12 before: avail 169.8 MB, cache 19.7 MB, pool np 15.3 p 11.4 MB, page reads 36992 (0.43 s)
+    ctr   cs12 before: avail 172 MB, pages in 221103, page reads 36992, faults 2336316, spi=1 (0.04 s)
+[10:43:25]   [1/1] cs12           cs16            1024x768x32  113.7 fps
+    sys   cs12 after: avail 172 MB, up 958 s
+    cpu   cs12 after: normal 399.6 ms (own 391 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.54 MHz TSC, qpf 3579545; counters read
+    mem   cs12 after: avail 169.3 MB, cache 20.0 MB, pool np 15.3 p 11.4 MB, page reads 38895 (0.62 s)
+    procs cs12 after: 22 processes; largest svchost.exe 7.4 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.19 s)
+    files cs12 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.11 s)
+    mem2  cs12 after: avail 169.1 MB, cache 20.0 MB, pool np 15.3 p 11.4 MB, page reads 38916 (0.11 s)
+    ctr   cs12 after: avail 171 MB, pages in 231803, page reads 38916, faults 2520733, spi=1 (0.03 s)
+== [13/28] cs13 10:43:33: arm B (8b5f1da7), cells_cs.json
+    sys   cs13 before: avail 172 MB, up 966 s
+    cpu   cs13 before: normal 399.6 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs13 before: avail 169.1 MB, cache 20.1 MB, pool np 15.3 p 11.4 MB, page reads 38917 (0.11 s)
+    procs cs13 before: 22 processes; largest svchost.exe 7.4 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files cs13 before: config.cfg bd8b83f3, 0 changed, registry read (0.1 s)
+    mem2  cs13 before: avail 169.1 MB, cache 20.1 MB, pool np 15.3 p 11.4 MB, page reads 38918 (0.11 s)
+    ctr   cs13 before: avail 171 MB, pages in 231805, page reads 38918, faults 2531360, spi=1 (0.03 s)
+[10:44:20]   [1/1] cs13           cs16            1024x768x32  112.7 fps
+    sys   cs13 after: avail 172 MB, up 1013 s
+    cpu   cs13 after: normal 399.6 ms (own 391 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs13 after: avail 169.2 MB, cache 19.8 MB, pool np 15.3 p 11.4 MB, page reads 40793 (0.6 s)
+    procs cs13 after: 22 processes; largest svchost.exe 7.6 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.17 s)
+    files cs13 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.1 s)
+    mem2  cs13 after: avail 169.0 MB, cache 19.8 MB, pool np 15.3 p 11.4 MB, page reads 40815 (0.11 s)
+    ctr   cs13 after: avail 171 MB, pages in 242479, page reads 40815, faults 2715243, spi=1 (0.03 s)
+== [14/28] cs14 10:44:28: arm B (8b5f1da7), cells_cs.json
+    sys   cs14 before: avail 172 MB, up 1021 s
+    cpu   cs14 before: normal 399.7 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.54 MHz TSC, qpf 3579545; counters read
+    mem   cs14 before: avail 168.9 MB, cache 19.9 MB, pool np 15.3 p 11.4 MB, page reads 40816 (0.12 s)
+    procs cs14 before: 22 processes; largest svchost.exe 7.6 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files cs14 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs14 before: avail 168.9 MB, cache 19.9 MB, pool np 15.3 p 11.4 MB, page reads 40816 (0.11 s)
+    ctr   cs14 before: avail 171 MB, pages in 242480, page reads 40816, faults 2725850, spi=1 (0.03 s)
+[10:45:15]   [1/1] cs14           cs16            1024x768x32  104.8 fps
+    sys   cs14 after: avail 172 MB, up 1069 s
+    cpu   cs14 after: normal 400.1 ms (own 406 ms, dpc+intr 0+0 us), critical 399.5 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs14 after: avail 169.8 MB, cache 19.8 MB, pool np 15.3 p 11.4 MB, page reads 43866 (0.76 s)
+    procs cs14 after: 22 processes; largest svchost.exe 7.8 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.24 s)
+    files cs14 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.17 s)
+    mem2  cs14 after: avail 169.6 MB, cache 19.9 MB, pool np 15.3 p 11.4 MB, page reads 43894 (0.12 s)
+    ctr   cs14 after: avail 171 MB, pages in 254368, page reads 43895, faults 2911136, spi=1 (0.03 s)
+== system ICD A (a73eb2b5) 10:45:24
+no game that loads the ICD is running
+system ICD before: 8b5f1da7c7a72098219d5c37441ffd48
+system ICD now:    a73eb2b53d134e16d83e492016f6dbf2 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+== [15/28] cs15 10:45:27: arm A (a73eb2b5), cells_cs.json
+    sys   cs15 before: avail 169 MB, up 1080 s
+    cpu   cs15 before: normal 400.0 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs15 before: avail 166.7 MB, cache 23.4 MB, pool np 15.3 p 11.7 MB, page reads 45410 (0.12 s)
+    procs cs15 before: 22 processes; largest svchost.exe 7.8 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.2 s)
+    files cs15 before: config.cfg bd8b83f3, 0 changed, registry read (0.06 s)
+    mem2  cs15 before: avail 166.6 MB, cache 23.4 MB, pool np 15.3 p 11.7 MB, page reads 45423 (0.12 s)
+    ctr   cs15 before: avail 168 MB, pages in 257899, page reads 45424, faults 2934937, spi=1 (0.03 s)
+[10:46:23]   [1/1] cs15           cs16            1024x768x32  89.3 fps
+    sys   cs15 after: avail 170 MB, up 1137 s
+    cpu   cs15 after: normal 400.1 ms (own 391 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.54 MHz TSC, qpf 3579545; counters read
+    mem   cs15 after: avail 167.4 MB, cache 22.0 MB, pool np 15.6 p 12.4 MB, page reads 48667 (0.62 s)
+    procs cs15 after: 22 processes; largest svchost.exe 7.5 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.2 s)
+    files cs15 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.1 s)
+    mem2  cs15 after: avail 167.5 MB, cache 22.1 MB, pool np 15.6 p 12.4 MB, page reads 48690 (0.12 s)
+    ctr   cs15 after: avail 169 MB, pages in 274246, page reads 48690, faults 3124127, spi=1 (0.03 s)
+== [16/28] cs16 10:46:31: arm A (a73eb2b5), cells_cs.json
+    sys   cs16 before: avail 170 MB, up 1145 s
+    cpu   cs16 before: normal 399.9 ms (own 406 ms, dpc+intr 0+0 us), critical 399.4 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs16 before: avail 167.4 MB, cache 22.1 MB, pool np 15.6 p 12.4 MB, page reads 48691 (0.11 s)
+    procs cs16 before: 22 processes; largest svchost.exe 7.5 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.17 s)
+    files cs16 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs16 before: avail 167.4 MB, cache 22.1 MB, pool np 15.6 p 12.4 MB, page reads 48691 (0.11 s)
+    ctr   cs16 before: avail 169 MB, pages in 274247, page reads 48691, faults 3134601, spi=1 (0.03 s)
+[10:47:19]   [1/1] cs16           cs16            1024x768x32  104.8 fps
+    sys   cs16 after: avail 170 MB, up 1192 s
+    cpu   cs16 after: normal 400.5 ms (own 406 ms, dpc+intr 0+0 us), critical 399.5 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs16 after: avail 167.4 MB, cache 21.9 MB, pool np 15.6 p 12.0 MB, page reads 50804 (0.5 s)
+    procs cs16 after: 22 processes; largest svchost.exe 7.2 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.18 s)
+    files cs16 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.1 s)
+    mem2  cs16 after: avail 167.2 MB, cache 21.9 MB, pool np 15.5 p 12.0 MB, page reads 50813 (0.12 s)
+    ctr   cs16 after: avail 169 MB, pages in 287173, page reads 50813, faults 3318103, spi=1 (0.03 s)
+== [17/28] cs17 10:47:27: arm A (a73eb2b5), cells_cs.json
+    sys   cs17 before: avail 170 MB, up 1200 s
+    cpu   cs17 before: normal 399.9 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs17 before: avail 167.2 MB, cache 21.9 MB, pool np 15.5 p 12.0 MB, page reads 50814 (0.11 s)
+    procs cs17 before: 22 processes; largest svchost.exe 6.9 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files cs17 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs17 before: avail 167.2 MB, cache 22.0 MB, pool np 15.5 p 12.0 MB, page reads 50814 (0.11 s)
+    ctr   cs17 before: avail 169 MB, pages in 287174, page reads 50814, faults 3328716, spi=1 (0.03 s)
+[10:48:14]   [1/1] cs17           cs16            1024x768x32  95.9 fps
+    sys   cs17 after: avail 169 MB, up 1247 s
+    cpu   cs17 after: normal 400.5 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs17 after: avail 166.8 MB, cache 21.8 MB, pool np 15.5 p 11.8 MB, page reads 53016 (0.6 s)
+    procs cs17 after: 22 processes; largest svchost.exe 7.2 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.19 s)
+    files cs17 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.1 s)
+    mem2  cs17 after: avail 166.6 MB, cache 21.9 MB, pool np 15.5 p 11.8 MB, page reads 53037 (0.11 s)
+    ctr   cs17 after: avail 168 MB, pages in 299118, page reads 53037, faults 3511949, spi=1 (0.03 s)
+== [18/28] cs18 10:48:21: arm A (a73eb2b5), cells_cs.json
+    sys   cs18 before: avail 169 MB, up 1255 s
+    cpu   cs18 before: normal 400.0 ms (own 406 ms, dpc+intr 0+0 us), critical 399.5 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs18 before: avail 166.6 MB, cache 21.9 MB, pool np 15.5 p 11.8 MB, page reads 53038 (0.11 s)
+    procs cs18 before: 22 processes; largest svchost.exe 6.9 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files cs18 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs18 before: avail 166.6 MB, cache 21.9 MB, pool np 15.5 p 11.8 MB, page reads 53038 (0.11 s)
+    ctr   cs18 before: avail 168 MB, pages in 299119, page reads 53038, faults 3522412, spi=1 (0.03 s)
+[10:49:08]   [1/1] cs18           cs16            1024x768x32  97.5 fps
+    sys   cs18 after: avail 168 MB, up 1302 s
+    cpu   cs18 after: normal 399.6 ms (own 391 ms, dpc+intr 0+0 us), critical 400.1 ms, 2004.54 MHz TSC, qpf 3579545; counters read
+    mem   cs18 after: avail 165.4 MB, cache 22.6 MB, pool np 15.5 p 11.8 MB, page reads 55270 (0.72 s)
+    procs cs18 after: 22 processes; largest svchost.exe 7.1 MB, wmiprvse.exe 6.0 MB, retro_agent.exe 5.8 MB (0.19 s)
+    files cs18 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.1 s)
+    mem2  cs18 after: avail 165.2 MB, cache 22.6 MB, pool np 15.5 p 11.8 MB, page reads 55291 (0.12 s)
+    ctr   cs18 after: avail 167 MB, pages in 311675, page reads 55291, faults 3706438, spi=1 (0.03 s)
+== [19/28] cs19 10:49:17: arm A (a73eb2b5), cells_cs.json
+    sys   cs19 before: avail 168 MB, up 1310 s
+    cpu   cs19 before: normal 399.7 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs19 before: avail 165.1 MB, cache 22.6 MB, pool np 15.5 p 11.8 MB, page reads 55292 (0.11 s)
+    procs cs19 before: 22 processes; largest svchost.exe 6.8 MB, wmiprvse.exe 6.0 MB, retro_agent.exe 5.8 MB (0.16 s)
+    files cs19 before: config.cfg bd8b83f3, 0 changed, registry read (0.07 s)
+    mem2  cs19 before: avail 165.1 MB, cache 22.6 MB, pool np 15.5 p 11.8 MB, page reads 55292 (0.11 s)
+    ctr   cs19 before: avail 167 MB, pages in 311676, page reads 55292, faults 3717201, spi=1 (0.04 s)
+[10:50:10]   [1/1] cs19           cs16            1024x768x32  95.0 fps
+    sys   cs19 after: avail 168 MB, up 1364 s
+    cpu   cs19 after: normal 399.5 ms (own 391 ms, dpc+intr 0+0 us), critical 399.5 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs19 after: avail 165.4 MB, cache 22.0 MB, pool np 15.5 p 11.7 MB, page reads 57384 (0.68 s)
+    procs cs19 after: 22 processes; largest svchost.exe 6.7 MB, retro_agent.exe 6.7 MB, wmiprvse.exe 6.0 MB (0.18 s)
+    files cs19 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.11 s)
+    mem2  cs19 after: avail 165.2 MB, cache 22.1 MB, pool np 15.5 p 11.7 MB, page reads 57393 (0.12 s)
+    ctr   cs19 after: avail 167 MB, pages in 324283, page reads 57393, faults 3903817, spi=1 (0.03 s)
+== [20/28] cs20 10:50:18: arm A (a73eb2b5), cells_cs.json
+    sys   cs20 before: avail 168 MB, up 1371 s
+    cpu   cs20 before: normal 401.0 ms (own 406 ms, dpc+intr 15625+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs20 before: avail 165.2 MB, cache 22.1 MB, pool np 15.5 p 11.7 MB, page reads 57394 (0.11 s)
+    procs cs20 before: 22 processes; largest svchost.exe 6.7 MB, retro_agent.exe 6.7 MB, wmiprvse.exe 6.0 MB (0.16 s)
+    files cs20 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs20 before: avail 165.2 MB, cache 22.1 MB, pool np 15.5 p 11.7 MB, page reads 57394 (0.11 s)
+    ctr   cs20 before: avail 167 MB, pages in 324284, page reads 57394, faults 3914685, spi=1 (0.03 s)
+[10:51:05]   [1/1] cs20           cs16            1024x768x32  99.0 fps
+    sys   cs20 after: avail 170 MB, up 1419 s
+    cpu   cs20 after: normal 401.2 ms (own 391 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs20 after: avail 167.2 MB, cache 21.8 MB, pool np 15.5 p 11.7 MB, page reads 59456 (0.65 s)
+    procs cs20 after: 22 processes; largest svchost.exe 6.8 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.18 s)
+    files cs20 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.11 s)
+    mem2  cs20 after: avail 167.0 MB, cache 21.9 MB, pool np 15.5 p 11.7 MB, page reads 59477 (0.11 s)
+    ctr   cs20 after: avail 169 MB, pages in 336626, page reads 59477, faults 4101192, spi=1 (0.03 s)
+== trim 10:51:13
+    trim  trim before: avail 167.0 MB, cache 21.9 MB, pool np 15.5 p 11.7 MB, page reads 59478 (0.12 s)
+    t0    trim before: avail 169 MB, pages in 336631, page reads 59478, faults 4104665, spi=1 (0.03 s)
+    t1    trim after: avail 174 MB, pages in 336653, page reads 59491, faults 4107156, spi=1 (0.03 s)
+    trim  trim after: avail 170.7 MB, cache 21.9 MB, pool np 15.5 p 11.7 MB, page reads 59491 (0.12 s)
+  trim: emptied the working sets of 17 of 22 processes (failed 0, unopened 0, skipped 5); working sets 28096 -> 1516 KB
+== [21/28] cs21 10:51:13: arm A (a73eb2b5), cells_cs.json
+    sys   cs21 before: avail 174 MB, up 1427 s
+    cpu   cs21 before: normal 400.3 ms (own 406 ms, dpc+intr 0+0 us), critical 399.5 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs21 before: avail 172.4 MB, cache 21.9 MB, pool np 15.5 p 11.7 MB, page reads 59492 (0.11 s)
+    procs cs21 before: 22 processes; largest wmic.exe 5.2 MB, retro_agent.exe 5.2 MB, svchost.exe 4.6 MB (0.16 s)
+    files cs21 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs21 before: avail 172.3 MB, cache 21.9 MB, pool np 15.5 p 11.7 MB, page reads 59492 (0.11 s)
+    ctr   cs21 before: avail 175 MB, pages in 336654, page reads 59492, faults 4122541, spi=1 (0.03 s)
+[10:52:01]   [1/1] cs21           cs16            1024x768x32  100.3 fps
+    sys   cs21 after: avail 172 MB, up 1475 s
+    cpu   cs21 after: normal 399.5 ms (own 391 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.54 MHz TSC, qpf 3579545; counters read
+    mem   cs21 after: avail 169.4 MB, cache 21.8 MB, pool np 15.5 p 11.7 MB, page reads 61649 (0.7 s)
+    procs cs21 after: 22 processes; largest svchost.exe 6.8 MB, retro_agent.exe 6.1 MB, wmiprvse.exe 6.0 MB (0.19 s)
+    files cs21 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.11 s)
+    mem2  cs21 after: avail 169.2 MB, cache 21.8 MB, pool np 15.5 p 11.7 MB, page reads 61670 (0.12 s)
+    ctr   cs21 after: avail 171 MB, pages in 348616, page reads 61670, faults 4310556, spi=1 (0.03 s)
+== [22/28] cs22 10:52:09: arm A (a73eb2b5), cells_cs.json
+    sys   cs22 before: avail 172 MB, up 1483 s
+    cpu   cs22 before: normal 399.9 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs22 before: avail 169.1 MB, cache 21.8 MB, pool np 15.5 p 11.7 MB, page reads 61679 (0.12 s)
+    procs cs22 before: 22 processes; largest svchost.exe 6.8 MB, retro_agent.exe 6.1 MB, wmiprvse.exe 6.0 MB (0.16 s)
+    files cs22 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs22 before: avail 169.1 MB, cache 21.9 MB, pool np 15.5 p 11.7 MB, page reads 61679 (0.12 s)
+    ctr   cs22 before: avail 171 MB, pages in 348639, page reads 61679, faults 4321383, spi=1 (0.03 s)
+[10:52:56]   [1/1] cs22           cs16            1024x768x32  108.7 fps
+    sys   cs22 after: avail 172 MB, up 1531 s
+    cpu   cs22 after: normal 399.5 ms (own 391 ms, dpc+intr 0+0 us), critical 399.4 ms, 2004.54 MHz TSC, qpf 3579545; counters read
+    mem   cs22 after: avail 169.7 MB, cache 21.3 MB, pool np 15.5 p 11.7 MB, page reads 63584 (0.53 s)
+    procs cs22 after: 22 processes; largest svchost.exe 6.9 MB, wmiprvse.exe 6.0 MB, retro_agent.exe 6.0 MB (0.19 s)
+    files cs22 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.11 s)
+    mem2  cs22 after: avail 169.6 MB, cache 21.3 MB, pool np 15.5 p 11.7 MB, page reads 63593 (0.12 s)
+    ctr   cs22 after: avail 171 MB, pages in 359613, page reads 63593, faults 4507867, spi=1 (0.03 s)
+== [23/28] cs23 10:53:04: arm A (a73eb2b5), cells_cs.json
+    sys   cs23 before: avail 172 MB, up 1538 s
+    cpu   cs23 before: normal 399.7 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs23 before: avail 169.5 MB, cache 21.3 MB, pool np 15.5 p 11.7 MB, page reads 63594 (0.12 s)
+    procs cs23 before: 22 processes; largest svchost.exe 6.6 MB, wmiprvse.exe 6.0 MB, retro_agent.exe 6.0 MB (0.16 s)
+    files cs23 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs23 before: avail 169.6 MB, cache 21.3 MB, pool np 15.5 p 11.7 MB, page reads 63594 (0.12 s)
+    ctr   cs23 before: avail 171 MB, pages in 359614, page reads 63594, faults 4518806, spi=1 (0.03 s)
+[10:53:51]   [1/1] cs23           cs16            1024x768x32  119.0 fps
+    sys   cs23 after: avail 176 MB, up 1586 s
+    cpu   cs23 after: normal 399.7 ms (own 422 ms, dpc+intr 0+0 us), critical 400.8 ms, 2004.54 MHz TSC, qpf 3579545; counters read
+    mem   cs23 after: avail 173.7 MB, cache 19.8 MB, pool np 15.5 p 11.6 MB, page reads 65450 (0.6 s)
+    procs cs23 after: 22 processes; largest svchost.exe 6.6 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.2 s)
+    files cs23 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.09 s)
+    mem2  cs23 after: avail 174.0 MB, cache 19.4 MB, pool np 15.5 p 11.6 MB, page reads 65472 (0.12 s)
+    ctr   cs23 after: avail 176 MB, pages in 370067, page reads 65472, faults 4708011, spi=1 (0.03 s)
+== [24/28] tse1_warm 10:53:59: arm A (a73eb2b5), cells_tse.json
+    sys   tse1_warm before: avail 177 MB, up 1593 s
+    cpu   tse1_warm before: normal 400.8 ms (own 406 ms, dpc+intr 0+0 us), critical 399.6 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   tse1_warm before: avail 174.0 MB, cache 19.4 MB, pool np 15.5 p 11.6 MB, page reads 65473 (0.11 s)
+    procs tse1_warm before: 22 processes; largest svchost.exe 7.0 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files tse1_warm before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  tse1_warm before: avail 173.9 MB, cache 19.4 MB, pool np 15.5 p 11.6 MB, page reads 65473 (0.12 s)
+    ctr   tse1_warm before: avail 176 MB, pages in 370068, page reads 65473, faults 4718944, spi=1 (0.03 s)
+[10:57:46]   [1/1] tse1_warm      serioussam2:opengl-speed 1024x768x32  49.2 fps
+    sys   tse1_warm after: avail 179 MB, up 1822 s
+    cpu   tse1_warm after: normal 412.2 ms (own 406 ms, dpc+intr 0+0 us), critical 399.4 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   tse1_warm after: avail 176.1 MB, cache 18.4 MB, pool np 15.5 p 11.5 MB, page reads 71898 (0.85 s)
+    procs tse1_warm after: 22 processes; largest svchost.exe 6.2 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.18 s)
+    files tse1_warm after: config.cfg bd8b83f3, 0 changed, registry read (0.09 s)
+    mem2  tse1_warm after: avail 175.6 MB, cache 18.9 MB, pool np 15.5 p 11.6 MB, page reads 71905 (0.12 s)
+    ctr   tse1_warm after: avail 177 MB, pages in 400465, page reads 71905, faults 5050442, spi=1 (0.03 s)
+== [25/28] cs24 10:57:55: arm A (a73eb2b5), cells_cs.json
+    sys   cs24 before: avail 178 MB, up 1830 s
+    cpu   cs24 before: normal 400.5 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs24 before: avail 175.4 MB, cache 18.9 MB, pool np 15.5 p 11.6 MB, page reads 71906 (0.11 s)
+    procs cs24 before: 22 processes; largest svchost.exe 6.4 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files cs24 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs24 before: avail 175.0 MB, cache 19.0 MB, pool np 15.5 p 11.6 MB, page reads 71906 (0.11 s)
+    ctr   cs24 before: avail 177 MB, pages in 400466, page reads 71906, faults 5061317, spi=1 (0.03 s)
+[10:58:55]   [1/1] cs24           cs16            1024x768x32  62.3 fps
+    sys   cs24 after: avail 177 MB, up 1891 s
+    cpu   cs24 after: normal 399.6 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.54 MHz TSC, qpf 3579545; counters read
+    mem   cs24 after: avail 174.3 MB, cache 19.3 MB, pool np 15.5 p 11.2 MB, page reads 75218 (0.7 s)
+    procs cs24 after: 22 processes; largest svchost.exe 6.9 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.18 s)
+    files cs24 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.13 s)
+    mem2  cs24 after: avail 173.8 MB, cache 19.4 MB, pool np 15.5 p 11.2 MB, page reads 75239 (0.11 s)
+    ctr   cs24 after: avail 176 MB, pages in 424387, page reads 75239, faults 5254975, spi=1 (0.03 s)
+== [26/28] cs25 10:59:03: arm A (a73eb2b5), cells_cs.json
+    sys   cs25 before: avail 176 MB, up 1899 s
+    cpu   cs25 before: normal 399.9 ms (own 406 ms, dpc+intr 0+0 us), critical 399.4 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs25 before: avail 173.8 MB, cache 19.4 MB, pool np 15.5 p 11.2 MB, page reads 75240 (0.11 s)
+    procs cs25 before: 22 processes; largest svchost.exe 6.9 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files cs25 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs25 before: avail 173.8 MB, cache 19.4 MB, pool np 15.5 p 11.2 MB, page reads 75241 (0.12 s)
+    ctr   cs25 before: avail 175 MB, pages in 424389, page reads 75241, faults 5265946, spi=1 (0.03 s)
+[10:59:51]   [1/1] cs25           cs16            1024x768x32  105.7 fps
+    sys   cs25 after: avail 176 MB, up 1947 s
+    cpu   cs25 after: normal 399.8 ms (own 422 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs25 after: avail 173.3 MB, cache 20.1 MB, pool np 15.5 p 11.6 MB, page reads 77326 (0.48 s)
+    procs cs25 after: 22 processes; largest svchost.exe 6.9 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.19 s)
+    files cs25 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.1 s)
+    mem2  cs25 after: avail 172.8 MB, cache 20.1 MB, pool np 15.5 p 11.6 MB, page reads 77335 (0.12 s)
+    ctr   cs25 after: avail 175 MB, pages in 434880, page reads 77335, faults 5456102, spi=1 (0.03 s)
+== [27/28] cs26 10:59:59: arm A (a73eb2b5), cells_cs.json
+    sys   cs26 before: avail 175 MB, up 1954 s
+    cpu   cs26 before: normal 399.8 ms (own 406 ms, dpc+intr 0+0 us), critical 399.5 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs26 before: avail 172.8 MB, cache 20.2 MB, pool np 15.5 p 11.6 MB, page reads 77336 (0.11 s)
+    procs cs26 before: 22 processes; largest svchost.exe 6.9 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files cs26 before: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    mem2  cs26 before: avail 173.0 MB, cache 20.2 MB, pool np 15.5 p 11.6 MB, page reads 77336 (0.12 s)
+    ctr   cs26 before: avail 175 MB, pages in 434881, page reads 77336, faults 5467114, spi=1 (0.03 s)
+[11:00:46]   [1/1] cs26           cs16            1024x768x32  131.3 fps
+    sys   cs26 after: avail 174 MB, up 2002 s
+    cpu   cs26 after: normal 399.7 ms (own 406 ms, dpc+intr 0+0 us), critical 400.2 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs26 after: avail 170.2 MB, cache 22.9 MB, pool np 15.5 p 11.6 MB, page reads 80551 (1.34 s)
+    procs cs26 after: 22 processes; largest svchost.exe 7.1 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.24 s)
+    files cs26 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.18 s)
+    mem2  cs26 after: avail 169.6 MB, cache 23.0 MB, pool np 15.5 p 11.6 MB, page reads 80613 (0.12 s)
+    ctr   cs26 after: avail 171 MB, pages in 445637, page reads 80614, faults 5659501, spi=1 (0.03 s)
+== [28/28] cs27 11:00:55: arm A (a73eb2b5), cells_cs.json
+    sys   cs27 before: avail 172 MB, up 2011 s
+    cpu   cs27 before: normal 400.1 ms (own 406 ms, dpc+intr 0+0 us), critical 399.4 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    mem   cs27 before: avail 167.9 MB, cache 25.0 MB, pool np 15.5 p 11.7 MB, page reads 81508 (0.12 s)
+    procs cs27 before: 22 processes; largest svchost.exe 7.1 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.16 s)
+    files cs27 before: config.cfg bd8b83f3, 0 changed, registry read (0.05 s)
+    mem2  cs27 before: avail 167.5 MB, cache 25.1 MB, pool np 15.5 p 11.7 MB, page reads 81529 (0.12 s)
+    ctr   cs27 before: avail 169 MB, pages in 446554, page reads 81531, faults 5672113, spi=1 (0.03 s)
+[11:01:45]   [1/1] cs27           cs16            1024x768x32  105.6 fps
+    sys   cs27 after: avail 170 MB, up 2062 s
+    cpu   cs27 after: normal 399.5 ms (own 406 ms, dpc+intr 0+0 us), critical 401.4 ms, 2004.54 MHz TSC, qpf 3579545; counters read
+    mem   cs27 after: avail 167.6 MB, cache 25.3 MB, pool np 15.6 p 12.4 MB, page reads 84397 (0.67 s)
+    procs cs27 after: 22 processes; largest svchost.exe 7.1 MB, wmiprvse.exe 6.0 MB, wmic.exe 5.2 MB (0.19 s)
+    files cs27 after: config.cfg bd8b83f3, 19 changed: config:changed, cstrike:changed, qconsole.log:changed, SVC_BlockCommand.log:changed, V56KBENCH.BAT:changed, valve:changed, registry read (0.16 s)
+    mem2  cs27 after: avail 167.2 MB, cache 25.3 MB, pool np 15.6 p 12.4 MB, page reads 84422 (0.12 s)
+    ctr   cs27 after: avail 169 MB, pages in 460062, page reads 84422, faults 5869756, spi=1 (0.03 s)
+== calib 11:01:53
+    k0    calib_end calib: avail 169 MB, pages in 460062, page reads 84422, faults 5870695, spi=1 (0.03 s)
+    k1    calib_end calib: avail 169 MB, pages in 460062, page reads 84422, faults 5871635, spi=1 (0.03 s)
+    c1    calib_end calib: avail 167.2 MB, cache 25.3 MB, pool np 15.6 p 12.4 MB, page reads 84422 (0.12 s)
+    k2    calib_end calib: avail 169 MB, pages in 460062, page reads 84422, faults 5875157, spi=1 (0.03 s)
+    k3    calib_end calib: avail 172 MB, pages in 460091, page reads 84442, faults 5878977, spi=1 (0.03 s)
+    c2    calib_end calib: avail 168.4 MB, cache 25.4 MB, pool np 15.6 p 12.4 MB, page reads 84452 (0.28 s)
+    k4    calib_end calib: avail 170 MB, pages in 460129, page reads 84452, faults 5883853, spi=1 (0.03 s)
+    c3    calib_end calib: avail 168.8 MB, cache 25.3 MB, pool np 15.6 p 12.4 MB, page reads 84452 (0.12 s)
+    k5    calib_end calib: avail 171 MB, pages in 460129, page reads 84452, faults 5887378, spi=1 (0.04 s)
+    procs calib_end calib: 22 processes; largest svchost.exe 6.6 MB, wmiprvse.exe 5.7 MB, wmic.exe 5.2 MB (0.22 s)
+    k6    calib_end calib: avail 169 MB, pages in 460200, page reads 84459, faults 5892708, spi=1 (0.03 s)
+    cpu   calib_end calib: normal 399.8 ms (own 406 ms, dpc+intr 0+0 us), critical 399.3 ms, 2004.53 MHz TSC, qpf 3579545; counters read
+    k7    calib_end calib: avail 169 MB, pages in 460200, page reads 84459, faults 5894595, spi=1 (0.03 s)
+    files calib_end calib: config.cfg bd8b83f3, 0 changed, registry read (0.02 s)
+    k8    calib_end calib: avail 169 MB, pages in 460200, page reads 84459, faults 5895572, spi=1 (0.03 s)
+== put back 11:01:56
+no game that loads the ICD is running
+system ICD before: a73eb2b53d134e16d83e492016f6dbf2
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+  unstage 2026-12-23T16:01:58Z: deleted C:\RETRO_AGENT\cr\cswarm_cpuloop.exe, C:\RETRO_AGENT\cr\cswarm_memtrim.exe; left: nothing -> OK
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+cswarm summary - /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm
+28 of 28 cells have a bench row; 117 memory reads, 57 CPU-loop reads, 181 counter reads, 57 process lists, 57 file-read sets
+
+0. THE OBSERVATIONS THIS STEP FOLLOWS UP, AND WHAT THIS RUN RAN
+  1. after a reboot: perf_1223/icd0106 round_cs_a1
+      ICD a73eb2b5, Glide d2c099dc, cs16, system32 Glide 094g
+      46.4, 57.6, 62.1, 61.5, 75.7, 83.3, 98.5, 126.0, 129.0, 129.7, 131.0 fps; mem_avail_mb 131 .. 175
+  2. after a swap to 0.1.106 and back: perf_1223/icd0106 round_cs_a2 (B between: round_cs_b, 8 runs)
+      ICD a73eb2b5, Glide d2c099dc, cs16, system32 Glide 094g
+      70.7, 87.7, 92.0, 95.2, 99.3, 100.3 fps at 174, then 168-169 MB (B: 119.0, then 130.7-133.5 at 174-175)
+  3. after one Serious Sam TSE run: perf_1222/icd0105_rtcs b1_post / b2_post (README lines 55-68)
+      ICD a73eb2b5, Glide 877684c2, cs16:allours - 094i BESIDE the game (V56K_CLEANROOM_GLIDE); TSE serioussam2:opengl-speed+ours (b1: the 10 s close, b2: FX_GLIDE_STATS, the 60 s close)
+      63.0, 108.1, 132.7 (boot 1); 60.2, 104.3, 130.2 (boot 2)
+  THIS RUN: arms A a73eb2b5 / B 8b5f1da7 (ICDs seen on its rows: 8b5f1da7, a73eb2b5); Glide d2c099dc (from the bench rows); box state found: 0100; cs16 over system32 Glide; TSE serioussam2:opengl-speed over system32 Glide with FX_GLIDE_STATS (the bench's 60 s close); each cell its own v56k_aa_round with a read set on each side
+  observations 1 and 2 ran on this run's Glide (d2c099dc) and lane
+  observation 3 ran another lane (cs16:allours with 094i BESIDE the game, TSE '+ours'): this run asks the same question on plain cs16 over system32 Glide - not the same configuration
+  B here is 4 runs (the brief's plan); observation 2's B round ran 8. Here every cell is its own round with a read set on each side, so cells are further apart than in round_cs_a1/a2 (one round, ~41-62 s a run)
+
+1. ONE ROW PER CELL (b>a = the last read before the cell > the first read after it; MB unless said; 'up' = the box's uptime before the cell, min; 'hard rd' and 'dpc+in' = the cell from XP's counters, no WMI)
+ # cell       arm icd      glide        fps frames     sec    up      avail b>a   cache b>a np pool b>a  p pool b>a hard rd dpc+in  cpu ms b>a crit ms b>a own ms b>a       MHz b>a  cfg  reg
+ 1 cs01_warm  A   a73eb2b5 d2c099dc   50.59   1045   20.66   3.8    129.1>131.3   36.6>36.9 14.98>15.21   11.0>11.0    4129   1125 400>401   399>399   406>406  2005>2005   same  CHG
+ 2 cs02       A   a73eb2b5 d2c099dc   55.49   1045   18.83   5.1    131.0>143.1   37.1>33.0 15.21>15.21   11.0>11.0    3465   1094 400>401   399>399   406>391  2005>2005   same same
+ 3 cs03       A   a73eb2b5 d2c099dc   62.09   1045   16.83   6.2    143.2>160.8   33.1>27.1 15.19>15.19   11.1>11.0    3045   1078 402>400   400>399   406>406  2005>2005   same same
+ 4 cs04       A   a73eb2b5 d2c099dc   60.28   1045   17.34   7.3    160.5>169.1   27.2>20.2 15.19>15.22   11.0>11.2    2947   1094 400>400   399>400   406>391  2005>2005   same same
+ 5 cs05       A   a73eb2b5 d2c099dc   74.04   1045   14.11   8.4    169.2>171.3   20.3>18.2 15.20>15.23   11.2>11.3    2556    891 401>400   399>401   406>406  2005>2005   same same
+ 6 cs06       A   a73eb2b5 d2c099dc   86.37   1045   12.10   9.5    171.0>169.1   18.4>19.7 15.23>15.25   11.3>11.3    2475    969 400>400   400>399   406>406  2005>2005   same same
+ 7 cs07       A   a73eb2b5 d2c099dc  103.55   1045   10.09  10.5    169.3>169.3   19.3>19.7 15.23>15.28   11.3>11.3    1841    672 402>400   399>400   406>406  2005>2005   same same
+ 8 cs08       A   a73eb2b5 d2c099dc  109.63   1045    9.53  11.4    169.1>169.3   19.9>19.4 15.28>15.28   11.3>11.4    1812    641 400>400   399>400   406>406  2005>2005   same same
+ 9 cs09       A   a73eb2b5 d2c099dc  110.94   1045    9.42  12.3    169.1>168.3   19.5>20.1 15.28>15.30   11.4>11.4    1904    688 400>399   399>399   406>406  2005>2005   same same
+10 cs10       A   a73eb2b5 d2c099dc  104.65   1045    9.98  13.3    168.1>169.5   20.3>19.5 15.28>15.29   11.4>11.4    1796    688 400>400   399>399   406>406  2005>2005   same same
+11 cs11       B   8b5f1da7 d2c099dc  104.89   1045    9.96  14.2    168.6>169.9   20.5>19.5 15.29>15.28   11.4>11.4    1947    672 400>402   399>399   406>391  2005>2005   same same
+12 cs12       B   8b5f1da7 d2c099dc  113.68   1045    9.19  15.2    169.8>169.3   19.7>20.0 15.30>15.32   11.4>11.4    1806    641 400>400   401>399   422>391  2005>2005   same same
+13 cs13       B   8b5f1da7 d2c099dc  112.65   1045    9.28  16.1    169.1>169.2   20.1>19.8 15.32>15.32   11.4>11.4    1777    781 400>400   399>399   406>391  2005>2005   same same
+14 cs14       B   8b5f1da7 d2c099dc  104.84   1045    9.97  17.0    168.9>169.8   19.9>19.8 15.32>15.35   11.4>11.4    2976    828 400>400   399>400   406>406  2005>2005   same same
+15 cs15       A   a73eb2b5 d2c099dc   89.28   1045   11.70  18.0    166.6>167.4   23.4>22.0 15.32>15.55   11.7>12.4    3144    859 400>400   399>399   406>391  2005>2005   same same
+16 cs16       A   a73eb2b5 d2c099dc  104.84   1045    9.97  19.1    167.4>167.4   22.1>21.9 15.55>15.56   12.4>12.0    2060    812 400>400   399>400   406>406  2005>2005   same same
+17 cs17       A   a73eb2b5 d2c099dc   95.89   1045   10.90  20.0    167.2>166.8   22.0>21.8 15.54>15.53   12.0>11.8    2103    812 400>400   399>399   406>406  2005>2005   same same
+18 cs18       A   a73eb2b5 d2c099dc   97.45   1045   10.72  20.9    166.6>165.4   21.9>22.6 15.53>15.51   11.8>11.8    2127    656 400>400   400>400   406>391  2005>2005   same same
+19 cs19       A   a73eb2b5 d2c099dc   95.02   1045   11.00  21.8    165.1>165.4   22.6>22.0 15.51>15.54   11.8>11.7    2024    891 400>400   399>400   406>391  2005>2005   same same
+20 cs20       A   a73eb2b5 d2c099dc   98.98   1045   10.56  22.9    165.2>167.2   22.1>21.8 15.51>15.50   11.7>11.7    1964    719 401>401   399>399   406>391  2005>2005   same same
+21 cs21       A   a73eb2b5 d2c099dc  100.32   1045   10.42  23.8    172.3>169.4   21.9>21.8 15.50>15.50   11.7>11.7    2059    688 400>399   399>399   406>391  2005>2005   same same
+22 cs22       A   a73eb2b5 d2c099dc  108.67   1045    9.62  24.7    169.1>169.7   21.9>21.3 15.50>15.52   11.7>11.7    1849    719 400>399   399>399   406>391  2005>2005   same same
+23 cs23       A   a73eb2b5 d2c099dc  119.02   1045    8.78  25.6    169.6>173.7   21.3>19.8 15.50>15.50   11.7>11.6    1758    797 400>400   399>401   406>422  2005>2005   same same
+24 tse1_warm  A   a73eb2b5 d2c099dc   49.20      -       -  26.6    173.9>176.1   19.4>18.4 15.50>15.50   11.6>11.5    6277  10188 401>412   400>399   406>406  2005>2005   same same
+25 cs24       A   a73eb2b5 d2c099dc   62.29   1045   16.78  30.5    175.0>174.3   19.0>19.3 15.47>15.47   11.6>11.2    3212   1000 400>400   399>399   406>406  2005>2005   same same
+26 cs25       A   a73eb2b5 d2c099dc  105.74   1045    9.88  31.6    173.8>173.3   19.4>20.1 15.47>15.49   11.2>11.6    2027    625 400>400   399>399   406>422  2005>2005   same same
+27 cs26       A   a73eb2b5 d2c099dc  131.34   1045    7.96  32.6    173.0>170.2   20.2>22.9 15.47>15.47   11.6>11.6    3016    672 400>400   399>400   406>406  2005>2005   same same
+28 cs27       A   a73eb2b5 d2c099dc  105.63   1045    9.89  33.5    167.5>167.6   25.1>25.3 15.46>15.61   11.7>12.4    2767    828 400>399   399>401   406>406  2005>2005   same same
+
+2. PER-CELL DELTA OF EVERY WMIC COUNTER (after.mem - before.mem2; byte counters in KB, the rest as counted; it HOLDS the AFTER set's cold WMI start - 2b has the cell without it)
+ # cell           Avail     Cache   CachePk    NPpool     Ppool    Commit   PgRdOps      PgIn   PgWrOps     PgOut    Faults  SysCache  NPallocs   Pallocs  TransFlt  CacheFlt
+ 1 cs01_warm       2244       348   5779456       244         4     -7852      4229     24824         6        96    185197       204     -1819     -2512     85966     32548
+ 2 cs02           12432     -4176    778240         0        32      -364      3513     22942       126      2016    186601     -2452       100       179     85836     27454
+ 3 cs03           18000     -6212         0        -4       -16      -728      3137     22968       108      1728    186720     -6260       242        22     85586     27353
+ 4 cs04            8760     -7168         0        36       116       -72      3001     22423        36       576    184667     -5964      1089       679     85321     26708
+ 5 cs05            2140     -2184         0        28       104       452      2654     18812        12       192    181734     -1604       379       129     85314     26374
+ 6 cs06           -1964      1396         0        28        36      -252      2531     13110         0         0    181636      1340      1539      1443     85458     25902
+ 7 cs07              24       372         0        48         0        68      1938     10846         6        96    179438       404       811       819     84592     24269
+ 8 cs08             236      -496         0         0        84       200      1909     10745         0         0    179618      -596        50       -89     84318     24533
+ 9 cs09            -768       700         0        24        -4       112      1957     10742         0         0    179609       716      -668      -641     84529     24645
+10 cs10            1444      -808         0         4       -16      -108      1893     10848         6        96    179772      -760       510       134     84537     24647
+11 cs11            1320     -1044         0        -8        32      -232      2044     12125         0         0    178916     -1112       321       490     84065     24694
+12 cs12            -480       336         0        20         4       -20      1903     10618         0         0    177905       336        40      -335     84479     25027
+13 cs13             168      -344         0         0        -4       256      1875     10585         0         0    177389      -304      -809      -610     84610     24952
+14 cs14             952      -124         0        24         8      -924      3050     11842         0         0    178672      -204      1547      2159     84819     25725
+15 cs15             804     -1412         0       240       740      1608      3244     16258         0         0    182865     -2148      -185     -1188     84823     30364
+16 cs16             -20      -268         0        12      -412        -8      2113     12901         0         0    177159       160     -2018     -2460     84882     24682
+17 cs17            -408      -152         0        -8      -148       556      2202     11862         0         0    176913         8       251        78     84658     24545
+18 cs18           -1244       660         0       -16       -64       556      2232     12474         0         0    177471       720       175         2     84397     24449
+19 cs19             352      -640         0        24       -44       604      2092     12581         6        96    179972      -540        51      -135     84658     24897
+20 cs20            2104      -324         0        -8       -40     -1800      2062     12260         0         0    179929      -320        35       -70     84477     24411
+21 cs21           -2928      -168         0         0       -12       940      2157     11879        18       288    181564      -144       905       748     86740     24506
+22 cs22             628      -604         0        24       -40      -420      1905     10948         0         0    179798      -556        91       -39     84903     23679
+23 cs23            4292     -1544         0         0       -32     -2880      1856     10370         0         0    182426     -1468       512       205     84371     24020
+24 tse1_warm       2264     -1052  17707008        -4       -92      -336      6425     30374        42       672    324867     -1040     -6290     -5851     95166     38042
+25 cs24            -776       396         0        -4      -328      -568      3312     23838         0         0    187046       620      4607      3672     85979     27327
+26 cs25            -560       712         0        24       364      -148      2085     10466         0         0    183544       292      1920      2115     84722     24628
+27 cs26           -2900      2740         0         4        28      -128      3215     10631         0         0    185102      2704      1247      1956     84894     26045
+28 cs27              76       216         0       152       640       228      2868     13425         0         0    191013      -404      -465     -1884     84715     32314
+
+2b. THE CELL FROM XP'S OWN COUNTERS, NO WMI (the BEFORE set's last read -> the AFTER set's first: the round itself - its waits, the bench, the game - and nothing of either set's wmic reads; ms and counts, MB b>a)
+ # cell       wall s busy s idle s dpc ms int ms    ints ctxsw k  sysc k hard rd   pg in   faults   trans      dz pg out   avail b>a syscache b>a  p pool b>a np pool b>a
+ 1 cs01_warm    67.8   20.7   47.3    922    203   28525   387.2  4540.1    4129   24309   181580   83345   75410     99 131.2>133.6    23.3>23.5   11.0>11.0 14.99>15.23
+ 2 cs02         60.3   20.0   40.6    922    172   25156   331.2  4092.7    3465   22566   182843   83175   77377   2019 133.1>145.5    23.6>21.2   11.0>11.0 15.23>15.21
+ 3 cs03         59.4   21.1   38.6    875    203   25004   417.5  4949.4    3045   22435   182913   83008   77738   1731 145.3>163.1    21.3>15.3   11.1>11.0 15.21>15.19
+ 4 cs04         59.3   21.6   37.8    922    172   25204   422.9  5014.1    2947   22027   181051   82666   76591    576 162.7>171.5     15.4>9.5   11.0>11.1 15.19>15.21
+ 5 cs05         53.6   18.1   35.5    812     78   22405   242.9  3266.5    2556   18264   178187   82740   74219    195 171.4>173.6      9.6>8.1   11.2>11.3 15.20>15.23
+ 6 cs06         53.8   20.5   33.4    766    203   21454   381.8  4650.0    2475   12710   178009   82804   74129      0 173.2>171.5      8.2>9.5   11.3>11.3 15.23>15.25
+ 7 cs07         47.0   15.6   31.5    578     94   18319   122.8  2150.3    1841   10300   175847   82019   73969     99 171.5>171.6      9.2>9.6   11.3>11.3 15.23>15.28
+ 8 cs08         47.0   16.5   30.6    562     78   19806   177.4  2696.8    1812   10199   176007   81742   74119      0 171.3>171.8      9.7>9.1   11.3>11.4 15.28>15.29
+ 9 cs09         48.0   16.7   31.4    594     94   19070   177.2  2687.7    1904   10345   176020   81875   73965      0 171.3>170.8      9.2>9.9   11.4>11.4 15.28>15.30
+10 cs10         46.8   15.6   31.3    516    172   18755   127.5  2194.1    1796   10302   176067   81922   73895     99 170.3>171.9     10.0>9.3   11.4>11.4 15.28>15.29
+11 cs11         46.8   15.9   31.0    594     78   19769   137.0  2286.0    1947   11579   175272   81490   73163      0 170.8>172.2     10.3>9.3   11.4>11.4 15.29>15.28
+12 cs12         47.3   16.6   30.9    562     78   18166   186.5  2782.2    1806   10072   174195   81899   72117      0 172.0>171.7      9.4>9.7   11.4>11.4 15.28>15.32
+13 cs13         47.2   16.5   30.8    656    125   19366   180.2  2712.4    1777   10035   173873   82038   71835      0 171.3>171.5      9.8>9.6   11.4>11.4 15.32>15.32
+14 cs14         47.5   16.3   31.3    719    109   20892   152.2  2434.1    2976   11424   175091   82161   71710      0 171.1>172.1      9.7>9.6   11.4>11.4 15.32>15.34
+15 cs15         55.6   20.4   35.4    688    172   24348   378.3  4615.2    3144   15706   179359   82247   75760      0 168.9>169.7    12.7>10.7   11.7>12.4 15.32>15.55
+16 cs16         47.5   15.7   31.9    672    141   19527   130.4  2212.2    2060   12504   173684   82226   71497      0 169.6>169.8    10.8>11.0   12.4>12.0 15.55>15.55
+17 cs17         47.0   15.4   31.8    625    188   19953   104.4  1956.7    2103   11313   173463   82084   71314      3 169.4>169.2    11.1>11.1   12.0>11.8 15.54>15.53
+18 cs18         47.2   15.3   31.9    594     62   18660   112.6  2032.6    2127   11919   173704   81822   71596      0 168.8>167.8    11.2>11.9   11.8>11.8 15.53>15.51
+19 cs19         53.4   20.6   32.8    734    156   21569   395.2  4823.4    2024   12166   176399   82003   73927     99 167.3>167.8    12.0>11.4   11.8>11.7 15.52>15.53
+20 cs20         47.1   15.8   31.4    625     94   19866   127.8  2189.2    1964   11712   176346   81903   74228      0 167.4>169.6    11.5>11.2   11.7>11.7 15.51>15.51
+21 cs21         47.9   15.0   32.9    578    109   20151   118.2  2086.5    2059   11331   178028   84165   73612    192 175.2>171.8    11.4>11.2   11.7>11.7 15.50>15.50
+22 cs22         47.4   16.5   31.0    641     78   19421   158.2  2504.2    1849   10546   176185   82250   74820      0 171.3>172.2    11.3>10.7   11.7>11.6 15.50>15.52
+23 cs23         47.0   17.3   29.8    672    125   18356   213.2  3056.9    1758    9822   178648   81798   76902      0 171.8>176.2     10.8>9.4   11.7>11.6 15.50>15.50
+24 tse1_warm   227.9  195.7   33.2   9375    812  265379    93.3  3172.7    6277   29861   321093   92481  195513    675 176.2>178.8      9.0>7.7   11.6>11.5 15.50>15.49
+25 cs24         60.4   20.4   40.2    766    234   24754   350.3  4278.3    3212   23288   183419   83406   77777      0 177.2>176.7      8.5>9.1   11.6>11.2 15.47>15.47
+26 cs25         47.8   16.3   31.6    531     94   19989   173.1  2643.0    2027   10063   179872   82069   77702      0 176.0>175.7      9.2>9.5   11.2>11.6 15.47>15.48
+27 cs26         47.5   17.8   29.9    562    109   21380   232.4  3253.4    3016    9982   181024   82315   78358      0 175.3>172.6     9.6>12.2   11.6>11.6 15.47>15.47
+28 cs27         50.3   16.5   34.0    641    188   20358   162.0  2511.3    2767   12874   187267   82142   84198      0 169.7>170.0    14.3>13.9   11.7>12.4 15.46>15.61
+
+3. THE FIVE LARGEST WORKING SETS AFTER EACH CELL (MB); CPU SECONDS EACH PROCESS TOOK BETWEEN THE TWO PROCESS LISTS AROUND IT (idle = the System Idle Process); processes that STARTED in that interval (all their CPU is in it) and ones that ENDED in it (what they took is not known). hl.exe is in neither list: see 2b's busy s
+ 1 cs01_warm  ws: svchost.exe:16.4;explorer.exe:12.4;wmiprvse.exe:6.0;wmic.exe:5.2;svchost.exe:4.5
+              cpu: csrss.exe:1.45;System:0.78;explorer.exe:0.78; all others 3.91 s, idle 48.0 s; started: wmiprvse.exe:0.16;cmd.exe:0.02;wmic.exe:0.06; ended: cmd.exe;daemon.exe;wmic.exe;wmiprvse.exe;wuauclt.exe
+ 2 cs02       ws: svchost.exe:12.3;explorer.exe:8.0;wmiprvse.exe:6.0;wmic.exe:5.2;retro_agent.exe:2.9
+              cpu: csrss.exe:1.69;explorer.exe:1.17;System:0.67; all others 4.53 s, idle 40.9 s; started: wmiprvse.exe:0.12;cmd.exe:0.03;wmic.exe:0.08; ended: cmd.exe;wmic.exe;wmiprvse.exe
+ 3 cs03       ws: svchost.exe:7.2;wmiprvse.exe:6.0;explorer.exe:5.4;wmic.exe:5.2;cmd.exe:2.4
+              cpu: csrss.exe:1.55;explorer.exe:1.20;System:0.42; all others 4.12 s, idle 39.0 s; started: wmiprvse.exe:0.12;cmd.exe:0.03;wmic.exe:0.06; ended: cmd.exe;wmic.exe;wmiprvse.exe
+ 4 cs04       ws: svchost.exe:6.7;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:4.9;cmd.exe:2.4
+              cpu: csrss.exe:1.44;explorer.exe:1.17;System:0.56; all others 4.42 s, idle 38.2 s; started: wmiprvse.exe:0.17;cmd.exe:0.03;wmic.exe:0.05; ended: cmd.exe;wmic.exe;wmiprvse.exe
+ 5 cs05       ws: svchost.exe:7.0;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:4.8;retro_agent.exe:2.6
+              cpu: csrss.exe:1.53;explorer.exe:1.17;System:0.53; all others 4.27 s, idle 36.0 s; started: wmiprvse.exe:0.14;cmd.exe:0.02;wmic.exe:0.11; ended: cmd.exe;wmic.exe;wmiprvse.exe
+ 6 cs06       ws: svchost.exe:7.5;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:5.0;retro_agent.exe:2.6
+              cpu: csrss.exe:1.56;explorer.exe:1.17;System:0.59; all others 4.38 s, idle 33.8 s; started: wmiprvse.exe:0.08;cmd.exe:0.03;wmic.exe:0.06; ended: cmd.exe;wmic.exe;wmiprvse.exe
+ 7 cs07       ws: svchost.exe:7.4;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:5.0;retro_agent.exe:2.6
+              cpu: csrss.exe:1.42;explorer.exe:1.16;System:0.42; all others 4.02 s, idle 32.1 s; started: wmiprvse.exe:0.14;cmd.exe:0.02;wmic.exe:0.05; ended: cmd.exe;wmic.exe;wmiprvse.exe
+ 8 cs08       ws: svchost.exe:7.4;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:5.1;retro_agent.exe:2.8
+              cpu: csrss.exe:1.50;explorer.exe:1.22;System:0.42; all others 4.14 s, idle 31.1 s; started: wmiprvse.exe:0.19;cmd.exe:0.02;wmic.exe:0.05; ended: cmd.exe;wmic.exe;wmiprvse.exe
+ 9 cs09       ws: svchost.exe:7.4;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:5.1;retro_agent.exe:2.8
+              cpu: csrss.exe:1.48;explorer.exe:1.19;System:0.41; all others 4.14 s, idle 31.8 s; started: wmiprvse.exe:0.12;cmd.exe:0.03;wmic.exe:0.05; ended: cmd.exe;wmic.exe;wmiprvse.exe
+10 cs10       ws: svchost.exe:7.4;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:5.1;retro_agent.exe:2.8
+              cpu: csrss.exe:1.39;explorer.exe:1.22;retro_agent.exe:0.31; all others 3.69 s, idle 31.8 s; started: wmiprvse.exe:0.08;cmd.exe:0.03;wmic.exe:0.06; ended: cmd.exe;wmic.exe;wmiprvse.exe
+11 cs11       ws: svchost.exe:7.4;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:4.9;retro_agent.exe:2.8
+              cpu: csrss.exe:1.42;explorer.exe:1.12;System:0.42; all others 3.95 s, idle 31.5 s; started: wmiprvse.exe:0.14;cmd.exe:0.02;wmic.exe:0.03; ended: cmd.exe;wmic.exe;wmiprvse.exe
+12 cs12       ws: svchost.exe:7.4;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:4.9;retro_agent.exe:2.8
+              cpu: csrss.exe:1.52;explorer.exe:1.17;retro_agent.exe:0.38; all others 3.97 s, idle 31.7 s; started: wmiprvse.exe:0.11;cmd.exe:0.03;wmic.exe:0.03; ended: cmd.exe;wmic.exe;wmiprvse.exe
+13 cs13       ws: svchost.exe:7.6;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:4.9;retro_agent.exe:3.1
+              cpu: csrss.exe:1.58;explorer.exe:1.14;System:0.42; all others 3.98 s, idle 31.3 s; started: wmiprvse.exe:0.08;cmd.exe:0.03;wmic.exe:0.03; ended: cmd.exe;wmic.exe;wmiprvse.exe
+14 cs14       ws: svchost.exe:7.8;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:4.9;retro_agent.exe:3.2
+              cpu: csrss.exe:1.33;explorer.exe:1.16;retro_agent.exe:0.53; all others 3.95 s, idle 32.0 s; started: wmiprvse.exe:0.12;wmic.exe:0.03; ended: wmic.exe;wmiprvse.exe
+15 cs15       ws: svchost.exe:7.5;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:4.8;retro_agent.exe:4.1
+              cpu: csrss.exe:1.48;explorer.exe:1.22;System:0.64; all others 4.45 s, idle 35.9 s; started: wmiprvse.exe:0.08;cmd.exe:0.05;wmic.exe:0.05; ended: cmd.exe;wmic.exe;wmiprvse.exe
+16 cs16       ws: svchost.exe:7.2;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:4.8;retro_agent.exe:4.2
+              cpu: csrss.exe:1.47;explorer.exe:1.17;svchost.exe:0.36; all others 3.72 s, idle 32.3 s; started: wmiprvse.exe:0.05;cmd.exe:0.03;wmic.exe:0.03; ended: cmd.exe;wmic.exe;wmiprvse.exe
+17 cs17       ws: svchost.exe:7.2;wmiprvse.exe:6.0;wmic.exe:5.2;retro_agent.exe:5.0;explorer.exe:4.8
+              cpu: csrss.exe:1.45;explorer.exe:1.23;System:0.53; all others 4.20 s, idle 32.2 s; started: wmiprvse.exe:0.14;cmd.exe:0.02;wmic.exe:0.06; ended: cmd.exe;wmic.exe;wmiprvse.exe
+18 cs18       ws: svchost.exe:7.1;wmiprvse.exe:6.0;retro_agent.exe:5.8;wmic.exe:5.2;explorer.exe:4.7
+              cpu: csrss.exe:1.47;explorer.exe:1.16;System:0.45; all others 3.88 s, idle 32.5 s; started: wmiprvse.exe:0.08;cmd.exe:0.02;wmic.exe:0.08; ended: cmd.exe;wmic.exe;wmiprvse.exe
+19 cs19       ws: svchost.exe:6.7;retro_agent.exe:6.7;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:4.7
+              cpu: csrss.exe:1.61;explorer.exe:1.19;System:0.42; all others 4.22 s, idle 33.3 s; started: wmiprvse.exe:0.17;cmd.exe:0.02;wmic.exe:0.09; ended: cmd.exe;wmic.exe;wmiprvse.exe
+20 cs20       ws: svchost.exe:6.8;wmiprvse.exe:6.0;wmic.exe:5.2;retro_agent.exe:5.1;explorer.exe:4.7
+              cpu: csrss.exe:1.38;explorer.exe:1.14;System:0.42; all others 3.97 s, idle 32.0 s; started: wmiprvse.exe:0.14;cmd.exe:0.05;wmic.exe:0.08; ended: cmd.exe;wmic.exe;wmiprvse.exe
+21 cs21       ws: svchost.exe:6.8;retro_agent.exe:6.1;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:4.6
+              cpu: csrss.exe:1.33;explorer.exe:0.81;svchost.exe:0.39; all others 3.41 s, idle 33.5 s; started: wmiprvse.exe:0.08;cmd.exe:0.02;wmic.exe:0.06; ended: cmd.exe;wmic.exe;wmiprvse.exe
+22 cs22       ws: svchost.exe:6.9;wmiprvse.exe:6.0;retro_agent.exe:6.0;wmic.exe:5.2;explorer.exe:4.7
+              cpu: csrss.exe:1.53;explorer.exe:1.22;retro_agent.exe:0.55; all others 4.27 s, idle 31.4 s; started: wmiprvse.exe:0.16;cmd.exe:0.02;wmic.exe:0.03; ended: cmd.exe;wmic.exe;wmiprvse.exe
+23 cs23       ws: svchost.exe:6.6;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:4.8;retro_agent.exe:2.9
+              cpu: csrss.exe:1.44;explorer.exe:1.16;System:0.47; all others 3.94 s, idle 30.3 s; started: wmiprvse.exe:0.08;cmd.exe:0.05;wmic.exe:0.05; ended: cmd.exe;wmic.exe;wmiprvse.exe
+24 tse1_warm  ws: svchost.exe:6.2;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:4.7;cmd.exe:2.4
+              cpu: csrss.exe:1.48;explorer.exe:1.25;System:0.59; all others 4.34 s, idle 33.9 s; started: wmiprvse.exe:0.08;cmd.exe:0.03;wmic.exe:0.06; ended: cmd.exe;wmic.exe;wmiprvse.exe
+25 cs24       ws: svchost.exe:6.9;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:4.8;retro_agent.exe:2.4
+              cpu: csrss.exe:1.55;explorer.exe:1.23;System:0.61; all others 4.58 s, idle 40.7 s; started: wmiprvse.exe:0.14;cmd.exe:0.03;wmic.exe:0.03; ended: cmd.exe;wmic.exe;wmiprvse.exe
+26 cs25       ws: svchost.exe:6.9;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:4.8;retro_agent.exe:2.4
+              cpu: csrss.exe:1.48;explorer.exe:1.11;System:0.52; all others 4.09 s, idle 32.0 s; started: wmiprvse.exe:0.11;cmd.exe:0.03;wmic.exe:0.09; ended: cmd.exe;wmic.exe;wmiprvse.exe
+27 cs26       ws: svchost.exe:7.1;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:4.8;retro_agent.exe:3.1
+              cpu: csrss.exe:1.41;explorer.exe:1.16;retro_agent.exe:0.64; all others 4.33 s, idle 31.2 s; started: wmiprvse.exe:0.11;cmd.exe:0.02;wmic.exe:0.06; ended: cmd.exe;wmic.exe;wmiprvse.exe
+28 cs27       ws: svchost.exe:7.1;wmiprvse.exe:6.0;wmic.exe:5.2;explorer.exe:4.8;retro_agent.exe:3.2
+              cpu: csrss.exe:1.59;explorer.exe:1.19;System:0.38; all others 4.03 s, idle 34.6 s; started: wmiprvse.exe:0.14;cmd.exe:0.03;wmic.exe:0.05; ended: cmd.exe;wmic.exe;wmiprvse.exe
+
+4. OBSERVATIONS (measurements only - nothing here decides anything about a driver)
+  fps after the reboot (A, 10 cell(s)): 50.6, 55.5, 62.1, 60.3, 74.0, 86.4, 103.6, 109.6, 110.9, 104.7 - first 46 % of the block's fastest
+      uptime before each cell, min: 3.8, 5.1, 6.2, 7.3, 8.4, 9.5, 10.5, 11.4, 12.3, 13.3; r(fps, uptime) in the block = +0.96 (n 10)
+  fps after the swap to B (B, 4 cell(s)): 104.9, 113.7, 112.7, 104.8 - first 92 % of the block's fastest
+      uptime before each cell, min: 14.2, 15.2, 16.1, 17.0; r(fps, uptime) in the block = -0.03 (n 4)
+  fps after the swap to A (A, 6 cell(s)): 89.3, 104.8, 95.9, 97.5, 95.0, 99.0 - first 85 % of the block's fastest
+      uptime before each cell, min: 18.0, 19.1, 20.0, 20.9, 21.8, 22.9; r(fps, uptime) in the block = +0.24 (n 6)
+  fps after the trim (A, 3 cell(s)): 100.3, 108.7, 119.0 - first 84 % of the block's fastest
+      uptime before each cell, min: 23.8, 24.7, 25.6; r(fps, uptime) in the block = +1.00 (n 3)
+  fps TSE (A, 1 cell(s)): 49.2
+      uptime before each cell, min: 26.6; r(fps, uptime) in the block = - (n 1)
+  fps after TSE (A, 4 cell(s)): 62.3, 105.7, 131.3, 105.6 - first 47 % of the block's fastest
+      uptime before each cell, min: 30.5, 31.6, 32.6, 33.5; r(fps, uptime) in the block = +0.73 (n 4)
+  Pearson r across the Counter-Strike cells with an fps (27 of 27), fps against:
+    AvailableBytes before                            r = +0.70 (n 27)
+    CacheBytes before                                r = -0.71 (n 27)
+    SystemCacheResidentBytes before                  r = -0.69 (n 27)
+    PoolNonpagedBytes before                         r = +0.54 (n 27)
+    PoolPagedBytes before                            r = +0.50 (n 27)
+    CommittedBytes before                            r = -0.02 (n 27)
+    the cell's hard page reads (no WMI)              r = -0.72 (n 27)
+    the cell's pages read in (no WMI)                r = -0.95 (n 27)
+    the cell's page faults (no WMI)                  r = -0.49 (n 27)
+    the cell's transition faults (no WMI)            r = -0.65 (n 27)
+    the cell's hard page reads (wmic, + a WMI start) r = -0.70 (n 27)
+    the cell's cache faults (wmic)                   r = -0.53 (n 27)
+    the cell's DPC + interrupt ms (no WMI)           r = -0.87 (n 27)
+    the cell's CPU busy % (no WMI)                   r = +0.22 (n 27)
+    system cache resident before (no WMI)            r = -0.69 (n 27)
+    available pages before (no WMI)                  r = +0.70 (n 27)
+    CPU loop wall before                             r = -0.23 (n 27)
+    CPU loop time-critical wall before               r = +0.08 (n 27)
+    CPU loop TSC MHz before                          r = -0.15 (n 27)
+    CPU loop DPC + interrupt % before                r = +0.15 (n 27)
+    other processes' CPU s during the cell           r = -0.39 (n 27)
+    uptime before                                    r = +0.54 (n 27)
+    the bench row's mem_avail_mb                     r = +0.72 (n 27)
+  pools, first read (cs01_warm before) to last (calib_end calib): nonpaged 14.99 -> 15.61 (+0.62) MB, paged 10.98 -> 12.35 (+1.37) MB; allocations nonpaged 23072 -> 26682 (+3610), paged 34778 -> 38052 (+3274)
+  AvailableBytes first -> last 130.67 -> 168.77 (+38.09) MB; CacheBytes 36.35 -> 25.34 (-11.01) MB; CommittedBytes 108.71 -> 102.59 (-6.12) MB
+  the same from XP's counters, first read (cs01_warm before cpu0) to last (calib_end calib k8): nonpaged pool 14.90 -> 15.61 (+0.71) MB, paged pool 10.85 -> 12.35 (+1.50) MB (resident 10.69 -> 9.58 (-1.11)), system cache resident 23.0 -> 14.0 (-9.0) MB, available 135.3 -> 169.7 (+34.4) MB, free system PTEs 21411 -> 21328
+  CPU loop normal-priority wall before a cell: slow cells (< 80 % of 131.3 fps, n 18) 400.2 ms, fast cells (>= 95 %, n 1) 399.8 ms - slow/fast 1.001
+  CPU loop time-critical wall before a cell: slow cells (< 80 % of 131.3 fps, n 18) 399.4 ms, fast cells (>= 95 %, n 1) 399.5 ms - slow/fast 1.000
+  CPU loop own CPU (normal) before a cell: slow cells (< 80 % of 131.3 fps, n 18) 406.2 ms, fast cells (>= 95 %, n 1) 406.2 ms - slow/fast 1.000
+  CPU loop DPC + interrupt during it, % of wall before a cell: slow cells (< 80 % of 131.3 fps, n 18) 0.2, fast cells (>= 95 %, n 1) 0.0
+  CPU loop other threads during it, % of wall before a cell: slow cells (< 80 % of 131.3 fps, n 18) 0.0, fast cells (>= 95 %, n 1) 0.0
+  CPU loop over 56 reads: TSC 2004.5..2004.5 MHz; normal wall 399.5..412.2 ms (median 399.9), time-critical 399.3..401.4 ms (median 399.4); other threads ran +0..+0 % of the normal loop's wall time and +0..+0 % of the time-critical one's; DPC + interrupt 0..4 %
+  QueryPerformanceFrequency 3579545 on every read: the ACPI PM timer - the loop's wall time does not follow the CPU's clock
+  trim: refused=0, trimmed 17 of 22 processes, working sets 28096 -> 1516 KB; wmic: AvailableBytes 167.0 -> 170.7 MB, CacheBytes 21.9 -> 21.9 MB, page writes +6
+      across it, XP's counters (t0 -> t1, 0.2 s): available 169.2 -> 174.5 MB, modified pages written 0 (in 0 writes), system cache resident 11.3 -> 11.3 MB - clean pages count as available at once, modified ones only once written
+  after the swap to B (cs10 -> cs11): Counter-Strike 109.6, 110.9, 104.7 before -> 104.9, 113.7, 112.7 after; per-run change -2.5 fps over the runs before, +3.9 over the runs after
+  after the swap to A (cs14 -> cs15): Counter-Strike 113.7, 112.7, 104.8 before -> 89.3, 104.8, 95.9 after; per-run change -4.4 fps over the runs before, +3.3 over the runs after
+  after the trim (cs20 -> cs21): Counter-Strike 97.5, 95.0, 99.0 before -> 100.3, 108.7, 119.0 after; per-run change +0.8 fps over the runs before, +9.3 over the runs after - there is no control run at this point (the same pause without a trim), and the runs before it may still be climbing by themselves: the trim's share of any change is not separable here
+  TSE tse1_warm: 49.2 fps; across it AvailableBytes 173.9 -> 176.1 MB, CacheBytes 19.4 -> 18.4 MB, system cache resident (no WMI) 9.0 -> 7.7 MB, hard page reads (no WMI) 6277
+  across TSE: Counter-Strike 100.3, 108.7, 119.0 before -> 62.3, 105.7, 131.3 after; per-run change +9.3 fps over the runs before, +34.5 over the runs after
+  cstrike\config.cfg changed across 0 of 28 cells read: none; the Valve registry key across 1: cs01_warm
+  config.cfg versions in order: bd8b83f3 (from cs01_warm)
+  other Counter-Strike files that changed across a cell: InGameDialogConfig.vdf:changed (27x); MasterServers.vdf:changed (54x); SVC_BlockCommand.log:changed (27x); ServerBrowser.vdf:changed (27x); config.cfg:changed (27x); config:changed (27x); cstrike:changed (27x); liblist.gam:changed (27x); motd_temp2.html:changed (27x); resource:changed (27x); rev_MasterServers.vdf:changed (54x); serverbrowser.vdf:changed (27x); valve.rc:changed (27x); valve:changed (27x); voice_ban.dt:changed (27x)
+  CPU seconds other processes took during the Counter-Strike cells (summed top-3 entries): csrss.exe 40.0, explorer.exe 31.0, System 10.1, retro_agent.exe 2.4, svchost.exe 0.8
+  processes that started between a cell's two process lists: wmic.exe (27x), wmiprvse.exe (27x), cmd.exe (26x) (wmiprvse.exe every cell is the bench's quiesce killing WMI and the AFTER set's first read starting it again)
+  every cell with a row ran on its arm's ICD
+  Glide on the rows: d2c099dc
+  what a read costs (calib: XP's counters read between reads; hard page reads / pages in / page faults / CPU busy ms / wall ms, each with one counter read):
+    a counter read alone (k0 -> k1): +0 / +0 / +940 / 31 / 32
+    a mem read, WMI running (k1 -> k2): +0 / +0 / +3522 / 141 / 147
+    killing wmiprvse.exe (the bench's quiesce) (k2 -> k3): +20 / +29 / +3820 / 188 / 353
+    a mem read that starts WMI (k3 -> k4): +10 / +38 / +4876 / 219 / 317
+    a mem read, WMI running again (k4 -> k5): +0 / +0 / +3525 / 156 / 154
+    the process list (k5 -> k6): +7 / +71 / +5330 / 203 / 248
+    the CPU loop (k6 -> k7): +0 / +0 / +1887 / 859 / 863
+    the file reads (k7 -> k8): +0 / +0 / +977 / 62 / 54
+  a read set's own hard page reads after its CPU loop (counters: set end - loop end; two mem reads, the process list, the file reads): BEFORE sets median 0 (n 28), AFTER sets median 118 (n 28; each starts WMI cold); the first set after the boot (cs01_warm before) 180
+
+MISSING (0 cell(s) with a gap)
+  nothing
+done 11:02:00 (exit 0)
+RELEASE: the hold cswarm/run_cswarm.sh pid 2885996 wrote on 192.168.1.124 is removed

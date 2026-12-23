@@ -1,0 +1,7 @@
+[10:26:28] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 0 timed cell(s), shots none
+[10:26:28]   the box is already held by cswarm/run_cswarm.sh pid 2885996 until 2026-12-23 15:26:28 (not this round's hold)
+[10:26:28] safe-reboot ...
+[10:28:44]   agent back; settling 150 s
+[10:31:15]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[10:31:15]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 6968 bytes
+[10:31:15] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/cswarm/round_boot/round.json

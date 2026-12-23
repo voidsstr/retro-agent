@@ -3,10 +3,90 @@
 Clean-room lane. The box is the Voodoo 5 6000 on `.124`: XP SP3, an Athlon XP 2400+ (SSE1, no SSE2) and
 255 MB. 2026-12-23. **This step measures. It decides nothing about any driver.**
 
-**Status:**
-- Built, dry-run, Wine-tested and recorder-tested on the host.
-- It has **NOT** run on the box.
-- It is **NOT** armed: there is no `READY`, and the coordinator arms it.
+**Status: RAN 2026-12-23 10:26-11:02** (`queue_main_1222.sh`; log `run_cswarm.log`). All 28 cells
+have a bench row and no read set is missing. The box was found in state 0100 and put back as found
+(`box_state_after.txt`, `local_glides_after.txt`). The result is just below; sections 1-12 are the
+plan as it was armed.
+
+## Result (2026-12-23)
+
+All numbers are from `cswsum.txt`. Table 2b holds XP's own counters for each cell, with no WMI in it.
+
+**The climb happened again.**
+- After the reboot: 50.6, 55.5, 62.1, 60.3, 74.0, 86.4, 103.6, 109.6, 110.9 fps. Against uptime,
+  r = +0.96.
+- After one Serious Sam TSE run (at 26 minutes uptime): 62.3, then 105.7, 131.3, 105.6.
+- After the ICD swap to B (0.1.106 `8b5f1da7`) and back to A (0.1.105 `a73eb2b5`): 92 % and 85 % of
+  each block's fastest on the first run, so only a small dip.
+
+**What it rules out**
+- **A slower CPU clock, or STPCLK throttling, outside the game.**
+  - The TSC read 2004.5 MHz on all 56 reads.
+  - The CPU loop's wall time was 400.2 ms before slow cells and 399.8 ms before the fastest, at normal
+    priority. At time-critical priority it was 399.4 ms against 399.5 ms.
+  - Other threads took 0 % of the loop.
+  - `QueryPerformanceFrequency` is 3579545, the ACPI PM timer, so the loop does not time itself on the
+    CPU's clock.
+- **Another process taking CPU.**
+  - `csrss.exe` took 1.3-1.7 s and `explorer.exe` 1.1-1.2 s in every cell, slow or fast.
+  - The only processes started inside a cell were the read set's own `wmic`, `wmiprvse` and `cmd`.
+- **A CS setting.** `cstrike\config.cfg` kept one md5 (`bd8b83f3`) across all 28 cells. The Valve
+  registry key changed once, in the first cell.
+- **Time since the boot.** TSE at 26 minutes uptime brought the next run back down to 62.3 fps.
+- **A kernel pool leak as the cause.**
+  - Over the 28 cells, nonpaged pool grew 0.62 MB and paged pool 1.37 MB.
+  - The nonpaged growth came in steps: the first cell, the first cell after the swap back, and the last
+    cell.
+  - The pool sizes do not fall with the fps. Without pool tags, the owner of the growth is unknown.
+
+**What follows the fps: reading from the disk during the cell**
+
+| XP counter over the cell (table 2b) | r against fps, 27 CS cells | slow cells (cs01-04, cs24) | fast cells (cs07-13) |
+|---|---|---|---|
+| pages read in | **-0.95** | 22,000-24,300 (about 90 MB) | 10,000-11,600 (about 40 MB) |
+| hard read operations | -0.72 | 2,900-4,100 | 1,780-1,950 |
+| DPC + interrupt ms | -0.87 | 900-1,125 | 560-690 |
+
+- **The extra time matches the extra reads.** cs01 ran its demo 11.2 s longer than cs08 (20.66 s
+  against 9.53 s) and made 2,317 more read operations. That is about 4.8 ms a read, the speed of a
+  seeking IDE disk.
+- **XP's system cache shrank as CS got faster.** Before a cell, r = -0.69. It held 23 MB after the boot
+  and 8-10 MB when CS was fast. So the cache candidate in section 2 does not fit as written.
+  - Between runs, CS's files wait on XP's standby list. That list is counted as available memory, and
+    XP has no counter for it.
+- **Writes to the pagefile.** 2,019 and 1,731 pages were written to the pagefile in the first runs
+  after the boot (about 8 MB, cs02-cs03), then 576, then none. XP was still paging other processes'
+  memory out while CS was slow.
+- **Reading (unproven):** every CS launch reads at least about 40 MB from the disk. While XP's memory
+  settles after a boot or a large game, it reads about 90 MB, and the demo waits on the disk.
+  - **Not measured:** which files these are, and whether the reads fall during the demo or during the
+    load. The correlation of -0.95 only says that they move with the demo's speed.
+
+**What is not explained**
+- **Warm cells spread widely.** Taking a cell as warm when it read in fewer than 13,000 pages:
+  - A had 16 warm cells, 86.4-131.3 fps, mean 104.9, SD 10.4 (CV 9.9 %).
+  - B had 4 warm cells, 104.8-113.7, mean 109.0.
+  - cs25 and cs26 read in the same 10,000 pages and ran 105.7 and 131.3 fps.
+- **No driver conclusion**, by design. B's 4 runs fall inside A's spread.
+- **Every CS run starts about 290 MB of fresh, zeroed memory on a 255 MB box.** Each cell took
+  71,000-84,000 demand-zero faults, slow or fast, and about 82,000 transition faults. A process that
+  allocates and frees that much takes pages from the same standby list that holds CS's files between
+  runs.
+  - **Not measured:** which process allocates them: the game, our ICD, Glide or DirectSound.
+
+**What it changes**
+- **CS 1.6 on `.124` cannot settle a small A/B.** With a CV near 10 %:
+  - Telling a 3 % difference would need well over 100 runs per arm.
+  - About 15 runs per arm resolve a 10 % difference.
+  - Gates should judge small ICD or Glide changes on Quake II, Quake III and RtCW, and use CS only for
+    large effects and for its pictures.
+  - A CS cell counts only when its pages read in are near the warm level (2b `pg in` under about
+    13,000). Never take one right after a boot or after TSE.
+- **Next, measured on the host: how much memory our ICD itself takes and frees each frame.** Count our
+  ICD's heap and `VirtualAlloc` traffic per frame under Wine. If it churns, cutting that saves CPU and
+  leaves XP's standby list alone.
+- **For the user: the box has 255 MB.** More memory would likely remove the post-boot disk waits. That
+  is a hardware decision, and it is unproven.
 
 Queue line, relative to `perf_1221`:
 

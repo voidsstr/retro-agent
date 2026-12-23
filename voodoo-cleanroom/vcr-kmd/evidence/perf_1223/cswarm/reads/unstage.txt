@@ -1,0 +1,1 @@
+unstage 2026-12-23T16:01:58Z: deleted C:\RETRO_AGENT\cr\cswarm_cpuloop.exe, C:\RETRO_AGENT\cr\cswarm_memtrim.exe; left: nothing -> OK

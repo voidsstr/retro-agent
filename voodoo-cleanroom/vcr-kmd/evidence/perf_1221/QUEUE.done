@@ -15,3 +15,15 @@ rtmodes
 overlap
 ue1prof2
 overlap2
+ue1gate
+ue1prof3
+icd0105
+../perf_1222/icd0105_d3redo
+../perf_1222/glide094k
+../perf_1222/icd0106q
+../perf_1222/glide094l_fifostat
+../perf_1222/ringcost
+../perf_1222/icd0105_rtcs
+../perf_1223/icd0106
+../perf_1223/glide094m_shadow
+../perf_1223/cswarm

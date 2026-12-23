@@ -1,0 +1,71 @@
+utc,step,event,ok
+2026-12-23T15:26:26Z,stage,start,
+2026-12-23T15:26:26Z,stage,end,1
+2026-12-23T15:26:26Z,icd A,start,
+2026-12-23T15:26:28Z,icd A,end,1
+2026-12-23T15:26:28Z,boot,start,
+2026-12-23T15:31:15Z,boot,end,1
+2026-12-23T15:31:15Z,cell cs01_warm A,start,
+2026-12-23T15:32:33Z,cell cs01_warm A,end,1
+2026-12-23T15:32:33Z,cell cs02 A,start,
+2026-12-23T15:33:41Z,cell cs02 A,end,1
+2026-12-23T15:33:41Z,cell cs03 A,start,
+2026-12-23T15:34:49Z,cell cs03 A,end,1
+2026-12-23T15:34:49Z,cell cs04 A,start,
+2026-12-23T15:35:56Z,cell cs04 A,end,1
+2026-12-23T15:35:56Z,cell cs05 A,start,
+2026-12-23T15:36:57Z,cell cs05 A,end,1
+2026-12-23T15:36:57Z,cell cs06 A,start,
+2026-12-23T15:37:59Z,cell cs06 A,end,1
+2026-12-23T15:37:59Z,cell cs07 A,start,
+2026-12-23T15:38:54Z,cell cs07 A,end,1
+2026-12-23T15:38:54Z,cell cs08 A,start,
+2026-12-23T15:39:49Z,cell cs08 A,end,1
+2026-12-23T15:39:49Z,cell cs09 A,start,
+2026-12-23T15:40:44Z,cell cs09 A,end,1
+2026-12-23T15:40:44Z,cell cs10 A,start,
+2026-12-23T15:41:39Z,cell cs10 A,end,1
+2026-12-23T15:41:39Z,icd B,start,
+2026-12-23T15:41:42Z,icd B,end,1
+2026-12-23T15:41:42Z,cell cs11 B,start,
+2026-12-23T15:42:37Z,cell cs11 B,end,1
+2026-12-23T15:42:37Z,cell cs12 B,start,
+2026-12-23T15:43:33Z,cell cs12 B,end,1
+2026-12-23T15:43:33Z,cell cs13 B,start,
+2026-12-23T15:44:28Z,cell cs13 B,end,1
+2026-12-23T15:44:28Z,cell cs14 B,start,
+2026-12-23T15:45:24Z,cell cs14 B,end,1
+2026-12-23T15:45:24Z,icd A,start,
+2026-12-23T15:45:27Z,icd A,end,1
+2026-12-23T15:45:27Z,cell cs15 A,start,
+2026-12-23T15:46:31Z,cell cs15 A,end,1
+2026-12-23T15:46:31Z,cell cs16 A,start,
+2026-12-23T15:47:27Z,cell cs16 A,end,1
+2026-12-23T15:47:27Z,cell cs17 A,start,
+2026-12-23T15:48:21Z,cell cs17 A,end,1
+2026-12-23T15:48:21Z,cell cs18 A,start,
+2026-12-23T15:49:16Z,cell cs18 A,end,1
+2026-12-23T15:49:16Z,cell cs19 A,start,
+2026-12-23T15:50:18Z,cell cs19 A,end,1
+2026-12-23T15:50:18Z,cell cs20 A,start,
+2026-12-23T15:51:13Z,cell cs20 A,end,1
+2026-12-23T15:51:13Z,trim,start,
+2026-12-23T15:51:13Z,trim,end,1
+2026-12-23T15:51:13Z,cell cs21 A,start,
+2026-12-23T15:52:09Z,cell cs21 A,end,1
+2026-12-23T15:52:09Z,cell cs22 A,start,
+2026-12-23T15:53:04Z,cell cs22 A,end,1
+2026-12-23T15:53:04Z,cell cs23 A,start,
+2026-12-23T15:53:59Z,cell cs23 A,end,1
+2026-12-23T15:53:59Z,cell tse1_warm A,start,
+2026-12-23T15:57:55Z,cell tse1_warm A,end,1
+2026-12-23T15:57:55Z,cell cs24 A,start,
+2026-12-23T15:59:03Z,cell cs24 A,end,1
+2026-12-23T15:59:03Z,cell cs25 A,start,
+2026-12-23T15:59:59Z,cell cs25 A,end,1
+2026-12-23T15:59:59Z,cell cs26 A,start,
+2026-12-23T16:00:55Z,cell cs26 A,end,1
+2026-12-23T16:00:55Z,cell cs27 A,start,
+2026-12-23T16:01:53Z,cell cs27 A,end,1
+2026-12-23T16:01:53Z,calib,start,
+2026-12-23T16:01:56Z,calib,end,1

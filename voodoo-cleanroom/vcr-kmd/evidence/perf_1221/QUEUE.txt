@@ -21,7 +21,13 @@ overlap2 overlap2/run_overlap2.sh
 ue1gate ue1gate/run_ue1gate.sh
 ue1prof3 ue1prof3/run_ue1prof3.sh
 icd0105 icd0105/run_gate.sh
+../perf_1222/icd0105_d3redo ../perf_1222/icd0105_d3redo/run_gate.sh
 ../perf_1222/glide094k ../perf_1222/glide094k/run_gate.sh
 ../perf_1222/icd0106q ../perf_1222/icd0106q/run_gate.sh
 ../perf_1222/glide094l_fifostat ../perf_1222/glide094l_fifostat/run_fifostat.sh
 deploy0104 deploy0104/run_deploy.sh
+../perf_1222/ringcost ../perf_1222/ringcost/run_ringcost.sh
+../perf_1222/icd0105_rtcs ../perf_1222/icd0105_rtcs/run_gate.sh
+../perf_1223/icd0106 ../perf_1223/icd0106/run_gate.sh
+../perf_1223/glide094m_shadow ../perf_1223/glide094m_shadow/run_gate.sh
+../perf_1223/cswarm ../perf_1223/cswarm/run_cswarm.sh

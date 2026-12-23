@@ -1,0 +1,2 @@
+utc,step,host_s,refused,why,how,debugpriv,procs,trimmed,failed,unopened,skipped,ws_before_kb,ws_after_kb,note
+2026-12-23T15:51:13Z,trim,0.47,0,,EmptyWorkingSet,1,22,17,0,0,5,28096,1516,
