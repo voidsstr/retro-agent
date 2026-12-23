@@ -8,6 +8,8 @@
 #   GLIDE_V2_TREE=/path/to/clone bash ...                # another checkout
 #   V2_FANSTAT=1 V2_OUT=<dir> bash ...                    # measurement build (make reads it
 #                                                        # from the environment; gdraw.c)
+#   V2_UNPACKPROCS=0 V2_OUT=<dir> bash ...                # no unpacked colour setup procs
+#                                                        # (fork e2706dd+; = fork 3184842)
 #
 # Output: voodoo-cleanroom/voodoo2/out/
 #   glide2x_v2.dll      Glide 2, 3dfx's x86 asm triangle setup (USE_X86=1)
@@ -146,9 +148,13 @@ g3
 
 {
   echo "voodoo2 lane build $(date -u +%FT%TZ)"
-  echo "tree: $TREE @ $(git -C "$TREE" rev-parse --short HEAD) ($(git -C "$TREE" rev-parse --abbrev-ref HEAD))$(git -C "$TREE" diff --quiet || echo ' +uncommitted')"
+  # uncommitted = a tracked file changed OR a file git does not know (the fork's .gitignore covers
+  # what the build itself writes, so anything left is source that is in no commit)
+  echo "tree: $TREE @ $(git -C "$TREE" rev-parse --short HEAD) ($(git -C "$TREE" rev-parse --abbrev-ref HEAD))$([ -z "$(git -C "$TREE" status --porcelain --untracked-files=normal)" ] || echo ' +uncommitted')"
   echo "cpu flags: $CPUFLAGS"
   [ -n "${V2_FANSTAT:-}" ] && echo "V2_FANSTAT=$V2_FANSTAT: a MEASUREMENT build (glide2x_v2.dll counts vertex continuations) - never ship it"
+  # make reads V2_UNPACKPROCS from the environment (fork e2706dd+): 0 = the one generic setup proc
+  [ -n "${V2_UNPACKPROCS:-}" ] && echo "V2_UNPACKPROCS=$V2_UNPACKPROCS (0: no unpacked colour setup procs, as fork 3184842)"
   for f in "$OUT"/*.dll; do echo "$(md5sum "$f" | cut -c1-32)  $(stat -c %s "$f")  $(basename "$f")"; done
   echo "3dfx art signatures found: none (art-signatures.txt)"
   echo "audit (allowed functions only):"; for a in "$OUT"/*.audit; do echo "  $(basename "$a"):"; sed 's/^/    /' "$a"; done

@@ -65,6 +65,19 @@
 ** grBufferClear, which clears only the clip window (v2iter 1, 2026-12-22, left it at the last
 ** region's, so its alpha comb blended over the previous frame's and drifted from frame 2 on).
 **
+** SCENE B (v2iter 3, 2026-12-23), frames 15-20: POINTS AND LINES (grDrawPoint, grDrawLine), which
+** a Glide sends through its own paths, not the triangle setup. Built after scene A from the same
+** LCG, so frames 0-14 are v2iter 2's, pixel for pixel. Untextured, iterated colour:
+**   y   0- 95  48 horizontal Gouraud lines (y = 2k + 0.5), the comb's colours and fractions
+**   y  96-191  96 lines in every direction and length, random fractional colours, snapped
+**   y 192-287  3,840 points on a 4-px grid, random fractional colours
+**   y 288-319  points in 4x2 blocks at the 565 steps (v - 0.5, -0.25, -0.001, +0.001, +0.25, +0.5)
+**              and out of range (255.5, 255.999, 256, 300, -0.5, -10: all three channels, and R
+**              alone with G 128, B 64)
+**   y 320-351  lines with the same out-of-range colours, flat and as gradients that cross the range
+**   y 352-415  lines with iterated fractional alpha over a grey quad, SRC_ALPHA/ONE_MINUS_SRC_ALPHA
+**   y 416-479  points with random fractional colour and alpha over a grey quad, the same blend
+**
 ** Deterministic: no timer, no random source but a fixed LCG. No C runtime: kernel32 + user32 only.
 ** Built for a P54C by build.sh (no CMOV, MMX, SSE, FCOMI).
 */
@@ -135,6 +148,8 @@ typedef unsigned long (__stdcall *fu1)(int);
 typedef void  (__stdcall *ftex)(int, unsigned long, unsigned long, TexInfo *);
 typedef unsigned long (__stdcall *fopen7)(unsigned long, int, int, int, int, int, int);
 typedef void  (__stdcall *ftri)(const void *, const void *, const void *);
+typedef void  (__stdcall *fpt)(const void *);
+typedef void  (__stdcall *fln)(const void *, const void *);
 typedef int   (__stdcall *fread7)(int, unsigned long, unsigned long, unsigned long, unsigned long,
                                   unsigned long, void *);
 
@@ -145,6 +160,8 @@ static struct {
     fi1 sel;
     fopen7 open;
     ftri tri;
+    fpt point;
+    fln line;
     fv5 ccomb, acomb;
     fv4 blendf, clip;
     fv1 dither, dbmode, dmask, cull, atest, fog, chroma;
@@ -222,15 +239,16 @@ static void env(const char *name)
 }
 
 /* ---- the scene, built once ------------------------------------------------------------------ */
-#define MAXV 12288
-#define MAXOP 8192
-enum { OP_TRI, OP_BLEND, OP_CC, OP_AC, OP_CLIP };
+#define MAXV 16384
+#define MAXOP 16384
+enum { OP_TRI, OP_BLEND, OP_CC, OP_AC, OP_CLIP, OP_POINT, OP_LINE };
 typedef struct { int t, p[5]; } Op;
 enum { M_EXACT, M_MODEL, M_ROUND, M_FLOOR, NMODES };
 static const char *mode_name[NMODES] = { "exact", "model", "round", "floor" };
 
 static Vtx *VX[NMODES];         /* the vertex pool, once per colour mode */
 static int nv, nop, overflow;
+static int nopA;                /* ops [0, nopA) are scene A (frames 0-14), [nopA, nop) scene B */
 static Op *OPS;
 static unsigned long lcg = 0x2610u;
 static unsigned short tex[64 * 64];
@@ -276,6 +294,8 @@ static void op(int t, int a, int b, int c, int d, int e)
 }
 
 static void tri(int a, int b, int c) { op(OP_TRI, a, b, c, 0, 0); }
+static void point(int a) { op(OP_POINT, a, 0, 0, 0, 0); }
+static void line(int a, int b) { op(OP_LINE, a, b, 0, 0, 0); }
 static void blend(int sf, int df) { op(OP_BLEND, sf, df, B_ONE, B_ZERO, 0); }
 static void clip(int x0, int y0, int x1, int y1) { op(OP_CLIP, x0, y0, x1, y1, 0); }
 static void untextured(void)
@@ -502,6 +522,120 @@ static void build_scene(void)
     }
 }
 
+/* ---- scene B: points and lines (frames 15-20) ----------------------------------------------- */
+static void block_points(float x0, float y0, int w, int h, float r, float g, float b, float a)
+{
+    int i, j;
+    for (j = 0; j < h; j++)
+        for (i = 0; i < w; i++)
+            point(vtx(x0 + (float)i + 0.5f, y0 + (float)j + 0.5f, r, g, b, a, 0, 0));
+}
+
+static void build_scene_b(void)
+{
+    int i, j, k;
+    float c0[4], c1[4];
+    static const float oor[6] = { 255.5f, 255.999f, 256.0f, 300.0f, -0.5f, -10.0f };
+
+    nopA = nop;
+    untextured();
+    blend(B_ONE, B_ZERO);
+
+    /* y 0-95: the comb as lines */
+    clip(0, 0, 640, 96);
+    for (k = 0; k < 48; k++) {
+        float fr = (float)(k & 31) / 32.0f, fg = (float)((k * 11) & 31) / 32.0f;
+        float fb = (float)((k * 19) & 31) / 32.0f;
+        float y = (float)(2 * k) + 0.5f;
+        c0[0] = 32.0f + fr; c0[1] = 64.0f + fg; c0[2] = 96.0f + fb;
+        c1[0] = 56.0f + fr; c1[1] = 80.0f + fg; c1[2] = 120.0f + fb;
+        line(vtx(0.5f, y, c0[0], c0[1], c0[2], 255.0f, 0, 0), vtx(639.5f, y, c1[0], c1[1], c1[2], 255.0f, 0, 0));
+    }
+
+    /* y 96-191: lines in every direction and length, snapped */
+    clip(0, 96, 640, 192);
+    for (i = 0; i < 96; i++) {
+        float x0, y0, x1, y1, ang, len;
+        x0 = 8.0f + rnd() * 624.0f;
+        y0 = 100.0f + rnd() * 88.0f;
+        ang = rnd() * 6.2831853f;
+        len = (i % 3 == 0) ? 2.0f + rnd() * 8.0f : 20.0f + rnd() * 300.0f;
+        {
+            /* cos/sin without a C runtime: a short series is enough for a direction */
+            float a2 = ang - 3.14159265f, s2 = a2 * a2;
+            float cs = -(1.0f - s2 / 2 + s2 * s2 / 24 - s2 * s2 * s2 / 720 + s2 * s2 * s2 * s2 / 40320);
+            float sn = -(a2 - a2 * s2 / 6 + a2 * s2 * s2 / 120 - a2 * s2 * s2 * s2 / 5040 + a2 * s2 * s2 * s2 * s2 / 362880);
+            x1 = x0 + cs * len;
+            y1 = y0 + sn * len * 0.3f;
+        }
+        /* both ends on the screen, inside the region: Glide does not clip a vertex */
+        if (x1 < 1.0f) x1 = 1.0f;
+        if (x1 > 638.0f) x1 = 638.0f;
+        if (y1 < 97.0f) y1 = 97.0f;
+        if (y1 > 190.0f) y1 = 190.0f;
+        line(vtx(snapv(x0), snapv(y0), rnd() * 255.0f, rnd() * 255.0f, rnd() * 255.0f, 255.0f, 0, 0),
+             vtx(snapv(x1), snapv(y1), rnd() * 255.0f, rnd() * 255.0f, rnd() * 255.0f, 255.0f, 0, 0));
+    }
+
+    /* y 192-287: a grid of points, random fractional colours */
+    clip(0, 192, 640, 288);
+    for (j = 0; j < 24; j++)
+        for (i = 0; i < 160; i++)
+            point(vtx(4.0f * (float)i + 1.5f, 192.0f + 4.0f * (float)j + 1.5f,
+                      rnd() * 255.0f, rnd() * 255.0f, rnd() * 255.0f, 255.0f, 0, 0));
+
+    /* y 288-319: points at the 565 steps, and out of range */
+    clip(0, 288, 640, 320);
+    for (k = 0; k < 7; k++) {
+        static const float d[6] = { -0.5f, -0.25f, -0.001f, 0.001f, 0.25f, 0.5f };
+        float v = 48.0f + 32.0f * (float)k;
+        for (j = 0; j < 6; j++)
+            block_points(40.0f * (float)k + 4.0f * (float)j, 288.0f, 4, 2, v + d[j], v + d[j], v + d[j], 255.0f);
+        for (j = 0; j < 6; j++)          /* green steps every 4 */
+            block_points(40.0f * (float)k + 4.0f * (float)j, 292.0f, 4, 2, 0.0f, v + 2.0f + d[j], 0.0f, 255.0f);
+    }
+    for (k = 0; k < 6; k++) {
+        block_points(320.0f + 48.0f * (float)k, 288.0f, 8, 4, oor[k], oor[k], oor[k], 255.0f);
+        block_points(320.0f + 48.0f * (float)k, 296.0f, 8, 4, oor[k], 128.0f, 64.0f, 255.0f);
+        block_points(320.0f + 48.0f * (float)k, 304.0f, 8, 4, 64.0f, oor[k], 128.0f, 255.0f);
+        block_points(320.0f + 48.0f * (float)k, 312.0f, 8, 4, 128.0f, 64.0f, oor[k], 255.0f);
+    }
+
+    /* y 320-351: lines with out-of-range colours */
+    clip(0, 320, 640, 352);
+    for (k = 0; k < 6; k++) {
+        float y = 320.0f + 2.0f * (float)k + 0.5f;
+        line(vtx(0.5f, y, oor[k], oor[k], oor[k], 255.0f, 0, 0), vtx(639.5f, y, oor[k], oor[k], oor[k], 255.0f, 0, 0));
+        line(vtx(0.5f, y + 12.0f, oor[k], 128.0f, 64.0f, 255.0f, 0, 0),
+             vtx(639.5f, y + 12.0f, 64.0f, oor[k], 128.0f, 255.0f, 0, 0));
+    }
+    for (k = 0; k < 4; k++) {           /* gradients that cross out of the range and back */
+        float y = 344.0f + 2.0f * (float)k + 0.5f;
+        line(vtx(0.5f, y, -10.0f + (float)k * 0.25f, 300.0f, 128.0f + (float)k * 0.5f, 255.0f, 0, 0),
+             vtx(639.5f, y, 300.0f, -10.0f + (float)k * 0.375f, 128.0f, 255.0f, 0, 0));
+    }
+
+    /* y 352-415: lines with iterated fractional alpha over grey */
+    clip(0, 352, 640, 416);
+    flatq(0.0f, 352.0f, 640.0f, 416.0f, 96.0f, 96.0f, 96.0f, 255.0f);
+    blend(B_SA, B_OMSA);
+    for (k = 0; k < 32; k++) {
+        float f = (float)k / 32.0f, y = 352.0f + 2.0f * (float)k + 0.5f;
+        line(vtx(0.5f, y, 250.0f, 200.0f + f, 40.0f + f, 32.0f + f, 0, 0),
+             vtx(639.5f, y, 250.0f, 200.0f + f, 40.0f + f, 224.0f + f, 0, 0));
+    }
+
+    /* y 416-479: points with fractional colour and alpha over grey */
+    clip(0, 416, 640, 480);
+    blend(B_ONE, B_ZERO);
+    flatq(0.0f, 416.0f, 640.0f, 480.0f, 96.0f, 96.0f, 96.0f, 255.0f);
+    blend(B_SA, B_OMSA);
+    for (j = 0; j < 16; j++)
+        for (i = 0; i < 160; i++)
+            point(vtx(4.0f * (float)i + 1.5f, 416.0f + 4.0f * (float)j + 1.5f,
+                      rnd() * 255.0f, rnd() * 255.0f, rnd() * 255.0f, rnd() * 255.0f, 0, 0));
+}
+
 /* ---- the colour modes: whole numbers made from the exact floats, once ----------------------- */
 static float fl(float v)
 {
@@ -547,17 +681,25 @@ static void make_modes(void)
 }
 
 /* ---- drawing -------------------------------------------------------------------------------- */
-static int tri_logged;
+static int tri_logged, point_logged, line_logged;
 
-static void replay(const Vtx *v)
+static void replay(const Vtx *v, int from, int to)
 {
     int i;
-    for (i = 0; i < nop; i++) {
+    for (i = from; i < to; i++) {
         const Op *o = &OPS[i];
         switch (o->t) {
         case OP_TRI:
             G.tri(&v[o->p[0]], &v[o->p[1]], &v[o->p[2]]);
             if (!tri_logged) { tri_logged = 1; fpu_log("after-first-grDrawTriangle"); }
+            break;
+        case OP_POINT:
+            G.point(&v[o->p[0]]);
+            if (!point_logged) { point_logged = 1; fpu_log("after-first-grDrawPoint"); }
+            break;
+        case OP_LINE:
+            G.line(&v[o->p[0]], &v[o->p[1]]);
+            if (!line_logged) { line_logged = 1; fpu_log("after-first-grDrawLine"); }
             break;
         case OP_BLEND: G.blendf(o->p[0], o->p[1], o->p[2], o->p[3]); break;
         case OP_CC: G.ccomb(o->p[0], o->p[1], o->p[2], o->p[3], o->p[4]); break;
@@ -567,24 +709,31 @@ static void replay(const Vtx *v)
     }
 }
 
-/* the frames: control word (-1 = leave what the DLL left), dither, colour mode */
+/* the frames: control word (-1 = leave what the DLL left), dither, colour mode, scene (0 = A, 1 = B) */
 #define INHERIT (-1)
-static const int FRAMES[][3] = {
-    { INHERIT, GR_DITHER_4x4, M_EXACT },
-    { 0x027F, GR_DITHER_4x4, M_EXACT },
-    { 0x027F, GR_DITHER_2x2, M_EXACT },
-    { 0x027F, GR_DITHER_DISABLE, M_EXACT },
-    { 0x027F, GR_DITHER_DISABLE, M_MODEL },
-    { 0x027F, GR_DITHER_DISABLE, M_ROUND },
-    { 0x027F, GR_DITHER_DISABLE, M_FLOOR },
-    { 0x027F, GR_DITHER_4x4, M_MODEL },
-    { 0x007F, GR_DITHER_DISABLE, M_EXACT },
-    { 0x007F, GR_DITHER_4x4, M_EXACT },
-    { 0x0C7F, GR_DITHER_DISABLE, M_EXACT },
-    { 0x0C7F, GR_DITHER_4x4, M_EXACT },
-    { 0x037F, GR_DITHER_DISABLE, M_EXACT },
-    { 0x0E7F, GR_DITHER_DISABLE, M_EXACT },
-    { 0x027F, GR_DITHER_DISABLE, M_EXACT },
+static const int FRAMES[][4] = {
+    { INHERIT, GR_DITHER_4x4, M_EXACT, 0 },
+    { 0x027F, GR_DITHER_4x4, M_EXACT, 0 },
+    { 0x027F, GR_DITHER_2x2, M_EXACT, 0 },
+    { 0x027F, GR_DITHER_DISABLE, M_EXACT, 0 },
+    { 0x027F, GR_DITHER_DISABLE, M_MODEL, 0 },
+    { 0x027F, GR_DITHER_DISABLE, M_ROUND, 0 },
+    { 0x027F, GR_DITHER_DISABLE, M_FLOOR, 0 },
+    { 0x027F, GR_DITHER_4x4, M_MODEL, 0 },
+    { 0x007F, GR_DITHER_DISABLE, M_EXACT, 0 },
+    { 0x007F, GR_DITHER_4x4, M_EXACT, 0 },
+    { 0x0C7F, GR_DITHER_DISABLE, M_EXACT, 0 },
+    { 0x0C7F, GR_DITHER_4x4, M_EXACT, 0 },
+    { 0x037F, GR_DITHER_DISABLE, M_EXACT, 0 },
+    { 0x0E7F, GR_DITHER_DISABLE, M_EXACT, 0 },
+    { 0x027F, GR_DITHER_DISABLE, M_EXACT, 0 },
+    /* scene B: points and lines */
+    { 0x027F, GR_DITHER_DISABLE, M_EXACT, 1 },
+    { 0x027F, GR_DITHER_4x4, M_EXACT, 1 },
+    { 0x027F, GR_DITHER_DISABLE, M_MODEL, 1 },
+    { 0x027F, GR_DITHER_DISABLE, M_ROUND, 1 },
+    { 0x0C7F, GR_DITHER_DISABLE, M_EXACT, 1 },
+    { 0x027F, GR_DITHER_DISABLE, M_EXACT, 1 },
 };
 #define NFRAMES ((int)(sizeof FRAMES / sizeof FRAMES[0]))
 
@@ -607,7 +756,7 @@ static void frame(int n)
     unsigned char hdr[32];
     HANDLE f;
     DWORD wr;
-    int ok, i, fcw = FRAMES[n][0], dither = FRAMES[n][1], mode = FRAMES[n][2];
+    int ok, i, fcw = FRAMES[n][0], dither = FRAMES[n][1], mode = FRAMES[n][2], scene = FRAMES[n][3];
     unsigned long sum;
 
     if (fcw != INHERIT) fpu_set((unsigned short)fcw);
@@ -616,7 +765,8 @@ static void frame(int n)
     G.clip(0, 0, W, H);          /* grBufferClear clears only the clip window (v2iter 1 did not */
     G.clear(0, 0, 0);            /* reset it, so its alpha comb blended over the last frame's)   */
     G.dither(dither);
-    replay(VX[mode]);
+    if (scene) replay(VX[mode], nopA, nop);
+    else replay(VX[mode], 0, nopA);
     wsprintfA(where, "frame%02d-drawn", n);
     fpu_log(where);
     if (api == 2) G.idle(); else G.fin();      /* the chip has finished the frame */
@@ -631,7 +781,7 @@ static void frame(int n)
     p32(hdr + 8, (unsigned long)n);
     p32(hdr + 12, (unsigned long)fcw);          /* 0xffffffff = inherited */
     p32(hdr + 16, (unsigned long)dither);
-    p32(hdr + 20, (unsigned long)mode);
+    p32(hdr + 20, (unsigned long)mode | ((unsigned long)scene << 8));   /* scene in bits 8-15 */
     p32(hdr + 24, (unsigned long)(ok != 0));
     p32(hdr + 28, sum);
     wsprintfA(path, "%s\\%s%02d.RAW", dir, tag, n);
@@ -640,8 +790,9 @@ static void frame(int n)
     i = WriteFile(f, hdr, 32, &wr, NULL) && wr == 32 &&
         WriteFile(f, px, W * H * 2, &wr, NULL) && wr == W * H * 2;
     CloseHandle(f);
-    lg("frame %d fcw=%04x dither=%d mode=%s read=%d fnv=%08lx file=%s write=%s", n,
-       fcw == INHERIT ? 0xffff : fcw, dither, mode_name[mode], ok, sum, path, i ? "ok" : "FAILED");
+    lg("frame %d fcw=%04x dither=%d mode=%s read=%d fnv=%08lx file=%s write=%s scene=%c", n,
+       fcw == INHERIT ? 0xffff : fcw, dither, mode_name[mode], ok, sum, path, i ? "ok" : "FAILED",
+       scene ? 'B' : 'A');
 }
 
 static int arg_next(const char **s, char *out, int max)
@@ -676,7 +827,7 @@ void WINAPI _start(void)
     wsprintfA(path, "%s\\%s.LOG", dir, tag);
     logf = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (logf == INVALID_HANDLE_VALUE) ExitProcess(9);
-    lg("v2iter 2 api=%d tag=%s dir=%s frames=%d", api, tag, dir, NFRAMES);
+    lg("v2iter 3 api=%d tag=%s dir=%s frames=%d", api, tag, dir, NFRAMES);
     lg("fpu entry cw=%04x sw=%04x", (unsigned)cw0, (unsigned)sw0);
     fpu_log("set-027F");
     env("FX_GLIDE_NO_SPLASH");
@@ -693,6 +844,11 @@ void WINAPI _start(void)
     if (!OPS || !px) { lg("FAIL: no memory"); ExitProcess(6); }
     build_texture();
     build_scene();
+    {
+        unsigned long h = fnv((const unsigned char *)VX[M_EXACT], (unsigned long)nv * sizeof(Vtx));
+        lg("scene A vertices=%d ops=%d fnv exact=%08lx", nv, nop, h);   /* v2iter 2's scene line */
+    }
+    build_scene_b();
     if (overflow) { lg("FAIL: the scene overflows MAXV/MAXOP"); ExitProcess(8); }
     make_modes();
     {
@@ -721,6 +877,8 @@ void WINAPI _start(void)
     G.sel    = (fi1)sym("_grSstSelect@4");
     G.open   = (fopen7)sym("_grSstWinOpen@28");
     G.tri    = (ftri)sym("_grDrawTriangle@12");
+    G.point  = (fpt)sym("_grDrawPoint@4");
+    G.line   = (fln)sym("_grDrawLine@8");
     G.ccomb  = (fv5)sym("_grColorCombine@20");
     G.acomb  = (fv5)sym("_grAlphaCombine@20");
     G.blendf = (fv4)sym("_grAlphaBlendFunction@16");
@@ -753,7 +911,7 @@ void WINAPI _start(void)
         G.close3  = (fv1)sym("_grSstWinClose@4");
         G.string3 = (fstr)sym("_grGetString@4");
     }
-    if (!G.init || !G.shut || !G.sel || !G.open || !G.tri || !G.ccomb || !G.acomb || !G.blendf ||
+    if (!G.init || !G.shut || !G.sel || !G.open || !G.tri || !G.point || !G.line || !G.ccomb || !G.acomb || !G.blendf ||
         !G.clip || !G.dither || !G.dbmode || !G.dmask || !G.cull || !G.atest || !G.fog || !G.chroma ||
         !G.clear || !G.swap || !G.read || !G.tcomb || !G.tfilter || !G.tclamp || !G.tmipmap ||
         !G.tminaddr || !G.tdownload || !G.tsource ||

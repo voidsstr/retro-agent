@@ -12,6 +12,10 @@ of the DLL's own whole-number frames (model/round/floor) its fractional frame eq
 x87 control word in force changed the picture, and - from the dither-off comb rows - the start
 value each DLL's gradients effectively begin at, against the fractional value the program sent.
 Pure host code: reads the frames, never the DLLs.
+
+v2iter 3 adds scene B (frames 15-20: points and lines, grDrawPoint and grDrawLine). Its frames carry
+the scene in bits 8-15 of the header's mode word; they are compared by REGIONS_B, and the within/cross
+checks are made per scene. A v2iter 2 run (15 frames, scene A only) still reads.
 """
 import argparse
 import json
@@ -36,6 +40,17 @@ REGIONS = {                       # name: (x0, y0, x1, y1), half-open
     "whole_gouraud_control": (320, 448, 480, 480),
     "byte_roundtrip": (480, 448, 640, 480),
 }
+REGIONS_B = {                     # scene B (v2iter 3): points and lines
+    "lines_comb": (0, 0, 640, 96),
+    "lines_random": (0, 96, 640, 192),
+    "points_grid": (0, 192, 640, 288),
+    "points_steps": (0, 288, 320, 320),
+    "points_range": (320, 288, 640, 320),
+    "lines_range": (0, 320, 640, 352),
+    "lines_alpha": (0, 352, 640, 416),
+    "points_alpha": (0, 416, 640, 480),
+}
+SCENE_NAMES = ("A", "B")
 
 
 def load(path):
@@ -45,7 +60,8 @@ def load(path):
     api, n, fcw, dither, mode, ok, fnv = struct.unpack("<7I", b[4:32])
     px = struct.unpack("<%dH" % (W * H), b[32:])
     return {"api": api, "frame": n, "fcw": None if fcw == 0xFFFFFFFF else fcw, "dither": dither,
-            "mode": MODES[mode], "read_ok": ok, "fnv": fnv, "px": px}
+            "mode": MODES[mode & 0xFF], "scene": SCENE_NAMES[(mode >> 8) & 0xFF], "read_ok": ok,
+            "fnv": fnv, "px": px}
 
 
 def parse_log(path):
@@ -63,8 +79,13 @@ def parse_log(path):
             out["version"] = line
         m = re.match(r"frame (\d+) fcw=([0-9a-f]+) dither=(\d) mode=(\w+) read=(\d) fnv=([0-9a-f]+)", line)
         if m:
+            sc = re.search(r" scene=([AB])$", line)
             out["frames"].append({"frame": int(m.group(1)), "fcw": m.group(2), "dither": int(m.group(3)),
-                                  "mode": m.group(4), "read": int(m.group(5)), "fnv": m.group(6)})
+                                  "mode": m.group(4), "read": int(m.group(5)), "fnv": m.group(6),
+                                  "scene": sc.group(1) if sc else "A"})
+        m = re.match(r"scene A vertices=(\d+) ops=(\d+) fnv exact=([0-9a-f]+)", line)
+        if m:
+            out["scene_a"] = {"vertices": int(m.group(1)), "ops": int(m.group(2)), "fnv_exact": m.group(3)}
         if line.startswith("FAIL"):
             out["fail"] = line
     return out
@@ -116,8 +137,9 @@ def diff(a, b, region=None):
     return {"pixels": n, "up_rgb": up, "down_rgb": down, "max_step_rgb": mag, "over8_in_8bit": big}
 
 
-def by_region(a, b):
-    return {name: diff(a, b, r)["pixels"] for name, r in REGIONS.items()}
+def by_region(a, b, scene="A"):
+    regions = REGIONS_B if scene == "B" else REGIONS
+    return {name: diff(a, b, r)["pixels"] for name, r in regions.items()}
 
 
 def comb_starts(px):
@@ -218,7 +240,7 @@ def main():
     for n in sorted(ref):
         f = ref[n]
         row = {"fcw": "inherit" if f["fcw"] is None else "%04x" % f["fcw"], "dither": f["dither"],
-               "mode": f["mode"], "ref_fnv": "%08x" % f["fnv"]}
+               "mode": f["mode"], "scene": f["scene"], "ref_fnv": "%08x" % f["fnv"]}
         for lab in a.rep:
             other = runs[lab][0].get(n)
             row["repeat_" + lab] = None if other is None else diff(f["px"], other["px"])["pixels"]
@@ -228,16 +250,16 @@ def main():
                 row[lab] = None
                 continue
             d = diff(f["px"], other["px"])
-            d["regions"] = by_region(f["px"], other["px"]) if d["pixels"] else {}
+            d["regions"] = by_region(f["px"], other["px"], f["scene"]) if d["pixels"] else {}
             row[lab] = d
         res["frames"]["%02d" % n] = row
     for lab in labels:
         fr = runs[lab][0]
         w = {}
         # which whole-number frame the fractional dither-off frame equals (frames found by meta)
-        def find(fcw, dither, mode):
-            for n, f in fr.items():
-                if f["fcw"] == fcw and f["dither"] == dither and f["mode"] == mode:
+        def find(fcw, dither, mode, scene="A"):
+            for n, f in sorted(fr.items()):
+                if f["fcw"] == fcw and f["dither"] == dither and f["mode"] == mode and f["scene"] == scene:
                     return n, f
             return None, None
         n_ex, ex = find(0x027F, 0, "exact")
@@ -252,18 +274,32 @@ def main():
         if ex4 and m4:
             d = diff(m4["px"], ex4["px"])
             w["exact_vs_model_dither_4x4"] = d
-        reps = [f for n, f in sorted(fr.items()) if f["fcw"] == 0x027F and f["dither"] == 0 and f["mode"] == "exact"]
+        reps = [f for n, f in sorted(fr.items())
+                if f["fcw"] == 0x027F and f["dither"] == 0 and f["mode"] == "exact" and f["scene"] == "A"]
         if len(reps) >= 2:
             w["in_run_repeat_dither_off"] = diff(reps[0]["px"], reps[-1]["px"])["pixels"]
+        # scene B (v2iter 3): the same questions for points and lines
+        nb, exb = find(0x027F, 0, "exact", "B")
+        for mode in ("model", "round"):
+            n_m, fm = find(0x027F, 0, mode, "B")
+            if exb and fm:
+                d = diff(fm["px"], exb["px"])
+                d["regions"] = by_region(fm["px"], exb["px"], "B") if d["pixels"] else {}
+                w["B_exact_vs_" + mode + "_dither_off"] = d
+        repb = [f for n, f in sorted(fr.items())
+                if f["fcw"] == 0x027F and f["dither"] == 0 and f["mode"] == "exact" and f["scene"] == "B"]
+        if len(repb) >= 2:
+            w["B_in_run_repeat_dither_off"] = diff(repb[0]["px"], repb[-1]["px"])["pixels"]
         res["within"][lab] = w
         eff = {}
         for n, f in sorted(fr.items()):
             if f["mode"] != "exact" or f["fcw"] in (0x027F,):
                 continue
-            n0, base = find(0x027F, f["dither"], "exact")
+            n0, base = find(0x027F, f["dither"], "exact", f["scene"])
             if base is None:
                 continue
-            eff["%s_dither%d" % ("inherit" if f["fcw"] is None else "%04x" % f["fcw"], f["dither"])] = \
+            eff["%s%s_dither%d" % ("B_" if f["scene"] == "B" else "",
+                                   "inherit" if f["fcw"] is None else "%04x" % f["fcw"], f["dither"])] = \
                 diff(base["px"], f["px"])["pixels"]
         res["fpu_effect"][lab] = eff
         if ex:
@@ -273,29 +309,30 @@ def main():
             res["comb"][lab + "/model"] = comb_effective(fmod["px"])
     # cross-DLL: does the test DLL's fractional frame equal the reference's whole-number frames?
     cross = {}
+
+    def first(frames, mode, scene):
+        for n, f in sorted(frames.items()):
+            if f["fcw"] == 0x027F and f["dither"] == 0 and f["mode"] == mode and f["scene"] == scene:
+                return f
+        return None
     for lab in a.test:
         fr = runs[lab][0]
-        for mode in ("model", "round", "floor"):
-            for n, f in ref.items():
-                if f["fcw"] == 0x027F and f["dither"] == 0 and f["mode"] == mode:
-                    for m, g in fr.items():
-                        if g["fcw"] == 0x027F and g["dither"] == 0 and g["mode"] == "exact":
-                            cross["%s_exact_vs_%s_%s" % (lab, a.ref, mode)] = diff(f["px"], g["px"])["pixels"]
-                            break
-                    break
-        for n, f in ref.items():
-            if f["fcw"] == 0x027F and f["dither"] == 0 and f["mode"] == "exact":
-                for m, g in fr.items():
-                    if g["fcw"] == 0x027F and g["dither"] == 0 and g["mode"] == "model":
-                        cross["%s_model_vs_%s_exact" % (lab, a.ref)] = diff(f["px"], g["px"])["pixels"]
-                        break
-                break
+        for scene, pre in (("A", ""), ("B", "B_")):
+            g = first(fr, "exact", scene)
+            for mode in ("model", "round", "floor"):
+                f = first(ref, mode, scene)
+                if f and g:
+                    cross["%s%s_exact_vs_%s_%s" % (pre, lab, a.ref, mode)] = diff(f["px"], g["px"])["pixels"]
+            f = first(ref, "exact", scene)
+            gm = first(fr, "model", scene)
+            if f and gm:
+                cross["%s%s_model_vs_%s_exact" % (pre, lab, a.ref)] = diff(f["px"], gm["px"])["pixels"]
     res["cross"] = cross
     with open(a.json, "w") as fh:
         json.dump(res, fh, indent=1)
     if a.png:
         os.makedirs(a.png, exist_ok=True)
-        for n in (1, 3):
+        for n in (1, 3, 15, 16):
             if n not in ref:
                 continue
             save_png(os.path.join(a.png, "%s_frame%02d.png" % (a.ref, n)), to_rgb(ref[n]["px"]))
@@ -307,7 +344,7 @@ def main():
                 save_png(os.path.join(a.png, "diff_%s_vs_%s_frame%02d.png" % (lab, a.ref, n)),
                          diffmap(ref[n]["px"], other["px"]))
     # a short text summary
-    print("frame fcw     dither mode   ref_fnv   " + "  ".join("%-24s" % t for t in a.rep + a.test))
+    print("frame fcw     dither mode   sc ref_fnv   " + "  ".join("%-24s" % t for t in a.rep + a.test))
     for k, row in res["frames"].items():
         cells = []
         for t in a.rep:
@@ -315,7 +352,8 @@ def main():
         for t in a.test:
             d = row.get(t)
             cells.append("%-24s" % ("-" if d is None else "%d px dn%s up%s" % (d["pixels"], d["down_rgb"], d["up_rgb"])))
-        print("%s    %-7s %d      %-6s %s  %s" % (k, row["fcw"], row["dither"], row["mode"], row["ref_fnv"], "  ".join(cells)))
+        print("%s    %-7s %d      %-6s %s  %s  %s" % (k, row["fcw"], row["dither"], row["mode"], row["scene"],
+                                                    row["ref_fnv"], "  ".join(cells)))
     for lab, w in res["within"].items():
         print("within", lab, {k: (v["pixels"] if isinstance(v, dict) else v) for k, v in w.items()})
     for lab, e in res["fpu_effect"].items():

@@ -34,7 +34,7 @@ from client.retro_protocol import RetroConnection  # noqa: E402
 
 SHELL_9X = r"C:\WINDOWS\COMMAND.COM /E:4096 /C"
 IMAGE = "V2ITER.EXE"
-SCENES = 15
+SCENES = 21          # v2iter 3: frames 0-14 scene A, 15-20 scene B (points and lines)
 CLEARED = ("SSTH3_ALPHADITHERMODE", "FX_GLIDE_NO_DITHER_SUB")
 REG_KEYS = (r"Software\3Dfx Interactive\Voodoo2\Glide", r"Software\3Dfx Interactive\Voodoo2")
 INI_DIRS = (r"C:\WINDOWS", r"C:\WINDOWS\SYSTEM", r"C:\WINDOWS\COMMAND", "C:\\", r"C:\RETRO_AGENT")
