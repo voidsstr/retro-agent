@@ -582,6 +582,12 @@ Two traps from writing it:
 
 ## Results on `.243` (`results/q2.csv`)
 
+**What "beating the period numbers" means here:** `../docs/research/v2-period-benchmarks.md` lists every
+published Voodoo 2 number for the titles on `.243` (578 rows, each checked against its source) and picks
+the fair ones - a Pentium 166 without MMX, 640x480. Quake II's (26.7 fps) is beaten with sound off, by
+our Glide (30.2) and by 3dfx's kit (30.4) alike. GLQuake (60.5 without sound), Unreal (17.06) and
+Incoming (23.02) have not been run the way their targets were.
+
 Quake II 3.20, 3dfx MiniGL, timedemo, 640x480x16:
 
 | Glide | sound | demo1 | demo2 | 800x600 demo1 |

@@ -317,8 +317,22 @@ Unproven:
 
 - The goal is to beat 3dfx's 3.02.02 kit in the 1998-99 review benchmarks, at equal or better
   quality. Quake II demo1 with sound off, 29.3-29.5 fps, already beats every period P166 +
-  Voodoo 2 number we have (26.7 and 25.8, `voodoo2/README.md`). No doc yet lists the period
-  numbers for the other titles.
+  Voodoo 2 number we have (26.7 and 25.8, `voodoo2/README.md`).
+- **The period targets are researched** (2026-12-23, `docs/research/v2-period-benchmarks.md`:
+  578 published rows for 14 titles, each read back against its source). The fair targets are
+  the ones run on a Pentium 166 without MMX, all from Phil's Computer Lab, 640x480:
+
+  | title | fair target | `.243` today | next run |
+  |---|---|---|---|
+  | Quake II `demo1` | 26.7 (second check 25.8) | beaten with sound off: ours 30.2, 3dfx's kit 30.4 | 512x384 and 800x600 with sound off, and 640x480 with 8-bit textures off |
+  | GLQuake `demo1`, `-nosound` | 60.5 | never run without sound (51.5 with it) | `glquake_win9x_bench.py` with `-nosound -nocdaudio` |
+  | Unreal Gold, `timedemo 1` cycle 2 | 17.06 | never run | by hand (no Win9x runner) |
+  | Incoming game index, `-nosound` | 23.02 | never run; Direct3D, so it rates the box | needs DAEMON Tools on `.243` |
+
+  SiN, Half-Life, Turok 2, Shogo and UT 436 have no fair row (every one is on a faster CPU or
+  another demo), and 23 more Glide titles on `.243` have no published Voodoo 2 number: for
+  those the yardstick stays 3dfx's kit on the same box (the ab1220 method). Everything waits
+  for `.243` to come back.
 - **The FIFO write rate is measured** (12-22, WP13): 7.56 clocks a word back to back, 1.64
   exposed when spread between FP work. That is the cost model for mglx's step C
   (`docs/v2-minigl-plan.md` §3.3).
