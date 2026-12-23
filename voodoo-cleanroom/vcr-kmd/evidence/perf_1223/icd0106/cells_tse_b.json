@@ -1,0 +1,23 @@
+[
+ [
+  "tse_warm",
+  "serioussam2:opengl-speed",
+  "1024x768",
+  32,
+  []
+ ],
+ [
+  "tse_b1",
+  "serioussam2:opengl-speed",
+  "1024x768",
+  32,
+  []
+ ],
+ [
+  "tse_b2",
+  "serioussam2:opengl-speed",
+  "1024x768",
+  32,
+  []
+ ]
+]
