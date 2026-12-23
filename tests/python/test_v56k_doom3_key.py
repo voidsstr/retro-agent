@@ -12,9 +12,14 @@ changes, and 44 DOOM 3 runs had been forced 10 s after WM_CLOSE (none of the cel
 The fix, and what these tests hold it to:
 - before every DOOM 3 launch (Doom3.prepare, so Doom3Cleanroom and DOOM3_V5.exe get it too)
   base\\doomkey is compared with the library's copy - by its shape only, and said, when that
-  cannot be read; a missing, empty or other key is put back with the agent's FILECOPY from the
-  share, a read-only attribute kept, and read back - or the cell is refused as `cd-key-invalid`
-  and never launched;
+  cannot be read or holds no key; a missing, empty or other key is put back with the agent's
+  FILECOPY from the share, a read-only attribute kept (set again in a finally, and owed to the
+  next check by any DOOM 3 lane when the agent stops answering), and read back - or the cell is
+  refused as `cd-key-invalid` and never launched;
+- the key is judged the way DOOM 3 reads it: the file's first 16 BYTES, all from CDKEY_DIGITS,
+  case-sensitive. The engine writes its own copy back (16 characters and its comment text, 130
+  bytes) after every run where the file is writable, and that copy is valid - comparing whole
+  lines with the library's 18-character line called it a lost key after every healthy run;
 - after the close (said on the row) and after EVERY cell (put_back_after_cell) it is checked
   and put back again;
 - a run at its menu - no GL_VENDOR after "--- Common Initialization Complete ---" - ends once its
@@ -39,12 +44,31 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 
-FAKE_KEY = b"TESTKEYNOTREAL0000"            # NOT a key - a stand-in with a key's shape (18 alnum)
-OTHER_KEY = b"OTHERFAKEKEY111111"           # another stand-in of the same shape
-TAIL = (b"\r\n// Do not give this file to ANYONE.\r\n"
-        b"// id Software or Zenimax will NEVER ask you to send this file to them.\r\n")
-GOOD = FAKE_KEY + TAIL
+# Retail DOOM 3 1.3 and its key file, as these tests model them - read out of the library's
+# DOOM3.exe (md5 7cd77c22..., doom3_v5patch.STOCK_MD5), not out of v56k_bench: ReadCDKey reads the
+# file's first 16 BYTES (push 0x10 before f->Read at 0x451172, Copynz(cdkey, buf, 0x11) at
+# 0x45118d); CDKeysAreValid (0x451490) accepts them when all 16 are in CDKEY_DIGITS, case-sensitive;
+# WriteCDKey writes back Printf("%s%s", cdkey, CDKEY_TEXT) (0x451304-0x451316), and idFile::Printf
+# turns every \n into \r\n (its Replace("\n", "\r\n") at 0x44076e).
+DIGITS = b"TWSBJCGD7PA23RLH"                # CDKEY_DIGITS (0x755214)
+ENGINE_TEXT = (b"\r\n// Do not give this file to ANYONE.\r\n"      # CDKEY_TEXT (0x755170), \r\n'd
+               b"// id Software and Activision will NOT ask you to send this file to them.\r\n")
+
+# NOT keys: stand-ins with a key's shape - 16 characters from CDKEY_DIGITS, then the two check
+# characters a person types after them (the library's key line is 18), which DOOM 3 never reads
+FAKE_KEY = b"AAAABBBBCCCCDDDD00"
+OTHER_KEY = b"DDDDCCCCBBBBAAAA11"
+TAIL = b"\r\n" + ENGINE_TEXT                # what follows the key line in the library's copy
+GOOD = FAKE_KEY + TAIL                      # the library's copy: 134 bytes, an 18-character key line
+ENGINE_COPY = FAKE_KEY[:16] + ENGINE_TEXT   # what DOOM 3 writes back over it: 130 bytes, 16 characters
 EMPTIED = TAIL.replace(b"\r\n", b"\n")      # what the forced close left: the text, an empty key line
+
+
+def engine_accepts(data):
+    """Whether retail DOOM 3 1.3 runs its start-up commands with this doomkey (the model above:
+    the first 16 bytes, up to a NUL, all from CDKEY_DIGITS)."""
+    k = (data or b"")[:16].split(b"\0", 1)[0]
+    return len(k) == 16 and all(c in DIGITS for c in k)
 KEY = r"C:\Games\Doom3\base\doomkey"
 LOG = r"C:\Games\Doom3\base\qconsole.log"
 
@@ -104,23 +128,42 @@ class D3Box:
     """An agent over an in-memory file table with DOOM 3 on it; every call recorded in order.
 
     FILECOPY copies `share` (the library's doomkey as the box reads it from the share; None = the
-    share does not answer) and is refused over a read-only file, as CopyFile is. `attrib` reads
-    and sets `readonly`. The game is LAUNCHed from the batch: `game` "healthy" prints GL_VENDOR
-    then nothing until the fps line `timedemo_s` after the launch, "stuck" sits at its menu, and
-    "auto" is stuck exactly when base\\doomkey holds no FAKE_KEY at the launch (retail 1.3 with
-    no key). A WM_CLOSE ends it `exit_s` later (None = never); a forced kill empties the key."""
+    share does not answer) and is refused over a read-only file, as CopyFile is; `filecopy`
+    "lies" answers OK and copies nothing, "raises" raises TimeoutError (the share or the agent too
+    slow) and "raises-landed" copies and then raises (its answer lost). `dies_after_filecopy`: the
+    agent stops answering after that FILECOPY - every later call raises ConnectionRefusedError -
+    until revive(). `attrib` reads and sets `readonly`. The game is LAUNCHed from the batch:
+    `game` "healthy" prints GL_VENDOR then nothing until the fps line `timedemo_s` after the
+    launch, and writes base\\doomkey back as DOOM 3 does - the 16 bytes it read and its comment
+    text - unless the file is read-only ("Couldn't write ../base/doomkey."); "stuck" sits at its
+    menu; "auto" is stuck exactly when DOOM 3 would refuse the key at the launch
+    (engine_accepts). A WM_CLOSE ends it `exit_s` later (None = never); a forced kill empties a
+    writable key."""
 
-    def __init__(self, clock, key=GOOD, share=GOOD, game="auto", exit_s=3.0, timedemo_s=400.0):
+    def __init__(self, clock, key=GOOD, share=GOOD, game="auto", exit_s=3.0, timedemo_s=400.0,
+                 filecopy="ok", dies_after_filecopy=False):
         self.clock = clock
         self.files = {} if key is None else {KEY: key}
         self.readonly = set()
         self.share = share
         self.game, self.exit_s, self.timedemo_s = game, exit_s, timedemo_s
+        self.filecopy, self.dies_after_filecopy, self.dead = filecopy, dies_after_filecopy, False
         self.calls = []
         self.alive_game = None          # {"image", "launched", "close", "steps"}
         self.forced = 0
+        self.key_writes = 0             # DOOM 3's own writes of base\doomkey
+        self.key_writes_refused = 0     # ... that a read-only file refused
         self.aa = ""
         self.ip = "10.0.0.9"
+
+    def revive(self):
+        """The agent answers again, and goes on answering."""
+        self.dead = self.dies_after_filecopy = False
+
+    def _call(self, kind, what):
+        self.calls.append((kind, what))
+        if self.dead:
+            raise ConnectionRefusedError(f"[fake] {self.ip}:9898 refused")
 
     # -- the game --------------------------------------------------------------------------- #
     def alive(self, image):
@@ -134,12 +177,20 @@ class D3Box:
         return True
 
     def _launch(self):
-        good = (self.files.get(KEY) or b"").split(b"\n", 1)[0].strip() == FAKE_KEY
-        kind = self.game if self.game != "auto" else ("healthy" if good else "stuck")
+        kind = self.game if self.game != "auto" else (
+            "healthy" if engine_accepts(self.files.get(KEY)) else "stuck")
         steps = [(8.0, START)] + ([(11.0, GFXINFO), (self.timedemo_s, END)] if kind == "healthy" else [])
         self.alive_game = {"image": "DOOM3.exe", "launched": self.clock.now, "close": None,
                            "steps": steps}
         self.last_game = self.alive_game
+        if kind == "healthy" and KEY in self.files:
+            # WriteConfiguration: the +set start-up commands change archived cvars, so DOOM 3
+            # writes DoomConfig.cfg and its key once they have run - the key as it read it
+            if KEY in self.readonly:
+                self.key_writes_refused += 1
+            else:
+                self.files[KEY] = self.files[KEY][:16] + ENGINE_TEXT
+                self.key_writes += 1
 
     def _log(self):
         g = getattr(self, "last_game", None)
@@ -150,17 +201,17 @@ class D3Box:
 
     # -- the agent -------------------------------------------------------------------------- #
     async def download(self, path):
-        self.calls.append(("download", path))
+        self._call("download", path)
         if path == LOG:
             return self._log()
         return self.files.get(path)
 
     async def upload(self, path, data):
-        self.calls.append(("upload", path))
+        self._call("upload", path)
         self.files[path] = data.encode("latin-1") if isinstance(data, str) else bytes(data)
 
     async def exec_(self, cmd, timeout=90):
-        self.calls.append(("exec", cmd))
+        self._call("exec", cmd)
         m = re.search(r'attrib ([+-])r "([^"]+)"', cmd)
         if m:
             if m.group(1) == "-":
@@ -179,7 +230,8 @@ class D3Box:
             if self.alive(m.group(1)):
                 self.alive_game = None
                 self.forced += 1
-                self.files[KEY] = EMPTIED           # the 2026-12-22 incident
+                if KEY not in self.readonly:
+                    self.files[KEY] = EMPTIED       # the 2026-12-22 incident
             return ""
         m = re.search(r'taskkill /im "([^"]+)"', cmd)
         if m:
@@ -200,7 +252,7 @@ class D3Box:
         return ""
 
     async def text(self, cmd, timeout=60):
-        self.calls.append(("text", cmd))
+        self._call("text", cmd)
         if cmd == "SYSINFO":
             return json.dumps({"memory": {"avail_mb": 120, "load_percent": 50}})
         if cmd.startswith("REGWRITE"):
@@ -213,16 +265,23 @@ class D3Box:
         return "OK"
 
     async def cmd(self, command, timeout=60):
-        self.calls.append(("cmd", command))
+        self._call("cmd", command)
         if command == "GAMESYNC STATUS":
             return 0, json.dumps({"state": "idle", "elapsed_s": 0})
         if command.startswith("FILECOPY "):
             src, dst = command[len("FILECOPY "):].split("|", 1)
+            if self.filecopy == "lies":         # says it copied, copied nothing
+                return 0, '{"status":"OK","bytes_copied":134,"source":"x","dest":"y"}'
             if self.share is None or src != r"\\192.168.1.122\files\Files\Games-Library\Doom3\base\doomkey":
                 return 1, '{"status":"ERROR","error_code":53,"source":"x","dest":"y"}'
             if dst in self.readonly:
                 return 1, '{"status":"ERROR","error_code":5,"source":"x","dest":"y"}'
-            self.files[dst] = self.share
+            if self.filecopy != "raises":
+                self.files[dst] = self.share
+            if self.dies_after_filecopy:
+                self.dead = True
+            if self.filecopy.startswith("raises"):
+                raise TimeoutError("[fake] FILECOPY: no answer in 60 s")
             return 0, '{"status":"OK","bytes_copied":%d,"source":"x","dest":"y"}' % len(self.share)
         return 1, "ERR unknown"
 
@@ -238,6 +297,17 @@ def lib(tmp_path, monkeypatch, bench):
     path.write_bytes(GOOD)
     monkeypatch.setattr(bench, "DOOM3_KEY_LIBRARY", path, raising=False)
     return path
+
+
+@pytest.fixture(autouse=True)
+def _no_readonly_debt_between_tests(bench):
+    """Doom3.KEY_READONLY_OWED is shared by every DOOM 3 lane of a campaign - and so by every test
+    in this module, which loads v56k_bench once. (getattr: so the tests still say what fails on a
+    v56k_bench without it.)"""
+    owed = getattr(bench.Doom3, "KEY_READONLY_OWED", set())
+    owed.clear()
+    yield
+    owed.clear()
 
 
 @pytest.fixture
@@ -290,13 +360,37 @@ def test_the_key_is_compared_with_the_library_and_put_back_from_the_share(bench)
     assert bench.DOOM3_KEY_SHARE == r"\\192.168.1.122\files\Files\Games-Library\Doom3\base\doomkey"
     assert bench.Doom3().key_path == KEY
     assert bench.Doom3(root=r"D:\G\Doom3").key_path == r"D:\G\Doom3\base\doomkey"
-    # the judgement: the key line, compared without case; sizes and lengths said, never the key
+    # the judgement, as DOOM 3 reads the file: its first 16 BYTES, compared exactly with the
+    # library's 16 (the library's line is 18 characters: the key and two check characters the
+    # engine never reads); sizes and lengths said, never the key
     lib_line = bench.doom3_key_line(GOOD)
-    assert bench.doom3_key_verdict(GOOD, lib_line)[0] is True
-    assert bench.doom3_key_verdict(FAKE_KEY.lower() + TAIL, lib_line)[0] is True
-    for bad in (EMPTIED, b"", None, OTHER_KEY + TAIL, FAKE_KEY[:-1] + TAIL):
+    assert len(GOOD) == 134 and len(lib_line) == 18 and len(ENGINE_COPY) == 130   # as measured
+    secret = [k.decode() for k in (FAKE_KEY, FAKE_KEY[:16], OTHER_KEY, OTHER_KEY[:16])]
+    for good in (GOOD, ENGINE_COPY,                     # the library's copy; DOOM 3's own rewrite
+                 FAKE_KEY[:-1] + TAIL,                  # 17 characters: the same 16 first
+                 FAKE_KEY[:16] + b"\r\n",
+                 FAKE_KEY[:16] + b"XYZ" + TAIL):        # whatever follows the 16 on the line
+        assert engine_accepts(good)
+        ok, said = bench.doom3_key_verdict(good, lib_line)
+        assert ok is True and "matches" in said and not any(s in said for s in secret), said
+    assert "130 bytes, key line 16 characters" in bench.doom3_key_verdict(ENGINE_COPY, lib_line)[1]
+    for bad in (EMPTIED, b"", None, FAKE_KEY[:15] + TAIL,
+                b" " + GOOD,                            # DOOM 3 reads the space: not a key
+                FAKE_KEY.lower() + TAIL,                # CDKeysAreValid is case-sensitive
+                FAKE_KEY[:8] + b"\0" + FAKE_KEY[9:] + TAIL,
+                OTHER_KEY + TAIL):                      # a key DOOM 3 would take - but another one
         ok, said = bench.doom3_key_verdict(bad, lib_line)
-        assert ok is False and FAKE_KEY.decode() not in said and OTHER_KEY.decode() not in said
+        assert ok is False and not any(s in said for s in secret), said
+        assert bad == OTHER_KEY + TAIL or not engine_accepts(bad)
+    # with no library key to compare with, a key's shape as DOOM 3 checks it: 16 characters from
+    # CDKEY_DIGITS - not merely 16 letters and digits
+    for good in (GOOD, ENGINE_COPY, OTHER_KEY + TAIL):
+        ok, said = bench.doom3_key_verdict(good, None, "the library's copy could not be read")
+        assert ok is True and "checked BY SHAPE ONLY" in said and not any(s in said for s in secret)
+    for bad in (EMPTIED, None, b"0000111122223333\r\n", FAKE_KEY.lower() + TAIL, b" " + GOOD,
+                FAKE_KEY[:15] + TAIL):
+        assert not engine_accepts(bad)
+        assert bench.doom3_key_verdict(bad, None, "why")[0] is False
     # read-only, as XP's attrib prints it
     assert bench.attrib_readonly(f"A    R       {KEY}\r\n", KEY) is True
     assert bench.attrib_readonly(f"A            {KEY.lower()}\r\n", KEY) is False
@@ -304,11 +398,12 @@ def test_the_key_is_compared_with_the_library_and_put_back_from_the_share(bench)
     assert bench.attrib_readonly("", KEY) is None
 
 
-@pytest.mark.parametrize("before", [EMPTIED, b"", None, OTHER_KEY + TAIL],
-                         ids=["empty-key-line", "zero-bytes", "missing", "another-key"])
+@pytest.mark.parametrize("before", [EMPTIED, b"", None, OTHER_KEY + TAIL, FAKE_KEY.lower() + TAIL],
+                         ids=["empty-key-line", "zero-bytes", "missing", "another-key", "lower-case"])
 def test_a_doom3_launch_puts_a_missing_or_emptied_key_back(bench, lib, clock, capsys, before):
     """The 2026-12-22 state (an empty key line) and its neighbours are put back from the library
-    BEFORE anything is staged, read back, and said loudly; an intact key is left alone."""
+    BEFORE anything is staged, read back, and said loudly; an intact key - the library's copy or
+    DOOM 3's own rewrite of it - is left alone."""
     box = D3Box(clock, key=before)
     d = bench.Doom3()
     asyncio.run(d.prepare(box, 640, 480, 32, {}))
@@ -322,9 +417,12 @@ def test_a_doom3_launch_puts_a_missing_or_emptied_key_back(bench, lib, clock, ca
     out = capsys.readouterr().out
     assert "DOOM 3 CD KEY BEFORE THE LAUNCH" in out and "DOOM 3 CD KEY PUT BACK" in out
 
-    box = D3Box(clock, key=GOOD)
-    asyncio.run(d.prepare(box, 640, 480, 32, {}))
-    assert not box.sent("FILECOPY") and not box.sent("attrib") and d.key_said == ""
+    for intact in (GOOD, ENGINE_COPY):
+        box = D3Box(clock, key=intact)
+        asyncio.run(d.prepare(box, 640, 480, 32, {}))
+        assert box.files[KEY] == intact
+        assert not box.sent("FILECOPY") and not box.sent("attrib") and d.key_said == ""
+    assert "CD KEY" not in capsys.readouterr().out
 
 
 def test_a_read_only_key_is_put_back_and_stays_read_only(bench, lib, clock):
@@ -342,6 +440,64 @@ def test_a_read_only_key_is_put_back_and_stays_read_only(bench, lib, clock):
     box = D3Box(clock, key=EMPTIED)
     asyncio.run(bench.Doom3().prepare(box, 640, 480, 32, {}))
     assert box.files[KEY] == GOOD and KEY not in box.readonly and not box.sent("attrib +r")
+
+
+@pytest.mark.parametrize("filecopy", ["raises", "raises-landed"], ids=["not-landed", "landed"])
+def test_a_filecopy_that_raises_still_sets_the_read_only_attribute_again(bench, lib, clock, capsys,
+                                                                       filecopy):
+    """The copy clears the read-only attribute first (CopyFile cannot replace a read-only file).
+    A FILECOPY that raises - its answer lost, the share slower than 60 s - must not leave the file
+    writable: the attribute is set again in a finally and read back, and the FILECOPY's own
+    exception goes on (the campaign files the cell as an error and checks the key after it)."""
+    box = D3Box(clock, key=EMPTIED, filecopy=filecopy)
+    box.readonly.add(KEY)
+    with pytest.raises(TimeoutError):
+        asyncio.run(bench.Doom3().prepare(box, 640, 480, 32, {}))
+    assert KEY in box.readonly
+    order = [c[1] for c in box.calls if "attrib" in c[1] or "FILECOPY" in c[1]]
+    assert order == [f'cmd /c attrib "{KEY}"', f'cmd /c attrib -r "{KEY}"',
+                     f"FILECOPY {bench.DOOM3_KEY_SHARE}|{KEY}",
+                     f'cmd /c attrib +r "{KEY}"', f'cmd /c attrib "{KEY}"']
+    assert box.files[KEY] == (GOOD if filecopy == "raises-landed" else EMPTIED)
+    assert not [c for c in box.calls if c[0] == "upload"] and not box.sent("LAUNCH")
+    assert "NOT restored" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("filecopy", ["raises", "raises-landed"], ids=["not-landed", "landed"])
+@pytest.mark.parametrize("next_lane", ["same", "doom3v5"])
+def test_a_read_only_attribute_that_could_not_be_set_again_is_said_and_set_at_the_next_check(
+        bench, lib, clock, capsys, filecopy, next_lane):
+    """The agent stops answering right after the FILECOPY, so the finally cannot set the attribute
+    again. That is said loudly, the FILECOPY's exception goes on (not the dead agent's), and the
+    next check of that box's key - the campaign's after the cell, or the other DOOM 3 lane's,
+    which shares the file - sets it again, whether the key is then intact (the copy landed) or
+    has to be put back once more. Another box owes nothing."""
+    box = D3Box(clock, key=EMPTIED, filecopy=filecopy, dies_after_filecopy=True)
+    box.readonly.add(KEY)
+    d = bench.Doom3()
+    with pytest.raises(TimeoutError):           # the FILECOPY's - not a ConnectionRefusedError
+        asyncio.run(d.prepare(box, 640, 480, 32, {}))
+    out = capsys.readouterr().out
+    assert "!!! DOOM 3 CD KEY: read-only attribute NOT restored" in out and KEY in out
+    assert KEY not in box.readonly                                  # the loss is real, and was said
+    assert bench.Doom3.KEY_READONLY_OWED == {(box.ip, KEY)}
+    other = D3Box(clock)                                            # another box: nothing owed
+    other.ip = "10.0.0.10"
+    assert asyncio.run(bench.put_back_after_cell(other, d)) == "" and not other.sent("attrib")
+    box.revive()
+    box.filecopy = "ok"
+    nxt = d if next_lane == "same" else bench.Doom3(exe="DOOM3_V5.exe")
+    assert nxt.key_path == KEY
+    asyncio.run(bench.put_back_after_cell(box, nxt))
+    assert KEY in box.readonly and box.files[KEY] == GOOD and not bench.Doom3.KEY_READONLY_OWED
+    out = capsys.readouterr().out
+    assert "read-only again" in out
+    if filecopy == "raises":                    # put back once more: cleared and set again
+        assert "DOOM 3 CD KEY PUT BACK" in out
+    # owed once, set once: the check after that finds nothing to do
+    n = len(box.calls)
+    asyncio.run(bench.put_back_after_cell(box, d))
+    assert not [c for c in box.calls[n:] if "attrib" in c[1]] and KEY in box.readonly
 
 
 def test_a_key_that_cannot_be_put_back_refuses_the_cell_instead_of_a_30_minute_wait(
@@ -373,23 +529,66 @@ def test_a_key_that_cannot_be_put_back_refuses_the_cell_instead_of_a_30_minute_w
         assert not [c for c in box.calls if c[0] == "upload"], (tid, api)
 
 
+def test_a_filecopy_that_says_ok_but_lands_nothing_is_not_believed(bench, lib, clock, tmp_path,
+                                                                    monkeypatch):
+    """The file is read back after the FILECOPY: an OK that landed nothing is a key that could
+    not be put back - refused as `cd-key-invalid`, never launched to sit at its menu."""
+    _diag(monkeypatch)
+    box = D3Box(clock, key=EMPTIED, filecopy="lies")
+    row = _run(bench, bench.Doom3(), box, tmp_path)
+    assert row["status"] == "cd-key-invalid" and "not launched" in row["notes"]
+    assert box.sent("FILECOPY") and not box.sent("LAUNCH") and box.files[KEY] == EMPTIED
+    state, said, _ = asyncio.run(bench.Doom3().ensure_key(D3Box(clock, key=EMPTIED, filecopy="lies"),
+                                                          "IN THE TEST"))
+    assert state == "failed" and "could not be put back" in said
+
+
 def test_an_unreadable_library_copy_falls_back_to_the_keys_shape_and_says_so(
         bench, clock, tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(bench, "DOOM3_KEY_LIBRARY", tmp_path / "not-mounted" / "doomkey", raising=False)
+    missing = tmp_path / "not-mounted" / "doomkey"
+    monkeypatch.setattr(bench, "DOOM3_KEY_LIBRARY", missing, raising=False)
     d = bench.Doom3()
     box = D3Box(clock, key=EMPTIED)                          # no key line at all: put back
     asyncio.run(d.prepare(box, 640, 480, 32, {}))
     assert box.files[KEY] == GOOD
     assert "BY SHAPE ONLY" in d.key_said and "put back" in d.key_said
     assert "checked BY SHAPE ONLY" in capsys.readouterr().out
-    box = D3Box(clock, key=OTHER_KEY + TAIL)                  # a key's shape: kept, and said
+    for kept in (OTHER_KEY + TAIL, ENGINE_COPY):              # a key's shape: kept, and said
+        box = D3Box(clock, key=kept)
+        asyncio.run(d.prepare(box, 640, 480, 32, {}))
+        assert box.files[KEY] == kept and not box.sent("FILECOPY")
+        assert d.key_said == (r"base\doomkey checked BY SHAPE ONLY before the launch - the library's "
+                              f"copy {missing} could not be read (FileNotFoundError)")
+        assert "checked BY SHAPE ONLY" in capsys.readouterr().out
+    for not_a_key in (b"SHORT1234\r\n",                       # under 16 characters
+                      b"0000111122223333\r\n"):               # 16, none from DOOM 3's key alphabet
+        box = D3Box(clock, key=not_a_key)
+        asyncio.run(d.prepare(box, 640, 480, 32, {}))
+        assert box.files[KEY] == GOOD
+
+
+@pytest.mark.parametrize("library", [EMPTIED, b"AAAABBBB\r\n" + ENGINE_TEXT, b"0000111122223333\r\n"],
+                         ids=["empty-key-line", "short-key-line", "not-the-key-alphabet"])
+def test_a_library_copy_with_no_key_in_it_is_never_the_reference(bench, lib, clock, capsys, library):
+    """A library doomkey that has itself lost its key is no reference: the box's key is judged by
+    its shape only, and that is said in the log and on the row. An emptied key on the box does
+    not 'match' it: it is put back from the share - which holds the same broken copy - and the
+    cell is refused instead of launched to sit at its menu."""
+    lib.write_bytes(library)
+    d = bench.Doom3()
+    box = D3Box(clock, key=GOOD, share=library)
     asyncio.run(d.prepare(box, 640, 480, 32, {}))
-    assert box.files[KEY] == OTHER_KEY + TAIL and not box.sent("FILECOPY")
-    assert d.key_said == r"base\doomkey checked BY SHAPE ONLY before the launch - the library's copy could not be read"
-    assert "checked BY SHAPE ONLY" in capsys.readouterr().out
-    box = D3Box(clock, key=b"SHORT1234\r\n")                  # under 16 letters and digits: not a key
-    asyncio.run(d.prepare(box, 640, 480, 32, {}))
-    assert box.files[KEY] == GOOD
+    assert box.files[KEY] == GOOD and not box.sent("FILECOPY")
+    assert d.key_said.startswith(r"base\doomkey checked BY SHAPE ONLY before the launch - "
+                                 f"the library's copy {lib} ({len(library)} bytes, key line ")
+    assert d.key_said.endswith("holds no CD key DOOM 3 would accept")
+    out = capsys.readouterr().out
+    assert "checked BY SHAPE ONLY" in out and "holds no CD key DOOM 3 would accept" in out
+    box = D3Box(clock, key=EMPTIED, share=library)
+    with pytest.raises(bench.CellRefused) as e:
+        asyncio.run(d.prepare(box, 640, 480, 32, {}))
+    assert e.value.status == "cd-key-invalid" and "BY SHAPE ONLY" in e.value.note
+    assert not [c for c in box.calls if c[0] == "upload"]
 
 
 # --------------------------------------------------------------------------- #
@@ -407,6 +606,35 @@ def test_a_close_that_empties_the_key_is_put_back_and_said_on_the_row(bench, lib
     assert box.files[KEY] == GOOD
     assert "DOOM3.exe was still running 60 s after WM_CLOSE and was FORCE-killed" in row["notes"]
     assert r"the close left base\doomkey without its CD key - put back from the library" in row["notes"]
+
+
+def test_doom3s_own_rewrite_of_the_key_is_left_alone_after_a_healthy_run(bench, lib, clock, tmp_path,
+                                                                        monkeypatch, capsys):
+    """Once base\\doomkey is writable - the redo's last step clears .124's stop-gap read-only
+    attribute, and before 2026-12-22 it was - DOOM 3 writes its own copy over the library's in
+    every run (with DoomConfig.cfg, once the start-up commands have changed archived cvars): the
+    16 characters it read and its comment text, 130 bytes, a 16-character key line. That is a
+    valid key. No put-back, no FILECOPY, nothing on the row, nothing after the cell - and the
+    next cell runs on it."""
+    _diag(monkeypatch)
+    box = D3Box(clock, exit_s=5.0)
+    row = _run(bench, bench.Doom3(), box, tmp_path)
+    assert box.key_writes == 1 and box.files[KEY] == ENGINE_COPY        # DOOM 3 rewrote it
+    assert row["status"] == "ok" and box.forced == 0
+    assert not box.sent("FILECOPY") and not box.sent("attrib")
+    assert "doomkey" not in row["notes"] and "CD key" not in row["notes"]
+    assert asyncio.run(bench.put_back_after_cell(box, bench.Doom3())) == ""
+    row = _run(bench, bench.Doom3(), box, tmp_path)                    # the next cell
+    assert row["status"] == "ok" and float(row["avg_fps"]) == 12.5 and box.key_writes == 2
+    assert box.files[KEY] == ENGINE_COPY and not box.sent("FILECOPY") and "doomkey" not in row["notes"]
+    out = capsys.readouterr().out
+    assert "CD KEY" not in out and "PUT BACK" not in out
+    # read-only, DOOM 3 cannot write it ("Couldn't write ../base/doomkey."): the library's copy stays
+    box = D3Box(clock, exit_s=5.0)
+    box.readonly.add(KEY)
+    row = _run(bench, bench.Doom3(), box, tmp_path)
+    assert row["status"] == "ok" and box.key_writes_refused == 1 and box.key_writes == 0
+    assert box.files[KEY] == GOOD and KEY in box.readonly and not box.sent("FILECOPY")
 
 
 def test_put_back_after_cell_restores_doom3s_key_after_any_cell(bench, lib, clock, capsys):
@@ -458,7 +686,7 @@ def test_a_healthy_timedemo_silent_after_gl_vendor_is_waited_for_and_closed_clea
     assert clock.now - _launch_time(box) >= 400
     assert box.forced == 0 and not box.sent("taskkill /f")
     assert "FORCE-killed" not in row["notes"] and "doomkey" not in row["notes"]
-    assert box.files[KEY] == GOOD
+    assert box.files[KEY] == ENGINE_COPY and not box.sent("FILECOPY")   # DOOM 3's own copy, left alone
 
 
 def test_the_menu_detector_reads_the_real_logs(bench):
@@ -511,9 +739,11 @@ def test_doom3_gets_60_s_to_exit_and_every_other_title_keeps_10(bench):
 def test_the_key_never_reaches_a_log_a_row_an_exception_or_the_agent(bench, lib, clock, tmp_path,
                                                                     monkeypatch, capsys):
     """Every path that handles the key - put back before the launch, put back after a forced
-    close, refused, not put back after a cell, judged by shape - says sizes, lengths and
-    match / no match only. The key is never in the run log, a row, a note, an exception, a file
-    the runner writes, or a command sent to the agent (FILECOPY moves it, nothing types it)."""
+    close, refused, an OK that landed nothing, a read-only attribute not set again, not put back
+    after a cell, judged by shape (no library copy; a library copy with no key) - says sizes,
+    lengths and match / no match only. The key - the whole line or the 16 characters DOOM 3
+    reads - is never in the run log, a row, a note, an exception, a file the runner writes, or a
+    command sent to the agent (FILECOPY moves it, nothing types it)."""
     _diag(monkeypatch)
     said, boxes = [], []
     box = D3Box(clock, key=OTHER_KEY + TAIL, exit_s=None)        # wrong before, emptied by the close
@@ -534,17 +764,34 @@ def test_the_key_never_reaches_a_log_a_row_an_exception_or_the_agent(bench, lib,
         asyncio.run(bench.Doom3().put_back_configs(box))
     said.append(str(e.value))
     said.append(asyncio.run(bench.put_back_after_cell(box, bench.Doom3())))
-    monkeypatch.setattr(bench, "DOOM3_KEY_LIBRARY", tmp_path / "not-mounted" / "doomkey", raising=False)
-    box = D3Box(clock, key=OTHER_KEY + TAIL)
+    box = D3Box(clock, key=OTHER_KEY + TAIL, filecopy="lies")     # an OK that landed nothing
     boxes.append(box)
-    d = bench.Doom3()
-    asyncio.run(d.prepare(box, 640, 480, 32, {}))
-    said.append(d.key_said)
+    row = _run(bench, bench.Doom3(), box, tmp_path)
+    assert row["status"] == "cd-key-invalid"
+    said += [str(v) for v in row.values()]
+    box = D3Box(clock, key=OTHER_KEY + TAIL, filecopy="raises", dies_after_filecopy=True)
+    box.readonly.add(KEY)                                         # the attribute not set again
+    boxes.append(box)
+    with pytest.raises(TimeoutError) as e:
+        asyncio.run(bench.Doom3().prepare(box, 640, 480, 32, {}))
+    said.append(str(e.value))
+    for library in (tmp_path / "not-mounted" / "doomkey", tmp_path / "broken" / "doomkey"):
+        if library.parent.name == "broken":                       # a library copy with no key
+            library.parent.mkdir()
+            library.write_bytes(EMPTIED)
+        monkeypatch.setattr(bench, "DOOM3_KEY_LIBRARY", library, raising=False)
+        box = D3Box(clock, key=OTHER_KEY + TAIL)
+        boxes.append(box)
+        d = bench.Doom3()
+        asyncio.run(d.prepare(box, 640, 480, 32, {}))
+        said.append(d.key_said)
     cap = capsys.readouterr()
     said += [cap.out, cap.err]
     said += [p.read_bytes().decode("latin-1") for p in (tmp_path / "out").rglob("*") if p.is_file()]
     said += [c[1] for b in boxes for c in b.calls]
     text = "\n".join(said).upper()
-    assert "PUT BACK" in text and "BY SHAPE ONLY" in text          # the paths above really ran
-    for k in (FAKE_KEY, OTHER_KEY):
+    for ran in ("PUT BACK", "BY SHAPE ONLY", "NOT RESTORED", "COULD NOT BE READ",
+                "HOLDS NO CD KEY"):                               # the paths above really ran
+        assert ran in text, ran
+    for k in (FAKE_KEY, FAKE_KEY[:16], OTHER_KEY, OTHER_KEY[:16]):
         assert k.decode().upper() not in text, "a CD key reached a log, a row or an exception"

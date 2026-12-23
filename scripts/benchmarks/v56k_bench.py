@@ -1451,48 +1451,72 @@ class CellRefused(Exception):
 # the agent's own FILECOPY from the share. THE KEY IS A SECRET: it is only ever compared, by
 # equality - never printed, logged, put in a row, a note or an exception message. Everything said
 # about it is sizes, key-line lengths and match / no match.
+#
+# It is judged the way DOOM 3 1.3 reads it, measured in the library's DOOM3.exe (md5 7cd77c22...,
+# doom3_v5patch.STOCK_MD5): ReadCDKey reads the file's first 16 BYTES - push 0x10 before f->Read at
+# 0x451172, Copynz(cdkey, buf, 0x11) at 0x45118d - not its first line, and CDKeysAreValid
+# (0x451490) takes them when all 16 are in CDKEY_DIGITS "TWSBJCGD7PA23RLH" (0x755214), without
+# upper-casing them. Whenever an archived cvar changes, WriteCDKey writes back
+# Printf("%s%s", cdkey, CDKEY_TEXT) (0x451304-0x451316; idFile::Printf turns \n into \r\n), so
+# where the file is writable every healthy run leaves DOOM 3's own 130-byte copy with a
+# 16-character key line - while the library's line is the 18 characters a person types, the key
+# and two check characters the engine never reads. Comparing whole lines called that valid copy
+# a lost key after every run, put the library's back and said so on the row.
 DOOM3_KEY_LIBRARY = Path("/mnt/retro-share/Files/Games-Library/Doom3/base/doomkey")
 DOOM3_KEY_SHARE = r"\\192.168.1.122\files\Files\Games-Library\Doom3\base\doomkey"
-DOOM3_KEY_SHAPE = re.compile(rb"[A-Za-z0-9]{16,}")    # the fallback when the library's copy is unreadable
+DOOM3_KEY_LEN = 16                                      # ReadCDKey: f->Read(buf, 16)
+DOOM3_KEY_SHAPE = re.compile(rb"[TWSBJCGD7PA23RLH]{16}")  # CDKeysAreValid: 16 of CDKEY_DIGITS, case kept
 DOOM3_KEY_READ_S = 30                                  # a share that does not answer falls back to the shape
 
 
 def doom3_key_line(data):
-    """The key line of a doomkey file - its first line, stripped - as bytes (b"" for no file)."""
+    """The key line of a doomkey file - its first line, stripped - as bytes (b"" for no file).
+    Only its length is ever said: DOOM 3 reads bytes, not lines (doom3_engine_key)."""
     return (data or b"").split(b"\n", 1)[0].strip()
 
 
-async def doom3_library_key_line(path=None):
-    """(key line, None) from the library's doomkey, or (None, why) when it cannot be read or holds
-    no key line of a key's shape - the caller then judges a box's key by its shape only, and says
-    so. `why` names the file and the error, never its content."""
+def doom3_engine_key(data):
+    """The key DOOM 3 1.3 reads from a doomkey file: its first 16 bytes, up to a NUL (ReadCDKey's
+    Copynz) - whatever follows them on the line, and however long the line is."""
+    return (data or b"")[:DOOM3_KEY_LEN].split(b"\0", 1)[0]
+
+
+async def doom3_library_key(path=None):
+    """(key, None) - the 16 bytes DOOM 3 would read from the library's doomkey - or (None, why)
+    when that copy cannot be read or holds no key DOOM 3 would accept (an empty or short key
+    line, a character outside CDKEY_DIGITS): a copy that has lost its key is never the reference,
+    the caller judges a box's key by its shape only, and says so. `why` names the file, its size
+    and its key line's length, or the error - never its content."""
     path = Path(path or DOOM3_KEY_LIBRARY)
     try:
         data = await asyncio.wait_for(asyncio.to_thread(path.read_bytes), DOOM3_KEY_READ_S)
     except (OSError, asyncio.TimeoutError, TimeoutError) as e:
         return None, f"the library's copy {path} could not be read ({type(e).__name__})"
-    line = doom3_key_line(data)
-    if not DOOM3_KEY_SHAPE.fullmatch(line):
-        return None, (f"the library's copy {path} ({len(data)} bytes, key line {len(line)} "
-                      f"characters) holds no key of a key's shape")
-    return line, None
+    key = doom3_engine_key(data)
+    if not DOOM3_KEY_SHAPE.fullmatch(key):
+        return None, (f"the library's copy {path} ({len(data)} bytes, key line "
+                      f"{len(doom3_key_line(data))} characters) holds no CD key DOOM 3 would accept")
+    return key, None
 
 
-def doom3_key_verdict(data, lib_line, lib_why=None):
-    """(valid, said) for a box's doomkey bytes (None = missing or unreadable). Valid = its key line
-    equals the library's, case-insensitively; with no library key line (lib_line None), a key line
-    of at least 16 letters and digits - said as a check BY SHAPE ONLY, with `lib_why`. `said` holds
-    sizes, key-line lengths and match / no match: never the key."""
+def doom3_key_verdict(data, lib_key, lib_why=None):
+    """(valid, said) for a box's doomkey bytes (None = missing or unreadable), judged as DOOM 3
+    reads them (doom3_engine_key): valid = those 16 bytes have a key's shape and equal the
+    library's 16 exactly - its 18-character line and DOOM 3's own 16-character rewrite both pass,
+    a lower-cased key does not (DOOM 3 refuses it); with no library key (lib_key None) a key's
+    shape alone - said as a check BY SHAPE ONLY, with `lib_why`. `said` holds sizes, key-line
+    lengths and match / no match: never the key."""
     if data is None:
         return False, "is missing (or could not be read)"
-    line = doom3_key_line(data)
-    shape = f"{len(data)} bytes, key line {len(line)} characters"
-    if lib_line is None:
-        ok = bool(DOOM3_KEY_SHAPE.fullmatch(line))
-        return ok, (f"({shape}) {'has' if ok else 'has NOT'} the shape of a CD key - checked BY "
-                    f"SHAPE ONLY: {lib_why or 'no library copy to compare with'}")
-    ok = line.upper() == lib_line.upper()
-    return ok, f"({shape}) {'matches' if ok else 'does NOT match'} the library's key line"
+    key = doom3_engine_key(data)
+    shaped = bool(DOOM3_KEY_SHAPE.fullmatch(key))
+    shape = f"{len(data)} bytes, key line {len(doom3_key_line(data))} characters"
+    if lib_key is None:
+        return shaped, (f"({shape}) {'has' if shaped else 'has NOT'} the shape of a CD key DOOM 3 "
+                        f"accepts - checked BY SHAPE ONLY: {lib_why or 'no library copy to compare with'}")
+    ok = shaped and key == doom3_engine_key(lib_key)
+    return ok, (f"({shape}) {'matches' if ok else 'does NOT match'} the library's key (the 16 "
+                f"characters DOOM 3 reads)")
 
 
 def attrib_readonly(out, path):
@@ -1548,12 +1572,17 @@ class Doom3:
     "making context current: succeeded" made that silent log look up, so the
     runner waited out --max-run (30 minutes) each time. So, against the
     library's copy (DOOM3_KEY_LIBRARY; by shape only, and said, when that
-    cannot be read), never by printing it:
+    cannot be read or holds no key), as DOOM 3 reads it - the file's first 16
+    bytes, all from CDKEY_DIGITS (doom3_key_verdict: DOOM 3's own rewrite, 16
+    characters where the library's line has 18, is a valid key) - and never
+    by printing it:
       * before every launch (prepare: a DOOM 3 still running is closed first,
         so nothing rewrites the file between the check and the launch) - a key
         that is missing, empty or another one is put back from the library with
-        the agent's FILECOPY, a read-only attribute kept, read back; if it
-        cannot be, the cell is refused as `cd-key-invalid` and never launched;
+        the agent's FILECOPY, a read-only attribute kept (set again in a
+        finally; one the agent could not set again is said and set at the next
+        check), read back; if it cannot be, the cell is refused as
+        `cd-key-invalid` and never launched;
       * after the close (after_close, on the row) and after EVERY cell
         (put_back_configs through put_back_after_cell - also when the cell
         raised, its launch failed or the game would not die);
@@ -1589,6 +1618,10 @@ class Doom3:
     up_re = r"(?s)\A(?!.*\nERROR:).*making context current: succeeded"
     INIT_DONE = "--- Common Initialization Complete ---"
     STUCK_STATUS = "doom3-startup-commands-not-run"
+    # (box ip, base\doomkey path) whose read-only attribute a put-back cleared and could not set
+    # again (_set_readonly_again): owed to the next check of that file by ANY DOOM 3 lane - the
+    # doom3 and doom3v5 lanes are separate titles sharing one C:\Games\Doom3\base\doomkey.
+    KEY_READONLY_OWED = set()
     SPEC_MARKER = ("// written by v56k_bench.py before every DOOM 3 run: its presence stops the\r\n"
                    "// engine's first-run machine-spec detection from setting r_mode 3 before R_Init\r\n")
 
@@ -1617,37 +1650,69 @@ class Doom3:
     async def _copy_key_from_library(self, box):
         """FILECOPY the library's doomkey over base\\doomkey. CopyFile cannot replace a read-only
         file and .124's key was made read-only as a stop-gap (2026-12-22), so a read-only
-        attribute is cleared for the copy and set again after it. Returns what went wrong
-        ("" = the copy and the attribute both took); the caller reads the file back."""
+        attribute is cleared for the copy and set again after it - in a finally, read back, so a
+        FILECOPY (or an attrib -r) that raises, its answer lost or the share slower than 60 s,
+        cannot leave the file writable unnoticed; the exception itself goes on. Returns what went
+        wrong ("" = the copy and the attribute both took); the caller reads the file back."""
         path, problems = self.key_path, []
         readonly = attrib_readonly(await box.exec_(f'cmd /c attrib "{path}"'), path)
-        if readonly:
-            await box.exec_(f'cmd /c attrib -r "{path}"')
-        st, out = await box.cmd(f"FILECOPY {DOOM3_KEY_SHARE}|{path}", 60.0)
-        if not (st == 0 and '"status":"OK"' in (out or "").replace(" ", "")):
-            code = re.search(r'"error_code"\s*:\s*(\d+)', out or "")
-            problems.append(f"FILECOPY from {DOOM3_KEY_SHARE} failed"
-                            + (f" (error {code.group(1)})" if code else f" (status {st})"))
-        if readonly:
-            await box.exec_(f'cmd /c attrib +r "{path}"')
-            if not attrib_readonly(await box.exec_(f'cmd /c attrib "{path}"'), path):
-                problems.append("its read-only attribute could NOT be set again")
+        try:
+            if readonly:
+                await box.exec_(f'cmd /c attrib -r "{path}"')
+            st, out = await box.cmd(f"FILECOPY {DOOM3_KEY_SHARE}|{path}", 60.0)
+            if not (st == 0 and '"status":"OK"' in (out or "").replace(" ", "")):
+                code = re.search(r'"error_code"\s*:\s*(\d+)', out or "")
+                problems.append(f"FILECOPY from {DOOM3_KEY_SHARE} failed"
+                                + (f" (error {code.group(1)})" if code else f" (status {st})"))
+        finally:
+            if readonly:
+                lost = await self._set_readonly_again(box)
+                if lost:
+                    problems.append(lost)
         return "; ".join(problems)
+
+    def _readonly_debt(self, box):
+        return (getattr(box, "ip", None), self.key_path)
+
+    async def _set_readonly_again(self, box):
+        """attrib +r on base\\doomkey, read back. Never raises - it runs in a finally, where an
+        exception would replace the one on its way out. Returns "" when the file reads read-only
+        again; otherwise says so loudly, owes it to the next check of the key by any DOOM 3 lane
+        (KEY_READONLY_OWED, paid in ensure_key) and returns what went wrong."""
+        path = self.key_path
+        try:
+            await box.exec_(f'cmd /c attrib +r "{path}"')
+            back = attrib_readonly(await box.exec_(f'cmd /c attrib "{path}"'), path)
+            why = "" if back else "attrib does not read it back read-only"
+        except Exception as e:                      # noqa: BLE001 - said and owed, never raised here
+            why = f"the agent did not answer ({type(e).__name__})"
+        if not why:
+            Doom3.KEY_READONLY_OWED.discard(self._readonly_debt(box))
+            return ""
+        Doom3.KEY_READONLY_OWED.add(self._readonly_debt(box))
+        log(f"    !!! DOOM 3 CD KEY: read-only attribute NOT restored on {path} - {why}; the next "
+            f"check of the key, by any DOOM 3 lane, sets it again")
+        return "its read-only attribute could NOT be set again"
 
     async def ensure_key(self, box, when):
         """Check base\\doomkey against the library's copy and put that copy back when the box's is
-        missing, empty or another key. Returns (state, said, by_shape): state "intact", "put-back"
-        or "failed"; `said` is what was found and done - sizes, key-line lengths, match / no match,
-        never the key; by_shape True when the library's copy could not be used and the key was
-        judged by its shape only. Logs loudly whenever the key was not intact, and whenever the
-        check could only go by the key's shape."""
+        missing, empty or another key - judged as DOOM 3 reads it (doom3_key_verdict). Returns
+        (state, said, by_shape): state "intact", "put-back" or "failed"; `said` is what was found
+        and done - sizes, key-line lengths, match / no match, never the key; by_shape is why the
+        key was judged by its shape only (the library's copy could not be read or holds no key),
+        else None. Logs loudly whenever the key was not intact, and whenever the check could only
+        go by the key's shape. A read-only attribute an earlier put-back could not set again is
+        set first."""
         path = self.key_path
-        lib, lib_why = await doom3_library_key_line()
+        if self._readonly_debt(box) in Doom3.KEY_READONLY_OWED and not await self._set_readonly_again(box):
+            log(f"    !! DOOM 3 CD key {when}: {path} is read-only again (an earlier put-back had "
+                f"cleared the attribute and could not set it back)")
+        lib, lib_why = await doom3_library_key()
         if lib is None:
             log(f"    !! DOOM 3 CD key {when}: checked BY SHAPE ONLY - {lib_why}")
         ok, found = doom3_key_verdict(await box.download(path), lib, lib_why)
         if ok:
-            return "intact", f"{path} {found}", lib is None
+            return "intact", f"{path} {found}", lib_why
         log(f"    !!! DOOM 3 CD KEY {when}: {path} {found} - putting the library's copy back")
         trouble = await self._copy_key_from_library(box)
         ok, now = doom3_key_verdict(await box.download(path), lib, lib_why)
@@ -1655,11 +1720,11 @@ class Doom3:
             log(f"    !!! DOOM 3 CD KEY PUT BACK from the library: {path} now {now}"
                 + (f" - but {trouble}" if trouble else ""))
             return "put-back", f"{path} {found}; put back from the library" + (
-                f" ({trouble})" if trouble else ""), lib is None
+                f" ({trouble})" if trouble else ""), lib_why
         log(f"    !!! DOOM 3 CD KEY NOT PUT BACK: {path} still {now}"
             + (f" - {trouble}" if trouble else ""))
         return "failed", (f"{path} {found}; the library's copy could not be put back"
-                          + (f" ({trouble})" if trouble else "") + f", and it still {now}"), lib is None
+                          + (f" ({trouble})" if trouble else "") + f", and it still {now}"), lib_why
 
     async def after_close(self, box):
         """run_one, right after the game was closed (forced or not): the key again, put back when
@@ -1752,8 +1817,7 @@ class Doom3:
                              r"from the library")
         if by_shape:      # said on the row too: a key of the right shape may still be another one
             self.key_said = "; ".join(n for n in (
-                self.key_said, r"base\doomkey checked BY SHAPE ONLY before the launch - the "
-                               r"library's copy could not be read") if n)
+                self.key_said, rf"base\doomkey checked BY SHAPE ONLY before the launch - {by_shape}") if n)
         await self.stage_exe(box)
         await box.upload(rf"{self.root}\base\config.spec", self.SPEC_MARKER)
         await box.upload(self.bat, self.launch_bat(w, h, depth, env))

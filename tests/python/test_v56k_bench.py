@@ -2469,8 +2469,10 @@ def test_doom3_runs_the_cached_timedemo_on_our_system_icd():
 
 
 # A stand-in for base\doomkey (NOT a key): prepare() checks the CD key against the library's
-# copy before every launch (test_v56k_doom3_key.py), so a fake box has to hold an intact one.
-_D3_STANDIN_KEY = b"TESTKEYNOTREAL0000\r\n// a stand-in for the tests, not a CD key\r\n"
+# copy before every launch (test_v56k_doom3_key.py), so a fake box has to hold an intact one -
+# 16 characters from DOOM 3's key alphabet (the library's copy must hold a key DOOM 3 would
+# accept to be the reference) and two check characters.
+_D3_STANDIN_KEY = b"AAAABBBBCCCCDDDD00\r\n// a stand-in for the tests, not a CD key\r\n"
 
 
 def _d3_library(b, monkeypatch, tmp_path):
