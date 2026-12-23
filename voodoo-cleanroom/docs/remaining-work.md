@@ -412,12 +412,12 @@ Unproven:
       - The fork's `Makefile.DJ`, `Makefile.win32` and `Makefile.linux` still build Glide 2 cvg
         packed.
     - **Still to adopt:**
-      - `V2_PIN` moved to `e2706dd` (`voodoo2-g3-iter`) on 2026-12-23. `voodoo2/out/` must be
-        rebuilt from it (`build-v2.sh`). Until then the out/-reading tests skip loudly, and
-        `out/glide2x_v2.dll` must never be deployed.
-      - After the mglx WP8 workflow ends: merge `e2706dd` into `voodoo2-g3-xport` and
-        `voodoo2-g3-fiforate`, or either would bring the packed colour and the 2x2 dither default
-        back. Its branch `voodoo2-g3-xport` and its tests read `V2_PIN`. Its old checks pass at the
+      - `V2_PIN` moved to `e2706dd` (`voodoo2-g3-iter`) on 2026-12-23, and `voodoo2/out/` was
+        rebuilt from it at 02:40 (`out/BUILD.txt`): its `glide2x_v2.dll` is `cff8df2d`, the deployed
+        DLL byte for byte.
+      - Merge `e2706dd` into `voodoo2-g3-xport` and `voodoo2-g3-fiforate`, or either would bring the
+        packed colour and the 2x2 dither default back. **Running for xport** (workflow
+        `v2-mglx-m1-243`, branch `voodoo2-g3-xport2`); fiforate still to do. Its branch `voodoo2-g3-xport` and its tests read `V2_PIN`. Its old checks pass at the
         new pin; its new ones skip, its branch not being in this clone.
       - Fast-forward `voodoo2-g3` to `e2706dd` if the lane keeps one branch.
   - `-d3d` draws on the Cirrus 2D card, not the Voodoo 2. Software runs at 10.0 fps.
