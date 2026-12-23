@@ -164,7 +164,13 @@ our Glide dithers the way 3dfx's 3.02.02 does; until then it answered every
 dither request with 2x2. In Quake II's fixed-clock frames that cut the pixels
 more than 8 levels off 3dfx's from a median of 15,313 to 127, at the same
 speed, and it has been Quake II's `glide2x.dll` on `.243` since that evening
-([dither](voodoo-cleanroom/voodoo2/results/dither1222/README.md)).
+([dither](voodoo-cleanroom/voodoo2/results/dither1222/README.md)). On 2026-12-23
+a second fault went: our Glide 2 packed each vertex colour into one word and
+lost its fraction. With its own setup for colour vertices, Quake II's
+fixed-clock frames now equal 3dfx's in every pixel, and the game runs 1.3%
+faster than the build before (26.03 against 25.70 fps with sound). 3dfx's own
+Glide is still 1.2% ahead there, 0.7% with sound off
+([colour](voodoo-cleanroom/voodoo2/results/iter1222/README.md)).
 
 ### Where the code came from
 
