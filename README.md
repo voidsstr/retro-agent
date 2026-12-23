@@ -159,7 +159,12 @@ box, a Pentium 166 under Windows 98 SE, with our own splash:
 Glide 3 offers COMMAND_TRANSPORT, the extension 3dfx's own Voodoo 2 OpenGL ICD
 draws through. In the Windows 98 build VM, Quake II through that ICD runs as
 fast on our Glide 3 as on 3dfx's (35.4 against 35.7 fps, inside the spread of
-stock's own runs). Without the extension it ran 7% slower.
+stock's own runs). Without the extension it ran 7% slower. Since 2026-12-22
+our Glide dithers the way 3dfx's 3.02.02 does; until then it answered every
+dither request with 2x2. In Quake II's fixed-clock frames that cut the pixels
+more than 8 levels off 3dfx's from a median of 15,313 to 127, at the same
+speed, and it has been Quake II's `glide2x.dll` on `.243` since that evening
+([dither](voodoo-cleanroom/voodoo2/results/dither1222/README.md)).
 
 ### Where the code came from
 
@@ -668,6 +673,17 @@ in the same boot as the build it replaced:
 | **DOOM 3 skies and reflections by default** (ICD 0.1.99) | face-by-face cube maps on by default: 12.1 fps, the same as 0.1.98 without them; 4,510 cube draws a demo run | [0.1.99](voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/README.md) |
 | **DOOM 3's glass matches full OpenGL** (ICD 0.1.97-0.1.98) | the reflection lands on the right cube face (2,592 pixels against the reference's 2,506; 676 before), and the last two-texel offset was the texture compressor | [glass](voodoo-cleanroom/vcr-kmd/evidence/perf_1217/d3ref/README.md) |
 | **A new FXT1 texture encoder** (ICD 0.1.98) | +3.9 dB on real textures, glass offset 0.026 to 0.000, at the same fps and load time (DOOM 3 12.2, Quake III 134 with compressed textures) | [encoder](voodoo-cleanroom/docs/fxt1-encoder.md) |
+
+**Passed their gates on 2026-12-22 and 23, not yet deployed.** Each ran on
+`.124` against the build it would replace, in one clean boot. `.124` still runs
+ICD 0.1.100 and Glide 094g; putting these on it is
+[a decision waiting for you](voodoo-cleanroom/docs/remaining-work.md).
+
+| Candidate | Measured on `.124` | Evidence |
+| :--- | :--- | :--- |
+| **ICD 0.1.105**: DOOM 3 vertex compaction in one pass, DOT3 palettes built with SSE, rounded 16-bit texture conversion, longer strips | **DOOM 3 +2.42 %** (12.54 against 0.1.104's 12.24 fps, faster in every run), Quake II +0.30 %, Quake III and Serious Sam level. 14 of the gate's 16 criteria pass; RtCW 16-bit and Counter-Strike are re-run in a boot where no game was force-closed | [DOOM 3](voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0105_d3redo/README.md), [gate](voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105/README.md) |
+| **ICD 0.1.106-quality**: an application's own texture LOD bias now wins, and both TMUs of a two-texture pass get it; stale combine shadows, a per-upload `getenv`, a window-procedure leak and a narrow-mipmap FXT1 read fixed | the same pixels as 0.1.104 in Quake III and RtCW at default settings; Quake II 0.45 % slower, which the 0.1.106 merge (0.1.105 + these fixes) goes after | [gate](voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/README.md) |
+| **Glide 094k**: a 32-bit texture patch two texels wide sent one of its two dwords | no title slower, Quake II's frames identical | [gate](voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/README.md) |
 
 **ICD 0.1.100 is the newest build** (fork master `0faa1de`, built `aa5b20e2`),
 and `.124`'s system ICD since 2026-12-20 02:28, with every game-local copy. It
