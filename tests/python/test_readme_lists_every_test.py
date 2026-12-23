@@ -74,9 +74,12 @@ def test_the_readme_does_not_name_a_test_that_no_longer_exists():
     text = _readme()
     present = set(_suite_files())
     named = set()
-    for m in re.finditer(r"`(?:python|native)/([A-Za-z0-9_./-]+\.(?:py|c))`", text):
-        named.add(os.path.basename(m.group(1)))
-    gone = sorted(n for n in named if n not in present)
+    for m in re.finditer(r"`((?:python|native)/[A-Za-z0-9_./-]+\.(?:py|c))`", text):
+        named.add(m.group(1))
+    # a name counts as present when its basename is a suite file, or when the path it gives exists
+    # under tests/ (a harness under native/harness/ is compiled by its python test, not globbed)
+    gone = sorted(os.path.basename(n) for n in named
+                  if os.path.basename(n) not in present and not os.path.isfile(os.path.join(TESTS, n)))
     assert not gone, (
         "tests/README.md names test files that do not exist:\n  "
         + "\n  ".join(gone)
