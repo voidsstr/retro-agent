@@ -1,0 +1,45 @@
+[17:03:44] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 20 timed cell(s), shots none
+[17:03:44]   the box is already held by icd0105/run_gate.sh pid 988874 until 2026-12-22 21:03:43 (not this round's hold)
+[17:03:44]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[17:04:27]   [1/20] q3_16_warm     quake3:allours  1024x768x16  157.1 fps
+[17:05:01]   [2/20] q3_16_o1       quake3:allours  1024x768x16  158.4 fps
+[17:05:36]   [3/20] q3_16_o2       quake3:allours  1024x768x16  158.1 fps
+[17:06:10]   [4/20] q3_16_o3       quake3:allours  1024x768x16  158.2 fps
+[17:06:44]   [5/20] q3_16_o4       quake3:allours  1024x768x16  158.3 fps
+[17:07:19]   [6/20] q3_32_warm     quake3:allours  1024x768x32  122.5 fps
+[17:07:53]   [7/20] q3_32_o1       quake3:allours  1024x768x32  122.3 fps
+[17:08:28]   [8/20] q3_32_o2       quake3:allours  1024x768x32  122.6 fps
+[17:09:03]   [9/20] q3_32_o3       quake3:allours  1024x768x32  122.4 fps
+[17:09:37]   [10/20] q3_32_o4       quake3:allours  1024x768x32  122.6 fps
+[17:10:12]   [11/20] q2_warm        quake2:allours  1024x768x32  166.0 fps
+[17:10:40]   [12/20] q2_o1          quake2:allours  1024x768x32  173.3 fps
+[17:11:08]   [13/20] q2_o2          quake2:allours  1024x768x32  172.8 fps
+[17:11:36]   [14/20] q2_o3          quake2:allours  1024x768x32  173.0 fps
+[17:12:04]   [15/20] q2_o4          quake2:allours  1024x768x32  172.8 fps
+[17:13:08]   [16/20] rt16_warm      rtcw:allours    1024x768x16  100.6 fps
+[17:14:05]   [17/20] rt16_o1        rtcw:allours    1024x768x16  102.1 fps
+[17:15:06]   [18/20] rt16_o2        rtcw:allours    1024x768x16  101.8 fps
+[17:16:09]   [19/20] rt16_o3        rtcw:allours    1024x768x16  103.5 fps
+[17:17:06]   [20/20] rt16_o4        rtcw:allours    1024x768x16  103.1 fps
+[17:17:06]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 659650 bytes
+[17:17:06] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105/round_main_104/round.json
+[17:17:06]   q3_16_warm     1024x768x16  157.1
+[17:17:06]   q3_16_o1       1024x768x16  158.4
+[17:17:06]   q3_16_o2       1024x768x16  158.1
+[17:17:06]   q3_16_o3       1024x768x16  158.2
+[17:17:06]   q3_16_o4       1024x768x16  158.3
+[17:17:06]   q3_32_warm     1024x768x32  122.5
+[17:17:06]   q3_32_o1       1024x768x32  122.3
+[17:17:06]   q3_32_o2       1024x768x32  122.6
+[17:17:06]   q3_32_o3       1024x768x32  122.4
+[17:17:06]   q3_32_o4       1024x768x32  122.6
+[17:17:06]   q2_warm        1024x768x32  166.0
+[17:17:06]   q2_o1          1024x768x32  173.3
+[17:17:06]   q2_o2          1024x768x32  172.8
+[17:17:06]   q2_o3          1024x768x32  173.0
+[17:17:06]   q2_o4          1024x768x32  172.8
+[17:17:06]   rt16_warm      1024x768x16  100.6
+[17:17:06]   rt16_o1        1024x768x16  102.1
+[17:17:06]   rt16_o2        1024x768x16  101.8
+[17:17:06]   rt16_o3        1024x768x16  103.5
+[17:17:06]   rt16_o4        1024x768x16  103.1

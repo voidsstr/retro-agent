@@ -1,0 +1,1271 @@
+("C:\Games\Doom3\base\qconsole.log") = OK
+[17:59:30][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[17:59:30][PROTO] frame_send: 6153 bytes
+[17:59:30][MAIN ] Client disconnected
+[17:59:30][MAIN ] Connection from 192.168.1.132:60152
+[17:59:30][MAIN ] handle_client: starting auth on socket 968
+[17:59:30][PROTO] AUTH: success
+[17:59:30][MAIN ] Client authenticated
+[17:59:30][MAIN ] CMD: "PROCLIST" (8 bytes)
+[17:59:30][PROTO] frame_send: 1314 bytes
+[17:59:30][MAIN ] Client disconnected
+[17:59:30][MAIN ] Connection from 192.168.1.132:60158
+[17:59:30][MAIN ] handle_client: starting auth on socket 952
+[17:59:30][PROTO] AUTH: success
+[17:59:30][MAIN ] Client authenticated
+[17:59:30][MAIN ] CMD: "WINLIST" (7 bytes)
+[17:59:30][INPUT] WINLIST: found 3 visible windows
+[17:59:30][MAIN ] Client disconnected
+[17:59:36][MAIN ] Connection from 192.168.1.132:34536
+[17:59:36][MAIN ] handle_client: starting auth on socket 1008
+[17:59:36][PROTO] AUTH: success
+[17:59:36][MAIN ] Client authenticated
+[17:59:36][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[17:59:36][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[17:59:36][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[17:59:36][PROTO] frame_send: 6153 bytes
+[17:59:36][MAIN ] Client disconnected
+[17:59:42][MAIN ] Connection from 192.168.1.132:34544
+[17:59:42][MAIN ] handle_client: starting auth on socket 952
+[17:59:42][PROTO] AUTH: success
+[17:59:42][MAIN ] Client authenticated
+[17:59:42][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[17:59:42][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[17:59:42][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[17:59:42][PROTO] frame_send: 6153 bytes
+[17:59:42][MAIN ] Client disconnected
+[17:59:48][MAIN ] Connection from 192.168.1.132:44776
+[17:59:48][MAIN ] handle_client: starting auth on socket 1016
+[17:59:48][PROTO] AUTH: success
+[17:59:48][MAIN ] Client authenticated
+[17:59:48][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[17:59:48][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[17:59:48][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[17:59:48][PROTO] frame_send: 6153 bytes
+[17:59:48][MAIN ] Client disconnected
+[17:59:54][MAIN ] Connection from 192.168.1.132:44780
+[17:59:54][MAIN ] handle_client: starting auth on socket 1008
+[17:59:54][PROTO] AUTH: success
+[17:59:54][MAIN ] Client authenticated
+[17:59:54][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[17:59:54][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[17:59:54][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[17:59:54][PROTO] frame_send: 6153 bytes
+[17:59:54][MAIN ] Client disconnected
+[17:59:58][MAIN ] Connection from 192.168.1.132:39164
+[17:59:58][MAIN ] handle_client: starting auth on socket 952
+[17:59:58][PROTO] AUTH: success
+[17:59:58][MAIN ] Client authenticated
+[17:59:58][MAIN ] Client disconnected
+[18:00:00][MAIN ] Connection from 192.168.1.132:39170
+[18:00:00][MAIN ] handle_client: starting auth on socket 1016
+[18:00:00][PROTO] AUTH: success
+[18:00:00][MAIN ] Client authenticated
+[18:00:00][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:00:00][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:00:00][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:00:00][PROTO] frame_send: 6153 bytes
+[18:00:00][MAIN ] Client disconnected
+[18:00:00][MAIN ] Connection from 192.168.1.132:39178
+[18:00:00][MAIN ] handle_client: starting auth on socket 1008
+[18:00:00][PROTO] AUTH: success
+[18:00:00][MAIN ] Client authenticated
+[18:00:00][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:00:00][PROTO] frame_send: 1314 bytes
+[18:00:00][MAIN ] Client disconnected
+[18:00:00][MAIN ] Connection from 192.168.1.132:39194
+[18:00:00][MAIN ] handle_client: starting auth on socket 952
+[18:00:00][PROTO] AUTH: success
+[18:00:00][MAIN ] Client authenticated
+[18:00:00][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:00:00][INPUT] WINLIST: found 3 visible windows
+[18:00:00][MAIN ] Client disconnected
+[18:00:06][MAIN ] Connection from 192.168.1.132:53156
+[18:00:06][MAIN ] handle_client: starting auth on socket 1000
+[18:00:06][PROTO] AUTH: success
+[18:00:06][MAIN ] Client authenticated
+[18:00:06][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:00:06][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:00:06][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:00:06][PROTO] frame_send: 6153 bytes
+[18:00:06][MAIN ] Client disconnected
+[18:00:12][MAIN ] Connection from 192.168.1.132:53168
+[18:00:12][MAIN ] handle_client: starting auth on socket 952
+[18:00:12][PROTO] AUTH: success
+[18:00:12][MAIN ] Client authenticated
+[18:00:12][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:00:12][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:00:12][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:00:12][PROTO] frame_send: 6153 bytes
+[18:00:12][MAIN ] Client disconnected
+[18:00:18][MAIN ] Connection from 192.168.1.132:35054
+[18:00:18][MAIN ] handle_client: starting auth on socket 996
+[18:00:18][PROTO] AUTH: success
+[18:00:18][MAIN ] Client authenticated
+[18:00:18][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:00:18][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:00:18][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:00:18][PROTO] frame_send: 6153 bytes
+[18:00:18][MAIN ] Client disconnected
+[18:00:24][MAIN ] Connection from 192.168.1.132:35070
+[18:00:24][MAIN ] handle_client: starting auth on socket 1000
+[18:00:24][PROTO] AUTH: success
+[18:00:24][MAIN ] Client authenticated
+[18:00:24][MAIN ] CMD: "PING" (4 bytes)
+[18:00:24][MAIN ] Client disconnected
+[18:00:24][MAIN ] Connection from 192.168.1.132:35086
+[18:00:24][MAIN ] handle_client: starting auth on socket 952
+[18:00:24][PROTO] AUTH: success
+[18:00:24][MAIN ] Client authenticated
+[18:00:24][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:00:24][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:00:24][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:00:24][PROTO] frame_send: 6153 bytes
+[18:00:24][MAIN ] Client disconnected
+[18:00:30][MAIN ] Connection from 192.168.1.132:41342
+[18:00:30][MAIN ] handle_client: starting auth on socket 996
+[18:00:30][PROTO] AUTH: success
+[18:00:30][MAIN ] Client authenticated
+[18:00:30][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:00:30][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:00:30][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:00:30][PROTO] frame_send: 6153 bytes
+[18:00:30][MAIN ] Client disconnected
+[18:00:30][MAIN ] Connection from 192.168.1.132:41344
+[18:00:30][MAIN ] handle_client: starting auth on socket 1000
+[18:00:30][PROTO] AUTH: success
+[18:00:30][MAIN ] Client authenticated
+[18:00:30][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:00:30][PROTO] frame_send: 1314 bytes
+[18:00:30][MAIN ] Client disconnected
+[18:00:30][MAIN ] Connection from 192.168.1.132:41354
+[18:00:30][MAIN ] handle_client: starting auth on socket 952
+[18:00:30][PROTO] AUTH: success
+[18:00:30][MAIN ] Client authenticated
+[18:00:30][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:00:30][INPUT] WINLIST: found 3 visible windows
+[18:00:30][MAIN ] Client disconnected
+[18:00:36][MAIN ] Connection from 192.168.1.132:59872
+[18:00:36][MAIN ] handle_client: starting auth on socket 968
+[18:00:36][PROTO] AUTH: success
+[18:00:36][MAIN ] Client authenticated
+[18:00:36][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:00:36][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:00:36][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:00:36][PROTO] frame_send: 6153 bytes
+[18:00:36][MAIN ] Client disconnected
+[18:00:42][MAIN ] Connection from 192.168.1.132:59886
+[18:00:43][MAIN ] handle_client: starting auth on socket 952
+[18:00:43][PROTO] AUTH: success
+[18:00:43][MAIN ] Client authenticated
+[18:00:43][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:00:43][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:00:43][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:00:43][PROTO] frame_send: 6153 bytes
+[18:00:43][MAIN ] Client disconnected
+[18:00:47][MAIN ] Connection from 192.168.1.132:45500
+[18:00:47][MAIN ] handle_client: starting auth on socket 996
+[18:00:47][PROTO] AUTH: success
+[18:00:47][MAIN ] Client authenticated
+[18:00:47][MAIN ] Client disconnected
+[18:00:49][MAIN ] Connection from 192.168.1.132:45502
+[18:00:49][MAIN ] handle_client: starting auth on socket 968
+[18:00:49][PROTO] AUTH: success
+[18:00:49][MAIN ] Client authenticated
+[18:00:49][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:00:49][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:00:49][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:00:49][PROTO] frame_send: 6153 bytes
+[18:00:49][MAIN ] Client disconnected
+[18:00:55][MAIN ] Connection from 192.168.1.132:45514
+[18:00:55][MAIN ] handle_client: starting auth on socket 952
+[18:00:55][PROTO] AUTH: success
+[18:00:55][MAIN ] Client authenticated
+[18:00:55][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:00:55][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:00:55][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:00:55][PROTO] frame_send: 6153 bytes
+[18:00:55][MAIN ] Client disconnected
+[18:01:01][MAIN ] Connection from 192.168.1.132:40346
+[18:01:01][MAIN ] handle_client: starting auth on socket 996
+[18:01:01][PROTO] AUTH: success
+[18:01:01][MAIN ] Client authenticated
+[18:01:01][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:01:01][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:01:01][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:01:01][PROTO] frame_send: 6153 bytes
+[18:01:01][MAIN ] Client disconnected
+[18:01:01][MAIN ] Connection from 192.168.1.132:40354
+[18:01:01][MAIN ] handle_client: starting auth on socket 968
+[18:01:01][PROTO] AUTH: success
+[18:01:01][MAIN ] Client authenticated
+[18:01:01][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:01:01][PROTO] frame_send: 1314 bytes
+[18:01:01][MAIN ] Client disconnected
+[18:01:01][MAIN ] Connection from 192.168.1.132:40356
+[18:01:01][MAIN ] handle_client: starting auth on socket 952
+[18:01:01][PROTO] AUTH: success
+[18:01:01][MAIN ] Client authenticated
+[18:01:01][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:01:01][INPUT] WINLIST: found 3 visible windows
+[18:01:01][MAIN ] Client disconnected
+[18:01:07][MAIN ] Connection from 192.168.1.132:33932
+[18:01:07][MAIN ] handle_client: starting auth on socket 1008
+[18:01:07][PROTO] AUTH: success
+[18:01:07][MAIN ] Client authenticated
+[18:01:07][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:01:07][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:01:07][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:01:07][PROTO] frame_send: 6153 bytes
+[18:01:07][MAIN ] Client disconnected
+[18:01:13][MAIN ] Connection from 192.168.1.132:33944
+[18:01:13][MAIN ] handle_client: starting auth on socket 952
+[18:01:13][PROTO] AUTH: success
+[18:01:13][MAIN ] Client authenticated
+[18:01:13][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:01:13][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:01:13][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:01:13][PROTO] frame_send: 6153 bytes
+[18:01:13][MAIN ] Client disconnected
+[18:01:19][MAIN ] Connection from 192.168.1.132:45688
+[18:01:19][MAIN ] handle_client: starting auth on socket 1016
+[18:01:19][PROTO] AUTH: success
+[18:01:19][MAIN ] Client authenticated
+[18:01:19][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:01:19][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:01:19][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:01:19][PROTO] frame_send: 6153 bytes
+[18:01:19][MAIN ] Client disconnected
+[18:01:25][MAIN ] Connection from 192.168.1.132:45702
+[18:01:25][MAIN ] handle_client: starting auth on socket 1008
+[18:01:25][PROTO] AUTH: success
+[18:01:25][MAIN ] Client authenticated
+[18:01:25][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:01:25][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:01:25][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:01:25][PROTO] frame_send: 6153 bytes
+[18:01:25][MAIN ] Client disconnected
+[18:01:31][MAIN ] Connection from 192.168.1.132:48018
+[18:01:31][MAIN ] handle_client: starting auth on socket 952
+[18:01:31][PROTO] AUTH: success
+[18:01:31][MAIN ] Client authenticated
+[18:01:31][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:01:31][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:01:31][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:01:31][PROTO] frame_send: 6153 bytes
+[18:01:31][MAIN ] Client disconnected
+[18:01:31][MAIN ] Connection from 192.168.1.132:48020
+[18:01:31][MAIN ] handle_client: starting auth on socket 1016
+[18:01:31][PROTO] AUTH: success
+[18:01:31][MAIN ] Client authenticated
+[18:01:31][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:01:31][PROTO] frame_send: 1314 bytes
+[18:01:31][MAIN ] Client disconnected
+[18:01:31][MAIN ] Connection from 192.168.1.132:48024
+[18:01:31][MAIN ] handle_client: starting auth on socket 1008
+[18:01:31][PROTO] AUTH: success
+[18:01:31][MAIN ] Client authenticated
+[18:01:31][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:01:31][INPUT] WINLIST: found 3 visible windows
+[18:01:31][MAIN ] Client disconnected
+[18:01:36][MAIN ] Connection from 192.168.1.132:59558
+[18:01:36][MAIN ] handle_client: starting auth on socket 1000
+[18:01:36][PROTO] AUTH: success
+[18:01:36][MAIN ] Client authenticated
+[18:01:36][MAIN ] Client disconnected
+[18:01:37][MAIN ] Connection from 192.168.1.132:59560
+[18:01:37][MAIN ] handle_client: starting auth on socket 1008
+[18:01:37][PROTO] AUTH: success
+[18:01:37][MAIN ] Client authenticated
+[18:01:37][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:01:37][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:01:37][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:01:37][PROTO] frame_send: 6153 bytes
+[18:01:37][MAIN ] Client disconnected
+[18:01:43][MAIN ] Connection from 192.168.1.132:59576
+[18:01:43][MAIN ] handle_client: starting auth on socket 968
+[18:01:43][PROTO] AUTH: success
+[18:01:43][MAIN ] Client authenticated
+[18:01:43][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:01:43][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:01:43][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:01:43][PROTO] frame_send: 6153 bytes
+[18:01:43][MAIN ] Client disconnected
+[18:01:49][MAIN ] Connection from 192.168.1.132:33454
+[18:01:49][MAIN ] handle_client: starting auth on socket 1016
+[18:01:49][PROTO] AUTH: success
+[18:01:49][MAIN ] Client authenticated
+[18:01:49][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:01:49][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:01:49][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:01:49][PROTO] frame_send: 6153 bytes
+[18:01:49][MAIN ] Client disconnected
+[18:01:54][MAIN ] Connection from 192.168.1.132:33458
+[18:01:54][MAIN ] handle_client: starting auth on socket 1008
+[18:01:54][PROTO] AUTH: success
+[18:01:54][MAIN ] Client authenticated
+[18:01:54][MAIN ] CMD: "PING" (4 bytes)
+[18:01:54][MAIN ] Client disconnected
+[18:01:55][MAIN ] Connection from 192.168.1.132:33460
+[18:01:55][MAIN ] handle_client: starting auth on socket 968
+[18:01:55][PROTO] AUTH: success
+[18:01:55][MAIN ] Client authenticated
+[18:01:55][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:01:55][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:01:55][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:01:55][PROTO] frame_send: 6153 bytes
+[18:01:55][MAIN ] Client disconnected
+[18:02:01][MAIN ] Connection from 192.168.1.132:36882
+[18:02:01][MAIN ] handle_client: starting auth on socket 1016
+[18:02:01][PROTO] AUTH: success
+[18:02:01][MAIN ] Client authenticated
+[18:02:01][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:02:01][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:02:01][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:02:01][PROTO] frame_send: 6153 bytes
+[18:02:01][MAIN ] Client disconnected
+[18:02:01][MAIN ] Connection from 192.168.1.132:36896
+[18:02:01][MAIN ] handle_client: starting auth on socket 1008
+[18:02:01][PROTO] AUTH: success
+[18:02:01][MAIN ] Client authenticated
+[18:02:01][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:02:01][PROTO] frame_send: 1314 bytes
+[18:02:01][MAIN ] Client disconnected
+[18:02:01][MAIN ] Connection from 192.168.1.132:36898
+[18:02:01][MAIN ] handle_client: starting auth on socket 968
+[18:02:01][PROTO] AUTH: success
+[18:02:01][MAIN ] Client authenticated
+[18:02:01][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:02:01][INPUT] WINLIST: found 3 visible windows
+[18:02:01][MAIN ] Client disconnected
+[18:02:07][MAIN ] Connection from 192.168.1.132:47320
+[18:02:07][MAIN ] handle_client: starting auth on socket 996
+[18:02:07][PROTO] AUTH: success
+[18:02:07][MAIN ] Client authenticated
+[18:02:07][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:02:07][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:02:07][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:02:07][PROTO] frame_send: 6153 bytes
+[18:02:07][MAIN ] Client disconnected
+[18:02:13][MAIN ] Connection from 192.168.1.132:47326
+[18:02:13][MAIN ] handle_client: starting auth on socket 968
+[18:02:13][PROTO] AUTH: success
+[18:02:13][MAIN ] Client authenticated
+[18:02:13][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:02:13][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:02:13][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:02:13][PROTO] frame_send: 6153 bytes
+[18:02:13][MAIN ] Client disconnected
+[18:02:19][MAIN ] Connection from 192.168.1.132:51776
+[18:02:19][MAIN ] handle_client: starting auth on socket 1000
+[18:02:19][PROTO] AUTH: success
+[18:02:19][MAIN ] Client authenticated
+[18:02:19][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:02:19][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:02:19][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:02:19][PROTO] frame_send: 6153 bytes
+[18:02:19][MAIN ] Client disconnected
+[18:02:25][MAIN ] Connection from 192.168.1.132:51782
+[18:02:25][MAIN ] handle_client: starting auth on socket 996
+[18:02:25][PROTO] AUTH: success
+[18:02:25][MAIN ] Client authenticated
+[18:02:25][MAIN ] Client disconnected
+[18:02:25][MAIN ] Connection from 192.168.1.132:51796
+[18:02:25][MAIN ] handle_client: starting auth on socket 968
+[18:02:25][PROTO] AUTH: success
+[18:02:25][MAIN ] Client authenticated
+[18:02:25][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:02:25][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:02:25][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:02:25][PROTO] frame_send: 6153 bytes
+[18:02:25][MAIN ] Client disconnected
+[18:02:31][MAIN ] Connection from 192.168.1.132:34340
+[18:02:31][MAIN ] handle_client: starting auth on socket 1000
+[18:02:31][PROTO] AUTH: success
+[18:02:31][MAIN ] Client authenticated
+[18:02:31][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:02:31][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:02:31][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:02:31][PROTO] frame_send: 6153 bytes
+[18:02:31][MAIN ] Client disconnected
+[18:02:31][MAIN ] Connection from 192.168.1.132:34346
+[18:02:31][MAIN ] handle_client: starting auth on socket 996
+[18:02:31][PROTO] AUTH: success
+[18:02:31][MAIN ] Client authenticated
+[18:02:31][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:02:31][PROTO] frame_send: 1314 bytes
+[18:02:31][MAIN ] Client disconnected
+[18:02:31][MAIN ] Connection from 192.168.1.132:34350
+[18:02:31][MAIN ] handle_client: starting auth on socket 968
+[18:02:31][PROTO] AUTH: success
+[18:02:31][MAIN ] Client authenticated
+[18:02:31][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:02:31][INPUT] WINLIST: found 3 visible windows
+[18:02:31][MAIN ] Client disconnected
+[18:02:37][MAIN ] Connection from 192.168.1.132:42800
+[18:02:37][MAIN ] handle_client: starting auth on socket 952
+[18:02:37][PROTO] AUTH: success
+[18:02:37][MAIN ] Client authenticated
+[18:02:37][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:02:37][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:02:37][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:02:37][PROTO] frame_send: 6153 bytes
+[18:02:37][MAIN ] Client disconnected
+[18:02:43][MAIN ] Connection from 192.168.1.132:42808
+[18:02:43][MAIN ] handle_client: starting auth on socket 968
+[18:02:43][PROTO] AUTH: success
+[18:02:43][MAIN ] Client authenticated
+[18:02:43][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:02:43][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:02:43][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:02:43][PROTO] frame_send: 6153 bytes
+[18:02:43][MAIN ] Client disconnected
+[18:02:49][MAIN ] Connection from 192.168.1.132:33034
+[18:02:49][MAIN ] handle_client: starting auth on socket 1016
+[18:02:49][PROTO] AUTH: success
+[18:02:49][MAIN ] Client authenticated
+[18:02:49][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:02:49][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:02:49][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:02:49][PROTO] frame_send: 6153 bytes
+[18:02:49][MAIN ] Client disconnected
+[18:02:55][MAIN ] Connection from 192.168.1.132:33044
+[18:02:55][MAIN ] handle_client: starting auth on socket 968
+[18:02:55][PROTO] AUTH: success
+[18:02:55][MAIN ] Client authenticated
+[18:02:55][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:02:55][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:02:55][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:02:55][PROTO] frame_send: 6153 bytes
+[18:02:55][MAIN ] Client disconnected
+[18:03:01][MAIN ] Connection from 192.168.1.132:49042
+[18:03:01][MAIN ] handle_client: starting auth on socket 1000
+[18:03:01][PROTO] AUTH: success
+[18:03:01][MAIN ] Client authenticated
+[18:03:01][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:03:01][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:03:01][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:03:01][PROTO] frame_send: 6153 bytes
+[18:03:01][MAIN ] Client disconnected
+[18:03:01][MAIN ] Connection from 192.168.1.132:49046
+[18:03:01][MAIN ] handle_client: starting auth on socket 1016
+[18:03:01][PROTO] AUTH: success
+[18:03:01][MAIN ] Client authenticated
+[18:03:01][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:03:01][PROTO] frame_send: 1314 bytes
+[18:03:01][MAIN ] Client disconnected
+[18:03:01][MAIN ] Connection from 192.168.1.132:49050
+[18:03:01][MAIN ] handle_client: starting auth on socket 968
+[18:03:01][PROTO] AUTH: success
+[18:03:01][MAIN ] Client authenticated
+[18:03:01][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:03:01][INPUT] WINLIST: found 3 visible windows
+[18:03:01][MAIN ] Client disconnected
+[18:03:07][MAIN ] Connection from 192.168.1.132:54542
+[18:03:07][MAIN ] handle_client: starting auth on socket 996
+[18:03:07][PROTO] AUTH: success
+[18:03:07][MAIN ] Client authenticated
+[18:03:07][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:03:07][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:03:07][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:03:07][PROTO] frame_send: 6153 bytes
+[18:03:07][MAIN ] Client disconnected
+[18:03:13][MAIN ] Connection from 192.168.1.132:54548
+[18:03:14][MAIN ] handle_client: starting auth on socket 968
+[18:03:14][PROTO] AUTH: success
+[18:03:14][MAIN ] Client authenticated
+[18:03:14][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:03:14][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:03:14][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:03:14][PROTO] frame_send: 6153 bytes
+[18:03:14][MAIN ] Client disconnected
+[18:03:14][MAIN ] Connection from 192.168.1.132:54564
+[18:03:14][MAIN ] handle_client: starting auth on socket 952
+[18:03:14][PROTO] AUTH: success
+[18:03:14][MAIN ] Client authenticated
+[18:03:14][MAIN ] Client disconnected
+[18:03:20][MAIN ] Connection from 192.168.1.132:59854
+[18:03:20][MAIN ] handle_client: starting auth on socket 996
+[18:03:20][PROTO] AUTH: success
+[18:03:20][MAIN ] Client authenticated
+[18:03:20][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:03:20][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:03:20][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:03:20][PROTO] frame_send: 6153 bytes
+[18:03:20][MAIN ] Client disconnected
+[18:03:25][MAIN ] Connection from 192.168.1.132:59856
+[18:03:25][MAIN ] handle_client: starting auth on socket 968
+[18:03:25][PROTO] AUTH: success
+[18:03:25][MAIN ] Client authenticated
+[18:03:25][MAIN ] CMD: "PING" (4 bytes)
+[18:03:25][MAIN ] Client disconnected
+[18:03:26][MAIN ] Connection from 192.168.1.132:58498
+[18:03:26][MAIN ] handle_client: starting auth on socket 952
+[18:03:26][PROTO] AUTH: success
+[18:03:26][MAIN ] Client authenticated
+[18:03:26][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:03:26][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:03:26][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:03:26][PROTO] frame_send: 6153 bytes
+[18:03:26][MAIN ] Client disconnected
+[18:03:32][MAIN ] Connection from 192.168.1.132:58508
+[18:03:32][MAIN ] handle_client: starting auth on socket 996
+[18:03:32][PROTO] AUTH: success
+[18:03:32][MAIN ] Client authenticated
+[18:03:32][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:03:32][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:03:32][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:03:32][PROTO] frame_send: 6153 bytes
+[18:03:32][MAIN ] Client disconnected
+[18:03:32][MAIN ] Connection from 192.168.1.132:58520
+[18:03:32][MAIN ] handle_client: starting auth on socket 968
+[18:03:32][PROTO] AUTH: success
+[18:03:32][MAIN ] Client authenticated
+[18:03:32][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:03:32][PROTO] frame_send: 1314 bytes
+[18:03:32][MAIN ] Client disconnected
+[18:03:32][MAIN ] Connection from 192.168.1.132:58532
+[18:03:32][MAIN ] handle_client: starting auth on socket 952
+[18:03:32][PROTO] AUTH: success
+[18:03:32][MAIN ] Client authenticated
+[18:03:32][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:03:32][INPUT] WINLIST: found 3 visible windows
+[18:03:32][MAIN ] Client disconnected
+[18:03:38][MAIN ] Connection from 192.168.1.132:53452
+[18:03:38][MAIN ] handle_client: starting auth on socket 1008
+[18:03:38][PROTO] AUTH: success
+[18:03:38][MAIN ] Client authenticated
+[18:03:38][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:03:38][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:03:38][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:03:38][PROTO] frame_send: 6153 bytes
+[18:03:38][MAIN ] Client disconnected
+[18:03:44][MAIN ] Connection from 192.168.1.132:53456
+[18:03:44][MAIN ] handle_client: starting auth on socket 1008
+[18:03:44][PROTO] AUTH: success
+[18:03:44][MAIN ] Client authenticated
+[18:03:44][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:03:44][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:03:44][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:03:44][PROTO] frame_send: 6153 bytes
+[18:03:44][MAIN ] Client disconnected
+[18:03:50][MAIN ] Connection from 192.168.1.132:36472
+[18:03:50][MAIN ] handle_client: starting auth on socket 968
+[18:03:50][PROTO] AUTH: success
+[18:03:50][MAIN ] Client authenticated
+[18:03:50][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:03:50][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:03:50][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:03:50][PROTO] frame_send: 6153 bytes
+[18:03:50][MAIN ] Client disconnected
+[18:03:56][MAIN ] Connection from 192.168.1.132:53330
+[18:03:56][MAIN ] handle_client: starting auth on socket 580
+[18:03:56][PROTO] AUTH: success
+[18:03:56][MAIN ] Client authenticated
+[18:03:56][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:03:56][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:03:56][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:03:56][PROTO] frame_send: 6153 bytes
+[18:03:56][MAIN ] Client disconnected
+[18:04:02][MAIN ] Connection from 192.168.1.132:53346
+[18:04:02][MAIN ] handle_client: starting auth on socket 1000
+[18:04:02][PROTO] AUTH: success
+[18:04:02][MAIN ] Client authenticated
+[18:04:02][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:04:02][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:04:02][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:04:02][PROTO] frame_send: 6153 bytes
+[18:04:02][MAIN ] Client disconnected
+[18:04:02][MAIN ] Connection from 192.168.1.132:53352
+[18:04:02][MAIN ] handle_client: starting auth on socket 968
+[18:04:02][PROTO] AUTH: success
+[18:04:02][MAIN ] Client authenticated
+[18:04:02][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:04:02][PROTO] frame_send: 1314 bytes
+[18:04:02][MAIN ] Client disconnected
+[18:04:02][MAIN ] Connection from 192.168.1.132:53362
+[18:04:02][MAIN ] handle_client: starting auth on socket 580
+[18:04:02][PROTO] AUTH: success
+[18:04:02][MAIN ] Client authenticated
+[18:04:02][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:04:02][INPUT] WINLIST: found 3 visible windows
+[18:04:02][MAIN ] Client disconnected
+[18:04:03][MAIN ] Connection from 192.168.1.132:53378
+[18:04:03][MAIN ] handle_client: starting auth on socket 996
+[18:04:03][PROTO] AUTH: success
+[18:04:03][MAIN ] Client authenticated
+[18:04:03][MAIN ] Client disconnected
+[18:04:08][MAIN ] Connection from 192.168.1.132:47656
+[18:04:08][MAIN ] handle_client: starting auth on socket 580
+[18:04:08][PROTO] AUTH: success
+[18:04:08][MAIN ] Client authenticated
+[18:04:08][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:04:08][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:04:08][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:04:08][PROTO] frame_send: 6153 bytes
+[18:04:08][MAIN ] Client disconnected
+[18:04:14][MAIN ] Connection from 192.168.1.132:47664
+[18:04:14][MAIN ] handle_client: starting auth on socket 1008
+[18:04:14][PROTO] AUTH: success
+[18:04:14][MAIN ] Client authenticated
+[18:04:14][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:04:14][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:04:14][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:04:14][PROTO] frame_send: 6153 bytes
+[18:04:14][MAIN ] Client disconnected
+[18:04:20][MAIN ] Connection from 192.168.1.132:56398
+[18:04:20][MAIN ] handle_client: starting auth on socket 996
+[18:04:20][PROTO] AUTH: success
+[18:04:20][MAIN ] Client authenticated
+[18:04:20][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:04:20][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:04:20][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:04:20][PROTO] frame_send: 6153 bytes
+[18:04:20][MAIN ] Client disconnected
+[18:04:26][MAIN ] Connection from 192.168.1.132:55542
+[18:04:26][MAIN ] handle_client: starting auth on socket 580
+[18:04:26][PROTO] AUTH: success
+[18:04:26][MAIN ] Client authenticated
+[18:04:26][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:04:26][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:04:26][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:04:26][PROTO] frame_send: 6153 bytes
+[18:04:26][MAIN ] Client disconnected
+[18:04:32][MAIN ] Connection from 192.168.1.132:55548
+[18:04:32][MAIN ] handle_client: starting auth on socket 1008
+[18:04:32][PROTO] AUTH: success
+[18:04:32][MAIN ] Client authenticated
+[18:04:32][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:04:32][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:04:32][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:04:32][PROTO] frame_send: 6153 bytes
+[18:04:32][MAIN ] Client disconnected
+[18:04:32][MAIN ] Connection from 192.168.1.132:55552
+[18:04:32][MAIN ] handle_client: starting auth on socket 996
+[18:04:32][PROTO] AUTH: success
+[18:04:32][MAIN ] Client authenticated
+[18:04:32][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:04:32][PROTO] frame_send: 1314 bytes
+[18:04:32][MAIN ] Client disconnected
+[18:04:32][MAIN ] Connection from 192.168.1.132:55562
+[18:04:32][MAIN ] handle_client: starting auth on socket 580
+[18:04:32][PROTO] AUTH: success
+[18:04:32][MAIN ] Client authenticated
+[18:04:32][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:04:32][INPUT] WINLIST: found 3 visible windows
+[18:04:32][MAIN ] Client disconnected
+[18:04:38][MAIN ] Connection from 192.168.1.132:34982
+[18:04:38][MAIN ] handle_client: starting auth on socket 952
+[18:04:38][PROTO] AUTH: success
+[18:04:38][MAIN ] Client authenticated
+[18:04:38][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:04:38][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:04:38][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:04:38][PROTO] frame_send: 6153 bytes
+[18:04:38][MAIN ] Client disconnected
+[18:04:44][MAIN ] Connection from 192.168.1.132:34996
+[18:04:44][MAIN ] handle_client: starting auth on socket 580
+[18:04:44][PROTO] AUTH: success
+[18:04:44][MAIN ] Client authenticated
+[18:04:44][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:04:44][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:04:44][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:04:44][PROTO] frame_send: 6153 bytes
+[18:04:44][MAIN ] Client disconnected
+[18:04:50][MAIN ] Connection from 192.168.1.132:54136
+[18:04:50][MAIN ] handle_client: starting auth on socket 1008
+[18:04:50][PROTO] AUTH: success
+[18:04:50][MAIN ] Client authenticated
+[18:04:50][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:04:50][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:04:50][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:04:50][PROTO] frame_send: 6153 bytes
+[18:04:50][MAIN ] Client disconnected
+[18:04:52][MAIN ] Connection from 192.168.1.132:54142
+[18:04:52][MAIN ] handle_client: starting auth on socket 952
+[18:04:52][PROTO] AUTH: success
+[18:04:52][MAIN ] Client authenticated
+[18:04:52][MAIN ] Client disconnected
+[18:04:55][MAIN ] Connection from 192.168.1.132:54154
+[18:04:55][MAIN ] handle_client: starting auth on socket 580
+[18:04:55][PROTO] AUTH: success
+[18:04:55][MAIN ] Client authenticated
+[18:04:55][MAIN ] CMD: "PING" (4 bytes)
+[18:04:55][MAIN ] Client disconnected
+[18:04:56][MAIN ] Connection from 192.168.1.132:53854
+[18:04:56][MAIN ] handle_client: starting auth on socket 1008
+[18:04:56][PROTO] AUTH: success
+[18:04:56][MAIN ] Client authenticated
+[18:04:56][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:04:56][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:04:56][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:04:56][PROTO] frame_send: 6153 bytes
+[18:04:56][MAIN ] Client disconnected
+[18:05:02][MAIN ] Connection from 192.168.1.132:53864
+[18:05:02][MAIN ] handle_client: starting auth on socket 952
+[18:05:02][PROTO] AUTH: success
+[18:05:02][MAIN ] Client authenticated
+[18:05:02][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:05:02][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:05:02][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:05:02][PROTO] frame_send: 6153 bytes
+[18:05:02][MAIN ] Client disconnected
+[18:05:02][MAIN ] Connection from 192.168.1.132:53874
+[18:05:02][MAIN ] handle_client: starting auth on socket 580
+[18:05:02][PROTO] AUTH: success
+[18:05:02][MAIN ] Client authenticated
+[18:05:02][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:05:02][PROTO] frame_send: 1314 bytes
+[18:05:02][MAIN ] Client disconnected
+[18:05:02][MAIN ] Connection from 192.168.1.132:53886
+[18:05:02][MAIN ] handle_client: starting auth on socket 1008
+[18:05:02][PROTO] AUTH: success
+[18:05:02][MAIN ] Client authenticated
+[18:05:02][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:05:02][INPUT] WINLIST: found 3 visible windows
+[18:05:02][MAIN ] Client disconnected
+[18:05:08][MAIN ] Connection from 192.168.1.132:44872
+[18:05:08][MAIN ] handle_client: starting auth on socket 968
+[18:05:08][PROTO] AUTH: success
+[18:05:08][MAIN ] Client authenticated
+[18:05:08][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:05:08][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:05:08][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:05:08][PROTO] frame_send: 6153 bytes
+[18:05:08][MAIN ] Client disconnected
+[18:05:14][MAIN ] Connection from 192.168.1.132:44876
+[18:05:14][MAIN ] handle_client: starting auth on socket 1008
+[18:05:14][PROTO] AUTH: success
+[18:05:14][MAIN ] Client authenticated
+[18:05:14][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:05:14][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:05:14][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:05:14][PROTO] frame_send: 6153 bytes
+[18:05:14][MAIN ] Client disconnected
+[18:05:20][MAIN ] Connection from 192.168.1.132:51968
+[18:05:20][MAIN ] handle_client: starting auth on socket 996
+[18:05:20][PROTO] AUTH: success
+[18:05:20][MAIN ] Client authenticated
+[18:05:20][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:05:20][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:05:20][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:05:20][PROTO] frame_send: 6153 bytes
+[18:05:20][MAIN ] Client disconnected
+[18:05:26][MAIN ] Connection from 192.168.1.132:57122
+[18:05:26][MAIN ] handle_client: starting auth on socket 968
+[18:05:26][PROTO] AUTH: success
+[18:05:26][MAIN ] Client authenticated
+[18:05:26][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:05:26][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:05:26][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:05:26][PROTO] frame_send: 6153 bytes
+[18:05:26][MAIN ] Client disconnected
+[18:05:32][MAIN ] Connection from 192.168.1.132:57128
+[18:05:32][MAIN ] handle_client: starting auth on socket 1008
+[18:05:32][PROTO] AUTH: success
+[18:05:32][MAIN ] Client authenticated
+[18:05:32][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:05:32][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:05:32][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:05:32][PROTO] frame_send: 6153 bytes
+[18:05:32][MAIN ] Client disconnected
+[18:05:32][MAIN ] Connection from 192.168.1.132:57140
+[18:05:32][MAIN ] handle_client: starting auth on socket 996
+[18:05:32][PROTO] AUTH: success
+[18:05:32][MAIN ] Client authenticated
+[18:05:32][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:05:32][PROTO] frame_send: 1314 bytes
+[18:05:32][MAIN ] Client disconnected
+[18:05:32][MAIN ] Connection from 192.168.1.132:57156
+[18:05:32][MAIN ] handle_client: starting auth on socket 968
+[18:05:32][PROTO] AUTH: success
+[18:05:32][MAIN ] Client authenticated
+[18:05:32][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:05:32][INPUT] WINLIST: found 3 visible windows
+[18:05:32][MAIN ] Client disconnected
+[18:05:38][MAIN ] Connection from 192.168.1.132:58550
+[18:05:38][MAIN ] handle_client: starting auth on socket 1000
+[18:05:38][PROTO] AUTH: success
+[18:05:38][MAIN ] Client authenticated
+[18:05:38][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:05:38][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:05:38][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:05:38][PROTO] frame_send: 6153 bytes
+[18:05:38][MAIN ] Client disconnected
+[18:05:41][MAIN ] Connection from 192.168.1.132:58564
+[18:05:41][MAIN ] handle_client: starting auth on socket 968
+[18:05:41][PROTO] AUTH: success
+[18:05:41][MAIN ] Client authenticated
+[18:05:41][MAIN ] Client disconnected
+[18:05:44][MAIN ] Connection from 192.168.1.132:58566
+[18:05:44][MAIN ] handle_client: starting auth on socket 1008
+[18:05:44][PROTO] AUTH: success
+[18:05:44][MAIN ] Client authenticated
+[18:05:44][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:05:44][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:05:44][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:05:44][PROTO] frame_send: 6153 bytes
+[18:05:44][MAIN ] Client disconnected
+[18:05:50][MAIN ] Connection from 192.168.1.132:40660
+[18:05:50][MAIN ] handle_client: starting auth on socket 1000
+[18:05:50][PROTO] AUTH: success
+[18:05:50][MAIN ] Client authenticated
+[18:05:50][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:05:50][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:05:50][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:05:50][PROTO] frame_send: 6153 bytes
+[18:05:50][MAIN ] Client disconnected
+[18:05:56][MAIN ] Connection from 192.168.1.132:57324
+[18:05:56][MAIN ] handle_client: starting auth on socket 968
+[18:05:56][PROTO] AUTH: success
+[18:05:56][MAIN ] Client authenticated
+[18:05:56][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:05:56][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:05:56][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:05:56][PROTO] frame_send: 6153 bytes
+[18:05:56][MAIN ] Client disconnected
+[18:06:02][MAIN ] Connection from 192.168.1.132:57332
+[18:06:02][MAIN ] handle_client: starting auth on socket 1008
+[18:06:02][PROTO] AUTH: success
+[18:06:02][MAIN ] Client authenticated
+[18:06:02][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:06:02][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:06:02][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:06:02][PROTO] frame_send: 6153 bytes
+[18:06:02][MAIN ] Client disconnected
+[18:06:02][MAIN ] Connection from 192.168.1.132:57342
+[18:06:02][MAIN ] handle_client: starting auth on socket 1000
+[18:06:02][PROTO] AUTH: success
+[18:06:02][MAIN ] Client authenticated
+[18:06:02][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:06:02][PROTO] frame_send: 1314 bytes
+[18:06:02][MAIN ] Client disconnected
+[18:06:02][MAIN ] Connection from 192.168.1.132:57352
+[18:06:02][MAIN ] handle_client: starting auth on socket 968
+[18:06:02][PROTO] AUTH: success
+[18:06:02][MAIN ] Client authenticated
+[18:06:02][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:06:02][INPUT] WINLIST: found 3 visible windows
+[18:06:02][MAIN ] Client disconnected
+[18:06:08][MAIN ] Connection from 192.168.1.132:37148
+[18:06:08][MAIN ] handle_client: starting auth on socket 952
+[18:06:08][PROTO] AUTH: success
+[18:06:08][MAIN ] Client authenticated
+[18:06:08][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:06:08][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:06:08][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:06:08][PROTO] frame_send: 6153 bytes
+[18:06:08][MAIN ] Client disconnected
+[18:06:15][MAIN ] Connection from 192.168.1.132:37154
+[18:06:15][MAIN ] handle_client: starting auth on socket 968
+[18:06:15][PROTO] AUTH: success
+[18:06:15][MAIN ] Client authenticated
+[18:06:15][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:06:15][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:06:15][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:06:15][PROTO] frame_send: 6153 bytes
+[18:06:15][MAIN ] Client disconnected
+[18:06:21][MAIN ] Connection from 192.168.1.132:43180
+[18:06:21][MAIN ] handle_client: starting auth on socket 580
+[18:06:21][PROTO] AUTH: success
+[18:06:21][MAIN ] Client authenticated
+[18:06:21][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:06:21][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:06:21][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:06:21][PROTO] frame_send: 6153 bytes
+[18:06:21][MAIN ] Client disconnected
+[18:06:27][MAIN ] Connection from 192.168.1.132:35220
+[18:06:27][MAIN ] handle_client: starting auth on socket 952
+[18:06:27][PROTO] AUTH: success
+[18:06:27][MAIN ] Client authenticated
+[18:06:27][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:06:27][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:06:27][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:06:27][PROTO] frame_send: 6153 bytes
+[18:06:27][MAIN ] Client disconnected
+[18:06:30][MAIN ] Connection from 192.168.1.132:35236
+[18:06:30][MAIN ] handle_client: starting auth on socket 968
+[18:06:30][PROTO] AUTH: success
+[18:06:30][MAIN ] Client authenticated
+[18:06:30][MAIN ] Client disconnected
+[18:06:33][MAIN ] Connection from 192.168.1.132:35242
+[18:06:33][MAIN ] handle_client: starting auth on socket 580
+[18:06:33][PROTO] AUTH: success
+[18:06:33][MAIN ] Client authenticated
+[18:06:33][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:06:33][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:06:33][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:06:33][PROTO] frame_send: 6153 bytes
+[18:06:33][MAIN ] Client disconnected
+[18:06:33][MAIN ] Connection from 192.168.1.132:35246
+[18:06:33][MAIN ] handle_client: starting auth on socket 952
+[18:06:33][PROTO] AUTH: success
+[18:06:33][MAIN ] Client authenticated
+[18:06:33][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:06:33][PROTO] frame_send: 1314 bytes
+[18:06:33][MAIN ] Client disconnected
+[18:06:33][MAIN ] Connection from 192.168.1.132:35254
+[18:06:33][MAIN ] handle_client: starting auth on socket 968
+[18:06:33][PROTO] AUTH: success
+[18:06:33][MAIN ] Client authenticated
+[18:06:33][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:06:33][INPUT] WINLIST: found 3 visible windows
+[18:06:33][MAIN ] Client disconnected
+[18:06:33][MAIN ] Connection from 192.168.1.132:35262
+[18:06:33][MAIN ] handle_client: starting auth on socket 996
+[18:06:33][PROTO] AUTH: success
+[18:06:33][MAIN ] Client authenticated
+[18:06:33][MAIN ] CMD: "PING" (4 bytes)
+[18:06:33][MAIN ] Client disconnected
+[18:06:39][MAIN ] Connection from 192.168.1.132:54898
+[18:06:39][MAIN ] handle_client: starting auth on socket 968
+[18:06:39][PROTO] AUTH: success
+[18:06:39][MAIN ] Client authenticated
+[18:06:39][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:06:39][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:06:39][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:06:39][PROTO] frame_send: 6153 bytes
+[18:06:39][MAIN ] Client disconnected
+[18:06:45][MAIN ] Connection from 192.168.1.132:54914
+[18:06:45][MAIN ] handle_client: starting auth on socket 580
+[18:06:45][PROTO] AUTH: success
+[18:06:45][MAIN ] Client authenticated
+[18:06:45][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:06:45][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:06:45][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:06:45][PROTO] frame_send: 6153 bytes
+[18:06:45][MAIN ] Client disconnected
+[18:06:51][MAIN ] Connection from 192.168.1.132:50508
+[18:06:51][MAIN ] handle_client: starting auth on socket 996
+[18:06:51][PROTO] AUTH: success
+[18:06:51][MAIN ] Client authenticated
+[18:06:51][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:06:51][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:06:51][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:06:51][PROTO] frame_send: 6153 bytes
+[18:06:51][MAIN ] Client disconnected
+[18:06:57][MAIN ] Connection from 192.168.1.132:45178
+[18:06:57][MAIN ] handle_client: starting auth on socket 968
+[18:06:57][PROTO] AUTH: success
+[18:06:57][MAIN ] Client authenticated
+[18:06:57][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:06:57][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:06:57][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:06:57][PROTO] frame_send: 6153 bytes
+[18:06:57][MAIN ] Client disconnected
+[18:07:03][MAIN ] Connection from 192.168.1.132:45190
+[18:07:03][MAIN ] handle_client: starting auth on socket 580
+[18:07:03][PROTO] AUTH: success
+[18:07:03][MAIN ] Client authenticated
+[18:07:03][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:07:03][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:07:03][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:07:03][PROTO] frame_send: 6153 bytes
+[18:07:03][MAIN ] Client disconnected
+[18:07:03][MAIN ] Connection from 192.168.1.132:45196
+[18:07:03][MAIN ] handle_client: starting auth on socket 996
+[18:07:03][PROTO] AUTH: success
+[18:07:03][MAIN ] Client authenticated
+[18:07:03][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:07:03][PROTO] frame_send: 1314 bytes
+[18:07:03][MAIN ] Client disconnected
+[18:07:03][MAIN ] Connection from 192.168.1.132:45202
+[18:07:03][MAIN ] handle_client: starting auth on socket 968
+[18:07:03][PROTO] AUTH: success
+[18:07:03][MAIN ] Client authenticated
+[18:07:03][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:07:03][INPUT] WINLIST: found 3 visible windows
+[18:07:03][MAIN ] Client disconnected
+[18:07:09][MAIN ] Connection from 192.168.1.132:33792
+[18:07:09][MAIN ] handle_client: starting auth on socket 1000
+[18:07:09][PROTO] AUTH: success
+[18:07:09][MAIN ] Client authenticated
+[18:07:09][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:07:09][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:07:09][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:07:09][PROTO] frame_send: 6153 bytes
+[18:07:09][MAIN ] Client disconnected
+[18:07:15][MAIN ] Connection from 192.168.1.132:33794
+[18:07:15][MAIN ] handle_client: starting auth on socket 968
+[18:07:15][PROTO] AUTH: success
+[18:07:15][MAIN ] Client authenticated
+[18:07:15][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:07:15][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:07:15][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:07:15][PROTO] frame_send: 6153 bytes
+[18:07:15][MAIN ] Client disconnected
+[18:07:19][MAIN ] Connection from 192.168.1.132:49096
+[18:07:19][MAIN ] handle_client: starting auth on socket 1008
+[18:07:19][PROTO] AUTH: success
+[18:07:19][MAIN ] Client authenticated
+[18:07:19][MAIN ] Client disconnected
+[18:07:21][MAIN ] Connection from 192.168.1.132:49108
+[18:07:21][MAIN ] handle_client: starting auth on socket 1000
+[18:07:21][PROTO] AUTH: success
+[18:07:21][MAIN ] Client authenticated
+[18:07:21][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:07:21][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:07:21][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:07:21][PROTO] frame_send: 6153 bytes
+[18:07:21][MAIN ] Client disconnected
+[18:07:27][MAIN ] Connection from 192.168.1.132:53760
+[18:07:27][MAIN ] handle_client: starting auth on socket 968
+[18:07:27][PROTO] AUTH: success
+[18:07:27][MAIN ] Client authenticated
+[18:07:27][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:07:27][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:07:27][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:07:27][PROTO] frame_send: 6153 bytes
+[18:07:27][MAIN ] Client disconnected
+[18:07:33][MAIN ] Connection from 192.168.1.132:53772
+[18:07:33][MAIN ] handle_client: starting auth on socket 1008
+[18:07:33][PROTO] AUTH: success
+[18:07:33][MAIN ] Client authenticated
+[18:07:33][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:07:33][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:07:33][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:07:33][PROTO] frame_send: 6153 bytes
+[18:07:33][MAIN ] Client disconnected
+[18:07:33][MAIN ] Connection from 192.168.1.132:53784
+[18:07:33][MAIN ] handle_client: starting auth on socket 1000
+[18:07:33][PROTO] AUTH: success
+[18:07:33][MAIN ] Client authenticated
+[18:07:33][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:07:33][PROTO] frame_send: 1314 bytes
+[18:07:33][MAIN ] Client disconnected
+[18:07:33][MAIN ] Connection from 192.168.1.132:53792
+[18:07:33][MAIN ] handle_client: starting auth on socket 968
+[18:07:33][PROTO] AUTH: success
+[18:07:33][MAIN ] Client authenticated
+[18:07:33][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:07:33][INPUT] WINLIST: found 3 visible windows
+[18:07:33][MAIN ] Client disconnected
+[18:07:39][MAIN ] Connection from 192.168.1.132:35444
+[18:07:39][MAIN ] handle_client: starting auth on socket 952
+[18:07:39][PROTO] AUTH: success
+[18:07:39][MAIN ] Client authenticated
+[18:07:39][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:07:39][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:07:39][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:07:39][PROTO] frame_send: 6153 bytes
+[18:07:39][MAIN ] Client disconnected
+[18:07:45][MAIN ] Connection from 192.168.1.132:35460
+[18:07:45][MAIN ] handle_client: starting auth on socket 952
+[18:07:45][PROTO] AUTH: success
+[18:07:45][MAIN ] Client authenticated
+[18:07:45][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:07:45][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:07:45][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:07:45][PROTO] frame_send: 6153 bytes
+[18:07:45][MAIN ] Client disconnected
+[18:07:51][MAIN ] Connection from 192.168.1.132:35902
+[18:07:51][MAIN ] handle_client: starting auth on socket 1000
+[18:07:51][PROTO] AUTH: success
+[18:07:51][MAIN ] Client authenticated
+[18:07:51][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:07:51][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:07:51][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:07:51][PROTO] frame_send: 6153 bytes
+[18:07:51][MAIN ] Client disconnected
+[18:07:57][MAIN ] Connection from 192.168.1.132:52740
+[18:07:57][MAIN ] handle_client: starting auth on socket 1016
+[18:07:57][PROTO] AUTH: success
+[18:07:57][MAIN ] Client authenticated
+[18:07:57][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:07:57][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:07:57][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:07:57][PROTO] frame_send: 6153 bytes
+[18:07:57][MAIN ] Client disconnected
+[18:08:03][MAIN ] Connection from 192.168.1.132:52748
+[18:08:03][MAIN ] handle_client: starting auth on socket 996
+[18:08:03][PROTO] AUTH: success
+[18:08:03][MAIN ] Client authenticated
+[18:08:03][MAIN ] CMD: "PING" (4 bytes)
+[18:08:03][MAIN ] Client disconnected
+[18:08:03][MAIN ] Connection from 192.168.1.132:52754
+[18:08:03][MAIN ] handle_client: starting auth on socket 1000
+[18:08:03][PROTO] AUTH: success
+[18:08:03][MAIN ] Client authenticated
+[18:08:03][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:08:03][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:08:03][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:08:03][PROTO] frame_send: 6153 bytes
+[18:08:03][MAIN ] Client disconnected
+[18:08:03][MAIN ] Connection from 192.168.1.132:52762
+[18:08:03][MAIN ] handle_client: starting auth on socket 1016
+[18:08:03][PROTO] AUTH: success
+[18:08:03][MAIN ] Client authenticated
+[18:08:03][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:08:03][PROTO] frame_send: 1314 bytes
+[18:08:03][MAIN ] Client disconnected
+[18:08:03][MAIN ] Connection from 192.168.1.132:52772
+[18:08:03][MAIN ] handle_client: starting auth on socket 996
+[18:08:03][PROTO] AUTH: success
+[18:08:03][MAIN ] Client authenticated
+[18:08:03][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:08:03][INPUT] WINLIST: found 3 visible windows
+[18:08:03][MAIN ] Client disconnected
+[18:08:08][MAIN ] Connection from 192.168.1.132:40642
+[18:08:08][MAIN ] handle_client: starting auth on socket 1008
+[18:08:08][PROTO] AUTH: success
+[18:08:08][MAIN ] Client authenticated
+[18:08:08][MAIN ] Client disconnected
+[18:08:09][MAIN ] Connection from 192.168.1.132:40656
+[18:08:09][MAIN ] handle_client: starting auth on socket 996
+[18:08:09][PROTO] AUTH: success
+[18:08:09][MAIN ] Client authenticated
+[18:08:09][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:08:09][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:08:09][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:08:09][PROTO] frame_send: 6153 bytes
+[18:08:09][MAIN ] Client disconnected
+[18:08:15][MAIN ] Connection from 192.168.1.132:40668
+[18:08:15][MAIN ] handle_client: starting auth on socket 968
+[18:08:15][PROTO] AUTH: success
+[18:08:15][MAIN ] Client authenticated
+[18:08:15][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:08:15][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:08:15][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:08:15][PROTO] frame_send: 6153 bytes
+[18:08:15][MAIN ] Client disconnected
+[18:08:21][MAIN ] Connection from 192.168.1.132:37864
+[18:08:21][MAIN ] handle_client: starting auth on socket 1008
+[18:08:21][PROTO] AUTH: success
+[18:08:21][MAIN ] Client authenticated
+[18:08:21][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:08:21][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:08:21][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:08:21][PROTO] frame_send: 6153 bytes
+[18:08:21][MAIN ] Client disconnected
+[18:08:27][MAIN ] Connection from 192.168.1.132:35926
+[18:08:27][MAIN ] handle_client: starting auth on socket 996
+[18:08:27][PROTO] AUTH: success
+[18:08:27][MAIN ] Client authenticated
+[18:08:27][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:08:27][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:08:27][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:08:27][PROTO] frame_send: 6153 bytes
+[18:08:27][MAIN ] Client disconnected
+[18:08:33][MAIN ] Connection from 192.168.1.132:35934
+[18:08:33][MAIN ] handle_client: starting auth on socket 968
+[18:08:33][PROTO] AUTH: success
+[18:08:33][MAIN ] Client authenticated
+[18:08:33][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:08:33][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:08:33][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:08:33][PROTO] frame_send: 6153 bytes
+[18:08:33][MAIN ] Client disconnected
+[18:08:33][MAIN ] Connection from 192.168.1.132:35944
+[18:08:33][MAIN ] handle_client: starting auth on socket 1008
+[18:08:33][PROTO] AUTH: success
+[18:08:33][MAIN ] Client authenticated
+[18:08:33][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:08:33][PROTO] frame_send: 1314 bytes
+[18:08:33][MAIN ] Client disconnected
+[18:08:33][MAIN ] Connection from 192.168.1.132:35950
+[18:08:33][MAIN ] handle_client: starting auth on socket 996
+[18:08:33][PROTO] AUTH: success
+[18:08:33][MAIN ] Client authenticated
+[18:08:33][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:08:33][INPUT] WINLIST: found 3 visible windows
+[18:08:33][MAIN ] Client disconnected
+[18:08:39][MAIN ] Connection from 192.168.1.132:38374
+[18:08:39][MAIN ] handle_client: starting auth on socket 952
+[18:08:39][PROTO] AUTH: success
+[18:08:39][MAIN ] Client authenticated
+[18:08:39][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:08:39][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:08:39][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:08:39][PROTO] frame_send: 6153 bytes
+[18:08:39][MAIN ] Client disconnected
+[18:08:46][MAIN ] Connection from 192.168.1.132:38386
+[18:08:46][MAIN ] handle_client: starting auth on socket 952
+[18:08:46][PROTO] AUTH: success
+[18:08:46][MAIN ] Client authenticated
+[18:08:46][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:08:46][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:08:46][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:08:46][PROTO] frame_send: 6153 bytes
+[18:08:46][MAIN ] Client disconnected
+[18:08:52][MAIN ] Connection from 192.168.1.132:52150
+[18:08:52][MAIN ] handle_client: starting auth on socket 1008
+[18:08:52][PROTO] AUTH: success
+[18:08:52][MAIN ] Client authenticated
+[18:08:52][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:08:52][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:08:52][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:08:52][PROTO] frame_send: 6153 bytes
+[18:08:52][MAIN ] Client disconnected
+[18:08:57][MAIN ] Connection from 192.168.1.132:40098
+[18:08:57][MAIN ] handle_client: starting auth on socket 580
+[18:08:57][PROTO] AUTH: success
+[18:08:57][MAIN ] Client authenticated
+[18:08:57][MAIN ] Client disconnected
+[18:08:58][MAIN ] Connection from 192.168.1.132:40102
+[18:08:58][MAIN ] handle_client: starting auth on socket 1016
+[18:08:58][PROTO] AUTH: success
+[18:08:58][MAIN ] Client authenticated
+[18:08:58][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:08:58][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:08:58][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:08:58][PROTO] frame_send: 6153 bytes
+[18:08:58][MAIN ] Client disconnected
+[18:09:04][MAIN ] Connection from 192.168.1.132:40114
+[18:09:04][MAIN ] handle_client: starting auth on socket 1008
+[18:09:04][PROTO] AUTH: success
+[18:09:04][MAIN ] Client authenticated
+[18:09:04][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:09:04][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:09:04][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:09:04][PROTO] frame_send: 6153 bytes
+[18:09:04][MAIN ] Client disconnected
+[18:09:04][MAIN ] Connection from 192.168.1.132:40116
+[18:09:04][MAIN ] handle_client: starting auth on socket 580
+[18:09:04][PROTO] AUTH: success
+[18:09:04][MAIN ] Client authenticated
+[18:09:04][MAIN ] CMD: "PROCLIST" (8 bytes)
+[18:09:04][PROTO] frame_send: 1314 bytes
+[18:09:04][MAIN ] Client disconnected
+[18:09:04][MAIN ] Connection from 192.168.1.132:40128
+[18:09:04][MAIN ] handle_client: starting auth on socket 1016
+[18:09:04][PROTO] AUTH: success
+[18:09:04][MAIN ] Client authenticated
+[18:09:04][MAIN ] CMD: "WINLIST" (7 bytes)
+[18:09:04][INPUT] WINLIST: found 3 visible windows
+[18:09:04][MAIN ] Client disconnected
+[18:09:10][MAIN ] Connection from 192.168.1.132:58972
+[18:09:10][MAIN ] handle_client: starting auth on socket 968
+[18:09:10][PROTO] AUTH: success
+[18:09:10][MAIN ] Client authenticated
+[18:09:10][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:09:10][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:09:10][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:09:10][PROTO] frame_send: 6153 bytes
+[18:09:10][MAIN ] Client disconnected
+[18:09:16][MAIN ] Connection from 192.168.1.132:58984
+[18:09:16][MAIN ] handle_client: starting auth on socket 1016
+[18:09:16][PROTO] AUTH: success
+[18:09:16][MAIN ] Client authenticated
+[18:09:16][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:09:16][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:09:16][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:09:16][PROTO] frame_send: 6153 bytes
+[18:09:16][MAIN ] Client disconnected
+[18:09:22][MAIN ] Connection from 192.168.1.132:40218
+[18:09:22][MAIN ] handle_client: starting auth on socket 996
+[18:09:22][PROTO] AUTH: success
+[18:09:22][MAIN ] Client authenticated
+[18:09:22][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:09:22][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:09:22][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:09:22][PROTO] frame_send: 6153 bytes
+[18:09:22][MAIN ] Client disconnected
+[18:09:28][MAIN ] Connection from 192.168.1.132:44856
+[18:09:28][MAIN ] handle_client: starting auth on socket 968
+[18:09:28][PROTO] AUTH: success
+[18:09:28][MAIN ] Client authenticated
+[18:09:28][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[18:09:28][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[18:09:28][FILE ] DOWNLOAD: GetFileSize = 6152 bytes
+[18:09:28][PROTO] frame_send: 6153 bytes
+[18:09:28][MAIN ] Client disconnected

@@ -1,0 +1,13 @@
+[19:45:14] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 4 timed cell(s), shots none
+[19:45:14]   the box is already held by icd0105/run_gate.sh pid 988874 until 2026-12-22 23:45:14 (not this round's hold)
+[19:45:14]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[19:49:42]   [1/4] d3_warm        doom3:allours   640x480x32  12.5 fps
+[19:54:36]   [2/4] d3_c2          doom3:allours   640x480x32  12.4 fps
+[19:59:32]   [3/4] d3_r2          doom3:allours   640x480x32  12.5 fps
+[20:04:36]   [4/4] d3_proof       doom3:allours   640x480x32  12.3 fps
+[20:04:36]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1461336 bytes
+[20:04:36] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105/round_doom3_105b/round.json
+[20:04:36]   d3_warm        640x480x32  12.5
+[20:04:36]   d3_c2          640x480x32  12.4
+[20:04:36]   d3_r2          640x480x32  12.5
+[20:04:36]   d3_proof       640x480x32  12.3

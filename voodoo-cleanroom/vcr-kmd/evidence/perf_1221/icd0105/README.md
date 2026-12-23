@@ -1,11 +1,16 @@
-# ICD 0.1.105 release on `.124` - BUILT; gate written, reviewed and dry-run, NOT RUN (2026-12-22, clean-room lane)
+# ICD 0.1.105 release on `.124` - gate RUN 2026-12-22 16:50-21:04: NOT PASSED, with no driver regression found (clean-room lane)
 
 **0.1.105 is 0.1.104 with the three candidates that passed or were proven on the host since: TEXROUND,
 D3PALSSE and COMPACT2.** Each has its own switch, on by default. The DLL is built and checked on the host.
-The `.124` gate that decides whether it replaces 0.1.100/0.1.104 is in this folder, validated without
-the box, and has not run. An adversarial review found two major and seven minor problems; every one
-that is the gate's is fixed and tested on the host ([The review](#the-review-2026-12-22)), and two are
-the coordinator's. **Nothing here is measured on hardware yet.**
+The `.124` gate in this folder decides whether it replaces 0.1.100/0.1.104. An adversarial review found
+two major and seven minor problems before it ran; all are fixed ([The review](#the-review-2026-12-22)).
+
+**It ran and did not pass, and no cell that ran undisturbed shows 0.1.105 slower or wrong**
+([Result](#result-2026-12-22-2104)). Three causes:
+- DOOM 3 lost its CD key, not frames to the driver. Its three rounds run again behind a key guard in
+  [`../../perf_1222/icd0105_d3redo`](../../perf_1222/icd0105_d3redo/README.md).
+- One RtCW run stalled.
+- Counter-Strike ran 22-32 % slower for the rest of the boot after Serious Sam was force-killed.
 
 ## What 0.1.105 is
 
@@ -17,7 +22,7 @@ the coordinator's. **Nothing here is measured on hardware yet.**
 
 `retro3dfx-0105-xstrips` is **not** in the release.
 
-## The fork: `voidsstr/retro3dfx-gl` branch `retro3dfx-0105` (local clone only, NOT pushed)
+## The fork: `voidsstr/retro3dfx-gl` branch `retro3dfx-0105` (on `origin` at `b42ed8d`)
 
 On `origin/retro3dfx-0104` `372aa8a` (0.1.104), worktree `voodoo-cleanroom/build/cand-0105/build/retro3dfx-gl`
 (gitignored), source commits only, no candidate build tag:
@@ -31,9 +36,8 @@ On `origin/retro3dfx-0104` `372aa8a` (0.1.104), worktree `voodoo-cleanroom/build
 | `01a3850` | the three switches declared in `fxcaps.h` (`RETROGL_CAP:<VAR>=0`, `=1`, `DEFAULT=1`), as the candidates read them |
 | `b42ed8d` | the 0.1.105 build tag (only `fxdd.c`'s tag line: `[voodoo-cleanroom 0.1.105]`) |
 
-`retro3dfx-0105-compact2` (`a3ae636`..`75bdf70`) is not on `origin` either: the clone's remote-tracking
-refs hold `retro3dfx-0104`, `-0105-d3sse`, `-0105-texround` and `-0105-xstrips` only. **Push both before
-the gate runs** (review finding 7), so the build a gate result names can be rebuilt from published sources.
+`retro3dfx-0105` (`b42ed8d`) and `retro3dfx-0105-compact2` (`75bdf70`) are both on `origin` (checked
+2026-12-22 21:10; review finding 7 done), so the build this gate names can be rebuilt from published sources.
 
 ## The build
 
@@ -272,6 +276,62 @@ The gate PASSES only when every deciding criterion is PASS.
 - **Mutation check: `checks/mutate.py`** plants 30 faults, each one fix undone or a reviewed file whole, in
   scratch copies. The test file catches every one, and passes with none.
 
+## Result (2026-12-22 21:04)
+
+`summary.txt` (gatesum.py): **GATE: NOT PASSED - 5 of 16 required criteria are not PASS.** One boot,
+16:50-21:04.
+
+| criterion | verdict | what the runs say |
+|---|---|---|
+| speed Quake III 16 bpp | PASS | 158.68 against 158.25 fps (+0.27 %, noise 0.89 %) |
+| speed Quake III 32 bpp | PASS | 122.33 = 122.33 (the frame cap) |
+| speed Quake II 32 bpp | PASS | 173.50 against 172.98 fps (+0.30 %), 0.1.105 faster in every cell |
+| speed RtCW 16 bpp, demo-body fps | NO VERDICT | one 0.1.104 run (`rt16_o4`) stalled inside the demo: body 45.97 fps, game 103.1. The other seven: 0.1.105 105.0-106.6, 0.1.104 105.2-105.9. The gate never widens its allowance for a disturbed run (review finding 2) |
+| speed Counter-Strike 1.6 32 bpp | NO VERDICT | two speed regimes in one boot (below): the same 0.1.105 DLL ran 130.1 and 130.5 fps at 20:26, then 88.5 and 93.4 at 20:55 |
+| speed TSE | PASS | 53.11 against 53.20 fps (-0.17 %, noise 1.76 %) |
+| speed DOOM 3, doom3 pairs | NO VERDICT | DOOM 3's CD key file was emptied at 17:38 ([`hang_diag`](hang_diag/README.md)); one 0.1.105 cell and no 0.1.104 cell measured |
+| cells | FAIL | 74 of 79: the five DOOM 3 cells lost to the key |
+| icd logs, timed rounds | PASS | every process on its arm's switches |
+| pictures 32 bpp | PASS | 0.1.105 = 0.1.104 within the frame's own noise (one row, 97 px, which also differs between repeats) |
+| pictures 16 bpp | PASS (both) | TEXROUND acts: 138-140 k px in 745-754 rows differ from 0.1.104, repeats 0. With `RETROGL_TEXROUND=0`, 0 px differ |
+| compact2 on the card | PASS | **COMPACT2's first run on the card**: in DOOM 3, 1,177,240 of 1,182,738 gathered draws were drawn from the one pass's numbering, and in TSE 1,875 of 1,876. Every process's counts add up |
+| doom3 frames, doom3 exit | PASS | frames 5 and 6 repeat exactly and are identical across the arms. At exit, D3PALSSE had built 627,366 of 747,253 palettes with SSE |
+| box restored | PASS | as found |
+
+**Counter-Strike's two regimes.** The same 0.1.105 DLL measured both. The slow regime started after
+Serious Sam was force-killed, so the regime belongs to the box's state, not to an ICD:
+
+| round | time | ICD | warm-ups | timed |
+|---|---|---|---|---|
+| `sys_105a` | 20:23-20:27 | 0.1.105 | 51.2, 109.8, 129.5, 130.2 | **130.5, 130.1** |
+| *(Serious Sam TSE runs; both force-killed 10 s after WM_CLOSE, the last at 20:35:23)* | | | | |
+| `sys_104` | 20:35-20:40 | 0.1.104 | 54.4, 81.1, 84.7 | 92.5, 97.1, 100.0, 101.0 (still climbing) |
+| *(TSE again, two of three runs force-killed)* | | | | |
+| `sys_105b` | 20:52-20:56 | 0.1.105 | 53.7, 79.8, 82.8 | 88.5, 93.4 (still climbing) |
+
+- **Earlier gates show the same.**
+  - In `perf_1220/ubcolor/gate`, Counter-Strike right after a round with five force-killed DOOM 3 runs
+    climbed from 47.6 to 105.0. After four force-killed TSE runs it held about 80.
+  - In `../icd0104`, Counter-Strike ran after a Quake III round that followed three force-killed DOOM 3
+    runs. It ran fast: 54, 110, then 133-136.
+- **Other titles:**
+  - Quake III was not slowed (`../icd0104`: 152-157 fps before the kills, 156 after).
+  - DOOM 3 was not slowed either.
+  - RtCW ran lower after the kills in `../icd0105_xstrips`: 95.6-104.3 fps against 102.9-107.8 before.
+- **The cause is not known.**
+  - At 20:35 the kernel ring holds `engine reset (stale command FIFO)` and `stale command FIFO guard at
+    Glide's unmap: RESET` for the killed process (`round_sys_104/ring_cfg5.txt`).
+  - The game logs of a fast and a slow Counter-Strike run differ only in their numbers.
+  - A diagnosis step is to follow. It runs Counter-Strike, then a force-killed TSE, then Counter-Strike
+    again, with process, memory, display-mode and kernel-ring snapshots between.
+- **For the gate:** Counter-Strike's verdict needs rounds in which no title before it was force-killed in
+  that boot.
+
+**What it means for 0.1.105.** It cannot pass without DOOM 3, RtCW and Counter-Strike verdicts.
+- DOOM 3 comes from the redo step.
+- RtCW and Counter-Strike need rounds of their own, with Counter-Strike before anything that can be
+  force-killed. Its rounds could also go in 0.1.106's gate, since 0.1.106 is 0.1.105 plus the quality fixes.
+
 ## Expected before the run (written 2026-12-22, before any cell ran)
 
 - **Quake III 16/32, Quake II, CS 1.6: equal within noise.** TEXROUND acts only while textures load.
@@ -324,16 +384,15 @@ Also found and fixed while fixing these:
 
 ## Open
 
-- **The gate has not run.** Speed and pixels on the card are unproven, and COMPACT2 has never run on the
-  card.
-- **None of the review's fixes has met the card.** They are exercised only on the host, through synthetic
-  runs, a recorder and fake probes:
-  - the board check;
-  - the hold refresh;
-  - the seven-frame check;
-  - reading COMPACT2's counters from real ICD logs. The `compact2 totals` line has never been seen in one;
-    its format is the release source's `fxapi.c`.
-- **Push the two fork branches before the run** (finding 7, the coordinator's).
+- **The gate ran (above).** Its open verdicts are DOOM 3 (the redo step), RtCW and Counter-Strike.
+- **The review's fixes met the card:**
+  - the board check ran after every shot and frames run;
+  - the hold was refreshed through four hours;
+  - the seven-frame check read four full runs;
+  - COMPACT2's counters were read from real ICD logs.
+- **Counter-Strike's slow regime after a forced kill** is unexplained, and it is a driver-quality question
+  in its own right: a player who kills a hung game would get a slower machine until the next boot.
+- The fork branches are pushed (finding 7, done).
 - **In baseline B** (094i in system32), a cell's `glide3x_md5` cannot tell the Glide beside the game from
   system32's. Only the ICD log's glide path shows which loaded, and only for the processes the logs keep.
   `gatesum.py` says so in its notes when it reads B.

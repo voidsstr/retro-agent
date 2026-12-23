@@ -1,0 +1,29 @@
+[17:17:08] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 12 timed cell(s), shots none
+[17:17:08]   the box is already held by icd0105/run_gate.sh pid 988874 until 2026-12-22 21:17:08 (not this round's hold)
+[17:17:08]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[17:17:53]   [1/12] q3_16_warm     quake3:allours  1024x768x16  158.3 fps
+[17:18:28]   [2/12] q3_16_r3       quake3:allours  1024x768x16  159.1 fps
+[17:19:03]   [3/12] q3_16_r4       quake3:allours  1024x768x16  158.9 fps
+[17:19:38]   [4/12] q3_32_warm     quake3:allours  1024x768x32  122.6 fps
+[17:20:14]   [5/12] q3_32_r3       quake3:allours  1024x768x32  122.6 fps
+[17:20:49]   [6/12] q3_32_r4       quake3:allours  1024x768x32  122.6 fps
+[17:21:20]   [7/12] q2_warm        quake2:allours  1024x768x32  171.4 fps
+[17:21:48]   [8/12] q2_r3          quake2:allours  1024x768x32  173.6 fps
+[17:22:17]   [9/12] q2_r4          quake2:allours  1024x768x32  173.5 fps
+[17:23:15]   [10/12] rt16_warm      rtcw:allours    1024x768x16  100.2 fps
+[17:24:17]   [11/12] rt16_r3        rtcw:allours    1024x768x16  105.4 fps
+[17:25:17]   [12/12] rt16_r4        rtcw:allours    1024x768x16  102.0 fps
+[17:25:18]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 907072 bytes
+[17:25:18] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105/round_main_105b/round.json
+[17:25:18]   q3_16_warm     1024x768x16  158.3
+[17:25:18]   q3_16_r3       1024x768x16  159.1
+[17:25:18]   q3_16_r4       1024x768x16  158.9
+[17:25:18]   q3_32_warm     1024x768x32  122.6
+[17:25:18]   q3_32_r3       1024x768x32  122.6
+[17:25:18]   q3_32_r4       1024x768x32  122.6
+[17:25:18]   q2_warm        1024x768x32  171.4
+[17:25:18]   q2_r3          1024x768x32  173.6
+[17:25:18]   q2_r4          1024x768x32  173.5
+[17:25:18]   rt16_warm      1024x768x16  100.2
+[17:25:18]   rt16_r3        1024x768x16  105.4
+[17:25:18]   rt16_r4        1024x768x16  102.0

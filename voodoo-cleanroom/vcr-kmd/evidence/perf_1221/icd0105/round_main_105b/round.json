@@ -1,0 +1,195 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-22T17:17:08",
+ "cells": [
+  {
+   "name": "q3_16_warm",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 158.3,
+   "seconds": 44.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_16_r3",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 159.1,
+   "seconds": 35.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_16_r4",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 158.9,
+   "seconds": 35.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_32_warm",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 122.6,
+   "seconds": 35.5,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_32_r3",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 122.6,
+   "seconds": 35.5,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_32_r4",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 122.6,
+   "seconds": 35.4,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_warm",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 171.4,
+   "seconds": 30.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_r3",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 173.6,
+   "seconds": 28.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_r4",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 173.5,
+   "seconds": 28.7,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_warm",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 100.2,
+   "seconds": 58.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_r3",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\g105_rt16_r3.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1"
+   ],
+   "fps": 105.4,
+   "seconds": 62.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_r4",
+   "title": "rtcw:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\g105_rt16_r4.txt",
+    "--env",
+    "RETROGL_PROF_STACK=1"
+   ],
+   "fps": 102.0,
+   "seconds": 59.6,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "autodeploy_hold": "held by icd0105/run_gate.sh pid 988874 until 2026-12-22 21:17:08 (not this round's hold)",
+ "gamesync_before": {
+  "state": "idle",
+  "current_title": "",
+  "elapsed_s": 0,
+  "files_written": 0,
+  "titles_done": 0,
+  "titles_total": 0
+ },
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2026-12-22T17:25:18",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-22T17:25:18"
+}

@@ -1,0 +1,10 @@
+arms: on x2, off x2; a pixel counts when a channel moves more than 8 levels
+frame                                     same max cross min cross max  verdict
+640x480_0.png                               2.005%    3.485%    9.793%  beyond spread
+640x480_1.png                              15.842%   13.041%   28.230%  beyond spread
+640x480_2.png                               9.240%    0.000%    9.126%  within spread
+640x480_3.png                               5.080%    8.504%   12.145%  beyond spread
+640x480_4.png                              12.334%    0.081%   12.361%  beyond spread
+640x480_5.png                               0.000%    0.000%    0.000%  identical
+640x480_6.png                               0.000%    0.000%    0.000%  identical
+RESULT: 4 frame(s) to look at: beyond spread

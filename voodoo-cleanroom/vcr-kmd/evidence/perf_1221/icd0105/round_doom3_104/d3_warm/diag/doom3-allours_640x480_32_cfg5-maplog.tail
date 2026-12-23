@@ -1,0 +1,171 @@
+00
+chip2[3]=0x18170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18170000 RegionSize=0x1000
+chip3[0]=0x18180000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18180000 RegionSize=0x1000
+chip3[1]=0x18190000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18190000 RegionSize=0x1000
+chip3[2]=0x181a0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181a0000 RegionSize=0x1000
+chip3[3]=0x181b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181b0000 RegionSize=0x1000
+glide3x h5 OSD (init): FX_GLIDE_OSD=" " -> 0, FX_GLIDE_OSD_KEY=" " -> no key, FX_GLIDE_OSD_POS=" " -> tl
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=32 analog=1 aaSampleHigh=0 bpp=32
+UNMAP9x pid=1872 board=0 handle=1872 (context 1872, proc 1872) retVal=1
+pid=908 chips=4 realChips=4
+chip0[0]=0x06130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x06130000 RegionSize=0x2000000
+chip0[1]=0x08130000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x08130000 RegionSize=0x10000000
+chip1[0]=0x003d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003d0000 RegionSize=0x1000
+chip1[1]=0x003e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003e0000 RegionSize=0x1000
+chip1[2]=0x003f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003f0000 RegionSize=0x1000
+chip1[3]=0x18130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18130000 RegionSize=0x1000
+chip2[0]=0x18140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18140000 RegionSize=0x1000
+chip2[1]=0x18150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18150000 RegionSize=0x1000
+chip2[2]=0x18160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18160000 RegionSize=0x1000
+chip2[3]=0x18170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18170000 RegionSize=0x1000
+chip3[0]=0x18180000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18180000 RegionSize=0x1000
+chip3[1]=0x18190000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18190000 RegionSize=0x1000
+chip3[2]=0x181a0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181a0000 RegionSize=0x1000
+chip3[3]=0x181b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181b0000 RegionSize=0x1000
+glide3x h5 OSD (init): FX_GLIDE_OSD=" " -> 0, FX_GLIDE_OSD_KEY=" " -> no key, FX_GLIDE_OSD_POS=" " -> tl
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=32 analog=1 aaSampleHigh=0 bpp=32
+UNMAP9x pid=908 board=0 handle=908 (context 908, proc 908) retVal=1
+pid=1336 chips=4 realChips=4
+chip0[0]=0x06130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x06130000 RegionSize=0x2000000
+chip0[1]=0x08130000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x08130000 RegionSize=0x10000000
+chip1[0]=0x003d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003d0000 RegionSize=0x1000
+chip1[1]=0x003e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003e0000 RegionSize=0x1000
+chip1[2]=0x003f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003f0000 RegionSize=0x1000
+chip1[3]=0x18130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18130000 RegionSize=0x1000
+chip2[0]=0x18140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18140000 RegionSize=0x1000
+chip2[1]=0x18150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18150000 RegionSize=0x1000
+chip2[2]=0x18160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18160000 RegionSize=0x1000
+chip2[3]=0x18170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18170000 RegionSize=0x1000
+chip3[0]=0x18180000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18180000 RegionSize=0x1000
+chip3[1]=0x18190000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18190000 RegionSize=0x1000
+chip3[2]=0x181a0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181a0000 RegionSize=0x1000
+chip3[3]=0x181b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181b0000 RegionSize=0x1000
+glide3x h5 OSD (init): FX_GLIDE_OSD=" " -> 0, FX_GLIDE_OSD_KEY=" " -> no key, FX_GLIDE_OSD_POS=" " -> tl
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=32 analog=1 aaSampleHigh=0 bpp=32
+UNMAP9x pid=1336 board=0 handle=1336 (context 1336, proc 1336) retVal=1
+pid=1372 chips=4 realChips=4
+chip0[0]=0x06130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x06130000 RegionSize=0x2000000
+chip0[1]=0x08130000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x08130000 RegionSize=0x10000000
+chip1[0]=0x003d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003d0000 RegionSize=0x1000
+chip1[1]=0x003e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003e0000 RegionSize=0x1000
+chip1[2]=0x003f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003f0000 RegionSize=0x1000
+chip1[3]=0x18130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18130000 RegionSize=0x1000
+chip2[0]=0x18140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18140000 RegionSize=0x1000
+chip2[1]=0x18150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18150000 RegionSize=0x1000
+chip2[2]=0x18160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18160000 RegionSize=0x1000
+chip2[3]=0x18170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18170000 RegionSize=0x1000
+chip3[0]=0x18180000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18180000 RegionSize=0x1000
+chip3[1]=0x18190000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18190000 RegionSize=0x1000
+chip3[2]=0x181a0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181a0000 RegionSize=0x1000
+chip3[3]=0x181b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181b0000 RegionSize=0x1000
+glide3x h5 OSD (init): FX_GLIDE_OSD=" " -> 0, FX_GLIDE_OSD_KEY=" " -> no key, FX_GLIDE_OSD_POS=" " -> tl
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=32 analog=1 aaSampleHigh=0 bpp=32
+UNMAP9x pid=1372 board=0 handle=1372 (context 1372, proc 1372) retVal=1
+pid=1448 chips=4 realChips=4
+chip0[0]=0x06130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x06130000 RegionSize=0x2000000
+chip0[1]=0x08130000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x08130000 RegionSize=0x10000000
+chip1[0]=0x003d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003d0000 RegionSize=0x1000
+chip1[1]=0x003e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003e0000 RegionSize=0x1000
+chip1[2]=0x003f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003f0000 RegionSize=0x1000
+chip1[3]=0x18130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18130000 RegionSize=0x1000
+chip2[0]=0x18140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18140000 RegionSize=0x1000
+chip2[1]=0x18150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18150000 RegionSize=0x1000
+chip2[2]=0x18160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18160000 RegionSize=0x1000
+chip2[3]=0x18170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18170000 RegionSize=0x1000
+chip3[0]=0x18180000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18180000 RegionSize=0x1000
+chip3[1]=0x18190000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18190000 RegionSize=0x1000
+chip3[2]=0x181a0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181a0000 RegionSize=0x1000
+chip3[3]=0x181b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181b0000 RegionSize=0x1000
+glide3x h5 OSD (init): FX_GLIDE_OSD=" " -> 0, FX_GLIDE_OSD_KEY=" " -> no key, FX_GLIDE_OSD_POS=" " -> tl
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=32 analog=1 aaSampleHigh=0 bpp=16
+UNMAP9x pid=1448 board=0 handle=1448 (context 1448, proc 1448) retVal=1
+pid=1696 chips=4 realChips=4
+chip0[0]=0x06130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x06130000 RegionSize=0x2000000
+chip0[1]=0x08130000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x08130000 RegionSize=0x10000000
+chip1[0]=0x003d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003d0000 RegionSize=0x1000
+chip1[1]=0x003e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003e0000 RegionSize=0x1000
+chip1[2]=0x003f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003f0000 RegionSize=0x1000
+chip1[3]=0x18130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18130000 RegionSize=0x1000
+chip2[0]=0x18140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18140000 RegionSize=0x1000
+chip2[1]=0x18150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18150000 RegionSize=0x1000
+chip2[2]=0x18160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18160000 RegionSize=0x1000
+chip2[3]=0x18170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18170000 RegionSize=0x1000
+chip3[0]=0x18180000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18180000 RegionSize=0x1000
+chip3[1]=0x18190000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18190000 RegionSize=0x1000
+chip3[2]=0x181a0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181a0000 RegionSize=0x1000
+chip3[3]=0x181b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181b0000 RegionSize=0x1000
+glide3x h5 OSD (init): FX_GLIDE_OSD=" " -> 0, FX_GLIDE_OSD_KEY=" " -> no key, FX_GLIDE_OSD_POS=" " -> tl
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=32 analog=1 aaSampleHigh=0 bpp=16
+UNMAP9x pid=1696 board=0 handle=1696 (context 1696, proc 1696) retVal=1
+pid=1460 chips=4 realChips=4
+chip0[0]=0x06130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x06130000 RegionSize=0x2000000
+chip0[1]=0x08130000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x08130000 RegionSize=0x10000000
+chip1[0]=0x003d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003d0000 RegionSize=0x1000
+chip1[1]=0x003e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003e0000 RegionSize=0x1000
+chip1[2]=0x003f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003f0000 RegionSize=0x1000
+chip1[3]=0x18130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18130000 RegionSize=0x1000
+chip2[0]=0x18140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18140000 RegionSize=0x1000
+chip2[1]=0x18150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18150000 RegionSize=0x1000
+chip2[2]=0x18160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18160000 RegionSize=0x1000
+chip2[3]=0x18170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18170000 RegionSize=0x1000
+chip3[0]=0x18180000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18180000 RegionSize=0x1000
+chip3[1]=0x18190000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18190000 RegionSize=0x1000
+chip3[2]=0x181a0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181a0000 RegionSize=0x1000
+chip3[3]=0x181b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181b0000 RegionSize=0x1000
+glide3x h5 OSD (init): FX_GLIDE_OSD=" " -> 0, FX_GLIDE_OSD_KEY=" " -> no key, FX_GLIDE_OSD_POS=" " -> tl
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=32 analog=1 aaSampleHigh=0 bpp=16
+UNMAP9x pid=1460 board=0 handle=1460 (context 1460, proc 1460) retVal=1
+pid=836 chips=4 realChips=4
+chip0[0]=0x06130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x06130000 RegionSize=0x2000000
+chip0[1]=0x08130000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x08130000 RegionSize=0x10000000
+chip1[0]=0x003d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003d0000 RegionSize=0x1000
+chip1[1]=0x003e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003e0000 RegionSize=0x1000
+chip1[2]=0x003f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003f0000 RegionSize=0x1000
+chip1[3]=0x18130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18130000 RegionSize=0x1000
+chip2[0]=0x18140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18140000 RegionSize=0x1000
+chip2[1]=0x18150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18150000 RegionSize=0x1000
+chip2[2]=0x18160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18160000 RegionSize=0x1000
+chip2[3]=0x18170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18170000 RegionSize=0x1000
+chip3[0]=0x18180000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18180000 RegionSize=0x1000
+chip3[1]=0x18190000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18190000 RegionSize=0x1000
+chip3[2]=0x181a0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181a0000 RegionSize=0x1000
+chip3[3]=0x181b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181b0000 RegionSize=0x1000
+glide3x h5 OSD (init): FX_GLIDE_OSD=" " -> 0, FX_GLIDE_OSD_KEY=" " -> no key, FX_GLIDE_OSD_POS=" " -> tl
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=32 analog=1 aaSampleHigh=0 bpp=16
+UNMAP9x pid=836 board=0 handle=836 (context 836, proc 836) retVal=1
+pid=796 chips=4 realChips=4
+chip0[0]=0x06130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x06130000 RegionSize=0x2000000
+chip0[1]=0x08130000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x08130000 RegionSize=0x10000000
+chip1[0]=0x003d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003d0000 RegionSize=0x1000
+chip1[1]=0x003e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003e0000 RegionSize=0x1000
+chip1[2]=0x003f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003f0000 RegionSize=0x1000
+chip1[3]=0x18130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18130000 RegionSize=0x1000
+chip2[0]=0x18140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18140000 RegionSize=0x1000
+chip2[1]=0x18150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18150000 RegionSize=0x1000
+chip2[2]=0x18160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18160000 RegionSize=0x1000
+chip2[3]=0x18170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18170000 RegionSize=0x1000
+chip3[0]=0x18180000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18180000 RegionSize=0x1000
+chip3[1]=0x18190000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18190000 RegionSize=0x1000
+chip3[2]=0x181a0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181a0000 RegionSize=0x1000
+chip3[3]=0x181b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181b0000 RegionSize=0x1000
+glide3x h5 OSD (init): FX_GLIDE_OSD=" " -> 0, FX_GLIDE_OSD_KEY=" " -> no key, FX_GLIDE_OSD_POS=" " -> tl
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=32 analog=1 aaSampleHigh=0 bpp=16
+UNMAP9x pid=796 board=0 handle=796 (context 796, proc 796) retVal=1
+pid=1184 chips=4 realChips=4
+chip0[0]=0x06130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x06130000 RegionSize=0x2000000
+chip0[1]=0x08130000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x08130000 RegionSize=0x10000000
+chip1[0]=0x003d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003d0000 RegionSize=0x1000
+chip1[1]=0x003e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003e0000 RegionSize=0x1000
+chip1[2]=0x003f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003f0000 RegionSize=0x1000
+chip1[3]=0x18130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18130000 RegionSize=0x1000
+chip2[0]=0x18140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18140000 RegionSize=0x1000
+chip2[1]=0x18150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18150000 RegionSize=0x1000
+chip2[2]=0x18160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18160000 RegionSize=0x1000
+chip2[3]=0x18170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18170000 RegionSize=0x1000
+chip3[0]=0x18180000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18180000 RegionSize=0x1000
+chip3[1]=0x18190000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18190000 RegionSize=0x1000
+chip3[2]=0x181a0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181a0000 RegionSize=0x1000
+chip3[3]=0x181b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181b0000 RegionSize=0x1000
+glide3x h5 OSD (init): FX_GLIDE_OSD=" " -> 0, FX_GLIDE_OSD_KEY=" " -> no key, FX_GLIDE_OSD_POS=" " -> tl
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=32 analog=1 aaSampleHigh=0 bpp=16
+UNMAP9x pid=1184 board=0 handle=1184 (context 1184, proc 1184) retVal=1
