@@ -1,0 +1,1 @@
+pkttime: out/pkttime2/time.txt, cpu family=6 model=198 signature=0x000c0662 stepping=2 tsc_overhead=20 vendor=GenuineIntel, check PASS, 16 rows

@@ -175,6 +175,7 @@ for g2rec and `MGLSPY_` for mglspy.
 | `XPORT` | g2rec: `0` refuses the transport (`_fxV2XGetTransport@4` returns NULL, logged), so the MiniGL falls back to step B | offered |
 | `XPORT_WORDS` | g2rec fake mode: the memory FIFO's size in dwords | 4096 |
 | `XPORT_V2TC` | g2rec fake mode: `1` sets the transport's flags bit 0 (Glide's vertex continuation live), so a draw after packets without `forget()` is an alarm | 0 |
+| `XPORT_PACKED` | g2rec fake mode: `1` shows the packed colour form (one ARGB word, paramMask bit 28), the `GLIDE_PACKED_RGB=1` build; otherwise the unpacked form the deployed fork sends ([The transport](#the-transport)) | unpacked |
 | `MGLSPY_NEXT` | the MiniGL to forward to: a bare name is looked for beside mglspy, a path is taken as given | `MGLNEXT.DLL` |
 
 A value that does not parse is reported in the log as a `!!!` line, and the safe reading
@@ -383,6 +384,14 @@ parameter mask of the vertex layout in force, a state serial, flags, and two cal
   paramIndex-to-header half is checked against the fork's packet oracle (`fork_pktref_seq`,
   run as a black box) for all 256 paramIndex values and three cull modes
   (`tests/python/test_g2rec_xport.py`).
+- **The colour form** (2026-12-23). The fake shows the unpacked form by default: R, G, B and A
+  are each a float word, and paramMask bit 28 is clear. That is what the fork sends since
+  `3184842`/`e2706dd` (`GLIDE_PACKED_RGB=0`), and `.243` runs that build.
+  `G2REC_XPORT_PACKED=1` shows the packed form instead: one ARGB word whenever RGB is set, and
+  bit 28. That is the `GLIDE_PACKED_RGB=1` build, the first transport branch's (`26b5243`). The
+  `@xport get` line names the form. Both forms equal the oracle built the same way: all 768
+  layouts, built by `voodoo2/tools/pktref_build.sh <fork> unpacked|packed <outdir>`, which
+  checks the form it built and writes nothing into the fork checkout.
 
 `voodoo2/tools/pktdiff.py` reads these lines: `tris` reduces a step B log and a step C log to
 one per-frame triangle list, `stream` compares two step C logs' packets word for word.

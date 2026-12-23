@@ -15,9 +15,11 @@
 #
 # Exit 0 = "main rc=0" with RESULT pass=N fail=0, "strict rc=3" (MGLX_STRICT=1 ended the
 # process at the first stub), "strictcheck rc=0" with RESULT pass=N fail=0, and the three
-# step C modes (pkt: the emitters as built; pktc: MGLX_EMIT=c; pktv: MGLX_VALIDATE=1 over a
-# transport with vertex continuation live) each rc=0 with RESULT pass=N fail=0 - and their
-# packet streams (g2rec's "@pkt3"/"@pv" lines) identical word for word (pkt_streams.txt).
+# step C modes over the fake's PACKED colour (pkt: the emitters as built; pktc: MGLX_EMIT=c;
+# pktv: MGLX_VALIDATE=1 over a transport with vertex continuation live) each rc=0 with RESULT
+# pass=N fail=0 - and their packet streams (g2rec's "@pkt3"/"@pv" lines) identical word for
+# word (pkt_streams.txt) - and pktu, the emitters as built over the fake's default UNPACKED
+# colour (the shipping fork's form), rc=0 with RESULT pass=N fail=0.
 # main runs with MGLX_TRANSPORT=0 (its checks are step B's Glide calls); strict with
 # G2REC_XPORT=0 (the fake refuses the transport, so mglx's fallback is exercised).
 # Exit 2 = a tool is missing (docker, the image, mingw): NOTHING was tested, and it says so.
@@ -79,6 +81,7 @@ run strictcheck strictcheck
 run pkt pkt
 run pktc pktc
 run pktv pktv
+run pktu pktu
 EOS
 chmod +x "$OUT/container.sh"
 NAME="mglsmoke-$$-$(date +%s)"
@@ -98,7 +101,7 @@ grep -qx 'strict rc=3' "$OUT/run.txt" || { echo "FAIL: MGLX_STRICT=1 did not end
 grep -qx 'strictcheck rc=0' "$OUT/run.txt" || { echo "FAIL: strictcheck did not exit 0"; ok=0; }
 grep -qE '^RESULT pass=[1-9][0-9]* fail=0$' "$OUT/smoke_strictcheck.txt" 2>/dev/null ||
     { echo "FAIL: smoke_strictcheck.txt has no RESULT ... fail=0"; ok=0; }
-for m in pkt pktc pktv; do
+for m in pkt pktc pktv pktu; do
     grep -qx "$m rc=0" "$OUT/run.txt" || { echo "FAIL: $m did not exit 0"; ok=0; }
     grep -qE '^RESULT pass=[1-9][0-9]* fail=0$' "$OUT/smoke_$m.txt" 2>/dev/null ||
         { echo "FAIL: smoke_$m.txt has no RESULT ... fail=0"; ok=0; }

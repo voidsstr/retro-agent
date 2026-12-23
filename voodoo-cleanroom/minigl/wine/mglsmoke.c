@@ -3244,7 +3244,7 @@ static int strictcheck(void)
 
 /* ==== the pkt modes: step C (WP8) ========================================================== */
 /*
- * mglsmoke.exe pkt | pktc | pktv   -> smoke_<mode>.txt, g2rec_<mode>.log, mglx_<mode>.log
+ * mglsmoke.exe pkt | pktc | pktv | pktu   -> smoke_<mode>.txt, g2rec_<mode>.log, mglx_<mode>.log
  *
  * One load, one frame, one unload, with MGLX_STRICT=1, over g2rec's fake transport: a memory
  * FIFO whose every committed packet g2rec decodes into its log ("@pkt3" and one "@pv" line a
@@ -3252,12 +3252,15 @@ static int strictcheck(void)
  * the words written, packets under an LFB lock, and with vertex continuation live a Glide
  * draw after packets with no forget() (each a "!!! XPORT" line). pkt draws with the emitters
  * as built (the x87 bodies for the 7- and 9-word layouts), pktc with MGLX_EMIT=c, pktv with
- * MGLX_VALIDATE=1 and G2REC_XPORT_V2TC=1. run.sh compares the three packet streams word for
- * word.
+ * MGLX_VALIDATE=1 and G2REC_XPORT_V2TC=1 - those three with the fake's colour PACKED
+ * (G2REC_XPORT_PACKED=1: the GLIDE_PACKED_RGB=1 build, where the scene's layout is an x87
+ * body's) - and run.sh compares their three packet streams word for word. pktu draws with the
+ * emitters as built over the fake's default, UNPACKED colour: the form the shipping fork sends
+ * (GLIDE_PACKED_RGB=0, e2706dd), where the scene's layout is 10 words and the C body writes it.
  *
  * The shapes, each between two marks, textured with GL_MODULATE and Z-tested, so Glide's
- * layout is X Y C Z Wb S0 T0 (an x87 body's); every vertex has its own colour, which is how a
- * vertex is told in the log:
+ * layout is X Y C Z Wb S0 T0 (an x87 body's) packed and X Y R G B A Z Wb S0 T0 unpacked; every
+ * vertex has its own colour, which is how a vertex is told in the log:
  *   strip  a 40-vertex GL_TRIANGLE_STRIP: 38 triangles, a 15-vertex start then continuations
  *   fan    a 20-vertex GL_TRIANGLE_FAN: a 15-vertex fan start, then a fan continuation
  *   tris   12 GL_TRIANGLES: independent-triangle packets of 15, 15 and 6 vertices
@@ -3272,7 +3275,8 @@ static int strictcheck(void)
  *          before the lock, none inside it, the second's after the unlock
  * Checked for each: the triangles in order (GL's, the culled ones left out) against the
  * packets and step B's draws unrolled; the packet forms, sizes and sign bits; every word - X
- * and Y within 0.05 of the vertex, the packed colour exact, Z 32767.5 (+-0.5) and Wb 1. And
+ * and Y within 0.05 of the vertex, the colour exact (one ARGB word packed, four float words
+ * unpacked), Z 32767.5 (+-0.5) and Wb 1. And
  * over the run: mglx says step C with the mode's emitter and validator; g2rec answered the
  * transport, raised no alarm, and decoded as many packets and vertices as mglx says it wrote.
  */
@@ -3796,9 +3800,11 @@ static void pk_words(Span sp, int s, int *nverts)
                 if (!said++)
                     W("%s vertex %d at (%.3f, %.3f), want (%.3f, %.3f) (g2rec line %d)", ps_name[s], id, e->x[v],
                       e->y[v], p->xy[id][0], p->xy[id][1], e->line + 1);
-            } else if ((e->pm & PC_PC) && e->col[v] != want) {
+            } else if ((e->pm & PC_RGB) &&
+                       (e->col[v] & (e->pm & PC_A ? 0xFFFFFFFFu : 0x00FFFFFFu)) != want) {
                 if (!said++)
-                    W("%s vertex %d: packed colour 0x%08x, want 0x%08x", ps_name[s], id, e->col[v], want);
+                    W("%s vertex %d: %s colour 0x%08x, want 0x%08x", ps_name[s], id,
+                      e->pm & PC_PC ? "packed" : "unpacked", e->col[v], want);
             } else if (e->hasz && fabs(e->z[v] - 32767.5) > 0.5) {
                 if (!said++)
                     W("%s vertex %d: Z %.3f, want 32767.5", ps_name[s], id, e->z[v]);
@@ -3898,6 +3904,8 @@ static int pk_check(const char *mode)
 {
     char forms[200], first[400];
     int s, nverts = 0, sumk, maxk, n, i;
+    int unpacked = !strcmp(mode, "pktu"), words = unpacked ? 10 : 7;
+    unsigned layout = unpacked ? 0x0000bc00u : 0x1000bc00u;
     Span sp;
     for (s = 0; s < PS_N; s++)                       /* the geometry is what the test needs */
         if (s == PS_TWIST || s == PS_DEGEN) {
@@ -3941,6 +3949,9 @@ static int pk_check(const char *mode)
     n = g2_lines(sp, "@xport get abi=1 -> p:", first, sizeof first);
     if (n != 1)
         W("%d \"@xport get abi=1 -> p:\" lines, want 1", n);
+    else if (!strstr(first, unpacked ? ", colour unpacked (" : ", colour packed ("))
+        W("the \"@xport get\" line names another colour form than %s: %s", unpacked ? "unpacked" : "packed",
+          first);
     if (pk_alarms)
         W("%d !!! XPORT line(s) in g2rec's log, the first: %s", pk_alarms, pk_alarm1);
     if (g2_lines(sp, "!!!", first, sizeof first))
@@ -3968,12 +3979,16 @@ static int pk_check(const char *mode)
     }
 
     for (i = 0, n = 0; i < npev; i++)
-        if (pev[i].kind == PE_PKT && IN_G2(sp, pev[i].off) && pev[i].pm != 0x1000bc00u) {
+        if (pev[i].kind == PE_PKT && IN_G2(sp, pev[i].off) && (pev[i].pm != layout || pev[i].nw != words)) {
             if (!n++)
-                W("a packet's mask is 0x%08x (g2rec line %d); the scene's layout is 0x1000bc00", pev[i].pm,
-                  pev[i].line + 1);
+                W("a packet's mask is 0x%08x, %d words (g2rec line %d); the scene's layout is 0x%08x, %d words",
+                  pev[i].pm, pev[i].nw, pev[i].line + 1, layout, words);
         }
-    done("%s: every packet in X Y C Z Wb S0 T0 (packed ARGB, the 7-word layout of an x87 body)", mode);
+    if (unpacked)
+        done("%s: every packet in X Y R G B A Z Wb S0 T0 (unpacked colour, the 10-word layout the C body "
+             "writes)", mode);
+    else
+        done("%s: every packet in X Y C Z Wb S0 T0 (packed ARGB, the 7-word layout of an x87 body)", mode);
 
     /* the shapes */
     for (s = 0; s < PS_N; s++) {
@@ -4127,6 +4142,7 @@ static int pk_mode(const char *mode)
     SetEnvironmentVariableA("MGLX_VALIDATE", !strcmp(mode, "pktv") ? "1" : NULL);
     SetEnvironmentVariableA("G2REC_XPORT_V2TC", !strcmp(mode, "pktv") ? "1" : NULL);
     SetEnvironmentVariableA("G2REC_XPORT", NULL);
+    SetEnvironmentVariableA("G2REC_XPORT_PACKED", !strcmp(mode, "pktu") ? NULL : "1");
     scene_textures();
     pk_scene();
     if (pk_run(mode))
@@ -4148,10 +4164,10 @@ int main(int argc, char **argv)
     const char *mode = argc > 1 ? argv[1] : "main";
     char path[MAX_PATH + 64], *slash;
     int strict = !strcmp(mode, "strict"), c, ncyc;
-    int pkt = !strcmp(mode, "pkt") || !strcmp(mode, "pktc") || !strcmp(mode, "pktv");
+    int pkt = !strcmp(mode, "pkt") || !strcmp(mode, "pktc") || !strcmp(mode, "pktv") || !strcmp(mode, "pktu");
 
     if (strcmp(mode, "main") && strcmp(mode, "strict") && strcmp(mode, "strictcheck") && !pkt) {
-        fprintf(stderr, "usage: mglsmoke.exe [main|strict|strictcheck|pkt|pktc|pktv]\n");
+        fprintf(stderr, "usage: mglsmoke.exe [main|strict|strictcheck|pkt|pktc|pktv|pktu]\n");
         return 2;
     }
     GetModuleFileNameA(NULL, g_dir, sizeof g_dir);

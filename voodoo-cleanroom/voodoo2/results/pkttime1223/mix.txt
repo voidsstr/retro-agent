@@ -1,0 +1,8 @@
+packet mix: voodoo-cleanroom/minigl/out/q2pkt-u/runC/g2rec.log, frames 115..802 (688 frames)
+a frame: 717.5 packets, 3776.1 vertices, 37432.7 FIFO words
+paramMask   words body layout                           pkts/fr     tris    start     cont  verts/fr  share  packed twin (words, body)
+0x0000bc00     10 c    X Y R G B A Z Wb S0 T0             526.8     69.7    456.9      0.2    2907.1  77.0%  0x1000bc00 (7, x87)
+0x0002b800      9 x87  X Y A Z Wb S0 T0 S1 T1             179.7      0.0    179.6      0.1     824.7  21.8%  0x0002b800 (9, x87)
+0x0000a000      5 c    X Y Wb S0 T0                        11.0      0.0     11.0      0.0      44.0   1.2%  0x0000a000 (5, c)
+0x0000b800      7 x87  X Y A Z Wb S0 T0                     0.1      0.0      0.1      0.0       0.3   0.0%  0x0000b800 (7, x87)
+vertices a frame by body as built: c 2951.1, x87 824.9

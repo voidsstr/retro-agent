@@ -425,7 +425,8 @@ void mgl_pkt_attach(MglCtx *c)
     tp = get(FXV2X_ABI);
     if (!tp) {
         mgl_log("pkt: step B - %s(%d) returned NULL (no open window, SSTV2_CMDFIFO_NOHOLES "
-                "set, or FX_V2_CMD_TRANSPORT=0)", MGL_TRANSPORT_EXPORT, FXV2X_ABI);
+                "or SSTV2_CMDFIFO_DIRECT set, or FX_V2_CMD_TRANSPORT=0)", MGL_TRANSPORT_EXPORT,
+                FXV2X_ABI);
         return;
     }
     if (tp->abi != FXV2X_ABI || tp->size != (FxU32)sizeof(FxV2XTransport)) {

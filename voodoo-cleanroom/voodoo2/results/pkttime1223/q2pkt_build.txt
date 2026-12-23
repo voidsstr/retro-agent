@@ -1,0 +1,11 @@
+oracle voodoo-cleanroom/minigl/out/q2pkt-u/pktref/fork_pktref_seq colour=unpacked fork=26b5243
+gen_exports.py: mode normal, 310 loud stub(s), 0 extension stub(s), 0 fallback(s)
+audit.py: ok - 368 exports, imports KERNEL32.DLL 15, USER32.DLL 5, GLIDE2X.DLL 39, 24423 instructions checked
+built voodoo-cleanroom/minigl/out/q2pkt-u/mglx/mglx.dll (mglx 0.1.1, normal)
+gen.py g2rec: 163 names (70 through, 93 tail), sigs md5 a7b744e11b5e972cd3a26029c3eb030a
+audit.py: voodoo-cleanroom/minigl/out/q2pkt-u/g2rec/glide2x.dll: 164 exports, imports G2NEXT.DLL 163, KERNEL32.dll 18, USER32.dll 1, x87 ['fnstcw'], P54C audit clean, md5 628c28338085bc12c6b94188b8594bc5
+audit.py: voodoo-cleanroom/minigl/out/q2pkt-u/g2rec/fake/glide2x.dll: 164 exports, imports KERNEL32.dll 20, USER32.dll 1, x87 ['flds', 'fnstcw'], P54C audit clean, md5 1e878fd9a7a34720c9079b22b9edfafb
+628c28338085bc12c6b94188b8594bc5  voodoo-cleanroom/minigl/out/q2pkt-u/g2rec/glide2x.dll
+1e878fd9a7a34720c9079b22b9edfafb  voodoo-cleanroom/minigl/out/q2pkt-u/g2rec/fake/glide2x.dll
+g2rec fake: colour unpacked (G2REC_XPORT_PACKED=0)
+mglx.dll 4f43f64c0ad24b1094dbddc74b6256c6 133120 B

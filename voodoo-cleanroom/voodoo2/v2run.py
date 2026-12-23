@@ -233,6 +233,45 @@ PKT_STEP_RE = re.compile(r"\bpkt: step ([BC])\b(?: - (.*))?")
 PKTS_RE = re.compile(r"^summary\b.*?\bpkts=(\d+)")
 
 
+PKT_COUNTERS = ("pkts", "pkt_verts", "pkt_refused", "pkt_preps")
+PKT_COUNTER_RE = re.compile(r"\b(pkts|pkt_verts|pkt_refused|pkt_preps)=(\d+)")
+
+
+def mglx_packet_proof(log):
+    """does an mglx run's own log PROVE it wrote no packet into the CMDFIFO? (the .243 rule: no
+    step C on silicon until the 86Box VM's clean step C and the user present, plan 6.5)
+
+    mglx logs "pkt: step C - ..." or "pkt: step B - <why>" each time it attaches to a context
+    (minigl/src/emit_pkt.c mgl_pkt_attach), and only an attach at step C can write a packet;
+    its summary lines count pkts, pkt_verts, pkt_refused and pkt_preps when they are not 0
+    (log.c mgl_summary). Proven: no step C line, and either no step line at all (an mglx built
+    before step C, which has no emitter) or a summary line with every pkt counter 0.
+    Returns (proven, why, info)."""
+    text = (log or b"").decode("latin-1", "replace")
+    steps, counters, summary = [], {}, False
+    for ln in text.splitlines():
+        m = PKT_STEP_RE.search(ln)
+        if m:
+            steps.append(m.group(1))
+        if ln.startswith("summary "):
+            summary = True
+            for k, v in PKT_COUNTER_RE.findall(ln):
+                counters[k] = max(counters.get(k, 0), int(v))
+    info = {"steps": sorted(set(steps)), "summary": summary, "counters": counters}
+    if log is None:
+        return False, "no mglx log", info
+    if "C" in steps:
+        return False, "mglx attached at step C (a 'pkt: step C' line)", info
+    nz = {k: v for k, v in counters.items() if v}
+    if nz:
+        return False, "the summary counts %s" % " ".join("%s=%d" % kv for kv in sorted(nz.items())), info
+    if steps and not summary:
+        return False, "step B logged, but no summary line: its pkt counters are not shown", info
+    if not steps:
+        return True, "no 'pkt: step' line: an mglx without step C (no emitter), no packet possible", info
+    return True, "step B only, pkt counters 0 in the summary", info
+
+
 def mglx_log_checks(expected, log, path=MGLX_LOG_PATH):
     """(what the log says, the '!!!' lines it costs the run) for a run that staged mglx `expected`
     ('mglx 0.1.N'). log: the bytes DOWNLOADed from MGLX_LOG, None when there was none. A run of

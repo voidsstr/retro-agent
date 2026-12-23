@@ -1,0 +1,32 @@
+P5 model over 1536 traced calls (est from the P5 tables over the real instruction stream; not timed)
+pass paramMask   words body form      calls   verts  clk/call     clk/v clk/v+bus     fit/v  fit/call  bus/wd  mispr
+UA   0x0000bc00     10 c    unpacked    272    1558    3893.4     679.7     679.7     454.1    1301.5    0.00  239.8
+UA   0x0002b800      9 x87  unpacked    107     280    1284.4     490.8     523.8     277.6     451.1    1.98   41.2
+UA   0x0000a000      5 c    unpacked      5      20    1857.6     464.4     464.4         -         -    0.00  125.2
+UC   0x0000bc00     10 c    unpacked    272    1558    3884.4     678.1     678.1     454.1    1292.8    0.00  238.5
+UC   0x0002b800      9 c    unpacked    107     280    2045.6     781.7     781.7     465.9     491.9    0.00   73.2
+UC   0x0000a000      5 c    unpacked      5      20    1831.4     457.9     457.9         -         -    0.00  103.4
+PA   0x1000bc00      7 x87  packed      272    1558    2963.2     517.3     529.0     452.3     352.7    0.98   85.2
+PA   0x0002b800      9 x87  packed      107     280    1281.8     489.8     522.8     277.6     449.0    1.98   38.6
+PA   0x0000a000      5 c    packed        5      20    1843.0     460.8     460.8         -         -    0.00  110.0
+PC   0x1000bc00      7 c    packed      272    1558    3846.9     671.6     671.6     446.2    1301.4    0.00  126.5
+PC   0x0002b800      9 c    packed      107     280    2046.1     781.9     781.9     465.9     492.4    0.00   73.7
+PC   0x0000a000      5 c    packed        5      20    1831.4     457.9     457.9         -         -    0.00  103.4
+clk/v: all the layout's calls' clocks (refused and culled included) over the vertices written; fit: least squares clocks = a + b x vertices over its emitting calls; bus/wd: write-buffer waits a FIFO word (two buffers, 7.56 clocks a word)
+  UA 0x0000bc00: mgl_xform 1863, pk_put 961, pk_vok 402, mgl_emit_pkt 278, pk_body_c 242, pk_keep_t 147
+  UA 0x0002b800: mgl_pkt_x87_9 891, mgl_emit_pkt 322, pk_prep_for 58, pk_prep_build 14
+  UA 0x0000a000: mgl_xform 965, mgl_emit_pkt 316, pk_put 313, pk_vok 167, pk_body_c 96
+  UC 0x0000bc00: mgl_xform 1864, pk_put 961, pk_vok 402, mgl_emit_pkt 270, pk_body_c 241, pk_keep_t 146
+  UC 0x0002b800: mgl_xform 1100, pk_put 326, mgl_emit_pkt 313, pk_vok 140, pk_body_c 97, pk_keep_t 69
+  UC 0x0000a000: mgl_xform 961, pk_put 313, mgl_emit_pkt 304, pk_vok 168, pk_body_c 86
+  PA 0x1000bc00: mgl_pkt_x87_7 1295, mgl_xform 652, pk_put 464, mgl_emit_pkt 277, pk_vok 119, pk_body_c 101
+  PA 0x0002b800: mgl_pkt_x87_9 890, mgl_emit_pkt 321, pk_prep_for 57, pk_prep_build 14
+  PA 0x0000a000: mgl_xform 961, pk_put 317, mgl_emit_pkt 314, pk_vok 166, pk_body_c 85
+  PC 0x1000bc00: mgl_xform 1864, pk_put 924, pk_vok 402, mgl_emit_pkt 270, pk_body_c 241, pk_keep_t 146
+  PC 0x0002b800: mgl_xform 1100, pk_put 327, mgl_emit_pkt 313, pk_vok 140, pk_body_c 98, pk_keep_t 69
+  PC 0x0000a000: mgl_xform 961, pk_put 313, mgl_emit_pkt 304, pk_vok 168, pk_body_c 86
+calibration - the x87 bodies' own clocks (emit_x87.S only) against the hand estimates (plan 3.3: 7 words 181 / 9 words 204 a vertex, 70-85 a call):
+  UA 0x0002b800 9 words: 272.9 a vertex (hand 204), 64 a call, over 61 calls / 280 vertices
+  PA 0x1000bc00 7 words: 184.7 a vertex (hand 181), 866 a call, over 234 calls / 772 vertices
+  PA 0x0002b800 9 words: 273.1 a vertex (hand 204), 62 a call, over 61 calls / 280 vertices
+twin 0x0000bc00 (x87 body: none) vs 0x1000bc00 (x87): the asm takes 49.6% of its vertices; on those batches C unpacked 881.8, x87 packed 585.6 clocks a vertex; an unpacked x87 body would save 141.4 a vertex over all of them (3 colour words at 3.64 taken off)

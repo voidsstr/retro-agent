@@ -1,0 +1,19 @@
+emitter clocks a frame on the P54C (trace rates; 166 MHz; reference frame 5496689 clocks = 30.2 fps, MiniGL 1.48 over cff8df2d on .243)
+  as_built           2428466 clocks  14.63 ms   44.2% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x  679.7 =   1976056  [trace]
+      0x0002b800  9 words   824.7 v/fr x  523.8 =    431985  [trace]
+      0x0000a000  5 words    44.0 v/fr x  464.4 =     20425  [trace]
+  c_all              2636243 clocks  15.88 ms   48.0% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x  678.1 =   1971467  [trace]
+      0x0002b800  9 words   824.7 v/fr x  781.7 =    644638  [trace]
+      0x0000a000  5 words    44.0 v/fr x  457.9 =     20137  [trace]
+  x87_all            2015627 clocks  12.14 ms   36.7% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x  537.7 =   1563217  [as built - 142.0: the packed twin's x87 saving (trace), est]
+      0x0002b800  9 words   824.7 v/fr x  523.8 =    431985  [trace]
+      0x0000a000  5 words    44.0 v/fr x  464.4 =     20425  [trace]
+  packed_as_built    1989311 clocks  11.98 ms   36.2% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x  529.0 =   1537883  [trace]
+      0x0002b800  9 words   824.7 v/fr x  522.8 =    431163  [trace]
+      0x0000a000  5 words    44.0 v/fr x  460.8 =     20265  [trace]
+x87 bodies for every unpacked layout would save 412839 clocks a frame (7.5% of the reference frame) against as built (the asm takes 49.6% of those vertices)
+decision rule (>= 3% of the reference frame): PAYS - write the unpacked x87 body

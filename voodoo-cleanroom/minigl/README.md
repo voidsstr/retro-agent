@@ -88,7 +88,8 @@ Glide's draw calls; it also compiles the asm hook, with stand-in bodies).
 ```bash
 python3 -m pytest -q -p no:cacheprovider tests/python/test_minigl_build.py \
     tests/python/test_minigl_probe.py tests/python/test_minigl_x87_xform.py \
-    tests/python/test_minigl_x87_emit.py tests/python/test_minigl_wine.py
+    tests/python/test_minigl_x87_emit.py tests/python/test_minigl_wine.py \
+    tests/python/test_minigl_pkttime.py
 MGLX_WINE=1 MGLX_Q2WINE=1 MGLX_Q2PKT=1 python3 -m pytest -q -p no:cacheprovider \
     tests/python/test_minigl_wine.py          # the Wine runs (docker; minutes)
 ```
@@ -129,10 +130,14 @@ MGLX_WINE=1 MGLX_Q2WINE=1 MGLX_Q2PKT=1 python3 -m pytest -q -p no:cacheprovider 
   is missing. Since WP8's integration g2rec's fake Glide offers the transport, so mglx draws
   step C under Wine by default (`pkt: step C - transport ABI 1, ...` in its log) and
   `MGLX_TRANSPORT=0` gives step B.
+- `test_minigl_pkttime.py`: the tools in `tools/` (`tools/README.md`): the mix, the report
+  format, the cost and its decision, the P5 model's rules, `run243.py` against a fake agent,
+  and that `pkttime.exe` runs the same code as `mglx.dll`, function by function.
 - The lane's tools that read mglx's output have their own: `test_g2rec.py`,
   `test_g2rec_xport.py` (g2rec's transport) with `tests/native/test_g2rec_xport.c`,
   `test_pktdiff.py` (`voodoo2/tools/pktdiff.py`), `test_mglspy.py`, `test_g2diff.py`,
-  `test_shotmatch.py`, `test_v2_gate.py` and the `test_v2run_*.py` set.
+  `test_shotmatch.py`, `test_v2_gate.py`, `test_v2_gate_stepb.py` (no step C on silicon) and
+  the `test_v2run_*.py` set.
 
 **Under Wine, over g2rec's fake Glide: `wine/run.sh`** (plan section 6.3, WP9). It builds
 mglx (`make dll`), g2rec's FAKE `glide2x.dll` (`voodoo2/tools/g2rec/build.sh`: it logs every
@@ -292,6 +297,27 @@ mglx's log (`mglx_<mode>.log`, `run<n>/mglx.log`), g2rec's (`g2rec_<mode>.log`,
    first cell is the same validated step C run, so the first step C run on silicon is a
    validated one whichever of 3 and 4 runs first.
 
+Also prepared, NOT RUN (TASK B, 2026-12-23):
+
+5. `xport2_inert.json` (fps) and `xport2_inert_shot.json` (pixels, `shotmatch.py --batch`): the
+   same inert check under the MiniGL `.243` really runs, Kingpin's 1.48 (`4cfb7da7`, staged as
+   `mgl148`). R is the lane's `out/glide2x_v2.dll` (`cff8df2d`), X the xport2 build. Ten timed
+   runs R X X R R X X R R X with sound off, then ten with the launcher's sound. Pass: every
+   window pixel-equal, and X's median within R's spread. No mglx run. `voodoo2/tools/inertjudge.py`
+   judges the fps half; `gate.py` does not judge this batch.
+6. `mglx_gate.json` (the step B M1 gate) runs 1.48 as an extra arm M:
+   A B M M B A A B M M B A A B M. M is reported (its median, mglx / 1.48, 332ee07b / 1.48),
+   never judged.
+7. `tools/pkttime/run243.py --go` (plan c): `pkttime.exe` on `.243`. It runs step C's emitter
+   bodies into memory: no Glide, no packet to the card (`tools/README.md`).
+
+**No step C on silicon before 1, and then only attended (3 and 4).** Every other `.243` mglx
+run draws step B, over a glide2x without the transport. On the command line `voodoo2/gate.py` REFUSES a batch whose mglx logs
+do not prove that no packet was written (no `pkt: step C` line, the summary's pkt counters 0),
+and so for every `--other-batch` (the shot and load batches). `tools/shotmatch.py --batch`
+refuses such a window. `--step-c` lifts both, for 3 and 4 only (`v2run.mglx_packet_proof`;
+`tests/python/test_v2_gate_stepb.py`).
+
 Build mglx with step C into `out/` first (`make dll`): the `out/mglx.dll` in this tree on
 2026-12-22 is from before step C.
 
@@ -356,6 +382,11 @@ keeps it, and `src/mgl_pkt.h` declares what the x87 loops share with it.
   `mgl_fold` moves `c->xf_serial` or a texture scale, the TMU map or the layout changes;
   under `MGLX_VALIDATE=1` checked at every batch and logged `!!!` when it was stale), so a
   call's setup and exit are 97-116 instructions, 225-267 before (WP8 review).
+- **Under unpacked colour** (the fork since `3184842`/`e2706dd`, which `.243` runs), 77 % of
+  demo1's packet vertices are the 10-word layout X Y R G B A Z Wb S0 T0, and it goes to the C
+  body. The 9-word layout (21.8 %) keeps the x87 body. By the P5 model, an x87 body for the
+  10-word layout would save 0.41M clocks a frame, 7.5 % of `.243`'s frame. It is not written
+  until `.243` times the bodies (plan F7): `tools/README.md`, `voodoo2/results/pkttime1223/`.
 
 ## The log
 

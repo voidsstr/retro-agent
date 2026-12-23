@@ -1,0 +1,4 @@
+mglx a0dcd3fc48d9ac7a6fe704efadd20332 voodoo-cleanroom/minigl/out/pkttime2/mglx/mglx.dll (git c03e7529+)
+pkttime ca0b19a059b23e5576d9bdc2430d2de8 voodoo-cleanroom/minigl/out/pkttime2/pkttime.exe
+recorder 85197d4e417eb2bd71788448c54dc97b voodoo-cleanroom/minigl/out/pkttime2/mglx_rec.dll
+cflags -std=gnu11 -O2 -march=pentium -mtune=pentium -mfpmath=387 -mno-mmx -mno-sse -mno-sse2 -mno-3dnow -ffreestanding -fno-builtin -fno-stack-protector -fno-asynchronous-unwind-tables -fno-ident -Wall -Wextra -Werror=frame-larger-than=2048 -ffile-prefix-map=voodoo-cleanroom/minigl/= -ffile-prefix-map=voodoo-cleanroom/minigl/out/pkttime2/mglx/=out/

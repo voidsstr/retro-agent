@@ -1,0 +1,146 @@
+{
+ "assumptions": {
+  "as_built": {
+   "clocks_per_frame": 2428466.150976404,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 14.629314162508459,
+   "rows": [
+    {
+     "clocks_per_frame": 1976055.8199838793,
+     "clocks_per_vertex": 679.7278562259307,
+     "how": "trace",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 431984.8309925248,
+     "clocks_per_vertex": 523.834857142857,
+     "how": "trace",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 20425.499999999996,
+     "clocks_per_vertex": 464.4,
+     "how": "trace",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.4418052877077554
+  },
+  "c_all": {
+   "clocks_per_frame": 2636243.3383269063,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 15.880983965824736,
+   "rows": [
+    {
+     "clocks_per_frame": 1971467.4839612502,
+     "clocks_per_vertex": 678.1495507060333,
+     "how": "trace",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 644638.44012147,
+     "clocks_per_vertex": 781.7035714285714,
+     "how": "trace",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 20137.414244186046,
+     "clocks_per_vertex": 457.85,
+     "how": "trace",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.47960571576790706
+  },
+  "packed_as_built": {
+   "clocks_per_frame": 1989311.059400445,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 11.983801562653284,
+   "rows": [
+    {
+     "clocks_per_frame": 1537882.977966683,
+     "clocks_per_vertex": 529.0042362002565,
+     "how": "trace",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 431163.11777097156,
+     "clocks_per_vertex": 522.8384285714284,
+     "how": "trace",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 20264.963662790695,
+     "clocks_per_vertex": 460.75,
+     "how": "trace",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.36191080719212915
+  },
+  "x87_all": {
+   "clocks_per_frame": 2015627.2623327884,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 12.142332905619208,
+   "rows": [
+    {
+     "clocks_per_frame": 1563216.9313402637,
+     "clocks_per_vertex": 537.7186630105741,
+     "how": "as built - 142.0: the packed twin's x87 saving (trace), est",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 431984.8309925248,
+     "clocks_per_vertex": 523.834857142857,
+     "how": "trace",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 20425.499999999996,
+     "clocks_per_vertex": 464.4,
+     "how": "trace",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.36669845374970006
+  }
+ },
+ "eligible_share": 0.49550706033376124,
+ "gain_share_of_ref_frame": 0.07510683395805537,
+ "gain_x87_over_as_built": 412838.88864361565,
+ "label": "trace",
+ "pays": true,
+ "ref_frame_clocks": 5496688.741721855
+}

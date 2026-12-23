@@ -47,8 +47,10 @@ _Static_assert(sizeof(void *) != 4 || sizeof(FxV2XTransport) == 44,
  * be called before the next public grDraw* call after mglx has written packets. */
 #define FXV2X_FLAG_V2TC (1u << 0)
 
-/* the export: NULL unless abiWanted is 1, a window is open, SSTV2_CMDFIFO_NOHOLES is clear
- * and FX_V2_CMD_TRANSPORT is not 0 */
+/* the export: NULL unless abiWanted is 1 and a window is open. It is also NULL when the
+ * init code left the CMDFIFO without hole counting in memory - SSTV2_CMDFIFO_NOHOLES or
+ * SSTV2_CMDFIFO_DIRECT set (fork 9d82302: the header-last order needs hole counting) - and
+ * when FX_V2_CMD_TRANSPORT is 0 */
 typedef const FxV2XTransport *(MGL_GRAPI *MglGetTransportFn)(FxU32 abiWanted);
 
 /* ---- packet 3 (triangle) headers ----------------------------------------------------------

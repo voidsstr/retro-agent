@@ -34,10 +34,17 @@
 ** That rule is ours, read from Glide 2's API, not from Glide's code: until observed, a
 ** different paramIndex than the fork would compute for the same calls. The mapping from
 ** paramIndex to paramMask, cullStripHdr and vertexBytes is the spec's word list plus what the
-** fork's packet oracle reports (packed colour with RGB; the setup-mode bits of each cull mode),
-** and tests/python/test_g2rec_xport.py compares it with the oracle for every paramIndex and
-** cull mode. Every layout is logged ("@xport layout"), in a step B run too, so a tool can
-** convert step B's Glide calls with the layout step C saw.
+** fork's packet oracle reports (the colour form; the setup-mode bits of each cull mode), and
+** tests/python/test_g2rec_xport.py compares it with the oracle for every paramIndex and cull
+** mode, in both colour forms:
+**   UNPACKED (the default): R, G, B and A each a float word, paramMask bit 28 clear - what the
+**     fork builds with GLIDE_PACKED_RGB=0, as 3184842/e2706dd ship it (results/iter1222) and
+**     the transport build on top of them (xport2);
+**   PACKED (G2REC_XPORT_PACKED=1): one ARGB word whenever RGB is set, bit 28 set - the fork's
+**     GLIDE_PACKED_RGB=1 build, as the first transport branch (voodoo2-g3-xport, 26b5243) is.
+** Alpha alone is a float word in both. The form is read at each grSstWinOpen and named on the
+** "@xport get" line. Every layout is logged ("@xport layout"), in a step B run too, so a tool
+** can convert step B's Glide calls with the layout step C saw.
 **
 ** Rules of the recorder, kept: integer code only (no x87), no C runtime, kernel32 only.
 */
@@ -129,14 +136,18 @@ void *XP_STDCALL g2_xport_get(rt_u32 abi)
 }
 #else
 /* ---- fake mode: a memory FIFO ------------------------------------------------------------- */
+/* the colour form (the top): 0 unpacked, the default; 1 packed (G2REC_XPORT_PACKED=1) */
+static rt_u32 xp_packed;
+
 /* paramIndex (bit 0 RGB, 1 A, 2 Z, 3 Wb, 4 W0, 5 S0/T0, 6 W1, 7 S1/T1) and the cull mode ->
-   the three values the transport shows. Packed colour whenever RGB is set; alpha alone goes as
-   a float. Setup mode: GR_CULL_DISABLE -> ping-pong off and no culling, NEGATIVE -> culling
-   with the negative sign, POSITIVE -> culling (as the fork's oracle reports them). */
+   the three values the transport shows. Unpacked: R, G, B (3 words) and A (1) as floats, no
+   bit 28. Packed: one colour word whenever RGB is set, bit 28; alpha alone goes as a float.
+   Setup mode: GR_CULL_DISABLE -> ping-pong off and no culling, NEGATIVE -> culling with the
+   negative sign, POSITIVE -> culling (as the fork's oracle reports them, in both forms). */
 static void xp_layout_of(rt_u32 pi, rt_u32 cull, rt_u32 *pm, rt_u32 *hdr, int *vbytes)
 {
     rt_u32 m = (pi & 0xFFu) << 10;
-    if (pi & 1u)
+    if ((pi & 1u) && xp_packed)
         m |= XP_PC;
     *pm = m;
     *hdr = m | 3u | (cull == 1u ? XP_CULL | XP_NEG : cull == 2u ? XP_CULL : XP_NOPP);
@@ -577,6 +588,8 @@ void *XP_STDCALL g2_xport_get(rt_u32 abi)
             rt_u(xp_words);
             rt_s(" words, flags 0x");
             rt_xc(xp_flags);
+            rt_s(xp_packed ? ", colour packed (G2REC_XPORT_PACKED=1: the GLIDE_PACKED_RGB=1 build)"
+                           : ", colour unpacked (R G B A floats: the GLIDE_PACKED_RGB=0 build)");
             rt_s(", every committed packet decoded into this log");
         } else {
             rt_s(abi != XP_ABI ? " -> NULL: the fake speaks ABI 1 only"
@@ -620,13 +633,16 @@ static void xp_track(rt_u32 idx, const rt_u32 *a)
         xp_need_forget = 0;
     }
     switch (idx) {
-    case I_grSstWinOpen:
+    case I_grSstWinOpen: {
+        char v[8];
         xp_window = 1;
         if (xp_ptr)
             xp_reset_fifo();
+        xp_packed = rt_getenv("XPORT_PACKED", v, sizeof v) && v[0] == '1';
         xp_state_reset();
         xp_recompute();
         break;
+    }
     case I_grSstWinClose:
         xp_window = 0;
         break;

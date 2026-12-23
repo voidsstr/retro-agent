@@ -1,0 +1,112 @@
+{
+ "frames": 688,
+ "from_frame": 115,
+ "last_swap": 802,
+ "layouts": [
+  {
+   "body": "c",
+   "fifo_words": 20363478,
+   "layout": "X Y R G B A Z Wb S0 T0",
+   "packed": false,
+   "packed_twin": "0x1000bc00",
+   "packets": {
+    "cont": 149,
+    "start": 314326,
+    "tris": 47963
+   },
+   "per_frame": {
+    "cont": 0.21656976744186046,
+    "fifo_words": 29598.07848837209,
+    "packets": 526.7994186046511,
+    "start": 456.86918604651163,
+    "tris": 69.71366279069767,
+    "vertices": 2907.1279069767443
+   },
+   "pmask": "0x0000bc00",
+   "twin_body": "x87",
+   "twin_words": 7,
+   "vertex_share": 0.7698840114568181,
+   "vertices": 2000104,
+   "words": 10
+  },
+  {
+   "body": "x87",
+   "fifo_words": 5229894,
+   "layout": "X Y A Z Wb S0 T0 S1 T1",
+   "packed": false,
+   "packed_twin": "0x0002b800",
+   "packets": {
+    "cont": 68,
+    "start": 123541
+   },
+   "per_frame": {
+    "cont": 0.09883720930232558,
+    "fifo_words": 7601.59011627907,
+    "packets": 179.66424418604652,
+    "start": 179.56540697674419,
+    "tris": 0.0,
+    "vertices": 824.6584302325581
+   },
+   "pmask": "0x0002b800",
+   "twin_body": "x87",
+   "twin_words": 9,
+   "vertex_share": 0.21839126473433262,
+   "vertices": 567365,
+   "words": 9
+  },
+  {
+   "body": "c",
+   "fifo_words": 158865,
+   "layout": "X Y Wb S0 T0",
+   "packed": false,
+   "packed_twin": "0x0000a000",
+   "packets": {
+    "start": 7565
+   },
+   "per_frame": {
+    "cont": 0.0,
+    "fifo_words": 230.90843023255815,
+    "packets": 10.99563953488372,
+    "start": 10.99563953488372,
+    "tris": 0.0,
+    "vertices": 43.98255813953488
+   },
+   "pmask": "0x0000a000",
+   "twin_body": "c",
+   "twin_words": 5,
+   "vertex_share": 0.011647739410892291,
+   "vertices": 30260,
+   "words": 5
+  },
+  {
+   "body": "x87",
+   "fifo_words": 1450,
+   "layout": "X Y A Z Wb S0 T0",
+   "packed": false,
+   "packed_twin": "0x0000b800",
+   "packets": {
+    "start": 50
+   },
+   "per_frame": {
+    "cont": 0.0,
+    "fifo_words": 2.1075581395348837,
+    "packets": 0.07267441860465117,
+    "start": 0.07267441860465117,
+    "tris": 0.0,
+    "vertices": 0.29069767441860467
+   },
+   "pmask": "0x0000b800",
+   "twin_body": "x87",
+   "twin_words": 7,
+   "vertex_share": 7.698439795698805e-05,
+   "vertices": 200,
+   "words": 7
+  }
+ ],
+ "log": "voodoo-cleanroom/minigl/out/q2pkt-u/runC/g2rec.log",
+ "per_frame": {
+  "fifo_words": 37432.68459302326,
+  "packets": 717.5319767441861,
+  "vertices": 3776.0595930232557
+ }
+}

@@ -830,8 +830,33 @@ def parse_range(s):
     return int(m.group(1)), int(m.group(2))
 
 
-def batch_windows(bdir, root, spies):
-    """[(name, {role: Run}, spy path or None, why)] from a v2batch.py batch's summary.json"""
+def unproven_packets(rdir):
+    """why this run folder's mglx log does not prove that mglx wrote no packet (None when it
+    does, or when the run is not an mglx run): v2run.mglx_packet_proof, the .243 rule"""
+    lp = os.path.join(rdir, "mglx.log")
+    is_mglx = os.path.exists(lp)
+    try:
+        with open(os.path.join(rdir, "results.json")) as f:
+            res = json.load(f)
+        is_mglx = is_mglx or "mglx_log" in res or bool(res.get("mglx"))
+    except (OSError, ValueError):
+        pass
+    if not is_mglx:
+        return None
+    if V2 not in sys.path:
+        sys.path.insert(0, V2)
+    import v2run
+    log = None
+    if os.path.exists(lp):
+        with open(lp, "rb") as f:
+            log = f.read()
+    ok, why, _ = v2run.mglx_packet_proof(log)
+    return None if ok else why
+
+
+def batch_windows(bdir, root, spies, step_c=False):
+    """[(name, {role: Run}, spy path or None, why)] from a v2batch.py batch's summary.json; a
+    window with an mglx run whose log does not prove no packet is refused unless step_c"""
     sp = os.path.join(bdir, "summary.json")
     try:
         with open(sp) as f:
@@ -855,6 +880,12 @@ def batch_windows(bdir, root, spies):
                         % ("/".join(r.upper() for r in missing + bad), gname)))
             continue
         dirs = {r: os.path.join(root, cells[r]["run"]) for r in ROLES}
+        pk = [(r, unproven_packets(dirs[r])) for r in ROLES] if not step_c else []
+        pk = [(r, w) for r, w in pk if w]
+        if pk:
+            out.append((gname, None, None, "PACKETS - no step C on silicon (plan 6.5; --step-c for "
+                        "plans/mglx_shot_c.json): " + "; ".join("%s: %s" % (r.upper(), w) for r, w in pk)))
+            continue
         spy = spies.get(gname)
         if spy is None:
             for r in ROLES:
@@ -974,6 +1005,8 @@ def main(argv=None):
     ap.add_argument("--spy-offset", type=int, default=0, help="mglspy frame = swap + N")
     ap.add_argument("--spy-session", type=int)
     ap.add_argument("-o", "--out", help="write the verdict JSON here (gate.py --shots)")
+    ap.add_argument("--step-c", action="store_true",
+                    help="with --batch: take mglx runs that wrote packets (plans/mglx_shot_c.json only)")
     ap.add_argument("--json", action="store_true", help="print the JSON, not the text report")
     a = ap.parse_args(argv)
     if _IMPORT_ERROR:
@@ -993,7 +1026,7 @@ def main(argv=None):
                     raise ShotError("--spy %r: with --batch, GROUP=LOG" % s)
                 k, v = s.split("=", 1)
                 spies[k] = v
-            windows = batch_windows(a.batch, a.root, spies)
+            windows = batch_windows(a.batch, a.root, spies, a.step_c)
             wins = []
             for gname, dirs, spy, why in windows:
                 if dirs is None:

@@ -37,6 +37,18 @@ the B runs agree on one step. The gate:
 - pixels: the shot windows' verdicts from shotmatch.py (plans/mglx_shot.json, a separate batch),
   given with --shots. Without them the gate FAILS: the pixels are not proven.
 
+Kingpin's MiniGL 1.48 (4cfb7da7, out/minigl/mgl148.dll staged as mgl148: Quake II's 3dfxgl.dll on
+.243 since 2026-12) may run as an extra arm M instead of T (plans/mglx_gate.json): reported - its
+median, mglx / 1.48 and 332ee07b / 1.48 - never judged; the order is then A B M M B A A B M M B A A B
+M.
+
+No step C on silicon (the .243 rule until the 86Box VM's clean step C, with the user present -
+plan 6.5): on the command line gate.py REFUSES a batch in which any mglx run's own log does not
+prove it wrote no packet (v2run.mglx_packet_proof: no "pkt: step C" line, and the summary's pkt
+counters 0), and so with every --other-batch given (the shot batch, the load batch). --step-c
+lifts that for plans/mglx_gate_c.json, the attended step C gate. verdict() called from Python
+keeps the check but judges it only with allow_packets=False.
+
 G-A (after step A, the parity build) is reported beside it: mglx more than 5 % slower than
 332ee07b means stop and profile before step B.
 
@@ -62,8 +74,10 @@ sys.path.insert(0, HERE)
 import v2run  # noqa: E402  (MGLX_PINS, mglx_log_checks, config_cvars)
 
 A_MD5 = "332ee07bf420eae26476223be1cbab1d"     # Quake II 3.20's own 3dfxgl.dll (out/minigl/q2_3dfxgl.dll)
+M_MD5 = "4cfb7da7421ae4f7b919a1b9d30b5128"     # Kingpin's MiniGL 1.48 (out/minigl/mgl148.dll), .243's 3dfxgl.dll
 ORDER = "ABBAABBAAB"
 ORDER3 = "ABTTBAABTTBAABT"      # with T, mglx at MGLX_TRANSPORT=0 (plans/mglx_gate_c.json)
+ORDER_M = "ABMMBAABMMBAABM"     # with M, MiniGL 1.48 (plans/mglx_gate.json since 2026-12-23)
 RATIO = 1.08
 GA_STOP = 0.95
 MODE = "640x480"
@@ -118,13 +132,32 @@ def mglx_switches_env(res):
 
 
 def arm(res):
-    """'B' for an mglx run, 'T' for an mglx run at MGLX_TRANSPORT=0, 'A' for a 332ee07b run, None
-    for anything else (z_restore)"""
+    """'B' for an mglx run, 'T' for an mglx run at MGLX_TRANSPORT=0, 'A' for a 332ee07b run, 'M'
+    for a MiniGL 1.48 run, None for anything else (z_restore)"""
     if "mglx_log" in res or res.get("mglx"):
         return "T" if env_zero(res.get("env"), "MGLX_TRANSPORT") else "B"
-    if (res.get("gl_dll") or {}).get("md5") == A_MD5:
+    md5 = (res.get("gl_dll") or {}).get("md5")
+    if md5 == A_MD5:
         return "A"
+    if md5 == M_MD5:
+        return "M"
     return None
+
+
+def packet_problems(batches):
+    """the mglx runs of these batches whose own logs do not prove that no packet was written
+    (v2run.mglx_packet_proof), as 'batch/label: why', and how many runs were read"""
+    bad, n = [], 0
+    for b in batches:
+        for c in b["cells"]:
+            if not ("mglx_log" in c["res"] or c["res"].get("mglx")):
+                continue
+            n += 1
+            ok, why, _ = v2run.mglx_packet_proof(c["mglx_log"])
+            if not ok:
+                bad.append("%s/%s: %s" % (os.path.basename(os.path.normpath(b["dir"])),
+                                          c["row"].get("label"), why))
+    return bad, n
 
 
 def step_of(info):
@@ -239,7 +272,7 @@ def pixel_verdict(windows):
     return {"pass": ok, "windows": rows, "missing": missing, "why": why}
 
 
-def verdict(batch, windows=None):
+def verdict(batch, windows=None, allow_packets=True, others=()):
     checks = []
 
     def check(name, ok, detail):
@@ -255,12 +288,15 @@ def verdict(batch, windows=None):
            "the batch was not run with --reboot"))
     arms = [arm(c["res"]) for c in cells]
     three = "T" in arms
+    has_m = "M" in arms
     unknown = [c["row"].get("label") for c, a in zip(cells, arms)
                if a is None and c["res"].get("gl_dll")]
-    check("arms", not unknown and "A" in arms and "B" in arms,
-          "cells staged with neither 332ee07b nor mglx: %s" % ", ".join(unknown) if unknown else
-          "%d 332ee07b, %d mglx%s" % (arms.count("A"), arms.count("B"),
-                                      ", %d mglx at MGLX_TRANSPORT=0" % arms.count("T") if three else ""))
+    check("arms", not unknown and "A" in arms and "B" in arms and not (three and has_m),
+          "cells staged with neither 332ee07b, MiniGL 1.48 nor mglx: %s" % ", ".join(unknown) if unknown else
+          "both extra arms in one batch (T and M): one at most" if three and has_m else
+          "%d 332ee07b, %d mglx%s%s" % (arms.count("A"), arms.count("B"),
+                                        ", %d mglx at MGLX_TRANSPORT=0" % arms.count("T") if three else "",
+                                        ", %d MiniGL 1.48" % arms.count("M") if has_m else ""))
     first = cells[0] if cells else None
     check("warm-up", first is not None and arms[0] == "A" and first["row"].get("timing") is False,
           "the first cell is a 332ee07b run that is not a timing" if first is not None and arms[0] == "A"
@@ -269,7 +305,7 @@ def verdict(batch, windows=None):
     timed = [(a, c) for a, c in zip(arms, cells)
              if a and c["row"].get("timing", True) and sound_off(c["res"])]
     order = "".join(a for a, _ in timed)
-    want_order = ORDER3 if three else ORDER
+    want_order = ORDER3 if three else ORDER_M if has_m else ORDER
     check("interleave", order == want_order, "timed sound-off runs: %s (want %s)" % (order or "none", want_order))
 
     arm_cells = [(a, c) for a, c in zip(arms, cells) if a]
@@ -331,6 +367,12 @@ def verdict(batch, windows=None):
                          "B:None": "mglx logs no step (built before step C)",
                          "T:B": "T drew step B (MGLX_TRANSPORT=0)"}.get(x, x) for x in steps_seen)
               or "no mglx log read"))
+    pk, pk_n = packet_problems([batch] + list(others))
+    check("no packet", allow_packets or not pk,
+          ("step C allowed (--step-c); " if allow_packets else "") +
+          ("; ".join(pk[:6]) if pk else
+           "%d mglx run(s) in %d batch(es): every log proves no packet (no step C line, pkt counters 0)"
+           % (pk_n, 1 + len(others))))
     dlg = ["%s: %s" % (c["row"].get("label"), "no WINLIST record" if c["res"].get("dialogs_after") is None
                        else ", ".join(d.get("title", "?") for d in c["res"]["dialogs_after"]))
            for c in cells if c["res"].get("dialogs_after") != []]
@@ -361,6 +403,17 @@ def verdict(batch, windows=None):
             if "median_a" in speed:
                 t_arm["ratio_t_a"] = t_arm["median_t"] / speed["median_a"]
                 t_arm["ratio_b_t"] = speed["median_b"] / t_arm["median_t"]
+    m_arm = None
+    if has_m:
+        fm = [c["res"].get("fps") for a, c in timed if a == "M"]
+        sm = [c["res"].get("fps") for a, c in zip(arms, cells)
+              if a == "M" and c["row"].get("timing", True) and not sound_off(c["res"])]
+        m_arm = {"m_fps": fm, "m_sound_fps": sm}
+        if fm and None not in fm:
+            m_arm["median_m"] = statistics.median(fm)
+            if "median_a" in speed:
+                m_arm["ratio_b_m"] = speed["median_b"] / m_arm["median_m"]
+                m_arm["ratio_a_m"] = speed["median_a"] / m_arm["median_m"]
     snd = [(a, c) for a, c in zip(arms, cells) if a and c["row"].get("timing", True) and not sound_off(c["res"])]
     sa = [c["res"].get("fps") for a, c in snd if a == "A"]
     sb = [c["res"].get("fps") for a, c in snd if a == "B"]
@@ -376,7 +429,7 @@ def verdict(batch, windows=None):
     if "ratio" in speed:
         ga = {"ratio": speed["ratio"], "stop": speed["ratio"] < GA_STOP}
     return {"pass": all(c["ok"] for c in checks), "checks": checks, "speed": speed, "sound": sound,
-            "pixels": pix, "ga": ga, "order": order, "t_arm": t_arm}
+            "pixels": pix, "ga": ga, "order": order, "t_arm": t_arm, "m_arm": m_arm}
 
 
 def render(v, bdir=""):
@@ -398,6 +451,15 @@ def render(v, bdir=""):
                        "%.3f x 332ee07b; step C / step B %.3f" % (t["median_t"], t["ratio_t_a"], t["ratio_b_t"]))
         else:
             out.append("  extra arm T (mglx at MGLX_TRANSPORT=0): no complete set of timed runs (%s)" % t["t_fps"])
+    mm = v.get("m_arm")
+    if mm:
+        if "ratio_b_m" in mm:
+            out.append("  extra arm M (Kingpin's MiniGL 1.48, 4cfb7da7; not a gate condition): median %.2f; "
+                       "mglx / 1.48 %.3f, 332ee07b / 1.48 %.3f; sound on: %s" % (
+                           mm["median_m"], mm["ratio_b_m"], mm["ratio_a_m"],
+                           ", ".join("%.2f" % x for x in mm["m_sound_fps"] if x is not None) or "none"))
+        else:
+            out.append("  extra arm M (MiniGL 1.48): no complete set of timed runs (%s)" % mm["m_fps"])
     if v["ga"]:
         out.append("  G-A: mglx/332ee07b %.3f - %s" % (
             v["ga"]["ratio"], "STOP: more than 5 % slower; profile before step B" if v["ga"]["stop"]
@@ -412,14 +474,21 @@ def main(argv=None):
     ap.add_argument("batch", help="results/batch_<stamp>_<name>/ of the mglx_gate.json batch")
     ap.add_argument("--shots", action="append", default=[], help="a shotmatch.py verdict JSON (repeatable)")
     ap.add_argument("--json", action="store_true", help="print the verdict as JSON")
+    ap.add_argument("--other-batch", action="append", default=[],
+                    help="another batch of the same build (the shot batch, the load batch) whose mglx "
+                         "logs must prove no packet too (repeatable)")
+    ap.add_argument("--step-c", action="store_true",
+                    help="allow mglx runs that wrote packets (plans/mglx_gate_c.json only: after the "
+                         "86Box VM's clean step C, with the user present - plan 6.5)")
     a = ap.parse_args(argv)
     try:
         batch = load_batch(a.batch)
+        others = [load_batch(d) for d in a.other_batch]
         windows = load_shots(a.shots)
     except (OSError, ValueError, KeyError) as e:
         print("cannot read the batch: %s" % e, file=sys.stderr)
         return 2
-    v = verdict(batch, windows)
+    v = verdict(batch, windows, allow_packets=a.step_c, others=others)
     print(json.dumps(v, indent=1) if a.json else render(v, a.batch))
     return 0 if v["pass"] else 1
 

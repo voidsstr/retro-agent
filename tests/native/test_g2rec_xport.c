@@ -6,8 +6,10 @@
  * over a stand-in for the recorder's runtime that writes the log into a buffer. Asserted, each
  * against what the fault would give:
  *   - the layout: paramIndex -> paramMask, cullStripHdr and vertexBytes for rows the fork's
- *     packet oracle printed (fork_pktref_seq, run as a black box on 2026-12-22; all 768 rows
- *     are compared live by tests/python/test_g2rec_xport.py when the fork is checked out);
+ *     packet oracle printed (fork_pktref_seq, run as a black box), in both colour forms:
+ *     unpacked, the default (the oracle built with GLIDE_PACKED_RGB=0, 2026-12-23) and packed
+ *     with G2REC_XPORT_PACKED=1 (as the fork's build.sh builds it, 2026-12-22); all 768 rows of
+ *     each are compared live by tests/python/test_g2rec_xport.py when the fork is checked out;
  *   - the state rule: what the fake derives from the combine, depth, fog, hint and cull calls;
  *   - the transport: NULL for another ABI, with no window, with G2REC_XPORT=0; its fields;
  *   - every committed packet decoded into "@pkt3" + "@pv" lines, with no alarm, for
@@ -19,8 +21,9 @@
  *     that is not the layout in force, packets committed while the LFB is locked, a bad
  *     makeRoom size, and with G2REC_XPORT_V2TC=1 a Glide draw after packets with no forget().
  *
- *   ./test_g2rec_xport            the checks; exit 0 = all passed
- *   ./test_g2rec_xport layouts    the fake's 768 layouts in the oracle's "layout" line form
+ *   ./test_g2rec_xport                 the checks; exit 0 = all passed
+ *   ./test_g2rec_xport layouts         the fake's 768 unpacked layouts in the oracle's form
+ *   ./test_g2rec_xport layouts packed  ... and its 768 packed ones (G2REC_XPORT_PACKED=1)
  *
  * XPORT_HEADER (a quoted path) compiles another copy of the header: how a broken copy is shown
  * to fail these checks.
@@ -42,7 +45,7 @@ static size_t g_loglen;
 static int rt_on = 1, rt_started = 1;
 static rt_u32 rt_frame = 1;
 static int fk_locked;
-static const char *g_env_xport, *g_env_v2tc, *g_env_words;
+static const char *g_env_xport, *g_env_v2tc, *g_env_words, *g_env_packed;
 
 static void rt_c(char c)
 {
@@ -99,7 +102,8 @@ static DWORD rt_getenv(const char *suffix, char *out, DWORD size)
 {
     const char *v = !strcmp(suffix, "XPORT") ? g_env_xport
                     : !strcmp(suffix, "XPORT_V2TC") ? g_env_v2tc
-                    : !strcmp(suffix, "XPORT_WORDS") ? g_env_words : NULL;
+                    : !strcmp(suffix, "XPORT_WORDS") ? g_env_words
+                    : !strcmp(suffix, "XPORT_PACKED") ? g_env_packed : NULL;
     if (!v || !size)
         return 0;
     snprintf(out, size, "%s", v);
@@ -202,7 +206,8 @@ static xp_transport *g_tp;
 static rt_u32 g_pm, g_hdr;
 static int g_vb;
 
-/* a fresh window and Quake II's textured, Z-buffered state: paramIndex 0x2f, 7 words */
+/* a fresh window and Quake II's textured, Z-buffered state: paramIndex 0x2f, 10 words
+   (X Y R G B A Z Wb S0 T0), or 7 with G2REC_XPORT_PACKED=1 (X Y ARGB Z Wb S0 T0) */
 static void open_window(int cull)
 {
     CALL0(I_grSstWinOpen);
@@ -245,7 +250,19 @@ static rt_u32 tris_hdr(rt_u32 base, int k)
 
 static void test_layouts(void)
 {
-    /* rows the fork's packet oracle printed (paramIndex, cull, paramMask, cullStripHdr, bytes) */
+    /* rows the fork's packet oracle printed (paramIndex, cull, paramMask, cullStripHdr, bytes):
+       unpacked, built with GLIDE_PACKED_RGB=0 (2026-12-23) */
+    static const rt_u32 urows[][5] = {
+        { 0x00, 0, 0x00000000, 0x02000003, 8 },  { 0x01, 0, 0x00000400, 0x02000403, 20 },
+        { 0x01, 1, 0x00000400, 0x01800403, 20 }, { 0x02, 0, 0x00000800, 0x02000803, 12 },
+        { 0x0f, 0, 0x00003c00, 0x02003c03, 32 }, { 0x0f, 2, 0x00003c00, 0x00803c03, 32 },
+        { 0x2f, 0, 0x0000bc00, 0x0200bc03, 40 }, { 0x2f, 1, 0x0000bc00, 0x0180bc03, 40 },
+        { 0x2b, 0, 0x0000ac00, 0x0200ac03, 36 }, { 0x0d, 0, 0x00003400, 0x02003403, 28 },
+        { 0xa9, 0, 0x0002a400, 0x0202a403, 40 }, { 0xac, 0, 0x0002b000, 0x0202b003, 32 },
+        { 0xae, 0, 0x0002b800, 0x0202b803, 36 }, { 0xff, 0, 0x0003fc00, 0x0203fc03, 56 },
+        { 0xff, 2, 0x0003fc00, 0x0083fc03, 56 },
+    };
+    /* packed (G2REC_XPORT_PACKED=1), as the fork's build.sh builds the oracle (2026-12-22) */
     static const rt_u32 rows[][5] = {
         { 0x00, 0, 0x00000000, 0x02000003, 8 },  { 0x00, 1, 0x00000000, 0x01800003, 8 },
         { 0x00, 2, 0x00000000, 0x00800003, 8 },  { 0x02, 0, 0x00000800, 0x02000803, 12 },
@@ -256,14 +273,37 @@ static void test_layouts(void)
         { 0x01, 0, 0x10000400, 0x12000403, 12 },
     };
     size_t i;
+    xp_packed = 0;
+    for (i = 0; i < sizeof urows / sizeof urows[0]; i++) {
+        rt_u32 pm, hdr;
+        int vb;
+        xp_layout_of(urows[i][0], urows[i][1], &pm, &hdr, &vb);
+        CHECK(pm == urows[i][2] && hdr == urows[i][3] && vb == (int)urows[i][4],
+              "unpacked layout pi 0x%02x cull %u: 0x%08x 0x%08x %d, the oracle printed 0x%08x "
+              "0x%08x %u", urows[i][0], urows[i][1], pm, hdr, vb, urows[i][2], urows[i][3],
+              urows[i][4]);
+    }
+    xp_packed = 1;
     for (i = 0; i < sizeof rows / sizeof rows[0]; i++) {
         rt_u32 pm, hdr;
         int vb;
         xp_layout_of(rows[i][0], rows[i][1], &pm, &hdr, &vb);
         CHECK(pm == rows[i][2] && hdr == rows[i][3] && vb == (int)rows[i][4],
-              "layout pi 0x%02x cull %u: 0x%08x 0x%08x %d, the oracle printed 0x%08x 0x%08x %u",
-              rows[i][0], rows[i][1], pm, hdr, vb, rows[i][2], rows[i][3], rows[i][4]);
+              "packed layout pi 0x%02x cull %u: 0x%08x 0x%08x %d, the oracle printed 0x%08x "
+              "0x%08x %u", rows[i][0], rows[i][1], pm, hdr, vb, rows[i][2], rows[i][3],
+              rows[i][4]);
     }
+    xp_packed = 0;
+    /* the form is read at grSstWinOpen, from G2REC_XPORT_PACKED */
+    g_env_packed = "1";
+    CALL0(I_grSstWinOpen);
+    CHECK(xp_packed == 1, "G2REC_XPORT_PACKED=1: the form at grSstWinOpen is %u", xp_packed);
+    g_env_packed = "0";
+    CALL0(I_grSstWinOpen);
+    CHECK(xp_packed == 0, "G2REC_XPORT_PACKED=0: the form at grSstWinOpen is %u", xp_packed);
+    g_env_packed = NULL;
+    CALL0(I_grSstWinOpen);
+    CHECK(xp_packed == 0, "no G2REC_XPORT_PACKED: the form at grSstWinOpen is %u", xp_packed);
 }
 
 static rt_u32 pi_after(void (*f)(void))
@@ -355,9 +395,20 @@ static void test_transport(void)
           g_tp->makeRoom && g_tp->forget && *g_tp->fifoPtr && *g_tp->fifoRoom == 4096 * 4,
           "the transport's fields: abi %u size %u flags 0x%x room %d", g_tp->abi, g_tp->size,
           g_tp->flags, *g_tp->fifoRoom);
-    CHECK(g_pm == 0x1000bc00 && g_hdr == 0x1200bc03 && g_vb == 28,
-          "the layout shown: 0x%08x 0x%08x %d", g_pm, g_hdr, g_vb);
+    CHECK(g_pm == 0x0000bc00 && g_hdr == 0x0200bc03 && g_vb == 40,
+          "the unpacked layout shown: 0x%08x 0x%08x %d", g_pm, g_hdr, g_vb);
     CHECK(strstr(g_log, "@xport get abi=1 -> p:") != NULL, "no \"@xport get\" line");
+    CHECK(strstr(g_log, ", colour unpacked (R G B A floats: the GLIDE_PACKED_RGB=0 build)") != NULL,
+          "the \"@xport get\" line does not name the unpacked form");
+    g_env_packed = "1";
+    mark();
+    open_window(0);
+    g_env_packed = NULL;
+    CHECK(g_tp && g_pm == 0x1000bc00 && g_hdr == 0x1200bc03 && g_vb == 28,
+          "G2REC_XPORT_PACKED=1: the layout shown: 0x%08x 0x%08x %d", g_pm, g_hdr, g_vb);
+    CHECK(strstr(since(), ", colour packed (G2REC_XPORT_PACKED=1: the GLIDE_PACKED_RGB=1 build)") &&
+          strstr(since(), "paramMask=0x1000bc00 cullStripHdr=0x1200bc03 vertexBytes=28"),
+          "the packed form is not named and logged:\n%s", since());
 }
 
 static void test_good_packets(void)
@@ -377,14 +428,27 @@ static void test_good_packets(void)
     CHECK(count(since(), "!!!") == 0 && xp_nalarm == 0, "an alarm on good packets:\n%s", since());
     CHECK(count(since(), "@pkt3 ") == 5, "%d @pkt3 lines, want 5", count(since(), "@pkt3 "));
     CHECK(count(since(), "@pv ") == 6 + 15 + 4 + 5 + 3, "%d @pv lines, want 33", count(since(), "@pv "));
-    CHECK(strstr(since(), "@pkt3 hdr=0x1200bd83 cmd=tris k=6 words=7 pmask=0x1000bc00 pc=1 fan=0 cull=0 neg=0 nopp=1\n") != NULL,
+    CHECK(strstr(since(), "@pkt3 hdr=0x0200bd83 cmd=tris k=6 words=10 pmask=0x0000bc00 pc=0 fan=0 cull=0 neg=0 nopp=1\n") != NULL,
           "the independent triangles' line:\n%s", since());
     CHECK(strstr(since(), "cmd=start k=15 ") && strstr(since(), "cmd=cont k=4 ") &&
-          strstr(since(), "hdr=0x1240bd4b cmd=start k=5 words=7 pmask=0x1000bc00 pc=1 fan=1 "),
+          strstr(since(), "hdr=0x0240bd4b cmd=start k=5 words=10 pmask=0x0000bc00 pc=0 fan=1 "),
           "the strip and fan lines:\n%s", since());
     CHECK(strstr(since(), " pad=2\n") != NULL, "the dummy words are not named");
-    CHECK(strstr(since(), "@pv 3f000000 3f000001 3f000002 3f000003 3f000004 3f000005 3f000006\n@pv 3f000010 ") != NULL,
+    CHECK(strstr(since(), "@pv 3f000000 3f000001 3f000002 3f000003 3f000004 3f000005 3f000006 3f000007 3f000008 3f000009\n@pv 3f000010 ") != NULL,
           "the vertex words are not logged in order:\n%.400s", since());
+    /* the packed form: one colour word, 7 words a vertex */
+    g_env_packed = "1";
+    open_window(0);
+    g_env_packed = NULL;
+    if (!g_tp)
+        return;
+    mark();
+    put(tris_hdr(g_hdr, 6), 6, g_vb / 4, 0, -1, -1);
+    CALL0(I_grSstIdle);
+    CHECK(count(since(), "!!!") == 0, "an alarm on a good packed packet:\n%s", since());
+    CHECK(strstr(since(), "@pkt3 hdr=0x1200bd83 cmd=tris k=6 words=7 pmask=0x1000bc00 pc=1 fan=0 cull=0 neg=0 nopp=1\n") &&
+          strstr(since(), "@pv 3f000000 3f000001 3f000002 3f000003 3f000004 3f000005 3f000006\n@pv 3f000010 "),
+          "the packed packet's lines:\n%s", since());
 }
 
 /* the end line's hash= is FNV-1a over every committed word, in order, and moves with one word */
@@ -491,13 +555,13 @@ static void b_reserved_cmd(void)
 static void test_alarms(void)
 {
     bad("a word past the committed end", "!!! XPORT a word past the committed end: 1 word(s)", b_past_end);
-    bad("a hole", "!!! XPORT hole: word 4 of a 22-word packet was never written", b_hole);
+    bad("a hole", "!!! XPORT hole: word 4 of a 31-word packet was never written", b_hole);
     bad("no header", "!!! XPORT hole: the header slot was never written", b_no_header);
-    bad("a header counting more than was committed", "!!! XPORT a header counts 22 words; 15 were committed", b_short);
+    bad("a header counting more than was committed", "!!! XPORT a header counts 31 words; 21 were committed", b_short);
     bad("an uncounted word", "!!! XPORT no packet 3 header where one is due (the header before did not count the words written) - word 0x3f800000", b_uncounted);
-    bad("the room", "!!! XPORT fifoRoom is 16384 bytes; the 22 word(s) committed leave 16296", b_room);
+    bad("the room", "!!! XPORT fifoRoom is 16384 bytes; the 31 word(s) committed leave 16260", b_room);
     bad("fifoPtr outside", "!!! XPORT fifoPtr moved outside the FIFO", b_outside);
-    bad("another mask", "!!! XPORT a packet's parameter mask 0x10003c00 is not the layout in force (0x1000bc00)", b_mask);
+    bad("another mask", "!!! XPORT a packet's parameter mask 0x00003c00 is not the layout in force (0x0000bc00)", b_mask);
     bad("the LFB lock", "!!! XPORT packets committed while the LFB is locked - at grLfbUnlock", b_locked);
     bad("makeRoom(0)", "!!! XPORT makeRoom(0)", b_makeroom);
     bad("a reserved command", "!!! XPORT no packet 3 header where one is due", b_reserved_cmd);
@@ -552,6 +616,7 @@ int main(int argc, char **argv)
 {
     if (argc > 1 && !strcmp(argv[1], "layouts")) {
         rt_u32 pi, cull;
+        xp_packed = argc > 2 && !strcmp(argv[2], "packed");
         for (pi = 0; pi < 256; pi++)
             for (cull = 0; cull < 3; cull++) {
                 rt_u32 pm, hdr;

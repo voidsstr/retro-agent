@@ -1,0 +1,24 @@
+mglx 0.1.1 c03e7529+ 2026-12-23 personality=332 exe=quake2.exe
+dll Z:\w\q2rec\mglx.dll, log Z:\w\mglx_rec.log, log_max 262144
+wglChoosePixelFormat(14010051): asked flags 0x25, type 0, colour 24, depth 32, stencil 0; format 1 is 16-bit 565, 16-bit depth, double buffered
+wglSetPixelFormat(14010051, 1)
+switches: log=Z:\w\mglx_rec.log log_max=262144 strict=1 transport=1 validate=0 ident=0 personality=332(exe) ignore_activate=0 cull=default guard=0 farclip=1 d=0x00
+tex: TMU0 0x000000-0x400000 (4 MB)
+tex: TMU1 0x000000-0x400000 (4 MB)
+lfb: clear colour 0x00000000, clear depth 0xffff; glReadPixels reads the back buffer through grLfbLock, 565 to bytes by GL's rounding
+pkt: step C - transport ABI 1, flags 0x0 (vertex continuation off), emitter x87 for the 7- and 9-word layouts, c for the rest, validator off
+window 00030056 subclassed (the game's procedure 00436120): WM_ACTIVATEAPP drives grSstControl
+wglCreateContext(14010051): context 00B9F2C8: window 00030056 640x480 (resolution 0x7), 60 Hz, ARGB, upper-left origin, 2 colour + 1 aux buffer(s); board: 4 MB frame buffer, 2 TMU(s) of 4/4 MB; personality 332
+wglMakeCurrent(14010051, 00B9F2C8): current
+tex: glTexImage2D 2x2 of 1-byte texels: rows read 4 bytes apart, as GL_UNPACK_ALIGNMENT 4 says, not 2 (until observed: Q9)
+vtx: step B (polygon lists), MGLX_CULL sw, far plane clipped, step C attached
+pktrec: recording frames 300-303,400-403,500-503,600-603,700-703 to Z:\w\demo1.pktrec
+wglSwapBuffers: first frame, swap interval 1
+pktrec: 19160 batches, 722 transforms, 0 not recorded (the last frame is past)
+window 00030056: the game's procedure 00436120 is back
+tex: 17 texture(s) at the end, 246 at most; shadows 4782700 bytes at most; 0 eviction(s)
+context 00B9F2C8 destroyed (wglDeleteContext) after 802 frame(s)
+summary wglDeleteContext: frames=802 begins=792855 vertices=4887224 flushes=804923 tris_api=16112 polys_api=71697 pkts=549535 pkt_verts=2821421 pkt_refused=327821 pkt_preps=13818 clipped=93252
+summary wglDeleteContext (more): culled=843391 validates=4714 tex_images=1622 tex_subs=21327 tex_bytes=38999994 clears=803 heap_peak=4899548
+summary detach: frames=802 begins=792855 vertices=4887224 flushes=804923 tris_api=16112 polys_api=71697 pkts=549535 pkt_verts=2821421 pkt_refused=327821 pkt_preps=13818 clipped=93252 culled=843391
+summary detach (more): validates=4714 tex_images=1622 tex_subs=21327 tex_bytes=38999994 clears=803 heap_peak=4899548

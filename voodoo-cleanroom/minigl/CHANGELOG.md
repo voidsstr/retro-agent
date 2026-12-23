@@ -9,6 +9,58 @@ pins one.
 
 No build has reached `.243` yet.
 
+## Step C under unpacked colour; pkttime - 2026-12-23 - host and Wine only, NOT on `.243`, no build number yet
+
+Built with `make dll`, which does not bump `.buildnum`: `mglx 0.1.1`, 133,120 bytes, and
+`audit.py` reads 368 exports, KERNEL32 15, USER32 5, GLIDE2X 39. No md5: nothing here ran on
+`.243`. The DLL's code changed in one log line only. Since fork `3184842`/`e2706dd`, our Glide 2
+sends the iterated colour unpacked (`GLIDE_PACKED_RGB=0`), and `.243` runs that build. This
+entry measures what that does to step C.
+
+- **The NULL transport's log line names all three causes.** They are: no window open,
+  `SSTV2_CMDFIFO_NOHOLES` or `SSTV2_CMDFIFO_DIRECT` set (fork `9d82302` refuses unless the
+  CMDFIFO mode is 0x300), or `FX_V2_CMD_TRANSPORT=0`. Before, it named NOHOLES only.
+  `mgl_transport.h` says the same. `test_minigl_packet.c` and `test_minigl_build.py` pin the line.
+- **g2rec's fake transport models the unpacked fork by default:** R, G, B and A are float
+  words, and bit 28 is clear. `G2REC_XPORT_PACKED=1` gives the packed form. Its 768 layouts
+  equal the fork's packet oracle in both forms. `voodoo2/tools/pktref_build.sh` builds the oracle
+  in either form and writes nothing into the fork checkout.
+- **The Wine harnesses use the unpacked form.** mglsmoke's new mode `pktu` draws over it; the
+  scene's layout is then 10 words, and the C body writes it. `q2pkt.sh` runs unpacked by default
+  (`Q2PKT_COLOUR=packed` for the other form) and writes the packet mix (`tools/pktcost.py mix`).
+- **demo1's mix, unpacked** (q2pkt, frames 115-802):
+
+  | layout | words | body | share of the vertices |
+  |---|---|---|---|
+  | X Y R G B A Z Wb S0 T0 | 10 | C | 77.0 % |
+  | X Y A Z Wb S0 T0 S1 T1 | 9 | x87 | 21.8 % |
+  | X Y Wb S0 T0 | 5 | C | 1.2 % |
+
+  A frame holds 717.5 packets and 3776.1 vertices. Streams: SAME. Step B against step C: the
+  9 known non-convex polygons differ, as in the packed form (XFAIL).
+- **New: `tools/pkttime`, `tools/pktcost.py` and `tools/p5model.py`** (`tools/README.md`).
+  `pkttime.exe` runs the DLL's own step C objects over recorded demo1 batches into memory,
+  timed with RDTSC. It is P54C-safe, has no C runtime, and imports only Windows 95 names.
+  Under Wine its checks PASS: the C and x87 bodies write the same words for all 19,160 batches.
+- **By the P5 model, an x87 body for the 10-word layout would pay:** it saves 0.41M clocks a
+  frame, 7.5 % of `.243`'s frame (the rule is 3 %). The model also puts the emitter as built at
+  2.43M clocks a frame, against the plan's 0.90M for step C.
+- **Open decision: the unpacked x87 body is NOT written.** Plan F7 says to measure on the P54C
+  first. The model reads the 9-word body 34 % over its hand estimate. Plan (c),
+  `tools/pkttime/run243.py`, times the bodies on `.243` (prepared, NOT RUN). Write the body if
+  `pktcost.py cost` with `.243`'s rates says at least 3 %. Evidence:
+  `voodoo2/results/pkttime1223/`.
+- **Every `.243` mglx run must prove that it wrote no packet** (the lane's tools, not the DLL).
+  `voodoo2/gate.py` refuses a batch whose mglx logs show a `pkt: step C` line or a nonzero pkt
+  counter. It checks every `--other-batch` the same way, and `shotmatch.py --batch` refuses such
+  a window; `--step-c` lifts both, for the attended step C plans only. `mglx_gate.json` now runs
+  Kingpin's MiniGL 1.48 as arm M, reported and never judged. Prepared, NOT RUN: the
+  `xport2_inert*.json` plans (judged by `voodoo2/tools/inertjudge.py` and `shotmatch.py`) and
+  `run243.py`.
+- Tests: `test_minigl_pkttime.py` (new); `test_minigl_wine.py` (`pktu`); `test_g2rec_xport.py`
+  and `test_g2rec_xport.c` (both colour forms); `test_minigl_packet.c` and `test_minigl_build.py`
+  (the NULL line); `test_v2_gate_stepb.py` (new: the packet proof, arm M, the inert judge).
+
 ## WP8 review fixes - 2026-12-23 - host and Wine only, NOT on `.243`, no build number yet
 
 Built with `make dll`, which does not bump `.buildnum`: `mglx 0.1.1`, 133,120 bytes, and

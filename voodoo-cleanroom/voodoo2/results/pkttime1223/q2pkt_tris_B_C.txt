@@ -1,0 +1,28 @@
+pktdiff tris: B voodoo-cleanroom/minigl/out/q2pkt-u/runB/g2rec.log
+              C voodoo-cleanroom/minigl/out/q2pkt-u/runC/g2rec.log
+frames compared: 20 (1:300, 1:301, 1:302, 1:303, 1:400, 1:401, 1:402, 1:403, 1:500, 1:501, 1:502, 1:503, 1:600, 1:601, 1:602, 1:603, 1:700, 1:701, 1:702, 1:703)
+B: 30739 Glide draws through the oracle -> 1063214 words, 30740 packets; 0 removed by Glide's own triangle setup (no word); 4446 calls
+C: 16506 packets, 2314 Glide draws (the fallback) through the oracle; 4446 calls
+triangles: B 44021, C 44015; zero area (left out): B 0, C 0; culled by the cull bit: B 0, C 0
+winding: GL's, compared; calls: compared
+re-triangulated regions: 62 (step C sent a fan's or polygon's first triangles as packets and the clipped rest through Glide; step B clipped the whole primitive: the same boundary, other inner edges)
+  first: session 1 frame 300, B item 34 (3 triangles, line 47442), C item 34 (3 triangles, lines 1344946,1344950)
+frame 1:400 DIFFERS in 2 region(s) (B 2169 triangles in 2429 items, C 2167 in 2427)
+frame 1:401 DIFFERS in 2 region(s) (B 2294 triangles in 2540 items, C 2293 in 2539)
+frame 1:402 DIFFERS in 2 region(s) (B 2393 triangles in 2638 items, C 2392 in 2637)
+frame 1:403 DIFFERS in 2 region(s) (B 2476 triangles in 2742 items, C 2475 in 2741)
+frame 1:702 DIFFERS in 1 region(s) (B 2493 triangles in 2776 items, C 2492 in 2775)
+differing regions: 9 (B's side a polygon not convex on screen: 9)
+  frame 1:400 B items 613-616 (lines 93713), C items 613-615 (lines 1799713,1799718): B's polygon (7 vertices) is not convex on screen: turns +-+++++, the other way at (279.628, 29.146) by -457
+  frame 1:400 B items 832-835 (lines 94148), C items 831-833 (lines 1800153,1800158): B's polygon (7 vertices) is not convex on screen: turns +-+++++, the other way at (431.580, 31.591) by -0.00289
+  frame 1:401 B items 591-592 (lines 100059,100063), C items 591-592 (lines 1804895,1804899): B's polygon (6 vertices) is not convex on screen: turns +-++++, the other way at (229.798, 17.086) by -422
+  frame 1:401 B items 805-808 (lines 100483), C items 805-807 (lines 1805322,1805326,1805330): B's polygon (7 vertices) is not convex on screen: turns ++-++++, the other way at (380.077, 40.584) by -0.00456
+  frame 1:402 B items 603-604 (lines 106884,106888), C items 603-604 (lines 1810460,1810464): B's polygon (6 vertices) is not convex on screen: turns +-++++, the other way at (241.026, 18.290) by -347
+  frame 1:402 B items 815-818 (lines 107306), C items 815-817 (lines 1810886,1810890,1810894): B's polygon (7 vertices) is not convex on screen: turns ++-++++, the other way at (391.064, 41.042) by -0.0018
+  frame 1:403 B items 624-625 (lines 114099,114103), C items 624-625 (lines 1816407,1816411): B's polygon (6 vertices) is not convex on screen: turns +-++++, the other way at (241.537, 20.700) by -309
+  frame 1:403 B items 835-838 (lines 114520), C items 835-837 (lines 1816832,1816836,1816840): B's polygon (7 vertices) is not convex on screen: turns ++-++++, the other way at (391.231, 42.951) by -0.000946
+  frame 1:702 B items 404-405 (lines 272882), C items 404-404 (lines 3500148): B's polygon (5 vertices) is not convex on screen: turns +-+++, the other way at (633.417, 253.553) by -0.000223
+first difference: session 1 frame 400 item 613 (C item 613), after triangle mask 0x0002b800: 438bafde 00000000 437f0000 477e74e7 3ae4db0d 41104f39 bfd68d5c 3e53bcdb 3e8fedc3 | 438e890b 40cd5bc6 437f0000 477e9410 3ad54aa0 4101f97a bfd54aa0 3e3c4be1 3e847959 | 438e7f09 417279e1 437f0000 477e94df 3ad4e294 4101ba12 bfc7946b 3e3bf007 3e85e27f
+  B (line 93713): triangle mask 0x0002b800: 438bafde 00000000 437f0000 477e74e7 3ae4db0d 41104f39 bfd68d5c 3ea87253 3e8e240d | 438e7f09 417279e1 437f0000 477e94df 3ad4e294 4101ba12 bfc7946b 3e982df8 3e8438ba | 438bd05b 41e92a3c 437f0000 477e7a5a 3ae2226f 410e37a8 bfa999d3 3ea6114a 3e91c032
+  C (line 1799713): triangle mask 0x0002b800: 4387374c 43011e20 437f0000 477e5792 3af381df 411fcd3a 00000000 3eb97bed 3eb3c6e2 | 438e7f09 417279e1 437f0000 477e94df 3ad4e294 4101ba12 bfc7946b 3e982df8 3e8438ba | 43887e92 4303a260 437f0000 477e6582 3aec8c22 411962de 00000000 3eb255a6 3eaea375
+VERDICT DIFFERS

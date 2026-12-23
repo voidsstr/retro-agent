@@ -1798,7 +1798,8 @@ def test_step_b_draws_alone_when_the_transport_is_off_absent_null_or_another_abi
             ("stepbnoexp", "pkt: step B - glide2x.dll has no _fxV2XGetTransport@4 (3dfx's "
                            "Glide, or a fork without the transport)", 0),
             ("stepbnull", "pkt: step B - _fxV2XGetTransport@4(1) returned NULL (no open window, "
-                          "SSTV2_CMDFIFO_NOHOLES set, or FX_V2_CMD_TRANSPORT=0)", 1),
+                          "SSTV2_CMDFIFO_NOHOLES or SSTV2_CMDFIFO_DIRECT set, or "
+                          "FX_V2_CMD_TRANSPORT=0)", 1),
             ("stepbabi", "!!! pkt: step B - the transport is ABI 2, 44 bytes; mglx wants ABI 1, "
                          "44 bytes", 1)):
         rep = pe_glide[sc]

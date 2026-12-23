@@ -28,6 +28,15 @@
 # from step B's clipped whole while the polygon's boundary - every vertex and word - is the same
 # (pktdiff.py, "re-triangulated regions"; --exact refuses them).
 #
+# The colour form (Q2PKT_COLOUR): unpacked by default - R, G, B and A each a float word, as the
+# shipping fork sends them (GLIDE_PACKED_RGB=0: 3184842/e2706dd, results/iter1222, and the
+# transport build on top of them). g2rec's fake shows Glide's layouts that way, and the oracle is
+# built the same way (voodoo2/tools/pktref_build.sh, which proves the form it built). packed:
+# one ARGB word (G2REC_XPORT_PACKED=1 and a GLIDE_PACKED_RGB=1 oracle), the first transport
+# branch's form (26b5243), where the 7- and 9-word layouts are the x87 bodies' own. The packet
+# mix of runC - every layout's words a vertex, and its packets, vertices, words and body a
+# frame - is written to mix.txt and mix.json (minigl/tools/pktcost.py mix).
+#
 # id's binaries and data are not in this repo: the Quake II tree is copied from the staged
 # library (read only) into the output folder. 3dfx's 3dfxgl.dll is never copied.
 #
@@ -36,7 +45,8 @@
 #   MGLX_DLL=<a built mglx.dll>    test that DLL instead of building one
 #   PKTREF_FORK=<fork checkout>    default voodoo-cleanroom/build/v2fork-xport (the branch with
 #                                  glide2x/cvg/glide/pktref); PKTREF_SEQ=<a built fork_pktref_seq>
-#                                  uses that binary instead
+#                                  uses that binary instead (its colour form is checked too)
+#   Q2PKT_COLOUR=unpacked|packed   the colour form (above); default unpacked
 #   Q2_FRAMES=<g2rec frame list>   the frames whose triangles are compared (default
 #                                  300-303,400-403,500-503,600-603,700-703: play. Not the first
 #                                  114: the console's, see above - frames 100-103 drew glyph 10
@@ -60,7 +70,10 @@ IMAGE="${MGLX_WINE_IMAGE:-retro-wine-gl:bookworm}"
 Q2DIR="${Q2DIR:-/mnt/retro-share/Files/Games-Library/Quake2Win9x}"
 FRAMES="${Q2_FRAMES:-300-303,400-403,500-503,600-603,700-703}"
 FORK="${PKTREF_FORK:-$VCR/build/v2fork-xport}"
+COLOUR="${Q2PKT_COLOUR:-unpacked}"
 export PYTHONDONTWRITEBYTECODE=1
+case "$COLOUR" in unpacked) PACKED=0 RGBMASK=00000400 ;; packed) PACKED=1 RGBMASK=10000400 ;;
+    *) echo "Q2PKT_COLOUR='$COLOUR' is not unpacked or packed"; exit 2;; esac
 command -v i686-w64-mingw32-gcc >/dev/null || { echo "NO i686-w64-mingw32-gcc - NOT run"; exit 2; }
 command -v docker >/dev/null || { echo "NO docker - Quake II NOT run under Wine"; exit 2; }
 docker image inspect "$IMAGE" >/dev/null 2>&1 ||
@@ -69,21 +82,31 @@ for f in quake2.exe ref_gl.dll baseq2/gamex86.dll baseq2/pak0.pak baseq2/pak1.pa
     [ -f "$Q2DIR/$f" ] || { echo "NO $Q2DIR/$f - Quake II NOT run"; exit 2; }
 done
 case "$FRAMES" in *[!0-9,-]*|'') echo "Q2_FRAMES='$FRAMES' is not a frame list"; exit 2;; esac
-rm -f "$OUT/verdicts.txt" "$OUT"/tris_B_C.* "$OUT"/stream_C_*.*     # no verdict from an earlier run
+rm -f "$OUT/verdicts.txt" "$OUT"/tris_B_C.* "$OUT"/stream_C_*.* "$OUT"/mix.*  # no verdict from an earlier run
 
-# the oracle: built from the fork checkout (run as a black box; its sources are not read here)
+# the oracle: built from the fork checkout in the colour form asked for (run as a black box;
+# its sources are not read here)
 if [ -n "${PKTREF_SEQ:-}" ]; then
     ORACLE="$PKTREF_SEQ"
     [ -x "$ORACLE" ] || { echo "PKTREF_SEQ=$ORACLE is not an executable - NOT run"; exit 2; }
+    got=$(printf 'state paramIndex=0x01 cull=disable\n' | "$ORACLE" |
+          sed -n 's/^layout .*paramMask=0x\([0-9a-f]*\).*/\1/p' | head -1)
+    [ "$got" = "$RGBMASK" ] || { echo "PKTREF_SEQ=$ORACLE answers paramMask 0x$got for RGB, not" \
+                                      "0x$RGBMASK ($COLOUR) - NOT run"; exit 2; }
+    echo "oracle: $ORACLE (given) colour=$COLOUR" >"$OUT/build.txt"
 else
     [ -f "$FORK/glide2x/cvg/glide/pktref/build.sh" ] ||
         { echo "NO fork checkout with the packet oracle at $FORK (PKTREF_FORK) - step B cannot be" \
                "turned into packet words - NOT run"; exit 2; }
-    (cd "$FORK" && sh glide2x/cvg/glide/pktref/build.sh check "$OUT/pktref") >"$OUT/pktref.txt" 2>&1 ||
-        { cat "$OUT/pktref.txt"; echo "the oracle did NOT build - nothing run"; exit 1; }
+    rc=0
+    sh "$VCR/voodoo2/tools/pktref_build.sh" "$FORK" "$COLOUR" "$OUT/pktref" >"$OUT/pktref.txt" 2>&1 || rc=$?
+    if [ "$rc" -ne 0 ]; then
+        cat "$OUT/pktref.txt"; echo "the oracle did NOT build ($COLOUR) - nothing run"
+        exit "$([ "$rc" = 2 ] && echo 2 || echo 1)"
+    fi
     ORACLE="$OUT/pktref/fork_pktref_seq"
+    echo "$(grep '^oracle ' "$OUT/pktref.txt")" >"$OUT/build.txt"
 fi
-echo "oracle: $ORACLE ($(git -C "$FORK" rev-parse --short HEAD 2>/dev/null || echo 'given'))" >"$OUT/build.txt"
 
 # the tree: only what the timedemo reads (copied again only when the source is newer)
 mkdir -p "$OUT/q2/baseq2"
@@ -118,6 +141,7 @@ fi
 bash "$VCR/voodoo2/tools/g2rec/build.sh" "$OUT/g2rec" >>"$OUT/build.txt" 2>&1 ||
     { cat "$OUT/build.txt"; echo "g2rec did NOT build - nothing run"; exit 1; }
 cp "$OUT/g2rec/fake/glide2x.dll" "$OUT/q2/glide2x.dll"
+echo "g2rec fake: colour $COLOUR (G2REC_XPORT_PACKED=$PACKED)" >>"$OUT/build.txt"
 echo "mglx.dll $(md5sum <"$OUT/q2/mglx.dll" | cut -d' ' -f1) $(stat -c %s "$OUT/q2/mglx.dll") B" |
     tee -a "$OUT/build.txt"
 
@@ -140,7 +164,7 @@ for n in $RUNS; do
     mkdir -p /w/\$n
     rm -f baseq2/qconsole.log baseq2/config.cfg /w/\$n/*.log
     env "\$@" MGLX_STRICT=1 MGLX_LOG="Z:\\\\w\\\\\$n\\\\mglx.log" G2REC_LOG="Z:\\\\w\\\\\$n\\\\g2rec.log" \\
-        G2REC_FRESH=1 G2REC_MAX=2000000000 \\
+        G2REC_FRESH=1 G2REC_MAX=2000000000 G2REC_XPORT_PACKED=$PACKED \\
         timeout 900 wine quake2.exe +set logfile 2 +set vid_ref gl +set gl_driver mglx \\
         +set gl_mode 3 +set vid_fullscreen 0 +set s_initsound 0 +set cd_nocd 1 +exec bench.cfg \\
         >/w/\$n/stdout.txt 2>&1
@@ -236,6 +260,12 @@ if [ "$ok" = 1 ]; then
         grep -qx 'VERDICT SAME' "$OUT/stream_C_${n#run}.txt" ||
             { echo "FAIL: the packet streams of runC and $n differ (stream_C_${n#run}.txt)"; streams=DIFFERS; ok=0; }
     done
+fi
+# the packet mix of runC over the timedemo frames (a report, not a verdict)
+if [ "$first" -gt 0 ]; then
+    python3 "$MGL/tools/pktcost.py" mix "$OUT/runC/g2rec.log" --from-frame "$first" \
+        --json "$OUT/mix.json" >"$OUT/mix.txt" 2>&1 || echo "the packet mix could not be read (mix.txt)"
+    cat "$OUT/mix.txt"
 fi
 printf 'health %s\nstreams %s\ntris %s\n' "$health" "$streams" "$tris" >"$OUT/verdicts.txt"
 if [ "$ok" = 1 ]; then

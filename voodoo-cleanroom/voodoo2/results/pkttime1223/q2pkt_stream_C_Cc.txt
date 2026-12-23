@@ -1,0 +1,6 @@
+pktdiff stream: 1 voodoo-cleanroom/minigl/out/q2pkt-u/runC/g2rec.log
+                2 voodoo-cleanroom/minigl/out/q2pkt-u/runCc/g2rec.log
+from frame 115 of each session (the frames before it are not compared)
+1: 3091591 lines (493662 packets) in 688 frame(s), md5 947f3f596a626d16ff5953aecd8b9462
+2: 3091591 lines (493662 packets) in 688 frame(s), md5 947f3f596a626d16ff5953aecd8b9462
+VERDICT SAME

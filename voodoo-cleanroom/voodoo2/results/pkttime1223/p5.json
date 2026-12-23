@@ -1,0 +1,687 @@
+{
+ "calls_traced": 1536,
+ "rows": [
+  {
+   "agi_per_call": 98.01102941176471,
+   "body": "c",
+   "bus_stall_per_fifo_word": 0.0,
+   "calls": 272,
+   "clocks": 1059016.0,
+   "clocks_bus": 1059016.0,
+   "fifo_stores_seen": 15580.0,
+   "fifo_words": 15816,
+   "fit_per_call": 1301.494022023196,
+   "fit_per_vertex": 454.118085083614,
+   "form": "unpacked",
+   "fp_stall_per_call": 561.4264705882352,
+   "funcs": [
+    [
+     "_mgl_xform",
+     1863.360294117647
+    ],
+    [
+     "_pk_put",
+     961.2941176470588
+    ],
+    [
+     "_pk_vok",
+     401.94485294117646
+    ],
+    [
+     "_mgl_emit_pkt",
+     278.5
+    ],
+    [
+     "_pk_body_c",
+     241.8235294117647
+    ],
+    [
+     "_pk_keep_t",
+     146.5183823529412
+    ]
+   ],
+   "hand_estimate_per_vertex": null,
+   "instructions_per_call": 3481.047794117647,
+   "layout": "X Y R G B A Z Wb S0 T0",
+   "mispredict_clocks_per_call": 239.84926470588235,
+   "packets": 236,
+   "pairs_per_call": 901.8382352941177,
+   "pass": "UA",
+   "per_call": 3893.4411764705883,
+   "per_vertex_all_in": 679.7278562259307,
+   "per_vertex_all_in_bus": 679.7278562259307,
+   "pmask": "0x0000bc00",
+   "refused": 25,
+   "vertices": 1558,
+   "words": 10,
+   "x87_body_fit_per_call": null,
+   "x87_body_fit_per_vertex": null,
+   "x87_calls": 0,
+   "x87_vertices": 0
+  },
+  {
+   "agi_per_call": 26.02803738317757,
+   "body": "x87",
+   "bus_stall_per_fifo_word": 1.9815015015014816,
+   "calls": 107,
+   "clocks": 137436.0,
+   "clocks_bus": 146673.75999999995,
+   "fifo_stores_seen": 4662.0,
+   "fifo_words": 2581,
+   "fit_per_call": 451.140625,
+   "fit_per_vertex": 277.59793526785717,
+   "form": "unpacked",
+   "fp_stall_per_call": 45.66355140186916,
+   "funcs": [
+    [
+     "_mgl_pkt_x87_9",
+     890.7476635514018
+    ],
+    [
+     "_mgl_emit_pkt",
+     322.23364485981307
+    ],
+    [
+     "_pk_prep_for",
+     57.6822429906542
+    ],
+    [
+     "_pk_prep_build",
+     13.785046728971963
+    ]
+   ],
+   "hand_estimate_per_vertex": 204.0,
+   "instructions_per_call": 1342.392523364486,
+   "layout": "X Y A Z Wb S0 T0 S1 T1",
+   "mispredict_clocks_per_call": 41.21495327102804,
+   "packets": 61,
+   "pairs_per_call": 371.5233644859813,
+   "pass": "UA",
+   "per_call": 1284.4485981308412,
+   "per_vertex_all_in": 490.84285714285716,
+   "per_vertex_all_in_bus": 523.834857142857,
+   "pmask": "0x0002b800",
+   "refused": 46,
+   "vertices": 280,
+   "words": 9,
+   "x87_body_fit_per_call": 64.5,
+   "x87_body_fit_per_vertex": 272.86607142857144,
+   "x87_calls": 61,
+   "x87_vertices": 280
+  },
+  {
+   "agi_per_call": 50.0,
+   "body": "c",
+   "bus_stall_per_fifo_word": 0.0,
+   "calls": 5,
+   "clocks": 9288.0,
+   "clocks_bus": 9288.0,
+   "fifo_stores_seen": 100.0,
+   "fifo_words": 105,
+   "fit_per_call": null,
+   "fit_per_vertex": null,
+   "form": "unpacked",
+   "fp_stall_per_call": 184.8,
+   "funcs": [
+    [
+     "_mgl_xform",
+     965.2
+    ],
+    [
+     "_mgl_emit_pkt",
+     315.8
+    ],
+    [
+     "_pk_put",
+     313.2
+    ],
+    [
+     "_pk_vok",
+     167.2
+    ],
+    [
+     "_pk_body_c",
+     96.2
+    ]
+   ],
+   "hand_estimate_per_vertex": null,
+   "instructions_per_call": 1705.0,
+   "layout": "X Y Wb S0 T0",
+   "mispredict_clocks_per_call": 125.2,
+   "packets": 5,
+   "pairs_per_call": 430.4,
+   "pass": "UA",
+   "per_call": 1857.6,
+   "per_vertex_all_in": 464.4,
+   "per_vertex_all_in_bus": 464.4,
+   "pmask": "0x0000a000",
+   "refused": 0,
+   "vertices": 20,
+   "words": 5,
+   "x87_body_fit_per_call": null,
+   "x87_body_fit_per_vertex": null,
+   "x87_calls": 0,
+   "x87_vertices": 0
+  },
+  {
+   "agi_per_call": 98.01102941176471,
+   "body": "c",
+   "bus_stall_per_fifo_word": 0.0,
+   "calls": 272,
+   "clocks": 1056557.0,
+   "clocks_bus": 1056557.0,
+   "fifo_stores_seen": 15580.0,
+   "fifo_words": 15816,
+   "fit_per_call": 1292.849846725283,
+   "fit_per_vertex": 454.0655249414988,
+   "form": "unpacked",
+   "fp_stall_per_call": 561.4264705882352,
+   "funcs": [
+    [
+     "_mgl_xform",
+     1863.8014705882354
+    ],
+    [
+     "_pk_put",
+     961.0036764705883
+    ],
+    [
+     "_pk_vok",
+     402.2389705882353
+    ],
+    [
+     "_mgl_emit_pkt",
+     269.78308823529414
+    ],
+    [
+     "_pk_body_c",
+     241.13970588235293
+    ],
+    [
+     "_pk_keep_t",
+     146.43382352941177
+    ]
+   ],
+   "hand_estimate_per_vertex": null,
+   "instructions_per_call": 3471.3823529411766,
+   "layout": "X Y R G B A Z Wb S0 T0",
+   "mispredict_clocks_per_call": 238.5183823529412,
+   "packets": 236,
+   "pairs_per_call": 898.9301470588235,
+   "pass": "UC",
+   "per_call": 3884.4007352941176,
+   "per_vertex_all_in": 678.1495507060333,
+   "per_vertex_all_in_bus": 678.1495507060333,
+   "pmask": "0x0000bc00",
+   "refused": 25,
+   "vertices": 1558,
+   "words": 10,
+   "x87_body_fit_per_call": null,
+   "x87_body_fit_per_vertex": null,
+   "x87_calls": 0,
+   "x87_vertices": 0
+  },
+  {
+   "agi_per_call": 54.33644859813084,
+   "body": "c",
+   "bus_stall_per_fifo_word": 0.0,
+   "calls": 107,
+   "clocks": 218877.0,
+   "clocks_bus": 218877.0,
+   "fifo_stores_seen": 2520.0,
+   "fifo_words": 2581,
+   "fit_per_call": 491.859375,
+   "fit_per_vertex": 465.8842075892857,
+   "form": "unpacked",
+   "fp_stall_per_call": 308.57943925233644,
+   "funcs": [
+    [
+     "_mgl_xform",
+     1099.9065420560748
+    ],
+    [
+     "_pk_put",
+     326.3738317757009
+    ],
+    [
+     "_mgl_emit_pkt",
+     313.06542056074767
+    ],
+    [
+     "_pk_vok",
+     139.80373831775702
+    ],
+    [
+     "_pk_body_c",
+     97.46728971962617
+    ],
+    [
+     "_pk_keep_t",
+     68.96261682242991
+    ]
+   ],
+   "hand_estimate_per_vertex": null,
+   "instructions_per_call": 1829.5327102803737,
+   "layout": "X Y A Z Wb S0 T0 S1 T1",
+   "mispredict_clocks_per_call": 73.16822429906541,
+   "packets": 61,
+   "pairs_per_call": 459.57943925233644,
+   "pass": "UC",
+   "per_call": 2045.5794392523364,
+   "per_vertex_all_in": 781.7035714285714,
+   "per_vertex_all_in_bus": 781.7035714285714,
+   "pmask": "0x0002b800",
+   "refused": 46,
+   "vertices": 280,
+   "words": 9,
+   "x87_body_fit_per_call": null,
+   "x87_body_fit_per_vertex": null,
+   "x87_calls": 0,
+   "x87_vertices": 0
+  },
+  {
+   "agi_per_call": 50.0,
+   "body": "c",
+   "bus_stall_per_fifo_word": 0.0,
+   "calls": 5,
+   "clocks": 9157.0,
+   "clocks_bus": 9157.0,
+   "fifo_stores_seen": 100.0,
+   "fifo_words": 105,
+   "fit_per_call": null,
+   "fit_per_vertex": null,
+   "form": "unpacked",
+   "fp_stall_per_call": 185.0,
+   "funcs": [
+    [
+     "_mgl_xform",
+     961.0
+    ],
+    [
+     "_pk_put",
+     313.2
+    ],
+    [
+     "_mgl_emit_pkt",
+     304.0
+    ],
+    [
+     "_pk_vok",
+     167.6
+    ],
+    [
+     "_pk_body_c",
+     85.6
+    ]
+   ],
+   "hand_estimate_per_vertex": null,
+   "instructions_per_call": 1700.0,
+   "layout": "X Y Wb S0 T0",
+   "mispredict_clocks_per_call": 103.4,
+   "packets": 5,
+   "pairs_per_call": 429.0,
+   "pass": "UC",
+   "per_call": 1831.4,
+   "per_vertex_all_in": 457.85,
+   "per_vertex_all_in_bus": 457.85,
+   "pmask": "0x0000a000",
+   "refused": 0,
+   "vertices": 20,
+   "words": 5,
+   "x87_body_fit_per_call": null,
+   "x87_body_fit_per_vertex": null,
+   "x87_calls": 0,
+   "x87_vertices": 0
+  },
+  {
+   "agi_per_call": 51.61764705882353,
+   "body": "x87",
+   "bus_stall_per_fifo_word": 0.979201205727199,
+   "calls": 272,
+   "clocks": 805997.0,
+   "clocks_bus": 824188.5999999996,
+   "fifo_stores_seen": 18578.0,
+   "fifo_words": 11142,
+   "fit_per_call": 352.69235695360976,
+   "fit_per_vertex": 452.32990233148803,
+   "form": "packed",
+   "fp_stall_per_call": 315.37867647058823,
+   "funcs": [
+    [
+     "_mgl_pkt_x87_7",
+     1295.1544117647059
+    ],
+    [
+     "_mgl_xform",
+     651.7169117647059
+    ],
+    [
+     "_pk_put",
+     463.50735294117646
+    ],
+    [
+     "_mgl_emit_pkt",
+     276.6470588235294
+    ],
+    [
+     "_pk_vok",
+     118.59558823529412
+    ],
+    [
+     "_pk_body_c",
+     100.80514705882354
+    ]
+   ],
+   "hand_estimate_per_vertex": 181.0,
+   "instructions_per_call": 2859.2536764705883,
+   "layout": "X Y ARGB Z Wb S0 T0",
+   "mispredict_clocks_per_call": 85.25,
+   "packets": 236,
+   "pairs_per_call": 729.5294117647059,
+   "pass": "PA",
+   "per_call": 2963.2242647058824,
+   "per_vertex_all_in": 517.3279845956355,
+   "per_vertex_all_in_bus": 529.0042362002565,
+   "pmask": "0x1000bc00",
+   "refused": 25,
+   "vertices": 1558,
+   "words": 7,
+   "x87_body_fit_per_call": 865.6835434618738,
+   "x87_body_fit_per_vertex": 184.67105029782581,
+   "x87_calls": 234,
+   "x87_vertices": 772
+  },
+  {
+   "agi_per_call": 26.02803738317757,
+   "body": "x87",
+   "bus_stall_per_fifo_word": 1.9821450021449822,
+   "calls": 107,
+   "clocks": 137154.0,
+   "clocks_bus": 146394.75999999995,
+   "fifo_stores_seen": 4662.0,
+   "fifo_words": 2581,
+   "fit_per_call": 448.9843750000002,
+   "fit_per_vertex": 277.63197544642856,
+   "form": "packed",
+   "fp_stall_per_call": 45.66355140186916,
+   "funcs": [
+    [
+     "_mgl_pkt_x87_9",
+     889.6355140186915
+    ],
+    [
+     "_mgl_emit_pkt",
+     320.97196261682245
+    ],
+    [
+     "_pk_prep_for",
+     57.373831775700936
+    ],
+    [
+     "_pk_prep_build",
+     13.83177570093458
+    ]
+   ],
+   "hand_estimate_per_vertex": 204.0,
+   "instructions_per_call": 1342.392523364486,
+   "layout": "X Y A Z Wb S0 T0 S1 T1",
+   "mispredict_clocks_per_call": 38.57943925233645,
+   "packets": 61,
+   "pairs_per_call": 371.5233644859813,
+   "pass": "PA",
+   "per_call": 1281.8130841121495,
+   "per_vertex_all_in": 489.8357142857143,
+   "per_vertex_all_in_bus": 522.8384285714284,
+   "pmask": "0x0002b800",
+   "refused": 46,
+   "vertices": 280,
+   "words": 9,
+   "x87_body_fit_per_call": 62.17187500000023,
+   "x87_body_fit_per_vertex": 273.06612723214283,
+   "x87_calls": 61,
+   "x87_vertices": 280
+  },
+  {
+   "agi_per_call": 50.0,
+   "body": "c",
+   "bus_stall_per_fifo_word": 0.0,
+   "calls": 5,
+   "clocks": 9215.0,
+   "clocks_bus": 9215.0,
+   "fifo_stores_seen": 100.0,
+   "fifo_words": 105,
+   "fit_per_call": null,
+   "fit_per_vertex": null,
+   "form": "packed",
+   "fp_stall_per_call": 185.0,
+   "funcs": [
+    [
+     "_mgl_xform",
+     961.0
+    ],
+    [
+     "_pk_put",
+     316.8
+    ],
+    [
+     "_mgl_emit_pkt",
+     314.4
+    ],
+    [
+     "_pk_vok",
+     166.0
+    ],
+    [
+     "_pk_body_c",
+     84.8
+    ]
+   ],
+   "hand_estimate_per_vertex": null,
+   "instructions_per_call": 1705.0,
+   "layout": "X Y Wb S0 T0",
+   "mispredict_clocks_per_call": 110.0,
+   "packets": 5,
+   "pairs_per_call": 430.0,
+   "pass": "PA",
+   "per_call": 1843.0,
+   "per_vertex_all_in": 460.75,
+   "per_vertex_all_in_bus": 460.75,
+   "pmask": "0x0000a000",
+   "refused": 0,
+   "vertices": 20,
+   "words": 5,
+   "x87_body_fit_per_call": null,
+   "x87_body_fit_per_vertex": null,
+   "x87_calls": 0,
+   "x87_vertices": 0
+  },
+  {
+   "agi_per_call": 80.82720588235294,
+   "body": "c",
+   "bus_stall_per_fifo_word": 0.0,
+   "calls": 272,
+   "clocks": 1046355.0,
+   "clocks_bus": 1046355.0,
+   "fifo_stores_seen": 10906.0,
+   "fifo_words": 11142,
+   "fit_per_call": 1301.389822250892,
+   "fit_per_vertex": 446.1634877432796,
+   "form": "packed",
+   "fp_stall_per_call": 631.2794117647059,
+   "funcs": [
+    [
+     "_mgl_xform",
+     1863.8014705882354
+    ],
+    [
+     "_pk_put",
+     923.5257352941177
+    ],
+    [
+     "_pk_vok",
+     402.2389705882353
+    ],
+    [
+     "_mgl_emit_pkt",
+     269.78308823529414
+    ],
+    [
+     "_pk_body_c",
+     241.11029411764707
+    ],
+    [
+     "_pk_keep_t",
+     146.43382352941177
+    ]
+   ],
+   "hand_estimate_per_vertex": null,
+   "instructions_per_call": 3452.294117647059,
+   "layout": "X Y ARGB Z Wb S0 T0",
+   "mispredict_clocks_per_call": 126.52573529411765,
+   "packets": 236,
+   "pairs_per_call": 862.2169117647059,
+   "pass": "PC",
+   "per_call": 3846.893382352941,
+   "per_vertex_all_in": 671.6014120667522,
+   "per_vertex_all_in_bus": 671.6014120667522,
+   "pmask": "0x1000bc00",
+   "refused": 25,
+   "vertices": 1558,
+   "words": 7,
+   "x87_body_fit_per_call": null,
+   "x87_body_fit_per_vertex": null,
+   "x87_calls": 0,
+   "x87_vertices": 0
+  },
+  {
+   "agi_per_call": 54.33644859813084,
+   "body": "c",
+   "bus_stall_per_fifo_word": 0.0,
+   "calls": 107,
+   "clocks": 218934.0,
+   "clocks_bus": 218934.0,
+   "fifo_stores_seen": 2520.0,
+   "fifo_words": 2581,
+   "fit_per_call": 492.4375,
+   "fit_per_vertex": 465.91183035714283,
+   "form": "packed",
+   "fp_stall_per_call": 308.57943925233644,
+   "funcs": [
+    [
+     "_mgl_xform",
+     1099.766355140187
+    ],
+    [
+     "_pk_put",
+     326.8785046728972
+    ],
+    [
+     "_mgl_emit_pkt",
+     313.1214953271028
+    ],
+    [
+     "_pk_vok",
+     139.7663551401869
+    ],
+    [
+     "_pk_body_c",
+     97.61682242990655
+    ],
+    [
+     "_pk_keep_t",
+     68.96261682242991
+    ]
+   ],
+   "hand_estimate_per_vertex": null,
+   "instructions_per_call": 1829.5327102803737,
+   "layout": "X Y A Z Wb S0 T0 S1 T1",
+   "mispredict_clocks_per_call": 73.70093457943925,
+   "packets": 61,
+   "pairs_per_call": 459.57943925233644,
+   "pass": "PC",
+   "per_call": 2046.1121495327102,
+   "per_vertex_all_in": 781.9071428571428,
+   "per_vertex_all_in_bus": 781.9071428571428,
+   "pmask": "0x0002b800",
+   "refused": 46,
+   "vertices": 280,
+   "words": 9,
+   "x87_body_fit_per_call": null,
+   "x87_body_fit_per_vertex": null,
+   "x87_calls": 0,
+   "x87_vertices": 0
+  },
+  {
+   "agi_per_call": 50.0,
+   "body": "c",
+   "bus_stall_per_fifo_word": 0.0,
+   "calls": 5,
+   "clocks": 9157.0,
+   "clocks_bus": 9157.0,
+   "fifo_stores_seen": 100.0,
+   "fifo_words": 105,
+   "fit_per_call": null,
+   "fit_per_vertex": null,
+   "form": "packed",
+   "fp_stall_per_call": 185.0,
+   "funcs": [
+    [
+     "_mgl_xform",
+     961.0
+    ],
+    [
+     "_pk_put",
+     313.2
+    ],
+    [
+     "_mgl_emit_pkt",
+     304.0
+    ],
+    [
+     "_pk_vok",
+     167.6
+    ],
+    [
+     "_pk_body_c",
+     85.6
+    ]
+   ],
+   "hand_estimate_per_vertex": null,
+   "instructions_per_call": 1700.0,
+   "layout": "X Y Wb S0 T0",
+   "mispredict_clocks_per_call": 103.4,
+   "packets": 5,
+   "pairs_per_call": 429.0,
+   "pass": "PC",
+   "per_call": 1831.4,
+   "per_vertex_all_in": 457.85,
+   "per_vertex_all_in_bus": 457.85,
+   "pmask": "0x0000a000",
+   "refused": 0,
+   "vertices": 20,
+   "words": 5,
+   "x87_body_fit_per_call": null,
+   "x87_body_fit_per_vertex": null,
+   "x87_calls": 0,
+   "x87_vertices": 0
+  }
+ ],
+ "twins": [
+  {
+   "calls": 272,
+   "eligible_calls": 259,
+   "eligible_share": 0.49550706033376124,
+   "eligible_vertices": 772,
+   "extra_per_vertex": 10.919999999999998,
+   "gain_per_vertex": 141.38071887034687,
+   "pa_eligible": 452086.59999999957,
+   "pmask": "0x0000bc00",
+   "twin": "0x1000bc00",
+   "ua_eligible": 680788.0,
+   "vertices": 1558
+  }
+ ],
+ "unindexed": 0,
+ "unknown_eips": 0,
+ "unknown_eips_bus": 0
+}

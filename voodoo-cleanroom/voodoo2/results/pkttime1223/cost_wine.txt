@@ -1,0 +1,19 @@
+emitter clocks a frame on the P54C (tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's rates; 166 MHz; reference frame 5496689 clocks = 30.2 fps, MiniGL 1.48 over cff8df2d on .243)
+  as_built            443899 clocks   2.67 ms    8.1% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x  125.7 =    365371  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+      0x0002b800  9 words   824.7 v/fr x   91.9 =     75794  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+      0x0000a000  5 words    44.0 v/fr x   62.2 =      2734  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+  c_all               427342 clocks   2.57 ms    7.8% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x  111.5 =    324010  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+      0x0002b800  9 words   824.7 v/fr x  122.3 =    100816  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+      0x0000a000  5 words    44.0 v/fr x   57.2 =      2515  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+  x87_all             346889 clocks   2.09 ms    6.3% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x   92.3 =    268361  [as built - 33.4: the packed twin's x87 saving (tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's), est]
+      0x0002b800  9 words   824.7 v/fr x   91.9 =     75794  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+      0x0000a000  5 words    44.0 v/fr x   62.2 =      2734  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+  packed_as_built     269346 clocks   1.62 ms    4.9% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x   73.4 =    213418  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+      0x0002b800  9 words   824.7 v/fr x   65.4 =     53943  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+      0x0000a000  5 words    44.0 v/fr x   45.1 =      1985  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+x87 bodies for every unpacked layout would save 97010 clocks a frame (1.8% of the reference frame) against as built (the asm takes 49.6% of those vertices)
+decision rule (>= 3% of the reference frame): does not pay

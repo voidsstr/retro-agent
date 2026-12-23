@@ -978,7 +978,8 @@ TEST(t_attach)
     attach();
     CHECK(g_ctx.em.tp == 0, "the export returned NULL");
     CHECK(has_line("pkt: step B - _fxV2XGetTransport@4(1) returned NULL (no open window, "
-                   "SSTV2_CMDFIFO_NOHOLES set, or FX_V2_CMD_TRANSPORT=0)"), "NULL");
+                   "SSTV2_CMDFIFO_NOHOLES or SSTV2_CMDFIFO_DIRECT set, or "
+                   "FX_V2_CMD_TRANSPORT=0)"), "NULL");
     g_get_null = 0;
     g_tp.abi = 2;
     attach();

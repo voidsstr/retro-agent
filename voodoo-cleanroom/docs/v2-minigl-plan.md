@@ -390,6 +390,33 @@ So the next step is a measurement, not more asm: an RDTSC timing build of these 
 332ee07b. Until then the planning figure above is the base case's, and the gate may fail (§1.3,
 G-C: stop, record, ask).
 
+**Under unpacked colour (TASK B, 2026-12-23)** *(the mix measured under Wine; clocks from a
+P5 model over a trace of the real code - nothing here has been timed on `.243`)*. Since fork
+`3184842`/`e2706dd` our Glide 2 sends the colour unpacked, as 3dfx's 3.02.02 does. The 7-word
+layout above (X Y ARGB Z Wb S0 T0) is then X Y R G B A Z Wb S0 T0, 10 words, and no x87 loop
+takes it.
+- demo1's step C vertices (Wine, `q2pkt.sh`, 688 frames): 77.0 % 10-word (the C body), 21.8 %
+  9-word (x87), 1.2 % 5-word (C). A frame: 717.5 packets, 3,776 vertices, 37,433 FIFO words.
+- The timing build asked for above exists: `minigl/tools/pkttime` runs the DLL's own step C
+  objects over recorded demo1 batches into memory, with RDTSC. Under Wine its checks pass. Its
+  instruction trace, replayed by `minigl/tools/p5model.py` on a P5 (Intel tables, pairing, AGI,
+  BTB, all L1 hits, the FIFO at 7.56 clocks a word), gives `mgl_emit_pkt` and everything it
+  calls, per frame:
+
+  | case | clocks a frame |
+  |---|---|
+  | as built | about 2.43M |
+  | the C body everywhere | about 2.64M |
+  | an x87 loop for the 10-word layout too | about 2.02M |
+  | the packed form as built (for scale) | about 1.99M |
+
+- That model reads the 9-word loop at 273 clocks a vertex, against the 204 above, and the
+  7-word one at 185 (181 above). A 10-word loop would save about 0.41M clocks a frame by it:
+  7.5 % of `.243`'s 30.2 fps frame, over the 3 % bar `pktcost.py` sets.
+- **Not written:** F7, measure on the P54C first. `minigl/tools/pkttime/run243.py` (plan c,
+  prepared, NOT RUN) times the bodies on `.243`; `pktcost.py cost` with those rates decides.
+  Evidence: `voodoo-cleanroom/voodoo2/results/pkttime1223/`.
+
 **If the bus is exposed** *(estimate)*. The "5" in the clocks-per-vertex table assumes the FIFO
 stores cost step C almost nothing. Nothing measured says so.
 - 3dfx's 121 clocks of Glide setup per vertex are the asm setup's 14.4 % of the `p_q2` frame,
@@ -1629,9 +1656,10 @@ typedef struct FxV2XTransport {
 FX_ENTRY const FxV2XTransport * FX_CALL fxV2XGetTransport(FxU32 abiWanted);
 ```
 
-- It returns NULL when `abiWanted` is not 1, before `grSstWinOpen`, when
-  `SSTV2_CMDFIFO_NOHOLES` is set (the header-last order needs hole counting), or when
-  `FX_V2_CMD_TRANSPORT=0`.
+- It returns NULL when `abiWanted` is not 1, before `grSstWinOpen`, when the init code
+  left the CMDFIFO without hole counting in memory - `SSTV2_CMDFIFO_NOHOLES` or
+  `SSTV2_CMDFIFO_DIRECT` set (the header-last order needs hole counting; fork `9d82302`
+  refuses unless the CMDFIFO mode is 0x300) - or when `FX_V2_CMD_TRANSPORT=0`.
 - The pointers are invalid after `grSstWinClose`. mglx fetches them again after every
   `grSstWinOpen`.
 - Never call Glide with a packet open. Never emit while an LFB lock is held.
@@ -1659,7 +1687,7 @@ FX_ENTRY const FxV2XTransport * FX_CALL fxV2XGetTransport(FxU32 abiWanted);
 | **WP5** immediate mode, transform, clip, API emitters (steps A, B) | §4.7, §4.8; the `mgl_flush`, `mgl_clip` and `MglXf` contracts of §9.1; the near plane always and the far plane behind `MGLX_FARCLIP`; `MGLX_CULL` as §4.7 defines it; no float-to-int C casts in hot code (§3.3) | WP0 | vtx.c, xform.c, clip.c, emit_api.c | `test_minigl_xform.c`, `_clip.c` (R_PolyBlend's quad; a quad across the far plane; ooz never outside 0..65535), `_flush.c`, `_color.c` (k round trip, provoking vertex); exact floats in L0b at PC24; the L1 stream checks | 750 | WP0 |
 | **WP6** textures | §4.9; sub-image updates sent where the game issues them, never deferred past a later draw | WP0 | tex.c, texconv.c, texmem.c; glColorTableEXT, gl3DfxSetPaletteEXT | `test_minigl_texconv.c`, `_texmem.c`; the mglsmoke order check; the VM eviction run | 730 | WP0; Q19 answered before integration |
 | **WP7** frame-buffer operations | glClear by the sequence of §4.6 (the depth buffer mode, `grColorMask(colour, FXFALSE)`, `grDepthMask` last, the clip window = the scissor box or the whole window, `grBufferClear`, then the cached state back through state.c), glClearColor, glDrawBuffer, glFinish, glReadPixels, the swap interval | §4.5, §4.6, §4.11 | lfb.c and the clear/draw-buffer entries | `test_minigl_clear.c`; the mglsmoke clear rule; probe readback | 180 | WP0; WP4's state cache |
-| **WP8** transport and packet emitters (step C) | fork (GPL): `fxV2XGetTransport` (ABI 1), stateSerial increments in `_grUpdateParamIndex` and `_grUpdateTriPacketHdr`, the `FX_V2_CMD_TRANSPORT=0` switch, a fork test like `tests/python/test_voodoo2_cmd_transport.py`. mglx (MIT): emit_pkt.c (C emitter for every layout; the `MGLX_VALIDATE` validator), emit_x87.S (7- and 9-word loops). emit_x87.S is written from the spec and the ABI without opening `xdraw2.*` (§2.5). Stores are spread between FP instructions, FSTPs before each `fdiv` (§3.3) **Status 2026-12-22:** built and integrated on the host and under Wine (tests `test_minigl_packet.c`, `test_minigl_x87_emit.py`, `test_g2rec_xport.*`, `test_pktdiff.py`, the Wine opt-ins of `test_minigl_wine.py`); the VM step and `.243` not yet (status at the top) | §3, §9.1 (the transport ABI and the `mgl_emit_pkt` contract), the spec's packet 3 (§11.3) | the export, the emitters | `test_minigl_packet.c`, `test_minigl_x87.py`; VM `fifoscan`; `.243` only after the VM is clean, and the first `.243` run attended (§6.5) | 650 (50 GPL + 600 MIT) | WP0; integrates after WP5; WP13 first |
+| **WP8** transport and packet emitters (step C) | fork (GPL): `fxV2XGetTransport` (ABI 1), stateSerial increments in `_grUpdateParamIndex` and `_grUpdateTriPacketHdr`, the `FX_V2_CMD_TRANSPORT=0` switch, a fork test like `tests/python/test_voodoo2_cmd_transport.py`. mglx (MIT): emit_pkt.c (C emitter for every layout; the `MGLX_VALIDATE` validator), emit_x87.S (7- and 9-word loops). emit_x87.S is written from the spec and the ABI without opening `xdraw2.*` (§2.5). Stores are spread between FP instructions, FSTPs before each `fdiv` (§3.3) **Status 2026-12-22:** built and integrated on the host and under Wine (tests `test_minigl_packet.c`, `test_minigl_x87_emit.py`, `test_g2rec_xport.*`, `test_pktdiff.py`, the Wine opt-ins of `test_minigl_wine.py`); the VM step and `.243` not yet (status at the top). **2026-12-23 (TASK B):** the NULL transport's log line names all three causes; under the unpacked colour the fork now sends, 77 % of demo1's vertices take the C body, and an x87 loop for their 10-word layout waits for `pkttime` on `.243` (§3.3, "Under unpacked colour") | §3, §9.1 (the transport ABI and the `mgl_emit_pkt` contract), the spec's packet 3 (§11.3) | the export, the emitters | `test_minigl_packet.c`, `test_minigl_x87.py`; VM `fifoscan`; `.243` only after the VM is clean, and the first `.243` run attended (§6.5) | 650 (50 GPL + 600 MIT) | WP0; integrates after WP5; WP13 first |
 | **WP9** Wine harness | `mgl/wine/`: mglsmoke.c, q2wine.sh, run.sh; `tests/python/test_minigl_wine.py` | the g2on3_wine pattern; WP1's fake mode | the harness | itself; SKIPs loudly without docker | 500 | WP1 (fake mode); WP0 for a DLL to run |
 | **WP10** runner, plans, gate | `v2run.py` support for mglx (log, proof, STUB check, a `config.cfg` backup and restore around a `--gl-dll` run, and a DOWNLOAD of `baseq2\config.cfg` into the batch folder before the first run) with cases in `tests/python/test_v2run_gl_dll.py` and `test_v2run_proves_its_driver.py`; plans `mglx_m1load.json`, `mglx_shot.json` (with the 800x600 window), `mglx_gate.json`, each arm with the §6.5 cvar pins; `v2/gate.py` with tests; the shot windows' content coverage (§6.6) | §6.5, §6.6 | the runner changes, plans, gate | the named tests; a test that both arms of every plan carry the same pins | 280 | – |
 | **WP11** observation | runs g2rec, the probe, the GL shim and `gl_log` against 332ee07b (and later the other builds) under Wine (call streams only), in the VM and on `.243` | WP1, WP2, DN1 | `voodoo-cleanroom/docs/v2-minigl-observed.md`: Q1-Q24, each with the run that answered it, in the row format of §8.2 | – (it produces data) | doc | WP1, WP2, DN1 |

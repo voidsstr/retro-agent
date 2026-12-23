@@ -7,8 +7,11 @@ reads both logs back: the clear rule, the lightmap update order, every vertex Gl
 state each draw ran under, and that no STUB or UNSUPPORTED line appears but the four it causes
 on purpose. Its modes pkt, pktc and pktv draw step C's shapes (packets split at 15, an odd
 strip restart, a fan, independent triangles, a clipped triangle in the middle of a batch, an LFB
-lock between draws) over the fake's transport with each emitter and the validator, and their
-packet streams must be identical. run.sh builds all three and runs mglsmoke's six modes in
+lock between draws) over the fake's transport, its colour PACKED (G2REC_XPORT_PACKED=1, where
+the scene is an x87 body's 7-word layout), with each emitter and the validator, and their
+packet streams must be identical; pktu draws them over the fake's default UNPACKED colour (the
+shipping fork's form: 10 words, the C body). run.sh builds all three and runs mglsmoke's seven
+modes in
 docker image retro-wine-gl:bookworm; q2wine.sh plays Quake II's demo1 as a timedemo over mglx
 the same way, twice; q2pkt.sh plays it four times - step B, step C, step C with the C emitter,
 step C validated - and compares step B's triangles with step C's (voodoo2/tools/pktdiff.py).
@@ -415,7 +418,7 @@ def test_mglsmoke_under_wine(tmp_path):
     run = (out / "run.txt").read_text()
     rcs = dict(re.findall(r"^(\w+) rc=(\d+)$", run, re.M))
     assert rcs == {"main": "0", "strict": "3", "strictcheck": "0", "pkt": "0", "pktc": "0",
-                   "pktv": "0"}, run[-3000:]
+                   "pktv": "0", "pktu": "0"}, run[-3000:]
     main = (out / "smoke_main.txt").read_text().splitlines()
     assert main[-1].startswith("RESULT pass=") and main[-1].endswith(" fail=0")
     fails = [ln for ln in main if ln.startswith("FAIL")]
@@ -444,15 +447,22 @@ def test_mglsmoke_under_wine(tmp_path):
     assert first == ["!!! STUB glIsEnabled", "!!! MGLX_STRICT=1: ending the process with exit code 3"]
     sc = (out / "smoke_strictcheck.txt").read_text().splitlines()
     assert sc[-1] == "RESULT pass=4 fail=0", sc
-    # step C: each mode passes the same checks, and the three packet streams are one
-    for m in ("pkt", "pktc", "pktv"):
+    # step C: each mode passes the same checks, and the three packed packet streams are one
+    for m in ("pkt", "pktc", "pktv", "pktu"):
         lines = (out / ("smoke_%s.txt" % m)).read_text().splitlines()
         assert lines[-1] == "RESULT pass=15 fail=0", (m, lines[-20:])
         oks = [ln[3:] for ln in lines if ln.startswith("ok ")]
         for name in PKT_CHECKS:
+            if m == "pktu" and name == ": every packet in X Y C Z Wb S0 T0":
+                name = ": every packet in X Y R G B A Z Wb S0 T0 (unpacked colour"
             assert any(o.startswith(m + name) for o in oks), m + name
         g2 = (out / ("g2rec_%s.log" % m)).read_text()
         assert "\n!!!" not in g2 and re.search(r"^@xport end at=grGlideShutdown .* alarms=0\r?$", g2, re.M)
+        assert re.search(r"^@xport get abi=1 -> p:.*, colour %s \(" % ("unpacked" if m == "pktu" else "packed"),
+                         g2, re.M), m
+        pkts = re.findall(r"^@pkt3 hdr=0x[0-9a-f]+ cmd=\w+ k=\d+ words=(\d+) pmask=0x([0-9a-f]+) pc=(\d)", g2, re.M)
+        assert pkts and set(pkts) == ({("10", "0000bc00", "0")} if m == "pktu" else {("7", "1000bc00", "1")}), \
+            (m, sorted(set(pkts)))
     st = (out / "pkt_streams.txt").read_text()
     assert st.startswith("packet streams: pkt (x87 bodies) = pktc (MGLX_EMIT=c) = pktv "
                          "(MGLX_VALIDATE=1, V2TC): "), st
