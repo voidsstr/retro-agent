@@ -1,0 +1,25 @@
+{
+ "measured": true,
+ "source": "ringcost ringcost.jsonl (md5 5fd6fd15) on AMD Athlon(tm) XP 2400+ at 2004.55 MHz: temp warm, pfw block, copy mov slice 896",
+ "miss_cpb": {
+  "plain": 2.3813,
+  "aliased": 0.0206
+ },
+ "copy_mbps": 3746.4,
+ "variant": {
+  "temp": "warm",
+  "pfw": "block",
+  "insn": "mov",
+  "slice": 896
+ },
+ "rule_3_5": {
+  "plain_ms_per_700kb": 0.8315,
+  "aliased_ms_per_700kb": 0.0072,
+  "threshold_ms": 0.3,
+  "aliased_into_p1": true
+ },
+ "tsc_hz": 2004545294,
+ "notes": [],
+ "site_cycles": 34.9,
+ "site_cycles_source": "ringcost's stand-in (RDTSC + sec. 5.2's arithmetic), not P1's code"
+}

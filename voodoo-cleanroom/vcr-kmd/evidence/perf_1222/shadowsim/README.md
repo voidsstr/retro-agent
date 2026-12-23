@@ -13,6 +13,30 @@ V5 6000, and by how much?**
 | `gentrace.py` | synthetic traces in **exactly the a23e3d1 format**, with known answers (below) |
 | `mutate.py` | breaks each rule in turn and records which test catches it (the table below) |
 
+## Result: GO for P1, with the aliased mirror (2026-12-23)
+
+Run on the real traces (`../glide094l_fifostat/traces/`, archived with md5s) with the costs the ring-cost step
+measured on `.124` (`../ringcost/costs.json`: **MEASURED**). The reports are in `results/`.
+
+| title | self-check | P3 sparse, plain mirror | P3 sparse, aliased mirror |
+|---|---|---|---|
+| **RtCW 16-bit** (the decision) | PASS (11 %) | +4.2 % | **+13.8 %** |
+| Quake III 16-bit (ICD share 16.3 %, a candidate) | PASS | -2.6 % | +2.4 % |
+| Serious Sam TSE | PASS | -2.1 % | +1.9 % |
+| UT 436 GlideDrv | **FAIL** | -1.3 % | +1.7 % (UNVERIFIED) |
+| DOOM 3 | NOTHING TO CHECK | -0.1 % | 0 (its traced frames are not its timedemo) |
+
+- **The go/no-go (design section 7.4): GO.** No marks were recorded, and the sparse placement predicts +4.2 %
+  (plain) and +13.8 % (aliased) for RtCW, both at or over +3 %. P2 alone (copy-out at Glide's own room checks)
+  predicts +3.3 % plain and +8.0 % aliased.
+- **The mirror is the aliased one.** The ring-cost step's rule (a plain mirror over 0.3 ms a frame) already
+  says so, and the plain mirror's misses (0.914 ms a frame) make Quake III and Serious Sam slower.
+- **Robust to the cost variants:** RtCW with the `movq` copy, a cold or polluted cache, and either
+  `PREFETCHW` placement gives +3.7 to +5.1 % plain and **+13.2 to +14.3 %** aliased (`results/rt_*.txt`).
+- **What the prediction rests on:** fifosim's model of today's stall (11 % error on RtCW), the ICD's share of
+  RtCW's frame (21.6 %, from the exe), and everything the reports list under "not modelled". A P2/P3 build
+  that keeps the trace compares measured frames against these predictions cell by cell.
+
 ## What §7.4 added to fifosim
 
 Tags: `[V]` is pinned by a test against a known answer; `[I]` is the design's inference, with a

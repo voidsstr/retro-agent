@@ -1,0 +1,27 @@
+trace voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/traces/fifostat_tse_fs.bin
+  build "retro3dfx-094l-fifostat h5 glide3x c-trisetup v2"
+  exe SeriousSam.exe  TSC 2004.5 MHz
+  frames 2100 (lost 0)  window 2000+100 (done)  records 831227 (dropped 0)
+  usable window frames 100; refused 0
+TODAY (R 230 MB/s, L 940 B): frame 26.221 ms, 8274 sessions, 848.9 KiB; I(B) = 108.8 + 1.047*B (65589 clean sessions)
+  self-check: measured stall 0.999 ms/frame, model 1.180, total error 18.2 %, per-frame error 24.9 % -> PASS
+SHADOW costs (MEASURED: ringcost ringcost.jsonl (md5 5fd6fd15) on AMD Athlon(tm) XP 2400+ at 2004.55 MHz: temp warm, pfw none, copy mov slice 896): misses 2.639 cycles/B plain, 0.019 aliased; copy 3746 MB/s; site check 35 cycles; per packet 0 cycles
+  policy: cap 16384 B, policy lead 896 B, slice 896 B, lines 64 B; lock write-through on, unlock drain on, MakeRoom drain on, read waits on; largest packet 544 B
+  ICD share 22.3 % of the frame (Serious Sam TSE: the ICD's 4.5 of 20.2 ms (sec. 7.2) - the same exe name as TFE, for which the design has no number); gaps >= 1 us, the frame's first stretch excluded
+  marks (record type 14): no marks in this trace - the marks placement is not predicted
+PLAIN mirror (MEASURED costs)
+  P2             frame 26.759 ms (+2.1 % time, -2.0 % rate): stall removed 0.999, drain stall 0.011, read waits 0.005, MakeRoom 0.000, copy 0.232, misses 1.145, sites 0.144 ms; KiB/frame trickled 843.8, icd 0.0, forced 3.1, drained 1.2, through 0.0
+  P3 sparse      frame 26.795 ms (+2.2 % time, -2.1 % rate): stall removed 0.999, drain stall 0.000, read waits 0.004, MakeRoom 0.000, copy 0.232, misses 1.145, sites 0.192 ms; KiB/frame trickled 682.2, icd 165.3, forced 0.0, drained 1.0, through 0.0; 2736 sites/frame in 912 gaps, ICD covers 29 % of each
+  P3 spread:2    frame 26.806 ms (+2.2 % time, -2.2 % rate): stall removed 0.999, drain stall 0.000, read waits 0.004, MakeRoom 0.000, copy 0.232, misses 1.145, sites 0.203 ms; KiB/frame trickled 678.2, icd 169.2, forced 0.0, drained 1.0, through 0.0; 3400 sites/frame in 912 gaps, ICD covers 29 % of each
+  P3 spread:4    frame 26.782 ms (+2.1 % time, -2.1 % rate): stall removed 0.999, drain stall 0.000, read waits 0.004, MakeRoom 0.000, copy 0.232, misses 1.145, sites 0.179 ms; KiB/frame trickled 682.1, icd 165.3, forced 0.0, drained 1.0, through 0.0; 2020 sites/frame in 912 gaps, ICD covers 29 % of each
+  P3 spread:8    frame 26.772 ms (+2.1 % time, -2.1 % rate): stall removed 0.999, drain stall 0.000, read waits 0.004, MakeRoom 0.000, copy 0.232, misses 1.145, sites 0.168 ms; KiB/frame trickled 692.2, icd 155.2, forced 0.0, drained 1.0, through 0.0; 1403 sites/frame in 912 gaps, ICD covers 29 % of each
+ALIASED mirror (MEASURED costs)
+  P2             frame 25.853 ms (-1.4 % time, +1.4 % rate): stall removed 0.999, drain stall 0.236, read waits 0.008, MakeRoom 0.003, copy 0.231, misses 0.008, sites 0.144 ms; KiB/frame trickled 783.8, icd 0.0, forced 61.6, drained 1.2, through 0.0
+  P3 sparse      frame 25.740 ms (-1.8 % time, +1.9 % rate): stall removed 0.999, drain stall 0.080, read waits 0.006, MakeRoom 0.000, copy 0.232, misses 0.008, sites 0.192 ms; KiB/frame trickled 561.5, icd 264.5, forced 21.0, drained 1.0, through 0.0; 2736 sites/frame in 912 gaps, ICD covers 29 % of each
+  P3 spread:2    frame 25.729 ms (-1.9 % time, +1.9 % rate): stall removed 0.999, drain stall 0.057, read waits 0.006, MakeRoom 0.000, copy 0.232, misses 0.008, sites 0.203 ms; KiB/frame trickled 549.3, icd 282.6, forced 15.0, drained 1.0, through 0.0; 3400 sites/frame in 912 gaps, ICD covers 29 % of each
+  P3 spread:4    frame 25.705 ms (-2.0 % time, +2.0 % rate): stall removed 0.999, drain stall 0.057, read waits 0.006, MakeRoom 0.000, copy 0.232, misses 0.008, sites 0.179 ms; KiB/frame trickled 562.3, icd 269.6, forced 15.1, drained 1.0, through 0.0; 2020 sites/frame in 912 gaps, ICD covers 29 % of each
+  P3 spread:8    frame 25.718 ms (-1.9 % time, +2.0 % rate): stall removed 0.999, drain stall 0.080, read waits 0.006, MakeRoom 0.001, copy 0.232, misses 0.008, sites 0.168 ms; KiB/frame trickled 585.4, icd 240.3, forced 21.1, drained 1.0, through 0.0; 1403 sites/frame in 912 gaps, ICD covers 29 % of each
+GO/NO-GO (plain mirror, sec. 7.4): NO-GO - no marks; sparse -2.1 % and every spread placement < +3 %  [information only: the sec. 7.4 rule is RtCW's]
+GO/NO-GO (aliased mirror, sec. 7.4): NO-GO - no marks; sparse +1.9 % and every spread placement < +3 %  [information only: the sec. 7.4 rule is RtCW's]
+GO/NO-GO overall: NO-GO (plain mirror)  [information only: the sec. 7.4 rule is RtCW's]
+  not modelled [inferred]: MakeRoom waits and every other event keep their measured length; the GPU's finish after the last byte as today; MakeRoom's wrap drain (the trace has no wrap times); the forced-32-bpp LFB lock path (no record); the policy's feedback (the bus model is taken as exact)

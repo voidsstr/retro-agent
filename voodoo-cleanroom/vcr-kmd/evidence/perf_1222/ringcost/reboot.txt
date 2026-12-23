@@ -1,0 +1,6 @@
+  activation ok: activated (LICSTATUS/WMI), no activation nag
+  192.168.1.124 MACs: 00:d0:b7:40:96:a9
+  hold armed for 00:d0:b7:40:96:a9
+  rebooting 192.168.1.124: OK
+  agent gone after 10s - waiting for it to come back
+  192.168.1.124 is BACK, agent answering, 104s after going down

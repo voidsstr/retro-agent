@@ -1,9 +1,33 @@
 # glide094l_fifostat: a FIFO-session trace in OUR h5 Glide, a model of the shadow FIFO, and a `.124` step (clean-room lane, 2026-12-22)
 
-**Status: NOT RUN and NOT ARMED.**
-- Nothing in this folder has run on `.124`, and the DLL has never been loaded on hardware.
-- There is no `READY` file. Arming the step is the coordinator's decision (see "Arming" below).
-- Every number below comes from host-side checks of the built DLL, the source, and offline runs.
+**Status: RAN on `.124`, 2026-12-23 01:09-01:54** ([Result](#result-2026-12-23-0154)). The step's last line reads
+`!!! FAILED: loads sim`: three Serious Sam cells whose log names no Glide (the trace proves the load), and UT's
+model failing its own self-check. Neither touches RtCW, the title the shadow FIFO is decided on.
+
+## Result (2026-12-23 01:54)
+
+| title | frame | measured stall | model | self-check | traced |
+|---|---|---|---|---|---|
+| RtCW 16-bit | 9.740 ms | 1.576 ms | 1.403 (11 %) | **PASS** | 678 KiB, 2,871 sessions a frame |
+| Serious Sam TSE | 25.540 ms | 0.999 ms | 1.180 (25 %) | PASS | 849 KiB, 8,274 sessions |
+| Quake III 16-bit | 6.395 ms | 0.302 ms | 0.342 (22 %) | PASS | 261 KiB, 1,719 sessions |
+| UT 436 GlideDrv | 10.282 ms | 0.337 ms | 0.193 (43 %) | **FAIL** | 247 KiB, 4,724 sessions |
+| DOOM 3 | 3.358 ms | 0.002 ms | 0.003 | NOTHING TO CHECK | 3.2 KiB, 76 sessions |
+
+- **The loads.** Every cell ran the staged build `448c4535` (`loads.txt`). Serious Sam's log never names the
+  Glide it loads, so its three cells read `!!!` there, but its trace's header names this build
+  (`retro3dfx-094l-fifostat h5 glide3x c-trisetup v2`) and `SeriousSam.exe`, and no other build writes a trace.
+- **UT's model fails:** it predicts 0.193 ms of stall where 0.337 was measured (43 % a frame). Its predictions
+  stay UNVERIFIED.
+- **DOOM 3's trace is not its timedemo.** Frames 500-511 carry 3.2 KiB each, against hundreds of KiB for the
+  other titles: most likely the loading screen. Nothing follows from it for DOOM 3.
+- **The cost of tracing:** the traced cells ran 2-10 % below the untraced ones (Serious Sam 50.3 against 51.3, Quake III 148.8 against 154.1, RtCW 93.0 against 103.0, UT
+  59.8 against 65.9, DOOM 3 11.5 against 12.2); `--subtract-hooks` takes the hooks' own time out of the model.
+- **The decision this fed:** `../shadowsim/` with `../ringcost/`'s measured costs says **GO** for P1 (RtCW +13.8 %
+  predicted with the aliased mirror).
+- **The traces** (28 MB) are not in git. They are archived with their md5s
+  (`traces/TRACES.md5`) in `~/.retro-fleet/v5-evidence/2026-12-23/fifostat-traces/`, and stay in `traces/` in the
+  worktree that ran the step. The derived `*.sim.*` and `*.frames.csv` are committed.
 
 Claims are marked **[V]** (verified by a file, line or measurement named beside it) or **[I]**
 (inferred).

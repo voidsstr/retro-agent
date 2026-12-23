@@ -1,0 +1,25 @@
+round_rt:
+  rt_warm      94.2 fps  ok - ran the staged 448c4535
+  rt_fs        93.0 fps  ok - ran the staged 448c4535
+  rt_t        103.0 fps  ok - ran the staged 448c4535
+LOADS: every cell ran the staged build
+round_tse:
+  tse_warm     51.3 fps  !!! the log names no glide3x.dll the game loads
+  tse_fs       50.3 fps  !!! the log names no glide3x.dll the game loads
+  tse_t        51.3 fps  !!! the log names no glide3x.dll the game loads
+LOADS: !!! 3 cell(s) did not
+round_q3:
+  q3_warm     153.5 fps  ok - ran the staged 448c4535
+  q3_fs       148.8 fps  ok - ran the staged 448c4535
+  q3_t        154.1 fps  ok - ran the staged 448c4535
+LOADS: every cell ran the staged build
+round_ut:
+  ut_warm     66.12 fps  ok - ran the staged 448c4535
+  ut_fs       59.78 fps  ok - ran the staged 448c4535
+  ut_t        65.93 fps  ok - ran the staged 448c4535
+LOADS: every cell ran the staged build
+round_d3:
+  d3_warm      12.2 fps  ok - ran the staged 448c4535
+  d3_fs        11.5 fps  ok - ran the staged 448c4535
+  d3_t         12.2 fps  ok - ran the staged 448c4535
+LOADS: every cell ran the staged build

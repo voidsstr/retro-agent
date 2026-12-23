@@ -1,0 +1,1 @@
+ringcost 1: AMD Athlon(tm) XP 2400+, 2004.5 MHz, 70 lines in C:\RETRO_AGENT\cr\ringcost_1ad47d74.jsonl (8782 ms)

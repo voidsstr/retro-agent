@@ -1,0 +1,41 @@
+CPU: AMD Athlon(tm) XP 2400+ (AuthenticAMD, family 6 model 8 stepping 1); TSC 2004.55 MHz against QPC
+  MMX 1, SSE 1, SSE2 0, MMXExt 1, 3DNow! 1, 3DNowExt 1, PRFCHW bit 0 -> PREFETCHW yes, FEMMS yes
+  L1D 64 KB 2-way 64 B lines; L2 256 KB (assoc code 8) 64 B lines; OS 5.1 build 2600 Service Pack 3
+frame: 699924 B in 1523 packets; {'reps': 9, 'pollute_x': 1, 'pfw_dist': 512, 'seed': 20261222, 'quick': 0}
+ring base_16k   ok  VirtualAlloc 16 KB + a 64 KB committed tail, PAGE_READWRITE
+ring plain_64k  ok  VirtualAlloc 64 KB + a 64 KB committed tail, PAGE_READWRITE
+ring alias_64k  ok  a 64 KB page-file section mapped 2 times back to back (1 views + 1 guard view aliasing the first)
+ring plain_1m   ok  VirtualAlloc 1024 KB + a 64 KB committed tail, PAGE_READWRITE
+ring alias_1m   ok  a 64 KB page-file section mapped 17 times back to back (16 views + 1 guard view aliasing the first)
+dst  cached_16k   ok; protect asked 0x4 got 0x4; reads 1.8 cycles a line (1.0x cached) = cached
+dst  uncached_64k ok; protect asked 0x204 got 0x204; reads 271.9 cycles a line (153.32x cached) = uncached
+dst  wc_64k       REFUSED (error 87); protect asked 0x404 got 0x0; reads 0.0 cycles a line (0.0x cached) = none
+RDTSC: 11 cycles
+
+write cost (32-bit mov stores), cycles a byte (median) | ms per 700 KB | miss cycles a byte over base_16k:
+  warm     pfw none : base_16k 0.257 | 0.090; plain_64k 0.271 | 0.095 | +0.014; alias_64k 0.270 | 0.094 | +0.013; plain_1m 2.897 | 1.011 | +2.639; alias_1m 0.277 | 0.097 | +0.020
+  warm     pfw hook : base_16k 0.468 | 0.163 | +0.211; plain_64k 0.474 | 0.166 | +0.217; alias_64k 0.474 | 0.165 | +0.217; plain_1m 2.822 | 0.985 | +2.565; alias_1m 0.454 | 0.159 | +0.197
+  warm     pfw block: base_16k 0.275 | 0.096 | +0.017; plain_64k 0.276 | 0.096 | +0.018; alias_64k 0.273 | 0.095 | +0.016; plain_1m 2.639 | 0.921 | +2.381; alias_1m 0.278 | 0.097 | +0.021
+  cold     pfw none : base_16k 0.324 | 0.113; plain_64k 0.517 | 0.181 | +0.193; alias_64k 0.509 | 0.178 | +0.185; plain_1m 2.875 | 1.004 | +2.550; alias_1m 0.541 | 0.189 | +0.217
+  cold     pfw hook : base_16k 0.525 | 0.183 | +0.201; plain_64k 0.693 | 0.242 | +0.368; alias_64k 0.688 | 0.240 | +0.364; plain_1m 2.808 | 0.981 | +2.484; alias_1m 0.716 | 0.250 | +0.391
+  cold     pfw block: base_16k 0.332 | 0.116 | +0.008; plain_64k 0.498 | 0.174 | +0.174; alias_64k 0.491 | 0.172 | +0.167; plain_1m 2.617 | 0.914 | +2.292; alias_1m 0.514 | 0.179 | +0.190
+  polluted pfw none : base_16k 2.823 | 0.986; plain_64k 2.992 | 1.045 | +0.169; alias_64k 2.998 | 1.047 | +0.175; plain_1m 5.594 | 1.953 | +2.771; alias_1m 2.946 | 1.029 | +0.123
+  polluted pfw hook : base_16k 2.894 | 1.010 | +0.071; plain_64k 3.033 | 1.059 | +0.210; alias_64k 3.026 | 1.056 | +0.203; plain_1m 5.527 | 1.930 | +2.704; alias_1m 2.976 | 1.039 | +0.153
+  polluted pfw block: base_16k 2.835 | 0.990 | +0.012; plain_64k 2.965 | 1.035 | +0.142; alias_64k 2.972 | 1.038 | +0.150; plain_1m 5.447 | 1.902 | +2.624; alias_1m 2.906 | 1.015 | +0.084
+
+copy-out issue cost (cycles a byte, MB/s, cycles a slice):
+  cached_16k   mov  (none ) slice    64: 0.702 c/B, 2857 MB/s, 45 cycles a slice
+  cached_16k   movq (femms) slice    64: 1.051 c/B, 1908 MB/s, 67 cycles a slice
+  cached_16k   mov  (none ) slice   896: 0.535 c/B, 3746 MB/s, 479 cycles a slice
+  cached_16k   movq (femms) slice   896: 0.425 c/B, 4715 MB/s, 381 cycles a slice
+  cached_16k   mov  (none ) slice  4096: 0.586 c/B, 3420 MB/s, 2401 cycles a slice
+  cached_16k   movq (femms) slice  4096: 0.414 c/B, 4842 MB/s, 1696 cycles a slice
+  uncached_64k mov  (none ) slice    64: 17.348 c/B, 116 MB/s, 1110 cycles a slice
+  uncached_64k movq (femms) slice    64: 9.944 c/B, 202 MB/s, 636 cycles a slice
+  uncached_64k mov  (none ) slice   896: 15.161 c/B, 132 MB/s, 13584 cycles a slice
+  uncached_64k movq (femms) slice   896: 7.661 c/B, 262 MB/s, 6865 cycles a slice
+  uncached_64k mov  (none ) slice  4096: 15.027 c/B, 133 MB/s, 61549 cycles a slice
+  uncached_64k movq (femms) slice  4096: 7.532 c/B, 266 MB/s, 30853 cycles a slice
+SKIPPED copy to wc_64k: VirtualAlloc with protect 0x404 failed, error 87 - this Windows gives user mode no write-combined memory: the copy's issue cost is the cached_16k rows
+site stand-in: 34.9 cycles a check (a stand-in for P1's fast path (RDTSC + sec. 5.2's arithmetic), not its code)
+sec. 3.5's rule: the plain 1 MB mirror costs 0.922 ms per 700 KB warm - OVER 0.3 ms: the aliased mirror moves into P1

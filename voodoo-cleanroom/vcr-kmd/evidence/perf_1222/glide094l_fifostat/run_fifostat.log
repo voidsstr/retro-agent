@@ -1,0 +1,121 @@
+start 01:09:24
+15 cell(s), 5 traced; a fifostat.err is looked for in: C:\Games\ReturnToCastleWolfenstein, C:\Games\SeriousSamSecondEncounter, C:\Games\SeriousSamSecondEncounter\Bin, C:\Games\Quake3-TeamArena, C:\Games\UnrealTournament436, C:\Games\UnrealTournament436\System, C:\Games\Doom3
+GUARD: nothing tried to leave the process (rc 0)
+box state 0100: system32 glide3x d2c099dc (never written here), ICD aa5b20e2 (the lanes stage these same bytes)
+held 192.168.1.124 until 2026-12-23 03:39:26
+CLEAR: 8 file name(s) this step writes are absent from C:\RETRO_AGENT\cr
+== round_rt 01:09:26: V56K_CLEANROOM_GLIDE=glide3x_h5_094l_fifostat_c_448c4535.dll (448c4535), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll (aa5b20e2), cells_rt.json
+[01:15:26]   [1/3] rt_warm        rtcw:allours    1024x768x16  94.2 fps
+[01:16:33]   [2/3] rt_fs          rtcw:allours    1024x768x16  93.0 fps
+[01:17:46]   [3/3] rt_t           rtcw:allours    1024x768x16  103.0 fps
+[01:17:47] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/round_rt/round.json
+== round_tse 01:17:47: V56K_CLEANROOM_GLIDE=glide3x_h5_094l_fifostat_c_448c4535.dll (448c4535), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll (aa5b20e2), cells_tse.json --no-reboot
+[01:21:33]   [1/3] tse_warm       serioussam2:opengl-speed+ours 1024x768x32  51.3 fps
+[01:25:08]   [2/3] tse_fs         serioussam2:opengl-speed+ours 1024x768x32  50.3 fps
+[01:28:52]   [3/3] tse_t          serioussam2:opengl-speed+ours 1024x768x32  51.3 fps
+[01:28:53] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/round_tse/round.json
+== round_q3 01:28:53: V56K_CLEANROOM_GLIDE=glide3x_h5_094l_fifostat_c_448c4535.dll (448c4535), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll (aa5b20e2), cells_q3.json --no-reboot
+[01:29:38]   [1/3] q3_warm        quake3:allours  1024x768x16  153.5 fps
+[01:30:13]   [2/3] q3_fs          quake3:allours  1024x768x16  148.8 fps
+[01:30:49]   [3/3] q3_t           quake3:allours  1024x768x16  154.1 fps
+[01:30:49] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/round_q3/round.json
+== round_ut 01:30:49: V56K_CLEANROOM_GLIDE=glide3x_h5_094l_fifostat_c_448c4535.dll (448c4535), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll (aa5b20e2), cells_ut.json --no-reboot
+[01:33:36]   [1/3] ut_warm        ut99:glide+ours 1024x768x16  66.1 fps
+[01:36:23]   [2/3] ut_fs          ut99:glide+ours 1024x768x16  59.8 fps
+[01:39:10]   [3/3] ut_t           ut99:glide+ours 1024x768x16  65.9 fps
+[01:39:11] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/round_ut/round.json
+== round_d3 01:39:11: V56K_CLEANROOM_GLIDE=glide3x_h5_094l_fifostat_c_448c4535.dll (448c4535), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll (aa5b20e2), cells_d3.json --no-reboot
+[01:43:52]   [1/3] d3_warm        doom3:allours   640x480x32  12.2 fps
+[01:49:02]   [2/3] d3_fs          doom3:allours   640x480x32  11.5 fps
+[01:53:48]   [3/3] d3_t           doom3:allours   640x480x32  12.2 fps
+[01:53:51] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/round_d3/round.json
+CLOSE: no game of the cells is running
+  rt_fs: trace 4682928 B -> fifostat_rt_fs.bin; deleted from the box, listed gone
+  tse_fs: trace 13754128 B -> fifostat_tse_fs.bin; deleted from the box, listed gone
+  q3_fs: trace 2884800 B -> fifostat_q3_fs.bin; deleted from the box, listed gone
+  ut_fs: trace 7801808 B -> fifostat_ut_fs.bin; deleted from the box, listed gone
+  d3_fs: trace 126336 B -> fifostat_d3_fs.bin; deleted from the box, listed gone
+  ut_warm: g2on3 log 170 B -> g2on3_fs_ut_warm.log; deleted from the box, listed gone
+  ut_fs: g2on3 log 170 B -> g2on3_fs_ut_fs.log; deleted from the box, listed gone
+  ut_t: g2on3 log 170 B -> g2on3_fs_ut_t.log; deleted from the box, listed gone
+FETCH into voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094l_fifostat/traces: 8 of 8 file(s) fetched and removed from the box
+UNSTAGE: no 448c4535 glide3x.dll beside any game
+system ICD before: aa5b20e20f4d8e4e973c2073b158aa31
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+released
+== the box is put back 01:54:04; the host only from here
+  rt_fs: ok
+      build "retro3dfx-094l-fifostat h5 glide3x c-trisetup v2", WolfMP.exe pid 1324, 1024x768x16 4 chips, TSC 2004.5 MHz, hook 165 cycles, 250 frame(s), window 150+100, 289256 record(s), written 1x, flags 0xb
+      4.68 MB written and flushed inside the window's last grBufferSwap: that one write is in this cell's benchmark time (the trace cannot time it)
+  tse_fs: ok
+      build "retro3dfx-094l-fifostat h5 glide3x c-trisetup v2", SeriousSam.exe pid 1672, 1024x768x32 4 chips, TSC 2004.5 MHz, hook 165 cycles, 2100 frame(s), window 2000+100, 831227 record(s), written 1x, flags 0xb
+      13.75 MB written and flushed inside the window's last grBufferSwap: that one write is in this cell's benchmark time (the trace cannot time it)
+  q3_fs: ok
+      build "retro3dfx-094l-fifostat h5 glide3x c-trisetup v2", quake3.exe pid 1296, 1024x768x16 4 chips, TSC 2004.5 MHz, hook 164 cycles, 600 frame(s), window 500+100, 172152 record(s), written 1x, flags 0xb
+      2.88 MB written and flushed inside the window's last grBufferSwap: that one write is in this cell's benchmark time (the trace cannot time it)
+  ut_fs: ok
+      build "retro3dfx-094l-fifostat h5 glide3x c-trisetup v2", UnrealTournament.exe pid 1140, 1024x768x16 4 chips, TSC 2004.5 MHz, hook 165 cycles, 1100 frame(s), window 1000+100, 472719 record(s), written 1x, flags 0xb
+      7.80 MB written and flushed inside the window's last grBufferSwap: that one write is in this cell's benchmark time (the trace cannot time it)
+  d3_fs: ok
+      build "retro3dfx-094l-fifostat h5 glide3x c-trisetup v2", DOOM3.exe pid 1112, 640x480x32 4 chips, TSC 2004.5 MHz, hook 165 cycles, 512 frame(s), window 500+12, 936 record(s), written 3x, flags 0xb
+      0.13 MB written and flushed inside the window's last grBufferSwap: that one write is in this cell's benchmark time (the trace cannot time it)
+CHECK: every trace is this build's, from its cell
+round_rt:
+  rt_warm      94.2 fps  ok - ran the staged 448c4535
+  rt_fs        93.0 fps  ok - ran the staged 448c4535
+  rt_t        103.0 fps  ok - ran the staged 448c4535
+LOADS: every cell ran the staged build
+round_tse:
+  tse_warm     51.3 fps  !!! the log names no glide3x.dll the game loads
+  tse_fs       50.3 fps  !!! the log names no glide3x.dll the game loads
+  tse_t        51.3 fps  !!! the log names no glide3x.dll the game loads
+LOADS: !!! 3 cell(s) did not
+round_q3:
+  q3_warm     153.5 fps  ok - ran the staged 448c4535
+  q3_fs       148.8 fps  ok - ran the staged 448c4535
+  q3_t        154.1 fps  ok - ran the staged 448c4535
+LOADS: every cell ran the staged build
+round_ut:
+  ut_warm     66.12 fps  ok - ran the staged 448c4535
+  ut_fs       59.78 fps  ok - ran the staged 448c4535
+  ut_t        65.93 fps  ok - ran the staged 448c4535
+LOADS: every cell ran the staged build
+round_d3:
+  d3_warm      12.2 fps  ok - ran the staged 448c4535
+  d3_fs        11.5 fps  ok - ran the staged 448c4535
+  d3_t         12.2 fps  ok - ran the staged 448c4535
+LOADS: every cell ran the staged build
+SIM (fifosim.py --subtract-hooks; R 230 MB/s, L 940 B; b<slice>: frame ms and change):
+  rt_fs    rc 0  PASS             frame 9.740 ms, stall 1.576 (model 1.403, per-frame err 11 %), 678 KiB 2871 sessions/frame, 100 frame(s)
+           b512: 9.00 (-7.6 %)  b1024: 8.90 (-8.7 %)  b2048: 8.90 (-8.7 %)  b4096: 8.90 (-8.7 %)
+  tse_fs   rc 0  PASS             frame 25.540 ms, stall 0.999 (model 1.180, per-frame err 25 %), 849 KiB 8274 sessions/frame, 100 frame(s)
+           b512: 25.11 (-1.7 %)  b1024: 25.11 (-1.7 %)  b2048: 25.11 (-1.7 %)  b4096: 25.11 (-1.7 %)
+  q3_fs    rc 0  PASS             frame 6.395 ms, stall 0.302 (model 0.342, per-frame err 22 %), 261 KiB 1719 sessions/frame, 100 frame(s)
+           b512: 6.29 (-1.6 %)  b1024: 6.29 (-1.6 %)  b2048: 6.29 (-1.6 %)  b4096: 6.29 (-1.6 %)
+  ut_fs    rc 1  FAIL             frame 10.282 ms, stall 0.337 (model 0.193, per-frame err 43 %), 247 KiB 4724 sessions/frame, 100 frame(s)
+           b512: 10.15 (-1.3 %)  b1024: 10.15 (-1.3 %)  b2048: 10.15 (-1.3 %)  b4096: 10.15 (-1.3 %)
+  d3_fs    rc 0  NOTHING TO CHECK frame 3.358 ms, stall 0.002 (model 0.003), 3 KiB 76 sessions/frame, 12 frame(s)
+           b512: 3.36 (+0.0 %)  b1024: 3.36 (+0.0 %)  b2048: 3.36 (+0.0 %)  b4096: 3.36 (+0.0 %)
+SIM: worst fifosim exit 1 (0 ok, 1 self-check FAIL, 2 unreadable)
+RESULT: !!! FAILED: loads sim
+done 01:54:13

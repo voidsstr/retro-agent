@@ -1,0 +1,12 @@
+SIM (fifosim.py --subtract-hooks; R 230 MB/s, L 940 B; b<slice>: frame ms and change):
+  rt_fs    rc 0  PASS             frame 9.740 ms, stall 1.576 (model 1.403, per-frame err 11 %), 678 KiB 2871 sessions/frame, 100 frame(s)
+           b512: 9.00 (-7.6 %)  b1024: 8.90 (-8.7 %)  b2048: 8.90 (-8.7 %)  b4096: 8.90 (-8.7 %)
+  tse_fs   rc 0  PASS             frame 25.540 ms, stall 0.999 (model 1.180, per-frame err 25 %), 849 KiB 8274 sessions/frame, 100 frame(s)
+           b512: 25.11 (-1.7 %)  b1024: 25.11 (-1.7 %)  b2048: 25.11 (-1.7 %)  b4096: 25.11 (-1.7 %)
+  q3_fs    rc 0  PASS             frame 6.395 ms, stall 0.302 (model 0.342, per-frame err 22 %), 261 KiB 1719 sessions/frame, 100 frame(s)
+           b512: 6.29 (-1.6 %)  b1024: 6.29 (-1.6 %)  b2048: 6.29 (-1.6 %)  b4096: 6.29 (-1.6 %)
+  ut_fs    rc 1  FAIL             frame 10.282 ms, stall 0.337 (model 0.193, per-frame err 43 %), 247 KiB 4724 sessions/frame, 100 frame(s)
+           b512: 10.15 (-1.3 %)  b1024: 10.15 (-1.3 %)  b2048: 10.15 (-1.3 %)  b4096: 10.15 (-1.3 %)
+  d3_fs    rc 0  NOTHING TO CHECK frame 3.358 ms, stall 0.002 (model 0.003), 3 KiB 76 sessions/frame, 12 frame(s)
+           b512: 3.36 (+0.0 %)  b1024: 3.36 (+0.0 %)  b2048: 3.36 (+0.0 %)  b4096: 3.36 (+0.0 %)
+SIM: worst fifosim exit 1 (0 ok, 1 self-check FAIL, 2 unreadable)

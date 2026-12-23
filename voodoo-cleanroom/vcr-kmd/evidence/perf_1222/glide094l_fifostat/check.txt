@@ -1,0 +1,16 @@
+  rt_fs: ok
+      build "retro3dfx-094l-fifostat h5 glide3x c-trisetup v2", WolfMP.exe pid 1324, 1024x768x16 4 chips, TSC 2004.5 MHz, hook 165 cycles, 250 frame(s), window 150+100, 289256 record(s), written 1x, flags 0xb
+      4.68 MB written and flushed inside the window's last grBufferSwap: that one write is in this cell's benchmark time (the trace cannot time it)
+  tse_fs: ok
+      build "retro3dfx-094l-fifostat h5 glide3x c-trisetup v2", SeriousSam.exe pid 1672, 1024x768x32 4 chips, TSC 2004.5 MHz, hook 165 cycles, 2100 frame(s), window 2000+100, 831227 record(s), written 1x, flags 0xb
+      13.75 MB written and flushed inside the window's last grBufferSwap: that one write is in this cell's benchmark time (the trace cannot time it)
+  q3_fs: ok
+      build "retro3dfx-094l-fifostat h5 glide3x c-trisetup v2", quake3.exe pid 1296, 1024x768x16 4 chips, TSC 2004.5 MHz, hook 164 cycles, 600 frame(s), window 500+100, 172152 record(s), written 1x, flags 0xb
+      2.88 MB written and flushed inside the window's last grBufferSwap: that one write is in this cell's benchmark time (the trace cannot time it)
+  ut_fs: ok
+      build "retro3dfx-094l-fifostat h5 glide3x c-trisetup v2", UnrealTournament.exe pid 1140, 1024x768x16 4 chips, TSC 2004.5 MHz, hook 165 cycles, 1100 frame(s), window 1000+100, 472719 record(s), written 1x, flags 0xb
+      7.80 MB written and flushed inside the window's last grBufferSwap: that one write is in this cell's benchmark time (the trace cannot time it)
+  d3_fs: ok
+      build "retro3dfx-094l-fifostat h5 glide3x c-trisetup v2", DOOM3.exe pid 1112, 640x480x32 4 chips, TSC 2004.5 MHz, hook 165 cycles, 512 frame(s), window 500+12, 936 record(s), written 3x, flags 0xb
+      0.13 MB written and flushed inside the window's last grBufferSwap: that one write is in this cell's benchmark time (the trace cannot time it)
+CHECK: every trace is this build's, from its cell

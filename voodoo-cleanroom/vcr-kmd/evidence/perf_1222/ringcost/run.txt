@@ -1,0 +1,4 @@
+  quiesced (v56k_bench's list)
+  EXECW 600 C:\RETRO_AGENT\cr\ringcost_1ad47d74.exe --out C:\RETRO_AGENT\cr\ringcost_1ad47d74.jsonl: ringcost 1: AMD Athlon(tm) XP 2400+, 2004.5 MHz, 70 lines in C:\RETRO_AGENT\cr\ringcost_1ad47d74.jsonl (8782 ms)
+  saved voodoo-cleanroom/vcr-kmd/evidence/perf_1222/ringcost/ringcost.jsonl (18284 bytes, md5 5fd6fd15c26757999a5fd035e56478c7)
+  45 write rows, 12 copy rows, 1 skipped, 8782 ms on the box

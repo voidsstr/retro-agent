@@ -22,6 +22,25 @@ CPU), and shadowsim.py also wants `site_cycles` and a `tsc_hz` within 2 % of the
 **The step is UNARMED.** This folder has no `READY` file, and `perf_1221/QUEUE.txt` has no line
 for it. Nothing here arms it. See "Arming it" below.
 
+## Result (2026-12-23 01:58)
+
+Ran in the `.124` queue, 01:54-01:58, and put the box back (`box_state_after.txt`). `summary.txt` is the full
+table; `costs.json` (and its variants) feed `../shadowsim/`.
+
+| measured on the Athlon XP 2400+ (2,004.55 MHz, L1D 64 KB, L2 256 KB) | value |
+|---|---|
+| writing a 700 KB frame into a cached 16 KB ring (warm) | 0.090 ms |
+| ... into a plain 1 MB ring | **1.011 ms** (2.64 cycles a byte of misses) |
+| ... into a 64 KB section mapped 16 times (the aliased 1 MB mirror) | **0.097 ms** (0.02 cycles a byte) |
+| copy-out from cached memory, 896-byte slices | 3,746 MB/s with `mov`, 4,715 MB/s with `movq` |
+| a site check (stand-in for P1's fast path) | 34.9 cycles |
+| write-combined user memory | refused by XP (`VirtualAlloc` error 87) |
+
+- **Section 3.5's rule fires:** the plain mirror costs 0.92 ms a frame over the 0.3 ms budget, so the aliased
+  mirror moves into P1.
+- `PREFETCHW` does not help: "hook" costs more on a warm ring and "block" changes little.
+- A polluted cache (the game's own data in the way) costs about 0.9 ms a frame whichever ring is used.
+
 ## .124's CPU
 
 | | | source |

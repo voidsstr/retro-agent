@@ -1,0 +1,17 @@
+  rt_warm    rtcw:allours                     1024x768x16  staged C:\Games\ReturnToCastleWolfenstein\glide3x.dll  (untraced)
+  rt_fs      rtcw:allours                     1024x768x16  staged C:\Games\ReturnToCastleWolfenstein\glide3x.dll  trace C:\RETRO_AGENT\cr\fifostat_rt_fs.bin window 150+100
+  rt_t       rtcw:allours                     1024x768x16  staged C:\Games\ReturnToCastleWolfenstein\glide3x.dll  (untraced)
+  tse_warm   serioussam2:opengl-speed+ours    1024x768x32  staged C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll  (untraced)
+  tse_fs     serioussam2:opengl-speed+ours    1024x768x32  staged C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll  trace C:\RETRO_AGENT\cr\fifostat_tse_fs.bin window 2000+100
+  tse_t      serioussam2:opengl-speed+ours    1024x768x32  staged C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll  (untraced)
+  q3_warm    quake3:allours                   1024x768x16  staged C:\Games\Quake3-TeamArena\glide3x.dll  (untraced)
+  q3_fs      quake3:allours                   1024x768x16  staged C:\Games\Quake3-TeamArena\glide3x.dll  trace C:\RETRO_AGENT\cr\fifostat_q3_fs.bin window 500+100
+  q3_t       quake3:allours                   1024x768x16  staged C:\Games\Quake3-TeamArena\glide3x.dll  (untraced)
+  ut_warm    ut99:glide+ours                  1024x768x16  staged C:\Games\UnrealTournament436\System\glide3x.dll  g2on3 log C:\RETRO_AGENT\cr\g2on3_fs_ut_warm.log (g2on3 loads C:\Games\UnrealTournament436\System\glide3x.dll)
+  ut_fs      ut99:glide+ours                  1024x768x16  staged C:\Games\UnrealTournament436\System\glide3x.dll  trace C:\RETRO_AGENT\cr\fifostat_ut_fs.bin window 1000+100; g2on3 log C:\RETRO_AGENT\cr\g2on3_fs_ut_fs.log (g2on3 loads C:\Games\UnrealTournament436\System\glide3x.dll)
+  ut_t       ut99:glide+ours                  1024x768x16  staged C:\Games\UnrealTournament436\System\glide3x.dll  g2on3 log C:\RETRO_AGENT\cr\g2on3_fs_ut_t.log (g2on3 loads C:\Games\UnrealTournament436\System\glide3x.dll)
+  d3_warm    doom3:allours                    640x480x32  staged C:\Games\Doom3\glide3x.dll  (untraced)
+  d3_fs      doom3:allours                    640x480x32  staged C:\Games\Doom3\glide3x.dll  trace C:\RETRO_AGENT\cr\fifostat_d3_fs.bin window 500+12
+  d3_t       doom3:allours                    640x480x32  staged C:\Games\Doom3\glide3x.dll  (untraced)
+15 cell(s), 5 traced; a fifostat.err is looked for in: C:\Games\ReturnToCastleWolfenstein, C:\Games\SeriousSamSecondEncounter, C:\Games\SeriousSamSecondEncounter\Bin, C:\Games\Quake3-TeamArena, C:\Games\UnrealTournament436, C:\Games\UnrealTournament436\System, C:\Games\Doom3
+GUARD: nothing tried to leave the process (rc 0)
