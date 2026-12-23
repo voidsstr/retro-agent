@@ -77,6 +77,7 @@ on one board, in box `.124` (Athlon XP 2400+, Windows XP SP3).
 | **Four chips, SLI and AA** | Our miniport programs 4-chip SLI and 2x, 4x and 8x anti-aliasing for Glide. [The board](#inside-the-voodoo-5-6000) |
 | **The stock DOOM 3** | The VSA-100 has no cube maps, no DOT3 and only one-sided stencil. ICD 0.1.93 emulates all three, so the unmodified DOOM 3 1.3 starts (it refuses to without the first two) and draws each shadow volume once. [DOOM 3](#doom-3-on-a-2000-era-chip) |
 | **DirectX 6 on Glide** | `ddglide` runs System Shock 2 and Thief Gold through Glide on all four chips. [ddglide](voodoo-cleanroom/ddglide/README.md) |
+| **Direct3D on our own HAL** | The DX7 Direct3D HAL in our display driver runs Counter-Strike: Source v34: Valve's stress test at 28.8 fps (640x480, one chip), and de_dust2 with six bots drawn textured since 2026-12-23, when the HAL's surface table learned to grow past 4,096 entries. [CS:S](voodoo-cleanroom/vcr-kmd/evidence/perf_1223/css_v5/README.md) |
 | **Measured on one box** | One setting per clean boot and the driver stack named on every row; AmigaMerlin on the same box is the yardstick, published results from other PCs are context. [Benchmarks](#benchmarks-on-the-voodoo-5-6000) |
 | **Built on Linux** | mingw on the dev host and a pre-deploy gate of host tests, then deployed and measured on the card through the agent. [The loop](#building-testing-debugging-and-deploying-the-drivers) |
 
