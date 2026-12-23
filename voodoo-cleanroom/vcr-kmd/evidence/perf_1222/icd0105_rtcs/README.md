@@ -57,7 +57,14 @@ needed about eight runs to reach full speed, with no TSE run and no forced kill 
 | boot 2 (`b2_pre`) | 43.5, 60.3, 60.3, 62.1, 67.4, 87.1, 111.7, 130.2 |
 
 After one TSE run that closed by itself, the climb was shorter: 63.0, 108.1, 132.7 (boot 1) and 60.2,
-104.3, 130.2 (boot 2). The fastest runs, 0.1.105 132.7 and 131.8 and 0.1.104 131.5, are within 1 %
+104.3, 130.2 (boot 2).
+
+The bench's `mem_avail_mb` on each row (host-side re-read of the `results.csv` files) climbs with the
+first post-boot runs: 129-131 MB in the first, 157-171 by the fifth, 171-174 from the sixth on. But
+the fps go on climbing after it stops (boot 1: 85, 104, 127 fps at 172-173 MB), and after the TSE run
+the first two runs were slow with 174-177 MB available. So free memory is not what CS waits for. A
+file cache that a cold boot, or a large game run in between, has emptied would fit both [I]; hard
+page reads per run would show it. The fastest runs, 0.1.105 132.7 and 131.8 and 0.1.104 131.5, are within 1 %
 of each other. The release gate's `sys_105a` was fast within four runs; it ran more than three hours
 into its boot.
 
