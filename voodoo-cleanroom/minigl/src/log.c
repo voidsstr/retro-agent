@@ -459,7 +459,9 @@ void mgl_switches_read(void)
     if (!mgl_proc.ready)
         mgl_proc_init();
     mgl_sw.strict = env_int("MGLX_STRICT", 0) != 0;
-    mgl_sw.transport = env_int("MGLX_TRANSPORT", 1) != 0;
+    n = env_int("MGLX_TRANSPORT", 1);
+    /* 0 off, 2 the probe; any other value is on, as before the probe existed */
+    mgl_sw.transport = n == 0 ? 0 : n == MGL_TRANSPORT_PROBE ? MGL_TRANSPORT_PROBE : 1;
     mgl_sw.validate = env_int("MGLX_VALIDATE", 0) != 0;
     mgl_sw.hdrfirst = env_int("MGLX_HDRFIRST", 0) != 0;
     mgl_sw.ident = env_int("MGLX_IDENT", 0) != 0;

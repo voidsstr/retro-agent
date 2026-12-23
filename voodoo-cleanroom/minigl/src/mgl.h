@@ -694,13 +694,21 @@ typedef struct MglCombineOut {
 /* the switches (plan section 4.12). MGLX_LOG, MGLX_LOG_MAX, MGLX_STRICT and
  * MGLX_PERSONALITY are read when the log is first needed (a stub can be called before any
  * context); the rest by mgl_switches_read() at wglCreateContext, which logs them all. */
+/* MGLX_TRANSPORT=2: the zero-packet probe. mglx looks the transport up and checks it as step C
+ * does, logs the structure and the values its pointers hold, and then draws with step B: it never
+ * calls makeRoom or forget and never reads or writes a FIFO word, so the run proves the lookup on
+ * a real init with no packet written (voodoo2/v2run.py mglx_packet_proof accepts it) */
+#define MGL_TRANSPORT_PROBE 2
+
 typedef struct MglSwitches {
     char  log[260];             /* MGLX_LOG: the log path, "" = off; default mglx.log beside
                                    the DLL */
     FxU32 log_max;              /* MGLX_LOG_MAX: 262144 */
     int   strict;               /* MGLX_STRICT: 1 = the first stub or unsupported call ends the
                                    process with exit code 3 */
-    int   transport;            /* MGLX_TRANSPORT: 1; 0 = step B even with the export */
+    int   transport;            /* MGLX_TRANSPORT: 1; 0 = step B even with the export;
+                                   MGL_TRANSPORT_PROBE (2) = look the transport up, log it,
+                                   and draw with step B (emit_pkt.c mgl_pkt_attach) */
     int   validate;             /* MGLX_VALIDATE: 0 */
     int   hdrfirst;             /* MGLX_HDRFIRST: 0; 1 = step C stages each packet whole and
                                    stores its header FIRST, then the words in address order -

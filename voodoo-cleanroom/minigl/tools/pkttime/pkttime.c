@@ -40,8 +40,11 @@
  * those calls ran (pktcost.py p5 reads it with this exe's disassembly). It is for a host
  * (Wine): stepping costs a debug event an instruction.
  *
- * The report: one "key=value ..." line each - the head, the passes, their layouts, the checks
- * - then "END". tools/pktcost.py pkttime reads it; the format is pinned by
+ * The report: one "key=value ..." line each - the head, the run (the nonce the caller passed
+ * as the last argument, and the recording's size and MD5, computed here from the bytes it
+ * read: run243.py checks both, so a report left over from an earlier run, or a recording
+ * that did not arrive whole, is never taken for this one), the passes, their layouts, the
+ * checks - then "END". tools/pktcost.py pkttime reads it; the format is pinned by
  * tests/python/test_minigl_pkttime.py.
  *
  * Win32 only from KERNEL32 and USER32 names that Windows 95 has; no C runtime (-nostdlib, as
@@ -51,6 +54,7 @@
 #define MGL_WIN32_GLUE
 #include "mgl.h"
 #include "pkttime.h"
+#include "pktmd5.h"
 
 /* ---- what the DLL's log.c would give the four objects ------------------------------------ */
 
@@ -179,6 +183,8 @@ typedef struct PtBatch {
 
 static unsigned char *pt_rec;
 static FxU32          pt_rec_bytes;
+static char           pt_nonce[17] = "-";   /* the caller's, letters and digits only */
+static char           pt_rec_md5[33];
 static const PktRecHead *pt_head;
 static PtBatch       *pt_batch;
 static FxU32          pt_nbatch, pt_nxf;
@@ -623,6 +629,8 @@ static void pt_report_head(const char *mode, const char *recpath, int reps)
     rp("pkttime 1 mode=%s recording=%s mglx=%s frames=%u-%u batches=%u transforms=%u reps=%d",
        mode, recpath, id, (unsigned)pt_head->frame_lo, (unsigned)pt_head->frame_hi,
        (unsigned)pt_nbatch, (unsigned)pt_nxf, reps);
+    rp("run nonce=%s recording_bytes=%u recording_md5=%s", pt_nonce, (unsigned)pt_rec_bytes,
+       pt_rec_md5);
     /* the display family and model (Intel's rule: the extended fields count only for family
        6 and 15); a P54C reads family 5, model 2 */
     fam = (sig >> 8) & 15;
@@ -921,12 +929,24 @@ static int pt_main(void)
     argc = pt_args(line, argv, 8);
     rp_out = GetStdHandle(STD_OUTPUT_HANDLE);
     if (argc < 3) {
-        rp("usage: pkttime time <recording> [report] [reps] | check <recording> [report] | "
-           "trace <recording> <trace> [every]");
+        rp("usage: pkttime time <recording> [report] [reps] [nonce] | check <recording> [report] "
+           "[reps] [nonce] | trace <recording> <trace> [every]");
         return 2;
     }
     mode = argv[1];
     rec = argv[2];
+    if (argc >= 6 && mgl_stricmp(mode, "trace") && mgl_stricmp(mode, "child")) {
+        FxU32 k;
+        const char *v = argv[5];
+        for (k = 0; k < 16 && ((v[k] >= '0' && v[k] <= '9') || (v[k] >= 'a' && v[k] <= 'z') ||
+                               (v[k] >= 'A' && v[k] <= 'Z')); k++)
+            pt_nonce[k] = v[k];
+        if (!k || v[k]) {          /* empty, too long or not letters and digits: not a nonce */
+            pt_nonce[0] = '?';
+            k = 1;
+        }
+        pt_nonce[k] = 0;
+    }
     mgl_sw.transport = 1;
     pt_ctx.wg.open = 1;
     pt_fpu();
@@ -934,6 +954,7 @@ static int pt_main(void)
         rp("pkttime FAILED %s", pt_why);
         return 1;
     }
+    pkt_md5_hex(pt_rec, pt_rec_bytes, pt_rec_md5);
     pt_seen = (PtSeen *)pt_alloc(pt_nbatch * sizeof(PtSeen));
     if (!pt_seen) {
         rp("pkttime FAILED out of memory");

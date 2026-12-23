@@ -29,8 +29,12 @@ transport itself: the program defines the import slots of `GetModuleHandleA` and
 
 | mode | what it does |
 |---|---|
-| `pkttime time <recording> [report] [reps]` | four passes, each call timed with RDTSC `reps` times; the minimum is kept |
-| `pkttime check <recording> [report]` | the same passes once, untimed: the checks only |
+| `pkttime time <recording> [report] [reps] [nonce]` | four passes, each call timed with RDTSC `reps` times; the minimum is kept |
+| `pkttime check <recording> [report] [reps] [nonce]` | the same passes once, untimed: the checks only |
+
+Both reports carry `run nonce=<nonce> recording_bytes=<n> recording_md5=<md5>`: the nonce
+given (`-` when none; `?` when it is not letters and digits, at most 16), and the md5 of the
+recording as read (`pkttime/pktmd5.h`).
 | `pkttime trace <recording> <trace> [every]` | runs itself as a debuggee and single-steps one batch in `every` (50). For a host: a debug event for each instruction |
 
 The four passes:
@@ -99,19 +103,25 @@ X Y R G B A Z Wb S0 T0. The x87 bodies do not take it; they take its packed twin
 
 Without `--go` it prints its steps and contacts nothing. With `--go`, it does this, in order:
 
-1. Takes a deployhold for .243 (30 minutes; released in a `finally`).
+1. Takes a deployhold for .243 (30 minutes; refreshed before every wait; released in a
+   `finally`). It refuses a wait longer than the hold can cover.
 2. Opens one agent connection, with a 15 s timeout.
 3. Refuses if WINLIST shows a `#32770` dialog, or a window of TIMER9X, PKTTIME, a Quake or
    Glide game.
-4. Refuses if PROCLIST shows one of those programs.
-5. Uploads `PKTTIME.EXE`, the recording and a short `RUN.BAT` to `C:\PKTTIME`.
-6. LAUNCHes `C:\PKTTIME\RUN.BAT` (25 characters) and closes the connection.
+4. Refuses if PROCLIST shows one of those programs. Stops `RETRO_CHAT.EXE` if it runs (its
+   polls would land inside the timing), with PROCKILL, as `voodoo2/v2run.py` does.
+5. Deletes the reports an earlier run left and refuses if one is still there. Uploads
+   `PKTTIME.EXE`, the recording in 1 MiB chunks and a short `RUN.BAT` to `C:\PKTTIME`, and
+   checks each file's size with DIRLIST.
+6. LAUNCHes `C:\PKTTIME\RUN.BAT <nonce>` and closes the connection. `RUN.BAT` joins the
+   chunks (`copy /b`) and runs `check`, then `time`, each with the nonce.
 7. Waits, without touching the box.
 8. Opens a new connection and DOWNLOADs the reports.
-9. Checks WINLIST again and deletes the six files.
+9. Checks WINLIST again, deletes every file, and starts `RETRO_CHAT.EXE` again if it stopped it.
 
-- It never sends EXEC or PROCKILL.
-- It calls the run good only with `END`, `verdict=PASS` and `family=5` in the reports.
+- It never sends EXEC. Its one PROCKILL is the chat client's, which shows no dialog.
+- It calls the run good only with `END`, `verdict=PASS` and `family=5` in the reports, the
+  nonce in `DONE.TXT` and both reports, and the recording's size and md5 in both.
 - `pkttime.exe` writes into its own memory only. It loads no Glide and draws nothing.
 
 ## Tests
@@ -123,7 +133,9 @@ Without `--go` it prints its steps and contacts nothing. With `--go`, it does th
 - the cost and the decision, both ways;
 - the P5 model's pairing, AGI, x87, FIFO and BTB rules on small cases;
 - `run243.py` against a fake agent: the dry run contacts nothing; the run never sends EXEC;
-  it refuses with a dialog or TIMER9X open;
+  it refuses with a dialog or TIMER9X open; it never reads an earlier run's report; it checks
+  the nonce and the recording's md5; it stops the chat client and starts it again;
+- `pktmd5.h` against Python's hashlib (host gcc);
 - built: pkttime runs the same code as `mglx.dll`, function by function, and it is a P54C,
   Windows 95 console program.
 

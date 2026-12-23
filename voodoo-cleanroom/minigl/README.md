@@ -126,7 +126,7 @@ MGLX_WINE=1 MGLX_Q2WINE=1 MGLX_Q2PKT=1 python3 -m pytest -q -p no:cacheprovider 
   against `exports.txt`, that it builds with no warning, and that `q2wine.sh` compares the
   packets. `MGLX_WINE=1` runs `run.sh`, `MGLX_Q2WINE=1` runs `q2wine.sh`, `MGLX_Q2PKT=1`
   runs `q2pkt.sh` (it also needs the fork checkout with the packet oracle,
-  `voodoo-cleanroom/build/v2fork-xport`); each SKIPS loudly when not asked for or when a tool
+  `voodoo-cleanroom/build/v2fork-xport2`); each SKIPS loudly when not asked for or when a tool
   is missing. Since WP8's integration g2rec's fake Glide offers the transport, so mglx draws
   step C under Wine by default (`pkt: step C - transport ABI 1, ...` in its log) and
   `MGLX_TRANSPORT=0` gives step B.
@@ -234,7 +234,7 @@ continuation live). Three verdicts, in `verdicts.txt`:
   per-frame triangle list (strips and fans unrolled in GL's winding, every vertex's words in
   the layout in force), for frames 300-303, 400-403, 500-503, 600-603 and 700-703. Step B's
   calls are turned into packet words by the fork's packet oracle, run as a black box
-  (`fork_pktref_seq`, built from `voodoo-cleanroom/build/v2fork-xport`); `pktdiff.py`'s top
+  (`fork_pktref_seq`, built from `voodoo-cleanroom/build/v2fork-xport2`); `pktdiff.py`'s top
   comment says why that is not circular. A fan or polygon that step C sends partly as packets
   and step B clips whole has the same outline and other inner edges: such a region is
   accepted only when both sides have one orientation and the same boundary, and is counted.
@@ -413,7 +413,7 @@ is written or at `wglCreateContext`, and listed in the log's `switches:` line.
 | `MGLX_LOG` | `mglx.log` beside the DLL | log path; `off` = no log |
 | `MGLX_LOG_MAX` | 262144 | log size cap in bytes (at least 4096) |
 | `MGLX_STRICT` | 0 | 1: the first STUB or UNSUPPORTED event ends the process, exit code 3 |
-| `MGLX_TRANSPORT` | 1 | 0: step B even when the fork offers the transport |
+| `MGLX_TRANSPORT` | 1 | 0: step B even when the fork offers the transport. 2: the probe - look the transport up, check it as step C does, log one `pkt: step B - MGLX_TRANSPORT=2 (probe): ...` line, and stay at step B (no packet) |
 | `MGLX_VALIDATE` | 0 | 1: each step C packet is built in a private buffer, every header field and word range checked, and copied to the FIFO only if it passes; a failure writes nothing, logs `!!! pkt: step C validator: ...`, raises UNSUPPORTED and turns step C off until the next `wglCreateContext`. Also makes the x87 loops' prepared state (`mgl_pkt_prep`) again at every batch and compares it with the kept one: a difference logs `!!! pkt: MGLX_VALIDATE: the asm's prepared state was stale ...` once and uses the new one |
 | `MGLX_HDRFIRST` | 0 | 1: each step C packet is staged whole and stored header FIRST, then its words in address order - for the 86Box VM, which has no CMDFIFO hole counting (plan section 6.4, step 4). It proves the packets' contents, not silicon's header-last order (Q25), and stores every word back to back, so never a timing: `gate.py` refuses one. Logged only when set (`hdrfirst=1` in the `switches:` line and on the `pkt: step C` line) |
 | `MGLX_EMIT` | the x87 loops when built | `c`: the C emitter only; `asm`: the x87 loops for the 7- and 9-word layouts. Read by `emit_pkt.c` at each `wglCreateContext`: not in the `switches:` line; the `pkt: step C` line names the emitter |

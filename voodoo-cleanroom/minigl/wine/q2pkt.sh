@@ -43,7 +43,7 @@
 #   bash voodoo-cleanroom/minigl/wine/q2pkt.sh [outdir]   (default: minigl/out/q2pkt, gitignored)
 #   Q2DIR=<a Quake II 3.20 tree>   default /mnt/retro-share/Files/Games-Library/Quake2Win9x
 #   MGLX_DLL=<a built mglx.dll>    test that DLL instead of building one
-#   PKTREF_FORK=<fork checkout>    default voodoo-cleanroom/build/v2fork-xport (the branch with
+#   PKTREF_FORK=<fork checkout>    default voodoo-cleanroom/build/v2fork-xport2 (the branch with
 #                                  glide2x/cvg/glide/pktref); PKTREF_SEQ=<a built fork_pktref_seq>
 #                                  uses that binary instead (its colour form is checked too)
 #   Q2PKT_COLOUR=unpacked|packed   the colour form (above); default unpacked
@@ -69,7 +69,7 @@ OUT="$(mkdir -p "${1:-$MGL/out/q2pkt}" && cd "${1:-$MGL/out/q2pkt}" && pwd)"
 IMAGE="${MGLX_WINE_IMAGE:-retro-wine-gl:bookworm}"
 Q2DIR="${Q2DIR:-/mnt/retro-share/Files/Games-Library/Quake2Win9x}"
 FRAMES="${Q2_FRAMES:-300-303,400-403,500-503,600-603,700-703}"
-FORK="${PKTREF_FORK:-$VCR/build/v2fork-xport}"
+FORK="${PKTREF_FORK:-$VCR/build/v2fork-xport2}"
 COLOUR="${Q2PKT_COLOUR:-unpacked}"
 export PYTHONDONTWRITEBYTECODE=1
 case "$COLOUR" in unpacked) PACKED=0 RGBMASK=00000400 ;; packed) PACKED=1 RGBMASK=10000400 ;;

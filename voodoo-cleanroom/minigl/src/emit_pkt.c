@@ -440,6 +440,22 @@ void mgl_pkt_attach(MglCtx *c)
         mgl_log("!!! pkt: step B - the transport has a NULL member");
         return;
     }
+    if (mgl_sw.transport == MGL_TRANSPORT_PROBE) {
+        /* the zero-packet probe: the lookup, the call and the checks above are step C's own;
+         * now log what the fork answered and stay at step B. Only the gc fields the pointers
+         * name are read (host memory) - never a FIFO word, never makeRoom or forget - and
+         * em.tp stays 0, so no packet can be written by this context. A non-NULL answer is
+         * itself the CMDFIFO mode: the fork returns the transport only when its init recorded
+         * hole counting in a CMDFIFO held in memory (fbiInit7 bits 8 and 9 set, 10 clear) */
+        mgl_log("pkt: step B - MGLX_TRANSPORT=2 (probe): transport ABI %u, %u bytes, flags 0x%x, "
+                "serial %u, paramMask 0x%08x, cullStripHdr 0x%08x, vertexBytes %d, fifoRoom %d, "
+                "fifoPtr %p, CMDFIFO mode as step C needs; nothing written",
+                (unsigned)tp->abi, (unsigned)tp->size, (unsigned)tp->flags,
+                (unsigned)*tp->stateSerial, (unsigned)*tp->paramMask,
+                (unsigned)*tp->cullStripHdr, (int)*tp->vertexBytes, (int)*tp->fifoRoom,
+                (void *)*tp->fifoPtr);
+        return;
+    }
     c->em.tp = tp;
     mgl_log("pkt: step C - transport ABI %d, flags 0x%x (vertex continuation %s), "
             "emitter %s, validator %s%s", FXV2X_ABI, (unsigned)tp->flags,

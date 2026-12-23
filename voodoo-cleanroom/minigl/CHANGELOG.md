@@ -9,6 +9,38 @@ pins one.
 
 No build has reached `.243` yet.
 
+## Review fixes, round 2 - 2026-12-23 - host and Wine only, NOT on `.243`, no build number yet
+
+Built with `make dll` from a clean `minigl/` (the md5 the `.243` plans pin is in
+`voodoo2/plans/*.json`; this entry names no md5 until a build has run on `.243`). The DLL's
+code changed in one place: the probe below. The rest is the lane's tools and tests.
+
+- **`MGLX_TRANSPORT=2`: the zero-packet probe** (review R1 4). mglx looks the transport up,
+  calls it and checks it as step C does (ABI, size, every member), logs one line - `pkt: step
+  B - MGLX_TRANSPORT=2 (probe): transport ABI 1, 44 bytes, flags .., serial .., paramMask ..,
+  cullStripHdr .., vertexBytes .., fifoRoom .., fifoPtr .., CMDFIFO mode as step C needs;
+  nothing written` - and stays at step B: `em.tp` stays 0, so no packet can be written.
+  [V] `test_minigl_packet.c` (23 checks). Its plan is `voodoo2/plans/xport2_probe.json`, its
+  verdict `voodoo2/tools/probejudge.py`. NOT RUN on `.243`.
+- **The NULL-member test covers all eight members** (review R2 7): each of `fifoPtr`,
+  `fifoRoom`, `cullStripHdr`, `paramMask`, `vertexBytes`, `stateSerial`, `makeRoom`, `forget`
+  set to 0 in turn gives `!!! pkt: step B - the transport has a NULL member` and step B.
+- **"Streams: SAME" above is the C triangle setup's.** The fork's oracle runs
+  `_trisetup_nogradients` (C); `glide2x_v2.dll` uses the asm setup. [I] they agree packet for
+  packet: not compared. An asm-against-C packet diff is a precondition of the first step C run
+  (`voodoo2/gate.py`'s step C record, `asm_diff`).
+- **`pkttime` names its run** (review R2 8): a fifth argument, a nonce (letters and digits, at
+  most 16), and the recording's md5 (`tools/pkttime/pktmd5.h`, CRT-free; [V] equal to md5sum
+  for every size 0 to 100,000 bytes) go into a `run nonce=.. recording_bytes=.. recording_md5=..`
+  line in both reports. `run243.py` checks both and refuses a report from an earlier run.
+- **`run243.py`** (review R2 8 and 4): uploads in 1 MiB chunks and joins them on the box
+  (`copy /b`), checks each upload's size with DIRLIST, deletes the old reports first, refreshes
+  its deployhold before every wait, stops `RETRO_CHAT.EXE` before the LAUNCH (PROCKILL, as
+  `voodoo2/v2run.py` does) and starts it again in its `finally`.
+- **The `.243` plans hold every mglx run at step B by the environment** (review R2 1):
+  `MGLX_TRANSPORT=0` and `FX_V2_CMD_TRANSPORT=0` on every mglx cell, the probe aside; the
+  step C plans are refused unless attended. That is the lane's (`voodoo2/README.md`).
+
 ## Step C under unpacked colour; pkttime - 2026-12-23 - host and Wine only, NOT on `.243`, no build number yet
 
 Built with `make dll`, which does not bump `.buildnum`: `mglx 0.1.1`, 133,120 bytes, and

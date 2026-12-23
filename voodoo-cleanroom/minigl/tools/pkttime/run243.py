@@ -14,26 +14,38 @@ the x87 bodies' clocks on the real CPU - and 'pktcost.py cost' turns it into the
 
 Without --go it prints the steps and contacts nothing. With --go, the .243 rules (each has cost a
 trip to the box):
-  - a deployhold (scripts/fleet/deployhold.py) for the whole span, released in a finally;
+  - a deployhold (scripts/fleet/deployhold.py) for the whole span, REFRESHED before every wait
+    and released in a finally; a --wait the hold cannot cover is refused before any contact;
   - one agent connection at a time, closed gracefully (Win98 Winsock dies on an RST), 15 s
     timeouts (>= 8 s: the P166 answers slowly);
   - before anything: WINLIST has no #32770 dialog and no window of the lane's tools or a game,
     and PROCLIST runs no TIMER9X.EXE, PKTTIME.EXE or game - found ones are REPORTED, never
-    closed or killed (a TIMER9X.EXE console was open on .243 at 02:45 on 2026-12-23: whoever
-    runs this finds out what started it first);
-  - UPLOAD the exe, the recording and a COMMAND.COM batch to C:\\PKTTIME, read back by DIRLIST;
-  - one LAUNCH of the batch (a line far under 127 characters; the batch ends with CLS so its
-    DOS box closes), then the connection is closed and the box is left alone for --wait
-    seconds: no contact during the timed run;
+    closed or killed (a finished TIMER9X.EXE console stood on .243 from 2026-12-21: the lane's
+    timeGetTime study left it; voodoo2/tools/timer9xclose.py closes it, once, gracefully);
+  - RETRO_CHAT.EXE, the box's own chat client, is stopped for the run (it polls the agent) and
+    started again afterwards, whatever happened;
+  - the three outputs and any earlier DEMO1.PKR are DELETEd first, and DIRLIST must show them
+    gone before the LAUNCH: a report left from an earlier run cannot be read for this one;
+  - UPLOAD the exe, a COMMAND.COM batch, and the 8 MB recording in 1 MB pieces (D0, D1, ...:
+    never an 8 MB frame to a 64 MB Win98 box), each read back by DIRLIST at its exact size; the
+    batch joins them with COPY /B, and pkttime computes the joined file's MD5 itself;
+  - one LAUNCH of the batch with a fresh nonce (a line far under 127 characters; the batch ends
+    with CLS so its DOS box closes), then the connection is closed and the box is left alone for
+    --wait seconds: no contact during the timed run;
   - files come back with DOWNLOAD, never EXEC type/find/more; no EXEC at all;
-  - after: WINLIST again (no #32770), the four files DELETEd.
-Then: python3 ../pktcost.py pkttime <out>/TIME.TXT --json <out>/tsc243.json and
+  - DONE.TXT must carry the nonce, and TIME.TXT and CHECK.TXT a "run" line with the nonce, the
+    recording's size and its MD5 as sent - otherwise the run is not this one, or not this
+    recording, and it does not pass;
+  - after: WINLIST again (no #32770), every file DELETEd.
+Then: python3 ../pktcost.py pkttime <out>/243_time.txt --json <out>/tsc243.json and
       python3 ../pktcost.py cost <mix.json> <out>/tsc243.json --twins <p5.json>
 """
 import argparse
 import asyncio
+import hashlib
 import json
 import os
+import secrets
 import subprocess
 import sys
 
@@ -41,40 +53,61 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 DEPLOYHOLD = os.path.join(ROOT, "scripts", "fleet", "deployhold.py")
 BOX_DIR = "C:\\PKTTIME"
-FILES = (("pkttime.exe", "PKTTIME.EXE"), ("demo1.pktrec", "DEMO1.PKR"))
+EXE = ("pkttime.exe", "PKTTIME.EXE")
+REC = ("demo1.pktrec", "DEMO1.PKR")
+OUTPUTS = ("DONE.TXT", "TIME.TXT", "CHECK.TXT")
+CHUNK = 1 << 20                     # one UPLOAD frame at most (8 MB in one has never been tried there)
+MAX_CHUNKS = 30                     # the COPY /B line stays far under COMMAND.COM's 127 characters
 REFUSE_PROCS = ("timer9x.exe", "pkttime.exe", "quake2.exe", "hl.exe", "glquake.exe", "quake.exe",
                 "hexen2.exe", "glh2.exe")
+CHAT = "retro_chat.exe"
+CHAT_LAUNCH = "LAUNCH C:\\RETRO_AGENT\\retro_chat.exe"
 WINDOW_WORDS = ("TIMER9X", "PKTTIME", "QUAKE", "GLIDE", "HEXEN")
 TIMEOUT = 15.0
+HOLD_MIN = 30                       # deployhold minutes, refreshed before every wait
+MORE_WAITS = 4                      # after --wait, up to this many 60 s waits for DONE.TXT
 SECRET = os.environ.get("RETRO_AGENT_SECRET", "retro-agent-secret")   # the fleet convention (v2run.py)
 
 
-def run_bat(reps):
-    """COMMAND.COM dialect, CRLF; CLS last so Win98 closes the DOS box (CLAUDE.md, 'A DOS game's
-    window stays open')"""
+def max_wait():
+    """the longest --wait one hold covers, with the later waits and five minutes to spare"""
+    return HOLD_MIN * 60 - MORE_WAITS * 60 - 300
+
+
+def chunk_names(n):
+    return ["D%d" % k for k in range((n + CHUNK - 1) // CHUNK or 1)]
+
+
+def run_bat(reps, nchunks):
+    """COMMAND.COM dialect, CRLF; %1 is the nonce; CLS last so Win98 closes the DOS box
+    (CLAUDE.md, 'A DOS game's window stays open')"""
     lines = ["@echo off", "C:", "cd \\PKTTIME",
-             "PKTTIME.EXE check DEMO1.PKR CHECK.TXT",
-             "PKTTIME.EXE time DEMO1.PKR TIME.TXT %d" % reps,
-             "echo done>DONE.TXT", "cls"]
+             "copy /b %s %s" % ("+".join(chunk_names(nchunks * CHUNK)), REC[1]),
+             "PKTTIME.EXE check %s CHECK.TXT 1 %%1" % REC[1],
+             "PKTTIME.EXE time %s TIME.TXT %d %%1" % (REC[1], reps),
+             "echo done %1>DONE.TXT", "cls"]
     return ("\r\n".join(lines) + "\r\n").encode("ascii")
 
 
-def launch_line():
-    return "LAUNCH %s\\RUN.BAT" % BOX_DIR
+def launch_line(nonce="0123abcd"):
+    return "LAUNCH %s\\RUN.BAT %s" % (BOX_DIR, nonce)
 
 
 def steps(host, reps, wait):
-    return ["deployhold.py hold %s 30 pkttime run243 (released in a finally)" % host,
+    return ["refuse a --wait over %d s (a %d-minute hold, %d later waits of 60 s)" % (max_wait(), HOLD_MIN, MORE_WAITS),
+            "deployhold.py hold %s %d pkttime run243 (refreshed before every wait, released in a finally)" % (host, HOLD_MIN),
             "connect %s:9898, timeout %.0f s; PING" % (host, TIMEOUT),
             "WINLIST: stop on a #32770 dialog or a lane tool/game window (report, close nothing)",
-            "PROCLIST: stop on any of %s (report, kill nothing)" % ", ".join(REFUSE_PROCS),
-            "MKDIR %s; UPLOAD %s, RUN.BAT; DIRLIST: sizes as sent" % (
-                BOX_DIR, ", ".join(b for _, b in FILES)),
-            "%s (%d characters; check, then time with %d repeats)" % (launch_line(), len(launch_line()), reps),
-            "close; leave the box alone %d s (the timed run)" % wait,
-            "connect; DOWNLOAD DONE.TXT (up to 4 more waits of 60 s, one DOWNLOAD each), TIME.TXT, CHECK.TXT",
-            "WINLIST: no #32770; DELETE the four files; close",
-            "pktcost.py pkttime TIME.TXT; pktcost.py cost <mix> <tsc243.json> --twins <p5.json>"]
+            "PROCLIST: stop on any of %s (report, kill nothing); stop %s if it runs" % (", ".join(REFUSE_PROCS), CHAT),
+            "MKDIR %s; DELETE %s and %s; UPLOAD %s, RUN.BAT and the recording in 1 MB pieces D0..Dn; "
+            "DIRLIST: every piece at its size, no output left" % (BOX_DIR, ", ".join(OUTPUTS), REC[1], EXE[1]),
+            "%s (%d characters, a fresh nonce; copy /b the pieces, check, then time with %d repeats)" % (
+                launch_line(), len(launch_line()), reps),
+            "close; refresh the hold; leave the box alone %d s (the timed run)" % wait,
+            "connect; DOWNLOAD DONE.TXT (up to %d more waits of 60 s, one DOWNLOAD each), TIME.TXT, CHECK.TXT" % MORE_WAITS,
+            "DONE.TXT carries the nonce; TIME.TXT and CHECK.TXT: the nonce and the recording's size and MD5",
+            "WINLIST: no #32770; DELETE every file; close; %s if it was stopped" % CHAT_LAUNCH,
+            "pktcost.py pkttime 243_time.txt; pktcost.py cost <mix> <tsc243.json> --twins <p5.json>"]
 
 
 class Refused(Exception):
@@ -116,14 +149,61 @@ def procs_problem(text):
     return ", ".join(found) or None
 
 
-async def run(outdir, host, reps, wait, connect, hold, sleep, log=print):
-    blobs = {}
-    for local, box in FILES:
-        with open(os.path.join(outdir, local), "rb") as f:
-            blobs[box] = f.read()
-    blobs["RUN.BAT"] = run_bat(reps)
-    if len(launch_line()) >= 127:
-        raise Refused("the LAUNCH line is %d characters" % len(launch_line()))
+def run_line(text):
+    """the report's "run" line as a dict, or None"""
+    for ln in (text or "").replace("\r", "").split("\n"):
+        if ln.startswith("run "):
+            return dict(t.split("=", 1) for t in ln.split()[1:] if "=" in t)
+    return None
+
+
+def report_problems(name, text, nonce, rec):
+    """why a TIME.TXT / CHECK.TXT is not this run's whole report on this recording; [] when it is"""
+    bad = []
+    if "\nEND" not in "\n" + (text or "").replace("\r", ""):
+        bad.append("%s has no END line" % name)
+    if "verdict=PASS" not in (text or ""):
+        bad.append("%s has no verdict=PASS" % name)
+    r = run_line(text)
+    if r is None:
+        bad.append("%s has no run line (a pkttime from before the nonce)" % name)
+        return bad
+    if r.get("nonce") != nonce:
+        bad.append("%s says nonce %s, this run's is %s: not this run's report" % (name, r.get("nonce"), nonce))
+    if r.get("recording_bytes") != str(len(rec)) or r.get("recording_md5") != hashlib.md5(rec).hexdigest():
+        bad.append("%s read a recording of %s bytes, md5 %s - not the %d bytes, md5 %s sent" % (
+            name, r.get("recording_bytes"), r.get("recording_md5"), len(rec), hashlib.md5(rec).hexdigest()))
+    return bad
+
+
+def listing(text):
+    """{NAME: size} from a DIRLIST"""
+    try:
+        return {str(e.get("name", "")).upper(): e.get("size") for e in json.loads(text) if not e.get("is_dir")}
+    except (ValueError, AttributeError, TypeError):
+        raise Refused("DIRLIST %s did not parse" % BOX_DIR)
+
+
+async def run(outdir, host, reps, wait, connect, hold, sleep, log=print, nonce=None):
+    nonce = nonce or secrets.token_hex(4)
+    with open(os.path.join(outdir, EXE[0]), "rb") as f:
+        exe = f.read()
+    with open(os.path.join(outdir, REC[0]), "rb") as f:
+        rec = f.read()
+    names = chunk_names(len(rec))
+    if len(names) > MAX_CHUNKS:
+        raise Refused("the recording is %d bytes: %d pieces, more than %d" % (len(rec), len(names), MAX_CHUNKS))
+    blobs = {EXE[1]: exe}
+    for k, n in enumerate(names):
+        blobs[n] = rec[k * CHUNK:(k + 1) * CHUNK]
+    blobs["RUN.BAT"] = run_bat(reps, len(names))
+    if any(len(ln) >= 127 for ln in blobs["RUN.BAT"].decode("ascii").split("\r\n")):
+        raise Refused("a RUN.BAT line is 127 characters or more")
+    if len(launch_line(nonce)) >= 127:
+        raise Refused("the LAUNCH line is %d characters" % len(launch_line(nonce)))
+    if wait > max_wait():
+        raise Refused("--wait %d s is more than one %d-minute hold covers (%d s at most)" % (wait, HOLD_MIN, max_wait()))
+    chat = {"stopped": False, "started": False}
     hold("hold", host)
     try:
         async def before(c):
@@ -131,50 +211,93 @@ async def run(outdir, host, reps, wait, connect, hold, sleep, log=print):
             w = windows_problem(await c.command_text("WINLIST"))
             if w:
                 raise Refused("windows open on %s: %s - find out what started them; nothing closed" % (host, w))
-            p = procs_problem(await c.command_text("PROCLIST"))
+            plist = await c.command_text("PROCLIST")
+            p = procs_problem(plist)
             if p:
                 raise Refused("running on %s: %s - nothing killed" % (host, p))
+            for pr in json.loads(plist):
+                if str(pr.get("name", "")).split("\\")[-1].lower() == CHAT:
+                    await c.command_text("PROCKILL %d" % int(pr["pid"]))
+                    chat["stopped"] = True
+            if chat["stopped"]:
+                log("stopped %s for the run" % CHAT)
             await c.command_text("MKDIR %s" % BOX_DIR)
+            for name in OUTPUTS + (REC[1],):
+                try:
+                    await c.command_text("DELETE %s\\%s" % (BOX_DIR, name))
+                except Exception:      # noqa: BLE001 - absent is what we want; DIRLIST decides
+                    pass
             for name, b in blobs.items():
                 await c.send_command("UPLOAD %s\\%s" % (BOX_DIR, name), binary_payload=b)
-            listing = (await c.command_text("DIRLIST %s" % BOX_DIR)).upper()
+            have = listing(await c.command_text("DIRLIST %s" % BOX_DIR))
             for name, b in blobs.items():
-                if name not in listing or str(len(b)) not in listing:
-                    raise Refused("%s did not land whole in %s" % (name, BOX_DIR))
-            await c.command_text(launch_line())
+                if have.get(name.upper()) != len(b):
+                    raise Refused("%s did not land whole in %s (%s bytes there, %d sent)" % (
+                        name, BOX_DIR, have.get(name.upper()), len(b)))
+            left = [n for n in OUTPUTS + (REC[1],) if n.upper() in have]
+            if left:
+                raise Refused("%s still in %s after DELETE - an earlier run's output; not launched" % (
+                    ", ".join(left), BOX_DIR))
+            await c.command_text(launch_line(nonce))
         await session(connect, host, before)
-        log("launched; leaving %s alone for %d s" % (host, wait))
+        log("launched (nonce %s); leaving %s alone for %d s" % (nonce, host, wait))
+        hold("hold", host)
         await sleep(wait)
         got = {}
-        for attempt in range(5):
+        for attempt in range(MORE_WAITS + 1):
             async def fetch(c):
                 try:
-                    await c.command_binary("DOWNLOAD %s\\DONE.TXT" % BOX_DIR)
-                except Exception:
+                    done = await c.command_binary("DOWNLOAD %s\\DONE.TXT" % BOX_DIR)
+                except Exception:      # noqa: BLE001 - not there yet
                     return False
+                got["DONE.TXT"] = done
                 for name in ("TIME.TXT", "CHECK.TXT"):
                     got[name] = await c.command_binary("DOWNLOAD %s\\%s" % (BOX_DIR, name))
                 w = windows_problem(await c.command_text("WINLIST"))
                 if w:
                     log("after the run: %s (left as it is)" % w)
-                for name in list(blobs) + ["TIME.TXT", "CHECK.TXT", "DONE.TXT"]:
-                    await c.command_text("DELETE %s\\%s" % (BOX_DIR, name))
+                for name in list(blobs) + list(OUTPUTS) + [REC[1]]:
+                    try:
+                        await c.command_text("DELETE %s\\%s" % (BOX_DIR, name))
+                    except Exception:      # noqa: BLE001 - reported by the listing below
+                        pass
+                rest = [n for n in listing(await c.command_text("DIRLIST %s" % BOX_DIR))]
+                if rest:
+                    log("left in %s: %s" % (BOX_DIR, ", ".join(sorted(rest))))
                 return True
             if await session(connect, host, fetch):
                 break
+            if attempt == MORE_WAITS:
+                raise Refused("no DONE.TXT after %d s: the files are left on the box" % (wait + MORE_WAITS * 60))
             log("not done yet; waiting 60 s more")
+            hold("hold", host)
             await sleep(60)
-        else:
-            raise Refused("no DONE.TXT after %d s: the files are left on the box" % (wait + 4 * 60))
         for name, b in got.items():
             with open(os.path.join(outdir, "243_" + name.lower()), "wb") as f:
                 f.write(b)
-        t = got["TIME.TXT"].decode("ascii", "replace")
-        ok = "\nEND" in t.replace("\r", "") and "verdict=PASS" in t and " family=5 " in t
-        log("TIME.TXT %s: %s" % ("PASS, a P54C" if ok else "NOT a clean P54C report", t.splitlines()[1] if
-                                 len(t.splitlines()) > 1 else "?"))
-        return ok
+        bad = []
+        if nonce not in got["DONE.TXT"].decode("ascii", "replace").split():
+            bad.append("DONE.TXT does not carry this run's nonce %s: %r" % (nonce, got["DONE.TXT"][:40]))
+        texts = {n: got[n].decode("ascii", "replace") for n in ("TIME.TXT", "CHECK.TXT")}
+        for n, t in texts.items():
+            bad += report_problems(n, t, nonce, rec)
+        t = texts["TIME.TXT"]
+        if " family=5 " not in t:
+            bad.append("TIME.TXT is not from a family 5 CPU (a P54C)")
+        for b in bad:
+            log("NOT A PASS: %s" % b)
+        log("TIME.TXT %s: %s" % ("PASS, a P54C, this run and this recording" if not bad else "NOT a clean P54C report",
+                                 t.splitlines()[1] if len(t.splitlines()) > 1 else "?"))
+        return not bad
     finally:
+        if chat["stopped"]:
+            async def restart(c):
+                await c.command_text(CHAT_LAUNCH)
+            try:
+                await session(connect, host, restart)
+                log("%s started again" % CHAT)
+            except Exception as e:     # noqa: BLE001 - said loudly; a person restarts it
+                log("!!! %s was stopped and could NOT be started again (%s): start it on the box" % (CHAT, e))
         hold("release", host)
 
 
@@ -186,10 +309,14 @@ def main(argv=None):
     ap.add_argument("--reps", type=int, default=5)
     ap.add_argument("--wait", type=int, default=150)
     a = ap.parse_args(argv)
-    for local, _ in FILES:
+    for local, _ in (EXE, REC):
         if not os.path.exists(os.path.join(a.outdir, local)):
             print("missing %s in %s" % (local, a.outdir), file=sys.stderr)
             return 2
+    if a.wait > max_wait():
+        print("REFUSED: --wait %d s is more than one %d-minute hold covers (%d s at most)"
+              % (a.wait, HOLD_MIN, max_wait()), file=sys.stderr)
+        return 1
     if not a.go:
         print("pkttime on %s - the plan (nothing contacted; --go to run it):" % a.host)
         for k, s in enumerate(steps(a.host, a.reps, a.wait), 1):
@@ -204,7 +331,7 @@ def main(argv=None):
         return c
 
     def hold(what, host):
-        cmd = [sys.executable, DEPLOYHOLD, what, host] + (["30", "pkttime run243"] if what == "hold" else [])
+        cmd = [sys.executable, DEPLOYHOLD, what, host] + ([str(HOLD_MIN), "pkttime run243"] if what == "hold" else [])
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
         if r.returncode != 0 and what == "hold":
             raise Refused("deployhold refused: %s" % (r.stderr or r.stdout).strip())

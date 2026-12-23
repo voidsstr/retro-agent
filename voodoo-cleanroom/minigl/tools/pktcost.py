@@ -382,12 +382,15 @@ REPORT_LAYOUT_RE = re.compile(r"^layout (\w+) pmask=0x([0-9a-f]+) words=(\d+) ca
 
 
 def pkttime_report(text):
-    """pkttime's report: the header, the cpu, per pass and layout rows, the check verdict"""
-    out = {"rows": [], "cpu": None, "head": None, "check": None, "end": False}
+    """pkttime's report: the header, the run line, the cpu, per pass and layout rows, the check
+    verdict"""
+    out = {"rows": [], "cpu": None, "head": None, "run": None, "check": None, "end": False}
     for ln in text.splitlines():
         ln = ln.rstrip("\r")
         if ln.startswith("pkttime "):
             out["head"] = dict(t.split("=", 1) for t in ln.split()[2:] if "=" in t)
+        elif ln.startswith("run "):     # the caller's nonce, the recording's size and MD5
+            out["run"] = dict(t.split("=", 1) for t in ln.split()[1:] if "=" in t)
         elif ln.startswith("cpu "):
             out["cpu"] = dict(t.split("=", 1) for t in ln.split()[1:] if "=" in t)
         elif ln.startswith("check "):
