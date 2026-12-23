@@ -1,0 +1,12 @@
+trace perf_1222/glide094l_fifostat/traces/fifostat_rt_fs.bin: 100 usable frames; I(B) = 162.8 + 0.944*B cycles
+draws/frame 146.5; exact repeats of the previous draw's packet sizes 16.2/frame, 11.0 % of the vertex bytes
+FIFOSTAT hooks: 165 cycles a session -> 0.236 ms a frame
+partial packets: p = 1 - 2302/9693 = 0.7625; 9148 array triangles x sliced share 0.944
+  k  pk/call  ideal  calls/f extra pk/f  hdr B/f  bus ms  cpu ms
+  5    0.999  0.763     1728        409     1636  0.0071   0.033
+ 10    1.936  1.525      864        355     1419  0.0062   0.029
+ 15    2.727  2.288      576        253     1011  0.0044   0.021
+ 20    3.457  3.050      432        176      703  0.0031   0.014
+ 30    4.972  4.575      288        114      457  0.0020   0.009
+grDrawVertexArray calls today >= 200.0 L runs + 182.0 F packets = 382.0/frame; 0.021 ms/frame of its own time -> <= 110 cycles a call
+walk today: clip_elt_triangles 0.063 ms/frame / 9148 array triangles -> >= 13.8 cycles a triangle if every one is walked

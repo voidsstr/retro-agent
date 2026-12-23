@@ -1,0 +1,35 @@
+trace perf_1222/glide094l_fifostat/traces/fifostat_rt_fs.bin: 100 usable frames; I(B) = 162.8 + 0.944*B cycles; R 230 MB/s, L 940 B; gains applied to the 9.447 ms body frame
+every figure below is a model output [I] unless marked measured
+
+measured: the first event after a draw's last packet, per frame
+    86.0  gtex.c:3045 (ICD call)
+    31.8  the next draw's first packet
+    21.0  gtex.c:1135 (ICD call)
+     4.0  gtex.c:2633 (ICD call)
+     1.0  a validate session (gsst.c:3921)
+     1.0  a validate session (distate.c:2392)
+     1.0  gsst.c:3608 (ICD call)
+     0.7  a read (swap, LFB, status)
+
+check: no change reproduces every frame exactly: True (gain -0.000000 ms)
+check: B design, this sequential replay 0.4135 ms; interleave_sim's open loop 0.4135 ms
+
+case                                                       | gain ms    fps |      stall ms | defer/f    B/f   imm entry
+B alone, the design (k 10, first 5)                        |   0.413 +4.58% | 1.403->0.705 |     0.0      0   0.0   0.0
+D alone, tail >= 433 B, flush site-aware                   |   0.126 +1.35% | 1.403->1.259 |    90.8  60534  65.7  25.1
+D alone, tail >= 940 B, flush site-aware                   |   0.218 +2.37% | 1.403->1.167 |    90.8 111509  65.7  25.1
+D alone, tail >= 1300 B, flush site-aware                  |   0.230 +2.50% | 1.403->1.155 |    90.8 138533  65.7  25.1
+D alone, tail >= 2000 B, flush site-aware                  |   0.219 +2.37% | 1.403->1.166 |    90.8 198591  65.7  25.1
+D alone, tail >= 940 B, site-aware, ovh 0.5 us             |   0.193 +2.08% | 1.403->1.165 |    90.8 111509  65.7  25.1
+D alone, tail >= 940 B, site-aware, ovh 1.0 us             |   0.150 +1.61% | 1.403->1.162 |    90.8 111509  65.7  25.1
+D alone, tail >= 940 B, site-aware, every draw (min 0)     |   0.223 +2.42% | 1.403->1.156 |   122.6 127945  91.3  31.3
+D alone, tail >= 940 B, flush before j (bound, not buildab |   0.166 +1.78% | 1.403->1.220 |    90.8 111509  65.7  25.1
+D alone, tail >= 940 B, flush W before j (bound, optimisti |   0.222 +2.41% | 1.403->1.163 |    90.8 111509  65.7  25.1
+D alone, tail >= 1300 B, flush W before j (bound, optimist |   0.235 +2.55% | 1.403->1.150 |    90.8 138533  65.7  25.1
+B + D, tail >= 940 B, site-aware                           |   0.442 +4.91% | 1.403->0.658 |    90.8 111509  65.7  25.1
+B + D, tail >= 1300 B, site-aware                          |   0.421 +4.67% | 1.403->0.679 |    90.8 138533  65.7  25.1
+B + D, tail >= 940 B, site-aware, ovh 0.5 us               |   0.416 +4.61% | 1.403->0.657 |    90.8 111509  65.7  25.1
+B at overhead x2 alone                                     |   0.326 +3.58% | 1.403->0.508 |     0.0      0   0.0   0.0
+B at overhead x2 + D, tail >= 940 B, site-aware            |   0.329 +3.60% | 1.403->0.487 |    90.8 111509  65.7  25.1
+B at overhead x3 alone                                     |   0.219 +2.38% | 1.403->0.330 |     0.0      0   0.0   0.0
+B at overhead x3 + D, tail >= 940 B, site-aware            |   0.199 +2.15% | 1.403->0.332 |    90.8 111509  65.7  25.1

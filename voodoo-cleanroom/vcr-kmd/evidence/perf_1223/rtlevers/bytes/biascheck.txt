@@ -1,0 +1,32 @@
+zaColor[23:0] in W mode at 32 bpp, as a signed 24-bit number, per bias level L
+(one 16-bit W step = 256 in this field if W24 = W16 << 8, as the clear assumes)
+      L  release, native 32bpp  release, forced 32bpp  debug-only path
+      0                      0                      0              255
+      1                      1                    256              511
+     -1                     -1                   -256               -1
+     -2                     -2                   -512             -257
+     -4                     -4                  -1024             -769
+      8                      8                   2048             2303
+     -8                     -8                  -2048            -1793
+    127                    127                  32512            32767
+    128                    128                  32768           -32513
+   -129                   -129                 -33024            32767
+    256                    256                  65536              255
+   -256                   -256                 -65536              255
+  -1024                  -1024                -262144              255
+  -4096                  -4096               -1048576              255
+ -12288                 -12288               -3145728              255
+  32767                  32767                8388352               -1
+ -32768                 -32768               -8388608              255
+
+what the ICD must pass to get N 16-bit W steps of bias at a native 32-bpp open: L = 256 N
+   N     -1 -> L      -256 -> field      -256 (fits in 24 bits)
+   N     -4 -> L     -1024 -> field     -1024 (fits in 24 bits)
+   N    -64 -> L    -16384 -> field    -16384 (fits in 24 bits)
+   N  -4096 -> L  -1048576 -> field  -1048576 (fits in 24 bits)
+   N -32768 -> L  -8388608 -> field  -8388608 (fits in 24 bits)
+
+the debug-only path, for the record (never reaches the chip in either build):
+   only L's low 8 bits survive: -2 -> -257  128 -> -32513  -4096 -> 255
+
+glClear's depth at 32 bpp in W mode (gglide.c:1570-1571): 0xFFFF -> 0xffffff  0x8000 -> 0x8000ff

@@ -1,0 +1,267 @@
+{
+ "wicked3d_check": {
+  "ours": {
+   "verts": 21808.649,
+   "vertex_bytes": 699925.709,
+   "tri_packets": 7208.883,
+   "fifo_bytes": 712852.439,
+   "fifo_room_wait_ms": 0.114,
+   "swap_wait_ms": 0.025,
+   "validate_state": 54.0,
+   "validate_regs": 80.0,
+   "fps": 102.134,
+   "bytes_per_vertex_no_headers": 30.771744595458433
+  },
+  "wicked3d": {
+   "verts": 22067.679,
+   "vertex_bytes": 708038.024,
+   "tri_packets": 7355.893,
+   "fifo_bytes": 721535.905,
+   "fifo_room_wait_ms": 0.291,
+   "swap_wait_ms": 0.015,
+   "validate_state": 53.211,
+   "validate_regs": 110.055,
+   "fps": 117.786,
+   "bytes_per_vertex_no_headers": 30.75151002513676
+  },
+  "frame_ms_gap": 1.3010854636154754
+ },
+ "per_byte_ms": {
+  "rt": 3.683556887418074e-06,
+  "q3": 3.233762330740528e-06,
+  "tse": 3.342348048515864e-06
+ },
+ "w_share_traced": [
+  0.1259656541100428,
+  0.12599006245639477,
+  0.1249606977077739
+ ],
+ "rtcw32": {
+  "x16": {
+   "fps": 102.134,
+   "fifo_room_wait_ms": 0.114,
+   "vertex_bytes": 699925.709
+  },
+  "x32": {
+   "fps": 74.335,
+   "fifo_room_wait_ms": 2.706,
+   "vertex_bytes": 699925.474
+  }
+ },
+ "q3_32": {
+  "shadow_m2_added_ms": {
+   "q3_16": 0.9029727391415268,
+   "q3_32": 0.48889638372555844
+  },
+  "visible_share": 0.5414298378380298,
+  "fps_m0": 122.3,
+  "gstats_1215": {
+   "verts": 7976.933,
+   "vertex_bytes": 252699.67,
+   "tri_packets": 2593.472,
+   "fifo_bytes": 263926.368,
+   "fifo_room_wait_ms": 0.455,
+   "swap_wait_ms": 0.985,
+   "validate_state": 37.477,
+   "validate_regs": 63.637,
+   "fps": 116.346
+  },
+  "levers": {
+   "W": {
+    "ms_at_most": 0.05897301240795125,
+    "fps_at_most": 123.18848455424079
+   },
+   "C36": {
+    "ms_at_most": 0.015121712272290321,
+    "fps_at_most": 122.52659890446124
+   },
+   "W+C36": {
+    "ms_at_most": 0.07297358021418618,
+    "fps_at_most": 123.40131588115159
+   },
+   "W+Call": {
+    "ms_at_most": 0.11436591051956288,
+    "fps_at_most": 124.0348696259559
+   }
+  }
+ },
+ "calibration": {
+  "q3": {
+   "whole_process_bytes_mean": 332698332.0,
+   "runs": 6,
+   "demo_frames": 1260,
+   "trace_bytes_per_frame": 267341.72,
+   "ratio": 0.9876733614121105
+  },
+  "rt": {
+   "whole_process_bytes_mean": 348088698.4,
+   "runs": 10,
+   "demo_frames": 421,
+   "trace_bytes_per_frame": 694348.0,
+   "ratio": 1.190777550236058
+  }
+ },
+ "cs": {
+  "whole_process_bytes_mean": 135030524.66666666,
+  "runs": 6,
+  "demo_frames": 1045,
+  "bytes_per_frame_at_most": 129215.8130781499,
+  "fps_m0": 130.12099999999998,
+  "W_bytes_at_most": [
+   16146.898157122909,
+   16279.908360069938
+  ],
+  "W_ms_at_most": [
+   0.05221523101880771,
+   0.0599679685662707
+  ],
+  "W_pct_at_most": [
+   0.6794298075398278,
+   0.780309203781171
+  ],
+  "W_fps_at_most": [
+   131.01112865930565,
+   131.14433128727185
+  ]
+ },
+ "q2": {
+  "whole_process_bytes_mean": 180946488.0,
+  "runs": 6,
+  "demo_frames": 688,
+  "bytes_per_frame_at_most": 263003.61627906974,
+  "fps_m0": 173.0,
+  "W_bytes_at_most": [
+   32865.115389900195,
+   33135.84204125768
+  ],
+  "W_ms_at_most": [
+   0.10627797214330005,
+   0.1220577591714721
+  ],
+  "W_pct_at_most": [
+   1.838608918079091,
+   2.1115992336664675
+  ],
+  "W_fps_at_most": [
+   176.24037118180436,
+   176.73186878694966
+  ]
+ },
+ "doom3": {
+  "fps": 12.2,
+  "frame_ms": 81.9672131147541,
+  "tris_per_frame": {
+   "depth fill": 19189,
+   "shadows": 40026,
+   "other": 3636,
+   "interactions": 65408
+  },
+  "W_interactions (every triangle sent)": {
+   "bytes": 784896.0,
+   "ms": [
+    2.5381671183489174,
+    2.891209066706897
+   ],
+   "pct": [
+    3.096563884385679,
+    3.527275061382414
+   ],
+   "why": "textured: OOZ goes, OOW stays"
+  },
+  "W_interactions (half culled by Glide before sending)": {
+   "bytes": 392448.0,
+   "ms": [
+    1.2690835591744587,
+    1.4456045333534484
+   ],
+   "pct": [
+    1.5482819421928395,
+    1.763637530691207
+   ],
+   "why": "textured: OOZ goes, OOW stays"
+  },
+  "C_shadows_colour_masked (every triangle sent)": {
+   "bytes": 480312.0,
+   "ms": [
+    1.5532148526026446,
+    1.76925657570955
+   ],
+   "pct": [
+    1.8949221201752264,
+    2.1584930223656507
+   ],
+   "why": "colour writes off: PARGB carries nothing, IF those vertices carry it today"
+  },
+  "C_shadows_colour_masked (half culled by Glide before sending)": {
+   "bytes": 240156.0,
+   "ms": [
+    0.7766074263013223,
+    0.884628287854775
+   ],
+   "pct": [
+    0.9474610600876132,
+    1.0792465111828253
+   ],
+   "why": "colour writes off: PARGB carries nothing, IF those vertices carry it today"
+  }
+ },
+ "switch": {
+  "profile": "perf_1221/rtstk/prof_rt_stk.report.txt",
+  "us_per_frame": {
+   "__grValidateTMUState": 46.82075644070894,
+   "_fxSetupDoubleTMU_NoLock": 32.77452950849626,
+   "_fx_sh_grTexCombineExtPair": 28.09245386442536,
+   "_fxSetupSingleTMU_NoLock": 23.41037822035447,
+   "__grValidateState (not in the top 40, so at most)": 18.728302576283575
+  },
+  "validations_per_frame": 54.0,
+  "us_per_validation": {
+   "__grValidateTMUState": 0.8670510451983137,
+   "_fxSetupDoubleTMU_NoLock": 0.6069357316388196,
+   "_fx_sh_grTexCombineExtPair": 0.5202306271189882,
+   "_fxSetupSingleTMU_NoLock": 0.43352552259915683,
+   "__grValidateState (not in the top 40, so at most)": 0.34682041807932545
+  },
+  "full_switch_us": 2.7745633446346036,
+  "breakeven_vertices": {
+   "rt": {
+    "ns_saved_per_vertex": 15.85278835686098,
+    "1.0us": 63.080385449491395,
+    "2.8us": 175.02052523358083,
+    "4.0us": 252.32154179796558
+   },
+   "q3": {
+    "ns_saved_per_vertex": 12.40488150113623,
+    "1.0us": 80.61342624743368,
+    "2.8us": 223.66705755153455,
+    "4.0us": 322.4537049897347
+   },
+   "tse": {
+    "ns_saved_per_vertex": 13.914653071087555,
+    "1.0us": 71.86668578017526,
+    "2.8us": 199.3986720660472,
+    "4.0us": 287.46674312070104
+   }
+  }
+ },
+ "draws": {
+  "rt": {
+   "dual_list_draws_from_below": 82.0,
+   "vertices_per_dual_draw_at_most": 90.0,
+   "single_list_draws_from_below": 131.0,
+   "vertices_per_single_draw_at_most": 101.6793893129771
+  },
+  "q3": {
+   "dual_list_draws_from_below": 43.63,
+   "vertices_per_dual_draw_at_most": 37.814577125830844,
+   "single_list_draws_from_below": 68.2,
+   "vertices_per_single_draw_at_most": 74.4523460410557
+  },
+  "tse": {
+   "dual_list_draws_from_below": 72.78,
+   "vertices_per_dual_draw_at_most": 29.744023083264633,
+   "single_list_draws_from_below": 327.21,
+   "vertices_per_single_draw_at_most": 53.92766113505088
+  }
+ }
+}

@@ -1,0 +1,12 @@
+trace perf_1222/glide094l_fifostat/traces/fifostat_q3_fs.bin: 100 usable frames; I(B) = 137.6 + 1.019*B cycles; self-check PASS (measured stall 0.302, model 0.342 ms/frame)
+Quake III x16 untraced frame 6.475 ms (mean of (154.3, 154.5, 154.5) fps); vertex bytes/frame 257842 (RtCW 679968); W scaled by bytes = 0.284 ms; 3121 tested triangles/frame at RtCW's 72.9 B
+every figure below is a model output [I]
+
+case                                         | gain ms      % |      stall ms | sliced calls ovh ms
+B, overhead x0                               |   0.150 +2.37% | 0.342->0.192 |   42.2   316  0.000
+B, overhead x1                               |   0.111 +1.74% | 0.342->0.139 |   42.2   316  0.092
+B, overhead x2                               |   0.062 +0.97% | 0.342->0.097 |   42.2   316  0.183
+B, overhead x3                               |   0.004 +0.07% | 0.342->0.063 |   42.2   316  0.275
+D alone, tail >= 940 B, 0.2 us a deferral    |   0.076 +1.19% | 0.342->0.258 |    0.0     0  0.000
+D alone, tail >= 940 B, 1.0 us a deferral    |   0.043 +0.67% | 0.342->0.258 |    0.0     0  0.000
+B + D (940), overhead x1                     |   0.107 +1.68% | 0.342->0.135 |   42.2   316  0.092

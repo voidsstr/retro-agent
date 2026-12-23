@@ -1,0 +1,245 @@
+{
+ "rt": {
+  "title": "RtCW 1024x768x16",
+  "frames": 100,
+  "tsc_hz": 2004542718,
+  "intrinsic": {
+   "a_cycles": 162.8092756247875,
+   "c_cycles_per_byte": 0.9442333498725268,
+   "delta_cycles": 38.45203765937428,
+   "clean": 22805
+  },
+  "selfcheck": "PASS",
+  "meas_stall_ms": 1.5758254953506043,
+  "model_stall_ms": 1.4032712522416868,
+  "frame_ms": 9.740249147436728,
+  "untraced_fps": 102.0,
+  "untraced_fps_source": "perf_1223/glide094m_shadow/speed.txt m0: 102.7 102 100.2 102.7 101.7",
+  "levers": {
+   "W": {
+    "bytes_per_frame": 87464.0,
+    "bus_ms": 0.38027826086956523,
+    "cpu_ms": 0.041199633697697205,
+    "stall_ms": 0.28097898590343723,
+    "total_ms": 0.3221786196011344,
+    "stall_over_bus": 0.7388773296189354,
+    "pct_of_traced_frame": 3.3077040917985125,
+    "fps_if_same_ms": 105.46584160485918,
+    "fps_if_same_pct": 105.48927299940999,
+    "gain_pct": 3.3978839263325344
+   },
+   "C36": {
+    "bytes_per_frame": 30224.0,
+    "bus_ms": 0.13140869565217392,
+    "cpu_ms": 0.014236917233193596,
+    "stall_ms": 0.10554675159124796,
+    "total_ms": 0.11978366882444155,
+    "stall_over_bus": 0.8031945760318631,
+    "pct_of_traced_frame": 1.2297803373537335,
+    "fps_if_same_ms": 103.26164397352721,
+    "fps_if_same_pct": 103.26999408160191,
+    "gain_pct": 1.2369058563992397
+   },
+   "Call": {
+    "bytes_per_frame": 87464.0,
+    "bus_ms": 0.38027826086956523,
+    "cpu_ms": 0.041199633697697205,
+    "stall_ms": 0.28097898590343723,
+    "total_ms": 0.3221786196011344,
+    "stall_over_bus": 0.7388773296189354,
+    "pct_of_traced_frame": 3.3077040917985125,
+    "fps_if_same_ms": 105.46584160485918,
+    "fps_if_same_pct": 105.48927299940999,
+    "gain_pct": 3.3978839263325344
+   },
+   "W+C36": {
+    "bytes_per_frame": 117688.0,
+    "bus_ms": 0.5116869565217391,
+    "cpu_ms": 0.05543655093086401,
+    "stall_ms": 0.3845720659076893,
+    "total_ms": 0.4400086168385533,
+    "stall_over_bus": 0.7515768401091746,
+    "pct_of_traced_frame": 4.517426712378782,
+    "fps_if_same_ms": 106.79296199661471,
+    "fps_if_same_pct": 106.82577614738807,
+    "gain_pct": 4.698982349622272
+   },
+   "W+Call": {
+    "bytes_per_frame": 174928.0,
+    "bus_ms": 0.7605565217391305,
+    "cpu_ms": 0.08239926739539441,
+    "stall_ms": 0.55013737614324,
+    "total_ms": 0.6325366435386344,
+    "stall_over_bus": 0.7233352951668411,
+    "pct_of_traced_frame": 6.494049936136331,
+    "fps_if_same_ms": 109.03478680351166,
+    "fps_if_same_pct": 109.08396730939046,
+    "gain_pct": 6.89684980736438
+   }
+  },
+  "identity_check_ms": 0.0,
+  "replay_base_stall_ms": 1.4032712522416868
+ },
+ "q3": {
+  "title": "Quake III 1024x768x16",
+  "frames": 100,
+  "tsc_hz": 2004540828,
+  "intrinsic": {
+   "a_cycles": 137.6388164603303,
+   "c_cycles_per_byte": 1.018759202600879,
+   "delta_cycles": 16.855925141497494,
+   "clean": 14475
+  },
+  "selfcheck": "PASS",
+  "meas_stall_ms": 0.30178872991279193,
+  "model_stall_ms": 0.34192592922005455,
+  "frame_ms": 6.395367557961259,
+  "untraced_fps": 154.4,
+  "untraced_fps_source": "perf_1223/glide094m_shadow/speed.txt m0: 154.3 154.5 154.5",
+  "levers": {
+   "W": {
+    "bytes_per_frame": 33682.4,
+    "bus_ms": 0.14644521739130437,
+    "cpu_ms": 0.01711826194126386,
+    "stall_ms": 0.09180261438767091,
+    "total_ms": 0.10892087632893477,
+    "stall_over_bus": 0.626873420812184,
+    "pct_of_traced_frame": 1.703121444417137,
+    "fps_if_same_ms": 157.04101901135115,
+    "fps_if_same_pct": 157.07518109305283,
+    "gain_pct": 1.7105045410305442
+   },
+   "C36": {
+    "bytes_per_frame": 9005.88,
+    "bus_ms": 0.039155999999999996,
+    "cpu_ms": 0.004577019833848784,
+    "stall_ms": 0.0233521987195144,
+    "total_ms": 0.027929218553363184,
+    "stall_over_bus": 0.5963887710571663,
+    "pct_of_traced_frame": 0.4367101390223547,
+    "fps_if_same_ms": 155.0686983041475,
+    "fps_if_same_pct": 155.07723802175684,
+    "gain_pct": 0.4330947565722054
+   },
+   "Call": {
+    "bytes_per_frame": 33682.4,
+    "bus_ms": 0.14644521739130437,
+    "cpu_ms": 0.01711826194126386,
+    "stall_ms": 0.09180261438767091,
+    "total_ms": 0.10892087632893477,
+    "stall_over_bus": 0.626873420812184,
+    "pct_of_traced_frame": 1.703121444417137,
+    "fps_if_same_ms": 157.04101901135115,
+    "fps_if_same_pct": 157.07518109305283,
+    "gain_pct": 1.7105045410305442
+   },
+   "W+C36": {
+    "bytes_per_frame": 42688.28,
+    "bus_ms": 0.18560121739130434,
+    "cpu_ms": 0.02169528177511213,
+    "stall_ms": 0.11308410257794678,
+    "total_ms": 0.13477938435305892,
+    "stall_over_bus": 0.6092853493494645,
+    "pct_of_traced_frame": 2.10745329539784,
+    "fps_if_same_ms": 157.68133871594196,
+    "fps_if_same_pct": 157.7239587666599,
+    "gain_pct": 2.125219375610077
+   },
+   "W+Call": {
+    "bytes_per_frame": 67364.8,
+    "bus_ms": 0.29289043478260873,
+    "cpu_ms": 0.03423652388252772,
+    "stall_ms": 0.17699289593710135,
+    "total_ms": 0.21122941981962906,
+    "stall_over_bus": 0.6042972897645849,
+    "pct_of_traced_frame": 3.3028503507461524,
+    "fps_if_same_ms": 159.60534022335216,
+    "fps_if_same_pct": 159.6737862078145,
+    "gain_pct": 3.3713343415493258
+   }
+  },
+  "identity_check_ms": 0.0,
+  "replay_base_stall_ms": 0.34192592922005455
+ },
+ "tse": {
+  "title": "TSE 1024x768x32",
+  "frames": 100,
+  "tsc_hz": 2004542502,
+  "intrinsic": {
+   "a_cycles": 108.82323453932901,
+   "c_cycles_per_byte": 1.0468880252536388,
+   "delta_cycles": 39.80902008390451,
+   "clean": 65589
+  },
+  "selfcheck": "PASS",
+  "meas_stall_ms": 0.9987185878119708,
+  "model_stall_ms": 1.1801664998051005,
+  "frame_ms": 25.540057693423755,
+  "untraced_fps": 52.4,
+  "untraced_fps_source": "docs/research/v5-1222/fused-vertex-path.md table: TSE 52.4 (0.1.100 + 094i)",
+  "levers": {
+   "W": {
+    "bytes_per_frame": 108626.8,
+    "bus_ms": 0.4722904347826087,
+    "cpu_ms": 0.05673119728229512,
+    "stall_ms": 0.3063373757142279,
+    "total_ms": 0.36306857299652306,
+    "stall_over_bus": 0.6486207493387675,
+    "pct_of_traced_frame": 1.4215652030026882,
+    "fps_if_same_ms": 53.41623278356677,
+    "fps_if_same_pct": 53.15564211169246,
+    "gain_pct": 1.4420650986497252
+   },
+   "C36": {
+    "bytes_per_frame": 9631.08,
+    "bus_ms": 0.041874260869565215,
+    "cpu_ms": 0.00502990697987316,
+    "stall_ms": 0.028473377245099317,
+    "total_ms": 0.03350328422497248,
+    "stall_over_bus": 0.6799732497677149,
+    "pct_of_traced_frame": 0.13117935999650915,
+    "fps_if_same_ms": 52.49215376026338,
+    "fps_if_same_pct": 52.468828273126356,
+    "gain_pct": 0.13135166627167294
+   },
+   "Call": {
+    "bytes_per_frame": 108722.8,
+    "bus_ms": 0.47270782608695655,
+    "cpu_ms": 0.05678133403435885,
+    "stall_ms": 0.3063373756508952,
+    "total_ms": 0.36311870968525406,
+    "stall_over_bus": 0.6480480304012212,
+    "pct_of_traced_frame": 1.4217615090930378,
+    "fps_if_same_ms": 53.41637583865925,
+    "fps_if_same_pct": 53.15574796442875,
+    "gain_pct": 1.4422671076884441
+   },
+   "W+C36": {
+    "bytes_per_frame": 118257.88,
+    "bus_ms": 0.5141646956521739,
+    "cpu_ms": 0.06176110426216408,
+    "stall_ms": 0.3339927376571854,
+    "total_ms": 0.3957538419193495,
+    "stall_over_bus": 0.6495831792448219,
+    "pct_of_traced_frame": 1.5495416912125894,
+    "fps_if_same_ms": 53.509656573645394,
+    "fps_if_same_pct": 53.224739529041805,
+    "gain_pct": 1.573930398934742
+   },
+   "W+Call": {
+    "bytes_per_frame": 217349.6,
+    "bus_ms": 0.9449982608695653,
+    "cpu_ms": 0.11351253131665388,
+    "stall_ms": 0.5709819939568354,
+    "total_ms": 0.6844945252734892,
+    "stall_over_bus": 0.6042148621854935,
+    "pct_of_traced_frame": 2.680082141904237,
+    "fps_if_same_ms": 54.34937699258059,
+    "fps_if_same_pct": 53.84303763635061,
+    "gain_pct": 2.7538886189897083
+   }
+  },
+  "identity_check_ms": 0.0,
+  "replay_base_stall_ms": 1.1801664998051005
+ }
+}

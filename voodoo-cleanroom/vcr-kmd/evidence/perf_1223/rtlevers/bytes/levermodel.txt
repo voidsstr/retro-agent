@@ -1,0 +1,21 @@
+== rt: RtCW 1024x768x16  frame 9.740 ms, stall measured 1.576 model 1.403 (PASS); I(B) = 162.8 + 0.944 B cycles; identity replay 0.000000 ms
+   untraced 102.0 fps
+   W       -   87464 B  bus 0.380 ms | saved: cpu 0.041 + stall 0.281 = 0.322 ms (3.31 %; stall/bus 0.74) -> 102.0 to 105.5 fps (same ms) / 105.5 (same %); gain +3.40 %
+   C36     -   30224 B  bus 0.131 ms | saved: cpu 0.014 + stall 0.106 = 0.120 ms (1.23 %; stall/bus 0.80) -> 102.0 to 103.3 fps (same ms) / 103.3 (same %); gain +1.24 %
+   Call    -   87464 B  bus 0.380 ms | saved: cpu 0.041 + stall 0.281 = 0.322 ms (3.31 %; stall/bus 0.74) -> 102.0 to 105.5 fps (same ms) / 105.5 (same %); gain +3.40 %
+   W+C36   -  117688 B  bus 0.512 ms | saved: cpu 0.055 + stall 0.385 = 0.440 ms (4.52 %; stall/bus 0.75) -> 102.0 to 106.8 fps (same ms) / 106.8 (same %); gain +4.70 %
+   W+Call  -  174928 B  bus 0.761 ms | saved: cpu 0.082 + stall 0.550 = 0.633 ms (6.49 %; stall/bus 0.72) -> 102.0 to 109.0 fps (same ms) / 109.1 (same %); gain +6.90 %
+== q3: Quake III 1024x768x16  frame 6.395 ms, stall measured 0.302 model 0.342 (PASS); I(B) = 137.6 + 1.019 B cycles; identity replay 0.000000 ms
+   untraced 154.4 fps
+   W       -   33682 B  bus 0.146 ms | saved: cpu 0.017 + stall 0.092 = 0.109 ms (1.70 %; stall/bus 0.63) -> 154.4 to 157.0 fps (same ms) / 157.1 (same %); gain +1.71 %
+   C36     -    9006 B  bus 0.039 ms | saved: cpu 0.005 + stall 0.023 = 0.028 ms (0.44 %; stall/bus 0.60) -> 154.4 to 155.1 fps (same ms) / 155.1 (same %); gain +0.43 %
+   Call    -   33682 B  bus 0.146 ms | saved: cpu 0.017 + stall 0.092 = 0.109 ms (1.70 %; stall/bus 0.63) -> 154.4 to 157.0 fps (same ms) / 157.1 (same %); gain +1.71 %
+   W+C36   -   42688 B  bus 0.186 ms | saved: cpu 0.022 + stall 0.113 = 0.135 ms (2.11 %; stall/bus 0.61) -> 154.4 to 157.7 fps (same ms) / 157.7 (same %); gain +2.13 %
+   W+Call  -   67365 B  bus 0.293 ms | saved: cpu 0.034 + stall 0.177 = 0.211 ms (3.30 %; stall/bus 0.60) -> 154.4 to 159.6 fps (same ms) / 159.7 (same %); gain +3.37 %
+== tse: TSE 1024x768x32  frame 25.540 ms, stall measured 0.999 model 1.180 (PASS); I(B) = 108.8 + 1.047 B cycles; identity replay 0.000000 ms
+   untraced 52.4 fps
+   W       -  108627 B  bus 0.472 ms | saved: cpu 0.057 + stall 0.306 = 0.363 ms (1.42 %; stall/bus 0.65) -> 52.4 to 53.4 fps (same ms) / 53.2 (same %); gain +1.44 %
+   C36     -    9631 B  bus 0.042 ms | saved: cpu 0.005 + stall 0.028 = 0.034 ms (0.13 %; stall/bus 0.68) -> 52.4 to 52.5 fps (same ms) / 52.5 (same %); gain +0.13 %
+   Call    -  108723 B  bus 0.473 ms | saved: cpu 0.057 + stall 0.306 = 0.363 ms (1.42 %; stall/bus 0.65) -> 52.4 to 53.4 fps (same ms) / 53.2 (same %); gain +1.44 %
+   W+C36   -  118258 B  bus 0.514 ms | saved: cpu 0.062 + stall 0.334 = 0.396 ms (1.55 %; stall/bus 0.65) -> 52.4 to 53.5 fps (same ms) / 53.2 (same %); gain +1.57 %
+   W+Call  -  217350 B  bus 0.945 ms | saved: cpu 0.114 + stall 0.571 = 0.684 ms (2.68 %; stall/bus 0.60) -> 52.4 to 54.3 fps (same ms) / 53.8 (same %); gain +2.75 %

@@ -1,0 +1,68 @@
+# checks.txt - written by hand from the commands below (host only, no box contact), 2026-12-23,
+# revised after the review. Commands run from voodoo-cleanroom/vcr-kmd/evidence unless noted.
+
+# 1. shadowsim_calib.py with default options reproduces the original shadowsim.py byte for byte
+#    (the two outputs compared with cmp; both md5s below). Run after the last edit of the copy.
+original perf_1222/shadowsim/shadowsim.py: 4996dc6ffbd1d35912a298a9d4b39347 (unchanged)
+copy shadowsim_calib.py (final): 54bacb31551495eb227eaaf69decebb8
+rt: python3 -B <script> perf_1222/glide094l_fifostat/traces/fifostat_rt_fs.bin --costs perf_1222/ringcost/costs.json
+    original -> 9b8689f94d2ad0254de151fac76048e7; copy -> 9b8689f94d2ad0254de151fac76048e7 (cmp: identical)
+q3: python3 -B <script> perf_1222/glide094l_fifostat/traces/fifostat_q3_fs.bin --costs perf_1222/ringcost/costs.json --icd-frac 0.163
+    original -> cf48fd1cc59828c34dd0b777628ee9d2; copy -> cf48fd1cc59828c34dd0b777628ee9d2 (cmp: identical)
+# (The pre-review md5s 363d6291... and 83324de0... came from runs with absolute trace paths. The
+#  output prints the trace path, so it differs only on that line.)
+
+# 2. the copy's CLI with the calibrated fields reproduces calib.py's P3 frames (fit A' lead_post 556):
+python3 -B perf_1223/rtlevers/calib/shadowsim_calib.py perf_1222/glide094l_fifostat/traces/fifostat_rt_fs.bin \
+    --costs perf_1222/ringcost/costs.json --miss-cpb-aliased 1.3875 --call-cycles 477.5 --lead-post 556 \
+    --hook-cut trace --fence-sync --min-copy {0|512} --placements sparse
+  min copy 0  : CALIB fields lead_post 556.0, call 477.5 cycles, hook cut 165, cap keep None, fence_sync True, min copy 0
+    ALIASED  P3 sparse      frame 9.473 ms (-5.0 % time, +5.3 % rate): stall removed 1.576, drain stall 0.020, read waits 0.001, MakeRoom 0.000, copy 0.185, misses 0.481, sites 0.068 ms; KiB/frame trickled 482.7, icd 188.9, forced 5.9, drained 0.1, through 0.0; 1009 sites/frame in 336 gaps, ICD covers 51 % of each
+  min copy 512: (same fields, min copy 512)
+    ALIASED  P3 sparse      frame 9.187 ms (-7.9 % time, +8.6 % rate): stall removed 1.576, drain stall 0.036, read waits 0.002, MakeRoom 0.000, copy 0.185, misses 0.481, sites 0.068 ms; KiB/frame trickled 418.5, icd 241.9, forced 16.4, drained 0.1, through 0.0; 1009 sites/frame in 336 gaps, ICD covers 51 % of each
+  calib.json p3 (rt main regBD A' 556, call 1.0 beta, sparse): min 0 frame 9.4733 ms, min 512 frame 9.1867 ms. Equal.
+  The CLI's "% rate" is against the traced frame (9.977 ms); calib.txt rates are against A' 9.8547
+  (own) and B 9.6694 (other): 9.8547/9.4733 - 1 = +4.03 %, 9.8547/9.1867 - 1 = +7.27 %.
+  For a P3 row leave --cap-keep out: --cap-keep 0 is P1's cap rule (copy the whole backlog), not
+  the design's, and gives a different frame.
+
+# 3. calib.json was written by calib.py (run3, 323 s, exit 0) before the copy's last edit (the
+#    --min-copy CLI flag only). The current copy reproduces it:
+#    - direct model_p1 replays at five RtCW grid nodes (lp 556 m2 m1 b400; lp 556 m3 m1 b400;
+#      lp None m3 m2 b600; lp 428 m3 m3 b200; lp 684 m2 m0 b0) minus calib.json's grid: 0.000e+00 ms each;
+#    - the RtCW baselines: A' 9.8547013655 and B 9.6694357330 ms, equal to calib.json to 10 decimals;
+#    - check 2 above (the P3 model) is equal too.
+
+# 4. the fit's bilinear grid interpolation against direct model_p1 replays, the final calib.json
+#    (interp - direct, ms; Quake III at the demo by regBD)
+#    A' lp 556 m 1.39 beta 478: rt m2 +0.0000, q3 m2 -0.0000; rt m3 +0.0012, q3 m3 +0.0004
+#    A' lp 428 m 1.39 beta 428: rt m2 +0.0000, q3 m2 -0.0000; rt m3 +0.0009, q3 m3 +0.0002
+#    B  lp 556 m 0.10 beta 592: rt m2 +0.0000, q3 m2 -0.0000; rt m3 +0.0002, q3 m3 +0.0001
+#    A' lp 428 m 0.88 beta 468: rt m2 +0.0000, q3 m2 -0.0000; rt m3 +0.0006, q3 m3 +0.0002
+#    B  lp None m 1.12 beta 618 (beta extrapolated past the grid's 600): rt m2 +0.0000, q3 m2 -0.0000; rt m3 +0.0004, q3 m3 +0.0005
+#    The fit search uses interp_arr, which equals interp (max |difference| 0.0 over the search grid).
+
+# 5. P1 knobs and the cap-0 path, read in fork 7b4d28e (GPL; read only, not quoted):
+#    voodoo-cleanroom/build/cand-shadow2/build/retro3dfx-glide/glide3x/h5/glide3/src/
+#    shadowfifo.c:124-127 (the four knobs); h5shadow.h:197-216 (parse), 233, 236 (cap kept, rounded
+#    down to 64 B), 256-272 (no refusal on the cap), 280-288 (cap end = the whole backlog);
+#    h5shadowx.h:55-84 (the copy fences only every fenceLimit dwords), 146-182 (the room hook: no
+#    packet fence), 224 (clamp only lowers), 245 (fence limit set to its minimum); fxcmd.h:298,
+#    305-311, 322-333 (the room check calls the hook).
+
+# 6. inputs (md5)
+aca59b3463178daf9f2bd5daa7901833  perf_1223/glide094m_shadow/speed.txt
+d0c080f79b2b4da8d06c7ddee33c77c5  perf_1222/glide094l_fifostat/traces/fifostat_rt_fs.bin
+7471c1af14fe1d46bb7963d1b8898a77  perf_1222/glide094l_fifostat/traces/fifostat_q3_fs.bin
+09a1511726f01242cc0367b7149c416e  perf_1222/glide094l_fifostat/traces/fifostat_tse_fs.bin
+61b994d3bb47dbb8ed7797b1dcc4ea29  perf_1222/ringcost/costs.json
+e0e6be22f91c22b664191b18188212e2  perf_1222/ringcost/summary.txt
+4996dc6ffbd1d35912a298a9d4b39347  perf_1222/shadowsim/shadowsim.py
+
+# 7. outputs (md5)
+fa23b7700e0245e95addd7fe68674bb9  perf_1223/rtlevers/calib/data.py
+ce4c9205d02b5d217702ba1ddfef1791  perf_1223/rtlevers/calib/data.json
+079e4323e8745505398b2056515f0c4c  perf_1223/rtlevers/calib/calib.py
+9f84282b5dc5b163285e328f4d16e951  perf_1223/rtlevers/calib/calib.json
+6522dbc5624a122ccee9deb209cb9251  perf_1223/rtlevers/calib/calib.txt
+54bacb31551495eb227eaaf69decebb8  perf_1223/rtlevers/calib/shadowsim_calib.py

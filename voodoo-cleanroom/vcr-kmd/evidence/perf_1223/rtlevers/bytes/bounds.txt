@@ -1,0 +1,28 @@
+1. Wicked3D vs ours, RtCW 1024x768x16 (094g stats):
+   ours      102.1 fps, 21809 vertices, 30.77 B a vertex without packet headers, validations 54.0, registers 80.0
+   wicked3d  117.8 fps, 22068 vertices, 30.75 B a vertex without packet headers, validations 53.211, registers 110.055
+   frame gap 1.301 ms
+2. time a removed byte buys (W replays): {'rt': '3.68 ns', 'q3': '3.23 ns', 'tse': '3.34 ns'}
+3. RtCW x32: 74.3 fps, FIFO room waits 2.706 ms/frame (x16: 102.1 fps, 0.114 ms)
+4. Q3 x32: shadow m2 added 0.489 ms at x32 against 0.903 at x16 -> visible share 0.54; room waits 0.455 swap waits 0.985 ms/frame
+   W       at most 0.059 ms -> 122.3 to 123.2 fps
+   C36     at most 0.015 ms -> 122.3 to 122.5 fps
+   W+C36   at most 0.073 ms -> 122.3 to 123.4 fps
+   W+Call  at most 0.114 ms -> 122.3 to 124.0 fps
+5. calibration q3: whole process 264046 B per demo frame against the trace's 267342 -> ratio 0.99
+5. calibration rt: whole process 826814 B per demo frame against the trace's 694348 -> ratio 1.19
+   cs: at most 129216 B/frame (6 runs, 1045 frames); W at most 16147-16280 B -> 0.052-0.060 ms = 0.68-0.78 % -> 130.1 to 131.0-131.1 fps
+   q2: at most 263004 B/frame (6 runs, 688 frames); W at most 32865-33136 B -> 0.106-0.122 ms = 1.84-2.11 % -> 173.0 to 176.2-176.7 fps
+6. DOOM 3 (12.2 fps, 82.0 ms):
+   W_interactions (every triangle sent): 766 KiB -> 2.54-2.89 ms = 3.1-3.5 %
+   W_interactions (half culled by Glide before sending): 383 KiB -> 1.27-1.45 ms = 1.5-1.8 %
+   C_shadows_colour_masked (every triangle sent): 469 KiB -> 1.55-1.77 ms = 1.9-2.2 %
+   C_shadows_colour_masked (half culled by Glide before sending): 235 KiB -> 0.78-0.88 ms = 0.9-1.1 %
+7. switch: 54.0 validations/frame; us/frame __grValidateTMUState 46.8, _fxSetupDoubleTMU_NoLock 32.8, _fx_sh_grTexCombineExtPair 28.1, _fxSetupSingleTMU_NoLock 23.4, __grValidateState (not in the top 40, so at most) 18.7
+   per validation: __grValidateTMUState 0.87, _fxSetupDoubleTMU_NoLock 0.61, _fx_sh_grTexCombineExtPair 0.52, _fxSetupSingleTMU_NoLock 0.43, __grValidateState (not in the top 40, so at most) 0.35; full switch ~2.77 us
+   rt: a vertex saves 15.9 ns; break-even 1.0us -> 63 vertices, 2.8us -> 175 vertices, 4.0us -> 252 vertices
+   q3: a vertex saves 12.4 ns; break-even 1.0us -> 81 vertices, 2.8us -> 224 vertices, 4.0us -> 322 vertices
+   tse: a vertex saves 13.9 ns; break-even 1.0us -> 72 vertices, 2.8us -> 199 vertices, 4.0us -> 287 vertices
+   rt: >= 82 dual-texture list draws/frame, <= 90 vertices each; >= 131 single-texture list draws, <= 102 vertices each
+   q3: >= 44 dual-texture list draws/frame, <= 38 vertices each; >= 68 single-texture list draws, <= 74 vertices each
+   tse: >= 73 dual-texture list draws/frame, <= 30 vertices each; >= 327 single-texture list draws, <= 54 vertices each

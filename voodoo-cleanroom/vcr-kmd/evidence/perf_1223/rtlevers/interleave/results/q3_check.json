@@ -1,0 +1,84 @@
+{
+ "trace": "perf_1222/glide094l_fifostat/traces/fifostat_q3_fs.bin",
+ "frames": 100,
+ "selfcheck": "PASS",
+ "measured_stall_ms": 0.30178872991279193,
+ "model_stall_ms": 0.3419259292200545,
+ "frame_ms": 6.475285991797971,
+ "vertex_bytes_per_frame": 257842.04,
+ "lf_bytes_per_frame": 227390.12,
+ "tested_triangles_per_frame": 3120.821457788233,
+ "w_ms": 0.28439798637582947,
+ "rows": [
+  {
+   "label": "B, overhead x0",
+   "gain_ms": 0.1499848650531225,
+   "pct": 2.3711893243935966,
+   "stall_today_ms": 0.3419259292200545,
+   "stall_new_ms": 0.1919410641669319,
+   "sliced_per_frame": 42.25,
+   "calls_per_frame": 315.89,
+   "overhead_ms": 0.0
+  },
+  {
+   "label": "B, overhead x1",
+   "gain_ms": 0.11093513589225983,
+   "pct": 1.7430707137919388,
+   "stall_today_ms": 0.3419259292200545,
+   "stall_new_ms": 0.13944986249347097,
+   "sliced_per_frame": 42.25,
+   "calls_per_frame": 315.89,
+   "overhead_ms": 0.09154093083432448
+  },
+  {
+   "label": "B, overhead x2",
+   "gain_ms": 0.062193396377900126,
+   "pct": 0.969787905796271,
+   "stall_today_ms": 0.3419259292200545,
+   "stall_new_ms": 0.0966506711735075,
+   "sliced_per_frame": 42.25,
+   "calls_per_frame": 315.89,
+   "overhead_ms": 0.18308186166864895
+  },
+  {
+   "label": "B, overhead x3",
+   "gain_ms": 0.004433923354389027,
+   "pct": 0.06852147611304815,
+   "stall_today_ms": 0.3419259292200545,
+   "stall_new_ms": 0.06286921336269516,
+   "sliced_per_frame": 42.25,
+   "calls_per_frame": 315.89,
+   "overhead_ms": 0.274622792502972
+  },
+  {
+   "label": "D alone, tail >= 940 B, 0.2 us a deferral",
+   "gain_ms": 0.07593675059536503,
+   "pct": 1.186632386093911,
+   "stall_today_ms": 0.3419259292200545,
+   "stall_new_ms": 0.2577651781959458,
+   "sliced_per_frame": 0.0,
+   "calls_per_frame": 0.0,
+   "overhead_ms": 0.0
+  },
+  {
+   "label": "D alone, tail >= 940 B, 1.0 us a deferral",
+   "gain_ms": 0.043254117321670546,
+   "pct": 0.6724798347675032,
+   "stall_today_ms": 0.3419259292200545,
+   "stall_new_ms": 0.2575518095135138,
+   "sliced_per_frame": 0.0,
+   "calls_per_frame": 0.0,
+   "overhead_ms": 0.0
+  },
+  {
+   "label": "B + D (940), overhead x1",
+   "gain_ms": 0.10709073918599349,
+   "pct": 1.6816497443615575,
+   "stall_today_ms": 0.3419259292200545,
+   "stall_new_ms": 0.13507025533616449,
+   "sliced_per_frame": 42.25,
+   "calls_per_frame": 315.89,
+   "overhead_ms": 0.09154093083432448
+  }
+ ]
+}

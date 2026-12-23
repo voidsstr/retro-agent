@@ -1,0 +1,79 @@
+trace perf_1222/glide094l_fifostat/traces/fifostat_rt_fs.bin: 100 usable frames, TSC 2004.5 MHz, R 230 MB/s, L 940 B
+I(B) = 162.8 + 0.944*B cycles; this replay's closed loop == fifosim.model_today: True; self-check PASS (measured stall 1.576, model 1.403 ms/frame)
+fps column: the gain applied to the profiled body frame of 9.447 ms (105.9 fps, perf_1221/rtmodes)
+the default row: slices of k=10 tested triangles (first 5), 72.9 B a tested triangle (L+F bytes/frame / 9148), cut at the nearest packet boundary [nearest]; overhead 445 cycles a call + 15 a tested triangle; W out of the entry-burst gap
+every figure in the tables below is a model output [I]
+
+case                                               | gain ms    fps | bound meas/model |      stall ms | draws calls slice B pk/sl 1st B | ovh ms removed
+default                                            |   0.413 +4.58% |   0.562   0.535  | 1.403->0.705 |  91.3   985     652  1.73   447 |  0.285   0.000
+
+replay with no change reproduces every frame exactly: True; read clamps in the changed replay: 0.00/frame
+draws/frame 146.5 (split at a state session or a gap >= 3 us); vertex bytes/frame 679968; W spread 0.750 ms/frame; capped 0.080 ms in 20.4 draws/frame
+draws holding an F or T packet (a clipped triangle [inferred]): 32.4/frame, 29.4 % of the vertex bytes, 0.360 ms measured / 0.292 ms modelled stall; F+T packets 328.0/frame
+draw kinds (measured timeline, no model):
+  L only     114.1 draws/frame,  70.6 % of the vertex bytes, 1.274 ms measured stall, 0.0 F/T packets/frame
+  L + T/F     32.0 draws/frame,  29.4 % of the vertex bytes, 0.360 ms measured stall, 326.4 F/T packets/frame
+  T/F only     0.4 draws/frame,   0.0 % of the vertex bytes, 0.000 ms measured stall, 1.6 F/T packets/frame
+between draws (measured): 145.5 intervals/frame, 4.131 ms in all; the previous draw's tail drains in the first 4.09 us of each: 0.591 ms; the bus then idles 3.540 ms; intervals shorter than the lead 5.2/frame; Glide state sessions 1053/frame, 0.060 ms of CPU
+
+per draw size class (bytes of vertex packets), per frame:
+         class  draws    KiB stall meas stall model   W ms clip draws
+         0-940   41.0   17.8      0.002       0.000  0.020        2.8
+      940-1880   14.2   19.1      0.013       0.008  0.022        2.7
+     1880-4096   35.5  111.7      0.233       0.181  0.126        7.2
+     4096-8192   29.9  162.0      0.409       0.305  0.183       10.3
+    8192-16384   20.2  235.4      0.596       0.545  0.266        8.9
+     16384-inf    5.7  118.0      0.381       0.364  0.133        0.5
+
+sensitivity: one thing moved from the default row
+case                                               | gain ms    fps | bound meas/model |      stall ms | draws calls slice B pk/sl 1st B | ovh ms removed
+W = core kernels + the pointer build               |   0.457 +5.08% |   0.614   0.586  | 1.403->0.662 |  91.3   985     652  1.73   447 |  0.285   0.000
+W = 2/3 of the core kernels                        |   0.274 +2.98% |   0.401   0.382  | 1.403->0.845 |  91.3   985     652  1.73   447 |  0.285   0.000
+W weighted bytes^0.7                               |   0.393 +4.34% |   0.544   0.515  | 1.403->0.726 |  91.3   985     652  1.73   447 |  0.285   0.000
+W weighted bytes^1.3                               |   0.411 +4.54% |   0.552   0.532  | 1.403->0.708 |  91.3   985     652  1.73   447 |  0.285   0.000
+repeat draws carry 0.3 of the weight               |   0.402 +4.44% |   0.548   0.521  | 1.403->0.717 |  91.3   985     652  1.73   447 |  0.285   0.000
+W out of the largest gap (first version's rule)    |   0.439 +4.88% |   0.596   0.561  | 1.403->0.679 |  91.3   985     652  1.73   447 |  0.285   0.000
+k 5, first 5                                       |   0.387 +4.27% |   0.562   0.535  | 1.403->0.627 |  91.3  1454     442  1.17   447 |  0.389   0.000
+k 8, first 5                                       |   0.403 +4.45% |   0.562   0.535  | 1.403->0.636 |  91.3  1347     477  1.26   447 |  0.365   0.000
+k 15, first 5                                      |   0.405 +4.48% |   0.562   0.535  | 1.403->0.788 |  91.3   646     994  2.63   447 |  0.209   0.000
+k 20, first 5                                      |   0.403 +4.45% |   0.562   0.535  | 1.403->0.812 |  91.3   549    1169  3.10   447 |  0.188   0.000
+k 40, first 5                                      |   0.287 +3.13% |   0.562   0.535  | 1.403->0.975 |  91.3   340    1887  5.00   447 |  0.142   0.000
+k 10, first 10                                     |   0.399 +4.41% |   0.537   0.513  | 1.403->0.730 |  91.3   938     685  1.81   746 |  0.274   0.000
+k 10, first 3                                      |   0.414 +4.58% |   0.562   0.535  | 1.403->0.705 |  91.3   985     652  1.73   438 |  0.285   0.000
+1st version: floor 900 B, 0.2 us flat, largest gap |   0.422 +4.68% |   0.533   0.503  | 1.403->0.862 |  91.3   594    1081  2.86  1184 |  0.119   0.000
+review: floor 450/300 B, 0.2 us flat, largest gap  |   0.459 +5.11% |   0.596   0.560  | 1.403->0.739 |  91.3  1027     626  1.66   463 |  0.205   0.000
+overhead 0                                         |   0.485 +5.42% |   0.562   0.535  | 1.403->0.918 |  91.3   985     652  1.73   447 |  0.000   0.000
+overhead x0.5                                      |   0.451 +5.01% |   0.562   0.535  | 1.403->0.810 |  91.3   985     652  1.73   447 |  0.142   0.000
+overhead x1.5                                      |   0.372 +4.10% |   0.562   0.535  | 1.403->0.604 |  91.3   985     652  1.73   447 |  0.427   0.000
+overhead x2                                        |   0.326 +3.58% |   0.562   0.535  | 1.403->0.508 |  91.3   985     652  1.73   447 |  0.569   0.000
+overhead x3                                        |   0.219 +2.38% |   0.562   0.535  | 1.403->0.330 |  91.3   985     652  1.73   447 |  0.854   0.000
+overhead x4                                        |   0.079 +0.84% |   0.562   0.535  | 1.403->0.186 |  91.3   985     652  1.73   447 |  1.139   0.000
+walk 0 a triangle (today's walk already paid)      |   0.430 +4.77% |   0.562   0.535  | 1.403->0.754 |  91.3   985     652  1.73   447 |  0.219   0.000
+walk 30 cycles a triangle                          |   0.396 +4.37% |   0.562   0.535  | 1.403->0.657 |  91.3   985     652  1.73   447 |  0.351   0.000
+slice every draw (min 0)                           |   0.397 +4.39% |   0.569   0.542  | 1.403->0.697 | 146.5  1078     631  1.69   422 |  0.309   0.000
+min 940 B                                          |   0.412 +4.56% |   0.569   0.542  | 1.403->0.697 | 105.5  1020     649  1.72   451 |  0.294   0.000
+min 3760 B                                         |   0.378 +4.17% |   0.506   0.482  | 1.403->0.773 |  67.0   872     656  1.72   453 |  0.252   0.000
+draw split at 2 us                                 |   0.407 +4.50% |   0.549   0.525  | 1.403->0.712 |  94.6   984     651  1.72   449 |  0.284   0.000
+draw split at 5 us                                 |   0.439 +4.87% |   0.584   0.553  | 1.403->0.680 |  86.8   985     655  1.74   449 |  0.285   0.000
+clipped draws fall back whole (per-draw policy)    |   0.315 +3.45% |   0.396   0.373  | 1.403->0.888 |  64.3   697     641  1.41   466 |  0.201   0.000
+bus 220 MB/s [self-check FAIL]                     |   0.439 +4.87% |   0.562   0.544  | 2.790->2.067 |  91.3   985     652  1.73   447 |  0.285   0.000
+bus 240 MB/s [self-check FAIL]                     |   0.200 +2.16% |   0.561   0.449  | 0.595->0.111 |  91.3   985     652  1.73   447 |  0.285   0.000
+lead 840 B [self-check PASS]                       |   0.431 +4.78% |   0.561   0.549  | 1.874->1.158 |  91.3   985     652  1.73   447 |  0.285   0.000
+lead 1040 B [self-check FAIL]                      |   0.371 +4.08% |   0.562   0.502  | 0.977->0.322 |  91.3   985     652  1.73   447 |  0.285   0.000
+one call per draw: no interleave, overhead only    |  -0.083 -0.88% |   0.000   0.000  | 1.403->1.401 |  91.3    91    7034 18.64  7034 |  0.086   0.000
+fused removes 25 %, no interleave                  |   0.154 +1.66% |   0.000   0.000  | 1.403->1.406 |   0.0     0       0  0.00     0 |  0.000   0.157
+fused removes 25 %, rest interleaved               |   0.452 +5.02% |   0.426   0.407  | 1.403->0.824 |  91.3   985     652  1.73   447 |  0.285   0.157
+fused removes 50 %, no interleave                  |   0.308 +3.37% |   0.000   0.000  | 1.403->1.409 |   0.0     0       0  0.00     0 |  0.000   0.314
+fused removes 50 %, rest interleaved               |   0.487 +5.43% |   0.286   0.276  | 1.403->0.946 |  91.3   985     652  1.73   447 |  0.285   0.314
+all of W removed (ceiling of any vertex-work lever |   0.610 +6.90% |   0.000   0.000  | 1.403->1.422 |   0.0     0       0  0.00     0 |  0.000   0.628
+one vertex dword fewer, no interleave (../bytes)   |   0.311 +3.41% |   0.000   0.000  | 1.403->1.131 |   0.0     0       0  0.00     0 |  0.000   0.000
+one vertex dword fewer, with the interleave        |   0.696 +7.95% |   0.562   0.535  | 1.403->0.462 |  91.3   985     652  1.73   447 |  0.285   0.000
+
+gain ms/frame by k (tested triangles a call, first call 5) and overhead multiple (1 = 445 cycles a call + 15 a tested triangle) [I]
+    k calls/f slice B pk/sl | x0     x0.5   x1     x1.5   x2     x3     x4     | ovh ms at x1
+    5    1454     442  1.17 |  0.487  0.440  0.387  0.326  0.249  0.036 -0.252 | 0.389
+    8    1347     477  1.26 |  0.487  0.447  0.403  0.353  0.289  0.102 -0.160 | 0.365
+   10     985     652  1.73 |  0.485  0.451  0.413  0.372  0.326  0.219  0.079 | 0.285
+   15     646     994  2.63 |  0.478  0.443  0.405  0.367  0.325  0.233  0.135 | 0.209
+   20     549    1169  3.10 |  0.479  0.442  0.403  0.362  0.321  0.234  0.142 | 0.188
+   40     340    1887  5.00 |  0.369  0.329  0.287  0.241  0.191  0.081 -0.037 | 0.142

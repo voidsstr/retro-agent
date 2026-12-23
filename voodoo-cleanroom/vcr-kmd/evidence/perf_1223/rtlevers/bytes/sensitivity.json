@@ -1,0 +1,197 @@
+{
+ "rt": {
+  "R200_L640": {
+   "model_stall_ms": 8.663224799490564,
+   "meas_stall_ms": 1.558909055680744,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.4009474377597775,
+   "W_stall_ms": 0.359856621491814
+  },
+  "R200_L940": {
+   "model_stall_ms": 6.633770826637353,
+   "meas_stall_ms": 1.5864392185679175,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.39154551650286123,
+   "W_stall_ms": 0.350027179131937
+  },
+  "R200_L1240": {
+   "model_stall_ms": 4.847071879546777,
+   "meas_stall_ms": 1.5995184938541918,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.36978316557433116,
+   "W_stall_ms": 0.3282395919085035
+  },
+  "R230_L640": {
+   "model_stall_ms": 2.9322926292548197,
+   "meas_stall_ms": 1.553913098143784,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.337096993019209,
+   "W_stall_ms": 0.29641259300919914
+  },
+  "R230_L940": {
+   "model_stall_ms": 1.4032712522416868,
+   "meas_stall_ms": 1.5758254953506043,
+   "selfcheck": "PASS",
+   "W_saved_ms": 0.3221786196011344,
+   "W_stall_ms": 0.28097898590343723
+  },
+  "R230_L1240": {
+   "model_stall_ms": 0.24863882728477327,
+   "meas_stall_ms": 1.5954098031839306,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.17775365299705034,
+   "W_stall_ms": 0.13625412451462743
+  },
+  "R260_L640": {
+   "model_stall_ms": 0.8905495456558763,
+   "meas_stall_ms": 1.5478540066678033,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.21480727086759754,
+   "W_stall_ms": 0.1743423539952401
+  },
+  "R260_L940": {
+   "model_stall_ms": 0.22066742066255374,
+   "meas_stall_ms": 1.5681504869967322,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.15411907604349698,
+   "W_stall_ms": 0.11279191129456112
+  },
+  "R260_L1240": {
+   "model_stall_ms": 0.00234687680320525,
+   "meas_stall_ms": 1.5893876507228826,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.04390011443254335,
+   "W_stall_ms": 0.00234687680320525
+  }
+ },
+ "q3": {
+  "R200_L640": {
+   "model_stall_ms": 2.2956068560082596,
+   "meas_stall_ms": 0.3021262191223729,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.14693444316295778,
+   "W_stall_ms": 0.12971796265678645
+  },
+  "R200_L940": {
+   "model_stall_ms": 1.4700058235789242,
+   "meas_stall_ms": 0.30002054523224775,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.13671805113342453,
+   "W_stall_ms": 0.11971697696196787
+  },
+  "R200_L1240": {
+   "model_stall_ms": 0.843543648022485,
+   "meas_stall_ms": 0.29895362422543204,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.11359726723856502,
+   "W_stall_ms": 0.09682100305801071
+  },
+  "R230_L640": {
+   "model_stall_ms": 0.8895719313237406,
+   "meas_stall_ms": 0.3016471751313741,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.12141603053333337,
+   "W_stall_ms": 0.10426712468888225
+  },
+  "R230_L940": {
+   "model_stall_ms": 0.34192592922005455,
+   "meas_stall_ms": 0.30178872991279193,
+   "selfcheck": "PASS",
+   "W_saved_ms": 0.10892087632893478,
+   "W_stall_ms": 0.09180261438767091
+  },
+  "R230_L1240": {
+   "model_stall_ms": 0.031114022874272274,
+   "meas_stall_ms": 0.2991535133849255,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.043429216596752515,
+   "W_stall_ms": 0.026509919135409225
+  },
+  "R260_L640": {
+   "model_stall_ms": 0.3390068653899647,
+   "meas_stall_ms": 0.3020810355222872,
+   "selfcheck": "PASS",
+   "W_saved_ms": 0.08742965401715931,
+   "W_stall_ms": 0.07034781297141968
+  },
+  "R260_L940": {
+   "model_stall_ms": 0.07844214726374826,
+   "meas_stall_ms": 0.30229894730912227,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.06461792098617186,
+   "W_stall_ms": 0.04745150311877933
+  },
+  "R260_L1240": {
+   "model_stall_ms": 0.0005225194116827563,
+   "meas_stall_ms": 0.2998882248706526,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.017517276784736423,
+   "W_stall_ms": 0.0005225194116827563
+  }
+ },
+ "tse": {
+  "R200_L640": {
+   "model_stall_ms": 10.7588904325895,
+   "meas_stall_ms": 0.9689167671218187,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.4828096400992075,
+   "W_stall_ms": 0.42519072597827484
+  },
+  "R200_L940": {
+   "model_stall_ms": 7.571468503593651,
+   "meas_stall_ms": 0.9807131031197995,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.44747109776235655,
+   "W_stall_ms": 0.3921113948895991
+  },
+  "R200_L1240": {
+   "model_stall_ms": 5.025466659954703,
+   "meas_stall_ms": 0.9593396595863588,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.3759912536755855,
+   "W_stall_ms": 0.32369776350033685
+  },
+  "R230_L640": {
+   "model_stall_ms": 3.621267563369034,
+   "meas_stall_ms": 0.9696759179973332,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.40916458245945125,
+   "W_stall_ms": 0.35179278026794747
+  },
+  "R230_L940": {
+   "model_stall_ms": 1.1801664998051005,
+   "meas_stall_ms": 0.9987185878119708,
+   "selfcheck": "PASS",
+   "W_saved_ms": 0.3630685729965231,
+   "W_stall_ms": 0.3063373757142279
+  },
+  "R230_L1240": {
+   "model_stall_ms": 0.12477882046288742,
+   "meas_stall_ms": 0.9669947343267628,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.12242995843103882,
+   "W_stall_ms": 0.06814228790303607
+  },
+  "R260_L640": {
+   "model_stall_ms": 0.985924057630994,
+   "meas_stall_ms": 0.9734192032534187,
+   "selfcheck": "PASS",
+   "W_saved_ms": 0.27623105400714265,
+   "W_stall_ms": 0.21932933880238645
+  },
+  "R260_L940": {
+   "model_stall_ms": 0.14693701440324025,
+   "meas_stall_ms": 0.9662947817524821,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.16044343651939588,
+   "W_stall_ms": 0.10327244001017671
+  },
+  "R260_L1240": {
+   "model_stall_ms": 0.0009535272007823209,
+   "meas_stall_ms": 0.979869487909054,
+   "selfcheck": "FAIL",
+   "W_saved_ms": 0.05617652042495738,
+   "W_stall_ms": 0.0009535272007823209
+  }
+ }
+}

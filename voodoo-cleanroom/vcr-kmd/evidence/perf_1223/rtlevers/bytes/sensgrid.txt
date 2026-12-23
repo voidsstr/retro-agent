@@ -1,0 +1,6 @@
+grid: R 215.0-250.0 MB/s step 2.5, L 700-1200 B step 50 plus 940; 180 pairs a title; reference 230.0/940 (levermodel.py)
+pairs that pass on all three titles: 8: 222.5/1150, 225.0/1100, 227.5/1000, 227.5/1050, 230.0/940, 230.0/950, 232.5/900, 235.0/850
+rt   W at 230.0/940: 0.322 ms (PASS); 32 passing pairs: W 0.269-0.331 ms (-16.5 % to +2.8 %); on the common pairs 0.314-0.322 ms (-2.6 % to +0.1 %); R 227.5-232.5 x L 900/940/950 passing: 0.319-0.331 ms (-1.0 % to +2.8 %)
+q3   W at 230.0/940: 0.109 ms (PASS); 37 passing pairs: W 0.088-0.110 ms (-19.3 % to +0.8 %); on the common pairs 0.099-0.109 ms (-9.4 % to +0.0 %); R 227.5-232.5 x L 900/940/950 passing: 0.104-0.109 ms (-4.3 % to +0.0 %)
+tse  W at 230.0/940: 0.363 ms (PASS); 25 passing pairs: W 0.242-0.369 ms (-33.4 % to +1.6 %); on the common pairs 0.284-0.369 ms (-21.7 % to +1.6 %); R 227.5-232.5 x L 900/940/950 passing: 0.327-0.367 ms (-10.0 % to +1.0 %)
+without the L = 940 column (the review's grid): passing pairs rt 30, q3 34, tse 23; common 7

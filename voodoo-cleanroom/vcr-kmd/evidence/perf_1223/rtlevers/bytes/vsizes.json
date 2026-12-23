@@ -1,0 +1,486 @@
+{
+ "rt": {
+  "title": "RtCW 1024x768x16",
+  "trace": "perf_1222/glide094l_fifostat/traces/fifostat_rt_fs.bin",
+  "exe": "WolfMP.exe",
+  "bpp": 16,
+  "usable_frames": 100,
+  "fifo_bytes_per_frame": 694348.0,
+  "vertex_session_bytes_per_frame": 679968.0,
+  "vertex_share_of_fifo": 0.9792899237846152,
+  "vertex_sessions_per_frame": 1818.0,
+  "ambiguous_sessions_per_frame": 230.0,
+  "undecoded_per_frame": {},
+  "vertices_per_frame": 21866.0,
+  "mean_vertex_bytes": 30.764474526662397,
+  "by_vsize": {
+   "28": {
+    "vertices_per_frame": 14310.0,
+    "bytes_per_frame": 400680.0,
+    "share_of_vertices": 0.6544406841672002,
+    "carries": "XY PARGB Z W ST0"
+   },
+   "36": {
+    "vertices_per_frame": 7556.0,
+    "bytes_per_frame": 272016.0,
+    "share_of_vertices": 0.3455593158327998,
+    "carries": "XY PARGB Z W ST0 ST1"
+   }
+  },
+  "by_path": {
+   "trilist": {
+    "28": 13320.0,
+    "36": 7380.0
+   },
+   "fanstrip": {
+    "28": 624.0,
+    "36": 104.0
+   },
+   "drawtri": {
+    "28": 366.0,
+    "36": 72.0
+   }
+  },
+  "sessions_per_frame": {
+   "drawtri:28": 122.0,
+   "drawtri:36": 24.0,
+   "fanstrip:28": 156.0,
+   "fanstrip:36": 26.0,
+   "trilist:28": 955.0,
+   "trilist:36": 535.0
+  },
+  "trilist_partial_packets_per_frame": {
+   "28": 131.0,
+   "36": 82.0
+  },
+  "levers": {
+   "W": {
+    "bytes_per_frame": 87464.0,
+    "share_of_fifo_bytes": 0.1259656541100428,
+    "ambiguity_range_share": [
+     0.12139157886247243,
+     0.12671455811783142
+    ]
+   },
+   "C36": {
+    "bytes_per_frame": 30224.0,
+    "share_of_fifo_bytes": 0.04352860525269749,
+    "ambiguity_range_share": [
+     0.04165058443316608,
+     0.04352860525269749
+    ]
+   },
+   "Call": {
+    "bytes_per_frame": 87464.0,
+    "share_of_fifo_bytes": 0.1259656541100428,
+    "ambiguity_range_share": [
+     0.1204928940531261,
+     0.12941061254587036
+    ]
+   },
+   "W+C36": {
+    "bytes_per_frame": 117688.0,
+    "share_of_fifo_bytes": 0.1694942593627403,
+    "ambiguity_range_share": [
+     0.16349150570031165,
+     0.1694942593627403
+    ]
+   },
+   "W+Call": {
+    "bytes_per_frame": 174928.0,
+    "share_of_fifo_bytes": 0.2519313082200856,
+    "ambiguity_range_share": [
+     0.24233381532027168,
+     0.25208108902164333
+    ]
+   }
+  }
+ },
+ "q3": {
+  "title": "Quake III 1024x768x16",
+  "trace": "perf_1222/glide094l_fifostat/traces/fifostat_q3_fs.bin",
+  "exe": "quake3.exe",
+  "bpp": 16,
+  "usable_frames": 100,
+  "fifo_bytes_per_frame": 267341.72,
+  "vertex_session_bytes_per_frame": 257842.04,
+  "vertex_share_of_fifo": 0.9644661521591168,
+  "vertex_sessions_per_frame": 1013.37,
+  "ambiguous_sessions_per_frame": 201.17,
+  "undecoded_per_frame": {},
+  "vertices_per_frame": 8420.6,
+  "mean_vertex_bytes": 30.139011471866613,
+  "by_vsize": {
+   "28": {
+    "vertices_per_frame": 6169.13,
+    "bytes_per_frame": 172735.64,
+    "share_of_vertices": 0.7326235660166734,
+    "carries": "XY PARGB Z W ST0"
+   },
+   "36": {
+    "vertices_per_frame": 2251.47,
+    "bytes_per_frame": 81052.92,
+    "share_of_vertices": 0.2673764339833266,
+    "carries": "XY PARGB Z W ST0 ST1"
+   }
+  },
+  "by_path": {
+   "drawtri": {
+    "28": 781.59,
+    "36": 201.57
+   },
+   "fanstrip": {
+    "28": 309.89,
+    "36": 400.05
+   },
+   "trilist": {
+    "28": 5077.65,
+    "36": 1649.85
+   }
+  },
+  "sessions_per_frame": {
+   "drawtri:28": 260.53,
+   "drawtri:36": 67.19,
+   "fanstrip:28": 77.26,
+   "fanstrip:36": 99.4,
+   "trilist:28": 376.6,
+   "trilist:36": 132.39
+  },
+  "trilist_partial_packets_per_frame": {
+   "28": 68.2,
+   "36": 43.63
+  },
+  "levers": {
+   "W": {
+    "bytes_per_frame": 33682.4,
+    "share_of_fifo_bytes": 0.12599006245639477,
+    "ambiguity_range_share": [
+     0.11498227811207319,
+     0.12971233969767232
+    ]
+   },
+   "C36": {
+    "bytes_per_frame": 9005.88,
+    "share_of_fifo_bytes": 0.03368677361692743,
+    "ambiguity_range_share": [
+     0.025949709607613804,
+     0.03368677361692743
+    ]
+   },
+   "Call": {
+    "bytes_per_frame": 33682.4,
+    "share_of_fifo_bytes": 0.12599006245639477,
+    "ambiguity_range_share": [
+     0.11361638580016617,
+     0.13667586188942002
+    ]
+   },
+   "W+C36": {
+    "bytes_per_frame": 42688.28,
+    "share_of_fifo_bytes": 0.1596768360733222,
+    "ambiguity_range_share": [
+     0.1415846355742755,
+     0.15970137395689682
+    ]
+   },
+   "W+Call": {
+    "bytes_per_frame": 67364.8,
+    "share_of_fifo_bytes": 0.25198012491278954,
+    "ambiguity_range_share": [
+     0.22927555040791986,
+     0.25343115171100117
+    ]
+   }
+  }
+ },
+ "tse": {
+  "title": "TSE 1024x768x32",
+  "trace": "perf_1222/glide094l_fifostat/traces/fifostat_tse_fs.bin",
+  "exe": "SeriousSam.exe",
+  "bpp": 32,
+  "usable_frames": 100,
+  "fifo_bytes_per_frame": 869287.72,
+  "vertex_session_bytes_per_frame": 793722.44,
+  "vertex_share_of_fifo": 0.9130721874225947,
+  "vertex_sessions_per_frame": 3422.17,
+  "ambiguous_sessions_per_frame": 1765.97,
+  "undecoded_per_frame": {},
+  "vertices_per_frame": 27180.7,
+  "mean_vertex_bytes": 28.698074736853723,
+  "by_vsize": {
+   "16": {
+    "vertices_per_frame": 24.0,
+    "bytes_per_frame": 384.0,
+    "share_of_vertices": 0.0008829794670483101,
+    "carries": "XY PARGB Z"
+   },
+   "28": {
+    "vertices_per_frame": 24748.93,
+    "bytes_per_frame": 692970.04,
+    "share_of_vertices": 0.9105332092256638,
+    "carries": "XY PARGB Z W ST0"
+   },
+   "36": {
+    "vertices_per_frame": 2407.77,
+    "bytes_per_frame": 86679.72,
+    "share_of_vertices": 0.08858381130728789,
+    "carries": "XY PARGB Z W ST0 ST1"
+   }
+  },
+  "by_path": {
+   "drawtri": {
+    "28": 432.54,
+    "36": 94.2
+   },
+   "fanstrip": {
+    "16": 24.0,
+    "28": 6670.72,
+    "36": 148.8
+   },
+   "trilist": {
+    "28": 17645.67,
+    "36": 2164.77
+   }
+  },
+  "sessions_per_frame": {
+   "drawtri:28": 144.18,
+   "drawtri:36": 31.4,
+   "fanstrip:16": 6.0,
+   "fanstrip:28": 1664.55,
+   "fanstrip:36": 36.95,
+   "trilist:28": 1351.49,
+   "trilist:36": 187.6
+  },
+  "trilist_partial_packets_per_frame": {
+   "28": 327.21,
+   "36": 72.78
+  },
+  "levers": {
+   "W": {
+    "bytes_per_frame": 108626.8,
+    "share_of_fifo_bytes": 0.1249606977077739,
+    "ambiguity_range_share": [
+     0.09358622942470647,
+     0.12595829606335632
+    ]
+   },
+   "C36": {
+    "bytes_per_frame": 9631.08,
+    "share_of_fifo_bytes": 0.011079277641239428,
+    "ambiguity_range_share": [
+     0.009050582239905564,
+     0.011079277641239428
+    ]
+   },
+   "Call": {
+    "bytes_per_frame": 108722.8,
+    "share_of_fifo_bytes": 0.1250711329500893,
+    "ambiguity_range_share": [
+     0.0922368948223495,
+     0.14870726576006388
+    ]
+   },
+   "W+C36": {
+    "bytes_per_frame": 118257.88,
+    "share_of_fifo_bytes": 0.13603997534901333,
+    "ambiguity_range_share": [
+     0.10317366498631776,
+     0.13615146892906757
+    ]
+   },
+   "W+Call": {
+    "bytes_per_frame": 217349.6,
+    "share_of_fifo_bytes": 0.2500318306578632,
+    "ambiguity_range_share": [
+     0.1864702287523399,
+     0.2501972534479148
+    ]
+   }
+  }
+ },
+ "ut": {
+  "title": "UT 436 GlideDrv (Glide direct, not our ICD: out of scope)",
+  "trace": "perf_1222/glide094l_fifostat/traces/fifostat_ut_fs.bin",
+  "exe": "UnrealTournament.exe",
+  "bpp": 16,
+  "usable_frames": 100,
+  "fifo_bytes_per_frame": 252651.04,
+  "vertex_session_bytes_per_frame": 36163.84,
+  "vertex_share_of_fifo": 0.1431375069740461,
+  "vertex_sessions_per_frame": 271.96,
+  "ambiguous_sessions_per_frame": 227.48,
+  "undecoded_per_frame": {
+   "fanstrip:32B": 0.33,
+   "fanstrip:24B": 0.33
+  },
+  "vertices_per_frame": 1421.18,
+  "mean_vertex_bytes": 24.68089897127739,
+  "by_vsize": {
+   "20": {
+    "vertices_per_frame": 545.08,
+    "bytes_per_frame": 10901.6,
+    "share_of_vertices": 0.3835404382273885,
+    "carries": "XY PARGB Z W (fogged, untextured) or XY Z W +1"
+   },
+   "24": {
+    "vertices_per_frame": 110.2,
+    "bytes_per_frame": 2644.8,
+    "share_of_vertices": 0.0775411981592761,
+    "carries": "XY Z W ST0 (textured, no colour)"
+   },
+   "28": {
+    "vertices_per_frame": 747.65,
+    "bytes_per_frame": 20934.2,
+    "share_of_vertices": 0.526076921994399,
+    "carries": "XY PARGB Z W ST0"
+   },
+   "32": {
+    "vertices_per_frame": 15.4,
+    "bytes_per_frame": 492.8,
+    "share_of_vertices": 0.01083606580447234,
+    "carries": "XY Z W ST0 ST1 (no colour)"
+   },
+   "36": {
+    "vertices_per_frame": 2.85,
+    "bytes_per_frame": 102.6,
+    "share_of_vertices": 0.002005375814464037,
+    "carries": "XY PARGB Z W ST0 ST1"
+   }
+  },
+  "by_path": {
+   "fanstrip": {
+    "20": 545.08,
+    "24": 110.2,
+    "28": 747.65,
+    "32": 15.4,
+    "36": 2.85
+   }
+  },
+  "sessions_per_frame": {
+   "fanstrip:20": 113.82,
+   "fanstrip:24": 18.36,
+   "fanstrip:28": 136.13,
+   "fanstrip:32": 3.08,
+   "fanstrip:36": 0.57
+  },
+  "trilist_partial_packets_per_frame": {},
+  "levers": {
+   "W": {
+    "bytes_per_frame": 5684.72,
+    "share_of_fifo_bytes": 0.022500283394835816,
+    "ambiguity_range_share": [
+     0.008903664121073874,
+     0.024280762905230867
+    ]
+   },
+   "C36": {
+    "bytes_per_frame": 11.4,
+    "share_of_fifo_bytes": 4.5121524138590525e-05,
+    "ambiguity_range_share": [
+     0.0,
+     0.00010829165793261725
+    ]
+   },
+   "Call": {
+    "bytes_per_frame": 3002.0,
+    "share_of_fifo_bytes": 0.011882001356495505,
+    "ambiguity_range_share": [
+     0.0027918349356487906,
+     0.023225394203799835
+    ]
+   },
+   "W+C36": {
+    "bytes_per_frame": 5696.12,
+    "share_of_fifo_bytes": 0.02254540491897441,
+    "ambiguity_range_share": [
+     0.008921712730729309,
+     0.024334908734197174
+    ]
+   },
+   "W+Call": {
+    "bytes_per_frame": 8686.72,
+    "share_of_fifo_bytes": 0.03438228475133132,
+    "ambiguity_range_share": [
+     0.01357160453406406,
+     0.03646784909335817
+    ]
+   }
+  }
+ },
+ "d3": {
+  "title": "DOOM 3 640x480x32 (loading screen only)",
+  "trace": "perf_1222/glide094l_fifostat/traces/fifostat_d3_fs.bin",
+  "exe": "DOOM3.exe",
+  "bpp": 32,
+  "usable_frames": 12,
+  "fifo_bytes_per_frame": 3272.0,
+  "vertex_session_bytes_per_frame": 2380.0,
+  "vertex_share_of_fifo": 0.7273838630806846,
+  "vertex_sessions_per_frame": 7.0,
+  "ambiguous_sessions_per_frame": 0.0,
+  "undecoded_per_frame": {},
+  "vertices_per_frame": 84.0,
+  "mean_vertex_bytes": 28.0,
+  "by_vsize": {
+   "28": {
+    "vertices_per_frame": 84.0,
+    "bytes_per_frame": 2352.0,
+    "share_of_vertices": 1.0,
+    "carries": "XY PARGB Z W ST0"
+   }
+  },
+  "by_path": {
+   "trilist": {
+    "28": 84.0
+   }
+  },
+  "sessions_per_frame": {
+   "trilist:28": 7.0
+  },
+  "trilist_partial_packets_per_frame": {
+   "28": 2.0
+  },
+  "levers": {
+   "W": {
+    "bytes_per_frame": 336.0,
+    "share_of_fifo_bytes": 0.10268948655256724,
+    "ambiguity_range_share": [
+     0.10268948655256724,
+     0.10268948655256724
+    ]
+   },
+   "C36": {
+    "bytes_per_frame": 0.0,
+    "share_of_fifo_bytes": 0.0,
+    "ambiguity_range_share": [
+     0.0,
+     0.0
+    ]
+   },
+   "Call": {
+    "bytes_per_frame": 336.0,
+    "share_of_fifo_bytes": 0.10268948655256724,
+    "ambiguity_range_share": [
+     0.10268948655256724,
+     0.10268948655256724
+    ]
+   },
+   "W+C36": {
+    "bytes_per_frame": 336.0,
+    "share_of_fifo_bytes": 0.10268948655256724,
+    "ambiguity_range_share": [
+     0.10268948655256724,
+     0.10268948655256724
+    ]
+   },
+   "W+Call": {
+    "bytes_per_frame": 672.0,
+    "share_of_fifo_bytes": 0.20537897310513448,
+    "ambiguity_range_share": [
+     0.20537897310513448,
+     0.20537897310513448
+    ]
+   }
+  }
+ }
+}

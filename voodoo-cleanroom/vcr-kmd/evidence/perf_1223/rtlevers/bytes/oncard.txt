@@ -1,0 +1,42 @@
+== rt_s2: RtCW 1024x768x16, RETROGL_STRIPS=2  [perf_1220/ubcolor/retrogl_c_ub_log.log (UBCOLOR+STRIPS=2 run)]
+   b 0.247; listed a frame 9160; 94.1 % in strips of 2.54 -> 8617 tris in 3391 strips a frame; list vertex 30.85 B, setup 0.250 us a triangle [I]
+   the ICD's counted vertex cut (no CPU cull) 38.0 %; Glide calls a frame 3706 on, 213-549 off -> +3157 to +3493
+   b_s 0.199 (lo     ): FIFO bytes removed  155513 ( 22.4 %); model, bytes only 0.587 ms (+6.4 %); FIFO-side time +0.676 ms on the bus, +0.644 ms with the setup ceiling -> 0.563 ms (+6.1 %); +2011 packets (+0.163 ms at a)
+   b_s 0.247 (central): FIFO bytes removed  117356 ( 16.9 %); model, bytes only 0.446 ms (+4.8 %); FIFO-side time +0.510 ms on the bus, +0.478 ms with the setup ceiling -> 0.421 ms (+4.5 %); +2092 packets (+0.170 ms at a)
+   b_s 0.262 (hi     ): FIFO bytes removed  104859 ( 15.1 %); model, bytes only 0.399 ms (+4.2 %); FIFO-side time +0.456 ms on the bus, +0.424 ms with the setup ceiling -> 0.375 ms (+4.0 %); +2119 packets (+0.172 ms at a)
+   the model (setup-aware, no call cost) equals the mean measured gain at b_s = none in the bounds (bounds 0.199-0.262, central 0.247)
+   measured +2.3 % = 0.220 ms  [perf_1220/ubcolor/README.md:120 (median of 3)] -> a call would cost 0.064-0.058 us to match (central b_s)
+   measured +3.3 % = 0.313 ms  [perf_1220/strips/README.md:61 (one cell)] -> a call would cost 0.034-0.031 us to match (central b_s)
+   measured +4.6 % = 0.431 ms  [perf_1221/icd0105_xstrips/xssum.txt rt16 (median of 3)] -> a call would cost -0.003--0.003 us to match (central b_s)
+== rt_s4: RtCW 1024x768x16, RETROGL_STRIPS=4  [perf_1220/strips/retrogl_c_s4_log.log]
+   b 0.247; listed a frame 9160; 30.2 % in strips of 5.87 -> 2769 tris in 472 strips a frame; list vertex 30.85 B, setup 0.250 us a triangle [I]
+   the ICD's counted vertex cut (no CPU cull) 16.7 %; Glide calls a frame 901 on, 213-549 off -> +352 to +688
+   b_s 0.000 (lo     ): FIFO bytes removed  142094 ( 20.5 %); model, bytes only 0.537 ms (+5.8 %); FIFO-side time +0.618 ms on the bus, +0.431 ms with the setup ceiling -> 0.395 ms (+4.2 %); -82 packets (-0.007 ms at a)
+   b_s 0.247 (central): FIFO bytes removed   78316 ( 11.3 %); model, bytes only 0.300 ms (+3.2 %); FIFO-side time +0.341 ms on the bus, +0.154 ms with the setup ceiling -> 0.155 ms (+1.6 %); +54 packets (+0.004 ms at a)
+   b_s 0.816 (hi     ): FIFO bytes removed  -68885 ( -9.9 %); model, bytes only -0.269 ms (-2.7 %); FIFO-side time -0.299 ms on the bus, -0.486 ms with the setup ceiling -> -0.416 ms (-4.1 %); +370 packets (+0.030 ms at a)
+   the model (setup-aware, no call cost) equals the mean measured gain at b_s = 0.414 (bounds 0.000-0.816, central 0.247)
+   measured -0.1 % = -0.010 ms  [perf_1220/strips/README.md:61 (A-B-A-B-A-B)] -> a call would cost 0.469-0.240 us to match (central b_s)
+== q3_s2: Quake III 1024x768x16, RETROGL_STRIPS=2  [perf_1221/icd0105_xstrips/xssum.txt q3s16 shot run]
+   b 0.353; listed a frame 3467; 94.4 % in strips of 3.72 -> 3274 tris in 881 strips a frame; list vertex 29.96 B, setup 0.248 us a triangle [I]
+   the ICD's counted vertex cut (no CPU cull) 46.0 %; Glide calls a frame 1032 on, 112-348 off -> +684 to +920
+   b_s 0.315 (lo     ): FIFO bytes removed   48971 ( 18.3 %); model, bytes only 0.180 ms (+2.9 %); FIFO-side time +0.213 ms on the bus, +0.073 ms with the setup ceiling -> 0.078 ms (+1.2 %); +432 packets (+0.030 ms at a)
+   b_s 0.353 (central): FIFO bytes removed   37600 ( 14.1 %); model, bytes only 0.139 ms (+2.2 %); FIFO-side time +0.163 ms on the bus, +0.024 ms with the setup ceiling -> 0.037 ms (+0.6 %); +457 packets (+0.031 ms at a)
+   b_s 0.374 (hi     ): FIFO bytes removed   31389 ( 11.7 %); model, bytes only 0.117 ms (+1.8 %); FIFO-side time +0.136 ms on the bus, -0.003 ms with the setup ceiling -> 0.013 ms (+0.2 %); +471 packets (+0.032 ms at a)
+   the model (setup-aware, no call cost) equals the mean measured gain at b_s = 0.326 (bounds 0.315-0.374, central 0.353)
+   measured +1.2 % = 0.077 ms  [perf_1220/ubcolor/README.md:111 (median of 2)] -> a call would cost -0.059--0.044 us to match (central b_s)
+   measured +0.9 % = 0.058 ms  [perf_1220/strips/README.md:60 (one cell)] -> a call would cost -0.031--0.023 us to match (central b_s)
+   measured +1.0 % = 0.064 ms  [perf_1221/icd0105_xstrips/xssum.txt q3_16 (median of 3)] -> a call would cost -0.040--0.030 us to match (central b_s)
+== tse_s2: TSE 1024x768x32, RETROGL_STRIPS=2  [perf_1221/icd0105_xstrips/xssum.txt (first 0.1.102 TSE process)]
+   b 0.418; listed a frame 11342; 85.1 % in strips of 2.72 -> 9654 tris in 3551 strips a frame; list vertex 28.87 B, setup 0.245 us a triangle [I]
+   the ICD's counted vertex cut (no CPU cull) 35.9 %; Glide calls a frame 4294 on, 400-823 off -> +3471 to +3894
+   b_s 0.316 (lo     ): FIFO bytes removed   79271 (  9.1 %); model, bytes only 0.279 ms (+1.1 %); FIFO-side time +0.345 ms on the bus, +0.147 ms with the setup ceiling -> 0.143 ms (+0.6 %); +2230 packets (+0.121 ms at a)
+   b_s 0.418 (central): FIFO bytes removed   -6645 ( -0.8 %); model, bytes only -0.024 ms (-0.1 %); FIFO-side time -0.029 ms on the bus, -0.226 ms with the setup ceiling -> -0.168 ms (-0.7 %); +2427 packets (+0.132 ms at a)
+   b_s 0.491 (hi     ): FIFO bytes removed  -68297 ( -7.9 %); model, bytes only -0.259 ms (-1.0 %); FIFO-side time -0.297 ms on the bus, -0.495 ms with the setup ceiling -> -0.408 ms (-1.6 %); +2568 packets (+0.139 ms at a)
+   the model (setup-aware, no call cost) equals the mean measured gain at b_s = 0.437 (bounds 0.316-0.491, central 0.418)
+   measured -0.9 % = -0.232 ms  [perf_1221/icd0105_xstrips/xssum.txt tse (median of 2)] -> a call would cost 0.018-0.016 us to match (central b_s)
+== W on the list path (no packets or calls added, culling unchanged)
+   rt   list triangle: bus 0.406 -> 0.354 us; setup 0.250 -> 0.239 us [I] (at most 0.2645, the 36-B vertex): still bus-bound by 34 % or more
+   q3   list triangle: bus 0.394 -> 0.342 us; setup 0.248 -> 0.237 us [I] (at most 0.2645, the 36-B vertex): still bus-bound by 29 % or more
+   tse  list triangle: bus 0.380 -> 0.328 us; setup 0.245 -> 0.234 us [I] (at most 0.2645, the 36-B vertex): still bus-bound by 24 % or more
+== RtCW strips of 2 as a slope check for W (calls costed at zero)
+   measured / model: 0.52, 0.74, 1.02 -> W's RtCW 0.322 ms becomes 0.168 ms (103.8 fps, +1.7 %), 0.239 ms (104.6 fps, +2.5 %), 0.330 ms (105.5 fps, +3.5 %)

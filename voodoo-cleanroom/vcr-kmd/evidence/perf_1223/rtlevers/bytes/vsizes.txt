@@ -1,0 +1,59 @@
+== rt: RtCW 1024x768x16 (100 frames)
+   FIFO 694348 B/frame; vertex packets 679968 B (97.9 %); 21866 vertices, mean 30.76 B; ambiguous sessions 230.0/frame
+     28 B    14310.0 vertices/frame ( 65.4 %)  XY PARGB Z W ST0
+     36 B     7556.0 vertices/frame ( 34.6 %)  XY PARGB Z W ST0 ST1
+     lever W       -    87464 B/frame = 12.60 % of FIFO bytes (every ambiguous decode taken the other way: 12.14-12.67 %)
+     lever C36     -    30224 B/frame =  4.35 % of FIFO bytes (every ambiguous decode taken the other way: 4.17-4.35 %)
+     lever Call    -    87464 B/frame = 12.60 % of FIFO bytes (every ambiguous decode taken the other way: 12.05-12.94 %)
+     lever W+C36   -   117688 B/frame = 16.95 % of FIFO bytes (every ambiguous decode taken the other way: 16.35-16.95 %)
+     lever W+Call  -   174928 B/frame = 25.19 % of FIFO bytes (every ambiguous decode taken the other way: 24.23-25.21 %)
+     sessions/frame: {'drawtri:28': 122.0, 'drawtri:36': 24.0, 'fanstrip:28': 156.0, 'fanstrip:36': 26.0, 'trilist:28': 955.0, 'trilist:36': 535.0}
+     TRILIST partial packets/frame (list draws, from below): {'28': 131.0, '36': 82.0}
+== q3: Quake III 1024x768x16 (100 frames)
+   FIFO 267342 B/frame; vertex packets 257842 B (96.4 %); 8421 vertices, mean 30.14 B; ambiguous sessions 201.2/frame
+     28 B     6169.1 vertices/frame ( 73.3 %)  XY PARGB Z W ST0
+     36 B     2251.5 vertices/frame ( 26.7 %)  XY PARGB Z W ST0 ST1
+     lever W       -    33682 B/frame = 12.60 % of FIFO bytes (every ambiguous decode taken the other way: 11.50-12.97 %)
+     lever C36     -     9006 B/frame =  3.37 % of FIFO bytes (every ambiguous decode taken the other way: 2.59-3.37 %)
+     lever Call    -    33682 B/frame = 12.60 % of FIFO bytes (every ambiguous decode taken the other way: 11.36-13.67 %)
+     lever W+C36   -    42688 B/frame = 15.97 % of FIFO bytes (every ambiguous decode taken the other way: 14.16-15.97 %)
+     lever W+Call  -    67365 B/frame = 25.20 % of FIFO bytes (every ambiguous decode taken the other way: 22.93-25.34 %)
+     sessions/frame: {'drawtri:28': 260.5, 'drawtri:36': 67.2, 'fanstrip:28': 77.3, 'fanstrip:36': 99.4, 'trilist:28': 376.6, 'trilist:36': 132.4}
+     TRILIST partial packets/frame (list draws, from below): {'28': 68.2, '36': 43.6}
+== tse: TSE 1024x768x32 (100 frames)
+   FIFO 869288 B/frame; vertex packets 793722 B (91.3 %); 27181 vertices, mean 28.70 B; ambiguous sessions 1766.0/frame
+     16 B       24.0 vertices/frame (  0.1 %)  XY PARGB Z
+     28 B    24748.9 vertices/frame ( 91.1 %)  XY PARGB Z W ST0
+     36 B     2407.8 vertices/frame (  8.9 %)  XY PARGB Z W ST0 ST1
+     lever W       -   108627 B/frame = 12.50 % of FIFO bytes (every ambiguous decode taken the other way: 9.36-12.60 %)
+     lever C36     -     9631 B/frame =  1.11 % of FIFO bytes (every ambiguous decode taken the other way: 0.91-1.11 %)
+     lever Call    -   108723 B/frame = 12.51 % of FIFO bytes (every ambiguous decode taken the other way: 9.22-14.87 %)
+     lever W+C36   -   118258 B/frame = 13.60 % of FIFO bytes (every ambiguous decode taken the other way: 10.32-13.62 %)
+     lever W+Call  -   217350 B/frame = 25.00 % of FIFO bytes (every ambiguous decode taken the other way: 18.65-25.02 %)
+     sessions/frame: {'drawtri:28': 144.2, 'drawtri:36': 31.4, 'fanstrip:16': 6.0, 'fanstrip:28': 1664.5, 'fanstrip:36': 37.0, 'trilist:28': 1351.5, 'trilist:36': 187.6}
+     TRILIST partial packets/frame (list draws, from below): {'28': 327.2, '36': 72.8}
+== ut: UT 436 GlideDrv (Glide direct, not our ICD: out of scope) (100 frames)
+   FIFO 252651 B/frame; vertex packets 36164 B (14.3 %); 1421 vertices, mean 24.68 B; ambiguous sessions 227.5/frame
+     20 B      545.1 vertices/frame ( 38.4 %)  XY PARGB Z W (fogged, untextured) or XY Z W +1
+     24 B      110.2 vertices/frame (  7.8 %)  XY Z W ST0 (textured, no colour)
+     28 B      747.6 vertices/frame ( 52.6 %)  XY PARGB Z W ST0
+     32 B       15.4 vertices/frame (  1.1 %)  XY Z W ST0 ST1 (no colour)
+     36 B        2.9 vertices/frame (  0.2 %)  XY PARGB Z W ST0 ST1
+     lever W       -     5685 B/frame =  2.25 % of FIFO bytes (every ambiguous decode taken the other way: 0.89-2.43 %)
+     lever C36     -       11 B/frame =  0.00 % of FIFO bytes (every ambiguous decode taken the other way: 0.00-0.01 %)
+     lever Call    -     3002 B/frame =  1.19 % of FIFO bytes (every ambiguous decode taken the other way: 0.28-2.32 %)
+     lever W+C36   -     5696 B/frame =  2.25 % of FIFO bytes (every ambiguous decode taken the other way: 0.89-2.43 %)
+     lever W+Call  -     8687 B/frame =  3.44 % of FIFO bytes (every ambiguous decode taken the other way: 1.36-3.65 %)
+     sessions/frame: {'fanstrip:20': 113.8, 'fanstrip:24': 18.4, 'fanstrip:28': 136.1, 'fanstrip:32': 3.1, 'fanstrip:36': 0.6}
+     TRILIST partial packets/frame (list draws, from below): {}
+     undecoded: {'fanstrip:32B': 0.33, 'fanstrip:24B': 0.33}
+== d3: DOOM 3 640x480x32 (loading screen only) (12 frames)
+   FIFO 3272 B/frame; vertex packets 2380 B (72.7 %); 84 vertices, mean 28.00 B; ambiguous sessions 0.0/frame
+     28 B       84.0 vertices/frame (100.0 %)  XY PARGB Z W ST0
+     lever W       -      336 B/frame = 10.27 % of FIFO bytes (every ambiguous decode taken the other way: 10.27-10.27 %)
+     lever C36     -        0 B/frame =  0.00 % of FIFO bytes (every ambiguous decode taken the other way: 0.00-0.00 %)
+     lever Call    -      336 B/frame = 10.27 % of FIFO bytes (every ambiguous decode taken the other way: 10.27-10.27 %)
+     lever W+C36   -      336 B/frame = 10.27 % of FIFO bytes (every ambiguous decode taken the other way: 10.27-10.27 %)
+     lever W+Call  -      672 B/frame = 20.54 % of FIFO bytes (every ambiguous decode taken the other way: 20.54-20.54 %)
+     sessions/frame: {'trilist:28': 7.0}
+     TRILIST partial packets/frame (list draws, from below): {'28': 2.0}

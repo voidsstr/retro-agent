@@ -1,0 +1,69 @@
+{
+ "frames": 100,
+ "a": 162.8092756247875,
+ "c": 0.9442333498725268,
+ "draws_per_frame": 146.5,
+ "repeat_draws_per_frame": 16.22,
+ "repeat_byte_share": 0.10964157136806438,
+ "hook_cycles_per_session": 165,
+ "hook_ms_per_frame": 0.23640304381879476,
+ "survival_p": 0.7625090271329826,
+ "sliced_byte_share": 0.9444143842063156,
+ "partial_packets": [
+  {
+   "k": 5,
+   "packets_per_call": 0.9992444981488735,
+   "ideal": 0.7625090271329826,
+   "calls_per_frame": 1727.9005573438749,
+   "extra_packets": 409.05535231142255,
+   "extra_header_bytes": 1636.2214092456902,
+   "bus_ms": 0.007114006127155175,
+   "session_cpu_ms": 0.033223540213057685
+  },
+  {
+   "k": 10,
+   "packets_per_call": 1.9356362719855524,
+   "ideal": 1.5250180542659653,
+   "calls_per_frame": 863.9502786719374,
+   "extra_packets": 354.75372362661165,
+   "extra_header_bytes": 1419.0148945064466,
+   "bus_ms": 0.006169629976114985,
+   "session_cpu_ms": 0.02881315336919884
+  },
+  {
+   "k": 15,
+   "packets_per_call": 2.726522042862868,
+   "ideal": 2.287527081398948,
+   "calls_per_frame": 575.9668524479583,
+   "extra_packets": 252.84654619488686,
+   "extra_header_bytes": 1011.3861847795474,
+   "bus_ms": 0.004397331238171946,
+   "session_cpu_ms": 0.02053623634985009
+  },
+  {
+   "k": 20,
+   "packets_per_call": 3.4570619962312574,
+   "ideal": 3.0500361085319305,
+   "calls_per_frame": 431.9751393359687,
+   "extra_packets": 175.8250645522631,
+   "extra_header_bytes": 703.3002582090523,
+   "bus_ms": 0.0030578272096045754,
+   "session_cpu_ms": 0.014280539466375917
+  },
+  {
+   "k": 30,
+   "packets_per_call": 4.971569804709336,
+   "ideal": 4.575054162797896,
+   "calls_per_frame": 287.98342622397917,
+   "extra_packets": 114.18993310905704,
+   "extra_header_bytes": 456.75973243622815,
+   "bus_ms": 0.0019859118801575136,
+   "session_cpu_ms": 0.00927452437216083
+  }
+ ],
+ "calls_today_lower_bound_per_frame": 382.0,
+ "grDrawVertexArray_ms_per_frame": 0.021,
+ "grDrawVertexArray_cycles_per_call_upper_bound": 110.19737454973823,
+ "clip_elt_triangles_ms_per_frame": 0.063,
+ "walk_cycles_per_triangle_if_all_walked": 13.80478697354613
+}
