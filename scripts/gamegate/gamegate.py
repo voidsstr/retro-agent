@@ -14,8 +14,9 @@ strictly by where it can run:
   agent (C)   collects HWPROFILE, and carries the deterministic rules so a
               freshly imaged box gates its own GAMESYNC with no host involved.
   host (here) plans the whole fleet, escalates ONLY the borderline band to
-              ollama, caches every verdict, and publishes a per-profile file
-              the agent honours.
+              ollama (or to SPARK when ollama is off - llm.select_judge),
+              caches every verdict, and publishes a per-profile file the
+              agent honours.
 
 DETERMINISTIC RULES RUN FIRST AND DECIDE ALONE wherever they can. Only a
 genuinely marginal case reaches the model; a gate that phones an LLM to
@@ -32,6 +33,7 @@ import datetime
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -180,20 +182,31 @@ def get_profile(ip, cache=None):
 # --------------------------------------------------------------------------
 
 def decide_title(profile, title, shortcut, cache, judge, model,
-                 use_llm=True, refresh=False):
-    """One decision, cache-aware. Returns (Decision, cache_hit)."""
+                 use_llm=True, refresh=False, prefer=None):
+    """One decision, cache-aware. Returns (Decision, cache_hit).
+
+    `model` is the run's label - the judge actually answering
+    (llm.judge_label) - and a new adjudication is cached under it. `prefer`
+    is (labels, prefixes): whose cached adjudications are served without
+    asking anyone (llm.adjudication_order, derived from the judge when
+    omitted). So with ollama off, a qwen3:14b verdict already cached is
+    served, not re-asked of SPARK."""
     req = title.requirements(shortcut)
     key_shortcut = shortcut or ""
+    if prefer is None:
+        prefer = llm_mod.adjudication_order(judge, model)
 
     if cache and not refresh:
         row = cache.get(profile.profile_hash, title.name, key_shortcut,
-                        req.version, model)
+                        req.version, model, prefer=prefer[0],
+                        prefer_prefixes=prefer[1])
         if row is not None:
             d = rules.Decision(
                 verdict=rules.VERDICT_VALUE.get(row["verdict"], rules.V_RUN),
                 limiting=row["limiting"], reason=row["reason"],
                 missing_caps=row["missing_caps"],
-                decided_by=row["decided_by"], confidence=row["confidence"])
+                decided_by=row["decided_by"], confidence=row["confidence"],
+                model=row["model"])
             # A MARGINAL THAT ONLY EVER SAW THE RULES IS NOT A DECISION - it is
             # the rules saying "I cannot call this one", which is the exact
             # input the escalation gate exists to consume. Caching it as though
@@ -223,6 +236,8 @@ def decide_title(profile, title, shortcut, cache, judge, model,
     if (d.verdict == rules.V_MARGINAL and use_llm and judge is not None
             and req.has_opinion()):
         d = judge.judge(profile, req, d)
+        if d.decided_by == "llm":
+            d.model = model             # who answered, for `# model=`
 
     if cache:
         cache.put(profile.profile_hash, title.name, key_shortcut,
@@ -277,25 +292,26 @@ def apply_override(profile, title_name, d, overrides):
 
 
 def plan(profile, titles, cache, judge, model, use_llm=True, refresh=False,
-         overrides=None):
+         overrides=None, prefer=None):
     """Decide every title, and every shortcut that has its own rules.
 
     The TITLE decision governs the copy. A shortcut decision only ever
     suppresses that one shortcut - see the capability note in rules.py.
+    `prefer`: see decide_title.
     """
     rows = []
     if overrides is None:
         overrides = load_overrides()
     for t in titles:
         d, hit = decide_title(profile, t, "", cache, judge, model,
-                              use_llm, refresh)
+                              use_llm, refresh, prefer)
         d = apply_override(profile, t.name, d, overrides)
         per_shortcut = []
         req = t.requirements()
         if req.shortcuts:
             for sc in (t.shortcuts or []):
                 sd, shit = decide_title(profile, t, sc, cache, judge, model,
-                                        use_llm, refresh)
+                                        use_llm, refresh, prefer)
                 if sd.verdict != d.verdict or sd.missing_caps != d.missing_caps:
                     per_shortcut.append((sc, sd, shit))
         rows.append((t, d, hit, per_shortcut))
@@ -364,7 +380,7 @@ def print_plan(profile, rows, cache, judge):
         print(f"  cache: {s['hits']} hit / {s['misses']} miss "
               f"({s['entries']} entries, {s['rule']} rule, {s['llm']} llm)")
     if judge:
-        print(f"  llm calls: {judge.calls}"
+        print(f"  llm calls ({judge.model}): {judge.calls}"
               + (f", {judge.failures} FAILED (rule verdict stood)"
                  if judge.failures else ""))
         # A box with marginal rows and ZERO model calls is indistinguishable
@@ -380,7 +396,8 @@ def print_plan(profile, rows, cache, judge):
                   f"marginal verdict(s) were NOT adjudicated by the model "
                   f"({', '.join(unadjudicated[:6])}"
                   f"{', ...' if len(unadjudicated) > 6 else ''}) - "
-                  f"ollama unreachable, --no-llm, or the title declares no "
+                  f"the judge (ollama or SPARK) failed - see [LLM "
+                  f"unavailable] in the reason - or the title declares no "
                   f"requirement worth reasoning about")
     if blocked:
         print(f"\n  {C['marginal']}blocked but REMEDIABLE{C['off']} - the "
@@ -411,15 +428,13 @@ def cmd_profile(args):
 
 
 def _judge_for(args):
+    """ollama, else SPARK when ollama is off (user rule 2026-12-23), else None.
+    select_judge prints the one line that says which - including "NONE, marginal
+    titles keep their rule verdict", so an unadjudicated run never looks like
+    an adjudicated one."""
     if args.no_llm:
         return None
-    j = llm_mod.Judge(model=args.model, host=args.ollama)
-    if not j.available():
-        print(f"{C['marginal']}warning{C['off']}: ollama model "
-              f"{args.model!r} not available at {args.ollama} - marginal "
-              f"cases will keep their deterministic verdict", file=sys.stderr)
-        return None
-    return j
+    return llm_mod.select_judge(model=args.model, host=args.ollama)
 
 
 def cmd_plan(args, publish=False):
@@ -429,6 +444,13 @@ def cmd_plan(args, publish=False):
         titles = [t for t in titles if t.name.lower() in want]
     c = cache_mod.Cache(args.db)
     judge = _judge_for(args)
+    # The label of the judge actually answering - a SPARK verdict is cached and
+    # published as spark:<alias>, never as qwen3:14b's. With no judge it stays
+    # --model. Whose CACHED adjudications are served without a call is
+    # adjudication_order's: under SPARK, --model's first.
+    model = llm_mod.judge_label(judge, args.model)
+    prefer = llm_mod.adjudication_order(judge, model, args.model)
+    started = int(time.time())
     rc = 0
     for ip in args.ip:
         try:
@@ -438,9 +460,13 @@ def cmd_plan(args, publish=False):
             rc = 1
             continue
         if args.refresh_llm:
-            c.forget(profile_hash=p.profile_hash, only_llm=True)
-        rows = plan(p, titles, c, judge, args.model,
-                    use_llm=not args.no_llm, refresh=args.refresh)
+            # THE RUNNING JUDGE'S opinions only: under SPARK, qwen3:14b's
+            # adjudications are not its to throw away (and they outrank its
+            # own - re-ask those with ollama up).
+            c.forget(profile_hash=p.profile_hash, only_llm=True, model=model)
+        rows = plan(p, titles, c, judge, model,
+                    use_llm=not args.no_llm, refresh=args.refresh,
+                    prefer=prefer)
         print_plan(p, rows, c, judge)
         if publish:
             # ONLY THE TITLE-LEVEL VERDICT IS PUBLISHED. A per-shortcut
@@ -466,11 +492,16 @@ def cmd_plan(args, publish=False):
                           f"verdict(s) with {len(rows)} re-decided")
 
             text = rules.format_verdict_file(
-                p, decided, args.model,
+                p, decided,
+                llm_mod.published_label(model, [d for _n, d in decided]),
                 datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S"))
             path = library_mod.write_verdict_file(p.profile_hash, text,
                                                   args.library)
             print(f"\n  published {path} ({len(decided)} verdicts)")
+    # Did SPARK keep serving the model it named at the start? If not, its
+    # later answers are filed under the wrong name: dropped, and said loudly.
+    if llm_mod.recheck_label(judge, c, started):
+        rc = 1
     c.close()
     return rc
 
@@ -581,7 +612,8 @@ def main(argv=None):
     ap.add_argument("--refresh", action="store_true",
                     help="ignore every cached verdict and re-decide")
     ap.add_argument("--refresh-llm", action="store_true",
-                    help="drop cached LLM verdicts, keep rule verdicts")
+                    help="drop the running judge's cached LLM verdicts "
+                         "(not another judge's), keep rule verdicts")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("profile"); p.add_argument("ip"); \

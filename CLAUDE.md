@@ -696,7 +696,7 @@ whether anything is down — walk past the monitor.
 | `retro-dosgames-http` | `--user` | HTTP bridge for the DOS game catalog |
 | `retro-pxe` | system | proxyDHCP + TFTP for network-installing the fleet |
 | `retro-dashboard-collector` | system | gathers everything into `/run/retro-dashboard/state.json` |
-| `ollama` | system | the 5090 inference engine the capability gate calls |
+| `ollama` | system | the 5090 inference engine the capability gate calls (it calls SPARK when ollama is off) |
 
 ### After a host reboot, ask ONE question
 
@@ -1974,7 +1974,8 @@ inside a fleet box.
   `agent/shared/gamegate.h` carries the **deterministic rules**, so a freshly
   PXE-imaged box gates its own GAMESYNC before any host tool has seen it.
 - **Host (Python, `scripts/gamegate/`):** plans the whole fleet, escalates
-  **only** the borderline band to ollama, caches every verdict in
+  **only** the borderline band to ollama (or to SPARK when ollama is off, user
+  rule 2026-12-23), caches every verdict in
   `~/.retro-fleet/gamegate.db`, and publishes
   `<library>\_gamegate\<profile_hash>.txt` which the agent prefers when present.
 - The two rule copies are pinned together by `tests/python/test_gamegate_mirror.py`,

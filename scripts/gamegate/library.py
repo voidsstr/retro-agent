@@ -149,7 +149,8 @@ def read_verdict_file(profile_hash: str, root=None):
 
     The trailing "[rule]"/"[llm]" that format_verdict_file appends is stripped
     back off into decided_by, so a merge round-trip does not accumulate
-    "... [rule] [rule] [rule]" one publish at a time.
+    "... [rule] [rule] [rule]" one publish at a time. An [llm] row takes the
+    file's `# model=` label(s), so the merged file still names who answered.
     """
     from . import rules
     f = gate_dir(root) / f"{profile_hash}.txt"
@@ -157,6 +158,12 @@ def read_verdict_file(profile_hash: str, root=None):
         text = f.read_text(encoding="ascii", errors="replace")
     except OSError:
         return []
+
+    header_model = ""
+    for line in text.splitlines():
+        if line.startswith("# model="):
+            header_model = line[len("# model="):].strip()
+            break
 
     out = []
     for name, (verdict, limiting, reason) in \
@@ -171,6 +178,7 @@ def read_verdict_file(profile_hash: str, root=None):
                 break
         d = rules.Decision(verdict=verdict,
                            limiting="" if limiting == "-" else limiting,
-                           reason=r, decided_by=by)
+                           reason=r, decided_by=by,
+                           model=header_model if by == "llm" else "")
         out.append((name, d))
     return sorted(out, key=lambda x: x[0])

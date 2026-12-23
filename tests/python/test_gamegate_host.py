@@ -105,6 +105,10 @@ def test_hit_and_miss_counters_are_real(db):
     "{",                                  # truncated
     '{"verdict":"maybe"}',                # outside the enum
     '{"verdict":"RUN "}',                 # not a value we accept
+    '{"verdict":"RUN"}',                  # the agent's strcmp would not either
+    '{"verdict":"Run"}',
+    '{"verdict":"run","confidence":NaN}',  # NaN is not JSON
+    '{"verdict":"run","confidence":Infinity}',
     '["run"]',                            # right word, wrong shape
     'null',
     '{"confidence":0.9,"reason":"fine"}',  # no verdict at all
@@ -135,7 +139,9 @@ def test_confidence_is_clamped_not_trusted():
     """gemma4:26b really returned -1.0 in the model bench. A confidence outside
     0..1 must be clamped rather than stored and later compared against."""
     fallback = _decision(by="rule")
-    for raw_conf, want in (("-1.0", 0.0), ("5", 1.0), ('"garbage"', 0.0)):
+    # a NaN is neither below 0 nor above 1, so min()/max() let it through
+    for raw_conf, want in (("-1.0", 0.0), ("5", 1.0), ('"garbage"', 0.0),
+                           ('"nan"', 0.0), ('"inf"', 0.0), ("1e999", 0.0)):
         d = llm_mod.Judge._parse(
             '{"verdict":"run","confidence":%s,"limiting_factor":"none",'
             '"reason":"x"}' % raw_conf, fallback)

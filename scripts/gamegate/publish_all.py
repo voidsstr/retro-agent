@@ -40,6 +40,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -210,8 +211,24 @@ async def main_async(ips, verify_only):
     titles = library_mod.load_library(None)
     print(f"library: {len(titles)} titles")
     cache = cache_mod.Cache()
-    judge = llm_mod.Judge()
-    model = getattr(judge, "model", "") or ""
+    # ollama, else SPARK when ollama is off (user rule 2026-12-23), else none -
+    # select_judge says which on stderr, the banner line here repeats it. The
+    # label is the judge actually answering, so a SPARK verdict is cached as
+    # spark:<alias>. Cached adjudications are served before anyone is asked
+    # (llm.adjudication_order): under SPARK qwen3:14b's first, and with NO
+    # judge qwen3:14b's, else SPARK's newest - so none drops out of a file.
+    if verify_only:
+        judge = None
+        print("judge: not consulted (--verify-only)")
+    else:
+        judge = llm_mod.select_judge()
+        print("judge: " + llm_mod.describe_judge(judge)
+              + ("" if judge else " (adjudications already cached - %s's, "
+                                  "else SPARK's newest - still publish)"
+                                  % llm_mod.DEFAULT_MODEL))
+    model = llm_mod.judge_label(judge)
+    prefer = llm_mod.adjudication_order(judge, model)
+    started = int(time.time())
     now = datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
 
     writer = await _open_writer()
@@ -250,9 +267,11 @@ async def main_async(ips, verify_only):
 
         if not verify_only:
             rows = plan(prof, titles, cache, judge, model,
-                        use_llm=True, refresh=False)
+                        use_llm=True, refresh=False, prefer=prefer)
+            decided = [(t.name, d) for t, d, _s, _x in rows]
             text = rules.format_verdict_file(
-                prof, [(t.name, d) for t, d, _s, _x in rows], model, now)
+                prof, decided,
+                llm_mod.published_label(model, [d for _n, d in decided]), now)
             ok, msg = await writer.write(f"{prof.profile_hash}.txt", text)
             if not ok:
                 bad.append(f"{ip}: write failed ({msg})")
@@ -265,6 +284,13 @@ async def main_async(ips, verify_only):
         print(f"{ip:16s} {prof.profile_hash}  {got:3d}/{len(titles)} rows  {state}")
         if got != len(titles):
             bad.append(f"{ip}: {got} rows on the share, expected {len(titles)}")
+
+    # SPARK names its model once, at the start. If it swapped models while the
+    # files were being written, the later answers carry the wrong name: they
+    # are dropped from the cache and this run FAILS, so it gets run again.
+    swapped = llm_mod.recheck_label(judge, cache, started)
+    if swapped:
+        bad.append(swapped)
 
     await writer.close()
     cache.close()

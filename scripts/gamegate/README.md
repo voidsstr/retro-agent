@@ -14,7 +14,7 @@ cannot see inside a fleet box. So the work divides strictly by where it can run.
 |---|---|---|
 | **collect** | agent, C | `HWPROFILE` — CPUID, real clock, real RAM, the **active** display adapter, OS, DirectX, disc-mounter capability, and a reboot-stable `profile_hash` |
 | **decide (rules)** | both | `agent/shared/gamegate.h` and `scripts/gamegate/rules.py` — the same arithmetic, pinned together by a mirror test |
-| **decide (borderline)** | host, Python | `llm.py` — ollama, **only** for the marginal band |
+| **decide (borderline)** | host, Python | `llm.py` — ollama (SPARK when ollama is off), **only** for the marginal band |
 | **remember** | host | `cache.py` — SQLite keyed on the hardware profile, not on an IP |
 | **enforce** | agent, C | GAMESYNC skips a gated title and logs why |
 
@@ -264,13 +264,121 @@ defensible reading rather than a misunderstanding of the inputs.
 is never allowed to become "run" — that would make a broken model the most
 permissive gate on the fleet, invisibly.
 
+## When ollama is off: SPARK (2026-12-23)
+
+The user's rule: *"when ollama is off you should use the spark computer for any
+other calls you need to make locally"*. The operator often keeps this host's
+`ollama` service stopped, and until then every uncached marginal title simply
+kept its rule verdict, tagged `[LLM unavailable: ...]`.
+
+`llm.select_judge()` picks the judge for a run, in this order, and prints ONE
+line to stderr saying which (`publish_all.py` repeats it as a `judge:` line in
+its banner):
+
+1. **ollama** - when it answers at `--ollama` and has `--model` (`qwen3:14b`).
+   SPARK is not contacted at all.
+2. **SPARK** - llama.cpp's llama-server at `http://192.168.1.217:9931`
+   (OpenAI `/v1/chat/completions`, bearer key) - when `/health` is ok (no key,
+   4 s timeout) and `/v1/models` answers WITH the key. A refused key means
+   "not available", not a judge that fails on every title.
+3. **None** - marginal titles keep their rule verdict.
+
+* **The label.** A SPARK judge calls itself `spark:<alias>`, the alias read
+  from `/v1/models` (`data[0].id`) at the start of the run - it changes
+  whenever SPARK swaps models, so it is never hard-coded. A new SPARK verdict
+  is cached under that label, so it never passes for qwen3:14b's. The alias is
+  read again at the END of the run (`llm.recheck_label`): if SPARK swapped
+  models meanwhile, the run says so on stderr, drops that run's SPARK answers
+  from the cache, and fails (`gamegate.py` exits 1, `publish_all.py` lists it
+  under `FAILED`), so the next run asks again under the new label. The files
+  that run published keep the old label until then. If the alias cannot be
+  re-read (SPARK went to sleep), that is a warning only.
+* **Whose cached adjudication is served** (`llm.adjudication_order`, used by
+  `Cache.get`). A rule verdict that decided alone always wins; an adjudication
+  only ever answers a marginal, and a call is made only when none is cached:
+  - ollama judging: its own rows only, so when ollama is back it re-judges
+    what SPARK decided while it was off;
+  - SPARK judging: qwen3:14b's row first, then its own - so a title qwen3:14b
+    already adjudicated is not asked again, and the published verdict does not
+    flip with whichever judge happens to be up;
+  - no judge: qwen3:14b's row, else the newest `spark:*` row - every
+    adjudication already made still publishes.
+
+  The published file's `# model=` line names every label whose adjudication
+  is IN the file, the run's own first (`spark:<alias>,qwen3:14b`), or the
+  run's label when there is none. `--refresh-llm` drops only the RUNNING
+  judge's rows: under SPARK, qwen3:14b's are not its to throw away.
+* **Same question, same validator.** The same `SYSTEM` and prompt
+  (`build_prompt`), `temperature` 0, thinking off
+  (`chat_template_kwargs.enable_thinking=false`), and `RESPONSE_SCHEMA` as a
+  `json_schema` `response_format` (llama-server turns it into a grammar). The
+  reply goes through the same `parse_reply`: malformed JSON, a verdict that is
+  not exactly `run`/`marginal`/`no` (the agent's parser is `strcmp`, so `RUN`
+  is refused too), HTTP 500, a timeout, or a body that would raise in the
+  parser (a `choices` object, 200,000 `[`) leave the rule verdict standing
+  with `[LLM unavailable: ...]` - never `run`, and never an exception that
+  stops a fleet publish. A NaN or infinite confidence is 0.
+* **A reply is data for one cell.** The schema's `limiting_factor` is an enum
+  of the rules' own words (`llm.LIMITING_FACTORS`, plus `none`), and anything
+  else is dropped; every line break, tab and control character in a reason
+  becomes a space, and `rules.format_verdict_file` does the same to every
+  cell it writes. Found in review the same day: a crafted `limiting_factor`
+  wrote `run` rows for two titles the rules had refused, and the agent takes
+  the FIRST row for a title. `rules.parse_verdict_file` (the `--title` merge
+  path) now reads rows exactly as the agent does - lines end at LF only, the
+  first row per title wins, titles compared without case.
+* **SPARK sleeps.** A call that gets no answer at all (refused, unreachable,
+  timed out) is not retried, and once two titles in a row get no answer it is
+  not asked again that run; a refused key (401) stops it at once. The timeout
+  is 60 s a call (`SPARK_TIMEOUT`; a thinking-off verdict took 2.4-7.5 s), so
+  a hung SPARK costs a run at most 2 x 60 s - it was 2 x 3 x 180 s. A reply
+  that answers badly (HTTP 500, unparsable) is still retried twice.
+* **Switches:** `GAMEGATE_SPARK_URL` (default `http://192.168.1.217:9931`),
+  `RETRO_LLM_KEY_FILE` (the key file), `GAMEGATE_SPARK=0` (no fallback).
+* **The key** is the first line that is not blank or a `#` comment in
+  `$RETRO_LLM_KEY_FILE`, else
+  `~/.config/retro-chat-brain/spark-llm.key`, else
+  `~/.config/llama-server/api-keys` - `scripts/models/llm_chat.py`'s order. It
+  is read at each use and sent only in the `Authorization` header, through an
+  opener that follows no redirect and uses no `http_proxy` from the
+  environment - urllib's default one would take the header to whatever host a
+  302 names. It never goes on a command line, in a log line, in an exception
+  or in a verdict reason (this repo is public): a reply, or a `/v1/models`
+  id, that carries the key - JSON escapes decoded - is refused, not cached.
+* Live check, 2026-12-23 (ollama off, `spark:qwen3.8-flash-next`, UT2004 on
+  an 845 MHz Pentium III): `marginal`, cpu_mhz, confidence 0.85, valid JSON on
+  the first call in 2.7 s and 7.5 s on two runs, no reasoning tokens.
+
+Agreement with qwen3:14b's cached adjudications, measured 2026-12-23 with
+ollama off against `spark:qwen3.8-flash-next`, each question sent straight to
+`judge.judge()` with the cache opened read-only
+(`evidence/spark_eval_2026-12-23.json`): of the cache's 99 qwen3:14b rows, 14
+were skipped because the title's `requirements_version` has changed since and 2
+because their rule verdict is no longer marginal, and the other 83 ask 42
+distinct questions, of which an evenly spaced 40 (standing for 79 rows) were
+asked. All 40 replies were valid JSON on the first call, at a median 3.6 s
+(2.4-7.5 s). SPARK gave qwen's verdict on 27 of 40 (67.5 %) and the same
+install-or-skip decision on 35 of 40 (only `no` blocks a title): 8 of the 13
+differences were `run` where qwen said `marginal`, six of them on a 1-3 MHz or
+1-3 MB shortfall; 3 were `marginal` where qwen said `no`, all on .171's
+Pentium 4/i865G and all from qwen rows written before `target_resolution` was
+added to the prompt; and 2 were `no` where qwen said `marginal` (Unreal
+Tournament 3 on a shader model 2.0 GeForce FX 5500, Kingpin on .243). Rerun
+once with thinking on, those 13 matched qwen on 6 more (33 of 40) but took a
+median 87 s (16-247 s) each, and turned `run` into `no` for Midtown Madness,
+Re-Volt and Thief Gold on .243, so install-or-skip agreement fell to 33 of 40;
+the prompt names only that box's 2D Cirrus adapter, not its Voodoo 2, and every
+one of those `no` verdicts cites the Cirrus. Thinking therefore stays off.
+(The schema has since gained the `limiting_factor` enum; every limiting factor
+in those 40 replies was already one of its words.)
+
 ## Files
 
 | file | |
 |---|---|
 | `SCHEMA.md` | the `requires.json` contract — read this before authoring one |
 | `rules.py` | deterministic rules, mirror of `agent/shared/gamegate.h` |
-| `llm.py` | ollama escalation, strict schema, retries |
+| `llm.py` | ollama escalation (SPARK when ollama is off), strict schema, retries |
 | `cache.py` | SQLite verdict cache |
 | `library.py` | reading the staged library |
 | `gamegate.py` | the CLI |
@@ -287,3 +395,11 @@ permissive gate on the fleet, invisibly.
   reply validator, and the escalation gate.
 * `tests/python/test_gamegate_overrides.py` — an override applies only to its
   own profile and title, and a malformed line is an error, not a skip.
+* `tests/python/test_gamegate_spark.py` — the judge order (ollama, SPARK,
+  none) and `GAMEGATE_SPARK=0`, the `spark:<alias>` label in the cache and the
+  published header, which judge's cached adjudication each run serves, the
+  same prompt and validator, that no reply adds a row to the published file
+  or escapes the judge, the worst case of a hung SPARK, the end-of-run alias
+  check, and that the key never reaches output, a reason, an exception, the
+  cache, a redirect target or a proxy. Hermetic: fake servers on 127.0.0.1,
+  a temp cache, no proxy variables.

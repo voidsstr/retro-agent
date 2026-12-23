@@ -62,6 +62,26 @@ CREATE INDEX IF NOT EXISTS idx_verdict_by ON verdicts(decided_by);
 """
 
 
+def _choose(rows, model, prefer=(), prefixes=()):
+    """Cache.get()'s choice among one title's rows (one per model label)."""
+    by_model = {r["model"]: r for r in rows}
+    arithmetic = by_model.get("")
+    if arithmetic is not None and arithmetic["verdict"] != "marginal":
+        return arithmetic               # the rules decided alone
+    adjudicated = [r for r in rows if r["decided_by"] == "llm" and r["model"]]
+    for label in prefer:
+        for r in adjudicated:
+            if r["model"] == label:
+                return r
+    for prefix in prefixes:
+        mine = [r for r in adjudicated if r["model"].startswith(prefix)]
+        if mine:
+            return max(mine, key=lambda r: (r["created"], r["model"]))
+    if arithmetic is not None:
+        return arithmetic
+    return by_model.get(model)
+
+
 class Cache:
     def __init__(self, path=None):
         self.path = Path(path) if path else DEFAULT_DB
@@ -74,15 +94,30 @@ class Cache:
         self.misses = 0
 
     # -- verdicts ---------------------------------------------------------
-    def get(self, profile_hash, title, shortcut, req_version, model):
+    def get(self, profile_hash, title, shortcut, req_version, model,
+            prefer=(), prefer_prefixes=()):
         """A RULE verdict is model-independent, so it is looked up under the
-        empty model first: changing models must not throw away arithmetic."""
-        cur = self.db.execute(
+        empty model first: changing models must not throw away arithmetic.
+
+        `prefer` / `prefer_prefixes` (llm.adjudication_order) name whose
+        ADJUDICATIONS this run may serve without asking anyone, best first:
+        each exact label in turn, then the newest `llm` row whose label starts
+        with each prefix. One of those beats a MARGINAL rule row and the
+        run's own label - an adjudication is the answer to a marginal - but
+        never a rule verdict that decided alone. Without them this is the old
+        lookup: the '' row, else the row under `model`.
+
+        WHY. A run keyed on its own label only could not see any other
+        judge's work: with ollama off, SPARK re-asked every title qwen3:14b
+        had already adjudicated and republished its own verdict (which then
+        flipped back whenever ollama was up), and a run with no judge at all
+        silently dropped every SPARK adjudication from the published file.
+        """
+        rows = self.db.execute(
             "SELECT * FROM verdicts WHERE profile_hash=? AND title=? AND "
-            "shortcut=? AND req_version=? AND model IN ('', ?)"
-            " ORDER BY CASE WHEN model='' THEN 0 ELSE 1 END",
-            (profile_hash, title, shortcut, req_version, model))
-        row = cur.fetchone()
+            "shortcut=? AND req_version=?",
+            (profile_hash, title, shortcut, req_version)).fetchall()
+        row = _choose(rows, model, prefer, prefer_prefixes)
         if row is None:
             self.misses += 1
             return None
@@ -117,10 +152,14 @@ class Cache:
              int(time.time())))
         self.db.commit()
 
-    def forget(self, profile_hash=None, title=None, only_llm=False):
+    def forget(self, profile_hash=None, title=None, only_llm=False,
+               model=None, since=None):
         """Drop cached verdicts. `only_llm` keeps every rule result, which is
         the point of storing decided_by: a model swap or a prompt change should
-        not throw away reproducible arithmetic."""
+        not throw away reproducible arithmetic. `model` limits it to one
+        judge's label (--refresh-llm under SPARK must not take qwen3:14b's
+        adjudications with it), `since` to rows written at or after that
+        time (llm.recheck_label: one run's answers)."""
         sql = "DELETE FROM verdicts WHERE 1=1"
         args = []
         if profile_hash:
@@ -131,6 +170,12 @@ class Cache:
             args.append(title)
         if only_llm:
             sql += " AND decided_by='llm'"
+        if model is not None:
+            sql += " AND model=?"
+            args.append(model)
+        if since is not None:
+            sql += " AND created>=?"
+            args.append(int(since))
         cur = self.db.execute(sql, args)
         self.db.commit()
         return cur.rowcount

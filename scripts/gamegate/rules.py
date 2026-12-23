@@ -465,6 +465,10 @@ class Decision:
     missing_caps: int = 0
     decided_by: str = "rule"
     confidence: float = 1.0
+    # Host only, not mirrored in gamegate.h: for an `llm` verdict, the label
+    # of the judge that gave it ("qwen3:14b", "spark:<alias>"), so a published
+    # file's `# model=` line can name who really answered (llm.published_label).
+    model: str = ""
 
     @property
     def name(self) -> str:
@@ -608,6 +612,20 @@ def decide(p: Profile, r: Requirements) -> Decision:
 
 VERDICT_HEADER = "# gamegate v1"
 
+#: Everything that can end a line for EITHER reader of a verdict file - the
+#: agent splits on LF, Python's str.splitlines() also on CR, VT, FF, 1C-1E,
+#: 85, 2028 and 2029 - plus TAB (the next column) and the other controls.
+_NOT_ONE_LINE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]")
+
+
+def one_line(text) -> str:
+    """`text` as data for ONE cell of ONE row: every line break, tab and
+    control character a space. A model's reason or limiting factor is written
+    into the published file, and a newline in it is a row of the model's
+    making - on 2026-12-23 a crafted limiting_factor wrote `run` rows for two
+    titles the rules had refused, and the agent takes the FIRST matching row."""
+    return _NOT_ONE_LINE.sub(" ", str(text))
+
 
 def format_verdict_file(profile: Profile, rows, model: str,
                         generated: str) -> str:
@@ -621,13 +639,17 @@ def format_verdict_file(profile: Profile, rows, model: str,
     by one publisher covering every title. A per-title pass must NOT write it -
     see scripts/gamegate/README.md; on 2026-08-30 one did, and the resulting
     one-row file was well formed enough that nothing noticed for hours.
+
+    EVERY ROW IS ONE LINE. The limiting factor and the reason can come from a
+    model (or from a cache row one wrote), so both go through one_line():
+    whatever they say stays data in their own title's row.
     """
     rows = list(rows)
     out = [
         f"{VERDICT_HEADER} profile={profile.profile_hash} "
         f"host={profile.hostname or profile.ip} generated={generated}",
         f"# {profile.describe()}",
-        f"# model={model}",
+        f"# model={one_line(model)}",
         # HOW MANY THIS FILE CLAIMS TO COVER. A one-title file overwrote the
         # full 38-title file on seven boxes and read as perfectly healthy - same
         # header, same columns, one valid row - so the loss was invisible and
@@ -638,30 +660,42 @@ def format_verdict_file(profile: Profile, rows, model: str,
         "# <verdict>\t<title>\t<limiting>\t<reason>",
     ]
     for title, d in rows:
-        out.append("\t".join((d.name, title, d.limiting or "-",
-                              (d.reason or "").replace("\t", " ")
+        out.append("\t".join((d.name, title,
+                              one_line(d.limiting or "-"),
+                              one_line(d.reason or "")
                               + f" [{d.decided_by}]")))
     return "\n".join(out) + "\n"
 
 
 def parse_verdict_file(text: str) -> dict:
-    """Read one back. Mirrors gg_verdict_parse(); unknown verdicts are ignored
-    rather than treated as a rejection."""
+    """Read one back. Mirrors gg_verdict_parse() and gs_gate_published();
+    unknown verdicts are ignored rather than treated as a rejection.
+
+    It reads LINES AND ROWS AS THE AGENT DOES, because this is what the
+    --title merge path republishes: a line ends at LF only (str.splitlines()
+    also breaks at VT, FF, 1C-1E, 85, 2028 and 2029, which the agent reads as
+    ordinary characters), a CR ends the row, the verdict is matched exactly,
+    and the FIRST row for a title - compared without case, as lstrcmpiA
+    does - is the one that counts. Reading a file any other way could
+    republish, as a real row, text the agent had only ever seen inside a
+    reason."""
     out = {}
-    for line in text.splitlines():
-        line = line.rstrip("\r")
+    seen = set()
+    for line in text.split("\n"):
+        line = line.split("\r", 1)[0]
         s = line.lstrip(" \t")
         if not s or s[0] in "#;":
             continue
-        parts = line.split("\t")
+        parts = s.split("\t")
         if len(parts) < 2:
             continue
-        verdict = VERDICT_VALUE.get(parts[0].strip())
+        verdict = VERDICT_VALUE.get(parts[0])
         if verdict is None:
             continue
         title = parts[1]
-        if not title:
+        if not title or title.lower() in seen:
             continue
+        seen.add(title.lower())
         out[title] = (verdict, parts[2] if len(parts) > 2 else "",
                       parts[3] if len(parts) > 3 else "")
     return out
