@@ -460,12 +460,37 @@ class Q2ShotRetrogl(Q2Shot, bench.Quake2Cleanroom):
 class _AllOursShot:
     """Mixin: after our ICD, OUR pinned h5 Glide (V56K_CLEANROOM_GLIDE) beside the exe - the
     `quake3:allours` / `quake2:allours` rows - so a Glide build's A/B (an opt-in switch on vs off,
-    same DLL) can be checked frame for frame. amain() takes the copy away again (finally)."""
+    same DLL) can be checked frame for frame. amain() takes the copy away again (finally).
+
+    `local_glide = True` is what keeps the copy: the base prepare() of Quake II and Quake III
+    deletes a game-local glide3x.dll unless the title says it is all-ours (bench: "never a stray
+    copy"). Without it every `--stack allours` Quake III capture ran on system32's Glide:
+    Quake3Cleanroom.prepare() stages through identify() FIRST and then calls the base prepare(),
+    which deleted the copy (Quake II escaped only because its prepare() deletes first and stages
+    after). Found 2026-12-23 by the h5 Glide 094m shadow gate (perf_1223/glide094m_shadow): the
+    two arms' Quake III frames were byte-identical and no armed capture left a shadow log.
+    prepare() now also reads the copy back, so a capture can never again report one Glide while
+    running another."""
+
+    local_glide = True
 
     async def stage_icd(self, box):
         ver = await super().stage_icd(box)
         await bench._stage_local_glide(box, self.root, True)
         return ver
+
+    async def prepare(self, box, w, h, depth, env):
+        import hashlib
+        await super().prepare(box, w, h, depth, env)
+        dest = rf"{self.root}\glide3x.dll"
+        want = hashlib.md5(bench.CLEANROOM_GLIDE_H5.read_bytes()).hexdigest()
+        have = await box.download(dest)
+        if not have or hashlib.md5(have).hexdigest() != want:
+            await self._put_back(box)       # the box's own configs, as after any failed launch
+            raise RetroProtocolError(
+                f"{dest}: the pinned Glide {want[:8]} is not beside the game after prepare() "
+                f"({'absent' if not have else hashlib.md5(have).hexdigest()[:8]}) - this capture "
+                "would run on another Glide")
 
 
 class Q3ShotAllOurs(_AllOursShot, Q3ShotRetrogl):
