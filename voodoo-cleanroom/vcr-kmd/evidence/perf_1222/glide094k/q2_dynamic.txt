@@ -1,0 +1,11 @@
+read config.cfg: 3453 bytes
+read autoexec.cfg: 5025 bytes
+read fleetkey.cfg: 720 bytes
+read fleetres.cfg: 102 bytes
+gl_dynamic           '1'          (engine default)
+gl_monolightmap      '0'          (engine default)
+gl_texturesolidmode  'default'    (config.cfg: set gl_texturesolidmode default)
+gl_ext_multitexture  '1'          (config.cfg: set gl_ext_multitexture 1)
+gl_flashblend        '0'          (engine default)
+NOTE: assumes the ICD offers GL_SGIS_multitexture (ours does); the gate reads what Quake II really did from the rounds' logs (--console)
+Q2 H9 PATH: reachable - 32-bit lightmaps re-uploaded by surface rectangle (the multitexture path)

@@ -1,0 +1,231 @@
+start 21:57:20
+box state 0100: system32 glide3x d2c099dc (never written here), ICD aa5b20e2 (the lanes stage these same bytes)
+read config.cfg: 3453 bytes
+read autoexec.cfg: 5025 bytes
+read fleetkey.cfg: 720 bytes
+read fleetres.cfg: 102 bytes
+gl_dynamic           '1'          (engine default)
+gl_monolightmap      '0'          (engine default)
+gl_texturesolidmode  'default'    (config.cfg: set gl_texturesolidmode default)
+gl_ext_multitexture  '1'          (config.cfg: set gl_ext_multitexture 1)
+gl_flashblend        '0'          (engine default)
+NOTE: assumes the ICD offers GL_SGIS_multitexture (ours does); the gate reads what Quake II really did from the rounds' logs (--console)
+Q2 H9 PATH: reachable - 32-bit lightmaps re-uploaded by surface rectangle (the multitexture path)
+held 192.168.1.124 until 2026-12-23 02:57:22
+== round_a1 21:57:22: V56K_CLEANROOM_GLIDE=glide3x_h5_094i_c_877684c2.dll (877684c2), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll (aa5b20e2), cells_a1.json
+[22:02:50]   [1/13] q2_warm        quake2:allours  1024x768x32  169.3 fps
+[22:03:18]   [2/13] q2_i1          quake2:allours  1024x768x32  171.7 fps
+[22:03:47]   [3/13] q2_i2          quake2:allours  1024x768x32  172.0 fps
+[22:04:29]   [4/13] q3_16_warm     quake3:allours  1024x768x16  152.8 fps
+[22:05:04]   [5/13] q3_16_i1       quake3:allours  1024x768x16  153.2 fps
+[22:05:39]   [6/13] q3_16_i2       quake3:allours  1024x768x16  152.9 fps
+[22:06:31]   [7/13] rt16_warm      rtcw:allours    1024x768x16  98.5 fps
+[22:07:17]   [8/13] rt16_i1        rtcw:allours    1024x768x16  101.1 fps
+[22:08:01]   [9/13] rt16_i2        rtcw:allours    1024x768x16  100.0 fps
+[22:11:43]   [10/13] tse_warm       serioussam2:opengl-speed+ours 1024x768x32  51.3 fps
+[22:15:20]   [11/13] tse_i1         serioussam2:opengl-speed+ours 1024x768x32  52.4 fps
+[22:20:04]   [12/13] d3_warm        doom3:allours   640x480x32  12.2 fps
+[22:25:01]   [13/13] d3_i1          doom3:allours   640x480x32  12.3 fps
+round_a1/d3_i1.log: glide3x.dll md5 877684c2b8fd | 12.3 fps
+round_a1/d3_warm.log: glide3x.dll md5 877684c2b8fd | 12.2 fps
+round_a1/q2_i1.log: glide3x.dll md5 877684c2b8fd | 171.7 fps
+round_a1/q2_i2.log: glide3x.dll md5 877684c2b8fd | 172.0 fps
+round_a1/q2_warm.log: glide3x.dll md5 877684c2b8fd | 169.3 fps
+round_a1/q3_16_i1.log: glide3x.dll md5 877684c2b8fd | 153.2 fps
+round_a1/q3_16_i2.log: glide3x.dll md5 877684c2b8fd | 152.9 fps
+round_a1/q3_16_warm.log: glide3x.dll md5 877684c2b8fd | 152.8 fps
+round_a1/rt16_i1.log: glide3x.dll md5 877684c2b8fd | 101.1 fps
+round_a1/rt16_i2.log: glide3x.dll md5 877684c2b8fd | 100.0 fps
+round_a1/rt16_warm.log: glide3x.dll md5 877684c2b8fd | 98.5 fps
+round_a1/tse_i1.log: glide3x.dll md5  | 52.4 fps
+round_a1/tse_warm.log: glide3x.dll md5  | 51.3 fps
+== round_b 22:25:05: V56K_CLEANROOM_GLIDE=glide3x_h5_094k_c_1a9c053b.dll (1a9c053b), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll (aa5b20e2), cells_b.json --no-reboot
+[22:25:47]   [1/21] q2_warm        quake2:allours  1024x768x32  169.7 fps
+[22:26:16]   [2/21] q2_k1          quake2:allours  1024x768x32  172.0 fps
+[22:26:44]   [3/21] q2_k2          quake2:allours  1024x768x32  172.6 fps
+[22:27:13]   [4/21] q2_k3          quake2:allours  1024x768x32  171.6 fps
+[22:27:42]   [5/21] q2_k4          quake2:allours  1024x768x32  171.9 fps
+[22:28:24]   [6/21] q3_16_warm     quake3:allours  1024x768x16  152.7 fps
+[22:28:59]   [7/21] q3_16_k1       quake3:allours  1024x768x16  154.1 fps
+[22:29:34]   [8/21] q3_16_k2       quake3:allours  1024x768x16  153.8 fps
+[22:30:09]   [9/21] q3_16_k3       quake3:allours  1024x768x16  153.7 fps
+[22:30:44]   [10/21] q3_16_k4       quake3:allours  1024x768x16  154.2 fps
+[22:31:30]   [11/21] rt16_warm      rtcw:allours    1024x768x16  98.5 fps
+[22:32:16]   [12/21] rt16_k1        rtcw:allours    1024x768x16  103.4 fps
+[22:33:01]   [13/21] rt16_k2        rtcw:allours    1024x768x16  102.5 fps
+[22:33:49]   [14/21] rt16_k3        rtcw:allours    1024x768x16  103.5 fps
+[22:34:36]   [15/21] rt16_k4        rtcw:allours    1024x768x16  103.5 fps
+[22:38:21]   [16/21] tse_warm       serioussam2:opengl-speed+ours 1024x768x32  52.5 fps
+[22:42:09]   [17/21] tse_k1         serioussam2:opengl-speed+ours 1024x768x32  52.4 fps
+[22:45:44]   [18/21] tse_k2         serioussam2:opengl-speed+ours 1024x768x32  52.5 fps
+[22:50:23]   [19/21] d3_warm        doom3:allours   640x480x32  12.3 fps
+[22:55:16]   [20/21] d3_k1          doom3:allours   640x480x32  12.2 fps
+[23:00:13]   [21/21] d3_k2          doom3:allours   640x480x32  12.2 fps
+round_b/d3_k1.log: glide3x.dll md5 1a9c053b882e | 12.2 fps
+round_b/d3_k2.log: glide3x.dll md5 1a9c053b882e | 12.2 fps
+round_b/d3_warm.log: glide3x.dll md5 1a9c053b882e | 12.3 fps
+round_b/q2_k1.log: glide3x.dll md5 1a9c053b882e | 172.0 fps
+round_b/q2_k2.log: glide3x.dll md5 1a9c053b882e | 172.6 fps
+round_b/q2_k3.log: glide3x.dll md5 1a9c053b882e | 171.6 fps
+round_b/q2_k4.log: glide3x.dll md5 1a9c053b882e | 171.9 fps
+round_b/q2_warm.log: glide3x.dll md5 1a9c053b882e | 169.7 fps
+round_b/q3_16_k1.log: glide3x.dll md5 1a9c053b882e | 154.1 fps
+round_b/q3_16_k2.log: glide3x.dll md5 1a9c053b882e | 153.8 fps
+round_b/q3_16_k3.log: glide3x.dll md5 1a9c053b882e | 153.7 fps
+round_b/q3_16_k4.log: glide3x.dll md5 1a9c053b882e | 154.2 fps
+round_b/q3_16_warm.log: glide3x.dll md5 1a9c053b882e | 152.7 fps
+round_b/rt16_k1.log: glide3x.dll md5 1a9c053b882e | 103.4 fps
+round_b/rt16_k2.log: glide3x.dll md5 1a9c053b882e | 102.5 fps
+round_b/rt16_k3.log: glide3x.dll md5 1a9c053b882e | 103.5 fps
+round_b/rt16_k4.log: glide3x.dll md5 1a9c053b882e | 103.5 fps
+round_b/rt16_warm.log: glide3x.dll md5 1a9c053b882e | 98.5 fps
+round_b/tse_k1.log: glide3x.dll md5  | 52.4 fps
+round_b/tse_k2.log: glide3x.dll md5  | 52.5 fps
+round_b/tse_warm.log: glide3x.dll md5  | 52.5 fps
+== round_a2 23:00:17: V56K_CLEANROOM_GLIDE=glide3x_h5_094i_c_877684c2.dll (877684c2), V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll (aa5b20e2), cells_a2.json --no-reboot
+[23:01:00]   [1/13] q2_warm        quake2:allours  1024x768x32  169.2 fps
+[23:01:28]   [2/13] q2_i3          quake2:allours  1024x768x32  172.1 fps
+[23:01:57]   [3/13] q2_i4          quake2:allours  1024x768x32  172.1 fps
+[23:02:39]   [4/13] q3_16_warm     quake3:allours  1024x768x16  153.5 fps
+[23:03:14]   [5/13] q3_16_i3       quake3:allours  1024x768x16  154.1 fps
+[23:03:50]   [6/13] q3_16_i4       quake3:allours  1024x768x16  153.9 fps
+[23:04:41]   [7/13] rt16_warm      rtcw:allours    1024x768x16  102.2 fps
+[23:05:27]   [8/13] rt16_i3        rtcw:allours    1024x768x16  98.9 fps
+[23:06:12]   [9/13] rt16_i4        rtcw:allours    1024x768x16  103.7 fps
+[23:09:55]   [10/13] tse_warm       serioussam2:opengl-speed+ours 1024x768x32  52.4 fps
+[23:13:39]   [11/13] tse_i2         serioussam2:opengl-speed+ours 1024x768x32  52.2 fps
+[23:18:20]   [12/13] d3_warm        doom3:allours   640x480x32  12.2 fps
+[23:23:09]   [13/13] d3_i2          doom3:allours   640x480x32  12.3 fps
+round_a2/d3_i2.log: glide3x.dll md5 877684c2b8fd | 12.3 fps
+round_a2/d3_warm.log: glide3x.dll md5 877684c2b8fd | 12.2 fps
+round_a2/q2_i3.log: glide3x.dll md5 877684c2b8fd | 172.1 fps
+round_a2/q2_i4.log: glide3x.dll md5 877684c2b8fd | 172.1 fps
+round_a2/q2_warm.log: glide3x.dll md5 877684c2b8fd | 169.2 fps
+round_a2/q3_16_i3.log: glide3x.dll md5 877684c2b8fd | 154.1 fps
+round_a2/q3_16_i4.log: glide3x.dll md5 877684c2b8fd | 153.9 fps
+round_a2/q3_16_warm.log: glide3x.dll md5 877684c2b8fd | 153.5 fps
+round_a2/rt16_i3.log: glide3x.dll md5 877684c2b8fd | 98.9 fps
+round_a2/rt16_i4.log: glide3x.dll md5 877684c2b8fd | 103.7 fps
+round_a2/rt16_warm.log: glide3x.dll md5 877684c2b8fd | 102.2 fps
+round_a2/tse_i2.log: glide3x.dll md5  | 52.2 fps
+round_a2/tse_warm.log: glide3x.dll md5  | 52.4 fps
+Q2 CONSOLE: every run that logged it (11) took the multitexture path: every lightmap re-upload is a surface rectangle, H9's path
+shots i1 23:23:13: V56K_CLEANROOM_GLIDE=glide3x_h5_094i_c_877684c2.dll (877684c2)
+[23:23:41] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_i1
+[23:23:41] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+shots k1 23:23:41: V56K_CLEANROOM_GLIDE=glide3x_h5_094k_c_1a9c053b.dll (1a9c053b)
+[23:23:58] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_k1
+[23:23:58] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+shots k2 23:23:58: V56K_CLEANROOM_GLIDE=glide3x_h5_094k_c_1a9c053b.dll (1a9c053b)
+[23:24:15] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_k2
+[23:24:15] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+shots i2 23:24:15: V56K_CLEANROOM_GLIDE=glide3x_h5_094i_c_877684c2.dll (877684c2)
+[23:24:33] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_i2
+[23:24:33] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+shots i3 23:24:33: V56K_CLEANROOM_GLIDE=glide3x_h5_094i_c_877684c2.dll (877684c2)
+[23:24:50] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_i3
+[23:24:50] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+shots k3 23:24:50: V56K_CLEANROOM_GLIDE=glide3x_h5_094k_c_1a9c053b.dll (1a9c053b)
+[23:25:07] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/shots_q2_k3
+[23:25:07] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+arms: i x3, k x3; a pixel counts when a channel moves more than 8 levels
+frame                                     same max cross min cross max  verdict
+quake2_1024x768x32_cfg5_4chip-noaa.png      0.000%    0.000%    0.000%  same
+RESULT: no frame the switch changes beyond the runs' own spread
+arms: i x3, k x3; strong = a channel moved more than 8 levels
+quake2_1024x768x32_cfg5_4chip-noaa.png: no pixel differs across the arms where the runs agree; unstable (runs of one arm disagree) 36 px
+    -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/q2diff/quake2_1024x768x32_cfg5_4chip-noaa_diff.png
+(a CHANGED Quake II frame is EXPECTED where H9 bit: look at q2diff/*_tiles.png - lightmapped texels only)
+round     cell        lane                           mode         arm      fps  glide3x  from    check
+round_a1  q2_warm     quake2:allours                 1024x768x32  warm   169.3  877684c2 box     ok
+round_a1  q2_i1       quake2:allours                 1024x768x32  i      171.7  877684c2 box     ok
+round_a1  q2_i2       quake2:allours                 1024x768x32  i      172.0  877684c2 box     ok
+round_a1  q3_16_warm  quake3:allours                 1024x768x16  warm   152.8  877684c2 box     ok
+round_a1  q3_16_i1    quake3:allours                 1024x768x16  i      153.2  877684c2 box     ok
+round_a1  q3_16_i2    quake3:allours                 1024x768x16  i      152.9  877684c2 box     ok
+round_a1  rt16_warm   rtcw:allours                   1024x768x16  warm    98.5  877684c2 box     ok
+round_a1  rt16_i1     rtcw:allours                   1024x768x16  i      101.1  877684c2 box     ok
+round_a1  rt16_i2     rtcw:allours                   1024x768x16  i      100.0  877684c2 box     ok
+round_a1  tse_warm    serioussam2:opengl-speed+ours  1024x768x32  warm    51.3  877684c2 staged  ok
+round_a1  tse_i1      serioussam2:opengl-speed+ours  1024x768x32  i       52.4  877684c2 staged  ok
+round_a1  d3_warm     doom3:allours                  640x480x32   warm    12.2  877684c2 box     ok
+round_a1  d3_i1       doom3:allours                  640x480x32   i       12.3  877684c2 box     ok
+round_b   q2_warm     quake2:allours                 1024x768x32  warm   169.7  1a9c053b box     ok
+round_b   q2_k1       quake2:allours                 1024x768x32  k      172.0  1a9c053b box     ok
+round_b   q2_k2       quake2:allours                 1024x768x32  k      172.6  1a9c053b box     ok
+round_b   q2_k3       quake2:allours                 1024x768x32  k      171.6  1a9c053b box     ok
+round_b   q2_k4       quake2:allours                 1024x768x32  k      171.9  1a9c053b box     ok
+round_b   q3_16_warm  quake3:allours                 1024x768x16  warm   152.7  1a9c053b box     ok
+round_b   q3_16_k1    quake3:allours                 1024x768x16  k      154.1  1a9c053b box     ok
+round_b   q3_16_k2    quake3:allours                 1024x768x16  k      153.8  1a9c053b box     ok
+round_b   q3_16_k3    quake3:allours                 1024x768x16  k      153.7  1a9c053b box     ok
+round_b   q3_16_k4    quake3:allours                 1024x768x16  k      154.2  1a9c053b box     ok
+round_b   rt16_warm   rtcw:allours                   1024x768x16  warm    98.5  1a9c053b box     ok
+round_b   rt16_k1     rtcw:allours                   1024x768x16  k      103.4  1a9c053b box     ok
+round_b   rt16_k2     rtcw:allours                   1024x768x16  k      102.5  1a9c053b box     ok
+round_b   rt16_k3     rtcw:allours                   1024x768x16  k      103.5  1a9c053b box     ok
+round_b   rt16_k4     rtcw:allours                   1024x768x16  k      103.5  1a9c053b box     ok
+round_b   tse_warm    serioussam2:opengl-speed+ours  1024x768x32  warm    52.5  1a9c053b staged  ok
+round_b   tse_k1      serioussam2:opengl-speed+ours  1024x768x32  k       52.4  1a9c053b staged  ok
+round_b   tse_k2      serioussam2:opengl-speed+ours  1024x768x32  k       52.5  1a9c053b staged  ok
+round_b   d3_warm     doom3:allours                  640x480x32   warm    12.3  1a9c053b box     ok
+round_b   d3_k1       doom3:allours                  640x480x32   k       12.2  1a9c053b box     ok
+round_b   d3_k2       doom3:allours                  640x480x32   k       12.2  1a9c053b box     ok
+round_a2  q2_warm     quake2:allours                 1024x768x32  warm   169.2  877684c2 box     ok
+round_a2  q2_i3       quake2:allours                 1024x768x32  i      172.1  877684c2 box     ok
+round_a2  q2_i4       quake2:allours                 1024x768x32  i      172.1  877684c2 box     ok
+round_a2  q3_16_warm  quake3:allours                 1024x768x16  warm   153.5  877684c2 box     ok
+round_a2  q3_16_i3    quake3:allours                 1024x768x16  i      154.1  877684c2 box     ok
+round_a2  q3_16_i4    quake3:allours                 1024x768x16  i      153.9  877684c2 box     ok
+round_a2  rt16_warm   rtcw:allours                   1024x768x16  warm   102.2  877684c2 box     ok
+round_a2  rt16_i3     rtcw:allours                   1024x768x16  i       98.9  877684c2 box     ok
+round_a2  rt16_i4     rtcw:allours                   1024x768x16  i      103.7  877684c2 box     ok
+round_a2  tse_warm    serioussam2:opengl-speed+ours  1024x768x32  warm    52.4  877684c2 staged  ok
+round_a2  tse_i2      serioussam2:opengl-speed+ours  1024x768x32  i       52.2  877684c2 staged  ok
+round_a2  d3_warm     doom3:allours                  640x480x32   warm    12.2  877684c2 box     ok
+round_a2  d3_i2       doom3:allours                  640x480x32   i       12.3  877684c2 box     ok
+
+title  i = 094i 877684c2              k = 094k 1a9c053b                   k/i  pairs k>i  drift a2/a1
+q2     171.7 / 172 / 172.1 / 172.1    172 / 172.6 / 171.6 / 171.9      +0.03%  2/4             +0.15%  [+0.2%, +0.3%, -0.3%, -0.1%]
+q3_16  153.2 / 152.9 / 154.1 / 153.9  154.1 / 153.8 / 153.7 / 154.2    +0.28%  3/4             +0.62%  [+0.6%, +0.6%, -0.3%, +0.2%]
+rt16   101.1 / 100 / 98.9 / 103.7     103.4 / 102.5 / 103.5 / 103.5    +2.28%  3/4             +0.75%  [+2.3%, +2.5%, +4.7%, -0.2%]
+tse    52.4 / 52.2                    52.4 / 52.5                      +0.29%  1/2             -0.38%  [+0.0%, +0.6%]
+d3     12.3 / 12.3                    12.2 / 12.2                      -0.81%  0/2             +0.00%  [-0.8%, -0.8%]
+
+NOTE: 7 cell(s) - round_a1/tse_warm, round_a1/tse_i1, round_b/tse_warm, round_b/tse_k1, round_b/tse_k2, round_a2/tse_warm, round_a2/tse_i2 - could not be hashed on the box; their md5 is the bench's record of the file it staged, not a read-back.
+CHECKS: every cell ran and loaded its round's Glide (i 877684c2, k 1a9c053b) over ICD aa5b20e2
+unstage on 192.168.1.124: the gate's Glides are glide3x_h5_094i_c_877684c2.dll (877684c2), glide3x_h5_094k_c_1a9c053b.dll (1a9c053b)
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+UNSTAGE: no game-local glide3x.dll in any of the 9 folders - every title is on system32's Glide
+system ICD before: aa5b20e20f4d8e4e973c2073b158aa31
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+done 23:25:11
+released

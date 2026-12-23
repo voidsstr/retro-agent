@@ -1,0 +1,12 @@
+voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/round_a1/q2_i1/quake2-allours_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/round_a1/q2_i2/quake2-allours_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/round_a1/q2_warm/quake2-allours_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/round_a2/q2_i3/quake2-allours_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/round_a2/q2_i4/quake2-allours_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/round_a2/q2_warm/quake2-allours_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/round_b/q2_k1/quake2-allours_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/round_b/q2_k2/quake2-allours_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/round_b/q2_k3/quake2-allours_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/round_b/q2_k4/quake2-allours_1024x768_32_cfg5.log: multitexture
+voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/round_b/q2_warm/quake2-allours_1024x768_32_cfg5.log: multitexture
+Q2 CONSOLE: every run that logged it (11) took the multitexture path: every lightmap re-upload is a surface rectangle, H9's path

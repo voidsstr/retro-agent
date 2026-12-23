@@ -1,0 +1,33 @@
+[21:57:22] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 13 timed cell(s), shots none
+[21:57:22]   the box is already held by deployhold.py (voidsstr) until 2026-12-23 02:57:22 (not this round's hold)
+[21:57:22] safe-reboot ...
+[21:59:48]   agent back; settling 150 s
+[22:02:19]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[22:02:50]   [1/13] q2_warm        quake2:allours  1024x768x32  169.3 fps
+[22:03:18]   [2/13] q2_i1          quake2:allours  1024x768x32  171.7 fps
+[22:03:47]   [3/13] q2_i2          quake2:allours  1024x768x32  172.0 fps
+[22:04:29]   [4/13] q3_16_warm     quake3:allours  1024x768x16  152.8 fps
+[22:05:04]   [5/13] q3_16_i1       quake3:allours  1024x768x16  153.2 fps
+[22:05:39]   [6/13] q3_16_i2       quake3:allours  1024x768x16  152.9 fps
+[22:06:31]   [7/13] rt16_warm      rtcw:allours    1024x768x16  98.5 fps
+[22:07:17]   [8/13] rt16_i1        rtcw:allours    1024x768x16  101.1 fps
+[22:08:01]   [9/13] rt16_i2        rtcw:allours    1024x768x16  100.0 fps
+[22:11:43]   [10/13] tse_warm       serioussam2:opengl-speed+ours 1024x768x32  51.3 fps
+[22:15:20]   [11/13] tse_i1         serioussam2:opengl-speed+ours 1024x768x32  52.4 fps
+[22:20:04]   [12/13] d3_warm        doom3:allours   640x480x32  12.2 fps
+[22:25:01]   [13/13] d3_i1          doom3:allours   640x480x32  12.3 fps
+[22:25:05]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 358421 bytes
+[22:25:05] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/round_a1/round.json
+[22:25:05]   q2_warm        1024x768x32  169.3
+[22:25:05]   q2_i1          1024x768x32  171.7
+[22:25:05]   q2_i2          1024x768x32  172.0
+[22:25:05]   q3_16_warm     1024x768x16  152.8
+[22:25:05]   q3_16_i1       1024x768x16  153.2
+[22:25:05]   q3_16_i2       1024x768x16  152.9
+[22:25:05]   rt16_warm      1024x768x16  98.5
+[22:25:05]   rt16_i1        1024x768x16  101.1
+[22:25:05]   rt16_i2        1024x768x16  100.0
+[22:25:05]   tse_warm       1024x768x32  51.3
+[22:25:05]   tse_i1         1024x768x32  52.4
+[22:25:05]   d3_warm        640x480x32  12.2
+[22:25:05]   d3_i1          640x480x32  12.3

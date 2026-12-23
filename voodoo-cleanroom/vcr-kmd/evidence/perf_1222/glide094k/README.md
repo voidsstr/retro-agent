@@ -1,9 +1,35 @@
-# h5 Glide 094k: the H9 fix (PARTIALROW-32BIT). Built and host-tested; the gate is written but NOT RUN (2026-12-22)
+# h5 Glide 094k: the H9 fix (PARTIALROW-32BIT). Gate RAN 2026-12-22 21:57-23:25: PASSED - no title slower, every cell on its arm, the box put back
 
 **Lane:** clean-room (`voodoo-cleanroom/`), the Voodoo 5 6000 on `.124`. This is **not** the vintage `retro-3dfx` Glide.
-**Status:** no silicon result yet. `run_gate.sh` below is written and dry-run, and it is **not armed**: no READY file exists.
-It goes into the `.124` queue only after review.
+**Status:** the gate ran in the `.124` queue (`../../perf_1221/QUEUE.txt`) and passed ([Result](#result-2026-12-22-2325)). 094k can replace 094i wherever 094i would go (deploy0104 is still held for your decision).
 **Revised after an adversarial review (2026-12-22):** the gate now takes its game-local Glides away itself, and `q2_dynamic.py` reads Quake II's multitexture path. The design's stated reason is corrected. See [After the review](#after-the-review). The fork and the DLLs did not change.
+
+## Result (2026-12-22 23:25)
+
+One clean cfg 5 boot (4 chips, no AA), rounds i k i: 094i (`877684c2`) / 094k (`1a9c053b`) / 094i, each beside the game,
+over ICD 0.1.100 (`aa5b20e2`). `ab_summary.txt` has every cell. **CHECKS: every cell ran and loaded its round's
+Glide** (TSE's `+ours` lane by the bench's staged-file record, as designed).
+
+| title | 094i (i1-i4) | 094k (k1-k4) | k/i | pairs k>i |
+|---|---|---|---|---|
+| Quake II 1024x768x32 | 171.7 172.0 172.1 172.1 | 172.0 172.6 171.6 171.9 | +0.03 % | 2/4 |
+| Quake III 1024x768x16 | 153.2 152.9 154.1 153.9 | 154.1 153.8 153.7 154.2 | +0.28 % | 3/4 |
+| RtCW 1024x768x16 | 101.1 100.0 98.9 103.7 | 103.4 102.5 103.5 103.5 | +2.28 % (094i's own runs spread 4.8 %) | 3/4 |
+| Serious Sam TSE 1024x768x32 | 52.4 52.2 | 52.4 52.5 | +0.29 % | 1/2 |
+| DOOM 3 640x480x32 | 12.267 12.253 | 12.232 12.225 | **-0.26 %** from frames/seconds (`ab_summary` shows -0.81 % from the one-decimal fps); the warm-ups alone span 12.225-12.281 | 0/2 |
+
+- **No title is slower beyond its runs' own spread.** H9 changes only 32-bit row patches of exactly two dwords,
+  which a timedemo sends rarely. No speed change was expected, and none is seen.
+- **Quake II frames: identical** (`cmp_q2.txt`: 0.000 % cross; `q2diff.txt`: no pixel differs across the arms where
+  each arm's three runs agree; 36 px are unstable run to run). Every Quake II run took the multitexture path, so
+  each lightmap re-upload is a surface rectangle, H9's path (`q2_console.txt`).
+  - The last frame of `demo1` holds no texel H9 changes. As the design said, identical frames do not show H9 is
+    absent. The fix is proven on the TRUE `gtexdl.c` code in the host harness below.
+- **The box:** no game-local Glide before or after, the system ICD and system32's Glide as found
+  (`box_state_after.txt`: BOX STATE: as found).
+- **Forced closes:** DOOM 3 was force-killed after all 7 of its runs and TSE after 4 of 7 (the bench's 10 s
+  allowance; the bench on master now gives DOOM 3 60 s). RtCW in the rounds after those kills was not slower.
+  That bears on the Counter-Strike slowdown after a forced kill (retro-3dfx FINDINGS 2026-12-22 21:15 and 23:40).
 
 ## What 094k is
 
