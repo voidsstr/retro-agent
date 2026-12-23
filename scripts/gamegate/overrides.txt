@@ -7,6 +7,7 @@
 # rare, give the reason in full, and delete the line when the reason goes.
 #
 dec95d42ad08a34d	Halo	run	V5 6000 on vcr-kmd with Diag D3D32 + D3DBigTex armed and config.txt DisableRenderTargets - menu verified 2026-09-28, kept armed for the LAN party
+dec95d42ad08a34d	CounterStrikeSourceV34	run	TEST ONLY (operator request 2026-12-23: "would counter strike source run on our voodoo 5 6000 drivers? ... sync it using that to the v5 computer"). The rules refuse it on RAM (255 MB, needs 512) and it is one GPU level short (fixed vs tnl); it is deployed to find out whether Source runs on the vcr-kmd D3D HAL (Diag D3D32 + D3DBigTex armed, as for Halo). Result: voodoo-cleanroom/vcr-kmd/evidence/perf_1223/css_v5/. Delete this line if the test says it cannot run.
 d931bfe6c33fae5e	UnrealTournament436	run	.243 Pentium 166 + Voodoo 2 (under the 233 MHz floor): the user asked for Unreal Tournament there (2026-09-29); it runs the Glide launcher at 640x480x16 with lighter detail - slow but the period experience
 #
 # The Win98 SE build VM (scripts/vm/win98, W98BUILD) carries exactly what .243 carries: it is where
