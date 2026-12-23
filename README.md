@@ -171,6 +171,9 @@ fixed-clock frames now equal 3dfx's in every pixel, and the game runs 1.3%
 faster than the build before (26.03 against 25.70 fps with sound). 3dfx's own
 Glide is still 1.2% ahead there, 0.7% with sound off
 ([colour](voodoo-cleanroom/voodoo2/results/iter1222/README.md)).
+With sound off, demo1 runs at 30.2 fps on our Glide, ahead of the 26.7 fps
+published for a Pentium 166 with a Voodoo 2
+([the published numbers](voodoo-cleanroom/docs/research/v2-period-benchmarks.md)).
 
 ### Where the code came from
 
