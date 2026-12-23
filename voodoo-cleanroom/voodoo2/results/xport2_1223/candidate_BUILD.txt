@@ -1,0 +1,35 @@
+voodoo2 lane build 2026-12-23T08:06:58Z
+tree: /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/v2fork-xport2 @ 2c02e4c (voodoo2-g3-xport2)
+cpu flags: -march=pentium -mtune=pentium -D__USE_MINGW_ANSI_STDIO=0
+98963b96e9e6afa2516145506223ce37  239118  glide2x_v2_c.dll
+91c78e4aef8adf72ede5a15063f5ec2b  239630  glide2x_v2.dll
+3c5db50501a9fdeccf23f802e531a50b  241678  glide2x_v2_tc.dll
+06c29640b5000713157afd5f337367d2  242190  glide2x_v2_tcn.dll
+b22b9be3fa5f0a9689cfda7334f8b9bb  242190  glide2x_v2_tcs.dll
+63dc4ae6aade6675a2ee98dfb57372ab  262158  glide3x_v2.dll
+3dfx art signatures found: none (art-signatures.txt)
+audit (allowed functions only):
+  glide2x_v2_c.dll.audit:
+    4 <_check_feature>:
+    1 <_mark_section_writable>:
+    1 <__GetPEImageBase>:
+  glide2x_v2.dll.audit:
+    4 <_check_feature>:
+    1 <_mark_section_writable>:
+    1 <__GetPEImageBase>:
+  glide2x_v2_tc.dll.audit:
+    4 <_check_feature>:
+    1 <_mark_section_writable>:
+    1 <__GetPEImageBase>:
+  glide2x_v2_tcn.dll.audit:
+    4 <_check_feature>:
+    1 <_mark_section_writable>:
+    1 <__GetPEImageBase>:
+  glide2x_v2_tcs.dll.audit:
+    4 <_check_feature>:
+    1 <_mark_section_writable>:
+    1 <__GetPEImageBase>:
+  glide3x_v2.dll.audit:
+    4 <_check_feature>:
+    1 <_mark_section_writable>:
+    1 <__GetPEImageBase>:

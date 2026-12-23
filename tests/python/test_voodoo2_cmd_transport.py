@@ -193,11 +193,16 @@ def test_the_built_glide3_offers_it():
 # writes them today. The fork's half is one export, `_fxV2XGetTransport@4`, which mglx finds with
 # GetProcAddress after every grSstWinOpen; mglx's half of the ABI is minigl/src/mgl_transport.h.
 #
-# Fork voidsstr/retro3dfx-glide branch `voodoo2-g3-xport` (a89b5f1 on voodoo2-g3 9b594e6, the
-# transport; XPORT_PIN = 9d82302, the WP8 review's CMDFIFO-mode rule): glide2x/cvg/glide/src/
-# gsst.c (the function and its two helpers), fxglide.h (the serial's declaration), gglide.c (the
-# three serial increments), and init/util.c + sst1init.c (the CMDFIFO mode each fbiInit7 write
-# records).
+# Fork voidsstr/retro3dfx-glide branch `voodoo2-g3-xport2` (XPORT_PIN = 2c02e4c, 2026-12-23):
+# the deployed pixel-exact Glide 2 - voodoo2-g3-iter e2706dd (fork_source_support.V2_PIN:
+# unpacked colour, the dither fix; cff8df2d on .243) - with branch `voodoo2-g3-xport` 26b5243
+# merged (174026f: a89b5f1 the transport, 12399ea fork_pktref, 9d82302 the WP8 review's
+# CMDFIFO-mode rule), the transport's contract stated for unpacked colour, and the packet oracle
+# built in the shipped form, checking the serial. The code it adds to e2706dd, and nothing else
+# (test_xport2_adds_only_the_transport_to_the_deployed_glide): glide2x/cvg/glide/src/gsst.c (the
+# function and its two helpers), fxglide.h (the serial's declaration), gglide.c (the three serial
+# increments), and init/util.c + sst1init.c (the CMDFIFO mode each fbiInit7 write records).
+# (voodoo2-g3-xport itself branched from 9b594e6, before the dither fix and unpacked colour.)
 #
 # What it pins: the four NULL rules (ABI not 1; no window open; FX_V2_CMD_TRANSPORT=0, read once;
 # the CMDFIFO not programmed for a header written last - hole counting in a CMDFIFO held in
@@ -209,11 +214,12 @@ def test_the_built_glide3_offers_it():
 # cull/strip header - and in nothing else; makeRoom and forget; the export beside every stock one.
 #
 # Reads the fork at XPORT_PIN from a gitignored clone under voodoo-cleanroom/build/ (the
-# workflow's own v2fork-xport, else the lane's retro3dfx-glide-v2 or the shared retro3dfx-glide
-# store once they have fetched the branch) - its working tree when HEAD contains the pin, else
-# the commit exported into voodoo-cleanroom/build/v2fork-<pin> - and SKIPS LOUDLY when none has
-# it. The built-DLL checks read V2_OUT, voodoo2/results/xport1222/out or voodoo2/out, whichever
-# first holds a committed build from a tree that contains the pin, and skip loudly otherwise.
+# workflow's own v2fork-xport2 or v2fork-xport, else the lane's retro3dfx-glide-v2 or the shared
+# retro3dfx-glide store once they have fetched the branch) - its working tree when HEAD contains
+# the pin, else the commit exported into voodoo-cleanroom/build/v2fork-<pin> - and SKIPS LOUDLY
+# when none has it. The built-DLL checks read V2_OUT, voodoo2/results/xport2_1223/out or
+# voodoo2/out, whichever first holds a committed build from a tree that contains the pin, and
+# skip loudly otherwise (results/xport1222 was built before the pin: packed colour, fork 26b5243).
 
 import difflib  # noqa: E402
 import os  # noqa: E402
@@ -222,11 +228,19 @@ import struct  # noqa: E402
 import subprocess  # noqa: E402
 import tempfile  # noqa: E402
 
-# 9d82302: the WP8 review's fix on top of a89b5f1 (the transport) and 12399ea (fork_pktref) -
-# fxV2XGetTransport refuses unless the init code recorded the CMDFIFO mode 0x300 it needs
-XPORT_PIN = "9d8230263aece4719c64da196cd32f555f2fb66c"
-XPORT_BRANCH = "voodoo2-g3-xport"
-XPORT_CLONES = ("v2fork-xport", "retro3dfx-glide-v2", "retro3dfx-glide")
+# 2c02e4c (voodoo2-g3-xport2): the transport on the deployed Glide 2 e2706dd. It contains
+# 9d82302 (the previous pin): the WP8 review's fix on top of a89b5f1 (the transport) and 12399ea
+# (fork_pktref) - fxV2XGetTransport refuses unless the init code recorded the CMDFIFO mode 0x300
+XPORT_PIN = "2c02e4c4fc9f6034af98ddc8f0e3249427760eeb"
+XPORT_BRANCH = "voodoo2-g3-xport2"
+XPORT_CLONES = ("v2fork-xport2", "v2fork-xport", "retro3dfx-glide-v2", "retro3dfx-glide")
+XPORT_REVIEW_PIN = "9d8230263aece4719c64da196cd32f555f2fb66c"   # voodoo2-g3-xport's rule
+# the C the branch adds to the deployed Glide (fss.V2_PIN), file by file: (lines added, removed).
+# util.c's four removed lines are three ISETs of fbiInit7 (one over two lines), rewritten to
+# compute the value, write it and record it (sst1InitNoteCmdFifoMode).
+XPORT2_CODE = {"glide2x/cvg/glide/src/fxglide.h": (7, 0), "glide2x/cvg/glide/src/gglide.c": (3, 0),
+               "glide2x/cvg/glide/src/gsst.c": (132, 0), "glide2x/cvg/init/sst1init.c": (1, 0),
+               "glide2x/cvg/init/sst1init.h": (4, 0), "glide2x/cvg/init/util.c": (58, 4)}
 G2SRC = "glide2x/cvg/glide/src"
 # the ABI 1 field order; offset = 4 * index on Win32 (plan 9.1, mgl_transport.h)
 XPORT_FIELDS = ["abi", "size", "fifoPtr", "fifoRoom", "cullStripHdr", "paramMask",
@@ -594,11 +608,12 @@ def _xmode_want():
     return out
 
 
-def _xmode_run(tree, out):
-    """build the harness against the fork tree at `tree` in `out`, run it with an empty
-    environment, and return its stdout lines"""
+def _xmode_run(tree, out, env=None):
+    """build the harness against the fork tree at `tree` in `out`, run it with only `env` (by
+    default an empty environment), and return its stdout lines. GLIDE_PACKED_RGB=0: the colour
+    form Makefile.mingw ships since 3184842 (fss.V2_PIN e2706dd and every build after it)."""
     src, cvg, sw = tree / G2SRC, tree / "glide2x/cvg", tree / "swlibs"
-    defs = ["-DGLIDE_HW_TRI_SETUP=1", "-DGLIDE_PACKED_RGB=1", "-DGLIDE_TRI_CULLING=1",
+    defs = ["-DGLIDE_HW_TRI_SETUP=1", "-DGLIDE_PACKED_RGB=0", "-DGLIDE_TRI_CULLING=1",
             "-DGLIDE_DEFAULT_GAMMA=1.3f", "-DGLIDE_LIB=1", "-DGLIDE_BLIT_CLEAR=1",
             "-DGLIDE_CHIP_BROADCAST=1", "-DCVG", "-DGLIDE_USE_C_TRISETUP=1", "-DUSE_PACKET_FIFO=1",
             "-DGLIDE_PACKET3_TRI_SETUP=1", "-DGLIDE_SPLASH", "-DNDEBUG"]
@@ -622,7 +637,7 @@ def _xmode_run(tree, out):
     r = subprocess.run(["gcc", "-no-pie", "-Wl,--gc-sections", "-o", str(exe)] + objs,
                        capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stderr[-3000:]
-    r = subprocess.run([str(exe)], env={}, capture_output=True, text=True, timeout=60)
+    r = subprocess.run([str(exe)], env=dict(env or {}), capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, (r.returncode, r.stdout[-2000:], r.stderr[-2000:])
     return r.stdout.splitlines()
 
@@ -636,6 +651,21 @@ def test_xport_refused_unless_the_fork_programmed_hole_counting_in_memory(tmp_pa
     if shutil.which("gcc") is None:
         pytest.skip("no host gcc - the fork's CMDFIFO modes NOT run against its transport")
     got, want = _xmode_run(XFORK, tmp_path), _xmode_want()
+    assert got == want, "\n".join(difflib.unified_diff(want, got, "want", "fork", lineterm=""))
+
+
+def test_xport_switched_off_changes_no_cmdfifo_write_and_hands_out_nothing(tmp_path):
+    """FX_V2_CMD_TRANSPORT=0, the switch every .243 run without the transport uses: the same
+    fork code, run with only that variable set, programs fbiInit7 and records the mode exactly
+    as it does without the switch - in all four SSTV2_CMDFIFO_* settings, through the enable, an
+    LFB lock, the unlock and the disable - and every transport it is asked for is NULL. So the
+    switch reaches the transport and nothing else the init code does."""
+    xtext(G2SRC + "/gsst.c")    # skips loudly when there is no fork
+    if shutil.which("gcc") is None:
+        pytest.skip("no host gcc - FX_V2_CMD_TRANSPORT=0 NOT run against the fork's transport")
+    got = _xmode_run(XFORK, tmp_path, {"FX_V2_CMD_TRANSPORT": "0"})
+    want = [ln.replace("transport abi1", "transport NULL") for ln in _xmode_want()]
+    assert sum("transport abi1" in ln for ln in _xmode_want()) == 3    # what the switch removes
     assert got == want, "\n".join(difflib.unified_diff(want, got, "want", "fork", lineterm=""))
 
 
@@ -766,12 +796,128 @@ def test_xport_serial_has_no_other_writer_and_the_layout_no_other_writer():
     assert others == ["gglide.c"], others
 
 
+# ---- voodoo2-g3-xport2: the transport on the Glide 2 deployed on .243 -----------------------
+
+def _fork_git(*args):
+    rc, out = fss._git(XFORK_GIT, *args)
+    assert rc == 0, ("git", args, XFORK_GIT)
+    return out.decode("latin-1")
+
+
+def test_xport2_adds_only_the_transport_to_the_deployed_glide():
+    """The branch is the deployed pixel-exact Glide 2 (fss.V2_PIN e2706dd, cff8df2d on .243) and
+    the transport, nothing else: it descends from e2706dd and from voodoo2-g3-xport's CMDFIFO rule
+    (9d82302), its C, header and init changes against e2706dd are exactly XPORT2_CODE, gglide.c's
+    three lines are the serial increments and sst1init.c's one the record of the mode
+    sst1InitRegisters writes. Outside glide2x/cvg/glide/src and init it adds only the packet
+    oracle (pktref/) and .gitignore lines - no Makefile, no asm, no Glide 3 change, so every
+    build switch is e2706dd's."""
+    if XFORK_GIT is None:
+        pytest.skip(XFORK_WHY + " - the branch's diff against the deployed Glide NOT checked")
+    for ref in (fss.V2_PIN, XPORT_REVIEW_PIN):
+        if not fss.has_ref(XFORK_GIT, ref):
+            pytest.skip("%s lacks %s (git -C <clone> fetch origin) - the branch's diff against "
+                        "the deployed Glide NOT checked" % (XFORK_GIT, ref[:7]))
+    assert fss.is_ancestor(XFORK_GIT, fss.V2_PIN, XPORT_PIN), "built on the deployed Glide"
+    assert fss.is_ancestor(XFORK_GIT, XPORT_REVIEW_PIN, XPORT_PIN), "carries the CMDFIFO rule"
+    names = _fork_git("diff", "--name-only", fss.V2_PIN, XPORT_PIN).split()
+    assert [n for n in names if not n.startswith(PKTREF + "/")] == [".gitignore"] + sorted(XPORT2_CODE)
+    assert any(n.startswith(PKTREF + "/") for n in names)
+    got = {}
+    for ln in _fork_git("diff", "--numstat", fss.V2_PIN, XPORT_PIN, "--", "glide2x", "glide3x",
+                        "swlibs").splitlines():
+        a, d, path = ln.split("\t")
+        if not path.startswith(PKTREF + "/"):
+            got[path] = (int(a), int(d))
+    assert got == XPORT2_CODE, got
+
+    def added(path):
+        return [ln[1:].strip() for ln in _fork_git("diff", "-U0", fss.V2_PIN, XPORT_PIN, "--",
+                                                    path).splitlines()
+                if ln.startswith("+") and not ln.startswith("+++")]
+    assert [a.split(";")[0] for a in added(G2SRC + "/gglide.c")] == ["_grV2XSerial++"] * 3
+    assert [a.split(";")[0] for a in added("glide2x/cvg/init/sst1init.c")] == \
+        ["sst1InitNoteCmdFifoMode(sstbase, SST_FBIINIT7_DEFAULT)"]
+
+
+# Everything that packs a colour into one word: the macros, their constants, and the two
+# rounding biases in _GlideRoot.pool (fxglide.h; the asm reads the biases through fxgasm.h).
+PACKED_NAMES = re.compile(r"\b(?:RGBA_COMP(?:_CLAMP)?|kPack(?:Bias|Shift|Mask)[ARGB]|fBias(?:Hi|Lo))\b")
+PACKED_FILES = {"fxglide.h": 16, "gaa.c": 31, "gdraw.c": 28, "gxdraw.c": 8, "gpci.c": 2,
+                "fxgasm.c": 2}   # logical lines naming them at XPORT_PIN, comments blanked; no other
+GENERATED = ("fxgasm.h", "fxinline.h")   # written by a build (gitignored): not sources
+
+
+def _colour_form_of_lines(text):
+    """For each logical line of C `text` (comments blanked, backslash continuations joined):
+    (first line number, the line, +1 / -1 / 0) - +1 when the #if nesting compiles the line only
+    with GLIDE_PACKED_RGB non-zero, -1 only with it zero, 0 when the colour form does not
+    decide. Only '#if GLIDE_PACKED_RGB' and '#if !GLIDE_PACKED_RGB' decide (and their #elif /
+    #else branches, the other way); any other condition - 'GLIDE_PACKED_RGB ||
+    GLIDE_UNPACKED_PROCS' included - leaves the form open."""
+    phys = text.split("\n")
+    out, stack, i = [], [], 0
+    while i < len(phys):
+        start, line = i + 1, phys[i]
+        while line.endswith("\\") and i + 1 < len(phys):
+            i += 1
+            line = line[:-1] + " " + phys[i]
+        i += 1
+        d = re.match(r"\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)", line)
+        if d:
+            kw, cond = d.group(1), d.group(2).strip()
+            if kw in ("if", "ifdef", "ifndef"):
+                first = 0
+                if kw == "if" and re.fullmatch(r"\(?\s*GLIDE_PACKED_RGB\s*\)?", cond):
+                    first = 1
+                elif kw == "if" and re.fullmatch(r"!\s*\(?\s*GLIDE_PACKED_RGB\s*\)?", cond):
+                    first = -1
+                stack.append([first, first])
+            elif kw in ("elif", "else"):
+                assert stack, (start, line)
+                stack[-1][1] = -stack[-1][0]
+            else:
+                assert stack, (start, line)
+                stack.pop()
+            continue
+        forms = {f for _, f in stack if f}
+        assert len(forms) < 2, (start, line, "nested contradictory colour forms")
+        out.append((start, line, forms.pop() if forms else 0))
+    assert not stack, "unbalanced #if"
+    return out
+
+
+def test_xport2_shipped_colour_form_compiles_no_packed_colour_code():
+    """In the shipped configuration (GLIDE_PACKED_RGB=0, Makefile.mingw since 3184842) nothing
+    that packs a colour is compiled: every line that names RGBA_COMP, RGBA_COMP_CLAMP, a kPack*
+    constant or the pool's fBiasHi / fBiasLo - their definitions included - is inside an
+    '#if GLIDE_PACKED_RGB' branch. So the RGBA_COMP sequencing fault (fork_pktref README: the
+    shipped packed form sent 0xffffff00 for 0xffff8000) cannot reach a 2c02e4c DLL. The same
+    was shown on the build: every C compile of all six DLLs with '#pragma GCC poison' of these
+    names succeeded and gave byte-identical DLLs (results/xport2_1223/README.md)."""
+    xtext(G2SRC + "/gglide.c")    # skips loudly when there is no fork
+    names = sorted(p.name for p in (XFORK / G2SRC).glob("*.[ch]") if p.name not in GENERATED)
+    assert "gglide.c" in names and "fxglide.h" in names
+    counts = {}
+    for name in names:
+        lines = _colour_form_of_lines(fss.strip_comments(xtext(G2SRC + "/" + name)))
+        uses = [(n, f) for n, ln, f in lines if PACKED_NAMES.search(ln)]
+        if uses:
+            counts[name] = len(uses)
+        assert [n for n, f in uses if f != 1] == [], (name, "named outside #if GLIDE_PACKED_RGB")
+    assert counts == PACKED_FILES, counts
+    # ...and the Makefile the DLLs are built with sets that form, once and unconditionally
+    mk = [ln for ln in xtext(G2SRC + "/Makefile.mingw").splitlines() if not ln.lstrip().startswith("#")]
+    sets = [ln for ln in mk if "GLIDE_PACKED_RGB" in ln]
+    assert len(sets) == 1 and re.match(r"CDEFS \+= .*-DGLIDE_PACKED_RGB=0 ", sets[0]), sets
+
+
 # ---- the built DLLs --------------------------------------------------------------------------
 
 def _xport_out():
     # V2_OUT (build-v2.sh's own override) alone when it is set - never a silent fallback
     cands = ([Path(os.environ["V2_OUT"])] if os.environ.get("V2_OUT") else
-             [CR / "voodoo2/results/xport1222/out", CR / "voodoo2/out"])
+             [CR / "voodoo2/results/xport2_1223/out", CR / "voodoo2/out"])
     why = []
     for out in cands:
         b = out / "BUILD.txt"
@@ -996,10 +1142,15 @@ def test_xport_built_dlls_pass_the_p54c_audit():
 
 # --- fork_pktref: the fork's host packet oracle (glide2x/cvg/glide/pktref, GPL, fork side) ---
 # It links the fork's own gglide.c, gxdraw.c and gdraw.c, FIFO in memory; mglx's agents run it
-# as a black box (input/output in its README). Pinned like the transport above.
+# as a black box (input/output in its README). Pinned like the transport above. Since 2c02e4c it
+# builds the shipped colour form (GLIDE_PACKED_RGB=0) by default and checks examples/*.out; the
+# packed form 12399ea recorded is kept as examples/*.packed.out, checked when build.sh's one
+# colour define is set to 1. Every layout line ends with serial=+N, and the oracle exits 3 when
+# the layout changed and the transport's state serial did not.
 
-PKTREF_PIN = "12399ea80197539ae99fdd1ee188e21c49e54d11"
+PKTREF_PIN = "2c02e4c4fc9f6034af98ddc8f0e3249427760eeb"   # 12399ea + the shipped form + serial
 PKTREF = "glide2x/cvg/glide/pktref"
+PKTREF_EXAMPLES = ("colour", "cull", "params", "serial", "split")
 
 
 def _pktref_tree():
@@ -1015,34 +1166,151 @@ def _pktref_tree():
     return fss.export_tree(XFORK_GIT, PKTREF_PIN, dest, fss.V2_EXPORT_PATHS), None
 
 
-def test_pktref_oracle_builds_and_reproduces_its_recorded_examples(tmp_path):
-    """build.sh check: both host builds, every examples/*.txt against its recorded output"""
+def _pktref_or_skip(what):
     tree, why = _pktref_tree()
     if tree is None:
-        pytest.skip(why + " - fork_pktref (the fork's packet oracle) NOT built, NOT checked")
+        pytest.skip(why + " - fork_pktref (the fork's packet oracle): " + what + " NOT checked")
+    return tree
+
+
+def _pktref_shadow(tree, root, packed=False, drop=None):
+    """A tree at `root` that build.sh takes for the fork's: links to `tree`'s files, and two
+    optional changes made in copies - the fork's own files are never written: build.sh's one
+    colour define set to GLIDE_PACKED_RGB=1 (`packed`), and gglide.c without its one line that
+    contains `drop`. Returns the shadow's build.sh."""
+    g = root / "glide2x/cvg/glide"
+    (g / "src").mkdir(parents=True)
+    (g / "pktref").mkdir()
+    for f in (tree / G2SRC).iterdir():
+        (g / "src" / f.name).symlink_to(f)
+    for sub in ("incsrc", "init"):
+        (root / "glide2x/cvg" / sub).symlink_to(tree / "glide2x/cvg" / sub)
+    (root / "swlibs").symlink_to(tree / "swlibs")
+    for f in ("fork_pktref.c", "examples"):
+        (g / "pktref" / f).symlink_to(tree / PKTREF / f)
+    b = (tree / PKTREF / "build.sh").read_text()
+    if packed:
+        assert b.count("-DGLIDE_PACKED_RGB=0") == 1
+        b = b.replace("-DGLIDE_PACKED_RGB=0", "-DGLIDE_PACKED_RGB=1")
+    (g / "pktref/build.sh").write_text(b)
+    if drop is not None:
+        lines = (tree / G2SRC / "gglide.c").read_bytes().split(b"\n")
+        hit = [k for k, ln in enumerate(lines) if drop.encode() in ln]
+        assert len(hit) == 1, (drop, hit)
+        del lines[hit[0]]
+        (g / "src/gglide.c").unlink()
+        (g / "src/gglide.c").write_bytes(b"\n".join(lines))
+    return g / "pktref/build.sh"
+
+
+def _pktref_check(build_sh, out):
     if shutil.which("gcc") is None:
         pytest.skip("no host gcc - fork_pktref (the fork's packet oracle) NOT built, NOT checked")
-    examples = sorted((tree / PKTREF / "examples").glob("*.txt"))
-    assert len(examples) >= 4, examples
-    r = subprocess.run(["sh", str(tree / PKTREF / "build.sh"), "check", str(tmp_path)],
-                       capture_output=True, text=True, timeout=600)
-    assert r.returncode == 0, (r.stdout + r.stderr)[-3000:]
-    assert ("check: %d match, 0 differ" % (2 * len(examples))) in r.stdout.splitlines(), r.stdout[-1000:]
+    r = subprocess.run(["sh", str(build_sh), "check", str(out)], capture_output=True, text=True,
+                       timeout=600)
+    return r.returncode, r.stdout.splitlines(), r.stdout + r.stderr
 
 
-def test_pktref_records_the_shipped_packed_colour_and_the_sequenced_one():
-    """(255, 128, 0, 255): RGBA_COMP's unsequenced B | G | R gives the shipped code G and B out
-    of R's sum - 0xffffff00; each component from its own sum is A<<24|R<<16|G<<8|B = 0xffff8000.
-    A fork that fixes the macro fails the build-and-check test above until colour.out is
-    recorded again, and then fails this one: either way the change is reported."""
-    tree, why = _pktref_tree()
-    if tree is None:
-        pytest.skip(why + " - fork_pktref's recorded colours NOT checked")
+def test_pktref_oracle_builds_and_reproduces_its_recorded_examples(tmp_path):
+    """build.sh check: both host builds, every examples/*.txt against its recorded output - by
+    default in the shipped colour form, the one define in build.sh's DEFS"""
+    tree = _pktref_or_skip("built, recorded examples")
+    examples = sorted(p.stem for p in (tree / PKTREF / "examples").glob("*.txt"))
+    assert tuple(examples) == PKTREF_EXAMPLES, examples
+    b = (tree / PKTREF / "build.sh").read_text()
+    assert b.count("GLIDE_PACKED_RGB=") == 1 and "-DGLIDE_PACKED_RGB=0 " in b
+    rc, lines, text = _pktref_check(tree / PKTREF / "build.sh", tmp_path)
+    assert rc == 0, text[-3000:]
+    assert "colour: unpacked (examples/*.out, examples/*.seq.out)" in lines, text[-1000:]
+    assert ("check: %d match, 0 differ" % (2 * len(examples))) in lines, text[-1000:]
+
+
+def test_pktref_packed_form_still_reproduces_its_records(tmp_path):
+    """build.sh with its colour define at 1 builds the packed form (fork 9b594e6 and earlier,
+    and 12399ea's recordings) and checks examples/*.packed.out and *.packed.seq.out: the
+    recorded packed packets are what the merged tree still computes in that form."""
+    tree = _pktref_or_skip("the packed form")
+    rc, lines, text = _pktref_check(_pktref_shadow(tree, tmp_path / "t", packed=True), tmp_path / "o")
+    assert rc == 0, text[-3000:]
+    assert "colour: packed (examples/*.packed.out, examples/*.packed.seq.out)" in lines, text[-1000:]
+    assert ("check: %d match, 0 differ" % (2 * len(PKTREF_EXAMPLES))) in lines, text[-1000:]
+
+
+def _words(path):
+    return [ln[5:] for ln in path.read_text().split("\n") if ln.startswith("word ")]
+
+
+def _layouts(path):
+    return [dict(kv.split("=", 1) for kv in ln.split()[1:])
+            for ln in path.read_text().split("\n") if ln.startswith("layout ")]
+
+
+def test_pktref_records_the_shipped_unpacked_colour_and_keeps_the_packed_record():
+    """(255, 128, 0, 255), shipped form: R, G, B and A are four words, each the application's
+    float - 0x437f0000 0x43000000 0x00000000 0x437f0000 - after the vertex's x and y; the
+    parameter mask has no packed-colour bit (28) and a vertex is 8 words. Nothing packs, so the
+    sequenced build's output is the shipped one's, byte for byte. The packed record stays: its
+    unsequenced RGBA_COMP gave the shipped packed code G and B out of R's sum - 0xffffff00; each
+    component from its own sum is A<<24|R<<16|G<<8|B = 0xffff8000. A fork that changes either
+    fails the build-and-check tests above until the outputs are recorded again, and then this."""
+    tree = _pktref_or_skip("the recorded colours")
     ex = tree / PKTREF / "examples"
-    shipped = (ex / "colour.out").read_text().split("\n")
-    seq = (ex / "colour.seq.out").read_text().split("\n")
     assert "v 10 10 r=255 g=128 b=0 a=255 ooz=1000 oow=1" in (ex / "colour.txt").read_text()
-    assert shipped.count("word 0xffffff00") == 2 and "word 0xffff8000" not in shipped
-    assert seq.count("word 0xffff8000") == 2 and "word 0xffffff00" not in seq
+    assert (ex / "colour.out").read_bytes() == (ex / "colour.seq.out").read_bytes()
+    w = _words(ex / "colour.out")
+    v0 = ["0x41200000", "0x41200000", "0x437f0000", "0x43000000", "0x00000000", "0x437f0000"]
+    hits = [k for k in range(len(w)) if w[k:k + len(v0)] == v0]
+    assert len(hits) == 2 and all(w[k - 1].startswith("0x02") for k in hits), hits  # after each header
+    assert "0xffffff00" not in w and "0xffff8000" not in w
+    (lay,) = _layouts(ex / "colour.out")
+    assert int(lay["paramMask"], 16) == 0x3c00 and not int(lay["cullStripHdr"], 16) & 1 << 28
+    assert lay["vertexBytes"] == "32"                          # x, y, R, G, B, A, 1/z, 1/w
+    packed, pseq = _words(ex / "colour.packed.out"), _words(ex / "colour.packed.seq.out")
+    assert packed.count("0xffffff00") == 2 and "0xffff8000" not in packed
+    assert pseq.count("0xffff8000") == 2 and "0xffffff00" not in pseq
+    (play,) = _layouts(ex / "colour.packed.out")
+    assert int(play["paramMask"], 16) == 0x10003c00 and play["vertexBytes"] == "20"
     readme = (tree / PKTREF / "README.md").read_text()
+    assert "0x437f0000, 0x43000000, 0x00000000, 0x437f0000" in readme
     assert "0xffffff00" in readme and "0xffff8000" in readme
+
+
+def test_pktref_serial_moves_with_every_layout_change():
+    """examples/serial.txt: every state directive moves the transport's state serial by 2
+    (_grRebuildDataList, then _grUpdateTriPacketHdr), every grCullMode by 1, in both colour forms;
+    a grCullMode layout equals the full rebuild's at the same cull mode. A client that re-reads
+    the headers when the serial moved therefore always sees Glide's."""
+    tree = _pktref_or_skip("the state serial")
+    ex = tree / PKTREF / "examples"
+    dirs = [ln.split()[0] for ln in (ex / "serial.txt").read_text().split("\n")
+            if ln.split() and ln.split()[0] in ("state", "cull")]
+    assert dirs.count("cull") >= 3 and dirs.count("state") >= 3, dirs
+    for out in ("serial.out", "serial.seq.out", "serial.packed.out", "serial.packed.seq.out"):
+        lays = _layouts(ex / out)
+        assert [x["serial"] for x in lays] == ["+2" if d == "state" else "+1" for d in dirs], out
+    lays = _layouts(ex / "serial.out")
+    same = lambda a, b: {k: v for k, v in a.items() if k != "serial"} == \
+        {k: v for k, v in b.items() if k != "serial"}
+    assert dirs[:3] == ["state", "cull", "state"] and same(lays[1], lays[2])  # cull=negative twice
+    for name in PKTREF_EXAMPLES:     # every layout line of every recording says how far it moved
+        for out in (name + ".out", name + ".packed.out"):
+            assert all(re.fullmatch(r"\+[12]", x.get("serial", "")) for x in _layouts(ex / out)), out
+
+
+def test_pktref_catches_a_layout_change_without_a_serial_bump(tmp_path):
+    """The oracle's own check, run: gglide.c without _grUpdateTriPacketHdr's increment (a copy;
+    the fork is not written) - the first grCullMode then changes cullStripHdr and leaves the
+    serial where it was, and fork_pktref stops there with exit 3 and says so."""
+    tree = _pktref_or_skip("the serial check")
+    sh = _pktref_shadow(tree, tmp_path / "t", drop="paramMask and the headers rewritten")
+    if shutil.which("gcc") is None:
+        pytest.skip("no host gcc - fork_pktref's serial check NOT run")
+    r = subprocess.run(["sh", str(sh), "native", str(tmp_path / "o")], capture_output=True,
+                       text=True, timeout=600)
+    assert r.returncode == 0, (r.stdout + r.stderr)[-3000:]
+    with open(tree / PKTREF / "examples/serial.txt") as f:
+        r = subprocess.run([str(tmp_path / "o/fork_pktref")], stdin=f, capture_output=True,
+                           text=True, timeout=60)
+    assert r.returncode == 3, (r.returncode, r.stdout[-1000:], r.stderr[-1000:])
+    assert "!!! cullStripHdr changed 0x02003c03 -> 0x01803c03 and the state serial did not move" \
+        in r.stderr, r.stderr[-1000:]

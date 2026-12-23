@@ -564,7 +564,7 @@ def test_the_gate_reads_what_the_step_c_plan_writes(gate):
     assert pins == list(gate.v2run.MGLX_PINS)
     for c in cells:
         a = arm_of(c)
-        assert opt(c, "--dll") == ["results/xport1222/out/glide2x_v2.dll"], c["label"]   # one glide2x, every cell
+        assert opt(c, "--dll") == ["results/xport2_1223/out/glide2x_v2.dll"], c["label"]   # one glide2x, every cell
         assert opt(c, "--dll3") == ["keep"]
         if a:
             assert [tuple(gate.v2run.pin_spec(p)) for p in opt(c, "--pin")] == pins, c["label"]
@@ -575,7 +575,30 @@ def test_the_gate_reads_what_the_step_c_plan_writes(gate):
     assert sum(1 for c in cells if arm_of(c) == "B") == 1 + 5 + 1
     assert sum(1 for c in cells if arm_of(c) == "T") == 5
     assert sum(1 for c in cells if arm_of(c) == "A") == 1 + 5 + 1
-    assert "0b4553a94389e34593904400266e32c3" in plan["why"] and "NOT RUN YET" in plan["why"]
+    # the xport build it names: fork voodoo2-g3-xport2 2c02e4c (e2706dd, the Glide deployed on .243,
+    # plus the transport), results/xport2_1223/README.md
+    assert "91c78e4aef8adf72ede5a15063f5ec2b" in plan["why"] and "NOT RUN YET" in plan["why"]
+
+
+def test_the_step_c_plans_name_the_builds_they_run():
+    """The four step C plans name the xport build they upload - results/xport2_1223/out/
+    glide2x_v2.dll, 91c78e4a, fork voodoo2-g3-xport2 2c02e4c - and, where they compare with it,
+    the lane's out/glide2x_v2.dll as it is (cff8df2d, fork e2706dd), never a build replaced since
+    (0b4553a9 and fork 12399ea, the packed-colour xport build; 79b8644c and fork 9b594e6, the
+    lane's packed build until 2026-12-22). mglx_shot_c no longer reads colour differences as the
+    packed form's RGBA_COMP fault, which neither file compiles in."""
+    whys = {n: json.loads((V2 / "plans" / (n + ".json")).read_text())["why"]
+            for n in ("xport_inert", "xport_inert_shot", "mglx_shot_c", "mglx_gate_c")}
+    for n, why in whys.items():
+        assert "results/xport2_1223/out/glide2x_v2.dll" in why and "2c02e4c" in why, n
+        assert "91c78e4a" in why and "NOT RUN YET" in why, n
+        for gone in ("xport1222", "0b4553a9", "12399ea", "79b8644c", "9b594e6", "245774"):
+            assert gone not in why, (n, gone)
+    for n in ("xport_inert", "xport_inert_shot", "mglx_gate_c"):
+        assert "cff8df2d" in whys[n] and "e2706dd" in whys[n], n
+    assert "239630 bytes" in whys["mglx_gate_c"]
+    assert "compiled into neither" in whys["mglx_shot_c"]
+    assert "read a colour difference there as that fault" not in whys["mglx_shot_c"]
 
 
 def test_the_log_reader_takes_step_switches_and_packets_from_mglxs_own_lines(gate):
@@ -604,7 +627,7 @@ def test_the_step_c_shots_and_the_inert_check_are_planned_over_the_xport_glide2x
     (over out/glide2x_v2.dll it falls back to step B, so mglx_shot.json's verdicts are step B's pixels),
     after a validated step C run; plans/xport_inert.json and xport_inert_shot.json: 6.5's check that the
     xport glide2x is inert under 332ee07b (fps, then pixels), with no mglx run in either"""
-    xport, old = "results/xport1222/out/glide2x_v2.dll", "out/glide2x_v2.dll"
+    xport, old = "results/xport2_1223/out/glide2x_v2.dll", "out/glide2x_v2.dll"
     role = re.compile(r"^(r1|r2|m1|m2)_(.+)$")
 
     def opt(c, name):

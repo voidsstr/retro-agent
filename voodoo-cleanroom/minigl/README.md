@@ -274,7 +274,9 @@ mglx's log (`mglx_<mode>.log`, `run<n>/mglx.log`), g2rec's (`g2rec_<mode>.log`,
    integration ran on the host and under Wine only.
 2. `xport_inert.json` (fps) and `xport_inert_shot.json` (pixels, read by `shotmatch.py
    --batch`): Quake II's own MiniGL 332ee07b over the lane's `out/glide2x_v2.dll` against the
-   xport build (`results/xport1222/out/glide2x_v2.dll`, md5 `0b4553a9...`). Section 6.5's check
+   xport build (`results/xport2_1223/out/glide2x_v2.dll`, md5 `91c78e4a...`: fork
+   `voodoo2-g3-xport2` `2c02e4c`, the deployed `e2706dd` plus the transport; it sends the colour
+   unpacked, so mglx's packets with iterated RGB take the C body). Section 6.5's check
    that a glide2x with the transport is inert for a MiniGL that does not use it: fps within
    about 1 %, every window pixel-equal. No mglx run, so no step C.
 3. `mglx_gate_c.json`, with `v2batch.py --reboot`, attended: a 332ee07b warm-up and a step C
