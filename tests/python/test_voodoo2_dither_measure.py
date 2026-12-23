@@ -41,8 +41,8 @@ RES = REPO / "voodoo-cleanroom" / "voodoo2" / "results"
 D = RES / "dither1222"
 M = D / "measure"
 
-A_MD5 = "79b8644c26571c85756c4f34fac4cab7"   # deployed, fork 9b594e6
-B_MD5 = "f469ceea753904b1264f3597b2ec7bfc"   # candidate, fork eb967c4
+A_MD5 = "79b8644c26571c85756c4f34fac4cab7"   # deployed until 2026-12-22 20:07, fork 9b594e6
+B_MD5 = "f469ceea753904b1264f3597b2ec7bfc"   # the candidate, deployed since 2026-12-22 20:07, fork eb967c4
 BAR_PX = 11                                   # lane bar: median 0, at most 11 px > 8
 
 Q2 = {"3dfx": M / "q2shots" / "fixed" / "20261222-182245_d22f3dfx1",
@@ -339,10 +339,28 @@ def test_tile_totals():
 
 # ---------------------------------------------------------------- the box and the decision
 
-def test_the_box_kept_the_deployed_glide_and_the_documents_say_not_deployed():
+def test_the_measure_session_kept_the_deployed_glide_and_the_coordinator_deployed_b_after():
+    # The measure session ended with Quake II still on A; the Apply stage's gate 4 failed and it
+    # deployed nothing; the coordinator then deployed B (2026-12-22 20:07) and smoke-ran it.
     s = json.loads((M / "state" / "final_184359.json").read_text())
     assert s["md5"][r"E:\GAMES\Quake2Win9x\glide2x.dll"] == [A_MD5, 244750]
     assert s["dialogs"] == []
-    assert "**Not deployed.** Quake II's `glide2x.dll` on `.243` is still `79b8644c`." in readme_md()
     assert "| 4. The pictures are within the bar where the old default was not | **FAILED.**" in readme_md()
     assert "**Nothing was deployed**, here or in the Apply stage after it" in measure_md()
+    assert ("**Deployed by the coordinator on 2026-12-22 at 20:07:** Quake II's `glide2x.dll`\n"
+            "on `.243` is now `f469ceea` (it was `79b8644c`).") in readme_md()
+    assert "**Not deployed.**" not in readme_md()
+    assert "f469ceea753904b1264f3597b2ec7bfc" == B_MD5
+    smoke = json.loads((RES / "deploy_20261222-200732" / "smoke_20261222-200802"
+                        / "results.json").read_text())
+    assert (smoke["host"], smoke["game_dir"], smoke["glide"]) == ("192.168.1.243",
+                                                                  r"E:\GAMES\Quake2Win9x", {})
+    assert (smoke["frames"], smoke["seconds"], smoke["fps"]) == (688, 27.0, 25.5)
+    assert smoke["renderer"] == "3Dfx Interactive Voodoo^2(tm)"
+    assert smoke["trace_lines"] == 250 and smoke["wedged"] == [] and smoke["unverified"] == []
+    # the README quotes it, and it lies inside the measured B runs with sound (25.0-25.8)
+    assert "It played 688 frames in 27.0 s (25.5 fps, inside the measured 25.0-25.8)" in \
+        " ".join(readme_md().split())
+    q = (RES / "deploy_20261222-200732" / "smoke_20261222-200802" / "qconsole.log").read_text(
+        errors="replace")
+    assert "688 frames, 27.0 seconds: 25.5 fps" in q

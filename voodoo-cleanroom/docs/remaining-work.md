@@ -61,7 +61,8 @@ How this list was made:
   runs over it under Wine, and two runs send identical Glide streams. The adversarial review's 1 MEDIUM and
   5 LOW findings are fixed. The MEDIUM one was `wglGetProcAddress("3DFX_set_global_palette")` answering NULL,
   which stops Hexen II at video init. **Next: its gate on `.243`** (`voodoo2/plans/mglx_gate.json`: 3dfx's
-  MiniGL 1.45 against mglx, Quake II demo1), once the dither workflow releases the box.
+  MiniGL 1.45 against mglx, Quake II demo1). The dither work no longer holds `.243`; the gate waits for the
+  mglx runner commit (B) and the WP8 transport work.
 - **Voodoo 2: the FIFO write rate is measured** (WP13, `voodoo2/results/20261222-100457_fiforate`).
   A word costs 7.56 clocks back to back (the PCI bus sets the rate), and 1.64 exposed when
   spread between FP work. mglx's step C therefore costs about 0.08M clocks a frame on the bus,
@@ -359,11 +360,21 @@ Unproven:
   - MiniGL 1.48 and our Glide as it ships both band the ceiling-light glows. Ours dithers 2x2 with
     no blend dither subtraction by default, where 3dfx's Glide draws 4x4; `SSTH3_ALPHADITHERMODE=3`
     brings it close.
-  - **That default is fixed in the fork, not yet deployed** (2026-12-22, `voodoo2/results/dither1222`).
+  - **That default is fixed and deployed for Quake II** (2026-12-22 20:07, `voodoo2/results/dither1222`).
     Measured black-box on `.243`, 3dfx's Glide does what the game asks: 4x4 with blend dither
-    subtraction, 2x2 without. Fork `voodoo2-g3-dither` `eb967c4` now does the same. Its frames of
-    the test scene equal 3dfx's in every pixel, in Glide 2 and Glide 3. Next: deploy it and repeat
-    the Half-Life glow comparison.
+    subtraction, 2x2 without. Fork `eb967c4` (now `voodoo2-g3`) does the same: its frames of the six
+    test scenes equal 3dfx's in every pixel, in Glide 2 and Glide 3.
+    - In Quake II it is no slower (25.525 against 25.625 fps with sound), and the pixels more than
+      8 off 3dfx's frame fell from median 15,313 to 127 (max 605). Quake II's `glide2x.dll` is now
+      `f469ceea`; a smoke run after the swap played demo1 at 25.5 fps on our Glide.
+    - The lane's bar (median 0, at most 11) is still missed. What is left is one 565 step, down in
+      red and green, on vertex-coloured models and particles only; the cause is unknown. **Next:
+      find it.** In Half-Life the candidate also departs at three lights where the old build did
+      not (f359-361, f419-421); Half-Life keeps 3dfx's Glide (decision 11).
+    - **Still to adopt, after the mglx WP8 workflow ends** (its branch `voodoo2-g3-xport` and its
+      tests read `V2_PIN`): move `V2_PIN` to `eb967c4`, rebuild `voodoo2/out/` from it (out/ still
+      holds `79b8644c`, so never deploy `out/glide2x_v2.dll` before the rebuild), and merge `eb967c4`
+      into `voodoo2-g3-xport` and `voodoo2-g3-fiforate`, or either would bring the 2x2 default back.
   - `-d3d` draws on the Cirrus 2D card, not the Voodoo 2. Software runs at 10.0 fps.
   - 800x600 costs nothing here either (25.51 / 19.56). If you approve it after seeing it on the
     monitor, it ships as an extra shortcut like Quake's `Q1V800.BAT`, never as a change to the
@@ -376,7 +387,9 @@ Unproven:
 - The output filter threshold `0x180c18` has never been judged by eye.
 - ~~There is no like-for-like frame comparison against 3dfx's Glide.~~ There is one
   (`voodoo2/tools/g2shot`, a proxy that photographs 3dfx's 3.02.02 at the swap): under Quake
-  II's MiniGL our frames match 3dfx's with a median of 0 pixels more than 8 apart.
+  II's MiniGL our frames match 3dfx's with a median of 0 pixels more than 8 apart. (That is the
+  comparison it names; with the staged MiniGL 1.48 on 12-22, `79b8644c` was at median 15,313 px
+  and the deployed `f469ceea` is at 127: `voodoo2/results/dither1222/MEASURE.md`.)
 - LOD bias and trilinear are unverified on our cvg Glide.
 - The splash has been captured only from the back buffer.
 

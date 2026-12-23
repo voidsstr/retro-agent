@@ -96,8 +96,15 @@ Game-local, beside the exe. It shadows `C:\WINDOWS\SYSTEM\GLIDE2X.DLL` /
 `GLIDE3X.DLL` for that game only: `E:\GAMES\Quake2Win9x\glide2x.dll` (MiniGL)
 or `…\glide3x.dll` (3dfxvgl). Rollback = delete that file.
 
-**Deployed on `.243` (2026-12-21 19:30): Quake II's `glide2x.dll` = `79b8644c`** (fork
-`voodoo2-g3` `9b594e6`: our splash, the read-path idle). It replaced the hand-placed 12-05 build
+**Deployed on `.243` (2026-12-22 20:07): Quake II's `glide2x.dll` = `f469ceea`** (fork
+`voodoo2-g3` `eb967c4`: 3dfx's dither for every `grDitherMode` request, measured in
+[`results/dither1222/`](results/dither1222/README.md)). It replaced `79b8644c` (below), which is
+kept in `results/deploy_20261222-200732/` (gitignored) and
+`~/.retro-fleet/v2-evidence/2026-12-22/deploy_20261222-200732/`. A smoke run after the swap played
+demo1 at 25.5 fps (688 frames) on our Glide.
+
+Before that, from 2026-12-21 19:30: `79b8644c` (fork `voodoo2-g3` `9b594e6`: our splash, the
+read-path idle). It replaced the hand-placed 12-05 build
 `5d329798` (fork `38d0bfc` + uncommitted changes, 3dfx's splash path, not rebuildable). The swap
 was timed first against `12edd324`, the build every 12-21 batch staged and timed (each run put
 the 12-05 file back after it): `plans/deploy1221.json`, the launcher's DirectSound 22 kHz 16-bit,
@@ -1012,8 +1019,10 @@ The picture bar is the Quake II one above: median 0 and at most 11 of 307,200 pi
     `disableDitherSub`, and `grDitherMode` then picked `SST_DITHER2x2`.
     - **Fixed in fork `eb967c4`** (next section): its dither is 3dfx's in every test scene, and
       its glows match 3dfx's in the two crops measured.
-    - That build is not deployed either. Its Quake II pictures still miss the lane's bar, and
-      at three lights in Half-Life it departs where the deployed build does not.
+    - That build is deployed for Quake II only (2026-12-22 20:07). Its Quake II pictures
+      still miss the lane's bar, by far less than the build it replaced. At three lights in
+      Half-Life it departs where `79b8644c` does not, so this reason alone would not reopen
+      decision 11.
   - With `SSTH3_ALPHADITHERMODE=3` the glows came out smooth and white (median 3, worst 319):
     close, but not under the bar. Its speed was not measured.
   - **A live `glide2x.dll` - ours or anyone's - never goes into `HalfLife1`.**
@@ -1060,7 +1069,10 @@ Found on the way (detail in the results README):
 
 ### 2026-12-22 (evening): the dither fix - 3dfx's dither in every test scene, not yet 3dfx's picture in the games
 
-**Not deployed.** Quake II's `glide2x.dll` on `.243` stays `79b8644c`. The records are
+**Deployed for Quake II on 2026-12-22 at 20:07** (`f469ceea`, replacing `79b8644c`). The
+Apply stage did not deploy it, because Quake II's pictures still miss the lane's bar. The
+coordinator deployed it anyway: the build it replaced misses the same bar by far more (median
+15,313 px against 127), and it is no slower. The records are
 [`results/dither1222/README.md`](results/dither1222/README.md) (the black-box test and the deploy
 decision) and [`results/dither1222/MEASURE.md`](results/dither1222/MEASURE.md) (the games).
 
@@ -1181,11 +1193,11 @@ the same variable works with the stock 3.02.02 Glide.
 
 ## Known issues
 
-- **The deployed glide2x (`79b8644c`) dithers 2x2 where 3dfx's draws 4x4** (found 2026-12-22).
-  - Every 4x4 request gets 2x2 without blend dither-subtraction. That covers Quake II,
-    Half-Life and the open's default.
-  - It is fixed in fork `eb967c4` (`voodoo2-g3-dither`), which is not deployed. That build's
-    Quake II pictures still differ from 3dfx's by one 565 step on models and particles.
+- **Quake II's pictures still differ from 3dfx's by one 565 step** on vertex-coloured models
+  and particles: median 127 px of 307,200 more than 8 off, max 605 (found 2026-12-22). The cause
+  is unknown; the world, the HUD and full-screen blends are exact.
+  - It is what remains after the dither fix (fork `eb967c4`, deployed 2026-12-22 20:07). The
+    build before it, `79b8644c`, dithered 2x2 for every 4x4 request (median 15,313 px).
   - Details: `results/dither1222/`.
 - **Quake II never hung on exit after a timedemo. The bench never asked it to quit**
   (found 2026-12-20). Retail 3.20's `SV_Map` sets `nextserver` to "" for any map

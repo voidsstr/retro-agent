@@ -41,10 +41,13 @@ Glide 3. `SSTH3_ALPHADITHERMODE` (Glide 2) and `FX_GLIDE_NO_DITHER_SUB`
 (Glide 3) stay as explicit overrides with their old meanings, and still draw
 the old frames.
 
-**It is not deployed.** The games were then measured with it
+**It is deployed: Quake II's `glide2x.dll` on `.243` has been `f469ceea` since
+2026-12-22 20:07.** The games were measured with it first
 ([`MEASURE.md`](MEASURE.md)). It is not slower, and it removes 99 % of Quake
-II's difference from 3dfx's frame. But Quake II's pictures still miss the
-lane's bar, so the deploy gate failed. See "Deploy decision" below.
+II's difference from 3dfx's frame. Quake II's pictures still miss the lane's
+bar, so the Apply stage's deploy gate failed; the coordinator deployed it
+anyway, because the build it replaced misses the same bar by far more. See
+"Deploy decision" below.
 
 ## Method
 
@@ -272,7 +275,9 @@ recounted from committed files under [`measure/`](measure/). In short:
 
 ## Deploy decision (Apply stage, 2026-12-22)
 
-**Not deployed.** Quake II's `glide2x.dll` on `.243` is still `79b8644c`.
+**Deployed by the coordinator on 2026-12-22 at 20:07:** Quake II's `glide2x.dll`
+on `.243` is now `f469ceea` (it was `79b8644c`). The Apply stage did not deploy
+it, because its gate 4 failed:
 
 | gate | result |
 |---|---|
@@ -291,32 +296,54 @@ What gate 4 sees is not dither:
 Both causes are unknown. The candidate is a large step towards 3dfx's picture,
 but not yet 3dfx's picture.
 
-When the residual is fixed or the bar is changed, the deploy and its rollback
-are one command each:
+**Why it was deployed anyway.** Gate 4 asked for 3dfx's picture, and the build
+it replaced misses that bar by far more:
+- Quake II: median 15,313 and max 48,106 px > 8 off 3dfx, against B's 127 and
+  605.
+- Half-Life: median 26.5 and max 615, against B's 2.5 and 340.
+
+B also departs from 3dfx only where `79b8644c` already does, apart from 4
+isolated pixels in 28 Quake II frames. It is no slower (gate 3), and it draws
+3dfx's dither exactly (gate 2). Keeping the worse build deployed would buy
+nothing. Half-Life does not load a game-local Glide (decision 11), so its three
+lights do not bear on this deploy.
+
+**The deploy** (`tools/deploy_glide243.py`, under a 30-minute deployhold on
+`.243`, released afterwards):
+- It found `79b8644c` (244,750 bytes) and replaced it, then read the file back
+  as `f469ceea753904b1264f3597b2ec7bfc`.
+- The replaced file is kept in `../deploy_20261222-200732/` (gitignored) and
+  in `~/.retro-fleet/v2-evidence/2026-12-22/deploy_20261222-200732/`.
+- A smoke run followed (`../deploy_20261222-200732/smoke_20261222-200802/`):
+  Quake II demo1, 640x480, MiniGL 1.48, sound as the launcher, `--dll keep`.
+  It played 688 frames in 27.0 s (25.5 fps, inside the measured 25.0-25.8)
+  on "3Dfx Interactive Voodoo^2(tm)". Our Glide's trace had 250 lines, so our
+  Glide drew it, and nothing wedged.
+
+Rollback is one command:
 
 ```bash
 cd voodoo-cleanroom/voodoo2
-# deploy the measured file (f469ceea; out/ is gitignored, rebuild from eb967c4 if it is gone)
-python3 tools/deploy_glide243.py results/dither1222/out/glide2x_v2.dll --expect-now 79b8644c
-# rollback: the tool saves the file it replaced as
-# results/deploy_<stamp>/glide2x_replaced_79b8644c.dll.original
-python3 tools/deploy_glide243.py results/deploy_<stamp>/glide2x_replaced_79b8644c.dll.original \
+python3 tools/deploy_glide243.py results/deploy_20261222-200732/glide2x_replaced_79b8644c.dll.original \
     --expect-now f469ceea
 ```
 
-Adopting it also means:
-- fast-forwarding the fork's `voodoo2-g3` to `eb967c4`;
-- moving `V2_PIN` in `tests/python/fork_source_support.py`;
-- rebuilding `voodoo2/out/` from `eb967c4`;
-- merging `eb967c4` into the other `voodoo2-g3-*` topic branches
-  (`voodoo2-g3-fiforate`, `voodoo2-g3-xport`), by their owners.
+Adoption:
+- **Done:** the fork's `voodoo2-g3` was fast-forwarded to `eb967c4` (from
+  `9b594e6`), so it names the deployed build's source again.
+- **Waiting for the mglx WP8 workflow**, whose branch is `voodoo2-g3-xport` and
+  whose tests read `V2_PIN`:
+  - moving `V2_PIN` in `tests/python/fork_source_support.py` to `eb967c4`;
+  - rebuilding `voodoo2/out/` from `eb967c4`;
+  - merging `eb967c4` into `voodoo2-g3-xport` and `voodoo2-g3-fiforate`.
 
-None of that was done, because nothing was deployed.
+  Until then `voodoo2-g3-fiforate` would bring back the 2x2 default if it were
+  deployed as it stands.
 
 ## Still open
 
 - The residual in Quake II (one 565 step on vertex-coloured models and
-  particles). Finding it is the next step before this fix can be deployed.
+  particles). It is the next picture fix; it did not block this deploy.
 - The Half-Life excess at the three lights in frames 359-361 and 419-421.
 
 ## Files

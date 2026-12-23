@@ -13,9 +13,11 @@ Cirrus 2D), one boot, agent 1.106.2.
 | **B** | ours, `f469ceea753904b1264f3597b2ec7bfc` | the candidate (fork `eb967c4`), 244,750 B like A |
 | **3dfx** | 3dfx 3.02.02 `GLIDE2X.DLL`, `33688d39` | Quake II: through our `g2shot` capture proxy. Half-Life: the system copy |
 
-**Nothing was deployed**, here or in the Apply stage after it: Quake II's
-`glide2x.dll` is still `79b8644c`. B misses the lane's picture bar in Quake II
-(section 2), and that was a deploy gate; see "Deploy decision" in
+**Nothing was deployed**, here or in the Apply stage after it: during both,
+Quake II's `glide2x.dll` stayed `79b8644c`. B misses the lane's picture bar in
+Quake II (section 2), and that was a deploy gate. The coordinator deployed B
+afterwards (2026-12-22 20:07), because it beats the deployed build in every
+picture measured here and is no slower; see "Deploy decision" in
 [README.md](README.md).
 
 **How the runs were made**
