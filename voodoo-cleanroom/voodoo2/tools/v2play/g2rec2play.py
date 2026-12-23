@@ -16,6 +16,13 @@ What the script holds, in the log's order:
   - with --bisect-frame: a READ of the band --bisect-x, whole height, after every draw of that
     frame whose vertices reach the band (and one before the frame's first draw);
   - the x87 control word the game had at each call (@cw lines), as CW records.
+With --compact-state, a state call before the first draw frame is also left out where a later call
+of the same function (on the same TMU, or of the same hint type) before the first draw frame sets
+the same state again: only the last value reaches the first draw. That keeps a long session's
+script small enough to upload; the replay's own snapshot reads, compared with the game's, are what
+say the state it reached is the game's.
+With --force-cw HEX every CW record carries that word instead of the game's (one more at the start),
+to ask whether the pictures depend on the control word the calls are made under.
 Queries are not replayed (they change no pixel), nor grLfbLock/Unlock (the bytes a game writes
 through a lock pointer are not in the log - counted in the meta as 'lfb_lock_skipped').
 
@@ -41,6 +48,19 @@ SETUP_REPLAY = {"grGlideInit", "grSstQueryHardware", "grSstSelect", "grSstWinOpe
 SETUP_END = {"grSstWinClose", "grGlideShutdown"}
 TEX_DL = {"grTexDownloadMipMap", "grTexDownloadMipMapLevel", "grTexDownloadMipMapLevelPartial",
           "grTexDownloadTable", "grTexDownloadTablePartial"}
+# --compact-state: functions whose last call before the first draw frame is the only one that
+# matters there - each sets state and nothing else. The value is the argument that keys it (the TMU,
+# or the hint type); None = one state for the whole function.
+COMPACT_KEY = {
+    "grAlphaBlendFunction": None, "grAlphaCombine": None, "grAlphaControlsITRGBLighting": None,
+    "grAlphaTestFunction": None, "grAlphaTestReferenceValue": None, "grChromakeyMode": None,
+    "grChromakeyValue": None, "grClipWindow": None, "grColorCombine": None, "grColorMask": None,
+    "grConstantColorValue": None, "grConstantColorValue4": None, "grCullMode": None,
+    "grDepthBiasLevel": None, "grDepthBufferFunction": None, "grDepthBufferMode": None,
+    "grDepthMask": None, "grDitherMode": None, "grFogColorValue": None, "grFogMode": None,
+    "grHints": 0, "grTexClampMode": 0, "grTexCombine": 0, "grTexFilterMode": 0,
+    "grTexLodBiasValue": 0, "grTexMipMapMode": 0, "grTexSource": 0,
+}
 OUT_SIZE = {"grGlideGetState": 312, "grSstQueryHardware": 4096, "grSstQueryBoards": 4096,
             "grGlideGetVersion": 128, "grTriStats": 4, "grSstPerfStats": 64}
 
@@ -247,6 +267,11 @@ def main():
                          "through a lock pointer leaves no pixels in the log, so these reads are compared "
                          "with the game's own saved picture instead")
     ap.add_argument("--no-dedupe", action="store_true")
+    ap.add_argument("--force-cw", default="", metavar="HEX",
+                    help="make every call under this x87 control word instead of the game's (an experiment)")
+    ap.add_argument("--compact-state", action="store_true",
+                    help="leave out a state call before the first draw frame that a later one of the "
+                         "same function (and TMU / hint type) sets again before that frame")
     ap.add_argument("--out", required=True)
     ap.add_argument("--meta", required=True)
     a = ap.parse_args()
@@ -281,12 +306,32 @@ def main():
             else:
                 lst.append(rows)
 
+    compacted = set()
+    if a.compact_state:
+        seen = set()
+        for i in range(len(events) - 1, -1, -1):
+            kind, ev = events[i]
+            if kind != "call" or ev_frame[i] >= d0 or ev["name"] not in COMPACT_KEY:
+                continue
+            kx = COMPACT_KEY[ev["name"]]
+            key = (ev["name"],) if kx is None else (ev["name"], ev["toks"][kx])
+            if key in seen:
+                compacted.add(i)
+            else:
+                seen.add(key)
+    dead |= compacted
+
     sc = Script()
     meta = {"log": os.path.abspath(a.log), "session": a.session, "window": hdr.get("frames"),
-            "draw_frames": [d0, d1], "bisect": None, "skipped": {}, "dropped_downloads": len(dead),
+            "draw_frames": [d0, d1], "bisect": None, "skipped": {},
+            "dropped_downloads": len(dead) - len(compacted), "compacted_state_calls": len(compacted),
             "calls": 0, "alarms": [], "env": [], "snap_reads": []}
     if a.bisect_frame:
         meta["bisect"] = {"frame": a.bisect_frame, "x": [bx0, bx1], "rows": [by0, by1], "buffer": a.bisect_buffer}
+    force_cw = int(a.force_cw, 16) if a.force_cw else None
+    meta["force_cw"] = "%04x" % force_cw if force_cw is not None else None
+    if force_cw is not None:
+        sc.cw(force_cw)
     outs = {}                         # game out-pointer address -> script data offset
     last_cw = None
     bis_started = False
@@ -312,7 +357,7 @@ def main():
                 if d0 <= n + 1 <= d1:
                     sc.mark(n + 1)
             elif ev.startswith("@cw "):
-                w = int(ev.split()[1], 16)
+                w = int(ev.split()[1], 16) if force_cw is None else force_cw
                 sc.cw(w)
                 last_cw = w
             if ev.startswith("@env at "):
@@ -389,7 +434,8 @@ def main():
                       "cmd_words": len(sc.cmd)}
     with open(a.meta, "w") as f:
         json.dump(meta, f, indent=1)
-    print(json.dumps({k: meta[k] for k in ("calls", "dropped_downloads", "skipped", "script", "alarms")}, indent=1))
+    print(json.dumps({k: meta[k] for k in ("calls", "dropped_downloads", "compacted_state_calls", "skipped",
+                                           "script", "alarms")}, indent=1))
     print("reads: %d (%d snapshot reads)" % (len(sc.reads), len(meta["snap_reads"])))
 
 

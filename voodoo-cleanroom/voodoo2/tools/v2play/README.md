@@ -51,6 +51,18 @@ draw after which two DLLs differ can be named. `--bisect-rows 207-361` narrows e
 rows (default the whole height); a script with more bisect READs than `--max-reads` (2000) is
 refused, because every READ is read back and downloaded from the box.
 
+`--compact-state` keeps a long session's script small enough to upload (Half-Life sets about 600
+`grTexSource` and 800 `grHints` a frame: 422 frames of that made a 24.8 MB script, 13.3 MB with
+this): before the first draw frame, a state call is left out where a later call of the same
+function (on the same TMU, or of the same hint type) before that frame sets the same state again.
+The functions are the pure setters in `COMPACT_KEY`; the draw frames are never compacted. Whether
+the state the replay reaches is the game's is then answered by the snapshot reads below, not
+assumed.
+
+`--force-cw 007f` makes every call under that x87 control word instead of the game's (a CW record
+at the start and in place of every recorded one): it asks whether a picture depends on the
+control word the calls are made under.
+
 `--lock-reads 640x480` is for a game that reads its pixels through a lock pointer (a READ_ONLY
 `grLfbLock`) rather than `grLfbReadRegion`: such a read leaves no pixels in the log, so the script
 reads the locked buffer in the lock's place instead (kind `snaplock`), and those READs are compared

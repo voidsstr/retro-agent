@@ -4,8 +4,9 @@ The replay is how the Voodoo 2 lane separates "the DLL drew it differently" from
 it differently" (iter1222 Apply, Half-Life's right edge). These tests pin what the script holds:
 the order of the calls, the control word, texture downloads dropped only where a later one with
 the same arguments rewrites the same rows, GetState/SetState pairs kept inside the replaying DLL,
-the vertex-list index rewrite, the bisect reads, and the refusals (a dump that does not match its
-md5, data recorded without G2REC_DUMP, a SetState block from outside the log).
+the vertex-list index rewrite, the bisect reads, the state compaction before the draw frames and
+the forced control word, and the refusals (a dump that does not match its md5, data recorded
+without G2REC_DUMP, a SetState block from outside the log).
 """
 import hashlib
 import json
@@ -213,6 +214,71 @@ def test_draw_frames_must_be_in_the_window(tmp_path):
     r = subprocess.run([sys.executable, CONV, log, "--draw-frames", "2-3", "--out", out, "--meta", meta],
                        capture_output=True, text=True)
     assert r.returncode != 0 and "not all inside" in (r.stderr + r.stdout)
+
+
+def make_state_log(tmp):
+    """a session whose state is set many times before the draw frame (as Half-Life does: about 600
+    grTexSource and 800 grHints a frame), with one call that is not a pure setter"""
+    lines = [
+        "# g2rec 1 session=1 pid=1 tick=1 qpf=0", "# exe C:\\x.exe", "# dll C:\\glide2x.dll",
+        "# log E:\\V2\\g2rec.log max=268435456 frames=3-4 outside=state dump=1 flush=0",
+        "# sigs md5=x n=163 mode=proxy", "@cw 027f frame=1 at=grGlideInit", "grGlideInit",
+        "grSstWinOpen h:00001234 7 0 0 0 3 1", ".ret 1",
+        "grTexSource 0 a:0 0x3 ti:0,0,3,5,p:00000000",
+        "grTexSource 1 a:100 0x3 ti:0,0,3,5,p:00000000",
+        "grColorCombine 3 8 0 1 0", "grHints 0 0x10", "grFogTable p:00400000", ".hex " + "00" * 64 + " n=64 fog",
+        "@swap 1 interval=1 tick=1 qpc=0 qpcx=0 cw=027f calls=3",
+        "grTexSource 0 a:200 0x3 ti:0,0,3,5,p:00000000", "grColorCombine 1 0 0 1 0", "grHints 0 0x0",
+        "@swap 2 interval=1 tick=1 qpc=0 qpcx=0 cw=027f calls=3", "@window 3",
+        "grTexSource 0 a:300 0x3 ti:0,0,3,5,p:00000000", "grTexSource 0 a:400 0x3 ti:0,0,3,5,p:00000000",
+        "grDrawTriangle v v v", vline(600, 10), vline(639, 10), vline(620, 40),
+        "@swap 3 interval=1 tick=1 qpc=0 qpcx=0 cw=027f calls=3",
+        "@swap 4 interval=1 tick=1 qpc=0 qpcx=0 cw=027f calls=3",
+        "@window-end 4", "grSstWinClose", "grGlideShutdown"]
+    log = os.path.join(str(tmp), "g2state.log")
+    with open(log, "w", newline="\r\n") as f:
+        f.write("\n".join(lines) + "\n")
+    with open(log + ".bin", "wb") as f:
+        f.write(b"")
+    return log
+
+
+def test_compact_state_keeps_the_last_setting_before_the_draw_frames(tmp_path):
+    log = make_state_log(tmp_path)
+    r, out, meta = convert(tmp_path, log)
+    assert r.returncode == 0, r.stderr
+    m, ops, _, _ = decode(out, meta)
+    full = [(o[1], o[2][:2]) for o in ops if o[0] == "CALL"]
+    assert m["compacted_state_calls"] == 0
+    r, out, meta = convert(tmp_path, log, ["--compact-state"])
+    assert r.returncode == 0, r.stderr
+    m, ops, _, _ = decode(out, meta)
+    calls = [(o[1], o[2][:2]) for o in ops if o[0] == "CALL"]
+    # before the draw frame: only the last grTexSource on TMU 0 (address 0x200), the one on TMU 1,
+    # the last grColorCombine and the last grHints of type 0; grFogTable is not a pure setter: kept
+    assert m["compacted_state_calls"] == 3
+    assert ("_grTexSource@16", [0, 0x0]) not in calls and ("_grTexSource@16", [0, 0x200]) in calls
+    assert ("_grTexSource@16", [1, 0x100]) in calls
+    assert ("_grColorCombine@20", [3, 8]) not in calls and ("_grColorCombine@20", [1, 0]) in calls
+    assert ("_grHints@8", [0, 0x10]) not in calls and ("_grHints@8", [0, 0]) in calls
+    assert any(c[0] == "_grFogTable@4" for c in calls)
+    # the draw frames are never compacted: both of frame 3's grTexSource calls stay, in order
+    i3 = [c for c in calls if c[0] == "_grTexSource@16" and c[1][1] in (0x300, 0x400)]
+    assert i3 == [("_grTexSource@16", [0, 0x300]), ("_grTexSource@16", [0, 0x400])]
+    assert len(full) - len(calls) == 3
+
+
+def test_force_cw_puts_one_control_word_on_every_call(tmp_path):
+    log = make_state_log(tmp_path)
+    r, out, meta = convert(tmp_path, log, ["--force-cw", "007f"])
+    assert r.returncode == 0, r.stderr
+    m, ops, _, _ = decode(out, meta)
+    assert m["force_cw"] == "007f"
+    assert ops[0] == ("CW", 0x7F)
+    assert {o[1] for o in ops if o[0] == "CW"} == {0x7F}
+    r, out, meta = convert(tmp_path, log)
+    m, ops, _, _ = decode(out, meta)
+    assert m["force_cw"] is None and ops[0] == ("CW", 0x27F)
 
 
 def test_replayer_source_rules():
