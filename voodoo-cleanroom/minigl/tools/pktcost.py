@@ -13,7 +13,8 @@ Part of mglx (voodoo-cleanroom/minigl), MIT licence: see ../README.md.
 
   pktcost.py p5   <objdump -d of pkttime.full.exe> <pkttime trace> [--drain C] [--json out.json]
       The P5 model (p5model.py) over the instruction trace pkttime.exe wrote (trace mode):
-      per pass (UA/UC unpacked colour, PA/PC packed; UC and PC with MGLX_EMIT=c) and layout,
+      per pass (UA/UC unpacked colour, PA/PC packed; UC and PC with MGLX_EMIT=c; UX unpacked
+      with MGLX_EMIT=asmu, emit_x87u.S's bodies, in a traceu trace - plan F7) and layout,
       the clocks a call and a vertex, with and without the FIFO's two write buffers (--drain:
       clocks a word, 7.56 by WP13), least-squares fits, the x87 bodies' own clocks against
       plan 3.3's hand estimates, and the "twins": the share of an unpacked layout's vertices
@@ -30,7 +31,9 @@ Part of mglx (voodoo-cleanroom/minigl), MIT licence: see ../README.md.
       built (pass UA), the C body everywhere (UC), an x87 body for every unpacked layout (the
       missing 10-word body priced from its packed twin: UA - PA on the batches the asm takes,
       less 3 colour words at TWIN_EXTRA a vertex, with the share from --twins or the p5 file
-      itself), and the packed form as built (PA, for scale). Then the decision rule: the
+      itself), and the packed form as built (PA, for scale); and, when the rates have pass UX
+      (a traceu trace or a timeu report), emit_x87u.S's bodies as they are (asmu). Then the
+      decision rule: the
       unpacked x87 body pays when it saves at least GAIN_SHARE of the reference frame (.243,
       MiniGL 1.48 over cff8df2d, 30.2 fps at 166 MHz).
 
@@ -186,6 +189,13 @@ BUS_SPREAD = 1.64
 TABLE = {
     "x87_vtx": {7: 181.0, 9: 204.0},
     "x87_call": (70.0, 85.0),
+    # plan F7 (voodoo2/results/f7_1223/WHY.md): emit_x87u.S's straight-line fast path a vertex
+    # (the previous record drained, this one accepted, not culled, the bus left out as above),
+    # timed by p5model.py's rules warm - the same count gives the two above 206 and 184 against
+    # their hand counts 204 and 181 (10 words; a9 and a7 carry the alpha float). 159/175/152 as
+    # first built; 142/162/141 since the review (2026-12-23) put the drain two words at a time
+    # into the clocks where an x87 instruction waits
+    "x87u_vtx": {10: 142.0, 9: 162.0, 7: 141.0},
 }
 TWIN_EXTRA = 2.0 + BUS_SPREAD     # an unpacked x87 body's colour word more than its packed twin:
                                  # a load and a store (paired, 2) and the word's exposed bus cost
@@ -194,23 +204,74 @@ MHZ = 166.0                      # .243's P54C
 FPS_REF = 30.2                   # .243 demo1 640x480 renderer only, Kingpin MiniGL 1.48 over
                                  # cff8df2d (results/iter1222: 30.200 fps, sound off)
 PASSES = ("UA", "UC", "PA", "PC")
-PASS_FORM = {"UA": "unpacked", "UC": "unpacked", "PA": "packed", "PC": "packed"}
+PASSES_ALL = PASSES + ("UX",)    # UX: pkttime's u modes only (emit_x87u.S built in, plan F7)
+PASS_FORM = {"UA": "unpacked", "UC": "unpacked", "PA": "packed", "PC": "packed", "UX": "unpacked"}
 PASS_C = {"UC", "PC"}            # MGLX_EMIT=c: the C body for every layout
+PASS_ASMU = {"UX"}               # MGLX_EMIT=asmu: emit_x87u.S's bodies for the unpacked layouts
 SKIP_FUNCS = ("_pt_one.isra.0", "_pt_one", "_tr_put")
 
 
+def asmu_body(pm):
+    """the body MGLX_EMIT=asmu writes this layout with (emit_pkt.c pk_choose's ASMU branch):
+    emit_x87u.S's 10-word body for X Y R G B A Z Wb S0 T0, its a7/a9 for the 7- and 9-word
+    layouts whose colour word is the alpha float, the old x87 bodies for the packed ones, c for
+    the rest; per-batch conditions (flat shading of several colours, quads) aside"""
+    w = words_of(pm)
+    if w == ["X", "Y", "R", "G", "B", "A", "Z", "Wb", "S0", "T0"]:
+        return "x87u"
+    if asm_body(pm) == "x87":
+        return "x87u" if w[2] == "A" else "x87"
+    return "c"
+
+
 def body_of(pass_, pm):
-    return "c" if pass_ in PASS_C else asm_body(pm)
+    if pass_ in PASS_C:
+        return "c"
+    return asmu_body(pm) if pass_ in PASS_ASMU else asm_body(pm)
 
 
 def fifo_store(i):
-    """a store into the FIFO: the C body's word loop (pk_put: d[i] = u) or an x87 body's drain
-    through EDI (emit_x87.S: DR and the flush). Packet headers are not counted (one a packet)."""
+    """a store that may be the FIFO's: the C body's word loop (pk_put: d[i] = u) or an x87
+    body's drain through EDI (emit_x87.S: DR and the flush). Packet headers are not counted (one
+    a packet). Alone it also counts the drain's stores into the SINK on the stack; FifoStores
+    does not."""
     if not i.store or i.mn != "mov":
         return False
     if i.func == "_pk_put":
         return "*4]" in i.ops[0]
     return i.func.startswith("_mgl_pkt_x87_") and i.base == "edi"
+
+
+class FifoStores:
+    """fifo_store for one traced call at a time (p5model.Model calls reset() and see()): an x87
+    body's store through EDI is the FIFO's unless EDI points at the stack. A vertex with no
+    accepted record to drain runs the drain into the SINK (emit_x87.S and emit_x87u.S:
+    lea esi,[esp+F_SINK]; mov edi,esi) until the next vertex loads EDI from F_DDST again; those
+    stores never reach the bus. Until 2026-12-23 they were counted as FIFO words (the F7
+    review): the bus clocks were right, the words they were divided by were not."""
+
+    def __init__(self):
+        self.stack = set()
+
+    def reset(self):
+        self.stack = set()
+
+    def see(self, i):
+        """after each instruction: the registers it writes now hold a stack address (LEA from
+        ESP, or a register copy of one) or not (anything else)"""
+        for r in i.writes:
+            if r == "esp":
+                continue
+            if i.mn == "lea" and i.base == "esp":
+                self.stack.add(r)
+            elif (i.mn == "mov" and len(i.ops) == 2 and "[" not in i.ops[1]
+                  and i.ops[1] in self.stack):
+                self.stack.add(r)
+            else:
+                self.stack.discard(r)
+
+    def __call__(self, i):
+        return fifo_store(i) and not (i.func != "_pk_put" and "edi" in self.stack)
 
 
 def lsq(xs, ys):
@@ -238,7 +299,7 @@ def p5(dis_text, trace, idx, drain=BUS_B2B):
     res = {}
     per_batch = {}                    # (pass, batch) -> (clocks with the bus, ran an x87 body, row)
     for bus in (False, True):
-        m = p5model.Model(ins, fifo_store if bus else None, drain)
+        m = p5model.Model(ins, FifoStores() if bus else None, drain)
         agg = {}
         for cid, eips in calls:
             r = index.get(cid)
@@ -246,7 +307,7 @@ def p5(dis_text, trace, idx, drain=BUS_B2B):
                 out["unindexed"] += 1
                 continue
             clk, st, byf = m.run(eips, SKIP_FUNCS)
-            key = (PASSES[r["pass_"]], r["pm"])
+            key = (PASSES_ALL[r["pass_"]], r["pm"])
             if bus:
                 per_batch[(key[0], r["batch"])] = (clk, any(f.startswith("_mgl_pkt_x87") for f in byf), r)
             a = agg.setdefault(key, {"calls": 0, "refused": 0, "verts": 0, "words": 0, "pkts": 0,
@@ -271,7 +332,7 @@ def p5(dis_text, trace, idx, drain=BUS_B2B):
                 a["funcs"][k2] += v
         res[bus] = agg
         out["unknown_eips" if not bus else "unknown_eips_bus"] = m.unknown
-    for key in sorted(res[False], key=lambda k: (PASSES.index(k[0]), -res[False][k]["verts"])):
+    for key in sorted(res[False], key=lambda k: (PASSES_ALL.index(k[0]), -res[False][k]["verts"])):
         a, b = res[False][key], res[True][key]
         pas, pm = key
         ca, cb = lsq(a["xs"], a["ys"])
@@ -287,7 +348,8 @@ def p5(dis_text, trace, idx, drain=BUS_B2B):
                "fit_per_call": ca, "fit_per_vertex": cb,
                "x87_calls": len(a["bx"]), "x87_vertices": sum(a["bx"]),
                "x87_body_fit_per_call": xa, "x87_body_fit_per_vertex": xb,
-               "hand_estimate_per_vertex": TABLE["x87_vtx"].get(len(words_of(pm))) if a["bx"] else None,
+               "hand_estimate_per_vertex": (TABLE["x87u_vtx" if body_of(pas, pm) == "x87u" else "x87_vtx"]
+                                            .get(len(words_of(pm))) if a["bx"] else None),
                "instructions_per_call": a["st"]["instructions"] / a["calls"],
                "pairs_per_call": a["st"]["pairs"] / a["calls"],
                "mispredict_clocks_per_call": a["st"]["mispredict"] / a["calls"],
@@ -355,11 +417,12 @@ def p5_text(r):
     for x in r["rows"]:
         out.append("  %s %s: %s" % (x["pass"], x["pmask"], ", ".join(
             "%s %.0f" % (f.lstrip("_"), v) for f, v in x["funcs"])))
-    out.append("calibration - the x87 bodies' own clocks (emit_x87.S only) against the hand estimates "
-               "(plan 3.3: %s a vertex, %.0f-%.0f a call):" % (
-                   " / ".join("%d words %.0f" % kv for kv in sorted(TABLE["x87_vtx"].items())), *TABLE["x87_call"]))
+    out.append("calibration - the x87 bodies' own clocks (emit_x87.S, and emit_x87u.S in pass UX) against "
+               "the hand estimates (plan 3.3: %s a vertex, %.0f-%.0f a call; F7: %s):" % (
+                   " / ".join("%d words %.0f" % kv for kv in sorted(TABLE["x87_vtx"].items())), *TABLE["x87_call"],
+                   " / ".join("%d words %.0f" % kv for kv in sorted(TABLE["x87u_vtx"].items()))))
     for x in r["rows"]:
-        if x.get("x87_body_fit_per_vertex") is not None and x["pass"] in ("UA", "PA"):
+        if x.get("x87_body_fit_per_vertex") is not None and x["pass"] in ("UA", "PA", "UX"):
             out.append("  %s %s %d words: %.1f a vertex (hand %s), %.0f a call, over %d calls / %d vertices" % (
                 x["pass"], x["pmask"], x["words"], x["x87_body_fit_per_vertex"],
                 "%.0f" % x["hand_estimate_per_vertex"] if x["hand_estimate_per_vertex"] else "-",
@@ -472,6 +535,21 @@ def cost(m, rt, lab, share=None):
         out["assumptions"][name] = {"clocks_per_frame": tot, "rows": rows, "missing": missing,
                                     "ms_per_frame": tot / (MHZ * 1000.0),
                                     "share_of_ref_frame": tot / (MHZ * 1e6 / FPS_REF)}
+    if any(k[0] == "UX" for k in rt):
+        # emit_x87u.S's bodies as they are (pass UX: MGLX_EMIT=asmu), not estimated from a twin
+        tot, rows, missing = 0.0, [], []
+        for r in m["layouts"]:
+            v = get("UX", r["pmask"])
+            if v is None:
+                missing.append(r["pmask"])
+                continue
+            c = r["per_frame"]["vertices"] * v
+            tot += c
+            rows.append({"pmask": r["pmask"], "words": r["words"], "vertices_per_frame": r["per_frame"]["vertices"],
+                         "clocks_per_vertex": v, "clocks_per_frame": c, "how": lab + ", pass UX"})
+        out["assumptions"]["asmu"] = {"clocks_per_frame": tot, "rows": rows, "missing": missing,
+                                      "ms_per_frame": tot / (MHZ * 1000.0),
+                                      "share_of_ref_frame": tot / (MHZ * 1e6 / FPS_REF)}
     a = out["assumptions"]
     out["gain_x87_over_as_built"] = a["as_built"]["clocks_per_frame"] - a["x87_all"]["clocks_per_frame"]
     out["gain_share_of_ref_frame"] = out["gain_x87_over_as_built"] / (MHZ * 1e6 / FPS_REF)
@@ -484,7 +562,9 @@ def cost(m, rt, lab, share=None):
 def cost_text(c):
     out = ["emitter clocks a frame on the P54C (%s rates; %.0f MHz; reference frame %.0f clocks = "
            "%.1f fps, MiniGL 1.48 over cff8df2d on .243)" % (c["label"], MHZ, c["ref_frame_clocks"], FPS_REF)]
-    for name in ("as_built", "c_all", "x87_all", "packed_as_built"):
+    for name in ("as_built", "c_all", "x87_all", "packed_as_built", "asmu"):
+        if name not in c["assumptions"]:
+            continue
         a = c["assumptions"][name]
         out.append("  %-16s %9.0f clocks  %5.2f ms  %5.1f%% of the reference frame%s" % (
             name, a["clocks_per_frame"], a["ms_per_frame"], 100 * a["share_of_ref_frame"],
@@ -499,6 +579,20 @@ def cost_text(c):
                    "%.1f%%" % (100 * c["eligible_share"]) if c["eligible_share"] is not None else "?"))
     out.append("decision rule (>= %.0f%% of the reference frame): %s" % (
         100 * GAIN_SHARE, "PAYS - write the unpacked x87 body" if c["pays"] else "does not pay"))
+    ux, ab = c["assumptions"].get("asmu"), c["assumptions"]["as_built"]
+    if ux is not None:
+        # like with like: both sums must leave out the same layouts (demo1's 0x0000b800 has no
+        # vertex to rate in any pass, so both leave it out and the comparison stands)
+        if sorted(ux["missing"]) == sorted(ab["missing"]):
+            g = ab["clocks_per_frame"] - ux["clocks_per_frame"]
+            out.append("emit_x87u.S's bodies (pass UX, MGLX_EMIT=asmu) save %.0f clocks a frame against as "
+                       "built (%.1f%% of the reference frame)%s" % (
+                           g, 100 * g / c["ref_frame_clocks"],
+                           ("; both leave out %s" % ", ".join(ux["missing"])) if ux["missing"] else ""))
+        else:
+            out.append("emit_x87u.S's bodies (pass UX): NOT compared with as built - they leave out "
+                       "different layouts (%s against %s)" % (", ".join(ux["missing"]) or "none",
+                                                               ", ".join(ab["missing"]) or "none"))
     return "\n".join(out)
 
 

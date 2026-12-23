@@ -1,0 +1,15 @@
+PA 0x0000a000: instructions 431.8, 0F (not Jcc) 2.75, other prefixes 0.00, near Jcc 26.25 a vertex written; 0F ops: seta 2.00, imul 0.50, setl 0.25
+PA 0x0002b800: instructions 523.0, 0F (not Jcc) 1.42, other prefixes 0.00, near Jcc 41.43 a vertex written; 0F ops: sete 0.82, imul 0.60
+PA 0x1000bc00: instructions 503.4, 0F (not Jcc) 2.09, other prefixes 0.00, near Jcc 33.36 a vertex written; 0F ops: seta 1.01, imul 0.72, sete 0.37
+PC 0x0000a000: instructions 430.8, 0F (not Jcc) 2.75, other prefixes 0.00, near Jcc 25.75 a vertex written; 0F ops: seta 2.00, imul 0.50, setl 0.25
+PC 0x0002b800: instructions 708.1, 0F (not Jcc) 4.09, other prefixes 0.00, near Jcc 34.96 a vertex written; 0F ops: seta 2.13, imul 0.81, sete 0.76, setne 0.38
+PC 0x1000bc00: instructions 606.4, 0F (not Jcc) 4.77, other prefixes 0.00, near Jcc 35.57 a vertex written; 0F ops: seta 3.41, imul 0.80, sete 0.37, setne 0.19
+UA 0x0000a000: instructions 431.8, 0F (not Jcc) 2.75, other prefixes 0.00, near Jcc 26.25 a vertex written; 0F ops: seta 2.00, imul 0.50, setl 0.25
+UA 0x0000bc00: instructions 611.3, 0F (not Jcc) 4.77, other prefixes 0.00, near Jcc 33.82 a vertex written; 0F ops: seta 3.41, imul 0.80, sete 0.37, setne 0.19
+UA 0x0002b800: instructions 523.0, 0F (not Jcc) 1.42, other prefixes 0.00, near Jcc 41.43 a vertex written; 0F ops: sete 0.82, imul 0.60
+UC 0x0000a000: instructions 430.8, 0F (not Jcc) 2.75, other prefixes 0.00, near Jcc 25.75 a vertex written; 0F ops: seta 2.00, imul 0.50, setl 0.25
+UC 0x0000bc00: instructions 609.7, 0F (not Jcc) 4.77, other prefixes 0.00, near Jcc 33.15 a vertex written; 0F ops: seta 3.41, imul 0.80, sete 0.37, setne 0.19
+UC 0x0002b800: instructions 708.1, 0F (not Jcc) 4.09, other prefixes 0.00, near Jcc 34.96 a vertex written; 0F ops: seta 2.13, imul 0.81, sete 0.76, setne 0.38
+UX 0x0000a000: instructions 431.2, 0F (not Jcc) 2.75, other prefixes 0.00, near Jcc 26.00 a vertex written; 0F ops: seta 2.00, imul 0.50, setl 0.25
+UX 0x0000bc00: instructions 388.5, 0F (not Jcc) 0.75, other prefixes 0.00, near Jcc 25.87 a vertex written; 0F ops: imul 0.38, sete 0.37
+UX 0x0002b800: instructions 476.2, 0F (not Jcc) 1.42, other prefixes 0.00, near Jcc 37.32 a vertex written; 0F ops: sete 0.82, imul 0.60

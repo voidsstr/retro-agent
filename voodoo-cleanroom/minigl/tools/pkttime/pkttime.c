@@ -306,9 +306,20 @@ static int pt_load(const char *path)
 
 /* ---- passes, layouts and their totals --------------------------------------------------------- */
 
-#define PASSES 4
-static const char *const pass_name[PASSES] = { "UA", "UC", "PA", "PC" };
-static const char *const pass_emit[PASSES] = { 0, "c", 0, "c" };
+/* U/P: the colour unpacked (as recorded) or its packed twin; A: the default emitter (the x87
+ * bodies where emit_pkt.c takes them), C: MGLX_EMIT=c (the C body for every layout). UX (plan F7,
+ * 2026-12-23): unpacked under MGLX_EMIT=asmu - emit_x87u.S's bodies for the unpacked layouts too.
+ * UX runs only in the modes that end in u (checku, timeu, traceu) of a pkttime built with
+ * emit_x87u.S (build.sh: PT_X87U); the plain modes run and report the four passes they always
+ * did. */
+#ifndef PT_X87U
+#define PT_X87U 0
+#endif
+#define PASSES 5
+static const char *const pass_name[PASSES] = { "UA", "UC", "PA", "PC", "UX" };
+static const char *const pass_emit[PASSES] = { 0, "c", 0, "c", "asmu" };
+static const char pass_packed[PASSES] = { 0, 0, 1, 1, 0 };
+static int pt_npass = 4;
 
 /* the words a vertex sends for paramMask pm (spec 11.3.6: X Y, the colour, Z Wb W0 S0 T0 W1
  * S1 T1) */
@@ -334,7 +345,7 @@ static void pt_layout(int pass, const PktRecBatch *b, FxU32 *pm, FxU32 *hdr, FxI
     *pm = b->pmask;
     *hdr = b->hdr;
     *vb = b->vbytes;
-    if (pass >= 2 && (b->pmask & MGL_PKT3_P_RGB)) {
+    if (pass_packed[pass] && (b->pmask & MGL_PKT3_P_RGB)) {
         *pm |= MGL_PKT3_PACKEDCOLOR;
         *hdr |= MGL_PKT3_PACKEDCOLOR;
         *vb = 4 * pt_words(*pm);
@@ -547,15 +558,19 @@ static void pt_checks(void)
     for (i = 0; i < pt_nbatch; i++) {
         const PtSeen *v = &pt_seen[i];
         int p, bad = 0;
-        for (p = 1; p < PASSES; p++)
+        int ux;
+        for (p = 1; p < pt_npass; p++)
             if (v->ret[p] != v->ret[0] || v->pkts[p] != v->pkts[0] || v->verts[p] != v->verts[0])
                 bad = 1;
         if (bad)
             fails_pass++;
+        /* UX against UC: emit_x87u.S's words against the C body's, word for word (the hash
+           and the count of every batch's FIFO words) */
+        ux = pt_npass > 4 && (v->sum[4] != v->sum[1] || v->words[4] != v->words[1]);
         if (v->sum[0] != v->sum[1] || v->words[0] != v->words[1] || v->sum[2] != v->sum[3] ||
-            v->words[2] != v->words[3])
+            v->words[2] != v->words[3] || ux)
             fails_words++;
-        if ((bad || v->sum[0] != v->sum[1] || v->sum[2] != v->sum[3]) && first_fail_batch < 0)
+        if ((bad || v->sum[0] != v->sum[1] || v->sum[2] != v->sum[3] || ux) && first_fail_batch < 0)
             first_fail_batch = (int)i;
     }
 }
@@ -647,7 +662,7 @@ static void pt_report_tot(void)
 {
     int p, i;
     char a[24], b[24], c[24], d[24];
-    for (p = 0; p < PASSES; p++) {
+    for (p = 0; p < pt_npass; p++) {
         PtTot *A = &pt_all[p];
         for (i = 0; i < pt_ntot[p]; i++) {
             PtTot *T = &pt_tot[p][i];
@@ -662,7 +677,8 @@ static void pt_report_tot(void)
         }
         rp("pass %s emit=%s colour=%s calls=%u refused=%u vertices=%u packets=%u fifo_words=%u "
            "culled=%u clocks_min=%s clocks_first=%s clocks_per_vertex=%s", pass_name[p],
-           pass_emit[p] ? "c" : "default", p < 2 ? "unpacked" : "packed", (unsigned)A->calls,
+           pass_emit[p] ? pass_emit[p] : "default", pass_packed[p] ? "packed" : "unpacked",
+           (unsigned)A->calls,
            (unsigned)A->refused, (unsigned)A->verts, (unsigned)A->pkts,
            (unsigned)A->fifo_words, (unsigned)A->culled, pt_u64(a, A->clk_min),
            pt_u64(b, A->clk_first), pt_ratio(c, A->clk_min, A->verts));
@@ -701,7 +717,7 @@ static int tr_child(const char *idxpath, FxU32 every)
     DWORD w;
     if (h == INVALID_HANDLE_VALUE)
         return 3;
-    for (p = 0; p < PASSES; p++) {
+    for (p = 0; p < pt_npass; p++) {
         pt_attach(p);
         for (i = 0; i < pt_nbatch; i++) {
             FxU32 rec[8];
@@ -753,7 +769,7 @@ typedef struct TrThread {
     HANDLE h;
 } TrThread;
 
-static int tr_parent(const char *recpath, const char *trpath, FxU32 every, const char *self)
+static int tr_parent(const char *recpath, const char *trpath, FxU32 every, const char *self, int ux)
 {
     static char cmd[1024];
     static char idx[300];
@@ -771,7 +787,8 @@ static int tr_parent(const char *recpath, const char *trpath, FxU32 every, const
         rp("trace FAILED cannot create %s (error %u)", trpath, (unsigned)GetLastError());
         return 1;
     }
-    wsprintfA(cmd, "\"%s\" child \"%s\" \"%s\" %u", self, recpath, idx, (unsigned)every);
+    wsprintfA(cmd, "\"%s\" %s \"%s\" \"%s\" %u", self, ux ? "childu" : "child", recpath, idx,
+              (unsigned)every);
     memset(&si, 0, sizeof si);
     si.cb = sizeof si;
     if (!CreateProcessA(0, cmd, 0, 0, FALSE, DEBUG_ONLY_THIS_PROCESS, 0, 0, &si, &pi)) {
@@ -930,11 +947,28 @@ static int pt_main(void)
     rp_out = GetStdHandle(STD_OUTPUT_HANDLE);
     if (argc < 3) {
         rp("usage: pkttime time <recording> [report] [reps] [nonce] | check <recording> [report] "
-           "[reps] [nonce] | trace <recording> <trace> [every]");
+           "[reps] [nonce] | trace <recording> <trace> [every]; timeu, checku, traceu: the same "
+           "with pass UX (emit_x87u.S)");
         return 2;
     }
     mode = argv[1];
     rec = argv[2];
+    {
+        /* timeu, checku, traceu (and the trace's childu): pass UX too */
+        static char m[16];
+        FxU32 k = pt_strlen(mode);
+        if (k < sizeof m && (!mgl_stricmp(mode, "timeu") || !mgl_stricmp(mode, "checku") ||
+                             !mgl_stricmp(mode, "traceu") || !mgl_stricmp(mode, "childu"))) {
+            if (!PT_X87U) {
+                rp("pkttime FAILED mode %s: this pkttime.exe was built without emit_x87u.S", mode);
+                return 2;
+            }
+            memcpy(m, mode, k - 1);
+            m[k - 1] = 0;
+            mode = m;
+            pt_npass = 5;
+        }
+    }
     if (argc >= 6 && mgl_stricmp(mode, "trace") && mgl_stricmp(mode, "child")) {
         FxU32 k;
         const char *v = argv[5];
@@ -971,7 +1005,7 @@ static int pt_main(void)
             every = 1;
         GetModuleFileNameA(0, self, sizeof self);
         rp_out = GetStdHandle(STD_OUTPUT_HANDLE);
-        return tr_parent(rec, argv[3], every, self);
+        return tr_parent(rec, argv[3], every, self, pt_npass > 4);
     }
     if (!mgl_stricmp(mode, "check"))
         reps = 1;
@@ -991,8 +1025,8 @@ static int pt_main(void)
         }
     }
     pt_calibrate();
-    pt_report_head(mode, rec, reps);
-    for (i = 0; i < PASSES; i++) {
+    pt_report_head(argv[1], rec, reps);         /* as typed: timeu and checku say so */
+    for (i = 0; i < pt_npass; i++) {
         pt_pass(i, reps);
         mgl_pkt_detach(&pt_ctx);
     }

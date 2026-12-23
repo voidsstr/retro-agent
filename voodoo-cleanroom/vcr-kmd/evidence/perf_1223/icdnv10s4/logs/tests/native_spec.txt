@@ -1,0 +1,24 @@
+# cd <worktree>; gcc -std=c11 -O0 -g -Wall -I tests/native -I tests/native/stubs tests/native/test_icd_nv10_spec.c -lm -o <scratch>/test_icd_nv10_spec && <scratch>/test_icd_nv10_spec   (2026-12-23)
+# compile (stderr; warnings counted):
+# gcc exit 0, 0 warning(s)
+# run:
+== ICD 0.1.107-nv10 S4: P4 in the flat mode - the lobes, their coordinates, the pass (fxnvspec.h) ==
+    header: pinned copy: tests/native/fxnvspec_pin.h (== the fork's S4 fxnvspec.h)
+  [ ok ] header_under_test
+  [ ok ] the_lobes_and_their_sizes
+  [ ok ] the_tables
+    lobe 31.4 at 64: max 3.0197 LSB (design 2.98), F > 0.1 0.6740 (design 0.67)
+    lobe 45.0 at 64: max 2.1875 LSB (design 2.17), F > 0.1 0.5325 (design 0.52)
+    lobe 60.0 at 128: max 0.8389 LSB (design 0.96), F > 0.1 0.5181 (design 0.52)
+    lobe 75.0 at 128: max 0.6761 LSB (design 0.68), F > 0.1 0.6761 (design 0.68)
+    75 at 64: max 2.0000, F > 0.1 2.0000
+    75 at 32: max 7.0000
+    first draft (31.4, R 0.64): max 2.8136, F > 0.1 0.5540
+  [ ok ] t_bilinear_error
+  [ ok ] t_coordinates
+  [ ok ] t_state_units_program
+    53064 evaluations (1416 lit): source alpha max 2.000 LSB (bound 3.02 + 2), destination max 4.000; S1's rule 255.0; the other texel centre 8.929
+  [ ok ] t_end_to_end_against_nvref
+  [ ok ] t_perspective_interpolation
+-- ICD 0.1.107-nv10 S4: P4 in the flat mode - the lobes, their coordinates, the pass (fxnvspec.h): 8/8 tests passed --
+# exit 0

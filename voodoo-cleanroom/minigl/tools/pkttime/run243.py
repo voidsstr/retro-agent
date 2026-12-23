@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""run243.py - pkttime on .243 (TASK B hardware plan (c), 2026-12-23): NOT RUN YET.
+"""run243.py - pkttime on .243 (TASK B hardware plan (c); ran there 2026-12-23: voodoo2/results/mglx1223).
 Part of mglx (voodoo-cleanroom/minigl), MIT licence: see ../../README.md.
 
-    python3 run243.py <pkttime outdir> [--go] [--host 192.168.1.243] [--reps 5] [--wait 150]
+    python3 run243.py <pkttime outdir> [--go] [--host 192.168.1.243] [--reps 5] [--wait 150] [--ux]
 
 pkttime.exe is a plain Win32 CPU program: it reads demo1.pktrec (mglx's step C batches recorded
 under Wine by tools/pkttime/wine.sh), runs mglx's own emitter bodies over them into a buffer in
@@ -15,7 +15,8 @@ the x87 bodies' clocks on the real CPU - and 'pktcost.py cost' turns it into the
 Without --go it prints the steps and contacts nothing. With --go, the .243 rules (each has cost a
 trip to the box):
   - a deployhold (scripts/fleet/deployhold.py) for the whole span, REFRESHED before every wait
-    and released in a finally; a --wait the hold cannot cover is refused before any contact;
+    and released in a finally (kept when the run never finishes, below); a --wait the hold
+    cannot cover is refused before any contact;
   - one agent connection at a time, closed gracefully (Win98 Winsock dies on an RST), 15 s
     timeouts (>= 8 s: the P166 answers slowly);
   - before anything: WINLIST has no #32770 dialog and no window of the lane's tools or a game,
@@ -25,8 +26,12 @@ trip to the box):
     .243 it has read "C:\\RETRO_~1\\TIMER9X.EXE 2000 ..." since the 2026-12-21 timer study
     (found 2026-12-23 in the hardware phase; it is NOT a finished DOS box, and closing it
     would stop the agent);
-  - RETRO_CHAT.EXE, the box's own chat client, is stopped for the run (it polls the agent) and
-    started again afterwards, whatever happened;
+  - RETRO_CHAT.EXE, the box's own chat client: without --ux it is stopped for the run (it polls
+    the agent) and started again afterwards, whatever happened (plan c, as it ran). With --ux it
+    is LEFT RUNNING, and the log says so: it is a console program, and on Win98 a PROCKILL of
+    one orphans its DOS VM (WINOA386.MOD), after which Windows will not shut down or restart
+    until someone is at the box (agent 1.85.4, agent/src/handlers.c; F7 review, 2026-12-23).
+    Its polls wait parked in the agent; pkttime keeps the fastest of its repeats;
   - the three outputs and any earlier DEMO1.PKR are DELETEd first, and DIRLIST must show them
     gone before the LAUNCH: a report left from an earlier run cannot be read for this one;
   - UPLOAD the exe, a COMMAND.COM batch, and the 8 MB recording in 1 MB pieces (D0, D1, ...:
@@ -39,9 +44,19 @@ trip to the box):
   - DONE.TXT must carry the nonce, and TIME.TXT and CHECK.TXT a "run" line with the nonce, the
     recording's size and its MD5 as sent - otherwise the run is not this one, or not this
     recording, and it does not pass;
-  - after: WINLIST again (no #32770), every file DELETEd.
+  - after: WINLIST again (no #32770), every file DELETEd;
+  - no DONE.TXT after the last wait: one WINLIST and one PROCLIST go to the log (nothing closed
+    or killed), the chat client is NOT started again, and the hold is KEPT for 720 minutes
+    (deployhold's longest) instead of released - pkttime may still be running, and no other
+    job may touch the box until a person has looked (then: deployhold.py release <host>).
 Then: python3 ../pktcost.py pkttime <out>/243_time.txt --json <out>/tsc243.json and
       python3 ../pktcost.py cost <mix.json> <out>/tsc243.json --twins <p5.json>
+
+--ux (plan F7, voodoo2/results/f7_1223/plan_243.md): RUN.BAT runs pkttime's checku and timeu
+instead of check and time - the four passes and pass UX, emit_x87u.S's bodies (MGLX_EMIT=asmu),
+whose words checku compares with the C body's on the P54C itself. The pkttime.exe must be built
+with emit_x87u.S (tools/pkttime/build.sh does when the tree has it): a run passes only when both
+reports name their u mode and carry a "pass UX" line. Without --ux nothing changes.
 """
 import argparse
 import asyncio
@@ -68,6 +83,7 @@ CHAT_LAUNCH = "LAUNCH C:\\RETRO_AGENT\\retro_chat.exe"
 WINDOW_WORDS = ("TIMER9X", "PKTTIME", "QUAKE", "GLIDE", "HEXEN")
 TIMEOUT = 15.0
 HOLD_MIN = 30                       # deployhold minutes, refreshed before every wait
+KEEP_MIN = 720                      # the hold left on a box whose run never finished (the longest)
 MORE_WAITS = 4                      # after --wait, up to this many 60 s waits for DONE.TXT
 SECRET = os.environ.get("RETRO_AGENT_SECRET", "retro-agent-secret")   # the fleet convention (v2run.py)
 
@@ -81,13 +97,14 @@ def chunk_names(n):
     return ["D%d" % k for k in range((n + CHUNK - 1) // CHUNK or 1)]
 
 
-def run_bat(reps, nchunks):
+def run_bat(reps, nchunks, ux=False):
     """COMMAND.COM dialect, CRLF; %1 is the nonce; CLS last so Win98 closes the DOS box
-    (CLAUDE.md, 'A DOS game's window stays open')"""
+    (CLAUDE.md, 'A DOS game's window stays open'); ux: pkttime's checku and timeu (pass UX)"""
+    u = "u" if ux else ""
     lines = ["@echo off", "C:", "cd \\PKTTIME",
              "copy /b %s %s" % ("+".join(chunk_names(nchunks * CHUNK)), REC[1]),
-             "PKTTIME.EXE check %s CHECK.TXT 1 %%1" % REC[1],
-             "PKTTIME.EXE time %s TIME.TXT %d %%1" % (REC[1], reps),
+             "PKTTIME.EXE check%s %s CHECK.TXT 1 %%1" % (u, REC[1]),
+             "PKTTIME.EXE time%s %s TIME.TXT %d %%1" % (u, REC[1], reps),
              "echo done %1>DONE.TXT", "cls"]
     return ("\r\n".join(lines) + "\r\n").encode("ascii")
 
@@ -96,21 +113,29 @@ def launch_line(nonce="0123abcd"):
     return "LAUNCH %s\\RUN.BAT %s" % (BOX_DIR, nonce)
 
 
-def steps(host, reps, wait):
+def steps(host, reps, wait, ux=False):
     return ["refuse a --wait over %d s (a %d-minute hold, %d later waits of 60 s)" % (max_wait(), HOLD_MIN, MORE_WAITS),
-            "deployhold.py hold %s %d pkttime run243 (refreshed before every wait, released in a finally)" % (host, HOLD_MIN),
+            "deployhold.py hold %s %d pkttime run243 (refreshed before every wait, released in a finally - "
+            "kept if the run never finishes)" % (host, HOLD_MIN),
             "connect %s:9898, timeout %.0f s; PING" % (host, TIMEOUT),
             "WINLIST: stop on a #32770 dialog or a lane tool/game window (report, close nothing; "
             "the agent's own console is exempt by pid, whatever its title)",
-            "PROCLIST: stop on any of %s (report, kill nothing); stop %s if it runs" % (", ".join(REFUSE_PROCS), CHAT),
+            "PROCLIST: stop on any of %s (report, kill nothing); %s" % (
+                ", ".join(REFUSE_PROCS),
+                "leave %s running if it runs (a PROCKILL of a console program orphans its DOS VM on "
+                "Win98)" % CHAT if ux else "stop %s if it runs" % CHAT),
             "MKDIR %s; DELETE %s and %s; UPLOAD %s, RUN.BAT and the recording in 1 MB pieces D0..Dn; "
             "DIRLIST: every piece at its size, no output left" % (BOX_DIR, ", ".join(OUTPUTS), REC[1], EXE[1]),
-            "%s (%d characters, a fresh nonce; copy /b the pieces, check, then time with %d repeats)" % (
-                launch_line(), len(launch_line()), reps),
+            "%s (%d characters, a fresh nonce; copy /b the pieces, %s, then %s with %d repeats)" % (
+                launch_line(), len(launch_line()), "checku" if ux else "check", "timeu" if ux else "time",
+                reps),
             "close; refresh the hold; leave the box alone %d s (the timed run)" % wait,
-            "connect; DOWNLOAD DONE.TXT (up to %d more waits of 60 s, one DOWNLOAD each), TIME.TXT, CHECK.TXT" % MORE_WAITS,
-            "DONE.TXT carries the nonce; TIME.TXT and CHECK.TXT: the nonce and the recording's size and MD5",
-            "WINLIST: no #32770; DELETE every file; close; %s if it was stopped" % CHAT_LAUNCH,
+            "connect; DOWNLOAD DONE.TXT (up to %d more waits of 60 s, one DOWNLOAD each), TIME.TXT, CHECK.TXT; "
+            "no DONE.TXT after the last: log WINLIST and PROCLIST, keep the hold %d minutes, start nothing, "
+            "stop" % (MORE_WAITS, KEEP_MIN),
+            "DONE.TXT carries the nonce; TIME.TXT and CHECK.TXT: the nonce and the recording's size and MD5" +
+            ("; both name their u mode and carry a 'pass UX' line (emit_x87u.S's bodies)" if ux else ""),
+            "WINLIST: no #32770; DELETE every file; close" + ("" if ux else "; %s if it was stopped" % CHAT_LAUNCH),
             "pktcost.py pkttime 243_time.txt; pktcost.py cost <mix> <tsc243.json> --twins <p5.json>"]
 
 
@@ -163,6 +188,26 @@ def windows_problem(text, mine=()):
     return "; ".join(bad) or None
 
 
+def window_list(text):
+    """every window in a WINLIST answer, as class 'title' (pid), for the log"""
+    try:
+        wins = json.loads(text)
+    except ValueError:
+        return "WINLIST did not parse: %r" % (text or "")[:200]
+    wins = wins.get("windows", []) if isinstance(wins, dict) else wins
+    return "; ".join("%s %r (pid %s)" % (w.get("class", ""), w.get("title", ""), w.get("pid"))
+                     for w in wins or [])
+
+
+def proc_list(text):
+    """every process in a PROCLIST answer, as name (pid), for the log"""
+    try:
+        return ", ".join("%s (%s)" % (str(p.get("name", "")).split("\\")[-1], p.get("pid"))
+                         for p in json.loads(text))
+    except (ValueError, AttributeError, TypeError):
+        return "PROCLIST did not parse: %r" % (text or "")[:200]
+
+
 def procs_problem(text):
     """the processes that stop a run, by exact image name (PROCLIST: [{"name", "pid", ...}])"""
     try:
@@ -179,6 +224,17 @@ def run_line(text):
         if ln.startswith("run "):
             return dict(t.split("=", 1) for t in ln.split()[1:] if "=" in t)
     return None
+
+
+def ux_problems(name, text, mode):
+    """--ux: why a report is not pkttime's u mode with pass UX in it; [] when it is"""
+    lines = (text or "").replace("\r", "").split("\n")
+    bad = []
+    if not lines or not lines[0].startswith("pkttime ") or (" mode=%s " % mode) not in lines[0] + " ":
+        bad.append("%s is not a pkttime %s report (%r)" % (name, mode, lines[0][:60] if lines else ""))
+    if not any(ln.startswith("pass UX ") for ln in lines):
+        bad.append("%s has no pass UX line (a pkttime.exe without emit_x87u.S?)" % name)
+    return bad
 
 
 def report_problems(name, text, nonce, rec):
@@ -208,7 +264,7 @@ def listing(text):
         raise Refused("DIRLIST %s did not parse" % BOX_DIR)
 
 
-async def run(outdir, host, reps, wait, connect, hold, sleep, log=print, nonce=None):
+async def run(outdir, host, reps, wait, connect, hold, sleep, log=print, nonce=None, ux=False):
     nonce = nonce or secrets.token_hex(4)
     with open(os.path.join(outdir, EXE[0]), "rb") as f:
         exe = f.read()
@@ -220,7 +276,7 @@ async def run(outdir, host, reps, wait, connect, hold, sleep, log=print, nonce=N
     blobs = {EXE[1]: exe}
     for k, n in enumerate(names):
         blobs[n] = rec[k * CHUNK:(k + 1) * CHUNK]
-    blobs["RUN.BAT"] = run_bat(reps, len(names))
+    blobs["RUN.BAT"] = run_bat(reps, len(names), ux)
     if any(len(ln) >= 127 for ln in blobs["RUN.BAT"].decode("ascii").split("\r\n")):
         raise Refused("a RUN.BAT line is 127 characters or more")
     if len(launch_line(nonce)) >= 127:
@@ -229,6 +285,7 @@ async def run(outdir, host, reps, wait, connect, hold, sleep, log=print, nonce=N
         raise Refused("--wait %d s is more than one %d-minute hold covers (%d s at most)" % (wait, HOLD_MIN, max_wait()))
     chat = {"stopped": False, "started": False}
     mine = set()
+    gave_up = []
     hold("hold", host)
     try:
         async def before(c):
@@ -244,6 +301,10 @@ async def run(outdir, host, reps, wait, connect, hold, sleep, log=print, nonce=N
                 raise Refused("running on %s: %s - nothing killed" % (host, p))
             for pr in json.loads(plist):
                 if str(pr.get("name", "")).split("\\")[-1].lower() == CHAT:
+                    if ux:
+                        log("%s runs (pid %s): left running - a PROCKILL of a console program on Win98 "
+                            "orphans its DOS VM, and Windows then will not shut down" % (CHAT, pr.get("pid")))
+                        continue
                     await c.command_text("PROCKILL %d" % int(pr["pid"]))
                     chat["stopped"] = True
             if chat["stopped"]:
@@ -295,7 +356,19 @@ async def run(outdir, host, reps, wait, connect, hold, sleep, log=print, nonce=N
             if await session(connect, host, fetch):
                 break
             if attempt == MORE_WAITS:
-                raise Refused("no DONE.TXT after %d s: the files are left on the box" % (wait + MORE_WAITS * 60))
+                gave_up.append(True)
+
+                async def look(c):
+                    wtext = await c.command_text("WINLIST")
+                    ptext = await c.command_text("PROCLIST")
+                    log("no DONE.TXT - WINLIST: %s" % (window_list(wtext) or "no windows"))
+                    log("no DONE.TXT - PROCLIST: %s" % (proc_list(ptext) or "?"))
+                try:
+                    await session(connect, host, look)
+                except Exception as e:     # noqa: BLE001 - the run has failed already; said, not hidden
+                    log("no DONE.TXT, and WINLIST/PROCLIST failed too: %s" % e)
+                raise Refused("no DONE.TXT after %d s: the files are left on the box, and so is the hold "
+                              "(%d minutes)" % (wait + MORE_WAITS * 60, KEEP_MIN))
             log("not done yet; waiting 60 s more")
             hold("hold", host)
             await sleep(60)
@@ -308,6 +381,8 @@ async def run(outdir, host, reps, wait, connect, hold, sleep, log=print, nonce=N
         texts = {n: got[n].decode("ascii", "replace") for n in ("TIME.TXT", "CHECK.TXT")}
         for n, t in texts.items():
             bad += report_problems(n, t, nonce, rec)
+            if ux:
+                bad += ux_problems(n, t, "timeu" if n == "TIME.TXT" else "checku")
         t = texts["TIME.TXT"]
         if " family=5 " not in t:
             bad.append("TIME.TXT is not from a family 5 CPU (a P54C)")
@@ -317,7 +392,10 @@ async def run(outdir, host, reps, wait, connect, hold, sleep, log=print, nonce=N
                                  t.splitlines()[1] if len(t.splitlines()) > 1 else "?"))
         return not bad
     finally:
-        if chat["stopped"]:
+        if chat["stopped"] and gave_up:
+            log("!!! %s was stopped and is NOT started again: the run never finished, so the box is "
+                "left as it is - start it once someone has looked" % CHAT)
+        elif chat["stopped"]:
             async def restart(c):
                 await c.command_text(CHAT_LAUNCH)
             try:
@@ -325,7 +403,12 @@ async def run(outdir, host, reps, wait, connect, hold, sleep, log=print, nonce=N
                 log("%s started again" % CHAT)
             except Exception as e:     # noqa: BLE001 - said loudly; a person restarts it
                 log("!!! %s was stopped and could NOT be started again (%s): start it on the box" % (CHAT, e))
-        hold("release", host)
+        if gave_up:
+            hold("keep", host)
+            log("!!! the hold on %s is KEPT for %d minutes, not released: pkttime may still be running. "
+                "Look at the box, then: deployhold.py release %s" % (host, KEEP_MIN, host))
+        else:
+            hold("release", host)
 
 
 def main(argv=None):
@@ -335,6 +418,8 @@ def main(argv=None):
     ap.add_argument("--host", default="192.168.1.243")
     ap.add_argument("--reps", type=int, default=5)
     ap.add_argument("--wait", type=int, default=150)
+    ap.add_argument("--ux", action="store_true",
+                    help="checku and timeu: pass UX too (emit_x87u.S, plan F7); the exe must have it")
     a = ap.parse_args(argv)
     for local, _ in (EXE, REC):
         if not os.path.exists(os.path.join(a.outdir, local)):
@@ -346,7 +431,7 @@ def main(argv=None):
         return 1
     if not a.go:
         print("pkttime on %s - the plan (nothing contacted; --go to run it):" % a.host)
-        for k, s in enumerate(steps(a.host, a.reps, a.wait), 1):
+        for k, s in enumerate(steps(a.host, a.reps, a.wait, a.ux), 1):
             print("  %2d. %s" % (k, s))
         return 0
     sys.path.insert(0, ROOT)
@@ -358,13 +443,24 @@ def main(argv=None):
         return c
 
     def hold(what, host):
-        cmd = [sys.executable, DEPLOYHOLD, what, host] + ([str(HOLD_MIN), "pkttime run243"] if what == "hold" else [])
+        """hold: take or refresh the run's hold; release: drop it; keep: a run that never finished -
+        the hold goes to KEEP_MIN minutes and stays (a failure is said, never raised: this runs in
+        the finally, after the run has already failed)"""
+        if what == "keep":
+            cmd = [sys.executable, DEPLOYHOLD, "hold", host, str(KEEP_MIN),
+                   "pkttime run243 never finished - look at the box, then release"]
+        else:
+            cmd = [sys.executable, DEPLOYHOLD, what, host] + ([str(HOLD_MIN), "pkttime run243"]
+                                                              if what == "hold" else [])
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
-        if r.returncode != 0 and what == "hold":
+        if r.returncode != 0 and what == "keep":
+            print("!!! the hold on %s could NOT be kept: %s" % (host, (r.stderr or r.stdout).strip()),
+                  file=sys.stderr)
+        elif r.returncode != 0 and what == "hold":
             raise Refused("deployhold refused: %s" % (r.stderr or r.stdout).strip())
 
     try:
-        ok = asyncio.run(run(a.outdir, a.host, a.reps, a.wait, connect, hold, asyncio.sleep))
+        ok = asyncio.run(run(a.outdir, a.host, a.reps, a.wait, connect, hold, asyncio.sleep, ux=a.ux))
     except Refused as e:
         print("REFUSED: %s" % e, file=sys.stderr)
         return 1

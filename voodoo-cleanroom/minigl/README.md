@@ -382,11 +382,38 @@ keeps it, and `src/mgl_pkt.h` declares what the x87 loops share with it.
   `mgl_fold` moves `c->xf_serial` or a texture scale, the TMU map or the layout changes;
   under `MGLX_VALIDATE=1` checked at every batch and logged `!!!` when it was stale), so a
   call's setup and exit are 97-116 instructions, 225-267 before (WP8 review).
+- **`emit_x87u.S` (plan F7, only under `MGLX_EMIT=asmu`)** adds three bodies under the same
+  contract and for the same forms:
+  - the unpacked 10-word layout (X Y R G B A Z Wb S0 T0): Quake II's models and particles;
+  - the 9-word layout whose colour word is the alpha float (X Y A Z Wb S0 T0 S1 T1): its
+    lightmapped world;
+  - the 7-word layout of that kind. In demo1 only the sky uses it, and the sky is quads, which
+    stay in C.
+
+  Their words are the C emitter's on demo1's 19,160 recorded calls and on 3,445 edge cases
+  (`tests/python/test_mglx_f7_bodies.py`). They are not the default until they are timed on
+  .243 (`voodoo2/results/f7_1223/plan_243.md`, and `WHY.md` there).
+
+  **2026-12-23, after F7's review.** Two reviews of the bodies returned 12 findings, and all 12
+  were right. Each vertex now drains its record two words at a time, in clocks where the x87
+  work waits. Two FXCHs that could not pair are gone, and the TRIS loop ends on a pointer
+  compare. 6 and 25 lines of NOP fill move the bodies so that, by the model, their loops no
+  longer share code-cache sets with the per-call code that runs beside them. That holds only
+  while the link order holds. 120 edge cases were added for TMU 1's R8 limit. By the P5 model
+  and plan c's measured factors, the 10-word body would take 405-418 clocks a vertex on .243
+  against the C body's 808, and the bodies would save about 21-22 % of the reference frame,
+  about 20-21 % in game once the FIFO bus is counted. That is a prediction: nothing here has
+  run on a P5. `voodoo2/results/f7_1223/README.md` has the findings and the evidence.
 - **Under unpacked colour** (the fork since `3184842`/`e2706dd`, which `.243` runs), 77 % of
   demo1's packet vertices are the 10-word layout X Y R G B A Z Wb S0 T0, and it goes to the C
   body. The 9-word layout (21.8 %) keeps the x87 body. By the P5 model, an x87 body for the
-  10-word layout would save 0.41M clocks a frame, 7.5 % of `.243`'s frame. It is not written
-  until `.243` times the bodies (plan F7): `tools/README.md`, `voodoo2/results/pkttime1223/`.
+  10-word layout would save 0.41M clocks a frame, 7.5 % of `.243`'s frame. Plan c's run on
+  `.243` said it pays, and F7 wrote it (`emit_x87u.S`, above), opt-in under `MGLX_EMIT=asmu`
+  until `.243` times it: `tools/README.md`, `voodoo2/results/pkttime1223/`,
+  `voodoo2/results/f7_1223/`. The 0.41M was the model alone. F7's estimate scales the model by
+  plan c's measured factors and sets it against the C body's measured 807.7 clocks a vertex:
+  1.13-1.17M clocks a frame for the 10-word body (`voodoo2/results/f7_1223/README.md`,
+  section 5). It is still a prediction.
 
 ## The log
 
@@ -416,7 +443,7 @@ is written or at `wglCreateContext`, and listed in the log's `switches:` line.
 | `MGLX_TRANSPORT` | 1 | 0: step B even when the fork offers the transport. 2: the probe - look the transport up, check it as step C does, log one `pkt: step B - MGLX_TRANSPORT=2 (probe): ...` line, and stay at step B (no packet) |
 | `MGLX_VALIDATE` | 0 | 1: each step C packet is built in a private buffer, every header field and word range checked, and copied to the FIFO only if it passes; a failure writes nothing, logs `!!! pkt: step C validator: ...`, raises UNSUPPORTED and turns step C off until the next `wglCreateContext`. Also makes the x87 loops' prepared state (`mgl_pkt_prep`) again at every batch and compares it with the kept one: a difference logs `!!! pkt: MGLX_VALIDATE: the asm's prepared state was stale ...` once and uses the new one |
 | `MGLX_HDRFIRST` | 0 | 1: each step C packet is staged whole and stored header FIRST, then its words in address order - for the 86Box VM, which has no CMDFIFO hole counting (plan section 6.4, step 4). It proves the packets' contents, not silicon's header-last order (Q25), and stores every word back to back, so never a timing: `gate.py` refuses one. Logged only when set (`hdrfirst=1` in the `switches:` line and on the `pkt: step C` line) |
-| `MGLX_EMIT` | the x87 loops when built | `c`: the C emitter only; `asm`: the x87 loops for the 7- and 9-word layouts. Read by `emit_pkt.c` at each `wglCreateContext`: not in the `switches:` line; the `pkt: step C` line names the emitter |
+| `MGLX_EMIT` | the x87 loops when built | `c`: the C emitter only; `asm`: the x87 loops for the 7- and 9-word layouts; `asmu` (plan F7, opt-in): those, plus `emit_x87u.S`'s bodies for the unpacked 10-word layout and the 7- and 9-word layouts whose colour word is the alpha float. Read by `emit_pkt.c` at each `wglCreateContext`: not in the `switches:` line; the `pkt: step C` line names the emitter |
 | `MGLX_IDENT` | 0 | 1: `GL_VERSION` gets ` [mglx 0.1.N]` |
 | `MGLX_PERSONALITY` | by exe name | 332, 226, 145 or 148 (plan section 4.4; M1 implements 332) |
 | `MGLX_IGNORE_ACTIVATE` | 0 | 1: no window subclass |

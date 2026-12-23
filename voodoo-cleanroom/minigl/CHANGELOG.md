@@ -9,6 +9,33 @@ pins one.
 
 No build has reached `.243` yet.
 
+## F7: x87 bodies for the unpacked colour layouts - 2026-12-23 - host and Wine only, NOT on `.243`, no build number yet
+
+Built with `tools/pkttime/build.sh` (`make dll` inside it): `mglx 0.1.1`, 145,408 bytes, and
+`audit.py` reads 368 exports, KERNEL32 15, USER32 5, GLIDE2X 39. No md5: nothing here ran on
+`.243`. Evidence: `voodoo2/results/f7_1223/` (README.md, WHY.md, plan_243.md).
+
+- **New: `src/emit_x87u.S`**, three bodies under emit_x87.S's contract: `mgl_pkt_x87_10` (X Y R
+  G B A Z Wb S0 T0, the colour floats copied as bits), `mgl_pkt_x87_a9` and `mgl_pkt_x87_a7` (the
+  9- and 7-word layouts whose colour word is the alpha float). **Opt-in:** `pk_choose` uses them
+  only under `MGLX_EMIT=asmu`. The default and `asm` run what they ran before. Without
+  `emit_x87u.S` in `src/`, `emit_pkt.c` compiles to the object HEAD `410d521d` gave.
+- [V] Their words are the C body's on demo1's 19,160 recorded calls in five `MGLX_EMIT` settings,
+  on 3,445 edge cases, and under Wine (pkttime `checku` and `traceu`, `verdict=PASS`). Six
+  mutants are each caught.
+- [I] By the P5 model and plan c's measured factors, the 10-word body would take 405-418 clocks
+  a vertex on `.243` against the C body's 807.7, and the bodies would save 21.3-22.3 % of the
+  reference frame (about 20.0-20.9 % once the FIFO bus is counted). A prediction, not a timing.
+- Two reviews returned 12 findings, all right, all acted on (the README there lists them). The
+  drain moves two words at a time in x87 wait clocks; two unpaired FXCHs are gone; the TRIS loop
+  compares a pointer. NOP fill (6 lines before `x87_10`, 25 before `a9`) keeps the bodies' loops
+  out of the per-call code's code-cache sets, by the model; it holds while the link order holds,
+  and it moves the default's code in `mglx.dll` too. `run243.py --ux` leaves the chat client
+  running and, if pkttime never finishes, keeps the box held.
+- This replaces the "Open decision: the unpacked x87 body is NOT written" below. The decision to
+  make `asmu` the default waits for `voodoo2/results/f7_1223/plan_243.md` to run on `.243`.
+- Tests: `tests/python/test_mglx_f7_bodies.py` (new); `test_minigl_pkttime.py` still green.
+
 ## Review fixes, round 2 - 2026-12-23 - host and Wine only, NOT on `.243`, no build number yet
 
 Built with `make dll` from a clean `minigl/` (the md5 the `.243` plans pin is in

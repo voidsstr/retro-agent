@@ -2761,3 +2761,1272 @@ def test_integ_the_whole_run_counts_vary_with_the_run_not_the_dll():
     totals = re.compile(r"nv10 totals: .*? - (\d+) draw\(s\) under combiners")
     draws = [int(m.group(1)) for m in totals.finditer(rl.read_text())]
     assert draws[-1] == 4331768 and draws[-1] != 4330746 and draws[-1] != 4332147
+
+
+# ==== NV10 stage S4 (2026-12-23) ==================================================================
+#
+# One commit on retro3dfx-0107-nv10, after the S3 review's 7e8a6e2 (not pushed):
+#
+#   97ad2f9  "NV10 S4: P4 in the flat mode - the true lobe, a projective table read from H".
+#            fxnvspec.h (new, pure C: the lobe tables, the coordinates from H, P4's state and
+#            program), fxnvsetup.h (the lobe as a hidden ALPHA_8 texture on TMU0, its setup, the
+#            render start that writes unit 1's coordinates), fxnvdraw.c (fxnvs_state where
+#            fxnvh_state was, the p4 act, the "nv10 p4" line, the lobes freed), fxvb.c (the
+#            render-start hook), fxdrv.h (the state, the context's lobes, the externs) and
+#            fxapi.c (the ADVERTISED line).
+#
+# The DLL is perf_1223/icdnv10s4/opengl32_retail_v0.1.107-nv10_2f1a1a9c.dll; the evidence folder
+# beside it holds its Wine verdicts (tools/nv10s4_wine.sh: nv10s3_check.py on S3's arms and
+# nv10s4_check.py on S4's), its live DOOM 3 run (logs/d3/) and the mutation logs. The commit checks
+# SKIP loudly on a clone without 97ad2f9, the DLL checks without the DLL, the evidence checks on a
+# checkout without the folder.
+
+S4 = "97ad2f93784acfc352d18af13367b029396dcfea"
+S4REFS = S3FIXREFS + (S4,)
+EVID4 = CR / "vcr-kmd/evidence/perf_1223/icdnv10s4"
+DLL6 = EVID4 / "opengl32_retail_v0.1.107-nv10_2f1a1a9c.dll"
+DLL6_MD5 = "2f1a1a9c3f6ab832c1d106ccebfd989c"
+WINE5 = EVID4 / "logs/wine/s4_results.txt"       # nv10s4_check.py on S4's arms
+WINE5_S3 = EVID4 / "logs/wine/s3_results.txt"    # nv10s3_check.py on S3's arms, this DLL
+D3RUN = EVID4 / "logs/d3"
+S4FILES = ("fxapi.c", "fxdrv.h", "fxnvdraw.c", "fxnvsetup.h", "fxnvspec.h", "fxvb.c")
+ADV_S4 = ("GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and "
+          "counted (fxnvmatch.h); P1, A and P3/P5 are drawn with programs of their own and P2 as "
+          "the DOT3 pass (fxnvhw.h), and P4 in the flat mode with the true lobe (fxnvspec.h); P4 "
+          "in the other modes and any unknown program are not yet: one that writes R, G or B is "
+          "dropped, any other is drawn untextured with source alpha 0")
+TOT_S4 = ("(S4: P1, P2, A, P3/P5 and, in the flat mode, P4 drawn by programs of their own - the "
+          "next two lines; unknown programs, and P4 in the other modes, by S1's rule)")
+P4_S4 = ("nv10 p4: drawn %lu (the flat mode's true lobe); texture setups %lu; lobe tables made %lu; "
+         "lobe downloads into TMU0 %lu (the first, and each after an eviction); setups that left "
+         "it outside TMU0 %lu (must be 0); render starts %lu, of those at the table's zero corner "
+         "(source alpha 0): unit 1 not the normalisation cube %lu, fewer than 3 coordinates %lu, "
+         "no table %lu; render starts with no TMU0 scale %lu")
+P4_ARGS = ["nvd_prog[6]", "fxnv_p4_setups", "fxnv_p4_built", "fxnv_p4_loads", "fxnv_p4_tmu1",
+           "fxnv_p4_starts", "fxnv_p4_fb[FXNVS_FB_NOTNORM]", "fxnv_p4_fb[FXNVS_FB_SIZE]",
+           "fxnv_p4_fb[FXNVS_FB_NOTABLE]", "fxnv_p4_noscale"]
+HOOK4 = ("if (fxMesa->d3state == FXD3S_NV_SPEC) fxnvSpecRenderStart(ctx);")
+
+
+@functools.lru_cache(maxsize=None)
+def _clone6():
+    if GIT is None:
+        return None
+    for c in _clones():
+        if all(fss.has_ref(c, r) for r in S4REFS):
+            return c
+    return None
+
+
+def _need6():
+    c = _clone6()
+    if c is None:
+        pytest.skip(f"no retro3dfx-gl clone under {CR / 'build'} or {fss.MAIN_CR / 'build'} holds "
+                    f"{S4[:8]} (branch {BRANCH}, on the S3 review's {S3FIX[:8]}) - the ICD "
+                    "0.1.107-nv10 S4 source checks did NOT run")
+    return c
+
+
+@functools.lru_cache(maxsize=None)
+def _src6(ref, path):
+    return fss.show(_need6(), ref, path)
+
+
+def _files6(ref, path):
+    rc, out = _git(_need6(), "ls-tree", "-r", "--name-only", ref, path + "/")
+    assert rc == 0
+    return tuple(p for p in out.split() if p.endswith((".c", ".h")))
+
+
+def _rgl_call6(ref, fn, prefix):
+    """_rgl_call on the S4 clone"""
+    b = _body(_src6(ref, f"{GLIDE}/fxnvdraw.c"), fn)
+    i = b.index('rgl_log("' + prefix)
+    args, end = _call(b, i + len("rgl_log"))
+    fmt = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', args[0]))
+    return fmt, args[1:], _norm(b[:i] + "@" + b[end:])
+
+
+def test_s4_the_commit_changes_what_it_says_and_nothing_else():
+    c = _need6()
+    assert _parent(c, S4) == S3FIX
+    assert _changed(c, S3FIX, S4) == {f"{GLIDE}/{f}" for f in S4FILES}
+    # one new header and no new .c: the build's source list is S3's
+    assert _git(c, "cat-file", "-e", f"{S3FIX}:{GLIDE}/fxnvspec.h")[0] != 0
+    assert _git(c, "cat-file", "-e", f"{S4}:{GLIDE}/fxnvspec.h")[0] == 0
+    # S1's state, S2's matcher and S3's programs are read, never changed; and the files the
+    # rebase onto 0.1.106 meets (fxdd.c, fxsetup.c, fxddtex.c) are not touched at all
+    for f in ("fxnv10.h", "fxnvmatch.h", "fxnvhw.h", "fxdd.c", "fxsetup.c", "fxsetup.h",
+              "fxddtex.c", "fxtris.c"):
+        assert f"{GLIDE}/{f}" not in _changed(c, S3FIX, S4), f
+    assert "src/mesa/Makefile.mgw" not in _changed(c, S3FIX, S4)
+    want = {
+        "fxapi.c": ({"fxMesaCreateContext"}, set(), set(), ([], [])),
+        "fxvb.c": ({"fxCheckTexSizes"}, set(), set(), ([], [])),
+        "fxnvdraw.c": ({"fxnvHwState", "fxnvEmitUnits", "nvd_act", "nvd_count", "fxnvDestroy"},
+                       set(), set(),
+                       (["static unsigned long nvd_prog[6];",
+                         '"p1", "a", "av", "p35", "p2", "p2v" };'],
+                        ['#include "fxnvspec.h"', "static unsigned long nvd_prog[7];",
+                         "#define NVD_P4 12", '"p1", "a", "av", "p35", "p2", "p2v", "p4" };'])),
+        "fxnvsetup.h": ({"fxnvSetupTexture_NoLock"},
+                        {"fxnvSpecFree", "fxnvSpecRenderStart", "fxnv_lobe", "fxnv_p4_setup"},
+                        set(),
+                        ([], ['#include "fxnvspec.h"', '#include "teximage.h"',
+                              "FXNV_CHK(st_s4, FXNVS_ST_NV_SPEC == FXD3S_NV_SPEC && FXD3S_NV_SPEC "
+                              "== FXD3S_NV_COLOR + 1);",
+                              "unsigned long fxnv_p4_setups, fxnv_p4_built, fxnv_p4_loads, "
+                              "fxnv_p4_tmu1, fxnv_p4_starts,",
+                              "fxnv_p4_fb[FXNVS_NFB], fxnv_p4_noscale;",
+                              "static void fxSetupTextureNvZero_NoLock(GLcontext * ctx);",
+                              "static GLvector4f fxnv_p4_vec, fxnv_p4_zero;",
+                              "static GLuint fxnv_p4_cap;", "static GLfloat fxnv_p4_zc[4];"])),
+        # additions only: a member after S3's last, the state after P3/P5's, the externs
+        "fxdrv.h": (set(), set(), set(),
+                    ([], ["struct gl_texture_object *nvLobe[4];", "#define FXD3S_NV_SPEC 10",
+                          "extern void fxnvSpecRenderStart(GLcontext *ctx);",
+                          "extern void fxnvSpecFree(GLcontext *ctx);",
+                          "extern unsigned long fxnv_p4_setups, fxnv_p4_built, fxnv_p4_loads, "
+                          "fxnv_p4_tmu1,", "fxnv_p4_starts, fxnv_p4_fb[3], fxnv_p4_noscale;"])),
+    }
+    for f, w in want.items():
+        assert _fn_diff(_src6(S3FIX, f"{GLIDE}/{f}"), _src6(S4, f"{GLIDE}/{f}")) == w, f
+    # fxapi.c: the ADVERTISED line's text, and nothing else in fxMesaCreateContext
+    bo = _literals_joined(_body(_src6(S3FIX, f"{GLIDE}/fxapi.c"), "fxMesaCreateContext"))
+    bn = _literals_joined(_body(_src6(S4, f"{GLIDE}/fxapi.c"), "fxMesaCreateContext"))
+    assert bo.count(f'"{ADV_S3}"') == 1 and ADV_S4 not in bo
+    assert _norm(bn) == _norm(bo.replace(f'"{ADV_S3}"', f'"{ADV_S4}"'))
+    # fxvb.c: the render-start hook after the DOT3 palette's, and nothing else
+    vo = _norm(_code(_body(_src6(S3FIX, f"{GLIDE}/fxvb.c"), "fxCheckTexSizes")))
+    vn = _norm(_code(_body(_src6(S4, f"{GLIDE}/fxvb.c"), "fxCheckTexSizes")))
+    pal = "if (fxMesa->d3state == FXD3S_DOT3 || fxMesa->d3state == FXD3S_DOT3V) fxd3PaletteForDraw(ctx);"
+    assert vo.count(pal) == 1 and HOOK4 not in vo
+    assert vn == vo.replace(pal, pal + " " + HOOK4)
+    # ... before the projective check (which reads unit 1's coordinates as they are then)
+    assert vn.index(HOOK4) < vn.index("if (!setup_tab[fxMesa->SetupIndex].check_tex_sizes(ctx))")
+    # fxnvdraw.c: the emit's units and the state through fxnvspec.h, one line each
+    eo = _norm(_code(_body(_src6(S3FIX, f"{GLIDE}/fxnvdraw.c"), "fxnvEmitUnits")))
+    en = _norm(_code(_body(_src6(S4, f"{GLIDE}/fxnvdraw.c"), "fxnvEmitUnits")))
+    assert eo == "{ return fxnvh_emit_units((int) st, enabled); }"
+    assert en == "{ return fxnvs_emit_units((int) st, enabled); }"
+    ho = _norm(_code(_body(_src6(S3FIX, f"{GLIDE}/fxnvdraw.c"), "fxnvHwState")))
+    hn = _norm(_code(_body(_src6(S4, f"{GLIDE}/fxnvdraw.c"), "fxnvHwState")))
+    old_st, new_st = ("st = fxnvh_state(&in, &w);",
+                      "st = fxnvs_state(&in, fxnv10_mode_cur == FXNV_FLAT ? FXNVS_P4_FLAT : "
+                      "FXNVS_P4_ZERO, &w);")
+    assert ho.count(old_st) == 1 and hn == ho.replace(old_st, new_st)
+    # the build tag is S3's: the rebase's one known conflict stays the one line
+    tag = re.compile(r"^static const char rgl_build_tag\[\] = .*$", re.M)
+    assert tag.findall(_src6(S4, f"{GLIDE}/fxdd.c")) == [
+        'static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.107-nv10]";']
+    # old: the S3 review's commit changed fxnvsetup.h alone
+    assert _changed(c, S3, S3FIX) == {f"{GLIDE}/fxnvsetup.h"}
+    assert all(p.endswith((".c", ".h")) for p in _changed(c, S3FIX, S4))
+
+
+def test_s4_the_pin_is_the_forks_fxnvspec_h_and_the_new_code_is_ours():
+    pin = (NATIVE / "fxnvspec_pin.h").read_bytes()
+    assert pin == _src6(S4, f"{GLIDE}/fxnvspec.h").encode("latin-1"), (
+        "tests/native/fxnvspec_pin.h differs from the fork's fxnvspec.h - copy it again")
+    # old: no fxnvspec.h before S4 (the S3 pin, fxnvhw_pin.h, is still the fork's fxnvhw.h)
+    assert _git(_need6(), "cat-file", "-e", f"{S3FIX}:{GLIDE}/fxnvspec.h")[0] != 0
+    assert (NATIVE / "fxnvhw_pin.h").read_bytes() == _src6(S4, f"{GLIDE}/fxnvhw.h").encode(
+        "latin-1")
+    # pure C: <math.h>, and fxnvhw.h (whose pin sits beside it) only when not yet in
+    hdr = strip_comments(pin.decode("latin-1"))
+    assert re.findall(r"^\s*#\s*include\s*(\S+)", hdr, re.M) == ["<math.h>", '"fxnvhw.h"']
+    assert re.search(r'#ifndef FXNVHW_H\s*#include "fxnvhw.h"\s*#endif', hdr)
+    assert not re.search(r"\bGL(?:enum|uint|int|float|boolean|ubyte|context)\b|\bGr\w+_t\b|"
+                         r"\bFx(?:U32|Bool)\b|\bctx->|\bfxMesa\b|\bgr[A-Z]\w*\s*\(", hdr)
+    # every function static inline: a file that includes it and reads none gets no code
+    fns = re.findall(r"^static __inline \w[\w\s\*]*?\n(\w+)\(", hdr, re.M)
+    assert len(fns) == 15 and not re.search(r"^(?!static __inline)\w[\w\s\*]*\n\w+\(", hdr, re.M)
+    # included by fxnvdraw.c and fxnvsetup.h alone
+    inc = collections.defaultdict(set)
+    for p in _files6(S4, GLIDE):
+        for h in re.findall(r'^\s*#\s*include\s*"(fxnvspec\.h)"', strip_comments(_src6(S4, p)), re.M):
+            inc[h].add(p.rsplit("/", 1)[1])
+    assert dict(inc) == {"fxnvspec.h": {"fxnvdraw.c", "fxnvsetup.h"}}
+    t = _src6(S4, f"{GLIDE}/fxnvspec.h")
+    assert "Our own code (MIT, like the rest of the ICD)" in _norm(t[:600])
+    assert not re.search(r"\bGNU\b|General Public License|\bGPL\b", t)
+    # the lines S4 added to the other files carry no GPL text either
+    for f in S4FILES:
+        p = f"{GLIDE}/{f}"
+        before = (set(_src6(S3FIX, p).splitlines())
+                  if _git(_need6(), "cat-file", "-e", f"{S3FIX}:{p}")[0] == 0 else set())
+        added = "\n".join(ln for ln in _src6(S4, p).splitlines() if ln not in before)
+        assert added and not re.search(r"\bGNU\b|General Public License|\bGPL\b", added), f
+
+
+def test_s4_p4s_state_is_reached_only_in_the_flat_mode_under_combiners():
+    """With RETROGL_NV10 unset no draw is under combiners (the extension is not advertised), so
+    fxnvHwState never runs (S3's test pins its one caller under ctx->NVCombine.enabled); under
+    combiners its P4 state needs the flat mode, the combine extension, the matcher's S2 shape,
+    kind spec and no R, G or B write. Every S4 code path hangs off that state."""
+    spec = strip_comments(_src6(S4, f"{GLIDE}/fxnvspec.h"))
+    st = _norm(_code(_body(spec, "fxnvs_state")))
+    assert st == ("{ if (p4 == FXNVS_P4_FLAT && in->cmbext && in->why == FXNVM_WHY_S2 && "
+                  "in->kind == FXNVM_SPEC && !in->rgb) { *why = 0; return FXNVS_ST_NV_SPEC; } "
+                  "return fxnvh_state(in, why); }"), st
+    # the only place the state is produced
+    assert len(re.findall(r"return FXNVS_ST_NV_SPEC;", spec)) == 1
+    allcode = {p.rsplit("/", 1)[1]: strip_comments(_src6(S4, p)) for p in _files6(S4, "src/mesa")}
+    assert not [f for f, t in allcode.items() if re.search(r"d3state\s*=\s*FXD3S_NV_SPEC\b", t)]
+    # fxnvs_state's one caller: fxnvHwState, whose one caller is S3's block under combiners
+    def sites(name):
+        n = collections.Counter()
+        for p in _files6(S4, GLIDE):
+            for f, k in _sites(_src6(S4, p), name).items():
+                n[(p.rsplit("/", 1)[1], f)] += k
+        return dict(n)
+    assert sites("fxnvs_state") == {("fxnvdraw.c", "fxnvHwState"): 1}
+    assert sites("fxnvHwState") == {("fxdd.c", "fx_check_IsInHardware"): 1}
+    a, b = _if_region(_norm(_code(_body(_src6(S4, f"{GLIDE}/fxdd.c"), "fx_check_IsInHardware"))),
+                      "ctx->NVCombine.enabled")
+    assert "st = fxnvHwState(ctx, &why);" in _norm(_code(_body(_src6(S4, f"{GLIDE}/fxdd.c"),
+                                                              "fx_check_IsInHardware")))[a:b]
+    # every S4 path is behind the state, or behind fxnv10_installs (the lobes' free)
+    assert sites("fxnvSpecRenderStart") == {("fxvb.c", "fxCheckTexSizes"): 1}
+    assert sites("fxnv_p4_setup") == {("fxnvsetup.h", "fxnvSetupTexture_NoLock"): 1}
+    assert sites("fxnv_lobe") == {("fxnvsetup.h", "fxnv_p4_setup"): 1}
+    assert sites("fxnvSpecFree") == {("fxnvdraw.c", "fxnvDestroy"): 1}
+    assert sites("fxnvDestroy") == {("fxapi.c", "fxMesaDestroyContext"): 1}
+    ns = _norm(_code(_body(_src6(S4, f"{GLIDE}/fxnvsetup.h"), "fxnvSetupTexture_NoLock")))
+    assert ns.count("if (st == FXD3S_NV_SPEC) { fxnv_p4_setup(ctx); return; }") == 1
+    dn = _norm(_code(_body(_src6(S4, f"{GLIDE}/fxnvdraw.c"), "fxnvDestroy")))
+    assert dn.count("if (fxMesa->glCtx) fxnvSpecFree(fxMesa->glCtx);") == 1
+    da = _norm(_code(_body(_src6(S4, f"{GLIDE}/fxapi.c"), "fxMesaDestroyContext")))
+    assert "if (fxnv10_installs(fxnv10_mode_cur)) fxnvDestroy(fxMesa);" in da
+    # the setup dispatch reaches fxnvSetupTexture_NoLock only for an NV state (S3's, unchanged)
+    sd = _norm(_code(_body(_src6(S4, f"{GLIDE}/fxsetup.c"), "fxSetupTexture_NoLock")))
+    assert sd == _norm(_code(_body(_src6(S3FIX, f"{GLIDE}/fxsetup.c"), "fxSetupTexture_NoLock")))
+    assert "if (FXD3S_IS_NV(fxMesa->d3state)) {" in sd
+    # old: S3 drew P4 by fxnvh_state alone (S1's rule) - no P4 state existed
+    s3 = strip_comments(_src6(S3FIX, f"{GLIDE}/fxdrv.h"))
+    assert "FXD3S_NV_SPEC" not in s3 and "#define FXD3S_NV_COLOR 9" in _norm(s3)
+
+
+# every name S4 added that code can reach, beside S1's, S2's and S3's
+NVREF4 = NVREF3 + r"|\bFXNVS_\w+|\bfxnvs_\w+|\bfxnvSpec\w+|\bfxnv_p4_\w+|\bnvLobe\b"
+
+
+def _nv_map4(ref):
+    out = {}
+    for p in _files6(ref, "src/mesa"):
+        if not p.endswith(".c") or p in (f"{MAIN}/nvcombine.c", f"{GLIDE}/fxnvdraw.c"):
+            continue
+        t = _src6(ref, p)
+        if not re.search(NVREF4, t):
+            continue
+        r = _refs(t, NVREF4)
+        if r:
+            out[p.rsplit("/", 1)[1]] = r
+    return out
+
+
+def test_s4_every_new_reference_is_where_it_is_pinned():
+    """The .c files a game reaches gained one reference pair: fxvb.c's render-start hook, a test
+    of a state only RETROGL_NV10 sets (fxnvdraw.c and the headers are pinned above)."""
+    # old: at the S3 review's head the wider pattern finds exactly S3's map
+    assert _nv_map4(S3FIX) == _nvrefs3()
+    want = _nvrefs3()
+    want["fxvb.c"]["fxCheckTexSizes"] = {"FXD3S_NV_SPEC": 1, "fxnvSpecRenderStart": 1}
+    got = _nv_map4(S4)
+    assert got == want, sorted(set(got) ^ set(want)) or {
+        f: (got.get(f), want.get(f)) for f in got if got.get(f) != want.get(f)}
+
+
+def test_s4_the_p4_line_prints_what_it_counts():
+    fmt, args, rest = _rgl_call6(S4, "fxnvDestroy", "nv10 p4: ")
+    assert fmt == P4_S4 and args == P4_ARGS
+    conv = [m for m in re.findall(r"%(?:%|l?[udx]|s)", fmt) if m != "%%"]
+    assert conv == ["%lu"] * 10 and len(args) == 10
+    # old: S3 printed no p4 line
+    assert "nv10 p4" not in _src6(S3FIX, f"{GLIDE}/fxnvdraw.c")
+    # the totals line names S4, and is otherwise S3's (its arguments too); the programs line is S3's
+    f4, a4, _ = _rgl_call6(S4, "fxnvDestroy", "nv10 totals: ")
+    f3, a3, _ = _rgl_call6(S3FIX, "fxnvDestroy", "nv10 totals: ")
+    assert f3.count(TOT_S3) == 1 and TOT_S4 not in f3
+    assert f4 == f3.replace(TOT_S3, TOT_S4) and a4 == a3
+    fp, ap, _ = _rgl_call6(S4, "fxnvDestroy", "nv10 programs: ")
+    assert fp == PROG_S3 and ap == PROG_ARGS
+    # P4 is nvd_act's 12, nvd_prog's 6 (12 - NVD_P1), named "p4"
+    nd = strip_comments(_src6(S4, f"{GLIDE}/fxnvdraw.c"))
+    nvd = dict((k, int(v)) for k, v in re.findall(r"^#define NVD_(\w+) (\d+)$", nd, re.M))
+    assert nvd == {"UNK": 8, "ZERO": 0, "DROP": 1, "RM": 2, "SW": 3, "HW": 4, "ODD": 5, "P1": 6,
+                   "A": 7, "AV": 8, "P35": 9, "P2": 10, "P2V": 11, "P4": 12}
+    names = re.search(r"nvd_actname\[\] = \{(.*?)\};", nd, re.S).group(1)
+    assert re.findall(r'"([^"]*)"', names) == ["zero", "drop", "rm", "sw", "hw", "?", "p1", "a",
+                                               "av", "p35", "p2", "p2v", "p4"]
+    assert "static unsigned long nvd_prog[7];" in _norm(nd)
+    act = _norm(_code(_body(_src6(S4, f"{GLIDE}/fxnvdraw.c"), "nvd_act")))
+    assert ("case FXD3S_NV_COLOR: return NVD_P35; case FXD3S_NV_SPEC: return NVD_P4; "
+            "default: break; }") in act
+    cnt = _norm(_code(_body(_src6(S4, f"{GLIDE}/fxnvdraw.c"), "nvd_count")))
+    assert ("case NVD_P1: case NVD_A: case NVD_AV: case NVD_P35: case NVD_P2: case NVD_P2V: "
+            "case NVD_P4: nvd_prog[act - NVD_P1]++; break;") in cnt
+    # each counter is declared in fxdrv.h, defined in fxnvsetup.h and counted there
+    dh = _norm(strip_comments(_src6(S4, f"{GLIDE}/fxdrv.h")))
+    assert ("extern unsigned long fxnv_p4_setups, fxnv_p4_built, fxnv_p4_loads, fxnv_p4_tmu1, "
+            "fxnv_p4_starts, fxnv_p4_fb[3], fxnv_p4_noscale;") in dh
+    su = strip_comments(_src6(S4, f"{GLIDE}/fxnvsetup.h"))
+    for a in ("fxnv_p4_setups", "fxnv_p4_built", "fxnv_p4_loads", "fxnv_p4_tmu1",
+              "fxnv_p4_starts", "fxnv_p4_noscale"):
+        assert len(re.findall(r"\b" + a + r"\+\+", su)) == 1, f"{a} is not counted once"
+    assert len(re.findall(r"\bfxnv_p4_fb\[fb\]\+\+", su)) == 1
+    # the reasons are fxnvspec.h's, and the array as long as they are
+    spec = _norm(strip_comments(_src6(S4, f"{GLIDE}/fxnvspec.h")))
+    for s in ("#define FXNVS_FB_NOTNORM 0", "#define FXNVS_FB_SIZE 1", "#define FXNVS_FB_NOTABLE 2",
+              "#define FXNVS_NFB 3"):
+        assert s in spec, s
+
+
+def test_s4_the_coordinates_and_the_setup_are_the_designs():
+    """The coordinates the render start writes (fxnvs_coord: s, t from H and k = 1/(2R), q = Hz,
+    the TMU's scale over the emit's), the zero corner of every fallback, and the setup: the lobe
+    on TMU0, P4's program (P1's Glide program with the lobe as the texture), no palette."""
+    rs = _norm(_code(_body(_src6(S4, f"{GLIDE}/fxnvsetup.h"), "fxnvSpecRenderStart")))
+    for s in ("const GLvector4f *in = VB->TexCoordPtr[1];",
+              "if (!ti || !ti->validated) fb = FXNVS_FB_NOTABLE;",
+              "else if (!in || in->size < 3) fb = FXNVS_FB_SIZE;",
+              "else if (!cube || cube->Target != GL_TEXTURE_CUBE_MAP_ARB || fxcm_kind(cube) != "
+              "FXCM_KIND_NORM) fb = FXNVS_FB_NOTNORM;",
+              "const GLfloat k = fxnvs_k(FXNVS_LOBE_FLAT);",
+              # no TMU0 scale (S1's rule left it at 0 - the probe's p4noscale): the lobe's
+              "if (!(fxMesa->s0scale > 0.0f) || !(fxMesa->t0scale > 0.0f)) { fxMesa->s0scale = "
+              "ti->sScale; fxMesa->t0scale = ti->tScale; fxMesa->inv_s0scale = 1.0F / ti->sScale; "
+              "fxMesa->inv_t0scale = 1.0F / ti->tScale; fxnv_p4_noscale++; }",
+              "as = ti->sScale * fxMesa->inv_s0scale; at = ti->tScale * fxMesa->inv_t0scale;",
+              "fxnvs_coord((const GLfloat *) h, k, c); out[i][0] = c[0] * as; out[i][1] = c[1] * "
+              "at; out[i][2] = c[2]; out[i][3] = c[3];",
+              "fxnv_p4_fb[fb]++; fxnvs_coord_zero(fxnv_p4_zc);",
+              "v->count = n; VB->TexCoordPtr[1] = v; VB->TexCoordPtr[0] = v; }"):
+        assert s in rs, s
+    spec = strip_comments(_src6(S4, f"{GLIDE}/fxnvspec.h"))
+    assert _norm(_code(_body(spec, "fxnvs_coord"))) == (
+        "{ out[0] = h[0] * k + h[2] * 0.5f; out[1] = h[1] * k + h[2] * 0.5f; out[2] = 0.0f; "
+        "out[3] = h[2]; }")
+    assert _norm(_code(_body(spec, "fxnvs_coord_zero"))) == (
+        "{ out[0] = 0.0f; out[1] = 0.0f; out[2] = 0.0f; out[3] = 1.0f; }")
+    assert _norm(_code(_body(spec, "fxnvs_emit_units"))) == (
+        "{ return st == FXNVS_ST_NV_SPEC ? (enabled & 2u) : fxnvh_emit_units(st, enabled); }")
+    assert _norm(_code(_body(spec, "fxnvs_program"))) == (
+        "{ if (st == FXNVS_ST_NV_SPEC) return fxnvh_program(FXNVH_ST_NV_FALLOFF, FXNVM_V_NONE, 0, "
+        "p); return fxnvh_program(st, variant, vertex, p); }")
+    p4 = _norm(_code(_body(_src6(S4, f"{GLIDE}/fxnvsetup.h"), "fxnv_p4_setup")))
+    for s in ("lobe = fxnv_lobe(ctx, FXNVS_LOBE_FLAT); if (!lobe) { fxSetupTextureNvZero_NoLock(ctx); "
+              "return; }", "fxnvs_program(FXNVS_ST_NV_SPEC, FXNVM_V_NONE, 0, &p);",
+              "if (ti->isInTM && ti->whichTMU != FX_TMU0) fxTMMoveOutTM(fxMesa, lobe);",
+              "if (!ti->isInTM) { fxTMMoveInTM_NoLock(fxMesa, lobe, FX_TMU0); fxnv_p4_loads++; }",
+              "u1->_Current = lobe; u1->_ReallyEnabled = TEXTURE_2D_BIT; "
+              "fxSetupTextureSingleTMUNapalm_NoLock(ctx, 1); u1->_Current = cur; "
+              "u1->_ReallyEnabled = re;"):
+        assert s in p4, s
+    # no palette and no record: the lobe is ALPHA_8 (fxnv_lobe), and the setup never names them
+    lo = _norm(_code(_body(_src6(S4, f"{GLIDE}/fxnvsetup.h"), "fxnv_lobe")))
+    for s in ("const GLint n = fxnvs_lobe_size(lobe);", "fxnvs_table(lobe, tab);",
+              "_mesa_init_teximage_fields(ctx, GL_TEXTURE_2D, img, n, n, 1, 0, GL_ALPHA8);",
+              "fxDDTexImage2D(ctx, GL_TEXTURE_2D, 0, GL_ALPHA8, n, n, 0, GL_ALPHA, "
+              "GL_UNSIGNED_BYTE, tab, &ctx->DefaultPacking, o, img);",
+              "v = (GLfloat) GL_LINEAR; fxDDTexParam(ctx, GL_TEXTURE_2D, o, GL_TEXTURE_MIN_FILTER, "
+              "&v); fxDDTexParam(ctx, GL_TEXTURE_2D, o, GL_TEXTURE_MAG_FILTER, &v); v = (GLfloat) "
+              "GL_CLAMP_TO_EDGE; fxDDTexParam(ctx, GL_TEXTURE_2D, o, GL_TEXTURE_WRAP_S, &v); "
+              "fxDDTexParam(ctx, GL_TEXTURE_2D, o, GL_TEXTURE_WRAP_T, &v);",
+              "fxMesa->nvLobe[lobe] = o; fxnv_p4_built++; return o;"):
+        assert s in lo, s
+    assert lo.count("GL_NEAREST") == lo.count("GL_REPEAT") == 0
+    assert not re.search(r"d3pal|Palette|palette", p4 + lo)
+    # old: S3's setup had no P4 branch
+    assert "FXD3S_NV_SPEC" not in _src6(S3FIX, f"{GLIDE}/fxnvsetup.h")
+
+
+def _s4_dll_checks(path, md5):
+    data = _need_s2dll(path, md5)
+    assert b"[voodoo-cleanroom 0.1.107-nv10]" in data and b"[voodoo-cleanroom 0.1.105]" not in data
+    for s in (ADV_S4.encode(), b"nv10 totals: RETROGL_NV10=%s " + TOT_S4.encode(),
+              PROG_S3.encode(), P4_S4.encode(), S1TAIL.encode(),
+              b"# retrogl nv10 trace v1 - exe %s, RETROGL_NV10=%s, at most %lu MB (icdnv10s2/README.md)\n"):
+        assert data.count(s) == 1, s[:60]
+    for s in (ADV_S3.encode(), TOT_S3.encode(), ADV_S2.encode(), TOT_S2.encode()):
+        assert s not in data, s[:60]
+    out = subprocess.run([MNM, str(path)], capture_output=True, text=True, check=True).stdout
+    syms = {p[2]: p[1] for p in (ln.split() for ln in out.splitlines()) if len(p) == 3}
+    for s in ("_fxnvSpecRenderStart", "_fxnvSpecFree", "_fxnvHwState", "_fxnvEmitUnits",
+              "_fxnvVertexUnits", "_fxnvInstall", "_fxnvClassify", "_fxnvDestroy",
+              "_fxd3PaletteForDraw"):
+        assert syms.get(s) == "T", s
+    assert syms.get("_fxnvSetupTexture_NoLock") == "t"
+    for s in ("_fxnv_p4_setups", "_fxnv_p4_built", "_fxnv_p4_loads", "_fxnv_p4_tmu1",
+              "_fxnv_p4_starts", "_fxnv_p4_fb", "_fxnv_p4_noscale", "_fxnv_amb_sent",
+              "_fxnv_setups"):
+        assert syms.get(s) == "B", s                            # zero-initialised counters
+    funcs = _disasm(path)
+    n = sum(len(v) for v in funcs.values())
+    assert len(funcs) > 3000 and n > 200000, "the DLL was not disassembled"
+    assert {"_fxnvSpecRenderStart", "_fxnvSpecFree", "_fxnvSetupTexture_NoLock"} <= set(funcs)
+    bad = sorted({f for f, v in funcs.items() for i in v if _sse2(i[1], i[2])})
+    assert bad == [], f"SSE2 in {bad[:20]}"
+
+
+def test_s4_the_dll_carries_p4_and_no_sse2():
+    _s4_dll_checks(DLL6, DLL6_MD5)
+    # old: the S3 review's DLL has none of S4's functions or lines
+    if DLL5.exists():
+        d5 = DLL5.read_bytes()
+        assert P4_S4.encode() not in d5 and ADV_S3.encode() in d5 and TOT_S3.encode() in d5
+        out = subprocess.run([MNM, str(DLL5)], capture_output=True, text=True, check=True).stdout
+        assert "_fxnvSpecRenderStart" not in out and "_fxnv_p4_noscale" not in out
+
+
+def test_s4_the_dll_imports_and_exports_what_0_1_105_does():
+    _s2_dll_tables(DLL6, DLL6_MD5)
+
+
+E2E = re.compile(r"^(s4[a-z]+)\s+(\w+)\s+(\d+) samples \(\s*(\d+) lit\) through the recorded "
+                 r"state, against nvref: source alpha max\s+(\S+) LSB, destination max\s+(\S+)"
+                 r"(.*)$")
+P4FLAT = ("p4n", "p4span", "p4flat", "p4h3", "p4neg", "p4cross", "p4far", "p4stale", "p4noscale",
+          "o1p4_p4", "o3p4_p4", "p4m")
+
+
+def test_s4_the_wine_run_passed_on_this_dll():
+    """nv10s4_check.py's verdict on 2f1a1a9c against 0.1.105's DLL: the unset path (u4/u4d equal
+    to r4/r4d: the extension string, the ARB recording byte for byte, the log beyond the one nv10
+    line and the six caps markers), P4's programming, its table and coordinates, the end-to-end
+    bound (the lobe's 3.02 + 2 LSB, through the doubling blend), the zero corner, the palette
+    owner with P4 by its own program (F3), the other modes' S1 rule, the reuse arms (F2); and
+    nv10s3_check.py's on S3's arms, run on the same DLL."""
+    if not (WINE5.exists() and WINE5_S3.exists()):
+        pytest.skip(f"{WINE5} or {WINE5_S3} absent - the S4 Wine verdicts were NOT checked")
+    lines = WINE5.read_text().splitlines()
+    assert lines[0] == f"nv10s4_check: ICD md5 {DLL6_MD5}, reference (0.1.105) md5 {DLL105_MD5}"
+    assert lines[-1] == "RESULT: PASS"
+    assert not [ln for ln in lines if re.match(r"\s*FAIL\b", ln)]
+    for arm in ("u4    r4  ", "u4d   r4d ", "f4    r4  ", "f4d   r4d ", "s4v   u4  ",
+                "s4d   u4d ", "s4on  s4v ", "s4rat s4v ", "s4fold s4v ", "s4nos s4v ",
+                "s4vr  s4v ", "s4dr  s4d "):
+        assert any(ln.startswith(f"same {arm}") for ln in lines), arm
+    for arm in ("u4    r4  ", "u4d   r4d "):     # the unset path: byte for byte, the log too
+        got = [ln for ln in lines if ln.startswith(f"same {arm}")]
+        assert len(got) == 2 and all("byte for byte" in ln for ln in got), got
+        assert 'beyond the candidate\'s one line "nv10: mode 0 ... GL_NV_register_combiners not ' \
+               'advertised, none of its entry points installed (0.1.105)"' in got[1]
+    for arm in ("s4v", "s4d"):
+        # 14 P4 draws: the probe's 13 of the first S4 run (logs/d3's DLL, the same bytes) and
+        # p4noscale, after the draw by S1's rule that leaves TMU0's scale at 0
+        assert any(ln.startswith(f"{arm}   P4 programming: 14 of 14 P4 draws") for ln in lines)
+        assert any(ln.startswith(f"{arm}   P4 coordinates: 14 of 14 P4 draws") for ln in lines)
+        assert not any(" 13 of 13 P4 draws" in ln for ln in lines)
+        for n in ("p4flat", "p4h3", "p4stale", "p4noscale", "o1p4_p4", "o3p4_p4"):
+            assert any(re.match(rf"{arm}\s+{n}\s+= p4span's draw", ln) for ln in lines), (arm, n)
+        assert f"{arm}   s4_pre_zero by S1's rule: untextured, the frame buffer's alpha 0 (A " \
+            "under a two-sided stencil, unit 0 a texture never validated)" in lines, arm
+        cnt = [ln for ln in lines if ln.startswith(f"{arm}   the ICD's own counts: ")]
+        assert len(cnt) == 1 and "58 draws under combiners, spec 14, bump_l 20; drawn with " \
+            "source alpha 0 2;" in cnt[0] and "1 render start(s) found no TMU0 scale" in cnt[0], cnt
+        for n in ("p4h2", "p4cc"):
+            assert any(re.match(rf"{arm}\s+{n}\s+3528 samples: the zero corner .* source alpha 0 "
+                                r"at every one", ln) for ln in lines), (arm, n)
+        assert any(ln.startswith(f"{arm}   palette record with P4 by its own program (the S3 "
+                                 "review's F3): O1 = P2 flat key, P4, P2 flat key sends 1, 0, 0")
+                   for ln in lines), arm
+    for c, r in (("s4vr", "s4v"), ("s4dr", "s4d")):
+        ln = [x for x in lines if x.startswith(f"same {c}")][0]
+        assert "71 of 75 draws reused" in ln and "4 transformed" in ln, ln
+        assert "69 of 73" not in ln         # the first run's, before s4_pre_zero and p4noscale
+    for arm, mode in (("s4rat", "ratio"), ("s4fold", "fold"), ("s4nos", "nospec")):
+        assert any(ln.startswith(f"{arm} RETROGL_NV10={mode}: all 14 P4 draws by S1's rule") and
+                   "and s4_pre_zero as in the flat mode; O1/O3 send 1, 0, 0" in ln
+                   for ln in lines), arm
+        assert any(ln.startswith(f"{arm} the ICD's own counts: 58 draws under combiners, spec 14,"
+                                 " bump_l 20; drawn with source alpha 0 16;") and
+                   ln.endswith("p4: nothing (P4 by S1's rule)") for ln in lines), arm
+    # end to end: within the bound in the flat mode, >= 250 LSB from GL (S1's rule, the old
+    # behaviour) in the others; nothing lit where H points away
+    e2e = {}
+    for ln in lines:
+        m = E2E.match(ln)
+        if m:
+            e2e[(m.group(1), m.group(2))] = (int(m.group(4)), float(m.group(5)), float(m.group(6)),
+                                             m.group(7))
+    for arm in ("s4v", "s4d", "s4rat", "s4fold", "s4nos"):
+        for n in P4FLAT:
+            assert (arm, n) in e2e, (arm, n)
+    for arm in ("s4v", "s4d"):
+        for n in P4FLAT:
+            lit, src, dst, tail = e2e[(arm, n)]
+            assert src <= 5.02 and dst <= 2 * 5.02 + 2 and tail.startswith(" - within 3.02 + 2"), (
+                arm, n, src, dst, tail)
+        assert e2e[(arm, "p4n")][1] > 2.0 and e2e[(arm, "p4n")][0] > 2000
+        assert e2e[(arm, "p4neg")][0] == e2e[(arm, "p4far")][0] == 0
+    for arm in ("s4rat", "s4fold", "s4nos"):
+        for n in P4FLAT:
+            lit, src, dst, tail = e2e[(arm, n)]
+            if n in ("p4neg", "p4far"):
+                assert lit == 0 and "nothing lit" in tail
+            else:
+                assert src >= 250.0 and "(S1's rule, the old behaviour: >= 250, outside)" in tail
+    # S3's arms on this DLL: S3's checker passes them
+    s3 = WINE5_S3.read_text().splitlines()
+    assert s3[0] == f"nv10s3_check: ICD md5 {DLL6_MD5}, reference (0.1.105) md5 {DLL105_MD5}"
+    assert s3[-1] == "RESULT: PASS" and not [ln for ln in s3 if re.match(r"\s*FAIL\b", ln)]
+    for arm in ("u1   r1", "u1d  r1d", "u3   r3", "u3d  r3d", "f3   r3", "f3d  r3d", "pu   pr",
+                "pf   pr", "pud  prd", "pfd  prd", "s3v  u3", "s3d  u3d", "s3vr s3v", "s3dr s3d"):
+        assert any(ln.startswith(f"same {arm}") for ln in s3), arm
+    # old: the S3 review's verdict is on its own DLL, 65630394, with no S4 arm
+    if WINE4.exists():
+        t4 = WINE4.read_text()
+        assert DLL5_MD5 in t4.splitlines()[0] and DLL6_MD5 not in t4
+        assert not re.search(r"^(?:same s4|s4v )", t4, re.M)
+
+
+def test_s4_the_harness_runs_s4s_cases():
+    tools = CR / "tools"
+    paths = [tools / f for f in ("nv10s4_probe.c", "nv10s4_check.py", "nv10s4_wine.sh",
+                                 "nv10s4_eval.c", "nv10s3_probe.c")]
+    if not all(p.exists() for p in paths):
+        pytest.skip(f"{tools}: the nv10s4 harness is absent - NOT checked")
+    probe, check, wine, ev, p3 = (p.read_text() for p in paths)
+    # S4's probe is S3's with its cases at S3's two hooks; S3's probe defines neither
+    assert '#include "nv10s3_probe.c"' in probe
+    assert "#define NV10S3_ARB s4_arb" in probe and "#define NV10S3_THEN s4_nv" in probe
+    hooks = re.findall(r"#ifdef (NV10S3_\w+)\n(?:\s*/\*.*?\*/\n)?\s*(NV10S3_\w+)\(([^)]*)\);\n#endif",
+                       p3, re.S)
+    assert hooks == [("NV10S3_ARB", "NV10S3_ARB", ""),
+                     ("NV10S3_THEN", "NV10S3_THEN", "nvarg && nvext && nproc == 13")]
+    assert len(re.findall(r"NV10S3_", strip_comments(p3))) == 4
+    for n in ("p4n", "p4span", "p4flat", "p4h3", "p4h2", "p4cc", "p4neg", "p4cross", "p4far",
+              "p4stale", "s4_pre_zero", "p4noscale", "o1p4_p4", "o3p4_p4", "p4m", "s4a_p4shape",
+              "s4a_u1proj", "s4a_2dq"):
+        assert re.search(r'"%s"' % n, probe), n
+    # p4noscale: S1's rule over a texture never validated leaves TMU0's scale at 0 just before
+    i, j = probe.index('tex_rgba(&tx_fresh, 8, 8, t_flat);'), probe.index('case_end("s4_pre_zero", 1);')
+    assert i < j < probe.index('p4_draw("p4noscale", 1, tx_bump_s, tx_ncube, hspan, 4, 0);')
+    assert "p_glEnable(P_GL_STENCIL_TWO_SIDE);" in probe[i:j] and "u2d(0, tx_fresh);" in probe[i:j]
+    # the S4 review appended p4noscale2 (R1) and counts the render starts with no TMU0 scale per
+    # arm (test_s4r_the_harness_runs_the_reviews_cases); S4's harness had six and 1
+    assert 'P4SAME = ["p4flat", "p4h3", "p4stale", "p4noscale", "o1p4_p4", "o3p4_p4", "p4noscale2"]' \
+        in check
+    assert 'S1S4 = ["s4_pre_zero"]' in check and 'NOSCALE = {"s4v": 3, "s4d": 2}' in check
+    assert 'P4SAME = ["p4flat", "p4h3", "p4stale", "p4noscale", "o1p4_p4", "o3p4_p4"]' not in check
+    assert "NOSCALE = 1" not in check
+    # every arm, the unset ones against 0.1.105's DLL
+    for arm, dll, rest in (("u4", "retrogl.dll", '"" $N $IN'), ("r4", "retrogl_ref.dll", '"" $N $IN'),
+                           ("u4d", "retrogl.dll", '"" $N $IN $D'),
+                           ("r4d", "retrogl_ref.dll", '"" $N $IN $D'),
+                           ("s4v", "retrogl.dll", "--nv $N $IN RETROGL_NV10=flat"),
+                           ("s4d", "retrogl.dll", "--nv $N $IN $D RETROGL_NV10=flat"),
+                           ("s4vr", "retrogl.dll", "--nv $N $IN RETROGL_NV10=flat $R"),
+                           ("s4dr", "retrogl.dll", "--nv $N $IN $D RETROGL_NV10=flat $R"),
+                           ("s4on", "retrogl.dll", "--nv $N $IN RETROGL_NV10=1"),
+                           ("s4rat", "retrogl.dll", "--nv $N $IN RETROGL_NV10=ratio"),
+                           ("s4fold", "retrogl.dll", "--nv $N $IN RETROGL_NV10=fold"),
+                           ("s4nos", "retrogl.dll", "--nv $N $IN RETROGL_NV10=nospec")):
+        assert re.search(r"^s4 %s\s+%s\s+%s$" % (re.escape(arm), re.escape(dll), re.escape(rest)),
+                         wine, re.M), arm
+    assert 'python3 -I "$HERE/tools/nv10s3_check.py" "$OUT"' in wine
+    assert 'python3 -I "$HERE/tools/nv10s4_check.py" "$OUT/s4"' in wine
+    assert '--name "nv10s4-wine-$RUNNO"' in wine
+    assert "BOUND = 3.02" in check and 'P4ZERO = ' in check
+    assert "nvref.h" in ev
+    # old: S3's harness runs S3's arms alone, and its probe compiles to S3's cases
+    s3w = (tools / "nv10s3_wine.sh").read_text()
+    assert "s4v" not in s3w and "nv10s4" not in s3w
+
+
+def test_s4_the_live_run_passes_s4s_check():
+    """DOOM 3 demo1 under Wine on 2f1a1a9c (logs/d3/): S4's trace checker passes it, every spec
+    draw is P4's, and the whole run's lines add up within the run (whole-run totals differ by
+    about 1,000 draws between identical runs: no exact total is compared across runs). S3's
+    checker (the old value) fails it on every P4 draw and on the stage."""
+    import json
+    new, old, run, log = (D3RUN / "run1_check.json", D3RUN / "check_run1_s3checker.json",
+                          D3RUN / "run1_run.txt", D3RUN / "run1_retrogl.log")
+    if not all(p.exists() for p in (new, old, run, log)):
+        pytest.skip(f"{D3RUN}: the live run's files are absent - NOT checked")
+    r, a = json.loads(new.read_text()), json.loads(old.read_text())
+    txt = run.read_text()
+    assert ("icd %s 3039390 " % DLL6_MD5) in txt
+    assert ("opengl32.dll in the tree %s" % DLL6_MD5) in txt
+    assert "cfg wait 2300;vid_restart;wait 120;quit" in txt and "doom3: exited rc=0" in txt
+    assert r["header"] == a["header"] == {"exe": "DOOM3.exe", "mode": "flat", "cap_mb": 1000}
+    assert r["pass"] and r["failed"] == [] and r["stage"] == "S4"
+    # per draw: every spec draw P4's lobe, each other kind its S3 program
+    abk = r["act_by_kind"]
+    assert set(abk) == {"falloff p1", "bump_l p2", "bump_l p2v", "color p35", "spec p4"}
+    assert abk["spec p4"] == r["kinds"]["spec"] == r["programs_drawn"]["P4 -"] > 50000
+    assert r["state_checked"]["spec"] == abk["spec p4"]
+    # within the run: the lines add up, nothing drawn with source alpha 0
+    t = r["totals"]
+    assert t["act_zero"] == t["act_drop"] == 0 and t["unknown"] == t["soft"] == 0
+    assert t["spec"] == r["p4_line"]
+    assert sum(r["programs_line"].values()) + r["p4_line"] == t["draws"]
+    assert r["programs_line"]["p2"] + r["programs_line"]["p2v"] == t["bump_l"] == t["falloff"]
+    # the p4 line: one table, downloaded once, never outside TMU0, no zero-corner render start
+    p4 = [ln for ln in log.read_text().splitlines() if ln.startswith("nv10 p4: ")][-1]
+    m = re.match(r"nv10 p4: drawn (\d+) .*?; texture setups (\d+); lobe tables made (\d+); lobe "
+                 r"downloads into TMU0 (\d+) .*?; setups that left it outside TMU0 (\d+) .*?; "
+                 r"render starts (\d+), of those at the table's zero corner .*?: unit 1 not the "
+                 r"normalisation cube (\d+), fewer than 3 coordinates (\d+), no table (\d+); render "
+                 r"starts with no TMU0 scale (\d+)$", p4)
+    d, setups, made, loads, out, starts, fb0, fb1, fb2, nosc = (int(x) for x in m.groups())
+    assert d == r["p4_line"] and made == loads == 1 and out == fb0 == fb1 == fb2 == 0
+    assert 0 < starts <= d and 0 < setups <= d
+    # old: S3's checker fails it - kinds on each P4 draw, totals on the stage it does not know
+    assert not a["pass"] and a["failed"] == ["kinds", "totals"]
+    assert a["checks"]["kinds"]["failures"] == abk["spec p4"]
+    assert any("names stage S4: this checker knows the acts of S2, S3 only" in e
+               for e in a["checks"]["totals"]["examples"])
+
+
+def test_s4_the_evidence_folder_holds_what_its_md5sums_say():
+    sums = EVID4 / "MD5SUMS"
+    if not sums.exists():
+        pytest.skip("perf_1223/icdnv10s4/MD5SUMS absent - NOT checked")
+    names = {}
+    for line in sums.read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            md5, name = line.split(None, 1)
+            names[name.strip().lstrip("*")] = md5
+    for n in (DLL6.name, "README.md", "logs/build.txt", "logs/mergetree.txt",
+              "logs/wine/s3_results.txt", "logs/wine/s4_results.txt", "logs/wine/harness.txt",
+              "logs/tests/native_spec.txt", "logs/tests/python.txt",
+              "logs/d3/run1_check.txt", "logs/d3/run1_check.json",
+              "logs/d3/check_run1_s3checker.txt", "logs/d3/check_run1_s3checker.json",
+              "logs/d3/run1_run.txt", "logs/d3/run1_retrogl.log", "logs/d3/keyscan.txt",
+              "logs/d3/reduce_run1.txt", "logs/mutation/native_mutants_s4.txt",
+              "logs/mutation/dll_mutants_s4.txt", "logs/mutation/check_mutants_s4.txt",
+              "logs/mutation/trace_mutants_s4.txt", "logs/mutation/py_mutants_s4.txt"):
+        assert n in names, n
+    # the S4 review's DLL beside S4's (S4's stays: the review's old-value checks read it)
+    for n in (DLL7.name, "logs/review/build.txt", "logs/review/mergetree.txt",
+              "logs/review/harness.diff", "logs/wine_review/s3_results.txt",
+              "logs/wine_review/s4_results.txt", "logs/wine_review/harness.txt",
+              "logs/wine_review/s4_results_old_dll_2f1a1a9c.txt",
+              "logs/wine_review/harness_old_dll_2f1a1a9c.txt", "logs/d3_review/run43_check.json",
+              "logs/d3_review/run43_check.txt", "logs/d3_review/run43_run.txt",
+              "logs/d3_review/run43_retrogl.log", "logs/r2/run41_retrogl.log",
+              "logs/r2/run42_retrogl.log", "logs/r2/instrument.py",
+              "logs/mutation/dll_mutants_review.txt", "logs/mutation/check_mutants_review.txt",
+              "logs/mutation/py_mutants_review.txt", "logs/tests/python_review.txt",
+              "logs/tests/native_review.txt", "logs/keyscan_review.txt"):
+        assert n in names, n
+    assert names[DLL6.name] == DLL6_MD5 and names[DLL7.name] == DLL7_MD5
+    assert sorted(n for n in names if n.endswith(".dll")) == sorted([DLL6.name, DLL7.name])
+    assert "MD5SUMS" not in names
+    checked = 0
+    for n, md5 in names.items():
+        p = EVID4 / n
+        if p.exists():
+            assert hashlib.md5(p.read_bytes()).hexdigest() == md5, n
+            checked += 1
+    if not checked:
+        pytest.skip("perf_1223/icdnv10s4: no file MD5SUMS names is in this checkout - NOT checked")
+
+
+# ---- the S4 review (2026-12-23): R1 TMU0's scale put back, R3 P4's arrays per context, R4 P4's
+# render start in front of fxCheckTexSizes (0.1.105's again) - commit 6406e7a; R2, R6 and R8 in the
+# harness (tools/nv10s4_probe.c, nv10s4_check.py). Evidence: perf_1223/icdnv10s4 (README.md,
+# "The S4 review"), logs/review, logs/wine_review, logs/d3_review.
+S4R = "6406e7aecc838a8dfbc6796dea9b67caf8bd4db6"
+S4RREFS = S4REFS + (S4R,)
+DLL7 = EVID4 / "opengl32_retail_v0.1.107-nv10_26623b36.dll"
+DLL7_MD5 = "26623b36a70aae11c9b9b8530ebeac0d"
+WINE6 = EVID4 / "logs/wine_review/s4_results.txt"          # the review's harness on this DLL
+WINE6_S3 = EVID4 / "logs/wine_review/s3_results.txt"       # S3's arms on this DLL
+WINE6_OLD = EVID4 / "logs/wine_review/s4_results_old_dll_2f1a1a9c.txt"   # ... on S4's DLL
+D3RUN7 = EVID4 / "logs/d3_review"
+S4RFILES = ("fxdrv.h", "fxnvdraw.c", "fxnvsetup.h", "fxvb.c")
+REVIEW_CASES = ("p4noscale2", "s4_pre_sw", "p4sw", "p4rgb", "p4ev_fill", "p4evict", "p2flat_v",
+                "p4afterv")
+
+
+@functools.lru_cache(maxsize=None)
+def _clone7():
+    if GIT is None:
+        return None
+    for c in _clones():
+        if all(fss.has_ref(c, r) for r in S4RREFS):
+            return c
+    return None
+
+
+def _need7():
+    c = _clone7()
+    if c is None:
+        pytest.skip(f"no retro3dfx-gl clone under {CR / 'build'} or {fss.MAIN_CR / 'build'} holds "
+                    f"{S4R[:8]} (branch {BRANCH}, the S4 review on {S4[:8]}) - the S4 review's "
+                    "source checks did NOT run")
+    return c
+
+
+@functools.lru_cache(maxsize=None)
+def _src7(ref, path):
+    return fss.show(_need7(), ref, path)
+
+
+def _files7(ref, path):
+    rc, out = _git(_need7(), "ls-tree", "-r", "--name-only", ref, path + "/")
+    assert rc == 0
+    return tuple(p for p in out.split() if p.endswith((".c", ".h")))
+
+
+def _sites7(ref, name, path=GLIDE):
+    n = collections.Counter()
+    for p in _files7(ref, path):
+        for f, k in _sites(_src7(ref, p), name).items():
+            n[(p.rsplit("/", 1)[1], f)] += k
+    return dict(n)
+
+
+def _writes7(ref, rx, path=GLIDE):
+    """{(file, function or None): n} of every match of rx (an assignment) outside comments"""
+    n = collections.Counter()
+    for p in _files7(ref, path):
+        t = _src7(ref, p)
+        if not re.search(rx, strip_comments(t)):
+            continue
+        for f, k in _refs(t, rx).items():
+            n[(p.rsplit("/", 1)[1], f)] += sum(k.values())
+    return dict(n)
+
+
+def test_s4r_the_commit_changes_what_it_says_and_nothing_else():
+    c = _need7()
+    assert _parent(c, S4R) == S4
+    assert _changed(c, S4, S4R) == {f"{GLIDE}/{f}" for f in S4RFILES}
+    # S4's lobe, coordinates and state (fxnvspec.h) and every file the rebase onto 0.1.106 meets
+    # beside fxdrv.h are not touched
+    for f in ("fxnvspec.h", "fxnvmatch.h", "fxnvhw.h", "fxnv10.h", "fxapi.c", "fxdd.c", "fxsetup.c",
+              "fxsetup.h", "fxddtex.c", "fxtris.c"):
+        assert f"{GLIDE}/{f}" not in _changed(c, S4, S4R), f
+    want = {
+        "fxvb.c": ({"fxCheckTexSizes"}, set(), set(), ([], [])),
+        "fxnvdraw.c": ({"fxnv_run"}, set(), set(), ([], [])),
+        "fxnvsetup.h": ({"fxnvSpecRenderStart", "fxnv_p4_setup", "fxnvSpecFree"},
+                        {"fxnv_p4_start", "fxnvSpecDrawn"}, set(),
+                        (["static GLvector4f fxnv_p4_vec, fxnv_p4_zero;", "static GLuint fxnv_p4_cap;",
+                          "static GLfloat fxnv_p4_zc[4];"],
+                         ["static void fxnv_p4_start(GLcontext *ctx);"])),
+        # additions after S4's last member, and S4's render-start extern exchanged for the restore's
+        "fxdrv.h": (set(), set(), set(),
+                    (["extern void fxnvSpecRenderStart(GLcontext *ctx);"],
+                     ["GLvector4f nvP4Vec, nvP4Zero;", "GLuint nvP4Cap;", "GLfloat nvP4Zc[4];",
+                      "GLfloat nvP4Scale[4];", "GLboolean nvP4Put;",
+                      "extern void fxnvSpecDrawn(GLcontext *ctx);"])),
+    }
+    for f, w in want.items():
+        assert _fn_diff(_src7(S4, f"{GLIDE}/{f}"), _src7(S4R, f"{GLIDE}/{f}")) == w, f
+    # fxvb.c is the S3 review's again, byte for byte, and fxCheckTexSizes 0.1.105's (R4)
+    vb = f"{GLIDE}/fxvb.c"
+    assert _src7(S4R, vb) == _src7(S3FIX, vb)
+    assert _body(_src7(S4R, vb), "fxCheckTexSizes") == _body(_src7(BASE, vb), "fxCheckTexSizes")
+    assert HOOK4 not in _norm(_code(_body(_src7(S4R, vb), "fxCheckTexSizes")))
+    # old: S4's render start sat in it
+    assert HOOK4 in _norm(_code(_body(_src7(S4, vb), "fxCheckTexSizes")))
+    # fxnvdraw.c fxnv_run: the restore straight after the pipeline, and nothing else
+    ro = _norm(_code(_body(_src7(S4, f"{GLIDE}/fxnvdraw.c"), "fxnv_run")))
+    rn = _norm(_code(_body(_src7(S4R, f"{GLIDE}/fxnvdraw.c"), "fxnv_run")))
+    assert ro.count("nvd_prev(ctx);") == 1 and "nvP4" not in ro
+    assert rn == ro.replace("nvd_prev(ctx);",
+                            "nvd_prev(ctx); if (fxMesa->nvP4Put) fxnvSpecDrawn(ctx);")
+    # the members are the context's last (0.1.106's I4 fields sit after fsaa: logs/review/mergetree.txt)
+    tail = ("struct gl_texture_object *nvLobe[4]; GLvector4f nvP4Vec, nvP4Zero; GLuint nvP4Cap; "
+            "GLfloat nvP4Zc[4]; GLfloat nvP4Scale[4]; GLboolean nvP4Put; };")
+    assert _norm(strip_comments(_src7(S4R, f"{GLIDE}/fxdrv.h"))).count(tail) == 1
+    assert _norm(strip_comments(_src7(S4, f"{GLIDE}/fxdrv.h"))).count(
+        "struct gl_texture_object *nvLobe[4]; };") == 1
+    assert all(p.endswith((".c", ".h")) for p in _changed(c, S4, S4R))
+    # no GPL text in what the review added
+    for f in S4RFILES:
+        p = f"{GLIDE}/{f}"
+        before = set(_src7(S4, p).splitlines())
+        added = "\n".join(ln for ln in _src7(S4R, p).splitlines() if ln not in before)
+        assert not re.search(r"\bGNU\b|General Public License|\bGPL\b", added), f
+
+
+def test_s4r_p4s_render_start_goes_in_front_of_fxchecktexsizes_from_p4s_setup():
+    """R4: fxCheckTexSizes is 0.1.105's again; a P4 setup puts fxnv_p4_start in front of it, which
+    takes itself out at the first render start of any other state. The setup runs after fxtris.c
+    fxCheckIsInHardware has put fxCheckTexSizes back on leaving software (fxRunPipeline calls it
+    before fxSetupFXUnits), so a P4 right after a software draw finds it (the probe's p4sw)."""
+    w = r"\bRender\.Start\s*=(?!=)"
+    base = {("fxtris.c", "fxCheckIsInHardware"): 1, ("fxtris.c", "fxDDInitTriFuncs"): 1,
+            ("ss_context.c", "_swsetup_Wakeup"): 1}
+    assert _writes7(BASE, w, "src/mesa") == base
+    assert _writes7(S4R, w, "src/mesa") == {**base, ("fxnvsetup.h", "fxnv_p4_setup"): 1,
+                                             ("fxnvsetup.h", "fxnv_p4_start"): 1}
+    # old: S4 set no render start - its hook was a call inside fxCheckTexSizes
+    assert _writes7(S4, w, "src/mesa") == base
+    su = _src7(S4R, f"{GLIDE}/fxnvsetup.h")
+    p4 = _norm(_code(_body(su, "fxnv_p4_setup")))
+    assert ("fxnv_p4_setups++; if (tnl->Driver.Render.Start == fxCheckTexSizes) "
+            "tnl->Driver.Render.Start = fxnv_p4_start; lobe = fxnv_lobe(ctx, FXNVS_LOBE_FLAT);") in p4
+    assert _norm(_code(_body(su, "fxnv_p4_start"))) == (
+        "{ if (FX_CONTEXT(ctx)->d3state == FXD3S_NV_SPEC) fxnvSpecRenderStart(ctx); else "
+        "TNL_CONTEXT(ctx)->Driver.Render.Start = fxCheckTexSizes; fxCheckTexSizes(ctx); }")
+    # fxnvSpecRenderStart: static now, called from fxnv_p4_start alone
+    assert _sites7(S4R, "fxnvSpecRenderStart") == {("fxnvsetup.h", "fxnv_p4_start"): 1}
+    assert re.search(r"^static void\nfxnvSpecRenderStart\(GLcontext \*ctx\)$", su, re.M)
+    assert "fxnvSpecRenderStart" not in strip_comments(_src7(S4R, f"{GLIDE}/fxdrv.h"))
+    # old: S4's was extern, called from fxvb.c fxCheckTexSizes
+    assert _sites7(S4, "fxnvSpecRenderStart") == {("fxvb.c", "fxCheckTexSizes"): 1}
+    assert re.search(r"^void\nfxnvSpecRenderStart\(GLcontext \*ctx\)$", _src7(S4, f"{GLIDE}/fxnvsetup.h"),
+                     re.M)
+    # fxnv_p4_start is named in fxnvsetup.h alone: its declaration, its definition, the install
+    assert _refs(su, r"\bfxnv_p4_start\b") == {None: {"fxnv_p4_start": 2},
+                                               "fxnv_p4_setup": {"fxnv_p4_start": 1}}
+    assert [p for p in _files7(S4R, "src/mesa") if not p.endswith("/fxnvsetup.h")
+            and re.search(r"\bfxnv_p4_start\b", _src7(S4R, p))] == []
+    # the order the install relies on (fxtris.c, not changed since S3): the hardware check, whose
+    # leave-software block puts fxCheckTexSizes back, before the units' setup
+    tr = _src7(S4R, f"{GLIDE}/fxtris.c")
+    rp = _norm(_code(_body(tr, "fxRunPipeline")))
+    assert rp.count("fxCheckIsInHardware(ctx);") == rp.count("fxSetupFXUnits(ctx);") == 1
+    assert rp.index("fxCheckIsInHardware(ctx);") < rp.index("fxSetupFXUnits(ctx);")
+    ci = _norm(_code(_body(tr, "fxCheckIsInHardware")))
+    assert "} else { if (oldfallback) { _swrast_flush( ctx ); tnl->Driver.Render.Start = " \
+           "fxCheckTexSizes;" in ci
+    assert _sites7(S4R, "fxnv_p4_setup") == {("fxnvsetup.h", "fxnvSetupTexture_NoLock"): 1}
+
+
+def test_s4r_tmu0s_scale_is_the_lobes_for_p4s_draw_alone():
+    """R1: a P4 render start sets TMU0's scale to the lobe's for its own vertices (the coordinates
+    are fxnvs_coord's, unscaled) after saving the one it found, once per draw; fxnvdraw.c fxnv_run
+    puts that back once the draw is done. A render start that finds no scale is still counted (the
+    probe's p4noscale, p4noscale2, p4afterv)."""
+    su = _src7(S4R, f"{GLIDE}/fxnvsetup.h")
+    rs = _norm(_code(_body(su, "fxnvSpecRenderStart")))
+    assert ("if (!(fxMesa->s0scale > 0.0f) || !(fxMesa->t0scale > 0.0f)) fxnv_p4_noscale++; "
+            "if (!fxMesa->nvP4Put) { fxMesa->nvP4Scale[0] = fxMesa->s0scale; fxMesa->nvP4Scale[1] = "
+            "fxMesa->t0scale; fxMesa->nvP4Scale[2] = fxMesa->inv_s0scale; fxMesa->nvP4Scale[3] = "
+            "fxMesa->inv_t0scale; fxMesa->nvP4Put = GL_TRUE; } fxMesa->s0scale = ti->sScale; "
+            "fxMesa->t0scale = ti->tScale; fxMesa->inv_s0scale = 1.0F / ti->sScale; "
+            "fxMesa->inv_t0scale = 1.0F / ti->tScale; for (i = 0; i < n; i++, h += in->stride) "
+            "fxnvs_coord((const GLfloat *) h, k, out[i]);") in rs
+    assert _norm(_code(_body(su, "fxnvSpecDrawn"))) == (
+        "{ fxMesaContext fxMesa = FX_CONTEXT(ctx); fxMesa->s0scale = fxMesa->nvP4Scale[0]; "
+        "fxMesa->t0scale = fxMesa->nvP4Scale[1]; fxMesa->inv_s0scale = fxMesa->nvP4Scale[2]; "
+        "fxMesa->inv_t0scale = fxMesa->nvP4Scale[3]; fxMesa->nvP4Put = GL_FALSE; }")
+    assert _sites7(S4R, "fxnvSpecDrawn") == {("fxnvdraw.c", "fxnv_run"): 1}
+    # who writes TMU0's scale: fxtris.c fxRunPipeline (0.1.105's, from tmu_source[0]'s texture),
+    # P4's render start and its restore
+    w = r"\b(?:inv_)?[st]0scale\s*=(?!=)"
+    base = {("fxtris.c", "fxRunPipeline"): 4}
+    assert _writes7(BASE, w) == base
+    assert _writes7(S4R, w) == {**base, ("fxnvsetup.h", "fxnvSpecRenderStart"): 4,
+                                ("fxnvsetup.h", "fxnvSpecDrawn"): 4}
+    # nvP4Put: set by the render start, cleared by the restore; the restore's one test in fxnv_run
+    assert _writes7(S4R, r"\bnvP4Put\s*=(?!=)") == {("fxnvsetup.h", "fxnvSpecRenderStart"): 1,
+                                                     ("fxnvsetup.h", "fxnvSpecDrawn"): 1}
+    # old: S4 set the lobe's scale only where it found none - and left it there for good
+    s4 = _norm(_code(_body(_src7(S4, f"{GLIDE}/fxnvsetup.h"), "fxnvSpecRenderStart")))
+    assert ("if (!(fxMesa->s0scale > 0.0f) || !(fxMesa->t0scale > 0.0f)) { fxMesa->s0scale = "
+            "ti->sScale; fxMesa->t0scale = ti->tScale; fxMesa->inv_s0scale = 1.0F / ti->sScale; "
+            "fxMesa->inv_t0scale = 1.0F / ti->tScale; fxnv_p4_noscale++; }") in s4
+    assert "as = ti->sScale * fxMesa->inv_s0scale;" in s4 and "as = " not in rs
+    assert _writes7(S4, w) == {**base, ("fxnvsetup.h", "fxnvSpecRenderStart"): 4}
+    assert not [f for f in S4RFILES if "nvP4" in _src7(S4, f"{GLIDE}/{f}")]
+
+
+def test_s4r_p4s_arrays_are_each_contexts_own():
+    """R3: P4's coordinate array, its zero corner and TMU0's saved scale are members of the
+    context (fxdrv.h, zero from its calloc); no file-scope variable but S4's counters (counts
+    only) is left in fxnvsetup.h."""
+    for g in ("fxnv_p4_vec", "fxnv_p4_zero", "fxnv_p4_cap", "fxnv_p4_zc"):
+        assert [p for p in _files7(S4R, "src/mesa") if re.search(r"\b" + g + r"\b", _src7(S4R, p))] == [], g
+        # old: S4's file-scope statics
+        assert re.search(r"^static \w+ [^;(]*\b" + g + r"\b",
+                         strip_comments(_src7(S4, f"{GLIDE}/fxnvsetup.h")), re.M), g
+    su = _src7(S4R, f"{GLIDE}/fxnvsetup.h")
+    rs = _norm(_code(_body(su, "fxnvSpecRenderStart")))
+    for s in ("GLvector4f *v = &fxMesa->nvP4Zero;", "else if (fxMesa->nvP4Cap < VB->Size) { if "
+              "(fxMesa->nvP4Cap) _mesa_vector4f_free(&fxMesa->nvP4Vec); _mesa_vector4f_alloc("
+              "&fxMesa->nvP4Vec, 0, VB->Size, 32); fxMesa->nvP4Cap = fxMesa->nvP4Vec.storage ? "
+              "VB->Size : 0;", "GLfloat (*out)[4] = fxMesa->nvP4Vec.data;", "v = &fxMesa->nvP4Vec;",
+              "fxnvs_coord_zero(fxMesa->nvP4Zc); v->data = (GLfloat (*)[4]) fxMesa->nvP4Zc; "
+              "v->start = fxMesa->nvP4Zc;"):
+        assert s in rs, s
+    assert ("if (fxMesa->nvP4Cap) { _mesa_vector4f_free(&fxMesa->nvP4Vec); fxMesa->nvP4Cap = 0; }"
+            in _norm(_code(_body(su, "fxnvSpecFree"))))
+    # every reference to the members: fxdrv.h's declaration, fxnvsetup.h's three functions, fxnv_run
+    rx = r"\bnvP4\w+"
+    got = {p.rsplit("/", 1)[1]: _refs(_src7(S4R, p), rx) for p in _files7(S4R, "src/mesa")
+           if re.search(rx, _src7(S4R, p))}
+    assert got == {
+        "fxdrv.h": {None: {"nvP4Vec": 1, "nvP4Zero": 1, "nvP4Cap": 1, "nvP4Zc": 1, "nvP4Scale": 1,
+                           "nvP4Put": 1}},
+        "fxnvdraw.c": {"fxnv_run": {"nvP4Put": 1}},
+        "fxnvsetup.h": {"fxnvSpecRenderStart": {"nvP4Zero": 1, "nvP4Cap": 4, "nvP4Vec": 5,
+                                                "nvP4Put": 2, "nvP4Scale": 4, "nvP4Zc": 3},
+                        "fxnvSpecDrawn": {"nvP4Scale": 4, "nvP4Put": 1},
+                        "fxnvSpecFree": {"nvP4Cap": 2, "nvP4Vec": 1}}}
+    # fxnvsetup.h's file scope beside S3's: S4's includes, check, counters and declarations - no
+    # static variable
+    assert _fn_diff(_src7(S3FIX, f"{GLIDE}/fxnvsetup.h"), su)[3] == ([], [
+        '#include "fxnvspec.h"', '#include "teximage.h"',
+        "FXNV_CHK(st_s4, FXNVS_ST_NV_SPEC == FXD3S_NV_SPEC && FXD3S_NV_SPEC == FXD3S_NV_COLOR + 1);",
+        "unsigned long fxnv_p4_setups, fxnv_p4_built, fxnv_p4_loads, fxnv_p4_tmu1, fxnv_p4_starts,",
+        "fxnv_p4_fb[FXNVS_NFB], fxnv_p4_noscale;",
+        "static void fxSetupTextureNvZero_NoLock(GLcontext * ctx);",
+        "static void fxnv_p4_start(GLcontext *ctx);"])
+
+
+# every name the review added that code can reach, beside S1's, S2's, S3's and S4's
+NVREF4R = NVREF4 + r"|\bnvP4\w+|\bfxnv_p4_start\b"
+
+
+def _nv_map4r(ref):
+    out = {}
+    for p in _files7(ref, "src/mesa"):
+        if not p.endswith(".c") or p in (f"{MAIN}/nvcombine.c", f"{GLIDE}/fxnvdraw.c"):
+            continue
+        t = _src7(ref, p)
+        if not re.search(NVREF4R, t):
+            continue
+        r = _refs(t, NVREF4R)
+        if r:
+            out[p.rsplit("/", 1)[1]] = r
+    return out
+
+
+def test_s4r_every_new_reference_is_where_it_is_pinned():
+    """The .c files a game reaches hold S3's references again: S4's one reference pair, fxvb.c's
+    hook, is gone (R4); the review's names live in fxnvsetup.h, fxnvdraw.c fxnv_run and fxdrv.h,
+    pinned above."""
+    assert _nv_map4r(S4R) == _nvrefs3()
+    # old: S4's map, with fxvb.c's hook
+    want = _nvrefs3()
+    want["fxvb.c"]["fxCheckTexSizes"] = {"FXD3S_NV_SPEC": 1, "fxnvSpecRenderStart": 1}
+    assert _nv_map4r(S4) == want
+
+
+def _fn_norm(path, name):
+    """a function's instructions with in-function jump targets as offsets from its start and
+    every other address in the image (calls, tables) as ADDR"""
+    out = subprocess.run([MOBJDUMP, "-p", str(path)], capture_output=True, text=True,
+                         check=True).stdout
+    base = int(re.search(r"^ImageBase\s+([0-9a-f]+)$", out, re.M).group(1), 16)
+    size = int(re.search(r"^SizeOfImage\s+([0-9a-f]+)$", out, re.M).group(1), 16)
+    fn = _disasm(path)[name]
+    a0, a1 = fn[0][0], fn[-1][0] + 16
+
+    def addr(m):
+        x = int(m.group(1), 16)
+        if a0 <= x < a1:
+            return "F+%x" % (x - a0)
+        return "ADDR" if base <= x < base + size else m.group(0)
+    return [("%s %s" % (mn, re.sub(r"\b(?:0x)?([0-9a-f]{6,8})\b", addr,
+                                   re.sub(r"\s*<[^>]*>", "", ops)))).strip() for _, mn, ops in fn]
+
+
+def test_s4r_the_unset_render_start_is_0_1_105s_code():
+    """R4 in the binary: _fxCheckTexSizes is the S3 review's instruction for instruction, and
+    0.1.105's but for two GLcontext displacements S1's mtypes.h moved (logs/review/build.txt);
+    S4's carried its hook - 7 instructions more."""
+    for p, m in ((DLL7, DLL7_MD5), (DLL6, DLL6_MD5), (DLL5, DLL5_MD5), (DLL105, DLL105_MD5)):
+        _need_s2dll(p, m)
+    f7, f6, f5, f105 = (_fn_norm(p, "_fxCheckTexSizes") for p in (DLL7, DLL6, DLL5, DLL105))
+    assert len(f7) == 72 and f7 == f5
+    assert len(f105) == len(f7) and [(a, b) for a, b in zip(f105, f7) if a != b] == [
+        ("mov 0x16fd4(%edi),%esi", "mov 0x16fdc(%edi),%esi"),
+        ("testb $0x18,0x16c84(%edi)", "testb $0x18,0x16c8c(%edi)")]
+    calls = lambda f: sum(x.startswith("call ") for x in f)
+    nvspec = lambda f: f.count("cmp $0xa,%eax")             # d3state == FXD3S_NV_SPEC (10)
+    assert calls(f7) == calls(f105) == 5 and nvspec(f7) == nvspec(f105) == 0
+    # old: S4's - its hook's d3state test (twice: before and after the palette call) and the
+    # call to fxnvSpecRenderStart besides
+    assert len(f6) == 79 and calls(f6) == 6 and nvspec(f6) == 2
+
+
+def _s4r_dll_checks(path, md5):
+    data = _need_s2dll(path, md5)
+    assert b"[voodoo-cleanroom 0.1.107-nv10]" in data and b"[voodoo-cleanroom 0.1.105]" not in data
+    for s in (ADV_S4.encode(), b"nv10 totals: RETROGL_NV10=%s " + TOT_S4.encode(),
+              PROG_S3.encode(), P4_S4.encode(), S1TAIL.encode(),
+              b"# retrogl nv10 trace v1 - exe %s, RETROGL_NV10=%s, at most %lu MB (icdnv10s2/README.md)\n"):
+        assert data.count(s) == 1, s[:60]
+    out = subprocess.run([MNM, str(path)], capture_output=True, text=True, check=True).stdout
+    syms = {p[2]: p[1] for p in (ln.split() for ln in out.splitlines()) if len(p) == 3}
+    for s in ("_fxnvSpecDrawn", "_fxnvSpecFree", "_fxnvHwState", "_fxnvEmitUnits", "_fxnvInstall",
+              "_fxnvClassify", "_fxnvDestroy", "_fxCheckTexSizes", "_fxd3PaletteForDraw"):
+        assert syms.get(s) == "T", s
+    assert syms.get("_fxnv_p4_start") == "t" and syms.get("_fxnvSetupTexture_NoLock") == "t"
+    for s in ("_fxnv_p4_setups", "_fxnv_p4_built", "_fxnv_p4_loads", "_fxnv_p4_tmu1",
+              "_fxnv_p4_starts", "_fxnv_p4_fb", "_fxnv_p4_noscale"):
+        assert syms.get(s) == "B", s                            # the counters: counts only
+    # fxnvSpecRenderStart is static (inlined into fxnv_p4_start); no file-scope array of P4's
+    for s in ("_fxnvSpecRenderStart", "_fxnv_p4_vec", "_fxnv_p4_zero", "_fxnv_p4_cap", "_fxnv_p4_zc"):
+        assert s not in syms, s
+    funcs = _disasm(path)
+    assert len(funcs) > 3000 and sum(len(v) for v in funcs.values()) > 200000
+    bad = sorted({f for f, v in funcs.items() for i in v if _sse2(i[1], i[2])})
+    assert bad == [], f"SSE2 in {bad[:20]}"
+
+
+def test_s4r_the_dll_carries_the_review_and_no_sse2():
+    _s4r_dll_checks(DLL7, DLL7_MD5)
+    # old: S4's DLL - the render start extern, the arrays file-scope statics, no restore
+    out = subprocess.run([MNM, str(DLL6)], capture_output=True, text=True, check=True).stdout
+    s6 = {p[2]: p[1] for p in (ln.split() for ln in out.splitlines()) if len(p) == 3}
+    assert s6.get("_fxnvSpecRenderStart") == "T" and "_fxnvSpecDrawn" not in s6
+    assert "_fxnv_p4_start" not in s6
+    assert all(s6.get(s) == "b" for s in ("_fxnv_p4_vec", "_fxnv_p4_zero", "_fxnv_p4_cap",
+                                          "_fxnv_p4_zc"))
+
+
+def test_s4r_the_dll_imports_and_exports_what_0_1_105_does():
+    _s2_dll_tables(DLL7, DLL7_MD5)
+
+
+E2E7 = re.compile(r"^(s4[a-z]+)\s+(\w+)\s+(\d+) samples \(\s*(\d+) lit\) through the recorded "
+                  r"state, against nvref: source alpha max\s+(\S+) LSB \(lit\s+(\S+)\), destination "
+                  r"max\s+(\S+)(.*)$")
+P4FLAT7 = P4FLAT + ("p4noscale2", "p4sw", "p4evict", "p4afterv")
+
+
+def test_s4r_the_wine_run_passed_on_this_dll():
+    """nv10s4_check.py (the review's) on 26623b36 against 0.1.105's DLL: S4's arms with the
+    review's cases - the unset path byte for byte, P4 after a software draw (R4), an RGB-writing P4
+    dropped (R6a), the lobe evicted and downloaded again (R6b), DOOM 3's road to TMU0's scale 0
+    (R2), the restore's count (R1), the model's own error (R8); S3's checker on S3's arms. The same
+    harness on S4's DLL fails on the restore's count alone (the old value)."""
+    if not (WINE6.exists() and WINE6_S3.exists() and WINE6_OLD.exists()):
+        pytest.skip(f"{WINE6.parent}: the S4 review's Wine verdicts are absent - NOT checked")
+    lines = WINE6.read_text().splitlines()
+    assert lines[0] == f"nv10s4_check: ICD md5 {DLL7_MD5}, reference (0.1.105) md5 {DLL105_MD5}"
+    assert lines[-1] == "RESULT: PASS" and not [ln for ln in lines if re.match(r"\s*FAIL\b", ln)]
+    for arm in ("u4    r4  ", "u4d   r4d "):     # the unset path: byte for byte, the log too
+        got = [ln for ln in lines if ln.startswith(f"same {arm}")]
+        assert len(got) == 2 and all("byte for byte" in ln for ln in got), got
+        assert "the S4 probe's 15 ARB cases" in got[0]
+        assert 'beyond the candidate\'s one line "nv10: mode 0 ... GL_NV_register_combiners not ' \
+               'advertised, none of its entry points installed (0.1.105)"' in got[1]
+    for arm in ("f4    r4  ", "f4d   r4d ", "s4v   u4  ", "s4d   u4d ", "s4on  s4v ", "s4rat s4v ",
+                "s4fold s4v ", "s4nos s4v ", "s4vr  s4v ", "s4dr  s4d "):
+        assert any(ln.startswith(f"same {arm}") for ln in lines), arm
+    for arm in ("s4v", "s4d"):
+        assert any(ln.startswith(f"{arm}   P4 programming: 18 of 18 P4 draws") for ln in lines)
+        assert any(ln.startswith(f"{arm}   P4 coordinates: 18 of 18 P4 draws") for ln in lines)
+        for n in ("p4flat", "p4h3", "p4stale", "p4noscale", "p4noscale2", "o1p4_p4", "o3p4_p4"):
+            assert any(re.match(rf"{arm}\s+{n}\s+= p4span's draw", ln) for ln in lines), (arm, n)
+        assert f"{arm}   p4sw       = p4span's draw: every state but TMU1's and the palette tables " \
+            "(the draw before's; P4 reads neither), every vertex's coordinates and colour" in lines
+        assert f"{arm}   p4sw      after s4_pre_sw (GL_FEEDBACK, drawn in software - no draw " \
+            "recorded): P4's program, the lobe and its coordinates (section 2; R4)" in lines
+        ev = [ln for ln in lines if ln.startswith(f"{arm}   p4evict   the lobe evicted from TMU0")]
+        assert len(ev) == 1 and "2 downloads of its texels into TMU0" in ev[0], ev
+        cnt = [ln for ln in lines if ln.startswith(f"{arm}   the ICD's own counts: ")]
+        assert len(cnt) == 1 and ("64 draws under combiners, spec 18, bump_l 21, unknown 1 (p4rgb: "
+                                  "no form writes alpha and R, G, B); drawn with source alpha 0 2, "
+                                  "dropped ") in cnt[0], cnt
+        assert "one table made, downloaded twice (the first, and after p4ev_fill evicted it), " \
+               "never outside TMU0, 18 render starts" in cnt[0]
+        nos = {"s4v": "3 render start(s) found no TMU0 scale (p4noscale's after S1's rule left 0, "
+                      "p4noscale2's after p4noscale's draw put that 0 back, p4afterv's after a P2 "
+                      "drawn per vertex left 0)",
+               "s4d": "2 render start(s) found no TMU0 scale (p4noscale's after S1's rule left 0, "
+                      "p4noscale2's after p4noscale's draw put that 0 back; p4afterv's P2 was "
+                      "dropped and left p4ev_fill's)"}[arm]
+        assert cnt[0].endswith(nos), cnt[0][-300:]
+    for c, nd, dk in (("s4vr", 209, 1), ("s4dr", 208, 2)):
+        ln = [x for x in lines if x.startswith(f"same {c}")][0]
+        assert f"{nd} of 218 draws reused" in ln and "8 transformed" in ln and \
+            f"{dk} dropped before the transform" in ln, ln
+    for arm in ("s4rat", "s4fold", "s4nos"):
+        assert any(ln.startswith(f"{arm} the ICD's own counts: 64 draws under combiners, spec 18,") and
+                   ln.endswith("p4: nothing (P4 by S1's rule)") for ln in lines), arm
+    # end to end, R8: every flat P4 within the lobe's bilinear error + the rounding (lit: where
+    # F > 0.1), and within the design's outer bound; the other modes are S1's rule (>= 250)
+    e2e = {}
+    for ln in lines:
+        m = E2E7.match(ln)
+        if m:
+            e2e[(m.group(1), m.group(2))] = (int(m.group(4)), float(m.group(5)), float(m.group(6)),
+                                             m.group(8))
+    for arm in ("s4v", "s4d"):
+        for n in P4FLAT7:
+            lit, src, srclit, tail = e2e[(arm, n)]
+            assert src <= 3.02 + 0.5 and srclit <= 0.68 + 0.5, (arm, n, src, srclit)
+            assert tail.startswith(" - within 3.02 + 2 (each destination within 2d/255 x that + 2), "
+                                   "and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5;"), tail
+        assert e2e[(arm, "p4n")][1] > 2.0 and e2e[(arm, "p4neg")][0] == e2e[(arm, "p4far")][0] == 0
+    for arm in ("s4rat", "s4fold", "s4nos"):
+        for n in P4FLAT7:
+            lit, src, srclit, tail = e2e[(arm, n)]
+            assert (lit == 0 and "nothing lit" in tail) if n in ("p4neg", "p4far") else (
+                src >= 250.0 and "(S1's rule, the old behaviour: >= 250, outside)" in tail), (arm, n)
+    s3 = WINE6_S3.read_text().splitlines()
+    assert s3[0] == f"nv10s3_check: ICD md5 {DLL7_MD5}, reference (0.1.105) md5 {DLL105_MD5}"
+    assert s3[-1] == "RESULT: PASS" and not [ln for ln in s3 if re.match(r"\s*FAIL\b", ln)]
+    for arm in ("u1   r1", "u1d  r1d", "u3   r3", "u3d  r3d", "f3   r3", "f3d  r3d", "s3v  u3",
+                "s3d  u3d", "s3vr s3v", "s3dr s3d"):
+        assert any(ln.startswith(f"same {arm}") for ln in s3), arm
+    # old: S4's DLL through the same harness - the counts' last number (render starts with no
+    # TMU0 scale: p4noscale2's start found the lobe's scale S4 left behind) and nothing else
+    old = WINE6_OLD.read_text().splitlines()
+    assert old[0] == f"nv10s4_check: ICD md5 {DLL6_MD5}, reference (0.1.105) md5 {DLL105_MD5}"
+    assert old[-3:-2] == ["RESULT: FAIL"] and "RESULT: PASS" not in old
+    of = [ln.strip() for ln in old if re.match(r"\s*FAIL\b", ln)]
+    pv = "[2, 12, 2, 6, 20, 1, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 21]"
+    pd = "[2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 0, 20]"
+    assert of == [ln.strip() for ln in old[-2:]] == [
+        f"FAIL s4v: the ICD's counts - programs {pv} (want {pv}), p4 [18, 18, 1, 2, 0, 18, 1, 1, 0, "
+        "2] (want [18, 18, 1, 2, 0, 18, 1, 1, 0, 3]), totals line lacks []",
+        f"FAIL s4d: the ICD's counts - programs {pd} (want {pd}), p4 [18, 18, 1, 2, 0, 18, 1, 1, 0, "
+        "1] (want [18, 18, 1, 2, 0, 18, 1, 1, 0, 2]), totals line lacks []"], of
+    keep = lambda t: [ln for ln in t if not re.match(r"\s*FAIL\b|nv10s4_check: |RESULT: |"
+                                                     r"s4[vd]   the ICD's own counts: ", ln)]
+    assert keep(old) == keep(lines)
+
+
+def test_s4r_the_harness_runs_the_reviews_cases():
+    tools = CR / "tools"
+    paths = [tools / f for f in ("nv10s4_probe.c", "nv10s4_check.py")]
+    if not all(p.exists() for p in paths):
+        pytest.skip(f"{tools}: the nv10s4 harness is absent - NOT checked")
+    probe, check = (p.read_text() for p in paths)
+    for n in REVIEW_CASES:
+        assert re.search(r'"%s"' % n, probe), n
+    # S3's main loads neither feedback entry point: the review's cases load their own
+    rv = probe[probe.index("static void s4_review_cases(void)\n{"):]
+    assert "LOAD(glFeedbackBuffer);" in rv and "LOAD(glRenderMode);" in rv
+    assert rv.index("p_glRenderMode(P_GL_FEEDBACK);") < rv.index('case_end("s4_pre_sw", 0);') < \
+        rv.index('p4_draw("p4sw", 1, tx_bump_s, tx_ncube, hspan, 4, 0);')
+    # p4rgb: P4's program and blend with R, G, B and alpha written
+    i = rv.index('case_end("p4rgb", 1);')
+    assert "state(1, P_GL_DST_ALPHA, P_GL_SRC_ALPHA, 1, 1);" in rv[:i] and "prog_P4();" in rv[:i]
+    assert "#define NEV 136" in probe and "for (i = 0; i < NEV; i++) {" in rv
+    assert 'tex_rgba(&tx_flatv, 8, 8, t_flat);\n   p2_draw("p2flat_v", 1, tx_flatv, tx_ncube, ' \
+           'lv_var);\n   p4_draw("p4afterv",' in rv
+    for s in ('P4SAME = ["p4flat", "p4h3", "p4stale", "p4noscale", "o1p4_p4", "o3p4_p4", "p4noscale2"]',
+              'P4SAME0 = ["p4sw"]', 'NOSCALE = {"s4v": 3, "s4d": 2}', "NEV = 136",
+              'NDRAWS = {"o1p4_reset": 0, "s4_pre_sw": 0, "p4rgb": 0, "p4ev_fill": NEV}',
+              'NDRAWS_V = {"p2flat_v": 1}', 'NDRAWS_D = {"p2flat_v": 0}', 'DROP = ["p4rgb"]',
+              "BOUND = 3.02 ", "ROUND = 0.5", "LIT = 0.68 ", "LIT_F = 0.1",
+              "elif wa > BOUND + ROUND or wl > LIT + ROUND:"):
+        assert s in check, s
+    # old: S4's harness ran none of the review's cases, and its verdict carries none of them
+    assert "NOSCALE = 1" not in check
+    if WINE5.exists():
+        t5 = WINE5.read_text()
+        assert not [n for n in REVIEW_CASES if re.search(r"\b%s\b" % n, t5)]
+
+
+def test_s4r_the_live_run_passes_s4s_check():
+    """DOOM 3 demo1 under Wine on 26623b36 (logs/d3_review): S4's trace checker passes it, every
+    spec draw is P4's, one lobe downloaded once; P4's render starts reach the lobe's coordinates in
+    the same share of P4 draws as on S4's DLL (logs/d3: the fraction, not a whole-run count, which
+    differs by about 1,000 draws between identical runs)."""
+    import json
+    new, run, log = (D3RUN7 / "run43_check.json", D3RUN7 / "run43_run.txt",
+                     D3RUN7 / "run43_retrogl.log")
+    old_log = D3RUN / "run1_retrogl.log"
+    if not all(p.exists() for p in (new, run, log, old_log)):
+        pytest.skip(f"{D3RUN7}: the review's live run is absent - NOT checked")
+    r = json.loads(new.read_text())
+    txt = run.read_text()
+    assert ("icd %s 3039823 " % DLL7_MD5) in txt and ("opengl32.dll in the tree %s" % DLL7_MD5) in txt
+    assert "cfg wait 2300;vid_restart;wait 120;quit" in txt and "doom3: exited rc=0" in txt
+    assert r["header"] == {"exe": "DOOM3.exe", "mode": "flat", "cap_mb": 1000}
+    assert r["pass"] and r["failed"] == [] and r["stage"] == "S4"
+    abk = r["act_by_kind"]
+    assert set(abk) == {"falloff p1", "bump_l p2", "bump_l p2v", "color p35", "spec p4"}
+    assert abk["spec p4"] == r["kinds"]["spec"] == r["programs_drawn"]["P4 -"] > 50000
+    t = r["totals"]
+    assert t["act_zero"] == t["act_drop"] == 0 and t["unknown"] == t["soft"] == 0
+    assert t["spec"] == r["p4_line"]
+
+    def p4(path):
+        ln = [x for x in path.read_text().splitlines() if x.startswith("nv10 p4: ")][-1]
+        m = re.match(r"nv10 p4: drawn (\d+) .*?; texture setups (\d+); lobe tables made (\d+); lobe "
+                     r"downloads into TMU0 (\d+) .*?; setups that left it outside TMU0 (\d+) .*?; "
+                     r"render starts (\d+), of those at the table's zero corner .*?: unit 1 not the "
+                     r"normalisation cube (\d+), fewer than 3 coordinates (\d+), no table (\d+); "
+                     r"render starts with no TMU0 scale (\d+)$", ln)
+        return [int(x) for x in m.groups()]
+    d, setups, made, loads, out, starts, fb0, fb1, fb2, nosc = p4(log)
+    assert d == r["p4_line"] and made == loads == 1 and out == fb0 == fb1 == fb2 == 0
+    assert 0 < starts <= d and 0 < setups <= d and 0 < nosc < starts
+    # the old value, S4's DLL (logs/d3, run 1): the same shares of P4 draws
+    d6, _, _, _, _, starts6, _, _, _, nosc6 = p4(old_log)
+    assert abs(starts / d - starts6 / d6) < 0.001 and abs(nosc / d - nosc6 / d6) < 0.001
+
+
+R2RUN = EVID4 / "logs/r2"
+R2_DLL_MD5 = "1a7874278b12305b8c86663f8eb06d46"   # 6406e7a + logs/r2/instrument.py (scratch, not kept)
+R2LINE = re.compile(r"^r2 state (\d+): _NEW_TEXTURE TMU0 scale writes (\d+) \(of them 0: (\d+)\), not "
+                    r"written \(no driver data\) (\d+); render starts (\d+), with TMU0 scale not > 0 "
+                    r"(\d+), of those carrying TMU0 coordinates (\d+)$")
+
+
+def _r2_block(path):
+    """{state: (writes, zero writes, kept, render starts, scale-0 starts, ... with TMU0 coordinates)}
+    and [(state, kind, n)] of the r2 p4 lines, from the last context's block of a log"""
+    lines = path.read_text().splitlines()
+    first = max(i for i, ln in enumerate(lines) if ln.startswith("r2 state 0: "))
+    st, p4 = {}, []
+    for ln in lines[first:]:
+        m = R2LINE.match(ln)
+        if m:
+            st[int(m.group(1))] = tuple(int(x) for x in m.groups()[1:])
+            continue
+        m = re.match(r"^r2 p4 render starts with no TMU0 scale, the last scale write by state (\d+) "
+                     r"\((0|not 0|none yet)\): (\d+)$", ln)
+        if m:
+            p4.append((int(m.group(1)), m.group(2), int(m.group(3))))
+        elif ln.startswith("r2 "):
+            raise AssertionError(ln)
+    return st, p4
+
+
+def test_s4r_dooms_p4_starts_with_no_tmu0_scale_follow_a_p2_drawn_per_vertex():
+    """R2 measured (logs/r2): the instrumented review DLL on DOOM 3 demo1. Every P4 render start
+    that found no TMU0 scale came after a scale write by state 3 (FXD3S_DOT3V: a P2 drawn per
+    vertex, untextured), and every scale write in that state is 0; no other state writes a 0. On
+    the unset ARB path (run 42) 0.1.105's own DOT3 vertex mode writes the same zeros and never
+    draws TMU0 coordinates with them. The probe's p4afterv reproduces it (Wine)."""
+    paths = [R2RUN / f for f in ("instrument.py", "run41_run.txt", "run41_retrogl.log",
+                                 "run42_run.txt", "run42_retrogl.log")]
+    if not all(p.exists() for p in paths):
+        pytest.skip(f"{R2RUN}: the R2 runs are absent - NOT checked")
+    import ast
+    ins, run41, _, run42, _ = (p.read_text() for p in paths)
+    # the instrumentation patches the review's source - every needle once; S4's lacks P4's
+    subs = [tuple(ast.literal_eval(a) for a in n.args[:2])
+            for n in ast.walk(ast.parse(ins)) if isinstance(n, ast.Call)
+            and getattr(n.func, "id", None) == "sub"]
+    assert [f for f, _ in subs] == ["fxvb.c", "fxvb.c", "fxtris.c", "fxnvsetup.h", "fxapi.c"]
+    for f, old in subs:
+        assert _src7(S4R, f"{GLIDE}/{f}").count(old) == 1, (f, old[:60])
+    assert _src7(S4, f"{GLIDE}/fxnvsetup.h").count(subs[3][1]) == 0      # old: S4's no-scale branch
+    for txt, arm in ((run41, "icdnt"), (run42, "icdarb")):
+        assert txt.startswith(f"icd {R2_DLL_MD5} ") and f"arm {arm}, cfg wait 2300;vid_restart;" \
+            "wait 120;quit" in txt and f"opengl32.dll in the tree {R2_DLL_MD5}" in txt
+        assert "doom3: exited rc=0" in txt
+    st, p4 = _r2_block(paths[2])
+    # state 3: every TMU0 scale write 0, every render start with no scale and no TMU0 coordinates
+    w, z, kept, rs, rs0, rs0t = st[3]
+    assert w == z > 100000 and kept == 0 and rs == rs0 > 100000 and rs0t == 0
+    assert {s: v[1] for s, v in st.items() if s != 3} == {s: 0 for s in st if s != 3}
+    assert {s: v[5] for s, v in st.items()} == {s: 0 for s in st}   # no TMU0 coordinates at scale 0
+    assert {0, 1, 3, 9, 10}.issubset(st) and st[10][0] == 0 and st[10][2] > 0   # P4 writes none
+    # P4: one line, the last write by state 3, a zero - as many as the p4 line counts
+    nl = [x for x in paths[2].read_text().splitlines() if x.startswith("nv10 p4: ")][-1]
+    nos = int(re.search(r"render starts with no TMU0 scale (\d+)$", nl).group(1))
+    assert p4 == [(3, "0", nos)] and nos > 0
+    # the unset ARB path: 0.1.105's DOT3 vertex mode, the same zeros, never drawn with TMU0
+    # coordinates; no P4, no r2 p4 line
+    sa, pa = _r2_block(paths[4])
+    w, z, kept, rs, rs0, rs0t = sa[3]
+    assert w == z > 100000 and rs == rs0 > 100000 and rs0t == 0 and pa == []
+    assert {s: v[5] for s, v in sa.items()} == {s: 0 for s in sa} and 10 not in sa
+    assert "nv10 p4: " not in paths[4].read_text()
+    # old: S4's DLL (logs/d3 run 1) - the same share of P4 render starts found no scale
+    old = (D3RUN / "run1_retrogl.log").read_text().splitlines()
+    ol = [x for x in old if x.startswith("nv10 p4: ")][-1]
+    d6 = int(re.match(r"nv10 p4: drawn (\d+) ", ol).group(1))
+    n6 = int(re.search(r"render starts with no TMU0 scale (\d+)$", ol).group(1))
+    d41 = int(re.match(r"nv10 p4: drawn (\d+) ", nl).group(1))
+    assert n6 > 0 and abs(n6 / d6 - nos / d41) < 0.001

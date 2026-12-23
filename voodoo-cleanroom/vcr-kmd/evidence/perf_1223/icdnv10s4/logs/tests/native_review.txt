@@ -1,0 +1,167 @@
+# cd <worktree>; for each NV10 native test: gcc -std=c11 -O0 -g -Wall -I tests/native -I tests/native/stubs tests/native/<t>.c -lm -o <scratch>/<t> && <scratch>/<t>   (2026-12-23, the S4 review)
+# the review changes no header these tests pin: each pin against the fork at the review's head 6406e7a
+#   tests/native/fxnv10_pin.h == 6406e7a:src/mesa/drivers/glide/fxnv10.h
+#   tests/native/fxnvhw_pin.h == 6406e7a:src/mesa/drivers/glide/fxnvhw.h
+#   tests/native/fxnvmatch_pin.h == 6406e7a:src/mesa/drivers/glide/fxnvmatch.h
+#   tests/native/fxnvspec_pin.h == 6406e7a:src/mesa/drivers/glide/fxnvspec.h
+#   git diff --stat 97ad2f9 6406e7a -- fxnvspec.h fxnvmatch.h fxnvhw.h fxnv10.h: 0 lines
+
+## test_icd_nv10_spec
+# gcc exit 0, 0 warning(s)
+== ICD 0.1.107-nv10 S4: P4 in the flat mode - the lobes, their coordinates, the pass (fxnvspec.h) ==
+    header: pinned copy: tests/native/fxnvspec_pin.h (== the fork's S4 fxnvspec.h)
+  [ ok ] header_under_test
+  [ ok ] the_lobes_and_their_sizes
+  [ ok ] the_tables
+    lobe 31.4 at 64: max 3.0197 LSB (design 2.98), F > 0.1 0.6740 (design 0.67)
+    lobe 45.0 at 64: max 2.1875 LSB (design 2.17), F > 0.1 0.5325 (design 0.52)
+    lobe 60.0 at 128: max 0.8389 LSB (design 0.96), F > 0.1 0.5181 (design 0.52)
+    lobe 75.0 at 128: max 0.6761 LSB (design 0.68), F > 0.1 0.6761 (design 0.68)
+    75 at 64: max 2.0000, F > 0.1 2.0000
+    75 at 32: max 7.0000
+    first draft (31.4, R 0.64): max 2.8136, F > 0.1 0.5540
+  [ ok ] t_bilinear_error
+  [ ok ] t_coordinates
+  [ ok ] t_state_units_program
+    53064 evaluations (1416 lit): source alpha max 2.000 LSB (bound 3.02 + 2), destination max 4.000; S1's rule 255.0; the other texel centre 8.929
+  [ ok ] t_end_to_end_against_nvref
+  [ ok ] t_perspective_interpolation
+-- ICD 0.1.107-nv10 S4: P4 in the flat mode - the lobes, their coordinates, the pass (fxnvspec.h): 8/8 tests passed --
+# exit 0
+
+## test_icd_nv10_state
+# gcc exit 0, 0 warning(s)
+== ICD 0.1.107-nv10 S1: GL_NV_register_combiners' state, errors, queries, switch (fxnv10.h) ==
+    fxnv10.h: pinned copy: tests/native/fxnv10_pin.h (== fork cff1231 fxnv10.h)
+  [ ok ] header_under_test
+  [ ok ] the_initial_state_is_the_specs_table
+  [ ok ] num_general_two_is_accepted_three_rejected
+    60 failing calls: wrong ones OLD 0, OFF 0, NEW 0
+  [ ok ] every_spec_error_changes_nothing
+  [ ok ] the_edges_the_spec_allows_are_accepted
+  [ ok ] a_call_that_changes_nothing_returns_before_any_flush
+  [ ok ] constants_are_clamped_to_0_1
+  [ ok ] getters_round_trip
+  [ ok ] push_and_pop_restore_the_program
+  [ ok ] the_switch_reads_its_words
+  [ ok ] advertised_only_with_a_mode_in_scope_with_cube_maps_and_dot3
+  [ ok ] s1_every_draw_under_combiners_takes_the_defined_fallback
+  [ ok ] exe_name_is_the_file_after_the_last_separator
+    nvref.h: 8187192 validation calls with 4 units, 0 differ; 8187192 with 2 units, 33364 differ (0 not a refused TEXTURE2/3)
+    nvref.h: NUM_GENERAL_COMBINERS_NV, 60021 floats: 0 differ (the reviewed rounding: 1, at 0x1.fffffep-2)
+  [ ok ] fxnv10_h_agrees_with_s0bs_reference
+-- ICD 0.1.107-nv10 S1: GL_NV_register_combiners' state, errors, queries, switch (fxnv10.h): 14/14 tests passed --
+# exit 0
+
+## test_icd_nv10_match
+# gcc exit 0, 0 warning(s)
+== ICD 0.1.107-nv10 S2: the matcher, its forms and its cache (fxnvmatch.h) ==
+    header: pinned copy: tests/native/fxnvmatch_pin.h (== the fork's S2 fxnvmatch.h)
+  [ ok ] header_under_test
+  [ ok ] the_five_programs_give_their_kinds
+  [ ok ] each_program_after_any_other_keeps_its_kind
+    1250 fragment(s) with N.L above 1; the unclamped BUMP_L differs on 237 of 4000 (by up to 1.700), the SPEC form squaring without max(0) on 2369
+  [ ok ] each_claim_equals_nvref_on_random_inputs
+    2140 dead change(s): 2140 kept kind and key; a whole-program key moved on 2140
+  [ ok ] dead_arguments_keep_the_kind_and_the_key
+  [ ok ] live_arguments_change_the_kind
+    14613 claim(s) (falloff 2873, bump_l 2364, spec 2023, amb 1991, color 5362), 6050 unknown, 3753 refused by GL (21000 two-field samples); wrong claims 0; the naive matcher wrong on 1892
+  [ ok ] every_claim_on_changed_programs_is_sound
+    one frame: 17 passes, 7 structural keys, 13 distinct whole programs
+  [ ok ] seven_keys_a_constant_keeps_the_key_a_mask_moves_it
+    4 frames of 17 passes: 68 lookups, 7 misses (frame 1: 7 of 17); a serial-keyed cache: 68 misses
+  [ ok ] replaying_a_frame_misses_only_on_first_sight
+  [ ok ] the_cache_answers_as_the_matcher
+  [ ok ] old_face_mode_under_combiners_new_hook_gives_the_kind
+  [ ok ] the_targets_each_kind_reads
+  [ ok ] other_spellings_and_pseudo_registers
+  [ ok ] a_hash_match_alone_is_no_hit
+  [ ok ] the_builder_keeps_what_a_value_can_cross
+    20000 walks (9434 refused by GL and redrawn): 4104 distinct keys; falloff 2029, bump_l 1376, spec 1042, amb 958, color 2727, unknown 11868; equal keys with another answer: 0
+      equal old keys: spec/- and unknown/-
+      equal old keys: falloff/- and unknown/-
+      equal old keys: falloff/- and unknown/-
+      equal old keys: falloff/- and unknown/-
+    old key R5 the component without BLUE: 136 clash(es), 40 of the first 40 hand a wrong kind
+      equal old keys: color/ignore and unknown/-
+      equal old keys: color/inverse and unknown/-
+      equal old keys: color/modulate and unknown/-
+      equal old keys: color/ignore and unknown/-
+    old key R7 the cd output without cdDot: 19 clash(es), 19 of the first 40 hand a wrong kind
+      equal old keys: unknown/- and falloff/-
+      equal old keys: unknown/- and falloff/-
+      equal old keys: unknown/- and falloff/-
+      equal old keys: unknown/- and falloff/-
+    old key R8 the sum output without A and B: 9 clash(es), 9 of the first 40 hand a wrong kind
+  [ ok ] equal_keys_give_equal_answers_on_random_walks
+    R5 P1's G: TEX0's ALPHA against its BLUE: falloff/- and unknown, keys differ in 1 word(s)
+    R6 BUMP_L through the sum: abDot 1 against 0: bump_l/- and unknown, keys differ in 1 word(s)
+    R7 P3's CD: a product against a dot: color/modulate and unknown, keys differ in 1 word(s)
+    R8 BUMP_L through the sum: A reads TEX1 against TEX0: bump_l/- and unknown, keys differ in 1 word(s)
+    R1 SPARE0_PLUS_SECONDARY: SECONDARY = 0 x 0 against TEX0: color/modulate and unknown, keys differ in 2 word(s)
+    R2 E_TIMES_F: E = SPARE1 against TEX1: color/modulate and unknown, keys differ in 4 word(s)
+    K13 BUMP_L through the sum: the sum against the mux: bump_l/- and unknown, keys differ in 1 word(s)
+    K31 the CD output writes SPARE1 against TEXTURE0: color/ignore and unknown, keys differ in 1 word(s)
+  [ ok ] each_field_a_kind_turns_on_moves_the_key
+-- ICD 0.1.107-nv10 S2: the matcher, its forms and its cache (fxnvmatch.h): 17/17 tests passed --
+# exit 0
+
+## test_icd_nv10_hw
+# gcc exit 0, 0 warning(s)
+== ICD 0.1.107-nv10 S3: the hardware programs, A's table and the palette owner (fxnvhw.h) ==
+    header: pinned copy: tests/native/fxnvhw_pin.h (== the fork's S3 fxnvhw.h)
+  [ ok ] header_under_test
+  [ ok ] each_kind_gets_its_state
+  [ ok ] the_units_each_state_emits
+  [ ok ] p1_is_exact
+    A paletted: worst 3.261 LSB; the byte-light table 5.546
+  [ ok ] a_paletted_is_within_4_lsb
+    A on _flat: worst 0.9960 LSB
+  [ ok ] a_on_flat_is_exact
+  [ ok ] a_unpaletted_is_the_flat_normals_term
+    P3/P5 V=modulate: worst 2.817 LSB
+    P3/P5 V=inverse: worst 2.753 LSB
+    P3/P5 V=ignore: worst 2.100 LSB
+  [ ok ] p3_p5_are_within_3_lsb
+    P2 draw mode, constant light: worst 3.498 LSB
+  [ ok ] p2_draw_mode_is_within_4_lsb
+    P2 vertex mode, constant light: the ratio fits (612697): worst 7.494 LSB; the ratio clamps (64935): 191.000; a flat term under 32 (90368): 255.000
+    cg (250, 128, 140), z 26: the normal facing the light 52, GL 237.85
+    cb (250, 140, 150), z 46: the normal facing the light 92, GL 245.78
+    cb, the flat normal: 46, GL 46.06
+  [ ok ] p2_vertex_mode_is_the_first_order_model
+  [ ok ] p2_reads_no_primary_colour
+  [ ok ] the_constants
+    P1: right 0.000, local/other swapped 255.000, iterated alpha in a combine 238.000
+    A: right 2.291, local/other swapped 254.000, iterated alpha in a combine 184.000
+    A _flat: right 0.948, local/other swapped 199.405, iterated alpha in a combine 186.239
+    P3: right 1.638, local/other swapped 198.400, iterated alpha in a combine 96.213
+    P2 draw: right 3.471, local/other swapped 255.000, iterated alpha in a combine 254.000
+    A's table halved 130.000, from the wrong vector 254.000; P2's halved 130.000
+  [ ok ] the_contract_mutations_fail
+  [ ok ] the_palette_owner
+-- ICD 0.1.107-nv10 S3: the hardware programs, A's table and the palette owner (fxnvhw.h): 14/14 tests passed --
+# exit 0
+
+## test_nvref
+# gcc exit 0, 0 warning(s)
+== nvref (NV_register_combiners reference, design S0b) ==
+  [ ok ] t_mappings_table4
+  [ ok ] t_scale_bias_order_and_clamp
+  [ ok ] t_dot_products
+  [ ok ] t_dot_then_sum_interpretation
+  [ ok ] t_mux_sense_and_incoming_spare0
+  [ ok ] t_portions_read_the_incoming_set
+  [ ok ] t_general_component_usage
+  [ ok ] t_number_of_stages
+  [ ok ] t_final_combiner_formula
+  [ ok ] t_final_pseudo_registers
+  [ ok ] t_register_set_table1
+  [ ok ] t_texel_table2
+  [ ok ] t_initial_state_tables5_6
+  [ ok ] t_undefined_reads_show
+  [ ok ] t_setter_errors
+  [ ok ] t_p4_specular_f
+  [ ok ] t_fixture_passes_in_code_order
+-- nvref (NV_register_combiners reference, design S0b): 17/17 tests passed --
+# exit 0

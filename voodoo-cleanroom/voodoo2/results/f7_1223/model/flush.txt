@@ -1,0 +1,5 @@
+x87_10's FIFO bus stall by packet kind (pass UX, layout 0x0000bc00; p5model.py with and without pktcost.FifoStores)
+TRIS loop compare at ['0x408053']
+strip/fan calls 259 packets 174 vertices 772 (4.4 a packet) bus 28082 (161 a packet, 36.4 a vertex)
+tris      calls 13 packets 62 vertices 786 (12.7 a packet) bus 11020 (178 a packet, 14.0 a vertex)
+sum bus 39102 over 272 calls, 1558 vertices

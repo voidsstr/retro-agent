@@ -1,0 +1,16 @@
+# the S4 arms' dumps from S4's DLL 2f1a1a9c under the review's harness (NV10S4_RUN=9202, the run behind
+# s4_results_old_dll_2f1a1a9c.txt); every line equals the same dump's line in dumps.md5 (the review's DLL 26623b36, run 9201)
+ff79aa8f18634301886c2482ab3e1004  s4/f4d.dump
+8e01a7949f2c40d0b7e6ffcebf2f3af3  s4/f4.dump
+ff79aa8f18634301886c2482ab3e1004  s4/r4d.dump
+8e01a7949f2c40d0b7e6ffcebf2f3af3  s4/r4.dump
+279d47631a8b699aa17f717205e6bcd4  s4/s4d.dump
+279d47631a8b699aa17f717205e6bcd4  s4/s4dr.dump
+f33d556e6424b6c9075d08a74034dd61  s4/s4fold.dump
+f33d556e6424b6c9075d08a74034dd61  s4/s4nos.dump
+1af46164d7dbcf75da61b82a061bea03  s4/s4on.dump
+f33d556e6424b6c9075d08a74034dd61  s4/s4rat.dump
+1af46164d7dbcf75da61b82a061bea03  s4/s4v.dump
+1af46164d7dbcf75da61b82a061bea03  s4/s4vr.dump
+ff79aa8f18634301886c2482ab3e1004  s4/u4d.dump
+8e01a7949f2c40d0b7e6ffcebf2f3af3  s4/u4.dump

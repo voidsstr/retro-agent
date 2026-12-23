@@ -1,0 +1,185 @@
+_mgl_pkt_x87_10  drain instructions 173 (x87  88, integer  85) clocks 142.0  branches=10 div_shadow=19 fdiv=1 fifo_stores=10 fp_ins=88 fpstall=3 fxch=15 fxch_free=15 instructions=173 loads=76 pairs=52 stores=30 taken=1
+_mgl_pkt_x87_10  sink  instructions 172 (x87  88, integer  84) clocks 142.0  branches=11 div_shadow=19 fdiv=1 fp_ins=88 fpstall=3 fxch=15 fxch_free=15 instructions=172 loads=76 pairs=51 stores=28 taken=3
+_mgl_pkt_x87_a9  drain instructions 182 (x87  96, integer  86) clocks 162.0  branches=12 div_shadow=18 fdiv=1 fifo_stores=9 fp_ins=96 fpstall=9 fxch=15 fxch_free=15 instructions=182 loads=81 pairs=51 stores=28 taken=1
+_mgl_pkt_x87_a9  sink  instructions 181 (x87  96, integer  85) clocks 162.0  branches=13 div_shadow=18 fdiv=1 fp_ins=96 fpstall=9 fxch=15 fxch_free=15 instructions=181 loads=81 pairs=50 stores=26 taken=3
+_mgl_pkt_x87_a7  drain instructions 161 (x87  88, integer  73) clocks 141.0  branches=10 div_shadow=16 div_wait=2 fdiv=1 fifo_stores=7 fp_ins=88 fpstall=7 fpstall_div=2 fxch=15 fxch_free=15 instructions=161 loads=70 pairs=45 stores=24 taken=1
+_mgl_pkt_x87_a7  sink  instructions 160 (x87  88, integer  72) clocks 141.0  branches=11 div_shadow=16 div_wait=2 fdiv=1 fp_ins=88 fpstall=7 fpstall_div=2 fxch=15 fxch_free=15 instructions=160 loads=70 pairs=44 stores=22 taken=3
+_mgl_pkt_x87_9   drain instructions 222 (x87 116, integer 106) clocks 206.0  branches=16 div_shadow=34 fdiv=1 fifo_stores=9 fp_ins=116 fpstall=10 fxch=23 fxch_free=18 instructions=222 loads=99 pairs=54 stores=32 taken=1
+_mgl_pkt_x87_9   sink  instructions 221 (x87 116, integer 105) clocks 206.0  branches=17 div_shadow=34 fdiv=1 fp_ins=116 fpstall=10 fxch=23 fxch_free=18 instructions=221 loads=99 pairs=53 stores=30 taken=3
+_mgl_pkt_x87_7   drain instructions 200 (x87 107, integer  93) clocks 184.0  branches=14 div_shadow=34 fdiv=1 fifo_stores=7 fp_ins=107 fpstall=10 fxch=22 fxch_free=18 instructions=200 loads=88 pairs=50 stores=28 taken=1
+_mgl_pkt_x87_7   sink  instructions 199 (x87 107, integer  92) clocks 184.0  branches=15 div_shadow=34 fdiv=1 fp_ins=107 fpstall=10 fxch=22 fxch_free=18 instructions=199 loads=88 pairs=49 stores=26 taken=3
+
+_mgl_pkt_x87_10, drain path: issue clock, clocks it added, instruction
+   1.0  +1.0  mov    esi,DWORD PTR [esp+0x50]
+   1.0  +0.0  mov    eax,DWORD PTR [esp+0x4c]
+   2.0  +1.0  mov    edi,DWORD PTR [esp+0x54]
+   2.0  +0.0  mov    ecx,DWORD PTR ds:0x4a50c8
+   3.0  +1.0  cmp    esi,eax
+   3.0  +0.0  jae    4087c5 <_mgl_pkt_x87_10+0x8f5>
+   4.0  +1.0  lea    eax,[esi+0x28]
+   4.0  +0.0  lea    edx,[edi+0x28]
+   5.0  +1.0  mov    DWORD PTR [esp+0x50],eax
+   5.0  +0.0  mov    DWORD PTR [esp+0x54],edx
+   6.0  +1.0  fld    DWORD PTR [ebx]
+   7.0  +1.0  fmul   DWORD PTR ds:0x4a5068
+   8.0  +1.0  fld    DWORD PTR [ebx]
+   9.0  +1.0  fmul   DWORD PTR ds:0x4a506c
+  10.0  +1.0  fld    DWORD PTR [ebx+0x4]
+  11.0  +1.0  fmul   DWORD PTR ds:0x4a5078
+  12.0  +1.0  fld    DWORD PTR [ebx+0x4]
+  13.0  +1.0  fmul   DWORD PTR ds:0x4a507c
+  14.0  +1.0  mov    eax,DWORD PTR [esi]
+  14.0  +0.0  mov    edx,DWORD PTR [esi+0x4]
+  15.0  +1.0  mov    DWORD PTR [edi],eax
+  15.0  +0.0  mov    DWORD PTR [edi+0x4],edx
+  16.0  +1.0  faddp  st(2),st
+  17.0  +1.0  faddp  st(2),st
+  18.0  +1.0  fld    DWORD PTR [ebx+0x8]
+  19.0  +1.0  fmul   DWORD PTR ds:0x4a5088
+  20.0  +1.0  fld    DWORD PTR [ebx+0x8]
+  21.0  +1.0  fmul   DWORD PTR ds:0x4a508c
+  21.0  +0.0  fxch   st(1)
+  22.0  +1.0  faddp  st(3),st
+  23.0  +1.0  mov    eax,DWORD PTR [esi+0x8]
+  23.0  +0.0  mov    edx,DWORD PTR [esi+0xc]
+  24.0  +1.0  faddp  st(1),st
+  24.0  +0.0  fxch   st(1)
+  25.0  +1.0  fadd   DWORD PTR ds:0x4a5098
+  25.0  +0.0  fxch   st(1)
+  27.0  +2.0  fadd   DWORD PTR ds:0x4a509c
+  27.0  +0.0  fxch   st(1)
+  30.0  +3.0  fstp   DWORD PTR [esp+0x4]
+  32.0  +2.0  fst    DWORD PTR [esp]
+  33.0  +1.0  fld    DWORD PTR [ebx]
+  34.0  +1.0  fmul   DWORD PTR ds:0x4a5060
+  35.0  +1.0  fld    DWORD PTR [ebx]
+  36.0  +1.0  fmul   DWORD PTR ds:0x4a5064
+  37.0  +1.0  fld    DWORD PTR [ebx+0x4]
+  38.0  +1.0  fmul   DWORD PTR ds:0x4a5070
+  39.0  +1.0  fld    DWORD PTR [ebx+0x4]
+  40.0  +1.0  fmul   DWORD PTR ds:0x4a5074
+  40.0  +0.0  fxch   st(1)
+  41.0  +1.0  faddp  st(3),st
+  42.0  +1.0  mov    DWORD PTR [edi+0x8],eax
+  42.0  +0.0  mov    DWORD PTR [edi+0xc],edx
+  43.0  +1.0  faddp  st(1),st
+  44.0  +1.0  fld    DWORD PTR [ebx+0x8]
+  45.0  +1.0  fmul   DWORD PTR ds:0x4a5080
+  46.0  +1.0  fld    DWORD PTR [ebx+0x8]
+  47.0  +1.0  fmul   DWORD PTR ds:0x4a5084
+  47.0  +0.0  fxch   st(1)
+  48.0  +1.0  faddp  st(3),st
+  49.0  +1.0  mov    eax,DWORD PTR [esi+0x10]
+  49.0  +0.0  mov    edx,DWORD PTR [esi+0x14]
+  50.0  +1.0  faddp  st(1),st
+  50.0  +0.0  fxch   st(1)
+  51.0  +1.0  fadd   DWORD PTR ds:0x4a5090
+  51.0  +0.0  fxch   st(1)
+  53.0  +2.0  fadd   DWORD PTR ds:0x4a5094
+  54.0  +1.0  fld    st(2)
+  55.0  +1.0  fmul   DWORD PTR ds:0x4a50a0
+  56.0  +1.0  fld    st(3)
+  57.0  +1.0  fmul   DWORD PTR ds:0x4a50a4
+  58.0  +1.0  mov    DWORD PTR [edi+0x10],eax
+  58.0  +0.0  mov    DWORD PTR [edi+0x14],edx
+  59.0  +1.0  fld    st(4)
+  60.0  +1.0  fmul   DWORD PTR ds:0x4a50a8
+  61.0  +1.0  fld    st(5)
+  62.0  +1.0  fmul   DWORD PTR ds:0x4a50ac
+  62.0  +0.0  fxch   st(3)
+  63.0  +1.0  fsubr  st,st(5)
+  63.0  +0.0  fxch   st(2)
+  64.0  +1.0  fsub   st,st(5)
+  64.0  +0.0  fxch   st(1)
+  65.0  +1.0  fsubr  st,st(4)
+  65.0  +0.0  fxch   st(3)
+  66.0  +1.0  fsub   st,st(4)
+  67.0  +1.0  fld    DWORD PTR [ebx+ecx*1]
+  68.0  +1.0  fmul   DWORD PTR ds:0x4a50b8
+  68.0  +0.0  fxch   st(3)
+  70.0  +2.0  fstp   DWORD PTR [esp+0x8]
+  72.0  +2.0  fstp   DWORD PTR [esp+0xc]
+  74.0  +2.0  fstp   DWORD PTR [esp+0x10]
+  75.0  +1.0  fld    DWORD PTR [ebx+ecx*1+0x4]
+  76.0  +1.0  fmul   DWORD PTR ds:0x4a50bc
+  76.0  +0.0  fxch   st(2)
+  78.0  +2.0  fstp   DWORD PTR [esp+0x14]
+  79.0  +1.0  fstp   st(4)
+  80.0  +1.0  fld    DWORD PTR ds:0x4a50d8
+  81.0  +1.0  fdiv   DWORD PTR [esp]
+  82.0  +1.0  mov    eax,DWORD PTR [esi+0x18]
+  82.0  +0.0  mov    edx,DWORD PTR [esi+0x1c]
+  83.0  +1.0  mov    DWORD PTR [edi+0x18],eax
+  83.0  +0.0  mov    DWORD PTR [edi+0x1c],edx
+  84.0  +1.0  mov    ecx,DWORD PTR [esp+0x8]
+  84.0  +0.0  mov    edx,DWORD PTR [esp+0xc]
+  86.0  +2.0  or     ecx,DWORD PTR [esp+0x10]
+  86.0  +0.0  or     edx,DWORD PTR [esp+0x14]
+  88.0  +2.0  or     ecx,DWORD PTR [esp+0x18]
+  88.0  +0.0  or     edx,DWORD PTR [esp+0x1c]
+  89.0  +1.0  or     ecx,edx
+  89.0  +0.0  mov    eax,DWORD PTR [esp]
+  90.0  +1.0  xor    eax,0x80000000
+  92.0  +2.0  cmp    eax,DWORD PTR ds:0x4a50dc
+  93.0  +1.0  sbb    edx,edx
+  94.0  +1.0  or     ecx,edx
+  94.0  +0.0  mov    edx,DWORD PTR ds:0x4a50e0
+  95.0  +1.0  cmp    edx,eax
+  96.0  +1.0  sbb    edx,edx
+  97.0  +1.0  or     ecx,edx
+  98.0  +1.0  mov    DWORD PTR [esp+0x38],ecx
+  98.0  +0.0  mov    eax,DWORD PTR [ebx+0x1c]
+  99.0  +1.0  mov    ecx,DWORD PTR [ebx+0x20]
+  99.0  +0.0  mov    DWORD PTR [ebp+0x8],eax
+ 100.0  +1.0  mov    DWORD PTR [ebp+0xc],ecx
+ 101.0  +1.0  fld    DWORD PTR [esp+0x4]
+ 102.0  +1.0  fmul   st,st(1)
+ 102.0  +0.0  fxch   st(1)
+ 103.0  +1.0  mov    eax,DWORD PTR [esi+0x20]
+ 103.0  +0.0  mov    edx,DWORD PTR [esi+0x24]
+ 104.0  +1.0  fmul   st(2),st
+ 105.0  +1.0  mov    DWORD PTR [edi+0x20],eax
+ 105.0  +0.0  mov    DWORD PTR [edi+0x24],edx
+ 106.0  +1.0  fmul   st(3),st
+ 107.0  +1.0  mov    eax,DWORD PTR [ebx+0x24]
+ 107.0  +0.0  mov    ecx,DWORD PTR [ebx+0x28]
+ 108.0  +1.0  fmul   st(4),st
+ 109.0  +1.0  mov    DWORD PTR [ebp+0x10],eax
+ 109.0  +0.0  mov    DWORD PTR [ebp+0x14],ecx
+ 110.0  +1.0  fmul   st(5),st
+ 112.0  +2.0  fstp   DWORD PTR [ebp+0x1c]
+ 114.0  +2.0  fstp   DWORD PTR [esp+0x34]
+ 116.0  +2.0  fstp   DWORD PTR [ebp+0x24]
+ 118.0  +2.0  fstp   DWORD PTR [ebp+0x4]
+ 120.0  +2.0  fstp   DWORD PTR [ebp+0x0]
+ 122.0  +2.0  fstp   DWORD PTR [ebp+0x20]
+ 123.0  +1.0  mov    eax,DWORD PTR [esp+0x34]
+ 123.0  +0.0  mov    ecx,DWORD PTR [ebp+0x0]
+ 124.0  +1.0  cmp    eax,0x3f000000
+ 124.0  +0.0  jl     4087d3 <_mgl_pkt_x87_10+0x903>
+ 125.0  +1.0  cmp    eax,0x477ffe80
+ 125.0  +0.0  jg     4087dd <_mgl_pkt_x87_10+0x90d>
+ 126.0  +1.0  mov    DWORD PTR [ebp+0x18],eax
+ 126.0  +0.0  mov    edx,DWORD PTR [ebp+0x4]
+ 127.0  +1.0  and    ecx,0x7fffffff
+ 127.0  +0.0  and    edx,0x7fffffff
+ 128.0  +1.0  cmp    ecx,0x45000000
+ 128.0  +0.0  jae    408491 <_mgl_pkt_x87_10+0x5c1>
+ 129.0  +1.0  cmp    edx,0x45000000
+ 129.0  +0.0  jae    408491 <_mgl_pkt_x87_10+0x5c1>
+ 130.0  +1.0  mov    eax,DWORD PTR [ebp+0x1c]
+ 130.0  +0.0  mov    ecx,DWORD PTR [ebp+0x20]
+ 131.0  +1.0  dec    eax
+ 131.0  +0.0  and    ecx,0x7fffffff
+ 132.0  +1.0  cmp    eax,0x7f7fffff
+ 132.0  +0.0  jae    408491 <_mgl_pkt_x87_10+0x5c1>
+ 134.0  +2.0  cmp    ecx,DWORD PTR ds:0x4a50e4
+ 134.0  +0.0  ja     408491 <_mgl_pkt_x87_10+0x5c1>
+ 135.0  +1.0  mov    edx,DWORD PTR [ebp+0x24]
+ 136.0  +1.0  and    edx,0x7fffffff
+ 138.0  +2.0  cmp    edx,DWORD PTR ds:0x4a50e4
+ 138.0  +0.0  ja     408491 <_mgl_pkt_x87_10+0x5c1>
+ 139.0  +1.0  mov    eax,DWORD PTR [esp+0x38]
+ 140.0  +1.0  test   eax,eax
+ 140.0  +0.0  js     408491 <_mgl_pkt_x87_10+0x5c1>
+ 142.0  +2.0  jmp    DWORD PTR [esp+0x88]

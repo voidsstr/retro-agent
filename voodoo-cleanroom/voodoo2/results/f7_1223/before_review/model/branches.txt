@@ -1,0 +1,72 @@
+pass UA layout 0x0000bc00: 272 traced calls, 1558 vertices written; per vertex written:
+   address   runs  mispredicted  instruction
+    403b49   1.72   0.02  _pk_vok  jne    403c28 <_pk_vok+0xf8>
+    403b64   1.70   0.00  _pk_vok  ja     403c38 <_pk_vok+0x108>
+    403b92   1.70   0.00  _pk_vok  jne    403c38 <_pk_vok+0x108>
+    403b9e   1.70   0.00  _pk_vok  ja     403c38 <_pk_vok+0x108>
+    403baa   1.70   0.00  _pk_vok  je     403bd1 <_pk_vok+0xa1>
+    403bba   1.70   0.00  _pk_vok  jb     403c77 <_pk_vok+0x147>
+    403bcb   1.70   0.00  _pk_vok  jb     403c77 <_pk_vok+0x147>
+    403bd4   1.70   0.00  _pk_vok  je     403c70 <_pk_vok+0x140>
+    403c31   1.72   1.60  _pk_vok  ret
+    403c75   1.70   0.00  _pk_vok  jmp    403c2a <_pk_vok+0xfa>
+    403f36   1.00   0.03  _pk_put  js     404148 <_pk_put+0x238>
+    403f49   1.00   0.00  _pk_put  jle    403f9c <_pk_put+0x8c>
+    403f50   1.00   0.00  _pk_put  jmp    403f67 <_pk_put+0x57>
+    403f65   9.00   1.00  _pk_put  jle    403f9c <_pk_put+0x8c>
+    403f74  10.00   4.00  _pk_put  jbe    403f58 <_pk_put+0x48>
+    403f7b   4.00   0.00  _pk_put  ja     40409e <_pk_put+0x18e>
+    403f86   4.00   4.00  _pk_put  jmp    DWORD PTR [eax*4+0x40cab4]
+    403f9a   1.00   0.00  _pk_put  jg     403f67 <_pk_put+0x57>
+    403fa3   1.00   0.90  _pk_put  ret
+    403fab   1.00   0.00  _pk_put  jmp    403f5e <_pk_put+0x4e>
+    403fb3   1.00   0.00  _pk_put  jmp    403f5e <_pk_put+0x4e>
+    403fbb   1.00   0.00  _pk_put  jmp    403f5e <_pk_put+0x4e>
+    40414e   0.50   0.00  _pk_put  jmp    403f42 <_pk_put+0x32>
+    40a41c   0.17   0.00  _mgl_xform  je     40a428 <_mgl_xform+0x68>
+    40a426   0.17   0.00  _mgl_xform  jmp    40a42c <_mgl_xform+0x6c>
+    40a439   0.17   0.00  _mgl_xform  je     40a448 <_mgl_xform+0x88>
+    40a43f   0.17   0.00  _mgl_xform  jmp    40a44a <_mgl_xform+0x8a>
+    40a44d   0.17   0.00  _mgl_xform  je     40a8f8 <_mgl_xform+0x538>
+    40a4b0   0.17   0.00  _mgl_xform  jbe    40a4ba <_mgl_xform+0xfa>
+    40a4c1   0.17   0.00  _mgl_xform  ja     40a8b0 <_mgl_xform+0x4f0>
+    40a512   0.17   0.00  _mgl_xform  jmp    40a651 <_mgl_xform+0x291>
+    40a5b5   1.44   0.01  _mgl_xform  je     40a7e0 <_mgl_xform+0x420>
+    40a61b   0.02   0.00  _mgl_xform  jmp    40a628 <_mgl_xform+0x268>
+    40a632   0.02   0.00  _mgl_xform  jmp    40a640 <_mgl_xform+0x280>
+    40a63a   1.35   0.00  _mgl_xform  jmp    40a640 <_mgl_xform+0x280>
+    40a64b   1.44   0.18  _mgl_xform  je     40a7d0 <_mgl_xform+0x410>
+    40a6a4   1.44   0.01  _mgl_xform  jne    40a518 <_mgl_xform+0x158>
+    40a74a   1.35   0.00  _mgl_xform  jle    40a751 <_mgl_xform+0x391>
+    40a757   1.35   0.00  _mgl_xform  jge    40a75e <_mgl_xform+0x39e>
+    40a769   1.35   0.00  _mgl_xform  je     40a78d <_mgl_xform+0x3cd>
+    40a792   1.35   0.00  _mgl_xform  je     40a638 <_mgl_xform+0x278>
+    40a7dd   0.17   0.00  _mgl_xform  ret
+    40a7e9   1.44   0.01  _mgl_xform  jge    40a820 <_mgl_xform+0x460>
+    40a7f8   0.02   0.00  _mgl_xform  jle    40a618 <_mgl_xform+0x258>
+    40a826   1.42   0.00  _mgl_xform  jg     40a800 <_mgl_xform+0x440>
+    40a837   1.42   0.05  _mgl_xform  jne    40a63c <_mgl_xform+0x27c>
+    40a86b   1.35   0.00  _mgl_xform  jmp    40a730 <_mgl_xform+0x370>
+    40a8be   0.17   0.00  _mgl_xform  jg     40a4dd <_mgl_xform+0x11d>
+    40a901   0.17   0.00  _mgl_xform  jg     40a90b <_mgl_xform+0x54b>
+    40a914   0.17   0.00  _mgl_xform  je     40a950 <_mgl_xform+0x590>
+    40a947   0.17   0.00  _mgl_xform  jmp    40a4ab <_mgl_xform+0xeb>
+  total     71.59  11.82
+distinct branch instructions TAKEN in one call (every function; the P5's BTB holds an entry only for a branch once taken, 256 entries): min 44, median 73, max 84
+
+pass UC layout 0x0002b800: 107 traced calls, 280 vertices written; per vertex written:
+   address   runs  mispredicted  instruction
+  total     25.00   2.91
+distinct branch instructions TAKEN in one call (every function; the P5's BTB holds an entry only for a branch once taken, 256 entries): min 44, median 73, max 73
+pass UA layout 0x0002b800: 107 traced calls, 280 vertices written; per vertex written:
+   address   runs  mispredicted  instruction
+  total     33.30   2.31
+distinct branch instructions TAKEN in one call (every function; the P5's BTB holds an entry only for a branch once taken, 256 entries): min 39, median 50, max 61
+pass UX layout 0x0000bc00: 272 traced calls, 1558 vertices written; per vertex written:
+   address   runs  mispredicted  instruction
+  total     25.83   2.06
+distinct branch instructions TAKEN in one call (every function; the P5's BTB holds an entry only for a branch once taken, 256 entries): min 37, median 44, max 65
+pass UX layout 0x0002b800: 107 traced calls, 280 vertices written; per vertex written:
+   address   runs  mispredicted  instruction
+  total     28.81   2.31
+distinct branch instructions TAKEN in one call (every function; the P5's BTB holds an entry only for a branch once taken, 256 entries): min 40, median 51, max 62

@@ -1,0 +1,166 @@
+# NV10 S4 review build record: the DLL opengl32_retail_v0.1.107-nv10_26623b36.dll (2026-12-23)
+
+## the commit (fork voidsstr/retro3dfx-gl, branch retro3dfx-0107-nv10, not pushed)
+6406e7aecc838a8dfbc6796dea9b67caf8bd4db6
+NV10 S4 review: P4's render start in front of fxCheckTexSizes, its scale put back, its arrays per context
+parent 97ad2f93784acfc352d18af13367b029396dcfea
+committed 2026-12-23 11:35:41 -0500
+
+ src/mesa/drivers/glide/fxdrv.h     |  19 +++--
+ src/mesa/drivers/glide/fxnvdraw.c  |   4 ++
+ src/mesa/drivers/glide/fxnvsetup.h | 144 ++++++++++++++++++++++---------------
+ src/mesa/drivers/glide/fxvb.c      |   5 --
+ 4 files changed, 107 insertions(+), 65 deletions(-)
+
+## the build
+script : <scratch>/bin/build_scratch.sh <out> 6406e7a - git archive of the commit into a scratch candidate tree of its own
+         (cand-nv10's build-mesafx-retail.sh, VERSION, glide-implib and out/sdk copied in, .buildnum 106, so the tag
+         is 0.1.107-nv10), DRVSUFFIX=-nv10, MESA_LOG set, MAKEFLAGS=-j6. The fork's worktree is never built in: git
+         status there reads 0 lines; cand-nv10/.buildnum is still 106.
+flags  : -O2 -ffast-math -march=pentium3 -mtune=pentium4 -mfpmath=sse (the script's shipping flags)
+two builds: b1 (10:42, the working tree before the commit) and final (11:36, the committed tree, 6406e7a committed
+         11:35:41) - the shipped DLL is final; b1 (a6cb0d7a405a0a9515d5d0345facbcec) equals it with the PE and
+         export time stamps and the checksum zeroed (656c25400c96a07b1ee24b799933adf3 both), and so does the
+         mutation run's control R0 (logs/mutation/dll_mutants_review.txt)
+
+## the script's own report (final)
+== driver version: 0.1.107-nv10 ==
+== building MesaFX (_grFoo@N glide3x link, import lib from our h5 glide3x) ==
+output: <scratch>/final/out/opengl32_retail.dll v0.1.107-nv10 (3039823 bytes)
+OK: imports _grFoo@N (binds our glide3x and retail/AmigaMerlin glide3x)
+
+real	0m6.374s
+user	0m29.289s
+sys	0m3.728s
+
+## warnings: 543 in all, 87 distinct (file: message, counted); IDENTICAL to S4's build (logs/build.txt: the same 87 counted lines)
+     86 drivers/glide/fxvbtmp.h: warning: ‘col_size’ may be used uninitialized [-Wmaybe-uninitialized]
+     50 drivers/glide/fxtris.c: warning: ‘*(GLuint *)(&spec[0][0])’ may be used uninitialized [-Wmaybe-uninitialized]
+     48 drivers/glide/fxtris.c: warning: ‘*(GLuint *)(&spec[1][0])’ may be used uninitialized [-Wmaybe-uninitialized]
+     44 drivers/glide/fxvbtmp.h: warning: ‘col’ may be used uninitialized [-Wmaybe-uninitialized]
+     44 ../../src/mesa/main/macros.h: warning: ‘col_stride’ may be used uninitialized [-Wmaybe-uninitialized]
+     42 drivers/glide/fxvbtmp.h: warning: ‘col_stride’ may be used uninitialized [-Wmaybe-uninitialized]
+     42 ../../src/mesa/main/macros.h: warning: ‘col’ may be used uninitialized [-Wmaybe-uninitialized]
+     40 drivers/glide/fxtris.c: warning: ‘*(GLuint *)(&spec[2][0])’ may be used uninitialized [-Wmaybe-uninitialized]
+     16 drivers/glide/fxtris.c: warning: ‘*(GLuint *)(&spec[3][0])’ may be used uninitialized [-Wmaybe-uninitialized]
+      7 shader/nvvertexec.c: warning: dereferencing type-punned pointer will break strict-aliasing rules [-Wstrict-aliasing]
+      4 shader/arbprogparse.c: warning: ‘state_tokens’ may be used uninitialized [-Wmaybe-uninitialized]
+      4 main/texcompress_s3tc.c: warning: ‘rgba’ is used uninitialized [-Wuninitialized]
+      4 main/texcompress_s3tc.c: warning: variable ‘srcRowStride’ set but not used [-Wunused-but-set-variable]
+      4 main/texcompress_s3tc.c: warning: variable ‘pixels’ set but not used [-Wunused-but-set-variable]
+      4 main/texcompress_s3tc.c: warning: variable ‘dst’ set but not used [-Wunused-but-set-variable]
+      4 ../../src/mesa/main/macros.h: warning: ‘*(GLuint *)(&saved_spec[2][0])’ may be used uninitialized [-Wmaybe-uninitialized]
+      4 ../../src/mesa/main/macros.h: warning: ‘*(GLuint *)(&saved_spec[1][0])’ may be used uninitialized [-Wmaybe-uninitialized]
+      4 ../../src/mesa/main/macros.h: warning: ‘*(GLuint *)(&saved_spec[0][0])’ may be used uninitialized [-Wmaybe-uninitialized]
+      3 swrast/s_tritemp.h: warning: ‘span.y’ may be used uninitialized [-Wmaybe-uninitialized]
+      3 ../../src/mesa/main/macros.h: warning: ‘*(GLuint *)(&saved_color[2][0])’ may be used uninitialized [-Wmaybe-uninitialized]
+      3 ../../src/mesa/main/macros.h: warning: ‘*(GLuint *)(&saved_color[1][0])’ may be used uninitialized [-Wmaybe-uninitialized]
+      3 ../../src/mesa/main/macros.h: warning: ‘*(GLuint *)(&saved_color[0][0])’ may be used uninitialized [-Wmaybe-uninitialized]
+      2 swrast_setup/ss_triangle.c: warning: ‘i[1]’ may be used uninitialized [-Wmaybe-uninitialized]
+      2 swrast_setup/ss_triangle.c: warning: ‘i[0]’ may be used uninitialized [-Wmaybe-uninitialized]
+      2 swrast/s_tritemp.h: warning: ‘vLeft[0]’ may be used uninitialized [-Wmaybe-uninitialized]
+      2 swrast/s_tritemp.h: warning: ‘uLeft[0]’ may be used uninitialized [-Wmaybe-uninitialized]
+      2 swrast/s_tritemp.h: warning: ‘tLeft[0]’ may be used uninitialized [-Wmaybe-uninitialized]
+      2 swrast/s_tritemp.h: warning: ‘sLeft[0]’ may be used uninitialized [-Wmaybe-uninitialized]
+      2 swrast/s_tritemp.h: warning: ‘dvOuter[0]’ may be used uninitialized [-Wmaybe-uninitialized]
+      2 swrast/s_tritemp.h: warning: ‘duOuter[0]’ may be used uninitialized [-Wmaybe-uninitialized]
+      2 swrast/s_tritemp.h: warning: ‘dtOuter[0]’ may be used uninitialized [-Wmaybe-uninitialized]
+      2 swrast/s_tritemp.h: warning: ‘dsOuter[0]’ may be used uninitialized [-Wmaybe-uninitialized]
+      2 main/imports.c: warning: dereferencing type-punned pointer will break strict-aliasing rules [-Wstrict-aliasing]
+      2 ../../src/mesa/main/macros.h: warning: ‘*(GLuint *)(&s[1][0])’ may be used uninitialized [-Wmaybe-uninitialized]
+      2 ../../src/mesa/main/macros.h: warning: ‘*(GLuint *)(&s[0][0])’ may be used uninitialized [-Wmaybe-uninitialized]
+      2 ../../src/mesa/main/macros.h: warning: ‘*(GLuint *)(&c[1][0])’ may be used uninitialized [-Wmaybe-uninitialized]
+      2 ../../src/mesa/main/macros.h: warning: ‘*(GLuint *)(&c[0][0])’ may be used uninitialized [-Wmaybe-uninitialized]
+      1 tnl/t_vtx_api.c: warning: dereferencing type-punned pointer will break strict-aliasing rules [-Wstrict-aliasing]
+      1 shader/nvvertexec.c: warning: ‘q’ may be used uninitialized [-Wmaybe-uninitialized]
+      1 shader/arbprogparse.c: warning: ‘unit’ may be used uninitialized [-Wmaybe-uninitialized]
+      1 shader/arbprogparse.c: warning: ‘texcoord’ may be used uninitialized [-Wmaybe-uninitialized]
+      1 shader/arbprogparse.c: warning: variable ‘err’ set but not used [-Wunused-but-set-variable]
+      1 main/texstate.c: warning: array subscript 3 is outside array bounds of ‘GLint[1]’ {aka ‘int[1]’} [-Warray-bounds=]
+      1 main/texstate.c: warning: array subscript 2 is outside array bounds of ‘GLint[1]’ {aka ‘int[1]’} [-Warray-bounds=]
+      1 main/texstate.c: warning: array subscript 1 is outside array bounds of ‘GLint[1]’ {aka ‘int[1]’} [-Warray-bounds=]
+      1 main/texcompress_fxt1.c: warning: ‘fxt1_variance’ accessing 128 bytes in a region of size 64 [-Wstringop-overflow=]
+      1 main/histogram.c: warning: ‘temp’ may be used uninitialized [-Wmaybe-uninitialized]
+      1 main/dlist.c: warning: array subscript 3 is outside array bounds of ‘GLint[1]’ {aka ‘int[1]’} [-Warray-bounds=]
+      1 main/dlist.c: warning: array subscript 2 is outside array bounds of ‘GLint[1]’ {aka ‘int[1]’} [-Warray-bounds=]
+      1 main/dlist.c: warning: array subscript 1 is outside array bounds of ‘GLint[1]’ {aka ‘int[1]’} [-Warray-bounds=]
+      1 drivers/glide/fxwgl.c: warning: ‘wglUseFontOutlinesW’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘wglUseFontOutlinesA’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘wglUseFontBitmapsW’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘wglUseFontBitmapsA’ redeclared without dllimport attribute after being referenced with dll linkage
+      1 drivers/glide/fxwgl.c: warning: ‘wglSwapLayerBuffers’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘wglShareLists’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘wglSetLayerPaletteEntries’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘wglRealizeLayerPalette’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘wglMakeCurrent’ redeclared without dllimport attribute after being referenced with dll linkage
+      1 drivers/glide/fxwgl.c: warning: ‘wglGetProcAddress’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘wglGetLayerPaletteEntries’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘wglGetCurrentDC’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘wglGetCurrentContext’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘wglDescribeLayerPlane’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘wglDeleteContext’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘wglCreateLayerContext’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘wglCreateContext’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘wglCopyContext’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘pun.f’ is used uninitialized [-Wuninitialized]
+      1 drivers/glide/fxwgl.c: warning: ‘SwapBuffers’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘SetPixelFormat’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘GetPixelFormat’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘DescribePixelFormat’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: ‘ChoosePixelFormat’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxwgl.c: warning: variable ‘res’ set but not used [-Wunused-but-set-variable]
+      1 drivers/glide/fxtexman.c: warning: unused variable ‘mml’ [-Wunused-variable]
+      1 drivers/glide/fxstrip.h: warning: ‘fxstrip_build’ defined but not used [-Wunused-function]
+      1 drivers/glide/fxsetup.h: warning: variable ‘tmu1’ set but not used [-Wunused-but-set-variable]
+      1 drivers/glide/fxsetup.h: warning: variable ‘tmu0’ set but not used [-Wunused-but-set-variable]
+      1 drivers/glide/fxicd.c: warning: ‘wglShareLists’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxicd.c: warning: ‘wglMakeCurrent’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxicd.c: warning: ‘wglGetProcAddress’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxicd.c: warning: ‘wglDeleteContext’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxicd.c: warning: ‘wglCreateContext’ redeclared without dllimport attribute: previous dllimport ignored [-Wattributes]
+      1 drivers/glide/fxapi.c: warning: ‘_l0’ may be used uninitialized [-Wmaybe-uninitialized]
+      1 drivers/glide/fxapi.c: warning: ‘_h0’ may be used uninitialized [-Wmaybe-uninitialized]
+      1 drivers/glide/fxapi.c: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+
+## the DLL against 0.1.105's (perf_1221/icd0105/opengl32_retail_v0.1.105_a73eb2b5.dll) and S4's (2f1a1a9c)
+  md5 26623b36a70aae11c9b9b8530ebeac0d size 3039823
+  tag 0.1.107-nv10: True  tag 0.1.105: False
+  imports: 195 {'gdi32.dll': 17, 'glide3x.dll': 67, 'kernel32.dll': 43, 'msvcrt.dll': 52, 'user32.dll': 16}; 0.1.105's: 195 {'gdi32.dll': 17, 'glide3x.dll': 67, 'kernel32.dll': 43, 'msvcrt.dll': 52, 'user32.dll': 16}
+  imports equal: True
+  exports equal: True 966 966
+  _s2_dll_tables: passed
+  functions 6057 instructions 412301 SSE2 functions: []
+  symbol _fxnvSpecDrawn             T
+  symbol _fxnvSpecFree              T
+  symbol _fxnvSpecRenderStart       absent
+  symbol _fxnv_p4_start             t
+  symbol _fxnvSetupTexture_NoLock   t
+  symbol _fxnvHwState               T
+  symbol _fxCheckTexSizes           T
+  symbol _fxnv_p4_noscale           B
+  old DLL symbol _fxnvSpecDrawn         absent
+  old DLL symbol _fxnvSpecRenderStart   T
+  old DLL symbol _fxnv_p4_start         absent
+  'GL_NV_register_combiners ADVERTISED. S4: every draw under co' x1
+  '(S4: P1, P2, A, P3/P5 and, in the flat mode, P4 drawn by pro' x1
+  'nv10 programs: drawn p1 %lu, a %lu, a unpaletted %lu, p3/p5 ' x1
+  "nv10 p4: drawn %lu (the flat mode's true lobe); texture setu" x1
+  "; S1's counters: %lu check(s) ending in source alpha 0, %lu " x1
+  fxCheckTexSizes: 72 instructions here, 72 in 0.1.105, same mnemonics and operands (addresses out): False
+  old DLL (S4) fxCheckTexSizes: 79 instructions, same as 0.1.105's: False
+  warnings: 543 in all, 87 distinct; S4's build: 543 in all, 87 distinct; equal: True
+
+## fxvb.c fxCheckTexSizes - 0.1.105's own again (R4)
+source: the function's text is byte-identical at b42ed8d (0.1.105), 088f007 (0.1.105 texround), 7e8a6e2 (S3 review)
+        and 6406e7a; fxvb.c as a whole is S3 review's (git diff 7e8a6e2 6406e7a touches no fxvb.c)
+binary: _fxCheckTexSizes disassembled (objdump -d), in-function jumps as offsets from the function's start, calls and
+        other absolute addresses out:
+  this DLL     72 instructions, IDENTICAL to the S3 review's DLL (perf_1222/icdnv10s2, 65630394)
+  S4's DLL     79 instructions: S4's hook (d3state compare, call) - 7 more
+  0.1.105's    72 instructions, the same but for two displacements into GLcontext:
+                 mov 0x16fd4(%edi),%esi -> mov 0x16fdc(%edi),%esi      (ctx->swtnl_context)
+                 testb $0x18,0x16c84(%edi) -> testb $0x18,0x16c8c(%edi) (ctx->_TriangleCaps)
+               S1's mtypes.h puts these GLcontext members 8 bytes further on (offsetof, compiled for i686 from
+               each tree's headers: swtnl_context 94164 -> 94172, _TriangleCaps 93316 -> 93324, Light 3156 -> 3164;
+               ctx->Extensions 104 -> 108 bytes, its GLboolean NV_register_combiners). No instruction is added:
+               the unset path's render start is 0.1.105's code.

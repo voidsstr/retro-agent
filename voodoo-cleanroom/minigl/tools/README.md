@@ -18,19 +18,21 @@ Results and the decision they support: `voodoo2/results/pkttime1223/README.md`.
 | `pkttime/pkttime.h` | the recording's format |
 | `pkttime/build.sh <outdir>` | one `make dll` of mglx, then `pkttime.exe` and `mglx_rec.dll` from that build's objects |
 | `pkttime/wine.sh <q2pkt out> <outdir>` | build, record demo1 under Wine, then `check`, `time` and `trace` |
-| `pkttime/run243.py` | plan (c): `pkttime.exe` on .243. **Ran 2026-12-23: PASS on the P54C** (`voodoo2/results/mglx1223/pkttime/`) |
+| `pkttime/run243.py` | plan (c): `pkttime.exe` on .243. **Ran 2026-12-23: PASS on the P54C** (`voodoo2/results/mglx1223/pkttime/`). `--ux` (plan F7) runs `checku` and `timeu` instead: prepared, **not run** (`voodoo2/results/f7_1223/plan_243.md`) |
 
 ## pkttime
 
 `pkttime.exe` links the DLL's own objects: `emit_pkt.c.o`, `emit_x87.S.o`, `xform.c.o` and
-`mem.c.o`. They are the same files `mglx.dll` is linked from, not a rebuild. It makes the
-transport itself: the program defines the import slots of `GetModuleHandleA` and
-`GetProcAddress`, so `mgl_pkt_attach` finds a fake. The fake's FIFO is a 64 KB buffer in memory.
+`mem.c.o`, plus `emit_x87u.S.o` when the tree has it (plan F7). They are the same files
+`mglx.dll` is linked from, not a rebuild. It makes the transport itself: the program defines
+the import slots of `GetModuleHandleA` and `GetProcAddress`, so `mgl_pkt_attach` finds a fake.
+The fake's FIFO is a 64 KB buffer in memory.
 
 | mode | what it does |
 |---|---|
 | `pkttime time <recording> [report] [reps] [nonce]` | four passes, each call timed with RDTSC `reps` times; the minimum is kept |
 | `pkttime check <recording> [report] [reps] [nonce]` | the same passes once, untimed: the checks only |
+| `pkttime timeu`, `checku`, `traceu` | the same, with a fifth pass, UX (`MGLX_EMIT=asmu`: `emit_x87u.S`'s bodies). A pkttime.exe built without `emit_x87u.S` refuses them: `pkttime FAILED mode ...`, exit 2 |
 
 Both reports carry `run nonce=<nonce> recording_bytes=<n> recording_md5=<md5>`: the nonce
 given (`-` when none; `?` when it is not letters and digits, at most 16), and the md5 of the
@@ -45,6 +47,7 @@ The four passes:
 | UC | the recorded layout | `MGLX_EMIT=c` |
 | PA | the packed twin (bit 28 with RGB) | as built |
 | PC | the packed twin | `MGLX_EMIT=c` |
+| UX (u modes only) | the recorded layout | `MGLX_EMIT=asmu` |
 
 The checks count as failures:
 
@@ -52,6 +55,7 @@ The checks count as failures:
   refusals and culls.
 - Every pass must send the same vertices in the same packets.
 - UA must write the same FIFO words as UC, and PA the same as PC, batch for batch.
+- In the u modes, UX must write the same FIFO words as UC, batch for batch.
 
 The report is one `key=value` line each: the head, the cpu, the passes, their layouts, the
 checks, then `END`. `test_minigl_pkttime.py` pins the format.
@@ -65,8 +69,12 @@ checks, then `END`. `test_minigl_pkttime.py` pins the format.
 - **Whose clocks** [V]: the cpu line carries the vendor, the family and the model (display
   values), and the CPUID signature. `pktcost.py` labels any family but 5 "NOT A P54C".
 - **The FIFO's bus is not in pkttime's figures, and `pktcost.py` does not add it either.** Its
-  `rates()` uses pkttime's CPU figures alone. The bus (WP13: 7.56 clocks a word back to back, 1.64
-  spread) would add about 1.1-5.1 % to every body alike (`voodoo2/results/mglx1223/README.md`).
+  `rates()` uses pkttime's CPU figures alone. From the words alone, the bus (WP13: 7.56 clocks a
+  word back to back, 1.64 spread) would add about 1.1-5.1 % of the frame
+  (`voodoo2/results/mglx1223/README.md`). It is not the same for every body (plan F7's review,
+  2026-12-23): the P5 model gives the C path's spread stores no wait, `x87_10` 25.1 clocks a
+  vertex and the 9-word x87 bodies 33.0, all of it in the flush at a packet's end
+  (`voodoo2/results/f7_1223/WHY.md` sections 5 and 7).
 
 ## The P5 model
 
@@ -76,7 +84,10 @@ checks, then `END`. `test_minigl_pkttime.py` pins the format.
   work), FXCH free after a pairable x87 instruction;
 - a 2-bit BTB: a miss costs 3 clocks in U, 4 in V;
 - every access an L1 hit;
-- the FIFO's two write buffers draining one word per 7.56 clocks.
+- the FIFO's two write buffers draining one word per 7.56 clocks. A store through EDI is a FIFO
+  word except while EDI points at the stack: a vertex with no record to drain writes its drain
+  into a sink there (`pktcost.FifoStores`, since F7's review on 2026-12-23; before, those stores
+  were counted as FIFO words, so the bus clocks were right and the wait a word read too low).
 
 It is an estimate from tables, labelled "trace" wherever it is used. It has no cache or TLB
 misses and no decode stalls, and it is not the P55C. Its x87 bodies come out at:
@@ -95,10 +106,12 @@ X Y R G B A Z Wb S0 T0. The x87 bodies do not take it; they take its packed twin
 
 - **By the P5 model, an x87 body for that layout pays:** 0.41M clocks a frame, 7.5 % of
   .243's 30.2 fps frame. The rule is at least 3 % (`GAIN_SHARE`).
-- **It is NOT written yet.** Plan F7 says to measure on the P54C first. The model is not
-  calibrated, and step C cannot run on .243 yet.
-- **Next:** run plan (c) on .243. If `pktcost.py cost mix.json <.243's tsc json> --twins p5.json`
-  says at least 3 %, write the body.
+- **Plan (c) measured it on .243: PAYS** (`voodoo2/results/mglx1223/pkttime/cost243.txt`; the
+  10-word C body takes 807.7 clocks a vertex there).
+- **Written by plan F7 (2026-12-23), reviewed the same day:** `src/emit_x87u.S`, run only under
+  `MGLX_EMIT=asmu`. Its words are the C body's on every input tested; its speed on the P54C is
+  predicted, not measured (405-418 clocks a vertex for the 10-word body).
+- **Next:** `run243.py --ux` on .243 (`voodoo2/results/f7_1223/plan_243.md`).
 
 ## run243.py (plan c; ran on .243 2026-12-23, PASS)
 
@@ -120,7 +133,15 @@ Without `--go` it prints its steps and contacts nothing. With `--go`, it does th
 8. Opens a new connection and DOWNLOADs the reports.
 9. Checks WINLIST again, deletes every file, and starts `RETRO_CHAT.EXE` again if it stopped it.
 
-- It never sends EXEC. Its one PROCKILL is the chat client's, which shows no dialog.
+- With `--ux` (plan F7), step 4 leaves `RETRO_CHAT.EXE` running and logs it: it is a console
+  program, and on Win98 a PROCKILL of one orphans its DOS VM, after which Windows will not shut
+  down or restart. Step 6 runs `checku` and `timeu`, and both reports must carry a `pass UX` line.
+- If `DONE.TXT` has not come after the wait and 4 more minutes, it logs one WINLIST and one
+  PROCLIST, closes and kills nothing, starts nothing (not even a chat client it stopped), leaves
+  the files, and keeps the deployhold for 720 minutes. A person looks at the box, then runs
+  `deployhold.py release <host>`.
+- It never sends EXEC. Without `--ux` its one PROCKILL is the chat client's; with `--ux` it sends
+  none.
 - It calls the run good only with `END`, `verdict=PASS` and `family=5` in the reports, the
   nonce in `DONE.TXT` and both reports, and the recording's size and md5 in both.
 - `pkttime.exe` writes into its own memory only. It loads no Glide and draws nothing.
@@ -135,7 +156,9 @@ Without `--go` it prints its steps and contacts nothing. With `--go`, it does th
 - the P5 model's pairing, AGI, x87, FIFO and BTB rules on small cases;
 - `run243.py` against a fake agent: the dry run contacts nothing; the run never sends EXEC;
   it refuses with a dialog or TIMER9X open; it never reads an earlier run's report; it checks
-  the nonce and the recording's md5; it stops the chat client and starts it again;
+  the nonce and the recording's md5; it stops the chat client and starts it again (and, with
+  `--ux`, leaves it running: `tests/python/test_mglx_f7_bodies.py`, which also tests the hold kept
+  when `DONE.TXT` never comes, pass UX and the FIFO count);
 - `pktmd5.h` against Python's hashlib (host gcc);
 - built: pkttime runs the same code as `mglx.dll`, function by function, and it is a P54C,
   Windows 95 console program.

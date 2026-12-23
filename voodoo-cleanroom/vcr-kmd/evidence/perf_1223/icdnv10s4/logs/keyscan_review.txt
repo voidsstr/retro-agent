@@ -1,0 +1,7 @@
+$ python3 -I voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/s0e/keyscan_s0e.py --key /mnt/retro-share/Files/Games-Library/Doom3/base/doomkey voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s4 tests/python/test_icd_nv10_source.py voodoo-cleanroom/tools/nv10s4_probe.c voodoo-cleanroom/tools/nv10s4_check.py
+# 2026-12-23 (the S4 review), exit 0. The key is read in place from the staged tree (/mnt/retro-share, a read-only mount): nothing is copied, only counts are printed.
+runs used 2 of 4 (English words skipped), windows 14
+files 74, with a hit 0
+# 71 of the 74 files are this folder's: all of it but this file, with MD5SUMS as written before this scan (its final
+# version only adds this file's and logs/tests/python_review.txt's md5). The other 3 are the files the review changed
+# outside this folder; S4's other tools and tests were scanned by logs/keyscan_final.txt and the review did not change them.

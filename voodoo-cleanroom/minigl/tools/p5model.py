@@ -430,6 +430,10 @@ class Model:
     """the P5 state carried from call to call (the BTB); time restarts at 0 each call"""
 
     def __init__(self, ins, fifo_store=None, drain=7.56):
+        """fifo_store(i) says whether store i reaches the FIFO. When it also has reset() and
+        see(i), reset() runs at the start of each call and see(i) after each instruction the
+        call issues, so it can follow state across instructions (pktcost.FifoStores: the x87
+        bodies' drain into the SINK on the stack is not the FIFO)."""
         self.ins = ins
         self.btb = {}
         self.fifo_store = fifo_store or (lambda i: False)
@@ -438,6 +442,9 @@ class Model:
 
     def run(self, eips, skip_funcs=()):
         ins = self.ins
+        see = getattr(self.fifo_store, "see", None)
+        if getattr(self.fifo_store, "reset", None) is not None:
+            self.fifo_store.reset()
         now = 0.0                     # the next clock the U pipe can take an instruction
         # a register this call has not written was written long before it: no AGI, no wait
         # (a default of 0 charged an AGI to the first [reg] access of every call)
@@ -570,6 +577,8 @@ class Model:
                     t += wait
                     wb = [x for x in wb if x > t]
                 wb.append((max(wb) if wb else t) + self.drain)
+            if see is not None:
+                see(i)
             # branches
             if i.br is not None and nxt is not None:
                 fall = eip + i.size

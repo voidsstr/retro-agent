@@ -1,0 +1,3 @@
+$ python3 voodoo-cleanroom/tools/nv10_trace_check.py <run1>/nv10.trace --totals <run1>/retrogl.log --json run1_check.json   (S4's checker, md5 eca44bf9a2c57a9a5d1b0fd5ac33e4d5)
+$ python3 <HEAD's nv10_trace_check.py, S3's, md5 755a40307c62716347a0c4bb7af395ac> <run1>/nv10.trace --totals <run1>/retrogl.log --json check_run1_s3checker.json   (the old value)
+trace: 1052803470 bytes, md5 b5837ffb503ee4963364e338307915b5 (not kept: deleted with the scratch game copy)

@@ -1,0 +1,13 @@
+pkttime on 192.168.1.243 - the plan (nothing contacted; --go to run it):
+   1. refuse a --wait over 1260 s (a 30-minute hold, 4 later waits of 60 s)
+   2. deployhold.py hold 192.168.1.243 30 pkttime run243 (refreshed before every wait, released in a finally)
+   3. connect 192.168.1.243:9898, timeout 15 s; PING
+   4. WINLIST: stop on a #32770 dialog or a lane tool/game window (report, close nothing; the agent's own console is exempt by pid, whatever its title)
+   5. PROCLIST: stop on any of timer9x.exe, pkttime.exe, quake2.exe, hl.exe, glquake.exe, quake.exe, hexen2.exe, glh2.exe (report, kill nothing); stop retro_chat.exe if it runs
+   6. MKDIR C:\PKTTIME; DELETE DONE.TXT, TIME.TXT, CHECK.TXT and DEMO1.PKR; UPLOAD PKTTIME.EXE, RUN.BAT and the recording in 1 MB pieces D0..Dn; DIRLIST: every piece at its size, no output left
+   7. LAUNCH C:\PKTTIME\RUN.BAT 0123abcd (34 characters, a fresh nonce; copy /b the pieces, checku, then timeu with 5 repeats)
+   8. close; refresh the hold; leave the box alone 150 s (the timed run)
+   9. connect; DOWNLOAD DONE.TXT (up to 4 more waits of 60 s, one DOWNLOAD each), TIME.TXT, CHECK.TXT
+  10. DONE.TXT carries the nonce; TIME.TXT and CHECK.TXT: the nonce and the recording's size and MD5; both name their u mode and carry a 'pass UX' line (emit_x87u.S's bodies)
+  11. WINLIST: no #32770; DELETE every file; close; LAUNCH C:\RETRO_AGENT\retro_chat.exe if it was stopped
+  12. pktcost.py pkttime 243_time.txt; pktcost.py cost <mix> <tsc243.json> --twins <p5.json>

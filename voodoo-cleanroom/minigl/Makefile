@@ -101,6 +101,14 @@ $(OBJDIR)/emit_pkt.c.o: $(OUT)/emitx87.stamp
 $(OUT)/emitx87.stamp: FORCE | $(OBJDIR)
 	@echo '$(EMIT_X87)' > $@.tmp; \
 	  if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv -f $@.tmp $@; fi
+# plan F7: emit_x87u.S's opt-in bodies for the unpacked colour layouts (MGLX_EMIT=asmu), the
+# same way - MGL_EMIT_X87U=1 when src/emit_x87u.S is built, its own stamp
+EMIT_X87U := $(if $(filter src/emit_x87u.S,$(SRC)),1,0)
+$(OBJDIR)/emit_pkt.c.o: DEFS += -DMGL_EMIT_X87U=$(EMIT_X87U)
+$(OBJDIR)/emit_pkt.c.o: $(OUT)/emitx87u.stamp
+$(OUT)/emitx87u.stamp: FORCE | $(OBJDIR)
+	@echo '$(EMIT_X87U)' > $@.tmp; \
+	  if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv -f $@.tmp $@; fi
 
 # the C files take the version from the command line: rebuild log.c when it changes
 $(OBJDIR)/log.c.o: $(OUT)/version.stamp
@@ -130,7 +138,8 @@ check:
 clean:
 	rm -rf $(OBJDIR)
 	rm -f $(OUT)/mglx.dll $(OUT)/mglx.dll.full $(OUT)/mglx.dll.new $(OUT)/mglx.def \
-	  $(OUT)/stubs.c $(OUT)/libglide2x.a $(OUT)/version.stamp $(OUT)/emitx87.stamp
+	  $(OUT)/stubs.c $(OUT)/libglide2x.a $(OUT)/version.stamp $(OUT)/emitx87.stamp \
+	  $(OUT)/emitx87u.stamp
 
 FORCE:
 

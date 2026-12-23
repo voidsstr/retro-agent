@@ -1,0 +1,7 @@
+# the five mutants of emit_x87u.S (test_mglx_f7_bodies.py MUTANTS), each built and run like the real body, 2026-12-23: edge_bad = edge cases whose words, k or cursor differ from the C body's; words_bad = recorded batches (demo1) whose words differ; disp_bad = hand-built dispatch batches whose words differ. The unmutated body: 0 everywhere (harness.txt) - re-run after emit_x87u.S put a9 ahead of a7 (emit_x87u.S md5 3e0cb4f8...): the same five lines
+MUT a_from_b edge_bad=1095 gbad=0 ASMU:words_bad=0,disp_bad=2 asm:words_bad=0,disp_bad=0 asmu:words_bad=0,disp_bad=2 c:words_bad=0,disp_bad=0 default:words_bad=0,disp_bad=0
+MUT b_from_g edge_bad=1072 gbad=0 ASMU:words_bad=7338,disp_bad=5 asm:words_bad=0,disp_bad=0 asmu:words_bad=7338,disp_bad=5 c:words_bad=0,disp_bad=0 default:words_bad=0,disp_bad=0
+MUT drw9_after_xy edge_bad=97 gbad=0 ASMU:words_bad=0,disp_bad=0 asm:words_bad=0,disp_bad=0 asmu:words_bad=0,disp_bad=0 c:words_bad=0,disp_bad=0 default:words_bad=0,disp_bad=0
+MUT ortho_no_drw1 edge_bad=489 gbad=0 ASMU:words_bad=0,disp_bad=0 asm:words_bad=0,disp_bad=0 asmu:words_bad=0,disp_bad=0 c:words_bad=0,disp_bad=0 default:words_bad=0,disp_bad=0
+MUT t1_by_s1 edge_bad=576 gbad=0 ASMU:words_bad=0,disp_bad=0 asm:words_bad=0,disp_bad=0 asmu:words_bad=0,disp_bad=0 c:words_bad=0,disp_bad=0 default:words_bad=0,disp_bad=0
+5 passed, 15 deselected in 3.37s

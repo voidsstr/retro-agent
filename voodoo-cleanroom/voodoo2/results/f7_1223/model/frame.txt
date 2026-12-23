@@ -1,0 +1,8 @@
+emit_x87u.S on .243 by the P5 model x the x87 bodies' measured factors (est, not a timing)
+reference frame 5496689 clocks; as built (plan c, measured) 2826631 = 51.4 % of it
+model over the recording, pass UX: x87_10 362.7, a9 437.8 clocks a vertex
+bus a vertex (model): x87_10 25.1, a9 33.0, x87_9 33.0, 10-word C 0; under asmu 72969 clocks a frame more = 1.33 % of the reference frame
+low (x87_7, PA 7 w)      x1.116: x87_10 404.8 (0.501 of C's 807.7), a9 488.6 (0.886 of x87_9's 551.2); frame 1603614; saves 1223017 = 22.25 % (x87_10 1171422 = 21.31 %, a9 51595 = 0.94 %); in game less the bus 20.92 %; UA - UX on .243 402.9
+central (x87_9, UA 9 w)  x1.128: x87_10 409.1 (0.507 of C's 807.7), a9 493.8 (0.896 of x87_9's 551.2); frame 1620600; saves 1206032 = 21.94 % (x87_10 1158769 = 21.08 %, a9 47263 = 0.86 %); in game less the bus 20.61 %; UA - UX on .243 398.6
+high (x87_9, PA 9 w)     x1.153: x87_10 418.2 (0.518 of C's 807.7), a9 504.8 (0.916 of x87_9's 551.2); frame 1655986; saves 1170645 = 21.30 % (x87_10 1132409 = 20.60 %, a9 38237 = 0.70 %); in game less the bus 19.97 %; UA - UX on .243 389.5
+the 3 % rule: 164901 clocks a frame = 56.72 a ten-word vertex; with the bus 81.82 (C.1); the frame share it needs with the bus: 4.33 % (C.3)

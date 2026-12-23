@@ -1,0 +1,3 @@
+gen_exports.py: mode normal, 310 loud stub(s), 0 extension stub(s), 0 fallback(s)
+audit.py: ok - 368 exports, imports KERNEL32.DLL 15, USER32.DLL 5, GLIDE2X.DLL 39, 27991 instructions checked
+built /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/minigl/out/pkttime_f7r/mglx/mglx.dll (mglx 0.1.1, normal)

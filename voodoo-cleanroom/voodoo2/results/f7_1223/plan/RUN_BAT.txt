@@ -1,0 +1,8 @@
+@echo off
+C:
+cd \PKTTIME
+copy /b D0+D1+D2+D3+D4+D5+D6+D7 DEMO1.PKR
+PKTTIME.EXE checku DEMO1.PKR CHECK.TXT 1 %1
+PKTTIME.EXE timeu DEMO1.PKR TIME.TXT 5 %1
+echo done %1>DONE.TXT
+cls

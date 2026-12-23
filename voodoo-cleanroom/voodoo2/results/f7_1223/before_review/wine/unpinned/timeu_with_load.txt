@@ -1,0 +1,35 @@
+pkttime 1 mode=timeu recording=Z:\w\demo1.pktrec mglx=3e915aa5 frames=300-703 batches=19160 transforms=722 reps=3
+run nonce=- recording_bytes=8134648 recording_md5=e18f7e4a2d8376f62b61bed1e8691bc7
+cpu vendor=GenuineIntel family=6 model=198 stepping=2 signature=0x000c0662 tsc_overhead=22
+log pkt: step C - transport ABI 1, flags 0x0 (vertex continuation off), emitter x87 for the 7- and 9-word layouts, c for the rest, validator off
+log pkt: step C - transport ABI 1, flags 0x0 (vertex continuation off), emitter c (MGLX_EMIT=c), validator off
+log pkt: step C - transport ABI 1, flags 0x0 (vertex continuation off), emitter x87 for the 7- and 9-word layouts, c for the rest, validator off
+log pkt: step C - transport ABI 1, flags 0x0 (vertex continuation off), emitter c (MGLX_EMIT=c), validator off
+log pkt: step C - transport ABI 1, flags 0x0 (vertex continuation off), emitter x87 for the 7-, 9- and 10-word layouts (MGLX_EMIT=asmu: the unpacked bodies, flat triangles of one colour each as smooth), c for the rest, validator off
+pass UA emit=default colour=unpacked calls=19160 refused=8096 vertices=85445 packets=14192 fifo_words=850640 culled=20431 clocks_min=10057832 clocks_first=11427808 clocks_per_vertex=117.7
+layout UA pmask=0x0002b800 words=9 calls=5372 refused=2280 vertices=14482 packets=3144 fifo_words=133482 culled=320 clocks_min=1335950 clocks_first=1617508 clocks_per_vertex=92.2 clocks_per_call=248.7
+layout UA pmask=0x0000bc00 words=10 calls=13600 refused=5804 vertices=70259 packets=10872 fifo_words=713462 culled=20111 clocks_min=8675500 clocks_first=9758250 clocks_per_vertex=123.5 clocks_per_call=637.9
+layout UA pmask=0x0000a000 words=5 calls=176 refused=0 vertices=704 packets=176 fifo_words=3696 culled=0 clocks_min=43662 clocks_first=47170 clocks_per_vertex=62.0 clocks_per_call=248.1
+layout UA pmask=0x0000b800 words=7 calls=12 refused=12 vertices=0 packets=0 fifo_words=0 culled=0 clocks_min=2720 clocks_first=4880 clocks_per_vertex=- clocks_per_call=226.7
+pass UC emit=c colour=unpacked calls=19160 refused=8096 vertices=85445 packets=14192 fifo_words=850640 culled=20431 clocks_min=10713950 clocks_first=11990188 clocks_per_vertex=125.4
+layout UC pmask=0x0002b800 words=9 calls=5372 refused=2280 vertices=14482 packets=3144 fifo_words=133482 culled=320 clocks_min=1959166 clocks_first=2206884 clocks_per_vertex=135.3 clocks_per_call=364.7
+layout UC pmask=0x0000bc00 words=10 calls=13600 refused=5804 vertices=70259 packets=10872 fifo_words=713462 culled=20111 clocks_min=8708790 clocks_first=9735286 clocks_per_vertex=124.0 clocks_per_call=640.4
+layout UC pmask=0x0000a000 words=5 calls=176 refused=0 vertices=704 packets=176 fifo_words=3696 culled=0 clocks_min=43294 clocks_first=44842 clocks_per_vertex=61.5 clocks_per_call=246.0
+layout UC pmask=0x0000b800 words=7 calls=12 refused=12 vertices=0 packets=0 fifo_words=0 culled=0 clocks_min=2700 clocks_first=3176 clocks_per_vertex=- clocks_per_call=225.0
+pass PA emit=default colour=packed calls=19160 refused=8096 vertices=85445 packets=14192 fifo_words=639863 culled=20431 clocks_min=8844246 clocks_first=10189288 clocks_per_vertex=103.5
+layout PA pmask=0x0002b800 words=9 calls=5372 refused=2280 vertices=14482 packets=3144 fifo_words=133482 culled=320 clocks_min=1356716 clocks_first=1630882 clocks_per_vertex=93.7 clocks_per_call=252.6
+layout PA pmask=0x1000bc00 words=7 calls=13600 refused=5804 vertices=70259 packets=10872 fifo_words=502685 culled=20111 clocks_min=7441860 clocks_first=8507000 clocks_per_vertex=105.9 clocks_per_call=547.2
+layout PA pmask=0x0000a000 words=5 calls=176 refused=0 vertices=704 packets=176 fifo_words=3696 culled=0 clocks_min=43090 clocks_first=47476 clocks_per_vertex=61.2 clocks_per_call=244.8
+layout PA pmask=0x0000b800 words=7 calls=12 refused=12 vertices=0 packets=0 fifo_words=0 culled=0 clocks_min=2580 clocks_first=3930 clocks_per_vertex=- clocks_per_call=215.0
+pass PC emit=c colour=packed calls=19160 refused=8096 vertices=85445 packets=14192 fifo_words=639863 culled=20431 clocks_min=7221420 clocks_first=8727054 clocks_per_vertex=84.5
+layout PC pmask=0x0002b800 words=9 calls=5372 refused=2280 vertices=14482 packets=3144 fifo_words=133482 culled=320 clocks_min=1238580 clocks_first=1512338 clocks_per_vertex=85.5 clocks_per_call=230.6
+layout PC pmask=0x1000bc00 words=7 calls=13600 refused=5804 vertices=70259 packets=10872 fifo_words=502685 culled=20111 clocks_min=5949536 clocks_first=7175506 clocks_per_vertex=84.7 clocks_per_call=437.5
+layout PC pmask=0x0000a000 words=5 calls=176 refused=0 vertices=704 packets=176 fifo_words=3696 culled=0 clocks_min=31274 clocks_first=35870 clocks_per_vertex=44.4 clocks_per_call=177.7
+layout PC pmask=0x0000b800 words=7 calls=12 refused=12 vertices=0 packets=0 fifo_words=0 culled=0 clocks_min=2030 clocks_first=3340 clocks_per_vertex=- clocks_per_call=169.2
+pass UX emit=asmu colour=unpacked calls=19160 refused=8096 vertices=85445 packets=14192 fifo_words=850640 culled=20431 clocks_min=4835784 clocks_first=6321038 clocks_per_vertex=56.6
+layout UX pmask=0x0002b800 words=9 calls=5372 refused=2280 vertices=14482 packets=3144 fifo_words=133482 culled=320 clocks_min=820304 clocks_first=1111854 clocks_per_vertex=56.6 clocks_per_call=152.7
+layout UX pmask=0x0000bc00 words=10 calls=13600 refused=5804 vertices=70259 packets=10872 fifo_words=713462 culled=20111 clocks_min=3981438 clocks_first=5168004 clocks_per_vertex=56.7 clocks_per_call=292.8
+layout UX pmask=0x0000a000 words=5 calls=176 refused=0 vertices=704 packets=176 fifo_words=3696 culled=0 clocks_min=32166 clocks_first=37630 clocks_per_vertex=45.7 clocks_per_call=182.8
+layout UX pmask=0x0000b800 words=7 calls=12 refused=12 vertices=0 packets=0 fifo_words=0 culled=0 clocks_min=1876 clocks_first=3550 clocks_per_vertex=- clocks_per_call=156.3
+check recorded_ret_mismatch=0 recorded_count_mismatch=0 passes_disagree=0 words_differ=0 makeroom_inside_a_call=0 bang_lines=0 first_bad_batch=-1 verdict=PASS
+END

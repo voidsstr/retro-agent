@@ -1,0 +1,133 @@
+# python3 logs/mutation/dll_mutants_s4.py <scratch>                 (round 1: D0-D23, 6 at a time; finished 2026-12-23 09:21)
+# python3 logs/mutation/dll_mutants_s4.py <scratch> D0 D1 D3 D5     (round 2, after the checker fix; finished 09:24)
+# Each mutant: the fork at S4's 97ad2f9 with ONE change, built like the shipped DLL, run through S4's 14 arms of
+# tools/nv10s4_wine.sh, judged by tools/nv10s4_check.py's RESULT line. Round 1's checker CRASHED (a Python
+# traceback, no results.txt) on D1, D3 and D5 - P4 draws whose vertices carry no Q0, or a NaN s/w (TMU0's scale
+# 0): the end to end indexed a missing field or floored a NaN, and section 2's 'err > 1e-5' let a NaN coordinate
+# pass. The checker now fails such a draw by name (lobe_coords_bad; 'not (err <= 1e-5)'), the final run's
+# folder was re-checked with it (results identical), and round 2 re-ran the control and those three on it.
+# The checker under round 1's D6-D23 is the one before that fix; the fix only adds failures (a passing run
+# is unchanged - D0 and the final run), so their verdicts stand.
+
+## round 1
+D0 control: unmutated, must PASS: md5 9e84c70e05cb14a77b9f4f52d529dfa3 (PE and export time/checksum zeroed a15e30547a28de1c4bce7c5b0d196f28), tag ok; equal to the shipped DLL but for the PE and export time stamps and the checksum
+  S4 checker: PASSED as it must (0 FAIL line(s); first: -)
+D1 the render-start hook removed (fxvb.c): unit 1's own coordinates reach TMU0: md5 493e7fe3c7a2d681788d08ccef6800b5 (PE and export time/checksum zeroed cd4d068fe9b0b03b33c01f68aae8de54), tag ok
+  S4 checker: NO VERDICT (S4's results.txt absent) (0 FAIL line(s); first: -)
+D2 the render-start hook on every draw (fxvb.c, no state test): the unset path reached: md5 bca00699c20edd498636bb4c2d28e83e (PE and export time/checksum zeroed ab0819eeb99a6ecfc0344983cb173ca3), tag ok
+  S4 checker: KILLED (17 FAIL line(s); first: FAIL u4 vs r4: the CASE lines differ)
+      also: FAIL u4 vs r4: the recorder's dumps differ (10631 vs 10631 lines, first at 6: draw 1: [2/0 0 0 0] [3/0 0 0 0] [4/0 0 0 0] [6/0 0 9 1 0 1 b 0 0 0 0 0] [6/1 1 0 0 0 0 0 1 0 0 0 0] )
+      also: FAIL u4 vs r4: C:\retrogl.log differs beyond the nv10 lines and markers (62 vs 62 lines, first difference at line 49)
+      also: FAIL u4d vs r4d: the CASE lines differ
+D3 the coordinates not aliased as unit 0's (the projective check reads unit 0's array): md5 4df875aa0a6b992f81f4e1acb41aa081 (PE and export time/checksum zeroed b61391d1e0aa6840624d85f8d23a7342), tag ok
+  S4 checker: NO VERDICT (S4's results.txt absent) (0 FAIL line(s); first: -)
+D4 no pre-division by TMU0's scale (s, t written for a scale of 1): md5 9be8bb69988ff20cf67cea4773640feb (PE and export time/checksum zeroed ec5ec79acc91c9d725e72424ba52c397), tag ok
+  S4 checker: KILLED (6 FAIL line(s); first: FAIL s4v p4stale: vertex 0 (grid 0): s/w t/w q/w ['8', '4', '0.0625'], not ['8', '8', '0.0625'])
+      also: FAIL s4v p4stale: not p4span's draw (state, coordinates or colours)
+      also: FAIL s4d p4stale: vertex 0 (grid 0): s/w t/w q/w ['8', '4', '0.0625'], not ['8', '8', '0.0625']
+      also: FAIL s4d p4stale: not p4span's draw (state, coordinates or colours)
+D5 the no-scale branch removed (TMU0's scale 0 left as it is): md5 3d2573b8b6d2e6166ea65536f0ece531 (PE and export time/checksum zeroed 72dbbbf742467505bb91b7ef3184c55b), tag ok
+  S4 checker: NO VERDICT (S4's results.txt absent) (0 FAIL line(s); first: -)
+D6 any cube taken for the normalisation cube (no FXCM_KIND_NORM test): md5 3ba0c84fc182c088e8f6c0509a872791 (PE and export time/checksum zeroed 08ada5e4d0dc75b09fabf8b5fc0a25f9), tag ok
+  S4 checker: KILLED (6 FAIL line(s); first: FAIL s4v p4cc: vertex 0 (grid 0): s/w t/w q/w ['8', '8', '0.0625'], not ['0', '0', '0.125'])
+      also: FAIL s4v p4cc (unit 1 not the normalisation cube): source alpha [0, 1, 2, 3, 4] at the zero corner, not 0
+      also: FAIL s4v: the ICD's counts - programs [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 20] (want [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 20]), p4 [14, 14, 1, 1, 0, 14, 0, 1, 0, 1] (want [14, 14, 1, 1, 0,
+      also: FAIL s4d p4cc: vertex 0 (grid 0): s/w t/w q/w ['8', '8', '0.0625'], not ['0', '0', '0.125']
+D7 2 coordinates taken for H (the size fallback at < 2): md5 28fd3c20fe449a6adee2348564ef85be (PE and export time/checksum zeroed 586da9825aae10ae42987e41690db7c2), tag ok
+  S4 checker: KILLED (6 FAIL line(s); first: FAIL s4v p4h2: vertex 0 (grid 0): s/w t/w q/w ['0.417505', '0.417505', '0.003261758'], not ['0', '0', '0.125'])
+      also: FAIL s4v p4h2 (fewer than 3 coordinates): source alpha [0, 3, 4, 7, 8] at the zero corner, not 0
+      also: FAIL s4v: the ICD's counts - programs [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 20] (want [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 20]), p4 [14, 14, 1, 1, 0, 14, 1, 0, 0, 1] (want [14, 14, 1, 1, 0,
+      also: FAIL s4d p4h2: vertex 0 (grid 0): s/w t/w q/w ['0.417505', '0.417505', '0.003261758'], not ['0', '0', '0.125']
+D8 the lobe downloaded into TMU1: md5 0284c402642a9bb2d8828911a4d3d351 (PE and export time/checksum zeroed 68d42e69ebf60e87129bf7e9b9127fc8), tag ok
+  S4 checker: KILLED (38 FAIL line(s); first: FAIL s4v p4n (P4): combine slot 2 (14, 1, 0, 0, 0, 1, 0, 0, 0, 0) (classic BLEND/ONE (= other)), not (0, 0, 0, 0, 0, 1, 0, 0, 0, 0); combine slot 3 (13, 1, 0, 0, 0, 1, 0, 0, 0, 0) (classic BLEND/ONE (= other)), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0); TMU0 filter )
+      also: FAIL s4v p4span (P4): combine slot 2 (14, 1, 0, 0, 0, 1, 0, 0, 0, 0) (classic BLEND/ONE (= other)), not (0, 0, 0, 0, 0, 1, 0, 0, 0, 0); combine slot 3 (13, 1, 0, 0, 0, 1, 0, 0, 0, 0) (classic BLEND/ONE (= other)), not (1
+      also: FAIL s4v p4flat (P4): combine slot 2 (14, 1, 0, 0, 0, 1, 0, 0, 0, 0) (classic BLEND/ONE (= other)), not (0, 0, 0, 0, 0, 1, 0, 0, 0, 0); combine slot 3 (13, 1, 0, 0, 0, 1, 0, 0, 0, 0) (classic BLEND/ONE (= other)), not (1
+      also: FAIL s4v p4h3 (P4): combine slot 2 (14, 1, 0, 0, 0, 1, 0, 0, 0, 0) (classic BLEND/ONE (= other)), not (0, 0, 0, 0, 0, 1, 0, 0, 0, 0); combine slot 3 (13, 1, 0, 0, 0, 1, 0, 0, 0, 0) (classic BLEND/ONE (= other)), not (10,
+D9 the 45-degree table in the flat mode's texture: md5 e916c624ffafeccb27f4968237968455 (PE and export time/checksum zeroed a326091ef26aaf05a2c4abb5d42e2af4), tag ok
+  S4 checker: KILLED (28 FAIL line(s); first: FAIL s4v p4n (P4): TMU0 reads 64x64 format 2 at 30000, not the lobe's texels)
+      also: FAIL s4v p4span (P4): TMU0 reads 64x64 format 2 at 30000, not the lobe's texels
+      also: FAIL s4v p4flat (P4): TMU0 reads 64x64 format 2 at 30000, not the lobe's texels
+      also: FAIL s4v p4h3 (P4): TMU0 reads 64x64 format 2 at 30000, not the lobe's texels
+D10 the lobe point-sampled (GL_NEAREST): md5 88d21ebd52f67011a2459246f82bd6fc (PE and export time/checksum zeroed e7c3835272ef8ef1c1b64288b9a7058d), tag ok
+  S4 checker: KILLED (28 FAIL line(s); first: FAIL s4v p4n (P4): TMU0 filter (0, 0, 0), not (0, 1, 1))
+      also: FAIL s4v p4span (P4): TMU0 filter (0, 0, 0), not (0, 1, 1)
+      also: FAIL s4v p4flat (P4): TMU0 filter (0, 0, 0), not (0, 1, 1)
+      also: FAIL s4v p4h3 (P4): TMU0 filter (0, 0, 0), not (0, 1, 1)
+D11 the lobe repeated, not clamped (GL_REPEAT): md5 e5a2bdacb9c265152711c6fdb25c414a (PE and export time/checksum zeroed 348b312e9b1bf486298062a39a1112c1), tag ok
+  S4 checker: KILLED (28 FAIL line(s); first: FAIL s4v p4n (P4): TMU0 clamp (0, 0, 0), not (0, 1, 1))
+      also: FAIL s4v p4span (P4): TMU0 clamp (0, 0, 0), not (0, 1, 1)
+      also: FAIL s4v p4flat (P4): TMU0 clamp (0, 0, 0), not (0, 1, 1)
+      also: FAIL s4v p4h3 (P4): TMU0 clamp (0, 0, 0), not (0, 1, 1)
+D12 P4 drawn with the lobe in every mode (ratio, fold, nospec too): md5 434960dc528f5e61aa24cb721b208afc (PE and export time/checksum zeroed 61ef78793af974adc99dc556deaa4dea), tag ok
+  S4 checker: KILLED (42 FAIL line(s); first: FAIL s4rat (RETROGL_NV10=ratio): p4n: frame-buffer combines {4: (15, 1, 0, 1, 0, 1, 0, 0, 0, 0), 5: (1, 1, 0, 1, 0, 1, 0, 0, 0, 0)}, not S1's rule {4: (9, 1, 0, 0, 0, 1, 0, 0, 0, 0), 5: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0)}; p4span: frame-buffer combines {4: (15, 1,)
+      also: FAIL s4rat p4n: the model cannot read the recorded state (reads source 0x1)
+      also: FAIL s4rat p4span: the model cannot read the recorded state (reads source 0x1)
+      also: FAIL s4rat p4flat: the model cannot read the recorded state (reads source 0x1)
+D13 a P4 draw counted as S1's rule (nvd_act): md5 8d2232a519e573178954008ffb3d7f16 (PE and export time/checksum zeroed 8575a75a900fa1d510f75b3c0664f110), tag ok
+  S4 checker: KILLED (2 FAIL line(s); first: FAIL s4v: the ICD's counts - programs [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 20] (want [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 20]), p4 [0, 14, 1, 1, 0, 14, 1, 1, 0, 1] (want [14, 14, 1, 1, 0, 14, 1, 1, 0, 1]), totals line lacks ['dr)
+      also: FAIL s4d: the ICD's counts - programs [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 0, 20] (want [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 0, 20]), p4 [0, 14, 1, 1, 0, 14, 1, 1, 0, 1] (want [14, 14, 1, 1, 0, 
+D14 the p4 line's drawn and tables-made arguments swapped: md5 b872734e486b85bcabecd374a2a2b4b1 (PE and export time/checksum zeroed 51bc7df3ea1dfc49c26261eca74d391a), tag ok
+  S4 checker: KILLED (2 FAIL line(s); first: FAIL s4v: the ICD's counts - programs [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 20] (want [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 20]), p4 [1, 14, 14, 1, 0, 14, 1, 1, 0, 1] (want [14, 14, 1, 1, 0, 14, 1, 1, 0, 1]), totals line lacks [])
+      also: FAIL s4d: the ICD's counts - programs [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 0, 20] (want [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 0, 20]), p4 [1, 14, 14, 1, 0, 14, 1, 1, 0, 1] (want [14, 14, 1, 1, 0,
+D15 a lobe download not counted: md5 0d4ce0f9b4ac4755da8f41eed5ec41fe (PE and export time/checksum zeroed 564f2ef005fe47d8ae82151c29d8d1cb), tag ok
+  S4 checker: KILLED (2 FAIL line(s); first: FAIL s4v: the ICD's counts - programs [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 20] (want [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 20]), p4 [14, 14, 1, 0, 0, 14, 1, 1, 0, 1] (want [14, 14, 1, 1, 0, 14, 1, 1, 0, 1]), totals line lacks [])
+      also: FAIL s4d: the ICD's counts - programs [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 0, 20] (want [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 0, 20]), p4 [14, 14, 1, 0, 0, 14, 1, 1, 0, 1] (want [14, 14, 1, 1, 0,
+D16 a render start with no TMU0 scale not counted: md5 1bf2664a2f5abb9f224fa189bd71a890 (PE and export time/checksum zeroed 205ad3dbad07b6585013b6cf16c3f799), tag ok
+  S4 checker: KILLED (2 FAIL line(s); first: FAIL s4v: the ICD's counts - programs [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 20] (want [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 20]), p4 [14, 14, 1, 1, 0, 14, 1, 1, 0, 0] (want [14, 14, 1, 1, 0, 14, 1, 1, 0, 1]), totals line lacks [])
+      also: FAIL s4d: the ICD's counts - programs [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 0, 20] (want [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 0, 20]), p4 [14, 14, 1, 1, 0, 14, 1, 1, 0, 0] (want [14, 14, 1, 1, 0,
+D17 the coordinates' k the 45-degree lobe's: md5 f8191fb75f78d1b669449e86e3fb5bfb (PE and export time/checksum zeroed 08d2bfa3f4180c661e46d232b23fb81c), tag ok
+  S4 checker: KILLED (44 FAIL line(s); first: FAIL s4v p4n: vertex 0 (grid 0): s/w t/w q/w ['83.09503', '83.09503', '0.3875'], not ['103.9292', '103.9292', '0.3875'])
+      also: FAIL s4v p4span: vertex 1 (grid 1): s/w t/w q/w ['15.13492', '14.86886', '0.115232'], not ['15.37454', '14.94298', '0.115232']
+      also: FAIL s4v p4flat: vertex 1 (grid 1): s/w t/w q/w ['15.13492', '14.86886', '0.115232'], not ['15.37454', '14.94298', '0.115232']
+      also: FAIL s4v p4h3: vertex 1 (grid 1): s/w t/w q/w ['15.13492', '14.86886', '0.115232'], not ['15.37454', '14.94298', '0.115232']
+D18 P4's vertices carry both units (fxnvspec.h): md5 c5d313e979066c515d6e2799302d4384 (PE and export time/checksum zeroed ff0e88e8c472f378222303455ebe9720), tag ok
+  S4 checker: KILLED (32 FAIL line(s); first: FAIL s4v p4n (P4): the vertices carry ST0 ST1 Q0 Q1 = 1111, not 1010)
+      also: FAIL s4v p4span (P4): the vertices carry ST0 ST1 Q0 Q1 = 1111, not 1010
+      also: FAIL s4v p4flat (P4): the vertices carry ST0 ST1 Q0 Q1 = 1111, not 1010
+      also: FAIL s4v p4h3 (P4): the vertices carry ST0 ST1 Q0 Q1 = 1111, not 1010
+D19 P4's program P3/P5's modulate (fxnvspec.h): md5 8cadd0a115c0aed85222e2aa9f9a3f86 (PE and export time/checksum zeroed 41705314911283aae352c0713d6b2d5a), tag ok
+  S4 checker: KILLED (48 FAIL line(s); first: FAIL s4v p4n (P4): combine slot 2 (11, 1, 0, 1, 17, 0, 0, 0, 0, 0) (ext), not (0, 0, 0, 0, 0, 1, 0, 0, 0, 0); combine slot 3 (0, 0, 0, 0, 0, 1, 0, 0, 0, 0) (ext), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0); combine slot 4 (15, 1, 0, 1, 9, 0, 0, 0, 0, 0) (ext), not (1)
+      also: FAIL s4v p4span (P4): combine slot 2 (11, 1, 0, 1, 17, 0, 0, 0, 0, 0) (ext), not (0, 0, 0, 0, 0, 1, 0, 0, 0, 0); combine slot 3 (0, 0, 0, 0, 0, 1, 0, 0, 0, 0) (ext), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0); combine slot 4 (1
+      also: FAIL s4v p4flat (P4): combine slot 2 (11, 1, 0, 1, 17, 0, 0, 0, 0, 0) (ext), not (0, 0, 0, 0, 0, 1, 0, 0, 0, 0); combine slot 3 (0, 0, 0, 0, 0, 1, 0, 0, 0, 0) (ext), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0); combine slot 4 (1
+      also: FAIL s4v p4h3 (P4): combine slot 2 (11, 1, 0, 1, 17, 0, 0, 0, 0, 0) (ext), not (0, 0, 0, 0, 0, 1, 0, 0, 0, 0); combine slot 3 (0, 0, 0, 0, 0, 1, 0, 0, 0, 0) (ext), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0); combine slot 4 (15,
+D20 the outside-TMU0 count inverted: md5 7a215fd76305e71e5ddf5cfac4ebbe77 (PE and export time/checksum zeroed 1fab5373b926e5661805e51a9a0c2057), tag ok
+  S4 checker: KILLED (2 FAIL line(s); first: FAIL s4v: the ICD's counts - programs [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 20] (want [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 20]), p4 [14, 14, 1, 1, 14, 14, 1, 1, 0, 1] (want [14, 14, 1, 1, 0, 14, 1, 1, 0, 1]), totals line lacks [])
+      also: FAIL s4d: the ICD's counts - programs [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 0, 20] (want [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 0, 20]), p4 [14, 14, 1, 1, 14, 14, 1, 1, 0, 1] (want [14, 14, 1, 1, 0
+D21 the zero corner with q = 0 (fxnvspec.h): md5 9ac3f604c39643458347fba64b699c71 (PE and export time/checksum zeroed 5af676242c4276e5cf83072b372228a2), tag ok
+  S4 checker: KILLED (4 FAIL line(s); first: FAIL s4v p4h2: vertex 0 (grid 0): s/w t/w q/w ['0', '0', '0'], not ['0', '0', '0.125'])
+      also: FAIL s4v p4cc: vertex 0 (grid 0): s/w t/w q/w ['0', '0', '0'], not ['0', '0', '0.125']
+      also: FAIL s4d p4h2: vertex 0 (grid 0): s/w t/w q/w ['0', '0', '0'], not ['0', '0', '0.125']
+      also: FAIL s4d p4cc: vertex 0 (grid 0): s/w t/w q/w ['0', '0', '0'], not ['0', '0', '0.125']
+D22 a P4 that writes R, G or B drawn with the lobe (fxnvspec.h, no !rgb; the probe has no such P4): md5 79a41b258dc897f8c3790cae5d6a0d17 (PE and export time/checksum zeroed f5f98347ce1145c58001d4ca1617950b), tag ok
+  S4 checker: SURVIVED (0 FAIL line(s); first: -)
+D23 s = Hx k + Hz, not + Hz / 2 (fxnvspec.h): md5 c9d5ace748c8692885dc91e00df410b1 (PE and export time/checksum zeroed a5bf6b2057fa6850b93c976232ac7439), tag ok
+  S4 checker: KILLED (44 FAIL line(s); first: FAIL s4v p4n: vertex 0 (grid 0): s/w t/w q/w ['153.5292', '103.9292', '0.3875'], not ['103.9292', '103.9292', '0.3875'])
+      also: FAIL s4v p4span: vertex 0 (grid 0): s/w t/w q/w ['16', '8', '0.0625'], not ['8', '8', '0.0625']
+      also: FAIL s4v p4flat: vertex 0 (grid 0): s/w t/w q/w ['16', '8', '0.0625'], not ['8', '8', '0.0625']
+      also: FAIL s4v p4h3: vertex 0 (grid 0): s/w t/w q/w ['16', '8', '0.0625'], not ['8', '8', '0.0625']
+TOTAL 23 mutants: S4's checker killed 19, 4 survived; D0 control: passed
+
+## round 2 (the fixed checker)
+D0 control: unmutated, must PASS: md5 769e7993747dff49f19f44a251f6ffdc (PE and export time/checksum zeroed a15e30547a28de1c4bce7c5b0d196f28), tag ok; equal to the shipped DLL but for the PE and export time stamps and the checksum
+  S4 checker: PASSED as it must (0 FAIL line(s); first: -)
+D1 the render-start hook removed (fxvb.c): unit 1's own coordinates reach TMU0: md5 3e1accba0cf7e49a6b4bdefd52b4710b (PE and export time/checksum zeroed cd4d068fe9b0b03b33c01f68aae8de54), tag ok
+  S4 checker: KILLED (62 FAIL line(s); first: FAIL s4v p4n (P4): the vertices carry ST0 ST1 Q0 Q1 = 1000, not 1010)
+      also: FAIL s4v p4span (P4): the vertices carry ST0 ST1 Q0 Q1 = 1000, not 1010
+      also: FAIL s4v p4flat (P4): the vertices carry ST0 ST1 Q0 Q1 = 1000, not 1010
+      also: FAIL s4v p4h3 (P4): the vertices carry ST0 ST1 Q0 Q1 = 1000, not 1010
+D3 the coordinates not aliased as unit 0's (the projective check reads unit 0's array): md5 0a964b992256069fe72435920e362f12 (PE and export time/checksum zeroed b61391d1e0aa6840624d85f8d23a7342), tag ok
+  S4 checker: KILLED (56 FAIL line(s); first: FAIL s4v p4n (P4): the vertices carry ST0 ST1 Q0 Q1 = 1000, not 1010)
+      also: FAIL s4v p4span (P4): the vertices carry ST0 ST1 Q0 Q1 = 1000, not 1010
+      also: FAIL s4v p4flat (P4): the vertices carry ST0 ST1 Q0 Q1 = 1000, not 1010
+      also: FAIL s4v p4h3 (P4): the vertices carry ST0 ST1 Q0 Q1 = 1000, not 1010
+D5 the no-scale branch removed (TMU0's scale 0 left as it is): md5 0743b876abaa5c2f7b42c36565550fda (PE and export time/checksum zeroed 72dbbbf742467505bb91b7ef3184c55b), tag ok
+  S4 checker: KILLED (8 FAIL line(s); first: FAIL s4v p4noscale: vertex 0 (grid 0): s/w t/w q/w ['nan', 'nan', '0.0625'], not ['8', '8', '0.0625'])
+      also: FAIL s4v p4noscale: not p4span's draw (state, coordinates or colours)
+      also: FAIL s4v p4noscale: no end to end - vertex 0 carries no finite TMU0 s/w, t/w, q/w
+      also: FAIL s4v: the ICD's counts - programs [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 20] (want [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2, 20]), p4 [14, 14, 1, 1, 0, 14, 1, 1, 0, 0] (want [14, 14, 1, 1, 0,
+TOTAL 3 mutants: S4's checker killed 3, 0 survived; D0 control: passed
+
+## both rounds: 23 mutants, 22 killed by a FAIL line (19 in round 1, D1 D3 D5 in round 2), 1 survived: D22
+## (an RGB-writing P4 drawn with the lobe) - the probe has no P4 that writes R, G or B, so no Wine arm can see
+## it; tests/native/test_icd_nv10_spec.c's t_state_units_program kills the same change (native mutant N12).
+## D0 passed in both rounds and equals the shipped 2f1a1a9c with the time stamps and checksum zeroed.

@@ -5,7 +5,8 @@
 #
 #   <outdir>/mglx/                 `make -C minigl dll OUT=<outdir>/mglx`: mglx.dll and its objects
 #   <outdir>/pkttime.exe           pkttime.c + the DLL's own emit_pkt.c.o, emit_x87.S.o, xform.c.o
-#                                  and mem.c.o (the same files, not a rebuild); .full: with symbols
+#                                  and mem.c.o (the same files, not a rebuild), and emit_x87u.S.o
+#                                  when the tree has it (F7); .full: with symbols
 #   <outdir>/mglx_rec.dll          the DLL's objects with mgl_emit_pkt renamed mgl_emit_pkt_real in
 #                                  a copy of emit_pkt.c.o, and pktrec.o: records the batches
 #                                  (MGLX_PKTREC); for a Wine run only, never for a fleet box
@@ -35,14 +36,18 @@ GIT=$(mk '$(GIT_HASH)$(GIT_DIRTY)')
 for o in emit_pkt.c.o emit_x87.S.o xform.c.o mem.c.o; do
     [ -f "$O/$o" ] || { echo "no $O/$o - the DLL was built without step C's asm?"; exit 1; }
 done
+# plan F7: emit_x87u.S's opt-in bodies (pass UX, MGLX_EMIT=asmu), when the tree has them
+XU=""
+[ -f "$O/emit_x87u.S.o" ] && XU="$O/emit_x87u.S.o"
 
 # shellcheck disable=SC2086
-$CC $CFLAGS -I"$MGL/src" -I"$HERE" -c "$HERE/pkttime.c" -o "$OUT/pkttime.o"
+$CC $CFLAGS -DPT_X87U=$([ -n "$XU" ] && echo 1 || echo 0) -I"$MGL/src" -I"$HERE" -c "$HERE/pkttime.c" \
+    -o "$OUT/pkttime.o"
 # shellcheck disable=SC2086
 $CC -nostdlib -mconsole -e _pkt_start@0 -Wl,--no-insert-timestamp \
     -Wl,--major-subsystem-version,4 -Wl,--minor-subsystem-version,0 \
     -Wl,--major-os-version,4 -Wl,--minor-os-version,0 \
-    -o "$OUT/pkttime.full.exe" "$OUT/pkttime.o" "$O/emit_pkt.c.o" "$O/emit_x87.S.o" \
+    -o "$OUT/pkttime.full.exe" "$OUT/pkttime.o" "$O/emit_pkt.c.o" "$O/emit_x87.S.o" $XU \
     "$O/xform.c.o" "$O/mem.c.o" -lkernel32 -luser32 -lgcc
 SOURCE_DATE_EPOCH=0 $STRIP -s -o "$OUT/pkttime.exe" "$OUT/pkttime.full.exe"
 

@@ -22,7 +22,8 @@ It keeps:
 - the last record, the T line of a capped trace;
 - the run's totals line (from retrogl.log) as a comment, so the fixture checks itself:
   nv10_trace_check.py FIXTURE --totals FIXTURE; from S3 on, the "nv10 programs" line after
-  it as a second comment (the checker requires it beside an S3 totals line).
+  it as a second comment (the checker requires it beside an S3 totals line), and from S4 on
+  the "nv10 p4" line after that as a third (beside an S4 totals line).
 
 Sequence numbers are the original ones, so they skip between windows; the "# reduced:" line
 tells nv10_trace_check.py so.
@@ -381,7 +382,8 @@ def choose(segs, budget):
     return sorted(chosen, key=lambda w: w.off), covered, used
 
 
-def write(path, out, head, wins, last_line, md5, size, totals_line, covered, programs_line=None):
+def write(path, out, head, wins, last_line, md5, size, totals_line, covered, programs_line=None,
+          p4_line=None):
     lines = []
     with open(path, 'rb') as f:
         header = f.readline().decode('latin-1').rstrip('\r\n')
@@ -400,6 +402,9 @@ def write(path, out, head, wins, last_line, md5, size, totals_line, covered, pro
         if programs_line is not None:      # S3: the line after it (nv10_trace_check.py)
             lines.append('# run programs (the line after it in the run\'s retrogl.log): %s'
                          % programs_line)
+        if p4_line is not None:            # S4: the line after the programs line
+            lines.append('# run p4 (the line after the programs line in the run\'s '
+                         'retrogl.log): %s' % p4_line)
         lines.extend(scrub(x) for x in head)
         last_emitted = int(head[-1].split(' ')[1]) if head else -1
         prev_end = None
@@ -440,7 +445,7 @@ def main(argv=None):
         sys.stderr.write('--allow-missing: not a feature: %s\n'
                          % ', '.join(f for f in allowed if f not in FEATURES))
         return 1
-    totals_line, programs_line = chk.last_totals(a.totals)
+    totals_line, programs_line, p4_line = chk.last_lines(a.totals)
     if totals_line is None:
         sys.stderr.write('no "nv10 totals" line in %s\n' % a.totals)
         return 1
@@ -454,7 +459,7 @@ def main(argv=None):
                                                 ', '.join(f for f in FEATURES if f in w.feats)))
     tmp = a.out + '.tmp'
     n = write(a.trace, tmp, head, wins, last_line, md5, size, totals_line, covered,
-              programs_line)
+              programs_line, p4_line)
     r = chk.check(tmp, totals=tmp)
     missing = [f for f in missing if f not in allowed]
     if missing or not r['pass']:

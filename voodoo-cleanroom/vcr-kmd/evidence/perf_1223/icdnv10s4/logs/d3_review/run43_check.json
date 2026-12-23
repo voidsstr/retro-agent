@@ -1,0 +1,222 @@
+{
+ "act": {
+  "p1": 65237,
+  "p2": 62720,
+  "p2v": 2517,
+  "p35": 127222,
+  "p4": 62313
+ },
+ "act_by_kind": {
+  "bump_l p2": 62720,
+  "bump_l p2v": 2517,
+  "color p35": 127222,
+  "falloff p1": 65237,
+  "spec p4": 62313
+ },
+ "array_strides": {
+  "bump_l tc0 stride 60 bytes 60": 35250,
+  "bump_l tc0 stride 8 bytes 8": 29987,
+  "bump_l tc1 stride 12 bytes 12": 65237,
+  "color tc0 stride 60 bytes 60": 67727,
+  "color tc0 stride 8 bytes 8": 59495,
+  "spec tc0 stride 60 bytes 60": 32765,
+  "spec tc0 stride 8 bytes 8": 29548,
+  "spec tc1 stride 0 bytes 16": 32765,
+  "spec tc1 stride 16 bytes 16": 29548
+ },
+ "blend_light_unit1_t": {},
+ "calls": {
+  "CombinerInputNV": 889672,
+  "CombinerOutputNV": 507212,
+  "CombinerParameterfvNV": 127222,
+  "CombinerParameteriNV": 320274,
+  "Disable": 4687,
+  "Enable": 4688,
+  "FinalCombinerInputNV": 1340417,
+  "GetIntegerv": 3
+ },
+ "checks": {
+  "blendlight": {
+   "examples": [],
+   "failures": 0
+  },
+  "errors": {
+   "examples": [],
+   "failures": 0
+  },
+  "foglight": {
+   "examples": [],
+   "failures": 0
+  },
+  "format": {
+   "examples": [],
+   "failures": 0
+  },
+  "kinds": {
+   "examples": [],
+   "failures": 0
+  },
+  "lightlike": {
+   "examples": [],
+   "failures": 0
+  },
+  "lists": {
+   "examples": [],
+   "failures": 0
+  },
+  "p2colour": {
+   "examples": [],
+   "failures": 0
+  },
+  "programs": {
+   "examples": [],
+   "failures": 0
+  },
+  "replay": {
+   "examples": [],
+   "failures": 0
+  },
+  "state": {
+   "examples": [],
+   "failures": 0
+  },
+  "totals": {
+   "examples": [],
+   "failures": 0
+  }
+ },
+ "color_variants": {
+  "ignore": 127222
+ },
+ "draws_nv0": 54858,
+ "draws_nv1": 320009,
+ "failed": [],
+ "first_pending_error_seq": 2441117,
+ "fog_light_depth": {},
+ "header": {
+  "cap_mb": 1000,
+  "exe": "DOOM3.exe",
+  "mode": "flat"
+ },
+ "kinds": {
+  "bump_l": 65237,
+  "color": 127222,
+  "falloff": 65237,
+  "spec": 62313
+ },
+ "light_segments_checked": 1771,
+ "list_draws": {
+  "list": 311863,
+  "translucent": 8146
+ },
+ "lists": {
+  "list ALWAYS": 1661,
+  "list GEQUAL": 2588,
+  "translucent ALWAYS": 438
+ },
+ "loop_calls": 127222,
+ "never_seen": [
+  "A",
+  "P3/P5 modulate",
+  "P3/P5 inverse"
+ ],
+ "nv0_kinds": {
+  "shadow": 21209
+ },
+ "nv0_texgen": {
+  "- | cube | r:refl s:refl t:refl | off |  | on,DST_ALPHA,ONE | on,LEQUAL,1": 176
+ },
+ "p2_primary_colour": {
+  "0,0,0,1": 65237
+ },
+ "p4_line": 799610,
+ "pass": true,
+ "pending_error_calls": 205860,
+ "programs_drawn": {
+  "P1 -": 65237,
+  "P2 -": 65237,
+  "P3/P5 ignore": 127222,
+  "P4 -": 62313
+ },
+ "programs_line": {
+  "a": 0,
+  "av": 0,
+  "p1": 912259,
+  "p2": 804857,
+  "p2v": 107402,
+  "p35": 1705975
+ },
+ "programs_set": {
+  "P1 -": 65237,
+  "P2 -": 65237,
+  "P3/P5 ignore": 127486,
+  "P4 -": 62313
+ },
+ "programs_set_without_draw": {
+  "P3/P5 ignore": 264
+ },
+ "records": {
+  "C": 3194175,
+  "D": 374867,
+  "K": 2036,
+  "N": 320009,
+  "S": 336289,
+  "T": 1,
+  "X": 15
+ },
+ "reduced": false,
+ "replay": {
+  "chg_judged": 3194168,
+  "chg_unjudged": 7,
+  "compared": 5222028,
+  "n_lines": 320009,
+  "seeded": 24
+ },
+ "soft": 0,
+ "stage": "S4",
+ "state_checked": {
+  "bump_l": 65237,
+  "color": 127222,
+  "falloff": 65237,
+  "spec": 62313
+ },
+ "stencil_clears": 1771,
+ "tail": "capped",
+ "tail_note": "",
+ "totals": {
+  "act_drop": 0,
+  "act_q": 0,
+  "act_rm": 0,
+  "act_sw": 0,
+  "act_zero": 0,
+  "amb": 0,
+  "bump_l": 912259,
+  "color": 1705975,
+  "draws": 4330103,
+  "falloff": 912259,
+  "ignore": 1705975,
+  "inverse": 0,
+  "lookups": 4326026,
+  "misses": 4,
+  "mode": "flat",
+  "modulate": 0,
+  "soft": 0,
+  "spec": 799610,
+  "unclassified": 0,
+  "unknown": 0,
+  "unknown_programs": "none",
+  "why_form": 0,
+  "why_s2": 4330103,
+  "why_soft": 0,
+  "why_unit0": 0,
+  "why_unit1": 0
+ },
+ "totals_note": "capped trace: each count may only be below the totals line (the rest was not recorded)",
+ "unclassified": 0,
+ "unknown_keys": {},
+ "views": 130,
+ "why": {
+  "s2": 320009
+ },
+ "windows": 0
+}

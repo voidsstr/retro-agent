@@ -1,0 +1,4 @@
+$ NV10S0E_ARM=icd NV10S0E_CFG='wait 2300;vid_restart;wait 120;quit' bash <a copy of voodoo-cleanroom/tools/nv10s0e_d3wine.sh: HERE fixed, the container named nv10s4-finish-<n>, the arms icdnt/icdarb added for R2> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s4/opengl32_retail_v0.1.107-nv10_26623b36.dll <scratch>/d3f/d3 <scratch>/d3f 43 2300 1000
+  (the copy's icd arm is the script's own: RETROGL_NV10=flat, the trace, the recorder; <scratch>/d3f/d3 made by "nv10s0e_d3wine.sh copy <scratch>/d3f" from the staged tree, read only)
+$ python3 -I voodoo-cleanroom/tools/nv10_trace_check.py <run43>/nv10.trace --totals <run43>/retrogl.log --json run43_check.json   (S4's checker, md5 eca44bf9a2c57a9a5d1b0fd5ac33e4d5)
+trace: 1052803574 bytes, md5 1f0a86f509e8012c161d76d9fdbe85bf (not kept: deleted with the scratch game copy)

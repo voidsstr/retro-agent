@@ -1,0 +1,25 @@
+# python3 logs/mutation/trace_mutants_s4.py <scratch>
+# 2026-12-23, one mutant at a time, 0m55.040s in all: each mutant is ONE change to a copy of tools/nv10_trace_check.py,
+# tools/nv10_trace_reduce.py or the S4 fixture (fixtures/nv10_live_demo1_s4.trace) in a mirror of the tree; the whole of
+# tests/python/test_nv10_trace.py runs against it; the failing tests are named (up to six).
+T0 control: the tools as they are: PASSED as it must (250 passed in 3.92s)
+T1 p4 taken for a falloff program: KILLED (8 failed, 242 passed in 2.70s; test_report_names_the_p4_line, test_s4_flat_spec_by_s1s_rule_fails, test_s4_kinds_p4_only_on_spec_in_its_state[, test_s4_live_fixture_passes_every_check, test_s4_p4_only_in_the_flat_mode, test_s4_p4_passes_on_spec_in_the_flat_mode ...)
+T2 p4 drawn in P3/P5's state (9, not 10): KILLED (8 failed, 242 passed in 2.53s; test_report_names_the_p4_line, test_s4_flat_spec_by_s1s_rule_fails, test_s4_kinds_p4_only_on_spec_in_its_state[, test_s4_live_fixture_passes_every_check, test_s4_p4_only_in_the_flat_mode, test_s4_p4_passes_on_spec_in_the_flat_mode ...)
+T3 S4's acts without p4: KILLED (6 failed, 244 passed in 2.46s; test_report_names_the_p4_line, test_s4_flat_spec_by_s1s_rule_fails, test_s4_live_fixture_passes_every_check, test_s4_p4_passes_on_spec_in_the_flat_mode, test_totals_p4_capped_below_complete_equal, test_totals_s4_line_needs_its_p4_line)
+T4 P4 drawn with the lobe in the ratio mode (P4_MODE): KILLED (8 failed, 242 passed in 2.54s; test_report_names_the_p4_line, test_s4_flat_spec_by_s1s_rule_fails, test_s4_kinds_p4_only_on_spec_in_its_state[, test_s4_live_fixture_passes_every_check, test_s4_p4_only_in_the_flat_mode, test_s4_p4_passes_on_spec_in_the_flat_mode ...)
+T5 the flat mode's spec-by-S1 rule not judged: KILLED (1 failed, 249 passed in 2.47s; test_s4_flat_spec_by_s1s_rule_fails)
+T6 an S4 totals line without its p4 line accepted: KILLED (2 failed, 248 passed in 2.48s; test_reducer_writes_s4s_p4_line, test_totals_s4_line_needs_its_p4_line)
+T7 the programs' sum without P4's draws: KILLED (5 failed, 245 passed in 2.51s; test_report_names_the_p4_line, test_s4_flat_spec_by_s1s_rule_fails, test_s4_live_fixture_passes_every_check, test_s4_p4_passes_on_spec_in_the_flat_mode, test_totals_p4_capped_below_complete_equal)
+T8 the p4 line not compared with the trace's p4 acts: KILLED (1 failed, 249 passed in 2.42s; test_totals_p4_capped_below_complete_equal)
+T9 a p4 line before the last totals line kept: KILLED (1 failed, 249 passed in 2.50s; test_last_lines_takes_the_p4_line_after_the_last_totals_line)
+T10 a p4 line after an S2 or S3 totals line accepted: KILLED (1 failed, 249 passed in 2.45s; test_totals_s4_line_needs_its_p4_line)
+T11 the p4 line read as the ratio mode's: KILLED (7 failed, 243 passed in 2.49s; test_reducer_writes_s4s_p4_line, test_report_names_the_p4_line, test_s4_flat_spec_by_s1s_rule_fails, test_s4_live_fixture_passes_every_check, test_s4_p4_only_in_the_flat_mode, test_s4_p4_passes_on_spec_in_the_flat_mode ...)
+T12 the report without the p4 line: KILLED (1 failed, 249 passed in 2.50s; test_report_names_the_p4_line)
+T13 a spec draw by S1's rule recorded only when it writes every channel: KILLED (1 failed, 249 passed in 2.44s; test_s4_flat_spec_by_s1s_rule_fails)
+T14 act=p4 accepted in any mode: KILLED (1 failed, 249 passed in 2.44s; test_s4_p4_only_in_the_flat_mode)
+T15 the reducer drops the p4 line: KILLED (1 failed, 249 passed in 2.42s; test_reducer_writes_s4s_p4_line)
+T16 the p4 line's value not read (None): KILLED (6 failed, 244 passed in 2.47s; test_reducer_writes_s4s_p4_line, test_report_names_the_p4_line, test_s4_flat_spec_by_s1s_rule_fails, test_s4_live_fixture_passes_every_check, test_s4_p4_passes_on_spec_in_the_flat_mode, test_totals_p4_capped_below_complete_equal)
+T17 the S4 fixture without its p4 line (the reducer's third comment): KILLED (1 failed, 249 passed in 2.40s; test_s4_fixture_keeps_the_p4_line)
+T18 the S4 fixture with a texgen plane as the game set it (not scrubbed): KILLED (1 failed, 249 passed in 2.41s; test_fixture_holds_no_game_data[s4])
+T19 a stage S5 known to the checker: KILLED (1 failed, 249 passed in 2.48s; test_totals_unknown_stage_fails[(S5:)
+TOTAL 19 mutants: 19 killed, 0 survived

@@ -67,6 +67,7 @@
 /* the layouts an asm body takes (PkLayout.asm_id in emit_pkt.c): N, the words per vertex */
 #define MGL_PKT_ASM_7      7    /* X Y C Z Wb S0 T0 */
 #define MGL_PKT_ASM_9      9    /* X Y C Z Wb S0 T0 S1 T1 */
+#define MGL_PKT_ASM_10     10   /* X Y R G B A Z Wb S0 T0 (emit_x87u.S, MGLX_EMIT=asmu) */
 
 #define MGL_PKT_MAXW       14   /* words per vertex: X Y R G B A Z Wb W0 S0 T0 W1 S1 T1 */
 #define MGL_PKT_XY_LIM     0x45000000u  /* bits of 2048.0f: |x|, |y| below it */
@@ -158,14 +159,14 @@
 #define MGL_PREP_AMASK   140    /* the colour word: packed & AMASK | a & ABITS */
 #define MGL_PREP_ABITS   144
 #define MGL_PREP_FLAGS   148    /* MGL_PREP_FL_* */
-#define MGL_PREP_WORDS   152    /* the layout it was made for (7 or 9); 0: outside the asm's
-                                   contract, and a body STOPs */
+#define MGL_PREP_WORDS   152    /* the layout it was made for (7 or 9; 10: emit_x87u.S's);
+                                   0: outside the asm's contract, and a body STOPs */
 #define MGL_PREP_SIZE    156
 #define MGL_PREP_FL_ORTHO 1
 #define MGL_PREP_FL_ZPL   2     /* the depth planes (ORTHO, GENERIC with A != 0) */
 #define MGL_PREP_FL_ZFAR  4     /* ... and the far one (MGLX_FARCLIP) */
 #define MGL_PREP_FL_ZNEG  8     /* A < 0 */
-#define MGL_PREP_FL_HAVE1 16    /* layout 7, and TMU 1's s and t are checked (R8) */
+#define MGL_PREP_FL_HAVE1 16    /* layout 7 (or 10), and TMU 1's s and t are checked (R8) */
 
 #ifndef __ASSEMBLER__
 

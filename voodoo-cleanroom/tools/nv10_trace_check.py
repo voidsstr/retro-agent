@@ -27,9 +27,12 @@ The checks, each named in the report (CHECKS block):
                spec, A amb. Its why must be s2; unknown, soft, unclassified, act=sw and act=?
                must all be 0. Its act is S1's rule (zero, drop; rm for feedback or select)
                or, from S3 on (fxnvhw.h), the program of its own kind: p1 a falloff, a or av
-               an amb, p35 a color, p2 or p2v a bump_l (PROGRAM_ACTS); a program of another
-               kind fails, and so does any other act. Its d3 is the state that act is drawn
-               in (D3_OF_ACT; rm: any, the render mode decides).
+               an amb, p35 a color, p2 or p2v a bump_l, and from S4 on (fxnvspec.h) p4 a spec
+               (PROGRAM_ACTS); a program of another kind fails, and so does any other act. Its
+               d3 is the state that act is drawn in (D3_OF_ACT; rm: any, the render mode
+               decides). p4 is drawn in the flat mode only (P4_MODE: the header's mode); with
+               an S4 totals line in the flat mode, a spec draw S4 draws with its lobe (why s2,
+               alpha only) drawn by S1's zero or drop fails.
   state        Each draw under combiners has its pass's GL state from design 2.2-2.7: blend,
                colour mask, depth (test on, writes off, EQUAL in a list, the translucent
                function below in the translucent list), stencil (test on, one-sided; ALWAYS
@@ -71,13 +74,15 @@ The checks, each named in the report (CHECKS block):
                to software, other, unclassified, unknown programs) are 0 over the WHOLE run,
                including what a capped trace did not record; the trace's own counts equal the
                totals when the trace is complete, and do not exceed them when it is capped.
-               The line names its stage: S2 (no program: a program act in the trace fails)
-               or S3, whose "nv10 programs" line, the one right after it, counts the draws
-               each program drew - compared with the trace the same way. Any other stage, or
-               none, fails: this checker knows the actions of those two. The line must add up:
-               the kinds plus unclassified, the reasons plus unclassified, and S1's actions
-               plus unclassified (and, in S3, the programs) are its draws; the variants are
-               its color.
+               The line names its stage: S2 (no program: a program act in the trace fails),
+               S3, whose "nv10 programs" line, the one right after it, counts the draws each
+               program drew - compared with the trace the same way - or S4, which has that
+               line and an "nv10 p4" line after it, counting P4's draws with the lobe (p4 in
+               an S2 or S3 trace fails, as does a p4 line after their totals). Any other
+               stage, or none, fails: this checker knows the actions of those three. The line
+               must add up: the kinds plus unclassified, the reasons plus unclassified, and
+               S1's actions plus unclassified (and, from S3 on, the programs; in S4 P4's) are
+               its draws; the variants are its color.
 
 THE TRANSLUCENT LIST'S DEPTH FUNCTION.  Design 2.1 and 2.2 call it LESS: that is the name
 of DOOM 3's GL_State bit. The live trace (S0e, 2026-12-23) has glDepthFunc(GL_LEQUAL) for
@@ -159,18 +164,25 @@ STAGE = re.compile(r'nv10 totals: RETROGL_NV10=\S+ \((S\d+)[:)]')
 PROGRAMS = re.compile(
     r'nv10 programs: drawn p1 (?P<p1>\d+), a (?P<a>\d+), a unpaletted (?P<av>\d+), p3/p5 '
     r'(?P<p35>\d+), p2 (?P<p2>\d+), p2 per vertex (?P<p2v>\d+); ')
+# S4's third line (fxnvdraw.c fxnvDestroy), right after the programs line: P4's draws with the
+# flat mode's lobe (fxnvspec.h)
+P4LINE = re.compile(r"nv10 p4: drawn (?P<p4>\d+) \(the flat mode's true lobe\); ")
 # S3 (fxnvhw.h fxnvh_state): the program each act names, by S2's kind (A: av when unit 0 is
-# unpaletted, P2: p2v in the per-vertex DOT3 mode); S1's rule and the render mode are open to
-# every kind
+# unpaletted, P2: p2v in the per-vertex DOT3 mode); S4 (fxnvspec.h fxnvs_state): p4, P4 with
+# the lobe; S1's rule and the render mode are open to every kind
 PROGRAM_ACTS = {'p1': 'falloff', 'a': 'amb', 'av': 'amb', 'p35': 'color', 'p2': 'bump_l',
-                'p2v': 'bump_l'}
-PROGRAM_NAMES = ('p1', 'a', 'av', 'p35', 'p2', 'p2v')     # the programs line's order
+                'p2v': 'bump_l', 'p4': 'spec'}
+PROGRAM_NAMES = ('p1', 'a', 'av', 'p35', 'p2', 'p2v')     # the programs line's order (S3's)
 S1_ACTS = ('zero', 'drop', 'rm')
 # fxdrv.h FXD3S_*: the state each act is drawn in (fxnvdraw.c nvd_act); rm is the render-mode
 # fallback, whatever the state
-D3_OF_ACT = {'drop': 2, 'zero': 5, 'p1': 6, 'a': 7, 'av': 8, 'p35': 9, 'p2': 1, 'p2v': 3}
+D3_OF_ACT = {'drop': 2, 'zero': 5, 'p1': 6, 'a': 7, 'av': 8, 'p35': 9, 'p2': 1, 'p2v': 3,
+             'p4': 10}
 # the stages whose totals line this checker reads, and the acts each may record
-STAGE_ACTS = {'S2': S1_ACTS, 'S3': S1_ACTS + tuple(PROGRAM_ACTS)}
+STAGE_ACTS = {'S2': S1_ACTS, 'S3': S1_ACTS + PROGRAM_NAMES,
+              'S4': S1_ACTS + PROGRAM_NAMES + ('p4',)}
+# S4 draws P4 with its lobe in this mode only (fxnvdraw.c fxnvHwState; the trace header's mode)
+P4_MODE = 'flat'
 MAX_EXAMPLES = 5
 
 
@@ -233,20 +245,28 @@ def load_fixture(path=FIXTURE):
 
 # ---- the run's totals ---------------------------------------------------------------------
 
-def last_totals(path):
+def last_lines(path):
     """the last "nv10 totals" line of a retrogl.log (or of a reduced fixture's comments), and
-    the first "nv10 programs" line after it - S3 writes one right after each totals line, at
-    every context destroy (fxnvdraw.c fxnvDestroy); a programs line before the last totals line
-    is an earlier destroy's -> (totals line or None, programs line or None)"""
-    last = prog = None
+    the first "nv10 programs" and "nv10 p4" lines after it - S3 writes the programs line right
+    after each totals line, S4 the p4 line after that, at every context destroy (fxnvdraw.c
+    fxnvDestroy); one before the last totals line is an earlier destroy's -> (totals line,
+    programs line, p4 line), each None when absent"""
+    last = prog = p4 = None
     with open(path, 'rb') as f:
         for raw in f:
             if b'nv10 totals:' in raw:
                 last = raw.decode('latin-1').strip()
-                prog = None
+                prog = p4 = None
             elif b'nv10 programs:' in raw and last is not None and prog is None:
                 prog = raw.decode('latin-1').strip()
-    return last, prog
+            elif b'nv10 p4:' in raw and last is not None and p4 is None:
+                p4 = raw.decode('latin-1').strip()
+    return last, prog, p4
+
+
+def last_totals(path):
+    """(the last totals line, the programs line after it): last_lines without S4's p4 line"""
+    return last_lines(path)[:2]
 
 
 # ---- the record parsers -------------------------------------------------------------------
@@ -787,6 +807,8 @@ class Checker:
         self.totals_note = ''
         self.stage = None                            # the totals line's: 'S2', 'S3', ...
         self.programs = None                         # S3's programs line, parsed
+        self.p4line = None                           # S4's p4 line: P4's draws with the lobe
+        self.spec_by_s1 = []                         # spec draws S4 draws with the lobe, by S1
 
     # -- program pieces --
     def match_piece(self, calls):
@@ -1131,6 +1153,14 @@ class Checker:
         if act in D3_OF_ACT and d['d3'] != str(D3_OF_ACT[act]):
             self.p.add('kinds', seq, 'act=%s with d3=%s, not %d'
                        % (act, d['d3'], D3_OF_ACT[act]))
+        # S4: P4 with its lobe in the flat mode only; a spec draw the lobe would take (why s2,
+        # alpha only) drawn by S1's rule is judged against the totals line's stage and mode
+        mode = self.header['mode'] if self.header else None
+        if act == 'p4' and mode != P4_MODE:
+            self.p.add('kinds', seq, 'act=p4 in the %s mode: S4 draws P4 with its lobe in the '
+                       '%s mode only' % (mode, P4_MODE))
+        if kind == 'spec' and act in ('zero', 'drop') and why == 's2' and d['mask'] == '---a':
+            self.spec_by_s1.append(seq)
         # the program in force
         prog = ctx.active
         want_kind = want_var = None
@@ -1295,7 +1325,7 @@ class Checker:
 
     # -- the totals line --
     def read_totals(self, path):
-        last, prog = last_totals(path)
+        last, prog, p4 = last_lines(path)
         if last is None:
             self.p.add('totals', '-', 'no "nv10 totals" line in %s' % path)
             return
@@ -1322,12 +1352,12 @@ class Checker:
             for act in sorted(self.acts):
                 if act in PROGRAM_ACTS and act not in STAGE_ACTS[self.stage]:
                     self.p.add('totals', '-', 'act=%s in %d draw(s) of the trace, and the totals '
-                               'line is %s\'s, which draws no program'
+                               'line is %s\'s, which draws no program of that kind'
                                % (act, self.acts[act], self.stage))
-        if self.stage == 'S3':
+        if self.stage in ('S3', 'S4'):
             if prog is None:
-                self.p.add('totals', '-', 'an S3 totals line with no "nv10 programs" line '
-                           'after it')
+                self.p.add('totals', '-', 'an %s totals line with no "nv10 programs" line '
+                           'after it' % self.stage)
             else:
                 pm = PROGRAMS.search(prog)
                 if pm is None:
@@ -1337,6 +1367,25 @@ class Checker:
                     self.programs = {k: int(v) for k, v in pm.groupdict().items()}
         elif self.stage == 'S2' and prog is not None:
             self.p.add('totals', '-', 'an "nv10 programs" line after an S2 totals line')
+        if self.stage == 'S4':
+            if p4 is None:
+                self.p.add('totals', '-', 'an S4 totals line with no "nv10 p4" line after it')
+            else:
+                pm = P4LINE.search(p4)
+                if pm is None:
+                    self.p.add('totals', '-', 'the "nv10 p4" line does not parse: %r' % p4[:120])
+                else:
+                    self.p4line = int(pm.group('p4'))
+            # the flat mode draws every spec draw the lobe takes with it (fxnvspec.h
+            # fxnvs_state: the kind spec, why s2, alpha only, the combine extension - which
+            # the extension is advertised on alone)
+            if t['mode'] == P4_MODE:
+                for seq in self.spec_by_s1:
+                    self.p.add('kinds', seq, 'a spec draw (why s2, alpha only) drawn by S1\'s '
+                               'rule under an S4 totals line in the flat mode: S4 draws it with '
+                               'the lobe (p4)')
+        elif self.stage in ('S2', 'S3') and p4 is not None:
+            self.p.add('totals', '-', 'an "nv10 p4" line after an %s totals line' % self.stage)
         # the line adds up (fxnvdraw.c nvd_count: one kind, one reason and one act per draw
         # the matcher saw; unclassified is a draw it did not)
         nkinds = sum(t[k] for k in ('falloff', 'bump_l', 'spec', 'amb', 'color', 'unknown'))
@@ -1352,7 +1401,7 @@ class Checker:
             self.p.add('totals', '-', 'the totals line: reasons %d + unclassified %d, not its %d '
                        'draws' % (nwhy, t['unclassified'], t['draws']))
         nact = sum(t[k] for k in ('act_zero', 'act_drop', 'act_rm', 'act_sw', 'act_q'))
-        nprog = sum(self.programs.values()) if self.programs else 0
+        nprog = (sum(self.programs.values()) if self.programs else 0) + (self.p4line or 0)
         if nact + t['unclassified'] + nprog != t['draws']:
             self.p.add('totals', '-', 'the totals line: S1\'s acts %d + unclassified %d + '
                        'programs %d, not its %d draws'
@@ -1373,6 +1422,8 @@ class Checker:
         if self.programs is not None:
             pairs += [('drawn %s' % k, self.acts[k], self.programs[k], 'the programs line')
                       for k in PROGRAM_NAMES]
+        if self.p4line is not None:
+            pairs.append(('drawn p4', self.acts['p4'], self.p4line, 'the p4 line'))
         if self.reduced:
             self.totals_note = 'a reduced fixture: '
         if self.tail == 'complete':
@@ -1436,6 +1487,7 @@ class Checker:
             'totals_note': self.totals_note,
             'stage': self.stage,
             'programs_line': self.programs,
+            'p4_line': self.p4line,
             'checks': {c: {'failures': self.p.count[c], 'examples': self.p.examples[c]}
                        for c in CHECKS},
         }
@@ -1513,9 +1565,10 @@ def report(r, out):
              t['modulate'], t['inverse'], t['ignore'], t['unknown'], t['soft'], t['act_sw'],
              t['act_q'], t['unclassified'], t['unknown_programs'], r['totals_note']))
         pl = r['programs_line']
-        w('totals line stage: %s%s\n'
+        w('totals line stage: %s%s%s\n'
           % (r['stage'] or 'none named', '' if pl is None else '; programs line: drawn '
-             + ', '.join('%s %d' % (k, pl[k]) for k in PROGRAM_NAMES)))
+             + ', '.join('%s %d' % (k, pl[k]) for k in PROGRAM_NAMES),
+             '' if r['p4_line'] is None else '; p4 line: drawn %d' % r['p4_line']))
     w('CHECKS:\n')
     for c in CHECKS:
         ck = r['checks'][c]

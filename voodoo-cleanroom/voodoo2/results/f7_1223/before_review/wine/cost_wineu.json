@@ -1,0 +1,180 @@
+{
+ "assumptions": {
+  "as_built": {
+   "clocks_per_frame": 300042.1089759408,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 1.8074825841924145,
+   "rows": [
+    {
+     "clocks_per_frame": 243828.99660955463,
+     "clocks_per_vertex": 83.87281344738753,
+     "how": "tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 54196.03726398127,
+     "clocks_per_vertex": 65.71937577682641,
+     "how": "tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 2017.0751024048625,
+     "clocks_per_vertex": 45.86079545454545,
+     "how": "tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.05458597404261091
+  },
+  "asmu": {
+   "clocks_per_frame": 214905.19751325969,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 1.2946096235738536,
+   "rows": [
+    {
+     "clocks_per_frame": 165537.34717094922,
+     "clocks_per_vertex": 56.941886448711195,
+     "how": "tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's, pass UX",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 47370.767311787204,
+     "clocks_per_vertex": 57.442894627813835,
+     "how": "tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's, pass UX",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 1997.0830305232557,
+     "clocks_per_vertex": 45.40625,
+     "how": "tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's, pass UX",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.039097210631930376
+  },
+  "c_all": {
+   "clocks_per_frame": 316131.4296859824,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 1.904406202927605,
+   "rows": [
+    {
+     "clocks_per_frame": 243298.62234417044,
+     "clocks_per_vertex": 83.69037418693691,
+     "how": "tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 70867.21182450227,
+     "clocks_per_vertex": 85.93522994061594,
+     "how": "tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 1965.595517309725,
+     "clocks_per_vertex": 44.69034090909091,
+     "how": "tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.057513067328413665
+  },
+  "packed_as_built": {
+   "clocks_per_frame": 268589.5197867283,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 1.6180091553417368,
+   "rows": [
+    {
+     "clocks_per_frame": 213289.98186014075,
+     "clocks_per_vertex": 73.36793862707981,
+     "how": "tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 53324.571125583316,
+     "clocks_per_vertex": 64.66261566082032,
+     "how": "tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 1974.9668010042283,
+     "clocks_per_vertex": 44.90340909090909,
+     "how": "tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.04886387649132045
+  },
+  "x87_all": {
+   "clocks_per_frame": 300042.1089759408,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 1.8074825841924145,
+   "rows": [
+    {
+     "clocks_per_frame": 243828.99660955463,
+     "clocks_per_vertex": 83.87281344738753,
+     "how": "tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 54196.03726398127,
+     "clocks_per_vertex": 65.71937577682641,
+     "how": "tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 2017.0751024048625,
+     "clocks_per_vertex": 45.86079545454545,
+     "how": "tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.05458597404261091
+  }
+ },
+ "eligible_share": null,
+ "gain_share_of_ref_frame": 0.0,
+ "gain_x87_over_as_built": 0.0,
+ "label": "tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's",
+ "pays": false,
+ "ref_frame_clocks": 5496688.741721855
+}

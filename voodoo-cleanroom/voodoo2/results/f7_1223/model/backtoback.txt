@@ -1,0 +1,4 @@
+drain path, warm, and six of it back to back (p5model.py; FIFO = every MOV store through EDI, 7.56 clocks a word, two write buffers)
+_mgl_pkt_x87_10  173 instructions, 10 FIFO stores: warm 142.0; six back to back  852.0 without the bus,  852.0 with it (stall 0.0)
+_mgl_pkt_x87_a9  182 instructions,  9 FIFO stores: warm 162.0; six back to back  972.0 without the bus,  972.0 with it (stall 0.0)
+_mgl_pkt_x87_a7  161 instructions,  7 FIFO stores: warm 141.0; six back to back  846.0 without the bus,  846.0 with it (stall 0.0)

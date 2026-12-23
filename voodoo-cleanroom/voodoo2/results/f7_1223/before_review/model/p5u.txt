@@ -1,0 +1,40 @@
+P5 model over 1920 traced calls (est from the P5 tables over the real instruction stream; not timed)
+pass paramMask   words body form      calls   verts  clk/call     clk/v clk/v+bus     fit/v  fit/call  bus/wd  mispr
+UA   0x0000bc00     10 c    unpacked    272    1558    3904.2     681.6     681.6     454.3    1311.4    0.00  239.7
+UA   0x0002b800      9 x87  unpacked    107     280    1299.7     496.7     529.7     278.7     461.5    1.98   41.1
+UA   0x0000a000      5 c    unpacked      5      20    1871.2     467.8     467.8         -         -    0.00  124.8
+UC   0x0000bc00     10 c    unpacked    272    1558    3894.3     679.9     679.9     454.2    1301.7    0.00  238.4
+UC   0x0002b800      9 c    unpacked    107     280    2056.3     785.8     785.8     466.7     498.7    0.00   73.1
+UC   0x0000a000      5 c    unpacked      5      20    1844.0     461.0     461.0         -         -    0.00  103.0
+PA   0x1000bc00      7 x87  packed      272    1558    2977.7     519.9     531.5     452.4     366.6    0.98   85.1
+PA   0x0002b800      9 x87  packed      107     280    1297.0     495.7     528.7     278.7     459.1    1.98   38.4
+PA   0x0000a000      5 c    packed        5      20    1856.6     464.1     464.1         -         -    0.00  109.6
+PC   0x1000bc00      7 c    packed      272    1558    3856.8     673.3     673.3     446.3    1310.3    0.00  126.4
+PC   0x0002b800      9 c    packed      107     280    2056.8     786.0     786.0     466.8     499.1    0.00   73.6
+PC   0x0000a000      5 c    packed        5      20    1844.0     461.0     461.0         -         -    0.00  103.0
+UX   0x0000bc00     10 x87u unpacked    272    1558    2122.2     370.5     395.6     201.5    1009.9    1.38   53.9
+UX   0x0002b800      9 x87u unpacked    107     280    1206.1     460.9     493.9     248.4     459.3    1.98   39.2
+UX   0x0000a000      5 c    unpacked      5      20    1836.2     459.1     459.1         -         -    0.00   90.2
+clk/v: all the layout's calls' clocks (refused and culled included) over the vertices written; fit: least squares clocks = a + b x vertices over its emitting calls; bus/wd: write-buffer waits a FIFO word (two buffers, 7.56 clocks a word)
+  UA 0x0000bc00: mgl_xform 1863, pk_put 961, pk_vok 402, mgl_emit_pkt 289, pk_body_c 242, pk_keep_t 147
+  UA 0x0002b800: mgl_pkt_x87_9 891, mgl_emit_pkt 334, pk_prep_for 61, pk_prep_build 14
+  UA 0x0000a000: mgl_xform 965, mgl_emit_pkt 329, pk_put 313, pk_vok 167, pk_body_c 96
+  UC 0x0000bc00: mgl_xform 1864, pk_put 961, pk_vok 402, mgl_emit_pkt 280, pk_body_c 241, pk_keep_t 146
+  UC 0x0002b800: mgl_xform 1100, pk_put 326, mgl_emit_pkt 324, pk_vok 140, pk_body_c 97, pk_keep_t 69
+  UC 0x0000a000: mgl_xform 961, mgl_emit_pkt 317, pk_put 313, pk_vok 168, pk_body_c 86
+  PA 0x1000bc00: mgl_pkt_x87_7 1295, mgl_xform 652, pk_put 464, mgl_emit_pkt 287, pk_vok 119, pk_body_c 101
+  PA 0x0002b800: mgl_pkt_x87_9 890, mgl_emit_pkt 333, pk_prep_for 61, pk_prep_build 14
+  PA 0x0000a000: mgl_xform 961, mgl_emit_pkt 328, pk_put 317, pk_vok 166, pk_body_c 85
+  PC 0x1000bc00: mgl_xform 1864, pk_put 924, pk_vok 402, mgl_emit_pkt 280, pk_body_c 241, pk_keep_t 146
+  PC 0x0002b800: mgl_xform 1100, pk_put 327, mgl_emit_pkt 324, pk_vok 140, pk_body_c 98, pk_keep_t 69
+  PC 0x0000a000: mgl_xform 961, mgl_emit_pkt 317, pk_put 313, pk_vok 168, pk_body_c 86
+  UX 0x0000bc00: mgl_pkt_x87_10 1743, mgl_emit_pkt 316, pk_prep_for 61, pk_prep_build 3
+  UX 0x0002b800: mgl_pkt_x87_a9 795, mgl_emit_pkt 337, pk_prep_for 61, pk_prep_build 14
+  UX 0x0000a000: mgl_xform 949, mgl_emit_pkt 328, pk_put 312, pk_vok 166, pk_body_c 82
+calibration - the x87 bodies' own clocks (emit_x87.S, and emit_x87u.S in pass UX) against the hand estimates (plan 3.3: 7 words 181 / 9 words 204 a vertex, 70-85 a call; F7: 7 words 152 / 9 words 175 / 10 words 159):
+  UA 0x0002b800 9 words: 272.9 a vertex (hand 204), 64 a call, over 61 calls / 280 vertices
+  PA 0x1000bc00 7 words: 184.7 a vertex (hand 181), 866 a call, over 234 calls / 772 vertices
+  PA 0x0002b800 9 words: 273.1 a vertex (hand 204), 62 a call, over 61 calls / 280 vertices
+  UX 0x0000bc00 10 words: 183.3 a vertex (hand 159), 737 a call, over 247 calls / 1558 vertices
+  UX 0x0002b800 9 words: 242.6 a vertex (hand 175), 60 a call, over 61 calls / 280 vertices
+twin 0x0000bc00 (x87 body: none) vs 0x1000bc00 (x87): the asm takes 49.6% of its vertices; on those batches C unpacked 885.3, x87 packed 590.4 clocks a vertex; an unpacked x87 body would save 140.7 a vertex over all of them (3 colour words at 3.64 taken off)

@@ -1,0 +1,4 @@
+mglx d564843ab283cfe558da6f434961c45a /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/minigl/out/pkttime_f7r/mglx/mglx.dll (git 410d521d+)
+pkttime ec926a6d80131d92818138f2199e274f /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/minigl/out/pkttime_f7r/pkttime.exe
+recorder 194aa7d41fa41902b52b300e9fb34bf1 /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/minigl/out/pkttime_f7r/mglx_rec.dll
+cflags -std=gnu11 -O2 -march=pentium -mtune=pentium -mfpmath=387 -mno-mmx -mno-sse -mno-sse2 -mno-3dnow -ffreestanding -fno-builtin -fno-stack-protector -fno-asynchronous-unwind-tables -fno-ident -Wall -Wextra -Werror=frame-larger-than=2048 -ffile-prefix-map=/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/minigl/= -ffile-prefix-map=/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/minigl/out/pkttime_f7r/mglx/=out/

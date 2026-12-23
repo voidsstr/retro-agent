@@ -1,0 +1,488 @@
+$ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest tests/python/test_icd_nv10_source.py tests/python/test_nv10_trace.py tests/python/test_nvxref.py tests/python/test_nvspec_model.py -p no:cacheprovider -rA   (tests/pytest.ini adds -q -rfEs)
+# 2026-12-23 (the S4 review), exit 0; test_icd_nv10_source.py 78 (S4's 12, the review's 12 test_s4r_*), test_nv10_trace.py 250,
+# test_nvspec_model.py 8, test_nvxref.py 10. The MD5SUMS test ran against this folder's MD5SUMS as written before this file and
+# logs/keyscan_review.txt existed: their two lines were placeholders, and the test checks only the listed files that are
+# present. MD5SUMS was then rewritten with both files' md5, and the S4 and review tests were run again.
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 62%]
+........................................................................ [ 83%]
+..........................................................               [100%]
+==================================== PASSES ====================================
+______________________ test_reducer_gap_rule_and_refusal _______________________
+----------------------------- Captured stdout call -----------------------------
+2 segment(s) surveyed, 2 window(s) chosen (967 bytes before scrubbing); features not covered: two_stencil, shadow_between, translucent, undrawn, spec_tc1_0, spec_tc1_16, tc0_8, tc0_60, u0mat, u1mat, split, refl, no_err, pending_err, colour_clear
+  seq 5-7, 483 bytes: light segment of view 0 from its clear, lists s; light
+  seq 8-10, 484 bytes: view segment of view 1 from its clear, lists -; view
+----------------------------- Captured stderr call -----------------------------
+REDUCED FIXTURE REJECTED: features not covered: two_stencil, shadow_between, translucent, undrawn, spec_tc1_0, spec_tc1_16, tc0_8, tc0_60, u0mat, u1mat, split, refl, no_err, pending_err, colour_clear
+nv10_trace_check (S0e): exe DOOM3.exe, RETROGL_NV10=flat, cap 4000 MB, a REDUCED fixture
+tail: capped; 1 window(s)
+records: D 2, K 2, N 1, S 3, T 1, X 2
+views (clears with the depth bit) 1, stencil-only clears (shadowed lights) 1, light segments checked 0
+combiner calls: ; with an earlier error pending (err=?): 0
+replay: 1 N line(s), 0 field(s) compared and 29 seeded from them; chg judged on 0 call(s), 0 not judgeable (the state was unknown); 0 model reset(s); 0 field(s) compared at draws
+programs drawn (fixture pass, P3/P5 variant): none
+programs set: none; set without a draw: none; loop calls 0
+fixture programs never drawn: A, P1, P2, P4, P3/P5 modulate, P3/P5 inverse, P3/P5 ignore
+draws under combiners 0 (combiners off 2): kinds ; color ; why ; act ; soft 0; unclassified 0
+acts by kind: no draw under combiners
+state checked (design section 2): 
+lists (Enable..Disable, by depth kind and stencil function): ; draws 
+P2 primary colour: no P2
+combiners off: shadow 1; blend lights, unit-1 current: none; fog lights, depth: none
+combiners off with texgen (named | u0 | texgen | u1 | texgen | blend | depth):
+array strides (pass, array, GL stride, byte stride):
+CHECKS:
+  format      pass
+  errors      pass
+  programs    pass
+  replay      pass
+  kinds       pass
+  state       pass
+  lists       pass
+  p2colour    pass
+  blendlight  pass
+  foglight    pass
+  lightlike   pass
+  totals      FAIL x1
+      seq -: the "nv10 totals" line does not parse: "# run totals (the last line of the run's retrogl.log): nv10 totals: none"
+RESULT: FAIL (totals)
+____________________ test_reducer_writes_s3s_programs_line _____________________
+----------------------------- Captured stdout call -----------------------------
+2 segment(s) surveyed, 2 window(s) chosen (967 bytes before scrubbing); features not covered: two_stencil, shadow_between, translucent, undrawn, spec_tc1_0, spec_tc1_16, tc0_8, tc0_60, u0mat, u1mat, split, refl, no_err, pending_err, colour_clear
+  seq 5-7, 483 bytes: light segment of view 0 from its clear, lists s; light
+  seq 8-10, 484 bytes: view segment of view 1 from its clear, lists -; view
+wrote /tmp/pytest-of-voidsstr/pytest-3763/test_reducer_writes_s3s_progra0/out.trace: 4301 bytes; the checker passes it (0 draws under combiners, 1 windows)
+2 segment(s) surveyed, 2 window(s) chosen (967 bytes before scrubbing); features not covered: two_stencil, shadow_between, translucent, undrawn, spec_tc1_0, spec_tc1_16, tc0_8, tc0_60, u0mat, u1mat, split, refl, no_err, pending_err, colour_clear
+  seq 5-7, 483 bytes: light segment of view 0 from its clear, lists s; light
+  seq 8-10, 484 bytes: view segment of view 1 from its clear, lists -; view
+----------------------------- Captured stderr call -----------------------------
+REDUCED FIXTURE REJECTED: the checker fails it: totals
+nv10_trace_check (S0e): exe DOOM3.exe, RETROGL_NV10=flat, cap 4000 MB, a REDUCED fixture
+tail: capped; 1 window(s)
+records: D 2, K 2, N 1, S 3, T 1, X 2
+views (clears with the depth bit) 1, stencil-only clears (shadowed lights) 1, light segments checked 0
+combiner calls: ; with an earlier error pending (err=?): 0
+replay: 1 N line(s), 0 field(s) compared and 29 seeded from them; chg judged on 0 call(s), 0 not judgeable (the state was unknown); 0 model reset(s); 0 field(s) compared at draws
+programs drawn (fixture pass, P3/P5 variant): none
+programs set: none; set without a draw: none; loop calls 0
+fixture programs never drawn: A, P1, P2, P4, P3/P5 modulate, P3/P5 inverse, P3/P5 ignore
+draws under combiners 0 (combiners off 2): kinds ; color ; why ; act ; soft 0; unclassified 0
+acts by kind: no draw under combiners
+state checked (design section 2): 
+lists (Enable..Disable, by depth kind and stencil function): ; draws 
+P2 primary colour: no P2
+combiners off: shadow 1; blend lights, unit-1 current: none; fog lights, depth: none
+combiners off with texgen (named | u0 | texgen | u1 | texgen | blend | depth):
+array strides (pass, array, GL stride, byte stride):
+totals line (whole run): draws 0: falloff 0, bump_l 0, spec 0, amb 0, color 0 (modulate 0, inverse 0, ignore 0), unknown 0; soft 0, to software 0, other 0, unclassified 0, unknown programs none - a reduced fixture: capped trace: each count may only be below the totals line (the rest was not recorded)
+totals line stage: S3
+CHECKS:
+  format      pass
+  errors      pass
+  programs    pass
+  replay      pass
+  kinds       pass
+  state       pass
+  lists       pass
+  p2colour    pass
+  blendlight  pass
+  foglight    pass
+  lightlike   pass
+  totals      FAIL x1
+      seq -: an S3 totals line with no "nv10 programs" line after it
+RESULT: FAIL (totals)
+_______________________ test_reducer_writes_s4s_p4_line ________________________
+----------------------------- Captured stdout call -----------------------------
+2 segment(s) surveyed, 2 window(s) chosen (967 bytes before scrubbing); features not covered: two_stencil, shadow_between, translucent, undrawn, spec_tc1_0, spec_tc1_16, tc0_8, tc0_60, u0mat, u1mat, split, refl, no_err, pending_err, colour_clear
+  seq 5-7, 483 bytes: light segment of view 0 from its clear, lists s; light
+  seq 8-10, 484 bytes: view segment of view 1 from its clear, lists -; view
+wrote /tmp/pytest-of-voidsstr/pytest-3763/test_reducer_writes_s4s_p4_lin0/out.trace: 4771 bytes; the checker passes it (0 draws under combiners, 1 windows)
+2 segment(s) surveyed, 2 window(s) chosen (967 bytes before scrubbing); features not covered: two_stencil, shadow_between, translucent, undrawn, spec_tc1_0, spec_tc1_16, tc0_8, tc0_60, u0mat, u1mat, split, refl, no_err, pending_err, colour_clear
+  seq 5-7, 483 bytes: light segment of view 0 from its clear, lists s; light
+  seq 8-10, 484 bytes: view segment of view 1 from its clear, lists -; view
+----------------------------- Captured stderr call -----------------------------
+REDUCED FIXTURE REJECTED: the checker fails it: totals
+nv10_trace_check (S0e): exe DOOM3.exe, RETROGL_NV10=flat, cap 4000 MB, a REDUCED fixture
+tail: capped; 1 window(s)
+records: D 2, K 2, N 1, S 3, T 1, X 2
+views (clears with the depth bit) 1, stencil-only clears (shadowed lights) 1, light segments checked 0
+combiner calls: ; with an earlier error pending (err=?): 0
+replay: 1 N line(s), 0 field(s) compared and 29 seeded from them; chg judged on 0 call(s), 0 not judgeable (the state was unknown); 0 model reset(s); 0 field(s) compared at draws
+programs drawn (fixture pass, P3/P5 variant): none
+programs set: none; set without a draw: none; loop calls 0
+fixture programs never drawn: A, P1, P2, P4, P3/P5 modulate, P3/P5 inverse, P3/P5 ignore
+draws under combiners 0 (combiners off 2): kinds ; color ; why ; act ; soft 0; unclassified 0
+acts by kind: no draw under combiners
+state checked (design section 2): 
+lists (Enable..Disable, by depth kind and stencil function): ; draws 
+P2 primary colour: no P2
+combiners off: shadow 1; blend lights, unit-1 current: none; fog lights, depth: none
+combiners off with texgen (named | u0 | texgen | u1 | texgen | blend | depth):
+array strides (pass, array, GL stride, byte stride):
+totals line (whole run): draws 0: falloff 0, bump_l 0, spec 0, amb 0, color 0 (modulate 0, inverse 0, ignore 0), unknown 0; soft 0, to software 0, other 0, unclassified 0, unknown programs none - a reduced fixture: capped trace: each count may only be below the totals line (the rest was not recorded)
+totals line stage: S4; programs line: drawn p1 0, a 0, av 0, p35 0, p2 0, p2v 0
+CHECKS:
+  format      pass
+  errors      pass
+  programs    pass
+  replay      pass
+  kinds       pass
+  state       pass
+  lists       pass
+  p2colour    pass
+  blendlight  pass
+  foglight    pass
+  lightlike   pass
+  totals      FAIL x1
+      seq -: an S4 totals line with no "nv10 p4" line after it
+RESULT: FAIL (totals)
+=========================== short test summary info ============================
+PASSED tests/python/test_icd_nv10_source.py::test_the_commits_change_what_they_say_and_nothing_else
+PASSED tests/python/test_icd_nv10_source.py::test_the_pin_is_the_forks_fxnv10_h_and_the_new_files_are_ours
+PASSED tests/python/test_icd_nv10_source.py::test_the_scanner_attributes_references_to_their_function
+PASSED tests/python/test_icd_nv10_source.py::test_every_new_reference_is_where_it_is_pinned
+PASSED tests/python/test_icd_nv10_source.py::test_the_extension_is_enabled_and_the_entry_points_installed_only_by_the_switch
+PASSED tests/python/test_icd_nv10_source.py::test_every_entry_point_checks_the_extension_first_and_a_no_change_returns_before_the_flush
+PASSED tests/python/test_icd_nv10_source.py::test_the_code_a_game_reaches_tests_only_what_the_switch_alone_can_set
+PASSED tests/python/test_icd_nv10_source.py::test_the_s1_zero_setup_writes_source_alpha_0_untextured
+PASSED tests/python/test_icd_nv10_source.py::test_the_s1_zero_setup_says_what_each_combine_gives
+PASSED tests/python/test_icd_nv10_source.py::test_the_switch_is_read_once_at_load_and_its_markers_are_words_it_reads
+PASSED tests/python/test_icd_nv10_source.py::test_the_sse2_check_knows_sse2_from_sse1
+PASSED tests/python/test_icd_nv10_source.py::test_the_candidate_dll_carries_the_build_and_no_sse2
+PASSED tests/python/test_icd_nv10_source.py::test_the_candidate_dll_imports_and_exports_what_0_1_105_does
+PASSED tests/python/test_icd_nv10_source.py::test_the_evidence_folder_holds_what_its_md5sums_say
+PASSED tests/python/test_icd_nv10_source.py::test_s2_the_commits_change_what_they_say_and_nothing_else
+PASSED tests/python/test_icd_nv10_source.py::test_s2_the_pin_is_the_forks_fxnvmatch_h_and_the_new_files_are_ours
+PASSED tests/python/test_icd_nv10_source.py::test_s2_every_new_reference_is_where_it_is_pinned
+PASSED tests/python/test_icd_nv10_source.py::test_s2_the_classifier_sits_where_section_5_4_puts_it
+PASSED tests/python/test_icd_nv10_source.py::test_s2_each_exemption_is_the_last_conjunct_of_the_seven_rules_the_design_names
+PASSED tests/python/test_icd_nv10_source.py::test_s2_the_hooks_run_only_under_combiners_or_where_the_switch_installed_them
+PASSED tests/python/test_icd_nv10_source.py::test_s2_the_totals_line_and_the_trace_records_are_the_documented_ones
+PASSED tests/python/test_icd_nv10_source.py::test_s2_the_dll_carries_the_build_the_trace_and_no_sse2
+PASSED tests/python/test_icd_nv10_source.py::test_s2_the_dll_imports_and_exports_what_0_1_105_does
+PASSED tests/python/test_icd_nv10_source.py::test_s2_the_evidence_folder_holds_what_its_md5sums_say
+PASSED tests/python/test_icd_nv10_source.py::test_s2r_the_review_commit_changes_only_what_it_says
+PASSED tests/python/test_icd_nv10_source.py::test_s2r_s1s_counters_are_printed_where_they_are_counted
+PASSED tests/python/test_icd_nv10_source.py::test_s2r_k_is_written_for_every_clear
+PASSED tests/python/test_icd_nv10_source.py::test_s2r_the_readme_documents_k_as_every_clear
+PASSED tests/python/test_icd_nv10_source.py::test_s2r_the_dll_carries_s1s_counters_and_no_sse2
+PASSED tests/python/test_icd_nv10_source.py::test_s2r_the_dll_imports_and_exports_what_0_1_105_does
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_scanner_finds_what_each_function_changed
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_commit_changes_what_it_says_and_nothing_else
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_pin_is_the_forks_fxnvhw_h_and_the_new_files_are_ours
+PASSED tests/python/test_icd_nv10_source.py::test_s3_fxnvhw_hs_mirrors_are_checked_against_glide_and_the_driver_at_compile_time
+PASSED tests/python/test_icd_nv10_source.py::test_s3_every_new_reference_is_where_it_is_pinned
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_draw_state_comes_from_fxnvhw_h_where_s1s_rule_was
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_combine_extension_rule_exempts_p2_by_the_combiners_themselves
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_palette_owner_acts_only_on_an_nv_table
+PASSED tests/python/test_icd_nv10_source.py::test_s3_p2s_combine_is_0_1_105s_dot3_pass_with_a_white_primary_only_under_combiners
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_vertices_carry_the_units_of_the_state_they_are_drawn_with
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_program_states_and_the_context_members_are_new_and_last
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_programs_line_prints_what_it_counts
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_dll_carries_the_programs_and_no_sse2
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_dll_imports_and_exports_what_0_1_105_does
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_wine_run_passed_on_this_dll
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_evidence_folder_lists_s3s_files
+PASSED tests/python/test_icd_nv10_source.py::test_s3fix_the_commit_is_one_comment_in_fxnvsetup_h
+PASSED tests/python/test_icd_nv10_source.py::test_s3fix_the_dll_is_s3s_but_for_the_time_stamps
+PASSED tests/python/test_icd_nv10_source.py::test_s3fix_the_wine_run_passed_on_this_dll
+PASSED tests/python/test_icd_nv10_source.py::test_s3fix_the_harness_runs_the_reviews_cases
+PASSED tests/python/test_icd_nv10_source.py::test_s3fix_the_evidence_folder_lists_the_reviews_files
+PASSED tests/python/test_icd_nv10_source.py::test_integ_the_evidence_folder_lists_the_integrations_files
+PASSED tests/python/test_icd_nv10_source.py::test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts
+PASSED tests/python/test_icd_nv10_source.py::test_integ_the_whole_run_counts_vary_with_the_run_not_the_dll
+PASSED tests/python/test_icd_nv10_source.py::test_s4_the_commit_changes_what_it_says_and_nothing_else
+PASSED tests/python/test_icd_nv10_source.py::test_s4_the_pin_is_the_forks_fxnvspec_h_and_the_new_code_is_ours
+PASSED tests/python/test_icd_nv10_source.py::test_s4_p4s_state_is_reached_only_in_the_flat_mode_under_combiners
+PASSED tests/python/test_icd_nv10_source.py::test_s4_every_new_reference_is_where_it_is_pinned
+PASSED tests/python/test_icd_nv10_source.py::test_s4_the_p4_line_prints_what_it_counts
+PASSED tests/python/test_icd_nv10_source.py::test_s4_the_coordinates_and_the_setup_are_the_designs
+PASSED tests/python/test_icd_nv10_source.py::test_s4_the_dll_carries_p4_and_no_sse2
+PASSED tests/python/test_icd_nv10_source.py::test_s4_the_dll_imports_and_exports_what_0_1_105_does
+PASSED tests/python/test_icd_nv10_source.py::test_s4_the_wine_run_passed_on_this_dll
+PASSED tests/python/test_icd_nv10_source.py::test_s4_the_harness_runs_s4s_cases
+PASSED tests/python/test_icd_nv10_source.py::test_s4_the_live_run_passes_s4s_check
+PASSED tests/python/test_icd_nv10_source.py::test_s4_the_evidence_folder_holds_what_its_md5sums_say
+PASSED tests/python/test_icd_nv10_source.py::test_s4r_the_commit_changes_what_it_says_and_nothing_else
+PASSED tests/python/test_icd_nv10_source.py::test_s4r_p4s_render_start_goes_in_front_of_fxchecktexsizes_from_p4s_setup
+PASSED tests/python/test_icd_nv10_source.py::test_s4r_tmu0s_scale_is_the_lobes_for_p4s_draw_alone
+PASSED tests/python/test_icd_nv10_source.py::test_s4r_p4s_arrays_are_each_contexts_own
+PASSED tests/python/test_icd_nv10_source.py::test_s4r_every_new_reference_is_where_it_is_pinned
+PASSED tests/python/test_icd_nv10_source.py::test_s4r_the_unset_render_start_is_0_1_105s_code
+PASSED tests/python/test_icd_nv10_source.py::test_s4r_the_dll_carries_the_review_and_no_sse2
+PASSED tests/python/test_icd_nv10_source.py::test_s4r_the_dll_imports_and_exports_what_0_1_105_does
+PASSED tests/python/test_icd_nv10_source.py::test_s4r_the_wine_run_passed_on_this_dll
+PASSED tests/python/test_icd_nv10_source.py::test_s4r_the_harness_runs_the_reviews_cases
+PASSED tests/python/test_icd_nv10_source.py::test_s4r_the_live_run_passes_s4s_check
+PASSED tests/python/test_icd_nv10_source.py::test_s4r_dooms_p4_starts_with_no_tmu0_scale_follow_a_p2_drawn_per_vertex
+PASSED tests/python/test_nv10_trace.py::test_fixture_passes_every_check
+PASSED tests/python/test_nv10_trace.py::test_fixture_holds_no_game_data[s2]
+PASSED tests/python/test_nv10_trace.py::test_fixture_holds_no_game_data[s3]
+PASSED tests/python/test_nv10_trace.py::test_fixture_holds_no_game_data[s4]
+PASSED tests/python/test_nv10_trace.py::test_fixture_covers_every_reducer_feature
+PASSED tests/python/test_nv10_trace.py::test_per_draw_reports_s2s_kind_for_every_draw
+PASSED tests/python/test_nv10_trace.py::test_cli_exit_status
+PASSED tests/python/test_nv10_trace.py::test_programs_fail_on_a_changed_call
+PASSED tests/python/test_nv10_trace.py::test_kinds_fail_on_a_wrong_draw_record[kind=falloff-kind=spec-S2 says spec, the calls set P1 (falloff)]
+PASSED tests/python/test_nv10_trace.py::test_kinds_fail_on_a_wrong_draw_record[kind=falloff-kind=unknown-kind unknown, key f0e4df95]
+PASSED tests/python/test_nv10_trace.py::test_kinds_fail_on_a_wrong_draw_record[kind=falloff-kind=--unclassified]
+PASSED tests/python/test_nv10_trace.py::test_kinds_fail_on_a_wrong_draw_record[why=s2-why=form-why=form, not s2]
+PASSED tests/python/test_nv10_trace.py::test_kinds_fail_on_a_wrong_draw_record[soft=0-soft=1-soft=1]
+PASSED tests/python/test_nv10_trace.py::test_kinds_fail_on_a_wrong_draw_record[act=zero-act=sw-act=sw under combiners]
+PASSED tests/python/test_nv10_trace.py::test_kinds_fail_on_a_wrong_draw_record[act=zero-act=?-act=? under combiners]
+PASSED tests/python/test_nv10_trace.py::test_state_translucent_list_stencil_is_always
+PASSED tests/python/test_nv10_trace.py::test_state_translucent_depth_is_lequal_not_the_designs_less
+PASSED tests/python/test_nv10_trace.py::test_state_p1_reads_t_of_one_half
+PASSED tests/python/test_nv10_trace.py::test_p2colour_is_the_depth_fills_black
+PASSED tests/python/test_nv10_trace.py::test_state_p3p5_unit1_texgen_strq
+PASSED tests/python/test_nv10_trace.py::test_state_p4_unit1_array_is_16_bytes_whatever_its_gl_stride
+PASSED tests/python/test_nv10_trace.py::test_lists_fail_on_one_list_with_two_functions
+PASSED tests/python/test_nv10_trace.py::test_lists_fail_on_a_draw_with_combiners_off_inside_a_list
+PASSED tests/python/test_nv10_trace.py::test_lists_fail_on_a_shadow_after_the_translucent_list
+PASSED tests/python/test_nv10_trace.py::test_lists_fail_on_a_shadow_after_the_global_list
+PASSED tests/python/test_nv10_trace.py::test_lists_fail_on_a_shadow_before_its_lights_clear
+PASSED tests/python/test_nv10_trace.py::test_format_sequence_numbers
+PASSED tests/python/test_nv10_trace.py::test_format_scrubbed_values_only_in_a_reduced_fixture
+PASSED tests/python/test_nv10_trace.py::test_errors_fail_on_a_gl_error_not_on_a_pending_one
+PASSED tests/python/test_nv10_trace.py::test_replay_fails_on_a_missing_n_line
+PASSED tests/python/test_nv10_trace.py::test_replay_fails_on_a_wrong_n_field
+PASSED tests/python/test_nv10_trace.py::test_replay_fails_on_a_wrong_chg_flag[14238386-chg=1-chg=0-Disable GL_REGISTER_COMBINERS_NV: chg=0, but the call changed]
+PASSED tests/python/test_nv10_trace.py::test_replay_fails_on_a_wrong_chg_flag[14238321-chg=0-chg=1-CombinerParameteriNV GL_NUM_GENERAL_COMBINERS_NV 1: chg=1, but the call left]
+PASSED tests/python/test_nv10_trace.py::test_lists_fail_on_a_draw_outside_enable_disable
+PASSED tests/python/test_nv10_trace.py::test_lists_a_one_sided_shadow_is_a_shadow_too
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:depth=off,EQUAL,0]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:depth=on,EQUAL,1]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:depth=on,GEQUAL,0]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:stencil=off,GEQUAL,128,0xff,0xff,KEEP,KEEP,KEEP]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:twoside=1]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:alpha=on,GREATER,0.5]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:blend=on,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:blend=on,ONE,ZERO,ONE,ONE,FUNC_ADD]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:blend=on,ONE,ZERO,ONE,ZERO,FUNC_SUBTRACT]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:mask=rgba]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:u0=cube,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:u0.s=None]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:u0.s=eye:-]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:u0.t=obj:-]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:u0.mat=-]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:cur.tc0=0,0,0,1]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:cur.tc0=-]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:u1=2d,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:tc0=on,2,FLOAT,60,60]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:tc1=on,3,FLOAT,12,12]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P1:col=on,4,UNSIGNED_BYTE,60,60]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:blend=on,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:blend=off,DST_ALPHA,ZERO,DST_ALPHA,ZERO,FUNC_ADD]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:blend=on,DST_ALPHA,ZERO,ONE,ZERO,FUNC_ADD]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:blend=on,DST_ALPHA,ZERO,DST_ALPHA,ZERO,FUNC_REVERSE_SUBTRACT]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:mask=rgb-]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:u0=cube,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:u0.s=obj:-]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:tc0=off]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:tc0=on,3,FLOAT,60,60]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:tc0=on,2,SHORT,60,60]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:u1=2d,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:u1.s=refl]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:u1.mat=-]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:tc1=off]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:tc1=on,4,FLOAT,16,16]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:tc1=on,3,SHORT,6,6]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:tc1=on,3,FLOAT,16,16]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:tc1=on,4,FLOAT,12,12]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:tc1=on,3,SHORT,12,12]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P2:col=on,4,UNSIGNED_BYTE,60,60]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P3/P5:blend=on,DST_ALPHA,ZERO,DST_ALPHA,ZERO,FUNC_ADD]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P3/P5:mask=---a]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P3/P5:u0=cube,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P3/P5:u0.s=obj:-]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P3/P5:tc0=off]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P3/P5:u1=cube,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P3/P5:u1.s=eye:-]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P3/P5:u1.r=obj:-]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P3/P5:tc1=on,2,FLOAT,60,60]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P3/P5:col=on,4,UNSIGNED_BYTE,60,60]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P4:blend=on,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P4:mask=rgb-]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P4:u0=cube,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P4:u0.s=obj:-]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P4:tc0=off]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P4:u1=2d,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P4:u1.s=refl]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P4:u1.mat=-]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P4:tc1=off]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P4:tc1=on,3,FLOAT,0,12]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P4:tc1=on,4,SHORT,0,8]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P4:tc1=on,3,FLOAT,0,16]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P4:tc1=on,4,SHORT,0,16]
+PASSED tests/python/test_nv10_trace.py::test_state_one_rule_at_a_time[P4:tc1=on,4,FLOAT,20,20]
+PASSED tests/python/test_nv10_trace.py::test_state_what_a_rule_does_not_read_passes[P1-blend-off,ONE,ZERO,ONE,ZERO,FUNC_ADD]
+PASSED tests/python/test_nv10_trace.py::test_state_what_a_rule_does_not_read_passes[P1-blend-off,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_SUBTRACT]
+PASSED tests/python/test_nv10_trace.py::test_state_what_a_rule_does_not_read_passes[P1-cull-off,FRONT]
+PASSED tests/python/test_nv10_trace.py::test_state_what_a_rule_does_not_read_passes[P1-cull-on,BACK]
+PASSED tests/python/test_nv10_trace.py::test_state_what_a_rule_does_not_read_passes[P4-cull-off,BACK]
+PASSED tests/python/test_nv10_trace.py::test_state_what_a_rule_does_not_read_passes[P1-stencil-on,GEQUAL,1,0x0f,0x00,KEEP,INCR,KEEP]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:depth=off,EQUAL,0]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:depth=on,EQUAL,1]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:depth=on,GEQUAL,0]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:stencil=off,GEQUAL,128,0xff,0xff,KEEP,KEEP,KEEP]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:twoside=1]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:alpha=on,GREATER,0.5]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:blend=on,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:blend=on,ONE,ZERO,ONE,ONE,FUNC_ADD]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:blend=on,ONE,ZERO,ONE,ZERO,FUNC_SUBTRACT]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:mask=rgba]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:u0=cube,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:u0.s=None]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:u0.s=eye:-]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:u0.t=obj:-]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:u0.mat=-]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:cur.tc0=0,0,0,1]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:cur.tc0=-]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:u1=2d,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:tc0=on,2,FLOAT,60,60]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:tc1=on,3,FLOAT,12,12]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P1:col=on,4,UNSIGNED_BYTE,60,60]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:blend=on,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:blend=off,DST_ALPHA,ZERO,DST_ALPHA,ZERO,FUNC_ADD]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:blend=on,DST_ALPHA,ZERO,ONE,ZERO,FUNC_ADD]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:blend=on,DST_ALPHA,ZERO,DST_ALPHA,ZERO,FUNC_REVERSE_SUBTRACT]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:mask=rgb-]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:u0=cube,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:u0.s=obj:-]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:tc0=off]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:tc0=on,3,FLOAT,60,60]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:tc0=on,2,SHORT,60,60]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:u1=2d,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:u1.s=refl]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:u1.mat=-]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:tc1=off]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:tc1=on,4,FLOAT,16,16]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:tc1=on,3,SHORT,6,6]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:tc1=on,3,FLOAT,16,16]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:tc1=on,4,FLOAT,12,12]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:tc1=on,3,SHORT,12,12]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P2:col=on,4,UNSIGNED_BYTE,60,60]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P3/P5:blend=on,DST_ALPHA,ZERO,DST_ALPHA,ZERO,FUNC_ADD]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P3/P5:mask=---a]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P3/P5:u0=cube,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P3/P5:u0.s=obj:-]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P3/P5:tc0=off]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P3/P5:u1=cube,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P3/P5:u1.s=eye:-]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P3/P5:u1.r=obj:-]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P3/P5:tc1=on,2,FLOAT,60,60]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P3/P5:col=on,4,UNSIGNED_BYTE,60,60]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P4:blend=on,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P4:mask=rgb-]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P4:u0=cube,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P4:u0.s=obj:-]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P4:tc0=off]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P4:u1=2d,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P4:u1.s=refl]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P4:u1.mat=-]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P4:tc1=off]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P4:tc1=on,3,FLOAT,0,12]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P4:tc1=on,4,SHORT,0,8]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P4:tc1=on,3,FLOAT,0,16]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P4:tc1=on,4,SHORT,0,16]
+PASSED tests/python/test_nv10_trace.py::test_state_signature_holds_every_field_a_rule_reads[P4:tc1=on,4,FLOAT,20,20]
+PASSED tests/python/test_nv10_trace.py::test_state_a_synthetic_window_passes
+PASSED tests/python/test_nv10_trace.py::test_state_a_one_rule_at_a_time[A:blend=on,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD]
+PASSED tests/python/test_nv10_trace.py::test_state_a_one_rule_at_a_time[A:mask=rgba]
+PASSED tests/python/test_nv10_trace.py::test_state_a_one_rule_at_a_time[A:u0=cube,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_a_one_rule_at_a_time[A:u0.s=obj:-]
+PASSED tests/python/test_nv10_trace.py::test_state_a_one_rule_at_a_time[A:tc0=off]
+PASSED tests/python/test_nv10_trace.py::test_state_a_one_rule_at_a_time[A:u1=cube,MODULATE]
+PASSED tests/python/test_nv10_trace.py::test_state_a_one_rule_at_a_time[A:u1.s=None]
+PASSED tests/python/test_nv10_trace.py::test_state_a_one_rule_at_a_time[A:u1.t=obj:-]
+PASSED tests/python/test_nv10_trace.py::test_state_a_one_rule_at_a_time[A:cur.tc1=0,0.5,0,1]
+PASSED tests/python/test_nv10_trace.py::test_state_a_one_rule_at_a_time[A:cur.tc1=-]
+PASSED tests/python/test_nv10_trace.py::test_state_p3p5_vertex_colour_variants[modulate]
+PASSED tests/python/test_nv10_trace.py::test_state_p3p5_vertex_colour_variants[inverse]
+PASSED tests/python/test_nv10_trace.py::test_programs_a_constant_color0_is_the_ambient_vector
+PASSED tests/python/test_nv10_trace.py::test_totals_capped_trace_may_only_be_below
+PASSED tests/python/test_nv10_trace.py::test_totals_complete_trace_must_equal
+PASSED tests/python/test_nv10_trace.py::test_totals_must_be_zero_over_the_whole_run[to software 0 (must be 0)-to software 3 (must be 0)-totals: act_sw 3 over the whole run, must be 0]
+PASSED tests/python/test_nv10_trace.py::test_totals_must_be_zero_over_the_whole_run[other 0 (must be 0)-other 2 (must be 0)-totals: act_q 2 over the whole run]
+PASSED tests/python/test_nv10_trace.py::test_totals_must_be_zero_over_the_whole_run[unknown programs (first 8): none;-unknown programs (first 8): 0x1234abcd;-totals: unknown programs 0x1234abcd]
+PASSED tests/python/test_nv10_trace.py::test_totals_must_be_zero_over_the_whole_run[), unknown 0;-), unknown 5;-totals: unknown 5 over the whole run]
+PASSED tests/python/test_nv10_trace.py::test_totals_must_be_zero_over_the_whole_run[unclassified 0; unknown programs-unclassified 4; unknown programs-totals: unclassified 4 over the whole run]
+PASSED tests/python/test_nv10_trace.py::test_totals_must_be_zero_over_the_whole_run[; soft 0 (draws-; soft 1 (draws-totals: soft 1 over the whole run]
+PASSED tests/python/test_nv10_trace.py::test_totals_must_be_zero_over_the_whole_run[form 0, unit0 0-form 6, unit0 0-totals: why_form 6 over the whole run]
+PASSED tests/python/test_nv10_trace.py::test_s3_programs_pass_by_their_kind
+PASSED tests/python/test_nv10_trace.py::test_s3_kinds_fail_on_a_program_of_another_kind[14238370-act=zero key-act=p1 key-act=p1 (the falloff program) for kind spec]
+PASSED tests/python/test_nv10_trace.py::test_s3_kinds_fail_on_a_program_of_another_kind[14238330-act=p1 key-act=p35 key-act=p35 (the color program) for kind falloff]
+PASSED tests/python/test_nv10_trace.py::test_s3_kinds_fail_on_a_program_of_another_kind[14238353-act=p35 key-act=av key-act=av (the amb program) for kind color]
+PASSED tests/python/test_nv10_trace.py::test_s3_kinds_fail_on_a_program_of_another_kind[14238338-act=p2v key-act=a key-act=a (the amb program) for kind bump_l]
+PASSED tests/python/test_nv10_trace.py::test_kinds_fail_on_an_act_in_another_state[False-14238330-d3=5 -d3=6 -act=zero with d3=6, not 5]
+PASSED tests/python/test_nv10_trace.py::test_kinds_fail_on_an_act_in_another_state[False-14238353-d3=2 -d3=9 -act=drop with d3=9, not 2]
+PASSED tests/python/test_nv10_trace.py::test_kinds_fail_on_an_act_in_another_state[True-14238330-d3=6 -d3=5 -act=p1 with d3=5, not 6]
+PASSED tests/python/test_nv10_trace.py::test_kinds_fail_on_an_act_in_another_state[True-14238338-d3=3 -d3=1 -act=p2v with d3=1, not 3]
+PASSED tests/python/test_nv10_trace.py::test_kinds_fail_on_an_act_in_another_state[True-14238408-d3=1 -d3=3 -act=p2 with d3=3, not 1]
+PASSED tests/python/test_nv10_trace.py::test_kinds_fail_on_an_act_in_another_state[True-14238353-d3=9 -d3=2 -act=p35 with d3=2, not 9]
+PASSED tests/python/test_nv10_trace.py::test_kinds_rm_is_judged_in_any_state
+PASSED tests/python/test_nv10_trace.py::test_totals_s2_line_with_program_acts_fails
+PASSED tests/python/test_nv10_trace.py::test_totals_s3_line_needs_its_programs_line
+PASSED tests/python/test_nv10_trace.py::test_totals_programs_capped_below_complete_equal
+PASSED tests/python/test_nv10_trace.py::test_totals_unknown_stage_fails[(S5: the ratio lobe too)-the totals line names stage S5: this checker knows the acts of S2, S3, S4 only]
+PASSED tests/python/test_nv10_trace.py::test_totals_unknown_stage_fails[(classified)-the totals line names stage none]
+PASSED tests/python/test_nv10_trace.py::test_totals_line_adds_up[falloff 912669, bump_l-falloff 912670, bump_l-the totals line: kinds 4332148 + unclassified 0, not its 4332147 draws]
+PASSED tests/python/test_nv10_trace.py::test_totals_line_adds_up[ignore 1706792)-ignore 1706791)-the totals line: variants 1706791, not its color 1706792]
+PASSED tests/python/test_nv10_trace.py::test_totals_line_adds_up[why: s2 4332147,-why: s2 4332146,-the totals line: reasons 4332146 + unclassified 0, not its 4332147 draws]
+PASSED tests/python/test_nv10_trace.py::test_totals_line_adds_up[dropped 1706792,-dropped 1706793,-the totals line: S1's acts 4332148 + unclassified 0 + programs 0, not its 4332147 draws]
+PASSED tests/python/test_nv10_trace.py::test_report_names_the_stage_and_the_acts_by_kind
+PASSED tests/python/test_nv10_trace.py::test_s3_live_fixture_passes_every_check
+PASSED tests/python/test_nv10_trace.py::test_s3_fixture_names_the_features_its_trace_ends_before
+PASSED tests/python/test_nv10_trace.py::test_last_totals_takes_the_programs_line_after_the_last_totals_line
+PASSED tests/python/test_nv10_trace.py::test_reducer_refuses_an_unknown_allowed_feature
+PASSED tests/python/test_nv10_trace.py::test_blend_light_unit1_t_is_zero
+PASSED tests/python/test_nv10_trace.py::test_fog_light_depth_equal_or_the_caps
+PASSED tests/python/test_nv10_trace.py::test_lightlike_reports_a_light_that_lost_the_state_naming_it[a blend light whose unit 1 lost texgen S (its T then 0.5)]
+PASSED tests/python/test_nv10_trace.py::test_lightlike_reports_a_light_that_lost_the_state_naming_it[a blend light whose unit 0 lost texgen Q]
+PASSED tests/python/test_nv10_trace.py::test_lightlike_reports_a_light_that_lost_the_state_naming_it[a blend light whose unit 0 lost all its texgen]
+PASSED tests/python/test_nv10_trace.py::test_lightlike_reports_a_light_that_lost_the_state_naming_it[a fog light with a texgen Q on unit 0]
+PASSED tests/python/test_nv10_trace.py::test_lightlike_reports_a_light_that_lost_the_state_naming_it[a fog light that lost its blend]
+PASSED tests/python/test_nv10_trace.py::test_lightlike_reports_a_light_that_lost_the_state_naming_it[eye-linear texgen, blended ONE, ONE]
+PASSED tests/python/test_nv10_trace.py::test_lightlike_leaves_the_runs_reflections_and_shadows_alone
+PASSED tests/python/test_nv10_trace.py::test_lists_known_limit_a_translucent_list_drawn_equal_is_a_lights_list
+PASSED tests/python/test_nv10_trace.py::test_reducer_gap_rule_and_refusal
+PASSED tests/python/test_nv10_trace.py::test_reducer_writes_s3s_programs_line
+PASSED tests/python/test_nv10_trace.py::test_harness_refuses_a_tree_its_copy_step_did_not_make
+PASSED tests/python/test_nv10_trace.py::test_harness_copy_refuses_before_it_writes
+PASSED tests/python/test_nv10_trace.py::test_harness_copy_makes_the_tree_a_run_accepts
+PASSED tests/python/test_nv10_trace.py::test_s0e_tools_say_they_are_our_own_mit_code
+PASSED tests/python/test_nv10_trace.py::test_s0e_readme_says_what_is_judged_and_where_the_scratch_lived
+PASSED tests/python/test_nv10_trace.py::test_s0e_evidence_folder_holds_what_its_md5sums_say
+PASSED tests/python/test_nv10_trace.py::test_s4_p4_passes_on_spec_in_the_flat_mode
+PASSED tests/python/test_nv10_trace.py::test_s4_kinds_p4_only_on_spec_in_its_state[ kind=spec - kind=falloff -act=p4 (the spec program) for kind falloff]
+PASSED tests/python/test_nv10_trace.py::test_s4_kinds_p4_only_on_spec_in_its_state[ d3=10 - d3=5 -act=p4 with d3=5, not 10]
+PASSED tests/python/test_nv10_trace.py::test_s4_p4_only_in_the_flat_mode
+PASSED tests/python/test_nv10_trace.py::test_s4_flat_spec_by_s1s_rule_fails
+PASSED tests/python/test_nv10_trace.py::test_totals_s4_line_needs_its_p4_line
+PASSED tests/python/test_nv10_trace.py::test_totals_p4_capped_below_complete_equal
+PASSED tests/python/test_nv10_trace.py::test_last_lines_takes_the_p4_line_after_the_last_totals_line
+PASSED tests/python/test_nv10_trace.py::test_report_names_the_p4_line
+PASSED tests/python/test_nv10_trace.py::test_reducer_writes_s4s_p4_line
+PASSED tests/python/test_nv10_trace.py::test_s4_live_fixture_passes_every_check
+PASSED tests/python/test_nv10_trace.py::test_s4_fixture_keeps_the_p4_line
+PASSED tests/python/test_nvxref.py::test_fixture_holds_enum_arguments_only
+PASSED tests/python/test_nvxref.py::test_fixture_equals_design_section2
+PASSED tests/python/test_nvxref.py::test_live_exe_equals_the_fixture
+PASSED tests/python/test_nvxref.py::test_live_shared_pushes_need_the_predecessor_walk
+PASSED tests/python/test_nvxref.py::test_synthetic_shared_pushes
+PASSED tests/python/test_nvxref.py::test_synthetic_alternatives_loop_and_region
+PASSED tests/python/test_nvxref.py::test_synthetic_loop_member_must_reach_the_back_edge
+PASSED tests/python/test_nvxref.py::test_synthetic_pointer_rule_needs_call_first
+PASSED tests/python/test_nvxref.py::test_synthetic_refusals
+PASSED tests/python/test_nvxref.py::test_nvref_c_transcribes_the_fixture
+PASSED tests/python/test_nvspec_model.py::test_f_at_the_design_angles
+PASSED tests/python/test_nvspec_model.py::test_lobe_rule_and_f75
+PASSED tests/python/test_nvspec_model.py::test_table_error_per_lobe_at_its_chosen_size
+PASSED tests/python/test_nvspec_model.py::test_coherent_energy_table
+PASSED tests/python/test_nvspec_model.py::test_wide_angle_rows
+PASSED tests/python/test_nvspec_model.py::test_ratio_output_truncates_to_8_bits
+PASSED tests/python/test_nvspec_model.py::test_one_normal_set_cannot_carry_the_wide_angle_claims
+PASSED tests/python/test_nvspec_model.py::test_incoherent_table
+346 passed in 24.43s

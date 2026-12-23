@@ -1,0 +1,21 @@
+nv10s0e: copied 17 files to <scratch>/d3/work/d3, each equal to its source; marker NV10S0E_TREE written
+nv10s0e: run 1 done:
+icd 2f1a1a9c3f6ab832c1d106ccebfd989c 3039390 /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s4/opengl32_retail_v0.1.107-nv10_2f1a1a9c.dll
+arm icd, cfg wait 2300;vid_restart;wait 120;quit
+opengl32.dll in the tree 2f1a1a9c3f6ab832c1d106ccebfd989c
+glide3x.dll (recorder) c6a0e9c63d6796b87e58009ae1360656
+DOOM3.exe 7cd77c22b38c223ef1047083e374875a
+frames 2300, trace MB 1000, image retro-wine-gl:bookworm d1b913d86a3c
+quitwait 90 s, MESA_DEBUG 0
+doom3: exited rc=0 after 155s
+total 2148
+total 1028276
+drwxrwxr-x 2 voidsstr voidsstr        160 Dec 23 08:54 .
+drwxrwxr-x 5 voidsstr voidsstr        120 Dec 23 08:51 ..
+-rw-r--r-- 1 voidsstr voidsstr 1052803470 Dec 23 08:52 nv10.trace
+-rw-r--r-- 1 voidsstr voidsstr      12774 Dec 23 08:54 qconsole.log
+-rw-r--r-- 1 voidsstr voidsstr     116937 Dec 23 08:54 retrogl.log
+-rwxrwxr-x 1 voidsstr voidsstr       3294 Dec 23 08:51 run.sh
+-rw-rw-r-- 1 voidsstr voidsstr       1026 Dec 23 08:54 run.txt
+-rw-r--r-- 1 voidsstr voidsstr       1342 Dec 23 08:51 wine.out
+rc=0

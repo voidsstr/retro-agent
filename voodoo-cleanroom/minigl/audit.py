@@ -14,7 +14,7 @@ Fails (exit 1) unless all of these hold:
   runtime   no TLS, no C runtime (msvcrt), no ___chkstk_ms/__alloca/emutls
   cpu       no instruction a Pentium P54C lacks in the shipped DLL: cmov, fcmov, fcomi,
             fucomi, MMX, SSE, the multi-byte NOP, sysenter, ud2 and the rest of the list
-  x87       in the hot files (vtx.c xform.c emit_api.c emit_pkt.c emit_x87.S) no fldcw or
+  x87       in the hot files (vtx.c xform.c emit_api.c emit_pkt.c emit_x87.S emit_x87u.S) no fldcw or
             fnstcw inside a loop, and at most one save-and-restore pair per function
   version   the RT_VERSION product version, and the ASCII string the log's first line
             starts with, are both --version (when given)
@@ -77,11 +77,11 @@ CPU_MNEM = re.compile(
 CPU_REG = re.compile(r"%(xmm|ymm|zmm|mm)\d")
 
 X87_CW = ("fldcw", "fnstcw", "fstcw")
-HOT_FILES = ("vtx.c", "xform.c", "emit_api.c", "emit_pkt.c", "emit_x87.S")
+HOT_FILES = ("vtx.c", "xform.c", "emit_api.c", "emit_pkt.c", "emit_x87.S", "emit_x87u.S")
 # step C's asm bodies run inside mgl_emit_pkt at the word mgl_flush set and call nothing (THE
 # BODY CONTRACT in emit_pkt.c): no call, no software interrupt, nothing that reads, writes or
 # resets the x87 control word or environment
-ASM_BODY_FILES = ("emit_x87.S",)
+ASM_BODY_FILES = ("emit_x87.S", "emit_x87u.S")
 ASM_BODY_BANNED = re.compile(
     r"^(call\w*|lcall\w*|int|int1|int3|into|sysenter|syscall|fldcw|fnstcw|fstcw|fldenv|fnstenv|"
     r"fstenv|frstor|fnsave|fsave|fninit|finit|fnclex|fclex|fxsave|fxrstor)$")

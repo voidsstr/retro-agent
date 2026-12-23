@@ -1,0 +1,30 @@
+# NV10 S4 review: the merge-tree check against ICD 0.1.106 (run after the review's commit, 2026-12-23)
+
+$ git -C <fork> fetch -q origin && git -C <fork> merge-tree --write-tree HEAD origin/retro3dfx-0106
+HEAD                  6406e7aecc838a8dfbc6796dea9b67caf8bd4db6  (the S4 review: NV10 S4 review: P4's render start in front of fxCheckTexSizes, its scale put back, its arrays per context)
+origin/retro3dfx-0106 88d45a2226304b65c39b60d6ea65a8cdf878f81a  (0.1.106: fxSetupLodBias skips a setup that would do nothing; the I4 fields move into padding)
+merge base            b42ed8da30da757a88d430e12394751b4f8ef2da
+
+5384413cf63ad66004c800c1d9473745532ecd82
+100644 e85455e1855739c6bf5d7f0ba777b3f92fd7dd71 1	src/mesa/drivers/glide/fxdd.c
+100644 41d3e503c7fd9864a38cdde000403340d5a7386a 2	src/mesa/drivers/glide/fxdd.c
+100644 04cd02511f4c7beba5e816ce282ccb73fecd54fc 3	src/mesa/drivers/glide/fxdd.c
+
+Auto-merging src/mesa/drivers/glide/fxdd.c
+CONFLICT (content): Merge conflict in src/mesa/drivers/glide/fxdd.c
+Auto-merging src/mesa/drivers/glide/fxdrv.h
+Auto-merging src/mesa/drivers/glide/fxsetup.c
+Auto-merging src/mesa/drivers/glide/fxsetup.h
+exit status: 1  (1 = a conflict)
+
+## the one conflicting hunk (fxdd.c, lines 1659-1663 of the merged tree's file): the build tag - known and acceptable
+<<<<<<< HEAD
+static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.107-nv10]";
+=======
+static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.106]";
+>>>>>>> origin/retro3dfx-0106
+
+## nothing else conflicts. The review's files: fxnvsetup.h, fxnvdraw.c and fxvb.c come out of the merge byte for byte as
+## HEAD has them (0.1.106 does not touch them); fxdrv.h auto-merges - 0.1.106's I4 fields after fsaa (merged line 639),
+## the review's members after nvLobe at the struct's end (merged lines 683-694); fxsetup.c keeps both includes
+## (fxlodbias.h at merged line 48, fxnvsetup.h at 2516); fxsetup.h auto-merges (not touched by S4 or the review).

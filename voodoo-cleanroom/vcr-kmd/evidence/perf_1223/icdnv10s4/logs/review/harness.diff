@@ -1,0 +1,533 @@
+# The S4 review's changes to S4's harness (2026-12-23): tools/nv10s4_probe.c (S4's md5 7c675d3e059d6cf319928b1da46d17e9 -> 0092cdf23a183e5c4796f4784c5f280b) and tools/nv10s4_check.py (S4's md5 9df6774cc49b6ee6a6b9ca3dd0eb3256 -> f787bed5ef0250dd0e245dbf1c23abb5); nv10s4_wine.sh and nv10s4_eval.c unchanged
+--- S4 tools/nv10s4_probe.c
++++ review tools/nv10s4_probe.c
+@@ -36,6 +36,16 @@
+  * texture palette's sequences with P4 drawn by its own program (the S3
+  * review's F3: O1 = P2 flat key, P4, P2 flat key; O3 = P2 K1, P4, P2 with no
+  * light); and P4 under a moved modelview (a new key for RETROGL_TNL_REUSE).
++ * The S4 review's (2026-12-23), after those: P4 again straight after the P4
++ * that found TMU0's scale at 0 (p4noscale2: no state of a P4 draw outlives
++ * it, so it finds 0 again - R1), P4 after a draw the ICD sent to software
++ * (p4sw: GL_FEEDBACK, which takes fxCheckTexSizes back from P4's render
++ * start - R4), a P4 that writes R, G and B (p4rgb: dropped by S1's rule in
++ * every mode - R6), and P4 after 136 two-texture draws, each with a texture
++ * of its own on unit 1 (TMU0's), have evicted the lobe from TMU0's 128 slots
++ * of the recorder's 8 MB (p4evict: the lobe downloaded again - R6); last, P4
++ * straight after a P2 over an unpaletted normal map (p2flat_v, p4afterv):
++ * DOOM 3's own way to a P4 with TMU0's scale 0 (R2).
+  * Our own code (MIT, as the ICD). */
+ static void s4_arb(void);
+ static void s4_nv(int nv);
+@@ -47,6 +57,11 @@
+ 
+ static float hspan[NV][4], hneg[NV][4], hcross[NV][4], hfar[NV][4], tq4[NV][4];
+ static unsigned tx_fresh;        /* p4noscale's: uploaded, never drawn with */
++#define NEV 136                  /* p4evict's fill: TMU0 holds 128 textures in the recorder */
++static unsigned tx_ev[NEV];
++static unsigned char t_ev[4 * 4 * 4];
++static float s4fb[8192];         /* p4sw's feedback buffer */
++static unsigned tx_flatv;        /* p2flat_v's: DOOM 3's flat normal map, never drawn with */
+ 
+ static void build4(void)
+ {
+@@ -169,6 +184,8 @@
+ 
+ /* ---- P4 under combiners ---------------------------------------------------------------- */
+ 
++static void s4_review_cases(void);
++
+ static void s4_nv_cases(void)
+ {
+    p4_draw("p4n", 1, tx_bump_s, tx_ncube, hvec, 4, 0);         /* S1's H (0.3 L + Z) */
+@@ -216,6 +233,11 @@
+    p_glDisable(P_GL_STENCIL_TEST);
+    p_glDisable(NV_REGISTER_COMBINERS);
+    p4_draw("p4noscale", 1, tx_bump_s, tx_ncube, hspan, 4, 0);
++   /* [S4 review] R1: the same P4 straight after it. A P4 draw sets TMU0's
++    * scale to the lobe's for its own vertices and puts the old one back once
++    * it is drawn, so this one finds 0 again and is counted too (S4 left the
++    * lobe's scale there for good: it found one, and was not counted) */
++   p4_draw("p4noscale2", 1, tx_bump_s, tx_ncube, hspan, 4, 0);
+    /* the record of the texture palette with P4 drawn by its own program (the S3
+     * review's F3; S3's probe let A stand in for P4): O1 from an empty record -
+     * P2 flat key, P4, P2 flat key; O3 - P2 K1, P4, P2 with no light */
+@@ -234,6 +256,93 @@
+    p4_draw("p4m", 1, tx_bump_s, tx_ncube, hspan, 4, 0);
+    p_glLoadIdentity();
+    p_glTranslatef(0.0f, 0.0f, -2.0f);   /* main's modelview, bit for bit */
++   s4_review_cases();
++}
++
++/* ---- the S4 review's cases (2026-12-23), after S4's ---------------------------------------- */
++
++static void s4_review_cases(void)
++{
++   int i, k;
++   /* R4: P4 right after a draw the ICD draws in software. GL_FEEDBACK is S1's
++    * render-mode fallback (fxdd.c, before any combiner test): fxtris.c's
++    * software path takes the render start over, and its leave-software block
++    * puts fxCheckTexSizes back before P4's texture setup puts P4's render
++    * start in front of it again - a P4 that found fxCheckTexSizes there would
++    * be drawn over H itself. The feedback draw records nothing. */
++   /* S3's main loads neither (nv10s3_probe.c's LOAD list is its own); a
++    * missing one is a RESULT error line - every checker fails on it */
++   LOAD(glFeedbackBuffer);
++   LOAD(glRenderMode);
++   reset_units();
++   state(0, P_GL_ONE, P_GL_ZERO, 1, 1);
++   u2d(0, tx_diff);
++   p_glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
++   case_begin();
++   k = -1;
++   if (p_glFeedbackBuffer && p_glRenderMode) {
++      p_glFeedbackBuffer(8192, P_GL_3D, s4fb);
++      p_glRenderMode(P_GL_FEEDBACK);
++      DRAWS();
++      k = p_glRenderMode(P_GL_RENDER);
++   }
++   case_end("s4_pre_sw", 0);
++   printf("FEEDBACK s4_pre_sw %d\n", k);
++   p4_draw("p4sw", 1, tx_bump_s, tx_ncube, hspan, 4, 0);
++   /* R6: P4's program with the colour mask on R, G, B and alpha. No form
++    * writes alpha and R, G or B (fxnvmatch.h fxnvm_match), so the matcher
++    * calls it unknown ("form") before fxnvspec.h fxnvs_state - whose !rgb
++    * would keep a P4-kind draw that writes R, G or B off the lobe - is
++    * reached, and S1's rule drops it (it writes R, G or B) in every mode */
++   reset_units();
++   state(1, P_GL_DST_ALPHA, P_GL_SRC_ALPHA, 1, 1);
++   u2d(0, tx_bump_s);
++   u1h(tx_ncube, hspan, 4, 0);
++   p_glColor4f(PRI[0], PRI[1], PRI[2], PRI[3]);
++   prog_P4();
++   p_glEnable(NV_REGISTER_COMBINERS);
++   case_begin();
++   DRAWS();
++   case_end("p4rgb", 1);
++   p_glDisable(NV_REGISTER_COMBINERS);
++   /* R6: the lobe evicted from TMU0. A two-texture draw puts unit 1's
++    * texture on TMU0 and unit 0's on TMU1 (fxsetup.c
++    * fxSetupTextureDoubleTMU_NoLock: tObj0 = Unit[1]; fxSetupDoubleTMU_NoLock
++    * moves a texture not in memory into TMU0, evicting the least recently
++    * used there once it is full); a single-texture draw never evicts from
++    * TMU0 (it goes to TMU1 when TMU0 has no room). NEV new textures on unit
++    * 1, each used after the lobe, leave none of TMU0's 128 slots to anything
++    * older; P4 then downloads the lobe again. One triangle each. */
++   for (i = 0; i < 4 * 4; i++) {
++      t_ev[4 * i + 0] = (unsigned char) (16 * i);
++      t_ev[4 * i + 1] = (unsigned char) (255 - 16 * i);
++      t_ev[4 * i + 2] = 128;
++      t_ev[4 * i + 3] = 255;
++   }
++   reset_units();
++   state(0, P_GL_ONE, P_GL_ZERO, 1, 1);
++   p_glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
++   case_begin();
++   for (i = 0; i < NEV; i++) {
++      tex_rgba(&tx_ev[i], 4, 4, t_ev);
++      u2d(0, tx_light);
++      u2d(1, tx_ev[i]);
++      p_glDrawElements(P_GL_TRIANGLES, 3, P_GL_UNSIGNED_INT, sparse);
++   }
++   case_end("p4ev_fill", 0);
++   p4_draw("p4evict", 1, tx_bump_s, tx_ncube, hspan, 4, 0);
++   /* R2: DOOM 3's own way to TMU0's scale 0 (measured: every one of demo1's
++    * 7,864 P4 render starts with no TMU0 scale followed a P2 drawn per vertex
++    * - FXD3S_DOT3V - with no valid scale written since). A P2 over an
++    * UNPALETTED normal map (DOOM 3's generated flat one) is drawn untextured in
++    * RETROGL_DOT3's vertex mode, so its map is never validated and fxtris.c
++    * reads TMU0's scale 0 from it; the P4 straight after keeps that 0. In the
++    * draw mode the same P2 is dropped before any of that (no palette:
++    * fxdd.c, why 2), and the P4 keeps the scale p4ev_fill left. */
++   tex_rgba(&tx_flatv, 8, 8, t_flat);
++   p2_draw("p2flat_v", 1, tx_flatv, tx_ncube, lv_var);
++   p4_draw("p4afterv", 1, tx_bump_s, tx_ncube, hspan, 4, 0);
++   reset_units();
+ }
+ 
+ /* NV10S3_ARB: the arrays, then the ARB cases (every arm) */
+--- S4 tools/nv10s4_check.py
++++ review tools/nv10s4_check.py
+@@ -40,6 +40,16 @@
+     scale, and after a draw by S1's rule over a texture never validated left
+     it at 0 (fxnvSpecRenderStart's no-scale branch - 1% of DOOM 3's render
+     starts took it: the ICD must count exactly that one render start).
++    The S4 review (2026-12-23) adds: P4 straight after that P4 finds TMU0's
++    scale at 0 again (p4noscale2: a P4 draw changes no state that outlives
++    it - R1); P4 after a draw in software (p4sw, after GL_FEEDBACK - R4); a
++    P4 that writes R, G and B, dropped by S1's rule in every mode (p4rgb -
++    R6); P4 after 136 two-texture draws evicted the lobe from TMU0 (p4evict:
++    the lobe downloaded a second time, at TMU0's source, its texels the
++    table's - R6); P4 straight after a P2 drawn per vertex over an
++    unpaletted normal map (p2flat_v, p4afterv: DOOM 3's measured way to
++    TMU0's scale 0 - counted in the vertex mode, where that P2 is drawn, and
++    not in the draw mode, where it is dropped - R2).
+  3. End to end (s4v s4d): over 28 points of every recorded P4 triangle, the
+     TMU's read - s/w, t/w, q/w interpolated in screen space, the W clamp
+     (q/w <= 0 reads the corner), a bilinear read of the downloaded table at
+@@ -48,7 +58,12 @@
+     nvref on DOOM 3's P4 program for a flat normal map at the
+     perspective-correct H (tools/nv10s4_eval.c): source alpha within the
+     lobe's dense bilinear bound (3.02 LSB) + 2, the destination within
+-    2d/255 x (3.02 + 2) + 2. The other texel-centre convention is reported
++    2d/255 x (3.02 + 2) + 2 (the design's wording); and, since P4's program
++    passes the texel alpha through every combine unit with no multiply (the
++    S4 review's R8), the model's own error alone: every sample within 3.02 +
++    0.5 (the table's bilinear error plus the filter output's rounding) and
++    every lit one (F > 0.1) within the lit bound 0.68 + 0.5. The other
++    texel-centre convention is reported
+     (the TMU's is unproven). The old behaviour (S3: P4 by S1's rule, source
+     alpha 0), as the ratio mode still draws it, is run through the same model
+     and must be far outside (>= 250 LSB).
+@@ -135,20 +150,27 @@
+         "o4_a", "o4_a2", "o5_k1_arb", "o5_nol_arb", "o6_p2env", "o7_a", "o7_zero", "o7_a2",
+         "o8_p2", "o8_p3pal", "o8_a", "o8_p3pal2", "o9_p1m", "o9_am", "o9_p2"]
+ S4NV = ["p4n", "p4span", "p4flat", "p4h3", "p4h2", "p4cc", "p4neg", "p4cross", "p4far",
+-        "s4_pre_nmap", "p4stale", "s4_pre_zero", "p4noscale", "o1p4_reset", "o1p4_p2a",
+-        "o1p4_p4", "o1p4_p2b", "o3p4_p2", "o3p4_p4", "o3p4_p2nol", "p4m"]
++        "s4_pre_nmap", "p4stale", "s4_pre_zero", "p4noscale", "p4noscale2", "o1p4_reset",
++        "o1p4_p2a", "o1p4_p4", "o1p4_p2b", "o3p4_p2", "o3p4_p4", "o3p4_p2nol", "p4m",
++        "s4_pre_sw", "p4sw", "p4rgb", "p4ev_fill", "p4evict", "p2flat_v", "p4afterv"]
+ NVLIST = ARBALL + S3NV + S4NV
+ # P4's cases: the H array each draws over; the lobe read, or the zero corner and why
+ P4H = {"p4n": "hvec", "p4span": "hspan", "p4flat": "hspan", "p4h3": "hspan", "p4h2": "hspan",
+        "p4cc": "hspan", "p4neg": "hneg", "p4cross": "hcross", "p4far": "hfar",
+        "p4stale": "hspan", "p4noscale": "hspan", "o1p4_p4": "hspan", "o3p4_p4": "hspan",
+-       "p4m": "hspan"}
++       "p4m": "hspan",
++       # the S4 review's (R1, R4, R6, R2)
++       "p4noscale2": "hspan", "p4sw": "hspan", "p4evict": "hspan", "p4afterv": "hspan"}
+ P4ZERO = {"p4h2": "fewer than 3 coordinates", "p4cc": "unit 1 not the normalisation cube"}
+ P4LOBE = [n for n in P4H if n not in P4ZERO]
+ # draws that must record P4 span's draw exactly: unit 0 another texture, H as 3 components, after
+ # a non-square texture set TMU0's scale (fxnvSpecRenderStart pre-divides by it), after a draw
+ # left it at 0 (the no-scale branch sets it to the lobe's)
+-P4SAME = ["p4flat", "p4h3", "p4stale", "p4noscale", "o1p4_p4", "o3p4_p4"]
++P4SAME = ["p4flat", "p4h3", "p4stale", "p4noscale", "o1p4_p4", "o3p4_p4", "p4noscale2"]
++# [S4 review R4] P4 after a draw in software: p4span's draw in all P4 reads - TMU0's state, the
++# combines, blend and mask, every vertex - with TMU1's state (P4's vertices carry nothing for it,
++# its combines read nothing of it) and the palette tables the draw before's
++P4SAME0 = ["p4sw"]
+ P2S4 = ["o1p4_p2a", "o1p4_p2b", "o3p4_p2", "o3p4_p2nol"]
+ P4PAL = ["o1p4_p4", "o3p4_p4"]       # after a P2: the card holds that P2's palette
+ PALKEYS = {(902, 0), (903, 0)}       # the recorder's palette tables held (S3's patch, pal_note)
+@@ -156,7 +178,20 @@
+ # S4's draws by S1's rule in every mode: A under a two-sided stencil (as S3's O7) over a texture
+ # never validated - untextured, the frame buffer's alpha 0 - which leaves TMU0's scale at 0
+ S1S4 = ["s4_pre_zero"]
+-NOSCALE = 1                          # render starts with no TMU0 scale: p4noscale's, in flat
++# render starts with no TMU0 scale, in flat: p4noscale's and p4noscale2's (R1: a P4 draw puts
++# TMU0's scale back when it is drawn, so the next finds 0 again - S4 left the lobe's there for
++# good, and p4noscale2 found it: 1), and in the vertex mode p4afterv's (R2: the P2 before it is
++# drawn per vertex and leaves 0; in the draw mode it is dropped first and leaves p4ev_fill's)
++NOSCALE = {"s4v": 3, "s4d": 2}
++# the S4 review's other cases: draws recorded (S4NV's P4 cases record 1, o1p4_reset none)
++NEV = 136                            # tools/nv10s4_probe.c NEV: p4ev_fill's draws
++NDRAWS = {"o1p4_reset": 0, "s4_pre_sw": 0, "p4rgb": 0, "p4ev_fill": NEV}
++NDRAWS_V = {"p2flat_v": 1}           # drawn per vertex (untextured) in the vertex mode
++NDRAWS_D = {"p2flat_v": 0}           # dropped in the draw mode (an unpaletted normal map)
++# dropped by S1's colour-mask rule in every mode (R6): the matcher reads the colour mask
++# (fxnvmatch.h fxnvm_match: no form writes alpha and R, G or B), so a P4 program that writes R, G
++# and B is an unknown program ("form") before fxnvspec.h's !rgb is reached
++DROP = ["p4rgb"]
+ 
+ # ============================================================================
+ # 0. every arm ran to its end, on the DLL it should
+@@ -632,12 +667,13 @@
+                                                               len(dump_head(a, na))))
+     hv = parse_hv(a)
+     rec = {}
++    nds = dict(NDRAWS, **(NDRAWS_V if vertex else NDRAWS_D))
+     for name in S4NV:
+         c = cs[name]
+         nd = c["d1"] - c["d0"]
+-        if name == "o1p4_reset":
+-            if nd:
+-                fail.append("%s %s: %d draws, not 0" % (a, name, nd))
++        if name in nds:
++            if nd != nds[name]:
++                fail.append("%s %s: %d draws, not %d" % (a, name, nd, nds[name]))
+             continue
+         if nd != 1 or c["d1"] not in byn:
+             fail.append("%s %s: %d draws (or not in the dump), not 1" % (a, name, nd))
+@@ -753,6 +789,19 @@
+                              "colour" % (a, n, "every state but the palette tables the card "
+                                          "holds (the P2 before it sent them; the lobe is "
+                                          "ALPHA_8)" if pal else "its whole state"))
++        for n in P4SAME0:
++            if n not in rec:
++                continue
++            r = rec[n][1]
++            keep = lambda st: {k: v for k, v in st.items() if k[1] != 1 and k not in PALKEYS}
++            if (r["L"], r["Y"], keep(r["st"]), r["w"], r["v"]) != (
++                    base["L"], base["Y"], keep(base["st"]), base["w"], base["v"]):
++                fail.append("%s %s: not p4span's draw in TMU0's state, the frame buffer's, the "
++                            "coordinates or the colours" % (a, n))
++            else:
++                lines.append("%-5s %-10s = p4span's draw: every state but TMU1's and the "
++                             "palette tables (the draw before's; P4 reads neither), every "
++                             "vertex's coordinates and colour" % (a, n))
+     # S4's draw by S1's rule (A under a two-sided stencil over a texture never validated: it
+     # leaves TMU0's scale at 0 for p4noscale)
+     for n in S1S4:
+@@ -764,6 +813,9 @@
+                 lines.append("%-5s %-10s by S1's rule: untextured, the frame buffer's alpha 0 (A "
+                              "under a two-sided stencil, unit 0 a texture never validated)" % (
+                                  a, n))
++    # the S4 review's draws that are not P4's: the feedback draw drawn in software (R4), and the
++    # lobe evicted from TMU0 and downloaded again (R6)
++    review_checks(a, recs, rec)
+     # ---- 3. end to end ----
+     e2e(a, rec, hv, "flat")
+     # the zero corner (unit 1 with 2 coordinates, or a constant cube): the lobe at S = T = 0
+@@ -833,6 +885,64 @@
+     return rec
+ 
+ 
++def feedback_ok(a):
++    """s4_pre_sw drew in software: GL_FEEDBACK returned values (and the dump holds no draw of
++    it - section 2's NDRAWS)"""
++    m = re.search(r"^FEEDBACK s4_pre_sw (-?\d+)$", o[a], re.M)
++    if not m or int(m.group(1)) <= 0:
++        fail.append("%s s4_pre_sw: GL_FEEDBACK returned %s values, not > 0" % (
++            a, m.group(1) if m else "no FEEDBACK line -"))
++        return False
++    return True
++
++
++def lobe_downloads(recs):
++    """every download of the lobe's texels into TMU0: (record index, start), in order"""
++    dl = []
++    for k, r in enumerate(recs):
++        for ln in r["pre"]:
++            m = TEXMEM_FIELDS.match(ln)
++            if m and int(m.group(2)) == 0 and m.group(12) and bytes.fromhex(m.group(12)) == LOBE:
++                dl.append((k, int(m.group(3), 16)))
++    return dl
++
++
++def review_checks(a, recs, rec):
++    """the S4 review's R4 (P4 after software) and R6 (the lobe evicted) in a flat arm"""
++    ok = feedback_ok(a)
++    if ok and "p4sw" in rec:
++        lines.append("%-5s p4sw      after s4_pre_sw (GL_FEEDBACK, drawn in software - no draw "
++                     "recorded): P4's program, the lobe and its coordinates (section 2; R4)" % a)
++    dl = lobe_downloads(recs)
++    cs = {x["name"]: x for x in cases(a)}
++    f0 = cs["p4ev_fill"]["d0"] + 1                     # p4ev_fill's first draw
++    byn = {r["n"]: k for k, r in enumerate(recs)}
++    if "p4evict" not in rec or f0 not in byn:
++        fail.append("%s: no p4evict draw or no p4ev_fill draw to check the eviction by" % a)
++        return
++    kf, ke = byn[f0], rec["p4evict"][0]
++    # the first download's range taken by a fill texture before the second: the lobe evicted
++    over = []
++    if len(dl) == 2:
++        for k in range(kf, ke + 1):
++            for ln in recs[k]["pre"]:
++                m = TEXMEM_FIELDS.match(ln)
++                if m and int(m.group(2)) == 0 and int(m.group(3), 16) == dl[0][1] and not (
++                        m.group(12) and bytes.fromhex(m.group(12)) == LOBE):
++                    over.append(k)
++    if len(dl) != 2 or dl[0][0] > rec["p4n"][0] or dl[1][0] != ke or not over:
++        fail.append("%s: the lobe's downloads into TMU0 at records %s (want 2: the first by p4n's "
++                    "draw, record %d; the second with p4evict's, record %d), a fill texture "
++                    "downloaded over the first one's start before the second: %s (R6)" % (
++                        a, dl, rec["p4n"][0], ke, over[:3] or "none"))
++    else:
++        lines.append("%-5s p4evict   the lobe evicted from TMU0 and downloaded again: 2 downloads of "
++                     "its texels into TMU0 (with p4n's draw at %x, and with p4evict's at %x), the "
++                     "first one's start taken by a p4ev_fill texture %d draw(s) into the fill; "
++                     "p4evict reads the table at TMU0's source (section 2; R6)" % (
++                         a, dl[0][1], dl[1][1], over[0] - kf + 1))
++
++
+ def last_pal_at(recs, k):
+     for r in reversed(recs[:k + 1]):
+         for ln in reversed(r["pre"]):
+@@ -846,6 +956,15 @@
+         for j in range(LAT + 1 - i)]
+ DSTS = (0, 1, 2, 31, 63, 64, 127, 128, 200, 254, 255)
+ BOUND = 3.02          # lobe 0's dense bilinear maximum (tests/native/test_icd_nv10_spec.c)
++# [S4 review R8] the model's own error alone: P4's program passes the texel alpha through every
++# combine unit with no multiply (P4_EXP: TMU0 PASS(LOCAL_A), the frame buffer PASS(TEXTURE_ALPHA)
++# - r04_unit gives x exactly), so the source alpha is the bilinear read rounded once: at most the
++# table's bilinear error (lobe 0: 3.0197 dense, 0.6740 where F > 0.1 - tests/native/
++# test_icd_nv10_spec.c's digests, BOUND_MAX/BOUND_LIT there) + 0.5. The design's "bound + 2" stays
++# as the outer check.
++ROUND = 0.5
++LIT = 0.68            # lobe 0's dense bilinear maximum where F > 0.1 (0.6740)
++LIT_F = 0.1
+ evin, evjobs = [], []
+ 
+ 
+@@ -904,7 +1023,7 @@
+     return r04_unit(slot_args(r, 5)[0], {G_ZERO: 0})
+ 
+ 
+-TOT_TAIL = ["drawn with source alpha 0 %d, dropped 0,",
++TOT_TAIL = ["drawn with source alpha 0 %d, dropped %d,",
+             "to software 0 (must be 0), other 0 (must be 0), unclassified 0;",
+             "soft %d (draws with a software-fallback bit under combiners, converted, never "
+             "taken; 0 of those dropped; %d conversion(s))" % ((1 + len(S1S4),) * 2)]
+@@ -935,32 +1054,51 @@
+     t = tot.group(0)
+     flat = mode == "flat"
+     nzero = 1 + len(S1S4) + (0 if flat else NP4)
+-    ndraw = 39 + NP4 + 4 + len(S1S4)
+-    tw = ["%d draw(s) under combiners: falloff 2, bump_l 20, spec %d, amb %d, color 6 "
+-          "(modulate 4, inverse 1, ignore 1), unknown 0;" % (ndraw, NP4, 15 + len(S1S4)),
+-          TOT_TAIL[0] % nzero, TOT_TAIL[1], TOT_TAIL[2]]
++    # S3's 39, the P4 cases, O1/O3's 4 P2s, S1S4, the review's p4rgb (kind spec, dropped) and
++    # p2flat_v (kind bump_l)
++    ndraw = 39 + NP4 + 4 + len(S1S4) + len(DROP) + 1
++    # dropped: p4rgb, and in the draw mode p2flat_v (0.1.105's DOT3 pass has no palette for an
++    # unpaletted normal map there: fxdd.c, why 2)
++    ndrop = len(DROP) + (0 if vertex else 1)
++    tw = ["%d draw(s) under combiners: falloff 2, bump_l 21, spec %d, amb %d, color 6 "
++          "(modulate 4, inverse 1, ignore 1), unknown %d;" % (ndraw, NP4, 15 + len(S1S4),
++                                                              len(DROP)),
++          "form %d, unit0 0, unit1 0, soft 2;" % len(DROP),
++          TOT_TAIL[0] % (nzero, ndrop), TOT_TAIL[1], TOT_TAIL[2],
++          "%d draw(s) dropped by S1's colour-mask rule (they write R, G or B, whatever their "
++          "kind)" % len(DROP)]
+     miss = [x for x in tw if x not in t]
+     if tot.group(1) != ("flat" if flat else mode):
+         miss.append("RETROGL_NV10=%s" % ("flat" if flat else mode))
+     g = [int(x) for x in prog.groups()]
+-    want_p = [2, 12, 2, 6, 20, 0, 2, 12, 2, 6, 20, 9, 3, 6, 1, 2 if vertex else 0, 20]
++    # p2flat_v drawn per vertex in the vertex mode: p2 per vertex 1, primary not white 21
++    want_p = [2, 12, 2, 6, 20, 1 if vertex else 0, 2, 12, 2, 6, 20, 9, 3, 6, 1,
++              2 if vertex else 0, 21 if vertex else 20]
+     p = [int(x) for x in p4.groups()]
+     # drawn, setups, tables made, downloads, outside TMU0, render starts, the corner by reason
+     # (not the cube, < 3 coordinates, no table), render starts with no TMU0 scale (p4noscale's)
+-    want_4 = [NP4, NP4, 1, 1, 0, NP4, 1, 1, 0, NOSCALE] if flat else [0] * 10
++    # the lobe downloaded twice: the first, and after p4ev_fill evicted it (p4evict - R6)
++    want_4 = [NP4, NP4, 1, 2, 0, NP4, 1, 1, 0, NOSCALE["s4v" if vertex else "s4d"]] if flat \
++        else [0] * 10
+     if g != want_p or p != want_4 or miss:
+         fail.append("%s: the ICD's counts - programs %s (want %s), p4 %s (want %s), totals line "
+                     "lacks %s" % (a, g, want_p, p, want_4, miss))
+     else:
+-        lines.append("%-5s the ICD's own counts: %d draws under combiners, spec %d, bump_l 20; "
+-                     "drawn with source alpha 0 %d; programs: p2 20 (S3's 16 + O1/O3's 4), the "
+-                     "rest S3's; p4: %s" % (
+-                         a, ndraw, NP4, nzero,
+-                         "drawn %d, setups %d, one table made and downloaded once, never outside "
+-                         "TMU0, %d render starts of which 1 not the cube and 1 under 3 "
+-                         "coordinates at the corner; %d render start(s) found no TMU0 scale "
+-                         "(p4noscale's, after S1's rule left it at 0)" % (
+-                             p[0], p[1], p[5], p[9]) if flat else "nothing (P4 by S1's rule)"))
++        lines.append("%-5s the ICD's own counts: %d draws under combiners, spec %d, bump_l 21, "
++                     "unknown 1 (p4rgb: no form writes alpha and R, G, B); drawn with source "
++                     "alpha 0 %d, dropped %d (p4rgb%s); programs: p2 20 (S3's 16 + O1/O3's 4)%s, "
++                     "the rest S3's; p4: %s" % (
++                         a, ndraw, NP4, nzero, ndrop,
++                         "" if vertex else ", p2flat_v: no palette in the draw mode",
++                         ", p2 per vertex 1 (p2flat_v)" if vertex else "",
++                         "drawn %d, setups %d, one table made, downloaded twice (the first, and "
++                         "after p4ev_fill evicted it), never outside TMU0, %d render starts of "
++                         "which 1 not the cube and 1 under 3 coordinates at the corner; %d "
++                         "render start(s) found no TMU0 scale (p4noscale's after S1's rule left "
++                         "0, p4noscale2's after p4noscale's draw put that 0 back%s)" % (
++                             p[0], p[1], p[5], p[9], ", p4afterv's after a P2 drawn per vertex "
++                             "left 0" if vertex else "; p4afterv's P2 was dropped and left "
++                             "p4ev_fill's") if flat else "nothing (P4 by S1's rule)"))
+     return p
+ 
+ 
+@@ -1034,6 +1172,11 @@
+             bad.append("%s: %d draws" % (n, x["d1"] - x["d0"]))
+         else:
+             bad += ["%s: %s" % (n, b) for b in s1_draw(byn[x["d1"]][1])]
++    # the S4 review's other cases (the zero modes run in the vertex mode, as s4v)
++    for n, k in dict(NDRAWS, **NDRAWS_V).items():
++        if cs[n]["d1"] - cs[n]["d0"] != k:
++            bad.append("%s: %d draws, not %d" % (n, cs[n]["d1"] - cs[n]["d0"], k))
++    feedback_ok(c)
+     want = {"o1p4_p2a": 1, "o1p4_p4": 0, "o1p4_p2b": 0, "o3p4_p2": 1, "o3p4_p4": 0,
+             "o3p4_p2nol": 0, "s4_pre_zero": 0}
+     for n, k in want.items():
+@@ -1100,20 +1243,28 @@
+         ok = False
+     else:
+         k, ru, nv, tr, dr, cm, ot = (int(x) for x in m.groups())
+-        # every draw keyed; four new keys: the first draw, O9's moved P1, O9's P2 under main's
+-        # modelview again, and P4 under its moved modelview (p4m); the rest reused
+-        if (k, ru, tr, dr, cm, ot) != (nd, nd - 4, 4, 0, 0, 0) or nv == 0:
++        # every draw keyed: the recorded ones, s4_pre_sw (transformed, drawn in software) and the
++        # draws dropped before the transform (p4rgb; in the draw mode p2flat_v too). Eight new
++        # keys: the first draw, O9's moved P1, O9's P2 under main's modelview again, P4 under its
++        # moved modelview (p4m), s4_pre_sw (main's modelview again, in GL_FEEDBACK), p4sw
++        # (GL_RENDER again), p4ev_fill's first draw (one triangle's range) and p4evict (the
++        # whole range again); the rest reused
++        dk = len(DROP) + (0 if c == "s4vr" else 1)
++        kk = nd + 1 + dk
++        if (k, ru, tr, dr, cm, ot) != (kk, kk - 8 - dk, 8, dk, 0, 0) or nv == 0:
+             fail.append("%s: reuse totals keyed %d reused %d (%d vertices) transformed %d dropped %d"
+-                        ", not keyed %d+%d - want %d keyed, %d reused, 4 transformed, 0 else" % (
+-                            c, k, ru, nv, tr, dr, cm, ot, nd, nd - 4))
++                        ", not keyed %d+%d - want %d keyed, %d reused, 8 transformed, %d dropped, "
++                        "0 else" % (c, k, ru, nv, tr, dr, cm, ot, kk, kk - 8 - dk, dk))
+             ok = False
+     if ok:
+         lines.append("same %-5s %-4s: RETROGL_TNL_REUSE=1 - the probe's output (%d CASE lines), the "
+                      "dump (%d lines, every vertex's s/w, t/w, q/w included) and C:\\retrogl.log's "
+                      "nv10 lines the same; %d of %d draws reused the draw before's transformed "
+-                     "positions (%d vertices) across every kind change, P4's included; 4 "
+-                     "transformed (the first, O9's moved P1, O9's P2 back, P4 moved)" % (
+-                         c, r, len(cl), dumptext[c].count("\n"), ru, k, nv))
++                     "positions (%d vertices) across every kind change, P4's included; 8 "
++                     "transformed (the first, O9's moved P1, O9's P2 back, P4 moved, the "
++                     "feedback draw, P4 back in GL_RENDER, the fill's one-triangle range, the "
++                     "whole range again), %d dropped before the transform" % (
++                         c, r, len(cl), dumptext[c].count("\n"), ru, k, nv, dr))
+ 
+ # ============================================================================
+ # 3. end to end: nvref
+@@ -1137,13 +1288,15 @@
+ for a, name, mode, samples, bl in evjobs:
+     if len(F) != len(evin):
+         break
+-    wa = wd = wo = 0.0
++    wa = wd = wo = wl = 0.0
+     nbad = nlit = 0
+     for a_gl, a_other, idx in samples:
+         f = F[idx]
+-        nlit += f > 0.1
++        nlit += f > LIT_F
+         e = abs(a_gl - 255.0 * f)
+         wa = max(wa, e)
++        if f > LIT_F:
++            wl = max(wl, e)
+         wo = max(wo, abs(a_other - 255.0 * f))
+         for d in DSTS:
+             A = bl[(a_gl, d)]
+@@ -1152,17 +1305,22 @@
+             wd = max(wd, ed)
+             if ed > (2.0 * d / 255.0) * (BOUND + 2.0) + 2.0:
+                 nbad += 1
+-    desc = ("%-5s %-8s %4d samples (%4d lit) through the recorded state, against nvref: source "
+-            "alpha max %6.3f LSB, destination max %6.3f" % (a, name, len(samples), nlit, wa, wd))
++    desc = ("%-5s %-10s %4d samples (%4d lit) through the recorded state, against nvref: source "
++            "alpha max %6.3f LSB (lit %6.3f), destination max %6.3f" % (
++                a, name, len(samples), nlit, wa, wl, wd))
+     if mode == "flat":
+         if wa > BOUND + 2.0 or nbad:
+             fail.append(desc + " - over the bound (%.2f + 2; %d destination(s) over)" % (BOUND, nbad))
++        elif wa > BOUND + ROUND or wl > LIT + ROUND:
++            fail.append(desc + " - over the model's own error (every sample %.2f + %.1f, lit "
++                        "%.2f + %.1f: R8)" % (BOUND, ROUND, LIT, ROUND))
+         else:
+             # wo: the same samples with the texel centres at whole texel positions (no half-texel
+             # offset) - the convention this model does not take; the table is built for (i + 1/2)
+-            lines.append(desc + " - within %.2f + 2 (each destination within 2d/255 x that + 2); "
+-                         "with no half-texel offset the source alpha would be off by up to %.3f"
+-                         % (BOUND, wo))
++            lines.append(desc + " - within %.2f + 2 (each destination within 2d/255 x that + 2), "
++                         "and within the model's own error: %.2f + %.1f, lit %.2f + %.1f; with no "
++                         "half-texel offset the source alpha would be off by up to %.3f"
++                         % (BOUND, BOUND, ROUND, LIT, ROUND, wo))
+     else:
+         lit = name not in ("p4neg", "p4far")
+         if lit and wa < 250.0:

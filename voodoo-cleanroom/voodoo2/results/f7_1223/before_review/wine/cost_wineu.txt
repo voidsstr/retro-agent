@@ -1,0 +1,24 @@
+emitter clocks a frame on the P54C (tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's rates; 166 MHz; reference frame 5496689 clocks = 30.2 fps, MiniGL 1.48 over cff8df2d on .243)
+  as_built            300042 clocks   1.81 ms    5.5% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x   83.9 =    243829  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+      0x0002b800  9 words   824.7 v/fr x   65.7 =     54196  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+      0x0000a000  5 words    44.0 v/fr x   45.9 =      2017  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+  c_all               316131 clocks   1.90 ms    5.8% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x   83.7 =    243299  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+      0x0002b800  9 words   824.7 v/fr x   85.9 =     70867  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+      0x0000a000  5 words    44.0 v/fr x   44.7 =      1966  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+  x87_all             300042 clocks   1.81 ms    5.5% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x   83.9 =    243829  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+      0x0002b800  9 words   824.7 v/fr x   65.7 =     54196  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+      0x0000a000  5 words    44.0 v/fr x   45.9 =      2017  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+  packed_as_built     268590 clocks   1.62 ms    4.9% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x   73.4 =    213290  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+      0x0002b800  9 words   824.7 v/fr x   64.7 =     53325  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+      0x0000a000  5 words    44.0 v/fr x   44.9 =      1975  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's]
+  asmu                214905 clocks   1.29 ms    3.9% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x   56.9 =    165537  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's, pass UX]
+      0x0002b800  9 words   824.7 v/fr x   57.4 =     47371  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's, pass UX]
+      0x0000a000  5 words    44.0 v/fr x   45.4 =      1997  [tsc on GenuineIntel family 6 model 198 - NOT A P54C: host clocks, not .243's, pass UX]
+x87 bodies for every unpacked layout would save 0 clocks a frame (0.0% of the reference frame) against as built (the asm takes ? of those vertices)
+decision rule (>= 3% of the reference frame): does not pay
+emit_x87u.S's bodies (pass UX, MGLX_EMIT=asmu) save 85137 clocks a frame against as built (1.5% of the reference frame); both leave out 0x0000b800

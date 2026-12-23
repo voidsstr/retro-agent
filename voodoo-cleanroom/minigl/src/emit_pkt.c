@@ -101,6 +101,10 @@
  * where C, r->src[2], is MGL_PKT_SRC_ARGB (packed, with alpha), MGL_PKT_SRC_PRGB (packed,
  * alpha byte 0) or MGL_PKT_SRC_A (the alpha float). Forms TRIS, STRIP and FAN only, and
  * r->flat is always MGL_PKT_FLAT_NONE: quads and flat batches go to the C body.
+ * emit_x87u.S (plan F7, MGL_EMIT_X87U=1 when built) adds three more under the same contract,
+ * chosen only under MGLX_EMIT=asmu: mgl_pkt_x87_10 (X Y R G B A Z Wb S0 T0, the colour floats
+ * copied as bits; MGL_PKT_ASM_10) and mgl_pkt_x87_a7 / _a9 (the 7- and 9-word layouts when C
+ * is MGL_PKT_SRC_A, without the colour packing emit_x87.S masks away).
  *   int body(MglPktRun *r, FxU32 *dst, int kmax);   cdecl (symbols _mgl_pkt_x87_7, _9)
  * Entry. Called inside mgl_flush: x87 precision PC24, round to nearest, all six exceptions
  * masked (vtx.c: a body may divide by a w the vertex's tests then reject - emit_x87.S does,
@@ -176,6 +180,24 @@ FARPROC GetProcAddress(HMODULE module, const char *name);
 #define MGL_EMIT_X87 0          /* the Makefile sets 1 when src/emit_x87.S is built */
 #endif
 
+/* plan item F7: emit_x87u.S's bodies for the unpacked colour layouts - the 10-word X Y R G B
+ * A Z Wb S0 T0, and the 7- and 9-word ones whose colour word is the alpha float (a7, a9:
+ * emit_x87.S's bodies without the colour packing they mask away). OPT-IN: pk_choose takes
+ * them only under MGLX_EMIT=asmu, which also lets a flat-shaded GL_TRIANGLES batch whose
+ * every triangle has one colour (Quake II's particles) be written as a smooth one - the
+ * same words. The default and MGLX_EMIT=asm are what they were. */
+#ifndef MGL_EMIT_X87U
+#define MGL_EMIT_X87U 0         /* the Makefile sets 1 when src/emit_x87u.S is built */
+#endif
+#if MGL_EMIT_X87U && !MGL_EMIT_X87
+#error "emit_x87u.S reads emit_x87.S's prepared state: build both (MGL_EMIT_X87=1)"
+#endif
+#if MGL_EMIT_X87U
+int mgl_pkt_x87_10(MglPktRun *r, FxU32 *dst, int kmax);    /* X Y R G B A Z Wb S0 T0 */
+int mgl_pkt_x87_a7(MglPktRun *r, FxU32 *dst, int kmax);    /* X Y A Z Wb S0 T0 */
+int mgl_pkt_x87_a9(MglPktRun *r, FxU32 *dst, int kmax);    /* X Y A Z Wb S0 T0 S1 T1 */
+#endif
+
 typedef union PkBits {
     float f;
     FxU32 u;
@@ -196,13 +218,14 @@ typedef struct PkLayout {
     int   words;                /* N */
     FxU8  src[MGL_PKT_MAXW];    /* the words' sources, in packet order */
     FxU32 tmus;                 /* bit t: a word of TMU t's (W0/S0/T0 for 0, W1/S1/T1 for 1) */
-    int   asm_id;               /* MGL_PKT_ASM_7, MGL_PKT_ASM_9 or 0 */
+    int   asm_id;               /* MGL_PKT_ASM_7, _9 or _10 (run under asmu only), or 0 */
     const char *why;            /* !ok: the reason */
 } PkLayout;
 
 #define PK_EMIT_DEFAULT 0
 #define PK_EMIT_C       1
 #define PK_EMIT_ASM     2
+#define PK_EMIT_ASMU    3       /* MGLX_EMIT=asmu: emit_x87u.S's bodies too (F7) */
 
 static PkLayout pk_lay;
 static int      pk_emit;                    /* MGLX_EMIT, read at each attach */
@@ -223,6 +246,9 @@ static struct {
     const MglCtx *c;
     FxU32 serial, words, src0, src1, src8, r8lim, r8tmus;
     FxU32 ts[4], tmu[2];
+#if MGL_EMIT_X87U
+    FxU32 src9;                 /* the 10-word layout's last source */
+#endif
     int   valid;
 } pk_pkey;
 
@@ -338,6 +364,13 @@ static const char *pk_layout(PkLayout *L, FxU32 pm, FxU32 hdr, FxI32 vbytes)
          L->src[2] == MGL_PKT_SRC_A) &&
         (n == 7 || (L->src[7] == MGL_PKT_SRC_SOW1 && L->src[8] == MGL_PKT_SRC_TOW1)))
         L->asm_id = n == 7 ? MGL_PKT_ASM_7 : MGL_PKT_ASM_9;
+#if MGL_EMIT_X87U
+    if (n == 10 && L->src[2] == MGL_PKT_SRC_R && L->src[3] == MGL_PKT_SRC_G &&
+        L->src[4] == MGL_PKT_SRC_B && L->src[5] == MGL_PKT_SRC_A && L->src[6] == MGL_PKT_SRC_OOZ &&
+        L->src[7] == MGL_PKT_SRC_OOW && L->src[8] == MGL_PKT_SRC_SOW0 &&
+        L->src[9] == MGL_PKT_SRC_TOW0)
+        L->asm_id = MGL_PKT_ASM_10;         /* emit_x87u.S, under MGLX_EMIT=asmu only */
+#endif
     L->ok = 1;
     return 0;
 }
@@ -375,6 +408,10 @@ static int pk_read_emit(int *bad)
         return PK_EMIT_C;
     if (!mgl_stricmp(buf, "asm"))
         return PK_EMIT_ASM;
+#if MGL_EMIT_X87U
+    if (!mgl_stricmp(buf, "asmu"))
+        return PK_EMIT_ASMU;
+#endif
     *bad = 1;
     return PK_EMIT_DEFAULT;
 }
@@ -386,6 +423,11 @@ static const char *pk_emitter_name(void)
                                       : "c (emit_x87.S not built)";
     if (pk_emit == PK_EMIT_C)
         return "c (MGLX_EMIT=c)";
+#if MGL_EMIT_X87U
+    if (pk_emit == PK_EMIT_ASMU)
+        return "x87 for the 7-, 9- and 10-word layouts (MGLX_EMIT=asmu: the unpacked bodies, "
+               "flat triangles of one colour each as smooth), c for the rest";
+#endif
     return "x87 for the 7- and 9-word layouts, c for the rest";
 }
 
@@ -405,8 +447,13 @@ void mgl_pkt_attach(MglCtx *c)
     pk_said_cull = pk_said_stale = 0;
     pk_pkey.valid = 0;
     pk_emit = pk_read_emit(&bad);
+#if MGL_EMIT_X87U
+    if (bad)
+        mgl_log("!!! MGLX_EMIT: not \"c\", \"asm\" or \"asmu\" - the default kept");
+#else
     if (bad)
         mgl_log("!!! MGLX_EMIT: not \"c\" or \"asm\" - the default kept");
+#endif
     if (!mgl_sw.transport) {
         mgl_log("pkt: step B - MGLX_TRANSPORT=0");
         return;
@@ -854,6 +901,23 @@ static int pk_same_colour(const MglSlot *s, int n)
     return 1;
 }
 
+#if MGL_EMIT_X87U
+/* every whole triangle's three vertices carry the same colour bits (GL_TRIANGLES: the
+ * vertices past the last whole triangle are never drawn) */
+static int pk_tris_uniform(const MglSlot *s, int n)
+{
+    int i;
+    for (i = 0; i + 2 < n; i += 3) {
+        const PkWord *a = (const PkWord *)&s[i].r, *b = (const PkWord *)&s[i + 1].r,
+                     *c = (const PkWord *)&s[i + 2].r;
+        if (a[0] != b[0] || a[1] != b[1] || a[2] != b[2] || a[3] != b[3] || a[0] != c[0] ||
+            a[1] != c[1] || a[2] != c[2] || a[3] != c[3])
+            return 0;
+    }
+    return 1;
+}
+#endif
+
 /* the most vertices the next packet can hold; 0 = nothing left */
 static int pk_kmax(const MglPktRun *r)
 {
@@ -888,6 +952,18 @@ static int pk_done(const MglPktRun *r)
 
 static MglPktBody pk_choose(const MglPktRun *r)
 {
+#if MGL_EMIT_X87U
+    /* MGLX_EMIT=asmu: the unpacked bodies, under the same conditions as emit_x87.S's */
+    if (pk_emit == PK_EMIT_ASMU && r->flat == MGL_PKT_FLAT_NONE && r->form != MGL_PKT_QUADS) {
+        if (pk_lay.asm_id == MGL_PKT_ASM_10)
+            return mgl_pkt_x87_10;
+        if (pk_lay.asm_id == MGL_PKT_ASM_7)
+            return pk_lay.src[2] == MGL_PKT_SRC_A ? mgl_pkt_x87_a7 : mgl_pkt_x87_7;
+        if (pk_lay.asm_id == MGL_PKT_ASM_9)
+            return pk_lay.src[2] == MGL_PKT_SRC_A ? mgl_pkt_x87_a9 : mgl_pkt_x87_9;
+        return pk_body_c;
+    }
+#endif
 #if MGL_EMIT_X87
     if (pk_emit != PK_EMIT_C && r->flat == MGL_PKT_FLAT_NONE && r->form != MGL_PKT_QUADS) {
         if (pk_lay.asm_id == MGL_PKT_ASM_7)
@@ -923,6 +999,18 @@ static __attribute__((noipa)) int pk_prep_build(MglPktPrep *p, const MglPktRun *
     FxU32 lo, hi, za, flags = 0;
 
     p->words = 0;
+#if MGL_EMIT_X87U
+    if (N == MGL_PKT_ASM_10) {              /* emit_x87u.S's X Y R G B A Z Wb S0 T0 */
+        if (src[0] != MGL_PKT_SRC_X || src[1] != MGL_PKT_SRC_Y || src[2] != MGL_PKT_SRC_R ||
+            src[3] != MGL_PKT_SRC_G || src[4] != MGL_PKT_SRC_B || src[5] != MGL_PKT_SRC_A ||
+            src[6] != MGL_PKT_SRC_OOZ || src[7] != MGL_PKT_SRC_OOW ||
+            src[8] != MGL_PKT_SRC_SOW0 || src[9] != MGL_PKT_SRC_TOW0)
+            return 0;
+        p->amask = 0;                       /* the colour is copied as bits: no packing */
+        p->abits = 0;
+    } else
+#endif
+    {
     if (N != MGL_PKT_ASM_7 && N != MGL_PKT_ASM_9)
         return 0;
     if (src[0] != MGL_PKT_SRC_X || src[1] != MGL_PKT_SRC_Y || src[3] != MGL_PKT_SRC_OOZ ||
@@ -946,6 +1034,7 @@ static __attribute__((noipa)) int pk_prep_build(MglPktPrep *p, const MglPktRun *
     default:
         return 0;
     }
+    }
     /* the TMUs: the unit TMU t draws is unit 0 when tmu[0] == t, else unit 1 when
        tmu[1] == t (xform.c: tmuvtx[tmu[u]], tmu[1] dropped when it equals tmu[0]) */
     u0 = xf->tmu[0] == 0 ? 0 : xf->tmu[1] == 0 ? 1 : -1;
@@ -961,7 +1050,11 @@ static __attribute__((noipa)) int pk_prep_build(MglPktPrep *p, const MglPktRun *
         p->lim1 = r->r8lim;
         if (u1 < 0)
             return 0;                       /* TMU 1 checked and no unit draws it */
+#if MGL_EMIT_X87U
+        if (N == MGL_PKT_ASM_7 || N == MGL_PKT_ASM_10)
+#else
         if (N == MGL_PKT_ASM_7)
+#endif
             flags |= MGL_PREP_FL_HAVE1;
     }
     if (u1 < 0) {
@@ -1046,7 +1139,11 @@ static __attribute__((noipa)) void pk_prep_for(const MglCtx *c, const MglPktRun 
         pk_pkey.src8 == r->src[8] && pk_pkey.r8lim == r->r8lim &&
         pk_pkey.r8tmus == r->r8tmus && pk_pkey.ts[0] == ts[0] && pk_pkey.ts[1] == ts[1] &&
         pk_pkey.ts[2] == ts[2] && pk_pkey.ts[3] == ts[3] && pk_pkey.tmu[0] == tmu[0] &&
-        pk_pkey.tmu[1] == tmu[1]) {
+        pk_pkey.tmu[1] == tmu[1]
+#if MGL_EMIT_X87U
+        && pk_pkey.src9 == r->src[9]
+#endif
+        ) {
         if (mgl_sw.validate) {
             MglPktPrep chk;
             const PkWord *a = (const PkWord *)&chk, *b = (const PkWord *)&mgl_pkt_prep;
@@ -1084,6 +1181,9 @@ static __attribute__((noipa)) void pk_prep_for(const MglCtx *c, const MglPktRun 
     pk_pkey.ts[3] = ts[3];
     pk_pkey.tmu[0] = tmu[0];
     pk_pkey.tmu[1] = tmu[1];
+#if MGL_EMIT_X87U
+    pk_pkey.src9 = r->src[9];
+#endif
     pk_pkey.valid = 1;
 }
 #endif
@@ -1132,6 +1232,14 @@ static int pk_setup(MglCtx *c, MglPktRun *r, int prim, const MglSlot *s, int n)
     if (c->gl.shade_model == GL_FLAT && !pk_same_colour(s, n)) {
         if (prim == GL_TRIANGLES) {
             r->flat = MGL_PKT_FLAT_TRI;
+#if MGL_EMIT_X87U
+            /* MGLX_EMIT=asmu: a triangle whose three vertices have one colour is written the
+               same flat or smooth (pk_put's cs only picks which slot the colour words come
+               from), so a batch of such triangles - Quake II's particles - is a smooth one
+               and can take an asm body */
+            if (pk_emit == PK_EMIT_ASMU && pk_tris_uniform(s, n))
+                r->flat = MGL_PKT_FLAT_NONE;
+#endif
         } else if (prim == GL_QUADS) {
             r->flat = MGL_PKT_FLAT_QUAD;
         } else if (prim == GL_POLYGON) {

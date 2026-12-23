@@ -1,0 +1,6 @@
+# emit_pkt.c compiled with MGL_EMIT_X87=1 -DMGL_EMIT_X87U=0 (this tree), with MGL_EMIT_X87=1 alone (this tree), and HEAD 410d521d's src/ (git archive) with MGL_EMIT_X87=1, 2026-12-23, after the review's changes; i686-w64-mingw32-gcc 13-win32, the Makefile's CFLAGS less -ffile-prefix-map, -DMGLX_VERSION/GIT/DATE fixed, compiled from inside each src/ as emit_pkt.c. md5 of: the object, objdump -d -r (headers cut), objdump -s -j .rdata (headers cut)
+0ee5a8ffc99cbe746b5436da61be973b 260f85f449d17e5c20cf53d3988c0616 54e2e17727cfd90558a92f19bfe84e19 head
+0ee5a8ffc99cbe746b5436da61be973b 260f85f449d17e5c20cf53d3988c0616 54e2e17727cfd90558a92f19bfe84e19 new0
+0ee5a8ffc99cbe746b5436da61be973b 260f85f449d17e5c20cf53d3988c0616 54e2e17727cfd90558a92f19bfe84e19 newnone
+verdict: the three objects are byte-identical
+the same three md5s again from emit_pkt.c 3bcf8f9b8299321f92a32766d148e917 (the review's comment fix at line 221): 0ee5a8ffc99cbe746b5436da61be973b for MGL_EMIT_X87U=0 and for no macro

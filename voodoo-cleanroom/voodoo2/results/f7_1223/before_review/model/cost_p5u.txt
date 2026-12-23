@@ -1,0 +1,24 @@
+emitter clocks a frame on the P54C (trace rates; 166 MHz; reference frame 5496689 clocks = 30.2 fps, MiniGL 1.48 over cff8df2d on .243)
+  as_built           2438913 clocks  14.69 ms   44.4% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x  681.6 =   1981538  [trace]
+      0x0002b800  9 words   824.7 v/fr x  529.7 =    436800  [trace]
+      0x0000a000  5 words    44.0 v/fr x  467.8 =     20575  [trace]
+  c_all              2644754 clocks  15.93 ms   48.1% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x  679.9 =   1976470  [trace]
+      0x0002b800  9 words   824.7 v/fr x  785.8 =    648008  [trace]
+      0x0000a000  5 words    44.0 v/fr x  461.0 =     20276  [trace]
+  x87_all            2027927 clocks  12.22 ms   36.9% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x  540.2 =   1570552  [as built - 141.4: the packed twin's x87 saving (trace), est]
+      0x0002b800  9 words   824.7 v/fr x  529.7 =    436800  [trace]
+      0x0000a000  5 words    44.0 v/fr x  467.8 =     20575  [trace]
+  packed_as_built    2001596 clocks  12.06 ms   36.4% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x  531.5 =   1545218  [trace]
+      0x0002b800  9 words   824.7 v/fr x  528.7 =    435964  [trace]
+      0x0000a000  5 words    44.0 v/fr x  464.1 =     20415  [trace]
+  asmu               1577547 clocks   9.50 ms   28.7% of the reference frame  (no rate for 0x0000b800)
+      0x0000bc00 10 words  2907.1 v/fr x  395.6 =   1150062  [trace, pass UX]
+      0x0002b800  9 words   824.7 v/fr x  493.9 =    407295  [trace, pass UX]
+      0x0000a000  5 words    44.0 v/fr x  459.1 =     20190  [trace, pass UX]
+x87 bodies for every unpacked layout would save 410986 clocks a frame (7.5% of the reference frame) against as built (the asm takes 49.6% of those vertices)
+decision rule (>= 3% of the reference frame): PAYS - write the unpacked x87 body
+emit_x87u.S's bodies (pass UX, MGLX_EMIT=asmu) save 861366 clocks a frame against as built (15.7% of the reference frame); both leave out 0x0000b800

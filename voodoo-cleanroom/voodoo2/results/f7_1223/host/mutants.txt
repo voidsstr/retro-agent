@@ -1,0 +1,11 @@
+# the six mutants of emit_x87u.S (test_mglx_f7_bodies.py MUTANTS and H1_LIM), each built and run like the real body, 2026-12-23, after the review's changes: edge_bad = edge cases whose words, k or cursor differ from the C body's; words_bad = recorded batches (demo1) whose words differ; disp_bad = hand-built dispatch batches whose words differ. The unmutated body: 0 everywhere (harness.txt). last_pair_after_xy and ortho_no_pair0 put back the first build's two drain faults in the drain as it is now (two words at a time); h1_lim0 makes _h1 (the 10- and 7-word bodies' TMU 1 R8 check) use TMU 0's limit.
+MUT a_from_b edge_bad=1140 gbad=0 ASMU:words_bad=0,disp_bad=2 asm:words_bad=0,disp_bad=0 asmu:words_bad=0,disp_bad=2 c:words_bad=0,disp_bad=0 default:words_bad=0,disp_bad=0
+MUT b_from_g edge_bad=1094 gbad=0 ASMU:words_bad=7338,disp_bad=5 asm:words_bad=0,disp_bad=0 asmu:words_bad=7338,disp_bad=5 c:words_bad=0,disp_bad=0 default:words_bad=0,disp_bad=0
+MUT h1_lim0 edge_bad=41 gbad=0 ASMU:words_bad=0,disp_bad=0 asm:words_bad=0,disp_bad=0 asmu:words_bad=0,disp_bad=0 c:words_bad=0,disp_bad=0 default:words_bad=0,disp_bad=0
+MUT last_pair_after_xy edge_bad=219 gbad=0 ASMU:words_bad=0,disp_bad=0 asm:words_bad=0,disp_bad=0 asmu:words_bad=0,disp_bad=0 c:words_bad=0,disp_bad=0 default:words_bad=0,disp_bad=0
+MUT ortho_no_pair0 edge_bad=510 gbad=0 ASMU:words_bad=0,disp_bad=0 asm:words_bad=0,disp_bad=0 asmu:words_bad=0,disp_bad=0 c:words_bad=0,disp_bad=0 default:words_bad=0,disp_bad=0
+MUT t1_by_s1 edge_bad=599 gbad=0 ASMU:words_bad=0,disp_bad=0 asm:words_bad=0,disp_bad=0 asmu:words_bad=0,disp_bad=0 c:words_bad=0,disp_bad=0 default:words_bad=0,disp_bad=0
+# h1_lim0 on the edge cases WITHOUT the 120 TMU 1 cases (the review's finding corr-h1-lim-mutant-survives): it passes them all - only the new cases catch it. Cases count from 0, so the TMU 1 block is cases 3325-3444; the first that fails is case 3326, and 41 fail in all (edge_bad above). The 12 MISMATCH lines the harness prints are all in the 10- or 7-word body: _h1 is the TMU 1 check of a one-TMU layout, and a9 (two TMUs) tests its S1 and T1 against P_LIM1 in its main path instead:
+h1_lim0 without the TMU 1 cases: EDGE cases=3325 bad=0 gbad=0
+# pytest -k 'a_body_that_writes_one_word_wrong or tmu1_against_tmu0s_limit':
+6 passed, 13 deselected in 3.79s

@@ -61,6 +61,21 @@ combiners', x257665 on the final DLL's live run). What is pinned now:
     p2v, color p35, spec zero;
   * the reducer keeps S3's programs line, and refuses an unknown feature name.
 Each test asserts the right value and the old (buggy, or design-literal) one.
+
+Stage 4 (2026-12-23): S4's DLL (md5 2f1a1a9c..., fork 97ad2f9) draws P4 in the flat mode
+with the true lobe (fxnvspec.h): its trace records act p4 in d3 state 10 for spec draws, and
+its totals line names stage S4, followed by the programs line and an "nv10 p4" line. What is
+pinned (the S2 fixture given S4's acts, _s4):
+  * p4 passes only on kind spec, in state 10, and only in the flat mode (the header's); in an
+    S4 run in the flat mode a spec draw the lobe takes (why s2, alpha only) drawn by S1's rule
+    fails, while S3, and S4's other modes, still draw it that way;
+  * the S4 totals line needs both lines after it, the p4 line counts P4's draws like the
+    programs line counts the others' (equal when complete, at most when capped), and adds up
+    with them; p4 under an S3 line, or a p4 line after an S3 line, fails; S5 is unknown;
+  * last_lines finds the p4 line, last_totals is unchanged, and the reducer keeps the p4 line;
+  * S4's DLL's live run (DOOM 3 demo1 under Wine, logs/d3/ of perf_1223/icdnv10s4), cut to
+    tools/fixtures/nv10_live_demo1_s4.trace: every spec draw p4, every check passes, and the
+    whole run's lines add up (nothing drawn with source alpha 0, the p4 line = spec).
 """
 
 import csv
@@ -77,6 +92,7 @@ REPO = os.path.normpath(os.path.join(HERE, '..', '..'))
 TOOLS = os.path.join(REPO, 'voodoo-cleanroom', 'tools')
 TRACE = os.path.join(TOOLS, 'fixtures', 'nv10_live_demo1.trace')
 TRACE_S3 = os.path.join(TOOLS, 'fixtures', 'nv10_live_demo1_s3.trace')    # integration
+TRACE_S4 = os.path.join(TOOLS, 'fixtures', 'nv10_live_demo1_s4.trace')    # S4 (2026-12-23)
 
 
 def _load(name, fn):
@@ -234,7 +250,7 @@ def test_fixture_passes_every_check(base):
     assert 'capped trace' in r['totals_note']
 
 
-@pytest.mark.parametrize('path', [TRACE, TRACE_S3], ids=['s2', 's3'])
+@pytest.mark.parametrize('path', [TRACE, TRACE_S3, TRACE_S4], ids=['s2', 's3', 's4'])
 def test_fixture_holds_no_game_data(path):
     lines = _lines(path)
     tags = set()
@@ -1106,8 +1122,10 @@ def test_totals_programs_capped_below_complete_equal(tmp_path):
 
 
 @pytest.mark.parametrize('stage,text', [
-    ('(S4: P4 drawn too)', 'the totals line names stage S4: this checker knows the acts of S2, '
-                           'S3 only'),
+    # S4 is known since the S4 stage (2026-12-23): S3's checker said "S2, S3 only" of it, and
+    # S4's says this of the next stage
+    ('(S5: the ratio lobe too)', 'the totals line names stage S5: this checker knows the acts '
+                                 'of S2, S3, S4 only'),
     ('(classified)', 'the totals line names stage none'),
 ])
 def test_totals_unknown_stage_fails(tmp_path, stage, text):
@@ -1610,3 +1628,280 @@ def test_s0e_evidence_folder_holds_what_its_md5sums_say():
                 assert hashlib.md5(g.read()).hexdigest() == md5, name
     assert len(names) == len(set(names)) and 'README.md' in names and 'mutation.log' in names
     assert sorted(names) == sorted(set(os.listdir(S0E)) - {'MD5SUMS'})
+
+
+# ---- S4 (2026-12-23): P4 with the flat mode's lobe -----------------------------------------
+#
+# S4's DLL (md5 2f1a1a9c..., fork 97ad2f9) draws P4 in the flat mode with a program of its own
+# (fxnvspec.h): a spec draw's act is p4 in d3 state 10 (FXD3S_NV_SPEC), its totals line names
+# stage S4 and is followed by the programs line and an "nv10 p4" line. _s4 is the S2 fixture as
+# that DLL records it (S3's acts, and p4 for every spec draw).
+
+S4_TOTALS = ("(S4: P1, P2, A, P3/P5 and, in the flat mode, P4 drawn by programs of their own - "
+             "the next two lines; unknown programs, and P4 in the other modes, by S1's rule)")
+SPEC_N = 800017            # the S2 fixture's run: 4332147 draws - the programs line's 3532130
+SPEC_SEQ = 14238370        # a spec draw of the S2 fixture (window 4)
+
+
+def _p4_line(p4=SPEC_N, tag='# run p4'):
+    return ("%s: nv10 p4: drawn %d (the flat mode's true lobe); texture setups %d; lobe tables "
+            "made 1; lobe downloads into TMU0 1 (the first, and each after an eviction); setups "
+            "that left it outside TMU0 0 (must be 0); render starts %d, of those at the table's "
+            "zero corner (source alpha 0): unit 1 not the normalisation cube 0, fewer than 3 "
+            "coordinates 0, no table 0; render starts with no TMU0 scale 0 (synthetic)"
+            % (tag, p4, p4, p4))
+
+
+def _s4(lines, p4line=True, programs=True, stage=S4_TOTALS, mode='flat', spec=('p4', 10)):
+    """S3's records (_s3) with every spec draw P4's lobe (act p4, d3 10), the totals line S4's
+    (nothing drawn with source alpha 0 any more), the programs line and the p4 line after it;
+    mode replaces the flat mode in the header and the totals line"""
+    out = []
+    for x in _s3(lines, programs=programs, stage=stage):
+        if x.startswith('D ') and ' nv=1 ' in x and ' kind=spec ' in x:
+            assert ' act=zero ' in x and ' d3=5 ' in x
+            x = x.replace(' act=zero ', ' act=%s ' % spec[0]).replace(' d3=5 ', ' d3=%d ' % spec[1])
+        elif x.startswith('# run totals'):
+            assert x.count('alpha 0 800017, dropped 0,') == 1
+            if spec[0] == 'p4':
+                x = x.replace('alpha 0 800017, dropped 0,', 'alpha 0 0, dropped 0,')
+            x = x.replace('RETROGL_NV10=flat ', 'RETROGL_NV10=%s ' % mode)
+        elif x.startswith('# retrogl nv10 trace v1'):
+            x = x.replace(', RETROGL_NV10=flat,', ', RETROGL_NV10=%s,' % mode)
+        out.append(x)
+        if x.startswith('# run programs') and p4line:
+            out.append(_p4_line(SPEC_N if spec[0] == 'p4' else 0))
+    if p4line and not programs:
+        i = [n for n, x in enumerate(out) if x.startswith('# run totals')][0]
+        out.insert(i + 1, _p4_line(SPEC_N if spec[0] == 'p4' else 0))
+    return out
+
+
+def test_s4_p4_passes_on_spec_in_the_flat_mode(tmp_path):
+    r = _check(tmp_path, _s4(_lines()))
+    assert r['pass'], (r['failed'], [r['checks'][c]['examples'] for c in r['failed']])
+    # the new value: P4 by its lobe, every other kind by S3's program
+    assert r['act'] == {'p1': 17, 'p2': 16, 'p2v': 1, 'p35': 31, 'p4': 17}
+    assert r['act_by_kind'] == {'bump_l p2': 16, 'bump_l p2v': 1, 'color p35': 31,
+                                'falloff p1': 17, 'spec p4': 17}
+    assert r['stage'] == 'S4' and r['p4_line'] == SPEC_N
+    assert r['totals']['act_zero'] == 0 and r['totals']['spec'] == SPEC_N
+    # the old value: S3's DLL drew the same draws by S1's zero, and its line has no p4 line
+    s3 = _check(tmp_path, _s3(_lines()))
+    assert s3['pass'] and s3['act_by_kind']['spec zero'] == 17 and s3['p4_line'] is None
+    assert s3['stage'] == 'S3' and s3['totals']['act_zero'] == SPEC_N
+    for k in ('kinds', 'why', 'programs_drawn', 'state_checked', 'lists'):
+        assert r[k] == s3[k], k
+    # the tables S4 added
+    assert C.PROGRAM_ACTS['p4'] == 'spec' and C.D3_OF_ACT['p4'] == 10 and C.P4_MODE == 'flat'
+    assert C.STAGE_ACTS['S4'] == C.STAGE_ACTS['S3'] + ('p4',) and 'p4' not in C.STAGE_ACTS['S3']
+
+
+@pytest.mark.parametrize('old,new,text', [
+    (' kind=spec ', ' kind=falloff ', 'act=p4 (the spec program) for kind falloff'),
+    (' d3=10 ', ' d3=5 ', 'act=p4 with d3=5, not 10'),
+])
+def test_s4_kinds_p4_only_on_spec_in_its_state(tmp_path, old, new, text):
+    lines = _s4(_lines())
+    r = _check(tmp_path, _sub(lines, SPEC_SEQ, old, new), totals=False)
+    assert text in ' '.join(r['checks']['kinds']['examples']), r['checks']['kinds']
+    # the old value: the same draw as S4 records it passes
+    assert _check(tmp_path, lines, totals=False)['pass']
+
+
+def test_s4_p4_only_in_the_flat_mode(tmp_path):
+    # ratio, fold and nospec keep S1's rule for P4 in S4 (fxnvdraw.c fxnvHwState): a p4 act
+    # there is a DLL that drew the lobe in the wrong mode
+    r = _check(tmp_path, _s4(_lines(), mode='ratio'), totals=False)
+    _only(r, 'kinds', 'act=p4 in the ratio mode: S4 draws P4 with its lobe in the flat mode '
+                      'only', n=17)
+    # the old value: the flat mode's p4
+    assert _check(tmp_path, _s4(_lines()), totals=False)['pass']
+    # and in ratio, P4 by S1's zero passes under an S4 line
+    r = _check(tmp_path, _s4(_lines(), mode='ratio', spec=('zero', 5)))
+    assert r['pass'] and r['act_by_kind']['spec zero'] == 17 and r['stage'] == 'S4'
+
+
+def test_s4_flat_spec_by_s1s_rule_fails(tmp_path):
+    # S4's flat mode draws every spec draw the lobe takes (why s2, alpha only) with it: one
+    # left to S1's zero is a draw the lobe never reached
+    lines = _s4(_lines())
+    one = _sub(_sub(lines, SPEC_SEQ, ' act=p4 ', ' act=zero '), SPEC_SEQ, ' d3=10 ', ' d3=5 ')
+    p4 = [n for n, x in enumerate(one) if x.startswith('# run p4')][0]
+    one[p4] = _p4_line(SPEC_N - 1)
+    one = [x.replace('alpha 0 0, dropped 0,', 'alpha 0 1, dropped 0,')
+           if x.startswith('# run totals') else x for x in one]
+    r = _check(tmp_path, one)
+    _only(r, 'kinds', "a spec draw (why s2, alpha only) drawn by S1's rule under an S4 totals "
+                      "line in the flat mode: S4 draws it with the lobe (p4)")
+    assert r['checks']['totals']['failures'] == 0
+    # the old value: under S3's line every spec draw is S1's zero, and passes
+    assert _check(tmp_path, _s3(_lines()))['pass']
+    # a spec draw that writes colour is S1's drop in every stage, and state fails its mask,
+    # not this rule
+    assert C.check(TRACE, totals=None)['act_by_kind']['spec zero'] == 17
+
+
+def test_totals_s4_line_needs_its_p4_line(tmp_path):
+    r = _check(tmp_path, _s4(_lines(), p4line=False))
+    _fails(r, 'totals', 'an S4 totals line with no "nv10 p4" line after it')
+    _fails(r, 'totals', "the totals line: S1's acts 0 + unclassified 0 + programs 3532130, not "
+                        "its 4332147 draws")
+    assert r['checks']['totals']['failures'] == 2 and r['p4_line'] is None
+    # and its programs line
+    r = _check(tmp_path, _s4(_lines(), programs=False))
+    _fails(r, 'totals', 'an S4 totals line with no "nv10 programs" line after it')
+    # a p4 line BEFORE the last totals line is an earlier destroy's
+    lines = _s4(_lines())
+    i = [n for n, x in enumerate(lines) if x.startswith('# run totals')][0]
+    assert lines[i + 2].startswith('# run p4')
+    moved = lines[:i] + [lines[i + 2]] + lines[i:i + 2] + lines[i + 3:]
+    r = _check(tmp_path, moved)
+    _fails(r, 'totals', 'an S4 totals line with no "nv10 p4" line after it')
+    # one that does not parse
+    r = _check(tmp_path, lines[:i + 2] + ['# run p4: nv10 p4: drawn x'] + lines[i + 3:])
+    _fails(r, 'totals', 'the "nv10 p4" line does not parse')
+    # the old value: S3's line has no p4 line, and one after it is a log from two DLLs
+    assert _check(tmp_path, _s3(_lines()))['pass']
+    s3 = _s3(_lines())
+    j = [n for n, x in enumerate(s3) if x.startswith('# run programs')][0]
+    r = _check(tmp_path, s3[:j + 1] + [_p4_line(0)] + s3[j + 1:])
+    _only(r, 'totals', 'an "nv10 p4" line after an S3 totals line')
+    # p4 in the trace under S3's line: S3 draws no lobe
+    r = _check(tmp_path, _s4(_lines(), stage=S3_TOTALS, p4line=False))
+    _fails(r, 'totals', "act=p4 in 17 draw(s) of the trace, and the totals line is S3's, which "
+                        "draws no program of that kind")
+
+
+def test_totals_p4_capped_below_complete_equal(tmp_path):
+    lines = _s4(_lines())
+    i = [n for n, x in enumerate(lines) if x.startswith('# run p4')][0]
+    # capped: the trace's 17 P4 draws may not exceed the line
+    low = list(lines)
+    low[i] = _p4_line(10)
+    low = [x.replace('alpha 0 0, dropped 0,', 'alpha 0 %d, dropped 0,' % (SPEC_N - 10))
+           if x.startswith('# run totals') else x for x in low]
+    r = _check(tmp_path, low)
+    _only(r, 'totals', 'drawn p4: the trace 17, above the p4 line 10')
+    # complete: equal
+    done = [x for x in lines[:-1] if not x.startswith('# run')] + [
+        'X 16831572 destroy context 0']
+    tot = _totals_line(_check(tmp_path, _s4(_lines()), totals=False), stage='S4', zero=0,
+                       drop=0)
+    prog = _programs_line(17, 0, 0, 31, 16, 1)
+    r = _check(tmp_path, done + [tot, prog, _p4_line(17)])
+    assert r['pass'] and r['tail'] == 'complete' and r['p4_line'] == 17
+    r = _check(tmp_path, done + [tot, prog, _p4_line(16)])
+    _fails(r, 'totals', 'drawn p4: the trace 17, the p4 line 16')
+    _fails(r, 'totals', "the totals line: S1's acts 0 + unclassified 0 + programs 81, not its 82 "
+                        "draws")
+    assert r['checks']['totals']['failures'] == 2
+    # the old value (S3's line over the same trace): its p4 acts are a stage that draws no lobe
+    r = _check(tmp_path, done + [tot.replace('(S4: ', '(S3: '), prog])
+    _fails(r, 'totals', "act=p4 in 17 draw(s) of the trace, and the totals line is S3's")
+
+
+def test_last_lines_takes_the_p4_line_after_the_last_totals_line(tmp_path):
+    p = tmp_path / 'retrogl.log'
+    p.write_text('nv10 p4: early\nnv10 totals: one\nnv10 programs: one\nnv10 p4: one\n'
+                 'nv10 p4: later\n')
+    assert C.last_lines(str(p)) == ('nv10 totals: one', 'nv10 programs: one', 'nv10 p4: one')
+    # last_totals, the old two lines, unchanged
+    assert C.last_totals(str(p)) == ('nv10 totals: one', 'nv10 programs: one')
+    p.write_text('nv10 totals: one\nnv10 programs: one\nnv10 p4: one\nnv10 totals: two\n')
+    assert C.last_lines(str(p)) == ('nv10 totals: two', None, None)
+
+
+def test_report_names_the_p4_line(tmp_path, capsys):
+    p = tmp_path / 's4.trace'
+    p.write_text('\n'.join(_s4(_lines())) + '\n')
+    assert C.main([str(p), '--totals', str(p)]) == 0
+    out = capsys.readouterr().out
+    assert 'acts by kind: bump_l p2 x16, bump_l p2v x1, color p35 x31, falloff p1 x17, spec ' \
+           'p4 x17\n' in out
+    assert 'totals line stage: S4; programs line: drawn p1 912669, a 0, av 0, p35 1706792, ' \
+           'p2 912668, p2v 1; p4 line: drawn %d\n' % SPEC_N in out
+    # the old report (S3): no p4 line
+    p.write_text('\n'.join(_s3(_lines())) + '\n')
+    assert C.main([str(p), '--totals', str(p)]) == 0
+    assert 'p2 912668, p2v 1\n' in capsys.readouterr().out
+
+
+def test_reducer_writes_s4s_p4_line(tmp_path):
+    # S4: the checker needs the p4 line beside an S4 totals line, so the reducer copies it
+    # after the programs line; the old reducer dropped it, and its fixture failed
+    tot = _totals_line({'draws_nv1': 0, 'kinds': {}, 'color_variants': {}, 'why': {}, 'act': {},
+                        'unclassified': 0, 'soft': 0}, stage='S4')
+    tot = tot.replace('# run totals: ', 'rgl: ')
+    prog = _programs_line(0, 0, 0, 0, 0, 0, tag='rgl')
+    p4 = _p4_line(0, tag='rgl')
+    log = tmp_path / 'retrogl.log'
+    log.write_text('%s\n%s\n%s\n' % (tot, prog, p4))
+    out = tmp_path / 'out.trace'
+    every = ','.join(R.FEATURES)
+    assert R.main([_mini_trace(tmp_path, False), '--totals', str(log), '--out', str(out),
+                   '--allow-missing', every]) == 0
+    lines = out.read_text().split('\n')
+    i = [n for n, x in enumerate(lines) if x.startswith('# run totals')]
+    assert len(i) == 1 and lines[i[0] + 2] == (
+        "# run p4 (the line after the programs line in the run's retrogl.log): " + p4)
+    r = C.check(str(out), totals=str(out))
+    assert r['pass'] and r['stage'] == 'S4' and r['p4_line'] == 0
+    # without it: rejected, nothing written
+    log.write_text('%s\n%s\n' % (tot, prog))
+    out.unlink()
+    assert R.main([_mini_trace(tmp_path, False), '--totals', str(log), '--out', str(out),
+                   '--allow-missing', every]) == 1
+    assert not out.exists() and not os.path.exists(str(out) + '.tmp')
+
+
+def test_s4_live_fixture_passes_every_check():
+    # S4's DLL (2f1a1a9c, fork 97ad2f9) under DOOM 3's demo1, cut by the reducer from its 1000 MB
+    # trace (perf_1223/icdnv10s4/logs/d3/): every spec draw P4's lobe, every check passes
+    r = C.check(TRACE_S4, totals=TRACE_S4)
+    assert r['pass'], (r['failed'], [r['checks'][c]['examples'] for c in r['failed']])
+    assert r['reduced'] and r['windows'] == 6 and r['tail'] == 'capped'
+    assert r['header'] == {'exe': 'DOOM3.exe', 'mode': 'flat', 'cap_mb': 1000}
+    assert r['records'] == {'X': 15, 'C': 808, 'S': 173, 'N': 87, 'K': 5, 'D': 278, 'T': 1}
+    assert r['programs_drawn'] == {'P1 -': 19, 'P2 -': 19, 'P3/P5 ignore': 31, 'P4 -': 13}
+    assert r['kinds'] == {'falloff': 19, 'bump_l': 19, 'color': 31, 'spec': 13}
+    assert r['why'] == {'s2': 82} and r['soft'] == 0 and r['unclassified'] == 0
+    # the new value: P4 by the lobe; the old (S3's DLL, the S3 fixture): P4 by S1's zero
+    assert r['act'] == {'p1': 19, 'p2': 13, 'p2v': 6, 'p35': 31, 'p4': 13}
+    assert r['act_by_kind'] == {'bump_l p2': 13, 'bump_l p2v': 6, 'color p35': 31,
+                                'falloff p1': 19, 'spec p4': 13}
+    s3 = C.check(TRACE_S3, totals=TRACE_S3)
+    assert s3['act_by_kind']['spec zero'] == 13 and 'spec p4' not in s3['act_by_kind']
+    assert s3['stage'] == 'S3' and s3['p4_line'] is None
+    # the whole run's lines: S4's, its programs line and its p4 line after it
+    assert r['stage'] == 'S4' and r['p4_line'] == 799808
+    assert r['programs_line'] == {'p1': 912459, 'a': 0, 'av': 0, 'p35': 1706371, 'p2': 805055,
+                                  'p2v': 107404}
+    t = r['totals']
+    assert t['draws'] == 4331097 and t['falloff'] == t['bump_l'] == 912459
+    assert t['spec'] == r['p4_line'] == 799808 and t['act_zero'] == t['act_drop'] == 0
+    assert t['color'] == t['ignore'] == 1706371 and t['amb'] == 0 and t['unknown'] == 0
+    assert t['act_zero'] + sum(r['programs_line'].values()) + r['p4_line'] == t['draws']
+    # S3's run: every spec draw drawn with source alpha 0
+    assert s3['totals']['act_zero'] == s3['totals']['spec'] == 799739
+    assert r['never_seen'] == ['A', 'P3/P5 modulate', 'P3/P5 inverse']
+    assert r['p2_primary_colour'] == {'0,0,0,1': 19}
+    assert r['state_checked'] == {'falloff': 19, 'bump_l': 19, 'color': 31, 'spec': 13}
+
+
+def test_s4_fixture_keeps_the_p4_line():
+    lines = _lines(TRACE_S4)
+    i = [n for n, x in enumerate(lines) if x.startswith('# run totals')]
+    assert len(i) == 1 and lines[i[0] + 1].startswith('# run programs (the line after it')
+    assert lines[i[0] + 2].startswith("# run p4 (the line after the programs line in the run's "
+                                      "retrogl.log): nv10 p4: drawn 799808 (the flat mode's "
+                                      "true lobe); ")
+    assert ' S4: ' not in lines[i[0]] and '(S4: P1, P2, A, P3/P5 and, in the flat mode, P4 ' \
+        'drawn by programs of their own' in lines[i[0]]
+    # the old fixture (S3's) has none
+    assert not any(x.startswith('# run p4') for x in _lines(TRACE_S3))
+    gone = ('shadow_between', 'split')
+    assert [x for x in lines if x.startswith('# features')] == [
+        '# features: ' + ', '.join(f for f in R.FEATURES if f not in gone),
+        '# features not covered (the trace ends before them; --allow-missing): '
+        'shadow_between, split']

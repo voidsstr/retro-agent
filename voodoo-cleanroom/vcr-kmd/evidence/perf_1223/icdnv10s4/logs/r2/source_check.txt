@@ -1,0 +1,8 @@
+# the instrumented DLL 1a7874278b12305b8c86663f8eb06d46 (runs 41 and 42) is 6406e7a plus logs/r2/instrument.py - checked 2026-12-23
+# The DLL was built at 10:53, before 6406e7a was committed (11:35:41), from the fork's working tree in a scratch candidate
+# tree of its own (<scratch>/r2/build), with instrument.py applied; that tree is still in scratch. The check rebuilds its
+# sources from the commit and compares them, every file but build products:
+$ git -C <fork> archive 6406e7a | tar -x -C <tmp>/retro3dfx-gl
+$ python3 logs/r2/instrument.py <tmp>/retro3dfx-gl
+$ diff -r -q -x '*.o' -x '*.a' -x '*.dll' -x '*.exe' -x '*.def' -x '*.map' -x '*.lib' -x '*.d' <tmp>/retro3dfx-gl <scratch>/r2/build/build/retro3dfx-gl
+(no output) exit 0: every source file of the instrumented build equals 6406e7a's with instrument.py's substitutions, nothing else

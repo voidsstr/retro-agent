@@ -1,0 +1,180 @@
+{
+ "assumptions": {
+  "as_built": {
+   "clocks_per_frame": 2438913.2271143855,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 14.692248356110756,
+   "rows": [
+    {
+     "clocks_per_frame": 1981537.939233364,
+     "clocks_per_vertex": 681.6136071887034,
+     "how": "trace",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 436800.247183347,
+     "clocks_per_vertex": 529.6741428571427,
+     "how": "trace",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 20575.040697674416,
+     "clocks_per_vertex": 467.8,
+     "how": "trace",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.4437059003545448
+  },
+  "asmu": {
+   "clocks_per_frame": 1577547.0805202364,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 9.503295665784556,
+   "rows": [
+    {
+     "clocks_per_frame": 1150061.740573185,
+     "clocks_per_vertex": 395.6006675224645,
+     "how": "trace, pass UX",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 407295.14663309784,
+     "clocks_per_vertex": 493.89557142857126,
+     "how": "trace, pass UX",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 20190.19331395349,
+     "clocks_per_vertex": 459.05,
+     "how": "trace, pass UX",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.2869995291066936
+  },
+  "c_all": {
+   "clocks_per_frame": 2644753.7758746184,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 15.932251661895291,
+   "rows": [
+    {
+     "clocks_per_frame": 1976470.057721587,
+     "clocks_per_vertex": 679.8703465982028,
+     "how": "trace",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 648007.7588507059,
+     "clocks_per_vertex": 785.7892857142857,
+     "how": "trace",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 20275.95930232558,
+     "clocks_per_vertex": 461.0,
+     "how": "trace",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.4811540001892378
+  },
+  "packed_as_built": {
+   "clocks_per_frame": 2001596.2837001826,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 12.057808937952908,
+   "rows": [
+    {
+     "clocks_per_frame": 1545217.9714213207,
+     "clocks_per_vertex": 531.5273427471114,
+     "how": "trace",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 435963.80791839684,
+     "clocks_per_vertex": 528.6598571428569,
+     "how": "trace",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 20414.504360465115,
+     "clocks_per_vertex": 464.15,
+     "how": "trace",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.3641458299261778
+  },
+  "x87_all": {
+   "clocks_per_frame": 2027927.2126759228,
+   "missing": [
+    "0x0000b800"
+   ],
+   "ms_per_frame": 12.216428992023632,
+   "rows": [
+    {
+     "clocks_per_frame": 1570551.9247949014,
+     "clocks_per_vertex": 540.241769557429,
+     "how": "as built - 141.4: the packed twin's x87 saving (trace), est",
+     "pmask": "0x0000bc00",
+     "vertices_per_frame": 2907.1279069767443,
+     "words": 10
+    },
+    {
+     "clocks_per_frame": 436800.247183347,
+     "clocks_per_vertex": 529.6741428571427,
+     "how": "trace",
+     "pmask": "0x0002b800",
+     "vertices_per_frame": 824.6584302325581,
+     "words": 9
+    },
+    {
+     "clocks_per_frame": 20575.040697674416,
+     "clocks_per_vertex": 467.8,
+     "how": "trace",
+     "pmask": "0x0000a000",
+     "vertices_per_frame": 43.98255813953488,
+     "words": 5
+    }
+   ],
+   "share_of_ref_frame": 0.36893615555911363
+  }
+ },
+ "eligible_share": 0.49550706033376124,
+ "gain_share_of_ref_frame": 0.07476974479543116,
+ "gain_x87_over_as_built": 410986.0144384627,
+ "label": "trace",
+ "pays": true,
+ "ref_frame_clocks": 5496688.741721855
+}

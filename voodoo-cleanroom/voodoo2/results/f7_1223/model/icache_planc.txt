@@ -1,0 +1,26 @@
+# tools/icache.py on plan c's build, the one .243 timed (minigl/out/pkttime3: pkttime.exe 08d9bc25b3a1356d5a4858858dd77df0, pkttime.full.exe 6678331aaa617700b8b8282bfa034cc1, mglx/mglx.dll.full 5317167dc858b180166ede80e4aa2c3a; its trace demo1.trace 98a521163bca7dd6d846285533082af4 + .idx e7ef8dc7258b2ee058d7c0f55b0fa988), 2026-12-23, after the review - for section 4 of WHY.md: the code cache in the exe whose rates the factors come from. No pass UX (that build has no emit_x87u.S)
+warm-repeat code-cache misses (2-way LRU, 128 sets of 32-byte lines), per traced call and per vertex written
+PA 0x0000a000 pkttime.exe lines a call 118.0  misses   3.0 a call   0.75 a vertex written  by function: mgl_emit_pkt 1.0, mgl_xform 1.0, pk_vok 1.0
+PA 0x0000a000 mglx.dll    lines a call 118.0  misses   9.0 a call   2.25 a vertex written  by function: mgl_emit_pkt 3.0, mgl_xform 3.0, pk_vok 3.0
+PA 0x0002b800 pkttime.exe lines a call 119.8  misses   5.0 a call   1.89 a vertex written  by function: pk_prep_for 2.0, mgl_pkt_x87_9 2.0, mgl_emit_pkt 1.0
+PA 0x0002b800 mglx.dll    lines a call 119.8  misses   5.9 a call   2.27 a vertex written  by function: mgl_emit_pkt 2.0, pk_prep_for 2.0, mgl_pkt_x87_9 2.0
+PA 0x1000bc00 pkttime.exe lines a call 117.0  misses   0.2 a call   0.03 a vertex written  by function: mgl_emit_pkt 0.1, mgl_xform 0.0, pk_vok 0.0, pk_prep_build 0.0
+PA 0x1000bc00 mglx.dll    lines a call 117.0  misses   0.3 a call   0.06 a vertex written  by function: mgl_emit_pkt 0.1, mgl_xform 0.1, pk_vok 0.1, pk_prep_build 0.0
+PC 0x0000a000 pkttime.exe lines a call 118.0  misses   3.0 a call   0.75 a vertex written  by function: mgl_emit_pkt 1.0, mgl_xform 1.0, pk_vok 1.0
+PC 0x0000a000 mglx.dll    lines a call 118.0  misses   9.0 a call   2.25 a vertex written  by function: mgl_emit_pkt 3.0, mgl_xform 3.0, pk_vok 3.0
+PC 0x0002b800 pkttime.exe lines a call 111.7  misses   3.0 a call   1.15 a vertex written  by function: mgl_emit_pkt 1.0, mgl_xform 1.0, pk_vok 1.0
+PC 0x0002b800 mglx.dll    lines a call 111.7  misses   6.5 a call   2.50 a vertex written  by function: mgl_emit_pkt 2.2, mgl_xform 2.2, pk_vok 2.2
+PC 0x1000bc00 pkttime.exe lines a call 118.8  misses   0.2 a call   0.03 a vertex written  by function: mgl_emit_pkt 0.1, mgl_xform 0.1, pk_vok 0.1
+PC 0x1000bc00 mglx.dll    lines a call 118.8  misses   2.0 a call   0.34 a vertex written  by function: mgl_xform 0.7, mgl_emit_pkt 0.7, pk_vok 0.6
+UA 0x0000a000 pkttime.exe lines a call 118.0  misses   3.0 a call   0.75 a vertex written  by function: mgl_emit_pkt 1.0, mgl_xform 1.0, pk_vok 1.0
+UA 0x0000a000 mglx.dll    lines a call 118.0  misses   9.0 a call   2.25 a vertex written  by function: mgl_emit_pkt 3.0, mgl_xform 3.0, pk_vok 3.0
+UA 0x0000bc00 pkttime.exe lines a call 114.4  misses   0.2 a call   0.03 a vertex written  by function: mgl_emit_pkt 0.1, mgl_xform 0.1, pk_vok 0.1
+UA 0x0000bc00 mglx.dll    lines a call 114.4  misses   2.0 a call   0.34 a vertex written  by function: mgl_xform 0.7, mgl_emit_pkt 0.7, pk_vok 0.6
+UA 0x0002b800 pkttime.exe lines a call 119.8  misses   5.0 a call   1.89 a vertex written  by function: pk_prep_for 2.0, mgl_pkt_x87_9 2.0, mgl_emit_pkt 1.0
+UA 0x0002b800 mglx.dll    lines a call 119.8  misses   5.9 a call   2.27 a vertex written  by function: mgl_emit_pkt 2.0, pk_prep_for 2.0, mgl_pkt_x87_9 2.0
+UC 0x0000a000 pkttime.exe lines a call 118.0  misses   3.0 a call   0.75 a vertex written  by function: mgl_emit_pkt 1.0, mgl_xform 1.0, pk_vok 1.0
+UC 0x0000a000 mglx.dll    lines a call 118.0  misses   9.0 a call   2.25 a vertex written  by function: mgl_emit_pkt 3.0, mgl_xform 3.0, pk_vok 3.0
+UC 0x0000bc00 pkttime.exe lines a call 114.4  misses   0.2 a call   0.03 a vertex written  by function: mgl_emit_pkt 0.1, mgl_xform 0.1, pk_vok 0.1
+UC 0x0000bc00 mglx.dll    lines a call 114.4  misses   2.0 a call   0.34 a vertex written  by function: mgl_xform 0.7, mgl_emit_pkt 0.7, pk_vok 0.6
+UC 0x0002b800 pkttime.exe lines a call 111.7  misses   3.0 a call   1.15 a vertex written  by function: mgl_emit_pkt 1.0, mgl_xform 1.0, pk_vok 1.0
+UC 0x0002b800 mglx.dll    lines a call 111.7  misses   6.5 a call   2.50 a vertex written  by function: mgl_emit_pkt 2.2, mgl_xform 2.2, pk_vok 2.2

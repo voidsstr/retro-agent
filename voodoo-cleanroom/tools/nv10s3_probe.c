@@ -865,6 +865,11 @@ int main(int argc, char **argv)
    case_end("shared_palette", 0);
 
    arb_cases();
+#ifdef NV10S3_ARB
+   /* [S4] tools/nv10s4_probe.c includes this file and draws its ARB cases here,
+    * after S3's and before any combiner call; nv10s3_probe.exe does not define it */
+   NV10S3_ARB();
+#endif
    if (nvarg && nvext && nproc == 13) {
       nv_cases();
       owner_cases();
@@ -875,6 +880,11 @@ int main(int argc, char **argv)
    }
    else if (nvarg)
       printf("NVSKIP the extension is not advertised (NVEXT %d, PROCS %d/13)\n", nvext, nproc);
+#ifdef NV10S3_THEN
+   /* [S4] tools/nv10s4_probe.c: its cases under combiners, after every case
+    * above (nv10s3_probe.exe does not define it) */
+   NV10S3_THEN(nvarg && nvext && nproc == 13);
+#endif
    printf("ERR end %x\n", p_glGetError());
    printf("DONE\n");
    fflush(stdout);

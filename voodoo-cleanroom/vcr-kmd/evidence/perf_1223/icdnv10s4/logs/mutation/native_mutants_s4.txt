@@ -1,0 +1,40 @@
+# cd <worktree> && python3 logs/mutation/native_mutants_s4.py <scratch>   (2026-12-23, 0m12.199s, exit 0)
+# each mutant: tests/native/fxnvspec_pin.h with ONE change, compiled with tests/native/test_icd_nv10_spec.c as run_all.sh compiles a
+# native test (gcc -std=c11 -O0 -g -Wall -I tests/native -I tests/native/stubs ... -lm) in a directory of its own
+N0 control: the pin unmutated: rc 0; 8/8 tests passed; header pinned copy: tests/native/fxnvspec_pin.h (== the fork's S4 fxnvspec.h); warnings 0
+N1 R_c = tan(c), not tan(min(c + 3, 80)) (the table's half-width 3 degrees short): KILLED (rc 1; the_lobes_and_their_sizes, the_tables, t_bilinear_error; first: [FAIL] the_lobes_and_their_sizes)
+N2 the outer ring not zeroed: SURVIVED
+N3 texel centres at i 2R/n - R (no half texel) in u: KILLED (rc 1; the_tables, t_bilinear_error, t_coordinates, t_end_to_end_against_nvref; first: [FAIL] the_tables)
+N4 the table truncated, not rounded: KILLED (rc 1; the_tables, t_bilinear_error; first: [FAIL] the_tables)
+N5 every lobe 64 x 64 (60 and 75 need 128): KILLED (rc 1; the_lobes_and_their_sizes, the_tables, t_bilinear_error; first: [FAIL] the_lobes_and_their_sizes)
+N6 f_c not stretched to its cut-off (every lobe the 31.4-degree curve): KILLED (rc 1; the_tables, t_bilinear_error; first: [FAIL] the_tables)
+N7 f: p, not p's positive part squared: KILLED (rc 1; the_tables, t_bilinear_error, t_coordinates, t_end_to_end_against_nvref; first: [FAIL] the_tables)
+N8 s = Hx k + Hz (not Hz / 2): KILLED (rc 1; t_coordinates, t_end_to_end_against_nvref, t_perspective_interpolation; first: [FAIL] t_coordinates)
+N9 q = 1 (not projective): KILLED (rc 1; t_coordinates, t_end_to_end_against_nvref, t_perspective_interpolation; first: [FAIL] t_coordinates)
+N10 the zero corner with q = 0: KILLED (rc 1; t_coordinates; first: [FAIL] t_coordinates)
+N11 k = 1 / R (not 1 / (2R)): KILLED (rc 1; the_lobes_and_their_sizes, t_coordinates, t_end_to_end_against_nvref; first: [FAIL] the_lobes_and_their_sizes)
+N12 a P4 that writes R, G or B drawn with the lobe (no !rgb): KILLED (rc 1; t_state_units_program; first: [FAIL] t_state_units_program)
+N13 P4 drawn with the lobe whatever its units (no FXNVM_WHY_S2): KILLED (rc 1; t_state_units_program; first: [FAIL] t_state_units_program)
+N14 P4 drawn with the lobe with no combine extension: KILLED (rc 1; t_state_units_program; first: [FAIL] t_state_units_program)
+N15 P4's vertices carry both units: KILLED (rc 1; t_state_units_program; first: [FAIL] t_state_units_program)
+N16 P4's program P3/P5's (modulate) - not P1's with the lobe: KILLED (rc 1; t_state_units_program, t_end_to_end_against_nvref; first: [FAIL] t_state_units_program)
+N17 P4's state not an NV state: KILLED (rc 1; t_state_units_program; first: [FAIL] t_state_units_program)
+N18 P4's state named spec: KILLED (rc 1; t_state_units_program; first: [FAIL] t_state_units_program)
+N19 the 75-degree lobe at 70: KILLED (rc 1; the_lobes_and_their_sizes, the_tables; first: [FAIL] the_lobes_and_their_sizes)
+N20 a fallback reason unnamed: KILLED (rc 1; t_state_units_program; first: [FAIL] t_state_units_program)
+N21 P4 drawn with the lobe in every mode (no p4 == FLAT): KILLED (rc 1; t_state_units_program; first: [FAIL] t_state_units_program)
+N22 the state number 10 moved to 11: KILLED (rc 1; header_under_test; first: [FAIL] header_under_test)
+N23 the outer ring 255, not 0: KILLED (rc 1; the_tables, t_bilinear_error, t_coordinates, t_end_to_end_against_nvref; first: [FAIL] the_tables)
+TOTAL 23 mutants: 22 killed, 1 survived
+  header_under_test: killed by N22
+  the_lobes_and_their_sizes: killed by N1, N5, N11, N19
+  the_tables: killed by N1, N3, N4, N5, N6, N7, N19, N23
+  t_bilinear_error: killed by N1, N3, N4, N5, N6, N7, N23
+  t_coordinates: killed by N3, N7, N8, N9, N10, N11, N23
+  t_state_units_program: killed by N12, N13, N14, N15, N16, N17, N18, N20, N21
+  t_end_to_end_against_nvref: killed by N3, N7, N8, N9, N11, N16, N23
+  t_perspective_interpolation: killed by N8, N9
+every TEST killed by at least one mutant
+# N2 survives because it is EQUIVALENT: the formula gives 0 on every lobe's outer ring already (the ring's nearest
+# texel centre lies beyond the cut-off - 33.98 > 31.4, 47.55 > 45, 62.82 > 60, 77.91 > 75 degrees), so dropping the
+# explicit zero changes no byte of any table; N23 (the ring written 255) shows the tests read the ring.

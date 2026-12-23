@@ -1,0 +1,26 @@
+_mgl_pkt_x87_10, pass UX emitting calls (1558 vertices written): 195.9 instructions a vertex written on the fast path (173 instructions long), 61.7 off it
+   +0x0640..+0x065f  4.77 a vertex: mov    ecx,DWORD PTR [esi+0x1c] | mov    DWORD PTR [edi+0x18],eax | mov    DWORD PTR [edi+0x1c],ecx
+   +0x0620..+0x063f  4.61 a vertex: mov    DWORD PTR [edi],eax | mov    DWORD PTR [edi+0x4],ecx | mov    eax,DWORD PTR [esi+0x8]
+   +0x0180..+0x019f  2.52 a vertex: add    ebp,0x28 | cmp    ebp,DWORD PTR [esp+0x90] | je     408063 <_mgl_pkt_x87_10+0x193>
+   +0x02a0..+0x02bf  2.39 a vertex: neg    eax | and    eax,0x28 | add    esi,eax
+   +0x0540..+0x055f  2.13 a vertex: fmulp  st(1),st | fld    DWORD PTR [edi] | fsub   DWORD PTR [ebp+0x0]
+   +0x01c0..+0x01df  2.02 a vertex: fld    DWORD PTR [edi] | fsub   DWORD PTR [edx] | fld    DWORD PTR [esi+0x4]
+   +0x02c0..+0x02df  1.99 a vertex: fsub   DWORD PTR [edi+0x4] | fmulp  st(1),st | fsubr  st,st(1)
+   +0x0520..+0x053f  1.93 a vertex: and    eax,DWORD PTR [esp+0x84] | neg    eax | and    eax,0x8
+   +0x04e0..+0x04ff  1.79 a vertex: mov    ecx,DWORD PTR [esp+0x44] | cmp    eax,DWORD PTR [esp+0x5c] | jge    408483 <_mgl_pkt_x87_10+0x5b3>
+   +0x0600..+0x061f  1.78 a vertex: mov    DWORD PTR [ebp+0x48],ecx | mov    DWORD PTR [ebp+0x4c],edx | mov    DWORD PTR [ebp+0x38],eax
+   +0x08e0..+0x08ff  1.69 a vertex: mov    eax,DWORD PTR [esp+0x38] | test   eax,eax | js     408491 <_mgl_pkt_x87_10+0x5c1>
+   +0x01a0..+0x01bf  1.68 a vertex: add    DWORD PTR [esp+0x4c],0x78 | jmp    40800f <_mgl_pkt_x87_10+0x13f> | mov    esi,DWORD PTR [esp+0x4c]
+_mgl_pkt_x87_a9, pass UX emitting calls (280 vertices written): 185.2 instructions a vertex written on the fast path (182 instructions long), 73.0 off it
+   +0x0620..+0x063f  6.95 a vertex: mov    ecx,DWORD PTR [esi+0x14] | mov    DWORD PTR [edi+0x10],eax | mov    DWORD PTR [edi+0x14],ecx
+   +0x0600..+0x061f  6.34 a vertex: mov    edx,DWORD PTR [esp+0x4c] | cmp    esi,edx | jae    409506 <_mgl_pkt_x87_a9+0x646>
+   +0x0520..+0x053f  4.64 a vertex: sub    edi,eax | fld    DWORD PTR [esi] | fsub   DWORD PTR [edi]
+   +0x04c0..+0x04df  2.99 a vertex: mov    eax,DWORD PTR [esp+0x58] | mov    ecx,DWORD PTR [esp+0x44] | cmp    eax,DWORD PTR [esp+0x5c]
+   +0x0500..+0x051f  2.86 a vertex: je     40941f <_mgl_pkt_x87_a9+0x55f> | mov    eax,DWORD PTR [esp+0x58] | xor    eax,DWORD PTR [esp+0x80]
+   +0x0640..+0x065f  2.79 a vertex: cmp    esi,edx | jb     4094c8 <_mgl_pkt_x87_a9+0x608> | mov    eax,DWORD PTR [esp+0x44]
+   +0x02c0..+0x02df  2.74 a vertex: fld    DWORD PTR [edi+0x4] | fsub   DWORD PTR [edx+0x4] | fmulp  st(1),st
+   +0x0540..+0x055f  2.52 a vertex: fstp   st(0) | mov    eax,DWORD PTR [esp+0x30] | test   eax,0x7fffffff
+   +0x04e0..+0x04ff  2.20 a vertex: lea    ebx,[eax+eax*2+0x6] | shl    ebx,0x4 | mov    ebp,DWORD PTR [esp+0x4c]
+   +0x0000..+0x001f  2.18 a vertex: push   ebp | push   ebx | push   esi
+   +0x0900..+0x091f  1.99 a vertex: jmp    DWORD PTR [esp+0x88] | lea    esi,[esp+0x94] | mov    edi,esi
+   +0x0060..+0x007f  1.96 a vertex: xor    ecx,ecx | cmp    eax,0x1 | jne    408f2a <_mgl_pkt_x87_a9+0x6a>

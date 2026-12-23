@@ -1,0 +1,6 @@
+$ python3 -I voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/s0e/keyscan_s0e.py --key /mnt/retro-share/Files/Games-Library/Doom3/base/doomkey voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s4 tests/native/fxnvspec_pin.h tests/native/test_icd_nv10_spec.c tests/python/test_nv10_trace.py tests/python/test_icd_nv10_source.py voodoo-cleanroom/tools/nv10s4_probe.c voodoo-cleanroom/tools/nv10s4_eval.c voodoo-cleanroom/tools/nv10s4_check.py voodoo-cleanroom/tools/nv10s4_wine.sh voodoo-cleanroom/tools/nv10s3_probe.c voodoo-cleanroom/tools/nv10_trace_check.py voodoo-cleanroom/tools/nv10_trace_reduce.py voodoo-cleanroom/tools/fixtures/nv10_live_demo1_s4.trace
+# 2026-12-23, exit 0. The key is read in place from the staged tree (/mnt/retro-share, a read-only mount): nothing is copied, only counts are printed.
+runs used 2 of 4 (English words skipped), windows 14
+files 44, with a hit 0
+# 32 of the 44 files are this folder's: all of it but this file, MD5SUMS and logs/tests/python.txt, which are written after
+# the scan (its output, md5sum's and a pytest run's).
