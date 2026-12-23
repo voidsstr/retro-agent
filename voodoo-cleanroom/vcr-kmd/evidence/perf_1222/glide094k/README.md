@@ -36,7 +36,7 @@ Glide** (TSE's `+ours` lane by the bench's staged-file record, as designed).
 | | |
 |---|---|
 | base | **094i**: fork `voidsstr/retro3dfx-glide` branch `retro3dfx-094i` `2b5366c`. Its DLLs are C `877684c2` and asm `12dc3edb`, and deploy0104 is about to adopt it. `.124`'s system32 still holds 094g `d2c099dc` |
-| change | **one commit**, `83a06f2`, on local branch **`retro3dfx-094k-h9`** (not pushed): `gtexdl.c` +4 lines, `h5partialrow.h` +38 lines. 094j (COPYPLAN, not adopted) is **not** in it |
+| change | **one commit**, `83a06f2`, on branch **`retro3dfx-094k-h9`** (on `origin`): `gtexdl.c` +4 lines, `h5partialrow.h` +38 lines. 094j (COPYPLAN, not adopted) is **not** in it |
 | build | `build-stack.sh --h5-only` from `voodoo-cleanroom/build/cand-h9/`, mingw gcc-13, the same flags as 094i. Warnings: 48 C + 47 asm = 95, the same count as 094i's build. Nothing tracked was dirtied apart from the binary `glide.res`, which was put back. No build-tag commit was needed: 094i's branch has none either |
 
 | DLL (this folder) | md5 | bytes | what |
