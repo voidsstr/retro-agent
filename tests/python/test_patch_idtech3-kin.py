@@ -630,7 +630,7 @@ def test_a_deployed_exe_rebuilds_from_its_verified_backup(fake_share, monkeypatc
     assert A.backup_rel_of(A.SOF2MP) in state
 
 
-@pytest.mark.parametrize("backup", [None, lambda o: o[:-1], lambda o: b"x" + o[1:],
+@pytest.mark.parametrize("backup", [None, lambda o: o[:-1], lambda o: bytes([o[0] ^ 0xFF]) + o[1:],
                                     A.patch_exe_bytes], ids=["missing", "truncated",
                                                              "changed", "patched"])
 def test_a_deployed_exe_without_a_verified_backup_is_refused(fake_share, monkeypatch, backup):
