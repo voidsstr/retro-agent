@@ -1,0 +1,44 @@
+shotmatch window q2fixed_fA (640x480)
+  R1 results/iter1222/raw/q2fixed/20261222-214946_i22f3dfx1
+  R2 results/iter1222/raw/q2fixed/20261222-215459_i22f3dfx2
+  M1 results/iter1222/raw/q2fixed/20261222-215123_i22fA
+  M2 results/iter1222/raw/q2fixed/20261222-215123_i22fA
+  offsets against R1: R2 +0, M1 -1, M2 -1
+    267 edge           R2=267 0px | M1=268 303085px d231 1box EDGE | M2=268 303085px d231 1box EDGE  (M1 and M2 has no counterpart in its captured frames)
+    268 clean     FAIL R2=268 0px | M1=267 2098px d9 6box | M2=267 2098px d9 6box
+    269 clean     FAIL R2=269 0px | M1=268 2951px d9 8box | M2=268 2951px d9 8box
+    270 clean     FAIL R2=270 0px | M1=269 2105px d9 8box | M2=269 2105px d9 8box
+    271 clean     FAIL R2=271 0px | M1=270 2518px d9 8box | M2=270 2518px d9 8box
+    272 clean     FAIL R2=272 0px | M1=271 2872px d9 8box | M2=271 2872px d9 8box
+    273 clean     FAIL R2=273 0px | M1=272 1713px d9 6box | M2=272 1713px d9 6box
+    274 clean     FAIL R2=274 0px | M1=273 1354px d17 8box | M2=273 1354px d17 8box
+    330 edge           R2=330 0px | M1=330 287899px d223 1box EDGE | M2=330 287899px d223 1box EDGE  (M1 and M2 has no counterpart in its captured frames)
+    331 clean     FAIL R2=331 0px | M1=330 951px d9 8box | M2=330 951px d9 8box
+    332 clean     FAIL R2=332 0px | M1=331 1323px d9 8box | M2=331 1323px d9 8box
+    333 clean     FAIL R2=333 0px | M1=332 2050px d9 7box | M2=332 2050px d9 7box
+    334 clean     FAIL R2=334 0px | M1=333 2933px d9 7box | M2=333 2933px d9 7box
+    335 clean     FAIL R2=335 0px | M1=334 2229px d9 5box | M2=334 2229px d9 5box
+    336 clean     FAIL R2=336 0px | M1=335 1256px d9 8box | M2=335 1256px d9 8box
+    337 clean     FAIL R2=337 0px | M1=336 978px d9 8box | M2=336 978px d9 8box
+    519 edge           R2=519 0px | M1=519 301394px d148 1box EDGE | M2=519 301394px d148 1box EDGE  (M1 and M2 has no counterpart in its captured frames)
+    520 clean     FAIL R2=520 0px | M1=519 634px d17 3box | M2=519 634px d17 3box
+    521 clean     FAIL R2=521 0px | M1=520 914px d9 5box | M2=520 914px d9 5box
+    522 clean     FAIL R2=522 0px | M1=521 2180px d9 8box | M2=521 2180px d9 8box
+    523 clean     FAIL R2=523 0px | M1=522 2097px d9 6box | M2=522 2097px d9 6box
+    524 clean     FAIL R2=524 0px | M1=523 1358px d9 7box | M2=523 1358px d9 7box
+    525 clean     FAIL R2=525 0px | M1=524 1755px d9 5box | M2=524 1755px d9 5box
+    526 clean     FAIL R2=526 0px | M1=525 1788px d9 4box | M2=525 1788px d9 4box
+    593 edge           R2=593 0px | M1=593 265711px d255 1box EDGE | M2=593 265711px d255 1box EDGE  (M1 and M2 has no counterpart in its captured frames)
+    594 clean     FAIL R2=594 0px | M1=593 1067px d9 7box | M2=593 1067px d9 7box
+    595 clean     FAIL R2=595 0px | M1=594 381px d9 8box | M2=594 381px d9 8box
+    596 clean     FAIL R2=596 0px | M1=595 272px d9 8box | M2=595 272px d9 8box
+    597 clean     FAIL R2=597 0px | M1=596 177px d9 8box | M2=596 177px d9 8box
+    598 clean     FAIL R2=598 0px | M1=597 270px d17 8box | M2=597 270px d17 8box
+    599 clean     FAIL R2=599 0px | M1=598 878px d9 8box | M2=598 878px d9 8box
+    600 clean     FAIL R2=600 0px | M1=599 1191px d16 6box | M2=599 1191px d16 6box
+  note: no mglspy log of this window: coverage unknown (--spy)
+  covers: nothing known (no mglspy log)
+VERDICT q2fixed_fA: FAIL - 28 clean, 0 noisy, 0 ambiguous, 4 edge frame(s), 84586 differing pixel(s)
+!!! q2fixed_fA: 84586 differing pixel(s) in 28 clean frame(s): 268, 269, 270, 271, 272, 273, 274, 331, 332, 333, 334, 335 ...
+!!! coverage missing across these windows: world, alias_model, weapon, hud, pic_2d, polyblend, warp, alpha_surface, sky, sprite_or_beam, dynamic_light, console_text
+SHOTMATCH: FAIL

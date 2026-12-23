@@ -3,6 +3,11 @@
 Voodoo 2 lane of the clean-room stack, on `.243` (P54C 166, Windows 98 SE, Voodoo 2 12 MB).
 Build stage of the iteration that followed the dither fix (`../dither1222/`).
 
+**Measured in games afterwards: [`MEASURE.md`](MEASURE.md)** (21:19-22:07). The candidate draws Quake II's
+fixed-clock frames equal to 3dfx's in every pixel and removes the three Half-Life lights, but it is 3.3 %
+slower in Quake II with sound and 4.7 % renderer only (every run of the deployed build beat every run of the
+candidate), and it doubles the one Half-Life departure left, at the right edge of frames 419-421.
+
 ## The question
 
 After the dither fix (fork `eb967c4`, glide2x `f469ceea`, deployed beside Quake II on

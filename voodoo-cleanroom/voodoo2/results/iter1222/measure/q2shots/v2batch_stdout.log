@@ -1,0 +1,12 @@
+Tue Dec 22 09:49:45 PM EST 2026
+[21:49:46] batch iter1222q2fixed on 192.168.1.243:9898 - 4 cell(s)
+[21:49:46] GAMESYNC done (titles 179/227, failed_files 0)
+[21:49:46] config.cfg before the first cell: 3351 bytes, gl_driver 3dfxgl
+[21:51:23] [1/4] i22f3dfx1  fps 19.8   glide2x.dll=d79d30c0, G2STOCK.DLL=33688d39
+[21:53:11] [2/4] i22fA      fps 20.4   glide2x.dll=f469ceea
+[21:54:59] [3/4] i22fB      fps 20.1   glide2x.dll=593e9493
+[21:56:45] [4/4] i22f3dfx2  fps 19.8   glide2x.dll=d79d30c0, G2STOCK.DLL=33688d39
+[21:56:45] config.cfg after the last cell: 3351 bytes, gl_driver 3dfxgl
+[21:56:45] summary: voodoo-cleanroom/voodoo2/results/batch_20261222-214946_iter1222q2fixed/summary.md
+rc 0
+Tue Dec 22 09:56:45 PM EST 2026

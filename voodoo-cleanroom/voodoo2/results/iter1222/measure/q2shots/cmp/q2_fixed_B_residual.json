@@ -1,0 +1,443 @@
+{
+ "frames": 28,
+ "pixels_differing_565": 0,
+ "per_channel_step_histogram_over_differing_pixels": {
+  "R": {
+   "<=-2": 0,
+   "-1": 0,
+   "0": 0,
+   "+1": 0,
+   ">=+2": 0
+  },
+  "G": {
+   "<=-2": 0,
+   "-1": 0,
+   "0": 0,
+   "+1": 0,
+   ">=+2": 0
+  },
+  "B": {
+   "<=-2": 0,
+   "-1": 0,
+   "0": 0,
+   "+1": 0,
+   ">=+2": 0
+  }
+ },
+ "mean_565_step_vs_3dfx_near_residual_candidate": [
+  NaN,
+  NaN,
+  NaN
+ ],
+ "mean_565_step_vs_3dfx_near_residual_old_default": [
+  NaN,
+  NaN,
+  NaN
+ ],
+ "mean_565_step_vs_3dfx_elsewhere_candidate": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "mean_565_step_vs_3dfx_elsewhere_old_default": [
+  -0.001601,
+  -0.002877,
+  7.5e-05
+ ],
+ "near_residual_px": 0,
+ "elsewhere_px": 8601600,
+ "per_frame": [
+  {
+   "frame": 267,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 268,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 269,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 270,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 271,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 272,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 273,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 330,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 331,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 332,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 333,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 334,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 335,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 336,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 519,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 520,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 521,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 522,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 523,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 524,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 525,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 593,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 594,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 595,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 596,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 597,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 598,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 599,
+   "px": 0,
+   "lower_RGB": [
+    0,
+    0,
+    0
+   ],
+   "higher_RGB": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

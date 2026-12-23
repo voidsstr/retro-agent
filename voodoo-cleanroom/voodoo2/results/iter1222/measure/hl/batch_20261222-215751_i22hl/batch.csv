@@ -1,0 +1,3 @@
+n,cell,timed,tainted,fps,frames,seconds,gl_renderer,minigl_md5,engine_dll,quiet_for,seen_s,polls_during_demo,quit,dir
+1,Sa,False,False,17.812,1102,61.87,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,0.0,85.5,1,console quit,batch_20261222-215751_i22hl/20261222-215751_Sa
+2,Sc,False,False,17.975,1102,61.307,3Dfx Interactive Voodoo^2(tm),d3d7c67f2004431488d03b801804c601,hw.dll,0.0,100.1,2,console quit,batch_20261222-215751_i22hl/20261222-220026_Sc

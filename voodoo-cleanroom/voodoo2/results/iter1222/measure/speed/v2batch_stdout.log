@@ -1,0 +1,22 @@
+Tue Dec 22 09:24:37 PM EST 2026
+[21:24:37] batch iter1222speed on 192.168.1.243:9898 - 14 cell(s)
+[21:24:37] GAMESYNC done (titles 179/227, failed_files 0)
+[21:24:37] config.cfg before the first cell: 3450 bytes, gl_driver 3dfxgl
+[21:25:44] [1/14] i22wA      fps 25.7   glide2x.dll=f469ceea
+[21:26:52] [2/14] i22wB      fps 24.5   glide2x.dll=593e9493
+[21:28:29] [3/14] i22A1      fps 25.5   glide2x.dll=f469ceea
+[21:30:07] [4/14] i22B1      fps 24.8   glide2x.dll=593e9493
+[21:31:44] [5/14] i22B2      fps 24.9   glide2x.dll=593e9493
+[21:33:22] [6/14] i22A2      fps 25.8   glide2x.dll=f469ceea
+[21:35:00] [7/14] i22B3      fps 24.8   glide2x.dll=593e9493
+[21:36:37] [8/14] i22A3      fps 25.7   glide2x.dll=f469ceea
+[21:38:15] [9/14] i22A4      fps 25.8   glide2x.dll=f469ceea
+[21:39:52] [10/14] i22B4      fps 24.9   glide2x.dll=593e9493
+[21:41:30] [11/14] i22rA1     fps 30.2   glide2x.dll=f469ceea
+[21:43:07] [12/14] i22rB1     fps 28.5   glide2x.dll=593e9493
+[21:44:45] [13/14] i22rB2     fps 28.9   glide2x.dll=593e9493
+[21:46:22] [14/14] i22rA2     fps 30.0   glide2x.dll=f469ceea
+[21:46:22] config.cfg after the last cell: 3351 bytes, gl_driver 3dfxgl
+[21:46:22] summary: voodoo-cleanroom/voodoo2/results/batch_20261222-212437_iter1222speed/summary.md
+rc 0
+Tue Dec 22 09:46:22 PM EST 2026

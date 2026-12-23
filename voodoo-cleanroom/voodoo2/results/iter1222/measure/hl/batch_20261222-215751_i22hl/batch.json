@@ -1,0 +1,64 @@
+{
+  "tag": "i22hl",
+  "when": "20261222-215751",
+  "host": "192.168.1.243",
+  "cells": "Sa Sc",
+  "mstar": "a",
+  "winner": "b",
+  "demo_md5": "70d6dba4cc23b838dd9a6311016fb45e",
+  "rows": [
+    {
+      "n": 1,
+      "cell": "Sa",
+      "timed": false,
+      "dir": "batch_20261222-215751_i22hl/20261222-215751_Sa",
+      "tainted": false,
+      "fps": 17.812,
+      "frames": 1102,
+      "seconds": 61.87,
+      "renderer": "gl",
+      "gl_renderer": "3Dfx Interactive Voodoo^2(tm)",
+      "minigl_md5": "d3d7c67f2004431488d03b801804c601",
+      "engine_dll": "hw.dll",
+      "quiet_for": 0.0,
+      "seen_s": 85.5,
+      "polls_during_demo": 1,
+      "quit": "console quit",
+      "wall_s": 145,
+      "unverified": [
+        "!!! 1 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)",
+        "!!! a shot run (snapshots and a fixed host_framerate) - not a timing"
+      ],
+      "fault": null,
+      "glreset": null
+    },
+    {
+      "n": 2,
+      "cell": "Sc",
+      "timed": false,
+      "dir": "batch_20261222-215751_i22hl/20261222-220026_Sc",
+      "tainted": false,
+      "fps": 17.975,
+      "frames": 1102,
+      "seconds": 61.307,
+      "renderer": "gl",
+      "gl_renderer": "3Dfx Interactive Voodoo^2(tm)",
+      "minigl_md5": "d3d7c67f2004431488d03b801804c601",
+      "engine_dll": "hw.dll",
+      "quiet_for": 0.0,
+      "seen_s": 100.1,
+      "polls_during_demo": 2,
+      "quit": "console quit",
+      "wall_s": 163,
+      "unverified": [
+        "!!! 2 poll(s) of the box may have landed inside the timed demo (--quiet-for too short)",
+        "!!! a shot run (snapshots and a fixed host_framerate) - not a timing"
+      ],
+      "fault": null,
+      "glreset": null
+    }
+  ],
+  "retro_chat_stopped": false,
+  "stopped": null,
+  "quiet": {}
+}
