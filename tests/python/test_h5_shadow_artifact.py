@@ -275,6 +275,8 @@ def test_offdiff_catches_a_moved_number_that_is_no_line_shift(off_build, tmp_pat
 
 def test_offdiff_refuses_two_image_bases(off_build, tmp_path):
     """fndiff reads a number inside the image as an address, so two bases could hide or invent a difference"""
+    if not REF["c"].exists():
+        pytest.skip("no 094k C DLL - offdiff's image-base refusal was NOT checked")
     clone, out = off_build("c")
     data = bytearray(out.read_bytes())
     pe = int.from_bytes(data[0x3c:0x40], "little")
