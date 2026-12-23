@@ -1,0 +1,23 @@
+[02:09:45] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 9 timed cell(s), shots none
+[02:09:45]   the box is already held by icd0105_rtcs/run_gate.sh pid 3215579 until 2026-12-23 06:09:42 (not this round's hold)
+[02:09:45]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[02:10:26]   [1/9] cs_warm        cs16:allours    1024x768x32  108.1 fps
+[02:11:07]   [2/9] cs_warm2       cs16:allours    1024x768x32  127.7 fps
+[02:11:49]   [3/9] cs_warm3       cs16:allours    1024x768x32  122.8 fps
+[02:12:31]   [4/9] cs_warm4       cs16:allours    1024x768x32  118.3 fps
+[02:13:12]   [5/9] cs_warm5       cs16:allours    1024x768x32  128.3 fps
+[02:13:53]   [6/9] cs_o1          cs16:allours    1024x768x32  127.4 fps
+[02:14:35]   [7/9] cs_o2          cs16:allours    1024x768x32  131.5 fps
+[02:15:16]   [8/9] cs_o3          cs16:allours    1024x768x32  130.6 fps
+[02:15:57]   [9/9] cs_o4          cs16:allours    1024x768x32  129.3 fps
+[02:15:58]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 378728 bytes
+[02:15:58] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0105_rtcs/round_sys_104/round.json
+[02:15:58]   cs_warm        1024x768x32  108.092
+[02:15:58]   cs_warm2       1024x768x32  127.704
+[02:15:58]   cs_warm3       1024x768x32  122.793
+[02:15:58]   cs_warm4       1024x768x32  118.285
+[02:15:58]   cs_warm5       1024x768x32  128.301
+[02:15:58]   cs_o1          1024x768x32  127.406
+[02:15:58]   cs_o2          1024x768x32  131.456
+[02:15:58]   cs_o3          1024x768x32  130.633
+[02:15:58]   cs_o4          1024x768x32  129.271

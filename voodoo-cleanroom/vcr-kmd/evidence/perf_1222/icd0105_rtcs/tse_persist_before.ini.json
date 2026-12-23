@@ -1,0 +1,21 @@
+{
+ "title": "serioussam2:opengl-speed+ours",
+ "host": "192.168.1.124",
+ "saved": "2026-12-23T01:58:57",
+ "persist": {
+  "path": "C:\\Games\\SeriousSamSecondEncounter\\Scripts\\PersistentSymbols.ini",
+  "state": "present",
+  "md5": "30d2a41bc2e57013d9de274cd5ffa2ea",
+  "bytes": 21539
+ },
+ "bench_files": {
+  "cfg": {
+   "path": "C:\\Games\\SeriousSamSecondEncounter\\Scripts\\v56kbench.ini",
+   "state": "absent"
+  },
+  "bat": {
+   "path": "C:\\Games\\SeriousSamSecondEncounter\\V56KBENCH.BAT",
+   "state": "absent"
+  }
+ }
+}

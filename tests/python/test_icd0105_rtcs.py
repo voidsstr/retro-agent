@@ -882,13 +882,17 @@ def test_sum_a_round_still_warming_up_is_no_verdict(tmp_path, mk, netguard):
                      text)
 
 
-def test_sum_a_stalled_rtcw_demo_body_is_no_verdict(tmp_path, mk, netguard):
+def test_sum_the_gates_misread_rtcw_record_is_re_aligned_not_a_stall(tmp_path, mk, netguard):
+    """0.1.104's rt16_o4 in the release gate read 45.97 fps and was called a stall: its window held the
+    map load, because the frame after the load was not under 1 ms (gatesum.py RT_ALIGN_MAX,
+    2026-12-23). Re-aligned to the game's own clock it reads 106.00, and RtCW gets its verdict"""
     root = _syn(tmp_path, mk, rt_stall=True)
     rc, text = _sum(netguard, root)
-    assert rc == 1
     row = _crit(text, "speed rt16")
-    assert row.startswith("NO VERDICT") and "spread beyond this title's 2 % ceiling" in row
-    assert "FULL VERDICT: NOT PASSED" in text and "speed rt16" in text.splitlines()[-1]
+    assert row.startswith("PASS") and "re-aligned to the game's clock: rt16_o4" in row, row
+    assert re.search(r"^rt16_o4 +game +[\d.]+ +body +106\.00  \(re-aligned to the game's clock: load frame 76, "
+                     r"not the finder's 12", text, re.M), text
+    assert not re.search(r"speed rt16[^;]* here: NO VERDICT", text.splitlines()[-1]), text.splitlines()[-1]
 
 
 TWEAK = r'''

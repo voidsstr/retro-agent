@@ -624,3 +624,135 @@ def test_gate_the_reviewed_gate_never_asked_the_board_went_on_after_a_failed_sho
     b.mkdir()
     rc, out, calls, _ = _run_gate(b, text=text, base="B")
     assert rc == 1 and "not as the gate expects - not run" in out
+
+
+# =================================================================== gatesum.py's RtCW frame window
+# 2026-12-23. The demo body is read from the frame records after the map load, which the rtmodes
+# finder takes to be the last frame before 300 over 250 ms that is FOLLOWED BY ONE UNDER 1 ms. Some
+# runs have no such follow-up; the finder then returns an earlier long frame, and the window holds the
+# load: 0.1.104's rt16_o4 here read 45.97 fps for a 106.0 fps demo body and was called a stall, which
+# took the gate's RtCW verdict (and two more runs did the same in ../../perf_1222/icd0105_rtcs).
+# rt_body now checks the window against the game's own clock (RT_ALIGN_MAX) and re-aligns it.
+import lzma  # noqa: E402
+import struct  # noqa: E402
+
+
+def _no_bytecode(load):
+    """load a module without leaving a __pycache__ in an evidence folder"""
+    was = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        return load()
+    finally:
+        sys.dont_write_bytecode = was
+
+
+@pytest.fixture(scope="module")
+def gsm(gatesum):
+    def load():
+        spec = importlib.util.spec_from_file_location("icd0105_gatesum_rt", gatesum)
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+    return _no_bytecode(load)
+
+
+@pytest.fixture(scope="module")
+def rtm(gsm):
+    return _no_bytecode(lambda: gsm.load_module("icd0105_rtmodes_t",
+                                                gsm.EVID / "perf_1221" / "rtmodes" / "analyse_rtmodes.py"))
+
+
+def _stk(root, name, durs_ms):
+    """an RGLSTK1 file with these frame durations and no stack records: the 40-byte header (magic,
+    record words, records, frames, chain, raw, dropped, 8 bytes more), then the frames in us"""
+    (root / "prof").mkdir(exist_ok=True)
+    data = (b"RGLSTK1\0" + struct.pack("<8I", 4, 0, len(durs_ms), 0, 0, 0, 0, 0)
+            + struct.pack(f"<{len(durs_ms)}I", *[round(x * 1000) for x in durs_ms]))
+    (root / "prof" / f"{name}.txt.stk.xz").write_bytes(lzma.compress(data))
+
+
+def _rt(after_load, first=150.0, frame=9.5, stall=None):
+    """a run shaped like the real ones: frame 0 the 4.5 s start, frame 12 a 2.2 s load with a sub-ms
+    frame after it, the map load at 76, then `after_load` ms (0.2 in most runs, 86 and 40 in the two
+    the finder misread), the slow first demo frame at 78, 420 demo frames, and 300 menu frames"""
+    d = [4500.0] + [16.0] * 11 + [2200.0, 0.2] + [16.0] * 62 + [600.0, after_load, first] + [frame] * 420
+    d += [16.0] * 300
+    if stall:
+        d[79 + 200] = stall
+    return d
+
+
+def _game(secs):
+    return f"421 frames, {secs:.1f} seconds: {421 / secs:.1f} fps\n"
+
+
+def test_rt_window_a_run_with_the_sub_ms_frame_keeps_the_finders_window(tmp_path, gsm, rtm):
+    d = _rt(0.2)
+    _stk(tmp_path, "r", d)
+    assert rtm.load_frame(d) == 76
+    body, how = gsm.rt_body(tmp_path, "r", _game(4.0), rtm)
+    assert how == "" and body == pytest.approx(1000 / 9.5, abs=0.01)
+
+
+def test_rt_window_without_it_the_finders_window_holds_the_load_and_is_re_aligned(tmp_path, gsm, rtm):
+    d = _rt(80.0)
+    _stk(tmp_path, "r", d)
+    x = rtm.load_frame(d)
+    assert x == 12                                     # the finder's own answer: the earlier load
+    old = 1000.0 * 419 / sum(d[x + 3:x + 422])         # what the gate read: the load in the body
+    assert old < 0.8 * 1000 / 9.5
+    body, how = gsm.rt_body(tmp_path, "r", _game(4.0), rtm)
+    assert body == pytest.approx(1000 / 9.5, abs=0.01)
+    assert "re-aligned to the game's clock: load frame 76, not the finder's 12" in how
+
+
+def test_rt_window_the_load_wins_over_a_slow_first_demo_frame_that_also_lines_up(tmp_path, gsm, rtm):
+    """frame 78 (280 ms) is over 250 ms and its window lines up with the game's clock too; the load
+    (600 ms) is the longer - taking the LAST such frame would have shifted the body by two frames"""
+    d = _rt(80.0, first=280.0)
+    _stk(tmp_path, "r", d)
+    assert gsm.rt_align(d, 78, 421 / 4.0) <= gsm.RT_ALIGN_MAX
+    body, how = gsm.rt_body(tmp_path, "r", _game(4.0), rtm)
+    assert "load frame 76," in how and body == pytest.approx(1000 / 9.5, abs=0.01)
+
+
+def test_rt_window_a_real_stall_the_game_also_timed_stays_a_stall(tmp_path, gsm, rtm):
+    d = _rt(0.2, stall=2000.0)
+    _stk(tmp_path, "r", d)
+    secs = sum(d[79:79 + 421]) / 1000.0
+    body, how = gsm.rt_body(tmp_path, "r", _game(secs), rtm)
+    assert how == "" and body < 75                     # reported as it ran; the spread rule decides
+
+
+def test_rt_window_records_no_window_of_which_lines_up_give_no_body(tmp_path, gsm, rtm):
+    """the game says 50 fps, the records a 105 fps demo: no window is the game's - frame 0's lines up
+    within 13 % by chance, but its body holds the loads, so it is refused too"""
+    d = _rt(0.2)
+    _stk(tmp_path, "r", d)
+    assert gsm.rt_align(d, 0, 50.0) <= gsm.RT_ALIGN_MAX
+    body, why = gsm.rt_body(tmp_path, "r", _game(421 / 50.0), rtm)
+    assert body is None and "do not line up with the game's own demo time" in why
+
+
+# the gate's own eight RtCW records (prof/, run 2026-12-21): (finder's frame, body as the gate read
+# it, body now, re-aligned to)
+RT_GATE = {"rt16_o1": (77, 105.23, 105.23, None), "rt16_o2": (76, 105.72, 105.72, None),
+           "rt16_o3": (77, 105.89, 105.89, None), "rt16_o4": (12, 45.97, 106.00, 76),
+           "rt16_r1": (75, 106.47, 106.47, None), "rt16_r2": (85, 105.00, 105.00, None),
+           "rt16_r3": (76, 106.56, 106.56, None), "rt16_r4": (77, 105.88, 105.88, None)}
+
+
+@pytest.mark.parametrize("name", sorted(RT_GATE))
+def test_rt_window_the_gates_own_records(name, gsm, rtm):
+    stk = G / "prof" / f"{name}.txt.stk.xz"
+    logs = sorted(G.glob(f"round_*/{name}/*.log"))
+    if not stk.is_file() or not logs:
+        pytest.skip(f"SKIPPED LOUDLY: {stk} or its game log is not in this tree")
+    x0, was, now, moved = RT_GATE[name]
+    d = [v / 1000.0 for v in rtm.icdprof.parse_stk(rtm.icdprof.read_stk(stk))["durs"]]
+    assert rtm.load_frame(d) == x0
+    assert 1000.0 * 419 / sum(d[x0 + 3:x0 + 422]) == pytest.approx(was, abs=0.005)
+    body, how = gsm.rt_body(G, name, "".join(p.read_text(errors="replace") for p in logs), rtm)
+    assert body == pytest.approx(now, abs=0.005)
+    assert (how == "") == (moved is None) and (moved is None or f"load frame {moved}," in how)

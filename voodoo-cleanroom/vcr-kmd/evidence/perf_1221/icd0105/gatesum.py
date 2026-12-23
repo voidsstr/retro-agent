@@ -37,7 +37,10 @@ required criterion is PASS; otherwise exit 1.
                   seconds where the run is at least 10 s (DOOM 3, CS 1.6) or TSE's own "N frames in
                   S s" note, else the game's printed fps; RtCW: the demo body's fps from each run's
                   frame records (../rtmodes/analyse_rtmodes.py's method: 419 frames, the first demo
-                  frame left out), and the game's fps only when a run has no usable record.
+                  frame left out), and the game's fps only when a run has no usable record. The
+                  window must take the time the game printed for its 421 frames (within
+                  RT_ALIGN_MAX); where the rtmodes finder's window does not, the longest frame
+                  before 300 over 250 ms whose window does is the load frame (2026-12-23).
                   CS 1.6's fps climbs with run order (../glide094i, ../icd0104): a round whose
                   first timed CS run is more than 3 % below its fastest is still warming up, and
                   then the CS verdict is NO VERDICT.
@@ -161,6 +164,19 @@ GAME_RT = re.compile(r"^(\d+) frames, ([\d.]+) seconds: ([\d.]+) fps")
 NOTE_FPS = re.compile(r"(\d+) frames in ([\d.]+) s\b")
 CS_CLIMB = 0.03
 RT_DEMO = 421
+# The rtmodes finder takes the last frame before frame 300 that is over 250 ms AND followed by one under
+# 1 ms as the map load. Some runs have no such follow-up (86 and 40 ms in two of icd0105_rtcs's 0.1.104
+# runs; 0.1.104's rt16_o4 here, 2026-12-21), and the finder then returns an EARLIER long frame (the
+# one near frame 12), so the window covers the load: rt16_o4 read 45.97 fps for a 106.0 fps demo body
+# and was called a stall. So the window is checked against the game's own clock: 421 frames from the
+# frame two after the load must take the 421 / fps seconds the game printed, within RT_ALIGN_MAX.
+# Measured on all 31 RtCW records in perf_1221/1222 (rtmodes, icd0105, icd0105_rtcs, rtstk): the
+# finder's window, in the 27 where it is right, is 1.6-7.7 % LONGER than the game's time; in the 4
+# where it is wrong, 123-131 % longer. It is long because the game's own 421 frames start one frame
+# earlier, at the sub-ms frame after the load (within 0.0-3.6 % of its time on the 14 rtmodes runs),
+# so this window also takes in the frame after the demo ends, 61-179 ms. The re-aligned windows of
+# the 4 are 4.3-10.4 % long, and their bodies (105.1-106.0 fps) sit with their arms' other runs.
+RT_ALIGN_MAX = 0.15
 # the widest spread (max / min - 1) an arm's own timed runs may show before its speed criterion gives
 # NO VERDICT; above every arm of the earlier .124 gates (the docstring); RtCW's own fps, used only when
 # a run has no frame record, has its own ceiling
@@ -356,15 +372,43 @@ def rt_body(root, name, game_text, rtm):
     games = [g for g in games if g]
     if not games or int(games[-1].group(1)) != RT_DEMO:
         return None, "the game counted no 421-frame demo"
+    fps = float(games[-1].group(3))
     x = rtm.load_frame(d)
-    if x is None:
-        return None, "no load frame in the records"
+    how = ""
+    if x is None or rt_align(d, x, fps) > RT_ALIGN_MAX:
+        # the finder's frame does not start the demo the game timed (RT_ALIGN_MAX's comment): take the
+        # longest frame before 300 over 250 ms whose window does and whose body holds no frame over
+        # 250 ms - the load is longer than the slow first demo frame two after it, whose own window can
+        # line up too, and an early window that lines up by chance holds the load itself
+        cands = [k for k in range(0, min(300, len(d) - 1))
+                 if d[k] > 250 and rt_align(d, k, fps) <= RT_ALIGN_MAX
+                 and max(d[k + 3:k + 1 + RT_DEMO], default=0.0) <= 250]
+        if not cands:
+            if x is None:
+                return None, "no load frame in the records"
+            return None, (f"the frame records do not line up with the game's own demo time (the load "
+                          f"frame {x}'s window is {100 * rt_align(d, x, fps):.0f} % off, no other is "
+                          f"within {100 * RT_ALIGN_MAX:.0f} %)")
+        k = max(cands, key=lambda c: d[c])
+        how = (f"re-aligned to the game's clock: load frame {k}, not the finder's {x}"
+               + (f" (its window {100 * rt_align(d, x, fps):.0f} % off)" if x is not None else ""))
+        x = k
     f = x + 2
     n = f + RT_DEMO - 1
     if n > len(d):
         return None, "the records end before the demo does"
     body = d[f + 1:n]
-    return 1000.0 * len(body) / sum(body), ""
+    return 1000.0 * len(body) / sum(body), how
+
+
+def rt_align(d, x, fps):
+    """how far (a fraction) the RT_DEMO frames from x + 2 are from the demo time the game printed;
+    1.0 when the records end before the demo does"""
+    w = d[x + 2:x + 2 + RT_DEMO]
+    if len(w) < RT_DEMO or fps <= 0:
+        return 1.0
+    want = RT_DEMO / fps * 1000.0
+    return abs(sum(w) - want) / want
 
 
 def cells(root, rtm):
@@ -439,6 +483,10 @@ def speed(cs, group, label, notes):
         good = [c for c in timed(cs, "rt16") if not c["problems"]]
         if good and all(c.get("body") for c in good):
             key, how = "body", " (demo-body fps from the frame records)"
+            moved = [c["name"] for c in good if c.get("body_why")]
+            if moved:
+                how = (" (demo-body fps from the frame records; re-aligned to the game's clock: "
+                       + ", ".join(moved) + ")")
         else:
             miss = [f"{c['name']}: {c.get('body_why')}" for c in good if not c.get("body")]
             how = " (the game's fps: a run has no usable frame record - " + "; ".join(miss[:4]) + ")"
@@ -1040,7 +1088,8 @@ def main(argv):
         for c in rt:
             g, b = c["fps"], c.get("body")
             out.append(f"{c['name']:<10s} game {g if g is not None else float('nan'):8.2f}  "
-                       + (f"body {b:8.2f}" if b else f"body - ({c.get('body_why')})"))
+                       + ((f"body {b:8.2f}" + (f"  ({c['body_why']})" if c.get("body_why") else ""))
+                          if b else f"body - ({c.get('body_why')})"))
     crit = []                        # (required, verdict, text, detail lines)
     for g, label in GROUPS:
         v, t = speed(cs, g, label, notes)

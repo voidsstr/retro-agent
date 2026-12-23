@@ -1,0 +1,48 @@
+{
+ "samples": 6,
+ "used": 5,
+ "counters": {
+  "cpu_pct": {
+   "mean": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "n": 5
+  },
+  "privileged_pct": {
+   "mean": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "n": 5
+  },
+  "interrupt_pct": {
+   "mean": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "n": 5
+  },
+  "dpc_pct": {
+   "mean": 0.0,
+   "min": 0.0,
+   "max": 0.0,
+   "n": 5
+  },
+  "interrupts_per_s": {
+   "mean": 83.19,
+   "min": 67.99,
+   "max": 111.99,
+   "n": 5
+  },
+  "cache_mb": {
+   "mean": 18.26,
+   "min": 18.23,
+   "max": 18.27,
+   "n": 5
+  },
+  "pool_nonpaged_mb": {
+   "mean": 15.34,
+   "min": 15.34,
+   "max": 15.34,
+   "n": 5
+  }
+ }
+}

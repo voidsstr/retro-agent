@@ -1,0 +1,59 @@
+{
+ "tag": "C1",
+ "host": "192.168.1.124",
+ "started": "2026-12-23T03:07:11",
+ "items": {
+  "proclist.json": {
+   "status": "ok",
+   "t": 1798013231.9,
+   "processes": 20
+  },
+  "sysinfo.json": {
+   "status": "ok",
+   "t": 1798013237.5,
+   "why": ""
+  },
+  "displaycfg.json": {
+   "status": "ok",
+   "t": 1798013237.5,
+   "why": ""
+  },
+  "perf.csv": {
+   "status": "ok",
+   "t": 1798013244.0,
+   "s": 6.5,
+   "samples": 6
+  },
+  "vcrctl_info.txt": {
+   "status": "ok",
+   "t": 1798013244.1,
+   "s": 0.0,
+   "why": ""
+  },
+  "vcrctl_clock.txt": {
+   "status": "ok",
+   "t": 1798013244.1,
+   "s": 0.0,
+   "why": ""
+  },
+  "vcrctl_fifo.txt": {
+   "status": "ok",
+   "t": 1798013244.2,
+   "s": 0.0,
+   "why": ""
+  },
+  "ring_rtcs_C1.txt": {
+   "status": "ok",
+   "t": 1798013244.3,
+   "bytes": 216829
+  },
+  "proclist_end.json": {
+   "status": "ok",
+   "t": 1798013244.3,
+   "processes": 20
+  }
+ },
+ "stopped": null,
+ "edid": "serial blanked by silicon_battery.blank_edid_serial",
+ "finished": "2026-12-23T03:07:24"
+}

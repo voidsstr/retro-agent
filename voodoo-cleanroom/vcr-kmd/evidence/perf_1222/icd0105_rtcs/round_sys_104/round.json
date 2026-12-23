@@ -1,0 +1,137 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-23T02:09:45",
+ "cells": [
+  {
+   "name": "cs_warm",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 108.092,
+   "seconds": 41.3,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_warm2",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 127.704,
+   "seconds": 41.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_warm3",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 122.793,
+   "seconds": 41.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_warm4",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 118.285,
+   "seconds": 41.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_warm5",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 128.301,
+   "seconds": 41.3,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_o1",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 127.406,
+   "seconds": 41.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_o2",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 131.456,
+   "seconds": 41.5,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_o3",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 130.633,
+   "seconds": 41.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_o4",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 129.271,
+   "seconds": 41.5,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "autodeploy_hold": "held by icd0105_rtcs/run_gate.sh pid 3215579 until 2026-12-23 06:09:42 (not this round's hold)",
+ "gamesync_before": {
+  "state": "idle",
+  "current_title": "",
+  "elapsed_s": 0,
+  "files_written": 0,
+  "titles_done": 0,
+  "titles_total": 0
+ },
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2026-12-23T02:15:58",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-23T02:15:58"
+}

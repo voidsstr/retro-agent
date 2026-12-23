@@ -1,0 +1,59 @@
+{
+ "tag": "S0T",
+ "host": "192.168.1.124",
+ "started": "2026-12-23T02:43:31",
+ "items": {
+  "proclist.json": {
+   "status": "ok",
+   "t": 1798011811.0,
+   "processes": 20
+  },
+  "sysinfo.json": {
+   "status": "ok",
+   "t": 1798011816.6,
+   "why": ""
+  },
+  "displaycfg.json": {
+   "status": "ok",
+   "t": 1798011816.6,
+   "why": ""
+  },
+  "perf.csv": {
+   "status": "ok",
+   "t": 1798011823.5,
+   "s": 6.9,
+   "samples": 6
+  },
+  "vcrctl_info.txt": {
+   "status": "ok",
+   "t": 1798011823.6,
+   "s": 0.0,
+   "why": ""
+  },
+  "vcrctl_clock.txt": {
+   "status": "ok",
+   "t": 1798011823.6,
+   "s": 0.0,
+   "why": ""
+  },
+  "vcrctl_fifo.txt": {
+   "status": "ok",
+   "t": 1798011823.7,
+   "s": 0.0,
+   "why": ""
+  },
+  "ring_rtcs_S0T.txt": {
+   "status": "ok",
+   "t": 1798011823.8,
+   "bytes": 192377
+  },
+  "proclist_end.json": {
+   "status": "ok",
+   "t": 1798011823.8,
+   "processes": 20
+  }
+ },
+ "stopped": null,
+ "edid": "serial blanked by silicon_battery.blank_edid_serial",
+ "finished": "2026-12-23T02:43:43"
+}

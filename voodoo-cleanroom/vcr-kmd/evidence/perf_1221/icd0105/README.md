@@ -11,7 +11,9 @@ two major and seven minor problems before it ran; all are fixed ([The review](#t
   [`../../perf_1222/icd0105_d3redo`](../../perf_1222/icd0105_d3redo/README.md) (21:04-21:57) and **pass**:
   0.1.105 is **2.42 % faster** than 0.1.104 in DOOM 3, in every cell, and COMPACT2 alone is worth
   +1.66 %. With them, 14 of the 16 criteria pass.
-- One RtCW run stalled.
+- One RtCW run stalled. *(Corrected 2026-12-23: it did not. Its frame records were read from the wrong
+  window, which held the map load; re-aligned to the game's clock it ran 106.00 fps, and RtCW passes,
+  +0.25 % - `../../perf_1222/icd0105_d3redo/reread_1223_summary.txt`. That makes 15 of 16.)*
 - Counter-Strike ran 22-32 % slower for the rest of the boot after Serious Sam was force-killed.
 
 ## What 0.1.105 is
@@ -288,7 +290,7 @@ The gate PASSES only when every deciding criterion is PASS.
 | speed Quake III 16 bpp | PASS | 158.68 against 158.25 fps (+0.27 %, noise 0.89 %) |
 | speed Quake III 32 bpp | PASS | 122.33 = 122.33 (the frame cap) |
 | speed Quake II 32 bpp | PASS | 173.50 against 172.98 fps (+0.30 %), 0.1.105 faster in every cell |
-| speed RtCW 16 bpp, demo-body fps | NO VERDICT | one 0.1.104 run (`rt16_o4`) stalled inside the demo: body 45.97 fps, game 103.1. The other seven: 0.1.105 105.0-106.6, 0.1.104 105.2-105.9. The gate never widens its allowance for a disturbed run (review finding 2) |
+| speed RtCW 16 bpp, demo-body fps | NO VERDICT (PASS on the 2026-12-23 re-read, +0.25 %) | one 0.1.104 run (`rt16_o4`) stalled inside the demo: body 45.97 fps, game 103.1. The other seven: 0.1.105 105.0-106.6, 0.1.104 105.2-105.9. The gate never widens its allowance for a disturbed run (review finding 2). *Corrected 2026-12-23: no stall - the frame after the map load took over 1 ms, so the window finder took an earlier load and the window held the loading screen. `gatesum.py` now checks the window against the game's clock (`RT_ALIGN_MAX`); `rt16_o4` reads 106.00, and 0.1.105 105.980 against 0.1.104 105.712 fps, +0.25 %* |
 | speed Counter-Strike 1.6 32 bpp | NO VERDICT | two speed regimes in one boot (below): the same 0.1.105 DLL ran 130.1 and 130.5 fps at 20:26, then 88.5 and 93.4 at 20:55 |
 | speed TSE | PASS | 53.11 against 53.20 fps (-0.17 %, noise 1.76 %) |
 | speed DOOM 3, doom3 pairs | NO VERDICT | DOOM 3's CD key file was emptied at 17:38 ([`hang_diag`](hang_diag/README.md)); one 0.1.105 cell and no 0.1.104 cell measured |

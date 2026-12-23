@@ -27,6 +27,12 @@ every round and after it (`d3key.txt`), and the step's put-back left the box as 
     0.1.105's four ran 105.00-106.56 (mean 105.98, against 105.61 for 0.1.104's three: +0.35 %, inside
     0.1.105's own 1.5 % spread).
     A disturbed arm gives no verdict, never a wider allowance.
+    *Corrected 2026-12-23: not a stall. The window finder needs a frame under 1 ms right after the map
+    load, `rt16_o4` had none, and the finder took an earlier load. Re-aligned to the game's own clock
+    (`gatesum.py` `RT_ALIGN_MAX`), `rt16_o4` ran 106.00 fps and RtCW PASSES: 0.1.105 105.980 against
+    0.1.104 105.712 fps, +0.25 % (`reread_1223_summary.txt`, this step's merged view read again; nothing
+    else changed). 15 of the 16 criteria pass; Counter-Strike is the one left
+    (`../icd0105_rtcs/README.md`).*
   - **Counter-Strike:** the slow regime that follows a forced kill (`../../perf_1221/icd0105/README.md`,
     "Result"; retro-3dfx FINDINGS 2026-12-22 21:15).
     0.1.105 ran 130.1 and 130.5 fps before Serious Sam was force-killed, and 88.5 and 93.4 after it.

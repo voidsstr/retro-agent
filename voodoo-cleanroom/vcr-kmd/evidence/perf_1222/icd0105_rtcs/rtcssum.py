@@ -222,7 +222,8 @@ def goal_a(gs, root, out, notes):
         for c in rt:
             g, b = c["fps"], c.get("body")
             out.append(f"{c['name']:<10s} game {g if g is not None else float('nan'):8.2f}  "
-                       + (f"body {b:8.2f}" if b else f"body - ({c.get('body_why')})"))
+                       + ((f"body {b:8.2f}" + (f"  ({c['body_why']})" if c.get("body_why") else ""))
+                          if b else f"body - ({c.get('body_why')})"))
     label = dict(gs.GROUPS)
     crit = []
     for g in ("cs", "rt16"):

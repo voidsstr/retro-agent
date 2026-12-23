@@ -1,4 +1,4 @@
-# ICD 0.1.105: the Counter-Strike and RtCW verdicts, then Counter-Strike's slowdown diagnosed (`.124`, clean-room lane, NOT RUN)
+# ICD 0.1.105: the Counter-Strike and RtCW verdicts, then Counter-Strike's slowdown diagnosed (`.124`, clean-room lane, RAN 2026-12-23)
 
 A queue step for `.124` (V5 6000 on vcr-kmd), written and tested on the host on 2026-12-22. It has
 two goals:
@@ -10,10 +10,92 @@ two goals:
   more boots. Each starts with its own safe-reboot. Boot 1 closes TSE with the bench's normal 10 s.
   Boot 2, the control, gives TSE 60 s to exit.
 
-## Status: NOT RUN
+## Status: RAN on `.124`, 2026-12-23 01:58-03:11 (exit 1)
 
-Nothing here has touched the box. The coordinator arms the step: it creates `READY` in this folder and
-adds this line to `../../perf_1221/QUEUE.txt`:
+The queue ran it from 01:58:56 to 03:11:26: three safe-reboots, 34 timed and warm-up cells, six
+snapshots, the put-back. **As run, both verdicts were NO VERDICT again. On the re-read the next day
+(host only), RtCW PASSES; Counter-Strike is still NO VERDICT.** The box was put back as found.
+
+## Result (2026-12-23)
+
+**RtCW 1024x768x16: PASS on the re-read, +0.11 %.** As run, `rtcssum.py` gave NO VERDICT: two of
+0.1.104's four demo bodies read 44.88 and 44.13 fps while the game printed 102.2 and 102.4. They were
+not stalls. The frame-window finder (`../../perf_1221/rtmodes`) takes the map load to be the last frame
+before 300 over 250 ms that is followed by one under 1 ms; in these two runs the frame after the load
+took 86 and 40 ms, so the finder returned the earlier load near frame 12 and the window held the
+loading screen. The same thing had happened to the release gate's `rt16_o4` (45.97 fps), and to
+`../../perf_1221/rtstk`'s one run (41.51). `gatesum.py` now checks each window against the game's own
+clock (`RT_ALIGN_MAX`, below), and the re-read (`reread_1223_summary.txt`) reads:
+
+| | runs | demo body, fps | spread |
+|---|---|---|---|
+| 0.1.105 (`a73eb2b5`) | r1-r4 | 105.07, 105.82, 106.20, 106.58 (mean 105.92) | 1.43 % |
+| 0.1.104 (`c8a1f86d`) | o1-o4 | **105.76**, **105.91**, 105.52, 106.02 (mean 105.80) | 0.48 % |
+
+Bold: re-aligned (the load at frames 76 and 75, not 12). The game's own fps agrees: 101.1-104.4 for
+0.1.105, 102.2-103.1 for 0.1.104.
+
+**Counter-Strike 1.6 1024x768x32: NO VERDICT.** `gatesum.py`'s rule: a round whose first timed run
+is more than 3 % below its fastest is still warming up. Two of the three goal-A rounds were:
+
+| round | ICD | warm-ups | timed |
+|---|---|---|---|
+| `sys_105a` (fresh boot) | 0.1.105 | 43.1, 56.6, 60.4, 60.9, 69.8 | 80.4, 87.0 |
+| `sys_104` | 0.1.104 | 108.1, 127.7, 122.8, 118.3, 128.3 | 127.4, 131.5, 130.6, 129.3 |
+| `sys_105b` | 0.1.105 | 117.4, 130.1, 131.5, 106.3, 112.2 | 108.8, 110.5 |
+
+`sys_104`'s first timed run is 3.1 % below its fastest. `sys_105b` ran 130-131 fps in its second and
+third warm-ups, then 106-112 for the rest. Nothing in this step shows why.
+
+**What the step found about Counter-Strike on this box.** After each of the three safe-reboots, CS
+needed about eight runs to reach full speed, with no TSE run and no forced kill before it:
+
+| boot | CS fps, run by run from the boot |
+|---|---|
+| goal A (`sys_105a`) | 43.1, 56.6, 60.4, 60.9, 69.8, 80.4, 87.0 (then 0.1.104 from 108.1) |
+| boot 1 (`b1_pre`) | 46.7, 59.9, 62.7, 61.0, 76.6, 84.9, 103.8, 126.9 |
+| boot 2 (`b2_pre`) | 43.5, 60.3, 60.3, 62.1, 67.4, 87.1, 111.7, 130.2 |
+
+After one TSE run that closed by itself, the climb was shorter: 63.0, 108.1, 132.7 (boot 1) and 60.2,
+104.3, 130.2 (boot 2). The fastest runs, 0.1.105 132.7 and 131.8 and 0.1.104 131.5, are within 1 %
+of each other. The release gate's `sys_105a` was fast within four runs; it ran more than three hours
+into its boot.
+
+**Goal B: NOT REPRODUCED, no contrast.** In both boots the TSE run exited by itself (boot 1 inside its
+10 s, boot 2 inside its 60 s), so no forced kill happened and the step could not set one against a
+clean exit. CS's best run after the TSE run was 4.5 % (boot 1) and 1.2 % (boot 2) faster than its best
+before. Between the snapshots no process appeared or went, `avail_mb` stayed 174-180, and the kernel
+ring gained only `hwcext 17` warnings and a gamma-ramp line.
+
+**So, for H16 (the release gate's CS runs 22-32 % slower after forced TSE kills):** the slow runs it
+recorded (53.7-101.0 fps) sit inside the warm-up this step measured after every reboot, which had no
+forced kill before it. A warm-up after a cold boot, or after another large game took the memory, may
+be all H16 is [I, inference]. That a forced kill makes it longer is neither shown nor ruled out: this
+step never forced one.
+
+**ICD 0.1.105's standing:** with the re-read, 15 of its 16 release criteria pass
+(`../icd0105_d3redo/reread_1223_summary.txt`: RtCW +0.25 % in the release gate's own runs). Only
+Counter-Strike is left, and the 0.1.106 merge (0.1.105 + 0.1.106-quality) gets its own gate.
+
+### The frame-window fix (`../../perf_1221/icd0105/gatesum.py`, `RT_ALIGN_MAX`)
+
+`rt_body` now requires the window's 421 frames, from the frame two after the load, to take the time
+the game printed for its demo (421 / fps) within 15 %. Where the finder's window does not, the load is
+the longest frame before 300 over 250 ms whose window does and whose body holds no frame over 250 ms;
+where none does, the run has no body (`the frame records do not line up with the game's own demo
+time`). On all 31 RtCW records in `perf_1221` and `perf_1222`, the finder's window is 1.6-7.7 % longer
+than the game's time in the 27 where it is right, and 123-131 % longer in the 4 where it is wrong.
+Nothing else moves: the re-read of the release gate changes only `rt16_o4` (45.97 -> 106.00 fps), and
+this step's only `rt16_o1` and `rt16_o2`. Tests: `tests/python/test_icd0105_gate.py`
+(`test_rt_window_*`: synthetic records with and without the sub-ms frame, a slow first demo frame, a
+real stall the game also timed, records that line up with nothing, and the gate's own eight records,
+old and new readings) and `tests/python/test_icd0105_rtcs.py`
+(`test_sum_the_gates_misread_rtcw_record_is_re_aligned_not_a_stall`).
+
+## Arming it (as it was armed)
+
+The coordinator armed the step: it created `READY` in this folder and added this line to
+`../../perf_1221/QUEUE.txt`:
 
     ../perf_1222/icd0105_rtcs ../perf_1222/icd0105_rtcs/run_gate.sh
 
@@ -26,7 +108,8 @@ as an earlier run's output.
   the gate's 16 required criteria pass. The other two gave NO VERDICT:
   - **speed rt16.** One 0.1.104 run (`rt16_o4`) stalled inside the demo: its demo body ran 45.97 fps
     while the game reported 103.1. The other seven runs were 105.0-106.6. A disturbed arm gives no
-    verdict, never a wider allowance.
+    verdict, never a wider allowance. *(Corrected 2026-12-23: it did not stall. Its frame records were
+    read from the wrong window; re-aligned to the game's clock it ran 106.00 fps. See "Result".)*
   - **speed cs.** The same 0.1.105 DLL ran at two speeds in one boot (the gate's README, "Result"):
 
 | round | ICD | warm-ups | timed |
