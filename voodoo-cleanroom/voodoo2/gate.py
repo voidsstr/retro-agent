@@ -4,18 +4,31 @@
     python3 voodoo-cleanroom/voodoo2/gate.py results/batch_<stamp>_mglx_gate \\
         --shots <shotmatch verdict>.json [--shots ...] [--json]
 
-The batch is plans/mglx_gate.json, run with v2batch.py --reboot. It prints PASS or FAIL with the
-numbers - both medians, the ratio, min(mglx) against max(332ee07b), the pixel table - and every
-check that failed. Exit 0 PASS, 1 FAIL, 2 when the batch cannot be read.
+The batch is plans/mglx_gate.json, or plans/mglx_gate_c.json (step C, three arms), run with
+v2batch.py --reboot. It prints PASS or FAIL with the numbers - both medians, the ratio, min(mglx)
+against max(332ee07b), the pixel table - and every check that failed. Exit 0 PASS, 1 FAIL, 2 when
+the batch cannot be read.
 
 The arms are told apart by what the runs staged, never by their labels: A is Quake II's own
 MiniGL 332ee07b (a --gl-dll whose md5 is A_MD5), B is mglx (v2run.py read an mglx RT_VERSION in
-the staged file and fetched its log). The gate:
+the staged file and fetched its log), T is mglx whose run set MGLX_TRANSPORT=0 (--env; mglx reads
+it as log.c's env_int does). A batch with a T run is a three-arm batch (WP8, mglx_gate_c.json):
+B is then mglx as built over a glide2x that offers the transport, so step C, and T the same build
+held to step B - the extra arm, measured beside the gate and never part of its speed condition.
+Each mglx run's own log says which step it drew with ("pkt: step C - ..." or "pkt: step B -
+<why>" at each context, "pkts=N" in its summary) and which switches it read ("switches: ..."), and
+the "mglx steps" check holds the arms to it: in a three-arm batch every B run drew step C and wrote
+packets, every T run drew step B because of MGLX_TRANSPORT=0 and wrote none, and every timed mglx
+run read the same switches but transport (so no MGLX_VALIDATE, MGLX_EMIT or MGLX_CULL in a
+timing, and no MGLX_HDRFIRST: that is the 86Box VM's store order, plan 6.4); in a two-arm batch
+the B runs agree on one step. The gate:
 
-- speed: the timed sound-off runs come in the order A B B A A B B A A B after a warm-up A that is
-  not a timing; median(B) >= 1.08 x median(A), and min(B) > max(A);
-- the same glide2x file in every run of both arms (staged, not stock), 640x480, 688 frames of
-  demo1, one mglx build and the twelve MGLX_PINS confirmed held in every run;
+- speed: the timed sound-off runs come in the order A B B A A B B A A B (three arms: A B T T B A
+  A B T T B A A B T, ABBA mirrored over three, five runs each) after a warm-up A that is not a
+  timing; median(B) >= 1.08 x median(A), and min(B) > max(A). T's median, its ratio to A and B's
+  ratio to T (what step C buys over step B) are reported, not judged;
+- the same glide2x file in every run of every arm (staged, not stock), 640x480, 688 frames of
+  demo1, one mglx build (both mglx arms) and the twelve MGLX_PINS confirmed held in every run;
 - correctness: no '!!!' line in any run (v2run.py's, which include mglx.log's STUB, UNSUPPORTED
   and truncation lines - and the saved mglx.log is read again here), no dialog left open, nothing
   left unrestored, no stopped batch, one clean boot, and config.cfg naming 3dfxgl after the last
@@ -40,6 +53,7 @@ differing pixel in a clean frame; together the windows must cover every item of 
 import argparse
 import json
 import os
+import re
 import statistics
 import sys
 
@@ -49,6 +63,7 @@ import v2run  # noqa: E402  (MGLX_PINS, mglx_log_checks, config_cvars)
 
 A_MD5 = "332ee07bf420eae26476223be1cbab1d"     # Quake II 3.20's own 3dfxgl.dll (out/minigl/q2_3dfxgl.dll)
 ORDER = "ABBAABBAAB"
+ORDER3 = "ABTTBAABTTBAABT"      # with T, mglx at MGLX_TRANSPORT=0 (plans/mglx_gate_c.json)
 RATIO = 1.08
 GA_STOP = 0.95
 MODE = "640x480"
@@ -85,13 +100,99 @@ def load_batch(bdir):
     return {"dir": bdir, "summary": summ, "batch_log": blog, "config_after": after, "cells": cells}
 
 
+def env_zero(env, name):
+    """True when the run's environment (results.json "env", from --env) sets `name` to a value
+    mglx reads as 0: decimal, or hex after 0x, with an optional '-', and nothing else around it
+    (minigl/src/log.c env_int; a value it cannot read leaves the default)"""
+    for k, v in (env or {}).items():
+        if k.upper() == name:
+            m = re.fullmatch(r"-?(?:0[xX]([0-9a-fA-F]+)|([0-9]+))", str(v))
+            return bool(m) and int(m.group(1) or m.group(2), 16 if m.group(1) else 10) == 0
+    return False
+
+
+def mglx_switches_env(res):
+    """the MGLX_* variables the run set itself, but its log's (v2run.py sets MGLX_LOG)"""
+    return {k.upper(): v for k, v in (res.get("env") or {}).items()
+            if k.upper().startswith("MGLX_") and k.upper() != "MGLX_LOG"}
+
+
 def arm(res):
-    """'B' for an mglx run, 'A' for a 332ee07b run, None for anything else (z_restore)"""
+    """'B' for an mglx run, 'T' for an mglx run at MGLX_TRANSPORT=0, 'A' for a 332ee07b run, None
+    for anything else (z_restore)"""
     if "mglx_log" in res or res.get("mglx"):
-        return "B"
+        return "T" if env_zero(res.get("env"), "MGLX_TRANSPORT") else "B"
     if (res.get("gl_dll") or {}).get("md5") == A_MD5:
         return "A"
     return None
+
+
+def step_of(info):
+    """'C' or 'B' when every "pkt: step" line of an mglx log names that step, 'mixed' when they
+    differ, None when there is none (an mglx from before step C)"""
+    steps = set(info.get("pkt_steps") or [])
+    return None if not steps else steps.pop() if len(steps) == 1 else "mixed"
+
+
+def steps_problems(three, arm_cells, infos):
+    """what the "mglx steps" check finds: each mglx arm drew with the step it stands for"""
+    bad = []
+    seen = {}
+    timed_sw = {}
+    for (a, c), info in zip(arm_cells, infos):
+        if a not in ("B", "T") or info is None:
+            continue
+        lab = c["row"].get("label")
+        st = step_of(info)
+        seen.setdefault(a, set()).add(st)
+        lines = info.get("pkt_step_lines") or []
+        if st == "mixed":
+            bad.append("%s: drew with both steps (%s)" % (lab, "; ".join(lines[:2])))
+            continue
+        if a == "T":
+            if st != "B" or not all("pkt: step B - MGLX_TRANSPORT=0" in x for x in lines):
+                bad.append("%s: MGLX_TRANSPORT=0, but its log says %s" % (
+                    lab, "; ".join(lines[:2]) or "no pkt: step line"))
+            elif info.get("pkts"):
+                bad.append("%s: MGLX_TRANSPORT=0, but its summary counts pkts=%d" % (lab, info["pkts"]))
+        elif three:
+            if st != "C":
+                bad.append("%s: the step C arm, but its log says %s" % (
+                    lab, "; ".join(lines[:2]) or "no pkt: step line (an mglx from before step C?)"))
+            elif not info.get("pkts"):
+                bad.append("%s: step C attached and wrote no packet (pkts=%s)" % (lab, info.get("pkts")))
+        if c["row"].get("timing", True):
+            sw = info.get("switches")
+            env = mglx_switches_env(c["res"])
+            if a == "T":
+                env = {k: v for k, v in env.items() if k != "MGLX_TRANSPORT"}
+            if env:
+                bad.append("%s: a timing with %s set" % (lab, ", ".join("%s=%s" % kv for kv in sorted(env.items()))))
+            if sw is None:
+                if three:
+                    bad.append("%s: its log has no switches line" % lab)
+                continue
+            if info.get("switches_differ"):
+                bad.append("%s: its log has two different switches lines" % lab)
+            if sw.get("validate", "0") != "0":
+                bad.append("%s: a timing with the validator on" % lab)
+            if sw.get("hdrfirst", "0") != "0":       # mglx logs it only when set (minigl/src/log.c)
+                bad.append("%s: a timing with MGLX_HDRFIRST on (the VM's header-first store order, "
+                           "not silicon's)" % lab)
+            if sw.get("transport") != ("0" if a == "T" else "1"):
+                bad.append("%s: its log says transport=%s" % (lab, sw.get("transport")))
+            timed_sw[lab] = {k: v for k, v in sw.items() if k not in ("log", "transport")}
+    if three and seen.get("B") and "T" not in seen:
+        bad.append("no T run")
+    if not three and len(seen.get("B", set())) > 1:
+        bad.append("the mglx runs drew with different steps: %s" % ", ".join(sorted(map(str, seen["B"]))))
+    if len({json.dumps(v, sort_keys=True) for v in timed_sw.values()}) > 1:
+        first = next(iter(timed_sw.items()))
+        other = [(k, v) for k, v in timed_sw.items() if v != first[1]][0]
+        bad.append("the timed mglx runs read different switches (%s: %s; %s: %s)" % (
+            first[0], " ".join("%s=%s" % kv for kv in sorted(first[1].items())),
+            other[0], " ".join("%s=%s" % kv for kv in sorted(other[1].items()))))
+    return bad
 
 
 def sound_off(res):
@@ -153,11 +254,13 @@ def verdict(batch, windows=None):
           ("batch.log names safe-reboot" if "safe-reboot" in batch["batch_log"] else
            "the batch was not run with --reboot"))
     arms = [arm(c["res"]) for c in cells]
+    three = "T" in arms
     unknown = [c["row"].get("label") for c, a in zip(cells, arms)
                if a is None and c["res"].get("gl_dll")]
     check("arms", not unknown and "A" in arms and "B" in arms,
           "cells staged with neither 332ee07b nor mglx: %s" % ", ".join(unknown) if unknown else
-          "%d 332ee07b, %d mglx" % (arms.count("A"), arms.count("B")))
+          "%d 332ee07b, %d mglx%s" % (arms.count("A"), arms.count("B"),
+                                      ", %d mglx at MGLX_TRANSPORT=0" % arms.count("T") if three else ""))
     first = cells[0] if cells else None
     check("warm-up", first is not None and arms[0] == "A" and first["row"].get("timing") is False,
           "the first cell is a 332ee07b run that is not a timing" if first is not None and arms[0] == "A"
@@ -166,14 +269,15 @@ def verdict(batch, windows=None):
     timed = [(a, c) for a, c in zip(arms, cells)
              if a and c["row"].get("timing", True) and sound_off(c["res"])]
     order = "".join(a for a, _ in timed)
-    check("interleave", order == ORDER, "timed sound-off runs: %s (want %s)" % (order or "none", ORDER))
+    want_order = ORDER3 if three else ORDER
+    check("interleave", order == want_order, "timed sound-off runs: %s (want %s)" % (order or "none", want_order))
 
     arm_cells = [(a, c) for a, c in zip(arms, cells) if a]
     g2 = {glide2x_md5(c["res"]) for _, c in arm_cells}
     check("same glide2x", len(g2) == 1 and None not in g2,
           "glide2x.dll md5: %s" % ", ".join(sorted(x or "stock/kept - not staged" for x in g2)))
-    b_md5 = {(c["res"].get("gl_dll") or {}).get("md5") for a, c in arm_cells if a == "B"}
-    b_ver = {(c["res"].get("mglx") or {}).get("expected") for a, c in arm_cells if a == "B"}
+    b_md5 = {(c["res"].get("gl_dll") or {}).get("md5") for a, c in arm_cells if a in ("B", "T")}
+    b_ver = {(c["res"].get("mglx") or {}).get("expected") for a, c in arm_cells if a in ("B", "T")}
     check("one mglx build", len(b_md5) == 1 and len(b_ver) == 1 and None not in b_ver,
           "mglx.dll md5 %s, %s" % (", ".join(sorted(str(x) for x in b_md5)),
                                    ", ".join(sorted(str(x) for x in b_ver))))
@@ -201,20 +305,32 @@ def verdict(batch, windows=None):
     check("game folder put back", not rest and not kills, "; ".join(rest + ["%s: killed" % k for k in kills])
           if rest or kills else "every staged file and config.cfg put back, no kill")
     logs = []
+    infos = []
     for a, c in arm_cells:
-        if a != "B":
+        infos.append(None)
+        if a not in ("B", "T"):
             continue
         m = c["res"].get("mglx") or {}
         if not m:
             logs.append("%s: no mglx log record" % c["row"].get("label"))
             continue
-        _, lines = v2run.mglx_log_checks(m.get("expected") or "", c["mglx_log"],
-                                         c["res"].get("mglx_log") or v2run.MGLX_LOG_PATH)
+        info, lines = v2run.mglx_log_checks(m.get("expected") or "", c["mglx_log"],
+                                            c["res"].get("mglx_log") or v2run.MGLX_LOG_PATH)
         if c["mglx_log"] is None:
             lines = ["mglx.log is not in the run folder"]
+        else:
+            infos[-1] = info
         logs += ["%s: %s" % (c["row"].get("label"), x) for x in lines]
     check("mglx log", not logs, "; ".join(logs[:6]) if logs else
           "every mglx run: its log names the staged build, no STUB, no UNSUPPORTED, no cap")
+    sp = steps_problems(three, arm_cells, infos)
+    steps_seen = sorted({"%s:%s" % (a, step_of(i)) for (a, _), i in zip(arm_cells, infos) if i is not None})
+    check("mglx steps", not sp, "; ".join(sp[:6]) if sp else
+          "%s; every timed mglx run read the same switches but transport, without the validator" % (
+              ", ".join({"B:C": "mglx drew step C", "B:B": "mglx drew step B",
+                         "B:None": "mglx logs no step (built before step C)",
+                         "T:B": "T drew step B (MGLX_TRANSPORT=0)"}.get(x, x) for x in steps_seen)
+              or "no mglx log read"))
     dlg = ["%s: %s" % (c["row"].get("label"), "no WINLIST record" if c["res"].get("dialogs_after") is None
                        else ", ".join(d.get("title", "?") for d in c["res"]["dialogs_after"]))
            for c in cells if c["res"].get("dialogs_after") != []]
@@ -236,6 +352,15 @@ def verdict(batch, windows=None):
               "max 332ee07b %.2f" % (ma, mb, mb / ma, RATIO, min(fb), ">" if min(fb) > max(fa) else "<=", max(fa)))
     else:
         check("speed", False, "no complete set of timed runs (332ee07b %s, mglx %s)" % (fa, fb))
+    ft = [c["res"].get("fps") for a, c in timed if a == "T"]
+    t_arm = None
+    if three:
+        t_arm = {"t_fps": ft}
+        if ft and None not in ft:
+            t_arm["median_t"] = statistics.median(ft)
+            if "median_a" in speed:
+                t_arm["ratio_t_a"] = t_arm["median_t"] / speed["median_a"]
+                t_arm["ratio_b_t"] = speed["median_b"] / t_arm["median_t"]
     snd = [(a, c) for a, c in zip(arms, cells) if a and c["row"].get("timing", True) and not sound_off(c["res"])]
     sa = [c["res"].get("fps") for a, c in snd if a == "A"]
     sb = [c["res"].get("fps") for a, c in snd if a == "B"]
@@ -251,7 +376,7 @@ def verdict(batch, windows=None):
     if "ratio" in speed:
         ga = {"ratio": speed["ratio"], "stop": speed["ratio"] < GA_STOP}
     return {"pass": all(c["ok"] for c in checks), "checks": checks, "speed": speed, "sound": sound,
-            "pixels": pix, "ga": ga, "order": order}
+            "pixels": pix, "ga": ga, "order": order, "t_arm": t_arm}
 
 
 def render(v, bdir=""):
@@ -266,6 +391,13 @@ def render(v, bdir=""):
                                                          r["clean_frames"], r["noisy_frames"],
                                                          r["ambiguous_frames"], r["differing_pixels"],
                                                          ", ".join(r["covers"])))
+    t = v.get("t_arm")
+    if t:
+        if "ratio_b_t" in t:
+            out.append("  extra arm T (mglx at MGLX_TRANSPORT=0, step B; not a gate condition): median %.2f, "
+                       "%.3f x 332ee07b; step C / step B %.3f" % (t["median_t"], t["ratio_t_a"], t["ratio_b_t"]))
+        else:
+            out.append("  extra arm T (mglx at MGLX_TRANSPORT=0): no complete set of timed runs (%s)" % t["t_fps"])
     if v["ga"]:
         out.append("  G-A: mglx/332ee07b %.3f - %s" % (
             v["ga"]["ratio"], "STOP: more than 5 % slower; profile before step B" if v["ga"]["stop"]

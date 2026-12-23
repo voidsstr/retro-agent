@@ -9,6 +9,7 @@ cell's results.json and mglx.log); no box is involved.
 """
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -296,3 +297,356 @@ def test_the_gate_reads_what_the_mglx_plan_writes(gate):
     a = [c for c in plan["cells"] if "out/minigl/q2_3dfxgl.dll" in c["args"]]
     b = [c for c in plan["cells"] if "../minigl/out/mglx.dll" in c["args"]]
     assert len(a) == 1 + 5 + 1 and len(b) == 5 + 1
+
+
+# ---- three arms: step C, with mglx held to step B beside it (WP8, plans/mglx_gate_c.json) -------------
+# B is mglx as built over a glide2x with the transport (step C), T the same mglx.dll with
+# MGLX_TRANSPORT=0 (step B). Each mglx run's log says which step it drew with and which switches it read.
+
+SW = (b"switches: log=C:\\V2\\mglx.log log_max=262144 strict=0 transport=%s validate=%s ident=0 "
+      b"personality=332(exe) ignore_activate=0 cull=%s guard=0 farclip=1 d=0x00\r\n")
+STEP_C = (b"pkt: step C - transport ABI 1, flags 0x0 (vertex continuation off), emitter x87 for the 7- and "
+          b"9-word layouts, c for the rest, validator %s\r\n")
+SUMMARY_C = b"summary wglDeleteContext: frames=802 begins=792855 pkts=549535 pkt_verts=2821421\r\n"
+SUMMARY_B = b"summary wglDeleteContext: frames=802 begins=792855 tris_api=16112 polys_api=71697\r\n"
+
+
+def log_c(validate=False, cull=b"default"):
+    v = b"1" if validate else b"0"
+    return (LOG + SW % (b"1", v, cull) + STEP_C % (b"on (MGLX_VALIDATE=1)" if validate else b"off")
+            + SUMMARY_C)
+
+
+def log_t():
+    return LOG + SW % (b"0", b"0", b"default") + b"pkt: step B - MGLX_TRANSPORT=0\r\n" + SUMMARY_B
+
+
+def run_res3(gate, arm, fps, sound=False, env=None):
+    res = run_res(gate, "A" if arm == "A" else "B", fps, sound)
+    if arm == "T":
+        res["env"] = {"MGLX_TRANSPORT": "0"}
+    if env:
+        res.setdefault("env", {}).update(env)
+    return res
+
+
+def cells3(gate, a=(20.0, 20.1, 19.9, 20.2, 20.0), b=(22.2, 22.0, 22.1, 22.3, 22.0),
+           t=(21.0, 21.1, 20.9, 21.2, 21.0), snd=(21.0, 20.0), order="ABTTBAABTTBAABT"):
+    """(cells, logs) of a three-arm batch as plans/mglx_gate_c.json writes it"""
+    fps = {"A": list(a), "B": list(b), "T": list(t)}
+    name = {"A": "q332_%d", "B": "mglx_%d", "T": "mglxb_%d"}
+    cells = [("w332", False, run_res3(gate, "A", 19.0)),
+             ("v_mglx", False, run_res3(gate, "B", 20.5, env={"MGLX_VALIDATE": "1"}))]
+    logs = {"v_mglx": log_c(validate=True)}
+    n = {"A": 0, "B": 0, "T": 0}
+    for x in order:
+        lab = name[x] % (n[x] + 1)
+        cells.append((lab, True, run_res3(gate, x, fps[x][n[x] % len(fps[x])])))
+        n[x] += 1
+        if x != "A":
+            logs[lab] = log_c() if x == "B" else log_t()
+    cells.append(("snd_mglx", True, run_res3(gate, "B", snd[0], sound=True)))
+    logs["snd_mglx"] = log_c()
+    cells.append(("snd_q332", True, run_res3(gate, "A", snd[1], sound=True)))
+    cells.append(cells_for(gate)[-1])                      # z_restore
+    return cells, logs
+
+
+def judge3(gate, tmp_path, cells_logs, shot=True, name="b3"):
+    cells, logs = cells_logs
+    bdir = write_batch(sub(tmp_path, name), cells, logs=logs)
+    return judge(gate, bdir, shots(sub(tmp_path, name + "s")) if shot else None)
+
+
+def test_a_three_arm_batch_that_meets_the_gate_passes(gate, tmp_path):
+    v = judge3(gate, tmp_path, cells3(gate))
+    assert failed(v) == [] and v["pass"] is True
+    assert gate.ORDER3 == "ABTTBAABTTBAABT" and v["order"] == gate.ORDER3
+    # the gate is A against B (step C); T is beside it
+    assert v["speed"]["median_a"] == 20.0 and v["speed"]["median_b"] == 22.1
+    assert v["t_arm"]["median_t"] == 21.0 and abs(v["t_arm"]["ratio_t_a"] - 1.05) < 1e-9
+    assert abs(v["t_arm"]["ratio_b_t"] - 22.1 / 21.0) < 1e-9
+    out = gate.render(v)
+    assert "extra arm T (mglx at MGLX_TRANSPORT=0, step B; not a gate condition): median 21.00" in out
+    steps = [c for c in v["checks"] if c["name"] == "mglx steps"][0]["detail"]
+    assert "mglx drew step C" in steps and "T drew step B (MGLX_TRANSPORT=0)" in steps
+    arms = [c for c in v["checks"] if c["name"] == "arms"][0]["detail"]
+    assert arms == "7 332ee07b, 7 mglx, 5 mglx at MGLX_TRANSPORT=0"
+    # a two-arm batch reports no T
+    assert judge(gate, write_batch(sub(tmp_path, "two"), cells_for(gate)), shots(tmp_path))["t_arm"] is None
+
+
+def test_the_extra_arm_is_reported_not_judged(gate, tmp_path):
+    # step B slower than 332ee07b, and step C under 8 % over step B: the gate is still A against B
+    v = judge3(gate, tmp_path, cells3(gate, t=(19.0,) * 5))
+    assert failed(v) == [] and v["t_arm"]["ratio_t_a"] < 1
+    v = judge3(gate, tmp_path, cells3(gate, b=(21.58,) * 5, t=(19.0,) * 5), name="slow")
+    assert failed(v) == ["speed"]
+
+
+@pytest.mark.parametrize("order", ["ABBAABBAABTTTTT", "ABTTBAABTTBAAB", "ATBBTAATBBTAATB", "ABTABTABTABTABT"])
+def test_three_arms_must_interleave_as_the_plan_says(gate, tmp_path, order):
+    v = judge3(gate, tmp_path, cells3(gate, order=order))
+    assert "interleave" in failed(v)
+
+
+def test_the_t_arm_is_known_by_its_environment_not_its_label(gate, tmp_path):
+    cells, logs = cells3(gate)
+    swapped = [("cell%d" % i, t, r) for i, (_, t, r) in enumerate(cells)]
+    relogs = {"cell%d" % i: logs[lab] for i, (lab, _, _) in enumerate(cells) if lab in logs}
+    assert failed(judge3(gate, tmp_path, (swapped, relogs))) == []
+    # a T run without its MGLX_TRANSPORT=0 is a B run: the order breaks, and its log disagrees
+    cells, logs = cells3(gate)
+    cells[4][2].pop("env")
+    v = judge3(gate, tmp_path, (cells, logs), name="noenv")
+    assert "interleave" in failed(v) and "mglx steps" in failed(v)
+
+
+@pytest.mark.parametrize("value,zero", [("0", True), ("00", True), ("0x0", True), ("0X00", True), ("-0", True),
+                                        ("1", False), ("0x1", False), ("", False), (" 0", False), ("0 ", False),
+                                        ("0x", False), ("zero", False), ("-", False)])
+def test_mglx_transport_is_read_as_mglx_reads_it(gate, value, zero):
+    # minigl/src/log.c env_int: decimal, or hex after 0x, an optional '-'; anything else keeps the default (on)
+    assert gate.env_zero({"MGLX_TRANSPORT": value}, "MGLX_TRANSPORT") is zero
+    assert gate.env_zero({"mglx_transport": value}, "MGLX_TRANSPORT") is zero     # Win9x names: any case
+    assert gate.env_zero({}, "MGLX_TRANSPORT") is False
+
+
+def _bad_step(gate, kind):
+    cells, logs = cells3(gate)
+    t, b = "mglxb_1", "mglx_2"
+    res = {lab: r for lab, _, r in cells}
+    if kind == "t_logs_step_c":
+        logs[t] = log_c()
+    elif kind == "b_without_transport":
+        logs[b] = (LOG + SW % (b"1", b"0", b"default") + b"pkt: step B - glide2x.dll has no "
+                   b"_fxV2XGetTransport@4 (3dfx's Glide, or a fork without the transport)\r\n" + SUMMARY_B)
+    elif kind == "b_from_before_step_c":
+        logs[b] = LOG + SW % (b"1", b"0", b"default") + SUMMARY_B
+    elif kind == "b_no_packets":
+        logs[b] = LOG + SW % (b"1", b"0", b"default") + STEP_C % b"off" + SUMMARY_B
+    elif kind == "t_wrote_packets":
+        logs[t] = LOG + SW % (b"0", b"0", b"default") + b"pkt: step B - MGLX_TRANSPORT=0\r\n" + SUMMARY_C
+    elif kind == "timed_validate_env":
+        res[b]["env"] = {"MGLX_VALIDATE": "1"}
+    elif kind == "timed_validate_log":                   # set on the box, not by --env
+        logs[b] = log_c(validate=True)
+    elif kind == "timed_cull_differs":
+        logs[b] = log_c(cull=b"sw")
+    elif kind == "two_switches_lines":
+        logs[b] = log_c() + SW % (b"1", b"0", b"hw")
+    elif kind == "t_with_another_switch":
+        res[t]["env"]["MGLX_EMIT"] = "c"
+    elif kind == "t_log_says_transport_1":
+        logs[t] = LOG + SW % (b"1", b"0", b"default") + b"pkt: step B - MGLX_TRANSPORT=0\r\n" + SUMMARY_B
+    elif kind == "mixed_steps":
+        logs[b] = log_c() + b"pkt: step B - MGLX_TRANSPORT=0\r\n"
+    elif kind == "no_switches_line":
+        logs[b] = LOG + STEP_C % b"off" + SUMMARY_C
+    elif kind == "all_timed_validate_log":               # MGLX_VALIDATE=1 in the box's own environment
+        for lab, timing, r in cells:
+            if lab in logs and timing:
+                logs[lab] = (log_c(validate=True) if logs[lab].find(b"pkt: step C") > 0 else
+                             LOG + SW % (b"0", b"1", b"default") + b"pkt: step B - MGLX_TRANSPORT=0\r\n" + SUMMARY_B)
+    elif kind == "all_timed_hdrfirst_log":               # MGLX_HDRFIRST=1 in the box's own environment
+        for lab, timing, r in cells:
+            if lab in logs and timing:
+                logs[lab] = logs[lab].replace(b" farclip=1 d=0x00\r\n", b" farclip=1 d=0x00 hdrfirst=1 "
+                                              b"(an emulator's store order: NOT for silicon)\r\n")
+    elif kind == "t_step_b_for_another_reason":
+        logs[t] = (LOG + SW % (b"0", b"0", b"default") + b"pkt: step B - glide2x.dll has no "
+                   b"_fxV2XGetTransport@4 (3dfx's Glide, or a fork without the transport)\r\n" + SUMMARY_B)
+    return cells, logs
+
+
+@pytest.mark.parametrize("kind", ["t_logs_step_c", "b_without_transport", "b_from_before_step_c", "b_no_packets",
+                                  "t_wrote_packets", "timed_validate_env", "timed_validate_log",
+                                  "timed_cull_differs", "two_switches_lines", "t_with_another_switch",
+                                  "t_log_says_transport_1", "mixed_steps", "no_switches_line",
+                                  "all_timed_validate_log", "all_timed_hdrfirst_log",
+                                  "t_step_b_for_another_reason"])
+def test_each_mglx_arm_drew_with_the_step_it_stands_for(gate, tmp_path, kind):
+    assert failed(judge3(gate, tmp_path, cells3(gate), name="clean")) == []
+    v = judge3(gate, tmp_path, _bad_step(gate, kind), name=kind)
+    assert failed(v) == ["mglx steps"], (kind, failed(v))
+    # and it says what it found, in the words the operator reads
+    detail = [c for c in v["checks"] if c["name"] == "mglx steps"][0]["detail"]
+    assert STEP_SAYS[kind] in detail, (kind, detail)
+
+
+STEP_SAYS = {
+    "t_logs_step_c": "mglxb_1: MGLX_TRANSPORT=0, but its log says pkt: step C",
+    "b_without_transport": "mglx_2: the step C arm, but its log says pkt: step B - glide2x.dll has no "
+                           "_fxV2XGetTransport@4",
+    "b_from_before_step_c": "mglx_2: the step C arm, but its log says no pkt: step line (an mglx from before step C?)",
+    "b_no_packets": "mglx_2: step C attached and wrote no packet (pkts=0)",
+    "t_wrote_packets": "mglxb_1: MGLX_TRANSPORT=0, but its summary counts pkts=549535",
+    "timed_validate_env": "mglx_2: a timing with MGLX_VALIDATE=1 set",
+    "timed_validate_log": "mglx_2: a timing with the validator on",
+    "timed_cull_differs": "the timed mglx runs read different switches",
+    "two_switches_lines": "mglx_2: its log has two different switches lines",
+    "t_with_another_switch": "mglxb_1: a timing with MGLX_EMIT=c set",
+    "t_log_says_transport_1": "mglxb_1: its log says transport=1",
+    "mixed_steps": "mglx_2: drew with both steps",
+    "no_switches_line": "mglx_2: its log has no switches line",
+    "all_timed_validate_log": "a timing with the validator on",
+    "all_timed_hdrfirst_log": "mglx_2: a timing with MGLX_HDRFIRST on (the VM's header-first store order",
+    "t_step_b_for_another_reason": "mglxb_1: MGLX_TRANSPORT=0, but its log says pkt: step B - glide2x.dll has no",
+}
+
+
+def test_the_validated_run_is_not_a_timing_and_may_validate(gate, tmp_path):
+    cells, logs = cells3(gate)
+    assert cells[1][0] == "v_mglx" and cells[1][1] is False and cells[1][2]["env"] == {"MGLX_VALIDATE": "1"}
+    assert failed(judge3(gate, tmp_path, (cells, logs))) == []
+    # the same run made a timing: the validator slows step C, so it may not be one
+    cells[1] = (cells[1][0], True, cells[1][2])
+    assert "mglx steps" in failed(judge3(gate, tmp_path, (cells, logs), name="timed"))
+
+
+def test_one_mglx_build_and_one_glide2x_in_all_three_arms(gate, tmp_path):
+    cells, logs = cells3(gate)
+    cells[4][2]["gl_dll"]["md5"] = "f" * 32                     # mglxb_1: another mglx.dll
+    assert failed(judge3(gate, tmp_path, (cells, logs))) == ["one mglx build"]
+    cells, logs = cells3(gate)
+    cells[5][2]["glide"]["glide2x.dll"] = "glide2x_v2.dll md5 " + "e" * 32
+    assert failed(judge3(gate, tmp_path, (cells, logs), name="g2")) == ["same glide2x"]
+
+
+def test_the_t_arms_log_is_read_again(gate, tmp_path):
+    cells, logs = cells3(gate)
+    logs["mglxb_3"] = log_t() + b"!!! STUB glArrayElement\r\n"
+    assert failed(judge3(gate, tmp_path, (cells, logs))) == ["mglx log"]
+
+
+def test_a_two_arm_batch_keeps_its_mglx_runs_on_one_step(gate, tmp_path):
+    # the M1 gate over a glide2x without the transport: every mglx run on step B, or every one on C
+    cells = cells_for(gate)
+    blabs = [lab for lab, _, r in cells if "mglx_log" in r]
+    step_b = LOG + SW % (b"1", b"0", b"default") + b"pkt: step B - glide2x.dll has no x\r\n" + SUMMARY_B
+    assert failed(judge(gate, write_batch(tmp_path, cells, logs={k: step_b for k in blabs}), shots(tmp_path))) == []
+    assert failed(judge(gate, write_batch(sub(tmp_path, "c"), cells, logs={k: log_c() for k in blabs}),
+                        shots(tmp_path))) == []
+    mixed = {k: step_b for k in blabs}
+    mixed[blabs[2]] = log_c()
+    v = judge(gate, write_batch(sub(tmp_path, "m"), cells, logs=mixed), shots(tmp_path))
+    assert failed(v) == ["mglx steps"]
+    # every run drew with both steps (a context on each): one step per arm, so none may
+    both = {k: log_c() + step_b[len(LOG) + len(SW % (b"1", b"0", b"default")):] for k in blabs}
+    assert all(b"pkt: step C" in x and b"pkt: step B" in x for x in both.values())
+    v = judge(gate, write_batch(sub(tmp_path, "both"), cells, logs=both), shots(tmp_path))
+    assert failed(v) == ["mglx steps"] and "drew with both steps" in gate.render(v)
+
+
+def test_the_gate_reads_what_the_step_c_plan_writes(gate):
+    plan = json.loads((V2 / "plans" / "mglx_gate_c.json").read_text())
+    cells = plan["cells"]
+    assert plan["common"] == ["--game-dir", "E:\\GAMES\\Quake2Win9x"]
+
+    def opt(c, name):
+        return [c["args"][i + 1] for i, x in enumerate(c["args"][:-1]) if x == name]
+
+    def arm_of(c):
+        if "out/minigl/q2_3dfxgl.dll" in c["args"]:
+            return "A"
+        if "../minigl/out/mglx.dll" in c["args"]:
+            return "T" if "MGLX_TRANSPORT=0" in opt(c, "--env") else "B"
+        return None
+    assert [c["label"] for c in cells][:2] == ["w332", "v_mglx"] and cells[-1]["label"] == "z_restore"
+    assert arm_of(cells[0]) == "A" and cells[0]["timing"] is False
+    assert arm_of(cells[1]) == "B" and cells[1]["timing"] is False and opt(cells[1], "--env") == ["MGLX_VALIDATE=1"]
+    assert cells[-1]["timing"] is False and opt(cells[-1], "--gl-driver") == ["3dfxgl"]
+    timed = [c for c in cells if c.get("timing", True)]
+    off = [c for c in timed if "s_initsound=0" in opt(c, "--cvar")]
+    assert "".join(arm_of(c) for c in off) == gate.ORDER3
+    assert [arm_of(c) for c in timed if c not in off] == ["B", "A"]       # the sound-on pair, mglx first
+    pins = [tuple(gate.v2run.pin_spec(p)) for p in opt(cells[0], "--pin")]
+    assert pins == list(gate.v2run.MGLX_PINS)
+    for c in cells:
+        a = arm_of(c)
+        assert opt(c, "--dll") == ["results/xport1222/out/glide2x_v2.dll"], c["label"]   # one glide2x, every cell
+        assert opt(c, "--dll3") == ["keep"]
+        if a:
+            assert [tuple(gate.v2run.pin_spec(p)) for p in opt(c, "--pin")] == pins, c["label"]
+            assert opt(c, "--gl-driver") == (["mgl332"] if a == "A" else ["mglx"])
+        env = opt(c, "--env")
+        assert env == {"T": ["MGLX_TRANSPORT=0"], "B": ([] if c["label"] != "v_mglx" else ["MGLX_VALIDATE=1"]),
+                       "A": [], None: []}[a], c["label"]
+    assert sum(1 for c in cells if arm_of(c) == "B") == 1 + 5 + 1
+    assert sum(1 for c in cells if arm_of(c) == "T") == 5
+    assert sum(1 for c in cells if arm_of(c) == "A") == 1 + 5 + 1
+    assert "0b4553a94389e34593904400266e32c3" in plan["why"] and "NOT RUN YET" in plan["why"]
+
+
+def test_the_log_reader_takes_step_switches_and_packets_from_mglxs_own_lines(gate):
+    # the lines as minigl/src/log.c and emit_pkt.c write them (from a Wine step C run, 2026-12-22):
+    # the summary splits at 200 characters, so pkts= may sit on its "(more)" line
+    log = (LOG + SW % (b"1", b"0", b"default") + STEP_C % b"off"
+           + b"summary wglDeleteContext: frames=802 begins=792855 vertices=4887224 flushes=804923 tris_api=16112\r\n"
+           + b"summary wglDeleteContext (more): polys_api=71697 pkts=549535 pkt_verts=2821421\r\n"
+           + b"summary detach: frames=802 pkts=549535\r\n")
+    info, lines = gate.v2run.mglx_log_checks("mglx 0.1.7", log)
+    assert lines == [] and info["pkt_steps"] == ["C"] and info["pkts"] == 549535
+    assert info["switches"]["transport"] == "1" and info["switches"]["cull"] == "default"
+    assert info["switches_differ"] is False
+    # step B writes no pkts= item at all: zero, not unknown; no summary line: unknown
+    info, _ = gate.v2run.mglx_log_checks("mglx 0.1.7", log_t())
+    assert info["pkt_steps"] == ["B"] and info["pkts"] == 0
+    info, _ = gate.v2run.mglx_log_checks("mglx 0.1.7", LOG)
+    assert info["pkt_steps"] == [] and info["pkts"] is None and info["switches"] is None
+    # "!!! pkt: step B - ..." (a refused transport) is a step line, and still a '!!!' line
+    info, lines = gate.v2run.mglx_log_checks("mglx 0.1.7", LOG + b"!!! pkt: step B - the transport has a NULL member\r\n")
+    assert info["pkt_steps"] == ["B"] and lines and "other '!!!'" in lines[0]
+
+
+def test_the_step_c_shots_and_the_inert_check_are_planned_over_the_xport_glide2x(gate):
+    """plans/mglx_shot_c.json: mglx_shot.json's windows over the xport glide2x, where mglx draws step C
+    (over out/glide2x_v2.dll it falls back to step B, so mglx_shot.json's verdicts are step B's pixels),
+    after a validated step C run; plans/xport_inert.json and xport_inert_shot.json: 6.5's check that the
+    xport glide2x is inert under 332ee07b (fps, then pixels), with no mglx run in either"""
+    xport, old = "results/xport1222/out/glide2x_v2.dll", "out/glide2x_v2.dll"
+    role = re.compile(r"^(r1|r2|m1|m2)_(.+)$")
+
+    def opt(c, name):
+        return [c["args"][i + 1] for i, x in enumerate(c["args"][:-1]) if x == name]
+
+    def pins_ok(c):
+        return [tuple(gate.v2run.pin_spec(p)) for p in opt(c, "--pin")] == list(gate.v2run.MGLX_PINS)
+    shot = json.loads((V2 / "plans" / "mglx_shot.json").read_text())
+    by_label = {c["label"]: c for c in shot["cells"]}
+
+    shot_c = json.loads((V2 / "plans" / "mglx_shot_c.json").read_text())
+    assert shot_c["name"] == "mglx_shot_c" and "NOT RUN YET" in shot_c["why"] and shot_c["common"] == shot["common"]
+    v, rest = shot_c["cells"][0], shot_c["cells"][1:]
+    assert v["label"] == "v_mglx" and not role.match(v["label"]) and v["timing"] is False
+    assert opt(v, "--gl-driver") == ["mglx"] and opt(v, "--dll") == [xport] and opt(v, "--shots") == []
+    assert opt(v, "--env") == ["MGLX_VALIDATE=1"] and pins_ok(v)
+    assert [c["label"] for c in rest] == [c["label"] for c in shot["cells"]]
+    for c, c0 in zip(rest, shot["cells"]):
+        assert opt(c0, "--dll") == [old] and opt(c, "--dll") == [xport], c["label"]
+        assert [x if x != xport else old for x in c["args"]] == c0["args"] and c.get("timing") == c0.get("timing")
+        assert not any(e.startswith("MGLX_") for e in opt(c, "--env")), c["label"]
+
+    inert = json.loads((V2 / "plans" / "xport_inert.json").read_text())
+    cells = inert["cells"]
+    assert cells[0]["timing"] is False and opt(cells[0], "--dll") == [old]
+    assert cells[-1]["label"] == "z_restore" and cells[-1]["timing"] is False
+    timed = [c for c in cells if c.get("timing", True)]
+    assert "".join({old: "A", xport: "B"}[opt(c, "--dll")[0]] for c in timed) == gate.ORDER
+    for c in cells[:-1]:
+        assert opt(c, "--gl-driver") == ["mgl332"] and opt(c, "--gl-dll") == ["out/minigl/q2_3dfxgl.dll"]
+        assert opt(c, "--cvar") == ["s_initsound=0"] and opt(c, "--env") == [] and pins_ok(c), c["label"]
+    assert "NOT RUN YET" in inert["why"] and "xport_inert_shot" in inert["why"]
+
+    ishot = json.loads((V2 / "plans" / "xport_inert_shot.json").read_text())
+    assert "NOT RUN YET" in ishot["why"] and ishot["common"] == shot["common"]
+    assert [c["label"] for c in ishot["cells"]] == [c["label"] for c in shot["cells"]]
+    for c in ishot["cells"]:
+        m = role.match(c["label"])
+        if not m:
+            assert c == by_label[c["label"]]     # z_restore, as mglx_shot.json has it
+            continue
+        ref = by_label["%s_%s" % ("r1" if m.group(1) in ("r1", "m1") else "r2", m.group(2))]
+        want = old if m.group(1)[0] == "r" else xport
+        assert opt(c, "--dll") == [want] and opt(c, "--gl-driver") == ["mgl332"], c["label"]
+        assert [x if x != xport else old for x in c["args"]] == ref["args"] and c["timing"] is False, c["label"]

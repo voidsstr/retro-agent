@@ -7,7 +7,7 @@ What must hold, each checked with the right value AND against the wrong value a 
 - the signature table names exactly 3dfx's 163 glide2x exports with their stack pops, and
   gen.py refuses a table that does not (a missing name, a wrong pop, sizes that do not add up);
 - both DLLs: no instruction a P54C lacks, no x87 but the stubs' fnstcw (and fake mode's one
-  flds), exports = the stock list, imports exactly {G2NEXT.DLL (the 163), KERNEL32, USER32}
+  flds), exports = the stock list plus _fxV2XGetTransport@4 (tests/python/test_g2rec_xport.py), imports exactly {G2NEXT.DLL (the 163), KERNEL32, USER32}
   (proxy) or {KERNEL32, USER32} (fake); audit.py refuses a DLL that breaks any of these; two
   builds are byte-identical;
 - in a 32-bit PE harness (tests/native/harness/g2rec_pe_x86.c): every export pops its declared
@@ -137,9 +137,11 @@ def test_the_fog_w_table_is_glides_answer():
 # ---- the build and its audit ----------------------------------------------------------------------
 def test_both_dlls_pass_the_audit(built):
     out, text = built
-    assert re.search(r"glide2x\.dll: 163 exports, imports G2NEXT\.DLL 163, KERNEL32\.dll \d+, "
+    # 3dfx's 163 plus the fork's private transport (g2rec_xport.h: forwarded in proxy mode, a
+    # memory FIFO in fake mode), which G2NEXT.DLL is never asked for at load time
+    assert re.search(r"glide2x\.dll: 164 exports, imports G2NEXT\.DLL 163, KERNEL32\.dll \d+, "
                      r"USER32\.dll 1, x87 \['fnstcw'\], P54C audit clean", text), text[-2000:]
-    assert re.search(r"fake/glide2x\.dll: 163 exports, imports KERNEL32\.dll \d+, USER32\.dll 1, "
+    assert re.search(r"fake/glide2x\.dll: 164 exports, imports KERNEL32\.dll \d+, USER32\.dll 1, "
                      r"x87 \['flds', 'fnstcw'\], P54C audit clean", text), text[-2000:]
     A = R.audit_mod()
     p = subprocess.run([R.CROSS + "objdump", "-p", str(out / "glide2x.dll")], capture_output=True,
@@ -149,10 +151,11 @@ def test_both_dlls_pass_the_audit(built):
     assert sorted(imps["G2NEXT.DLL"]) == sorted(R.gen().load_g2_exports(R.G2LIST))
     assert imps["USER32.dll"] == ["wsprintfA"]
     exps = [n for _, n in A.pe_exports(p)]
-    assert sorted(exps) == sorted(R.gen().load_g2_exports(R.G2LIST))
+    assert sorted(exps) == sorted(R.gen().load_g2_exports(R.G2LIST) + ["_fxV2XGetTransport@4"])
     pf = subprocess.run([R.CROSS + "objdump", "-p", str(out / "fake" / "glide2x.dll")],
                         capture_output=True, text=True, check=True).stdout
     assert set(A.pe_imports(pf)) == {"KERNEL32.dll", "USER32.dll"}
+    assert sorted(n for _, n in A.pe_exports(pf)) == sorted(exps)
 
 
 def test_two_builds_are_byte_identical(built, tmp_path):
@@ -196,8 +199,13 @@ def test_the_audit_refuses_what_it_exists_to_refuse(built, tmp_path):
     assert "exports differ" in joined and "imports from DLLs outside" not in joined
     # the real proxy is clean against its own list, and fails against another DLL's imports
     good, _ = A.audit(str(out / "glide2x.dll"), str(R.G2LIST),
-                      ["G2NEXT.DLL", "KERNEL32.dll", "USER32.dll"], "G2NEXT.DLL", ("fnstcw",))
+                      ["G2NEXT.DLL", "KERNEL32.dll", "USER32.dll"], "G2NEXT.DLL", ("fnstcw",),
+                      extra=("_fxV2XGetTransport@4",))
     assert good == []
+    # the transport is the one name past 3dfx's list, and the audit says so when it is not named
+    plain, _ = A.audit(str(out / "glide2x.dll"), str(R.G2LIST),
+                       ["G2NEXT.DLL", "KERNEL32.dll", "USER32.dll"], "G2NEXT.DLL", ("fnstcw",))
+    assert any("exports differ" in b and "_fxV2XGetTransport@4" in b for b in plain), plain
     worse, _ = A.audit(str(out / "glide2x.dll"), str(R.G2LIST), ["KERNEL32.dll", "USER32.dll"],
                        None, ("fnstcw",))
     assert any("G2NEXT.DLL" in b for b in worse)

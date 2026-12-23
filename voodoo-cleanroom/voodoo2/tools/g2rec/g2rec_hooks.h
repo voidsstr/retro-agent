@@ -8,6 +8,8 @@
 ** returns. README.md has the line formats.
 */
 
+#include "g2rec_xport.h"          /* _fxV2XGetTransport@4: forwarded (proxy) or a memory FIFO (fake) */
+
 static LARGE_INTEGER g2_swap_q;
 static rt_u32 g2_swap_tick, g2_swap_cw;
 
@@ -39,6 +41,9 @@ static rt_u32 tool_pv_count(rt_u32 pname)
 static void tool_track(rt_u32 idx, const rt_u32 *a, rt_u32 cw)
 {
     (void)a;
+#ifdef G2REC_FAKE
+    xp_track(idx, a);            /* the transport: its packets, then this call's layout state */
+#endif
     if (idx == I_grBufferSwap) {
         QueryPerformanceCounter(&g2_swap_q);
         g2_swap_tick = (rt_u32)GetTickCount();

@@ -24,6 +24,7 @@ g2rec sits below it, at the Glide calls, which is our own boundary.
 4. [The log format](#the-log-format)
 5. [What is logged when](#what-is-logged-when)
 6. [g2rec: Glide 2 specifics, and fake mode's answers](#g2rec-glide-2-specifics-and-fake-modes-answers)
+   - [The transport](#the-transport) (`_fxV2XGetTransport@4`, mglx's step C)
 7. [mglspy: OpenGL specifics](#mglspy-opengl-specifics)
 8. [g2diff: usage and verdicts](#g2diff-usage-and-verdicts)
 9. [g2diff: normalisation rules](#g2diff-normalisation-rules) (written before the first diff)
@@ -50,7 +51,11 @@ answer.
 Each DLL is made from a **signature table** by `gen.py`:
 
 - `sigs.txt` (g2rec, 163 rows): every export of 3dfx's glide2x 3.02.02
-  (`../g2shot/exports.txt`) with its stack pop, call class, argument types and flags.
+  (`../g2shot/exports.txt`) with its stack pop, call class, argument types and flags. g2rec
+  exports one name more, 164 in all: our Glide 2 fork's private `_fxV2XGetTransport@4`
+  ([The transport](#the-transport); `gen.py`'s `G2_EXTRA`), which is written by hand in
+  `g2rec_xport.h` rather than generated, because it is not a call to record but an interface
+  to answer.
 - `../mglspy/glsigs.txt` (mglspy, 374 rows): the 368 exports of `minigl/exports.txt` at their
   ordinals, plus the six extension names a MiniGL hands out through `wglGetProcAddress`:
   `wglSwapIntervalEXT`, `glColorTableEXT`, `glSelectTextureSGIS`, `glMTexCoord2fSGIS`,
@@ -110,8 +115,11 @@ Element types `e` of `arr`/`pv`: `f d i u s us b ub`.
   `.243` is a Pentium 166;
 - holds any x87 instruction but the stubs' `fnstcw` (and, in fake mode, the one `flds` of
   `guFogTableIndexToW`'s canned answer): a recorder must not change the FPU state it records;
-- does not export exactly the reference list (mglspy: each name at its ordinal);
-- imports from anything but `G2NEXT.DLL` (proxy only), `KERNEL32` and `USER32`.
+- does not export exactly the reference list (mglspy: each name at its ordinal), plus the names
+  `--extra` gives (g2rec: `_fxV2XGetTransport@4`);
+- imports from anything but `G2NEXT.DLL` (proxy only), `KERNEL32` and `USER32`. The transport
+  is never imported: proxy mode looks it up in `G2NEXT.DLL` at its first call, so 3dfx's
+  glide2x, which has no such export, still loads behind g2rec.
 
 Both DLLs link at a fixed image base (g2rec `0x62a00000`, mglspy `0x62c00000`) with no
 timestamp, so the bytes do not depend on where they were built.
@@ -164,6 +172,9 @@ for g2rec and `MGLSPY_` for mglspy.
 | `DUMP` | `1`: also write the bytes of every hashed block to `<LOG>.bin` | off |
 | `DUMP_MAX` | the most bytes the dump may hold | 256 MB |
 | `SESSION` | set by the tool itself: which load of the DLL this is in the process | |
+| `XPORT` | g2rec: `0` refuses the transport (`_fxV2XGetTransport@4` returns NULL, logged), so the MiniGL falls back to step B | offered |
+| `XPORT_WORDS` | g2rec fake mode: the memory FIFO's size in dwords | 4096 |
+| `XPORT_V2TC` | g2rec fake mode: `1` sets the transport's flags bit 0 (Glide's vertex continuation live), so a draw after packets without `forget()` is an alarm | 0 |
 | `MGLSPY_NEXT` | the MiniGL to forward to: a bare name is looked for beside mglspy, a path is taken as given | `MGLNEXT.DLL` |
 
 A value that does not parse is reported in the log as a `!!!` line, and the safe reading
@@ -271,9 +282,14 @@ The md5 notes say how the data was sized, e.g.
 | `@end at=<why> frame=N calls=N lines=N capped=0|1 popbad=N` | the closing summary (at `grGlideShutdown`, `wglDeleteContext`, and at DLL detach) |
 | `@cwseen 027f N` | each x87 control word seen, with its call count |
 | `@count <name> N` | each function's call count, logged or not |
+| `@xport get abi=N -> p:<ptr> ...` | g2rec: a `_fxV2XGetTransport@4` call and what was returned (proxy: forwarded to `G2NEXT.DLL`, or NULL and why) |
+| `@xport layout serial=N paramIndex=0x.. paramMask=0x........ cullStripHdr=0x........ vertexBytes=N` | g2rec fake mode: the vertex layout in force, each time the state calls change it - in a step B run too, so a tool can convert step B's Glide calls with the layout step C saw |
+| `@pkt3 hdr=0x........ cmd=tris|start|cont k=N words=N pmask=0x........ pc fan cull neg nopp [pad=N]`, then one `@pv` line of hex words a vertex | g2rec fake mode: one decoded packet 3 the MiniGL committed, in the window's frames, at the next Glide call (or `makeRoom`, `forget`) after it was committed |
+| `@xport end at=<why> gets=N packets=N vertices=N words=N makeroom=N wraps=N forget=N hash=0x........ alarms=N` | g2rec fake mode: the session's transport totals, counted over every frame whether logged or not. `hash` is 32-bit FNV-1a over every committed word (headers and dummy words included) in commit order: two runs that must write the same packets can be compared with it, if nothing the game draws depends on the clock (Quake II's console cursor does: `minigl/wine/q2pkt.sh`) |
 | `!!! <what> <detail>` | an alarm: always written while the log is open, whatever the filter says |
 
-Alarms: a bad environment variable; a `LOG` path that could not be opened (`!!! G2REC_LOG
+Alarms: a bad environment variable; g2rec's transport checks (`!!! XPORT ...`,
+[The transport](#the-transport)); a `LOG` path that could not be opened (`!!! G2REC_LOG
 E:\V2\g2rec.log could not be opened (error 3) - this log is beside the DLL instead`: the log
 then sits at the default path, and its `# log` line names where it really is) or a dump file
 that could not be opened (`!!! G2REC_DUMP ... - NO raw dump`); `POP` (the target popped a
@@ -335,6 +351,41 @@ Glide: `grGlideGetVersion` answers `g2rec fake glide2x (no Voodoo)`. Its answers
 | `guTexAllocateMemory`, `guTexGetCurrentMipMap` | `GR_NULL_MIPMAP_HANDLE`: the fake has no gu texture memory |
 | `guEndianSwapWords`/`Bytes` | the swap |
 | every other call | returns 0 (`xor eax,eax; ret N` with the export's own pop) |
+
+### The transport
+
+Our Glide 2 fork exports `_fxV2XGetTransport@4` (ABI 1, interface:
+`minigl/src/mgl_transport.h`): Glide's CMDFIFO pointer and room, the packet 3 header and
+parameter mask of the vertex layout in force, a state serial, flags, and two callbacks
+(`makeRoom`, `forget`). mglx's step C writes packet 3 triangles straight into the FIFO with it
+(Voodoo 2 spec 11.3.6) and commits them by moving `*fifoPtr` and `*fifoRoom`.
+`g2rec_xport.h` holds g2rec's side of it, in each mode:
+
+- **Proxy mode forwards** - a decision, recorded here: the call goes to `G2NEXT.DLL`'s own
+  export and its answer is passed back and logged (`@xport get`). A spy run on the box therefore
+  runs mglx's step C exactly as it would without g2rec (it does not drop silently to step B),
+  and the log says the triangles from then on are in the FIFO, not in the log. For every draw
+  as a Glide call, run mglx with `MGLX_TRANSPORT=0`. Behind 3dfx's glide2x, which has no such
+  export, the answer is NULL and mglx uses step B; the line says so.
+- **Fake mode answers** with a memory FIFO (`XPORT_WORDS` dwords, filled with a canary) and
+  decodes every committed packet into `@pkt3`/`@pv` lines at the next Glide call, so a packet
+  sits in the log between the Glide calls around it. Every check is a `!!! XPORT` line: a word
+  written past the committed end (the canary must survive in the 256 words after `*fifoPtr`);
+  a hole (a canary inside a committed packet); where a header is due, a word that is not a
+  packet 3 header, or a header counting more words than were committed; `*fifoRoom` not lowered
+  by exactly the bytes committed; `*fifoPtr` outside the FIFO; a parameter mask that is not the
+  layout's; packets committed while the LFB is locked; with `XPORT_V2TC=1`, a draw after
+  packets with no `forget()`. `makeRoom` past the end wraps to the start.
+- **The layout** (paramIndex, then paramMask, cullStripHdr and vertexBytes) follows the state
+  calls the fake already logs: the colour, alpha and texture combine, the depth buffer and fog
+  modes, the STW hint and the cull mode. That rule is ours, read from Glide 2's API, and it
+  stays *until observed*: the fork's own computation could differ for the same calls. Its
+  paramIndex-to-header half is checked against the fork's packet oracle (`fork_pktref_seq`,
+  run as a black box) for all 256 paramIndex values and three cull modes
+  (`tests/python/test_g2rec_xport.py`).
+
+`voodoo2/tools/pktdiff.py` reads these lines: `tris` reduces a step B log and a step C log to
+one per-frame triangle list, `stream` compares two step C logs' packets word for word.
 
 ## mglspy: OpenGL specifics
 
@@ -632,6 +683,8 @@ heuristics for Quake II only; another game needs its own table.
 | test | what it holds |
 |---|---|
 | `tests/python/test_g2rec.py` | the table is 3dfx's glide2x export list and `gen.py` refuses one that is not, or a float answer called through the recorder; fake mode's fog W table is Glide's formula; both DLLs pass the audit, which refuses each thing it exists to refuse; two builds are byte-identical; in the PE harness (`tests/native/harness/g2rec_pe_x86.c`, `tests/python/recorder_support.py`): every stub pops its bytes and keeps the caller's registers, the proxy forwards every argument bit for bit (also relocated), the log, fake mode's answers, the frame window, the switches, the size cap, the session counter, both environment views, the raw dump, control-word and thread lines; v2run stages `G2NEXT.DLL` |
+| `tests/native/test_g2rec_xport.c`, `tests/python/test_g2rec_xport.py` | the transport (WP8 step C): fake mode's answers, the layout rule for each state, good packets decoded word for word, every `!!! XPORT` check raised by its bad case (a word past the end, a hole, no header, a short packet, an uncounted word, the room, a pointer outside, the mask, the LFB lock, V2TC), wrapping, the end line and its hash; the 768 layouts against the fork's oracle (SKIPS LOUDLY without the fork checkout); proxy mode forwards to `G2NEXT.DLL` and logs it |
+| `tests/python/test_pktdiff.py` | `pktdiff.py`: strips, fans and independent triangles unrolled in GL's winding, the odd restart's sign flip, the cull bit, zero-area triangles, a continuation after a call, alarms, masked pointers and hashes, re-triangulated regions (accepted only with one orientation and a Glide fallback), every differing region listed, a polygon that is not convex named, `--frames`, `stream --from-frame` |
 | `tests/python/test_mglspy.py` | 368 exports at their ordinals with pops equal to `minigl/exports.txt`'s; the audit; byte-identical builds; in the PE harness: pops and bit-for-bit forwarding, the next MiniGL loaded at the first call, nothing the MiniGL returns is logged, the log (extension calls through `wglGetProcAddress` included), the frame filter and vertex attributes, images hashed by the unpack rule, vertex arrays followed, a next DLL that lacks a name or is missing, the default log path; v2run stages `mglspy.dll` and `MGLNEXT.DLL` and refuses the game's own names |
 | `tests/python/test_g2diff.py` | each normalisation rule with the value it gives and the value its absence would give; alignment, edges and ambiguity; noise; verdicts and exit codes |
 | `tests/python/test_shotmatch.py` | matching, clean/noisy, the learnt cursor, edges, ambiguity (a sparse capture's lone candidates included), the reverse check, frames of another mode, step-7 boxes, coverage from synthetic and real mglspy logs (each item against a near miss, other projections), the batch folder, and `gate.py` reading the verdict |

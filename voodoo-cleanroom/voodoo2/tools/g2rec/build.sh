@@ -9,7 +9,9 @@
 #   - holds an instruction a P54C lacks (CMOV, MMX/SSE registers, FCOMI, SYSENTER) - .243 is one;
 #   - holds any x87 instruction but the stubs' fnstcw (and, in fake mode, the one flds of
 #     guFogTableIndexToW's canned answer);
-#   - does not export exactly ../g2shot/exports.txt (3dfx's glide2x 3.02.02 list);
+#   - does not export exactly ../g2shot/exports.txt (3dfx's glide2x 3.02.02 list) plus the
+#     fork's private _fxV2XGetTransport@4 (g2rec_xport.h: forwarded in proxy mode, a memory
+#     FIFO in fake mode - never imported from G2NEXT.DLL, so 3dfx's glide2x still loads);
 #   - imports from anything but G2NEXT.DLL (proxy only: exactly the list), KERNEL32 and USER32.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -37,8 +39,8 @@ ${X}gcc "${LDFLAGS[@]}" -o "$OUT/fake/glide2x.dll" "$OUT/fake/g2rec.o" "$OUT/stu
     "$OUT/fakestubs.o" "$OUT/g2rec.def" -lkernel32 -luser32
 SOURCE_DATE_EPOCH=0 ${X}strip -s "$OUT/glide2x.dll" "$OUT/fake/glide2x.dll"
 
-python3 "$HERE/audit.py" "$OUT/glide2x.dll" --exports "$LIST" \
+python3 "$HERE/audit.py" "$OUT/glide2x.dll" --exports "$LIST" --extra _fxV2XGetTransport@4 \
     --imports G2NEXT.DLL,KERNEL32.dll,USER32.dll --next G2NEXT.DLL --x87 fnstcw
-python3 "$HERE/audit.py" "$OUT/fake/glide2x.dll" --exports "$LIST" \
+python3 "$HERE/audit.py" "$OUT/fake/glide2x.dll" --exports "$LIST" --extra _fxV2XGetTransport@4 \
     --imports KERNEL32.dll,USER32.dll --x87 fnstcw,flds
 md5sum "$OUT/glide2x.dll" "$OUT/fake/glide2x.dll"

@@ -9,6 +9,7 @@
               exports, without their @pop)
   --ordinals  also require each name at its minigl/exports.txt ordinal
   --imports   the only DLLs it may import from
+  --extra     names it exports beyond the list (g2rec: _fxV2XGetTransport@4), comma-separated
   --next      the DLL it forwards to: it must import exactly the --exports names from it
   --x87       the only x87 instructions allowed. A recorder never computes in floating point:
               it logs a float as its bits, so any other x87 instruction is a bug (and could
@@ -70,7 +71,7 @@ def pe_imports(p):
     return imports
 
 
-def audit(dll, exports_path, imports_ok, next_dll=None, x87_ok=(), ordinals=False):
+def audit(dll, exports_path, imports_ok, next_dll=None, x87_ok=(), ordinals=False, extra=()):
     """Returns (problems, summary)."""
     p = subprocess.run([OBJDUMP, "-p", dll], capture_output=True, text=True, check=True).stdout
     d = subprocess.run([OBJDUMP, "-d", dll], capture_output=True, text=True, check=True).stdout
@@ -85,13 +86,13 @@ def audit(dll, exports_path, imports_ok, next_dll=None, x87_ok=(), ordinals=Fals
         bad.append("x87 instructions outside %s: %s" % (sorted(x87_ok), x87))
     want = load_exports(exports_path)
     got = pe_exports(p)
-    if sorted(n for _, n in got) != sorted(n for _, n in want):
-        gn, wn = {n for _, n in got}, {n for _, n in want}
+    if sorted(n for _, n in got) != sorted([n for _, n in want] + list(extra)):
+        gn, wn = {n for _, n in got}, {n for _, n in want} | set(extra)
         bad.append("exports differ from %s: missing %s, extra %s"
                    % (exports_path, sorted(wn - gn)[:6], sorted(gn - wn)[:6]))
     elif ordinals:
         wo = dict((n, o) for o, n in want)
-        off = [(n, o, wo[n]) for o, n in got if wo[n] != o]
+        off = [(n, o, wo[n]) for o, n in got if n in wo and wo[n] != o]
         if off:
             bad.append("exports at other ordinals than %s: %s" % (exports_path, off[:6]))
     imps = pe_imports(p)
@@ -119,10 +120,12 @@ def main(argv):
     ap.add_argument("--ordinals", action="store_true")
     ap.add_argument("--imports", required=True)
     ap.add_argument("--next")
+    ap.add_argument("--extra", default="")
     ap.add_argument("--x87", default="fnstcw")
     a = ap.parse_args(argv)
     bad, summary = audit(a.dll, a.exports, a.imports.split(","), a.next,
-                         tuple(x for x in a.x87.split(",") if x), a.ordinals)
+                         tuple(x for x in a.x87.split(",") if x), a.ordinals,
+                         tuple(x for x in a.extra.split(",") if x))
     if bad:
         print("audit.py: %s FAILED:\n%s" % (a.dll, "\n".join("- " + b for b in bad)), file=sys.stderr)
         return 1

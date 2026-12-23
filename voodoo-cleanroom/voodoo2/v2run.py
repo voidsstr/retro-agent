@@ -225,6 +225,12 @@ def mglx_version(data):
 
 STUB_RE = re.compile(r"!!! STUB\b\s*(\S*)")
 UNSUPPORTED_RE = re.compile(r"!!! UNSUPPORTED\b\s*(.*)")
+# what the run drew with (WP8): mglx logs its switches once, one "pkt: step C - ..." or
+# "pkt: step B - <why>" line at each context (emit_pkt.c mgl_pkt_attach), and the packets it wrote
+# in its summary ("pkts=N"). gate.py tells step C from step B by these, never by a label.
+SWITCHES_RE = re.compile(r"^switches: (.*)$")
+PKT_STEP_RE = re.compile(r"\bpkt: step ([BC])\b(?: - (.*))?")
+PKTS_RE = re.compile(r"^summary\b.*?\bpkts=(\d+)")
 
 
 def mglx_log_checks(expected, log, path=MGLX_LOG_PATH):
@@ -234,7 +240,8 @@ def mglx_log_checks(expected, log, path=MGLX_LOG_PATH):
     unsupported argument and no cap."""
     info = {"expected": expected, "first_line": None, "first_line_ok": False, "lines": 0,
             "stub_lines": [], "unsupported_lines": [], "other_bang_lines": [], "truncated": False,
-            "size": None, "md5": None}
+            "size": None, "md5": None, "switches": None, "switches_differ": False,
+            "pkt_steps": [], "pkt_step_lines": [], "pkts": None}
     if log is None:
         return info, ["!!! mglx was staged and no log came back (%s) - nothing proves mglx drew this "
                       "run" % path]
@@ -259,6 +266,22 @@ def mglx_log_checks(expected, log, path=MGLX_LOG_PATH):
             info["other_bang_lines"].append(ln.strip())
         if "log truncated" in ln:
             info["truncated"] = True
+        m = SWITCHES_RE.match(ln.strip())
+        if m:
+            sw = dict(t.split("=", 1) for t in m.group(1).split() if "=" in t)
+            if info["switches"] is None:
+                info["switches"] = sw
+            elif sw != info["switches"]:
+                info["switches_differ"] = True
+        m = PKT_STEP_RE.search(ln)
+        if m:
+            info["pkt_steps"].append(m.group(1))
+            info["pkt_step_lines"].append(ln.strip())
+        m = PKTS_RE.match(ln.strip())
+        if m:
+            info["pkts"] = max(info["pkts"] or 0, int(m.group(1)))
+        elif ln.startswith("summary ") and info["pkts"] is None and "(more)" not in ln:
+            info["pkts"] = 0
     if info["stub_lines"]:
         out.append("!!! mglx.log: the game called %d stub(s) - %s" % (
             len(info["stub_lines"]), ", ".join(STUB_RE.search(x).group(1) for x in info["stub_lines"][:8])))
