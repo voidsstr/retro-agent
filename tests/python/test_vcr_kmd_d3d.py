@@ -1602,7 +1602,8 @@ G03_FUNCS = (("display/vcrdd_3d.c", ("BOOL VcrDd3dBaseline(", "BOOL VcrDd3dResid
                                       "static void clear_rects(")))
 G03_TYPES = (("display/vcrdd_3d.h", ("vcr3d_target", "vcr3d_regs", "vcr3d_draw")),
              ("display/vcrdd_d3d.c", ("vcr_d3dctx", "dp2walk")))
-G03_CONSTS = (("display/vcrdd_d3d.c", ("MAX_CTX", "RS_MAX", "TSS_MAX")),
+G03_CONSTS = (("display/vcrdd_d3d.c", ("MAX_CTX", "RS_MAX", "TSS_MAX",
+                                       "TEXREFUSE_LOGGED")),   # ctx_free's refusal summary (2026-12-23)
               ("display/vcrdd_3d.h", ("VCR3D_CLEAR_COLOR", "VCR3D_CLEAR_Z")),
               # the 514 'what' names (G01's allocation table; integration 2026-12-05)
               ("include/vcr_ioctl.h", ("VCR_DDE_FG_CTX_GONE", "VCR_DDE_G03_RESIDUE")))

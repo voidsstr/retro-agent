@@ -1,0 +1,1233 @@
+# boot_count=196 version=1 next_seq=9228 (1232 entries)
+  7997 15014.473s   dd inf DD_2D              00000002 00002434 00000000 00000000  2D engine released after 9268 ops
+  7998 15108.129s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  7999 15108.129s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8000 15108.129s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8001 15108.129s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8002 15108.129s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8003 15108.129s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8004 15108.129s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8005 15108.129s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8006 15108.629s   dd inf DD_ASSERT_MODE     00000000 00000001 00000000 00000000  DrvAssertMode
+  8007 15108.629s   dd inf DD_ENABLE_PDEV     00000500 000003c0 00000020 0000003c  DrvEnablePDEV mode 155
+  8008 15108.629s   mp inf MODESET_BEGIN      050003c0 0020003c 00000000 00000000  PHASE mode set
+  8009 15108.692s   mp inf MODESET_BEGIN      00000500 000003c0 00000020 0000003c  mode 155: 1280x960x32@60
+  8010 15108.692s   mp inf MODESET_PLL        0001a5e0 0001a5ce 0000b312 00000000  pll 108000 kHz -> 107982 kHz, refresh 59990 mHz
+  8011 15108.692s   mp inf MODESET_DONE       000c0081 003c0500 00001400 0000f618  mode set done
+  8012 15108.692s   mp inf MODESET_DONE       0000009b 00000000 00000000 00000000  PHASE mode set done
+  8013 15108.708s   mp inf MAP                00000001 c0000000 04000000 f03f2000  LFB mapped for the display driver
+  8014 15108.708s   dd inf DD_D3D             00000010 00000001 00000000 0000af90  armed: 32 bpp Direct3D ON (Diag\D3D32), Glide 3D reset off (Diag\Reset3D)
+  8015 15108.708s   dd inf DD_D3D             00000012 00000001 00000001 00000001  armed (Diag\D3DBigTex): textures to 2048, DXT1/3/5 ON, A8R8G8B8 ON, 26-bit texture addresses
+  8016 15108.708s   dd inf DD_ENGINE          00000001 00000013 00000003 00000000  armed: Diag\D3DSafe 13 (stale command FIFO guard ON, D3D baseline ON), Diag\D3DFeat 3  [D3DSafe: fifo baseline flipwait]
+  8017 15108.708s   mp inf MAP                00000002 d0000000 00a00000 ef9f2000  registers mapped for the display driver
+  8018 15108.708s   dd inf DD_2D              00000001 0000001f ef9f2000 00000001  2D engine on (registers at ef9f2000, FIFO free when empty 31)
+  8019 15108.708s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\Accel2DText not 1, the default) - EngTextOut
+  8020 15108.708s   dd inf DD_ENABLE_SURF     f3f42000 00001400 00000000 00000001  DrvEnableSurface 1280x960x32
+  8021 15108.708s   dd inf DD_ENABLE_SURF     00000001 00000040 00000040 00000002  hardware pointer available
+  8022 15108.708s   dd inf DD_DDRAW           00000001 00000000 03b4f000 03b50000  DirectDraw HAL: heap 0-3b4f000 (60732 KB), primary at 3b50000
+  8023 15108.708s   dd inf DD_DDRAW           00000001 00000000 03b4f000 03b50000  DirectDraw HAL: heap 0-3b4f000 (60732 KB), primary at 3b50000
+  8024 15108.708s   dd inf DD_DDRAW           00000006 00000001 00000000 00000000  DrvEnableDirectDraw
+  8025 15108.708s   dd inf DD_DDRAW           00000008 ddf41230 00000018 00000000  GetDriverInfo ddf41230
+  8026 15108.708s   dd inf DD_DDRAW           00000008 2e04ffa0 00000000 00000000  GetDriverInfo 2e04ffa0
+  8027 15108.708s   dd inf DD_DDRAW           00000008 ffaa7540 0000000c 88760028  GetDriverInfo ffaa7540
+  8028 15108.708s   dd inf DD_DDRAW           00000008 efd60cc2 0000000c 88760028  GetDriverInfo efd60cc2
+  8029 15108.708s   dd inf DD_DDRAW           00000008 efd60cc0 0000000c 88760028  GetDriverInfo efd60cc0
+  8030 15108.708s   dd inf DD_DDRAW           00000008 406b2f00 00000018 00000000  GetDriverInfo 406b2f00
+  8031 15108.708s   dd inf DD_DDRAW           00000008 6fe9ecde 00000014 00000000  GetDriverInfo 6fe9ecde
+  8032 15108.708s   dd inf DD_DDRAW           00000008 880baf30 00000024 88760028  GetDriverInfo 880baf30
+  8033 15108.708s   dd inf DD_DDRAW           00000008 fad16a23 00000008 88760028  GetDriverInfo fad16a23
+  8034 15108.708s   dd inf DD_DDRAW           00000008 80863800 00000010 88760028  GetDriverInfo 80863800
+  8035 15108.708s   dd inf DD_DDRAW           00000008 b1122b40 00000030 88760028  GetDriverInfo b1122b40
+  8036 15108.708s   dd inf DD_DDRAW           00000008 42e02f16 0000008c 88760028  GetDriverInfo 42e02f16
+  8037 15108.708s   dd inf DD_DDRAW           00000008 3b8a0466 00000028 88760028  GetDriverInfo 3b8a0466
+  8038 15108.723s   dd inf DD_DDRAW           00000006 00000000 00000000 00000000  DrvDisableDirectDraw
+  8039 15108.723s   mp inf MAP                00000003 ef9f2000 00000000 00000000  registers unmapped
+  8040 15108.723s   dd inf DD_2D              00000002 0000009a 00000000 00000000  2D engine released after 154 ops
+  8041 15108.989s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8042 15108.989s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8043 15108.989s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8044 15108.989s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8045 15108.989s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8046 15108.989s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8047 15108.989s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8048 15108.989s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8049 15108.989s   dd inf DD_DDRAW           00000004 00000001 00000000 00000000  DirectDraw exclusive 1
+  8050 15109.004s   dd inf DD_ASSERT_MODE     00000000 00000001 00000000 00000000  DrvAssertMode
+  8051 15109.004s   dd inf DD_ENABLE_PDEV     00000500 000003c0 00000020 00000055  DrvEnablePDEV mode 156
+  8052 15109.004s   mp inf MODESET_BEGIN      050003c0 00200055 00000000 00000000  PHASE mode set
+  8053 15109.020s   mp inf MODESET_BEGIN      00000500 000003c0 00000020 00000055  mode 156: 1280x960x32@85
+  8054 15109.020s   mp inf MODESET_PLL        00024414 00024447 0000a40a 00000000  pll 148500 kHz -> 148551 kHz, refresh 85031 mHz
+  8055 15109.020s   mp inf MODESET_DONE       000c0081 003c0500 00001400 00003e80  mode set done
+  8056 15109.020s   mp inf MODESET_DONE       0000009c 00000000 00000000 00000000  PHASE mode set done
+  8057 15109.036s   mp inf MAP                00000001 c0000000 04000000 f03f2000  LFB mapped for the display driver
+  8058 15109.036s   dd inf DD_D3D             00000010 00000001 00000000 0000af90  armed: 32 bpp Direct3D ON (Diag\D3D32), Glide 3D reset off (Diag\Reset3D)
+  8059 15109.036s   dd inf DD_D3D             00000012 00000001 00000001 00000001  armed (Diag\D3DBigTex): textures to 2048, DXT1/3/5 ON, A8R8G8B8 ON, 26-bit texture addresses
+  8060 15109.036s   dd inf DD_ENGINE          00000001 00000013 00000003 00000000  armed: Diag\D3DSafe 13 (stale command FIFO guard ON, D3D baseline ON), Diag\D3DFeat 3  [D3DSafe: fifo baseline flipwait]
+  8061 15109.036s   mp inf MAP                00000002 d0000000 00a00000 ef9f2000  registers mapped for the display driver
+  8062 15109.036s   dd inf DD_2D              00000001 0000001f ef9f2000 00000001  2D engine on (registers at ef9f2000, FIFO free when empty 31)
+  8063 15109.036s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\Accel2DText not 1, the default) - EngTextOut
+  8064 15109.036s   dd inf DD_ENABLE_SURF     f3f42000 00001400 00000000 00000001  DrvEnableSurface 1280x960x32
+  8065 15109.036s   dd inf DD_ENABLE_SURF     00000001 00000040 00000040 00000002  hardware pointer available
+  8066 15109.036s   dd inf DD_DDRAW           00000001 00000000 03b4f000 03b50000  DirectDraw HAL: heap 0-3b4f000 (60732 KB), primary at 3b50000
+  8067 15109.036s   dd inf DD_DDRAW           00000001 00000000 03b4f000 03b50000  DirectDraw HAL: heap 0-3b4f000 (60732 KB), primary at 3b50000
+  8068 15109.036s   dd inf DD_DDRAW           00000006 00000001 00000000 00000000  DrvEnableDirectDraw
+  8069 15109.036s   dd inf DD_DDRAW           00000008 ddf41230 00000018 00000000  GetDriverInfo ddf41230
+  8070 15109.036s   dd inf DD_DDRAW           00000008 2e04ffa0 00000000 00000000  GetDriverInfo 2e04ffa0
+  8071 15109.036s   dd inf DD_DDRAW           00000008 ffaa7540 0000000c 88760028  GetDriverInfo ffaa7540
+  8072 15109.036s   dd inf DD_DDRAW           00000008 efd60cc2 0000000c 88760028  GetDriverInfo efd60cc2
+  8073 15109.036s   dd inf DD_DDRAW           00000008 efd60cc0 0000000c 88760028  GetDriverInfo efd60cc0
+  8074 15109.036s   dd inf DD_DDRAW           00000008 406b2f00 00000018 00000000  GetDriverInfo 406b2f00
+  8075 15109.036s   dd inf DD_DDRAW           00000008 6fe9ecde 00000014 00000000  GetDriverInfo 6fe9ecde
+  8076 15109.036s   dd inf DD_DDRAW           00000008 880baf30 00000024 88760028  GetDriverInfo 880baf30
+  8077 15109.036s   dd inf DD_DDRAW           00000008 fad16a23 00000008 88760028  GetDriverInfo fad16a23
+  8078 15109.036s   dd inf DD_DDRAW           00000008 80863800 00000010 88760028  GetDriverInfo 80863800
+  8079 15109.036s   dd inf DD_DDRAW           00000008 b1122b40 00000030 88760028  GetDriverInfo b1122b40
+  8080 15109.036s   dd inf DD_DDRAW           00000008 42e02f16 0000008c 88760028  GetDriverInfo 42e02f16
+  8081 15109.036s   dd inf DD_DDRAW           00000008 3b8a0466 00000028 88760028  GetDriverInfo 3b8a0466
+  8082 15109.051s   dd inf DD_DDRAW           00000006 00000000 00000000 00000000  DrvDisableDirectDraw
+  8083 15109.051s   mp inf MAP                00000003 ef9f2000 00000000 00000000  registers unmapped
+  8084 15109.051s   dd inf DD_2D              00000002 00000037 00000000 00000000  2D engine released after 55 ops
+  8085 15109.145s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8086 15109.145s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8087 15109.145s   dd inf DD_D3D             00000019 004b0000 00e10000 050003c0  tiled shadow e10000 for colour 4b0000: 1280x960 x32, 40 tiles, 4915200 bytes
+  8088 15109.145s   dd inf DD_D3D             00000019 00960000 012c0000 050003c0  tiled shadow 12c0000 for Z 960000: 1280x960 x32, 40 tiles, 4915200 bytes
+  8089 15109.145s   dd inf DD_D3D             00000001 00000001 00e10000 012c0000  ContextCreate 1: target e10000 (1280x960 pitch 5120, 32 bpp 3D), z 12c0000, pid 1080
+  8090 15109.161s   dd WRN DD_D3D             0000000f 00000003 00001400 00960000  SETRENDERTARGET (not drawn) refused: the Z buffer (pitch) does not fit a 32 bpp target
+  8091 15109.161s   dd inf DD_SET_PALETTE     00404040 00808080 00000000 00000002  gamma ramp loaded (entry 64 404040, 128 808080)
+  8092 15109.536s   dd WRN DD_D3D             0000000f 00000003 00001400 00960000  SETRENDERTARGET (not drawn) refused: the Z buffer (pitch) does not fit a 32 bpp target
+  8093 15109.536s   dd WRN DD_D3D             0000000f 00000003 00001400 00960000  SETRENDERTARGET (not drawn) refused: the Z buffer (pitch) does not fit a 32 bpp target
+  8094 15111.614s   dd WRN DD_D3D             0000000f 00000003 00001400 00960000  SETRENDERTARGET (not drawn) refused: the Z buffer (pitch) does not fit a 32 bpp target
+  8095 15111.645s   dd WRN DD_D3D             0000000f 00000003 00001400 00960000  SETRENDERTARGET (not drawn) refused: the Z buffer (pitch) does not fit a 32 bpp target
+  8096 15111.661s   mp inf USER_MAP           000000dd c0000000 04000000 114c0000  DirectDraw video memory view: ok
+  8097 15111.676s   dd inf DD_D3D             00000015 04000000 00000000 00045110  combine 1: cp 4000000 tm 0 tm1 0 am 45110 fmt 0 0x0 two 0
+  8098 15111.676s   dd inf DD_D3D             00000016 00000003 00000003 00000001  combine 1 ops: s0 3 2 0 a 3 2 0 s1 1 a 1
+  8099 15111.676s   dd inf DD_D3D             00000015 0c482405 08241fc9 00045110  combine 2: cp c482405 tm 8241fc9 tm1 0 am 45110 fmt 20 256x128 two 0
+  8100 15111.676s   dd inf DD_D3D             00000016 00000004 00000004 00000001  combine 2 ops: s0 4 2 0 a 4 2 0 s1 1 a 1
+  8101 15111.676s   dd inf DD_D3D             00000017 02637000 00637002 00300000  combine 2 tex: at 2637000 pitch 1024 base 637002 tlod 300000 mip 76630005 caps 10005000
+  8102 15111.723s   dd inf DD_D3D             00000015 0c482405 8824110f 00000000  combine 3: cp c482405 tm 8824110f tm1 0 am 0 fmt 31545844 512x512 two 0
+  8103 15111.723s   dd inf DD_D3D             00000016 00000004 00000004 00000001  combine 3 ops: s0 4 2 0 a 4 2 0 s1 1 a 1
+  8104 15111.723s   dd inf DD_D3D             00000017 02677000 00697002 40000208  combine 3 tex: at 2677000 pitch 131072 base 697002 tlod 40000208 mip 76630005 caps 10005000
+  8105 15111.817s   dd inf DD_D3D             00000019 03b50000 02699000 050003c0  tiled shadow 2699000 for colour 3b50000: 1280x960 x32, 40 tiles, 4915200 bytes
+  8106 15111.833s   dd inf DD_D3D             00000015 0c482405 882413c9 00045110  combine 4: cp c482405 tm 882413c9 tm1 0 am 45110 fmt 35545844 128x64 two 0
+  8107 15111.833s   dd inf DD_D3D             00000016 00000004 00000004 00000001  combine 4 ops: s0 4 2 0 a 4 2 0 s1 1 a 1
+  8108 15111.833s   dd inf DD_D3D             00000017 02697000 0068f002 00300104  combine 4 tex: at 2697000 pitch 8192 base 68f002 tlod 300104 mip 76630005 caps 10005000
+  8109 15169.614s   dd inf DD_D3D             00000015 0c002401 00024bcf 00000000  combine 5: cp c002401 tm 24bcf tm1 8824110f am 0 fmt 31545844 128x128 two 1
+  8110 15169.614s   dd inf DD_D3D             00000016 00000004 00000001 00000004  combine 5 ops: s0 4 2 3 a 1 2 0 s1 4 a 1
+  8111 15169.614s   dd inf DD_D3D             00000017 02637000 00679ad2 40300208  combine 5 tex: at 2637000 pitch 8192 base 679ad2 tlod 40300208 mip 76630005 caps 10405000
+  8112 15169.661s   dd inf DD_D3D             00000015 0c002401 00024bcf 00000000  combine 6: cp c002401 tm 24bcf tm1 8824110f am 0 fmt 31545844 32x16 two 1
+  8113 15169.661s   dd inf DD_D3D             00000016 00000004 00000001 00000004  combine 6 ops: s0 4 2 3 a 1 2 0 s1 4 a 1
+  8114 15169.661s   dd inf DD_D3D             00000017 0267c5a0 00b89002 40300208  combine 6 tex: at 267c5a0 pitch 256 base b89002 tlod 40300208 mip 76630005 caps 10405000
+  8115 15169.676s   dd inf DD_D3D             00000015 0c002401 00024bcf 00000000  combine 7: cp c002401 tm 24bcf tm1 8824110f am 0 fmt 31545844 16x16 two 1
+  8116 15169.676s   dd inf DD_D3D             00000016 00000004 00000001 00000004  combine 7 ops: s0 4 2 3 a 1 2 0 s1 4 a 1
+  8117 15169.676s   dd inf DD_D3D             00000017 0267c720 00bc9002 40300208  combine 7 tex: at 267c720 pitch 128 base bc9002 tlod 40300208 mip 76630005 caps 10405000
+  8118 15169.739s   dd inf DD_D3D             00000015 0c482405 8824110f 00000000  combine 8: cp c482405 tm 8824110f tm1 0 am 0 fmt 31545844 8x16 two 0
+  8119 15169.739s   dd inf DD_D3D             00000016 00000004 00000004 00000004  combine 8 ops: s0 4 2 0 a 4 2 0 s1 4 a 4
+  8120 15169.739s   dd inf DD_D3D             00000017 0267c7f0 006772f2 00200410  combine 8 tex: at 267c7f0 pitch 64 base 6772f2 tlod 200410 mip 76630005 caps 10405000
+  8121 15169.739s   dd inf DD_D3D             00000015 0c002405 8824110f 00000000  combine 9: cp c002405 tm 8824110f tm1 0 am 0 fmt 31545844 128x128 two 0
+  8122 15169.739s   dd inf DD_D3D             00000016 00000004 00000002 00000001  combine 9 ops: s0 4 2 0 a 2 2 0 s1 1 a 1
+  8123 15169.739s   dd inf DD_D3D             00000017 0267c880 00674882 00000504  combine 9 tex: at 267c880 pitch 8192 base 674882 tlod 504 mip 76630005 caps 10405000
+  8124 15185.223s   dd inf DD_D3D             0000001c 00000100 088ddb9c 00ccd214  prof 256 frames 143514524 kc: d3d 13423124 kc/2282 calls, 134352 tris (256 flips)
+  8125 15185.223s   dd inf DD_D3D             0000001d 0042b667 001646d1 00758573  prof room 4372071 kc/419733 calls/1459921 reads, sync 7701875 kc/520
+  8126 15185.223s   dd inf DD_D3D             0000001e 00001401 0000003b 0032a716  prof lock 5121 kc/59 calls, copy 3319574 kc/257 copies
+  8127 15185.223s   dd inf DD_D3D             0000001f 00757d94 00000100 00000000  prof flip 7699860 kc/256 calls, 0 answered WASSTILLDRAWING
+  8128 15185.223s   dd inf DD_D3D             00000020 000003b1 00000028 00001d51  prof log 945 kc/40 IOCTLs sent, 7505 dropped by the gate
+  8129 15203.817s   dd inf DD_D3D             0000001c 00000100 022aa671 00d819ec  prof 256 frames 36349553 kc: d3d 14162412 kc/2560 calls, 152064 tris (256 flips)
+  8130 15203.817s   dd inf DD_D3D             0000001d 003da8c1 0015bf3f 007c4196  prof room 4040897 kc/474368 calls/1425215 reads, sync 8143254 kc/513
+  8131 15203.817s   dd inf DD_D3D             0000001e 00000000 00000000 00327b12  prof lock 0 kc/0 calls, copy 3308306 kc/256 copies
+  8132 15203.817s   dd inf DD_D3D             0000001f 007c8644 00000100 00000000  prof flip 8160836 kc/256 calls, 0 answered WASSTILLDRAWING
+  8133 15203.817s   dd inf DD_D3D             00000020 00000000 00000000 00000b00  prof log 0 kc/0 IOCTLs sent, 2816 dropped by the gate
+  8134 15221.583s   dd inf DD_D3D             0000001c 00000100 02120d21 00d78676  prof 256 frames 34737441 kc: d3d 14124662 kc/2560 calls, 152064 tris (256 flips)
+  8135 15221.583s   dd inf DD_D3D             0000001d 003bd2ed 0015af46 007c3a39  prof room 3920621 kc/474368 calls/1421126 reads, sync 8141369 kc/512
+  8136 15221.583s   dd inf DD_D3D             0000001e 00000000 00000000 00327b09  prof lock 0 kc/0 calls, copy 3308297 kc/256 copies
+  8137 15221.583s   dd inf DD_D3D             0000001f 007c7af0 00000100 00000000  prof flip 8157936 kc/256 calls, 0 answered WASSTILLDRAWING
+  8138 15221.583s   dd inf DD_D3D             00000020 00000000 00000000 00000b00  prof log 0 kc/0 IOCTLs sent, 2816 dropped by the gate
+  8139 15235.958s   dd inf DD_D3D             0000001c 00000100 01ac6f4e 00c86c83  prof 256 frames 28077902 kc: d3d 13134979 kc/1445 calls, 98400 tris (256 flips)
+  8140 15235.958s   dd inf DD_D3D             0000001d 0071a8d3 00294759 0058c75b  prof room 7448787 kc/309258 calls/2705241 reads, sync 5818203 kc/514
+  8141 15235.958s   dd inf DD_D3D             0000001e 00002f86 00000007 003274a1  prof lock 12166 kc/7 calls, copy 3306657 kc/256 copies
+  8142 15235.958s   dd inf DD_D3D             0000001f 0058ddc0 00000100 00000000  prof flip 5823936 kc/256 calls, 0 answered WASSTILLDRAWING
+  8143 15235.958s   dd inf DD_D3D             00000020 00000000 00000000 00000ccd  prof log 0 kc/0 IOCTLs sent, 3277 dropped by the gate
+  8144 15243.364s   dd inf DD_D3D             0000001c 00000100 00dc9426 009cdf7c  prof 256 frames 14455846 kc: d3d 10280828 kc/256 calls, 41216 tris (256 flips)
+  8145 15243.364s   dd inf DD_D3D             0000001d 008f24a1 0030c778 0032746c  prof room 9381025 kc/133120 calls/3196792 reads, sync 3306604 kc/512
+  8146 15243.364s   dd inf DD_D3D             0000001e 00000000 00000000 003275e7  prof lock 0 kc/0 calls, copy 3306983 kc/256 copies
+  8147 15243.364s   dd inf DD_D3D             0000001f 0032c060 00000100 00000000  prof flip 3326048 kc/256 calls, 0 answered WASSTILLDRAWING
+  8148 15243.364s   dd inf DD_D3D             00000020 00000000 00000000 00000e00  prof log 0 kc/0 IOCTLs sent, 3584 dropped by the gate
+  8149 15250.739s   dd inf DD_D3D             0000001c 00000100 00dc7314 009cccb1  prof 256 frames 14447380 kc: d3d 10276017 kc/256 calls, 41216 tris (256 flips)
+  8150 15250.739s   dd inf DD_D3D             0000001d 008f097a 0030b7e6 003274a9  prof room 9374074 kc/133120 calls/3192806 reads, sync 3306665 kc/512
+  8151 15250.739s   dd inf DD_D3D             0000001e 00000000 00000000 0032756a  prof lock 0 kc/0 calls, copy 3306858 kc/256 copies
+  8152 15250.739s   dd inf DD_D3D             0000001f 0032b917 00000100 00000000  prof flip 3324183 kc/256 calls, 0 answered WASSTILLDRAWING
+  8153 15250.739s   dd inf DD_D3D             00000020 00000000 00000000 00000e00  prof log 0 kc/0 IOCTLs sent, 3584 dropped by the gate
+  8154 15258.114s   dd inf DD_D3D             0000001c 00000100 00dc7235 009ccb6c  prof 256 frames 14447157 kc: d3d 10275692 kc/256 calls, 41216 tris (256 flips)
+  8155 15258.114s   dd inf DD_D3D             0000001d 008f14b3 0030c6b5 00327552  prof room 9376947 kc/133120 calls/3196597 reads, sync 3306834 kc/512
+  8156 15258.114s   dd inf DD_D3D             0000001e 00000000 00000000 003274d2  prof lock 0 kc/0 calls, copy 3306706 kc/256 copies
+  8157 15258.114s   dd inf DD_D3D             0000001f 0032b485 00000100 00000000  prof flip 3323013 kc/256 calls, 0 answered WASSTILLDRAWING
+  8158 15258.114s   dd inf DD_D3D             00000020 00000000 00000000 00000e00  prof log 0 kc/0 IOCTLs sent, 3584 dropped by the gate
+  8159 15265.520s   dd inf DD_D3D             0000001c 00000100 00dc9214 009ce5d2  prof 256 frames 14455316 kc: d3d 10282450 kc/256 calls, 41216 tris (256 flips)
+  8160 15265.520s   dd inf DD_D3D             0000001d 008f1e1d 0030b1bf 00327244  prof room 9379357 kc/133120 calls/3191231 reads, sync 3306052 kc/512
+  8161 15265.520s   dd inf DD_D3D             0000001e 00000000 00000000 003271ca  prof lock 0 kc/0 calls, copy 3305930 kc/256 copies
+  8162 15265.520s   dd inf DD_D3D             0000001f 0032b3cc 00000100 00000000  prof flip 3322828 kc/256 calls, 0 answered WASSTILLDRAWING
+  8163 15265.520s   dd inf DD_D3D             00000020 00000000 00000000 00000e00  prof log 0 kc/0 IOCTLs sent, 3584 dropped by the gate
+  8164 15273.833s   dd inf DD_D3D             0000001c 00000100 00f84206 009cee69  prof 256 frames 16269830 kc: d3d 10284649 kc/256 calls, 41216 tris (256 flips)
+  8165 15273.833s   dd inf DD_D3D             0000001d 008f816b 003016cc 003274a8  prof room 9404779 kc/133120 calls/3151564 reads, sync 3306664 kc/512
+  8166 15273.833s   dd inf DD_D3D             0000001e 00000000 00000000 00327442  prof lock 0 kc/0 calls, copy 3306562 kc/256 copies
+  8167 15273.833s   dd inf DD_D3D             0000001f 0032b6ed 00000100 00000000  prof flip 3323629 kc/256 calls, 0 answered WASSTILLDRAWING
+  8168 15273.833s   dd inf DD_D3D             00000020 00000000 00000000 00000e00  prof log 0 kc/0 IOCTLs sent, 3584 dropped by the gate
+  8169 15281.223s   dd inf DD_D3D             0000001c 00000100 00dc7377 009ccd67  prof 256 frames 14447479 kc: d3d 10276199 kc/256 calls, 41216 tris (256 flips)
+  8170 15281.223s   dd inf DD_D3D             0000001d 008f0578 0030c97d 0032704d  prof room 9373048 kc/133120 calls/3197309 reads, sync 3305549 kc/512
+  8171 15281.223s   dd inf DD_D3D             0000001e 00000000 00000000 0032709e  prof lock 0 kc/0 calls, copy 3305630 kc/256 copies
+  8172 15281.223s   dd inf DD_D3D             0000001f 0032b302 00000100 00000000  prof flip 3322626 kc/256 calls, 0 answered WASSTILLDRAWING
+  8173 15281.223s   dd inf DD_D3D             00000020 00000000 00000000 00000e00  prof log 0 kc/0 IOCTLs sent, 3584 dropped by the gate
+  8174 15288.629s   dd inf DD_D3D             0000001c 00000100 00dc8dcf 009cd85a  prof 256 frames 14454223 kc: d3d 10279002 kc/256 calls, 41216 tris (256 flips)
+  8175 15288.629s   dd inf DD_D3D             0000001d 008f1a02 00308bab 003273f6  prof room 9378306 kc/133120 calls/3181483 reads, sync 3306486 kc/512
+  8176 15288.629s   dd inf DD_D3D             0000001e 00000000 00000000 00327380  prof lock 0 kc/0 calls, copy 3306368 kc/256 copies
+  8177 15288.629s   dd inf DD_D3D             0000001f 0032b632 00000100 00000000  prof flip 3323442 kc/256 calls, 0 answered WASSTILLDRAWING
+  8178 15288.629s   dd inf DD_D3D             00000020 00000000 00000000 00000e00  prof log 0 kc/0 IOCTLs sent, 3584 dropped by the gate
+  8179 15296.036s   dd inf DD_D3D             0000001c 00000100 00dc84be 009cd6cb  prof 256 frames 14451902 kc: d3d 10278603 kc/256 calls, 41216 tris (256 flips)
+  8180 15296.036s   dd inf DD_D3D             0000001d 008f0347 0030a6f7 00327654  prof room 9372487 kc/133120 calls/3188471 reads, sync 3307092 kc/512
+  8181 15296.036s   dd inf DD_D3D             0000001e 00000000 00000000 003275fb  prof lock 0 kc/0 calls, copy 3307003 kc/256 copies
+  8182 15296.036s   dd inf DD_D3D             0000001f 0032b869 00000100 00000000  prof flip 3324009 kc/256 calls, 0 answered WASSTILLDRAWING
+  8183 15296.036s   dd inf DD_D3D             00000020 00000000 00000000 00000e00  prof log 0 kc/0 IOCTLs sent, 3584 dropped by the gate
+  8184 15303.426s   dd inf DD_D3D             0000001c 00000100 00dc9805 009cdd85  prof 256 frames 14456837 kc: d3d 10280325 kc/256 calls, 41216 tris (256 flips)
+  8185 15303.426s   dd inf DD_D3D             0000001d 008f1171 0030c6ec 00327450  prof room 9376113 kc/133120 calls/3196652 reads, sync 3306576 kc/512
+  8186 15303.426s   dd inf DD_D3D             0000001e 00000000 00000000 003272c6  prof lock 0 kc/0 calls, copy 3306182 kc/256 copies
+  8187 15303.426s   dd inf DD_D3D             0000001f 0032b3ce 00000100 00000000  prof flip 3322830 kc/256 calls, 0 answered WASSTILLDRAWING
+  8188 15303.426s   dd inf DD_D3D             00000020 00000000 00000000 00000e00  prof log 0 kc/0 IOCTLs sent, 3584 dropped by the gate
+  8189 15311.739s   dd inf DD_D3D             0000001c 00000100 00f849c4 009cf7cf  prof 256 frames 16271812 kc: d3d 10287055 kc/256 calls, 41216 tris (256 flips)
+  8190 15311.739s   dd inf DD_D3D             0000001d 008f85a8 00301a05 003273d0  prof room 9405864 kc/133120 calls/3152389 reads, sync 3306448 kc/512
+  8191 15311.739s   dd inf DD_D3D             0000001e 00000000 00000000 00327370  prof lock 0 kc/0 calls, copy 3306352 kc/256 copies
+  8192 15311.739s   dd inf DD_D3D             0000001f 0032bafc 00000100 00000000  prof flip 3324668 kc/256 calls, 0 answered WASSTILLDRAWING
+  8193 15311.739s   dd inf DD_D3D             00000020 00000000 00000000 00000e00  prof log 0 kc/0 IOCTLs sent, 3584 dropped by the gate
+  8194 15319.129s   dd inf DD_D3D             0000001c 00000100 00dc89fd 009cd3e0  prof 256 frames 14453245 kc: d3d 10277856 kc/256 calls, 41216 tris (256 flips)
+  8195 15319.129s   dd inf DD_D3D             0000001d 008f06eb 0030c0f0 003273b0  prof room 9373419 kc/133120 calls/3195120 reads, sync 3306416 kc/512
+  8196 15319.129s   dd inf DD_D3D             0000001e 00000000 00000000 0032724a  prof lock 0 kc/0 calls, copy 3306058 kc/256 copies
+  8197 15319.129s   dd inf DD_D3D             0000001f 0032b701 00000100 00000000  prof flip 3323649 kc/256 calls, 0 answered WASSTILLDRAWING
+  8198 15319.129s   dd inf DD_D3D             00000020 00000000 00000000 00000e00  prof log 0 kc/0 IOCTLs sent, 3584 dropped by the gate
+  8199 15326.504s   dd inf DD_D3D             0000001c 00000100 00dc86a4 009cd483  prof 256 frames 14452388 kc: d3d 10278019 kc/256 calls, 41216 tris (256 flips)
+  8200 15326.504s   dd inf DD_D3D             0000001d 008f0d50 0030beff 00327816  prof room 9375056 kc/133120 calls/3194623 reads, sync 3307542 kc/512
+  8201 15326.504s   dd inf DD_D3D             0000001e 00000000 00000000 003276c3  prof lock 0 kc/0 calls, copy 3307203 kc/256 copies
+  8202 15326.504s   dd inf DD_D3D             0000001f 0032b98f 00000100 00000000  prof flip 3324303 kc/256 calls, 0 answered WASSTILLDRAWING
+  8203 15326.504s   dd inf DD_D3D             00000020 00000000 00000000 00000e00  prof log 0 kc/0 IOCTLs sent, 3584 dropped by the gate
+  8204 15333.911s   dd inf DD_D3D             0000001c 00000100 00dc7a2f 009cce28  prof 256 frames 14449199 kc: d3d 10276392 kc/256 calls, 41216 tris (256 flips)
+  8205 15333.911s   dd inf DD_D3D             0000001d 008f14a8 0030c72f 00327566  prof room 9376936 kc/133120 calls/3196719 reads, sync 3306854 kc/512
+  8206 15333.911s   dd inf DD_D3D             0000001e 00000000 00000000 003274ed  prof lock 0 kc/0 calls, copy 3306733 kc/256 copies
+  8207 15333.911s   dd inf DD_D3D             0000001f 0032b7ea 00000100 00000000  prof flip 3323882 kc/256 calls, 0 answered WASSTILLDRAWING
+  8208 15333.911s   dd inf DD_D3D             00000020 00000000 00000000 00000e00  prof log 0 kc/0 IOCTLs sent, 3584 dropped by the gate
+  8209 15341.286s   dd inf DD_D3D             0000001c 00000100 00dc7727 009cce90  prof 256 frames 14448423 kc: d3d 10276496 kc/256 calls, 41216 tris (256 flips)
+  8210 15341.286s   dd inf DD_D3D             0000001d 008f0c5d 0030c3f2 0032740b  prof room 9374813 kc/133120 calls/3195890 reads, sync 3306507 kc/512
+  8211 15341.286s   dd inf DD_D3D             0000001e 00000000 00000000 0032738f  prof lock 0 kc/0 calls, copy 3306383 kc/256 copies
+  8212 15341.286s   dd inf DD_D3D             0000001f 0032b3f8 00000100 00000000  prof flip 3322872 kc/256 calls, 0 answered WASSTILLDRAWING
+  8213 15341.286s   dd inf DD_D3D             00000020 00000000 00000000 00000e00  prof log 0 kc/0 IOCTLs sent, 3584 dropped by the gate
+  8214 15348.692s   dd inf DD_D3D             0000001c 00000100 00dc7e7e 009cd086  prof 256 frames 14450302 kc: d3d 10276998 kc/256 calls, 41216 tris (256 flips)
+  8215 15348.692s   dd inf DD_D3D             0000001d 008f113a 0030b88f 003271e1  prof room 9376058 kc/133120 calls/3192975 reads, sync 3305953 kc/512
+  8216 15348.692s   dd inf DD_D3D             0000001e 00000000 00000000 00327194  prof lock 0 kc/0 calls, copy 3305876 kc/256 copies
+  8217 15348.692s   dd inf DD_D3D             0000001f 0032b9d6 00000100 00000000  prof flip 3324374 kc/256 calls, 0 answered WASSTILLDRAWING
+  8218 15348.692s   dd inf DD_D3D             00000020 00000000 00000000 00000e00  prof log 0 kc/0 IOCTLs sent, 3584 dropped by the gate
+  8219 15356.083s   dd inf DD_D3D             0000001c 00000100 00dc9c2d 009cd669  prof 256 frames 14457901 kc: d3d 10278505 kc/256 calls, 41216 tris (256 flips)
+  8220 15356.083s   dd inf DD_D3D             0000001d 008f0ed6 0030c4f8 00327738  prof room 9375446 kc/133120 calls/3196152 reads, sync 3307320 kc/512
+  8221 15356.083s   dd inf DD_D3D             0000001e 00000000 00000000 003276c1  prof lock 0 kc/0 calls, copy 3307201 kc/256 copies
+  8222 15356.083s   dd inf DD_D3D             0000001f 0032bc27 00000100 00000000  prof flip 3324967 kc/256 calls, 0 answered WASSTILLDRAWING
+  8223 15356.083s   dd inf DD_D3D             00000020 00000000 00000000 00000e00  prof log 0 kc/0 IOCTLs sent, 3584 dropped by the gate
+  8224 15362.661s   dd inf DD_D3D             00000015 0c482405 8824130f 0104511d  combine 10: cp c482405 tm 8824130f tm1 0 am 104511d fmt 35545844 4x4 two 0
+  8225 15362.661s   dd inf DD_D3D             00000016 00000004 00000004 00000001  combine 10 ops: s0 4 2 0 a 4 2 0 s1 1 a 1
+  8226 15362.661s   dd inf DD_D3D             00000017 0267f350 00669e12 00000818  combine 10 tex: at 267f350 pitch 16 base 669e12 tlod 818 mip 76630005 caps 10405000
+  8227 15365.192s   dd inf DD_D3D             0000001c 00000100 010e9437 00c8b0c2  prof 256 frames 17732663 kc: d3d 13152450 kc/325 calls, 208865 tris (256 flips)
+  8228 15365.192s   dd inf DD_D3D             0000001d 00a1992e 0045a6fe 00328d09  prof room 10590510 kc/637747 calls/4564734 reads, sync 3312905 kc/513
+  8229 15365.192s   dd inf DD_D3D             0000001e 00001857 00000010 003273b9  prof lock 6231 kc/16 calls, copy 3306425 kc/256 copies
+  8230 15365.192s   dd inf DD_D3D             0000001f 0032b5e1 00000100 00000000  prof flip 3323361 kc/256 calls, 0 answered WASSTILLDRAWING
+  8231 15365.192s   dd inf DD_D3D             00000020 00000038 00000003 000010d8  prof log 56 kc/3 IOCTLs sent, 4312 dropped by the gate
+  8232 15366.629s   dd inf DD_D3D             0000001c 00000007 002a55ed 000d5e1a  prof 7 frames 2774509 kc: d3d 876058 kc/30 calls, 35520 tris (mode off)
+  8233 15366.629s   dd inf DD_D3D             0000001d 0007e2c4 0005b536 00015e7f  prof room 516804 kc/107191 calls/374070 reads, sync 89727 kc/14
+  8234 15366.629s   dd inf DD_D3D             0000001e 00000000 00000000 00015e7c  prof lock 0 kc/0 calls, copy 89724 kc/7 copies
+  8235 15366.629s   dd inf DD_D3D             0000001f 00016014 00000007 00000000  prof flip 90132 kc/7 calls, 0 answered WASSTILLDRAWING
+  8236 15366.629s   dd inf DD_D3D             00000020 00000000 00000000 00000fd4  prof log 0 kc/0 IOCTLs sent, 4052 dropped by the gate
+  8237 15366.629s   dd inf DD_DDRAW           0000000c 00000000 00000000 00000000  flips 0: retrace 0, deadline 0, superseded 0, pending 0 (mode off)
+  8238 15366.629s   dd inf DD_DDRAW           0000000d 0000015d 00000000 000033b3  flip reads 5384: longest 349 us; longest wait 0 us; deadline 13235 us
+  8239 15366.629s   dd inf DD_ASSERT_MODE     00000000 00000001 00000000 00000000  DrvAssertMode
+  8240 15366.629s   dd inf DD_ENABLE_PDEV     00000500 00000400 00000020 00000055  DrvEnablePDEV mode 159
+  8241 15366.629s   mp inf MODESET_BEGIN      05000400 00200055 00000000 00000000  PHASE mode set
+  8242 15366.645s   mp inf MODESET_BEGIN      00000500 00000400 00000020 00000055  mode 159: 1280x1024x32@85
+  8243 15366.645s   mp inf MODESET_PLL        0002673c 0002673b 00004005 00000000  pll 157500 kHz -> 157499 kHz, refresh 85023 mHz
+  8244 15366.645s   mp inf MODESET_DONE       000c0081 00400500 00001400 00003e80  mode set done
+  8245 15366.645s   mp inf MODESET_DONE       0000009f 00000000 00000000 00000000  PHASE mode set done
+  8246 15366.661s   mp inf MAP                00000001 c0000000 04000000 f03f2000  LFB mapped for the display driver
+  8247 15366.661s   dd inf DD_D3D             00000010 00000001 00000000 0000af90  armed: 32 bpp Direct3D ON (Diag\D3D32), Glide 3D reset off (Diag\Reset3D)
+  8248 15366.661s   dd inf DD_D3D             00000012 00000001 00000001 00000001  armed (Diag\D3DBigTex): textures to 2048, DXT1/3/5 ON, A8R8G8B8 ON, 26-bit texture addresses
+  8249 15366.661s   dd inf DD_ENGINE          00000001 00000013 00000003 00000000  armed: Diag\D3DSafe 13 (stale command FIFO guard ON, D3D baseline ON), Diag\D3DFeat 3  [D3DSafe: fifo baseline flipwait]
+  8250 15366.661s   mp inf MAP                00000002 d0000000 00a00000 ef9f2000  registers mapped for the display driver
+  8251 15366.661s   dd inf DD_2D              00000001 0000001f ef9f2000 00000001  2D engine on (registers at ef9f2000, FIFO free when empty 31)
+  8252 15366.661s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\Accel2DText not 1, the default) - EngTextOut
+  8253 15366.661s   dd inf DD_ENABLE_SURF     f3ef2000 00001400 00000000 00000001  DrvEnableSurface 1280x1024x32
+  8254 15366.661s   dd inf DD_ENABLE_SURF     00000001 00000040 00000040 00000002  hardware pointer available
+  8255 15366.661s   dd inf DD_DDRAW           00000001 00000000 03aff000 03b00000  DirectDraw HAL: heap 0-3aff000 (60412 KB), primary at 3b00000
+  8256 15366.661s   dd inf DD_DDRAW           00000001 00000000 03aff000 03b00000  DirectDraw HAL: heap 0-3aff000 (60412 KB), primary at 3b00000
+  8257 15366.661s   dd inf DD_DDRAW           00000006 00000001 00000000 00000000  DrvEnableDirectDraw
+  8258 15366.661s   dd inf DD_DDRAW           00000008 ddf41230 00000018 00000000  GetDriverInfo ddf41230
+  8259 15366.661s   dd inf DD_DDRAW           00000008 2e04ffa0 00000000 00000000  GetDriverInfo 2e04ffa0
+  8260 15366.661s   dd inf DD_DDRAW           00000008 ffaa7540 0000000c 88760028  GetDriverInfo ffaa7540
+  8261 15366.661s   dd inf DD_DDRAW           00000008 efd60cc2 0000000c 88760028  GetDriverInfo efd60cc2
+  8262 15366.661s   dd inf DD_DDRAW           00000008 efd60cc0 0000000c 88760028  GetDriverInfo efd60cc0
+  8263 15366.661s   dd inf DD_DDRAW           00000008 406b2f00 00000018 00000000  GetDriverInfo 406b2f00
+  8264 15366.661s   dd inf DD_DDRAW           00000008 6fe9ecde 00000014 00000000  GetDriverInfo 6fe9ecde
+  8265 15366.661s   dd inf DD_DDRAW           00000008 880baf30 00000024 88760028  GetDriverInfo 880baf30
+  8266 15366.661s   dd inf DD_DDRAW           00000008 fad16a23 00000008 88760028  GetDriverInfo fad16a23
+  8267 15366.661s   dd inf DD_DDRAW           00000008 80863800 00000010 88760028  GetDriverInfo 80863800
+  8268 15366.661s   dd inf DD_DDRAW           00000008 b1122b40 00000030 88760028  GetDriverInfo b1122b40
+  8269 15366.661s   dd inf DD_DDRAW           00000008 42e02f16 0000008c 88760028  GetDriverInfo 42e02f16
+  8270 15366.661s   dd inf DD_DDRAW           00000008 3b8a0466 00000028 88760028  GetDriverInfo 3b8a0466
+  8271 15366.661s   dd inf DD_SET_PALETTE     00404040 00808080 00000000 00000002  gamma ramp loaded (entry 64 404040, 128 808080)
+  8272 15368.020s   dd inf DD_SET_PALETTE     00404040 00808080 00000000 00000002  gamma ramp loaded (entry 64 404040, 128 808080)
+  8273 15368.098s   dd inf DD_D3D             00000002 00000001 0000340b 0015fda2  context 1 gone: 13323 DrawPrimitives2, 1441186 triangles, 11556 baselines, 12530 clears, 0 unpa
+  8274 15368.098s   dd inf DD_D3D             00000022 00000001 03c0be4f 036fd1c3  context 1 FIFO: 62963279 reads, 58414521 waits, 57659843 entries, 0 misses
+  8275 15368.098s   dd inf DD_D3D             00000023 00000001 0353b050 0015fda2  context 1 payload: 55816272 setup words for 1441186 triangles (D3DFastSetup 0)
+  8276 15368.098s   dd inf DD_D3D             0000001b 0000150a 00000004 00000000  context 1 tiled targets: 3 shadows, 5386 resolves, 4 unresolves, 0 failed, 0 refused
+  8277 15368.098s   dd inf DD_DDRAW           00000006 00000000 00001508 00000000  DrvDisableDirectDraw
+  8278 15368.098s   mp inf MAP                00000003 ef9f2000 00000000 00000000  registers unmapped
+  8279 15368.098s   dd inf DD_2D              00000002 0000150e 00000000 00000000  2D engine released after 5390 ops
+  8280 15412.879s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8281 15412.879s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8282 15412.879s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8283 15412.879s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8284 15412.879s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8285 15412.879s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8286 15412.879s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8287 15412.879s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8288 15413.848s   dd inf DD_ASSERT_MODE     00000000 00000001 00000000 00000000  DrvAssertMode
+  8289 15413.848s   dd inf DD_ENABLE_PDEV     00000500 000003c0 00000020 0000003c  DrvEnablePDEV mode 155
+  8290 15413.848s   mp inf MODESET_BEGIN      050003c0 0020003c 00000000 00000000  PHASE mode set
+  8291 15413.879s   mp inf MODESET_BEGIN      00000500 000003c0 00000020 0000003c  mode 155: 1280x960x32@60
+  8292 15413.879s   mp inf MODESET_PLL        0001a5e0 0001a5ce 0000b312 00000000  pll 108000 kHz -> 107982 kHz, refresh 59990 mHz
+  8293 15413.879s   mp inf MODESET_DONE       000c0081 003c0500 00001400 00007918  mode set done
+  8294 15413.879s   mp inf MODESET_DONE       0000009b 00000000 00000000 00000000  PHASE mode set done
+  8295 15413.895s   mp inf MAP                00000001 c0000000 04000000 f03f2000  LFB mapped for the display driver
+  8296 15413.895s   dd inf DD_D3D             00000010 00000001 00000000 0000af90  armed: 32 bpp Direct3D ON (Diag\D3D32), Glide 3D reset off (Diag\Reset3D)
+  8297 15413.895s   dd inf DD_D3D             00000012 00000001 00000001 00000001  armed (Diag\D3DBigTex): textures to 2048, DXT1/3/5 ON, A8R8G8B8 ON, 26-bit texture addresses
+  8298 15413.895s   dd inf DD_ENGINE          00000001 00000013 00000003 00000000  armed: Diag\D3DSafe 13 (stale command FIFO guard ON, D3D baseline ON), Diag\D3DFeat 3  [D3DSafe: fifo baseline flipwait]
+  8299 15413.895s   mp inf MAP                00000002 d0000000 00a00000 ef9f2000  registers mapped for the display driver
+  8300 15413.895s   dd inf DD_2D              00000001 0000001f ef9f2000 00000001  2D engine on (registers at ef9f2000, FIFO free when empty 31)
+  8301 15413.895s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\Accel2DText not 1, the default) - EngTextOut
+  8302 15413.895s   dd inf DD_ENABLE_SURF     f3f42000 00001400 00000000 00000001  DrvEnableSurface 1280x960x32
+  8303 15413.895s   dd inf DD_ENABLE_SURF     00000001 00000040 00000040 00000002  hardware pointer available
+  8304 15413.895s   dd inf DD_DDRAW           00000001 00000000 03b4f000 03b50000  DirectDraw HAL: heap 0-3b4f000 (60732 KB), primary at 3b50000
+  8305 15413.895s   dd inf DD_DDRAW           00000001 00000000 03b4f000 03b50000  DirectDraw HAL: heap 0-3b4f000 (60732 KB), primary at 3b50000
+  8306 15413.895s   dd inf DD_DDRAW           00000006 00000001 00000000 00000000  DrvEnableDirectDraw
+  8307 15413.895s   dd inf DD_DDRAW           00000008 ddf41230 00000018 00000000  GetDriverInfo ddf41230
+  8308 15413.895s   dd inf DD_DDRAW           00000008 2e04ffa0 00000000 00000000  GetDriverInfo 2e04ffa0
+  8309 15413.895s   dd inf DD_DDRAW           00000008 ffaa7540 0000000c 88760028  GetDriverInfo ffaa7540
+  8310 15413.895s   dd inf DD_DDRAW           00000008 efd60cc2 0000000c 88760028  GetDriverInfo efd60cc2
+  8311 15413.895s   dd inf DD_DDRAW           00000008 efd60cc0 0000000c 88760028  GetDriverInfo efd60cc0
+  8312 15413.895s   dd inf DD_DDRAW           00000008 406b2f00 00000018 00000000  GetDriverInfo 406b2f00
+  8313 15413.895s   dd inf DD_DDRAW           00000008 6fe9ecde 00000014 00000000  GetDriverInfo 6fe9ecde
+  8314 15413.895s   dd inf DD_DDRAW           00000008 880baf30 00000024 88760028  GetDriverInfo 880baf30
+  8315 15413.895s   dd inf DD_DDRAW           00000008 fad16a23 00000008 88760028  GetDriverInfo fad16a23
+  8316 15413.895s   dd inf DD_DDRAW           00000008 80863800 00000010 88760028  GetDriverInfo 80863800
+  8317 15413.895s   dd inf DD_DDRAW           00000008 b1122b40 00000030 88760028  GetDriverInfo b1122b40
+  8318 15413.895s   dd inf DD_DDRAW           00000008 42e02f16 0000008c 88760028  GetDriverInfo 42e02f16
+  8319 15413.895s   dd inf DD_DDRAW           00000008 3b8a0466 00000028 88760028  GetDriverInfo 3b8a0466
+  8320 15413.926s   dd inf DD_DDRAW           00000006 00000000 00000000 00000000  DrvDisableDirectDraw
+  8321 15413.926s   mp inf MAP                00000003 ef9f2000 00000000 00000000  registers unmapped
+  8322 15413.926s   dd inf DD_2D              00000002 0000009a 00000000 00000000  2D engine released after 154 ops
+  8323 15414.442s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8324 15414.442s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8325 15414.442s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8326 15414.442s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8327 15414.442s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8328 15414.442s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8329 15414.442s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8330 15414.442s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8331 15414.442s   dd inf DD_DDRAW           00000004 00000001 00000000 00000000  DirectDraw exclusive 1
+  8332 15414.442s   dd inf DD_ASSERT_MODE     00000000 00000001 00000000 00000000  DrvAssertMode
+  8333 15414.442s   dd inf DD_ENABLE_PDEV     00000500 000003c0 00000020 00000055  DrvEnablePDEV mode 156
+  8334 15414.442s   mp inf MODESET_BEGIN      050003c0 00200055 00000000 00000000  PHASE mode set
+  8335 15414.473s   mp inf MODESET_BEGIN      00000500 000003c0 00000020 00000055  mode 156: 1280x960x32@85
+  8336 15414.473s   mp inf MODESET_PLL        00024414 00024447 0000a40a 00000000  pll 148500 kHz -> 148551 kHz, refresh 85031 mHz
+  8337 15414.473s   mp inf MODESET_DONE       000c0081 003c0500 00001400 00007918  mode set done
+  8338 15414.473s   mp inf MODESET_DONE       0000009c 00000000 00000000 00000000  PHASE mode set done
+  8339 15414.489s   mp inf MAP                00000001 c0000000 04000000 f03f2000  LFB mapped for the display driver
+  8340 15414.489s   dd inf DD_D3D             00000010 00000001 00000000 0000af90  armed: 32 bpp Direct3D ON (Diag\D3D32), Glide 3D reset off (Diag\Reset3D)
+  8341 15414.489s   dd inf DD_D3D             00000012 00000001 00000001 00000001  armed (Diag\D3DBigTex): textures to 2048, DXT1/3/5 ON, A8R8G8B8 ON, 26-bit texture addresses
+  8342 15414.489s   dd inf DD_ENGINE          00000001 00000013 00000003 00000000  armed: Diag\D3DSafe 13 (stale command FIFO guard ON, D3D baseline ON), Diag\D3DFeat 3  [D3DSafe: fifo baseline flipwait]
+  8343 15414.489s   mp inf MAP                00000002 d0000000 00a00000 ef9f2000  registers mapped for the display driver
+  8344 15414.489s   dd inf DD_2D              00000001 0000001f ef9f2000 00000001  2D engine on (registers at ef9f2000, FIFO free when empty 31)
+  8345 15414.489s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\Accel2DText not 1, the default) - EngTextOut
+  8346 15414.489s   dd inf DD_ENABLE_SURF     f3f42000 00001400 00000000 00000001  DrvEnableSurface 1280x960x32
+  8347 15414.489s   dd inf DD_ENABLE_SURF     00000001 00000040 00000040 00000002  hardware pointer available
+  8348 15414.489s   dd inf DD_DDRAW           00000001 00000000 03b4f000 03b50000  DirectDraw HAL: heap 0-3b4f000 (60732 KB), primary at 3b50000
+  8349 15414.489s   dd inf DD_DDRAW           00000001 00000000 03b4f000 03b50000  DirectDraw HAL: heap 0-3b4f000 (60732 KB), primary at 3b50000
+  8350 15414.489s   dd inf DD_DDRAW           00000006 00000001 00000000 00000000  DrvEnableDirectDraw
+  8351 15414.489s   dd inf DD_DDRAW           00000008 ddf41230 00000018 00000000  GetDriverInfo ddf41230
+  8352 15414.489s   dd inf DD_DDRAW           00000008 2e04ffa0 00000000 00000000  GetDriverInfo 2e04ffa0
+  8353 15414.489s   dd inf DD_DDRAW           00000008 ffaa7540 0000000c 88760028  GetDriverInfo ffaa7540
+  8354 15414.489s   dd inf DD_DDRAW           00000008 efd60cc2 0000000c 88760028  GetDriverInfo efd60cc2
+  8355 15414.489s   dd inf DD_DDRAW           00000008 efd60cc0 0000000c 88760028  GetDriverInfo efd60cc0
+  8356 15414.489s   dd inf DD_DDRAW           00000008 406b2f00 00000018 00000000  GetDriverInfo 406b2f00
+  8357 15414.489s   dd inf DD_DDRAW           00000008 6fe9ecde 00000014 00000000  GetDriverInfo 6fe9ecde
+  8358 15414.489s   dd inf DD_DDRAW           00000008 880baf30 00000024 88760028  GetDriverInfo 880baf30
+  8359 15414.489s   dd inf DD_DDRAW           00000008 fad16a23 00000008 88760028  GetDriverInfo fad16a23
+  8360 15414.489s   dd inf DD_DDRAW           00000008 80863800 00000010 88760028  GetDriverInfo 80863800
+  8361 15414.489s   dd inf DD_DDRAW           00000008 b1122b40 00000030 88760028  GetDriverInfo b1122b40
+  8362 15414.489s   dd inf DD_DDRAW           00000008 42e02f16 0000008c 88760028  GetDriverInfo 42e02f16
+  8363 15414.489s   dd inf DD_DDRAW           00000008 3b8a0466 00000028 88760028  GetDriverInfo 3b8a0466
+  8364 15414.504s   dd inf DD_DDRAW           00000006 00000000 00000000 00000000  DrvDisableDirectDraw
+  8365 15414.504s   mp inf MAP                00000003 ef9f2000 00000000 00000000  registers unmapped
+  8366 15414.504s   dd inf DD_2D              00000002 00000037 00000000 00000000  2D engine released after 55 ops
+  8367 15414.583s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8368 15414.583s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8369 15414.583s   dd inf DD_D3D             00000019 004b0000 00e10000 050003c0  tiled shadow e10000 for colour 4b0000: 1280x960 x32, 40 tiles, 4915200 bytes
+  8370 15414.583s   dd inf DD_D3D             00000019 00960000 012c0000 050003c0  tiled shadow 12c0000 for Z 960000: 1280x960 x32, 40 tiles, 4915200 bytes
+  8371 15414.583s   dd inf DD_D3D             00000001 00000001 00e10000 012c0000  ContextCreate 1: target e10000 (1280x960 pitch 5120, 32 bpp 3D), z 12c0000, pid 628
+  8372 15414.598s   dd WRN DD_D3D             0000000f 00000003 00001400 00960000  SETRENDERTARGET (not drawn) refused: the Z buffer (pitch) does not fit a 32 bpp target
+  8373 15414.614s   dd inf DD_SET_PALETTE     00404040 00808080 00000000 00000002  gamma ramp loaded (entry 64 404040, 128 808080)
+  8374 15416.817s   dd WRN DD_D3D             0000000f 00000003 00001400 00960000  SETRENDERTARGET (not drawn) refused: the Z buffer (pitch) does not fit a 32 bpp target
+  8375 15416.817s   dd WRN DD_D3D             0000000f 00000003 00001400 00960000  SETRENDERTARGET (not drawn) refused: the Z buffer (pitch) does not fit a 32 bpp target
+  8376 15421.504s   dd WRN DD_D3D             0000000f 00000003 00001400 00960000  SETRENDERTARGET (not drawn) refused: the Z buffer (pitch) does not fit a 32 bpp target
+  8377 15421.536s   dd WRN DD_D3D             0000000f 00000003 00001400 00960000  SETRENDERTARGET (not drawn) refused: the Z buffer (pitch) does not fit a 32 bpp target
+  8378 15421.567s   mp inf USER_MAP           000000dd c0000000 04000000 114c0000  DirectDraw video memory view: ok
+  8379 15421.567s   dd inf DD_D3D             00000015 04000000 00000000 00045110  combine 1: cp 4000000 tm 0 tm1 0 am 45110 fmt 0 0x0 two 0
+  8380 15421.567s   dd inf DD_D3D             00000016 00000003 00000003 00000001  combine 1 ops: s0 3 2 0 a 3 2 0 s1 1 a 1
+  8381 15421.567s   dd inf DD_D3D             00000015 0c482405 08241fc9 00045110  combine 2: cp c482405 tm 8241fc9 tm1 0 am 45110 fmt 20 256x128 two 0
+  8382 15421.567s   dd inf DD_D3D             00000016 00000004 00000004 00000001  combine 2 ops: s0 4 2 0 a 4 2 0 s1 1 a 1
+  8383 15421.567s   dd inf DD_D3D             00000017 02637000 00637002 00300000  combine 2 tex: at 2637000 pitch 1024 base 637002 tlod 300000 mip 76630005 caps 10005000
+  8384 15421.614s   dd inf DD_D3D             00000015 0c482405 8824110f 00000000  combine 3: cp c482405 tm 8824110f tm1 0 am 0 fmt 31545844 512x512 two 0
+  8385 15421.614s   dd inf DD_D3D             00000016 00000004 00000004 00000001  combine 3 ops: s0 4 2 0 a 4 2 0 s1 1 a 1
+  8386 15421.614s   dd inf DD_D3D             00000017 02677000 00697002 40000208  combine 3 tex: at 2677000 pitch 131072 base 697002 tlod 40000208 mip 76630005 caps 10005000
+  8387 15421.895s   dd inf DD_D3D             00000019 03b50000 02699000 050003c0  tiled shadow 2699000 for colour 3b50000: 1280x960 x32, 40 tiles, 4915200 bytes
+  8388 15421.895s   dd inf DD_D3D             00000015 0c482405 882413c9 00045110  combine 4: cp c482405 tm 882413c9 tm1 0 am 45110 fmt 35545844 128x64 two 0
+  8389 15421.895s   dd inf DD_D3D             00000016 00000004 00000004 00000001  combine 4 ops: s0 4 2 0 a 4 2 0 s1 1 a 1
+  8390 15421.895s   dd inf DD_D3D             00000017 02697000 0068f002 00300104  combine 4 tex: at 2697000 pitch 8192 base 68f002 tlod 300104 mip 76630005 caps 10005000
+  8391 15451.833s   dd inf DD_D3D             00000015 0c002401 00024bcf 00000000  combine 5: cp c002401 tm 24bcf tm1 8824110f am 0 fmt 31545844 128x128 two 1
+  8392 15451.833s   dd inf DD_D3D             00000016 00000004 00000001 00000004  combine 5 ops: s0 4 2 3 a 1 2 0 s1 4 a 1
+  8393 15451.833s   dd inf DD_D3D             00000017 02637000 00679ad2 40300208  combine 5 tex: at 2637000 pitch 8192 base 679ad2 tlod 40300208 mip 76630005 caps 10405000
+  8394 15451.895s   dd inf DD_D3D             00000015 0c002401 00024bcf 00000000  combine 6: cp c002401 tm 24bcf tm1 8824110f am 0 fmt 31545844 32x16 two 1
+  8395 15451.895s   dd inf DD_D3D             00000016 00000004 00000001 00000004  combine 6 ops: s0 4 2 3 a 1 2 0 s1 4 a 1
+  8396 15451.895s   dd inf DD_D3D             00000017 0267c5a0 00b89002 40300208  combine 6 tex: at 267c5a0 pitch 256 base b89002 tlod 40300208 mip 76630005 caps 10405000
+  8397 15451.911s   dd inf DD_D3D             00000015 0c002401 00024bcf 00000000  combine 7: cp c002401 tm 24bcf tm1 8824110f am 0 fmt 31545844 16x16 two 1
+  8398 15451.911s   dd inf DD_D3D             00000016 00000004 00000001 00000004  combine 7 ops: s0 4 2 3 a 1 2 0 s1 4 a 1
+  8399 15451.911s   dd inf DD_D3D             00000017 0267c720 00bc9002 40300208  combine 7 tex: at 267c720 pitch 128 base bc9002 tlod 40300208 mip 76630005 caps 10405000
+  8400 15451.973s   dd inf DD_D3D             00000015 0c482405 8824110f 00000000  combine 8: cp c482405 tm 8824110f tm1 0 am 0 fmt 31545844 8x16 two 0
+  8401 15451.973s   dd inf DD_D3D             00000016 00000004 00000004 00000004  combine 8 ops: s0 4 2 0 a 4 2 0 s1 4 a 4
+  8402 15451.973s   dd inf DD_D3D             00000017 0267c7f0 006772f2 00200410  combine 8 tex: at 267c7f0 pitch 64 base 6772f2 tlod 200410 mip 76630005 caps 10405000
+  8403 15451.973s   dd inf DD_D3D             00000015 0c002405 8824110f 00000000  combine 9: cp c002405 tm 8824110f tm1 0 am 0 fmt 31545844 128x128 two 0
+  8404 15451.973s   dd inf DD_D3D             00000016 00000004 00000002 00000001  combine 9 ops: s0 4 2 0 a 2 2 0 s1 1 a 1
+  8405 15451.973s   dd inf DD_D3D             00000017 0267c880 00674882 00000504  combine 9 tex: at 267c880 pitch 8192 base 674882 tlod 504 mip 76630005 caps 10405000
+  8406 15467.004s   dd inf DD_D3D             0000001c 00000100 0547a368 00c9e6ae  prof 256 frames 88580968 kc: d3d 13231790 kc/2246 calls, 131780 tris (256 flips)
+  8407 15467.004s   dd inf DD_D3D             0000001d 00437d88 00158b12 0074c6d4  prof room 4423048 kc/411787 calls/1411858 reads, sync 7653076 kc/520
+  8408 15467.004s   dd inf DD_D3D             0000001e 0000139c 0000003b 0032a3bb  prof lock 5020 kc/59 calls, copy 3318715 kc/257 copies
+  8409 15467.004s   dd inf DD_D3D             0000001f 0074bf5f 00000100 00000000  prof flip 7651167 kc/256 calls, 0 answered WASSTILLDRAWING
+  8410 15467.004s   dd inf DD_D3D             00000020 000003a0 00000028 00001d2b  prof log 928 kc/40 IOCTLs sent, 7467 dropped by the gate
+  8411 15484.411s   dd inf DD_D3D             0000001c 00000100 0207a83d 00d7a0ee  prof 256 frames 34056253 kc: d3d 14131438 kc/2560 calls, 152064 tris (256 flips)
+  8412 15484.411s   dd inf DD_D3D             0000001d 003b1fc6 00159a47 007c3761  prof room 3874758 kc/474368 calls/1415751 reads, sync 8140641 kc/512
+  8413 15484.411s   dd inf DD_D3D             0000001e 00000000 00000000 00327631  prof lock 0 kc/0 calls, copy 3307057 kc/256 copies
+  8414 15484.411s   dd inf DD_D3D             0000001f 007c7817 00000100 00000000  prof flip 8157207 kc/256 calls, 0 answered WASSTILLDRAWING
+  8415 15484.411s   dd inf DD_D3D             00000020 00000000 00000000 00000b00  prof log 0 kc/0 IOCTLs sent, 2816 dropped by the gate
+  8416 15501.864s   dd inf DD_D3D             0000001c 00000100 0207fbc4 00d7af8f  prof 256 frames 34077636 kc: d3d 14135183 kc/2560 calls, 152064 tris (256 flips)
+  8417 15501.864s   dd inf DD_D3D             0000001d 003b8a42 0015ad3a 007c34e4  prof room 3902018 kc/474368 calls/1420602 reads, sync 8140004 kc/512
+  8418 15501.864s   dd inf DD_D3D             0000001e 00000000 00000000 003270ef  prof lock 0 kc/0 calls, copy 3305711 kc/256 copies
+  8419 15501.864s   dd inf DD_D3D             0000001f 007c738b 00000100 00000000  prof flip 8156043 kc/256 calls, 0 answered WASSTILLDRAWING
+  8420 15501.864s   dd inf DD_D3D             00000020 00000000 00000000 00000b00  prof log 0 kc/0 IOCTLs sent, 2816 dropped by the gate
+  8421 15519.333s   dd inf DD_D3D             0000001c 00000100 0207d22e 00d7902c  prof 256 frames 34066990 kc: d3d 14127148 kc/2560 calls, 152064 tris (256 flips)
+  8422 15519.333s   dd inf DD_D3D             0000001d 003bb61c 00159e68 007c3841  prof room 3913244 kc/474368 calls/1416808 reads, sync 8140865 kc/512
+  8423 15519.333s   dd inf DD_D3D             0000001e 00000000 00000000 00327164  prof lock 0 kc/0 calls, copy 3305828 kc/256 copies
+  8424 15519.333s   dd inf DD_D3D             0000001f 007c81a6 00000100 00000000  prof flip 8159654 kc/256 calls, 0 answered WASSTILLDRAWING
+  8425 15519.333s   dd inf DD_D3D             00000020 00000000 00000000 00000b00  prof log 0 kc/0 IOCTLs sent, 2816 dropped by the gate
+  8426 15536.848s   dd inf DD_D3D             0000001c 00000100 020aa003 00d781f7  prof 256 frames 34250755 kc: d3d 14123511 kc/2560 calls, 152064 tris (256 flips)
+  8427 15536.848s   dd inf DD_D3D             0000001d 003bdb8c 00159998 007c3d70  prof room 3922828 kc/474368 calls/1415576 reads, sync 8142192 kc/512
+  8428 15536.848s   dd inf DD_D3D             0000001e 00000000 00000000 003273cf  prof lock 0 kc/0 calls, copy 3306447 kc/256 copies
+  8429 15536.848s   dd inf DD_D3D             0000001f 007c817f 00000100 00000000  prof flip 8159615 kc/256 calls, 0 answered WASSTILLDRAWING
+  8430 15536.848s   dd inf DD_D3D             00000020 00000000 00000000 00000b00  prof log 0 kc/0 IOCTLs sent, 2816 dropped by the gate
+  8431 15554.270s   dd inf DD_D3D             0000001c 00000100 02080c7c 00d783b1  prof 256 frames 34081916 kc: d3d 14123953 kc/2560 calls, 152064 tris (256 flips)
+  8432 15554.270s   dd inf DD_D3D             0000001d 003ae23f 00159dce 007c3091  prof room 3859007 kc/474368 calls/1416654 reads, sync 8138897 kc/512
+  8433 15554.270s   dd inf DD_D3D             0000001e 00000000 00000000 00326f02  prof lock 0 kc/0 calls, copy 3305218 kc/256 copies
+  8434 15554.270s   dd inf DD_D3D             0000001f 007c6ea0 00000100 00000000  prof flip 8154784 kc/256 calls, 0 answered WASSTILLDRAWING
+  8435 15554.270s   dd inf DD_D3D             00000020 00000000 00000000 00000b00  prof log 0 kc/0 IOCTLs sent, 2816 dropped by the gate
+  8436 15571.723s   dd inf DD_D3D             0000001c 00000100 02083eea 00d77add  prof 256 frames 34094826 kc: d3d 14121693 kc/2560 calls, 152064 tris (256 flips)
+  8437 15571.723s   dd inf DD_D3D             0000001d 003aac38 00159ced 007c2cb6  prof room 3845176 kc/474368 calls/1416429 reads, sync 8137910 kc/512
+  8438 15571.723s   dd inf DD_D3D             0000001e 00000000 00000000 0032717f  prof lock 0 kc/0 calls, copy 3305855 kc/256 copies
+  8439 15571.723s   dd inf DD_D3D             0000001f 007c6ca5 00000100 00000000  prof flip 8154277 kc/256 calls, 0 answered WASSTILLDRAWING
+  8440 15571.723s   dd inf DD_D3D             00000020 00000000 00000000 00000b00  prof log 0 kc/0 IOCTLs sent, 2816 dropped by the gate
+  8441 15587.083s   dd inf DD_D3D             00000015 0c482405 8824130f 0104511d  combine 10: cp c482405 tm 8824130f tm1 0 am 104511d fmt 35545844 4x4 two 0
+  8442 15587.083s   dd inf DD_D3D             00000016 00000004 00000004 00000001  combine 10 ops: s0 4 2 0 a 4 2 0 s1 1 a 1
+  8443 15587.083s   dd inf DD_D3D             00000017 0267f350 00669e12 00000818  combine 10 tex: at 267f350 pitch 16 base 669e12 tlod 818 mip 76630005 caps 10405000
+  8444 15588.598s   dd inf DD_D3D             0000001c 00000100 01f67ebf 00dce4ca  prof 256 frames 32931519 kc: d3d 14476490 kc/2219 calls, 152924 tris (256 flips)
+  8445 15588.598s   dd inf DD_D3D             0000001d 0052179f 001f80ff 007189db  prof room 5379999 kc/476622 calls/2064639 reads, sync 7440859 kc/513
+  8446 15588.598s   dd inf DD_D3D             0000001e 00003123 00000014 00326ff5  prof lock 12579 kc/20 calls, copy 3305461 kc/256 copies
+  8447 15588.598s   dd inf DD_D3D             0000001f 00719c05 00000100 00000000  prof flip 7445509 kc/256 calls, 0 answered WASSTILLDRAWING
+  8448 15588.598s   dd inf DD_D3D             00000020 00000037 00000003 00000d67  prof log 55 kc/3 IOCTLs sent, 3431 dropped by the gate
+  8449 15599.301s   dd inf DD_D3D             0000001c 00000100 013f7050 00fdc3e1  prof 256 frames 20934736 kc: d3d 16630753 kc/256 calls, 161792 tris (256 flips)
+  8450 15599.301s   dd inf DD_D3D             0000001d 00d3c2d9 00592c14 003276fa  prof room 13877977 kc/501504 calls/5843988 reads, sync 3307258 kc/512
+  8451 15599.301s   dd inf DD_D3D             0000001e 00000000 00000000 003276ad  prof lock 0 kc/0 calls, copy 3307181 kc/256 copies
+  8452 15599.301s   dd inf DD_D3D             0000001f 0032bcbc 00000100 00000000  prof flip 3325116 kc/256 calls, 0 answered WASSTILLDRAWING
+  8453 15599.301s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8454 15610.020s   dd inf DD_D3D             0000001c 00000100 013f6912 00fdd339  prof 256 frames 20932882 kc: d3d 16634681 kc/256 calls, 161792 tris (256 flips)
+  8455 15610.020s   dd inf DD_D3D             0000001d 00d32e05 00593de0 003279f5  prof room 13839877 kc/501504 calls/5848544 reads, sync 3308021 kc/512
+  8456 15610.020s   dd inf DD_D3D             0000001e 00000000 00000000 003279a4  prof lock 0 kc/0 calls, copy 3307940 kc/256 copies
+  8457 15610.020s   dd inf DD_D3D             0000001f 0032b937 00000100 00000000  prof flip 3324215 kc/256 calls, 0 answered WASSTILLDRAWING
+  8458 15610.020s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8459 15620.723s   dd inf DD_D3D             0000001c 00000100 013f65b8 00fdc3c8  prof 256 frames 20932024 kc: d3d 16630728 kc/256 calls, 161792 tris (256 flips)
+  8460 15620.723s   dd inf DD_D3D             0000001d 00d49cfc 00593bc5 00327736  prof room 13933820 kc/501504 calls/5848005 reads, sync 3307318 kc/512
+  8461 15620.723s   dd inf DD_D3D             0000001e 00000000 00000000 003276ec  prof lock 0 kc/0 calls, copy 3307244 kc/256 copies
+  8462 15620.723s   dd inf DD_D3D             0000001f 0032b7fe 00000100 00000000  prof flip 3323902 kc/256 calls, 0 answered WASSTILLDRAWING
+  8463 15620.723s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8464 15631.442s   dd inf DD_D3D             0000001c 00000100 013fadad 00fde4bc  prof 256 frames 20950445 kc: d3d 16639164 kc/256 calls, 161792 tris (256 flips)
+  8465 15631.442s   dd inf DD_D3D             0000001d 00d327a7 00591095 00327638  prof room 13838247 kc/501504 calls/5836949 reads, sync 3307064 kc/512
+  8466 15631.442s   dd inf DD_D3D             0000001e 00000000 00000000 003275e2  prof lock 0 kc/0 calls, copy 3306978 kc/256 copies
+  8467 15631.442s   dd inf DD_D3D             0000001f 0032b83e 00000100 00000000  prof flip 3323966 kc/256 calls, 0 answered WASSTILLDRAWING
+  8468 15631.442s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8469 15642.145s   dd inf DD_D3D             0000001c 00000100 013f5142 00fdbe3e  prof 256 frames 20926786 kc: d3d 16629310 kc/256 calls, 161792 tris (256 flips)
+  8470 15642.145s   dd inf DD_D3D             0000001d 00d43713 00594071 00327504  prof room 13907731 kc/501504 calls/5849201 reads, sync 3306756 kc/512
+  8471 15642.145s   dd inf DD_D3D             0000001e 00000000 00000000 003274b4  prof lock 0 kc/0 calls, copy 3306676 kc/256 copies
+  8472 15642.145s   dd inf DD_D3D             0000001f 0032b41a 00000100 00000000  prof flip 3322906 kc/256 calls, 0 answered WASSTILLDRAWING
+  8473 15642.145s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8474 15652.833s   dd inf DD_D3D             0000001c 00000100 013f8ebc 00fddda7  prof 256 frames 20942524 kc: d3d 16637351 kc/256 calls, 161792 tris (256 flips)
+  8475 15652.833s   dd inf DD_D3D             0000001d 00d37919 0059389e 00327aa4  prof room 13859097 kc/501504 calls/5847198 reads, sync 3308196 kc/512
+  8476 15652.833s   dd inf DD_D3D             0000001e 00000000 00000000 00327a60  prof lock 0 kc/0 calls, copy 3308128 kc/256 copies
+  8477 15652.833s   dd inf DD_D3D             0000001f 0032bd69 00000100 00000000  prof flip 3325289 kc/256 calls, 0 answered WASSTILLDRAWING
+  8478 15652.833s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8479 15663.536s   dd inf DD_D3D             0000001c 00000100 013f5709 00fdba0d  prof 256 frames 20928265 kc: d3d 16628237 kc/256 calls, 161792 tris (256 flips)
+  8480 15663.536s   dd inf DD_D3D             0000001d 00d2da77 00591c37 00327915  prof room 13818487 kc/501504 calls/5839927 reads, sync 3307797 kc/512
+  8481 15663.536s   dd inf DD_D3D             0000001e 00000000 00000000 003278c9  prof lock 0 kc/0 calls, copy 3307721 kc/256 copies
+  8482 15663.536s   dd inf DD_D3D             0000001f 0032c229 00000100 00000000  prof flip 3326505 kc/256 calls, 0 answered WASSTILLDRAWING
+  8483 15663.536s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8484 15674.254s   dd inf DD_D3D             0000001c 00000100 013f6313 00fdc3a9  prof 256 frames 20931347 kc: d3d 16630697 kc/256 calls, 161792 tris (256 flips)
+  8485 15674.254s   dd inf DD_D3D             0000001d 00d35dc5 00594891 00327a99  prof room 13852101 kc/501504 calls/5851281 reads, sync 3308185 kc/512
+  8486 15674.254s   dd inf DD_D3D             0000001e 00000000 00000000 00327a4a  prof lock 0 kc/0 calls, copy 3308106 kc/256 copies
+  8487 15674.254s   dd inf DD_D3D             0000001f 0032ba37 00000100 00000000  prof flip 3324471 kc/256 calls, 0 answered WASSTILLDRAWING
+  8488 15674.254s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8489 15684.958s   dd inf DD_D3D             0000001c 00000100 013f620a 00fdc6b0  prof 256 frames 20931082 kc: d3d 16631472 kc/256 calls, 161792 tris (256 flips)
+  8490 15684.958s   dd inf DD_D3D             0000001d 00d40960 00592bfd 00327bca  prof room 13896032 kc/501504 calls/5843965 reads, sync 3308490 kc/512
+  8491 15684.958s   dd inf DD_D3D             0000001e 00000000 00000000 00327b7f  prof lock 0 kc/0 calls, copy 3308415 kc/256 copies
+  8492 15684.958s   dd inf DD_D3D             0000001f 0032bd98 00000100 00000000  prof flip 3325336 kc/256 calls, 0 answered WASSTILLDRAWING
+  8493 15684.958s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8494 15695.661s   dd inf DD_D3D             0000001c 00000100 013f9541 00fdd7ca  prof 256 frames 20944193 kc: d3d 16635850 kc/256 calls, 161792 tris (256 flips)
+  8495 15695.661s   dd inf DD_D3D             0000001d 00d37568 00592644 003278bf  prof room 13858152 kc/501504 calls/5842500 reads, sync 3307711 kc/512
+  8496 15695.661s   dd inf DD_D3D             0000001e 00000000 00000000 0032786e  prof lock 0 kc/0 calls, copy 3307630 kc/256 copies
+  8497 15695.661s   dd inf DD_D3D             0000001f 0032bce5 00000100 00000000  prof flip 3325157 kc/256 calls, 0 answered WASSTILLDRAWING
+  8498 15695.661s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8499 15706.348s   dd inf DD_D3D             0000001c 00000100 013f76bb 00fdd1d8  prof 256 frames 20936379 kc: d3d 16634328 kc/256 calls, 161792 tris (256 flips)
+  8500 15706.348s   dd inf DD_D3D             0000001d 00d357b5 00594335 00327626  prof room 13850549 kc/501504 calls/5849909 reads, sync 3307046 kc/512
+  8501 15706.348s   dd inf DD_D3D             0000001e 00000000 00000000 003275d9  prof lock 0 kc/0 calls, copy 3306969 kc/256 copies
+  8502 15706.348s   dd inf DD_D3D             0000001f 0032b76f 00000100 00000000  prof flip 3323759 kc/256 calls, 0 answered WASSTILLDRAWING
+  8503 15706.348s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8504 15717.051s   dd inf DD_D3D             0000001c 00000100 013f96f1 00fdca1e  prof 256 frames 20944625 kc: d3d 16632350 kc/256 calls, 161792 tris (256 flips)
+  8505 15717.051s   dd inf DD_D3D             0000001d 00d39121 00593122 003273a4  prof room 13865249 kc/501504 calls/5845282 reads, sync 3306404 kc/512
+  8506 15717.051s   dd inf DD_D3D             0000001e 00000000 00000000 00327357  prof lock 0 kc/0 calls, copy 3306327 kc/256 copies
+  8507 15717.051s   dd inf DD_D3D             0000001f 0032c617 00000100 00000000  prof flip 3327511 kc/256 calls, 0 answered WASSTILLDRAWING
+  8508 15717.051s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8509 15727.739s   dd inf DD_D3D             0000001c 00000100 013f4826 00fdb63a  prof 256 frames 20924454 kc: d3d 16627258 kc/256 calls, 161792 tris (256 flips)
+  8510 15727.739s   dd inf DD_D3D             0000001d 00d39163 0059366f 003276f9  prof room 13865315 kc/501504 calls/5846639 reads, sync 3307257 kc/512
+  8511 15727.739s   dd inf DD_D3D             0000001e 00000000 00000000 003276b2  prof lock 0 kc/0 calls, copy 3307186 kc/256 copies
+  8512 15727.739s   dd inf DD_D3D             0000001f 0032b90b 00000100 00000000  prof flip 3324171 kc/256 calls, 0 answered WASSTILLDRAWING
+  8513 15727.739s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8514 15738.442s   dd inf DD_D3D             0000001c 00000100 013f6de3 00fdc847  prof 256 frames 20934115 kc: d3d 16631879 kc/256 calls, 161792 tris (256 flips)
+  8515 15738.442s   dd inf DD_D3D             0000001d 00d426f3 005943df 0032768b  prof room 13903603 kc/501504 calls/5850079 reads, sync 3307147 kc/512
+  8516 15738.442s   dd inf DD_D3D             0000001e 00000000 00000000 00327646  prof lock 0 kc/0 calls, copy 3307078 kc/256 copies
+  8517 15738.442s   dd inf DD_D3D             0000001f 0032b8f4 00000100 00000000  prof flip 3324148 kc/256 calls, 0 answered WASSTILLDRAWING
+  8518 15738.442s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8519 15749.145s   dd inf DD_D3D             0000001c 00000100 013f7d29 00fdd06f  prof 256 frames 20938025 kc: d3d 16633967 kc/256 calls, 161792 tris (256 flips)
+  8520 15749.145s   dd inf DD_D3D             0000001d 00d3bf45 0059226d 003274c0  prof room 13877061 kc/501504 calls/5841517 reads, sync 3306688 kc/512
+  8521 15749.145s   dd inf DD_D3D             0000001e 00000000 00000000 00327474  prof lock 0 kc/0 calls, copy 3306612 kc/256 copies
+  8522 15749.145s   dd inf DD_D3D             0000001f 0032b7b8 00000100 00000000  prof flip 3323832 kc/256 calls, 0 answered WASSTILLDRAWING
+  8523 15749.145s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8524 15759.833s   dd inf DD_D3D             0000001c 00000100 013f79e1 00fdd7fb  prof 256 frames 20937185 kc: d3d 16635899 kc/256 calls, 161792 tris (256 flips)
+  8525 15759.833s   dd inf DD_D3D             0000001d 00d3c646 00593bb4 003278de  prof room 13878854 kc/501504 calls/5847988 reads, sync 3307742 kc/512
+  8526 15759.833s   dd inf DD_D3D             0000001e 00000000 00000000 00327895  prof lock 0 kc/0 calls, copy 3307669 kc/256 copies
+  8527 15759.833s   dd inf DD_D3D             0000001f 0032bebf 00000100 00000000  prof flip 3325631 kc/256 calls, 0 answered WASSTILLDRAWING
+  8528 15759.833s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8529 15770.551s   dd inf DD_D3D             0000001c 00000100 013f8733 00fdeb30  prof 256 frames 20940595 kc: d3d 16640816 kc/256 calls, 161792 tris (256 flips)
+  8530 15770.551s   dd inf DD_D3D             0000001d 00d4a98f 00593936 003274c2  prof room 13937039 kc/501504 calls/5847350 reads, sync 3306690 kc/512
+  8531 15770.551s   dd inf DD_D3D             0000001e 00000000 00000000 00327472  prof lock 0 kc/0 calls, copy 3306610 kc/256 copies
+  8532 15770.551s   dd inf DD_D3D             0000001f 0032b6ad 00000100 00000000  prof flip 3323565 kc/256 calls, 0 answered WASSTILLDRAWING
+  8533 15770.551s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8534 15781.239s   dd inf DD_D3D             0000001c 00000100 013f63cb 00fdb9b7  prof 256 frames 20931531 kc: d3d 16628151 kc/256 calls, 161792 tris (256 flips)
+  8535 15781.239s   dd inf DD_D3D             0000001d 00d3491e 00593410 0032788c  prof room 13846814 kc/501504 calls/5846032 reads, sync 3307660 kc/512
+  8536 15781.239s   dd inf DD_D3D             0000001e 00000000 00000000 00327842  prof lock 0 kc/0 calls, copy 3307586 kc/256 copies
+  8537 15781.239s   dd inf DD_D3D             0000001f 0032bdb5 00000100 00000000  prof flip 3325365 kc/256 calls, 0 answered WASSTILLDRAWING
+  8538 15781.239s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8539 15791.942s   dd inf DD_D3D             0000001c 00000100 013f7064 00fdc0d6  prof 256 frames 20934756 kc: d3d 16629974 kc/256 calls, 161792 tris (256 flips)
+  8540 15791.942s   dd inf DD_D3D             0000001d 00d4053a 00592b10 00327a62  prof room 13894970 kc/501504 calls/5843728 reads, sync 3308130 kc/512
+  8541 15791.942s   dd inf DD_D3D             0000001e 00000000 00000000 00327a16  prof lock 0 kc/0 calls, copy 3308054 kc/256 copies
+  8542 15791.942s   dd inf DD_D3D             0000001f 0032bf0b 00000100 00000000  prof flip 3325707 kc/256 calls, 0 answered WASSTILLDRAWING
+  8543 15791.942s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8544 15802.661s   dd inf DD_D3D             0000001c 00000100 013f7051 00fdc16b  prof 256 frames 20934737 kc: d3d 16630123 kc/256 calls, 161792 tris (256 flips)
+  8545 15802.661s   dd inf DD_D3D             0000001d 00d3e28d 00592778 003276e5  prof room 13886093 kc/501504 calls/5842808 reads, sync 3307237 kc/512
+  8546 15802.661s   dd inf DD_D3D             0000001e 00000000 00000000 003277c7  prof lock 0 kc/0 calls, copy 3307463 kc/256 copies
+  8547 15802.661s   dd inf DD_D3D             0000001f 0032ba94 00000100 00000000  prof flip 3324564 kc/256 calls, 0 answered WASSTILLDRAWING
+  8548 15802.661s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8549 15814.286s   dd inf DD_D3D             0000001c 00000100 015b08e0 00fe0d77  prof 256 frames 22743264 kc: d3d 16649591 kc/256 calls, 161792 tris (256 flips)
+  8550 15814.286s   dd inf DD_D3D             0000001d 00d3f489 00587f72 00327b18  prof room 13890697 kc/501504 calls/5799794 reads, sync 3308312 kc/512
+  8551 15814.286s   dd inf DD_D3D             0000001e 00000000 00000000 00327add  prof lock 0 kc/0 calls, copy 3308253 kc/256 copies
+  8552 15814.286s   dd inf DD_D3D             0000001f 0032beef 00000100 00000000  prof flip 3325679 kc/256 calls, 0 answered WASSTILLDRAWING
+  8553 15814.286s   dd inf DD_D3D             00000020 00000000 00000000 00001900  prof log 0 kc/0 IOCTLs sent, 6400 dropped by the gate
+  8554 15826.114s   dd inf DD_D3D             0000001c 00000100 01606561 0118f7bd  prof 256 frames 23094625 kc: d3d 18413501 kc/313 calls, 289608 tris (256 flips)
+  8555 15826.114s   dd inf DD_D3D             0000001d 00dc64a3 00660437 00328da5  prof room 14443683 kc/886232 calls/6685751 reads, sync 3313061 kc/514
+  8556 15826.114s   dd inf DD_D3D             0000001e 00001859 00000003 0032750d  prof lock 6233 kc/3 calls, copy 3306765 kc/256 copies
+  8557 15826.114s   dd inf DD_D3D             0000001f 0032b3cc 00000100 00000000  prof flip 3322828 kc/256 calls, 0 answered WASSTILLDRAWING
+  8558 15826.114s   dd inf DD_D3D             00000020 00000000 00000000 00001afa  prof log 0 kc/0 IOCTLs sent, 6906 dropped by the gate
+  8559 15828.114s   dd inf DD_D3D             0000001c 0000000d 003bdfc2 0017c4a6  prof 13 frames 3923906 kc: d3d 1557670 kc/45 calls, 62492 tris (mode off)
+  8560 15828.114s   dd inf DD_D3D             0000001d 000df21a 0009e0bc 00025f9e  prof room 913946 kc/188840 calls/647356 reads, sync 155550 kc/24
+  8561 15828.114s   dd inf DD_D3D             0000001e 00000000 00000000 00025f98  prof lock 0 kc/0 calls, copy 155544 kc/12 copies
+  8562 15828.114s   dd inf DD_D3D             0000001f 00026330 0000000d 00000000  prof flip 156464 kc/13 calls, 0 answered WASSTILLDRAWING
+  8563 15828.114s   dd inf DD_D3D             00000020 00000000 00000000 000010fc  prof log 0 kc/0 IOCTLs sent, 4348 dropped by the gate
+  8564 15828.114s   dd inf DD_DDRAW           0000000c 00000001 00000000 00000000  flips 1: retrace 0, deadline 0, superseded 0, pending 1 (mode off)
+  8565 15828.114s   dd inf DD_DDRAW           0000000d 0000022a 00000000 000033b3  flip reads 7694: longest 554 us; longest wait 0 us; deadline 13235 us
+  8566 15828.114s   dd inf DD_ASSERT_MODE     00000000 00000001 00000000 00000000  DrvAssertMode
+  8567 15828.114s   dd inf DD_ENABLE_PDEV     00000500 00000400 00000020 00000055  DrvEnablePDEV mode 159
+  8568 15828.114s   mp inf MODESET_BEGIN      05000400 00200055 00000000 00000000  PHASE mode set
+  8569 15828.254s   mp inf MODESET_BEGIN      00000500 00000400 00000020 00000055  mode 159: 1280x1024x32@85
+  8570 15828.254s   mp inf MODESET_PLL        0002673c 0002673b 00004005 00000000  pll 157500 kHz -> 157499 kHz, refresh 85023 mHz
+  8571 15828.254s   mp inf MODESET_DONE       000c0081 00400500 00001400 000222e0  mode set done
+  8572 15828.254s   mp inf MODESET_DONE       0000009f 00000000 00000000 00000000  PHASE mode set done
+  8573 15828.458s   mp inf MAP                00000001 c0000000 04000000 f03f2000  LFB mapped for the display driver
+  8574 15828.458s   dd inf DD_D3D             00000010 00000001 00000000 0000af90  armed: 32 bpp Direct3D ON (Diag\D3D32), Glide 3D reset off (Diag\Reset3D)
+  8575 15828.458s   dd inf DD_D3D             00000012 00000001 00000001 00000001  armed (Diag\D3DBigTex): textures to 2048, DXT1/3/5 ON, A8R8G8B8 ON, 26-bit texture addresses
+  8576 15828.458s   dd inf DD_ENGINE          00000001 00000013 00000003 00000000  armed: Diag\D3DSafe 13 (stale command FIFO guard ON, D3D baseline ON), Diag\D3DFeat 3  [D3DSafe: fifo baseline flipwait]
+  8577 15828.458s   mp inf MAP                00000002 d0000000 00a00000 ef9f2000  registers mapped for the display driver
+  8578 15828.458s   dd inf DD_2D              00000001 0000001f ef9f2000 00000001  2D engine on (registers at ef9f2000, FIFO free when empty 31)
+  8579 15828.458s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\Accel2DText not 1, the default) - EngTextOut
+  8580 15828.458s   dd inf DD_ENABLE_SURF     f3ef2000 00001400 00000000 00000001  DrvEnableSurface 1280x1024x32
+  8581 15828.458s   dd inf DD_ENABLE_SURF     00000001 00000040 00000040 00000002  hardware pointer available
+  8582 15828.458s   dd inf DD_DDRAW           00000001 00000000 03aff000 03b00000  DirectDraw HAL: heap 0-3aff000 (60412 KB), primary at 3b00000
+  8583 15828.458s   dd inf DD_DDRAW           00000001 00000000 03aff000 03b00000  DirectDraw HAL: heap 0-3aff000 (60412 KB), primary at 3b00000
+  8584 15828.458s   dd inf DD_DDRAW           00000006 00000001 00000000 00000000  DrvEnableDirectDraw
+  8585 15828.458s   dd inf DD_DDRAW           00000008 ddf41230 00000018 00000000  GetDriverInfo ddf41230
+  8586 15828.458s   dd inf DD_DDRAW           00000008 2e04ffa0 00000000 00000000  GetDriverInfo 2e04ffa0
+  8587 15828.458s   dd inf DD_DDRAW           00000008 ffaa7540 0000000c 88760028  GetDriverInfo ffaa7540
+  8588 15828.458s   dd inf DD_DDRAW           00000008 efd60cc2 0000000c 88760028  GetDriverInfo efd60cc2
+  8589 15828.458s   dd inf DD_DDRAW           00000008 efd60cc0 0000000c 88760028  GetDriverInfo efd60cc0
+  8590 15828.458s   dd inf DD_DDRAW           00000008 406b2f00 00000018 00000000  GetDriverInfo 406b2f00
+  8591 15828.458s   dd inf DD_DDRAW           00000008 6fe9ecde 00000014 00000000  GetDriverInfo 6fe9ecde
+  8592 15828.458s   dd inf DD_DDRAW           00000008 880baf30 00000024 88760028  GetDriverInfo 880baf30
+  8593 15828.458s   dd inf DD_DDRAW           00000008 fad16a23 00000008 88760028  GetDriverInfo fad16a23
+  8594 15828.458s   dd inf DD_DDRAW           00000008 80863800 00000010 88760028  GetDriverInfo 80863800
+  8595 15828.458s   dd inf DD_DDRAW           00000008 b1122b40 00000030 88760028  GetDriverInfo b1122b40
+  8596 15828.458s   dd inf DD_DDRAW           00000008 42e02f16 0000008c 88760028  GetDriverInfo 42e02f16
+  8597 15828.458s   dd inf DD_DDRAW           00000008 3b8a0466 00000028 88760028  GetDriverInfo 3b8a0466
+  8598 15828.458s   dd inf DD_SET_PALETTE     00404040 00808080 00000000 00000002  gamma ramp loaded (entry 64 404040, 128 808080)
+  8599 15830.239s   dd inf DD_SET_PALETTE     00404040 00808080 00000000 00000002  gamma ramp loaded (entry 64 404040, 128 808080)
+  8600 15830.676s   dd inf DD_D3D             00000002 00000001 000063f0 004b7d55  context 1 gone: 25584 DrawPrimitives2, 4947285 triangles, 21605 baselines, 19360 clears, 0 unpa
+  8601 15830.676s   dd inf DD_D3D             00000022 00000001 087705cc 0b5932c0  context 1 FIFO: 142017996 reads, 126682859 waits, 190395072 entries, 0 misses
+  8602 15830.676s   dd inf DD_D3D             00000023 00000001 0b199657 004b7d55  context 1 payload: 186226263 setup words for 4947285 triangles (D3DFastSetup 0)
+  8603 15830.676s   dd inf DD_D3D             0000001b 00001e0f 00000004 00000000  context 1 tiled targets: 3 shadows, 7695 resolves, 4 unresolves, 0 failed, 0 refused
+  8604 15830.676s   dd inf DD_DDRAW           00000006 00000000 00001e0e 00000000  DrvDisableDirectDraw
+  8605 15830.676s   mp inf MAP                00000003 ef9f2000 00000000 00000000  registers unmapped
+  8606 15830.676s   dd inf DD_2D              00000002 00001e13 00000000 00000000  2D engine released after 7699 ops
+  8607 15952.442s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8608 15952.442s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8609 15952.442s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8610 15952.442s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8611 15952.442s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8612 15952.442s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8613 15952.442s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8614 15952.442s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8615 15953.145s   dd inf DD_ASSERT_MODE     00000000 00000001 00000000 00000000  DrvAssertMode
+  8616 15953.145s   dd inf DD_ENABLE_PDEV     00000280 000001e0 00000020 0000003c  DrvEnablePDEV mode 141
+  8617 15953.145s   mp inf MODESET_BEGIN      028001e0 0020003c 00000000 00000000  PHASE mode set
+  8618 15953.208s   mp inf MODESET_BEGIN      00000280 000001e0 00000020 0000003c  mode 141: 640x480x32@60
+  8619 15953.208s   mp inf MODESET_PLL        00006257 00006258 0000d137 00000000  pll 25175 kHz -> 25176 kHz, refresh 59942 mHz
+  8620 15953.208s   mp inf MODESET_DONE       000c0081 001e0280 00000a00 0000f618  mode set done
+  8621 15953.208s   mp inf MODESET_DONE       0000008d 00000000 00000000 00000000  PHASE mode set done
+  8622 15953.223s   mp inf MAP                00000001 c0000000 04000000 f03f2000  LFB mapped for the display driver
+  8623 15953.223s   dd inf DD_D3D             00000010 00000001 00000000 0000af90  armed: 32 bpp Direct3D ON (Diag\D3D32), Glide 3D reset off (Diag\Reset3D)
+  8624 15953.223s   dd inf DD_D3D             00000012 00000001 00000001 00000001  armed (Diag\D3DBigTex): textures to 2048, DXT1/3/5 ON, A8R8G8B8 ON, 26-bit texture addresses
+  8625 15953.223s   dd inf DD_ENGINE          00000001 00000013 00000003 00000000  armed: Diag\D3DSafe 13 (stale command FIFO guard ON, D3D baseline ON), Diag\D3DFeat 3  [D3DSafe: fifo baseline flipwait]
+  8626 15953.223s   mp inf MAP                00000002 d0000000 00a00000 ef9f2000  registers mapped for the display driver
+  8627 15953.223s   dd inf DD_2D              00000001 0000001f ef9f2000 00000001  2D engine on (registers at ef9f2000, FIFO free when empty 31)
+  8628 15953.223s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\Accel2DText not 1, the default) - EngTextOut
+  8629 15953.223s   dd inf DD_ENABLE_SURF     f42c6000 00000a00 00000000 00000001  DrvEnableSurface 640x480x32
+  8630 15953.223s   dd inf DD_ENABLE_SURF     00000001 00000040 00000040 00000002  hardware pointer available
+  8631 15953.223s   dd inf DD_DDRAW           00000001 00000000 03ed3000 03ed4000  DirectDraw HAL: heap 0-3ed3000 (64332 KB), primary at 3ed4000
+  8632 15953.223s   dd inf DD_DDRAW           00000001 00000000 03ed3000 03ed4000  DirectDraw HAL: heap 0-3ed3000 (64332 KB), primary at 3ed4000
+  8633 15953.223s   dd inf DD_DDRAW           00000006 00000001 00000000 00000000  DrvEnableDirectDraw
+  8634 15953.223s   dd inf DD_DDRAW           00000008 ddf41230 00000018 00000000  GetDriverInfo ddf41230
+  8635 15953.223s   dd inf DD_DDRAW           00000008 2e04ffa0 00000000 00000000  GetDriverInfo 2e04ffa0
+  8636 15953.223s   dd inf DD_DDRAW           00000008 ffaa7540 0000000c 88760028  GetDriverInfo ffaa7540
+  8637 15953.223s   dd inf DD_DDRAW           00000008 efd60cc2 0000000c 88760028  GetDriverInfo efd60cc2
+  8638 15953.223s   dd inf DD_DDRAW           00000008 efd60cc0 0000000c 88760028  GetDriverInfo efd60cc0
+  8639 15953.223s   dd inf DD_DDRAW           00000008 406b2f00 00000018 00000000  GetDriverInfo 406b2f00
+  8640 15953.223s   dd inf DD_DDRAW           00000008 6fe9ecde 00000014 00000000  GetDriverInfo 6fe9ecde
+  8641 15953.223s   dd inf DD_DDRAW           00000008 880baf30 00000024 88760028  GetDriverInfo 880baf30
+  8642 15953.223s   dd inf DD_DDRAW           00000008 fad16a23 00000008 88760028  GetDriverInfo fad16a23
+  8643 15953.223s   dd inf DD_DDRAW           00000008 80863800 00000010 88760028  GetDriverInfo 80863800
+  8644 15953.223s   dd inf DD_DDRAW           00000008 b1122b40 00000030 88760028  GetDriverInfo b1122b40
+  8645 15953.223s   dd inf DD_DDRAW           00000008 42e02f16 0000008c 88760028  GetDriverInfo 42e02f16
+  8646 15953.223s   dd inf DD_DDRAW           00000008 3b8a0466 00000028 88760028  GetDriverInfo 3b8a0466
+  8647 15953.223s   dd inf DD_DDRAW           00000006 00000000 00000000 00000000  DrvDisableDirectDraw
+  8648 15953.223s   mp inf MAP                00000003 ef9f2000 00000000 00000000  registers unmapped
+  8649 15953.223s   dd inf DD_2D              00000002 000000df 00000000 00000000  2D engine released after 223 ops
+  8650 15953.598s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8651 15953.598s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8652 15953.598s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8653 15953.598s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8654 15953.598s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8655 15953.598s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8656 15953.598s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8657 15953.598s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8658 15953.598s   dd inf DD_DDRAW           00000004 00000001 00000000 00000000  DirectDraw exclusive 1
+  8659 15953.598s   dd inf DD_ASSERT_MODE     00000000 00000001 00000000 00000000  DrvAssertMode
+  8660 15953.598s   dd inf DD_ENABLE_PDEV     00000280 000001e0 00000020 00000078  DrvEnablePDEV mode 177
+  8661 15953.598s   mp inf MODESET_BEGIN      028001e0 00200078 00000000 00000000  PHASE mode set
+  8662 15953.629s   mp inf MODESET_BEGIN      00000280 000001e0 00000020 00000078  mode 177: 640x480x32@120
+  8663 15953.629s   mp inf MODESET_PLL        0000ccbe 0000ccbe 0000cb17 00000000  pll 52414 kHz -> 52414 kHz, refresh 120015 mHz
+  8664 15953.629s   mp inf MODESET_DONE       000c0081 001e0280 00000a00 00007918  mode set done
+  8665 15953.629s   mp inf MODESET_DONE       000000b1 00000000 00000000 00000000  PHASE mode set done
+  8666 15953.645s   mp inf MAP                00000001 c0000000 04000000 f03f2000  LFB mapped for the display driver
+  8667 15953.645s   dd inf DD_D3D             00000010 00000001 00000000 0000af90  armed: 32 bpp Direct3D ON (Diag\D3D32), Glide 3D reset off (Diag\Reset3D)
+  8668 15953.645s   dd inf DD_D3D             00000012 00000001 00000001 00000001  armed (Diag\D3DBigTex): textures to 2048, DXT1/3/5 ON, A8R8G8B8 ON, 26-bit texture addresses
+  8669 15953.645s   dd inf DD_ENGINE          00000001 00000013 00000003 00000000  armed: Diag\D3DSafe 13 (stale command FIFO guard ON, D3D baseline ON), Diag\D3DFeat 3  [D3DSafe: fifo baseline flipwait]
+  8670 15953.645s   mp inf MAP                00000002 d0000000 00a00000 ef9f2000  registers mapped for the display driver
+  8671 15953.645s   dd inf DD_2D              00000001 0000001f ef9f2000 00000001  2D engine on (registers at ef9f2000, FIFO free when empty 31)
+  8672 15953.645s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\Accel2DText not 1, the default) - EngTextOut
+  8673 15953.645s   dd inf DD_ENABLE_SURF     f42c6000 00000a00 00000000 00000001  DrvEnableSurface 640x480x32
+  8674 15953.645s   dd inf DD_ENABLE_SURF     00000001 00000040 00000040 00000002  hardware pointer available
+  8675 15953.645s   dd inf DD_DDRAW           00000001 00000000 03ed3000 03ed4000  DirectDraw HAL: heap 0-3ed3000 (64332 KB), primary at 3ed4000
+  8676 15953.645s   dd inf DD_DDRAW           00000001 00000000 03ed3000 03ed4000  DirectDraw HAL: heap 0-3ed3000 (64332 KB), primary at 3ed4000
+  8677 15953.645s   dd inf DD_DDRAW           00000006 00000001 00000000 00000000  DrvEnableDirectDraw
+  8678 15953.645s   dd inf DD_DDRAW           00000008 ddf41230 00000018 00000000  GetDriverInfo ddf41230
+  8679 15953.645s   dd inf DD_DDRAW           00000008 2e04ffa0 00000000 00000000  GetDriverInfo 2e04ffa0
+  8680 15953.645s   dd inf DD_DDRAW           00000008 ffaa7540 0000000c 88760028  GetDriverInfo ffaa7540
+  8681 15953.645s   dd inf DD_DDRAW           00000008 efd60cc2 0000000c 88760028  GetDriverInfo efd60cc2
+  8682 15953.645s   dd inf DD_DDRAW           00000008 efd60cc0 0000000c 88760028  GetDriverInfo efd60cc0
+  8683 15953.645s   dd inf DD_DDRAW           00000008 406b2f00 00000018 00000000  GetDriverInfo 406b2f00
+  8684 15953.645s   dd inf DD_DDRAW           00000008 6fe9ecde 00000014 00000000  GetDriverInfo 6fe9ecde
+  8685 15953.645s   dd inf DD_DDRAW           00000008 880baf30 00000024 88760028  GetDriverInfo 880baf30
+  8686 15953.645s   dd inf DD_DDRAW           00000008 fad16a23 00000008 88760028  GetDriverInfo fad16a23
+  8687 15953.645s   dd inf DD_DDRAW           00000008 80863800 00000010 88760028  GetDriverInfo 80863800
+  8688 15953.645s   dd inf DD_DDRAW           00000008 b1122b40 00000030 88760028  GetDriverInfo b1122b40
+  8689 15953.645s   dd inf DD_DDRAW           00000008 42e02f16 0000008c 88760028  GetDriverInfo 42e02f16
+  8690 15953.645s   dd inf DD_DDRAW           00000008 3b8a0466 00000028 88760028  GetDriverInfo 3b8a0466
+  8691 15953.645s   dd inf DD_DDRAW           00000006 00000000 00000000 00000000  DrvDisableDirectDraw
+  8692 15953.645s   mp inf MAP                00000003 ef9f2000 00000000 00000000  registers unmapped
+  8693 15953.645s   dd inf DD_2D              00000002 00000046 00000000 00000000  2D engine released after 70 ops
+  8694 15953.708s   dd inf DD_DDRAW           00000008 7de41f80 00000074 00000000  GetDriverInfo 7de41f80
+  8695 15953.708s   dd inf DD_DDRAW           00000008 93869880 00000400 00000000  GetDriverInfo 93869880
+  8696 15953.708s   dd inf DD_D3D             00000019 0012c000 00384000 028001e0  tiled shadow 384000 for colour 12c000: 640x480 x32, 20 tiles, 1228800 bytes
+  8697 15953.708s   dd inf DD_D3D             00000019 00258000 004b0000 028001e0  tiled shadow 4b0000 for Z 258000: 640x480 x32, 20 tiles, 1228800 bytes
+  8698 15953.708s   dd inf DD_D3D             00000001 00000001 00384000 004b0000  ContextCreate 1: target 384000 (640x480 pitch 2560, 32 bpp 3D), z 4b0000, pid 1916
+  8699 15953.708s   dd WRN DD_D3D             0000000f 00000003 00000a00 00258000  SETRENDERTARGET (not drawn) refused: the Z buffer (pitch) does not fit a 32 bpp target
+  8700 15953.708s   dd inf DD_SET_PALETTE     00404040 00808080 00000000 00000002  gamma ramp loaded (entry 64 404040, 128 808080)
+  8701 15955.895s   dd WRN DD_D3D             0000000f 00000003 00000a00 00258000  SETRENDERTARGET (not drawn) refused: the Z buffer (pitch) does not fit a 32 bpp target
+  8702 15955.895s   dd WRN DD_D3D             0000000f 00000003 00000a00 00258000  SETRENDERTARGET (not drawn) refused: the Z buffer (pitch) does not fit a 32 bpp target
+  8703 15959.973s   dd WRN DD_D3D             0000000f 00000003 00000a00 00258000  SETRENDERTARGET (not drawn) refused: the Z buffer (pitch) does not fit a 32 bpp target
+  8704 15960.004s   dd WRN DD_D3D             0000000f 00000003 00000a00 00258000  SETRENDERTARGET (not drawn) refused: the Z buffer (pitch) does not fit a 32 bpp target
+  8705 15960.020s   mp inf USER_MAP           000000dd c0000000 04000000 10ec0000  DirectDraw video memory view: ok
+  8706 15960.036s   dd inf DD_D3D             00000015 04000000 00000000 00045110  combine 1: cp 4000000 tm 0 tm1 0 am 45110 fmt 0 0x0 two 0
+  8707 15960.036s   dd inf DD_D3D             00000016 00000003 00000003 00000001  combine 1 ops: s0 3 2 0 a 3 2 0 s1 1 a 1
+  8708 15960.036s   dd inf DD_D3D             00000015 0c482405 08241fc9 00045110  combine 2: cp c482405 tm 8241fc9 tm1 0 am 45110 fmt 20 256x128 two 0
+  8709 15960.036s   dd inf DD_D3D             00000016 00000004 00000004 00000001  combine 2 ops: s0 4 2 0 a 4 2 0 s1 1 a 1
+  8710 15960.036s   dd inf DD_D3D             00000017 00a23000 00a23000 00300000  combine 2 tex: at a23000 pitch 1024 base a23000 tlod 300000 mip 76630005 caps 10005000
+  8711 15960.051s   dd inf DD_D3D             00000015 0c482405 8824110f 00000000  combine 3: cp c482405 tm 8824110f tm1 0 am 0 fmt 31545844 512x512 two 0
+  8712 15960.051s   dd inf DD_D3D             00000016 00000004 00000004 00000001  combine 3 ops: s0 4 2 0 a 4 2 0 s1 1 a 1
+  8713 15960.051s   dd inf DD_D3D             00000017 00a63000 00a83000 40000208  combine 3 tex: at a63000 pitch 131072 base a83000 tlod 40000208 mip 76630005 caps 10005000
+  8714 15960.286s   dd inf DD_D3D             00000019 03ed4000 00a85000 028001e0  tiled shadow a85000 for colour 3ed4000: 640x480 x32, 20 tiles, 1228800 bytes
+  8715 15960.286s   dd inf DD_D3D             00000015 0c482405 882413c9 00045110  combine 4: cp c482405 tm 882413c9 tm1 0 am 45110 fmt 35545844 128x64 two 0
+  8716 15960.286s   dd inf DD_D3D             00000016 00000004 00000004 00000001  combine 4 ops: s0 4 2 0 a 4 2 0 s1 1 a 1
+  8717 15960.286s   dd inf DD_D3D             00000017 00a83000 00a7b000 00300104  combine 4 tex: at a83000 pitch 8192 base a7b000 tlod 300104 mip 76630005 caps 10005000
+  8718 15995.317s   dd inf DD_D3D             00000015 0c002401 00024bcf 00000000  combine 5: cp c002401 tm 24bcf tm1 8824110f am 0 fmt 31545844 128x128 two 1
+  8719 15995.317s   dd inf DD_D3D             00000016 00000004 00000001 00000004  combine 5 ops: s0 4 2 3 a 1 2 0 s1 4 a 1
+  8720 15995.317s   dd inf DD_D3D             00000017 00a23000 00a65ad0 40300208  combine 5 tex: at a23000 pitch 8192 base a65ad0 tlod 40300208 mip 76630005 caps 10405000
+  8721 15995.364s   dd inf DD_D3D             00000015 0c002401 00024bcf 00000000  combine 6: cp c002401 tm 24bcf tm1 8824110f am 0 fmt 31545844 32x16 two 1
+  8722 15995.364s   dd inf DD_D3D             00000016 00000004 00000001 00000004  combine 6 ops: s0 4 2 3 a 1 2 0 s1 4 a 1
+  8723 15995.364s   dd inf DD_D3D             00000017 00a685a0 00bf1000 40300208  combine 6 tex: at a685a0 pitch 256 base bf1000 tlod 40300208 mip 76630005 caps 10405000
+  8724 15995.379s   dd inf DD_D3D             00000015 0c002401 00024bcf 00000000  combine 7: cp c002401 tm 24bcf tm1 8824110f am 0 fmt 31545844 16x16 two 1
+  8725 15995.379s   dd inf DD_D3D             00000016 00000004 00000001 00000004  combine 7 ops: s0 4 2 3 a 1 2 0 s1 4 a 1
+  8726 15995.379s   dd inf DD_D3D             00000017 00a68720 00c31000 40300208  combine 7 tex: at a68720 pitch 128 base c31000 tlod 40300208 mip 76630005 caps 10405000
+  8727 15995.442s   dd inf DD_D3D             00000015 0c482405 8824110f 00000000  combine 8: cp c482405 tm 8824110f tm1 0 am 0 fmt 31545844 8x16 two 0
+  8728 15995.442s   dd inf DD_D3D             00000016 00000004 00000004 00000004  combine 8 ops: s0 4 2 0 a 4 2 0 s1 4 a 4
+  8729 15995.442s   dd inf DD_D3D             00000017 00a687f0 00a632f0 00200410  combine 8 tex: at a687f0 pitch 64 base a632f0 tlod 200410 mip 76630005 caps 10405000
+  8730 15995.442s   dd inf DD_D3D             00000015 0c002405 8824110f 00000000  combine 9: cp c002405 tm 8824110f tm1 0 am 0 fmt 31545844 128x128 two 0
+  8731 15995.442s   dd inf DD_D3D             00000016 00000004 00000002 00000001  combine 9 ops: s0 4 2 0 a 2 2 0 s1 1 a 1
+  8732 15995.442s   dd inf DD_D3D             00000017 00a68880 00a60880 00000504  combine 9 tex: at a68880 pitch 8192 base a60880 tlod 504 mip 76630005 caps 10405000
+  8733 16000.895s   dd inf DD_D3D             0000001c 00000100 04c15869 002f7cbb  prof 256 frames 79779945 kc: d3d 3112123 kc/1643 calls, 94686 tris (256 flips)
+  8734 16000.895s   dd inf DD_D3D             0000001d 000b2dd7 00079629 0015b5ac  prof room 732631 kc/296864 calls/497193 reads, sync 1422764 kc/520
+  8735 16000.895s   dd inf DD_D3D             0000001e 00000057 00000035 000af145  prof lock 87 kc/53 calls, copy 717125 kc/257 copies
+  8736 16000.895s   dd inf DD_D3D             0000001f 0015f0c2 00000100 00000000  prof flip 1437890 kc/256 calls, 0 answered WASSTILLDRAWING
+  8737 16000.895s   dd inf DD_D3D             00000020 000006b6 00000028 00001b19  prof log 1718 kc/40 IOCTLs sent, 6937 dropped by the gate
+  8738 16009.739s   dd inf DD_D3D             0000001c 00000100 0107a57b 003ccde0  prof 256 frames 17278331 kc: d3d 3984864 kc/2560 calls, 152064 tris (256 flips)
+  8739 16009.739s   dd inf DD_D3D             0000001d 000891aa 0009838b 001a016d  prof room 561578 kc/474368 calls/623499 reads, sync 1704301 kc/512
+  8740 16009.739s   dd inf DD_D3D             0000001e 00000000 00000000 000aef60  prof lock 0 kc/0 calls, copy 716640 kc/256 copies
+  8741 16009.739s   dd inf DD_D3D             0000001f 001a521e 00000100 00000000  prof flip 1724958 kc/256 calls, 0 answered WASSTILLDRAWING
+  8742 16009.739s   dd inf DD_D3D             00000020 00000000 00000000 00000b00  prof log 0 kc/0 IOCTLs sent, 2816 dropped by the gate
+  8743 16018.567s   dd inf DD_D3D             0000001c 00000100 0107a6f5 003cdfa1  prof 256 frames 17278709 kc: d3d 3989409 kc/2560 calls, 152064 tris (256 flips)
+  8744 16018.567s   dd inf DD_D3D             0000001d 00086f48 00098864 0019f2f9  prof room 552776 kc/474368 calls/624740 reads, sync 1700601 kc/512
+  8745 16018.567s   dd inf DD_D3D             0000001e 00000000 00000000 000ae905  prof lock 0 kc/0 calls, copy 715013 kc/256 copies
+  8746 16018.567s   dd inf DD_D3D             0000001f 001a45a4 00000100 00000000  prof flip 1721764 kc/256 calls, 0 answered WASSTILLDRAWING
+  8747 16018.567s   dd inf DD_D3D             00000020 00000000 00000000 00000b00  prof log 0 kc/0 IOCTLs sent, 2816 dropped by the gate
+  8748 16027.395s   dd inf DD_D3D             0000001c 00000100 0107b85a 003cba23  prof 256 frames 17283162 kc: d3d 3979811 kc/2560 calls, 152064 tris (256 flips)
+  8749 16027.395s   dd inf DD_D3D             0000001d 00086572 000987f5 0019ff86  prof room 550258 kc/474368 calls/624629 reads, sync 1703814 kc/512
+  8750 16027.395s   dd inf DD_D3D             0000001e 00000000 00000000 000af625  prof lock 0 kc/0 calls, copy 718373 kc/256 copies
+  8751 16027.395s   dd inf DD_D3D             0000001f 001a4b36 00000100 00000000  prof flip 1723190 kc/256 calls, 0 answered WASSTILLDRAWING
+  8752 16027.395s   dd inf DD_D3D             00000020 00000000 00000000 00000b00  prof log 0 kc/0 IOCTLs sent, 2816 dropped by the gate
+  8753 16036.270s   dd inf DD_D3D             0000001c 00000100 010851b0 003cad48  prof 256 frames 17322416 kc: d3d 3976520 kc/2560 calls, 152064 tris (256 flips)
+  8754 16036.270s   dd inf DD_D3D             0000001d 00084320 000985e9 0019ef9c  prof room 541472 kc/474368 calls/624105 reads, sync 1699740 kc/512
+  8755 16036.270s   dd inf DD_D3D             0000001e 00000000 00000000 000ae702  prof lock 0 kc/0 calls, copy 714498 kc/256 copies
+  8756 16036.270s   dd inf DD_D3D             0000001f 001a409c 00000100 00000000  prof flip 1720476 kc/256 calls, 0 answered WASSTILLDRAWING
+  8757 16036.270s   dd inf DD_D3D             00000020 00000000 00000000 00000b00  prof log 0 kc/0 IOCTLs sent, 2816 dropped by the gate
+  8758 16045.223s   dd inf DD_D3D             0000001c 00000100 010ae310 003cdca6  prof 256 frames 17490704 kc: d3d 3988646 kc/2560 calls, 152064 tris (256 flips)
+  8759 16045.223s   dd inf DD_D3D             0000001d 0008675a 0009851c 0019f8cd  prof room 550746 kc/474368 calls/623900 reads, sync 1702093 kc/512
+  8760 16045.223s   dd inf DD_D3D             0000001e 00000000 00000000 000ae94c  prof lock 0 kc/0 calls, copy 715084 kc/256 copies
+  8761 16045.223s   dd inf DD_D3D             0000001f 001a513d 00000100 00000000  prof flip 1724733 kc/256 calls, 0 answered WASSTILLDRAWING
+  8762 16045.223s   dd inf DD_D3D             00000020 00000000 00000000 00000b00  prof log 0 kc/0 IOCTLs sent, 2816 dropped by the gate
+  8763 16054.067s   dd inf DD_D3D             0000001c 00000100 010822df 003cb0c5  prof 256 frames 17310431 kc: d3d 3977413 kc/2560 calls, 152064 tris (256 flips)
+  8764 16054.067s   dd inf DD_D3D             0000001d 0008629b 00098672 001a059a  prof room 549531 kc/474368 calls/624242 reads, sync 1705370 kc/512
+  8765 16054.067s   dd inf DD_D3D             0000001e 00000000 00000000 000af383  prof lock 0 kc/0 calls, copy 717699 kc/256 copies
+  8766 16054.067s   dd inf DD_D3D             0000001f 001a519e 00000100 00000000  prof flip 1724830 kc/256 calls, 0 answered WASSTILLDRAWING
+  8767 16054.067s   dd inf DD_D3D             00000020 00000000 00000000 00000b00  prof log 0 kc/0 IOCTLs sent, 2816 dropped by the gate
+  8768 16062.911s   dd inf DD_D3D             0000001c 00000100 01082bdc 003cacaa  prof 256 frames 17312732 kc: d3d 3976362 kc/2560 calls, 152064 tris (256 flips)
+  8769 16062.911s   dd inf DD_D3D             0000001d 00084a2d 00098723 0019fad8  prof room 543277 kc/474368 calls/624419 reads, sync 1702616 kc/512
+  8770 16062.911s   dd inf DD_D3D             0000001e 00000000 00000000 000aec5e  prof lock 0 kc/0 calls, copy 715870 kc/256 copies
+  8771 16062.911s   dd inf DD_D3D             0000001f 001a46e0 00000100 00000000  prof flip 1722080 kc/256 calls, 0 answered WASSTILLDRAWING
+  8772 16062.911s   dd inf DD_D3D             00000020 00000000 00000000 00000b00  prof log 0 kc/0 IOCTLs sent, 2816 dropped by the gate
+  8773 16064.895s   dd inf DD_D3D             00000015 0c482405 8824130f 0104511d  combine 10: cp c482405 tm 8824130f tm1 0 am 104511d fmt 35545844 4x4 two 0
+  8774 16064.895s   dd inf DD_D3D             00000016 00000004 00000004 00000001  combine 10 ops: s0 4 2 0 a 4 2 0 s1 1 a 1
+  8775 16064.895s   dd inf DD_D3D             00000017 00a6b350 00a55e10 00000818  combine 10 tex: at a6b350 pitch 16 base a55e10 tlod 818 mip 76630005 caps 10405000
+  8776 16067.661s   dd inf DD_D3D             0000001c 00000100 008d51d2 004a4600  prof 256 frames 9261522 kc: d3d 4867584 kc/689 calls, 159384 tris (256 flips)
+  8777 16067.661s   dd inf DD_D3D             0000001d 002300a2 0015fb2c 000dced7  prof room 2293922 kc/491314 calls/1440556 reads, sync 904919 kc/513
+  8778 16067.661s   dd inf DD_D3D             0000001e 00000931 00000011 000aecde  prof lock 2353 kc/17 calls, copy 715998 kc/256 copies
+  8779 16067.661s   dd inf DD_D3D             0000001f 000e04ae 00000100 00000000  prof flip 918702 kc/256 calls, 0 answered WASSTILLDRAWING
+  8780 16067.661s   dd inf DD_D3D             00000020 00000040 00000003 00001027  prof log 64 kc/3 IOCTLs sent, 4135 dropped by the gate
+  8781 16071.067s   dd inf DD_D3D             0000001c 00000100 0065fa0e 004dad6a  prof 256 frames 6683150 kc: d3d 5090666 kc/256 calls, 161792 tris (256 flips)
+  8782 16071.067s   dd inf DD_D3D             0000001d 0029b509 0018e570 000aef1a  prof room 2733321 kc/497408 calls/1631600 reads, sync 716570 kc/512
+  8783 16071.067s   dd inf DD_D3D             0000001e 00000000 00000000 000aee93  prof lock 0 kc/0 calls, copy 716435 kc/256 copies
+  8784 16071.067s   dd inf DD_D3D             0000001f 000b2919 00000100 00000000  prof flip 731417 kc/256 calls, 0 answered WASSTILLDRAWING
+  8785 16071.067s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8786 16074.489s   dd inf DD_D3D             0000001c 00000100 0065fb9f 004db7db  prof 256 frames 6683551 kc: d3d 5093339 kc/256 calls, 161792 tris (256 flips)
+  8787 16074.489s   dd inf DD_D3D             0000001d 0029602f 0018df64 000ae41b  prof room 2711599 kc/497408 calls/1630052 reads, sync 713755 kc/512
+  8788 16074.489s   dd inf DD_D3D             0000001e 00000000 00000000 000ae396  prof lock 0 kc/0 calls, copy 713622 kc/256 copies
+  8789 16074.489s   dd inf DD_D3D             0000001f 000b20c4 00000100 00000000  prof flip 729284 kc/256 calls, 0 answered WASSTILLDRAWING
+  8790 16074.489s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8791 16077.895s   dd inf DD_D3D             0000001c 00000100 0065f58e 004daa41  prof 256 frames 6681998 kc: d3d 5089857 kc/256 calls, 161792 tris (256 flips)
+  8792 16077.895s   dd inf DD_D3D             0000001d 00299f31 0018eae9 000ae716  prof room 2727729 kc/497408 calls/1633001 reads, sync 714518 kc/512
+  8793 16077.895s   dd inf DD_D3D             0000001e 00000000 00000000 000ae68b  prof lock 0 kc/0 calls, copy 714379 kc/256 copies
+  8794 16077.895s   dd inf DD_D3D             0000001f 000b2298 00000100 00000000  prof flip 729752 kc/256 calls, 0 answered WASSTILLDRAWING
+  8795 16077.895s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8796 16081.317s   dd inf DD_D3D             0000001c 00000100 0065fa06 004da017  prof 256 frames 6683142 kc: d3d 5087255 kc/256 calls, 161792 tris (256 flips)
+  8797 16081.317s   dd inf DD_D3D             0000001d 00299ea1 0018ed11 000af017  prof room 2727585 kc/497408 calls/1633553 reads, sync 716823 kc/512
+  8798 16081.317s   dd inf DD_D3D             0000001e 00000000 00000000 000aef8e  prof lock 0 kc/0 calls, copy 716686 kc/256 copies
+  8799 16081.317s   dd inf DD_D3D             0000001f 000b2c2e 00000100 00000000  prof flip 732206 kc/256 calls, 0 answered WASSTILLDRAWING
+  8800 16081.317s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8801 16084.739s   dd inf DD_D3D             0000001c 00000100 0065fdce 004dabd9  prof 256 frames 6684110 kc: d3d 5090265 kc/256 calls, 161792 tris (256 flips)
+  8802 16084.739s   dd inf DD_D3D             0000001d 00296bc7 0018e34f 000aebf1  prof room 2714567 kc/497408 calls/1631055 reads, sync 715761 kc/512
+  8803 16084.739s   dd inf DD_D3D             0000001e 00000000 00000000 000aeb6b  prof lock 0 kc/0 calls, copy 715627 kc/256 copies
+  8804 16084.739s   dd inf DD_D3D             0000001f 000b2a40 00000100 00000000  prof flip 731712 kc/256 calls, 0 answered WASSTILLDRAWING
+  8805 16084.739s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8806 16088.176s   dd inf DD_D3D             0000001c 00000100 0065f4be 004da40b  prof 256 frames 6681790 kc: d3d 5088267 kc/256 calls, 161792 tris (256 flips)
+  8807 16088.176s   dd inf DD_D3D             0000001d 0029b47c 0018e513 000aea81  prof room 2733180 kc/497408 calls/1631507 reads, sync 715393 kc/512
+  8808 16088.176s   dd inf DD_D3D             0000001e 00000000 00000000 000ae9fe  prof lock 0 kc/0 calls, copy 715262 kc/256 copies
+  8809 16088.176s   dd inf DD_D3D             0000001f 000b25db 00000100 00000000  prof flip 730587 kc/256 calls, 0 answered WASSTILLDRAWING
+  8810 16088.176s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8811 16091.583s   dd inf DD_D3D             0000001c 00000100 0065f905 004d9dd9  prof 256 frames 6682885 kc: d3d 5086681 kc/256 calls, 161792 tris (256 flips)
+  8812 16091.583s   dd inf DD_D3D             0000001d 002978fb 0018f139 000af0fb  prof room 2717947 kc/497408 calls/1634617 reads, sync 717051 kc/512
+  8813 16091.583s   dd inf DD_D3D             0000001e 00000000 00000000 000af074  prof lock 0 kc/0 calls, copy 716916 kc/256 copies
+  8814 16091.583s   dd inf DD_D3D             0000001f 000b2f7a 00000100 00000000  prof flip 733050 kc/256 calls, 0 answered WASSTILLDRAWING
+  8815 16091.583s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8816 16095.004s   dd inf DD_D3D             0000001c 00000100 0065fbc8 004daab1  prof 256 frames 6683592 kc: d3d 5089969 kc/256 calls, 161792 tris (256 flips)
+  8817 16095.004s   dd inf DD_D3D             0000001d 0029a9f2 0018f155 000aee83  prof room 2730482 kc/497408 calls/1634645 reads, sync 716419 kc/512
+  8818 16095.004s   dd inf DD_D3D             0000001e 00000000 00000000 000aedfa  prof lock 0 kc/0 calls, copy 716282 kc/256 copies
+  8819 16095.004s   dd inf DD_D3D             0000001f 000b2760 00000100 00000000  prof flip 730976 kc/256 calls, 0 answered WASSTILLDRAWING
+  8820 16095.004s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8821 16098.442s   dd inf DD_D3D             0000001c 00000100 0065f7ac 004dad13  prof 256 frames 6682540 kc: d3d 5090579 kc/256 calls, 161792 tris (256 flips)
+  8822 16098.442s   dd inf DD_D3D             0000001d 00296bee 0018d80c 000ae49e  prof room 2714606 kc/497408 calls/1628172 reads, sync 713886 kc/512
+  8823 16098.442s   dd inf DD_D3D             0000001e 00000000 00000000 000ae419  prof lock 0 kc/0 calls, copy 713753 kc/256 copies
+  8824 16098.442s   dd inf DD_D3D             0000001f 000b1dba 00000100 00000000  prof flip 728506 kc/256 calls, 0 answered WASSTILLDRAWING
+  8825 16098.442s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8826 16101.864s   dd inf DD_D3D             0000001c 00000100 0065f9c6 004db2ca  prof 256 frames 6683078 kc: d3d 5092042 kc/256 calls, 161792 tris (256 flips)
+  8827 16101.864s   dd inf DD_D3D             0000001d 0029791e 0018dd41 000ae8d5  prof room 2717982 kc/497408 calls/1629505 reads, sync 714965 kc/512
+  8828 16101.864s   dd inf DD_D3D             0000001e 00000000 00000000 000ae84c  prof lock 0 kc/0 calls, copy 714828 kc/256 copies
+  8829 16101.864s   dd inf DD_D3D             0000001f 000b24fc 00000100 00000000  prof flip 730364 kc/256 calls, 0 answered WASSTILLDRAWING
+  8830 16101.864s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8831 16105.286s   dd inf DD_D3D             0000001c 00000100 00660fd9 004dac20  prof 256 frames 6688729 kc: d3d 5090336 kc/256 calls, 161792 tris (256 flips)
+  8832 16105.286s   dd inf DD_D3D             0000001d 0028ebd0 0018b351 000b0d5d  prof room 2681808 kc/497408 calls/1618769 reads, sync 724317 kc/512
+  8833 16105.286s   dd inf DD_D3D             0000001e 00000000 00000000 000b0c2e  prof lock 0 kc/0 calls, copy 724014 kc/256 copies
+  8834 16105.286s   dd inf DD_D3D             0000001f 000b5d38 00000100 00000000  prof flip 744760 kc/256 calls, 0 answered WASSTILLDRAWING
+  8835 16105.286s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8836 16108.723s   dd inf DD_D3D             0000001c 00000100 0065f87d 004da7c8  prof 256 frames 6682749 kc: d3d 5089224 kc/256 calls, 161792 tris (256 flips)
+  8837 16108.723s   dd inf DD_D3D             0000001d 00286c17 0018c2fa 000b17d5  prof room 2649111 kc/497408 calls/1622778 reads, sync 726997 kc/512
+  8838 16108.723s   dd inf DD_D3D             0000001e 00000000 00000000 000b1745  prof lock 0 kc/0 calls, copy 726853 kc/256 copies
+  8839 16108.723s   dd inf DD_D3D             0000001f 000b67f6 00000100 00000000  prof flip 747510 kc/256 calls, 0 answered WASSTILLDRAWING
+  8840 16108.723s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8841 16112.129s   dd inf DD_D3D             0000001c 00000100 0065f9a3 004d9bdf  prof 256 frames 6683043 kc: d3d 5086175 kc/256 calls, 161792 tris (256 flips)
+  8842 16112.129s   dd inf DD_D3D             0000001d 002857c3 0018d23e 000b0ccd  prof room 2643907 kc/497408 calls/1626686 reads, sync 724173 kc/512
+  8843 16112.129s   dd inf DD_D3D             0000001e 00000000 00000000 000b0c39  prof lock 0 kc/0 calls, copy 724025 kc/256 copies
+  8844 16112.129s   dd inf DD_D3D             0000001f 000b61ac 00000100 00000000  prof flip 745900 kc/256 calls, 0 answered WASSTILLDRAWING
+  8845 16112.129s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8846 16115.551s   dd inf DD_D3D             0000001c 00000100 0065f9ce 004d8c0b  prof 256 frames 6683086 kc: d3d 5082123 kc/256 calls, 161792 tris (256 flips)
+  8847 16115.551s   dd inf DD_D3D             0000001d 00289aed 0018d6d6 000af80f  prof room 2661101 kc/497408 calls/1627862 reads, sync 718863 kc/512
+  8848 16115.551s   dd inf DD_D3D             0000001e 00000000 00000000 000af767  prof lock 0 kc/0 calls, copy 718695 kc/256 copies
+  8849 16115.551s   dd inf DD_D3D             0000001f 000b5201 00000100 00000000  prof flip 741889 kc/256 calls, 0 answered WASSTILLDRAWING
+  8850 16115.551s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8851 16118.958s   dd inf DD_D3D             0000001c 00000100 0065f896 004d9fbb  prof 256 frames 6682774 kc: d3d 5087163 kc/256 calls, 161792 tris (256 flips)
+  8852 16118.958s   dd inf DD_D3D             0000001d 00287409 0018d434 000b16f9  prof room 2651145 kc/497408 calls/1627188 reads, sync 726777 kc/512
+  8853 16118.958s   dd inf DD_D3D             0000001e 00000000 00000000 000b166a  prof lock 0 kc/0 calls, copy 726634 kc/256 copies
+  8854 16118.958s   dd inf DD_D3D             0000001f 000b714e 00000100 00000000  prof flip 749902 kc/256 calls, 0 answered WASSTILLDRAWING
+  8855 16118.958s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8856 16122.364s   dd inf DD_D3D             0000001c 00000100 0065fb2d 004d9fea  prof 256 frames 6683437 kc: d3d 5087210 kc/256 calls, 161792 tris (256 flips)
+  8857 16122.364s   dd inf DD_D3D             0000001d 00285ec1 0018d634 000b09b9  prof room 2645697 kc/497408 calls/1627700 reads, sync 723385 kc/512
+  8858 16122.364s   dd inf DD_D3D             0000001e 00000000 00000000 000b0923  prof lock 0 kc/0 calls, copy 723235 kc/256 copies
+  8859 16122.364s   dd inf DD_D3D             0000001f 000b632e 00000100 00000000  prof flip 746286 kc/256 calls, 0 answered WASSTILLDRAWING
+  8860 16122.364s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8861 16125.801s   dd inf DD_D3D             0000001c 00000100 00661199 004d9e54  prof 256 frames 6689177 kc: d3d 5086804 kc/256 calls, 161792 tris (256 flips)
+  8862 16125.801s   dd inf DD_D3D             0000001d 00286d42 0018db05 000af5b0  prof room 2649410 kc/497408 calls/1628933 reads, sync 718256 kc/512
+  8863 16125.801s   dd inf DD_D3D             0000001e 00000000 00000000 000af522  prof lock 0 kc/0 calls, copy 718114 kc/256 copies
+  8864 16125.801s   dd inf DD_D3D             0000001f 000b3e35 00000100 00000000  prof flip 736821 kc/256 calls, 0 answered WASSTILLDRAWING
+  8865 16125.801s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8866 16129.239s   dd inf DD_D3D             0000001c 00000100 0065f98b 004de8f6  prof 256 frames 6683019 kc: d3d 5105910 kc/256 calls, 161792 tris (256 flips)
+  8867 16129.239s   dd inf DD_D3D             0000001d 00286f55 0018dc2d 000af839  prof room 2649941 kc/497408 calls/1629229 reads, sync 718905 kc/512
+  8868 16129.239s   dd inf DD_D3D             0000001e 00000000 00000000 000af7b5  prof lock 0 kc/0 calls, copy 718773 kc/256 copies
+  8869 16129.239s   dd inf DD_D3D             0000001f 000b3ea2 00000100 00000000  prof flip 736930 kc/256 calls, 0 answered WASSTILLDRAWING
+  8870 16129.239s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8871 16132.645s   dd inf DD_D3D             0000001c 00000100 0065f73b 004de22b  prof 256 frames 6682427 kc: d3d 5104171 kc/256 calls, 161792 tris (256 flips)
+  8872 16132.645s   dd inf DD_D3D             0000001d 002890f2 0018cf98 000af754  prof room 2658546 kc/497408 calls/1626008 reads, sync 718676 kc/512
+  8873 16132.645s   dd inf DD_D3D             0000001e 00000000 00000000 000af6d7  prof lock 0 kc/0 calls, copy 718551 kc/256 copies
+  8874 16132.645s   dd inf DD_D3D             0000001f 000b3b14 00000100 00000000  prof flip 736020 kc/256 calls, 0 answered WASSTILLDRAWING
+  8875 16132.645s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8876 16136.067s   dd inf DD_D3D             0000001c 00000100 00661c64 004dd496  prof 256 frames 6691940 kc: d3d 5100694 kc/256 calls, 161792 tris (256 flips)
+  8877 16136.067s   dd inf DD_D3D             0000001d 00289701 0018da3d 000aebaf  prof room 2660097 kc/497408 calls/1628733 reads, sync 715695 kc/512
+  8878 16136.067s   dd inf DD_D3D             0000001e 00000000 00000000 000aeb2b  prof lock 0 kc/0 calls, copy 715563 kc/256 copies
+  8879 16136.067s   dd inf DD_D3D             0000001f 000b2c1e 00000100 00000000  prof flip 732190 kc/256 calls, 0 answered WASSTILLDRAWING
+  8880 16136.067s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8881 16139.489s   dd inf DD_D3D             0000001c 00000100 0065f9fe 004dae57  prof 256 frames 6683134 kc: d3d 5090903 kc/256 calls, 161792 tris (256 flips)
+  8882 16139.489s   dd inf DD_D3D             0000001d 002a1bc9 0018ec7a 000adde8  prof room 2759625 kc/497408 calls/1633402 reads, sync 712168 kc/512
+  8883 16139.489s   dd inf DD_D3D             0000001e 00000000 00000000 000add62  prof lock 0 kc/0 calls, copy 712034 kc/256 copies
+  8884 16139.489s   dd inf DD_D3D             0000001f 000b17ae 00000100 00000000  prof flip 726958 kc/256 calls, 0 answered WASSTILLDRAWING
+  8885 16139.489s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8886 16142.911s   dd inf DD_D3D             0000001c 00000100 00660b78 004dac69  prof 256 frames 6687608 kc: d3d 5090409 kc/256 calls, 161792 tris (256 flips)
+  8887 16142.911s   dd inf DD_D3D             0000001d 0029b662 0018dfbd 000ae2fc  prof room 2733666 kc/497408 calls/1630141 reads, sync 713468 kc/512
+  8888 16142.911s   dd inf DD_D3D             0000001e 00000000 00000000 000ae273  prof lock 0 kc/0 calls, copy 713331 kc/256 copies
+  8889 16142.911s   dd inf DD_D3D             0000001f 000b1c97 00000100 00000000  prof flip 728215 kc/256 calls, 0 answered WASSTILLDRAWING
+  8890 16142.911s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8891 16146.333s   dd inf DD_D3D             0000001c 00000100 0065fa1a 004dade6  prof 256 frames 6683162 kc: d3d 5090790 kc/256 calls, 161792 tris (256 flips)
+  8892 16146.333s   dd inf DD_D3D             0000001d 00299ee7 0018ef9e 000ae551  prof room 2727655 kc/497408 calls/1634206 reads, sync 714065 kc/512
+  8893 16146.333s   dd inf DD_D3D             0000001e 00000000 00000000 000ae4ce  prof lock 0 kc/0 calls, copy 713934 kc/256 copies
+  8894 16146.333s   dd inf DD_D3D             0000001f 000b1fe6 00000100 00000000  prof flip 729062 kc/256 calls, 0 answered WASSTILLDRAWING
+  8895 16146.333s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8896 16149.754s   dd inf DD_D3D             0000001c 00000100 0065f6ce 004db553  prof 256 frames 6682318 kc: d3d 5092691 kc/256 calls, 161792 tris (256 flips)
+  8897 16149.754s   dd inf DD_D3D             0000001d 0029e7b0 0018ef02 000ae35e  prof room 2746288 kc/497408 calls/1634050 reads, sync 713566 kc/512
+  8898 16149.754s   dd inf DD_D3D             0000001e 00000000 00000000 000ae256  prof lock 0 kc/0 calls, copy 713302 kc/256 copies
+  8899 16149.754s   dd inf DD_D3D             0000001f 000b1dd2 00000100 00000000  prof flip 728530 kc/256 calls, 0 answered WASSTILLDRAWING
+  8900 16149.754s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8901 16153.161s   dd inf DD_D3D             0000001c 00000100 0065fc7f 004dbac0  prof 256 frames 6683775 kc: d3d 5094080 kc/256 calls, 161792 tris (256 flips)
+  8902 16153.161s   dd inf DD_D3D             0000001d 002a15ef 0018f50a 000ae046  prof room 2758127 kc/497408 calls/1635594 reads, sync 712774 kc/512
+  8903 16153.161s   dd inf DD_D3D             0000001e 00000000 00000000 000adf91  prof lock 0 kc/0 calls, copy 712593 kc/256 copies
+  8904 16153.161s   dd inf DD_D3D             0000001f 000b1ae1 00000100 00000000  prof flip 727777 kc/256 calls, 0 answered WASSTILLDRAWING
+  8905 16153.161s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8906 16156.583s   dd inf DD_D3D             0000001c 00000100 0065f7ec 004dacdd  prof 256 frames 6682604 kc: d3d 5090525 kc/256 calls, 161792 tris (256 flips)
+  8907 16156.583s   dd inf DD_D3D             0000001d 0029d56f 0018f028 000aeaa0  prof room 2741615 kc/497408 calls/1634344 reads, sync 715424 kc/512
+  8908 16156.583s   dd inf DD_D3D             0000001e 00000000 00000000 000ae960  prof lock 0 kc/0 calls, copy 715104 kc/256 copies
+  8909 16156.583s   dd inf DD_D3D             0000001f 000b231b 00000100 00000000  prof flip 729883 kc/256 calls, 0 answered WASSTILLDRAWING
+  8910 16156.583s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8911 16160.004s   dd inf DD_D3D             0000001c 00000100 0065f77f 004dacde  prof 256 frames 6682495 kc: d3d 5090526 kc/256 calls, 161792 tris (256 flips)
+  8912 16160.004s   dd inf DD_D3D             0000001d 0029d0ea 0018e6f3 000ae6e7  prof room 2740458 kc/497408 calls/1631987 reads, sync 714471 kc/512
+  8913 16160.004s   dd inf DD_D3D             0000001e 00000000 00000000 000ae662  prof lock 0 kc/0 calls, copy 714338 kc/256 copies
+  8914 16160.004s   dd inf DD_D3D             0000001f 000b1f76 00000100 00000000  prof flip 728950 kc/256 calls, 0 answered WASSTILLDRAWING
+  8915 16160.004s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8916 16163.426s   dd inf DD_D3D             0000001c 00000100 00661349 004dbd81  prof 256 frames 6689609 kc: d3d 5094785 kc/256 calls, 161792 tris (256 flips)
+  8917 16163.426s   dd inf DD_D3D             0000001d 0029084c 0018bf16 000ae159  prof room 2689100 kc/497408 calls/1621782 reads, sync 713049 kc/512
+  8918 16163.426s   dd inf DD_D3D             0000001e 00000000 00000000 000ae0d1  prof lock 0 kc/0 calls, copy 712913 kc/256 copies
+  8919 16163.426s   dd inf DD_D3D             0000001f 000b1d85 00000100 00000000  prof flip 728453 kc/256 calls, 0 answered WASSTILLDRAWING
+  8920 16163.426s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8921 16166.848s   dd inf DD_D3D             0000001c 00000100 0065f8bb 004d9726  prof 256 frames 6682811 kc: d3d 5084966 kc/256 calls, 161792 tris (256 flips)
+  8922 16166.848s   dd inf DD_D3D             0000001d 0027dc34 0018acf5 000ae86a  prof room 2612276 kc/497408 calls/1617141 reads, sync 714858 kc/512
+  8923 16166.848s   dd inf DD_D3D             0000001e 00000000 00000000 000ae7dc  prof lock 0 kc/0 calls, copy 714716 kc/256 copies
+  8924 16166.848s   dd inf DD_D3D             0000001f 000b237f 00000100 00000000  prof flip 729983 kc/256 calls, 0 answered WASSTILLDRAWING
+  8925 16166.848s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8926 16170.270s   dd inf DD_D3D             0000001c 00000100 006610e0 004da7b5  prof 256 frames 6688992 kc: d3d 5089205 kc/256 calls, 161792 tris (256 flips)
+  8927 16170.270s   dd inf DD_D3D             0000001d 0027e6b3 0018b841 000ae971  prof room 2614963 kc/497408 calls/1620033 reads, sync 715121 kc/512
+  8928 16170.270s   dd inf DD_D3D             0000001e 00000000 00000000 000ae8e5  prof lock 0 kc/0 calls, copy 714981 kc/256 copies
+  8929 16170.270s   dd inf DD_D3D             0000001f 000b2716 00000100 00000000  prof flip 730902 kc/256 calls, 0 answered WASSTILLDRAWING
+  8930 16170.270s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8931 16173.692s   dd inf DD_D3D             0000001c 00000100 00661bc0 004dd306  prof 256 frames 6691776 kc: d3d 5100294 kc/256 calls, 161792 tris (256 flips)
+  8932 16173.692s   dd inf DD_D3D             0000001d 002976b0 0018d22b 000aeb3c  prof room 2717360 kc/497408 calls/1626667 reads, sync 715580 kc/512
+  8933 16173.692s   dd inf DD_D3D             0000001e 00000000 00000000 000aeab5  prof lock 0 kc/0 calls, copy 715445 kc/256 copies
+  8934 16173.692s   dd inf DD_D3D             0000001f 000b2858 00000100 00000000  prof flip 731224 kc/256 calls, 0 answered WASSTILLDRAWING
+  8935 16173.692s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8936 16177.098s   dd inf DD_D3D             0000001c 00000100 00660d8c 004db50c  prof 256 frames 6688140 kc: d3d 5092620 kc/256 calls, 161792 tris (256 flips)
+  8937 16177.098s   dd inf DD_D3D             0000001d 0029dad6 0018ddc5 000ae836  prof room 2742998 kc/497408 calls/1629637 reads, sync 714806 kc/512
+  8938 16177.098s   dd inf DD_D3D             0000001e 00000000 00000000 000ae7a9  prof lock 0 kc/0 calls, copy 714665 kc/256 copies
+  8939 16177.098s   dd inf DD_D3D             0000001f 000b2219 00000100 00000000  prof flip 729625 kc/256 calls, 0 answered WASSTILLDRAWING
+  8940 16177.098s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8941 16180.551s   dd inf DD_D3D             0000001c 00000100 0065fd58 004da32f  prof 256 frames 6683992 kc: d3d 5088047 kc/256 calls, 161792 tris (256 flips)
+  8942 16180.551s   dd inf DD_D3D             0000001d 0029a46e 0018f000 000af39c  prof room 2729070 kc/497408 calls/1634304 reads, sync 717724 kc/512
+  8943 16180.551s   dd inf DD_D3D             0000001e 00000000 00000000 000af311  prof lock 0 kc/0 calls, copy 717585 kc/256 copies
+  8944 16180.551s   dd inf DD_D3D             0000001f 000b2d7d 00000100 00000000  prof flip 732541 kc/256 calls, 0 answered WASSTILLDRAWING
+  8945 16180.551s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8946 16183.973s   dd inf DD_D3D             0000001c 00000100 00660cd5 004dbbe7  prof 256 frames 6687957 kc: d3d 5094375 kc/256 calls, 161792 tris (256 flips)
+  8947 16183.973s   dd inf DD_D3D             0000001d 0028ba82 0018d997 000b01fc  prof room 2669186 kc/497408 calls/1628567 reads, sync 721404 kc/512
+  8948 16183.973s   dd inf DD_D3D             0000001e 00000000 00000000 000b016a  prof lock 0 kc/0 calls, copy 721258 kc/256 copies
+  8949 16183.973s   dd inf DD_D3D             0000001f 000b4665 00000100 00000000  prof flip 738917 kc/256 calls, 0 answered WASSTILLDRAWING
+  8950 16183.973s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8951 16187.379s   dd inf DD_D3D             0000001c 00000100 0065fb33 004db393  prof 256 frames 6683443 kc: d3d 5092243 kc/256 calls, 161792 tris (256 flips)
+  8952 16187.379s   dd inf DD_D3D             0000001d 00281769 0018d690 000b0ffd  prof room 2627433 kc/497408 calls/1627792 reads, sync 724989 kc/512
+  8953 16187.379s   dd inf DD_D3D             0000001e 00000000 00000000 000b0f6a  prof lock 0 kc/0 calls, copy 724842 kc/256 copies
+  8954 16187.379s   dd inf DD_D3D             0000001f 000b5eb2 00000100 00000000  prof flip 745138 kc/256 calls, 0 answered WASSTILLDRAWING
+  8955 16187.379s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8956 16190.786s   dd inf DD_D3D             0000001c 00000100 0065f8c2 004db100  prof 256 frames 6682818 kc: d3d 5091584 kc/256 calls, 161792 tris (256 flips)
+  8957 16190.786s   dd inf DD_D3D             0000001d 00285172 0018d71d 000b0f37  prof room 2642290 kc/497408 calls/1627933 reads, sync 724791 kc/512
+  8958 16190.786s   dd inf DD_D3D             0000001e 00000000 00000000 000b0ea4  prof lock 0 kc/0 calls, copy 724644 kc/256 copies
+  8959 16190.786s   dd inf DD_D3D             0000001f 000b640f 00000100 00000000  prof flip 746511 kc/256 calls, 0 answered WASSTILLDRAWING
+  8960 16190.786s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8961 16194.208s   dd inf DD_D3D             0000001c 00000100 00661209 004de0a5  prof 256 frames 6689289 kc: d3d 5103781 kc/256 calls, 161792 tris (256 flips)
+  8962 16194.208s   dd inf DD_D3D             0000001d 0027f471 0018cf26 000b09f2  prof room 2618481 kc/497408 calls/1625894 reads, sync 723442 kc/512
+  8963 16194.208s   dd inf DD_D3D             0000001e 00000000 00000000 000b096f  prof lock 0 kc/0 calls, copy 723311 kc/256 copies
+  8964 16194.208s   dd inf DD_D3D             0000001f 000b59b0 00000100 00000000  prof flip 743856 kc/256 calls, 0 answered WASSTILLDRAWING
+  8965 16194.208s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8966 16197.645s   dd inf DD_D3D             0000001c 00000100 00662e5a 004def4b  prof 256 frames 6696538 kc: d3d 5107531 kc/256 calls, 161792 tris (256 flips)
+  8967 16197.645s   dd inf DD_D3D             0000001d 0028ba87 0018c934 000ae9e1  prof room 2669191 kc/497408 calls/1624372 reads, sync 715233 kc/512
+  8968 16197.645s   dd inf DD_D3D             0000001e 00000000 00000000 000ae95e  prof lock 0 kc/0 calls, copy 715102 kc/256 copies
+  8969 16197.645s   dd inf DD_D3D             0000001f 000b2f73 00000100 00000000  prof flip 733043 kc/256 calls, 0 answered WASSTILLDRAWING
+  8970 16197.645s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8971 16201.083s   dd inf DD_D3D             0000001c 00000100 0065f987 004d9aeb  prof 256 frames 6683015 kc: d3d 5085931 kc/256 calls, 161792 tris (256 flips)
+  8972 16201.083s   dd inf DD_D3D             0000001d 0029a0c5 0018e14c 000ae415  prof room 2728133 kc/497408 calls/1630540 reads, sync 713749 kc/512
+  8973 16201.083s   dd inf DD_D3D             0000001e 00000000 00000000 000ae390  prof lock 0 kc/0 calls, copy 713616 kc/256 copies
+  8974 16201.083s   dd inf DD_D3D             0000001f 000b1e51 00000100 00000000  prof flip 728657 kc/256 calls, 0 answered WASSTILLDRAWING
+  8975 16201.083s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8976 16204.489s   dd inf DD_D3D             0000001c 00000100 0065f7d1 004da9b9  prof 256 frames 6682577 kc: d3d 5089721 kc/256 calls, 161792 tris (256 flips)
+  8977 16204.489s   dd inf DD_D3D             0000001d 0029f76d 0018de39 000ae086  prof room 2750317 kc/497408 calls/1629753 reads, sync 712838 kc/512
+  8978 16204.489s   dd inf DD_D3D             0000001e 00000000 00000000 000adffc  prof lock 0 kc/0 calls, copy 712700 kc/256 copies
+  8979 16204.489s   dd inf DD_D3D             0000001f 000b1a21 00000100 00000000  prof flip 727585 kc/256 calls, 0 answered WASSTILLDRAWING
+  8980 16204.489s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8981 16207.926s   dd inf DD_D3D             0000001c 00000100 0065f972 004d9d03  prof 256 frames 6682994 kc: d3d 5086467 kc/256 calls, 161792 tris (256 flips)
+  8982 16207.926s   dd inf DD_D3D             0000001d 0029dc4c 0018eaf5 000ade77  prof room 2743372 kc/497408 calls/1633013 reads, sync 712311 kc/512
+  8983 16207.926s   dd inf DD_D3D             0000001e 00000000 00000000 000addf1  prof lock 0 kc/0 calls, copy 712177 kc/256 copies
+  8984 16207.926s   dd inf DD_D3D             0000001f 000b1814 00000100 00000000  prof flip 727060 kc/256 calls, 0 answered WASSTILLDRAWING
+  8985 16207.926s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8986 16211.364s   dd inf DD_D3D             0000001c 00000100 0065fcb3 004d975f  prof 256 frames 6683827 kc: d3d 5085023 kc/256 calls, 161792 tris (256 flips)
+  8987 16211.364s   dd inf DD_D3D             0000001d 0029a220 0018ee3b 000ae752  prof room 2728480 kc/497408 calls/1633851 reads, sync 714578 kc/512
+  8988 16211.364s   dd inf DD_D3D             0000001e 00000000 00000000 000ae6c9  prof lock 0 kc/0 calls, copy 714441 kc/256 copies
+  8989 16211.364s   dd inf DD_D3D             0000001f 000b2350 00000100 00000000  prof flip 729936 kc/256 calls, 0 answered WASSTILLDRAWING
+  8990 16211.364s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8991 16214.770s   dd inf DD_D3D             0000001c 00000100 0065f5b7 004db2be  prof 256 frames 6682039 kc: d3d 5092030 kc/256 calls, 161792 tris (256 flips)
+  8992 16214.770s   dd inf DD_D3D             0000001d 00299fe7 0018e95d 000ae1b3  prof room 2727911 kc/497408 calls/1632605 reads, sync 713139 kc/512
+  8993 16214.770s   dd inf DD_D3D             0000001e 00000000 00000000 000ae122  prof lock 0 kc/0 calls, copy 712994 kc/256 copies
+  8994 16214.770s   dd inf DD_D3D             0000001f 000b1b81 00000100 00000000  prof flip 727937 kc/256 calls, 0 answered WASSTILLDRAWING
+  8995 16214.770s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  8996 16218.192s   dd inf DD_D3D             0000001c 00000100 0065fa76 004dab9a  prof 256 frames 6683254 kc: d3d 5090202 kc/256 calls, 161792 tris (256 flips)
+  8997 16218.192s   dd inf DD_D3D             0000001d 0029bf7d 0018e640 000ae0c5  prof room 2735997 kc/497408 calls/1631808 reads, sync 712901 kc/512
+  8998 16218.192s   dd inf DD_D3D             0000001e 00000000 00000000 000ae03d  prof lock 0 kc/0 calls, copy 712765 kc/256 copies
+  8999 16218.192s   dd inf DD_D3D             0000001f 000b1a8e 00000100 00000000  prof flip 727694 kc/256 calls, 0 answered WASSTILLDRAWING
+  9000 16218.192s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9001 16221.629s   dd inf DD_D3D             0000001c 00000100 0065f9d1 004d9b4f  prof 256 frames 6683089 kc: d3d 5086031 kc/256 calls, 161792 tris (256 flips)
+  9002 16221.629s   dd inf DD_D3D             0000001d 0029c4e3 0018ea1a 000ae0b9  prof room 2737379 kc/497408 calls/1632794 reads, sync 712889 kc/512
+  9003 16221.629s   dd inf DD_D3D             0000001e 00000000 00000000 000ae036  prof lock 0 kc/0 calls, copy 712758 kc/256 copies
+  9004 16221.629s   dd inf DD_D3D             0000001f 000b1a72 00000100 00000000  prof flip 727666 kc/256 calls, 0 answered WASSTILLDRAWING
+  9005 16221.629s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9006 16225.067s   dd inf DD_D3D             0000001c 00000100 0065f7ea 004da3a2  prof 256 frames 6682602 kc: d3d 5088162 kc/256 calls, 161792 tris (256 flips)
+  9007 16225.067s   dd inf DD_D3D             0000001d 0029ca00 0018dc42 000ae544  prof room 2738688 kc/497408 calls/1629250 reads, sync 714052 kc/512
+  9008 16225.067s   dd inf DD_D3D             0000001e 00000000 00000000 000ae4c1  prof lock 0 kc/0 calls, copy 713921 kc/256 copies
+  9009 16225.067s   dd inf DD_D3D             0000001f 000b1e65 00000100 00000000  prof flip 728677 kc/256 calls, 0 answered WASSTILLDRAWING
+  9010 16225.067s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9011 16228.489s   dd inf DD_D3D             0000001c 00000100 0065f992 004da587  prof 256 frames 6683026 kc: d3d 5088647 kc/256 calls, 161792 tris (256 flips)
+  9012 16228.489s   dd inf DD_D3D             0000001d 0029bad6 0018e637 000adfd8  prof room 2734806 kc/497408 calls/1631799 reads, sync 712664 kc/512
+  9013 16228.489s   dd inf DD_D3D             0000001e 00000000 00000000 000adf4e  prof lock 0 kc/0 calls, copy 712526 kc/256 copies
+  9014 16228.489s   dd inf DD_D3D             0000001f 000b18a5 00000100 00000000  prof flip 727205 kc/256 calls, 0 answered WASSTILLDRAWING
+  9015 16228.489s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9016 16231.911s   dd inf DD_D3D             0000001c 00000100 0065f92d 004d96fd  prof 256 frames 6682925 kc: d3d 5084925 kc/256 calls, 161792 tris (256 flips)
+  9017 16231.911s   dd inf DD_D3D             0000001d 0029aec9 0018ed9b 000ae062  prof room 2731721 kc/497408 calls/1633691 reads, sync 712802 kc/512
+  9018 16231.911s   dd inf DD_D3D             0000001e 00000000 00000000 000adfdc  prof lock 0 kc/0 calls, copy 712668 kc/256 copies
+  9019 16231.911s   dd inf DD_D3D             0000001f 000b1914 00000100 00000000  prof flip 727316 kc/256 calls, 0 answered WASSTILLDRAWING
+  9020 16231.911s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9021 16235.317s   dd inf DD_D3D             0000001c 00000100 0065fcaf 004d9f52  prof 256 frames 6683823 kc: d3d 5087058 kc/256 calls, 161792 tris (256 flips)
+  9022 16235.317s   dd inf DD_D3D             0000001d 0029c150 0018e652 000ae2c1  prof room 2736464 kc/497408 calls/1631826 reads, sync 713409 kc/512
+  9023 16235.317s   dd inf DD_D3D             0000001e 00000000 00000000 000ae237  prof lock 0 kc/0 calls, copy 713271 kc/256 copies
+  9024 16235.317s   dd inf DD_D3D             0000001f 000b1b70 00000100 00000000  prof flip 727920 kc/256 calls, 0 answered WASSTILLDRAWING
+  9025 16235.317s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9026 16238.754s   dd inf DD_D3D             0000001c 00000100 00660efd 004dc59c  prof 256 frames 6688509 kc: d3d 5096860 kc/256 calls, 161792 tris (256 flips)
+  9027 16238.754s   dd inf DD_D3D             0000001d 00288f2c 0018c5bf 000aead9  prof room 2658092 kc/497408 calls/1623487 reads, sync 715481 kc/512
+  9028 16238.754s   dd inf DD_D3D             0000001e 00000000 00000000 000aea4c  prof lock 0 kc/0 calls, copy 715340 kc/256 copies
+  9029 16238.754s   dd inf DD_D3D             0000001f 000b2bd3 00000100 00000000  prof flip 732115 kc/256 calls, 0 answered WASSTILLDRAWING
+  9030 16238.754s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9031 16242.176s   dd inf DD_D3D             0000001c 00000100 0065f887 004db542  prof 256 frames 6682759 kc: d3d 5092674 kc/256 calls, 161792 tris (256 flips)
+  9032 16242.176s   dd inf DD_D3D             0000001d 00280706 0018b034 000ae545  prof room 2623238 kc/497408 calls/1617972 reads, sync 714053 kc/512
+  9033 16242.176s   dd inf DD_D3D             0000001e 00000000 00000000 000ae4b6  prof lock 0 kc/0 calls, copy 713910 kc/256 copies
+  9034 16242.176s   dd inf DD_D3D             0000001f 000b2362 00000100 00000000  prof flip 729954 kc/256 calls, 0 answered WASSTILLDRAWING
+  9035 16242.176s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9036 16245.614s   dd inf DD_D3D             0000001c 00000100 0065fc59 004dade5  prof 256 frames 6683737 kc: d3d 5090789 kc/256 calls, 161792 tris (256 flips)
+  9037 16245.614s   dd inf DD_D3D             0000001d 002835fd 0018b55b 000ae74d  prof room 2635261 kc/497408 calls/1619291 reads, sync 714573 kc/512
+  9038 16245.614s   dd inf DD_D3D             0000001e 00000000 00000000 000ae6a2  prof lock 0 kc/0 calls, copy 714402 kc/256 copies
+  9039 16245.614s   dd inf DD_D3D             0000001f 000b228e 00000100 00000000  prof flip 729742 kc/256 calls, 0 answered WASSTILLDRAWING
+  9040 16245.614s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9041 16249.036s   dd inf DD_D3D             0000001c 00000100 00660ba2 004dc071  prof 256 frames 6687650 kc: d3d 5095537 kc/256 calls, 161792 tris (256 flips)
+  9042 16249.036s   dd inf DD_D3D             0000001d 00281778 0018bb77 000aee1c  prof room 2627448 kc/497408 calls/1620855 reads, sync 716316 kc/512
+  9043 16249.036s   dd inf DD_D3D             0000001e 00000000 00000000 000aed8c  prof lock 0 kc/0 calls, copy 716172 kc/256 copies
+  9044 16249.036s   dd inf DD_D3D             0000001f 000b3008 00000100 00000000  prof flip 733192 kc/256 calls, 0 answered WASSTILLDRAWING
+  9045 16249.036s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9046 16252.458s   dd inf DD_D3D             0000001c 00000100 0065fbbb 004dd40c  prof 256 frames 6683579 kc: d3d 5100556 kc/256 calls, 161792 tris (256 flips)
+  9047 16252.458s   dd inf DD_D3D             0000001d 00286c2d 0018b673 000aebcd  prof room 2649133 kc/497408 calls/1619571 reads, sync 715725 kc/512
+  9048 16252.458s   dd inf DD_D3D             0000001e 00000000 00000000 000aeb43  prof lock 0 kc/0 calls, copy 715587 kc/256 copies
+  9049 16252.458s   dd inf DD_D3D             0000001f 000b28b1 00000100 00000000  prof flip 731313 kc/256 calls, 0 answered WASSTILLDRAWING
+  9050 16252.458s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9051 16255.864s   dd inf DD_D3D             0000001c 00000100 0065f834 004dc6e1  prof 256 frames 6682676 kc: d3d 5097185 kc/256 calls, 161792 tris (256 flips)
+  9052 16255.864s   dd inf DD_D3D             0000001d 0027d8dc 0018ba31 000aeaff  prof room 2611420 kc/497408 calls/1620529 reads, sync 715519 kc/512
+  9053 16255.864s   dd inf DD_D3D             0000001e 00000000 00000000 000aea78  prof lock 0 kc/0 calls, copy 715384 kc/256 copies
+  9054 16255.864s   dd inf DD_D3D             0000001f 000b290a 00000100 00000000  prof flip 731402 kc/256 calls, 0 answered WASSTILLDRAWING
+  9055 16255.864s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9056 16259.301s   dd inf DD_D3D             0000001c 00000100 0065f89a 004dc397  prof 256 frames 6682778 kc: d3d 5096343 kc/256 calls, 161792 tris (256 flips)
+  9057 16259.301s   dd inf DD_D3D             0000001d 002893b3 0018ba50 000af07f  prof room 2659251 kc/497408 calls/1620560 reads, sync 716927 kc/512
+  9058 16259.301s   dd inf DD_D3D             0000001e 00000000 00000000 000aeff7  prof lock 0 kc/0 calls, copy 716791 kc/256 copies
+  9059 16259.301s   dd inf DD_D3D             0000001f 000b2df5 00000100 00000000  prof flip 732661 kc/256 calls, 0 answered WASSTILLDRAWING
+  9060 16259.301s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9061 16262.708s   dd inf DD_D3D             0000001c 00000100 006605c7 004dc9ca  prof 256 frames 6686151 kc: d3d 5097930 kc/256 calls, 161792 tris (256 flips)
+  9062 16262.708s   dd inf DD_D3D             0000001d 0028067a 0018b490 000ae91b  prof room 2623098 kc/497408 calls/1619088 reads, sync 715035 kc/512
+  9063 16262.708s   dd inf DD_D3D             0000001e 00000000 00000000 000ae898  prof lock 0 kc/0 calls, copy 714904 kc/256 copies
+  9064 16262.708s   dd inf DD_D3D             0000001f 000b2421 00000100 00000000  prof flip 730145 kc/256 calls, 0 answered WASSTILLDRAWING
+  9065 16262.708s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9066 16266.129s   dd inf DD_D3D             0000001c 00000100 0065f9e2 004d9e70  prof 256 frames 6683106 kc: d3d 5086832 kc/256 calls, 161792 tris (256 flips)
+  9067 16266.129s   dd inf DD_D3D             0000001d 0029c3c0 0018ea4e 000adf57  prof room 2737088 kc/497408 calls/1632846 reads, sync 712535 kc/512
+  9068 16266.129s   dd inf DD_D3D             0000001e 00000000 00000000 000addae  prof lock 0 kc/0 calls, copy 712110 kc/256 copies
+  9069 16266.129s   dd inf DD_D3D             0000001f 000b1a9d 00000100 00000000  prof flip 727709 kc/256 calls, 0 answered WASSTILLDRAWING
+  9070 16266.129s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9071 16269.536s   dd inf DD_D3D             0000001c 00000100 00660a20 004da737  prof 256 frames 6687264 kc: d3d 5089079 kc/256 calls, 161792 tris (256 flips)
+  9072 16269.536s   dd inf DD_D3D             0000001d 0029837c 0018dd93 000adff7  prof room 2720636 kc/497408 calls/1629587 reads, sync 712695 kc/512
+  9073 16269.536s   dd inf DD_D3D             0000001e 00000000 00000000 000ae0ac  prof lock 0 kc/0 calls, copy 712876 kc/256 copies
+  9074 16269.536s   dd inf DD_D3D             0000001f 000b1e71 00000100 00000000  prof flip 728689 kc/256 calls, 0 answered WASSTILLDRAWING
+  9075 16269.536s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9076 16272.958s   dd inf DD_D3D             0000001c 00000100 0065fd96 004db299  prof 256 frames 6684054 kc: d3d 5091993 kc/256 calls, 161792 tris (256 flips)
+  9077 16272.958s   dd inf DD_D3D             0000001d 002984a4 0018ee00 000ae09b  prof room 2720932 kc/497408 calls/1633792 reads, sync 712859 kc/512
+  9078 16272.958s   dd inf DD_D3D             0000001e 00000000 00000000 000ae00d  prof lock 0 kc/0 calls, copy 712717 kc/256 copies
+  9079 16272.958s   dd inf DD_D3D             0000001f 000b1b23 00000100 00000000  prof flip 727843 kc/256 calls, 0 answered WASSTILLDRAWING
+  9080 16272.958s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9081 16276.379s   dd inf DD_D3D             0000001c 00000100 0065f97f 004da694  prof 256 frames 6683007 kc: d3d 5088916 kc/256 calls, 161792 tris (256 flips)
+  9082 16276.379s   dd inf DD_D3D             0000001d 0029eaf4 0018e5ff 000ae2e0  prof room 2747124 kc/497408 calls/1631743 reads, sync 713440 kc/512
+  9083 16276.379s   dd inf DD_D3D             0000001e 00000000 00000000 000ae254  prof lock 0 kc/0 calls, copy 713300 kc/256 copies
+  9084 16276.379s   dd inf DD_D3D             0000001f 000b1df2 00000100 00000000  prof flip 728562 kc/256 calls, 0 answered WASSTILLDRAWING
+  9085 16276.379s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9086 16279.801s   dd inf DD_D3D             0000001c 00000100 0065f933 004da914  prof 256 frames 6682931 kc: d3d 5089556 kc/256 calls, 161792 tris (256 flips)
+  9087 16279.801s   dd inf DD_D3D             0000001d 0029f750 0018ec57 000ade39  prof room 2750288 kc/497408 calls/1633367 reads, sync 712249 kc/512
+  9088 16279.801s   dd inf DD_D3D             0000001e 00000000 00000000 000addaa  prof lock 0 kc/0 calls, copy 712106 kc/256 copies
+  9089 16279.801s   dd inf DD_D3D             0000001f 000b1797 00000100 00000000  prof flip 726935 kc/256 calls, 0 answered WASSTILLDRAWING
+  9090 16279.801s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9091 16283.208s   dd inf DD_D3D             0000001c 00000100 0065fa53 004da7f6  prof 256 frames 6683219 kc: d3d 5089270 kc/256 calls, 161792 tris (256 flips)
+  9092 16283.208s   dd inf DD_D3D             0000001d 0029ec72 0018e5f3 000adff9  prof room 2747506 kc/497408 calls/1631731 reads, sync 712697 kc/512
+  9093 16283.208s   dd inf DD_D3D             0000001e 00000000 00000000 000adf73  prof lock 0 kc/0 calls, copy 712563 kc/256 copies
+  9094 16283.208s   dd inf DD_D3D             0000001f 000b1a5e 00000100 00000000  prof flip 727646 kc/256 calls, 0 answered WASSTILLDRAWING
+  9095 16283.208s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9096 16286.645s   dd inf DD_D3D             0000001c 00000100 0065f918 004db176  prof 256 frames 6682904 kc: d3d 5091702 kc/256 calls, 161792 tris (256 flips)
+  9097 16286.645s   dd inf DD_D3D             0000001d 0029b832 0018f16e 000ae41a  prof room 2734130 kc/497408 calls/1634670 reads, sync 713754 kc/512
+  9098 16286.645s   dd inf DD_D3D             0000001e 00000000 00000000 000ae295  prof lock 0 kc/0 calls, copy 713365 kc/256 copies
+  9099 16286.645s   dd inf DD_D3D             0000001f 000b2078 00000100 00000000  prof flip 729208 kc/256 calls, 0 answered WASSTILLDRAWING
+  9100 16286.645s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9101 16290.067s   dd inf DD_D3D             0000001c 00000100 0065f828 004db971  prof 256 frames 6682664 kc: d3d 5093745 kc/256 calls, 161792 tris (256 flips)
+  9102 16290.067s   dd inf DD_D3D             0000001d 002a0f56 0018f0a7 000addea  prof room 2756438 kc/497408 calls/1634471 reads, sync 712170 kc/512
+  9103 16290.067s   dd inf DD_D3D             0000001e 00000000 00000000 000add5e  prof lock 0 kc/0 calls, copy 712030 kc/256 copies
+  9104 16290.067s   dd inf DD_D3D             0000001f 000b17b7 00000100 00000000  prof flip 726967 kc/256 calls, 0 answered WASSTILLDRAWING
+  9105 16290.067s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9106 16293.489s   dd inf DD_D3D             0000001c 00000100 0065fa90 004dba2b  prof 256 frames 6683280 kc: d3d 5093931 kc/256 calls, 161792 tris (256 flips)
+  9107 16293.489s   dd inf DD_D3D             0000001d 0029a8d2 0018f042 000aded6  prof room 2730194 kc/497408 calls/1634370 reads, sync 712406 kc/512
+  9108 16293.489s   dd inf DD_D3D             0000001e 00000000 00000000 000ade4c  prof lock 0 kc/0 calls, copy 712268 kc/256 copies
+  9109 16293.489s   dd inf DD_D3D             0000001f 000b1911 00000100 00000000  prof flip 727313 kc/256 calls, 0 answered WASSTILLDRAWING
+  9110 16293.489s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9111 16296.895s   dd inf DD_D3D             0000001c 00000100 0065f7b1 004db0d9  prof 256 frames 6682545 kc: d3d 5091545 kc/256 calls, 161792 tris (256 flips)
+  9112 16296.895s   dd inf DD_D3D             0000001d 0029e7b4 0018f3d0 000ae25f  prof room 2746292 kc/497408 calls/1635280 reads, sync 713311 kc/512
+  9113 16296.895s   dd inf DD_D3D             0000001e 00000000 00000000 000ae1db  prof lock 0 kc/0 calls, copy 713179 kc/256 copies
+  9114 16296.895s   dd inf DD_D3D             0000001f 000b1c6c 00000100 00000000  prof flip 728172 kc/256 calls, 0 answered WASSTILLDRAWING
+  9115 16296.895s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9116 16300.333s   dd inf DD_D3D             0000001c 00000100 0065fb63 004db43c  prof 256 frames 6683491 kc: d3d 5092412 kc/256 calls, 161792 tris (256 flips)
+  9117 16300.333s   dd inf DD_D3D             0000001d 002a5709 0018ece3 000adeaf  prof room 2774793 kc/497408 calls/1633507 reads, sync 712367 kc/512
+  9118 16300.333s   dd inf DD_D3D             0000001e 00000000 00000000 000ade23  prof lock 0 kc/0 calls, copy 712227 kc/256 copies
+  9119 16300.333s   dd inf DD_D3D             0000001f 000b18b9 00000100 00000000  prof flip 727225 kc/256 calls, 0 answered WASSTILLDRAWING
+  9120 16300.333s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9121 16303.770s   dd inf DD_D3D             0000001c 00000100 0065f8cc 004dad1b  prof 256 frames 6682828 kc: d3d 5090587 kc/256 calls, 161792 tris (256 flips)
+  9122 16303.770s   dd inf DD_D3D             0000001d 0029d973 0018e320 000adeea  prof room 2742643 kc/497408 calls/1631008 reads, sync 712426 kc/512
+  9123 16303.770s   dd inf DD_D3D             0000001e 00000000 00000000 000ade62  prof lock 0 kc/0 calls, copy 712290 kc/256 copies
+  9124 16303.770s   dd inf DD_D3D             0000001f 000b1988 00000100 00000000  prof flip 727432 kc/256 calls, 0 answered WASSTILLDRAWING
+  9125 16303.770s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9126 16307.192s   dd inf DD_D3D             0000001c 00000100 0065f792 004dabcb  prof 256 frames 6682514 kc: d3d 5090251 kc/256 calls, 161792 tris (256 flips)
+  9127 16307.192s   dd inf DD_D3D             0000001d 002a1f57 0018e5ba 000ae2ac  prof room 2760535 kc/497408 calls/1631674 reads, sync 713388 kc/512
+  9128 16307.192s   dd inf DD_D3D             0000001e 00000000 00000000 000ae224  prof lock 0 kc/0 calls, copy 713252 kc/256 copies
+  9129 16307.192s   dd inf DD_D3D             0000001f 000b1e16 00000100 00000000  prof flip 728598 kc/256 calls, 0 answered WASSTILLDRAWING
+  9130 16307.192s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9131 16310.598s   dd inf DD_D3D             0000001c 00000100 00662194 004dba30  prof 256 frames 6693268 kc: d3d 5093936 kc/256 calls, 161792 tris (256 flips)
+  9132 16310.598s   dd inf DD_D3D             0000001d 0029175c 0018cd88 000ae3c4  prof room 2692956 kc/497408 calls/1625480 reads, sync 713668 kc/512
+  9133 16310.598s   dd inf DD_D3D             0000001e 00000000 00000000 000ae220  prof lock 0 kc/0 calls, copy 713248 kc/256 copies
+  9134 16310.598s   dd inf DD_D3D             0000001f 000b202e 00000100 00000000  prof flip 729134 kc/256 calls, 0 answered WASSTILLDRAWING
+  9135 16310.598s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9136 16314.020s   dd inf DD_D3D             0000001c 00000100 006600a8 004dc5cf  prof 256 frames 6684840 kc: d3d 5096911 kc/256 calls, 161792 tris (256 flips)
+  9137 16314.020s   dd inf DD_D3D             0000001d 002826cc 0018d191 000b136e  prof room 2631372 kc/497408 calls/1626513 reads, sync 725870 kc/512
+  9138 16314.020s   dd inf DD_D3D             0000001e 00000000 00000000 000b12df  prof lock 0 kc/0 calls, copy 725727 kc/256 copies
+  9139 16314.020s   dd inf DD_D3D             0000001f 000b6b75 00000100 00000000  prof flip 748405 kc/256 calls, 0 answered WASSTILLDRAWING
+  9140 16314.020s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9141 16317.442s   dd inf DD_D3D             0000001c 00000100 0065f7ba 004db861  prof 256 frames 6682554 kc: d3d 5093473 kc/256 calls, 161792 tris (256 flips)
+  9142 16317.442s   dd inf DD_D3D             0000001d 002811fb 0018d9b8 000b15fa  prof room 2626043 kc/497408 calls/1628600 reads, sync 726522 kc/512
+  9143 16317.442s   dd inf DD_D3D             0000001e 00000000 00000000 000b156a  prof lock 0 kc/0 calls, copy 726378 kc/256 copies
+  9144 16317.442s   dd inf DD_D3D             0000001f 000b6488 00000100 00000000  prof flip 746632 kc/256 calls, 0 answered WASSTILLDRAWING
+  9145 16317.442s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9146 16320.864s   dd inf DD_D3D             0000001c 00000100 0065f8f5 004da99a  prof 256 frames 6682869 kc: d3d 5089690 kc/256 calls, 161792 tris (256 flips)
+  9147 16320.864s   dd inf DD_D3D             0000001d 002878e4 0018dbe7 000b1535  prof room 2652388 kc/497408 calls/1629159 reads, sync 726325 kc/512
+  9148 16320.864s   dd inf DD_D3D             0000001e 00000000 00000000 000b14a2  prof lock 0 kc/0 calls, copy 726178 kc/256 copies
+  9149 16320.864s   dd inf DD_D3D             0000001f 000b679e 00000100 00000000  prof flip 747422 kc/256 calls, 0 answered WASSTILLDRAWING
+  9150 16320.864s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9151 16324.270s   dd inf DD_D3D             0000001c 00000100 0065fb37 004dbcf2  prof 256 frames 6683447 kc: d3d 5094642 kc/256 calls, 161792 tris (256 flips)
+  9152 16324.270s   dd inf DD_D3D             0000001d 0027dfa5 0018d373 000b1eea  prof room 2613157 kc/497408 calls/1626995 reads, sync 728810 kc/512
+  9153 16324.270s   dd inf DD_D3D             0000001e 00000000 00000000 000b1e58  prof lock 0 kc/0 calls, copy 728664 kc/256 copies
+  9154 16324.270s   dd inf DD_D3D             0000001f 000b68c4 00000100 00000000  prof flip 747716 kc/256 calls, 0 answered WASSTILLDRAWING
+  9155 16324.270s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9156 16327.692s   dd inf DD_D3D             0000001c 00000100 0065f7fe 004dbee7  prof 256 frames 6682622 kc: d3d 5095143 kc/256 calls, 161792 tris (256 flips)
+  9157 16327.692s   dd inf DD_D3D             0000001d 0027fd5e 0018d629 000b10f0  prof room 2620766 kc/497408 calls/1627689 reads, sync 725232 kc/512
+  9158 16327.692s   dd inf DD_D3D             0000001e 00000000 00000000 000b1068  prof lock 0 kc/0 calls, copy 725096 kc/256 copies
+  9159 16327.692s   dd inf DD_D3D             0000001f 000b60ee 00000100 00000000  prof flip 745710 kc/256 calls, 0 answered WASSTILLDRAWING
+  9160 16327.692s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9161 16331.098s   dd inf DD_D3D             0000001c 00000100 0065f890 004da700  prof 256 frames 6682768 kc: d3d 5089024 kc/256 calls, 161792 tris (256 flips)
+  9162 16331.098s   dd inf DD_D3D             0000001d 00281fe1 0018daf2 000b182f  prof room 2629601 kc/497408 calls/1628914 reads, sync 727087 kc/512
+  9163 16331.098s   dd inf DD_D3D             0000001e 00000000 00000000 000b17a0  prof lock 0 kc/0 calls, copy 726944 kc/256 copies
+  9164 16331.098s   dd inf DD_D3D             0000001f 000b669e 00000100 00000000  prof flip 747166 kc/256 calls, 0 answered WASSTILLDRAWING
+  9165 16331.098s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9166 16334.754s   dd inf DD_D3D             0000001c 00000100 006d3f94 004e143b  prof 256 frames 7159700 kc: d3d 5116987 kc/256 calls, 161792 tris (256 flips)
+  9167 16334.754s   dd inf DD_D3D             0000001d 002936eb 0018b1d1 000af383  prof room 2701035 kc/497408 calls/1618385 reads, sync 717699 kc/512
+  9168 16334.754s   dd inf DD_D3D             0000001e 00000000 00000000 000af300  prof lock 0 kc/0 calls, copy 717568 kc/256 copies
+  9169 16334.754s   dd inf DD_D3D             0000001f 000b39f3 00000100 00000000  prof flip 735731 kc/256 calls, 0 answered WASSTILLDRAWING
+  9170 16334.754s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9171 16338.192s   dd inf DD_D3D             0000001c 00000100 00661ac7 004dd91f  prof 256 frames 6691527 kc: d3d 5101855 kc/256 calls, 161792 tris (256 flips)
+  9172 16338.192s   dd inf DD_D3D             0000001d 00286096 0018c8d2 000aeefe  prof room 2646166 kc/497408 calls/1624274 reads, sync 716542 kc/512
+  9173 16338.192s   dd inf DD_D3D             0000001e 00000000 00000000 000aee7b  prof lock 0 kc/0 calls, copy 716411 kc/256 copies
+  9174 16338.192s   dd inf DD_D3D             0000001f 000b2f11 00000100 00000000  prof flip 732945 kc/256 calls, 0 answered WASSTILLDRAWING
+  9175 16338.192s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9176 16341.598s   dd inf DD_D3D             0000001c 00000100 0065f711 004dac45  prof 256 frames 6682385 kc: d3d 5090373 kc/256 calls, 161792 tris (256 flips)
+  9177 16341.598s   dd inf DD_D3D             0000001d 002a39fc 0018f3a6 000ae1c3  prof room 2767356 kc/497408 calls/1635238 reads, sync 713155 kc/512
+  9178 16341.598s   dd inf DD_D3D             0000001e 00000000 00000000 000ae139  prof lock 0 kc/0 calls, copy 713017 kc/256 copies
+  9179 16341.598s   dd inf DD_D3D             0000001f 000b1b7a 00000100 00000000  prof flip 727930 kc/256 calls, 0 answered WASSTILLDRAWING
+  9180 16341.598s   dd inf DD_D3D             00000020 00000000 00000000 00001100  prof log 0 kc/0 IOCTLs sent, 4352 dropped by the gate
+  9181 16345.848s   dd inf DD_D3D             0000001c 00000099 007e8fe5 00509682  prof 153 frames 8294373 kc: d3d 5281410 kc/284 calls, 304618 tris (mode off)
+  9182 16345.848s   dd inf DD_D3D             0000001d 001c59f2 001bf120 0006828a  prof room 1858034 kc/926506 calls/1831200 reads, sync 426634 kc/306
+  9183 16345.848s   dd inf DD_D3D             0000001e 00000aea 00000004 00067769  prof lock 2794 kc/4 calls, copy 423785 kc/152 copies
+  9184 16345.848s   dd inf DD_D3D             0000001f 00069bce 00000099 00000000  prof flip 433102 kc/153 calls, 0 answered WASSTILLDRAWING
+  9185 16345.848s   dd inf DD_D3D             00000020 00000000 00000000 00002209  prof log 0 kc/0 IOCTLs sent, 8713 dropped by the gate
+  9186 16345.848s   dd inf DD_DDRAW           0000000c 00000001 00000000 00000000  flips 1: retrace 0, deadline 0, superseded 0, pending 1 (mode off)
+  9187 16345.848s   dd inf DD_DDRAW           0000000d 000003e7 00000000 0000249e  flip reads 22938: longest 999 us; longest wait 0 us; deadline 9374 us
+  9188 16345.848s   dd inf DD_ASSERT_MODE     00000000 00000001 00000000 00000000  DrvAssertMode
+  9189 16345.848s   dd inf DD_ENABLE_PDEV     00000500 00000400 00000020 00000055  DrvEnablePDEV mode 159
+  9190 16345.848s   mp inf MODESET_BEGIN      05000400 00200055 00000000 00000000  PHASE mode set
+  9191 16345.864s   mp inf MODESET_BEGIN      00000500 00000400 00000020 00000055  mode 159: 1280x1024x32@85
+  9192 16345.864s   mp inf MODESET_PLL        0002673c 0002673b 00004005 00000000  pll 157500 kHz -> 157499 kHz, refresh 85023 mHz
+  9193 16345.864s   mp inf MODESET_DONE       000c0081 00400500 00001400 00003e80  mode set done
+  9194 16345.864s   mp inf MODESET_DONE       0000009f 00000000 00000000 00000000  PHASE mode set done
+  9195 16345.879s   mp inf MAP                00000001 c0000000 04000000 f03f2000  LFB mapped for the display driver
+  9196 16345.879s   dd inf DD_D3D             00000010 00000001 00000000 0000af90  armed: 32 bpp Direct3D ON (Diag\D3D32), Glide 3D reset off (Diag\Reset3D)
+  9197 16345.879s   dd inf DD_D3D             00000012 00000001 00000001 00000001  armed (Diag\D3DBigTex): textures to 2048, DXT1/3/5 ON, A8R8G8B8 ON, 26-bit texture addresses
+  9198 16345.879s   dd inf DD_ENGINE          00000001 00000013 00000003 00000000  armed: Diag\D3DSafe 13 (stale command FIFO guard ON, D3D baseline ON), Diag\D3DFeat 3  [D3DSafe: fifo baseline flipwait]
+  9199 16345.879s   mp inf MAP                00000002 d0000000 00a00000 ef9f2000  registers mapped for the display driver
+  9200 16345.879s   dd inf DD_2D              00000001 0000001f ef9f2000 00000001  2D engine on (registers at ef9f2000, FIFO free when empty 31)
+  9201 16345.879s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\Accel2DText not 1, the default) - EngTextOut
+  9202 16345.879s   dd inf DD_ENABLE_SURF     f3ef2000 00001400 00000000 00000001  DrvEnableSurface 1280x1024x32
+  9203 16345.879s   dd inf DD_ENABLE_SURF     00000001 00000040 00000040 00000002  hardware pointer available
+  9204 16345.879s   dd inf DD_DDRAW           00000001 00000000 03aff000 03b00000  DirectDraw HAL: heap 0-3aff000 (60412 KB), primary at 3b00000
+  9205 16345.879s   dd inf DD_DDRAW           00000001 00000000 03aff000 03b00000  DirectDraw HAL: heap 0-3aff000 (60412 KB), primary at 3b00000
+  9206 16345.879s   dd inf DD_DDRAW           00000006 00000001 00000000 00000000  DrvEnableDirectDraw
+  9207 16345.879s   dd inf DD_DDRAW           00000008 ddf41230 00000018 00000000  GetDriverInfo ddf41230
+  9208 16345.879s   dd inf DD_DDRAW           00000008 2e04ffa0 00000000 00000000  GetDriverInfo 2e04ffa0
+  9209 16345.879s   dd inf DD_DDRAW           00000008 ffaa7540 0000000c 88760028  GetDriverInfo ffaa7540
+  9210 16345.879s   dd inf DD_DDRAW           00000008 efd60cc2 0000000c 88760028  GetDriverInfo efd60cc2
+  9211 16345.879s   dd inf DD_DDRAW           00000008 efd60cc0 0000000c 88760028  GetDriverInfo efd60cc0
+  9212 16345.879s   dd inf DD_DDRAW           00000008 406b2f00 00000018 00000000  GetDriverInfo 406b2f00
+  9213 16345.879s   dd inf DD_DDRAW           00000008 6fe9ecde 00000014 00000000  GetDriverInfo 6fe9ecde
+  9214 16345.879s   dd inf DD_DDRAW           00000008 880baf30 00000024 88760028  GetDriverInfo 880baf30
+  9215 16345.879s   dd inf DD_DDRAW           00000008 fad16a23 00000008 88760028  GetDriverInfo fad16a23
+  9216 16345.879s   dd inf DD_DDRAW           00000008 80863800 00000010 88760028  GetDriverInfo 80863800
+  9217 16345.879s   dd inf DD_DDRAW           00000008 b1122b40 00000030 88760028  GetDriverInfo b1122b40
+  9218 16345.879s   dd inf DD_DDRAW           00000008 42e02f16 0000008c 88760028  GetDriverInfo 42e02f16
+  9219 16345.879s   dd inf DD_DDRAW           00000008 3b8a0466 00000028 88760028  GetDriverInfo 3b8a0466
+  9220 16345.879s   dd inf DD_SET_PALETTE     00404040 00808080 00000000 00000002  gamma ramp loaded (entry 64 404040, 128 808080)
+  9221 16346.770s   dd inf DD_SET_PALETTE     00404040 00808080 00000000 00000002  gamma ramp loaded (entry 64 404040, 128 808080)
+  9222 16347.645s   dd inf DD_D3D             00000002 00000001 0000a051 00de45f1  context 1 gone: 41041 DrawPrimitives2, 14566897 triangles, 37025 baselines, 49886 clears, 0 unp
+  9223 16347.645s   dd inf DD_D3D             00000022 00000001 08403e1e 20284b75  context 1 FIFO: 138427934 reads, 93621606 waits, 539511669 entries, 0 misses
+  9224 16347.645s   dd inf DD_D3D             00000023 00000001 1f9ae038 00de45f1  context 1 payload: 530243640 setup words for 14566897 triangles (D3DFastSetup 0)
+  9225 16347.645s   dd inf DD_D3D             0000001b 0000599b 00000004 00000000  context 1 tiled targets: 3 shadows, 22939 resolves, 4 unresolves, 0 failed, 0 refused
+  9226 16347.645s   dd inf DD_DDRAW           00000006 00000000 0000599a 00000000  DrvDisableDirectDraw
+  9227 16347.645s   mp inf MAP                00000003 ef9f2000 00000000 00000000  registers unmapped
+  9228 16347.645s   dd inf DD_2D              00000002 0000599f 00000000 00000000  2D engine released after 22943 ops

@@ -223,7 +223,12 @@ These follow, roughly in this order. Each item is a design under `designs/`; mos
 - **G33:** MIRROR.
 - **G34, G93:** more texture formats and 1555 targets.
 - **G35:** stencil at 32 bpp.
-- **G37, G39, G41, G42:** TMU cache flush, clearing video memory at a mode set, fog-table cache invalidation, and handle-table capacity.
+- **G37, G39, G41:** TMU cache flush, clearing video memory at a mode set, and fog-table cache invalidation.
+- **G42 is done (2026-12-23):** Counter-Strike: Source names more than 6,000 surfaces on de_dust2 and drew its world
+  untextured once the 4,096 slots filled. The table now grows (`include/vcr_htab.h`, 4,096 static slots growing to
+  65,536 from session pool, linear probing with Knuth's Algorithm R deletion, refuse-and-log when full), and the
+  design's two cached-pointer fixes are in. Reviewed, then verified on `.124`: the same match drew textured
+  (`evidence/perf_1223/css_v5/`, run 7). The design's "roots only" phase 2 is not needed and not built.
 - **G57:** guard band.
 - **G61:** DirectDraw caps.
 - **G10:** X8R8G8B8 + D16 drawn by allocating the Z at 32-bit. P2 unless the census shows a staged title asking for it. Red Faction asks only if raised to 32 bpp, which G66 deliberately does not do.
@@ -335,7 +340,7 @@ lenses' priorities, or *not reviewed* where the usage limit stopped the verify s
 | [G39](../evidence/d3dplan_1112/designs/G39.md) | fixable | **P1** | P1 | not reviewed | S | A mode set never clears video memory: the old 32 bpp desktop shows as garbage at the new depth until a title's first frame, or for its whole session if it stalls |
 | [G40](../evidence/d3dplan_1112/designs/G40.md) | needs-investigation | **P3** | P3 | not reviewed | S | STATESET is skipped while DRAWPRIMITIVES2EX is reported: DX7-interface state blocks would be applied at record time and never replayed |
 | [G41](../evidence/d3dplan_1112/designs/G41.md) | fixable | **P3** | P3 | not reviewed | S | The fog-table cache is never invalidated after a Glide session or a display reset |
-| [G42](../evidence/d3dplan_1112/designs/G42.md) | fixable | **P2** | P2 | not reviewed | M | The 4096-entry surface handle table names every mip level and can fill; lookups degrade near capacity |
+| [G42](../evidence/d3dplan_1112/designs/G42.md) | fixable | **done** | P2 | reviewed 2026-12-23 | M | The 4096-entry surface handle table names every mip level and can fill; lookups degrade near capacity. **Fixed 2026-12-23 and verified on `.124`** (CS:S de_dust2: 6,116 names at peak; `include/vcr_htab.h`, `evidence/perf_1223/css_v5/`) |
 | [G43](../evidence/d3dplan_1112/designs/G43.md) | needs-investigation | **P1** | P1 | not reviewed | M | D3D contexts cache a PDEV pointer that a mode change frees (possible use-after-free) |
 | [G44](../evidence/d3dplan_1112/designs/G44.md) | needs-investigation | **P1** | P1 | not reviewed | M | UT2003: the grass decoration layer renders blue, and a grey checkerboard patch appears |
 | [G45](../evidence/d3dplan_1112/designs/G45.md) | needs-investigation | **P3** | P3 | not reviewed | S | UT2004 menu: a one-pixel bright line on the bottom row of the screen |

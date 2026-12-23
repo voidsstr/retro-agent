@@ -42,12 +42,15 @@
 #include "../include/vcr_legacyrs.h"
 #include "../include/vcr_tiledrt.h"     /* tiled render targets (D3DFeat bit 0) */
 #include "../include/vcr_vtxplan.h"     /* what a vertex carries (D3DFastSetup bits 0, 4) */
+#include "../include/vcr_htab.h"        /* the surface names (handle_set/get/forget) */
 
 /* the DX5 execute buffer's last instruction (d3dtypes.h D3DOP_EXIT) */
 #define VCR_D3DOP_EXIT 11
 
 #define MAX_CTX         32
-#define MAX_HANDLES     4096            /* power of two */
+#define HANDLES_BASE    4096            /* the static first table (power of two) */
+#define HANDLES_MAX     65536           /* growth stops here: 768 KB of session pool */
+#define TEXREFUSE_LOGGED 32             /* "texture N refused" lines per context */
 #define RS_MAX          256
 #define TSS_MAX         32
 
@@ -63,6 +66,7 @@ typedef struct vcr_d3dctx {
     DWORD               tss1[TSS_MAX];  /* stage 1 (the second TMU) */
     DWORD               tex_handle1;
     DWORD               tex_refused;    /* last handle logged as unusable */
+    ULONG               tex_refusals;   /* refusals seen (logged: the first TEXREFUSE_LOGGED) */
     DWORD               mip_logged;
     PDD_SURFACE_LOCAL   tex_surf0, tex_surf1;   /* the bound textures, for the dirty check */
     ULONG               tex_writes_seen;
@@ -92,76 +96,123 @@ typedef struct vcr_d3dctx {
     ULONG               cr_reads0, cr_waits0, cr_entries0, cr_misses0;
 } vcr_d3dctx;
 
-typedef struct handle_ent {
-    PDD_DIRECTDRAW_LOCAL ddlcl;
-    DWORD               handle;
-    PDD_SURFACE_LOCAL   surf;
-} handle_ent;
-
 static vcr_d3dctx g_ctx[MAX_CTX];
 static ULONG g_tex_writes;              /* textures written since boot (VcrDdD3dTexWritten) */
-static handle_ent g_h[MAX_HANDLES];
+static vcr_hent g_h_base[HANDLES_BASE];  /* the surface names, until they outgrow it */
+static vcr_htab g_h;                     /* zero until the first name (ht()) */
 static PFND3DNTPARSEUNKNOWNCOMMAND g_parse_unknown;
 static ULONG g_fpu_size;
 
 /* ---- surfaces by handle ------------------------------------------------------------- */
 
-static ULONG hslot(PDD_DIRECTDRAW_LOCAL l, DWORD h)
+/* The runtime's names for surfaces (vcr_htab.h). The table starts in
+ * g_h_base and doubles into session pool past half full, up to HANDLES_MAX:
+ * Counter-Strike: Source on de_dust2 names more than 6,000 surfaces, and the
+ * old fixed 4096 slots drew its world white (2026-12-23). Every caller runs
+ * under the DirectDraw lock, as the old table's did */
+static void *h_alloc(vcr_u32 bytes, void *ctx)
 {
-    return (((ULONG)(ULONG_PTR)l >> 4) * 2654435761u + h) & (MAX_HANDLES - 1);
+    (void)ctx;
+    return EngAllocMem(FL_ZERO_MEMORY, bytes, VCRDD_TAG);
+}
+
+static void h_free(void *p, void *ctx)
+{
+    (void)ctx;
+    EngFreeMem(p);
+}
+
+static vcr_htab *ht(void)
+{
+    if (!g_h.e)
+        vcr_htab_init(&g_h, g_h_base, HANDLES_BASE, HANDLES_MAX, h_alloc, h_free, NULL);
+    return &g_h;
+}
+
+/* how the counters moved: growth (41), a growth the pool refused (42) and a
+ * full table (9), the last two at 1, 2, 4, 8... so a pool that stays empty
+ * cannot flood the ring */
+static void handle_log(const vcr_htab *t, DWORD h, ULONG cap, ULONG failed, ULONG refused)
+{
+    if (t->cap != cap)
+        VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 41, h, t->cap, t->live,
+              "surface handle table grew to %u slots (%u live)", t->cap, t->live);
+    if (t->grow_failed != failed && !(t->grow_failed & (t->grow_failed - 1)))
+        VcrDd(VCR_LV_WARN, VCR_EV_DD_D3D, 42, h, t->cap, t->grow_failed,
+              "surface handle table could not grow past %u slots (%u failed)", t->cap,
+              t->grow_failed);
+    if (t->refused != refused && !(t->refused & (t->refused - 1)))
+        VcrDd(VCR_LV_WARN, VCR_EV_DD_D3D, 9, h, t->cap, t->refused,
+              "surface handle table full: %u slots, handle %u refused (%u so far)", t->cap, h,
+              t->refused);
 }
 
 static void handle_set(PDD_DIRECTDRAW_LOCAL l, DWORD h, PDD_SURFACE_LOCAL s)
 {
-    ULONG i, k = hslot(l, h), free_k = MAX_HANDLES;
-    for (i = 0; i < MAX_HANDLES; i++, k = (k + 1) & (MAX_HANDLES - 1)) {
-        if (g_h[k].ddlcl == l && g_h[k].handle == h) {
-            g_h[k].surf = s;
-            return;
-        }
-        if (!g_h[k].ddlcl) {
-            if (free_k == MAX_HANDLES)
-                free_k = k;
-            break;
-        }
-    }
-    if (free_k == MAX_HANDLES) {
-        VcrDd(VCR_LV_WARN, VCR_EV_DD_D3D, 9, h, 0, 0, "surface handle table full");
-        return;
-    }
-    g_h[free_k].ddlcl = l;
-    g_h[free_k].handle = h;
-    g_h[free_k].surf = s;
+    vcr_htab *t = ht();
+    ULONG cap = t->cap, failed = t->grow_failed, refused = t->refused;
+    vcr_htab_set(t, l, h, s);
+    handle_log(t, h, cap, failed, refused);
 }
 
 static PDD_SURFACE_LOCAL handle_get(PDD_DIRECTDRAW_LOCAL l, DWORD h)
 {
-    ULONG i, k = hslot(l, h);
-    if (!h)
-        return NULL;
-    for (i = 0; i < MAX_HANDLES; i++, k = (k + 1) & (MAX_HANDLES - 1)) {
-        if (!g_h[k].ddlcl)
-            return NULL;
-        if (g_h[k].ddlcl == l && g_h[k].handle == h)
-            return g_h[k].surf;
-    }
-    return NULL;
+    return (PDD_SURFACE_LOCAL)vcr_htab_get(ht(), l, h);
 }
 
-/* forget a surface (or a whole DirectDraw local): open addressing, so the
- * table is rebuilt without the removed entries */
-static void handle_forget(PDD_DIRECTDRAW_LOCAL l, PDD_SURFACE_LOCAL s)
+/* forget a whole DirectDraw local (l), or one surface (s): by its own handle,
+ * as the runtime named it (one run of the table), and by a sweep of the whole
+ * table only when that found nothing - so no name can outlive its surface */
+static ULONG handle_forget(PDD_DIRECTDRAW_LOCAL l, PDD_SURFACE_LOCAL s)
 {
-    static handle_ent keep[MAX_HANDLES];
-    ULONG i, n = 0;
-    for (i = 0; i < MAX_HANDLES; i++) {
-        if (!g_h[i].ddlcl || (l && g_h[i].ddlcl == l) || (s && g_h[i].surf == s))
+    vcr_htab *t = ht();
+    ULONG n;
+    if (l)
+        return vcr_htab_remove_if(t, l, NULL);
+    if (!s)
+        return 0;
+    n = s->lpSurfMore && s->lpSurfMore->dwSurfaceHandle
+            ? vcr_htab_remove(t, s->lpSurfMore->dwSurfaceHandle, s) : 0;
+    return n ? n : vcr_htab_remove_if(t, NULL, s);
+}
+
+/* A context keeps its bound textures' surfaces (tex_surf0/1) for prepare()'s
+ * flush, which runs BEFORE compute_regs looks the handles up again when the
+ * context is not dirty. A surface that leaves the table must leave every
+ * context too, or that flush reads and WRITES (dwReserved1) a freed surface in
+ * session pool (G42 Fix 1; the 2026-12-23 table makes every texture of a big
+ * map bindable). Drop the pointer and recompute: the lookup then finds what
+ * the handle names now, or nothing. */
+static void ctx_texture_gone(PDD_SURFACE_LOCAL s)
+{
+    ULONG i;
+    for (i = 0; i < MAX_CTX; i++) {
+        vcr_d3dctx *c = &g_ctx[i];
+        if (!c->in_use)
             continue;
-        keep[n++] = g_h[i];
+        if (c->tex_surf0 == s) {
+            c->tex_surf0 = NULL;
+            c->dirty = 1;
+        }
+        if (c->tex_surf1 == s) {
+            c->tex_surf1 = NULL;
+            c->dirty = 1;
+        }
     }
-    memset(g_h, 0, sizeof g_h);
-    for (i = 0; i < n; i++)
-        handle_set(keep[i].ddlcl, keep[i].handle, keep[i].surf);
+}
+
+/* CreateSurfaceEx named handle h of local l again, or announced it gone: a
+ * context with h bound recomputes before its next flush and draw, so both
+ * follow the surface the handle names now and never the one it named when
+ * the state was last computed (G42 Fix 2) */
+static void ctx_handle_changed(PDD_DIRECTDRAW_LOCAL l, DWORD h)
+{
+    ULONG i;
+    for (i = 0; i < MAX_CTX; i++) {
+        vcr_d3dctx *c = &g_ctx[i];
+        if (c->in_use && c->ddlcl == l && (c->tex_handle == h || c->tex_handle1 == h))
+            c->dirty = 1;
+    }
 }
 
 void VcrDdD3dSurfaceGone(PDD_SURFACE_LOCAL s)
@@ -175,6 +226,7 @@ void VcrDdD3dSurfaceGone(PDD_SURFACE_LOCAL s)
         if (g_ctx[i].zb == s)
             g_ctx[i].zb = NULL;
     }
+    ctx_texture_gone(s);
     handle_forget(NULL, s);
 }
 
@@ -949,17 +1001,21 @@ static void compute_regs(vcr_d3dctx *c)
     DWORD cull = c->rs[D3DRENDERSTATE_CULLMODE];
 
     if (c->tex_handle && !tex && c->tex_handle != c->tex_refused) {
-        /* once per texture: why the chip cannot use it */
+        /* once per texture, and only a context's first TEXREFUSE_LOGGED:
+         * why the chip cannot use it. The rest are counted and ctx_free says
+         * how many - 112,000 of these lines once wrapped the ring and buried
+         * their cause, a full handle table (2026-12-23) */
         c->tex_refused = c->tex_handle;
-        VcrDd(VCR_LV_WARN, VCR_EV_DD_D3D, 7, c->tex_handle,
-              t ? t->ddsCaps.dwCaps : 0xffffffffu,
-              t && t->lpGbl ? ((ULONG)t->lpGbl->wWidth << 16) | t->lpGbl->wHeight : 0,
-              "texture %u refused: surf %p caps %x %ux%u pitch %d flags %x bpp %u rmask %x",
-              c->tex_handle, t, t ? t->ddsCaps.dwCaps : 0,
-              t && t->lpGbl ? t->lpGbl->wWidth : 0, t && t->lpGbl ? t->lpGbl->wHeight : 0,
-              t && t->lpGbl ? t->lpGbl->lPitch : 0, t ? t->dwFlags : 0,
-              t && t->lpGbl ? t->lpGbl->ddpfSurface.dwRGBBitCount : 0,
-              t && t->lpGbl ? t->lpGbl->ddpfSurface.dwRBitMask : 0);
+        if (c->tex_refusals++ < TEXREFUSE_LOGGED)
+            VcrDd(VCR_LV_WARN, VCR_EV_DD_D3D, 7, c->tex_handle,
+                  t ? t->ddsCaps.dwCaps : 0xffffffffu,
+                  t && t->lpGbl ? ((ULONG)t->lpGbl->wWidth << 16) | t->lpGbl->wHeight : 0,
+                  "texture %u refused: surf %p caps %x %ux%u pitch %d flags %x bpp %u rmask %x",
+                  c->tex_handle, t, t ? t->ddsCaps.dwCaps : 0,
+                  t && t->lpGbl ? t->lpGbl->wWidth : 0, t && t->lpGbl ? t->lpGbl->wHeight : 0,
+                  t && t->lpGbl ? t->lpGbl->lPitch : 0, t ? t->dwFlags : 0,
+                  t && t->lpGbl ? t->lpGbl->ddpfSurface.dwRGBBitCount : 0,
+                  t && t->lpGbl ? t->lpGbl->ddpfSurface.dwRBitMask : 0);
     }
     c->tex_surf0 = tex ? t : NULL;
     c->tex_surf1 = two ? t1 : NULL;
@@ -1327,6 +1383,12 @@ static void ctx_free(vcr_d3dctx *c)
           "context %u gone: %u DrawPrimitives2, %u triangles%s, %u clears, %u unparsed, "
           "%u texture flushes", (ULONG)(c - g_ctx) + 1, c->dp2s, c->tris, bl, c->clears,
           c->unparsed, c->tex_flushes);
+    if (c->tex_refusals)        /* textures the chip could not use; 0 on a clean run */
+        VcrDd(VCR_LV_WARN, VCR_EV_DD_D3D, 43, (ULONG)(c - g_ctx) + 1, c->tex_refusals,
+              c->tex_refusals < TEXREFUSE_LOGGED ? c->tex_refusals : TEXREFUSE_LOGGED,
+              "context %u: %u texture refusals (%u logged)", (ULONG)(c - g_ctx) + 1,
+              c->tex_refusals, c->tex_refusals < TEXREFUSE_LOGGED ? c->tex_refusals
+                                                                  : TEXREFUSE_LOGGED);
     if (c->fifo_skipped)        /* the stale command FIFO guard (G01); 0 when unarmed */
         VcrDd(VCR_LV_WARN, VCR_EV_DD_ENGINE, VCR_DDE_FG_CTX_GONE, c->fifo_skipped,
               (ULONG)(c - g_ctx) + 1, 0,
@@ -2329,10 +2391,12 @@ static void name_surface(PDD_DIRECTDRAW_LOCAL l, PDD_SURFACE_LOCAL s)
         if (cur->lpSurfMore && cur->lpSurfMore->dwSurfaceHandle) {
             /* CreateSurfaceEx doubles as the DESTROY notice: fpVidMem 0 means
              * the handle no longer names this surface */
-            if (cur->lpGbl && !cur->lpGbl->fpVidMem)
+            if (cur->lpGbl && !cur->lpGbl->fpVidMem) {
+                ctx_texture_gone(cur);
                 handle_forget(NULL, cur);
-            else
+            } else
                 handle_set(l, cur->lpSurfMore->dwSurfaceHandle, cur);
+            ctx_handle_changed(l, cur->lpSurfMore->dwSurfaceHandle);
             VcrDd(VCR_LV_DEBUG, VCR_EV_DD_D3D, 3, cur->lpSurfMore->dwSurfaceHandle,
                   cur->ddsCaps.dwCaps, cur->lpGbl ? (ULONG)cur->lpGbl->fpVidMem : 0,
                   "CreateSurfaceEx %u", cur->lpSurfMore->dwSurfaceHandle);
@@ -2370,9 +2434,14 @@ static DWORD APIENTRY Dd_GetDriverState(PDD_GETDRIVERSTATEDATA p)
  * GUID_Miscellaneous2Callbacks; elsewhere the other log points remain. */
 static DWORD APIENTRY Dd_DestroyDDLocal(PDD_DESTROYDDLOCALDATA p)
 {
+    ULONG n;
     if (p->pDDLcl && p->pDDLcl->lpGbl && p->pDDLcl->lpGbl->dhpdev)
         VcrDdFlipLocalGone((VCR_PDEV *)p->pDDLcl->lpGbl->dhpdev);
-    handle_forget(p->pDDLcl, NULL);
+    n = handle_forget(p->pDDLcl, NULL);
+    if (n)                      /* the names a game leaves: "left" returns to 0 when it exits */
+        VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 44, n, g_h.live, g_h.peak,
+              "local gone: %u names forgotten, %u left, peak %u, %u slots", n,
+              g_h.live, g_h.peak, g_h.cap);
     p->ddRVal = DD_OK;
     return DDHAL_DRIVER_HANDLED;
 }

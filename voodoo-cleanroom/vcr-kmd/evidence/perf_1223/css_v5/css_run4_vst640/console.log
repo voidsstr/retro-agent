@@ -1,0 +1,284 @@
+maxplayers set to 32
+maxplayers set to 32
+Heap: 256.00 Mb
+Steam config directory: C:\Games\CounterStrikeSourceV34\platform\config
+Parsed 359 text messages
+Couldn't find custom font file 'resource/HL2EP2.ttf'
+Couldn't find custom font file 'materials/vgui/fonts/buttons_32.vbf'
+execing config.cfg
+Can't use cheat cvar cl_upspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_upspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_forwardspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_forwardspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_backspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_backspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar dsp_dist_max in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar dsp_dist_max in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar dsp_dist_min in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar dsp_dist_min in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar r_ambientfraction in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar r_ambientfraction in multiplayer, unless the server has sv_cheats set to 1.
+1 CPU, Frequency: 2.0 Ghz,  Features: AuthenticAMD SSE MMX 3DNow RDTSC CMOV FCMOV
+execing valve.rc
+execing autoexec.cfg
+couldn't exec userconfig.cfg
+couldn't exec userconfig.cfg
+execing server.cfg
+--------------------------------------------------------
+sv_pure set to 1.
+--------------------------------------------------------
+couldn't exec banned_ip.cfg
+couldn't exec banned_ip.cfg
+Error: Material "debug/debuglightmap" uses unknown shader "LightmappedGeneric_dx8"
+execing game.cfg
+Network: IP 192.168.1.124, mode MP, dedicated No, ports 27015 SV / 27005 CL
+Caching file CRCs for pure server...
+Finished caching file CRCs for pure server in 0 seconds.
+Spawn Server test_hardware
+Begin loading faces (loads materials)
+End loading faces (loads materials)
+execing skill1.cfg
+Executing listen server config file
+Incorrect price blob version! Update your server!
+ERROR: mp_dynamicpricing set to 1 but couldn't download the price list!
+Error: Material "models/shadertest/shader4" : proxy "AnimatedTexture" unable to initialize!
+Error: Material "models/shadertest/shader3" : proxy "TextureScroll" unable to initialize!
+Section [Scenes]: 0 resources total 0 bytes, 0.00 % of limit (2.10 MB)
+32 player server started
+couldn't exec listenserver.cfg
+couldn't exec listenserver.cfg
+Adding master server 72.165.61.189:27011
+Adding master server 72.165.61.189:27011
+Adding master server 69.28.151.162:27011
+Adding master server 69.28.151.162:27011
+Connection to Steam servers successful.
+   VAC secure mode is activated.
+Client "NSC-C543575F526" connected (127.0.0.1:27005).
+Client "NSC-C543575F526" connected (127.0.0.1:27005).
+Connected to 127.0.0.1:27015
+Connected to 127.0.0.1:27015
+
+Counter-Strike: Source
+Map: test_hardware
+Players:  1 / 32
+Build 3698
+Server Number 1
+
+Counter-Strike: Source
+Map: test_hardware
+Players:  1 / 32
+Build 3698
+Server Number 1
+Error: Material "glass/glasswindowbreak070b" uses unknown shader "ShatteredGlass"
+Got pure server whitelist: sv_pure = 1.
+CAsyncWavDataCache:  0 .wavs total 0 bytes, 0.00 % of capacity
+Initializing renderer...
+Warning: using WorldTwoTextureBlend on a non-displacement surface.
+Support for this will go away soon.
+   - Material       : dev/dev_blendmeasure
+   - Surface center : -3350 874 -1838
+Warning: using WorldTwoTextureBlend on a non-displacement surface (material: dev/dev_blendmeasure). Support for this will go away soon.
+Warning: using WorldTwoTextureBlend on a non-displacement surface.
+Support for this will go away soon.
+   - Material       : stone/blendcobbledirt001a
+   - Surface center : -2752 1688 -1800
+Error: Material "engine/colorcorrection" uses unknown shader "ColorCorrection"
+Error: Material "engine/occlusionproxy" uses unknown shader "Occlusion"
+NSC-C543575F526 connected
+Can't use cheat command bench_start in multiplayer, unless the server has sv_cheats set to 1.
+Failed to load sound "ambient\nature\fire\firebig.wav", file probably missing from disk/repository
+Can't use cheat command bench_end in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat command bench_showstatsdialog in multiplayer, unless the server has sv_cheats set to 1.
+Game will not start until both teams have players.
+Dropped NSC-C543575F526 from server (Disconnect by user.)
+Dropped NSC-C543575F526 from server (Disconnect by user.)
+Host_WriteConfiguration: Wrote cfg/config.cfg
+Host_WriteConfiguration: Wrote cfg/config.cfg
+maxplayers set to 32
+maxplayers set to 32
+Heap: 256.00 Mb
+Steam config directory: C:\Games\CounterStrikeSourceV34\platform\config
+Parsed 359 text messages
+Couldn't find custom font file 'resource/HL2EP2.ttf'
+Couldn't find custom font file 'materials/vgui/fonts/buttons_32.vbf'
+execing config.cfg
+Can't use cheat cvar cl_upspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_upspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_forwardspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_forwardspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_backspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_backspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar dsp_dist_max in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar dsp_dist_max in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar dsp_dist_min in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar dsp_dist_min in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar r_ambientfraction in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar r_ambientfraction in multiplayer, unless the server has sv_cheats set to 1.
+1 CPU, Frequency: 2.0 Ghz,  Features: AuthenticAMD SSE MMX 3DNow RDTSC CMOV FCMOV
+execing valve.rc
+execing autoexec.cfg
+couldn't exec userconfig.cfg
+couldn't exec userconfig.cfg
+execing server.cfg
+--------------------------------------------------------
+sv_pure set to 1.
+--------------------------------------------------------
+couldn't exec banned_ip.cfg
+couldn't exec banned_ip.cfg
+Error: Material "debug/debuglightmap" uses unknown shader "LightmappedGeneric_dx8"
+execing game.cfg
+Network: IP 192.168.1.124, mode MP, dedicated No, ports 27015 SV / 27005 CL
+Caching file CRCs for pure server...
+Finished caching file CRCs for pure server in 0 seconds.
+Spawn Server test_hardware
+Begin loading faces (loads materials)
+End loading faces (loads materials)
+execing skill1.cfg
+Executing listen server config file
+Incorrect price blob version! Update your server!
+ERROR: mp_dynamicpricing set to 1 but couldn't download the price list!
+Error: Material "models/shadertest/shader4" : proxy "AnimatedTexture" unable to initialize!
+Error: Material "models/shadertest/shader3" : proxy "TextureScroll" unable to initialize!
+Section [Scenes]: 0 resources total 0 bytes, 0.00 % of limit (2.10 MB)
+32 player server started
+couldn't exec listenserver.cfg
+couldn't exec listenserver.cfg
+Adding master server 72.165.61.189:27011
+Adding master server 72.165.61.189:27011
+Adding master server 69.28.151.162:27011
+Adding master server 69.28.151.162:27011
+Connection to Steam servers successful.
+   VAC secure mode is activated.
+Client "NSC-C543575F526" connected (127.0.0.1:27005).
+Client "NSC-C543575F526" connected (127.0.0.1:27005).
+Connected to 127.0.0.1:27015
+Connected to 127.0.0.1:27015
+
+Counter-Strike: Source
+Map: test_hardware
+Players:  1 / 32
+Build 3698
+Server Number 1
+
+Counter-Strike: Source
+Map: test_hardware
+Players:  1 / 32
+Build 3698
+Server Number 1
+Error: Material "glass/glasswindowbreak070b" uses unknown shader "ShatteredGlass"
+Got pure server whitelist: sv_pure = 1.
+CAsyncWavDataCache:  0 .wavs total 0 bytes, 0.00 % of capacity
+Initializing renderer...
+Warning: using WorldTwoTextureBlend on a non-displacement surface.
+Support for this will go away soon.
+   - Material       : dev/dev_blendmeasure
+   - Surface center : -3350 874 -1838
+Warning: using WorldTwoTextureBlend on a non-displacement surface (material: dev/dev_blendmeasure). Support for this will go away soon.
+Warning: using WorldTwoTextureBlend on a non-displacement surface.
+Support for this will go away soon.
+   - Material       : stone/blendcobbledirt001a
+   - Surface center : -2752 1688 -1800
+Error: Material "engine/colorcorrection" uses unknown shader "ColorCorrection"
+Error: Material "engine/occlusionproxy" uses unknown shader "Occlusion"
+NSC-C543575F526 connected
+Failed to load sound "ambient\nature\fire\firebig.wav", file probably missing from disk/repository
+Average framerate: 14.64
+Game will not start until both teams have players.
+Dropped NSC-C543575F526 from server (Disconnect by user.)
+Dropped NSC-C543575F526 from server (Disconnect by user.)
+Host_WriteConfiguration: Wrote cfg/config.cfg
+Host_WriteConfiguration: Wrote cfg/config.cfg
+maxplayers set to 32
+maxplayers set to 32
+Heap: 256.00 Mb
+Steam config directory: C:\Games\CounterStrikeSourceV34\platform\config
+Parsed 359 text messages
+Couldn't find custom font file 'resource/HL2EP2.ttf'
+Couldn't find custom font file 'materials/vgui/fonts/buttons_32.vbf'
+execing config.cfg
+Can't use cheat cvar cl_upspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_upspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_forwardspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_forwardspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_backspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_backspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar dsp_dist_max in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar dsp_dist_max in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar dsp_dist_min in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar dsp_dist_min in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar r_ambientfraction in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar r_ambientfraction in multiplayer, unless the server has sv_cheats set to 1.
+1 CPU, Frequency: 2.0 Ghz,  Features: AuthenticAMD SSE MMX 3DNow RDTSC CMOV FCMOV
+execing valve.rc
+execing autoexec.cfg
+couldn't exec userconfig.cfg
+couldn't exec userconfig.cfg
+execing server.cfg
+--------------------------------------------------------
+sv_pure set to 1.
+--------------------------------------------------------
+couldn't exec banned_ip.cfg
+couldn't exec banned_ip.cfg
+Error: Material "debug/debuglightmap" uses unknown shader "LightmappedGeneric_dx8"
+execing game.cfg
+Network: IP 192.168.1.124, mode MP, dedicated No, ports 27015 SV / 27005 CL
+Caching file CRCs for pure server...
+Finished caching file CRCs for pure server in 0 seconds.
+Spawn Server test_hardware
+Begin loading faces (loads materials)
+End loading faces (loads materials)
+execing skill1.cfg
+Executing listen server config file
+Incorrect price blob version! Update your server!
+ERROR: mp_dynamicpricing set to 1 but couldn't download the price list!
+Error: Material "models/shadertest/shader4" : proxy "AnimatedTexture" unable to initialize!
+Error: Material "models/shadertest/shader3" : proxy "TextureScroll" unable to initialize!
+Section [Scenes]: 0 resources total 0 bytes, 0.00 % of limit (2.10 MB)
+32 player server started
+couldn't exec listenserver.cfg
+couldn't exec listenserver.cfg
+Adding master server 72.165.61.189:27011
+Adding master server 72.165.61.189:27011
+Adding master server 69.28.151.162:27011
+Adding master server 69.28.151.162:27011
+Connection to Steam servers successful.
+   VAC secure mode is activated.
+Client "NSC-C543575F526" connected (127.0.0.1:27005).
+Client "NSC-C543575F526" connected (127.0.0.1:27005).
+Connected to 127.0.0.1:27015
+Connected to 127.0.0.1:27015
+
+Counter-Strike: Source
+Map: test_hardware
+Players:  1 / 32
+Build 3698
+Server Number 1
+
+Counter-Strike: Source
+Map: test_hardware
+Players:  1 / 32
+Build 3698
+Server Number 1
+Error: Material "glass/glasswindowbreak070b" uses unknown shader "ShatteredGlass"
+Got pure server whitelist: sv_pure = 1.
+CAsyncWavDataCache:  0 .wavs total 0 bytes, 0.00 % of capacity
+Initializing renderer...
+Warning: using WorldTwoTextureBlend on a non-displacement surface.
+Support for this will go away soon.
+   - Material       : dev/dev_blendmeasure
+   - Surface center : -3350 874 -1838
+Warning: using WorldTwoTextureBlend on a non-displacement surface (material: dev/dev_blendmeasure). Support for this will go away soon.
+Warning: using WorldTwoTextureBlend on a non-displacement surface.
+Support for this will go away soon.
+   - Material       : stone/blendcobbledirt001a
+   - Surface center : -2752 1688 -1800
+Error: Material "engine/colorcorrection" uses unknown shader "ColorCorrection"
+Error: Material "engine/occlusionproxy" uses unknown shader "Occlusion"
+NSC-C543575F526 connected
+Failed to load sound "ambient\nature\fire\firebig.wav", file probably missing from disk/repository
+Average framerate: 28.82
+Game will not start until both teams have players.
+Dropped NSC-C543575F526 from server (Disconnect by user.)
+Dropped NSC-C543575F526 from server (Disconnect by user.)
+Host_WriteConfiguration: Wrote cfg/config.cfg
+Host_WriteConfiguration: Wrote cfg/config.cfg

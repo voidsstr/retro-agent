@@ -1,0 +1,147 @@
+[
+ {
+  "name": "AutoConfigVersion",
+  "type": "REG_DWORD",
+  "data": 1
+ },
+ {
+  "name": "ScreenWidth",
+  "type": "REG_DWORD",
+  "data": 1280
+ },
+ {
+  "name": "ScreenHeight",
+  "type": "REG_DWORD",
+  "data": 960
+ },
+ {
+  "name": "ScreenWindowed",
+  "type": "REG_DWORD",
+  "data": 0
+ },
+ {
+  "name": "ScreenMSAA",
+  "type": "REG_DWORD",
+  "data": 0
+ },
+ {
+  "name": "ScreenMSAAQuality",
+  "type": "REG_DWORD",
+  "data": 0
+ },
+ {
+  "name": "ScreenMonitorGamma",
+  "type": "REG_SZ",
+  "data": "2.2"
+ },
+ {
+  "name": "mat_forceaniso",
+  "type": "REG_DWORD",
+  "data": 1
+ },
+ {
+  "name": "mat_picmip",
+  "type": "REG_DWORD",
+  "data": 2
+ },
+ {
+  "name": "mat_trilinear",
+  "type": "REG_DWORD",
+  "data": 0
+ },
+ {
+  "name": "mat_vsync",
+  "type": "REG_DWORD",
+  "data": 0
+ },
+ {
+  "name": "mat_forcehardwaresync",
+  "type": "REG_DWORD",
+  "data": 1
+ },
+ {
+  "name": "mat_parallaxmap",
+  "type": "REG_DWORD",
+  "data": 0
+ },
+ {
+  "name": "mat_reducefillrate",
+  "type": "REG_DWORD",
+  "data": 0
+ },
+ {
+  "name": "r_shadowrendertotexture",
+  "type": "REG_DWORD",
+  "data": 0
+ },
+ {
+  "name": "r_rootlod",
+  "type": "REG_DWORD",
+  "data": 1
+ },
+ {
+  "name": "r_waterforceexpensive",
+  "type": "REG_DWORD",
+  "data": 0
+ },
+ {
+  "name": "r_waterforcereflectentities",
+  "type": "REG_DWORD",
+  "data": 0
+ },
+ {
+  "name": "mat_antialias",
+  "type": "REG_DWORD",
+  "data": 0
+ },
+ {
+  "name": "mat_aaquality",
+  "type": "REG_DWORD",
+  "data": 0
+ },
+ {
+  "name": "mat_specular",
+  "type": "REG_DWORD",
+  "data": 1
+ },
+ {
+  "name": "mat_bumpmap",
+  "type": "REG_DWORD",
+  "data": 0
+ },
+ {
+  "name": "mat_hdr_level",
+  "type": "REG_DWORD",
+  "data": 0
+ },
+ {
+  "name": "mat_colorcorrection",
+  "type": "REG_DWORD",
+  "data": 0
+ },
+ {
+  "name": "VendorID",
+  "type": "REG_DWORD",
+  "data": 4634
+ },
+ {
+  "name": "DeviceID",
+  "type": "REG_DWORD",
+  "data": 9
+ },
+ {
+  "name": "DXLevel_V1",
+  "type": "REG_DWORD",
+  "data": 60
+ },
+ {
+  "name": "User Token 2",
+  "type": "REG_SZ",
+  "data": ""
+ },
+ {
+  "name": "User Token 3",
+  "type": "REG_SZ",
+  "data": ""
+ }
+]

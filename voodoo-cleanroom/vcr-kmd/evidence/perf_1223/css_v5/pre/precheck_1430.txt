@@ -1,0 +1,8 @@
+.124 pre-checks for the CS:Source v34 D3D test, 2026-12-23 ~14:35 (read-only, game not run yet)
+RAM: 255 MB total, 124 MB available, load 51 %; page file C:\pagefile.sys AllocatedBaseSize 384 MB, 28 MB used (commit total 619 MB)
+Desktop (DISPLAYCFG get): 1280x1024x32 @ 85 Hz
+GAMERES target: 1280x960 (4:3 CRT), 85 Hz -> the staged launcher passes -w 1280 -h 960 -freq 85 (gameres.json)
+vcrmp Diag (read 11:43): D3D32=1 D3DBigTex=7 D3DSafe=19 D3DFeat=3 SliAA=0, no D3DCmdFifo value
+HKCU\Software\Valve\Source\cstrike\Settings and HKCU\Software\Valve\Source\Settings: absent (Source never ran on this box)
+WINLIST: screen saver in the foreground, no #32770 dialog
+GAMESYNC 12:03: state=done, failed_files 0, 52 done + 175 gated = 227 = library; CounterStrikeSourceV34 on the box = 47,648 files / 4,268,200,468 bytes = the library

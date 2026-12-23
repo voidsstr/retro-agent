@@ -104,6 +104,7 @@ batch files.
 | D11 | Rainbow Six (GOG) | DX5/6 via DirectDraw | ring flips | 640x480x16 (its own pick) | watch | peer_box_host | ? | "RAINBOW SIX ERROR" with the D3D switches armed |
 | D12 | Red Faction 1.00 | D3D8 | ring flips | 1280x960x32 written to HKLM but never honoured: runs 640x480x16 (G66) | watch | peer_box_host | ? | black frame 09-29; menu since 11-08 |
 | D13 | Max Payne 1.05 | D3D8 | ring flips only | 1280x960x32 | **user present** | sp_only | ? | froze the box 10-04; blocked until M1.1 + M1.3 |
+| D14 | Counter-Strike: Source v34 (added 2026-12-23) | D3D9 at **dxlevel 60** | **Valve's Video Stress Test** (`+sv_cheats 1 +map test_hardware`, console "Average framerate") + ring `prof` | 800x600x32 (25.5 fps); 640x480 28.8, 1280x960 14.6 | no (runs unattended; quits via the console) | a v34 listen server (the host's `css-server` is the current srcds; v34 against it untested) | **fill** at 1280x960, **CPU** (23 ms software T&L + game) at 640x480 | de_dust2 drew untextured until the 4,096-slot surface handle table could grow (G42, fixed and verified 2026-12-23: `include/vcr_htab.h`, run 7 textured, 3.4-4.6 fps with 6 bots at 800x600); four 16:1 DXT5 textures refused (the TMU stops at 8:1); `SETRENDERTARGET` refused (Z pitch vs RT texture) - harmless at dx60; `EV/perf_1223/css_v5/README.md` |
 | - | Aliens vs Predator Gold | DX5/6 | - | - | out | broken_known | - | never reached a D3D device on `.124` |
 | - | Battlefield 1942 | D3D8 | - | - | out | - | - | SafeDisc 2.80 in `Mods\bf1942\Mod.dll` |
 

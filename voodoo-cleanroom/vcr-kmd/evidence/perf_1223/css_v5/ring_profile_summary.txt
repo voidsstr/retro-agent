@@ -1,0 +1,13 @@
+== run2 1280x960 VST (no bench): ContextCreate 1: target e10000 (1280x960 pitch 5120, 32 bpp 3D), z 12c
+   in-game: 4 x 256 frames over 59.8 s = 17.11 fps (ring), CPU clock from the TSC 1.953 GHz
+   per frame: 58.4 ms total; inside the HAL's D3D calls 27.3 ms (of which waiting for FIFO room 8.0 ms); in flips 11.1 ms; outside the HAL 20.0 ms
+   triangles/frame 597, DrawPrimitives2 calls/frame 6.7; per-segment fps [13.8, 14.4, 17.8, 28.1]
+   menu/loading segments: 16, fps [34.6, 34.7, 34.7, 34.6, 30.8, 34.6, 34.6, 34.6, 34.6, 30.8, 34.6, 34.7]
+== run3 1280x960 VST (benchmarked): ContextCreate 1: target e10000 (1280x960 pitch 5120, 32 bpp 3D), z 12c
+   in-game: 29 x 256 frames over 359.1 s = 20.67 fps (ring), CPU clock from the TSC 1.955 GHz
+   per frame: 48.4 ms total; inside the HAL's D3D calls 32.2 ms (of which waiting for FIFO room 22.1 ms); in flips 8.7 ms; outside the HAL 7.5 ms
+   triangles/frame 640, DrawPrimitives2 calls/frame 3.1; per-segment fps [14.7, 14.7, 14.7, 14.6, 14.7, 14.7, 15.2, 23.9, 23.9, 23.9, 23.9, 23.9, 24.0, 23.9, 23.9, 23.9, 23.9, 24.0, 23.9, 24.0, 23.9, 23.9, 24.0, 23.9, 24.0, 23.9, 23.9, 22.0, 21.6]
+== run4 640x480 VST (benchmarked): ContextCreate 1: target 384000 (640x480 pitch 2560, 32 bpp 3D), z 4b00
+   in-game: 88 x 256 frames over 340.7 s = 66.12 fps (ring), CPU clock from the TSC 1.954 GHz
+   per frame: 15.1 ms total; inside the HAL's D3D calls 10.0 ms (of which waiting for FIFO room 5.0 ms); in flips 1.6 ms; outside the HAL 3.5 ms
+   triangles/frame 629, DrawPrimitives2 calls/frame 1.7; per-segment fps [28.9, 29.0, 29.0, 28.8, 28.6, 28.9, 28.9, 53.9, 75.2, 74.8, 75.2, 74.8, 74.8, 74.5, 75.1, 74.8, 74.5, 74.8, 74.8, 74.5, 75.2, 74.8, 75.1, 75.2, 74.5, 74.5, 75.2, 74.8, 74.8, 74.8, 74.8, 74.8, 75.1, 74.8, 74.8, 74.8, 74.8, 74.8, 74.8, 75.2, 74.1, 74.8, 75.2, 75.1, 74.8, 74.5, 74.5, 75.2, 74.5, 74.5, 75.2, 74.8, 74.5, 74.5, 74.8, 74.8, 75.2, 74.5, 74.8, 74.5, 74.8, 74.8, 75.2, 74.5, 75.1, 74.8, 75.1, 74.8, 74.8, 74.8, 75.1, 74.5, 74.8, 74.8, 75.2, 74.5, 74.5, 74.8, 75.2, 74.8, 74.8, 74.8, 75.2, 74.8, 75.2, 70.0, 74.5, 75.2]

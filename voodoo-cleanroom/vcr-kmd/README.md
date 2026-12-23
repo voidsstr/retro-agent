@@ -674,6 +674,19 @@ probably reads 0 through the blank.
 
 ## Findings (measured)
 
+- **A full surface-handle table drew a whole map untextured (2026-12-23, `.124`, Counter-Strike: Source).**
+  The D3D HAL names every surface the runtime creates - each mip level of each texture - in a
+  4,096-slot open-addressed table. de_dust2 names more than 6,000; once the table filled, every later
+  texture resolved to nothing and the world, the models and every glyph drew with flat colour while the
+  game played on at 4.25 fps (`evidence/perf_1223/css_v5`, run 5; the ring shows 134 handles refused at
+  470 refusals a second). `include/vcr_htab.h` keeps the 4,096 static slots and grows the table from
+  session pool (doubling at half full, up to 65,536), deletes by Knuth's Algorithm R so a probe chain never
+  breaks, settles back to the static array when a big session ends, and refuses - logged, never silently -
+  only when it can neither grow nor fit. A context also drops a destroyed texture's pointer (its
+  `prepare()` flush wrote into the freed surface). Run 7, the same match: textured, `grew to 8192`, `grew
+  to 16384`, peak 6,116 names, all given back at exit. Speed is unchanged (about 6.2 us of HAL time per
+  triangle either way), so the table's scans were never the cost. Four 16:1 DXT5 textures are still
+  refused: the texture unit stops at 8:1 (`MaxTextureAspectRatio = 8`).
 - **A stale tiled-shadow entry pasted an old frame over a new surface (2026-12-08,
   `.124`, D3DFeat bit 0).** The shadow table is keyed by the surface's linear block.
   A fullscreen session at the desktop's own mode (1024x768x32) changes no mode, so

@@ -1,0 +1,4 @@
+15:02:21 launched css_run6_vst800: {"pid":200,"command":"C:\\vcr\\onbox\\css_run6_vst800.bat"}
+15:07:52   330s alive=['hl2.exe'] shot=(1, 255) mean=32.4 fg=Valve001/Counter-Strike Source dialogs=[]
+15:08:05   console exit -> gone
+15:08:13   after: display {"width":1280,"height":1024,"bpp":32,"refresh":85} dialogs []

@@ -174,8 +174,11 @@
  *                   failed, 27 a context's summary, 38 a STALE shadow dropped
  *                   (its block is another surface's now), 39 a shadow freed
  *                   when a surface on its block was destroyed, 40 the stale
- *                   drop's new surface (size, pitch, caps) -
- *                   next free 513 what 41
+ *                   drop's new surface (size, pitch, caps);
+ *                   41-44: the surface handle table (vcr_htab.h, 2026-12-23) -
+ *                   41 it grew, 42 the pool refused a growth, 43 a context's
+ *                   texture refusals, 44 a DirectDraw local's names forgotten -
+ *                   next free 513 what 45
  * ------------------------------------------------------------------------------------- */
 #define VCR_D3DSAFE_FIFO        0x1u    /* Diag\D3DSafe bit 0: the stale command FIFO guard (G01) */
 #define VCR_D3DSAFE_BASELINE    0x2u    /* Diag\D3DSafe bit 1: the Direct3D baseline (G03, VSA-100) */

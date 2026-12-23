@@ -1,0 +1,17 @@
+16:14:55 launched: {"pid":992,"command":"C:\\vcr\\onbox\\css_run7_dust2_800_fix.bat"}
+16:15:25      30s hl2 alive=True dialogs=[]
+16:15:55      60s hl2 alive=True dialogs=[]
+16:16:25      90s hl2 alive=True dialogs=[]
+16:16:55     120s hl2 alive=True dialogs=[]
+16:17:25     150s hl2 alive=True dialogs=[]
+16:17:55     180s hl2 alive=True dialogs=[]
+16:18:07   MOTD OK click: {'x': 175, 'y': 467, 'before': {'file': 'css_run7_dust2_800_fix_motd.png', 'size': (800, 600), 'luma_extrema': (0, 255)}, 'reply': 'OK'}
+16:18:13   shot 0: {'file': 'css_run7_dust2_800_fix_00.png', 'size': (800, 600), 'luma_extrema': (0, 251), 't': 197.6}
+16:18:26   shot 1: {'file': 'css_run7_dust2_800_fix_01.png', 'size': (800, 600), 'luma_extrema': (0, 255), 't': 210.8}
+16:18:39   shot 2: {'file': 'css_run7_dust2_800_fix_02.png', 'size': (800, 600), 'luma_extrema': (0, 252), 't': 223.8}
+16:18:52   shot 3: {'file': 'css_run7_dust2_800_fix_03.png', 'size': (800, 600), 'luma_extrema': (0, 255), 't': 236.9}
+16:19:05   shot 4: {'file': 'css_run7_dust2_800_fix_04.png', 'size': (800, 600), 'luma_extrema': (0, 239), 't': 249.8}
+16:19:18   shot 5: {'file': 'css_run7_dust2_800_fix_05.png', 'size': (800, 600), 'luma_extrema': (0, 255), 't': 262.9}
+16:19:31   shot 6: {'file': 'css_run7_dust2_800_fix_06.png', 'size': (800, 600), 'luma_extrema': (0, 255), 't': 275.9}
+16:19:44   shot 7: {'file': 'css_run7_dust2_800_fix_07.png', 'size': (800, 600), 'luma_extrema': (0, 255), 't': 288.9}
+16:20:10 done: display {"width":1280,"height":1024,"bpp":32,"refresh":85} dialogs []

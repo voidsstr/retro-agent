@@ -1,0 +1,267 @@
+{
+ "name": "css_run1_bat",
+ "dir": "C:\\Games\\CounterStrikeSourceV34",
+ "exe": "Play Counter-Strike Source v34.bat",
+ "args": "",
+ "t_start": "2026-12-23 14:31:58",
+ "display_before": "{\"width\":1280,\"height\":1024,\"bpp\":32,\"refresh\":85}",
+ "foreground_before": {
+  "hwnd": "011D00C4",
+  "pid": 1048,
+  "class": "WindowsScreenSaverClass",
+  "title": "Screen Saver"
+ },
+ "screensaver_dismissed": true,
+ "upload": "OK 105",
+ "launch": "{\"pid\":1668,\"command\":\"C:\\\\vcr\\\\onbox\\\\css_run1_bat.bat\"}",
+ "samples": [
+  {
+   "at": 15,
+   "t": 17.0,
+   "alive": [
+    "hl2.exe"
+   ],
+   "shot": {
+    "file": "css_run1_bat_015s.png",
+    "size": [
+     1280,
+     960
+    ],
+    "luma_extrema": [
+     0,
+     255
+    ],
+    "luma_mean": 38.0
+   },
+   "foreground": {
+    "class": "Valve001",
+    "title": "Counter-Strike Source",
+    "pid": 1892
+   },
+   "new_dialogs": []
+  },
+  {
+   "at": 30,
+   "t": 32.2,
+   "alive": [
+    "hl2.exe"
+   ],
+   "shot": {
+    "file": "css_run1_bat_030s.png",
+    "size": [
+     1280,
+     960
+    ],
+    "luma_extrema": [
+     4,
+     255
+    ],
+    "luma_mean": 45.5
+   },
+   "foreground": {
+    "class": "Valve001",
+    "title": "Counter-Strike Source",
+    "pid": 1892
+   },
+   "new_dialogs": []
+  },
+  {
+   "at": 45,
+   "t": 47.3,
+   "alive": [
+    "hl2.exe"
+   ],
+   "shot": {
+    "file": "css_run1_bat_045s.png",
+    "size": [
+     1280,
+     960
+    ],
+    "luma_extrema": [
+     4,
+     255
+    ],
+    "luma_mean": 45.5
+   },
+   "foreground": {
+    "class": "Valve001",
+    "title": "Counter-Strike Source",
+    "pid": 1892
+   },
+   "new_dialogs": []
+  },
+  {
+   "at": 60,
+   "t": 62.2,
+   "alive": [
+    "hl2.exe"
+   ],
+   "shot": {
+    "file": "css_run1_bat_060s.png",
+    "size": [
+     1280,
+     960
+    ],
+    "luma_extrema": [
+     4,
+     255
+    ],
+    "luma_mean": 45.5
+   },
+   "foreground": {
+    "class": "Valve001",
+    "title": "Counter-Strike Source",
+    "pid": 1892
+   },
+   "new_dialogs": []
+  },
+  {
+   "at": 90,
+   "t": 92.3,
+   "alive": [
+    "hl2.exe"
+   ],
+   "shot": {
+    "file": "css_run1_bat_090s.png",
+    "size": [
+     1280,
+     960
+    ],
+    "luma_extrema": [
+     4,
+     255
+    ],
+    "luma_mean": 45.5
+   },
+   "foreground": {
+    "class": "Valve001",
+    "title": "Counter-Strike Source",
+    "pid": 1892
+   },
+   "new_dialogs": []
+  },
+  {
+   "at": 120,
+   "t": 122.3,
+   "alive": [
+    "hl2.exe"
+   ],
+   "shot": {
+    "file": "css_run1_bat_120s.png",
+    "size": [
+     1280,
+     960
+    ],
+    "luma_extrema": [
+     4,
+     255
+    ],
+    "luma_mean": 45.5
+   },
+   "foreground": {
+    "class": "Valve001",
+    "title": "Counter-Strike Source",
+    "pid": 1892
+   },
+   "new_dialogs": []
+  },
+  {
+   "at": 180,
+   "t": 182.3,
+   "alive": [
+    "hl2.exe"
+   ],
+   "shot": {
+    "file": "css_run1_bat_180s.png",
+    "size": [
+     1280,
+     960
+    ],
+    "luma_extrema": [
+     4,
+     255
+    ],
+    "luma_mean": 45.5
+   },
+   "foreground": {
+    "class": "Valve001",
+    "title": "Counter-Strike Source",
+    "pid": 1892
+   },
+   "new_dialogs": []
+  },
+  {
+   "at": 240,
+   "t": 242.3,
+   "alive": [
+    "hl2.exe"
+   ],
+   "shot": {
+    "file": "css_run1_bat_240s.png",
+    "size": [
+     1280,
+     960
+    ],
+    "luma_extrema": [
+     4,
+     255
+    ],
+    "luma_mean": 45.5
+   },
+   "foreground": {
+    "class": "Valve001",
+    "title": "Counter-Strike Source",
+    "pid": 1892
+   },
+   "new_dialogs": []
+  },
+  {
+   "at": 300,
+   "t": 302.3,
+   "alive": [
+    "hl2.exe"
+   ],
+   "shot": {
+    "file": "css_run1_bat_300s.png",
+    "size": [
+     1280,
+     960
+    ],
+    "luma_extrema": [
+     4,
+     255
+    ],
+    "luma_mean": 45.5
+   },
+   "foreground": {
+    "class": "Valve001",
+    "title": "Counter-Strike Source",
+    "pid": 1892
+   },
+   "new_dialogs": []
+  }
+ ],
+ "exited_by_itself": false,
+ "t_exit_or_close": 312.3,
+ "console_exit_focus": {
+  "class": "Valve001",
+  "title": "Counter-Strike Source",
+  "pid": 1892
+ },
+ "closed_by_console_exit": true,
+ "display_after": "{\"width\":1280,\"height\":1024,\"bpp\":32,\"refresh\":85}",
+ "dialogs_after": [],
+ "after_shot": {
+  "file": "css_run1_bat_after.png",
+  "size": [
+   1280,
+   1024
+  ],
+  "luma_extrema": [
+   0,
+   255
+  ],
+  "luma_mean": 21.7
+ },
+ "t_end": "2026-12-23 14:37:30"
+}

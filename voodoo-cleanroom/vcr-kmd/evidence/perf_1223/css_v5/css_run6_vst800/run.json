@@ -1,0 +1,66 @@
+{
+ "name": "css_run6_vst800",
+ "dir": "C:\\Games\\CounterStrikeSourceV34",
+ "exe": "hl2.exe",
+ "args": "-game cstrike -novid -fullscreen -w 800 -h 600 -freq 120 -condebug +sv_cheats 1 +map test_hardware",
+ "t_start": "2026-12-23 15:02:21",
+ "display_before": "{\"width\":1280,\"height\":1024,\"bpp\":32,\"refresh\":85}",
+ "foreground_before": {
+  "hwnd": "0003004C",
+  "pid": 1108,
+  "class": "Shell_TrayWnd",
+  "title": ""
+ },
+ "upload": "OK 177",
+ "launch": "{\"pid\":200,\"command\":\"C:\\\\vcr\\\\onbox\\\\css_run6_vst800.bat\"}",
+ "samples": [
+  {
+   "at": 330,
+   "t": 331.0,
+   "alive": [
+    "hl2.exe"
+   ],
+   "shot": {
+    "file": "css_run6_vst800_330s.png",
+    "size": [
+     800,
+     600
+    ],
+    "luma_extrema": [
+     1,
+     255
+    ],
+    "luma_mean": 32.4
+   },
+   "foreground": {
+    "class": "Valve001",
+    "title": "Counter-Strike Source",
+    "pid": 1856
+   },
+   "new_dialogs": []
+  }
+ ],
+ "exited_by_itself": false,
+ "t_exit_or_close": 336.1,
+ "console_exit_focus": {
+  "class": "Valve001",
+  "title": "Counter-Strike Source",
+  "pid": 1856
+ },
+ "closed_by_console_exit": true,
+ "display_after": "{\"width\":1280,\"height\":1024,\"bpp\":32,\"refresh\":85}",
+ "dialogs_after": [],
+ "after_shot": {
+  "file": "css_run6_vst800_after.png",
+  "size": [
+   1280,
+   1024
+  ],
+  "luma_extrema": [
+   0,
+   255
+  ],
+  "luma_mean": 21.7
+ },
+ "t_end": "2026-12-23 15:08:13"
+}

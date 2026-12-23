@@ -215,5 +215,5 @@ def test_the_tiled_target_log_lines_fit_the_ring():
         n = sum(len(re.findall(rf"VCR_EV_DD_D3D, {what},", _code(f.read_text(encoding="latin-1"))))
                 for f in (KMD / "display").glob("*.c"))
         assert n == 1, what
-    assert "next free 513 what 41" in _read("include/vcr_ioctl.h")
+    assert "next free 513 what 45" in _read("include/vcr_ioctl.h")
 

@@ -1,0 +1,10 @@
+Counter-Strike: Source v34 Video Stress Test (test_hardware), .124 V5 6000, vcr-kmd D3D HAL, dxlevel 60, 2026-12-23
+From the driver's own per-256-frame profile (ring entries 'prof 256 frames' / 'prof room' / 'prof flip'); the stress test is the first 7 segments (1792 frames) after the map's context.
+
+run3 1280x960x32 @85: engine 'Average framerate' 14.64; ring 14.74 fps over 1792 frames (121.6 s); TSC 1.954 GHz
+  per frame 67.9 ms = HAL D3D calls 28.3 ms (FIFO-room waits 8.2 ms, 5896 status reads) + flips 16.1 ms + outside the HAL 23.4 ms
+  triangles/frame 594; DrawPrimitives2 calls/frame 9.8
+
+run4 640x480x32 @120: engine 'Average framerate' 28.82; ring 28.90 fps over 1792 frames (62.0 s); TSC 1.956 GHz
+  per frame 34.6 ms = HAL D3D calls 8.0 ms (FIFO-room waits 1.1 ms, 2438 status reads) + flips 3.4 ms + outside the HAL 23.2 ms
+  triangles/frame 594; DrawPrimitives2 calls/frame 10.0

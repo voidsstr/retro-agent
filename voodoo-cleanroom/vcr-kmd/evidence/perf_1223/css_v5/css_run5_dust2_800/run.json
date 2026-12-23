@@ -1,0 +1,115 @@
+{
+ "name": "css_run5_dust2_800",
+ "t_start": "2026-12-23 15:09:00",
+ "args": "-game cstrike -novid -fullscreen -w 800 -h 600 -freq 120 -condebug +bot_quota 6 +bot_join_after_player 0 +cl_showfps 1 +map de_dust2",
+ "display_before": "{\"width\":1280,\"height\":1024,\"bpp\":32,\"refresh\":85}",
+ "launch": "{\"pid\":1956,\"command\":\"C:\\\\vcr\\\\onbox\\\\css_run5_dust2_800.bat\"}",
+ "events": [],
+ "hl2_pids": [
+  1936
+ ],
+ "spectate_keys_sent": true,
+ "shots": [
+  {
+   "file": "css_run5_dust2_800_00.png",
+   "size": [
+    800,
+    600
+   ],
+   "luma_extrema": [
+    76,
+    255
+   ],
+   "t": 193.3
+  },
+  {
+   "file": "css_run5_dust2_800_01.png",
+   "size": [
+    800,
+    600
+   ],
+   "luma_extrema": [
+    36,
+    255
+   ],
+   "t": 205.9
+  },
+  {
+   "file": "css_run5_dust2_800_02.png",
+   "size": [
+    800,
+    600
+   ],
+   "luma_extrema": [
+    76,
+    255
+   ],
+   "t": 218.5
+  },
+  {
+   "file": "css_run5_dust2_800_03.png",
+   "size": [
+    800,
+    600
+   ],
+   "luma_extrema": [
+    76,
+    255
+   ],
+   "t": 231.1
+  },
+  {
+   "file": "css_run5_dust2_800_04.png",
+   "size": [
+    800,
+    600
+   ],
+   "luma_extrema": [
+    76,
+    255
+   ],
+   "t": 243.7
+  },
+  {
+   "file": "css_run5_dust2_800_05.png",
+   "size": [
+    800,
+    600
+   ],
+   "luma_extrema": [
+    76,
+    255
+   ],
+   "t": 256.3
+  },
+  {
+   "file": "css_run5_dust2_800_06.png",
+   "size": [
+    800,
+    600
+   ],
+   "luma_extrema": [
+    76,
+    255
+   ],
+   "t": 268.8
+  },
+  {
+   "file": "css_run5_dust2_800_07.png",
+   "size": [
+    800,
+    600
+   ],
+   "luma_extrema": [
+    76,
+    255
+   ],
+   "t": 281.4
+  }
+ ],
+ "exit_keys_sent": true,
+ "survived": [],
+ "display_after": "{\"width\":1280,\"height\":1024,\"bpp\":32,\"refresh\":85}",
+ "dialogs_after": [],
+ "t_end": "2026-12-23 15:14:07"
+}
