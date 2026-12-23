@@ -65,11 +65,18 @@ How this list was made:
   for the packed 7- and 9-word layouts, and the fork's transport (`voodoo2-g3-xport` `26b5243`: `fxV2XGetTransport`,
   refused unless the init code left hole counting on, i.e. not under `SSTV2_CMDFIFO_NOHOLES` or `_DIRECT`). Its
   P5-table estimate is 1.9-2.4M clocks a frame against the 0.90M planned, so the loops get timed on `.243` first.
-  **Running now (workflow `v2-mglx-m1-243`):** the transport merged onto the pixel-exact unpacked-colour Glide
-  (`voodoo2-g3-xport2`), mglx's unpacked layouts, a CPU-only timing tool (`pkttime`), then on `.243` mglx's
-  milestone-1 gate in Glide-call mode (step B) against Quake II's own MiniGL `332ee07b`, with the staged MiniGL
-  1.48 reported beside it, and a check that the transport build is inert. **Step C does not run on silicon yet:**
-  the plan wants a clean step C in the 86Box VM first, and that VM belongs to another session (below).
+  **Done 2026-12-23 (workflow `v2-mglx-m1-243`, on `master`):**
+  - The transport is merged onto the pixel-exact unpacked-colour Glide (`voodoo2-g3-xport2` `bd0cd78`; same packets, host only).
+  - mglx has its unpacked layouts.
+  - **pkttime ran on `.243`'s P54C and passed.** The emitter as built costs 2.83M clocks a frame, 51.4 % of
+    Quake II's 30.2 fps frame, and 11-17 % above the plan's own model. x87 bodies for every unpacked layout
+    would save 10.6 %, so **F7 (the unpacked 10-word x87 body) is the next mglx code.** [I] Even with it, the
+    emitter leaves under 0.3M of the plan's 2.53M bar for the rest of mglx, so beating MiniGL 1.48 on the P166
+    is not assured.
+  - **Not run:** mglx's milestone-1 gate (step B) and the transport's inert check. The first safe-reboot left
+    `.243` dark (see "Waiting on you"); rerun from `plans/xport2_inert.json` once the box is back.
+  - **Step C does not run on silicon yet:** the plan wants a clean step C in the 86Box VM first, and that VM
+    belongs to another session (below).
 - **Voodoo 2: the FIFO write rate is measured** (WP13, `voodoo2/results/20261222-100457_fiforate`).
   A word costs 7.56 clocks back to back (the PCI bus sets the rate), and 1.64 exposed when
   spread between FP work. mglx's step C therefore costs about 0.08M clocks a frame on the bus,

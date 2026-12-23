@@ -26,8 +26,8 @@
  * Each call is timed with RDTSC, reps times (the minimum is kept: the batch's input stays in
  * the cache, as it is when glEnd flushes it in the game), less RDTSC's own cost. The FIFO is a
  * 64 KB buffer read into the cache first, so the figures are the bodies' CPU work with a free
- * bus; the CMDFIFO's own cost (WP13: 7.56 clocks a word back to back, 1.64 spread) is added by
- * tools/pktcost.py, never here.
+ * bus; the CMDFIFO's own cost (WP13: 7.56 clocks a word back to back, 1.64 spread) is not in
+ * these figures, and tools/pktcost.py does not add it either.
  *
  * Checks, which a run reports and counts as FAILED: pass UA returns what the game's call
  * returned and counts the same packets, vertices, refusals and culls (the recording holds

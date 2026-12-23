@@ -18,7 +18,7 @@ Results and the decision they support: `voodoo2/results/pkttime1223/README.md`.
 | `pkttime/pkttime.h` | the recording's format |
 | `pkttime/build.sh <outdir>` | one `make dll` of mglx, then `pkttime.exe` and `mglx_rec.dll` from that build's objects |
 | `pkttime/wine.sh <q2pkt out> <outdir>` | build, record demo1 under Wine, then `check`, `time` and `trace` |
-| `pkttime/run243.py` | plan (c): `pkttime.exe` on .243. **NOT RUN** |
+| `pkttime/run243.py` | plan (c): `pkttime.exe` on .243. **Ran 2026-12-23: PASS on the P54C** (`voodoo2/results/mglx1223/pkttime/`) |
 
 ## pkttime
 
@@ -64,8 +64,9 @@ checks, then `END`. `test_minigl_pkttime.py` pins the format.
   for `trace`, files, the heap, `wsprintfA`.
 - **Whose clocks** [V]: the cpu line carries the vendor, the family and the model (display
   values), and the CPUID signature. `pktcost.py` labels any family but 5 "NOT A P54C".
-- **The FIFO's bus is not in pkttime's figures.** `pktcost.py` adds it: 7.56 clocks a word back
-  to back, 1.64 spread (WP13).
+- **The FIFO's bus is not in pkttime's figures, and `pktcost.py` does not add it either.** Its
+  `rates()` uses pkttime's CPU figures alone. The bus (WP13: 7.56 clocks a word back to back, 1.64
+  spread) would add about 1.1-5.1 % to every body alike (`voodoo2/results/mglx1223/README.md`).
 
 ## The P5 model
 
@@ -99,7 +100,7 @@ X Y R G B A Z Wb S0 T0. The x87 bodies do not take it; they take its packed twin
 - **Next:** run plan (c) on .243. If `pktcost.py cost mix.json <.243's tsc json> --twins p5.json`
   says at least 3 %, write the body.
 
-## run243.py (plan c, NOT RUN)
+## run243.py (plan c; ran on .243 2026-12-23, PASS)
 
 Without `--go` it prints its steps and contacts nothing. With `--go`, it does this, in order:
 

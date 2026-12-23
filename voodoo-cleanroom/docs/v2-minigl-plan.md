@@ -413,8 +413,10 @@ takes it.
 - That model reads the 9-word loop at 273 clocks a vertex, against the 204 above, and the
   7-word one at 185 (181 above). A 10-word loop would save about 0.41M clocks a frame by it:
   7.5 % of `.243`'s 30.2 fps frame, over the 3 % bar `pktcost.py` sets.
-- **Not written:** F7, measure on the P54C first. `minigl/tools/pkttime/run243.py` (plan c,
-  prepared, NOT RUN) times the bodies on `.243`; `pktcost.py cost` with those rates decides.
+- **Not written yet:** F7. `minigl/tools/pkttime/run243.py` (plan c) timed the bodies on `.243` on
+  2026-12-23. With those rates `pktcost.py cost` says it PAYS: x87 bodies for every unpacked layout
+  save 581,317 clocks a frame (10.6 %). The emitter as built costs 2.83M clocks a frame, 51.4 % of the
+  30.2 fps frame (`voodoo2/results/mglx1223/pkttime/`).
   Evidence: `voodoo-cleanroom/voodoo2/results/pkttime1223/`.
 
 **If the bus is exposed** *(estimate)*. The "5" in the clocks-per-vertex table assumes the FIFO

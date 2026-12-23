@@ -248,8 +248,9 @@ exited. No kill was needed, so no `glreset9x`.
 - The SYSTEM Glides are unchanged: `33688d39` and `d3adeab7`.
 - The registry and `voodoo2.ini` are unchanged. See `box_final.json` and the
   rounds' before/after records.
-- A finished `TIMER9X.EXE` console window was already up before this test. It
-  belongs to another job and was left alone.
+- A `TIMER9X`-titled console window was already up before this test, and it was left alone.
+  It is the agent's OWN console, retitled by Win9x after the 12-21 EXEC of `TIMER9X.EXE`, not a
+  finished DOS box (corrected 2026-12-23: `../mglx1223/README.md`).
 
 ## The games, measured with the candidate
 
