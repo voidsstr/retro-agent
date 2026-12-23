@@ -98,6 +98,46 @@ def _tracked_text_files():
             continue
 
 
+def _tracked_binary_files():
+    """Every tracked file `_tracked_text_files` skips as binary, as bytes.
+
+    ADDED 2026-12-23. The text scan skips any file with a NUL in its first
+    8 KB, and the Half-Life CD key went straight through that gap: four Dr
+    Watson crash dumps of hl.exe (`user.dmp`, collected by
+    scripts/benchmarks/v56k_diag.py into vcr-kmd evidence folders, committed
+    2026-09-30 and 2026-10-02) carry the game's process memory, and with it
+    the key it had read from the registry. A crash dump, a ring dump, a
+    screenshot of a key dialog: binary is exactly where process memory lands.
+    """
+    out = subprocess.run(
+        ["git", "-C", REPO, "ls-files", "-z"],
+        capture_output=True, text=True, check=True).stdout
+    for rel in out.split("\0"):
+        if not rel:
+            continue
+        path = os.path.join(REPO, rel)
+        if not os.path.isfile(path) or os.path.islink(path):
+            continue
+        try:
+            with open(path, "rb") as fh:
+                data = fh.read()
+        except OSError:
+            continue
+        if b"\0" in data[:8192]:
+            yield rel, data
+
+
+def _byte_forms(value):
+    """The ways a secret's value sits in a binary: ANSI and UTF-16LE, each with
+    and without its dashes (Windows keeps registry strings in UTF-16)."""
+    forms = set()
+    for v in (value, value.replace("-", "")):
+        if len(v) >= 8:
+            forms.add(v.encode("latin-1", "ignore"))
+            forms.add(v.encode("utf-16-le"))
+    return forms
+
+
 # Shapes that essentially only CD/product keys have. ONE definition, shared
 # with the shared-memory redactor (scripts/knowledge/redact.py applies the same
 # shapes case-insensitively): moving a pattern moves both guards.
@@ -246,10 +286,46 @@ def test_the_vaulted_secrets_do_not_appear_in_the_tree():
         for name, v in values.items():
             if v in text or v.replace("-", "") in text:
                 hits.append("%s contains the literal value of %s" % (rel, name))
+
+    # The binary half (2026-12-23): one combined pattern, then a per-secret
+    # check only for the rare file that matches, so 1.6 GB costs ~10 s.
+    # A value with fewer than 4 distinct characters is left to the text half:
+    # in binary data it cannot be told from noise (the Team Arena q3key is one
+    # digit sixteen times, which is also a JPEG quantisation table - seven
+    # thumbnails matched it at byte 108).
+    forms = {name: _byte_forms(v) for name, v in values.items() if len(set(v.replace("-", ""))) >= 4}
+    every = sorted({f for fs in forms.values() for f in fs}, key=len, reverse=True)
+    binaries = 0
+    if every:
+        rx = re.compile(b"|".join(re.escape(f) for f in every))
+        for rel, data in _tracked_binary_files():
+            binaries += 1
+            if rx.search(data):
+                for name, fs in forms.items():
+                    if any(f in data for f in fs):
+                        hits.append("%s (binary) contains the value of %s" % (rel, name))
+    # The widening is the point; assert it ran rather than trusting it did.
+    assert binaries > 0, "no tracked binary file was scanned - the binary half has regressed"
     assert not hits, (
         "a vaulted secret's literal value is committed to this repo:\n  "
         + "\n  ".join(hits)
         + "\nReference it by vault NAME. Tell the user before rewriting history.")
+
+
+def test_the_binary_scan_sees_what_the_text_scan_skips():
+    """The 2026-12-23 gap, pinned without the vault: a value inside a file with
+    a NUL in its first 8 KB is invisible to `_tracked_text_files` and must be
+    visible to `_tracked_binary_files`, in both encodings."""
+    probe = "ZZQX-TEST-0000-NOTAKEY"
+    blob = b"\0" * 16 + probe.encode() + b"\0" + probe.replace("-", "").encode("utf-16-le")
+    forms = _byte_forms(probe)
+    assert probe.encode() in forms and probe.replace("-", "").encode("utf-16-le") in forms
+    assert all(any(f in blob for f in forms) for _ in (0,))
+    assert any(f in blob for f in forms if f.startswith(b"Z\0"))       # the UTF-16 form
+    text_rels = {rel for rel, _ in _tracked_text_files()}
+    bin_rels = {rel for rel, _ in _tracked_binary_files()}
+    assert bin_rels, "no tracked binary files found"
+    assert not (text_rels & bin_rels), "a file was read as both text and binary"
 
 
 def test_the_alphabet_walk_exemption_cannot_launder_a_real_key():

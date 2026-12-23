@@ -153,6 +153,22 @@ async def watson_clear(box):
     await box.exec_(f'cmd /c del /f /q "{WATSON_LOG}" "{WATSON_DMP}" 2>nul & echo ok')
 
 
+WATSON_IGNORE = (
+    "# Dr Watson's user.dmp holds the crashed process's memory, and a game's memory holds the CD key it\n"
+    "# read from the registry: the Half-Life key reached the public repo that way in four hl.exe dumps\n"
+    "# (found and redacted 2026-12-23). Dumps stay on disk; drwtsn32.log and the decoded report are text.\n"
+    "*.dmp\n")
+
+
+def watson_gitignore(outdir):
+    """Make sure a folder that receives Dr Watson dumps ignores them. Adds the rule to an existing
+    .gitignore rather than replacing it; never removes anything."""
+    gi = Path(outdir) / ".gitignore"
+    have = gi.read_text(errors="replace") if gi.exists() else ""
+    if not any(line.strip() == "*.dmp" for line in have.splitlines()):
+        gi.write_text(have + ("" if not have or have.endswith("\n") else "\n") + WATSON_IGNORE)
+
+
 async def watson_fetch(box, outdir, label=None):
     """Download Dr Watson's log + dump. Returns {name: bytes} of what landed.
 
@@ -163,6 +179,7 @@ async def watson_fetch(box, outdir, label=None):
     import datetime
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
+    watson_gitignore(outdir)
     tag = label or datetime.datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
     got = {}
     for remote, name in ((WATSON_LOG, "drwtsn32.log"), (WATSON_DMP, "user.dmp")):

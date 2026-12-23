@@ -268,10 +268,24 @@ def parse_dirlist(text):
             for e in data if e.get("name") not in (None, ".", "..")}
 
 
+# A registry value whose NAME says it holds a secret is never recorded. Half-Life's Settings key holds the
+# game's CD key as `Key`; the 2026-12-23 run wrote it into every read set (and into reg_md5, which with the
+# other values known is brute-forceable for a 13-digit key) before this filter existed. The value is replaced
+# BEFORE anything is hashed or written, so neither the JSON, files.csv nor reg_md5 can carry it.
+SECRET_REG_VALUE = re.compile(r"(?i)^(?:cd[ _-]?key|valve[ _-]?key|key|serial|password)$|token")
+REDACTED = "REDACTED"
+
+
+def redact_reg(values):
+    """The same dict with every secret-named value (SECRET_REG_VALUE) replaced; empty values stay empty."""
+    return {k: (REDACTED if v not in ("", "None") and SECRET_REG_VALUE.search(k or "") else v)
+            for k, v in values.items()}
+
+
 def parse_reg(text):
-    """{name: str(data)} from REGREAD's JSON for a key."""
+    """{name: str(data)} from REGREAD's JSON for a key, secret-named values redacted (redact_reg)."""
     data = json.loads(text)
-    return {v.get("name"): str(v.get("data")) for v in data.get("values", [])}
+    return redact_reg({v.get("name"): str(v.get("data")) for v in data.get("values", [])})
 
 
 def proclist_names(text):
@@ -954,6 +968,11 @@ def selftest():
     check(d["config.cfg"] == ("config.cfg", False, 3824, "2026-12-23 10:00:00") and d["maps"][1], f"parse_dirlist: {d}")
     check(parse_reg('{"root":"HKCU","path":"x","values":[{"name":"ScreenWidth","type":"REG_DWORD","data":1024}],'
                     '"subkeys":[]}') == {"ScreenWidth": "1024"}, "parse_reg")
+    r = parse_reg('{"root":"HKCU","path":"x","values":[{"name":"Key","type":"REG_SZ","data":"0000000000000"},'
+                  '{"name":"User Token 2","type":"REG_SZ","data":"abc"},{"name":"User Token 3","type":"REG_SZ",'
+                  '"data":""},{"name":"EngineD3DDevice","type":"REG_SZ","data":"Primary"}],"subkeys":[]}')
+    check(r == {"Key": REDACTED, "User Token 2": REDACTED, "User Token 3": "", "EngineD3DDevice": "Primary"},
+          f"parse_reg must redact secret-named values: {r}")
 
     # the allowlist: what the step needs is on it, what it must never send is not
     for cmd in ("PING", "SYSINFO", "PROCLIST", "WINLIST", f"EXEC {MEM_READ}", f"EXEC {PROC_READ}", f"EXEC {CPU_RUN}",

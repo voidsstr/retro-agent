@@ -1230,6 +1230,33 @@ def test_watson_fetch_keeps_every_record(tmp_path):
     assert (tmp_path / "drwtsn32.log").read_bytes() == b"third under a reused label"
 
 
+def test_watson_dumps_are_never_committable(tmp_path):
+    """2026-12-23: four Dr Watson dumps of hl.exe, fetched into vcr-kmd evidence
+    folders and committed, carried the Half-Life CD key (process memory). Every
+    folder watson_fetch writes to ignores *.dmp, and an existing .gitignore keeps
+    its own rules."""
+    import asyncio, subprocess
+    d = _diag()
+    class Box:
+        async def download(self, remote): return b"dump bytes" if remote.endswith("user.dmp") else b"log"
+    fresh = tmp_path / "fresh"
+    asyncio.run(d.watson_fetch(Box(), fresh, "q3"))
+    assert (fresh / "user.dmp").exists() and (fresh / "user-q3.dmp").exists()
+    assert "*.dmp" in (fresh / ".gitignore").read_text().splitlines()
+    kept = tmp_path / "kept"
+    kept.mkdir()
+    (kept / ".gitignore").write_text("*.tga")            # no trailing newline
+    asyncio.run(d.watson_fetch(Box(), kept, "cs"))
+    asyncio.run(d.watson_fetch(Box(), kept, "cs2"))       # a second fetch adds nothing
+    lines = (kept / ".gitignore").read_text().splitlines()
+    assert lines[0] == "*.tga" and lines.count("*.dmp") == 1, lines
+    # git itself agrees: the dumps are ignored, the log is not
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    ign = subprocess.run(["git", "-C", str(tmp_path), "check-ignore", "fresh/user.dmp", "fresh/user-q3.dmp",
+                          "fresh/drwtsn32.log"], capture_output=True, text=True).stdout.split()
+    assert ign == ["fresh/user.dmp", "fresh/user-q3.dmp"], ign
+
+
 def test_quake2_label_never_defaults_to_a_named_driver(bench):
     """A failed 3dfxgl.dll size probe left the class default 'opengl-minigl' on
     two rows that ran on the Mesa ICD. An unmeasured identity must SAY so."""
