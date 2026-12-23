@@ -431,7 +431,8 @@ Unproven:
         a build from it, into scratch, passes `test_voodoo2_fiforate.py` 12 of 12 with its built-DLL
         checks; that test stays pinned at `deaaaa4`). Without the merges either branch would bring the
         packed colour and the 2x2 dither default back.
-      - Fast-forward `voodoo2-g3` to `e2706dd` if the lane keeps one branch.
+      - ~~Fast-forward `voodoo2-g3` to `e2706dd`~~ **Done** (2026-12-23): `voodoo2-g3` now names the deployed
+        Glide 2's source (a fast-forward of 2 commits from `eb967c4`, no force).
   - `-d3d` draws on the Cirrus 2D card, not the Voodoo 2. Software runs at 10.0 fps.
   - 800x600 costs nothing here either (25.51 / 19.56). If you approve it after seeing it on the
     monitor, it ships as an extra shortcut like Quake's `Q1V800.BAT`, never as a change to the
