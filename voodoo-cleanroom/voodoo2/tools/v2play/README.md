@@ -45,9 +45,16 @@ the same bytes either way). Queries and `grLfbLock`/`grLfbUnlock` are not replay
 changes no pixel, and what a game writes through a lock pointer is not in the log (the meta counts
 them under `skipped`, so a frame that needs them is visible).
 
-`--bisect-frame N --bisect-x 608-639` adds a READ of that band (whole height) before the frame's
-first draw and after every draw of frame N whose vertices reach the band (and after every clear),
-so the first draw after which two DLLs differ can be named.
+`--bisect-frame N --bisect-x 608-639` adds a READ of that band before the frame's first draw and
+after every draw of frame N whose vertices reach the band (and after every clear), so the first
+draw after which two DLLs differ can be named. `--bisect-rows 207-361` narrows each READ to those
+rows (default the whole height); a script with more bisect READs than `--max-reads` (2000) is
+refused, because every READ is read back and downloaded from the box.
+
+`--lock-reads 640x480` is for a game that reads its pixels through a lock pointer (a READ_ONLY
+`grLfbLock`) rather than `grLfbReadRegion`: such a read leaves no pixels in the log, so the script
+reads the locked buffer in the lock's place instead (kind `snaplock`), and those READs are compared
+with the picture the game saved.
 
 Every data block is checked against the md5 the recorder logged before it goes into the script.
 

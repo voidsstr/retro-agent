@@ -158,6 +158,40 @@ def test_script_order_and_contents(tmp_path):
     assert "SST_GAMMA=1.3" in m["env"]
 
 
+def test_bisect_reads_cover_the_rows_asked_for_and_are_capped(tmp_path):
+    log = make_log(tmp_path)
+    r, out, meta = convert(tmp_path, log, ["--bisect-frame", "3", "--bisect-rows", "207-361"])
+    assert r.returncode == 0, r.stderr
+    m, ops, _, _ = decode(out, meta)
+    reads = [o for o in ops if o[0] == "READ"]
+    # READ buffer, x, y, w, h, 0, id: the bisect reads are x 608-639, rows 207-361; the snapshot keeps its own
+    assert [o[1:6] for o in reads[:4]] == [(1, 608, 207, 32, 155)] * 4
+    assert m["bisect"]["rows"] == [207, 361]
+    r, _, _ = convert(tmp_path, log, ["--bisect-frame", "3", "--max-reads", "3"])
+    assert r.returncode != 0 and "--max-reads" in (r.stderr + r.stdout)
+
+
+def test_lock_reads_put_a_read_where_the_game_locks_to_read(tmp_path):
+    log = make_log(tmp_path)
+    # make the synthetic game's one lock (frame 3) a READ_ONLY lock of the back buffer
+    with open(log, newline="") as f:
+        text = f.read()
+    assert text.count("grLfbLock 1 1 0 0 0") == 1
+    with open(log, "w", newline="") as f:
+        f.write(text.replace("grLfbLock 1 1 0 0 0", "grLfbLock 0 1 0 0 0"))
+    r, out, meta = convert(tmp_path, log, ["--lock-reads", "640x480"])
+    assert r.returncode == 0, r.stderr
+    m, ops, _, _ = decode(out, meta)
+    kinds = [x["kind"] for x in m["reads"]]
+    assert kinds.count("snaplock") == 1 and m["skipped"].get("grLfbLock (lfb, read back in its place)") == 1
+    rd = [o for o in ops if o[0] == "READ" and m["reads"][o[7]]["kind"] == "snaplock"][0]
+    assert rd[1:6] == (1, 0, 0, 640, 480)
+    # without --lock-reads the same lock is only counted
+    r, out, meta = convert(tmp_path, log)
+    assert r.returncode == 0 and json.load(open(meta))["skipped"].get("grLfbLock (lfb)") == 1
+    assert m["reads"][rd[7]]["id"] in m["snap_reads"]
+
+
 def test_refuses_a_dump_that_does_not_match(tmp_path):
     r, _, _ = convert(tmp_path, make_log(tmp_path, bad_md5=True))
     assert r.returncode != 0 and "does not match its md5" in (r.stderr + r.stdout)

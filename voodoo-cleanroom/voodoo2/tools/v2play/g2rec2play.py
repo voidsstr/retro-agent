@@ -237,7 +237,15 @@ def main():
     ap.add_argument("--draw-frames", required=True, help="first-last frame whose draws are replayed")
     ap.add_argument("--bisect-frame", type=int, default=0)
     ap.add_argument("--bisect-x", default="608-639")
+    ap.add_argument("--bisect-rows", default="0-479", help="the rows each bisect read covers")
     ap.add_argument("--bisect-buffer", type=int, default=1, help="1 = GR_BUFFER_BACKBUFFER")
+    ap.add_argument("--max-reads", type=int, default=2000,
+                    help="refuse a script with more bisect reads than this (each is read back on the box)")
+    ap.add_argument("--lock-reads", default="", metavar="WxH",
+                    help="also read the locked buffer (WxH from 0,0) wherever the game takes a read lock "
+                         "(grLfbLock with GR_LFB_READ_ONLY) in the draw frames: a game that reads pixels "
+                         "through a lock pointer leaves no pixels in the log, so these reads are compared "
+                         "with the game's own saved picture instead")
     ap.add_argument("--no-dedupe", action="store_true")
     ap.add_argument("--out", required=True)
     ap.add_argument("--meta", required=True)
@@ -249,6 +257,7 @@ def main():
     if not set(range(d0, d1 + 1)) <= window:
         raise SystemExit("draw frames %d-%d are not all inside the log's window %s" % (d0, d1, hdr.get("frames")))
     bx0, bx1 = [int(x) for x in a.bisect_x.split("-")]
+    by0, by1 = [int(x) for x in a.bisect_rows.split("-")]
     binf = open(a.bin or a.log + ".bin", "rb")
 
     # pass 1: frame of every event; which texture downloads before d0 a later one makes dead
@@ -277,7 +286,7 @@ def main():
             "draw_frames": [d0, d1], "bisect": None, "skipped": {}, "dropped_downloads": len(dead),
             "calls": 0, "alarms": [], "env": [], "snap_reads": []}
     if a.bisect_frame:
-        meta["bisect"] = {"frame": a.bisect_frame, "x": [bx0, bx1], "buffer": a.bisect_buffer}
+        meta["bisect"] = {"frame": a.bisect_frame, "x": [bx0, bx1], "rows": [by0, by1], "buffer": a.bisect_buffer}
     outs = {}                         # game out-pointer address -> script data offset
     last_cw = None
     bis_started = False
@@ -340,6 +349,13 @@ def main():
                                                 "game_dump": md[0] if md else None})
                 meta["snap_reads"].append(rid)
                 continue
+            if name == "grLfbLock" and a.lock_reads and d0 <= fr <= d1 and (num(ev["toks"][0]) & 1) == 0:
+                lw, lh = [int(v) for v in a.lock_reads.lower().split("x")]
+                rid = sc.read(num(ev["toks"][1]), 0, 0, lw, lh, {"kind": "snaplock", "frame": fr, "event": i,
+                                                                 "game_md5": None, "game_dump": None})
+                meta["snap_reads"].append(rid)
+                skip(name, "lfb, read back in its place")
+                continue
             if name in ("grLfbWriteRegion", "guFbWriteRegion") and d0 <= fr <= d1:
                 pass                                   # replayed below with its data
             else:
@@ -348,7 +364,7 @@ def main():
         args, mask = build_args(ev, sig, sc, binf, outs)
         if (cls == "draw" or name in ("grLfbWriteRegion", "guFbWriteRegion")) and a.bisect_frame == fr:
             if not bis_started:
-                sc.read(a.bisect_buffer, bx0, 0, bx1 - bx0 + 1, 480,
+                sc.read(a.bisect_buffer, bx0, by0, bx1 - bx0 + 1, by1 - by0 + 1,
                         {"kind": "bisect", "frame": fr, "event": i, "after": None})
                 bis_started = True
         sc.call(sig["export"], args, mask)
@@ -356,9 +372,12 @@ def main():
         if (cls == "draw" or name in ("grLfbWriteRegion", "guFbWriteRegion")) and a.bisect_frame == fr:
             xs = draw_xs(ev)
             if not xs or (max(xs) >= bx0 - 1 and min(xs) <= bx1 + 1):
-                sc.read(a.bisect_buffer, bx0, 0, bx1 - bx0 + 1, 480,
+                sc.read(a.bisect_buffer, bx0, by0, bx1 - bx0 + 1, by1 - by0 + 1,
                         {"kind": "bisect", "frame": fr, "event": i, "after": ev["line"][:200],
                          "xs": [min(xs), max(xs)] if xs else None, "cw": last_cw})
+    nb = sum(1 for r in sc.reads if r.get("kind") == "bisect")
+    if nb > a.max_reads:
+        raise SystemExit("%d bisect reads, more than --max-reads %d: narrow --bisect-x/--bisect-rows" % (nb, a.max_reads))
     meta["ended_at_session_end"] = ended
     meta.pop("_envat", None)
     meta["reads"] = sc.reads
