@@ -2142,7 +2142,7 @@ def test_a_cell_that_errors_closes_its_game(bench):
     import inspect
     src = inspect.getsource(bench.amain)
     keep = src.index("except Exception as e:                      # keep the campaign alive")
-    kill = src.index("await graceful_kill(box, t.proc)", keep)
+    kill = src.index("await graceful_kill(box, t.proc, wait_s=close_wait_s(None, t))", keep)
     assert kill < src.index("append_row(csv_path, row)", keep), \
         "the game must be closed before the error row is written and the next cell starts"
     assert "LATER CELLS MAY RUN BESIDE IT" in src, "a failed close must be said, never swallowed"
@@ -2468,16 +2468,32 @@ def test_doom3_runs_the_cached_timedemo_on_our_system_icd():
     assert d.supports(1024, 768, 16) and d.supports(1024, 768, 32) is None
 
 
-def test_doom3_writes_config_spec_before_it_launches():
+# A stand-in for base\doomkey (NOT a key): prepare() checks the CD key against the library's
+# copy before every launch (test_v56k_doom3_key.py), so a fake box has to hold an intact one.
+_D3_STANDIN_KEY = b"TESTKEYNOTREAL0000\r\n// a stand-in for the tests, not a CD key\r\n"
+
+
+def _d3_library(b, monkeypatch, tmp_path):
+    lib = tmp_path / "doomkey"
+    lib.write_bytes(_D3_STANDIN_KEY)
+    monkeypatch.setattr(b, "DOOM3_KEY_LIBRARY", lib)
+
+
+def test_doom3_writes_config_spec_before_it_launches(monkeypatch, tmp_path):
     """Without base\\config.spec the first-run machine-spec detection sets
     r_mode 3 inside InitGame, after the command line's startup variables and
     before R_Init - the run would draw 640x480 whatever the cell asked."""
     import asyncio
     b = _load("v56k_bench")
+    _d3_library(b, monkeypatch, tmp_path)
     d = b.Doom3()
     calls = []
 
     class FakeBox:
+        async def download(self, path):
+            calls.append(("download", path))
+            return _D3_STANDIN_KEY if path == r"C:\Games\Doom3\base\doomkey" else None
+
         async def upload(self, path, data):
             calls.append(("upload", path, data))
 
@@ -2537,12 +2553,13 @@ def test_doom3_v5_patch_against_the_library_exe():
     assert hashlib.md5(out).hexdigest() == p.PATCHED_MD5
 
 
-def test_doom3_v5_is_made_on_the_box_and_read_back(monkeypatch):
+def test_doom3_v5_is_made_on_the_box_and_read_back(monkeypatch, tmp_path):
     """The patched exe is built from the BOX's own stock DOOM3.exe and its md5
     read back before the run; a box that already has it is not rewritten."""
     import asyncio
     import hashlib
     b = _load("v56k_bench")
+    _d3_library(b, monkeypatch, tmp_path)
     p = _d3patch()
     monkeypatch.setattr(p, "patch", lambda data: b"patched:" + data)
     monkeypatch.setattr(p, "PATCHED_MD5", hashlib.md5(b"patched:stock").hexdigest())
@@ -2550,7 +2567,7 @@ def test_doom3_v5_is_made_on_the_box_and_read_back(monkeypatch):
     assert d.proc == "DOOM3_V5.exe" and d.tid == "doom3v5:retrogl"
     line = [l for l in d.launch_bat(800, 600, 32, {}).splitlines() if "timedemo" in l][0]
     assert line.startswith("DOOM3_V5.exe ")
-    files = {r"C:\Games\Doom3\DOOM3.exe": b"stock"}
+    files = {r"C:\Games\Doom3\DOOM3.exe": b"stock", r"C:\Games\Doom3\base\doomkey": _D3_STANDIN_KEY}
     ups = []
 
     class FakeBox:
@@ -3673,8 +3690,8 @@ def test_a_cell_that_asks_for_an_exit_file_waits_longer_and_a_forced_close_is_sa
     bench.add_note(row, "b")
     assert row["notes"] == "a; b"
     run = inspect.getsource(bench.run_one)
-    assert "wait = close_wait_s(env)" in run
-    assert run.index("wait = close_wait_s(env)") < run.index("await graceful_kill(box, title.proc, wait_s=wait)")
+    assert "wait = close_wait_s(env, title)" in run       # and the title's own allowance (DOOM 3: 60 s)
+    assert run.index("wait = close_wait_s(env, title)") < run.index("await graceful_kill(box, title.proc, wait_s=wait)")
     assert "FORCE-killed" in run
     # the note follows EVERY attribution update, so neither path drops it
     att = "row.update(title.attribution(raw))\n"

@@ -323,10 +323,13 @@ EXIT_FILE_ENV = ("RETROGL_PROF", "FX_GLIDE_STATS")
 EXIT_FILE_WAIT_S = 60
 
 
-def close_wait_s(env):
-    """Seconds run_one lets a game exit after WM_CLOSE before forcing it: EXIT_FILE_WAIT_S when
-    the cell sets a variable in EXIT_FILE_ENV (an empty value unsets it), else 10."""
-    return EXIT_FILE_WAIT_S if any((env or {}).get(k) for k in EXIT_FILE_ENV) else 10
+def close_wait_s(env, title=None):
+    """Seconds run_one (and the campaign loop, after a cell that raised) lets a game exit after
+    WM_CLOSE before forcing it: the longest of EXIT_FILE_WAIT_S when the cell sets a variable in
+    EXIT_FILE_ENV (an empty value unsets it), the title's own `close_allowance_s` (DOOM 3: 60 s,
+    measured - see Doom3), and 10."""
+    wait = EXIT_FILE_WAIT_S if any((env or {}).get(k) for k in EXIT_FILE_ENV) else 10
+    return max(wait, int(getattr(title, "close_allowance_s", 0) or 0))
 
 
 # A GAMESYNC on the box during a cell (2026-12-19, .124: retro-autodeploy started one at 20:45,
@@ -1250,8 +1253,10 @@ async def put_back_after_cell(box, title):
         line = (f"!! GAME CONFIG NOT PUT BACK for {getattr(title, 'name', '?')}: "
                 f"{type(e).__name__}: {e}")
         log(line)
-        log(f"   its keep file (<config>{KEEP_SUFFIX}) stays on the box: the next bench run of "
-            f"this title puts it back (or re-run v56k_tune.py)")
+        # what happens next is the title's to say (DOOM 3's key file has no keep file)
+        log("   " + (getattr(title, "put_back_hint", None) or
+                     f"its keep file (<config>{KEEP_SUFFIX}) stays on the box: the next bench run "
+                     f"of this title puts it back (or re-run v56k_tune.py)"))
         return line
     if changed:
         log(f"    {what}")
@@ -1431,6 +1436,78 @@ class Quake3(_IdTech3Bench):
 
 
 
+class CellRefused(Exception):
+    """A title's prepare() refusing its cell before anything is launched. run_one files the row
+    with `status` and `note` - no launch, no wait - instead of the campaign's generic error row."""
+
+    def __init__(self, status, note):
+        super().__init__(f"{status}: {note}")
+        self.status = status
+        self.note = note
+
+
+# DOOM 3's CD key, base\doomkey (2026-12-22, .124 - see Doom3). The library's copy is the
+# reference: read on THIS host through the read-only share mount, and copied back onto a box with
+# the agent's own FILECOPY from the share. THE KEY IS A SECRET: it is only ever compared, by
+# equality - never printed, logged, put in a row, a note or an exception message. Everything said
+# about it is sizes, key-line lengths and match / no match.
+DOOM3_KEY_LIBRARY = Path("/mnt/retro-share/Files/Games-Library/Doom3/base/doomkey")
+DOOM3_KEY_SHARE = r"\\192.168.1.122\files\Files\Games-Library\Doom3\base\doomkey"
+DOOM3_KEY_SHAPE = re.compile(rb"[A-Za-z0-9]{16,}")    # the fallback when the library's copy is unreadable
+DOOM3_KEY_READ_S = 30                                  # a share that does not answer falls back to the shape
+
+
+def doom3_key_line(data):
+    """The key line of a doomkey file - its first line, stripped - as bytes (b"" for no file)."""
+    return (data or b"").split(b"\n", 1)[0].strip()
+
+
+async def doom3_library_key_line(path=None):
+    """(key line, None) from the library's doomkey, or (None, why) when it cannot be read or holds
+    no key line of a key's shape - the caller then judges a box's key by its shape only, and says
+    so. `why` names the file and the error, never its content."""
+    path = Path(path or DOOM3_KEY_LIBRARY)
+    try:
+        data = await asyncio.wait_for(asyncio.to_thread(path.read_bytes), DOOM3_KEY_READ_S)
+    except (OSError, asyncio.TimeoutError, TimeoutError) as e:
+        return None, f"the library's copy {path} could not be read ({type(e).__name__})"
+    line = doom3_key_line(data)
+    if not DOOM3_KEY_SHAPE.fullmatch(line):
+        return None, (f"the library's copy {path} ({len(data)} bytes, key line {len(line)} "
+                      f"characters) holds no key of a key's shape")
+    return line, None
+
+
+def doom3_key_verdict(data, lib_line, lib_why=None):
+    """(valid, said) for a box's doomkey bytes (None = missing or unreadable). Valid = its key line
+    equals the library's, case-insensitively; with no library key line (lib_line None), a key line
+    of at least 16 letters and digits - said as a check BY SHAPE ONLY, with `lib_why`. `said` holds
+    sizes, key-line lengths and match / no match: never the key."""
+    if data is None:
+        return False, "is missing (or could not be read)"
+    line = doom3_key_line(data)
+    shape = f"{len(data)} bytes, key line {len(line)} characters"
+    if lib_line is None:
+        ok = bool(DOOM3_KEY_SHAPE.fullmatch(line))
+        return ok, (f"({shape}) {'has' if ok else 'has NOT'} the shape of a CD key - checked BY "
+                    f"SHAPE ONLY: {lib_why or 'no library copy to compare with'}")
+    ok = line.upper() == lib_line.upper()
+    return ok, f"({shape}) {'matches' if ok else 'does NOT match'} the library's key line"
+
+
+def attrib_readonly(out, path):
+    """Whether `attrib "<path>"`'s output marks the file read-only: True / False, or None when the
+    output shows no attributes for that file (a missing one reads "File not found - <path>")."""
+    for line in (out or "").splitlines():
+        i = line.lower().find(path.lower())
+        if i < 0:
+            continue
+        flags = line[:i].split()
+        if all(len(f) == 1 and f.isalpha() for f in flags):
+            return any(f.upper() == "R" for f in flags)
+    return None
+
+
 class Doom3:
     """DOOM 3 1.3 (the official id patch - its DOOM3.exe has no SafeDisc), the
     industry-standard `timedemo demo1 usecache`: demo1 played once untimed to
@@ -1458,7 +1535,41 @@ class Doom3:
     at all without GL_ARB_multitexture, GL_ARB_texture_env_combine,
     GL_ARB_texture_cube_map and GL_ARB_texture_env_dot3 (#str_06780: "The
     current video card / driver combination does not support the necessary
-    features.")."""
+    features.").
+
+    The CD key, base\\doomkey, is guarded (2026-12-22, .124: five cells lost).
+    The engine rewrites that file together with DoomConfig.cfg whenever an
+    archived cvar changes - after the command line's +set start-up commands,
+    and again after "guid set to ..." at the end of the demo - and a run that
+    was force-killed 10 s after WM_CLOSE left it with an EMPTY key line.
+    Retail 1.3 with no key runs none of its start-up commands: it reaches
+    "--- Common Initialization Complete ---", prints no GL_VENDOR line (+gfxInfo
+    is the first command the launcher gives it) and sits at its menu, and
+    "making context current: succeeded" made that silent log look up, so the
+    runner waited out --max-run (30 minutes) each time. So, against the
+    library's copy (DOOM3_KEY_LIBRARY; by shape only, and said, when that
+    cannot be read), never by printing it:
+      * before every launch (prepare: a DOOM 3 still running is closed first,
+        so nothing rewrites the file between the check and the launch) - a key
+        that is missing, empty or another one is put back from the library with
+        the agent's FILECOPY, a read-only attribute kept, read back; if it
+        cannot be, the cell is refused as `cd-key-invalid` and never launched;
+      * after the close (after_close, on the row) and after EVERY cell
+        (put_back_configs through put_back_after_cell - also when the cell
+        raised, its launch failed or the game would not die);
+      * a run that reaches its menu without running its start-up commands is
+        ended once its log has been quiet for --stall-after, as
+        `doom3-startup-commands-not-run` (stuck_at_menu), never a 30-minute
+        wait. A healthy timedemo prints GL_VENDOR first and may then be silent
+        for minutes: it is still waited for.
+
+    DOOM 3 gets 60 s to exit after WM_CLOSE (close_allowance_s, used by every
+    close of it). Counted on .124 on 2026-12-22, over the rounds whose rows
+    record a forced close (run_one has said so since 2026-12-19): 44 DOOM 3
+    runs were still running 10 s after WM_CLOSE and were force-killed - the
+    close that emptied the key among them - while none of the cells given 60 s
+    (the RETROGL_PROF / FX_GLIDE_STATS ones: d3p_off, d3p_on, d3_stk,
+    d3_proof) had to be."""
 
     takes_cvars = True      # --cvar NAME=VAL -> +set (id Tech 4 applies them after the cfg)
     tid = "doom3"
@@ -1466,10 +1577,18 @@ class Doom3:
     engine = "DOOM3.exe (1.3)"
     proc = "DOOM3.exe"
     api = "opengl-icd"
+    # Seconds DOOM 3 gets to exit after WM_CLOSE before it is forced (close_wait_s): 10 s forced
+    # 44 measured runs, one of which emptied base\doomkey; 60 s forced none (see the docstring).
+    close_allowance_s = 60
+    # put_back_after_cell's line when the key could not be put back after a cell
+    put_back_hint = (r"base\doomkey stays as it is on the box: the next DOOM 3 cell checks it "
+                     r"before its launch, puts the library's copy back or refuses the cell")
     # "up" = the context is current and no ERROR line followed: id Tech 4 prints
     # nothing during a timedemo, while a refused start sits at its error console
     # with the same silent log - only the ERROR line tells them apart.
     up_re = r"(?s)\A(?!.*\nERROR:).*making context current: succeeded"
+    INIT_DONE = "--- Common Initialization Complete ---"
+    STUCK_STATUS = "doom3-startup-commands-not-run"
     SPEC_MARKER = ("// written by v56k_bench.py before every DOOM 3 run: its presence stops the\r\n"
                    "// engine's first-run machine-spec detection from setting r_mode 3 before R_Init\r\n")
 
@@ -1485,11 +1604,103 @@ class Doom3:
             self.proc = exe
         self.log = rf"{root}\base\qconsole.log"
         self.bat = rf"{root}\V56KBENCH.BAT"
+        self.key_path = rf"{root}\base\doomkey"
+        self.key_said = ""      # what the check before this cell's launch did, for its row
 
     def supports(self, w, h, depth):
         if depth != 32:
             return "DOOM 3 renders 32-bit colour with an 8-bit stencil only (its shadow volumes need it)"
         return None
+
+    # -- the CD key (see the docstring). Nothing here may put the key into a string. --------- #
+
+    async def _copy_key_from_library(self, box):
+        """FILECOPY the library's doomkey over base\\doomkey. CopyFile cannot replace a read-only
+        file and .124's key was made read-only as a stop-gap (2026-12-22), so a read-only
+        attribute is cleared for the copy and set again after it. Returns what went wrong
+        ("" = the copy and the attribute both took); the caller reads the file back."""
+        path, problems = self.key_path, []
+        readonly = attrib_readonly(await box.exec_(f'cmd /c attrib "{path}"'), path)
+        if readonly:
+            await box.exec_(f'cmd /c attrib -r "{path}"')
+        st, out = await box.cmd(f"FILECOPY {DOOM3_KEY_SHARE}|{path}", 60.0)
+        if not (st == 0 and '"status":"OK"' in (out or "").replace(" ", "")):
+            code = re.search(r'"error_code"\s*:\s*(\d+)', out or "")
+            problems.append(f"FILECOPY from {DOOM3_KEY_SHARE} failed"
+                            + (f" (error {code.group(1)})" if code else f" (status {st})"))
+        if readonly:
+            await box.exec_(f'cmd /c attrib +r "{path}"')
+            if not attrib_readonly(await box.exec_(f'cmd /c attrib "{path}"'), path):
+                problems.append("its read-only attribute could NOT be set again")
+        return "; ".join(problems)
+
+    async def ensure_key(self, box, when):
+        """Check base\\doomkey against the library's copy and put that copy back when the box's is
+        missing, empty or another key. Returns (state, said, by_shape): state "intact", "put-back"
+        or "failed"; `said` is what was found and done - sizes, key-line lengths, match / no match,
+        never the key; by_shape True when the library's copy could not be used and the key was
+        judged by its shape only. Logs loudly whenever the key was not intact, and whenever the
+        check could only go by the key's shape."""
+        path = self.key_path
+        lib, lib_why = await doom3_library_key_line()
+        if lib is None:
+            log(f"    !! DOOM 3 CD key {when}: checked BY SHAPE ONLY - {lib_why}")
+        ok, found = doom3_key_verdict(await box.download(path), lib, lib_why)
+        if ok:
+            return "intact", f"{path} {found}", lib is None
+        log(f"    !!! DOOM 3 CD KEY {when}: {path} {found} - putting the library's copy back")
+        trouble = await self._copy_key_from_library(box)
+        ok, now = doom3_key_verdict(await box.download(path), lib, lib_why)
+        if ok:
+            log(f"    !!! DOOM 3 CD KEY PUT BACK from the library: {path} now {now}"
+                + (f" - but {trouble}" if trouble else ""))
+            return "put-back", f"{path} {found}; put back from the library" + (
+                f" ({trouble})" if trouble else ""), lib is None
+        log(f"    !!! DOOM 3 CD KEY NOT PUT BACK: {path} still {now}"
+            + (f" - {trouble}" if trouble else ""))
+        return "failed", (f"{path} {found}; the library's copy could not be put back"
+                          + (f" ({trouble})" if trouble else "") + f", and it still {now}"), lib is None
+
+    async def after_close(self, box):
+        """run_one, right after the game was closed (forced or not): the key again, put back when
+        the close damaged it. Returns the row's note ("" when nothing happened) - the check before
+        the launch included. Never the key."""
+        notes = [self.key_said] if self.key_said else []
+        state, said, _ = await self.ensure_key(box, "AFTER THE CLOSE")
+        if state == "put-back":
+            notes.append(r"the close left base\doomkey without its CD key - put back from the library")
+        elif state == "failed":
+            notes.append(r"the close left base\doomkey without its CD key and the library's copy "
+                         rf"could NOT be put back ({said}) - the next DOOM 3 cell tries again "
+                         r"before its launch")
+        return "; ".join(notes)
+
+    async def put_back_configs(self, box):
+        """After EVERY cell (put_back_after_cell): the key as the library has it. This is the
+        check that still runs when the cell raised, its launch failed or the game would not die,
+        where run_one's after_close is never reached. (changed, what); raises - said by
+        put_back_after_cell, never fatal - when the key could not be put back."""
+        state, said, _ = await self.ensure_key(box, "AFTER THE CELL")
+        if state == "failed":
+            raise RuntimeError(said)
+        if state == "put-back":
+            return True, f"base\\doomkey: put back from the library after the cell - {said}"
+        return False, r"base\doomkey: CD key intact"
+
+    def stuck_at_menu(self, raw):
+        """(status, note) when the log shows DOOM 3 at its menu with its start-up commands never
+        run - "--- Common Initialization Complete ---" with no "GL_VENDOR:" line after it (+gfxInfo
+        is the first start-up command the launcher gives, and a healthy run prints GL_VENDOR right
+        after the warnings block) and no ERROR line (a refused start keeps its own status). None
+        otherwise. run_one asks only once the log has been quiet for --stall-after."""
+        raw = raw or ""
+        i = raw.rfind(self.INIT_DONE)
+        if i < 0 or "GL_VENDOR:" in raw[i:] or re.search(r"(?m)^ERROR:", raw):
+            return None
+        return self.STUCK_STATUS, (
+            rf"DOOM 3 reached its menu ('{self.INIT_DONE}') and ran none of its start-up commands "
+            rf"(no GL_VENDOR line from +gfxInfo) - what it does when {self.key_path} holds no CD "
+            r"key; checked again after the close")
 
     def setargs(self, w, h, depth):
         return (f"+set r_mode -1 +set r_customWidth {w} +set r_customHeight {h} +set r_fullscreen 1 "
@@ -1525,6 +1736,24 @@ class Doom3:
             raise RetroProtocolError(f"{dest}: the patched exe did not land intact")
 
     async def prepare(self, box, w, h, depth, env):
+        # The CD key first, so a refused cell costs nothing. A DOOM 3 still running (a cell that
+        # raised, a game that would not die) is closed before the check - with DOOM 3's own
+        # allowance - so nothing can rewrite base\doomkey between the check and the launch.
+        await graceful_kill(box, self.proc, wait_s=self.close_allowance_s)
+        self.key_said = ""
+        state, said, by_shape = await self.ensure_key(box, "BEFORE THE LAUNCH")
+        if state == "failed":
+            raise CellRefused("cd-key-invalid", (
+                f"{self.key_path} holds no valid CD key and the library's copy could not be put "
+                f"back - not launched (DOOM 3 would sit at its menu without running its start-up "
+                f"commands): {said}"))
+        if state == "put-back":
+            self.key_said = (r"base\doomkey had no valid CD key before the launch - put back "
+                             r"from the library")
+        if by_shape:      # said on the row too: a key of the right shape may still be another one
+            self.key_said = "; ".join(n for n in (
+                self.key_said, r"base\doomkey checked BY SHAPE ONLY before the launch - the "
+                               r"library's copy could not be read") if n)
         await self.stage_exe(box)
         await box.upload(rf"{self.root}\base\config.spec", self.SPEC_MARKER)
         await box.upload(self.bat, self.launch_bat(w, h, depth, env))
@@ -4472,7 +4701,15 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
             log(f"    -> skipped: {row['notes']}")
             return row
         title.engine_shot = True
-    await title.prepare(box, w, h, depth, env)
+    try:
+        await title.prepare(box, w, h, depth, env)
+    except CellRefused as e:
+        # a cell its title can say in advance will not run (DOOM 3 with no CD key it can put
+        # back): a status that names it, not a launch and a 30-minute wait
+        row["status"] = e.status
+        row["notes"] = e.note
+        log(f"    -> {e.status}: not launched - {e.note}")
+        return row
     # prepare() may have MEASURED the identity (Quake II probes 3dfxgl.dll);
     # the row was built before that, so refresh it - the class default
     # "opengl-minigl" reached a row that ran on the Mesa ICD this way.
@@ -4481,7 +4718,7 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
     tag = knob_tag(extra, ini, cvars, title)
     if tag:     # an A/B knob belongs to the row, not to the operator's memory
         row["engine"] += " " + tag
-    await graceful_kill(box, title.proc)
+    await graceful_kill(box, title.proc, wait_s=close_wait_s(None, title))
     await asyncio.sleep(2)
     gs_before = await gamesync_snapshot(box)
     t_cell0 = time.monotonic()
@@ -4515,6 +4752,7 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
     parsed, raw = None, ""
     last_size, last_growth = -1, time.time()
     wedged = False
+    menu_stuck = None       # (status, note) from the title's stuck_at_menu
     modal = None
     exited = None
     t_launch = time.time()
@@ -4545,6 +4783,14 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
                 # timedemo, so at 4x AA and 1600x1200 a perfectly healthy run
                 # is silent for minutes. Only a run that never got the
                 # renderer up is wedged; past that point wait out max_run.
+                # Except a game the title can tell is at its MENU with its
+                # start-up commands never run (DOOM 3 with no CD key, 2026-12-22:
+                # its context-current line read as up, and each such cell waited
+                # out a 30-minute max_run) - that run is over.
+                stuck = getattr(title, "stuck_at_menu", None)
+                menu_stuck = stuck(raw) if stuck is not None else None
+                if menu_stuck:
+                    break
                 if renderer_up(raw) or (getattr(title, "up_re", None)
                                         and re.search(title.up_re, raw)):
                     last_growth = time.time()   # healthy, just slow - keep waiting
@@ -4601,7 +4847,7 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
         except Exception as e:
             log(f"       (hang stack capture failed: {type(e).__name__}: {e})")
     unkillable = False
-    wait = close_wait_s(env)
+    wait = close_wait_s(env, title)
     closed = True
     try:
         closed = await graceful_kill(box, title.proc, wait_s=wait)
@@ -4616,6 +4862,17 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
         close_note = (f"{title.proc} was still running {wait} s after WM_CLOSE and was FORCE-killed"
                       + (f" - what it writes as it closes ({', '.join(lost)}) is missing" if lost else ""))
         log(f"    !! {close_note}")
+    # The title's own check after the close (DOOM 3: base\doomkey, which a close that cuts the
+    # engine's last config write short leaves without its CD key - put back, and said on the row
+    # through close_note, on the failed and the measured row alike). Never fatal.
+    after = getattr(title, "after_close", None)
+    if after is not None:
+        try:
+            said = await after(box)
+        except Exception as e:                      # noqa: BLE001 - said, never fatal
+            said = f"the check after the close FAILED: {type(e).__name__}: {str(e)[:120]}"
+            log(f"    !! {said}")
+        close_note = "; ".join(n for n in (close_note, said) if n)
     gs_note = gamesync_overlap(gs_before, await gamesync_snapshot(box), time.monotonic() - t_cell0)
     if gs_note:
         log(f"    !! {gs_note}")
@@ -4688,6 +4945,9 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
             tail = (raw or "").strip().splitlines()[-1:] or [""]
             row["status"] = "gl-init-hung"
             row["notes"] = f"log stopped growing at: {tail[0].strip()[:90]}"
+        elif menu_stuck:
+            row["status"] = menu_stuck[0]
+            row["notes"] = f"{menu_stuck[1]} (ended once its log had been quiet for {args.stall_after:g} s)"
         elif raw and re.search(r"could not set the given mode|failed hard", raw, re.I):
             row["status"] = "mode-rejected-by-card"
         log(f"    -> {row['status']}  {row.get('notes','')}")
@@ -5272,7 +5532,7 @@ async def amain(args):
             # of the round, which then measured beside it). Close it now -
             # WM_CLOSE first, as after every run - and say what happened.
             try:
-                gone = await graceful_kill(box, t.proc)
+                gone = await graceful_kill(box, t.proc, wait_s=close_wait_s(None, t))
                 row["notes"] += (f"; after the error {t.proc} was closed or not running" if gone
                                  else f"; after the error {t.proc} had to be FORCE-killed")
             except Exception as ke:
