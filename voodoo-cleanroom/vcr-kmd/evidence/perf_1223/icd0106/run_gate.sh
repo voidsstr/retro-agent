@@ -1,8 +1,11 @@
 #!/bin/bash
-# ICD candidate 0.1.106 on .124 (clean-room lane, 2026-12-23). NOT RUN by its author: the coordinator
-# reviews it, replaces scripts/benchmarks/v56k_bench.py with master's (3288fa10/73092078: DOOM 3 gets
-# 60 s to close), dry-runs it again and makes it READY. Queue line (relative to perf_1221):
+# ICD candidate 0.1.106 on .124 (clean-room lane, 2026-12-23). NOT RUN by its author, and NOT armed:
+# reviewed twice, the findings applied (README.md "After the review"), dry-run again; the coordinator
+# makes it READY. Queue line (relative to perf_1221):
 #     ../perf_1223/icd0106 ../perf_1223/icd0106/run_gate.sh
+# It needs master's scripts/benchmarks/v56k_bench.py (3288fa10/73092078: DOOM 3 gets 60 s to close and
+# its CD key is guarded); checks/benchfeat.py reads the bench's source before the box is read, and the
+# gate refuses a bench without both.
 # Candidate opengl32_retail_v0.1.106_8b5f1da7.dll = ICD 0.1.105 (fork voidsstr/retro3dfx-gl
 # retro3dfx-0105 b42ed8d) merged with 0.1.106-quality (retro3dfx-0106-quality 455aae9) in 61e0fb9,
 # plus 88d45a2: fxSetupLodBias returns at once for a TMU whose bias is the open value and that no
@@ -15,13 +18,15 @@
 #   cs_a1 A (makes the clean boot)  cs_b B  cs_a2 A                    Counter-Strike 1.6 1024x768x32
 #   main_a1 A  main_b B  main_a2 A       Quake II 1024x768x32, RtCW 1024x768x16, Quake III 32 and 16
 #   tse_a1 A  d3_a1 A  tse_b B  d3_b B  tse_a2 A  d3_a2 A   Serious Sam TSE 1024x768x32, DOOM 3 640x480x32
-# Counter-Strike runs first: a forced close slows it for the rest of the boot (FINDINGS 2026-12-22
-# 21:15), and DOOM 3 and TSE, the titles the bench may force-close, run last. Warm-ups: Counter-Strike
-# 4 in its first round and 3 in each later one, every other title 1 a round. Counted runs: 2 per A
-# round and 4 in B (DOOM 3 and TSE: 1 and 2). Each round runs as PIECES, one v56k_aa_round invocation
-# each (--only); a P piece (every Quake III 32-bit cell, every DOOM 3 cell) has XP's hard page-read
-# counter read right before and after it (pagereads.py: one `wmic ... PageReadsPersec` EXEC each;
-# REPORTED, never judged), and pagereads.py --calib measures what such a read costs, after the
+# Counter-Strike runs first, before anything the bench may force-close (the 0.1.105 gate read it 22-32 %
+# slower after forced kills, FINDINGS 2026-12-22 21:15), and DOOM 3 and TSE, the titles the bench may
+# force-close, run last. Warm-ups: Counter-Strike starts cold after the reboot and needs about eight runs
+# (perf_1222/icd0105_rtcs), so 9 in its first round and 4 after each system-ICD swap; every other title
+# 1 a round. Counted runs: 2 per A round and 4 in B (DOOM 3 and TSE: 1 and 2). Each round runs as
+# PIECES, one v56k_aa_round invocation each (--only); a P piece (every Quake III 32-bit cell, every
+# DOOM 3 cell) has XP's paging counters read right before and after it (pagereads.py: one `wmic ...
+# PageReadsPersec,PageWritesPersec,PagesInputPersec,PagesOutputPersec /value` EXEC each; REPORTED, never
+# judged), and pagereads.py --calib measures what such a read costs, after the
 # Counter-Strike rounds and after the last DOOM 3 round. Counter-Strike and TSE stage no ICD: before
 # each of their rounds games_gone.py and restore_icd.py install the round's arm as the system ICD (read
 # back). The Quake lanes stage the arm as each game's retrogl.dll, RtCW and DOOM 3 as the system ICD;
@@ -34,17 +39,22 @@
 # board stops the gate): Quake III 32 and 16 bpp and RtCW 16 bpp as A, B, A again, the control A
 # against A with FX_LOD_BIAS=1 (must differ) and the I4 pair A and B both with FX_LOD_BIAS=1 (reported).
 # g106sum.py decides (exit 1 on anything missing or wrong): every cell on its arm's ICD; per title B
-# not slower than A beyond A's own spread, and for Quake II not slower in every pair by -0.25 % or more
-# (the 0.1.106-quality gate's -0.45 % fails both); I7 lines per process, no "lodbias:" line from A;
-# B-specific pixels 0 in all three triples, the control differs; and it reports the page reads and,
-# from each piece's kernel ring, how long every DOOM 3 and TSE close took (master's bench records no
-# close duration).
+# not slower than A beyond A's own spread (DOOM 3 and TSE timed from frames and seconds, not the one-
+# decimal fps), for Quake II not slower in every pair by -0.25 % or more (the 0.1.106-quality gate's
+# -0.45 % fails both), and NO Counter-Strike verdict when a CS round's first timed run is more than 3 %
+# below that round's fastest run; I7 lines per process, no "lodbias:" line from A; B-specific pixels 0
+# in all three triples, and the control - A, A with FX_LOD_BIAS=1, A - a triple through the same
+# computation, B-specific > 0; and it reports the paging counters, from each piece's kernel ring the
+# times of every DOOM 3 and TSE close (a time on a row with a FORCE note is the kill, not a close), and
+# what the bench's CD-key guard said for each DOOM 3 cell.
 # THE BOX GOES BACK HOWEVER THE GATE ENDS (0106q's shape, perf_1222/icd0106q/run_gate.sh). Before
 # anything is written: md5 and build tag of every DLL, the plan files (mkcells.py --check), no evidence
 # of an earlier run here, the box in one of the two states it can be in (box_state.py: 0.1.100 +
 # 094g, or 0.1.104 + 094i), no glide3x.dll beside a game (local_glides.py), and an autodeploy hold
-# under this gate's own name (perf_1221/icd0105/gatebox.py hold --by; refreshed before every step,
-# released by that name only - deployhold.py's CLI release removes ANY hold). put_back: games_gone.py
+# under this gate's own name (perf_1221/icd0105/gatebox.py hold --by; refreshed before every step for
+# that step's worst case - a piece: its cells x the 40 min cell timeout + 30 min, at least 300, at most
+# deployhold's 720 - and released by that name only - deployhold.py's CLI release removes ANY hold;
+# v56k_aa_round's own per-cell hold, 55 min, leaves a live hold of another name alone). put_back: games_gone.py
 # waits for every game that loads the ICD to leave and asks one that stays to close with WM_CLOSE,
 # never forced; restore_icd.py --local puts the ICD found back as the system ICD and every game-local
 # copy (three tries); box_state.py and local_glides.py read the box. The end path runs it before it
@@ -60,15 +70,15 @@
 # trap at once, which stops the running step the same way, puts the box back and releases the hold;
 # then bash ends with that signal. Run it with stdout to a FILE (a closed `| tee` ends it through
 # SIGPIPE with the box not put back, as in 0106q).
-# About 2 h 20 min (76 timed cells, 11 shots; README.md). Exit 1 when a step did not finish, the box
-# was not put back as found, or g106sum.py found a result missing or wrong. DRY_RUN=1: no box contact
-# at all - every piece's plan through v56k_aa_round.py --dry-run and every step's ICD choice and
-# downgrade guard (checks/icdpick.py) under checks/guard.py (which stops any socket, child process or
-# exec), the selftests of games_gone.py and pagereads.py under the guard, g106sum.py on synthetic sets
-# built from earlier gates' real data (checks/mksyn.py: good, and ten planted faults = twelve problem
-# lines), and every box step printed instead of taken (DRY_STATE=0100|0104 picks the box state to plan
-# for, DRY_OUT the scratch folder). tests/python/test_icd0106_gate.py runs this file with python3
-# replaced by a recorder.
+# About 2 h 27 min (83 cells: 48 timed, 35 warm-ups; 11 shots; README.md). Exit 1 when a step did not
+# finish, the box was not put back as found, or g106sum.py found a result missing or wrong. DRY_RUN=1:
+# no box contact at all - every piece's plan through v56k_aa_round.py --dry-run and every step's ICD
+# choice and downgrade guard (checks/icdpick.py) under checks/guard.py (which stops any socket, child
+# process or exec), the selftests of games_gone.py and pagereads.py under the guard, g106sum.py on
+# synthetic sets built from earlier gates' real data (checks/mksyn.py: good, and eleven planted faults
+# = thirteen problem lines), and every box step printed instead of taken (DRY_STATE=0100|0104 picks the
+# box state to plan for, DRY_OUT the scratch folder). tests/python/test_icd0106_gate.py runs this file
+# with python3 replaced by a recorder.
 set -u
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" || exit 1
 exec 7>&1 8>&2   # the gate's own output: a trap writes here, whatever the interrupted step's redirection
@@ -88,6 +98,7 @@ GB=$EV/perf_1221/icd0105/gatebox.py
 LG=$EV/perf_1221/glide094i/local_glides.py
 GUARD=$E/checks/guard.py
 HOST=192.168.1.124
+CELL_MIN=40          # v56k_aa_round --cell-timeout, in minutes: a piece's hold covers every cell timing out
 HOLDBY="icd0106/run_gate.sh pid $$"
 HOLDWHY="ICD 0.1.106 gate (perf_1223/icd0106/run_gate.sh)"
 # the steps v56k_bench's downgrade guard would refuse (0.1.105 over a 0.1.106 the box holds); only
@@ -104,7 +115,7 @@ md5is "$D104" c8a1f86d
 grep -a -q -F "[voodoo-cleanroom 0.1.105]" "$DA" || { echo "!!! $DA does not name 0.1.105 - not run"; exit 1; }
 grep -a -q -F "[voodoo-cleanroom 0.1.106]" "$DB" || { echo "!!! $DB does not name 0.1.106 - not run"; exit 1; }
 for f in $TS $XSHOT $FC $UG/icdlog.py $TG/box_state.py $RESTORE $GB $LG $GUARD $E/g106sum.py $E/pagereads.py \
-         $E/games_gone.py $E/checks/icdpick.py $E/checks/mksyn.py $E/checks/mkcells.py \
+         $E/games_gone.py $E/checks/icdpick.py $E/checks/mksyn.py $E/checks/mkcells.py $E/checks/benchfeat.py \
          scripts/benchmarks/v56k_aa_round.py scripts/benchmarks/v56k_bench.py scripts/fleet/deployhold.py; do
   [ -f "$f" ] || { echo "!!! $f is missing - not run"; exit 1; }
 done
@@ -112,8 +123,13 @@ done
 # a non-interactive shell starts with SIGINT ignored, and Python then never installs its handler)
 command -v setsid > /dev/null && env --default-signal=INT true 2> /dev/null \
   || { echo "!!! setsid or env --default-signal is missing here - not run"; exit 1; }
-python3 $E/checks/mkcells.py --check $E > /dev/null \
-  || { python3 $E/checks/mkcells.py --check $E; echo "!!! the cells/pieces files are not the plan - not run"; exit 1; }
+G0=; [ "$DRY" = 1 ] && G0=$GUARD     # a dry run runs these two checks under checks/guard.py too
+python3 $G0 $E/checks/mkcells.py --check $E > /dev/null 2>&1 \
+  || { python3 $G0 $E/checks/mkcells.py --check $E; echo "!!! the cells/pieces files are not the plan - not run"; exit 1; }
+# the bench must give DOOM 3 its 60 s close and guard its CD key (master's 3288fa10/73092078): its source
+# is read, nothing of it runs
+python3 $G0 $E/checks/benchfeat.py \
+  || { echo "!!! scripts/benchmarks/v56k_bench.py is not master's: no 60 s DOOM 3 close or no CD-key guard - not run"; exit 1; }
 STOP_WAIT=${GATE_STOP_WAIT:-180}      # tests shorten both waits
 RETRY_WAIT=${GATE_RETRY_WAIT:-60}
 arm_dll() { case $1 in A) echo $DA;; B) echo $DB;; esac; }
@@ -252,7 +268,7 @@ on_exit() {
 }
 if [ "$DRY" = 1 ]; then
   echo "DRY (not run): python3 $GB hold --by \"icd0106/run_gate.sh pid <pid>\" 300 \"$HOLDWHY\"" \
-       "(refreshed before every step; exit 3 = another job's hold is live: not run) + traps: EXIT puts the box" \
+       "(refreshed before every step - before a piece for its cells x $CELL_MIN min + 30, 300..720; exit 3 = another job's hold is live: not run) + traps: EXIT puts the box" \
        "back unless the end path did (games_gone.py; restore_icd.py --icd $(basename $ICD) --want $ICDW --local;" \
        "box_state.py${BS:+ $BS}; local_glides.py) and releases the hold by name; INT/TERM/HUP/USR1/USR2/ALRM stop" \
        "the running step with SIGINT first (any other signal bash ends on: the EXIT trap does, then bash ends with it)"
@@ -269,11 +285,17 @@ fi
 
 ok=1 fail=0
 stop() { ok=0; fail=1; echo "!!! $1 - the rest of the gate is skipped"; }
-refresh() {   # refresh <before what>: the gate's hold, 300 min from now; false (and the gate stops) if not
+refresh() {   # refresh <before what> [minutes]: the gate's hold, 300 min (or more) from now; false (and the gate stops) if not
   [ "$DRY" = 1 ] && return 0
   local out
-  out=$(python3 $GB hold --by "$HOLDBY" 300 "$HOLDWHY" 2>&1) \
+  out=$(python3 $GB hold --by "$HOLDBY" ${2:-300} "$HOLDWHY" 2>&1) \
     || { echo "$out"; stop "the gate's autodeploy hold could not be refreshed before $1"; return 1; }
+}
+hold_min() {   # hold_min <cells>: a piece's worst case - every cell to its timeout - plus 30 min, in 300..720
+  local m=$(( $1 * CELL_MIN + 30 ))
+  [ $m -lt 300 ] && m=300
+  [ $m -gt 720 ] && m=720
+  echo $m
 }
 DRYBAD=0
 dry_check() {   # dry_check <what> <plan file> <rc> [<want bench runs>]
@@ -319,7 +341,7 @@ calib() {   # calib <label>: what one page-counter read costs (pagereads.py --ca
   rm -f $E/pagereads_now.txt
 }
 round() {   # round <name> <arm> [--no-reboot]: its pieces in order; returns the first failed piece's status
-  local name=$1 arm=$2 rc=0 nr=${3:-} line piece pr cells n
+  local name=$1 arm=$2 rc=0 nr=${3:-} line piece pr cells n hm
   local dll; dll=$(arm_dll $arm)
   local -a pieces
   mapfile -t pieces < $E/pieces_$name.txt
@@ -334,9 +356,10 @@ round() {   # round <name> <arm> [--no-reboot]: its pieces in order; returns the
   for line in "${pieces[@]}"; do
     read -r piece pr cells <<< "$line"
     n=$(awk -F, '{print NF}' <<< "$cells")
+    hm=$(hold_min $n)
     local allow=""; allowed "$name/$piece" && allow=V56K_ALLOW_ICD_DOWNGRADE=1
     [ "$DRY" = 1 ] && echo "$name/$piece" >> $DRYDIR/steps.txt
-    refresh "round_$name/$piece" || return 1
+    refresh "round_$name/$piece" $hm || return 1
     [ "$pr" = P ] && pagereads "$name/$piece" before
     if [ "$DRY" = 1 ]; then
       env $allow V56K_CLEANROOM_ICD=$dll python3 $GUARD $E/checks/icdpick.py $name/$piece $arm --state $STATE \
@@ -344,16 +367,16 @@ round() {   # round <name> <arm> [--no-reboot]: its pieces in order; returns the
       rc=$?
       dry_check "$name/$piece ICD choice and downgrade guard${allow:+ (with $allow)}" $DRYDIR/$name.$piece.pick $rc
       env $allow V56K_CLEANROOM_ICD=$dll python3 $GUARD scripts/benchmarks/v56k_aa_round.py --host $HOST --cfg 5 $nr \
-        --no-shots --cell-timeout 2400 --cells-file $E/cells_$name.json --only $cells \
+        --no-shots --cell-timeout $((CELL_MIN * 60)) --cells-file $E/cells_$name.json --only $cells \
         --outdir $DRYDIR/round_$name/$piece --dry-run > $DRYDIR/round_$name.$piece.plan 2>&1
       rc=$?
-      local what="round_$name/$piece plan"; [ "$pr" = P ] && what="$what, page reads around it"
+      local what="round_$name/$piece plan (gate hold $hm min)"; [ "$pr" = P ] && what="$what, page reads around it"
       dry_check "$what" $DRYDIR/round_$name.$piece.plan $rc $n
       rc=0
     else
-      echo "  piece $piece $(date +%H:%M:%S): $n cell(s)${allow:+, $allow}"
+      echo "  piece $piece $(date +%H:%M:%S): $n cell(s), gate hold $hm min${allow:+, $allow}"
       run_step $allow V56K_CLEANROOM_ICD=$dll python3 scripts/benchmarks/v56k_aa_round.py --host $HOST --cfg 5 $nr \
-        --no-shots --cell-timeout 2400 --cells-file $E/cells_$name.json --only $cells \
+        --no-shots --cell-timeout $((CELL_MIN * 60)) --cells-file $E/cells_$name.json --only $cells \
         --outdir $E/round_$name/$piece > $E/round_$name/$piece.log 2>&1 || { rc=$?; echo "!!! round $name piece $piece rc=$rc"; }
       grep -hE "\] +\[|STOP|REFUSED|Traceback|wrong-|FORCE|PREFLIGHT" $E/round_$name/$piece.log
     fi
@@ -511,21 +534,21 @@ if [ "$DRY" = 1 ]; then
   rc=$?
   grep -E "^SELFTEST" $DRYDIR/pagereads_selftest.txt | sed 's/^/  /'
   grep -q "^SELFTEST ok" $DRYDIR/pagereads_selftest.txt || rc=1
-  dry_check "pagereads.py --selftest (the parser, the rows, the calibration order)" $DRYDIR/pagereads_selftest.txt $rc
+  dry_check "pagereads.py --selftest (the parser, the rows, the calibration order, the fallback)" $DRYDIR/pagereads_selftest.txt $rc
   python3 $GUARD $E/checks/mksyn.py $DRYDIR/syn_good good > $DRYDIR/mksyn_good.txt 2>&1 \
     && python3 $GUARD $E/g106sum.py $DRYDIR/syn_good --glide d2c099dc > $DRYDIR/g106sum_good.txt 2>&1
   rc=$?
-  grep -E "^  (q2_32|Quake|RtCW|CONTROL|d3_a2/d3_warm)|^PROBLEMS" $DRYDIR/g106sum_good.txt | cut -c1-200
+  grep -E "^  (cs |d3 |tse |q2_32|Quake|RtCW|CONTROL|d3_a2/d3_warm)|^PROBLEMS" $DRYDIR/g106sum_good.txt | cut -c1-200
   dry_check "g106sum.py on a synthetic good set (exit 0 wanted)" $DRYDIR/g106sum_good.txt $rc
   python3 $GUARD $E/checks/mksyn.py $DRYDIR/syn_faults faults > $DRYDIR/mksyn_faults.txt 2>&1 \
     && python3 $GUARD $E/g106sum.py $DRYDIR/syn_faults --glide d2c099dc > $DRYDIR/g106sum_faults.txt 2>&1
   rc=$?
   grep "!!!" $DRYDIR/g106sum_faults.txt | cut -c1-200
   n=$(grep -c "!!!" $DRYDIR/g106sum_faults.txt)
-  if [ $rc = 1 ] && [ "$n" = 12 ] && grep -q "GUARD: nothing tried to leave the process (rc 1)" $DRYDIR/g106sum_faults.txt; then
-    echo "DRY: g106sum.py reports all ten planted faults (twelve problem lines) and exits 1"
+  if [ $rc = 1 ] && [ "$n" = 13 ] && grep -q "GUARD: nothing tried to leave the process (rc 1)" $DRYDIR/g106sum_faults.txt; then
+    echo "DRY: g106sum.py reports all eleven planted faults (thirteen problem lines) and exits 1"
   else
-    echo "!!! DRY: g106sum.py on the planted faults: rc $rc, $n problem line(s) of 12"; DRYBAD=1
+    echo "!!! DRY: g106sum.py on the planted faults: rc $rc, $n problem line(s) of 13"; DRYBAD=1
   fi
   python3 $GUARD $E/g106sum.py --ring $EV/perf_1222/icd0105_d3redo/round_doom3_105b/ring_cfg5.txt \
     > $DRYDIR/g106sum_ring.txt 2>&1

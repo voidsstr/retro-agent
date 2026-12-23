@@ -13,17 +13,24 @@ ROUNDS. Twelve rounds in ONE cfg 5 boot, A B A per title group, in this order:
     main_a1 (A)  main_b (B)  main_a2 (A)                             Quake II, RtCW, Quake III 32 and 16
     tse_a1 (A)  d3_a1 (A)  tse_b (B)  d3_b (B)  tse_a2 (A)  d3_a2 (A)   Serious Sam TSE and DOOM 3 LAST
 
-Why this order. A forced kill on .124 slows Counter-Strike by 22-32 % for the rest of the boot
-(retro-3dfx FINDINGS 2026-12-22 21:15), and in the 0.1.106-quality gate DOOM 3 was force-killed after
-all 7 of its runs and TSE after 4 of 7. So Counter-Strike runs before anything that may be
-force-killed, and the two titles that may be run last. Master's bench (3288fa10) gives DOOM 3 60 s
-to close, so its closes should now be clean; TSE still gets 10 s.
+Why this order. Counter-Strike runs first, before anything the bench may force-close: the 0.1.105
+gate read it 22-32 % slower after forced TSE kills in the same boot (retro-3dfx FINDINGS 2026-12-22
+21:15). perf_1222/icd0105_rtcs then found those slow runs inside the warm-up CS needs after any reboot,
+and neither showed nor ruled out a forced kill's part; running CS first costs nothing either way. In
+the 0.1.106-quality gate DOOM 3 was force-killed after all 7 of its runs and TSE after 4 of 7, so those
+two run last. Master's bench (3288fa10) gives DOOM 3 60 s to close; TSE still gets 10 s.
 
-Warm-ups as the earlier gates used them: Counter-Strike 4 in the boot's first round and 3 in each
-later one (its fps climbs 52 -> 110 -> 129 over the first launches: perf_1221/icd0105), every other
-title 1 per round. Counted runs: 2 per A round, 4 in B, so A runs a1 a2 (first A round) ... a3 a4
-(last), B b1 ... b4 (DOOM 3 and TSE: 1 per A round, 2 in B), and g106sum.py pairs a1-b1 ... - A's
-runs sit on both sides of B's.
+Warm-ups. Counter-Strike starts COLD after a reboot and takes about eight runs to reach full speed
+(icd0105_rtcs: 0.1.105, the A arm, after three safe-reboots with no forced kill before them ran
+43 57 60 61 70 80 87 | 47 60 63 61 77 85 104 127 | 43 60 60 62 67 87 112 130 fps, run by run). So the
+boot's first round, cs_a1, has CS_WARM_FIRST = 9 warm-ups: its timed runs are the boot's 10th and
+11th. After a swap of the system ICD in a warm boot it took 1-2 runs (rtcs sys_104: 108 128 ...,
+sys_105b: 117 130 ...), so cs_b and cs_a2 have CS_WARM_SWAP = 4 each. g106sum.py gives Counter-Strike
+NO speed verdict when a CS round's first timed run is more than 3 % below that round's fastest run,
+warm-ups included (the 0.1.105 gate's gatesum rule, over warm-ups too). Every other title: 1 warm-up
+per round. Counted runs: 2 per A round, 4 in B, so A runs a1 a2 (first A round) ... a3 a4 (last),
+B b1 ... b4 (DOOM 3 and TSE: 1 per A round, 2 in B), and g106sum.py pairs a1-b1 ... - A's runs sit on
+both sides of B's.
 
 A round runs as one or more PIECES, each one v56k_aa_round invocation (--only <its cells>, its own
 --outdir round_<round>/<piece>). A piece marked P has XP's hard page-read counter read right before
@@ -60,9 +67,11 @@ def _r(name, arm, rows, pieces):
     ROUNDS[name] = (arm, rows, pieces)
 
 
-_r("cs_a1", "A", [(CS, 4, ["a1", "a2"])], [("all", 0, ["cs"])])
-_r("cs_b", "B", [(CS, 3, ["b1", "b2", "b3", "b4"])], [("all", 0, ["cs"])])
-_r("cs_a2", "A", [(CS, 3, ["a3", "a4"])], [("all", 0, ["cs"])])
+CS_WARM_FIRST = 9      # the boot's first Counter-Strike round: about 9 runs after a reboot (above)
+CS_WARM_SWAP = 4       # each later one, after a system-ICD swap in a warm boot
+_r("cs_a1", "A", [(CS, CS_WARM_FIRST, ["a1", "a2"])], [("all", 0, ["cs"])])
+_r("cs_b", "B", [(CS, CS_WARM_SWAP, ["b1", "b2", "b3", "b4"])], [("all", 0, ["cs"])])
+_r("cs_a2", "A", [(CS, CS_WARM_SWAP, ["a3", "a4"])], [("all", 0, ["cs"])])
 for rnd, arm, runs in (("main_a1", "A", ["a1", "a2"]), ("main_b", "B", ["b1", "b2", "b3", "b4"]),
                        ("main_a2", "A", ["a3", "a4"])):
     _r(rnd, arm, [(row, 1, runs) for row in MAIN],

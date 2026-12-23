@@ -25,7 +25,7 @@ REPO = HERE.parents[5]
 TEST = REPO / "tests/python/test_icd0106_gate.py"
 # the cases that do not run run_gate.sh (or run only the real one): left out
 NOT_GATE = ("dll", "sse2", "merge", "conflicts", "md5sums", "dry_run", "speed_rule", "icdpick", "selftests",
-            "readme")
+            "readme", "g106sum", "benchfeat")
 
 # (name, what it breaks, old text, new text): old must occur exactly once
 MUTANTS = [
@@ -50,7 +50,9 @@ MUTANTS = [
     ("release-any", "the hold is released without its name",
      'run_step python3 $GB release --by "$HOLDBY"', "run_step python3 scripts/fleet/deployhold.py release $HOST"),
     ("no-refresh", "the hold is not refreshed before a piece",
-     '    refresh "round_$name/$piece" || return 1\n', ""),
+     '    refresh "round_$name/$piece" $hm || return 1\n', ""),
+    ("hold-300", "a piece's hold is 300 min whatever its cells (review 1, finding 6)",
+     '    refresh "round_$name/$piece" $hm || return 1\n', '    refresh "round_$name/$piece" || return 1\n'),
     ("allow-wide", "the downgrade permission is given to a B piece too",
      'ALLOW=" main_a2/q2rt', 'ALLOW=" main_b/q2rt main_a2/q2rt'),
     ("allow-narrow", "a shot that needs the downgrade permission does not get it",
@@ -67,7 +69,13 @@ MUTANTS = [
     ("no-evidence-check", "evidence of an earlier run is not refused",
      'if [ -n "$LEFT" ] && [ "$DRY" != 1 ]; then', 'if false; then'),
     ("no-mkcells-check", "the plan files are not checked",
-     "python3 $E/checks/mkcells.py --check $E > /dev/null \\\n  ||", "true \\\n  ||"),
+     "python3 $G0 $E/checks/mkcells.py --check $E > /dev/null 2>&1 \\\n  ||", "true \\\n  ||"),
+    ("no-bench-check", "a bench without master's DOOM 3 close and CD-key guard is not refused (review 1, finding 4)",
+     "python3 $G0 $E/checks/benchfeat.py \\\n  ||", "true \\\n  ||"),
+    ("no-md5-db", "the candidate DLL's md5 is not checked (review 2, finding 3)", 'md5is "$DB" 8b5f1da7\n', ""),
+    ("sysicd-ignores-restore", "a system ICD that did not install is ignored (review 2, finding 3)",
+     "  run_step python3 $RESTORE --icd $dll --want $(arm_md5 $1)\n}",
+     "  run_step python3 $RESTORE --icd $dll --want $(arm_md5 $1); return 0\n}"),
     ("arm-swap", "round main_b runs on A", "main_b:B", "main_b:A"),
 ]
 

@@ -1,0 +1,2 @@
+# the candidate DLL lives here on the dev host only; MD5SUMS records it
+*.dll

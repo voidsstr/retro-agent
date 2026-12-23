@@ -21,6 +21,10 @@ What this file checks:
     (lodBiasSet: fxDDTexEnv, which also drops the exit; lodBiasWritten: the rule; fsaa:
     fxMesaCreateContext; fxaalb_cur: fxDoom3ReadSwitches; sh_lbidle: the rule, fxSetupLodBiasChanged,
     and the reset's memset of the whole fxShadow).
+  * the forced bias is fixed per configuration: it may differ between contexts (fsaa), never within
+    one context's setups. fxDoom3ReadSwitches reads the switches once (its once-guard, fxem_mode's
+    three results) from its two callers; fsaa is set once, before the board opens; FX_LOD_BIAS is read
+    once into a static (review 2, finding 2).
   * the real setup paths: tests/native/harness/icd_lodbias_real.c (test_icd_lodbias_real.py) built
     from 88d45a2's verbatim fxsetup.c / fxddtex.c / fxapi.c. It passes all six scenarios on both boards
     with the same Glide call stream as 455aae9, call for call.
@@ -256,6 +260,68 @@ def test_each_input_of_the_exit_has_the_one_writer_the_native_test_assumes():
     parts = set(re.findall(r"memset\(&fxShadow\.(\w+),", setup))
     assert len(whole) == 1 and parts == {"sh_ccomb", "sh_acomb", "sh_tcomb"}, (whole, parts)
     assert not re.search(r"memcpy\(&fxShadow|\bfxShadow\s*=[^=]", setup)
+
+
+def _block(text, head):
+    """the `{...}` block that follows `head` in `text`, braces included"""
+    i = text.index(head)
+    j, depth = text.index("{", i) + 1, 1
+    while depth:
+        depth += {"{": 1, "}": -1}.get(text[j], 0)
+        j += 1
+    return text[i:j]
+
+
+def test_the_forced_bias_cannot_change_once_a_context_has_its_board():
+    """Review 2, finding 2. The native test drives the forced bias as a constant of each configuration.
+    It may differ between contexts (fsaa), but it never changes within one context's run of setups.
+    These are the fork facts that make that true, at 88d45a2:
+      (a) fxaalb_cur has one writer, fxDoom3ReadSwitches (test_each_input_of_the_exit_... above);
+      (b) fxDoom3ReadSwitches reads the switches once: it returns at once while fxem_mode_cur >= 0, and
+          fxem_mode() returns only FXEM_NONE, FXEM_DOOM3 or FXEM_ALL (0, 1, 2);
+      (c) it is called from the shadow reset's first-call block (if (fxst_on < 0)) and from
+          fxDDInitExtensions, nowhere else;
+      (d) a context's fsaa is set once, in fxMesaCreateContext, before its board opens and before its
+          first shadow reset;
+      (e) FX_LOD_BIAS is read once, into a function-static, and RETROGL_AA_LOD_BIAS once, by (b)."""
+    c = _clone()
+    W = lambda needle, pattern: _tree_writers(c, CAND, needle, pattern)  # noqa: E731
+    setup_raw = fss.show(c, CAND, SETUP)
+    # (b) the once-guard is the function's first statement; fxem_mode_cur's writers are its definition
+    # (-1) and this function
+    rs = fss.strip_comments(real._func(setup_raw, "fxDoom3ReadSwitches"))
+    first = rs[rs.index("{") + 1:].split(";")[0].split()
+    assert first == ["if", "(fxem_mode_cur", ">=", "0)", "return"], first
+    assert W("fxem_mode_cur", r"\bfxem_mode_cur\s*=[^=]") == {SETUP: {"<file scope>", "fxDoom3ReadSwitches"}}
+    assert re.search(r"(?m)^int fxem_mode_cur = -1,", fss.strip_comments(setup_raw))
+    d3h = fss.show(c, CAND, G + "fxdoom3.h")
+    for name, v in (("FXEM_NONE", 0), ("FXEM_DOOM3", 1), ("FXEM_ALL", 2)):
+        assert re.search(r"(?m)^#define %s\s+%d$" % (name, v), d3h), name
+    em = fss.strip_comments(real._func(d3h, "fxem_mode"))
+    assert set(re.findall(r"\bmode\s*=\s*(\w+)", em)) == {"FXEM_NONE", "FXEM_DOOM3", "FXEM_ALL"}, em
+    assert re.findall(r"\breturn\b[^;]*;", em) == ["return mode;"], em
+    # (c) the two callers, and in the reset only inside the first-call block
+    assert W("fxDoom3ReadSwitches", r"\bfxDoom3ReadSwitches\s*\(\s*\)\s*;") == {
+        SETUP: {"fxSetupShadowReset"}, DD: {"fxDDInitExtensions"}}
+    reset = fss.strip_comments(real._func(setup_raw, "fxSetupShadowReset"))
+    assert reset.count("fxDoom3ReadSwitches();") == 1
+    assert "fxDoom3ReadSwitches();" in _block(reset, "if (fxst_on < 0)")
+    # (d) one assignment of fsaa, in fxMesaCreateContext, before the board open and the first reset
+    api = fss.show(c, CAND, API)
+    cr = fss.strip_comments(real._func(api, "fxMesaCreateContext"))
+    assert len(re.findall(r"->fsaa\s*=[^=]", cr)) == 1
+    k = re.search(r"->fsaa\s*=[^=]", cr).start()
+    assert k < cr.index("grSstWinOpen(") and k < cr.index("grSstWinOpenExt(") and k < cr.index("fxSetupShadowReset();")
+    # (e) FX_LOD_BIAS: read inside the static's first-call test, the static written only there; read
+    # elsewhere only for fxMesaCreateContext's log line (which takes the decision from fxForcedLodBias)
+    f = fss.strip_comments(real._func(setup_raw, "fxForcedLodBias"))
+    assert "static float lodbias = 1e30f;" in f
+    once = _block(f, "if (lodbias > 1e29f)")
+    assert 'getenv("FX_LOD_BIAS")' in once and f.count('getenv("FX_LOD_BIAS")') == 1
+    assert len(re.findall(r"\blodbias\s*=[^=]", f)) == 2 and len(re.findall(r"\blodbias\s*=[^=]", once)) == 1
+    assert W("FX_LOD_BIAS", r'getenv\("FX_LOD_BIAS"\)') == {SETUP: {"fxForcedLodBias"}, API: {"fxMesaCreateContext"}}
+    assert "own_lb = fxForcedLodBias(NULL);" in cr
+    assert W("RETROGL_AA_LOD_BIAS", r'getenv\("RETROGL_AA_LOD_BIAS"\)') == {SETUP: {"fxDoom3ReadSwitches"}}
 
 
 def test_the_reset_drops_the_exit_and_the_texenv_block_drops_it_for_every_unit():

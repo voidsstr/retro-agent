@@ -1,23 +1,32 @@
 #!/usr/bin/env python3
-r"""pagereads.py - XP's cumulative hard page-read counter on .124, read around one gate cell
-(ICD 0.1.106 gate, clean-room lane, 2026-12-23). REPORTED ONLY: nothing here decides the gate.
+r"""pagereads.py - XP's cumulative paging counters on .124, read around one gate cell (ICD 0.1.106
+gate, clean-room lane, 2026-12-23). REPORTED ONLY: nothing here decides the gate.
 
 Why. .124 has 255 MB of RAM and DOOM 3 asks for 384 MB. retro-3dfx FINDINGS 2026-12-22 23:40
 suspects that DOOM 3's heap lives largely in the page file and that its ~10 s exit is that heap
-being freed. The test it names is this counter, read before and after a DOOM 3 cell, against a
-Quake III cell. Win32_PerfRawData_PerfOS_Memory.PageReadsPersec is the RAW counter: the number of
-hard page-read operations since boot, not a rate.
+being freed. The test it names is a page counter read before and after a DOOM 3 cell, against a
+Quake III cell. Win32_PerfRawData_PerfOS_Memory holds the RAW counters - totals since boot, not
+rates:
+  PageReadsPersec    hard-fault READ operations: the page file, but also the file cache, mapped files
+                     and images (an exe, its DLLs, a game's data files) and WMI's own start. So a
+                     game that loads its data reads pages with no memory pressure at all.
+  PagesInputPersec   the pages those reads brought in.
+  PageWritesPersec   WRITE operations of changed pages to disk to free memory: to the page file, or
+                     to a mapped file that was changed.
+  PagesOutputPersec  the pages those writes took out.
+The writes and pages out are the pressure signal: near zero while there is memory to spare.
 
     pagereads.py --out <csv> --step <round>/<piece> --when before|after [--host 192.168.1.124]
     pagereads.py --out <csv> --calib <label> [--host ...]
     pagereads.py --selftest          (no network: the parser and the row writer)
 
 One read = ONE short EXEC of exactly
-    wmic path Win32_PerfRawData_PerfOS_Memory get PageReadsPersec
-through v56k_bench.Box (one connection per command, closed gracefully). The value goes to <csv>
-(utc, step, when, value, note); a read that fails writes its row with no value and a note. The
-exit is 0 either way (a failed read must never stop the gate); 1 only for a usage error or a
-selftest failure.
+    wmic path Win32_PerfRawData_PerfOS_Memory get PageReadsPersec,PageWritesPersec,PagesInputPersec,PagesOutputPersec /value
+through v56k_bench.Box (one connection per command, closed gracefully). If its answer holds no
+PageReadsPersec, the single-counter read (`... get PageReadsPersec`) is tried once, and the row says
+so. The values go to <csv> (utc, step, when, value = page reads, writes, pages_in, pages_out, note); a
+read that fails writes its row with no value and a note. The exit is 0 either way (a failed read must
+never stop the gate); 1 only for a usage error or a selftest failure.
 
 Two things to keep in mind when reading the numbers:
   * The bench's quiesce kills wmiprvse.exe (`taskkill /f /im "wmiprvse.exe"`) before every cell.
@@ -37,30 +46,43 @@ import time
 from pathlib import Path
 
 HOST = "192.168.1.124"
-READ = "wmic path Win32_PerfRawData_PerfOS_Memory get PageReadsPersec"
+COUNTERS = (("value", "PageReadsPersec"), ("writes", "PageWritesPersec"), ("pages_in", "PagesInputPersec"),
+            ("pages_out", "PagesOutputPersec"))
+READ = ("wmic path Win32_PerfRawData_PerfOS_Memory get "
+        + ",".join(name for _, name in COUNTERS) + " /value")
+READ_ONE = "wmic path Win32_PerfRawData_PerfOS_Memory get PageReadsPersec"     # the fallback
 KILL_WMI = 'cmd /c taskkill /f /im "wmiprvse.exe"'      # v56k_bench.quiesce, word for word
-FIELDS = ("utc", "step", "when", "value", "note")
+FIELDS = ("utc", "step", "when") + tuple(k for k, _ in COUNTERS) + ("note",)
 
 
 def parse(out):
-    """The counter from wmic's answer: the first whole number after the PageReadsPersec header,
-    alone on its line. None when there is none (an error, an empty answer)."""
+    """The counters from wmic's /value answer ("Name=123" lines) or from the single-counter table
+    answer (the PageReadsPersec header, then the number alone on its line): {field: int or None}, or
+    None when there is no page-read count (an error, an empty answer)."""
     if not out:
         return None
     text = out.replace("\x00", "")
-    m = re.search(r"PageReadsPersec\s*[\r\n]+\s*(\d+)\s*(?:[\r\n]|$)", text)
-    return int(m.group(1)) if m else None
+    vals = {}
+    for k, name in COUNTERS:
+        m = re.search(rf"(?m)^\s*{name}=(\d+)\s*$", text)
+        vals[k] = int(m.group(1)) if m else None
+    if vals["value"] is None:
+        m = re.search(r"PageReadsPersec\s*[\r\n]+\s*(\d+)\s*(?:[\r\n]|$)", text)
+        vals["value"] = int(m.group(1)) if m else None
+    return vals if vals["value"] is not None else None
 
 
-def write_row(path, step, when, value, note=""):
+def write_row(path, step, when, vals, note=""):
     path = Path(path)
     new = not path.exists() or path.stat().st_size == 0
     with path.open("a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
         if new:
             w.writeheader()
-        w.writerow({"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "step": step,
-                    "when": when, "value": "" if value is None else value, "note": note[:160]})
+        row = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "step": step, "when": when,
+               "note": note[:160]}
+        row.update({k: "" if (vals or {}).get(k) is None else vals[k] for k, _ in COUNTERS})
+        w.writerow(row)
 
 
 class AgentBox:
@@ -76,15 +98,21 @@ class AgentBox:
 
 
 async def read_one(box, out, step, when):
+    note = ""
     try:
         ans = await box.exec_(READ)
+        v = parse(ans)
+        if v is None:                                   # the four-counter read gave no page reads
+            note = "fallback (the four-counter read gave: " + " ".join((ans or "").split())[:60] + "); "
+            ans = await box.exec_(READ_ONE)
+            v = parse(ans)
     except Exception as e:                              # noqa: BLE001 - reported, never fatal
-        write_row(out, step, when, None, f"no answer: {type(e).__name__}: {str(e)[:100]}")
+        write_row(out, step, when, None, f"{note}no answer: {type(e).__name__}: {str(e)[:100]}")
         print(f"pagereads {step} {when}: NO ANSWER ({type(e).__name__})")
         return None
-    v = parse(ans)
-    write_row(out, step, when, v, "" if v is not None else "no number in: " + " ".join((ans or "").split())[:120])
-    print(f"pagereads {step} {when}: {v if v is not None else 'NO NUMBER'}")
+    write_row(out, step, when, v, note + ("" if v is not None else "no number in: " + " ".join((ans or "").split())[:120]))
+    print(f"pagereads {step} {when}: " + (", ".join(f"{k} {v[k]}" for k, _ in COUNTERS) if v else "NO NUMBER")
+          + (" (fallback)" if note else ""))
     return v
 
 
@@ -101,11 +129,19 @@ async def calib(box, out, label):
 def selftest():
     import tempfile
     bad = []
-    cases = [("PageReadsPersec  \r\r\n123456           \r\r\n\r\r\n", 123456),
-             ("PageReadsPersec\n42\n", 42),
-             ("P\x00a\x00g\x00e\x00R\x00e\x00a\x00d\x00s\x00P\x00e\x00r\x00s\x00e\x00c\x00\r\x00\n\x007\x00\r\x00\n\x00", 7),
-             ("ERROR:\r\nDescription = Invalid class\r\n", None), ("", None), (None, None),
+    four = "\r\r\n\r\r\nPageReadsPersec=123456\r\r\nPagesInputPersec=200000\r\r\nPagesOutputPersec=900\r\r\n" \
+           "PageWritesPersec=31\r\r\n\r\r\n\r\r\n"
+    cases = [(four, {"value": 123456, "writes": 31, "pages_in": 200000, "pages_out": 900}),
+             ("\x00".join("PageReadsPersec=7\r\nPageWritesPersec=0\r\n") + "\x00",
+              {"value": 7, "writes": 0, "pages_in": None, "pages_out": None}),
+             ("PageReadsPersec  \r\r\n123456           \r\r\n\r\r\n",
+              {"value": 123456, "writes": None, "pages_in": None, "pages_out": None}),
+             ("PageReadsPersec\n42\n", {"value": 42, "writes": None, "pages_in": None, "pages_out": None}),
+             ("P\x00a\x00g\x00e\x00R\x00e\x00a\x00d\x00s\x00P\x00e\x00r\x00s\x00e\x00c\x00\r\x00\n\x007\x00\r\x00\n\x00",
+              {"value": 7, "writes": None, "pages_in": None, "pages_out": None}),
+             ("ERROR:\r\nDescription = Invalid query\r\n", None), ("", None), (None, None),
              ("PageReadsPersec\r\n\r\n", None), ("PageReadsPersec\r\n12ab\r\n", None),
+             ("PageReadsPersec=\r\nPageWritesPersec=5\r\n", None), ("PageReadsPersec=12ab\r\n", None),
              ("Node - X\r\nERROR: Code = 0x80041010\r\n", None)]
     for text, want in cases:
         got = parse(text)
@@ -125,28 +161,39 @@ def selftest():
 
     with tempfile.TemporaryDirectory() as d:
         out = Path(d) / "pr.csv"
-        fb = FakeBox(["PageReadsPersec\r\n100\r\n", TimeoutError("late"), "PageReadsPersec\r\n130\r\n",
-                      "PageReadsPersec\r\n131\r\n", "PageReadsPersec\r\n140\r\n", "junk"])
+        v4 = lambda r, w, i, o: f"PageReadsPersec={r}\r\r\nPagesInputPersec={i}\r\r\nPagesOutputPersec={o}\r\r\nPageWritesPersec={w}\r\r\n"
+        fb = FakeBox([v4(100, 5, 400, 10), TimeoutError("late"), v4(130, 5, 470, 10), v4(131, 5, 471, 10),
+                      v4(140, 6, 500, 12),
+                      "ERROR:\r\nDescription = Invalid query\r\n", "PageReadsPersec\r\n150\r\n",   # the fallback
+                      "junk", "junk"])
         asyncio.run(calib(fb, out, "t"))
         asyncio.run(read_one(fb, out, "d3_b/d3_b1", "before"))
         asyncio.run(read_one(fb, out, "d3_b/d3_b1", "after"))
+        asyncio.run(read_one(fb, out, "d3_b/d3_b2", "before"))
         rows = list(csv.DictReader(out.open()))
-        got = [(r["step"], r["when"], r["value"]) for r in rows]
-        want = [("calib/t", "calib_1", "100"), ("calib/t", "calib_2", "130"), ("calib/t", "calib_3", "131"),
-                ("d3_b/d3_b1", "before", "140"), ("d3_b/d3_b1", "after", "")]
+        if list(rows[0].keys()) != list(FIELDS):
+            bad.append(f"columns {list(rows[0].keys())}")
+        got = [(r["step"], r["when"], r["value"], r["writes"], r["pages_in"], r["pages_out"]) for r in rows]
+        want = [("calib/t", "calib_1", "100", "5", "400", "10"), ("calib/t", "calib_2", "130", "5", "470", "10"),
+                ("calib/t", "calib_3", "131", "5", "471", "10"), ("d3_b/d3_b1", "before", "140", "6", "500", "12"),
+                ("d3_b/d3_b1", "after", "150", "", "", ""), ("d3_b/d3_b2", "before", "", "", "", "")]
         if got != want:
             bad.append(f"rows {got}, want {want}")
-        if fb.sent != [READ, KILL_WMI, READ, READ, READ, READ]:
+        if fb.sent != [READ, KILL_WMI, READ, READ, READ, READ, READ_ONE, READ, READ_ONE]:
             bad.append(f"commands {fb.sent}")
-        if not rows[-1]["note"].startswith("no number in: junk"):
+        if not rows[4]["note"].startswith("fallback (the four-counter read gave: ERROR:"):
+            bad.append(f"a fallback read's note: {rows[4]['note']!r}")
+        if "no number in: junk" not in rows[-1]["note"] or not rows[-1]["note"].startswith("fallback"):
             bad.append(f"a failed read's note: {rows[-1]['note']!r}")
         if rows[1]["note"]:
             bad.append("a timed-out kill must not write a row of its own")
-    if READ != "wmic path Win32_PerfRawData_PerfOS_Memory get PageReadsPersec" or "/f" not in KILL_WMI:
+    if (READ != "wmic path Win32_PerfRawData_PerfOS_Memory get PageReadsPersec,PageWritesPersec,"
+                "PagesInputPersec,PagesOutputPersec /value"
+            or READ_ONE != "wmic path Win32_PerfRawData_PerfOS_Memory get PageReadsPersec" or "/f" not in KILL_WMI):
         bad.append("the read or the kill is not the one the README names")
     for b in bad:
         print(f"SELFTEST FAIL: {b}")
-    print("SELFTEST ok: the parser, the rows, the calibration order" if not bad else "SELFTEST FAILED")
+    print("SELFTEST ok: the parser, the rows, the calibration order, the fallback" if not bad else "SELFTEST FAILED")
     return 1 if bad else 0
 
 

@@ -13,12 +13,17 @@ What this file checks, none of it over a network:
   commit, the conflict resolutions;
 * the gate, run for real in a scratch repo with python3 replaced by a recorder (0106q's harness):
   the put-back on every way out (end path, failed piece, refused or lost hold, a wedged board, a game
-  that stays, signals INT/TERM/HUP/USR1/ALRM to the group or the gate alone, signals bash does not
-  trap, signals during the put-back), every box step in its own session, which ICD and which
-  downgrade permission every piece and shot runs with, the system ICD before every Counter-Strike and
-  TSE round, the page reads around every P piece;
+  that stays, a system ICD that does not install, signals INT/TERM/HUP/USR1/ALRM to the group or the
+  gate alone, signals bash does not trap, signals during the put-back), the refusals before the box is
+  read (a candidate DLL that is not 8b5f1da7, a bench without master's DOOM 3 close and CD-key guard),
+  every box step in its own session, which ICD and which downgrade permission every piece and shot
+  runs with, each piece's hold, the system ICD before every Counter-Strike and TSE round, the page
+  reads around every P piece;
 * the dry run (no network, every Python step under checks/guard.py), g106sum.py on synthetic sets
-  and on 0.1.106-quality's real Quake II rows (its -0.45 % must fail), the helpers' selftests.
+  (each of the eleven planted faults found by name) and on 0.1.106-quality's real Quake II rows (its
+  -0.45 % must fail), the Counter-Strike warm rule on real cold and slowed rounds, DOOM 3 and TSE
+  timed from frames and seconds, forced closes marked as kills, checks/benchfeat.py on master's bench
+  and on benches without the allowance or the key guard, the helpers' selftests.
 
 ICD0106_GATE_UNDER_TEST=<file> runs the harness cases on that file instead of run_gate.sh (the
 gate's mutation run, README.md).
@@ -243,7 +248,7 @@ STANDINS = (
     "voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105/gatebox.py",
     "voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/local_glides.py",
     GREL + "/checks/guard.py", GREL + "/g106sum.py", GREL + "/pagereads.py", GREL + "/games_gone.py",
-    GREL + "/checks/icdpick.py", GREL + "/checks/mksyn.py", GREL + "/checks/mkcells.py",
+    GREL + "/checks/icdpick.py", GREL + "/checks/mksyn.py", GREL + "/checks/mkcells.py", GREL + "/checks/benchfeat.py",
     "scripts/benchmarks/v56k_aa_round.py", "scripts/benchmarks/v56k_bench.py", "scripts/fleet/deployhold.py",
 )
 # copied for real: the gate reads the pieces files itself (mapfile)
@@ -301,6 +306,7 @@ case "$*" in
   *pagereads.py*) echo "pagereads (shim)"; rc_of pagereads; exit $?;;
   *g106sum.py*) echo "PROBLEMS: none (shim)"; rc_of g106sum; exit $?;;
   *mkcells.py*) rc_of mkcells; exit $?;;
+  *benchfeat.py*) echo "benchfeat (shim)"; rc_of benchfeat; exit $?;;
 esac
 exit 0
 '''
@@ -531,6 +537,25 @@ def test_plan_files_that_are_not_the_plan_are_refused(tmp_path):
     assert _idx(calls, r"box_state|gatebox|v56k_aa_round") == -1, calls
 
 
+def test_a_bench_without_masters_doom3_close_or_key_guard_is_refused_before_the_box_is_read(tmp_path):
+    rc, out, calls, _, left = _run_gate(tmp_path, rc_benchfeat="1")
+    assert rc == 1 and "is not master's: no 60 s DOOM 3 close or no CD-key guard - not run" in out, out
+    assert _count(calls, r"checks/benchfeat\.py$") == 1
+    assert _idx(calls, r"box_state|gatebox|games_gone|restore_icd|v56k_aa_round") == -1, calls
+
+
+def test_a_candidate_that_is_not_8b5f1da7_is_refused_before_anything_runs(tmp_path):
+    def flip(g):                     # the candidate, one byte changed (its last: not the build tag)
+        db = g / DLL.name
+        data = bytearray(db.read_bytes())
+        data[-1] ^= 0xFF
+        db.unlink()
+        db.write_bytes(bytes(data))
+    rc, out, calls, _, left = _run_gate(tmp_path, pre=flip)
+    assert rc == 1 and f"{DLL.name} is not 8b5f1da7 - not run" in out, out
+    assert calls == [], calls
+
+
 def test_a_refused_hold_touches_nothing(tmp_path):
     rc, out, calls, _, left = _run_gate(tmp_path, rc_hold="3")
     assert rc == 1, out
@@ -589,6 +614,18 @@ def test_a_failed_restore_is_tried_again_after_the_games_are_checked_again(tmp_p
     first = _idx(calls, RESTORE_LOCAL)
     assert _idx(calls, GONE_CALL, first) > first and _count(calls, RESTORE_LOCAL) == 2
     assert "restore_icd.py rc=1 (try 1 of 3)" in out
+
+
+def test_a_system_icd_that_does_not_install_stops_the_gate_before_its_round_and_puts_the_box_back(tmp_path):
+    rc, out, calls, _, left = _run_gate(tmp_path, rc_restore_sys="0 1")       # cs_a1's installs, cs_b's not
+    assert rc == 1, out
+    assert "the B ICD could not be installed as the system ICD for round cs_b" in out, out
+    k = _idx(calls, r"restore_icd\.py --icd \S+8b5f1da7\.dll --want 8b5f1da7$")
+    assert k > _idx(calls, r"round_cs_a1/all$") > 0
+    assert _idx(calls, r"/round_cs_b/|/round_cs_a2/|/round_main|xshot\.py") == -1, calls
+    g, r, b, lg = _put_back_after(calls, k)
+    assert k < g < r < b < lg, calls
+    _released_last(calls)
 
 
 def test_a_box_not_as_found_fails_the_gate(tmp_path):
@@ -696,6 +733,32 @@ def test_the_hold_is_refreshed_before_every_step(tmp_path):
             assert any("gatebox.py hold" in x for x in calls[last:i]), f"no hold refresh before {c}"
             last, n = i, n + 1
     assert n == 30 + 11 + 2 + 6
+
+
+def test_each_pieces_hold_outlasts_every_cell_timing_out(tmp_path):
+    """review 1, finding 6: a piece's hold covers its cells x the 40 min cell timeout + 30 min (300 at
+    least, deployhold's 720 at most); every other refresh is 300"""
+    rc, out, calls, _, left = _run_gate(tmp_path)
+    assert rc == 0, out
+    seen = {}
+    for i, c in enumerate(calls):
+        m = re.search(r"v56k_aa_round\.py .*--cell-timeout (\d+) .*--only (\S+) .*/round_(\w+?)/(\w+)$", c)
+        if not m:
+            continue
+        hold = [x for x in calls[:i] if "gatebox.py hold" in x][-1]
+        minutes = int(re.search(r"--by icd0106/run_gate\.sh pid \d+ (\d+) ", hold).group(1))
+        n = len(m.group(2).split(","))
+        assert m.group(1) == "2400"
+        assert minutes == min(720, max(300, n * 40 + 30)), (m.group(3), m.group(4), n, minutes)
+        seen[f"{m.group(3)}/{m.group(4)}"] = minutes
+    assert len(seen) == 30 and seen["cs_a1/all"] == 11 * 40 + 30 == max(seen.values()), seen
+    assert seen["cs_b/all"] == 8 * 40 + 30 and seen["d3_a1/d3_warm"] == 300, seen
+    assert sorted(seen.values())[-3:] == [350, 430, 470] and sorted(seen.values())[-4] == 300   # cs_b, main_b/q2rt
+    holds = [int(re.search(r"pid \d+ (\d+) ", c).group(1)) for c in calls if "gatebox.py hold" in c]
+    # every other refresh is 300; the put-back takes its own short hold (60) once
+    assert sorted(set(holds)) == [60, 300, 350, 430, 470] and holds.count(60) == 1, holds
+    assert sum(h > 300 for h in holds) == 3, holds
+    assert "gate hold 470 min" in out
 
 
 # ----------------------------------------------------------------- signals
@@ -852,7 +915,8 @@ def test_the_dry_run_plans_every_step_and_talks_to_nothing(tmp_path, state):
     assert f"box state {state}:" in r.stdout
     assert r.stdout.count("ICD choice and downgrade guard") == 41
     assert "DRY: the gate's 41 steps are icdpick.py's plan in its order" in r.stdout
-    assert "DRY: g106sum.py reports all ten planted faults (twelve problem lines) and exits 1" in r.stdout
+    assert "DRY: g106sum.py reports all eleven planted faults (thirteen problem lines) and exits 1" in r.stdout
+    assert "benchfeat: ok" in r.stdout and "gate hold 470 min" in r.stdout
     assert "GUARD BLOCKED" not in r.stdout + r.stderr
 
 
@@ -894,6 +958,190 @@ def test_the_speed_rule_passes_b_inside_as_spread_and_needs_a_on_both_sides():
     assert any("no verdict" in p for p in s.speed_verdict(a[:1], b, "rt16")[1])
 
 
+def _guarded(*args, timeout=300):
+    r = subprocess.run([sys.executable, str(G / "checks/guard.py"), *map(str, args)], capture_output=True,
+                       text=True, timeout=timeout, cwd=str(REPO), env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+    return r.returncode, r.stdout, r.stderr
+
+
+# the eleven planted faults and the one problem line each names (two: the TSE row and Quake II)
+FAULT_LINES = (
+    "round_cs_b/all/cs_b3: icd md5 a73eb2b5 (want B 8b5f1da7)",                          # 1
+    "round_tse_a2/all/tse_a2: no results.csv row", "speed tse: A 1 run(s), B 2",       # 2
+    "I7: tse_a1 process #1 (SeriousSam.exe) wrote 193 lines, one of them x150",       # 3
+    "main_a1: a 'lodbias:' line in an A (0.1.105) process",                            # 4
+    "Quake III 1024x768x16: B differs from both A shots in 3 px",                     # 5
+    "shot q3a32: its game log names build 0.1.106 (want 0.1.105)",                      # 6
+    "control: FX_LOD_BIAS=1 made no B-specific pixel",                                 # 7
+    "speed q2_32: B's mean 172.800", "Quake II: B slower than A in every pair",        # 8
+    "speed d3: B's mean 11.802 is 0.118 fps below A's 11.920",                         # 9
+    "RtCW 1024x768x16: B differs from both A shots in 1 px",                           # 10
+    "speed cs: a round was still warming up (or slowed) when it was timed - cs_a1 (first timed 76.6", # 11
+)
+
+
+def test_g106sum_finds_each_planted_fault_by_name_and_passes_the_good_set(tmp_path):
+    for kind in ("good", "faults"):
+        rc, out, err = _guarded(G / "checks/mksyn.py", tmp_path / kind, kind)
+        assert rc == 0, out + err
+    rc, out, err = _guarded(G / "g106sum.py", tmp_path / "good", "--glide", "d2c099dc")
+    assert rc == 0 and "\nPROBLEMS: none" in out, out[-3000:] + err
+    # the good set's Counter-Strike rounds are real warm sequences, and every title gets a verdict
+    assert "cs cs_a1: 43.5 60.3 60.3 62.1 67.4 87.1 111.7 130.2 130.2 131.8 131.7  -> " in out
+    for key in ("cs", "d3", "q2_32", "q3_16", "q3_32", "rt16", "tse"):
+        assert re.search(rf"(?m)^  {key} +A mean .*-> within A's spread", out), key
+    assert "CONTROL (FX_LOD_BIAS=1 as B): q3a32/q3a32L/q3a32r" in out and "B-specific 7 px" in out
+    rc, out, err = _guarded(G / "g106sum.py", tmp_path / "faults", "--glide", "d2c099dc")
+    probs = [ln[6:] for ln in out.splitlines() if ln.startswith("  !!! ")]
+    assert rc == 1 and len(probs) == 13, probs
+    for want in FAULT_LINES:
+        assert sum(p.startswith(want) for p in probs) == 1, (want, probs)
+    assert "cs_a2 (first timed 108.8" in probs[[p.startswith("speed cs:") for p in probs].index(True)]
+    assert "cs     NO VERDICT" in out
+    assert "GUARD: nothing tried to leave the process (rc 1)" in err
+
+
+def test_g106sum_counter_strike_rule_refuses_rounds_timed_cold_or_slowed():
+    """review 1, finding 1: real 0.1.105 rounds from perf_1222/icd0105_rtcs (fps as the rows print them)"""
+    s = _load("g106sum_t3", G / "g106sum.py")
+    from datetime import datetime, timedelta, timezone
+
+    def rnd(fps, timed_from):
+        t0 = datetime(2026, 12, 23, tzinfo=timezone.utc)
+        return [(f"cs_warm{i}" if i < timed_from else f"cs_a{i}", f, t0 + timedelta(minutes=i)) for i, f in enumerate(fps)]
+    boot2 = [43.478, 60.286, 60.263, 62.064, 67.387, 87.127, 111.733, 130.238, 130.206, 131.769, 131.678]
+    # the first plan: 4 warm-ups after the reboot, then the two timed runs (rtcs boot 1's runs 5 and 6)
+    lines, probs = s.warm_verdict({"cs_a1": rnd([46.699, 59.933, 62.661, 60.965, 76.645, 84.889], 4)})
+    assert probs and "cs_a1 (first timed 76.6" in probs[0] and "no verdict" in probs[0], lines
+    # this plan: 9 warm-ups, then timed (rtcs boot 2) - warm
+    lines, probs = s.warm_verdict({"cs_a1": rnd(boot2, 9)})
+    assert probs == [] and lines[0].endswith("(cs_a9): warm"), lines
+    # a warm round that slowed after it warmed (rtcs sys_105b): the first timed run is 17 % below
+    lines, probs = s.warm_verdict({"cs_a2": rnd([117.388, 130.075, 131.479, 106.329, 112.199, 108.784, 110.523], 5)})
+    assert probs and "cs_a2 (first timed 108.8, 17.3 % below" in probs[0], lines
+    # exactly at the bound: warm; just past it: not
+    assert s.warm_verdict({"r": rnd([100.0, 97.0, 99.0], 1)})[1] == []
+    assert s.warm_verdict({"r": rnd([100.0, 96.9, 99.0], 1)})[1] != []
+
+
+def test_g106sum_times_doom3_and_tse_from_frames_and_seconds_so_one_printed_step_is_seen():
+    """review 1, finding 3: DOOM 3's avg_fps has one decimal (0.84 % at 11.9 fps); frames/seconds has a
+    resolution near 0.012 fps. Real 0106q rows: A 2148 frames in 180.0 and 180.4 s"""
+    s = _load("g106sum_t4", G / "g106sum.py")
+    from datetime import datetime, timedelta, timezone
+    t0 = datetime(2026, 12, 23, tzinfo=timezone.utc)
+    row = lambda fps, frames, secs: {"avg_fps": fps, "frames": frames, "seconds": secs, "notes": ""}  # noqa: E731
+    fa = [s.run_fps("d3", row("11.9", "2148", sec)) for sec in ("180.0", "180.4")]
+    assert [round(f, 3) for f, _, _ in fa] == [11.933, 11.907] and fa[0][2] == "frames/seconds"
+    assert 0.010 < fa[0][1] < 0.013
+    a = [("d3_a1", fa[0][0], t0), ("d3_a2", fa[1][0], t0 + timedelta(minutes=40))]
+    slow = s.run_fps("d3", row("11.8", "2148", "182.0"))[0]
+    b = [("d3_b1", slow, t0 + timedelta(minutes=10)), ("d3_b2", slow, t0 + timedelta(minutes=15))]
+    assert s.speed_verdict(a, b, "d3", fa[0][1])[1], "one printed step slower must fail"
+    # the old rule (avg_fps, floor 0.1) passed the same rows
+    old_a = [(n, 11.9, st) for n, _, st in a]
+    old_b = [(n, 11.8, st) for n, _, st in b]
+    assert s.speed_verdict(old_a, old_b, "d3", 0.1)[1] == []
+    same = s.run_fps("d3", row("11.9", "2148", "180.5"))[0]
+    assert s.speed_verdict(a, [(n, same, st) for n, _, st in b], "d3", fa[0][1])[1] == []
+    # TSE: its note's frames and seconds (frames/seconds columns empty in its rows)
+    f, res, how = s.run_fps("tse", {"avg_fps": "50.3", "frames": "", "seconds": "",
+                                    "notes": "8350 frames in 166.1 s; without excessive peaks 50.3"})
+    assert abs(f - 8350 / 166.1) < 1e-9 and how == "the note's frames in s" and res < 0.05
+    assert s.run_fps("q2_32", {"avg_fps": "173.6"})[:3] == (173.6, s._unit("173.6"), "avg_fps")
+    assert abs(s._unit("8.007") - 0.001) < 1e-12
+    with pytest.raises(ValueError):
+        s.run_fps("q2_32", {"avg_fps": ""})
+
+
+def test_g106sum_marks_a_forced_close_as_the_kill_and_never_calls_a_missing_line_forced():
+    """review 1, finding 2: the ring cannot say whether a close was forced; the row's note can"""
+    s = _load("g106sum_t5", G / "g106sum.py")
+    c = {"pid": 7, "start": 1000, "start_text": "SLI/AA off: display reset", "mode": 1200, "released": None}
+    for forced in (True, False, None):
+        line = s.close_line(c, None, forced)
+        assert "no 'released views' line in the window" in line and "force" not in line.lower().replace(
+            "(the kill, not a close)", ""), line
+        assert line.endswith("(the kill, not a close)") == bool(forced), line
+    c["released"] = 10940
+    assert "Glide's views released +9.94 s" in s.close_line(c, None, False)
+    assert s.close_line(c, None, True).endswith("+9.94 s (the kill, not a close)")
+
+
+def test_g106sum_reads_the_benchs_cd_key_guard_in_its_own_words_and_never_needs_the_key(tmp_path):
+    """review 1, finding 4: what the bench's CD-key guard said for each DOOM 3 cell is reported from the
+    row's note and the cell's bench log; a key the bench could not put back is a problem. The words
+    g106sum looks for must be master's bench's own (read from its source, never run)."""
+    s = _load("g106sum_t6", G / "g106sum.py")
+    src = (REPO / "scripts/benchmarks/v56k_bench.py").read_text()
+    if "def ensure_key(" not in src:
+        pytest.skip("SKIPPED LOUDLY: this checkout's v56k_bench.py has no CD-key guard (not master's) - "
+                    "g106sum's CD-key words were NOT checked against it")
+    flat = src.replace("\\\\", "\\")
+    for needle, _ in s.KEY_NOTES:
+        assert needle in flat, needle
+    for line in ('    !!! DOOM 3 CD KEY AFTER THE CLOSE: C:\\x\\base\\doomkey missing - putting the library\'s copy back',
+                 "    !!! DOOM 3 CD KEY PUT BACK from the library: C:\\x now ok",
+                 "    !!! DOOM 3 CD KEY NOT PUT BACK: C:\\x still missing"):
+        assert s.KEY_LOG.search(line), line
+    assert [s.KEY_LOG.search(x).group(1).strip() for x in (
+        "!!! DOOM 3 CD KEY BEFORE THE LAUNCH: p", "!!! DOOM 3 CD KEY PUT BACK from the library: p",
+        "!!! DOOM 3 CD KEY NOT PUT BACK: p")] == ["BEFORE THE LAUNCH", "PUT BACK", "NOT PUT BACK"]
+    for frag in ('log(f"    !!! DOOM 3 CD KEY {when}: ', 'log(f"    !!! DOOM 3 CD KEY PUT BACK from the library: ',
+                 'log(f"    !!! DOOM 3 CD KEY NOT PUT BACK: '):
+        assert frag in src, frag
+    # key_part on made-up cells: (row note, bench log lines) -> a problem or not
+    gate = tmp_path / "gate"
+    cases = {
+        "d3_a1": ("DOOM3.exe was still running 60 s after WM_CLOSE", None, False),
+        "d3_b1": (r"the close left base\doomkey without its CD key - put back from the library",
+                  ["!!! DOOM 3 CD KEY AFTER THE CLOSE: p missing - putting the library's copy back",
+                   "!!! DOOM 3 CD KEY PUT BACK from the library: p"], False),
+        "d3_b2": (r"the close left base\doomkey without its CD key and the library's copy could NOT be put back (x)",
+                  ["!!! DOOM 3 CD KEY NOT PUT BACK: p", "!!! DOOM 3 CD KEY AFTER THE CELL: p missing - putting",
+                   "!!! DOOM 3 CD KEY PUT BACK from the library: p"], False),      # the after-cell check fixed it
+        "d3_a2": ("", ["!!! DOOM 3 CD KEY AFTER THE CELL: p missing - putting", "!!! DOOM 3 CD KEY NOT PUT BACK: p"], True),
+        "d3_warm": (r"the close left base\doomkey without its CD key and the library's copy could NOT be put back (x)",
+                    None, True),                                                    # no log: the row decides
+    }
+    every = {}
+    for name, (note, log, _) in cases.items():
+        every[("r", name)] = (name, {"notes": note, "status": "ok"})
+        if log is not None:
+            d = gate / "round_r" / name
+            d.mkdir(parents=True)
+            (d / f"{name}.log").write_text("\n".join(log) + "\n")
+    probs = []
+    s.key_part(gate, every, probs)
+    assert sorted(p.split(" - ")[0] for p in probs) == ["DOOM 3's CD key: r/d3_a2", "DOOM 3's CD key: r/d3_warm"], probs
+
+
+def test_benchfeat_passes_masters_bench_and_refuses_one_without_the_allowance_or_the_key_guard(tmp_path):
+    bench = REPO / "scripts/benchmarks/v56k_bench.py"
+    src = bench.read_text()
+    rc, out, err = _guarded(G / "checks/benchfeat.py")
+    if rc != 0 and "close_allowance_s" not in src:
+        pytest.skip("SKIPPED LOUDLY: this checkout's v56k_bench.py is not master's (no close_allowance_s) - "
+                    "benchfeat's pass case was NOT checked here")
+    assert rc == 0 and "benchfeat: ok" in out, out + err
+    assert "GUARD: nothing tried to leave the process (rc 0)" in err
+    cases = {
+        "allowance 10": src.replace("close_allowance_s = 60", "close_allowance_s = 10"),
+        "no allowance": re.sub(r"(?m)^    close_allowance_s = 60.*\n", "", src),
+        "no key guard": src.replace("def ensure_key(", "def ensure_key_gone("),
+        "no check after the close": src.replace('"AFTER THE CLOSE"', '"LATER"'),
+        "no library copy": re.sub(r"(?m)^DOOM3_KEY_LIBRARY\b", "DOOM3_KEY_COPY", src),
+    }
+    for i, (what, text) in enumerate(cases.items()):
+        assert text != src, what
+        p = tmp_path / f"bench_{i}.py"
+        p.write_text(text)
+        rc, out, err = _guarded(G / "checks/benchfeat.py", "--bench", p)
+        assert rc == 1 and "MISSING" in out, (what, out, err)
+    rc, out, err = _guarded(G / "checks/benchfeat.py", "--bench", tmp_path / "absent.py")
+    assert rc == 2, out + err
+
+
 def test_icdpick_lists_exactly_the_gates_downgrade_steps_for_both_box_states():
     for state in ("0100", "0104"):
         r = subprocess.run([sys.executable, str(G / "checks/guard.py"), str(G / "checks/icdpick.py"), "--list",
@@ -920,7 +1168,8 @@ def test_the_readme_names_the_candidate_the_order_and_what_is_not_proven():
     t = README.read_text()
     for s in ("8b5f1da7c7a72098219d5c37441ffd48", "2,941,498", "61e0fb9", "88d45a2", "b42ed8d", "455aae9",
               "a73eb2b5", "games_gone.py", "CLEANED", "NOT armed", "V56K_ALLOW_ICD_DOWNGRADE",
-              "PageReadsPersec", "../perf_1223/icd0106 ../perf_1223/icd0106/run_gate.sh"):
+              "PageReadsPersec", "PageWritesPersec", "benchfeat.py", "After the review",
+              "../perf_1223/icd0106 ../perf_1223/icd0106/run_gate.sh"):
         assert s in t, s
     order = [t.index(f"`{r}`") for r in ORDER]
     assert order == sorted(order), "the README's run order is not the gate's"
