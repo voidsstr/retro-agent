@@ -169,6 +169,12 @@ These are decisions, or verdicts that need someone looking at the CRT:
     so the agent never runs and nothing can be tested there. G47's A/B needs the bed. Activating it
     the way the build VM was (2026-11-23, the private `xp-activation` skill) is your call; a fresh XP
     install for the bed is the other route.
+14. **mglx's first step C run (our own packets to the Voodoo 2).** The plan (`docs/v2-minigl-plan.md`
+    section 6) wants a clean step C in the 86Box Win98 VM before any on silicon, and the first one on
+    `.243` attended: a packet the chip misreads can freeze the box until someone power-cycles it.
+    The 86Box VM with a Voodoo 2 is W98BUILD, which another session uses. Either let this lane use it
+    for one session, or be at `.243` for the first step C run. Everything before step C (the
+    Glide-call mode, the transport build's inert check, the CPU-only timing) runs without you.
 
 ## Voodoo 5 6000 (`.124`, clean-room lane) - open
 
