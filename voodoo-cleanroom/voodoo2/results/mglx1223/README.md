@@ -36,7 +36,8 @@ The task said a `TIMER9X.EXE` console was open at 02:45, and to find what starte
   answered "nothing to close" (`timer9xclose/record.json`).
 - `run243.py` (pkttime) refused on that title. It now exempts the agent's own console by pid, never by
   title. A dialog still stops it, whoever owns it.
-- Tests: `tests/python/test_v2_timer9xclose.py` (3 new cases, incl. the real `.243` pids),
+- Tests: `tests/python/test_v2_timer9xclose.py` (2 new tests: the real `.243` pids, no `RETRO_AGENT.EXE` in
+  PROCLIST, a leftover beside the agent's console, the pids kept through the dialog loop),
   `tests/python/test_minigl_pkttime.py::test_run243_exempts_the_agents_own_console_by_pid_and_nothing_else`.
   Each new test fails when its fix is removed (checked).
 - The lane README's paragraph said "a finished DOS box [V]". It is corrected.
