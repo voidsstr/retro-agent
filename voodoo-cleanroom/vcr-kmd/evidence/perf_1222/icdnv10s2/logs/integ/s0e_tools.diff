@@ -1,0 +1,876 @@
+# the integration's changes to S0e's tools and tests (untracked files, this workflow's), and its three
+# tests at the end of tests/python/test_icd_nv10_source.py (tracked; modified, uncommitted, by this
+# workflow's earlier tracks): diff -u from the version before the integration (S0e's review's, and
+# the S3 review's) to the final one. md5 before -> after:
+#   voodoo-cleanroom/tools/nv10_trace_check.py  6511edc5cd87b34af452a5e8734841a7 -> 755a40307c62716347a0c4bb7af395ac
+#   voodoo-cleanroom/tools/nv10_trace_reduce.py  3b2c11bc90d356055a4f05c902fca9b3 -> 709567fcd1d84a3f47f144177d7fc3ba
+#   tests/python/test_nv10_trace.py  4eaf914b920d6af3526378c30d8c17bd -> d00c0e73e311d9837d0640c30b6ec8d9
+#   tests/python/test_icd_nv10_source.py  ca0782294e4c50fe6eae1a09425934cd -> 7908e31720bb3d2d43fe9493a55d20f6
+#   voodoo-cleanroom/tools/fixtures/nv10_live_demo1_s3.trace  (new) 58c266cfd231fc47b8daef1040ddfc6d
+--- a/voodoo-cleanroom/tools/nv10_trace_check.py
++++ b/voodoo-cleanroom/tools/nv10_trace_check.py
+@@ -25,7 +25,11 @@
+                falloff, P2 bump_l, P3/P5 color with the variant its B input names
+                (PRIMARY_COLOR id modulate, PRIMARY_COLOR inv inverse, ZERO inv ignore), P4
+                spec, A amb. Its why must be s2; unknown, soft, unclassified, act=sw and act=?
+-               must all be 0.
++               must all be 0. Its act is S1's rule (zero, drop; rm for feedback or select)
++               or, from S3 on (fxnvhw.h), the program of its own kind: p1 a falloff, a or av
++               an amb, p35 a color, p2 or p2v a bump_l (PROGRAM_ACTS); a program of another
++               kind fails, and so does any other act. Its d3 is the state that act is drawn
++               in (D3_OF_ACT; rm: any, the render mode decides).
+   state        Each draw under combiners has its pass's GL state from design 2.2-2.7: blend,
+                colour mask, depth (test on, writes off, EQUAL in a list, the translucent
+                function below in the translucent list), stencil (test on, one-sided; ALWAYS
+@@ -67,6 +71,13 @@
+                to software, other, unclassified, unknown programs) are 0 over the WHOLE run,
+                including what a capped trace did not record; the trace's own counts equal the
+                totals when the trace is complete, and do not exceed them when it is capped.
++               The line names its stage: S2 (no program: a program act in the trace fails)
++               or S3, whose "nv10 programs" line, the one right after it, counts the draws
++               each program drew - compared with the trace the same way. Any other stage, or
++               none, fails: this checker knows the actions of those two. The line must add up:
++               the kinds plus unclassified, the reasons plus unclassified, and S1's actions
++               plus unclassified (and, in S3, the programs) are its draws; the variants are
++               its color.
+ 
+ THE TRANSLUCENT LIST'S DEPTH FUNCTION.  Design 2.1 and 2.2 call it LESS: that is the name
+ of DOOM 3's GL_State bit. The live trace (S0e, 2026-12-23) has glDepthFunc(GL_LEQUAL) for
+@@ -141,6 +152,25 @@
+     r'\(must be 0\), other (?P<act_q>\d+) \(must be 0\), unclassified (?P<unclassified>\d+); '
+     r'unknown programs \(first 8\): (?P<unknown_programs>.*?); classifier: (?P<lookups>\d+) '
+     r'lookup\(s\), (?P<misses>\d+) miss\(es\); soft (?P<soft>\d+) \(')
++# the stage that wrote the totals line: "(S2: classified, drawn by S1's rule ...)", "(S3: P1,
++# P2, A and P3/P5 drawn by programs of their own ...)"
++STAGE = re.compile(r'nv10 totals: RETROGL_NV10=\S+ \((S\d+)[:)]')
++# S3's second line (fxnvdraw.c fxnvDestroy), right after the totals line: what each program drew
++PROGRAMS = re.compile(
++    r'nv10 programs: drawn p1 (?P<p1>\d+), a (?P<a>\d+), a unpaletted (?P<av>\d+), p3/p5 '
++    r'(?P<p35>\d+), p2 (?P<p2>\d+), p2 per vertex (?P<p2v>\d+); ')
++# S3 (fxnvhw.h fxnvh_state): the program each act names, by S2's kind (A: av when unit 0 is
++# unpaletted, P2: p2v in the per-vertex DOT3 mode); S1's rule and the render mode are open to
++# every kind
++PROGRAM_ACTS = {'p1': 'falloff', 'a': 'amb', 'av': 'amb', 'p35': 'color', 'p2': 'bump_l',
++                'p2v': 'bump_l'}
++PROGRAM_NAMES = ('p1', 'a', 'av', 'p35', 'p2', 'p2v')     # the programs line's order
++S1_ACTS = ('zero', 'drop', 'rm')
++# fxdrv.h FXD3S_*: the state each act is drawn in (fxnvdraw.c nvd_act); rm is the render-mode
++# fallback, whatever the state
++D3_OF_ACT = {'drop': 2, 'zero': 5, 'p1': 6, 'a': 7, 'av': 8, 'p35': 9, 'p2': 1, 'p2v': 3}
++# the stages whose totals line this checker reads, and the acts each may record
++STAGE_ACTS = {'S2': S1_ACTS, 'S3': S1_ACTS + tuple(PROGRAM_ACTS)}
+ MAX_EXAMPLES = 5
+ 
+ 
+@@ -201,6 +231,24 @@
+     return passes
+ 
+ 
++# ---- the run's totals ---------------------------------------------------------------------
++
++def last_totals(path):
++    """the last "nv10 totals" line of a retrogl.log (or of a reduced fixture's comments), and
++    the first "nv10 programs" line after it - S3 writes one right after each totals line, at
++    every context destroy (fxnvdraw.c fxnvDestroy); a programs line before the last totals line
++    is an earlier destroy's -> (totals line or None, programs line or None)"""
++    last = prog = None
++    with open(path, 'rb') as f:
++        for raw in f:
++            if b'nv10 totals:' in raw:
++                last = raw.decode('latin-1').strip()
++                prog = None
++            elif b'nv10 programs:' in raw and last is not None and prog is None:
++                prog = raw.decode('latin-1').strip()
++    return last, prog
++
++
+ # ---- the record parsers -------------------------------------------------------------------
+ 
+ def parse_state(body):
+@@ -708,6 +756,7 @@
+         self.vars = collections.Counter()
+         self.whys = collections.Counter()
+         self.acts = collections.Counter()
++        self.act_kind = collections.Counter()        # (kind, act) -> draws
+         self.nv1 = 0
+         self.nv0 = 0
+         self.soft = 0
+@@ -736,6 +785,8 @@
+         self.per_draw = None
+         self.totals = None
+         self.totals_note = ''
++        self.stage = None                            # the totals line's: 'S2', 'S3', ...
++        self.programs = None                         # S3's programs line, parsed
+ 
+     # -- program pieces --
+     def match_piece(self, calls):
+@@ -1069,8 +1120,17 @@
+             self.p.add('kinds', seq, 'kind unknown, key %s why %s' % (d['key'], why))
+         if why != 's2' and kind != '-':
+             self.p.add('kinds', seq, 'why=%s, not s2 (kind %s)' % (why, kind))
+-        if act in ('sw', '?') or act not in ('zero', 'drop', 'rm'):
++        self.act_kind[(kind, act)] += 1
++        if act in PROGRAM_ACTS:
++            # S3: a program is drawn for the kind S2 named, never for another
++            if PROGRAM_ACTS[act] != kind:
++                self.p.add('kinds', seq, 'act=%s (the %s program) for kind %s'
++                           % (act, PROGRAM_ACTS[act], kind))
++        elif act not in S1_ACTS:
+             self.p.add('kinds', seq, 'act=%s under combiners' % act)
++        if act in D3_OF_ACT and d['d3'] != str(D3_OF_ACT[act]):
++            self.p.add('kinds', seq, 'act=%s with d3=%s, not %d'
++                       % (act, d['d3'], D3_OF_ACT[act]))
+         # the program in force
+         prog = ctx.active
+         want_kind = want_var = None
+@@ -1235,11 +1295,7 @@
+ 
+     # -- the totals line --
+     def read_totals(self, path):
+-        last = None
+-        with open(path, 'rb') as f:
+-            for raw in f:
+-                if b'nv10 totals:' in raw:
+-                    last = raw.decode('latin-1').strip()
++        last, prog = last_totals(path)
+         if last is None:
+             self.p.add('totals', '-', 'no "nv10 totals" line in %s' % path)
+             return
+@@ -1256,6 +1312,51 @@
+                 self.p.add('totals', '-', 'totals: %s %d over the whole run, must be 0' % (k, t[k]))
+         if t['unknown_programs'] != 'none':
+             self.p.add('totals', '-', 'totals: unknown programs %s' % t['unknown_programs'])
++        # the stage that wrote the line, and the acts it may record
++        sm = STAGE.search(last)
++        self.stage = sm.group(1) if sm else None
++        if self.stage not in STAGE_ACTS:
++            self.p.add('totals', '-', 'the totals line names stage %s: this checker knows the '
++                       'acts of %s only' % (self.stage or 'none', ', '.join(sorted(STAGE_ACTS))))
++        else:
++            for act in sorted(self.acts):
++                if act in PROGRAM_ACTS and act not in STAGE_ACTS[self.stage]:
++                    self.p.add('totals', '-', 'act=%s in %d draw(s) of the trace, and the totals '
++                               'line is %s\'s, which draws no program'
++                               % (act, self.acts[act], self.stage))
++        if self.stage == 'S3':
++            if prog is None:
++                self.p.add('totals', '-', 'an S3 totals line with no "nv10 programs" line '
++                           'after it')
++            else:
++                pm = PROGRAMS.search(prog)
++                if pm is None:
++                    self.p.add('totals', '-', 'the "nv10 programs" line does not parse: %r'
++                               % prog[:120])
++                else:
++                    self.programs = {k: int(v) for k, v in pm.groupdict().items()}
++        elif self.stage == 'S2' and prog is not None:
++            self.p.add('totals', '-', 'an "nv10 programs" line after an S2 totals line')
++        # the line adds up (fxnvdraw.c nvd_count: one kind, one reason and one act per draw
++        # the matcher saw; unclassified is a draw it did not)
++        nkinds = sum(t[k] for k in ('falloff', 'bump_l', 'spec', 'amb', 'color', 'unknown'))
++        if nkinds + t['unclassified'] != t['draws']:
++            self.p.add('totals', '-', 'the totals line: kinds %d + unclassified %d, not its %d '
++                       'draws' % (nkinds, t['unclassified'], t['draws']))
++        nvars = t['modulate'] + t['inverse'] + t['ignore']
++        if nvars != t['color']:
++            self.p.add('totals', '-', 'the totals line: variants %d, not its color %d'
++                       % (nvars, t['color']))
++        nwhy = sum(t[k] for k in ('why_s2', 'why_form', 'why_unit0', 'why_unit1', 'why_soft'))
++        if nwhy + t['unclassified'] != t['draws']:
++            self.p.add('totals', '-', 'the totals line: reasons %d + unclassified %d, not its %d '
++                       'draws' % (nwhy, t['unclassified'], t['draws']))
++        nact = sum(t[k] for k in ('act_zero', 'act_drop', 'act_rm', 'act_sw', 'act_q'))
++        nprog = sum(self.programs.values()) if self.programs else 0
++        if nact + t['unclassified'] + nprog != t['draws']:
++            self.p.add('totals', '-', 'the totals line: S1\'s acts %d + unclassified %d + '
++                       'programs %d, not its %d draws'
++                       % (nact, t['unclassified'], nprog, t['draws']))
+         mine = {'draws': self.nv1, 'falloff': self.kinds['falloff'],
+                 'bump_l': self.kinds['bump_l'], 'spec': self.kinds['spec'],
+                 'amb': self.kinds['amb'], 'color': self.kinds['color'],
+@@ -1268,20 +1369,23 @@
+                 'act_sw': self.acts['sw'], 'act_q': self.acts['?'],
+                 'unclassified': self.unclassified, 'soft': self.soft}
+         self.totals_trace = mine
++        pairs = [(k, v, t[k], 'the totals line') for k, v in mine.items()]
++        if self.programs is not None:
++            pairs += [('drawn %s' % k, self.acts[k], self.programs[k], 'the programs line')
++                      for k in PROGRAM_NAMES]
+         if self.reduced:
+             self.totals_note = 'a reduced fixture: '
+         if self.tail == 'complete':
+             self.totals_note += 'complete trace: every count equals the totals line'
+-            for k, v in mine.items():
+-                if v != t[k]:
+-                    self.p.add('totals', '-', '%s: the trace %d, the totals line %d' % (k, v, t[k]))
++            for k, v, w, line in pairs:
++                if v != w:
++                    self.p.add('totals', '-', '%s: the trace %d, %s %d' % (k, v, line, w))
+         else:
+             self.totals_note += ('%s trace: each count may only be below the totals line (the '
+                                  'rest was not recorded)' % self.tail)
+-            for k, v in mine.items():
+-                if v > t[k]:
+-                    self.p.add('totals', '-', '%s: the trace %d, above the totals line %d'
+-                               % (k, v, t[k]))
++            for k, v, w, line in pairs:
++                if v > w:
++                    self.p.add('totals', '-', '%s: the trace %d, above %s %d' % (k, v, line, w))
+ 
+     # -- the report --
+     def result(self):
+@@ -1313,6 +1417,7 @@
+             'color_variants': dict(self.vars),
+             'why': dict(self.whys),
+             'act': dict(self.acts),
++            'act_by_kind': {'%s %s' % k: v for k, v in sorted(self.act_kind.items())},
+             'soft': self.soft,
+             'unclassified': self.unclassified,
+             'unknown_keys': dict(self.unknown_keys),
+@@ -1329,6 +1434,8 @@
+                               for k, v in sorted(self.tc_strides.items())},
+             'totals': self.totals,
+             'totals_note': self.totals_note,
++            'stage': self.stage,
++            'programs_line': self.programs,
+             'checks': {c: {'failures': self.p.count[c], 'examples': self.p.examples[c]}
+                        for c in CHECKS},
+         }
+@@ -1378,6 +1485,8 @@
+                              ', '.join('%s %d' % kv for kv in sorted(r['why'].items())),
+                              ', '.join('%s %d' % kv for kv in sorted(r['act'].items())),
+                              r['soft'], r['unclassified']))
++    w('acts by kind: %s\n' % (', '.join('%s x%d' % kv for kv in r['act_by_kind'].items())
++                              or 'no draw under combiners'))
+     w('state checked (design section 2): %s\n'
+       % ', '.join('%s %d' % kv for kv in sorted(r['state_checked'].items())))
+     w('lists (Enable..Disable, by depth kind and stencil function): %s; draws %s\n'
+@@ -1403,6 +1512,10 @@
+           % (t['draws'], t['falloff'], t['bump_l'], t['spec'], t['amb'], t['color'],
+              t['modulate'], t['inverse'], t['ignore'], t['unknown'], t['soft'], t['act_sw'],
+              t['act_q'], t['unclassified'], t['unknown_programs'], r['totals_note']))
++        pl = r['programs_line']
++        w('totals line stage: %s%s\n'
++          % (r['stage'] or 'none named', '' if pl is None else '; programs line: drawn '
++             + ', '.join('%s %d' % (k, pl[k]) for k in PROGRAM_NAMES)))
+     w('CHECKS:\n')
+     for c in CHECKS:
+         ck = r['checks'][c]
+--- a/voodoo-cleanroom/tools/nv10_trace_reduce.py
++++ b/voodoo-cleanroom/tools/nv10_trace_reduce.py
+@@ -21,7 +21,8 @@
+   records in force there (with their own sequence numbers);
+ - the last record, the T line of a capped trace;
+ - the run's totals line (from retrogl.log) as a comment, so the fixture checks itself:
+-  nv10_trace_check.py FIXTURE --totals FIXTURE.
++  nv10_trace_check.py FIXTURE --totals FIXTURE; from S3 on, the "nv10 programs" line after
++  it as a second comment (the checker requires it beside an S3 totals line).
+ 
+ Sequence numbers are the original ones, so they skip between windows; the "# reduced:" line
+ tells nv10_trace_check.py so.
+@@ -33,6 +34,9 @@
+   fill's black at P2, P1's T of 0.5, the defaults).
+ Nothing else is changed. The fixture holds no texture, model, map, sound or key.
+ 
++Every feature must be covered, or this exits 1; --allow-missing names features a capped
++trace ends before (the fixture lists them on a "# features not covered" line).
++
+ A window is used only when no combiner call lies between the last N before it and its first
+ record (that call's effect would be lost with the records skipped), and the result must pass
+ nv10_trace_check.py, or this exits 1 and writes nothing.
+@@ -377,7 +381,7 @@
+     return sorted(chosen, key=lambda w: w.off), covered, used
+ 
+ 
+-def write(path, out, head, wins, last_line, md5, size, totals_line, covered):
++def write(path, out, head, wins, last_line, md5, size, totals_line, covered, programs_line=None):
+     lines = []
+     with open(path, 'rb') as f:
+         header = f.readline().decode('latin-1').rstrip('\r\n')
+@@ -388,7 +392,14 @@
+                      'current values other than %s scrubbed to -'
+                      % (size, md5, len(wins), '/'.join(KEEP_CURRENT)))
+         lines.append('# features: %s' % ', '.join(f for f in FEATURES if f in covered))
++        uncovered = [f for f in FEATURES if f not in covered]
++        if uncovered:          # only with --allow-missing: a trace that ends before them
++            lines.append('# features not covered (the trace ends before them; '
++                         '--allow-missing): %s' % ', '.join(uncovered))
+         lines.append('# run totals (the last line of the run\'s retrogl.log): %s' % totals_line)
++        if programs_line is not None:      # S3: the line after it (nv10_trace_check.py)
++            lines.append('# run programs (the line after it in the run\'s retrogl.log): %s'
++                         % programs_line)
+         lines.extend(scrub(x) for x in head)
+         last_emitted = int(head[-1].split(' ')[1]) if head else -1
+         prev_end = None
+@@ -420,12 +431,16 @@
+     ap.add_argument('--totals', required=True, help="the run's retrogl.log")
+     ap.add_argument('--out', required=True)
+     ap.add_argument('--budget', type=int, default=320000, help='bytes of windows, at most')
++    ap.add_argument('--allow-missing', default='',
++                    help='features (comma-separated) a capped trace may end before; the '
++                         'fixture names them')
+     a = ap.parse_args(argv)
+-    totals_line = None
+-    with open(a.totals, 'rb') as f:
+-        for raw in f:
+-            if b'nv10 totals:' in raw:
+-                totals_line = raw.decode('latin-1').strip()
++    allowed = [f for f in a.allow_missing.split(',') if f]
++    if any(f not in FEATURES for f in allowed):
++        sys.stderr.write('--allow-missing: not a feature: %s\n'
++                         % ', '.join(f for f in allowed if f not in FEATURES))
++        return 1
++    totals_line, programs_line = chk.last_totals(a.totals)
+     if totals_line is None:
+         sys.stderr.write('no "nv10 totals" line in %s\n' % a.totals)
+         return 1
+@@ -438,8 +453,10 @@
+         print('  seq %d-%d, %d bytes: %s; %s' % (w.seq, w.last_seq, w.end - w.off, w.label(),
+                                                 ', '.join(f for f in FEATURES if f in w.feats)))
+     tmp = a.out + '.tmp'
+-    n = write(a.trace, tmp, head, wins, last_line, md5, size, totals_line, covered)
++    n = write(a.trace, tmp, head, wins, last_line, md5, size, totals_line, covered,
++              programs_line)
+     r = chk.check(tmp, totals=tmp)
++    missing = [f for f in missing if f not in allowed]
+     if missing or not r['pass']:
+         sys.stderr.write('REDUCED FIXTURE REJECTED: %s\n'
+                          % ('features not covered: %s' % ', '.join(missing) if missing else
+--- a/tests/python/test_nv10_trace.py
++++ b/tests/python/test_nv10_trace.py
+@@ -43,6 +43,23 @@
+     (review F5); the S0e tools say they are our own MIT code (F6); the evidence
+     README says what is judged and where the scratch lived (F3, F4), and the
+     evidence folder holds what its MD5SUMS say.
++
++Stage-2 integration (2026-12-23): S3's DLL (md5 65630394..., fork 7e8a6e2) draws
++P1, P2, A and P3/P5 with programs of their own, so its trace records the acts
++p1, p2 or p2v, a or av, p35 - which S0e's checker failed ('act=p1 under
++combiners', x257665 on the final DLL's live run). What is pinned now:
++  * a program act passes only on its own kind, in its own d3 state (fxdrv.h),
++    rm in any state; S1's zero and drop keep their states (5, 2);
++  * the totals line names its stage: S2's with a program act in the trace
++    fails; S3's needs the "nv10 programs" line after it, compared with the
++    trace like the totals (equal when complete, at most when capped); any
++    other stage fails; the line adds up (kinds, variants, reasons, acts plus
++    programs);
++  * the final DLL's live run, cut to tools/fixtures/nv10_live_demo1_s3.trace
++    (6 windows; its 1000 MB trace ends before the shadow_between and split
++    features, which it names), passes every check: falloff p1, bump_l p2 and
++    p2v, color p35, spec zero;
++  * the reducer keeps S3's programs line, and refuses an unknown feature name.
+ Each test asserts the right value and the old (buggy, or design-literal) one.
+ """
+ 
+@@ -59,6 +76,7 @@
+ REPO = os.path.normpath(os.path.join(HERE, '..', '..'))
+ TOOLS = os.path.join(REPO, 'voodoo-cleanroom', 'tools')
+ TRACE = os.path.join(TOOLS, 'fixtures', 'nv10_live_demo1.trace')
++TRACE_S3 = os.path.join(TOOLS, 'fixtures', 'nv10_live_demo1_s3.trace')    # integration
+ 
+ 
+ def _load(name, fn):
+@@ -92,8 +110,8 @@
+ 
+ # ---- helpers -------------------------------------------------------------------------------
+ 
+-def _lines():
+-    with open(TRACE, 'r', newline='') as f:
++def _lines(path=TRACE):
++    with open(path, 'r', newline='') as f:
+         text = f.read()
+     assert text.endswith('\n') and '\r' not in text
+     return text.split('\n')[:-1]
+@@ -216,8 +234,9 @@
+     assert 'capped trace' in r['totals_note']
+ 
+ 
+-def test_fixture_holds_no_game_data():
+-    lines = _lines()
++@pytest.mark.parametrize('path', [TRACE, TRACE_S3], ids=['s2', 's3'])
++def test_fixture_holds_no_game_data(path):
++    lines = _lines(path)
+     tags = set()
+     for x in lines:
+         if x.startswith('#'):
+@@ -703,7 +722,7 @@
+          'cull=on,FRONT u0=2d,MODULATE u1=2d,MODULATE u1.s=obj:- tc0=on,2,FLOAT,60,60 tc1=off '
+          'col=off cur.col=0,0,0,1 cur.tc0=0,0.5,0,1 cur.tc1=0,0,0,1')      # design 2.7
+ SYN_D = ('n=%d nv=1 kind=%s var=%s why=s2 act=%s key=5ca1ab1e raw=0x0 soft=0 look=1 miss=0 '
+-         'fb=0x0 d3=5 mask=%s serial=%d prims=1 count=36 verts=8')
++         'fb=0x0 d3=%d mask=%s serial=%d prims=1 count=36 verts=8')   # d3: the act's state
+ B_OF = {'modulate': ('GL_PRIMARY_COLOR_NV', 'GL_UNSIGNED_IDENTITY_NV'),
+         'inverse': ('GL_PRIMARY_COLOR_NV', 'GL_UNSIGNED_INVERT_NV'),
+         'ignore': ('GL_ZERO', 'GL_UNSIGNED_INVERT_NV')}
+@@ -736,7 +755,7 @@
+         seq += 1
+     for s in states:
+         recs += ['S %d %s' % (seq, s),
+-                 'D %d %s' % (seq + 1, SYN_D % (seq + 1, kind, var, act,
++                 'D %d %s' % (seq + 1, SYN_D % (seq + 1, kind, var, act, C.D3_OF_ACT[act],
+                                                 C.parse_state(s)['mask'], seq + 1))]
+         seq += 2
+     recs.append('C %d Disable GL_REGISTER_COMBINERS_NV err=GL_NO_ERROR chg=1' % seq)
+@@ -858,7 +877,7 @@
+ 
+ # ---- the totals line -----------------------------------------------------------------------
+ 
+-def _totals_line(r, **over):
++def _totals_line(r, stage='S2', **over):
+     k = dict(draws=r['draws_nv1'], falloff=r['kinds'].get('falloff', 0),
+              bump_l=r['kinds'].get('bump_l', 0), spec=r['kinds'].get('spec', 0),
+              amb=r['kinds'].get('amb', 0), color=r['kinds'].get('color', 0),
+@@ -868,9 +887,10 @@
+              s2=r['why'].get('s2', 0), zero=r['act'].get('zero', 0),
+              drop=r['act'].get('drop', 0), rm=r['act'].get('rm', 0), sw=r['act'].get('sw', 0),
+              q=r['act'].get('?', 0), unclassified=r['unclassified'], soft=r['soft'])
+-    k.update(over)
+-    return ('# run totals: nv10 totals: RETROGL_NV10=flat (synthetic) - %(draws)d draw(s) under '
+-            'combiners: falloff %(falloff)d, bump_l %(bump_l)d, spec %(spec)d, amb %(amb)d, '
++    k.update(over, stage=stage)
++    return ('# run totals: nv10 totals: RETROGL_NV10=flat (%(stage)s: synthetic) - %(draws)d '
++            'draw(s) under combiners: falloff %(falloff)d, bump_l %(bump_l)d, spec %(spec)d, '
++            'amb %(amb)d, '
+             'color %(color)d (modulate %(modulate)d, inverse %(inverse)d, ignore %(ignore)d), '
+             'unknown %(unknown)d; why: s2 %(s2)d, form 0, unit0 0, unit1 0, soft 0; drawn with '
+             'source alpha 0 %(zero)d, dropped %(drop)d, feedback/select %(rm)d, to software '
+@@ -887,7 +907,7 @@
+     _fails(r, 'totals', 'falloff: the trace 17, above the totals line 10')
+     # the old rule for a complete trace (equal) would fail this: a capped trace's totals line
+     # also counts what the trace did not record
+-    r = _check(tmp_path, _lines() + [_totals_line(base, bump_l=18)])
++    r = _check(tmp_path, _lines() + [_totals_line(base, bump_l=18, draws=83, s2=83, zero=52)])
+     assert r['pass'] and r['totals']['bump_l'] == 18
+ 
+ 
+@@ -925,6 +945,286 @@
+     _fails(_check(tmp_path, out), 'totals', text)
+ 
+ 
++# ---- S3 (integration, 2026-12-23): the programs, by kind, and the stage's lines -------------
++#
++# S3's DLL draws P1, P2, A and P3/P5 with programs of their own (fxnvhw.h): a draw's act is p1,
++# p2 or p2v, a or av, p35, in d3 state 6, 1 or 3, 7 or 8, 9 (fxdrv.h), and its totals line
++# names stage S3 and is followed by an "nv10 programs" line. The S2 fixture's draws given S3's
++# acts (_s3) is what the final DLL's live run recorded (logs/integ/run71_check.txt).
++
++S3_TOTALS = ("(S3: P1, P2, A and P3/P5 drawn by programs of their own - the next line; P4 and "
++             "unknown programs by S1's rule)")
++S2_TOTALS = "(S2: classified, drawn by S1's rule - no program on the card yet)"
++S3_ACT = {'falloff': ('zero', 5, 'p1', 6), 'bump_l': ('zero', 5, 'p2', 1),
++          'color': ('drop', 2, 'p35', 9)}
++P2V_SEQ = 14238338          # window 4's P2 draw: the per-vertex DOT3 program (p2v, d3 3)
++
++
++def _programs_line(p1=912669, a=0, av=0, p35=1706792, p2=912668, p2v=1, tag='# run programs'):
++    return ('%s: nv10 programs: drawn p1 %d, a %d, a unpaletted %d, p3/p5 %d, p2 %d, p2 per '
++            'vertex %d; texture setups p1 0, a 0, a unpaletted 0, p3/p5 0, p2 0; (synthetic)'
++            % (tag, p1, a, av, p35, p2, p2v))
++
++
++def _s3(lines, programs=True, stage=S3_TOTALS):
++    """the fixture as S3's DLL records it: P1, P2 and P3/P5 drawn by their programs (one P2 per
++    vertex), P4 still S1's zero; the totals line S3's, S1's acts only P4's, and the programs line
++    after it"""
++    out = []
++    for x in lines:
++        if x.startswith('D ') and ' nv=1 ' in x:
++            d = C.parse_draw(x.split(' ', 2)[2])
++            if d['kind'] in S3_ACT:
++                old_act, old_d3, act, d3 = S3_ACT[d['kind']]
++                if x.split(' ')[1] == str(P2V_SEQ):
++                    act, d3 = 'p2v', 3
++                x = x.replace(' act=%s ' % old_act, ' act=%s ' % act).replace(
++                    ' d3=%d ' % old_d3, ' d3=%d ' % d3)
++        elif x.startswith('# run totals'):
++            assert x.count(S2_TOTALS) == 1 and x.count('alpha 0 2625355, dropped 1706792,') == 1
++            x = x.replace(S2_TOTALS, stage).replace('alpha 0 2625355, dropped 1706792,',
++                                                    'alpha 0 800017, dropped 0,')
++            out.append(x)
++            if programs:
++                out.append(_programs_line())
++            continue
++        out.append(x)
++    return out
++
++
++def test_s3_programs_pass_by_their_kind(tmp_path, base):
++    r = _check(tmp_path, _s3(_lines()))
++    assert r['pass'], (r['failed'], [r['checks'][c]['examples'] for c in r['failed']])
++    # the new value: each kind drawn by its own program, P4 by S1's rule
++    assert r['act'] == {'p1': 17, 'p2': 16, 'p2v': 1, 'p35': 31, 'zero': 17}
++    assert r['act_by_kind'] == {'bump_l p2': 16, 'bump_l p2v': 1, 'color p35': 31,
++                                'falloff p1': 17, 'spec zero': 17}
++    assert r['stage'] == 'S3' and r['programs_line'] == {
++        'p1': 912669, 'a': 0, 'av': 0, 'p35': 1706792, 'p2': 912668, 'p2v': 1}
++    # the old value: S2's DLL, S1's rule for every kind (and the S2 checker failed the S3 acts:
++    # 'act=p1 under combiners', x257665 on the final DLL's live run)
++    assert base['act'] == {'zero': 51, 'drop': 31} and base['stage'] == 'S2'
++    assert base['act_by_kind'] == {'bump_l zero': 17, 'color drop': 31, 'falloff zero': 17,
++                                   'spec zero': 17}
++    assert base['programs_line'] is None
++    # the same draws: only the acts changed
++    for k in ('kinds', 'color_variants', 'why', 'programs_drawn', 'state_checked', 'lists'):
++        assert r[k] == base[k], k
++
++
++@pytest.mark.parametrize('seq,old,new,text', [
++    (14238370, 'act=zero key', 'act=p1 key', 'act=p1 (the falloff program) for kind spec'),
++    (14238330, 'act=p1 key', 'act=p35 key', 'act=p35 (the color program) for kind falloff'),
++    (14238353, 'act=p35 key', 'act=av key', 'act=av (the amb program) for kind color'),
++    (14238338, 'act=p2v key', 'act=a key', 'act=a (the amb program) for kind bump_l'),
++])
++def test_s3_kinds_fail_on_a_program_of_another_kind(tmp_path, seq, old, new, text):
++    lines = _s3(_lines())
++    r = _check(tmp_path, lines, totals=False)
++    assert r['pass']
++    i = _at(lines, seq)
++    d3 = C.D3_OF_ACT[new.split('=')[1].split(' ')[0]]
++    x = lines[i].replace(old, new)
++    x = x.split(' d3=')[0] + ' d3=%d ' % d3 + x.split(' d3=')[1].split(' ', 1)[1]
++    r = _check(tmp_path, lines[:i] + [x] + lines[i + 1:], totals=False)
++    _only(r, 'kinds', text)
++
++
++@pytest.mark.parametrize('s3,seq,old,new,text', [
++    (False, 14238330, 'd3=5 ', 'd3=6 ', 'act=zero with d3=6, not 5'),
++    (False, 14238353, 'd3=2 ', 'd3=9 ', 'act=drop with d3=9, not 2'),
++    (True, 14238330, 'd3=6 ', 'd3=5 ', 'act=p1 with d3=5, not 6'),
++    (True, 14238338, 'd3=3 ', 'd3=1 ', 'act=p2v with d3=1, not 3'),
++    (True, 14238408, 'd3=1 ', 'd3=3 ', 'act=p2 with d3=3, not 1'),
++    (True, 14238353, 'd3=9 ', 'd3=2 ', 'act=p35 with d3=2, not 9'),
++])
++def test_kinds_fail_on_an_act_in_another_state(tmp_path, s3, seq, old, new, text):
++    lines = _s3(_lines()) if s3 else _lines()
++    r = _check(tmp_path, _sub(lines, seq, old, new), totals=False)
++    _only(r, 'kinds', text)
++
++
++def test_kinds_rm_is_judged_in_any_state(tmp_path, base):
++    # feedback or select: the render-mode fallback decides, whatever the d3 state (fxnvdraw.c
++    # nvd_act); the old value of every other act's state still applies to it
++    for d3 in (0, 6):               # S2 recorded 0; S3's P1 state is set before the mode
++        lines = _sub(_lines(), 14238330, 'act=zero key', 'act=rm key')
++        lines = _sub(lines, 14238330, 'fb=0x0 d3=5', 'fb=0x10 d3=%d' % d3)
++        r = _check(tmp_path, lines, totals=False)
++        assert r['pass'] and r['act'] == {'zero': 50, 'drop': 31, 'rm': 1}
++    assert 'rm' not in C.D3_OF_ACT and C.D3_OF_ACT['zero'] == 5
++
++
++def test_totals_s2_line_with_program_acts_fails(tmp_path):
++    lines = _s3(_lines(), programs=False, stage=S2_TOTALS)
++    r = _check(tmp_path, lines)
++    _fails(r, 'totals', "act=p1 in 17 draw(s) of the trace, and the totals line is S2's, which "
++                        "draws no program")
++    _fails(r, 'totals', "act=p35 in 31 draw(s)")
++    assert r['checks']['kinds']['failures'] == 0 and r['stage'] == 'S2'
++    # an S2 line with a programs line after it is a log from two DLLs
++    r = _check(tmp_path, _lines()[:4] + [_programs_line(0, 0, 0, 0, 0, 0)] + _lines()[4:])
++    _only(r, 'totals', 'an "nv10 programs" line after an S2 totals line')
++
++
++def test_totals_s3_line_needs_its_programs_line(tmp_path):
++    r = _check(tmp_path, _s3(_lines(), programs=False))
++    _fails(r, 'totals', 'an S3 totals line with no "nv10 programs" line after it')
++    _fails(r, 'totals', "the totals line: S1's acts 800017 + unclassified 0 + programs 0, not "
++                        "its 4332147 draws")
++    assert r['checks']['totals']['failures'] == 2 and r['programs_line'] is None
++    # a programs line BEFORE the last totals line is an earlier destroy's, not this one's
++    lines = _s3(_lines())
++    i = [n for n, x in enumerate(lines) if x.startswith('# run totals')][0]
++    moved = lines[:i] + [lines[i + 1], lines[i]] + lines[i + 2:]
++    r = _check(tmp_path, moved)
++    _fails(r, 'totals', 'an S3 totals line with no "nv10 programs" line after it')
++    # one that does not parse
++    r = _check(tmp_path, lines[:i + 1] + ['# run programs: nv10 programs: drawn p1 x'] +
++               lines[i + 2:])
++    _fails(r, 'totals', 'the "nv10 programs" line does not parse')
++
++
++def test_totals_programs_capped_below_complete_equal(tmp_path):
++    lines = _s3(_lines())
++    i = [n for n, x in enumerate(lines) if x.startswith('# run programs')][0]
++    # capped: the trace's 17 P1 draws may not exceed the line (the old rule: no line at all)
++    low = lines[:i] + [_programs_line(p1=10, p35=1706792 + 912659)] + lines[i + 1:]
++    r = _check(tmp_path, low)
++    _only(r, 'totals', 'drawn p1: the trace 17, above the programs line 10')
++    # complete: equal, program by program
++    done = [x for x in lines[:-1] if not x.startswith('# run')] + [
++        'X 16831572 destroy context 0']
++    tot = _totals_line(_check(tmp_path, _s3(_lines()), totals=False), stage='S3', zero=17,
++                       drop=0)
++    r = _check(tmp_path, done + [tot, _programs_line(17, 0, 0, 31, 16, 1)])
++    assert r['pass'] and r['tail'] == 'complete' and r['programs_line']['p35'] == 31
++    r = _check(tmp_path, done + [tot, _programs_line(17, 0, 0, 30, 16, 2)])
++    _fails(r, 'totals', 'drawn p35: the trace 31, the programs line 30')
++    _fails(r, 'totals', 'drawn p2v: the trace 1, the programs line 2')
++    assert r['checks']['totals']['failures'] == 2
++
++
++@pytest.mark.parametrize('stage,text', [
++    ('(S4: P4 drawn too)', 'the totals line names stage S4: this checker knows the acts of S2, '
++                           'S3 only'),
++    ('(classified)', 'the totals line names stage none'),
++])
++def test_totals_unknown_stage_fails(tmp_path, stage, text):
++    r = _check(tmp_path, _s3(_lines(), stage=stage))
++    _fails(r, 'totals', text)
++    assert r['stage'] != 'S3'
++
++
++@pytest.mark.parametrize('old,new,text', [
++    ('falloff 912669, bump_l', 'falloff 912670, bump_l',
++     'the totals line: kinds 4332148 + unclassified 0, not its 4332147 draws'),
++    ('ignore 1706792)', 'ignore 1706791)', 'the totals line: variants 1706791, not its color '
++                                           '1706792'),
++    ('why: s2 4332147,', 'why: s2 4332146,', 'the totals line: reasons 4332146 + unclassified '
++                                             '0, not its 4332147 draws'),
++    ('dropped 1706792,', 'dropped 1706793,', "the totals line: S1's acts 4332148 + unclassified "
++                                             "0 + programs 0, not its 4332147 draws"),
++])
++def test_totals_line_adds_up(tmp_path, base, old, new, text):
++    # the old value: the run's line adds up, kind by kind, reason by reason and act by act
++    t = base['totals']
++    assert t['falloff'] + t['bump_l'] + t['spec'] + t['amb'] + t['color'] + t['unknown'] == \
++        t['draws'] == t['why_s2'] == t['act_zero'] + t['act_drop'] == 4332147
++    out = []
++    for x in _lines():
++        if x.startswith('# run totals'):
++            assert x.count(old) == 1, old
++            x = x.replace(old, new)
++        out.append(x)
++    _fails(_check(tmp_path, out), 'totals', text)
++
++
++def test_report_names_the_stage_and_the_acts_by_kind(tmp_path, capsys):
++    p = tmp_path / 's3.trace'
++    p.write_text('\n'.join(_s3(_lines())) + '\n')
++    assert C.main([str(p), '--totals', str(p)]) == 0
++    out = capsys.readouterr().out
++    assert 'acts by kind: bump_l p2 x16, bump_l p2v x1, color p35 x31, falloff p1 x17, spec ' \
++           'zero x17\n' in out
++    assert 'totals line stage: S3; programs line: drawn p1 912669, a 0, av 0, p35 1706792, ' \
++           'p2 912668, p2v 1\n' in out
++    assert C.main([TRACE, '--totals', TRACE]) == 0
++    out = capsys.readouterr().out
++    assert 'acts by kind: bump_l zero x17, color drop x31, falloff zero x17, spec zero x17\n' in out
++    assert 'totals line stage: S2\n' in out
++
++
++def test_s3_live_fixture_passes_every_check():
++    # the final DLL (65630394, fork 7e8a6e2) under DOOM 3's demo1, cut by the reducer from its
++    # 1000 MB trace (logs/integ/): every draw its program's, P4 S1's zero, every check passes
++    r = C.check(TRACE_S3, totals=TRACE_S3)
++    assert r['pass'], (r['failed'], [r['checks'][c]['examples'] for c in r['failed']])
++    assert r['reduced'] and r['windows'] == 6 and r['tail'] == 'capped'
++    assert r['header'] == {'exe': 'DOOM3.exe', 'mode': 'flat', 'cap_mb': 1000}
++    assert r['records'] == {'X': 15, 'C': 808, 'S': 173, 'N': 87, 'K': 5, 'D': 278, 'T': 1}
++    assert r['programs_drawn'] == {'P1 -': 19, 'P2 -': 19, 'P3/P5 ignore': 31, 'P4 -': 13}
++    assert r['kinds'] == {'falloff': 19, 'bump_l': 19, 'color': 31, 'spec': 13}
++    assert r['why'] == {'s2': 82} and r['soft'] == 0 and r['unclassified'] == 0
++    # the new value: S3's programs; the old (S2's DLL, the S2 fixture): zero and drop only
++    assert r['act'] == {'p1': 19, 'p2': 13, 'p2v': 6, 'p35': 31, 'zero': 13}
++    assert r['act_by_kind'] == {'bump_l p2': 13, 'bump_l p2v': 6, 'color p35': 31,
++                                'falloff p1': 19, 'spec zero': 13}
++    s2 = C.check(TRACE, totals=TRACE)
++    assert s2['act'] == {'zero': 51, 'drop': 31} and s2['stage'] == 'S2'
++    # the whole run's lines: S3's, and its programs line after it
++    assert r['stage'] == 'S3'
++    assert r['programs_line'] == {'p1': 912387, 'a': 0, 'av': 0, 'p35': 1706233, 'p2': 804986,
++                                  'p2v': 107401}
++    t = r['totals']
++    assert t['draws'] == 4330746 and t['falloff'] == t['bump_l'] == 912387
++    assert t['spec'] == t['act_zero'] == 799739 and t['act_drop'] == 0
++    assert t['color'] == t['ignore'] == 1706233 and t['amb'] == 0 and t['unknown'] == 0
++    assert t['act_zero'] + sum(r['programs_line'].values()) == t['draws']
++    # S2's run (S0e's): 2625355 drawn with source alpha 0 and 1706792 dropped
++    assert s2['totals']['act_zero'] == 2625355 and s2['totals']['act_drop'] == 1706792
++    assert r['never_seen'] == ['A', 'P3/P5 modulate', 'P3/P5 inverse']
++    assert r['p2_primary_colour'] == {'0,0,0,1': 19}
++    assert r['state_checked'] == {'falloff': 19, 'bump_l': 19, 'color': 31, 'spec': 13}
++
++
++def test_s3_fixture_names_the_features_its_trace_ends_before():
++    # a 1000 MB trace ends at view 131 of demo1; S0e's 4000 MB one reached the shadow draws
++    # between two lists and the split draw (view 527): the S2 fixture keeps covering them
++    lines = _lines(TRACE_S3)
++    feats = [x for x in lines if x.startswith('# features')]
++    gone = ('shadow_between', 'split')
++    assert feats == ['# features: ' + ', '.join(f for f in R.FEATURES if f not in gone),
++                     '# features not covered (the trace ends before them; --allow-missing): '
++                     'shadow_between, split']
++    assert [x for x in _lines() if x.startswith('# features')] == [
++        '# features: ' + ', '.join(R.FEATURES)]
++    progs = [x for x in lines if x.startswith('# run programs')]
++    assert len(progs) == 1 and ': nv10 programs: drawn p1 912387, ' in progs[0]
++    assert not any(x.startswith('# run programs') for x in _lines())
++
++
++def test_last_totals_takes_the_programs_line_after_the_last_totals_line(tmp_path):
++    p = tmp_path / 'retrogl.log'
++    p.write_text('nv10 programs: early\nnv10 totals: one\nx\nnv10 programs: one\n'
++                 'nv10 programs: later\n')
++    assert C.last_totals(str(p)) == ('nv10 totals: one', 'nv10 programs: one')
++    p.write_text('nv10 totals: one\nnv10 programs: one\nnv10 totals: two\n')
++    assert C.last_totals(str(p)) == ('nv10 totals: two', None)
++    p.write_text('nv10 programs: alone\n')
++    assert C.last_totals(str(p)) == (None, None)
++
++
++def test_reducer_refuses_an_unknown_allowed_feature(tmp_path, capsys):
++    log = tmp_path / 'retrogl.log'
++    log.write_text('nv10 totals: none\n')
++    out = tmp_path / 'f.trace'
++    assert R.main([TRACE, '--totals', str(log), '--out', str(out), '--allow-missing',
++                   'split,shadows']) == 1
++    assert '--allow-missing: not a feature: shadows' in capsys.readouterr().err
++    assert not out.exists()
++
++
+ # ---- the blend and fog lights (design 2.8): the run drew neither, so these are synthetic ----
+ 
+ def test_blend_light_unit1_t_is_zero(tmp_path, base):
+@@ -1102,6 +1402,39 @@
+     assert not out.exists() and not os.path.exists(str(out) + '.tmp')
+ 
+ 
++def test_reducer_writes_s3s_programs_line(tmp_path):
++    # S3: the checker needs the programs line beside an S3 totals line, so the reducer copies
++    # it into the fixture; the old reducer kept the totals line alone, and its fixture failed
++    tot = _totals_line({'draws_nv1': 0, 'kinds': {}, 'color_variants': {}, 'why': {}, 'act': {},
++                        'unclassified': 0, 'soft': 0}, stage='S3')
++    tot = tot.replace('# run totals: ', 'rgl: ')
++    prog = _programs_line(0, 0, 0, 0, 0, 0, tag='rgl')
++    log = tmp_path / 'retrogl.log'
++    log.write_text('%s\n%s\n' % (tot, prog))
++    out = tmp_path / 'out.trace'
++    every = ','.join(R.FEATURES)
++    assert R.main([_mini_trace(tmp_path, False), '--totals', str(log), '--out', str(out),
++                   '--allow-missing', every]) == 0
++    lines = out.read_text().split('\n')
++    i = [n for n, x in enumerate(lines) if x.startswith('# run totals')]
++    assert len(i) == 1 and lines[i[0] + 1] == (
++        "# run programs (the line after it in the run's retrogl.log): " + prog)
++    r = C.check(str(out), totals=str(out))
++    assert r['pass'] and r['stage'] == 'S3' and r['programs_line']['p1'] == 0
++    # the features the mini trace lacks, allowed and named (the old reducer refused it)
++    rest = [f for f in R.FEATURES if f not in ('view', 'light')]
++    assert [x for x in lines if x.startswith('# features')] == [
++        '# features: view, light',
++        '# features not covered (the trace ends before them; --allow-missing): '
++        + ', '.join(rest)]
++    # without it, the S3 totals line alone: rejected, nothing written
++    log.write_text('%s\n' % tot)
++    out.unlink()
++    assert R.main([_mini_trace(tmp_path, False), '--totals', str(log), '--out', str(out),
++                   '--allow-missing', every]) == 1
++    assert not out.exists() and not os.path.exists(str(out) + '.tmp')
++
++
+ # ---- the harness: a run changes only a tree its own copy step made (S0e review F5) ---------
+ #
+ # A run copies the ICD and the recorder into the tree (the mesa arm deletes them) and mounts
+--- a/tests/python/test_icd_nv10_source.py
++++ b/tests/python/test_icd_nv10_source.py
+@@ -2663,3 +2663,101 @@
+     if not checked:
+         pytest.skip("perf_1222/icdnv10s2/logs/s3fix: no file MD5SUMS names is in this checkout - "
+                     "NOT checked")
++
++
++# ==== NV10 stage 2: the integration (2026-12-23) ==================================================
++#
++# No fork change: the final head is the S3 review's 7e8a6e2 and the final DLL its 65630394. The
++# integration re-ran every NV10 test on them, and S0e's live check on two new DOOM 3 runs of the
++# final DLL (71, a 1000 MB trace; 72, a 1 MB one, the same run again). Its evidence is logs/integ/,
++# which this folder's MD5SUMS lists.
++
++INTEG = EVID2 / "logs/integ"
++INTEG_FILES = ("run71_check.txt", "run71_check.json", "check_run71_asis.txt",
++               "check_run71_asis.json", "run71_harness.txt", "run71_run.txt", "run71_retrogl.log",
++               "run71_qconsole.log", "run71_trace_digest.txt", "run72_harness.txt",
++               "run72_check.txt", "run72_retrogl.log", "wine_s1_harness.txt",
++               "wine_s2_harness.txt", "wine_s3_harness.txt", "wine_fail_classes.txt",
++               "mergetree.txt", "reduce_run71.txt", "keyscan.txt", "s0e_tools.diff",
++               "mutation/trace_check_mutants.txt", "tests/test_icd_nv10_hw.txt")
++RUN71_PROGRAMS = {"p1": 912387, "a": 0, "av": 0, "p35": 1706233, "p2": 804986, "p2v": 107401}
++
++
++def test_integ_the_evidence_folder_lists_the_integrations_files():
++    sums = EVID2 / "MD5SUMS"
++    if not sums.exists():
++        pytest.skip("perf_1222/icdnv10s2/MD5SUMS absent - NOT checked")
++    names = {}
++    for line in sums.read_text().splitlines():
++        if line.strip() and not line.startswith("#"):
++            md5, name = line.split(None, 1)
++            names[name.strip().lstrip("*")] = md5
++    # the integration's files beside every stage's, whose entries stay
++    for n in tuple("logs/integ/" + f for f in INTEG_FILES) + (
++            DLL5.name, DLL4.name, DLL3.name, DLL2.name, "logs/s3fix/wine/results.txt",
++            "logs/s3/wine/results.txt", "README.md"):
++        assert n in names, n
++    assert names[DLL5.name] == DLL5_MD5
++    # no new DLL: the integration changed no fork code
++    assert sorted(n for n in names if n.endswith(".dll")) == sorted(
++        (DLL2.name, DLL3.name, DLL4.name, DLL5.name))
++    checked = 0
++    for n, md5 in names.items():
++        p = EVID2 / n
++        if n.startswith("logs/integ/") and p.exists():
++            assert hashlib.md5(p.read_bytes()).hexdigest() == md5, n
++            checked += 1
++    if not checked:
++        pytest.skip("perf_1222/icdnv10s2/logs/integ: no file MD5SUMS names is in this checkout - "
++                    "NOT checked")
++
++
++def test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts():
++    """Run 71: DOOM 3 demo1 under Wine on the final DLL. S0e's checker as S0e left it fails its
++    kinds check alone, on every draw S3 gives a program (the old value); with S3's acts it passes
++    every check, and the totals and programs lines add up."""
++    import json
++    new, old, run = (INTEG / "run71_check.json", INTEG / "check_run71_asis.json",
++                     INTEG / "run71_run.txt")
++    if not (new.exists() and old.exists() and run.exists()):
++        pytest.skip("perf_1222/icdnv10s2/logs/integ: run 71's checks absent - NOT checked")
++    r, a = json.loads(new.read_text()), json.loads(old.read_text())
++    # the run is the final DLL's, and the trace S0e's harness made of it
++    txt = run.read_text()
++    assert ("icd %s 3035232 " % DLL5_MD5) in txt
++    assert ("opengl32.dll in the tree %s" % DLL5_MD5) in txt
++    assert "cfg wait 2300;vid_restart;wait 120;quit" in txt and "doom3: exited rc=0" in txt
++    assert r["header"] == a["header"] == {"exe": "DOOM3.exe", "mode": "flat", "cap_mb": 1000}
++    # new: every check passes; S3's acts, each on its own kind; P4 (spec) on S1's zero
++    assert r["pass"] and r["failed"] == [] and r["stage"] == "S3"
++    assert sorted(r["checks"]) == sorted(a["checks"]) and len(r["checks"]) == 12
++    assert r["act_by_kind"] == {"falloff p1": 65229, "bump_l p2": 62712, "bump_l p2v": 2517,
++                                "color p35": 127207, "spec zero": 62306}
++    assert r["programs_drawn"] == {"P1 -": 65229, "P2 -": 65229, "P3/P5 ignore": 127207,
++                                   "P4 -": 62306}
++    assert r["p2_primary_colour"] == {"0,0,0,1": 65229}
++    t = r["totals"]
++    assert r["programs_line"] == RUN71_PROGRAMS
++    assert t["draws"] == 4330746 and t["unknown"] == t["unclassified"] == t["soft"] == 0
++    assert t["act_zero"] == t["spec"] == 799739 and t["act_drop"] == 0
++    assert t["act_zero"] + sum(RUN71_PROGRAMS.values()) == t["draws"]
++    assert RUN71_PROGRAMS["p2"] + RUN71_PROGRAMS["p2v"] == t["bump_l"] == t["falloff"]
++    # old: S0e's checker fails kinds alone, once for each draw a program drew, and reads no stage
++    assert not a["pass"] and a["failed"] == ["kinds"]
++    assert a["checks"]["kinds"]["failures"] == sum(v for k, v in r["act"].items() if k != "zero")
++    assert a["checks"]["kinds"]["failures"] == 257665
++    assert "stage" not in a and "programs_line" not in a and a["act"] == r["act"]
++
++
++def test_integ_the_whole_run_counts_vary_with_the_run_not_the_dll():
++    """Run 72 is run 71 again (the same DLL and cfg; a 1 MB trace): its check passes, and its
++    totals line differs from run 71's, as S0e's run 3 (S2's DLL) differs from both - the whole-run
++    counts are not a constant of the DLL, so stage-to-stage differences there are no finding."""
++    chk, rl = INTEG / "run72_check.txt", INTEG / "run72_retrogl.log"
++    if not (chk.exists() and rl.exists()):
++        pytest.skip("perf_1222/icdnv10s2/logs/integ: run 72's files absent - NOT checked")
++    out = chk.read_text()
++    assert "RESULT: PASS" in out and "totals line stage: S3; programs line: drawn p1 912592," in out
++    totals = re.compile(r"nv10 totals: .*? - (\d+) draw\(s\) under combiners")
++    draws = [int(m.group(1)) for m in totals.finditer(rl.read_text())]
++    assert draws[-1] == 4331768 and draws[-1] != 4330746 and draws[-1] != 4332147

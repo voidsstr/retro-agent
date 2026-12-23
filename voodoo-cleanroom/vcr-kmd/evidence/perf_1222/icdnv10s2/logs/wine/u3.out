@@ -1,0 +1,28 @@
+ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_NV10=(unset) | plain
+EXTSTR GL_ARB_multitexture GL_SGIS_multitexture GL_ARB_point_sprite GL_ARB_texture_cube_map GL_ARB_texture_env_add GL_ARB_transpose_matrix GL_ARB_window_pos GL_EXT_abgr GL_EXT_bgra GL_EXT_blend_func_separate GL_EXT_clip_volume_hint GL_EXT_compiled_vertex_array GL_EXT_copy_texture GL_EXT_draw_range_elements GL_EXT_fog_coord GL_EXT_multi_draw_arrays GL_EXT_packed_pixels GL_EXT_paletted_texture GL_EXT_polygon_offset GL_EXT_rescale_normal GL_EXT_secondary_color GL_EXT_separate_specular_color GL_EXT_shared_texture_palette GL_EXT_stencil_wrap GL_EXT_subtexture GL_EXT_texture GL_EXT_texture3D GL_EXT_texture_edge_clamp GL_EXT_texture_env_add GL_EXT_texture_lod_bias GL_EXT_texture_object GL_EXT_vertex_array GL_APPLE_packed_pixels GL_IBM_multimode_draw_arrays GL_IBM_rasterpos_clip GL_INGR_blend_func_separate GL_MESA_window_pos GL_NV_light_max_exponent GL_NV_texgen_reflection GL_SGIS_generate_mipmap GL_SGIS_texture_edge_clamp GL_SGIS_texture_lod GL_SUN_multi_draw_arrays WGL_3DFX_gamma_control WGL_EXT_swap_control WGL_EXT_extensions_string WGL_ARB_extensions_string
+NVEXT 0
+PROC glCombinerParameterfvNV wgl=1 drv=1 export=1 same=1
+PROC glCombinerParameterivNV wgl=1 drv=1 export=1 same=1
+PROC glCombinerParameterfNV wgl=1 drv=1 export=1 same=1
+PROC glCombinerParameteriNV wgl=1 drv=1 export=1 same=1
+PROC glCombinerInputNV wgl=1 drv=1 export=1 same=1
+PROC glCombinerOutputNV wgl=1 drv=1 export=1 same=1
+PROC glFinalCombinerInputNV wgl=1 drv=1 export=1 same=1
+PROC glGetCombinerInputParameterfvNV wgl=1 drv=1 export=1 same=1
+PROC glGetCombinerInputParameterivNV wgl=1 drv=1 export=1 same=1
+PROC glGetCombinerOutputParameterfvNV wgl=1 drv=1 export=1 same=1
+PROC glGetCombinerOutputParameterivNV wgl=1 drv=1 export=1 same=1
+PROC glGetFinalCombinerInputParameterfvNV wgl=1 drv=1 export=1 same=1
+PROC glGetFinalCombinerInputParameterivNV wgl=1 drv=1 export=1 same=1
+PROCS 13/13
+SAFE enable=500 disable=500 isenabled=0/500 num=5a5a5a5a/500 max=5a5a5a5a/500 clamp=55/500 c0=-7,-7,-7,-7/500 c1=-7,-7,-7,-7/500 reg=5a5a5a5a/500
+STEP 01 A fill hash=41e920b5b9b9eb78 verts=2607 calls=144 state=956a02b6b5bb95e3 draws=144
+STEP 02 A falloff alpha hash=713478fcabaebee9 verts=2976 calls=167 state=d431b0118af7d55a draws=167
+STEP 03 A dot3 vertex n/a hash=713478fcabaebee9 verts=2976 calls=167 state=d431b0118af7d55a draws=167
+STEP 04 A dot3 palette n/a hash=713478fcabaebee9 verts=2976 calls=167 state=d431b0118af7d55a draws=167
+STEP 05 A diffuse hash=7ca6a906feb66d52 verts=3329 calls=192 state=211fcb08812837d1 draws=192
+STEP 06 A cube dropped hash=f691cb409fda2528 verts=3758 calls=197 state=40ea018c414b616d draws=197
+STEP 07 A two-sided stencil n/a hash=f691cb409fda2528 verts=3758 calls=197 state=40ea018c414b616d draws=197
+STEP 08 A plain textured hash=e66b641182d267fe verts=4134 calls=208 state=2e96ca5ec6ad0da6 draws=208
+ERR phaseA 0
+DONE

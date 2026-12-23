@@ -1,0 +1,12 @@
+# the binaries of the Wine run (none of them kept here): retrogl.dll = the DLL aed1d79c of this step,
+# retrogl_ref.dll = 0.1.105 (perf_1221/icd0105), glide3x.dll = the recording fake Glide (tools/glide3rec_gen.py),
+# the probes built from tools/nv10_probe.c and tools/nv10s3_probe.c, the evaluator from tools/nv10s3_eval.c,
+# and d3pal/: the d3pal probe and its palette-recording fake Glide
+aed1d79c01380289a1157257e473418b  retrogl.dll
+a73eb2b53d134e16d83e492016f6dbf2  retrogl_ref.dll
+36e7ddbf581b8e427f05589a52610bec  glide3x.dll
+e567aa4fda730efa3f40a7fce75b249a  nv10_probe.exe
+cf5db8852b49cde798aaed357e5a09e8  nv10s3_probe.exe
+53e1b7ea5bf98a5e748b48ad857c79ed  nv10s3_eval
+9554061cdd5996bafb816fe93ac9bc8a  d3pal/glide3x.dll
+8dcba27089d269969f7692c218fd6b2a  d3pal/d3pal_probe.exe

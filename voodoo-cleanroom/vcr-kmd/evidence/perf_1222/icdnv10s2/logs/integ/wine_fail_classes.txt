@@ -1,0 +1,24 @@
+$ python3 -I wine_fail_classes.py logs/integ/wine_s1_harness.txt logs/integ/wine_s2_harness.txt logs/integ/wine_s3_harness.txt logs/wine/s2t.trace logs/integ/wine_s2/s2t.trace
+S1's nv10_wine.sh: 78 FAIL line(s) besides RESULT, 78 explained, 0 UNEXPLAINED
+     42  s1-rgb       S1's checker: an RGB-writing draw under combiners was drawn (S3 draws P3/P5 by its program p35)
+     30  s1-zero      S1's checker: a draw was not S1's zero setup (S3 draws P1, P2 and A by programs)
+      6  s1-totals    S1's checker reads S1's totals line; S3's is another
+S2's nv10s2_wine.sh: 928 FAIL line(s) besides RESULT, 928 explained, 0 UNEXPLAINED
+    462  s2-drop      S2's checker: a colour draw S2 dropped was drawn (S3: p35)
+    334  s2-zero      S2's checker: a draw S2 drew with source alpha 0 was drawn by a program
+     49  s1-rgb       S1's checker: an RGB-writing draw under combiners was drawn (S3 draws P3/P5 by its program p35)
+     35  s1-zero      S1's checker: a draw was not S1's zero setup (S3 draws P1, P2 and A by programs)
+     26  s2-act       S2's checker: a D line's act and d3 are a program's (p1 6, p2v 3, av 8, p35 9)
+     11  s2-logline   S2's checker wants S2's log line; the DLL prints S3's
+      3  s2-totals    S2's checker reads S2's totals line; S3's names S3
+      2  s2-steps     S1's DLL and S3's draw A ambient differently (S3: program av); only that step
+      2  s2-unnamed   S2's checker does not name S3's acts
+      2  s2-walk      S2's trace walk stops after 25 problems; what follows is the rest of the trace (compared below)
+      1  ft-acts      S2's checker: the ft arm's classification; kind, variant, why, raw bits and soft are S2's, and only the act is a program's
+      1  s2-drawlines the same: the DRAW lines of s2s1 and s2 differ
+S3's nv10s3_wine.sh: 0 FAIL line(s) besides RESULT, 0 explained, 0 UNEXPLAINED
+s2t's trace (the probe's s2t arm): S2's DLL 823 lines, the final DLL 823 lines; 797 equal, 25 differ in act= and d3= alone, 1 differ otherwise:
+  S2:    D 577 n=54 nv=1 kind=color var=modulate why=s2 act=drop key=c164b025 raw=0x0 soft=0 look=32 miss=9 fb=0x0 d3=2 mask=rgb- serial=197 prims=1 count=378 verts=252
+  final: D 577 n=54 nv=1 kind=color var=modulate why=soft act=drop key=c164b025 raw=0x2 soft=1 look=32 miss=9 fb=0x0 d3=2 mask=rgb- serial=197 prims=1 count=378 verts=252
+UNEXPLAINED FAIL lines: 0
+rc=0

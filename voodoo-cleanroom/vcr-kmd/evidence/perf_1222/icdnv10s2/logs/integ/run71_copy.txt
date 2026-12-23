@@ -1,0 +1,3 @@
+$ voodoo-cleanroom/tools/nv10s0e_d3wine.sh copy /tmp/claude-1000/s/853737761776/scratchpad/nv10s2/integ/d3work
+nv10s0e: copied 17 files to /tmp/claude-1000/s/853737761776/scratchpad/nv10s2/integ/d3work/d3, each equal to its source; marker NV10S0E_TREE written
+rc=0 (95 s)

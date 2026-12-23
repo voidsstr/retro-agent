@@ -1,0 +1,24 @@
+# python3 logs/s3fix/mutation/dll_mutants_s3fix.py <scratch>  (4 workers; containers nv10s2-s3-500..503 for the review's harness, 510..513 for S3's; 211 s)
+D0 control: unmutated, must PASS: md5 2743363c8c194dd285dde2fe1270d367 (PE and export time/checksum zeroed fe19dd6ac66f45ba995c35530176e8b6), tag ok; equal to the shipped DLL but for the PE and export time stamps and the checksum
+  review harness: PASSED as it must (rc 0; 0 FAIL line(s); first: -)
+  s3 harness: PASSED as it must (rc 0; 0 FAIL line(s); first: -)
+R1 fxnvh_owns_unit0 true for P3/P5 too (a P3 hides the record: no global palette goes back): md5 c8d85cbffc4a90e87d3268360b1ef52b (PE and export time/checksum zeroed 21a26349e5951559da60de49bd325377), tag ok
+  review harness: KILLED (rc 1; 16 FAIL line(s); first: FAIL s3v palette record: o8_a sent 0 table(s), not 1)
+      also: FAIL s3v palette record: o8_p3pal2 sent 0 table(s), not 1
+      also: FAIL s3v palette record: o9_am sent 0 table(s), not 1
+      also: FAIL s3v palette record: o8_p3pal did not send the global palette back alone (type 3, the probe's palette): [(3, 'another table')]
+  s3 harness: SURVIVED (rc 0; 0 FAIL line(s); first: -)
+R2 the global-palette restore skipped for every NV state (design 5.6's wording): md5 0cd610d67badd4b456b68df32f95d449 (PE and export time/checksum zeroed 53faaefb5e9b87e50de2beefd87b0822), tag ok
+  review harness: KILLED (rc 1; 16 FAIL line(s); first: FAIL s3v palette record: o8_p3pal sent 0 table(s), not 1)
+      also: FAIL s3v palette record: o8_p3pal2 sent 0 table(s), not 1
+      also: FAIL s3v palette record: o9_am sent 0 table(s), not 1
+      also: FAIL s3v palette record: o8_p3pal did not send the global palette back alone (type 3, the probe's palette): []
+  s3 harness: SURVIVED (rc 0; 0 FAIL line(s); first: -)
+R3 the reuse key without the modelview-projection (tnl/t_reuse.h): md5 946d0567c5a9c802a5562e1b7e960130 (PE and export time/checksum zeroed d74ff9244df1756de7fa17e5c2cf7177), tag ok
+  review harness: KILLED (rc 1; 4 FAIL line(s); first: FAIL s3vr vs s3v: the probe's output differs beyond the extension string (CASE lines: vertex and state hashes, draws, palette downloads))
+      also: FAIL s3vr: reuse totals keyed 52 reused 51 (12852 vertices) transformed 1 dropped 0, not keyed 0+0 - want 52 keyed, 49 reused, 3 transformed, 0 else
+      also: FAIL s3dr vs s3d: the probe's output differs beyond the extension string (CASE lines: vertex and state hashes, draws, palette downloads)
+      also: FAIL s3dr: reuse totals keyed 52 reused 51 (12852 vertices) transformed 1 dropped 0, not keyed 0+0 - want 52 keyed, 49 reused, 3 transformed, 0 else
+  s3 harness: SURVIVED (rc 0; 0 FAIL line(s); first: -)
+TOTAL 3 mutants: the review's harness killed 3, S3's 0; D0 control: review passed, S3 passed
+rc=0

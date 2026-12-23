@@ -1,0 +1,38 @@
+$ cd <retro-agent worktree q2once>
+$ gcc -std=c11 -O0 -g -Wall -I tests/native -I tests/native/stubs tests/native/test_icd_nv10_hw.c -lm -o <scratch>/test_icd_nv10_hw
+# compiler output (0 warnings, 0 errors, rc 0):
+$ <scratch>/test_icd_nv10_hw
+== ICD 0.1.107-nv10 S3: the hardware programs, A's table and the palette owner (fxnvhw.h) ==
+    header: pinned copy: tests/native/fxnvhw_pin.h (== the fork's S3 fxnvhw.h)
+  [ ok ] header_under_test
+  [ ok ] each_kind_gets_its_state
+  [ ok ] the_units_each_state_emits
+  [ ok ] p1_is_exact
+    A paletted: worst 3.261 LSB; the byte-light table 5.546
+  [ ok ] a_paletted_is_within_4_lsb
+    A on _flat: worst 0.9960 LSB
+  [ ok ] a_on_flat_is_exact
+  [ ok ] a_unpaletted_is_the_flat_normals_term
+    P3/P5 V=modulate: worst 2.817 LSB
+    P3/P5 V=inverse: worst 2.753 LSB
+    P3/P5 V=ignore: worst 2.100 LSB
+  [ ok ] p3_p5_are_within_3_lsb
+    P2 draw mode, constant light: worst 3.498 LSB
+  [ ok ] p2_draw_mode_is_within_4_lsb
+    P2 vertex mode, constant light: the ratio fits (612697): worst 7.494 LSB; the ratio clamps (64935): 191.000; a flat term under 32 (90368): 255.000
+    cg (250, 128, 140), z 26: the normal facing the light 52, GL 237.85
+    cb (250, 140, 150), z 46: the normal facing the light 92, GL 245.78
+    cb, the flat normal: 46, GL 46.06
+  [ ok ] p2_vertex_mode_is_the_first_order_model
+  [ ok ] p2_reads_no_primary_colour
+  [ ok ] the_constants
+    P1: right 0.000, local/other swapped 255.000, iterated alpha in a combine 238.000
+    A: right 2.291, local/other swapped 254.000, iterated alpha in a combine 184.000
+    A _flat: right 0.948, local/other swapped 199.405, iterated alpha in a combine 186.239
+    P3: right 1.638, local/other swapped 198.400, iterated alpha in a combine 96.213
+    P2 draw: right 3.471, local/other swapped 255.000, iterated alpha in a combine 254.000
+    A's table halved 130.000, from the wrong vector 254.000; P2's halved 130.000
+  [ ok ] the_contract_mutations_fail
+  [ ok ] the_palette_owner
+-- ICD 0.1.107-nv10 S3: the hardware programs, A's table and the palette owner (fxnvhw.h): 14/14 tests passed --
+# exit 0

@@ -1,0 +1,57 @@
+$ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest tests/python/test_icd_nv10_source.py -p no:cacheprovider -rA   (tests/pytest.ini adds -q -rfEs)
+...................................................                      [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/python/test_icd_nv10_source.py::test_the_commits_change_what_they_say_and_nothing_else
+PASSED tests/python/test_icd_nv10_source.py::test_the_pin_is_the_forks_fxnv10_h_and_the_new_files_are_ours
+PASSED tests/python/test_icd_nv10_source.py::test_the_scanner_attributes_references_to_their_function
+PASSED tests/python/test_icd_nv10_source.py::test_every_new_reference_is_where_it_is_pinned
+PASSED tests/python/test_icd_nv10_source.py::test_the_extension_is_enabled_and_the_entry_points_installed_only_by_the_switch
+PASSED tests/python/test_icd_nv10_source.py::test_every_entry_point_checks_the_extension_first_and_a_no_change_returns_before_the_flush
+PASSED tests/python/test_icd_nv10_source.py::test_the_code_a_game_reaches_tests_only_what_the_switch_alone_can_set
+PASSED tests/python/test_icd_nv10_source.py::test_the_s1_zero_setup_writes_source_alpha_0_untextured
+PASSED tests/python/test_icd_nv10_source.py::test_the_s1_zero_setup_says_what_each_combine_gives
+PASSED tests/python/test_icd_nv10_source.py::test_the_switch_is_read_once_at_load_and_its_markers_are_words_it_reads
+PASSED tests/python/test_icd_nv10_source.py::test_the_sse2_check_knows_sse2_from_sse1
+PASSED tests/python/test_icd_nv10_source.py::test_the_candidate_dll_carries_the_build_and_no_sse2
+PASSED tests/python/test_icd_nv10_source.py::test_the_candidate_dll_imports_and_exports_what_0_1_105_does
+PASSED tests/python/test_icd_nv10_source.py::test_the_evidence_folder_holds_what_its_md5sums_say
+PASSED tests/python/test_icd_nv10_source.py::test_s2_the_commits_change_what_they_say_and_nothing_else
+PASSED tests/python/test_icd_nv10_source.py::test_s2_the_pin_is_the_forks_fxnvmatch_h_and_the_new_files_are_ours
+PASSED tests/python/test_icd_nv10_source.py::test_s2_every_new_reference_is_where_it_is_pinned
+PASSED tests/python/test_icd_nv10_source.py::test_s2_the_classifier_sits_where_section_5_4_puts_it
+PASSED tests/python/test_icd_nv10_source.py::test_s2_each_exemption_is_the_last_conjunct_of_the_seven_rules_the_design_names
+PASSED tests/python/test_icd_nv10_source.py::test_s2_the_hooks_run_only_under_combiners_or_where_the_switch_installed_them
+PASSED tests/python/test_icd_nv10_source.py::test_s2_the_totals_line_and_the_trace_records_are_the_documented_ones
+PASSED tests/python/test_icd_nv10_source.py::test_s2_the_dll_carries_the_build_the_trace_and_no_sse2
+PASSED tests/python/test_icd_nv10_source.py::test_s2_the_dll_imports_and_exports_what_0_1_105_does
+PASSED tests/python/test_icd_nv10_source.py::test_s2_the_evidence_folder_holds_what_its_md5sums_say
+PASSED tests/python/test_icd_nv10_source.py::test_s2r_the_review_commit_changes_only_what_it_says
+PASSED tests/python/test_icd_nv10_source.py::test_s2r_s1s_counters_are_printed_where_they_are_counted
+PASSED tests/python/test_icd_nv10_source.py::test_s2r_k_is_written_for_every_clear
+PASSED tests/python/test_icd_nv10_source.py::test_s2r_the_readme_documents_k_as_every_clear
+PASSED tests/python/test_icd_nv10_source.py::test_s2r_the_dll_carries_s1s_counters_and_no_sse2
+PASSED tests/python/test_icd_nv10_source.py::test_s2r_the_dll_imports_and_exports_what_0_1_105_does
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_scanner_finds_what_each_function_changed
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_commit_changes_what_it_says_and_nothing_else
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_pin_is_the_forks_fxnvhw_h_and_the_new_files_are_ours
+PASSED tests/python/test_icd_nv10_source.py::test_s3_fxnvhw_hs_mirrors_are_checked_against_glide_and_the_driver_at_compile_time
+PASSED tests/python/test_icd_nv10_source.py::test_s3_every_new_reference_is_where_it_is_pinned
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_draw_state_comes_from_fxnvhw_h_where_s1s_rule_was
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_combine_extension_rule_exempts_p2_by_the_combiners_themselves
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_palette_owner_acts_only_on_an_nv_table
+PASSED tests/python/test_icd_nv10_source.py::test_s3_p2s_combine_is_0_1_105s_dot3_pass_with_a_white_primary_only_under_combiners
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_vertices_carry_the_units_of_the_state_they_are_drawn_with
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_program_states_and_the_context_members_are_new_and_last
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_programs_line_prints_what_it_counts
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_dll_carries_the_programs_and_no_sse2
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_dll_imports_and_exports_what_0_1_105_does
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_wine_run_passed_on_this_dll
+PASSED tests/python/test_icd_nv10_source.py::test_s3_the_evidence_folder_lists_s3s_files
+PASSED tests/python/test_icd_nv10_source.py::test_s3fix_the_commit_is_one_comment_in_fxnvsetup_h
+PASSED tests/python/test_icd_nv10_source.py::test_s3fix_the_dll_is_s3s_but_for_the_time_stamps
+PASSED tests/python/test_icd_nv10_source.py::test_s3fix_the_wine_run_passed_on_this_dll
+PASSED tests/python/test_icd_nv10_source.py::test_s3fix_the_harness_runs_the_reviews_cases
+PASSED tests/python/test_icd_nv10_source.py::test_s3fix_the_evidence_folder_lists_the_reviews_files
+51 passed in 9.28s
+rc=0

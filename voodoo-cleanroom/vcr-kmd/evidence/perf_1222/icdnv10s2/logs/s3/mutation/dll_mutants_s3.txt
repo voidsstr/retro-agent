@@ -1,0 +1,115 @@
+$ python3 dll_mutants_s3.py <scratch>/mut2   (round 2: the probe with O6 and O7, the checker as in logs/s3/wine)
+D0 control: unmutated, must PASS: md5 8eb52c89e7e227e45bd189a044d396ce (PE and export time/checksum zeroed fe19dd6ac66f45ba995c35530176e8b6), tag ok; equal to the shipped DLL but for the PE and export time stamps and the checksum; PASSED as it must (rc 0; -)
+D1 P1: local and other swapped (TMU0 passes the upstream's alpha, not its own falloff): md5 f2598c15a28f2f04728288464dffea56 (PE and export time/checksum zeroed 50949712f7b0fee964ecb11a6f3dae31), tag ok; KILLED (rc 1; 4 FAIL line(s); first: FAIL s3v p1 (P1): combine slot 3 (13, 1, 0, 1, 0, 1, 0, 0, 0, 0), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0))
+      also: FAIL s3d p1 (P1): combine slot 3 (13, 1, 0, 1, 0, 1, 0, 0, 0, 0), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0)
+      also: FAIL s3v.p1                   P1, exact                                                      n=256     max 255.0000 mean 127.5000: over 0.001 LSB (worst i0,i1,ii,ch,hw,GL = 255,0,0,3,0,255.0000)
+      also: FAIL s3d.p1                   P1, exact                                                      n=256     max 255.0000 mean 127.5000: over 0.001 LSB (worst i0,i1,ii,ch,hw,GL = 255,0,0,3,0,255.0000)
+D2 A: local and other swapped on both TMUs: md5 9dc9a5087a90cc8beada90916c42f8fe (PE and export time/checksum zeroed 59fca4092f7446bf862d7ee219e97984), tag ok; KILLED (rc 1; 40 FAIL line(s); first: FAIL s3v a_pal (A): combine slot 1 (13, 1, 0, 1, 0, 1, 0, 0, 0, 0), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0); combine slot 3 (10, 1, 0, 1, 13, 0, 0, 0, 0, 0), not (13, 1, 0, 1, 10, 0, 0, 0, 0, 0))
+      also: FAIL s3v a_pal_again (A): combine slot 1 (13, 1, 0, 1, 0, 1, 0, 0, 0, 0), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0); combine slot 3 (10, 1, 0, 1, 13, 0, 0, 0, 0, 0), not (13, 1, 0, 1, 10, 0, 0, 0, 0, 0)
+      also: FAIL s3v a_pal2 (A): combine slot 1 (13, 1, 0, 1, 0, 1, 0, 0, 0, 0), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0); combine slot 3 (10, 1, 0, 1, 13, 0, 0, 0, 0, 0), not (13, 1, 0, 1, 10, 0, 0, 0, 0, 0)
+      also: FAIL s3v a_own (A): combine slot 1 (13, 1, 0, 1, 0, 1, 0, 0, 0, 0), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0); combine slot 3 (10, 1, 0, 1, 13, 0, 0, 0, 0, 0), not (13, 1, 0, 1, 10, 0, 0, 0, 0, 0)
+D3 P3/P5: local and other swapped on both TMUs: md5 92b39f64b6319e5867eaf26e93b5ee9c (PE and export time/checksum zeroed 46f314117ec38e95ded265ae68169787), tag ok; KILLED (rc 1; 16 FAIL line(s); first: FAIL s3v p3m (P3): combine slot 0 (14, 1, 0, 1, 17, 0, 0, 0, 0, 0), not (11, 1, 0, 1, 17, 0, 0, 0, 0, 0); combine slot 2 (11, 1, 0, 1, 14, 0, 0, 0, 0, 0), not (14, 1, 0, 1, 11, 0, 0, 0, 0, 0))
+      also: FAIL s3v p3i (P3): combine slot 0 (14, 1, 0, 1, 17, 0, 0, 0, 0, 0), not (11, 1, 0, 1, 17, 0, 0, 0, 0, 0); combine slot 2 (11, 1, 0, 1, 14, 0, 0, 0, 0, 0), not (14, 1, 0, 1, 11, 0, 0, 0, 0, 0)
+      also: FAIL s3v p3g (P3): combine slot 0 (14, 1, 0, 1, 17, 0, 0, 0, 0, 0), not (11, 1, 0, 1, 17, 0, 0, 0, 0, 0); combine slot 2 (11, 1, 0, 1, 14, 0, 0, 0, 0, 0), not (14, 1, 0, 1, 11, 0, 0, 0, 0, 0)
+      also: FAIL s3v p5 (P3): combine slot 0 (14, 1, 0, 1, 17, 0, 0, 0, 0, 0), not (11, 1, 0, 1, 17, 0, 0, 0, 0, 0); combine slot 2 (11, 1, 0, 1, 14, 0, 0, 0, 0, 0), not (14, 1, 0, 1, 11, 0, 0, 0, 0, 0)
+D4 the shift dropped (P2 in the vertex mode: the ratio palette holds half): md5 ad64de6067001df9d4a7807233ced163 (PE and export time/checksum zeroed 717bcc85979e46dafda1df9822d6a625), tag ok; KILLED (rc 1; 28 FAIL line(s); first: FAIL s3v p2c (P2): combine slot 1 (8, 1, 0, 1, 10, 0, 0, 0, 0, 0), not (8, 1, 0, 1, 10, 0, 0, 0, 1, 0))
+      also: FAIL s3v p2f (P2): combine slot 1 (8, 1, 0, 1, 10, 0, 0, 0, 0, 0), not (8, 1, 0, 1, 10, 0, 0, 0, 1, 0)
+      also: FAIL s3v p2n1 (P2): combine slot 1 (8, 1, 0, 1, 10, 0, 0, 0, 0, 0), not (8, 1, 0, 1, 10, 0, 0, 0, 1, 0)
+      also: FAIL s3v p2nv (P2): combine slot 1 (8, 1, 0, 1, 10, 0, 0, 0, 0, 0), not (8, 1, 0, 1, 10, 0, 0, 0, 1, 0)
+D5 A's table halved: md5 84edfc8552e87f3d065677dddaa48ce7 (PE and export time/checksum zeroed 66ed8681e15b0e29a34935504b2924ae), tag ok; KILLED (rc 1; 20 FAIL line(s); first: FAIL s3v.a_pal                A, the bump map paletted (A's table)                           n=65536   max 130.0000 mean 26.6765: over 4.000 LSB (worst i0,i1,ii,ch,hw,GL = 4,254,0,3,124,254.0000))
+      also: FAIL s3v.a_pal_again          A, the bump map paletted (A's table)                           n=65536   max 130.0000 mean 26.6765: over 4.000 LSB (worst i0,i1,ii,ch,hw,GL = 4,254,0,3,124,254.0000)
+      also: FAIL s3v.a_pal2               A, the bump map paletted (A's table)                           n=65536   max 127.0274 mean 12.8237: over 4.000 LSB (worst i0,i1,ii,ch,hw,GL = 221,254,0,3,120,247.0274)
+      also: FAIL s3v.a_own                A, the bump map paletted (A's table)                           n=65536   max 130.0000 mean 29.2256: over 4.000 LSB (worst i0,i1,ii,ch,hw,GL = 4,254,0,3,124,254.0000)
+D6 A's table built from C1, not C0: md5 ba39dc164abf9a1f61d6545b539dde2b (PE and export time/checksum zeroed 709516a07577365f18a28cd802121e87), tag ok; KILLED (rc 1; 24 FAIL line(s); first: FAIL s3v palette record: a_pal2 sent 0 table(s), not 1)
+      also: FAIL s3v: the ICD's counts [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 6, 4, 4, 1, 1, 12] (want [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 7, 3, 4, 1, 1, 12]), totals line lacks []
+      also: FAIL s3d palette record: a_pal2 sent 0 table(s), not 1
+      also: FAIL s3d: the ICD's counts [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 6, 4, 4, 1, 0, 12] (want [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 7, 3, 4, 1, 0, 12]), totals line lacks []
+D7 A's table built from C0 with x and y swapped: md5 082cf8ca8febcc84e72cd5ee86b13d9c (PE and export time/checksum zeroed 9085e8e7ebc504927766fde09a592b72), tag ok; KILLED (rc 1; 20 FAIL line(s); first: FAIL s3v.a_pal                A, the bump map paletted (A's table)                           n=65536   max 237.7771 mean 46.2089: over 4.000 LSB (worst i0,i1,ii,ch,hw,GL = 48,254,0,3,3,240.7771))
+      also: FAIL s3v.a_pal_again          A, the bump map paletted (A's table)                           n=65536   max 237.7771 mean 46.2089: over 4.000 LSB (worst i0,i1,ii,ch,hw,GL = 48,254,0,3,3,240.7771)
+      also: FAIL s3v.a_pal2               A, the bump map paletted (A's table)                           n=65536   max 255.0000 mean 52.9255: over 4.000 LSB (worst i0,i1,ii,ch,hw,GL = 79,255,0,3,255,0.0000)
+      also: FAIL s3v.a_own                A, the bump map paletted (A's table)                           n=65536   max 246.1550 mean 48.5012: over 4.000 LSB (worst i0,i1,ii,ch,hw,GL = 87,255,0,3,255,8.8450)
+D8 iterated alpha left in the frame buffer's alpha combine (every program x the primary's alpha): md5 73fa32793f9e422917ea89325d402fc0 (PE and export time/checksum zeroed fcaffa7b1bb0661965e6922d6b1953ef), tag ok; KILLED (rc 1; 60 FAIL line(s); first: FAIL s3v p1 (P1): combine slot 5 (1, 1, 0, 1, 8, 0, 0, 0, 0, 0), not (1, 1, 0, 1, 0, 1, 0, 0, 0, 0))
+      also: FAIL s3v a_pal (A): combine slot 5 (1, 1, 0, 1, 8, 0, 0, 0, 0, 0), not (1, 1, 0, 1, 0, 1, 0, 0, 0, 0)
+      also: FAIL s3v a_pal_again (A): combine slot 5 (1, 1, 0, 1, 8, 0, 0, 0, 0, 0), not (1, 1, 0, 1, 0, 1, 0, 0, 0, 0)
+      also: FAIL s3v a_pal2 (A): combine slot 5 (1, 1, 0, 1, 8, 0, 0, 0, 0, 0), not (1, 1, 0, 1, 0, 1, 0, 0, 0, 0)
+D9 iterated alpha left in A's TMU0 combine (table x the primary's alpha): md5 92f7d27ab295fad6c8973f2f83e58ba4 (PE and export time/checksum zeroed ef919ac5677a1846d9a39d122c3a341a), tag ok; KILLED (rc 1; 40 FAIL line(s); first: FAIL s3v a_pal (A): combine slot 3 (13, 1, 0, 1, 8, 0, 0, 0, 0, 0), not (13, 1, 0, 1, 10, 0, 0, 0, 0, 0))
+      also: FAIL s3v a_pal_again (A): combine slot 3 (13, 1, 0, 1, 8, 0, 0, 0, 0, 0), not (13, 1, 0, 1, 10, 0, 0, 0, 0, 0)
+      also: FAIL s3v a_pal2 (A): combine slot 3 (13, 1, 0, 1, 8, 0, 0, 0, 0, 0), not (13, 1, 0, 1, 10, 0, 0, 0, 0, 0)
+      also: FAIL s3v a_own (A): combine slot 3 (13, 1, 0, 1, 8, 0, 0, 0, 0, 0), not (13, 1, 0, 1, 10, 0, 0, 0, 0, 0)
+D10 a non-white primary on P2, the draw mode (its pass modulates by the iterated colour, as ARB's MODULATE): md5 0534831436c08037cdb9118b51adf1f5 (PE and export time/checksum zeroed fe8b688312ebdc8f372e4cf32b82c702), tag ok; KILLED (rc 1; 28 FAIL line(s); first: FAIL s3d p2c (P2): combine slot 0 (9, 1, 0, 1, 11, 0, 0, 0, 0, 0), not (11, 1, 0, 1, 0, 1, 0, 0, 0, 0); combine slot 1 (8, 1, 0, 1, 10, 0, 0, 0, 0, 0), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0))
+      also: FAIL s3d p2f (P2): combine slot 0 (9, 1, 0, 1, 11, 0, 0, 0, 0, 0), not (11, 1, 0, 1, 0, 1, 0, 0, 0, 0); combine slot 1 (8, 1, 0, 1, 10, 0, 0, 0, 0, 0), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0)
+      also: FAIL s3d p2n1 (P2): combine slot 0 (9, 1, 0, 1, 11, 0, 0, 0, 0, 0), not (11, 1, 0, 1, 0, 1, 0, 0, 0, 0); combine slot 1 (8, 1, 0, 1, 10, 0, 0, 0, 0, 0), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0)
+      also: FAIL s3d p2nv (P2): combine slot 0 (9, 1, 0, 1, 11, 0, 0, 0, 0, 0), not (11, 1, 0, 1, 0, 1, 0, 0, 0, 0); combine slot 1 (8, 1, 0, 1, 10, 0, 0, 0, 0, 0), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0)
+D11 a non-white primary on P2, the vertex mode with no light (fxnv_p2_white not called): md5 866ce4b9d05de1ee202a5c210c27d6bd (PE and export time/checksum zeroed f7300b0cfffc957f4b5297813e2d2b35), tag ok; KILLED (rc 1; 4 FAIL line(s); first: FAIL s3v o3_p2nol: an iterated RGB other than white in the vertex mode (['4d25c95a']))
+      also: FAIL s3v o3_p2nol: no light, and the vertices are not white (['4d25c95a']): P2 reads the primary colour
+      also: FAIL s3v: the ICD's counts [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 7, 3, 4, 1, 0, 12] (want [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 7, 3, 4, 1, 1, 12]), totals line lacks []
+      also: FAIL s3v.o3_p2nol=o5_nol_arb  P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 177.0000 mean 84.4414: 199 channel(s) differ from the ARB twin (worst 0,0,0,3,78,255.0000)
+D12 the no-light P2's colour array not white (alpha 0.5): md5 b46b6002b705f5f6bd89ad82e2ae96a9 (PE and export time/checksum zeroed 6b7d61a62e6d062d3258447a9eb34098), tag ok; KILLED (rc 1; 2 FAIL line(s); first: FAIL s3v o3_p2nol: no light, and the vertices are not white (['80ffffff']): P2 reads the primary colour)
+      also: FAIL s3v.o3_p2nol=o5_nol_arb  P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 125.0000 mean 59.0430: 199 channel(s) differ from the ARB twin (worst 0,0,0,3,130,255.0000)
+D13 the palette owner: A's table not recorded (the record left on the flat key keeps the G table): md5 8afa2ce4366746cebd3b4db87c415c6a (PE and export time/checksum zeroed fea657a7eed0c8e893ee09d67f1b33c8), tag ok; KILLED (rc 1; 17 FAIL line(s); first: FAIL s3v palette record: a_pal_again sent 1 table(s), not 0)
+      also: FAIL s3v palette record: o1_p2b sent 0 table(s), not 1
+      also: FAIL s3v palette record: o3_p2nol sent 0 table(s), not 1
+      also: FAIL s3v palette record: o4_a2 sent 1 table(s), not 0
+D14 the palette owner: the last DOT3 key not saved when A's table replaces it: md5 76ba5468577862b23bad1710e99a7ea5 (PE and export time/checksum zeroed ae489ec721c65d0a5f2b10b3686c181c), tag ok; KILLED (rc 1; 4 FAIL line(s); first: FAIL s3v palette record: o3: a P2 with no light after A sends the last DOT3 key (K1): NOT SO)
+      also: FAIL s3d palette record: o3: a P2 with no light after A sends the last DOT3 key (K1): NOT SO
+      also: FAIL s3v.o3_p2nol=o5_nol_arb  P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 162.0000 mean 55.4375: 227 channel(s) differ from the ARB twin (worst 79,0,0,3,8,170.0000)
+      also: FAIL s3d.o3_p2nol=o5_nol_arb  P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 134.0000 mean 51.0664: 230 channel(s) differ from the ARB twin (worst 4,0,0,3,255,121.0000)
+D15 the palette owner: a no-light render start after an NV table sends nothing: md5 864802cd7eb73345f6eeb6dcdc30e8e9 (PE and export time/checksum zeroed 57bb59bf13ae8bd38652b121df0a6b3c), tag ok; KILLED (rc 1; 6 FAIL line(s); first: FAIL s3v palette record: o3_p2nol sent 0 table(s), not 1)
+      also: FAIL s3v: the ICD's counts [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 7, 3, 5, 1, 1, 12] (want [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 7, 3, 4, 1, 1, 12]), totals line lacks []
+      also: FAIL s3d palette record: o3_p2nol sent 0 table(s), not 1
+      also: FAIL s3d: the ICD's counts [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 7, 3, 5, 1, 0, 12] (want [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 7, 3, 4, 1, 0, 12]), totals line lacks []
+D16 the palette owner: A's two-texture setup restores the global palette (the record not hidden): md5 10dbaa9059fe2a9eeac8017f6a826311 (PE and export time/checksum zeroed 99981c5eb4acf307bca779ccd38caaf5), tag ok; KILLED (rc 1; 38 FAIL line(s); first: FAIL s3v palette record: a_pal_again sent 1 table(s), not 0)
+      also: FAIL s3v palette record: a_pal2 sent 2 table(s), not 1
+      also: FAIL s3v palette record: o1_a sent 2 table(s), not 1
+      also: FAIL s3v palette record: o3_a sent 2 table(s), not 1
+D17 the palette owner: A's table kept across a changed light (the keep rule ignores it): md5 c6052e7d6f80c4e604e89551a14aac62 (PE and export time/checksum zeroed c4cd7bdcda8a5a74569923909f988fa7), tag ok; KILLED (rc 1; 6 FAIL line(s); first: FAIL s3v palette record: a_pal2 sent 0 table(s), not 1)
+      also: FAIL s3v: the ICD's counts [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 6, 4, 4, 1, 1, 12] (want [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 7, 3, 4, 1, 1, 12]), totals line lacks []
+      also: FAIL s3d palette record: a_pal2 sent 0 table(s), not 1
+      also: FAIL s3d: the ICD's counts [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 6, 4, 4, 1, 0, 12] (want [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 7, 3, 4, 1, 0, 12]), totals line lacks []
+D18 the palette owner: every combiner change drops the record (a P2 resends its table): md5 2980fd5f2eff8b62c11353058a0cf544 (PE and export time/checksum zeroed a9574a187635558da90257cc49ab6f92), tag ok; KILLED (rc 1; 22 FAIL line(s); first: FAIL s3v palette record: a_pal_again sent 1 table(s), not 0)
+      also: FAIL s3v palette record: p2f sent 2 table(s), not 1
+      also: FAIL s3v palette record: p2n1 sent 2 table(s), not 1
+      also: FAIL s3v palette record: p2nv sent 2 table(s), not 1
+D19 P3/P5: TMU1's constant C1 never set: md5 e79403544fb581293f0d9961f85fc879 (PE and export time/checksum zeroed 1f8d70645733a0805c229bc8fb81b355), tag ok; KILLED (rc 1; 16 FAIL line(s); first: FAIL s3v p3m (P3): TMU1's constant (0, 0, 0, 0), not C1 (204, 153, 102, 255))
+      also: FAIL s3v p3i (P3): TMU1's constant (0, 0, 0, 0), not C1 (204, 153, 102, 255)
+      also: FAIL s3v p3g (P3): TMU1's constant (0, 0, 0, 0), not C1 (204, 153, 102, 255)
+      also: FAIL s3v p5 (P3): TMU1's constant (0, 0, 0, 0), not C1 (77, 77, 128, 255)
+D20 P3/P5: C1 truncated, not rounded: md5 6d6155374cc90da97d0f20ed06a77918 (PE and export time/checksum zeroed 973cedd0191d7b3b99e93ccf525c6362), tag ok; KILLED (rc 1; 2 FAIL line(s); first: FAIL s3v p5 (P3): TMU1's constant (76, 76, 127, 255), not C1 (77, 77, 128, 255))
+      also: FAIL s3d p5 (P3): TMU1's constant (76, 76, 127, 255), not C1 (77, 77, 128, 255)
+D21 A unpaletted: its constant in the blue byte, not the alpha: md5 7e6d266de46f5a07a2f50037070c01bc (PE and export time/checksum zeroed 6d932bddb0397d21569fb3a816730e02), tag ok; KILLED (rc 1; 4 FAIL line(s); first: FAIL s3v.a_flat               A unpaletted: _flat exact (faithful)                           n=256     max 199.4050 mean 99.7025: over 0.999 LSB (worst i0,i1,ii,ch,hw,GL = 0,255,0,3,0,199.4050))
+      also: FAIL s3v.a_nmap               A unpaletted nmap: against GL at the flat normal (the program's reading) n=8192    max 199.4050 mean 99.7025: over 0.999 LSB (worst i0,i1,ii,ch,hw,GL = 0,255,0,3,0,199.40
+      also: FAIL s3d.a_flat               A unpaletted: _flat exact (faithful)                           n=256     max 199.4050 mean 99.7025: over 0.999 LSB (worst i0,i1,ii,ch,hw,GL = 0,255,0,3,0,199.4050)
+      also: FAIL s3d.a_nmap               A unpaletted nmap: against GL at the flat normal (the program's reading) n=8192    max 199.4050 mean 99.7025: over 0.999 LSB (worst i0,i1,ii,ch,hw,GL = 0,255,0,3,0,199.40
+D22 A unpaletted: unit 0's texture (the bump map) set up, not unit 1's: md5 ff63756c4becef2b37409d71b0a06c1d (PE and export time/checksum zeroed 5d826c3dd8c8c4979a941a168f2c3d47), tag ok; KILLED (rc 1; 8 FAIL line(s); first: FAIL s3v a_flat (AV): TMU0 holds flat, not fall)
+      also: FAIL s3v a_nmap (AV): TMU0 holds nmap, not fall
+      also: FAIL s3d a_flat (AV): TMU0 holds flat, not fall
+      also: FAIL s3d a_nmap (AV): TMU0 holds nmap, not fall
+D23 A's vertices carry unit 0's coordinates alone: md5 04987204334156dc34a3c2336bcfe8bb (PE and export time/checksum zeroed f77eef39bf44ea1189be583ec67749c6), tag ok; KILLED (rc 1; 18 FAIL line(s); first: FAIL s3v a_pal (A): the vertices carry ST0/ST1 10, not 11)
+      also: FAIL s3v a_pal_again (A): the vertices carry ST0/ST1 10, not 11
+      also: FAIL s3v a_pal2 (A): the vertices carry ST0/ST1 10, not 11
+      also: FAIL s3v a_own (A): the vertices carry ST0/ST1 10, not 11
+D24 an NV program's vertices untextured (S2's rule for every NV state): md5 f0abbfbd80ef74e7406284b6e96f82cd (PE and export time/checksum zeroed 03a7c0f7a9c80a92b347f0bcc692834f), tag ok; KILLED (rc 1; 26 FAIL line(s); first: FAIL s3v a_pal (A): the vertices carry ST0/ST1 10, not 11)
+      also: FAIL s3v a_pal_again (A): the vertices carry ST0/ST1 10, not 11
+      also: FAIL s3v a_pal2 (A): the vertices carry ST0/ST1 10, not 11
+      also: FAIL s3v a_own (A): the vertices carry ST0/ST1 10, not 11
+D25 the combine-extension exemption back on the NV states (S2's: P2 is FXD3S_DOT3): md5 4e1a6bb56001d36e51103da6d92811ea (PE and export time/checksum zeroed 2d1bc32a7c77667bb463994bde1fbf89), tag ok; KILLED (rc 1; 11 FAIL line(s); first: FAIL s3v o6_p2env (P2): combine slot 4 (9, 1, 0, 0, 0, 1, 0, 0, 0, 0), not (15, 1, 0, 1, 0, 1, 0, 0, 0, 0); combine slot 5 (0, 0, 0, 0, 0, 0, 0, 0, 0, 0), not (1, 1, 0, 1, 0, 1, 0, 0, 0, 0))
+      also: FAIL s3v o6_p2env: an iterated RGB other than white in the vertex mode (['4d25c95a'])
+      also: FAIL s3v palette record: o6_p2env sent 0 table(s), not 1
+      also: FAIL s3v: the ICD's counts [1, 10, 2, 4, 11, 0, 1, 10, 2, 4, 11, 7, 3, 4, 1, 1, 11] (want [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 7, 3, 4, 1, 1, 12]), totals line lacks ['drawn with source alpha 0 1, dr
+D26 FXD3S_IS_NV back to FXD3S_NV_ZERO alone (the program states lose their setup and exemptions): md5 5cd3385f29da08da5f1dab1f1a69aa8d (PE and export time/checksum zeroed f2ef3c039ddca7073e0259b2ab5441a7), tag ok; KILLED (rc 1; 88 FAIL line(s); first: FAIL s3v p1 (P1): combine slot 2 (9, 1, 0, 1, 11, 0, 0, 0, 0, 0), not (0, 0, 0, 0, 0, 1, 0, 0, 0, 0); combine slot 3 (8, 1, 0, 1, 10, 0, 0, 0, 0, 0), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0))
+      also: FAIL s3v a_pal (A): combine slot 0 (9, 1, 0, 1, 11, 0, 0, 0, 0, 0), not (0, 0, 0, 0, 0, 1, 0, 0, 0, 0); combine slot 1 (8, 1, 0, 1, 10, 0, 0, 0, 0, 0), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0); combine slo
+      also: FAIL s3v a_pal_again (A): combine slot 0 (9, 1, 0, 1, 11, 0, 0, 0, 0, 0), not (0, 0, 0, 0, 0, 1, 0, 0, 0, 0); combine slot 1 (8, 1, 0, 1, 10, 0, 0, 0, 0, 0), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0); combi
+      also: FAIL s3v a_pal2 (A): combine slot 0 (9, 1, 0, 1, 11, 0, 0, 0, 0, 0), not (0, 0, 0, 0, 0, 1, 0, 0, 0, 0); combine slot 1 (8, 1, 0, 1, 10, 0, 0, 0, 0, 0), not (10, 1, 0, 1, 0, 1, 0, 0, 0, 0); combine sl
+D27 the ARB path: the vertex mode's shift lost (fxsetup.h's environment tail): md5 4e6c0edd7b69cd82c252c712ee7326ab (PE and export time/checksum zeroed efb1eecd51880c0f0ae4d8bddfc12d1f), tag ok; KILLED (rc 1; 18 FAIL line(s); first: FAIL u1 vs r1: the STEP lines differ (8 vs 8))
+      also: FAIL u1 vs r1: the recorder's dumps differ
+      also: FAIL u1 vs r1: C:\retrogl.log differs beyond the nv10 lines and markers (64 vs 64 lines, first difference at line 49)
+      also: FAIL u3 vs r3: the CASE lines differ
+D29 the vertex units not chosen again on a state change no vertex-setup bit came with: md5 d092e0a1ae02969bc896a2216d92676d (PE and export time/checksum zeroed 2947d994a540413ed913ce53d78f88ac), tag ok; KILLED (rc 1; 2 FAIL line(s); first: FAIL s3v o7_zero (Z): the vertices carry ST0/ST1 11, not 10)
+      also: FAIL s3d o7_zero (Z): the vertices carry ST0/ST1 11, not 10
+D30 a no-light P2 in the draw mode drawn white too (the vertex-mode test dropped): md5 3eeae39faf706a40673c4f400563f4a5 (PE and export time/checksum zeroed 86afdb599f881a7985f10e1fcff847e8), tag ok; KILLED (rc 1; 2 FAIL line(s); first: FAIL s3d o3_p2nol: the draw mode's vertices are not the probe's primary colour)
+      also: FAIL s3d: the ICD's counts [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 7, 3, 4, 1, 1, 12] (want [1, 10, 2, 4, 12, 0, 1, 10, 2, 4, 12, 7, 3, 4, 1, 0, 12]), totals line lacks []
+Dold S2's candidate DLL itself (16d935a0, built from 436316a: no program for any kind): md5 16d935a01413855e0319abebc65cb59e; KILLED (rc 1; 171 FAIL line(s); first: FAIL s3v p3m: 0 draws (or not in the dump), not 1)
+      also: FAIL s3v p3i: 0 draws (or not in the dump), not 1
+      also: FAIL s3v p3g: 0 draws (or not in the dump), not 1
+      also: FAIL s3v p5: 0 draws (or not in the dump), not 1
+TOTAL 30 mutants, 30 killed; D0 control passed

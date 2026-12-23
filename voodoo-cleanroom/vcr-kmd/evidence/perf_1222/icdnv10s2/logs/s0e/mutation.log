@@ -1,0 +1,240 @@
+mutation runs (S0e, round 2: after the review), 2026-12-23 02:02, mirror /tmp/claude-1000/s/853737761776/scratchpad/nv10s2/s0e/mut/repo
+  input ee7de6885b05961ebf154a6b7eb2f0f9 tests/pytest.ini
+  input 4eaf914b920d6af3526378c30d8c17bd tests/python/test_nv10_trace.py
+  input 6511edc5cd87b34af452a5e8734841a7 voodoo-cleanroom/tools/nv10_trace_check.py
+  input 3b2c11bc90d356055a4f05c902fca9b3 voodoo-cleanroom/tools/nv10_trace_reduce.py
+  input 503a8b49cc4d837db5c010971c235615 voodoo-cleanroom/tools/nv10s0e_d3wine.sh
+  input faecc48ac505722283415b3da746da03 voodoo-cleanroom/tools/fixtures/nv10_retail_calls.json
+  input 2ec5835e9b0523b717522ed9fa14a4b2 voodoo-cleanroom/tools/fixtures/nv10_live_demo1.trace
+  input 403a9e467e8882c41032985bfeef4906 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/s0e/MD5SUMS (the evidence folder: 63 files besides it, as it lists them)
+BASELINE 209 passed, 0 failed, 0 errors
+C1   KILLED   nv10_trace_check.py | the translucent list's depth function is the design's literal LESS | 37 passed, 172 failed, 0 errors | failing: test_blend_light_unit1_t_is_zero, test_cli_exit_status, test_fixture_covers_every_reducer_feature, test_fixture_passes_every_check, test_fog_light_depth_equal_or_the_caps, test_lightlike_leaves_the_runs_reflections_and_shadows_alone, test_lightlike_reports_a_light_that_lost_the_state_naming_it, test_lists_a_one_sided_shadow_is_a_shadow_too, test_lists_fail_on_a_draw_outside_enable_disable, test_lists_fail_on_a_shadow_after_the_translucent_list, test_lists_fail_on_one_list_with_two_functions, test_lists_known_limit_a_translucent_list_drawn_equal_is_a_lights_list, test_per_draw_reports_s2s_kind_for_every_draw, test_programs_a_constant_color0_is_the_ambient_vector, test_state_a_one_rule_at_a_time, test_state_a_synthetic_window_passes, test_state_one_rule_at_a_time, test_state_p3p5_vertex_colour_variants, test_state_signature_holds_every_field_a_rule_reads, test_state_translucent_depth_is_lequal_not_the_designs_less, test_state_translucent_list_stencil_is_always, test_state_what_a_rule_does_not_read_passes, test_totals_capped_trace_may_only_be_below, test_totals_complete_trace_must_equal
+C2   KILLED   nv10_trace_check.py | the translucent list may use any stencil function | 208 passed, 1 failed, 0 errors | failing: test_state_translucent_list_stencil_is_always
+C3   KILLED   nv10_trace_check.py | P1's current coordinate read at S (component 0), not T | 206 passed, 3 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_p1_reads_t_of_one_half, test_state_signature_holds_every_field_a_rule_reads
+C4   KILLED   nv10_trace_check.py | P2's primary colour recorded but not judged | 208 passed, 1 failed, 0 errors | failing: test_p2colour_is_the_depth_fills_black
+C5   KILLED   nv10_trace_check.py | P3/P5's unit 1 texgen: S and T are enough | 204 passed, 5 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_p3p5_unit1_texgen_strq, test_state_signature_holds_every_field_a_rule_reads
+C6   KILLED   nv10_trace_check.py | P4's unit-1 array judged by its GL stride (0 or 16), not its bytes | 208 passed, 1 failed, 0 errors | failing: test_state_p4_unit1_array_is_16_bytes_whatever_its_gl_stride
+C7   KILLED   nv10_trace_check.py | P2 colour recorded for P4 draws, not P2 | 208 passed, 1 failed, 0 errors | failing: test_p2colour_is_the_depth_fills_black
+C8   KILLED   nv10_trace_check.py | one list may mix depth or stencil functions | 208 passed, 1 failed, 0 errors | failing: test_lists_fail_on_one_list_with_two_functions
+C9   KILLED   nv10_trace_check.py | a draw with combiners off inside a list is accepted | 208 passed, 1 failed, 0 errors | failing: test_lists_fail_on_a_draw_with_combiners_off_inside_a_list
+C10  KILLED   nv10_trace_check.py | a translucent list does not end the light | 207 passed, 2 failed, 0 errors | failing: test_lists_a_one_sided_shadow_is_a_shadow_too, test_lists_fail_on_a_shadow_after_the_translucent_list
+C11  KILLED   nv10_trace_check.py | a shadow is allowed after the global list (a third list is the limit) | 208 passed, 1 failed, 0 errors | failing: test_lists_fail_on_a_shadow_after_the_global_list
+C12  KILLED   nv10_trace_check.py | a shadow in the view's segment (before its light's clear) is accepted | 208 passed, 1 failed, 0 errors | failing: test_lists_fail_on_a_shadow_before_its_lights_clear
+C13  KILLED   nv10_trace_check.py | a '# window' line does not reset the contexts | 135 passed, 74 failed, 0 errors | failing: test_fixture_passes_every_check, test_lightlike_leaves_the_runs_reflections_and_shadows_alone, test_lists_fail_on_a_draw_outside_enable_disable, test_programs_a_constant_color0_is_the_ambient_vector, test_replay_fails_on_a_wrong_chg_flag, test_state_a_synthetic_window_passes, test_state_p3p5_vertex_colour_variants, test_state_signature_holds_every_field_a_rule_reads
+C14  KILLED   nv10_trace_check.py | a window keeps the replayed combiner state of the last one | 135 passed, 74 failed, 0 errors | failing: test_fixture_passes_every_check, test_lists_fail_on_a_draw_outside_enable_disable, test_programs_a_constant_color0_is_the_ambient_vector, test_replay_fails_on_a_missing_n_line, test_replay_fails_on_a_wrong_chg_flag, test_state_a_synthetic_window_passes, test_state_p3p5_vertex_colour_variants, test_state_signature_holds_every_field_a_rule_reads
+C15  KILLED   nv10_trace_check.py | a full trace may skip sequence numbers | 208 passed, 1 failed, 0 errors | failing: test_format_sequence_numbers
+C16  KILLED   nv10_trace_check.py | a reduced fixture's numbers may repeat | 208 passed, 1 failed, 0 errors | failing: test_format_sequence_numbers
+C17  KILLED   nv10_trace_check.py | records after the T line are accepted | 208 passed, 1 failed, 0 errors | failing: test_format_sequence_numbers
+C18  KILLED   nv10_trace_check.py | any format version is accepted | 207 passed, 2 failed, 0 errors | failing: test_cli_exit_status, test_format_scrubbed_values_only_in_a_reduced_fixture
+C19  KILLED   nv10_trace_check.py | a scrubbed vector value is accepted outside a reduced fixture | 208 passed, 1 failed, 0 errors | failing: test_format_scrubbed_values_only_in_a_reduced_fixture
+C20  KILLED   nv10_trace_check.py | a scrubbed S value is accepted outside a reduced fixture | 208 passed, 1 failed, 0 errors | failing: test_format_scrubbed_values_only_in_a_reduced_fixture
+C21  KILLED   nv10_trace_check.py | a GL error left by a combiner call is not a failure | 208 passed, 1 failed, 0 errors | failing: test_errors_fail_on_a_gl_error_not_on_a_pending_one
+C22  KILLED   nv10_trace_check.py | a pending error (err=?) is judged as an error | 117 passed, 92 failed, 0 errors | failing: test_blend_light_unit1_t_is_zero, test_cli_exit_status, test_errors_fail_on_a_gl_error_not_on_a_pending_one, test_fixture_passes_every_check, test_fog_light_depth_equal_or_the_caps, test_lightlike_leaves_the_runs_reflections_and_shadows_alone, test_lightlike_reports_a_light_that_lost_the_state_naming_it, test_lists_a_one_sided_shadow_is_a_shadow_too, test_lists_fail_on_a_draw_outside_enable_disable, test_lists_known_limit_a_translucent_list_drawn_equal_is_a_lights_list, test_programs_a_constant_color0_is_the_ambient_vector, test_state_a_synthetic_window_passes, test_state_p3p5_vertex_colour_variants, test_state_signature_holds_every_field_a_rule_reads, test_state_what_a_rule_does_not_read_passes, test_totals_capped_trace_may_only_be_below, test_totals_complete_trace_must_equal
+C23  KILLED   nv10_trace_check.py | a call that left an error is applied to the model | 208 passed, 1 failed, 0 errors | failing: test_errors_fail_on_a_gl_error_not_on_a_pending_one
+C24  KILLED   nv10_trace_check.py | no draw-time check of the N line in force | 208 passed, 1 failed, 0 errors | failing: test_replay_fails_on_a_missing_n_line
+C25  KILLED   nv10_trace_check.py | an N field is never compared with the calls | 208 passed, 1 failed, 0 errors | failing: test_replay_fails_on_a_wrong_n_field
+C26  KILLED   nv10_trace_check.py | chg is never judged | 206 passed, 3 failed, 0 errors | failing: test_errors_fail_on_a_gl_error_not_on_a_pending_one, test_replay_fails_on_a_wrong_chg_flag
+C27  KILLED   nv10_trace_check.py | S2's kind is not compared with the program the calls set | 205 passed, 4 failed, 0 errors | failing: test_cli_exit_status, test_kinds_fail_on_a_wrong_draw_record, test_state_p3p5_vertex_colour_variants
+C28  KILLED   nv10_trace_check.py | soft=1 is not seen | 208 passed, 1 failed, 0 errors | failing: test_kinds_fail_on_a_wrong_draw_record
+C29  KILLED   nv10_trace_check.py | act=sw and act=? are accepted under combiners | 207 passed, 2 failed, 0 errors | failing: test_kinds_fail_on_a_wrong_draw_record
+C30  KILLED   nv10_trace_check.py | why is not judged | 208 passed, 1 failed, 0 errors | failing: test_kinds_fail_on_a_wrong_draw_record
+C31  KILLED   nv10_trace_check.py | kind=unknown is not flagged by name | 208 passed, 1 failed, 0 errors | failing: test_kinds_fail_on_a_wrong_draw_record
+C32  KILLED   nv10_trace_check.py | an unclassified draw is not counted | 208 passed, 1 failed, 0 errors | failing: test_kinds_fail_on_a_wrong_draw_record
+C33  KILLED   nv10_trace_check.py | a program call matched by function, stage, portion and variable only | 208 passed, 1 failed, 0 errors | failing: test_programs_fail_on_a_changed_call
+C34  KILLED   nv10_trace_check.py | P3/P5's ZERO-inverted B input named modulate | 31 passed, 178 failed, 0 errors | failing: test_blend_light_unit1_t_is_zero, test_cli_exit_status, test_fixture_covers_every_reducer_feature, test_fixture_passes_every_check, test_fog_light_depth_equal_or_the_caps, test_kinds_fail_on_a_wrong_draw_record, test_lightlike_leaves_the_runs_reflections_and_shadows_alone, test_lightlike_reports_a_light_that_lost_the_state_naming_it, test_lists_a_one_sided_shadow_is_a_shadow_too, test_lists_fail_on_a_draw_outside_enable_disable, test_lists_known_limit_a_translucent_list_drawn_equal_is_a_lights_list, test_programs_a_constant_color0_is_the_ambient_vector, test_state_a_one_rule_at_a_time, test_state_a_synthetic_window_passes, test_state_one_rule_at_a_time, test_state_p1_reads_t_of_one_half, test_state_p3p5_unit1_texgen_strq, test_state_p3p5_vertex_colour_variants, test_state_signature_holds_every_field_a_rule_reads, test_state_translucent_depth_is_lequal_not_the_designs_less, test_state_translucent_list_stencil_is_always, test_state_what_a_rule_does_not_read_passes, test_totals_capped_trace_may_only_be_below, test_totals_complete_trace_must_equal
+C35  KILLED   nv10_trace_check.py | the passes never drawn are not listed | 205 passed, 4 failed, 0 errors | failing: test_fixture_passes_every_check, test_state_a_synthetic_window_passes, test_state_p3p5_vertex_colour_variants
+C36  KILLED   nv10_trace_check.py | a blend light's unit-1 T is not judged | 208 passed, 1 failed, 0 errors | failing: test_blend_light_unit1_t_is_zero
+C37  KILLED   nv10_trace_check.py | a fog light may use depth ALWAYS | 208 passed, 1 failed, 0 errors | failing: test_fog_light_depth_equal_or_the_caps
+C38  KILLED   nv10_trace_check.py | a blend light is never recognised | 208 passed, 1 failed, 0 errors | failing: test_blend_light_unit1_t_is_zero
+C39  KILLED   nv10_trace_check.py | a blend light's unit-1 texgen is not judged | 208 passed, 1 failed, 0 errors | failing: test_blend_light_unit1_t_is_zero
+C40  KILLED   nv10_trace_check.py | a blend light's depth function is not judged | 208 passed, 1 failed, 0 errors | failing: test_blend_light_unit1_t_is_zero
+C41  KILLED   nv10_trace_check.py | the must-be-zero totals are not judged | 203 passed, 6 failed, 0 errors | failing: test_totals_must_be_zero_over_the_whole_run
+C42  KILLED   nv10_trace_check.py | a capped trace's counts are not compared | 208 passed, 1 failed, 0 errors | failing: test_totals_capped_trace_may_only_be_below
+C43  KILLED   nv10_trace_check.py | a complete trace compared like a capped one | 208 passed, 1 failed, 0 errors | failing: test_totals_complete_trace_must_equal
+C44  KILLED   nv10_trace_check.py | unknown programs in the totals are not judged | 208 passed, 1 failed, 0 errors | failing: test_totals_must_be_zero_over_the_whole_run
+C45  KILLED   nv10_trace_check.py | the first totals line is read, not the last | 207 passed, 2 failed, 0 errors | failing: test_totals_capped_trace_may_only_be_below, test_totals_complete_trace_must_equal
+C46  KILLED   nv10_trace_check.py | why_form is not among the must-be-zero counts | 208 passed, 1 failed, 0 errors | failing: test_totals_must_be_zero_over_the_whole_run
+C47  KILLED   nv10_trace_check.py | per-draw output: draws with combiners off are not written | 208 passed, 1 failed, 0 errors | failing: test_per_draw_reports_s2s_kind_for_every_draw
+C48  KILLED   nv10_trace_check.py | the exit status is 0 whatever the result | 208 passed, 1 failed, 0 errors | failing: test_cli_exit_status
+C49  KILLED   nv10_trace_check.py | an unusable trace exits 1, like a failed check | 208 passed, 1 failed, 0 errors | failing: test_cli_exit_status
+K1   SURVIVED nv10_trace_check.py | CONTROL: a comment reworded | 209 passed, 0 failed, 0 errors
+K2   SURVIVED nv10_trace_check.py | CONTROL: six examples kept per check, not five | 209 passed, 0 failed, 0 errors
+R1   KILLED   nv10_trace_reduce.py | texgen planes kept | 208 passed, 1 failed, 0 errors | failing: test_fixture_holds_no_game_data
+R2   KILLED   nv10_trace_reduce.py | cur.tc1 never scrubbed | 208 passed, 1 failed, 0 errors | failing: test_fixture_holds_no_game_data
+R3   KILLED   nv10_trace_reduce.py | texture matrices kept | 208 passed, 1 failed, 0 errors | failing: test_fixture_holds_no_game_data
+R4   KILLED   nv10_trace_reduce.py | N's c1 kept | 208 passed, 1 failed, 0 errors | failing: test_fixture_holds_no_game_data
+R5   KILLED   nv10_trace_reduce.py | a NULL vector pointer scrubbed too | 208 passed, 1 failed, 0 errors | failing: test_fixture_holds_no_game_data
+R6   KILLED   nv10_trace_reduce.py | P1's T of 0.5 not kept | 208 passed, 1 failed, 0 errors | failing: test_fixture_holds_no_game_data
+R7   KILLED   nv10_trace_reduce.py | the feature 'split' not sought | 208 passed, 1 failed, 0 errors | failing: test_fixture_covers_every_reducer_feature
+R8   KILLED   nv10_trace_reduce.py | the gap rule off: a segment after an unrecorded combiner call is a window | 208 passed, 1 failed, 0 errors | failing: test_reducer_gap_rule_and_refusal
+R9   KILLED   nv10_trace_reduce.py | program calls do not open a gap | 208 passed, 1 failed, 0 errors | failing: test_reducer_gap_rule_and_refusal
+R10  KILLED   nv10_trace_reduce.py | a fixture with features missing is written anyway | 208 passed, 1 failed, 0 errors | failing: test_reducer_gap_rule_and_refusal
+A1   KILLED   nv10_trace_check.py | P2 unit-1 array byte stride 12 not judged | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A2   KILLED   nv10_trace_check.py | P2 colour array on accepted | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A3   KILLED   nv10_trace_check.py | P1 unit-0 matrix accepted | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A4   KILLED   nv10_trace_check.py | depth writes on accepted | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A5   KILLED   nv10_trace_check.py | alpha test on accepted | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A6   KILLED   nv10_trace_check.py | two-sided stencil under combiners accepted | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A7   KILLED   nv10_trace_check.py | stencil test off accepted | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A8   KILLED   nv10_trace_check.py | P3/P5 colour mask not judged | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A9   KILLED   nv10_trace_check.py | P1 colour mask not judged | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A10  KILLED   nv10_trace_check.py | P1 unit 1 may be on | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A11  KILLED   nv10_trace_check.py | P1 arrays may be on | 203 passed, 6 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A12  KILLED   nv10_trace_check.py | P4 blend not judged | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A13  KILLED   nv10_trace_check.py | st array never judged | 198 passed, 11 failed, 0 errors | failing: test_state_a_one_rule_at_a_time, test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A14  KILLED   nv10_trace_check.py | P3/P5 unit 1 array on accepted | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A15  KILLED   nv10_trace_check.py | P3/P5 ignore with colour array on accepted | 205 passed, 4 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_p3p5_vertex_colour_variants, test_state_signature_holds_every_field_a_rule_reads
+A16  KILLED   nv10_trace_check.py | P4 unit 1 not judged | 203 passed, 6 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A17  KILLED   nv10_trace_check.py | P2 unit 1 not judged | 203 passed, 6 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A18  KILLED   nv10_trace_check.py | A unit-1 T never judged | 207 passed, 2 failed, 0 errors | failing: test_state_a_one_rule_at_a_time
+A19  KILLED   nv10_trace_check.py | A blend not judged | 208 passed, 1 failed, 0 errors | failing: test_state_a_one_rule_at_a_time
+A20  KILLED   nv10_trace_check.py | A unit-1 texgen not judged | 207 passed, 2 failed, 0 errors | failing: test_state_a_one_rule_at_a_time
+A21  KILLED   nv10_trace_check.py | modulate/inverse colour array not judged | 207 passed, 2 failed, 0 errors | failing: test_state_p3p5_vertex_colour_variants
+A22  KILLED   nv10_trace_check.py | P1 blend not judged | 203 passed, 6 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A23  KILLED   nv10_trace_check.py | P2 blend not judged | 201 passed, 8 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A24  KILLED   nv10_trace_check.py | P3/P5 blend not judged | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A25  KILLED   nv10_trace_check.py | P4 unit 0 not judged | 205 passed, 4 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A26  KILLED   nv10_trace_check.py | P2 unit 0 not judged | 205 passed, 4 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A27  KILLED   nv10_trace_check.py | P3/P5 unit 0 not judged | 205 passed, 4 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A28  KILLED   nv10_trace_check.py | depth test off accepted | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A29  KILLED   nv10_trace_check.py | P4 mask not judged | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A30  KILLED   nv10_trace_check.py | P2 mask not judged | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A31  KILLED   nv10_trace_check.py | blend light unit-0 texgen not judged | 208 passed, 1 failed, 0 errors | failing: test_blend_light_unit1_t_is_zero
+A32  KILLED   nv10_trace_check.py | fog light unit-0 texgen not judged | 208 passed, 1 failed, 0 errors | failing: test_fog_light_depth_equal_or_the_caps
+A33  KILLED   nv10_trace_check.py | state signature cache keyed by kind only | 63 passed, 146 failed, 0 errors | failing: test_state_a_one_rule_at_a_time, test_state_one_rule_at_a_time, test_state_p1_reads_t_of_one_half, test_state_p3p5_unit1_texgen_strq, test_state_p3p5_vertex_colour_variants, test_state_signature_holds_every_field_a_rule_reads, test_state_translucent_depth_is_lequal_not_the_designs_less, test_state_translucent_list_stencil_is_always
+B1   KILLED   nv10_trace_check.py | _blend_replace accepts anything | 202 passed, 7 failed, 0 errors | failing: test_state_a_one_rule_at_a_time, test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+B2   KILLED   nv10_trace_check.py | shadow recognised only by two-sided stencil | 208 passed, 1 failed, 0 errors | failing: test_lists_a_one_sided_shadow_is_a_shadow_too
+B3   KILLED   nv10_trace_check.py | state checked by S2 kind instead of the program the calls set | 208 passed, 1 failed, 0 errors | failing: test_cli_exit_status
+B4   KILLED   nv10_trace_check.py | p2colour judged only when red is non-zero | 208 passed, 1 failed, 0 errors | failing: test_p2colour_is_the_depth_fills_black
+A34  KILLED   nv10_trace_check.py | draw outside Enable/Disable accepted | 208 passed, 1 failed, 0 errors | failing: test_lists_fail_on_a_draw_outside_enable_disable
+A35  KILLED   nv10_trace_check.py | no program in force accepted | 208 passed, 1 failed, 0 errors | failing: test_programs_fail_on_a_changed_call
+A36  KILLED   nv10_trace_check.py | P1 texgen not judged | 203 passed, 6 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+A37  KILLED   nv10_trace_check.py | P3/P5 unit 1 target not judged | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+S1   KILLED   nv10_trace_check.py | P1 signature without the colour mask | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+S2   KILLED   nv10_trace_check.py | P3/P5 signature without the colour array | 205 passed, 4 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_p3p5_vertex_colour_variants, test_state_signature_holds_every_field_a_rule_reads
+S3   KILLED   nv10_trace_check.py | A signature without unit 1's current coordinate | 207 passed, 2 failed, 0 errors | failing: test_state_a_one_rule_at_a_time
+S4   KILLED   nv10_trace_check.py | P4 signature without unit 1's matrix | 208 passed, 1 failed, 0 errors | failing: test_state_signature_holds_every_field_a_rule_reads
+S5   KILLED   nv10_trace_check.py | P2 signature without unit 1's matrix | 208 passed, 1 failed, 0 errors | failing: test_state_signature_holds_every_field_a_rule_reads
+S6   KILLED   nv10_trace_check.py | P1 signature without unit 0's current coordinate | 204 passed, 5 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_p1_reads_t_of_one_half, test_state_signature_holds_every_field_a_rule_reads
+S7   KILLED   nv10_trace_check.py | P1 signature without unit 0's matrix | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+S8   KILLED   nv10_trace_check.py | P2 signature without unit 1's array | 203 passed, 6 failed, 0 errors | failing: test_state_signature_holds_every_field_a_rule_reads
+S9   KILLED   nv10_trace_check.py | P3/P5 signature without unit 1's texgen R | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+S10  KILLED   nv10_trace_check.py | P4 signature without the blend | 208 passed, 1 failed, 0 errors | failing: test_state_signature_holds_every_field_a_rule_reads
+BL1  KILLED   nv10_trace_check.py | _blend_is: any equation | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+BL2  KILLED   nv10_trace_check.py | _blend_is: the colour factors only | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+BL3  KILLED   nv10_trace_check.py | _blend_is: blending may be off | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+BL4  KILLED   nv10_trace_check.py | _blend_replace: blend off is not enough (the design says off) | 208 passed, 1 failed, 0 errors | failing: test_state_what_a_rule_does_not_read_passes
+BL5  KILLED   nv10_trace_check.py | _blend_replace: any equation | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+BL6  KILLED   nv10_trace_check.py | _blend_replace: the colour factors only | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+AR1  KILLED   nv10_trace_check.py | st array: any type | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+AR2  KILLED   nv10_trace_check.py | st array: any size | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+AR3  KILLED   nv10_trace_check.py | P2 unit-1 array: any size | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+AR4  KILLED   nv10_trace_check.py | P2 unit-1 array: any type | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+AR5  KILLED   nv10_trace_check.py | P4 unit-1 array: any size | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+AR6  KILLED   nv10_trace_check.py | P4 unit-1 array: any type | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+AR7  KILLED   nv10_trace_check.py | P4 unit-1 array: any stride | 206 passed, 3 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_p4_unit1_array_is_16_bytes_whatever_its_gl_stride, test_state_signature_holds_every_field_a_rule_reads
+AR8  KILLED   nv10_trace_check.py | modulate/inverse colour array: any size | 207 passed, 2 failed, 0 errors | failing: test_state_p3p5_vertex_colour_variants
+AR9  KILLED   nv10_trace_check.py | modulate/inverse colour array: any type | 207 passed, 2 failed, 0 errors | failing: test_state_p3p5_vertex_colour_variants
+AR10 KILLED   nv10_trace_check.py | P1: a colour array accepted | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+AR11 KILLED   nv10_trace_check.py | P1: unit 1's array accepted | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+AR12 KILLED   nv10_trace_check.py | P3/P5's unit 1 texgen: S, T, Q among others is enough | 205 passed, 4 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+AU1  KILLED   nv10_trace_check.py | A unit 0 not judged | 207 passed, 2 failed, 0 errors | failing: test_state_a_one_rule_at_a_time
+AU2  KILLED   nv10_trace_check.py | A colour mask not judged | 208 passed, 1 failed, 0 errors | failing: test_state_a_one_rule_at_a_time
+AU3  KILLED   nv10_trace_check.py | A unit 1's target not judged | 208 passed, 1 failed, 0 errors | failing: test_state_a_one_rule_at_a_time
+AU4  KILLED   nv10_trace_check.py | P1 unit 0's target not judged | 207 passed, 2 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+AU5  KILLED   nv10_trace_check.py | A's st array not judged | 208 passed, 1 failed, 0 errors | failing: test_state_a_one_rule_at_a_time
+AU6  KILLED   nv10_trace_check.py | P1's scrubbed current T accepted | 206 passed, 3 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_p1_reads_t_of_one_half, test_state_signature_holds_every_field_a_rule_reads
+AU7  KILLED   nv10_trace_check.py | A's scrubbed current T accepted | 208 passed, 1 failed, 0 errors | failing: test_state_a_one_rule_at_a_time
+AU8  KILLED   nv10_trace_check.py | P1's unit 0 texgen: S among others is enough | 205 passed, 4 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads
+AU9  KILLED   nv10_trace_check.py | A's unit 1 texgen: S among others is enough | 208 passed, 1 failed, 0 errors | failing: test_state_a_one_rule_at_a_time
+DF1  KILLED   nv10_trace_check.py | any depth function accepted under combiners | 206 passed, 3 failed, 0 errors | failing: test_state_one_rule_at_a_time, test_state_signature_holds_every_field_a_rule_reads, test_state_translucent_depth_is_lequal_not_the_designs_less
+V1   KILLED   nv10_trace_check.py | P3/P5's PRIMARY_COLOR identity B named inverse | 206 passed, 3 failed, 0 errors | failing: test_fixture_passes_every_check, test_state_p3p5_vertex_colour_variants
+AC1  KILLED   nv10_trace_check.py | A's ambient vector with alpha 0 | 208 passed, 1 failed, 0 errors | failing: test_programs_a_constant_color0_is_the_ambient_vector
+AC2  KILLED   nv10_trace_check.py | A's CONSTANT_COLOR0 never compared | 208 passed, 1 failed, 0 errors | failing: test_programs_a_constant_color0_is_the_ambient_vector
+AC3  KILLED   nv10_trace_check.py | the ambient vector compared on P1's program, not A's | 208 passed, 1 failed, 0 errors | failing: test_programs_a_constant_color0_is_the_ambient_vector
+L1   KILLED   nv10_trace_check.py | no light candidate | 203 passed, 6 failed, 0 errors | failing: test_lightlike_reports_a_light_that_lost_the_state_naming_it
+L2   KILLED   nv10_trace_check.py | the reflection cube map's texgen taken for a light's | 116 passed, 93 failed, 0 errors | failing: test_blend_light_unit1_t_is_zero, test_cli_exit_status, test_fixture_covers_every_reducer_feature, test_fixture_passes_every_check, test_fog_light_depth_equal_or_the_caps, test_lightlike_leaves_the_runs_reflections_and_shadows_alone, test_lightlike_reports_a_light_that_lost_the_state_naming_it, test_lists_a_one_sided_shadow_is_a_shadow_too, test_lists_fail_on_a_draw_outside_enable_disable, test_lists_fail_on_a_shadow_after_the_translucent_list, test_lists_known_limit_a_translucent_list_drawn_equal_is_a_lights_list, test_programs_a_constant_color0_is_the_ambient_vector, test_state_a_synthetic_window_passes, test_state_p3p5_vertex_colour_variants, test_state_signature_holds_every_field_a_rule_reads, test_state_what_a_rule_does_not_read_passes, test_totals_capped_trace_may_only_be_below, test_totals_complete_trace_must_equal
+L3   KILLED   nv10_trace_check.py | eye-linear texgen not a light candidate | 207 passed, 2 failed, 0 errors | failing: test_lightlike_leaves_the_runs_reflections_and_shadows_alone, test_lightlike_reports_a_light_that_lost_the_state_naming_it
+L4   KILLED   nv10_trace_check.py | a light candidate counted, not reported | 203 passed, 6 failed, 0 errors | failing: test_lightlike_reports_a_light_that_lost_the_state_naming_it
+L5   KILLED   nv10_trace_check.py | unit 1's texgen not looked at | 208 passed, 1 failed, 0 errors | failing: test_lightlike_reports_a_light_that_lost_the_state_naming_it
+L6   KILLED   nv10_trace_check.py | lightlike not among the checks | 203 passed, 6 failed, 0 errors | failing: test_lightlike_reports_a_light_that_lost_the_state_naming_it
+L7   KILLED   nv10_trace_check.py | a draw writing no colour, not a shadow, may be a light | 208 passed, 1 failed, 0 errors | failing: test_lightlike_leaves_the_runs_reflections_and_shadows_alone
+L8   KILLED   nv10_trace_check.py | a light candidate reported as a blend light | 203 passed, 6 failed, 0 errors | failing: test_lightlike_reports_a_light_that_lost_the_state_naming_it
+LK1  KILLED   nv10_trace_check.py | the translucent list named a light list | 201 passed, 8 failed, 0 errors | failing: test_fixture_covers_every_reducer_feature, test_fixture_passes_every_check, test_lists_a_one_sided_shadow_is_a_shadow_too, test_lists_fail_on_a_shadow_after_the_translucent_list, test_lists_fail_on_one_list_with_two_functions, test_lists_known_limit_a_translucent_list_drawn_equal_is_a_lights_list, test_state_translucent_depth_is_lequal_not_the_designs_less, test_state_translucent_list_stencil_is_always
+CU1  KILLED   nv10_trace_check.py | the cull state judged (with the alpha test) | 208 passed, 1 failed, 0 errors | failing: test_state_what_a_rule_does_not_read_passes
+CU2  KILLED   nv10_trace_check.py | a list's stencil operations judged | 208 passed, 1 failed, 0 errors | failing: test_state_what_a_rule_does_not_read_passes
+CU3  KILLED   nv10_trace_check.py | the cull state in A's signature | 208 passed, 1 failed, 0 errors | failing: test_s0e_readme_says_what_is_judged_and_where_the_scratch_lived
+H1   KILLED   nv10s0e_d3wine.sh | a run accepts a tree outside the workdir | 208 passed, 1 failed, 0 errors | failing: test_harness_refuses_a_tree_its_copy_step_did_not_make
+H2   KILLED   nv10s0e_d3wine.sh | no marker needed | 208 passed, 1 failed, 0 errors | failing: test_harness_refuses_a_tree_its_copy_step_did_not_make
+H3   KILLED   nv10s0e_d3wine.sh | any workdir's marker accepted | 208 passed, 1 failed, 0 errors | failing: test_harness_refuses_a_tree_its_copy_step_did_not_make
+H4   KILLED   nv10s0e_d3wine.sh | the tree's symlinks not resolved | 208 passed, 1 failed, 0 errors | failing: test_harness_refuses_a_tree_its_copy_step_did_not_make
+H5   KILLED   nv10s0e_d3wine.sh | copy writes over an existing copy | 207 passed, 2 failed, 0 errors | failing: test_harness_copy_makes_the_tree_a_run_accepts, test_harness_copy_refuses_before_it_writes
+H6   KILLED   nv10s0e_d3wine.sh | a failed copy is left behind | 208 passed, 1 failed, 0 errors | failing: test_harness_copy_makes_the_tree_a_run_accepts
+H7   KILLED   nv10s0e_d3wine.sh | the key file's hash written down | 208 passed, 1 failed, 0 errors | failing: test_harness_copy_makes_the_tree_a_run_accepts
+H8   KILLED   nv10s0e_d3wine.sh | a run does not check its tree | 208 passed, 1 failed, 0 errors | failing: test_harness_refuses_a_tree_its_copy_step_did_not_make
+H9   KILLED   nv10s0e_d3wine.sh | copy takes any DOOM3.exe | 208 passed, 1 failed, 0 errors | failing: test_harness_copy_refuses_before_it_writes
+H10  KILLED   nv10s0e_d3wine.sh | copy's marker names no workdir | 208 passed, 1 failed, 0 errors | failing: test_harness_copy_makes_the_tree_a_run_accepts
+H11  KILLED   nv10s0e_d3wine.sh | a run takes any DOOM3.exe in its tree | 208 passed, 1 failed, 0 errors | failing: test_harness_refuses_a_tree_its_copy_step_did_not_make
+LI1  KILLED   nv10_trace_check.py | the checker's licence line removed | 208 passed, 1 failed, 0 errors | failing: test_s0e_tools_say_they_are_our_own_mit_code
+LI2  KILLED   nv10_trace_reduce.py | the reducer's licence line removed | 208 passed, 1 failed, 0 errors | failing: test_s0e_tools_say_they_are_our_own_mit_code
+LI3  KILLED   nv10s0e_d3wine.sh | the harness's licence line removed | 208 passed, 1 failed, 0 errors | failing: test_s0e_tools_say_they_are_our_own_mit_code
+D1   KILLED   README.md | F3: the README claims cull is judged again | 207 passed, 2 failed, 0 errors | failing: test_s0e_evidence_folder_holds_what_its_md5sums_say, test_s0e_readme_says_what_is_judged_and_where_the_scratch_lived
+D2   KILLED   README.md | F2: the README's 'stencil ALWAYS in every one' again | 207 passed, 2 failed, 0 errors | failing: test_s0e_evidence_folder_holds_what_its_md5sums_say, test_s0e_readme_says_what_is_judged_and_where_the_scratch_lived
+D3   KILLED   README.md | F4: where the game copy lived not stated | 207 passed, 2 failed, 0 errors | failing: test_s0e_evidence_folder_holds_what_its_md5sums_say, test_s0e_readme_says_what_is_judged_and_where_the_scratch_lived
+M1   KILLED   MD5SUMS | MD5SUMS without the README | 208 passed, 1 failed, 0 errors | failing: test_s0e_evidence_folder_holds_what_its_md5sums_say
+M2   KILLED   MD5SUMS | MD5SUMS with a wrong hash | 208 passed, 1 failed, 0 errors | failing: test_s0e_evidence_folder_holds_what_its_md5sums_say
+
+per test: the mutants that kill it
+  test_fixture_passes_every_check                                    C1, C13, C14, C22, C34, C35, V1, L2, LK1
+  test_fixture_holds_no_game_data                                    R1, R2, R3, R4, R5, R6
+  test_fixture_covers_every_reducer_feature                          C1, C34, R7, L2, LK1
+  test_per_draw_reports_s2s_kind_for_every_draw                      C1, C47
+  test_cli_exit_status                                               C1, C18, C22, C27, C34, C48, C49, B3, L2
+  test_programs_fail_on_a_changed_call                               C33, A35
+  test_kinds_fail_on_a_wrong_draw_record                             C27, C28, C29, C30, C31, C32, C34
+  test_state_translucent_list_stencil_is_always                      C1, C2, C34, A33, LK1
+  test_state_translucent_depth_is_lequal_not_the_designs_less        C1, C34, A33, DF1, LK1
+  test_state_p1_reads_t_of_one_half                                  C3, C34, A33, S6, AU6
+  test_p2colour_is_the_depth_fills_black                             C4, C7, B4
+  test_state_p3p5_unit1_texgen_strq                                  C5, C34, A33
+  test_state_p4_unit1_array_is_16_bytes_whatever_its_gl_stride       C6, AR7
+  test_lists_fail_on_one_list_with_two_functions                     C1, C8, LK1
+  test_lists_fail_on_a_draw_with_combiners_off_inside_a_list         C9
+  test_lists_fail_on_a_shadow_after_the_translucent_list             C1, C10, L2, LK1
+  test_lists_fail_on_a_shadow_after_the_global_list                  C11
+  test_lists_fail_on_a_shadow_before_its_lights_clear                C12
+  test_format_sequence_numbers                                       C15, C16, C17
+  test_format_scrubbed_values_only_in_a_reduced_fixture              C18, C19, C20
+  test_errors_fail_on_a_gl_error_not_on_a_pending_one                C21, C22, C23, C26
+  test_replay_fails_on_a_missing_n_line                              C14, C24
+  test_replay_fails_on_a_wrong_n_field                               C25
+  test_replay_fails_on_a_wrong_chg_flag                              C13, C14, C26
+  test_lists_fail_on_a_draw_outside_enable_disable                   C1, C13, C14, C22, C34, A34, L2
+  test_lists_a_one_sided_shadow_is_a_shadow_too                      C1, C10, C22, C34, B2, L2, LK1
+  test_state_one_rule_at_a_time                                      C1, C3, C5, C34, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A22, A23, A24, A25, A26, A27, A28, A29, A30, A33, B1, A36, A37, S1, S2, S6, S7, S9, BL1, BL2, BL3, BL5, BL6, AR1, AR2, AR3, AR4, AR5, AR6, AR7, AR10, AR11, AR12, AU4, AU6, AU8, DF1
+  test_state_what_a_rule_does_not_read_passes                        C1, C22, C34, BL4, L2, CU1, CU2
+  test_state_signature_holds_every_field_a_rule_reads                C1, C3, C5, C13, C14, C22, C34, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A22, A23, A24, A25, A26, A27, A28, A29, A30, A33, B1, A36, A37, S1, S2, S4, S5, S6, S7, S8, S9, S10, BL1, BL2, BL3, BL5, BL6, AR1, AR2, AR3, AR4, AR5, AR6, AR7, AR10, AR11, AR12, AU4, AU6, AU8, DF1, L2
+  test_state_a_synthetic_window_passes                               C1, C13, C14, C22, C34, C35, L2
+  test_state_a_one_rule_at_a_time                                    C1, C34, A13, A18, A19, A20, A33, B1, S3, AU1, AU2, AU3, AU5, AU7, AU9
+  test_state_p3p5_vertex_colour_variants                             C1, C13, C14, C22, C27, C34, C35, A15, A21, A33, S2, AR8, AR9, V1, L2
+  test_programs_a_constant_color0_is_the_ambient_vector              C1, C13, C14, C22, C34, AC1, AC2, AC3, L2
+  test_totals_capped_trace_may_only_be_below                         C1, C22, C34, C42, C45, L2
+  test_totals_complete_trace_must_equal                              C1, C22, C34, C43, C45, L2
+  test_totals_must_be_zero_over_the_whole_run                        C41, C44, C46
+  test_blend_light_unit1_t_is_zero                                   C1, C22, C34, C36, C38, C39, C40, A31, L2
+  test_fog_light_depth_equal_or_the_caps                             C1, C22, C34, C37, A32, L2
+  test_lightlike_reports_a_light_that_lost_the_state_naming_it       C1, C22, C34, L1, L2, L3, L4, L5, L6, L8
+  test_lightlike_leaves_the_runs_reflections_and_shadows_alone       C1, C13, C22, C34, L2, L3, L7
+  test_lists_known_limit_a_translucent_list_drawn_equal_is_a_lights_list C1, C22, C34, L2, LK1
+  test_reducer_gap_rule_and_refusal                                  R8, R9, R10
+  test_harness_refuses_a_tree_its_copy_step_did_not_make             H1, H2, H3, H4, H8, H11
+  test_harness_copy_refuses_before_it_writes                         H5, H9
+  test_harness_copy_makes_the_tree_a_run_accepts                     H5, H6, H7, H10
+  test_s0e_tools_say_they_are_our_own_mit_code                       LI1, LI2, LI3
+  test_s0e_readme_says_what_is_judged_and_where_the_scratch_lived    CU3, D1, D2, D3
+  test_s0e_evidence_folder_holds_what_its_md5sums_say                D1, D2, D3, M1, M2
+
+mutants: 175, killed 173, survived 2 (K1, K2); controls (equivalent, must survive): K1, K2 - all survived
+real mutants surviving: none
+the review's own mutants (A1-A37, B1-B4): 41 run, 41 killed (before the fixes: 3 of 41, review_reverify.log)
+tests killed by no mutant: none

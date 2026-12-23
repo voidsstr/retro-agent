@@ -52,6 +52,7 @@ store) and SKIP loudly when none does; the DLL checks SKIP loudly without the DL
 committed) or the mingw binutils.
 """
 import collections
+import difflib
 import functools
 import hashlib
 import re
@@ -914,3 +915,1849 @@ def test_the_evidence_folder_holds_what_its_md5sums_say():
         n += 1
     if not n:
         pytest.skip("perf_1222/icdnv10: no file MD5SUMS names is in this checkout - NOT checked")
+
+
+# ==== S2: the matcher, the per-draw counts and RETROGL_NV10_TRACE (2026-12-22) ===================
+#
+# Two more commits on retro3dfx-0107-nv10, after S1's cff1231 (not pushed):
+#
+#   c0b482e  fxnvmatch.h: the matcher of the design's section 5.4, pure C - which of DOOM 3's five
+#            combiner programs a state computes under a colour mask, the structural cache, the
+#            units each kind reads (the native test's pin, tests/native/fxnvmatch_pin.h; the
+#            rules run in tests/native/test_icd_nv10_match.c against nvref.h)
+#   883994f  fxnvdraw.c and its wiring: fxnvClassify in the place of the cube/DOT3 classifier
+#            while the combiners are on, the seven texture-rule exemptions of section 5.4,
+#            fxnvNoteFallback after the S1 conversion (section 5.5's soft), fxnvInstall and
+#            fxnvDestroy, RETROGL_NV10_TRACE (section 5.1) and the per-kind "nv10 totals" line
+#
+# The DLL is eb55aa08 (built from 883994f; superseded by 16d935a0, built from the review's
+# 436316a - the last section of this file). Its behaviour runs under Wine
+# (voodoo-cleanroom/tools/nv10s2_wine.sh, nv10s2_probe.c, nv10s2_check.py). This file checks what
+# a run cannot: the commits change only what they say; with RETROGL_NV10 unset nothing new is
+# reachable (every new call sits behind fxnv10_installs or NVCombine.enabled); each exemption is
+# the last conjunct of exactly the seven rules the design names, and no other rule moved; the DLL
+# imports and exports what 0.1.105's does and holds no SSE2. The S2 checks SKIP loudly on a clone
+# without c0b482e..883994f.
+
+MATCH = "c0b482e7cf22c1ae842e6b459290943e3250b574"     # fxnvmatch.h
+S2 = "883994f127981d345b33c2748db3746577a60743"        # fxnvdraw.c and the wiring: the branch head
+S2REFS = REFS + (MATCH, S2)
+EVID2 = CR / "vcr-kmd/evidence/perf_1222/icdnv10s2"
+DLL2 = EVID2 / "opengl32_retail_v0.1.107-nv10_eb55aa08.dll"
+DLL2_MD5 = "eb55aa08114678eb11d70e9ec78c7787"
+EXEMPT = " && !FXD3S_IS_NV(fxMesa->d3state)"
+
+
+@functools.lru_cache(maxsize=None)
+def _clone2():
+    if GIT is None:
+        return None
+    for c in _clones():
+        if all(fss.has_ref(c, r) for r in S2REFS):
+            return c
+    return None
+
+
+def _need2():
+    c = _clone2()
+    if c is None:
+        pytest.skip(f"no retro3dfx-gl clone under {CR / 'build'} or {fss.MAIN_CR / 'build'} holds "
+                    f"{MATCH[:8]}..{S2[:8]} (branch {BRANCH}, on S1's {ROUND[:8]}) - the ICD "
+                    "0.1.107-nv10 S2 source checks did NOT run")
+    return c
+
+
+@functools.lru_cache(maxsize=None)
+def _src2(ref, path):
+    return fss.show(_need2(), ref, path)
+
+
+def _files2(ref, path):
+    rc, out = _git(_need2(), "ls-tree", "-r", "--name-only", ref, path + "/")
+    assert rc == 0
+    return tuple(p for p in out.split() if p.endswith((".c", ".h")))
+
+
+def _diff_lines(c, a, b, path):
+    rc, d = _git(c, "diff", "-U0", a, b, "--", path)
+    assert rc == 0
+    return [ln for ln in d.splitlines() if ln[:1] in "+-" and not ln.startswith(("+++", "---"))]
+
+
+def test_s2_the_commits_change_what_they_say_and_nothing_else():
+    c = _need2()
+    assert [_parent(c, r) for r in (MATCH, S2)] == [ROUND, MATCH]
+    g = lambda *n: {f"{GLIDE}/{x}" for x in n}                       # noqa: E731
+    assert _changed(c, ROUND, MATCH) == g("fxnvmatch.h")
+    assert _changed(c, MATCH, S2) == g("fxapi.c", "fxdd.c", "fxdrv.h", "fxnvdraw.c",
+                                       "fxtris.c") | {"src/mesa/Makefile.mgw"}
+    # the build's FX=1 source list gained the one file (the ICD is built with FX=1)
+    assert _diff_lines(c, MATCH, S2, "src/mesa/Makefile.mgw") == [
+        "-\tdrivers/glide/fxlsplit.c", "+\tdrivers/glide/fxlsplit.c \\", "+\tdrivers/glide/fxnvdraw.c"]
+    mk = _src2(S2, "src/mesa/Makefile.mgw")
+    i = mk.index("ifeq ($(FX),1)\nDRIVER_SOURCES = \\")        # the driver list, not the flags
+    fx = mk[i:mk.index("ifeq ($(ICD),1)", i)]
+    assert "drivers/glide/fxnvdraw.c" in fx and mk.count("fxnvdraw.c") == 1
+    # small and local for the later merge with retro3dfx-0106-quality (which conflicts in fxdd.c's
+    # build-tag line and fxsetup.c's switch block): S2 touches neither
+    assert f"{GLIDE}/fxsetup.c" not in _changed(c, ROUND, S2)
+    tag = re.compile(r"^static const char rgl_build_tag\[\] = .*$", re.M)
+    assert tag.findall(_src2(S2, f"{GLIDE}/fxdd.c")) == tag.findall(_src2(ROUND, f"{GLIDE}/fxdd.c")) \
+        == ['static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.107-nv10]";']
+    # fxnv10.h (S1's state, the S1 fallback) is untouched: S2 reads it, never changes it
+    assert f"{GLIDE}/fxnv10.h" not in _changed(c, ROUND, S2)
+    # no binary: C source and the one Makefile line
+    assert all(p.endswith((".c", ".h")) for p in _changed(c, ROUND, S2) - {"src/mesa/Makefile.mgw"})
+
+
+def test_s2_the_pin_is_the_forks_fxnvmatch_h_and_the_new_files_are_ours():
+    pin = (NATIVE / "fxnvmatch_pin.h").read_bytes()
+    assert pin == _src2(S2, f"{GLIDE}/fxnvmatch.h").encode("latin-1"), (
+        "tests/native/fxnvmatch_pin.h differs from the fork's fxnvmatch.h - copy it again")
+    assert _src2(MATCH, f"{GLIDE}/fxnvmatch.h") == _src2(S2, f"{GLIDE}/fxnvmatch.h")
+    # pure C: its one include is fxnv10.h (whose pin sits beside it), and only when not yet in
+    hdr = strip_comments(pin.decode("latin-1"))
+    assert re.findall(r"^\s*#\s*include\s*(\S+)", hdr, re.M) == ['"fxnv10.h"']
+    assert re.search(r"#ifndef FXNV10_H\s*#include \"fxnv10.h\"\s*#endif", hdr)
+    # no Mesa, Glide or GL type: the host test compiles it on its own
+    assert not re.search(r"\bGL(?:enum|uint|int|float|boolean|context)\b|\bGr\w+_t\b|\bctx->", hdr)
+    for path in (f"{GLIDE}/fxnvmatch.h", f"{GLIDE}/fxnvdraw.c"):
+        t = _src2(S2, path)
+        assert "Our own code (MIT" in t[:600] or "MIT licence" in t[:600], f"{path}: no MIT statement"
+        assert not re.search(r"\bGNU\b|General Public License|\bGPL\b", t), path
+        assert _git(_need2(), "cat-file", "-e", f"{ROUND}:{path}")[0] != 0, f"{path} is not new"
+
+
+# every name S2 added that code can reach, beside S1's (fxnvdraw.c is all new, as nvcombine.c)
+NVREF2 = NVREF + r"|\bFXD3S_IS_NV\b|\bnvm\b"
+
+
+def _nvrefs2():
+    """S1's map (NVREFS) with S2's changes, each named."""
+    m = {f: {k: dict(v) for k, v in d.items()} for f, d in NVREFS.items()}
+    # the totals line moved to fxnvdraw.c; fxapi.c calls it where fxnv10_installs()
+    m["fxapi.c"]["fxMesaDestroyContext"] = {"fxnv10_installs": 1, "fxnv10_mode_cur": 1,
+                                            "fxnvDestroy": 1}
+    # fxnvInstall, inside the fxnv10_installs block, told whether the extension is advertised
+    m["fxdd.c"]["fxDDInitExtensions"].update(fxnvInstall=1, NV_register_combiners=1)
+    # the classifier in the NV block, the NV exit before the texture rules gone, seven exemptions
+    m["fxdd.c"]["fx_check_IsInHardware"] = {"FXD3S_IS_NV": 7, "FXD3S_NV_ZERO": 1,
+                                            "FXD3_WHY_NV_UNKNOWN": 1, "NVCombine": 1,
+                                            "fxnvClassify": 1, "fxnv_s1_fallback": 1}
+    # the fallback bits, inside the NV conversion
+    m["fxtris.c"]["fxCheckIsInHardware"]["fxnvNoteFallback"] = 1
+    return m
+
+
+def _nv_map2(ref):
+    out = {}
+    for p in _files2(ref, "src/mesa"):
+        if not p.endswith(".c") or p in (f"{MAIN}/nvcombine.c", f"{GLIDE}/fxnvdraw.c"):
+            continue
+        t = _src2(ref, p)
+        if not re.search(NVREF2, t):
+            continue
+        r = _refs(t, NVREF2)
+        if r:
+            out[p.rsplit("/", 1)[1]] = r
+    return out
+
+
+def test_s2_every_new_reference_is_where_it_is_pinned():
+    # old: at S1's head the wider pattern finds exactly S1's map (no IS_NV, no nvm anywhere)
+    assert _nv_map2(ROUND) == NVREFS
+    got, want = _nv_map2(S2), _nvrefs2()
+    assert got == want, sorted(set(got) ^ set(want)) or {
+        f: (got.get(f), want.get(f)) for f in got if got.get(f) != want.get(f)}
+
+
+def test_s2_the_classifier_sits_where_section_5_4_puts_it():
+    new = _norm(_code(_body(_src2(S2, f"{GLIDE}/fxdd.c"), "fx_check_IsInHardware")))
+    old = _norm(_code(_body(_src2(ROUND, f"{GLIDE}/fxdd.c"), "fx_check_IsInHardware")))
+    blk = ("if (fxnv_s1_fallback(ctx->Color.ColorMask[RCOMP], ctx->Color.ColorMask[GCOMP], "
+           "ctx->Color.ColorMask[BCOMP]) == FXNV_S1_DROP) { fxMesa->d3state = FXD3S_SKIP; "
+           "fxMesa->d3why = FXD3_WHY_NV_UNKNOWN; fxMesa->s2split = GL_FALSE; return 0; } "
+           "fxMesa->d3state = FXD3S_NV_ZERO; }")
+    a, b = _if_region(new, "ctx->NVCombine.enabled")
+    assert new[a:b] == "{ fxnvClassify(ctx); " + blk                  # S2: classified first
+    a0, b0 = _if_region(old, "ctx->NVCombine.enabled")
+    assert old[a0:b0] == "{ " + blk                                   # S1: no classifier
+    # ... in the place of the cube/DOT3 classifier, which stays the else (never under combiners)
+    assert new[b:].startswith(" else if (((ctx->Texture.Unit[0]._ReallyEnabled | "
+                              "ctx->Texture.Unit[1]._ReallyEnabled) & TEXTURE_CUBE_BIT)")
+    # ... after the render-mode and stencil tests (fxtris.c classifies a draw those return)
+    assert new.index("return FX_FALLBACK_RENDER_MODE;") < new.rindex("return FX_FALLBACK_STENCIL;") < a
+    # S1's exit before the texture rules is gone: an NV draw now meets them, with the exemptions
+    exit_ = "if (fxMesa->d3state == FXD3S_NV_ZERO) return 0;"
+    assert exit_ in old and exit_ not in new
+    # nothing else in the function changed
+    assert new.replace(EXEMPT, "").replace("{ fxnvClassify(ctx); ", "{ ", 1) \
+        == old.replace(" " + exit_, "")
+    # the state the exemptions test: FXD3S_NV_ZERO only (S3 adds the program states)
+    dh = strip_comments(_src2(S2, f"{GLIDE}/fxdrv.h"))
+    assert re.findall(r"#define FXD3S_IS_NV\(st\) .*", dh) == [
+        "#define FXD3S_IS_NV(st) ((st) == FXD3S_NV_ZERO)"]
+    assert "FXD3S_IS_NV" not in _src2(ROUND, f"{GLIDE}/fxdrv.h")
+
+
+def _drop_if0(text):
+    """The text with every `#if 0` ... `#endif` region blanked (newlines kept): dead code is not
+    a rule."""
+    out, depth = [], 0
+    for ln in text.split("\n"):
+        s = ln.strip()
+        if depth:
+            if re.match(r"#\s*if", s):
+                depth += 1
+            elif re.match(r"#\s*endif", s):
+                depth -= 1
+            out.append("")
+        elif re.match(r"#\s*if\s+0\b", s):
+            depth = 1
+            out.append("")
+        else:
+            out.append(ln)
+    return "\n".join(out)
+
+
+def _ifs(nb):
+    """[(cond, region_start, region_end)] of every `if (...)` in a normalised body."""
+    res = []
+    for m in re.finditer(r"\bif \(", nb):
+        k, d = m.end() - 1, 0
+        for j in range(k, len(nb)):
+            d += {"(": 1, ")": -1}.get(nb[j], 0)
+            if d == 0:
+                break
+        cond, r, d = nb[k + 1:j], j + 1, 0
+        for e in range(r, len(nb)):
+            ch = nb[e]
+            d += {"(": 1, ")": -1}.get(ch, 0)
+            if d == 0 and ch == "{":
+                end = _block_end(nb, e)
+                break
+            if d == 0 and ch == ";":
+                end = e + 1
+                break
+        res.append((cond, r, end))
+    return res
+
+
+def _top_ops(cond):
+    """The operators at parenthesis depth 0 of a condition."""
+    d, out, i = 0, [], 0
+    while i < len(cond):
+        ch = cond[i]
+        d += {"(": 1, ")": -1}.get(ch, 0)
+        if d == 0 and cond[i:i + 2] in ("&&", "||"):
+            out.append(cond[i:i + 2])
+            i += 2
+            continue
+        if d == 0 and ch == "?":
+            out.append("?")
+        i += 1
+    return out
+
+
+def _texture_rules(ref):
+    """[(bit, exempted)] of every live `return FX_FALLBACK_*` after the colour-mask test: exempted
+    when its innermost if's condition ends with the exemption as a top-level conjunct."""
+    nb = _norm(_code(_body(_drop_if0(_src2(ref, f"{GLIDE}/fxdd.c")), "fx_check_IsInHardware")))
+    i0 = nb.index("return FX_FALLBACK_COLORMASK;") + 1
+    ifs = _ifs(nb)
+    out = []
+    for m in re.finditer(r"return FX_FALLBACK_(\w+);", nb[i0:]):
+        p = i0 + m.start()
+        own = [x for x in ifs if x[1] <= p < x[2]]
+        cond = max(own, key=lambda x: x[1])[0]
+        ex = cond.endswith(EXEMPT) and \
+            "||" not in _top_ops(cond) and "?" not in _top_ops(cond)
+        assert cond.count("FXD3S_IS_NV") == (1 if ex else 0), cond
+        out.append((m.group(1), ex))
+    return out
+
+
+def test_s2_each_exemption_is_the_last_conjunct_of_the_seven_rules_the_design_names():
+    rules = _texture_rules(S2)
+    assert rules == [("TEXTURE_MAP", True),        # unit 0's target (a cube on unit 0)
+                     ("TEXTURE_ENV", True),        # fxcb_unit_served (an unserved combine)
+                     ("TEXTURE_MAP", True),        # unit 1's target (P2/P4's normalisation cube)
+                     ("TEXTURE_ENV", True),        # unit 0 BLEND before Voodoo 2
+                     ("TEXTURE_BORDER", False),    # unit 0's border: converted, counted soft
+                     ("TEXTURE_ENV", True),        # unit 1 BLEND before Voodoo 2
+                     ("TEXTURE_BORDER", False),    # unit 1's border: converted, counted soft
+                     ("TEXTURE_MULTI", True),      # two environments the board cannot combine
+                     ("TEXTURE_MULTI", False),     # more units than TMUs: converted, counted soft
+                     ("TEXTURE_ENV", True)]        # one-TMU BLEND
+    # old: S1 had no exemption (an NV draw left before these rules), the same ten rules
+    assert _texture_rules(ROUND) == [(b, False) for b, _ in rules]
+    # the analysis sees a misplaced exemption: first instead of last, or under a top-level ||
+    assert not ("!FXD3S_IS_NV(fxMesa->d3state) && a".endswith(EXEMPT))
+    assert "||" in _top_ops("a || b && !FXD3S_IS_NV(fxMesa->d3state)")
+    assert _top_ops("(a || b) && c") == ["&&"]
+    nb = _norm(_code("void f(void)\n{\n   if (a)\n      if (b && c) { return 1; }\n   if (d) x;\n}\n"))
+    assert [(c, nb[r:e]) for c, r, e in _ifs(nb)] == [
+        ("a", " if (b && c) { return 1; }"), ("b && c", " { return 1; }"), ("d", " x;")]
+    # #if 0 code is no rule: fxdd.c holds one (the one-TMU blend rule), blanked here
+    raw = _body(_src2(S2, f"{GLIDE}/fxdd.c"), "fx_check_IsInHardware")
+    assert "!fxMesa->haveTwoTMUs && ctx->Color.BlendEnabled" in raw
+    assert "!fxMesa->haveTwoTMUs && ctx->Color.BlendEnabled" not in _drop_if0(raw)
+
+
+def test_s2_the_hooks_run_only_under_combiners_or_where_the_switch_installed_them():
+    """With RETROGL_NV10 unset: fxnvInstall and fxnvDestroy are behind fxnv10_installs, which is
+    false there; fxnvClassify and fxnvNoteFallback are behind NVCombine.enabled, which only an
+    advertised extension can set (S1's tests); fxnv_run is put into the pipeline only by
+    fxnvInstall. So no new code runs on any path a game reaches."""
+    sites = {}
+    for p in _files2(S2, GLIDE):
+        if p.endswith(".c"):
+            t = _src2(S2, p)
+            for name in ("fxnvInstall", "fxnvClassify", "fxnvNoteFallback", "fxnvDestroy"):
+                for f, n in _sites(t, name).items():
+                    sites[(p.rsplit("/", 1)[1], f, name)] = n
+    assert sites == {("fxdd.c", "fxDDInitExtensions", "fxnvInstall"): 1,
+                     ("fxdd.c", "fx_check_IsInHardware", "fxnvClassify"): 1,
+                     ("fxnvdraw.c", "fxnvNoteFallback", "fxnvClassify"): 1,
+                     ("fxtris.c", "fxCheckIsInHardware", "fxnvNoteFallback"): 1,
+                     ("fxapi.c", "fxMesaDestroyContext", "fxnvDestroy"): 1}
+    # fxnvInstall: the last statement of the fxnv10_installs block, told what was advertised
+    ie = _norm(_code(_body(_src2(S2, f"{GLIDE}/fxdd.c"), "fxDDInitExtensions")))
+    a, b = _if_region(ie, "fxnv10_installs(fxnv10_mode_cur)")
+    assert ie[a:b].endswith("fxnv10_adv = 1; } fxnvInstall(ctx, ctx->Extensions.NV_register_combiners); }")
+    old = _norm(_code(_body(_src2(ROUND, f"{GLIDE}/fxdd.c"), "fxDDInitExtensions")))
+    a0, b0 = _if_region(old, "fxnv10_installs(fxnv10_mode_cur)")
+    assert old[a0:b0].endswith("fxnv10_adv = 1; } }") and "fxnvInstall" not in old
+    # fxnvDestroy: where fxnv10_installs, in the place of S1's totals line
+    dc = _norm(_code(_body(_src2(S2, f"{GLIDE}/fxapi.c"), "fxMesaDestroyContext")))
+    a, b = _if_region(dc, "fxnv10_installs(fxnv10_mode_cur)")
+    assert dc[a:b] == "fxnvDestroy(fxMesa);"
+    od = _norm(_code(_body(_src2(ROUND, f"{GLIDE}/fxapi.c"), "fxMesaDestroyContext")))
+    assert "if (fxnv10_adv) rgl_log(" in od and "fxnv10_adv" not in dc
+    # fxnvNoteFallback: inside the NV conversion, given the bits before they are cleared
+    tr = _norm(_code(_body(_src2(S2, f"{GLIDE}/fxtris.c"), "fxCheckIsInHardware")))
+    a, b = _if_region(tr, "ctx->NVCombine.enabled", kw="else if")
+    assert tr[a:b].startswith("{ const int act = fxnv_s1_convert(newfallback, FX_FALLBACK_RENDER_MODE, "
+                              "ctx->Color.ColorMask[RCOMP], ctx->Color.ColorMask[GCOMP], "
+                              "ctx->Color.ColorMask[BCOMP]); fxnvNoteFallback(ctx, newfallback, act); "
+                              "if (act == FXNV_S1_DROP) {")
+    assert tr[a:b].index("fxnvNoteFallback") < tr[a:b].index("newfallback = 0;")
+    ot = _norm(_code(_body(_src2(ROUND, f"{GLIDE}/fxtris.c"), "fxCheckIsInHardware")))
+    assert tr.replace("fxnvNoteFallback(ctx, newfallback, act); ", "") == ot
+    # the pipeline hook: one new assignment, in fxnvInstall, only where advertised or traced
+    nd = _src2(S2, f"{GLIDE}/fxnvdraw.c")
+    hook = re.compile(r"RunPipeline\s*=[^=]")
+    for p in _files2(S2, GLIDE):
+        if p.endswith(".c"):
+            n_new = len(hook.findall(_code(_src2(S2, p))))
+            n_old = len(hook.findall(_code(_src2(ROUND, p)))) if p != f"{GLIDE}/fxnvdraw.c" else 0
+            assert n_new == n_old + (1 if p == f"{GLIDE}/fxnvdraw.c" else 0), p
+    inst = _norm(_code(_body(nd, "fxnvInstall")))
+    a, b = _if_region(inst, "advertised || nvt_f")
+    assert inst[a:b] == ("{ if (!nvd_prev) nvd_prev = tnl->Driver.RunPipeline; if "
+                         "(tnl->Driver.RunPipeline == nvd_prev) tnl->Driver.RunPipeline = fxnv_run; }")
+    # the wrapper calls the pipeline first, then only reads; it counts only under combiners
+    run = _norm(_code(_body(nd, "fxnv_run")))
+    assert run.startswith("{ fxMesaContext fxMesa = FX_CONTEXT(ctx); int nv, act; nvd_prev(ctx); "
+                          "nv = ctx->NVCombine.enabled != 0; if (!nv && !nvt_f) return;")
+    # the trace: read once per process, in fxnvInstall alone
+    for p in _files2(S2, GLIDE):
+        code = strip_comments(_src2(S2, p))
+        n = len(re.findall(r'getenv\(\s*"RETROGL_NV10_TRACE(?:_MB)?"\s*\)', code))
+        assert n == (2 if p == f"{GLIDE}/fxnvdraw.c" else 0), p
+    assert _sites(nd, "getenv") == {"fxnvInstall": 2}
+    assert re.search(r"TNL_CONTEXT\(ctx\); if \(!nvt_read\) \{ const char \*p = getenv\(\" *\"\); nvt_read = 1; if "
+                     r"\(p && \*p\) \{ const char \*mb = getenv\(", inst)
+    # the matcher's memory: the context's last member, NULL (calloc'd) until fxnvInstall
+    for ref, last in ((S2, r"struct fxnvm_ctx \*nvm;"), (ROUND, r"char rendererString\[96\];")):
+        dh = strip_comments(_src2(ref, f"{GLIDE}/fxdrv.h"))
+        rec = dh[dh.index("struct tfxMesaContext\n{"):]
+        rec = rec[:_block_end(rec, rec.index("{"))]
+        assert re.search(last + r"\s*\}$", rec), ref[:8]
+    assert "fxMesa = (fxMesaContext)CALLOC_STRUCT(tfxMesaContext);" in _src2(S2, f"{GLIDE}/fxapi.c")
+    assert _sites(nd, "CALLOC") == {"fxnvInstall": 1} and _sites(nd, "FREE") == {"fxnvDestroy": 1}
+
+
+def test_s2_the_totals_line_and_the_trace_records_are_the_documented_ones():
+    nd = _src2(S2, f"{GLIDE}/fxnvdraw.c")
+    code = strip_comments(nd)
+    # the record tags the writer emits: X (install, destroy, a context switch), C (a call), K
+    # (every glClear, whatever its mask - not a frame mark: the review's F2, below), S (GL state),
+    # N (combiner state), D (a draw), T (truncated)
+    tags = set(re.findall(r"nvt_put\(ctx, '([A-Z])'", code)) | set(re.findall(r"nvt_write\('([A-Z])'", code))
+    assert tags == {"X", "C", "K", "S", "N", "D"}
+    joined = re.sub(r'"\s*"', "", code)                    # adjacent literals, as the compiler joins them
+    # T: written once, by nvt_write itself, when the cap is reached
+    assert joined.count('"T %lu truncated: RETROGL_NV10_TRACE_MB=%lu reached, nothing after this '
+                        'line is traced\\n"') == 1
+    tags.add("T")
+    assert joined.count('"# retrogl nv10 trace v1 - exe %s, RETROGL_NV10=%s, at most %lu MB '
+                        '(icdnv10s2/README.md)\\n"') == 1
+    # the README the header names documents every record (S0e parses the trace from it)
+    readme = EVID2 / "README.md"
+    if not readme.exists():
+        pytest.skip(f"{readme} absent - the trace format's documentation was NOT checked")
+    doc = readme.read_text()
+    assert "# retrogl nv10 trace v1 - exe <exe>, RETROGL_NV10=<mode>, at most <n> MB" in doc
+    for t in sorted(tags):
+        assert re.search(r"^\| `%s <seq> " % t, doc, re.M), f"record {t} is not documented"
+    # the totals line names every kind, reason and action the writer counts
+    tot = re.search(r'rgl_log\("nv10 totals: (.*?)",\s*fxnv10_mode_name', nd, re.S).group(1)
+    tot = re.sub(r'"\s*"', "", tot)
+    for w in ("falloff %lu", "bump_l %lu", "spec %lu", "amb %lu", "color %lu (modulate %lu, "
+              "inverse %lu, ignore %lu)", "unknown %lu", "why: s2 %lu, form %lu, unit0 %lu, "
+              "unit1 %lu, soft %lu", "to software %lu (must be 0)", "unknown programs (first 8): %s",
+              "classifier: %lu lookup(s), %lu miss(es)", "soft %lu"):
+        assert w in tot, w
+    assert "nv10 totals: RETROGL_NV10=%s (S1, no classifier)" not in nd             # S1's line
+
+
+def _need_s2dll(path, md5):
+    if not path.exists():
+        pytest.skip(f"{path} absent (it is never committed) - that S2 DLL was NOT checked")
+    if not (MOBJDUMP and MNM):
+        pytest.skip("no i686-w64-mingw32-objdump/nm - the S2 DLL was NOT checked")
+    data = path.read_bytes()
+    assert hashlib.md5(data).hexdigest() == md5, f"{path.name}: not that S2 candidate DLL"
+    return data
+
+
+def _need_dll2():
+    return _need_s2dll(DLL2, DLL2_MD5)
+
+
+def test_s2_the_dll_carries_the_build_the_trace_and_no_sse2():
+    _s2_dll_checks(DLL2, DLL2_MD5)
+
+
+def _s2_dll_checks(path, md5):
+    """What both S2 DLLs carry (eb55aa08 from 883994f, 16d935a0 from the review's 436316a)."""
+    data = _need_s2dll(path, md5)
+    assert b"[voodoo-cleanroom 0.1.107-nv10]" in data and b"[voodoo-cleanroom 0.1.105]" not in data
+    for s in (b"# retrogl nv10 trace v1 - exe %s, RETROGL_NV10=%s, at most %lu MB (icdnv10s2/README.md)\n",
+              b"nv10 totals: RETROGL_NV10=%s (S2: classified, drawn by S1's rule - no program on "
+              b"the card yet)",
+              b"nv10: RETROGL_NV10_TRACE=%s - every combiner call and every draw is traced "
+              b"(format v1), at most %lu MB",
+              b"RETROGL_NV10_TRACE", b"RETROGL_NV10_TRACE_MB",
+              b"GL_NV_register_combiners ADVERTISED. S2: every draw under combiners is classified "
+              b"and counted (fxnvmatch.h)"):
+        assert s in data, s
+    assert b"(S1, no classifier)" not in data                    # S1's totals line is gone
+    if DLL.exists():                                             # ... and was in S1's DLL
+        s1 = DLL.read_bytes()
+        assert b"(S1, no classifier)" in s1 and b"nv10 trace v1" not in s1
+    out = subprocess.run([MNM, str(path)], capture_output=True, text=True, check=True).stdout
+    syms = {p[2]: p[1] for p in (ln.split() for ln in out.splitlines()) if len(p) == 3}
+    for s in ("_fxnvInstall", "_fxnvClassify", "_fxnvNoteFallback", "_fxnvDestroy"):
+        assert syms.get(s) == "T", s
+    assert syms.get("_fxnv_run") == "t"                          # static: only fxnvInstall hooks it
+    funcs = _disasm(path)
+    n = sum(len(v) for v in funcs.values())
+    assert len(funcs) > 3000 and n > 200000, "the DLL was not disassembled"
+    assert {"_fxnvClassify", "_fxnvInstall", "_fxnv_run"} <= set(funcs)
+    bad = sorted({f for f, v in funcs.items() for i in v if _sse2(i[1], i[2])})
+    assert bad == [], f"SSE2 in {bad[:20]}"
+
+
+def test_s2_the_dll_imports_and_exports_what_0_1_105_does():
+    _s2_dll_tables(DLL2, DLL2_MD5)
+
+
+def _s2_dll_tables(path, md5):
+    _need_s2dll(path, md5)
+    if not DLL105.exists():
+        pytest.skip(f"{DLL105} absent - the import and export tables were NOT compared")
+    mine, theirs = _imports(path), _imports(DLL105)
+    assert len(theirs) == 195 and collections.Counter(d for d, _ in theirs) == {
+        "gdi32.dll": 17, "kernel32.dll": 43, "msvcrt.dll": 52, "user32.dll": 16, "glide3x.dll": 67}
+    assert mine == theirs, (sorted(mine - theirs), sorted(theirs - mine))
+    ex, ex105 = _exports(path), _exports(DLL105)
+    assert len(ex105) > 900 and ex == ex105, (sorted(ex - ex105), sorted(ex105 - ex))
+
+
+def test_s2_the_evidence_folder_holds_what_its_md5sums_say():
+    sums = EVID2 / "MD5SUMS"
+    if not sums.exists():
+        pytest.skip("perf_1222/icdnv10s2/MD5SUMS absent - NOT checked")
+    n, names = 0, []
+    for line in sums.read_text().splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        md5, name = line.split(None, 1)
+        name = name.strip().lstrip("*")
+        names.append(name)
+        p = EVID2 / name
+        if name.endswith(".dll"):
+            assert md5[:8] in name, f"{name}: its name does not carry its md5"
+        if not p.exists():
+            continue                                   # a DLL is untracked: not in a plain clone
+        assert hashlib.md5(p.read_bytes()).hexdigest() == md5, name
+        n += 1
+    # both S2 DLLs: 883994f's (superseded) and the review's 436316a's (the candidate)
+    assert "README.md" in names and DLL2.name in names and DLL3.name in names
+    if not n:
+        pytest.skip("perf_1222/icdnv10s2: no file MD5SUMS names is in this checkout - NOT checked")
+
+
+# ==== the S2 review's fixes (2026-12-22) ==========================================================
+#
+# One more commit on retro3dfx-0107-nv10, after S2's 883994f (not pushed):
+#
+#   436316a  fxnvdraw.c and fxdrv.h. Review F2: the trace's K line is written for every glClear,
+#            whatever its mask (the code never changed; its comments, and the README's K row,
+#            called it the frame mark - and DOOM 3 clears the stencil alone before each shadowed
+#            light). Review F3: S2 moved the totals line from fxapi.c to fxnvdraw.c and left S1's
+#            counters (fxnv_zero, fxnv_unknown, fxnv_softdrop) counted by fxtris.c and printed by
+#            nothing; fxnvDestroy prints them again, and fxdrv.h says in a comment that
+#            FXD3_WHY_NV_UNKNOWN marks every draw S1's colour-mask rule drops, a COLOR one too
+#            (fxdd.c is left alone: the later merge with retro3dfx-0106-quality conflicts there)
+#
+# The DLL is 16d935a0 (built from 436316a). Review F1 (six one-line mutants of fxnvmatch.h's key
+# and liveness code survived the native test) is a test change only: tests/native/
+# test_icd_nv10_match.c's last two tests. These checks SKIP loudly on a clone without 436316a.
+
+S2FIX = "436316ab4b36c0753f835a1974bd5189fd186c93"     # review F2 and F3: the branch head
+S2FIXREFS = S2REFS + (S2FIX,)
+DLL3 = EVID2 / "opengl32_retail_v0.1.107-nv10_16d935a0.dll"
+DLL3_MD5 = "16d935a01413855e0319abebc65cb59e"
+S1CTR = ("fxnv_zero", "fxnv_unknown", "fxnv_softdrop")
+S1TAIL = ("; S1's counters: %lu check(s) ending in source alpha 0, %lu draw(s) dropped by S1's "
+          "colour-mask rule (they write R, G or B, whatever their kind), %lu dropped after a "
+          "software-fallback bit")
+# the K row the review found (S2's README, line 203): the frame mark
+K_ROW_S2 = ("| `K <seq> Clear 0x<mask>` | after each `glClear` | the frame mark: the mask in hex, "
+            "`0x4500` for colour, depth and stencil. The file is flushed. |")
+
+
+@functools.lru_cache(maxsize=None)
+def _clone3():
+    if GIT is None:
+        return None
+    for c in _clones():
+        if all(fss.has_ref(c, r) for r in S2FIXREFS):
+            return c
+    return None
+
+
+def _need3():
+    c = _clone3()
+    if c is None:
+        pytest.skip(f"no retro3dfx-gl clone under {CR / 'build'} or {fss.MAIN_CR / 'build'} holds "
+                    f"{S2FIX[:8]} (branch {BRANCH}, on S2's {S2[:8]}) - the S2 review's source "
+                    "checks did NOT run")
+    return c
+
+
+@functools.lru_cache(maxsize=None)
+def _src3(ref, path):
+    return fss.show(_need3(), ref, path)
+
+
+def _files3(ref, path):
+    rc, out = _git(_need3(), "ls-tree", "-r", "--name-only", ref, path + "/")
+    assert rc == 0
+    return tuple(p for p in out.split() if p.endswith((".c", ".h")))
+
+
+def _comment_text(text):
+    """A file's comment text, normalised: the ' * ' leaders of block comments dropped."""
+    parts = re.findall(r"/\*(.*?)\*/", text, re.S)
+    return _norm(" ".join(re.sub(r"\n[ \t]*\*(?!/)", " ", p) for p in parts))
+
+
+def _call(text, at):
+    """The arguments of the call whose name ends at text[at] (the '(' follows), split at top-level
+    commas, a string literal kept whole (a ',' or ')' inside one is text), and the end of the call."""
+    args, cur, d, i = [], [], 0, text.index("(", at)
+    while True:
+        ch = text[i]
+        if ch == '"':
+            j = i + 1
+            while text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+            cur.append(text[i:j + 1])
+            i = j + 1
+            continue
+        if ch == "(":
+            d += 1
+            if d == 1:
+                i += 1
+                continue
+        elif ch == ")":
+            d -= 1
+            if d == 0:
+                args.append("".join(cur))
+                return [_norm(a) for a in args], i + 1
+        elif ch == "," and d == 1:
+            args.append("".join(cur))
+            cur = []
+            i += 1
+            continue
+        cur.append(ch)
+        i += 1
+
+
+def _totals_call(ref):
+    """fxnvDestroy's totals line at ref: (its format, adjacent literals joined as the compiler
+    joins them; its arguments; the body with the call cut out)."""
+    b = _body(_src3(ref, f"{GLIDE}/fxnvdraw.c"), "fxnvDestroy")    # comments blanked, strings kept
+    i = b.index('rgl_log("nv10 totals: ')
+    args, end = _call(b, i + len("rgl_log"))
+    fmt = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', args[0]))
+    return fmt, args[1:], _norm(b[:i] + "@" + b[end:])
+
+
+def test_s2r_the_review_commit_changes_only_what_it_says():
+    c = _need3()
+    assert _parent(c, S2FIX) == S2
+    assert _changed(c, S2, S2FIX) == {f"{GLIDE}/fxnvdraw.c", f"{GLIDE}/fxdrv.h"}
+    # small and local for the later merge with retro3dfx-0106-quality: fxdd.c and fxsetup.c, where
+    # that merge already conflicts, are untouched since S1's head
+    assert not {f"{GLIDE}/fxdd.c", f"{GLIDE}/fxsetup.c"} & _changed(c, S2, S2FIX)
+    # fxdrv.h: comments only (code, literals and preprocessor lines equal), and the one comment
+    # change is the note on what FXD3_WHY_NV_UNKNOWN means since S2 (review F3), whole, after
+    # S1's comment on FXD3S_NV_ZERO
+    dh = f"{GLIDE}/fxdrv.h"
+    old, new = _src3(S2, dh), _src3(S2FIX, dh)
+    assert old != new and _norm(strip_comments(old)) == _norm(strip_comments(new))
+    note = ("[S2] The name is S1's: S2 classifies first, yet still drops by S1's rule alone, so "
+            "FXD3_WHY_NV_UNKNOWN marks every draw under combiners that writes R, G or B - a COLOR "
+            "one too - and means \"dropped by S1's colour-mask rule\", not \"an unknown program\". "
+            "fxtris.c counts it in fxnv_unknown, which fxnvdraw.c's totals line prints as that "
+            "(with fxnv_zero and fxnv_softdrop, S1's other counters)")
+    at = "(fxCheckIsInHardware: swrast has no combiners)"
+    assert _comment_text(old).count(at) == 1 and "[S2]" not in _comment_text(old)
+    assert _comment_text(new) == _comment_text(old).replace(at, at + ". " + note, 1)
+    # fxnvdraw.c: every block but fxnvDestroy equal with its string literals (a K format or a
+    # trace header changed would show), and the text between the blocks too
+    nd = f"{GLIDE}/fxnvdraw.c"
+    ta, tb = _src3(S2, nd), _src3(S2FIX, nd)
+    ka, kb = strip_comments(ta), strip_comments(tb)
+    fa, fb = _functions(_code(ta)), _functions(_code(tb))
+    assert [n for n, _, _ in fa] == [n for n, _, _ in fb]
+    assert [n for (n, i, j), (_, k, m) in zip(fa, fb)
+            if _norm(ka[i:j]) != _norm(kb[k:m])] == ["fxnvDestroy"]
+
+    def outside(t, f):
+        return _norm("".join(t[j:k] for j, k in zip([0] + [e for _, _, e in f],
+                                                     [b for _, b, _ in f] + [len(t)])))
+    assert outside(ka, fa) == outside(kb, fb)
+    # fxnvDestroy: the totals line gained S1's three counters at its end, nothing else changed
+    f2, a2, rest2 = _totals_call(S2)
+    f3, a3, rest3 = _totals_call(S2FIX)
+    assert f3 == f2 + S1TAIL and a3 == a2 + list(S1CTR) and rest3 == rest2
+    assert f2.endswith("; %lu conversion(s))") and a2[-1] == "fxnv_soft"
+
+
+def test_s2r_s1s_counters_are_printed_where_they_are_counted():
+    """Review F3: S2 left fxnv_zero, fxnv_unknown and fxnv_softdrop counted and printed by
+    nothing; 436316a prints each once, in fxnvDestroy's totals line, with the conversion %lu
+    (they are unsigned long)."""
+    def uses(ref):
+        out = {}
+        for p in _files3(ref, GLIDE):
+            if p.endswith(".c"):
+                r = _refs(_src3(ref, p), r"\bfxnv_(?:zero|unknown|softdrop)\b(?:\s*\+\+)?")
+                r.pop(None, None)                              # fxsetup.c's three definitions
+                if r:
+                    out[p.rsplit("/", 1)[1]] = r
+        return out
+    counted = {"fxtris.c": {"fxRunPipeline": {"fxnv_unknown++": 1, "fxnv_softdrop++": 1},
+                            "fxCheckIsInHardware": {"fxnv_zero++": 1}}}
+    each = {n: 1 for n in S1CTR}
+    assert uses(ROUND) == dict(counted, **{"fxapi.c": {"fxMesaDestroyContext": each}})   # S1
+    assert uses(S2) == counted                                       # S2: counted, never read
+    assert uses(S2FIX) == dict(counted, **{"fxnvdraw.c": {"fxnvDestroy": each}})       # the fix
+    # declared unsigned long (fxdrv.h), printed as such: as many conversions as arguments, the
+    # last three %lu for the three counters
+    dh = strip_comments(_src3(S2FIX, f"{GLIDE}/fxdrv.h"))
+    assert re.findall(r"extern unsigned long fxnv_zero, fxnv_unknown, fxnv_soft, fxnv_softdrop;",
+                      dh)
+    for ref in (S2, S2FIX):
+        fmt, args, _ = _totals_call(ref)
+        conv = [m for m in re.findall(r"%(?:%|l?[udx]|s)", fmt) if m != "%%"]
+        assert len(conv) == len(args), (ref[:8], len(conv), len(args))
+    assert conv[-3:] == ["%lu"] * 3 and args[-3:] == list(S1CTR)
+    # the counters' sites are S1's: the same increments, in the same functions, at every ref
+    for ref in (ROUND, S2, S2FIX):
+        tr = _code(_src3(ref, f"{GLIDE}/fxtris.c"))
+        assert len(re.findall(r"\bfxnv_(?:zero|unknown|softdrop)\s*\+\+", tr)) == 3, ref[:8]
+
+
+def test_s2r_k_is_written_for_every_clear():
+    """Review F2: nvt_Clear writes K for every glClear, whatever its mask (the code is S2's: the
+    comments called K the frame mark); a K only for colour or depth clears would hide DOOM 3's
+    per-light stencil clears from S0e's parser."""
+    nd = f"{GLIDE}/fxnvdraw.c"
+    want = ("{ GET_CURRENT_CONTEXT(ctx); char b[48]; nvt_o.Clear(mask); _snprintf(b, sizeof(b), "
+            "\"Clear 0x%x\", (unsigned) mask); b[sizeof(b) - 1] = '\\0'; nvt_put(ctx, 'K', b); "
+            "if (nvt_f && !nvt_cut) fflush(nvt_f); }")
+    for ref in (S2, S2FIX):
+        t = _src3(ref, nd)
+        assert _norm(_body(t, "nvt_Clear")) == want, ref[:8]
+        # the one K writer, and the wrapper installed for glClear
+        code = strip_comments(t)
+        assert len(re.findall(r"nvt_put\(ctx, 'K'", code)) == 1, ref[:8]
+        assert len(re.findall(r"NVT_WRAP\(x, Clear\);", code)) == 1, ref[:8]
+    # the comments: S2's said frame mark; the fix's say a K for every clear, whatever its mask
+    old, new = _comment_text(_src3(S2, nd)), _comment_text(_src3(S2FIX, nd))
+    assert "glClear: the frame mark (K)" in old and "(a frame mark, and a flush)" in old
+    assert "frame mark (K)" not in new and "(a frame mark, and a flush)" not in new
+    assert "glClear (a K line for every clear, whatever its mask, and a flush - not a frame mark " \
+           "by itself: DOOM 3 clears the stencil alone before each shadowed light" in new
+    assert "glClear, whatever its mask: a K line, and the trace goes to the file. Not a frame " \
+           "mark by itself" in new
+
+
+def _k_row_ok(row):
+    """The README's K row says what nvt_Clear does: a K for every glClear whatever its mask, the
+    stencil-only 0x400 DOOM 3 writes per shadowed light, a view starting at the depth bit, no frame
+    mark and no swap record."""
+    return (all(w in row for w in ("after every `glClear`, whatever its mask", "`0x400` for the "
+                                   "stencil alone", "Not a frame mark", "(`0x100`)",
+                                   "the trace records no swap"))
+            and "the frame mark" not in row)
+
+
+def test_s2r_the_readme_documents_k_as_every_clear():
+    readme = EVID2 / "README.md"
+    if not readme.exists():
+        pytest.skip(f"{readme} absent - the K row was NOT checked")
+    rows = re.findall(r"^\| `K <seq> .*$", readme.read_text(), re.M)
+    assert len(rows) == 1 and _k_row_ok(rows[0]), rows
+    assert not _k_row_ok(K_ROW_S2)                   # the row the review found
+
+
+def test_s2r_the_dll_carries_s1s_counters_and_no_sse2():
+    """16d935a0 (436316a): what eb55aa08 carries, plus S1's counters on the totals line."""
+    _s2_dll_checks(DLL3, DLL3_MD5)
+    data = DLL3.read_bytes()
+    line = b"%lu conversion(s))" + S1TAIL.encode("ascii")
+    assert data.count(line) == 1
+    if DLL2.exists():                                            # ... and eb55aa08 did not
+        assert b"S1's counters:" not in DLL2.read_bytes()
+    # nothing else moved: the same functions as eb55aa08 (a text symbol per function)
+    if DLL2.exists():
+        def text_syms(p):
+            out = subprocess.run([MNM, str(p)], capture_output=True, text=True, check=True).stdout
+            return {q[2] for q in (ln.split() for ln in out.splitlines())
+                    if len(q) == 3 and q[1] in "Tt"}
+        assert text_syms(DLL3) == text_syms(DLL2)
+
+
+def test_s2r_the_dll_imports_and_exports_what_0_1_105_does():
+    _s2_dll_tables(DLL3, DLL3_MD5)
+
+
+# ==== NV10 stage S3 (2026-12-23) ==================================================================
+#
+# One commit on retro3dfx-0107-nv10, after the S2 review's 436316a (not pushed):
+#
+#   b7a040f  "NV10 S3: P1, A and P3/P5 drawn with programs of their own, P2 as the DOT3 pass with
+#            a white primary, the palette owner".
+#            - fxnvhw.h (new, pure C; the native test's pin tests/native/fxnvhw_pin.h): the state
+#              each kind is drawn with, each state's Glide program, A's table and constant, and
+#              the palette owner's keys;
+#            - fxnvsetup.h (new, included by fxsetup.c alone): the texture setup of P1, A and
+#              P3/P5, A's table through the palette record, P2's combine, and compile-time checks
+#              that fxnvhw.h's mirrors are Glide's and the driver's numbers;
+#            - fxdd.c: the draw's state from fxnvHwState where S1's rule was; the
+#              combine-extension rule exempts a draw under combiners by the combiners themselves
+#              (P2's state is FXD3S_DOT3, not an NV state);
+#            - fxsetup.c: the palette owner at the DOT3 setup and at the render start, the NV
+#              setup, P2's white colours with no light; fxsetup.h: P2's combine;
+#            - fxvb.c: the units an NV state's vertices carry; fxtris.c: the units chosen again
+#              after a state change that raised no vertex-setup bit;
+#            - fxdrv.h: four program states, FXD3S_IS_NV over all five NV states, three context
+#              members after nvm;
+#            - fxnvdraw.c: fxnvHwState, fxnvEmitUnits, the program counts and the
+#              "nv10 programs" line; fxapi.c: the ADVERTISED log line.
+#
+# The DLL is aed1d79c (built from b7a040f). The programs themselves run in
+# tests/native/test_icd_nv10_hw.c (through the r04 integer model, against nvref.h) and in the real
+# DLL under Wine (voodoo-cleanroom/tools/nv10s3_wine.sh, whose verdict is in the evidence folder);
+# this part checks the commit, the wiring, the code the unset path reaches, and the DLL. These
+# checks SKIP loudly on a clone without b7a040f.
+
+S3 = "b7a040fea86f4fae1159486d67aa8a0b48c5c66d"
+S3REFS = S2FIXREFS + (S3,)
+DLL4 = EVID2 / "opengl32_retail_v0.1.107-nv10_aed1d79c.dll"
+DLL4_MD5 = "aed1d79c01380289a1157257e473418b"
+DLL105_MD5 = "a73eb2b53d134e16d83e492016f6dbf2"
+WINE3 = EVID2 / "logs/s3/wine/results.txt"
+S3FILES = ("fxapi.c", "fxdd.c", "fxdrv.h", "fxnvdraw.c", "fxnvhw.h", "fxnvsetup.h", "fxsetup.c",
+           "fxsetup.h", "fxtris.c", "fxvb.c")
+EXEMPT3 = " && !ctx->NVCombine.enabled"           # S3: the combine-extension rule's exemption
+ADV_S2 = ("GL_NV_register_combiners ADVERTISED. S2: every draw under combiners is classified and "
+          "counted (fxnvmatch.h), none is drawn as its program yet: one that writes R, G or B is "
+          "dropped, any other is drawn untextured with source alpha 0")
+ADV_S3 = ("GL_NV_register_combiners ADVERTISED. S3: every draw under combiners is classified and "
+          "counted (fxnvmatch.h); P1, A and P3/P5 are drawn with programs of their own and P2 as "
+          "the DOT3 pass (fxnvhw.h); P4 and any unknown program are not yet: one that writes R, G "
+          "or B is dropped, any other is drawn untextured with source alpha 0")
+TOT_S2 = "(S2: classified, drawn by S1's rule - no program on the card yet)"
+TOT_S3 = ("(S3: P1, P2, A and P3/P5 drawn by programs of their own - the next line; P4 and unknown "
+          "programs by S1's rule)")
+PROG_S3 = ("nv10 programs: drawn p1 %lu, a %lu, a unpaletted %lu, p3/p5 %lu, p2 %lu, p2 per vertex "
+           "%lu; texture setups p1 %lu, a %lu, a unpaletted %lu, p3/p5 %lu, p2 %lu; A's table sent "
+           "%lu, kept %lu; DOT3 setups that found an NV table %lu (a P2's or an ARB draw's: each "
+           "sends at its render start), DOT3 render starts with no light: after an NV table %lu "
+           "(sent the last DOT3 key), P2 ones in the vertex mode %lu (drawn white); P2 draws whose "
+           "primary colour is not white %lu (P2 reads none)")
+PROG_ARGS = ["nvd_prog[0]", "nvd_prog[1]", "nvd_prog[2]", "nvd_prog[3]", "nvd_prog[4]",
+             "nvd_prog[5]", "fxnv_setups[0]", "fxnv_setups[1]", "fxnv_setups[2]", "fxnv_setups[3]",
+             "fxnv_setups[4]", "fxnv_amb_sent", "fxnv_amb_kept", "fxnv_p2_defer", "fxnv_p2_nolight",
+             "fxnv_p2_white_n", "fxnv_p2tint"]
+
+
+@functools.lru_cache(maxsize=None)
+def _clone4():
+    if GIT is None:
+        return None
+    for c in _clones():
+        if all(fss.has_ref(c, r) for r in S3REFS):
+            return c
+    return None
+
+
+def _need4():
+    c = _clone4()
+    if c is None:
+        pytest.skip(f"no retro3dfx-gl clone under {CR / 'build'} or {fss.MAIN_CR / 'build'} holds "
+                    f"{S3[:8]} (branch {BRANCH}, on the S2 review's {S2FIX[:8]}) - the ICD "
+                    "0.1.107-nv10 S3 source checks did NOT run")
+    return c
+
+
+@functools.lru_cache(maxsize=None)
+def _src4(ref, path):
+    return fss.show(_need4(), ref, path)
+
+
+def _files4(ref, path):
+    rc, out = _git(_need4(), "ls-tree", "-r", "--name-only", ref, path + "/")
+    assert rc == 0
+    return tuple(p for p in out.split() if p.endswith((".c", ".h")))
+
+
+def _fspans(text):
+    """[(name, start, end)] of every top-level { } block, its declaration included: start is the
+    first code character after the previous top-level item (comments, preprocessor lines and
+    literals blanked as in _code); name None for a block that is not a function body."""
+    code = _code(text)
+    out, depth, seg, opened = [], 0, 0, 0
+    for i, ch in enumerate(code):
+        if ch == "{":
+            if depth == 0:
+                opened = i
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            assert depth >= 0, "unbalanced }"
+            if depth == 0:
+                name, s = None, code[seg:opened].rstrip()
+                if s.endswith(")"):
+                    d, j = 0, len(s) - 1
+                    while j >= 0:
+                        d += {")": 1, "(": -1}.get(s[j], 0)
+                        if d == 0:
+                            break
+                        j -= 1
+                    mm = re.search(r"([A-Za-z_]\w*)\s*$", s[:j])
+                    name = mm.group(1) if mm else None
+                head = code[seg:opened]
+                out.append((name, seg + len(head) - len(head.lstrip()), i + 1))
+                seg = i + 1
+        elif ch == ";" and depth == 0:
+            seg = i + 1
+    assert depth == 0, "unbalanced {"
+    return out
+
+
+def _fn_diff(old, new):
+    """What changed between two versions of a C file, comments stripped, literals kept, each line's
+    whitespace normalised: (changed, added, removed, (top_removed, top_added)) - the functions
+    (declaration and body, by name; a second definition of a name is name#2) whose code differs,
+    those only in the new or only in the old version, and the code lines outside every function
+    that differ (a struct's members are outside)."""
+    def parts(text):
+        ks, fns, top, last, seen = strip_comments(text), {}, [], 0, collections.Counter()
+        for name, a, b in _fspans(text):
+            if not name:
+                continue
+            seen[name] += 1
+            fns[name if seen[name] == 1 else f"{name}#{seen[name]}"] = _norm(ks[a:b])
+            top.append(ks[last:a])
+            last = b
+        top.append(ks[last:])
+        return fns, [x for x in (_norm(ln) for ln in "\n".join(top).split("\n")) if x]
+    (fo, to), (fn, tn) = parts(old), parts(new)
+    rem, add = [], []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, to, tn, autojunk=False).get_opcodes():
+        if op != "equal":
+            rem += to[i1:i2]
+            add += tn[j1:j2]
+    return ({n for n in fo.keys() & fn.keys() if fo[n] != fn[n]}, set(fn) - set(fo),
+            set(fo) - set(fn), (rem, add))
+
+
+def _literals_joined(text):
+    """The text with every run of adjacent string literals joined into one, as the compiler joins
+    them."""
+    lit = r'"(?:[^"\\\n]|\\.)*"'
+    return re.sub(lit + r"(?:\s*" + lit + r")+",
+                  lambda m: '"' + "".join(re.findall(r'"((?:[^"\\\n]|\\.)*)"', m.group(0))) + '"',
+                  text)
+
+
+def test_s3_the_scanner_finds_what_each_function_changed():
+    old = ("#include \"a.h\"\nstatic int x;\nstatic void\nf(int a)\n{\n   g(a);\n}\n"
+           "int h(void)\n{\n   return \"p\" \"q\";\n}\nstruct s { int m; };\n")
+    new = ("#include \"a.h\"\n#include \"b.h\"\nstatic int x;\nstatic void\nf(int a)\n{\n   g(a + 1);\n}\n"
+           "static int k(void)\n{\n   return 0;\n}\n"
+           "int h(void)\n{\n   return \"p\" /* c */ \"q\";\n}\nstruct s { int m; int n; };\n")
+    assert _fn_diff(old, new) == ({"f"}, {"k"}, set(), (["struct s { int m; };"],
+                                                        ['#include "b.h"', "struct s { int m; int n; };"]))
+    assert _fn_diff(new, old)[:3] == ({"f"}, set(), {"k"})
+    assert _fn_diff(old, old) == (set(), set(), set(), ([], []))
+    # a struct is no function: its block is file scope
+    assert [(n, old[a:b]) for n, a, b in _fspans(old)] == [
+        ("f", "static void\nf(int a)\n{\n   g(a);\n}"),
+        ("h", 'int h(void)\n{\n   return "p" "q";\n}'), (None, "struct s { int m; }")]
+    # the declaration belongs to its function: a changed return type is the function's
+    assert _fn_diff(old, old.replace("static void\nf", "static int\nf"))[:3] == ({"f"}, set(), set())
+    assert _literals_joined('x("a" "b"\n  "c", "d")') == 'x("abc", "d")'
+
+
+def test_s3_the_commit_changes_what_it_says_and_nothing_else():
+    c = _need4()
+    assert _parent(c, S3) == S2FIX
+    assert _changed(c, S2FIX, S3) == {f"{GLIDE}/{f}" for f in S3FILES}
+    # two new headers and no new .c: the build's source list is S2's
+    for f in ("fxnvhw.h", "fxnvsetup.h"):
+        assert _git(c, "cat-file", "-e", f"{S2FIX}:{GLIDE}/{f}")[0] != 0, f"{f} is not new"
+        assert _git(c, "cat-file", "-e", f"{S3}:{GLIDE}/{f}")[0] == 0, f
+    assert "src/mesa/Makefile.mgw" not in _changed(c, S2FIX, S3)
+    # S1's state and S2's matcher are read, never changed
+    assert not {f"{GLIDE}/fxnv10.h", f"{GLIDE}/fxnvmatch.h"} & _changed(c, S2FIX, S3)
+    # what each changed file changed, function by function (comments do not count)
+    want = {
+        "fxapi.c": ({"fxMesaCreateContext"}, set(), set(), ([], [])),
+        "fxdd.c": ({"fx_check_IsInHardware"}, set(), set(), ([], [])),
+        "fxsetup.c": ({"fxd3_palette_for_setup", "fxd3PaletteForDraw", "fxSetupTexture_NoLock"},
+                      {"fxnv_p2_white"}, set(), ([], ['#include "fxnvsetup.h"'])),
+        "fxsetup.h": ({"fxSetupTextureEnvNapalm_NoLock"}, set(), set(), ([], [])),
+        "fxtris.c": ({"fxCheckIsInHardware"}, set(), set(), ([], [])),
+        "fxvb.c": ({"fxChooseVertexState"}, {"fx_emit_units", "fxnvVertexUnits"}, set(), ([], [])),
+        "fxnvdraw.c": ({"nvd_act", "nvd_count", "fxnv_run", "fxnvDestroy"},
+                       {"nvd_paletted", "fxnvHwState", "fxnvEmitUnits"}, set(),
+                       (['static const char *const nvd_actname[] = { "zero", "drop", "rm", "sw", '
+                         '"hw", "?" };'],
+                        ['#include "fxnvhw.h"', "static unsigned long nvd_prog[6];",
+                         "#define NVD_P1 6", "#define NVD_A 7", "#define NVD_AV 8",
+                         "#define NVD_P35 9", "#define NVD_P2 10", "#define NVD_P2V 11",
+                         'static const char *const nvd_actname[] = { "zero", "drop", "rm", "sw", '
+                         '"hw", "?",', '"p1", "a", "av", "p35", "p2", "p2v" };'])),
+        "fxdrv.h": (set(), set(), set(),
+                    (["#define FXD3S_IS_NV(st) ((st) == FXD3S_NV_ZERO)"],
+                     ["GLuint d3palDot3Key;", "int d3palNvLq[3];", "GLuint nvSerial;",
+                      "#define FXD3S_NV_FALLOFF 6", "#define FXD3S_NV_AMB 7",
+                      "#define FXD3S_NV_AMBV 8", "#define FXD3S_NV_COLOR 9",
+                      "#define FXD3S_IS_NV(st) ((st) >= FXD3S_NV_ZERO)", '#include "fxnvhw.h"',
+                      "extern GLuint fxnvHwState(GLcontext *ctx, GLuint *why);",
+                      "extern GLuint fxnvEmitUnits(GLuint st, GLuint enabled);",
+                      "extern GLboolean fxnvVertexUnits(GLcontext *ctx);",
+                      "extern unsigned long fxnv_amb_sent, fxnv_amb_kept, fxnv_p2_defer, "
+                      "fxnv_p2_nolight,", "fxnv_p2tint, fxnv_p2_white_n,", "fxnv_setups[5];"])),
+    }
+    for f, w in want.items():
+        assert _fn_diff(_src4(S2FIX, f"{GLIDE}/{f}"), _src4(S3, f"{GLIDE}/{f}")) == w, f
+    # old: the S2 review changed fxnvdraw.c's fxnvDestroy and fxdrv.h's comments, nothing else
+    assert _fn_diff(_src4(S2, f"{GLIDE}/fxnvdraw.c"), _src4(S2FIX, f"{GLIDE}/fxnvdraw.c")) == (
+        {"fxnvDestroy"}, set(), set(), ([], []))
+    assert _fn_diff(_src4(S2, f"{GLIDE}/fxdrv.h"), _src4(S2FIX, f"{GLIDE}/fxdrv.h")) == (
+        set(), set(), set(), ([], []))
+    # fxapi.c: the ADVERTISED line's text, and nothing else in fxMesaCreateContext
+    bo = _literals_joined(_body(_src4(S2FIX, f"{GLIDE}/fxapi.c"), "fxMesaCreateContext"))
+    bn = _literals_joined(_body(_src4(S3, f"{GLIDE}/fxapi.c"), "fxMesaCreateContext"))
+    assert bo.count(f'"{ADV_S2}"') == 1 and ADV_S3 not in bo
+    assert _norm(bn) == _norm(bo.replace(f'"{ADV_S2}"', f'"{ADV_S3}"'))
+    # small and local for the later merge with retro3dfx-0106-quality, which conflicts in fxdd.c's
+    # build-tag line and fxsetup.c's include block: both as at S2, and the switch reader too
+    tag = re.compile(r"^static const char rgl_build_tag\[\] = .*$", re.M)
+    assert tag.findall(_src4(S3, f"{GLIDE}/fxdd.c")) == tag.findall(_src4(S2FIX, f"{GLIDE}/fxdd.c")) \
+        == ['static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.107-nv10]";']
+    head = "/* [retro3dfx] Glide state shadow cache."
+    so, sn = _src4(S2FIX, f"{GLIDE}/fxsetup.c"), _src4(S3, f"{GLIDE}/fxsetup.c")
+    assert so.count(head) == sn.count(head) == 1 and so[:so.index(head)] == sn[:sn.index(head)]
+    assert _body(so, "fxDoom3ReadSwitches") == _body(sn, "fxDoom3ReadSwitches")
+    # ... and the one new include sits beside fxsetup.h's, far below that block
+    assert re.search(r'^#include "fxnvsetup.h"[^\n]*\n#include "fxsetup.h"', sn, re.M)
+    assert "fxnvsetup.h" not in so
+    # no binary: C source only
+    assert all(p.endswith((".c", ".h")) for p in _changed(c, S2FIX, S3))
+
+
+def test_s3_the_pin_is_the_forks_fxnvhw_h_and_the_new_files_are_ours():
+    pin = (NATIVE / "fxnvhw_pin.h").read_bytes()
+    assert pin == _src4(S3, f"{GLIDE}/fxnvhw.h").encode("latin-1"), (
+        "tests/native/fxnvhw_pin.h differs from the fork's fxnvhw.h - copy it again")
+    # old: no fxnvhw.h before S3 (the native test then has only the pin)
+    assert _git(_need4(), "cat-file", "-e", f"{S2FIX}:{GLIDE}/fxnvhw.h")[0] != 0
+    # pure C: its includes are fxd3pal.h and fxnvmatch.h (whose pins sit beside it), each only
+    # when not yet in
+    hdr = strip_comments(pin.decode("latin-1"))
+    assert re.findall(r"^\s*#\s*include\s*(\S+)", hdr, re.M) == ['"fxd3pal.h"', '"fxnvmatch.h"']
+    assert re.search(r'#ifndef FXD3PAL_H\s*#include "fxd3pal.h"\s*#endif', hdr)
+    assert re.search(r'#ifndef FXNVMATCH_H\s*#include "fxnvmatch.h"\s*#endif', hdr)
+    # no Mesa, Glide or GL type or call: the host test compiles it on its own
+    assert not re.search(r"\bGL(?:enum|uint|int|float|boolean|ubyte|context)\b|\bGr\w+_t\b|"
+                         r"\bFx(?:U32|Bool)\b|\bctx->|\bfxMesa\b|\bgr[A-Z]\w*\s*\(", hdr)
+    # fxnvsetup.h, the half that calls Glide: included by fxsetup.c alone, once; fxnvhw.h by
+    # fxdrv.h (after fxnv10.h), fxnvdraw.c and fxnvsetup.h
+    inc = collections.defaultdict(set)
+    for p in _files4(S3, GLIDE):
+        for h in re.findall(r'^\s*#\s*include\s*"(fxnv(?:hw|setup)\.h)"', strip_comments(_src4(S3, p)), re.M):
+            inc[h].add(p.rsplit("/", 1)[1])
+    assert dict(inc) == {"fxnvsetup.h": {"fxsetup.c"},
+                         "fxnvhw.h": {"fxdrv.h", "fxnvdraw.c", "fxnvsetup.h"}}
+    dh = strip_comments(_src4(S3, f"{GLIDE}/fxdrv.h"))
+    assert re.search(r'#include "fxnv10.h"\s*#include "fxnvhw.h"', dh)
+    for path in (f"{GLIDE}/fxnvhw.h", f"{GLIDE}/fxnvsetup.h"):
+        t = _src4(S3, path)
+        assert "Our own code (MIT, like the" in _norm(t[:600]), f"{path}: no MIT statement"
+        assert not re.search(r"\bGNU\b|General Public License|\bGPL\b", t), path
+    # the lines S3 added to the other files carry no GPL text either
+    for f in S3FILES:
+        p = f"{GLIDE}/{f}"
+        before = (set(_src4(S2FIX, p).splitlines())
+                  if _git(_need4(), "cat-file", "-e", f"{S2FIX}:{p}")[0] == 0 else set())
+        added = "\n".join(ln for ln in _src4(S3, p).splitlines() if ln not in before)
+        assert added and not re.search(r"\bGNU\b|General Public License|\bGPL\b", added), f
+
+
+def test_s3_fxnvhw_hs_mirrors_are_checked_against_glide_and_the_driver_at_compile_time():
+    """fxnvhw.h is pure C, so it mirrors Glide's combine sources and modes and the driver's state
+    and mode numbers; fxnvsetup.h, compiled into the DLL, checks every mirror against the real
+    number (a negative array size fails the build). A mirror without a check would be a number
+    nothing ties to Glide."""
+    hw = strip_comments(_src4(S3, f"{GLIDE}/fxnvhw.h"))
+    st = strip_comments(_src4(S3, f"{GLIDE}/fxnvsetup.h"))
+    real = {"CMBX": "GR_CMBX_", "MODE": "GR_FUNC_MODE_", "ST": "FXD3S_", "D3": "FXD3_"}
+    mirrors = re.findall(r"^#define FXNVH_(CMBX|MODE|ST|D3)_(\w+)\s", hw, re.M)
+    assert len(mirrors) >= 25
+    checks = re.findall(r"^FXNV_CHK\((\w+),(.*?)\);", st, re.S | re.M)
+    assert [n for n, _ in checks] == ["cmbx_a", "cmbx_b", "cmbx_c", "mode", "st_a", "st_b", "why",
+                                      "d3mode", "key"]
+    text = _norm(" ".join(b for _, b in checks))
+    for grp, name in mirrors:
+        pair = rf"\bFXNVH_{grp}_{name} == {real[grp]}{name}\b"
+        assert len(re.findall(pair, text)) == 1, f"FXNVH_{grp}_{name} unchecked"
+    # whole names: a mirror checked against the wrong number (FXNVH_ST_DOT3 == FXD3S_DOT3V) holds
+    # the right pair as a prefix, and a substring test took it for the check (py mutant W21)
+    assert re.search(r"\bFXNVH_ST_DOT3 == FXD3S_DOT3\b", "FXNVH_ST_DOT3 == FXD3S_DOT3V") is None
+    assert "FXNVH_ST_DOT3 == FXD3S_DOT3" in "FXNVH_ST_DOT3 == FXD3S_DOT3V"
+    assert "#define FXNV_CHK(name, cond) typedef char fxnv_chk_##name[(cond) ? 1 : -1]" in _norm(st)
+    # the kind tags may never meet a DOT3 key's bits, and the drop reason is the driver's
+    assert "!(FXNVH_PAL_KIND & (FXD3P_KEY_RGB | FXD3P_KEY_VALID | FXD3P_KEY_COHERENT))" in text
+    assert "FXNVH_WHY_UNKNOWN == FXD3_WHY_NV_UNKNOWN" in text
+    # old: S2 had no mirror to check (the states were the driver's own, S1's FXD3S_NV_ZERO)
+    assert not any(_git(_need4(), "cat-file", "-e", f"{S2FIX}:{GLIDE}/{f}")[0] == 0
+                   for f in ("fxnvhw.h", "fxnvsetup.h"))
+
+
+# every name S3 added that code can reach, beside S1's and S2's (fxnvdraw.c and the two new
+# headers are all S2's or new)
+NVREF3 = (NVREF2 + r"|\bFXNVH_\w+|\bFXD3S_NV_\w+|\bd3palDot3Key\b|\bd3palNvLq\b|\bnvSerial\b|"
+          r"\bfx_emit_units\b")
+
+
+def _nvrefs3():
+    """S2's map (_nvrefs2) with S3's changes, each named."""
+    m = _nvrefs2()
+    # the state from fxnvHwState where S1's rule was; the combine-extension rule's exemption on
+    # the combiners themselves (six d3state exemptions are left)
+    m["fxdd.c"]["fx_check_IsInHardware"] = {"FXD3S_IS_NV": 6, "NVCombine": 2, "fxnvClassify": 1,
+                                            "fxnvHwState": 1}
+    # the NV setup for the program states; the palette owner; P2's white colours
+    m["fxsetup.c"][None]["fxnv_p2_white"] = 1
+    m["fxsetup.c"]["fxSetupTexture_NoLock"] = {"FXD3S_IS_NV": 1, "FXD3S_NV_ZERO": 1,
+                                               "fxnvSetupTexture_NoLock": 1}
+    m["fxsetup.c"]["fxd3_palette_for_setup"] = {"FXNVH_PAL_KIND": 1, "fxnv_p2_defer": 1}
+    m["fxsetup.c"]["fxd3PaletteForDraw"] = {"FXNVH_PAL_KIND": 1, "NVCombine": 1,
+                                            "d3palDot3Key": 1, "fxnv_p2_nolight": 1,
+                                            "fxnv_p2_white": 1, "fxnvh_dot3_key": 1}
+    m["fxsetup.c"]["fxnv_p2_white"] = {"fxnv_p2_white_n": 1}
+    # the units chosen again after a state change with no vertex-setup bit
+    m["fxtris.c"]["fxCheckIsInHardware"]["fxnvVertexUnits"] = 1
+    m["fxvb.c"] = {None: {"fx_emit_units": 1, "fxnvVertexUnits": 1},
+                   "fxChooseVertexState": {"fx_emit_units": 1},
+                   "fx_emit_units": {"FXD3S_IS_NV": 1, "fxnvEmitUnits": 1},
+                   "fxnvVertexUnits": {"fx_emit_units": 1}}
+    return m
+
+
+def _nv_map3(ref):
+    out = {}
+    for p in _files4(ref, "src/mesa"):
+        if not p.endswith(".c") or p in (f"{MAIN}/nvcombine.c", f"{GLIDE}/fxnvdraw.c"):
+            continue
+        t = _src4(ref, p)
+        if not re.search(NVREF3, t):
+            continue
+        r = _refs(t, NVREF3)
+        if r:
+            out[p.rsplit("/", 1)[1]] = r
+    return out
+
+
+def test_s3_every_new_reference_is_where_it_is_pinned():
+    """With RETROGL_NV10 unset each new reference is a test that is false there, or code only such
+    a test reaches: NVCombine.enabled (only an advertised extension sets it), an NV state (only
+    fxnvHwState under combiners, or fxtris.c's conversion under combiners, sets one: next tests),
+    a kind tag in the palette record (only A's setup writes one), and fx_emit_units, which for
+    every other state passes 0.1.105's arguments."""
+    # old: at the S2 review's head the wider pattern finds exactly S2's map
+    assert _nv_map3(S2FIX) == _nvrefs2()
+    got, want = _nv_map3(S3), _nvrefs3()
+    assert got == want, sorted(set(got) ^ set(want)) or {
+        f: (got.get(f), want.get(f)) for f in got if got.get(f) != want.get(f)}
+
+
+def test_s3_the_draw_state_comes_from_fxnvhw_h_where_s1s_rule_was():
+    new = _norm(_code(_body(_src4(S3, f"{GLIDE}/fxdd.c"), "fx_check_IsInHardware")))
+    old = _norm(_code(_body(_src4(S2FIX, f"{GLIDE}/fxdd.c"), "fx_check_IsInHardware")))
+    a, b = _if_region(new, "ctx->NVCombine.enabled")
+    assert new[a:b] == ("{ GLuint why, st; fxnvClassify(ctx); st = fxnvHwState(ctx, &why); if (st "
+                        "== FXD3S_SKIP) { fxMesa->d3state = FXD3S_SKIP; fxMesa->d3why = why; "
+                        "fxMesa->s2split = GL_FALSE; return 0; } fxMesa->d3state = st; }")
+    a0, b0 = _if_region(old, "ctx->NVCombine.enabled")
+    assert old[a0:b0] == ("{ fxnvClassify(ctx); if (fxnv_s1_fallback(ctx->Color.ColorMask[RCOMP], "
+                          "ctx->Color.ColorMask[GCOMP], ctx->Color.ColorMask[BCOMP]) == "
+                          "FXNV_S1_DROP) { fxMesa->d3state = FXD3S_SKIP; fxMesa->d3why = "
+                          "FXD3_WHY_NV_UNKNOWN; fxMesa->s2split = GL_FALSE; return 0; } "
+                          "fxMesa->d3state = FXD3S_NV_ZERO; }")
+    # in the same place: the cube/DOT3 classifier is still the else, never under combiners
+    els = (" else if (((ctx->Texture.Unit[0]._ReallyEnabled | ctx->Texture.Unit[1]._ReallyEnabled)"
+           " & TEXTURE_CUBE_BIT)")
+    assert new[b:].startswith(els) and old[b0:].startswith(els)
+    # nothing else in the function changed but the combine-extension rule's exemption
+    fxcb = lambda ex: "!fxcb_unit_served(&ctx->Texture.Unit[1])))" + ex + ") { fxcb_soft++;"  # noqa: E731
+    assert old[b0:].count(fxcb(EXEMPT)) == 1 and fxcb(EXEMPT3) not in old
+    assert new[b:].count(fxcb(EXEMPT3)) == 1 and fxcb(EXEMPT) not in new
+    assert new[:a] + "@" + new[b:] == (old[:a0] + "@" + old[b0:]).replace(
+        fxcb(EXEMPT), fxcb(EXEMPT3), 1)
+    # fxnvHwState: the matcher's kind (no matcher: S1's rule), the hardware, the textures' palettes,
+    # the DOT3 mode and S1's own colour-mask input, through fxnvh_state; a changed combiner state
+    # sets the texturing up again (a constant changes no d3state)
+    hs = _norm(_code(_body(_src4(S3, f"{GLIDE}/fxnvdraw.c"), "fxnvHwState")))
+    for s in ("in.kind = c ? c->kind : FXNVM_UNKNOWN;", "in.why = c ? c->why : FXNVM_WHY_FORM;",
+              "in.cmbext = fxMesa->HaveCmbExt != 0;", "in.two_tmus = fxMesa->haveTwoTMUs != 0;",
+              "in.u0_pal = nvd_paletted(ctx, 0);", "in.u1_pal = nvd_paletted(ctx, 1);",
+              "in.shared = fxMesa->haveGlobalPaletteTexture != 0;", "in.d3mode = fxd3_mode_cur;",
+              "in.rgb = fxnv_s1_fallback(m[RCOMP], m[GCOMP], m[BCOMP]) == FXNV_S1_DROP;",
+              "st = fxnvh_state(&in, &w); *why = w;",
+              "if (ctx->NVCombine.serial != fxMesa->nvSerial) { fxMesa->nvSerial = "
+              "ctx->NVCombine.serial; fxMesa->new_state |= FX_NEW_TEXTURING; } return (GLuint) st; }"):
+        assert s in hs, s
+    # its one caller is that block (S2: no such function)
+    sites = collections.Counter()
+    for p in _files4(S3, GLIDE):
+        for f, n in _sites(_src4(S3, p), "fxnvHwState").items():
+            sites[(p.rsplit("/", 1)[1], f)] += n
+    assert sites == {("fxdd.c", "fx_check_IsInHardware"): 1}
+    assert "fxnvHwState" not in _src4(S2FIX, f"{GLIDE}/fxnvdraw.c")
+
+
+def _texture_rules3(ref):
+    """[(bit, exemption)] of every live `return FX_FALLBACK_*` after the colour-mask test:
+    exemption 'state' when its innermost if's condition ends with S2's d3state exemption as a
+    top-level conjunct, 'comb' when it ends with S3's NVCombine one, None otherwise."""
+    nb = _norm(_code(_body(_drop_if0(_src4(ref, f"{GLIDE}/fxdd.c")), "fx_check_IsInHardware")))
+    i0 = nb.index("return FX_FALLBACK_COLORMASK;") + 1
+    ifs = _ifs(nb)
+    out = []
+    for m in re.finditer(r"return FX_FALLBACK_(\w+);", nb[i0:]):
+        p = i0 + m.start()
+        cond = max([x for x in ifs if x[1] <= p < x[2]], key=lambda x: x[1])[0]
+        top = "||" not in _top_ops(cond) and "?" not in _top_ops(cond)
+        ex = ("state" if cond.endswith(EXEMPT) and top else
+              "comb" if cond.endswith(EXEMPT3) and top else None)
+        assert cond.count("FXD3S_IS_NV") + cond.count("NVCombine") == (1 if ex else 0), cond
+        out.append((m.group(1), ex))
+    return out
+
+
+def test_s3_the_combine_extension_rule_exempts_p2_by_the_combiners_themselves():
+    """P2 is drawn as FXD3S_DOT3, which is no NV state: S2's exemption on the combine-extension
+    rule (an environment the board cannot combine) would send it to software, though the combiners
+    replace the environment. S3 exempts that rule on NVCombine.enabled - every NV state is under
+    combiners, so no draw S2 exempted loses it - and leaves the target rules on the state: P2's
+    normalisation cube on unit 1 is 0.1.105's DOT3 path's, not an NV exemption."""
+    s2 = [("TEXTURE_MAP", "state"), ("TEXTURE_ENV", "state"), ("TEXTURE_MAP", "state"),
+          ("TEXTURE_ENV", "state"), ("TEXTURE_BORDER", None), ("TEXTURE_ENV", "state"),
+          ("TEXTURE_BORDER", None), ("TEXTURE_MULTI", "state"), ("TEXTURE_MULTI", None),
+          ("TEXTURE_ENV", "state")]
+    s3 = list(s2)
+    s3[1] = ("TEXTURE_ENV", "comb")                      # fxcb_unit_served: the one rule moved
+    assert _texture_rules3(S3) == s3
+    assert _texture_rules3(S2FIX) == s2                  # old: all seven on the state
+    assert [(b, e is not None) for b, e in _texture_rules3(S2FIX)] == [
+        (b, e is not None) for b, e in s3]               # the same seven rules exempt
+    # the analysis tells the two conjuncts apart, and sees a misplaced one
+    assert "a && !ctx->NVCombine.enabled".endswith(EXEMPT3) and not "a".endswith(EXEMPT3)
+    assert "||" in _top_ops("a || b && !ctx->NVCombine.enabled")
+
+
+def test_s3_the_palette_owner_acts_only_on_an_nv_table():
+    """The record's kind tag (FXNVH_PAL_KIND) is written by A's table alone (fxnvsetup.h
+    fxnv_amb_ensure, reached only from the NV setup), so the two new branches in 0.1.105's DOT3
+    code - the setup that finds an NV table, and the render start with no light after one - are
+    tests that are false on the unset path, as is the white colour array (under combiners)."""
+    so, sn = _src4(S2FIX, f"{GLIDE}/fxsetup.c"), _src4(S3, f"{GLIDE}/fxsetup.c")
+    # the DOT3 setup: a DOT3 draw that finds an NV table sends nothing - its render start sends
+    # its key (the table is marked unknown, so it does even in nodl mode)
+    cond = "fxMesa->d3state == FXD3S_DOT3 && tObj == ctx->Texture.Unit[0]._Current"
+    new = _norm(_code(_body(sn, "fxd3_palette_for_setup")))
+    old = _norm(_code(_body(so, "fxd3_palette_for_setup")))
+    a, b = _if_region(new, cond)
+    a0, b0 = _if_region(old, cond)
+    assert new[a:b] == ("{ const FxU32 *src = fxd3_src_palette(fxMesa, ti); GLuint key; if "
+                        "(fxMesa->d3palKey & FXD3_KEY_VALID) key = fxMesa->d3palKey & (0xffffffu | "
+                        "FXD3_KEY_COHERENT); else if (fxMesa->d3palKey & FXNVH_PAL_KIND) { "
+                        "fxMesa->d3palInHw = GL_FALSE; fxnv_p2_defer++; "
+                        "fxShadowInvalidateTexSource(); return GL_TRUE; } else key = 0x8080ffu | "
+                        "FXD3_KEY_COHERENT; fxd3_ensure(fxMesa, tmu, src, key); "
+                        "fxShadowInvalidateTexSource(); return GL_TRUE; }")
+    assert old[a0:b0] == ("{ const FxU32 *src = fxd3_src_palette(fxMesa, ti); GLuint key = "
+                          "(fxMesa->d3palKey & FXD3_KEY_VALID) ? (fxMesa->d3palKey & (0xffffffu | "
+                          "FXD3_KEY_COHERENT)) : (0x8080ffu | FXD3_KEY_COHERENT); fxd3_ensure(fxMesa, "
+                          "tmu, src, key); fxShadowInvalidateTexSource(); return GL_TRUE; }")
+    assert new[:a] == old[:a0] and new[b:] == old[b0:]   # the global-palette restore is 0.1.105's
+    # the render start with no light: after an NV table, the last DOT3 key; a P2 in the vertex
+    # mode, white colours (its program modulates by the iterated colour)
+    new = _norm(_code(_body(sn, "fxd3PaletteForDraw")))
+    old = _norm(_code(_body(so, "fxd3PaletteForDraw")))
+    i, i0 = new.index("{ fxd3_noL++;"), old.index("{ fxd3_noL++;")
+    e, e0 = _block_end(new, i), _block_end(old, i0)
+    assert new[i:e] == ("{ fxd3_noL++; if ((fxMesa->d3palKey & FXNVH_PAL_KIND) && fxMesa->d3state "
+                        "== FXD3S_DOT3) { fxnv_p2_nolight++; fxd3_ensure(fxMesa, ti->whichTMU == "
+                        "FX_TMU1 ? GR_TMU1 : GR_TMU0, fxd3_src_palette(fxMesa, ti), "
+                        "fxnvh_dot3_key(fxMesa->d3palKey, fxMesa->d3palDot3Key)); } if "
+                        "(ctx->NVCombine.enabled && fxd3_mode_cur == FXD3_VERTEX && fxMesa->d3state "
+                        "== FXD3S_DOT3) fxnv_p2_white(VB); return; }")
+    assert old[i0:e0] == "{ fxd3_noL++; return; }"
+    assert new[:i] == old[:i0] and new[e:] == old[e0:]
+    # the kind tag is written once, by A's table; 0.1.105's writers are untouched; no P4 tag (S4)
+    def writes(ref):
+        w = collections.defaultdict(list)
+        for p in _files4(ref, GLIDE):
+            for m in re.finditer(r"\bd3palKey\s*=(?!=)\s*([^;]*);", strip_comments(_src4(ref, p))):
+                w[p.rsplit("/", 1)[1]].append(_norm(m.group(1)))
+        return dict(w)
+    w105 = {"fxdd.c": ["0"], "fxddtex.c": ["0"],
+            "fxsetup.c": ["(key & (0xffffffu | FXD3_KEY_COHERENT)) | FXD3_KEY_VALID",
+                          "fxd3p_canon(key, vertex) | FXD3_KEY_VALID"]}
+    assert writes(BASE) == writes(S2FIX) == w105
+    assert writes(S3) == dict(w105, **{"fxnvsetup.h": ["FXNVH_PAL_AMB"]})
+    ns = _norm(_code(_body(_src4(S3, f"{GLIDE}/fxnvsetup.h"), "fxnv_amb_ensure")))
+    assert ("fxMesa->d3palDot3Key = fxnvh_saved_key(fxMesa->d3palKey, fxMesa->d3palDot3Key); "
+            "fxMesa->d3palInHw = GL_TRUE; fxMesa->d3palKey = FXNVH_PAL_AMB;") in ns
+    assert not re.search(r"\bFXNVH_PAL_SPEC\b", "".join(
+        strip_comments(_src4(S3, p)) for p in _files4(S3, GLIDE) if not p.endswith("fxnvhw.h")))
+    # fxnv_amb_ensure's one caller is the NV setup, which only an NV program state reaches
+    assert _sites(_src4(S3, f"{GLIDE}/fxnvsetup.h"), "fxnv_amb_ensure") == {
+        "fxnvSetupTexture_NoLock": 1}
+    # the white colour array: its one caller is that render start, under combiners
+    assert _sites(sn, "fxnv_p2_white") == {"fxd3PaletteForDraw": 1}
+
+
+def test_s3_p2s_combine_is_0_1_105s_dot3_pass_with_a_white_primary_only_under_combiners():
+    """fxsetup.h: a DOT3 draw's unit-0 combine is 0.1.105's (the vertex mode's doubled alpha) with
+    combiners off, and P2's (fxnvhw.h fxnvh_program for FXNVH_ST_DOT3: MODULATE by white) under
+    them; fxnv_run moves a P2's "tinted" count off the ARB path's counter, under combiners only."""
+    new = _norm(_code(_src4(S3, f"{GLIDE}/fxsetup.h")))
+    old = _norm(_code(_src4(S2FIX, f"{GLIDE}/fxsetup.h")))
+    tail = " fx_sh_grTexCombineExtPair(fxMesa, tmu, &alphaComb, &colorComb); }"
+    s3 = ("if (fxMesa->d3state == FXD3S_DOT3) { if (ctx->NVCombine.enabled) { if (textureset == 0) "
+          "fxnv_p2_comb(&alphaComb, &colorComb); } else if (fxd3_mode_cur == FXD3_VERTEX && "
+          "textureset == 0) alphaComb.Shift = 1; }")
+    s2 = ("if (fxMesa->d3state == FXD3S_DOT3 && fxd3_mode_cur == FXD3_VERTEX && textureset == 0) "
+          "alphaComb.Shift = 1;")
+    assert new.count(s3 + tail) == 1 and old.count(s2 + tail) == 1
+    assert new.replace(s3 + tail, s2 + tail) == old
+    assert _sites(_src4(S3, f"{GLIDE}/fxsetup.h"), "fxnv_p2_comb") == {
+        "fxSetupTextureEnvNapalm_NoLock": 1}
+    pc = _norm(_code(_body(_src4(S3, f"{GLIDE}/fxnvsetup.h"), "fxnv_p2_comb")))
+    assert pc == ("{ struct fxnvh_prog p; fxnvh_program(FXNVH_ST_DOT3, FXNVM_V_NONE, fxd3_mode_cur "
+                  "== FXD3_VERTEX, &p); fxnv_ext_alpha(a, &p.up_a); fxnv_ext_color(c, &p.up_c); "
+                  "fxnv_setups[4]++; }")
+    # fxnv_run (installed only by the switch): the count moves only under combiners
+    run = _norm(_code(_body(_src4(S3, f"{GLIDE}/fxnvdraw.c"), "fxnv_run")))
+    run2 = _norm(_code(_body(_src4(S2FIX, f"{GLIDE}/fxnvdraw.c"), "fxnv_run")))
+    mv = ("if (nv && fxd3_tinted != tinted) { fxnv_p2tint += fxd3_tinted - tinted; fxd3_tinted = "
+          "tinted; } ")
+    assert run.startswith("{ fxMesaContext fxMesa = FX_CONTEXT(ctx); const unsigned long tinted = "
+                          "fxd3_tinted; int nv, act; nvd_prev(ctx); nv = ctx->NVCombine.enabled != "
+                          "0; " + mv + "if (!nv && !nvt_f) return;")
+    assert run.replace("const unsigned long tinted = fxd3_tinted; ", "").replace(mv, "") == run2
+    # the ARB path's counter is 0.1.105's: fxd3_tinted counted where it was, and read by S3 only
+    # in fxnv_run
+    tinted = lambda r: _refs(_src4(r, f"{GLIDE}/fxsetup.c"), r"\bfxd3_tinted\b")  # noqa: E731
+    assert tinted(S3) == tinted(BASE) == {None: {"fxd3_tinted": 1},
+                                          "fxd3PaletteForDraw": {"fxd3_tinted": 1}}
+    assert _refs(_src4(S3, f"{GLIDE}/fxnvdraw.c"), r"\bfxd3_tinted\b") == {
+        "fxnv_run": {"fxd3_tinted": 4}}
+    assert "fxd3_tinted" not in _src4(S2FIX, f"{GLIDE}/fxnvdraw.c")
+
+
+def test_s3_the_vertices_carry_the_units_of_the_state_they_are_drawn_with():
+    vb, vb2, vb105 = (_src4(r, f"{GLIDE}/fxvb.c") for r in (S3, S2FIX, BASE))
+
+    def stmt(t):
+        b = _norm(_code(_body(t, "fxChooseVertexState")))
+        i = b.index("GLuint units = ")
+        return b[i:b.index(";", i) + 1]
+    assert stmt(vb) == "GLuint units = fx_emit_units(ctx);"
+    assert stmt(vb2) == ("GLuint units = fxd3_emit_units(ctx->Texture._EnabledUnits, fxMesa->d3state "
+                         "== FXD3S_DOT3, fxMesa->d3state == FXD3S_DOT3V || fxMesa->d3state == "
+                         "FXD3S_NV_ZERO);")
+    assert stmt(vb105) == ("GLuint units = fxd3_emit_units(ctx->Texture._EnabledUnits, "
+                           "fxMesa->d3state == FXD3S_DOT3, fxMesa->d3state == FXD3S_DOT3V);")
+    # any state but an NV one: 0.1.105's arguments exactly; an NV state: fxnvhw.h's units
+    # (S1's rule, FXD3S_NV_ZERO, untextured as S2 had it: the native test)
+    assert _norm(_code(_body(vb, "fx_emit_units"))) == (
+        "{ const GLuint st = FX_CONTEXT(ctx)->d3state; if (FXD3S_IS_NV(st)) return "
+        "fxnvEmitUnits(st, ctx->Texture._EnabledUnits); return fxd3_emit_units("
+        "ctx->Texture._EnabledUnits, st == FXD3S_DOT3, st == FXD3S_DOT3V); }")
+    assert _norm(_code(_body(_src4(S3, f"{GLIDE}/fxnvdraw.c"), "fxnvEmitUnits"))) == (
+        "{ return fxnvh_emit_units((int) st, enabled); }")
+    assert _sites(vb, "fx_emit_units") == {"fxChooseVertexState": 1, "fxnvVertexUnits": 1}
+    # the units chosen again when they differ from the ones in use
+    assert _norm(_code(_body(vb, "fxnvVertexUnits"))) == (
+        "{ fxMesaContext fxMesa = FX_CONTEXT(ctx); const GLuint want = fx_emit_units(ctx); const "
+        "GLuint have = !(fxMesa->SetupIndex & SETUP_TMU0) ? 0u : fxMesa->tmu_source[0] == 1 ? 2u "
+        "| ((fxMesa->SetupIndex & SETUP_TMU1) ? 1u : 0u) : 1u; if (want == have) return GL_FALSE; "
+        "fxChooseVertexState(ctx); return GL_TRUE; }")
+    # ... from fxCheckIsInHardware's NV block alone, after the conversion: a state change that
+    # raised no vertex-setup bit
+    tr = _norm(_code(_body(_src4(S3, f"{GLIDE}/fxtris.c"), "fxCheckIsInHardware")))
+    tr2 = _norm(_code(_body(_src4(S2FIX, f"{GLIDE}/fxtris.c"), "fxCheckIsInHardware")))
+    call = ("if (!newfallback && !oldfallback && fxMesa->d3state != oldd3 && fxMesa->d3state != "
+            "FXD3S_SKIP) fxnvVertexUnits(ctx); ")
+    a, b = _if_region(tr, "ctx->NVCombine.enabled", kw="else if")
+    assert tr[a:b].endswith("if (fxMesa->d3state == FXD3S_NV_ZERO) fxnv_zero++; " + call + "}")
+    assert tr.replace(call, "") == tr2 and "fxnvVertexUnits" not in tr2
+    assert "GLuint oldfallback = fxMesa->fallback; GLuint oldd3 = fxMesa->d3state;" in tr2
+    sites = collections.Counter()
+    for p in _files4(S3, GLIDE):
+        for name in ("fxnvVertexUnits", "fxnvEmitUnits"):
+            for f, n in _sites(_src4(S3, p), name).items():
+                sites[(p.rsplit("/", 1)[1], f, name)] += n
+    assert sites == {("fxtris.c", "fxCheckIsInHardware", "fxnvVertexUnits"): 1,
+                     ("fxvb.c", "fx_emit_units", "fxnvEmitUnits"): 1}
+
+
+def test_s3_the_program_states_and_the_context_members_are_new_and_last():
+    dh, dh2 = (strip_comments(_src4(r, f"{GLIDE}/fxdrv.h")) for r in (S3, S2FIX))
+    defs = lambda t: re.findall(r"^#define (FXD3S_\w+)(?:\(st\))?\s+(.*?)\s*$", t, re.M)
+    assert defs(dh) == [("FXD3S_NONE", "0"), ("FXD3S_DOT3", "1"), ("FXD3S_SKIP", "2"),
+                        ("FXD3S_DOT3V", "3"), ("FXD3S_CUBE", "4"), ("FXD3S_NV_ZERO", "5"),
+                        ("FXD3S_NV_FALLOFF", "6"), ("FXD3S_NV_AMB", "7"), ("FXD3S_NV_AMBV", "8"),
+                        ("FXD3S_NV_COLOR", "9"), ("FXD3S_IS_NV", "((st) >= FXD3S_NV_ZERO)")]
+    assert defs(dh2) == defs(dh)[:6] + [("FXD3S_IS_NV", "((st) == FXD3S_NV_ZERO)")]
+    # the new states are set by fxnvHwState's result alone (the NV block's `= st`), read by the
+    # setup, the units and the counts: no other .c names one (fxnvdraw.c's nvd_act counts them)
+    for p in _files4(S3, GLIDE):
+        if p.endswith(".c") and not p.endswith("fxnvdraw.c"):
+            assert not re.search(r"\bFXD3S_NV_(?:FALLOFF|AMB|AMBV|COLOR)\b",
+                                 _code(_src4(S3, p))), p
+    # the context: three members after nvm, which stays where S2 put it; calloc'd, zero
+    for ref, tail in ((S3, r"struct fxnvm_ctx \*nvm;\s*GLuint d3palDot3Key;\s*int d3palNvLq\[3\];"
+                           r"\s*GLuint nvSerial;\s*\}$"),
+                      (S2FIX, r"char rendererString\[96\];\s*struct fxnvm_ctx \*nvm;\s*\}$")):
+        d = strip_comments(_src4(ref, f"{GLIDE}/fxdrv.h"))
+        rec = d[d.index("struct tfxMesaContext\n{"):]
+        rec = rec[:_block_end(rec, rec.index("{"))]
+        assert re.search(tail, rec), ref[:8]
+    # the NV setup: only for a program state (S1's NV_ZERO keeps its own), only from the texture
+    # setup
+    new = _norm(_code(_body(_src4(S3, f"{GLIDE}/fxsetup.c"), "fxSetupTexture_NoLock")))
+    old = _norm(_code(_body(_src4(S2FIX, f"{GLIDE}/fxsetup.c"), "fxSetupTexture_NoLock")))
+    s3 = ("if (FXD3S_IS_NV(fxMesa->d3state)) { if (fxMesa->d3state == FXD3S_NV_ZERO) "
+          "fxSetupTextureNvZero_NoLock(ctx); else fxnvSetupTexture_NoLock(ctx); return; }")
+    s2 = "if (fxMesa->d3state == FXD3S_NV_ZERO) { fxSetupTextureNvZero_NoLock(ctx); return; }"
+    assert new.count(s3) == 1 and old.count(s2) == 1 and new.replace(s3, s2) == old
+    sites = collections.Counter()
+    for p in _files4(S3, GLIDE):
+        for f, n in _sites(_src4(S3, p), "fxnvSetupTexture_NoLock").items():
+            sites[(p.rsplit("/", 1)[1], f)] += n
+    assert sites == {("fxsetup.c", "fxSetupTexture_NoLock"): 1}
+
+
+def _rgl_call(ref, fn, prefix):
+    """The rgl_log call in function fn at ref whose format starts with prefix: (the format,
+    adjacent literals joined; the arguments; the body with the call cut out)."""
+    b = _body(_src4(ref, f"{GLIDE}/fxnvdraw.c"), fn)
+    i = b.index('rgl_log("' + prefix)
+    args, end = _call(b, i + len("rgl_log"))
+    fmt = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', args[0]))
+    return fmt, args[1:], _norm(b[:i] + "@" + b[end:])
+
+
+def test_s3_the_programs_line_prints_what_it_counts():
+    fmt, args, rest = _rgl_call(S3, "fxnvDestroy", "nv10 programs: ")
+    assert fmt == PROG_S3 and args == PROG_ARGS
+    conv = [m for m in re.findall(r"%(?:%|l?[udx]|s)", fmt) if m != "%%"]
+    assert conv == ["%lu"] * 17 and len(args) == 17
+    # old: S2 printed no programs line
+    assert "nv10 programs" not in _src4(S2FIX, f"{GLIDE}/fxnvdraw.c")
+    # the totals line names S3, and is otherwise S2's (its arguments too)
+    f3, a3, r3 = _rgl_call(S3, "fxnvDestroy", "nv10 totals: ")
+    f2, a2, r2 = _rgl_call(S2FIX, "fxnvDestroy", "nv10 totals: ")
+    assert f2.count(TOT_S2) == 1 and TOT_S3 not in f2
+    assert f3 == f2.replace(TOT_S2, TOT_S3) and a3 == a2
+    # the drawn counts are nvd_act's program actions, in the line's order
+    nd = strip_comments(_src4(S3, f"{GLIDE}/fxnvdraw.c"))
+    nvd = dict((k, int(v)) for k, v in re.findall(r"^#define NVD_(\w+) (\d+)$", nd, re.M))
+    assert nvd == {"UNK": 8, "ZERO": 0, "DROP": 1, "RM": 2, "SW": 3, "HW": 4, "ODD": 5, "P1": 6,
+                   "A": 7, "AV": 8, "P35": 9, "P2": 10, "P2V": 11}   # UNK: S2's unknown-hash slots
+    names = re.search(r"nvd_actname\[\] = \{(.*?)\};", nd, re.S).group(1)
+    assert re.findall(r'"([^"]*)"', names) == ["zero", "drop", "rm", "sw", "hw", "?", "p1", "a",
+                                               "av", "p35", "p2", "p2v"]
+    act = _norm(_code(_body(_src4(S3, f"{GLIDE}/fxnvdraw.c"), "nvd_act")))
+    assert ("switch (fxMesa->d3state) { case FXD3S_SKIP: return NVD_DROP; case FXD3S_NV_ZERO: "
+            "return NVD_ZERO; case FXD3S_NV_FALLOFF: return NVD_P1; case FXD3S_NV_AMB: return "
+            "NVD_A; case FXD3S_NV_AMBV: return NVD_AV; case FXD3S_NV_COLOR: return NVD_P35; "
+            "default: break; } if (ctx->NVCombine.enabled && fxMesa->d3state == FXD3S_DOT3) "
+            "return NVD_P2; if (ctx->NVCombine.enabled && fxMesa->d3state == FXD3S_DOT3V) return "
+            "NVD_P2V; return NVD_HW; }") in act
+    cnt = _norm(_code(_body(_src4(S3, f"{GLIDE}/fxnvdraw.c"), "nvd_count")))
+    assert ("case NVD_P1: case NVD_A: case NVD_AV: case NVD_P35: case NVD_P2: case NVD_P2V: "
+            "nvd_prog[act - NVD_P1]++; break;") in cnt
+    old_act = _norm(_code(_body(_src4(S2FIX, f"{GLIDE}/fxnvdraw.c"), "nvd_act")))
+    assert "NVD_P1" not in old_act and "if (fxMesa->d3state == FXD3S_NV_ZERO) return NVD_ZERO;" in old_act
+    # each counter the line prints is declared unsigned long and counted somewhere
+    dh = _norm(strip_comments(_src4(S3, f"{GLIDE}/fxdrv.h")))
+    assert ("extern unsigned long fxnv_amb_sent, fxnv_amb_kept, fxnv_p2_defer, fxnv_p2_nolight, "
+            "fxnv_p2tint, fxnv_p2_white_n, fxnv_setups[5];") in dh
+    allcode = "".join(strip_comments(_src4(S3, p)) for p in _files4(S3, GLIDE))
+    for a in PROG_ARGS[11:]:
+        assert re.search(r"\b" + a + r"\s*(?:\+\+|\+=)", allcode), f"{a} is never counted"
+    assert re.search(r"\bfxnv_setups\[st - FXD3S_NV_FALLOFF\]\+\+", allcode)
+    assert re.search(r"\bfxnv_setups\[4\]\+\+", allcode)
+
+
+def _s3_dll_checks(path, md5):
+    data = _need_s2dll(path, md5)
+    assert b"[voodoo-cleanroom 0.1.107-nv10]" in data and b"[voodoo-cleanroom 0.1.105]" not in data
+    for s in (ADV_S3.encode(), b"nv10 totals: RETROGL_NV10=%s " + TOT_S3.encode(),
+              PROG_S3.encode(), S1TAIL.encode(),
+              b"# retrogl nv10 trace v1 - exe %s, RETROGL_NV10=%s, at most %lu MB (icdnv10s2/README.md)\n"):
+        assert data.count(s) == 1, s[:60]
+    for s in (ADV_S2.encode(), TOT_S2.encode()):
+        assert s not in data, s[:60]
+    if DLL3.exists():                                           # ... which S2's DLL carries
+        s2 = DLL3.read_bytes()
+        assert ADV_S2.encode() in s2 and TOT_S2.encode() in s2 and PROG_S3.encode() not in s2
+    out = subprocess.run([MNM, str(path)], capture_output=True, text=True, check=True).stdout
+    syms = {p[2]: p[1] for p in (ln.split() for ln in out.splitlines()) if len(p) == 3}
+    for s in ("_fxnvHwState", "_fxnvEmitUnits", "_fxnvVertexUnits", "_fxnvInstall",
+              "_fxnvClassify", "_fxnvNoteFallback", "_fxnvDestroy", "_fxd3PaletteForDraw"):
+        assert syms.get(s) == "T", s
+    assert syms.get("_fxnvSetupTexture_NoLock") == "t" and syms.get("_fxnv_run") == "t"
+    for s in ("_fxnv_amb_sent", "_fxnv_amb_kept", "_fxnv_p2_defer", "_fxnv_p2_nolight",
+              "_fxnv_p2tint", "_fxnv_p2_white_n", "_fxnv_setups"):
+        assert syms.get(s) == "B", s                            # zero-initialised counters
+    funcs = _disasm(path)
+    n = sum(len(v) for v in funcs.values())
+    assert len(funcs) > 3000 and n > 200000, "the DLL was not disassembled"
+    assert {"_fxnvHwState", "_fxnvVertexUnits", "_fxnvSetupTexture_NoLock"} <= set(funcs)
+    bad = sorted({f for f, v in funcs.items() for i in v if _sse2(i[1], i[2])})
+    assert bad == [], f"SSE2 in {bad[:20]}"
+
+
+def test_s3_the_dll_carries_the_programs_and_no_sse2():
+    _s3_dll_checks(DLL4, DLL4_MD5)
+    # old: S2's DLL has none of S3's functions
+    if DLL3.exists():
+        out = subprocess.run([MNM, str(DLL3)], capture_output=True, text=True, check=True).stdout
+        assert "_fxnvHwState" not in out and "_fxnvVertexUnits" not in out
+
+
+def test_s3_the_dll_imports_and_exports_what_0_1_105_does():
+    _s2_dll_tables(DLL4, DLL4_MD5)
+
+
+def test_s3_the_wine_run_passed_on_this_dll():
+    """The verdict of voodoo-cleanroom/tools/nv10s3_check.py on aed1d79c against 0.1.105's DLL:
+    every check passed - the unset path (the extension string, the ARB path's Glide recording and
+    the log equal to 0.1.105's), each kind's programming, the palette record, the counts and the
+    integer model's error bounds, and the two state changes S3's wiring answers (O6: P2 under an
+    environment the board cannot combine; O7: A sent to S1's rule by a stencil change alone)."""
+    if not WINE3.exists():
+        pytest.skip(f"{WINE3} absent - the S3 Wine verdict was NOT checked")
+    lines = WINE3.read_text().splitlines()
+    assert lines[0] == (f"nv10s3_check: ICD md5 {DLL4_MD5}, reference (0.1.105) md5 {DLL105_MD5}")
+    assert lines[-1] == "RESULT: PASS"
+    assert not [ln for ln in lines if re.match(r"\s*FAIL\b", ln)]
+    for arm in ("u1   r1", "u1d  r1d", "u3   r3", "u3d  r3d", "pu   pr", "pud  prd"):
+        assert any(ln.startswith(f"same {arm}") for ln in lines), arm
+    for arm in ("s3v", "s3d"):
+        assert any(ln.startswith(f"{arm}  programming: 30 of 30 draws") for ln in lines), arm
+    # the two state changes the S3 wiring answers (the probe's O6 and O7, added after the DLL
+    # mutation run's first round left D25 and D29 alive)
+    for s in ("s3v.o6_p2env=p2c_arb", "s3d.o6_p2env=p2c_arb", "s3v.o7_a ", "s3d.o7_a2 "):
+        assert any(ln.startswith(s) for ln in lines), s
+    # old: S2's verdict (logs/wine) is on its own DLL, 16d935a0
+    s2 = EVID2 / "logs/wine/results.txt"
+    if s2.exists():
+        head = s2.read_text().splitlines()[:3]
+        assert any(DLL3_MD5 in ln for ln in head) and not any(DLL4_MD5 in ln for ln in head)
+
+
+def test_s3_the_evidence_folder_lists_s3s_files():
+    sums = EVID2 / "MD5SUMS"
+    if not sums.exists():
+        pytest.skip("perf_1222/icdnv10s2/MD5SUMS absent - NOT checked")
+    names = {}
+    for line in sums.read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            md5, name = line.split(None, 1)
+            names[name.strip().lstrip("*")] = md5
+    # S3's DLL and logs beside S2's, whose entries stay
+    for n in (DLL4.name, "logs/s3/wine/results.txt", "logs/s3/mutation/dll_mutants_s3.txt",
+              "logs/s3/mutation/native_mutants_s3.txt", "logs/s3/mutation/py_mutants_s3.txt",
+              DLL3.name, DLL2.name, "README.md"):
+        assert n in names, n
+    assert names[DLL4.name] == DLL4_MD5 and names[DLL3.name] == DLL3_MD5
+    checked = 0
+    for n, md5 in names.items():
+        p = EVID2 / n
+        if n.startswith("logs/s3/") and p.exists():
+            assert hashlib.md5(p.read_bytes()).hexdigest() == md5, n
+            checked += 1
+    if not checked:
+        pytest.skip("perf_1222/icdnv10s2/logs/s3: no file MD5SUMS names is in this checkout - NOT "
+                    "checked")
+
+
+# ==== NV10 stage S3 review (2026-12-23) ===========================================================
+#
+# One commit on retro3dfx-0107-nv10, after S3's b7a040f (not pushed):
+#
+#   7e8a6e2  "NV10 S3 review: the global-palette restore is skipped for A alone (comment)".
+#            Finding F5: fxnvsetup.h fxnvSetupTexture_NoLock's comment said the restore is skipped
+#            "for an NV kind" (design 5.6's wording); the code skips it for A alone
+#            (fxnvh_owns_unit0), and P3/P5 keep 0.1.105's. Comment only, the line count kept: the
+#            DLL 65630394 is aed1d79c's bytes but for the PE and export time stamps and the
+#            checksum.
+#
+# The review's other findings changed the tests and the Wine harness alone: F1, P2's vertex mode
+# bounded by region (tests/native/test_icd_nv10_hw.c; the probe's cubes cg and cb, where section
+# 4.2's ratio clamps); F2, the RETROGL_TNL_REUSE arms s3vr and s3dr (with O9's moved modelview);
+# F5, a paletted P3 after a DOT3 table and after A's (O8, and the native model's rec_p3_setup).
+# Their verdict is logs/s3fix/wine/results.txt. The commit checks SKIP loudly on a clone without
+# 7e8a6e2, the harness check on a checkout without the tools.
+
+S3FIX = "7e8a6e24795d9df8083ad4c9e4c622ace8036498"
+S3FIXREFS = S3REFS + (S3FIX,)
+DLL5 = EVID2 / "opengl32_retail_v0.1.107-nv10_65630394.dll"
+DLL5_MD5 = "6563039410fea0b77eb179e002dc3e67"
+WINE4 = EVID2 / "logs/s3fix/wine/results.txt"
+OWNER_OLD = ('A: the record says "no DOT3 table" for the setup, so it restores no global palette '
+             '(design 5.6: none for an NV kind) - its own table goes next */')
+OWNER_NEW = ('A alone (fxnvh_owns_unit0): the record says "no DOT3 table" for the setup, so no '
+             'global palette goes back - its own table goes next. P3/P5 keep 0.1.105\'s restore '
+             'for a paletted texture */')
+
+
+@functools.lru_cache(maxsize=None)
+def _clone5():
+    if GIT is None:
+        return None
+    for c in _clones():
+        if all(fss.has_ref(c, r) for r in S3FIXREFS):
+            return c
+    return None
+
+
+def _need5():
+    c = _clone5()
+    if c is None:
+        pytest.skip(f"no retro3dfx-gl clone under {CR / 'build'} or {fss.MAIN_CR / 'build'} holds "
+                    f"{S3FIX[:8]} (branch {BRANCH}, on S3's {S3[:8]}) - the ICD 0.1.107-nv10 S3 "
+                    "review's source checks did NOT run")
+    return c
+
+
+def test_s3fix_the_commit_is_one_comment_in_fxnvsetup_h():
+    c = _need5()
+    assert _parent(c, S3FIX) == S3
+    assert _changed(c, S3, S3FIX) == {f"{GLIDE}/fxnvsetup.h"}
+    old = fss.show(c, S3, f"{GLIDE}/fxnvsetup.h")
+    new = fss.show(c, S3FIX, f"{GLIDE}/fxnvsetup.h")
+    # the comment, and nothing a compiler reads: no function, no file-scope line, the same code
+    # once the comments are out, the same number of lines (no __LINE__ moves)
+    assert _fn_diff(old, new) == (set(), set(), set(), ([], []))
+    assert _norm(strip_comments(old)) == _norm(strip_comments(new))
+    assert old.count("\n") == new.count("\n")
+    def prose(t):                                   # a comment's text, its lines joined
+        return _norm(re.sub(r"\n[ \t]*\* ?", " ", t))
+    assert prose(old).count(OWNER_OLD) == 1 and OWNER_NEW not in prose(old)
+    assert prose(new).count(OWNER_NEW) == 1 and OWNER_OLD not in prose(new)
+    # what the comment now says is what the code does: the restore is hidden for the owner alone,
+    # and the owner is A alone (fxnvhw.h, unchanged since S3: the pin is still the fork's file)
+    body = _norm(strip_comments(_body(new, "fxnvSetupTexture_NoLock")))
+    assert body.count("if (fxnvh_owns_unit0(st)) fxMesa->d3palInHw = GL_FALSE;") == 1
+    hw = fss.show(c, S3FIX, f"{GLIDE}/fxnvhw.h")
+    assert hw == fss.show(c, S3, f"{GLIDE}/fxnvhw.h")
+    assert (NATIVE / "fxnvhw_pin.h").read_bytes() == hw.encode("latin-1")
+    owns = _norm(strip_comments(_body(hw, "fxnvh_owns_unit0")))
+    assert owns == "{ return st == FXNVH_ST_NV_AMB; }", owns
+    # no GPL text in what it added
+    added = "\n".join(ln for ln in new.splitlines() if ln not in set(old.splitlines()))
+    assert added and not re.search(r"\bGNU\b|General Public License|\bGPL\b", added)
+
+
+def _pe_stamp_offsets(data):
+    """the file offsets of the PE header's time stamp and checksum and the export directory's time
+    stamp: what a rebuild of the same source changes"""
+    pe = int.from_bytes(data[0x3C:0x40], "little")
+    opt = pe + 24
+    offs = set(range(pe + 8, pe + 12)) | set(range(opt + 64, opt + 68))
+    erva = int.from_bytes(data[opt + 96:opt + 100], "little")
+    nsec = int.from_bytes(data[pe + 6:pe + 8], "little")
+    optsz = int.from_bytes(data[pe + 20:pe + 22], "little")
+    for i in range(nsec):
+        s = opt + optsz + 40 * i
+        vsz, va, rsz, rptr = (int.from_bytes(data[s + 8 + 4 * k:s + 12 + 4 * k], "little")
+                              for k in range(4))
+        if va <= erva < va + max(vsz, rsz):
+            off = erva - va + rptr
+            offs |= set(range(off + 4, off + 8))
+            break
+    return offs
+
+
+def test_s3fix_the_dll_is_s3s_but_for_the_time_stamps():
+    _s3_dll_checks(DLL5, DLL5_MD5)
+    _s2_dll_tables(DLL5, DLL5_MD5)
+    if not DLL4.exists():
+        pytest.skip(f"{DLL4} absent - the rebuild was NOT compared with S3's DLL")
+    a, b = DLL5.read_bytes(), DLL4.read_bytes()
+    assert hashlib.md5(b).hexdigest() == DLL4_MD5 and a != b
+    assert len(a) == len(b)
+    diff = {i for i, (x, y) in enumerate(zip(a, b)) if x != y}
+    assert diff and diff <= _pe_stamp_offsets(a) == _pe_stamp_offsets(b), sorted(diff)
+
+
+def _vline(lines, name):
+    """the verdict line of one evaluated case, and its max"""
+    got = [ln for ln in lines if ln.startswith(name + " ")]
+    assert len(got) == 1, name
+    return got[0], float(re.search(r" max (\S+) ", got[0]).group(1))
+
+
+def test_s3fix_the_wine_run_passed_on_this_dll():
+    """nv10s3_check.py's verdict on 65630394 against 0.1.105's DLL, with the review's cases: the
+    unset path as before, P2's vertex mode over 100 LSB from GL where section 4.2's ratio clamps
+    (F1), the reuse arms (F2) and the paletted P3 (F5)."""
+    if not WINE4.exists():
+        pytest.skip(f"{WINE4} absent - the S3 review's Wine verdict was NOT checked")
+    lines = WINE4.read_text().splitlines()
+    assert lines[0] == f"nv10s3_check: ICD md5 {DLL5_MD5}, reference (0.1.105) md5 {DLL105_MD5}"
+    assert lines[-1] == "RESULT: PASS"
+    assert not [ln for ln in lines if re.match(r"\s*FAIL\b", ln)]
+    for arm in ("u1   r1", "u1d  r1d", "u3   r3", "u3d  r3d", "f3   r3", "f3d  r3d", "pu   pr",
+                "pf   pr", "pud  prd", "pfd  prd", "s3v  u3", "s3d  u3d", "s3vr s3v", "s3dr s3d"):
+        assert any(ln.startswith(f"same {arm}") for ln in lines), arm
+    for arm in ("s3v", "s3d"):
+        assert any(ln.startswith(f"{arm}  programming: 39 of 39 draws") for ln in lines), arm
+        assert any(ln.startswith(f"{arm}  P2 under section 4.2's model: 13 of 13 draws")
+                   for ln in lines), arm
+        assert any(ln.startswith(f"{arm}  palette record") and "a P3 whose unit-0 texture is "
+                   "paletted sends it back" in ln for ln in lines), arm
+    # F1: the draw mode within 4 everywhere; the vertex mode under 10 where the ratio fits (and
+    # over 4 - the old claim), over 100 where it clamps
+    for n in ("p2c", "p2f", "p2n1", "p2g", "p2b", "o8_p2", "o9_p2"):
+        ln, mx = _vline(lines, f"s3d.{n}")
+        assert ln.endswith("<= 4.000") and mx <= 4.0, ln
+    for n in ("p2c", "p2f", "p2n1", "o8_p2", "o9_p2"):
+        ln, mx = _vline(lines, f"s3v.{n}")
+        assert ln.endswith("<= 10.000") and mx <= 10.0, ln
+    assert max(_vline(lines, f"s3v.{n}")[1] for n in ("p2c", "p2f", "p2n1")) > 4.0
+    for n in ("p2g", "p2b"):
+        ln, mx = _vline(lines, f"s3v.{n}")
+        assert "the ratio clamps" in ln and ">= 100.000" in ln and mx >= 100.0, ln
+        for arm in ("s3v", "s3d"):
+            ln, mx = _vline(lines, f"{arm}.{n}={n}_arb")
+            assert ln.endswith("(neq 0)") and mx == 0.0, ln
+    # F2: every draw keyed, three new keys, the rest reused - and the same recorded draws
+    for arm in ("s3vr s3v", "s3dr s3d"):
+        ln = [x for x in lines if x.startswith(f"same {arm}")][0]
+        assert "49 of 52 draws reused" in ln and "3 transformed" in ln and "byte for byte" in ln
+    # F5: the paletted P3 against the shared palette as the card holds it
+    for arm in ("s3v", "s3d"):
+        for n in ("o8_p3pal", "o8_p3pal2"):
+            ln, mx = _vline(lines, f"{arm}.{n}")
+            assert "the shared palette at 6666" in ln and ln.endswith("<= 3.000"), ln
+    # old: S3's own verdict, on aed1d79c, has none of the review's cases or arms
+    if WINE3.exists():
+        s3 = WINE3.read_text()
+        assert DLL4_MD5 in s3.splitlines()[0]
+        assert not re.search(r"^(?:s3v\.p2g|s3v\.o8_|same s3vr)", s3, re.M)
+        assert "programming: 30 of 30 draws" in s3
+
+
+def test_s3fix_the_harness_runs_the_reviews_cases():
+    tools = CR / "tools"
+    paths = [tools / f for f in ("nv10s3_probe.c", "nv10s3_check.py", "nv10s3_wine.sh")]
+    if not all(p.exists() for p in paths):
+        pytest.skip(f"{tools}: the nv10s3 harness is absent - NOT checked")
+    probe, check, wine = (p.read_text() for p in paths)
+    # F1: the two cubes where section 4.2's ratio clamps, and their ARB twins
+    assert re.search(r"\{ 250, 128, 140 \},\s*/\* G: grazing, the flat term 26", probe)
+    assert re.search(r"\{ 250, 140, 150 \} \};\s*/\* B: the flat term 46", probe)
+    for n in ("p2g", "p2b", "p2g_arb", "p2b_arb"):
+        assert probe.count(f'p2_draw("{n}", ') == 1, n
+    assert 'CLAMPCUBES = {"cg", "cb"}' in check and "CLAMPLIM = 100.0" in check
+    # F5 and F2: O8's paletted P3s, O9's moved modelview
+    for n in ("o8_p2", "o8_p3pal", "o8_a", "o8_p3pal2", "o9_p1m", "o9_am", "o9_p2"):
+        assert len(re.findall(r'_draw\("%s"[,)]' % n, probe)) == 1, n
+    assert re.search(r'p3_draw\("o8_p3pal", 0, tx_bump_s, C1_D\)', probe)
+    assert re.search(r"p_glTranslatef\(0\.25f, 0\.0f, 0\.0f\);\s*p1_draw\(\"o9_p1m\"\)", probe)
+    assert re.search(r"^run s3vr \$P3 retrogl\.dll --nv \$N \$IN RETROGL_NV10=flat \$R$", wine, re.M)
+    assert re.search(r"^run s3dr \$P3 retrogl\.dll --nv \$N \$IN \$D RETROGL_NV10=flat \$R$", wine,
+                     re.M)
+    assert 'R="RETROGL_TNL_REUSE=1 RETROGL_VBO=1"' in wine
+    assert 'REUSE = {"s3vr": "s3v", "s3dr": "s3d"}' in check
+    # old: S3's arms were s3v and s3d alone, and its cubes four
+    assert 'NVARMS = ["s3v", "s3d"]' in check
+    assert 'static const char *const ck_name[CK_N] = { "cp", "cf", "c0", "c1", "cg", "cb" };' in probe
+
+
+def test_s3fix_the_evidence_folder_lists_the_reviews_files():
+    sums = EVID2 / "MD5SUMS"
+    if not sums.exists():
+        pytest.skip("perf_1222/icdnv10s2/MD5SUMS absent - NOT checked")
+    names = {}
+    for line in sums.read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            md5, name = line.split(None, 1)
+            names[name.strip().lstrip("*")] = md5
+    for n in (DLL5.name, "logs/s3fix/wine/results.txt", "logs/s3fix/build.txt",
+              "logs/s3fix/mergetree.txt", "logs/s3fix/mutation/native_mutants_s3fix.txt",
+              "logs/s3fix/mutation/dll_mutants_s3fix.txt", "logs/s3fix/mutation/py_mutants_s3fix.txt",
+              "logs/s3fix/mutation/check_mutants_s3fix.txt",
+              DLL4.name, "logs/s3/wine/results.txt", "README.md"):
+        assert n in names, n
+    assert names[DLL5.name] == DLL5_MD5 and names[DLL4.name] == DLL4_MD5
+    checked = 0
+    for n, md5 in names.items():
+        p = EVID2 / n
+        if n.startswith("logs/s3fix/") and p.exists():
+            assert hashlib.md5(p.read_bytes()).hexdigest() == md5, n
+            checked += 1
+    if not checked:
+        pytest.skip("perf_1222/icdnv10s2/logs/s3fix: no file MD5SUMS names is in this checkout - "
+                    "NOT checked")
+
+
+# ==== NV10 stage 2: the integration (2026-12-23) ==================================================
+#
+# No fork change: the final head is the S3 review's 7e8a6e2 and the final DLL its 65630394. The
+# integration re-ran every NV10 test on them, and S0e's live check on two new DOOM 3 runs of the
+# final DLL (71, a 1000 MB trace; 72, a 1 MB one, the same run again). Its evidence is logs/integ/,
+# which this folder's MD5SUMS lists.
+
+INTEG = EVID2 / "logs/integ"
+INTEG_FILES = ("run71_check.txt", "run71_check.json", "check_run71_asis.txt",
+               "check_run71_asis.json", "run71_harness.txt", "run71_run.txt", "run71_retrogl.log",
+               "run71_qconsole.log", "run71_trace_digest.txt", "run72_harness.txt",
+               "run72_check.txt", "run72_retrogl.log", "wine_s1_harness.txt",
+               "wine_s2_harness.txt", "wine_s3_harness.txt", "wine_fail_classes.txt",
+               "mergetree.txt", "reduce_run71.txt", "keyscan.txt", "s0e_tools.diff",
+               "mutation/trace_check_mutants.txt", "tests/test_icd_nv10_hw.txt")
+RUN71_PROGRAMS = {"p1": 912387, "a": 0, "av": 0, "p35": 1706233, "p2": 804986, "p2v": 107401}
+
+
+def test_integ_the_evidence_folder_lists_the_integrations_files():
+    sums = EVID2 / "MD5SUMS"
+    if not sums.exists():
+        pytest.skip("perf_1222/icdnv10s2/MD5SUMS absent - NOT checked")
+    names = {}
+    for line in sums.read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            md5, name = line.split(None, 1)
+            names[name.strip().lstrip("*")] = md5
+    # the integration's files beside every stage's, whose entries stay
+    for n in tuple("logs/integ/" + f for f in INTEG_FILES) + (
+            DLL5.name, DLL4.name, DLL3.name, DLL2.name, "logs/s3fix/wine/results.txt",
+            "logs/s3/wine/results.txt", "README.md"):
+        assert n in names, n
+    assert names[DLL5.name] == DLL5_MD5
+    # no new DLL: the integration changed no fork code
+    assert sorted(n for n in names if n.endswith(".dll")) == sorted(
+        (DLL2.name, DLL3.name, DLL4.name, DLL5.name))
+    checked = 0
+    for n, md5 in names.items():
+        p = EVID2 / n
+        if n.startswith("logs/integ/") and p.exists():
+            assert hashlib.md5(p.read_bytes()).hexdigest() == md5, n
+            checked += 1
+    if not checked:
+        pytest.skip("perf_1222/icdnv10s2/logs/integ: no file MD5SUMS names is in this checkout - "
+                    "NOT checked")
+
+
+def test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts():
+    """Run 71: DOOM 3 demo1 under Wine on the final DLL. S0e's checker as S0e left it fails its
+    kinds check alone, on every draw S3 gives a program (the old value); with S3's acts it passes
+    every check, and the totals and programs lines add up."""
+    import json
+    new, old, run = (INTEG / "run71_check.json", INTEG / "check_run71_asis.json",
+                     INTEG / "run71_run.txt")
+    if not (new.exists() and old.exists() and run.exists()):
+        pytest.skip("perf_1222/icdnv10s2/logs/integ: run 71's checks absent - NOT checked")
+    r, a = json.loads(new.read_text()), json.loads(old.read_text())
+    # the run is the final DLL's, and the trace S0e's harness made of it
+    txt = run.read_text()
+    assert ("icd %s 3035232 " % DLL5_MD5) in txt
+    assert ("opengl32.dll in the tree %s" % DLL5_MD5) in txt
+    assert "cfg wait 2300;vid_restart;wait 120;quit" in txt and "doom3: exited rc=0" in txt
+    assert r["header"] == a["header"] == {"exe": "DOOM3.exe", "mode": "flat", "cap_mb": 1000}
+    # new: every check passes; S3's acts, each on its own kind; P4 (spec) on S1's zero
+    assert r["pass"] and r["failed"] == [] and r["stage"] == "S3"
+    assert sorted(r["checks"]) == sorted(a["checks"]) and len(r["checks"]) == 12
+    assert r["act_by_kind"] == {"falloff p1": 65229, "bump_l p2": 62712, "bump_l p2v": 2517,
+                                "color p35": 127207, "spec zero": 62306}
+    assert r["programs_drawn"] == {"P1 -": 65229, "P2 -": 65229, "P3/P5 ignore": 127207,
+                                   "P4 -": 62306}
+    assert r["p2_primary_colour"] == {"0,0,0,1": 65229}
+    t = r["totals"]
+    assert r["programs_line"] == RUN71_PROGRAMS
+    assert t["draws"] == 4330746 and t["unknown"] == t["unclassified"] == t["soft"] == 0
+    assert t["act_zero"] == t["spec"] == 799739 and t["act_drop"] == 0
+    assert t["act_zero"] + sum(RUN71_PROGRAMS.values()) == t["draws"]
+    assert RUN71_PROGRAMS["p2"] + RUN71_PROGRAMS["p2v"] == t["bump_l"] == t["falloff"]
+    # old: S0e's checker fails kinds alone, once for each draw a program drew, and reads no stage
+    assert not a["pass"] and a["failed"] == ["kinds"]
+    assert a["checks"]["kinds"]["failures"] == sum(v for k, v in r["act"].items() if k != "zero")
+    assert a["checks"]["kinds"]["failures"] == 257665
+    assert "stage" not in a and "programs_line" not in a and a["act"] == r["act"]
+
+
+def test_integ_the_whole_run_counts_vary_with_the_run_not_the_dll():
+    """Run 72 is run 71 again (the same DLL and cfg; a 1 MB trace): its check passes, and its
+    totals line differs from run 71's, as S0e's run 3 (S2's DLL) differs from both - the whole-run
+    counts are not a constant of the DLL, so stage-to-stage differences there are no finding."""
+    chk, rl = INTEG / "run72_check.txt", INTEG / "run72_retrogl.log"
+    if not (chk.exists() and rl.exists()):
+        pytest.skip("perf_1222/icdnv10s2/logs/integ: run 72's files absent - NOT checked")
+    out = chk.read_text()
+    assert "RESULT: PASS" in out and "totals line stage: S3; programs line: drawn p1 912592," in out
+    totals = re.compile(r"nv10 totals: .*? - (\d+) draw\(s\) under combiners")
+    draws = [int(m.group(1)) for m in totals.finditer(rl.read_text())]
+    assert draws[-1] == 4331768 and draws[-1] != 4330746 and draws[-1] != 4332147

@@ -1,0 +1,9 @@
+# the binaries of the Wine run (none of them kept here): retrogl.dll = this folder's DLL 16d935a0,
+# retrogl_ref.dll = 0.1.105 (perf_1221/icd0105), retrogl_s1.dll = S1's (perf_1222/icdnv10),
+# glide3x.dll = the recording fake Glide, the probes built from tools/nv10_probe.c and tools/nv10s2_probe.c
+16d935a01413855e0319abebc65cb59e  retrogl.dll
+a73eb2b53d134e16d83e492016f6dbf2  retrogl_ref.dll
+3451e92b4f4d5f73b2e266a05eb8fe4d  retrogl_s1.dll
+ee7c73117bf38d9bd4d6db1730e3f9ed  glide3x.dll
+bc90023d56f798375b8376fdd67a8847  nv10_probe.exe
+dcdb4eec0ea396a4b434d26ebf5766a1  nv10s2_probe.exe

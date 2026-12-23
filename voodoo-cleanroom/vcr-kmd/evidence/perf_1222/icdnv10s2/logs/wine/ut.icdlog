@@ -1,0 +1,65 @@
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'Z:\w\nv10_probe.exe' (pid=624) ###
+==================================================================
+retrogl ICD attached: first entry via wglChoosePixelFormat (pid=624)
+  host process : Z:\w\nv10_probe.exe
+  glide3x.dll  : Z:\w\glide3x.dll (module=6b180000)
+wglChoosePixelFormat: REQUEST cColorBits=32 cDepthBits=24 cAlphaBits=0 cStencilBits=8 iPixelType=0 dwFlags=0x25
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglChoosePixelFormat: after card remap cColorBits=32 cDepthBits=24 (tablen=6 formats)
+wglChoosePixelFormat: SELECTED pixelformat #6 (1-based)
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=supplied)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+wglCreateContext(hdc=14010052) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=002c0068 GetClientRect=632x453 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=002c0068, 632x453, mesaAttr[colDepth=32])
+fxBestResolution: request 632x453 -> res enum 7 (640x480), 1 supported modes queried
+fxBestRefresh: 632x453 max 0 Hz (EnumDisplaySettings) -> GR_REFRESH enum 0
+fxMesaCreateBestContext: win=2883688 632x453 -> res enum 7, ref enum 0
+fxMesaCreateContext: ENTER win=2883688 res=7 (640x480) ref=0
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=2883688 res=7 (640x480) ref=0 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=2883688 res=7 (640x480) ref=0 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=all -> this process (not doom3*.exe) GETS the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (face: in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+d3palsse: RETROGL_D3PALSSE=1 (fxd3psse.h) - each palette's entries four at a time with SSE (bit-exact to fxd3pal.h's integer builders)
+trilinear: RETROGL_TRILINEAR=0 (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn from the nearest mip level
+cull: RETROGL_CULL=0 (fxcull.h) - every triangle goes to Glide, which culls
+strips: RETROGL_STRIPS=0 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as a list
+texround: RETROGL_TEXROUND=1 (texround16.h) - a 16-bit texel is stored as the code nearest its source under the TMU's MSB replication
+ubcolor: RETROGL_UBCOLOR=1 (fxubcol.h) - a GL_UNSIGNED_BYTE colour array goes into the vertex as its own bytes when only the emit reads it (floats made otherwise)
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+compact2: RETROGL_COMPACT2=1 (tnl/t_array_api.c) - on: one pass over the indices finds their range and unique vertices and numbers a one-chunk gather, the gather copies every array in prefetched blocks, and only the enabled arrays are saved (0.1.104's draws, byte for byte)
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object WITHHELD from this process (in RETROGL_EMULATE's scope: DOOM 3 keeps its vertices in its own memory, where its vertex colours come from the right array); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+nv10: mode 0, scope nv10_probe.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_CULL=0 RETROGL_CAP:RETROGL_CULL=1 RETROGL_DEFAULT:RETROGL_CULL=0 RETROGL_CAP:RETROGL_TRILINEAR=0 RETROGL_CAP:RETROGL_TRILINEAR=dither RETROGL_DEFAULT:RETROGL_TRILINEAR=0 RETROGL_CAP:RETROGL_STRIPS=0 RETROGL_CAP:RETROGL_STRIPS=1 RETROGL_CAP:RETROGL_STRIPS=2 RETROGL_DEFAULT:RETROGL_STRIPS=0 RETROGL_CAP:RETROGL_UBCOLOR=0 RETROGL_CAP:RETROGL_UBCOLOR=1 RETROGL_DEFAULT:RETROGL_UBCOLOR=1 RETROGL_CAP:RETROGL_TEXROUND=0 RETROGL_CAP:RETROGL_TEXROUND=1 RETROGL_DEFAULT:RETROGL_TEXROUND=1 RETROGL_CAP:RETROGL_D3PALSSE=0 RETROGL_CAP:RETROGL_D3PALSSE=1 RETROGL_DEFAULT:RETROGL_D3PALSSE=1 RETROGL_CAP:RETROGL_COMPACT2=0 RETROGL_CAP:RETROGL_COMPACT2=1 RETROGL_DEFAULT:RETROGL_COMPACT2=1 RETROGL_CAP:RETROGL_NV10=0 RETROGL_CAP:RETROGL_NV10=flat RETROGL_CAP:RETROGL_NV10=ratio RETROGL_CAP:RETROGL_NV10=fold RETROGL_CAP:RETROGL_NV10=nospec RETROGL_DEFAULT:RETROGL_NV10=0
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1 screen=640x480 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00ca0f70 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00ca0f70)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 6/4 ac 6/4 tpair 8/1 ccv 0/0 hint 8/3
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 3 on Mesa's own range path, 2 rebased, 4 gathered (4 chunk(s)), 0 per-index loopback; compacted draws: 2340 indices, 1200 unique vertices, 2088 in their index ranges
+compact2 totals: RETROGL_COMPACT2=1 - of the gathered draws above, 3 drawn from the one pass's numbering, 1 numbered chunk by chunk; 1 pass(es) ran again after the map grew; 4 draw(s) numbered by the one pass then went to Mesa's range path or a rebase (1020 indices numbered for nothing)
+ubcolor totals: 1 draw(s) left their GL_UNSIGNED_BYTE colours as bytes; 0 of them had the floats made (lighting, a vertex program, a fallback, feedback or a DOOM 3 state), 1 went to the emit as bytes
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers withheld) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+doom3 totals: DOT3 draws 2 with 2 palette download(s), 0 kept the last palette (no usable light), 0 dropped by RETROGL_DOT3=skip, 0 dropped (normal map not paletted: set image_useNormalCompression 1), 1 drawn with the per-vertex term alone (an unpaletted normal map, vertex mode), 0 dropped (a unit-0 env, colour mask or lighting the emulation does not reproduce), 0 with a primary colour that is not white (drawn as if white); cube faces stored 6 (0 too large, dimensions only; 0 given no texels, zeroed for their sub-images), cube objects classified 0 normalisation / 0 one colour / 1 per-vertex lookup, 0 cube object(s) freed, 0 cube draw(s) dropped; 0 DOT3-state change(s) raised the texture setup themselves; two-sided stencil draws 2 walked twice over one transform (0 point/line run(s) in them given the front state once), 0 state(s) sent to software; constant polygon offsets in hardware: 0 state(s), 0 left to the per-triangle path (Glide's bias x256 in this context)
+d3pal totals: RETROGL_DOT3PAL=fast - 0 palette request(s) the table already held by key (nothing built; 0 of them a flat palette, which 0.1.93 keyed by its light texel and sent again), 2 palette(s) built (1 source palette(s) decoded), 0 built but not sent (the table held it at 6666 precision), 2 sent (= the downloads above); 0 DOT3 draw(s) with the flat palette (light vectors disagreed), 0 with one constant light vector (a stride-0 array: 0.1.93 kept the last palette for them)
+d3palsse totals: RETROGL_D3PALSSE=1 - 2 of the 2 palette(s) built above were built with SSE (fxd3psse.h); the rest are flat palettes, fxd3pal.h's integer builders' or RETROGL_DOT3PAL=0's
+cubeface totals: RETROGL_CUBEMAP=face - 1 cube draw(s) drawn on the card face by face (0 in submission order: a blend whose order matters), 119 triangle(s), 8 of them split along the face boundaries into 16 piece(s), 2 face texture switch(es), 2 split batch(es) drawn LEQUAL 256 steps nearer with depth writes off (GL_EQUAL, GL_LEQUAL), 8 split triangle(s) drawn whole first, depth only (GL_LEQUAL with depth writes), 0 time(s) the bins were drawn early, under the triangles' cull mode and depth bias, as a draw went on from triangles to points or lines; 6 face level(s) stored as hidden 2D textures, 0 left stale; dropped: 0 draw(s) whose faces were not all stored, 0 flat/two-side-lit/offset/unfilled/stippled, 0 needing software for another reason, 0 whose vertex layout did not carry the cube's unit where its TMU reads it, 0 of a paletted cube with the shared palette off (its faces do not carry its palette), 0 point/line(s), 0 triangle(s) without a face texture
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=624) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned

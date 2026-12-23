@@ -1,0 +1,23 @@
+$ gcc -std=c11 -O0 -g -Wall -I tests/native -I tests/native/stubs tests/native/test_nvref.c -lm -o <scratch>/test_nvref
+gcc rc=0 warnings=0
+$ <scratch>/test_nvref
+== nvref (NV_register_combiners reference, design S0b) ==
+  [ ok ] t_mappings_table4
+  [ ok ] t_scale_bias_order_and_clamp
+  [ ok ] t_dot_products
+  [ ok ] t_dot_then_sum_interpretation
+  [ ok ] t_mux_sense_and_incoming_spare0
+  [ ok ] t_portions_read_the_incoming_set
+  [ ok ] t_general_component_usage
+  [ ok ] t_number_of_stages
+  [ ok ] t_final_combiner_formula
+  [ ok ] t_final_pseudo_registers
+  [ ok ] t_register_set_table1
+  [ ok ] t_texel_table2
+  [ ok ] t_initial_state_tables5_6
+  [ ok ] t_undefined_reads_show
+  [ ok ] t_setter_errors
+  [ ok ] t_p4_specular_f
+  [ ok ] t_fixture_passes_in_code_order
+-- nvref (NV_register_combiners reference, design S0b): 17/17 tests passed --
+rc=0

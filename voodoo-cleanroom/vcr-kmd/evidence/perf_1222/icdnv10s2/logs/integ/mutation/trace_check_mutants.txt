@@ -1,0 +1,29 @@
+baseline (unmutated): 235 passed, 0 failed, rc 0
+K1 a program act passes for any kind [nv10_trace_check.py]: KILLED - 4 failed, 231 passed; test_s3_kinds_fail_on_a_program_of_another_kind[14238370-act=zero, test_s3_kinds_fail_on_a_program_of_another_kind[14238330-act=p1, test_s3_kinds_fail_on_a_program_of_another_kind[14238353-act=p35, test_s3_kinds_fail_on_a_program_of_another_kind[14238338-act=p2v
+K2 no d3 rule [nv10_trace_check.py]: KILLED - 6 failed, 229 passed; test_kinds_fail_on_an_act_in_another_state[False-14238330-d3=5, test_kinds_fail_on_an_act_in_another_state[False-14238353-d3=2, test_kinds_fail_on_an_act_in_another_state[True-14238330-d3=6, test_kinds_fail_on_an_act_in_another_state[True-14238338-d3=3 ...
+K3 S0e's old act rule (a program act fails) [nv10_trace_check.py]: KILLED - 13 failed, 222 passed; test_s3_programs_pass_by_their_kind, test_s3_kinds_fail_on_a_program_of_another_kind[14238370-act=zero, test_s3_kinds_fail_on_a_program_of_another_kind[14238330-act=p1, test_s3_kinds_fail_on_a_program_of_another_kind[14238353-act=p35 ...
+K4 rm judged by its d3 (as NONE) [nv10_trace_check.py]: KILLED - 1 failed, 234 passed; test_kinds_rm_is_judged_in_any_state
+K5 p2v in P2's state [nv10_trace_check.py]: KILLED - 13 failed, 222 passed; test_s3_programs_pass_by_their_kind, test_s3_kinds_fail_on_a_program_of_another_kind[14238370-act=zero, test_s3_kinds_fail_on_a_program_of_another_kind[14238330-act=p1, test_s3_kinds_fail_on_a_program_of_another_kind[14238353-act=p35 ...
+K6 av names the color program [nv10_trace_check.py]: KILLED - 1 failed, 234 passed; test_s3_kinds_fail_on_a_program_of_another_kind[14238353-act=p35
+K7 zero in the drop state [nv10_trace_check.py]: KILLED - 114 failed, 121 passed; test_fixture_passes_every_check, test_cli_exit_status, test_kinds_fail_on_a_wrong_draw_record[kind=falloff-kind=spec-S2, test_kinds_fail_on_a_wrong_draw_record[kind=falloff-kind=unknown-kind ...
+T1 no stage gate (S2 line, program acts) [nv10_trace_check.py]: KILLED - 1 failed, 234 passed; test_totals_s2_line_with_program_acts_fails
+T2 a line naming no stage read as S2 [nv10_trace_check.py]: KILLED - 1 failed, 234 passed; test_totals_unknown_stage_fails[(classified)-the
+T3 an S3 line needs no programs line [nv10_trace_check.py]: KILLED - 2 failed, 233 passed; test_totals_s3_line_needs_its_programs_line, test_reducer_writes_s3s_programs_line
+T4 programs line kept across a later totals line [nv10_trace_check.py]: KILLED - 1 failed, 234 passed; test_last_totals_takes_the_programs_line_after_the_last_totals_line
+T5 a programs line before any totals line counts [nv10_trace_check.py]: KILLED - 1 failed, 234 passed; test_last_totals_takes_the_programs_line_after_the_last_totals_line
+T6 programs compared only in a capped trace [nv10_trace_check.py]: KILLED - 1 failed, 234 passed; test_totals_programs_capped_below_complete_equal
+T7 programs line never compared with the trace [nv10_trace_check.py]: KILLED - 1 failed, 234 passed; test_totals_programs_capped_below_complete_equal
+T8 kinds identity dropped [nv10_trace_check.py]: KILLED - 1 failed, 234 passed; test_totals_line_adds_up[falloff
+T9 variants identity dropped [nv10_trace_check.py]: KILLED - 1 failed, 234 passed; test_totals_line_adds_up[ignore
+T10 reasons identity dropped [nv10_trace_check.py]: KILLED - 1 failed, 234 passed; test_totals_line_adds_up[why:
+T11 acts identity dropped [nv10_trace_check.py]: KILLED - 2 failed, 233 passed; test_totals_s3_line_needs_its_programs_line, test_totals_line_adds_up[dropped
+T12 programs left out of the acts identity [nv10_trace_check.py]: KILLED - 4 failed, 231 passed; test_s3_programs_pass_by_their_kind, test_totals_programs_capped_below_complete_equal, test_report_names_the_stage_and_the_acts_by_kind, test_s3_live_fixture_passes_every_check
+T13 S2 line with a programs line accepted [nv10_trace_check.py]: KILLED - 1 failed, 234 passed; test_totals_s2_line_with_program_acts_fails
+P1 programs line regex: p2 and p2v swapped [nv10_trace_check.py]: KILLED - 4 failed, 231 passed; test_s3_programs_pass_by_their_kind, test_totals_programs_capped_below_complete_equal, test_report_names_the_stage_and_the_acts_by_kind, test_s3_live_fixture_passes_every_check
+O1 the report leaves out the acts by kind [nv10_trace_check.py]: KILLED - 1 failed, 234 passed; test_report_names_the_stage_and_the_acts_by_kind
+R1 reducer drops the programs line [nv10_trace_reduce.py]: KILLED - 1 failed, 234 passed; test_reducer_writes_s3s_programs_line
+R2 reducer accepts any --allow-missing name [nv10_trace_reduce.py]: KILLED - 1 failed, 234 passed; test_reducer_refuses_an_unknown_allowed_feature
+R3 reducer ignores --allow-missing [nv10_trace_reduce.py]: KILLED - 1 failed, 234 passed; test_reducer_writes_s3s_programs_line
+R4 reducer names no uncovered feature [nv10_trace_reduce.py]: KILLED - 1 failed, 234 passed; test_reducer_writes_s3s_programs_line
+restored: 235 passed, 0 failed, rc 0
+26 mutant(s), 26 killed, 66 s

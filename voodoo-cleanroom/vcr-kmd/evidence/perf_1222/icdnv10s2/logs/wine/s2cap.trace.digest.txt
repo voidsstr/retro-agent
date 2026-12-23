@@ -1,0 +1,52 @@
+# s2cap.trace: the trace of the RETROGL_NV10_TRACE_MB=1 arm, cut at the cap, too big to keep
+2e9bd7cc94bdabab667b16fdd2b802e9  s2cap.trace  4738 lines  1053405 bytes
+# records per tag
+   3666 C
+    395 D
+     44 K
+    299 N
+    330 S
+      1 T
+      2 X
+# its first 30 lines
+# retrogl nv10 trace v1 - exe nv10s2_probe.exe, RETROGL_NV10=flat, at most 1 MB (icdnv10s2/README.md)
+X 0 install context 0 advertised 1
+X 1 context 0
+C 2 Enable GL_REGISTER_COMBINERS_NV err=GL_NO_ERROR chg=1
+C 3 Disable GL_REGISTER_COMBINERS_NV err=GL_NO_ERROR chg=1
+C 4 IsEnabled GL_REGISTER_COMBINERS_NV -> GL_FALSE err=GL_NO_ERROR chg=0
+C 5 GetIntegerv GL_NUM_GENERAL_COMBINERS_NV -> 1 err=GL_NO_ERROR chg=0
+C 6 GetIntegerv GL_MAX_GENERAL_COMBINERS_NV -> 2 err=GL_NO_ERROR chg=0
+C 7 GetBooleanv GL_COLOR_SUM_CLAMP_NV -> GL_TRUE err=GL_NO_ERROR chg=0
+C 8 GetFloatv GL_CONSTANT_COLOR0_NV -> 0,0,0,0 err=GL_NO_ERROR chg=0
+C 9 GetDoublev GL_CONSTANT_COLOR1_NV -> 0,0,0,0 err=GL_NO_ERROR chg=0
+C 10 GetIntegerv GL_REGISTER_COMBINERS_NV -> 0 err=GL_NO_ERROR chg=0
+K 11 Clear 0x4500
+S 12 blend=off,ONE,ZERO,ONE,ZERO,FUNC_ADD mask=rgba depth=on,LEQUAL,1 stencil=off,ALWAYS,0,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=off,BACK u0=off,MODULATE u1=off,MODULATE tc0=off tc1=off col=off cur.col=0,0.5,1,0.25 cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+D 13 n=0 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=2 prims=1 count=2622 verts=480
+C 14 IsEnabled GL_REGISTER_COMBINERS_NV -> GL_FALSE err=GL_NO_ERROR chg=0
+S 15 blend=off,ONE,ZERO,ONE,ZERO,FUNC_ADD mask=---a depth=on,LEQUAL,1 stencil=off,ALWAYS,0,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=off,BACK u0=2d,MODULATE u0.s=obj:0.0500000007,0,0,0.5 u1=off,MODULATE tc0=off tc1=off col=off cur.col=0,0.5,1,0.25 cur.tc0=0,0.5,0,1 cur.tc1=0,0,0,1
+D 16 n=1 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=---a serial=2 prims=1 count=378 verts=252
+C 17 IsEnabled GL_REGISTER_COMBINERS_NV -> GL_FALSE err=GL_NO_ERROR chg=0
+S 18 blend=on,DST_ALPHA,ZERO,DST_ALPHA,ZERO,FUNC_ADD mask=---a depth=on,LEQUAL,1 stencil=off,ALWAYS,0,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=off,BACK u0=2d,MODULATE u1=cube,COMBINE tc0=on,2,FLOAT,8,8 tc1=on,3,FLOAT,12,12 col=off cur.col=1,1,1,1 cur.tc0=0,0.5,0,1 cur.tc1=0,0,0,1
+D 19 n=2 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=3 mask=---a serial=2 prims=1 count=378 verts=252
+C 20 IsEnabled GL_REGISTER_COMBINERS_NV -> GL_FALSE err=GL_NO_ERROR chg=0
+S 21 blend=on,DST_ALPHA,ZERO,DST_ALPHA,ZERO,FUNC_ADD mask=---a depth=on,LEQUAL,1 stencil=off,ALWAYS,0,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=off,BACK u0=2d,MODULATE u1=cube,COMBINE tc0=on,2,FLOAT,60,60 tc1=on,3,FLOAT,0,12 col=off cur.col=1,1,1,1 cur.tc0=0,0.5,0,1 cur.tc1=0,0,0,1
+D 22 n=3 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=1 mask=---a serial=2 prims=1 count=414 verts=96
+C 23 IsEnabled GL_REGISTER_COMBINERS_NV -> GL_FALSE err=GL_NO_ERROR chg=0
+S 24 blend=on,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD mask=rgb- depth=on,LEQUAL,1 stencil=off,ALWAYS,0,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=off,BACK u0=2d,MODULATE u1=2d,MODULATE u1.s=obj:0.0500000007,0,0,0.5 u1.t=obj:0,0.0500000007,0,0.5 u1.q=obj:0,0,0,1 tc0=on,2,FLOAT,8,8 tc1=off col=on,4,UNSIGNED_BYTE,4,4 cur.col=1,1,1,1 cur.tc0=0,0.5,0,1 cur.tc1=0,0,0,1
+D 25 n=4 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgb- serial=2 prims=1 count=378 verts=252
+C 26 IsEnabled GL_REGISTER_COMBINERS_NV -> GL_FALSE err=GL_NO_ERROR chg=0
+S 27 blend=off,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD mask=rgba depth=on,LEQUAL,1 stencil=off,ALWAYS,0,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=off,BACK u0=cube,MODULATE u1=off,MODULATE tc0=on,3,FLOAT,12,12 tc1=off col=off cur.col=0.600000024,0.5,0.699999988,0.300000012 cur.tc0=0,0.5,0,1 cur.tc1=0,0,0,1
+D 28 n=5 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=4 mask=rgba serial=2 prims=1 count=378 verts=252
+# its last 10 lines
+C 4727 FinalCombinerInputNV GL_VARIABLE_A_NV GL_SPARE1_NV GL_UNSIGNED_IDENTITY_NV GL_RGB err=GL_NO_ERROR chg=1
+C 4728 FinalCombinerInputNV GL_VARIABLE_B_NV GL_SPARE0_NV GL_UNSIGNED_IDENTITY_NV GL_RGB err=GL_NO_ERROR chg=1
+C 4729 FinalCombinerInputNV GL_VARIABLE_C_NV GL_ZERO GL_UNSIGNED_IDENTITY_NV GL_RGB err=GL_NO_ERROR chg=0
+C 4730 FinalCombinerInputNV GL_VARIABLE_D_NV GL_ZERO GL_UNSIGNED_IDENTITY_NV GL_RGB err=GL_NO_ERROR chg=0
+C 4731 FinalCombinerInputNV GL_VARIABLE_G_NV GL_ZERO GL_UNSIGNED_IDENTITY_NV GL_ALPHA err=GL_NO_ERROR chg=1
+C 4732 CombinerParameterfvNV GL_CONSTANT_COLOR1_NV 0.800000012,0.600000024,0.400000006,1 err=GL_NO_ERROR chg=0
+S 4733 blend=on,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD mask=rgb- depth=on,EQUAL,0 stencil=on,EQUAL,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=off,BACK u0=2d,MODULATE u1=2d,MODULATE u1.s=obj:0.0500000007,0,0,0.5 u1.t=obj:0,0.0500000007,0,0.5 u1.q=obj:0,0,0,1 tc0=on,2,FLOAT,8,8 tc1=off col=on,4,UNSIGNED_BYTE,4,4 cur.col=0.800000012,0.5,0.600000024,0.400000006 cur.tc0=0,0.5,0,1 cur.tc1=0,0,0,1
+N 4734 num=1 clamp=1 c0=0.5,0.115000002,0.892499983,1 c1=0.800000012,0.600000024,0.400000006,1 s0rgb=GL_TEXTURE0_ARB/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_PRIMARY_COLOR_NV/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_TEXTURE1_ARB/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_CONSTANT_COLOR1_NV/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_SPARE0_NV,GL_SPARE1_NV,GL_DISCARD_NV,GL_NONE,GL_NONE,GL_FALSE,GL_FALSE,GL_FALSE s0a=GL_PRIMARY_COLOR_NV/GL_UNSIGNED_IDENTITY_NV/GL_ALPHA;GL_ZERO/GL_UNSIGNED_INVERT_NV/GL_ALPHA;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_ALPHA;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_ALPHA;GL_DISCARD_NV,GL_DISCARD_NV,GL_DISCARD_NV,GL_NONE,GL_NONE,GL_FALSE,GL_FALSE,GL_FALSE s1rgb=GL_PRIMARY_COLOR_NV/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_INVERT_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_PRIMARY_COLOR_NV,GL_DISCARD_NV,GL_DISCARD_NV,GL_NONE,GL_NONE,GL_FALSE,GL_FALSE,GL_FALSE s1a=GL_PRIMARY_COLOR_NV/GL_UNSIGNED_IDENTITY_NV/GL_BLUE;GL_TEXTURE1_ARB/GL_UNSIGNED_IDENTITY_NV/GL_ALPHA;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_ALPHA;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_ALPHA;GL_PRIMARY_COLOR_NV,GL_DISCARD_NV,GL_DISCARD_NV,GL_NONE,GL_NONE,GL_FALSE,GL_FALSE,GL_FALSE fin=GL_SPARE1_NV/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_SPARE0_NV/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_ALPHA
+D 4735 n=394 nv=1 kind=color var=modulate why=s2 act=drop key=c164b025 raw=0x0 soft=0 look=299 miss=7 fb=0x0 d3=2 mask=rgb- serial=1846 prims=1 count=378 verts=252
+T 4736 truncated: RETROGL_NV10_TRACE_MB=1 reached, nothing after this line is traced

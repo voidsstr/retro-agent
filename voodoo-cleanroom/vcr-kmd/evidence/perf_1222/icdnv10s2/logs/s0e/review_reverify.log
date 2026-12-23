@@ -1,0 +1,49 @@
+S0e review F1, re-verified 2026-12-23 before any fix: the review's own 41 mutants (its rmut.py, run
+unchanged but for the mirror's path) against the checker, reducer and tests as the review found them
+(checker md5 50f0bcada43a339db44d9f4ac285d68c, test md5 7979836d3919707c9ab30da9e3e946cc). 38 of 41 survive,
+as the review said. The same 41 mutants, A1-A37 and B1-B4, are in mutate_s0e.py; mutation.log has
+them against the fixed tests.
+
+BASELINE 43 passed 0 failed []
+A1   SURVIVED P2 unit-1 array byte stride 12 not judged | 43 passed 0 failed
+A2   SURVIVED P2 colour array on accepted | 43 passed 0 failed
+A3   SURVIVED P1 unit-0 matrix accepted | 43 passed 0 failed
+A4   SURVIVED depth writes on accepted | 43 passed 0 failed
+A5   SURVIVED alpha test on accepted | 43 passed 0 failed
+A6   SURVIVED two-sided stencil under combiners accepted | 43 passed 0 failed
+A7   SURVIVED stencil test off accepted | 43 passed 0 failed
+A8   SURVIVED P3/P5 colour mask not judged | 43 passed 0 failed
+A9   SURVIVED P1 colour mask not judged | 43 passed 0 failed
+A10  SURVIVED P1 unit 1 may be on | 43 passed 0 failed
+A11  SURVIVED P1 arrays may be on | 43 passed 0 failed
+A12  SURVIVED P4 blend not judged | 43 passed 0 failed
+A13  SURVIVED st array never judged | 43 passed 0 failed
+A14  SURVIVED P3/P5 unit 1 array on accepted | 43 passed 0 failed
+A15  SURVIVED P3/P5 ignore with colour array on accepted | 43 passed 0 failed
+A16  SURVIVED P4 unit 1 not judged | 43 passed 0 failed
+A17  SURVIVED P2 unit 1 not judged | 43 passed 0 failed
+A18  SURVIVED A unit-1 T never judged | 43 passed 0 failed
+A19  SURVIVED A blend not judged | 43 passed 0 failed
+A20  SURVIVED A unit-1 texgen not judged | 43 passed 0 failed
+A21  SURVIVED modulate/inverse colour array not judged | 43 passed 0 failed
+A22  SURVIVED P1 blend not judged | 43 passed 0 failed
+A23  SURVIVED P2 blend not judged | 43 passed 0 failed
+A24  SURVIVED P3/P5 blend not judged | 43 passed 0 failed
+A25  SURVIVED P4 unit 0 not judged | 43 passed 0 failed
+A26  SURVIVED P2 unit 0 not judged | 43 passed 0 failed
+A27  SURVIVED P3/P5 unit 0 not judged | 43 passed 0 failed
+A28  SURVIVED depth test off accepted | 43 passed 0 failed
+A29  SURVIVED P4 mask not judged | 43 passed 0 failed
+A30  SURVIVED P2 mask not judged | 43 passed 0 failed
+A31  SURVIVED blend light unit-0 texgen not judged | 43 passed 0 failed
+A32  SURVIVED fog light unit-0 texgen not judged | 43 passed 0 failed
+A33  KILLED   state signature cache keyed by kind only | 39 passed 4 failed | test_state_p1_reads_t_of_one_half, test_state_p3p5_unit1_texgen_strq, test_state_translucent_depth_is_lequal_not_the_designs_less, test_state_translucent_list_stencil_is_always
+B1   SURVIVED _blend_replace accepts anything | 43 passed 0 failed
+B2   SURVIVED shadow recognised only by two-sided stencil | 43 passed 0 failed
+B3   KILLED   state checked by S2 kind instead of the program the calls set | 42 passed 1 failed | test_cli_exit_status
+B4   SURVIVED p2colour judged only when red is non-zero | 43 passed 0 failed
+A34  SURVIVED draw outside Enable/Disable accepted | 43 passed 0 failed
+A35  KILLED   no program in force accepted | 42 passed 1 failed | test_programs_fail_on_a_changed_call
+A36  SURVIVED P1 texgen not judged | 43 passed 0 failed
+A37  SURVIVED P3/P5 unit 1 target not judged | 43 passed 0 failed
+survivors: A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20, A21, A22, A23, A24, A25, A26, A27, A28, A29, A30, A31, A32, B1, B2, B4, A34, A36, A37

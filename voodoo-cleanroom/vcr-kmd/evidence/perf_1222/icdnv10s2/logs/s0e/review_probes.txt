@@ -1,0 +1,40 @@
+S0e review F2 and F3: the review's three probes (probe.py, probe2.py, probe3.py; paths moved to the
+scratch dir), run 2026-12-23 against the checker before the fixes and after them. The cull and the
+stencil reference/write mask still pass (not judged: the README now says so, F3). The translucent list
+drawn with EQUAL still passes (the documented limit, F2). The three lights that lost part of their
+state now fail lightlike (F2).
+
+=== the review's probe.py (paths moved to this scratch dir), against the checker before the fixes (md5 50f0bcad)
+P1 S line index 36 S 2740583 blend=on,ONE,ZERO,ONE,ZERO,FUNC_ADD mask=---a dept
+P1 cull FRONT->BACK (README says cull is checked) pass=True failed=[] []
+P1 cull on->off                                  pass=True failed=[] []
+P1 depth writes on                               pass=False failed=['state'] ['seq 2740585: depth writes on']
+P1 alpha test on                                 pass=False failed=['state'] ['seq 2740585: alpha test on']
+P1 stencil write mask 0                          pass=True failed=[] []
+P1 stencil ref 1                                 pass=True failed=[] []
+=== the review's probe2.py (paths moved to this scratch dir), against the checker before the fixes (md5 50f0bcad)
+translucent S lines: ['3941922', '3941930', '3941958', '3941973', '14462853', '14462884', '14462905', '14462908', '14462910', '14462912', '14462914', '14462918', '16279133', '16279352', '16279360', '16279377', '16279392', '16279402', '16279410', '16279427', '16279442']
+view 664: the translucent list after two GEQUAL lists drawn with EQUAL pass=True failed=[] lists={'list ALWAYS': 2, 'list GEQUAL': 4, 'translucent ALWAYS': 1} []
+=== the review's probe3.py (paths moved to this scratch dir), against the checker before the fixes (md5 50f0bcad)
+the test's blend light (control)                                               pass=True nv0_kinds={'shadow': 11, 'blend_light': 1} blend_t={'0,0,0,1': 1} fog={}
+blend light with unit-1 texgen S lost and unit-1 T 0.5                         pass=True nv0_kinds={'shadow': 11} blend_t={} fog={}
+blend light with unit-0 texgen Q lost and unit-1 T 0.5                         pass=True nv0_kinds={'shadow': 11} blend_t={} fog={}
+the test's fog light (control)                                                 pass=True nv0_kinds={'shadow': 11, 'fog_light': 1} blend_t={} fog={'EQUAL': 1}
+fog light with an extra unit-0 texgen Q and depth ALWAYS                       pass=True nv0_kinds={'shadow': 11} blend_t={} fog={}
+=== the review's probe.py (paths moved to this scratch dir), against the checker after the fixes (md5 6511edc5)
+P1 S line index 36 S 2740583 blend=on,ONE,ZERO,ONE,ZERO,FUNC_ADD mask=---a dept
+P1 cull FRONT->BACK (README says cull is checked) pass=True failed=[] []
+P1 cull on->off                                  pass=True failed=[] []
+P1 depth writes on                               pass=False failed=['state'] ['seq 2740585: depth writes on']
+P1 alpha test on                                 pass=False failed=['state'] ['seq 2740585: alpha test on']
+P1 stencil write mask 0                          pass=True failed=[] []
+P1 stencil ref 1                                 pass=True failed=[] []
+=== the review's probe2.py (paths moved to this scratch dir), against the checker after the fixes (md5 6511edc5)
+translucent S lines: ['3941922', '3941930', '3941958', '3941973', '14462853', '14462884', '14462905', '14462908', '14462910', '14462912', '14462914', '14462918', '16279133', '16279352', '16279360', '16279377', '16279392', '16279402', '16279410', '16279427', '16279442']
+view 664: the translucent list after two GEQUAL lists drawn with EQUAL pass=True failed=[] lists={'list ALWAYS': 2, 'list GEQUAL': 4, 'translucent ALWAYS': 1} []
+=== the review's probe3.py (paths moved to this scratch dir), against the checker after the fixes (md5 6511edc5)
+the test's blend light (control)                                               pass=True nv0_kinds={'shadow': 11, 'blend_light': 1} blend_t={'0,0,0,1': 1} fog={}
+blend light with unit-1 texgen S lost and unit-1 T 0.5                         pass=False nv0_kinds={'shadow': 11, 'light_candidate': 1} blend_t={} fog={}
+blend light with unit-0 texgen Q lost and unit-1 T 0.5                         pass=False nv0_kinds={'shadow': 11, 'light_candidate': 1} blend_t={} fog={}
+the test's fog light (control)                                                 pass=True nv0_kinds={'shadow': 11, 'fog_light': 1} blend_t={} fog={'EQUAL': 1}
+fog light with an extra unit-0 texgen Q and depth ALWAYS                       pass=False nv0_kinds={'shadow': 11, 'light_candidate': 1} blend_t={} fog={}

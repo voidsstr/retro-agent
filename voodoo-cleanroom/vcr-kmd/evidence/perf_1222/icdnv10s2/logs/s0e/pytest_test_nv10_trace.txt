@@ -1,0 +1,15 @@
+$ cd tests && PYTHONDONTWRITEBYTECODE=1 python3 -B -m pytest -p no:cacheprovider -v python/test_nv10_trace.py   (2026-12-23 07:10 UTC)
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/tests
+configfile: pytest.ini
+plugins: anyio-4.14.2, typeguard-4.4.4
+collected 209 items
+
+python/test_nv10_trace.py .............................................. [ 22%]
+........................................................................ [ 56%]
+........................................................................ [ 90%]
+...................                                                      [100%]
+
+============================= 209 passed in 2.05s ==============================
+exit status 0

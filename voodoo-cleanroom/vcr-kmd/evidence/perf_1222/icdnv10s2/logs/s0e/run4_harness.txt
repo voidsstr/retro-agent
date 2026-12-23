@@ -1,0 +1,21 @@
+/o/run.sh: line 66:    94 Killed                  wine DOOM3.exe +set fs_basepath 'Z:\d3' +set fs_savepath 'C:\d3save' +set fs_cdpath '' +set logFile 2 +set r_mode -1 +set r_customWidth 640 +set r_customHeight 480 +set r_fullscreen 0 +set r_swapInterval 0 +set r_renderer $REND +set r_useVertexBuffers 0 +set com_machineSpec 0 +execMachineSpec +set image_useNormalCompression 1 +gfxInfo $DEMO > /o/wine.out 2>&1
+nv10s0e: run 4 done:
+icd 16d935a01413855e0319abebc65cb59e 3027029 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/opengl32_retail_v0.1.107-nv10_16d935a0.dll
+arm icd, cfg wait 300;vid_restart;wait 60;quit
+opengl32.dll in the tree 16d935a01413855e0319abebc65cb59e
+glide3x.dll (recorder) af8b5958c91f15cf684a1850398377b5
+DOOM3.exe 7cd77c22b38c223ef1047083e374875a
+frames 300, trace MB 1, image retro-wine-gl:bookworm d1b913d86a3c
+quitwait 600 s, MESA_DEBUG 1
+doom3: HUNG AT QUIT: still running 605s after the demo's timing line (t=640s) - backtraces in hang_bt.txt, killed
+total 2144
+total 1228
+drwxrwx---+ 2 voidsstr voidsstr    4096 Dec 23 00:15 .
+drwxrwx---+ 7 voidsstr voidsstr    4096 Dec 23 00:04 ..
+-rw-rw----+ 1 voidsstr voidsstr   56334 Dec 23 00:15 hang_bt.txt
+-rw-rw----+ 1 voidsstr voidsstr 1053147 Dec 23 00:04 nv10.trace
+-rw-r-----+ 1 voidsstr voidsstr   12263 Dec 23 00:15 qconsole.log
+-rw-r-----+ 1 voidsstr voidsstr   99350 Dec 23 00:15 retrogl.log
+-rwxrwx--x+ 1 voidsstr voidsstr    3294 Dec 23 00:04 run.sh
+-rw-rw----+ 1 voidsstr voidsstr    1041 Dec 23 00:15 run.txt
+-rw-rw----+ 1 voidsstr voidsstr    2329 Dec 23 00:04 wine.out

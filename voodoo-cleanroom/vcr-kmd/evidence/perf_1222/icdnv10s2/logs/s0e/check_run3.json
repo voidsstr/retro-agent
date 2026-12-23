@@ -1,0 +1,199 @@
+{
+ "act": {
+  "drop": 503288,
+  "zero": 768967
+ },
+ "array_strides": {
+  "bump_l tc0 stride 60 bytes 60": 145641,
+  "bump_l tc0 stride 8 bytes 8": 115334,
+  "bump_l tc1 stride 12 bytes 12": 260975,
+  "color tc0 stride 60 bytes 60": 275637,
+  "color tc0 stride 8 bytes 8": 227651,
+  "spec tc0 stride 60 bytes 60": 134239,
+  "spec tc0 stride 8 bytes 8": 112778,
+  "spec tc1 stride 0 bytes 16": 134239,
+  "spec tc1 stride 16 bytes 16": 112778
+ },
+ "blend_light_unit1_t": {},
+ "calls": {
+  "CombinerInputNV": 3527630,
+  "CombinerOutputNV": 2014358,
+  "CombinerParameterfvNV": 503261,
+  "CombinerParameteriNV": 1273349,
+  "Disable": 18488,
+  "Enable": 18489,
+  "FinalCombinerInputNV": 5322901,
+  "GetIntegerv": 3
+ },
+ "checks": {
+  "blendlight": {
+   "examples": [],
+   "failures": 0
+  },
+  "errors": {
+   "examples": [],
+   "failures": 0
+  },
+  "foglight": {
+   "examples": [],
+   "failures": 0
+  },
+  "format": {
+   "examples": [],
+   "failures": 0
+  },
+  "kinds": {
+   "examples": [],
+   "failures": 0
+  },
+  "lists": {
+   "examples": [],
+   "failures": 0
+  },
+  "p2colour": {
+   "examples": [],
+   "failures": 0
+  },
+  "programs": {
+   "examples": [],
+   "failures": 0
+  },
+  "replay": {
+   "examples": [],
+   "failures": 0
+  },
+  "state": {
+   "examples": [],
+   "failures": 0
+  },
+  "totals": {
+   "examples": [],
+   "failures": 0
+  }
+ },
+ "color_variants": {
+  "ignore": 503288
+ },
+ "draws_nv0": 258940,
+ "draws_nv1": 1272255,
+ "failed": [],
+ "first_pending_error_seq": 2458586,
+ "fog_light_depth": {},
+ "header": {
+  "cap_mb": 4000,
+  "exe": "DOOM3.exe",
+  "mode": "flat"
+ },
+ "kinds": {
+  "bump_l": 260975,
+  "color": 503288,
+  "falloff": 260975,
+  "spec": 247017
+ },
+ "light_segments_checked": 5423,
+ "list_draws": {
+  "list": 1221256,
+  "translucent": 50999
+ },
+ "lists": {
+  "list ALWAYS": 8249,
+  "list GEQUAL": 7848,
+  "translucent ALWAYS": 2391
+ },
+ "loop_calls": 503260,
+ "never_seen": [
+  "A",
+  "P3/P5 modulate",
+  "P3/P5 inverse"
+ ],
+ "nv0_kinds": {
+  "shadow": 89590
+ },
+ "nv0_texgen": {
+  "- | cube | r:refl s:refl t:refl | off |  | on,DST_ALPHA,ONE | on,LEQUAL,1": 318,
+  "- | cube | r:refl s:refl t:refl | off |  | on,ONE,ONE | on,LEQUAL,0": 272
+ },
+ "p2_primary_colour": {
+  "0,0,0,1": 260975
+ },
+ "pass": true,
+ "pending_error_calls": 205962,
+ "programs_drawn": {
+  "P1 -": 260975,
+  "P2 -": 260975,
+  "P3/P5 ignore": 503288,
+  "P4 -": 247017
+ },
+ "programs_set": {
+  "P1 -": 260961,
+  "P2 -": 260961,
+  "P3/P5 ignore": 504423,
+  "P4 -": 247003
+ },
+ "programs_set_without_draw": {
+  "P3/P5 ignore": 1163
+ },
+ "records": {
+  "C": 12678479,
+  "D": 1531195,
+  "K": 6790,
+  "N": 1272186,
+  "S": 1342907,
+  "T": 1,
+  "X": 15
+ },
+ "reduced": false,
+ "replay": {
+  "chg_judged": 12678472,
+  "chg_unjudged": 7,
+  "compared": 20746718,
+  "n_lines": 1272186,
+  "seeded": 24
+ },
+ "soft": 0,
+ "state_checked": {
+  "bump_l": 260975,
+  "color": 503288,
+  "falloff": 260975,
+  "spec": 247017
+ },
+ "stencil_clears": 5423,
+ "tail": "capped",
+ "tail_note": "",
+ "totals": {
+  "act_drop": 1706792,
+  "act_q": 0,
+  "act_rm": 0,
+  "act_sw": 0,
+  "act_zero": 2625355,
+  "amb": 0,
+  "bump_l": 912669,
+  "color": 1706792,
+  "draws": 4332147,
+  "falloff": 912669,
+  "ignore": 1706792,
+  "inverse": 0,
+  "lookups": 4328040,
+  "misses": 4,
+  "mode": "flat",
+  "modulate": 0,
+  "soft": 0,
+  "spec": 800017,
+  "unclassified": 0,
+  "unknown": 0,
+  "unknown_programs": "none",
+  "why_form": 0,
+  "why_s2": 4332147,
+  "why_soft": 0,
+  "why_unit0": 0,
+  "why_unit1": 0
+ },
+ "totals_note": "capped trace: each count may only be below the totals line (the rest was not recorded)",
+ "unclassified": 0,
+ "unknown_keys": {},
+ "views": 681,
+ "why": {
+  "s2": 1272255
+ },
+ "windows": 0
+}

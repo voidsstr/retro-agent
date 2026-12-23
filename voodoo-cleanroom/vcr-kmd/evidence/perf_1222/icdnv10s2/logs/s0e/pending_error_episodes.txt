@@ -1,0 +1,28 @@
+err=? episodes: maximal runs of consecutive combiner C records whose err= is ? (an error was
+already pending when the call was made), with the view they fall in (a view = a K record
+with the depth bit). Made with errep_s0e.py on the full traces before they were deleted.
+
+run1/nv10.trace: err=? calls 205860 in 7 episode(s); views seen 100
+  seq 2447351-2482660: 27004 call(s), view 87-87
+  seq 2493547-2530353: 28154 call(s), view 88-88
+  seq 2541263-2579436: 29208 call(s), view 89-89
+  seq 2691561-2731070: 30248 call(s), view 92-92
+  seq 2740354-2779730: 30148 call(s), view 93-93
+  seq 2790660-2830294: 30348 call(s), view 94-94
+  seq 2839465-2879626: 30750 call(s), view 95-95
+run3/nv10.trace: err=? calls 205962 in 8 episode(s); views seen 681
+  seq 2458586-2493895: 27004 call(s), view 87-87
+  seq 2504782-2541588: 28154 call(s), view 88-88
+  seq 2552498-2590671: 29208 call(s), view 89-89
+  seq 2702796-2742305: 30248 call(s), view 92-92
+  seq 2753234-2792610: 30148 call(s), view 93-93
+  seq 2803540-2843174: 30348 call(s), view 94-94
+  seq 2853991-2894152: 30750 call(s), view 95-95
+  seq 15787097-15787228: 102 call(s), view 644-644
+
+Run 4 (MESA_DEBUG=1, the same demo, 361 frames) - every Mesa user error in its logs,
+counted (grep -h 'Mesa: User error' run4_wine.out run4_retrogl.log run4_qconsole.log):
+      7 Mesa: User error: GL_INVALID_VALUE in glScissor
+      4 Mesa: User error: GL_INVALID_VALUE in glTexParameter(param)
+      2 Mesa: User error: GL_INVALID_VALUE in glGetIntegerv(0x8872)
+      2 Mesa: User error: GL_INVALID_VALUE in glGetIntegerv(0x8871)

@@ -1,0 +1,16 @@
+run 71's trace (not kept: 1 GB, and a cut of it is tools/fixtures/nv10_live_demo1_s3.trace)
+file: <workdir>/run71/nv10.trace, deleted with the workdir after the runs
+md5 8b8945a9f98c73cfd73a1d8a97650b77, 1052803346 bytes, 4227231 lines
+first line: # retrogl nv10 trace v1 - exe DOOM3.exe, RETROGL_NV10=flat, at most 1000 MB (icdnv10s2/README.md)
+last two lines:
+  C 4227228 FinalCombinerInputNV GL_VARIABLE_C_NV GL_ZERO GL_UNSIGNED_IDENTITY_NV GL_RGB err=GL_NO_ERROR chg=0
+  T 4227229 truncated: RETROGL_NV10_TRACE_MB=1000 reached, nothing after this line is traced
+records by kind (first field):
+        1 #
+  3193811 C
+   375065 D
+     2041 K
+   319971 N
+   336326 S
+        1 T
+       15 X

@@ -1,0 +1,1056 @@
+glide3rec_gen: 67 glide3x entry points (recording vertices and the state)
+nv10s2_wine: recorder patched (LFB lock / read / unlock counted, stubrec_lfb; GR_VIEWPORT answers 640x480)
+u rc=0
+f rc=0
+n1 rc=0
+non rc=0
+nratio rc=0
+nfold rc=0
+nnospec rc=0
+n0 rc=0
+noff rc=0
+nbad rc=0
+uo rc=0
+fo rc=0
+uc rc=0
+fc rc=0
+ud rc=0
+fd rc=0
+u3 rc=0
+f3 rc=0
+ut rc=0
+ft rc=0
+fot rc=0
+s1f rc=0
+r rc=0
+rf rc=0
+ro rc=0
+r3 rc=0
+s2t rc=0
+s2 rc=0
+s2ot rc=0
+s2s1 rc=0
+s2u rc=0
+s2r rc=0
+s2bad rc=0
+s2cap rc=0
+nv10s2_check: ICD md5 6563039410fea0b77eb179e002dc3e67, reference (0.1.105) md5 a73eb2b53d134e16d83e492016f6dbf2, S1 DLL md5 3451e92b4f4d5f73b2e266a05eb8fe4d
+  u       ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  f       ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  n1      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=1 | --nv
+  non     ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=on | --nv
+  nratio  ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=ratio | --nv
+  nfold   ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=fold | --nv
+  nnospec ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=nospec | --nv
+  n0      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=0 | plain
+  noff    ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=off | plain
+  nbad    ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=bogus | plain
+  uo      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  fo      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  uc      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  fc      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  ud      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  fd      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  u3      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_NV10=(unset) | plain
+  f3      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_NV10=flat | --nv
+  ut      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  ft      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  fot     ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  s1f     ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  r       ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.105] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  rf      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.105] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | plain
+  ro      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.105] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  r3      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.105] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_NV10=(unset) | plain
+  s2t     ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv | frames 2 | lfb counted
+  s2      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv | frames 2 | lfb counted
+  s2ot    ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv | frames 2 | lfb counted
+  s2s1    ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv | frames 2 | lfb counted
+  s2u     ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain | frames 2 | lfb counted
+  s2r     ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.105] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain | frames 2 | lfb counted
+  s2bad   ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv | frames 2 | lfb counted
+  s2cap   ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv | frames 60 | lfb counted
+u extension string: 1432 bytes, 61 names, NV register combiners absent
+same n0      u      : 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same noff    u      : 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same nbad    u      : 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same ut      u      : 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same u       r      : the extension string, byte for byte (1432 bytes)
+same u       r       (0.1.105): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same uo      ro     : the extension string, byte for byte (1364 bytes)
+same uo      ro      (0.1.105): 8 steps, 203 draws, vertex and state hashes and every draw's state line equal
+same u3      r3     : the extension string, byte for byte (1062 bytes)
+same u3      r3      (0.1.105): 8 steps, 208 draws, vertex and state hashes and every draw's state line equal
+same u       rf     : the extension string, byte for byte (1432 bytes)
+same u       rf      (0.1.105): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same s2u     s2r    : the extension string, byte for byte (1432 bytes)
+same s2u     s2r     (0.1.105): 9 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same fo      uo     : 8 steps, 203 draws, vertex and state hashes and every draw's state line equal
+fo      not advertised: all 13 entry points raise GL_INVALID_OPERATION and write nothing
+same fc      uc     : 8 steps, 331 draws, vertex and state hashes and every draw's state line equal
+fc      not advertised: all 13 entry points raise GL_INVALID_OPERATION and write nothing
+same fd      ud     : 8 steps, 336 draws, vertex and state hashes and every draw's state line equal
+fd      not advertised: all 13 entry points raise GL_INVALID_OPERATION and write nothing
+same f3      u3     : 8 steps, 208 draws, vertex and state hashes and every draw's state line equal
+f3      not advertised: all 13 entry points raise GL_INVALID_OPERATION and write nothing
+same fot     uo     : 8 steps, 203 draws, vertex and state hashes and every draw's state line equal
+fot     not advertised: all 13 entry points raise GL_INVALID_OPERATION and write nothing
+s2ot    not advertised: all 13 entry points raise GL_INVALID_OPERATION and write nothing
+same f       u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same n1      u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same non     u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same nratio  u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same nfold   u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same nnospec u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same ft      u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same s1f     u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same n1      f       (every mode, traced or not, S1's DLL or S2's: one stream): 28 steps, 1018 draws, vertex and state hashes and every draw's state line equal
+same non     f       (every mode, traced or not, S1's DLL or S2's: one stream): 28 steps, 1018 draws, vertex and state hashes and every draw's state line equal
+same nratio  f       (every mode, traced or not, S1's DLL or S2's: one stream): 28 steps, 1018 draws, vertex and state hashes and every draw's state line equal
+same nfold   f       (every mode, traced or not, S1's DLL or S2's: one stream): 28 steps, 1018 draws, vertex and state hashes and every draw's state line equal
+same nnospec f       (every mode, traced or not, S1's DLL or S2's: one stream): 28 steps, 1018 draws, vertex and state hashes and every draw's state line equal
+same ft      f       (every mode, traced or not, S1's DLL or S2's: one stream): 28 steps, 1018 draws, vertex and state hashes and every draw's state line equal
+ut      RETROGL_NV10 unset + RETROGL_NV10_TRACE: no trace file, no log line, the streams are u's
+fot     installed, not advertised, traced: the 13 entry points (INVALID_OPERATION) and the 9 GL 1.1 calls (INVALID_ENUM) listed, 4 draws, none under combiners
+same u       r      : C:\retrogl.log, 64 lines, once the nv10 line, the RETROGL_NV10 caps markers, pids, handles and addresses are taken out
+same uo      ro     : C:\retrogl.log, 60 lines, once the nv10 line, the RETROGL_NV10 caps markers, pids, handles and addresses are taken out
+same u3      r3     : C:\retrogl.log, 62 lines, once the nv10 line, the RETROGL_NV10 caps markers, pids, handles and addresses are taken out
+same u       rf     : C:\retrogl.log, 64 lines, once the nv10 line, the RETROGL_NV10 caps markers, pids, handles and addresses are taken out
+same s2u     s2r    : C:\retrogl.log, 64 lines, once the nv10 line, the RETROGL_NV10 caps markers, pids, handles and addresses are taken out
+s2t     5 K lines, one per glClear whatever its mask: 2 stencil-only (0x400, one per frame - a K line is no frame mark), 3 with the depth bit (the setup's and one per frame: where a view starts)
+s2ot    installed, not advertised: the trace = the probe's calls (28, every entry point INVALID_OPERATION), 5 draws, none under combiners
+same s2      s2t     (tracing changes nothing): 54 steps, 1793 draws, vertex and state hashes and every draw's state line equal
+same s2      s2t    : 59 DRAW lines (Glide draws, vertices, LFB use)
+same s2bad   s2      (an unopenable trace changes nothing): 54 steps, 1793 draws, vertex and state hashes and every draw's state line equal
+same s2bad   s2     : 59 DRAW lines (Glide draws, vertices, LFB use)
+same s2u     s2r    : 10 DRAW lines (Glide draws, vertices, LFB use)
+s2bad   RETROGL_NV10_TRACE=Z:\w\nodir\s2bad.trace: 'could not be opened for writing - NO TRACE', the streams and totals are s2's
+RESULT: FAIL
+  FAIL f: 'B A ambient' drawn, but not with source alpha 0 and alpha writes only
+  FAIL f: 'B P3 after A' (RGB, or feedback) added 28 draw(s)
+  FAIL f: 'B P1 falloff' drawn, but not with source alpha 0 and alpha writes only
+  FAIL f: 'B P2 bump.L' drawn, but not with source alpha 0 and alpha writes only
+  FAIL f: 'B P3 modulate' (RGB, or feedback) added 25 draw(s)
+  FAIL f: 'B P3 inverse' (RGB, or feedback) added 27 draw(s)
+  FAIL f: 'B P3 ignore' (RGB, or feedback) added 25 draw(s)
+  FAIL f: 'B P5 specular' (RGB, or feedback) added 27 draw(s)
+  FAIL f: 'B P1 translucent' drawn, but not with source alpha 0 and alpha writes only
+  FAIL f: 'B P2 translucent' drawn, but not with source alpha 0 and alpha writes only
+  FAIL f: 'B P3 translucent' (RGB, or feedback) added 27 draw(s)
+  FAIL f: 'B P5 translucent' (RGB, or feedback) added 22 draw(s)
+  FAIL n1: 'B A ambient' drawn, but not with source alpha 0 and alpha writes only
+  FAIL n1: 'B P3 after A' (RGB, or feedback) added 28 draw(s)
+  FAIL n1: 'B P1 falloff' drawn, but not with source alpha 0 and alpha writes only
+  FAIL n1: 'B P2 bump.L' drawn, but not with source alpha 0 and alpha writes only
+  FAIL n1: 'B P3 modulate' (RGB, or feedback) added 25 draw(s)
+  FAIL n1: 'B P3 inverse' (RGB, or feedback) added 27 draw(s)
+  FAIL n1: 'B P3 ignore' (RGB, or feedback) added 25 draw(s)
+  FAIL n1: 'B P5 specular' (RGB, or feedback) added 27 draw(s)
+  FAIL n1: 'B P1 translucent' drawn, but not with source alpha 0 and alpha writes only
+  FAIL n1: 'B P2 translucent' drawn, but not with source alpha 0 and alpha writes only
+  FAIL n1: 'B P3 translucent' (RGB, or feedback) added 27 draw(s)
+  FAIL n1: 'B P5 translucent' (RGB, or feedback) added 22 draw(s)
+  FAIL non: 'B A ambient' drawn, but not with source alpha 0 and alpha writes only
+  FAIL non: 'B P3 after A' (RGB, or feedback) added 28 draw(s)
+  FAIL non: 'B P1 falloff' drawn, but not with source alpha 0 and alpha writes only
+  FAIL non: 'B P2 bump.L' drawn, but not with source alpha 0 and alpha writes only
+  FAIL non: 'B P3 modulate' (RGB, or feedback) added 25 draw(s)
+  FAIL non: 'B P3 inverse' (RGB, or feedback) added 27 draw(s)
+  FAIL non: 'B P3 ignore' (RGB, or feedback) added 25 draw(s)
+  FAIL non: 'B P5 specular' (RGB, or feedback) added 27 draw(s)
+  FAIL non: 'B P1 translucent' drawn, but not with source alpha 0 and alpha writes only
+  FAIL non: 'B P2 translucent' drawn, but not with source alpha 0 and alpha writes only
+  FAIL non: 'B P3 translucent' (RGB, or feedback) added 27 draw(s)
+  FAIL non: 'B P5 translucent' (RGB, or feedback) added 22 draw(s)
+  FAIL nratio: 'B A ambient' drawn, but not with source alpha 0 and alpha writes only
+  FAIL nratio: 'B P3 after A' (RGB, or feedback) added 28 draw(s)
+  FAIL nratio: 'B P1 falloff' drawn, but not with source alpha 0 and alpha writes only
+  FAIL nratio: 'B P2 bump.L' drawn, but not with source alpha 0 and alpha writes only
+  FAIL nratio: 'B P3 modulate' (RGB, or feedback) added 25 draw(s)
+  FAIL nratio: 'B P3 inverse' (RGB, or feedback) added 27 draw(s)
+  FAIL nratio: 'B P3 ignore' (RGB, or feedback) added 25 draw(s)
+  FAIL nratio: 'B P5 specular' (RGB, or feedback) added 27 draw(s)
+  FAIL nratio: 'B P1 translucent' drawn, but not with source alpha 0 and alpha writes only
+  FAIL nratio: 'B P2 translucent' drawn, but not with source alpha 0 and alpha writes only
+  FAIL nratio: 'B P3 translucent' (RGB, or feedback) added 27 draw(s)
+  FAIL nratio: 'B P5 translucent' (RGB, or feedback) added 22 draw(s)
+  FAIL nfold: 'B A ambient' drawn, but not with source alpha 0 and alpha writes only
+  FAIL nfold: 'B P3 after A' (RGB, or feedback) added 28 draw(s)
+  FAIL nfold: 'B P1 falloff' drawn, but not with source alpha 0 and alpha writes only
+  FAIL nfold: 'B P2 bump.L' drawn, but not with source alpha 0 and alpha writes only
+  FAIL nfold: 'B P3 modulate' (RGB, or feedback) added 25 draw(s)
+  FAIL nfold: 'B P3 inverse' (RGB, or feedback) added 27 draw(s)
+  FAIL nfold: 'B P3 ignore' (RGB, or feedback) added 25 draw(s)
+  FAIL nfold: 'B P5 specular' (RGB, or feedback) added 27 draw(s)
+  FAIL nfold: 'B P1 translucent' drawn, but not with source alpha 0 and alpha writes only
+  FAIL nfold: 'B P2 translucent' drawn, but not with source alpha 0 and alpha writes only
+  FAIL nfold: 'B P3 translucent' (RGB, or feedback) added 27 draw(s)
+  FAIL nfold: 'B P5 translucent' (RGB, or feedback) added 22 draw(s)
+  FAIL nnospec: 'B A ambient' drawn, but not with source alpha 0 and alpha writes only
+  FAIL nnospec: 'B P3 after A' (RGB, or feedback) added 28 draw(s)
+  FAIL nnospec: 'B P1 falloff' drawn, but not with source alpha 0 and alpha writes only
+  FAIL nnospec: 'B P2 bump.L' drawn, but not with source alpha 0 and alpha writes only
+  FAIL nnospec: 'B P3 modulate' (RGB, or feedback) added 25 draw(s)
+  FAIL nnospec: 'B P3 inverse' (RGB, or feedback) added 27 draw(s)
+  FAIL nnospec: 'B P3 ignore' (RGB, or feedback) added 25 draw(s)
+  FAIL nnospec: 'B P5 specular' (RGB, or feedback) added 27 draw(s)
+  FAIL nnospec: 'B P1 translucent' drawn, but not with source alpha 0 and alpha writes only
+  FAIL nnospec: 'B P2 translucent' drawn, but not with source alpha 0 and alpha writes only
+  FAIL nnospec: 'B P3 translucent' (RGB, or feedback) added 27 draw(s)
+  FAIL nnospec: 'B P5 translucent' (RGB, or feedback) added 22 draw(s)
+  FAIL ft: 'B A ambient' drawn, but not with source alpha 0 and alpha writes only
+  FAIL ft: 'B P3 after A' (RGB, or feedback) added 28 draw(s)
+  FAIL ft: 'B P1 falloff' drawn, but not with source alpha 0 and alpha writes only
+  FAIL ft: 'B P2 bump.L' drawn, but not with source alpha 0 and alpha writes only
+  FAIL ft: 'B P3 modulate' (RGB, or feedback) added 25 draw(s)
+  FAIL ft: 'B P3 inverse' (RGB, or feedback) added 27 draw(s)
+  FAIL ft: 'B P3 ignore' (RGB, or feedback) added 25 draw(s)
+  FAIL ft: 'B P5 specular' (RGB, or feedback) added 27 draw(s)
+  FAIL ft: 'B P1 translucent' drawn, but not with source alpha 0 and alpha writes only
+  FAIL ft: 'B P2 translucent' drawn, but not with source alpha 0 and alpha writes only
+  FAIL ft: 'B P3 translucent' (RGB, or feedback) added 27 draw(s)
+  FAIL ft: 'B P5 translucent' (RGB, or feedback) added 22 draw(s)
+  FAIL s1f vs f (every mode, traced or not, S1's DLL or S2's: one stream): step 10 'B A ambient' differs: ('6f8a415c85512592', 6257, 521, '3eb34bce67c06164', 521) vs ('b7970262c0cb36fe', 6257, 521, '814d0307b229a784', 521)
+  FAIL ft: the draws under combiners were classified [('amb', '-', 's2', 'av', '0x0', '0'), ('color', 'modulate', 's2', 'p35', '0x0', '0'), ('falloff', '-', 's2', 'p1', '0x0', '0'), ('bump_l', '-', 's2', 'p2v', '0x0', '0'), ('color', 'modulate', 's2', 'p35', '0x0', '0'), ('color', 'inverse', 's2', 'p35', '0x0', '0'), ('color', 'ignore', 's2', 'p35', '0x0', '0'), ('spec', '-', 's2', 'zero', '0x0', '0'), ('color', 'modulate', 's2', 'p35', '0x0', '0'), ('falloff', '-', 's2', 'p1', '0x0', '0'), ('bump_l', '-', 's2', 'p2v', '0x0', '0'), ('color', 'modulate', 's2', 'p35', '0x0', '0'), ('spec', '-', 's2', 'zero', '0x0', '0'), ('color', 'modulate', 's2', 'p35', '0x0', '0'), ('falloff', '-', 'soft', 'zero', '0x2', '1'), ('unknown', '-', 'form', 'drop', '0x0', '0'), ('unknown', '-', 'form', 'rm', '0x10', '0')], expected [('amb', '-', 's2', 'zero', '0x0', '0'), ('color', 'modulate', 's2', 'drop', '0x0', '0'), ('falloff', '-', 's2', 'zero', '0x0', '0'), ('bump_l', '-', 's2', 'zero', '0x0', '0'), ('color', 'modulate', 's2', 'drop', '0x0', '0'), ('color', 'inverse', 's2', 'drop', '0x0', '0'), ('color', 'ignore', 's2', 'drop', '0x0', '0'), ('spec', '-', 's2', 'zero', '0x0', '0'), ('color', 'modulate', 's2', 'drop', '0x0', '0'), ('falloff', '-', 's2', 'zero', '0x0', '0'), ('bump_l', '-', 's2', 'zero', '0x0', '0'), ('color', 'modulate', 's2', 'drop', '0x0', '0'), ('spec', '-', 's2', 'zero', '0x0', '0'), ('color', 'modulate', 's2', 'drop', '0x0', '0'), ('falloff', '-', 'soft', 'zero', '0x2', '1'), ('unknown', '-', 'form', 'drop', '0x0', '0'), ('unknown', '-', 'form', 'rm', '0x10', '0')]
+  FAIL ft: 12 D line(s) under combiners with a value the ICD does not name (unclassified?), first [(11, 'act=av'), (12, 'act=p35'), (13, 'act=p1')]
+  FAIL ft: 0 S2 'nv10 totals' lines
+  FAIL f: nv10 line is not S2's: GL_NV_register_combiners ADVERTISED. S3: every draw under combiners is classified and counted (fxnvmatch.h); P1, A and P
+  FAIL n1: nv10 line is not S2's: GL_NV_register_combiners ADVERTISED. S3: every draw under combiners is classified and counted (fxnvmatch.h); P1, A and P
+  FAIL non: nv10 line is not S2's: GL_NV_register_combiners ADVERTISED. S3: every draw under combiners is classified and counted (fxnvmatch.h); P1, A and P
+  FAIL nratio: nv10 line is not S2's: GL_NV_register_combiners ADVERTISED. S3: every draw under combiners is classified and counted (fxnvmatch.h); P1, A and P
+  FAIL nfold: nv10 line is not S2's: GL_NV_register_combiners ADVERTISED. S3: every draw under combiners is classified and counted (fxnvmatch.h); P1, A and P
+  FAIL nnospec: nv10 line is not S2's: GL_NV_register_combiners ADVERTISED. S3: every draw under combiners is classified and counted (fxnvmatch.h); P1, A and P
+  FAIL ft: nv10 line is not S2's: GL_NV_register_combiners ADVERTISED. S3: every draw under combiners is classified and counted (fxnvmatch.h); P1, A and P
+  FAIL s2t: nv10 line is not S2's: GL_NV_register_combiners ADVERTISED. S3: every draw under combiners is classified and counted (fxnvmatch.h); P1, A and P
+  FAIL s2: nv10 line is not S2's: GL_NV_register_combiners ADVERTISED. S3: every draw under combiners is classified and counted (fxnvmatch.h); P1, A and P
+  FAIL s2bad: nv10 line is not S2's: GL_NV_register_combiners ADVERTISED. S3: every draw under combiners is classified and counted (fxnvmatch.h); P1, A and P
+  FAIL s2cap: nv10 line is not S2's: GL_NV_register_combiners ADVERTISED. S3: every draw under combiners is classified and counted (fxnvmatch.h); P1, A and P
+  FAIL s2t: 'F0 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2t: 'F0 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2t: 'F0 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2t: 'F0 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2t: 'F0 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2t: 'F0 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2t: 'F0 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2t: 'F0 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2t: 'F0 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2t: 'F0 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2t: 'F0 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2t: 'F0 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2t: 'F1 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2t: 'F1 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2t: 'F1 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2t: 'F1 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2t: 'F1 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2t: 'F1 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2t: 'F1 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2t: 'F1 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2t: 'F1 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2t: 'F1 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2t: 'F1 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2t: 'F1 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2t: 'S2 falloff, unserved COMBINE on unit 0': not drawn with source alpha 0 and alpha writes only
+  FAIL s2: 'F0 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2: 'F0 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2: 'F0 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2: 'F0 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2: 'F0 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2: 'F0 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2: 'F0 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2: 'F0 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2: 'F0 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2: 'F0 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2: 'F0 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2: 'F0 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2: 'F1 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2: 'F1 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2: 'F1 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2: 'F1 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2: 'F1 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2: 'F1 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2: 'F1 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2: 'F1 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2: 'F1 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2: 'F1 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2: 'F1 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2: 'F1 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2: 'S2 falloff, unserved COMBINE on unit 0': not drawn with source alpha 0 and alpha writes only
+  FAIL s2bad: 'F0 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2bad: 'F0 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2bad: 'F0 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2bad: 'F0 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2bad: 'F0 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2bad: 'F0 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2bad: 'F0 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2bad: 'F0 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2bad: 'F0 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2bad: 'F0 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2bad: 'F0 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2bad: 'F0 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2bad: 'F1 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2bad: 'F1 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2bad: 'F1 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2bad: 'F1 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2bad: 'F1 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2bad: 'F1 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2bad: 'F1 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2bad: 'F1 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2bad: 'F1 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2bad: 'F1 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2bad: 'F1 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2bad: 'F1 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2bad: 'S2 falloff, unserved COMBINE on unit 0': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F0 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F0 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F0 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F0 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F0 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F0 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F0 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F0 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F0 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F0 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F0 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F0 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F1 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F1 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F1 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F1 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F1 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F1 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F1 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F1 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F1 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F1 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F1 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F1 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F2 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F2 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F2 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F2 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F2 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F2 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F2 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F2 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F2 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F2 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F2 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F2 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F3 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F3 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F3 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F3 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F3 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F3 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F3 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F3 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F3 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F3 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F3 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F3 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F4 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F4 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F4 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F4 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F4 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F4 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F4 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F4 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F4 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F4 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F4 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F4 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F5 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F5 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F5 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F5 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F5 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F5 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F5 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F5 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F5 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F5 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F5 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F5 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F6 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F6 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F6 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F6 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F6 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F6 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F6 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F6 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F6 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F6 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F6 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F6 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F7 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F7 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F7 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F7 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F7 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F7 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F7 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F7 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F7 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F7 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F7 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F7 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F8 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F8 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F8 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F8 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F8 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F8 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F8 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F8 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F8 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F8 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F8 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F8 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F9 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F9 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F9 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F9 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F9 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F9 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F9 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F9 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F9 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F9 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F9 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F9 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F10 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F10 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F10 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F10 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F10 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F10 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F10 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F10 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F10 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F10 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F10 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F10 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F11 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F11 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F11 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F11 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F11 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F11 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F11 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F11 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F11 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F11 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F11 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F11 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F12 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F12 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F12 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F12 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F12 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F12 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F12 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F12 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F12 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F12 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F12 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F12 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F13 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F13 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F13 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F13 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F13 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F13 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F13 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F13 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F13 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F13 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F13 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F13 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F14 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F14 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F14 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F14 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F14 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F14 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F14 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F14 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F14 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F14 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F14 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F14 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F15 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F15 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F15 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F15 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F15 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F15 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F15 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F15 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F15 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F15 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F15 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F15 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F16 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F16 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F16 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F16 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F16 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F16 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F16 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F16 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F16 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F16 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F16 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F16 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F17 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F17 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F17 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F17 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F17 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F17 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F17 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F17 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F17 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F17 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F17 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F17 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F18 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F18 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F18 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F18 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F18 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F18 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F18 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F18 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F18 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F18 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F18 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F18 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F19 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F19 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F19 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F19 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F19 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F19 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F19 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F19 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F19 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F19 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F19 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F19 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F20 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F20 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F20 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F20 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F20 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F20 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F20 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F20 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F20 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F20 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F20 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F20 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F21 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F21 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F21 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F21 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F21 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F21 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F21 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F21 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F21 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F21 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F21 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F21 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F22 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F22 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F22 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F22 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F22 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F22 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F22 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F22 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F22 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F22 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F22 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F22 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F23 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F23 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F23 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F23 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F23 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F23 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F23 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F23 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F23 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F23 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F23 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F23 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F24 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F24 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F24 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F24 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F24 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F24 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F24 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F24 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F24 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F24 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F24 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F24 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F25 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F25 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F25 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F25 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F25 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F25 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F25 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F25 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F25 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F25 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F25 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F25 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F26 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F26 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F26 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F26 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F26 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F26 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F26 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F26 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F26 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F26 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F26 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F26 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F27 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F27 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F27 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F27 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F27 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F27 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F27 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F27 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F27 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F27 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F27 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F27 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F28 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F28 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F28 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F28 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F28 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F28 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F28 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F28 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F28 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F28 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F28 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F28 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F29 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F29 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F29 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F29 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F29 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F29 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F29 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F29 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F29 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F29 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F29 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F29 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F30 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F30 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F30 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F30 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F30 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F30 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F30 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F30 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F30 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F30 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F30 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F30 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F31 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F31 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F31 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F31 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F31 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F31 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F31 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F31 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F31 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F31 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F31 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F31 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F32 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F32 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F32 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F32 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F32 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F32 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F32 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F32 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F32 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F32 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F32 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F32 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F33 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F33 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F33 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F33 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F33 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F33 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F33 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F33 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F33 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F33 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F33 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F33 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F34 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F34 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F34 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F34 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F34 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F34 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F34 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F34 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F34 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F34 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F34 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F34 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F35 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F35 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F35 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F35 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F35 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F35 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F35 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F35 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F35 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F35 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F35 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F35 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F36 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F36 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F36 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F36 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F36 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F36 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F36 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F36 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F36 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F36 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F36 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F36 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F37 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F37 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F37 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F37 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F37 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F37 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F37 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F37 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F37 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F37 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F37 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F37 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F38 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F38 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F38 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F38 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F38 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F38 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F38 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F38 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F38 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F38 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F38 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F38 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F39 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F39 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F39 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F39 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F39 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F39 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F39 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F39 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F39 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F39 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F39 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F39 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F40 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F40 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F40 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F40 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F40 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F40 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F40 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F40 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F40 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F40 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F40 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F40 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F41 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F41 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F41 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F41 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F41 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F41 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F41 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F41 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F41 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F41 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F41 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F41 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F42 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F42 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F42 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F42 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F42 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F42 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F42 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F42 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F42 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F42 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F42 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F42 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F43 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F43 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F43 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F43 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F43 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F43 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F43 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F43 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F43 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F43 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F43 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F43 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F44 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F44 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F44 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F44 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F44 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F44 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F44 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F44 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F44 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F44 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F44 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F44 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F45 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F45 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F45 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F45 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F45 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F45 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F45 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F45 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F45 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F45 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F45 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F45 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F46 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F46 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F46 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F46 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F46 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F46 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F46 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F46 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F46 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F46 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F46 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F46 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F47 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F47 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F47 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F47 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F47 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F47 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F47 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F47 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F47 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F47 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F47 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F47 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F48 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F48 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F48 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F48 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F48 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F48 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F48 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F48 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F48 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F48 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F48 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F48 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F49 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F49 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F49 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F49 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F49 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F49 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F49 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F49 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F49 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F49 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F49 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F49 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F50 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F50 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F50 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F50 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F50 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F50 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F50 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F50 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F50 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F50 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F50 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F50 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F51 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F51 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F51 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F51 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F51 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F51 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F51 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F51 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F51 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F51 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F51 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F51 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F52 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F52 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F52 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F52 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F52 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F52 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F52 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F52 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F52 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F52 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F52 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F52 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F53 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F53 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F53 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F53 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F53 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F53 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F53 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F53 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F53 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F53 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F53 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F53 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F54 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F54 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F54 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F54 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F54 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F54 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F54 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F54 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F54 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F54 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F54 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F54 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F55 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F55 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F55 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F55 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F55 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F55 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F55 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F55 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F55 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F55 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F55 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F55 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F56 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F56 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F56 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F56 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F56 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F56 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F56 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F56 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F56 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F56 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F56 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F56 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F57 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F57 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F57 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F57 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F57 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F57 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F57 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F57 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F57 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F57 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F57 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F57 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F58 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F58 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F58 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F58 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F58 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F58 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F58 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F58 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F58 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F58 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F58 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F58 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'F59 A ambient': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F59 P3 after A' (drop) added 28 Glide draw(s)
+  FAIL s2cap: 'F59 P1 falloff': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F59 P2 bump.L': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F59 P3 modulate' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F59 P3 inverse' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F59 P3 ignore' (drop) added 25 Glide draw(s)
+  FAIL s2cap: 'F59 P5 specular' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F59 P1 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F59 P2 translucent': not drawn with source alpha 0 and alpha writes only
+  FAIL s2cap: 'F59 P3 translucent' (drop) added 27 Glide draw(s)
+  FAIL s2cap: 'F59 P5 translucent' (drop) added 22 Glide draw(s)
+  FAIL s2cap: 'S2 falloff, unserved COMBINE on unit 0': not drawn with source alpha 0 and alpha writes only
+  FAIL s2t: D 12 (F0 A ambient): act=av, expected zero
+  FAIL s2t: D 12 (F0 A ambient): d3=8 for act zero
+  FAIL s2t: D 13 (F0 P3 after A): act=p35, expected drop
+  FAIL s2t: D 13 (F0 P3 after A): d3=9 for act drop
+  FAIL s2t: D 14 (F0 P1 falloff): act=p1, expected zero
+  FAIL s2t: D 14 (F0 P1 falloff): d3=6 for act zero
+  FAIL s2t: D 15 (F0 P2 bump.L): act=p2v, expected zero
+  FAIL s2t: D 15 (F0 P2 bump.L): d3=3 for act zero
+  FAIL s2t: D 16 (F0 P3 modulate): act=p35, expected drop
+  FAIL s2t: D 16 (F0 P3 modulate): d3=9 for act drop
+  FAIL s2t: D 17 (F0 P3 inverse): act=p35, expected drop
+  FAIL s2t: D 17 (F0 P3 inverse): d3=9 for act drop
+  FAIL s2t: D 18 (F0 P3 ignore): act=p35, expected drop
+  FAIL s2t: D 18 (F0 P3 ignore): d3=9 for act drop
+  FAIL s2t: D 20 (F0 P5 specular): act=p35, expected drop
+  FAIL s2t: D 20 (F0 P5 specular): d3=9 for act drop
+  FAIL s2t: D 23 (F0 P1 translucent): act=p1, expected zero
+  FAIL s2t: D 23 (F0 P1 translucent): d3=6 for act zero
+  FAIL s2t: D 24 (F0 P2 translucent): act=p2v, expected zero
+  FAIL s2t: D 24 (F0 P2 translucent): d3=3 for act zero
+  FAIL s2t: D 25 (F0 P3 translucent): act=p35, expected drop
+  FAIL s2t: D 25 (F0 P3 translucent): d3=9 for act drop
+  FAIL s2t: D 27 (F0 P5 translucent): act=p35, expected drop
+  FAIL s2t: D 27 (F0 P5 translucent): d3=9 for act drop
+  FAIL s2t: D 30 (F1 A ambient): act=av, expected zero
+  FAIL s2t: D 30 (F1 A ambient): d3=8 for act zero
+  FAIL s2t: (more problems not listed)
+  FAIL s2t: 537 trace record(s) after the probe's last call, first ('C', 284)
+  FAIL s2t: 13 D line(s) under combiners with a value the ICD does not name (unclassified?), first [(12, 'act=av'), (13, 'act=p35'), (14, 'act=p1')]
+  FAIL s2t: 0 S2 'nv10 totals' lines
+  FAIL s2s1 vs s2 (S1's DLL: S2 draws nothing new): step 11 'F0 A ambient' differs: ('6f8a415c85512592', 6257, 521, '3eb34bce67c06164', 521) vs ('b7970262c0cb36fe', 6257, 521, '814d0307b229a784', 521)
+  FAIL s2s1 vs s2: the DRAW lines differ
+  FAIL s2cap: totals [], 299 draws in the cut trace
+rc=1 126 s

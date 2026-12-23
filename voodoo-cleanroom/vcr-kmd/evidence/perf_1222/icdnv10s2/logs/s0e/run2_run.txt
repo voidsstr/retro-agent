@@ -1,0 +1,17 @@
+icd 16d935a01413855e0319abebc65cb59e 3027029 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/opengl32_retail_v0.1.107-nv10_16d935a0.dll
+arm mesa, cfg wait 100;quit
+glide3x.dll (recorder) a1d3a4080cc6cf7e995296a1109ce54c
+DOOM3.exe 7cd77c22b38c223ef1047083e374875a
+frames 100, trace MB 64, image retro-wine-gl:bookworm d1b913d86a3c
+doom3: HUNG AT QUIT: still running 95s after the demo's timing line (t=110s) - backtraces in hang_bt.txt, killed
+(no C:\retrogl.log)
+total 2144
+drwxr-xr-x 2 root root    4096 Dec 23 04:43 .
+drwxr-xr-x 4 root root    4096 Dec 23 04:43 ..
+-rw-r--r-- 1 root root    5471 Dec 23 04:43 DoomConfig.cfg
+-rw-r--r-- 1 root root       0 Dec 23 04:43 config.spec
+-rwxr-x--- 1 root root     130 Dec 23 04:43 doomkey
+-rw-r--r-- 1 root root 2154496 Dec 23 04:43 gamex86.dll
+-rw-r--r-- 1 root root   11594 Dec 23 04:43 qconsole.log
+-rw-r--r-- 1 root root      14 Dec 23 04:43 s0e.cfg
+-rw-r--r-- 1 root root     114 Dec 23 04:43 xpkey

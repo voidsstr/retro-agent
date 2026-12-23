@@ -1,0 +1,18 @@
+icd 6563039410fea0b77eb179e002dc3e67 3035232 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/opengl32_retail_v0.1.107-nv10_65630394.dll
+arm icd, cfg wait 2300;vid_restart;wait 120;quit
+opengl32.dll in the tree 6563039410fea0b77eb179e002dc3e67
+glide3x.dll (recorder) 77713b6ca7b84725f5c26c4f60a70520
+DOOM3.exe 7cd77c22b38c223ef1047083e374875a
+frames 2300, trace MB 1000, image retro-wine-gl:bookworm d1b913d86a3c
+quitwait 90 s, MESA_DEBUG 0
+doom3: exited rc=0 after 155s
+total 2148
+drwxr-xr-x 2 root root    4096 Dec 23 11:37 .
+drwxr-xr-x 4 root root    4096 Dec 23 11:37 ..
+-rw-r--r-- 1 root root    5473 Dec 23 11:37 DoomConfig.cfg
+-rw-r--r-- 1 root root       0 Dec 23 11:36 config.spec
+-rwxr-xr-x 1 root root     130 Dec 23 11:37 doomkey
+-rw-r--r-- 1 root root 2154496 Dec 23 11:37 gamex86.dll
+-rw-r--r-- 1 root root   12774 Dec 23 11:39 qconsole.log
+-rw-r--r-- 1 root root      36 Dec 23 11:36 s0e.cfg
+-rw-r--r-- 1 root root     114 Dec 23 11:37 xpkey

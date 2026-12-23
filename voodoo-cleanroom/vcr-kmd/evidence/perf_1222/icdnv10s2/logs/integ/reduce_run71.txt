@@ -1,0 +1,11 @@
+$ python3 -I voodoo-cleanroom/tools/nv10_trace_reduce.py <run71>/nv10.trace --totals <run71>/retrogl.log --out voodoo-cleanroom/tools/fixtures/nv10_live_demo1_s3.trace --allow-missing shadow_between,split
+  (reducer md5 709567fcd1d84a3f47f144177d7fc3ba, checker md5 755a40307c62716347a0c4bb7af395ac)
+1904 segment(s) surveyed, 6 window(s) chosen (314532 bytes before scrubbing); features not covered: shadow_between, split
+  seq 42-181, 22294 bytes: view segment of view 1 from its clear, lists -; view
+  seq 208816-208952, 30056 bytes: the tail after the last list of a light segment of view 9; refl, colour_clear
+  seq 2709724-2709793, 16473 bytes: light segment of view 92 from its clear up to the end of a list, lists s LG; light, spec_tc1_16, tc0_8, pending_err
+  seq 2760227-2760493, 63647 bytes: light segment of view 93 from its clear, lists s LG LG; light, two_stencil, spec_tc1_0, spec_tc1_16, tc0_8, tc0_60, pending_err
+  seq 2967034-2967693, 167530 bytes: light segment of view 98 from its clear up to the end of a list, lists s LG TA; light, translucent, spec_tc1_0, spec_tc1_16, tc0_8, tc0_60, no_err
+  seq 3909352-3909414, 14532 bytes: one list of a light segment of view 118; undrawn, spec_tc1_0, tc0_60, u0mat, u1mat, no_err
+wrote /tmp/claude-1000/s/853737761776/scratchpad/nv10s2/integ/fixture/nv10_live_demo1_s3.trace: 317527 bytes; the checker passes it (82 draws under combiners, 6 windows)
+rc=0 (3 s)

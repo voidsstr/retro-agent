@@ -1,0 +1,19 @@
+# python3 logs/s3fix/mutation/check_mutants_s3fix.py <the official run's folder (NV10S3_RUN=201), with its dumps> <scratch>
+# 276 s; one mutant at a time; the checker under test is voodoo-cleanroom/tools/nv10s3_check.py
+K0 control: the checker and the run as they are: PASSED as it must (rc 0)
+K1 the clamped cubes' bound raised over what the vertex mode gives (100 -> 250): KILLED (rc 1; 2 FAIL line(s); the one that names it: FAIL s3v.p2g                  P2 vertex mode, cg (z 26): the ratio clamps - 2z, not GL       n=256     max 203.0000 mean 41.7481: under 250.000 LSB - section 4.2's clamp did not show (worst 7,0,0,3,52,255.0000))
+K2 section 4.2's model with the flat term floored at 16: KILLED (rc 1; 1 FAIL line(s); the one that names it: FAIL s3v p2g: the table the card holds is not section 4.2's for the light texel (250, 128, 140) (vertex mode))
+K3 section 4.2's model with the ratio clamped at 1.5: KILLED (rc 1; 2 FAIL line(s); the one that names it: FAIL s3v p2g: the table the card holds is not section 4.2's for the light texel (250, 128, 140) (vertex mode))
+K4 the normalisation cube's iterated alpha taken for the texel's z: KILLED (rc 1; 1 FAIL line(s); the one that names it: FAIL s3v p2n1: the iterated alpha [220] is not the flat term 225)
+K5 the reuse arms' extension token expected to be another one: KILLED (rc 1; 2 FAIL line(s); the one that names it: FAIL s3vr: the extension string is not s3v's plus GL_ARB_vertex_program alone)
+K6 the reuse arms expected to transform 2 keys, not 3: KILLED (rc 1; 2 FAIL line(s); the one that names it: FAIL s3vr: reuse totals keyed 52 reused 49 (12348 vertices) transformed 3 dropped 0, not keyed 0+0 - want 52 keyed, 49 reused, 3 transformed, 0 else)
+K7 the paletted P3 expected to send the global palette twice: KILLED (rc 1; 4 FAIL line(s); the one that names it: FAIL s3v palette record: o8_p3pal did not send the global palette back alone (type 3, the probe's palette): [(3, 'the global palette')])
+K8 O9's moved P1 expected to download a table: KILLED (rc 1; 2 FAIL line(s); the one that names it: FAIL s3v palette record: o9_p1m sent 0 table(s), not 1)
+K9 one vertex-colour line of s3vr's Glide stream changed: KILLED (rc 1; 1 FAIL line(s); the one that names it: FAIL s3vr vs s3v: the recorder's dumps differ)
+K10 s3dr's reuse totals: one draw fewer reused: KILLED (rc 1; 1 FAIL line(s); the one that names it: FAIL s3dr: reuse totals keyed 52 reused 48 (12348 vertices) transformed 3 dropped 0, not keyed 0+0 - want 52 keyed, 49 reused, 3 transformed, 0 else)
+K11 s3v's o8_p3pal: its palette download dropped from the stream: KILLED (rc 1; 7 FAIL line(s); the one that names it: FAIL s3v palette record: o8_p3pal did not send the global palette back alone (type 3, the probe's palette): [(3, 'another table')])
+TOTAL 11 mutants, 11 killed by a FAIL line naming them; control passed
+rc=0
+# after the round, the run folder's results.txt: OK (each mutant ran on a copy of the folder)
+# after the round, the run folder's eval_in.txt: OK (each mutant ran on a copy of the folder)
+# after the round, the run folder's eval_out.txt: OK (each mutant ran on a copy of the folder)

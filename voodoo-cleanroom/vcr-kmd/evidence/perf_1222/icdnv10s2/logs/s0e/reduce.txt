@@ -1,0 +1,9 @@
+6103 segment(s) surveyed, 7 window(s) chosen (291480 bytes before scrubbing); features not covered: none
+  seq 2740572-2740641, 16479 bytes: light segment of view 92 from its clear up to the end of a list, lists s LG; light, spec_tc1_16, tc0_8, pending_err
+  seq 3941914-3941976, 14537 bytes: one list of a light segment of view 118; undrawn, spec_tc1_0, tc0_60, u0mat, u1mat, no_err
+  seq 11749167-11749628, 115641 bytes: one list of a light segment of view 335; spec_tc1_0, spec_tc1_16, tc0_8, tc0_60, split, no_err
+  seq 14238314-14238456, 34736 bytes: light segment of view 527 from its clear up to the end of a list, lists s LG s LG; light, two_stencil, shadow_between, spec_tc1_0, spec_tc1_16, tc0_8, tc0_60, no_err
+  seq 14462857-14462981, 27300 bytes: the tail after the last list of a light segment of view 573; refl, colour_clear
+  seq 15702412-15702445, 5668 bytes: view segment of view 629 from its clear, lists -; view
+  seq 16279137-16279445, 77119 bytes: light segment of view 664 from its clear up to the end of a list, lists s LG TA; light, translucent, spec_tc1_0, spec_tc1_16, tc0_8, tc0_60, no_err
+wrote voodoo-cleanroom/tools/fixtures/nv10_live_demo1.trace: 297481 bytes; the checker passes it (82 draws under combiners, 7 windows)

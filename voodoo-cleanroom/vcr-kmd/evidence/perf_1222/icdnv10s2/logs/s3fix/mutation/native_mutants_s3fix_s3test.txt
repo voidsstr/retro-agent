@@ -1,0 +1,53 @@
+test file: /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/s3fix/mutation/test_icd_nv10_hw_s3.c (14 tests); headers mutated: tests/native/fxnvhw_pin.h (== the fork's fxnvhw.h at b7a040f and 7e8a6e2), tests/native/fxd3pal_pin.h, tests/native/nvref.h
+C1 control: no edit: SURVIVED as it must (fxnvhw_pin.h, rc 0; failing tests: -)
+C2 control: a comment changed in fxd3pal_pin.h: SURVIVED as it must (fxd3pal_pin.h, rc 0; failing tests: -)
+C3 control: fxnvh_owns_unit0 written the other way round (equivalent): SURVIVED as it must (fxnvhw_pin.h, rc 0; failing tests: -)
+C4 control: the ratio clamped at 252, not 255 (the same 6-bit entry: 252 >> 2 == 255 >> 2): SURVIVED as it must (fxd3pal_pin.h, rc 0; failing tests: -)
+V1 P3/P5 said to own unit 0's table (S3's N10): KILLED; EXPECTED TESTS THAT DID NOT FAIL: the_palette_owner (fxnvhw_pin.h, rc 1; failing tests: each_kind_gets_its_state)
+    FAIL test_icd_nv10_hw.c:477: only A paletted reads unit 0 through an NV table
+V2 A unpaletted taken for unit 0's owner, A not: KILLED; expected tests failed: the_palette_owner (fxnvhw_pin.h, rc 1; failing tests: each_kind_gets_its_state, the_palette_owner)
+    FAIL test_icd_nv10_hw.c:1233: r.sends (4) != 3 (3)
+    FAIL test_icd_nv10_hw.c:1238: r.sends (4) != 2 (2)
+    FAIL test_icd_nv10_hw.c:1239: r.last (68) != 'A' (65)
+    FAIL test_icd_nv10_hw.c:1271: r.sends (4) != 3 (3)
+    FAIL test_icd_nv10_hw.c:1276: r.sends (5) != 4 (4)
+    FAIL test_icd_nv10_hw.c:1285: r.sends (3) != bug ? 3 : 2 (2)
+    FAIL test_icd_nv10_hw.c:1286: r.restores (1) != bug ? 1 : 0 (0)
+    FAIL test_icd_nv10_hw.c:1288: r.sends (5) != bug ? 5 : 2 (2)
+    FAIL test_icd_nv10_hw.c:477: only A paletted reads unit 0 through an NV table
+V3 P2's vertex mode shifted twice: KILLED; expected tests failed: p2_vertex_mode_is_the_first_order_model (fxnvhw_pin.h, rc 1; failing tests: p2_vertex_mode_is_the_first_order_model)
+    FAIL test_icd_nv10_hw.c:821: p.up_a.shift (2) != 1 (1)
+    FAIL test_icd_nv10_hw.c:881: bad (476849) != 0 (0)
+    FAIL test_icd_nv10_hw.c:883: over (348770) != 0 (0)
+    FAIL test_icd_nv10_hw.c:884: the 6-bit ratio, doubled: under 10 LSB where it fits (the Wine run's normalisation cube at the probe's light: 8.84)
+V4 the ratio not clamped (it wraps): KILLED; expected tests failed: p2_vertex_mode_is_the_first_order_model (fxd3pal_pin.h, rc 1; failing tests: p2_vertex_mode_is_the_first_order_model)
+    FAIL test_icd_nv10_hw.c:881: bad (97781) != 0 (0)
+V5 the flat term floored at 16, not 32: KILLED; expected tests failed: p2_vertex_mode_is_the_first_order_model (fxd3pal_pin.h, rc 1; failing tests: p2_vertex_mode_is_the_first_order_model)
+    FAIL test_icd_nv10_hw.c:881: bad (10228) != 0 (0)
+V6 the ratio clamped at 1.5 (191), not 2: KILLED; expected tests failed: p2_vertex_mode_is_the_first_order_model (fxd3pal_pin.h, rc 1; failing tests: p2_vertex_mode_is_the_first_order_model)
+    FAIL test_icd_nv10_hw.c:881: bad (141279) != 0 (0)
+    FAIL test_icd_nv10_hw.c:883: over (36460) != 0 (0)
+    FAIL test_icd_nv10_hw.c:884: the 6-bit ratio, doubled: under 10 LSB where it fits (the Wine run's normalisation cube at the probe's light: 8.84)
+G1 GL's expand computed as a half bias: KILLED; expected tests failed: p2_vertex_mode_is_the_first_order_model (nvref.h, rc 1; failing tests: a_paletted_is_within_4_lsb, a_on_flat_is_exact, a_unpaletted_is_the_flat_normals_term, p2_draw_mode_is_within_4_lsb, p2_vertex_mode_is_the_first_order_model, the_contract_mutations_fail)
+    FAIL test_icd_nv10_hw.c:1094: A
+    FAIL test_icd_nv10_hw.c:1094: A _flat
+    FAIL test_icd_nv10_hw.c:1094: P2 draw
+    FAIL test_icd_nv10_hw.c:1111: no iterated read
+    FAIL test_icd_nv10_hw.c:591: bad (245947) != 0 (0)
+    FAIL test_icd_nv10_hw.c:592: A within 3.5 LSB
+    FAIL test_icd_nv10_hw.c:664: bad (372933) != 0 (0)
+    FAIL test_icd_nv10_hw.c:698: bad (85) != 0 (0)
+    FAIL test_icd_nv10_hw.c:802: bad (314007) != 0 (0)
+    FAIL test_icd_nv10_hw.c:883: over (362639) != 0 (0)
+    FAIL test_icd_nv10_hw.c:884: the 6-bit ratio, doubled: under 10 LSB where it fits (the Wine run's normalisation cube at the probe's light: 8.84)
+G2 GL's unsigned identity not clamped at 0: KILLED; expected tests failed: p2_vertex_mode_is_the_first_order_model (nvref.h, rc 1; failing tests: a_paletted_is_within_4_lsb, a_on_flat_is_exact, p2_draw_mode_is_within_4_lsb, p2_vertex_mode_is_the_first_order_model, the_contract_mutations_fail)
+    FAIL test_icd_nv10_hw.c:1094: A
+    FAIL test_icd_nv10_hw.c:1094: P2 draw
+    FAIL test_icd_nv10_hw.c:1111: no iterated read
+    FAIL test_icd_nv10_hw.c:591: bad (273887) != 0 (0)
+    FAIL test_icd_nv10_hw.c:592: A within 3.5 LSB
+    FAIL test_icd_nv10_hw.c:664: bad (366461) != 0 (0)
+    FAIL test_icd_nv10_hw.c:802: bad (185846) != 0 (0)
+    FAIL test_icd_nv10_hw.c:883: over (225005) != 0 (0)
+    FAIL test_icd_nv10_hw.c:884: the 6-bit ratio, doubled: under 10 LSB where it fits (the Wine run's normalisation cube at the probe's light: 8.84)
+TOTAL mutants: 8, 8 killed, 7 in the tests expected; controls: 4, 4 survived as they must

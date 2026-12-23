@@ -1,0 +1,70 @@
+# NV10 S3: the merge with retro3dfx-0106-quality (455aae9)
+
+$ git -C voodoo-cleanroom/build/cand-nv10/build/retro3dfx-gl merge-tree --write-tree HEAD origin/retro3dfx-0106-quality
+  (HEAD = b7a040fea86f4fae1159486d67aa8a0b48c5c66d, the S3 commit)
+2c1ddb6bfc3fe9da78d49a256886f2424e66d268
+100644 69ae54de9391695c0253f8f0f43a8c7476f74fa7 1	src/mesa/drivers/glide/fxdd.c
+100644 41d3e503c7fd9864a38cdde000403340d5a7386a 2	src/mesa/drivers/glide/fxdd.c
+100644 76d92d93fa261da4ff19c336cc3d4aca86530065 3	src/mesa/drivers/glide/fxdd.c
+100644 d7910082ceaca30d52fb2bd6aa1d718aee14c16d 1	src/mesa/drivers/glide/fxsetup.c
+100644 cf67bc4758f0a0f758225d7add567e5ba5c3edf6 2	src/mesa/drivers/glide/fxsetup.c
+100644 1b0ab61b576a5230ccf98375b9d57d22c2bcdc48 3	src/mesa/drivers/glide/fxsetup.c
+
+Auto-merging src/mesa/drivers/glide/fxdd.c
+CONFLICT (content): Merge conflict in src/mesa/drivers/glide/fxdd.c
+Auto-merging src/mesa/drivers/glide/fxdrv.h
+Auto-merging src/mesa/drivers/glide/fxsetup.c
+CONFLICT (content): Merge conflict in src/mesa/drivers/glide/fxsetup.c
+Auto-merging src/mesa/drivers/glide/fxsetup.h
+exit=1
+
+## the two conflict hunks (the merged tree's conflicted files, with line numbers)
+== fxdd.c
+1659: <<<<<<< HEAD
+1660: static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.107-nv10]";
+1661: =======
+1662: static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.106-quality]";
+1663: >>>>>>> origin/retro3dfx-0106-quality
+----
+== fxsetup.c
+47: <<<<<<< HEAD
+48: #include "fxd3psse.h"   /* [retro3dfx 0.1.105 candidate] RETROGL_D3PALSSE */
+49: =======
+50: #include "fxlodbias.h"  /* [retro3dfx 0.1.106 I4] the LOD bias rule */
+51: >>>>>>> origin/retro3dfx-0106-quality
+----
+
+## before S3 (436316a, S2's review head) and an S3 working tree before the commit, for comparison:
+## the same two files, the same two hunks
+$ git merge-tree --write-tree HEAD origin/retro3dfx-0106-quality   (HEAD = 436316ab4b36c0753f835a1974bd5189fd186c93, before the S3 commit)
+a9cfaf7ac0a4c9fd32ef926e3322a2514e9973ef
+100644 69ae54de9391695c0253f8f0f43a8c7476f74fa7 1	src/mesa/drivers/glide/fxdd.c
+100644 035061d224af3052bcfc686fdf80e232cc6a94e5 2	src/mesa/drivers/glide/fxdd.c
+100644 76d92d93fa261da4ff19c336cc3d4aca86530065 3	src/mesa/drivers/glide/fxdd.c
+100644 d7910082ceaca30d52fb2bd6aa1d718aee14c16d 1	src/mesa/drivers/glide/fxsetup.c
+100644 993b60a240be246afb627d703a48f575fe534a1b 2	src/mesa/drivers/glide/fxsetup.c
+100644 1b0ab61b576a5230ccf98375b9d57d22c2bcdc48 3	src/mesa/drivers/glide/fxsetup.c
+
+Auto-merging src/mesa/drivers/glide/fxdd.c
+CONFLICT (content): Merge conflict in src/mesa/drivers/glide/fxdd.c
+Auto-merging src/mesa/drivers/glide/fxdrv.h
+Auto-merging src/mesa/drivers/glide/fxsetup.c
+CONFLICT (content): Merge conflict in src/mesa/drivers/glide/fxsetup.c
+rc=1
+
+$ git merge-tree --write-tree <S3 working tree as a dangling commit c185477> origin/retro3dfx-0106-quality
+950016984b06e1f8c9592a9882b98e91af06a403
+100644 69ae54de9391695c0253f8f0f43a8c7476f74fa7 1	src/mesa/drivers/glide/fxdd.c
+100644 41d3e503c7fd9864a38cdde000403340d5a7386a 2	src/mesa/drivers/glide/fxdd.c
+100644 76d92d93fa261da4ff19c336cc3d4aca86530065 3	src/mesa/drivers/glide/fxdd.c
+100644 d7910082ceaca30d52fb2bd6aa1d718aee14c16d 1	src/mesa/drivers/glide/fxsetup.c
+100644 454060370c40655a6f263a7abbd73eafa8813695 2	src/mesa/drivers/glide/fxsetup.c
+100644 1b0ab61b576a5230ccf98375b9d57d22c2bcdc48 3	src/mesa/drivers/glide/fxsetup.c
+
+Auto-merging src/mesa/drivers/glide/fxdd.c
+CONFLICT (content): Merge conflict in src/mesa/drivers/glide/fxdd.c
+Auto-merging src/mesa/drivers/glide/fxdrv.h
+Auto-merging src/mesa/drivers/glide/fxsetup.c
+CONFLICT (content): Merge conflict in src/mesa/drivers/glide/fxsetup.c
+Auto-merging src/mesa/drivers/glide/fxsetup.h
+rc=1

@@ -1,0 +1,595 @@
+Wine-dbg>0x7bc56491 ntdll+0x56491: ret	
+Wine-dbg>0x7bc56491 ntdll+0x56491: ret	
+
+Backtracing for thread 0034 in process 0030 (C:\windows\system32\services.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x0068fd88)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x0068fdc8)
+  2 0x00417713 main+0x723(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\programs\services\services.c:1308] in services (0x0068fef8)
+  3 0x00416fa8 mainCRTStartup+0x68() [Z:\dlls\msvcrt\crt_main.c:60] in services (0x0068ff30)
+  4 0x7b6293e0 in kernel32 (+0x293e0) (0x0068ff48)
+  5 0x7bc5ca07 in ntdll (+0x5ca07) (0x0068ff5c)
+  6 0x7bc5d228 in ntdll (+0x5d228) (0x0068ffec)
+
+Backtracing for thread 0038 in process 0030 (C:\windows\system32\services.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x013cfe28)
+  1 0x7b077784 WaitForMultipleObjectsEx+0x3f(count=<couldn't compute location>, handles=<couldn't compute location>, wait_all=<couldn't compute location>, timeout=<couldn't compute location>, alertable=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x013cfe78)
+  2 0x00812ea1 rpcrt4_protseq_np_wait_for_new_connection+0x41(protseq=<is not available>, count=<is not available>, wait_array=<is not available>) [Z:\dlls\rpcrt4\rpc_transport.c:725] in rpcrt4 (0x013cfec8)
+  3 0x00806d4c RPCRT4_server_thread+0x6c(the_arg=<couldn't compute location>) [Z:\dlls\rpcrt4\rpc_server.c:667] in rpcrt4 (0x013cff28)
+  4 0x7b6293e0 in kernel32 (+0x293e0) (0x013cff48)
+  5 0x7bc5ca07 in ntdll (+0x5ca07) (0x013cff5c)
+  6 0x7bc5d228 in ntdll (+0x5d228) (0x013cffec)
+
+Backtracing for thread 006c in process 0030 (C:\windows\system32\services.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x01fcfd18)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x01fcfd58)
+  2 0x0080f1db rpcrt4_conn_np_read+0x11b(conn=<is not available>, buffer=<is not available>, count=<is not available>) [Z:\dlls\rpcrt4\rpc_transport.c:398] in rpcrt4 (0x01fcfdd8)
+  3 0x00805020 RPCRT4_default_receive_fragment+0x40(Connection=00FD2218, Header=01FCFF00, Payload=01FCFEAC) [Z:\dlls\rpcrt4\rpc_message.c:1296] in rpcrt4 (0x01fcfe38)
+  4 0x008058ab RPCRT4_receive_fragment+0x5d9(Payload=<internal error>, Header=<internal error>, Connection=<internal error>) [Z:\dlls\rpcrt4\rpc_message.c:1361] in rpcrt4 (0x01fcfec8)
+  5 0x008058ab RPCRT4_ReceiveWithAuth+0x63b(Connection=<is not available>, Header=<is not available>, pMsg=<is not available>, auth_data_out=<is not available>, auth_length_out=<is not available>) [Z:\dlls\rpcrt4\rpc_message.c:1408] in rpcrt4 (0x01fcfec8)
+  6 0x008084a8 RPCRT4_io_thread+0x88(the_arg=<couldn't compute location>) [Z:\dlls\rpcrt4\rpc_server.c:561] in rpcrt4 (0x01fcff28)
+  7 0x7b6293e0 in kernel32 (+0x293e0) (0x01fcff48)
+  8 0x7bc5ca07 in ntdll (+0x5ca07) (0x01fcff5c)
+  9 0x7bc5d228 in ntdll (+0x5d228) (0x01fcffec)
+
+Backtracing for thread 00a4 in process 0030 (C:\windows\system32\services.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x025cfd18)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x025cfd58)
+  2 0x0080f1db rpcrt4_conn_np_read+0x11b(conn=<is not available>, buffer=<is not available>, count=<is not available>) [Z:\dlls\rpcrt4\rpc_transport.c:398] in rpcrt4 (0x025cfdd8)
+  3 0x00805020 RPCRT4_default_receive_fragment+0x40(Connection=00FD2AB8, Header=025CFF00, Payload=025CFEAC) [Z:\dlls\rpcrt4\rpc_message.c:1296] in rpcrt4 (0x025cfe38)
+  4 0x008058ab RPCRT4_receive_fragment+0x5d9(Payload=<internal error>, Header=<internal error>, Connection=<internal error>) [Z:\dlls\rpcrt4\rpc_message.c:1361] in rpcrt4 (0x025cfec8)
+  5 0x008058ab RPCRT4_ReceiveWithAuth+0x63b(Connection=<is not available>, Header=<is not available>, pMsg=<is not available>, auth_data_out=<is not available>, auth_length_out=<is not available>) [Z:\dlls\rpcrt4\rpc_message.c:1408] in rpcrt4 (0x025cfec8)
+  6 0x008084a8 RPCRT4_io_thread+0x88(the_arg=<couldn't compute location>) [Z:\dlls\rpcrt4\rpc_server.c:561] in rpcrt4 (0x025cff28)
+  7 0x7b6293e0 in kernel32 (+0x293e0) (0x025cff48)
+  8 0x7bc5ca07 in ntdll (+0x5ca07) (0x025cff5c)
+  9 0x7bc5d228 in ntdll (+0x5d228) (0x025cffec)
+
+Backtracing for thread 00b8 in process 0030 (C:\windows\system32\services.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x028cfd18)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x028cfd58)
+  2 0x0080f1db rpcrt4_conn_np_read+0x11b(conn=<is not available>, buffer=<is not available>, count=<is not available>) [Z:\dlls\rpcrt4\rpc_transport.c:398] in rpcrt4 (0x028cfdd8)
+  3 0x00805020 RPCRT4_default_receive_fragment+0x40(Connection=00FD3910, Header=028CFF00, Payload=028CFEAC) [Z:\dlls\rpcrt4\rpc_message.c:1296] in rpcrt4 (0x028cfe38)
+  4 0x008058ab RPCRT4_receive_fragment+0x5d9(Payload=<internal error>, Header=<internal error>, Connection=<internal error>) [Z:\dlls\rpcrt4\rpc_message.c:1361] in rpcrt4 (0x028cfec8)
+  5 0x008058ab RPCRT4_ReceiveWithAuth+0x63b(Connection=<is not available>, Header=<is not available>, pMsg=<is not available>, auth_data_out=<is not available>, auth_length_out=<is not available>) [Z:\dlls\rpcrt4\rpc_message.c:1408] in rpcrt4 (0x028cfec8)
+  6 0x008084a8 RPCRT4_io_thread+0x88(the_arg=<couldn't compute location>) [Z:\dlls\rpcrt4\rpc_server.c:561] in rpcrt4 (0x028cff28)
+  7 0x7b6293e0 in kernel32 (+0x293e0) (0x028cff48)
+  8 0x7bc5ca07 in ntdll (+0x5ca07) (0x028cff5c)
+  9 0x7bc5d228 in ntdll (+0x5d228) (0x028cffec)
+
+Backtracing for thread 00dc in process 0030 (C:\windows\system32\services.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x02bcfd18)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x02bcfd58)
+  2 0x0080f1db rpcrt4_conn_np_read+0x11b(conn=<is not available>, buffer=<is not available>, count=<is not available>) [Z:\dlls\rpcrt4\rpc_transport.c:398] in rpcrt4 (0x02bcfdd8)
+  3 0x00805020 RPCRT4_default_receive_fragment+0x40(Connection=00FD4FB8, Header=02BCFF00, Payload=02BCFEAC) [Z:\dlls\rpcrt4\rpc_message.c:1296] in rpcrt4 (0x02bcfe38)
+  4 0x008058ab RPCRT4_receive_fragment+0x5d9(Payload=<internal error>, Header=<internal error>, Connection=<internal error>) [Z:\dlls\rpcrt4\rpc_message.c:1361] in rpcrt4 (0x02bcfec8)
+  5 0x008058ab RPCRT4_ReceiveWithAuth+0x63b(Connection=<is not available>, Header=<is not available>, pMsg=<is not available>, auth_data_out=<is not available>, auth_length_out=<is not available>) [Z:\dlls\rpcrt4\rpc_message.c:1408] in rpcrt4 (0x02bcfec8)
+  6 0x008084a8 RPCRT4_io_thread+0x88(the_arg=<couldn't compute location>) [Z:\dlls\rpcrt4\rpc_server.c:561] in rpcrt4 (0x02bcff28)
+  7 0x7b6293e0 in kernel32 (+0x293e0) (0x02bcff48)
+  8 0x7bc5ca07 in ntdll (+0x5ca07) (0x02bcff5c)
+  9 0x7bc5d228 in ntdll (+0x5d228) (0x02bcffec)
+0x7bc56491 ntdll+0x56491: ret	
+
+Backtracing for thread 0050 in process 004c (C:\windows\system32\explorer.exe):
+Backtrace:
+=>0 0x64a8bebc in win32u (+0xbebc) (0x0068f1e8)
+  1 0x00409655 manage_desktop+0xd75(arg=<is not available>) [Z:\programs\explorer\desktop.c:1158] in explorer (0x0068f798)
+  2 0x0040c2a2 parse_command_line+0xd93(parameters=<internal error>, commandline=<internal error>) [Z:\programs\explorer\explorer.c:886] in explorer (0x0068fe68)
+  3 0x0040c2a2 wWinMain+0xdd2(hinstance=<couldn't compute location>, previnstance=<couldn't compute location>, cmdline=<couldn't compute location>, cmdshow=<couldn't compute location>) [Z:\programs\explorer\explorer.c:466] in explorer (0x0068fe68)
+  4 0x00410568 wmain+0xa8(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\dlls\msvcrt\crt_wwinmain.c:55] in explorer (0x0068fef8)
+  5 0x004104b8 wmainCRTStartup+0x68() [Z:\dlls\msvcrt\crt_wmain.c:60] in explorer (0x0068ff30)
+  6 0x7b6293e0 in kernel32 (+0x293e0) (0x0068ff48)
+  7 0x7bc5ca07 in ntdll (+0x5ca07) (0x0068ff5c)
+  8 0x7bc5d228 in ntdll (+0x5d228) (0x0068ffec)
+
+Backtracing for thread 0054 in process 004c (C:\windows\system32\explorer.exe):
+Backtrace:
+=>0 0x64a8bebc in win32u (+0xbebc) (0x0162fe68)
+  1 0x00405fd5 clipboard_thread+0xf5(arg=<has been optimized away by compiler>) [Z:\programs\explorer\desktop.c:703] in explorer (0x0162ff28)
+  2 0x00405fd5 clipboard_thread+0x125(arg=<couldn't compute location>) [Z:\programs\explorer\desktop.c:705] in explorer (0x0162ff28)
+  3 0x7b6293e0 in kernel32 (+0x293e0) (0x0162ff48)
+  4 0x7bc5ca07 in ntdll (+0x5ca07) (0x0162ff5c)
+  5 0x7bc5d228 in ntdll (+0x5d228) (0x0162ffec)
+0x7bc56491 ntdll+0x56491: ret	
+
+Backtracing for thread 0068 in process 0064 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x0061fbb8)
+  1 0x7b0776f4 WaitForMultipleObjectsEx+0x21(alertable=<internal error>, timeout=<internal error>, wait_all=<internal error>, handles=<internal error>, count=<internal error>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x0061fbf8)
+  2 0x7b0776f4 WaitForMultipleObjects+0x3f(count=<couldn't compute location>, handles=<couldn't compute location>, wait_all=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:318] in kernelbase (0x0061fbf8)
+  3 0x6bbca573 service_run_main_thread+0x383() [Z:\dlls\sechost\service.c:1870] in sechost (0x0061fe68)
+  4 0x6bbcbc18 StartServiceCtrlDispatcherW+0x113(servent=<couldn't compute location>) [Z:\dlls\sechost\service.c:1975] in sechost (0x0061feb8)
+  5 0x00401939 wmain+0x39(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\programs\winedevice\device.c:162] in winedevice (0x0061fef8)
+  6 0x00402348 wmainCRTStartup+0x68() [Z:\dlls\msvcrt\crt_wmain.c:60] in winedevice (0x0061ff30)
+  7 0x7b6293e0 in kernel32 (+0x293e0) (0x0061ff48)
+  8 0x7bc5ca07 in ntdll (+0x5ca07) (0x0061ff5c)
+  9 0x7bc5d228 in ntdll (+0x5d228) (0x0061ffec)
+
+Backtracing for thread 0074 in process 0064 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c0fc in ntdll (+0xc0fc) (0x0175fea8)
+  1 0x6bbc78bb service_control_dispatcher+0x16b(arg=<couldn't compute location>) [Z:\dlls\sechost\service.c:1683] in sechost (0x0175ff28)
+  2 0x7b6293e0 in kernel32 (+0x293e0) (0x0175ff48)
+  3 0x7bc5ca07 in ntdll (+0x5ca07) (0x0175ff5c)
+  4 0x7bc5d228 in ntdll (+0x5d228) (0x0175ffec)
+
+Backtracing for thread 0078 in process 0064 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x01a5fad8)
+  1 0x7b077784 WaitForMultipleObjectsEx+0x3f(count=<couldn't compute location>, handles=<couldn't compute location>, wait_all=<couldn't compute location>, timeout=<couldn't compute location>, alertable=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x01a5fb28)
+  2 0x70d95650 wine_ntoskrnl_main_loop+0x320(stop_event=<couldn't compute location>) [Z:\dlls\ntoskrnl.exe\ntoskrnl.c:1050] in ntoskrnl (0x01a5fc38)
+  3 0x004017e5 ServiceMain+0x165(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\programs\winedevice\device.c:145] in winedevice (0x01a5feb8)
+  4 0x6bbc5894 heap_free(arg=<couldn't compute location>) [Z:\include\wine\heap.h:46] in sechost (0x01a5ff28)
+  5 0x6bbc5894 service_thread+0x104(arg=<couldn't compute location>) [Z:\dlls\sechost\service.c:1609] in sechost (0x01a5ff28)
+  6 0x7b6293e0 in kernel32 (+0x293e0) (0x01a5ff48)
+  7 0x7bc5ca07 in ntdll (+0x5ca07) (0x01a5ff5c)
+  8 0x7bc5d228 in ntdll (+0x5d228) (0x01a5ffec)
+
+Backtracing for thread 007c in process 0064 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c4ec in ntdll (+0xc4ec) (0x01d5fe08)
+  1 0x7bc5c727 RtlSleepConditionVariableCS+0x47(variable=<couldn't compute location>, crit=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\ntdll\sync.c:798] in ntdll (0x01d5fe58)
+  2 0x7b0795c9 SleepConditionVariableCS+0x44(variable=<couldn't compute location>, crit=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:57] in kernelbase (0x01d5fea8)
+  3 0x70d9cede device_enum_thread_proc+0x4e(arg=<couldn't compute location>) [Z:\dlls\ntoskrnl.exe\pnp.c:1126] in ntoskrnl (0x01d5ff28)
+  4 0x7b6293e0 in kernel32 (+0x293e0) (0x01d5ff48)
+  5 0x7bc5ca07 in ntdll (+0x5ca07) (0x01d5ff5c)
+  6 0x7bc5d228 in ntdll (+0x5d228) (0x01d5ffec)
+
+Backtracing for thread 0080 in process 0064 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0ba5c in ntdll (+0xba5c) (0x0205fef8)
+  1 0x6c447241 device_op_thread+0x31(arg=<couldn't compute location>) [Z:\dlls\mountmgr.sys\mountmgr.c:604] in mountmgr.sys (0x0205ff28)
+  2 0x7b6293e0 in kernel32 (+0x293e0) (0x0205ff48)
+  3 0x7bc5ca07 in ntdll (+0x5ca07) (0x0205ff5c)
+  4 0x7bc5d228 in ntdll (+0x5d228) (0x0205ffec)
+
+Backtracing for thread 00c8 in process 0064 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x0265fe68)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x0265fea8)
+  2 0x6630137e request_thread_proc+0x2e(arg=<couldn't compute location>) [Z:\dlls\nsiproxy.sys\device.c:402] in nsiproxy.sys (0x0265ff28)
+  3 0x7b6293e0 in kernel32 (+0x293e0) (0x0265ff48)
+  4 0x7bc5ca07 in ntdll (+0x5ca07) (0x0265ff5c)
+  5 0x7bc5d228 in ntdll (+0x5d228) (0x0265ffec)
+0x7bc56491 ntdll+0x56491: ret	
+
+Backtracing for thread 00a0 in process 009c (C:\windows\system32\svchost.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x0061fb48)
+  1 0x7b0776f4 WaitForMultipleObjectsEx+0x21(alertable=<internal error>, timeout=<internal error>, wait_all=<internal error>, handles=<internal error>, count=<internal error>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x0061fb88)
+  2 0x7b0776f4 WaitForMultipleObjects+0x3f(count=<couldn't compute location>, handles=<couldn't compute location>, wait_all=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:318] in kernelbase (0x0061fb88)
+  3 0x6bbca573 service_run_main_thread+0x383() [Z:\dlls\sechost\service.c:1870] in sechost (0x0061fdf8)
+  4 0x6bbcbc18 StartServiceCtrlDispatcherW+0x113(servent=<couldn't compute location>) [Z:\dlls\sechost\service.c:1975] in sechost (0x0061fe48)
+  5 0x0040199c StartGroupServices+0x3ea(services=<has been optimized away by compiler>) [Z:\programs\svchost\svchost.c:265] in svchost (0x0061fef8)
+  6 0x0040199c LoadGroup+0x480(group_name=<internal error>) [Z:\programs\svchost\svchost.c:281] in svchost (0x0061fef8)
+  7 0x0040199c wmain+0x50c(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\programs\svchost\svchost.c:335] in svchost (0x0061fef8)
+  8 0x00402c68 wmainCRTStartup+0x68() [Z:\dlls\msvcrt\crt_wmain.c:60] in svchost (0x0061ff30)
+  9 0x7b6293e0 in kernel32 (+0x293e0) (0x0061ff48)
+  10 0x7bc5ca07 in ntdll (+0x5ca07) (0x0061ff5c)
+  11 0x7bc5d228 in ntdll (+0x5d228) (0x0061ffec)
+
+Backtracing for thread 00a8 in process 009c (C:\windows\system32\svchost.exe):
+Backtrace:
+=>0 0x7bc0c0fc in ntdll (+0xc0fc) (0x0155fea8)
+  1 0x6bbc78bb service_control_dispatcher+0x16b(arg=<couldn't compute location>) [Z:\dlls\sechost\service.c:1683] in sechost (0x0155ff28)
+  2 0x7b6293e0 in kernel32 (+0x293e0) (0x0155ff48)
+  3 0x7bc5ca07 in ntdll (+0x5ca07) (0x0155ff5c)
+  4 0x7bc5d228 in ntdll (+0x5d228) (0x0155ffec)
+
+Backtracing for thread 00ac in process 009c (C:\windows\system32\svchost.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x0185fe08)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x0185fe48)
+  2 0x62cc1289 ServiceMain+0xc9(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\dlls\wevtsvc\wevtsvc.c:82] in wevtsvc (0x0185feb8)
+  3 0x6bbc5894 heap_free(arg=<couldn't compute location>) [Z:\include\wine\heap.h:46] in sechost (0x0185ff28)
+  4 0x6bbc5894 service_thread+0x104(arg=<couldn't compute location>) [Z:\dlls\sechost\service.c:1609] in sechost (0x0185ff28)
+  5 0x7b6293e0 in kernel32 (+0x293e0) (0x0185ff48)
+  6 0x7bc5ca07 in ntdll (+0x5ca07) (0x0185ff5c)
+  7 0x7bc5d228 in ntdll (+0x5d228) (0x0185ffec)
+0x7bc56491 ntdll+0x56491: ret	
+
+Backtracing for thread 00b4 in process 00b0 (C:\windows\system32\plugplay.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x0062fbc8)
+  1 0x7b0776f4 WaitForMultipleObjectsEx+0x21(alertable=<internal error>, timeout=<internal error>, wait_all=<internal error>, handles=<internal error>, count=<internal error>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x0062fc08)
+  2 0x7b0776f4 WaitForMultipleObjects+0x3f(count=<couldn't compute location>, handles=<couldn't compute location>, wait_all=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:318] in kernelbase (0x0062fc08)
+  3 0x6bbca573 service_run_main_thread+0x383() [Z:\dlls\sechost\service.c:1870] in sechost (0x0062fe78)
+  4 0x6bbcbc18 StartServiceCtrlDispatcherW+0x113(servent=<couldn't compute location>) [Z:\dlls\sechost\service.c:1975] in sechost (0x0062fec8)
+  5 0x004018ae wmain+0x1e(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\programs\plugplay\main.c:262] in plugplay (0x0062fef8)
+  6 0x00402fd8 wmainCRTStartup+0x68() [Z:\dlls\msvcrt\crt_wmain.c:60] in plugplay (0x0062ff30)
+  7 0x7b6293e0 in kernel32 (+0x293e0) (0x0062ff48)
+  8 0x7bc5ca07 in ntdll (+0x5ca07) (0x0062ff5c)
+  9 0x7bc5d228 in ntdll (+0x5d228) (0x0062ffec)
+
+Backtracing for thread 00bc in process 00b0 (C:\windows\system32\plugplay.exe):
+Backtrace:
+=>0 0x7bc0c0fc in ntdll (+0xc0fc) (0x016efea8)
+  1 0x6bbc78bb service_control_dispatcher+0x16b(arg=<couldn't compute location>) [Z:\dlls\sechost\service.c:1683] in sechost (0x016eff28)
+  2 0x7b6293e0 in kernel32 (+0x293e0) (0x016eff48)
+  3 0x7bc5ca07 in ntdll (+0x5ca07) (0x016eff5c)
+  4 0x7bc5d228 in ntdll (+0x5d228) (0x016effec)
+
+Backtracing for thread 00c0 in process 00b0 (C:\windows\system32\plugplay.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x019efde8)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x019efe28)
+  2 0x004014fe ServiceMain+0x27e(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\programs\plugplay\main.c:240] in plugplay (0x019efeb8)
+  3 0x6bbc5894 heap_free(arg=<couldn't compute location>) [Z:\include\wine\heap.h:46] in sechost (0x019eff28)
+  4 0x6bbc5894 service_thread+0x104(arg=<couldn't compute location>) [Z:\dlls\sechost\service.c:1609] in sechost (0x019eff28)
+  5 0x7b6293e0 in kernel32 (+0x293e0) (0x019eff48)
+  6 0x7bc5ca07 in ntdll (+0x5ca07) (0x019eff5c)
+  7 0x7bc5d228 in ntdll (+0x5d228) (0x019effec)
+
+Backtracing for thread 00c4 in process 00b0 (C:\windows\system32\plugplay.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x01cefe28)
+  1 0x7b077784 WaitForMultipleObjectsEx+0x3f(count=<couldn't compute location>, handles=<couldn't compute location>, wait_all=<couldn't compute location>, timeout=<couldn't compute location>, alertable=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x01cefe78)
+  2 0x009b2ea1 rpcrt4_protseq_np_wait_for_new_connection+0x41(protseq=<is not available>, count=<is not available>, wait_array=<is not available>) [Z:\dlls\rpcrt4\rpc_transport.c:725] in rpcrt4 (0x01cefec8)
+  3 0x009a6d4c RPCRT4_server_thread+0x6c(the_arg=<couldn't compute location>) [Z:\dlls\rpcrt4\rpc_server.c:667] in rpcrt4 (0x01ceff28)
+  4 0x7b6293e0 in kernel32 (+0x293e0) (0x01ceff48)
+  5 0x7bc5ca07 in ntdll (+0x5ca07) (0x01ceff5c)
+  6 0x7bc5d228 in ntdll (+0x5d228) (0x01ceffec)
+
+Backtracing for thread 010c in process 00b0 (C:\windows\system32\plugplay.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x01fefd18)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x01fefd58)
+  2 0x009af1db rpcrt4_conn_np_read+0x11b(conn=<is not available>, buffer=<is not available>, count=<is not available>) [Z:\dlls\rpcrt4\rpc_transport.c:398] in rpcrt4 (0x01fefdd8)
+  3 0x009a5020 RPCRT4_default_receive_fragment+0x40(Connection=01171E88, Header=01FEFF00, Payload=01FEFEAC) [Z:\dlls\rpcrt4\rpc_message.c:1296] in rpcrt4 (0x01fefe38)
+  4 0x009a58ab RPCRT4_receive_fragment+0x5d9(Payload=<internal error>, Header=<internal error>, Connection=<internal error>) [Z:\dlls\rpcrt4\rpc_message.c:1361] in rpcrt4 (0x01fefec8)
+  5 0x009a58ab RPCRT4_ReceiveWithAuth+0x63b(Connection=<is not available>, Header=<is not available>, pMsg=<is not available>, auth_data_out=<is not available>, auth_length_out=<is not available>) [Z:\dlls\rpcrt4\rpc_message.c:1408] in rpcrt4 (0x01fefec8)
+  6 0x009a84a8 RPCRT4_io_thread+0x88(the_arg=<couldn't compute location>) [Z:\dlls\rpcrt4\rpc_server.c:561] in rpcrt4 (0x01feff28)
+  7 0x7b6293e0 in kernel32 (+0x293e0) (0x01feff48)
+  8 0x7bc5ca07 in ntdll (+0x5ca07) (0x01feff5c)
+  9 0x7bc5d228 in ntdll (+0x5d228) (0x01feffec)
+0x7bc56491 ntdll+0x56491: ret	
+
+Backtracing for thread 00d8 in process 00d4 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x0061fbb8)
+  1 0x7b0776f4 WaitForMultipleObjectsEx+0x21(alertable=<internal error>, timeout=<internal error>, wait_all=<internal error>, handles=<internal error>, count=<internal error>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x0061fbf8)
+  2 0x7b0776f4 WaitForMultipleObjects+0x3f(count=<couldn't compute location>, handles=<couldn't compute location>, wait_all=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:318] in kernelbase (0x0061fbf8)
+  3 0x6bbca573 service_run_main_thread+0x383() [Z:\dlls\sechost\service.c:1870] in sechost (0x0061fe68)
+  4 0x6bbcbc18 StartServiceCtrlDispatcherW+0x113(servent=<couldn't compute location>) [Z:\dlls\sechost\service.c:1975] in sechost (0x0061feb8)
+  5 0x00401939 wmain+0x39(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\programs\winedevice\device.c:162] in winedevice (0x0061fef8)
+  6 0x00402348 wmainCRTStartup+0x68() [Z:\dlls\msvcrt\crt_wmain.c:60] in winedevice (0x0061ff30)
+  7 0x7b6293e0 in kernel32 (+0x293e0) (0x0061ff48)
+  8 0x7bc5ca07 in ntdll (+0x5ca07) (0x0061ff5c)
+  9 0x7bc5d228 in ntdll (+0x5d228) (0x0061ffec)
+
+Backtracing for thread 00e0 in process 00d4 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c0fc in ntdll (+0xc0fc) (0x0175fea8)
+  1 0x6bbc78bb service_control_dispatcher+0x16b(arg=<couldn't compute location>) [Z:\dlls\sechost\service.c:1683] in sechost (0x0175ff28)
+  2 0x7b6293e0 in kernel32 (+0x293e0) (0x0175ff48)
+  3 0x7bc5ca07 in ntdll (+0x5ca07) (0x0175ff5c)
+  4 0x7bc5d228 in ntdll (+0x5d228) (0x0175ffec)
+
+Backtracing for thread 00e4 in process 00d4 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x01a5fad8)
+  1 0x7b077784 WaitForMultipleObjectsEx+0x3f(count=<couldn't compute location>, handles=<couldn't compute location>, wait_all=<couldn't compute location>, timeout=<couldn't compute location>, alertable=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x01a5fb28)
+  2 0x70d95650 wine_ntoskrnl_main_loop+0x320(stop_event=<couldn't compute location>) [Z:\dlls\ntoskrnl.exe\ntoskrnl.c:1050] in ntoskrnl (0x01a5fc38)
+  3 0x004017e5 ServiceMain+0x165(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\programs\winedevice\device.c:145] in winedevice (0x01a5feb8)
+  4 0x6bbc5894 heap_free(arg=<couldn't compute location>) [Z:\include\wine\heap.h:46] in sechost (0x01a5ff28)
+  5 0x6bbc5894 service_thread+0x104(arg=<couldn't compute location>) [Z:\dlls\sechost\service.c:1609] in sechost (0x01a5ff28)
+  6 0x7b6293e0 in kernel32 (+0x293e0) (0x01a5ff48)
+  7 0x7bc5ca07 in ntdll (+0x5ca07) (0x01a5ff5c)
+  8 0x7bc5d228 in ntdll (+0x5d228) (0x01a5ffec)
+
+Backtracing for thread 00e8 in process 00d4 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c4ec in ntdll (+0xc4ec) (0x01d5fe08)
+  1 0x7bc5c727 RtlSleepConditionVariableCS+0x47(variable=<couldn't compute location>, crit=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\ntdll\sync.c:798] in ntdll (0x01d5fe58)
+  2 0x7b0795c9 SleepConditionVariableCS+0x44(variable=<couldn't compute location>, crit=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:57] in kernelbase (0x01d5fea8)
+  3 0x70d9cede device_enum_thread_proc+0x4e(arg=<couldn't compute location>) [Z:\dlls\ntoskrnl.exe\pnp.c:1126] in ntoskrnl (0x01d5ff28)
+  4 0x7b6293e0 in kernel32 (+0x293e0) (0x01d5ff48)
+  5 0x7bc5ca07 in ntdll (+0x5ca07) (0x01d5ff5c)
+  6 0x7bc5d228 in ntdll (+0x5d228) (0x01d5ffec)
+
+Backtracing for thread 00f8 in process 00d4 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x027715e4 event_thread_proc+0x94(arg=<couldn't compute location>) [Z:\dlls\wineusb.sys\wineusb.c:200] in wineusb.sys (0x031bff28)
+  1 0x7b6293e0 in kernel32 (+0x293e0) (0x031bff48)
+  2 0x7bc5ca07 in ntdll (+0x5ca07) (0x031bff5c)
+  3 0x7bc5d228 in ntdll (+0x5d228) (0x031bffec)
+
+Backtracing for thread 00fc in process 00d4 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x034dfdb8)
+  1 0x70da0ab7 KeWaitForSingleObject+0x57(obj=<couldn't compute location>, reason=<couldn't compute location>, mode=<couldn't compute location>, alertable=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\ntoskrnl.exe\sync.c:160] in ntoskrnl (0x034dfe08)
+  2 0x6c0c37f8 call_minidriver+0xb8(code=<is not available>, device=<is not available>, in_buff=<is not available>, in_size=<is not available>, out_buff=<is not available>, out_size=<is not available>, io=<is not available>) [Z:\dlls\hidclass.sys\pnp.c:641] in hidclass.sys (0x034dfe68)
+  3 0x6c0c152b hid_device_thread+0xeb(args=<couldn't compute location>) [Z:\dlls\hidclass.sys\device.c:350] in hidclass.sys (0x034dff28)
+  4 0x7b6293e0 in kernel32 (+0x293e0) (0x034dff48)
+  5 0x7bc5ca07 in ntdll (+0x5ca07) (0x034dff5c)
+  6 0x7bc5d228 in ntdll (+0x5d228) (0x034dffec)
+
+Backtracing for thread 0100 in process 00d4 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x037dfdb8)
+  1 0x70da0ab7 KeWaitForSingleObject+0x57(obj=<couldn't compute location>, reason=<couldn't compute location>, mode=<couldn't compute location>, alertable=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\ntoskrnl.exe\sync.c:160] in ntoskrnl (0x037dfe08)
+  2 0x6c0c37f8 call_minidriver+0xb8(code=<is not available>, device=<is not available>, in_buff=<is not available>, in_size=<is not available>, out_buff=<is not available>, out_size=<is not available>, io=<is not available>) [Z:\dlls\hidclass.sys\pnp.c:641] in hidclass.sys (0x037dfe68)
+  3 0x6c0c152b hid_device_thread+0xeb(args=<couldn't compute location>) [Z:\dlls\hidclass.sys\device.c:350] in hidclass.sys (0x037dff28)
+  4 0x7b6293e0 in kernel32 (+0x293e0) (0x037dff48)
+  5 0x7bc5ca07 in ntdll (+0x5ca07) (0x037dff5c)
+  6 0x7bc5d228 in ntdll (+0x5d228) (0x037dffec)
+0x7bc56491 ntdll+0x56491: ret	
+
+Backtracing for thread 0120 in process 011c (C:\windows\system32\services.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x0068fd88)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x0068fdc8)
+  2 0x00417713 main+0x723(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\programs\services\services.c:1308] in services (0x0068fef8)
+  3 0x00416fa8 mainCRTStartup+0x68() [Z:\dlls\msvcrt\crt_main.c:60] in services (0x0068ff30)
+  4 0x7b6293e0 in kernel32 (+0x293e0) (0x0068ff48)
+  5 0x7bc5ca07 in ntdll (+0x5ca07) (0x0068ff5c)
+  6 0x7bc5d228 in ntdll (+0x5d228) (0x0068ffec)
+
+Backtracing for thread 0124 in process 011c (C:\windows\system32\services.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x015cfe28)
+  1 0x7b077784 WaitForMultipleObjectsEx+0x3f(count=<couldn't compute location>, handles=<couldn't compute location>, wait_all=<couldn't compute location>, timeout=<couldn't compute location>, alertable=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x015cfe78)
+  2 0x00a12ea1 rpcrt4_protseq_np_wait_for_new_connection+0x41(protseq=<is not available>, count=<is not available>, wait_array=<is not available>) [Z:\dlls\rpcrt4\rpc_transport.c:725] in rpcrt4 (0x015cfec8)
+  3 0x00a06d4c RPCRT4_server_thread+0x6c(the_arg=<couldn't compute location>) [Z:\dlls\rpcrt4\rpc_server.c:667] in rpcrt4 (0x015cff28)
+  4 0x7b6293e0 in kernel32 (+0x293e0) (0x015cff48)
+  5 0x7bc5ca07 in ntdll (+0x5ca07) (0x015cff5c)
+  6 0x7bc5d228 in ntdll (+0x5d228) (0x015cffec)
+
+Backtracing for thread 0154 in process 011c (C:\windows\system32\services.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x018cfd18)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x018cfd58)
+  2 0x00a0f1db rpcrt4_conn_np_read+0x11b(conn=<is not available>, buffer=<is not available>, count=<is not available>) [Z:\dlls\rpcrt4\rpc_transport.c:398] in rpcrt4 (0x018cfdd8)
+  3 0x00a05020 RPCRT4_default_receive_fragment+0x40(Connection=011D4150, Header=018CFF00, Payload=018CFEAC) [Z:\dlls\rpcrt4\rpc_message.c:1296] in rpcrt4 (0x018cfe38)
+  4 0x00a058ab RPCRT4_receive_fragment+0x5d9(Payload=<internal error>, Header=<internal error>, Connection=<internal error>) [Z:\dlls\rpcrt4\rpc_message.c:1361] in rpcrt4 (0x018cfec8)
+  5 0x00a058ab RPCRT4_ReceiveWithAuth+0x63b(Connection=<is not available>, Header=<is not available>, pMsg=<is not available>, auth_data_out=<is not available>, auth_length_out=<is not available>) [Z:\dlls\rpcrt4\rpc_message.c:1408] in rpcrt4 (0x018cfec8)
+  6 0x00a084a8 RPCRT4_io_thread+0x88(the_arg=<couldn't compute location>) [Z:\dlls\rpcrt4\rpc_server.c:561] in rpcrt4 (0x018cff28)
+  7 0x7b6293e0 in kernel32 (+0x293e0) (0x018cff48)
+  8 0x7bc5ca07 in ntdll (+0x5ca07) (0x018cff5c)
+  9 0x7bc5d228 in ntdll (+0x5d228) (0x018cffec)
+
+Backtracing for thread 0184 in process 011c (C:\windows\system32\services.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x01ecfd18)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x01ecfd58)
+  2 0x00a0f1db rpcrt4_conn_np_read+0x11b(conn=<is not available>, buffer=<is not available>, count=<is not available>) [Z:\dlls\rpcrt4\rpc_transport.c:398] in rpcrt4 (0x01ecfdd8)
+  3 0x00a05020 RPCRT4_default_receive_fragment+0x40(Connection=011D4850, Header=01ECFF00, Payload=01ECFEAC) [Z:\dlls\rpcrt4\rpc_message.c:1296] in rpcrt4 (0x01ecfe38)
+  4 0x00a058ab RPCRT4_receive_fragment+0x5d9(Payload=<internal error>, Header=<internal error>, Connection=<internal error>) [Z:\dlls\rpcrt4\rpc_message.c:1361] in rpcrt4 (0x01ecfec8)
+  5 0x00a058ab RPCRT4_ReceiveWithAuth+0x63b(Connection=<is not available>, Header=<is not available>, pMsg=<is not available>, auth_data_out=<is not available>, auth_length_out=<is not available>) [Z:\dlls\rpcrt4\rpc_message.c:1408] in rpcrt4 (0x01ecfec8)
+  6 0x00a084a8 RPCRT4_io_thread+0x88(the_arg=<couldn't compute location>) [Z:\dlls\rpcrt4\rpc_server.c:561] in rpcrt4 (0x01ecff28)
+  7 0x7b6293e0 in kernel32 (+0x293e0) (0x01ecff48)
+  8 0x7bc5ca07 in ntdll (+0x5ca07) (0x01ecff5c)
+  9 0x7bc5d228 in ntdll (+0x5d228) (0x01ecffec)
+
+Backtracing for thread 01bc in process 011c (C:\windows\system32\services.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x021cfd18)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x021cfd58)
+  2 0x00a0f1db rpcrt4_conn_np_read+0x11b(conn=<is not available>, buffer=<is not available>, count=<is not available>) [Z:\dlls\rpcrt4\rpc_transport.c:398] in rpcrt4 (0x021cfdd8)
+  3 0x00a05020 RPCRT4_default_receive_fragment+0x40(Connection=011D4D20, Header=021CFF00, Payload=021CFEAC) [Z:\dlls\rpcrt4\rpc_message.c:1296] in rpcrt4 (0x021cfe38)
+  4 0x00a058ab RPCRT4_receive_fragment+0x5d9(Payload=<internal error>, Header=<internal error>, Connection=<internal error>) [Z:\dlls\rpcrt4\rpc_message.c:1361] in rpcrt4 (0x021cfec8)
+  5 0x00a058ab RPCRT4_ReceiveWithAuth+0x63b(Connection=<is not available>, Header=<is not available>, pMsg=<is not available>, auth_data_out=<is not available>, auth_length_out=<is not available>) [Z:\dlls\rpcrt4\rpc_message.c:1408] in rpcrt4 (0x021cfec8)
+  6 0x00a084a8 RPCRT4_io_thread+0x88(the_arg=<couldn't compute location>) [Z:\dlls\rpcrt4\rpc_server.c:561] in rpcrt4 (0x021cff28)
+  7 0x7b6293e0 in kernel32 (+0x293e0) (0x021cff48)
+  8 0x7bc5ca07 in ntdll (+0x5ca07) (0x021cff5c)
+  9 0x7bc5d228 in ntdll (+0x5d228) (0x021cffec)
+
+Backtracing for thread 0134 in process 0130 (Z:\d3\DOOM3.exe):
+Backtrace:
+=>0 0x7bc0ba5c in ntdll (+0xba5c) (0x02fef318)
+
+Backtracing for thread 0148 in process 0130 (Z:\d3\DOOM3.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x06e3fdb8)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x06e3fdf8)
+  2 0x0050d28d in doom3 (+0x10d28d) (0x06e3fe18)
+  3 0x00442da1 in doom3 (+0x42da1) (0x06e3ff48)
+  4 0x7bc5ca07 in ntdll (+0x5ca07) (0x06e3ff5c)
+  5 0x7bc5d228 in ntdll (+0x5d228) (0x06e3ffec)
+
+Backtracing for thread 01ac in process 0130 (Z:\d3\DOOM3.exe):
+Backtrace:
+=>0 0x64a8c13c in win32u (+0xc13c) (0x0c97ff28)
+  1 0x7b6293e0 in kernel32 (+0x293e0) (0x0c97ff48)
+  2 0x7bc5ca07 in ntdll (+0x5ca07) (0x0c97ff5c)
+  3 0x7bc5d228 in ntdll (+0x5d228) (0x0c97ffec)
+
+Backtracing for thread 01b0 in process 0130 (Z:\d3\DOOM3.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x0e33fed8)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x0e33ff18)
+  2 0x0050d8bd in doom3 (+0x10d8bd) (0x0e33ff48)
+  3 0x7bc5ca07 in ntdll (+0x5ca07) (0x0e33ff5c)
+  4 0x7bc5d228 in ntdll (+0x5d228) (0x0e33ffec)
+
+Backtracing for thread 0224 in process 0130 (Z:\d3\DOOM3.exe):
+Backtrace:
+=>0 0x7bc56491 in ntdll (+0x56491) (0x0fc1ff28)
+  1 0x7bc450fd __wine_pop_frame(arg=<couldn't compute location>) [Z:\include\wine\exception.h:268] in ntdll (0x0fc1ff28)
+  2 0x7bc450fd DbgUiRemoteBreakin+0x8d(arg=<couldn't compute location>) [Z:\dlls\ntdll\process.c:545] in ntdll (0x0fc1ff28)
+  3 0x7b6293e0 in kernel32 (+0x293e0) (0x0fc1ff48)
+  4 0x7bc5ca07 in ntdll (+0x5ca07) (0x0fc1ff5c)
+  5 0x7bc5d228 in ntdll (+0x5d228) (0x0fc1ffec)
+0x7bc56491 ntdll+0x56491: ret	
+
+Backtracing for thread 0150 in process 014c (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x0061fbb8)
+  1 0x7b0776f4 WaitForMultipleObjectsEx+0x21(alertable=<internal error>, timeout=<internal error>, wait_all=<internal error>, handles=<internal error>, count=<internal error>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x0061fbf8)
+  2 0x7b0776f4 WaitForMultipleObjects+0x3f(count=<couldn't compute location>, handles=<couldn't compute location>, wait_all=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:318] in kernelbase (0x0061fbf8)
+  3 0x6bbca573 service_run_main_thread+0x383() [Z:\dlls\sechost\service.c:1870] in sechost (0x0061fe68)
+  4 0x6bbcbc18 StartServiceCtrlDispatcherW+0x113(servent=<couldn't compute location>) [Z:\dlls\sechost\service.c:1975] in sechost (0x0061feb8)
+  5 0x00401939 wmain+0x39(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\programs\winedevice\device.c:162] in winedevice (0x0061fef8)
+  6 0x00402348 wmainCRTStartup+0x68() [Z:\dlls\msvcrt\crt_wmain.c:60] in winedevice (0x0061ff30)
+  7 0x7b6293e0 in kernel32 (+0x293e0) (0x0061ff48)
+  8 0x7bc5ca07 in ntdll (+0x5ca07) (0x0061ff5c)
+  9 0x7bc5d228 in ntdll (+0x5d228) (0x0061ffec)
+
+Backtracing for thread 015c in process 014c (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c0fc in ntdll (+0xc0fc) (0x0175fea8)
+  1 0x6bbc78bb service_control_dispatcher+0x16b(arg=<couldn't compute location>) [Z:\dlls\sechost\service.c:1683] in sechost (0x0175ff28)
+  2 0x7b6293e0 in kernel32 (+0x293e0) (0x0175ff48)
+  3 0x7bc5ca07 in ntdll (+0x5ca07) (0x0175ff5c)
+  4 0x7bc5d228 in ntdll (+0x5d228) (0x0175ffec)
+
+Backtracing for thread 0160 in process 014c (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x01a5fad8)
+  1 0x7b077784 WaitForMultipleObjectsEx+0x3f(count=<couldn't compute location>, handles=<couldn't compute location>, wait_all=<couldn't compute location>, timeout=<couldn't compute location>, alertable=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x01a5fb28)
+  2 0x70d95650 wine_ntoskrnl_main_loop+0x320(stop_event=<couldn't compute location>) [Z:\dlls\ntoskrnl.exe\ntoskrnl.c:1050] in ntoskrnl (0x01a5fc38)
+  3 0x004017e5 ServiceMain+0x165(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\programs\winedevice\device.c:145] in winedevice (0x01a5feb8)
+  4 0x6bbc5894 heap_free(arg=<couldn't compute location>) [Z:\include\wine\heap.h:46] in sechost (0x01a5ff28)
+  5 0x6bbc5894 service_thread+0x104(arg=<couldn't compute location>) [Z:\dlls\sechost\service.c:1609] in sechost (0x01a5ff28)
+  6 0x7b6293e0 in kernel32 (+0x293e0) (0x01a5ff48)
+  7 0x7bc5ca07 in ntdll (+0x5ca07) (0x01a5ff5c)
+  8 0x7bc5d228 in ntdll (+0x5d228) (0x01a5ffec)
+
+Backtracing for thread 0164 in process 014c (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c4ec in ntdll (+0xc4ec) (0x01d5fe08)
+  1 0x7bc5c727 RtlSleepConditionVariableCS+0x47(variable=<couldn't compute location>, crit=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\ntdll\sync.c:798] in ntdll (0x01d5fe58)
+  2 0x7b0795c9 SleepConditionVariableCS+0x44(variable=<couldn't compute location>, crit=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:57] in kernelbase (0x01d5fea8)
+  3 0x70d9cede device_enum_thread_proc+0x4e(arg=<couldn't compute location>) [Z:\dlls\ntoskrnl.exe\pnp.c:1126] in ntoskrnl (0x01d5ff28)
+  4 0x7b6293e0 in kernel32 (+0x293e0) (0x01d5ff48)
+  5 0x7bc5ca07 in ntdll (+0x5ca07) (0x01d5ff5c)
+  6 0x7bc5d228 in ntdll (+0x5d228) (0x01d5ffec)
+
+Backtracing for thread 0168 in process 014c (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x01e615e4 event_thread_proc+0x94(arg=<couldn't compute location>) [Z:\dlls\wineusb.sys\wineusb.c:200] in wineusb.sys (0x0208ff28)
+  1 0x7b6293e0 in kernel32 (+0x293e0) (0x0208ff48)
+  2 0x7bc5ca07 in ntdll (+0x5ca07) (0x0208ff5c)
+  3 0x7bc5d228 in ntdll (+0x5d228) (0x0208ffec)
+
+Backtracing for thread 017c in process 014c (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x0280fdb8)
+  1 0x70da0ab7 KeWaitForSingleObject+0x57(obj=<couldn't compute location>, reason=<couldn't compute location>, mode=<couldn't compute location>, alertable=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\ntoskrnl.exe\sync.c:160] in ntoskrnl (0x0280fe08)
+  2 0x6c0c37f8 call_minidriver+0xb8(code=<is not available>, device=<is not available>, in_buff=<is not available>, in_size=<is not available>, out_buff=<is not available>, out_size=<is not available>, io=<is not available>) [Z:\dlls\hidclass.sys\pnp.c:641] in hidclass.sys (0x0280fe68)
+  3 0x6c0c152b hid_device_thread+0xeb(args=<couldn't compute location>) [Z:\dlls\hidclass.sys\device.c:350] in hidclass.sys (0x0280ff28)
+  4 0x7b6293e0 in kernel32 (+0x293e0) (0x0280ff48)
+  5 0x7bc5ca07 in ntdll (+0x5ca07) (0x0280ff5c)
+  6 0x7bc5d228 in ntdll (+0x5d228) (0x0280ffec)
+
+Backtracing for thread 0180 in process 014c (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x02b0fdb8)
+  1 0x70da0ab7 KeWaitForSingleObject+0x57(obj=<couldn't compute location>, reason=<couldn't compute location>, mode=<couldn't compute location>, alertable=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\ntoskrnl.exe\sync.c:160] in ntoskrnl (0x02b0fe08)
+  2 0x6c0c37f8 call_minidriver+0xb8(code=<is not available>, device=<is not available>, in_buff=<is not available>, in_size=<is not available>, out_buff=<is not available>, out_size=<is not available>, io=<is not available>) [Z:\dlls\hidclass.sys\pnp.c:641] in hidclass.sys (0x02b0fe68)
+  3 0x6c0c152b hid_device_thread+0xeb(args=<couldn't compute location>) [Z:\dlls\hidclass.sys\device.c:350] in hidclass.sys (0x02b0ff28)
+  4 0x7b6293e0 in kernel32 (+0x293e0) (0x02b0ff48)
+  5 0x7bc5ca07 in ntdll (+0x5ca07) (0x02b0ff5c)
+  6 0x7bc5d228 in ntdll (+0x5d228) (0x02b0ffec)
+0x7bc56491 ntdll+0x56491: ret	
+
+Backtracing for thread 0178 in process 0174 (C:\windows\system32\plugplay.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x0062fbc8)
+  1 0x7b0776f4 WaitForMultipleObjectsEx+0x21(alertable=<internal error>, timeout=<internal error>, wait_all=<internal error>, handles=<internal error>, count=<internal error>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x0062fc08)
+  2 0x7b0776f4 WaitForMultipleObjects+0x3f(count=<couldn't compute location>, handles=<couldn't compute location>, wait_all=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:318] in kernelbase (0x0062fc08)
+  3 0x6bbca573 service_run_main_thread+0x383() [Z:\dlls\sechost\service.c:1870] in sechost (0x0062fe78)
+  4 0x6bbcbc18 StartServiceCtrlDispatcherW+0x113(servent=<couldn't compute location>) [Z:\dlls\sechost\service.c:1975] in sechost (0x0062fec8)
+  5 0x004018ae wmain+0x1e(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\programs\plugplay\main.c:262] in plugplay (0x0062fef8)
+  6 0x00402fd8 wmainCRTStartup+0x68() [Z:\dlls\msvcrt\crt_wmain.c:60] in plugplay (0x0062ff30)
+  7 0x7b6293e0 in kernel32 (+0x293e0) (0x0062ff48)
+  8 0x7bc5ca07 in ntdll (+0x5ca07) (0x0062ff5c)
+  9 0x7bc5d228 in ntdll (+0x5d228) (0x0062ffec)
+
+Backtracing for thread 0188 in process 0174 (C:\windows\system32\plugplay.exe):
+Backtrace:
+=>0 0x7bc0c0fc in ntdll (+0xc0fc) (0x016efea8)
+  1 0x6bbc78bb service_control_dispatcher+0x16b(arg=<couldn't compute location>) [Z:\dlls\sechost\service.c:1683] in sechost (0x016eff28)
+  2 0x7b6293e0 in kernel32 (+0x293e0) (0x016eff48)
+  3 0x7bc5ca07 in ntdll (+0x5ca07) (0x016eff5c)
+  4 0x7bc5d228 in ntdll (+0x5d228) (0x016effec)
+
+Backtracing for thread 018c in process 0174 (C:\windows\system32\plugplay.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x019efde8)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x019efe28)
+  2 0x004014fe ServiceMain+0x27e(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\programs\plugplay\main.c:240] in plugplay (0x019efeb8)
+  3 0x6bbc5894 heap_free(arg=<couldn't compute location>) [Z:\include\wine\heap.h:46] in sechost (0x019eff28)
+  4 0x6bbc5894 service_thread+0x104(arg=<couldn't compute location>) [Z:\dlls\sechost\service.c:1609] in sechost (0x019eff28)
+  5 0x7b6293e0 in kernel32 (+0x293e0) (0x019eff48)
+  6 0x7bc5ca07 in ntdll (+0x5ca07) (0x019eff5c)
+  7 0x7bc5d228 in ntdll (+0x5d228) (0x019effec)
+
+Backtracing for thread 0190 in process 0174 (C:\windows\system32\plugplay.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x01cefe28)
+  1 0x7b077784 WaitForMultipleObjectsEx+0x3f(count=<couldn't compute location>, handles=<couldn't compute location>, wait_all=<couldn't compute location>, timeout=<couldn't compute location>, alertable=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x01cefe78)
+  2 0x009b2ea1 rpcrt4_protseq_np_wait_for_new_connection+0x41(protseq=<is not available>, count=<is not available>, wait_array=<is not available>) [Z:\dlls\rpcrt4\rpc_transport.c:725] in rpcrt4 (0x01cefec8)
+  3 0x009a6d4c RPCRT4_server_thread+0x6c(the_arg=<couldn't compute location>) [Z:\dlls\rpcrt4\rpc_server.c:667] in rpcrt4 (0x01ceff28)
+  4 0x7b6293e0 in kernel32 (+0x293e0) (0x01ceff48)
+  5 0x7bc5ca07 in ntdll (+0x5ca07) (0x01ceff5c)
+  6 0x7bc5d228 in ntdll (+0x5d228) (0x01ceffec)
+0x7bc56491 ntdll+0x56491: ret	
+
+Backtracing for thread 01b8 in process 01b4 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x0061fbb8)
+  1 0x7b0776f4 WaitForMultipleObjectsEx+0x21(alertable=<internal error>, timeout=<internal error>, wait_all=<internal error>, handles=<internal error>, count=<internal error>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x0061fbf8)
+  2 0x7b0776f4 WaitForMultipleObjects+0x3f(count=<couldn't compute location>, handles=<couldn't compute location>, wait_all=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:318] in kernelbase (0x0061fbf8)
+  3 0x6bbca573 service_run_main_thread+0x383() [Z:\dlls\sechost\service.c:1870] in sechost (0x0061fe68)
+  4 0x6bbcbc18 StartServiceCtrlDispatcherW+0x113(servent=<couldn't compute location>) [Z:\dlls\sechost\service.c:1975] in sechost (0x0061feb8)
+  5 0x00401939 wmain+0x39(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\programs\winedevice\device.c:162] in winedevice (0x0061fef8)
+  6 0x00402348 wmainCRTStartup+0x68() [Z:\dlls\msvcrt\crt_wmain.c:60] in winedevice (0x0061ff30)
+  7 0x7b6293e0 in kernel32 (+0x293e0) (0x0061ff48)
+  8 0x7bc5ca07 in ntdll (+0x5ca07) (0x0061ff5c)
+  9 0x7bc5d228 in ntdll (+0x5d228) (0x0061ffec)
+
+Backtracing for thread 01c4 in process 01b4 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c0fc in ntdll (+0xc0fc) (0x0175fea8)
+  1 0x6bbc78bb service_control_dispatcher+0x16b(arg=<couldn't compute location>) [Z:\dlls\sechost\service.c:1683] in sechost (0x0175ff28)
+  2 0x7b6293e0 in kernel32 (+0x293e0) (0x0175ff48)
+  3 0x7bc5ca07 in ntdll (+0x5ca07) (0x0175ff5c)
+  4 0x7bc5d228 in ntdll (+0x5d228) (0x0175ffec)
+
+Backtracing for thread 01c8 in process 01b4 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x01a5fad8)
+  1 0x7b077784 WaitForMultipleObjectsEx+0x3f(count=<couldn't compute location>, handles=<couldn't compute location>, wait_all=<couldn't compute location>, timeout=<couldn't compute location>, alertable=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x01a5fb28)
+  2 0x70d95650 wine_ntoskrnl_main_loop+0x320(stop_event=<couldn't compute location>) [Z:\dlls\ntoskrnl.exe\ntoskrnl.c:1050] in ntoskrnl (0x01a5fc38)
+  3 0x004017e5 ServiceMain+0x165(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\programs\winedevice\device.c:145] in winedevice (0x01a5feb8)
+  4 0x6bbc5894 heap_free(arg=<couldn't compute location>) [Z:\include\wine\heap.h:46] in sechost (0x01a5ff28)
+  5 0x6bbc5894 service_thread+0x104(arg=<couldn't compute location>) [Z:\dlls\sechost\service.c:1609] in sechost (0x01a5ff28)
+  6 0x7b6293e0 in kernel32 (+0x293e0) (0x01a5ff48)
+  7 0x7bc5ca07 in ntdll (+0x5ca07) (0x01a5ff5c)
+  8 0x7bc5d228 in ntdll (+0x5d228) (0x01a5ffec)
+
+Backtracing for thread 01cc in process 01b4 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c4ec in ntdll (+0xc4ec) (0x01d5fe08)
+  1 0x7bc5c727 RtlSleepConditionVariableCS+0x47(variable=<couldn't compute location>, crit=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\ntdll\sync.c:798] in ntdll (0x01d5fe58)
+  2 0x7b0795c9 SleepConditionVariableCS+0x44(variable=<couldn't compute location>, crit=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:57] in kernelbase (0x01d5fea8)
+  3 0x70d9cede device_enum_thread_proc+0x4e(arg=<couldn't compute location>) [Z:\dlls\ntoskrnl.exe\pnp.c:1126] in ntoskrnl (0x01d5ff28)
+  4 0x7b6293e0 in kernel32 (+0x293e0) (0x01d5ff48)
+  5 0x7bc5ca07 in ntdll (+0x5ca07) (0x01d5ff5c)
+  6 0x7bc5d228 in ntdll (+0x5d228) (0x01d5ffec)
+
+Backtracing for thread 01d0 in process 01b4 (C:\windows\system32\winedevice.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x0205fe68)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x0205fea8)
+  2 0x6630137e request_thread_proc+0x2e(arg=<couldn't compute location>) [Z:\dlls\nsiproxy.sys\device.c:402] in nsiproxy.sys (0x0205ff28)
+  3 0x7b6293e0 in kernel32 (+0x293e0) (0x0205ff48)
+  4 0x7bc5ca07 in ntdll (+0x5ca07) (0x0205ff5c)
+  5 0x7bc5d228 in ntdll (+0x5d228) (0x0205ffec)
+0x7bc56491 ntdll+0x56491: ret	
+
+Backtracing for thread 0218 in process 0214 (C:\windows\system32\start.exe):
+Backtrace:
+=>0 0x7bc0c51c in ntdll (+0xc51c) (0x0063fd58)
+  1 0x7b07762e WaitForSingleObject+0x39(handle=<couldn't compute location>, timeout=<couldn't compute location>) [Z:\dlls\kernelbase\sync.c:334] in kernelbase (0x0063fd98)
+  2 0x00402684 wmain+0x874(argc=<couldn't compute location>, argv=<couldn't compute location>) [Z:\programs\start\start.c:695] in start (0x0063fef8)
+  3 0x00403968 wmainCRTStartup+0x68() [Z:\dlls\msvcrt\crt_wmain.c:60] in start (0x0063ff30)
+  4 0x7b6293e0 in kernel32 (+0x293e0) (0x0063ff48)
+  5 0x7bc5ca07 in ntdll (+0x5ca07) (0x0063ff5c)
+  6 0x7bc5d228 in ntdll (+0x5d228) (0x0063ffec)
+Wine-dbg>Wine-dbg>

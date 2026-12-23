@@ -1,0 +1,54 @@
+$ cd <retro-agent worktree q2once>
+$ gcc -std=c11 -O0 -g -Wall -I tests/native -I tests/native/stubs tests/native/test_icd_nv10_match.c -lm -o <scratch>/test_icd_nv10_match
+# compiler output (0 warnings, 0 errors, rc 0):
+$ <scratch>/test_icd_nv10_match
+== ICD 0.1.107-nv10 S2: the matcher, its forms and its cache (fxnvmatch.h) ==
+    header: pinned copy: tests/native/fxnvmatch_pin.h (== the fork's S2 fxnvmatch.h)
+  [ ok ] header_under_test
+  [ ok ] the_five_programs_give_their_kinds
+  [ ok ] each_program_after_any_other_keeps_its_kind
+    1250 fragment(s) with N.L above 1; the unclamped BUMP_L differs on 237 of 4000 (by up to 1.700), the SPEC form squaring without max(0) on 2369
+  [ ok ] each_claim_equals_nvref_on_random_inputs
+    2140 dead change(s): 2140 kept kind and key; a whole-program key moved on 2140
+  [ ok ] dead_arguments_keep_the_kind_and_the_key
+  [ ok ] live_arguments_change_the_kind
+    14613 claim(s) (falloff 2873, bump_l 2364, spec 2023, amb 1991, color 5362), 6050 unknown, 3753 refused by GL (21000 two-field samples); wrong claims 0; the naive matcher wrong on 1892
+  [ ok ] every_claim_on_changed_programs_is_sound
+    one frame: 17 passes, 7 structural keys, 13 distinct whole programs
+  [ ok ] seven_keys_a_constant_keeps_the_key_a_mask_moves_it
+    4 frames of 17 passes: 68 lookups, 7 misses (frame 1: 7 of 17); a serial-keyed cache: 68 misses
+  [ ok ] replaying_a_frame_misses_only_on_first_sight
+  [ ok ] the_cache_answers_as_the_matcher
+  [ ok ] old_face_mode_under_combiners_new_hook_gives_the_kind
+  [ ok ] the_targets_each_kind_reads
+  [ ok ] other_spellings_and_pseudo_registers
+  [ ok ] a_hash_match_alone_is_no_hit
+  [ ok ] the_builder_keeps_what_a_value_can_cross
+    20000 walks (9434 refused by GL and redrawn): 4104 distinct keys; falloff 2029, bump_l 1376, spec 1042, amb 958, color 2727, unknown 11868; equal keys with another answer: 0
+      equal old keys: spec/- and unknown/-
+      equal old keys: falloff/- and unknown/-
+      equal old keys: falloff/- and unknown/-
+      equal old keys: falloff/- and unknown/-
+    old key R5 the component without BLUE: 136 clash(es), 40 of the first 40 hand a wrong kind
+      equal old keys: color/ignore and unknown/-
+      equal old keys: color/inverse and unknown/-
+      equal old keys: color/modulate and unknown/-
+      equal old keys: color/ignore and unknown/-
+    old key R7 the cd output without cdDot: 19 clash(es), 19 of the first 40 hand a wrong kind
+      equal old keys: unknown/- and falloff/-
+      equal old keys: unknown/- and falloff/-
+      equal old keys: unknown/- and falloff/-
+      equal old keys: unknown/- and falloff/-
+    old key R8 the sum output without A and B: 9 clash(es), 9 of the first 40 hand a wrong kind
+  [ ok ] equal_keys_give_equal_answers_on_random_walks
+    R5 P1's G: TEX0's ALPHA against its BLUE: falloff/- and unknown, keys differ in 1 word(s)
+    R6 BUMP_L through the sum: abDot 1 against 0: bump_l/- and unknown, keys differ in 1 word(s)
+    R7 P3's CD: a product against a dot: color/modulate and unknown, keys differ in 1 word(s)
+    R8 BUMP_L through the sum: A reads TEX1 against TEX0: bump_l/- and unknown, keys differ in 1 word(s)
+    R1 SPARE0_PLUS_SECONDARY: SECONDARY = 0 x 0 against TEX0: color/modulate and unknown, keys differ in 2 word(s)
+    R2 E_TIMES_F: E = SPARE1 against TEX1: color/modulate and unknown, keys differ in 4 word(s)
+    K13 BUMP_L through the sum: the sum against the mux: bump_l/- and unknown, keys differ in 1 word(s)
+    K31 the CD output writes SPARE1 against TEXTURE0: color/ignore and unknown, keys differ in 1 word(s)
+  [ ok ] each_field_a_kind_turns_on_moves_the_key
+-- ICD 0.1.107-nv10 S2: the matcher, its forms and its cache (fxnvmatch.h): 17/17 tests passed --
+# exit 0

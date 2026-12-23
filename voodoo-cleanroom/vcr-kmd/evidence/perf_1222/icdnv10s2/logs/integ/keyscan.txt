@@ -1,0 +1,4 @@
+$ python3 -I logs/s0e/keyscan_s0e.py --key <the integration's copy of base/doomkey> voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/integ voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/README.md voodoo-cleanroom/tools/fixtures/nv10_live_demo1.trace voodoo-cleanroom/tools/fixtures/nv10_live_demo1_s3.trace voodoo-cleanroom/tools/nv10_trace_check.py voodoo-cleanroom/tools/nv10_trace_reduce.py tests/python/test_nv10_trace.py tests/python/test_icd_nv10_source.py   (2026-12-23 12:19 UTC)
+runs used 2 of 4 (English words skipped), windows 14
+files 43, with a hit 0
+(logs/integ/ is scanned as it is before this file is written: every file in it but keyscan.txt)

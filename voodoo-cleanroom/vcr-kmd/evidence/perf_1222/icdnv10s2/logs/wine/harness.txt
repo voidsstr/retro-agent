@@ -1,0 +1,138 @@
+glide3rec_gen: 67 glide3x entry points (recording vertices and the state)
+nv10s2_wine: recorder patched (LFB lock / read / unlock counted, stubrec_lfb; GR_VIEWPORT answers 640x480)
+u rc=0
+f rc=0
+n1 rc=0
+non rc=0
+nratio rc=0
+nfold rc=0
+nnospec rc=0
+n0 rc=0
+noff rc=0
+nbad rc=0
+uo rc=0
+fo rc=0
+uc rc=0
+fc rc=0
+ud rc=0
+fd rc=0
+u3 rc=0
+f3 rc=0
+ut rc=0
+ft rc=0
+fot rc=0
+s1f rc=0
+r rc=0
+rf rc=0
+ro rc=0
+r3 rc=0
+s2t rc=0
+s2 rc=0
+s2ot rc=0
+s2s1 rc=0
+s2u rc=0
+s2r rc=0
+s2bad rc=0
+s2cap rc=0
+nv10s2_check: ICD md5 16d935a01413855e0319abebc65cb59e, reference (0.1.105) md5 a73eb2b53d134e16d83e492016f6dbf2, S1 DLL md5 3451e92b4f4d5f73b2e266a05eb8fe4d
+  u       ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  f       ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  n1      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=1 | --nv
+  non     ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=on | --nv
+  nratio  ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=ratio | --nv
+  nfold   ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=fold | --nv
+  nnospec ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=nospec | --nv
+  n0      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=0 | plain
+  noff    ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=off | plain
+  nbad    ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=bogus | plain
+  uo      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  fo      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  uc      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  fc      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  ud      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  fd      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  u3      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_NV10=(unset) | plain
+  f3      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_NV10=flat | --nv
+  ut      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  ft      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  fot     ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  s1f     ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv
+  r       ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.105] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  rf      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.105] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | plain
+  ro      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.105] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain
+  r3      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.105] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_NV10=(unset) | plain
+  s2t     ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv | frames 2 | lfb counted
+  s2      ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv | frames 2 | lfb counted
+  s2ot    ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv | frames 2 | lfb counted
+  s2s1    ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv | frames 2 | lfb counted
+  s2u     ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain | frames 2 | lfb counted
+  s2r     ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.105] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=(unset) | plain | frames 2 | lfb counted
+  s2bad   ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv | frames 2 | lfb counted
+  s2cap   ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.107-nv10] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_NV10=flat | --nv | frames 60 | lfb counted
+u extension string: 1432 bytes, 61 names, NV register combiners absent
+same n0      u      : 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same noff    u      : 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same nbad    u      : 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same ut      u      : 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same u       r      : the extension string, byte for byte (1432 bytes)
+same u       r       (0.1.105): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same uo      ro     : the extension string, byte for byte (1364 bytes)
+same uo      ro      (0.1.105): 8 steps, 203 draws, vertex and state hashes and every draw's state line equal
+same u3      r3     : the extension string, byte for byte (1062 bytes)
+same u3      r3      (0.1.105): 8 steps, 208 draws, vertex and state hashes and every draw's state line equal
+same u       rf     : the extension string, byte for byte (1432 bytes)
+same u       rf      (0.1.105): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same s2u     s2r    : the extension string, byte for byte (1432 bytes)
+same s2u     s2r     (0.1.105): 9 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same fo      uo     : 8 steps, 203 draws, vertex and state hashes and every draw's state line equal
+fo      not advertised: all 13 entry points raise GL_INVALID_OPERATION and write nothing
+same fc      uc     : 8 steps, 331 draws, vertex and state hashes and every draw's state line equal
+fc      not advertised: all 13 entry points raise GL_INVALID_OPERATION and write nothing
+same fd      ud     : 8 steps, 336 draws, vertex and state hashes and every draw's state line equal
+fd      not advertised: all 13 entry points raise GL_INVALID_OPERATION and write nothing
+same f3      u3     : 8 steps, 208 draws, vertex and state hashes and every draw's state line equal
+f3      not advertised: all 13 entry points raise GL_INVALID_OPERATION and write nothing
+same fot     uo     : 8 steps, 203 draws, vertex and state hashes and every draw's state line equal
+fot     not advertised: all 13 entry points raise GL_INVALID_OPERATION and write nothing
+s2ot    not advertised: all 13 entry points raise GL_INVALID_OPERATION and write nothing
+same f       u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same n1      u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same non     u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same nratio  u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same nfold   u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same nnospec u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same ft      u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same s1f     u       (phase A, before any combiner call): 8 steps, 367 draws, vertex and state hashes and every draw's state line equal
+same n1      f       (every mode, traced or not, S1's DLL or S2's: one stream): 28 steps, 837 draws, vertex and state hashes and every draw's state line equal
+same non     f       (every mode, traced or not, S1's DLL or S2's: one stream): 28 steps, 837 draws, vertex and state hashes and every draw's state line equal
+same nratio  f       (every mode, traced or not, S1's DLL or S2's: one stream): 28 steps, 837 draws, vertex and state hashes and every draw's state line equal
+same nfold   f       (every mode, traced or not, S1's DLL or S2's: one stream): 28 steps, 837 draws, vertex and state hashes and every draw's state line equal
+same nnospec f       (every mode, traced or not, S1's DLL or S2's: one stream): 28 steps, 837 draws, vertex and state hashes and every draw's state line equal
+same ft      f       (every mode, traced or not, S1's DLL or S2's: one stream): 28 steps, 837 draws, vertex and state hashes and every draw's state line equal
+same s1f     f       (every mode, traced or not, S1's DLL or S2's: one stream): 28 steps, 837 draws, vertex and state hashes and every draw's state line equal
+ut      RETROGL_NV10 unset + RETROGL_NV10_TRACE: no trace file, no log line, the streams are u's
+ft      the 17 draws under combiners of S1's probe: kind, reason, action and bits as expected (17 D lines)
+ft      nv10 totals = the trace's D lines: 17 draws, 17 lookups, 9 misses, soft 1, 1 conversion(s)
+f n1 non nratio nfold nnospec: nv10 totals equal ft's, field for field
+f       S1's counters on S2's totals line = S1's DLL's own line (s1f): zero 8, dropped 8, soft 1, soft drops 0
+fot     installed, not advertised, traced: the 13 entry points (INVALID_OPERATION) and the 9 GL 1.1 calls (INVALID_ENUM) listed, 4 draws, none under combiners
+same u       r      : C:\retrogl.log, 64 lines, once the nv10 line, the RETROGL_NV10 caps markers, pids, handles and addresses are taken out
+same uo      ro     : C:\retrogl.log, 60 lines, once the nv10 line, the RETROGL_NV10 caps markers, pids, handles and addresses are taken out
+same u3      r3     : C:\retrogl.log, 62 lines, once the nv10 line, the RETROGL_NV10 caps markers, pids, handles and addresses are taken out
+same u       rf     : C:\retrogl.log, 64 lines, once the nv10 line, the RETROGL_NV10 caps markers, pids, handles and addresses are taken out
+same s2u     s2r    : C:\retrogl.log, 64 lines, once the nv10 line, the RETROGL_NV10 caps markers, pids, handles and addresses are taken out
+s2t     the trace = the probe's calls: 674 calls (C and K lines, each with its arguments, error and chg flag), 59 draws (59 D lines, each the expected kind, reason, action, bits and units, every N line the model's state); classifier 36 lookups, 11 misses (frame 0: 7 misses over 7 keys, frame 1: none); nv10 totals = the D lines
+s2t     every kind (falloff, bump_l, spec, amb, color, unknown), colour variant, reason (s2, form, unit0, unit1, soft) and action under combiners (zero, drop, rm) drawn at least once, a soft drop too; to software 0; S1's counters on the totals line = the D lines: zero 22 (22 draws so drawn), dropped by the colour-mask rule 17 + soft drops 1 = 18 dropped
+s2t     S1's counters on S2's totals line = S1's DLL's own line on the S2 probe (s2s1): zero 22, dropped 17, soft drops 1; soft 2 = S2's 3 conversions less the 1 only S2's texture rules raise (bits 0x80)
+s2t     5 K lines, one per glClear whatever its mask: 2 stencil-only (0x400, one per frame - a K line is no frame mark), 3 with the depth bit (the setup's and one per frame: where a view starts)
+s2ot    installed, not advertised: the trace = the probe's calls (28, every entry point INVALID_OPERATION), 5 draws, none under combiners
+same s2      s2t     (tracing changes nothing): 54 steps, 1431 draws, vertex and state hashes and every draw's state line equal
+same s2      s2t    : 59 DRAW lines (Glide draws, vertices, LFB use)
+same s2s1    s2      (S1's DLL: S2 draws nothing new): 54 steps, 1431 draws, vertex and state hashes and every draw's state line equal
+same s2s1    s2     : 59 DRAW lines (Glide draws, vertices, LFB use)
+same s2bad   s2      (an unopenable trace changes nothing): 54 steps, 1431 draws, vertex and state hashes and every draw's state line equal
+same s2bad   s2     : 59 DRAW lines (Glide draws, vertices, LFB use)
+same s2u     s2r    : 10 DRAW lines (Glide draws, vertices, LFB use)
+s2bad   RETROGL_NV10_TRACE=Z:\w\nodir\s2bad.trace: 'could not be opened for writing - NO TRACE', the streams and totals are s2's
+s2cap   RETROGL_NV10_TRACE_MB=1: cut at 1053405 bytes by one T line (the last), 853 draws under combiners counted, 299 of them traced
+RESULT: PASS

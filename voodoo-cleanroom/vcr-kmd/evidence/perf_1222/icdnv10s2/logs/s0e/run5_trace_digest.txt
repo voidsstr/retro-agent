@@ -1,0 +1,5 @@
+run 5 trace (deleted with the workdir): /tmp/claude-1000/s/853737761776/scratchpad/nv10s2/s0e/run5work/run5/nv10.trace
+md5 4d9ca5f9eb1dca98665803862f84c4d6, 1053147 bytes, 4351 lines
+records: C 3192, D 450, K 10, N 321, S 361, T 1, X 15
+first line: # retrogl nv10 trace v1 - exe DOOM3.exe, RETROGL_NV10=flat, at most 1 MB (icdnv10s2/README.md)
+last line:  T 4349 truncated: RETROGL_NV10_TRACE_MB=1 reached, nothing after this line is traced

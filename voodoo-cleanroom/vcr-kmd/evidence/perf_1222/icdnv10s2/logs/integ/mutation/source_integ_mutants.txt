@@ -1,0 +1,35 @@
+$ PYTHONDONTWRITEBYTECODE=1 python3 source_integ_mutants.py <scratch>/out   (2026-12-23 12:12 UTC, the dev host, 0.2 s; exit 0)
+# against tests/python/test_icd_nv10_source.py md5 7908e31720bb3d2d43fe9493a55d20f6
+unmutated (the real folder): failing [], skipped []
+control (a copy, MD5SUMS rewritten): failing [], skipped []
+I1 MD5SUMS without run 71's verdict (run71_check.json): KILLED (test_integ_the_evidence_folder_lists_the_integrations_files)
+I2 MD5SUMS without the key scan: KILLED (test_integ_the_evidence_folder_lists_the_integrations_files)
+I3 run 71's verdict changed after MD5SUMS was written: KILLED (test_integ_the_evidence_folder_lists_the_integrations_files)
+I4 a fifth DLL listed (a rebuild the integration did not record): KILLED (test_integ_the_evidence_folder_lists_the_integrations_files)
+I5 the final DLL's md5 written wrong: KILLED (test_integ_the_evidence_folder_lists_the_integrations_files)
+I6 MD5SUMS without the S3 review's Wine verdict: KILLED (test_integ_the_evidence_folder_lists_the_integrations_files)
+I7 a file below logs/integ/ changed after MD5SUMS (the mutation log): KILLED (test_integ_the_evidence_folder_lists_the_integrations_files)
+J1 the verdict a fail on kinds (as S0e's checker gave): KILLED (test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts)
+J2 the totals line's stage S2: KILLED (test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts)
+J3 the programs line's p2 one short: KILLED (test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts)
+J4 a P1 draw on spec (S3's program on another kind): KILLED (test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts)
+J5 a P2 draw whose primary colour is not the depth fill's black: KILLED (test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts)
+J6 the totals line one draw more (the four sums broken): KILLED (test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts)
+J7 a P4 draw dropped (S1's drop on spec): KILLED (test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts)
+J8 one check fewer: KILLED (test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts)
+J9 the run made with a 4000 MB cap (another run): KILLED (test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts)
+J10 S0e's checker passed (the old value lost): KILLED (test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts)
+J11 S0e's checker failed kinds once less: KILLED (test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts)
+J12 S0e's verdict made by the new checker (it names a stage): KILLED (test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts)
+J13 the run made on S3's DLL (aed1d79c), not the final one: KILLED (test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts)
+J14 the run never exited (doom3 hung in its quit): KILLED (test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts)
+K1 run 72's verdict a fail: KILLED (test_integ_the_whole_run_counts_vary_with_the_run_not_the_dll)
+K2 run 72's totals line run 71's count (the counts a constant of the DLL): KILLED (test_integ_the_whole_run_counts_vary_with_the_run_not_the_dll)
+K3 run 72's totals line S0e's run 3's count: KILLED (test_integ_the_whole_run_counts_vary_with_the_run_not_the_dll)
+K4 run 72's verdict reads run 71's programs line: KILLED (test_integ_the_whole_run_counts_vary_with_the_run_not_the_dll)
+TOTAL 25 mutants, 25 killed
+per test (3): the mutants each one fails under
+  test_integ_the_evidence_folder_lists_the_integrations_files: 7 (I1, I2, I3, I4, I5, I6, I7)
+  test_integ_the_final_dlls_live_run_passes_s0es_check_with_s3s_acts: 14 (J1, J2, J3, J4, J5, J6, J7, J8, J9, J10, J11, J12, J13, J14)
+  test_integ_the_whole_run_counts_vary_with_the_run_not_the_dll: 4 (K1, K2, K3, K4)
+tests no mutant fails: 0

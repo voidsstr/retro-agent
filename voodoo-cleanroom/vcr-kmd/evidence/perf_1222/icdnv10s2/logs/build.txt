@@ -1,0 +1,290 @@
+# ICD 0.1.107-nv10 (NV10 S2, after the review) - the build, 2026-12-22
+
+fork worktree : voodoo-cleanroom/build/cand-nv10/build/retro3dfx-gl (gitignored), branch retro3dfx-0107-nv10
+branch head   : 436316ab4b36c0753f835a1974bd5189fd186c93 (NV10 S2 review: K is every glClear, not a frame mark; S1's counters printed again)
+parent        : 883994f127981d345b33c2748db3746577a60743 (S2, the source of eb55aa08)
+pushed        : no (the coordinator pushes)
+tree          : clean (git status --short prints nothing)
+shared clone  : voodoo-cleanroom/build/retro3dfx-gl untouched, still on retro3dfx-0105-texround at 088f007
+
+## commits (oldest first), after S1's head cff1231
+c0b482e7cf22c1ae842e6b459290943e3250b574 NV10 S2: the matcher, fxnvmatch.h (pure C, host-pinned)
+883994f127981d345b33c2748db3746577a60743 NV10 S2: every draw under combiners classified and counted; RETROGL_NV10_TRACE
+436316ab4b36c0753f835a1974bd5189fd186c93 NV10 S2 review: K is every glClear, not a frame mark; S1's counters printed again
+
+## the review commit against S2's head (git diff --stat 883994f 436316a)
+ src/mesa/drivers/glide/fxdrv.h    |  8 +++++++-
+ src/mesa/drivers/glide/fxnvdraw.c | 17 +++++++++++++----
+ 2 files changed, 20 insertions(+), 5 deletions(-)
+fxdrv.h: a comment only. fxnvdraw.c: comments, and fxnvDestroy's totals line (its format gains S1's three
+counters at its end, and its arguments fxnv_zero, fxnv_unknown and fxnv_softdrop).
+
+## the build
+command   : MESA_LOG=<scratch>/mesa.log DRVSUFFIX=-nv10 bash voodoo-cleanroom/build/cand-nv10/build-mesafx-retail.sh
+            (5 s wall; the script runs make clean, then the whole build)
+compiler  : i686-w64-mingw32-gcc (GCC) 13-win32
+flags     : -Wall -O2 -ffast-math -march=pentium3 -mtune=pentium4 -mfpmath=sse -DNDEBUG -DBUILD_GL32 -D_OPENGL32_ ... (the shipping flags; fxnvdraw.c's compile line)
+build tag : [voodoo-cleanroom 0.1.107-nv10]  (the script took cand-nv10/.buildnum from 106 to 107; it was put back to
+            106 afterwards, as found, so the next build is tagged 0.1.107-nv10 again)
+output    : cand-nv10/out/opengl32_retail_v0.1.107-nv10.dll = cand-nv10/out/opengl32_retail.dll, 3,027,029 bytes
+md5       : 16d935a01413855e0319abebc65cb59e  -> ../opengl32_retail_v0.1.107-nv10_16d935a0.dll (untracked, never commit it)
+script    : "OK: imports _grFoo@N (binds our glide3x and retail/AmigaMerlin glide3x)"
+afterwards: the build rewrites 160 files the fork tracks (158 .o files, glide3/lib/libglide3x.a and lib/opengl32.dll);
+            they were restored with git checkout --, and the 6 untracked .o files it left were removed
+voodoo-cleanroom/out/ and the main tree's out/: not written (the script's OUT is cand-nv10/out)
+
+## compiler warnings
+543, as 0.1.105's build (voodoo-cleanroom/build/cand-0105/mesa.log, the same script), as S1's and as S2's (eb55aa08).
+Per file the counts are identical to 0.1.105's and to S2's (sorted "warning:" lines by file, line and column numbers
+masked, diff empty): the review commit adds none.
+
+## the DLL against 0.1.105's (a73eb2b5, perf_1221/icd0105) - i686-w64-mingw32-objdump -p / -d
+imports   : 195, equal to 0.1.105's: GDI32 17, KERNEL32 43, msvcrt 52, USER32 16, glide3x 67
+exports   : 966, equal to 0.1.105's
+SSE2      : none in any of the 6,047 functions (410,332 instructions), the S1 test's rule (_sse2)
+
+## the DLL against S2's (eb55aa08, built from 883994f)
+text symbols: 7,003 in each, the same names (nm: none added, none gone)
+code        : once every address is masked (0x and bare forms of 6-8 hex digits, and <symbol> names - the mask
+              also hides any constant of that width), ONE function differs: fxnvDestroy, 238 instructions in
+              eb55aa08 and 245 in 16d935a0. The other 6,046 functions are the same instructions at shifted
+              addresses. The difference, as a unified diff of the masked instructions (a larger stack frame,
+              and three more arguments pushed for rgl_log):
+              functions whose code differs once addresses (bare or 0x, 6-8 hex digits) and symbol names are masked: ['_fxnvDestroy']
+              _fxnvDestroy: eb55aa08 238 instructions, 16d935a0 245
+                  --- 
+                  +++ 
+                  @@ -4,6 +4,6 @@
+                   push %ebx
+                  -mov $0x10fc,%eax
+                  +mov $0x110c,%eax
+                   call A <S>
+                   sub %eax,%esp
+                  -mov 0x1110(%esp),%ebp
+                  +mov 0x1120(%esp),%ebp
+                   mov 0xb0c(%ebp),%esi
+                  @@ -27,3 +27,3 @@
+                   je A <S>
+                  -add $0x10fc,%esp
+                  +add $0x110c,%esp
+                   pop %ebx
+                  @@ -35,8 +35,8 @@
+                   je A <S>
+                  -movl $0x0,0x10ec(%esp)
+                  -movb $0x0,0xec(%esp)
+                  -mov A,%eax
+                  -test %eax,%eax
+                  -je A <S>
+                  -lea 0xec(%esp),%ebx
+                  +movl $0x0,0x10fc(%esp)
+                  +movb $0x0,0xfc(%esp)
+                  +mov A,%eax
+                  +test %eax,%eax
+                  +je A <S>
+                  +lea 0xfc(%esp),%ebx
+                   test %eax,%eax
+                  @@ -64,3 +64,3 @@
+                   mov A,%eax
+                  -mov %eax,0x80(%esp)
+                  +mov %eax,0x84(%esp)
+                   mov A,%edi
+                  @@ -68,4 +68,2 @@
+                   mov A,%eax
+                  -mov %eax,0x84(%esp)
+                  -mov A,%eax
+                   mov %eax,0x88(%esp)
+                  @@ -113,2 +111,10 @@
+                   mov %eax,0xdc(%esp)
+                  +mov A,%eax
+                  +mov %eax,0xe0(%esp)
+                  +mov A,%eax
+                  +mov %eax,0xe4(%esp)
+                  +mov A,%eax
+                  +mov %eax,0xe8(%esp)
+                  +mov A,%eax
+                  +mov %eax,0xec(%esp)
+                   mov A,%eax
+                  @@ -119,52 +125,58 @@
+                   mov A(,%eax,4),%edx
+                  -mov 0x80(%esp),%eax
+                  +mov 0x84(%esp),%eax
+                  +mov %eax,0x7c(%esp)
+                  +mov %edi,0x78(%esp)
+                  +mov %ecx,0x74(%esp)
+                  +mov 0x88(%esp),%eax
+                   mov %eax,0x70(%esp)
+                  -mov %edi,0x6c(%esp)
+                  -mov %ecx,0x68(%esp)
+                  -mov 0x84(%esp),%eax
+                  +mov 0x8c(%esp),%eax
+                  +mov %eax,0x6c(%esp)
+                  +mov 0x90(%esp),%eax
+                  +mov %eax,0x68(%esp)
+                  +mov 0x94(%esp),%eax
+                   mov %eax,0x64(%esp)
+                  -mov 0x88(%esp),%eax
+                  +mov 0x98(%esp),%eax
+                   mov %eax,0x60(%esp)
+                   mov %ebx,0x5c(%esp)
+                  -mov 0x8c(%esp),%eax
+                  +mov 0x9c(%esp),%eax
+                   mov %eax,0x58(%esp)
+                  -mov 0x90(%esp),%eax
+                  +mov 0xa0(%esp),%eax
+                   mov %eax,0x54(%esp)
+                  -mov 0x94(%esp),%eax
+                  +mov 0xa4(%esp),%eax
+                   mov %eax,0x50(%esp)
+                  -mov 0x98(%esp),%eax
+                  +mov 0xa8(%esp),%eax
+                   mov %eax,0x4c(%esp)
+                  -mov 0x9c(%esp),%eax
+                  +mov 0xac(%esp),%eax
+                   mov %eax,0x48(%esp)
+                  -mov 0xa0(%esp),%eax
+                  +mov 0xb0(%esp),%eax
+                   mov %eax,0x44(%esp)
+                  -mov 0xa4(%esp),%eax
+                  +mov 0xb4(%esp),%eax
+                   mov %eax,0x40(%esp)
+                  -mov 0xa8(%esp),%eax
+                  +mov 0xb8(%esp),%eax
+                   mov %eax,0x3c(%esp)
+                  -mov 0xac(%esp),%eax
+                  +mov 0xbc(%esp),%eax
+                   mov %eax,0x38(%esp)
+                  -mov 0xb0(%esp),%eax
+                  +mov 0xc0(%esp),%eax
+                   mov %eax,0x34(%esp)
+                  -mov 0xb4(%esp),%eax
+                  +mov 0xc4(%esp),%eax
+                   mov %eax,0x30(%esp)
+                  -mov 0xb8(%esp),%eax
+                  +mov 0xc8(%esp),%eax
+                   mov %eax,0x2c(%esp)
+                  -mov 0xbc(%esp),%eax
+                  +mov 0xcc(%esp),%eax
+                   mov %eax,0x28(%esp)
+                  -mov 0xc0(%esp),%eax
+                  +mov 0xd0(%esp),%eax
+                   mov %eax,0x24(%esp)
+                  -mov 0xc4(%esp),%eax
+                  +mov 0xd4(%esp),%eax
+                   mov %eax,0x20(%esp)
+                  -mov 0xc8(%esp),%eax
+                  +mov 0xd8(%esp),%eax
+                   mov %eax,0x1c(%esp)
+                  -mov 0xcc(%esp),%eax
+                  +mov 0xdc(%esp),%eax
+                   mov %eax,0x18(%esp)
+                  -mov 0xd0(%esp),%eax
+                  +mov 0xe0(%esp),%eax
+                   mov %eax,0x14(%esp)
+                  -mov 0xd4(%esp),%eax
+                  +mov 0xe4(%esp),%eax
+                   mov %eax,0x10(%esp)
+                  -mov 0xd8(%esp),%eax
+                  +mov 0xe8(%esp),%eax
+                   mov %eax,0xc(%esp)
+                  -mov 0xdc(%esp),%eax
+                  +mov 0xec(%esp),%eax
+                   mov %eax,0x8(%esp)
+                  @@ -189,6 +201,6 @@
+                   movl $0x40,0x4(%esp)
+                  -lea 0xec(%esp),%ebx
+                  +lea 0xfc(%esp),%ebx
+                   mov %ebx,(%esp)
+                   call *A
+                  -movb $0x0,0x12b(%esp)
+                  +movb $0x0,0x13b(%esp)
+                   mov %ebx,%edx
+                  @@ -200,3 +212,3 @@
+                   call A <S>
+                  -add $0x10fc,%esp
+                  +add $0x110c,%esp
+                   pop %ebx
+                  @@ -207,3 +219,3 @@
+                   movl $A,0x4(%esp)
+                  -lea 0xec(%esp),%ebx
+                  +lea 0xfc(%esp),%ebx
+                   mov %ebx,(%esp)
+                  @@ -233,6 +245 @@
+                   nop 
+                  -nop 
+                  -nop 
+                  -nop 
+                  -nop 
+                  -nop 
+
+## reproducibility: the build rebuilt from 436316a (dll_mutants_round2.py's control D0)
+D0 was built from a fresh copy of the fork at 436316a with the same script and flags, 12 minutes after the shipped
+DLL. md5 853e0c1ee3c79f9362a8efe0841e8715 - not 16d935a0 - and cmp finds 7 differing bytes, in exactly three fields:
+  file offset 136      the COFF header's TimeDateStamp       0x6b2b43ba (shipped) / 0x6b2b4684 (D0)
+  file offset 216      the optional header's CheckSum        0x002efafb / 0x002f008f
+  file offset 0x214804 the export directory's TimeDateStamp  0x6b2b43ba / 0x6b2b4684
+With those three fields zeroed both DLLs are md5 bfe20be2a8604e69f155ad361a7a6306: the shipped DLL is what 436316a
+builds. D0 also passed the whole Wine matrix (dll_mutants_round2.txt). Round 2's norm_md5 zeroes all three fields
+(round 1's zeroed only the first two, which is why round 1's D0 line said "DIFFERENT").
+
+
+# SUPERSEDED - the S2 build before the review (883994f, eb55aa08), as recorded at the time
+
+# ICD 0.1.107-nv10 (NV10 S2) - the build, 2026-12-22
+
+fork worktree : voodoo-cleanroom/build/cand-nv10/build/retro3dfx-gl (gitignored), branch retro3dfx-0107-nv10
+branch head   : 883994f127981d345b33c2748db3746577a60743 (NV10 S2: every draw under combiners classified and counted; RETROGL_NV10_TRACE)
+parent        : cff1231c2bfc342711e9a413a3587c18b22ef056 (S1's head, the source of S1's DLL 3451e92b)
+pushed        : no (the coordinator pushes)
+tree          : clean (git status --short prints nothing)
+shared clone  : voodoo-cleanroom/build/retro3dfx-gl untouched, still on retro3dfx-0105-texround at 088f007
+
+## commits (oldest first)
+c0b482e7cf22c1ae842e6b459290943e3250b574 NV10 S2: the matcher, fxnvmatch.h (pure C, host-pinned)
+883994f127981d345b33c2748db3746577a60743 NV10 S2: every draw under combiners classified and counted; RETROGL_NV10_TRACE
+
+## change against S1's head
+ src/mesa/Makefile.mgw              |    3 +-
+ src/mesa/drivers/glide/fxapi.c     |   24 +-
+ src/mesa/drivers/glide/fxdd.c      |   47 +-
+ src/mesa/drivers/glide/fxdrv.h     |   22 +
+ src/mesa/drivers/glide/fxnvdraw.c  | 1314 ++++++++++++++++++++++++++++++++++++
+ src/mesa/drivers/glide/fxnvmatch.h | 1099 ++++++++++++++++++++++++++++++
+ src/mesa/drivers/glide/fxtris.c    |    1 +
+ 7 files changed, 2481 insertions(+), 29 deletions(-)
+
+## the build
+command   : DRVSUFFIX=-nv10 bash voodoo-cleanroom/build/cand-nv10/build-mesafx-retail.sh   (31 s)
+compiler  : i686-w64-mingw32-gcc (GCC) 13-win32
+flags     : -Wall -O2 -ffast-math -march=pentium3 -mtune=pentium4 -mfpmath=sse -DNDEBUG -DBUILD_GL32 -D_OPENGL32_ -DFX ... (the shipping flags; fxnvdraw.c's compile line)
+build tag : [voodoo-cleanroom 0.1.107-nv10]  (.buildnum 107; the same tag as S1's DLL - the md5 and the log lines tell them apart)
+output    : cand-nv10/out/opengl32_retail_v0.1.107-nv10.dll = cand-nv10/out/opengl32_retail.dll, 3,027,029 bytes
+md5       : eb55aa08114678eb11d70e9ec78c7787  -> ../opengl32_retail_v0.1.107-nv10_eb55aa08.dll (untracked, never commit it)
+script    : "OK: imports _grFoo@N (binds our glide3x and retail/AmigaMerlin glide3x)"
+
+## compiler warnings
+543, as 0.1.105's build (voodoo-cleanroom/build/cand-0105/mesa.log, the same script) and as S1's.
+Per file the counts are identical to 0.1.105's (sorted "warning:" lines by file, diff empty):
+fxnvdraw.c, fxnvmatch.h, fxdd.c and fxtris.c gained none.
+
+## the DLL against 0.1.105's (a73eb2b5, perf_1221/icd0105) - i686-w64-mingw32-objdump -p / -d
+imports   : 195, equal to 0.1.105's: GDI32 17, KERNEL32 43, msvcrt 52, USER32 16, glide3x 67
+            (getenv, fopen, fprintf, fflush, fclose and _vsnprintf were already imported)
+exports   : 966, equal to 0.1.105's
+SSE2      : none in any of the 6,047 functions (410,325 instructions), the S1 test's rule (_sse2)
+new code  : 50 text symbols that S1's DLL (3451e92b) does not have, and none that it has is gone (nm):
+            the four entry points fxnvInstall, fxnvClassify, fxnvNoteFallback and fxnvDestroy (global),
+            fxnv_run (static), 11 of the matcher's fxnvm_* helpers the compiler kept out of line, and
+            34 of the trace's nvt_* functions (the 22 wrapped entry points among them; three are gcc's
+            .part/.cold splits)
+strings   : no build path, user name or date in the DLL
+
+## reproducibility: the build rebuilt from 883994f (dll_mutants.py's control D0)
+D0 was built from a fresh copy of the fork at 883994f with the same script and flags (21:28, 3.5 h after the
+shipped DLL). md5 ca930ff4e645cf8e17b07fc617b01016 - not eb55aa08 - and cmp finds 6 differing bytes, in exactly
+three fields:
+  file offset 136      the COFF header's TimeDateStamp       0x6b2b1ce8 (shipped) / 0x6b2b31c0 (D0)
+  file offset 216      the optional header's CheckSum        0x002e34a7 / 0x002e5e57
+  file offset 0x214804 the export directory's TimeDateStamp  0x6b2b1ce8 / 0x6b2b31c0
+With those three fields zeroed both DLLs are md5 8795548520c2d698246bb8979d09c028: the shipped DLL is what
+883994f builds. (dll_mutants.py zeroes only the first two, so its D0 line says "DIFFERENT from the shipped
+DLL"; the export directory's stamp is the third field.)

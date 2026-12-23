@@ -1,0 +1,36 @@
+# the recorder's Glide streams (C:\glide3rec.dump of each arm): md5, lines, bytes. Too big to keep;
+# nv10s2_check.py compared them (results.txt).
+b333b8e6ed80ec32852329dfa646dffb  f.dump  837 lines  395671 bytes
+6a120c1a9ee2f45d2f92b68db25860f3  f3.dump  208 lines  45447 bytes
+e4c5704cc56df11e0ffbf301deb5674a  fc.dump  331 lines  126206 bytes
+e7b91e6febbd457ec54420cbb39e8ab7  fd.dump  336 lines  128607 bytes
+bb6d65ee168d9326df2de7717539b9e1  fo.dump  203 lines  64155 bytes
+bb6d65ee168d9326df2de7717539b9e1  fot.dump  203 lines  64155 bytes
+b333b8e6ed80ec32852329dfa646dffb  ft.dump  837 lines  395671 bytes
+3d0b745a33ccee0b2f5c7af1c5c237ac  n0.dump  367 lines  146327 bytes
+b333b8e6ed80ec32852329dfa646dffb  n1.dump  837 lines  395671 bytes
+3d0b745a33ccee0b2f5c7af1c5c237ac  nbad.dump  367 lines  146327 bytes
+b333b8e6ed80ec32852329dfa646dffb  nfold.dump  837 lines  395671 bytes
+b333b8e6ed80ec32852329dfa646dffb  nnospec.dump  837 lines  395671 bytes
+3d0b745a33ccee0b2f5c7af1c5c237ac  noff.dump  367 lines  146327 bytes
+b333b8e6ed80ec32852329dfa646dffb  non.dump  837 lines  395671 bytes
+b333b8e6ed80ec32852329dfa646dffb  nratio.dump  837 lines  395671 bytes
+3d0b745a33ccee0b2f5c7af1c5c237ac  r.dump  367 lines  146327 bytes
+6a120c1a9ee2f45d2f92b68db25860f3  r3.dump  208 lines  45447 bytes
+3d0b745a33ccee0b2f5c7af1c5c237ac  rf.dump  367 lines  146327 bytes
+bb6d65ee168d9326df2de7717539b9e1  ro.dump  203 lines  64155 bytes
+b333b8e6ed80ec32852329dfa646dffb  s1f.dump  837 lines  395671 bytes
+421d7a847048abf717b74e599bfdc365  s2.dump  1431 lines  711231 bytes
+421d7a847048abf717b74e599bfdc365  s2bad.dump  1431 lines  711231 bytes
+195038ac0236a11eee889c34858ef17a  s2cap.dump  26603 lines  14104491 bytes
+bb6d65ee168d9326df2de7717539b9e1  s2ot.dump  203 lines  64155 bytes
+3d0b745a33ccee0b2f5c7af1c5c237ac  s2r.dump  367 lines  146327 bytes
+421d7a847048abf717b74e599bfdc365  s2s1.dump  1431 lines  711231 bytes
+421d7a847048abf717b74e599bfdc365  s2t.dump  1431 lines  711231 bytes
+3d0b745a33ccee0b2f5c7af1c5c237ac  s2u.dump  367 lines  146327 bytes
+3d0b745a33ccee0b2f5c7af1c5c237ac  u.dump  367 lines  146327 bytes
+6a120c1a9ee2f45d2f92b68db25860f3  u3.dump  208 lines  45447 bytes
+e4c5704cc56df11e0ffbf301deb5674a  uc.dump  331 lines  126206 bytes
+e7b91e6febbd457ec54420cbb39e8ab7  ud.dump  336 lines  128607 bytes
+bb6d65ee168d9326df2de7717539b9e1  uo.dump  203 lines  64155 bytes
+3d0b745a33ccee0b2f5c7af1c5c237ac  ut.dump  367 lines  146327 bytes

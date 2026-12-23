@@ -1,0 +1,42 @@
+# retrogl nv10 trace v1 - exe nv10s2_probe.exe, RETROGL_NV10=flat, at most 256 MB (icdnv10s2/README.md)
+X 0 install context 0 advertised 0
+X 1 context 0
+C 2 Enable GL_REGISTER_COMBINERS_NV err=GL_INVALID_ENUM chg=0
+C 3 Disable GL_REGISTER_COMBINERS_NV err=GL_INVALID_ENUM chg=0
+C 4 IsEnabled GL_REGISTER_COMBINERS_NV -> - err=GL_INVALID_ENUM chg=0
+C 5 GetIntegerv GL_NUM_GENERAL_COMBINERS_NV -> - err=GL_INVALID_ENUM chg=0
+C 6 GetIntegerv GL_MAX_GENERAL_COMBINERS_NV -> - err=GL_INVALID_ENUM chg=0
+C 7 GetBooleanv GL_COLOR_SUM_CLAMP_NV -> - err=GL_INVALID_ENUM chg=0
+C 8 GetFloatv GL_CONSTANT_COLOR0_NV -> - err=GL_INVALID_ENUM chg=0
+C 9 GetDoublev GL_CONSTANT_COLOR1_NV -> - err=GL_INVALID_ENUM chg=0
+C 10 GetIntegerv GL_REGISTER_COMBINERS_NV -> - err=GL_INVALID_ENUM chg=0
+K 11 Clear 0x4500
+S 12 blend=off,ONE,ZERO,ONE,ZERO,FUNC_ADD mask=rgba depth=on,LEQUAL,1 stencil=off,ALWAYS,0,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=off,BACK u0=off,MODULATE u1=off,MODULATE tc0=off tc1=off col=off cur.col=0,0.5,1,0.25 cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+D 13 n=0 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=2622 verts=480
+C 14 IsEnabled GL_REGISTER_COMBINERS_NV -> - err=GL_INVALID_ENUM chg=0
+S 15 blend=off,ONE,ZERO,ONE,ZERO,FUNC_ADD mask=---a depth=on,LEQUAL,1 stencil=off,ALWAYS,0,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=off,BACK u0=2d,MODULATE u0.s=obj:0.0500000007,0,0,0.5 u1=off,MODULATE tc0=off tc1=off col=off cur.col=0,0.5,1,0.25 cur.tc0=0,0.5,0,1 cur.tc1=0,0,0,1
+D 16 n=1 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=---a serial=0 prims=1 count=378 verts=252
+C 17 IsEnabled GL_REGISTER_COMBINERS_NV -> - err=GL_INVALID_ENUM chg=0
+S 18 blend=on,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD mask=rgb- depth=on,LEQUAL,1 stencil=off,ALWAYS,0,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=off,BACK u0=2d,MODULATE u1=2d,MODULATE u1.s=obj:0.0500000007,0,0,0.5 u1.t=obj:0,0.0500000007,0,0.5 u1.q=obj:0,0,0,1 tc0=on,2,FLOAT,8,8 tc1=off col=on,4,UNSIGNED_BYTE,4,4 cur.col=0,0.5,1,0.25 cur.tc0=0,0.5,0,1 cur.tc1=0,0,0,1
+D 19 n=2 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgb- serial=0 prims=1 count=378 verts=252
+C 20 IsEnabled GL_REGISTER_COMBINERS_NV -> - err=GL_INVALID_ENUM chg=0
+S 21 blend=off,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD mask=rgba depth=on,LEQUAL,1 stencil=off,ALWAYS,0,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=off,BACK u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=0.800000012,0.5,0.600000024,0.400000006 cur.tc0=0,0.5,0,1 cur.tc1=0,0,0,1
+D 22 n=3 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=414 verts=96
+C 23 IsEnabled GL_REGISTER_COMBINERS_NV -> - err=GL_INVALID_ENUM chg=0
+S 24 blend=off,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD mask=rgba depth=off,LEQUAL,1 stencil=off,ALWAYS,0,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=off,BACK u0=off,MODULATE u1=off,MODULATE tc0=off tc1=off col=off cur.col=0.800000012,0.5,0.600000024,0.400000006 cur.tc0=0,0.5,0,1 cur.tc1=0,0,0,1
+D 25 n=4 nv=0 kind=- var=- why=- act=sw key=- raw=- soft=- look=- miss=- fb=0x20 d3=0 mask=rgba serial=0 prims=1 count=414 verts=96
+C 26 IsEnabled GL_REGISTER_COMBINERS_NV -> - err=GL_INVALID_ENUM chg=0
+C 27 CombinerParameterfvNV GL_CONSTANT_COLOR0_NV 0.5,0.5,0.5,0.5 err=GL_INVALID_OPERATION chg=0
+C 28 CombinerParameterivNV GL_CONSTANT_COLOR0_NV 1,2,3,4 err=GL_INVALID_OPERATION chg=0
+C 29 CombinerParameterfNV GL_NUM_GENERAL_COMBINERS_NV 1 err=GL_INVALID_OPERATION chg=0
+C 30 CombinerParameteriNV GL_NUM_GENERAL_COMBINERS_NV 1 err=GL_INVALID_OPERATION chg=0
+C 31 CombinerInputNV GL_COMBINER0_NV GL_RGB GL_VARIABLE_A_NV GL_TEXTURE0_ARB GL_UNSIGNED_IDENTITY_NV GL_RGB err=GL_INVALID_OPERATION chg=0
+C 32 CombinerOutputNV GL_COMBINER0_NV GL_RGB GL_SPARE0_NV GL_DISCARD_NV GL_DISCARD_NV GL_NONE GL_NONE GL_FALSE GL_FALSE GL_FALSE err=GL_INVALID_OPERATION chg=0
+C 33 FinalCombinerInputNV GL_VARIABLE_A_NV GL_ZERO GL_UNSIGNED_IDENTITY_NV GL_RGB err=GL_INVALID_OPERATION chg=0
+C 34 GetCombinerInputParameterfvNV GL_COMBINER0_NV GL_RGB GL_VARIABLE_A_NV GL_COMBINER_INPUT_NV -> - err=GL_INVALID_OPERATION chg=0
+C 35 GetCombinerInputParameterivNV GL_COMBINER0_NV GL_RGB GL_VARIABLE_A_NV GL_COMBINER_INPUT_NV -> - err=GL_INVALID_OPERATION chg=0
+C 36 GetCombinerOutputParameterfvNV GL_COMBINER0_NV GL_RGB GL_COMBINER_AB_OUTPUT_NV -> - err=GL_INVALID_OPERATION chg=0
+C 37 GetCombinerOutputParameterivNV GL_COMBINER0_NV GL_RGB GL_COMBINER_AB_OUTPUT_NV -> - err=GL_INVALID_OPERATION chg=0
+C 38 GetFinalCombinerInputParameterfvNV GL_VARIABLE_A_NV GL_COMBINER_INPUT_NV -> - err=GL_INVALID_OPERATION chg=0
+C 39 GetFinalCombinerInputParameterivNV GL_VARIABLE_A_NV GL_COMBINER_INPUT_NV -> - err=GL_INVALID_OPERATION chg=0
+X 40 destroy context 0

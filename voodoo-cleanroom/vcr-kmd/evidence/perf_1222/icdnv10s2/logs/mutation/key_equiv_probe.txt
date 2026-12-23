@@ -1,0 +1,11 @@
+# key_equiv_probe.c, run 2026-12-22 on the dev host (gcc -std=c11 -O1, the command in its header),
+# against tests/native/test_icd_nv10_match.c with the pin tests/native/fxnvmatch_pin.h (== the fork's fxnvmatch.h at c0b482e/883994f)
+1. a live portion's scale changed, all else equal: accepted / kind or variant moved
+   from \ to          none            x2            x4          x1/2
+   none            0/0      102541/42262  101549/42153  101549/42153
+   x2          27910/14931       0/0         909/0         909/0    
+   x4            762/311       762/0           0/0         762/0    
+   x1/2          790/301       790/0         790/0           0/0    
+2. the number of general combiners flipped: 136046 accepted, 0 moved the kind with every other key word equal
+3. a portion's output registers changed: 61839072 accepted, 46797269 with an equal key once the output words' register bits are cleared, 2143 of those moved the kind - 0 with no read of an undefined value on either side
+# 11.9 s

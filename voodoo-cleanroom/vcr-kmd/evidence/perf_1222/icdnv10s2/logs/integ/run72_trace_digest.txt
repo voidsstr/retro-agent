@@ -1,0 +1,13 @@
+run 72's trace (not kept; 1 MB cap)
+md5 697173de91db3d06140013d39a37e068, 1053075 bytes, 4353 lines
+first line: # retrogl nv10 trace v1 - exe DOOM3.exe, RETROGL_NV10=flat, at most 1 MB (icdnv10s2/README.md)
+last line: T 4351 truncated: RETROGL_NV10_TRACE_MB=1 reached, nothing after this line is traced
+records by kind:
+        1 #
+     3194 C
+      450 D
+       10 K
+      321 N
+      361 S
+        1 T
+       15 X

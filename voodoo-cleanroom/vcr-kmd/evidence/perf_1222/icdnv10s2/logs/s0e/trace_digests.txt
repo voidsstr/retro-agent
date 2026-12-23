@@ -1,0 +1,164 @@
+The full traces are not kept (run 3: 4.2 GB). Their digests:
+
+/home/voidsstr/.cache/nv10s2-s0e/work/run1/nv10.trace
+  md5 404c2079b17f4f4c6403354a988845bb, 779633963 bytes, 3133534 lines, CRLF
+  records: # 1, C 2368372, D 276236, K 1814, N 237137, S 249959, X 15
+  first 40 lines, scrubbed (nv10_trace_reduce.scrub: texgen planes, texture matrices, current values not in its keep list, constant colours and vector values to -):
+    # retrogl nv10 trace v1 - exe DOOM3.exe, RETROGL_NV10=flat, at most 4000 MB (icdnv10s2/README.md)
+    X 0 install context 0 advertised 1
+    X 1 context 0
+    C 2 GetIntegerv GL_MAX_GENERAL_COMBINERS_NV -> 2 err=GL_NO_ERROR chg=0
+    X 3 destroy context 0
+    X 4 install context 0 advertised 1
+    X 5 context 0
+    C 6 GetIntegerv GL_MAX_GENERAL_COMBINERS_NV -> 2 err=GL_NO_ERROR chg=0
+    X 7 destroy context 0
+    X 8 install context 0 advertised 1
+    X 9 context 0
+    C 10 GetIntegerv GL_MAX_GENERAL_COMBINERS_NV -> 2 err=GL_NO_ERROR chg=0
+    X 11 destroy context 0
+    X 12 install context 0 advertised 1
+    X 13 destroy context 0
+    X 14 install context 0 advertised 1
+    X 15 destroy context 0
+    X 16 install context 0 advertised 1
+    X 17 context 0
+    K 18 Clear 0x4000
+    S 19 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=1,1,1,1 cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 20 n=0 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=6 verts=4
+    S 21 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=- cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 22 n=1 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=60 verts=40
+    K 23 Clear 0x4000
+    S 24 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=1,1,1,1 cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 25 n=2 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=6 verts=4
+    S 26 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=- cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 27 n=3 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=168 verts=112
+    K 28 Clear 0x4000
+    S 29 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=1,1,1,1 cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 30 n=4 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=6 verts=4
+    S 31 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=- cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 32 n=5 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=84 verts=56
+    K 33 Clear 0x4000
+    S 34 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=1,1,1,1 cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 35 n=6 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=6 verts=4
+    S 36 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=- cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 37 n=7 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=120 verts=80
+    K 38 Clear 0x4000
+  last 5 lines, scrubbed:
+    S 3133528 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,GREATER,0.5 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=- cur.tc0=0,0.5,0,1 cur.tc1=0,0,0,1
+    D 3133529 n=276233 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=1377518 prims=1 count=12 verts=8
+    S 3133530 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,GREATER,0.5 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=1,1,1,1 cur.tc0=0,0.5,0,1 cur.tc1=0,0,0,1
+    D 3133531 n=276234 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=1377518 prims=1 count=12 verts=8
+    D 3133532 n=276235 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=1377518 prims=1 count=6 verts=4
+
+/home/voidsstr/.cache/nv10s2-s0e/work/run3/nv10.trace
+  md5 e2b166b0df0c8e76a8938ffb5dd2aa38, 4211136771 bytes, 16831574 lines, CRLF
+  records: # 1, C 12678479, D 1531195, K 6790, N 1272186, S 1342907, T 1, X 15
+  first 40 lines, scrubbed (nv10_trace_reduce.scrub: texgen planes, texture matrices, current values not in its keep list, constant colours and vector values to -):
+    # retrogl nv10 trace v1 - exe DOOM3.exe, RETROGL_NV10=flat, at most 4000 MB (icdnv10s2/README.md)
+    X 0 install context 0 advertised 1
+    X 1 context 0
+    C 2 GetIntegerv GL_MAX_GENERAL_COMBINERS_NV -> 2 err=GL_NO_ERROR chg=0
+    X 3 destroy context 0
+    X 4 install context 0 advertised 1
+    X 5 context 0
+    C 6 GetIntegerv GL_MAX_GENERAL_COMBINERS_NV -> 2 err=GL_NO_ERROR chg=0
+    X 7 destroy context 0
+    X 8 install context 0 advertised 1
+    X 9 context 0
+    C 10 GetIntegerv GL_MAX_GENERAL_COMBINERS_NV -> 2 err=GL_NO_ERROR chg=0
+    X 11 destroy context 0
+    X 12 install context 0 advertised 1
+    X 13 destroy context 0
+    X 14 install context 0 advertised 1
+    X 15 destroy context 0
+    X 16 install context 0 advertised 1
+    X 17 context 0
+    K 18 Clear 0x4000
+    S 19 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=1,1,1,1 cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 20 n=0 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=6 verts=4
+    S 21 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=- cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 22 n=1 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=60 verts=40
+    K 23 Clear 0x4000
+    S 24 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=1,1,1,1 cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 25 n=2 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=6 verts=4
+    S 26 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=- cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 27 n=3 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=168 verts=112
+    K 28 Clear 0x4000
+    S 29 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=1,1,1,1 cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 30 n=4 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=6 verts=4
+    S 31 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=- cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 32 n=5 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=84 verts=56
+    K 33 Clear 0x4000
+    S 34 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=1,1,1,1 cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 35 n=6 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=6 verts=4
+    S 36 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=- cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 37 n=7 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=120 verts=80
+    K 38 Clear 0x4000
+  last 5 lines, scrubbed:
+    C 16831568 FinalCombinerInputNV GL_VARIABLE_G_NV GL_ZERO GL_UNSIGNED_IDENTITY_NV GL_ALPHA err=GL_NO_ERROR chg=1
+    C 16831569 CombinerParameterfvNV GL_CONSTANT_COLOR1_NV - err=GL_NO_ERROR chg=0
+    S 16831570 blend=on,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD mask=rgb- depth=on,EQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,GREATER,0.25 cull=on,FRONT u0=2d,MODULATE u1=2d,MODULATE u1.s=obj:- u1.t=obj:- u1.q=obj:- tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=0,0,0,1 cur.tc0=0,0.5,0,1 cur.tc1=0,0,0,1
+    N 16831571 num=1 clamp=1 c0=- c1=- s0rgb=GL_TEXTURE0_ARB/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_INVERT_NV/GL_RGB;GL_TEXTURE1_ARB/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_CONSTANT_COLOR1_NV/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_SPARE0_NV,GL_SPARE1_NV,GL_DISCARD_NV,GL_NONE,GL_NONE,GL_FALSE,GL_FALSE,GL_FALSE s0a=GL_PRIMARY_COLOR_NV/GL_UNSIGNED_IDENTITY_NV/GL_ALPHA;GL_ZERO/GL_UNSIGNED_INVERT_NV/GL_ALPHA;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_ALPHA;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_ALPHA;GL_DISCARD_NV,GL_DISCARD_NV,GL_DISCARD_NV,GL_NONE,GL_NONE,GL_FALSE,GL_FALSE,GL_FALSE s1rgb=GL_PRIMARY_COLOR_NV/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_INVERT_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_PRIMARY_COLOR_NV,GL_DISCARD_NV,GL_DISCARD_NV,GL_NONE,GL_NONE,GL_FALSE,GL_FALSE,GL_FALSE s1a=GL_PRIMARY_COLOR_NV/GL_UNSIGNED_IDENTITY_NV/GL_BLUE;GL_PRIMARY_COLOR_NV/GL_UNSIGNED_IDENTITY_NV/GL_BLUE;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_ALPHA;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_ALPHA;GL_PRIMARY_COLOR_NV,GL_DISCARD_NV,GL_DISCARD_NV,GL_SCALE_BY_TWO_NV,GL_BIAS_BY_NEGATIVE_ONE_HALF_NV,GL_FALSE,GL_FALSE,GL_FALSE fin=GL_SPARE1_NV/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_SPARE0_NV/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_ALPHA
+    T 16831572 truncated: RETROGL_NV10_TRACE_MB=4000 reached, nothing after this line is traced
+
+/home/voidsstr/.cache/nv10s2-s0e/work/run4/nv10.trace
+  md5 4d9ca5f9eb1dca98665803862f84c4d6, 1053147 bytes, 4351 lines, CRLF
+  records: # 1, C 3192, D 450, K 10, N 321, S 361, T 1, X 15
+  first 40 lines, scrubbed (nv10_trace_reduce.scrub: texgen planes, texture matrices, current values not in its keep list, constant colours and vector values to -):
+    # retrogl nv10 trace v1 - exe DOOM3.exe, RETROGL_NV10=flat, at most 1 MB (icdnv10s2/README.md)
+    X 0 install context 0 advertised 1
+    X 1 context 0
+    C 2 GetIntegerv GL_MAX_GENERAL_COMBINERS_NV -> 2 err=GL_NO_ERROR chg=0
+    X 3 destroy context 0
+    X 4 install context 0 advertised 1
+    X 5 context 0
+    C 6 GetIntegerv GL_MAX_GENERAL_COMBINERS_NV -> 2 err=GL_NO_ERROR chg=0
+    X 7 destroy context 0
+    X 8 install context 0 advertised 1
+    X 9 context 0
+    C 10 GetIntegerv GL_MAX_GENERAL_COMBINERS_NV -> 2 err=GL_NO_ERROR chg=0
+    X 11 destroy context 0
+    X 12 install context 0 advertised 1
+    X 13 destroy context 0
+    X 14 install context 0 advertised 1
+    X 15 destroy context 0
+    X 16 install context 0 advertised 1
+    X 17 context 0
+    K 18 Clear 0x4000
+    S 19 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=1,1,1,1 cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 20 n=0 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=6 verts=4
+    S 21 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=- cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 22 n=1 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=60 verts=40
+    K 23 Clear 0x4000
+    S 24 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=1,1,1,1 cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 25 n=2 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=6 verts=4
+    S 26 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=- cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 27 n=3 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=168 verts=112
+    K 28 Clear 0x4000
+    S 29 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=1,1,1,1 cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 30 n=4 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=6 verts=4
+    S 31 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=- cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 32 n=5 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=84 verts=56
+    K 33 Clear 0x4000
+    S 34 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=1,1,1,1 cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 35 n=6 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=6 verts=4
+    S 36 blend=on,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,SRC_ALPHA,ONE_MINUS_SRC_ALPHA,FUNC_ADD mask=rgba depth=off,LEQUAL,0 stencil=on,ALWAYS,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,ALWAYS,0 cull=on,FRONT u0=2d,MODULATE u1=off,MODULATE tc0=on,2,FLOAT,60,60 tc1=off col=off cur.col=- cur.tc0=0,0,0,1 cur.tc1=0,0,0,1
+    D 37 n=7 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=rgba serial=0 prims=1 count=120 verts=80
+    K 38 Clear 0x4000
+  last 5 lines, scrubbed:
+    C 4345 CombinerOutputNV GL_COMBINER0_NV GL_ALPHA GL_DISCARD_NV GL_DISCARD_NV GL_DISCARD_NV GL_NONE GL_NONE GL_FALSE GL_FALSE GL_FALSE err=GL_NO_ERROR chg=0
+    C 4346 CombinerOutputNV GL_COMBINER1_NV GL_RGB GL_PRIMARY_COLOR_NV GL_DISCARD_NV GL_DISCARD_NV GL_NONE GL_NONE GL_FALSE GL_FALSE GL_FALSE err=GL_NO_ERROR chg=0
+    C 4347 CombinerInputNV GL_COMBINER1_NV GL_ALPHA GL_VARIABLE_A_NV GL_PRIMARY_COLOR_NV GL_UNSIGNED_IDENTITY_NV GL_BLUE err=GL_NO_ERROR chg=0
+    C 4348 CombinerInputNV GL_COMBINER1_NV GL_ALPHA GL_VARIABLE_B_NV GL_PRIMARY_COLOR_NV GL_UNSIGNED_IDENTITY_NV GL_BLUE err=GL_NO_ERROR chg=0
+    T 4349 truncated: RETROGL_NV10_TRACE_MB=1 reached, nothing after this line is traced
+
+/home/voidsstr/.cache/nv10s2-s0e/work/run3/per_draw.tsv
+  md5 5ea840c4192d9058d3a71c224fd5f2d2, 66258061 bytes, 1531195 draw records (columns: seq n nv program kind var why act list_or_named)
+  nv  program                  kind     var      why   act   records
+  1   P3/P5                    color    ignore   s2    drop  503288
+  1   P1                       falloff  -        s2    zero  260975
+  1   P2                       bump_l   -        s2    zero  260975
+  0   -                        -        -        -     hw    258940
+  1   P4                       spec     -        s2    zero  247017
+

@@ -1,0 +1,9 @@
+Made with facts_s0e.py on run 3's full trace before it was deleted.
+run3/nv10.trace
+split pairs (consecutive nv=1 D records, one serial): 70; with counts summing over 3000: 70, not: 0
+alpha test under combiners (kind, on/off): bump_l off 260975, color off 503288, falloff off 260975, spec off 247017
+blend under combiners (kind, blend):
+  bump_l   on,DST_ALPHA,ZERO,DST_ALPHA,ZERO,FUNC_ADD                    260975
+  color    on,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD                      503288
+  falloff  on,ONE,ZERO,ONE,ZERO,FUNC_ADD                                260975
+  spec     on,DST_ALPHA,SRC_ALPHA,DST_ALPHA,SRC_ALPHA,FUNC_ADD          247017

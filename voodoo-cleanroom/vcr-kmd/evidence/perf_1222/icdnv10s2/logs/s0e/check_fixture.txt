@@ -1,0 +1,41 @@
+nv10_trace_check (S0e): exe DOOM3.exe, RETROGL_NV10=flat, cap 4000 MB, a REDUCED fixture
+tail: capped; 7 window(s)
+records: C 792, D 198, K 5, N 84, S 144, T 1, X 15
+views (clears with the depth bit) 1, stencil-only clears (shadowed lights) 3, light segments checked 0
+combiner calls: CombinerInputNV 216, CombinerOutputNV 126, CombinerParameterfvNV 29, CombinerParameteriNV 78, Disable 7, Enable 7, FinalCombinerInputNV 326, GetIntegerv 3; with an earlier error pending (err=?): 52, first at seq 2740575
+replay: 84 N line(s), 1241 field(s) compared and 203 seeded from them; chg judged on 758 call(s), 34 not judgeable (the state was unknown); 0 model reset(s); 0 field(s) compared at draws
+programs drawn (fixture pass, P3/P5 variant): P1 - x17, P2 - x17, P3/P5 ignore x31, P4 - x17
+programs set: P1 - x16, P2 - x16, P3/P5 ignore x30, P4 - x16; set without a draw: P3/P5 ignore x1; loop calls 29
+fixture programs never drawn: A, P3/P5 modulate, P3/P5 inverse
+draws under combiners 82 (combiners off 116): kinds bump_l 17, color 31, falloff 17, spec 17; color ignore 31; why s2 82; act drop 31, zero 51; soft 0; unclassified 0
+state checked (design section 2): bump_l 17, color 31, falloff 17, spec 17
+lists (Enable..Disable, by depth kind and stencil function): list ALWAYS x1, list GEQUAL x4, translucent ALWAYS x2; draws list 70, translucent 12
+P2 primary colour: 0,0,0,1 x17
+combiners off: shadow 11; blend lights, unit-1 current: none; fog lights, depth: none
+combiners off with texgen (named | u0 | texgen | u1 | texgen | blend | depth):
+         2  - | cube | r:refl s:refl t:refl | off |  | on,ONE,ONE | on,LEQUAL,0
+array strides (pass, array, GL stride, byte stride):
+         7  bump_l tc0 stride 8 bytes 8
+        10  bump_l tc0 stride 60 bytes 60
+        17  bump_l tc1 stride 12 bytes 12
+        14  color tc0 stride 8 bytes 8
+        17  color tc0 stride 60 bytes 60
+         7  spec tc0 stride 8 bytes 8
+        10  spec tc0 stride 60 bytes 60
+        10  spec tc1 stride 0 bytes 16
+         7  spec tc1 stride 16 bytes 16
+totals line (whole run): draws 4332147: falloff 912669, bump_l 912669, spec 800017, amb 0, color 1706792 (modulate 0, inverse 0, ignore 1706792), unknown 0; soft 0, to software 0, other 0, unclassified 0, unknown programs none - a reduced fixture: capped trace: each count may only be below the totals line (the rest was not recorded)
+CHECKS:
+  format      pass
+  errors      pass
+  programs    pass
+  replay      pass
+  kinds       pass
+  state       pass
+  lists       pass
+  p2colour    pass
+  blendlight  pass
+  foglight    pass
+  lightlike   pass
+  totals      pass
+RESULT: PASS

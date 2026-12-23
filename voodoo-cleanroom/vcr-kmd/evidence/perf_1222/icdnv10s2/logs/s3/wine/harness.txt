@@ -1,0 +1,120 @@
+glide3rec_gen: 67 glide3x entry points (recording vertices and the state)
+nv10s3_wine: recorder patched (palettes by content and counted, vertex colours, last combine call per unit, the layout's texture coordinates; GR_VIEWPORT answers 640x480)
+glide3pal_gen: 67 glide3x entry points (recording)
+u1 rc=0
+r1 rc=0
+u1d rc=0
+r1d rc=0
+u3 rc=0
+r3 rc=0
+f3 rc=0
+u3d rc=0
+r3d rc=0
+f3d rc=0
+s3v rc=0
+s3d rc=0
+pu rc=0
+pud rc=0
+pf rc=0
+pfd rc=0
+pr rc=0
+prd rc=0
+nv10s3_check: ICD md5 aed1d79c01380289a1157257e473418b, reference (0.1.105) md5 a73eb2b53d134e16d83e492016f6dbf2
+same u1   r1  : S1's probe unset - the extension string (1432 bytes), 8 steps (vertex and state hashes, calls, draws), SAFE, and the dump (5788 lines: every draw's state, palettes by content, vertex colours) byte for byte
+same u1   r1  : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same u1d  r1d : S1's probe unset - the extension string (1432 bytes), 8 steps (vertex and state hashes, calls, draws), SAFE, and the dump (5411 lines: every draw's state, palettes by content, vertex colours) byte for byte
+same u1d  r1d : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same u3   r3  : the S3 probe's 10 ARB cases (vertex and state hashes, draws, palette downloads), the dump (3420 lines) byte for byte; the extension string byte for byte
+same u3   r3  : C:\retrogl.log, 62 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same u3d  r3d : the S3 probe's 10 ARB cases (vertex and state hashes, draws, palette downloads), the dump (3420 lines) byte for byte; the extension string byte for byte
+same u3d  r3d : C:\retrogl.log, 62 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same f3   r3  : the S3 probe's 10 ARB cases (vertex and state hashes, draws, palette downloads), the dump (3420 lines) byte for byte; the extension string 0.1.105's plus GL_NV_register_combiners alone
+same f3   r3  : C:\retrogl.log, 62 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same f3d  r3d : the S3 probe's 10 ARB cases (vertex and state hashes, draws, palette downloads), the dump (3420 lines) byte for byte; the extension string 0.1.105's plus GL_NV_register_combiners alone
+same f3d  r3d : C:\retrogl.log, 62 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same pu   pr  : the d3pal probe's 14 steps (vertex hash, the palette as the card holds it, verts, calls, downloads) and DONE 14 steps
+same pu   pr  : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same pf   pr  : the d3pal probe's 14 steps (vertex hash, the palette as the card holds it, verts, calls, downloads) and DONE 14 steps
+same pf   pr  : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same pud  prd : the d3pal probe's 14 steps (vertex hash, the palette as the card holds it, verts, calls, downloads) and DONE 14 steps
+same pud  prd : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same pfd  prd : the d3pal probe's 14 steps (vertex hash, the palette as the card holds it, verts, calls, downloads) and DONE 14 steps
+same pfd  prd : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same s3v  u3  : the --nv run's 10 ARB cases - CASE lines and the first 9 recorded draws (state, palettes by content, vertex colours) - before any combiner call
+s3v  programming: 30 of 30 draws under combiners hold their kind's program (combines and which call set them, the TMUs' textures, TMU1's constant C1, the blend, the colour mask, the vertex layout's ST0/ST1)
+s3v  palette record (design 5.6, A for P4), by content: P2(flat key), A, P2(flat key) send 3 tables, the last P2's; P2, P2 with one key send 1; a P2 with no light after A sends the last DOT3 key (K1); A after a DOT3 table sends A's alone, then nothing; no NV kind sends the global palette back; A's table kept for the same light, rebuilt for another, built from a bump map's own palette after it; each P2's table = its ARB twin's; P2 under an environment the board cannot combine sends p2c's; A's table kept across a draw under S1's rule
+s3v  the ICD's own counts: 30 draws under combiners classified, none to software or unknown, one converted by S1's rule (O7's stencil); drawn p1 1, a 10, a unpaletted 2, p3/p5 4, p2 12; A's table sent 7, kept 3; DOT3 setups that found an NV table 4, no-light render starts after one 1, P2 no-light starts drawn white 1
+same s3d  u3d : the --nv run's 10 ARB cases - CASE lines and the first 9 recorded draws (state, palettes by content, vertex colours) - before any combiner call
+s3d  programming: 30 of 30 draws under combiners hold their kind's program (combines and which call set them, the TMUs' textures, TMU1's constant C1, the blend, the colour mask, the vertex layout's ST0/ST1)
+s3d  palette record (design 5.6, A for P4), by content: P2(flat key), A, P2(flat key) send 3 tables, the last P2's; P2, P2 with one key send 1; a P2 with no light after A sends the last DOT3 key (K1); A after a DOT3 table sends A's alone, then nothing; no NV kind sends the global palette back; A's table kept for the same light, rebuilt for another, built from a bump map's own palette after it; each P2's table = its ARB twin's; P2 under an environment the board cannot combine sends p2c's; A's table kept across a draw under S1's rule
+s3d  the ICD's own counts: 30 draws under combiners classified, none to software or unknown, one converted by S1's rule (O7's stencil); drawn p1 1, a 10, a unpaletted 2, p3/p5 4, p2 12; A's table sent 7, kept 3; DOT3 setups that found an NV table 4, no-light render starts after one 1, P2 no-light starts drawn white 0
+s3v.p1                   P1, exact                                                      n=256     max 0.0000 mean 0.0000 <= 0.001
+s3v.a_pal                A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.a_pal_again          A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.a_pal2               A, the bump map paletted (A's table)                           n=65536   max 2.9412 mean 0.2910 <= 4.000
+s3v.a_flat               A unpaletted: _flat exact (faithful)                           n=256     max 0.9477 mean 0.3168 <= 0.999
+s3v.a_nmap               A unpaletted nmap: against GL at the flat normal (the program's reading) n=8192    max 0.9477 mean 0.3168 <= 0.999
+s3v.a_nmap.own           A unpaletted nmap against GL on its own normals: the bump detail not drawn (reported, not claimed) n=8192    max 200.0000 mean 60.8969 (reported)
+s3v.a_own                A, the bump map paletted (A's table)                           n=65536   max 2.8124 mean 0.3727 <= 4.000
+s3v.p3m                  P3/P5 (modulate)                                               n=17301504 max 2.7624 mean 0.6603 <= 3.000
+s3v.p3i                  P3/P5 (inverse)                                                n=17301504 max 2.7671 mean 0.6554 <= 3.000
+s3v.p3g                  P3/P5 (ignore)                                                 n=98304   max 1.7929 mean 0.5559 <= 3.000
+s3v.p5                   P3/P5 (modulate)                                               n=17301504 max 2.8695 mean 0.6089 <= 3.000
+s3v.p2c                  P2, the light constant over the draw (vertex mode)             n=256     max 6.3961 mean 1.8286 <= 10.000
+s3v.p2c=p2c_arb          P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3v.p2f                  P2, the light constant over the draw (vertex mode)             n=256     max 6.4196 mean 2.2631 <= 10.000
+s3v.p2f=p2f_arb          P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3v.p2n1                 P2, the light constant over the draw (vertex mode)             n=256     max 8.8431 mean 3.4519 <= 10.000
+s3v.p2n1=p2n1_arb        P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3v.p2nv=p2nv_arb        P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=24320   max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3v.p2inc=p2inc_arb      P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3v.o1_p2a               P2, the light constant over the draw (vertex mode)             n=256     max 6.4196 mean 2.2631 <= 10.000
+s3v.o1_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.o1_p2b               P2, the light constant over the draw (vertex mode)             n=256     max 6.4196 mean 2.2631 <= 10.000
+s3v.o2_p2a               P2, the light constant over the draw (vertex mode)             n=256     max 6.0588 mean 1.5220 <= 10.000
+s3v.o2_p2b               P2, the light constant over the draw (vertex mode)             n=256     max 6.0588 mean 1.5220 <= 10.000
+s3v.o3_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.o3_p2nol=o5_nol_arb  P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3v.o4_p2                P2, the light constant over the draw (vertex mode)             n=256     max 4.7255 mean 1.1220 <= 10.000
+s3v.o4_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.o4_a2                A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.o6_p2env             P2, the light constant over the draw (vertex mode)             n=256     max 6.3961 mean 1.8286 <= 10.000
+s3v.o6_p2env=p2c_arb     P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3v.o7_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.o7_a2                A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.p1                   P1, exact                                                      n=256     max 0.0000 mean 0.0000 <= 0.001
+s3d.a_pal                A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.a_pal_again          A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.a_pal2               A, the bump map paletted (A's table)                           n=65536   max 2.9412 mean 0.2910 <= 4.000
+s3d.a_flat               A unpaletted: _flat exact (faithful)                           n=256     max 0.9477 mean 0.3168 <= 0.999
+s3d.a_nmap               A unpaletted nmap: against GL at the flat normal (the program's reading) n=8192    max 0.9477 mean 0.3168 <= 0.999
+s3d.a_nmap.own           A unpaletted nmap against GL on its own normals: the bump detail not drawn (reported, not claimed) n=8192    max 200.0000 mean 60.8969 (reported)
+s3d.a_own                A, the bump map paletted (A's table)                           n=65536   max 2.8124 mean 0.3727 <= 4.000
+s3d.p3m                  P3/P5 (modulate)                                               n=17301504 max 2.7624 mean 0.6603 <= 3.000
+s3d.p3i                  P3/P5 (inverse)                                                n=17301504 max 2.7671 mean 0.6554 <= 3.000
+s3d.p3g                  P3/P5 (ignore)                                                 n=98304   max 1.7929 mean 0.5559 <= 3.000
+s3d.p5                   P3/P5 (modulate)                                               n=17301504 max 2.8695 mean 0.6089 <= 3.000
+s3d.p2c                  P2, the light constant over the draw (draw mode)               n=256     max 3.4941 mean 1.0912 <= 4.000
+s3d.p2c=p2c_arb          P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3d.p2f                  P2, the light constant over the draw (draw mode)               n=256     max 3.4628 mean 1.1129 <= 4.000
+s3d.p2f=p2f_arb          P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3d.p2n1                 P2, the light constant over the draw (draw mode)               n=256     max 3.4863 mean 1.0799 <= 4.000
+s3d.p2n1=p2n1_arb        P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3d.p2nv=p2nv_arb        P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3d.p2inc=p2inc_arb      P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3d.o1_p2a               P2, the light constant over the draw (draw mode)               n=256     max 3.4628 mean 1.1129 <= 4.000
+s3d.o1_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.o1_p2b               P2, the light constant over the draw (draw mode)               n=256     max 3.4628 mean 1.1129 <= 4.000
+s3d.o2_p2a               P2, the light constant over the draw (draw mode)               n=256     max 3.4902 mean 1.0466 <= 4.000
+s3d.o2_p2b               P2, the light constant over the draw (draw mode)               n=256     max 3.4902 mean 1.0466 <= 4.000
+s3d.o3_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.o3_p2nol=o5_nol_arb  P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3d.o4_p2                P2, the light constant over the draw (draw mode)               n=256     max 3.4510 mean 0.9239 <= 4.000
+s3d.o4_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.o4_a2                A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.o6_p2env             P2, the light constant over the draw (draw mode)               n=256     max 3.4941 mean 1.0912 <= 4.000
+s3d.o6_p2env=p2c_arb     P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3d.o7_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.o7_a2                A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+RESULT: PASS
+EXIT 0

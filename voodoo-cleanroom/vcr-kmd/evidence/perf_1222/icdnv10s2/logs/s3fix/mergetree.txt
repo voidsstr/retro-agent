@@ -1,0 +1,96 @@
+# NV10 S3 review: the merge with retro3dfx-0106-quality (455aae9)
+
+$ git -C voodoo-cleanroom/build/cand-nv10/build/retro3dfx-gl merge-tree --write-tree HEAD origin/retro3dfx-0106-quality
+  (HEAD = 7e8a6e24795d9df8083ad4c9e4c622ace8036498, the S3 review's comment commit)
+96b8ed94f0ca77bdc2ef1c3a9fb4c89d473f17c1
+100644 69ae54de9391695c0253f8f0f43a8c7476f74fa7 1	src/mesa/drivers/glide/fxdd.c
+100644 41d3e503c7fd9864a38cdde000403340d5a7386a 2	src/mesa/drivers/glide/fxdd.c
+100644 76d92d93fa261da4ff19c336cc3d4aca86530065 3	src/mesa/drivers/glide/fxdd.c
+100644 d7910082ceaca30d52fb2bd6aa1d718aee14c16d 1	src/mesa/drivers/glide/fxsetup.c
+100644 cf67bc4758f0a0f758225d7add567e5ba5c3edf6 2	src/mesa/drivers/glide/fxsetup.c
+100644 1b0ab61b576a5230ccf98375b9d57d22c2bcdc48 3	src/mesa/drivers/glide/fxsetup.c
+
+Auto-merging src/mesa/drivers/glide/fxdd.c
+CONFLICT (content): Merge conflict in src/mesa/drivers/glide/fxdd.c
+Auto-merging src/mesa/drivers/glide/fxdrv.h
+Auto-merging src/mesa/drivers/glide/fxsetup.c
+CONFLICT (content): Merge conflict in src/mesa/drivers/glide/fxsetup.c
+Auto-merging src/mesa/drivers/glide/fxsetup.h
+exit=1
+
+## the conflict hunks (the merged tree's conflicted files, with line numbers)
+== fxdd.c
+1659: <<<<<<< HEAD
+1660: static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.107-nv10]";
+1661: =======
+1662: static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.106-quality]";
+1663: >>>>>>> origin/retro3dfx-0106-quality
+----
+== fxsetup.c
+47: <<<<<<< HEAD
+48: #include "fxd3psse.h"   /* [retro3dfx 0.1.105 candidate] RETROGL_D3PALSSE */
+49: =======
+50: #include "fxlodbias.h"  /* [retro3dfx 0.1.106 I4] the LOD bias rule */
+51: >>>>>>> origin/retro3dfx-0106-quality
+----
+
+## the same at S3's b7a040f, S2's review head 436316a and S1's cff1231 (each named on the
+## command line, so the markers carry that name and the tree ids differ from a run that
+## names HEAD: S3's own record of b7a040f, with HEAD, is 2c1ddb6b)
+$ git merge-tree --write-tree --name-only b7a040f origin/retro3dfx-0106-quality
+005ca4198fac7c3d93a01cfad7161955f24135c3
+src/mesa/drivers/glide/fxdd.c
+src/mesa/drivers/glide/fxsetup.c
+exit=1
+    == fxdd.c
+    1659: <<<<<<< b7a040f
+    1660: static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.107-nv10]";
+    1661: =======
+    1662: static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.106-quality]";
+    1663: >>>>>>> origin/retro3dfx-0106-quality
+    ----
+    == fxsetup.c
+    47: <<<<<<< b7a040f
+    48: #include "fxd3psse.h"   /* [retro3dfx 0.1.105 candidate] RETROGL_D3PALSSE */
+    49: =======
+    50: #include "fxlodbias.h"  /* [retro3dfx 0.1.106 I4] the LOD bias rule */
+    51: >>>>>>> origin/retro3dfx-0106-quality
+    ----
+$ git merge-tree --write-tree --name-only 436316a origin/retro3dfx-0106-quality
+19f20872efb0a1cb97902c1f97de7eb8eb1b898c
+src/mesa/drivers/glide/fxdd.c
+src/mesa/drivers/glide/fxsetup.c
+exit=1
+    == fxdd.c
+    1659: <<<<<<< 436316a
+    1660: static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.107-nv10]";
+    1661: =======
+    1662: static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.106-quality]";
+    1663: >>>>>>> origin/retro3dfx-0106-quality
+    ----
+    == fxsetup.c
+    47: <<<<<<< 436316a
+    48: #include "fxd3psse.h"   /* [retro3dfx 0.1.105 candidate] RETROGL_D3PALSSE */
+    49: =======
+    50: #include "fxlodbias.h"  /* [retro3dfx 0.1.106 I4] the LOD bias rule */
+    51: >>>>>>> origin/retro3dfx-0106-quality
+    ----
+$ git merge-tree --write-tree --name-only cff1231 origin/retro3dfx-0106-quality
+eed259c735a72f6dbb4a5f9a9af004f0d30ead09
+src/mesa/drivers/glide/fxdd.c
+src/mesa/drivers/glide/fxsetup.c
+exit=1
+    == fxdd.c
+    1659: <<<<<<< cff1231
+    1660: static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.107-nv10]";
+    1661: =======
+    1662: static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.106-quality]";
+    1663: >>>>>>> origin/retro3dfx-0106-quality
+    ----
+    == fxsetup.c
+    47: <<<<<<< cff1231
+    48: #include "fxd3psse.h"   /* [retro3dfx 0.1.105 candidate] RETROGL_D3PALSSE */
+    49: =======
+    50: #include "fxlodbias.h"  /* [retro3dfx 0.1.106 I4] the LOD bias rule */
+    51: >>>>>>> origin/retro3dfx-0106-quality
+    ----

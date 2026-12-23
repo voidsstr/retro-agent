@@ -1,0 +1,73 @@
+# dll_mutants_round2.py, run 2026-12-22 on the dev host (Wine, the recording fake Glide; NV10S2_RUN=300+i, 4 workers): the fork at 436316a with one change each, built with build-mesafx-retail.sh and the shipping flags, run through the whole matrix (nv10s2_wine.sh) and judged by nv10s2_check.py as they now stand; the shipped DLL is 16d935a0
+D0 control: unmutated, must PASS: md5 853e0c1ee3c79f9362a8efe0841e8715 (PE and export time/checksum zeroed bfe20be2a8604e69f155ad361a7a6306), tag ok; equal to the shipped DLL but for the PE and export time stamps and the checksum; PASSED as it must (rc 0; -)
+D1 the unit-1 target exemption removed (the design's buggy hook: FX_FALLBACK_TEXTURE_MAP for P2/P4's normalisation cube on unit 1): md5 f623f741c439e3e1c710d865525f1a61 (PE and export time/checksum zeroed da0073b2aea80083aacba1691a13d63b), tag ok; KILLED (rc 1; 14 FAIL line(s); first: FAIL ft: the draws under combiners were classified [('amb', '-', 's2', 'zero', '0x0', '0'), ('color', 'modulate', 's2', 'drop', '0x0', '0'), ('falloff', '-', 's2', 'zero', '0x0', '0'), ('bump_l', '-', 'soft', 'zero', '0x1', '1'), ('color', 'modulate', 's2', 'd)
+      also: FAIL f: S1's counters on S2's line ('flat', '8', '8', '5', '0') (S2's conversions 5), S1's DLL in s1f says [('flat', '8', '8', '1', '0')]
+      also: FAIL s2t: D 15 (F0 P2 bump.L): kind/var/why/raw/soft ('bump_l', '-', 'soft', '0x1', '1'), expected ('bump_l', '-', 's2', '0x0', '0')
+      also: FAIL s2t: D 19 (F0 P4 bump.H): kind/var/why/raw/soft ('spec', '-', 'soft', '0x1', '1'), expected ('spec', '-', 's2', '0x0', '0')
+D2 the unit-0 target exemption removed (falloff with a cube on unit 0): md5 63306c9e30876ff788152624755c94fd (PE and export time/checksum zeroed 045cf3bd81ee57d623fac59f003608bf), tag ok; KILLED (rc 1; 3 FAIL line(s); first: FAIL s2t: D 50 (S2 falloff, cube on unit 0): kind/var/why/raw/soft ('falloff', '-', 'soft', '0x1', '1'), expected ('falloff', '-', 'unit0', '0x0', '0'))
+      also: FAIL s2t: 4 conversion(s), 3 soft draw(s)
+      also: FAIL s2t: counters not exercised ['why unit0'], or sw/other/unclassified non-zero (0, 0, 0)
+D3 the fxcb_unit_served exemption removed (a leftover COMBINE the Napalm cannot set): md5 2024ca13f86d92470a3e4b820bf638c8 (PE and export time/checksum zeroed 2d16a86de03bd729435f921cf22cb82c), tag ok; KILLED (rc 1; 2 FAIL line(s); first: FAIL s2t: D 51 (S2 falloff, unserved COMBINE on unit 0): kind/var/why/raw/soft ('falloff', '-', 'soft', '0x40', '1'), expected ('falloff', '-', 's2', '0x0', '0'))
+      also: FAIL s2t: 4 conversion(s), 3 soft draw(s)
+D4 the classifier not called from fx_check_IsInHardware: md5 dda8ab2004b232b2517012fc386db982 (PE and export time/checksum zeroed 6f78d04c4c2faf7c2e331e28dc115c4d), tag ok; KILLED (rc 1; 39 FAIL line(s); first: FAIL ft: the draws under combiners were classified [('unknown', '-', '-', 'zero', '0x0', '0'), ('unknown', '-', '-', 'drop', '0x0', '0'), ('unknown', '-', '-', 'zero', '0x0', '0'), ('unknown', '-', '-', 'zero', '0x0', '0'), ('unknown', '-', '-', 'drop', '0x0',)
+      also: FAIL ft: 14 D line(s) under combiners with a value the ICD does not name (unclassified?), first [(11, 'why=-'), (12, 'why=-'), (13, 'why=-')]
+      also: FAIL ft: nv10 totals ('flat', '17', '0', '0', '0', '0'), the trace's D lines add up to ('flat', '17', '0', '0', '0', '0') (first differences [(10, '17', '3'), (16, '8', '1'), (17, '8', '1'), (22, '000
+      also: FAIL ft: S1's counters zero 8, dropped by the colour-mask rule 8, soft drops 0 - the D lines: 1 dropped (0 soft), 1 drawn with source alpha 0
+D5 the fallback bits and soft not recorded (fxtris.c's hook removed): md5 bd683316baae5efa161d42970da4cca5 (PE and export time/checksum zeroed 9fd85e9d9f913f6614666cdcb01e5fab), tag ok; KILLED (rc 1; 11 FAIL line(s); first: FAIL ft: the draws under combiners were classified [('amb', '-', 's2', 'zero', '0x0', '0'), ('color', 'modulate', 's2', 'drop', '0x0', '0'), ('falloff', '-', 's2', 'zero', '0x0', '0'), ('bump_l', '-', 's2', 'zero', '0x0', '0'), ('color', 'modulate', 's2', 'dro)
+      also: FAIL ft: 1 conversion(s), but 0 draw(s) soft (at least 1)
+      also: FAIL s2t: D 52 (S2 falloff, bordered texture): kind/var/why/raw/soft ('falloff', '-', 's2', '0x0', '0'), expected ('falloff', '-', 'soft', '0x80', '1')
+      also: FAIL s2t: D 53 (S2 falloff, front and back): kind/var/why/raw/soft ('falloff', '-', 's2', '0x0', '0'), expected ('falloff', '-', 'soft', '0x2', '1')
+D6 the trace's chg flag inverted: md5 162188de856df5ba4d2d61cdb0e50024 (PE and export time/checksum zeroed 92e02e9a8c5a5259e0e78133c1db8564), tag ok; KILLED (rc 1; 86 FAIL line(s); first: FAIL ft: the model says chg=1 for 'Enable GL_REGISTER_COMBINERS_NV err=GL_NO_ERROR chg=0', the trace 0)
+      also: FAIL ft: the model says chg=1 for 'Disable GL_REGISTER_COMBINERS_NV err=GL_NO_ERROR chg=0', the trace 0
+      also: FAIL ft: the model says chg=1 for 'Enable GL_REGISTER_COMBINERS_NV err=GL_NO_ERROR chg=0', the trace 0
+      also: FAIL ft: the model says chg=1 for 'CombinerParameteriNV GL_NUM_GENERAL_COMBINERS_NV 2 err=GL_NO_ERROR chg=0', the trace 0
+D7 S1's exit back: an NV draw leaves before every texture rule (no border or one-TMU soft): md5 34ac096aef4df1c2ece45fc2644c6e89 (PE and export time/checksum zeroed 5adad78eea36a0c8b10642769d7e7e75), tag ok; KILLED (rc 1; 3 FAIL line(s); first: FAIL s2t: D 52 (S2 falloff, bordered texture): kind/var/why/raw/soft ('falloff', '-', 's2', '0x0', '0'), expected ('falloff', '-', 'soft', '0x80', '1'))
+      also: FAIL s2t: 2 conversion(s), but 2 draw(s) soft (at least 3)
+      also: FAIL s2t: 2 conversion(s), 3 soft draw(s)
+D8 a serial-keyed cache: emptied before every lookup: md5 8dd0ddcc290c09fd62d7ced2ca4f19ed (PE and export time/checksum zeroed 0770cfe3f6853caf45694e6c4f5a38fd), tag ok; KILLED (rc 1; 34 FAIL line(s); first: FAIL s2t: D 16 (F0 P3 modulate): key c164b025 missed, the cache says hit)
+      also: FAIL s2t: D 20 (F0 P5 specular): key c164b025 missed, the cache says hit
+      also: FAIL s2t: D 23 (F0 P1 translucent): key f0e4df95 missed, the cache says hit
+      also: FAIL s2t: D 24 (F0 P2 translucent): key 8ff2f1e7 missed, the cache says hit
+D9 the unknown programs' hashes not recorded for the totals: md5 0773a8274f8507cc302358270ab7c208 (PE and export time/checksum zeroed bb4c56fe7a86d81c1f6a1adaa369f9ae), tag ok; KILLED (rc 1; 2 FAIL line(s); first: FAIL ft: nv10 totals ('flat', '17', '3', '2', '2', '1'), the trace's D lines add up to ('flat', '17', '3', '2', '2', '1') (first differences [(22, 'none', 'cf4dc2f9 x1, 72486b1d x1')]))
+      also: FAIL s2t: nv10 totals ('flat', '41', '9', '5', '4', '2'), the trace's D lines add up to ('flat', '41', '9', '5', '4', '2') (first differences [(22, 'none', 'a37e2494 x3, 2b7fad53 x1, 07c751d2 x1')])
+D10 the trace read and the pipeline hooked without the switch (fxnvInstall outside fxnv10_installs): md5 cc5bda7cc018e759570c62784e465d5d (PE and export time/checksum zeroed 46fd0e7a7bcb4b2d1df1b918fcaf1594), tag ok; KILLED (rc 1; 3 FAIL line(s); first: FAIL ut: RETROGL_NV10 unset, yet a trace file was written)
+      also: FAIL ut: RETROGL_NV10 unset, yet C:\retrogl.log mentions RETROGL_NV10_TRACE
+      also: FAIL ut vs u: C:\retrogl.log differs
+D11 draws outside combiners counted too: md5 e9f556a57c510fb801a6a1316928e997 (PE and export time/checksum zeroed a3056501617026b6ef0065220f617138), tag ok; KILLED (rc 1; 12 FAIL line(s); first: FAIL ft: nv10 totals ('flat', '31', '3', '2', '2', '1'), the trace's D lines add up to ('flat', '17', '3', '2', '2', '1') (first differences [(1, '31', '17'), (6, '9', '7'), (7, '7', '5'), (10, '14', '2')]))
+      also: FAIL ft: totals say software 0 / other 14 / unclassified 0 (must be 0)
+      also: FAIL f: nv10 totals ('flat', '17', '3', '2', '2', '1', '7', '5'), not ft's (the same draws)
+      also: FAIL n1: nv10 totals ('flat', '17', '3', '2', '2', '1', '7', '5'), not ft's (the same draws)
+D12 no cap: RETROGL_NV10_TRACE_MB ignored: md5 8915bbb40786b29c7cfcb56941f64c36 (PE and export time/checksum zeroed 65723b9ab5d0c6a9c9f73808a22f6907), tag ok; KILLED (rc 1; 1 FAIL line(s); first: FAIL s2cap: 0 T line(s), last ('X', 13581), 3006542 bytes)
+D13 the matcher's colour mask reads the alpha bit as R: md5 0836f4e36fabad38acb5693b6f417bd0 (PE and export time/checksum zeroed ba2fcab90f05ef9bcf97bbadb6836a53), tag ok; KILLED (rc 1; 22 FAIL line(s); first: FAIL ft: the draws under combiners were classified [('unknown', '-', 'form', 'zero', '0x0', '0'), ('color', 'modulate', 's2', 'drop', '0x0', '0'), ('unknown', '-', 'form', 'zero', '0x0', '0'), ('unknown', '-', 'form', 'zero', '0x0', '0'), ('color', 'modulate',)
+      also: FAIL s2t: D 12 (F0 A ambient): kind/var/why/raw/soft ('unknown', '-', 'form', '0x0', '0'), expected ('amb', '-', 's2', '0x0', '0')
+      also: FAIL s2t: D 14 (F0 P1 falloff): kind/var/why/raw/soft ('unknown', '-', 'form', '0x0', '0'), expected ('falloff', '-', 's2', '0x0', '0')
+      also: FAIL s2t: D 15 (F0 P2 bump.L): kind/var/why/raw/soft ('unknown', '-', 'form', '0x0', '0'), expected ('bump_l', '-', 's2', '0x0', '0')
+D14 a draw classified on the render-mode/stencil early return keeps the last draw's decision: md5 73cbc2302d07683b812fc54cefda9e50 (PE and export time/checksum zeroed 752163b75b363bde9566270921c9b44e), tag ok; KILLED (rc 1; 4 FAIL line(s); first: FAIL s2t: D 55 (S2 falloff, feedback): kind/var/why/raw/soft ('color', 'modulate', 's2', '0x10', '0'), expected ('falloff', '-', 's2', '0x10', '0'))
+      also: FAIL s2t: D 55 (S2 falloff, feedback): 0 lookup(s) since the last D, expected 1
+      also: FAIL s2t: D 58 (S2 colour, two-sided stencil): kind/var/why/raw/soft ('bump_l', '-', 'soft', '0x8', '1'), expected ('color', 'modulate', 'soft', '0x8', '1')
+      also: FAIL s2t: D 58 (S2 colour, two-sided stencil): 0 lookup(s) since the last D, expected 1
+D15 glCombinerInputNV not traced (one entry point left unwrapped): md5 8fec3cf7894023f3a9207a7b156f15bf (PE and export time/checksum zeroed 47d965a54fd0a7687082e6af095a555d), tag ok; KILLED (rc 1; 67 FAIL line(s); first: FAIL ft: D n=11 serial 15, 2 after the last D, but 9 chg=1 line(s) between)
+      also: FAIL ft: N before D n=11 is not the model's state: s0rgb GL_CONSTANT_COLOR0_NV/GL_EXPAND_NORMAL_NV/GL_RGB;GL_TEXTURE0_ARB/GL_EXPAND_NORMAL_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_U
+      also: FAIL ft: D n=12 serial 25, 15 after the last D, but 6 chg=1 line(s) between
+      also: FAIL ft: N before D n=12 is not the model's state: s0rgb GL_TEXTURE0_ARB/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_PRIMARY_COLOR_NV/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_TEXTURE1_ARB/GL_UNSIGNED_IDENTITY_NV/GL_RG
+D16 the N line written once per context, not when the program changes: md5 b0cd18477aab245fc5be332eb06a0a6d (PE and export time/checksum zeroed c5e6aeaa7b4b016723a6f6a37d2662d5), tag ok; KILLED (rc 1; 49 FAIL line(s); first: FAIL ft: D n=12: an N line missing, the model says needed)
+      also: FAIL ft: D n=13: an N line missing, the model says needed
+      also: FAIL ft: D n=14: an N line missing, the model says needed
+      also: FAIL ft: D n=15: an N line missing, the model says needed
+D17 K written only for a clear with the colour or depth bit (the frame mark the old comments described): md5 fef7405d6786a612f1a3ce483de2a18a (PE and export time/checksum zeroed 9b88708cb2e07cc55157d3227a670ca0), tag ok; KILLED (rc 1; 7 FAIL line(s); first: FAIL s2t: probe glClear 0x400, trace ('S', 183, 'blend=off,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD mask=---- depth=on,LEQUAL,0 stencil=on,ALWAYS,0,0xff,0xff,KEEP,DECR_WRAP,KEEP stencil.back=on,ALWAYS,0,0xff,0xff,KEEP,INCR_WRAP,KEEP twoside=1 alpha=off,ALWAYS,0 cu)
+      also: FAIL s2t: D 21 (F0 shadows between): the S line in force says mask=rgb- u0=2d,MODULATE u1=2d,MODULATE, expected ---- off,MODULATE off,MODULATE
+      also: FAIL s2t: D 22 (F0 shadows between): the S line in force says mask=rgb- u0=2d,MODULATE u1=2d,MODULATE, expected ---- off,MODULATE off,MODULATE
+      also: FAIL s2t: probe glClear 0x400, trace ('S', 402, 'blend=off,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD mask=---- depth=on,LEQUAL,0 stencil=on,ALWAYS,0,0xff,0xff,KEEP,DECR_WRAP,KEEP stencil.back=on,ALWAYS,0,0
+D18 S1's counters printed in the wrong order (fxnv_unknown where fxnv_zero belongs): md5 a3b908dc4f6b398ced592f1759f02043 (PE and export time/checksum zeroed 880a4e20646c1f5013418c54a8e8fcec), tag ok; KILLED (rc 1; 2 FAIL line(s); first: FAIL s2t: S1's counters zero 17, dropped by the colour-mask rule 22, soft drops 1 - the D lines: 18 dropped (1 soft), 22 drawn with source alpha 0)
+      also: FAIL s2t: S1's counters on S2's line ('flat', '17', '22', '2', '1') (S2's conversions 3), S1's DLL in s2s1 says [('flat', '22', '17', '2', '1')]
+D19 S1's soft drops printed as 0 (a dead counter again): md5 53f46fdd5ec947bcc132c8cb45a1a0d7 (PE and export time/checksum zeroed a26f1fd91007b3bf6ded71157c32059d), tag ok; KILLED (rc 1; 3 FAIL line(s); first: FAIL s2t: S1's counters zero 22, dropped by the colour-mask rule 17, soft drops 0 - the D lines: 18 dropped (1 soft), 22 drawn with source alpha 0)
+      also: FAIL s2t: counters not exercised ["S1's softdrop"], or sw/other/unclassified non-zero (0, 0, 0)
+      also: FAIL s2t: S1's counters on S2's line ('flat', '22', '17', '2', '0') (S2's conversions 3), S1's DLL in s2s1 says [('flat', '22', '17', '2', '1')]
+D20 fxtris.c counts a soft drop as a colour-mask drop (fxnv_unknown): md5 e89c399b0014ebc6bf33b3514a956c04 (PE and export time/checksum zeroed a32a85672d5cf7c992867d9f85627f94), tag ok; KILLED (rc 1; 3 FAIL line(s); first: FAIL s2t: S1's counters zero 22, dropped by the colour-mask rule 18, soft drops 0 - the D lines: 18 dropped (1 soft), 22 drawn with source alpha 0)
+      also: FAIL s2t: counters not exercised ["S1's softdrop"], or sw/other/unclassified non-zero (0, 0, 0)
+      also: FAIL s2t: S1's counters on S2's line ('flat', '22', '18', '2', '0') (S2's conversions 3), S1's DLL in s2s1 says [('flat', '22', '17', '2', '1')]
+Dold the S2 DLL itself (eb55aa08, built from 883994f: no S1 counters on its totals line): md5 eb55aa08114678eb11d70e9ec78c7787; KILLED (rc 1; 3 FAIL line(s); first: FAIL ft: 0 S2 'nv10 totals' lines)
+      also: FAIL s2t: 0 S2 'nv10 totals' lines
+      also: FAIL s2cap: totals [], 299 draws in the cut trace
+TOTAL 21 mutants, 21 killed; D0 control passed
+exit 0

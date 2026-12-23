@@ -1,0 +1,105 @@
+mutation runs (S0e), 2026-12-23 00:39, mirror /tmp/claude-1000/s/853737761776/scratchpad/nv10s2/s0e/mut/repo
+  input ee7de6885b05961ebf154a6b7eb2f0f9 tests/pytest.ini
+  input 7979836d3919707c9ab30da9e3e946cc tests/python/test_nv10_trace.py
+  input 50f0bcada43a339db44d9f4ac285d68c voodoo-cleanroom/tools/nv10_trace_check.py
+  input 3fcf9c58a32a10da963117c284b035dc voodoo-cleanroom/tools/nv10_trace_reduce.py
+  input faecc48ac505722283415b3da746da03 voodoo-cleanroom/tools/fixtures/nv10_retail_calls.json
+  input 2ec5835e9b0523b717522ed9fa14a4b2 voodoo-cleanroom/tools/fixtures/nv10_live_demo1.trace
+BASELINE 43 passed, 0 failed, 0 errors
+C1   KILLED   nv10_trace_check.py | the translucent list's depth function is the design's literal LESS | 31 passed, 12 failed, 0 errors | failing: test_blend_light_unit1_t_is_zero, test_cli_exit_status, test_fixture_covers_every_reducer_feature, test_fixture_passes_every_check, test_fog_light_depth_equal_or_the_caps, test_lists_fail_on_a_shadow_after_the_translucent_list, test_lists_fail_on_one_list_with_two_functions, test_per_draw_reports_s2s_kind_for_every_draw, test_state_translucent_depth_is_lequal_not_the_designs_less, test_state_translucent_list_stencil_is_always, test_totals_capped_trace_may_only_be_below, test_totals_complete_trace_must_equal
+C2   KILLED   nv10_trace_check.py | the translucent list may use any stencil function | 42 passed, 1 failed, 0 errors | failing: test_state_translucent_list_stencil_is_always
+C3   KILLED   nv10_trace_check.py | P1's current coordinate read at S (component 0), not T | 42 passed, 1 failed, 0 errors | failing: test_state_p1_reads_t_of_one_half
+C4   KILLED   nv10_trace_check.py | P2's primary colour recorded but not judged | 42 passed, 1 failed, 0 errors | failing: test_p2colour_is_the_depth_fills_black
+C5   KILLED   nv10_trace_check.py | P3/P5's unit 1 texgen: S and T are enough | 42 passed, 1 failed, 0 errors | failing: test_state_p3p5_unit1_texgen_strq
+C6   KILLED   nv10_trace_check.py | P4's unit-1 array judged by its GL stride (0 or 16), not its bytes | 42 passed, 1 failed, 0 errors | failing: test_state_p4_unit1_array_is_16_bytes_whatever_its_gl_stride
+C7   KILLED   nv10_trace_check.py | P2 colour recorded for P4 draws, not P2 | 42 passed, 1 failed, 0 errors | failing: test_p2colour_is_the_depth_fills_black
+C8   KILLED   nv10_trace_check.py | one list may mix depth or stencil functions | 42 passed, 1 failed, 0 errors | failing: test_lists_fail_on_one_list_with_two_functions
+C9   KILLED   nv10_trace_check.py | a draw with combiners off inside a list is accepted | 42 passed, 1 failed, 0 errors | failing: test_lists_fail_on_a_draw_with_combiners_off_inside_a_list
+C10  KILLED   nv10_trace_check.py | a translucent list does not end the light | 42 passed, 1 failed, 0 errors | failing: test_lists_fail_on_a_shadow_after_the_translucent_list
+C11  KILLED   nv10_trace_check.py | a shadow is allowed after the global list (a third list is the limit) | 42 passed, 1 failed, 0 errors | failing: test_lists_fail_on_a_shadow_after_the_global_list
+C12  KILLED   nv10_trace_check.py | a shadow in the view's segment (before its light's clear) is accepted | 42 passed, 1 failed, 0 errors | failing: test_lists_fail_on_a_shadow_before_its_lights_clear
+C13  KILLED   nv10_trace_check.py | a '# window' line does not reset the contexts | 40 passed, 3 failed, 0 errors | failing: test_fixture_passes_every_check, test_replay_fails_on_a_wrong_chg_flag
+C14  KILLED   nv10_trace_check.py | a window keeps the replayed combiner state of the last one | 39 passed, 4 failed, 0 errors | failing: test_fixture_passes_every_check, test_replay_fails_on_a_missing_n_line, test_replay_fails_on_a_wrong_chg_flag
+C15  KILLED   nv10_trace_check.py | a full trace may skip sequence numbers | 42 passed, 1 failed, 0 errors | failing: test_format_sequence_numbers
+C16  KILLED   nv10_trace_check.py | a reduced fixture's numbers may repeat | 42 passed, 1 failed, 0 errors | failing: test_format_sequence_numbers
+C17  KILLED   nv10_trace_check.py | records after the T line are accepted | 42 passed, 1 failed, 0 errors | failing: test_format_sequence_numbers
+C18  KILLED   nv10_trace_check.py | any format version is accepted | 41 passed, 2 failed, 0 errors | failing: test_cli_exit_status, test_format_scrubbed_values_only_in_a_reduced_fixture
+C19  KILLED   nv10_trace_check.py | a scrubbed vector value is accepted outside a reduced fixture | 42 passed, 1 failed, 0 errors | failing: test_format_scrubbed_values_only_in_a_reduced_fixture
+C20  KILLED   nv10_trace_check.py | a scrubbed S value is accepted outside a reduced fixture | 42 passed, 1 failed, 0 errors | failing: test_format_scrubbed_values_only_in_a_reduced_fixture
+C21  KILLED   nv10_trace_check.py | a GL error left by a combiner call is not a failure | 42 passed, 1 failed, 0 errors | failing: test_errors_fail_on_a_gl_error_not_on_a_pending_one
+C22  KILLED   nv10_trace_check.py | a pending error (err=?) is judged as an error | 36 passed, 7 failed, 0 errors | failing: test_blend_light_unit1_t_is_zero, test_cli_exit_status, test_errors_fail_on_a_gl_error_not_on_a_pending_one, test_fixture_passes_every_check, test_fog_light_depth_equal_or_the_caps, test_totals_capped_trace_may_only_be_below, test_totals_complete_trace_must_equal
+C23  KILLED   nv10_trace_check.py | a call that left an error is applied to the model | 42 passed, 1 failed, 0 errors | failing: test_errors_fail_on_a_gl_error_not_on_a_pending_one
+C24  KILLED   nv10_trace_check.py | no draw-time check of the N line in force | 42 passed, 1 failed, 0 errors | failing: test_replay_fails_on_a_missing_n_line
+C25  KILLED   nv10_trace_check.py | an N field is never compared with the calls | 42 passed, 1 failed, 0 errors | failing: test_replay_fails_on_a_wrong_n_field
+C26  KILLED   nv10_trace_check.py | chg is never judged | 40 passed, 3 failed, 0 errors | failing: test_errors_fail_on_a_gl_error_not_on_a_pending_one, test_replay_fails_on_a_wrong_chg_flag
+C27  KILLED   nv10_trace_check.py | S2's kind is not compared with the program the calls set | 41 passed, 2 failed, 0 errors | failing: test_cli_exit_status, test_kinds_fail_on_a_wrong_draw_record
+C28  KILLED   nv10_trace_check.py | soft=1 is not seen | 42 passed, 1 failed, 0 errors | failing: test_kinds_fail_on_a_wrong_draw_record
+C29  KILLED   nv10_trace_check.py | act=sw and act=? are accepted under combiners | 41 passed, 2 failed, 0 errors | failing: test_kinds_fail_on_a_wrong_draw_record
+C30  KILLED   nv10_trace_check.py | why is not judged | 42 passed, 1 failed, 0 errors | failing: test_kinds_fail_on_a_wrong_draw_record
+C31  KILLED   nv10_trace_check.py | kind=unknown is not flagged by name | 42 passed, 1 failed, 0 errors | failing: test_kinds_fail_on_a_wrong_draw_record
+C32  KILLED   nv10_trace_check.py | an unclassified draw is not counted | 42 passed, 1 failed, 0 errors | failing: test_kinds_fail_on_a_wrong_draw_record
+C33  KILLED   nv10_trace_check.py | a program call matched by function, stage, portion and variable only | 42 passed, 1 failed, 0 errors | failing: test_programs_fail_on_a_changed_call
+C34  KILLED   nv10_trace_check.py | P3/P5's ZERO-inverted B input named modulate | 25 passed, 18 failed, 0 errors | failing: test_blend_light_unit1_t_is_zero, test_cli_exit_status, test_fixture_covers_every_reducer_feature, test_fixture_passes_every_check, test_fog_light_depth_equal_or_the_caps, test_kinds_fail_on_a_wrong_draw_record, test_state_p1_reads_t_of_one_half, test_state_p3p5_unit1_texgen_strq, test_state_translucent_depth_is_lequal_not_the_designs_less, test_state_translucent_list_stencil_is_always, test_totals_capped_trace_may_only_be_below, test_totals_complete_trace_must_equal
+C35  KILLED   nv10_trace_check.py | the passes never drawn are not listed | 42 passed, 1 failed, 0 errors | failing: test_fixture_passes_every_check
+C36  KILLED   nv10_trace_check.py | a blend light's unit-1 T is not judged | 42 passed, 1 failed, 0 errors | failing: test_blend_light_unit1_t_is_zero
+C37  KILLED   nv10_trace_check.py | a fog light may use depth ALWAYS | 42 passed, 1 failed, 0 errors | failing: test_fog_light_depth_equal_or_the_caps
+C38  KILLED   nv10_trace_check.py | a blend light is never recognised | 42 passed, 1 failed, 0 errors | failing: test_blend_light_unit1_t_is_zero
+C39  KILLED   nv10_trace_check.py | a blend light's unit-1 texgen is not judged | 42 passed, 1 failed, 0 errors | failing: test_blend_light_unit1_t_is_zero
+C40  KILLED   nv10_trace_check.py | a blend light's depth function is not judged | 42 passed, 1 failed, 0 errors | failing: test_blend_light_unit1_t_is_zero
+C41  KILLED   nv10_trace_check.py | the must-be-zero totals are not judged | 37 passed, 6 failed, 0 errors | failing: test_totals_must_be_zero_over_the_whole_run
+C42  KILLED   nv10_trace_check.py | a capped trace's counts are not compared | 42 passed, 1 failed, 0 errors | failing: test_totals_capped_trace_may_only_be_below
+C43  KILLED   nv10_trace_check.py | a complete trace compared like a capped one | 42 passed, 1 failed, 0 errors | failing: test_totals_complete_trace_must_equal
+C44  KILLED   nv10_trace_check.py | unknown programs in the totals are not judged | 42 passed, 1 failed, 0 errors | failing: test_totals_must_be_zero_over_the_whole_run
+C45  KILLED   nv10_trace_check.py | the first totals line is read, not the last | 41 passed, 2 failed, 0 errors | failing: test_totals_capped_trace_may_only_be_below, test_totals_complete_trace_must_equal
+C46  KILLED   nv10_trace_check.py | why_form is not among the must-be-zero counts | 42 passed, 1 failed, 0 errors | failing: test_totals_must_be_zero_over_the_whole_run
+C47  KILLED   nv10_trace_check.py | per-draw output: draws with combiners off are not written | 42 passed, 1 failed, 0 errors | failing: test_per_draw_reports_s2s_kind_for_every_draw
+C48  KILLED   nv10_trace_check.py | the exit status is 0 whatever the result | 42 passed, 1 failed, 0 errors | failing: test_cli_exit_status
+C49  KILLED   nv10_trace_check.py | an unusable trace exits 1, like a failed check | 42 passed, 1 failed, 0 errors | failing: test_cli_exit_status
+K1   SURVIVED nv10_trace_check.py | CONTROL: a comment reworded | 43 passed, 0 failed, 0 errors
+K2   SURVIVED nv10_trace_check.py | CONTROL: six examples kept per check, not five | 43 passed, 0 failed, 0 errors
+R1   KILLED   nv10_trace_reduce.py | texgen planes kept | 42 passed, 1 failed, 0 errors | failing: test_fixture_holds_no_game_data
+R2   KILLED   nv10_trace_reduce.py | cur.tc1 never scrubbed | 42 passed, 1 failed, 0 errors | failing: test_fixture_holds_no_game_data
+R3   KILLED   nv10_trace_reduce.py | texture matrices kept | 42 passed, 1 failed, 0 errors | failing: test_fixture_holds_no_game_data
+R4   KILLED   nv10_trace_reduce.py | N's c1 kept | 42 passed, 1 failed, 0 errors | failing: test_fixture_holds_no_game_data
+R5   KILLED   nv10_trace_reduce.py | a NULL vector pointer scrubbed too | 42 passed, 1 failed, 0 errors | failing: test_fixture_holds_no_game_data
+R6   KILLED   nv10_trace_reduce.py | P1's T of 0.5 not kept | 42 passed, 1 failed, 0 errors | failing: test_fixture_holds_no_game_data
+R7   KILLED   nv10_trace_reduce.py | the feature 'split' not sought | 42 passed, 1 failed, 0 errors | failing: test_fixture_covers_every_reducer_feature
+R8   KILLED   nv10_trace_reduce.py | the gap rule off: a segment after an unrecorded combiner call is a window | 42 passed, 1 failed, 0 errors | failing: test_reducer_gap_rule_and_refusal
+R9   KILLED   nv10_trace_reduce.py | program calls do not open a gap | 42 passed, 1 failed, 0 errors | failing: test_reducer_gap_rule_and_refusal
+R10  KILLED   nv10_trace_reduce.py | a fixture with features missing is written anyway | 42 passed, 1 failed, 0 errors | failing: test_reducer_gap_rule_and_refusal
+
+per test: the mutants that kill it
+  test_fixture_passes_every_check                                    C1, C13, C14, C22, C34, C35
+  test_fixture_holds_no_game_data                                    R1, R2, R3, R4, R5, R6
+  test_fixture_covers_every_reducer_feature                          C1, C34, R7
+  test_per_draw_reports_s2s_kind_for_every_draw                      C1, C47
+  test_cli_exit_status                                               C1, C18, C22, C27, C34, C48, C49
+  test_programs_fail_on_a_changed_call                               C33
+  test_kinds_fail_on_a_wrong_draw_record                             C27, C28, C29, C30, C31, C32, C34
+  test_state_translucent_list_stencil_is_always                      C1, C2, C34
+  test_state_translucent_depth_is_lequal_not_the_designs_less        C1, C34
+  test_state_p1_reads_t_of_one_half                                  C3, C34
+  test_p2colour_is_the_depth_fills_black                             C4, C7
+  test_state_p3p5_unit1_texgen_strq                                  C5, C34
+  test_state_p4_unit1_array_is_16_bytes_whatever_its_gl_stride       C6
+  test_lists_fail_on_one_list_with_two_functions                     C1, C8
+  test_lists_fail_on_a_draw_with_combiners_off_inside_a_list         C9
+  test_lists_fail_on_a_shadow_after_the_translucent_list             C1, C10
+  test_lists_fail_on_a_shadow_after_the_global_list                  C11
+  test_lists_fail_on_a_shadow_before_its_lights_clear                C12
+  test_format_sequence_numbers                                       C15, C16, C17
+  test_format_scrubbed_values_only_in_a_reduced_fixture              C18, C19, C20
+  test_errors_fail_on_a_gl_error_not_on_a_pending_one                C21, C22, C23, C26
+  test_replay_fails_on_a_missing_n_line                              C14, C24
+  test_replay_fails_on_a_wrong_n_field                               C25
+  test_replay_fails_on_a_wrong_chg_flag                              C13, C14, C26
+  test_totals_capped_trace_may_only_be_below                         C1, C22, C34, C42, C45
+  test_totals_complete_trace_must_equal                              C1, C22, C34, C43, C45
+  test_totals_must_be_zero_over_the_whole_run                        C41, C44, C46
+  test_blend_light_unit1_t_is_zero                                   C1, C22, C34, C36, C38, C39, C40
+  test_fog_light_depth_equal_or_the_caps                             C1, C22, C34, C37
+  test_reducer_gap_rule_and_refusal                                  R8, R9, R10
+
+mutants: 61, killed 59, survived 2 (K1, K2); controls (equivalent, must survive): K1, K2 - all survived
+real mutants surviving: none
+tests killed by no mutant: none

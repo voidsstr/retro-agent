@@ -1,0 +1,18 @@
+nv10s0e: run 3 done:
+icd 16d935a01413855e0319abebc65cb59e 3027029 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/opengl32_retail_v0.1.107-nv10_16d935a0.dll
+arm icd, cfg wait 2300;vid_restart;wait 120;quit
+opengl32.dll in the tree 16d935a01413855e0319abebc65cb59e
+glide3x.dll (recorder) 27943a656dc716db96bc35db3f624e08
+DOOM3.exe 7cd77c22b38c223ef1047083e374875a
+frames 2300, trace MB 4000, image retro-wine-gl:bookworm d1b913d86a3c
+doom3: exited rc=0 after 195s
+total 2148
+total 4112592
+drwxrwx---+ 2 voidsstr voidsstr       4096 Dec 22 23:52 .
+drwxrwx---+ 6 voidsstr voidsstr       4096 Dec 22 23:49 ..
+-rw-rw----+ 1 voidsstr voidsstr 4211136771 Dec 22 23:51 nv10.trace
+-rw-r-----+ 1 voidsstr voidsstr      12774 Dec 22 23:52 qconsole.log
+-rw-r-----+ 1 voidsstr voidsstr     104011 Dec 22 23:52 retrogl.log
+-rwxrwx--x+ 1 voidsstr voidsstr       3043 Dec 22 23:49 run.sh
+-rw-rw----+ 1 voidsstr voidsstr        934 Dec 22 23:52 run.txt
+-rw-rw----+ 1 voidsstr voidsstr       1342 Dec 22 23:49 wine.out

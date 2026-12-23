@@ -1,0 +1,6 @@
+LINEAR_TEXGEN (the modes lightlike looks for): ('obj', 'eye')
+check_run1.txt     rows 1, draws 176, texgen modes refl; rows lightlike could report: 0 (draws 0)
+check_run3.txt     rows 2, draws 590, texgen modes refl; rows lightlike could report: 0 (draws 0)
+check_run4.txt     rows 0, draws 0, texgen modes -; rows lightlike could report: 0 (draws 0)
+check_fixture.txt  rows 1, draws 2, texgen modes refl; rows lightlike could report: 0 (draws 0)
+lightlike candidates in the recorded tables: 0

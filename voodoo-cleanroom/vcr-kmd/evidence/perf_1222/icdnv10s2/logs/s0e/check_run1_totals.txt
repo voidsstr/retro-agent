@@ -1,0 +1,48 @@
+$ python3 -I voodoo-cleanroom/tools/nv10_trace_check.py /home/voidsstr/.cache/nv10s2-s0e/work/run1/nv10.trace --totals /home/voidsstr/.cache/nv10s2-s0e/work/run1/retrogl.log
+  (checker md5 50f0bcada43a339db44d9f4ac285d68c)
+nv10_trace_check (S0e): exe DOOM3.exe, RETROGL_NV10=flat, cap 4000 MB
+tail: cut
+records: C 2368372, D 276236, K 1814, N 237137, S 249959, X 15
+views (clears with the depth bit) 100, stencil-only clears (shadowed lights) 1608, light segments checked 1608
+combiner calls: CombinerInputNV 659744, CombinerOutputNV 376223, CombinerParameterfvNV 94462, CombinerParameteriNV 237182, Disable 3752, Enable 3752, FinalCombinerInputNV 993254, GetIntegerv 3; with an earlier error pending (err=?): 205860, first at seq 2447351
+replay: 237137 N line(s), 3872442 field(s) compared and 24 seeded from them; chg judged on 2368365 call(s), 7 not judgeable (the state was unknown); 0 model reset(s); 0 field(s) compared at draws
+programs drawn (fixture pass, P3/P5 variant): P1 - x48164, P2 - x48164, P3/P5 ignore x94462, P4 - x46347
+programs set: P1 - x48164, P2 - x48164, P3/P5 ignore x94507, P4 - x46347; set without a draw: P3/P5 ignore x45; loop calls 94462
+fixture programs never drawn: A, P3/P5 modulate, P3/P5 inverse
+draws under combiners 237137 (combiners off 39099): kinds bump_l 48164, color 94462, falloff 48164, spec 46347; color ignore 94462; why s2 237137; act drop 94462, zero 142675; soft 0; unclassified 0
+state checked (design section 2): bump_l 48164, color 94462, falloff 48164, spec 46347
+lists (Enable..Disable, by depth kind and stencil function): list ALWAYS x1094, list GEQUAL x2369, translucent ALWAYS x289; draws list 232627, translucent 4510
+P2 primary colour: 0,0,0,1 x48164
+combiners off: shadow 14578; blend lights, unit-1 current: none; fog lights, depth: none
+combiners off with texgen (named | u0 | texgen | u1 | texgen | blend | depth):
+       176  - | cube | r:refl s:refl t:refl | off |  | on,DST_ALPHA,ONE | on,LEQUAL,1
+array strides (pass, array, GL stride, byte stride):
+     22030  bump_l tc0 stride 8 bytes 8
+     26134  bump_l tc0 stride 60 bytes 60
+     48164  bump_l tc1 stride 12 bytes 12
+     43866  color tc0 stride 8 bytes 8
+     50596  color tc0 stride 60 bytes 60
+     21843  spec tc0 stride 8 bytes 8
+     24504  spec tc0 stride 60 bytes 60
+     24504  spec tc1 stride 0 bytes 16
+     21843  spec tc1 stride 16 bytes 16
+totals line (whole run): draws 0: falloff 0, bump_l 0, spec 0, amb 0, color 0 (modulate 0, inverse 0, ignore 0), unknown 0; soft 0, to software 0, other 0, unclassified 0, unknown programs none - cut trace: each count may only be below the totals line (the rest was not recorded)
+CHECKS:
+  format      pass
+  errors      pass
+  programs    pass
+  replay      pass
+  kinds       pass
+  state       pass
+  lists       pass
+  p2colour    pass
+  blendlight  pass
+  foglight    pass
+  totals      FAIL x9
+      seq -: draws: the trace 237137, above the totals line 0
+      seq -: falloff: the trace 48164, above the totals line 0
+      seq -: bump_l: the trace 48164, above the totals line 0
+      seq -: spec: the trace 46347, above the totals line 0
+      seq -: color: the trace 94462, above the totals line 0
+RESULT: FAIL (totals)
+exit status 1, 7.5 s

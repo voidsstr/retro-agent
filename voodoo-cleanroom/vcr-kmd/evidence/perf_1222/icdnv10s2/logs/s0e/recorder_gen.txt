@@ -1,0 +1,1 @@
+glide3rec_gen: 67 glide3x entry points (recording vertices and the state)

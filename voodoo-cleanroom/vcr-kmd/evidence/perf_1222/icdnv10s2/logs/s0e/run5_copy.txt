@@ -1,0 +1,28 @@
+$ voodoo-cleanroom/tools/nv10s0e_d3wine.sh copy /tmp/claude-1000/s/853737761776/scratchpad/nv10s2/s0e/run5work
+(the staged tree: /mnt/retro-share/Files/Games-Library/Doom3, read only; /tmp had 15 GB free)
+nv10s0e: copied 17 files to /tmp/claude-1000/s/853737761776/scratchpad/nv10s2/s0e/run5work/d3, each equal to its source; marker NV10S0E_TREE written
+(56 s for the copy and its md5 checks)
+
+== /tmp/claude-1000/s/853737761776/scratchpad/nv10s2/s0e/run5work/tree_md5.txt
+7cd77c22b38c223ef1047083e374875a   DOOM3.exe (equal to the source)
+a7fb662c3af1dcb8c9f8f6017afde98d   version.inf (equal to the source)
+(not recorded)                     base/doomkey (equal to the source)
+0a2843d900347a0bf8c2b556ff8652b2   base/game00.pk4 (equal to the source)
+197f85d31672a7fb5a145e88e0ab3519   base/game01.pk4 (equal to the source)
+425173e95a5a4115127662077e4e877b   base/game02.pk4 (equal to the source)
+882c1b0aaad0bf62dde6df43048a9999   base/game03.pk4 (equal to the source)
+e06f4eb67ecbc78f3cc77dfd9a5846eb   base/gamex86.dll (equal to the source)
+71b8d37b2444d3d86a36fd61783844fe   base/pak000.pk4 (equal to the source)
+4bc4f3ba04ec2b4f4837be40e840a3c1   base/pak001.pk4 (equal to the source)
+fa84069e9642ad9aa4b49624150cc345   base/pak002.pk4 (equal to the source)
+f22d8464997924e4913e467e7d62d5fe   base/pak003.pk4 (equal to the source)
+38561a3c73f93f2e6fd31abf1d4e9102   base/pak004.pk4 (equal to the source)
+2afd4ece27d36393b7538d55a345b90d   base/pak005.pk4 (equal to the source)
+a6e7003fa9dcc75073dc02b56399b370   base/pak006.pk4 (equal to the source)
+6319f086f930ec1618ab09b4c20c268c   base/pak007.pk4 (equal to the source)
+9608103a37eb82327c49b35905431f48   base/zz_fleetvideo.pk4 (equal to the source)
+
+== /tmp/claude-1000/s/853737761776/scratchpad/nv10s2/s0e/run5work/d3/NV10S0E_TREE
+nv10s0e copy for workdir /tmp/claude-1000/s/853737761776/scratchpad/nv10s2/s0e/run5work
+made by nv10s0e_d3wine.sh copy on 2026-12-23 06:41:13 UTC from /mnt/retro-share/Files/Games-Library/Doom3: 17 files, each md5-equal to its source (../tree_md5.txt).
+A run changes this tree's opengl32.dll and glide3x.dll. base/doomkey is the CD key file: delete the workdir when the runs are done.

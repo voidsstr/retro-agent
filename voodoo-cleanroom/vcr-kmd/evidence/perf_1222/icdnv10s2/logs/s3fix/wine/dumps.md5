@@ -1,0 +1,16 @@
+# the recorder's Glide streams (C:\glide3rec.dump of each arm): md5, lines, bytes. Too big to keep;
+# nv10s3_check.py compared them (results.txt).
+f8d6eefde11cf473774dbe355e9ec4a0  f3d.dump  4180 lines  89453 bytes
+ff6b68c5cea170aeb4b3da4125ebfc2f  f3.dump  4180 lines  89939 bytes
+2f24936c915b0a99bcc6023adb3aa471  r1d.dump  5411 lines  222436 bytes
+2545f8029d4cd4eff0be97625280a6d0  r1.dump  5788 lines  235752 bytes
+f8d6eefde11cf473774dbe355e9ec4a0  r3d.dump  4180 lines  89453 bytes
+ff6b68c5cea170aeb4b3da4125ebfc2f  r3.dump  4180 lines  89939 bytes
+a7fc588dddbcea5456853d5ee015196b  s3d.dump  19748 lines  399533 bytes
+a7fc588dddbcea5456853d5ee015196b  s3dr.dump  19748 lines  399533 bytes
+b045af8621ee56d404299504b48e63e0  s3v.dump  19748 lines  400443 bytes
+b045af8621ee56d404299504b48e63e0  s3vr.dump  19748 lines  400443 bytes
+2f24936c915b0a99bcc6023adb3aa471  u1d.dump  5411 lines  222436 bytes
+2545f8029d4cd4eff0be97625280a6d0  u1.dump  5788 lines  235752 bytes
+f8d6eefde11cf473774dbe355e9ec4a0  u3d.dump  4180 lines  89453 bytes
+ff6b68c5cea170aeb4b3da4125ebfc2f  u3.dump  4180 lines  89939 bytes

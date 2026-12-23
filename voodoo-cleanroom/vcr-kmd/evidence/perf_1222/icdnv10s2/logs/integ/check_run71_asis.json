@@ -1,0 +1,213 @@
+{
+ "act": {
+  "p1": 65229,
+  "p2": 62712,
+  "p2v": 2517,
+  "p35": 127207,
+  "zero": 62306
+ },
+ "array_strides": {
+  "bump_l tc0 stride 60 bytes 60": 35227,
+  "bump_l tc0 stride 8 bytes 8": 30002,
+  "bump_l tc1 stride 12 bytes 12": 65229,
+  "color tc0 stride 60 bytes 60": 67682,
+  "color tc0 stride 8 bytes 8": 59525,
+  "spec tc0 stride 60 bytes 60": 32743,
+  "spec tc0 stride 8 bytes 8": 29563,
+  "spec tc1 stride 0 bytes 16": 32743,
+  "spec tc1 stride 16 bytes 16": 29563
+ },
+ "blend_light_unit1_t": {},
+ "calls": {
+  "CombinerInputNV": 889566,
+  "CombinerOutputNV": 507154,
+  "CombinerParameterfvNV": 127207,
+  "CombinerParameteriNV": 320236,
+  "Disable": 4691,
+  "Enable": 4692,
+  "FinalCombinerInputNV": 1340262,
+  "GetIntegerv": 3
+ },
+ "checks": {
+  "blendlight": {
+   "examples": [],
+   "failures": 0
+  },
+  "errors": {
+   "examples": [],
+   "failures": 0
+  },
+  "foglight": {
+   "examples": [],
+   "failures": 0
+  },
+  "format": {
+   "examples": [],
+   "failures": 0
+  },
+  "kinds": {
+   "examples": [
+    "seq 195: act=p1 under combiners",
+    "seq 203: act=p2 under combiners",
+    "seq 218: act=p35 under combiners",
+    "seq 250: act=p35 under combiners",
+    "seq 264: act=p1 under combiners"
+   ],
+   "failures": 257665
+  },
+  "lightlike": {
+   "examples": [],
+   "failures": 0
+  },
+  "lists": {
+   "examples": [],
+   "failures": 0
+  },
+  "p2colour": {
+   "examples": [],
+   "failures": 0
+  },
+  "programs": {
+   "examples": [],
+   "failures": 0
+  },
+  "replay": {
+   "examples": [],
+   "failures": 0
+  },
+  "state": {
+   "examples": [],
+   "failures": 0
+  },
+  "totals": {
+   "examples": [],
+   "failures": 0
+  }
+ },
+ "color_variants": {
+  "ignore": 127207
+ },
+ "draws_nv0": 55094,
+ "draws_nv1": 319971,
+ "failed": [
+  "kinds"
+ ],
+ "first_pending_error_seq": 2426093,
+ "fog_light_depth": {},
+ "header": {
+  "cap_mb": 1000,
+  "exe": "DOOM3.exe",
+  "mode": "flat"
+ },
+ "kinds": {
+  "bump_l": 65229,
+  "color": 127207,
+  "falloff": 65229,
+  "spec": 62306
+ },
+ "light_segments_checked": 1774,
+ "list_draws": {
+  "list": 311825,
+  "translucent": 8146
+ },
+ "lists": {
+  "list ALWAYS": 1666,
+  "list GEQUAL": 2587,
+  "translucent ALWAYS": 438
+ },
+ "loop_calls": 127207,
+ "never_seen": [
+  "A",
+  "P3/P5 modulate",
+  "P3/P5 inverse"
+ ],
+ "nv0_kinds": {
+  "shadow": 21238
+ },
+ "nv0_texgen": {
+  "- | cube | r:refl s:refl t:refl | off |  | on,DST_ALPHA,ONE | on,LEQUAL,1": 176
+ },
+ "p2_primary_colour": {
+  "0,0,0,1": 65229
+ },
+ "pass": false,
+ "pending_error_calls": 205860,
+ "programs_drawn": {
+  "P1 -": 65229,
+  "P2 -": 65229,
+  "P3/P5 ignore": 127207,
+  "P4 -": 62306
+ },
+ "programs_set": {
+  "P1 -": 65229,
+  "P2 -": 65229,
+  "P3/P5 ignore": 127471,
+  "P4 -": 62306
+ },
+ "programs_set_without_draw": {
+  "P3/P5 ignore": 264
+ },
+ "records": {
+  "C": 3193811,
+  "D": 375065,
+  "K": 2041,
+  "N": 319971,
+  "S": 336326,
+  "T": 1,
+  "X": 15
+ },
+ "reduced": false,
+ "replay": {
+  "chg_judged": 3193804,
+  "chg_unjudged": 7,
+  "compared": 5221414,
+  "n_lines": 319971,
+  "seeded": 24
+ },
+ "soft": 0,
+ "state_checked": {
+  "bump_l": 65229,
+  "color": 127207,
+  "falloff": 65229,
+  "spec": 62306
+ },
+ "stencil_clears": 1774,
+ "tail": "capped",
+ "tail_note": "",
+ "totals": {
+  "act_drop": 0,
+  "act_q": 0,
+  "act_rm": 0,
+  "act_sw": 0,
+  "act_zero": 799739,
+  "amb": 0,
+  "bump_l": 912387,
+  "color": 1706233,
+  "draws": 4330746,
+  "falloff": 912387,
+  "ignore": 1706233,
+  "inverse": 0,
+  "lookups": 4326664,
+  "misses": 4,
+  "mode": "flat",
+  "modulate": 0,
+  "soft": 0,
+  "spec": 799739,
+  "unclassified": 0,
+  "unknown": 0,
+  "unknown_programs": "none",
+  "why_form": 0,
+  "why_s2": 4330746,
+  "why_soft": 0,
+  "why_unit0": 0,
+  "why_unit1": 0
+ },
+ "totals_note": "capped trace: each count may only be below the totals line (the rest was not recorded)",
+ "unclassified": 0,
+ "unknown_keys": {},
+ "views": 131,
+ "why": {
+  "s2": 319971
+ },
+ "windows": 0
+}

@@ -1,0 +1,22 @@
+$ NV10S0E_CFG='wait 30;vid_restart;wait 10;quit' NV10S0E_QUITWAIT=30 voodoo-cleanroom/tools/nv10s0e_d3wine.sh voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/opengl32_retail_v0.1.107-nv10_16d935a0.dll /tmp/claude-1000/s/853737761776/scratchpad/nv10s2/s0e/run5work/d3 /tmp/claude-1000/s/853737761776/scratchpad/nv10s2/s0e/run5work 5 40 1
+/o/run.sh: line 66:    94 Killed                  wine DOOM3.exe +set fs_basepath 'Z:\d3' +set fs_savepath 'C:\d3save' +set fs_cdpath '' +set logFile 2 +set r_mode -1 +set r_customWidth 640 +set r_customHeight 480 +set r_fullscreen 0 +set r_swapInterval 0 +set r_renderer $REND +set r_useVertexBuffers 0 +set com_machineSpec 0 +execMachineSpec +set image_useNormalCompression 1 +gfxInfo $DEMO > /o/wine.out 2>&1
+nv10s0e: run 5 done:
+icd 16d935a01413855e0319abebc65cb59e 3027029 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/opengl32_retail_v0.1.107-nv10_16d935a0.dll
+arm icd, cfg wait 30;vid_restart;wait 10;quit
+opengl32.dll in the tree 16d935a01413855e0319abebc65cb59e
+glide3x.dll (recorder) ad2918f4c322a6aed2099ae7fed6fced
+DOOM3.exe 7cd77c22b38c223ef1047083e374875a
+frames 40, trace MB 1, image retro-wine-gl:bookworm d1b913d86a3c
+quitwait 30 s, MESA_DEBUG 0
+doom3: HUNG AT QUIT: still running 35s after the demo's timing line (t=55s) - backtraces in hang_bt.txt, killed
+total 2144
+total 1212
+drwxrwxr-x 2 voidsstr voidsstr     180 Dec 23 01:42 .
+drwxrwxr-x 5 voidsstr voidsstr     120 Dec 23 01:41 ..
+-rw-r--r-- 1 voidsstr voidsstr   54941 Dec 23 01:42 hang_bt.txt
+-rw-r--r-- 1 voidsstr voidsstr 1053147 Dec 23 01:42 nv10.trace
+-rw-r--r-- 1 voidsstr voidsstr   12260 Dec 23 01:42 qconsole.log
+-rw-r--r-- 1 voidsstr voidsstr   99240 Dec 23 01:42 retrogl.log
+-rwxrwxr-x 1 voidsstr voidsstr    3294 Dec 23 01:41 run.sh
+-rw-rw-r-- 1 voidsstr voidsstr    1036 Dec 23 01:42 run.txt
+-rw-r--r-- 1 voidsstr voidsstr    1342 Dec 23 01:42 wine.out

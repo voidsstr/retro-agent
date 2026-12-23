@@ -1,0 +1,40 @@
+nv10_trace_check (S0e): exe DOOM3.exe, RETROGL_NV10=flat, cap 1 MB
+tail: capped
+records: C 3192, D 450, K 10, N 321, S 361, T 1, X 15
+views (clears with the depth bit) 1, stencil-only clears (shadowed lights) 3, light segments checked 3
+combiner calls: CombinerInputNV 886, CombinerOutputNV 504, CombinerParameterfvNV 127, CombinerParameteriNV 322, Disable 6, Enable 7, FinalCombinerInputNV 1337, GetIntegerv 3; with an earlier error pending (err=?): 0
+replay: 321 N line(s), 5194 field(s) compared and 24 seeded from them; chg judged on 3185 call(s), 7 not judgeable (the state was unknown); 0 model reset(s); 0 field(s) compared at draws
+programs drawn (fixture pass, P3/P5 variant): P1 - x67, P2 - x67, P3/P5 ignore x127, P4 - x60
+programs set: P1 - x67, P2 - x67, P3/P5 ignore x127, P4 - x60; set without a draw: none; loop calls 127
+fixture programs never drawn: A, P3/P5 modulate, P3/P5 inverse
+draws under combiners 321 (combiners off 129): kinds bump_l 67, color 127, falloff 67, spec 60; color ignore 127; why s2 321; act drop 127, zero 194; soft 0; unclassified 0
+state checked (design section 2): bump_l 67, color 127, falloff 67, spec 60
+lists (Enable..Disable, by depth kind and stencil function): list GEQUAL x5, translucent ALWAYS x1; draws list 303, translucent 18
+P2 primary colour: 0,0,0,1 x67
+combiners off: shadow 7; blend lights, unit-1 current: none; fog lights, depth: none
+combiners off with texgen (named | u0 | texgen | u1 | texgen | blend | depth):
+array strides (pass, array, GL stride, byte stride):
+        24  bump_l tc0 stride 8 bytes 8
+        43  bump_l tc0 stride 60 bytes 60
+        67  bump_l tc1 stride 12 bytes 12
+        47  color tc0 stride 8 bytes 8
+        80  color tc0 stride 60 bytes 60
+        23  spec tc0 stride 8 bytes 8
+        37  spec tc0 stride 60 bytes 60
+        37  spec tc1 stride 0 bytes 16
+        23  spec tc1 stride 16 bytes 16
+totals line (whole run): draws 53185: falloff 10805, bump_l 10805, spec 10385, amb 0, color 21190 (modulate 0, inverse 0, ignore 21190), unknown 0; soft 0, to software 0, other 0, unclassified 0, unknown programs none - capped trace: each count may only be below the totals line (the rest was not recorded)
+CHECKS:
+  format      pass
+  errors      pass
+  programs    pass
+  replay      pass
+  kinds       pass
+  state       pass
+  lists       pass
+  p2colour    pass
+  blendlight  pass
+  foglight    pass
+  lightlike   pass
+  totals      pass
+RESULT: PASS

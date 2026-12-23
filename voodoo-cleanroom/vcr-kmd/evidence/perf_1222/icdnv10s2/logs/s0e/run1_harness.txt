@@ -1,0 +1,21 @@
+/o/run.sh: line 37:    91 Killed                  RETROGL_NV10=flat RETROGL_NV10_TRACE='Z:\o\nv10.trace' RETROGL_NV10_TRACE_MB=$TRACEMB GLIDE3REC_BOARD=napalm wine DOOM3.exe +set fs_basepath 'Z:\d3' +set fs_savepath 'C:\d3save' +set fs_cdpath '' +set logFile 2 +set r_mode -1 +set r_customWidth 640 +set r_customHeight 480 +set r_fullscreen 0 +set r_swapInterval 0 +set r_renderer nv10 +set r_useVertexBuffers 0 +set com_machineSpec 0 +execMachineSpec +set image_useNormalCompression 1 +gfxInfo $DEMO > /o/wine.out 2>&1
+nv10s0e: run 1 done:
+icd 16d935a01413855e0319abebc65cb59e 3027029 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/opengl32_retail_v0.1.107-nv10_16d935a0.dll
+opengl32.dll in the tree 16d935a01413855e0319abebc65cb59e
+glide3x.dll (recorder) 6634583ef833475f409ecaf2890dff9b
+DOOM3.exe 7cd77c22b38c223ef1047083e374875a
+frames 100, trace MB 4000, image retro-wine-gl:bookworm d1b913d86a3c
+doom3: exited rc=137 after 330s
+total 2144
+total 764608
+drwxrwx---+ 2 voidsstr voidsstr      4096 Dec 22 23:42 .
+drwxrwx---+ 4 voidsstr voidsstr      4096 Dec 22 23:36 ..
+-rw-rw----+ 1 voidsstr voidsstr     49579 Dec 22 23:40 bt_all.txt
+-rw-rw----+ 1 voidsstr voidsstr      8102 Dec 22 23:41 bt_main.txt
+-rw-rw----+ 1 voidsstr voidsstr 779633963 Dec 22 23:37 nv10.trace
+-rw-r-----+ 1 voidsstr voidsstr      9092 Dec 22 23:42 qconsole.log
+-rw-r-----+ 1 voidsstr voidsstr     64893 Dec 22 23:42 retrogl.log
+-rwxrwx--x+ 1 voidsstr voidsstr      2002 Dec 22 23:36 run.sh
+-rw-rw----+ 1 voidsstr voidsstr       886 Dec 22 23:42 run.txt
+-rw-rw----+ 1 voidsstr voidsstr   3148907 Dec 22 23:39 screen_hang.xwd
+-rw-rw----+ 1 voidsstr voidsstr      1342 Dec 22 23:36 wine.out

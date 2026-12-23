@@ -1,0 +1,14 @@
+# the NV10 Python tests, one file at a time, against fork 7e8a6e2 and the final DLL 65630394
+# (2026-12-23 12:18 UTC, the dev host; tests/pytest.ini's addopts: -q -rfEs)
+$ python3 -m pytest -p no:cacheprovider tests/python/test_icd_nv10_source.py   (md5 7908e31720bb3d2d43fe9493a55d20f6)
+54 passed in 9.15s
+exit 0
+$ python3 -m pytest -p no:cacheprovider tests/python/test_nv10_trace.py   (md5 d00c0e73e311d9837d0640c30b6ec8d9)
+237 passed in 2.25s
+exit 0
+$ python3 -m pytest -p no:cacheprovider tests/python/test_nvxref.py   (md5 427f5d0f096280c9675492d0df2769c4)
+10 passed in 0.77s
+exit 0
+$ python3 -m pytest -p no:cacheprovider tests/python/test_nvspec_model.py   (md5 6ed86744f096dd29262966c847613f79)
+8 passed in 3.68s
+exit 0

@@ -1,0 +1,4 @@
+$ cd tests && PYTHONDONTWRITEBYTECODE=1 python3 -B -m pytest -p no:cacheprovider python/test_icd_nv10_source.py python/test_nvxref.py python/test_nvspec_model.py   (2026-12-23 07:10 UTC)
+................................................                         [100%]
+48 passed in 9.78s
+exit status 0
