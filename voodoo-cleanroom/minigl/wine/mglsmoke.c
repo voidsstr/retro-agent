@@ -3184,6 +3184,14 @@ static int strictcheck(void)
     if (!log_read(path, &mx))
         W("no %s", path);
     done("strict: both logs exist");
+    {
+        Span all = { { 0, 0 }, { 0xffffffffu, 0xffffffffu } };
+        if (mx_lines(all, "pkt: step B - _fxV2XGetTransport@4(1) returned NULL", NULL, NULL, 0) != 1 ||
+            g2_lines(all, "@xport get abi=1 -> NULL: G2REC_XPORT=0", NULL, 0) != 1)
+            W("not: g2rec's \"@xport get abi=1 -> NULL: G2REC_XPORT=0\" and mglx's \"pkt: step B - "
+              "_fxV2XGetTransport@4(1) returned NULL\"");
+        done("strict: G2REC_XPORT=0 - the fake refuses the transport and mglx draws step B");
+    }
     for (i = 0; i < mx.n; i++) {
         const char *l = mx.s[i];
         if (!strncmp(l, "!!!", 3) && first_bang < 0)
@@ -3234,6 +3242,899 @@ static int strictcheck(void)
     return g_fail ? 1 : 0;
 }
 
+/* ==== the pkt modes: step C (WP8) ========================================================== */
+/*
+ * mglsmoke.exe pkt | pktc | pktv   -> smoke_<mode>.txt, g2rec_<mode>.log, mglx_<mode>.log
+ *
+ * One load, one frame, one unload, with MGLX_STRICT=1, over g2rec's fake transport: a memory
+ * FIFO whose every committed packet g2rec decodes into its log ("@pkt3" and one "@pv" line a
+ * vertex) and checks - a hole, a word past the committed end, a header that does not count
+ * the words written, packets under an LFB lock, and with vertex continuation live a Glide
+ * draw after packets with no forget() (each a "!!! XPORT" line). pkt draws with the emitters
+ * as built (the x87 bodies for the 7- and 9-word layouts), pktc with MGLX_EMIT=c, pktv with
+ * MGLX_VALIDATE=1 and G2REC_XPORT_V2TC=1. run.sh compares the three packet streams word for
+ * word.
+ *
+ * The shapes, each between two marks, textured with GL_MODULATE and Z-tested, so Glide's
+ * layout is X Y C Z Wb S0 T0 (an x87 body's); every vertex has its own colour, which is how a
+ * vertex is told in the log:
+ *   strip  a 40-vertex GL_TRIANGLE_STRIP: 38 triangles, a 15-vertex start then continuations
+ *   fan    a 20-vertex GL_TRIANGLE_FAN: a 15-vertex fan start, then a fan continuation
+ *   tris   12 GL_TRIANGLES: independent-triangle packets of 15, 15 and 6 vertices
+ *   twist  GL_CULL_FACE on, a 16-vertex strip whose band twists, so triangles 3-8 face away:
+ *          mglx culls them and starts again at triangle 9 - an odd start, the sign flipped
+ *   degen  GL_CULL_FACE on, two bands joined by two repeated vertices: triangles 4-7 have no
+ *          area and are culled; the start at triangle 8 is even, the sign kept
+ *   clip   9 GL_TRIANGLES, the fifth with a vertex left of the screen: packets for the first
+ *          four, then step B for the rest of the batch (the clipped polygon, the last four),
+ *          in GL's order
+ *   lfb    a strip, glReadPixels (grLfbLock/grLfbUnlock), a strip: the first strip's packets
+ *          before the lock, none inside it, the second's after the unlock
+ * Checked for each: the triangles in order (GL's, the culled ones left out) against the
+ * packets and step B's draws unrolled; the packet forms, sizes and sign bits; every word - X
+ * and Y within 0.05 of the vertex, the packed colour exact, Z 32767.5 (+-0.5) and Wb 1. And
+ * over the run: mglx says step C with the mode's emitter and validator; g2rec answered the
+ * transport, raised no alarm, and decoded as many packets and vertices as mglx says it wrote.
+ */
+#define PK_MAXV 48
+#define PC_RGB (1u << 10)
+#define PC_A (1u << 11)
+#define PC_Z (1u << 12)
+#define PC_WB (1u << 13)
+#define PC_W0 (1u << 14)
+#define PC_ST0 (1u << 15)
+#define PC_W1 (1u << 16)
+#define PC_ST1 (1u << 17)
+#define PC_PC (1u << 28)
+enum { PS_STRIP, PS_FAN, PS_TRIS, PS_TWIST, PS_DEGEN, PS_CLIP, PS_LFB1, PS_LFB2, PS_N };
+static const char *const ps_name[PS_N] = { "strip", "fan", "tris", "twist", "degen", "clip", "lfb strip 1",
+                                           "lfb strip 2" };
+typedef struct {
+    GLenum prim;
+    int cull, n;
+    float xy[PK_MAXV][2], st[PK_MAXV][2];
+    GLubyte rgba[PK_MAXV][4];
+    int ntri, keep[PK_MAXV];        /* GL's triangles and which of them GL draws */
+} PkShape;
+static PkShape pks[PS_N];
+static Mark pkm[PS_N][2], pkm_lock[2], pkm_all[2];
+
+/* vertex i of shape s: R 3 + 6i, G 40 + 20s, B 255 - 5i, A 255 */
+static void ps_vert(int s, int i, double x, double y)
+{
+    PkShape *p = &pks[s];
+    p->xy[i][0] = (float)x;
+    p->xy[i][1] = (float)y;
+    p->st[i][0] = (float)(x / 64.0);
+    p->st[i][1] = (float)(y / 64.0);
+    p->rgba[i][0] = (GLubyte)(3 + 6 * i);
+    p->rgba[i][1] = (GLubyte)(40 + 20 * s);
+    p->rgba[i][2] = (GLubyte)(255 - 5 * i);
+    p->rgba[i][3] = 255;
+    if (i >= p->n)
+        p->n = i + 1;
+}
+static void band(int s, int first, int cols, double x0, int twist_from, int twist_to)
+{
+    int i;
+    for (i = 0; i < cols; i++) {
+        int tw = i >= twist_from && i < twist_to;
+        ps_vert(s, first + 2 * i, x0 + 30 * i, tw ? 360 : 300);
+        ps_vert(s, first + 2 * i + 1, x0 + 30 * i, tw ? 300 : 360);
+    }
+}
+
+/* GL's triangle t of a shape, in GL's winding */
+static int gl_tri(const PkShape *p, int t, int v[3])
+{
+    switch (p->prim) {
+    case GL_TRIANGLES:
+        v[0] = 3 * t, v[1] = 3 * t + 1, v[2] = 3 * t + 2;
+        return 1;
+    case GL_TRIANGLE_FAN:
+        v[0] = 0, v[1] = t + 1, v[2] = t + 2;
+        return 1;
+    default:
+        if (t & 1)
+            v[0] = t + 1, v[1] = t, v[2] = t + 2;
+        else
+            v[0] = t, v[1] = t + 1, v[2] = t + 2;
+        return 1;
+    }
+}
+
+/* front-facing as GL decides it: counter-clockwise with y up; the 2D ortho puts y down */
+static double gl_area(const PkShape *p, const int v[3])
+{
+    double ax = p->xy[v[0]][0], ay = 480 - p->xy[v[0]][1], bx = p->xy[v[1]][0], by = 480 - p->xy[v[1]][1],
+           cx = p->xy[v[2]][0], cy = 480 - p->xy[v[2]][1];
+    return (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+}
+
+static void pk_scene(void)
+{
+    int i, s, t;
+    memset(pks, 0, sizeof pks);
+    for (i = 0; i < 40; i++)                                    /* strip */
+        ps_vert(PS_STRIP, i, 20 + 30 * (i / 2), (i & 1) ? 70 : 20);
+    ps_vert(PS_FAN, 0, 320, 160);                               /* fan */
+    for (i = 1; i < 20; i++) {
+        double a = (i - 1) * 15.0 * PI / 180.0;
+        ps_vert(PS_FAN, i, floor(320 + 70 * cos(a) + 0.5), floor(160 + 70 * sin(a) + 0.5));
+    }
+    for (t = 0; t < 12; t++) {                                  /* independent triangles */
+        double bx = 20 + 100 * (t % 6), by = 240 + 50 * (t / 6);
+        ps_vert(PS_TRIS, 3 * t, bx, by);
+        ps_vert(PS_TRIS, 3 * t + 1, bx + 40, by);
+        ps_vert(PS_TRIS, 3 * t + 2, bx, by + 40);
+    }
+    band(PS_TWIST, 0, 8, 40, 2, 5);                             /* twisted for columns 2-4 */
+    band(PS_DEGEN, 0, 3, 340, 0, 0);                            /* band A: vertices 0-5 */
+    ps_vert(PS_DEGEN, 6, pks[PS_DEGEN].xy[5][0], pks[PS_DEGEN].xy[5][1]);
+    ps_vert(PS_DEGEN, 7, 460, 300);                             /* band B's first, twice */
+    band(PS_DEGEN, 8, 3, 460, 0, 0);
+    for (t = 0; t < 9; t++) {                                   /* the clip batch */
+        double bx = 20 + 66 * t;
+        ps_vert(PS_CLIP, 3 * t, bx, 420);
+        ps_vert(PS_CLIP, 3 * t + 1, bx + 40, 420);
+        ps_vert(PS_CLIP, 3 * t + 2, t == 4 ? -50 : bx, 460);
+    }
+    for (i = 0; i < 4; i++) {                                   /* the two LFB strips */
+        ps_vert(PS_LFB1, i, 420 + 30 * (i / 2), (i & 1) ? 160 : 130);
+        ps_vert(PS_LFB2, i, 520 + 30 * (i / 2), (i & 1) ? 160 : 130);
+    }
+    pks[PS_STRIP].prim = pks[PS_TWIST].prim = pks[PS_DEGEN].prim = GL_TRIANGLE_STRIP;
+    pks[PS_LFB1].prim = pks[PS_LFB2].prim = GL_TRIANGLE_STRIP;
+    pks[PS_FAN].prim = GL_TRIANGLE_FAN;
+    pks[PS_TRIS].prim = pks[PS_CLIP].prim = GL_TRIANGLES;
+    pks[PS_TWIST].cull = pks[PS_DEGEN].cull = 1;
+    for (s = 0; s < PS_N; s++) {
+        PkShape *p = &pks[s];
+        p->ntri = p->prim == GL_TRIANGLES ? p->n / 3 : p->n - 2;
+        for (t = 0; t < p->ntri; t++) {
+            int v[3];
+            gl_tri(p, t, v);
+            p->keep[t] = !p->cull || gl_area(p, v) > 0;    /* GL_BACK culled; no area: nothing */
+        }
+    }
+}
+
+static void pk_draw(int s)
+{
+    const PkShape *p = &pks[s];
+    int i;
+    if (p->cull)
+        p_glEnable(GL_CULL_FACE);
+    else
+        p_glDisable(GL_CULL_FACE);
+    p_glBegin(p->prim);
+    for (i = 0; i < p->n; i++) {
+        p_glColor4ubv(p->rgba[i]);
+        p_glTexCoord2f(p->st[i][0], p->st[i][1]);
+        p_glVertex2f(p->xy[i][0], p->xy[i][1]);
+    }
+    p_glEnd();
+}
+
+typedef void (WINAPI *T_glReadPixels)(GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, GLvoid *);
+typedef void (WINAPI *T_glFinish)(void);
+static unsigned char pk_pixels[4 * 4 * 3];
+
+/* the run: returns 0 when it stopped early (the checks say where) */
+static int pk_run(const char *mode)
+{
+    WNDCLASSA wc;
+    PIXELFORMATDESCRIPTOR want;
+    CycRes *r = &R[0];
+    T_glReadPixels rp;
+    T_glFinish fin;
+    int s;
+    (void)mode;
+    g_cyc = 0;
+    pkm_all[0].g2 = fsize(g_g2log);
+    pkm_all[0].mx = fsize(g_mxlog);
+    g_h = LoadLibraryA("mglx.dll");
+    if (!g_h) {
+        W("LoadLibrary(mglx.dll) failed, error %lu", GetLastError());
+        return 0;
+    }
+    if (!load_funcs(g_h, r)) {
+        W("mglx.dll lacks%s", r->missing);
+        return 0;
+    }
+    rp = (T_glReadPixels)(void (*)(void))GetProcAddress(g_h, "glReadPixels");
+    fin = (T_glFinish)(void (*)(void))GetProcAddress(g_h, "glFinish");
+    if (!rp || !fin) {
+        W("mglx.dll has no glReadPixels or glFinish");
+        return 0;
+    }
+    memset(&wc, 0, sizeof wc);
+    wc.style = CS_OWNDC;
+    wc.lpfnWndProc = wnd_proc;
+    wc.hInstance = GetModuleHandleA(NULL);
+    wc.lpszClassName = "mglsmoke";
+    RegisterClassA(&wc);
+    g_hwnd = CreateWindowExA(0, "mglsmoke", "mglsmoke", WS_POPUP | WS_VISIBLE, 0, 0, VW, VH, NULL, NULL,
+                             wc.hInstance, NULL);
+    pump();
+    if (!g_hwnd) {
+        W("no window");
+        return 0;
+    }
+    g_hdc = GetDC(g_hwnd);
+    memset(&want, 0, sizeof want);
+    want.nSize = sizeof want;
+    want.nVersion = 1;
+    want.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
+    want.iPixelType = PFD_TYPE_RGBA;
+    want.cColorBits = 24;
+    want.cDepthBits = 32;
+    want.iLayerType = PFD_MAIN_PLANE;
+    p_wglSetPixelFormat(g_hdc, p_wglChoosePixelFormat(g_hdc, &want), &want);
+
+    /* from here to wglDeleteContext: 24-bit precision, nothing computed */
+    g_cw0 = cw_get();
+    cw_set(0x007f);
+    g_ctx = p_wglCreateContext(g_hdc);
+    if (!g_ctx || !p_wglMakeCurrent(g_hdc, g_ctx)) {
+        cw_set(g_cw0);
+        W("wglCreateContext/wglMakeCurrent failed");
+        return 0;
+    }
+    set2d();
+    p_glDisable(GL_ALPHA_TEST);
+    p_glEnable(GL_DEPTH_TEST);
+    p_glDepthFunc(GL_LEQUAL);
+    p_glCullFace(GL_BACK);
+    p_glShadeModel(GL_SMOOTH);
+    p_glEnable(GL_TEXTURE_2D);
+    tex_upload(&tex[T_PIC]);
+    texenv(GL_MODULATE);
+    p_glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    for (s = 0; s < PS_N; s++) {
+        pkm[s][0].g2 = fsize(g_g2log);
+        pkm[s][0].mx = fsize(g_mxlog);
+        pk_draw(s);
+        if (s == PS_LFB1) {
+            pkm_lock[0].g2 = fsize(g_g2log);
+            pkm_lock[0].mx = fsize(g_mxlog);
+            rp(0, 0, 4, 4, GL_RGB, GL_UNSIGNED_BYTE, pk_pixels);
+            pkm_lock[1].g2 = fsize(g_g2log);
+            pkm_lock[1].mx = fsize(g_mxlog);
+        }
+        /* a Glide call after each shape, so g2rec decodes its packets before the mark */
+        if (s != PS_LFB1)
+            fin();
+        pkm[s][1].g2 = fsize(g_g2log);
+        pkm[s][1].mx = fsize(g_mxlog);
+    }
+    p_wglSwapBuffers(g_hdc);
+    p_wglMakeCurrent(NULL, NULL);
+    p_wglDeleteContext(g_ctx);
+    cw_set(g_cw0);
+    ReleaseDC(g_hwnd, g_hdc);
+    DestroyWindow(g_hwnd);
+    pump();
+    FreeLibrary(g_h);
+    pkm_all[1].g2 = fsize(g_g2log);
+    pkm_all[1].mx = fsize(g_mxlog);
+    return 1;
+}
+
+/* ---- g2rec's log as events: packets, step B draws, the LFB lock --------------------------- */
+enum { PE_PKT, PE_TRI, PE_POLY, PE_LOCK, PE_UNLOCK };
+typedef struct {
+    DWORD off;
+    int line, kind;
+    unsigned hdr, base, pm;         /* base: the cullStripHdr in force (the last layout line) */
+    int cmd, k, nw, pc, nv, bad;
+    float x[MAXV], y[MAXV], z[MAXV], wb[MAXV];
+    unsigned col[MAXV];             /* 0xAARRGGBB; 0xFFFFFFFF when it has none */
+    int hasz, haswb;
+    int shape[MAXV], id[MAXV];      /* which vertex of which shape, -1 when none */
+} PkEv;
+static PkEv *pev;
+static int npev, cpev;
+static int pk_alarms, pk_layouts;
+static char pk_alarm1[300];
+
+static float f32(unsigned u)
+{
+    float f;
+    memcpy(&f, &u, 4);
+    return f;
+}
+
+/* the shape and vertex a colour names */
+static void pk_ident(PkEv *e, int v)
+{
+    unsigned c = e->col[v], R8 = c >> 16 & 255, G8 = c >> 8 & 255, B8 = c & 255;
+    int s, i;
+    e->shape[v] = e->id[v] = -1;
+    if (c == 0xFFFFFFFFu || G8 < 40 || (G8 - 40) % 20 || R8 < 3 || (R8 - 3) % 6)
+        return;
+    s = (int)(G8 - 40) / 20;
+    i = (int)(R8 - 3) / 6;
+    if (s >= PS_N || i >= pks[s].n || B8 != (unsigned)(255 - 5 * i))
+        return;
+    e->shape[v] = s;
+    e->id[v] = i;
+}
+
+static unsigned col_of_floats(float r, float g, float b, float a)
+{
+    if (r != floorf(r) || g != floorf(g) || b != floorf(b) || a != floorf(a) || r < 0 || r > 255 ||
+        g < 0 || g > 255 || b < 0 || b > 255 || a < 0 || a > 255)
+        return 0xFFFFFFFFu;
+    return (unsigned)a << 24 | (unsigned)r << 16 | (unsigned)g << 8 | (unsigned)b;
+}
+
+static void pk_parse(void)
+{
+    unsigned base = 0;
+    int i;
+    for (i = 0; i < g2.n; i++) {
+        const char *s = g2.s[i];
+        PkEv *e;
+        if (!strncmp(s, "!!! XPORT", 9)) {
+            if (!pk_alarms++)
+                snprintf(pk_alarm1, sizeof pk_alarm1, "%s", s);
+            continue;
+        }
+        if (!strncmp(s, "@xport layout ", 14)) {
+            const char *q = strstr(s, "cullStripHdr=0x");
+            if (q)
+                base = (unsigned)strtoul(q + 15, NULL, 16);
+            pk_layouts++;
+            continue;
+        }
+        if (strncmp(s, "@pkt3 ", 6) && strncmp(s, "grDrawTriangle", 14) &&
+            strncmp(s, "grDrawPolygonVertexList ", 24) && strcmp(s, "grLfbLock") &&
+            strncmp(s, "grLfbLock ", 10) && strcmp(s, "grLfbUnlock") && strncmp(s, "grLfbUnlock ", 12))
+            continue;
+        GROW(pev, npev, cpev);
+        e = &pev[npev++];
+        memset(e, 0, sizeof *e);
+        e->off = g2.off[i];
+        e->line = i;
+        e->base = base;
+        if (!strncmp(s, "grLfbLock", 9)) {
+            e->kind = PE_LOCK;
+        } else if (!strncmp(s, "grLfbUnlock", 11)) {
+            e->kind = PE_UNLOCK;
+        } else if (s[0] == '@') {
+            char cmd[16] = "";
+            int j, v;
+            e->kind = PE_PKT;
+            if (sscanf(s, "@pkt3 hdr=0x%x cmd=%15s k=%d words=%d pmask=0x%x pc=%d", &e->hdr, cmd, &e->k, &e->nw,
+                       &e->pm, &e->pc) != 6) {
+                e->bad = 1;
+                continue;
+            }
+            e->cmd = !strcmp(cmd, "tris") ? 0 : !strcmp(cmd, "start") ? 1 : !strcmp(cmd, "cont") ? 2 : -1;
+            for (v = 0, j = i + 1; j < g2.n && !strncmp(g2.s[j], "@pv ", 4) && v < MAXV; j++, v++) {
+                unsigned w[16];
+                char tok[16][80];
+                int n = split(g2.s[j] + 4, tok, 16), q, a;
+                if (n != e->nw) {
+                    e->bad = 1;
+                    break;
+                }
+                for (q = 0; q < n; q++)
+                    w[q] = (unsigned)strtoul(tok[q], NULL, 16);
+                q = 0;
+                e->x[v] = f32(w[q++]);
+                e->y[v] = f32(w[q++]);
+                e->col[v] = 0xFFFFFFFFu;
+                if (e->pm & PC_PC) {
+                    if (e->pm & (PC_RGB | PC_A))
+                        e->col[v] = w[q++];
+                } else {
+                    float rr = 0, gg = 0, bb = 0, aa = 255;
+                    int has = 0;
+                    if (e->pm & PC_RGB) {
+                        rr = f32(w[q]), gg = f32(w[q + 1]), bb = f32(w[q + 2]);
+                        q += 3;
+                        has = 1;
+                    }
+                    if (e->pm & PC_A)
+                        aa = f32(w[q++]);
+                    if (has)
+                        e->col[v] = col_of_floats(rr, gg, bb, aa);
+                }
+                if ((e->hasz = (e->pm & PC_Z) != 0))
+                    e->z[v] = f32(w[q++]);
+                if ((e->haswb = (e->pm & PC_WB) != 0))
+                    e->wb[v] = f32(w[q++]);
+                a = q;
+                (void)a;
+                pk_ident(e, v);
+            }
+            e->nv = v;
+            if (v != e->k)
+                e->bad = 1;
+        } else {
+            Draw d;
+            int v;
+            memset(&d, 0, sizeof d);
+            e->kind = s[6] == 'T' ? PE_TRI : PE_POLY;
+            read_vertices(i, &d);
+            e->nv = d.nlogged < MAXV ? d.nlogged : MAXV;
+            for (v = 0; v < e->nv; v++) {
+                e->x[v] = d.v[v][0];
+                e->y[v] = d.v[v][1];
+                e->z[v] = d.v[v][6];
+                e->wb[v] = d.v[v][8];
+                e->col[v] = col_of_floats(d.v[v][3], d.v[v][4], d.v[v][5], d.v[v][7]);
+                pk_ident(e, v);
+            }
+            e->hasz = e->haswb = 1;
+        }
+    }
+}
+
+/* the triangles of a span, packets and step B unrolled, in log order; a step B polygon
+   becomes one entry with poly set */
+typedef struct {
+    int ev, poly, v[3], shape;      /* v: vertex ids, -1 when a vertex is no shape's */
+} PkTri;
+static PkTri pk_tris[256];
+
+static int pk_unroll(Span sp, int s, PkTri *out, int max, char *why, int whyn)
+{
+    int i, n = 0, a = -1, b = -1, centre = -1, fan = 0, have = 0;
+    why[0] = 0;
+    for (i = 0; i < npev; i++) {
+        const PkEv *e = &pev[i];
+        int j;
+        if (!IN_G2(sp, e->off) || (e->kind != PE_PKT && e->kind != PE_TRI && e->kind != PE_POLY))
+            continue;
+        if (e->bad) {
+            snprintf(why, (size_t)whyn, "g2rec line %d does not parse", e->line + 1);
+            return -1;
+        }
+        for (j = 0; j < e->nv; j++)
+            if (e->shape[j] >= 0 && e->shape[j] != s) {
+                snprintf(why, (size_t)whyn, "g2rec line %d holds a vertex of %s", e->line + 1, ps_name[e->shape[j]]);
+                return -1;
+            }
+#define EMIT(x, y, z) \
+    do { \
+        if (n < max) { \
+            out[n].ev = i, out[n].poly = 0, out[n].shape = s; \
+            out[n].v[0] = e->id[x], out[n].v[1] = e->id[y], out[n].v[2] = e->id[z]; \
+        } \
+        n++; \
+    } while (0)
+        if (e->kind == PE_TRI) {
+            EMIT(0, 1, 2);
+            have = 0;
+        } else if (e->kind == PE_POLY) {
+            if (n < max) {
+                out[n].ev = i, out[n].poly = 1, out[n].shape = s;
+                out[n].v[0] = out[n].v[1] = out[n].v[2] = -1;
+            }
+            n++;
+            have = 0;
+        } else if (e->cmd == 0) {
+            for (j = 0; j + 2 < e->k; j += 3)
+                EMIT(j, j + 1, j + 2);
+            have = 0;
+        } else if (e->cmd == 1) {
+            fan = (e->hdr >> 22) & 1;
+            for (j = 0; j + 2 < e->k; j++) {
+                if (fan)
+                    EMIT(0, j + 1, j + 2);
+                else
+                    EMIT(j, j + 1, j + 2);
+            }
+            centre = e->id[0];
+            a = e->id[e->k - 2];
+            b = e->id[e->k - 1];
+            have = e->k >= 3;
+        } else if (e->cmd == 2) {
+            if (!have) {
+                snprintf(why, (size_t)whyn, "g2rec line %d: a continuation with no strip or fan before it",
+                         e->line + 1);
+                return -1;
+            }
+            for (j = 0; j < e->k; j++) {
+                if (n < max) {
+                    out[n].ev = i, out[n].poly = 0, out[n].shape = s;
+                    out[n].v[0] = fan ? centre : a;
+                    out[n].v[1] = b;
+                    out[n].v[2] = e->id[j];
+                }
+                n++;
+                a = b;
+                b = e->id[j];
+            }
+        } else {
+            snprintf(why, (size_t)whyn, "g2rec line %d: command %d", e->line + 1, e->cmd);
+            return -1;
+        }
+#undef EMIT
+    }
+    return n;
+}
+
+static int same_set(const int x[3], const int y[3])
+{
+    int a[3] = { x[0], x[1], x[2] }, b[3] = { y[0], y[1], y[2] }, i, j, t;
+    for (i = 0; i < 3; i++)
+        for (j = i + 1; j < 3; j++) {
+            if (a[j] < a[i])
+                t = a[i], a[i] = a[j], a[j] = t;
+            if (b[j] < b[i])
+                t = b[i], b[i] = b[j], b[j] = t;
+        }
+    return a[0] == b[0] && a[1] == b[1] && a[2] == b[2];
+}
+
+/* every word of every packet vertex in a span against its shape's vertex */
+static void pk_words(Span sp, int s, int *nverts)
+{
+    const PkShape *p = &pks[s];
+    int i, v, said = 0;
+    for (i = 0; i < npev; i++) {
+        const PkEv *e = &pev[i];
+        if (!IN_G2(sp, e->off) || e->kind != PE_PKT)
+            continue;
+        for (v = 0; v < e->nv; v++) {
+            int id = e->id[v];
+            unsigned want;
+            if (id < 0) {
+                if (!said++)
+                    W("g2rec line %d vertex %d: colour 0x%08x is no vertex of %s", e->line + 1, v, e->col[v],
+                      ps_name[s]);
+                continue;
+            }
+            (*nverts)++;
+            want = (e->pm & PC_A ? (unsigned)p->rgba[id][3] << 24 : 0u) | (unsigned)p->rgba[id][0] << 16 |
+                   (unsigned)p->rgba[id][1] << 8 | p->rgba[id][2];
+            if (fabs(e->x[v] - p->xy[id][0]) > 0.05 || fabs(e->y[v] - p->xy[id][1]) > 0.05) {
+                if (!said++)
+                    W("%s vertex %d at (%.3f, %.3f), want (%.3f, %.3f) (g2rec line %d)", ps_name[s], id, e->x[v],
+                      e->y[v], p->xy[id][0], p->xy[id][1], e->line + 1);
+            } else if ((e->pm & PC_PC) && e->col[v] != want) {
+                if (!said++)
+                    W("%s vertex %d: packed colour 0x%08x, want 0x%08x", ps_name[s], id, e->col[v], want);
+            } else if (e->hasz && fabs(e->z[v] - 32767.5) > 0.5) {
+                if (!said++)
+                    W("%s vertex %d: Z %.3f, want 32767.5", ps_name[s], id, e->z[v]);
+            } else if (e->haswb && fabs(e->wb[v] - 1.0) > 1e-6) {
+                if (!said++)
+                    W("%s vertex %d: Wb %.9g, want 1", ps_name[s], id, e->wb[v]);
+            }
+        }
+    }
+}
+
+/* the packets of a span: their count, forms and sizes, as a string like "S15 C15 C10" */
+static int pk_forms(Span sp, char *out, int outn, int *sumk, int *maxk)
+{
+    int i, n = 0;
+    size_t l = 0;
+    out[0] = 0;
+    *sumk = *maxk = 0;
+    for (i = 0; i < npev; i++) {
+        const PkEv *e = &pev[i];
+        if (!IN_G2(sp, e->off) || e->kind != PE_PKT)
+            continue;
+        if (l + 8 < (size_t)outn)
+            l += (size_t)snprintf(out + l, (size_t)outn - l, "%s%c%s%d", n ? " " : "",
+                                  e->cmd == 0 ? 'T' : e->cmd == 1 ? 'S' : 'C', (e->hdr >> 22 & 1) ? "f" : "", e->k);
+        *sumk += e->k;
+        if (e->k > *maxk)
+            *maxk = e->k;
+        n++;
+    }
+    return n;
+}
+
+/* the triangles of a shape against GL's (the culled ones left out), in order */
+static void pk_sequence(Span sp, int s)
+{
+    const PkShape *p = &pks[s];
+    char why[300];
+    int n = pk_unroll(sp, s, pk_tris, 256, why, sizeof why), t, k = 0;
+    if (n < 0) {
+        W("%s", why);
+        return;
+    }
+    for (t = 0; t < p->ntri; t++) {
+        int v[3];
+        if (!p->keep[t])
+            continue;
+        gl_tri(p, t, v);
+        if (k >= n) {
+            W("%d triangles drawn, GL draws more: the first missing is triangle %d", n, t);
+            return;
+        }
+        if (pk_tris[k].poly || !same_set(pk_tris[k].v, v)) {
+            W("triangle %d of those drawn is %s(%d %d %d), GL's next is triangle %d (%d %d %d)", k,
+              pk_tris[k].poly ? "a polygon " : "", pk_tris[k].v[0], pk_tris[k].v[1], pk_tris[k].v[2], t, v[0], v[1],
+              v[2]);
+            return;
+        }
+        k++;
+    }
+    if (k != n)
+        W("%d triangles drawn, GL draws %d", n, k);
+}
+
+/* the sign bit of each strip start: flipped when its first triangle is odd; a continuation
+   keeps its start's */
+static void pk_signs(Span sp, int s, int *odd_starts, int *even_starts)
+{
+    int i, run_neg = -1;
+    for (i = 0; i < npev; i++) {
+        const PkEv *e = &pev[i];
+        int neg = (int)((e->hdr ^ e->base) >> 24 & 1);
+        if (!IN_G2(sp, e->off) || e->kind != PE_PKT || e->cmd == 0)
+            continue;
+        if (e->cmd == 1) {
+            int t = e->id[0];       /* a strip start's vertices are t, t+1, t+2 whatever the parity */
+            if (e->k < 3 || e->id[1] != t + 1 || e->id[2] != t + 2) {
+                W("%s: the start at g2rec line %d does not begin with three consecutive vertices", ps_name[s],
+                  e->line + 1);
+                continue;
+            }
+            if (neg != (t & 1))
+                W("%s: the start at triangle %d has the cull sign %s (header 0x%08x, layout 0x%08x)", ps_name[s],
+                  t, neg ? "flipped" : "kept", e->hdr, e->base);
+            if (t & 1)
+                (*odd_starts)++;
+            else
+                (*even_starts)++;
+            run_neg = neg;
+        } else if (run_neg >= 0 && neg != run_neg) {
+            W("%s: a continuation's sign differs from its start's (g2rec line %d)", ps_name[s], e->line + 1);
+        }
+    }
+}
+
+static int pk_check(const char *mode)
+{
+    char forms[200], first[400];
+    int s, nverts = 0, sumk, maxk, n, i;
+    Span sp;
+    for (s = 0; s < PS_N; s++)                       /* the geometry is what the test needs */
+        if (s == PS_TWIST || s == PS_DEGEN) {
+            int t, firstkept = -1, gap = 0;
+            for (t = 0; t < pks[s].ntri; t++) {
+                if (!pks[s].keep[t])
+                    gap = 1;
+                else if (gap && firstkept < 0)
+                    firstkept = t;
+            }
+            if (firstkept != (s == PS_TWIST ? 9 : 8))
+                W("%s: GL keeps triangle %d first after the culled ones, the test is built for %d", ps_name[s],
+                  firstkept, s == PS_TWIST ? 9 : 8);
+        }
+    done("%s: the scene - the twisted strip restarts at triangle 9 (odd), the joined strip at 8 (even)", mode);
+
+    if (!log_read(g_g2log, &g2))
+        W("g2rec's log %s cannot be read", g_g2log);
+    if (!log_read(g_mxlog, &mx))
+        W("mglx's log %s cannot be read", g_mxlog);
+    pk_parse();
+    done("%s: both logs written (g2rec %d lines, mglx %d lines)", mode, g2.n, mx.n);
+
+    sp.a = pkm_all[0];
+    sp.b = pkm_all[1];
+    if (!strcmp(mode, "pktc")) {
+        if (mx_lines(sp, "pkt: step C - transport ABI 1, flags 0x0 ", "emitter c (MGLX_EMIT=c), validator off",
+                     NULL, 0) != 1)
+            W("mglx's log has no \"pkt: step C ... emitter c (MGLX_EMIT=c), validator off\" line");
+    } else if (!strcmp(mode, "pktv")) {
+        if (mx_lines(sp, "pkt: step C - transport ABI 1, flags 0x1 (vertex continuation live",
+                     "validator on (MGLX_VALIDATE=1)", NULL, 0) != 1)
+            W("mglx's log has no \"pkt: step C ... flags 0x1 ... validator on\" line");
+    } else if (mx_lines(sp, "pkt: step C - transport ABI 1, flags 0x0 ", "emitter x87 for the 7- and 9-word layouts",
+                        NULL, 0) != 1) {
+        W("mglx's log has no \"pkt: step C ... emitter x87 ...\" line");
+    }
+    no_bang(sp, "(no STUB, UNSUPPORTED or step C validator line)");
+    done("%s: mglx draws step C with the mode's emitter and validator, and logs no !!! line", mode);
+
+    n = g2_lines(sp, "@xport get abi=1 -> p:", first, sizeof first);
+    if (n != 1)
+        W("%d \"@xport get abi=1 -> p:\" lines, want 1", n);
+    if (pk_alarms)
+        W("%d !!! XPORT line(s) in g2rec's log, the first: %s", pk_alarms, pk_alarm1);
+    if (g2_lines(sp, "!!!", first, sizeof first))
+        W("g2rec's log has a !!! line: %s", first);
+    if (g2_lines(sp, "@xport end at=grGlideShutdown ", first, sizeof first) != 1 || !strstr(first, " alarms=0"))
+        W("no \"@xport end ... alarms=0\" line: %s", first);
+    done("%s: g2rec answered the transport and found no hole, no word past the committed end, no "
+         "uncounted word and no packet under the LFB lock", mode);
+    {
+        unsigned pk = 0, pv = 0, mpk = 0, mpv = 0;
+        const char *q;
+        if ((q = strstr(first, " packets=")))
+            pk = (unsigned)strtoul(q + 9, NULL, 10);
+        if ((q = strstr(first, " vertices=")))
+            pv = (unsigned)strtoul(q + 10, NULL, 10);
+        if (mx_lines(sp, "summary wglDeleteContext: ", NULL, first, sizeof first) >= 1) {
+            if ((q = strstr(first, " pkts=")))
+                mpk = (unsigned)strtoul(q + 6, NULL, 10);
+            if ((q = strstr(first, " pkt_verts=")))
+                mpv = (unsigned)strtoul(q + 11, NULL, 10);
+        }
+        if (!pk || pk != mpk || pv != mpv)
+            W("g2rec decoded %u packets of %u vertices; mglx's summary says pkts=%u pkt_verts=%u", pk, pv, mpk, mpv);
+        done("%s: g2rec decoded the packets mglx says it wrote (%u packets, %u vertices)", mode, pk, pv);
+    }
+
+    for (i = 0, n = 0; i < npev; i++)
+        if (pev[i].kind == PE_PKT && IN_G2(sp, pev[i].off) && pev[i].pm != 0x1000bc00u) {
+            if (!n++)
+                W("a packet's mask is 0x%08x (g2rec line %d); the scene's layout is 0x1000bc00", pev[i].pm,
+                  pev[i].line + 1);
+        }
+    done("%s: every packet in X Y C Z Wb S0 T0 (packed ARGB, the 7-word layout of an x87 body)", mode);
+
+    /* the shapes */
+    for (s = 0; s < PS_N; s++) {
+        int odd = 0, even = 0;
+        sp.a = pkm[s][0];
+        sp.b = pkm[s][1];
+        n = pk_forms(sp, forms, sizeof forms, &sumk, &maxk);
+        switch (s) {
+        case PS_STRIP:
+            if (strcmp(forms, "S15 C15 C10"))
+                W("packets %s, want S15 C15 C10 (a strip start of 15 vertices, continuations)", forms);
+            break;
+        case PS_FAN:
+            if (strcmp(forms, "Sf15 Cf5"))
+                W("packets %s, want Sf15 Cf5 (a fan start of 15, a fan continuation of 5)", forms);
+            break;
+        case PS_TRIS:
+            if (strcmp(forms, "T15 T15 T6"))
+                W("packets %s, want T15 T15 T6 (independent triangles, 5 to a packet)", forms);
+            break;
+        case PS_TWIST:
+            if (strcmp(forms, "S5 S7"))
+                W("packets %s, want S5 S7 (triangles 0-2, then 9-13 after the culled ones)", forms);
+            break;
+        case PS_DEGEN:
+            if (strcmp(forms, "S6 S6"))
+                W("packets %s, want S6 S6 (triangles 0-3, then 8-11)", forms);
+            break;
+        case PS_CLIP:
+            if (strcmp(forms, "T12"))
+                W("packets %s, want T12 (the four triangles before the clipped one)", forms);
+            break;
+        default:
+            if (strcmp(forms, "S4"))
+                W("packets %s, want S4", forms);
+            break;
+        }
+        if (maxk > 15)
+            W("a packet of %d vertices", maxk);
+        if (s == PS_CLIP)
+            continue;   /* its sequence holds step B's polygon: below */
+        pk_sequence(sp, s);
+        pk_signs(sp, s, &odd, &even);
+        if (s == PS_TWIST && odd != 1)
+            W("%d odd strip start(s), want 1", odd);
+        if (s == PS_DEGEN && (odd || even != 2))
+            W("%d odd and %d even strip starts, want 0 and 2", odd, even);
+        pk_words(sp, s, &nverts);
+        done("%s %s: %s", mode, ps_name[s],
+             s == PS_STRIP   ? "38 triangles in GL's order, a 15-vertex start then continuations"
+             : s == PS_FAN   ? "18 triangles around vertex 0, a fan start of 15 and a fan continuation"
+             : s == PS_TRIS  ? "12 triangles in independent-triangle packets of 15, 15 and 6 vertices"
+             : s == PS_TWIST ? "the back faces culled, the strip started again at triangle 9 with the sign flipped"
+             : s == PS_DEGEN ? "the triangles with no area culled, started again at triangle 8 with the sign kept"
+                             : "4 vertices, one strip start");
+    }
+
+    /* the clipped triangle in the middle of the batch */
+    sp.a = pkm[PS_CLIP][0];
+    sp.b = pkm[PS_CLIP][1];
+    {
+        char why[300];
+        int nt = pk_unroll(sp, PS_CLIP, pk_tris, 256, why, sizeof why), k, t = 0, polys = 0, after = 0;
+        if (nt < 0)
+            W("%s", why);
+        for (k = 0; k < nt && k < 256; k++) {
+            const PkEv *e = &pev[pk_tris[k].ev];
+            int v[3];
+            if (t == 4) {
+                /* step B: the clipped triangle's pieces, every vertex on the screen, every
+                   vertex it names one of triangle 4's two on-screen vertices */
+                int j;
+                if (e->kind == PE_PKT) {
+                    W("triangle 4 reached a packet (g2rec line %d)", e->line + 1);
+                    break;
+                }
+                for (j = 0; j < e->nv; j++)
+                    if (e->x[j] < -0.05 || e->x[j] > VW + 0.05 || e->y[j] < -0.05 || e->y[j] > VH + 0.05 ||
+                        (e->id[j] >= 0 && e->id[j] != 12 && e->id[j] != 13))
+                        W("the clipped triangle's vertex %d (g2rec line %d) is (%.2f, %.2f), id %d", j, e->line + 1,
+                          e->x[j], e->y[j], e->id[j]);
+                polys++;
+                if (k + 1 < nt && !pk_tris[k + 1].poly && pk_tris[k + 1].v[0] >= 0 &&
+                    pk_tris[k + 1].v[0] / 3 == 5)
+                    t = 5;
+                continue;
+            }
+            if (t > 8) {
+                W("a draw after triangle 8 (g2rec line %d)", e->line + 1);
+                break;
+            }
+            gl_tri(&pks[PS_CLIP], t, v);
+            if (pk_tris[k].poly || !same_set(pk_tris[k].v, v)) {
+                W("draw %d is %s(%d %d %d), want triangle %d (%d %d %d)", k, pk_tris[k].poly ? "a polygon " : "",
+                  pk_tris[k].v[0], pk_tris[k].v[1], pk_tris[k].v[2], t, v[0], v[1], v[2]);
+                break;
+            }
+            if (t < 4 && e->kind != PE_PKT)
+                W("triangle %d went through step B (g2rec line %d), want a packet", t, e->line + 1);
+            if (t > 4 && e->kind == PE_PKT)
+                after++;
+            t++;
+        }
+        if (t != 9 || !polys)
+            W("the batch ended at triangle %d with %d step B piece(s) of the clipped one", t, polys);
+        pk_words(sp, PS_CLIP, &nverts);
+        done("%s clip: triangles 0-3 in a packet, the clipped triangle 4 through step B on the screen, then "
+             "5-8 through step B (%d in packets), in GL's order", mode, after);
+    }
+
+    /* the LFB lock between two strips */
+    {
+        int lock = -1, unlock = -1, last1 = -1, first2 = -1, inside = 0;
+        for (i = 0; i < npev; i++) {
+            const PkEv *e = &pev[i];
+            if (e->off < pkm[PS_LFB1][0].g2 || e->off >= pkm[PS_LFB2][1].g2)
+                continue;
+            if (e->kind == PE_LOCK && lock < 0)
+                lock = i;
+            else if (e->kind == PE_UNLOCK && unlock < 0)
+                unlock = i;
+            else if (e->kind == PE_PKT) {
+                if (e->shape[0] == PS_LFB1)
+                    last1 = i;
+                if (e->shape[0] == PS_LFB2 && first2 < 0)
+                    first2 = i;
+                if (lock >= 0 && unlock < 0)
+                    inside++;
+            }
+        }
+        if (lock < 0 || unlock < lock)
+            W("glReadPixels: no grLfbLock then grLfbUnlock (%d, %d)", lock, unlock);
+        else if (last1 < 0 || last1 > lock)
+            W("the first strip's packet is not before the lock");
+        else if (inside)
+            W("%d packet(s) committed between grLfbLock and grLfbUnlock", inside);
+        else if (first2 < unlock)
+            W("the second strip's packet is not after the unlock");
+        done("%s lfb: the first strip's packet before grLfbLock, none while locked, the second's after "
+             "grLfbUnlock", mode);
+    }
+    (void)nverts;
+    return 1;
+}
+
+static int pk_mode(const char *mode)
+{
+    SetEnvironmentVariableA("MGLX_STRICT", "1");
+    SetEnvironmentVariableA("MGLX_TRANSPORT", NULL);
+    SetEnvironmentVariableA("MGLX_EMIT", !strcmp(mode, "pktc") ? "c" : NULL);
+    SetEnvironmentVariableA("MGLX_VALIDATE", !strcmp(mode, "pktv") ? "1" : NULL);
+    SetEnvironmentVariableA("G2REC_XPORT_V2TC", !strcmp(mode, "pktv") ? "1" : NULL);
+    SetEnvironmentVariableA("G2REC_XPORT", NULL);
+    scene_textures();
+    pk_scene();
+    if (pk_run(mode))
+        pk_check(mode);
+    say("RESULT pass=%d fail=%d\n", g_pass, g_fail);
+    return g_fail || !g_pass ? 1 : 0;
+}
+
 /* ==== main ================================================================================= */
 static void env_default(const char *name, const char *value)
 {
@@ -3247,9 +4148,10 @@ int main(int argc, char **argv)
     const char *mode = argc > 1 ? argv[1] : "main";
     char path[MAX_PATH + 64], *slash;
     int strict = !strcmp(mode, "strict"), c, ncyc;
+    int pkt = !strcmp(mode, "pkt") || !strcmp(mode, "pktc") || !strcmp(mode, "pktv");
 
-    if (strcmp(mode, "main") && strcmp(mode, "strict") && strcmp(mode, "strictcheck")) {
-        fprintf(stderr, "usage: mglsmoke.exe [main|strict|strictcheck]\n");
+    if (strcmp(mode, "main") && strcmp(mode, "strict") && strcmp(mode, "strictcheck") && !pkt) {
+        fprintf(stderr, "usage: mglsmoke.exe [main|strict|strictcheck|pkt|pktc|pktv]\n");
         return 2;
     }
     GetModuleFileNameA(NULL, g_dir, sizeof g_dir);
@@ -3275,6 +4177,12 @@ int main(int argc, char **argv)
     env_default("G2REC_FLUSH", "1");
     env_default("G2REC_FRESH", "1");
     SetEnvironmentVariableA("MGLX_STRICT", strict ? "1" : "0");
+    if (pkt)
+        return pk_mode(mode);
+    /* main checks step B's Glide calls: mglx is told not to take the fake's transport; strict
+       has the fake refuse it, so mglx's NULL fallback is the one exercised there */
+    SetEnvironmentVariableA("MGLX_TRANSPORT", strict ? NULL : "0");
+    SetEnvironmentVariableA("G2REC_XPORT", strict ? "0" : NULL);
 
     {
         char h1[33], h2[33], h3[33];
@@ -3309,6 +4217,13 @@ int main(int argc, char **argv)
     if (!log_read(g_mxlog, &mx))
         W("mglx's log %s cannot be read", g_mxlog);
     done("both logs written (g2rec %d lines, mglx %d lines)", g2.n, mx.n);
+    {
+        Span all = { { 0, 0 }, { 0xffffffffu, 0xffffffffu } };
+        int b = mx_lines(all, "pkt: step B - MGLX_TRANSPORT=0", NULL, NULL, 0);
+        if (b != ncyc || mx_lines(all, "pkt: step C", NULL, NULL, 0))
+            W("%d \"pkt: step B - MGLX_TRANSPORT=0\" line(s), want %d, and no step C line", b, ncyc);
+        done("MGLX_TRANSPORT=0: step B in every cycle, though the fake offers the transport");
+    }
     parse_g2();
     for (c = 1; c <= ncyc; c++)
         check_cycle(c);

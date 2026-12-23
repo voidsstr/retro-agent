@@ -19,10 +19,14 @@
 #                                  not the loading screens, whose console cursor blinks by the
 #                                  wall clock and so differs between two runs)
 #
+# g2rec's fake offers the transport (_fxV2XGetTransport@4), so mglx runs step C: most triangles
+# reach the fake as packet 3, which it decodes into "@pkt3" and "@pv" lines in the logged frames.
 # Judged here, per run: exit code 0; the timedemo's "N frames, S seconds: F fps" line in
-# qconsole.log; no "!!!" line in mglx's log and its "summary wglDeleteContext:" line; swaps and
-# "@end at=grGlideShutdown" in g2rec's log. Then the two runs' Glide streams must agree call
-# for call (what is left out, and why, is written at the comparison below).
+# qconsole.log; no "!!!" line in mglx's log and its "summary wglDeleteContext:" line; no "!!!"
+# line in g2rec's log (its transport checks: holes, overruns, headers that do not count the
+# words written), swaps and "@end at=grGlideShutdown" in it. Then the two runs' Glide streams
+# must agree call for call and packet word for packet word (what is left out, and why, is
+# written at the comparison below). q2pkt.sh sets step C against step B.
 # Exit 0 = all of that. 1 = a check failed (printed). 2 = a tool or the Quake II tree is
 # missing: NOTHING was run, and it says so. Touches no fleet machine, no VM, no host display.
 set -euo pipefail
@@ -122,6 +126,9 @@ for n in 1 2; do
     fi
     grep -q '^summary wglDeleteContext:' "$R/mglx.log" 2>/dev/null ||
         { echo "FAIL run$n: no 'summary wglDeleteContext:' in mglx's log (no clean shutdown)"; ok=0; }
+    if grep -q '^!!!' "$R/g2rec.log" 2>/dev/null; then
+        echo "FAIL run$n: g2rec's log has !!! lines:"; grep '^!!!' "$R/g2rec.log" | head -12 | tr -d '\r'; ok=0
+    fi
     grep -q '^@swap ' "$R/g2rec.log" 2>/dev/null || { echo "FAIL run$n: g2rec saw no swap"; ok=0; }
     grep -q '^@end at=grGlideShutdown' "$R/g2rec.log" 2>/dev/null ||
         { echo "FAIL run$n: g2rec's session did not end at grGlideShutdown"; ok=0; }
@@ -135,7 +142,10 @@ done
 # differ in every run, and as Glide downloads whole rows, every later update carries some of
 # them (measured 2026-12-22: those hashes differ in every run, while every draw, vertex, state
 # and other texture hash agrees; +set fixedtime 100 changed nothing). The static lightmaps'
-# hashes are compared.
+# hashes are compared. The packets ("@pkt3", "@pv") and the transport's layout lines are
+# compared; from "@xport end", g2rec's hash= of every packet word is left out: it covers the
+# frames before the timedemo too, where the console draws its cursor by the wall clock
+# (q2pkt.sh), while the counts on that line are compared.
 norm() {
     awk '
         { sub(/\r$/, "") }     # g2rec writes CRLF lines
@@ -150,6 +160,9 @@ norm() {
         }
         /^@swap / { sub(/ tick=[0-9]+ qpc=[0-9a-f]+ qpcx=[0-9a-f]+/, ""); print; next }
         /^@count / { print; next }
+        /^@(pkt3|pv) / { print; next }
+        /^@xport end / { sub(/ hash=0x[0-9a-f]+/, ""); print; next }
+        /^@xport / { print; next }
         /^[@#]/ { next }
         /^grTexDownloadMipMapLevelPartial / && $7 == 10 && (($2 " " $3) in sub_target) {
             print; drop = 1; next
@@ -163,7 +176,8 @@ if [ "$ok" = 1 ]; then
     norm "$OUT/run2/g2rec.log" >"$OUT/run2/g2rec.norm"
     if cmp -s "$OUT/run1/g2rec.norm" "$OUT/run2/g2rec.norm"; then
         echo "the two runs' Glide streams agree: $(wc -l <"$OUT/run1/g2rec.norm") lines," \
-             "$(grep -c '^\.v ' "$OUT/run1/g2rec.norm") vertices, $(grep -c '^\.md5 ' "$OUT/run1/g2rec.norm") texel hashes"
+             "$(grep -c '^\.v ' "$OUT/run1/g2rec.norm") vertices, $(grep -c '^@pkt3 ' "$OUT/run1/g2rec.norm") packets," \
+             "$(grep -c '^\.md5 ' "$OUT/run1/g2rec.norm") texel hashes"
     else
         echo "FAIL: the two runs' Glide streams differ:"
         diff "$OUT/run1/g2rec.norm" "$OUT/run2/g2rec.norm" | head -20

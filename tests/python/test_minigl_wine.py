@@ -1,12 +1,17 @@
-"""mglsmoke and q2wine: mglx under Wine (WP9 of voodoo-cleanroom/docs/v2-minigl-plan.md,
-voodoo-cleanroom/minigl/wine/, 2026-12-22).
+"""mglsmoke, q2wine and q2pkt: mglx under Wine (WP9 and WP8 step C of
+voodoo-cleanroom/docs/v2-minigl-plan.md, voodoo-cleanroom/minigl/wine/, 2026-12-22).
 
 mglsmoke.exe loads mglx.dll over g2rec's FAKE glide2x.dll (it logs every Glide call and answers
 it itself), draws Quake II's frame shapes with the GL calls Quake II's renderer makes, and then
 reads both logs back: the clear rule, the lightmap update order, every vertex Glide got, the
 state each draw ran under, and that no STUB or UNSUPPORTED line appears but the four it causes
-on purpose. run.sh builds all three and runs mglsmoke's three modes in docker image
-retro-wine-gl:bookworm; q2wine.sh plays Quake II's demo1 as a timedemo over mglx the same way.
+on purpose. Its modes pkt, pktc and pktv draw step C's shapes (packets split at 15, an odd
+strip restart, a fan, independent triangles, a clipped triangle in the middle of a batch, an LFB
+lock between draws) over the fake's transport with each emitter and the validator, and their
+packet streams must be identical. run.sh builds all three and runs mglsmoke's six modes in
+docker image retro-wine-gl:bookworm; q2wine.sh plays Quake II's demo1 as a timedemo over mglx
+the same way, twice; q2pkt.sh plays it four times - step B, step C, step C with the C emitter,
+step C validated - and compares step B's triangles with step C's (voodoo2/tools/pktdiff.py).
 
 What must hold, with no Wine (these always run):
 - the scripts keep everything inside the container: --network none, --rm, --init, --user, Xvfb
@@ -28,9 +33,17 @@ Opt-in, because each needs docker and takes minutes:
   MGLX_DLL=<path> tests that DLL instead of building one from the tree.
 - MGLX_Q2WINE=1: q2wine.sh (copies the staged Quake II tree, about 200 MB, from
   /mnt/retro-share or Q2DIR, and plays demo1 twice under MGLX_STRICT=1).
-Both SKIP LOUDLY otherwise.
+- MGLX_Q2PKT=1: q2pkt.sh (the same tree; four runs, about 1 GB of logs in
+  minigl/out/q2pkt-test, which git ignores; it needs the fork checkout with the packet oracle,
+  voodoo-cleanroom/build/v2fork-xport, or PKTREF_SEQ). Two verdicts: the runs' health and the
+  step C packet streams (asm emitter = C emitter = validated) over every timedemo frame must
+  pass; step B's triangles against step C's are SAME, or this test XFAILS LOUDLY when the only
+  regions that differ are clipped polygons that are not convex on screen (the open decision
+  recorded in minigl/CHANGELOG.md) and FAILS on any other difference.
+All SKIP LOUDLY otherwise.
 """
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -45,6 +58,7 @@ WINE = MGL / "wine"
 SMOKE = WINE / "mglsmoke.c"
 RUN_SH = WINE / "run.sh"
 Q2WINE_SH = WINE / "q2wine.sh"
+Q2PKT_SH = WINE / "q2pkt.sh"
 EXPORTS = MGL / "exports.txt"
 MINGW_GCC = "i686-w64-mingw32-gcc"
 MINGW_OBJDUMP = "i686-w64-mingw32-objdump"
@@ -74,7 +88,7 @@ def smoke_src():
 # ---------------------------------------------------------------------------------------------
 # the scripts
 
-@pytest.mark.parametrize("script", [RUN_SH, Q2WINE_SH], ids=["run.sh", "q2wine.sh"])
+@pytest.mark.parametrize("script", [RUN_SH, Q2WINE_SH, Q2PKT_SH], ids=["run.sh", "q2wine.sh", "q2pkt.sh"])
 def test_the_scripts_keep_everything_inside_the_container(script):
     s = script.read_text()
     assert s.startswith("#!/usr/bin/env bash\n# SPDX-License-Identifier: MIT\n")
@@ -96,8 +110,9 @@ def test_the_scripts_keep_everything_inside_the_container(script):
     assert "out/" in (ROOT / "voodoo-cleanroom" / ".gitignore").read_text().split()
 
 
-def test_q2wine_never_copies_3dfx_minigl():
-    s = Q2WINE_SH.read_text()
+@pytest.mark.parametrize("script", [Q2WINE_SH, Q2PKT_SH], ids=["q2wine.sh", "q2pkt.sh"])
+def test_q2wine_never_copies_3dfx_minigl(script):
+    s = script.read_text()
     copies = [ln for ln in s.splitlines() if re.match(r"\s*(\[.*\] && )?cp ", ln)]
     assert copies and not any("3dfxgl" in ln for ln in copies)
     assert 'never run 3dfx\'s MiniGL here' in s          # it refuses a tree that holds one
@@ -119,17 +134,26 @@ grTexDownloadMipMapLevelPartial 1 a:28000 1 1 3 10 0x3 p:{p2} 0 14
 grTexDownloadMipMapLevelPartial 0 a:ff2a8 5 1 2 5 0x3 p:{p3} 0 3
 .md5 {pal} n=32 lod=5 8x4x1 rows=0-3
 grSstWinOpen h:{h} 7 0 0 0 2 1
+@xport get abi=1 -> p:{p4}
+@xport layout serial=3 paramIndex=0x2f paramMask=0x1000bc00 cullStripHdr=0x1200bc03 vertexBytes=28
 grDrawTriangle v v v
 .v {v0} 4384d63a 0 432c7ae1 43023d71 42451eb8 477de33d 437f0000 3b16cfa0 3eb4a8b7 3e3bef0a
 .v 43a51f23 4385b702 0 431ad70b 42e9d70b 4230f5c3 477de3f1 437f0000 3b16a283 3eb14f4b 3e2c43b1
 .v 43a58d95 4385146b 0 4340147c 43110a3e 425b851f 477de668 437f0000 3b1604ed 3eb1a080 3e37dea7
+@pkt3 hdr=0x1200bccb cmd=tris k=3 words=7 pmask=0x1000bc00 pc=1 fan=0 cull=0 neg=0 nopp=1
+@pv {w0} 43a14000 ff8080ff 46ffff00 3f800000 3e800000 3e800000
+@pv 43a20000 43a14000 ff8080ff 46ffff00 3f800000 3e900000 3e800000
+@pv 43a20000 43a24000 ff8080ff 46ffff00 3f800000 3e900000 3e900000
+grBufferSwap 1
+@xport end at=grGlideShutdown gets=1 packets=1 vertices={nv} words=22 makeroom=0 wraps=0 forget=0 hash={hash} alarms=0
 @end at=grGlideShutdown frame=2 calls=9 lines=20 capped=0 popbad=0
 @count grDrawTriangle {ntri}
 """
 Q2BASE = dict(pid=312, tick=456389523, qpc="00000425ded6f761", p1="00cde028", p2="00ccdb88",
               p3="00d5eab8", h="00030056", static="d813bb1a2613c0fe4fa668cc4647e894",
               dyn1="98e32a8201df551a3eecbd5aabe4db7e", dyn2="0dfcd7a3cbeaa5dd1bd21ce49b836154",
-              pal="470ffe5277bdd0da4a404f178774f229", v0="43a614bd", ntri=1)
+              pal="470ffe5277bdd0da4a404f178774f229", v0="43a614bd", ntri=1, p4="00d6e000",
+              w0="43a14000", nv=3, hash="0x563b29e7")
 
 
 def q2wine_norm(tmp_path, name, **change):
@@ -150,7 +174,10 @@ def test_q2wine_compares_every_call_but_the_dynamic_lightmaps_texels(tmp_path):
     # texels of the RGB565 texture glTexSubImage2D updates
     assert q2wine_norm(tmp_path, "b.log", pid=999, tick=1, qpc="0000000000000001",
                        p1="11111111", p2="22222222", p3="33333333", h="001d0068",
-                       dyn1="0" * 32, dyn2="1" * 32) == base
+                       dyn1="0" * 32, dyn2="1" * 32, p4="00e00000", hash="0xd13b29e7") == base
+    # the packets and the transport's lines are compared (step C, mglx's default under the fake)
+    assert "@pkt3 hdr=0x1200bccb " in base and "@pv 43a14000 " in base and "@xport layout " in base
+    assert "@xport end " in base and "hash=" not in base
     # everything else is compared. A static lightmap's texels: an awk that reads g2rec's CRLF
     # lines without stripping the CR sees "rows=0-127\r", takes every lightmap for an updated
     # one and leaves them all out (the first version did)
@@ -158,6 +185,8 @@ def test_q2wine_compares_every_call_but_the_dynamic_lightmaps_texels(tmp_path):
     assert q2wine_norm(tmp_path, "d.log", pal="3" * 32) != base           # a paletted texture
     assert q2wine_norm(tmp_path, "e.log", v0="43a614be") != base          # one vertex, one bit
     assert q2wine_norm(tmp_path, "f.log", ntri=2) != base                 # the totals
+    assert q2wine_norm(tmp_path, "g.log", w0="43a14001") != base          # one packet word
+    assert q2wine_norm(tmp_path, "h.log", nv=4) != base                   # the transport's counts
 
 
 def test_run_sh_judges_what_mglsmoke_prints():
@@ -350,6 +379,25 @@ ALLOWED_BANGS = {
 }
 
 
+# the step C checks every pkt mode must report (mglsmoke.c), each after the mode's name
+PKT_CHECKS = (
+    ": the scene", ": both logs written",
+    ": mglx draws step C with the mode's emitter and validator, and logs no !!! line",
+    ": g2rec answered the transport and found no hole",
+    ": g2rec decoded the packets mglx says it wrote",
+    ": every packet in X Y C Z Wb S0 T0",
+    " strip: 38 triangles in GL's order, a 15-vertex start then continuations",
+    " fan: 18 triangles around vertex 0, a fan start of 15 and a fan continuation",
+    " tris: 12 triangles in independent-triangle packets of 15, 15 and 6 vertices",
+    " twist: the back faces culled, the strip started again at triangle 9 with the sign flipped",
+    " degen: the triangles with no area culled, started again at triangle 8 with the sign kept",
+    " lfb strip 1:", " lfb strip 2:",
+    " clip: triangles 0-3 in a packet, the clipped triangle 4 through step B",
+    " lfb: the first strip's packet before grLfbLock, none while locked, the second's after "
+    "grLfbUnlock",
+)
+
+
 def run_script(script, out, env_extra=None, timeout=2400):
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     env.update(env_extra or {})
@@ -366,7 +414,8 @@ def test_mglsmoke_under_wine(tmp_path):
     assert r.returncode == 0, text[-6000:]
     run = (out / "run.txt").read_text()
     rcs = dict(re.findall(r"^(\w+) rc=(\d+)$", run, re.M))
-    assert rcs == {"main": "0", "strict": "3", "strictcheck": "0"}, run[-3000:]
+    assert rcs == {"main": "0", "strict": "3", "strictcheck": "0", "pkt": "0", "pktc": "0",
+                   "pktv": "0"}, run[-3000:]
     main = (out / "smoke_main.txt").read_text().splitlines()
     assert main[-1].startswith("RESULT pass=") and main[-1].endswith(" fail=0")
     fails = [ln for ln in main if ln.startswith("FAIL")]
@@ -394,7 +443,20 @@ def test_mglsmoke_under_wine(tmp_path):
     first = [ln for ln in strict if ln.startswith("!!!")][:2]
     assert first == ["!!! STUB glIsEnabled", "!!! MGLX_STRICT=1: ending the process with exit code 3"]
     sc = (out / "smoke_strictcheck.txt").read_text().splitlines()
-    assert sc[-1] == "RESULT pass=3 fail=0", sc
+    assert sc[-1] == "RESULT pass=4 fail=0", sc
+    # step C: each mode passes the same checks, and the three packet streams are one
+    for m in ("pkt", "pktc", "pktv"):
+        lines = (out / ("smoke_%s.txt" % m)).read_text().splitlines()
+        assert lines[-1] == "RESULT pass=15 fail=0", (m, lines[-20:])
+        oks = [ln[3:] for ln in lines if ln.startswith("ok ")]
+        for name in PKT_CHECKS:
+            assert any(o.startswith(m + name) for o in oks), m + name
+        g2 = (out / ("g2rec_%s.log" % m)).read_text()
+        assert "\n!!!" not in g2 and re.search(r"^@xport end at=grGlideShutdown .* alarms=0\r?$", g2, re.M)
+    st = (out / "pkt_streams.txt").read_text()
+    assert st.startswith("packet streams: pkt (x87 bodies) = pktc (MGLX_EMIT=c) = pktv "
+                         "(MGLX_VALIDATE=1, V2TC): "), st
+    assert int(re.search(r": (\d+) lines,", st).group(1)) > 100
 
 
 def test_quake2_over_mglx_under_wine(tmp_path):
@@ -411,3 +473,53 @@ def test_quake2_over_mglx_under_wine(tmp_path):
         assert "\n!!!" not in "\n" + log
         assert re.search(r"^\d+ frames, [\d.]+ seconds: [\d.]+ fps",
                          (out / ("run%d" % n) / "qconsole.log").read_text(errors="replace"), re.M)
+
+
+@pytest.fixture(scope="module")
+def q2pkt_run():
+    """q2pkt.sh once, for the two verdicts below"""
+    need_wine("MGLX_Q2PKT", "Quake II step B against step C")
+    if not (Q2DIR / "quake2.exe").is_file() or not (Q2DIR / "baseq2" / "pak0.pak").is_file():
+        pytest.skip("no Quake II tree at %s (set Q2DIR) - Quake II NOT run" % Q2DIR)
+    fork = Path(os.environ.get("PKTREF_FORK", ROOT / "voodoo-cleanroom" / "build" / "v2fork-xport"))
+    if not os.environ.get("PKTREF_SEQ") and not (fork / "glide2x/cvg/glide/pktref/build.sh").is_file():
+        pytest.skip("no fork checkout with the packet oracle at %s (PKTREF_FORK, or PKTREF_SEQ) - "
+                    "step B cannot be turned into packet words - q2pkt NOT run" % fork)
+    out = MGL / "out" / "q2pkt-test"          # about 1 GB of logs: on disk, not in /tmp
+    r = run_script(Q2PKT_SH, out, {"Q2DIR": str(Q2DIR)}, timeout=5400)
+    text = r.stdout + r.stderr
+    verdicts = out / "verdicts.txt"
+    assert verdicts.is_file(), "q2pkt.sh wrote no verdicts (rc %d):\n%s" % (r.returncode, text[-6000:])
+    v = dict(ln.split(" ", 1) for ln in verdicts.read_text().splitlines() if " " in ln)
+    return out, r.returncode, text, v
+
+
+def test_quake2_step_c_runs_and_its_packet_streams_agree(q2pkt_run):
+    out, rc, text, v = q2pkt_run
+    assert v.get("health") == "PASS", text[-6000:]
+    assert v.get("streams") == "SAME", text[-6000:]
+    for n in ("runCc", "runCv"):
+        res = json.loads((out / ("stream_C_%s.json" % n[3:])).read_text())
+        assert res["verdict"] == "SAME" and res["from_frame"] > 1
+        assert res["frames"][0] == res["frames"][1] >= 600 and res["packets"][0] > 400000, res
+    # health covers the logs' "!!!" lines (q2pkt.sh greps g2rec's 300 MB logs); mglx's are short
+    for n in ("runB", "runC", "runCc", "runCv"):
+        assert "\n!!!" not in "\n" + (out / n / "mglx.log").read_text()
+
+
+def test_quake2_step_b_and_step_c_draw_the_same_triangles(q2pkt_run):
+    out, rc, text, v = q2pkt_run
+    assert v.get("health") == "PASS", text[-6000:]
+    res = json.loads((out / "tris_B_C.json").read_text())
+    assert res["frames"] >= 16 and res["verdict"] in ("SAME", "DIFFERS"), res["verdict"]
+    if res["verdict"] == "SAME":
+        assert rc == 0
+        return
+    other = [d for d in res["differing_regions"] if not (d["b_polygon"] and not d["b_polygon"]["convex"])]
+    assert not other, "step B and step C differ where B's side is not a polygon that is not " \
+        "convex on screen:\n%s" % json.dumps(other[:5], indent=1)
+    pytest.xfail("!!! step B and step C differ in %d region(s), each a clipped polygon that is not "
+                 "convex on screen (GL leaves those undefined; mglx culls each fan triangle on its "
+                 "own and the two steps fan from different vertices) - the open decision in "
+                 "minigl/CHANGELOG.md; everything else is SAME (%d re-triangulated regions)"
+                 % (len(res["differing_regions"]), res["retriangulated"]))

@@ -504,6 +504,26 @@ TEST(t_fold_ortho_and_generic)
     CHECK_EQ_I(g_ctx.xf.kind, MGL_XF_ORTHO);
 }
 
+/* mgl_fold writes c->xf - all of it but ts and tmu - and adds 1 to c->xf_serial each time:
+ * emit_pkt.c keeps the asm bodies' prepared state (mgl_pkt_prep) until the serial moves, so
+ * a fold that left it alone would leave them drawing with the old transform (WP8 review) */
+static void t_fold_moves_the_serial(void)
+{
+    FxU32 s0;
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+    mgl_fold(&g_ctx);
+    s0 = g_ctx.xf_serial;
+    mgl_fold(&g_ctx);                       /* the same transform: a fold all the same */
+    CHECK(g_ctx.xf_serial == s0 + 1u, "a fold moves the serial");
+    glTranslatef(1.0f, 2.0f, 3.0f);
+    mgl_fold(&g_ctx);
+    CHECK(g_ctx.xf_serial == s0 + 2u, "and again for a new matrix");
+    glViewport(0, 0, 320, 240);
+    mgl_fold(&g_ctx);
+    CHECK(g_ctx.xf_serial == s0 + 3u, "and for a new viewport");
+}
+
 MUNIT_MAIN("minigl matrix (WP4)", {
     RUN(t_init);
     RUN(t_column_major_quake2_view);
@@ -515,4 +535,5 @@ MUNIT_MAIN("minigl matrix (WP4)", {
     RUN(t_getfloatv_rest);
     RUN(t_fold_perspective);
     RUN(t_fold_ortho_and_generic);
+    RUN(t_fold_moves_the_serial);
 })

@@ -92,6 +92,16 @@ $(OBJDIR)/mglx.rc.o: mglx.rc VERSION FORCE | $(OBJDIR)
 	$(WINDRES) -DMGLX_MAJOR=$(MAJOR) -DMGLX_MINOR=$(MINOR) -DMGLX_BUILDNUM=$(BUILDNUM) \
 	  -O coff -i mglx.rc -o $@
 
+# step C's asm bodies (WP8, src/mgl_pkt.h): emit_pkt.c calls mgl_pkt_x87_7/_9 only when it is
+# compiled with MGL_EMIT_X87=1, which it is when src/emit_x87.S is built; the stamp rebuilds
+# emit_pkt.c when that changes (without it a new emit_x87.S would link and never be called)
+EMIT_X87 := $(if $(filter src/emit_x87.S,$(SRC)),1,0)
+$(OBJDIR)/emit_pkt.c.o: DEFS += -DMGL_EMIT_X87=$(EMIT_X87)
+$(OBJDIR)/emit_pkt.c.o: $(OUT)/emitx87.stamp
+$(OUT)/emitx87.stamp: FORCE | $(OBJDIR)
+	@echo '$(EMIT_X87)' > $@.tmp; \
+	  if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv -f $@.tmp $@; fi
+
 # the C files take the version from the command line: rebuild log.c when it changes
 $(OBJDIR)/log.c.o: $(OUT)/version.stamp
 $(OUT)/version.stamp: FORCE | $(OBJDIR)
@@ -120,7 +130,7 @@ check:
 clean:
 	rm -rf $(OBJDIR)
 	rm -f $(OUT)/mglx.dll $(OUT)/mglx.dll.full $(OUT)/mglx.dll.new $(OUT)/mglx.def \
-	  $(OUT)/stubs.c $(OUT)/libglide2x.a $(OUT)/version.stamp
+	  $(OUT)/stubs.c $(OUT)/libglide2x.a $(OUT)/version.stamp $(OUT)/emitx87.stamp
 
 FORCE:
 

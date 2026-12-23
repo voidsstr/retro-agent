@@ -4,8 +4,9 @@ for the Voodoo 2; plan voodoo-cleanroom/docs/v2-minigl-plan.md sections 2.5, 4.1
 
 Each check asserts the right value AND that the wrong value a bug would give is refused:
 
-* the clean-room tripwire (plan 2.5) over every file of voodoo-cleanroom/minigl/ but out/, and
-  its own patterns on samples that must and must not trip them;
+* the clean-room tripwire (plan 2.5) over every file of voodoo-cleanroom/minigl/ but out/ - and,
+  in its code files, the fork's GPL C identifiers (WP8 review) - and its own patterns on samples
+  that must and must not trip them;
 * exports.txt: 3dfx's 368 names at their ordinals (ASCII order, base 1), mingw's stack pops
   (libopengl32.a's decorations without wglSwapMultipleBuffers, plus DllInitialize@12), the
   export tables of the four 3dfx builds (objdump -p only), the 58 milestone-1 names and the six
@@ -15,13 +16,24 @@ Each check asserts the right value AND that the wrong value a bug would give is 
   list), the same functions src/mgl_glide.h declares;
 * the value test: every GR_ constant, the fbzMode and packet-3 bits, the struct layouts and the
   stack pops of src/mgl_glide.h and src/mgl_transport.h against the Glide 2 fork's headers
-  (glide.h, glidesys.h, cvgdefs.h), and src/mgl.h's GL_ constants, types and stack pops
-  against mingw's GL/gl.h and GL/glext.h;
+  (glide.h, glidesys.h, cvgdefs.h), mgl_transport.h's three packet 3 header forms (WP8)
+  evaluated against the same forms in the fork's cvgdefs.h fields, and src/mgl.h's GL_
+  constants, types and stack pops against mingw's GL/gl.h and GL/glext.h;
 * the SKELETON build: no C runtime (the entry point is DllMain), 368 exports at their ordinals,
   OPENGL32.dll, imports only from plan 5.2's lists, audit.py, the version resource carries
   mglx 0.1.N, two builds are byte-identical, .buildnum untouched by `make dll`; and in a 32-bit
   PE harness (tests/native/harness/minigl_pe_x86.c): DllMain, DllInitialize, every stub's
   stack pop, the relocations, the log and its switches;
+* the normal build (WP8) in the same harness, playing a Voodoo 2's glide2x.dll and Glide's
+  side of the private FIFO transport over a memory FIFO: the DLL's x87 code draws nine batches
+  through step C, and every packet is the plan 9.1 header (mgl_transport.h's helpers) over the
+  vertices step B hands Glide for the same batch, packed by the rule emit_pkt.c documents; the
+  FIFO contract holds at every Glide entry (nothing past *fifoPtr, the room right, forget()
+  before a draw); the same words at PC24, with MGLX_VALIDATE=1, MGLX_EMIT=asm and without
+  V2TC; when makeRoom makes no room or moves Glide's serial, step C stops there and step B
+  draws the rest of the batch (per batch, the triangles of the packets and of step B's draws
+  are step B's alone, in order); and step B, draw for draw, when the transport is off,
+  absent, NULL or another ABI;
 * the contract: one empty module per owner, generated from src/mgl.h and exports.txt alone,
   links into a full DLL (the work packages can be written apart and still link); every
   function src/mgl.h declares (the compiler's own list) has an owner; a partial tree links
@@ -308,6 +320,44 @@ TRIPWIRE = [
 ]
 TRIP_NAME = re.compile(r"^sst_", re.I)       # the SGL ICD's SST_*.c source files
 
+# The fork's GPL C identifiers (its CMDFIFO transport and triangle setup: gc fields, macros,
+# functions) - WP8 review, 2026-12-23: the labels above are xdraw2's, and nothing caught a line
+# of the fork's C, such as `hdr = gc->cmdTransportInfo.triPacketHdr | SSTCP_PKT3_BDDBDD;`,
+# pasted into emit_pkt.c. Read in CODE files only (_is_code): the transport ABI's own field names
+# (cullStripHdr, paramMask, fifoPtr, fifoRoom, vertexBytes, stateSerial - mgl_transport.h, plan
+# 9.1) are interface facts and stay allowed everywhere, and so do the docs' notes about the fork.
+FORK_IDENTS = ("cmdTransportInfo", "tPackPtr", "packetVal", "triPacketHdr", "roomToReadPtr",
+               "roomToEnd", "fifoJmpHdr", "v2tc_gc", "V2TC_FORGET", "GR_DCL_GC", "FIFO_ASSERT",
+               "P6FENCE", "GDBG_INFO", "_FifoMakeRoom", "TRI_PACKET_BEGIN")
+FORK_PREFIXES = ("_grV2X", "SSTCP_PKT3")    # SSTCP_PKT3_BDDBDD, _grV2X<anything>
+CODE_SUFFIXES = {".c", ".h", ".S", ".s", ".asm", ".inc", ".py", ".sh", ".def", ".rc", ".mk"}
+CODE_TRIPWIRE = [
+    ("an identifier of the fork's GPL C", re.compile(
+        r"(?<![A-Za-z0-9_])(?:%s)(?![A-Za-z0-9_])" % "|".join(FORK_IDENTS))),
+    ("an identifier prefix of the fork's GPL C", re.compile(
+        r"(?<![A-Za-z0-9_])(?:%s)" % "|".join(FORK_PREFIXES))),
+]
+# each CODE_TRIPWIRE pattern on code that must trip it, and code that must not
+CODE_TRIP_SAMPLES = [
+    (0, "hdr = gc->cmdTransportInfo.triPacketHdr | SSTCP_PKT3_BDDBDD;",
+     "hdr = *tp->cullStripHdr | k << 6;"),
+    (0, "    FxU32 *tPackPtr = gc->cmdTransportInfo.fifoPtr;", "FxU32 *p = *tp->fifoPtr;"),
+    (0, "if (gc->cmdTransportInfo.roomToEnd < need)", "if (*tp->fifoRoom < need)"),
+    (0, "packetVal = (k << SSTCP_PKT3_NUMVERTEX_SHIFT);", "int packetValid = 1;"),
+    (0, "GR_DCL_GC;", "MglCtx *gc_of_this_context;"),
+    (0, "FIFO_ASSERT();", "MGL_FIFO_ROOM_ASSERTED"),
+    (0, "P6FENCE;", "a P6 fence, which a P54C never needs"),
+    (0, '    GDBG_INFO(80, "%s\\n", FN_NAME);', "mgl_log(\"%s\", what);"),
+    (0, "_FifoMakeRoom(bytes, __FILE__, __LINE__);", "tp->makeRoom(bytes);"),
+    (0, "TRI_PACKET_BEGIN(gc, k);", "MGL_PKT3_TRI_BEGIN"),
+    (0, "roomToReadPtr -= 4;", "roomToReader"),
+    (0, "fifoJmpHdr = 0;", "the FIFO's jump packet"),
+    (0, "struct v2tc_gc *g;", "v2tc_gcount"),
+    (0, "if (flags & V2TC_FORGET)", "FXV2X_FLAG_V2TC"),
+    (1, "SSTCP_PKT3_BDDBDD", "MGL_PKT3_BDDBDD"),
+    (1, "_grV2XGetTransport(1);", "_fxV2XGetTransport@4"),
+]
+
 # each pattern on text that must trip it and text that must not (the tree's own wording)
 TRIP_SAMPLES = [
     (0, "void __glSSTSwapBuffers(void);", "__gl_sst and GL_SGIS_multitexture"),
@@ -345,6 +395,13 @@ def _tree_files(root):
     return out
 
 
+def _is_code(p):
+    """a file the tree builds or runs (C, headers, asm, scripts, the .def/.rc, a Makefile) -
+    CODE_TRIPWIRE reads these and not the prose (README, CHANGELOG, plan notes), where an
+    interface fact about the fork may be named"""
+    return p.suffix in CODE_SUFFIXES or p.name == "Makefile"
+
+
 def _tripwire_hits(root):
     hits = []
     for p in _tree_files(root):
@@ -352,7 +409,7 @@ def _tripwire_hits(root):
         if TRIP_NAME.match(p.name):
             hits.append("%s: a file named after the SGL ICD's SST_ prefix" % rel)
         text = p.read_bytes().decode("latin-1")
-        for what, rx in TRIPWIRE:
+        for what, rx in TRIPWIRE + (CODE_TRIPWIRE if _is_code(p) else []):
             for m in rx.finditer(text):
                 line = text.count("\n", 0, m.start()) + 1
                 hits.append("%s:%d: %s (%r)" % (rel, line, what, m.group(0).strip()[:60]))
@@ -369,6 +426,41 @@ def test_the_tripwire_patterns_trip_on_what_they_must_and_only_that():
         assert TRIP_NAME.match(name), name
     for name in ("mgl_sst.c", "sstcp.h", "tsst_.c"):
         assert not TRIP_NAME.match(name), name
+
+
+def test_the_code_tripwire_trips_on_the_forks_c_and_only_that():
+    for i, bad, good in CODE_TRIP_SAMPLES:
+        what, rx = CODE_TRIPWIRE[i]
+        assert rx.search(bad), "%s missed %r" % (what, bad)
+        assert not any(r.search(good) for _w, r in CODE_TRIPWIRE + TRIPWIRE), \
+            "the tripwire fires on harmless code %r" % good
+    for ident in FORK_IDENTS:
+        assert CODE_TRIPWIRE[0][1].search("x = %s;" % ident), ident
+        assert not CODE_TRIPWIRE[0][1].search("x = my%s;" % ident), ident
+        assert not CODE_TRIPWIRE[0][1].search("x = %sX;" % ident), ident
+    for name in ("cullStripHdr", "paramMask", "fifoPtr", "fifoRoom", "vertexBytes",
+                 "stateSerial", "makeRoom", "forget"):          # mgl_transport.h's ABI fields
+        assert not any(r.search("tp->%s" % name) for _w, r in CODE_TRIPWIRE), name
+
+
+def test_the_code_tripwire_reads_code_and_leaves_the_docs(tmp_path):
+    """the failing input of the WP8 review: the fork's line pasted into a C file trips; the same
+    words in a Markdown note do not (the docs may name an interface fact about the fork)"""
+    line = "hdr = gc->cmdTransportInfo.triPacketHdr | SSTCP_PKT3_BDDBDD;\n"
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "emit_pkt.c").write_text("/* mglx */\n" + line)
+    (tmp_path / "src" / "x.S").write_text("\tcall _FifoMakeRoom\n")
+    (tmp_path / "wine").mkdir()
+    (tmp_path / "wine" / "run.sh").write_text("echo P6FENCE\n")
+    (tmp_path / "Makefile").write_text("CFLAGS += -DNDEBUG # GDBG_INFO\n")
+    (tmp_path / "CHANGELOG.md").write_text(line)
+    (tmp_path / "README.md").write_text("the fork's cmdTransportInfo holds fifoPtr\n")
+    hits = _tripwire_hits(tmp_path)
+    assert any(h.startswith("src/emit_pkt.c:2:") and "GPL C" in h for h in hits), hits
+    assert any(h.startswith("src/x.S:1:") for h in hits), hits
+    assert any(h.startswith("wine/run.sh:1:") for h in hits), hits
+    assert any(h.startswith("Makefile:1:") for h in hits), hits
+    assert not any(h.startswith(("CHANGELOG.md", "README.md")) for h in hits), hits
 
 
 def test_the_tripwire_walks_subdirectories_and_skips_only_out(tmp_path):
@@ -725,6 +817,51 @@ def test_mgl_glide_h_and_mgl_transport_h_equal_the_forks_headers(tmp_path):
                 assert n in OURS_ONLY, "%s: %s is compared with nothing in the fork" % (path.name, n)
 
 
+# sample cullStripHdr values: the ones the fork's Glide gives (culling off, negative, positive;
+# a two-TMU layout; and the PE harness's untextured one), and vertex counts at the edges
+HDR_SAMPLES = (0x1200bc03, 0x1180bc03, 0x1080bc03, 0x0202b803, 0x1182bc03, 0x12003c03)
+
+
+def test_the_packet_3_header_helpers_equal_the_forks_fields(tmp_path):
+    """mgl_transport.h's three header forms (plan 9.1), evaluated, against the same forms
+    written with the fork's cvgdefs.h fields: start = (hdr | k << NUMVERTEX | BDDDDD | fan)
+    ^ (odd ? CULL_NEGATIVE), continue = hdr | fan | k << NUMVERTEX | DDDDDD, independent
+    triangles = hdr | DIS_PINGPONG | k << NUMVERTEX | BDDBDD."""
+    _need_mingw("the fork side of the packet 3 header forms")
+    fork = _fork()
+    smode = "((%s >> 16) << SSTCP_PKT3_SMODE_SHIFT)"
+    fan_f, neg_f, npp_f = (smode % "SST_SETUP_FAN", smode % "SST_SETUP_CULL_NEGATIVE",
+                           smode % "SST_SETUP_DIS_PINGPONG")
+    nv = "((%du) << SSTCP_PKT3_NUMVERTEX_SHIFT)"
+    ours, theirs, labels = [], [], []
+    for h in HDR_SAMPLES:
+        for k in (1, 3, 5, 15):
+            for fan in (0, 1):
+                for odd in (0, 1):
+                    ours.append("mgl_pkt3_hdr_start(%#xu, %d, %d, %d)" % (h, k, fan, odd))
+                    theirs.append("((%#xu | %s | SSTCP_PKT3_BDDDDD | %s) ^ %s)"
+                                  % (h, nv % k, fan_f if fan else "0u", neg_f if odd else "0u"))
+                ours.append("mgl_pkt3_hdr_cont(%#xu, %d, %d)" % (h, k, fan))
+                theirs.append("(%#xu | %s | %s | SSTCP_PKT3_DDDDDD)"
+                              % (h, fan_f if fan else "0u", nv % k))
+        for k in (3, 6, 15):
+            ours.append("mgl_pkt3_hdr_tris(%#xu, %d)" % (h, k))
+            theirs.append("(%#xu | %s | %s | SSTCP_PKT3_BDDBDD)" % (h, npp_f, nv % k))
+    labels = ours
+    a = _host_values(tmp_path, "hdr_ours", '#include "mgl_transport.h"\n', ours, ["-I", SRC])
+    b = _values(tmp_path, "hdr_fork", "#include <glide.h>\n#include <cvgdefs.h>\n", theirs,
+                _fork_flags(fork))
+    diff = ["%s: ours %#010x, the fork's fields give %#010x" % (l, x, y)
+            for l, x, y in zip(labels, a, b) if x != y]
+    assert not diff, "\n".join(diff)
+    # an odd start FLIPS the cull sign Glide's header carries (0x1180bc03 has it set): the
+    # odd and even starts differ in that one bit, and the odd one has it clear
+    i = ours.index("mgl_pkt3_hdr_start(0x1180bc03u, 3, 0, 1)")
+    neg = b[i] ^ b[i - 1]
+    assert neg and not neg & (neg - 1) and 0x1180bc03 & neg, hex(neg)
+    assert a[i] ^ a[i - 1] == neg and not a[i] & neg
+
+
 def test_the_glide_stack_pops_equal_the_forks_and_glide2x_def(tmp_path):
     _need_mingw("the Glide stack pops")
     fork = _fork()
@@ -1021,37 +1158,51 @@ SCENARIOS = ("all", "reloc", "strict", "off", "cap", "append", "restart", "badsw
              "procexit")
 
 
-@pytest.fixture(scope="module")
-def pe_runs(skeleton):
+def _pe_harness(dll, d, what):
+    """The PE harness built around one DLL in directory d (made here): mglx_dll.h holds the
+    DLL's bytes, the export call table and glide2x.def's functions (MGL_GLIDE_DEF)."""
     if CC is None or LD is None:
-        pytest.skip("host gcc / ld absent - DllMain, DllInitialize and the stubs were NOT run")
-    d = skeleton["dir"] / "pe"
+        pytest.skip("host gcc / ld absent - %s were NOT run" % what)
     d.mkdir()
     rows = sorted((o, n, p) for o, n, p, _w in _exports_rows() if o is not None)
-    img = skeleton["dll"].read_bytes()
+    img = Path(dll).read_bytes()
     h = ["static const unsigned char dll_img[] = {"]
     h += [",".join("0x%02x" % x for x in img[i:i + 16]) + "," for i in range(0, len(img), 16)]
     h += ["};", "static const unsigned int dll_len = %d;" % len(img),
           "static const struct { const char *name; unsigned int pop; } calls[] = {"]
     h += ['    { "%s", %d },' % (n, p) for _o, n, p in rows]
     h += ["};", "static const unsigned int ncalls = %d;" % len(rows)]
+    h += ["#define MGL_GLIDE_DEF(X) \\"]
+    h += ["    X(%s, %d) \\" % (n, p) for n, p in sorted(_glide_def().items())]
+    h += ["    /* end */"]
     (d / "mglx_dll.h").write_text("\n".join(h) + "\n")
     obj, exe = d / "pe.o", d / "minigl_pe_x86"
-    r = _run([CC, *X86_CFLAGS, "-I", d, "-c", HARNESS, "-o", obj], check=False)
+    r = _run([CC, *X86_CFLAGS, "-I", d, "-I", SRC, "-c", HARNESS, "-o", obj], check=False)
     if r.returncode and ("-m32" in r.stderr or "bits/" in r.stderr or "elf_i386" in r.stderr):
-        pytest.skip("no 32-bit host build - the PE harness did NOT run: " + r.stderr[-400:])
+        pytest.skip("no 32-bit host build - %s were NOT run: %s" % (what, r.stderr[-400:]))
     assert r.returncode == 0, r.stderr
     r = _run([LD, "-m", "elf_i386", "-static", "-nostdlib", "-e", "_start", "-o", exe, obj],
              check=False)
     if r.returncode and "elf_i386" in r.stderr:
-        pytest.skip("ld cannot link elf_i386 - the PE harness did NOT run: " + r.stderr[-400:])
+        pytest.skip("ld cannot link elf_i386 - %s were NOT run: %s" % (what, r.stderr[-400:]))
     assert r.returncode == 0, r.stderr
+    return exe, rows
+
+
+def _pe_run(exe, scenarios):
     out = {}
-    for sc in SCENARIOS:
+    for sc in scenarios:
         p = subprocess.run([str(exe), sc], capture_output=True, timeout=120)
         out[sc] = _parse_report(p.stdout.decode("latin-1"), p.returncode)
         assert "HARNESS-FAIL" not in out[sc]["raw"], out[sc]["raw"][-2000:]
-    return {"runs": out, "rows": rows}
+    return out
+
+
+@pytest.fixture(scope="module")
+def pe_runs(skeleton):
+    exe, rows = _pe_harness(skeleton["dll"], skeleton["dir"] / "pe",
+                            "DllMain, DllInitialize and the stubs")
+    return {"runs": _pe_run(exe, SCENARIOS), "rows": rows}
 
 
 def _parse_report(text, rc):
@@ -1090,6 +1241,38 @@ def _parse_report(text, rc):
         m = re.match(r"^END (\w+) (\d+)$", ln)
         if m:
             rep["end"] = (m.group(1), int(m.group(2)))
+        # a normal build's scenes (WP8): the batches and draws in order, then the FIFO stream
+        m = re.match(r"^BATCH (\d+) (\d+) (\d+)$", ln)
+        if m:
+            rep.setdefault("events", []).append(("batch",) + tuple(int(x) for x in m.groups()))
+        m = re.match(r"^BATCH-END (\d+)$", ln)
+        if m:
+            rep.setdefault("events", []).append(("end", int(m.group(1))))
+        m = re.match(r"^DRAW (tri|poly \d+|line|point)((?: [0-9a-f]{8})+)$", ln)
+        if m:
+            words = [int(w, 16) for w in m.group(2).split()]
+            rep.setdefault("events", []).append(
+                ("draw", m.group(1).split()[0], [words[i:i + 15] for i in range(0, len(words), 15)]))
+        m = re.match(r"^XPORT ([0-9a-f]{8}) ([0-9a-f]{8}) (\d+)$", ln)
+        if m:
+            rep["xport"] = (int(m.group(1), 16), int(m.group(2), 16), int(m.group(3)))
+        if ln.startswith(("XSTATS ", "FPU ")):
+            rep.setdefault("xstats", {}).update(
+                {k: int(v) for k, v in (t.split("=") for t in ln.split()[1:])})
+        m = re.match(r"^GLBADPOP (\d+)$", ln)
+        if m:
+            rep["glbadpop"] = int(m.group(1))
+        m = re.match(r"^GLIDE (\w+) (\d+)$", ln)
+        if m:
+            rep.setdefault("glide", {})[m.group(1)] = int(m.group(2))
+        m = re.match(r"^(GMH|GPA) (.*)$", ln)
+        if m:
+            rep.setdefault(m.group(1).lower(), []).append(m.group(2))
+        m = re.match(r"^STREAM (\d+)$", ln)
+        if m:
+            rep["stream_n"], rep["stream"] = int(m.group(1)), []
+        if ln.startswith("W "):
+            rep["stream"] += [int(w, 16) for w in ln.split()[1:]]
     # the log came through WriteFile one CRLF-ended line at a time
     if rep["log"] is not None:
         joined = "\n".join(rep["log"])
@@ -1212,6 +1395,418 @@ def test_process_exit_logs_the_summary_and_closes_the_log(pe_runs):
     assert rep["calls"][-1] == ("DllMain(process exit)", 12, 1)
     assert "summary process exit: stubs=1" in rep["log"] and rep["HANDLES-OPEN"] == 0
     assert rep["end"] == ("return", 0)
+
+
+# ---- the normal build in the PE harness: step C and step B (WP8, plan section 9.1) -------------
+#
+# The harness plays glide2x.dll: one Voodoo 2, a 640x480 window, and Glide's side of the
+# transport over a 128-dword memory FIFO (minigl_pe_x86.c). A context draws nine batches
+# (independent triangles, strips, fans, quads, a polygon, a quad strip, a strip and a fan long
+# enough for continuation packets, and three triangles of which the last has a vertex outside
+# the view) through the DLL's own exports, as built for the P54C: its x87 code runs.
+
+GLIDE_SCENARIOS = ("stepc", "stepc24", "stepcv", "stepcasm", "stepcnov2tc", "stepcroom",
+                   "stepcserial", "stepb", "stepbnoexp", "stepbnull", "stepbabi")
+GL_PRIMS = {4: "GL_TRIANGLES", 5: "GL_TRIANGLE_STRIP", 6: "GL_TRIANGLE_FAN", 7: "GL_QUADS",
+            8: "GL_QUAD_STRIP", 9: "GL_POLYGON"}
+STEP_C_LINE = ("pkt: step C - transport ABI 1, flags 0x%x (vertex continuation %s), emitter %s, "
+               "validator %s")
+# the emitter a build with emit_x87.S names, unless MGLX_EMIT=c (src/emit_pkt.c)
+EMIT_X87 = "x87 for the 7- and 9-word layouts, c for the rest"
+
+
+@pytest.fixture(scope="module")
+def normal(tmp_path_factory):
+    _need_mingw("the normal build")
+    d = tmp_path_factory.mktemp("mglx_normal")
+    before = (MGL / ".buildnum").read_text()
+    r = _make(MGL, d / "out")
+    return {"dir": d, "dll": d / "out" / "mglx.dll", "out": d / "out", "log": r.stdout + r.stderr,
+            "buildnum": (before, (MGL / ".buildnum").read_text())}
+
+
+@pytest.fixture(scope="module")
+def pe_glide(normal):
+    exe, _rows = _pe_harness(normal["dll"], normal["dir"] / "pe",
+                             "the normal build's step C and step B scenes")
+    return _pe_run(exe, GLIDE_SCENARIOS)
+
+
+def _host_values(tmp, name, head, exprs, flags=()):
+    """Compile head + a program printing each expression (unsigned) with the host gcc and run
+    it: for values a constant initializer cannot hold (the static inline header helpers)."""
+    if CC is None:
+        pytest.skip("host gcc absent - %s was NOT checked" % name)
+    c, exe = tmp / (name + ".c"), tmp / name
+    c.write_text(head + "\n#include <stdio.h>\nint main(void)\n{\n" +
+                 "".join('    printf("%%u\\n", (unsigned)(%s));\n' % e for e in exprs) +
+                 "    return 0;\n}\n")
+    _run([CC, "-std=gnu11", "-O0", "-Wall", "-Werror", *flags, c, "-o", exe])
+    out = _run([str(exe)]).stdout.split()
+    assert len(out) == len(exprs), (name, len(out), len(exprs))
+    return [int(x) for x in out]
+
+
+def _f32(u):
+    return struct.unpack("<f", struct.pack("<I", u))[0]
+
+
+def _bits(x):
+    return struct.unpack("<I", struct.pack("<f", x))[0]
+
+
+def _pk_c256(u):
+    """R, G and A of the packed colour from a float's bits (emit_pkt.c's rule, written again
+    here from its comment): <= 0 -> 0, >= 255.0f -> 255, else the integer part of the value
+    rounded to 1/256 (2^15 + f in single precision)."""
+    if u == 0 or u >= 0x80000000:
+        return 0
+    if u >= 0x437F0000:
+        return 255
+    return (_bits(_f32(u) + 32768.0) >> 8) & 0xFF
+
+
+def _pk_c1(u):
+    """B: the value rounded to the nearest integer, ties to even (2^23 + f)."""
+    if u == 0 or u >= 0x80000000:
+        return 0
+    if u >= 0x437F0000:
+        return 255
+    return _bits(_f32(u) + 8388608.0) & 0xFF
+
+
+def _pk_vertex(g):
+    """The harness's layout (X Y ARGB Z Wb) of one GrVertex (15 dwords: x y z r g b ooz a oow
+    and the two TMUs' sow tow oow) as step B handed it to Glide."""
+    argb = _pk_c256(g[7]) << 24 | _pk_c256(g[3]) << 16 | _pk_c256(g[4]) << 8 | _pk_c1(g[5])
+    return (g[0], g[1], argb, g[6], g[8])
+
+
+def _batches(rep):
+    """[(prim, n, (at, end), [draws])]: the stream slice each batch committed, its draws."""
+    out, cur = [], None
+    for ev in rep.get("events", []):
+        if ev[0] == "batch":
+            assert cur is None, ev
+            cur = [ev[1], ev[2], ev[3], []]
+        elif ev[0] == "draw":
+            assert cur is not None, "a draw outside a batch: %r" % (ev[:2],)
+            cur[3].append(ev[1:])
+        else:
+            out.append((cur[0], cur[1], (cur[2], ev[1]), cur[3]))
+            cur = None
+    assert cur is None
+    return out
+
+
+def _first_seen(draws):
+    seen = []
+    for _kind, verts in draws:
+        for v in verts:
+            if tuple(v) not in seen:
+                seen.append(tuple(v))
+    return seen
+
+
+def _packet_plan(prim, n):
+    """[(form, k, fan, odd)]: the packets step C sends for a batch of n vertices that are all
+    sendable, unculled (plan 9.1; emit_pkt.c's top comment): independent triangles in whole
+    triangles of at most 15 vertices, a quad as one fan packet, a strip or fan as a start
+    of at most 15 vertices and continuations of at most 15 new ones."""
+    if prim == 4:
+        plan, left = [], n - n % 3
+        while left:
+            k = min(15, left)
+            plan.append(("tris", k, 0, 0))
+            left -= k
+        return plan
+    if prim == 7:
+        return [("start", 4, 1, 0)] * (n // 4)
+    fan = int(prim in (6, 9))
+    plan, left = [("start", min(15, n), fan, 0)], n - min(15, n)
+    while left:
+        plan.append(("cont", min(15, left), fan, 0))
+        left -= min(15, left)
+    return plan
+
+
+def _header_values(tmp, hdr, plans):
+    """{(form, k, fan, odd): header} from src/mgl_transport.h's own helpers."""
+    keys = sorted({p for plan in plans for p in plan})
+    exprs = []
+    for form, k, fan, odd in keys:
+        if form == "tris":
+            exprs.append("mgl_pkt3_hdr_tris(%#xu, %d)" % (hdr, k))
+        elif form == "start":
+            exprs.append("mgl_pkt3_hdr_start(%#xu, %d, %d, %d)" % (hdr, k, fan, odd))
+        else:
+            exprs.append("mgl_pkt3_hdr_cont(%#xu, %d, %d)" % (hdr, k, fan))
+    vals = _host_values(tmp, "pe_headers", '#include "mgl_transport.h"\n', exprs, ["-I", SRC])
+    return dict(zip(keys, vals))
+
+
+def test_the_normal_build_has_step_c_and_finds_the_transport_by_name(normal):
+    log = normal["log"]
+    # every module built - step C's asm bodies (emit_x87.S) included: no fallback, nothing
+    # "not built"
+    assert re.search(r"^gen_exports\.py: mode normal, 310 loud stub\(s\), 0 extension stub\(s\), "
+                     r"0 fallback\(s\)$", log, re.M), log[-3000:]
+    assert "audit.py: ok - 368 exports" in log
+    assert normal["buildnum"][0] == normal["buildnum"][1]
+    stubs = (normal["out"] / "stubs.c").read_text()
+    assert "emit_pkt.c not built" not in stubs and "emit_x87.S not built" not in stubs
+    for n in ("mgl_pkt_x87_7", "mgl_pkt_x87_9"):     # the asm bodies are emit_x87.S's own
+        assert 'mgl_stub("%s' % n not in stubs, n
+    defined = _run([MT["nm"], "--defined-only", normal["out"] / "obj" / "emit_x87.S.o"]).stdout
+    assert re.findall(r" T (_mgl_pkt_x87_\d)$", defined, re.M) == ["_mgl_pkt_x87_7",
+                                                                   "_mgl_pkt_x87_9"], defined
+    # and emit_pkt.c was compiled to call them (MGL_EMIT_X87=1, the Makefile's stamp)
+    assert (normal["out"] / "emitx87.stamp").read_text().strip() == "1"
+    imps, by_ord = _imports(_objdump_p(normal["dll"]))
+    assert not by_ord
+    assert not [n for names in imps.values() for n in names if "V2X" in n.upper()], imps
+    assert set(imps["GLIDE2X.DLL"]) <= {"_%s@%d" % (n, p) for n, p in _glide_def().items()}
+    assert {"GetModuleHandleA", "GetProcAddress"} <= set(imps["KERNEL32.DLL"])
+    assert b"_fxV2XGetTransport@4\0" in normal["dll"].read_bytes()
+
+
+def test_step_c_in_the_built_dll_sends_what_step_b_draws(pe_glide, tmp_path):
+    c, b = pe_glide["stepc"], pe_glide["stepb"]
+    for rep in (c, b):
+        assert rep["end"] == ("return", 0) and rep["rc"] == 0
+        assert [x[0] for x in rep["calls"]] == ["DllMain(attach)", "DllInitialize",
+                                                "wglCreateContext", "wglMakeCurrent",
+                                                "wglMakeCurrent", "wglDeleteContext",
+                                                "DllMain(detach)"]
+        assert all(x[2] for x in rep["calls"]), rep["calls"]
+    pm, hdr, vb = c["xport"]
+    assert vb == 20       # X Y ARGB Z Wb
+    bc, bb = _batches(c), _batches(b)
+    assert [x[:2] for x in bc] == [x[:2] for x in bb] == [
+        (4, 6), (5, 5), (6, 6), (7, 8), (9, 5), (5, 20), (6, 18), (8, 6), (4, 9)]
+    plans = [_packet_plan(p, n) for p, n, _s, _d in bc[:-1]] + [[("tris", 6, 0, 0)]]
+    hv = _header_values(tmp_path, hdr, plans)
+    stream = c["stream"]
+    assert len(stream) == c["stream_n"] == bc[-1][2][1]
+    at = 0
+    for i, ((prim, n, (s0, s1), cdraws), (_p, _n, (z0, z1), bdraws)) in enumerate(zip(bc, bb)):
+        what = "batch %d (%s, %d vertices)" % (i, GL_PRIMS[prim], n)
+        assert (s0, z0, z1) == (at, 0, 0), what
+        verts = [_pk_vertex(g) for g in _first_seen(bdraws)]
+        if i == len(bc) - 1:
+            # three triangles, the third with a vertex outside the view: step C sends the
+            # first two, step B (after forget) clips the third exactly as it does alone
+            assert [k for k, _v in bdraws] == ["tri", "tri", "poly"], what
+            want = [hv[("tris", 6, 0, 0)]] + [w for v in verts[:6] for w in v]
+            assert cdraws == bdraws[2:], what
+        else:
+            assert len(verts) == n, what          # every vertex once, in GL's order
+            # each packet carries the batch's next k vertices (no culling here, so a fan
+            # never starts again and resends vertex 0)
+            want, pos = [], 0
+            for form, k, fan, odd in plans[i]:
+                want += [hv[(form, k, fan, odd)]] + [w for v in verts[pos:pos + k] for w in v]
+                pos += k
+            assert pos == n and cdraws == [], what
+        assert stream[s0:s1] == want, "%s: the packets differ from step B's vertices" % what
+        at = s1
+    # the counts the log keeps: 12 packets of 80 vertices; step B 29 triangles, 6 polygons
+    sc = [l for l in c["log"] if l.startswith("summary detach:")]
+    sb = [l for l in b["log"] if l.startswith("summary detach:")]
+    assert sc and "pkts=12 pkt_verts=80" in sc[0] and "polys_api=1" in sc[0], sc
+    assert sb and "tris_api=29 polys_api=6" in sb[0] and "pkts=" not in sb[0], sb
+
+
+def test_the_asm_bodies_absolute_addresses_are_base_relocations(normal):
+    """emit_x87.S's bodies keep absolute addresses of their own code (the vertex routine and the
+    return point they jump through): each must be a base relocation of the DLL, or a DLL that
+    Windows loads away from 0x6C800000 jumps to where the code used to be"""
+    out = normal["out"]
+    obj = out / "obj" / "emit_x87.S.o"
+    recs, sec = {}, None
+    for l in _run([MT["objdump"], "-r", obj]).stdout.splitlines():
+        m = re.match(r"^RELOCATION RECORDS FOR \[(.+)\]:$", l)
+        if m:
+            sec = m.group(1)
+        elif sec and re.match(r"^[0-9a-f]{8}\s", l):
+            recs.setdefault(sec, []).append((int(l.split()[0], 16), l.split()[1]))
+    # code only, and only absolute 32-bit addresses (dir32): anything else changes this check
+    assert set(recs) == {".text"} and {t for _, t in recs[".text"]} == {"dir32"}, recs
+    offs = [o for o, _ in recs[".text"]]
+    assert len(offs) >= 8, offs                         # F_VTX and F_RET's targets, both layouts
+    # the object's .text starts with _mgl_pkt_x87_7: where the link put it is where it starts
+    assert re.search(r"^0+ T _mgl_pkt_x87_7$", _run([MT["nm"], obj]).stdout, re.M)
+    at = int(re.search(r"^([0-9a-f]{8}) T _mgl_pkt_x87_7$",
+                       _run([MT["nm"], out / "mglx.dll.full"]).stdout, re.M).group(1), 16)
+    p = _objdump_p(normal["dll"])
+    base = int(re.search(r"^ImageBase\s+([0-9a-f]+)$", p, re.M).group(1), 16)
+    fixups = {int(m.group(1), 16) for m in re.finditer(r"\[([0-9a-f]+)\] HIGHLOW", p)}
+    assert fixups, "the DLL has no base relocations"
+    missing = ["%#x" % (at - base + o) for o in offs if at - base + o not in fixups]
+    assert not missing, "emit_x87.S addresses with no base relocation: %s" % missing
+
+
+def test_step_c_in_the_built_dll_keeps_the_fifo_contract(pe_glide):
+    c = pe_glide["stepc"]
+    x = c["xstats"]
+    # 12 packets through a 512-byte FIFO: makeRoom wrapped it, and every Glide entry found
+    # nothing written past *fifoPtr and *fifoRoom matching it
+    assert x["wraps"] >= 2 and x["makerooms"] == x["wraps"], x
+    assert x["open_at_call"] == 0 and x["room_drift"] == 0, x
+    # V2TC: forget() once after each batch that wrote packets, before step B's draws
+    assert x["forgets"] == 9 and x["draw_unforgotten"] == 0, x
+    assert x["gets"] == 1 and c["gmh"] == ["glide2x.dll"] and c["gpa"] == ["_fxV2XGetTransport@4"]
+    assert x["cw_changed"] == 0 and x["stack_dirty"] == 0 and c["glbadpop"] == 0, x
+    assert c["glide"].get("grDrawTriangle", 0) == 0 and c["glide"]["grDrawPolygonVertexList"] == 1
+    assert c["log"].count(STEP_C_LINE % (1, "live: forget() after mglx's packets", EMIT_X87,
+                                         "off")) == 1
+    assert not [l for l in c["log"] if l.startswith("!!!")], [l for l in c["log"] if "!!!" in l]
+    assert "vtx: step B (polygon lists), MGLX_CULL sw, far plane clipped, step C attached" in c["log"]
+
+
+def test_step_c_writes_the_same_words_at_pc24_validated_asm_asked_and_without_v2tc(pe_glide):
+    # the harness's layout is X Y ARGB Z Wb: five words, which emit_x87.S's bodies do not
+    # handle, so the C body writes every packet here whatever MGLX_EMIT says (the asm bodies
+    # against the C body: tests/python/test_minigl_x87_emit.py)
+    c = pe_glide["stepc"]
+    for sc, flags, cont, emitter, validator in (
+            ("stepc24", 1, "live: forget() after mglx's packets", EMIT_X87, "off"),
+            ("stepcv", 1, "live: forget() after mglx's packets", EMIT_X87,
+             "on (MGLX_VALIDATE=1)"),
+            ("stepcasm", 1, "live: forget() after mglx's packets", EMIT_X87, "off"),
+            ("stepcnov2tc", 0, "off", EMIT_X87, "off")):
+        rep = pe_glide[sc]
+        assert rep["end"] == ("return", 0), sc
+        assert rep["stream"] == c["stream"], sc
+        assert rep["events"] == c["events"], sc
+        x = rep["xstats"]
+        assert x["open_at_call"] == 0 and x["room_drift"] == 0 and x["draw_unforgotten"] == 0
+        assert x["cw_changed"] == 0 and x["stack_dirty"] == 0 and rep["glbadpop"] == 0, sc
+        assert x["forgets"] == (9 if flags else 0), (sc, x)
+        assert rep["log"].count(STEP_C_LINE % (flags, cont, emitter, validator)) == 1, sc
+        assert not [l for l in rep["log"] if l.startswith("!!!")], sc
+
+
+def _pkt_fields(tmp):
+    """The packet 3 header fields, from src/mgl_transport.h (compiled, not copied)."""
+    names = ("MGL_PKT3_TYPE", "MGL_PKT3_CMD_SHIFT", "MGL_PKT3_BDDBDD", "MGL_PKT3_BDDDDD",
+             "MGL_PKT3_DDDDDD", "MGL_PKT3_NVERT_SHIFT", "MGL_PKT3_FAN")
+    vals = _host_values(tmp, "pkt_fields", '#include "mgl_transport.h"\n', names, ["-I", SRC])
+    return {n[len("MGL_PKT3_"):]: v for n, v in zip(names, vals)}
+
+
+def _pkt_tris(words, n_words, f):
+    """The triangles a run of packet 3s draws, each as its vertex set (no culling here, so
+    the winding does not decide anything): independent triangles three by three, a strip's
+    or fan's start, and its continuations carrying the last two vertices (a strip) or vertex
+    0 and the last one (a fan) across packets."""
+    tris, i, a, b, c0, fan = [], 0, None, None, None, None
+    while i < len(words):
+        h = words[i]
+        assert h & 7 == f["TYPE"], "word %d: %#010x is not a packet 3 header" % (i, h)
+        k, cmd = (h >> f["NVERT_SHIFT"]) & 15, h & (7 << f["CMD_SHIFT"])
+        vs = [tuple(words[i + 1 + j * n_words:i + 1 + (j + 1) * n_words]) for j in range(k)]
+        assert k and len(vs[-1]) == n_words, "word %d: a packet cut short" % i
+        i += 1 + k * n_words
+        if cmd == f["BDDBDD"]:
+            assert k % 3 == 0
+            tris += [vs[j:j + 3] for j in range(0, k, 3)]
+            fan = None
+        elif cmd == f["BDDDDD"]:
+            assert k >= 3
+            fan = bool(h & f["FAN"])
+            if fan:
+                c0, b = vs[0], vs[-1]
+                tris += [[c0, vs[j], vs[j + 1]] for j in range(1, k - 1)]
+            else:
+                a, b = vs[-2], vs[-1]
+                tris += [vs[j:j + 3] for j in range(k - 2)]
+        else:
+            assert cmd == f["DDDDDD"] and fan is not None, "a continuation with nothing begun"
+            assert bool(h & f["FAN"]) == fan
+            for v in vs:
+                if fan:
+                    tris.append([c0, b, v])
+                    b = v
+                else:
+                    tris.append([a, b, v])
+                    a, b = b, v
+    return [tuple(sorted(t)) for t in tris]
+
+
+def _draw_tris(draws):
+    """The triangles step B's grDraw* calls drew (a polygon list is a fan), as vertex sets."""
+    out = []
+    for kind, verts in draws:
+        pv = [_pk_vertex(g) for g in verts]
+        assert kind in ("tri", "poly"), kind
+        out += [tuple(sorted((pv[0], pv[j], pv[j + 1]))) for j in range(1, len(pv) - 1)]
+    return out
+
+
+def test_what_step_c_sends_and_step_b_draws_is_what_step_b_alone_draws(pe_glide, tmp_path):
+    """Every scenario with the transport: per batch, the triangles of step C's packets, then
+    those step B drew for the rest, are step B's alone, in order. stepcroom (the first
+    makeRoom that has to wrap makes no room) and stepcserial (it wraps and moves Glide's
+    serial) must each hand step B the rest of that batch, write nothing after the serial
+    moved until Glide ran again, and come back to step C at the next batch."""
+    f = _pkt_fields(tmp_path)
+    want = [_draw_tris(d) for _p, _n, _s, d in _batches(pe_glide["stepb"])]
+    mixed = {}
+    for sc in ("stepc", "stepc24", "stepcv", "stepcasm", "stepcnov2tc", "stepcroom",
+               "stepcserial"):
+        rep = pe_glide[sc]
+        assert rep["end"] == ("return", 0), sc
+        vb = rep["xport"][2]
+        bc = _batches(rep)
+        assert len(bc) == len(want)
+        mixed[sc] = []
+        for i, ((_p, _n, (s0, s1), draws), w) in enumerate(zip(bc, want)):
+            got_c, got_b = _pkt_tris(rep["stream"][s0:s1], vb // 4, f), _draw_tris(draws)
+            assert got_c + got_b == w, "%s, batch %d: %d triangles from packets, %d from step B" \
+                % (sc, i, len(got_c), len(got_b))
+            assert got_c, "%s, batch %d: step C sent nothing" % (sc, i)
+            if got_b:
+                mixed[sc].append(i)
+        x = rep["xstats"]
+        assert x["open_at_call"] == 0 and x["room_drift"] == 0 and x["draw_unforgotten"] == 0
+        assert x["after_serial"] == 0, (sc, x)
+    # the outcode batch always mixes; room and serial each add the batch they hit (the quads)
+    assert mixed["stepc"] == [8] and mixed["stepcroom"] == [3, 8] \
+        and mixed["stepcserial"] == [3, 8], mixed
+    room, ser = pe_glide["stepcroom"], pe_glide["stepcserial"]
+    assert room["xstats"]["refused"] == 1 and room["xstats"]["bumped"] == 0
+    assert ser["xstats"]["bumped"] == 1 and ser["xstats"]["refused"] == 0
+    lines = [l for l in room["log"] if l.startswith("!!! pkt: makeRoom(")]
+    m = re.fullmatch(r"!!! pkt: makeRoom\((\d+)\) left (\d+) bytes - step B for the rest of "
+                     r"that batch", lines[0]) if len(lines) == 1 else None
+    assert m and int(m.group(2)) < int(m.group(1)) == 4 * (1 + 4 * 5), lines
+    assert ser["log"].count("!!! pkt: Glide's state serial moved in makeRoom - step B for the "
+                            "rest of that batch") == 1
+    for rep in (room, ser):
+        assert rep["xstats"]["forgets"] == 9
+        assert len(rep["stream"]) < len(pe_glide["stepc"]["stream"])
+        assert len([l for l in rep["log"] if l.startswith("!!!")]) == 1
+
+
+def test_step_b_draws_alone_when_the_transport_is_off_absent_null_or_another_abi(pe_glide):
+    b = pe_glide["stepb"]
+    assert b["stream"] == [] and b["xstats"]["gets"] == 0 and b.get("gmh", []) == []
+    assert b["glide"]["grDrawTriangle"] == 29 and b["glide"]["grDrawPolygonVertexList"] == 6
+    assert "pkt: step B - MGLX_TRANSPORT=0" in b["log"]
+    for sc, line, gets in (
+            ("stepbnoexp", "pkt: step B - glide2x.dll has no _fxV2XGetTransport@4 (3dfx's "
+                           "Glide, or a fork without the transport)", 0),
+            ("stepbnull", "pkt: step B - _fxV2XGetTransport@4(1) returned NULL (no open window, "
+                          "SSTV2_CMDFIFO_NOHOLES set, or FX_V2_CMD_TRANSPORT=0)", 1),
+            ("stepbabi", "!!! pkt: step B - the transport is ABI 2, 44 bytes; mglx wants ABI 1, "
+                         "44 bytes", 1)):
+        rep = pe_glide[sc]
+        assert rep["end"] == ("return", 0), sc
+        assert line in rep["log"], (sc, [l for l in rep["log"] if "pkt" in l])
+        assert rep["stream"] == [] and rep["xstats"]["gets"] == gets, sc
+        assert rep["events"] == b["events"], sc       # every draw step B's, bit for bit
+        assert rep["xstats"]["forgets"] == 0 and rep["glbadpop"] == 0, sc
 
 
 # ---- the contract: modules written apart link ----------------------------------------------------
@@ -1369,12 +1964,23 @@ def test_one_empty_module_per_owner_links_into_the_full_dll(tmp_path):
     out = tmp_path / "out"
     r = _make_tree(tree, out)
     log = r.stdout + r.stderr
-    assert ("gen_exports.py: mode normal, 310 loud stub(s), 0 extension stub(s), 4 fallback(s), "
+    # emit_pkt.c's four functions in src/mgl.h, and emit_x87.S's two asm bodies in
+    # src/mgl_pkt.h (WP8: called only from emit_pkt.c, and only when emit_x87.S is built)
+    internal, _h = _internal(tree / "src")
+    quiet = sorted(n for _r, n, _p in internal.get("emit_pkt.c", []))
+    loud = sorted(n for _r, n, _p in internal.get("emit_x87.S", []))
+    assert quiet == ["mgl_emit_pkt", "mgl_pkt_attach", "mgl_pkt_detach", "mgl_pkt_sync"], quiet
+    assert loud == ["mgl_pkt_x87_7", "mgl_pkt_x87_9"], loud
+    assert ("gen_exports.py: mode normal, 310 loud stub(s), 0 extension stub(s), 6 fallback(s), "
             "not built: emit_pkt.c emit_x87.S") in log, log[-3000:]
     assert "audit.py: ok - 368 exports" in log
     stubs = (out / "stubs.c").read_text()
     assert 'const char mgl_build_mode[] = "build: emit_pkt.c not built - step C off";' in stubs
-    assert "mgl_stub(\"mgl_" not in stubs            # emit_pkt.c's fallbacks are quiet
+    for n in quiet:                                    # emit_pkt.c's fallbacks are quiet
+        assert 'mgl_stub("%s' % n not in stubs, n
+    for n in loud:     # a call to an asm body that was not built is a fault: loud
+        assert 'mgl_stub("%s (emit_x87.S not built)")' % n in stubs, n
+    assert len(re.findall(r'mgl_stub\("mgl_', stubs)) == len(loud)
     # every milestone-1 name is its owner's, not a stub
     pops = {n: p for _o, n, p, _w in _exports_rows()}
     for name, owner in list(M1.items()) + [(n, w) for n, (w, _p) in EXT.items()]:

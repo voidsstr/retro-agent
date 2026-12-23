@@ -506,5 +506,6 @@ void mgl_fold(MglCtx *c)
         xf->py0 = (float)(vy - g);
         xf->py1 = (float)(vy + vh + g);
     }
+    c->xf_serial++;              /* emit_pkt.c's prepared state was made from the old xf */
     c->dirty &= ~MGL_DIRTY_XF;
 }

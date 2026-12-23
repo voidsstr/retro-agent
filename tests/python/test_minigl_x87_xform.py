@@ -28,8 +28,10 @@ Asserted:
   the reason mgl_flush loads PC24 (plan section 3.4);
 * through glBegin/glColor4f/glTexCoord2f/glMTexCoord2fSGIS/glVertex3f/glEnd (every mode, batches
   split at 64 slots, smooth, then flat with the default cull, which is software; clipping and the
-  R8 shift included), every Glide call runs at PC24 round-to-nearest whatever the caller's word -
-  the 12 of 3 precisions x 4 rounding modes; the caller's word comes back and the x87 stack is
+  R8 shift included), every Glide call runs at PC24 round-to-nearest with all six exceptions
+  masked whatever the caller's word - the 12 of 3 precisions x 4 rounding modes, and three with
+  exceptions unmasked (WP8 review: the packet bodies divide before the W test, so mgl_flush's
+  word masks them); the caller's word comes back and the x87 stack is
   empty after every call; what Glide gets at PC24 is the reference's, bit for bit, and the same at
   PC53 and PC64; under a directed rounding mode only colour words move (glColor scales by 255 at
   the caller's word, as mgl.h's MglSlot contract has it), by a few ulps;
@@ -72,6 +74,10 @@ X86_CFLAGS = ["-m32", "-std=gnu11", "-O1", "-Wall", "-ffreestanding", "-fno-buil
               "-fno-tree-loop-distribute-patterns", "-mno-sse"]
 # the caller's control words: PC24, PC53, PC64 x round to nearest, down, up, toward zero
 CALLER_CWS = [0x007F | pc << 8 | rc << 10 for rc in range(4) for pc in (0, 2, 3)]
+# and, for the flush only, callers with exceptions unmasked: ZE (0x007B), and IE + ZE + OE
+# (0x0072) - mgl_flush masks all six inside (WP8 review: the packet bodies divide before the W
+# test); the caller's word, unmasked, comes back after
+MASK_CWS = [0x007B, 0x0072, 0x0272]
 GL = {"POINTS": 0, "LINES": 1, "LINE_LOOP": 2, "LINE_STRIP": 3, "TRIANGLES": 4,
       "TRIANGLE_STRIP": 5, "TRIANGLE_FAN": 6, "QUADS": 7, "QUAD_STRIP": 8, "POLYGON": 9}
 # the undefined symbols each module may have: each other and the wrapper's fakes
@@ -617,6 +623,7 @@ static int diff(const u32 *a, int na, const u32 *b, int nb)
 }
 
 static const u16 cws[12] = { CALLER_CWS };
+static const u16 mcws[3] = { MASK_CWS };
 
 void _start(void)
 {
@@ -643,15 +650,16 @@ void _start(void)
             odata(ba, na);
         oflush();
     }
-    for (i = 0; i < 12; i++) {
-        setcw(cws[i]);
-        n = wp5_run_flush(i ? bb : ba, CAP, cws[i] & 0xF0FFu, st);
+    for (i = 0; i < 12 + 3; i++) {
+        u16 cw = i < 12 ? cws[i] : mcws[i - 12];
+        setcw(cw);
+        n = wp5_run_flush(i ? bb : ba, CAP, (cw & 0xF0FFu) | 0x003Fu, st);
         after = getcw();
         tag = tagword();
         if (i == 0)
             na = n;
         os("FLUSH");
-        okh("cw", cws[i]);
+        okh("cw", cw);
         okh("after", after);
         okh("tag", tag);
         okd("n", n);
@@ -1064,7 +1072,8 @@ def x87(built):
         elfs.append(e)
     _fix_pe_pcrel(elfs)
     cws = ", ".join(f"0x{c:04X}" for c in CALLER_CWS)
-    (d / "wp5_drv.c").write_text(DRIVER_C.replace("CALLER_CWS", cws))
+    mcws = ", ".join(f"0x{c:04X}" for c in MASK_CWS)
+    (d / "wp5_drv.c").write_text(DRIVER_C.replace("CALLER_CWS", cws).replace("MASK_CWS", mcws))
     drv = d / "drv.o"
     r = _run([HOSTCC, *X86_CFLAGS, "-c", d / "wp5_drv.c", "-o", drv])
     if r.returncode != 0 and ("-m32" in r.stderr or "elf_i386" in r.stderr):
@@ -1239,12 +1248,12 @@ COLOUR_FIELDS = (3, 4, 5, 7)          # GrVertex r, g, b, a
 
 def test_mgl_flush_runs_at_pc24_rn_for_every_caller_word_and_gives_it_back(x87, reference):
     runs = _section(x87, "FLUSH")
-    assert [int(kv["cw"], 16) for kv, _ in runs] == CALLER_CWS
+    assert [int(kv["cw"], 16) for kv, _ in runs] == CALLER_CWS + MASK_CWS
     rkv = _section(reference, "FLUSH")[0][0]
     for kv, _ in runs:
         cw = int(kv["cw"], 16)
         assert int(kv["bad"]) == 0, f"caller 0x{cw:04x}: a Glide call ran at {kv['firstbad']}, " \
-                                    f"not 0x{cw & 0xF0FF:04x}"
+                                    f"not 0x{cw & 0xF0FF | 0x3F:04x}"
         assert int(kv["after"], 16) == cw, f"caller 0x{cw:04x}: came back with {kv['after']}"
         assert int(kv["tag"], 16) == 0xFFFF, f"caller 0x{cw:04x}: x87 stack left {kv['tag']}"
         assert int(kv["over"]) == 0

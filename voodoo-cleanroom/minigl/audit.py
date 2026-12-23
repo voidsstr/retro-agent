@@ -78,6 +78,13 @@ CPU_REG = re.compile(r"%(xmm|ymm|zmm|mm)\d")
 
 X87_CW = ("fldcw", "fnstcw", "fstcw")
 HOT_FILES = ("vtx.c", "xform.c", "emit_api.c", "emit_pkt.c", "emit_x87.S")
+# step C's asm bodies run inside mgl_emit_pkt at the word mgl_flush set and call nothing (THE
+# BODY CONTRACT in emit_pkt.c): no call, no software interrupt, nothing that reads, writes or
+# resets the x87 control word or environment
+ASM_BODY_FILES = ("emit_x87.S",)
+ASM_BODY_BANNED = re.compile(
+    r"^(call\w*|lcall\w*|int|int1|int3|into|sysenter|syscall|fldcw|fnstcw|fstcw|fldenv|fnstenv|"
+    r"fstenv|frstor|fnsave|fsave|fninit|finit|fnclex|fclex|fxsave|fxrstor)$")
 BAD_SYMBOLS = ("___chkstk_ms", "___chkstk", "__alloca", "___alloca", "__emutls",
                "___emutls", "__tls_used", "___tls_used")
 
@@ -272,6 +279,20 @@ def x87_findings(funcs, file_of, hot_files=HOT_FILES):
     return bad
 
 
+def asm_body_findings(funcs, file_of, files=ASM_BODY_FILES):
+    """['<function> (<file>) <addr>: <instruction>'] for each call, software interrupt or x87
+    control-word/environment instruction in a function of an asm body file."""
+    bad = []
+    for f in funcs:
+        src = file_of.get(f["name"])
+        if src not in files:
+            continue
+        for addr, mnem, ops in f["insns"]:
+            if ASM_BODY_BANNED.match(mnem):
+                bad.append("%s (%s) %08x: %s %s" % (f["name"], src, addr, mnem, ops))
+    return bad
+
+
 def read_exports_txt(path):
     rows = []
     for line in Path(path).read_text().splitlines():
@@ -413,6 +434,10 @@ def audit(dll, full, version=None, objdump="i686-w64-mingw32-objdump", nm=None,
     x87 = x87_findings(d_full, file_of)
     if x87:
         errors.append("x87 control word in a hot path (%d): %s" % (len(x87), "; ".join(x87[:8])))
+    asm = asm_body_findings(d_full, file_of)
+    if asm:
+        errors.append("an asm body calls out or touches the x87 environment (%d): %s"
+                      % (len(asm), "; ".join(asm[:8])))
 
     # version
     data = Path(dll).read_bytes()

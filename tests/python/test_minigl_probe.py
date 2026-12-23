@@ -186,7 +186,9 @@ def test_every_question_of_the_wp2_row_has_a_case():
 
 def test_every_question_a_case_names_is_one_of_the_plans():
     known = plan_questions()
-    assert {1, 17, 24} <= known and 25 not in known
+    # the table ends at Q25 (the header-last store order, added by the WP8 review): a number
+    # past it means the parser read something that is not the table
+    assert {1, 17, 24, 25} <= known and 26 not in known
     for r in case_rows():
         for q in r["q"]:
             assert re.fullmatch(r"Q\d+", q) and int(q[1:]) in known, (

@@ -11,9 +11,15 @@
 #
 #   bash voodoo-cleanroom/minigl/wine/run.sh [outdir]       (default: minigl/out/wine, gitignored)
 #   MGLX_DLL=<a built mglx.dll> bash .../run.sh              test that DLL instead of building one
+#   MGLSMOKE_G2REC=<a g2rec build.sh output folder> ...      use its fake glide2x.dll
 #
 # Exit 0 = "main rc=0" with RESULT pass=N fail=0, "strict rc=3" (MGLX_STRICT=1 ended the
-# process at the first stub) and "strictcheck rc=0" with RESULT pass=N fail=0.
+# process at the first stub), "strictcheck rc=0" with RESULT pass=N fail=0, and the three
+# step C modes (pkt: the emitters as built; pktc: MGLX_EMIT=c; pktv: MGLX_VALIDATE=1 over a
+# transport with vertex continuation live) each rc=0 with RESULT pass=N fail=0 - and their
+# packet streams (g2rec's "@pkt3"/"@pv" lines) identical word for word (pkt_streams.txt).
+# main runs with MGLX_TRANSPORT=0 (its checks are step B's Glide calls); strict with
+# G2REC_XPORT=0 (the fake refuses the transport, so mglx's fallback is exercised).
 # Exit 2 = a tool is missing (docker, the image, mingw): NOTHING was tested, and it says so.
 # Touches no fleet machine, no VM and no X display of the host.
 set -euo pipefail
@@ -30,7 +36,7 @@ command -v docker >/dev/null || { echo "NO docker - mglsmoke NOT run under Wine"
 docker image inspect "$IMAGE" >/dev/null 2>&1 ||
     { echo "NO docker image $IMAGE - mglsmoke NOT run under Wine"; exit 2; }
 
-rm -f "$OUT"/*.log "$OUT"/smoke_*.txt "$OUT/run.txt" "$OUT/mglsmoke.exe" "$OUT/mglx.dll" \
+rm -f "$OUT"/*.log "$OUT"/smoke_*.txt "$OUT"/pkt_stream*.txt "$OUT/run.txt" "$OUT/mglsmoke.exe" "$OUT/mglx.dll" \
       "$OUT/glide2x.dll" "$OUT/exports.txt" "$OUT/container.sh"
 if [ -n "${MGLX_DLL:-}" ]; then
     cp "$MGLX_DLL" "$OUT/mglx.dll"
@@ -40,9 +46,14 @@ else
         { cat "$OUT/build.txt"; echo "mglx did NOT build - nothing run"; exit 1; }
     cp "$OUT/mglx/mglx.dll" "$OUT/mglx.dll"
 fi
-bash "$VCR/voodoo2/tools/g2rec/build.sh" "$OUT/g2rec" >>"$OUT/build.txt" 2>&1 ||
-    { cat "$OUT/build.txt"; echo "g2rec did NOT build - nothing run"; exit 1; }
-cp "$OUT/g2rec/fake/glide2x.dll" "$OUT/glide2x.dll"
+if [ -n "${MGLSMOKE_G2REC:-}" ]; then              # a g2rec build.sh output folder, given
+    cp "$MGLSMOKE_G2REC/fake/glide2x.dll" "$OUT/glide2x.dll"
+    echo "g2rec: $MGLSMOKE_G2REC (given)" >>"$OUT/build.txt"
+else
+    bash "$VCR/voodoo2/tools/g2rec/build.sh" "$OUT/g2rec" >>"$OUT/build.txt" 2>&1 ||
+        { cat "$OUT/build.txt"; echo "g2rec did NOT build - nothing run"; exit 1; }
+    cp "$OUT/g2rec/fake/glide2x.dll" "$OUT/glide2x.dll"
+fi
 "${CROSS}gcc" -std=gnu99 -O1 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers \
     -o "$OUT/mglsmoke.exe" "$HERE/mglsmoke.c" -lgdi32 -luser32 >>"$OUT/build.txt" 2>&1 ||
     { cat "$OUT/build.txt"; echo "mglsmoke did NOT build - nothing run"; exit 1; }
@@ -65,6 +76,9 @@ run() { name=$1; shift; timeout 600 wine mglsmoke.exe "$@"; echo "$name rc=$?"; 
 run main main
 run strict strict
 run strictcheck strictcheck
+run pkt pkt
+run pktc pktc
+run pktv pktv
 EOS
 chmod +x "$OUT/container.sh"
 NAME="mglsmoke-$$-$(date +%s)"
@@ -84,9 +98,27 @@ grep -qx 'strict rc=3' "$OUT/run.txt" || { echo "FAIL: MGLX_STRICT=1 did not end
 grep -qx 'strictcheck rc=0' "$OUT/run.txt" || { echo "FAIL: strictcheck did not exit 0"; ok=0; }
 grep -qE '^RESULT pass=[1-9][0-9]* fail=0$' "$OUT/smoke_strictcheck.txt" 2>/dev/null ||
     { echo "FAIL: smoke_strictcheck.txt has no RESULT ... fail=0"; ok=0; }
+for m in pkt pktc pktv; do
+    grep -qx "$m rc=0" "$OUT/run.txt" || { echo "FAIL: $m did not exit 0"; ok=0; }
+    grep -qE '^RESULT pass=[1-9][0-9]* fail=0$' "$OUT/smoke_$m.txt" 2>/dev/null ||
+        { echo "FAIL: smoke_$m.txt has no RESULT ... fail=0"; ok=0; }
+    grep -E '^@(pkt3|pv) ' "$OUT/g2rec_$m.log" 2>/dev/null >"$OUT/pkt_stream_$m.txt" || true
+done
+n=$(wc -l <"$OUT/pkt_stream_pkt.txt")
+if [ "$n" -gt 0 ] && cmp -s "$OUT/pkt_stream_pkt.txt" "$OUT/pkt_stream_pktc.txt" &&
+   cmp -s "$OUT/pkt_stream_pkt.txt" "$OUT/pkt_stream_pktv.txt"; then
+    echo "packet streams: pkt (x87 bodies) = pktc (MGLX_EMIT=c) = pktv (MGLX_VALIDATE=1, V2TC): $n lines," \
+         "md5 $(md5sum <"$OUT/pkt_stream_pkt.txt" | cut -d' ' -f1)" | tee "$OUT/pkt_streams.txt"
+else
+    echo "FAIL: the packet streams differ or are empty ($n lines in pkt):" | tee "$OUT/pkt_streams.txt"
+    diff "$OUT/pkt_stream_pkt.txt" "$OUT/pkt_stream_pktc.txt" | head -6 | tee -a "$OUT/pkt_streams.txt"
+    diff "$OUT/pkt_stream_pkt.txt" "$OUT/pkt_stream_pktv.txt" | head -6 | tee -a "$OUT/pkt_streams.txt"
+    ok=0
+fi
 if [ "$ok" = 1 ]; then
     echo "mglsmoke under Wine: PASS ($(grep -c '^ok ' "$OUT/smoke_main.txt") main checks," \
-         "$(grep -c '^ok ' "$OUT/smoke_strictcheck.txt") strict checks; logs in $OUT)"
+         "$(grep -c '^ok ' "$OUT/smoke_strictcheck.txt") strict checks," \
+         "$(cat "$OUT"/smoke_pkt*.txt | grep -c '^ok ') step C checks; logs in $OUT)"
     exit 0
 fi
 grep -h '^FAIL' "$OUT"/smoke_*.txt 2>/dev/null | head -40 || true

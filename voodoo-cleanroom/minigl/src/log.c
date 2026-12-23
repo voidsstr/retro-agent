@@ -461,6 +461,7 @@ void mgl_switches_read(void)
     mgl_sw.strict = env_int("MGLX_STRICT", 0) != 0;
     mgl_sw.transport = env_int("MGLX_TRANSPORT", 1) != 0;
     mgl_sw.validate = env_int("MGLX_VALIDATE", 0) != 0;
+    mgl_sw.hdrfirst = env_int("MGLX_HDRFIRST", 0) != 0;
     mgl_sw.ident = env_int("MGLX_IDENT", 0) != 0;
     mgl_sw.personality = mgl_proc.personality_env ? mgl_proc.personality : 0;
     mgl_sw.ignore_activate = env_int("MGLX_IGNORE_ACTIVATE", 0) != 0;
@@ -487,13 +488,15 @@ void mgl_switches_read(void)
         if (env_int(dname[i], 0))
             mgl_sw.opt |= MGL_OPT(i + 1);
     mgl_log("switches: log=%s log_max=%u strict=%d transport=%d validate=%d ident=%d "
-            "personality=%d%s ignore_activate=%d cull=%s guard=%d farclip=%d d=0x%02x",
+            "personality=%d%s ignore_activate=%d cull=%s guard=%d farclip=%d d=0x%02x%s",
             mgl_sw.log[0] ? mgl_sw.log : "off", mgl_sw.log_max, mgl_sw.strict,
             mgl_sw.transport, mgl_sw.validate, mgl_sw.ident, mgl_proc.personality,
             mgl_proc.personality_env ? "(MGLX_PERSONALITY)" : "(exe)",
             mgl_sw.ignore_activate,
             mgl_sw.cull == MGL_CULL_SW ? "sw" : mgl_sw.cull == MGL_CULL_HW ? "hw" : "default",
-            mgl_sw.guard, mgl_sw.farclip, mgl_sw.opt);
+            mgl_sw.guard, mgl_sw.farclip, mgl_sw.opt,
+            /* only when set: the line every timed run logs stays as it was (voodoo2/gate.py) */
+            mgl_sw.hdrfirst ? " hdrfirst=1 (an emulator's store order: NOT for silicon)" : "");
     switches_report_bad();
 }
 

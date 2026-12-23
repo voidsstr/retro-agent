@@ -659,6 +659,8 @@ typedef struct MglCtx {
     MglMatrix    mx;            /* matrix.c */
     MglXf        xf;            /* matrix.c (mgl_fold); xf.ts: tex.c (mgl_tex_ready);
                                    xf.tmu: state.c (mgl_validate) */
+    FxU32        xf_serial;     /* matrix.c: mgl_fold adds 1 each time it writes xf (all but
+                                   ts and tmu); emit_pkt.c keys its prepared state on it */
     MglVtx       vx;            /* vtx.c */
     MglTex       tx;            /* tex.c */
     MglWgl       wg;            /* wgl.c, window.c */
@@ -700,6 +702,10 @@ typedef struct MglSwitches {
                                    process with exit code 3 */
     int   transport;            /* MGLX_TRANSPORT: 1; 0 = step B even with the export */
     int   validate;             /* MGLX_VALIDATE: 0 */
+    int   hdrfirst;             /* MGLX_HDRFIRST: 0; 1 = step C stages each packet whole and
+                                   stores its header FIRST, then the words in address order -
+                                   for an emulator without CMDFIFO hole counting (86Box), never
+                                   for silicon (emit_pkt.c; plan 6.4, Q25) */
     int   ident;                /* MGLX_IDENT: 0; 1 = " [mglx 0.1.N]" on GL_VERSION */
     int   personality;          /* MGLX_PERSONALITY: 0 = by exe name, else MGL_PERS_* */
     int   ignore_activate;      /* MGLX_IGNORE_ACTIVATE: 0 */
@@ -722,6 +728,7 @@ typedef struct MglSwitches {
     X(pkts)         /* packets step C wrote */ \
     X(pkt_verts)    /* vertices step C wrote */ \
     X(pkt_refused)  /* mgl_emit_pkt calls that wrote nothing */ \
+    X(pkt_preps)    /* the x87 loops' prepared state made (emit_pkt.c pk_prep_for) */ \
     X(clipped)      /* primitives through mgl_clip */ \
     X(culled)       /* triangles mglx culled itself */ \
     X(validates)    /* mgl_validate calls that sent Glide state */ \

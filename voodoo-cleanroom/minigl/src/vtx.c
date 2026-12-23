@@ -633,10 +633,15 @@ __attribute__((__noinline__))
 void mgl_flush(MglCtx *c, int prim, const MglSlot *s, int n, int last)
 {
 #if defined(__i386__)
-    /* PC24 (bits 8-9 = 0) and round to nearest (bits 10-11 = 0), the caller's exception
-     * masks kept: one save, at most two loads, no loop in this function (audit.py) */
+    /* PC24 (bits 8-9 = 0), round to nearest (bits 10-11 = 0) and every x87 exception masked
+     * (bits 0-5 = 1): one save, at most two loads, no loop in this function (audit.py). The
+     * masks are part of the word since the WP8 review (2026-12-23): the step C packet bodies
+     * (emit_pkt.c's contract) compute 1/w before the vertex's outcode and W tests, where
+     * xform.c divides only once they pass, so a caller with ZE or IE unmasked took #Z/#I in
+     * emit_x87.S on a vertex at w = 0 that the C path never divides. Masked, the quotient is
+     * the infinity or NaN the tests then reject; the caller's own word comes back after. */
     const FxU16 cw = vtx_getcw();
-    const FxU16 want = (FxU16)(cw & ~0x0F00u);
+    const FxU16 want = (FxU16)((cw & ~0x0F00u) | 0x003Fu);
     if (cw != want)
         vtx_setcw(want);
     vtx_flush(c, prim, s, n, last);
