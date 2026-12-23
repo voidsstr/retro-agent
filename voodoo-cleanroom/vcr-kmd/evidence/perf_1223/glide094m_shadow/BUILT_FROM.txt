@@ -1,11 +1,17 @@
 OUR h5 Glide 3 (Voodoo 4/5), the clean-room lane - fork voidsstr/retro3dfx-glide, branch retro3dfx-094m-shadow
-commit e3c0992d3b875a78622883572ef19d79e228bc26
+commit 7b4d28e4713cea19a3c82dc69509775eb3c90d17
   = retro3dfx-094k-h9 (83a06f2) + retro3dfx-094l-fifostat (a23e3d1, merged at f2ee3a8) + the shadow FIFO's P1 (bca0a48, e3c0992)
-built 2026-12-23 09:28 UTC on the dev host: bash voodoo-cleanroom/build/cand-shadow/build-stack.sh <abs>/voodoo-cleanroom/build/cand-shadow/build --h5-only
-  (that build-stack.sh is byte-identical to voodoo-cleanroom/build-stack.sh: mingw gcc-13, -O2 -ffast-math -march=pentium3 -mtune=pentium3 -mfpmath=sse, the same flags as 094k)
-glide3x_h5_094m_shadow_c_1cc1e525.dll md5 1cc1e5253d64461841d1800268e18cfd bytes 1196474
+    + the two reviews' fixes (7b4d28e: the cap copies the whole backlog - keep 0; each knob copied out of hwcGetenv's
+      one buffer; the aliased section's handle closed once mapped; a log path over MAX_PATH gives no log)
+built 2026-12-23 11:19 UTC on the dev host: bash voodoo-cleanroom/build/cand-shadow2/build-stack.sh <abs>/voodoo-cleanroom/build/cand-shadow2/build --h5-only
+  (that build-stack.sh is byte-identical to voodoo-cleanroom/build-stack.sh: mingw gcc-13, -O2 -ffast-math -march=pentium3 -mtune=pentium3 -mfpmath=sse, the same flags as 094k;
+   cand-shadow2/build/retro3dfx-glide is a git worktree of the shared clone on local branch retro3dfx-094m-shadow-r2 = 7b4d28e)
+glide3x_h5_094m_shadow_c_f202aa9a.dll md5 f202aa9ae2aad657577af63222a3388e bytes 1196552
   out/glide3x_h5.dll - the C triangle setup; the gate's candidate
-glide3x_h5_094m_shadow_x86_685e773f.dll md5 685e773ffaa73ec5365735da12af26b7 bytes 1257003
-  out/glide3x_h5_x86.dll - the asm triangle setup (x86/3DNow!/MMX/SSE); the shadow REFUSES to arm in it (R_ASM)
+glide3x_h5_094m_shadow_x86_349c79d5.dll md5 349c79d52611b7915ed5d69c4911761b bytes 1257081
+  out/glide3x_h5_x86.dll - the asm triangle setup (x86/3DNow!/MMX/SSE); the shadow REFUSES to arm in it (R_ASM).
+  NOT staged by the gate. Its one SSE2 instruction (_check_feature: xorpd %xmm0,%xmm0) is 094k's own CPUID-guarded
+  feature probe (cpuid.c TEST_SSE2), run only on a CPU that reports SSE2 - checks/dllcheck_x86.txt; the C DLL has none.
+superseded and deleted from this folder: glide3x_h5_094m_shadow_c_1cc1e525.dll, glide3x_h5_094m_shadow_x86_685e773f.dll (e3c0992, the reviewed build)
 references: ../../perf_1222/glide094k/glide3x_h5_094k_c_1a9c053b.dll, glide3x_h5_094k_x86_9b869ed6.dll
 A rebuild of the same commit gives another md5 (the PE link time changes); checks/fndiff.py compares the code.

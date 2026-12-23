@@ -1,17 +1,21 @@
-# h5 Glide 094m: the shadow command FIFO, phase P1 ("correctness"). Built and host-tested 2026-12-23. The `.124` gate is written and dry-run only: NOT RUN, NOT READY
+# h5 Glide 094m: the shadow command FIFO, phase P1 ("correctness"). Built and host-tested 2026-12-23, reviewed twice and fixed the same day. The `.124` gate is written and dry-run only: NOT RUN, NOT READY
 
 **Lane:** clean-room (`voodoo-cleanroom/`), OUR h5 Glide 3 on the Voodoo 5 6000 in `.124`. This is **not** the
 vintage `retro-3dfx` Glide.
 **Design:** `voodoo-cleanroom/docs/research/v5-1222/shadow-fifo.md`, design (b), phase P1 (§9.1-9.3). Its
 simulator said GO for P1 with the aliased mirror (`../../perf_1222/shadowsim/README.md`).
-**Status:** the fork branch is built and pushed, the host tests pass, the gate's dry run passes. Nothing has run on
-`.124`. The coordinator reviews `run_gate.sh` and makes it READY.
+**Status:** the fork branch is built and pushed at `7b4d28e` (the reviews' fixes), the host tests pass, the glue
+ran against XP SP3's own kernel32 in the build VM and under Wine, and the gate's dry run passes. Nothing has run
+on `.124`. The coordinator reviews `run_gate.sh` and makes it READY. **"After the review"** (the end of this file)
+lists every finding and what was done.
 
 ## What the shadow does
 
 Off (the default), the DLL stores exactly what 094k stores to the card. On, Glide writes its command FIFO into a
 **cached mirror** at the card's offsets instead. The mirror is copied to the card in order, once, before anything
-reads the card or writes it directly (a "sync point"), and whenever the backlog reaches the cap.
+reads the card or writes it directly (a "sync point"), and whenever the backlog reaches the cap. **Every copy
+ends at `fifoPtr`**, which Glide moves only at a packet's end. So the card never holds part of a packet whose
+rest is still in the mirror (since `7b4d28e`; the reviewed build's cap copy could stop inside a packet).
 
 P1 is about correctness only. It cannot be faster than off: every byte still crosses the bus, and the copy is
 extra work. The speed gain is P2 and P3 (a trickle at Glide's own room checks, then ICD hooks).
@@ -20,46 +24,52 @@ extra work. The speed gain is P2 and P3 (a trickle at Glide's own room checks, t
 
 | | |
 |---|---|
-| repo, branch | `voidsstr/retro3dfx-glide`, **`retro3dfx-094m-shadow`** (pushed to `origin`) |
+| repo, branch | `voidsstr/retro3dfx-glide`, **`retro3dfx-094m-shadow`** at **`7b4d28e`** (pushed to `origin`, read back with `git ls-remote`) |
 | base | 094k-h9 `83a06f2` merged with 094l-fifostat `a23e3d1` (merge `f2ee3a8`) |
-| P1 | `bca0a48` (the shadow), `e3c0992` (`FX_GLIDE_SHADOWFIFO=00` or `0x0` is off, like `0`) |
+| P1 | `bca0a48` (the shadow), `e3c0992` (`FX_GLIDE_SHADOWFIFO=00` or `0x0` is off, like `0`): **the reviewed build** |
+| the reviews' fixes | `7b4d28e`: the cap copies the whole backlog (keep 0); each knob copied out of `hwcGetenv`'s one buffer; the aliased section's handle closed once mapped; a log path over `MAX_PATH` gives no log; comments corrected. Only `h5shadow.h`, `h5shadowx.h` and `shadowfifo.c` changed |
 | files | new `h5shadow.h` (the policy, Win32-free), `h5shadowx.h` (the engine, Win32-free), `shadowfifo.c` (the glue); hooks in `fxcmd.h`, `fxglide.h`, `fifo.c`, `gsst.c`, `gglide.c`, `glfb.c`, `diget.c`, `diglide.c`, each tagged `[retro3dfx SHADOWFIFO]` |
-| build | `voodoo-cleanroom/build/cand-shadow/build-stack.sh --h5-only`, mingw gcc-13, `-march=pentium3 -mtune=pentium3`, the flags of 094k (`BUILT_FROM.txt`) |
+| build | `voodoo-cleanroom/build/cand-shadow2/build-stack.sh --h5-only` (byte-identical to `voodoo-cleanroom/build-stack.sh`), mingw gcc-13, `-march=pentium3 -mtune=pentium3`, the flags of 094k (`BUILT_FROM.txt`). `cand-shadow2/build/retro3dfx-glide` is a git worktree of the shared clone on local branch `retro3dfx-094m-shadow-r2` |
 
 ## The switch
 
 `FX_GLIDE_SHADOWFIFO` is read once per process, at the first fullscreen `grSstWinOpen`, through `hwcGetenv`: the
-process environment first, then the Glide registry key [V source]. The shadow arms at the END of `grSstWinOpen`,
-after the open's own commands. `grSstWinClose`, and a reopen, take it off first. So the open and the close run as
-in 094k.
+process environment first, then the Glide registry key [V source]. `hwcGetenv` answers every registry value in ONE
+static buffer, so since `7b4d28e` each knob is copied into its own buffer before the next call [V host, the glue
+harness]. The shadow arms at the END of `grSstWinOpen`, after the open's own commands. `grSstWinClose`, and a
+reopen, take it off first. So the open and the close run as in 094k.
 
 | value | what it does |
 |---|---|
-| unset, empty, `0`, `00`, `0x0` | off: 094k's card stores |
+| unset, empty, `0`, `00`, `0x0` | off: 094k's card stores; no kernel32 call, no log line |
 | `2` | the shadow; copied only at the sync points and at the cap - the largest backlogs, a correctness stress |
 | `3` | the shadow, also drained at every packet end: every exported call returns drained (bisect mode) |
 | `1` | the trickle: phase P2, **not in this build**; refused, logged `refused=trickle-is-p2` |
-| anything else | refused, logged `refused=badvalue` |
+| anything else, or longer than 63 characters | refused, logged `refused=badvalue` |
 
 | knob | default | note |
 |---|---|---|
-| `FX_GLIDE_SHADOWFIFO_CAP` | 16384 B | clamped so the cap and the largest packet fit the alias window |
-| `FX_GLIDE_SHADOWFIFO_SLICE` | 896 B | whole 64 B lines |
-| `FX_GLIDE_SHADOWFIFO_ALIAS` | 1 | one 64 KB section mapped 17 times back to back, proved aliased at the open; `0` = a plain ring |
-| `FX_GLIDE_SHADOWFIFO_LOG` | none | one line at the open and one at the close (below) |
+| `FX_GLIDE_SHADOWFIFO_CAP` | 16384 B | clamped so the cap and the largest packet fit the alias window. At the cap the whole backlog is copied, to `fifoPtr` |
+| `FX_GLIDE_SHADOWFIFO_SLICE` | 896 B | P2's (the trickle's lead). P1 reads and logs it, and does not use it |
+| `FX_GLIDE_SHADOWFIFO_ALIAS` | 1 | one 64 KB section mapped back to back over the ring, plus one view past its end (slack, not a guard: it maps the same section). 17 views for `.124`'s 1,020 KB ring. Proved aliased at the open; the section's handle is closed once mapped (the views keep it). `0` = a plain ring |
+| `FX_GLIDE_SHADOWFIFO_LOG` | none | one line at the open and one at the close (below). A path over `MAX_PATH` gives no log, never a cut one |
+
+A CAP, SLICE or ALIAS value over 63 characters is a bad knob (`badknob=1`), never a value cut short.
 
 **Refusals.** The context stays direct, with the reason in the log line: the asm triangle setup
 (`asm-build`: the x86 DLL never arms), windowed, `FX_GLIDE_BUMP`, `grPixelSample > 1` (`aa`), the AA filter
-(`aaf`), `FX_GLIDE_NO_HW`, a fence limit already taken (FIFOSTAT, another context), a FIFO that does not fit, and
-any failed kernel32 call (`kernel32`, `section`, `views`, `alias-proof`, `plain-alloc`).
+(`aaf`), `FX_GLIDE_NO_HW`, a fence limit already taken (`fence-taken`: FIFOSTAT, or a second armed context), a
+FIFO that does not fit, and any failed kernel32 call (`kernel32`, `section`, `views`, `alias-proof`, `plain-alloc`).
 
 **The log line** (`h5sfFormat`, one per open and per close):
 `h5shadow v1 pid= at=open|close|reopen open= mode= armed= refused= disarm= alias= views= cap= slice= fence= badknob= bytes_sites= bytes_forced= d_<drain>=<count>/<bytes>... maxbacklog= maxpacket= fences= wraps= discards= discard_bytes= recycles=`.
-Forced bytes are the cap's and the alias window's; every other drain counts as a site. Drains of 0 are left out.
+A normal close reads `disarm=-` and `views=0` (the views are gone by then). `disarm=packet-over-window` or
+`disarm=transport` means the shadow went off mid-run. Forced bytes are the cap's and the alias window's; every
+other drain counts as a site. Drains of 0 are left out. `golden_lines.txt` here holds lines the TRUE glue writes.
 
 ## Where the mirror is drained
 
-The 26 `H5SF_DRAIN` sites, at fork `e3c0992`:
+The 26 `H5SF_DRAIN` sites, at fork `7b4d28e` (the same lines as `e3c0992`):
 
 | file:line | function | drain |
 |---|---|---|
@@ -82,9 +92,9 @@ And:
 | where | what |
 |---|---|
 | `fifo.c:1032` | `_grCommandTransportMakeRoom`'s stall entry: a `room` drain before it polls the card |
-| `fxcmd.h` `GR_CHECK_FOR_FENCE` (room hook, `fxcmd.h:298-327`) | the cap and the alias window (`cap`, `alias`), at every room check while armed |
+| `fxcmd.h` `GR_CHECK_FOR_FENCE` (room hook, `fxcmd.h:298-327`) | the cap and the alias window (`cap`, `alias`), at every room check while armed - each copy to `fifoPtr` |
 | `fxcmd.h:377, 410-412`, `fxglide.h:3207` (`GR_CHECK_SIZE`, `GR_END`) | a packet end: drains in mode 3 (`packet`), and in any mode while an LFB lock is held (`lockwt`, the lock window's write-through) |
-| `fifo.c:1186` | the wrap: the backlog out, a fence, the jump at the card's address, a fence (`wrap`) |
+| `fifo.c:1186` | the wrap: the backlog out, a fence, the jump at the card's address, a fence (`wrap`). MakeRoom's own `P6FENCE` after it still runs: a third fence once a lap, left so the off path stays 094k's code |
 | `gsst.c:3165` / `gsst.c:3226` / `gsst.c:1590` | open (arm) / close / reopen: drained, or discarded if the context was lost |
 | `fifo.c:785` | `grCommandTransportInfo`: disarm, every pointer back on the card (`disarm=transport`) |
 
@@ -92,19 +102,22 @@ And:
 
 | file | md5 | bytes | what |
 |---|---|---|---|
-| `glide3x_h5_094m_shadow_c_1cc1e525.dll` | `1cc1e5253d64461841d1800268e18cfd` | 1196474 | the C triangle setup: **the gate's candidate** |
-| `glide3x_h5_094m_shadow_x86_685e773f.dll` | `685e773ffaa73ec5365735da12af26b7` | 1257003 | the asm triangle setup: the shadow refuses to arm in it (`asm-build`) |
+| `glide3x_h5_094m_shadow_c_f202aa9a.dll` | `f202aa9ae2aad657577af63222a3388e` | 1196552 | the C triangle setup: **the gate's candidate** |
+| `glide3x_h5_094m_shadow_x86_349c79d5.dll` | `349c79d52611b7915ed5d69c4911761b` | 1257081 | the asm triangle setup: the shadow refuses to arm in it (`asm-build`). Not staged by the gate |
 
-A rebuild of the same commit gives another md5 (the PE link time changes). `checks/fndiff.py` compares code.
+Both from `7b4d28e`. The reviewed build's DLLs (`1cc1e525`, `685e773f`, from `e3c0992`) are deleted from this
+folder. A rebuild of the same commit gives another md5 (the PE link time changes). `checks/fndiff.py` compares code.
 
 ## Checks done here (`checks/`)
 
 | file | result |
 |---|---|
 | `dllcheck_c.txt` | exports 392 and imports equal to 094k's (no new import); every import present on XP SP3; **no SSE2 instruction**; 2 `cpuid` (FIFOSTAT's open). RESULT OK [V] |
-| `dllcheck_x86.txt` | the same; one SSE2 instruction, inside the CPUID-guarded probe 094k has too. RESULT OK [V] |
-| `fndiff_c.txt`, `fndiff_x86.txt` | the functions that differ from 094k: FIFOSTAT's and the shadow's [V] |
-| `offdiff_c.txt`, `offdiff_x86.txt` | **the off path.** `e3c0992` built with both switches compiled out (`-DGLIDE_SHADOWFIFO=0 -DGLIDE_FIFOSTAT=0`, `build_off.sh`, at 094k's image base `0x6f180000`) has 094k's functions: 596 = 596 (C), 1050 = 1050 (x86). All 47 instructions that differ are a room check's `__LINE__` that moved. RESULT OK [V] |
+| `dllcheck_x86.txt` | the same; one SSE2 instruction (`xorpd` in `_check_feature`), inside the CPUID-guarded probe 094k has too. RESULT OK [V] |
+| `fndiff_c.txt`, `fndiff_x86.txt` | against 094k: 42 new functions (FIFOSTAT's, the shadow's, and libgcc's `___udivmoddi4`); 147 (C) and 142 (x86) changed. The hooks are macros inlined in every packet writer; some differ only in alignment padding (`___mingw_fprintf`). The list is [V]; each change was not read one by one |
+| `offdiff_c.txt`, `offdiff_x86.txt` | **the off path.** `7b4d28e` built with both switches compiled out (`-DGLIDE_SHADOWFIFO=0 -DGLIDE_FIFOSTAT=0`, `build_off.sh`, at 094k's image base) has 094k's functions: 596 = 596 (C), 1050 = 1050 (x86). All 47 instructions that differ are a room check's `__LINE__` that moved. RESULT OK [V] |
+| `glue_xpvm.txt` | **the glue against XP SP3's own kernel32** (the build VM `XPBUILD`, 5.1.2600): 47 of 47 cases (below). The VM's work folder was removed and read back absent [V] |
+| `glue_wine.txt` | the same 47 cases under Wine 8 (docker `retro-wine:bookworm`): 47 of 47 [V] |
 | `dryrun.log` | both dry runs of `run_gate.sh` (below): `DRY RUN OK` [V] |
 
 With the switch unset at run time, every hook is a test that is false. The harness shows that half: off, the
@@ -114,20 +127,22 @@ simulated chip sees 094k's card stores and fences, in order [V host].
 
 Each compiles the TRUE fork code, read from a clone's object store at test time (`git show` / `git archive`; no
 fork source is copied into retro-agent). Each skips loudly without the clone or the toolchain. Each was
-mutation-checked: every mutation below must make it fail.
+mutation-checked: every mutation listed must make it fail. All pass at `7b4d28e` (2026-12-23).
 
 | test | what it runs | count | mutations |
 |---|---|---|---|
-| `native/harness/h5_shadowfifo.c` + `python/test_h5_shadowfifo.py` | the true room check, packet macros, MakeRoom, `_grHwFifoPtr(Slave)`, `h5shadow.h`, `h5shadowx.h` against 1 or 4 simulated chips that consume a dword only once stored, following the jump. The aliased mirror is a memfd mapped back to back | 54 | 19 (a copy past `fifoPtr`, a skipped line, a dropped store, a wrap with no fences, a lost context that still copies, no cap, no packet end in `GR_CHECK_SIZE` or `GR_END`, no write-through under a lock, no drain before MakeRoom polls, no drain in `_grHwFifoPtr(Slave)`, ...) |
+| `native/harness/h5_shadowfifo.c` + `python/test_h5_shadowfifo.py` | the true room check, packet macros, MakeRoom, `_grHwFifoPtr(Slave)`, `h5shadow.h`, `h5shadowx.h` against 1 or 4 simulated chips that consume a dword only once stored, following the jump. The aliased mirror is a memfd mapped back to back. Since the reviews also: the copy pointer on a packet boundary whenever a packet starts; at a lost context every chip stops on a packet boundary; the fence limit back after every disarm; the arm's cap clamped, keep 0. The reviewed build `e3c0992` must fail the boundary checks | 58 | 22 (a copy past `fifoPtr`, a skipped line, a dropped store, a wrap with no fences, a lost context that still copies, no cap, the cap keeping cap - slice, the fence limit not restored, the cap not clamped, ...) |
 | `native/test_h5_shadow_policy.c` + `python/test_h5_shadow_policy.py` | `h5shadow.h`: the switch's spellings, the knobs, the refusals and their order, the cap's end, the alias window, the views, the log line | 12 munit + 37 | 35 |
-| `python/test_h5_shadow_coverage.py` (+ `h5shadow_flow.py`) | the C build's preprocessed source: on every path, every card read or direct write runs with nothing unsent in the mirror, or is on an allow-list with a reason. 094k (no drains) must fail | 25 | 19 |
+| `python/test_h5_shadow_coverage.py` (+ `h5shadow_flow.py`) | the C build's preprocessed source: on every path, every card read or direct write runs with nothing unsent in the mirror, or is on an allow-list with a reason. 094k (no drains) must fail. Since the reviews also: `grPixelSample` set only before the shadow's open; the transport hand-out disarms | 28 | 22 |
 | `python/test_h5_shadow_artifact.py` | the built DLLs: exports and imports = 094k's, no SSE2, the switch's strings, `BUILT_FROM.txt`, and the off build = 094k's code (`offdiff.py`) | 15 | an SSE2 instruction, a new import, a changed function, a build keeping either switch |
+| `native/harness/h5_shadowglue.c` + `python/test_h5_shadowglue.py` (new) | **the glue**: the TRUE `shadowfifo.c`, `h5shadow.h`, `h5shadowx.h` and minihwc's `hwcGetenv` against a simulated kernel32 and registry that follow Win32's rules (64 KB granularity, a view only into free space, a section alive while a view maps it). 49 cases: off in every spelling, from the environment and the registry; arm aliased, plain, mode 3; every kernel32 failure; the knobs from the registry; long values; the log path; open, close, reopen, two contexts, the transport. Each case checks every handle, view and allocation released and the log lines. `golden_lines.txt` must be what this glue writes. The reviewed build must fail the section leak and the one-buffer knobs | 73 | 21 |
+| `python/test_h5_shadowglue_win32.py` (new, opt-in) | the same harness built with mingw and run against a REAL kernel32, with one more check: a word written through the first view is read through the last after the section's handle is closed. `H5SHADOW_WINE=1` runs it under Wine in docker; `--xpvm --record` through the XP build VM's agent (`checks/glue_xpvm.txt`). 47 of the 49 cases (the two `MAX_PATH` cases are host-only) | 1 | the host run's |
 
 ## The gate (`run_gate.sh`) - written, dry-run, NOT RUN
 
 Queue line, once READY: `../perf_1223/glide094m_shadow ../perf_1223/glide094m_shadow/run_gate.sh`
 
-**One DLL, three arms.** Every cell stages `1cc1e525` beside its game (`V56K_CLEANROOM_GLIDE`); system32 is never
+**One DLL, three arms.** Every cell stages `f202aa9a` beside its game (`V56K_CLEANROOM_GLIDE`); system32 is never
 written. The arm is the cell's own process environment (`v56k_bench --env`):
 
 | arm | environment |
@@ -136,59 +151,81 @@ written. The arm is the cell's own process environment (`v56k_bench --env`):
 | m2 | `FX_GLIDE_SHADOWFIFO=2` |
 | m3 | `FX_GLIDE_SHADOWFIFO=3` |
 
-Every cell also sets `FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_<cell>.log`. The arms interleave cell by cell:
+Every cell also sets `FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_<cell>.log`. The cells pass nothing else, so
+the CAP, SLICE and ALIAS defaults must hold: **`sfstep.py regcheck`** reads (`REGREAD`, read-only) the seven keys
+`hwcGetenv` and a reboot's environment read, before the rounds, and stops the gate when an `FX_GLIDE_SHADOWFIFO*`
+value is stored in one (exit 1) or a key cannot be read (exit 2). The arms interleave cell by cell:
 m0 m2 m3 | m3 m2 m0 | ... (`mkcells.py`, which also checks the files: `mkcells.py --check`).
 
 ### The plan
 
-All rounds are `v56k_aa_round.py --cfg 5` (4 chips, no AA) in ONE clean boot (the first round's safe-reboot).
-The ICD is the box's own (0.1.100 `aa5b20e2`, or 0.1.104 `c8a1f86d` after deploy0104; `box_state.py` finds which).
+All speed rounds are `v56k_aa_round.py --cfg 5 --stop-on-cell-failure` (4 chips, no AA) in ONE clean boot (the
+first round's safe-reboot). The ICD is the box's own (0.1.100 `aa5b20e2`, or 0.1.104 `c8a1f86d` after deploy0104;
+`box_state.py` finds which).
 
 | round | title, mode, lane | cells | judged |
 |---|---|---|---|
-| `cs` (reboot) | Counter-Strike 1.6 1024x768x32, `cs16:allours` | 2 warm + 3 an arm = 11 | rows, logs, frame count (timedemo) |
+| `cs` (reboot) | Counter-Strike 1.6 1024x768x32, `cs16:allours` | 9 warm + 3 an arm = 18 | rows, logs, frame count (timedemo) |
 | `q2` | Quake II 1024x768x32, `quake2:allours` | warm + 3 an arm = 10 | rows, logs, frame count |
 | `q3` | Quake III 1024x768 x16 and x32, `quake3:allours` | (warm + 3 an arm) x 2 = 20 | rows, logs, frame count |
 | `rt` | RtCW 1024x768x16, `rtcw:allours`, 094k's cvars | warm + 5 an arm = 16 | rows, logs, frame count |
-| frames | Quake II x32 and Quake III x16, `v56k_shots.py --stack allours`, m0 m2 m3 m3 m2 m0 each | 12 captures | `cmp_tl.py`: off against m2 and off against m3, against the off runs' own spread |
+| frames | Quake II x32 and Quake III x16, `v56k_shots.py --stack allours`, m0 m2 m3 m3 m2 m0 m0 m2 m3 each | 18 captures (3 an arm) | `cmp_tl.py` and `q2diff.py`: off against m2 and off against m3 |
 | `tse` | Serious Sam TSE 1024x768x32, `serioussam2:opengl-speed+ours` | warm + 3 an arm = 10 | rows, logs |
 | `d3` | DOOM 3 640x480x32, `doom3:allours` | warm + 2 an arm = 7 | rows, logs, frame count |
 | `ue1` | UT 436, Unreal Gold, Deus Ex 1024x768x16, GlideDrv through g2on3 onto ours (`glide+ours`) | (warm + 2 an arm) x 3 = 21 | rows, logs; UT's frame count |
-| `aa`, **opt-in** | Quake III x16 at cfg 7 (4 chips, 4x AA), its own clean boot; every cell asks for the shadow | 3 | the shadow must REFUSE (`refused=aa` or `aaf`) |
+| `aa` | Quake III x16 at cfg 7 (4 chips, 4x AA), its own clean boot; every cell asks for the shadow | 3 | the shadow must REFUSE (`refused=aa` or `aaf`) |
 
-After each round, `sfstep.py fetch` downloads the round's shadow logs into `sflogs/`, deletes them on the box, and
-lists them gone. `sfstep.py glidelog` reads the ICD's `C:\retrogl.log` and our Glide's maplog for Glide error
-lines added since the last read.
+123 cells in all. After each round, `sfstep.py fetch` downloads the round's shadow logs into `sflogs/`, deletes
+them on the box, and lists them gone. `sfstep.py glidelog` reads the ICD's `C:\retrogl.log` and our Glide's
+maplog for Glide error lines added since the last read.
 
 **Order.** The speed titles go first, then the captures. TSE, DOOM 3 and UE1 go last:
 - TSE and DOOM 3 are the titles whose closes the bench has had to force. A forced kill has slowed later
   Counter-Strike runs (`../../perf_1222/glide094k/README.md`).
 - UE1 is the longest round. A failure late in the gate should not cost the speed titles' data.
+- Counter-Strike climbs for about eight runs after a reboot (`remaining-work.md`), so its 9 warm-ups come first.
 
-**Closes.** A forced close writes no `at=close` line, so every forced close fails its cell.
+**Closes.** A forced close writes no `at=close` line, so every forced close of an armed cell fails its cell.
 - DOOM 3 gets 60 s after WM_CLOSE in this worktree's bench (`b1ad4f58`).
 - TSE cells set `FX_GLIDE_STATS=1`. Nothing in this stack reads it (`strings`: 0 hits in this DLL and in ICDs
   0.1.100 and 0.1.104) [V]. It only makes the bench wait 60 s instead of 10 s (`EXIT_FILE_ENV`). `icd0105_rtcs`
   used the same trick.
-- UE1 quits through the game: UT's `-benchmark`, Unreal Gold's timedemo exit, Deus Ex's exit key.
+- UE1 quits through the game, never with `-benchmark` (it never exits on UE1): UT 436 starts at the menu, then F9
+  (bound to `timedemo 1|demoplay UTbench.dem`) and, after the demo, F10 (bound to `Exit`); Unreal Gold's castle
+  flyby exec file ends with the game's own exit; Deus Ex runs `timedemo 1` and `open 00_Intro`, then F10 (`Exit`)
+  [V `v56k_bench.py`, read only].
 
-**The AA round is opt-in**: a file `AA_ROUND` in this folder, or `AA_ROUND=1` in the environment. It needs a second
-clean boot with `Diag\SliAA` armed, and the board has frozen under AA before. The refusal is proven on the host
-(policy mutations `aa_armed`, `aaf_armed`) [V host]. That cfg 7 reaches `grPixelSample = 4` before the shadow's
-open (`h5SliAaForcedSample`, `gsst.c`) is read from source only [I].
+**Stops.** A round that does not finish stops the gate - no further launch - and a frozen box (exit 6) or a wedged
+board (exit 10) is said. A failed cell stops its round (`--stop-on-cell-failure`). After each round,
+**`sfstep.py forced`** stops the gate when an ARMED cell's own log says `FORCE-killed`, `WEDGE` or
+`hung-unkillable`: the next open would go on an unproven board. After each capture, **`sfstep.py closed`** stops
+the gate when an armed capture's shadow log has no `at=close` line (`v56k_shots` does not say when it forced a game).
+
+**The AA round is in by default** (since review 1). `AA_ROUND=0` in the environment, or a file `NO_AA_ROUND` in
+this folder, leaves it out. It needs a second clean boot with `Diag\SliAA` armed, through `v56k_aa_round.py`
+only. The board has frozen under AA before; this round is the one where the shadow must stay off for board
+safety. The refusal is proven on the host (policy mutations `aa_armed`, `aaf_armed`; coverage mutations
+`pixel_sample_after_the_arm`, `pixel_sample_not_handed`; glue mutation `pixel_sample_not_handed`) [V host].
 
 ### The judges (`summary.txt`; exit 1 on any)
 
 | check | tool | fails when |
 |---|---|---|
-| each arm proven | `sfstep.py judge`, `sflogs/` | an off cell left a log; an on cell has no `at=open` line or no `at=close`, the wrong mode, `armed=0`, a refusal, `badknob`, `alias` not 1, or no bytes; mode 3 with no `d_packet`; mode 2 with `d_packet` (mode 3's path) |
-| each row | `sfstep.py judge`, `round_*/<cell>/results.csv` | status not ok, no fps, a Glide other than `1cc1e525` loaded, the row's environment lacks its arm, a forced close |
+| each arm proven | `sfstep.py judge`, `sflogs/` | an off cell left a log; an on cell has no `at=open` line, or no `at=close`/`at=reopen` line; a line not `mode=<arm> armed=1 refused=- badknob=0 alias=1 cap=16384 slice=896 fence>0`; an open line with `views=0`; a close with no bytes, or with `disarm=packet-over-window` or `disarm=transport` (off mid-run: the rest ran direct); mode 3 with no `d_packet`; mode 2 with `d_packet`. `discards` > 0 is said, not failed |
+| the AA round | `sfstep.py judge --aa` | a line not `armed=0 refused=aa` (or `aaf`) |
+| each row | `sfstep.py judge`, `round_*/<cell>/results.csv` | status not ok, no fps, a Glide other than `f202aa9a` loaded, the row's environment lacks its arm, a forced close |
 | each cell's log | `round_*/<cell>.log` | `FORCE-killed`, `WEDGE`, `hung-unkillable`, `Traceback`, `wrong-`, a `!!!` line naming Glide |
-| lost frames | `sfstep.py judge` | the frame counts of one title differ (titles with a fixed demo only; Unreal Gold and Deus Ex are timed flybys, reported) |
+| lost frames | `sfstep.py judge` | the frame counts of one title differ, or a cell of a fixed-demo title has no count (Unreal Gold and Deus Ex are timed flybys, reported). The judge prints how many cells recorded one |
 | each capture | `shots/<cell>.log` and its PNG | no log, no `FX_GLIDE_SHADOWFIFO=<v>` on its `--env` line, no PNG |
 | the pictures | `cmp_tl.py` | a frame CHANGED, or beyond the off runs' spread, or missing |
+| the pictures | `q2diff.py` | a pixel where every run of each arm agrees with its own arm and the arms differ (`CHANGED:`), or a frame missing in a run. The shadow carries the same commands, so it may change none |
+| the board | `sfstep.py forced`, `sfstep.py closed` | above ("Stops") |
+| stored knobs | `sfstep.py regcheck` | above |
 | Glide errors | `sfstep.py glidelog` | a `GLIDE FATAL`/`GLIDE non-fatal ERROR` line added during the gate |
 | the box | `box_state.py`, `local_glides.py` | not as found: the ICD, system32's Glide, a `glide3x.dll` left beside a game |
+
+The judge ends with what this gate cannot prove on silicon (`UNPROVEN` in `sfstep.py`): drawing inside an LFB
+lock window, a lost context, a transient ordering fault, the transport hand-out, a second context.
 
 Not judged, reported: `speed.txt` (`sfstep.py sum`). Each title's m2 and m3 against m0, the off arm's spread,
 and the simulator's mode-2 cost: copy plus misses per frame, from shadowsim's aliased P2 row (RtCW -1.9 %,
@@ -205,11 +242,12 @@ icd0105_rtcs's pattern:
 2. `putback.py close` WM_CLOSEs any game on the box, never `/f`. If one still runs, nothing is swapped, the hold is
    KEPT for 720 min, and the manual commands are printed.
 3. `putback.py tse check` puts TSE's `PersistentSymbols.ini` back as found.
-4. `unstage_glides.py --arm 1cc1e525` removes every staged copy and lists it gone.
+4. `unstage_glides.py --arm f202aa9a` removes every staged copy and lists it gone.
 5. `restore_icd.py --local` reads the ICD back.
 6. `box_state.py` and `local_glides.py` read the box.
 
-All twelve catchable terminating signals are trapped. The hold is released by its holder name only.
+All twelve catchable terminating signals are trapped. The hold (240 min, refreshed before every step) is released
+by its holder name only.
 
 ### Time
 
@@ -217,45 +255,50 @@ From earlier gates' per-cell medians (094i gate; captures from the 094k gate):
 
 | part | minutes |
 |---|---|
-| start checks, safe-reboot and preflight | 9 |
-| CS 11 x 42 s, Q2 10 x 29 s, Q3 20 x 35 s, RtCW 16 x 48 s | 37 |
-| 12 captures x ~20 s | 4 |
+| start checks, `regcheck`, safe-reboot and preflight | 10 |
+| CS 18 x 42 s, Q2 10 x 29 s, Q3 20 x 35 s, RtCW 16 x 48 s | 42 |
+| 18 captures x ~20 s | 6 |
 | TSE 10 x ~240 s (219 s plus the longer close) | 40 |
 | DOOM 3 7 x ~310 s (292 s plus the longer close) | 36 |
 | UE1: 7 x (UT 166 + UG 178 + DX 339 s) | 80 |
-| logs after each round, the put-back, the judges | 6 |
-| **total** | **about 3 h 35 min (215 min)**; the AA round adds about 10 |
+| logs after each round, the put-back, the judges | 7 |
+| the AA round (its own clean boot, 3 cells) | 10 |
+| **total** | **about 3 h 51 min (231 min)**; 3 h 41 min (221) without the AA round |
 
 ### The dry run
 
-`DRY_RUN=1 bash run_gate.sh` makes no box contact (`checks/dryrun.log`, both variants, exit 0):
-- every round planned by `v56k_aa_round.py --dry-run` under `guard.py`, cell counts checked: 7 of 7, and 8 of 8
-  with the AA round and the 0.1.104 baseline;
-- `sfstep.py selftest` (44 checks against a fake agent: clear, fetch, glidelog, judge, sum, each failure path);
+`DRY_RUN=1 bash run_gate.sh` makes no box contact (`checks/dryrun.log`, both variants, exit 0, 2026-12-23 at
+`7b4d28e`'s files):
+- every round planned by `v56k_aa_round.py --dry-run` under `guard.py`, cell counts checked: 8 of 8 by default
+  (with the AA round), 7 of 7 with `AA_ROUND=0` and the 0.1.104 baseline (`DRY_STATE=0104`);
+- `sfstep.py selftest`: 81 checks against a fake agent and the TRUE glue's lines (`golden_lines.txt`) - files,
+  regcheck, clear, fetch, glidelog, judge, judge --aa, forced, closed, sum, each failure path;
 - `putback.py --plan`, `unstage_glides.py --selftest`, `v56k_shots.py --help`;
-- `cmp_tl.py` end to end on the trilist gate's real Quake II frames.
+- `cmp_tl.py` and `q2diff.py` end to end on the trilist gate's real Quake II frames (3 runs an arm).
 
 ## What this gate does not cover, and why
 
 | design item (§9.2) | here |
 |---|---|
-| a `glidelab` lock cell (lock, draw, LFB write, unlock, draw, read back) | **not added.** `glidelab_run.py` has no `--env`. `glidelab.c` has no `grLfbLock` mode (its band and texmem modes use `grLfbReadRegion`). The only other way to arm it is a Glide-key value, the leftover kind `v56k_aa_round` refuses. The captures do take an LFB lock: MesaFX's `glReadPixels` calls `grLfbLock(GR_LFB_READ_ONLY)` (`fxdd.c`) [V], and both engines' screenshots call `glReadPixels` [I]. A drawing lock window (`d_lockwt`) is covered on the host only |
+| a `glidelab` lock cell (lock, draw, LFB write, unlock, draw, read back) | **not added.** `glidelab_run.py` has no `--env`. `glidelab.c` has no `grLfbLock` mode (its band and texmem modes use `grLfbReadRegion`). The only other way to arm it is a Glide-key value, which `sfstep.py regcheck` now refuses (and nothing else did: `v56k_aa_round` refuses only `FX_GLIDE_OSD*`, `NO_CPU_EXTENSIONS` and the AA-filter names). The captures do take an LFB lock: MesaFX's `glReadPixels` calls `grLfbLock(GR_LFB_READ_ONLY)` (`fxdd.c`) [V], and both engines' screenshots call `glReadPixels` [I]. A drawing lock window (`d_lockwt`) is covered on the host only |
 | TSE flare stills, DOOM 3 and a UE1 HUD through `vcrctl fbshot --clut` | not added: no still-frame path for them in the bench; an fbshot of a moving demo comes out in bands |
-| one alt-tab cell | not added: nothing in the bench drives one safely. The lost context is covered on the host (the harness) |
-| AA rounds | opt-in (above) |
+| one alt-tab cell | not added: nothing in the bench drives one safely. The lost context is covered on the host (the engine harness, including where the chips stop) |
+| AA rounds | in by default (above) |
 
 ## Proven, and not
 
 | claim | status |
 |---|---|
 | off: 094k's code, but for 47 moved `__LINE__` immediates | [V] `offdiff_*.txt` |
-| off: 094k's card stores and fences, in order | [V host] the harness |
-| on: every simulated chip consumes direct mode's stream; no store to an unconsumed dword; fences around the jump; drained at every sync point, swap, LFB access, mode-3 packet end | [V host] the harness |
+| off: 094k's card stores and fences, in order | [V host] the engine harness |
+| off: no kernel32 call, `gc->sf` left zero, no log line | [V host] the glue harness; [V] XP SP3 and Wine |
+| on: every simulated chip consumes direct mode's stream; no store to an unconsumed dword; fences around the jump; drained at every sync point, swap, LFB access, mode-3 packet end | [V host] the engine harness |
+| on: no part of a packet on the card while its rest is in the mirror (whenever a packet starts, and where the chips stop at a lost context) | [V host] the engine harness; the reviewed build fails it |
 | on: every card read or direct write on every C-build path runs drained | [V host] the coverage model, which does not follow return values |
 | the switch, knobs, refusals, cap, alias window, log line | [V host] policy tests |
+| the glue: the section, 17 views at chosen addresses, the alias proof, the handle closed under live views, every view and handle released, the refusals, the knobs from the registry, the log | **[V] on XP SP3's own kernel32** (the build VM) and under Wine, 47 of 47 each; [V host] 49 cases |
 | no SSE2 in the C DLL; imports = 094k's; XP SP3 has every import | [V] `dllcheck_c.txt` |
 | anything on the V5 6000 (frames, speed, AA refusal, no hang) | **not run** |
-| the Windows glue: the section, 17 views, the alias proof | **not run anywhere.** A failure refuses (`section`, `views`, `alias-proof`) and leaves the context direct; the judge fails those cells. `_ALIAS=0` is the fallback |
 
 ## Open questions
 
@@ -264,7 +307,8 @@ From earlier gates' per-cell medians (094i gate; captures from the 094k gate):
   an armed fullscreen context with the surface API on one board. Our ICD opens one or the other (`fxapi.c`), and
   no title is known to call it [I]. The coverage test allows it with that reason, and catches an armed surface
   context as a mutation.
-- Mode 1 (the trickle) is P2 and is not in this build.
+- Mode 1 (the trickle) is P2 and is not in this build. P2 must end its trickle on a packet boundary, or prove the
+  gap safe: `h5sfCapEnd` with a keep > 0 can end inside a packet.
 - The C DLL's two `cpuid` are FIFOSTAT's (094l), not the shadow's.
 - The coverage model joins a function's exits whatever they return.
 - Counter-Strike's "frames" are its timedemo count; there is no CS picture tool.
@@ -274,3 +318,52 @@ From earlier gates' per-cell medians (094i gate; captures from the 094k gate):
 - TSE's 60 s close rides on `FX_GLIDE_STATS=1`; a `close_allowance_s` on TSE in the bench would be cleaner. The
   bench is not edited here: the queue runner is using it.
 - The simulator has no mode-2 row; the bound is the copy cost only.
+- `tests/python/test_h5_glide_osd.py` checks the OSD hooks of the integration clone only. Review 2 ran a copy
+  against the candidate: every placement check passed; 7 branch-shape assertions failed. Not changed here (below).
+
+## After the review
+
+Two adversarial reviews read the builder's `e3c0992` and this gate on 2026-12-23. Both said **fix-then-arm**.
+Every major and minor finding is applied. Of the nits, one is rejected with evidence and one is left open.
+
+### The findings
+
+| # | review, severity | finding | done | proof |
+|---|---|---|---|---|
+| 1 | R1 minor, R2 minor | The judge expected `disarm=close`; the DLL writes `disarm=-`. Every healthy cell got a NOTE, and a real mid-run disarm passed. The selftest judged a made-up line | `judge_log`: `disarm=-` is the normal close; `packet-over-window` or `transport` FAILS the cell. The selftest judges `golden_lines.txt`, lines the TRUE glue writes, kept current by `test_golden_lines_are_current` | [V host] selftest 81 ok; the judge fed real lines |
+| 2 | R1 minor | Mode 2's cap copy stopped on a 64 B line inside the backlog (keep = cap - slice): the card held a packet's head while its tail waited in the mirror. A forced end or a lost context could leave every chip waiting mid-packet | **Fork `7b4d28e`: keep 0** - every copy ends at `fifoPtr`, a packet end. Engine harness: (5b) the copy pointer on a packet boundary whenever a packet starts; (7b) at a lost context every chip stops on a packet boundary. The gate: `sfstep.py forced` after each round, `sfstep.py closed` after each capture, `--stop-on-cell-failure`. The hazard is written up here and in the design | [V host] the reviewed build fails both checks (`test_the_reviewed_build_splits_packets`: 5b; and 8 to 16 chip stops mid-packet with each of 5 seeds of `m2_lost_fast`'s workload, 0 with `7b4d28e`); `7b4d28e` passes every config; mutation `keep_cap_minus_slice` caught |
+| 3 | R1 minor, R2 minor | The Windows glue had never run anywhere; its off path and log gating had no host test | New glue harness (73 tests: 49 cases, 21 mutations, 2 against the reviewed build, the golden lines). The same harness against a REAL kernel32: **XP SP3 in the build VM, 47 of 47**; Wine, 47 of 47 | [V] `checks/glue_xpvm.txt`, `checks/glue_wine.txt`. It found two defects in `e3c0992` (rows 4 and 5) |
+| 4 | R2 minor | `hwcGetenv` answers every registry value in one static buffer, and four knobs went to one call: stored knobs would all read as the last one. A stored knob is neither refused nor judged, and this README said `v56k_aa_round` refuses it | `7b4d28e`: each knob copied into its own buffer (a value over 63 characters: refused or `badknob=1`, never cut). `sfstep.py regcheck` before the rounds (7 keys, read-only). The judge requires `cap=16384 slice=896 fence>0`, `views>0` at the open. The README sentence is corrected | [V host] glue case `reg_knobs`; the reviewed build fails it; mutations `knobs_share_one_buffer`, `knob_cut_not_refused` caught |
+| 5 | (found by 3) | `e3c0992` kept the aliased section's handle in one global. Context 1 armed and handed the transport out; context 2 armed and overwrote the global. Context 1's handle was never closed, and context 1's close closed context 2's | `7b4d28e`: the handle is closed once the views are mapped (the views keep the section). XP and Wine: still aliased after the close (check 6) | [V host] case `second_after_transport`, the reviewed build fails it; [V] XP SP3 |
+| 6 | R1 minor | The AA round was opt-in; the host-only claims were not in the verdict | The AA round is in by default. The judge prints the UNPROVEN list | [V] dry run: 8 of 8 rounds by default |
+| 7 | R2 minor | Counter-Strike had 2 warm-ups after the reboot; it climbs for about 8 runs | 9 warm-ups (18 CS cells) | [V] `mkcells.py --check` |
+| 8 | R2 minor | The frame judge was cmp_tl alone with 2 runs an arm, weaker than 094k's; a cell with no frame count passed as equal | `q2diff.py` beside `cmp_tl.py` for Quake II and Quake III, 3 runs an arm (18 captures). A fixed-demo title fails when any cell has no count | [V] dry run, both tools end to end; selftest |
+| 9 | R2 minor | The transport hand-out's disarm was untested | Coverage premise: every function that exposes `&gc->cmdTransportInfo` disarms first; glue case `transport` | [V host] mutations `transport_handed_out_armed` (coverage), `transport_not_disarming` (glue) caught |
+| 10 | R2 nit | The fence limit restore at disarm and the cap clamp were not asserted | Engine harness (9): INT_MIN only while armed, `FX_GLIDE_FENCE_LIMIT` after every disarm; `cap = min(cap, h5sfCapMax)` | [V host] both mutations caught |
+| 11 | R2 nit | The AA round's premise (`grPixelSample` set before the shadow's open) was [I] | Coverage premise `e.pixelSample`, and a rule: `grPixelSample` is assigned only in `grSstWinOpenExt` before `_grShadowOpen` | [V host] mutations `pixel_sample_after_the_arm`, `pixel_sample_not_handed` caught |
+| 12 | R1 nit | `_grShadowArm`'s comment said it runs before the open's first command; the plain mirror's "guard page" is slack | Comments corrected in `7b4d28e` (it arms at the end of `grSstWinOpenExt`; the extra page and view are slack) | [V] read |
+| 13 | R1 nit | MakeRoom's own `P6FENCE` runs after `_grShadowWrap`'s two fences | Left on purpose (the off path stays 094k's code) and said in `_grShadowWrap`'s comment | [V] `offdiff_*.txt` |
+| 14 | R1 nit | The x86 DLL has one SSE2 instruction | Recorded: 094k's CPUID-guarded probe (`_check_feature`), run only where CPUID reports SSE2. The gate never stages the x86 DLL | [V] `dllcheck_x86.txt`, `BUILT_FROM.txt` |
+| 15 | R2 nit | This README said UT quits through `-benchmark` | Corrected (F9 and F10, above) | [V] `v56k_bench.py`, read only |
+| 16 | R1 nit | Arming assumes one context; nothing enforces it | **Rejected: already enforced.** The first armed context takes the fence limit (`INT_MIN`), and `h5sfRefusal` refuses `fence-taken` while it is taken (`h5shadow.h`, `H5SF_R_FENCE`) | [V host] glue case `second_refused` (host, XP SP3, Wine); policy test |
+| 17 | R2 nit | The OSD hook test checks only the integration clone | **Left open, not done here.** `test_h5_glide_osd.py` is shared with other jobs and pinned to `build/retro3dfx-glide`, which this task may not switch. Review 2's own run against the candidate passed every placement check | open |
+
+R1 also asked for a board check after any FORCE-killed or WEDGE armed cell, before the next armed cell. **Done
+in part.** `sfstep.py forced` stops the gate after such a round, and `sfstep.py closed` stops it at once after
+such a capture. Inside a round there is no new step: that needs `v56k_bench.py` or `v56k_aa_round.py`, which may
+not be edited while the queue runner uses them. Every cell's open still runs direct, because the shadow arms at
+the END of `grSstWinOpen`. So the next cell's open is itself a board check: a wedged board fails that cell, and
+`--stop-on-cell-failure` stops the round [I: by reading `v56k_aa_round.py`; no wedged board has been tried].
+
+### What is proven, and what is not
+
+- [V host] With keep 0, the card never holds part of a packet whose rest is in the mirror, when a packet starts
+  or when a context is lost. A normal close or detach drains to `fifoPtr`, so only whole packets reach the card.
+- [I] A `TerminateProcess` (the bench's FORCE kill, a crash ended by WER) DURING a copy can still stop it inside
+  a packet. The copy is a run of stores; nothing makes it atomic. 094k has the same hazard while a packet is
+  being written. The window is the copy, up to the cap (16 KB) in mode 2.
+- [I] After such an end, recovery depends on vcr-kmd's mode-set reset (chip 0 only) and on an SLI enable resetting
+  the slaves' command streams - not tested here. This is why the gate stops after a forced armed cell.
+- [V] The glue on XP SP3's own kernel32, in the build VM. Not on `.124`: the VM's kernel32 is the same OS build,
+  not the same machine.
+- Not run: anything on the V5 6000.

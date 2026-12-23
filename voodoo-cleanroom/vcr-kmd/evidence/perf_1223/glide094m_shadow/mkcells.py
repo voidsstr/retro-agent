@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""mkcells.py - the 094m shadow-FIFO gate's cells (clean-room lane, OUR h5 Glide on .124; 2026-12-23).
 
-ONE Glide for every cell - glide3x_h5_094m_shadow_c_1cc1e525.dll, staged beside each game by the
+ONE Glide for every cell - glide3x_h5_094m_shadow_c_f202aa9a.dll, staged beside each game by the
 lanes (V56K_CLEANROOM_GLIDE) - and the ARM is the cell's own process environment (v56k_bench --env,
 which reaches only that game's launch batch):
 
@@ -15,7 +15,11 @@ refuses, an `at=close` line at grSstWinClose), so an m0 cell must leave NO file 
 leave its line: that is how sfstep.py judge proves each arm ran.
 
 The arms alternate cell by cell, m0 m2 m3 | m3 m2 m0 | m0 m2 m3 ..., so a drift in time falls on all
-three alike. A warm-up (m0) opens every title's block: a cold first run reads low.
+three alike. A warm-up (m0) opens every title's block: a cold first run reads low. Counter-Strike opens the
+boot and climbs for about 8 runs after every reboot (43, 56, 60, 61, 70, 80, 87, then 104-130 fps;
+remaining-work.md, b4815918), so it gets NINE warm-ups (review 2, 2026-12-23) - with two, its timed cells sat
+inside the climb and each arm's spread was about 50 %. The captures run three per arm,
+m0 m2 m3 m3 m2 m0 m0 m2 m3, so q2diff.py has a stable set per arm (as the 094k gate after its review).
 
     mkcells.py           write the cells files beside this script
     mkcells.py --check   exit 1 if a cells file differs from what this would write
@@ -39,7 +43,7 @@ TSE = ["--env", "FX_GLIDE_STATS=1"]
 
 # round -> [(prefix, lane, res, depth, extra, runs per arm, warm-ups)], in the round's order
 ROUNDS = {
-    "cs":  [("cs", "cs16:allours", "1024x768", 32, [], 3, 2)],
+    "cs":  [("cs", "cs16:allours", "1024x768", 32, [], 3, 9)],
     "q2":  [("q2", "quake2:allours", "1024x768", 32, [], 3, 1)],
     "q3":  [("q3_16", "quake3:allours", "1024x768", 16, Q3, 3, 1),
             ("q3_32", "quake3:allours", "1024x768", 32, Q3, 3, 1)],
@@ -50,13 +54,14 @@ ROUNDS = {
             ("ug", "unrealgold:glide+ours", "1024x768", 16, [], 2, 1),
             ("dx", "deusex:glide+ours", "1024x768", 16, [], 2, 1)],
 }
-# the AA round - OPT-IN (run_gate.sh AA_ROUND=1), its own clean boot at cfg 7 (4 chips, 4x): the shadow must
+# the AA round - in the gate by default since review 1 (run_gate.sh; AA_ROUND=0 or a file NO_AA_ROUND leaves it
+# out), its own clean boot at cfg 7 (4 chips, 4x): the shadow must
 # REFUSE there (refused=aa: the forced AA pixel format makes grPixelSample 4 before _grShadowOpen runs), so
 # every cell asks for it, the warm-up too
 AA = [("aa_q3", "quake3:allours", "1024x768", 16, Q3)]
 # v56k_shots runs after the timed rounds: (game, depth) and the arm order of its runs
 SHOTS = [("quake2", 32), ("quake3", 16)]
-SHOT_ORDER = ["m0", "m2", "m3", "m3", "m2", "m0"]
+SHOT_ORDER = ["m0", "m2", "m3", "m3", "m2", "m0", "m0", "m2", "m3"]
 
 
 def order(runs):

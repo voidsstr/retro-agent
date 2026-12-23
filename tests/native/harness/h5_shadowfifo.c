@@ -43,10 +43,18 @@
  *       held, at an application LFB access and at a swap, every dword written is on the card;
  *   (5) armed: the backlog is within cap + the last packet when MakeRoom is entered, within
  *       the cap when a packet's stores begin, and (aliased) backlog + packet fit the window;
+ *   (5b) armed: when a packet's stores begin, the copy pointer stands on a packet boundary -
+ *       no part of a packet is on the card while its rest waits in the mirror (P1's cap copies
+ *       the whole backlog, to fifoPtr; the design's "hole counting with gaps" risk);
  *   (6) every packet lies inside the ring (fifoStart .. fifoEnd - FIFO_END_ADJUST);
  *   (7) lost: no card store at all; the writer keeps writing (MakeRoom makes no room) and
  *       stays inside the mirror; a reopen arms again and the stream starts over;
- *   (8) at the close every chip has consumed everything, and stands at the write pointer.
+ *   (7b) lost: the chips, run out on what reached the card before the loss, each stop on a
+ *       packet boundary (review 1: a split packet would leave the board waiting mid-packet);
+ *   (8) at the close every chip has consumed everything, and stands at the write pointer;
+ *   (9) the fence limit is INT_MIN while the context is armed and FX_GLIDE_FENCE_LIMIT again
+ *       whenever it is not (after a disarm at run time, the lost context's close, the close);
+ *       the arm takes cap = min(cap, h5sfCapMax) and keep 0.
  * Printed for the python test: the card-store trace hash (094k = 094m off), the stream hash
  * (the same in every mode for one workload), the counters, and the shadow's own log line
  * (h5sfFormat, the TRUE formatter).
@@ -199,6 +207,7 @@ static int hxInMakeRoom;
 static unsigned long hxStuck;
 static unsigned long hxFailures;
 static unsigned long long hxCardStores, hxCardData, hxJumps, hxFences, hxOutside, hxLostStores;
+static unsigned long long hxLostChecks, hxLostSplit;   /* (7b): chip stops judged at a loss, and inside a packet */
 static unsigned long long hxShadowData, hxShadowJumps;   /* FIFO stores made while armed: the log's bytes */
 static unsigned long long hxRegReads;
 static unsigned long long hxTicks, hxMakeRooms, hxEpochs, hxLocks, hxChecks, hxSyncs, hxSwaps, hxPackets;
@@ -212,6 +221,7 @@ static unsigned long long hxRng, hxChipRng;
 static long hxFenceLimit;                   /* FX_GLIDE_FENCE_LIMIT, dwords: the card's 64K rule */
 static FxU32 *hxMirror;
 static unsigned long hxViews;
+static unsigned char *hxBound;              /* per FIFO dword: a packet of this lap starts or ends here */
 
 #define FAIL(...) do { hxFailures++; if (hxFailures <= 25) { printf("FAIL: " __VA_ARGS__); printf("\n"); } } while (0)
 static void hx_summary(const char *why);
@@ -470,6 +480,8 @@ static void hx_fifo_init(void)
   hxSinceFence = 0;
   hxJumpOpen = 0;
   hxEpochs++;
+  memset(hxBound, 0, (size_t) hxFifoDw + 1);
+  hxBound[0] = 1;                                   /* the ring's start: where the wrap puts copyPtr */
   f->fifoStart = hxCard;
   f->fifoEnd = f->fifoStart + (f->fifoSize >> 2);
   f->roomToEnd = f->fifoSize - FIFO_END_ADJUST;
@@ -481,12 +493,28 @@ static void hx_fifo_init(void)
 }
 
 #if HX_SHADOW
+/* (9) INT_MIN while armed (every room check takes GR_CHECK_FOR_FENCE's branch), the real
+ * FX_GLIDE_FENCE_LIMIT again whenever this context is not */
+static void hx_fence_limit(const char *where)
+{
+  const long want = hx_gc->sf.on ? (long) (-2147483647L - 1L) : (long) cfg.fence;
+  if ((long) _GlideRoot.environment.fenceLimit != want)
+    FAIL("%s: fenceLimit is %ld, expected %ld (the shadow is %s)", where,
+         (long) _GlideRoot.environment.fenceLimit, want, hx_gc->sf.on ? "armed" : "off");
+}
+
 static void hx_arm(void)
 {
+  const unsigned long capMax = h5sfCapMax(cfg.fifo, cfg.alias ? H5SF_WINDOW : 0);
   _grShadowArm(hx_gc, hxMirror, cfg.alias ? H5SF_WINDOW : 0, cfg.mode, cfg.cap, cfg.slice);
   hx_gc->sf.views = hxViews;
   hx_gc->sf.requested = 1;
   hx_gc->sf.opens++;
+  if (hx_gc->sf.cap != (cfg.cap > capMax ? capMax : cfg.cap))
+    FAIL("the arm took cap %lu: expected min(cap %lu, h5sfCapMax %lu)", hx_gc->sf.cap, cfg.cap, capMax);
+  if (hx_gc->sf.keep != 0)
+    FAIL("the arm took keep %lu: P1's cap copies the whole backlog (keep 0)", hx_gc->sf.keep);
+  hx_fence_limit("after the arm");
 }
 #endif
 
@@ -499,6 +527,9 @@ static void hx_packet(unsigned nd, int end)
   FxU32 *start, i;
   hxPackets++;
   for (i = 0; i < (FxU32) cfg.bg; i++) hx_tick();   /* the chips run while the CPU writes */
+#if HX_SHADOW
+  hx_fence_limit("a packet's room check");
+#endif
   GR_SET_EXPECTED_SIZE(nd << 2, 1);
   start = gc->cmdTransportInfo.fifoPtr;
   if (start < gc->cmdTransportInfo.fifoStart ||
@@ -511,6 +542,12 @@ static void hx_packet(unsigned nd, int end)
     if (b > gc->sf.cap) FAIL("a packet's stores begin with a backlog of %lu bytes, over the cap %lu", b, gc->sf.cap);
     if (gc->sf.window && b + ws > gc->sf.window)
       FAIL("backlog %lu + packet %lu bytes overlap in the aliased window %lu", b, ws, gc->sf.window);
+    {
+      const size_t at = (size_t) (gc->sf.copyPtr - gc->cmdTransportInfo.fifoStart);
+      if (at > hxFifoDw || !hxBound[at])
+        FAIL("the copy pointer stands inside a packet (ring dword %zu): the card holds part of a packet "
+             "whose rest is still in the mirror", at);
+    }
   }
 #endif
   TRI_STRIP_BEGIN(0, 1, 4, 0);
@@ -523,6 +560,15 @@ static void hx_packet(unsigned nd, int end)
   if (!hxLost) {
     FxU32 *p;
     for (p = start; p < gc->cmdTransportInfo.fifoPtr; p++) hx_expect(*p);
+  }
+  {                                                 /* (5b) this lap's packet boundaries */
+    const size_t s = (size_t) (start - gc->cmdTransportInfo.fifoStart);
+    const size_t e = (size_t) (gc->cmdTransportInfo.fifoPtr - gc->cmdTransportInfo.fifoStart);
+    if (e > s && e <= hxFifoDw) {
+      memset(hxBound + s + 1, 0, e - s - 1);
+      hxBound[s] = 1;
+      hxBound[e] = 1;
+    }
   }
   hxLastWs = ws;
   if (end == 0) {
@@ -620,6 +666,10 @@ static void hx_lost_phase(void)
   GR_DCL_GC;
   const unsigned long long before = hxCardStores;
   unsigned long target = 2 * cfg.fifo + hx_rnd((unsigned) cfg.fifo), done = 0;
+  unsigned char *boundAtLoss = malloc((size_t) hxFifoDw + 1);   /* (7b): the card's packet ends when lost */
+  int c;
+  if (!boundAtLoss) FATAL("out of memory");
+  memcpy(boundAtLoss, hxBound, (size_t) hxFifoDw + 1);
   hxLostFlag = 1;
   hxLost = 1;
   while (done < target) {
@@ -630,7 +680,20 @@ static void hx_lost_phase(void)
     if (hx_rnd(200) == 0) hx_lock();
   }
   if (hxCardStores != before) FAIL("%llu card stores while the context was lost", hxCardStores - before);
+  /* (7b) review 1: the chips run out what reached the card before the loss and stop - each must stop on a
+   * packet boundary, so a board whose program dies now waits for no half-written packet */
+  for (c = 0; c < hxChips; c++) {
+    while (hx_chip_run(c, 1u << 16)) {}
+    hxLostChecks++;
+    if (hxRp[c] > hxFifoDw || !boundAtLoss[hxRp[c]]) {
+      hxLostSplit++;
+      FAIL("chip %d stopped inside a packet (ring dword %u) when the context was lost: the card held part "
+           "of a packet whose rest stayed in the mirror", c, hxRp[c]);
+    }
+  }
+  free(boundAtLoss);
   _grShadowDisarm(gc, H5SF_X_CLOSE);              /* grSstWinClose / the reopen: off, discarding */
+  hx_fence_limit("after the lost context's close");
   hxLostFlag = 0;
   hxLost = 0;
   hx_fifo_init();
@@ -692,10 +755,12 @@ static void hx_summary(const char *why)
   GR_DCL_GC;
   printf("RESULT name=%s why=%s mode=%d alias=%d chips=%d fifo=0x%lx fence=0x%lx cap=%lu slice=%lu seed=%lu "
          "packets=%llu stores=%llu data=%llu jumps=%llu fences=%llu outside=%llu lost_stores=%llu sh_data=%llu sh_jumps=%llu makerooms=%llu "
-         "ticks=%llu epochs=%llu locks=%llu checks=%llu syncs=%llu swaps=%llu regreads=%llu maxbacklog_mr=%lu trace=%016llx stream=%016llx",
+         "ticks=%llu epochs=%llu locks=%llu checks=%llu syncs=%llu swaps=%llu regreads=%llu maxbacklog_mr=%lu trace=%016llx stream=%016llx "
+         "lost_checks=%llu lost_split=%llu",
          cfg.name, why, cfg.mode, cfg.alias, cfg.chips, cfg.fifo, cfg.fence, cfg.cap, cfg.slice, cfg.seed,
          hxPackets, hxCardStores, hxCardData, hxJumps, hxFences, hxOutside, hxLostStores, hxShadowData, hxShadowJumps, hxMakeRooms,
-         hxTicks, hxEpochs, hxLocks, hxChecks, hxSyncs, hxSwaps, hxRegReads, hxMaxBacklogMR, hxTrace, hxStream);
+         hxTicks, hxEpochs, hxLocks, hxChecks, hxSyncs, hxSwaps, hxRegReads, hxMaxBacklogMR, hxTrace, hxStream,
+         hxLostChecks, hxLostSplit);
 #if HX_SHADOW
   printf(" armed_at_end=%d", gc->sf.on);
 #endif
@@ -758,6 +823,7 @@ int main(int argc, char **argv)
   hxCard = hxCardMem + HX_FIFO_OFFSET / 4;
   hxFifoDw = (FxU32) (cfg.fifo / 4);
   hxWgen = calloc(hxFifoDw, sizeof(unsigned));
+  hxBound = calloc((size_t) hxFifoDw + 1, 1);
   for (c = 0; c < hxChips; c++) {
     hxCgen[c] = calloc(hxFifoDw, sizeof(unsigned));
     hxRate[c] = (unsigned) cfg.rate << (unsigned) (hx_rand(&hxChipRng) % 5);   /* rate .. 16 x rate dwords a step */
@@ -813,6 +879,7 @@ int main(int argc, char **argv)
 
 #if HX_SHADOW
   if (gc->sf.on) _grShadowDisarm(gc, H5SF_X_CLOSE);   /* grSstWinClose: the rest to the card */
+  hx_fence_limit("at the close");
 #endif
   hx_all_on_card("at the close");
   hx_finish();

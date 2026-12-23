@@ -20,7 +20,14 @@ to back, as the glue maps one section on Windows. What the harness checks is lis
 the stream every chip consumes, no store to an unconsumed dword, the fence spacing and the
 fences around the jump, every byte on the card at every sync point / swap / LFB access / mode-3
 packet end, the cap and the alias window, the ring bounds, a lost context (no card store, the
-writer kept inside the mirror, re-armed after the reopen) and the drained close.
+writer kept inside the mirror, re-armed after the reopen) and the drained close. Since the two
+reviews (2026-12-23) also: the copy pointer stands on a packet boundary whenever a packet starts
+(P1's cap copies the whole backlog - the reviewed build e3c0992 copied down to cap - slice, which
+ends inside a packet, and FAILS here: test_the_reviewed_build_splits_packets), the fence limit is
+INT_MIN only while armed and FX_GLIDE_FENCE_LIMIT again after every disarm, the arm's cap is
+min(cap, h5sfCapMax) with keep 0, and when a context is lost every chip, run out on what reached
+the card before the loss, stops on a packet boundary (lost_split=0; the reviewed build leaves
+chips mid-packet there in mode 2).
 
 Also: FX_GLIDE_SHADOWFIFO off stores exactly 094k's (83a06f2) card stores and fences, in the
 same order (a trace hash over a run that wraps the ring); the stream is the same in every mode;
@@ -38,7 +45,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from h5shadow_support import ROOT, SRC, SHADOW, K094, need as _need  # noqa: E402
+from h5shadow_support import ROOT, SRC, SHADOW, SHADOW_R1, K094, need as _need  # noqa: E402
 
 HARNESS = ROOT / "tests" / "native" / "harness" / "h5_shadowfifo.c"
 RUN_TIMEOUT = 300
@@ -234,6 +241,8 @@ def test_true_code_passes(exes, name):
     if "lost" in name:
         assert int(res["epochs"]) > 1 and int(log["recycles"]) > 0 and int(log["discards"]) > 0, log
         assert int(res["lost_stores"]) == 0
+        # (7b): the chips were run out at every loss and each stopped on a packet boundary
+        assert int(res["lost_checks"]) > 0 and res["lost_split"] == "0", res
     else:
         assert log["discards"] == "0" and log["recycles"] == "0", log
     if int(res["mode"]) == 3:
@@ -370,7 +379,29 @@ MUTATIONS = (
      "  if (!keep) return fp;",
      "  if (!keep) return fp + H5SF_LINE;",
      "mode=2 alias=0 cap=0 seed=59 ops=20000"),
+    # the reviews (2026-12-23): the reviewed build's cap - copy down to cap - slice, whole lines - ends
+    # inside a packet; the boundary check (5b) must say so (EXPECT), not only the arm's keep check
+    ("keep_cap_minus_slice", "h5shadowx.h",
+     "  gc->sf.keep = 0;\n",
+     "  gc->sf.keep = (gc->sf.cap > slice) ? gc->sf.cap - slice : 0;\n",
+     "mode=2 alias=1 chips=4 big=1 rate=256 bg=2 seed=60 ops=20000"),
+    # a disarm that leaves fenceLimit at INT_MIN: every room check of the direct-mode rest would run
+    # FIFOSTAT's branch and never fence by count
+    ("fence_limit_not_restored", "h5shadowx.h",
+     "  _GlideRoot.environment.fenceLimit = gc->sf.savedFenceLimit;\n",
+     "",
+     "mode=2 alias=1 seed=61 ops=5000"),
+    ("cap_not_clamped", "h5shadowx.h",
+     "  gc->sf.cap = (cap > capMax) ? capMax : cap;\n",
+     "  gc->sf.cap = cap;\n",
+     "mode=2 alias=0 cap=0x80000 big=2 rate=256 bg=2 seed=62 ops=5000"),
 )
+# a mutation must be caught by the check that exists for it, not only by another one
+EXPECT = {
+    "keep_cap_minus_slice": "the copy pointer stands inside a packet",
+    "fence_limit_not_restored": "fenceLimit is -2147483648, expected",
+    "cap_not_clamped": "the arm took cap",
+}
 
 
 @pytest.mark.parametrize("mut", MUTATIONS, ids=[m[0] for m in MUTATIONS])
@@ -383,3 +414,21 @@ def test_mutation_is_caught(srcs, tmp_path, mut):
     exe = build(tmp_path / name, sources, True)
     res = run(exe, name, *spec.split())
     assert failed(res), f"{name} was NOT caught: {res['_last']}\n{res['_out'][-1500:]}"
+    if name in EXPECT:
+        assert EXPECT[name] in res["_out"], f"{name} was caught, but not by its own check: {res['_out'][-1500:]}"
+
+
+def test_the_reviewed_build_splits_packets(tmp_path):
+    """the build the reviews read (e3c0992) armed keep = cap - slice: its cap copy ends on a 64-byte line inside
+    the backlog, so a packet's header reaches the card while its payload waits in the mirror. The TRUE e3c0992
+    engine in this harness must FAIL the boundary check (and nothing else need be wrong with it); the current
+    pin passes the same run (test_true_code_passes, m2_alias_4chip_fast's workload)."""
+    exe = build(tmp_path / "r1", extract(SHADOW_R1, True), True)
+    res = run(exe, "r1", "mode=2", "alias=1", "chips=4", "big=1", "rate=256", "bg=2", "seed=101")
+    assert failed(res) and "the copy pointer stands inside a packet" in res["_out"], res["_out"][-1500:]
+    assert "the arm took keep" in res["_out"], res["_out"][-1500:]
+    # review 1's other half: a context lost (or a program ended) with that backlog leaves the chips
+    # mid-packet - the (7b) count, since the FAIL lines above use up the printed ones. m2_lost_fast's
+    # workload; the pinned build passes it with lost_split=0 (test_true_code_passes)
+    res = run(exe, "r1", *CONFIGS["m2_lost_fast"][0].split())
+    assert failed(res) and int(res["lost_checks"]) > 0 and int(res["lost_split"]) > 0, res["_out"][-1500:]

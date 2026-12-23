@@ -1,179 +1,224 @@
-# DRY_RUN=1 DRY_OUT=<scratch> bash run_gate.sh   (2026-12-23T05:11:25-05:00, repo HEAD 41a5e22a)
+# DRY_RUN=1 DRY_OUT=<scratch>/dry bash run_gate.sh   (2026-12-23T07:15:55-05:00, repo HEAD 86dcc346 + the working-tree gate files this commit carries; the AA round is in by default)
 cells: every file is mkcells.py's
-110 cell(s), 110 log name(s) under C:\RETRO_AGENT\cr: ok
+123 cell(s), 123 log name(s) under C:\RETRO_AGENT\cr: ok
 DRY RUN: no box contact; outputs in <scratch>/dry; nothing is written into voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow
-start 05:11:26
+start 07:15:55
 DRY (not run): box_state.py against /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/opengl32_retail_v0.1.100.dll aa5b20e2 d2c099dc / /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0104/opengl32_retail_v0.1.104.dll c8a1f86d 877684c2 (which baseline .124 is in); planning for ICD aa5b20e2
 DRY (not run):   local_glides.py (a game-local glide3x.dll = not run); putback.py running (nothing may run)
-DRY (not run):   gatebox.py hold --by "glide094m_shadow/run_gate.sh pid 995705" 240
+DRY (not run):   gatebox.py hold --by "glide094m_shadow/run_gate.sh pid 2168865" 240
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py regcheck --host 192.168.1.124
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0105_rtcs/putback.py tse save <scratch>/dry/tse_persist_before.ini --host 192.168.1.124
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py clear --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_cs.json voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_q2.json voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_q3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_rt.json voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_tse.json voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_d3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_ue1.json voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots.json voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_aa.json
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry/glidelog before --host 192.168.1.124
-round cs 05:11:26: cfg 5, with its safe-reboot
-DRY (planned, not run): round cs - 11 cell(s) at cfg 5, with its safe-reboot
+round cs 07:15:55: cfg 5, with its safe-reboot
+DRY (planned, not run): round cs - 18 cell(s) at cfg 5, with its safe-reboot
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_cs.json
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry/glidelog cs --host 192.168.1.124
-round q2 05:11:26: cfg 5, same boot
+GUARD: nothing tried to leave the process (rc 0)
+round q2 07:15:55: cfg 5, same boot
 DRY (planned, not run): round q2 - 10 cell(s) at cfg 5, --no-reboot
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_q2.json
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry/glidelog q2 --host 192.168.1.124
-round q3 05:11:26: cfg 5, same boot
+GUARD: nothing tried to leave the process (rc 0)
+round q3 07:15:55: cfg 5, same boot
 DRY (planned, not run): round q3 - 20 cell(s) at cfg 5, --no-reboot
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_q3.json
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry/glidelog q3 --host 192.168.1.124
-round rt 05:11:26: cfg 5, same boot
+GUARD: nothing tried to leave the process (rc 0)
+round rt 07:15:55: cfg 5, same boot
 DRY (planned, not run): round rt - 16 cell(s) at cfg 5, --no-reboot
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_rt.json
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry/glidelog rt --host 192.168.1.124
-shot shot_quake2_m0_1 05:11:26: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_1.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_1.log --outdir <scratch>/dry/shots/shot_quake2_m0_1
-shot shot_quake2_m2_1 05:11:26: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_1.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_1.log --outdir <scratch>/dry/shots/shot_quake2_m2_1
-shot shot_quake2_m3_1 05:11:26: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_1.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_1.log --outdir <scratch>/dry/shots/shot_quake2_m3_1
-shot shot_quake2_m3_2 05:11:26: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_2.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_2.log --outdir <scratch>/dry/shots/shot_quake2_m3_2
-shot shot_quake2_m2_2 05:11:26: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_2.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_2.log --outdir <scratch>/dry/shots/shot_quake2_m2_2
-shot shot_quake2_m0_2 05:11:26: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_2.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_2.log --outdir <scratch>/dry/shots/shot_quake2_m0_2
+GUARD: nothing tried to leave the process (rc 0)
+shot shot_quake2_m0_1 07:15:55: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_1.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_1.log --outdir <scratch>/dry/shots/shot_quake2_m0_1; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m0_1
+shot shot_quake2_m2_1 07:15:55: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_1.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_1.log --outdir <scratch>/dry/shots/shot_quake2_m2_1; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m2_1
+shot shot_quake2_m3_1 07:15:55: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_1.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_1.log --outdir <scratch>/dry/shots/shot_quake2_m3_1; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m3_1
+shot shot_quake2_m3_2 07:15:55: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_2.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_2.log --outdir <scratch>/dry/shots/shot_quake2_m3_2; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m3_2
+shot shot_quake2_m2_2 07:15:55: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_2.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_2.log --outdir <scratch>/dry/shots/shot_quake2_m2_2; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m2_2
+shot shot_quake2_m0_2 07:15:55: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_2.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_2.log --outdir <scratch>/dry/shots/shot_quake2_m0_2; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m0_2
+shot shot_quake2_m0_3 07:15:55: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_3.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_3.log --outdir <scratch>/dry/shots/shot_quake2_m0_3; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m0_3
+shot shot_quake2_m2_3 07:15:55: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_3.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_3.log --outdir <scratch>/dry/shots/shot_quake2_m2_3; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m2_3
+shot shot_quake2_m3_3 07:15:55: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_3.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_3.log --outdir <scratch>/dry/shots/shot_quake2_m3_3; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m3_3
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots.json
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry/glidelog shots_quake2 --host 192.168.1.124
-shot shot_quake3_m0_1 05:11:26: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_1.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_1.log --outdir <scratch>/dry/shots/shot_quake3_m0_1
-shot shot_quake3_m2_1 05:11:26: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_1.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_1.log --outdir <scratch>/dry/shots/shot_quake3_m2_1
-shot shot_quake3_m3_1 05:11:26: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_1.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_1.log --outdir <scratch>/dry/shots/shot_quake3_m3_1
-shot shot_quake3_m3_2 05:11:26: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_2.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_2.log --outdir <scratch>/dry/shots/shot_quake3_m3_2
-shot shot_quake3_m2_2 05:11:26: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_2.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_2.log --outdir <scratch>/dry/shots/shot_quake3_m2_2
-shot shot_quake3_m0_2 05:11:26: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_2.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_2.log --outdir <scratch>/dry/shots/shot_quake3_m0_2
+shot shot_quake3_m0_1 07:15:55: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_1.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_1.log --outdir <scratch>/dry/shots/shot_quake3_m0_1; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m0_1
+shot shot_quake3_m2_1 07:15:55: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_1.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_1.log --outdir <scratch>/dry/shots/shot_quake3_m2_1; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m2_1
+shot shot_quake3_m3_1 07:15:55: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_1.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_1.log --outdir <scratch>/dry/shots/shot_quake3_m3_1; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m3_1
+shot shot_quake3_m3_2 07:15:56: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_2.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_2.log --outdir <scratch>/dry/shots/shot_quake3_m3_2; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m3_2
+shot shot_quake3_m2_2 07:15:56: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_2.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_2.log --outdir <scratch>/dry/shots/shot_quake3_m2_2; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m2_2
+shot shot_quake3_m0_2 07:15:56: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_2.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_2.log --outdir <scratch>/dry/shots/shot_quake3_m0_2; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m0_2
+shot shot_quake3_m0_3 07:15:56: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_3.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_3.log --outdir <scratch>/dry/shots/shot_quake3_m0_3; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m0_3
+shot shot_quake3_m2_3 07:15:56: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_3.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_3.log --outdir <scratch>/dry/shots/shot_quake3_m2_3; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m2_3
+shot shot_quake3_m3_3 07:15:56: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_3.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.100.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_3.log --outdir <scratch>/dry/shots/shot_quake3_m3_3; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m3_3
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots.json
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry/glidelog shots_quake3 --host 192.168.1.124
-round tse 05:11:26: cfg 5, same boot
+round tse 07:15:56: cfg 5, same boot
 DRY (planned, not run): round tse - 10 cell(s) at cfg 5, --no-reboot
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_tse.json
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry/glidelog tse --host 192.168.1.124
-round d3 05:11:26: cfg 5, same boot
+GUARD: nothing tried to leave the process (rc 0)
+round d3 07:15:56: cfg 5, same boot
 DRY (planned, not run): round d3 - 7 cell(s) at cfg 5, --no-reboot
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_d3.json
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry/glidelog d3 --host 192.168.1.124
-round ue1 05:11:26: cfg 5, same boot
+GUARD: nothing tried to leave the process (rc 0)
+round ue1 07:15:56: cfg 5, same boot
 DRY (planned, not run): round ue1 - 21 cell(s) at cfg 5, --no-reboot
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_ue1.json
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry/glidelog ue1 --host 192.168.1.124
+GUARD: nothing tried to leave the process (rc 0)
+round aa 07:15:56: cfg 7, with its safe-reboot
+DRY (planned, not run): round aa - 3 cell(s) at cfg 7, with its safe-reboot
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_aa.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry/glidelog aa --host 192.168.1.124
+GUARD: nothing tried to leave the process (rc 0)
 == DRY: the local tools, under the guard
 PLAN clear: DIRLIST C:\RETRO_AGENT\cr (MKDIR C:\RETRO_AGENT\cr when it cannot be listed); DELETE C:\RETRO_AGENT\cr\sf_<cell>.log for each listed; DIRLIST C:\RETRO_AGENT\cr
 PLAN glidelog: DIRLIST C:\ and C:\RETRO_AGENT\cr; DOWNLOAD C:\retrogl.log and C:\RETRO_AGENT\cr\maplog.txt when listed; nothing deleted
 PLAN fetch: DIRLIST C:\RETRO_AGENT\cr; DOWNLOAD C:\RETRO_AGENT\cr\sf_<cell>.log for each listed, then DELETE it; DIRLIST C:\RETRO_AGENT\cr
-PLAN files, judge, sum, selftest: no box contact
-SELFTEST: 44 ok, 0 FAIL
+PLAN regcheck: REGREAD each of HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide, HKCU\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide, HKLM\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide, HKCU\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide, HKCU\Software\3Dfx Interactive\Voodoo5\glide, HKCU\Environment, HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment (3 tries, 2 s apart, when a reply is unreadable); read-only, nothing written
+PLAN files, judge, forced, closed, sum, selftest: no box contact
+SELFTEST: 81 ok, 0 FAIL
 PUTBACK PLAN: local <stepdir>: this host's /proc only - a v56k_aa_round.py or v56k_bench.py with an argument inside <stepdir>
 PUTBACK PLAN: running: PROCLIST (games: v56k_aa_round.GLIDE_APPS + doom3.exe maxpayne.exe; tools: vcrctl.exe glideprobe.exe)
 PUTBACK PLAN: close: PROCLIST; EXEC cmd /c taskkill /im "<game>" 2>nul per game (no /f, no PROCKILL); PROCLIST every 5 s
 SELFTEST: all 17 cases pass
 RESULT: no frame the switch changes beyond the runs' own spread
 GUARD: nothing tried to leave the process (rc 0)
+q2diff dry: frames judged: 1
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py judge <scratch>/dry/sflogs <scratch>/dry <cells> shots.json > judge.txt; sum > speed.txt;
-DRY (not run):   cmp_tl.py m0 against m2 and against m3 for quake2 and quake3 > cmp_<game>_m<n>.txt
+DRY (not run):   cmp_tl.py and q2diff.py, m0 against m2 and against m3 (3 runs an arm), for quake2 and quake3
 DRY (not run): the put-back - putback.py local /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow; putback.py close (WM_CLOSE, never /f);
-DRY (not run):   putback.py tse check voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/tse_persist_before.ini; unstage_glides.py --arm glide3x_h5_094m_shadow_c_1cc1e525.dll;
+DRY (not run):   putback.py tse check voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/tse_persist_before.ini; unstage_glides.py --arm glide3x_h5_094m_shadow_c_f202aa9a.dll;
 DRY (not run):   restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local; box_state.py; local_glides.py;
-DRY (not run):   gatebox.py release --by "glide094m_shadow/run_gate.sh pid 995705" - or, when something still runs, no swap and a 720 min hold
-DRY RUN OK: 7 of 7 rounds planned, every local tool ran under the guard, no box contact (outputs in <scratch>/dry)
+DRY (not run):   gatebox.py release --by "glide094m_shadow/run_gate.sh pid 2168865" - or, when something still runs, no swap and a 720 min hold
+DRY RUN OK: 8 of 8 rounds planned, every local tool ran under the guard, no box contact (outputs in <scratch>/dry)
 # exit 0
 
-# AA_ROUND=1 DRY_STATE=0104 DRY_RUN=1 DRY_OUT=<scratch> bash run_gate.sh
+# AA_ROUND=0 DRY_STATE=0104 DRY_RUN=1 DRY_OUT=<scratch>/dry0104 bash run_gate.sh   (2026-12-23T07:15:57-05:00, repo HEAD 86dcc346 + the same working-tree files)
 cells: every file is mkcells.py's
-110 cell(s), 110 log name(s) under C:\RETRO_AGENT\cr: ok
-DRY RUN: no box contact; outputs in <scratch>/dryaa; nothing is written into voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow
-start 05:11:27
+123 cell(s), 123 log name(s) under C:\RETRO_AGENT\cr: ok
+DRY RUN: no box contact; outputs in <scratch>/dry0104; nothing is written into voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow
+start 07:15:57
 DRY (not run): box_state.py against /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/opengl32_retail_v0.1.100.dll aa5b20e2 d2c099dc / /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0104/opengl32_retail_v0.1.104.dll c8a1f86d 877684c2 (which baseline .124 is in); planning for ICD c8a1f86d
 DRY (not run):   local_glides.py (a game-local glide3x.dll = not run); putback.py running (nothing may run)
-DRY (not run):   gatebox.py hold --by "glide094m_shadow/run_gate.sh pid 995935" 240
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0105_rtcs/putback.py tse save <scratch>/dryaa/tse_persist_before.ini --host 192.168.1.124
+DRY (not run):   gatebox.py hold --by "glide094m_shadow/run_gate.sh pid 2169184" 240
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py regcheck --host 192.168.1.124
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0105_rtcs/putback.py tse save <scratch>/dry0104/tse_persist_before.ini --host 192.168.1.124
 DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py clear --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_cs.json voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_q2.json voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_q3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_rt.json voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_tse.json voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_d3.json voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_ue1.json voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots.json voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_aa.json
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dryaa/glidelog before --host 192.168.1.124
-round cs 05:11:27: cfg 5, with its safe-reboot
-DRY (planned, not run): round cs - 11 cell(s) at cfg 5, with its safe-reboot
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dryaa/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_cs.json
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dryaa/glidelog cs --host 192.168.1.124
-round q2 05:11:27: cfg 5, same boot
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry0104/glidelog before --host 192.168.1.124
+round cs 07:15:57: cfg 5, with its safe-reboot
+DRY (planned, not run): round cs - 18 cell(s) at cfg 5, with its safe-reboot
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry0104/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_cs.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry0104/glidelog cs --host 192.168.1.124
+GUARD: nothing tried to leave the process (rc 0)
+round q2 07:15:57: cfg 5, same boot
 DRY (planned, not run): round q2 - 10 cell(s) at cfg 5, --no-reboot
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dryaa/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_q2.json
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dryaa/glidelog q2 --host 192.168.1.124
-round q3 05:11:27: cfg 5, same boot
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry0104/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_q2.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry0104/glidelog q2 --host 192.168.1.124
+GUARD: nothing tried to leave the process (rc 0)
+round q3 07:15:58: cfg 5, same boot
 DRY (planned, not run): round q3 - 20 cell(s) at cfg 5, --no-reboot
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dryaa/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_q3.json
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dryaa/glidelog q3 --host 192.168.1.124
-round rt 05:11:27: cfg 5, same boot
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry0104/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_q3.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry0104/glidelog q3 --host 192.168.1.124
+GUARD: nothing tried to leave the process (rc 0)
+round rt 07:15:58: cfg 5, same boot
 DRY (planned, not run): round rt - 16 cell(s) at cfg 5, --no-reboot
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dryaa/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_rt.json
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dryaa/glidelog rt --host 192.168.1.124
-shot shot_quake2_m0_1 05:11:27: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_1.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_1.log --outdir <scratch>/dryaa/shots/shot_quake2_m0_1
-shot shot_quake2_m2_1 05:11:27: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_1.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_1.log --outdir <scratch>/dryaa/shots/shot_quake2_m2_1
-shot shot_quake2_m3_1 05:11:27: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_1.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_1.log --outdir <scratch>/dryaa/shots/shot_quake2_m3_1
-shot shot_quake2_m3_2 05:11:27: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_2.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_2.log --outdir <scratch>/dryaa/shots/shot_quake2_m3_2
-shot shot_quake2_m2_2 05:11:27: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_2.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_2.log --outdir <scratch>/dryaa/shots/shot_quake2_m2_2
-shot shot_quake2_m0_2 05:11:27: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_2.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_2.log --outdir <scratch>/dryaa/shots/shot_quake2_m0_2
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dryaa/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots.json
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dryaa/glidelog shots_quake2 --host 192.168.1.124
-shot shot_quake3_m0_1 05:11:27: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_1.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_1.log --outdir <scratch>/dryaa/shots/shot_quake3_m0_1
-shot shot_quake3_m2_1 05:11:27: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_1.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_1.log --outdir <scratch>/dryaa/shots/shot_quake3_m2_1
-shot shot_quake3_m3_1 05:11:27: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_1.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_1.log --outdir <scratch>/dryaa/shots/shot_quake3_m3_1
-shot shot_quake3_m3_2 05:11:27: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_2.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_2.log --outdir <scratch>/dryaa/shots/shot_quake3_m3_2
-shot shot_quake3_m2_2 05:11:27: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_2.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_2.log --outdir <scratch>/dryaa/shots/shot_quake3_m2_2
-shot shot_quake3_m0_2 05:11:27: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_2.log
-DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_1cc1e525.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_2.log --outdir <scratch>/dryaa/shots/shot_quake3_m0_2
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dryaa/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots.json
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dryaa/glidelog shots_quake3 --host 192.168.1.124
-round tse 05:11:27: cfg 5, same boot
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry0104/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_rt.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry0104/glidelog rt --host 192.168.1.124
+GUARD: nothing tried to leave the process (rc 0)
+shot shot_quake2_m0_1 07:15:58: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_1.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_1.log --outdir <scratch>/dry0104/shots/shot_quake2_m0_1; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m0_1
+shot shot_quake2_m2_1 07:15:58: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_1.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_1.log --outdir <scratch>/dry0104/shots/shot_quake2_m2_1; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m2_1
+shot shot_quake2_m3_1 07:15:58: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_1.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_1.log --outdir <scratch>/dry0104/shots/shot_quake2_m3_1; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m3_1
+shot shot_quake2_m3_2 07:15:58: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_2.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_2.log --outdir <scratch>/dry0104/shots/shot_quake2_m3_2; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m3_2
+shot shot_quake2_m2_2 07:15:58: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_2.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_2.log --outdir <scratch>/dry0104/shots/shot_quake2_m2_2; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m2_2
+shot shot_quake2_m0_2 07:15:58: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_2.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_2.log --outdir <scratch>/dry0104/shots/shot_quake2_m0_2; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m0_2
+shot shot_quake2_m0_3 07:15:58: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_3.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_3.log --outdir <scratch>/dry0104/shots/shot_quake2_m0_3; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m0_3
+shot shot_quake2_m2_3 07:15:58: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_3.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_3.log --outdir <scratch>/dry0104/shots/shot_quake2_m2_3; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m2_3
+shot shot_quake2_m3_3 07:15:58: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_3.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake2 --res 1024x768 --depth 32 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_3.log --outdir <scratch>/dry0104/shots/shot_quake2_m3_3; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake2_m3_3
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry0104/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry0104/glidelog shots_quake2 --host 192.168.1.124
+shot shot_quake3_m0_1 07:15:58: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_1.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_1.log --outdir <scratch>/dry0104/shots/shot_quake3_m0_1; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m0_1
+shot shot_quake3_m2_1 07:15:58: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_1.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_1.log --outdir <scratch>/dry0104/shots/shot_quake3_m2_1; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m2_1
+shot shot_quake3_m3_1 07:15:58: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_1.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_1.log --outdir <scratch>/dry0104/shots/shot_quake3_m3_1; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m3_1
+shot shot_quake3_m3_2 07:15:58: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_2.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_2.log --outdir <scratch>/dry0104/shots/shot_quake3_m3_2; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m3_2
+shot shot_quake3_m2_2 07:15:58: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_2.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_2.log --outdir <scratch>/dry0104/shots/shot_quake3_m2_2; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m2_2
+shot shot_quake3_m0_2 07:15:58: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_2.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_2.log --outdir <scratch>/dry0104/shots/shot_quake3_m0_2; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m0_2
+shot shot_quake3_m0_3 07:15:58: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_3.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_3.log --outdir <scratch>/dry0104/shots/shot_quake3_m0_3; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m0_3
+shot shot_quake3_m2_3 07:15:58: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_3.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_3.log --outdir <scratch>/dry0104/shots/shot_quake3_m2_3; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m2_3
+shot shot_quake3_m3_3 07:15:58: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_3.log
+DRY (not run): V56K_CLEANROOM_ICD=opengl32_retail_v0.1.104.dll V56K_CLEANROOM_GLIDE=glide3x_h5_094m_shadow_c_f202aa9a.dll python3 scripts/benchmarks/v56k_shots.py --host 192.168.1.124 --configs 5 --games quake3 --res 1024x768 --depth 16 --no-reboot --stack allours --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m3_3.log --outdir <scratch>/dry0104/shots/shot_quake3_m3_3; one capture or stop; putback.py running; sfstep.py fetch + closed shot_quake3_m3_3
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry0104/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry0104/glidelog shots_quake3 --host 192.168.1.124
+round tse 07:15:58: cfg 5, same boot
 DRY (planned, not run): round tse - 10 cell(s) at cfg 5, --no-reboot
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dryaa/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_tse.json
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dryaa/glidelog tse --host 192.168.1.124
-round d3 05:11:27: cfg 5, same boot
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry0104/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_tse.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry0104/glidelog tse --host 192.168.1.124
+GUARD: nothing tried to leave the process (rc 0)
+round d3 07:15:58: cfg 5, same boot
 DRY (planned, not run): round d3 - 7 cell(s) at cfg 5, --no-reboot
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dryaa/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_d3.json
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dryaa/glidelog d3 --host 192.168.1.124
-round ue1 05:11:27: cfg 5, same boot
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry0104/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_d3.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry0104/glidelog d3 --host 192.168.1.124
+GUARD: nothing tried to leave the process (rc 0)
+round ue1 07:15:58: cfg 5, same boot
 DRY (planned, not run): round ue1 - 21 cell(s) at cfg 5, --no-reboot
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dryaa/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_ue1.json
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dryaa/glidelog ue1 --host 192.168.1.124
-round aa 05:11:27: cfg 7, with its safe-reboot
-DRY (planned, not run): round aa - 3 cell(s) at cfg 7, with its safe-reboot
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dryaa/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_aa.json
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dryaa/glidelog aa --host 192.168.1.124
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py fetch <scratch>/dry0104/sflogs --host 192.168.1.124 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/cells_ue1.json
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py glidelog <scratch>/dry0104/glidelog ue1 --host 192.168.1.124
+GUARD: nothing tried to leave the process (rc 0)
 == DRY: the local tools, under the guard
 PLAN clear: DIRLIST C:\RETRO_AGENT\cr (MKDIR C:\RETRO_AGENT\cr when it cannot be listed); DELETE C:\RETRO_AGENT\cr\sf_<cell>.log for each listed; DIRLIST C:\RETRO_AGENT\cr
 PLAN glidelog: DIRLIST C:\ and C:\RETRO_AGENT\cr; DOWNLOAD C:\retrogl.log and C:\RETRO_AGENT\cr\maplog.txt when listed; nothing deleted
 PLAN fetch: DIRLIST C:\RETRO_AGENT\cr; DOWNLOAD C:\RETRO_AGENT\cr\sf_<cell>.log for each listed, then DELETE it; DIRLIST C:\RETRO_AGENT\cr
-PLAN files, judge, sum, selftest: no box contact
-SELFTEST: 44 ok, 0 FAIL
+PLAN regcheck: REGREAD each of HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide, HKCU\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide, HKLM\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide, HKCU\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide, HKCU\Software\3Dfx Interactive\Voodoo5\glide, HKCU\Environment, HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment (3 tries, 2 s apart, when a reply is unreadable); read-only, nothing written
+PLAN files, judge, forced, closed, sum, selftest: no box contact
+SELFTEST: 81 ok, 0 FAIL
 PUTBACK PLAN: local <stepdir>: this host's /proc only - a v56k_aa_round.py or v56k_bench.py with an argument inside <stepdir>
 PUTBACK PLAN: running: PROCLIST (games: v56k_aa_round.GLIDE_APPS + doom3.exe maxpayne.exe; tools: vcrctl.exe glideprobe.exe)
 PUTBACK PLAN: close: PROCLIST; EXEC cmd /c taskkill /im "<game>" 2>nul per game (no /f, no PROCKILL); PROCLIST every 5 s
 SELFTEST: all 17 cases pass
 RESULT: no frame the switch changes beyond the runs' own spread
 GUARD: nothing tried to leave the process (rc 0)
-DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py judge <scratch>/dryaa/sflogs <scratch>/dryaa <cells> shots.json > judge.txt; sum > speed.txt;
-DRY (not run):   cmp_tl.py m0 against m2 and against m3 for quake2 and quake3 > cmp_<game>_m<n>.txt
+q2diff dry: frames judged: 1
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sfstep.py judge <scratch>/dry0104/sflogs <scratch>/dry0104 <cells> shots.json > judge.txt; sum > speed.txt;
+DRY (not run):   cmp_tl.py and q2diff.py, m0 against m2 and against m3 (3 runs an arm), for quake2 and quake3
 DRY (not run): the put-back - putback.py local /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow; putback.py close (WM_CLOSE, never /f);
-DRY (not run):   putback.py tse check voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/tse_persist_before.ini; unstage_glides.py --arm glide3x_h5_094m_shadow_c_1cc1e525.dll;
+DRY (not run):   putback.py tse check voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/tse_persist_before.ini; unstage_glides.py --arm glide3x_h5_094m_shadow_c_f202aa9a.dll;
 DRY (not run):   restore_icd.py --icd opengl32_retail_v0.1.104.dll --want c8a1f86d --local; box_state.py; local_glides.py;
-DRY (not run):   gatebox.py release --by "glide094m_shadow/run_gate.sh pid 995935" - or, when something still runs, no swap and a 720 min hold
-DRY RUN OK: 8 of 8 rounds planned, every local tool ran under the guard, no box contact (outputs in <scratch>/dryaa)
+DRY (not run):   gatebox.py release --by "glide094m_shadow/run_gate.sh pid 2169184" - or, when something still runs, no swap and a 720 min hold
+DRY RUN OK: 7 of 7 rounds planned, every local tool ran under the guard, no box contact (outputs in <scratch>/dry0104)
 # exit 0

@@ -1,0 +1,49 @@
+# golden_lines.txt - the shadow FIFO's log lines, as OUR h5 Glide 094m writes them (fork 7b4d28e).
+# GENERATED - never edit: python3 tests/python/test_h5_shadowglue.py --golden
+# The TRUE glue (shadowfifo.c, with h5shadow.h's h5sfFormat) run against a simulated Win32 by
+# tests/native/harness/h5_shadowglue.c; test_h5_shadowglue.py::test_golden_lines_are_current keeps it so.
+# sfstep.py's selftest judges these lines (on the box each line ends in CRLF; here in LF).
+# One block per scenario: "## <scenario> <ops>: <what>", then its lines.
+## arm_alias o1w1w1d1w1c1: mode 2, aliased: open, packets, a swap's drain, close
+h5shadow v1 pid=4242 at=open open=1 mode=2 armed=1 refused=- disarm=- alias=1 views=17 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=1 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=close open=1 mode=2 armed=1 refused=- disarm=- alias=1 views=0 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=768 bytes_forced=0 d_swap=1/512 d_close=1/256 maxbacklog=256 maxpacket=256 fences=3 wraps=0 discards=0 discard_bytes=0 recycles=0
+## arm_mode3 o1w1w1w1c1: mode 3: every packet end drained (d_packet)
+h5shadow v1 pid=4242 at=open open=1 mode=3 armed=1 refused=- disarm=- alias=1 views=17 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=1 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=close open=1 mode=3 armed=1 refused=- disarm=- alias=1 views=0 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=768 bytes_forced=0 d_packet=3/768 maxbacklog=0 maxpacket=256 fences=4 wraps=0 discards=0 discard_bytes=0 recycles=0
+## arm_plain o1w1w1d1w1c1: mode 2 with FX_GLIDE_SHADOWFIFO_ALIAS=0 (a plain mirror)
+h5shadow v1 pid=4242 at=open open=1 mode=2 armed=1 refused=- disarm=- alias=0 views=0 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=1 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=close open=1 mode=2 armed=1 refused=- disarm=- alias=0 views=0 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=768 bytes_forced=0 d_swap=1/512 d_close=1/256 maxbacklog=256 maxpacket=256 fences=3 wraps=0 discards=0 discard_bytes=0 recycles=0
+## fence_low o1w1d1c1: mode 2 with FX_GLIDE_FENCE_LIMIT=8 (the card side clamped to 16)
+h5shadow v1 pid=4242 at=open open=1 mode=2 armed=1 refused=- disarm=- alias=1 views=17 cap=16384 slice=896 fence=16 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=1 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=close open=1 mode=2 armed=1 refused=- disarm=- alias=1 views=0 cap=16384 slice=896 fence=16 badknob=0 bytes_sites=256 bytes_forced=0 d_swap=1/256 maxbacklog=0 maxpacket=256 fences=6 wraps=0 discards=0 discard_bytes=0 recycles=0
+## transport o1w1w1t1w1d1c1: mode 2, the transport handed out (grCommandTransportInfoExt2): disarm=transport
+h5shadow v1 pid=4242 at=open open=1 mode=2 armed=1 refused=- disarm=- alias=1 views=17 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=1 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=close open=1 mode=2 armed=1 refused=- disarm=transport alias=1 views=0 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=512 bytes_forced=0 d_disarm=1/512 maxbacklog=256 maxpacket=256 fences=2 wraps=0 discards=0 discard_bytes=0 recycles=0
+## window o1w1W1w1c1: mode 2, a packet over the aliased window: disarm=packet-over-window
+h5shadow v1 pid=4242 at=open open=1 mode=2 armed=1 refused=- disarm=- alias=1 views=17 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=1 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=close open=1 mode=2 armed=1 refused=- disarm=packet-over-window alias=1 views=0 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=0 bytes_forced=256 d_alias=1/256 maxbacklog=256 maxpacket=69632 fences=2 wraps=0 discards=0 discard_bytes=0 recycles=0
+## reopen o1w1r1w1c1: mode 2, grSstWinOpen of a context still open: at=reopen, then a second open
+h5shadow v1 pid=4242 at=open open=1 mode=2 armed=1 refused=- disarm=- alias=1 views=17 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=1 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=reopen open=1 mode=2 armed=1 refused=- disarm=- alias=1 views=0 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=256 bytes_forced=0 d_close=1/256 maxbacklog=0 maxpacket=256 fences=2 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=open open=2 mode=2 armed=1 refused=- disarm=- alias=1 views=17 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=1 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=close open=2 mode=2 armed=1 refused=- disarm=- alias=1 views=0 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=256 bytes_forced=0 d_close=1/256 maxbacklog=0 maxpacket=256 fences=2 wraps=0 discards=0 discard_bytes=0 recycles=0
+## second_refused o1o2w1w2c2c1: a second context while the first is armed: refused fence-taken
+h5shadow v1 pid=4242 at=open open=1 mode=2 armed=1 refused=- disarm=- alias=1 views=17 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=1 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=open open=1 mode=2 armed=0 refused=fence-taken disarm=- alias=1 views=0 cap=16384 slice=896 fence=0 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=0 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=close open=1 mode=2 armed=0 refused=fence-taken disarm=- alias=1 views=0 cap=16384 slice=896 fence=0 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=0 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=close open=1 mode=2 armed=1 refused=- disarm=- alias=1 views=0 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=256 bytes_forced=0 d_close=1/256 maxbacklog=0 maxpacket=256 fences=2 wraps=0 discards=0 discard_bytes=0 recycles=0
+## refuse_windowed o1w1c1: a windowed context: refused
+h5shadow v1 pid=4242 at=open open=1 mode=2 armed=0 refused=windowed disarm=- alias=1 views=0 cap=16384 slice=896 fence=0 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=0 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=close open=1 mode=2 armed=0 refused=windowed disarm=- alias=1 views=0 cap=16384 slice=896 fence=0 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=0 wraps=0 discards=0 discard_bytes=0 recycles=0
+## refuse_aa o1w1c1: grPixelSample 2 (AA): refused aa
+h5shadow v1 pid=4242 at=open open=1 mode=2 armed=0 refused=aa disarm=- alias=1 views=0 cap=16384 slice=896 fence=0 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=0 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=close open=1 mode=2 armed=0 refused=aa disarm=- alias=1 views=0 cap=16384 slice=896 fence=0 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=0 wraps=0 discards=0 discard_bytes=0 recycles=0
+## refuse_badvalue o1w1c1: FX_GLIDE_SHADOWFIFO=x: refused badvalue
+h5shadow v1 pid=4242 at=open open=1 mode=bad armed=0 refused=badvalue disarm=- alias=1 views=0 cap=16384 slice=896 fence=0 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=0 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=close open=1 mode=bad armed=0 refused=badvalue disarm=- alias=1 views=0 cap=16384 slice=896 fence=0 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=0 wraps=0 discards=0 discard_bytes=0 recycles=0
+## knob_long_cap o1w1c1: a CAP value over 63 characters: badknob=1, the default cap
+h5shadow v1 pid=4242 at=open open=1 mode=2 armed=1 refused=- disarm=- alias=1 views=17 cap=16384 slice=896 fence=65536 badknob=1 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=1 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=close open=1 mode=2 armed=1 refused=- disarm=- alias=1 views=0 cap=16384 slice=896 fence=65536 badknob=1 bytes_sites=256 bytes_forced=0 d_close=1/256 maxbacklog=0 maxpacket=256 fences=2 wraps=0 discards=0 discard_bytes=0 recycles=0
+## proof_fail o1w1c1: aliased views that do not alias: refused alias-proof
+h5shadow v1 pid=4242 at=open open=1 mode=2 armed=0 refused=alias-proof disarm=- alias=1 views=0 cap=16384 slice=896 fence=0 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=0 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=4242 at=close open=1 mode=2 armed=0 refused=alias-proof disarm=- alias=1 views=0 cap=16384 slice=896 fence=0 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=0 wraps=0 discards=0 discard_bytes=0 recycles=0

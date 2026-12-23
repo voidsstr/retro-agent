@@ -1,12 +1,12 @@
-DLL glide3x_h5_094m_shadow_x86_685e773f.dll
-    md5 685e773ffaa73ec5365735da12af26b7  1257003 B  base 0x62ac0000  linked 2026-12-23 09:28:26 UTC  checksum 0x00138f20  subsystem 4.0
-    sections: .text 0x6d530, .data 0x930, .rdata 0x134dc, .eh_frame 0x8efc, .bss 0x10bd34, .edata 0x2b1c, .idata 0xbd0, .tls 0x8, .reloc 0x4a5c, .debug_aranges 0x690, .debug_info 0x2a16f, .debug_abbrev 0x53fe, .debug_line 0x1000f, .debug_str 0x362, .debug_line_str 0x30cd, .debug_loclists 0x1347b, .debug_rnglists 0xc38
+DLL glide3x_h5_094m_shadow_x86_349c79d5.dll
+    md5 349c79d52611b7915ed5d69c4911761b  1257081 B  base 0x61f80000  linked 2026-12-23 11:20:06 UTC  checksum 0x00139d0f  subsystem 4.0
+    sections: .text 0x6d5b0, .data 0x930, .rdata 0x134dc, .eh_frame 0x8f10, .bss 0x10be34, .edata 0x2b1c, .idata 0xbd0, .tls 0x8, .reloc 0x4a58, .debug_aranges 0x690, .debug_info 0x2a16f, .debug_abbrev 0x53fe, .debug_line 0x1000f, .debug_str 0x362, .debug_line_str 0x30cd, .debug_loclists 0x1347b, .debug_rnglists 0xc38
     exports 392; imports advapi32.dll 3, ddraw.dll 1, gdi32.dll 4, kernel32.dll 29, msvcrt.dll 57, user32.dll 14
     XP SP3 imports: all present
-    instructions 115559: 3dnow 89, base 109560, cpuid 7, mmx 451, mmxext 2, repbsf 8, sse1 3201, sse2+ 1, x87 2240
+    instructions 115593: 3dnow 89, base 109594, cpuid 7, mmx 451, mmxext 2, repbsf 8, sse1 3201, sse2+ 1, x87 2240
     3DNow!/MMX/cpuid: cpuid 7, emms 19, femms 28, movd 202, movq 135, packuswb 4, paddd 4, paddsw 2, pand 4, pandn 1, pcmpeqd 1, pcmpgtw 1, pfadd 4, pfmul 40, pfrcp 2, pfrcpit1 2, pfrcpit2 2, pfsub 6, pfsubr 2, pminsw 2, por 1, prefetch 2, psllq 2, psrlw 5, psubsw 2, pswapd 1, punpckhdq 4, punpckldq 58, punpcklwd 2, pxor 4
     SSE2-or-later: 1 (0 outside the CPUID probe)
-        _check_feature 0x62ac14a0 xorpd %xmm0,%xmm0
+        _check_feature 0x61f814a0 xorpd %xmm0,%xmm0
     rep bsf (objdump 'tzcnt') in: ___d2b_D2A, ___strtodg, ___trailz_D2A
     same_exports vs /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/glide3x_h5_094k_x86_9b869ed6.dll (9b869ed6ed414840265b4b14354d0ea5):
         exports_only_here: none

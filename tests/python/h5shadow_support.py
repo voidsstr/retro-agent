@@ -16,10 +16,14 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 NATIVE = ROOT / "tests" / "native"
 CANDIDATES = (ROOT / "voodoo-cleanroom/build/retro3dfx-glide",
+              ROOT / "voodoo-cleanroom/build/cand-shadow2/build/retro3dfx-glide",
               ROOT / "voodoo-cleanroom/build/cand-shadow/build/retro3dfx-glide",
               Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom/build/retro3dfx-glide"))
 SRC = "glide3x/h5/glide3/src"
-SHADOW = "e3c0992d3b875a78622883572ef19d79e228bc26"   # h5 SHADOWFIFO P1 (094m), the commit the DLLs are built from
+# h5 SHADOWFIFO P1 (094m) after the two reviews: the commit the staged DLLs are built from
+SHADOW = "7b4d28e4713cea19a3c82dc69509775eb3c90d17"
+# the build the reviews read (e3c0992): the tests that encode a review fix run it too and must see it FAIL
+SHADOW_R1 = "e3c0992d3b875a78622883572ef19d79e228bc26"
 K094 = "83a06f24503bacbec7f947d5e684fcf7d21fa292"      # retro3dfx-094k-h9, the build 094m must equal when off
 GIT = shutil.which("git")
 

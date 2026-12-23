@@ -541,6 +541,17 @@ When a room check finds `backlog > cap`, the hook copies down to `cap - L`, stal
 direct mode's pacing plus the mirror's costs (§7.1). The cap bounds the backlog and the latency, not
 the cost [I].
 
+**P1 as built (2026-12-23, after two reviews of the P1 build; fork `7b4d28e`).** P1 arms with keep 0: its
+cap copies the whole backlog, to `fifoPtr`, which Glide moves only at a packet's end. The copy down to
+`cap - L` above is P2's trickle, and it can end inside a packet. The reviewed P1 build (`e3c0992`) did
+that, so the card held a packet's header while its payload waited in the mirror ("hole counting with
+gaps", §10). A forced end, or a lost context, could then leave every chip waiting mid-packet. P2 must
+end its trickle on a packet boundary, or prove on `.124` that the gap is safe. The engine harness
+checks both cases: the copy pointer on a packet boundary whenever a packet starts, and where each chip
+stops at a lost context (`tests/native/harness/h5_shadowfifo.c` checks 5b and 7b; the reviewed build
+fails both) [V host]. A `TerminateProcess` during a copy can still stop it inside a packet, as a kill
+during a packet write can in direct mode [I].
+
 The cap must satisfy two limits:
 - `cap + 2 x largest packet < fifoSize - 32` (§4.5: MakeRoom runs before the cap is enforced);
 - for an aliased mirror, `cap + largest packet < 64 KB`. The writer stores a packet only after its
@@ -927,6 +938,14 @@ Each test is mutation-checked before it counts, and `bash tests/run_all.sh` stay
 | **`P6FENCE` has no `"memory"` clobber** (`fxglide.h:2177`) | the new code must not rely on it; the old code already does | code review; the harness checks the store order |
 | **visual faults** (§6 table) | | P1 frame comparisons |
 | **noise** | RtCW's first demo frame, CS 1.6's drift with run order | body fps; adjacent pairs only |
+
+**P1 as built (2026-12-23).** "Hole counting with gaps" cannot arise in P1: every copy ends at a
+packet's end (§5.3); it stays P2's risk. The glue (`shadowfifo.c`: the section, the views, the alias
+proof, the log) ran against XP SP3's own kernel32 in the XP build VM and under Wine, 47 of 47 cases
+(`vcr-kmd/evidence/perf_1223/glide094m_shadow/checks/glue_xpvm.txt`, `glue_wine.txt`). That harness
+found two faults in the reviewed build, both fixed in `7b4d28e`: the aliased section's handle kept in
+one global, and four knobs read through `hwcGetenv`'s one static registry buffer. The P1 gate has no
+lock cell and no alt-tab cell; both stay host-only (`glide094m_shadow/README.md`, "After the review").
 
 **What only `.124` can answer:**
 - the posted-buffer behaviour while the chip renders;

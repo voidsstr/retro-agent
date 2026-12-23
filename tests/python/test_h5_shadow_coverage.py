@@ -17,7 +17,10 @@ function and asks, at every access, whether the mirror can hold unsent bytes (st
 The model's premises are checked here too, against the same source: each condition rule (a branch on which
 this context's shadow is known to be off), each minihwc call taken as harmless, and the places the model
 cannot see (a register pointer read outside the macros, a bare store, a drain the code could skip, a
-Makefile condition it cannot evaluate).
+Makefile condition it cannot evaluate). Since the two reviews (2026-12-23) also the two premises the AA and
+transport refusals rest on: gc->grPixelSample (the open's AA refusal reads it) is set only by grSstWinOpenExt
+before its arm or by a surface context, and &gc->cmdTransportInfo leaves the DLL only through
+_grCommandTransportInfo (grCommandTransportInfoExt2), which turns the shadow off first.
 
 Each check is mutation-tested below (test_the_mutation_is_caught), and 094k (83a06f2, no drains) must fail.
 
@@ -567,6 +570,29 @@ def premise_problems(texts, hwc_texts):
         if (fl, fn) == ("gsfc.c", "_grSurfaceAttachFifo"):
             continue
         probs.append(f"{lhs} = {v} in {fn}() ({fl}): only grSstWinOpenExt before its arm, or a surface context")
+    # grPixelSample: the AA refusal (R_AA) reads it at the open; nothing may change it after the arm
+    if "e.pixelSample=(int)gc->grPixelSample;" not in op:
+        probs.append("_grShadowOpen no longer hands the refusals e.pixelSample = (int) gc->grPixelSample;")
+    for fl, fn, lhs, v, i in _assignments(fns, "grPixelSample"):
+        if (fl, fn) == ("gsst.c", "grSstWinOpenExt") and open_at and i < min(open_at):
+            continue
+        if (fl, fn) == ("gsfc.c", "grSurfaceSetRenderingSurface"):
+            continue                     # a surface context: windowed, refused at its open (R_WINDOWED)
+        probs.append(f"{lhs} = {v} in {fn}() ({fl}): grPixelSample may change only in grSstWinOpenExt before "
+                     "its arm, or for a surface context")
+    # the transport: handed to the application only by _grCommandTransportInfo, with the shadow off first (the
+    # application then writes the FIFO itself, through pointers that must be the card's)
+    outs = sorted({(f.file, f.name) for f in fns.values()
+                   if "return&gc->cmdTransportInfo;" in "".join(x[1] for x in f.toks[f.a:f.b])})
+    if outs != [("fifo.c", "_grCommandTransportInfo")]:
+        probs.append(f"&gc->cmdTransportInfo is returned from {outs}: only _grCommandTransportInfo may hand it out")
+    ti = _body(fns, "_grCommandTransportInfo") or ""
+    at_off, at_ret = ti.find("_grShadowTransport(gc);"), ti.find("return&gc->cmdTransportInfo;")
+    if at_off < 0 or at_ret < 0 or at_off > at_ret:
+        probs.append("_grCommandTransportInfo hands out the transport without _grShadowTransport(gc) before it")
+    tcalls = sorted((fl, fn) for fl, fn, _i in _calls(fns, "_grShadowTransport"))
+    if tcalls != [("fifo.c", "_grCommandTransportInfo")]:
+        probs.append(f"_grShadowTransport is called from {tcalls}: only _grCommandTransportInfo")
     # hwcAafOn: decided once, at init, before any open
     aaf = sorted({(fl, fn) for fl, fn, lhs, v, _i in _assignments(fns, "hwcAafOn") + _assignments(hfns, "hwcAafOn")
                   if lhs == "hwcAafOn"})
@@ -773,6 +799,14 @@ MUTATIONS = {
                           ("premise", "hwcAafOn")),
     "a_surface_context_armed": (G + "gsfc.c", sub1("ctx->windowed = FXTRUE;", "ctx->windowed = FXTRUE; _grShadowOpen(ctx);"),
                                 ("premise", "_grShadowOpen")),
+    # the reviews (2026-12-23): the AA refusal's input, and the transport's disarm
+    "pixel_sample_after_the_arm": (G + "gsst.c", sub1("_grShadowOpen(gc);", "_grShadowOpen(gc); gc->grPixelSample = 2;"),
+                                   ("premise", "grPixelSample")),
+    "pixel_sample_not_handed": (G + "shadowfifo.c", sub1("e.pixelSample = (int) gc->grPixelSample;", "e.pixelSample = 1;"),
+                                ("premise", "e.pixelSample")),
+    "transport_handed_out_armed": (G + "fifo.c", sub1(
+        "_grShadowTransport(gc); /* [retro3dfx SHADOWFIFO] the shadow goes off", "/*"),
+        ("premise", "_grShadowTransport")),
     "harmless_call_reaches_the_miniport": (MINIHWC + "/minihwc.c", sub1(
         "return (hwcTraceLevel() > 0) ? FXTRUE : FXFALSE;",
         "DeviceIoControl(0, 0, 0, 0, 0, 0, 0, 0); return (hwcTraceLevel() > 0) ? FXTRUE : FXFALSE;"),
