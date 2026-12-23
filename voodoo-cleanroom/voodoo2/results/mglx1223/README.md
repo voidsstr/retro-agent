@@ -34,8 +34,8 @@ The task said a `TIMER9X.EXE` console was open at 02:45, and to find what starte
 - So closing it would have stopped the agent. `timer9xclose.py` would have done exactly that: it found
   windows by title only. It now never closes a window owned by the agent's process. Run on `.243` it
   answered "nothing to close" (`timer9xclose/record.json`).
-- `run243.py` (pkttime) refused on that title. It now exempts the agent's own console by pid, never by
-  title. A dialog still stops it, whoever owns it.
+- `run243.py` (pkttime) would have refused on that title (its window check matched "TIMER9X"). It now
+  exempts the agent's own console by pid, never by title. A dialog still stops it, whoever owns it.
 - Tests: `tests/python/test_v2_timer9xclose.py` (2 new tests: the real `.243` pids, no `RETRO_AGENT.EXE` in
   PROCLIST, a leftover beside the agent's console, the pids kept through the dialog loop),
   `tests/python/test_minigl_pkttime.py::test_run243_exempts_the_agents_own_console_by_pid_and_nothing_else`.
@@ -89,8 +89,9 @@ frame is 5,496,689 clocks (30.2 fps, MiniGL 1.48 over `cff8df2d` on `.243`):
 | 07:17-07:21 | the host's ARP entry for `.243`: FAILED, then INCOMPLETE | `ip neigh` |
 | 07:23:10 | 900 s without the agent: exit 7, batch STOPPED, hold released by v2batch | `batch.log` |
 
-- [V] The network went quiet within about 90 s. So Windows got past closing its programs and the
-  network. Where it stopped (late shutdown, POST, ScanDisk, IO.SYS) cannot be seen from here.
+- [V] The network went quiet within about 90 s (no ARP answer from 07:09). [I] So it stopped after
+  Windows closed its network, or while the machine restarted. Where (late shutdown, POST, ScanDisk,
+  IO.SYS) cannot be seen from here.
 - [V] An **orphaned console VM** was on the box at the reboot: `WINOA386.MOD` pid 4294887043, its parent
   4294791855 no longer running, its window `0000039C` (class `tty`, no title) the foreground window since
   at least 12-22 17:46 (`results/dither1222/measure/state/pre_174635.json`).
