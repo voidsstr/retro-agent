@@ -9,6 +9,18 @@ How this list was made:
 - An item's state is the newest evidence for it. The plan's resume points remain the hand-off
   for each run.
 
+## Closed on 2026-12-23
+
+- **Counter-Strike: Source v34 runs on `.124`'s Direct3D HAL, and its maps draw** (`vcr-kmd/evidence/perf_1223/css_v5/`).
+  - Asked for by the operator; staged by GAMESYNC under a TEST gate override (the rules refuse it on RAM and one GPU level).
+  - dxlevel 60, the staged launcher, a clean quit. Valve's stress test: 28.8 fps at 640x480, 25.5 at 800x600, 14.6 at 1280x960.
+  - de_dust2 with six bots first drew untextured: the HAL's 4,096-slot surface handle table filled (G42). The table now
+    grows (`vcr-kmd/include/vcr_htab.h`), reviewed and deployed (`vcrdd.dll` 52818d76); the same match draws textured
+    at 3.4-4.6 fps, 6,116 names at peak.
+  - Open: four 16:1 DXT5 textures are refused (the TMU stops at 8:1), and the frame is HAL register traffic plus
+    Source's software T&L. G47's command FIFO is the HAL lever; this match is its A/B scene. More RAM (the operator
+    offered) would let the rules pass it without the override.
+
 ## Closed on 2026-12-22
 
 - **DOOM 3 NV10 stage 1 is built and reviewed** (host and Wine only; `vcr-kmd/evidence/perf_1222/icdnv10/`).
@@ -195,7 +207,7 @@ These are decisions, or verdicts that need someone looking at the CRT:
 | RtCW 1024x768x16 | 104.3-105.8 (0.1.104 + 094i). Runs at 98.6-102.7 are the game's first demo frame; the body runs 105.2-106.3 profiled | Wicked3D 118.0, same box | 11 % | `__grDrawTriangleList` is 2.66 ms of a 9.45 ms frame: the CPU stalled on the bus (`rtmodes`). COPYPLAN neutral, exact strips slower, CPU cull equal. The CPU runs 940 B ahead of the bus (`overlap2`), so the shadow-FIFO "software bus master" was built: its P1 mirror costs 6.6-13.9 % in RtCW (`perf_1223/glide094m_shadow`), several times the model, and waits on a re-calibrated simulation. The fused vertex path (+1-2 %) |
 | Quake III 32-bit, uncompressed | 1024x768x32: 121.8 / 61.7 / 32.9 / 12.9 (none / 2x / 4x / 8x) | X86 130.3 / 66.6 / 37 / 14.2 | 1-14 % | texture bandwidth (the 32-bit fill gap); attended band-height and SDRAM-timing work proposed |
 | Quake II 4x at 32-bit | 51.5 | ML14 60.7 | 15 % | fill-bound; real 16-bit (`RETROGL_COLOR16`) reaches 76.9. Default it, or document the 32-bit cell |
-| Direct3D (UT2003, UT2004, 3DMark) | 9.4 fps flyby | far higher | - | the HAL draws on one chip of four. d3d-plan M4: G52, G48, G53, G49, G50, G47, G54/G56, then 4-chip SLI |
+| Direct3D (UT2003, UT2004, 3DMark; CS:S 3.4-4.6 fps de_dust2 + 6 bots at 800x600) | 9.4 fps flyby | far higher | - | the HAL draws on one chip of four. d3d-plan M4: G52, G48, G53, G49, G50, G47, G54/G56, then 4-chip SLI |
 | DOOM 3 | 12.0 fps 640x480x32 (D3SSE +0.69 %), 9.5 at 1024x768 | none for a V5 6000 | - | COMPACT2 in 0.1.105 (compaction is 8.1 % of the demo); the fused vertex path; P3 guard band (+1.5-3.5 %). P2 was the game's own `Sleep` after the demo (`d3stk`) |
 | Serious Sam TFE (ReinventFX demo) | 75-77 | their V5 5500 81.0 | 5-7 % | no named lever |
 

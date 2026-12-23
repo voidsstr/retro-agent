@@ -280,7 +280,7 @@
    "claim": "Ollama is asked for the borderline band only.",
    "file": "scripts/gamegate/llm.py",
    "line": 1,
-   "quote": "Ollama escalation for the borderline band ONLY."
+   "quote": "LLM escalation for the borderline band ONLY - ollama, or SPARK when ollama is off."
   },
   {
    "id": "llm-model",

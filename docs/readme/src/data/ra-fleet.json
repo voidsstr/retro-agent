@@ -495,7 +495,7 @@
    "id": "ollama-model",
    "fact": "The capability gate's model is qwen3:14b",
    "file": "scripts/gamegate/llm.py",
-   "line": 36,
+   "line": 67,
    "quote": "DEFAULT_MODEL = \"qwen3:14b\""
   },
   {
@@ -503,7 +503,7 @@
    "fact": "which ollama runs only for the marginal band.",
    "file": "scripts/gamegate/README.md",
    "line": 17,
-   "quote": "`llm.py` — ollama, **only** for the marginal band"
+   "quote": "`llm.py` — ollama (SPARK when ollama is off), **only** for the marginal band"
   },
   {
    "id": "ollama-5090",

@@ -114,7 +114,7 @@
         {
           "file": "scripts/gamegate/README.md",
           "line": 17,
-          "quote": "| **decide (borderline)** | host, Python | `llm.py` — ollama, **only** for the marginal band |"
+          "quote": "| **decide (borderline)** | host, Python | `llm.py` — ollama (SPARK when ollama is off), **only** for the marginal band |"
         },
         {
           "file": "scripts/gamegate/README.md",
