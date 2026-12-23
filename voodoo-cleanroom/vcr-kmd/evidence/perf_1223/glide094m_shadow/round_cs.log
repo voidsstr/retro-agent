@@ -1,0 +1,43 @@
+[08:14:44] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 18 timed cell(s), shots none
+[08:14:44]   the box is already held by glide094m_shadow/run_gate.sh pid 2330087 until 2026-12-23 12:14:44 (not this round's hold)
+[08:14:44] safe-reboot ...
+[08:17:15]   agent back; settling 150 s
+[08:19:45]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[08:20:48]   [1/18] cs_warm        cs16:allours    1024x768x32  50.7 fps
+[08:21:42]   [2/18] cs_warm2       cs16:allours    1024x768x32  57.0 fps
+[08:22:37]   [3/18] cs_warm3       cs16:allours    1024x768x32  60.8 fps
+[08:23:25]   [4/18] cs_warm4       cs16:allours    1024x768x32  63.2 fps
+[08:24:12]   [5/18] cs_warm5       cs16:allours    1024x768x32  70.9 fps
+[08:25:01]   [6/18] cs_warm6       cs16:allours    1024x768x32  89.6 fps
+[08:25:42]   [7/18] cs_warm7       cs16:allours    1024x768x32  125.4 fps
+[08:26:24]   [8/18] cs_warm8       cs16:allours    1024x768x32  126.0 fps
+[08:27:06]   [9/18] cs_warm9       cs16:allours    1024x768x32  128.3 fps
+[08:27:47]   [10/18] cs_m0_1        cs16:allours    1024x768x32  129.3 fps
+[08:28:29]   [11/18] cs_m2_1        cs16:allours    1024x768x32  115.8 fps
+[08:29:10]   [12/18] cs_m3_1        cs16:allours    1024x768x32  122.3 fps
+[08:29:52]   [13/18] cs_m3_2        cs16:allours    1024x768x32  121.0 fps
+[08:30:33]   [14/18] cs_m2_2        cs16:allours    1024x768x32  116.8 fps
+[08:31:15]   [15/18] cs_m0_2        cs16:allours    1024x768x32  130.8 fps
+[08:31:57]   [16/18] cs_m0_3        cs16:allours    1024x768x32  130.2 fps
+[08:32:38]   [17/18] cs_m2_3        cs16:allours    1024x768x32  116.1 fps
+[08:33:19]   [18/18] cs_m3_3        cs16:allours    1024x768x32  122.3 fps
+[08:33:20]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 425875 bytes
+[08:33:20] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/round_cs/round.json
+[08:33:20]   cs_warm        1024x768x32  50.725
+[08:33:20]   cs_warm2       1024x768x32  57.023
+[08:33:20]   cs_warm3       1024x768x32  60.787
+[08:33:20]   cs_warm4       1024x768x32  63.23
+[08:33:20]   cs_warm5       1024x768x32  70.922
+[08:33:20]   cs_warm6       1024x768x32  89.637
+[08:33:20]   cs_warm7       1024x768x32  125.433
+[08:33:20]   cs_warm8       1024x768x32  126.019
+[08:33:20]   cs_warm9       1024x768x32  128.269
+[08:33:20]   cs_m0_1        1024x768x32  129.319
+[08:33:20]   cs_m2_1        1024x768x32  115.781
+[08:33:20]   cs_m3_1        1024x768x32  122.284
+[08:33:20]   cs_m3_2        1024x768x32  120.963
+[08:33:20]   cs_m2_2        1024x768x32  116.829
+[08:33:20]   cs_m0_2        1024x768x32  130.795
+[08:33:20]   cs_m0_3        1024x768x32  130.249
+[08:33:20]   cs_m2_3        1024x768x32  116.068
+[08:33:20]   cs_m3_3        1024x768x32  122.335

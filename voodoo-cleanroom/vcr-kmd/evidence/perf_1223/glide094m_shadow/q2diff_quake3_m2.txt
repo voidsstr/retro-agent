@@ -1,0 +1,2 @@
+arms: m0 x3, m2 x3; strong = a channel moved more than 8 levels
+quake3_1024x768x16_cfg5_4chip-noaa.png: !!! missing in 2 m0 run(s), 2 m2 run(s)

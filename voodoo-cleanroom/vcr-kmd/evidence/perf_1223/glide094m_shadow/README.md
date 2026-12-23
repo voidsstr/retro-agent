@@ -1,13 +1,85 @@
-# h5 Glide 094m: the shadow command FIFO, phase P1 ("correctness"). Built and host-tested 2026-12-23, reviewed twice and fixed the same day. The `.124` gate is written and dry-run only: NOT RUN, NOT READY
+# h5 Glide 094m: the shadow command FIFO, phase P1 ("correctness"). Built and host-tested 2026-12-23, reviewed twice and fixed the same day. The `.124` gate RAN 2026-12-23 08:14-09:06: every speed cell measured, the shadow 3-14 % SLOWER; stopped before TSE, DOOM 3, UE1 and AA by a capture-tool fault (not the shadow)
 
 **Lane:** clean-room (`voodoo-cleanroom/`), OUR h5 Glide 3 on the Voodoo 5 6000 in `.124`. This is **not** the
 vintage `retro-3dfx` Glide.
 **Design:** `voodoo-cleanroom/docs/research/v5-1222/shadow-fifo.md`, design (b), phase P1 (§9.1-9.3). Its
 simulator said GO for P1 with the aliased mirror (`../../perf_1222/shadowsim/README.md`).
-**Status:** the fork branch is built and pushed at `7b4d28e` (the reviews' fixes), the host tests pass, the glue
-ran against XP SP3's own kernel32 in the build VM and under Wine, and the gate's dry run passes. Nothing has run
-on `.124`. The coordinator reviews `run_gate.sh` and makes it READY. **"After the review"** (the end of this file)
+**Status:** RAN on `.124` 2026-12-23 08:14-09:06, result below. Before that: the fork branch is built and pushed at `7b4d28e` (the reviews' fixes), the host tests pass, the glue
+ran against XP SP3's own kernel32 in the build VM and under Wine, and the gate's dry run passed; the coordinator
+reviewed `run_gate.sh` and made it READY. **"After the review"** (the end of this file)
 lists every finding and what was done.
+
+## Result (2026-12-23 09:06)
+
+**Ran:** every speed cell of Counter-Strike 1.6, Quake II x32, Quake III x16 and x32 and RtCW x16 (m0, m2 and m3
+interleaved cell by cell, 3 runs an arm, RtCW 5), the 9 Quake II captures and 2 of the 9 Quake III captures.
+**Not run:** TSE (10 cells), DOOM 3 (7), the UE1 titles (21), the AA round (3) and 7 Quake III captures.
+`judge.txt` lists them as "never ran". They are not failures of the shadow.
+
+**Why it stopped: the capture tool, not the shadow.** `v56k_shots.py --stack allours` never put the candidate
+Glide beside `quake3.exe`. The mixin staged it, then `Quake3Cleanroom.prepare()` called the base
+`Quake3.prepare()`, which deletes any game-local `glide3x.dll` unless the title says it is all-ours
+(`local_glide`), and the capture classes did not say so. Quake II escaped only by order: its `prepare()` deletes
+first and stages after.
+- Both Quake III captures ran on system32's Glide 094g `d2c099dc`: their TGAs are byte-identical (md5
+  `d82edbcc...`) and neither log has the "removed the staged game-local Glide" line the Quake II ones have.
+- The m2 capture therefore wrote no shadow log. The gate's rule (an armed capture with no `at=close` line leaves
+  the board unproven) stopped the gate there, as it should.
+- **Fixed** in `scripts/benchmarks/v56k_shots.py`: the all-ours capture classes set `local_glide`, and
+  `prepare()` reads the pinned copy back, refusing to launch on any other bytes. Test:
+  `tests/python/test_v56k_shots_allours_glide.py`. It fails on the old tool, 4 of 5.
+- The shadow Glide itself ran in every Quake III speed cell (the bench's own `quake3:allours` class sets
+  `local_glide`). Every armed cell closed, with an `at=close` line: 0 forced, 0 wedged, 0 Glide error lines, 0
+  stored knobs, 0 discards.
+
+**Speed** (`speed.txt`; three runs an arm, fps):
+
+| title | m0 (off) | m2 (mirror, cap copies) | m3 (mirror, drained at every packet) | m2/m0 | m3/m0 | m0 spread |
+|---|---|---|---|---|---|---|
+| Counter-Strike 1.6 | 129.3 / 130.8 / 130.2 | 115.8 / 116.8 / 116.1 | 122.3 / 121.0 / 122.3 | **-10.7 %** | **-6.4 %** | 1.1 % |
+| Quake II x32 | 173.2 / 172.9 / 172.9 | 152.2 / 152.5 / 152.9 | 164.6 / 164.2 / 164.4 | **-11.8 %** | **-5.0 %** | 0.2 % |
+| Quake III x16 | 154.3 / 154.5 / 154.5 | 135.7 / 135.6 / 135.3 | 142.9 / 142.9 / 143.2 | **-12.2 %** | **-7.4 %** | 0.1 % |
+| Quake III x32 | 122.3 / 122.4 / 122.2 | 115.4 / 115.4 / 115.4 | 119.1 / 119.0 / 119.1 | **-5.6 %** | **-2.6 %** | 0.2 % |
+| RtCW x16 (5 runs) | 102.7 / 102.0 / 100.2 / 102.7 / 101.7 | 87.7 / 87.3 / 87.7 / 88.1 / 87.8 | 92.3 / 94.7 / 96.1 / 96.3 / 96.5 | **-13.9 %** | **-6.6 %** | 2.5 % |
+
+- Every armed run is slower than every off run of its title.
+- The simulator's cost bound for mode 2 was -1.1 % (Quake III x16) and -1.9 % (RtCW) (`perf_1222/shadowsim`).
+  **The measured cost is 6-11 times that.**
+- In RtCW m2 adds about 1.6 ms to a 9.8 ms frame, and m3 about 0.7 ms. The design budgeted 0.13-0.3 ms for the
+  aliased mirror's copy and misses (`docs/research/v5-1222/shadow-fifo.md` §7.1).
+
+**What the shadow logs show** (`sflogs/`, one run an arm and title; the pattern holds across runs):
+- **Mode 2 copies almost everything at the cap.** Copies made at the cap carry 91 % (CS), 95 % (Quake II and
+  Quake III x16), 93 % (Quake III x32) and 97 % (RtCW) of the bytes. The peak backlog is 17.2-17.9 KB (the 16 KB
+  cap plus a packet). RtCW makes about 48 cap copies a frame (20,421 in 421 frames).
+- **Mode 3 drains every packet as it ends:** 1.3-2.2 million drains a run (RtCW about 3,200 a frame, 260 B
+  each). Nothing is forced.
+
+**Reading [I]: the mirror's own copy is the cost, and batching the copy costs more.**
+- m3 does the same bus stores as off, plus a cached store and a load per dword and a drain call per packet. That
+  costs 2.6-7.4 %.
+- m2 packs 16 KB into the mirror and then copies it at bus speed, about 72 us at 230 B/us, with nothing to
+  overlap it. Off, Glide's own packing runs between the stores and hides part of the transfer.
+- So the design's P2 ("Glide sites alone gain nothing and pay the costs", §7.1) is now measured, and the costs
+  are several times the estimate.
+- P3 (trickle sites in the ICD's gaps) has to pay at least m3's per-byte cost, and its gain has to come from gaps
+  the CPU would otherwise spend stalled.
+
+**Pictures:** Quake II x32 is the same in all three arms. cmp_tl gives 0.000 % in both pairs. q2diff finds no
+pixel that differs where an arm's runs agree; 65 px are unstable inside each arm. The Quake III comparison is
+void, because both frames came from 094g.
+
+**Box:** as found (`box_state_after.txt`, `local_glides_after.txt`): system32 Glide `d2c099dc`, ICD `aa5b20e2`
+system and game-local, no game-local Glide anywhere, no stored shadow knob.
+
+**Next:**
+- No P2 or P3 code is written on the old estimates. The simulator is re-run with these measured costs:
+  - per byte, m3;
+  - the cap-burst serialization, m2;
+  - the off arm's overlap.
+- P3 is built only if it still predicts at least +3 % for RtCW with the ICD's real sites.
+- The rest of P1 (TSE, DOOM 3, UE1, AA, Quake III's pictures) waits on that decision. It proves correctness
+  only, and is run only if the shadow has a future.
 
 ## What the shadow does
 
@@ -138,7 +210,7 @@ mutation-checked: every mutation listed must make it fail. All pass at `7b4d28e`
 | `native/harness/h5_shadowglue.c` + `python/test_h5_shadowglue.py` (new) | **the glue**: the TRUE `shadowfifo.c`, `h5shadow.h`, `h5shadowx.h` and minihwc's `hwcGetenv` against a simulated kernel32 and registry that follow Win32's rules (64 KB granularity, a view only into free space, a section alive while a view maps it). 49 cases: off in every spelling, from the environment and the registry; arm aliased, plain, mode 3; every kernel32 failure; the knobs from the registry; long values; the log path; open, close, reopen, two contexts, the transport. Each case checks every handle, view and allocation released and the log lines. `golden_lines.txt` must be what this glue writes. The reviewed build must fail the section leak and the one-buffer knobs | 73 | 21 |
 | `python/test_h5_shadowglue_win32.py` (new, opt-in) | the same harness built with mingw and run against a REAL kernel32, with one more check: a word written through the first view is read through the last after the section's handle is closed. `H5SHADOW_WINE=1` runs it under Wine in docker; `--xpvm --record` through the XP build VM's agent (`checks/glue_xpvm.txt`). 47 of the 49 cases (the two `MAX_PATH` cases are host-only) | 1 | the host run's |
 
-## The gate (`run_gate.sh`) - written, dry-run, NOT RUN
+## The gate (`run_gate.sh`) - RAN 2026-12-23 08:14-09:06 (the result is at the top)
 
 Queue line, once READY: `../perf_1223/glide094m_shadow ../perf_1223/glide094m_shadow/run_gate.sh`
 
@@ -366,4 +438,5 @@ the END of `grSstWinOpen`. So the next cell's open is itself a board check: a we
   the slaves' command streams - not tested here. This is why the gate stops after a forced armed cell.
 - [V] The glue on XP SP3's own kernel32, in the build VM. Not on `.124`: the VM's kernel32 is the same OS build,
   not the same machine.
-- Not run: anything on the V5 6000.
+- On the V5 6000 (2026-12-23): every armed speed cell closed cleanly, and the Quake II frames are the same in all
+  three arms. TSE, DOOM 3, UE1, AA and Quake III's frames were not reached (see Result).

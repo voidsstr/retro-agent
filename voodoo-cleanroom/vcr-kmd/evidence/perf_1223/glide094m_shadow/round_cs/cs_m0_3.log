@@ -1,0 +1,21 @@
+[08:31:15] box 192.168.1.124 NSC-C543575F526  agent 1.106.2
+[08:31:16] crash dialogs suppressed: {'DoReport': '0x0', 'ShowUI': '0x0', 'ErrorMode': '0x2', 'VisualNotification': '0x0'}
+[08:31:16] gpu  vcr-kmd Voodoo 5 6000 (open driver)  64 MB  (0x121A:0x0009)
+[08:31:16] glide settings key: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide
+[08:31:16] quiescing background processes
+[08:31:17] matrix: 1 run(s)
+[08:31:17] capturing software versions (driver files, game binaries, OS, agent)
+[08:31:19]   Glide settings in force (env > HKCU > HKLM 3dfxvs\Device0\glide): FX_GLIDE_2PPC=1 FX_GLIDE_ALLOC_COLOR=-1 FX_GLIDE_ANALOG_SLI=1 FX_GLIDE_BPP=16 FX_GLIDE_LOD_BIAS=0 FX_GLIDE_LOD_DITHER=0 FX_GLIDE_SWAPINTERVAL=1 FX_GLIDE_SWAPPENDINGCOUNT=1 FX_GLIDE_TAA_TOGGLE_KEY=* FX_GL_16BPP_ZPRECISION=1 FX_GL_32BPP_ZPRECISION=1 FX_GL_COMPRESS_LEGACY_TEXTURES=1 FX_GL_FORCE_16BPP_TEXTURES=0 FX_GL_GUARDBAND_ENABLED=0 FX_GL_HSR=0 SSTH3_ALPHADITHERMODE=3 SSTH3_SLI_AA_CONFIGURATION=5
+[08:31:19]   every launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per cell> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) RETROGL_COLOR16=(unset) RETROGL_EMULATE=(unset) RETROGL_DOT3=(unset) RETROGL_CUBEMAP=(unset) RETROGL_STENCIL2S=(unset) RETROGL_ZBIAS=(unset) RETROGL_AA_LOD_BIAS=(unset) RETROGL_TNL_COMPACT=(unset) RETROGL_TNL_REUSE=(unset) RETROGL_VBO=(unset) FX_GLIDE_OSD=(blank: unset, over the Glide key) FX_GLIDE_OSD_KEY=(blank: unset, over the Glide key) FX_GLIDE_OSD_POS=(blank: unset, over the Glide key) FX_GLIDE_AA_FILTER=(blank: unset, over the Glide key) FX_GLIDE_AA_LOD_BIAS=(blank: unset, over the Glide key) FX_GLIDE_AA8_ROOKS=(blank: unset, over the Glide key) FX_GLIDE_SHADOWFIFO=0 FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_cs_m0_3.log - a value above for one of these names does not reach a run
+[08:31:19]   Counter-Strike 1.6: C:\Games\CounterStrike16\hl.exe  86077 B  md5 2098ccf44343
+[08:31:19]   glide3x: 1096413 B  md5 d2c099dcec69
+[08:31:19]   icd: 2646009 B  md5 8912a1388a15
+[08:31:19]   vcr_display: 136299 B  md5 f8364ee63bf1
+[08:31:19]   vcr_miniport: 138035 B  md5 a47e964cbc51
+[08:31:19] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/round_cs/cs_m0_3/versions.json
+[08:31:24]     cs16:allours loads icd C:\WINDOWS\system32\retroicd.dll md5 aa5b20e20f4d, glide3x C:\Games\CounterStrike16\glide3x.dll md5 f202aa9ae2aa
+[08:31:24] [1/1]
+[08:31:29] --- Counter-Strike 1.6 [opengl-icd]  1024x768x32  cfg=5 (4chip-noaa)
+[08:31:56]     -> 130.249 fps   []  free=175MB
+[08:31:57] removed the staged C:\Games\CounterStrike16\glide3x.dll - the title is back on the box's own Glide
+[08:31:57] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/round_cs/cs_m0_3/results.csv

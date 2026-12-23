@@ -1,0 +1,197 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-23T08:33:21",
+ "cells": [
+  {
+   "name": "q2_warm",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_q2_warm.log"
+   ],
+   "fps": 168.4,
+   "seconds": 36.8,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_m0_1",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_q2_m0_1.log"
+   ],
+   "fps": 173.2,
+   "seconds": 28.8,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_m2_1",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=2",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_q2_m2_1.log"
+   ],
+   "fps": 152.2,
+   "seconds": 28.8,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_m3_1",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=3",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_q2_m3_1.log"
+   ],
+   "fps": 164.6,
+   "seconds": 28.7,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_m3_2",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=3",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_q2_m3_2.log"
+   ],
+   "fps": 164.2,
+   "seconds": 28.5,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_m2_2",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=2",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_q2_m2_2.log"
+   ],
+   "fps": 152.5,
+   "seconds": 28.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_m0_2",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_q2_m0_2.log"
+   ],
+   "fps": 172.9,
+   "seconds": 28.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_m0_3",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_q2_m0_3.log"
+   ],
+   "fps": 172.9,
+   "seconds": 28.7,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_m2_3",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=2",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_q2_m2_3.log"
+   ],
+   "fps": 152.9,
+   "seconds": 28.7,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_m3_3",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=3",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_q2_m3_3.log"
+   ],
+   "fps": 164.4,
+   "seconds": 28.7,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "autodeploy_hold": "held by glide094m_shadow/run_gate.sh pid 2330087 until 2026-12-23 12:33:21 (not this round's hold)",
+ "gamesync_before": {
+  "state": "idle",
+  "current_title": "",
+  "elapsed_s": 0,
+  "files_written": 0,
+  "titles_done": 0,
+  "titles_total": 0
+ },
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2026-12-23T08:38:17",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-23T08:38:17"
+}

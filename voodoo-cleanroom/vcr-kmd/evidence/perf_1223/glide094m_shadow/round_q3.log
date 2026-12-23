@@ -1,0 +1,45 @@
+[08:38:17] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 20 timed cell(s), shots none
+[08:38:17]   the box is already held by glide094m_shadow/run_gate.sh pid 2330087 until 2026-12-23 12:38:17 (not this round's hold)
+[08:38:17]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[08:38:59]   [1/20] q3_16_warm     quake3:allours  1024x768x16  153.4 fps
+[08:39:34]   [2/20] q3_16_m0_1     quake3:allours  1024x768x16  154.3 fps
+[08:40:09]   [3/20] q3_16_m2_1     quake3:allours  1024x768x16  135.7 fps
+[08:40:44]   [4/20] q3_16_m3_1     quake3:allours  1024x768x16  142.9 fps
+[08:41:20]   [5/20] q3_16_m3_2     quake3:allours  1024x768x16  142.9 fps
+[08:41:54]   [6/20] q3_16_m2_2     quake3:allours  1024x768x16  135.6 fps
+[08:42:29]   [7/20] q3_16_m0_2     quake3:allours  1024x768x16  154.5 fps
+[08:43:04]   [8/20] q3_16_m0_3     quake3:allours  1024x768x16  154.5 fps
+[08:43:39]   [9/20] q3_16_m2_3     quake3:allours  1024x768x16  135.3 fps
+[08:44:14]   [10/20] q3_16_m3_3     quake3:allours  1024x768x16  143.2 fps
+[08:44:50]   [11/20] q3_32_warm     quake3:allours  1024x768x32  122.1 fps
+[08:45:25]   [12/20] q3_32_m0_1     quake3:allours  1024x768x32  122.3 fps
+[08:46:01]   [13/20] q3_32_m2_1     quake3:allours  1024x768x32  115.4 fps
+[08:46:37]   [14/20] q3_32_m3_1     quake3:allours  1024x768x32  119.1 fps
+[08:47:13]   [15/20] q3_32_m3_2     quake3:allours  1024x768x32  119.0 fps
+[08:47:49]   [16/20] q3_32_m2_2     quake3:allours  1024x768x32  115.4 fps
+[08:48:24]   [17/20] q3_32_m0_2     quake3:allours  1024x768x32  122.4 fps
+[08:48:59]   [18/20] q3_32_m0_3     quake3:allours  1024x768x32  122.2 fps
+[08:49:52]   [19/20] q3_32_m2_3     quake3:allours  1024x768x32  115.4 fps
+[08:50:28]   [20/20] q3_32_m3_3     quake3:allours  1024x768x32  119.1 fps
+[08:50:29]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1015188 bytes
+[08:50:29] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/round_q3/round.json
+[08:50:29]   q3_16_warm     1024x768x16  153.4
+[08:50:29]   q3_16_m0_1     1024x768x16  154.3
+[08:50:29]   q3_16_m2_1     1024x768x16  135.7
+[08:50:29]   q3_16_m3_1     1024x768x16  142.9
+[08:50:29]   q3_16_m3_2     1024x768x16  142.9
+[08:50:29]   q3_16_m2_2     1024x768x16  135.6
+[08:50:29]   q3_16_m0_2     1024x768x16  154.5
+[08:50:29]   q3_16_m0_3     1024x768x16  154.5
+[08:50:29]   q3_16_m2_3     1024x768x16  135.3
+[08:50:29]   q3_16_m3_3     1024x768x16  143.2
+[08:50:29]   q3_32_warm     1024x768x32  122.1
+[08:50:29]   q3_32_m0_1     1024x768x32  122.3
+[08:50:29]   q3_32_m2_1     1024x768x32  115.4
+[08:50:29]   q3_32_m3_1     1024x768x32  119.1
+[08:50:29]   q3_32_m3_2     1024x768x32  119.0
+[08:50:29]   q3_32_m2_2     1024x768x32  115.4
+[08:50:29]   q3_32_m0_2     1024x768x32  122.4
+[08:50:29]   q3_32_m0_3     1024x768x32  122.2
+[08:50:29]   q3_32_m2_3     1024x768x32  115.4
+[08:50:29]   q3_32_m3_3     1024x768x32  119.1

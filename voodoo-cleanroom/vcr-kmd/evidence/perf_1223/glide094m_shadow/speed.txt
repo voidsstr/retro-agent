@@ -1,0 +1,7 @@
+title   m0 fps                   m2 fps                   m3 fps                     m2/m0   m3/m0 m0 spread  simulator, mode 2 (cost bound) [I]
+cs      129.319 / 130.795 / 130.249 115.781 / 116.829 / 116.068 122.284 / 120.963 / 122.335 -10.68%  -6.35%     1.13%  no trace
+q2      173.2 / 172.9 / 172.9    152.2 / 152.5 / 152.9    164.6 / 164.2 / 164.4    -11.83%  -4.97%     0.17%  no trace
+q3_16   154.3 / 154.5 / 154.5    135.7 / 135.6 / 135.3    142.9 / 142.9 / 143.2    -12.24%  -7.40%     0.13%  -1.1% (copy 0.071 + misses 0.003 ms on 6.536)  [m2 BEYOND, m3 BEYOND]
+q3_32   122.3 / 122.4 / 122.2    115.4 / 115.4 / 115.4    119.1 / 119 / 119.1       -5.64%  -2.64%     0.16%  no trace
+rt16    102.7 / 102 / 100.2 / 102.7 / 101.7 87.7 / 87.3 / 87.7 / 88.1 / 87.8 92.3 / 94.7 / 96.1 / 96.3 / 96.5 -13.88%  -6.56%     2.45%  -1.9% (copy 0.184 + misses 0.007 ms on 9.977)  [m2 BEYOND, m3 BEYOND]
+(the bound: mode 2 still sends every byte over the bus and adds the mirror's copy and misses - shadowsim's aliased P2 row, perf_1222/shadowsim/results; the design's P1 pass reads 'modes 2/3 no slower than off by more than the copy cost': [within] = the arm's mean is no lower than the bound less the off arm's spread. Speed is REPORTED here, not judged: the gate's exit does not depend on it.)

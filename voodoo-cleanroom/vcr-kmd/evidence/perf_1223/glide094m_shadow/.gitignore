@@ -1,0 +1,10 @@
+# the candidate DLLs live here on the dev host only (BUILT_FROM.txt, README "The DLLs")
+*.dll
+# the kernel ring dumps and Glide map logs are committed xz-compressed (`xz -dk` restores the file sfstep.py reads)
+ring_cfg5.txt
+glidelog/maplog_*.txt
+# every capture's TGA has a PNG beside it, pixel for pixel the same (checked 2026-12-23: 11 of 11)
+*.tga
+# the queue's arming file is never committed
+READY
+glidelog/maplog.txt.last

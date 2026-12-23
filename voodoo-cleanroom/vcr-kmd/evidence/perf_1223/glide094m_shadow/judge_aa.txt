@@ -1,0 +1,10 @@
+  FAIL cells_aa    aa_q3_warm       m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_aa    aa_q3_m2_1       m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_aa    aa_q3_m3_1       m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+JUDGE: 6 FAIL(s)
+UNPROVEN ON SILICON by this gate (host-only, retro-agent tests/):
+  - drawing inside an LFB lock window (the write-through, d_lockwt): no cell draws while a lock is held - the captures' reads take a lock, nothing draws under it [V host: h5_shadowfifo.c]
+  - a lost context (alt-tab): no cell drives one [V host: h5_shadowfifo.c's lost phase]
+  - a transient ordering fault: every capture is taken after a drain and an idle wait, so a frame shows a dropped or wrong command but not a command that arrived late and was then overwritten [I]
+  - the transport hand-out (grCommandTransportInfoExt2): no title here calls it [V host: the coverage premise and the glue harness's transport case]
+  - a second fullscreen context in one process: refused fence-taken [V host: the glue harness]

@@ -1,0 +1,2 @@
+h5shadow v1 pid=2024 at=open open=1 mode=3 armed=1 refused=- disarm=- alias=1 views=17 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=0 bytes_forced=0 maxbacklog=0 maxpacket=0 fences=1 wraps=0 discards=0 discard_bytes=0 recycles=0
+h5shadow v1 pid=2024 at=close open=1 mode=3 armed=1 refused=- disarm=- alias=1 views=0 cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=135210100 bytes_forced=0 d_packet=1978800/135209584 d_wrap=129/516 maxbacklog=0 maxpacket=1032 fences=1979059 wraps=129 discards=0 discard_bytes=0 recycles=0

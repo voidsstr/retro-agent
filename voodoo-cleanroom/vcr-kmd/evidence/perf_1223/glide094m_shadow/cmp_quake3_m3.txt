@@ -1,0 +1,4 @@
+arms: m0 x3, m3 x3; a pixel counts when a channel moves more than 8 levels
+frame                                     same max cross min cross max  verdict
+quake3_1024x768x16_cfg5_4chip-noaa.png   (missing in 2 m0 run(s), 3 m3 run(s))
+RESULT: 1 frame(s) to look at: missing

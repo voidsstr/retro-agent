@@ -1,0 +1,958 @@
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake3-TeamArena\quake3.exe' (pid=1164) ###
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=1164)
+  host process : C:\Games\Quake3-TeamArena\quake3.exe
+  glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=supplied)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+wglCreateContext(hdc=01010053) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=3 paints-validated=0 quit=0
+wglCreateContext: hWnd=01f600c2 GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=01f600c2, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=32899266 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=32899266 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=32899266 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=32899266 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1850422644 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1850422644 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+d3palsse: RETROGL_D3PALSSE=1 (fxd3psse.h) - each palette's entries four at a time with SSE (bit-exact to fxd3pal.h's integer builders)
+trilinear: RETROGL_TRILINEAR=0 (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn from the nearest mip level
+cull: RETROGL_CULL=0 (fxcull.h) - every triangle goes to Glide, which culls
+strips: RETROGL_STRIPS=0 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as a list
+texround: RETROGL_TEXROUND=1 (texround16.h) - a 16-bit texel is stored as the code nearest its source under the TMU's MSB replication
+ubcolor: RETROGL_UBCOLOR=1 (fxubcol.h) - a GL_UNSIGNED_BYTE colour array goes into the vertex as its own bytes when only the emit reads it (floats made otherwise)
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+compact2: RETROGL_COMPACT2=1 (tnl/t_array_api.c) - on: one pass over the indices finds their range and unique vertices and numbers a one-chunk gather, the gather copies every array in prefetched blocks, and only the enabled arrays are saved (0.1.104's draws, byte for byte)
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): a non-zero FX_LOD_BIAS is set and wins
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_CULL=0 RETROGL_CAP:RETROGL_CULL=1 RETROGL_DEFAULT:RETROGL_CULL=0 RETROGL_CAP:RETROGL_TRILINEAR=0 RETROGL_CAP:RETROGL_TRILINEAR=dither RETROGL_DEFAULT:RETROGL_TRILINEAR=0 RETROGL_CAP:RETROGL_STRIPS=0 RETROGL_CAP:RETROGL_STRIPS=1 RETROGL_CAP:RETROGL_STRIPS=2 RETROGL_DEFAULT:RETROGL_STRIPS=0 RETROGL_CAP:RETROGL_UBCOLOR=0 RETROGL_CAP:RETROGL_UBCOLOR=1 RETROGL_DEFAULT:RETROGL_UBCOLOR=1 RETROGL_CAP:RETROGL_TEXROUND=0 RETROGL_CAP:RETROGL_TEXROUND=1 RETROGL_DEFAULT:RETROGL_TEXROUND=1 RETROGL_CAP:RETROGL_D3PALSSE=0 RETROGL_CAP:RETROGL_D3PALSSE=1 RETROGL_DEFAULT:RETROGL_D3PALSSE=1 RETROGL_CAP:RETROGL_COMPACT2=0 RETROGL_CAP:RETROGL_COMPACT2=1 RETROGL_DEFAULT:RETROGL_COMPACT2=1
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1850422644 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=003a3a40 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=003a3a40)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 1/255314 ac 1/255314 tpair 58918/201073 ccv 0/0 hint 9351/205356
+texcompress totals: RETROGL_TEXCOMPRESS=game: 1637 glTexImage level(s) stored compressed (FXT1), 0 compressed request(s) stored uncompressed by "off", 0 compressed request(s) FXT1 has no form for (generic alpha/luminance/intensity, or 1D) stored uncompressed
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+compact2 totals: RETROGL_COMPACT2=1 - of the gathered draws above, 0 drawn from the one pass's numbering, 0 numbered chunk by chunk; 0 pass(es) ran again after the map grew; 0 draw(s) numbered by the one pass then went to Mesa's range path or a rebase (0 indices numbered for nothing)
+ubcolor totals: 303301 draw(s) left their GL_UNSIGNED_BYTE colours as bytes; 0 of them had the floats made (lighting, a vertex program, a fallback, feedback or a DOOM 3 state), 303301 went to the emit as bytes
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl FreeLibrary (pid=1164) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=620) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=620)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=0c01020a) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=3 paints-validated=1 quit=0
+wglCreateContext: hWnd=002700cc GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=002700cc, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=2556108 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=2556108 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=2556108 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=2556108 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/293501 ac 4137/293501 tpair 4122/289398 ccv 0/0 hint 2061/158218
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=620) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1204) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=1204)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=60010276) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=005100cc GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=005100cc, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=5308620 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=5308620 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=5308620 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=5308620 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/276089 ac 4137/276089 tpair 4122/271986 ccv 0/0 hint 2061/148847
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=1204) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=884) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=884)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=9b01026c) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=00300096 GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=00300096, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=3145878 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=3145878 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=3145878 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=3145878 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/283647 ac 4137/283647 tpair 4122/279544 ccv 0/0 hint 2061/153613
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=884) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=448) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=448)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=2e0102a8) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=004c00c6 GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=004c00c6, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=4980934 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=4980934 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=4980934 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=4980934 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/284055 ac 4137/284055 tpair 4122/279952 ccv 0/0 hint 2061/150051
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=448) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=624) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=624)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=7201034d) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=007600c6 GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=007600c6, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=7733446 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=7733446 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=7733446 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=7733446 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/281319 ac 4137/281319 tpair 4122/277216 ccv 0/0 hint 2061/150160
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=624) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=2028) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=2028)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=5e010374) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=00a000c6 GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=00a000c6, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=10485958 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=10485958 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=10485958 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=10485958 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/288741 ac 4137/288741 tpair 4122/284638 ccv 0/0 hint 2061/155936
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=2028) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=280) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=280)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=3a01033f) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=006200ca GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=006200ca, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=6422730 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=6422730 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=6422730 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=6422730 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/288151 ac 4137/288151 tpair 4122/284048 ccv 0/0 hint 2061/153534
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=280) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=972) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=972)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=d0010341) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=003f008a GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=003f008a, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=4128906 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=4128906 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=4128906 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=4128906 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/276757 ac 4137/276757 tpair 4122/272654 ccv 0/0 hint 2061/148264
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=972) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1600) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=1600)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=0f010352) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=0042009a GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=0042009a, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=4325530 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=4325530 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=4325530 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=4325530 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/287469 ac 4137/287469 tpair 4122/283366 ccv 0/0 hint 2061/153697
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=1600) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1812) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=1812)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=46010376) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=00690098 GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=00690098, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=6881432 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=6881432 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=6881432 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=6881432 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/287875 ac 4137/287875 tpair 4122/283772 ccv 0/0 hint 2061/153634
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=1812) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=448) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=448)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=340102a0) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=004500b0 GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=004500b0, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=4522160 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=4522160 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=4522160 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=4522160 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/280493 ac 4137/280493 tpair 4122/276390 ccv 0/0 hint 2061/149803
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=448) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1524) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=1524)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=95010363) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=006f00b0 GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=006f00b0, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=7274672 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=7274672 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=7274672 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=7274672 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/274317 ac 4137/274317 tpair 4122/270214 ccv 0/0 hint 2061/146736
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=1524) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=992) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=992)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=a701037e) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=00bd00cc GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=00bd00cc, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=12386508 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=12386508 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=12386508 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=12386508 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/280477 ac 4137/280477 tpair 4122/276374 ccv 0/0 hint 2061/149613
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=992) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1884) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=1884)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=d601002e) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=00520034 GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=00520034, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=5374004 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=5374004 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=5374004 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=5374004 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/282669 ac 4137/282669 tpair 4122/278566 ccv 0/0 hint 2061/150674
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=1884) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1276) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=1276)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=11010376) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=007b009a GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=007b009a, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=8061082 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=8061082 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=8061082 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=8061082 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/277505 ac 4137/277505 tpair 4122/273402 ccv 0/0 hint 2061/148862
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=1276) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1692) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=1692)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=1b010383) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=0070009c GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=0070009c, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=7340188 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=7340188 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=7340188 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=7340188 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/282241 ac 4137/282241 tpair 4122/278138 ccv 0/0 hint 2061/150929
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=1692) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1984) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=1984)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=d0010326) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=009a009c GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=009a009c, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=10092700 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=10092700 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=10092700 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=10092700 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/285181 ac 4137/285181 tpair 4122/281078 ccv 0/0 hint 2061/152042
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=1984) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=2024) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=2024)
+  host process : C:\Games\CounterStrike16\hl.exe
+  glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=61f80000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=6501037e) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=00a800b0 GetClientRect=1024x768 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=00a800b0, 1024x768, mesaAttr[colDepth=32])
+fxBestResolution: request 1024x768 -> res enum 12 (1024x768), 252 supported modes queried
+fxBestRefresh: 1024x768 max 100 Hz (EnumDisplaySettings) -> GR_REFRESH enum 6
+fxMesaCreateBestContext: win=11010224 1024x768 -> res enum 12, ref enum 6
+fxMesaCreateContext: ENTER win=11010224 res=12 (1024x768) ref=6
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=11010224 res=12 (1024x768) ref=6 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=11010224 res=12 (1024x768) ref=6 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1644209528 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1644209528 windowed=0 (0 == open FAILED)
+statetex: RETROGL_EXT_SHADOW=1 (on by default; 0/off/false/no = the 0.1.86 combine path) RETROGL_EAGER_TEX=0 (fxstatetex.h)
+texcompress: RETROGL_TEXCOMPRESS=game - a compressed RGB/RGBA internal format from a 2D glTexImage is stored as FXT1 (S3TC/DXTn, FXT1, GL_COMPRESSED_RGB[A]); generic alpha/luminance/intensity stay uncompressed (fxtexcomp.h)
+doom3: RETROGL_EMULATE=doom3 -> this process (not doom3*.exe) does not get the emulated extensions
+doom3: RETROGL_DOT3=vertex RETROGL_CUBEMAP=doom3 (skip: not in RETROGL_EMULATE's scope) RETROGL_STENCIL2S=1 RETROGL_ZBIAS=1 (fxdoom3.h)
+doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+doom3: RETROGL_LIGHTSPLIT=0 (fxlsplit.h) - 0.1.99: the per-vertex light term interpolated by the chip across every triangle
+tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+vbo: RETROGL_VBO=doom3 -> GL_ARB_vertex_buffer_object OFFERED to this process (not in RETROGL_EMULATE's scope); every process: no draw reads past the end of a buffer object (tnl/t_vboguard.h)
+aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced
+caps: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0 RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0 RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=* RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0 RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_CUBEMAP=face RETROGL_CAP:RETROGL_CUBEMAP=doom3 RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3 RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1 RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1 RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_LIGHTSPLIT=1 RETROGL_DEFAULT:RETROGL_LIGHTSPLIT=0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=* RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1 RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1 RETROGL_CAP:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_TNL_REUSE=doom3 RETROGL_CAP:RETROGL_TNL_REUSE=1 RETROGL_DEFAULT:RETROGL_TNL_REUSE=0 RETROGL_CAP:RETROGL_DOT3PAL=0 RETROGL_CAP:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_DOT3PAL=nodl RETROGL_DEFAULT:RETROGL_DOT3PAL=fast RETROGL_CAP:RETROGL_VBO=0 RETROGL_CAP:RETROGL_VBO=doom3 RETROGL_CAP:RETROGL_VBO=1 RETROGL_DEFAULT:RETROGL_VBO=doom3
+color16: RETROGL_COLOR16=off - a 24/32-bit pixel-format request is 32-bit on a Voodoo4/5 whatever the display (0.1.89) (fxcolor16.h)
+fxMesaCreateContext: SUCCESS glideContext=1644209528 screen=1024x768 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00334d20 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00334d20)
+wglDeleteContext: enter
+statetex totals: issued/skipped cc 4137/279775 ac 4137/279775 tpair 4122/275672 ccv 0/0 hint 2061/149556
+tnl compact totals: RETROGL_TNL_COMPACT=1 - glDrawElements: 0 on Mesa's own range path, 0 rebased, 0 gathered (0 chunk(s)), 0 per-index loopback; compacted draws: 0 indices, 0 unique vertices, 0 in their index ranges
+vbo guard totals: RETROGL_VBO=doom3 (vertex buffers offered) - 0 draw(s) read the current value for an array that ran past its buffer object, 0 dropped (the positions ran past theirs) (tnl/t_vboguard.h)
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=2024) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned

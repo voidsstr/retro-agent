@@ -1,0 +1,427 @@
+cells: every file is mkcells.py's
+123 cell(s), 123 log name(s) under C:\RETRO_AGENT\cr: ok
+start 08:14:40
+== baseline ICD aa5b20e2, system32 Glide d2c099dc:
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+BASELINE: ICD aa5b20e2 everywhere, system32 Glide d2c099dc - put back at the end
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+RUNNING: no game and no vcr-kmd tool on 192.168.1.124
+HOLD: 192.168.1.124 held by glide094m_shadow/run_gate.sh pid 2330087 until 2026-12-23 12:14:42
+regcheck: 7 key(s): 0 stored FX_GLIDE_SHADOWFIFO* value(s), 0 unreadable, 4 absent
+TSE SAVE: C:\Games\SeriousSamSecondEncounter\Scripts\PersistentSymbols.ini present, 21539 B md5 30d2a41b -> tse_persist_before.ini; v56kbench.ini absent, V56KBENCH.BAT absent
+clear: 123 name(s); 0 old copies found, 0 deleted and listed gone; none left
+glidelog before: 0 Glide error line(s)
+round cs 08:14:44: cfg 5, with its safe-reboot
+[08:20:48]   [1/18] cs_warm        cs16:allours    1024x768x32  50.7 fps
+[08:21:42]   [2/18] cs_warm2       cs16:allours    1024x768x32  57.0 fps
+[08:22:37]   [3/18] cs_warm3       cs16:allours    1024x768x32  60.8 fps
+[08:23:25]   [4/18] cs_warm4       cs16:allours    1024x768x32  63.2 fps
+[08:24:12]   [5/18] cs_warm5       cs16:allours    1024x768x32  70.9 fps
+[08:25:01]   [6/18] cs_warm6       cs16:allours    1024x768x32  89.6 fps
+[08:25:42]   [7/18] cs_warm7       cs16:allours    1024x768x32  125.4 fps
+[08:26:24]   [8/18] cs_warm8       cs16:allours    1024x768x32  126.0 fps
+[08:27:06]   [9/18] cs_warm9       cs16:allours    1024x768x32  128.3 fps
+[08:27:47]   [10/18] cs_m0_1        cs16:allours    1024x768x32  129.3 fps
+[08:28:29]   [11/18] cs_m2_1        cs16:allours    1024x768x32  115.8 fps
+[08:29:10]   [12/18] cs_m3_1        cs16:allours    1024x768x32  122.3 fps
+[08:29:52]   [13/18] cs_m3_2        cs16:allours    1024x768x32  121.0 fps
+[08:30:33]   [14/18] cs_m2_2        cs16:allours    1024x768x32  116.8 fps
+[08:31:15]   [15/18] cs_m0_2        cs16:allours    1024x768x32  130.8 fps
+[08:31:57]   [16/18] cs_m0_3        cs16:allours    1024x768x32  130.2 fps
+[08:32:38]   [17/18] cs_m2_3        cs16:allours    1024x768x32  116.1 fps
+[08:33:19]   [18/18] cs_m3_3        cs16:allours    1024x768x32  122.3 fps
+fetch: 6 log(s) saved in voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sflogs, 12 cell(s) left none
+glidelog cs: 0 Glide error line(s)
+forced: 0 armed cell(s) forced closed, wedged or unkillable
+round q2 08:33:21: cfg 5, same boot
+[08:33:58]   [1/10] q2_warm        quake2:allours  1024x768x32  168.4 fps
+[08:34:27]   [2/10] q2_m0_1        quake2:allours  1024x768x32  173.2 fps
+[08:34:56]   [3/10] q2_m2_1        quake2:allours  1024x768x32  152.2 fps
+[08:35:25]   [4/10] q2_m3_1        quake2:allours  1024x768x32  164.6 fps
+[08:35:53]   [5/10] q2_m3_2        quake2:allours  1024x768x32  164.2 fps
+[08:36:22]   [6/10] q2_m2_2        quake2:allours  1024x768x32  152.5 fps
+[08:36:50]   [7/10] q2_m0_2        quake2:allours  1024x768x32  172.9 fps
+[08:37:19]   [8/10] q2_m0_3        quake2:allours  1024x768x32  172.9 fps
+[08:37:48]   [9/10] q2_m2_3        quake2:allours  1024x768x32  152.9 fps
+[08:38:16]   [10/10] q2_m3_3        quake2:allours  1024x768x32  164.4 fps
+fetch: 6 log(s) saved in voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sflogs, 4 cell(s) left none
+glidelog q2: 0 Glide error line(s)
+forced: 0 armed cell(s) forced closed, wedged or unkillable
+round q3 08:38:17: cfg 5, same boot
+[08:38:59]   [1/20] q3_16_warm     quake3:allours  1024x768x16  153.4 fps
+[08:39:34]   [2/20] q3_16_m0_1     quake3:allours  1024x768x16  154.3 fps
+[08:40:09]   [3/20] q3_16_m2_1     quake3:allours  1024x768x16  135.7 fps
+[08:40:44]   [4/20] q3_16_m3_1     quake3:allours  1024x768x16  142.9 fps
+[08:41:20]   [5/20] q3_16_m3_2     quake3:allours  1024x768x16  142.9 fps
+[08:41:54]   [6/20] q3_16_m2_2     quake3:allours  1024x768x16  135.6 fps
+[08:42:29]   [7/20] q3_16_m0_2     quake3:allours  1024x768x16  154.5 fps
+[08:43:04]   [8/20] q3_16_m0_3     quake3:allours  1024x768x16  154.5 fps
+[08:43:39]   [9/20] q3_16_m2_3     quake3:allours  1024x768x16  135.3 fps
+[08:44:14]   [10/20] q3_16_m3_3     quake3:allours  1024x768x16  143.2 fps
+[08:44:50]   [11/20] q3_32_warm     quake3:allours  1024x768x32  122.1 fps
+[08:45:25]   [12/20] q3_32_m0_1     quake3:allours  1024x768x32  122.3 fps
+[08:46:01]   [13/20] q3_32_m2_1     quake3:allours  1024x768x32  115.4 fps
+[08:46:37]   [14/20] q3_32_m3_1     quake3:allours  1024x768x32  119.1 fps
+[08:47:13]   [15/20] q3_32_m3_2     quake3:allours  1024x768x32  119.0 fps
+[08:47:49]   [16/20] q3_32_m2_2     quake3:allours  1024x768x32  115.4 fps
+[08:48:24]   [17/20] q3_32_m0_2     quake3:allours  1024x768x32  122.4 fps
+[08:48:59]   [18/20] q3_32_m0_3     quake3:allours  1024x768x32  122.2 fps
+[08:49:52]   [19/20] q3_32_m2_3     quake3:allours  1024x768x32  115.4 fps
+[08:50:28]   [20/20] q3_32_m3_3     quake3:allours  1024x768x32  119.1 fps
+fetch: 12 log(s) saved in voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sflogs, 8 cell(s) left none
+glidelog q3: 0 Glide error line(s)
+forced: 0 armed cell(s) forced closed, wedged or unkillable
+round rt 08:50:30: cfg 5, same boot
+[08:51:20]   [1/16] rt16_warm      rtcw:allours    1024x768x16  97.2 fps
+[08:52:07]   [2/16] rt16_m0_1      rtcw:allours    1024x768x16  102.7 fps
+[08:52:53]   [3/16] rt16_m2_1      rtcw:allours    1024x768x16  87.7 fps
+[08:53:39]   [4/16] rt16_m3_1      rtcw:allours    1024x768x16  92.3 fps
+[08:54:24]   [5/16] rt16_m3_2      rtcw:allours    1024x768x16  94.7 fps
+[08:55:10]   [6/16] rt16_m2_2      rtcw:allours    1024x768x16  87.3 fps
+[08:55:54]   [7/16] rt16_m0_2      rtcw:allours    1024x768x16  102.0 fps
+[08:56:39]   [8/16] rt16_m0_3      rtcw:allours    1024x768x16  100.2 fps
+[08:57:25]   [9/16] rt16_m2_3      rtcw:allours    1024x768x16  87.7 fps
+[08:58:10]   [10/16] rt16_m3_3      rtcw:allours    1024x768x16  96.1 fps
+[08:58:55]   [11/16] rt16_m3_4      rtcw:allours    1024x768x16  96.3 fps
+[08:59:41]   [12/16] rt16_m2_4      rtcw:allours    1024x768x16  88.1 fps
+[09:00:26]   [13/16] rt16_m0_4      rtcw:allours    1024x768x16  102.7 fps
+[09:01:12]   [14/16] rt16_m0_5      rtcw:allours    1024x768x16  101.7 fps
+[09:01:57]   [15/16] rt16_m2_5      rtcw:allours    1024x768x16  87.8 fps
+[09:02:42]   [16/16] rt16_m3_5      rtcw:allours    1024x768x16  96.5 fps
+fetch: 10 log(s) saved in voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sflogs, 6 cell(s) left none
+glidelog rt: 0 Glide error line(s)
+forced: 0 armed cell(s) forced closed, wedged or unkillable
+shot shot_quake2_m0_1 09:02:44: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_1.log
+[09:03:08] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots/shot_quake2_m0_1
+[09:03:08] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+closed shot_quake2_m0_1: an off cell (no shadow log expected)
+shot shot_quake2_m2_1 09:03:08: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_1.log
+[09:03:26] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots/shot_quake2_m2_1
+[09:03:26] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+closed shot_quake2_m2_1: the m2 context closed through Glide
+shot shot_quake2_m3_1 09:03:26: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_1.log
+[09:03:44] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots/shot_quake2_m3_1
+[09:03:44] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+closed shot_quake2_m3_1: the m3 context closed through Glide
+shot shot_quake2_m3_2 09:03:44: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_2.log
+[09:04:01] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots/shot_quake2_m3_2
+[09:04:01] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+closed shot_quake2_m3_2: the m3 context closed through Glide
+shot shot_quake2_m2_2 09:04:01: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_2.log
+[09:04:19] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots/shot_quake2_m2_2
+[09:04:19] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+closed shot_quake2_m2_2: the m2 context closed through Glide
+shot shot_quake2_m0_2 09:04:19: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_2.log
+[09:04:36] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots/shot_quake2_m0_2
+[09:04:36] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+closed shot_quake2_m0_2: an off cell (no shadow log expected)
+shot shot_quake2_m0_3 09:04:37: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_3.log
+[09:04:55] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots/shot_quake2_m0_3
+[09:04:55] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+closed shot_quake2_m0_3: an off cell (no shadow log expected)
+shot shot_quake2_m2_3 09:04:56: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_3.log
+[09:05:21] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots/shot_quake2_m2_3
+[09:05:21] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+closed shot_quake2_m2_3: the m2 context closed through Glide
+shot shot_quake2_m3_3 09:05:22: --env FX_GLIDE_SHADOWFIFO=3 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m3_3.log
+[09:05:40] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots/shot_quake2_m3_3
+[09:05:40] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+closed shot_quake2_m3_3: the m3 context closed through Glide
+fetch: 0 log(s) saved in voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/sflogs, 12 cell(s) left none
+glidelog shots_quake2: 0 Glide error line(s)
+shot shot_quake3_m0_1 09:05:40: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m0_1.log
+[09:06:01]   cfg 5  quake3   quake3_1024x768x16_cfg5_4chip-noaa.png
+[09:06:01] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots/shot_quake3_m0_1
+closed shot_quake3_m0_1: an off cell (no shadow log expected)
+shot shot_quake3_m2_1 09:06:01: --env FX_GLIDE_SHADOWFIFO=2 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake3_m2_1.log
+[09:06:18]   cfg 5  quake3   quake3_1024x768x16_cfg5_4chip-noaa.png
+[09:06:18] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots/shot_quake3_m2_1
+!!! shot_quake3_m2_1: no shadow log was fetched - the m2 capture is not known to have closed Glide
+!!! shot shot_quake3_m2_1: an armed capture did not close Glide - the board is unproven: safe-reboot .124 before any other Glide program - the rest of the gate is skipped (no further launch)
+restore 09:06:18
+HOLD: 192.168.1.124 held by glide094m_shadow/run_gate.sh pid 2330087 until 2026-12-23 09:36:18
+LOCAL: no v56k_aa_round.py or v56k_bench.py of /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow runs on this host
+CLOSE: no game runs on 192.168.1.124
+TSE CHECK: PersistentSymbols.ini as found (21539 B, md5 30d2a41b)
+unstage on 192.168.1.124: the gate's Glides are glide3x_h5_094m_shadow_c_f202aa9a.dll (f202aa9a)
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+UNSTAGE: no game-local glide3x.dll in any of the 9 folders - every title is on system32's Glide
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+!!! frames quake3 m0 against m2: q2diff exit 2 or a CHANGED pixel (q2diff_quake3_m2.txt, q2diff_quake3_m2/)
+!!! frames quake3 m0 against m3: q2diff exit 2 or a CHANGED pixel (q2diff_quake3_m3.txt, q2diff_quake3_m3/)
+h5 Glide 094m shadow FIFO P1 gate - 08:14:40 to 09:06:24; exit 1
+== the cells (sfstep.py judge)
+  ok   cells_cs    cs_warm          m0  
+  ok   cells_cs    cs_warm2         m0  
+  ok   cells_cs    cs_warm3         m0  
+  ok   cells_cs    cs_warm4         m0  
+  ok   cells_cs    cs_warm5         m0  
+  ok   cells_cs    cs_warm6         m0  
+  ok   cells_cs    cs_warm7         m0  
+  ok   cells_cs    cs_warm8         m0  
+  ok   cells_cs    cs_warm9         m0  
+  ok   cells_cs    cs_m0_1          m0  
+  ok   cells_cs    cs_m2_1          m2  
+  ok   cells_cs    cs_m3_1          m3  
+  ok   cells_cs    cs_m3_2          m3  
+  ok   cells_cs    cs_m2_2          m2  
+  ok   cells_cs    cs_m0_2          m0  
+  ok   cells_cs    cs_m0_3          m0  
+  ok   cells_cs    cs_m2_3          m2  
+  ok   cells_cs    cs_m3_3          m3  
+  ok   cells_q2    q2_warm          m0  
+  ok   cells_q2    q2_m0_1          m0  
+  ok   cells_q2    q2_m2_1          m2  
+  ok   cells_q2    q2_m3_1          m3  
+  ok   cells_q2    q2_m3_2          m3  
+  ok   cells_q2    q2_m2_2          m2  
+  ok   cells_q2    q2_m0_2          m0  
+  ok   cells_q2    q2_m0_3          m0  
+  ok   cells_q2    q2_m2_3          m2  
+  ok   cells_q2    q2_m3_3          m3  
+  ok   cells_q3    q3_16_warm       m0  
+  ok   cells_q3    q3_16_m0_1       m0  
+  ok   cells_q3    q3_16_m2_1       m2  
+  ok   cells_q3    q3_16_m3_1       m3  
+  ok   cells_q3    q3_16_m3_2       m3  
+  ok   cells_q3    q3_16_m2_2       m2  
+  ok   cells_q3    q3_16_m0_2       m0  
+  ok   cells_q3    q3_16_m0_3       m0  
+  ok   cells_q3    q3_16_m2_3       m2  
+  ok   cells_q3    q3_16_m3_3       m3  
+  ok   cells_q3    q3_32_warm       m0  
+  ok   cells_q3    q3_32_m0_1       m0  
+  ok   cells_q3    q3_32_m2_1       m2  
+  ok   cells_q3    q3_32_m3_1       m3  
+  ok   cells_q3    q3_32_m3_2       m3  
+  ok   cells_q3    q3_32_m2_2       m2  
+  ok   cells_q3    q3_32_m0_2       m0  
+  ok   cells_q3    q3_32_m0_3       m0  
+  ok   cells_q3    q3_32_m2_3       m2  
+  ok   cells_q3    q3_32_m3_3       m3  
+  ok   cells_rt    rt16_warm        m0  
+  ok   cells_rt    rt16_m0_1        m0  
+  ok   cells_rt    rt16_m2_1        m2  
+  ok   cells_rt    rt16_m3_1        m3  
+  ok   cells_rt    rt16_m3_2        m3  
+  ok   cells_rt    rt16_m2_2        m2  
+  ok   cells_rt    rt16_m0_2        m0  
+  ok   cells_rt    rt16_m0_3        m0  
+  ok   cells_rt    rt16_m2_3        m2  
+  ok   cells_rt    rt16_m3_3        m3  
+  ok   cells_rt    rt16_m3_4        m3  
+  ok   cells_rt    rt16_m2_4        m2  
+  ok   cells_rt    rt16_m0_4        m0  
+  ok   cells_rt    rt16_m0_5        m0  
+  ok   cells_rt    rt16_m2_5        m2  
+  ok   cells_rt    rt16_m3_5        m3  
+  FAIL cells_tse   tse_warm         m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m0_1         m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m2_1         m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m3_1         m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m3_2         m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m2_2         m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m0_2         m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m0_3         m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m2_3         m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m3_3         m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_d3    d3_warm          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_d3    d3_m0_1          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_d3    d3_m2_1          m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_d3    d3_m3_1          m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_d3    d3_m3_2          m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_d3    d3_m2_2          m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_d3    d3_m0_2          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ut_warm          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ut_m0_1          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ut_m2_1          m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ut_m3_1          m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ut_m3_2          m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ut_m2_2          m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ut_m0_2          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ug_warm          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ug_m0_1          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ug_m2_1          m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ug_m3_1          m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ug_m3_2          m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ug_m2_2          m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ug_m0_2          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   dx_warm          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   dx_m0_1          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   dx_m2_1          m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   dx_m3_1          m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   dx_m3_2          m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   dx_m2_2          m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   dx_m0_2          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  ok   shots       shot_quake2_m0_1 m0  
+  ok   shots       shot_quake2_m2_1 m2  
+  ok   shots       shot_quake2_m3_1 m3  
+  ok   shots       shot_quake2_m3_2 m3  
+  ok   shots       shot_quake2_m2_2 m2  
+  ok   shots       shot_quake2_m0_2 m0  
+  ok   shots       shot_quake2_m0_3 m0  
+  ok   shots       shot_quake2_m2_3 m2  
+  ok   shots       shot_quake2_m3_3 m3  
+  ok   shots       shot_quake3_m0_1 m0  
+  FAIL shots       shot_quake3_m2_1 m2  no shadow log - the m2 arm is NOT proven to have run
+  FAIL shots       shot_quake3_m3_1 m3  no shadow log - the m3 arm is NOT proven to have run; no log of the capture (it never ran); no PNG captured
+  FAIL shots       shot_quake3_m3_2 m3  no shadow log - the m3 arm is NOT proven to have run; no log of the capture (it never ran); no PNG captured
+  FAIL shots       shot_quake3_m2_2 m2  no shadow log - the m2 arm is NOT proven to have run; no log of the capture (it never ran); no PNG captured
+  FAIL shots       shot_quake3_m0_2 m0  no log of the capture (it never ran); no PNG captured
+  FAIL shots       shot_quake3_m0_3 m0  no log of the capture (it never ran); no PNG captured
+  FAIL shots       shot_quake3_m2_3 m2  no shadow log - the m2 arm is NOT proven to have run; no log of the capture (it never ran); no PNG captured
+  FAIL shots       shot_quake3_m3_3 m3  no shadow log - the m3 arm is NOT proven to have run; no log of the capture (it never ran); no PNG captured
+  knobs the armed contexts ran with (alias cap slice views fence): 1 16384 896 0 65536; 1 16384 896 17 65536
+  lock drains rt16_m2_1: d_lock=2, d_unlock=1, d_lockwt=0
+  lock drains rt16_m2_2: d_lock=2, d_unlock=1, d_lockwt=0
+  lock drains rt16_m2_3: d_lock=2, d_unlock=1, d_lockwt=0
+  lock drains rt16_m2_4: d_lock=2, d_unlock=1, d_lockwt=0
+  lock drains rt16_m2_5: d_lock=2, d_unlock=1, d_lockwt=0
+  lock drains shot_quake2_m2_1: d_lock=1, d_unlock=1, d_lockwt=0
+  lock drains shot_quake2_m3_1: d_lock=0, d_unlock=0, d_lockwt=0
+  lock drains shot_quake2_m3_2: d_lock=0, d_unlock=0, d_lockwt=0
+  lock drains shot_quake2_m2_2: d_lock=1, d_unlock=1, d_lockwt=0
+  lock drains shot_quake2_m2_3: d_lock=1, d_unlock=1, d_lockwt=0
+  lock drains shot_quake2_m3_3: d_lock=0, d_unlock=0, d_lockwt=0
+  ok   frames of cs: 1045 in all 18 cell(s), each of which recorded a count
+  ok   frames of q2: 688 in all 10 cell(s), each of which recorded a count
+  ok   frames of q3_16: 1260 in all 10 cell(s), each of which recorded a count
+  ok   frames of q3_32: 1260 in all 10 cell(s), each of which recorded a count
+  ok   frames of rt16: 421 in all 16 cell(s), each of which recorded a count
+JUDGE: 96 FAIL(s)
+UNPROVEN ON SILICON by this gate (host-only, retro-agent tests/):
+  - drawing inside an LFB lock window (the write-through, d_lockwt): no cell draws while a lock is held - the captures' reads take a lock, nothing draws under it [V host: h5_shadowfifo.c]
+  - a lost context (alt-tab): no cell drives one [V host: h5_shadowfifo.c's lost phase]
+  - a transient ordering fault: every capture is taken after a drain and an idle wait, so a frame shows a dropped or wrong command but not a command that arrived late and was then overwritten [I]
+  - the transport hand-out (grCommandTransportInfoExt2): no title here calls it [V host: the coverage premise and the glue harness's transport case]
+  - a second fullscreen context in one process: refused fence-taken [V host: the glue harness]
+== the AA round (sfstep.py judge --aa)
+  FAIL cells_aa    aa_q3_warm       m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_aa    aa_q3_m2_1       m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_aa    aa_q3_m3_1       m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+JUDGE: 6 FAIL(s)
+UNPROVEN ON SILICON by this gate (host-only, retro-agent tests/):
+  - drawing inside an LFB lock window (the write-through, d_lockwt): no cell draws while a lock is held - the captures' reads take a lock, nothing draws under it [V host: h5_shadowfifo.c]
+  - a lost context (alt-tab): no cell drives one [V host: h5_shadowfifo.c's lost phase]
+  - a transient ordering fault: every capture is taken after a drain and an idle wait, so a frame shows a dropped or wrong command but not a command that arrived late and was then overwritten [I]
+  - the transport hand-out (grCommandTransportInfoExt2): no title here calls it [V host: the coverage premise and the glue harness's transport case]
+  - a second fullscreen context in one process: refused fence-taken [V host: the glue harness]
+== frames quake2, m0 against m2 (cmp_tl.py)
+arms: m0 x3, m2 x3; a pixel counts when a channel moves more than 8 levels
+frame                                     same max cross min cross max  verdict
+quake2_1024x768x32_cfg5_4chip-noaa.png      0.000%    0.000%    0.000%  same
+RESULT: no frame the switch changes beyond the runs' own spread
+== frames quake2, m0 against m2 (q2diff.py: a CHANGED line fails)
+arms: m0 x3, m2 x3; strong = a channel moved more than 8 levels
+quake2_1024x768x32_cfg5_4chip-noaa.png: no pixel differs across the arms where the runs agree; unstable (runs of one arm disagree) 65 px
+    -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/q2diff_quake2_m2/quake2_1024x768x32_cfg5_4chip-noaa_diff.png
+== frames quake2, m0 against m3 (cmp_tl.py)
+arms: m0 x3, m3 x3; a pixel counts when a channel moves more than 8 levels
+frame                                     same max cross min cross max  verdict
+quake2_1024x768x32_cfg5_4chip-noaa.png      0.000%    0.000%    0.000%  same
+RESULT: no frame the switch changes beyond the runs' own spread
+== frames quake2, m0 against m3 (q2diff.py: a CHANGED line fails)
+arms: m0 x3, m3 x3; strong = a channel moved more than 8 levels
+quake2_1024x768x32_cfg5_4chip-noaa.png: no pixel differs across the arms where the runs agree; unstable (runs of one arm disagree) 65 px
+    -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/q2diff_quake2_m3/quake2_1024x768x32_cfg5_4chip-noaa_diff.png
+== frames quake3, m0 against m2 (cmp_tl.py)
+arms: m0 x3, m2 x3; a pixel counts when a channel moves more than 8 levels
+frame                                     same max cross min cross max  verdict
+quake3_1024x768x16_cfg5_4chip-noaa.png   (missing in 2 m0 run(s), 2 m2 run(s))
+quake3_1024x768x16_cfg5_4chip-noaa.png           -    0.000%    0.000%  identical
+RESULT: no frame the switch changes beyond the runs' own spread
+== frames quake3, m0 against m2 (q2diff.py: a CHANGED line fails)
+arms: m0 x3, m2 x3; strong = a channel moved more than 8 levels
+quake3_1024x768x16_cfg5_4chip-noaa.png: !!! missing in 2 m0 run(s), 2 m2 run(s)
+== frames quake3, m0 against m3 (cmp_tl.py)
+arms: m0 x3, m3 x3; a pixel counts when a channel moves more than 8 levels
+frame                                     same max cross min cross max  verdict
+quake3_1024x768x16_cfg5_4chip-noaa.png   (missing in 2 m0 run(s), 3 m3 run(s))
+RESULT: 1 frame(s) to look at: missing
+== frames quake3, m0 against m3 (q2diff.py: a CHANGED line fails)
+arms: m0 x3, m3 x3; strong = a channel moved more than 8 levels
+quake3_1024x768x16_cfg5_4chip-noaa.png: !!! missing in 2 m0 run(s), 3 m3 run(s)
+== armed cells forced, wedged or unkillable (sfstep.py forced, after each round)
+forced: 0 armed cell(s) forced closed, wedged or unkillable
+forced: 0 armed cell(s) forced closed, wedged or unkillable
+forced: 0 armed cell(s) forced closed, wedged or unkillable
+forced: 0 armed cell(s) forced closed, wedged or unkillable
+== stored shadow knobs (sfstep.py regcheck)
+regcheck: 7 key(s): 0 stored FX_GLIDE_SHADOWFIFO* value(s), 0 unreadable, 4 absent
+== Glide error lines (sfstep.py glidelog: before the rounds, then after each)
+glidelog before: 0 Glide error line(s)
+glidelog cs: 0 Glide error line(s)
+glidelog q2: 0 Glide error line(s)
+glidelog q3: 0 Glide error line(s)
+glidelog rt: 0 Glide error line(s)
+glidelog shots_quake2: 0 Glide error line(s)
+== speed (sfstep.py sum) - reported, not judged
+title   m0 fps                   m2 fps                   m3 fps                     m2/m0   m3/m0 m0 spread  simulator, mode 2 (cost bound) [I]
+cs      129.319 / 130.795 / 130.249 115.781 / 116.829 / 116.068 122.284 / 120.963 / 122.335 -10.68%  -6.35%     1.13%  no trace
+q2      173.2 / 172.9 / 172.9    152.2 / 152.5 / 152.9    164.6 / 164.2 / 164.4    -11.83%  -4.97%     0.17%  no trace
+q3_16   154.3 / 154.5 / 154.5    135.7 / 135.6 / 135.3    142.9 / 142.9 / 143.2    -12.24%  -7.40%     0.13%  -1.1% (copy 0.071 + misses 0.003 ms on 6.536)  [m2 BEYOND, m3 BEYOND]
+q3_32   122.3 / 122.4 / 122.2    115.4 / 115.4 / 115.4    119.1 / 119 / 119.1       -5.64%  -2.64%     0.16%  no trace
+rt16    102.7 / 102 / 100.2 / 102.7 / 101.7 87.7 / 87.3 / 87.7 / 88.1 / 87.8 92.3 / 94.7 / 96.1 / 96.3 / 96.5 -13.88%  -6.56%     2.45%  -1.9% (copy 0.184 + misses 0.007 ms on 9.977)  [m2 BEYOND, m3 BEYOND]
+(the bound: mode 2 still sends every byte over the bus and adds the mirror's copy and misses - shadowsim's aliased P2 row, perf_1222/shadowsim/results; the design's P1 pass reads 'modes 2/3 no slower than off by more than the copy cost': [within] = the arm's mean is no lower than the bound less the off arm's spread. Speed is REPORTED here, not judged: the gate's exit does not depend on it.)
+== the box after the put-back
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+done 09:06:24 (exit 1)
+RELEASE: the hold glide094m_shadow/run_gate.sh pid 2330087 wrote on 192.168.1.124 is removed

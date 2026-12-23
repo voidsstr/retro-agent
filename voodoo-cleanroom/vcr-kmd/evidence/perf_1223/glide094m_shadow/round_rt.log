@@ -1,0 +1,37 @@
+[08:50:30] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 16 timed cell(s), shots none
+[08:50:30]   the box is already held by glide094m_shadow/run_gate.sh pid 2330087 until 2026-12-23 12:50:30 (not this round's hold)
+[08:50:30]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[08:51:20]   [1/16] rt16_warm      rtcw:allours    1024x768x16  97.2 fps
+[08:52:07]   [2/16] rt16_m0_1      rtcw:allours    1024x768x16  102.7 fps
+[08:52:53]   [3/16] rt16_m2_1      rtcw:allours    1024x768x16  87.7 fps
+[08:53:39]   [4/16] rt16_m3_1      rtcw:allours    1024x768x16  92.3 fps
+[08:54:24]   [5/16] rt16_m3_2      rtcw:allours    1024x768x16  94.7 fps
+[08:55:10]   [6/16] rt16_m2_2      rtcw:allours    1024x768x16  87.3 fps
+[08:55:54]   [7/16] rt16_m0_2      rtcw:allours    1024x768x16  102.0 fps
+[08:56:39]   [8/16] rt16_m0_3      rtcw:allours    1024x768x16  100.2 fps
+[08:57:25]   [9/16] rt16_m2_3      rtcw:allours    1024x768x16  87.7 fps
+[08:58:10]   [10/16] rt16_m3_3      rtcw:allours    1024x768x16  96.1 fps
+[08:58:55]   [11/16] rt16_m3_4      rtcw:allours    1024x768x16  96.3 fps
+[08:59:41]   [12/16] rt16_m2_4      rtcw:allours    1024x768x16  88.1 fps
+[09:00:26]   [13/16] rt16_m0_4      rtcw:allours    1024x768x16  102.7 fps
+[09:01:12]   [14/16] rt16_m0_5      rtcw:allours    1024x768x16  101.7 fps
+[09:01:57]   [15/16] rt16_m2_5      rtcw:allours    1024x768x16  87.8 fps
+[09:02:42]   [16/16] rt16_m3_5      rtcw:allours    1024x768x16  96.5 fps
+[09:02:43]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1400746 bytes
+[09:02:43] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/round_rt/round.json
+[09:02:43]   rt16_warm      1024x768x16  97.2
+[09:02:43]   rt16_m0_1      1024x768x16  102.7
+[09:02:43]   rt16_m2_1      1024x768x16  87.7
+[09:02:43]   rt16_m3_1      1024x768x16  92.3
+[09:02:43]   rt16_m3_2      1024x768x16  94.7
+[09:02:43]   rt16_m2_2      1024x768x16  87.3
+[09:02:43]   rt16_m0_2      1024x768x16  102.0
+[09:02:43]   rt16_m0_3      1024x768x16  100.2
+[09:02:43]   rt16_m2_3      1024x768x16  87.7
+[09:02:43]   rt16_m3_3      1024x768x16  96.1
+[09:02:43]   rt16_m3_4      1024x768x16  96.3
+[09:02:43]   rt16_m2_4      1024x768x16  88.1
+[09:02:43]   rt16_m0_4      1024x768x16  102.7
+[09:02:43]   rt16_m0_5      1024x768x16  101.7
+[09:02:43]   rt16_m2_5      1024x768x16  87.8
+[09:02:43]   rt16_m3_5      1024x768x16  96.5

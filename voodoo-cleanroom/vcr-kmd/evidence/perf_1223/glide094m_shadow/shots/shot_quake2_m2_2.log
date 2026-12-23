@@ -1,0 +1,11 @@
+[09:04:02] image-quality pass on 192.168.1.124: 1 config(s) x 1 game(s) at 1024x768 x32, stack allours, lossless
+[09:04:02] every capture's launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per config> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) RETROGL_COLOR16=(unset) RETROGL_EMULATE=(unset) RETROGL_DOT3=(unset) RETROGL_CUBEMAP=(unset) RETROGL_STENCIL2S=(unset) RETROGL_ZBIAS=(unset) RETROGL_AA_LOD_BIAS=(unset) RETROGL_TNL_COMPACT=(unset) RETROGL_TNL_REUSE=(unset) RETROGL_VBO=(unset) FX_GLIDE_OSD=(blank: unset, over the Glide key) FX_GLIDE_OSD_KEY=(blank: unset, over the Glide key) FX_GLIDE_OSD_POS=(blank: unset, over the Glide key) FX_GLIDE_AA_FILTER=(blank: unset, over the Glide key) FX_GLIDE_AA_LOD_BIAS=(blank: unset, over the Glide key) FX_GLIDE_AA8_ROOKS=(blank: unset, over the Glide key) FX_GLIDE_SHADOWFIFO=2 FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_2.log  (--env: FX_GLIDE_SHADOWFIFO=2 FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m2_2.log)
+[09:04:02] output -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots/shot_quake2_m2_2
+[09:04:02] 
+[09:04:02] ===== [1/1] cfg 5 (4chip-noaa) =====
+[09:04:19]   Quake II                         quake2_1024x768x32_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[09:04:19] 
+[09:04:19] captures:
+[09:04:19]   cfg 5  quake2   quake2_1024x768x32_cfg5_4chip-noaa.png
+[09:04:19] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/shots/shot_quake2_m2_2
+[09:04:19] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll

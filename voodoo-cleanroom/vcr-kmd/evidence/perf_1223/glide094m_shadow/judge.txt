@@ -1,0 +1,144 @@
+  ok   cells_cs    cs_warm          m0  
+  ok   cells_cs    cs_warm2         m0  
+  ok   cells_cs    cs_warm3         m0  
+  ok   cells_cs    cs_warm4         m0  
+  ok   cells_cs    cs_warm5         m0  
+  ok   cells_cs    cs_warm6         m0  
+  ok   cells_cs    cs_warm7         m0  
+  ok   cells_cs    cs_warm8         m0  
+  ok   cells_cs    cs_warm9         m0  
+  ok   cells_cs    cs_m0_1          m0  
+  ok   cells_cs    cs_m2_1          m2  
+  ok   cells_cs    cs_m3_1          m3  
+  ok   cells_cs    cs_m3_2          m3  
+  ok   cells_cs    cs_m2_2          m2  
+  ok   cells_cs    cs_m0_2          m0  
+  ok   cells_cs    cs_m0_3          m0  
+  ok   cells_cs    cs_m2_3          m2  
+  ok   cells_cs    cs_m3_3          m3  
+  ok   cells_q2    q2_warm          m0  
+  ok   cells_q2    q2_m0_1          m0  
+  ok   cells_q2    q2_m2_1          m2  
+  ok   cells_q2    q2_m3_1          m3  
+  ok   cells_q2    q2_m3_2          m3  
+  ok   cells_q2    q2_m2_2          m2  
+  ok   cells_q2    q2_m0_2          m0  
+  ok   cells_q2    q2_m0_3          m0  
+  ok   cells_q2    q2_m2_3          m2  
+  ok   cells_q2    q2_m3_3          m3  
+  ok   cells_q3    q3_16_warm       m0  
+  ok   cells_q3    q3_16_m0_1       m0  
+  ok   cells_q3    q3_16_m2_1       m2  
+  ok   cells_q3    q3_16_m3_1       m3  
+  ok   cells_q3    q3_16_m3_2       m3  
+  ok   cells_q3    q3_16_m2_2       m2  
+  ok   cells_q3    q3_16_m0_2       m0  
+  ok   cells_q3    q3_16_m0_3       m0  
+  ok   cells_q3    q3_16_m2_3       m2  
+  ok   cells_q3    q3_16_m3_3       m3  
+  ok   cells_q3    q3_32_warm       m0  
+  ok   cells_q3    q3_32_m0_1       m0  
+  ok   cells_q3    q3_32_m2_1       m2  
+  ok   cells_q3    q3_32_m3_1       m3  
+  ok   cells_q3    q3_32_m3_2       m3  
+  ok   cells_q3    q3_32_m2_2       m2  
+  ok   cells_q3    q3_32_m0_2       m0  
+  ok   cells_q3    q3_32_m0_3       m0  
+  ok   cells_q3    q3_32_m2_3       m2  
+  ok   cells_q3    q3_32_m3_3       m3  
+  ok   cells_rt    rt16_warm        m0  
+  ok   cells_rt    rt16_m0_1        m0  
+  ok   cells_rt    rt16_m2_1        m2  
+  ok   cells_rt    rt16_m3_1        m3  
+  ok   cells_rt    rt16_m3_2        m3  
+  ok   cells_rt    rt16_m2_2        m2  
+  ok   cells_rt    rt16_m0_2        m0  
+  ok   cells_rt    rt16_m0_3        m0  
+  ok   cells_rt    rt16_m2_3        m2  
+  ok   cells_rt    rt16_m3_3        m3  
+  ok   cells_rt    rt16_m3_4        m3  
+  ok   cells_rt    rt16_m2_4        m2  
+  ok   cells_rt    rt16_m0_4        m0  
+  ok   cells_rt    rt16_m0_5        m0  
+  ok   cells_rt    rt16_m2_5        m2  
+  ok   cells_rt    rt16_m3_5        m3  
+  FAIL cells_tse   tse_warm         m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m0_1         m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m2_1         m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m3_1         m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m3_2         m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m2_2         m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m0_2         m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m0_3         m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m2_3         m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_tse   tse_m3_3         m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_d3    d3_warm          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_d3    d3_m0_1          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_d3    d3_m2_1          m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_d3    d3_m3_1          m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_d3    d3_m3_2          m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_d3    d3_m2_2          m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_d3    d3_m0_2          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ut_warm          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ut_m0_1          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ut_m2_1          m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ut_m3_1          m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ut_m3_2          m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ut_m2_2          m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ut_m0_2          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ug_warm          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ug_m0_1          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ug_m2_1          m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ug_m3_1          m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ug_m3_2          m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ug_m2_2          m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   ug_m0_2          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   dx_warm          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   dx_m0_1          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   dx_m2_1          m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   dx_m3_1          m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   dx_m3_2          m3  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   dx_m2_2          m2  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  FAIL cells_ue1   dx_m0_2          m0  its log was never fetched (not saved, and not listed absent); no results.csv row (the cell never ran)
+  ok   shots       shot_quake2_m0_1 m0  
+  ok   shots       shot_quake2_m2_1 m2  
+  ok   shots       shot_quake2_m3_1 m3  
+  ok   shots       shot_quake2_m3_2 m3  
+  ok   shots       shot_quake2_m2_2 m2  
+  ok   shots       shot_quake2_m0_2 m0  
+  ok   shots       shot_quake2_m0_3 m0  
+  ok   shots       shot_quake2_m2_3 m2  
+  ok   shots       shot_quake2_m3_3 m3  
+  ok   shots       shot_quake3_m0_1 m0  
+  FAIL shots       shot_quake3_m2_1 m2  no shadow log - the m2 arm is NOT proven to have run
+  FAIL shots       shot_quake3_m3_1 m3  no shadow log - the m3 arm is NOT proven to have run; no log of the capture (it never ran); no PNG captured
+  FAIL shots       shot_quake3_m3_2 m3  no shadow log - the m3 arm is NOT proven to have run; no log of the capture (it never ran); no PNG captured
+  FAIL shots       shot_quake3_m2_2 m2  no shadow log - the m2 arm is NOT proven to have run; no log of the capture (it never ran); no PNG captured
+  FAIL shots       shot_quake3_m0_2 m0  no log of the capture (it never ran); no PNG captured
+  FAIL shots       shot_quake3_m0_3 m0  no log of the capture (it never ran); no PNG captured
+  FAIL shots       shot_quake3_m2_3 m2  no shadow log - the m2 arm is NOT proven to have run; no log of the capture (it never ran); no PNG captured
+  FAIL shots       shot_quake3_m3_3 m3  no shadow log - the m3 arm is NOT proven to have run; no log of the capture (it never ran); no PNG captured
+  knobs the armed contexts ran with (alias cap slice views fence): 1 16384 896 0 65536; 1 16384 896 17 65536
+  lock drains rt16_m2_1: d_lock=2, d_unlock=1, d_lockwt=0
+  lock drains rt16_m2_2: d_lock=2, d_unlock=1, d_lockwt=0
+  lock drains rt16_m2_3: d_lock=2, d_unlock=1, d_lockwt=0
+  lock drains rt16_m2_4: d_lock=2, d_unlock=1, d_lockwt=0
+  lock drains rt16_m2_5: d_lock=2, d_unlock=1, d_lockwt=0
+  lock drains shot_quake2_m2_1: d_lock=1, d_unlock=1, d_lockwt=0
+  lock drains shot_quake2_m3_1: d_lock=0, d_unlock=0, d_lockwt=0
+  lock drains shot_quake2_m3_2: d_lock=0, d_unlock=0, d_lockwt=0
+  lock drains shot_quake2_m2_2: d_lock=1, d_unlock=1, d_lockwt=0
+  lock drains shot_quake2_m2_3: d_lock=1, d_unlock=1, d_lockwt=0
+  lock drains shot_quake2_m3_3: d_lock=0, d_unlock=0, d_lockwt=0
+  ok   frames of cs: 1045 in all 18 cell(s), each of which recorded a count
+  ok   frames of q2: 688 in all 10 cell(s), each of which recorded a count
+  ok   frames of q3_16: 1260 in all 10 cell(s), each of which recorded a count
+  ok   frames of q3_32: 1260 in all 10 cell(s), each of which recorded a count
+  ok   frames of rt16: 421 in all 16 cell(s), each of which recorded a count
+JUDGE: 96 FAIL(s)
+UNPROVEN ON SILICON by this gate (host-only, retro-agent tests/):
+  - drawing inside an LFB lock window (the write-through, d_lockwt): no cell draws while a lock is held - the captures' reads take a lock, nothing draws under it [V host: h5_shadowfifo.c]
+  - a lost context (alt-tab): no cell drives one [V host: h5_shadowfifo.c's lost phase]
+  - a transient ordering fault: every capture is taken after a drain and an idle wait, so a frame shows a dropped or wrong command but not a command that arrived late and was then overwritten [I]
+  - the transport hand-out (grCommandTransportInfoExt2): no title here calls it [V host: the coverage premise and the glue harness's transport case]
+  - a second fullscreen context in one process: refused fence-taken [V host: the glue harness]

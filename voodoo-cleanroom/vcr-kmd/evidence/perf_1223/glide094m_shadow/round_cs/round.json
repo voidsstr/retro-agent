@@ -1,0 +1,318 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-23T08:14:44",
+ "cells": [
+  {
+   "name": "cs_warm",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_warm.log"
+   ],
+   "fps": 50.725,
+   "seconds": 62.8,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_warm2",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_warm2.log"
+   ],
+   "fps": 57.023,
+   "seconds": 54.5,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_warm3",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_warm3.log"
+   ],
+   "fps": 60.787,
+   "seconds": 54.9,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_warm4",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_warm4.log"
+   ],
+   "fps": 63.23,
+   "seconds": 47.9,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_warm5",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_warm5.log"
+   ],
+   "fps": 70.922,
+   "seconds": 47.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_warm6",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_warm6.log"
+   ],
+   "fps": 89.637,
+   "seconds": 48.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_warm7",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_warm7.log"
+   ],
+   "fps": 125.433,
+   "seconds": 41.9,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_warm8",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_warm8.log"
+   ],
+   "fps": 126.019,
+   "seconds": 41.3,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_warm9",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_warm9.log"
+   ],
+   "fps": 128.269,
+   "seconds": 42.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_m0_1",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_m0_1.log"
+   ],
+   "fps": 129.319,
+   "seconds": 41.3,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_m2_1",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=2",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_m2_1.log"
+   ],
+   "fps": 115.781,
+   "seconds": 41.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_m3_1",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=3",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_m3_1.log"
+   ],
+   "fps": 122.284,
+   "seconds": 41.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_m3_2",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=3",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_m3_2.log"
+   ],
+   "fps": 120.963,
+   "seconds": 41.3,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_m2_2",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=2",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_m2_2.log"
+   ],
+   "fps": 116.829,
+   "seconds": 41.4,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_m0_2",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_m0_2.log"
+   ],
+   "fps": 130.795,
+   "seconds": 41.9,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_m0_3",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_m0_3.log"
+   ],
+   "fps": 130.249,
+   "seconds": 41.5,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_m2_3",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=2",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_m2_3.log"
+   ],
+   "fps": 116.068,
+   "seconds": 41.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "cs_m3_3",
+   "title": "cs16:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=3",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_cs_m3_3.log"
+   ],
+   "fps": 122.335,
+   "seconds": 41.7,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "autodeploy_hold": "held by glide094m_shadow/run_gate.sh pid 2330087 until 2026-12-23 12:14:44 (not this round's hold)",
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 113s after going down",
+ "gamesync_before": {
+  "state": "idle",
+  "current_title": "",
+  "elapsed_s": 0,
+  "files_written": 0,
+  "titles_done": 0,
+  "titles_total": 0
+ },
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2026-12-23T08:33:20",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-23T08:33:20"
+}
