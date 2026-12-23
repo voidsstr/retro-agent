@@ -254,6 +254,9 @@ stream was recorded once and replayed through both trees' own code:
   change without a bump, anywhere in the demo.
 - [V] Control: G and B swapped in a copy of B's data list gives `a8592c78...`. The replay sees a
   wrong word.
+- [V] Later, the same three replays through `26b5243`'s own oracle, built unpacked by
+  `voodoo2/tools/pktref_build.sh` (`ec4a016d`): the same three md5s and the same counts
+  (`replay_results/*_26.*` and `oracle26_*` under the raw evidence folder).
 
 What this proves and what it does not:
 - [V] For every draw Quake II makes over mglx's step B, the C path of the two trees writes the
@@ -296,18 +299,23 @@ serial changed, the oracle's check disabled, a plan naming 0b4553a9).
   no step C). Step C on silicon still needs a clean step C in the 86Box VM first, and the user
   present for the first run.
 - **Another job has planned the same inert check under MiniGL 1.48**, the MiniGL `.243`'s
-  Quake II runs (`plans/xport2_inert.json`, `xport2_inert_shot.json`; not committed when this
-  was written). Those plans and this folder's plans all read `out/glide2x_v2.dll`. Keep `out/`
-  as built: `candidate_BUILD.txt` holds its md5s.
+  Quake II runs: `plans/xport2_inert.json` and `xport2_inert_shot.json`, judged by
+  `tools/inertjudge.py` (retro-agent `ec4a016d`). Those plans and this folder's plans all read
+  `out/glide2x_v2.dll`. Keep `out/` as built: `candidate_BUILD.txt` holds its md5s.
 - **mglx's x87 bodies cover only packed-colour layouts.** Over this build a vertex with
   iterated RGB is X Y R G B (A) Z W ..., so mglx writes those packets with its C body. That
   changes what step C costs on the P54C (F7: estimate 1.9-2.4M clocks a frame against 0.90M
   planned). Measure it.
-- **The packet tools still default to the packed oracle.** g2rec's fake transport,
-  `pktdiff.py`, `minigl/wine/q2pkt.sh`, and `test_g2rec_xport.py`, `test_pktdiff.py`,
-  `test_minigl_wine.py` default `PKTREF_FORK` to `build/v2fork-xport` (`26b5243`, packed).
-  Against this build they need `PKTREF_FORK=build/v2fork-xport2` and an unpacked layout
-  model. Those files belong to another job's open work and were not changed here.
+- **The packet tools' oracle is still `26b5243`'s.** Since retro-agent `ec4a016d` (another
+  job) they work in the unpacked form: g2rec's fake transport sends it by default, and
+  `voodoo2/tools/pktref_build.sh` builds the oracle in the form asked for and proves it.
+  `PKTREF_FORK` still defaults to `build/v2fork-xport` (`26b5243`).
+  - [V] Built unpacked by `pktref_build.sh`, `26b5243`'s oracle writes the same packets as
+    `2c02e4c`'s: the three demo1 replays above give the same three md5s, and four of the five
+    examples match once ` serial=+N` is removed.
+  - It cannot read `serial.txt`: the `cull` directive is new in `2c02e4c` (exit 2).
+  - So moving the default to `build/v2fork-xport2` adds only the serial check. Those files
+    belong to another job and were not changed here.
 - Step B and step C still differ in a few clipped polygons that are not convex on screen (an
   XFAIL in `test_minigl_wine.py`; the open decision in `minigl/CHANGELOG.md`). Not changed here.
 
