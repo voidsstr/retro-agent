@@ -20,6 +20,15 @@ Results go to voodoo-cleanroom/voodoo2/results/<stamp>_<label>/: results.json
 captured frames as PNG, and with --vmshot the 86Box display (W98_DISPLAY)
 photographed every --vmshot-every seconds from the launch.
 
+mglx (voodoo-cleanroom/minigl, docs/v2-minigl-plan.md 6.5), staged with
+--gl-driver mglx --gl-dll ../minigl/out/mglx.dll, is recognised by its RT_VERSION
+(ProductName mglx), not by its name. Its log (MGLX_LOG, set to C:\\V2\\mglx.log) is the
+proof it drew: the first line must name the staged file's version, and a STUB or
+UNSUPPORTED line marks the run unverified. --pin NAME=VALUE pins a renderer cvar where
+an early +set would act (through baseq2\\config.cfg - the command line has no room);
+a --gl-dll or --pin run puts config.cfg back afterwards. Every run also looks for a
+dialog (WINLIST, class #32770) left open when the game has gone.
+
     python3 voodoo-cleanroom/voodoo2/v2run.py --port 19930 --dll voodoo-cleanroom/voodoo2/out/glide2x_v2.dll \\
         --shots 2,10,20,30,45,60,80,400,1200 --vmshot 12 --label vm-ours
 
@@ -136,6 +145,246 @@ def run_checks(gl_driver, renderer, staged, trace_requested, trace_lines, family
         out.append("!!! our %s was staged and no trace came back - it did not run, so these numbers "
                    "belong to another Glide" % glide)
     return out
+
+
+# ---- mglx: who drew it, and what it could not do (docs/v2-minigl-plan.md 4.3, 4.4, 5.3, 6.5) ----
+# The renderer string cannot tell mglx from 3dfx's builds: its personalities print 3dfx's strings
+# byte for byte (DN2), so 332 says "3Dfx Interactive Voodoo(tm)" exactly as 332ee07b does. Its
+# identity is its RT_VERSION (FileVersion 0.1.N.0, ProductName mglx) and its log, whose first line
+# is "mglx 0.1.N <git short hash> <build date> personality=<p> exe=<name>". The log is the proof:
+# deleted before the launch, it can only have been written by this run's mglx.dll.
+MGLX_LOG_PATH = WORK + "\\mglx.log"
+VS_KEY = "VS_VERSION_INFO".encode("utf-16-le") + b"\0\0"
+
+
+def _vs_blocks(data, start, end):
+    """(key, type, value offset, value length, block end) of each version-resource block in
+    data[start:end] - the wLength/wValueLength/wType/szKey layout every VS_VERSIONINFO node has,
+    each node on a 32-bit boundary from the node before."""
+    p = start
+    while p + 6 <= end:
+        length, vlen, vtype = struct.unpack_from("<HHH", data, p)
+        if length < 6 or p + length > end:
+            return
+        k = p + 6
+        q = k
+        while q + 1 < p + length and data[q:q + 2] != b"\0\0":
+            q += 2
+        if q + 1 >= p + length:
+            return
+        key = data[k:q].decode("utf-16-le", "replace")
+        v = p + ((q + 2 - p + 3) & ~3)
+        yield key, vtype, v, vlen, p + length
+        p += (length + 3) & ~3
+
+
+def _vs_text(data, v, end):
+    q = v
+    while q + 1 < end and data[q:q + 2] != b"\0\0":
+        q += 2
+    return data[v:q].decode("utf-16-le", "replace")
+
+
+def version_info(data):
+    """((major, minor, build, revision) of VS_FIXEDFILEINFO's file version or None,
+    {string name: value}) of the first version resource in a PE's bytes; (None, {}) if none.
+    Read from the resource bytes themselves, so no PE resource-directory walk is needed."""
+    i = data.find(VS_KEY)
+    if i < 6:
+        return None, {}
+    start = i - 6
+    total, vlen, _ = struct.unpack_from("<HHH", data, start)
+    end = min(len(data), start + total)
+    v = start + ((i + len(VS_KEY) - start + 3) & ~3)
+    fixed = None
+    if vlen >= 52 and v + 52 <= end and struct.unpack_from("<I", data, v)[0] == 0xFEEF04BD:
+        ms, ls = struct.unpack_from("<II", data, v + 8)
+        fixed = (ms >> 16, ms & 0xFFFF, ls >> 16, ls & 0xFFFF)
+    strings = {}
+    child = v + ((vlen + 3) & ~3)
+    for key, _, cv, cvlen, cend in _vs_blocks(data, child, end):
+        if key != "StringFileInfo":
+            continue
+        for _, _, tv, _, tend in _vs_blocks(data, cv, cend):          # StringTable: 040904B0 ...
+            for name, _, sv, _, send in _vs_blocks(data, tv, tend):    # String
+                strings.setdefault(name, _vs_text(data, sv, send))
+    return fixed, strings
+
+
+def mglx_version(data):
+    """'mglx 0.1.N' for a DLL whose RT_VERSION says ProductName mglx, else None (a 3dfx MiniGL
+    carries 3dfx's own version resource, or none)."""
+    fixed, strings = version_info(data or b"")
+    if strings.get("ProductName", "").strip() != "mglx":
+        return None
+    if fixed:
+        return "mglx %d.%d.%d" % fixed[:3]
+    m = re.match(r"\s*(\d+)\.(\d+)\.(\d+)", strings.get("FileVersion", ""))
+    return "mglx %s.%s.%s" % m.groups() if m else None
+
+
+STUB_RE = re.compile(r"!!! STUB\b\s*(\S*)")
+UNSUPPORTED_RE = re.compile(r"!!! UNSUPPORTED\b\s*(.*)")
+
+
+def mglx_log_checks(expected, log, path=MGLX_LOG_PATH):
+    """(what the log says, the '!!!' lines it costs the run) for a run that staged mglx `expected`
+    ('mglx 0.1.N'). log: the bytes DOWNLOADed from MGLX_LOG, None when there was none. A run of
+    mglx is evidence only when its log proves this build drew it and says it hit no stub, no
+    unsupported argument and no cap."""
+    info = {"expected": expected, "first_line": None, "first_line_ok": False, "lines": 0,
+            "stub_lines": [], "unsupported_lines": [], "other_bang_lines": [], "truncated": False,
+            "size": None, "md5": None}
+    if log is None:
+        return info, ["!!! mglx was staged and no log came back (%s) - nothing proves mglx drew this "
+                      "run" % path]
+    text = log.decode("latin-1", "replace")
+    lines = text.splitlines()
+    info.update(lines=len(lines), size=len(log), md5=md5(log))
+    out = []
+    first = lines[0].strip() if lines else ""
+    info["first_line"] = first
+    # whole words: a log saying "mglx 0.1.12" was not written by "mglx 0.1.1"
+    info["first_line_ok"] = first.split()[:2] == expected.split()
+    if not info["first_line_ok"]:
+        out.append("!!! mglx.log's first line is %r, not the staged build's %s - another build wrote "
+                   "it, or none started" % (first[:80], expected))
+    for ln in lines:
+        s, u = STUB_RE.search(ln), UNSUPPORTED_RE.search(ln)
+        if s:
+            info["stub_lines"].append(ln.strip())
+        elif u:
+            info["unsupported_lines"].append(ln.strip())
+        elif "!!!" in ln:
+            info["other_bang_lines"].append(ln.strip())
+        if "log truncated" in ln:
+            info["truncated"] = True
+    if info["stub_lines"]:
+        out.append("!!! mglx.log: the game called %d stub(s) - %s" % (
+            len(info["stub_lines"]), ", ".join(STUB_RE.search(x).group(1) for x in info["stub_lines"][:8])))
+    if info["unsupported_lines"]:
+        out.append("!!! mglx.log: %d UNSUPPORTED line(s) - %s" % (
+            len(info["unsupported_lines"]), "; ".join(info["unsupported_lines"][:4])))
+    if info["other_bang_lines"]:
+        out.append("!!! mglx.log: %d other '!!!' line(s) - %s" % (
+            len(info["other_bang_lines"]), "; ".join(info["other_bang_lines"][:4])))
+    if info["truncated"]:
+        out.append("!!! mglx.log reached MGLX_LOG_MAX ('log truncated'): a STUB or UNSUPPORTED line "
+                   "after the cap would be lost")
+    return info, out
+
+
+# ---- --pin: a renderer cvar set where an early +set acts (docs/v2-minigl-plan.md 6.5, R25) --------
+# The renderer cvars both arms of every mglx plan pin. They are CVAR_ARCHIVE (ref_gl R_Register), so
+# the box's baseq2\config.cfg decides them otherwise, and one unexpected value changes the GL stream:
+# gl_ext_multitexture 0 draws the world in two passes, gl_vertex_arrays 1 sends the alias models
+# through glArrayElement (an M1 stub), a trilinear gl_texturemode takes a mapping nobody has observed,
+# gl_finish 1 adds a glFinish to every frame. vid_gamma is left alone: it reaches only the
+# environment and the CLUT, which the shots do not see.
+MGLX_PINS = (("gl_ext_multitexture", "1"), ("gl_ext_palettedtexture", "1"),
+             ("gl_ext_swapinterval", "1"), ("gl_ext_compiled_vertex_array", "1"),
+             ("gl_ext_pointparameters", "1"), ("gl_vertex_arrays", "0"), ("gl_finish", "0"),
+             ("gl_texturemode", "GL_LINEAR_MIPMAP_NEAREST"), ("gl_texturealphamode", "default"),
+             ("gl_texturesolidmode", "default"), ("gl_modulate", "1"), ("gl_shadows", "0"))
+# Why not --cvar: COMMAND.COM keeps 127 characters of the game line (run_bat), and the twelve pins
+# alone take about 340. Where they go instead, from Quake II 3.20's Qcommon_Init: the command line's
+# +sets, exec default.cfg, exec config.cfg, the +sets again, then VID_Init loads the renderer, which
+# reads them. So the run's copy of baseq2\config.cfg ends with "exec v2pins.cfg", and v2pins.cfg sets
+# the pins: after everything config.cfg says and before the renderer, where an early +set acts (the
+# command line's own +sets still follow, and still win). One exec line, not the pins themselves,
+# because exec inserts the WHOLE file into Quake II's 8 KB command buffer and an overflow drops it
+# all ("Cbuf_AddText: overflow", printed before qconsole.log opens). Quake II rewrites config.cfg
+# at every clean quit - with the pinned values and the run's gl_driver in it - so the original is
+# downloaded first and put back after the run, and the rewrite is read to confirm every pin held.
+PINS_CFG = "v2pins.cfg"
+PIN_LINES = ("// v2run.py --pin: the line below is this run's, and the file is put back after it",
+             "exec " + PINS_CFG)
+PIN_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
+Q2_CMD_BUFFER = 8192          # qcommon/cmd.c cmd_text_buf
+CFG_SET_RE = re.compile(r'^\s*set\s+(\S+)\s+(?:"([^"]*)"|(\S+))', re.M)
+
+
+def pin_spec(spec):
+    """(name, value) of one --pin NAME=VALUE; ValueError for a name that is not a cvar's or a value
+    a config line cannot carry"""
+    if "=" not in spec:
+        raise ValueError("--pin wants NAME=VALUE, not %r" % spec)
+    name, value = spec.split("=", 1)
+    if not PIN_NAME_RE.match(name) or not value or any(ch in value for ch in '";\r\n') \
+            or value != value.strip():
+        raise ValueError("--pin %r: a cvar name and a non-empty value without quotes, ';' or "
+                         "line breaks" % spec)
+    return name, value
+
+
+def config_cvars(data):
+    """{cvar: value} of the set lines in a Quake II config file's bytes (later lines win)"""
+    out = {}
+    for m in CFG_SET_RE.finditer((data or b"").decode("latin-1", "replace")):
+        out[m.group(1)] = m.group(2) if m.group(2) is not None else m.group(3)
+    return out
+
+
+def pins_cfg(pins):
+    return "\r\n".join(["// written per run by v2run.py --pin"]
+                       + ['set %s "%s"' % kv for kv in pins] + [""]).encode("ascii")
+
+
+def pinned_config(original):
+    """the run's config.cfg: the box's own (None: there was none), then the exec of v2pins.cfg"""
+    body = original or b""
+    if body and not body.endswith(b"\n"):
+        body += b"\r\n"
+    return body + "\r\n".join(PIN_LINES + ("",)).encode("ascii")
+
+
+def config_fits(pinned, game_args_text):
+    """does exec config.cfg still fit Quake II's command buffer beside what waits behind it (the
+    command line's second +set pass)? An overflow drops the whole file, silently"""
+    return len(pinned) + len(game_args_text) + 64 < Q2_CMD_BUFFER
+
+
+def pin_checks(pins, after_run):
+    """'!!!' lines when Quake II's own rewrite of config.cfg at quit does not carry every pinned value
+    (its cvars are written as they were at quit; R_Init changes none of these). after_run None or
+    still holding our exec line: Quake II did not rewrite it (no clean quit), so nothing confirms."""
+    if not pins:
+        return []
+    if after_run is None or PIN_LINES[1].encode() in after_run:
+        return ["!!! config.cfg is %s after the run, not Quake II's rewrite at quit - nothing confirms "
+                "the pins held" % ("missing" if after_run is None else "still ours")]
+    seen = config_cvars(after_run)
+    bad = ["%s=%s (config.cfg says %s)" % (k, v, seen.get(k)) for k, v in pins if seen.get(k) != v]
+    return ["!!! pins that did not hold: " + ", ".join(bad)] if bad else []
+
+
+def cfg_info(data):
+    if data is None:
+        return None
+    cv = config_cvars(data)
+    return {"size": len(data), "md5": md5(data), "gl_driver": cv.get("gl_driver"),
+            "pins_seen": {k: cv.get(k) for k, _ in MGLX_PINS}}
+
+
+# ---- dialogs: a run that leaves one up is not a clean run (plan 1.3, correctness) -----------------
+def dialogs(winlist_text):
+    """[{hwnd, title, pid}] of the #32770 windows in a WINLIST answer (agent/src/input.c; an older
+    agent answered a bare list)"""
+    j = json.loads(winlist_text)
+    wins = j if isinstance(j, list) else j.get("windows", [])
+    return [{"hwnd": w.get("hwnd"), "title": w.get("title", ""), "pid": w.get("pid")}
+            for w in wins if w.get("class") == "#32770"]
+
+
+def dialog_checks(before, after):
+    """'!!!' lines for the dialogs up once the game has gone - every one, the run's or not, since a
+    benchmark box must have none; a dialog that was already up before the launch says so"""
+    if after is None:
+        return ["!!! WINLIST could not be read after the run - no dialog check"]
+    had = {d["hwnd"] for d in (before or [])}
+    return ["!!! a dialog was left open after the run: %r (pid %s)%s" % (
+        d["title"], d["pid"], " - it was up before the launch too" if d["hwnd"] in had else "")
+        for d in after]
 
 
 def md5(b):
@@ -271,6 +520,49 @@ class Box:
         if back is None or md5(back) != md5(data):
             raise RuntimeError("UPLOAD %s did not land (%s)" % (path, "missing" if back is None else "md5 differs"))
 
+    async def winlist_dialogs(self):
+        """the #32770 windows up now, or None when WINLIST cannot be read"""
+        try:
+            st, d = await self.cmd("WINLIST")
+            return None if st == 0xFF else dialogs(d)
+        except (ValueError, KeyError, AttributeError):
+            return None
+
+
+def add_restore_error(res, msg):
+    res["restore_error"] = res["restore_error"] + "; " + msg if res.get("restore_error") else msg
+
+
+async def restore_config(box, gd, cfg, saved, pins, out, res, ran=True):
+    """After a --gl-dll or --pin run: keep Quake II's rewrite of config.cfg (config.cfg.after_run),
+    confirm the pins from it, and put the box's own file back (none before: delete it). A restore
+    that does not land is a restore_error, which stops a batch. ran False: the game was never
+    launched, so there is no rewrite to judge the pins by."""
+    info = res.setdefault("config_cfg", {})
+    try:
+        after = await box.read(cfg)
+        if after is not None:
+            with open(os.path.join(out, "config.cfg.after_run"), "wb") as f:
+                f.write(after)
+        info["after_run"] = cfg_info(after)
+        bad = pin_checks(pins, after) if ran else []
+        res.setdefault("unverified", []).extend(bad)
+        info["pins_held"] = (not bad) if pins and ran else None
+        if pins:
+            await box.cmd("DELETE " + gd + "\\baseq2\\" + PINS_CFG)
+        if saved is not None:
+            await box.put(cfg, saved)
+        else:
+            await box.cmd("DELETE " + cfg)
+        back = await box.read(cfg)
+        ok = back is None if saved is None else (back is not None and md5(back) == md5(saved))
+        info["restored"] = ok
+        if not ok:
+            add_restore_error(res, "baseq2\\config.cfg was NOT put back")
+    except Exception as e:  # noqa: BLE001 - a failed restore is reported; the rest of the finally runs
+        info["restored"] = False
+        add_restore_error(res, "baseq2\\config.cfg was NOT put back (%s)" % e)
+
 
 async def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -308,6 +600,11 @@ async def main():
     ap.add_argument("--late", action="append", default=[], type=lambda kv: tuple(kv.split("=", 1)),
                     help="quake2: NAME=VALUE set in bench.cfg just before demomap (a cvar read at map "
                          "load, such as s_loadas8bit, which fleetres.cfg would otherwise reset)")
+    ap.add_argument("--pin", action="append", default=[], type=pin_spec, metavar="NAME=VALUE",
+                    help="quake2: a renderer cvar set where an early +set acts, for the ones the "
+                         "127-character command line has no room for (through baseq2\\config.cfg, "
+                         "which is put back after the run, and confirmed from Quake II's rewrite of "
+                         "it); the mglx plans pin MGLX_PINS in both arms")
     ap.add_argument("--timeout", type=int, default=240)
     ap.add_argument("--poll", type=int, default=8)
     ap.add_argument("--vmshot", type=float, default=0.0,
@@ -344,7 +641,29 @@ async def main():
            "gl_dll": ({"name": gl_stage[0], "source": gl_stage[2], "md5": md5(gl_stage[1]),
                        "size": len(gl_stage[1])} if gl_stage else None),
            "demo": a.demo, "mode": a.mode,
-           "env": dict(a.env), "cvars": dict(a.cvar), "late": dict(a.late), "shots": a.shots}
+           "env": dict(a.env), "cvars": dict(a.cvar), "late": dict(a.late), "shots": a.shots,
+           "pins": dict(a.pin)}
+    if len({k for k, _ in a.pin}) != len(a.pin):
+        raise SystemExit("--pin names a cvar twice")
+    # mglx is known by its RT_VERSION; a --gl-driver mglx whose bytes are not mglx proves nothing
+    mglx = mglx_version(gl_stage[1]) if gl_stage else None
+    more = []
+    if a.gl_driver == "mglx" and not mglx:
+        more.append("!!! --gl-driver mglx, but the staged %s carries no mglx RT_VERSION - this is not "
+                    "mglx's run" % (gl_stage[2] if gl_stage else "(nothing: no --gl-dll)"))
+    mglx_log = None
+    if mglx:
+        given = dict(a.env).get("MGLX_LOG")
+        mglx_log = None if (given or "").strip().lower() == "off" else (given or MGLX_LOG_PATH)
+        res["mglx_log"] = mglx_log
+        if mglx_log is None:
+            more.append("!!! MGLX_LOG=off: mglx's log is the proof it drew - this run proves nothing "
+                        "about which MiniGL drew it")
+    cfg = gd + "\\baseq2\\config.cfg"
+    cfg_managed = bool(gl_stage or a.pin)     # Quake II writes the run's gl_driver and pins back
+    cfg_saved = None                          # (bytes or None for none) once it has been read
+    cfg_touched = False
+    launched = False
 
     c = RetroConnection(a.host, a.port)
     await c.connect(SECRET, timeout=20.0)
@@ -395,20 +714,47 @@ async def main():
             if a.prof_skip:
                 env.append(("FX_V2_PROF_SKIP", str(a.prof_skip)))
             res["prof_note"] = "FX_V2_PROF was set: the sampler costs a few percent - not a timing"
+        if mglx_log:
+            # deleted first and checked gone: a log left by an earlier run would prove nothing
+            if "MGLX_LOG" not in dict(a.env):
+                env.append(("MGLX_LOG", mglx_log))
+            await box.cmd("DELETE " + mglx_log)
+            if await box.exists(mglx_log):
+                raise RuntimeError("%s could not be deleted - it would stand as this run's log" % mglx_log)
         log = gd + "\\baseq2\\qconsole.log"
         await box.cmd("DELETE " + log)
         await box.put(gd + "\\baseq2\\bench.cfg", bench_cfg(a.demo, a.nextserver, a.late))
         res["nextserver"] = a.nextserver
         await box.put(gd + "\\baseq2\\fleetres.cfg", fleetres_cfg(a.gl_driver, Q2_MODES[(w, h)]))
         args = game_args(a.gl_driver, Q2_MODES[(w, h)], a.cvar)
+        if cfg_managed:
+            # the box's config.cfg, kept and put back after the run (R21): Quake II rewrites it at quit
+            if await box.exists(cfg):
+                cfg_saved = await box.read(cfg)
+                if cfg_saved is None:
+                    raise RuntimeError("%s exists but could not be read - not touching it" % cfg)
+            res["config_cfg"] = {"before": cfg_info(cfg_saved), "pinned": bool(a.pin)}
+            if cfg_saved is not None:
+                with open(os.path.join(out, "config.cfg.original"), "wb") as f:
+                    f.write(cfg_saved)
+            cfg_touched = True
+            if a.pin:
+                pinned = pinned_config(cfg_saved)
+                if not config_fits(pinned, args):
+                    raise RuntimeError("config.cfg with the pin line is %d bytes: Quake II's %d-byte "
+                                       "command buffer would drop it whole" % (len(pinned), Q2_CMD_BUFFER))
+                await box.put(gd + "\\baseq2\\" + PINS_CFG, pins_cfg(a.pin))
+                await box.put(cfg, pinned)
         await box.put(WORK + "\\RUN.BAT", run_bat(gd, "quake2.exe", args, trace,
                                                    WORK + "\\S", ",".join(map(str, shot_list)), env))
+        res["dialogs_before"] = await box.winlist_dialogs()
         # COMMAND.COM with room for the variables (a default one can run out)
         line = r"LAUNCH C:\WINDOWS\COMMAND.COM /E:4096 /C %s\RUN.BAT" % WORK
         if len(line) - 7 > 127:
             raise RuntimeError("launch line too long")
         t0 = time.time()
         await box.ok(line)
+        launched = True
 
         frames = []
         if a.vmshot > 0:
@@ -449,6 +795,8 @@ async def main():
             if not await box.running("QUAKE2.EXE"):
                 break
         else:
+            # what was up while it would not quit (a crash or error box is a #32770 too)
+            res["dialogs_at_quit"] = await box.winlist_dialogs()
             # a disconnected client's console is already open: type quit there first. TILDE on a
             # disconnected client runs "d1" (the demo loop) rather than opening the console.
             for keys in (("UIKEY TEXT:quit", "UIKEY RETURN"),
@@ -463,6 +811,18 @@ async def main():
                 await box.kill("QUAKE2.EXE")
                 res["note"] = "quake2.exe had to be killed: DirectSound may be degraded until a reboot"
         await asyncio.sleep(3)
+        # before DESKFIX9 and close_dos_boxes (the finally), which answer what they find
+        res["dialogs_after"] = await box.winlist_dialogs()
+        more += dialog_checks(res["dialogs_before"], res["dialogs_after"])
+
+        # mglx's log: fetched with DOWNLOAD (never EXEC type, on Win9x), capped at MGLX_LOG_MAX
+        if mglx_log:
+            lg = await box.read(mglx_log)
+            if lg is not None:
+                with open(os.path.join(out, "mglx.log"), "wb") as f:
+                    f.write(lg)
+            res["mglx"], lines = mglx_log_checks(mglx, lg, mglx_log)
+            more += lines
 
         # the flight recorder and the captures
         if trace:
@@ -497,10 +857,12 @@ async def main():
         res["shots_got"] = got
         res["unverified"] = run_checks(a.gl_driver, res.get("renderer"),
                                        {n: b is not None for n, b, _ in stage}, bool(trace),
-                                       res.get("trace_lines"), family=family)
+                                       res.get("trace_lines"), family=family) + more
     finally:
         try:
             if not await box.running("QUAKE2.EXE"):
+                if cfg_touched:      # first: it reports its own failure and never raises
+                    await restore_config(box, gd, cfg, cfg_saved, a.pin, out, res, launched)
                 for name, local, _ in stage:
                     here = gd + "\\" + name
                     if local is not None:
@@ -511,9 +873,9 @@ async def main():
                     res.setdefault("game_local_after", {})[name] = \
                         None if back is None else {"size": len(back), "md5": md5(back)}
                     if name in saved and (back is None or md5(back) != md5(saved[name])):
-                        res["restore_error"] = "the original game-local %s was NOT put back" % name
+                        add_restore_error(res, "the original game-local %s was NOT put back" % name)
                     if name not in saved and back is not None:
-                        res["restore_error"] = "%s is still in the game folder" % name
+                        add_restore_error(res, "%s is still in the game folder" % name)
             else:
                 res["restore_error"] = "quake2.exe still running - the game folder was left as it is"
             await box.cmd("DELETE " + gd + "\\baseq2\\bench.cfg")

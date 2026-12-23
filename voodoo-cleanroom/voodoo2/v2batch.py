@@ -25,6 +25,10 @@ What it adds to running v2run.py by hand, each for a reason this lane has paid f
 - **It reads each cell's results.json, not v2run's exit code**, and writes a summary
   (summary.json, summary.md) naming every cell's Glide md5s, fps and notes.
 - Paths in "args" that exist relative to this directory are made absolute.
+- **It DOWNLOADs the game's baseq2\\config.cfg into the batch folder before the first cell
+  and after the last** (config_before.cfg, config_after.cfg; summary.json "config_cfg"):
+  Quake II archives the renderer cvars and gl_driver there, nobody had read .243's, and the
+  mglx gate needs it naming 3dfxgl again at the end (docs/v2-minigl-plan.md 1.3, 6.5, R21, R25).
 
 The batch's own folder is results/batch_<stamp>_<name>/: plan.json, batch.log, and the
 summary; each cell's run folder is the usual results/<stamp>_<label>/, named in the summary.
@@ -45,6 +49,7 @@ from client.retro_protocol import RetroConnection  # noqa: E402
 
 SECRET = os.environ.get("RETRO_AGENT_SECRET", "retro-agent-secret")
 BUSY = ("sizing", "copying")          # agent/src/gamesync.c state names
+GAME_DIR_DEFAULT = r"C:\Games\Quake2Win9x"   # v2run.py --game-dir's default
 
 
 def log(fh, msg):
@@ -61,6 +66,41 @@ async def agent_json(host, port, cmd, timeout=20.0):
         return json.loads(await c.command_text(cmd))
     finally:
         await c.close()
+
+
+async def agent_download(host, port, path, timeout=20.0):
+    """the bytes of a file on the box (DOWNLOAD, never EXEC type), or None when it has none"""
+    c = RetroConnection(host, port)
+    await c.connect(SECRET, timeout=timeout)
+    try:
+        st, d = await c.send_command("DOWNLOAD " + path)
+        return d if st == 1 or (st == 0 and d and not d.startswith(b"ERR")) else None
+    finally:
+        await c.close()
+
+
+def game_dir_of(plan):
+    """the --game-dir the plan's cells run in: the last one given, as argparse takes it, from the
+    common args and then the first cell's"""
+    gd = GAME_DIR_DEFAULT
+    args = list(plan.get("common", [])) + list((plan.get("cells") or [{}])[0].get("args", []))
+    for i, x in enumerate(args[:-1]):
+        if x == "--game-dir":
+            gd = args[i + 1]
+    return gd.rstrip("\\")
+
+
+def config_record(bdir, name, data):
+    """config.cfg as found: saved under bdir/name, summarised (v2run.cfg_info) - None if absent"""
+    if data is None:
+        return None
+    with open(os.path.join(bdir, name), "wb") as f:
+        f.write(data)
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import v2run
+    return dict(v2run.cfg_info(data), file=name)
 
 
 async def ping(host, port):
@@ -143,6 +183,7 @@ async def main():
     fh = open(os.path.join(bdir, "batch.log"), "w")
     why = "v2batch.py pid %d (%s)" % (os.getpid(), plan.get("name", "batch"))
     cells_out = []
+    cfgs = {}
     stopped = None
     try:
         log(fh, "batch %s on %s:%d - %d cell(s)" % (plan.get("name"), a.host, a.port, len(plan["cells"])))
@@ -164,6 +205,16 @@ async def main():
             log(fh, "agent back; settling %d s" % a.settle)
             await asyncio.sleep(a.settle)
             await wait_sync_idle(fh, a.host, a.port, a.sync_wait)
+        cfg_path = game_dir_of(plan) + "\\baseq2\\config.cfg"
+        cfgs["path"] = cfg_path
+        try:
+            before = await agent_download(a.host, a.port, cfg_path)
+        except Exception as e:  # noqa: BLE001 - no cell runs without the box's own config.cfg on record
+            raise RuntimeError("%s could not be read before the first cell (%s: %s)"
+                               % (cfg_path, type(e).__name__, e))
+        cfgs["before"] = config_record(bdir, "config_before.cfg", before)
+        log(fh, "config.cfg before the first cell: %s" % (
+            "none on the box" if cfgs["before"] is None else "%(size)d bytes, gl_driver %(gl_driver)s" % cfgs["before"]))
         for i, cell in enumerate(plan["cells"], 1):
             hold(a.host, a.cell_hold, why)
             args = [sys.executable, os.path.join(HERE, "v2run.py"), "--host", a.host, "--port", str(a.port),
@@ -180,7 +231,10 @@ async def main():
                    "renderer": res.get("renderer"), "mode_ran": res.get("mode_ran"),
                    "note": res.get("note"), "error": res.get("error") or res.get("restore_error"),
                    "wedged": res.get("wedged"), "prof": bool(res.get("prof")), "shots_got": res.get("shots_got"),
-                   "unverified": res.get("unverified") or []}
+                   "unverified": res.get("unverified") or [],
+                   "gl_dll_md5": (res.get("gl_dll") or {}).get("md5"),
+                   "mglx": (res.get("mglx") or {}).get("expected"), "pins": res.get("pins"),
+                   "dialogs_after": res.get("dialogs_after")}
             cells_out.append(row)
             log(fh, "[%d/%d] %-10s fps %-6s %s%s" % (i, len(plan["cells"]), cell["label"], row["fps"],
                     ", ".join("%s=%s" % (k, v.split(" md5 ")[-1][:8] if " md5 " in v else v)
@@ -202,10 +256,20 @@ async def main():
     except Exception as e:  # noqa: BLE001
         stopped = "%s: %s" % (type(e).__name__, e)
     finally:
+        if "path" in cfgs:
+            try:
+                cfgs["after"] = config_record(bdir, "config_after.cfg",
+                                              await agent_download(a.host, a.port, cfgs["path"]))
+                log(fh, "config.cfg after the last cell: %s" % (
+                    "none on the box" if cfgs["after"] is None else "%(size)d bytes, gl_driver %(gl_driver)s" % cfgs["after"]))
+            except Exception as e:  # noqa: BLE001 - the summary says it could not be read
+                cfgs["after"] = {"error": "%s: %s" % (type(e).__name__, e)}
+                log(fh, "config.cfg after the last cell could not be read: %s" % cfgs["after"]["error"])
         release(a.host)
         if stopped:
             log(fh, "STOPPED: %s" % stopped)
-        summ = {"name": plan.get("name"), "host": a.host, "when": stamp, "stopped": stopped, "cells": cells_out}
+        summ = {"name": plan.get("name"), "host": a.host, "when": stamp, "stopped": stopped,
+                "reboot": bool(a.reboot), "config_cfg": cfgs, "cells": cells_out}
         json.dump(summ, open(os.path.join(bdir, "summary.json"), "w"), indent=1)
         with open(os.path.join(bdir, "summary.md"), "w") as f:
             f.write("| # | cell | driver | Glide | fps | notes |\n|---|---|---|---|---|---|\n")
@@ -216,6 +280,11 @@ async def main():
                                               c["note"], c["error"], *c.get("unverified", [])) if x)
                 f.write("| %d | %s | %s | %s | %s | %s |\n" % (c["cell"], c["label"], c["gl_driver"], g,
                                                                c["fps"], notes))
+            for k in ("before", "after"):
+                v = cfgs.get(k)
+                if k in cfgs:
+                    f.write("\nconfig.cfg %s: %s\n" % (k, "none" if v is None else v.get("error") or
+                                                       "gl_driver %s, md5 %s" % (v.get("gl_driver"), v.get("md5"))))
             if stopped:
                 f.write("\n**Stopped:** %s\n" % stopped)
         log(fh, "summary: %s" % os.path.relpath(os.path.join(bdir, "summary.md"), ROOT))
