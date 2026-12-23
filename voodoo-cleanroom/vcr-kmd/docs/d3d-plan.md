@@ -158,7 +158,9 @@ ran 4-6 fps at 1280x960. The causes, from `reports/perf.md`:
 - **The repo's test rules apply.** Each fix lands with a native test of its state-to-register translation (G77
   builds the harness), a d3dprobe check, and an entry in `tests/README.md`.
 - **The `.124` rules apply.**
-  - D3D titles are run only with someone watching; Max Payne only with the user present.
+  - D3D titles may run unattended. The operator withdrew the old "only with someone watching" rule on
+    2026-12-23 ("ignore / remove that rule you can launch cs source"). Max Payne is a separate rule:
+    it stays blocked until M1.4 (G04), because it is the one title that has frozen this HAL.
   - No vcrctl, vcrlog or fbshot while a D3D title runs.
   - Mode switches at least 5 s apart, through `vcr_pace.h` or `--pace 5000`.
   - Never `taskkill /f` a fullscreen Glide game.
