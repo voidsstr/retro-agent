@@ -1,0 +1,144 @@
+{
+ "host": "192.168.1.243",
+ "work": "E:\\V2DITH",
+ "exe": {
+  "md5": "f497d66c9158ef5cf3f29aceab4f3e36",
+  "size": 14848
+ },
+ "runs": [
+  {
+   "label": "g2_3dfx",
+   "api": 2,
+   "env": {},
+   "tag": "R00",
+   "dll": "system",
+   "batch": "@echo off\r\nset FX_GLIDE_NO_SPLASH=1\r\nset SSTH3_ALPHADITHERMODE=\r\nset FX_GLIDE_NO_DITHER_SUB=\r\nE:\r\ncd \\V2DITH\r\nE:\\V2DITH\\V2DITH.EXE 2 R00\r\ncls\r\n",
+   "seconds": 6.0,
+   "exited": true,
+   "dialogs_after": [],
+   "log": "v2dither 1 api=2 tag=R00 dir=E:\\V2DITH\r\nenv FX_GLIDE_NO_SPLASH=1\r\nenv SSTH3_ALPHADITHERMODE (unset)\r\nenv FX_GLIDE_NO_DITHER_SUB (unset)\r\nenv FX_GLIDE_ALLOC_COLOR (unset)\r\nenv FX_GLIDE_ALLOC_AUX (unset)\r\nmodule C:\\WINDOWS\\SYSTEM\\GLIDE2X.DLL size=226304\r\ngrGlideGetVersion 2.56.00.0459\r\nhw num_sst=1 type=0 fbRam=4 fbiRev=260 nTexelfx=2 sli=0 tmu0=4/4 tmu1=4/4\r\ngrSstWinOpen 640x480 60Hz 2 colour + 1 aux -> 1\r\nscene 0 dither=-1 redither=0 read=1 fnv=5b431ccf file=E:\\V2DITH\\R000.RAW write=ok\r\nscene 1 dither=2 redither=0 read=1 fnv=5b431ccf file=E:\\V2DITH\\R001.RAW write=ok\r\nscene 2 dither=1 redither=0 read=1 fnv=6cbdd21b file=E:\\V2DITH\\R002.RAW write=ok\r\nscene 3 dither=0 redither=0 read=1 fnv=a41451b9 file=E:\\V2DITH\\R003.RAW write=ok\r\nscene 4 dither=2 redither=0 read=1 fnv=5b431ccf file=E:\\V2DITH\\R004.RAW write=ok\r\nscene 5 dither=1 redither=1 read=1 fnv=6cbdd21b file=E:\\V2DITH\\R005.RAW write=ok\r\nclosed\r\ndone\r\n",
+   "frames": [
+    {
+     "scene": 0,
+     "md5": "42af60e1edd754bfc590da9a1433dd64",
+     "size": 614432
+    },
+    {
+     "scene": 1,
+     "md5": "cf1ab2145806bb5881bb79062d04e0e7",
+     "size": 614432
+    },
+    {
+     "scene": 2,
+     "md5": "ca90b48430aeba8d2f97ac94acff14c6",
+     "size": 614432
+    },
+    {
+     "scene": 3,
+     "md5": "3a57f31c68333a582eed90ab179fa647",
+     "size": 614432
+    },
+    {
+     "scene": 4,
+     "md5": "6f190dd2621659769b024ca7c7de9d40",
+     "size": 614432
+    },
+    {
+     "scene": 5,
+     "md5": "dba170fc2a8f7fe86c1fbfecd2f80b96",
+     "size": 614432
+    }
+   ]
+  },
+  {
+   "label": "g2_b2",
+   "api": 2,
+   "env": {},
+   "tag": "R01",
+   "dll": {
+    "file": "/home/voidsstr/.cache/v2iter-apply/dlls/B2/glide2x_v2.dll",
+    "md5": "cff8df2dc0681bf6608c34b6b32f42da",
+    "size": 238606,
+    "staged_as": "E:\\V2DITH\\glide2x.dll"
+   },
+   "batch": "@echo off\r\nset FX_GLIDE_NO_SPLASH=1\r\nset SSTH3_ALPHADITHERMODE=\r\nset FX_GLIDE_NO_DITHER_SUB=\r\nE:\r\ncd \\V2DITH\r\nE:\\V2DITH\\V2DITH.EXE 2 R01\r\ncls\r\n",
+   "seconds": 4.5,
+   "exited": true,
+   "dialogs_after": [],
+   "log": "v2dither 1 api=2 tag=R01 dir=E:\\V2DITH\r\nenv FX_GLIDE_NO_SPLASH=1\r\nenv SSTH3_ALPHADITHERMODE (unset)\r\nenv FX_GLIDE_NO_DITHER_SUB (unset)\r\nenv FX_GLIDE_ALLOC_COLOR (unset)\r\nenv FX_GLIDE_ALLOC_AUX (unset)\r\nmodule E:\\V2DITH\\GLIDE2X.DLL size=238606\r\ngrGlideGetVersion 2.56\r\nhw num_sst=1 type=0 fbRam=4 fbiRev=260 nTexelfx=2 sli=0 tmu0=4/4 tmu1=4/4\r\ngrSstWinOpen 640x480 60Hz 2 colour + 1 aux -> 1\r\nscene 0 dither=-1 redither=0 read=1 fnv=5b431ccf file=E:\\V2DITH\\R010.RAW write=ok\r\nscene 1 dither=2 redither=0 read=1 fnv=5b431ccf file=E:\\V2DITH\\R011.RAW write=ok\r\nscene 2 dither=1 redither=0 read=1 fnv=6cbdd21b file=E:\\V2DITH\\R012.RAW write=ok\r\nscene 3 dither=0 redither=0 read=1 fnv=a41451b9 file=E:\\V2DITH\\R013.RAW write=ok\r\nscene 4 dither=2 redither=0 read=1 fnv=5b431ccf file=E:\\V2DITH\\R014.RAW write=ok\r\nscene 5 dither=1 redither=1 read=1 fnv=6cbdd21b file=E:\\V2DITH\\R015.RAW write=ok\r\nclosed\r\ndone\r\n",
+   "frames": [
+    {
+     "scene": 0,
+     "md5": "42af60e1edd754bfc590da9a1433dd64",
+     "size": 614432
+    },
+    {
+     "scene": 1,
+     "md5": "cf1ab2145806bb5881bb79062d04e0e7",
+     "size": 614432
+    },
+    {
+     "scene": 2,
+     "md5": "ca90b48430aeba8d2f97ac94acff14c6",
+     "size": 614432
+    },
+    {
+     "scene": 3,
+     "md5": "3a57f31c68333a582eed90ab179fa647",
+     "size": 614432
+    },
+    {
+     "scene": 4,
+     "md5": "6f190dd2621659769b024ca7c7de9d40",
+     "size": 614432
+    },
+    {
+     "scene": 5,
+     "md5": "dba170fc2a8f7fe86c1fbfecd2f80b96",
+     "size": 614432
+    }
+   ]
+  }
+ ],
+ "before": {
+  "when": "2026-12-22T23:08:02",
+  "registry": {
+   "Software\\3Dfx Interactive\\Voodoo2\\Glide": "{\"root\":\"HKLM\",\"path\":\"Software\\\\3Dfx Interactive\\\\Voodoo2\\\\Glide\",\"values\":[{\"name\":\"(Default)\",\"type\":\"REG_SZ\",\"data\":\"\"},{\"name\":\"SSTV2_RGAMMA\",\"type\":\"REG_SZ\",\"data\":\"1.30\"},{\"name\":\"SSTV2_GGAMMA\",\"type\":\"REG_SZ\",\"data\":\"1.30\"},{\"name\":\"SSTV2_BGAMMA\",\"type\":\"REG_SZ\",\"data\":\"1.30\"}],\"subkeys\":[]}",
+   "Software\\3Dfx Interactive\\Voodoo2": "{\"root\":\"HKLM\",\"path\":\"Software\\\\3Dfx Interactive\\\\Voodoo2\",\"values\":[{\"name\":\"(Default)\",\"type\":\"REG_SZ\",\"data\":\"\"}],\"subkeys\":[\"D3D\",\"Glide\",\"PropPage\"]}"
+  },
+  "voodoo2_ini": {
+   "C:\\WINDOWS": [],
+   "C:\\WINDOWS\\SYSTEM": [],
+   "C:\\WINDOWS\\COMMAND": [],
+   "C:\\": [],
+   "C:\\RETRO_AGENT": []
+  },
+  "files": {
+   "E:\\GAMES\\Quake2Win9x\\glide2x.dll": {
+    "md5": "f469ceea753904b1264f3597b2ec7bfc",
+    "size": 244750
+   }
+  }
+ },
+ "work_removed": true,
+ "after": {
+  "when": "2026-12-22T23:08:35",
+  "registry": {
+   "Software\\3Dfx Interactive\\Voodoo2\\Glide": "{\"root\":\"HKLM\",\"path\":\"Software\\\\3Dfx Interactive\\\\Voodoo2\\\\Glide\",\"values\":[{\"name\":\"(Default)\",\"type\":\"REG_SZ\",\"data\":\"\"},{\"name\":\"SSTV2_RGAMMA\",\"type\":\"REG_SZ\",\"data\":\"1.30\"},{\"name\":\"SSTV2_GGAMMA\",\"type\":\"REG_SZ\",\"data\":\"1.30\"},{\"name\":\"SSTV2_BGAMMA\",\"type\":\"REG_SZ\",\"data\":\"1.30\"}],\"subkeys\":[]}",
+   "Software\\3Dfx Interactive\\Voodoo2": "{\"root\":\"HKLM\",\"path\":\"Software\\\\3Dfx Interactive\\\\Voodoo2\",\"values\":[{\"name\":\"(Default)\",\"type\":\"REG_SZ\",\"data\":\"\"}],\"subkeys\":[\"D3D\",\"Glide\",\"PropPage\"]}"
+  },
+  "voodoo2_ini": {
+   "C:\\WINDOWS": [],
+   "C:\\WINDOWS\\SYSTEM": [],
+   "C:\\WINDOWS\\COMMAND": [],
+   "C:\\": [],
+   "C:\\RETRO_AGENT": []
+  },
+  "files": {
+   "E:\\GAMES\\Quake2Win9x\\glide2x.dll": {
+    "md5": "f469ceea753904b1264f3597b2ec7bfc",
+    "size": 244750
+   }
+  }
+ }
+}

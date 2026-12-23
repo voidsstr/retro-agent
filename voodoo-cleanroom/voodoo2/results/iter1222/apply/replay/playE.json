@@ -1,0 +1,1296 @@
+{
+ "log": "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/voodoo2/results/iter1222/apply/raw/hlcap/g2rec_c3s.log",
+ "session": 1,
+ "window": "420-423",
+ "draw_frames": [
+  420,
+  423
+ ],
+ "bisect": {
+  "frame": 422,
+  "x": [
+   608,
+   639
+  ],
+  "rows": [
+   0,
+   479
+  ],
+  "buffer": 1
+ },
+ "skipped": {
+  "guFogGenerateExp (misc)": 1,
+  "grBufferNumPending (query)": 4
+ },
+ "dropped_downloads": 37128,
+ "compacted_state_calls": 330343,
+ "calls": 31794,
+ "alarms": [],
+ "env": [
+  "get SST_DUALHEAD=1",
+  "FX_GLIDE_SWAPINTERVAL=0",
+  "FX_GLIDE_NO_SPLASH=1",
+  "SST_DUALHEAD=1"
+ ],
+ "snap_reads": [
+  71
+ ],
+ "force_cw": "007f",
+ "ended_at_session_end": false,
+ "reads": [
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 383954,
+   "after": null,
+   "id": 0,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384125,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    631.3125,
+    640.0
+   ],
+   "cw": 127,
+   "id": 1,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384491,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    598.5,
+    640.0
+   ],
+   "cw": 127,
+   "id": 2,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384492,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    598.5,
+    640.0
+   ],
+   "cw": 127,
+   "id": 3,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384493,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    591.875,
+    640.0
+   ],
+   "cw": 127,
+   "id": 4,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384495,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    589.25,
+    640.0
+   ],
+   "cw": 127,
+   "id": 5,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384496,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    589.25,
+    640.0
+   ],
+   "cw": 127,
+   "id": 6,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384497,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    591.875,
+    640.0
+   ],
+   "cw": 127,
+   "id": 7,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384499,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    589.25,
+    640.0
+   ],
+   "cw": 127,
+   "id": 8,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384500,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    591.875,
+    640.0
+   ],
+   "cw": 127,
+   "id": 9,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384501,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    589.25,
+    640.0
+   ],
+   "cw": 127,
+   "id": 10,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384503,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    591.875,
+    640.0
+   ],
+   "cw": 127,
+   "id": 11,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384504,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    598.5,
+    640.0
+   ],
+   "cw": 127,
+   "id": 12,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384505,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    591.875,
+    640.0
+   ],
+   "cw": 127,
+   "id": 13,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384508,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    603.75,
+    640.0
+   ],
+   "cw": 127,
+   "id": 14,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384509,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    603.75,
+    640.0
+   ],
+   "cw": 127,
+   "id": 15,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384510,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    603.75,
+    640.0
+   ],
+   "cw": 127,
+   "id": 16,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384512,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    603.75,
+    640.0
+   ],
+   "cw": 127,
+   "id": 17,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384513,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    603.75,
+    640.0
+   ],
+   "cw": 127,
+   "id": 18,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384514,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    603.75,
+    640.0
+   ],
+   "cw": 127,
+   "id": 19,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384517,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    620.25,
+    640.0
+   ],
+   "cw": 127,
+   "id": 20,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384518,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    620.25,
+    640.0
+   ],
+   "cw": 127,
+   "id": 21,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384519,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    620.25,
+    640.0
+   ],
+   "cw": 127,
+   "id": 22,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384520,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    620.25,
+    640.0
+   ],
+   "cw": 127,
+   "id": 23,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384522,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    619.4375,
+    640.0
+   ],
+   "cw": 127,
+   "id": 24,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384523,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    620.25,
+    640.0
+   ],
+   "cw": 127,
+   "id": 25,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384524,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    619.4375,
+    640.0
+   ],
+   "cw": 127,
+   "id": 26,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384527,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    603.75,
+    610.8125
+   ],
+   "cw": 127,
+   "id": 27,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384559,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    564.9375,
+    620.25
+   ],
+   "cw": 127,
+   "id": 28,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384560,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    573.875,
+    632.5
+   ],
+   "cw": 127,
+   "id": 29,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384562,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    564.3125,
+    620.25
+   ],
+   "cw": 127,
+   "id": 30,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384563,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    564.3125,
+    620.25
+   ],
+   "cw": 127,
+   "id": 31,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384565,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    579.5625,
+    640.0
+   ],
+   "cw": 127,
+   "id": 32,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384566,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    579.5625,
+    640.0
+   ],
+   "cw": 127,
+   "id": 33,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384571,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    579.5625,
+    640.0
+   ],
+   "cw": 127,
+   "id": 34,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384572,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    579.5625,
+    640.0
+   ],
+   "cw": 127,
+   "id": 35,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384573,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    579.5625,
+    640.0
+   ],
+   "cw": 127,
+   "id": 36,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384574,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    620.25,
+    640.0
+   ],
+   "cw": 127,
+   "id": 37,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384575,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    620.25,
+    640.0
+   ],
+   "cw": 127,
+   "id": 38,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384583,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    620.25,
+    640.0
+   ],
+   "cw": 127,
+   "id": 39,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384584,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    620.25,
+    640.0
+   ],
+   "cw": 127,
+   "id": 40,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384585,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    620.25,
+    640.0
+   ],
+   "cw": 127,
+   "id": 41,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384586,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    634.6875,
+    640.0
+   ],
+   "cw": 127,
+   "id": 42,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384594,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    632.5,
+    640.0
+   ],
+   "cw": 127,
+   "id": 43,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384595,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    634.6875,
+    640.0
+   ],
+   "cw": 127,
+   "id": 44,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384596,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    632.5,
+    640.0
+   ],
+   "cw": 127,
+   "id": 45,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384599,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    603.75,
+    610.8125
+   ],
+   "cw": 127,
+   "id": 46,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384608,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    564.9375,
+    620.25
+   ],
+   "cw": 127,
+   "id": 47,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384609,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    570.6875,
+    620.25
+   ],
+   "cw": 127,
+   "id": 48,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384610,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    575.4375,
+    634.6875
+   ],
+   "cw": 127,
+   "id": 49,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384617,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    564.9375,
+    620.25
+   ],
+   "cw": 127,
+   "id": 50,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384620,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    573.875,
+    634.6875
+   ],
+   "cw": 127,
+   "id": 51,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384621,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    573.875,
+    634.6875
+   ],
+   "cw": 127,
+   "id": 52,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384987,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    572.9375,
+    640.0
+   ],
+   "cw": 127,
+   "id": 53,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384988,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    599.75,
+    640.0
+   ],
+   "cw": 127,
+   "id": 54,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384989,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    515.6875,
+    640.0
+   ],
+   "cw": 127,
+   "id": 55,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384990,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    572.9375,
+    640.0
+   ],
+   "cw": 127,
+   "id": 56,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384991,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    515.6875,
+    640.0
+   ],
+   "cw": 127,
+   "id": 57,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384992,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    515.6875,
+    640.0
+   ],
+   "cw": 127,
+   "id": 58,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384993,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    615.25,
+    640.0
+   ],
+   "cw": 127,
+   "id": 59,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384994,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    615.25,
+    640.0
+   ],
+   "cw": 127,
+   "id": 60,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384997,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    599.75,
+    640.0
+   ],
+   "cw": 127,
+   "id": 61,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 384998,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    599.75,
+    640.0
+   ],
+   "cw": 127,
+   "id": 62,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 385002,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    526.5625,
+    640.0
+   ],
+   "cw": 127,
+   "id": 63,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 385003,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    526.5625,
+    640.0
+   ],
+   "cw": 127,
+   "id": 64,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 385004,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    526.5625,
+    640.0
+   ],
+   "cw": 127,
+   "id": 65,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 385005,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    526.5625,
+    640.0
+   ],
+   "cw": 127,
+   "id": 66,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 385006,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    526.5625,
+    619.4375
+   ],
+   "cw": 127,
+   "id": 67,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 385014,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    449.1875,
+    609.375
+   ],
+   "cw": 127,
+   "id": 68,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 385015,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    515.6875,
+    615.25
+   ],
+   "cw": 127,
+   "id": 69,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "bisect",
+   "frame": 422,
+   "event": 385016,
+   "after": "grDrawTriangle v v v",
+   "xs": [
+    449.1875,
+    609.375
+   ],
+   "cw": 127,
+   "id": 70,
+   "buffer": 1,
+   "x": 608,
+   "y": 0,
+   "w": 32,
+   "h": 480
+  },
+  {
+   "kind": "snap",
+   "frame": 423,
+   "event": 391629,
+   "game_md5": "77bea50727450714a884f0d896f74bfa",
+   "game_dump": ".md5 77bea50727450714a884f0d896f74bfa n=614400 lfbr dump=59977680",
+   "id": 71,
+   "buffer": 0,
+   "x": 0,
+   "y": 0,
+   "w": 640,
+   "h": 480
+  }
+ ],
+ "functions": [
+  "_grGlideInit@0",
+  "_grSstSelect@4",
+  "_grSstQueryHardware@4",
+  "_grSstWinOpen@28",
+  "_grBufferSwap@4",
+  "_grSstControl@4",
+  "_grColorMask@8",
+  "_grClipWindow@16",
+  "_grTexClampMode@12",
+  "_grTexCombine@28",
+  "_grRenderBuffer@4",
+  "_grDepthBiasLevel@4",
+  "_grFogColorValue@4",
+  "_grFogTable@4",
+  "_grTexDownloadMipMap@16",
+  "_grTexFilterMode@12",
+  "_grTexMipMapMode@12",
+  "_grDepthBufferMode@4",
+  "_grDepthMask@4",
+  "_grFogMode@4",
+  "_grTexSource@16",
+  "_grColorCombine@20",
+  "_grAlphaCombine@20",
+  "_grAlphaTestReferenceValue@4",
+  "_grTexDownloadTable@12",
+  "_grDepthBufferFunction@4",
+  "_grCullMode@4",
+  "_grAlphaTestFunction@4",
+  "_grAlphaBlendFunction@16",
+  "_grHints@8",
+  "_grDrawTriangle@12"
+ ],
+ "script": {
+  "bytes": 13323432,
+  "md5": "c2a597e217580585683d6a0caa6711f0",
+  "data": 12430596,
+  "cmd_words": 222282
+ }
+}

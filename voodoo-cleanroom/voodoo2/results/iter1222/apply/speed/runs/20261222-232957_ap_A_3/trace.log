@@ -1,0 +1,250 @@
+112172640 pciOpen: pciPlatformInit
+112172694   pciInitializeDDio
+112172740   scanning bus
+112172866 _GlideInitEnvironment: cpuid
+112172985   cpu GenuineIntel family 5 model 2 feat 0
+112173039 sst1InitVoodooFile
+112173085 sst1InitVoodooFile
+112173132 sst1InitVoodooFile
+112173178 sst1InitVoodooFile
+112173224 sst1InitVoodooFile
+112173271 sst1InitVoodooFile
+112173317 sst1InitVoodooFile
+112173363 sst1InitVoodooFile
+112173410 sst1InitVoodooFile
+112173456 sst1InitVoodooFile
+112173502 sst1InitVoodooFile
+112173548 _grSstDetectResources
+112173595 sst1InitVoodooFile
+112173641 detect: device 0 map
+112173687 sst1InitVoodooFile
+112173734 sst1InitVoodooFile
+112173814   voodoo2.ini: 0
+112173850 sst1InitVoodooFile
+112173918   fxremap
+112173954   fxremap done
+112174000   sst1InitNumBoardsInSystem
+112174047 sst1InitNumBoardsInSystem
+112174093 sst1InitVoodooFile
+112174140 sst1InitVoodooFile
+112174186   boardsInSystem 1
+112174232 sst1InitVoodooFile
+112174278   pciMapCardMulti(board 0)
+112174324 pciMapCardMulti: dev 00000003 BAR0 phys 41000000 len 01000000
+112174371   -> cc5c0000 dev 00000003
+112174439   pciMapCardMulti(board 1)
+112174487   -> 00000000 dev 00000003
+112174533   pciMapCardMulti(board 2)
+112174579   -> 00000000 dev 00000003
+112174626   pciMapCardMulti(board 3)
+112174672   -> 00000000 dev 00000003
+112174718   pciMapCardMulti(board 4)
+112174765   -> 00000000 dev 00000003
+112174811   pciMapCardMulti(board 5)
+112174858   -> 00000000 dev 00000003
+112174904   pciMapCardMulti(board 6)
+112174950   -> 00000000 dev 00000003
+112174996   pciMapCardMulti(board 7)
+112175043   -> 00000000 dev 00000003
+112175089   pciMapCardMulti(board 8)
+112175135   -> 00000000 dev 00000003
+112175182   pciMapCardMulti(board 9)
+112175228   -> 00000000 dev 00000003
+112175274   pciMapCardMulti(board 10)
+112175321   -> 00000000 dev 00000003
+112175401   pciMapCardMulti(board 11)
+112175437   -> 00000000 dev 00000003
+112175483   pciMapCardMulti(board 12)
+112175529   -> 00000000 dev 00000003
+112175575   pciMapCardMulti(board 13)
+112175622   -> 00000000 dev 00000003
+112175668   pciMapCardMulti(board 14)
+112175714   -> 00000000 dev 00000003
+112175761   pciMapCardMulti(board 15)
+112175807   -> 00000000 dev 00000003
+112175854 sst1InitVoodooFile
+112175900   devRegs cc5c0000
+112175946   caching
+112175992   sst1InitCaching: CPU has no MTRRs - skipped
+112176039   caching done
+112176085   sst1InitRegisters
+112176131 sst1InitRegisters
+112176178 sst1InitVoodooFile
+112176224 sst1InitVoodooFile
+112176270 sst1InitVoodooFile
+112176317 sst1InitVoodooFile
+112176363 sst1InitDacDetect
+112176409 sst1InitVoodooFile
+112176456   dacdetect: status 0ffff07f fbiInit0 00001c10 fbiInit1 00201102 fbiInit2 80000040 pcicmd 00000002 bar0 41000008
+112176502 sst1InitVoodooFile
+112176548 sst1InitVoodooFile
+112176595 sst1InitVoodooFile
+112176641 sst1InitVoodooFile
+112176699 sst1InitVoodooFile
+112176746 sst1InitVoodooFile
+112176792 sst1InitVoodooFile
+112176838 sst1InitVoodooFile
+112176884 sst1InitVoodooFile
+112176931 sst1InitVoodooFile
+112176977 sst1InitVoodooFile
+112177023 sst1InitVoodooFile
+112177069 sst1InitSetGrxClk
+112177116 sst1InitVoodooFile
+112177267 sst1InitResetTmus
+112177301 sst1InitVoodooFile
+112177350 sst1InitVoodooFile
+112177394 sst1InitVoodooFile
+112177452 sst1InitVoodooFile
+112177498 sst1InitVoodooFile
+112177545 sst1InitVoodooFile
+112177591 sst1InitVoodooFile
+112177637 sst1InitVoodooFile
+112177683 sst1InitVoodooFile
+112177730 sst1InitSliDetect
+112177776 sst1InitVoodooFile
+112177842 sst1InitVoodooFile
+112177880 sst1InitVoodooFile
+112177927 sst1InitVoodooFile
+112177973 sst1InitVoodooFile
+112178019 sst1InitVoodooFile
+112178066 sst1InitVoodooFile
+112178112 sst1InitVoodooFile
+112178158 sst1InitVoodooFile
+112178205 sst1InitVoodooFile
+112178251 sst1InitVoodooFile
+112178297 detect: device 1 map
+112178344 sst1InitVoodooFile
+112178390   devRegs 00000000
+112178436 detect: device 2 map
+112178483 sst1InitVoodooFile
+112178529   devRegs 00000000
+112178575 detect: device 3 map
+112178633 sst1InitVoodooFile
+112178705   devRegs 00000000
+112178749 detect: device 4 map
+112178796 sst1InitVoodooFile
+112178842   devRegs 00000000
+112178888 detect: device 5 map
+112178934 sst1InitVoodooFile
+112178981   devRegs 00000000
+112179028 detect: device 6 map
+112179073 sst1InitVoodooFile
+112179120   devRegs 00000000
+112179166 detect: device 7 map
+112179212 sst1InitVoodooFile
+112179259   devRegs 00000000
+112179305 detect: device 8 map
+112179351 sst1InitVoodooFile
+112179398   devRegs 00000000
+112179444 detect: device 9 map
+112179490 sst1InitVoodooFile
+112179537   devRegs 00000000
+112179583 detect: device 10 map
+112179629 sst1InitVoodooFile
+112179676   devRegs 00000000
+112179722 detect: device 11 map
+112179768 sst1InitVoodooFile
+112179815   devRegs 00000000
+112179861 detect: device 12 map
+112179907 sst1InitVoodooFile
+112179954   devRegs 00000000
+112180000 detect: device 13 map
+112180046 sst1InitVoodooFile
+112180093   devRegs 00000000
+112180139 detect: device 14 map
+112180185 sst1InitVoodooFile
+112180232   devRegs 00000000
+112180278 detect: device 15 map
+112180324 sst1InitVoodooFile
+112180371   devRegs 00000000
+112180417   hwDetect 1
+112180463 sst1InitVoodooFile
+112180510 sst1InitVoodooFile
+112180556 sst1InitVoodooFile
+112180628 sst1InitVoodooFile
+112180660 sst1InitVoodooFile
+112180706 sst1InitVoodooFile
+112180753 sst1InitVideoBuffers
+112180799 sst1InitVoodooFile
+112180845 sst1InitVoodooFile
+112180892 sst1InitVoodooFile
+112180938 sst1InitVoodooFile
+112180996 sst1InitVoodooFile
+112181043 sst1InitVoodooFile
+112181089 sst1InitVoodooFile
+112181135 sst1InitVoodooFile
+112181181 sst1InitVoodooFile
+112181228 sst1InitVoodooFile
+112181274 sst1InitVoodooFile
+112181320 sst1InitVoodooFile
+112181367 sst1InitVoodooFile
+112181413 sst1InitCalcGrxClk
+112181459 sst1InitVoodooFile
+112181506 sst1InitVoodooFile
+112181552 sst1InitVoodooFile
+112181598 sst1InitVoodooFile
+112181645 sst1InitVoodooFile
+112181691 sst1InitVoodooFile
+112181737 sst1InitVoodooFile
+112181784 sst1InitVoodooFile
+112181830 sst1InitVoodooFile
+112181888 sst1InitVoodooFile
+112181935 sst1InitVoodooFile
+112181981   video filter threshold 0x180c18 (default)
+112182027 sst1InitResetTmus
+112182073 sst1InitVoodooFile
+112182122 sst1InitSetGrxClk
+112182166 sst1InitVoodooFile
+112182309 sst1InitResetTmus
+112182340 sst1InitVoodooFile
+112182389 sst1InitVoodooFile
+112182432 sst1InitVoodooFile
+112182566 sst1InitVoodooFile
+112182595 sst1InitVoodooFile
+112182641 sst1InitVoodooFile
+112182687 sst1InitVoodooFile
+112182735 sst1InitResetTmus
+112182780 sst1InitVoodooFile
+112182830 sst1InitResetTmus
+112182872 sst1InitVoodooFile
+112182922 sst1InitVoodooFile
+112182965 sst1InitVoodooFile
+112183012 sst1InitVoodooFile
+112183058 sst1InitVoodooFile
+112183104 sst1InitResetTmus
+112183150 sst1InitVoodooFile
+112183200 sst1InitVoodooFile
+112183243 sst1InitVoodooFile
+112183295 sst1InitVoodooFile
+112183585 sst1InitVoodooFile
+112183614 sst1InitGammaRGB
+112183672 sst1InitVoodooFile
+112183718 sst1InitVoodooFile
+112183764 sst1InitVoodooFile
+112183811 sst1InitVoodooFile
+112183858 sst1InitVoodooFile
+112183903 sst1InitVoodooFile
+112183950 sst1InitCmdFifo
+112183996 sst1InitVoodooFile
+112184042 sst1InitVoodooFile
+112184100 sst1InitVoodooFile
+112184147 sst1InitGamma
+112184193 sst1InitGammaRGB
+112185901 grSstWinOpen ok: 640x480, 3 colour buffer(s), 1 aux
+112224702 grSstWinClose (open 1)
+112224731 sst1InitCmdFifo
+112224777 sst1InitVoodooFile
+112224823 sst1InitVoodooFile
+112224870 sst1InitShutdown
+112224916 sst1InitVoodooFile
+112224962 sst1InitSetGrxClk
+112225009 sst1InitVoodooFile
+112225151 sst1InitResetTmus
+112225182 sst1InitVoodooFile
+112225301 grGlideShutdown (initialized 1)
+112225357 grSstWinClose (open 0)
+112225401   grGlideShutdown done
+112225449 DllMain: PROCESS_DETACH (process exit 0)
+112225486 grGlideShutdown (initialized 0)
+112225532   pciClose
+112225577   detach done

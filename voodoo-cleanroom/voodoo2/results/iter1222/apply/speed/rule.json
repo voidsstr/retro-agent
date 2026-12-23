@@ -1,0 +1,166 @@
+{
+ "sound": {
+  "A": {
+   "runs": [
+    26.2,
+    25.5,
+    25.3,
+    25.8
+   ],
+   "mean": 25.7,
+   "spread": 0.9
+  },
+  "B": {
+   "A": [
+    26.2,
+    25.5,
+    25.3,
+    25.8
+   ],
+   "X": [
+    24.8,
+    24.7,
+    24.6,
+    24.9
+   ],
+   "A_mean": 25.7,
+   "X_mean": 24.75,
+   "A_spread": 0.9,
+   "X_spread": 0.3,
+   "X_not_slower": false,
+   "X_faster_strict": false,
+   "A_faster_strict": true,
+   "delta_fps": -0.95,
+   "delta_pct": -3.7
+  },
+  "B2": {
+   "A": [
+    26.2,
+    25.5,
+    25.3,
+    25.8
+   ],
+   "X": [
+    26.0,
+    26.0,
+    26.0,
+    26.1
+   ],
+   "A_mean": 25.7,
+   "X_mean": 26.025,
+   "A_spread": 0.9,
+   "X_spread": 0.1,
+   "X_not_slower": true,
+   "X_faster_strict": false,
+   "A_faster_strict": false,
+   "delta_fps": 0.325,
+   "delta_pct": 1.26
+  },
+  "S": {
+   "A": [
+    26.2,
+    25.5,
+    25.3,
+    25.8
+   ],
+   "X": [
+    26.4,
+    26.5,
+    26.4,
+    26.1
+   ],
+   "A_mean": 25.7,
+   "X_mean": 26.35,
+   "A_spread": 0.9,
+   "X_spread": 0.4,
+   "X_not_slower": true,
+   "X_faster_strict": false,
+   "A_faster_strict": false,
+   "delta_fps": 0.65,
+   "delta_pct": 2.53
+  },
+  "B2_vs_S": {
+   "S_mean": 26.35,
+   "B2_mean": 26.025,
+   "B2_minus_S": -0.325,
+   "every_S_above_every_B2": false,
+   "every_B2_above_every_S": false
+  },
+  "B2_minus_B": 1.275
+ },
+ "renderer only": {
+  "A": {
+   "runs": [
+    29.8,
+    30.0
+   ],
+   "mean": 29.9,
+   "spread": 0.2
+  },
+  "B": {
+   "A": [
+    29.8,
+    30.0
+   ],
+   "X": [
+    29.0,
+    29.1
+   ],
+   "A_mean": 29.9,
+   "X_mean": 29.05,
+   "A_spread": 0.2,
+   "X_spread": 0.1,
+   "X_not_slower": false,
+   "X_faster_strict": false,
+   "A_faster_strict": true,
+   "delta_fps": -0.85,
+   "delta_pct": -2.84
+  },
+  "B2": {
+   "A": [
+    29.8,
+    30.0
+   ],
+   "X": [
+    30.0,
+    30.4
+   ],
+   "A_mean": 29.9,
+   "X_mean": 30.2,
+   "A_spread": 0.2,
+   "X_spread": 0.4,
+   "X_not_slower": true,
+   "X_faster_strict": false,
+   "A_faster_strict": false,
+   "delta_fps": 0.3,
+   "delta_pct": 1.0
+  },
+  "S": {
+   "A": [
+    29.8,
+    30.0
+   ],
+   "X": [
+    30.3,
+    30.5
+   ],
+   "A_mean": 29.9,
+   "X_mean": 30.4,
+   "A_spread": 0.2,
+   "X_spread": 0.2,
+   "X_not_slower": true,
+   "X_faster_strict": true,
+   "A_faster_strict": false,
+   "delta_fps": 0.5,
+   "delta_pct": 1.67
+  },
+  "B2_vs_S": {
+   "S_mean": 30.4,
+   "B2_mean": 30.2,
+   "B2_minus_S": -0.2,
+   "every_S_above_every_B2": false,
+   "every_B2_above_every_S": false
+  },
+  "B2_minus_B": 1.15
+ }
+}

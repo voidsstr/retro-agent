@@ -1,0 +1,2072 @@
+[
+ {
+  "cell": "apw_A",
+  "timing": false,
+  "fps": 25.6,
+  "frames": 688,
+  "seconds": 26.9,
+  "wall_s": 68.2,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 f469ceea753904b1264f3597b2ec7bfc"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-231105_apw_A",
+  "close_host": 1797999132.58,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1797999104.18,
+   1797999132.58
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1797999107.75,
+    "clock": "23:11:47",
+    "who": "this runner (v2run pid 2543101)",
+    "what": "request/response (data segs out/in now 203/394)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999109.25,
+    "clock": "23:11:49",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3680/3676)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999111.75,
+    "clock": "23:11:51",
+    "who": "this runner (v2run pid 2543101)",
+    "what": "request/response (data segs out/in now 204/397)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999113.88,
+    "clock": "23:11:53",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999115.75,
+    "clock": "23:11:55",
+    "who": "this runner (v2run pid 2543101)",
+    "what": "request/response (data segs out/in now 205/400)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999119.75,
+    "clock": "23:11:59",
+    "who": "this runner (v2run pid 2543101)",
+    "what": "request/response (data segs out/in now 206/403)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999123.75,
+    "clock": "23:12:03",
+    "who": "this runner (v2run pid 2543101)",
+    "what": "request/response (data segs out/in now 207/406)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999127.75,
+    "clock": "23:12:07",
+    "who": "this runner (v2run pid 2543101)",
+    "what": "request/response (data segs out/in now 208/409)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999131.75,
+    "clock": "23:12:11",
+    "who": "this runner (v2run pid 2543101)",
+    "what": "request/response (data segs out/in now 209/412)",
+    "inside": "possible"
+   }
+  ],
+  "runner_polls_in_demo": 7
+ },
+ {
+  "cell": "apw_B",
+  "timing": false,
+  "fps": 24.8,
+  "frames": 688,
+  "seconds": 27.7,
+  "wall_s": 56.2,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 593e94930429bdb3ea3f3890cf3ea7e6"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-231221_apw_B",
+  "close_host": 1797999197.5,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1797999168.3,
+   1797999197.5
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1797999169.26,
+    "clock": "23:12:49",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3682/3678)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999171.26,
+    "clock": "23:12:51",
+    "who": "this runner (v2run pid 2547492)",
+    "what": "request/response (data segs out/in now 195/384)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999175.26,
+    "clock": "23:12:55",
+    "who": "this runner (v2run pid 2547492)",
+    "what": "request/response (data segs out/in now 196/387)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999179.26,
+    "clock": "23:12:59",
+    "who": "this runner (v2run pid 2547492)",
+    "what": "request/response (data segs out/in now 197/390)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999183.26,
+    "clock": "23:13:03",
+    "who": "this runner (v2run pid 2547492)",
+    "what": "request/response (data segs out/in now 198/393)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999187.26,
+    "clock": "23:13:07",
+    "who": "this runner (v2run pid 2547492)",
+    "what": "request/response (data segs out/in now 199/396)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999191.26,
+    "clock": "23:13:11",
+    "who": "this runner (v2run pid 2547492)",
+    "what": "request/response (data segs out/in now 200/399)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999195.26,
+    "clock": "23:13:15",
+    "who": "this runner (v2run pid 2547492)",
+    "what": "request/response (data segs out/in now 201/402)",
+    "inside": "certain"
+   }
+  ],
+  "runner_polls_in_demo": 7
+ },
+ {
+  "cell": "apw_B2",
+  "timing": false,
+  "fps": 26.0,
+  "frames": 688,
+  "seconds": 26.5,
+  "wall_s": 56.2,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-231325_apw_B2",
+  "close_host": 1797999261.6,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1797999233.6,
+   1797999261.6
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1797999235.27,
+    "clock": "23:13:55",
+    "who": "this runner (v2run pid 2550789)",
+    "what": "request/response (data segs out/in now 196/385)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999239.27,
+    "clock": "23:13:59",
+    "who": "this runner (v2run pid 2550789)",
+    "what": "request/response (data segs out/in now 197/388)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999243.27,
+    "clock": "23:14:03",
+    "who": "this runner (v2run pid 2550789)",
+    "what": "request/response (data segs out/in now 198/391)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999244.24,
+    "clock": "23:14:04",
+    "who": "AUTH + PING (retro-autodeploy discovery, every 90 s)",
+    "what": "closed (35 B out / 32 B in)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999247.27,
+    "clock": "23:14:07",
+    "who": "this runner (v2run pid 2550789)",
+    "what": "request/response (data segs out/in now 199/394)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999251.27,
+    "clock": "23:14:11",
+    "who": "this runner (v2run pid 2550789)",
+    "what": "request/response (data segs out/in now 200/397)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999255.27,
+    "clock": "23:14:15",
+    "who": "this runner (v2run pid 2550789)",
+    "what": "request/response (data segs out/in now 201/400)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999259.27,
+    "clock": "23:14:19",
+    "who": "this runner (v2run pid 2550789)",
+    "what": "request/response (data segs out/in now 202/403)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999260.28,
+    "clock": "23:14:20",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3685/3681)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999260.89,
+    "clock": "23:14:20",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "possible"
+   }
+  ],
+  "runner_polls_in_demo": 7
+ },
+ {
+  "cell": "apw_S",
+  "timing": false,
+  "fps": 26.4,
+  "frames": 688,
+  "seconds": 26.1,
+  "wall_s": 44.2,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "stock (SYSTEM)"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": null,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": null,
+  "g2shot": null,
+  "run": "results/20261222-231429_apw_S",
+  "close_host": null,
+  "demo_window_host": [
+   1797999242.3,
+   1797999312.6
+  ],
+  "demo_window_note": "no trace (3dfx's Glide): placed from qconsole.log with the traced runs' delay 1.3-44.0 s; every contact here is 'possible'",
+  "contacts_in_demo": [
+   {
+    "t": 1797999243.27,
+    "clock": "23:14:03",
+    "who": "this runner (v2run pid 2550789)",
+    "what": "request/response (data segs out/in now 198/391)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999244.24,
+    "clock": "23:14:04",
+    "who": "AUTH + PING (retro-autodeploy discovery, every 90 s)",
+    "what": "closed (35 B out / 32 B in)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999247.27,
+    "clock": "23:14:07",
+    "who": "this runner (v2run pid 2550789)",
+    "what": "request/response (data segs out/in now 199/394)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999251.27,
+    "clock": "23:14:11",
+    "who": "this runner (v2run pid 2550789)",
+    "what": "request/response (data segs out/in now 200/397)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999255.27,
+    "clock": "23:14:15",
+    "who": "this runner (v2run pid 2550789)",
+    "what": "request/response (data segs out/in now 201/400)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999259.27,
+    "clock": "23:14:19",
+    "who": "this runner (v2run pid 2550789)",
+    "what": "request/response (data segs out/in now 202/403)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999260.28,
+    "clock": "23:14:20",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3685/3681)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999260.89,
+    "clock": "23:14:20",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999263.28,
+    "clock": "23:14:23",
+    "who": "this runner (v2run pid 2550789)",
+    "what": "request/response (data segs out/in now 203/406)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999265.28,
+    "clock": "23:14:25",
+    "who": "this runner (v2run pid 2550789)",
+    "what": "request/response (data segs out/in now 204/407)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999268.28,
+    "clock": "23:14:28",
+    "who": "this runner (v2run pid 2550789)",
+    "what": "request/response (data segs out/in now 378/457)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999268.78,
+    "clock": "23:14:28",
+    "who": "this runner (v2run pid 2550789)",
+    "what": "request/response (data segs out/in now 380/775)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999269.03,
+    "clock": "23:14:29",
+    "who": "closed connection 485811 B out / 1053729 B in",
+    "what": "closed (485811 B out / 1053729 B in)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999269.28,
+    "clock": "23:14:29",
+    "who": "this runner (v2run pid 2554609)",
+    "what": "connection opened",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999269.78,
+    "clock": "23:14:29",
+    "who": "this runner (v2run pid 2554609)",
+    "what": "request/response (data segs out/in now 22/200)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999273.78,
+    "clock": "23:14:33",
+    "who": "this runner (v2run pid 2554609)",
+    "what": "request/response (data segs out/in now 23/201)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999277.78,
+    "clock": "23:14:37",
+    "who": "this runner (v2run pid 2554609)",
+    "what": "request/response (data segs out/in now 24/201)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999278.28,
+    "clock": "23:14:38",
+    "who": "this runner (v2run pid 2554609)",
+    "what": "request/response (data segs out/in now 24/202)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999282.28,
+    "clock": "23:14:42",
+    "who": "this runner (v2run pid 2554609)",
+    "what": "request/response (data segs out/in now 25/204)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999286.28,
+    "clock": "23:14:46",
+    "who": "this runner (v2run pid 2554609)",
+    "what": "request/response (data segs out/in now 26/207)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999290.28,
+    "clock": "23:14:50",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3686/3682)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999290.28,
+    "clock": "23:14:50",
+    "who": "this runner (v2run pid 2554609)",
+    "what": "request/response (data segs out/in now 27/210)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999294.28,
+    "clock": "23:14:54",
+    "who": "this runner (v2run pid 2554609)",
+    "what": "request/response (data segs out/in now 28/213)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999298.28,
+    "clock": "23:14:58",
+    "who": "this runner (v2run pid 2554609)",
+    "what": "request/response (data segs out/in now 29/216)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999302.28,
+    "clock": "23:15:02",
+    "who": "this runner (v2run pid 2554609)",
+    "what": "request/response (data segs out/in now 30/219)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999306.28,
+    "clock": "23:15:06",
+    "who": "this runner (v2run pid 2554609)",
+    "what": "request/response (data segs out/in now 31/222)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999309.89,
+    "clock": "23:15:09",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999310.29,
+    "clock": "23:15:10",
+    "who": "this runner (v2run pid 2554609)",
+    "what": "request/response (data segs out/in now 32/225)",
+    "inside": "possible"
+   }
+  ],
+  "runner_polls_in_demo": 22
+ },
+ {
+  "cell": "ap_A_1",
+  "timing": true,
+  "fps": 26.2,
+  "frames": 688,
+  "seconds": 26.3,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 f469ceea753904b1264f3597b2ec7bfc"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-231520_ap_A_1",
+  "close_host": 1797999373.66,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1797999345.86,
+   1797999373.66
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1797999351.29,
+    "clock": "23:15:51",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3688/3684)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999358.89,
+    "clock": "23:15:58",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "certain"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "ap_B_1",
+  "timing": true,
+  "fps": 24.8,
+  "frames": 688,
+  "seconds": 27.7,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 593e94930429bdb3ea3f3890cf3ea7e6"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-231657_ap_B_1",
+  "close_host": 1797999472.54,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1797999443.34,
+   1797999472.54
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1797999456.9,
+    "clock": "23:17:36",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999472.32,
+    "clock": "23:17:52",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3692/3688)",
+    "inside": "possible"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "ap_B2_1",
+  "timing": true,
+  "fps": 26.0,
+  "frames": 688,
+  "seconds": 26.4,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-231835_ap_B2_1",
+  "close_host": 1797999571.46,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1797999543.56,
+   1797999571.46
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1797999554.9,
+    "clock": "23:19:14",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999562.83,
+    "clock": "23:19:22",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3695/3691)",
+    "inside": "certain"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "ap_S_1",
+  "timing": true,
+  "fps": 26.4,
+  "frames": 688,
+  "seconds": 26.0,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "stock (SYSTEM)"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": null,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": null,
+  "g2shot": null,
+  "run": "results/20261222-232012_ap_S_1",
+  "close_host": null,
+  "demo_window_host": [
+   1797999632.07,
+   1797999702.27
+  ],
+  "demo_window_note": "no trace (3dfx's Glide): placed from qconsole.log with the traced runs' delay 1.3-44.0 s; every contact here is 'possible'",
+  "contacts_in_demo": [
+   {
+    "t": 1797999652.85,
+    "clock": "23:20:52",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3698/3694)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999652.91,
+    "clock": "23:20:52",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999683.36,
+    "clock": "23:21:23",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3699/3695)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999701.91,
+    "clock": "23:21:41",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "possible"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "ap_S_2",
+  "timing": true,
+  "fps": 26.5,
+  "frames": 688,
+  "seconds": 26.0,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "stock (SYSTEM)"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": null,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": null,
+  "g2shot": null,
+  "run": "results/20261222-232149_ap_S_2",
+  "close_host": null,
+  "demo_window_host": [
+   1797999729.07,
+   1797999799.27
+  ],
+  "demo_window_note": "no trace (3dfx's Glide): placed from qconsole.log with the traced runs' delay 1.3-44.0 s; every contact here is 'possible'",
+  "contacts_in_demo": [
+   {
+    "t": 1797999743.87,
+    "clock": "23:22:23",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3701/3697)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999750.91,
+    "clock": "23:22:30",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999773.87,
+    "clock": "23:22:53",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3702/3698)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999793.34,
+    "clock": "23:23:13",
+    "who": "AUTH + PING (retro-autodeploy discovery, every 90 s)",
+    "what": "closed (35 B out / 32 B in)",
+    "inside": "possible"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "ap_B2_2",
+  "timing": true,
+  "fps": 26.0,
+  "frames": 688,
+  "seconds": 26.5,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-232326_ap_B2_2",
+  "close_host": 1797999860.53,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1797999832.53,
+   1797999860.53
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1797999834.39,
+    "clock": "23:23:54",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3704/3700)",
+    "inside": "possible"
+   },
+   {
+    "t": 1797999848.92,
+    "clock": "23:24:08",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "certain"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "ap_B_2",
+  "timing": true,
+  "fps": 24.7,
+  "frames": 688,
+  "seconds": 27.9,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 593e94930429bdb3ea3f3890cf3ea7e6"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-232504_ap_B_2",
+  "close_host": 1797999959.42,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1797999930.02,
+   1797999959.42
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1797999946.92,
+    "clock": "23:25:46",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "certain"
+   },
+   {
+    "t": 1797999954.41,
+    "clock": "23:25:54",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3708/3704)",
+    "inside": "certain"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "ap_A_2",
+  "timing": true,
+  "fps": 25.5,
+  "frames": 688,
+  "seconds": 27.0,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 f469ceea753904b1264f3597b2ec7bfc"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-232641_ap_A_2",
+  "close_host": 1798000058.65,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1798000030.15,
+   1798000058.65
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1798000044.93,
+    "clock": "23:27:24",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "certain"
+   },
+   {
+    "t": 1798000045.43,
+    "clock": "23:27:25",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3711/3707)",
+    "inside": "certain"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "ap_B2_3",
+  "timing": true,
+  "fps": 26.0,
+  "frames": 688,
+  "seconds": 26.4,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-232819_ap_B2_3",
+  "close_host": 1798000153.17,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1798000125.27,
+   1798000153.17
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1798000133.72,
+    "clock": "23:28:53",
+    "who": "closed connection 42 B out / 347 B in",
+    "what": "closed (42 B out / 347 B in)",
+    "inside": "certain"
+   },
+   {
+    "t": 1798000135.44,
+    "clock": "23:28:55",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3714/3710)",
+    "inside": "certain"
+   },
+   {
+    "t": 1798000142.93,
+    "clock": "23:29:02",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "certain"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "ap_A_3",
+  "timing": true,
+  "fps": 25.3,
+  "frames": 688,
+  "seconds": 27.2,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 f469ceea753904b1264f3597b2ec7bfc"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-232957_ap_A_3",
+  "close_host": 1798000251.41,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1798000222.71,
+   1798000251.41
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1798000225.96,
+    "clock": "23:30:25",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3717/3713)",
+    "inside": "certain"
+   },
+   {
+    "t": 1798000240.94,
+    "clock": "23:30:40",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "certain"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "ap_S_3",
+  "timing": true,
+  "fps": 26.4,
+  "frames": 688,
+  "seconds": 26.1,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "stock (SYSTEM)"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": null,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": null,
+  "g2shot": null,
+  "run": "results/20261222-233134_ap_S_3",
+  "close_host": null,
+  "demo_window_host": [
+   1798000313.7,
+   1798000384.0
+  ],
+  "demo_window_note": "no trace (3dfx's Glide): placed from qconsole.log with the traced runs' delay 1.3-44.0 s; every contact here is 'possible'",
+  "contacts_in_demo": [
+   {
+    "t": 1798000316.48,
+    "clock": "23:31:56",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3720/3716)",
+    "inside": "possible"
+   },
+   {
+    "t": 1798000338.94,
+    "clock": "23:32:18",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "possible"
+   },
+   {
+    "t": 1798000346.49,
+    "clock": "23:32:26",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3721/3717)",
+    "inside": "possible"
+   },
+   {
+    "t": 1798000353.74,
+    "clock": "23:32:33",
+    "who": "AUTH + PING (retro-autodeploy discovery, every 90 s)",
+    "what": "closed (35 B out / 32 B in)",
+    "inside": "possible"
+   },
+   {
+    "t": 1798000376.49,
+    "clock": "23:32:56",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3722/3718)",
+    "inside": "possible"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "ap_B_3",
+  "timing": true,
+  "fps": 24.6,
+  "frames": 688,
+  "seconds": 27.9,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 593e94930429bdb3ea3f3890cf3ea7e6"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-233311_ap_B_3",
+  "close_host": 1798000449.34,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1798000419.94,
+   1798000449.34
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1798000436.51,
+    "clock": "23:33:56",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3724/3720)",
+    "inside": "certain"
+   },
+   {
+    "t": 1798000436.95,
+    "clock": "23:33:56",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "certain"
+   },
+   {
+    "t": 1798000443.89,
+    "clock": "23:34:03",
+    "who": "AUTH + PING (retro-autodeploy discovery, every 90 s)",
+    "what": "closed (35 B out / 32 B in)",
+    "inside": "certain"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "ap_B_4",
+  "timing": true,
+  "fps": 24.9,
+  "frames": 688,
+  "seconds": 27.6,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 593e94930429bdb3ea3f3890cf3ea7e6"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-233449_ap_B_4",
+  "close_host": 1798000546.66,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1798000517.56,
+   1798000546.66
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1798000526.52,
+    "clock": "23:35:26",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3727/3723)",
+    "inside": "certain"
+   },
+   {
+    "t": 1798000534.02,
+    "clock": "23:35:34",
+    "who": "this runner (v2run pid None)",
+    "what": "connection opened",
+    "inside": "certain"
+   },
+   {
+    "t": 1798000534.06,
+    "clock": "23:35:34",
+    "who": "AUTH + PING (retro-autodeploy discovery, every 90 s)",
+    "what": "closed (35 B out / 32 B in)",
+    "inside": "certain"
+   },
+   {
+    "t": 1798000534.95,
+    "clock": "23:35:34",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "certain"
+   }
+  ],
+  "runner_polls_in_demo": 1
+ },
+ {
+  "cell": "ap_S_4",
+  "timing": true,
+  "fps": 26.1,
+  "frames": 688,
+  "seconds": 26.4,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "stock (SYSTEM)"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": null,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": null,
+  "g2shot": null,
+  "run": "results/20261222-233626_ap_S_4",
+  "close_host": null,
+  "demo_window_host": [
+   1798000605.52,
+   1798000676.12
+  ],
+  "demo_window_note": "no trace (3dfx's Glide): placed from qconsole.log with the traced runs' delay 1.3-44.0 s; every contact here is 'possible'",
+  "contacts_in_demo": [
+   {
+    "t": 1798000617.54,
+    "clock": "23:36:57",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3730/3726)",
+    "inside": "possible"
+   },
+   {
+    "t": 1798000624.22,
+    "clock": "23:37:04",
+    "who": "AUTH + PING (retro-autodeploy discovery, every 90 s)",
+    "what": "closed (35 B out / 32 B in)",
+    "inside": "possible"
+   },
+   {
+    "t": 1798000632.95,
+    "clock": "23:37:12",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "possible"
+   },
+   {
+    "t": 1798000647.55,
+    "clock": "23:37:27",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3731/3727)",
+    "inside": "possible"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "ap_A_4",
+  "timing": true,
+  "fps": 25.8,
+  "frames": 688,
+  "seconds": 26.7,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 f469ceea753904b1264f3597b2ec7bfc"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-233803_ap_A_4",
+  "close_host": 1798000737.76,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1798000709.56,
+   1798000737.76
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1798000722.36,
+    "clock": "23:38:42",
+    "who": "AUTH + PING (retro-autodeploy discovery, every 90 s)",
+    "what": "closed (35 B out / 32 B in)",
+    "inside": "certain"
+   },
+   {
+    "t": 1798000730.96,
+    "clock": "23:38:50",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "certain"
+   },
+   {
+    "t": 1798000738.06,
+    "clock": "23:38:58",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3734/3730)",
+    "inside": "possible"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "ap_B2_4",
+  "timing": true,
+  "fps": 26.1,
+  "frames": 688,
+  "seconds": 26.4,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+  },
+  "cvars": {
+   "s_khz": "22",
+   "s_primary": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-233941_ap_B2_4",
+  "close_host": 1798000837.27,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1798000809.37,
+   1798000837.27
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1798000812.51,
+    "clock": "23:40:12",
+    "who": "AUTH + PING (retro-autodeploy discovery, every 90 s)",
+    "what": "closed (35 B out / 32 B in)",
+    "inside": "certain"
+   },
+   {
+    "t": 1798000828.96,
+    "clock": "23:40:28",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "certain"
+   },
+   {
+    "t": 1798000829.08,
+    "clock": "23:40:29",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3737/3733)",
+    "inside": "certain"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "apr_A_1",
+  "timing": true,
+  "fps": 29.8,
+  "frames": 688,
+  "seconds": 23.1,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 f469ceea753904b1264f3597b2ec7bfc"
+  },
+  "cvars": {
+   "s_initsound": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-234118_apr_A_1",
+  "close_host": 1798000928.5,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1798000903.9,
+   1798000928.5
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1798000919.6,
+    "clock": "23:41:59",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3740/3736)",
+    "inside": "certain"
+   },
+   {
+    "t": 1798000926.97,
+    "clock": "23:42:06",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "possible"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "apr_B_1",
+  "timing": true,
+  "fps": 29.0,
+  "frames": 688,
+  "seconds": 23.7,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 593e94930429bdb3ea3f3890cf3ea7e6"
+  },
+  "cvars": {
+   "s_initsound": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-234256_apr_B_1",
+  "close_host": 1798001027.29,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1798001002.09,
+   1798001027.29
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1798001009.62,
+    "clock": "23:43:29",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3743/3739)",
+    "inside": "certain"
+   },
+   {
+    "t": 1798001024.97,
+    "clock": "23:43:44",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "certain"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "apr_B2_1",
+  "timing": true,
+  "fps": 30.0,
+  "frames": 688,
+  "seconds": 22.9,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+  },
+  "cvars": {
+   "s_initsound": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-234433_apr_B2_1",
+  "close_host": 1798001123.57,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1798001099.17,
+   1798001123.57
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1798001100.13,
+    "clock": "23:45:00",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3746/3742)",
+    "inside": "possible"
+   },
+   {
+    "t": 1798001122.97,
+    "clock": "23:45:22",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "possible"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "apr_S_1",
+  "timing": true,
+  "fps": 30.3,
+  "frames": 688,
+  "seconds": 22.7,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "stock (SYSTEM)"
+  },
+  "cvars": {
+   "s_initsound": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": null,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": null,
+  "g2shot": null,
+  "run": "results/20261222-234611_apr_S_1",
+  "close_host": null,
+  "demo_window_host": [
+   1798001194.12,
+   1798001261.02
+  ],
+  "demo_window_note": "no trace (3dfx's Glide): placed from qconsole.log with the traced runs' delay 1.3-44.0 s; every contact here is 'possible'",
+  "contacts_in_demo": [
+   {
+    "t": 1798001220.66,
+    "clock": "23:47:00",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3750/3746)",
+    "inside": "possible"
+   },
+   {
+    "t": 1798001220.98,
+    "clock": "23:47:00",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "possible"
+   },
+   {
+    "t": 1798001251.16,
+    "clock": "23:47:31",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3751/3747)",
+    "inside": "possible"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "apr_S_2",
+  "timing": true,
+  "fps": 30.5,
+  "frames": 688,
+  "seconds": 22.6,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "stock (SYSTEM)"
+  },
+  "cvars": {
+   "s_initsound": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": null,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": null,
+  "g2shot": null,
+  "run": "results/20261222-234748_apr_S_2",
+  "close_host": null,
+  "demo_window_host": [
+   1798001291.21,
+   1798001358.01
+  ],
+  "demo_window_note": "no trace (3dfx's Glide): placed from qconsole.log with the traced runs' delay 1.3-44.0 s; every contact here is 'possible'",
+  "contacts_in_demo": [
+   {
+    "t": 1798001311.67,
+    "clock": "23:48:31",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3753/3749)",
+    "inside": "possible"
+   },
+   {
+    "t": 1798001318.98,
+    "clock": "23:48:38",
+    "who": "AUTH only (retro-dashboard-collector, every ~49 s)",
+    "what": "closed (27 B out / 23 B in)",
+    "inside": "possible"
+   },
+   {
+    "t": 1798001341.68,
+    "clock": "23:49:01",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3754/3750)",
+    "inside": "possible"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "apr_B2_2",
+  "timing": true,
+  "fps": 30.4,
+  "frames": 688,
+  "seconds": 22.6,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+  },
+  "cvars": {
+   "s_initsound": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-234925_apr_B2_2",
+  "close_host": 1798001412.89,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1798001388.79,
+   1798001412.89
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1798001402.19,
+    "clock": "23:50:02",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3756/3752)",
+    "inside": "certain"
+   },
+   {
+    "t": 1798001408.63,
+    "clock": "23:50:08",
+    "who": "closed connection 59 B out / 2117 B in",
+    "what": "closed (59 B out / 2117 B in)",
+    "inside": "certain"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "apr_B_2",
+  "timing": true,
+  "fps": 29.1,
+  "frames": 688,
+  "seconds": 23.6,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 593e94930429bdb3ea3f3890cf3ea7e6"
+  },
+  "cvars": {
+   "s_initsound": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-235103_apr_B_2",
+  "close_host": 1798001511.41,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1798001486.31,
+   1798001511.41
+  ],
+  "contacts_in_demo": [
+   {
+    "t": 1798001493.21,
+    "clock": "23:51:33",
+    "who": "chat daemon (PROMPT_WAIT long-poll)",
+    "what": "request/response (data segs out/in now 3759/3755)",
+    "inside": "certain"
+   }
+  ],
+  "runner_polls_in_demo": 0
+ },
+ {
+  "cell": "apr_A_2",
+  "timing": true,
+  "fps": 30.0,
+  "frames": 688,
+  "seconds": 22.9,
+  "wall_s": 90.1,
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode": "640x480",
+  "staged": {
+   "glide2x.dll": "glide2x_v2.dll md5 f469ceea753904b1264f3597b2ec7bfc"
+  },
+  "cvars": {
+   "s_initsound": "0"
+  },
+  "before": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "after": {
+   "glide2x.dll": {
+    "size": 244750,
+    "md5": "f469ceea753904b1264f3597b2ec7bfc"
+   }
+  },
+  "trace_lines": 250,
+  "unverified": [],
+  "note": null,
+  "restore_error": null,
+  "win_open": "640x480, 3 colour buffer(s), 1 aux",
+  "g2shot": null,
+  "run": "results/20261222-235240_apr_A_2",
+  "close_host": 1798001610.31,
+  "anchor_err_s": 0.37,
+  "demo_window_host": [
+   1798001585.91,
+   1798001610.31
+  ],
+  "contacts_in_demo": [],
+  "runner_polls_in_demo": 0
+ }
+]

@@ -1,0 +1,30 @@
+Wed Dec 23 12:39:46 AM EST 2026
+run d_3dfx (P00) ...
+  8.1 s, exited=True
+run d_b2 (P01) ...
+  8.2 s, exited=True
+run d_a (P02) ...
+  8.0 s, exited=True
+run d_3dfx2 (P03) ...
+  8.0 s, exited=True
+{"work_removed": true, "errors": []}
+replay D rc 0
+Wed Dec 23 12:41:33 AM EST 2026
+run e_3dfx (P00) ...
+  8.1 s, exited=True
+run e_b2 (P01) ...
+  8.1 s, exited=True
+run e_a (P02) ...
+  8.0 s, exited=True
+{"work_removed": true, "errors": []}
+replay E rc 0
+Wed Dec 23 12:43:03 AM EST 2026
+roundR done
+Wed Dec 23 12:48:02 AM EST 2026
+round R2: replay D through B (593e9493) and 3dfx again
+run d2_3dfx (P00) ...
+  8.1 s, exited=True
+run d2_b (P01) ...
+  8.4 s, exited=True
+{"work_removed": true, "errors": []}
+Wed Dec 23 12:49:15 AM EST 2026

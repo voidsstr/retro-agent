@@ -1,0 +1,124 @@
+{
+ "a": "raw/hlcap/g2rec_c2s1.log",
+ "b": "raw/hlcap/g2rec_c3s.log",
+ "frames": {
+  "420": {
+   "lines": [
+    25743,
+    25749
+   ],
+   "triangles": [
+    5910,
+    5910
+   ],
+   "differing_lines_a": 76,
+   "diff_blocks": 91,
+   "band_triangles": 73,
+   "band_triangles_differing": 17,
+   "reads_a": [],
+   "reads_b": [],
+   "first_difference": {
+    "tag": "replace",
+    "a": [
+     ".v 494020a2 49400000 3f5514d4 437f0000 437f0000 437f0000 47048aea 437f0000 3c13efe2 3f6726d1 3fa2da37 51461d0 c216d391 c0e796f0 bff83130"
+    ],
+    "b": [
+     ".v 494020a2 49400000 3f5514d4 437f0000 437f0000 437f0000 47048aea 437f0000 3c13efe2 3f6726d1 3fa2da37 62a016aa c216d391 c0e796f0 bff83130"
+    ],
+    "a_line": 30
+   }
+  },
+  "421": {
+   "lines": [
+    25737,
+    25743
+   ],
+   "triangles": [
+    5910,
+    5910
+   ],
+   "differing_lines_a": 79,
+   "diff_blocks": 94,
+   "band_triangles": 70,
+   "band_triangles_differing": 17,
+   "reads_a": [],
+   "reads_b": [],
+   "first_difference": {
+    "tag": "replace",
+    "a": [
+     ".v 494020a2 49400000 3efc03ae 437f0000 437f0000 437f0000 46f6e6ec 437f0000 3c13efe3 3f6726d3 3fa35599 62a01c4a c216d393 c0e5a970 1"
+    ],
+    "b": [
+     ".v 494020a2 49400000 3efc03ae 437f0000 437f0000 437f0000 46f6e6ec 437f0000 3c13efe3 3f6726d3 3fa35599 62a01d3c c216d393 c0e5a970 1"
+    ],
+    "a_line": 26
+   }
+  },
+  "422": {
+   "lines": [
+    25733,
+    25736
+   ],
+   "triangles": [
+    5909,
+    5909
+   ],
+   "differing_lines_a": 68,
+   "diff_blocks": 82,
+   "band_triangles": 70,
+   "band_triangles_differing": 17,
+   "reads_a": [
+    {
+     "line": "grLfbReadRegion 0 0 0 640 480 1280 o:06d99234",
+     "draws_before": 0,
+     "call_index": 2
+    }
+   ],
+   "reads_b": [],
+   "first_difference": {
+    "tag": "delete",
+    "a": [
+     "grLfbReadRegion 0 0 0 640 480 1280 o:06d99234",
+     ".ret 1",
+     ".md5 4c02287611552042ee82ed705c2dc408 n=614400 lfbr"
+    ],
+    "b": [],
+    "a_line": 2
+   }
+  },
+  "423": {
+   "lines": [
+    25678,
+    25684
+   ],
+   "triangles": [
+    5899,
+    5899
+   ],
+   "differing_lines_a": 13201,
+   "diff_blocks": 4471,
+   "band_triangles": 68,
+   "band_triangles_differing": 16,
+   "reads_a": [
+    {
+     "line": "grLfbReadRegion 0 0 0 640 480 1280 o:06d99234",
+     "draws_before": 0,
+     "call_index": 2
+    }
+   ],
+   "reads_b": [
+    "grLfbReadRegion 0 0 0 640 480 1280 o:06d99234"
+   ],
+   "first_difference": {
+    "tag": "replace",
+    "a": [
+     ".md5 a80cd549c0c7127f3992117eb3e137e1 n=614400 lfbr"
+    ],
+    "b": [
+     ".md5 77bea50727450714a884f0d896f74bfa n=614400 lfbr dump=59977680"
+    ],
+    "a_line": 4
+   }
+  }
+ }
+}

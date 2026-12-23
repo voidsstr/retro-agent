@@ -1,0 +1,89 @@
+{
+ "420": {
+  "triangles": [
+   5910,
+   5910
+  ],
+  "per_triangle": {
+   "same": 5651,
+   "junk11/14 only": 22,
+   "tmu1": 237
+  },
+  "band": {
+   "same": 43,
+   "tmu1": 17,
+   "junk11/14 only": 13
+  },
+  "downloads": [
+   324,
+   324
+  ],
+  "downloads_differing": 2,
+  "download_examples": [
+   [
+    [
+     "grTexDownloadMipMap 1 a:1ec560 0x3 ti:8,1,3,10",
+     ".md5 7c2cdf18fca853b85edd7b26b17dfcfd n=43690 mip lods=1-8 aspect=3 fmt=10"
+    ],
+    [
+     "grTexDownloadMipMap 1 a:1ec560 0x3 ti:8,1,3,10",
+     ".md5 374ce58751b76279e394ba6b54492ff1 n=43690 mip lods=1-8 aspect=3 fmt=10"
+    ]
+   ],
+   [
+    [
+     "grTexDownloadMipMap 1 a:1f7010 0x3 ti:8,2,3,10",
+     ".md5 3e9df42bc5053632d4bfbe36e5d525b9 n=10922 mip lods=2-8 aspect=3 fmt=10"
+    ],
+    [
+     "grTexDownloadMipMap 1 a:1f7010 0x3 ti:8,2,3,10",
+     ".md5 279d9662881c41f0f38ac24993ba6089 n=10922 mip lods=2-8 aspect=3 fmt=10"
+    ]
+   ]
+  ]
+ },
+ "421": {
+  "triangles": [
+   5910,
+   5910
+  ],
+  "per_triangle": {
+   "same": 5646,
+   "junk11/14 only": 27,
+   "tmu1": 237
+  },
+  "band": {
+   "same": 40,
+   "tmu1": 17,
+   "junk11/14 only": 13
+  },
+  "downloads": [
+   322,
+   322
+  ],
+  "downloads_differing": 0,
+  "download_examples": []
+ },
+ "422": {
+  "triangles": [
+   5909,
+   5909
+  ],
+  "per_triangle": {
+   "same": 5652,
+   "tmu1": 240,
+   "junk11/14 only": 17
+  },
+  "band": {
+   "same": 40,
+   "tmu1": 17,
+   "junk11/14 only": 13
+  },
+  "downloads": [
+   322,
+   322
+  ],
+  "downloads_differing": 0,
+  "download_examples": []
+ }
+}

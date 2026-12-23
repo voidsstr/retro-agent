@@ -1,0 +1,17 @@
+{
+ "a": "raw/hlcap_shots/20261223-001307_c2s1/shot_0420.png (C2 s1: g2rec in front of 3dfx, 17.5 fps)",
+ "b": "hlcap/20261223-002603_c3s/shot_0420.png (C3: g2rec with dumps in front of 3dfx, 6.3 fps)",
+ "px_any": 52284,
+ "px_gt8": 594,
+ "bbox_gt8": [
+  83,
+  10,
+  633,
+  472
+ ],
+ "px_gt8_x608_639": 176,
+ "edge_rows": [
+  208,
+  339
+ ]
+}

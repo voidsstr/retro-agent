@@ -1,0 +1,860 @@
+{
+ "host_time_start": 1797998628.10769,
+ "ping": "PONG",
+ "anchor": [
+  {
+   "t0": 1797998628.1099732,
+   "t1": 1797998628.4715564,
+   "uptime_s": 110601
+  },
+  {
+   "t0": 1797998628.721671,
+   "t1": 1797998629.0827384,
+   "uptime_s": 110602
+  },
+  {
+   "t0": 1797998629.3330996,
+   "t1": 1797998629.699194,
+   "uptime_s": 110602
+  },
+  {
+   "t0": 1797998629.9495463,
+   "t1": 1797998630.3183076,
+   "uptime_s": 110603
+  }
+ ],
+ "sysinfo": {
+  "hostname": "N5R5L9",
+  "agent_version": "1.106.2",
+  "uptime_seconds": 110603,
+  "cpu": {
+   "architecture": "x86",
+   "processors": 1,
+   "processor_type": 586,
+   "processor_level": 5,
+   "processor_revision": 524
+  },
+  "memory": {
+   "total_mb": 63,
+   "avail_mb": 28,
+   "load_percent": 75,
+   "total_page_mb": 211,
+   "avail_page_mb": 180
+  },
+  "os": {
+   "product": "Windows 98",
+   "version": "4.10.2222",
+   "platform_id": 1,
+   "csd_version": " A "
+  },
+  "drives": [
+   {
+    "root": "A:\\",
+    "type": "removable"
+   },
+   {
+    "root": "C:\\",
+    "type": "fixed",
+    "free_mb": 179,
+    "total_mb": 1220
+   },
+   {
+    "root": "D:\\",
+    "type": "fixed",
+    "free_mb": 2047,
+    "total_mb": 2047
+   },
+   {
+    "root": "E:\\",
+    "type": "fixed",
+    "free_mb": 2047,
+    "total_mb": 2047
+   },
+   {
+    "root": "S:\\",
+    "type": "network",
+    "free_mb": 2047,
+    "total_mb": 2047
+   },
+   {
+    "root": "W:\\",
+    "type": "network",
+    "free_mb": 2047,
+    "total_mb": 2047
+   },
+   {
+    "root": "Y:\\",
+    "type": "network",
+    "free_mb": 2047,
+    "total_mb": 2047
+   }
+  ]
+ },
+ "gamesync": {
+  "state": "done",
+  "percent": 100,
+  "titles_done": 179,
+  "titles_total": 227,
+  "titles_skipped": 0,
+  "titles_gated": 48,
+  "mb_done": 24723,
+  "mb_total": 24723,
+  "mbps": 0.0,
+  "current_title": "Kingpin",
+  "current_file": "CDFIND9.EXE",
+  "failed_files": 0,
+  "failed_file": "",
+  "elapsed_s": 88997,
+  "provisioned": true,
+  "files_written": 8,
+  "shortcuts_changed": 0,
+  "gameres_changed": 4,
+  "gameres_kept": 7,
+  "gameres_verify_wrong": 0,
+  "gameres_verify_absent": 0,
+  "qbinds_written": 0,
+  "qbinds_not_executed": 0,
+  "dx_installed": 0,
+  "dx_failed": 0,
+  "dx_reboot_pending": false,
+  "since_progress_s": 0,
+  "stalled_s": 0,
+  "starved_s": 0,
+  "cpu_busy_pct": -1,
+  "new_image": false,
+  "dest": "E:\\GAMES",
+  "message": "complete - 179 title(s)"
+ },
+ "winlist": {
+  "windows": [
+   {
+    "hwnd": "00000190",
+    "title": "C:\\RETRO_~1\\TIMER9X.EXE 2000 C:\\RETRO_AGENT\\TIMER9X.TXT",
+    "class": "tty",
+    "rect": {
+     "left": 3000,
+     "top": 3000,
+     "right": 3160,
+     "bottom": 3024
+    },
+    "visible": true,
+    "pid": -179333
+   },
+   {
+    "hwnd": "00000104",
+    "title": "Program Manager",
+    "class": "Progman",
+    "rect": {
+     "left": 0,
+     "top": 0,
+     "right": 800,
+     "bottom": 600
+    },
+    "visible": true,
+    "pid": -123929
+   }
+  ],
+  "foreground": {
+   "hwnd": "0000039C",
+   "pid": -80253,
+   "class": "tty",
+   "title": ""
+  }
+ },
+ "dialogs": [],
+ "procs": [
+  "DDHELP.EXE",
+  "EXPLORER.EXE",
+  "KERNEL32.DLL",
+  "MMTASK.TSK",
+  "MPREXE.EXE",
+  "MSGSRV32.EXE",
+  "MSTASK.EXE",
+  "RETRO_AGENT.EXE",
+  "SYSTRAY.EXE",
+  "TASKMON.EXE",
+  "WINOA386.MOD"
+ ],
+ "q2_dlls": [
+  [
+   "3dfxgl.dll",
+   141824
+  ],
+  [
+   "g2probe.log",
+   2512
+  ],
+  [
+   "glide2x.dll",
+   244750
+  ],
+  [
+   "ref_gl.dll",
+   234496
+  ],
+  [
+   "ref_soft.dll",
+   193024
+  ]
+ ],
+ "hl_dlls": [
+  [
+   "3dfxgl.dll",
+   137728
+  ],
+  [
+   "Mss32.dll",
+   351744
+  ],
+  [
+   "WONAuth.dll",
+   640512
+  ],
+  [
+   "WONCrypt.dll",
+   640000
+  ],
+  [
+   "hl_res.dll",
+   49152
+  ],
+  [
+   "hw.dll",
+   1175552
+  ],
+  [
+   "logo.bmp",
+   288056
+  ],
+  [
+   "sw.dll",
+   1056768
+  ],
+  [
+   "transmit.dll",
+   163840
+  ],
+  [
+   "vgui.dll",
+   352256
+  ],
+  [
+   "voice_miles.dll",
+   53248
+  ]
+ ],
+ "v2_dlls": [
+  [
+   "T.LOG",
+   8034
+  ]
+ ],
+ "ls_q2_root": [
+  [
+   "3.20_Changes.txt",
+   4327
+  ],
+  [
+   "3dfxgl.dll",
+   141824
+  ],
+  [
+   "DESKFIX9.EXE",
+   4608
+  ],
+  [
+   "Play Quake II - Voodoo.bat",
+   2883
+  ],
+  [
+   "Play Quake II.bat",
+   1325
+  ],
+  [
+   "Q2.ico",
+   766
+  ],
+  [
+   "README-FLEET.txt",
+   1041
+  ],
+  [
+   "baseq2",
+   0
+  ],
+  [
+   "g2probe.log",
+   2512
+  ],
+  [
+   "glide2x.dll",
+   244750
+  ],
+  [
+   "launch.txt",
+   259
+  ],
+  [
+   "license.txt",
+   13336
+  ],
+  [
+   "quake2.exe",
+   362496
+  ],
+  [
+   "readme.txt",
+   60435
+  ],
+  [
+   "ref_gl.dll",
+   234496
+  ],
+  [
+   "ref_soft.dll",
+   193024
+  ],
+  [
+   "requires.json",
+   1038
+  ],
+  [
+   "tourney",
+   0
+  ]
+ ],
+ "ls_q2_baseq2": [
+  [
+   "FLEETKEY.CFG",
+   720
+  ],
+  [
+   "autoexec.cfg",
+   5298
+  ],
+  [
+   "config.cfg",
+   3450
+  ],
+  [
+   "fleetres.cfg",
+   164
+  ],
+  [
+   "gamex86.dll",
+   397824
+  ],
+  [
+   "maps.lst",
+   1063
+  ],
+  [
+   "pak0.pak",
+   183997730
+  ],
+  [
+   "pak1.pak",
+   12992754
+  ],
+  [
+   "pak2.pak",
+   45055
+  ],
+  [
+   "players",
+   0
+  ],
+  [
+   "qconsole.log",
+   4200
+  ]
+ ],
+ "ls_hl_root": [
+  [
+   "3dfxgl.dll",
+   137728
+  ],
+  [
+   "Blue Shift.bat",
+   4396
+  ],
+  [
+   "DESKFIX9.EXE",
+   4608
+  ],
+  [
+   "Deathmatch Classic.bat",
+   4393
+  ],
+  [
+   "FLEETRES.BAT",
+   6941
+  ],
+  [
+   "FLEETRES.EXE",
+   34816
+  ],
+  [
+   "HL.dat",
+   4
+  ],
+  [
+   "HLV9X.REG",
+   905
+  ],
+  [
+   "HOW-TO-RUN.txt",
+   12251
+  ],
+  [
+   "Half-Life.bat",
+   4388
+  ],
+  [
+   "KNOWN-BROKEN-bshift-and-gearbox.txt",
+   9528
+  ],
+  [
+   "Mss32.dll",
+   351744
+  ],
+  [
+   "Mssv12.asi",
+   142848
+  ],
+  [
+   "Opposing Force.bat",
+   4397
+  ],
+  [
+   "Play Deathmatch Classic - Voodoo.bat",
+   1855
+  ],
+  [
+   "Play Half-Life - Voodoo.bat",
+   1836
+  ],
+  [
+   "Play Team Fortress Classic - Voodoo.bat",
+   1858
+  ],
+  [
+   "SERVERS-fleet.txt",
+   1027
+  ],
+  [
+   "Team Fortress Classic.bat",
+   4393
+  ],
+  [
+   "TeamFortressClassic.ico",
+   3310
+  ],
+  [
+   "WONAuth.dll",
+   640512
+  ],
+  [
+   "WONCrypt.dll",
+   640000
+  ],
+  [
+   "bshift",
+   0
+  ],
+  [
+   "dmc",
+   0
+  ],
+  [
+   "favsvrs.dat",
+   6
+  ],
+  [
+   "gearbox",
+   0
+  ],
+  [
+   "gldrv",
+   0
+  ],
+  [
+   "hl.exe",
+   942080
+  ],
+  [
+   "hl_res.dll",
+   49152
+  ],
+  [
+   "hw.dll",
+   1175552
+  ],
+  [
+   "install.reg",
+   5816
+  ],
+  [
+   "kver.kp",
+   816
+  ],
+  [
+   "language.inf",
+   63
+  ],
+  [
+   "launch.txt",
+   524
+  ],
+  [
+   "logo.bmp",
+   288056
+  ],
+  [
+   "logos",
+   0
+  ],
+  [
+   "readme.txt",
+   39749
+  ],
+  [
+   "requires.json",
+   3094
+  ],
+  [
+   "sierra.inf",
+   7829
+  ],
+  [
+   "sw.dll",
+   1056768
+  ],
+  [
+   "tf15.ico",
+   2104
+  ],
+  [
+   "tf15icon.ico",
+   2104
+  ],
+  [
+   "tfc",
+   0
+  ],
+  [
+   "transmit.dll",
+   163840
+  ],
+  [
+   "valve",
+   0
+  ],
+  [
+   "valve.ico",
+   4710
+  ],
+  [
+   "version.txt",
+   87
+  ],
+  [
+   "vgui.dll",
+   352256
+  ],
+  [
+   "voice_miles.dll",
+   53248
+  ],
+  [
+   "voice_tweak.exe",
+   176128
+  ]
+ ],
+ "ls_hl_valve": [
+  [
+   "1024_textscheme.txt",
+   1300
+  ],
+  [
+   "1152_textscheme.txt",
+   1312
+  ],
+  [
+   "1280_textscheme.txt",
+   1300
+  ],
+  [
+   "1600_textscheme.txt",
+   1301
+  ],
+  [
+   "320_textscheme.txt",
+   1058
+  ],
+  [
+   "400_textscheme.txt",
+   1305
+  ],
+  [
+   "512_textscheme.txt",
+   1315
+  ],
+  [
+   "640_textscheme.txt",
+   2089
+  ],
+  [
+   "800_textscheme.txt",
+   1300
+  ],
+  [
+   "autoexec.cfg",
+   319
+  ],
+  [
+   "cached.wad",
+   129636
+  ],
+  [
+   "cl_dlls",
+   0
+  ],
+  [
+   "config.cfg",
+   1779
+  ],
+  [
+   "decals.wad",
+   924840
+  ],
+  [
+   "delta.lst",
+   12701
+  ],
+  [
+   "dlls",
+   0
+  ],
+  [
+   "download.txt",
+   1662
+  ],
+  [
+   "events",
+   0
+  ],
+  [
+   "fonts.wad",
+   104034
+  ],
+  [
+   "gfx",
+   0
+  ],
+  [
+   "gfx.wad",
+   86608
+  ],
+  [
+   "halflife.wad",
+   37914096
+  ],
+  [
+   "hw",
+   0
+  ],
+  [
+   "liblist.gam",
+   247
+  ],
+  [
+   "liquids.wad",
+   475820
+  ],
+  [
+   "listenserver.cfg",
+   821
+  ],
+  [
+   "mapcycle.txt",
+   68
+  ],
+  [
+   "maps",
+   0
+  ],
+  [
+   "media",
+   0
+  ],
+  [
+   "models",
+   0
+  ],
+  [
+   "overviews",
+   0
+  ],
+  [
+   "pak0.pak",
+   302907835
+  ],
+  [
+   "profile.lst",
+   479
+  ],
+  [
+   "qconsole.log",
+   735
+  ],
+  [
+   "resource",
+   0
+  ],
+  [
+   "rooms.lst",
+   198
+  ],
+  [
+   "scripts",
+   0
+  ],
+  [
+   "server.cfg",
+   478
+  ],
+  [
+   "settings.scr",
+   1988
+  ],
+  [
+   "spraypaint.wad",
+   87988
+  ],
+  [
+   "sprites",
+   0
+  ],
+  [
+   "titles.txt",
+   11040
+  ],
+  [
+   "user.scr",
+   1098
+  ],
+  [
+   "valve.rc",
+   356
+  ],
+  [
+   "voice_ban.dt",
+   4
+  ],
+  [
+   "woncomm.lst",
+   464
+  ],
+  [
+   "xeno.wad",
+   6514528
+  ]
+ ],
+ "ls_v2": [
+  [
+   "P.TXT",
+   159035
+  ],
+  [
+   "RUN.BAT",
+   268
+  ],
+  [
+   "T.LOG",
+   8034
+  ]
+ ],
+ "ls_e_root": [
+  [
+   "GAMES",
+   0
+  ],
+  [
+   "SAVE",
+   0
+  ],
+  [
+   "t3vvtk05",
+   0
+  ]
+ ],
+ "md5": {
+  "E:\\GAMES\\Quake2Win9x\\glide2x.dll": [
+   "f469ceea753904b1264f3597b2ec7bfc",
+   244750
+  ],
+  "E:\\GAMES\\Quake2Win9x\\glide3x.dll": [
+   "ERR",
+   "Cannot open file: error 2"
+  ],
+  "E:\\GAMES\\Quake2Win9x\\3dfxgl.dll": [
+   "4cfb7da7421ae4f7b919a1b9d30b5128",
+   141824
+  ],
+  "C:\\WINDOWS\\SYSTEM\\GLIDE2X.DLL": [
+   "33688d39d219b8531397665d5d57e455",
+   226304
+  ],
+  "C:\\WINDOWS\\SYSTEM\\GLIDE3X.DLL": [
+   "d3adeab79052c96694c5f2a5c67e68f0",
+   256512
+  ],
+  "E:\\GAMES\\Quake2Win9x\\baseq2\\config.cfg": [
+   "0483ad1f71b1a31f76ac3d5a79d39e36",
+   3450
+  ],
+  "E:\\GAMES\\Quake2Win9x\\baseq2\\autoexec.cfg": [
+   "2d35fe672367c1efe6d99d3c2fcad825",
+   5298
+  ],
+  "E:\\GAMES\\HalfLife1\\valve\\config.cfg": [
+   "39574ac6f7dd49782bd3f80ac26d296e",
+   1779
+  ],
+  "E:\\GAMES\\HalfLife1\\3dfxgl.dll": [
+   "d3d7c67f2004431488d03b801804c601",
+   137728
+  ],
+  "E:\\GAMES\\HalfLife1\\valve\\qconsole.log": [
+   "9e29359aa3381b535781d1076e50a506",
+   735
+  ],
+  "E:\\GAMES\\HalfLife1\\valve\\voice_ban.dt": [
+   "4352d88a78aa39750bf70cd6f27bcaa5",
+   4
+  ]
+ },
+ "hl_settings": {
+  "EngineGLDriver": "Default",
+  "EngineType": 1,
+  "ScreenWidth": 1024,
+  "ScreenHeight": 768,
+  "ScreenBPP": 32,
+  "ScreenWindowed": 0,
+  "EngineModeW": 1024,
+  "EngineModeH": 768,
+  "EngineModeBPP": 32,
+  "EngineModeWindowed": 0,
+  "Version": 1,
+  "LauncherBPP": 16,
+  "LauncherWidth": 640,
+  "LauncherHeight": 480,
+  "EngineD3DDevice": "Default",
+  "EngineModeCaptured": 1,
+  "A3D Support": 0,
+  "CPUMHZ": 0,
+  "Net Sort Order": "1;"
+ },
+ "host_time_end": 1797998632.1088707
+}

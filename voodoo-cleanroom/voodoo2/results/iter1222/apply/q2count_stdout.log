@@ -1,0 +1,54 @@
+{
+ "label": "apq2count",
+ "host": "192.168.1.243",
+ "port": 9898,
+ "when": "20261223-000231",
+ "game_dir": "E:\\GAMES\\Quake2Win9x",
+ "gl_driver": "3dfxgl",
+ "glide": {
+  "glide2x.dll": "glide2x.dll md5 2dc4b006aafc888555e7961cfa0a08a0",
+  "G2NEXT.DLL": "GLIDE2X.DLL md5 33688d39d219b8531397665d5d57e455"
+ },
+ "gl_dll": null,
+ "demo": "demo1",
+ "mode": "640x480",
+ "env": {
+  "G2REC_LOG": "E:\\V2\\g2q2.log",
+  "G2REC_FRAMES": "1-1",
+  "G2REC_OUTSIDE": "none",
+  "G2REC_FRESH": "1",
+  "FX_GLIDE_NO_SPLASH": "1"
+ },
+ "cvars": {
+  "s_initsound": "0"
+ },
+ "late": {},
+ "shots": "",
+ "pins": {},
+ "game_local_before": {
+  "glide2x.dll": {
+   "size": 244750,
+   "md5": "f469ceea753904b1264f3597b2ec7bfc"
+  }
+ },
+ "nextserver": "quit",
+ "dialogs_before": [],
+ "vm_frames": [],
+ "renderer": "3Dfx Interactive Voodoo^2(tm)",
+ "mode_ran": "640x480",
+ "wall_s": 48.2,
+ "frames": 688,
+ "seconds": 26.6,
+ "fps": 25.9,
+ "dialogs_after": [],
+ "shots_got": [],
+ "unverified": [],
+ "game_local_after": {
+  "glide2x.dll": {
+   "size": 244750,
+   "md5": "f469ceea753904b1264f3597b2ec7bfc"
+  },
+  "G2NEXT.DLL": null
+ }
+}
+results: /home/voidsstr/.cache/v2iter-apply/x3/voodoo-cleanroom/voodoo2/results/20261223-000231_apq2count

@@ -1,0 +1,35 @@
+{
+ "label": "apply_smoke",
+ "host": "192.168.1.243",
+ "port": 9898,
+ "when": "20261223-010740",
+ "game_dir": "E:\\GAMES\\Quake2Win9x",
+ "gl_driver": "3dfxgl",
+ "glide": {},
+ "gl_dll": null,
+ "demo": "demo1",
+ "mode": "640x480",
+ "env": {},
+ "cvars": {
+  "s_khz": "22",
+  "s_primary": "0"
+ },
+ "late": {},
+ "shots": "",
+ "pins": {},
+ "nextserver": "quit",
+ "dialogs_before": [],
+ "vm_frames": [],
+ "renderer": "3Dfx Interactive Voodoo^2(tm)",
+ "mode_ran": "640x480",
+ "wall_s": 64.2,
+ "frames": 688,
+ "seconds": 26.4,
+ "fps": 26.1,
+ "dialogs_after": [],
+ "trace_lines": 250,
+ "wedged": [],
+ "shots_got": [],
+ "unverified": []
+}
+results: /home/voidsstr/.cache/v2iter-apply/x4/voodoo-cleanroom/voodoo2/results/20261223-010740_apply_smoke

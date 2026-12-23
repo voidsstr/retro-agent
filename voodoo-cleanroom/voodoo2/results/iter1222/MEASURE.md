@@ -17,6 +17,8 @@ plus its comment). The compiler flags are the same (`-march=pentium -mtune=penti
 | **3dfx** | 3dfx 3.02.02 `GLIDE2X.DLL`, `33688d39` | Quake II: through our `g2shot` capture proxy (`d79d30c0`). Half-Life: the system copy |
 
 **Nothing was deployed.** Quake II's `glide2x.dll` was `f469ceea` before, between and after every run.
+(The Apply stage then deployed B's successor, cff8df2d from fork `e2706dd`, on 2026-12-23:
+[`apply/APPLY.md`](apply/APPLY.md).)
 
 **How the runs were made**
 - The runners were `v2run.py`/`v2batch.py` and `hlrun.py`/`hlbatch.py`, from a clean `git archive` of
@@ -33,7 +35,7 @@ plus its comment). The compiler flags are the same (`-march=pentium -mtune=penti
 |---|---|
 | Is the candidate slower? (B mean >= A mean - A spread) | **Yes.** With sound: 24.850 < 25.400. Renderer only: 28.70 < 29.90 |
 | Is either arm faster by the strict rule (every run of one above every run of the other)? | **A is**, in both conditions. With sound every A run is 25.5-25.8 and every B run 24.8-24.9. Renderer only, A 30.0-30.2 and B 28.5-28.9 |
-| The cost | **-0.85 fps (-3.3 %) with sound, -1.40 fps (-4.7 %) renderer only**: +1.31 ms and +1.67 ms per frame |
+| The cost | **-0.85 fps (-3.3 %) with sound, -1.40 fps (-4.7 %) renderer only**: +1.31 ms and +1.67 ms per frame. Two causes, not separated here: the extra FIFO words and the lost colour setup procs ("Reading it" in section 1) |
 | Quake II pictures, fixed frame clock: does B meet the bar (median 0, at most 11 of 307,200 px > 8 in a channel)? | **Yes, exactly.** 0 differing pixels in all 28 frames, by any amount. B's frames are 3dfx's frames bit for bit. A: median 127, max 605 (as in the dither campaign, to the pixel) |
 | 3dfx against itself in Quake II | 0 in all 32 frames |
 | Half-Life pictures: does B meet the bar? | **No.** Median **1.5**, max **424** (f421). 3dfx against itself also fails it: median 1.5 and 2.5, max 53 and 73 |
@@ -109,10 +111,20 @@ game-local md5 before and after each run and the trace line counts, is `measure/
 A 33.21 ms and B 34.88 ms (**+1.67 ms**).
 
 **Reading it:**
-- The two arms differ in one compile-time switch, so the cost is the unpacked colour path. The Build stage
-  counted what it adds: 2 more 32-bit FIFO words per vertex for a triangle with iterated colour (R, G, B
-  instead of one packed word), 3 more with iterated alpha. How many of Quake II's triangles carry iterated
-  colour was not measured.
+- The two arms differ in one compile-time switch, but the switch changes **two** things that can cost time,
+  and this stage measured only their sum. **Which of the two costs what is not separated here:**
+  1. **The FIFO words.** The Build stage counted them: 2 more 32-bit FIFO words per vertex for a triangle
+     with iterated colour (R, G, B instead of one packed word), 3 more with iterated alpha. How many of
+     Quake II's triangles carry iterated colour was not measured.
+  2. **The triangle setup proc.** The packed build has setup procs of its own for colour triangles
+     (`_trisetup[_cull]_rgb`/`_argb` in `xdraw2.asm`). With the switch off, B sent every triangle through
+     the one generic proc, which walks the data list a parameter at a time: three or four more loop turns
+     a vertex (R, G, B, and A when alpha is iterated).
+
+  The Apply stage measured the second on its own ([`apply/APPLY.md`](apply/APPLY.md)). Its third build,
+  cff8df2d (fork `e2706dd`), keeps B's FIFO words and gets unpacked setup procs of its own. It was 1.275 fps
+  faster than B with sound and 1.15 fps renderer only, and faster than A. The cost of the FIFO words is
+  still not separated from the packing arithmetic they replace.
 - The contacts cannot explain it. They fell on both arms alike: the dashboard's AUTH in all 12 timed demos
   (2 at the edge), a chat turnover in 11 (2 at the edge), an autodeploy PING in 6 (1 at the edge). Runs 6
   and 9 (both A) had all three and were the fastest A runs with sound (25.8).

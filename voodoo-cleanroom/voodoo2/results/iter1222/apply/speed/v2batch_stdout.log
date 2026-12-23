@@ -1,0 +1,33 @@
+[23:11:05] batch iter1222apply_speed on 192.168.1.243:9898 - 28 cell(s)
+[23:11:05] GAMESYNC done (titles 179/227, failed_files 0)
+[23:11:05] config.cfg before the first cell: 3450 bytes, gl_driver 3dfxgl
+[23:12:21] [1/28] apw_A      fps 25.6   glide2x.dll=f469ceea
+[23:13:25] [2/28] apw_B      fps 24.8   glide2x.dll=593e9493
+[23:14:29] [3/28] apw_B2     fps 26.0   glide2x.dll=cff8df2d
+[23:15:20] [4/28] apw_S      fps 26.4   glide2x.dll=stock (SYSTEM)
+[23:16:57] [5/28] ap_A_1     fps 26.2   glide2x.dll=f469ceea
+[23:18:35] [6/28] ap_B_1     fps 24.8   glide2x.dll=593e9493
+[23:20:12] [7/28] ap_B2_1    fps 26.0   glide2x.dll=cff8df2d
+[23:21:49] [8/28] ap_S_1     fps 26.4   glide2x.dll=stock (SYSTEM)
+[23:23:26] [9/28] ap_S_2     fps 26.5   glide2x.dll=stock (SYSTEM)
+[23:25:04] [10/28] ap_B2_2    fps 26.0   glide2x.dll=cff8df2d
+[23:26:41] [11/28] ap_B_2     fps 24.7   glide2x.dll=593e9493
+[23:28:19] [12/28] ap_A_2     fps 25.5   glide2x.dll=f469ceea
+[23:29:56] [13/28] ap_B2_3    fps 26.0   glide2x.dll=cff8df2d
+[23:31:34] [14/28] ap_A_3     fps 25.3   glide2x.dll=f469ceea
+[23:33:11] [15/28] ap_S_3     fps 26.4   glide2x.dll=stock (SYSTEM)
+[23:34:49] [16/28] ap_B_3     fps 24.6   glide2x.dll=593e9493
+[23:36:26] [17/28] ap_B_4     fps 24.9   glide2x.dll=593e9493
+[23:38:03] [18/28] ap_S_4     fps 26.1   glide2x.dll=stock (SYSTEM)
+[23:39:41] [19/28] ap_A_4     fps 25.8   glide2x.dll=f469ceea
+[23:41:18] [20/28] ap_B2_4    fps 26.1   glide2x.dll=cff8df2d
+[23:42:56] [21/28] apr_A_1    fps 29.8   glide2x.dll=f469ceea
+[23:44:33] [22/28] apr_B_1    fps 29.0   glide2x.dll=593e9493
+[23:46:11] [23/28] apr_B2_1   fps 30.0   glide2x.dll=cff8df2d
+[23:47:48] [24/28] apr_S_1    fps 30.3   glide2x.dll=stock (SYSTEM)
+[23:49:25] [25/28] apr_S_2    fps 30.5   glide2x.dll=stock (SYSTEM)
+[23:51:03] [26/28] apr_B2_2   fps 30.4   glide2x.dll=cff8df2d
+[23:52:40] [27/28] apr_B_2    fps 29.1   glide2x.dll=593e9493
+[23:54:18] [28/28] apr_A_2    fps 30.0   glide2x.dll=f469ceea
+[23:54:18] config.cfg after the last cell: 3352 bytes, gl_driver 3dfxgl
+[23:54:18] summary: voodoo-cleanroom/voodoo2/results/batch_20261222-231105_iter1222apply_speed/summary.md

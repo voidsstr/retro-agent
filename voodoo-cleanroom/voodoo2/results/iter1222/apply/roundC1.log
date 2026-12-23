@@ -1,0 +1,14 @@
+Tue Dec 22 11:59:20 PM EST 2026
+[{"name":"SAVE","is_dir":true,"size":0,"modified":"2026-10-03 12:27:54","hidden":false,"readonly":false},{"name":"GAMES","is_dir":true,"size":0,"modified":"2026-09-29 05:03:10","hidden":false,"readonly":false},{"name":"t3vvtk05","is_dir":false,"size":0,"modified":"2026-12-05 04:55:52","hidden":false,"readonly":false}]
+0 b'OK'
+hlrun C1 rc 0
+Wed Dec 23 12:02:16 AM EST 2026
+NOT DOWNLOADED E:\V2\g2hl1.log size 31392996 limit 20971520
+0 b'OK'
+v2run D rc 0
+Wed Dec 23 12:03:28 AM EST 2026
+{"remote": "E:\\V2\\g2q2.log", "bytes": 82261, "md5": "49556caf1a7fd16284de5feda2c5aa39"}
+0 b'OK'
+[]
+Wed Dec 23 12:03:28 AM EST 2026
+roundC1 done

@@ -1,0 +1,18 @@
+Wed Dec 23 12:12:52 AM EST 2026
+hlrun C2 s1 rc 0
+Wed Dec 23 12:15:01 AM EST 2026
+{"remote": "E:\\V2\\g2c2s1.log", "bytes": 14011687, "md5": "beaf62adb42191820b2abc871755c4a2"}
+0 b'OK'
+Wed Dec 23 12:15:19 AM EST 2026
+hlrun C2 b2 rc 0
+Wed Dec 23 12:18:10 AM EST 2026
+NOT DOWNLOADED E:\V2\g2c2b2.log size None limit 20971520
+255 b'delete failed: error 3'
+Wed Dec 23 12:18:10 AM EST 2026
+hlrun C2 s2 rc 1
+Wed Dec 23 12:19:06 AM EST 2026
+NOT DOWNLOADED E:\V2\g2c2s2.log size None limit 20971520
+255 b'delete failed: error 3'
+Wed Dec 23 12:19:06 AM EST 2026
+[]
+roundC2 done

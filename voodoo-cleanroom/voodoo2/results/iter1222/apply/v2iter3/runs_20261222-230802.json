@@ -1,0 +1,785 @@
+{
+ "host": "192.168.1.243",
+ "work": "E:\\V2ITER",
+ "exe": {
+  "md5": "5c135027004cff1eb4620e423af49f68",
+  "size": 24576
+ },
+ "runs": [
+  {
+   "label": "a3_g2_3dfx",
+   "api": 2,
+   "env": {},
+   "tag": "R00",
+   "dll": "system",
+   "batch": "@echo off\r\nset FX_GLIDE_NO_SPLASH=1\r\nset SSTH3_ALPHADITHERMODE=\r\nset FX_GLIDE_NO_DITHER_SUB=\r\nE:\r\ncd \\V2ITER\r\nE:\\V2ITER\\V2ITER.EXE 2 R00\r\ncls\r\n",
+   "seconds": 13.7,
+   "exited": true,
+   "dialogs_after": [],
+   "log": "v2iter 3 api=2 tag=R00 dir=E:\\V2ITER frames=21\r\nfpu entry cw=027f sw=0000\r\nfpu set-027F cw=027f sw=0000\r\nenv FX_GLIDE_NO_SPLASH=1\r\nenv SSTH3_ALPHADITHERMODE (unset)\r\nenv FX_GLIDE_NO_DITHER_SUB (unset)\r\nscene A vertices=2520 ops=1160 fnv exact=9719755c\r\nscene vertices=10752 ops=9209 fnv exact=e1288bc5 model=e57894d5 round=f95025eb floor=719a9ec6\r\nfpu after-scene-build cw=027f sw=0120\r\nfpu after-LoadLibrary cw=027f sw=0100\r\nmodule C:\\WINDOWS\\SYSTEM\\GLIDE2X.DLL size=226304\r\ngrGlideGetVersion 2.56.00.0459\r\nfpu after-grGlideGetVersion cw=027f sw=0100\r\nfpu after-grGlideInit cw=027f sw=0120\r\nfpu after-grSstQueryHardware cw=027f sw=0120\r\nhw num_sst=1 type=0 fbRam=4 fbiRev=260 nTexelfx=2 sli=0 tmu0=4/4 tmu1=4/4\r\nfpu after-grSstSelect cw=027f sw=0120\r\nfpu after-grSstWinOpen cw=027f sw=4022\r\ngrSstWinOpen 640x480 60Hz 2 colour + 1 aux -> 1\r\nfpu after-state cw=027f sw=4022\r\nfpu after-texture cw=027f sw=4022\r\ntexture at 00000000\r\nfpu frame00-before cw=027f sw=4022\r\nfpu after-first-grDrawTriangle cw=027f sw=4022\r\nfpu frame00-drawn cw=027f sw=4022\r\nfpu frame00-read cw=027f sw=4022\r\nframe 0 fcw=ffff dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0000.RAW write=ok scene=A\r\nfpu after-grBufferSwap cw=027f sw=4022\r\nfpu frame01-before cw=027f sw=4000\r\nfpu frame01-drawn cw=027f sw=4000\r\nfpu frame01-read cw=027f sw=4000\r\nframe 1 fcw=027f dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0001.RAW write=ok scene=A\r\nfpu frame02-before cw=027f sw=4000\r\nfpu frame02-drawn cw=027f sw=4000\r\nfpu frame02-read cw=027f sw=4000\r\nframe 2 fcw=027f dither=1 mode=exact read=1 fnv=89333c1d file=E:\\V2ITER\\R0002.RAW write=ok scene=A\r\nfpu frame03-before cw=027f sw=4000\r\nfpu frame03-drawn cw=027f sw=4000\r\nfpu frame03-read cw=027f sw=4000\r\nframe 3 fcw=027f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0003.RAW write=ok scene=A\r\nfpu frame04-before cw=027f sw=4000\r\nfpu frame04-drawn cw=027f sw=4000\r\nfpu frame04-read cw=027f sw=4000\r\nframe 4 fcw=027f dither=0 mode=model read=1 fnv=0cc0bd38 file=E:\\V2ITER\\R0004.RAW write=ok scene=A\r\nfpu frame05-before cw=027f sw=4000\r\nfpu frame05-drawn cw=027f sw=4000\r\nfpu frame05-read cw=027f sw=4000\r\nframe 5 fcw=027f dither=0 mode=round read=1 fnv=12ff2375 file=E:\\V2ITER\\R0005.RAW write=ok scene=A\r\nfpu frame06-before cw=027f sw=4000\r\nfpu frame06-drawn cw=027f sw=4000\r\nfpu frame06-read cw=027f sw=4000\r\nframe 6 fcw=027f dither=0 mode=floor read=1 fnv=f0475b83 file=E:\\V2ITER\\R0006.RAW write=ok scene=A\r\nfpu frame07-before cw=027f sw=4000\r\nfpu frame07-drawn cw=027f sw=4000\r\nfpu frame07-read cw=027f sw=4000\r\nframe 7 fcw=027f dither=2 mode=model read=1 fnv=df419224 file=E:\\V2ITER\\R0007.RAW write=ok scene=A\r\nfpu frame08-before cw=007f sw=4000\r\nfpu frame08-drawn cw=007f sw=4000\r\nfpu frame08-read cw=007f sw=4000\r\nframe 8 fcw=007f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0008.RAW write=ok scene=A\r\nfpu frame09-before cw=007f sw=4000\r\nfpu frame09-drawn cw=007f sw=4000\r\nfpu frame09-read cw=007f sw=4000\r\nframe 9 fcw=007f dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0009.RAW write=ok scene=A\r\nfpu frame10-before cw=0c7f sw=4000\r\nfpu frame10-drawn cw=0c7f sw=4000\r\nfpu frame10-read cw=0c7f sw=4000\r\nframe 10 fcw=0c7f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0010.RAW write=ok scene=A\r\nfpu frame11-before cw=0c7f sw=4000\r\nfpu frame11-drawn cw=0c7f sw=4000\r\nfpu frame11-read cw=0c7f sw=4000\r\nframe 11 fcw=0c7f dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0011.RAW write=ok scene=A\r\nfpu frame12-before cw=037f sw=4000\r\nfpu frame12-drawn cw=037f sw=4000\r\nfpu frame12-read cw=037f sw=4000\r\nframe 12 fcw=037f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0012.RAW write=ok scene=A\r\nfpu frame13-before cw=0e7f sw=4000\r\nfpu frame13-drawn cw=0e7f sw=4000\r\nfpu frame13-read cw=0e7f sw=4000\r\nframe 13 fcw=0e7f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0013.RAW write=ok scene=A\r\nfpu frame14-before cw=027f sw=4000\r\nfpu frame14-drawn cw=027f sw=4000\r\nfpu frame14-read cw=027f sw=4000\r\nframe 14 fcw=027f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0014.RAW write=ok scene=A\r\nfpu frame15-before cw=027f sw=4000\r\nfpu after-first-grDrawLine cw=027f sw=4000\r\nfpu after-first-grDrawPoint cw=027f sw=4000\r\nfpu frame15-drawn cw=027f sw=4000\r\nfpu frame15-read cw=027f sw=4000\r\nframe 15 fcw=027f dither=0 mode=exact read=1 fnv=d0455d59 file=E:\\V2ITER\\R0015.RAW write=ok scene=B\r\nfpu frame16-before cw=027f sw=4000\r\nfpu frame16-drawn cw=027f sw=4000\r\nfpu frame16-read cw=027f sw=4000\r\nframe 16 fcw=027f dither=2 mode=exact read=1 fnv=0b313f0d file=E:\\V2ITER\\R0016.RAW write=ok scene=B\r\nfpu frame17-before cw=027f sw=4000\r\nfpu frame17-drawn cw=027f sw=4000\r\nfpu frame17-read cw=027f sw=4000\r\nframe 17 fcw=027f dither=0 mode=model read=1 fnv=6f29574b file=E:\\V2ITER\\R0017.RAW write=ok scene=B\r\nfpu frame18-before cw=027f sw=4000\r\nfpu frame18-drawn cw=027f sw=4000\r\nfpu frame18-read cw=027f sw=4000\r\nframe 18 fcw=027f dither=0 mode=round read=1 fnv=0ce2f8c8 file=E:\\V2ITER\\R0018.RAW write=ok scene=B\r\nfpu frame19-before cw=0c7f sw=4000\r\nfpu frame19-drawn cw=0c7f sw=4000\r\nfpu frame19-read cw=0c7f sw=4000\r\nframe 19 fcw=0c7f dither=0 mode=exact read=1 fnv=d0455d59 file=E:\\V2ITER\\R0019.RAW write=ok scene=B\r\nfpu frame20-before cw=027f sw=4000\r\nfpu frame20-drawn cw=027f sw=4000\r\nfpu frame20-read cw=027f sw=4000\r\nframe 20 fcw=027f dither=0 mode=exact read=1 fnv=d0455d59 file=E:\\V2ITER\\R0020.RAW write=ok scene=B\r\nfpu after-grSstWinClose cw=027f sw=0120\r\nfpu after-grGlideShutdown cw=027f sw=0120\r\nclosed\r\ndone\r\n",
+   "frames": [
+    {
+     "frame": 0,
+     "md5": "4582e52db1a5bcea68cb2a94c507ca00",
+     "size": 614432
+    },
+    {
+     "frame": 1,
+     "md5": "abd812e995ce91cc20c4178f47b0afa8",
+     "size": 614432
+    },
+    {
+     "frame": 2,
+     "md5": "94f41666376dcc1538d7250e05b1d620",
+     "size": 614432
+    },
+    {
+     "frame": 3,
+     "md5": "544014bcd651d2a8a709e1e7cc5397d4",
+     "size": 614432
+    },
+    {
+     "frame": 4,
+     "md5": "a8def157304bd6482288919d5d1f7b9b",
+     "size": 614432
+    },
+    {
+     "frame": 5,
+     "md5": "15930c37e1c9c1e4f54cc8cf45e221b9",
+     "size": 614432
+    },
+    {
+     "frame": 6,
+     "md5": "e5fb581e475266f7a31ce823171fa20b",
+     "size": 614432
+    },
+    {
+     "frame": 7,
+     "md5": "2f6ef7b707d9b5fbd7c7919c7567ae0d",
+     "size": 614432
+    },
+    {
+     "frame": 8,
+     "md5": "d5bce24ba69a1641eb57bb5264512e10",
+     "size": 614432
+    },
+    {
+     "frame": 9,
+     "md5": "adf1b52909a1e79c0ed3a6417418ac61",
+     "size": 614432
+    },
+    {
+     "frame": 10,
+     "md5": "8fbab56cd74e0728e7be6986402aef66",
+     "size": 614432
+    },
+    {
+     "frame": 11,
+     "md5": "1efaff6a8ba8c2ae1239a07619ad8dd4",
+     "size": 614432
+    },
+    {
+     "frame": 12,
+     "md5": "fa2c5e17dc0c862cfb08a4ef3d51bfe0",
+     "size": 614432
+    },
+    {
+     "frame": 13,
+     "md5": "aca47879805c2b9aace4127bc19e0dc1",
+     "size": 614432
+    },
+    {
+     "frame": 14,
+     "md5": "be5d8a1986584957473bbef48d22a699",
+     "size": 614432
+    },
+    {
+     "frame": 15,
+     "md5": "fe47f3e2cf0a2b0badb4e86961b4699d",
+     "size": 614432
+    },
+    {
+     "frame": 16,
+     "md5": "10850b8f7b8b5c1a51735c20c09025f9",
+     "size": 614432
+    },
+    {
+     "frame": 17,
+     "md5": "8eba10858ef0c15d05a7dd9e120c1f2a",
+     "size": 614432
+    },
+    {
+     "frame": 18,
+     "md5": "672559573615f3c1d94d4b1c2733069d",
+     "size": 614432
+    },
+    {
+     "frame": 19,
+     "md5": "ddf95e608c2ead448b893a317f48b09f",
+     "size": 614432
+    },
+    {
+     "frame": 20,
+     "md5": "cdc6dddb93c49e80a09f19167a1842b5",
+     "size": 614432
+    }
+   ]
+  },
+  {
+   "label": "a3_g2_b2",
+   "api": 2,
+   "env": {},
+   "tag": "R01",
+   "dll": {
+    "file": "/home/voidsstr/.cache/v2iter-apply/dlls/B2/glide2x_v2.dll",
+    "md5": "cff8df2dc0681bf6608c34b6b32f42da",
+    "size": 238606,
+    "staged_as": "E:\\V2ITER\\glide2x.dll"
+   },
+   "batch": "@echo off\r\nset FX_GLIDE_NO_SPLASH=1\r\nset SSTH3_ALPHADITHERMODE=\r\nset FX_GLIDE_NO_DITHER_SUB=\r\nE:\r\ncd \\V2ITER\r\nE:\\V2ITER\\V2ITER.EXE 2 R01\r\ncls\r\n",
+   "seconds": 11.5,
+   "exited": true,
+   "dialogs_after": [],
+   "log": "v2iter 3 api=2 tag=R01 dir=E:\\V2ITER frames=21\r\nfpu entry cw=027f sw=0000\r\nfpu set-027F cw=027f sw=0000\r\nenv FX_GLIDE_NO_SPLASH=1\r\nenv SSTH3_ALPHADITHERMODE (unset)\r\nenv FX_GLIDE_NO_DITHER_SUB (unset)\r\nscene A vertices=2520 ops=1160 fnv exact=9719755c\r\nscene vertices=10752 ops=9209 fnv exact=e1288bc5 model=e57894d5 round=f95025eb floor=719a9ec6\r\nfpu after-scene-build cw=027f sw=0120\r\nfpu after-LoadLibrary cw=027f sw=0100\r\nmodule E:\\V2ITER\\GLIDE2X.DLL size=238606\r\ngrGlideGetVersion 2.56\r\nfpu after-grGlideGetVersion cw=027f sw=0100\r\nfpu after-grGlideInit cw=027f sw=0120\r\nfpu after-grSstQueryHardware cw=027f sw=0120\r\nhw num_sst=1 type=0 fbRam=4 fbiRev=260 nTexelfx=2 sli=0 tmu0=4/4 tmu1=4/4\r\nfpu after-grSstSelect cw=027f sw=0120\r\nfpu after-grSstWinOpen cw=027f sw=4020\r\ngrSstWinOpen 640x480 60Hz 2 colour + 1 aux -> 1\r\nfpu after-state cw=027f sw=4020\r\nfpu after-texture cw=027f sw=4020\r\ntexture at 00000000\r\nfpu frame00-before cw=027f sw=4020\r\nfpu after-first-grDrawTriangle cw=027f sw=4020\r\nfpu frame00-drawn cw=027f sw=4020\r\nfpu frame00-read cw=027f sw=4020\r\nframe 0 fcw=ffff dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0100.RAW write=ok scene=A\r\nfpu after-grBufferSwap cw=027f sw=4020\r\nfpu frame01-before cw=027f sw=4000\r\nfpu frame01-drawn cw=027f sw=4000\r\nfpu frame01-read cw=027f sw=4000\r\nframe 1 fcw=027f dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0101.RAW write=ok scene=A\r\nfpu frame02-before cw=027f sw=4000\r\nfpu frame02-drawn cw=027f sw=4000\r\nfpu frame02-read cw=027f sw=4000\r\nframe 2 fcw=027f dither=1 mode=exact read=1 fnv=89333c1d file=E:\\V2ITER\\R0102.RAW write=ok scene=A\r\nfpu frame03-before cw=027f sw=4000\r\nfpu frame03-drawn cw=027f sw=4000\r\nfpu frame03-read cw=027f sw=4000\r\nframe 3 fcw=027f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0103.RAW write=ok scene=A\r\nfpu frame04-before cw=027f sw=4000\r\nfpu frame04-drawn cw=027f sw=4000\r\nfpu frame04-read cw=027f sw=4000\r\nframe 4 fcw=027f dither=0 mode=model read=1 fnv=0cc0bd38 file=E:\\V2ITER\\R0104.RAW write=ok scene=A\r\nfpu frame05-before cw=027f sw=4000\r\nfpu frame05-drawn cw=027f sw=4000\r\nfpu frame05-read cw=027f sw=4000\r\nframe 5 fcw=027f dither=0 mode=round read=1 fnv=12ff2375 file=E:\\V2ITER\\R0105.RAW write=ok scene=A\r\nfpu frame06-before cw=027f sw=4000\r\nfpu frame06-drawn cw=027f sw=4000\r\nfpu frame06-read cw=027f sw=4000\r\nframe 6 fcw=027f dither=0 mode=floor read=1 fnv=f0475b83 file=E:\\V2ITER\\R0106.RAW write=ok scene=A\r\nfpu frame07-before cw=027f sw=4000\r\nfpu frame07-drawn cw=027f sw=4000\r\nfpu frame07-read cw=027f sw=4000\r\nframe 7 fcw=027f dither=2 mode=model read=1 fnv=df419224 file=E:\\V2ITER\\R0107.RAW write=ok scene=A\r\nfpu frame08-before cw=007f sw=4000\r\nfpu frame08-drawn cw=007f sw=4000\r\nfpu frame08-read cw=007f sw=4000\r\nframe 8 fcw=007f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0108.RAW write=ok scene=A\r\nfpu frame09-before cw=007f sw=4000\r\nfpu frame09-drawn cw=007f sw=4000\r\nfpu frame09-read cw=007f sw=4000\r\nframe 9 fcw=007f dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0109.RAW write=ok scene=A\r\nfpu frame10-before cw=0c7f sw=4000\r\nfpu frame10-drawn cw=0c7f sw=4000\r\nfpu frame10-read cw=0c7f sw=4000\r\nframe 10 fcw=0c7f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0110.RAW write=ok scene=A\r\nfpu frame11-before cw=0c7f sw=4000\r\nfpu frame11-drawn cw=0c7f sw=4000\r\nfpu frame11-read cw=0c7f sw=4000\r\nframe 11 fcw=0c7f dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0111.RAW write=ok scene=A\r\nfpu frame12-before cw=037f sw=4000\r\nfpu frame12-drawn cw=037f sw=4000\r\nfpu frame12-read cw=037f sw=4000\r\nframe 12 fcw=037f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0112.RAW write=ok scene=A\r\nfpu frame13-before cw=0e7f sw=4000\r\nfpu frame13-drawn cw=0e7f sw=4000\r\nfpu frame13-read cw=0e7f sw=4000\r\nframe 13 fcw=0e7f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0113.RAW write=ok scene=A\r\nfpu frame14-before cw=027f sw=4000\r\nfpu frame14-drawn cw=027f sw=4000\r\nfpu frame14-read cw=027f sw=4000\r\nframe 14 fcw=027f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0114.RAW write=ok scene=A\r\nfpu frame15-before cw=027f sw=4000\r\nfpu after-first-grDrawLine cw=027f sw=4000\r\nfpu after-first-grDrawPoint cw=027f sw=0100\r\nfpu frame15-drawn cw=027f sw=0100\r\nfpu frame15-read cw=027f sw=0100\r\nframe 15 fcw=027f dither=0 mode=exact read=1 fnv=d0455d59 file=E:\\V2ITER\\R0115.RAW write=ok scene=B\r\nfpu frame16-before cw=027f sw=0100\r\nfpu frame16-drawn cw=027f sw=0100\r\nfpu frame16-read cw=027f sw=0100\r\nframe 16 fcw=027f dither=2 mode=exact read=1 fnv=0b313f0d file=E:\\V2ITER\\R0116.RAW write=ok scene=B\r\nfpu frame17-before cw=027f sw=0100\r\nfpu frame17-drawn cw=027f sw=0100\r\nfpu frame17-read cw=027f sw=0100\r\nframe 17 fcw=027f dither=0 mode=model read=1 fnv=6f29574b file=E:\\V2ITER\\R0117.RAW write=ok scene=B\r\nfpu frame18-before cw=027f sw=0100\r\nfpu frame18-drawn cw=027f sw=0100\r\nfpu frame18-read cw=027f sw=0100\r\nframe 18 fcw=027f dither=0 mode=round read=1 fnv=0ce2f8c8 file=E:\\V2ITER\\R0118.RAW write=ok scene=B\r\nfpu frame19-before cw=0c7f sw=0100\r\nfpu frame19-drawn cw=0c7f sw=0100\r\nfpu frame19-read cw=0c7f sw=0100\r\nframe 19 fcw=0c7f dither=0 mode=exact read=1 fnv=d0455d59 file=E:\\V2ITER\\R0119.RAW write=ok scene=B\r\nfpu frame20-before cw=027f sw=0100\r\nfpu frame20-drawn cw=027f sw=0100\r\nfpu frame20-read cw=027f sw=0100\r\nframe 20 fcw=027f dither=0 mode=exact read=1 fnv=d0455d59 file=E:\\V2ITER\\R0120.RAW write=ok scene=B\r\nfpu after-grSstWinClose cw=027f sw=0120\r\nfpu after-grGlideShutdown cw=027f sw=0120\r\nclosed\r\ndone\r\n",
+   "frames": [
+    {
+     "frame": 0,
+     "md5": "4582e52db1a5bcea68cb2a94c507ca00",
+     "size": 614432
+    },
+    {
+     "frame": 1,
+     "md5": "abd812e995ce91cc20c4178f47b0afa8",
+     "size": 614432
+    },
+    {
+     "frame": 2,
+     "md5": "94f41666376dcc1538d7250e05b1d620",
+     "size": 614432
+    },
+    {
+     "frame": 3,
+     "md5": "544014bcd651d2a8a709e1e7cc5397d4",
+     "size": 614432
+    },
+    {
+     "frame": 4,
+     "md5": "a8def157304bd6482288919d5d1f7b9b",
+     "size": 614432
+    },
+    {
+     "frame": 5,
+     "md5": "15930c37e1c9c1e4f54cc8cf45e221b9",
+     "size": 614432
+    },
+    {
+     "frame": 6,
+     "md5": "e5fb581e475266f7a31ce823171fa20b",
+     "size": 614432
+    },
+    {
+     "frame": 7,
+     "md5": "2f6ef7b707d9b5fbd7c7919c7567ae0d",
+     "size": 614432
+    },
+    {
+     "frame": 8,
+     "md5": "d5bce24ba69a1641eb57bb5264512e10",
+     "size": 614432
+    },
+    {
+     "frame": 9,
+     "md5": "adf1b52909a1e79c0ed3a6417418ac61",
+     "size": 614432
+    },
+    {
+     "frame": 10,
+     "md5": "8fbab56cd74e0728e7be6986402aef66",
+     "size": 614432
+    },
+    {
+     "frame": 11,
+     "md5": "1efaff6a8ba8c2ae1239a07619ad8dd4",
+     "size": 614432
+    },
+    {
+     "frame": 12,
+     "md5": "fa2c5e17dc0c862cfb08a4ef3d51bfe0",
+     "size": 614432
+    },
+    {
+     "frame": 13,
+     "md5": "aca47879805c2b9aace4127bc19e0dc1",
+     "size": 614432
+    },
+    {
+     "frame": 14,
+     "md5": "be5d8a1986584957473bbef48d22a699",
+     "size": 614432
+    },
+    {
+     "frame": 15,
+     "md5": "fe47f3e2cf0a2b0badb4e86961b4699d",
+     "size": 614432
+    },
+    {
+     "frame": 16,
+     "md5": "10850b8f7b8b5c1a51735c20c09025f9",
+     "size": 614432
+    },
+    {
+     "frame": 17,
+     "md5": "8eba10858ef0c15d05a7dd9e120c1f2a",
+     "size": 614432
+    },
+    {
+     "frame": 18,
+     "md5": "672559573615f3c1d94d4b1c2733069d",
+     "size": 614432
+    },
+    {
+     "frame": 19,
+     "md5": "ddf95e608c2ead448b893a317f48b09f",
+     "size": 614432
+    },
+    {
+     "frame": 20,
+     "md5": "cdc6dddb93c49e80a09f19167a1842b5",
+     "size": 614432
+    }
+   ]
+  },
+  {
+   "label": "a3_g2_b",
+   "api": 2,
+   "env": {},
+   "tag": "R02",
+   "dll": {
+    "file": "/home/voidsstr/.cache/v2iter-apply/dlls/B/glide2x_v2.dll",
+    "md5": "593e94930429bdb3ea3f3890cf3ea7e6",
+    "size": 236558,
+    "staged_as": "E:\\V2ITER\\glide2x.dll"
+   },
+   "batch": "@echo off\r\nset FX_GLIDE_NO_SPLASH=1\r\nset SSTH3_ALPHADITHERMODE=\r\nset FX_GLIDE_NO_DITHER_SUB=\r\nE:\r\ncd \\V2ITER\r\nE:\\V2ITER\\V2ITER.EXE 2 R02\r\ncls\r\n",
+   "seconds": 11.2,
+   "exited": true,
+   "dialogs_after": [],
+   "log": "v2iter 3 api=2 tag=R02 dir=E:\\V2ITER frames=21\r\nfpu entry cw=027f sw=0000\r\nfpu set-027F cw=027f sw=0000\r\nenv FX_GLIDE_NO_SPLASH=1\r\nenv SSTH3_ALPHADITHERMODE (unset)\r\nenv FX_GLIDE_NO_DITHER_SUB (unset)\r\nscene A vertices=2520 ops=1160 fnv exact=9719755c\r\nscene vertices=10752 ops=9209 fnv exact=e1288bc5 model=e57894d5 round=f95025eb floor=719a9ec6\r\nfpu after-scene-build cw=027f sw=0120\r\nfpu after-LoadLibrary cw=027f sw=0100\r\nmodule E:\\V2ITER\\GLIDE2X.DLL size=236558\r\ngrGlideGetVersion 2.56\r\nfpu after-grGlideGetVersion cw=027f sw=0100\r\nfpu after-grGlideInit cw=027f sw=0120\r\nfpu after-grSstQueryHardware cw=027f sw=0120\r\nhw num_sst=1 type=0 fbRam=4 fbiRev=260 nTexelfx=2 sli=0 tmu0=4/4 tmu1=4/4\r\nfpu after-grSstSelect cw=027f sw=0120\r\nfpu after-grSstWinOpen cw=027f sw=4020\r\ngrSstWinOpen 640x480 60Hz 2 colour + 1 aux -> 1\r\nfpu after-state cw=027f sw=4020\r\nfpu after-texture cw=027f sw=4020\r\ntexture at 00000000\r\nfpu frame00-before cw=027f sw=4020\r\nfpu after-first-grDrawTriangle cw=027f sw=4020\r\nfpu frame00-drawn cw=027f sw=4020\r\nfpu frame00-read cw=027f sw=4020\r\nframe 0 fcw=ffff dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0200.RAW write=ok scene=A\r\nfpu after-grBufferSwap cw=027f sw=4020\r\nfpu frame01-before cw=027f sw=4000\r\nfpu frame01-drawn cw=027f sw=4000\r\nfpu frame01-read cw=027f sw=4000\r\nframe 1 fcw=027f dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0201.RAW write=ok scene=A\r\nfpu frame02-before cw=027f sw=4000\r\nfpu frame02-drawn cw=027f sw=4000\r\nfpu frame02-read cw=027f sw=4000\r\nframe 2 fcw=027f dither=1 mode=exact read=1 fnv=89333c1d file=E:\\V2ITER\\R0202.RAW write=ok scene=A\r\nfpu frame03-before cw=027f sw=4000\r\nfpu frame03-drawn cw=027f sw=4000\r\nfpu frame03-read cw=027f sw=4000\r\nframe 3 fcw=027f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0203.RAW write=ok scene=A\r\nfpu frame04-before cw=027f sw=4000\r\nfpu frame04-drawn cw=027f sw=4000\r\nfpu frame04-read cw=027f sw=4000\r\nframe 4 fcw=027f dither=0 mode=model read=1 fnv=0cc0bd38 file=E:\\V2ITER\\R0204.RAW write=ok scene=A\r\nfpu frame05-before cw=027f sw=4000\r\nfpu frame05-drawn cw=027f sw=4000\r\nfpu frame05-read cw=027f sw=4000\r\nframe 5 fcw=027f dither=0 mode=round read=1 fnv=12ff2375 file=E:\\V2ITER\\R0205.RAW write=ok scene=A\r\nfpu frame06-before cw=027f sw=4000\r\nfpu frame06-drawn cw=027f sw=4000\r\nfpu frame06-read cw=027f sw=4000\r\nframe 6 fcw=027f dither=0 mode=floor read=1 fnv=f0475b83 file=E:\\V2ITER\\R0206.RAW write=ok scene=A\r\nfpu frame07-before cw=027f sw=4000\r\nfpu frame07-drawn cw=027f sw=4000\r\nfpu frame07-read cw=027f sw=4000\r\nframe 7 fcw=027f dither=2 mode=model read=1 fnv=df419224 file=E:\\V2ITER\\R0207.RAW write=ok scene=A\r\nfpu frame08-before cw=007f sw=4000\r\nfpu frame08-drawn cw=007f sw=4000\r\nfpu frame08-read cw=007f sw=4000\r\nframe 8 fcw=007f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0208.RAW write=ok scene=A\r\nfpu frame09-before cw=007f sw=4000\r\nfpu frame09-drawn cw=007f sw=4000\r\nfpu frame09-read cw=007f sw=4000\r\nframe 9 fcw=007f dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0209.RAW write=ok scene=A\r\nfpu frame10-before cw=0c7f sw=4000\r\nfpu frame10-drawn cw=0c7f sw=4000\r\nfpu frame10-read cw=0c7f sw=4000\r\nframe 10 fcw=0c7f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0210.RAW write=ok scene=A\r\nfpu frame11-before cw=0c7f sw=4000\r\nfpu frame11-drawn cw=0c7f sw=4000\r\nfpu frame11-read cw=0c7f sw=4000\r\nframe 11 fcw=0c7f dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0211.RAW write=ok scene=A\r\nfpu frame12-before cw=037f sw=4000\r\nfpu frame12-drawn cw=037f sw=4000\r\nfpu frame12-read cw=037f sw=4000\r\nframe 12 fcw=037f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0212.RAW write=ok scene=A\r\nfpu frame13-before cw=0e7f sw=4000\r\nfpu frame13-drawn cw=0e7f sw=4000\r\nfpu frame13-read cw=0e7f sw=4000\r\nframe 13 fcw=0e7f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0213.RAW write=ok scene=A\r\nfpu frame14-before cw=027f sw=4000\r\nfpu frame14-drawn cw=027f sw=4000\r\nfpu frame14-read cw=027f sw=4000\r\nframe 14 fcw=027f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0214.RAW write=ok scene=A\r\nfpu frame15-before cw=027f sw=4000\r\nfpu after-first-grDrawLine cw=027f sw=4000\r\nfpu after-first-grDrawPoint cw=027f sw=0100\r\nfpu frame15-drawn cw=027f sw=0100\r\nfpu frame15-read cw=027f sw=0100\r\nframe 15 fcw=027f dither=0 mode=exact read=1 fnv=d0455d59 file=E:\\V2ITER\\R0215.RAW write=ok scene=B\r\nfpu frame16-before cw=027f sw=0100\r\nfpu frame16-drawn cw=027f sw=0100\r\nfpu frame16-read cw=027f sw=0100\r\nframe 16 fcw=027f dither=2 mode=exact read=1 fnv=0b313f0d file=E:\\V2ITER\\R0216.RAW write=ok scene=B\r\nfpu frame17-before cw=027f sw=0100\r\nfpu frame17-drawn cw=027f sw=0100\r\nfpu frame17-read cw=027f sw=0100\r\nframe 17 fcw=027f dither=0 mode=model read=1 fnv=6f29574b file=E:\\V2ITER\\R0217.RAW write=ok scene=B\r\nfpu frame18-before cw=027f sw=0100\r\nfpu frame18-drawn cw=027f sw=0100\r\nfpu frame18-read cw=027f sw=0100\r\nframe 18 fcw=027f dither=0 mode=round read=1 fnv=0ce2f8c8 file=E:\\V2ITER\\R0218.RAW write=ok scene=B\r\nfpu frame19-before cw=0c7f sw=0100\r\nfpu frame19-drawn cw=0c7f sw=0100\r\nfpu frame19-read cw=0c7f sw=0100\r\nframe 19 fcw=0c7f dither=0 mode=exact read=1 fnv=d0455d59 file=E:\\V2ITER\\R0219.RAW write=ok scene=B\r\nfpu frame20-before cw=027f sw=0100\r\nfpu frame20-drawn cw=027f sw=0100\r\nfpu frame20-read cw=027f sw=0100\r\nframe 20 fcw=027f dither=0 mode=exact read=1 fnv=d0455d59 file=E:\\V2ITER\\R0220.RAW write=ok scene=B\r\nfpu after-grSstWinClose cw=027f sw=0120\r\nfpu after-grGlideShutdown cw=027f sw=0120\r\nclosed\r\ndone\r\n",
+   "frames": [
+    {
+     "frame": 0,
+     "md5": "4582e52db1a5bcea68cb2a94c507ca00",
+     "size": 614432
+    },
+    {
+     "frame": 1,
+     "md5": "abd812e995ce91cc20c4178f47b0afa8",
+     "size": 614432
+    },
+    {
+     "frame": 2,
+     "md5": "94f41666376dcc1538d7250e05b1d620",
+     "size": 614432
+    },
+    {
+     "frame": 3,
+     "md5": "544014bcd651d2a8a709e1e7cc5397d4",
+     "size": 614432
+    },
+    {
+     "frame": 4,
+     "md5": "a8def157304bd6482288919d5d1f7b9b",
+     "size": 614432
+    },
+    {
+     "frame": 5,
+     "md5": "15930c37e1c9c1e4f54cc8cf45e221b9",
+     "size": 614432
+    },
+    {
+     "frame": 6,
+     "md5": "e5fb581e475266f7a31ce823171fa20b",
+     "size": 614432
+    },
+    {
+     "frame": 7,
+     "md5": "2f6ef7b707d9b5fbd7c7919c7567ae0d",
+     "size": 614432
+    },
+    {
+     "frame": 8,
+     "md5": "d5bce24ba69a1641eb57bb5264512e10",
+     "size": 614432
+    },
+    {
+     "frame": 9,
+     "md5": "adf1b52909a1e79c0ed3a6417418ac61",
+     "size": 614432
+    },
+    {
+     "frame": 10,
+     "md5": "8fbab56cd74e0728e7be6986402aef66",
+     "size": 614432
+    },
+    {
+     "frame": 11,
+     "md5": "1efaff6a8ba8c2ae1239a07619ad8dd4",
+     "size": 614432
+    },
+    {
+     "frame": 12,
+     "md5": "fa2c5e17dc0c862cfb08a4ef3d51bfe0",
+     "size": 614432
+    },
+    {
+     "frame": 13,
+     "md5": "aca47879805c2b9aace4127bc19e0dc1",
+     "size": 614432
+    },
+    {
+     "frame": 14,
+     "md5": "be5d8a1986584957473bbef48d22a699",
+     "size": 614432
+    },
+    {
+     "frame": 15,
+     "md5": "fe47f3e2cf0a2b0badb4e86961b4699d",
+     "size": 614432
+    },
+    {
+     "frame": 16,
+     "md5": "10850b8f7b8b5c1a51735c20c09025f9",
+     "size": 614432
+    },
+    {
+     "frame": 17,
+     "md5": "8eba10858ef0c15d05a7dd9e120c1f2a",
+     "size": 614432
+    },
+    {
+     "frame": 18,
+     "md5": "672559573615f3c1d94d4b1c2733069d",
+     "size": 614432
+    },
+    {
+     "frame": 19,
+     "md5": "ddf95e608c2ead448b893a317f48b09f",
+     "size": 614432
+    },
+    {
+     "frame": 20,
+     "md5": "cdc6dddb93c49e80a09f19167a1842b5",
+     "size": 614432
+    }
+   ]
+  },
+  {
+   "label": "a3_g2_a",
+   "api": 2,
+   "env": {},
+   "tag": "R03",
+   "dll": {
+    "file": "/home/voidsstr/.cache/v2iter-apply/dlls/A/glide2x_v2.dll",
+    "md5": "f469ceea753904b1264f3597b2ec7bfc",
+    "size": 244750,
+    "staged_as": "E:\\V2ITER\\glide2x.dll"
+   },
+   "batch": "@echo off\r\nset FX_GLIDE_NO_SPLASH=1\r\nset SSTH3_ALPHADITHERMODE=\r\nset FX_GLIDE_NO_DITHER_SUB=\r\nE:\r\ncd \\V2ITER\r\nE:\\V2ITER\\V2ITER.EXE 2 R03\r\ncls\r\n",
+   "seconds": 11.2,
+   "exited": true,
+   "dialogs_after": [],
+   "log": "v2iter 3 api=2 tag=R03 dir=E:\\V2ITER frames=21\r\nfpu entry cw=027f sw=0000\r\nfpu set-027F cw=027f sw=0000\r\nenv FX_GLIDE_NO_SPLASH=1\r\nenv SSTH3_ALPHADITHERMODE (unset)\r\nenv FX_GLIDE_NO_DITHER_SUB (unset)\r\nscene A vertices=2520 ops=1160 fnv exact=9719755c\r\nscene vertices=10752 ops=9209 fnv exact=e1288bc5 model=e57894d5 round=f95025eb floor=719a9ec6\r\nfpu after-scene-build cw=027f sw=0120\r\nfpu after-LoadLibrary cw=027f sw=0100\r\nmodule E:\\V2ITER\\GLIDE2X.DLL size=244750\r\ngrGlideGetVersion 2.56\r\nfpu after-grGlideGetVersion cw=027f sw=0100\r\nfpu after-grGlideInit cw=027f sw=0120\r\nfpu after-grSstQueryHardware cw=027f sw=0120\r\nhw num_sst=1 type=0 fbRam=4 fbiRev=260 nTexelfx=2 sli=0 tmu0=4/4 tmu1=4/4\r\nfpu after-grSstSelect cw=027f sw=0120\r\nfpu after-grSstWinOpen cw=027f sw=4020\r\ngrSstWinOpen 640x480 60Hz 2 colour + 1 aux -> 1\r\nfpu after-state cw=027f sw=4020\r\nfpu after-texture cw=027f sw=4020\r\ntexture at 00000000\r\nfpu frame00-before cw=027f sw=4020\r\nfpu after-first-grDrawTriangle cw=027f sw=4020\r\nfpu frame00-drawn cw=027f sw=4020\r\nfpu frame00-read cw=027f sw=4020\r\nframe 0 fcw=ffff dither=2 mode=exact read=1 fnv=df419224 file=E:\\V2ITER\\R0300.RAW write=ok scene=A\r\nfpu after-grBufferSwap cw=027f sw=4020\r\nfpu frame01-before cw=027f sw=4000\r\nfpu frame01-drawn cw=027f sw=4020\r\nfpu frame01-read cw=027f sw=4020\r\nframe 1 fcw=027f dither=2 mode=exact read=1 fnv=df419224 file=E:\\V2ITER\\R0301.RAW write=ok scene=A\r\nfpu frame02-before cw=027f sw=4000\r\nfpu frame02-drawn cw=027f sw=4020\r\nfpu frame02-read cw=027f sw=4020\r\nframe 2 fcw=027f dither=1 mode=exact read=1 fnv=1e77e1e8 file=E:\\V2ITER\\R0302.RAW write=ok scene=A\r\nfpu frame03-before cw=027f sw=4000\r\nfpu frame03-drawn cw=027f sw=4020\r\nfpu frame03-read cw=027f sw=4020\r\nframe 3 fcw=027f dither=0 mode=exact read=1 fnv=0cc0bd38 file=E:\\V2ITER\\R0303.RAW write=ok scene=A\r\nfpu frame04-before cw=027f sw=4000\r\nfpu frame04-drawn cw=027f sw=4000\r\nfpu frame04-read cw=027f sw=4000\r\nframe 4 fcw=027f dither=0 mode=model read=1 fnv=0cc0bd38 file=E:\\V2ITER\\R0304.RAW write=ok scene=A\r\nfpu frame05-before cw=027f sw=4000\r\nfpu frame05-drawn cw=027f sw=4000\r\nfpu frame05-read cw=027f sw=4000\r\nframe 5 fcw=027f dither=0 mode=round read=1 fnv=4abdb8f5 file=E:\\V2ITER\\R0305.RAW write=ok scene=A\r\nfpu frame06-before cw=027f sw=4000\r\nfpu frame06-drawn cw=027f sw=4000\r\nfpu frame06-read cw=027f sw=4000\r\nframe 6 fcw=027f dither=0 mode=floor read=1 fnv=1c2ce2a3 file=E:\\V2ITER\\R0306.RAW write=ok scene=A\r\nfpu frame07-before cw=027f sw=4000\r\nfpu frame07-drawn cw=027f sw=4000\r\nfpu frame07-read cw=027f sw=4000\r\nframe 7 fcw=027f dither=2 mode=model read=1 fnv=df419224 file=E:\\V2ITER\\R0307.RAW write=ok scene=A\r\nfpu frame08-before cw=007f sw=4000\r\nfpu frame08-drawn cw=007f sw=4020\r\nfpu frame08-read cw=007f sw=4020\r\nframe 8 fcw=007f dither=0 mode=exact read=1 fnv=0cc0bd38 file=E:\\V2ITER\\R0308.RAW write=ok scene=A\r\nfpu frame09-before cw=007f sw=4000\r\nfpu frame09-drawn cw=007f sw=4020\r\nfpu frame09-read cw=007f sw=4020\r\nframe 9 fcw=007f dither=2 mode=exact read=1 fnv=df419224 file=E:\\V2ITER\\R0309.RAW write=ok scene=A\r\nfpu frame10-before cw=0c7f sw=4000\r\nfpu frame10-drawn cw=0c7f sw=4020\r\nfpu frame10-read cw=0c7f sw=4020\r\nframe 10 fcw=0c7f dither=0 mode=exact read=1 fnv=1c2ce2a3 file=E:\\V2ITER\\R0310.RAW write=ok scene=A\r\nfpu frame11-before cw=0c7f sw=4000\r\nfpu frame11-drawn cw=0c7f sw=4020\r\nfpu frame11-read cw=0c7f sw=4020\r\nframe 11 fcw=0c7f dither=2 mode=exact read=1 fnv=3dacba6c file=E:\\V2ITER\\R0311.RAW write=ok scene=A\r\nfpu frame12-before cw=037f sw=4000\r\nfpu frame12-drawn cw=037f sw=4020\r\nfpu frame12-read cw=037f sw=4020\r\nframe 12 fcw=037f dither=0 mode=exact read=1 fnv=0cc0bd38 file=E:\\V2ITER\\R0312.RAW write=ok scene=A\r\nfpu frame13-before cw=0e7f sw=4000\r\nfpu frame13-drawn cw=0e7f sw=4020\r\nfpu frame13-read cw=0e7f sw=4020\r\nframe 13 fcw=0e7f dither=0 mode=exact read=1 fnv=1c2ce2a3 file=E:\\V2ITER\\R0313.RAW write=ok scene=A\r\nfpu frame14-before cw=027f sw=4000\r\nfpu frame14-drawn cw=027f sw=4020\r\nfpu frame14-read cw=027f sw=4020\r\nframe 14 fcw=027f dither=0 mode=exact read=1 fnv=0cc0bd38 file=E:\\V2ITER\\R0314.RAW write=ok scene=A\r\nfpu frame15-before cw=027f sw=4000\r\nfpu after-first-grDrawLine cw=027f sw=0000\r\nfpu after-first-grDrawPoint cw=027f sw=0020\r\nfpu frame15-drawn cw=027f sw=0020\r\nfpu frame15-read cw=027f sw=0020\r\nframe 15 fcw=027f dither=0 mode=exact read=1 fnv=b239e201 file=E:\\V2ITER\\R0315.RAW write=ok scene=B\r\nfpu frame16-before cw=027f sw=0000\r\nfpu frame16-drawn cw=027f sw=0020\r\nfpu frame16-read cw=027f sw=0020\r\nframe 16 fcw=027f dither=2 mode=exact read=1 fnv=c47f5373 file=E:\\V2ITER\\R0316.RAW write=ok scene=B\r\nfpu frame17-before cw=027f sw=0000\r\nfpu frame17-drawn cw=027f sw=0000\r\nfpu frame17-read cw=027f sw=0000\r\nframe 17 fcw=027f dither=0 mode=model read=1 fnv=62d66c2d file=E:\\V2ITER\\R0317.RAW write=ok scene=B\r\nfpu frame18-before cw=027f sw=0000\r\nfpu frame18-drawn cw=027f sw=0000\r\nfpu frame18-read cw=027f sw=0000\r\nframe 18 fcw=027f dither=0 mode=round read=1 fnv=fc31f57b file=E:\\V2ITER\\R0318.RAW write=ok scene=B\r\nfpu frame19-before cw=0c7f sw=0000\r\nfpu frame19-drawn cw=0c7f sw=0020\r\nfpu frame19-read cw=0c7f sw=0020\r\nframe 19 fcw=0c7f dither=0 mode=exact read=1 fnv=c3afe5f0 file=E:\\V2ITER\\R0319.RAW write=ok scene=B\r\nfpu frame20-before cw=027f sw=0000\r\nfpu frame20-drawn cw=027f sw=0020\r\nfpu frame20-read cw=027f sw=0020\r\nframe 20 fcw=027f dither=0 mode=exact read=1 fnv=b239e201 file=E:\\V2ITER\\R0320.RAW write=ok scene=B\r\nfpu after-grSstWinClose cw=027f sw=0120\r\nfpu after-grGlideShutdown cw=027f sw=0120\r\nclosed\r\ndone\r\n",
+   "frames": [
+    {
+     "frame": 0,
+     "md5": "3ec7cd66baae231857a927e6948aeeef",
+     "size": 614432
+    },
+    {
+     "frame": 1,
+     "md5": "e188e0e8698bff60fd3ee3e84e50de99",
+     "size": 614432
+    },
+    {
+     "frame": 2,
+     "md5": "123c7cc477bb60f3b1f7e877b45beb3d",
+     "size": 614432
+    },
+    {
+     "frame": 3,
+     "md5": "1f13a5a431a3491d5d7bd2c6f3c7a614",
+     "size": 614432
+    },
+    {
+     "frame": 4,
+     "md5": "a8def157304bd6482288919d5d1f7b9b",
+     "size": 614432
+    },
+    {
+     "frame": 5,
+     "md5": "272ba33301577dbba97d71d774e93db6",
+     "size": 614432
+    },
+    {
+     "frame": 6,
+     "md5": "ce122dd405821791161469e21bc1ba39",
+     "size": 614432
+    },
+    {
+     "frame": 7,
+     "md5": "2f6ef7b707d9b5fbd7c7919c7567ae0d",
+     "size": 614432
+    },
+    {
+     "frame": 8,
+     "md5": "58786208d0b9b7eeb5d5e21deb7c3efe",
+     "size": 614432
+    },
+    {
+     "frame": 9,
+     "md5": "3313d84a90021d1cf31a83d6e7561665",
+     "size": 614432
+    },
+    {
+     "frame": 10,
+     "md5": "516d2fb26ad7df9095829a59d174d997",
+     "size": 614432
+    },
+    {
+     "frame": 11,
+     "md5": "2e4cc544a9fe7f93b85688e2e90c351a",
+     "size": 614432
+    },
+    {
+     "frame": 12,
+     "md5": "aa40d44b45598a6f96b1ea61b9469509",
+     "size": 614432
+    },
+    {
+     "frame": 13,
+     "md5": "9ced26959c660bb6a93f0cf5e3e0bd9e",
+     "size": 614432
+    },
+    {
+     "frame": 14,
+     "md5": "b9837dd00d671ce5aa25b68da287bd92",
+     "size": 614432
+    },
+    {
+     "frame": 15,
+     "md5": "bcb24e22b536ee9bddf25f32f2db9b69",
+     "size": 614432
+    },
+    {
+     "frame": 16,
+     "md5": "d0456263afcb804b8b7041947e912ad2",
+     "size": 614432
+    },
+    {
+     "frame": 17,
+     "md5": "2ae8404e149f6806ac37ad9913905efb",
+     "size": 614432
+    },
+    {
+     "frame": 18,
+     "md5": "b8b29e0967307b678dbae85041604526",
+     "size": 614432
+    },
+    {
+     "frame": 19,
+     "md5": "982ec467bb247f02dcbd3d2242796a5c",
+     "size": 614432
+    },
+    {
+     "frame": 20,
+     "md5": "9fcc0dffe2b527f1fc65c5bf95fb5794",
+     "size": 614432
+    }
+   ]
+  },
+  {
+   "label": "a3_g2_3dfx_b",
+   "api": 2,
+   "env": {},
+   "tag": "R04",
+   "dll": "system",
+   "batch": "@echo off\r\nset FX_GLIDE_NO_SPLASH=1\r\nset SSTH3_ALPHADITHERMODE=\r\nset FX_GLIDE_NO_DITHER_SUB=\r\nE:\r\ncd \\V2ITER\r\nE:\\V2ITER\\V2ITER.EXE 2 R04\r\ncls\r\n",
+   "seconds": 12.5,
+   "exited": true,
+   "dialogs_after": [],
+   "log": "v2iter 3 api=2 tag=R04 dir=E:\\V2ITER frames=21\r\nfpu entry cw=027f sw=0000\r\nfpu set-027F cw=027f sw=0000\r\nenv FX_GLIDE_NO_SPLASH=1\r\nenv SSTH3_ALPHADITHERMODE (unset)\r\nenv FX_GLIDE_NO_DITHER_SUB (unset)\r\nscene A vertices=2520 ops=1160 fnv exact=9719755c\r\nscene vertices=10752 ops=9209 fnv exact=e1288bc5 model=e57894d5 round=f95025eb floor=719a9ec6\r\nfpu after-scene-build cw=027f sw=0120\r\nfpu after-LoadLibrary cw=027f sw=0100\r\nmodule C:\\WINDOWS\\SYSTEM\\GLIDE2X.DLL size=226304\r\ngrGlideGetVersion 2.56.00.0459\r\nfpu after-grGlideGetVersion cw=027f sw=0100\r\nfpu after-grGlideInit cw=027f sw=0120\r\nfpu after-grSstQueryHardware cw=027f sw=0120\r\nhw num_sst=1 type=0 fbRam=4 fbiRev=260 nTexelfx=2 sli=0 tmu0=4/4 tmu1=4/4\r\nfpu after-grSstSelect cw=027f sw=0120\r\nfpu after-grSstWinOpen cw=027f sw=4022\r\ngrSstWinOpen 640x480 60Hz 2 colour + 1 aux -> 1\r\nfpu after-state cw=027f sw=4022\r\nfpu after-texture cw=027f sw=4022\r\ntexture at 00000000\r\nfpu frame00-before cw=027f sw=4022\r\nfpu after-first-grDrawTriangle cw=027f sw=4022\r\nfpu frame00-drawn cw=027f sw=4022\r\nfpu frame00-read cw=027f sw=4022\r\nframe 0 fcw=ffff dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0400.RAW write=ok scene=A\r\nfpu after-grBufferSwap cw=027f sw=4022\r\nfpu frame01-before cw=027f sw=4000\r\nfpu frame01-drawn cw=027f sw=4000\r\nfpu frame01-read cw=027f sw=4000\r\nframe 1 fcw=027f dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0401.RAW write=ok scene=A\r\nfpu frame02-before cw=027f sw=4000\r\nfpu frame02-drawn cw=027f sw=4000\r\nfpu frame02-read cw=027f sw=4000\r\nframe 2 fcw=027f dither=1 mode=exact read=1 fnv=89333c1d file=E:\\V2ITER\\R0402.RAW write=ok scene=A\r\nfpu frame03-before cw=027f sw=4000\r\nfpu frame03-drawn cw=027f sw=4000\r\nfpu frame03-read cw=027f sw=4000\r\nframe 3 fcw=027f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0403.RAW write=ok scene=A\r\nfpu frame04-before cw=027f sw=4000\r\nfpu frame04-drawn cw=027f sw=4000\r\nfpu frame04-read cw=027f sw=4000\r\nframe 4 fcw=027f dither=0 mode=model read=1 fnv=0cc0bd38 file=E:\\V2ITER\\R0404.RAW write=ok scene=A\r\nfpu frame05-before cw=027f sw=4000\r\nfpu frame05-drawn cw=027f sw=4000\r\nfpu frame05-read cw=027f sw=4000\r\nframe 5 fcw=027f dither=0 mode=round read=1 fnv=12ff2375 file=E:\\V2ITER\\R0405.RAW write=ok scene=A\r\nfpu frame06-before cw=027f sw=4000\r\nfpu frame06-drawn cw=027f sw=4000\r\nfpu frame06-read cw=027f sw=4000\r\nframe 6 fcw=027f dither=0 mode=floor read=1 fnv=f0475b83 file=E:\\V2ITER\\R0406.RAW write=ok scene=A\r\nfpu frame07-before cw=027f sw=4000\r\nfpu frame07-drawn cw=027f sw=4000\r\nfpu frame07-read cw=027f sw=4000\r\nframe 7 fcw=027f dither=2 mode=model read=1 fnv=df419224 file=E:\\V2ITER\\R0407.RAW write=ok scene=A\r\nfpu frame08-before cw=007f sw=4000\r\nfpu frame08-drawn cw=007f sw=4000\r\nfpu frame08-read cw=007f sw=4000\r\nframe 8 fcw=007f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0408.RAW write=ok scene=A\r\nfpu frame09-before cw=007f sw=4000\r\nfpu frame09-drawn cw=007f sw=4000\r\nfpu frame09-read cw=007f sw=4000\r\nframe 9 fcw=007f dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0409.RAW write=ok scene=A\r\nfpu frame10-before cw=0c7f sw=4000\r\nfpu frame10-drawn cw=0c7f sw=4000\r\nfpu frame10-read cw=0c7f sw=4000\r\nframe 10 fcw=0c7f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0410.RAW write=ok scene=A\r\nfpu frame11-before cw=0c7f sw=4000\r\nfpu frame11-drawn cw=0c7f sw=4000\r\nfpu frame11-read cw=0c7f sw=4000\r\nframe 11 fcw=0c7f dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0411.RAW write=ok scene=A\r\nfpu frame12-before cw=037f sw=4000\r\nfpu frame12-drawn cw=037f sw=4000\r\nfpu frame12-read cw=037f sw=4000\r\nframe 12 fcw=037f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0412.RAW write=ok scene=A\r\nfpu frame13-before cw=0e7f sw=4000\r\nfpu frame13-drawn cw=0e7f sw=4000\r\nfpu frame13-read cw=0e7f sw=4000\r\nframe 13 fcw=0e7f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0413.RAW write=ok scene=A\r\nfpu frame14-before cw=027f sw=4000\r\nfpu frame14-drawn cw=027f sw=4000\r\nfpu frame14-read cw=027f sw=4000\r\nframe 14 fcw=027f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0414.RAW write=ok scene=A\r\nfpu frame15-before cw=027f sw=4000\r\nfpu after-first-grDrawLine cw=027f sw=4000\r\nfpu after-first-grDrawPoint cw=027f sw=4000\r\nfpu frame15-drawn cw=027f sw=4000\r\nfpu frame15-read cw=027f sw=4000\r\nframe 15 fcw=027f dither=0 mode=exact read=1 fnv=d0455d59 file=E:\\V2ITER\\R0415.RAW write=ok scene=B\r\nfpu frame16-before cw=027f sw=4000\r\nfpu frame16-drawn cw=027f sw=4000\r\nfpu frame16-read cw=027f sw=4000\r\nframe 16 fcw=027f dither=2 mode=exact read=1 fnv=0b313f0d file=E:\\V2ITER\\R0416.RAW write=ok scene=B\r\nfpu frame17-before cw=027f sw=4000\r\nfpu frame17-drawn cw=027f sw=4000\r\nfpu frame17-read cw=027f sw=4000\r\nframe 17 fcw=027f dither=0 mode=model read=1 fnv=6f29574b file=E:\\V2ITER\\R0417.RAW write=ok scene=B\r\nfpu frame18-before cw=027f sw=4000\r\nfpu frame18-drawn cw=027f sw=4000\r\nfpu frame18-read cw=027f sw=4000\r\nframe 18 fcw=027f dither=0 mode=round read=1 fnv=0ce2f8c8 file=E:\\V2ITER\\R0418.RAW write=ok scene=B\r\nfpu frame19-before cw=0c7f sw=4000\r\nfpu frame19-drawn cw=0c7f sw=4000\r\nfpu frame19-read cw=0c7f sw=4000\r\nframe 19 fcw=0c7f dither=0 mode=exact read=1 fnv=d0455d59 file=E:\\V2ITER\\R0419.RAW write=ok scene=B\r\nfpu frame20-before cw=027f sw=4000\r\nfpu frame20-drawn cw=027f sw=4000\r\nfpu frame20-read cw=027f sw=4000\r\nframe 20 fcw=027f dither=0 mode=exact read=1 fnv=d0455d59 file=E:\\V2ITER\\R0420.RAW write=ok scene=B\r\nfpu after-grSstWinClose cw=027f sw=0120\r\nfpu after-grGlideShutdown cw=027f sw=0120\r\nclosed\r\ndone\r\n",
+   "frames": [
+    {
+     "frame": 0,
+     "md5": "4582e52db1a5bcea68cb2a94c507ca00",
+     "size": 614432
+    },
+    {
+     "frame": 1,
+     "md5": "abd812e995ce91cc20c4178f47b0afa8",
+     "size": 614432
+    },
+    {
+     "frame": 2,
+     "md5": "94f41666376dcc1538d7250e05b1d620",
+     "size": 614432
+    },
+    {
+     "frame": 3,
+     "md5": "544014bcd651d2a8a709e1e7cc5397d4",
+     "size": 614432
+    },
+    {
+     "frame": 4,
+     "md5": "a8def157304bd6482288919d5d1f7b9b",
+     "size": 614432
+    },
+    {
+     "frame": 5,
+     "md5": "15930c37e1c9c1e4f54cc8cf45e221b9",
+     "size": 614432
+    },
+    {
+     "frame": 6,
+     "md5": "e5fb581e475266f7a31ce823171fa20b",
+     "size": 614432
+    },
+    {
+     "frame": 7,
+     "md5": "2f6ef7b707d9b5fbd7c7919c7567ae0d",
+     "size": 614432
+    },
+    {
+     "frame": 8,
+     "md5": "d5bce24ba69a1641eb57bb5264512e10",
+     "size": 614432
+    },
+    {
+     "frame": 9,
+     "md5": "adf1b52909a1e79c0ed3a6417418ac61",
+     "size": 614432
+    },
+    {
+     "frame": 10,
+     "md5": "8fbab56cd74e0728e7be6986402aef66",
+     "size": 614432
+    },
+    {
+     "frame": 11,
+     "md5": "1efaff6a8ba8c2ae1239a07619ad8dd4",
+     "size": 614432
+    },
+    {
+     "frame": 12,
+     "md5": "fa2c5e17dc0c862cfb08a4ef3d51bfe0",
+     "size": 614432
+    },
+    {
+     "frame": 13,
+     "md5": "aca47879805c2b9aace4127bc19e0dc1",
+     "size": 614432
+    },
+    {
+     "frame": 14,
+     "md5": "be5d8a1986584957473bbef48d22a699",
+     "size": 614432
+    },
+    {
+     "frame": 15,
+     "md5": "fe47f3e2cf0a2b0badb4e86961b4699d",
+     "size": 614432
+    },
+    {
+     "frame": 16,
+     "md5": "10850b8f7b8b5c1a51735c20c09025f9",
+     "size": 614432
+    },
+    {
+     "frame": 17,
+     "md5": "8eba10858ef0c15d05a7dd9e120c1f2a",
+     "size": 614432
+    },
+    {
+     "frame": 18,
+     "md5": "672559573615f3c1d94d4b1c2733069d",
+     "size": 614432
+    },
+    {
+     "frame": 19,
+     "md5": "ddf95e608c2ead448b893a317f48b09f",
+     "size": 614432
+    },
+    {
+     "frame": 20,
+     "md5": "cdc6dddb93c49e80a09f19167a1842b5",
+     "size": 614432
+    }
+   ]
+  },
+  {
+   "label": "a3_g2_b2_b",
+   "api": 2,
+   "env": {},
+   "tag": "R05",
+   "dll": {
+    "file": "/home/voidsstr/.cache/v2iter-apply/dlls/B2/glide2x_v2.dll",
+    "md5": "cff8df2dc0681bf6608c34b6b32f42da",
+    "size": 238606,
+    "staged_as": "E:\\V2ITER\\glide2x.dll"
+   },
+   "batch": "@echo off\r\nset FX_GLIDE_NO_SPLASH=1\r\nset SSTH3_ALPHADITHERMODE=\r\nset FX_GLIDE_NO_DITHER_SUB=\r\nE:\r\ncd \\V2ITER\r\nE:\\V2ITER\\V2ITER.EXE 2 R05\r\ncls\r\n",
+   "seconds": 11.2,
+   "exited": true,
+   "dialogs_after": [],
+   "log": "v2iter 3 api=2 tag=R05 dir=E:\\V2ITER frames=21\r\nfpu entry cw=027f sw=0000\r\nfpu set-027F cw=027f sw=0000\r\nenv FX_GLIDE_NO_SPLASH=1\r\nenv SSTH3_ALPHADITHERMODE (unset)\r\nenv FX_GLIDE_NO_DITHER_SUB (unset)\r\nscene A vertices=2520 ops=1160 fnv exact=9719755c\r\nscene vertices=10752 ops=9209 fnv exact=e1288bc5 model=e57894d5 round=f95025eb floor=719a9ec6\r\nfpu after-scene-build cw=027f sw=0120\r\nfpu after-LoadLibrary cw=027f sw=0100\r\nmodule E:\\V2ITER\\GLIDE2X.DLL size=238606\r\ngrGlideGetVersion 2.56\r\nfpu after-grGlideGetVersion cw=027f sw=0100\r\nfpu after-grGlideInit cw=027f sw=0120\r\nfpu after-grSstQueryHardware cw=027f sw=0120\r\nhw num_sst=1 type=0 fbRam=4 fbiRev=260 nTexelfx=2 sli=0 tmu0=4/4 tmu1=4/4\r\nfpu after-grSstSelect cw=027f sw=0120\r\nfpu after-grSstWinOpen cw=027f sw=4020\r\ngrSstWinOpen 640x480 60Hz 2 colour + 1 aux -> 1\r\nfpu after-state cw=027f sw=4020\r\nfpu after-texture cw=027f sw=4020\r\ntexture at 00000000\r\nfpu frame00-before cw=027f sw=4020\r\nfpu after-first-grDrawTriangle cw=027f sw=4020\r\nfpu frame00-drawn cw=027f sw=4020\r\nfpu frame00-read cw=027f sw=4020\r\nframe 0 fcw=ffff dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0500.RAW write=ok scene=A\r\nfpu after-grBufferSwap cw=027f sw=4020\r\nfpu frame01-before cw=027f sw=4000\r\nfpu frame01-drawn cw=027f sw=4000\r\nfpu frame01-read cw=027f sw=4000\r\nframe 1 fcw=027f dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0501.RAW write=ok scene=A\r\nfpu frame02-before cw=027f sw=4000\r\nfpu frame02-drawn cw=027f sw=4000\r\nfpu frame02-read cw=027f sw=4000\r\nframe 2 fcw=027f dither=1 mode=exact read=1 fnv=89333c1d file=E:\\V2ITER\\R0502.RAW write=ok scene=A\r\nfpu frame03-before cw=027f sw=4000\r\nfpu frame03-drawn cw=027f sw=4000\r\nfpu frame03-read cw=027f sw=4000\r\nframe 3 fcw=027f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0503.RAW write=ok scene=A\r\nfpu frame04-before cw=027f sw=4000\r\nfpu frame04-drawn cw=027f sw=4000\r\nfpu frame04-read cw=027f sw=4000\r\nframe 4 fcw=027f dither=0 mode=model read=1 fnv=0cc0bd38 file=E:\\V2ITER\\R0504.RAW write=ok scene=A\r\nfpu frame05-before cw=027f sw=4000\r\nfpu frame05-drawn cw=027f sw=4000\r\nfpu frame05-read cw=027f sw=4000\r\nframe 5 fcw=027f dither=0 mode=round read=1 fnv=12ff2375 file=E:\\V2ITER\\R0505.RAW write=ok scene=A\r\nfpu frame06-before cw=027f sw=4000\r\nfpu frame06-drawn cw=027f sw=4000\r\nfpu frame06-read cw=027f sw=4000\r\nframe 6 fcw=027f dither=0 mode=floor read=1 fnv=f0475b83 file=E:\\V2ITER\\R0506.RAW write=ok scene=A\r\nfpu frame07-before cw=027f sw=4000\r\nfpu frame07-drawn cw=027f sw=4000\r\nfpu frame07-read cw=027f sw=4000\r\nframe 7 fcw=027f dither=2 mode=model read=1 fnv=df419224 file=E:\\V2ITER\\R0507.RAW write=ok scene=A\r\nfpu frame08-before cw=007f sw=4000\r\nfpu frame08-drawn cw=007f sw=4000\r\nfpu frame08-read cw=007f sw=4000\r\nframe 8 fcw=007f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0508.RAW write=ok scene=A\r\nfpu frame09-before cw=007f sw=4000\r\nfpu frame09-drawn cw=007f sw=4000\r\nfpu frame09-read cw=007f sw=4000\r\nframe 9 fcw=007f dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0509.RAW write=ok scene=A\r\nfpu frame10-before cw=0c7f sw=4000\r\nfpu frame10-drawn cw=0c7f sw=4000\r\nfpu frame10-read cw=0c7f sw=4000\r\nframe 10 fcw=0c7f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0510.RAW write=ok scene=A\r\nfpu frame11-before cw=0c7f sw=4000\r\nfpu frame11-drawn cw=0c7f sw=4000\r\nfpu frame11-read cw=0c7f sw=4000\r\nframe 11 fcw=0c7f dither=2 mode=exact read=1 fnv=f564d96b file=E:\\V2ITER\\R0511.RAW write=ok scene=A\r\nfpu frame12-before cw=037f sw=4000\r\nfpu frame12-drawn cw=037f sw=4000\r\nfpu frame12-read cw=037f sw=4000\r\nframe 12 fcw=037f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0512.RAW write=ok scene=A\r\nfpu frame13-before cw=0e7f sw=4000\r\nfpu frame13-drawn cw=0e7f sw=4000\r\nfpu frame13-read cw=0e7f sw=4000\r\nframe 13 fcw=0e7f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0513.RAW write=ok scene=A\r\nfpu frame14-before cw=027f sw=4000\r\nfpu frame14-drawn cw=027f sw=4000\r\nfpu frame14-read cw=027f sw=4000\r\nframe 14 fcw=027f dither=0 mode=exact read=1 fnv=e70be1c8 file=E:\\V2ITER\\R0514.RAW write=ok scene=A\r\nfpu frame15-before cw=027f sw=4000\r\nfpu after-first-grDrawLine cw=027f sw=4000\r\nfpu after-first-grDrawPoint cw=027f sw=0100\r\nfpu frame15-drawn cw=027f sw=0100\r\nfpu frame15-read cw=027f sw=0100\r\nframe 15 fcw=027f dither=0 mode=exact read=1 fnv=d0455d59 file=E:\\V2ITER\\R0515.RAW write=ok scene=B\r\nfpu frame16-before cw=027f sw=0100\r\nfpu frame16-drawn cw=027f sw=0100\r\nfpu frame16-read cw=027f sw=0100\r\nframe 16 fcw=027f dither=2 mode=exact read=1 fnv=0b313f0d file=E:\\V2ITER\\R0516.RAW write=ok scene=B\r\nfpu frame17-before cw=027f sw=0100\r\nfpu frame17-drawn cw=027f sw=0100\r\nfpu frame17-read cw=027f sw=0100\r\nframe 17 fcw=027f dither=0 mode=model read=1 fnv=6f29574b file=E:\\V2ITER\\R0517.RAW write=ok scene=B\r\nfpu frame18-before cw=027f sw=0100\r\nfpu frame18-drawn cw=027f sw=0100\r\nfpu frame18-read cw=027f sw=0100\r\nframe 18 fcw=027f dither=0 mode=round read=1 fnv=0ce2f8c8 file=E:\\V2ITER\\R0518.RAW write=ok scene=B\r\nfpu frame19-before cw=0c7f sw=0100\r\nfpu frame19-drawn cw=0c7f sw=0100\r\nfpu frame19-read cw=0c7f sw=0100\r\nframe 19 fcw=0c7f dither=0 mode=exact read=1 fnv=d0455d59 file=E:\\V2ITER\\R0519.RAW write=ok scene=B\r\nfpu frame20-before cw=027f sw=0100\r\nfpu frame20-drawn cw=027f sw=0100\r\nfpu frame20-read cw=027f sw=0100\r\nframe 20 fcw=027f dither=0 mode=exact read=1 fnv=d0455d59 file=E:\\V2ITER\\R0520.RAW write=ok scene=B\r\nfpu after-grSstWinClose cw=027f sw=0120\r\nfpu after-grGlideShutdown cw=027f sw=0120\r\nclosed\r\ndone\r\n",
+   "frames": [
+    {
+     "frame": 0,
+     "md5": "4582e52db1a5bcea68cb2a94c507ca00",
+     "size": 614432
+    },
+    {
+     "frame": 1,
+     "md5": "abd812e995ce91cc20c4178f47b0afa8",
+     "size": 614432
+    },
+    {
+     "frame": 2,
+     "md5": "94f41666376dcc1538d7250e05b1d620",
+     "size": 614432
+    },
+    {
+     "frame": 3,
+     "md5": "544014bcd651d2a8a709e1e7cc5397d4",
+     "size": 614432
+    },
+    {
+     "frame": 4,
+     "md5": "a8def157304bd6482288919d5d1f7b9b",
+     "size": 614432
+    },
+    {
+     "frame": 5,
+     "md5": "15930c37e1c9c1e4f54cc8cf45e221b9",
+     "size": 614432
+    },
+    {
+     "frame": 6,
+     "md5": "e5fb581e475266f7a31ce823171fa20b",
+     "size": 614432
+    },
+    {
+     "frame": 7,
+     "md5": "2f6ef7b707d9b5fbd7c7919c7567ae0d",
+     "size": 614432
+    },
+    {
+     "frame": 8,
+     "md5": "d5bce24ba69a1641eb57bb5264512e10",
+     "size": 614432
+    },
+    {
+     "frame": 9,
+     "md5": "adf1b52909a1e79c0ed3a6417418ac61",
+     "size": 614432
+    },
+    {
+     "frame": 10,
+     "md5": "8fbab56cd74e0728e7be6986402aef66",
+     "size": 614432
+    },
+    {
+     "frame": 11,
+     "md5": "1efaff6a8ba8c2ae1239a07619ad8dd4",
+     "size": 614432
+    },
+    {
+     "frame": 12,
+     "md5": "fa2c5e17dc0c862cfb08a4ef3d51bfe0",
+     "size": 614432
+    },
+    {
+     "frame": 13,
+     "md5": "aca47879805c2b9aace4127bc19e0dc1",
+     "size": 614432
+    },
+    {
+     "frame": 14,
+     "md5": "be5d8a1986584957473bbef48d22a699",
+     "size": 614432
+    },
+    {
+     "frame": 15,
+     "md5": "fe47f3e2cf0a2b0badb4e86961b4699d",
+     "size": 614432
+    },
+    {
+     "frame": 16,
+     "md5": "10850b8f7b8b5c1a51735c20c09025f9",
+     "size": 614432
+    },
+    {
+     "frame": 17,
+     "md5": "8eba10858ef0c15d05a7dd9e120c1f2a",
+     "size": 614432
+    },
+    {
+     "frame": 18,
+     "md5": "672559573615f3c1d94d4b1c2733069d",
+     "size": 614432
+    },
+    {
+     "frame": 19,
+     "md5": "ddf95e608c2ead448b893a317f48b09f",
+     "size": 614432
+    },
+    {
+     "frame": 20,
+     "md5": "cdc6dddb93c49e80a09f19167a1842b5",
+     "size": 614432
+    }
+   ]
+  }
+ ],
+ "before": {
+  "when": "2026-12-22T23:04:40",
+  "registry": {
+   "Software\\3Dfx Interactive\\Voodoo2\\Glide": "{\"root\":\"HKLM\",\"path\":\"Software\\\\3Dfx Interactive\\\\Voodoo2\\\\Glide\",\"values\":[{\"name\":\"(Default)\",\"type\":\"REG_SZ\",\"data\":\"\"},{\"name\":\"SSTV2_RGAMMA\",\"type\":\"REG_SZ\",\"data\":\"1.30\"},{\"name\":\"SSTV2_GGAMMA\",\"type\":\"REG_SZ\",\"data\":\"1.30\"},{\"name\":\"SSTV2_BGAMMA\",\"type\":\"REG_SZ\",\"data\":\"1.30\"}],\"subkeys\":[]}",
+   "Software\\3Dfx Interactive\\Voodoo2": "{\"root\":\"HKLM\",\"path\":\"Software\\\\3Dfx Interactive\\\\Voodoo2\",\"values\":[{\"name\":\"(Default)\",\"type\":\"REG_SZ\",\"data\":\"\"}],\"subkeys\":[\"D3D\",\"Glide\",\"PropPage\"]}"
+  },
+  "voodoo2_ini": {
+   "C:\\WINDOWS": [],
+   "C:\\WINDOWS\\SYSTEM": [],
+   "C:\\WINDOWS\\COMMAND": [],
+   "C:\\": [],
+   "C:\\RETRO_AGENT": []
+  },
+  "files": {
+   "E:\\GAMES\\Quake2Win9x\\glide2x.dll": {
+    "md5": "f469ceea753904b1264f3597b2ec7bfc",
+    "size": 244750
+   }
+  }
+ },
+ "work_removed": true,
+ "after": {
+  "when": "2026-12-22T23:08:00",
+  "registry": {
+   "Software\\3Dfx Interactive\\Voodoo2\\Glide": "{\"root\":\"HKLM\",\"path\":\"Software\\\\3Dfx Interactive\\\\Voodoo2\\\\Glide\",\"values\":[{\"name\":\"(Default)\",\"type\":\"REG_SZ\",\"data\":\"\"},{\"name\":\"SSTV2_RGAMMA\",\"type\":\"REG_SZ\",\"data\":\"1.30\"},{\"name\":\"SSTV2_GGAMMA\",\"type\":\"REG_SZ\",\"data\":\"1.30\"},{\"name\":\"SSTV2_BGAMMA\",\"type\":\"REG_SZ\",\"data\":\"1.30\"}],\"subkeys\":[]}",
+   "Software\\3Dfx Interactive\\Voodoo2": "{\"root\":\"HKLM\",\"path\":\"Software\\\\3Dfx Interactive\\\\Voodoo2\",\"values\":[{\"name\":\"(Default)\",\"type\":\"REG_SZ\",\"data\":\"\"}],\"subkeys\":[\"D3D\",\"Glide\",\"PropPage\"]}"
+  },
+  "voodoo2_ini": {
+   "C:\\WINDOWS": [],
+   "C:\\WINDOWS\\SYSTEM": [],
+   "C:\\WINDOWS\\COMMAND": [],
+   "C:\\": [],
+   "C:\\RETRO_AGENT": []
+  },
+  "files": {
+   "E:\\GAMES\\Quake2Win9x\\glide2x.dll": {
+    "md5": "f469ceea753904b1264f3597b2ec7bfc",
+    "size": 244750
+   }
+  }
+ }
+}

@@ -151,8 +151,8 @@ These are decisions, or verdicts that need someone looking at the CRT:
 10. **The 12-17 plan draft** (`plan-for-review.md`): start it or drop it. Its steps 2-3 have since
     landed through `amigamerlin-removal.md`.
 11. **The Voodoo 2 deploy route beyond Quake II.** Quake II itself now runs the current build
-    (`79b8644c`, our splash, since 12-21 19:30; the 12-05 `5d329798` it replaced is the
-    rollback). Every other title on `.243` still runs 3dfx's 3.02.02 from SYSTEM.
+    (`cff8df2d`, fork `voodoo2-g3-iter` `e2706dd`, since 12-23 01:07; `f469ceea`, which it
+    replaced, is the rollback). Every other title on `.243` still runs 3dfx's 3.02.02 from SYSTEM.
 12. **Quake II at 800x600 on `.243`'s Voodoo 2.** It costs nothing there: 25.0 fps at both
     800x600 and 640x480 (`voodoo2/README.md`, 12-21 evening). The Voodoo launchers draw 640x480.
     Switching them is a launcher-only change, and it waits until you have seen 800x600 on
@@ -366,24 +366,47 @@ Unproven:
     subtraction, 2x2 without. Fork `eb967c4` (now `voodoo2-g3`) does the same: its frames of the six
     test scenes equal 3dfx's in every pixel, in Glide 2 and Glide 3.
     - In Quake II it is no slower (25.525 against 25.625 fps with sound), and the pixels more than
-      8 off 3dfx's frame fell from median 15,313 to 127 (max 605). Quake II's `glide2x.dll` is now
-      `f469ceea`; a smoke run after the swap played demo1 at 25.5 fps on our Glide.
-    - The lane's bar (median 0, at most 11) is still missed. What is left is one 565 step, down in
-      red and green, on vertex-coloured models and particles only. **The cause is found**
-      (`voodoo2/results/iter1222`): our Glide 2 packs each vertex colour into one word, so R, G and
-      A lose their fraction and B is rounded, where 3dfx's Glide hands the chip the float. The x87
-      control word is not it: no Glide sets it, and 3dfx's frames do not change under any of six.
-      Fork `3184842` (branch `voodoo2-g3-iter`, not pushed) builds Glide 2 unpacked; its glide2x
-      `593e9493` equals 3dfx in every pixel of all 15 test frames and all six dither scenes.
-      **Next: measure it in Quake II and Half-Life**, pictures and speed (it sends two or three
-      more FIFO words per vertex-coloured vertex). In Half-Life the candidate also departs at three
-      lights where the old build did not (f359-361, f419-421); whether that is the same cause
-      is not known (both builds packed the colour). Half-Life keeps 3dfx's Glide (decision 11).
-    - **Still to adopt, after the mglx WP8 workflow ends** (its branch `voodoo2-g3-xport` and its
-      tests read `V2_PIN`): move `V2_PIN` to `eb967c4` (or to `3184842` once that is measured in
-      the games), rebuild `voodoo2/out/` from it (out/ still holds `79b8644c`, so never deploy
-      `out/glide2x_v2.dll` before the rebuild), and merge `eb967c4` into `voodoo2-g3-xport` and
-      `voodoo2-g3-fiforate`, or either would bring the 2x2 default back.
+      8 off 3dfx's frame fell from median 15,313 to 127 (max 605). Quake II's `glide2x.dll` became
+      `f469ceea` (replaced on 12-23, below); a smoke run after the swap played demo1 at 25.5 fps on
+      our Glide.
+    - What the dither fix left (one 565 step on vertex-coloured models and particles) was our Glide 2
+      packing each vertex colour into one word, so R, G and A lost their fraction and B was rounded,
+      where 3dfx's Glide hands the chip the float (`voodoo2/results/iter1222`). The x87 control word
+      is not it: no call v2iter made left the control word changed, in any Glide, and 3dfx's frames
+      do not change under any of six. `grHints(GR_HINT_FPUPRECISION)` was not tested.
+    - **Fixed and deployed for Quake II** (2026-12-23 01:07): glide2x `cff8df2d`, fork
+      `voodoo2-g3-iter` `e2706dd` (pushed), replacing `f469ceea`. It sends the colour unpacked
+      through setup procs of its own (`iter1222/apply/APPLY.md`).
+      - Quake II's fixed-clock frames equal 3dfx's in all 28. Every black-box scene equals 3dfx's:
+        v2iter 3, 21 frames with points and lines; v2dither, 6.
+      - It is faster than the build it replaced: 26.025 against 25.700 fps with sound, 30.200 against
+        29.900 renderer only. 3dfx's own Glide: 26.350 / 30.400.
+      - Unpacking without its own procs (`3184842`, `593e9493`) was 3-5 % slower (`iter1222/MEASURE.md`).
+      - Rollback: `voodoo2/tools/deploy_glide243.py ~/.retro-fleet/v2-evidence/2026-12-23/deploy_20261223-010734/glide2x_replaced_f469ceea.dll.original --expect-now cff8df2d`.
+    - **Left open by that iteration:**
+      - **Half-Life's shots f419-421 still depart from 3dfx in game runs**: 258-271 px > 8 over the
+        frame, 187-212 of them at the right edge (3dfx against itself: 43-53 over the frame).
+        Replaying a 3dfx-recorded call stream, `cff8df2d` draws 3dfx's picture exactly. The game's
+        calls vary from run to run: two 3dfx recordings of the same demo got different lightmaps.
+        Why its runs beside our DLL differ more is not known. Finding out needs a
+        recorder that loads in front of our Glide (g2rec imports 31 `pci*`/`pio*` names our DLL does
+        not export). Half-Life keeps 3dfx's Glide (decision 11).
+      - **Our `grLfbReadRegion` drops the last column** of a read that starts part-way into a
+        128-byte block of the third colour buffer (x 608, width 32: 31 pixels a row). Whole-width
+        reads are not affected. The fork's own read path, in every build.
+      - The unpacked colour also changed the AA and polygon paths: untested, and neither game calls
+        them.
+      - The fork's `Makefile.DJ`, `Makefile.win32` and `Makefile.linux` still build Glide 2 cvg
+        packed.
+    - **Still to adopt:**
+      - `V2_PIN` moved to `e2706dd` (`voodoo2-g3-iter`) on 2026-12-23. `voodoo2/out/` must be
+        rebuilt from it (`build-v2.sh`). Until then the out/-reading tests skip loudly, and
+        `out/glide2x_v2.dll` must never be deployed.
+      - After the mglx WP8 workflow ends: merge `e2706dd` into `voodoo2-g3-xport` and
+        `voodoo2-g3-fiforate`, or either would bring the packed colour and the 2x2 dither default
+        back. Its branch `voodoo2-g3-xport` and its tests read `V2_PIN`. Its old checks pass at the
+        new pin; its new ones skip, its branch not being in this clone.
+      - Fast-forward `voodoo2-g3` to `e2706dd` if the lane keeps one branch.
   - `-d3d` draws on the Cirrus 2D card, not the Voodoo 2. Software runs at 10.0 fps.
   - 800x600 costs nothing here either (25.51 / 19.56). If you approve it after seeing it on the
     monitor, it ships as an extra shortcut like Quake's `Q1V800.BAT`, never as a change to the
@@ -398,7 +421,8 @@ Unproven:
   (`voodoo2/tools/g2shot`, a proxy that photographs 3dfx's 3.02.02 at the swap): under Quake
   II's MiniGL our frames match 3dfx's with a median of 0 pixels more than 8 apart. (That is the
   comparison it names; with the staged MiniGL 1.48 on 12-22, `79b8644c` was at median 15,313 px
-  and the deployed `f469ceea` is at 127: `voodoo2/results/dither1222/MEASURE.md`.)
+  and `f469ceea` at 127: `voodoo2/results/dither1222/MEASURE.md`. The build deployed since 12-23,
+  `cff8df2d`, is at 0 in all 28 frames: `voodoo2/results/iter1222/apply/APPLY.md`.)
 - LOD bias and trilinear are unverified on our cvg Glide.
 - The splash has been captured only from the back buffer.
 

@@ -5,8 +5,9 @@ Measured black-box on .243 (P54C 166, Windows 98 SE, Voodoo 2 12 MB) on 2026-12-
 voodoo-cleanroom/voodoo2/tools/v2iter. Evidence: voodoo-cleanroom/voodoo2/results/iter1222.
 - 3dfx's Glide 2 (2.56.00.0459) hands the chip every vertex colour as the application's float:
   a dither-off gradient keeps its start value's fraction, and the frames equal 3dfx's own Glide 3
-  and ours (built GLIDE_PACKED_RGB=0). No Glide sets the x87 control word, and no control word
-  changes 3dfx's frames.
+  and ours (built GLIDE_PACKED_RGB=0). No call v2iter made left the x87 control word changed, in
+  either Glide, and no control word changes 3dfx's frames (grHints(GR_HINT_FPUPRECISION) was not
+  tested).
 - Our deployed glide2x f469ceea (fork eb967c4) was built GLIDE_PACKED_RGB=1: one packed ARGB word
   per vertex, R, G and A cut to whole numbers (+2^15 bias, bits 8-15), B rounded by the FPU's
   rounding mode (+2^23 bias, bits 0-7). 44,566-48,708 of 307,200 pixels differed from 3dfx in
@@ -275,8 +276,9 @@ def test_the_frames_the_box_checksummed():
     assert len(offs) == 1
 
 
-def test_no_glide_sets_the_fpu_control_word():
-    """every fnstcw reading is the word the program set: 0x027F, or the frame's own"""
+def test_no_call_left_the_fpu_control_word_changed():
+    """every fnstcw reading is the word the program set: 0x027F, or the frame's own. That covers the
+    calls v2iter makes; grHints(GR_HINT_FPUPRECISION) is not one of them, so it is not tested."""
     recs, _ = runs()
     for lab, rec in recs.items():
         lines = re.findall(r"^fpu (\S+) cw=([0-9a-f]{4}) sw=([0-9a-f]{4})\r$", rec["log"], re.M)
@@ -416,7 +418,9 @@ def test_the_candidate_is_the_build_of_the_fork_commit():
 def test_readme_quotes_the_evidence():
     readme = evid("README.md").read_text()
     for needle in (ITER_REF[:7], ITER_BRANCH, CAND2, CAND3, CAND2_C, "45,325 (16,168/26,194/6,496; 2,202/2,189/6,484)",
-                   "| 03 | 0x027F | off | exact | 0 |", "No DLL ever changed the control word"):
+                   "| 03 | 0x027F | off | exact | 0 |",
+                   "No call v2iter made left the control word changed, in any DLL",
+                   "`grHints(GR_HINT_FPUPRECISION)` was not tested"):
         assert needle in readme, needle
 
 

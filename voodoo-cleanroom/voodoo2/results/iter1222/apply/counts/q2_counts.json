@@ -1,0 +1,194 @@
+{
+ "log": "raw/hlcap/g2rec_q2count.log",
+ "sessions": 1,
+ "header": [
+  "# g2rec 1 session=1 pid=4294824547 tick=114130067 qpf=00000000001234dc",
+  "# exe E:\\GAMES\\QUAKE2WIN9X\\QUAKE2.EXE",
+  "# dll E:\\GAMES\\QUAKE2WIN9X\\GLIDE2X.DLL",
+  "# log E:\\V2\\g2q2.log max=268435456 frames=1-1 outside=none dump=0 flush=0",
+  "# sigs md5=a7b744e11b5e972cd3a26029c3eb030a n=163 mode=proxy",
+  "# next E:\\GAMES\\QUAKE2WIN9X\\G2NEXT.DLL"
+ ],
+ "swaps": 805,
+ "last_swap": 805,
+ "draw_counts": {
+  "grDrawPoint": 0,
+  "grDrawLine": 0,
+  "grAADrawPoint": 0,
+  "grAADrawLine": 0,
+  "grAADrawTriangle": 0,
+  "grAADrawPolygon": 0,
+  "grAADrawPolygonVertexList": 0,
+  "grDrawTriangle": 2499800,
+  "grDrawPolygon": 0,
+  "grDrawPolygonVertexList": 0,
+  "grDrawPlanarPolygon": 0,
+  "grDrawPlanarPolygonVertexList": 0,
+  "guDrawTriangleWithClip": 0,
+  "guAADrawTriangleWithClip": 0,
+  "guDrawPolygonVertexListWithClip": 0,
+  "grLfbReadRegion": 0,
+  "grLfbLock": 0,
+  "grLfbUnlock": 0,
+  "grLfbWriteRegion": 0,
+  "guFbWriteRegion": 0,
+  "grBufferClear": 810,
+  "grBufferSwap": 805
+ },
+ "all_counts": {
+  "grAlphaBlendFunction": 3187,
+  "grAlphaCombine": 2506,
+  "grAlphaTestFunction": 1378,
+  "grAlphaTestReferenceValue": 2,
+  "grBufferClear": 810,
+  "grBufferNumPending": 802,
+  "grBufferSwap": 805,
+  "grClipWindow": 3,
+  "grColorCombine": 11230,
+  "grColorMask": 1606,
+  "grCullMode": 1378,
+  "grDepthBiasLevel": 1,
+  "grDepthBufferFunction": 1377,
+  "grDepthBufferMode": 2,
+  "grDepthMask": 3104,
+  "grDrawTriangle": 2499800,
+  "grFogColorValue": 1,
+  "grFogTable": 1,
+  "grGlideInit": 1,
+  "grGlideShutdown": 1,
+  "grHints": 3617,
+  "grRenderBuffer": 1,
+  "grSstControl": 1,
+  "grSstQueryHardware": 2,
+  "grSstSelect": 1,
+  "grSstWinClose": 1,
+  "grSstWinOpen": 1,
+  "grTexCalcMemRequired": 248,
+  "grTexClampMode": 2,
+  "grTexCombine": 2947,
+  "grTexDownloadMipMap": 1715,
+  "grTexDownloadMipMapLevelPartial": 21327,
+  "grTexDownloadTable": 4,
+  "grTexFilterMode": 2601,
+  "grTexMaxAddress": 2,
+  "grTexMinAddress": 3,
+  "grTexMipMapMode": 2233,
+  "grTexSource": 110221,
+  "grTexTextureMemRequired": 250,
+  "guFogGenerateExp": 1
+ },
+ "longest_gaps_ms": [
+  {
+   "gap_ms": 4639,
+   "before_swap": 14
+  },
+  {
+   "gap_ms": 1398,
+   "before_swap": 2
+  },
+  {
+   "gap_ms": 1215,
+   "before_swap": 13
+  },
+  {
+   "gap_ms": 1210,
+   "before_swap": 15
+  },
+  {
+   "gap_ms": 871,
+   "before_swap": 88
+  },
+  {
+   "gap_ms": 605,
+   "before_swap": 4
+  }
+ ],
+ "first_swap_after_longest_gap": 14,
+ "around": [
+  {
+   "swap": 10,
+   "tick": 114133214,
+   "calls": 1028
+  },
+  {
+   "swap": 11,
+   "tick": 114133221,
+   "calls": 1028
+  },
+  {
+   "swap": 12,
+   "tick": 114133231,
+   "calls": 1028
+  },
+  {
+   "swap": 13,
+   "tick": 114134446,
+   "calls": 990
+  },
+  {
+   "swap": 14,
+   "tick": 114139085,
+   "calls": 2576
+  },
+  {
+   "swap": 15,
+   "tick": 114140295,
+   "calls": 1276
+  },
+  {
+   "swap": 16,
+   "tick": 114140302,
+   "calls": 972
+  },
+  {
+   "swap": 17,
+   "tick": 114140308,
+   "calls": 972
+  },
+  {
+   "swap": 18,
+   "tick": 114140315,
+   "calls": 972
+  },
+  {
+   "swap": 19,
+   "tick": 114140321,
+   "calls": 972
+  },
+  {
+   "swap": 20,
+   "tick": 114140327,
+   "calls": 972
+  },
+  {
+   "swap": 21,
+   "tick": 114140333,
+   "calls": 972
+  },
+  {
+   "swap": 22,
+   "tick": 114140340,
+   "calls": 972
+  },
+  {
+   "swap": 23,
+   "tick": 114140346,
+   "calls": 972
+  },
+  {
+   "swap": 24,
+   "tick": 114140352,
+   "calls": 972
+  },
+  {
+   "swap": 25,
+   "tick": 114140358,
+   "calls": 972
+  }
+ ],
+ "calls_per_swap_after": {
+  "median": 3512.5,
+  "min": 267,
+  "max": 7821
+ }
+}

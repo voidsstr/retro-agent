@@ -3,6 +3,23 @@
 Voodoo 2 lane of the clean-room stack, on `.243` (P54C 166, Windows 98 SE, Voodoo 2 12 MB).
 Build stage of the iteration that followed the dither fix (`../dither1222/`).
 
+**Final state (2026-12-23 01:07): deployed - [`apply/APPLY.md`](apply/APPLY.md).**
+- `E:\GAMES\Quake2Win9x\glide2x.dll` on .243 is **cff8df2d**, from fork `voodoo2-g3-iter`
+  **`e2706dd`** (pushed). It replaced f469ceea.
+- `e2706dd` is this candidate's successor: the same unpacked colour, sent through setup procs of
+  its own instead of the generic walk.
+- It passed every gate:
+  - equal to 3dfx in all 21 v2iter 3 frames and all 6 dither scenes;
+  - 0 pixels off 3dfx in all 28 Quake II fixed-clock frames;
+  - **1.3 % faster than f469ceea with sound and 1.0 % renderer only** (26.025 / 30.200 fps
+    against 25.700 / 29.900; 3dfx's own Glide 26.350 / 30.400).
+- Rollback:
+  `python3 voodoo-cleanroom/voodoo2/tools/deploy_glide243.py ~/.retro-fleet/v2-evidence/2026-12-23/deploy_20261223-010734/glide2x_replaced_f469ceea.dll.original --expect-now cff8df2d`.
+- Half-Life: replaying a 3dfx-recorded call stream, cff8df2d draws 3dfx's picture exactly, so in
+  those frames the departure is not in how our Glide draws. The game's own calls differ from run
+  to run: two 3dfx runs got different lightmaps. Why they vary, and why game runs beside our DLL
+  differ from 3dfx's more than two 3dfx runs do, is open (APPLY.md).
+
 **Measured in games afterwards: [`MEASURE.md`](MEASURE.md)** (21:19-22:07). The candidate draws Quake II's
 fixed-clock frames equal to 3dfx's in every pixel and removes the three Half-Life lights, but it is 3.3 %
 slower in Quake II with sound and 4.7 % renderer only (every run of the deployed build beat every run of the
@@ -35,9 +52,10 @@ all. Ours cut it to a whole number first.**
   signature: red and green one step low, blue mixed.
 - The candidate stops packing (fork `3184842`). It draws **every frame of the new test and every
   scene of the dither test pixel for pixel equal to 3dfx's**, under every x87 control word tried.
-- **The FPU is not it.** Neither 3dfx's Glide nor ours sets the x87 control word, in any
-  call. 3dfx's frames do not change under any control word. So there is no 24-bit-precision
-  speed to be had by matching 3dfx: 3dfx does not use one.
+- **The FPU is not it.** No call v2iter made left the x87 control word changed, in 3dfx's Glide
+  or ours, and the output did not depend on it: 3dfx's frames are the same under all six control
+  words tried. So matching 3dfx offers no 24-bit-precision speed-up: no call tested switched to
+  one. `grHints(GR_HINT_FPUPRECISION)` was not tested.
 - The colour combine (lead 2) and the alpha and blend paths (lead 3) are not it. Every textured
   and blended region matches once the colours arrive unrounded, and the whole-number textured
   and blended control matched even before the fix.
@@ -95,16 +113,18 @@ clears the exception flags, except frame 0, which inherits them.
 | grSstWinClose | 027f/0120 | 027f/0120 | 027f/0120 | 027f/0120 | 027f/0120 |
 | grGlideShutdown | 027f/0120 | 027f/0120 | 027f/0120 | 027f/0120 | 027f/0120 |
 
-- **No DLL ever changed the control word**: not at load, open, draw, swap, close or
-  shutdown, and not under any of the five words a frame set.
+- **No call v2iter made left the control word changed, in any DLL**: not at load, open, draw,
+  swap, close or shutdown, and not under any of the five words a frame set. (What happens inside a
+  call that puts the word back before it returns is not visible from outside, and did not matter to
+  the output. `grHints(GR_HINT_FPUPRECISION)` was not called.)
 - 3dfx's `grSstWinOpen` leaves the masked, sticky "denormal operand" flag set (0x0002); ours
   does not. That flag changes no result.
 - The candidate's C triangle-setup variant (`r2_g2_cand_c`, e654b153, not for deploy) raises the
   inexact flag after every frame, whole-number frames too, so from its own setup arithmetic and
   not from the colours. It also never changes the control word, and it draws 3dfx's pixels.
 - **While drawing fractional colours, our old Glide 2 raised the "inexact" flag (0x0020); 3dfx
-  and the candidate did not.** 3dfx does no rounding arithmetic on the vertex data while
-  drawing. Ours did: that was the colour packing.
+  and the candidate did not.** 3dfx did no rounding arithmetic on the vertex data while drawing
+  these frames. Ours did: that was the colour packing.
 
 ## Every frame against 3dfx's Glide 2
 
@@ -225,10 +245,13 @@ Measured black-box. No 3dfx code was read.
   **So a MiniGL that wants a predictable colour must clamp to [0, 255] itself before calling
   Glide.** Overbright values such as 300 wrap in 3dfx's own stack too.
 - **The FPU:**
-  - 3dfx's Glide 2 (2.56.00.0459) and Glide 3 (3.03.00.0670) never load an x87 control word.
+  - No call v2iter made through 3dfx's Glide 2 (2.56.00.0459) or Glide 3 (3.03.00.0670) left the
+    x87 control word changed (v2iter reads it before and after every call). Whether a call loads
+    one and puts it back cannot be seen from outside; the output did not depend on it.
   - Their output is the same at 24-, 53- and 64-bit precision, rounding to nearest or chopping.
-  - Drawing raises no inexact-result flag, so the DLL does no rounding arithmetic on vertex
-    data.
+  - Drawing raised no inexact-result flag in the calls tested, so those calls did no rounding
+    arithmetic on vertex data.
+  - `grHints(GR_HINT_FPUPRECISION)`, the hint that hands the precision to Glide, was not tested.
   - The precision a game sets is the game's business: it changes neither the pictures nor
     anything Glide does with them.
 - **3dfx's Glide 2 and Glide 3 draw identical pixels** for the same floats. So does our
@@ -237,24 +260,33 @@ Measured black-box. No 3dfx code was read.
 ## The fork change
 
 Fork `voidsstr/retro3dfx-glide`, branch **`voodoo2-g3-iter`**, commit **`3184842`**, on top
-of `voodoo2-g3` `eb967c4`. It is committed in the worktree
-`voodoo-cleanroom/build/v2fork-iter`; per the task it is **not pushed**, and the coordinator
-lands it.
+of `voodoo2-g3` `eb967c4`. It is committed in the worktree `voodoo-cleanroom/build/v2fork-iter`.
+The branch was pushed at the deploy (2026-12-23), with its successor **`e2706dd`** on top
+(apply/APPLY.md). `voodoo2-g3` itself stays at `eb967c4`.
 
 - **One line**: the Glide 2 cvg build turns the packed-colour option off, with a comment that
   quotes this measurement. That build is `glide2x/cvg/glide/src/Makefile.mingw`, the only
   makefile the lane builds with.
 - With the option off, the triangle setup sends R, G, B and A as separate float parameters. That
-  is the path the same source already takes for triangles with no iterated colour. The points,
-  lines and antialiased primitives follow the same switch.
+  is the path the same source already takes for triangles with no iterated colour.
+- **The points, lines, antialiased primitives and polygons follow the same switch.**
+  - Points and lines were tested afterwards (v2iter 3 scene B): equal to 3dfx. The packed
+    build had drawn them far off.
+  - **The AA paths and the polygon paths changed too and are untested.** Neither Quake II nor
+    Half-Life calls them (a whole timedemo of each counted, apply/APPLY.md).
 - Glide 3 cvg was built that way already and needs no change.
+- The fork's other Glide 2 cvg makefiles (`Makefile.DJ`, `Makefile.win32`, `Makefile.linux`)
+  still build packed. The lane builds only with `Makefile.mingw`.
 
 **The FIFO cost.** A triangle with iterated colour now sends 2 more 32-bit words per vertex
 (R, G, B as three words instead of one), or 3 more with iterated alpha. 3dfx's DLL most likely
 sends the same: the packed word cannot carry a fraction, and 3dfx's pixels keep it. Triangles
 drawn without iterated colour are unchanged; how many of Quake II's carry it is not measured.
 **The speed effect in Quake II is not measured here.** This stage ran only untimed black-box
-tests.
+tests. Measured afterwards:
+- 593e9493 is 3.3 % slower than f469ceea with sound and 4.7 % renderer only (MEASURE.md);
+- its successor cff8df2d, with setup procs of its own, is 1.3 % faster with sound and 1.0 %
+  renderer only (apply/APPLY.md).
 
 ## The candidate
 
@@ -269,7 +301,8 @@ tests.
 
 - The P54C audit passed (only the three allowed functions), and no 3dfx art signatures were
   found.
-- The candidate is not deployed. Quake II on .243 still has f469ceea.
+- This candidate (593e9493) was never deployed: it was too slow (MEASURE.md). Its successor
+  cff8df2d (fork `e2706dd`) was deployed on 2026-12-23 (apply/APPLY.md).
 
 ## The dither test again, over the candidate
 
@@ -298,14 +331,24 @@ Round 1 already showed, outside the alpha comb:
 
 ## What was not done
 
+In the Build stage (the first two were done later, in MEASURE.md and apply/APPLY.md):
 - **The speed effect** of the extra FIFO words in Quake II (a timed run). This was not part of
   the Build stage.
 - **Quake II and Half-Life pictures with the candidate.** Those are the measure stage's fixed-clock
   runs (`../dither1222/measure/` method).
   - Whether the Half-Life lights that departed (darker red, gaps up to 32) are this fault is
     not known. Both builds measured there packed the colour, and the departure appeared only
-    with the dither change. Those runs will say.
+    with the dither change. Those runs will say. (MEASURE.md: the unpacked candidate removed
+    them.)
 - **Our Glide 3's first 4 pixels after `grSstWinOpen`** (frame 00 above): found, not fixed.
+
+Still open after the Apply stage (apply/APPLY.md):
+- the AA and polygon paths under the unpacked colour (untested; neither game calls them);
+- `grHints(GR_HINT_FPUPRECISION)` (untested);
+- why Half-Life's calls differ from run to run, and a recorder that loads in front of our Glide;
+- our `grLfbReadRegion`'s dropped last column (three colour buffers, the third, a region starting
+  part-way into a 128-byte block);
+- the fork's `Makefile.DJ`, `Makefile.win32` and `Makefile.linux`, still packed.
 
 ## The box, left as found (`box_final.json`, 20:51)
 
@@ -330,6 +373,8 @@ Round 1 already showed, outside the alpha comb:
 | `candidate_BUILD.txt` | the candidate build record |
 | `box_final.json` | the box after the session |
 | `raw/` | the raw frames, 9.2 MB a run, not committed |
+| `MEASURE.md`, `measure/` | the Measure stage: Quake II speed and fixed-clock frames, Half-Life shots |
+| `apply/APPLY.md`, `apply/` | the Apply stage: the review's fixes, the four-arm speed gate, the Half-Life capture and replay, the deploy |
 
 The difference maps use these colours:
 - black: equal;
@@ -337,4 +382,6 @@ The difference maps use these colours:
 - half strength: that channel is higher in ours;
 - white: more than one step.
 
-The test is `tests/python/test_voodoo2_iter.py`.
+The tests are `tests/python/test_voodoo2_iter.py` (this file),
+`tests/python/test_voodoo2_iter1222_measure.py` (MEASURE.md) and
+`tests/python/test_voodoo2_iter1222_apply.py` (apply/APPLY.md).

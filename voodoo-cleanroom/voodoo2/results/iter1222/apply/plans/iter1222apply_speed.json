@@ -1,0 +1,366 @@
+{
+ "name": "iter1222apply_speed",
+ "what": "iter1222 Apply stage: Quake II demo1 timedemo 640x480, MiniGL 1.48 (tree's own 3dfxgl.dll 4cfb7da7), the cell of measure/plans/iter1222speed.json with four arms: A = glide2x f469ceea (deployed, fork eb967c4, packed vertex colour), B = 593e9493 (fork 3184842, GLIDE_PACKED_RGB=0, one generic setup proc), B2 = cff8df2d (fork e2706dd, unpacked colour with its own setup procs), S = 3dfx 3.02.02 GLIDE2X.DLL 33688d39 from SYSTEM (--dll stock). One untimed warm-up per arm, then with sound (s_khz 22, s_primary 0) in four blocks A B B2 S / S B2 B A / B2 A S B / B S A B2, then renderer only (s_initsound 0) A B B2 S / S B2 B A; --poll 90 on timed cells so no runner poll lands in the demo",
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x",
+  "--gl-driver",
+  "3dfxgl",
+  "--dll3",
+  "keep"
+ ],
+ "cells": [
+  {
+   "label": "apw_A",
+   "timing": false,
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/A/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "4"
+   ]
+  },
+  {
+   "label": "apw_B",
+   "timing": false,
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/B/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "4"
+   ]
+  },
+  {
+   "label": "apw_B2",
+   "timing": false,
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/B2/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "4"
+   ]
+  },
+  {
+   "label": "apw_S",
+   "timing": false,
+   "args": [
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "4"
+   ]
+  },
+  {
+   "label": "ap_A_1",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/A/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "ap_B_1",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/B/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "ap_B2_1",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/B2/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "ap_S_1",
+   "args": [
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "ap_S_2",
+   "args": [
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "ap_B2_2",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/B2/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "ap_B_2",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/B/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "ap_A_2",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/A/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "ap_B2_3",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/B2/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "ap_A_3",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/A/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "ap_S_3",
+   "args": [
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "ap_B_3",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/B/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "ap_B_4",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/B/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "ap_S_4",
+   "args": [
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "ap_A_4",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/A/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "ap_B2_4",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/B2/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "apr_A_1",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/A/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "apr_B_1",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/B/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "apr_B2_1",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/B2/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "apr_S_1",
+   "args": [
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "apr_S_2",
+   "args": [
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "apr_B2_2",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/B2/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "apr_B_2",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/B/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--poll",
+    "90"
+   ]
+  },
+  {
+   "label": "apr_A_2",
+   "args": [
+    "--dll",
+    "/home/voidsstr/.cache/v2iter-apply/dlls/A/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--poll",
+    "90"
+   ]
+  }
+ ]
+}

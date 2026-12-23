@@ -502,7 +502,8 @@ def test_glide2_never_packs_alpha_alone():
     # shipped Glide 3 instead sends RGB+A (64 snapshots of its FIFO, 2026-12-19:
     # 0 alpha-only packed headers), which is what our Glide 3 now does.
     g = src("glide/src/gglide.c")
-    hdr = g.rsplit("_grUpdateTriPacketHdr(FxU32 paramMask,", 1)[1].split("_grRebuildDataList", 1)[0]
+    # the definition to its own end: a comment inside it may name _grRebuildDataList (e2706dd's does)
+    hdr = g.rsplit("_grUpdateTriPacketHdr(FxU32 paramMask,", 1)[1].split("#endif /* GLIDE_HW_TRI_SETUP */", 1)[0]
     assert hdr.count("paramMask &= ~SSTCP_PKT3_PACKEDCOLOR;") == 2
     assert "gc->cmdTransportInfo.paramMask = paramMask;" in hdr
 

@@ -3,7 +3,9 @@
 Open-source Glide 2.x and Glide 3.x for the Voodoo 2 ("cvg"), from 3dfx's 1999
 GPL release, via `sezero/glide` → fork **`voidsstr/retro3dfx-glide`**:
 branch **`voodoo2`** (Glide 2) and branch **`voodoo2-g3`** (Glide 2 and Glide 3,
-our own splash in both). It is built for the fleet's Voodoo 2 box, **`.243`**: a
+our own splash in both). **`voodoo2-g3-iter`** sits on `voodoo2-g3` and sends the
+vertex colour unpacked; its `e2706dd` is what Quake II runs on `.243` since
+2026-12-23. It is built for the fleet's Voodoo 2 box, **`.243`**: a
 Compaq Deskpro 2000, Pentium P54C 166 (family 5: **no MMX, no CMOV, no FCOMI,
 no SSE, no MTRRs**), Windows 98 SE, Voodoo 2 12 MB. It is also a debugging
 codebase for the Voodoo 2: every init step can be traced to a file
@@ -22,8 +24,12 @@ Which game reaches which Glide on `.243`:
 ## Build
 
     git -C voodoo-cleanroom/build/retro3dfx-glide fetch origin   # or clone the fork
-    git -C voodoo-cleanroom/build/retro3dfx-glide worktree add ../retro3dfx-glide-v2 voodoo2-g3
+    git -C voodoo-cleanroom/build/retro3dfx-glide worktree add ../retro3dfx-glide-v2 voodoo2-g3-iter
     bash voodoo-cleanroom/voodoo2/build-v2.sh
+
+`voodoo2-g3-iter` (`e2706dd`) is the deployed build's source and the tests' pin
+(`V2_PIN` in `tests/python/fork_source_support.py`). `voodoo2-g3` is one step
+behind it (`eb967c4`, packed colour).
 
 `out/` (gitignored) gets:
 
@@ -96,12 +102,19 @@ Game-local, beside the exe. It shadows `C:\WINDOWS\SYSTEM\GLIDE2X.DLL` /
 `GLIDE3X.DLL` for that game only: `E:\GAMES\Quake2Win9x\glide2x.dll` (MiniGL)
 or `…\glide3x.dll` (3dfxvgl). Rollback = delete that file.
 
-**Deployed on `.243` (2026-12-22 20:07): Quake II's `glide2x.dll` = `f469ceea`** (fork
-`voodoo2-g3` `eb967c4`: 3dfx's dither for every `grDitherMode` request, measured in
-[`results/dither1222/`](results/dither1222/README.md)). It replaced `79b8644c` (below), which is
-kept in `results/deploy_20261222-200732/` (gitignored) and
-`~/.retro-fleet/v2-evidence/2026-12-22/deploy_20261222-200732/`. A smoke run after the swap played
-demo1 at 25.5 fps (688 frames) on our Glide.
+**Deployed on `.243` (2026-12-23 01:07): Quake II's `glide2x.dll` = `cff8df2d`** (fork
+`voodoo2-g3-iter` `e2706dd`: the vertex colour sent unpacked, as 3dfx's Glide does, with setup
+procs of its own; measured in [`results/iter1222/`](results/iter1222/apply/APPLY.md)). It replaced
+`f469ceea` (below), which is kept in `results/deploy_20261223-010734/` (gitignored) and
+`~/.retro-fleet/v2-evidence/2026-12-23/deploy_20261223-010734/`. A smoke run after the swap played
+demo1 at 26.1 fps (688 frames) on our Glide. Rollback:
+`tools/deploy_glide243.py ~/.retro-fleet/v2-evidence/2026-12-23/deploy_20261223-010734/glide2x_replaced_f469ceea.dll.original --expect-now cff8df2d`.
+
+Before that, from 2026-12-22 20:07: `f469ceea` (fork `voodoo2-g3` `eb967c4`: 3dfx's dither for
+every `grDitherMode` request, measured in [`results/dither1222/`](results/dither1222/README.md)).
+It replaced `79b8644c` (below), which is kept in `results/deploy_20261222-200732/` (gitignored)
+and `~/.retro-fleet/v2-evidence/2026-12-22/deploy_20261222-200732/`. A smoke run after the swap
+played demo1 at 25.5 fps (688 frames) on our Glide.
 
 Before that, from 2026-12-21 19:30: `79b8644c` (fork `voodoo2-g3` `9b594e6`: our splash, the
 read-path idle). It replaced the hand-placed 12-05 build
@@ -1023,6 +1036,9 @@ The picture bar is the Quake II one above: median 0 and at most 11 of 307,200 pi
       still miss the lane's bar, by far less than the build it replaced. At three lights in
       Half-Life it departs where `79b8644c` does not, so this reason alone would not reopen
       decision 11.
+    - Its successor `cff8df2d` (2026-12-23, deployed for Quake II only as well) draws Quake II's
+      frames exactly as 3dfx's do. In Half-Life its worst shots still differ from 3dfx's more
+      than 3dfx's own runs do (`results/iter1222/apply/APPLY.md`), so decision 11 stands.
   - With `SSTH3_ALPHADITHERMODE=3` the glows came out smooth and white (median 3, worst 319):
     close, but not under the bar. Its speed was not measured.
   - **A live `glide2x.dll` - ours or anyone's - never goes into `HalfLife1`.**
@@ -1162,6 +1178,48 @@ The results README lists all of it under "Deploy decision".
 - `tests/python/test_voodoo2_dither_measure.py`: every number above, recounted from the
   committed frames and run records.
 
+### 2026-12-22/23: the unpacked colour - 3dfx's Quake II picture exactly, and faster (iter1222)
+
+**Deployed for Quake II on 2026-12-23 at 01:07** (`cff8df2d`, replacing `f469ceea`). The
+records are [`results/iter1222/README.md`](results/iter1222/README.md) (Build: the cause, the
+black-box test), [`results/iter1222/MEASURE.md`](results/iter1222/MEASURE.md) (the first
+candidate in the games) and [`results/iter1222/apply/APPLY.md`](results/iter1222/apply/APPLY.md)
+(the review's fixes, the gate, the deploy).
+
+**What 3dfx's Glide does**, learned black-box with our own `tools/v2iter`: it hands the chip each
+vertex colour as the application's float, fraction and all. Ours packed R, G, B and A into one
+32-bit word per vertex first, which dropped the fraction of R, G and A and rounded B. So our
+vertex-coloured models and particles came out one 565 step off. That was the residual the dither
+fix left (median 127 px > 8 of 307,200, max 605).
+
+**The fix:** fork `voidsstr/retro3dfx-glide`, branch `voodoo2-g3-iter`, two commits on
+`eb967c4`, pushed on 2026-12-23:
+- `3184842` builds Glide 2 cvg with the packed colour off. Alone it drew 3dfx's pictures but was
+  3-5 % slower: every coloured triangle went through the generic setup proc (glide2x
+  `593e9493`, never deployed).
+- `e2706dd` gives the unpacked colour setup procs of its own again (glide2x `cff8df2d`).
+  `V2_UNPACKPROCS=0` builds the generic proc, byte-identical to `593e9493`.
+
+**Result on `.243`:**
+- Equal to 3dfx's Glide in every black-box scene: v2iter 3, 21 of 21 frames, points and lines
+  with out-of-range colours included; v2dither, 6 of 6.
+- Quake II, fixed frame clock: 0 px off 3dfx's frames in all 28 (the lane's bar: median 0, at
+  most 11 px > 8).
+- Quake II demo1 speed, four arms interleaved:
+  - with sound: 26.025 fps, against 25.700 for `f469ceea`, 24.750 for `593e9493` and 26.350
+    for 3dfx's own Glide;
+  - renderer only: 30.200, against 29.900, 29.050 and 30.400.
+- Half-Life (not deployed there): replaying a 3dfx-recorded call stream, `cff8df2d` draws 3dfx's
+  picture exactly. In a game run its median shot is 1 px > 8 off 3dfx's (two 3dfx runs: 1.5-2.5),
+  but its worst is 271 px, where two 3dfx runs differ by at most 53-77. Two 3dfx runs of the same
+  demo get different lightmaps, so the game's calls vary from run to run. Why the run beside our
+  DLL varies more is open.
+
+**Tests:**
+- `tests/python/test_voodoo2_iter.py`: the source at the pin, and the black-box frames;
+- `tests/python/test_voodoo2_iter1222_measure.py` and `tests/python/test_voodoo2_iter1222_apply.py`:
+  every number in MEASURE.md and APPLY.md, recounted from the committed records.
+
 ## Results in the VM (86Box, not the chip)
 
 Quake II 3.20 demo1, 640x480x16. Each row is one VM boot; VM fps is an
@@ -1193,12 +1251,20 @@ the same variable works with the stock 3.02.02 Glide.
 
 ## Known issues
 
-- **Quake II's pictures still differ from 3dfx's by one 565 step** on vertex-coloured models
-  and particles: median 127 px of 307,200 more than 8 off, max 605 (found 2026-12-22). The cause
-  is unknown; the world, the HUD and full-screen blends are exact.
-  - It is what remains after the dither fix (fork `eb967c4`, deployed 2026-12-22 20:07). The
-    build before it, `79b8644c`, dithered 2x2 for every 4x4 request (median 15,313 px).
-  - Details: `results/dither1222/`.
+- **Fixed 2026-12-23: Quake II's pictures differed from 3dfx's by one 565 step** on
+  vertex-coloured models and particles (median 127 px of 307,200 more than 8 off, max 605, after
+  the dither fix). The cause was the packed vertex colour. `cff8df2d` (fork `e2706dd`, deployed
+  2026-12-23 01:07) draws all 28 fixed-clock frames as 3dfx's do. Details: `results/iter1222/`.
+- **Our `grLfbReadRegion` drops the last column of some reads** (found 2026-12-23, not fixed).
+  With three colour buffers, reading the third, a region that starts part-way into a 128-byte
+  block (x 608, width 32) gets 31 pixels a row: the last column is never written. 3dfx's Glide
+  returns all 32. Whole-width reads (the games' screenshots) are not affected. It is the fork's own
+  read path, the same in every build (`results/iter1222/apply/APPLY.md`).
+- **The unpacked colour also changed the AA paths (`grAADraw*`) and the polygon paths
+  (`grDrawPolygon*`), and those are untested.** Quake II and Half-Life call neither: a whole
+  timedemo of each draws only `grDrawTriangle`. Points and lines are tested.
+- **The fork's `Makefile.DJ`, `Makefile.win32` and `Makefile.linux` still build Glide 2 cvg with
+  the packed colour.** The lane builds only with `Makefile.mingw`.
 - **Quake II never hung on exit after a timedemo. The bench never asked it to quit**
   (found 2026-12-20). Retail 3.20's `SV_Map` sets `nextserver` to "" for any map
   name without a `+`, and `demomap` goes through `SV_Map`. So the `set nextserver

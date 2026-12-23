@@ -188,7 +188,7 @@ def declared_markers(text, prefix):
     return out
 
 
-# ---- the Voodoo 2 lane's Glide: fork retro3dfx-glide, branch voodoo2-g3 ----------------
+# ---- the Voodoo 2 lane's Glide: fork retro3dfx-glide, branch voodoo2-g3(-iter) ----------
 # The fork commit this repo's Voodoo 2 tests and docs describe. Every checkout's
 # voodoo-cleanroom/build/retro3dfx-glide-v2 is a worktree of build/retro3dfx-glide, so all of
 # them share ONE object store, while each may have any branch checked out: the main tree's
@@ -197,8 +197,12 @@ def declared_markers(text, prefix):
 # tests from a throwaway worktree (test_voodoo2_cmd_transport.py and
 # test_voodoo2_glide_fixes.py had failed there unnoticed since they landed). Bump the pin in
 # the commit whose tests need a newer fork; a newer fork commit alone never needs it.
-V2_PIN = "9b594e61076f61d553fa24fd1fa7a72821e20e7c"
-V2_PIN_BRANCH = "voodoo2-g3"
+# 2026-12-23: e2706dd on voodoo2-g3-iter (was 9b594e6 on voodoo2-g3), the source of the glide2x
+# deployed on .243 that day (cff8df2d: the vertex colour sent unpacked, with setup procs of its
+# own), so the lane's source tests read what the box runs. test_voodoo2_iter1222_apply.py
+# asserts the unpacked switch at this pin. voodoo2-g3-iter sits on voodoo2-g3 (eb967c4).
+V2_PIN = "e2706dd1bcdaffce7bccdfef318de4c77a0d72a1"
+V2_PIN_BRANCH = "voodoo2-g3-iter"
 V2_EXPORT_PATHS = ("glide2x/cvg", "glide3x/cvg", "swlibs")
 
 
