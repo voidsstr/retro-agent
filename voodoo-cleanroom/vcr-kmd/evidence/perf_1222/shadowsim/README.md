@@ -27,6 +27,14 @@ switch to turn it off.
      (`grFifoStatMarkExt` does not exist yet; §7.4 "Wanted for P3", 2). Such a trace reports
      `no marks in this trace`, and the marks placement is not predicted. It is never replaced by
      another placement. `[V]`
+   - The mark record's type is `--mark-type` (default 14). A record's type is 4 bits and a23e3d1
+     defines 0-13, so only **14 or 15** is accepted: any other value exits 2, because that type's
+     records would be read as marks. `[V]`
+   - **A trace that HAS marks decides on them or not at all.** If `--placements` leaves `marks`
+     out, the report says `marks (record type T): N - LEFT OUT by --placements: no decision` and
+     every decision is NO DECISION; it never prints "no marks", and sparse or spread never decide
+     in their place. The same holds when a trace has no records of the mark type but has records
+     of a type a23e3d1 does not define (marks under another `--mark-type`?). `[V]`
 
    Where the ICD's stretch sits and how long it is are `[I]`:
    - it is the **end** of each gap, just before the next Glide burst (§5.4);
@@ -35,10 +43,27 @@ switch to turn it off.
    - the frame's first stretch (the game's logic) holds no ICD work and nothing to copy, because
      the swap ended drained (§7.1).
 2. **The cap** (§5.3). A room check that finds more than `--cap` bytes pending (default 16384)
-   copies down to cap − L, stalling as needed. `[V]`
-3. **The lock window's write-through** (§4.1, §4.2). While an LFB lock that succeeded is held, or
-   inside a region read or write, every session end drains everything pending. `[V]`
-4. **`grLfbUnlock` is a drain point**, at its entry and at its end (§4.2). `[V]`
+   copies down to cap − L, stalling as needed. `[V]` §5.3 also sets the cap's limits, against
+   the trace's largest packet and its FIFO size (`fifo_bytes` in the header,
+   `gc->cmdTransportInfo.fifoSize`):
+   - every mirror needs **cap + 2 × the largest packet < the FIFO − 32**;
+   - an aliased mirror also needs **cap + the largest packet < 64 KB**.
+
+   A cap that breaks one makes that mirror kind's decision **INVALID**, with the limit named
+   (`[INVALID: ...]` on the kind's header). An INVALID kind never decides the overall.
+   `--no-cap` breaks both limits, and so does a trace with no FIFO size. `[V]`
+3. **The lock window's write-through** (§4.1, §4.2), as glfb.c keeps `lfbLockCount` (a23e3d1):
+   - a lock that succeeded adds one, an unlock that succeeded takes one away; **a failed unlock
+     leaves the count** (`_grLfbUnlock` changes it only when `rval`);
+   - every session end with the count above 0 drains everything pending;
+   - **a call's own packets are written with the count at 0**: `_grLfbLock` and `_grLfbUnlock`
+     save it, zero it for their packets and set it after them. A nested lock's or an unlock's own
+     packets are therefore not written through, and a region read or write (a lock, no packets,
+     an unlock) leaves the count as it found it. `[V]`
+4. **`grLfbUnlock` is a drain point**, at its entry and at its end (§4.2). `_grLfbLock` drains
+   right before its idle block, after its own packets, so **an idle lock's read waits for the
+   lock's own last drain**; a region read's reads do the same after its inner lock. A NOIDLE lock
+   has no read. `[V]`
 5. **The mirror's costs are parameters.** They are cycles a byte of cache misses writing the
    mirror (plain: a 1 MB ring; aliased: a 64 KB section mapped 16 times), the copy-out's issue
    rate, a site check's cycles and a per-packet cost. The defaults are §7.2's estimates and are
@@ -46,19 +71,47 @@ switch to turn it off.
    until `--costs` gives the ring-cost step's measurements
    ([`../ringcost/`](../ringcost/README.md): `costs.json`). `[V]` for the charging; the numbers
    themselves are `[I]`.
-6. **The self-check's verdict on every prediction.** If fifosim's TODAY model does not reproduce
-   the measured stall (in total and frame by frame), every prediction is marked UNVERIFIED. `[V]`
+
+   A `--costs` file counts as **MEASURED** only when all of these hold, and otherwise every
+   prediction is PROVISIONAL and the report prints an `UNMEASURED: <why>` line for each:
+   - it says `"measured": true` (the JSON bool: a missing key, `"yes"` or `1` is not);
+   - it has `site_cycles` (without it the site check would be §7.2's 40 cycles);
+   - it has `tsc_hz`, within 2 % of the trace's clock (cycles counted on another clock are not
+     this machine's).
+
+   `rcstep.py costs` writes `"measured": true` only under `--expect-cpu` (the run's CPU checked).
+   Values hand-set on the command line (`--miss-plain` and the rest) are UNMEASURED too.
+6. **The self-check's verdict on every prediction.** Unless fifosim's TODAY model reproduces the
+   measured stall (in total and frame by frame) and says PASS, every prediction is marked
+   `UNVERIFIED: the self-check said <verdict>`: FAIL, and also NOTHING TO CHECK (the measured
+   stall is under 1 % of the frame, so there was nothing to reproduce) and NO FRAMES. `[V]`
 7. **The predictions.** For P2 and for P3 under each placement, for a plain and an aliased mirror,
    it reports the frame time against the measured frames, and the frame-rate change
    (`frame / (frame − net) − 1`, §7.1). Each comes with its parts: stall removed, drain stall,
    read waits, MakeRoom, copy, misses, sites, and how many KiB a frame were trickled, copied by the
    ICD, forced, drained or written through.
-8. **The go/no-go** (§7.4):
+8. **The go/no-go** (§7.4), for each mirror kind:
    - **GO** when marks predict at least +3 %, or, with no marks, when sparse does;
    - **RECORD THE MARKS FIRST** when only spread reaches +3 %;
-   - otherwise **NO-GO**.
+   - **NO-GO** when marks, or sparse with no marks, were predicted and fall short;
+   - **NO DECISION** when what the rule decides on was not predicted: no marks and no sparse
+     (spread alone never decides), marks left out by `--placements`, or no ICD share;
+   - **INVALID** when the cap breaks a §5.3 limit for that kind (item 2).
 
-   The rule is RtCW's. For another title it is printed as information.
+   The rule is RtCW's. For another title every decision is tagged `information only: the sec. 7.4
+   rule is RtCW's`.
+
+   **`GO/NO-GO overall:`** is the best decision of the kinds that decided (GO, then RECORD THE
+   MARKS FIRST, then NO-GO; on a tie the plain mirror is named). It names a kind that is INVALID
+   or NO DECISION, and when no kind decided it says NO DECISION or INVALID. **It carries the
+   tags** of the decision it repeats: `PROVISIONAL: costs UNMEASURED`, `UNVERIFIED: the self-check
+   said <verdict>`, `information only`. The JSON has it as `gonogo_overall` (with the tags) and
+   as `gonogo_overall_decision` / `_kind` / `_why` / `_tags`.
+
+   **The `--csv`** has one row a frame: `frame, selfcheck, costs, frame_ms, meas_stall_ms,
+   model_stall_ms`, then each kind's and placement's frame time. Every row carries the self-check's
+   verdict and MEASURED or UNMEASURED, so a row read on its own cannot pass for a verified,
+   measured prediction.
 
 Also `[I]`, each with its switch:
 - MakeRoom's stall loop drains at its entry, and the copy runs inside the measured wait
@@ -155,22 +208,30 @@ trace, and the demo says so.
 On the `rtcw` demo with the default (UNMEASURED) costs, the self-check PASSes and the report ends:
 
     GO/NO-GO (plain mirror, sec. 7.4): GO - no marks; sparse predicts +9.4 % >= +3 %  [PROVISIONAL: costs UNMEASURED]
+    GO/NO-GO (aliased mirror, sec. 7.4): GO - no marks; sparse predicts +9.9 % >= +3 %  [PROVISIONAL: costs UNMEASURED]
+    GO/NO-GO overall: GO (plain mirror)  [PROVISIONAL: costs UNMEASURED]
 
 That is a synthetic scene, not a prediction for the game.
 
 ## Tests and mutations
 
-- **`tests/python/test_shadowsim.py`**: 31 tests, all passing. They cover each addition against
+- **`tests/python/test_shadowsim.py`**: 47 tests, all passing. They cover each addition against
   a known answer, the go/no-go on each side of +3 %, marks never faked, the self-check's FAIL
-  marking every prediction, the costs (defaults, `--costs`, PROVISIONAL), and the byte-for-byte
-  generator check through the native harness.
+  and NOTHING TO CHECK marking every prediction, the costs (defaults, `--costs`, PROVISIONAL),
+  and the byte-for-byte generator check through the native harness. Added after the review of
+  `dee260df` (2026-12-22): the overall line, JSON and CSV carry the tags and the verdict; what a
+  `--costs` file must prove to be MEASURED; `--mark-type` 14/15 only; NO DECISION when marks are
+  left out or nothing the rule decides on was predicted; INVALID at each §5.3 limit; the lock
+  count as glfb.c keeps it, case by case; a call's read after its own last drain.
 - **`test_fifosim.py`** (27) and **`test_fifostep.py`** (11) still pass. `fifosim.py`'s md5 is
   unchanged.
 - **`test_h5_shadowfifo_design.py`** (12) passes.
 - **`mutate.py`** copies a module with **one** rule broken and runs `test_shadowsim.py` against the
   copy. The originals are never edited. A mutation whose text is not found exactly once is
   reported BAD; one that no test catches is SURVIVED and fails the run. Regenerate the table with
-  `python3 -B mutate.py --markdown` (about 20 s). On 2026-12-22, **34 mutations, 34 caught**:
+  `python3 -B mutate.py --markdown` (about 70 s). On 2026-12-22, after the review fixes,
+  **65 mutations, 65 caught** (M32-M62 are the review's: the tags, the CSV, the costs file, the
+  mark type, NO DECISION, INVALID, NOTHING TO CHECK and the lock count):
 
 | id | rule broken | result | first failing test |
 |---|---|---|---|
@@ -205,6 +266,37 @@ That is a synthetic scene, not a prediction for the game.
 | M29 | RtCW's ICD share is 2.04 of 9.45 ms | caught | `test_the_costs_default_to_the_designs_estimates` |
 | M30 | the shadow removes today's measured stall | caught | `test_with_every_addition_off_it_is_fifosims_design_b_frame_for_frame[rtcw]` |
 | M31 | a sync point drains what is pending | caught | `test_with_every_addition_off_it_is_fifosims_design_b_frame_for_frame[rtcw]` |
+| M32 | the overall decision carries its kind's tags | caught | `test_nothing_to_check_tags_every_decision_unverified` |
+| M33 | the overall's tags are the deciding kind's (or the run's) | caught | `test_nothing_to_check_tags_every_decision_unverified` |
+| M34 | every CSV row carries the self-check's verdict | caught | `test_the_overall_decision_carries_its_tags_in_the_report_the_json_and_the_csv` |
+| M35 | every CSV row carries the costs' state | caught | `test_the_overall_decision_carries_its_tags_in_the_report_the_json_and_the_csv` |
+| M36 | a costs file must say "measured": true, the bool | caught | `test_a_costs_file_is_measured_only_when_it_says_so_and_matches_the_trace` |
+| M37 | costs_state: anything but measured True is UNMEASURED | caught | `test_a_costs_file_is_measured_only_when_it_says_so_and_matches_the_trace` |
+| M38 | a costs file with no site_cycles is UNMEASURED | caught | `test_a_costs_file_is_measured_only_when_it_says_so_and_matches_the_trace` |
+| M39 | a costs file with no tsc_hz is UNMEASURED | caught | `test_a_costs_file_is_measured_only_when_it_says_so_and_matches_the_trace` |
+| M40 | costs counted on another clock are UNMEASURED | caught | `test_a_costs_file_is_measured_only_when_it_says_so_and_matches_the_trace` |
+| M41 | the TSC tolerance is 2 % | caught | `test_a_costs_file_is_measured_only_when_it_says_so_and_matches_the_trace` |
+| M42 | --mark-type refuses a type a23e3d1 defines | caught | `test_the_mark_type_must_be_one_a23e3d1_leaves_free` |
+| M43 | --mark-type is 4 bits | caught | `test_the_mark_type_must_be_one_a23e3d1_leaves_free` |
+| M44 | no marks and no sparse is NO DECISION, never NO-GO | caught | `test_gonogo_rules_on_each_side_of_three_percent` |
+| M45 | a trace with marks that --placements leaves out decides nothing | caught | `test_marks_left_out_or_never_predicted_decide_nothing` |
+| M46 | records of an undefined type that are not the marks decide nothing | caught | `test_the_mark_type_must_be_one_a23e3d1_leaves_free` |
+| M47 | a kind whose cap breaks sec. 5.3 is INVALID | caught | `test_a_cap_that_breaks_a_sec_5_3_limit_is_invalid` |
+| M48 | an aliased mirror needs cap + the largest packet < 64 KB | caught | `test_a_cap_that_breaks_a_sec_5_3_limit_is_invalid` |
+| M49 | every mirror needs cap + 2 x the largest packet < the FIFO - 32 | caught | `test_a_cap_that_breaks_a_sec_5_3_limit_is_invalid` |
+| M50 | the FIFO limit makes BOTH kinds INVALID | caught | `test_a_cap_that_breaks_a_sec_5_3_limit_is_invalid` |
+| M51 | no cap (--no-cap) is INVALID | caught | `test_a_cap_that_breaks_a_sec_5_3_limit_is_invalid` |
+| M52 | a trace with no FIFO size cannot pass sec. 5.3 | caught | `test_a_cap_that_breaks_a_sec_5_3_limit_is_invalid` |
+| M53 | NOTHING TO CHECK is UNVERIFIED too (only PASS verifies) | caught | `test_nothing_to_check_tags_every_decision_unverified` |
+| M54 | a nested lock's own packets are written with the count at 0 | caught | `test_the_lock_count_is_glfbs[nested lock-2]` |
+| M55 | an unlock's own packets are written with the count at 0 | caught | `test_the_lock_count_is_glfbs[unlock's own-1]` |
+| M56 | a region's own packets are written with the count at 0 | caught | `test_the_lock_count_is_glfbs[write in lock-1]` |
+| M57 | the count is back after a region | caught | `test_the_lock_count_is_glfbs[write in lock-1]` |
+| M58 | a failed unlock leaves the count | caught | `test_the_lock_count_is_glfbs[failed unlock-3]` |
+| M59 | a lock that succeeded adds one to the count | caught | `test_a_lock_window_drains_at_every_session_end` |
+| M60 | an unlock that succeeded takes one away | caught | `test_a_lock_window_drains_at_every_session_end` |
+| M61 | an idle lock's read waits for its own last drain | caught | `test_a_calls_read_waits_for_its_own_last_drain[lock]` |
+| M62 | a region read's reads wait for its own last drain | caught | `test_a_calls_read_waits_for_its_own_last_drain[region read]` |
 | G1 | the generator: the per-type event cap (seen >= cap) | caught | `test_the_generator_writes_byte_for_byte_what_the_c_trace_code_writes` |
 | G2 | the generator: the window ends at its last frame | caught | `test_the_generator_writes_byte_for_byte_what_the_c_trace_code_writes` |
 | G3 | the generator: a session stalls when the CPU is a lead ahead of the bus | caught | `test_a_burst_plus_a_gap_hides_min_L_and_g_times_BW[2.0]` |

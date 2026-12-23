@@ -15,7 +15,9 @@ It answers the two numbers the design leaves `[I]`:
 
 Its output, `costs.json`, is the file `shadowsim.py --costs` takes. With it the simulator's
 mirror costs are measured, and its predictions lose the PROVISIONAL tag
-([`../shadowsim/README.md`](../shadowsim/README.md)).
+([`../shadowsim/README.md`](../shadowsim/README.md)). That holds only for a file that proves it:
+`rcstep.py costs` writes `"measured": true` only under `--expect-cpu` (the step passes `.124`'s
+CPU), and shadowsim.py also wants `site_cycles` and a `tsc_hz` within 2 % of the trace's clock.
 
 **The step is UNARMED.** This folder has no `READY` file, and `perf_1221/QUEUE.txt` has no line
 for it. Nothing here arms it. See "Arming it" below.
@@ -42,7 +44,7 @@ clear on this CPU. A decode that read only that bit would skip every `PREFETCHW`
 Our own `ringcost.exe` runs: [`vcr-kmd/tools/ringcost.c`](../../../tools/ringcost.c), with its
 Win32-free half in [`ringcost_logic.h`](../../../tools/ringcost_logic.h), both MIT. It runs once,
 hidden, under `EXECW 600`. It uses no Glide, no game, no mode switch, no driver, no registry write
-and no access to the card. It runs at `HIGH_PRIORITY_CLASS` for its measurements, with `Sleep(1)`
+and no access to the card (the quiesce before it writes one agent value: below). It runs at `HIGH_PRIORITY_CLASS` for its measurements, with `Sleep(1)`
 between repetitions so the agent still gets the CPU. A JSON line is flushed after every
 measurement.
 
@@ -77,9 +79,12 @@ measurement.
 - `C:\RETRO_AGENT\cr\ringcost_<md8>.exe` and its `.jsonl`. They are deleted at the end and listed
   gone. The folder is the lane's shared step folder; `stage` refuses if it cannot be listed.
 - The background processes that `v56k_bench`'s quiesce kills. They come back at the next boot.
+- One registry value, by the same quiesce: its `AI_DISABLE` sets the agent's own
+  `HKLM\Software\RetroAgent\AIEngine` to 0, which is that switch's default (off), so no
+  `retro-infer.exe` runs beside the bench. Every bench in the lane does the same.
 - One clean boot.
 
-It writes nothing else: no registry value, no Glide or ICD, no cfg, no AA switch.
+It writes nothing else: no other registry value, no Glide or ICD, no cfg, no AA switch.
 
 ## The run, step by step (`run_ringcost.sh`)
 
@@ -93,7 +98,10 @@ It writes nothing else: no registry value, no Glide or ICD, no cfg, no AA switch
    Check `local_glides.py` too: there must be no game-local `glide3x.dll`. If either check fails,
    nothing is run.
 4. Take `deployhold.py hold 192.168.1.124 40`. If the hold is refused (another job holds `.124`),
-   nothing is run. From here all 12 signal traps are set.
+   nothing is run. From here all 12 signal traps are set. The EXIT trap is set only after the hold
+   is ours, on purpose: an exit before that must not put the box back under another job, and
+   `deployhold.py`'s CLI `release` removes whatever hold names the box. A signal between the two
+   lines leaves our own hold, which expires by itself.
 5. `safe-reboot.py` (it arms the PXE hold and checks activation), then wait 150 s for XP to settle.
 6. `rcstep.py clear --save prev_box`: an earlier run's files on the box are saved, then deleted and
    proven gone.
@@ -150,9 +158,10 @@ reboot. It does not, for four reasons:
 1. Run `DRY_RUN=1 bash voodoo-cleanroom/vcr-kmd/evidence/perf_1222/ringcost/run_ringcost.sh`.
    It is fully offline: every box step is printed, not taken. rcstep's selftest, the reader on
    the Wine run (accepted, and refused as `.124`'s numbers), and the costs-to-`shadowsim` chain on
-   a generated trace all run under `guard.py`, which blocks any socket, subprocess or exec. It
-   ends `DRY RESULT: every step planned, nothing talked to the box`. `DRY_STATE=0104` plans for
-   the other box state.
+   a generated trace all run under `guard.py`, which blocks any socket, subprocess or exec. The
+   Wine run's costs are made without `--expect-cpu`, so the chain must show them NOT MEASURED and
+   shadowsim.py's overall line PROVISIONAL, with the reason printed. It ends `DRY RESULT: every
+   step planned, nothing talked to the box`. `DRY_STATE=0104` plans for the other box state.
 2. Make sure the exe is present. It is not committed: `bash .../ringcost/build.sh` rebuilds the
    same bytes from the same sources with the same mingw (two builds gave one md5). A different
    compiler makes a different md5, and the step refuses it. In that case run `build.sh`, then
@@ -162,8 +171,11 @@ reboot. It does not, for four reasons:
 
        ../perf_1222/ringcost ../perf_1222/ringcost/run_ringcost.sh
 
-   `queue_main_1221b.sh` runs `bash <script> > <log> 2>&1` from the repo top, one step at a time,
-   and marks the step done whatever its exit code.
+   The queue runner (`perf_1221/queue_main_1222.sh` on 2026-12-22) runs `bash <script> > <log>
+   2>&1` from the repo top, one step at a time, and marks the step done whatever its exit code. It
+   re-reads the list before every step and takes the first line not done whose folder holds
+   `READY`; it ends when every line is done or nothing has been runnable for 3 hours. If its log
+   already ends `queue-main-c done`, the line waits until the runner is started again.
 
 The step accepts either box state and writes neither the Glide nor the ICD, so it can run
 anywhere in the queue. It does not need the fifostat traces.
@@ -179,19 +191,21 @@ anywhere in the queue. It does not need the fifostat traces.
 | `wine_check.sh`, `wine_check/` | the exe run under Wine 8 (`retro-wine:bookworm`, `--network none`) on the dev host: rc 0, exit 2 on a bad argument or output, the reader accepts its file and refuses it as `.124`'s, and NOCACHE/WC (not in force under Wine) are reported skipped, never measured | yes |
 | `rcstep.py` | the box chores (`clear`, `stage`, `run`), the reader (`read`), `costs`, and `selftest` (every chore against a simulated box) | yes |
 | `run_ringcost.sh` | the queue step (above) | yes |
-| `checks/mut_step.py`, `checks/mut_step.txt` | breaks one rule of `run_ringcost.sh` at a time and runs the tests against the copy: 14 mutations, 14 caught | yes |
+| `checks/mut_step.py`, `checks/mut_step.txt` | breaks one rule of `run_ringcost.sh` at a time and runs the tests against the copy: 17 mutations, 17 caught | yes |
 
 Tests:
-- `tests/python/test_ringcost_step.py`, 37 tests, offline. They cover:
+- `tests/python/test_ringcost_step.py`, 38 tests, offline. They cover:
   - the selftest under the guard;
   - the reader's refusals and the CPU guard;
-  - the costs, and `shadowsim.load_costs` on them;
+  - the costs, and `shadowsim.load_costs` on them: measured only with the CPU checked, and
+    shadowsim.py MEASURED on a trace from the same clock, PROVISIONAL (with why) without;
   - the twelve traps and their order;
   - "never arms itself";
   - the dry run, with every `python3` under the guard and nothing written into the folders;
   - the real path over a logging `python3` stub in a scratch repo: every refusal, the put-back
-    on every early exit, each of the 12 signals during the bench, signals during the put-back,
-    and a bench that will not stop;
+    on every early exit, each of the 12 signals during the bench, signals during the put-back
+    (after the end path, and after a failed step in the EXIT trap's own put-back), and a bench
+    that will not stop;
   - the committed md5 against a rebuild;
   - `exe_check` failing planted SSE2 and ungated MMX instructions.
 - `tests/native/test_ringcost_logic.c`, 6 tests: the CPUID decode on the Athlon XP's values

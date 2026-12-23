@@ -3,7 +3,8 @@
 # what writing a cached FIFO mirror and copying it out costs the Athlon XP 2400+ (shadow-fifo.md sec.
 # 9.2's P0 row; sec. 3.1, 3.3-3.5). OUR ringcost.exe (vcr-kmd/tools/ringcost.c, built by build.sh; the
 # exe ringcost.md5 names, md5-checked, with exe_check.txt's PASS for it) runs once, hidden, under EXECW:
-# no Glide, no game, no mode switch, no driver, no registry write, no card access.
+# no Glide, no game, no mode switch, no driver, no card access. One registry value is written: the
+# quiesce's AI_DISABLE sets the agent's own HKLM\Software\RetroAgent\AIEngine to 0 (off, its default).
 #
 # UNARMED. This folder has no READY file and perf_1221/QUEUE.txt has no line for it; README.md says how
 # to arm it. It never arms itself.
@@ -37,8 +38,9 @@
 # DRY_RUN=1: no box contact at all. Every box step is printed instead of taken; rcstep.py's selftest
 # (every chore against a simulated box, the reader and the costs on synthetic runs), the reader on
 # wine_check/'s Windows run of this exe (accepted; REFUSED as .124's numbers), costs from it into
-# shadowsim.py on a generated trace - each under guard.py, which stops any socket, child process or
-# exec. DRY_STATE=0100|0104 picks the box state to plan for, DRY_OUT the scratch folder (default: a
+# shadowsim.py on a generated trace (costs made with no --expect-cpu are NOT a measurement: rcstep.py
+# says NOT MEASURED and shadowsim.py PROVISIONAL, with why) - each under guard.py, which stops any
+# socket, child process or exec. DRY_STATE=0100|0104 picks the box state to plan for, DRY_OUT the scratch folder (default: a
 # new temp dir; nothing is written into this folder).
 set -u
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
@@ -179,7 +181,8 @@ on_signal() {   # on_signal <SIG> <exit status>: say it, then exit - the EXIT tr
 # reboot, a failed stage or run, a signal): rcstep.py clear waits for the agent (a put-back may come
 # while the box reboots), waits for a ringcost still running (an interrupted EXECW goes on without its
 # caller) and then ends it, saves a .jsonl not yet fetched, deletes this step's files and lists them
-# gone. Nothing else on the box was changed: no registry value, no driver, no Glide, no game.
+# gone. Nothing else on the box was changed but the agent's AIEngine switch, which the quiesce set to
+# 0 (off, its default): no driver, no Glide, no game.
 box_cleanup() {
   run_step python3 $S/rcstep.py clear --save $S/leftover --wait-agent 300
   local rc=$?
@@ -256,8 +259,11 @@ if [ "$DRY" = 1 ]; then
     && python3 $GUARD $SIM/shadowsim.py $DRYDIR/rtcw.bin --costs $DRYDIR/costs.json > $DRYDIR/shadowsim.txt 2>&1
   rc=$?
   if [ $rc = 0 ] && grep -q "GUARD: nothing tried to leave the process (rc 0)" $DRYDIR/shadowsim.txt \
-     && ! grep -q "PROVISIONAL" $DRYDIR/shadowsim.txt; then
-    echo "DRY: rcstep.py costs -> shadowsim.py --costs runs (measured costs: no PROVISIONAL tag); $(grep -m1 'GO/NO-GO' $DRYDIR/shadowsim.txt | cut -c1-160)"
+     && grep -q "^NOT MEASURED (rcstep.py costs ran without --expect-cpu" $DRYDIR/costs.txt \
+     && grep -q "^GO/NO-GO overall: .*PROVISIONAL: costs UNMEASURED" $DRYDIR/shadowsim.txt \
+     && grep -q "^  UNMEASURED: rcstep.py costs ran without --expect-cpu" $DRYDIR/shadowsim.txt; then
+    echo "DRY: rcstep.py costs -> shadowsim.py --costs runs; the Wine run's costs (no --expect-cpu) are NOT a" \
+         "measurement and shadowsim.py says PROVISIONAL, and why; $(grep -m1 'GO/NO-GO overall' $DRYDIR/shadowsim.txt | cut -c1-160)"
   else
     echo "!!! DRY: the costs -> shadowsim chain rc=$rc"; DRYBAD=1
   fi
@@ -278,6 +284,9 @@ fi
 
 python3 $LG > $S/local_glides_before.txt 2>&1 \
   || { cat $S/local_glides_before.txt; echo "!!! a game-local glide3x.dll is already there - not run"; exit 1; }
+# The EXIT trap is set only once the hold is ours: before that, an exit must neither put the box back (another
+# job may be on it) nor release a hold - deployhold.py's CLI release removes whatever hold names the box.
+# A signal between the two lines leaves our own hold, which expires by itself ($HOLD_MIN min).
 python3 scripts/fleet/deployhold.py hold $HOST $HOLD_MIN "shadow FIFO P0 ring-cost microbench (perf_1222/ringcost/run_ringcost.sh)" \
   || { echo "!!! the deployhold was not taken (another job may hold .124: deployhold.py says why above) - not run"; exit 1; }
 trap on_exit EXIT

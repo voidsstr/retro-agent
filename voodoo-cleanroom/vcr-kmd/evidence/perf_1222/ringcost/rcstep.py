@@ -38,12 +38,16 @@ its output into the costs shadowsim.py takes (--costs):
         without PREFETCHW, so a prefetch's own instructions count against it), copy_mbps = the copy
         into the cached destination (the issue rate - the bus is shadowsim's own model),
         site_cycles = the site stand-in; and sec. 3.5's rule: a plain mirror over 0.3 ms per 700 KB
-        moves the aliased mirror into P1.
+        moves the aliased mirror into P1. The file says "measured": true only with --expect-cpu (the
+        CPU checked): without it the costs are some machine's, and shadowsim.py then calls them
+        UNMEASURED and says why.
     rcstep.py selftest
         offline: every subcommand above against a simulated box and synthetic JSON lines.
 
 Every box call goes through v56k_bench's Box (one connection per command, closed after it). Nothing
-here starts a game, switches a mode, or touches a driver, the card or the registry.
+here starts a game, switches a mode, or touches a driver or the card. One registry value is written,
+by the lane's quiesce that `run` calls: its AI_DISABLE sets HKLM\Software\RetroAgent\AIEngine to 0 -
+the agent's AI-engine switch, at its default (off) - so no retro-infer.exe runs beside the bench.
 """
 import argparse
 import asyncio
@@ -110,6 +114,16 @@ def parse_cpu(spec):
         raise Refused(f"--expect-cpu wants VENDOR:FAMILY:MODEL, not {spec!r}")
 
 
+def check_cpu(h, expect_cpu):
+    """raises Refused unless the run's header names the CPU --expect-cpu gives"""
+    v, f, m = parse_cpu(expect_cpu) if isinstance(expect_cpu, str) else expect_cpu
+    c = h.get("cpu", {})
+    got = (c.get("vendor"), c.get("family"), c.get("model"))
+    if got != (v, f, m):
+        raise Refused(f"the CPU is {got[0]} family {got[1]} model {got[2]} ({c.get('brand', '?').strip()}), "
+                      f"not {v} family {f} model {m}: these are not that machine's numbers")
+
+
 def read_jsonl(data, expect_cpu=None):
     """bytes -> {"header", "rings", "dsts", "writes", "copies", "skipped", "rdtsc", "site", "end"};
     raises Refused when the file is not one whole ringcost run."""
@@ -172,12 +186,7 @@ def read_jsonl(data, expect_cpu=None):
     if not isinstance(hz, (int, float)) or not 1e8 < hz < 1e10:
         raise Refused(f"the header's tsc_hz {hz!r} is not a clock")
     if expect_cpu:
-        v, f, m = parse_cpu(expect_cpu) if isinstance(expect_cpu, str) else expect_cpu
-        c = h.get("cpu", {})
-        got = (c.get("vendor"), c.get("family"), c.get("model"))
-        if got != (v, f, m):
-            raise Refused(f"the CPU is {got[0]} family {got[1]} model {got[2]} ({c.get('brand', '?').strip()}), "
-                          f"not {v} family {f} model {m}: these are not that machine's numbers")
+        check_cpu(h, expect_cpu)
     return out
 
 
@@ -267,11 +276,15 @@ def summary_text(run):
     return o.getvalue()
 
 
-def make_costs(run, temp="warm", pfw="none", insn="mov", slice_=896, src_name="?", src_md5="?"):
+def make_costs(run, temp="warm", pfw="none", insn="mov", slice_=896, src_name="?", src_md5="?", expect_cpu=None):
+    """the costs shadowsim.py --costs takes. "measured": true only when expect_cpu was given and the
+    run's CPU is that one: numbers from a CPU nobody checked are not a measurement of .124"""
     h = run["header"]
     hz = h["tsc_hz"]
     if temp not in TEMPS or pfw not in PFWS or insn not in ("mov", "movq"):
         raise Refused(f"no such variant: temp {temp}, pfw {pfw}, insn {insn}")
+    if expect_cpu:
+        check_cpu(h, expect_cpu)
     notes = []
     mcpb = {}
     for kind, ring in (("plain", "plain_1m"), ("aliased", "alias_1m")):
@@ -289,7 +302,7 @@ def make_costs(run, temp="warm", pfw="none", insn="mov", slice_=896, src_name="?
     site = run["site"]["cycles_med_per_check"] if run["site"] else None
     c = h.get("cpu", {})
     costs = {
-        "measured": True,
+        "measured": bool(expect_cpu),
         "source": (f"ringcost {src_name} (md5 {src_md5[:8]}) on {c.get('brand', '?').strip()} at "
                    f"{hz / 1e6:.2f} MHz: temp {temp}, pfw {pfw}, copy {insn} slice {slice_}"),
         "miss_cpb": mcpb,
@@ -302,6 +315,9 @@ def make_costs(run, temp="warm", pfw="none", insn="mov", slice_=896, src_name="?
         "tsc_hz": hz,
         "notes": notes,
     }
+    if not expect_cpu:
+        costs["unmeasured_reason"] = (f"rcstep.py costs ran without --expect-cpu: nothing checked that {c.get('vendor')} "
+                                      f"family {c.get('family')} model {c.get('model')} is the machine meant")
     if site is not None:
         costs["site_cycles"] = round(float(site), 3)
         costs["site_cycles_source"] = "ringcost's stand-in (RDTSC + sec. 5.2's arithmetic), not P1's code"
@@ -694,12 +710,20 @@ def selftest():
         expect("read: the table states sec. 3.5's rule on the plain mirror",
                "OVER 0.3 ms: the aliased mirror moves into P1" in txt, True)
         # ---- costs ----
-        c = make_costs(r)
+        c = make_costs(r, expect_cpu="AuthenticAMD:6:8")
         expect("costs: plain = plain_1m - base_16k, warm, no prefetch", c["miss_cpb"]["plain"], round(1.50 - 0.30, 6))
         expect("costs: aliased = alias_1m - base_16k", c["miss_cpb"]["aliased"], round(0.33 - 0.30, 6))
         expect("costs: copy = the cached destination's mov rate at slice 896", c["copy_mbps"], 6000.0)
         expect("costs: the site stand-in", c["site_cycles"], 41.0)
-        expect("costs: measured", c["measured"], True)
+        expect("costs: measured (the CPU checked)", c["measured"], True)
+        cu = make_costs(r)
+        expect("costs: NOT measured without --expect-cpu, and says why",
+               (cu["measured"], "--expect-cpu" in cu.get("unmeasured_reason", "")), (False, True))
+        try:
+            make_costs(read_jsonl(synth_jsonl(cpu=("GenuineIntel", 6, 198))), expect_cpu="AuthenticAMD:6:8")
+            expect("costs: another CPU is refused under --expect-cpu", "made", "refused")
+        except Refused as e:
+            expect("costs: another CPU is refused under --expect-cpu", "not that machine" in str(e), True)
         expect("costs: sec. 3.5's rule from the plain miss",
                (c["rule_3_5"]["aliased_into_p1"], round(c["rule_3_5"]["plain_ms_per_700kb"], 4)),
                (True, round(1.2 * REF_BYTES / hz * 1e3, 4)))
@@ -853,12 +877,13 @@ def main(argv=None):
                 if a.json:
                     Path(a.json).write_text(json.dumps(run, indent=1))
                 return 0
-            c = make_costs(run, a.temp, a.pfw, a.insn, a.slice, Path(a.file).name, md5_of(data))
+            c = make_costs(run, a.temp, a.pfw, a.insn, a.slice, Path(a.file).name, md5_of(data), a.expect_cpu)
         except Refused as e:
             print(f"!!! {a.file}: REFUSED - {e}")
             return 1
         Path(a.out).write_text(json.dumps(c, indent=1) + "\n")
-        print(f"costs ({c['source']}): miss_cpb plain {c['miss_cpb']['plain']}, aliased {c['miss_cpb']['aliased']}; "
+        print(("MEASURED " if c["measured"] else f"NOT MEASURED ({c['unmeasured_reason']}) ") +
+              f"costs ({c['source']}): miss_cpb plain {c['miss_cpb']['plain']}, aliased {c['miss_cpb']['aliased']}; "
               f"copy {c['copy_mbps']} MB/s; site {c.get('site_cycles')}; plain mirror "
               f"{c['rule_3_5']['plain_ms_per_700kb']} ms per 700 KB -> "
               f"{'aliased mirror INTO P1' if c['rule_3_5']['aliased_into_p1'] else 'aliased mirror stays a P4 knob'}"

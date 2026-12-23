@@ -24,15 +24,23 @@ shadow-fifo.md (the specification), on the same replay of the trace's own timeli
     ICD work [I, sec. 5.4] and nothing to copy (the swap ended drained, sec. 7.1).
  2. the cap (sec. 5.3): a room check that finds more than `cap` bytes pending copies down to
     cap - L, stalling as needed; the packet it reserved room for is then written into the mirror.
- 3. the lock window's write-through (sec. 4.1, 4.2): while an LFB lock is held (counted from the
-    trace's grLfbLock / grLfbUnlock records, and inside a region read or write), every session END
-    drains everything pending.
- 4. grLfbUnlock as a drain point, at its entry and its end (sec. 4.2).
+    A cap that breaks one of sec. 5.3's two limits makes a mirror kind's go/no-go INVALID (below).
+ 3. the lock window's write-through (sec. 4.1, 4.2): while lfbLockCount != 0, every session END
+    drains everything pending. The count follows the trace's grLfbLock / grLfbUnlock records the
+    way glfb.c keeps it: a lock that succeeded adds one at its end; an unlock that succeeded takes
+    one away at its end; and the call's OWN packets are written with the count at 0 - a nested
+    lock's, an unlock's, and a region read's or write's (grLfbReadRegion / grLfbWriteRegion go
+    through _grLfbLock / _grLfbUnlock and write no packet between them), so none of those is
+    written through.
+ 4. grLfbUnlock as a drain point, at its entry and its end (sec. 4.2). An idle lock's own last
+    drain comes before its idle read (sec. 4.2: "right before :1879"), so the read waits for it.
  5. the mirror's costs as parameters: the cache-miss cost per byte written into the mirror (plain:
     a 1 MB ring, every line missing; aliased: a 64 KB section mapped 16 times), the copy-out's
     issue rate, a site check's cost and a per-packet cost. The defaults are sec. 7.2's estimates
     [I] and every report marks them UNMEASURED until --costs gives the ring-cost step's
-    measurements (perf_1222/ringcost/).
+    measurements (perf_1222/ringcost/). A --costs file counts as MEASURED only when it says
+    "measured": true, gives site_cycles, and was measured at the trace's own TSC rate (within 2 %);
+    anything else is UNMEASURED and the report says why.
  Also [I], each with a switch to turn it off: MakeRoom's stall loop drains at its entry, the copy
  running inside the measured wait (sec. 4.2); a read of the card waits for the bytes the mirror has
  copied (the TODAY model's PCI-ordering clamp, seen from the other side); a site copies whole
@@ -41,18 +49,28 @@ shadow-fifo.md (the specification), on the same replay of the trace's own timeli
 Each prediction is a frame-time change against the measured frames AND a frame-RATE change
 (9.45 / (9.45 - net) - 1, sec. 7.1), for P2 (Glide sites) and for P3 under each placement, for a
 plain and an aliased mirror. Every one carries the self-check's verdict: TODAY must reproduce the
-measured stall within the tolerance, or the prediction is UNVERIFIED. The sec. 7.4 go/no-go is then
-evaluated and printed: GO when marks predict >= +3 %, or, with no marks, when sparse does; a
-spread-only +3 % means RECORD THE MARKS FIRST; otherwise NO-GO. The rule is RtCW's; for another
-title it is printed as information.
+measured stall within the tolerance, or the prediction is UNVERIFIED (FAIL, NOTHING TO CHECK and NO
+FRAMES alike). The sec. 7.4 go/no-go is then evaluated for each mirror kind and printed: GO when
+marks predict >= +3 %, or, with no marks, when sparse does; a spread-only +3 % means RECORD THE MARKS
+FIRST; otherwise NO-GO. NO DECISION when the placement the rule decides on was not predicted (no ICD
+share and no marks; a trace with marks but --placements without marks; no marks and no sparse).
+INVALID for a kind whose cap breaks a sec. 5.3 limit: an aliased mirror when cap + the largest
+packet >= 64 KB, both kinds when cap + 2 x the largest packet >= the FIFO - 32 (and with --no-cap);
+an INVALID kind never decides the overall. The overall - the best kind's decision - carries that
+kind's tags (PROVISIONAL, UNVERIFIED, information only), in the JSON and on the printed line. The
+rule is RtCW's; for another title it is printed as information.
 
 Usage:
   shadowsim.py TRACE.bin [--icd-frac F] [--cap 16384] [--costs COSTS.json | --cost-preset mid]
                          [--placements sparse,spread,marks] [--spread-us 2,4,8] [--json OUT]
                          [--csv OUT] [fifosim's --bus-mbps --lead --tol --frame-tol --fit
                          --subtract-hooks] [--no-cap --no-lock-wt --no-unlock-drain --no-mr-drain
-                         --no-read-wait] ...
+                         --no-read-wait] [--mark-type 14|15] ...
   shadowsim.py fifosim TRACE.bin [fifosim.py's options]   (fifosim.py's own report, unchanged)
+
+--csv writes one row a frame, and on every row the self-check's verdict (`selfcheck`) and whether
+the costs were measured (`costs`: MEASURED or UNMEASURED), so a row read alone still says both.
+--mark-type must be a type a23e3d1 does not define (14 or 15: the type is 4 bits); 0-13 are refused.
 
 Exit status: 0 the trace was read and modelled and the self-check did not FAIL; 1 the self-check
 FAILED (the predictions are printed, marked UNVERIFIED); 2 the trace could not be read, no frame
@@ -711,7 +729,10 @@ POLICY_LEAD = 896.0             # the policy's L, 14 lines, under the measured ~
 SLICE_BYTES = 896.0             # FX_GLIDE_SHADOWFIFO_SLICE's default
 CAP_BYTES = 16384.0             # FX_GLIDE_SHADOWFIFO_CAP's default (sec. 5.3)
 ALIAS_LIMIT = 65536             # an aliased mirror needs cap + the largest packet < 64 KB (sec. 5.3)
+FIFO_MARGIN = 32                # and every mirror cap + 2 x the largest packet < the FIFO - 32 (sec. 5.3)
 MARK_TYPE = 14                  # a23e3d1 defines record types 0-13; a mark record would need a new one
+TYPE_BITS = 4                   # a record's type is info >> 28: 0-15
+TSC_TOL = 0.02                  # a costs file measured more than 2 % off the trace's TSC rate is not its machine's
 GO_PCT = 3.0                    # sec. 7.4: go at +3 % frame rate
 SPREAD_US = (2.0, 4.0, 8.0)     # sec. 7.4's spread periods
 SPARSE_SITES = 3                # sec. 7.4: three or four sites a gap - the next room check is the fourth
@@ -804,9 +825,15 @@ class ShadowParams:
 
 def _items_shadow(trace, row, S, sites=()):
     """fifosim's _items (the same order and keys for the same records) plus what the shadow model
-    needs: ('mw', start, dur) a MakeRoom wait's start; ('lk', end) a lock that succeeded; ('us', start)
-    and ('ue', end) an unlock; ('rs', start) and ('re', end) a region read or write (a lock inside it);
-    ('i', t) an ICD site; and grLfbUnlock's start and end as drains when S.unlock_drain."""
+    needs: ('mw', start, dur) a MakeRoom wait's start; ('ls', start) and ('lk', end) a lock that
+    succeeded; ('us', start) and ('ue', end) an unlock that succeeded; ('rs', start) and ('re', end) a
+    region read or write (a lock inside it); ('i', t) an ICD site; and grLfbUnlock's start and end as
+    drains when S.unlock_drain. Two keys differ from _items: an idle lock's read and a region read's
+    reads are ordered AFTER the call's own end drain (key 3.5, not 0) - _grLfbLock drains right
+    before its idle block, after the last of its packets (sec. 4.2), and a region read reads after
+    its inner _grLfbLock, so the read waits for the call's own packets (for a region read, also its
+    inner unlock's few, which come after the reads: the cautious side). fifosim's design (b) has no
+    read waits, so its numbers do not move."""
     t0 = row["t0"]
     out = []
     for t, dur, a, info in trace.records(row):
@@ -819,7 +846,9 @@ def _items_shadow(trace, row, S, sites=()):
             out.append((ts + a, 0, ("r", ts + a)))
         elif ty == T_LFBLOCK:
             if not (a & GR_LFB_NOIDLE):
-                out.append((ts + dur, 0, ("r", ts + dur)))
+                out.append((ts + dur, 3.5, ("r", ts + dur)))    # after the lock's last drain (key 3)
+        elif ty == T_LFBREAD:                                   # its reads follow its inner lock's drain
+            out.append((ts + dur, 3.5, ("r", ts + dur)))
         elif ty in READS:
             out.append((ts + dur, 0, ("r", ts + dur)))
         if ty in DRAINS:
@@ -829,10 +858,12 @@ def _items_shadow(trace, row, S, sites=()):
             out.append((ts, 2, ("mw", ts, dur)))
         elif ty == T_LFBLOCK:
             if (a >> 16) & 1:                                   # it succeeded: lfbLockCount + 1 at its end
+                out.append((ts, 2.05, ("ls", ts)))              # its own packets with the count at 0
                 out.append((ts + dur, 4, ("lk", ts + dur)))
         elif ty == T_LFBUNLOCK:
-            out.append((ts, 1.9, ("us", ts)))
-            out.append((ts + dur, 4, ("ue", ts + dur)))
+            if (a >> 16) & 1:                                   # glfb.c: a failed unlock leaves the count
+                out.append((ts, 1.9, ("us", ts)))
+                out.append((ts + dur, 4, ("ue", ts + dur)))
             if S.unlock_drain:
                 out.append((ts, 2, ("es", ts, ty)))
                 out.append((ts + dur, 3, ("ee", ts + dur, ty)))
@@ -859,8 +890,11 @@ def model_shadow(trace, rows, P, intr, S, sites=None):
             "read_waits", "forced_n", "through_n", "trickle_stall", "icd_stall")
     for row in rows:
         if prev_frame is None or row["frame"] != prev_frame + 1:
-            st = {"Q": 0.0, "tq": float(row["t0"]), "off": 0.0, "pending": 0.0, "lock": 0, "lock_saved": 0,
-                  "region": 0}
+            # lock: lfbLockCount; zero: the calls under way that write their own packets with the count
+            # at 0 (glfb.c saves it and clears it: _grLfbLock :1610/:1613, _grLfbUnlock :2094/:2097, and
+            # a region read or write through both). A depth, not a saved copy: one call's end and the
+            # next call's start can share a time stamp, and the starts sort first
+            st = {"Q": 0.0, "tq": float(row["t0"]), "off": 0.0, "pending": 0.0, "lock": 0, "zero": 0}
         prev_frame = row["frame"]
         off0 = st["off"]
         acc = dict.fromkeys(keys, 0.0)
@@ -919,7 +953,7 @@ def model_shadow(trace, rows, P, intr, S, sites=None):
                 st["off"] += extra
                 st["pending"] += B
                 peak = max(peak, st["pending"])
-                if S.lock_wt and (st["lock"] > 0 or st["region"] > 0):
+                if S.lock_wt and st["lock"] > 0 and st["zero"] == 0:     # lfbLockCount != 0 (sec. 4.2)
                     decay(s + (d if not noend else I + delta))   # the packet's end
                     if st["pending"] > 0:
                         acc["through_n"] += 1
@@ -955,16 +989,16 @@ def model_shadow(trace, rows, P, intr, S, sites=None):
                         st["off"] += w
                         st["Q"] = 0.0
                         st["tq"] = tb + w
+            elif k in ("ls", "us", "rs"):                       # its own packets with the count at 0
+                st["zero"] += 1
             elif k == "lk":
+                st["zero"] = max(0, st["zero"] - 1)
                 st["lock"] += 1
-            elif k == "us":
-                st["lock_saved"], st["lock"] = st["lock"], 0     # _grLfbUnlock clears it for its packets
             elif k == "ue":
-                st["lock"] = max(0, st["lock_saved"] - 1)
-            elif k == "rs":
-                st["region"] += 1
-            elif k == "re":
-                st["region"] = max(0, st["region"] - 1)
+                st["zero"] = max(0, st["zero"] - 1)
+                st["lock"] = max(0, st["lock"] - 1)
+            elif k == "re":                                     # a region's lock and unlock: the count as it was
+                st["zero"] = max(0, st["zero"] - 1)
         frame_b = row["cycles"] + (st["off"] - off0)
         r = {"frame": row["frame"], "cycles": row["cycles"], "frame_b": frame_b, "sessions": sessions,
              "pending_end": st["pending"], "pending_peak": peak, "lock_end": st["lock"]}
@@ -1096,29 +1130,76 @@ def placement_label(pl):
 
 
 # ---- the go/no-go (sec. 7.4) ----
-RANK = {"GO": 2, "RECORD THE MARKS FIRST": 1, "NO-GO": 0}
+RANK = {"GO": 2, "RECORD THE MARKS FIRST": 1, "NO-GO": 0}    # NO DECISION and INVALID never rank
+NO_DECISION, INVALID = "NO DECISION", "INVALID"
 
 
 def gonogo(rate_pct, go_pct=GO_PCT):
     """rate_pct: {placement: frame-rate change %} for ONE mirror kind; "marks" absent or None when the
     trace has no marks. GO when marks >= go_pct; with no marks, GO when sparse >= go_pct; a spread
-    placement alone >= go_pct means RECORD THE MARKS FIRST; otherwise NO-GO. Returns (decision, why)."""
+    placement alone >= go_pct means RECORD THE MARKS FIRST; otherwise NO-GO. With no marks and no
+    sparse prediction the rule has nothing to decide on: NO DECISION (never NO-GO - an answer nobody
+    predicted). Returns (decision, why)."""
     mk = rate_pct.get("marks")
     if mk is not None:
         if mk >= go_pct:
             return "GO", f"marks predict {mk:+.1f} % >= +{go_pct:g} %"
         return "NO-GO", f"marks predict {mk:+.1f} % < +{go_pct:g} %"
     sp = rate_pct.get("sparse")
-    if sp is not None and sp >= go_pct:
+    if sp is None:
+        return NO_DECISION, ("neither marks nor sparse was predicted: sec. 7.4 decides on the marks, or "
+                             "without marks on sparse")
+    if sp >= go_pct:
         return "GO", f"no marks; sparse predicts {sp:+.1f} % >= +{go_pct:g} %"
     spread = {k: v for k, v in rate_pct.items() if k.startswith("spread") and v is not None}
     best = max(spread.items(), key=lambda kv: kv[1]) if spread else None
     if best and best[1] >= go_pct:
-        return ("RECORD THE MARKS FIRST", f"no marks; sparse {'n/a' if sp is None else f'{sp:+.1f} %'} "
-                f"< +{go_pct:g} %, only {best[0]} reaches it ({best[1]:+.1f} %) - spread sites are the "
-                "assumption the gain rests on")
-    return "NO-GO", (f"no marks; sparse {'n/a' if sp is None else f'{sp:+.1f} %'} and every spread "
-                     f"placement < +{go_pct:g} %")
+        return ("RECORD THE MARKS FIRST", f"no marks; sparse {sp:+.1f} % < +{go_pct:g} %, only {best[0]} "
+                f"reaches it ({best[1]:+.1f} %) - spread sites are the assumption the gain rests on")
+    return "NO-GO", (f"no marks; sparse {sp:+.1f} % and every spread placement < +{go_pct:g} %"
+                     if spread else f"no marks; sparse {sp:+.1f} % < +{go_pct:g} %")
+
+
+def cap_limits(cap, largest, fifo):
+    """sec. 5.3's two limits on the cap: {kind: why} for each mirror kind the cap breaks it for.
+    cap + 2 x the largest packet < the FIFO - 32 (MakeRoom runs before the cap is enforced: both
+    kinds); cap + the largest packet < 64 KB (an aliased mirror). No cap (inf) breaks both; a trace
+    that gives no FIFO size cannot be checked, so it breaks the first."""
+    out = {}
+    if not math.isfinite(cap):
+        both = (f"no cap (--no-cap): sec. 5.3 needs cap + 2 x the largest packet < the FIFO - {FIFO_MARGIN}, "
+                "and a backlog with no bound breaks it")
+        alias = "no cap (--no-cap): an ALIASED mirror needs cap + the largest packet < 64 KB (sec. 5.3)"
+    else:
+        if fifo <= 0:
+            both = ("the trace gives no FIFO size: sec. 5.3's cap + 2 x the largest packet < the FIFO - "
+                    f"{FIFO_MARGIN} cannot be checked")
+        elif not cap + 2 * largest < fifo - FIFO_MARGIN:
+            both = (f"cap {cap:.0f} + 2 x the largest packet {largest} >= the FIFO's {fifo} - {FIFO_MARGIN} "
+                    "(sec. 5.3: MakeRoom runs before the cap is enforced)")
+        else:
+            both = None
+        alias = (f"cap {cap:.0f} + the largest packet {largest} >= 64 KB: an ALIASED mirror cannot hold it "
+                 "(sec. 5.3)" if not cap + largest < ALIAS_LIMIT else None)
+    for kind, whys in (("plain", [both]), ("aliased", [both, alias])):
+        whys = [w for w in whys if w]
+        if whys:
+            out[kind] = "; ".join(whys)
+    return out
+
+
+def costs_state(costs, tsc_hz=None):
+    """(measured, why not): MEASURED only when the costs say "measured": true (the bool), nothing in them
+    was flagged unmeasured, and - when they carry the TSC rate they were measured at - it is the trace's
+    within TSC_TOL: cycles from another clock are another machine's"""
+    why = list(costs.get("unmeasured") or [])
+    if costs.get("measured") is not True:
+        why.insert(0, costs.get("unmeasured_reason") or "the costs do not say \"measured\": true")
+    hz = costs.get("tsc_hz")
+    if tsc_hz and isinstance(hz, (int, float)) and not isinstance(hz, bool) and hz > 0 \
+            and abs(hz / tsc_hz - 1.0) > TSC_TOL:
+        why.append(f"measured at {hz / 1e6:.2f} MHz, the trace ran at {tsc_hz / 1e6:.2f} MHz: another clock's cycles")
+    return (not why), why
 
 
 def load_costs(path):
@@ -1134,13 +1215,38 @@ def load_costs(path):
     return c
 
 
+def file_costs(c, path):
+    """the costs from a ring-cost file (load_costs's dict), for analyse_shadow. MEASURED only when the
+    file says "measured": true (the bool - a missing key, false or "yes" is not a measurement), gives
+    site_cycles (without it the site check's cost is sec. 7.2's estimate) and the TSC rate its cycles
+    were counted at (costs_state then compares it with the trace's). Each gap is named, never hidden."""
+    unm = []
+    if "site_cycles" not in c:
+        unm.append(f"{path} has no site_cycles: the site check's {COST_PRESETS['mid']['site_cycles']:.0f} cycles "
+                   "are sec. 7.2's estimate")
+    hz = c.get("tsc_hz")
+    if not (isinstance(hz, (int, float)) and not isinstance(hz, bool) and hz > 0):
+        unm.append(f"{path} gives no tsc_hz: the clock its cycles were counted on is unknown")
+    reason = None
+    if c.get("measured") is not True:
+        said = f"it says {json.dumps(c['measured'])}" if "measured" in c else "it has no \"measured\" key"
+        reason = c.get("unmeasured_reason") or f"{path} does not say \"measured\": true ({said})"
+    return {"measured": c.get("measured") is True, "source": c.get("source", path),
+            "unmeasured_reason": reason, "unmeasured": unm, "tsc_hz": hz if not isinstance(hz, bool) else None,
+            "miss_cpb": {"plain": float(c["miss_cpb"]["plain"]), "aliased": float(c["miss_cpb"]["aliased"])},
+            "copy_mbps": float(c["copy_mbps"]),
+            "site_cycles": float(c.get("site_cycles", COST_PRESETS["mid"]["site_cycles"])),
+            "session_cycles": float(c.get("session_cycles", 0.0))}
+
+
 def analyse_shadow(trace, P, S, costs, icd_frac=None, icd_src=None, placements=("sparse", "spread", "marks"),
                    spread_us=SPREAD_US, tol=0.25, frame_tol=None, gap_min_us=GAP_MIN_US,
                    include_first=False, mark_type=MARK_TYPE, sparse_n=SPARSE_SITES, do_fit=False,
                    go_pct=GO_PCT):
     """TODAY and its self-check (fifosim's analyse), then P2 and P3 for a plain and an aliased mirror.
     costs: {"measured": bool, "source": str, "miss_cpb": {kind: cpb}, "copy_mbps": x,
-    "site_cycles": n, "session_cycles": n}. Returns (summ, today, results)."""
+    "site_cycles": n, "session_cycles": n, "tsc_hz"?: Hz, "unmeasured"?: [why]} (costs_state says
+    whether they count as measured). Returns (summ, today, results)."""
     S = S.copy(site=float(costs.get("site_cycles", S.site)), session=float(costs.get("session_cycles", S.session)))
     summ, today, _ = analyse(trace, P, [], tol, do_fit, frame_tol)
     if "error" in summ:
@@ -1148,33 +1254,33 @@ def analyse_shadow(trace, P, S, costs, icd_frac=None, icd_src=None, placements=(
     rows = [r for r in trace.rows if usable(trace, r) is None]
     a, c, delta = summ["intrinsic"]["a_cycles"], summ["intrinsic"]["c_cycles_per_byte"], summ["intrinsic"]["delta_cycles"]
     verdict = summ["selfcheck"]["verdict"]
+    measured, unmeasured_why = costs_state(costs, trace.h["tsc_hz"])
     n = len(rows)
     hooks = sum(r["sessions"] + r["empty"] for r in rows)
     meas = sum(r["cycles"] for r in rows) - P.hook * hooks
     Pc = Params(P.hz, P.bus_mbps, P.L, S.slice, costs["copy_mbps"], S.site, P.hook)
     largest = max((rec[2] for r in rows for rec in trace.records(r) if rtype(rec[3]) == T_SESSION), default=0)
     fifo = trace.h["fifo_bytes"]
+    invalid = cap_limits(S.cap, largest, fifo)
     warn = []
-    if math.isfinite(S.cap):
-        if S.cap + 2 * largest >= fifo - 32:
-            warn.append(f"cap {S.cap:.0f} + 2 x the largest packet {largest} >= the FIFO's {fifo} - 32 "
-                        "(sec. 5.3: MakeRoom runs before the cap is enforced)")
-        if S.cap + largest >= ALIAS_LIMIT:
-            warn.append(f"cap {S.cap:.0f} + the largest packet {largest} >= 64 KB: an ALIASED mirror cannot "
-                        "hold it (sec. 5.3)")
+    for why in invalid.values():
+        for w1 in why.split("; "):
+            if w1 not in warn:
+                warn.append(w1)
     unk = unknown_types(trace, rows)
     marks_n = sum(1 for r in rows for rec in trace.records(r) if rtype(rec[3]) == mark_type)
     summ["shadow"] = {
-        "costs": {"measured": bool(costs.get("measured")), "source": costs.get("source", "?"),
+        "costs": {"measured": measured, "unmeasured_why": unmeasured_why, "source": costs.get("source", "?"),
                   "miss_cpb": dict(costs["miss_cpb"]), "copy_mbps": costs["copy_mbps"],
-                  "site_cycles": S.site, "session_cycles": S.session},
+                  "site_cycles": S.site, "session_cycles": S.session, "tsc_hz": costs.get("tsc_hz")},
         "policy": {"cap": S.cap, "policy_lead": S.policy_lead, "slice": S.slice, "line": S.line,
                    "lock_wt": S.lock_wt, "unlock_drain": S.unlock_drain, "mr_drain": S.mr_drain,
                    "read_wait": S.read_wait, "bus_mbps": P.bus_mbps, "bus_lead": P.L},
-        "largest_packet": largest, "fifo_bytes": fifo, "cap_warnings": warn,
+        "largest_packet": largest, "fifo_bytes": fifo, "cap_warnings": warn, "invalid": invalid,
         "icd": {"frac": icd_frac, "source": icd_src, "gap_min_us": gap_min_us,
                 "include_first_stretch": include_first},
-        "marks": {"type": mark_type, "count": marks_n, "note": None if marks_n else NO_MARKS},
+        "marks": {"type": mark_type, "count": marks_n, "note": None if marks_n else NO_MARKS,
+                  "left_out": bool(marks_n) and "marks" not in placements},
         "unknown_record_types": {str(k): v for k, v in unk.items() if k != mark_type},
         "selfcheck_verdict": verdict, "verified": verdict == "PASS",
         "rtcw": trace.h["exe"].strip().lower() in RTCW_EXES,
@@ -1195,6 +1301,14 @@ def analyse_shadow(trace, P, S, costs, icd_frac=None, icd_src=None, placements=(
     for pl in plist:
         site_sets[pl] = placement_sites(trace, rows, P, pl, icd_frac or 0.0, gap_min_us, include_first,
                                         mark_type, sparse_n)
+    # the tags every decision carries: they are the run's, so the same for each kind
+    tags = []
+    if not measured:
+        tags.append("PROVISIONAL: costs UNMEASURED")
+    if verdict != "PASS":
+        tags.append(f"UNVERIFIED: the self-check said {verdict}")
+    if not summ["shadow"]["rtcw"]:
+        tags.append("information only: the sec. 7.4 rule is RtCW's")
     results = {}
     for kind, miss in costs["miss_cpb"].items():
         Sk = S.copy(miss_cpb=float(miss))
@@ -1220,7 +1334,7 @@ def analyse_shadow(trace, P, S, costs, icd_frac=None, icd_src=None, placements=(
                    "forced_per_frame": tot("forced_n"), "through_per_frame": tot("through_n"),
                    "icd_sites_per_frame": tot("icd_sites"), "pending_peak": max(f["pending_peak"] for f in fr),
                    "verdict": verdict, "verified": verdict == "PASS",
-                   "costs": "MEASURED" if costs.get("measured") else "UNMEASURED"}
+                   "costs": "MEASURED" if measured else "UNMEASURED"}
             if inf:
                 ent["placement"] = inf
             ks[name] = ent
@@ -1228,23 +1342,45 @@ def analyse_shadow(trace, P, S, costs, icd_frac=None, icd_src=None, placements=(
                 rates[placement_label(name[3:])] = ent["rate_pct"]
         summ["shadow"]["kinds"][kind] = ks
         gp = rates
-        if icd_frac is None and not marks_n:
-            dec, why = "NO DECISION", "no ICD share for this exe (--icd-frac) and no marks: P3 was not predicted"
+        if kind in invalid:
+            dec, why = INVALID, invalid[kind]
+        elif marks_n and "marks" not in plist:
+            dec, why = NO_DECISION, (f"the trace has {marks_n} marks, but --placements leaves marks out: sec. 7.4 "
+                                     "decides on the marks")
+        elif marks_n and rates.get("marks") is None:
+            dec, why = NO_DECISION, f"the trace has {marks_n} marks, but the marks placement gave no frame rate"
+        elif not marks_n and summ["shadow"]["unknown_record_types"]:
+            dec, why = NO_DECISION, (f"no records of the mark type {mark_type}, but the trace has records of a type "
+                                     f"a23e3d1 does not define ({summ['shadow']['unknown_record_types']}): marks "
+                                     "under another --mark-type? sec. 7.4 decides on the marks")
+        elif icd_frac is None and not marks_n:
+            dec, why = NO_DECISION, "no ICD share for this exe (--icd-frac) and no marks: P3 was not predicted"
         else:
             dec, why = gonogo(gp, go_pct)
-        tags = []
-        if not costs.get("measured"):
-            tags.append("PROVISIONAL: costs UNMEASURED")
-        if verdict != "PASS":
-            tags.append(f"UNVERIFIED: the self-check said {verdict}")
-        if not summ["shadow"]["rtcw"]:
-            tags.append("information only: the sec. 7.4 rule is RtCW's")
-        summ["shadow"]["gonogo"][kind] = {"decision": dec, "why": why, "tags": tags, "rates": gp}
-    best = None
-    for kind, g in summ["shadow"]["gonogo"].items():
-        if g["decision"] in RANK and (best is None or RANK[g["decision"]] > RANK[best[1]]):
-            best = (kind, g["decision"])
-    summ["shadow"]["gonogo_overall"] = (f"{best[1]} ({best[0]} mirror)" if best else "NO DECISION")
+        summ["shadow"]["gonogo"][kind] = {"decision": dec, "why": why, "tags": list(tags), "rates": gp}
+    # the overall: the best kind that decided; NO DECISION and INVALID never decide it
+    gg = summ["shadow"]["gonogo"]
+    ranked = [(kind, g) for kind, g in gg.items() if g["decision"] in RANK]
+    if ranked:
+        kind_o, g = max(ranked, key=lambda kg: RANK[kg[1]["decision"]])
+        dec_o, why_o = g["decision"], g["why"]
+        rest = [f"the {k} mirror is {g2['decision']}" for k, g2 in gg.items() if g2["decision"] not in RANK]
+        text = f"{dec_o} ({kind_o} mirror{'; ' + ', '.join(rest) if rest else ''})"
+    else:
+        kind_o = None
+        nd = [g for g in gg.values() if g["decision"] == NO_DECISION]
+        if nd or not gg:
+            dec_o, why_o = NO_DECISION, (nd[0]["why"] if nd else "no mirror kind was modelled")
+            bad = [f"the {k} mirror is {INVALID}" for k, g2 in gg.items() if g2["decision"] == INVALID]
+            text = NO_DECISION + (f" ({', '.join(bad)})" if bad else "")
+        else:
+            dec_o, why_o = INVALID, "every mirror kind breaks a sec. 5.3 cap limit"
+            text = f"{INVALID} ({why_o})"
+    otags = list(gg[kind_o]["tags"]) if kind_o else list(tags)
+    summ["shadow"].update({
+        "gonogo_overall": text + (f"  [{'; '.join(otags)}]" if otags else ""),
+        "gonogo_overall_decision": dec_o, "gonogo_overall_kind": kind_o, "gonogo_overall_why": why_o,
+        "gonogo_overall_tags": otags})
     return summ, today, results
 
 
@@ -1278,6 +1414,8 @@ def report_shadow(summ, P, out=None):
     w(f"SHADOW costs ({tag}: {co['source']}): misses {co['miss_cpb']['plain']:.3f} cycles/B plain, "
       f"{co['miss_cpb']['aliased']:.3f} aliased; copy {co['copy_mbps']:.0f} MB/s; site check "
       f"{co['site_cycles']:.0f} cycles; per packet {co['session_cycles']:.0f} cycles\n")
+    for wn in co.get("unmeasured_why") or []:
+        w(f"  UNMEASURED: {wn}\n")
     po = sh["policy"]
     capt = "none" if not math.isfinite(po["cap"]) else f"{po['cap']:.0f} B"
     w(f"  policy: cap {capt}, policy lead {po['policy_lead']:.0f} B, slice {po['slice']:.0f} B, lines "
@@ -1293,13 +1431,17 @@ def report_shadow(summ, P, out=None):
         w(f"  ICD share {100 * ic['frac']:.1f} % of the frame ({ic['source']}); gaps >= {ic['gap_min_us']:g} us,"
           f" the frame's first stretch {'included' if ic['include_first_stretch'] else 'excluded'}\n")
     mk = sh["marks"]
-    w(f"  marks (record type {mk['type']}): " + (f"{mk['count']}\n" if mk["count"] else f"{NO_MARKS} - the "
-      "marks placement is not predicted\n"))
+    if mk["count"]:
+        w(f"  marks (record type {mk['type']}): {mk['count']}"
+          + (" - LEFT OUT by --placements: no decision\n" if mk.get("left_out") else "\n"))
+    else:
+        w(f"  marks (record type {mk['type']}): {NO_MARKS} - the marks placement is not predicted\n")
     if sh["unknown_record_types"]:
         w(f"  records of a type a23e3d1 does not define: {sh['unknown_record_types']} (ignored)\n")
     vtag = "" if sh["verified"] else f"  [UNVERIFIED: the self-check said {sh['selfcheck_verdict']}]"
     for kind, ks in sh["kinds"].items():
-        w(f"{kind.upper()} mirror ({tag} costs){vtag}\n")
+        itag = f"  [INVALID: {sh['invalid'][kind]}]" if kind in sh.get("invalid", {}) else ""
+        w(f"{kind.upper()} mirror ({tag} costs){vtag}{itag}\n")
         for name, e in ks.items():
             extra = ""
             if "placement" in e:
@@ -1326,14 +1468,19 @@ def report_shadow(summ, P, out=None):
       "32-bpp LFB lock path (no record); the policy's feedback (the bus model is taken as exact)\n")
 
 
-def write_csv_shadow(path, today, results, P):
+def write_csv_shadow(path, today, results, P, summ):
+    """one row a frame; every row carries the self-check's verdict and the costs' state, so a row read
+    alone (a plot, a spreadsheet) still says whether the numbers beside it are verified and measured"""
+    sh = summ.get("shadow", {})
+    verdict = summ["selfcheck"]["verdict"]
+    cstate = "MEASURED" if sh.get("costs", {}).get("measured") else "UNMEASURED"
     with open(path, "w") as f:
-        cols = ["frame", "frame_ms", "meas_stall_ms", "model_stall_ms"]
+        cols = ["frame", "selfcheck", "costs", "frame_ms", "meas_stall_ms", "model_stall_ms"]
         names = [(k, n) for k, per in results.items() for n in per]
         cols += [f"{k}:{n}_frame_ms".replace(" ", "_") for k, n in names]
         f.write(",".join(cols) + "\n")
         for i, t in enumerate(today):
-            v = [t["frame"], P.ms(t["cycles"]), P.ms(t["meas_stall"]), P.ms(t["model_stall"])]
+            v = [t["frame"], verdict, cstate, P.ms(t["cycles"]), P.ms(t["meas_stall"]), P.ms(t["model_stall"])]
             for k, n in names:
                 v.append(P.ms(results[k][n][0][i]["frame_b"]))
             f.write(",".join(f"{x:.4f}" if isinstance(x, float) else str(x) for x in v) + "\n")
@@ -1383,16 +1530,17 @@ def main(argv=None):
     try:
         if a.icd_frac is not None and not 0.0 <= a.icd_frac <= 1.0:
             raise ValueError("--icd-frac must be between 0 and 1")
+        if a.mark_type in TYPE_NAMES:
+            raise ValueError(f"--mark-type {a.mark_type}: a23e3d1 already defines record type {a.mark_type} "
+                             f"({TYPE_NAMES[a.mark_type]}) - its records would be read as marks")
+        if not 0 <= a.mark_type < (1 << TYPE_BITS):
+            raise ValueError(f"--mark-type {a.mark_type}: a record's type is {TYPE_BITS} bits (0-15)")
         if a.costs:
-            c = load_costs(a.costs)
-            costs = {"measured": bool(c.get("measured", True)), "source": c.get("source", a.costs),
-                     "miss_cpb": {"plain": float(c["miss_cpb"]["plain"]), "aliased": float(c["miss_cpb"]["aliased"])},
-                     "copy_mbps": float(c["copy_mbps"]),
-                     "site_cycles": float(c.get("site_cycles", COST_PRESETS["mid"]["site_cycles"])),
-                     "session_cycles": float(c.get("session_cycles", 0.0))}
+            costs = file_costs(load_costs(a.costs), a.costs)
         else:
             p = COST_PRESETS[a.cost_preset]
             costs = {"measured": False, "source": f"shadow-fifo.md sec. 7.2 estimates, preset {a.cost_preset} [I]",
+                     "unmeasured_reason": f"no --costs: sec. 7.2's estimates (preset {a.cost_preset})",
                      "miss_cpb": dict(p["miss_cpb"]), "copy_mbps": p["copy_mbps"],
                      "site_cycles": p["site_cycles"], "session_cycles": p["session_cycles"]}
         hand = False
@@ -1407,6 +1555,10 @@ def main(argv=None):
         if hand:
             costs["measured"] = False
             costs["source"] += "; hand-set values on the command line (UNMEASURED)"
+            if costs.get("unmeasured_reason"):
+                costs.setdefault("unmeasured", []).append("values hand-set on the command line")
+            else:
+                costs["unmeasured_reason"] = "values hand-set on the command line"
         tr = Trace.load(a.trace)
         P = Params(tr.h["tsc_hz"], a.bus_mbps, a.lead, 0, costs["copy_mbps"], 0,
                    tr.h["hook_cycles"] if a.subtract_hooks else 0)
@@ -1428,7 +1580,7 @@ def main(argv=None):
     if not a.quiet:
         report_shadow(summ, P)
     if a.csv and today:
-        write_csv_shadow(a.csv, today, results, P)
+        write_csv_shadow(a.csv, today, results, P, summ)
     if a.json:
         with open(a.json, "w") as f:
             json.dump(summ, f, indent=1, default=str)

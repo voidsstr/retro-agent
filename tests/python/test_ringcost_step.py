@@ -14,7 +14,9 @@ the costs shadowsim.py takes. Nothing here arms it or talks to a network or a fl
   run of this exe, from an Intel host, is read whole and refused with --expect-cpu AuthenticAMD:6:8;
 * the COSTS: miss = ring - base_16k at one temperature, clamped at 0 with a note; the copy's issue
   rate; the site stand-in; sec. 3.5's 0.3 ms rule on each side; the file is one shadowsim.py
-  load_costs accepts;
+  load_costs accepts. It says "measured": true only when the CPU was checked (--expect-cpu): then
+  shadowsim.py takes it as MEASURED on a trace from the same clock; without the check it is NOT a
+  measurement, and shadowsim.py says PROVISIONAL and why (the dry run's Wine chain shows that);
 * the run script traps all twelve signals of retro-3dfx FINDINGS 2026-12-22 15:45 with their exit
   codes, quiets them for the put-back, and never arms itself;
 * the DRY run is fully offline: every python3 it starts goes through guard.py (or is an ast parse),
@@ -23,8 +25,8 @@ the costs shadowsim.py takes. Nothing here arms it or talks to a network or a fl
   a box, and only rcstep's offline read/costs run, under guard.py. It checks the order of every box
   step, each refusal before the hold, the box put back on every early exit, and each of the twelve
   signals during the bench stopping it (SIGINT to its session) before the put-back. A signal during
-  the put-back is reported and ignored. A bench that will not stop leaves the box and the hold
-  alone;
+  the put-back is reported and ignored - after the end path, and after a FAILED step in the EXIT
+  trap's own put-back. A bench that will not stop leaves the box and the hold alone;
 * ringcost.c, ringcost_logic.h and the reader agree on the line types, the names and the frame, and
   the committed ringcost.md5 is what build.sh makes from the committed sources (when the same mingw
   is installed). exe_check.py fails a planted SSE2 instruction and an ungated MMX one.
@@ -168,8 +170,13 @@ def test_another_cpus_numbers_are_refused_as_124s(rc):
 def test_the_costs_are_ring_minus_base_and_shadowsim_takes_them(rc, tmp_path):
     hz = 2004.55e6
     run = rc.read_jsonl(rc.synth_jsonl(), CPU)
-    c = rc.make_costs(run)
+    c = rc.make_costs(run, expect_cpu=CPU)
     assert c["measured"] is True and c["variant"] == {"temp": "warm", "pfw": "none", "insn": "mov", "slice": 896}
+    # without the CPU check the same numbers are some machine's: not a measurement, and it says why
+    cu = rc.make_costs(run)
+    assert cu["measured"] is False and "--expect-cpu" in cu["unmeasured_reason"]
+    with pytest.raises(rc.Refused, match="not that machine"):
+        rc.make_costs(rc.read_jsonl(rc.synth_jsonl(cpu=("GenuineIntel", 6, 198))), expect_cpu=CPU)
     assert c["miss_cpb"]["plain"] == pytest.approx(1.50 - 0.30)
     assert c["miss_cpb"]["aliased"] == pytest.approx(0.33 - 0.30)
     assert c["copy_mbps"] == pytest.approx(6000.0) and c["site_cycles"] == pytest.approx(41.0)
@@ -196,6 +203,22 @@ def test_the_costs_are_ring_minus_base_and_shadowsim_takes_them(rc, tmp_path):
     got = sim.load_costs(str(f))
     assert got["measured"] is True and got["miss_cpb"] == c["miss_cpb"]
     assert sim._REF_BYTES == rc.REF_BYTES == 699926
+    # end to end on a trace from the same clock (2004.55 MHz): MEASURED, no PROVISIONAL tag anywhere
+    gen = load("gentrace_for_ringcost", SIMDIR / "gentrace.py")
+    tr = tmp_path / "rtcw.bin"
+    tr.write_bytes(gen.demo("rtcw", 2)[1])
+
+    def shadowsim(costs):
+        f.write_text(json.dumps(costs))
+        r = subprocess.run([sys.executable, "-B", str(SIMDIR / "shadowsim.py"), str(tr), "--costs", str(f)],
+                           capture_output=True, text=True, timeout=120,
+                           env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+        assert r.returncode == 0, r.stderr
+        return r.stdout
+    out = shadowsim(c)
+    assert "SHADOW costs (MEASURED: ringcost" in out and "PROVISIONAL" not in out and "UNMEASURED" not in out
+    out = shadowsim(cu)
+    assert "PROVISIONAL: costs UNMEASURED" in out and "UNMEASURED: rcstep.py costs ran without --expect-cpu" in out
 
 
 def test_the_reader_and_the_program_agree(rc):
@@ -554,6 +577,18 @@ def test_signals_during_the_put_back_are_reported_and_ignored(flow):
                                              STUB_SIGS="INT TERM QUIT PROF")
     assert rcode == 143 and not alive, out[-3000:]
     starts(calls, BEFORE + BOX + PUTBACK)
+
+
+def test_a_failed_step_then_every_signal_during_the_exit_traps_put_back(flow):
+    """the EXIT trap's own put-back (a step that failed: the stage) quiets all twelve signals as the
+    end path's does: each is reported and ignored (PIPE and XFSZ silently), the put-back runs to its
+    end, the hold is released, and the exit status is the failure's"""
+    sigs = " ".join(sorted(SIGNALS))
+    rcode, out, calls, log, alive = flow.run(STUB_STAGE_RC=1, STUB_SIG_AT="leftover", STUB_SIGS=sigs)
+    assert rcode == 1, out[-3000:]
+    assert "the step did NOT finish" in out and "STEP leftover ended" in log
+    assert out.count("a signal came while the box is being put back - ignored") == len(SIGNALS) - 2   # not PIPE, XFSZ
+    starts(calls, BEFORE + BOX[:3] + PUTBACK)
 
 
 def test_a_bench_that_will_not_stop_leaves_the_box_and_the_hold_alone(flow):

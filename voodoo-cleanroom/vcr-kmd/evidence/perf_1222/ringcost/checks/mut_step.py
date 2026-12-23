@@ -37,6 +37,13 @@ M = [
  ("SIGINT not at its default in a step", "  setsid env --default-signal=INT \"$@\" 7>&- 8>&- &", "  setsid \"$@\" 7>&- 8>&- &"),
  ("a step not in its own session", "  setsid env --default-signal=INT \"$@\" 7>&- 8>&- &", "  env --default-signal=INT \"$@\" 7>&- 8>&- &"),
  ("put-back skips box_state", "    run_step python3 $TG/box_state.py --glide $SYSG --icd $ICDW > $S/box_state_after.txt 2>&1\n    cat $S/box_state_after.txt\n", ""),
+ # the review of dee260df (2026-12-22)
+ ("no quiet_signals in on_exit", "  local rc=$?\n  exec 1>&7 2>&8\n  quiet_signals\n", "  local rc=$?\n  exec 1>&7 2>&8\n"),
+ ("no CPU check on the costs", "python3 $S/rcstep.py costs $S/ringcost.jsonl --expect-cpu $CPU ${v%%:*}",
+  "python3 $S/rcstep.py costs $S/ringcost.jsonl ${v%%:*}"),
+ ("the dry chain takes the Wine run's costs as a measurement",
+  'grep -q "^NOT MEASURED (rcstep.py costs ran without --expect-cpu" $DRYDIR/costs.txt',
+  '! grep -q "^NOT MEASURED (rcstep.py costs ran without --expect-cpu" $DRYDIR/costs.txt'),
 ]
 bad = 0
 bad_n = 0

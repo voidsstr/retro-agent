@@ -21,11 +21,22 @@ What is pinned here, each on a synthetic trace whose answer is known:
   within one packet a burst otherwise), and a cap that is ignored breaks that;
 * a lock window drains at every session end; grLfbUnlock drains; MakeRoom's drain runs inside the
   measured wait;
+* the lock count follows glfb.c (sec. 4.2): a nested lock's, an unlock's and a region read's or
+  write's own packets are written with the count at 0 (never written through), the count is back
+  after a region, a failed unlock leaves it, and an idle lock's read waits for the lock's own last
+  drain;
 * the self-check FAILS on a trace whose stall today's model cannot reproduce, and then every
-  prediction says UNVERIFIED and the command exits 1;
+  prediction says UNVERIFIED and the command exits 1; NOTHING TO CHECK tags every go/no-go
+  UNVERIFIED too;
 * a trace with no marks says "no marks in this trace" and predicts nothing for marks - never a
-  substitute; marks are written only on request and then the file is flagged not-a23e3d1;
-* the go/no-go on both sides of +3 %, for each rule of sec. 7.4, and end to end.
+  substitute; marks are written only on request and then the file is flagged not-a23e3d1; a trace
+  WITH marks that --placements leaves out decides nothing, and never says "no marks";
+* the go/no-go on both sides of +3 %, for each rule of sec. 7.4, and end to end; NO DECISION (never
+  NO-GO) when the placement the rule decides on was not predicted; INVALID for a mirror kind whose
+  cap breaks a sec. 5.3 limit, kept out of the overall; the overall line, the JSON and the CSV carry
+  the self-check's verdict and the costs' state;
+* a --costs file is MEASURED only when it says "measured": true, gives site_cycles and was measured
+  at the trace's TSC rate; --mark-type refuses a type a23e3d1 defines.
 
 SHADOWSIM_PATH and GENTRACE_PATH override the modules' paths (shadowsim/mutate.py runs these tests
 against planted faults). Nothing here talks to a network or a fleet box, and nothing touches the
@@ -689,7 +700,7 @@ def test_the_self_check_fails_where_today_cannot_reproduce_the_stall_and_marks_i
 def test_marks_absent_is_reported_never_faked(tmp_path):
     sc, data = gt.demo("rtcw", 4)
     tr = trace_of(data)
-    summ, _, res, _ = run(tr, frac=0.216, placements=("sparse", "spread", "marks"))
+    summ, _, res, _ = run(tr, frac=0.216, placements=("sparse", "spread", "marks"), S=exact(cap=16384.0))
     sh = summ["shadow"]
     assert sh["marks"]["count"] == 0 and sh["marks"]["note"] == "no marks in this trace"
     for kind in res.values():
@@ -702,7 +713,7 @@ def test_marks_absent_is_reported_never_faked(tmp_path):
     assert r.returncode == 0 and "no marks in this trace" in r.stdout and "P3 marks" not in r.stdout
     # a trace that carries marks gets the placement, and the decision follows the marks
     sc, data = gt.demo("marks", 4)
-    summ, _, res, _ = run(trace_of(data), frac=0.216, placements=("sparse", "marks"))
+    summ, _, res, _ = run(trace_of(data), frac=0.216, placements=("sparse", "marks"), S=exact(cap=16384.0))
     assert summ["shadow"]["marks"]["count"] == 4 * 12 * 4
     assert "P3 marks" in res["plain"]
     assert summ["shadow"]["gonogo"]["plain"]["why"].startswith("marks")
@@ -718,7 +729,11 @@ def test_gonogo_rules_on_each_side_of_three_percent():
     assert g({"marks": 3.0, "sparse": 0.0})[0] == "GO"
     assert g({"marks": 2.99, "sparse": 10.0, "spread 2 us": 10.0})[0] == "NO-GO"    # marks decide
     assert g({"marks": None, "sparse": 3.01})[0] == "GO"                           # no marks: sparse
-    assert g({})[0] == "NO-GO"
+    assert g({"sparse": 2.0}) == ("NO-GO", "no marks; sparse +2.0 % < +3 %")
+    # nothing the rule decides on was predicted: NO DECISION, never NO-GO (and never spread alone)
+    assert g({})[0] == "NO DECISION"
+    assert g({"marks": None})[0] == "NO DECISION"
+    assert g({"spread 2 us": 50.0, "spread 8 us": 1.0})[0] == "NO DECISION"
 
 
 def _frames(first_us, n_bursts, gap_us, frames=4, exe="WolfMP.exe"):
@@ -762,7 +777,7 @@ def test_spread_only_says_record_the_marks_first(tmp_path):
 def test_measured_costs_drop_the_provisional_tag(tmp_path):
     cp = tmp_path / "costs.json"
     cp.write_text(json.dumps({"measured": True, "source": "ringcost test", "miss_cpb": {"plain": 1.0,
-                              "aliased": 0.1}, "copy_mbps": 4000.0, "site_cycles": 35}))
+                              "aliased": 0.1}, "copy_mbps": 4000.0, "site_cycles": 35, "tsc_hz": 2004.55e6}))
     r = _cli(tmp_path, _frames(400, 12, 40), "--costs", str(cp), "--json", str(tmp_path / "s.json"))
     assert r.returncode == 0, r.stderr
     assert "SHADOW costs (MEASURED: ringcost test)" in r.stdout and "PROVISIONAL" not in r.stdout
@@ -805,3 +820,273 @@ def test_the_costs_default_to_the_designs_estimates():
     assert ss.icd_share("WOLFMP.EXE")[0] == pytest.approx(2.04 / 9.45)
     assert ss.icd_share("DOOM3.exe")[0] == 0.51
     assert ss.icd_share("nothing.exe")[0] is None
+
+
+# ---- the lock count as glfb.c keeps it (sec. 4.2) ------------------------------------------------
+OK_LOCK = 1 | (1 << 8) | (1 << 16)                   # type 1, buffer 1, it succeeded
+NOIDLE_LOCK = OK_LOCK | gt.GR_LFB_NOIDLE
+
+
+def _count_scene(case):
+    """a burst, then a case of lock calls with 64 B packets; through_n counts the packets written
+    through (lfbLockCount != 0 at their end). Each case's comments give the count glfb.c has there."""
+    sc = gt.Scene(first=0, count=2, exe="SeriousSam.exe")
+    calib(sc)
+    sc.gap(us=20)
+    sc.burst(10, 480, gap_cycles=40)
+
+    def pkt(line):
+        sc.gap(us=5)
+        sc.session(64, line=line)
+
+    if case in ("write", "read"):                    # a region alone: its packets at 0, then 0
+        sc.gap(us=5)
+        sc.event(gt.T_LFBWRITE if case == "write" else gt.T_LFBREAD, 400, 1 | (1 << 16), sessions=(64,))
+        pkt(510)
+    elif case in ("write in lock", "read in lock"):  # 1, the region's own at 0, 1 again after it
+        sc.lock()
+        sc.gap(us=5)
+        sc.event(gt.T_LFBWRITE if case == "write in lock" else gt.T_LFBREAD, 400, 1 | (1 << 16), sessions=(64,))
+        pkt(511)                                     # through
+        sc.unlock()
+        pkt(512)
+    elif case == "nested lock":                      # 1, the nested lock's own at 0, then 2, 1, 0
+        sc.lock()
+        sc.gap(us=5)
+        sc.event(gt.T_LFBLOCK, 400, NOIDLE_LOCK, sessions=(64,))
+        pkt(513)                                     # through (2)
+        sc.unlock()
+        pkt(514)                                     # through (1)
+        sc.unlock()
+        pkt(515)
+    elif case == "unlock's own":                     # 2, the unlock's own at 0, then 1, 0
+        sc.lock()
+        sc.lock()
+        sc.gap(us=5)
+        sc.event(gt.T_LFBUNLOCK, 300, OK_LOCK, read=False, sessions=(64,))
+        pkt(516)                                     # through (1)
+        sc.unlock()
+        pkt(517)
+    elif case == "failed unlock":                    # 2, a failed unlock leaves it at 2, then 1, 0
+        sc.lock()
+        sc.lock()
+        pkt(518)                                     # through (2)
+        sc.unlock(ok=False)
+        pkt(519)                                     # through (2)
+        sc.unlock()
+        pkt(520)                                     # through (1)
+        sc.unlock()
+        pkt(521)
+    else:
+        raise ValueError(case)
+    sc.gap(us=20)
+    sc.swap(read_cycles=60000)
+    return sc
+
+
+@pytest.mark.parametrize("case, through", [
+    ("write", 0), ("read", 0), ("write in lock", 1), ("read in lock", 1), ("nested lock", 2),
+    ("unlock's own", 1), ("failed unlock", 3)])
+def test_the_lock_count_is_glfbs(case, through):
+    """glfb.c (a23e3d1): _grLfbLock saves the count and sets it to 0 (:1610, :1613) for its own
+    packets, then count + 1 (:1932); _grLfbUnlock the same (:2094, :2097), then count - 1 (:2158),
+    and only when it succeeds (:2092 rval); a region read or write goes through both and writes no
+    packet between them - so a call's own packets are never written through, and a region leaves the
+    count as it found it (sec. 4.2)"""
+    _, _, res, _ = run(trace_of(_count_scene(case)), S=exact(cap=16384.0))
+    p2 = frame(res, "P2", 1)
+    assert p2["through_n"] == through and p2["through"] == pytest.approx(64 * through)
+    assert p2["lock_end"] == 0
+
+
+@pytest.mark.parametrize("call", ["lock", "noidle lock", "region read"])
+def test_a_calls_read_waits_for_its_own_last_drain(call):
+    """sec. 4.2: _grLfbLock drains right before its idle block (:1879), after the last of its own
+    packets, so the idle read waits for them to cross the bus; a region read reads after its inner
+    lock the same way. A NOIDLE lock has no read. The bus is idle before the call."""
+    sc = gt.Scene(first=0, count=2)
+    calib(sc)
+    sc.gap(us=50)
+    if call == "region read":
+        sc.event(gt.T_LFBREAD, 400, 1 | (1 << 16), sessions=(512,))
+    else:
+        sc.event(gt.T_LFBLOCK, 400, NOIDLE_LOCK if call == "noidle lock" else OK_LOCK, sessions=(512,))
+        sc.gap(us=50)
+        sc.unlock()
+    sc.gap(us=50)
+    sc.swap(read_cycles=60000)
+    _, _, res, _ = run(trace_of(sc), S=exact(cap=16384.0))
+    p2 = frame(res, "P2", 1)
+    if call == "noidle lock":
+        assert p2["read_waits"] == 0 and p2["read_wait"] == 0
+    else:
+        assert p2["read_waits"] == 1 and p2["read_wait"] == pytest.approx(512 / sc.R, abs=2)
+
+
+# ---- the self-check's verdict on every decision ---------------------------------------------------
+def _quiet(exe="WolfMP.exe"):
+    """packets the bus finishes before the next one: no stall to speak of (under 1 % of the frame), so
+    the self-check has NOTHING TO CHECK"""
+    sc = gt.Scene(first=0, count=3, exe=exe)
+    calib(sc)
+    for _ in range(2):
+        for _k in range(10):
+            sc.gap(us=20)
+            sc.session(480)
+        sc.gap(us=20)
+        sc.swap(read_cycles=60000)
+    return sc
+
+
+def _overall(stdout):
+    return next(ln for ln in stdout.splitlines() if ln.startswith("GO/NO-GO overall:"))
+
+
+def test_nothing_to_check_tags_every_decision_unverified(tmp_path):
+    summ, _, _, _ = run(trace_of(_quiet()), frac=0.216, placements=("sparse", "spread"), S=exact(cap=16384.0))
+    assert summ["selfcheck"]["verdict"] == "NOTHING TO CHECK"
+    sh = summ["shadow"]
+    want = "UNVERIFIED: the self-check said NOTHING TO CHECK"
+    assert sh["gonogo"] and all(want in g["tags"] for g in sh["gonogo"].values())
+    assert sh["gonogo_overall_decision"] in ss.RANK and want in sh["gonogo_overall_tags"]
+    r = _cli(tmp_path, _quiet())
+    assert r.returncode == 0, r.stderr
+    assert want in _overall(r.stdout)
+    assert all(want in ln for ln in r.stdout.splitlines() if ln.startswith("GO/NO-GO ("))
+
+
+def test_the_overall_decision_carries_its_tags_in_the_report_the_json_and_the_csv(tmp_path):
+    p = tmp_path / "bad.bin"
+    p.write_bytes(_unexplained().finish())
+    js, cs = tmp_path / "bad.json", tmp_path / "bad.csv"
+    r = subprocess.run([sys.executable, "-B", str(SIM), str(p), "--json", str(js), "--csv", str(cs)],
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 1, r.stderr
+    line = _overall(r.stdout)
+    assert "UNVERIFIED: the self-check said FAIL" in line and "PROVISIONAL: costs UNMEASURED" in line
+    sh = json.loads(js.read_text())["shadow"]
+    assert sh["gonogo_overall_decision"] in ss.RANK and sh["gonogo_overall_kind"] in ("plain", "aliased")
+    assert sh["gonogo_overall_tags"] == ["PROVISIONAL: costs UNMEASURED", "UNVERIFIED: the self-check said FAIL"]
+    assert line == "GO/NO-GO overall: " + sh["gonogo_overall"]
+    assert "UNVERIFIED: the self-check said FAIL" in sh["gonogo_overall"] and "PROVISIONAL" in sh["gonogo_overall"]
+    rows = cs.read_text().splitlines()
+    assert rows[0].split(",")[:3] == ["frame", "selfcheck", "costs"] and len(rows) > 1
+    assert all(row.split(",")[1:3] == ["FAIL", "UNMEASURED"] for row in rows[1:])
+    # a PASS with sec. 7.2's estimates: PROVISIONAL alone, on the line and on every CSV row
+    r = _cli(tmp_path, _frames(400, 12, 40), "--csv", str(cs))
+    assert r.returncode == 0, r.stderr
+    line = _overall(r.stdout)
+    assert "PROVISIONAL: costs UNMEASURED" in line and "UNVERIFIED" not in line and "information only" not in line
+    assert all(row.split(",")[1:3] == ["PASS", "UNMEASURED"] for row in cs.read_text().splitlines()[1:])
+    # a title the rule was not written for
+    r = _cli(tmp_path, _frames(400, 12, 40, exe="quake3.exe"), "--icd-frac", "0.163")
+    assert "information only: the sec. 7.4 rule is RtCW's" in _overall(r.stdout)
+
+
+# ---- what a --costs file must prove ---------------------------------------------------------------
+def test_a_costs_file_is_measured_only_when_it_says_so_and_matches_the_trace(tmp_path):
+    hz = 2004.55e6                                  # the generator's clock
+    good = {"measured": True, "source": "ringcost test", "miss_cpb": {"plain": 1.0, "aliased": 0.1},
+            "copy_mbps": 4000.0, "site_cycles": 35, "tsc_hz": hz}
+    cp, js, cs = tmp_path / "c.json", tmp_path / "s.json", tmp_path / "s.csv"
+
+    def cli(c):
+        cp.write_text(json.dumps(c))
+        r = _cli(tmp_path, _frames(400, 12, 40), "--costs", str(cp), "--json", str(js), "--csv", str(cs))
+        assert r.returncode == 0, r.stderr
+        return r.stdout, json.loads(js.read_text())["shadow"], cs.read_text().splitlines()[1].split(",")[2]
+
+    out, sh, col = cli(good)
+    assert "SHADOW costs (MEASURED: ringcost test)" in out and "PROVISIONAL" not in out and "UNMEASURED" not in out
+    assert sh["costs"]["measured"] is True and sh["costs"]["unmeasured_why"] == [] and col == "MEASURED"
+    out, sh, col = cli(dict(good, tsc_hz=hz * 1.019))       # within 2 %: the same machine's clock
+    assert sh["costs"]["measured"] is True
+    for name, c, why in [
+        ("no measured key", {k: v for k, v in good.items() if k != "measured"}, 'it has no "measured" key'),
+        ("measured false", dict(good, measured=False), "it says false"),
+        ("measured a string", dict(good, measured="yes"), 'it says "yes"'),
+        ("measured 1", dict(good, measured=1), "it says 1"),
+        ("no site_cycles", {k: v for k, v in good.items() if k != "site_cycles"}, "has no site_cycles"),
+        ("no tsc_hz", {k: v for k, v in good.items() if k != "tsc_hz"}, "gives no tsc_hz"),
+        ("another clock", dict(good, tsc_hz=hz * 1.05), "another clock's cycles"),
+        ("a slower clock", dict(good, tsc_hz=hz / 1.05), "another clock's cycles"),
+    ]:
+        out, sh, col = cli(c)
+        assert sh["costs"]["measured"] is False and col == "UNMEASURED", name
+        assert "PROVISIONAL: costs UNMEASURED" in _overall(out), name
+        assert any(why in w for w in sh["costs"]["unmeasured_why"]) and f"UNMEASURED: " in out and why in out, name
+    # and costs_state on its own (analyse_shadow's callers may hand it a dict): only the bool True counts
+    assert ss.costs_state({"measured": True}, None) == (True, [])
+    for c in ({}, {"measured": "yes"}, {"measured": 1}, {"measured": None}, {"measured": False}):
+        assert ss.costs_state(c, None)[0] is False, c
+    assert ss.costs_state({"measured": True, "tsc_hz": 1.0e9}, 2.0e9)[0] is False
+
+
+def test_the_mark_type_must_be_one_a23e3d1_leaves_free(tmp_path):
+    p = tmp_path / "m.bin"
+    p.write_bytes(gt.demo("marks", 2)[1])
+
+    def sim(*args):
+        return subprocess.run([sys.executable, "-B", str(SIM), str(p), *args], capture_output=True, text=True,
+                              timeout=120)
+    for t in (0, 5, 13):
+        r = sim("--mark-type", str(t))
+        assert r.returncode == 2 and f"already defines record type {t}" in r.stderr, t
+    for t in (16, -1):
+        r = sim("--mark-type", str(t))
+        assert r.returncode == 2 and "4 bits" in r.stderr, t
+    r = sim("--mark-type", "14")
+    assert r.returncode == 0 and "marks (record type 14): no marks" not in r.stdout and "P3 marks" in r.stdout
+    r = sim("--mark-type", "15")                     # the type-14 records are then no type a23e3d1 knows
+    assert r.returncode == 0 and _overall(r.stdout).startswith("GO/NO-GO overall: NO DECISION")
+    assert "another --mark-type" in r.stdout
+
+
+# ---- NO DECISION, never NO-GO, when the rule's placement was not predicted ------------------------
+def test_marks_left_out_or_never_predicted_decide_nothing(tmp_path):
+    p = tmp_path / "m.bin"
+    p.write_bytes(gt.demo("marks", 4)[1])
+    js = tmp_path / "m.json"
+    r = subprocess.run([sys.executable, "-B", str(SIM), str(p), "--placements", "sparse,spread", "--json", str(js)],
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    assert "no marks" not in r.stdout and "LEFT OUT by --placements" in r.stdout and "P3 sparse" in r.stdout
+    sh = json.loads(js.read_text())["shadow"]
+    for g in sh["gonogo"].values():
+        assert g["decision"] == "NO DECISION" and "leaves marks out" in g["why"]
+    assert sh["gonogo_overall_decision"] == "NO DECISION" and sh["gonogo_overall_kind"] is None
+    assert _overall(r.stdout).startswith("GO/NO-GO overall: NO DECISION")
+    # no marks, and sparse not asked for: spread alone decides nothing either
+    summ, _, _, _ = run(trace_of(gt.demo("rtcw", 4)[1]), frac=0.216, placements=("spread",), spread=(2.0, 8.0),
+                        S=exact(cap=16384.0))
+    for g in summ["shadow"]["gonogo"].values():
+        assert g["decision"] == "NO DECISION" and g["why"].startswith("neither marks nor sparse")
+
+
+# ---- a cap that breaks sec. 5.3 makes that mirror kind's decision INVALID -------------------------
+def test_a_cap_that_breaks_a_sec_5_3_limit_is_invalid(tmp_path):
+    f = ss.cap_limits
+    assert f(16384, 512, 1 << 20) == {}
+    assert set(f(65536 - 512, 512, 1 << 20)) == {"aliased"}          # cap + the largest == 64 KB
+    assert f(65536 - 513, 512, 1 << 20) == {}
+    fifo = 16384 + 2 * 512 + 32
+    assert set(f(16384, 512, fifo)) == {"plain", "aliased"}          # cap + 2 x the largest == the FIFO - 32
+    assert f(16384, 512, fifo + 1) == {}
+    assert set(f(INF, 512, 1 << 20)) == {"plain", "aliased"} and "--no-cap" in f(INF, 512, 1 << 20)["plain"]
+    assert set(f(16384, 512, 0)) == {"plain", "aliased"}             # no FIFO size: nothing to check against
+    assert "no FIFO size" in f(16384, 512, 0)["plain"]
+    js = tmp_path / "c.json"
+    r = _cli(tmp_path, _frames(400, 4, 40, frames=2), "--cap", "65400", "--json", str(js))   # 478/512 B packets
+    assert r.returncode == 0, r.stderr
+    sh = json.loads(js.read_text())["shadow"]
+    assert sh["gonogo"]["aliased"]["decision"] == "INVALID" and sh["gonogo"]["plain"]["decision"] in ss.RANK
+    assert sh["gonogo_overall_kind"] == "plain" and "the aliased mirror is INVALID" in sh["gonogo_overall"]
+    assert "ALIASED mirror (UNMEASURED costs)  [INVALID: " in r.stdout
+    r = _cli(tmp_path, _frames(400, 4, 40, frames=2), "--cap", "1048000", "--json", str(js))   # FIFO 1 MB
+    sh = json.loads(js.read_text())["shadow"]
+    assert {g["decision"] for g in sh["gonogo"].values()} == {"INVALID"}
+    assert sh["gonogo_overall_decision"] == "INVALID" and _overall(r.stdout).startswith("GO/NO-GO overall: INVALID")
+    r = _cli(tmp_path, _frames(400, 4, 40, frames=2), "--no-cap", "--json", str(js))
+    sh = json.loads(js.read_text())["shadow"]
+    assert {g["decision"] for g in sh["gonogo"].values()} == {"INVALID"} and "--no-cap" in sh["gonogo"]["plain"]["why"]
+
