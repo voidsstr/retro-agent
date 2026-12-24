@@ -276,6 +276,9 @@ def test_the_confirmation_is_explicit_and_defaults_to_no():
     # someone must be at the PC; 8x no longer reads "never been run"
     assert "fix of 2026-09-30" in c and "only in an emulator" in c and "power-cycle" in c
     assert "8x AA has never been run" not in c
+    # the titles of the unattended rounds (perf_1215/aa_rounds; CS 1.6 at 2x has no verdict)
+    # and DOOM 3 at 4x (perf_1216/aa_lodbias), 2026-12-24
+    assert "RtCW and Serious Sam TSE, 4x and 8x in Counter-Strike 1.6, and 4x in DOOM 3" in c
     # every "confirmed" follows a yes from aa_confirm, in the same block
     for m in re.finditer(r"g_aa_confirmed = 1;", CODE):
         seg = CODE[max(0, m.start() - 300):m.start()]
@@ -1186,6 +1189,9 @@ def test_the_aa_confirmation_names_the_quality_settings_and_speed_says_force():
     for w in ("Quincunx", "8x rook pattern", "perf_1216/quincunx", "no verdict", "Disarm AA"):
         assert w in ac[i:i + 700], w
     assert "never run" not in ac[i:end]
+    # 2026-12-24: "ran on this board" was false on a Voodoo5 5500 - they ran on the 6000 only
+    assert "the Voodoo5 6000 (four chips) in Quake III" in ac[i:end]
+    assert "never on two chips" in ac[i:end] and "this board in Quake III" not in ac[i:end]
     pa = _body("preset_apply", strings=False)
     k = pa.index("set_pend(&R[i], v);\n        n++;")
     assert pa.index("if ((say = ctl_preset_says(p, R[i].row, v)) != NULL) {", k) > k

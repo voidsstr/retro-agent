@@ -447,10 +447,13 @@ locked at all** (`DDERR_CANTLOCKSURFACE`), which alone breaks DirectDraw games
 that draw on the screen. This is the chassis the fxD3D Direct3D HAL
 (`scripts/3dfx/`) lives in next.
 
-**THE AA SAFETY NET (2026-09-27; offline and on the 86Box bed, NOT yet on
-silicon).** The three AA wedges of 2026-09-26 (`docs/v56k-benchmark-plan.md`)
-are now refused on both sides before anything is written. Kernel: a shape
-with no video-mux branch is refused (COMBO) - Glide's cfg 1 on the V5 6000,
+**THE AA SAFETY NET (2026-09-27; the kernel half offline and on the 86Box bed
+only; the Glide half (`e767d89`, build `38a891e8`) refused a cfg 1 open on
+`.124` the same day, before any mode set or kernel write:
+`evidence/glidelab/aa_supervised/README.md`, step A).** The three AA wedges of
+2026-09-26 (`docs/v56k-benchmark-plan.md`) are now refused on both sides
+before anything is written. Kernel: a shape with no video-mux branch is
+refused (COMBO) - Glide's cfg 1 on the V5 6000,
 `{4,0,1,0,1}`, used to cost ~430 writes reported as success; AA needs
 `Diag\SliAA` = 1; `PCI_OP` writes are judged by what they would turn on; the
 persisted SET_DONE keeps the warn mask, and refusals and NOMUX are phases.
@@ -461,22 +464,26 @@ kernel's refusal is honoured and the display given back after a 3 s hold (the
 `vcr_pace` floor); a READ lock in multi-chip AA is refused unless
 `RETRO_GLIDE_AA_LFB_READ=1`; a busy multi-chip SLI/AA board gets no master
 reset. **The kernel's refusal protects `.124` only together with that
-`glide3x.dll`.** A Glide built from origin (`d161bd4`) ignores the escape's
-FAIL and opens its multi-chip AA layout anyway, and the kernel cannot stop it:
+`glide3x.dll`.** A Glide built from before these commits (`d161bd4`, origin's
+head on 2026-09-27) ignores the escape's FAIL and opens its multi-chip AA
+layout anyway, and the kernel cannot stop it:
 the SLI request comes after HWCSETEXCLUSIVE, and the escapes after it are
-unchecked. The fork commits are local (`glide-devel-sezero` ahead 4 of
-origin): push them, rebuild with an explicit workdir (`bash
+unchecked. The fork commits are pushed (in origin's `glide-devel-sezero`
+`104fa84`, the source of the release `0fa2da0a`, and in `retro3dfx-094g`
+`cc72588`; read 2026-12-24); rebuild with an explicit workdir (`bash
 voodoo-cleanroom/build-stack.sh <repo>/voodoo-cleanroom/build` - without it
 the script clones origin), and check the md5 of
 `C:\Games\Quake2Complete\glide3x.dll` (what glidelab loads) before any deploy.
 Otherwise confirm the AA configuration is 0/2/5 before any Glide app runs.
 
-**32 bpp DIRECT3D ON THE VSA-100: code done, default OFF, untested on
-silicon.** renderMode 32 bpp with a 24+8 aux buffer and Z scaled to 2^24-1
-(2026-09-26), hardened 2026-09-27 (`4a9793b` + `46eef4c` + `967b4aa`) and put
-behind `Diag\D3D32`, because `.124`'s desktop is 32 bpp and `5be6a59` had
-armed it for every windowed client. A 16 bpp target is the proven sequence
-write for write whatever the switch says (Voodoo3 6 writes, VSA-100 7). Only a
+**32 bpp DIRECT3D ON THE VSA-100: code done, default OFF; verified on silicon
+2026-09-28 (`.124`, plan step 16, `evidence/silicon/d3d32_step16/`; the counts
+are in Roadmap item 6).** renderMode 32 bpp with a 24+8 aux buffer and Z
+scaled to 2^24-1 (2026-09-26), hardened 2026-09-27 (`4a9793b` + `46eef4c` +
+`967b4aa`) and put behind `Diag\D3D32`, because `.124`'s desktop is 32 bpp
+and `5be6a59` had armed it for every windowed client. A 16 bpp target is the
+proven sequence write for write whatever the switch says (Voodoo3 6 writes,
+VSA-100 7). Only a
 32 bpp target writes stencilMode = stencilOp = 0: with SST_STENCIL_ENABLE
 clear the chip still does REPLACE under stencilMode's write mask, and
 vcr-kmd had never written either. Stencil is not supported - D24S8 is listed
@@ -491,8 +498,11 @@ runtime refuses a 32 bpp device and a D24S8 one from the caps, before the
 driver sees them; the driver's own CanCreateSurface guard (511/11) is reached
 only the DirectDraw 7 way (`ddlab zsurf`).
 
-**BIG, 32-BIT AND DXT TEXTURES ON THE VSA-100: code done, default OFF,
-untested on silicon (2026-09-28, `Diag\D3DBigTex`).** UT2004's D3D8 device
+**BIG, 32-BIT AND DXT TEXTURES ON THE VSA-100: code done 2026-09-28, default
+OFF (`Diag\D3DBigTex`); armed at 7 on `.124`, where d3dprobe's texture tests
+passed 83/0 and 37/3 on 2026-11-12 (the 3: the D3D8 runtime refusing LockRect
+on a `D3DPOOL_DEFAULT` texture; `evidence/d3dplan_1112/onbox/README.md`, steps
+11-12; the Diag table has the detail).** UT2004's D3D8 device
 opened on our HAL and died at `CreateTexture failed (D3DERR_INVALIDCALL)`: the
 HAL said 256x256 and no FOURCC. Everything is from 3dfx's GPL h5 Glide: a
 texture wider than 256 sets tLOD TBIG (bit 30) and counts its LODs from 2048,

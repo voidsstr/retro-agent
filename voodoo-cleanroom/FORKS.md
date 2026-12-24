@@ -42,11 +42,11 @@ not done until it is pushed or captured under `patches/`.
 
 | branch | head | date | what | where it stands |
 |---|---|---|---|---|
-| `master` (= `retro3dfx-0100-lightsplit`) | `0faa1de` | 2026-12-19 | ICD 0.1.100 | **`.124`'s system ICD `aa5b20e2`, with every game-local copy, since 2026-12-20 02:28** (README §15.1) |
+| `master` (= `retro3dfx-0100-lightsplit`) | `0faa1de` | 2026-12-19 | ICD 0.1.100 | **`.124`'s system ICD `aa5b20e2`, with every game-local copy, since 2026-12-20 02:28** (README §15.2) |
 | `retro3dfx-0100-stkprof`, `-0101-cull`, `-0102-strips`, `-0103-ubcolor` | `e257237`, `c5ffa25`, `920ded0`, `dfcd559` | 2026-12-20 | the 0.1.100-0.1.103 candidates | all four are in `retro3dfx-0104` (CHANGELOG 0.1.104) |
 | `retro3dfx-0104` | `372aa8a` | 2026-12-21 | ICD 0.1.104 (`c8a1f86d`) | release gate passed 2026-12-21 (`vcr-kmd/evidence/perf_1221/icd0104/`); **not deployed** - `perf_1221/deploy0104/` waits for the user |
-| `retro3dfx-0105-texround`, `-0105-d3sse`, `-0105-compact2` | `088f007`, `3e1020c`, `75bdf70` | 2026-12-21/22 | the 0.1.105 candidates TEXROUND, D3PALSSE, COMPACT2 | in 0.1.105 as README §15.1 records it (the candidate branches are not its ancestors) |
-| `retro3dfx-0105-xstrips` | `24232e6` | 2026-12-21 | exact strips (xstrips3) | not in 0.1.105 (README §15.1) |
+| `retro3dfx-0105-texround`, `-0105-d3sse`, `-0105-compact2` | `088f007`, `3e1020c`, `75bdf70` | 2026-12-21/22 | the 0.1.105 candidates TEXROUND, D3PALSSE, COMPACT2 | in 0.1.105 as README §15.2 records it (the candidate branches are not its ancestors) |
+| `retro3dfx-0105-xstrips` | `24232e6` | 2026-12-21 | exact strips (xstrips3) | not in 0.1.105 (README §15.2) |
 | `retro3dfx-0105` | `b42ed8d` | 2026-12-22 | ICD 0.1.105 (`a73eb2b5`) | release candidate; gate 2026-12-22 (README §15.1); not deployed |
 | `retro3dfx-0106-quality` | `455aae9` | 2026-12-22 | 0.1.106-quality (`7cc87709`): I4, I5, I8, I10, the FXT1 fetch row | gate passed 2026-12-23 (`vcr-kmd/evidence/perf_1222/icd0106q/`); not deployed |
 | `retro3dfx-0106` | `88d45a2` | 2026-12-23 | the 0.1.106 merge (`8b5f1da7`) | gate NOT passed 2026-12-23 08:14 (`vcr-kmd/evidence/perf_1223/icd0106/`) |

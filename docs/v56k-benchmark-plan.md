@@ -2816,9 +2816,10 @@ Host 1 (`.191`): four verified Quake III cells at 640×480 only; board written o
 > **2026-12-24:** this list is the AmigaMerlin-era plan, kept as history; items 4 and 7 name AmigaMerlin's
 > ICD and its 3dfx Tools route. The plan in force is `voodoo-cleanroom/docs/remaining-work.md` ("Waiting
 > on you" and the `.124` queue), and step 3 of the AmigaMerlin removal there retires the bench lanes that
-> still load AmigaMerlin's `3dfxOGL.dll`. Item 6's Part 7 (datasets A-D and the method and corrections,
-> from the open-driver rows) was queued on 2026-12-15 (`voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/`,
-> editorial_topics #3308616); this plan does not record it published.
+> still load AmigaMerlin's `3dfxOGL.dll`. Item 6 planned Part 7 as "the other games and 32-bit"; the Part 7
+> queued on 2026-12-15 is instead datasets A-D and the method and corrections, from the open-driver rows
+> (`voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/`, editorial_topics #3308616; resume point
+> 2026-12-15 16:30). This plan does not record it published.
 
 1. ✅ Watchdog-paused re-measurement of cfg 5 / cfg 0 at 640×480 → resolve the
    repeatability caveat in the dossier and Part 3/5/6 (update the articles via

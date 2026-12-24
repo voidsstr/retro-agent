@@ -241,7 +241,8 @@ sky the skip default leaves black (`perf_1217/d3sky/`).
 **Run on `.124` on 2026-12-18** (`vcr-kmd/evidence/perf_1218/icd099/`, one boot, cfg 5, `b28e5e02`):
 DOOM 3 640x480x32 12.1 fps like 0.1.98, Quake III 1024x768x32 133.4 against 133.5. With nothing set
 the DOOM 3 log reads `RETROGL_CUBEMAP=doom3 (face: in RETROGL_EMULATE's scope)` and
-`cubeface totals: ... 4510 cube draw(s) drawn on the card face by face`. It stayed as the system ICD.
+`cubeface totals: ... 4510 cube draw(s) drawn on the card face by face`. It was `.124`'s system ICD
+from 11:05 that day until 0.1.100 (`aa5b20e2`) replaced it on 2026-12-20 02:28 (`perf_1219/icd0100/`).
 
 **3dfx Control Panel 2.4.6** goes with it: the cube map row's default choice reads "On - DOOM 3
 draws skies/reflections face by face (default)", "skip" is a value it can write, and the help says

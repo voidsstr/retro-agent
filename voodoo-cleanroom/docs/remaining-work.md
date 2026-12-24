@@ -353,7 +353,8 @@ Unproven:
 - the two AA-path fixes from 10-07, never run on silicon;
 - the D7/D6 scan-out model rounds, which are not on master;
 - SliOffAaCtrl;
-- the AA safety net, proven only on the 86Box bed.
+- the kernel half of the AA safety net, proven only on the 86Box bed (the Glide half refused a cfg 1 open
+  on `.124` on 2026-09-27: `vcr-kmd/evidence/glidelab/aa_supervised/README.md`, step A).
 
 ### AmigaMerlin removal (`docs/amigamerlin-removal.md`)
 
@@ -386,7 +387,7 @@ Unproven:
 - Docs drift. Fixed on 2026-12-24, each change backed by the evidence it cites:
   - plan §2-§5 (`docs/v56k-benchmark-plan.md`): each opens with a dated note on the clean-room stack `.124` runs
     now and on AA since 2026-09-30. The AmigaMerlin-era text below the notes is kept as history.
-  - "not yet run" labels on builds that ran: README §1, §15.1, §15.3 and the switch table; `vcr-kmd/README.md`
+  - "not yet run" labels on builds that ran: README §1, §15.2, §15.3 and the switch table; `vcr-kmd/README.md`
     (`D3DBigTex`, `D3DSafe`, the tiled lab and its port, the G03 baseline, d3dprobe's tests); `d3d-plan.md`
     M1.2; the CHANGELOG's 0.1.88, 0.1.91, 0.1.99, 0.1.104 and 0.1.105; `tools/vcrsamp/README.md`; the PIXSTATS
     line above; README §17's 0.1.106 merge. The labels that are true stay, e.g. G5 (`efde34c`) and the NV10
@@ -412,8 +413,8 @@ Unproven:
   - `vcr-kmd/evidence/perf_1221/ue1prof/README.md` says the sampler costs 3-5 %, while its own table gives 7.7 %
     in Deus Ex. The evidence record is left as it is; `tools/vcrsamp/README.md` gives the figure per title;
   - `scripts/3dfx/3dfxctl/DEPLOY.md` has no build entries for 2.4.5 and 2.4.6;
-  - FORKS leaves out the gl clone's local-only `retro3dfx-0108-nv10s5` (`5f1b383`, 2026-12-24), which no repo
-    file records.
+  - FORKS leaves out the gl clone's local-only `retro3dfx-0108-nv10s5` (head `30e2152` when read on 2026-12-24,
+    committed 03:28; no origin ref), which no repo file records.
 - Not a driver item, but it touches every round: the GAMESYNC/favourites fight still rewrites
   7 files and 10 values on every `.124` pass (`scripts/gameindex/README.md`).
 
