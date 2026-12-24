@@ -1,0 +1,11 @@
+v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/css-v5/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s6a/opengl32_retail_v0.1.107-nv10_26623b36.dll
+  md5 26623b36  build tag 0.1.107-nv10
+replay over box state 0100 (ICD 0.1.100 in system32 and beside Quake II / III): 11 pieces, 22 stage_icd call(s), the guard read ['0.1.100', '0.1.107-nv10']; refusals: 0; uploads of the system ICD: 1 (the first stage only: the rest find it there)
+icd_downgrade('0.1.107-nv10' over '0.1.100') = None (_ver_tuple('0.1.107-nv10') = None: a suffixed version never compares)
+cleanroom_tag_in_log(GL_VERSION ... [voodoo-cleanroom 0.1.107-nv10]) = '0.1.107-nv10'
+verify_driver (staged 0.1.107-nv10) on a log naming 0.1.107-nv10: accepted
+verify_driver (staged 0.1.107-nv10) on a log naming 0.1.105: refused: the log names voodoo-cleanroom 0.1.105, not the staged 0.1.107-nv10
+verify_driver (staged 0.1.107-nv10) on a log naming 0.1.100: refused: the log names voodoo-cleanroom 0.1.100, not the staged 0.1.107-nv10
+!!! V56K_ALLOW_ICD_DOWNGRADE=1 is set: this step must stage S4 with the guard ON
+ICD PICK: 1 problem(s)
+GUARD: nothing tried to leave the process (rc 1)

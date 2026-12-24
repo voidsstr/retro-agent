@@ -1,0 +1,27 @@
+samples 102723 (header: {'samples': 102723, 'idle': 20405, 'dropped': 0, 'frame_ms': 1000, 'frames_kept': 4921, 'frames_long': 5})
+
+by module:
+   43.9 %    45060  retroicd.dll
+   26.2 %    26922  doom3.exe
+   22.7 %    23319  glide3x.dll
+    6.3 %     6460  ntdll.dll
+    0.6 %      575  opengl32.dll
+    0.2 %      226  msvcrt.dll
+    0.0 %       49  kernel32.dll
+    0.0 %       39  user32.dll
+    0.0 %       37  ?
+    0.0 %        7  gdi32.dll
+    0.0 %        7  wsock32.dll
+    0.0 %        6  ws2help.dll
+    0.0 %        5  winmm.dll
+    0.0 %        4  ws2_32.dll
+    0.0 %        3  dinput.dll
+    0.0 %        3  ddraw.dll
+    0.0 %        1  mswsock.dll
+
+top 5 functions:
+   26.2 %    26922  doom3.exe!?
+   10.3 %    10539  glide3x.dll!_h5AafWriteAll
+    6.3 %     6460  ntdll.dll!?
+    3.5 %     3573  retroicd.dll!__ac_CreateContext
+    2.8 %     2884  retroicd.dll!_triangle_twoside_offset_unfilled

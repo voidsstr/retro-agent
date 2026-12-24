@@ -1,0 +1,11 @@
+  ok   nothing running: no wait, nothing sent: rc 0, closed [], 0 s simulated
+  ok   a game that ends by itself is waited for and not touched: rc 0, closed [], 20 s simulated
+  ok   a game named as PROCLIST spells it is waited for: rc 0, closed [], 10 s simulated
+  ok   a game still running after the wait gets WM_CLOSE (never /f) and leaves: rc 0, closed ['wolfmp.exe'], 310 s simulated
+  ok   a game that ignores WM_CLOSE is named and NOT forced: rc 1, closed ['serioussam.exe'], 420 s simulated
+  ok   two games: each asked once: rc 0, closed ['doom3_v5.exe', 'quake2.exe'], 310 s simulated
+  ok   no PROCLIST answer at the start: rc 2, closed [], 0 s simulated
+  ok   the agent stops answering during the wait: rc 2, closed [], 10 s simulated
+  ok   a process that does not load the ICD is ignored: rc 0, closed [], 0 s simulated
+SELFTEST ok (11 checks)
+GUARD: nothing tried to leave the process (rc 0)

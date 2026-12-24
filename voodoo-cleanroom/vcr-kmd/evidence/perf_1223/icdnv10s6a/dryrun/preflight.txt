@@ -1,0 +1,6 @@
+  deployhold: 192.168.1.124: held by deployhold.py (voidsstr) until 2026-12-23 22:43:26 (css_fs_ab: D3DFastSetup 0x11 A/B on the CS:S timedemo (operator: unattended OK))
+  !!! another job holds .124
+  !!! running (pgrep -f '^([^ ]*/)?python[0-9.]*( -[^ ]+)* ([^ ]*/)?css_fs/css_fs_ab\.py( |$)'):
+      4023134 Wed Dec 23 17:44:23 2026 python3 -u voodoo-cleanroom/vcr-kmd/evidence/perf_1223/css_fs/css_fs_ab.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/css_fs --wait-queue
+  !!! running (pgrep -f '^([^ ]*/)?python[0-9.]*( -[^ ]+)* ([^ ]*/)?css_fs/census_run\.py( |$)'):
+      4152608 Wed Dec 23 19:13:33 2026 python3 -u voodoo-cleanroom/vcr-kmd/evidence/perf_1223/css_fs/census_run.py --tree /tmp/claude-1000/s/853737761776/scratchpad/kmd_f1b3 --want 6a5a5212 --out voodoo-cle

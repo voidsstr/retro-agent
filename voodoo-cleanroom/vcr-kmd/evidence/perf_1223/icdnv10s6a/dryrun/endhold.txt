@@ -1,0 +1,25 @@
+== put_back's own refresh (60 min), then end_hold with KEEP_HOLD=1
+HOLD: 192.168.1.124 held by icdnv10s6a/run_step.sh pid 16813 until 2026-12-23 20:32:42
+GUARD: nothing tried to leave the process (rc 0)
+HOLD: 192.168.1.124 held by icdnv10s6a/run_step.sh pid 16813 until 2026-12-24 07:32:42
+GUARD: nothing tried to leave the process (rc 0)
+!!! the box is NOT as the step found it: the hold is KEPT for 720 min (deployhold's maximum; it expires by itself after that). Put the box back by hand (README.md, "The restore"), then python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105/gatebox.py release --by "icdnv10s6a/run_step.sh pid 16813"
+end_hold rc=1
+on file: icdnv10s6a/run_step.sh pid 16813|NOT PUT BACK|720
+== end_hold with KEEP_HOLD=0
+RELEASE: the hold icdnv10s6a/run_step.sh pid 16813 wrote on 192.168.1.124 is removed
+GUARD: nothing tried to leave the process (rc 0)
+end_hold rc=0
+on file: none
+== another job's hold on the box, then end_hold with KEEP_HOLD=0 and with KEEP_HOLD=1
+HOLD: 192.168.1.124 held by another job until 2026-12-23 20:02:42
+GUARD: nothing tried to leave the process (rc 0)
+RELEASE: no hold of icdnv10s6a/run_step.sh pid 16813 on 192.168.1.124 - the hold there is another job's, left alone
+GUARD: nothing tried to leave the process (rc 0)
+end_hold rc=0
+on file: another job|dry run chec|30
+HOLD: !!! 192.168.1.124 is held by another job until 2026-12-23 20:02:42 (dry run check) - another job's hold, left alone
+GUARD: nothing tried to leave the process (rc 3)
+!!! the box is NOT as the step found it, and its hold could NOT be kept: another job holds .124 now (gatebox.py hold rc=3; that hold is left alone), and autodeploy keeps off the box only until that hold ends - put the box back by hand (README.md, "The restore") before then
+end_hold rc=1
+on file: another job|dry run chec|30

@@ -1,0 +1,38 @@
+d3shots_s6a.py plan for arm A (tag a) - nothing below is sent
+  refuse unless: no DOOM3.exe runs; C:\WINDOWS\system32\retroicd.dll md5 starts 26623b36; the CD key is intact or put back
+  read C:\Games\Doom3\base\screenshots (the TGAs there stay); DELETE C:\retrogl.log and C:\Games\Doom3\base\qconsole.log, read back absent
+  UPLOAD C:\Games\Doom3\base\config.spec (the bench's marker) and C:\Games\Doom3\V56KS6A.BAT:
+    | @echo off
+    | set SSTH3_SLI_AA_CONFIGURATION=5
+    | set FX_GLIDE_SWAPINTERVAL=0
+    | set FX_GLIDE_SWAPPENDINGCOUNT=
+    | set FX_GLIDE_NO_PLUGIN=
+    | set FX_GAMMA=
+    | set FX_DITHER=
+    | set FX_LOD_BIAS=
+    | set RETROGL_TEXCOMPRESS=
+    | set RETROGL_COLOR16=
+    | set RETROGL_EMULATE=
+    | set RETROGL_DOT3=
+    | set RETROGL_CUBEMAP=
+    | set RETROGL_STENCIL2S=
+    | set RETROGL_ZBIAS=
+    | set RETROGL_AA_LOD_BIAS=
+    | set RETROGL_TNL_COMPACT=
+    | set RETROGL_TNL_REUSE=
+    | set RETROGL_VBO=
+    | set FX_GLIDE_OSD= 
+    | set FX_GLIDE_OSD_KEY= 
+    | set FX_GLIDE_OSD_POS= 
+    | set FX_GLIDE_AA_FILTER= 
+    | set FX_GLIDE_AA_LOD_BIAS= 
+    | set FX_GLIDE_AA8_ROOKS= 
+    | set RETROGL_NV10=
+    | cd /d "C:\Games\Doom3"
+    | DOOM3.exe +set fs_basepath "C:\Games\Doom3" +set fs_savepath "C:\Games\Doom3" +set logFile 2 +set r_mode -1 +set r_customWidth 640 +set r_customHeight 480 +set r_fullscreen 1 +set r_swapInterval 0 +set com_machineSpec 0 +execMachineSpec +set image_useNormalCompression 1 +set r_renderer arb +gfxInfo +timedemo demo1 +wait 300 +screenshot +wait 600 +screenshot +wait 600 +screenshot +wait 300 +screenshot +wait 300 +screenshot
+  LAUNCH C:\Games\Doom3\V56KS6A.BAT; the DOOM3.exe that appears is the one closed later (by pid)
+  poll every 20 s, up to 1500 s, for 5 new TGA(s) = demo frames [300, 900, 1500, 1800, 2100]
+  wait up to 900 s for 'frames rendered in'; download each new TGA as PNG, DELETE it on the box
+  taskkill /pid <pid> (WM_CLOSE, no /f), up to 90 s, never forced; DELETE C:\Games\Doom3\V56KS6A.BAT
+  the CD key again; DOWNLOAD C:\retrogl.log -> a_retrogl.log
+GUARD: nothing tried to leave the process (rc 0)

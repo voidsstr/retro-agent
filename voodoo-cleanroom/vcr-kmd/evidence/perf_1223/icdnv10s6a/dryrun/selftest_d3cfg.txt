@@ -1,0 +1,2 @@
+SELFTEST ok (0 problem(s))
+GUARD: nothing tried to leave the process (rc 0)

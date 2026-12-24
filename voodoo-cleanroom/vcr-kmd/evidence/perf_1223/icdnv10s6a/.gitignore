@@ -1,0 +1,6 @@
+# S4's DLL is copied here from the q2once worktree (perf_1223/icdnv10s4) on the dev host only: never committed;
+# MD5SUMS records it
+*.dll
+# the fbshot BMPs are converted to PNG and deleted; a BMP left by a cut-short run is not evidence
+*.bmp
+__pycache__/

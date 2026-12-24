@@ -1,0 +1,39 @@
+# NV10 S4 reduced S6 step (perf_1223/icdnv10s6a), written and dry-run 2026-12-23, NOT RUN. S4's review DLL 26623b36 is copied
+# from the q2once worktree's voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s4/ (fork retro3dfx-gl 6406e7a) and never committed;
+# every other file is this folder's own (dryrun/ holds the dry run's plans and selftest output)
+26623b36a70aae11c9b9b8530ebeac0d  opengl32_retail_v0.1.107-nv10_26623b36.dll
+710379fd5e27a57582e6f7c6cea3a2d1  .gitignore
+3c7b8766fcbbf8169f2c4021881223c5  README.md
+0f3131aa8d2e282a82f641225fc29a8b  run_step.sh
+2b5def0b9599c522abb9568c4ce34135  mkcells_s6a.py
+f1675663b9505a811b9f72a8f528a9fe  cells_s6a.json
+e2b05a4002e95f70be408fecd0afd623  pieces_s6a.txt
+6739743c04530fc5675f8be23996fdae  icdpick_s6a.py
+3a47a7912da255d0818843d8b83fb35f  d3shots_s6a.py
+19de416b90ec1adbdc42370cf23cead3  d3cfg.py
+cd68dbb3f4cfac3ea9b0bb3332c9bd07  cmp_s6a.py
+43bd10518420ec4ad935c2922f76164d  dryrun.txt
+cea2837657af5aa081c4be560300d6fe  dryrun/endhold.txt
+9d6bfbb855fca4c8fc95e91d4c302b20  dryrun/icdpick.txt
+1c021e2c4aa7c9664351b4d590e17d22  dryrun/icdpick_allow.txt
+192e71fcdc279e6ae6cdd26eb0fe1b68  dryrun/icdprof_smoke.txt
+a34f396584220fd2d1050a1ecb23d06d  dryrun/preflight.txt
+8592757e0d644517f3f25b677923c2df  dryrun/putback_sim.txt
+09589f6abc69030fafc024b1d0d507a3  dryrun/round_s6a.a1.plan
+9d7c064f9db1a35f4278492a0d7a3a81  dryrun/round_s6a.a2.plan
+1abe9089e81e1d17d442943eb51e1044  dryrun/round_s6a.a3.plan
+865100aa5178a7e0c333c7bbcc3da9a5  dryrun/round_s6a.b1.plan
+5ae1b177d4748420f5e9ed08f6d1ff75  dryrun/round_s6a.b2.plan
+5cac5d945d43332ebc3a15d9168fd8d7  dryrun/round_s6a.b3.plan
+7e172b46104a6abcafddeb30f6d77e6d  dryrun/round_s6a.c1.plan
+8a020fa7eb202f49c10c44f77c79c883  dryrun/round_s6a.c2.plan
+02c832a91e40c67b2ab8d270ea6562ea  dryrun/round_s6a.c3.plan
+0c52d06402ff0ec5cf20e1d3c4c82b4c  dryrun/round_s6a.c_prof.plan
+a475fc0a85f1a38d36473435976f9e23  dryrun/round_s6a.d3_warm.plan
+c660dae150f953d43316ddc06c3edd1b  dryrun/selftest_cmp_s6a.txt
+068eae1994d123065c59bc8796b7c199  dryrun/selftest_d3cfg.txt
+e632e497be391bc00884d625931e19a4  dryrun/selftest_d3shots_s6a.txt
+838ca2b66e4b85aa77bffe69f0d3e0a4  dryrun/selftest_games_gone.txt
+331411848153ff11627d8fd92eab02ea  dryrun/shots_a.plan
+0395a6f503e977138e7deaa8919346a4  dryrun/shots_c.plan
+056b3a57df8d7d1c86f991a483863af9  dryrun/steps.txt

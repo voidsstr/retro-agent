@@ -1,0 +1,67 @@
+cmp_s6a.py - reduced S6 for NV10 stage S4 on .124 (/home/voidsstr/development/retro-agent/.claude/worktrees/css-v5/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s6a/dryrun/cmp_selftest/good)
+CELLS - DOOM 3 timedemo demo1 usecache, 640x480x32, cfg 5 (4 chips, no AA), vsync off, S4's ICD as the system ICD over system32's glide3x
+  cell     arm     fps frames   secs   row status   mem  ICD build / nv10 mode / combiners / ACTIVE / renderSystem
+  d3_warm  W    12.095   2148  177.6  12.1 ok       180  0.1.107-nv10 / 0 / not found / ARB / ARB
+  a1       A    12.129   2148  177.1  12.1 ok       180  0.1.107-nv10 / 0 / not found / ARB / ARB
+  b1       B    12.136   2148  177.0  12.1 ok       180  0.1.107-nv10 / flat / found / ARB / ARB
+  c1       C    10.061   2148  213.5  10.1 ok       180  0.1.107-nv10 / flat / found / NV10 / NV10
+  a2       A    12.149   2148  176.8  12.1 ok       180  0.1.107-nv10 / 0 / not found / ARB / ARB
+  b2       B    12.170   2148  176.5  12.2 ok       180  0.1.107-nv10 / flat / found / ARB / ARB
+  c2       C    10.056   2148  213.6  10.1 ok       180  0.1.107-nv10 / flat / found / NV10 / NV10
+  a3       A    12.142   2148  176.9  12.1 ok       180  0.1.107-nv10 / 0 / not found / ARB / ARB
+  b3       B    12.136   2148  177.0  12.1 ok       180  0.1.107-nv10 / flat / found / ARB / ARB
+  c3       C    10.066   2148  213.4  10.1 ok       180  0.1.107-nv10 / flat / found / NV10 / NV10
+  c_prof   P    10.028   2148  214.2  10.0 ok       180  0.1.107-nv10 / flat / found / NV10 / NV10
+ARMS (fps from the log: frames / seconds; spread = max - min)
+  A  12.129 12.149 12.142       mean 12.140  spread 0.021 (0.17 %)
+  B  12.136 12.170 12.136       mean 12.147  spread 0.034 (0.28 %)
+  C  10.061 10.056 10.066       mean 10.061  spread 0.009 (0.09 %)
+  d3_warm (warm-up): 12.095 fps - not a result
+  c_prof (RETROGL_PROF): 10.028 fps - not a result
+A vs B: B - A = +0.007 fps (+0.06 %), noise 0.50 % (the larger arm spread, at least 0.5 %): A = B within noise
+C vs A: C - A = -2.079 fps (-17.13 %); C spread 0.09 % - NV10's cost as measured (design section 6.3 estimated 9.2-10.2 fps against ARB's 12.1)
+ICD LOGS (the 'nv10 totals:' line with the most draws; a process writes one per context it closes)
+  d3_warm (W): mode 0, 0 totals line(s); DOT3 draws 902354 with 746418 palette download(s)
+  a1 (A): mode 0, 0 totals line(s); DOT3 draws 902354 with 746418 palette download(s)
+  b1 (B): mode flat, 3 totals line(s), the largest: 0 draw(s) - falloff 0, bump_l 0, spec 0, amb 0, color 0, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 0, lobe tables 0, downloads 0, outside TMU0 0; DOT3 draws 902354 with 746418 palette download(s)
+  c1 (C): mode flat, 9 totals line(s), the largest: 4330103 draw(s) - falloff 912259, bump_l 912259, spec 799610, amb 0, color 1705975, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 799610, lobe tables 1, downloads 1, outside TMU0 0; DOT3 draws 898222 with 743868 palette download(s)
+  a2 (A): mode 0, 0 totals line(s); DOT3 draws 902354 with 746418 palette download(s)
+  b2 (B): mode flat, 3 totals line(s), the largest: 0 draw(s) - falloff 0, bump_l 0, spec 0, amb 0, color 0, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 0, lobe tables 0, downloads 0, outside TMU0 0; DOT3 draws 902354 with 746418 palette download(s)
+  c2 (C): mode flat, 9 totals line(s), the largest: 4330103 draw(s) - falloff 912259, bump_l 912259, spec 799610, amb 0, color 1705975, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 799610, lobe tables 1, downloads 1, outside TMU0 0; DOT3 draws 898222 with 743868 palette download(s)
+  a3 (A): mode 0, 0 totals line(s); DOT3 draws 902354 with 746418 palette download(s)
+  b3 (B): mode flat, 3 totals line(s), the largest: 0 draw(s) - falloff 0, bump_l 0, spec 0, amb 0, color 0, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 0, lobe tables 0, downloads 0, outside TMU0 0; DOT3 draws 902354 with 746418 palette download(s)
+  c3 (C): mode flat, 9 totals line(s), the largest: 4330103 draw(s) - falloff 912259, bump_l 912259, spec 799610, amb 0, color 1705975, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 799610, lobe tables 1, downloads 1, outside TMU0 0; DOT3 draws 898222 with 743868 palette download(s)
+  c_prof (P): mode flat, 9 totals line(s), the largest: 4330103 draw(s) - falloff 912259, bump_l 912259, spec 799610, amb 0, color 1705975, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 799610, lobe tables 1, downloads 1, outside TMU0 0; DOT3 draws 898222 with 743868 palette download(s)
+  DOT3 draws: A [902354, 902354, 902354], B [902354, 902354, 902354], C [898222, 898222, 898222] (B against A's range +- 0.1 %)
+PICTURE RUNS (d3shots_s6a.py: timedemo demo1 with +wait/+screenshot; their fps are not results)
+  shots a (arm A): 0.1.107-nv10 / 0 / not found / ARB / ARB; exit 0, WM_CLOSE, gone in 9 s
+  shots c (arm C): 0.1.107-nv10 / flat / found / NV10 / NV10; 4330103 draw(s) under combiners, unknown 0, soft 0; exit 0, WM_CLOSE, gone in 9 s
+PICTURES (DOOM 3's own screenshots; ref = perf_1217/d3ref llvmpipe ARB2 - a different specular curve)
+  frame  |A-ref|  |C-ref|  lit A  lit C  |C-A|  changed A lit,C black specks
+    300     6.54     6.57  0.705  0.704   0.04    0.00%        0.000%      0
+    900     5.13     5.05  0.878  0.879   0.09    0.00%        0.000%      0
+   1500     2.77     2.83  0.860  1.060   1.26    4.28%        0.000%      0
+   1800     8.85     8.85  0.616  0.616   0.00    0.00%        0.000%      0
+   2100     7.04     7.04  0.738  0.738   0.00    0.00%        0.000%      0
+  sheets: /home/voidsstr/development/retro-agent/.claude/worktrees/css-v5/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s6a/dryrun/cmp_selftest/good/sheets (5: A | C / reference | |C - A| x4) - READ THEM: no black draws, seams or specks is a call for eyes
+FBSHOT (C, during play): ok - tc_clut_applied, kind identity, 4 chip(s), 53 flip(s) during the read; gate ok, sli_chips 4, cfgAALfbCtrl 00000000, PNG c_fbshot.png - a moving demo reads in bands: judge colours within one
+PROFILE (c_prof, RETROGL_PROF): none
+PROBLEMS (0) - the data is not whole or not right:
+  none
+ANSWER NOTES (0) - not passed:
+  none
+RESULT: VALID - PASSED on the numbers (A = B; C's counters clean; every frame there); the pictures still need eyes (sheets/)
+--- the planted faults:
+  !!! a2: drawn by ICD aa5b20e2 0.1.107-nv10, not S4's 26623b36 0.1.107-nv10
+  !!! c2 (arm C): DOOM 3 says combiners found, ACTIVE ['ARB'], renderSystem ARB - arm C must be found, NV10, NV10
+  !!! c3 (arm C): no 'nv10 totals:' line - the close was FORCED (the ICD writes its totals as the context closes)
+  !!! shots c (arm C): DOOM 3 says combiners found, ACTIVE ['ARB'], renderSystem ARB - arm C must be found, NV10, NV10
+  >>> A != B: B is 3.88 % slower than A, beyond the noise (0.50 %) - the switch alone changes the ARB path's speed
+  >>> c1 (C): unknown 12; why soft 3
+  >>> c2 (C): 2 P4 setup(s) outside TMU0
+  >>> frame 900: C is black (max luma 0)
+  >>> frame 1800: c_640x480_3.png missing
+  >>> the fbshot is not clean: !!! tc_clut_kind 'palette': false colours (a palette in the bank the layer reads)
+RESULT: INVALID - 4 problem(s): no answer stands
+SELFTEST ok (0 problem(s); a good set and eleven planted faults)
+GUARD: nothing tried to leave the process (rc 0)
