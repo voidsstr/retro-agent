@@ -1,0 +1,126 @@
+waiter: CS:S jobs gone 20:11:47
+benchfeat: v56k_bench.py: md5 54c0b054 - the one the gate was dry-run with; v56k_aa_round.py: md5 b197dd02 - the one the gate was dry-run with
+benchfeat: ok - DOOM 3 closes get >= 60 s (close_allowance_s, read by close_wait_s), and its CD key is checked before the launch, after the close, after the cell
+start 20:13:47
+S4 = opengl32_retail_v0.1.107-nv10_26623b36.dll (26623b36, 0.1.107-nv10); put back at the end: opengl32_retail_v0.1.100.dll (aa5b20e2)
+== preflight 20:13:47
+  deployhold: 192.168.1.124: no hold
+  no other job on .124: no hold, no CS:S job, no PGO step, no v56k bench for .124
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+HOLD: 192.168.1.124 held by icdnv10s6a/run_step.sh pid 32814 until 2026-12-24 01:13:50
+r_renderer: best
+  (C:\Games\Doom3\base\DoomConfig.cfg: 5487 bytes; nothing of it is printed or kept)
+== piece d3_warm 20:13:50: warm-up, A's knobs - not a result, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-nv10_26623b36.dll - safe-reboots first (cfg 5, the one clean boot)
+!!! piece d3_warm rc=6
+[20:13:50] safe-reboot ...
+[20:16:13]   agent back; settling 150 s
+[20:24:03]   [1/1] d3_warm        doom3:retrogl   640x480x32  NO RESULT: [20:24:03]   0 run(s) not attempted; re-run to resume.  (v56k_bench exit 3)
+!!! icdlog fetch icdlog_d3_warm.log
+!!! piece d3_warm (arm W) did not finish - the rest of the step is skipped
+== put back 20:24:53
+!!! the agent did not answer PROCLIST - nothing checked
+!!! games_gone.py rc=2 (try 1 of 3): the agent did not answer - the ICD is not touched while that is so
+running: quake2.exe - waiting up to 300 s for it to end by itself
+!!! the agent stopped answering PROCLIST while waiting
+!!! games_gone.py rc=2 (try 2 of 3): the agent did not answer - the ICD is not touched while that is so
+voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s6a/run_step.sh: line 215: 153242 Killed                     setsid env --default-signal=INT "$@" 7>&- 8>&-
+!!! games_gone.py rc=137 (try 3 of 3): the agent did not answer - the ICD is not touched while that is so
+!!! the ICD the step found (aa5b20e2) was NOT put back: close DOOM 3 at the box, then python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd /home/voidsstr/development/retro-agent/.claude/worktrees/css-v5/voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/opengl32_retail_v0.1.100.dll --want aa5b20e2 --local, python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s6a/d3cfg.py key and python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py - and only then python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105/gatebox.py release --by "icdnv10s6a/run_step.sh pid 32814" (the hold is KEPT until then)
+!!! the CD key is NOT checked: games_gone.py did not find DOOM 3 gone (rc 137) - python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s6a/d3cfg.py key once it is closed
+  r_renderer: arb -> best (put back; 5486 -> 5487 bytes, read back)
+!!! .124 is NOT as the step found it
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: 26623b36 !!! want aa5b20e2
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: 1 difference(s): C:\WINDOWS\system32\retroicd.dll
+!!! box_state_after.txt differs from box_state_before.txt
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+!!! cmp_s6a.py: RESULT INVALID - a cell, a log or a picture is missing or wrong (the answer does not stand)
+cmp_s6a.py - reduced S6 for NV10 stage S4 on .124 (voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s6a)
+CELLS - DOOM 3 timedemo demo1 usecache, 640x480x32, cfg 5 (4 chips, no AA), vsync off, S4's ICD as the system ICD over system32's glide3x
+  cell     arm     fps frames   secs   row status   mem  ICD build / nv10 mode / combiners / ACTIVE / renderSystem
+  d3_warm  W   (missing)
+  a1       A   (missing)
+  b1       B   (missing)
+  c1       C   (missing)
+  a2       A   (missing)
+  b2       B   (missing)
+  c2       C   (missing)
+  a3       A   (missing)
+  b3       B   (missing)
+  c3       C   (missing)
+  c_prof   P   (missing)
+ARMS (fps from the log: frames / seconds; spread = max - min)
+  A                             (no runs)
+  B                             (no runs)
+  C                             (no runs)
+ICD LOGS (the 'nv10 totals:' line with the most draws; a process writes one per context it closes)
+PICTURE RUNS (d3shots_s6a.py: timedemo demo1 with +wait/+screenshot; their fps are not results)
+  shots a (arm A): (no game log)
+  shots c (arm C): (no game log)
+PICTURES (DOOM 3's own screenshots; ref = perf_1217/d3ref llvmpipe ARB2 - a different specular curve)
+  frame  |A-ref|  |C-ref|  lit A  lit C  |C-A|  changed A lit,C black specks
+    300  (missing: a_640x480_0.png, c_640x480_0.png)
+    900  (missing: a_640x480_1.png, c_640x480_1.png)
+   1500  (missing: a_640x480_2.png, c_640x480_2.png)
+   1800  (missing: a_640x480_3.png, c_640x480_3.png)
+   2100  (missing: a_640x480_4.png, c_640x480_4.png)
+FBSHOT (C, during play): not taken (no shots/c_fbshot.json)
+PROFILE (c_prof, RETROGL_PROF): none
+box_state_after.txt: BOX STATE: 1 difference(s): C:\WINDOWS\system32\retroicd.dll
+local_glides_after.txt: LOCAL GLIDES: none - as found
+d3cfg_after.txt: r_renderer: arb -> best (put back; 5486 -> 5487 bytes, read back)
+PROBLEMS (10) - the data is not whole or not right:
+  !!! d3_warm (arm W): no result row or no DOOM 3 log - the piece did not run or did not finish
+  !!! a1 (arm A): no result row or no DOOM 3 log - the piece did not run or did not finish
+  !!! b1 (arm B): no result row or no DOOM 3 log - the piece did not run or did not finish
+  !!! c1 (arm C): no result row or no DOOM 3 log - the piece did not run or did not finish
+  !!! a2 (arm A): no result row or no DOOM 3 log - the piece did not run or did not finish
+  !!! b2 (arm B): no result row or no DOOM 3 log - the piece did not run or did not finish
+  !!! c2 (arm C): no result row or no DOOM 3 log - the piece did not run or did not finish
+  !!! a3 (arm A): no result row or no DOOM 3 log - the piece did not run or did not finish
+  !!! b3 (arm B): no result row or no DOOM 3 log - the piece did not run or did not finish
+  !!! c3 (arm C): no result row or no DOOM 3 log - the piece did not run or did not finish
+ANSWER NOTES (8) - not passed:
+  >>> c_prof (arm P): no result row or no DOOM 3 log - the piece did not run or did not finish
+  >>> shots a (arm A): no a_qconsole.log - the picture run did not finish
+  >>> shots c (arm C): no c_qconsole.log - the picture run did not finish
+  >>> frame 300: a_640x480_0.png, c_640x480_0.png missing
+  >>> frame 900: a_640x480_1.png, c_640x480_1.png missing
+  >>> frame 1500: a_640x480_2.png, c_640x480_2.png missing
+  >>> frame 1800: a_640x480_3.png, c_640x480_3.png missing
+  >>> frame 2100: a_640x480_4.png, c_640x480_4.png missing
+RESULT: INVALID - 10 problem(s): no answer stands
+done 20:35:01 (exit 1)
+HOLD: 192.168.1.124 held by icdnv10s6a/run_step.sh pid 32814 until 2026-12-24 08:35:01
+!!! the box is NOT as the step found it: the hold is KEPT for 720 min (deployhold's maximum; it expires by itself after that). Put the box back by hand (README.md, "The restore"), then python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105/gatebox.py release --by "icdnv10s6a/run_step.sh pid 32814"

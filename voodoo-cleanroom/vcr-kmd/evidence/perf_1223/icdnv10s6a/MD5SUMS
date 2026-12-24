@@ -3,7 +3,7 @@
 # every other file is this folder's own (dryrun/ holds the dry run's plans and selftest output)
 26623b36a70aae11c9b9b8530ebeac0d  opengl32_retail_v0.1.107-nv10_26623b36.dll
 710379fd5e27a57582e6f7c6cea3a2d1  .gitignore
-3c7b8766fcbbf8169f2c4021881223c5  README.md
+b459113a08afe4abe74529cf84dab469  README.md
 0f3131aa8d2e282a82f641225fc29a8b  run_step.sh
 2b5def0b9599c522abb9568c4ce34135  mkcells_s6a.py
 f1675663b9505a811b9f72a8f528a9fe  cells_s6a.json
@@ -37,3 +37,4 @@ e632e497be391bc00884d625931e19a4  dryrun/selftest_d3shots_s6a.txt
 331411848153ff11627d8fd92eab02ea  dryrun/shots_a.plan
 0395a6f503e977138e7deaa8919346a4  dryrun/shots_c.plan
 056b3a57df8d7d1c86f991a483863af9  dryrun/steps.txt
+7caac8f303589e076de5798371bb6c93  putback_after_user.py

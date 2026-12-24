@@ -1,4 +1,4 @@
-# NV10 stage S4 on `.124`, a reduced S6 step: written and dry-run, NOT RUN
+# NV10 stage S4 on `.124`, a reduced S6 step: run 2026-12-23, INVALID (a person took over the box)
 
 Clean-room lane, 2026-12-23. Our MesaFX ICD over our h5 Glide on the Voodoo 5 6000 in `.124`, cfg 5
 (4 chips, no AA), under our kernel driver `vcr-kmd`.
@@ -11,13 +11,46 @@ Clean-room lane, 2026-12-23. Our MesaFX ICD over our h5 Glide on the Voodoo 5 60
   §7, "The `.124` gate (S6)") cut to arms A, B and C at 640x480. Arms D, E and F need S5's `ratio`
   mode, and F needs `fold`; neither exists yet. The other items left out are listed under "Not in this
   step".
-- **NOT RUN.** Nobody has run it against the box. There is no `READY` file, and the step is not in any
-  queue. Nothing in this folder is committed. At the last dry run (19:32) `.124` was busy:
-  `css_fs_ab.py` held it until 22:43:26 for its D3DFastSetup A/B on the CS:S timedemo, and
-  `css_fs/census_run.py` was running. At the first dry run (18:46) the PGO step `icd0106pgo` held it
-  and was running DOOM 3 cells. The step's preflight refuses to start in either state, and the dry run
-  shows it refusing (`dryrun.txt`).
+- **Run 2026-12-23 19:41-20:35: INVALID, no answer stands.** Only the warm-up ran. Then a person
+  at `.124` took the box over, and the step stopped without arms A, B or C. Details in "The 12-23
+  run" below.
 
+## The 12-23 run
+
+`run_step_1223_194146.log`, `round_s6a/d3_warm/`. The step waited in its preflight while the CS:S
+A/B chain and the first census attempt used the box, and started at 20:13:47.
+
+- **The warm-up W (A's knobs, not a result) ran to the end on S4's ICD:** DOOM 3's timedemo, 2148
+  frames in 179.7 s = **12.0 fps**, the same as the plain 0.1.106 build's 12.1 fps in the PGO step
+  that afternoon (`round_s6a/d3_warm/qconsole_after_by_hand.log`). NV10 was mode 0, so
+  GL_NV_register_combiners was not advertised. The ICD's shutdown was clean: context deleted,
+  board closed, and `grGlideShutdown` returned (`round_s6a/d3_warm/icdlog_after_by_hand.log`).
+- **DOOM 3 was slow to exit:** the bench sent WM_CLOSE at 20:23:15, and `DOOM3.exe` was still in
+  the task list at 20:23:53, although both logs show its shutdown finished.
+- **At 20:23:54 a person at the box closed the agent's console.** The agent logged
+  `console control event 2` (CTRL_CLOSE_EVENT) and shut down. agentwd started it again at 20:25:04.
+  The bench lost the agent mid-cell (`v56k_bench exit 3`), and the step skipped the rest.
+- **At 20:24:11 the person started Quake 2 from its launcher,** while no agent ran. Its FAVAPPLY
+  launch pass is in the agent log. Quake 2 loads the system ICD, so it runs on S4's build
+  (`scope quake2.exe`, NV10 mode 0).
+- **The put-back did not close their game.** `games_gone.py` waits 300 s for every game on the box
+  and then sends each a WM_CLOSE. Its third try was paused (SIGSTOP at 20:30:43) and then killed
+  (20:34:41) before it got that far. The end path then left the ICD alone and KEPT the hold for
+  720 min, until 08:35. `restore_icd.py` also refuses while `quake2.exe` runs.
+- **The box at 20:35:** `system32\retroicd.dll` is S4's `26623b36`, not `aa5b20e2`. Everything
+  else is as found: system32's Glide `d2c099dc`, both game-local retrogl copies `aa5b20e2`, no stray
+  glide3x. DoomConfig.cfg's `r_renderer` is put back to `best`. DOOM 3's key was checked by hand at
+  20:41 and is intact (`d3cfg_key_by_hand.txt`).
+- **`putback_after_user.py`** (started 20:37, log `putback_by_hand.log`) checks `PROCLIST` every
+  180 s. After two idle looks in a row it runs the restore below: `restore_icd.py --local`,
+  `d3cfg.py key`, `box_state.py` against `box_state_before.txt`, and `local_glides.py`. A look is idle
+  only when every process is one of the box's ordinary background ones. It never releases the hold.
+
+**Fix before the re-run.** `games_gone.py` treats every game on the box as the step's own. A
+person's game is not, and the put-back would have closed it after five minutes. The put-back should
+close only what the step started, by pid, as `d3shots_s6a.py` does. Any other game means the box is
+in use: leave it alone, keep the hold, and say so. The census run (`../css_fs/census_run.py`) was
+stopped at 20:31 for the same reason. It deploys a display driver and restarts the box.
 ## The ICD
 
 `opengl32_retail_v0.1.107-nv10_26623b36.dll`. This is the S4 **review's** DLL:

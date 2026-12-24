@@ -1,0 +1,2 @@
+r_renderer: best
+  (C:\Games\Doom3\base\DoomConfig.cfg: 5487 bytes; nothing of it is printed or kept)

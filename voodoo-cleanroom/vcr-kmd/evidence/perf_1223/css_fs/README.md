@@ -75,7 +75,7 @@ the multi-game check 0x11 waits on before it can be a default.
   If `.124` does not answer at that moment, it keeps trying for 20 minutes and then says, loudly,
   that the value may still be set and how to remove it.
 
-## Then: G49's census on the same timedemo (`census_run.py`, armed 2026-12-23 19:13, not yet run; its first attempt refused at 20:11 on a status check of its own, before changing anything, and it was re-armed behind the NV10 S6a step)
+## Then: G49's census on the same timedemo (`census_run.py`, armed 2026-12-23 19:13, not yet run; its first attempt refused at 20:11 on a status check of its own, before changing anything; re-armed behind the NV10 S6a step, it was stopped at 20:31 because a person was using `.124` - it deploys a display driver and restarts the box, so it waits until they are done)
 
 G49's census (`../../../docs/d3d-plan.md` G49; 513 what 45-50) counts, per Direct3D context,
 what each drawing family drew and what the strip and fan planner would send if it were built -

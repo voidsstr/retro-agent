@@ -1,0 +1,26 @@
+[20:18:43] box 192.168.1.124 NSC-C543575F526  agent 1.106.2
+[20:18:44] crash dialogs suppressed: {'DoReport': '0x0', 'ShowUI': '0x0', 'ErrorMode': '0x2', 'VisualNotification': '0x0'}
+[20:18:44] gpu  vcr-kmd Voodoo 5 6000 (open driver)  64 MB  (0x121A:0x0009)
+[20:18:44] glide settings key: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide
+[20:18:44] quiescing background processes
+[20:18:47] matrix: 1 run(s)
+[20:18:47] capturing software versions (driver files, game binaries, OS, agent)
+[20:18:48]   Glide settings in force (env > HKCU > HKLM 3dfxvs\Device0\glide): FX_GLIDE_2PPC=1 FX_GLIDE_ALLOC_COLOR=-1 FX_GLIDE_ANALOG_SLI=1 FX_GLIDE_BPP=16 FX_GLIDE_LOD_BIAS=0 FX_GLIDE_LOD_DITHER=0 FX_GLIDE_SWAPINTERVAL=1 FX_GLIDE_SWAPPENDINGCOUNT=1 FX_GLIDE_TAA_TOGGLE_KEY=* FX_GL_16BPP_ZPRECISION=1 FX_GL_32BPP_ZPRECISION=1 FX_GL_COMPRESS_LEGACY_TEXTURES=1 FX_GL_FORCE_16BPP_TEXTURES=0 FX_GL_GUARDBAND_ENABLED=0 FX_GL_HSR=0 SSTH3_ALPHADITHERMODE=3 SSTH3_SLI_AA_CONFIGURATION=5
+[20:18:48]   every launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per cell> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) RETROGL_COLOR16=(unset) RETROGL_EMULATE=(unset) RETROGL_DOT3=(unset) RETROGL_CUBEMAP=(unset) RETROGL_STENCIL2S=(unset) RETROGL_ZBIAS=(unset) RETROGL_AA_LOD_BIAS=(unset) RETROGL_TNL_COMPACT=(unset) RETROGL_TNL_REUSE=(unset) RETROGL_VBO=(unset) FX_GLIDE_OSD=(blank: unset, over the Glide key) FX_GLIDE_OSD_KEY=(blank: unset, over the Glide key) FX_GLIDE_OSD_POS=(blank: unset, over the Glide key) FX_GLIDE_AA_FILTER=(blank: unset, over the Glide key) FX_GLIDE_AA_LOD_BIAS=(blank: unset, over the Glide key) FX_GLIDE_AA8_ROOKS=(blank: unset, over the Glide key) RETROGL_NV10=(unset) - a value above for one of these names does not reach a run
+[20:18:49]   DOOM 3: C:\Games\Doom3\DOOM3.exe  5832704 B  md5 7cd77c22b38c
+[20:18:49]   glide3x: 1096413 B  md5 d2c099dcec69
+[20:18:49]   icd: 2646009 B  md5 8912a1388a15
+[20:18:49]   vcr_display: 140670 B  md5 52818d769bdd
+[20:18:49]   vcr_miniport: 138035 B  md5 acded001a955
+[20:18:49] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s6a/round_s6a/d3_warm/d3_warm/versions.json
+[20:18:51]     doom3:retrogl loads icd C:\WINDOWS\system32\retroicd.dll md5 26623b36a70a, glide3x C:\WINDOWS\system32\glide3x.dll md5 d2c099dcec69
+[20:18:51] [1/1]
+[20:18:57] --- DOOM 3 [opengl-cleanroom-0.1.107-nv10]  640x480x32  cfg=5 (4chip-noaa)
+[20:23:48]     !! error: ConnectionRefusedError: [Errno 111] Connect call failed ('192.168.1.124', 9898)  at graceful_kill:305 > exec_:216 > cmd:202
+[20:23:48]     could not close DOOM3.exe after the error (ConnectionRefusedError) - LATER CELLS MAY RUN BESIDE IT
+[20:23:48] !! GAME CONFIG NOT PUT BACK for DOOM 3: ConnectionRefusedError: [Errno 111] Connect call failed ('192.168.1.124', 9898)
+[20:23:48]    base\doomkey stays as it is on the box: the next DOOM 3 cell checks it before its launch, puts the library's copy back or refuses the cell
+[20:23:48]     (could not determine board health)
+[20:24:03] AGENT IS NOT ANSWERING - stopping the campaign here.
+[20:24:03]   135/139/445 open with 9898 refused means the agent died, not the box; it needs restarting on the machine.
+[20:24:03]   0 run(s) not attempted; re-run to resume.

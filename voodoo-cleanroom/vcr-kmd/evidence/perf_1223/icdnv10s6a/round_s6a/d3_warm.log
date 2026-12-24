@@ -1,0 +1,8 @@
+[20:13:50] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 1 timed cell(s), shots none
+[20:13:50]   the box is already held by icdnv10s6a/run_step.sh pid 32814 until 2026-12-24 01:13:50 (not this round's hold)
+[20:13:50] safe-reboot ...
+[20:16:13]   agent back; settling 150 s
+[20:18:43]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[20:24:03]   [1/1] d3_warm        doom3:retrogl   640x480x32  NO RESULT: [20:24:03]   0 run(s) not attempted; re-run to resume.  (v56k_bench exit 3)
+[20:24:33]   !!! the agent stopped answering after d3_warm - the box has probably frozen. A frozen .124 needs its power cut; on return the kernel disarms AA itself (SliAALive). Stopping.
+[20:24:53]   box not answering - nothing disarmed (the kernel does it at the next boot)

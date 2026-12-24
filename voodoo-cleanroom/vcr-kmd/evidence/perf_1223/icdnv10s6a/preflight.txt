@@ -1,0 +1,2 @@
+  deployhold: 192.168.1.124: no hold
+  no other job on .124: no hold, no CS:S job, no PGO step, no v56k bench for .124
