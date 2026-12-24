@@ -16,6 +16,12 @@ with their md5 in their names, against 094k's (perf_1222/glide094k/).
 * the checks catch what they exist for: an SSE2 instruction patched in, a new import, a changed function.
 
 Absent DLLs, objdump, mingw or a clone with the pinned commits: SKIPPED loudly, never passed.
+
+P2 (094n, SHADOW_P2; the DLLs of voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2/, archived in
+~/.retro-fleet/v5-builds/glide094n/): the same checks against 094m's DLLs - exports and imports exactly
+094m's (mode 1's QueryPerformanceCounter/Frequency are resolved through GetProcAddress, Sleep was imported
+already), no SSE2 in the C DLL and only 094k's guarded probe in the asm one, the knobs (LEAD and BW too) in
+the DLL, the build record naming SHADOW_P2 and the files, and the commit switched off still 094k's code.
 """
 import hashlib
 import os
@@ -28,7 +34,7 @@ from pathlib import Path
 import pytest
 
 import fork_source_support as fss
-from h5shadow_support import ROOT, SHADOW, K094, clone_with
+from h5shadow_support import ROOT, SHADOW, SHADOW_P2, K094, clone_with
 
 EV = ROOT / "voodoo-cleanroom" / "vcr-kmd" / "evidence" / "perf_1223" / "glide094m_shadow"
 K = ROOT / "voodoo-cleanroom" / "vcr-kmd" / "evidence" / "perf_1222" / "glide094k"
@@ -287,3 +293,102 @@ def test_offdiff_refuses_two_image_bases(off_build, tmp_path):
     moved.write_bytes(bytes(data))
     r = _offdiff(clone, REF["c"], moved)
     assert r.returncode == 2 and "RESULT: REFUSED - the image bases differ" in r.stdout, r.stdout[-1500:]
+
+
+# ---- P2 (094n): the BUILT DLLs of the P2 step --------------------------------------------------
+EV2 = ROOT / "voodoo-cleanroom" / "vcr-kmd" / "evidence" / "perf_1224" / "glide094n_p2"
+SWITCHES_P2 = SWITCHES + (b"FX_GLIDE_SHADOWFIFO_LEAD\0", b"FX_GLIDE_SHADOWFIFO_BW\0", b"QueryPerformanceCounter\0",
+                          b"QueryPerformanceFrequency\0", b"bytes_trickle")
+
+
+def staged_p2(kind):
+    dlls = sorted(EV2.glob(f"glide3x_h5_094n_p2_{kind}_*.dll"))
+    if not dlls or OBJDUMP is None:
+        pytest.skip(f"no staged 094n {kind} DLL or no mingw objdump - the BUILT P2 {kind} DLL is NOT checked")
+    assert len(dlls) == 1, dlls
+    d = dlls[0]
+    tag = d.stem.rsplit("_", 1)[1]
+    assert hashlib.md5(d.read_bytes()).hexdigest().startswith(tag), f"{d.name}: md5 does not match its name"
+    return d
+
+
+@pytest.mark.parametrize("kind", ["c", "x86"])
+def test_p2_loads_on_xp_and_exports_and_imports_what_094m_does(kind):
+    d = staged_p2(kind)
+    m = staged(kind)                       # 094m's: the P1 DLL the P2 build must match
+    r, ok = report(d, m)
+    assert ok, r
+    assert not r["xp_problems"], r["xp_problems"]
+    se = r["same_exports"]
+    assert r["exports"] >= 390, r["exports"]
+    for k in ("exports_only_here", "exports_only_in_ref", "ordinals_differ", "imports_only_here",
+              "imports_only_in_ref"):
+        assert se[k] == [], (k, se[k])
+    assert set(r["imports"]) == {"advapi32.dll", "ddraw.dll", "gdi32.dll", "kernel32.dll", "msvcrt.dll",
+                                 "user32.dll"}, r["imports"]
+
+
+@pytest.mark.parametrize("kind", ["c", "x86"])
+def test_p2_nothing_needs_sse2(kind):
+    d = staged_p2(kind)
+    r, _ok = report(d, REF[kind]) if REF[kind].exists() else report(d, d)
+    isa = r["isa"]
+    assert isa["sse2_unexpected"] == [], isa["sse2_unexpected"]
+    if kind == "c":
+        assert isa["sse2_or_later"] == [], isa["sse2_or_later"]
+    else:
+        assert len(isa["sse2_or_later"]) == 1 and isa["sse2_or_later"][0].startswith("_check_feature"), \
+            isa["sse2_or_later"]
+
+
+@pytest.mark.parametrize("kind", ["c", "x86"])
+def test_p2_the_switch_and_its_knobs_are_in_the_dll(kind):
+    data = staged_p2(kind).read_bytes()
+    missing = [s for s in SWITCHES_P2 if s not in data]
+    assert not missing, missing
+
+
+def _rdtsc_functions(dll):
+    dis = subprocess.run([OBJDUMP, "-d", "--no-show-raw-insn", str(dll)], capture_output=True, text=True,
+                         check=True).stdout
+    fn, where = None, set()
+    for line in dis.splitlines():
+        if line.endswith(">:"):
+            fn = line.split("<", 1)[1][:-2]
+        elif "\trdtsc" in line:
+            where.add(fn)
+    return where
+
+
+def test_p2_rdtsc_is_in_the_shadow_only():
+    """mode 1's clock: the functions that read the TSC in 094n and not in 094m (whose rdtsc is FIFOSTAT's,
+    094l's, inlined into MakeRoom and grBufferSwap) are the shadow's own - never a packet writer"""
+    n, m = _rdtsc_functions(staged_p2("c")), _rdtsc_functions(staged("c"))
+    new = n - m
+    assert new, "no new rdtsc in the P2 C DLL: mode 1 has no clock"
+    bad = sorted(f for f in new if not re.search(r"(?i)shadow|h5sf|sfg", f or ""))
+    assert not bad, f"rdtsc outside the shadow: {bad} (094n reads it in {sorted(n)}, 094m in {sorted(m)})"
+    assert m <= n, f"094m's own TSC reads are gone: {sorted(m - n)}"
+
+
+def test_p2_the_record_names_the_pinned_commit_and_the_staged_files():
+    rec = EV2 / "BUILT_FROM.txt"
+    assert rec.exists(), f"{rec} is missing"
+    text = rec.read_text()
+    assert f"commit {SHADOW_P2}" in text, "the P2 DLLs are not recorded as built from SHADOW_P2"
+    for kind in ("c", "x86"):
+        dlls = sorted(EV2.glob(f"glide3x_h5_094n_p2_{kind}_*.dll"))
+        if not dlls:
+            pytest.skip(f"no staged 094n {kind} DLL - the build record is NOT checked")
+        d = dlls[0]
+        md5 = hashlib.md5(d.read_bytes()).hexdigest()
+        assert f"{d.name} md5 {md5} bytes {d.stat().st_size}" in text, f"{d.name} is not in the record"
+
+
+@pytest.mark.parametrize("kind", ["c", "x86"])
+def test_p2_switched_off_the_build_is_094ks_code(tmp_path, kind):
+    if not REF[kind].exists():
+        pytest.skip(f"no 094k {kind} DLL - the switched-off P2 build was NOT compared")
+    clone, out = _build_off(tmp_path, kind, commit=SHADOW_P2)
+    r = _offdiff(clone, REF[kind], out, newer=SHADOW_P2)
+    assert r.returncode == 0 and "RESULT: OK" in r.stdout, r.stdout[-3000:] + r.stderr[-2000:]

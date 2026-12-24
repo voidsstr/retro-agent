@@ -1,4 +1,4 @@
-"""Shared by the h5 Glide SHADOWFIFO P1 tests (test_h5_shadowfifo.py, test_h5_shadow_policy.py,
+"""Shared by the h5 Glide SHADOWFIFO P1 and P2 tests (test_h5_shadowfifo.py, test_h5_shadow_policy.py,
 test_h5_shadow_coverage.py, test_h5_shadow_artifact.py): the pinned fork commits and the way the
 TRUE fork source is read - from a clone's object store at test time (git show <commit>:<path>),
 never copied into this repo.
@@ -25,6 +25,9 @@ SHADOW = "7b4d28e4713cea19a3c82dc69509775eb3c90d17"
 # the build the reviews read (e3c0992): the tests that encode a review fix run it too and must see it FAIL
 SHADOW_R1 = "e3c0992d3b875a78622883572ef19d79e228bc26"
 K094 = "83a06f24503bacbec7f947d5e684fcf7d21fa292"      # retro3dfx-094k-h9, the build 094m must equal when off
+# h5 SHADOWFIFO P2 (094n, branch retro3dfx-094n-trickle): mode 1, the trickle, on top of SHADOW. The
+# tests that judge P1 stay pinned to SHADOW; the P2 tests (and the P1 tests re-run on P2) use this.
+SHADOW_P2 = "185e73309174ef26773d9437fab5213a86ede907"
 GIT = shutil.which("git")
 
 

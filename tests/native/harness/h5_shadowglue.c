@@ -40,8 +40,14 @@
  * unmapping, the log appended with CreateFileA/WriteFile. The registry and the environment stay
  * simulated there too (they are hwcGetenv's sources, not the kernel's).
  *
+ * P2 (094n, mode 1) also needs the TSC: on the host H5SF_HAVE_TSC() and H5SF_TSC() are a simulated
+ * CPU (notsc: no TSC bit) whose clock runs at 2004.54 MHz, QueryPerformanceFrequency/Counter (through
+ * GetProcAddress, as the glue resolves them; qpcfail: the call fails, qpcstuck: the counter does not
+ * move) run a 3.579545 MHz counter, and Sleep(ms) moves both. Built for Windows they are the real CPU
+ * and kernel32 (the glue's own CPUID test and rdtsc). A P1 (094m) glue never calls any of them.
+ *
  * Arguments: ops=<op><ctx>... (o open, r reopen, c close, t the transport handed out, w a packet,
- * W a packet larger than the aliased window, d a sync point's drain; ctx 1 or 2), env:NAME=VALUE,
+ * W a packet larger than the aliased window, d a sync point's drain, s 2 ms pass; ctx 1 or 2), env:NAME=VALUE,
  * hkcu:NAME=VALUE, hklm:NAME=VALUE, hkcudw:NAME=N, hklmdw:NAME=N, windowed=1, pixel=N, aaf=1,
  * nohw=1, bump=0, fence=N, fifo=BYTES, and the faults nok32, noproc=NAME, nosection, noreserve,
  * noplain, noalias (views that do not alias), viewfail=N (the first N views fail),
@@ -196,6 +202,8 @@ static unsigned long hxCalls;                 /* kernel32 calls the glue made */
 static int fNoK32, fNoSection, fNoReserve, fNoPlain, fNoAlias;
 static char fNoProc[64];
 static unsigned long fViewFail, fViewFailAt, hxViewCalls;
+static int fNoTsc, fQpcFail, fQpcStuck;
+static unsigned long hxSleeps, hxQpcCalls, hxTscReads;
 
 #define HX_SECTIONS 64
 static struct { HANDLE h; int fd, handleOpen, destroyed; unsigned long views; } hxSec[HX_SECTIONS];
@@ -586,6 +594,64 @@ static DWORD hxGetCurrentProcessId(void)
   return 4242;                                /* the log's pid=, the same on every run */
 }
 
+/* mode 1's clocks (P2). The host: a TSC at 2004.54 MHz and a 3.579545 MHz performance counter, both
+ * moved by Sleep and by every read; Windows: the real ones, counted */
+#if HX_WIN32
+typedef LARGE_INTEGER HX_LI;
+#else
+typedef union { struct { DWORD LowPart; long HighPart; } u; long long QuadPart; } HX_LI;
+typedef HX_LI LARGE_INTEGER;
+static unsigned long long hxClockNs = 1000000000ull;     /* simulated time */
+static unsigned long long hx_tsc_sim(void)
+{
+  hxTscReads++;
+  hxClockNs += 6;
+  return (unsigned long long) ((double) hxClockNs * 2.00454);
+}
+#define H5SF_HAVE_TSC() (!fNoTsc)
+#define H5SF_TSC() ((h5sf_u64) hx_tsc_sim())
+static void hxSleep(DWORD ms)
+{
+  hxCalls++;
+  hxSleeps++;
+  hxClockNs += (unsigned long long) ms * 1000000ull;
+}
+#define Sleep hxSleep
+#endif
+static BOOL WINAPI hxQueryPerformanceFrequency(HX_LI *f)
+{
+  hxCalls++;
+  hxQpcCalls++;
+  if (fQpcFail)
+    return 0;
+#if HX_WIN32
+  return QueryPerformanceFrequency(f);
+#else
+  f->QuadPart = 3579545;
+  return 1;
+#endif
+}
+static BOOL WINAPI hxQueryPerformanceCounter(HX_LI *c)
+{
+  static long long stuck = -1;
+  hxCalls++;
+  hxQpcCalls++;
+  if (fQpcFail)
+    return 0;
+#if HX_WIN32
+  if (!QueryPerformanceCounter(c))
+    return 0;
+#else
+  c->QuadPart = (long long) (hxClockNs * 3579545ull / 1000000000ull);
+#endif
+  if (fQpcStuck) {
+    if (stuck < 0)
+      stuck = c->QuadPart;
+    c->QuadPart = stuck;
+  }
+  return 1;
+}
+
 static FARPROC hxGetProcAddress(HMODULE m, LPCSTR name)
 {
   hxCalls++;
@@ -603,6 +669,8 @@ static FARPROC hxGetProcAddress(HMODULE m, LPCSTR name)
   if (!strcmp(name, "VirtualAlloc")) return (FARPROC) hxVirtualAlloc;
   if (!strcmp(name, "VirtualFree")) return (FARPROC) hxVirtualFree;
   if (!strcmp(name, "WriteFile")) return (FARPROC) hxWriteFile;
+  if (!strcmp(name, "QueryPerformanceFrequency")) return (FARPROC) hxQueryPerformanceFrequency;
+  if (!strcmp(name, "QueryPerformanceCounter")) return (FARPROC) hxQueryPerformanceCounter;
   FAIL("GetProcAddress(\"%s\"): an entry the glue should not need", name);
   return NULL;
 }
@@ -871,6 +939,13 @@ static void hx_op(char op, int c)
     if (!gc->sf.on)
       hx_check_card(c, where);
     break;
+  case 's':                                    /* time passes (2 ms): mode 1's model drains, the next room check trickles */
+#if HX_WIN32
+    Sleep(2);
+#else
+    hxClockNs += 2000000ull;
+#endif
+    break;
   case 'd':                                    /* a sync point: grBufferSwap's end */
     H5SF_DRAIN(gc, H5SF_D_SWAP);
     hx_check_card(c, where);
@@ -944,6 +1019,9 @@ int main(int argc, char **argv)
     else if (!strcmp(a, "noalias")) fNoAlias = 1;
     else if (!strncmp(a, "viewfail=", 9)) fViewFail = strtoul(a + 9, NULL, 0);
     else if (!strncmp(a, "viewfailat=", 11)) fViewFailAt = strtoul(a + 11, NULL, 0);
+    else if (!strcmp(a, "notsc")) fNoTsc = 1;
+    else if (!strcmp(a, "qpcfail")) fQpcFail = 1;
+    else if (!strcmp(a, "qpcstuck")) fQpcStuck = 1;
     else FATAL("unknown argument %s", a);
   }
   if (cfg.fifo & 0xfff)
@@ -961,8 +1039,12 @@ int main(int argc, char **argv)
     hx_op(ops[i], ops[i + 1] - '1');
   }
 
-  printf("CFG requested=%d mode=%d cap=%lu slice=%lu alias=%d badknob=%d log=%s\n", sfgCfg.requested,
+  printf("CFG requested=%d mode=%d cap=%lu slice=%lu alias=%d badknob=%d log=%s", sfgCfg.requested,
          sfgCfg.mode, sfgCfg.cap, sfgCfg.slice, sfgCfg.alias, sfgCfg.badKnob, sfgLog[0] ? sfgLog : "-");
+#ifdef H5SF_D_TRICKLE
+  printf(" lead=%lu bw=%lu tsc_hz=%llu", sfgCfg.lead, sfgCfg.bw, (unsigned long long) sfgTscHz);
+#endif
+  printf("\n");
   for (c = 0; c < HX_CTX; c++) {
     const h5sf_state *s = &hxCtx[c].sf;
     if (!hxUsed[c])
@@ -972,6 +1054,11 @@ int main(int argc, char **argv)
            h5sfRefuseName[(s->refused >= 0 && s->refused < H5SF_R_N) ? s->refused : 0],
            h5sfDisarmName[(s->disarm >= 0 && s->disarm < H5SF_X_N) ? s->disarm : 0], s->views, s->cap,
            s->slice, s->keep, s->window, s->opens, hx_sf_zero(&hxCtx[c]));
+#ifdef H5SF_D_TRICKLE
+    printf("CTXP2 %d trickle=%d lead=%lu bw=%lu tsc=%lu cpb16=%lu lead_cyc=%lu line_cyc=%lu ring=%d trickled=%llu\n",
+           c + 1, s->trickle, s->lead, s->bw, s->tscMhz, s->cpb16, s->leadCyc, s->lineCyc, s->ring != NULL,
+           (unsigned long long) s->bytes[H5SF_D_TRICKLE]);
+#endif
     if (hxIsOpen[c])
       FAIL("context %d was left open: a case must close every context", c + 1);
   }
@@ -1008,9 +1095,10 @@ int main(int argc, char **argv)
   hx_check_armed("at the end");
   printf("RESULT calls=%lu sections=%d sections_open=%d sections_alive=%d views_mapped=%d allocs_live=%d "
          "files_open=%d file_opens=%lu view_calls=%lu armed=%lu fence=%ld card_stores=%llu card_fences=%llu "
-         "reg_reads=%lu more_data=%lu alias_checks=%lu win32=%d\n", hxCalls, hxNSec, sections_open, sections_alive,
+         "reg_reads=%lu more_data=%lu alias_checks=%lu win32=%d sleeps=%lu qpc_calls=%lu tsc_reads=%lu\n", hxCalls, hxNSec, sections_open, sections_alive,
          views, allocs, files, hxFileOpens, hxViewCalls, _grShadowArmed, (long) _GlideRoot.environment.fenceLimit,
-         hxCardStores, hxCardFences, hxRegReads, hxMoreData, hxAliasChecks, HX_WIN32);
+         hxCardStores, hxCardFences, hxRegReads, hxMoreData, hxAliasChecks, HX_WIN32, hxSleeps, hxQpcCalls,
+         hxTscReads);
   printf("%s: %lu failure(s)\n", hxFailures ? "FAILED" : "PASSED", hxFailures);
   return hxFailures ? 1 : 0;
 }

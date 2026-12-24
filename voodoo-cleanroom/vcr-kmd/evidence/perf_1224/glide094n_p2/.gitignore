@@ -1,0 +1,7 @@
+# the candidate DLLs live on the dev host only (BUILT_FROM.txt; archived in ~/.retro-fleet/v5-builds/glide094n/)
+*.dll
+# the step's arming file is never committed
+READY
+# what a run writes, until it is reviewed
+run/
+*.tga

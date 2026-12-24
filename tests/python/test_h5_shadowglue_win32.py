@@ -14,6 +14,7 @@ runs the same cases with the same expectations (test_h5_shadowglue.CASES / probl
   H5SHADOW_WINE=1 python3 -m pytest tests/python/test_h5_shadowglue_win32.py   Wine 8 (retro-wine:bookworm, docker)
   python3 tests/python/test_h5_shadowglue_win32.py --wine [--record]           the same, as a CLI
   python3 tests/python/test_h5_shadowglue_win32.py --xpvm [--record]           the XP build VM's agent, 127.0.0.1:19898
+  ... --p2                                                                      P2's glue (094n, SHADOW_P2) and cases
 
 --record writes checks/glue_wine.txt or checks/glue_xpvm.txt in the gate folder. The XP run uses
 only C:\\h5glue in the build VM and removes it, read back gone; it never touches a fleet box.
@@ -36,6 +37,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from h5shadow_support import ROOT, SHADOW  # noqa: E402
 import test_h5_shadowglue as G  # noqa: E402
+import test_h5_shadowglue_p2 as P  # noqa: E402
 
 MINGW = "i686-w64-mingw32-gcc"
 IMAGE = "retro-wine:bookworm"
@@ -45,6 +47,19 @@ HOST_ONLY = {"log_too_long": "a host path of MAX_PATH + 1 characters",
 WIN_CASES = [n for n in sorted(G.CASES) if n not in HOST_ONLY]
 XPVM = ("127.0.0.1", 19898, "retro-agent-secret")
 XP_DIR = "C:\\h5glue"
+
+
+def configure_p2():
+    """P2 (094n, SHADOW_P2): its glue, its cases (test_h5_shadowglue_p2.win32_cases: mode 1 against the real
+    QueryPerformanceCounter/Frequency, Sleep and rdtsc), its v2 log lines; the record in the P2 step's checks/"""
+    global SHADOW, GATE, WIN_CASES
+    from h5shadow_support import SHADOW_P2
+    SHADOW = SHADOW_P2
+    GATE = ROOT / "voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2"
+    G.CASES = P.win32_cases()
+    G.LINE_VERSION = "v2"
+    HOST_ONLY.update(P.WIN32_HOST_ONLY)
+    WIN_CASES = [n for n in sorted(G.CASES) if n not in HOST_ONLY]
 
 
 def exe_name(case):
@@ -153,6 +168,19 @@ def test_the_glue_under_wine(tmp_path):
     assert not bad, json.dumps(bad, indent=1)[:6000]
 
 
+@pytest.mark.skipif(os.environ.get("H5SHADOW_WINE") != "1",
+                    reason="opt-in: H5SHADOW_WINE=1 runs P2's glue under Wine in docker (about a minute)")
+def test_the_p2_glue_under_wine(tmp_path, monkeypatch):
+    for mod, name in ((sys.modules[__name__], "SHADOW"), (sys.modules[__name__], "GATE"),
+                      (sys.modules[__name__], "WIN_CASES"), (G, "CASES"), (G, "LINE_VERSION")):
+        monkeypatch.setattr(mod, name, getattr(mod, name))
+    monkeypatch.setattr(sys.modules[__name__], "HOST_ONLY", dict(HOST_ONLY))
+    configure_p2()
+    got, _ = run_wine(tmp_path)
+    bad = {n: p for n, p in got.items() if p}
+    assert not bad, json.dumps(bad, indent=1)[:6000]
+
+
 # ---------------------------------------------------------------- the XP build VM
 async def _xp_run(work, exes):
     sys.path.insert(0, str(ROOT))
@@ -244,8 +272,10 @@ def record(kind, got, meta, out):
 def main(argv):
     import tempfile
     kinds = [a[2:] for a in argv if a in ("--wine", "--xpvm")]
-    if len(kinds) != 1 or set(argv) - {"--wine", "--xpvm", "--record"}:
+    if len(kinds) != 1 or set(argv) - {"--wine", "--xpvm", "--record", "--p2"}:
         sys.exit(__doc__)
+    if "--p2" in argv:
+        configure_p2()
     kind = kinds[0]
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as td:
         work = Path(td)

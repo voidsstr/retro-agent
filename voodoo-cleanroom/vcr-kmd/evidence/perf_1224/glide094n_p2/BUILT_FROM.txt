@@ -1,0 +1,17 @@
+OUR h5 Glide 3 (Voodoo 4/5), the clean-room lane - fork voidsstr/retro3dfx-glide, branch retro3dfx-094n-trickle
+commit 185e73309174ef26773d9437fab5213a86ede907
+  = retro3dfx-094m-shadow-r2 (7b4d28e: 094k-h9 83a06f2 + 094l FIFOSTAT a23e3d1 + P1) + the shadow FIFO's P2 (185e733:
+    FX_GLIDE_SHADOWFIFO=1, the trickle at Glide's own room checks, packet-bounded, no fence per slice)
+built 2026-12-24 13:54 UTC on the dev host: bash <scratch>/build-stack.sh <scratch>/build --h5-only
+  (that build-stack.sh is byte-identical to voodoo-cleanroom/build-stack.sh: mingw gcc-13, -O2 -ffast-math -march=pentium3
+   -mtune=pentium3 -mfpmath=sse, the same flags as 094k and 094m; <scratch>/build/retro3dfx-glide is
+   `git archive 185e733` of the shared clone, so the tree is exactly the commit; nasm 2.16.03 from voodoo-cleanroom/build/nasm-install)
+glide3x_h5_094n_p2_c_8da9eb23.dll md5 8da9eb2363e16b8ef910fa0bed7854a9 bytes 1201308
+  out/glide3x_h5.dll - the C triangle setup; the step's candidate
+glide3x_h5_094n_p2_x86_2d4c2d2b.dll md5 2d4c2d2b2e1eb3408f790987c735f7c3 bytes 1259731
+  out/glide3x_h5_x86.dll - the asm triangle setup; the shadow REFUSES to arm in it (R_ASM). NOT staged by the step.
+  Its one SSE2 instruction (_check_feature: xorpd %xmm0,%xmm0) is 094k's own CPUID-guarded probe.
+archived: ~/.retro-fleet/v5-builds/glide094n/ (the two DLLs, build.log, MD5SUMS)
+references: ../../perf_1223/glide094m_shadow/glide3x_h5_094m_shadow_c_f202aa9a.dll (P1, the imports/exports reference),
+            ../../perf_1222/glide094k/glide3x_h5_094k_c_1a9c053b.dll, glide3x_h5_094k_x86_9b869ed6.dll (the switched-off reference)
+A rebuild of the same commit gives another md5 (the PE link time changes).

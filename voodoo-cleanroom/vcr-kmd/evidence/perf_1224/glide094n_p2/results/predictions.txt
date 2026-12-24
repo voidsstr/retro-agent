@@ -1,0 +1,21 @@
+predict_p2.py - the re-calibrated simulator (shadowsim2.py md5 3647d8ff) on the archived FIFOSTAT traces
+frame-rate change against direct mode, %; central = calibration A; within = the 29 calibrations within the 1-point tolerance; NO-GO = B-call, B-call-rt3+, B-call-rt3-, B-call-last3, B-joint
+split = the share of the copied bytes at Glide's sites (the trickle) / forced (the cap) / at sync drains
+
+RtCW 1024x768x16
+  sim      central  +5.93 %  within  +0.64 to  +6.29 %  NO-GO  +0.64 to  +1.23 %   split  71.1 /  27.2 /   1.7 %  (site share 68.0-76.6 % within); cap copies 133.4, copies 1354, 678 KB a frame
+  built    central  +5.16 %  within  -0.08 to  +5.54 %  NO-GO  -0.08 to  +0.53 %   split  77.2 /  21.6 /   1.2 %  (site share 72.9-82.8 % within); cap copies 9.0, copies 1361, 678 KB a frame
+
+Quake III 1024x768x16
+  sim      central  +0.68 %  within  -3.78 to  +1.31 %  NO-GO  -3.10 to  -2.23 %   split  93.6 /   2.0 /   4.3 %  (site share 92.0-95.6 % within); cap copies 4.1, copies 936, 261 KB a frame
+  built    central  +0.52 %  within  -3.90 to  +1.05 %  NO-GO  -3.32 to  -2.43 %   split  93.4 /   2.5 /   4.1 %  (site share 91.4-95.5 % within); cap copies 0.4, copies 954, 261 KB a frame
+
+Serious Sam TSE 1024x768x32
+  sim      central  +0.26 %  within  -4.30 to  +0.71 %  NO-GO  -3.75 to  -2.89 %   split  90.8 /   8.3 /   0.8 %  (site share 88.4-93.9 % within); cap copies 55.9, copies 3804, 849 KB a frame
+  built    central  +0.00 %  within  -4.47 to  +0.38 %  NO-GO  -4.04 to  -3.18 %   split  91.5 /   7.9 /   0.6 %  (site share 88.1-94.9 % within); cap copies 4.1, copies 3848, 849 KB a frame
+
+UT 436 1024x768x16 (UE1; the proxy for Unreal Gold)
+  sim      central  +0.73 %  within  -6.24 to  +1.32 %  NO-GO  -6.24 to  -5.16 %   split  99.3 /   0.2 /   0.5 %  (site share 99.1-99.6 % within); cap copies 0.3, copies 1862, 247 KB a frame
+  built    central  +0.63 %  within  -6.26 to  +1.32 %  NO-GO  -6.26 to  -5.17 %   split  98.4 /   1.1 /   0.5 %  (site share 97.9-99.7 % within); cap copies 0.2, copies 1875, 247 KB a frame
+  built_ug central  -2.42 %  within  -9.23 to  -1.87 %  NO-GO  -9.23 to  -8.19 %   split  99.8 /   0.0 /   0.2 %  (site share 99.8-99.9 % within); cap copies 0.0, copies 2052, 247 KB a frame
+

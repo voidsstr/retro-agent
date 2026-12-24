@@ -19,6 +19,18 @@
  *      packet alone is larger; h5sfViews covers the ring plus the guard view;
  *  (e) the log line the gate judges: its fields in order, sites against forced bytes, empty
  *      drain types left out, names by index, safe truncation, CRLF.
+ * P2 (094n, branch retro3dfx-094n-trickle: the header defines H5SF_D_TRICKLE) - mode 1 arms, and
+ * the trickle's rules (design 5.2, 5.3) are checked too:
+ *  (f) the knobs L and BW (FX_GLIDE_SHADOWFIFO_LEAD / _BW): defaults 940 and 230, ranges, badKnob;
+ *  (g) the model of the posted-write buffer: its constants from the TSC rate (.124's numbers), the
+ *      bytes outstanding (rounded up, at most L), the budget (whole lines, at most the slice, never
+ *      more than L outstanding, never more than the backlog), the copy's effect with the feedback
+ *      after a slow copy (full: t1 + L), the fast path's ready time;
+ *  (h) the packet-end ring: entries a line apart, dropped once copied, the trickle's end the last
+ *      packet end inside the budget (fifoPtr when it is inside), never a byte past it;
+ *  (i) the v2 log line: v1's fields unchanged, then lead/bw/tsc and P2's split, bytes_trickle
+ *      against bytes_sync (and bytes_forced), the trickle's counters.
+ * A P1 header (094m) is judged by (a)-(e) with mode 1 refused, as before.
  *
  * The header lives in the fork clone under voodoo-cleanroom/build/ (gitignored). The python
  * driver tests/python/test_h5_shadow_policy.py compiles this file against the header taken
@@ -109,7 +121,7 @@ TEST(switch_values)
         c = cfg_of("0x3", NULL, NULL, NULL);
         CHECK(c.requested == 1 && c.mode == 3, "0x3 is 3");
         c = cfg_of("1", NULL, NULL, NULL);
-        CHECK(c.requested == 1 && c.mode == 1, "1 is requested (and refused: P2)");
+        CHECK(c.requested == 1 && c.mode == 1, "1 is requested (P1: refused; P2: the trickle)");
     }
     {
         static const char *const bad[] = { "4", "9", "x", "2 ", " 2", "-2", "two", "0x", "4294967296" };
@@ -174,7 +186,11 @@ TEST(refusals_alone)
     CHECK_EQ_I(h5sfRefusal(&c, &e), H5SF_R_NONE);
     c = cfg_of("3", NULL, NULL, NULL);
     CHECK_EQ_I(h5sfRefusal(&c, &e), H5SF_R_NONE);
+#ifdef H5SF_D_TRICKLE
+    c = cfg_of("1", NULL, NULL, NULL);   CHECK_EQ_I(h5sfRefusal(&c, &e), H5SF_R_NONE);   /* P2: mode 1 arms */
+#else
     c = cfg_of("1", NULL, NULL, NULL);   CHECK_EQ_I(h5sfRefusal(&c, &e), H5SF_R_TRICKLE);
+#endif
     c = cfg_of("7", NULL, NULL, NULL);   CHECK_EQ_I(h5sfRefusal(&c, &e), H5SF_R_BADVALUE);
     c.mode = 0;                          /* never requested so (any 0 is off), refused all the same */
     CHECK_EQ_I(h5sfRefusal(&c, &e), H5SF_R_BADVALUE);
@@ -202,7 +218,11 @@ TEST(refusal_order_is_first_match)
     h5sf_env e = env_ok();
     e.cTriSetup = 0; e.windowed = 1; e.autoBump = 0; e.pixelSample = 2; e.aaf = 1; e.noHW = 1;
     e.fenceLimit = 0; e.fifoSize = 4;
+#ifdef H5SF_D_TRICKLE
+    CHECK_EQ_I(h5sfRefusal(&c, &e), H5SF_R_ASM);          /* P2: mode 1 is refused for what 2 and 3 are */
+#else
     CHECK_EQ_I(h5sfRefusal(&c, &e), H5SF_R_TRICKLE);
+#endif
     c = cfg_of("2", NULL, NULL, NULL);
     CHECK_EQ_I(h5sfRefusal(&c, &e), H5SF_R_ASM);
     e.cTriSetup = 1;  CHECK_EQ_I(h5sfRefusal(&c, &e), H5SF_R_WINDOWED);
@@ -320,10 +340,20 @@ static h5sf_state state_sample(void)
 TEST(log_line_exact)
 {
     static const char want[] =
-        "h5shadow v1 pid=4242 at=close open=3 mode=2 armed=1 refused=- disarm=- alias=1 views=17"
+#ifdef H5SF_D_TRICKLE
+        "h5shadow v2 pid=4242"
+#else
+        "h5shadow v1 pid=4242"
+#endif
+        " at=close open=3 mode=2 armed=1 refused=- disarm=- alias=1 views=17"
         " cap=16384 slice=896 fence=65536 badknob=0 bytes_sites=5000000064 bytes_forced=1024"
         " d_cap=2/1000 d_alias=1/24 d_room=1/64 d_swap=70/5000000000 d_status=9/0"
-        " maxbacklog=30648 maxpacket=8184 fences=77 wraps=5 discards=1 discard_bytes=12 recycles=0\r\n";
+        " maxbacklog=30648 maxpacket=8184 fences=77 wraps=5 discards=1 discard_bytes=12 recycles=0"
+#ifdef H5SF_D_TRICKLE
+        " lead=940 bw=230 tsc=0 bytes_trickle=0 bytes_sync=5000000064 trickle_copies=0 trickle_misses=0"
+        " slow_copies=0 maxring=0"
+#endif
+        "\r\n";
     h5sf_cfg c = cfg_of("2", NULL, NULL, NULL);
     h5sf_state s = state_sample();
     char buf[1024];
@@ -361,12 +391,23 @@ TEST(log_line_refused_and_names)
           !strcmp(h5sfDrainName[H5SF_D_LOCK], "lock") && !strcmp(h5sfDrainName[H5SF_D_UNLOCK], "unlock") &&
           !strcmp(h5sfDrainName[H5SF_D_GET], "get") && !strcmp(h5sfDrainName[H5SF_D_GAMMA], "gamma") &&
           !strcmp(h5sfDrainName[H5SF_D_STATE], "state") && !strcmp(h5sfDrainName[H5SF_D_CLOSE], "close") &&
-          !strcmp(h5sfDrainName[H5SF_D_DISARM], "disarm") && H5SF_D_N == 19,
+          !strcmp(h5sfDrainName[H5SF_D_DISARM], "disarm") &&
+#ifdef H5SF_D_TRICKLE
+          !strcmp(h5sfDrainName[H5SF_D_TRICKLE], "trickle") && H5SF_D_N == 20,
+#else
+          H5SF_D_N == 19,
+#endif
           "drain names by index");
     CHECK(!strcmp(h5sfRefuseName[H5SF_R_AA], "aa") && !strcmp(h5sfRefuseName[H5SF_R_AAF], "aaf") &&
           !strcmp(h5sfRefuseName[H5SF_R_WINDOWED], "windowed") && !strcmp(h5sfRefuseName[H5SF_R_ASM], "asm-build") &&
           !strcmp(h5sfRefuseName[H5SF_R_FENCE], "fence-taken") && !strcmp(h5sfRefuseName[H5SF_R_PLAIN], "plain-alloc") &&
-          H5SF_R_N == 16, "refusal names by index");
+#ifdef H5SF_D_TRICKLE
+          !strcmp(h5sfRefuseName[H5SF_R_TSC], "no-tsc") && !strcmp(h5sfRefuseName[H5SF_R_RING], "ring-alloc") &&
+          H5SF_R_N == 18,
+#else
+          H5SF_R_N == 16,
+#endif
+          "refusal names by index");
     CHECK(!strcmp(h5sfDisarmName[H5SF_X_PACKET], "packet-over-window") &&
           !strcmp(h5sfDisarmName[H5SF_X_TRANSPORT], "transport") && H5SF_X_N == 4, "disarm names by index");
 }
@@ -392,6 +433,236 @@ TEST(log_line_truncates_safely)
     }
 }
 
+
+#ifdef H5SF_D_TRICKLE
+/* ---- (f) mode 1's knobs ------------------------------------------------------------------- */
+
+static h5sf_cfg cfg_tr(const char *lead, const char *bw)
+{
+    h5sf_cfg c = cfg_of("1", NULL, NULL, NULL);
+    h5sfConfigureTrickle(&c, lead, bw);
+    return c;
+}
+
+TEST(trickle_knobs)
+{
+    h5sf_cfg c = cfg_of("1", NULL, NULL, NULL);
+    CHECK(c.lead == 940 && c.bw == 230, "h5sfConfigure sets L 940 and BW 230 (the measured .124 values)");
+    CHECK_EQ_U(H5SF_DEF_LEAD, 940);
+    CHECK_EQ_U(H5SF_DEF_BW, 230);
+    c = cfg_tr(NULL, NULL);       CHECK(c.lead == 940 && c.bw == 230 && !c.badKnob, "absent: the defaults");
+    c = cfg_tr("", "");           CHECK(c.lead == 940 && c.bw == 230 && !c.badKnob, "empty: absent");
+    c = cfg_tr("512", "0x64");    CHECK(c.lead == 512 && c.bw == 100 && !c.badKnob, "decimal and hex");
+    c = cfg_tr("1000", NULL);     CHECK(c.lead == 1000, "L need not be whole lines (the budget is rounded)");
+    c = cfg_tr("64", "1");        CHECK(c.lead == 64 && c.bw == 1 && !c.badKnob, "the low ends");
+    c = cfg_tr("65536", "10000"); CHECK(c.lead == 65536 && c.bw == 10000 && !c.badKnob, "the high ends");
+    c = cfg_tr("63", NULL);       CHECK(c.lead == 940 && c.badKnob, "L under a line: default, badKnob");
+    c = cfg_tr("65537", NULL);    CHECK(c.lead == 940 && c.badKnob, "L over 64 KB: default, badKnob");
+    c = cfg_tr(NULL, "0");        CHECK(c.bw == 230 && c.badKnob, "BW 0: default, badKnob");
+    c = cfg_tr(NULL, "10001");    CHECK(c.bw == 230 && c.badKnob, "BW over 10000: default, badKnob");
+    c = cfg_tr("9 ", NULL);       CHECK(c.lead == 940 && c.badKnob, "L that does not parse: default, badKnob");
+    c = cfg_tr(NULL, "fast");     CHECK(c.bw == 230 && c.badKnob, "BW that does not parse: default, badKnob");
+}
+
+/* ---- (g) the model ------------------------------------------------------------------------ */
+
+TEST(model_params)
+{
+    unsigned long cpb, bpc, lc, nc;
+    const h5sf_u64 hz = 2004540000ull;       /* .124's TSC, as fifostat measured it */
+    CHECK(h5sfModelParams(hz, 230, 940, &cpb, &bpc, &lc, &nc), ".124's numbers are accepted");
+    CHECK_EQ_U(cpb, (unsigned long) ((hz << 16) / 230000000ull));       /* 8.715 cycles a byte */
+    CHECK(cpb > 571000ul && cpb < 571300ul, "about 8.715 cycles a byte, 16.16");
+    CHECK_EQ_U(bpc, (unsigned long) ((230000000ull << 16) / hz));
+    CHECK_EQ_U(lc, (unsigned long) ((940ull * cpb) >> 16));
+    CHECK_EQ_U(nc, (unsigned long) ((64ull * cpb) >> 16));
+    CHECK(lc == 8192 && nc == 557, "L = 8192 cycles, a line = 557");
+    cpb = 7;
+    CHECK(!h5sfModelParams(999999ull, 230, 940, &cpb, &bpc, &lc, &nc) && cpb == 7, "a TSC under 1 MHz: refused, untouched");
+    CHECK(!h5sfModelParams(100000000001ull, 230, 940, &cpb, &bpc, &lc, &nc), "over 100 GHz: refused");
+    CHECK(!h5sfModelParams(hz, 0, 940, &cpb, &bpc, &lc, &nc), "BW 0: refused");
+    CHECK(!h5sfModelParams(hz, 10001, 940, &cpb, &bpc, &lc, &nc), "BW over the range: refused");
+    CHECK(!h5sfModelParams(hz, 230, 63, &cpb, &bpc, &lc, &nc), "L under a line: refused");
+    CHECK(!h5sfModelParams(hz, 230, 65537, &cpb, &bpc, &lc, &nc), "L over 64 KB: refused");
+    CHECK(!h5sfModelParams(1000000ull, 10000, 940, &cpb, &bpc, &lc, &nc), "under a cycle a byte (16.16 is 0): refused");
+    CHECK(h5sfModelParams(1000000ull, 1, 64, &cpb, &bpc, &lc, &nc), "1 MHz, 1 B/us");
+}
+
+TEST(model_outstanding)
+{
+    const unsigned long lc = 8192, bpc = 7519;
+    CHECK_EQ_U(h5sfOut(1000, 1000, lc, bpc), 0);
+    CHECK_EQ_U(h5sfOut(999, 1000, lc, bpc), 0);
+    CHECK_EQ_U(h5sfOut(1001, 1000, lc, bpc), 1);                  /* a cycle ahead: rounded UP to a byte */
+    CHECK_EQ_U(h5sfOut(1000 + lc, 1000, lc, bpc), (unsigned long) (((h5sf_u64) lc * bpc + 0xFFFF) >> 16));
+    CHECK(h5sfOut(1000 + lc, 1000, lc, bpc) >= 939 && h5sfOut(1000 + lc, 1000, lc, bpc) <= 941, "L ahead: L");
+    CHECK_EQ_U(h5sfOut(1000 + 100 * lc, 1000, lc, bpc), h5sfOut(1000 + lc, 1000, lc, bpc));   /* at most L */
+    {
+        unsigned long n, prev = 0;
+        for (n = 0; n <= lc; n += 37) {
+            unsigned long o = h5sfOut(5000 + n, 5000, lc, bpc);
+            if (o < prev) { CHECK(0, "the bytes outstanding fall as tDrain moves out"); break; }
+            if ((double) o + 1e-9 < (double) n * bpc / 65536.0) { CHECK(0, "outstanding rounded down"); break; }
+            prev = o;
+        }
+    }
+}
+
+TEST(model_budget)
+{
+    unsigned long n;
+    CHECK_EQ_U(h5sfBudget(940, 896, 0, 100000), 896);             /* the slice */
+    CHECK_EQ_U(h5sfBudget(940, 896, 100, 100000), 832);           /* L - out = 840, whole lines */
+    CHECK_EQ_U(h5sfBudget(940, 896, 0, 700), 640);                /* the backlog, whole lines */
+    CHECK_EQ_U(h5sfBudget(940, 896, 0, 63), 0);
+    CHECK_EQ_U(h5sfBudget(940, 896, 877, 100000), 0);             /* 63 bytes of room: no line */
+    CHECK_EQ_U(h5sfBudget(940, 896, 876, 100000), 64);
+    CHECK_EQ_U(h5sfBudget(940, 896, 940, 100000), 0);
+    CHECK_EQ_U(h5sfBudget(940, 896, 5000, 100000), 0);
+    for (n = 0; n < 300000; n++) {
+        const unsigned long lead = 64 + rnd(4000), slice = LINE * (1 + rnd(80)), out = rnd(lead + 200);
+        const unsigned long backlog = rnd(20000);
+        const unsigned long b = h5sfBudget(lead, slice, out, backlog);
+        unsigned long want = (out >= lead) ? 0 : lead - out;
+        if (want > slice) want = slice;
+        if (want > backlog) want = backlog;
+        want &= ~(LINE - 1);
+        if (b != want || (b & (LINE - 1)) || b > slice || b > backlog || (b && out + b > lead)) {
+            CHECK(0, "the budget is min(slice, L - out, backlog) in whole lines, never more than L outstanding");
+            break;
+        }
+    }
+}
+
+TEST(model_after_copy_and_feedback)
+{
+    const unsigned long cpb = 571165, lc = 8192;
+    int slow = 7;
+    h5sf_u64 t;
+    /* an empty bus: the copy's bytes drain from t0 */
+    t = h5sfAfterCopy(1000, 2000, 2100, 896, cpb, lc, &slow);
+    CHECK(slow == 0 && t == 2000 + ((896ull * cpb) >> 16), "drained bus: t0 + bytes x cycles a byte");
+    /* bytes already outstanding: queued behind them */
+    t = h5sfAfterCopy(3000, 2000, 2100, 128, cpb, lc, &slow);
+    CHECK(slow == 0 && t == 3000 + ((128ull * cpb) >> 16), "queued behind tDrain");
+    /* never past t1 + L */
+    t = h5sfAfterCopy(2100 + lc - 10, 2000, 2100, 896, cpb, lc, &slow);
+    CHECK(slow == 0 && t == 2100 + lc, "at most t1 + L");
+    /* the feedback: longer than a quarter of the drain time + the slack is a stall - full now */
+    {
+        const h5sf_u64 busy = (896ull * cpb) >> 16, thr = (busy >> 2) + H5SF_SLOW_CYC;
+        t = h5sfAfterCopy(0, 10000, 10000 + thr, 896, cpb, lc, &slow);
+        CHECK(slow == 0, "exactly the threshold is not slow");
+        t = h5sfAfterCopy(0, 10000, 10000 + thr + 1, 896, cpb, lc, &slow);
+        CHECK(slow == 1 && t == 10000 + thr + 1 + lc, "over it: slow, and the buffers full (t1 + L)");
+        t = h5sfAfterCopy(50000, 10000, 10000 + thr + 1, 896, cpb, lc, &slow);
+        CHECK(slow == 1 && t == 10000 + thr + 1 + lc, "slow replaces whatever the model held");
+    }
+    t = h5sfAfterCopy(0, 2000, 1500, 64, cpb, lc, &slow);         /* a TSC that ran back: no time passed */
+    CHECK(slow == 0 && t == 2000 + ((64ull * cpb) >> 16), "t1 before t0 is t1 = t0");
+    CHECK_EQ_U(H5SF_SLOW_CYC, 256);
+}
+
+TEST(model_ready)
+{
+    const unsigned long lc = 8192, nc = 557, bpc = 7519;
+    h5sf_u64 r = h5sfReady(100000, lc, nc);
+    CHECK(r == 100000 - (lc - nc), "ready when a line of room opens: tDrain - (L - a line)");
+    CHECK(h5sfOut(100000, r, lc, bpc) <= 940 - 64 + 1, "at the ready time the model has a line of room");
+    CHECK(h5sfOut(100000, r - 200, lc, bpc) > 940 - 64, "well before it, it has not");
+    CHECK_EQ_U(h5sfReady(100, lc, nc), 0);                          /* never below 0 */
+    CHECK_EQ_U(h5sfReady(5000, 100, 557), 5000);                    /* a line over L: ready at tDrain */
+}
+
+/* ---- (h) the packet-end ring --------------------------------------------------------------- */
+
+static unsigned int ring_buf[H5SF_RING];
+
+static h5sf_state ring_state(void)
+{
+    h5sf_state s;
+    memset(&s, 0, sizeof(s));
+    s.ring = ring_buf;
+    h5sfRingClear(&s);
+    return s;
+}
+
+TEST(ring_rules)
+{
+    h5sf_state s = ring_state();
+    h5sfRingPush(&s, 0, 0);
+    CHECK(s.ringTail == s.ringHead, "nothing past copy: nothing recorded");
+    h5sfRingPush(&s, 0, 40);
+    h5sfRingPush(&s, 0, 80);                                        /* under a line past 40: not recorded */
+    h5sfRingPush(&s, 0, 104);                                       /* 64 past 40: recorded */
+    CHECK(s.ringTail - s.ringHead == 2 && s.ring[0] == 40 && s.ring[1] == 104, "entries a line apart");
+    CHECK_EQ_U(h5sfRingFirst(&s, 120), 40);
+    CHECK_EQ_U(h5sfRingTake(&s, 0, 120, 128), 120);                 /* fifoPtr inside the budget: fifoPtr */
+    CHECK_EQ_U(h5sfRingTake(&s, 0, 200, 128), 104);                 /* the last end inside it */
+    CHECK_EQ_U(h5sfRingTake(&s, 0, 200, 64), 40);
+    CHECK_EQ_U(h5sfRingTake(&s, 0, 200, 39), 0);                    /* none inside: nothing */
+    h5sfRingDrop(&s, 40);
+    CHECK(s.ringTail - s.ringHead == 1 && h5sfRingFirst(&s, 200) == 104, "copied entries dropped");
+    h5sfRingPush(&s, 104, 300);                                     /* a push drops what is copied first */
+    CHECK(s.ringTail - s.ringHead == 1 && h5sfRingFirst(&s, 300) == 300 && s.maxRing >= 2, "dropped, then pushed");
+    h5sfRingClear(&s);
+    CHECK_EQ_U(h5sfRingFirst(&s, 500), 500);                        /* empty: fifoPtr is the first end */
+    /* a full ring takes no more (a coarser choice, never a wrong one) */
+    {
+        unsigned long i;
+        s = ring_state();
+        for (i = 1; i <= H5SF_RING + 10; i++) h5sfRingPush(&s, 0, i * 64);
+        CHECK_EQ_U(s.ringTail - s.ringHead, H5SF_RING);
+        CHECK_EQ_U(s.maxRing, H5SF_RING);
+    }
+    /* random: the take is the largest recorded end (or fp) at or before copy + budget, never past fp */
+    {
+        unsigned long it, ends[4096];
+        for (it = 0; it < 3000; it++) {
+            unsigned long copy = 4 * rnd(1000), fp = copy, n = 0, k, budget, got, want = 0;
+            s = ring_state();
+            h5sfRingPush(&s, copy, fp);
+            for (k = 0; k < 1 + rnd(60); k++) {
+                fp += 4 * (1 + rnd(80));
+                h5sfRingPush(&s, copy, fp);
+                ends[n++] = fp;
+            }
+            budget = LINE * rnd(30);
+            got = h5sfRingTake(&s, copy, fp, budget);
+            for (k = s.ringHead; k != s.ringTail; k++)
+                if (s.ring[k & (H5SF_RING - 1)] <= copy + budget) want = s.ring[k & (H5SF_RING - 1)];
+            if (fp <= copy + budget) want = fp;
+            if (got != want || got > fp || (got && got > copy + budget)) { CHECK(0, "the ring's take"); break; }
+            for (k = 0; k < n && got; k++) if (ends[k] == got) break;
+            if (got && k == n) { CHECK(0, "the take is not a packet end that was pushed"); break; }
+        }
+    }
+}
+
+/* ---- (i) the v2 log line ------------------------------------------------------------------ */
+
+TEST(log_line_v2)
+{
+    h5sf_cfg c = cfg_of("1", NULL, NULL, NULL);
+    h5sf_state s = state_sample();
+    char buf[2048];
+    s.lead = 940; s.bw = 230; s.tscMhz = 2005;
+    s.bytes[H5SF_D_TRICKLE] = 4096; s.drains[H5SF_D_TRICKLE] = 8;
+    s.trickleMisses = 3; s.slowCopies = 2; s.maxRing = 11;
+    h5sfFormat(buf, sizeof(buf), &s, &c, "close", 4242);
+    CHECK(strstr(buf, "h5shadow v2 pid=4242 at=close open=3 mode=1 armed=1 ") == buf, "v2, mode 1");
+    CHECK(strstr(buf, " bytes_sites=5000004160 bytes_forced=1024 ") != NULL, "v1's split: the trickle is a site");
+    CHECK(strstr(buf, " d_trickle=8/4096 maxbacklog=30648 ") != NULL, "the trickle's drain type, last");
+    CHECK(strstr(buf, " recycles=0 lead=940 bw=230 tsc=2005 bytes_trickle=4096 bytes_sync=5000000064"
+                      " trickle_copies=8 trickle_misses=3 slow_copies=2 maxring=11\r\n") != NULL,
+          "v2's fields: the knobs, P2's split (trickle against sync) and the counters");
+    s.lead = 0; s.bw = 0;
+    c.lead = 512; c.bw = 100;
+    h5sfFormat(buf, sizeof(buf), &s, &c, "open", 1);
+    CHECK(strstr(buf, " lead=512 bw=100 ") != NULL, "a refused open logs the knobs as parsed");
+}
+#endif /* H5SF_D_TRICKLE */
+
 MUNIT_MAIN("h5 Glide shadow FIFO policy (h5shadow.h)",
     RUN(parse_numbers);
     RUN(switch_values);
@@ -405,5 +676,15 @@ MUNIT_MAIN("h5 Glide shadow FIFO policy (h5shadow.h)",
     RUN(log_line_exact);
     RUN(log_line_refused_and_names);
     RUN(log_line_truncates_safely);
+#ifdef H5SF_D_TRICKLE
+    RUN(trickle_knobs);
+    RUN(model_params);
+    RUN(model_outstanding);
+    RUN(model_budget);
+    RUN(model_after_copy_and_feedback);
+    RUN(model_ready);
+    RUN(ring_rules);
+    RUN(log_line_v2);
+#endif
 )
 #endif

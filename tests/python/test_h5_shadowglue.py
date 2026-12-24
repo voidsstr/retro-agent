@@ -311,9 +311,12 @@ def collect(tmp, stdout, stderr, rc):
     return res
 
 
+LINE_VERSION = "v1"          # P1's line; test_h5_shadowglue_p2.py sets "v2" (094n appends mode 1's fields)
+
+
 def parse_line(line):
     w = line.split()
-    assert w[:2] == ["h5shadow", "v1"], f"not a shadow log line: {line!r}"
+    assert w[:2] == ["h5shadow", LINE_VERSION], f"not a {LINE_VERSION} shadow log line: {line!r}"
     return dict(kv.split("=", 1) for kv in w[2:])
 
 

@@ -30,6 +30,10 @@ test_h5_shadow_policy.py; the LFB pointer reads and writes inside a lock window 
 test_h5_shadowfifo.py; the asm triangle setup is refused at the open (test_h5_shadow_policy.py), so only the C
 build is analysed. The model (h5shadow_flow.py) does not follow return values: a function's exits are joined,
 whatever it returned.
+
+P2 (094n, SHADOW_P2, 2026-12-24): the claims, rules and premises are checked on both pins (the `shadow`
+fixture's p1 and p2); P2 changes only the shadow's own files, so nothing pinned here changed, and every
+mutation is caught on both.
 """
 import collections
 import concurrent.futures
@@ -44,7 +48,7 @@ import pytest
 import fork_source_support as fss
 import h5shadow_flow as F
 import test_h5_shadowfifo_design as design
-from h5shadow_support import SRC, SHADOW, K094, clone_with, show
+from h5shadow_support import SRC, SHADOW, SHADOW_P2, K094, clone_with, show
 
 MINGW = design.MINGW
 MINIHWC = "glide3x/h5/minihwc"
@@ -405,9 +409,11 @@ class Build:
         return F.run(texts if texts is not None else self.texts, self.minihwc_source(), set(harmless), rules)
 
 
-@pytest.fixture(scope="module")
-def shadow(tmp_path_factory):
-    b = Build(SHADOW, tmp_path_factory.mktemp("cov") / SHADOW[:8])
+# P1 (094m) and P2 (094n): P2 changes only the shadow's own files (h5shadow.h, h5shadowx.h, shadowfifo.c),
+# so every claim, rule and mutation here holds for it unchanged - run on both pins
+@pytest.fixture(scope="module", params=(SHADOW, SHADOW_P2), ids=("p1", "p2"))
+def shadow(request, tmp_path_factory):
+    b = Build(request.param, tmp_path_factory.mktemp("cov") / request.param[:8])
     b.result = b.analyse()
     return b
 
