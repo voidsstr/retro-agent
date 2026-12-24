@@ -1,0 +1,50 @@
+diff --git a/src/mesa/drivers/glide/fxddtex.c b/src/mesa/drivers/glide/fxddtex.c
+index 9740b50..919d016 100644
+--- a/src/mesa/drivers/glide/fxddtex.c
++++ b/src/mesa/drivers/glide/fxddtex.c
+@@ -200,6 +200,7 @@ fxTexInvalidate(GLcontext * ctx, struct gl_texture_object *tObj)
+       fxTMMoveOutTM(fxMesa, tObj);	/* TO DO: SLOW but easy to write */
+ 
+    ti->validated = GL_FALSE;
++   ti->nvrGen++;   /* [0.1.107-nv10] S5: its texels changed (fxnvratio.h's facts) */
+    fxMesa->new_state |= FX_NEW_TEXTURING;
+ }
+ 
+@@ -536,6 +537,8 @@ fxDDTexDel(GLcontext * ctx, struct gl_texture_object *tObj)
+                  (unsigned) tObj->Name, rgl_swaps);
+    fxTMFreeTexture(fxMesa, tObj);
+ 
++   if (ti->nvrTex)
++      FREE(ti->nvrTex);   /* [0.1.107-nv10] S5: its facts for the ratio mode */
+    FREE(ti);
+    tObj->DriverData = NULL;
+    /* [retro3dfx 0.1.94] its palette's address may be a new texture's next:
+@@ -2147,6 +2150,7 @@ fxDDTexSubImage2D(GLcontext * ctx, GLenum target, GLint level,
+ 
+    ti = fxTMGetTexInfo(texObj);
+    assert(ti);
++   ti->nvrGen++;   /* [0.1.107-nv10] S5: its texels change */
+    mml = FX_MIPMAP_DATA(texImage);
+    assert(mml);
+ 
+@@ -2437,6 +2441,7 @@ fxDDCompressedTexSubImage2D( GLcontext *ctx, GLenum target,
+ 
+    ti = fxTMGetTexInfo(texObj);
+    assert(ti);
++   ti->nvrGen++;   /* [0.1.107-nv10] S5: its texels change */
+    mml = FX_MIPMAP_DATA(texImage);
+    assert(mml);
+ 
+diff --git a/src/mesa/drivers/glide/fxvb.c b/src/mesa/drivers/glide/fxvb.c
+index 4a41731..ec7c2d6 100644
+--- a/src/mesa/drivers/glide/fxvb.c
++++ b/src/mesa/drivers/glide/fxvb.c
+@@ -773,7 +773,7 @@ fx_emit_units(GLcontext *ctx)
+ {
+    const GLuint st = FX_CONTEXT(ctx)->d3state;
+    if (FXD3S_IS_NV(st))
+-      return fxnvEmitUnits(st, ctx->Texture._EnabledUnits);
++      return fxnvEmitUnits(ctx, st, ctx->Texture._EnabledUnits);
+    return fxd3_emit_units(ctx->Texture._EnabledUnits, st == FXD3S_DOT3, st == FXD3S_DOT3V);
+ }
+ 
