@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""css_fs_ab.py - Diag\\D3DFastSetup 0x11 against absent, on Counter-Strike: Source's timedemo
+"""css_fs_ab.py - Diag\\D3DFastSetup 0x11 against 0, on Counter-Strike: Source's timedemo
 (.124, vcr-kmd D3D HAL, clean-room lane), 2026-12-23.
 
 THE QUESTION: does 0x11 (the vertex colour as one packed sARGB write + TMU1 taking W from W0;
@@ -11,17 +11,27 @@ CS:S draws 13-19 thousand, and its HAL time is ~6.2 us a triangle of register wr
 multi-game check 0x11 waits on before it can be a default.
 
 Boots, each a clean safe-reboot (Diag is read at boot):
-  A   D3DFastSetup absent   d3dprobe exactness set; the demo recorded if missing; 1 warm-up + 3 plays
+  A   D3DFastSetup 0        d3dprobe exactness set; the demo recorded if missing; 1 warm-up + 3 plays
   B   D3DFastSetup 0x11     d3dprobe exactness set; 1 warm-up + 3 plays
-  A2  absent again          1 warm-up + 3 plays (drift: A2 against A)
+  A2  0 again               1 warm-up + 3 plays (drift: A2 against A)
+Every boot writes its word as a REG_DWORD and judges the boot by the word `vcrctl info` reads back.
+A and A2 are an explicit 0 since 2026-12-23. The run in this folder (2026-12-23 19:23-20:10) left
+them ABSENT, which the vcrmp.sys it ran on read as 0 (boot_A and boot_A2: no D3DFastSetup in
+diag_before_reboot.json, d3d_fastsetup 0 in vcrctl_info.json). A vcrmp.sys from that day on reads an
+absent value as VCR_FS_DEFAULT = 0x11 (include/vcr_ioctl.h): an absent A would run B's word, and
+the boot's own check would stop it. An explicit 0 is the same word, the proven transport, on every
+build.
 After each boot's plays, with hl2.exe gone, the flight recorder is read (prof lines: HAL time per
 frame, FIFO room, status reads; 513 what 35: setup words per triangle).
 The value is written with REGWRITE and read back; it is removed with `reg delete /v` (never
 REGDELETE on Services\\vcrmp\\Diag: that erases every Diag switch) and read back absent. Whatever
-happens, the finally removes it, so the box's next boot is the default; the deploy hold is
-released.
+happens, the finally removes it, so the box's next boot runs its miniport's own default (0 before
+2026-12-23, 0x11 from then on) rather than the last boot's word; the deploy hold is released.
 
-    css_fs_ab.py --out <this folder> [--wait-queue]   (--wait-queue: after icd0106pgo/run_step.sh)
+    css_fs_ab.py --out <folder> [--wait-queue]   (--wait-queue: after icd0106pgo/run_step.sh)
+
+--out defaults to this folder, whose summary.json, boot_* and chain.log are the 2026-12-23 run
+(census_run.py reads that summary.json for its arms): give a re-run a folder of its own.
 """
 import argparse
 import asyncio
@@ -42,7 +52,8 @@ IP = cb.HOST
 DIAG = r"SYSTEM\CurrentControlSet\Services\vcrmp\Diag"
 VCRCTL = r"C:\vcr\vcrctl.exe"
 PROBE_TESTS = "iterexact,texpersp,tex2persp,tex2persp_fogv"
-BOOTS = [("A", None), ("B", 0x11), ("A2", None)]
+# explicit words only (the docstring): an absent value is whatever the installed miniport defaults to
+BOOTS = [("A", 0), ("B", 0x11), ("A2", 0)]
 # anchored: the tool shell that started the queue runner has this path in its own command text and
 # lives as long as the runner (which idles for up to 3 h after the step)
 PGO_STEP = r"^bash voodoo-cleanroom/vcr-kmd/evidence/perf_1221/\.\./perf_1223/icd0106pgo/run_step\.sh"
@@ -75,7 +86,9 @@ async def set_fastsetup(word):
         log(f"  REGWRITE: {r.strip()[:60]}")
     vals = await diag_values()
     got = vals.get("D3DFastSetup")
-    if (word is None and got is not None) or (word is not None and int(got or -1) != word):
+    # `int(got or -1)` read a REG_DWORD 0 back as -1: harmless while every word written was 0x11,
+    # a false refusal of every explicit 0 since boots A and A2 write one
+    if (word is None and got is not None) or (word is not None and (got is None or int(got) != word)):
         raise RuntimeError(f"D3DFastSetup reads back {got!r}, wanted {word!r}")
     return vals
 
@@ -119,7 +132,11 @@ def td_args(**kw):
 async def boot(tag, word, out, a, summary):
     bout = out / f"boot_{tag}"
     bout.mkdir(parents=True, exist_ok=True)
-    log(f"== boot {tag}: D3DFastSetup {'absent' if word is None else hex(word)}")
+    if word is None:
+        # what an absent value latches is the miniport's choice (0 before 2026-12-23, 0x11 after):
+        # there is no word to judge the boot by
+        raise RuntimeError(f"boot {tag} has no D3DFastSetup word: give every boot an explicit one")
+    log(f"== boot {tag}: D3DFastSetup {hex(word)}")
     vals = await set_fastsetup(word)
     (bout / "diag_before_reboot.json").write_text(json.dumps(vals, indent=1))
     rc, txt = sh([sys.executable, "scripts/fleet/safe-reboot.py", IP], 1200, bout / "safe_reboot.txt")
@@ -129,7 +146,7 @@ async def boot(tag, word, out, a, summary):
     await asyncio.sleep(a.settle)
     info = await vcrctl_info()
     (bout / "vcrctl_info.json").write_text(json.dumps(info, indent=1))
-    want = 0 if word is None else word
+    want = word
     if info.get("d3d_fastsetup") != want:
         raise RuntimeError(f"vcrctl info d3d_fastsetup={info.get('d3d_fastsetup')!r}, wanted {want}")
     b = {"tag": tag, "fastsetup": want, "plays": []}
@@ -176,7 +193,7 @@ async def main(a):
         return 1
     sh([sys.executable, "scripts/fleet/deployhold.py", "hold", IP, str(a.hold_min),
         "css_fs_ab: D3DFastSetup 0x11 A/B on the CS:S timedemo (operator: unattended OK)"], 30)
-    summary = {"question": "D3DFastSetup 0x11 vs absent on CS:S de_dust2 timedemo, 800x600x32@120",
+    summary = {"question": "D3DFastSetup 0x11 vs 0 on CS:S de_dust2 timedemo, 800x600x32@120",
                "t_start": time.strftime("%Y-%m-%d %H:%M:%S"), "boots": []}
     rc_all = 0
     try:
@@ -187,13 +204,15 @@ async def main(a):
         log(f"!!! stopped: {summary['error']}")
         rc_all = 1
     finally:
-        # the box may be rebooting or wedged right now: keep trying for 20 minutes, because a 0x11
-        # left behind would arm every later boot of .124
+        # the box may be rebooting or wedged right now: keep trying for 20 minutes, because a word left
+        # behind pins every later boot of .124 to it - a 0x11 arming the transport on a vcrmp.sys before
+        # 2026-12-23, a 0 turning its 0x11 default off on one from then on. Removed, the next boot runs
+        # the installed miniport's own default
         for attempt in range(1, 21):
             try:
                 vals = await set_fastsetup(None)
                 summary["diag_after"] = vals
-                log(f"  D3DFastSetup absent (the next boot is the default; try {attempt})")
+                log(f"  D3DFastSetup absent (the next boot runs the miniport's default; try {attempt})")
                 summary.pop("diag_after_error", None)
                 break
             except Exception as e:  # noqa: BLE001

@@ -7,18 +7,31 @@ primitive family, and runs the part A / part B strip planner in shadow mode - wh
 if strips, fans and edge-sharing list triangles were sent as one-vertex continuations - with no change to
 what the chip receives. This script:
 
-  1. waits for css_fs_ab.py to end (--wait), refuses if another job holds .124, and holds it itself;
-  2. keeps the box's current vcrdd.dll on the box (C:\\vcr\\htab\\vcrdd_<md5>.dll) and on the host;
-  3. installs the census build with its tree's own tools/deploy_box.py (DRVUPDATE + safe-reboot.py);
-  4. checks the installed DLL's md5 is the census build's;
-  5. plays the recorded CS:S timedemo (css_td.py play) once to warm up and twice timed;
-  6. reads the flight recorder (vcrctl log 0, after the game is gone) and pulls the census lines;
-  7. runs d3dprobe's default render set (d3dprobe_run.py render) and reads the recorder again;
-  8. writes census.txt, summary.json; releases the hold.
+  1. waits for css_fs_ab.py to end (--wait); reads the A/B chain's arms from its summary.json (the
+     D3DFastSetup word each boot latched, and its median fps); refuses if another job holds .124, and
+     holds it itself;
+  2. keeps the box's current vcrdd.dll and vcrmp.sys on the box (C:\\vcr\\htab\\vcrdd_<md5>.dll,
+     C:\\vcr\\htab\\vcrmp_<md5>.sys) and on the host;
+  3. installs the census build with its tree's own tools/deploy_box.py (DRVUPDATE + safe-reboot.py):
+     the tree's vcrmp.sys along with its vcrdd.dll;
+  4. checks the installed DLL's and miniport's md5 are the tree's;
+  5. reads the D3DFastSetup word the miniport latched (vcrctl info d3d_fastsetup) and picks the chain's
+     arm that ran the same word - 0: A and A2, 0x11: B - and refuses, before any play, a word no arm ran;
+  6. plays the recorded CS:S timedemo (css_td.py play) once to warm up and twice timed;
+  7. reads the flight recorder (vcrctl log 0, after the game is gone) and pulls the census lines;
+  8. runs d3dprobe's default render set (d3dprobe_run.py render) and reads the recorder again;
+  9. writes census.txt, summary.json; releases the hold.
 
-It does NOT roll the DLL back: the census changes no register write, so the census build stays as the
-box's display DLL if the timed plays match the A/B chain's absent arm (compare in the README). The
-rollback is the kept DLL (deploy_box.py from the tree that built it, or the copy on the box).
+It does NOT roll back. The census itself changes no register write, but deploy_box.py installs the
+tree's vcrmp.sys too, and a vcrmp.sys from 2026-12-23 on reads an ABSENT Diag\\D3DFastSetup as
+VCR_FS_DEFAULT = 0x11 (include/vcr_ioctl.h) where every earlier build read 0. Deployed from such a
+tree, the box's default Direct3D register stream changes with the census (packed colour, TMU1's W
+from W0: 5.2 % on this timedemo by itself). So the plays are compared with the chain's arm that
+latched the same word (step 5), never with arm A by default, and summary.json records the word, the
+arm and both drivers' md5 before and after. The census pair stays installed if its timed plays match
+that arm (compare in the README). The rollback is the kept pair: deploy_box.py from the tree that
+built the box's previous pair (vcrdd_before and vcrmp_before name it), or the copies on the box;
+D3DFastSetup = REG_DWORD 0 turns the new default off by itself (Diag is read at boot).
 """
 import argparse
 import asyncio
@@ -37,13 +50,15 @@ sys.path.insert(0, str(HERE.parent / "css_v5"))
 sys.path.insert(0, str(REPO))
 import css_td  # noqa: E402
 import css_bots as cb  # noqa: E402
-import css_fs_ab as css_fab  # noqa: E402  (diag_values, demo_present: the chain's own readers)
+import css_fs_ab as css_fab  # noqa: E402  (diag_values, demo_present, vcrctl_info: the chain's own readers)
 
 IP = "192.168.1.124"
 CHAIN = r"^python3 -u voodoo-cleanroom/vcr-kmd/evidence/perf_1223/css_fs/css_fs_ab\.py"
 S6A = r"^bash voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s6a/run_step\.sh"   # DOOM 3 NV10, S4
 RESP_ERROR = 0xFF           # client/retro_protocol.py: 0x00 text, 0x01 binary, 0xFF error
 VCRDD = r"C:\WINDOWS\system32\vcrdd.dll"
+VCRMP = r"C:\WINDOWS\system32\drivers\vcrmp.sys"   # where DRVUPDATE puts the miniport (v56k_bench reads it there)
+CHAIN_SUMMARY = HERE / "summary.json"              # css_fs_ab.py's record of the A/B chain
 CENSUS_WHATS = {2, 35, 45, 46, 47, 48, 49, 50}   # ctx gone, the payload line, the census
 
 
@@ -68,6 +83,28 @@ def td_args(**kw):
     for k, v in kw.items():
         setattr(a, k, v)
     return a
+
+
+def chain_arms(path=None):
+    """the A/B chain's boots by the word they ran: {word: {tag: median fps}}. Each boot's "fastsetup"
+    in css_fs_ab.py's summary.json is the word `vcrctl info` read back on that boot (the chain stops a
+    boot whose word is not the one it wrote), so it is what the miniport latched - 2026-12-23:
+    {0: {A, A2}, 0x11: {B}}"""
+    arms = {}
+    for b in json.loads(Path(path or CHAIN_SUMMARY).read_text()).get("boots", []):
+        if isinstance(b.get("fastsetup"), int) and b.get("tag"):
+            arms.setdefault(b["fastsetup"], {})[b["tag"]] = b.get("fps_median")
+    return arms
+
+
+def arm_for(word, arms):
+    """the chain's arm(s) to compare plays that ran `word` with, or None: an unread word (None, no
+    vcrctl info) and a word no arm ran have nothing to be compared with"""
+    return arms.get(word) if isinstance(word, int) and not isinstance(word, bool) else None
+
+
+def arms_text(arms):
+    return ", ".join("0x%x: %s" % (w, "/".join(t)) for w, t in sorted(arms.items())) or "none"
 
 
 async def fetch_ring(out, tag):
@@ -97,6 +134,9 @@ async def main(a):
     kmd = tree / "voodoo-cleanroom" / "vcr-kmd"
     built = kmd / "out" / "vcrdd.dll"
     want = hashlib.md5(built.read_bytes()).hexdigest()
+    # deploy_box.py installs the tree's miniport with its DLL: a vcrmp.sys from 2026-12-23 on reads an
+    # absent D3DFastSetup as 0x11 (VCR_FS_DEFAULT), an older one as 0 - the plays' word is the miniport's
+    want_mp = hashlib.md5((kmd / "out" / "vcrmp.sys").read_bytes()).hexdigest()
     if a.want and not want.startswith(a.want):
         log(f"!!! {built} is {want[:8]}, not {a.want}")
         return 2
@@ -106,17 +146,32 @@ async def main(a):
             time.sleep(60)
         log("css_fs_ab.py and the S6a step have ended")
         time.sleep(60)
+    # read after the wait: the chain writes its summary as it goes
+    try:
+        arms = chain_arms()
+    except (OSError, ValueError, TypeError, AttributeError) as e:
+        log(f"!!! the A/B chain's {CHAIN_SUMMARY} cannot be read ({type(e).__name__}: {e}): "
+            "nothing to compare the plays with - not run, nothing changed")
+        return 2
+    if not arms:
+        log(f"!!! the A/B chain's {CHAIN_SUMMARY} has no finished boot: nothing to compare the plays "
+            "with - not run, nothing changed")
+        return 2
     rc, txt = sh([sys.executable, "scripts/fleet/deployhold.py", "show"], 30)
     if IP in txt and "census_run" not in txt:
         log(f"box held by another job - not run: {txt.strip()[:200]}")
         return 1
     sh([sys.executable, "scripts/fleet/deployhold.py", "hold", IP, str(a.hold_min),
         "census_run: the G49 census build of vcrdd.dll, CS:S timedemo + d3dprobe (operator: unattended OK)"], 30)
-    summary = {"census_build": want, "tree": str(tree), "t_start": time.strftime("%Y-%m-%d %H:%M:%S")}
+    summary = {"census_build": want, "vcrmp_tree": want_mp, "tree": str(tree),
+               "chain_arms": {f"0x{w:x}": t for w, t in sorted(arms.items())},
+               "t_start": time.strftime("%Y-%m-%d %H:%M:%S")}
     rc_all = 0
     try:
-        # the chain's demo must be on the box, and the chain's D3DFastSetup must be gone: the
-        # plays are compared with its absent arm, so they must run on the default setup
+        # the chain's demo must be on the box, and the chain's D3DFastSetup must be gone: a value left
+        # behind would pin the plays to the chain's last arm and says the chain did not end clean. With
+        # it absent the word is the installed miniport's default - 0 before 2026-12-23, VCR_FS_DEFAULT
+        # 0x11 from then on - read back after the deploy and matched with the chain's arm that ran it
         if not await css_fab.demo_present(a.demo):
             raise RuntimeError(f"no {a.demo}.dem on the box - css_fs_ab.py records it; not deployed")
         vals = await css_fab.diag_values()
@@ -126,11 +181,17 @@ async def main(a):
         before, data = await box_md5(VCRDD)
         summary["vcrdd_before"] = before
         (out / f"vcrdd_before_{before[:8]}.dll").write_bytes(data)
+        mp_before, mp_data = await box_md5(VCRMP)
+        summary["vcrmp_before"] = mp_before
+        (out / f"vcrmp_before_{mp_before[:8]}.sys").write_bytes(mp_data)
         if before == want:
-            log(f"the census build {want[:8]} is already installed")
+            log(f"the census build {want[:8]} is already installed (vcrmp.sys {mp_before[:8]}): not deployed")
+            summary["vcrdd_after"], summary["vcrmp_after"] = before, mp_before
         else:
             await cb.text(rf"EXEC cmd /c copy /Y {VCRDD} C:\vcr\htab\vcrdd_{before[:8]}.dll", 60)
-            log(f"kept {before[:8]} as C:\\vcr\\htab\\vcrdd_{before[:8]}.dll; installing {want[:8]}")
+            await cb.text(rf"EXEC cmd /c copy /Y {VCRMP} C:\vcr\htab\vcrmp_{mp_before[:8]}.sys", 60)
+            log(f"kept {before[:8]} as C:\\vcr\\htab\\vcrdd_{before[:8]}.dll and vcrmp.sys {mp_before[:8]} "
+                f"as C:\\vcr\\htab\\vcrmp_{mp_before[:8]}.sys; installing {want[:8]} with vcrmp.sys {want_mp[:8]}")
             rc, dl = sh([sys.executable, "-u", str(kmd / "tools" / "deploy_box.py"), "install", IP,
                          "--log-level", "2", "--evidence", str(out / "deploy")], 1800, cwd=kmd)
             (out / "deploy_install.log").write_text(dl)
@@ -142,8 +203,23 @@ async def main(a):
             summary["vcrdd_after"] = after
             if after != want:
                 raise RuntimeError(f"installed vcrdd.dll is {after[:8]}, not the census build {want[:8]}")
-        info = await cb.text(r"EXEC C:\vcr\vcrctl.exe info", 60)
-        (out / "vcrctl_info.txt").write_text(info)
+            mp_after, _ = await box_md5(VCRMP)
+            summary["vcrmp_after"] = mp_after
+            if mp_after != want_mp:
+                raise RuntimeError(f"installed vcrmp.sys is {mp_after[:8]}, not the tree's {want_mp[:8]}")
+        info = await css_fab.vcrctl_info()
+        (out / "vcrctl_info.json").write_text(json.dumps(info, indent=1))
+        word = info.get("d3d_fastsetup")
+        summary["d3d_fastsetup"] = word
+        ref = arm_for(word, arms)
+        if not ref:
+            raise RuntimeError(
+                f"the miniport latched D3DFastSetup {word!r}, a word no arm of the A/B chain ran "
+                f"({arms_text(arms)}): nothing to compare the plays with - not played. The census pair "
+                f"is installed if it was deployed (vcrdd_before / vcrmp_before name the previous pair)")
+        summary["compare_with"] = {"word": f"0x{word:x}", "arms": ref}
+        log(f"D3DFastSetup latched 0x{word:x} (vcrmp.sys {summary['vcrmp_after'][:8]}): the plays compare "
+            f"with the chain's arm {' / '.join(f'{t} {m} fps' for t, m in ref.items())}")
         plays = []
         for i, tag in enumerate(["warm", "t1", "t2"]):
             # the warm-up's two GDI frames at 80 s and about 90 s: the demo renders from about 68 s

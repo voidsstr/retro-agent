@@ -108,6 +108,9 @@ ran 4-6 fps at 1280x960. The causes, from `reports/perf.md`:
 - **No command FIFO.** Every register write is an uncached PCI store into chip 0's 31-entry FIFO, with a status read
   before every vertex (G47, G48). *G47 phase 1a is built behind `Diag\D3DCmdFifo` (2026-12-22, default OFF, NOT yet
   run on the 86Box bed or on silicon): see M4 item 6.*
+  *The status read is still there by default: G48's credit missed on silicon and stays off. Since 2026-12-23
+  the default vertex is shorter (G58 parts A and B, `Diag\D3DFastSetup` absent = 0x11; 45 -> 33 writes a
+  two-stage triangle): see M4 item 2.*
 - **Strips and fans are sent as independent triangles** (G49). *G49's census is built (2026-12-23, always on, log
   only; host-tested, NOT yet run on silicon): each context's end logs what every drawing family drew and what the
   strip and fan planner (`include/vcr_3dstrip.h`), run in shadow, would have sent (513 what 45-50). It does not
@@ -243,7 +246,12 @@ These follow, roughly in this order. Each item is a design under `designs/`; mos
 ### 2.5 Milestone M4: performance (P2), after M0's G46 split is measured
 
 1. G52 removes logging from the drawing path.
-2. G48 removes the per-vertex status read.
+2. G48 removes the per-vertex status read. **Built 2026-12-07 as `Diag\D3DFastSetup` bit 1, with G58 parts A and
+   B as bits 0 and 4 (`include/vcr_ioctl.h`).** On `.124` on 2026-12-08 the credit missed 1177 times in 60 s of
+   System Shock 2 and ran 4 % slower even verified, so it stays off (`../evidence/fastsetup_boots/`). **G58's
+   bits 0 + 4 are the DEFAULT since 2026-12-23:** an absent `D3DFastSetup` is `VCR_FS_DEFAULT` = 0x11, packed
+   colour and TMU1's W from W0; an explicit 0 turns them off. Why: System Shock 2 +1.8 % (2026-12-08) and
+   Counter-Strike: Source's timedemo +5.2 % (2026-12-23, `../evidence/perf_1223/css_fs/`), pixel-exact in both.
 3. G53 stops re-sending all state per DP2.
 4. G49 adds strip and fan setup mode. **Census and shadow planner built 2026-12-23** (host-tested only, not on
    silicon): `include/vcr_3dstrip.h` (design 4.1) runs beside the DP2 walk, which still sends three vertices a
@@ -357,7 +365,7 @@ lenses' priorities, or *not reviewed* where the usage limit stopped the verify s
 | [G45](../evidence/d3dplan_1112/designs/G45.md) | needs-investigation | **P3** | P3 | not reviewed | S | UT2004 menu: a one-pixel bright line on the bottom row of the screen |
 | [G46](../evidence/d3dplan_1112/designs/G46.md) | needs-investigation | **P1** | P1 | not reviewed | M | In-game D3D performance is very low, and its CPU/HAL split is unmeasured: UT2003 flyby 9.41 fps at 640x480x16, with 116.7 ms of a 123 ms frame inside DrawPrimitive |
 | [G47](../evidence/d3dplan_1112/designs/G47.md) | fixable | **P2** | P2 | not reviewed | L | No command FIFO: every 3D register write is an uncached PIO store into chip 0's 31-entry PCI FIFO, so the CPU and the chip run one after the other, under the display lock |
-| [G48](../evidence/d3dplan_1112/designs/G48.md) | fixable | **P2** | P2 | not reviewed | M | A status-register read before every vertex, plus 27/36/45 uncached writes per untextured/1-texture/2-texture triangle (about 5-8 us each, inferred) |
+| [G48](../evidence/d3dplan_1112/designs/G48.md) | fixable | **P2** | P2 | not reviewed | M | A status-register read before every vertex, plus 27/36/45 uncached writes per untextured/1-texture/2-texture triangle (about 5-8 us each, inferred). **Built 2026-12-07 (`Diag\D3DFastSetup` bit 1); on `.124` 2026-12-08 the credit missed 1177 times in 60 s of SS2 and ran 4 % slower: OFF, and not in the 2026-12-23 default 0x11** (`evidence/fastsetup_boots`) |
 | [G49](../evidence/d3dplan_1112/designs/G49.md) | fixable | **P2** | P2 | not reviewed | M | Strips, fans, indexed primitives and immediate fans are sent as independent triangles, with three full vertices each. **Census + shadow planner built 2026-12-23** (host-tested, not on silicon; `include/vcr_3dstrip.h`, 513 what 45-50, an upper bound: no S/W guard); parts A and B not built |
 | [G50](../evidence/d3dplan_1112/designs/G50.md) | fixable | **P2** | P2 | not reviewed | M | Two pixels per clock, its band height and the column band are never programmed: D3D fills at about 1 textured pixel per clock per chip |
 | [G51](../evidence/d3dplan_1112/designs/G51.md) | fixable | **P2** | P2 | not reviewed | XL | Direct3D renders on one VSA-100 of four (no SLI), while 3dfx's D3D defaulted to 4-chip SLI and our kernel driver already runs SLI for Glide |
@@ -367,7 +375,7 @@ lenses' priorities, or *not reviewed* where the usage limit stopped the verify s
 | [G55](../evidence/d3dplan_1112/designs/G55.md) | needs-investigation | **P1** | P1 | not reviewed | M | Render-after-flip hazard (unverified): DP2 and Clear2 draw at once into the buffer a pending vsync'd flip is still scanning out |
 | [G56](../evidence/d3dplan_1112/designs/G56.md) | fixable | **P2** | P2 | not reviewed | M | Every DirectDraw Lock and texture upload drains the engine; Halo's Bink movies run about 10x slow (masked by -novideo) |
 | [G57](../evidence/d3dplan_1112/designs/G57.md) | fixable | **P2** | P2 | not reviewed | M | No guard band is reported, so the D3D runtime clips every screen-edge triangle in software |
-| [G58](../evidence/d3dplan_1112/designs/G58.md) | fixable | **P2** | P2 | not reviewed | M | Vertex colour goes as four floats to sRed..sAlpha, which reach the FBI only: TMU stages cannot see diffuse, and every vertex carries 3-4 extra writes |
+| [G58](../evidence/d3dplan_1112/designs/G58.md) | fixable | **P2** | P2 | not reviewed | M | Vertex colour goes as four floats to sRed..sAlpha, which reach the FBI only: TMU stages cannot see diffuse, and every vertex carries 3-4 extra writes. **Parts A and B are the DEFAULT since 2026-12-23** (absent `Diag\D3DFastSetup` = `VCR_FS_DEFAULT` = 0x11; an explicit 0 turns them off): pixel-exact on `.124`, System Shock 2 +1.8 % (2026-12-08), Counter-Strike: Source's timedemo +5.2 % (2026-12-23; `evidence/fastsetup_boots`, `evidence/perf_1223/css_fs`). Part C (bit 7) not built |
 | [G59](../evidence/d3dplan_1112/designs/G59.md) | needs-investigation | **P3** | P3 | not reviewed | S | 16 bpp DirectDraw flips on .124 measured at about half the refresh rate (42-47 flips/s at 85 Hz); unexplained |
 | [G60](../evidence/d3dplan_1112/designs/G60.md) | fixable | **P3** | P3 | not reviewed | M | Small CPU-side performance trims: per-call FPU save and setup, IOCTLs for vblank polls, and Glide's skip-transparent-pixels alpha test |
 | [G61](../evidence/d3dplan_1112/designs/G61.md) | fixable | **P1** | P1 | not reviewed | L | DirectDraw caps under-report what the 2D engine does: no colour-key or stretch caps, DEPTHFILL refused, no overlay |

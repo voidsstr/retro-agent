@@ -1,5 +1,16 @@
 """vcr-kmd: the Direct3D vertex diet - Diag\\D3DFastSetup (designs G48 + G58
-parts A and B, 2026-12-07, clean-room lane; DEFAULT OFF, NOT YET RUN ON SILICON).
+parts A and B, 2026-12-07, clean-room lane; landed default off, run on silicon
+2026-12-08; since 2026-12-23 an ABSENT value is VCR_FS_DEFAULT = 0x11 - bits
+0 and 4, never the credit - and a value that is present is used as it is, so
+an explicit 0 is the proven transport).
+
+2026-12-23, why 0x11 became the default: System Shock 2 +1.8 % and
+pixel-exact on .124 (evidence/fastsetup_boots), then Counter-Strike: Source
+v34's timedemo +5.2 % - 4.47 fps against 4.25, three clean boots A/B/A2,
+every B run above every A run, d3dprobe's exactness set 12/12 alike, 37.55 ->
+28.03 setup words a triangle (evidence/perf_1223/css_fs). The read and its
+default run here from their TRUE source on the host (VcrDiagGet against a
+model of ZwQueryValueKey), beside the read as it was.
 
 Why: System Shock 2 on .124 (1024x768x16, one chip, the profile counters of
 D3DFeat bit 1) spent 21.95 ms of a 31.3 ms frame in the Direct3D calls, 3.86 ms
@@ -71,16 +82,21 @@ README = _read("README.md")
 
 # ---- the switch ---------------------------------------------------------------------------
 
-def test_the_switch_is_one_boot_time_word_off_by_default():
-    # read once, at boot, in VcrFindAdapter, default 0 - and only passed on
+def test_the_switch_is_one_boot_time_word_absent_is_the_default():
+    # read once, at boot, in VcrFindAdapter - default VCR_FS_DEFAULT since
+    # 2026-12-23 (0 before) - and only passed on
     fa = MPC[MPC.index("static VP_STATUS NTAPI VcrFindAdapter("):]
     fa = fa[:fa.index("hwinfo(x);")]
-    assert 'x->d3dfastsetup = VcrDiagGet(L"D3DFastSetup", 0);' in fa
+    assert 'x->d3dfastsetup = VcrDiagGet(L"D3DFastSetup", VCR_FS_DEFAULT);' in fa
     reads = sum(_code(f.read_text(encoding="latin-1")).count('L"D3DFastSetup"')
                 for f in (KMD / "miniport").glob("*.c"))
     assert reads == 1, reads
-    assert "VCR_FS_" not in _code("".join(f.read_text(encoding="latin-1")
-                                          for f in (KMD / "miniport").glob("*.[ch]")))
+    # the OLD default is gone: no read of it with 0, anywhere in the miniport
+    mp = _code("".join(f.read_text(encoding="latin-1") for f in (KMD / "miniport").glob("*.[ch]")))
+    assert not re.search(r'VcrDiagGet\(L"D3DFastSetup",\s*0\s*\)', mp)
+    # the miniport names no bit: its one VCR_FS_ is the default it reads with,
+    # at that read - the display DLL alone acts on the bits
+    assert re.findall(r"VCR_FS_\w+", mp) == ["VCR_FS_DEFAULT"]
     assert "ULONG     d3dfastsetup;" in MPH
     fill = _code(_fn(MPC, "static void fill_info("))
     assert "v->d3d_fastsetup = x->d3dfastsetup;" in fill
@@ -92,6 +108,169 @@ def test_the_switch_is_one_boot_time_word_off_by_default():
                            ["vcr_u32", "d3d_cmdfifo;"]]
     # no vcr_info flag bit for it (the M0.1 rule: switch words are fields)
     assert "FASTSETUP" not in "".join(re.findall(r"#define VCR_INFO_F_\w+[^\n]*", IOH)).upper()
+
+
+# ---- the read itself, from its TRUE source, on the host (2026-12-23) ------------------------
+
+DIAGGET = r'''
+/* VcrDiagGet (miniport/vcrmp_log.c) and the D3DFastSetup read
+ * (miniport/vcrmp.c VcrFindAdapter), taken from the TRUE source by
+ * tests/python/test_vcr_kmd_fastsetup.py, against a model of the Diag key
+ * that answers as ZwQueryValueKey(KeyValuePartialInformation) does: a value
+ * that is not there - STATUS_OBJECT_NAME_NOT_FOUND; one whose data does not
+ * fit - the header, as much data as fits and STATUS_BUFFER_OVERFLOW, an ERROR
+ * (NTSTATUS is a 32-bit LONG: 0x80000005 is negative). Beside them the read
+ * as it was until 2026-12-23, default 0, frozen here */
+#include <stdio.h>
+#include <stddef.h>
+#include <string.h>
+#include <wchar.h>
+#include "vcr_ioctl.h"          /* VCR_FS_*, VCR_FS_DEFAULT: the true header */
+
+typedef unsigned int ULONG;      /* 32 bits, as on the target */
+typedef int LONG;
+typedef LONG NTSTATUS;
+typedef unsigned char UCHAR;
+typedef unsigned short USHORT;
+typedef void *HANDLE;
+typedef const wchar_t *PCWSTR;
+typedef struct { USHORT Length, MaximumLength; PCWSTR Buffer; } UNICODE_STRING;
+/*@TYPES@*/
+#define REG_SZ               1
+#define REG_BINARY           3
+#define REG_DWORD            4
+#define REG_DWORD_BIG_ENDIAN 5
+#define REG_QWORD           11
+
+static int fails, g_irql, g_open_fails, g_present, g_opens, g_closes;
+static ULONG g_type, g_len;
+static UCHAR g_data[64];
+#define CHECK(c) do { if (!(c)) { printf("FAIL %d: %s\n", __LINE__, #c); fails++; } } while (0)
+
+static HANDLE diag_open(void) { if (g_open_fails) return NULL; g_opens++; return (HANDLE)&g_opens; }
+static int KeGetCurrentIrql(void) { return g_irql; }
+static void RtlInitUnicodeString(UNICODE_STRING *u, PCWSTR s)
+{ u->Buffer = s; u->Length = (USHORT)(wcslen(s) * 2); u->MaximumLength = (USHORT)(u->Length + 2); }
+static NTSTATUS ZwQueryValueKey(HANDLE h, UNICODE_STRING *n, ULONG cls, void *out, ULONG len, ULONG *got)
+{
+    VCR_KEY_VALUE_PARTIAL *kv = out;
+    ULONG head = (ULONG)offsetof(VCR_KEY_VALUE_PARTIAL, Data), room;
+    if (!h || cls != VCR_KeyValuePartialInformation || wcscmp(n->Buffer, L"D3DFastSetup") || !g_present)
+        return (NTSTATUS)0xC0000034u;                   /* STATUS_OBJECT_NAME_NOT_FOUND */
+    *got = head + g_len;
+    if (len < head)
+        return (NTSTATUS)0xC0000023u;                   /* STATUS_BUFFER_TOO_SMALL */
+    kv->TitleIndex = 0; kv->Type = g_type; kv->DataLength = g_len;
+    room = len - head;
+    memcpy((UCHAR *)out + head, g_data, room < g_len ? room : g_len);
+    return room < g_len ? (NTSTATUS)0x80000005u : 0;    /* STATUS_BUFFER_OVERFLOW : SUCCESS */
+}
+static NTSTATUS ZwClose(HANDLE h) { (void)h; g_closes++; return 0; }
+
+/*@FUNCS@*/
+
+struct ext { ULONG d3dfastsetup; };
+static ULONG read_now(void)
+{ struct ext X, *x = &X; X.d3dfastsetup = 0xdeadbeefu;
+  /*@READ@*/
+  return x->d3dfastsetup; }
+/* the read until 2026-12-23 (vcrmp.c, frozen): an absent value was 0 */
+static ULONG read_old(void)
+{ struct ext X, *x = &X; x->d3dfastsetup = VcrDiagGet(L"D3DFastSetup", 0); return x->d3dfastsetup; }
+
+static void absent(void) { g_present = 0; }
+static void put(ULONG type, const void *p, ULONG len)
+{ g_present = 1; g_type = type; g_len = len; memset(g_data, 0, sizeof g_data); memcpy(g_data, p, len); }
+static void dword(ULONG v) { put(REG_DWORD, &v, 4); }
+static void sz(const char *s)               /* UTF-16LE, with its terminator, as regedit stores it */
+{ UCHAR b[64]; ULONG i, n = (ULONG)strlen(s); memset(b, 0, sizeof b);
+  for (i = 0; i < n; i++) b[2 * i] = (UCHAR)s[i];
+  put(REG_SZ, b, (n + 1) * 2); }
+
+int main(void)
+{
+    static const UCHAR none[4] = { 0, 0, 0, 0 }, be11[4] = { 0, 0, 0, 0x11 };
+    static const UCHAR q5[8] = { 0, 0, 0, 0, 5, 0, 0, 0 };
+    /* the default itself, from the true header: bits 0 + 4, never the credit */
+    CHECK(VCR_FS_DEFAULT == 0x11u && VCR_FS_DEFAULT == (VCR_FS_PACKED | VCR_FS_W1SHARE));
+    CHECK((VCR_FS_DEFAULT & (VCR_FS_CREDIT | VCR_FS_VERIFY | VCR_FS_NORESERVE)) == 0);
+    CHECK((VCR_FS_DEFAULT & ~VCR_FS_IMPLEMENTED) == 0 && (VCR_FS_DEFAULT & VCR_FS_RESERVED) == 0);
+
+    /* ABSENT: the default now; 0 before */
+    absent(); CHECK(read_now() == 0x11u); CHECK(read_old() == 0);
+    printf("ABSENT %x %x\n", read_now(), read_old());
+    /* PRESENT: exactly as it is - an explicit 0 turns it off */
+    dword(0); CHECK(read_now() == 0); CHECK(read_old() == 0);
+    printf("DWORD0 %x\n", read_now());
+    dword(0x11); CHECK(read_now() == 0x11u);
+    printf("DWORD11 %x\n", read_now());
+    dword(0x13); CHECK(read_now() == 0x13u);
+    dword(0x02); CHECK(read_now() == 0x02u);        /* the credit only when asked for */
+    dword(0xffffffffu); CHECK(read_now() == 0xffffffffu);
+    /* any type: the first 4 bytes of a value of 4-12 bytes */
+    sz("0"); CHECK(read_now() == 0x30u);             /* 4 bytes: bits 4 + 5 */
+    sz("19"); CHECK(read_now() == 0x00390031u);
+    sz("0x11"); CHECK(read_now() == 0x00780030u);    /* 10 bytes */
+    sz("00000"); CHECK(read_now() == 0x00300030u);   /* 12 bytes: the most that fits */
+    put(REG_BINARY, none, 4); CHECK(read_now() == 0);
+    put(REG_QWORD, q5, 8); CHECK(read_now() == 0);   /* its low dword */
+    put(REG_DWORD_BIG_ENDIAN, be11, 4); CHECK(read_now() == 0x11000000u);
+    /* ...and every value it cannot read reads as ABSENT: the default now,
+     * where it was 0 - too short, too long, no key, not at PASSIVE */
+    sz(""); CHECK(read_now() == 0x11u); CHECK(read_old() == 0);             /* 2 bytes */
+    put(REG_BINARY, none, 3); CHECK(read_now() == 0x11u); CHECK(read_old() == 0);
+    put(REG_BINARY, none, 0); CHECK(read_now() == 0x11u);
+    sz("000000"); CHECK(read_now() == 0x11u); CHECK(read_old() == 0);       /* 14 bytes: overflow */
+    printf("LONG %x %x\n", read_now(), read_old());
+    dword(0); g_open_fails = 1; CHECK(read_now() == 0x11u); CHECK(read_old() == 0); g_open_fails = 0;
+    g_irql = 2; CHECK(read_now() == 0x11u); g_irql = 0;
+    CHECK(read_now() == 0);                          /* the explicit 0 again, once it can be read */
+    CHECK(g_opens > 0 && g_opens == g_closes);       /* every key it opened, closed */
+    printf("PASSED: %d failure(s)\n", fails);
+    return fails != 0;
+}
+'''
+
+
+def _diagget_program():
+    log = _read("miniport/vcrmp_log.c")
+    get = _fn(log, "ULONG VcrDiagGet(PCWSTR name, ULONG dflt)")
+    m = re.search(r'\n\s*(x->d3dfastsetup = VcrDiagGet\(L"D3DFastSetup", [^;\n]+\);)', MPC)
+    assert m, "vcrmp.c: no D3DFastSetup read"
+    t = re.search(r"typedef struct \{\n\s+ULONG TitleIndex, Type, DataLength;\n\s+UCHAR Data\[1\];\n"
+                  r"\} VCR_KEY_VALUE_PARTIAL;", MPH)
+    assert t, "vcrmp.h: no VCR_KEY_VALUE_PARTIAL"
+    consts = [re.search(rf"#define {name}\s+[^\n]+", MPH).group(0)
+              for name in ("VCR_KeyValuePartialInformation", "VCR_PASSIVE_LEVEL")]
+    return (DIAGGET.replace("/*@TYPES@*/", "\n".join([t.group(0)] + consts))
+            .replace("/*@FUNCS@*/", "/* ---- miniport/vcrmp_log.c: VcrDiagGet */\n" + get)
+            .replace("/*@READ@*/", "/* ---- miniport/vcrmp.c VcrFindAdapter */\n  " + m.group(1)))
+
+
+def test_the_read_absent_is_0x11_and_an_explicit_0_is_off(tmp_path):
+    """VcrDiagGet and VcrFindAdapter's D3DFastSetup read, compiled from their
+    TRUE source on the host against a model of ZwQueryValueKey, beside the
+    read as it was (default 0). Absent -> 0x11 (it was 0); REG_DWORD 0 -> 0;
+    0x11 -> 0x11; 0x13 -> 0x13; any type -> its first 4 bytes when it holds
+    4-12; a value it cannot read (2 or 3 bytes, 14, no key, above PASSIVE)
+    reads as absent, so it is 0x11 now where it was 0. Skips loudly without a
+    host compiler."""
+    cc = shutil.which("gcc") or shutil.which("cc")
+    if not cc:
+        pytest.skip("no host C compiler - VcrDiagGet's D3DFastSetup default was NOT run")
+    src = tmp_path / "diagget.c"
+    src.write_text(_diagget_program())
+    exe = tmp_path / "diagget"
+    r = subprocess.run([cc, "-std=gnu11", "-O0", "-g", "-Wall", "-I", str(KMD / "include"), str(src),
+                        "-o", str(exe)], capture_output=True, text=True)
+    assert r.returncode == 0, f"the VcrDiagGet harness did not build:\n{r.stderr}"
+    assert "warning" not in r.stderr, r.stderr
+    r = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
+    out = r.stdout + r.stderr
+    assert r.returncode == 0 and "PASSED: 0 failure(s)" in out and "FAIL " not in out, out
+    got = dict(ln.split(" ", 1) for ln in out.splitlines()
+               if ln.split(" ", 1)[0] in ("ABSENT", "DWORD0", "DWORD11", "LONG"))
+    assert got == {"ABSENT": "11 0", "DWORD0": "0", "DWORD11": "11", "LONG": "11 0"}, got
 
 
 def test_the_bits_are_allocated_once_in_the_table():
@@ -107,6 +286,14 @@ def test_the_bits_are_allocated_once_in_the_table():
                       (5, "VCR_FS_VERIFY"), (6, "VCR_FS_NORESERVE"), (7, "VCR_FS_PRUNE, reserved")):
         assert re.search(rf"bit {bit}\s+{name}", table), name
     assert "bits 8-31     free" in table
+    # the default (2026-12-23): bits 0 and 4 by NAME, never a literal, never
+    # the credit - and the table says absent is it, an explicit 0 is off, and
+    # what absent was before
+    assert re.search(r"#define VCR_FS_DEFAULT\s+\(VCR_FS_PACKED \| VCR_FS_W1SHARE\)\n", IOH)
+    entry = table[:table.index("Diag\\D3DCmdFifo")]     # this switch's entry, not the next one's
+    assert "ABSENT = VCR_FS_DEFAULT = 0x11" in entry and "until then absent = 0." in entry
+    assert "used exactly as it is: 0 =" in entry and "absent = 0 = every bit" not in entry
+    assert "reads as\n *                   ABSENT: the default, not 0" in entry
     defined = re.compile(r"#\s*define\s+(VCR_FS_\w+)")
     files = [f for part in ("include", "miniport", "display", "common", "tools")
              for f in (KMD / part).rglob("*.[ch]")] + list((REPO / "tests" / "native").glob("*.[ch]"))
@@ -452,9 +639,21 @@ def test_the_readme_and_the_tests_readme_say_it():
               "0x03", "D1", "D2", "frame time", "REG_DWORD", "0x00390031", "SST_PCI_LOWTHRESH",
               "vcrctl reg 4", "513 what 37", "REFUSED", "iterexact"):
         assert s in row, s
+    # 2026-12-23: the row LEADS with the default and why; "default OFF" stays
+    # only as the dated history after it
+    assert row.split(" | ")[2].startswith("**DEFAULT 0x11 SINCE 2026-12-23 (absent = `VCR_FS_DEFAULT`")
+    for s in ("an explicit 0 turns it off", "REG_DWORD 0", "Counter-Strike: Source v34's timedemo ran 5.2% "
+              "faster with 0x11 (4.47 fps against 4.25", "every B run above every A run",
+              "37.55 -> 28.03", "evidence/perf_1223/css_fs", "The default is the MINIPORT's"):
+        assert s in row, s
+    assert row.count("default OFF") == 1
+    assert row.index("DEFAULT 0x11 SINCE") < row.index("**Until 2026-12-23: default OFF (absent = 0).")
+    assert "Not for `D3DFastSetup` since\n2026-12-23**: deleting it arms its default, 0x11" in README
     tr = (REPO / "tests" / "README.md").read_text()
     assert "native/test_vcr_kmd_fifocredit.c" in tr and "native/test_vcr_kmd_vtxplan.c" in tr
     assert "python/test_vcr_kmd_fastsetup.py" in tr
+    trow = next(ln for ln in tr.splitlines() if ln.startswith("| **vcr-kmd D3D: the vertex diet"))
+    assert "0x11 the DEFAULT since 2026-12-23" in trow and "DEFAULT OFF, NOT YET RUN ON SILICON" not in trow
 
 
 # ---- the true source on the host, beside the build before it ------------------------------
@@ -839,6 +1038,28 @@ int main(void)
     CHECK(P.vtx_sent == 64u * 33u);                      /* 513/35 counts what was written */
     printf("DIET_2STAGE %d %d %d %d\n", nref - 3 * 64, 3 * 64, count(T_W), count(T_R));
 
+    /* 6b. the DEFAULT since 2026-12-23, VCR_FS_DEFAULT = 0x11 (what the
+     * miniport hands over for an absent Diag value): packed colour and TMU1's
+     * W from W0 on the proven transport - the same writes as 0x13, the reads
+     * of the proven path (one a vertex on a chip that keeps up), and never a
+     * pciInit0 read, because the credit is not in it */
+    CHECK(VCR_FS_DEFAULT == (VCR_FS_PACKED | VCR_FS_W1SHARE));
+    for (st = 0; st < 3; st++) for (fog = 0; fog < 2; fog++) for (dif = 0; dif < 2; dif++)
+      for (per = 0; per < 3; per++) {
+        run_old(st, fog, dif, pers[per], 64); keep();
+        CHECK(run_new(VCR_FS_DEFAULT, st, fog, dif, pers[per], 64));
+        CHECK(same_writes(1, 1));
+        CHECK(marks() == 0);          /* the model world sets the mark; fast_arm leaves the
+                                       * default's reserve 0 (section 10, ARMED_DEFAULT) */
+        CHECK((int)P.cr.reads == count(T_R));
+        CHECK(P.vtx_sent == (ULONG)count(T_W));
+        if (!pers[per]) CHECK(count(T_R) == 3 * 64);
+      }
+    run_old(2, 0, 1, 0, 64); keep();
+    CHECK(run_new(VCR_FS_DEFAULT, 2, 0, 1, 0, 64));
+    CHECK(!(C.regs.setupMode & SM_W1) && (C.regs.setupMode & SM_W0));
+    printf("DEFAULT_2STAGE %d %d %d %d\n", nref - 3 * 64, 3 * 64, count(T_W), count(T_R));
+
     /* 7. verify (0x22): a checked read before every vertex, no miss with no
      * other writer, the same writes */
     for (per = 0; per < 3; per++) {
@@ -906,6 +1127,12 @@ int main(void)
           lg[0].c == 0x13u && lg[0].d == 10 && lg[0].lv == VCR_LV_INFO);
     CHECK(strcmp(lg[0].msg, lg[0].full) == 0);
     printf("ARMED %s\n", lg[0].msg);
+    /* the default word (2026-12-23): armed whole, no pciInit0 read, one INFO */
+    world(0, 0); fast_arm(&P, VCR_FS_DEFAULT);
+    CHECK(P.d3d_fast == VCR_FS_DEFAULT && count(T_R) == 0 && P.cr.reserve == 0);
+    CHECK(nlogs == 1 && lg[0].code == VCR_EV_DD_D3D && lg[0].a == 33 && lg[0].b == 0x11u &&
+          lg[0].c == 0x11u && lg[0].d == 0 && lg[0].lv == VCR_LV_INFO);
+    printf("ARMED_DEFAULT %s\n", lg[0].msg);
     world(0, 0); fast_arm(&P, VCR_FS_PACKED | VCR_FS_W1SHARE | VCR_FS_VERIFY | 0x8c);
     CHECK(P.d3d_fast == 0x11u && count(T_R) == 0 && P.cr.reserve == 0);   /* no credit: no read */
     CHECK(lg[0].c == (VCR_FS_PACKED | VCR_FS_W1SHARE | VCR_FS_VERIFY | 0x8cu));
@@ -1110,13 +1337,18 @@ def test_the_vertex_path_runs_beside_the_build_before_it(tmp_path):
     got = dict(ln.split(" ", 1) for ln in out.splitlines()
                if ln.split(" ", 1)[0] in ("OFF_SAME", "CREDIT_READS_2STAGE", "DIET_2STAGE", "MISS",
                                           "ARMED", "ARMED_WORST", "REFUSED", "MOVED", "MOVED_OLD_ZONE",
-                                          "OFF", "BURST_MISSES"))
+                                          "OFF", "BURST_MISSES", "DEFAULT_2STAGE", "ARMED_DEFAULT"))
     # 64 two-stage triangles: 2880 writes - 192 reads before, ceil(2880/21) = 138 with the credit
     assert got["CREDIT_READS_2STAGE"].split() == ["138", "2880"]
     # 0x13: 2880 writes and 192 reads before; 2112 writes (33 a triangle) and 101 reads after
     assert got["DIET_2STAGE"].split() == ["2880", "192", "2112", "101"]
     assert got["ARMED"] == ("armed: D3DFastSetup 13 - credit ON, reserve 10, full 31, verify off, "
                             "sARGB ON, W1=W0 ON")
+    # the default, 0x11 (2026-12-23): 0x13's writes, the proven path's reads
+    # (one a vertex), and the line a box with no Diag value now logs
+    assert got["DEFAULT_2STAGE"].split() == ["2880", "192", "2112", "192"]
+    assert got["ARMED_DEFAULT"] == ("armed: D3DFastSetup 11 - credit off, reserve 0, full 31, verify off, "
+                                    "sARGB ON, W1=W0 ON")
     assert got["REFUSED"] == ("armed: D3DFastSetup 1 - credit REFUSED, reserve 31, full 31, verify off, "
                               "sARGB ON, W1=W0 off")
     assert int(got["ARMED_WORST"]) <= 95

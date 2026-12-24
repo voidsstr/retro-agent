@@ -139,8 +139,10 @@ typedef struct VCR_PDEV {
     vcr_prof    prof;
     /* the Direct3D vertex transport (Diag\\D3DFastSetup, designs G48/G58;
      * vcrdd_2d.c arms it): the IMPLEMENTED VCR_FS_* bits this PDEV acts on -
-     * 0 (the default) = the proven transport, register for register, status
-     * read for status read - and the PCI FIFO credit with its counters
+     * 0 = the proven transport, register for register, status read for
+     * status read (a Diag value of 0, or an older miniport; an ABSENT value
+     * is VCR_FS_DEFAULT = 0x11 since 2026-12-23, the miniport's choice) -
+     * and the PCI FIFO credit with its counters
      * (include/vcr_fifocredit.h; the counters count the 3D emitters in both
      * modes). Appended LAST, after prof */
     ULONG       d3d_fast;

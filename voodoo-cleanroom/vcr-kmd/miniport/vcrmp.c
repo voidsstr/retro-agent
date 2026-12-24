@@ -260,11 +260,14 @@ static VP_STATUS NTAPI VcrFindAdapter(PVOID ext, PVOID ctx, PWSTR args,
      * the display DLL alone acts on it */
     x->d3dsafe = VcrDiagGet(L"D3DSafe", 0);
     x->d3dfeat = VcrDiagGet(L"D3DFeat", 0);
-    /* OFF unless set, not yet run on silicon: the Direct3D vertex transport
-     * (designs G48/G58; vcr_ioctl.h VCR_FS_*) - the FIFO credit, packed
-     * colour, TMU1's W from W0. At boot like the words above, and only passed
-     * on: the display DLL arms it and logs 513 what 33 */
-    x->d3dfastsetup = VcrDiagGet(L"D3DFastSetup", 0);
+    /* the Direct3D vertex transport (designs G48/G58; vcr_ioctl.h VCR_FS_*) -
+     * the FIFO credit, packed colour, TMU1's W from W0. ABSENT = VCR_FS_DEFAULT
+     * (0x11: packed colour + TMU1's W from W0, never the credit) since
+     * 2026-12-23, measured on .124 in System Shock 2 and Counter-Strike:
+     * Source (vcr_ioctl.h); until then absent = 0. A value that is present is
+     * used as it is: 0 = the proven transport. At boot like the words above,
+     * and only passed on: the display DLL arms it and logs 513 what 33 */
+    x->d3dfastsetup = VcrDiagGet(L"D3DFastSetup", VCR_FS_DEFAULT);
     /* OFF unless set, NOT yet run on silicon: the Direct3D HAL's own command
      * FIFO (design G47; vcr_ioctl.h VCR_D3DCMDFIFO_*) - packets through
      * cmdFifo0 at Glide's window instead of PCI FIFO register writes. At boot

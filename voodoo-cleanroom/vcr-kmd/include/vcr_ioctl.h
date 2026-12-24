@@ -94,14 +94,19 @@
  *                   256 flips. Any chip
  *     bits 2-31     free
  *   Diag\D3DFastSetup  ONE DWORD for the Direct3D VERTEX TRANSPORT (perf.md P3,
- *                   designs G48 + G58, 2026-12-07), absent = 0 = every bit
- *                   off, read at boot, reported in vcr_info.d3d_fastsetup. Any
- *                   chip: the setup unit, sARGB and the PCI FIFO's free count
- *                   are the Banshee's, the Voodoo3's and the VSA-100's alike.
- *                   With every bit off the register traffic - registers,
- *                   values, order and status reads - is the proven driver's.
- *                   A REG_DWORD: VcrDiagGet takes the first 4 bytes of any
- *                   type, so a REG_SZ "19" would read as 0x00390031
+ *                   designs G48 + G58, 2026-12-07), read at boot, reported in
+ *                   vcr_info.d3d_fastsetup. ABSENT = VCR_FS_DEFAULT = 0x11
+ *                   (bits 0 + 4) since 2026-12-23 - until then absent = 0.
+ *                   A value that is present is used exactly as it is: 0 =
+ *                   every bit off. Any chip: the setup unit, sARGB and the
+ *                   PCI FIFO's free count are the Banshee's, the Voodoo3's
+ *                   and the VSA-100's alike. With every bit off the register
+ *                   traffic - registers, values, order and status reads - is
+ *                   the proven driver's. A REG_DWORD: VcrDiagGet takes the
+ *                   first 4 bytes of a value of any type that holds 4-12, so
+ *                   a REG_SZ "19" would read as 0x00390031; any other value -
+ *                   a REG_SZ "", or one of 6 or more characters - reads as
+ *                   ABSENT: the default, not 0
  *     bit 0         VCR_FS_PACKED - the vertex colour as ONE packed sARGB write,
  *                   not four sRed..sAlpha floats (G58 part A)
  *     bit 1         VCR_FS_CREDIT - the PCI FIFO's free count spent as credit, a
@@ -216,6 +221,17 @@
 #define VCR_FS_IMPLEMENTED      (VCR_FS_PACKED | VCR_FS_CREDIT | VCR_FS_W1SHARE | VCR_FS_VERIFY | \
                                  VCR_FS_NORESERVE)
 #define VCR_FS_RESERVED         (VCR_FS_STRIP | VCR_FS_AUTOSTRIP | VCR_FS_PRUNE)
+/* the word when Diag\\D3DFastSetup is ABSENT (miniport/vcrmp.c VcrFindAdapter;
+ * since 2026-12-23, 0 before): G58 parts A and B, packed colour and TMU1's W
+ * from W0. The FIFO credit (bit 1, G48: 1177 misses in 60 s of SS2 on
+ * 2026-12-08) is never in it, so neither are VERIFY and NORESERVE. Evidence:
+ *   System Shock 2, 2026-12-08: +1.8 %, pixel-exact, 26 % fewer setup words
+ *     (evidence/fastsetup_boots)
+ *   Counter-Strike: Source v34 timedemo, 2026-12-23: +5.2 % (4.47 fps against
+ *     4.25), every B run above every A run, d3dprobe exactness 12/12 alike
+ *     (evidence/perf_1223/css_fs)
+ * A value that is present is used as it is: an explicit 0 turns it off */
+#define VCR_FS_DEFAULT          (VCR_FS_PACKED | VCR_FS_W1SHARE)
 /* Diag\\D3DCmdFifo (the table above): the Direct3D command FIFO, G47. The
  * display DLL acts on IMPLEMENTED bits only; TEXFLUSH is held for phase 1b */
 #define VCR_D3DCMDFIFO_ARM      0x01u   /* bit 0: arm the ring on a VSA-100 */
@@ -330,7 +346,9 @@ typedef struct vcr_info {
     vcr_u32 log_send;
     /* Diag\\D3DFastSetup as read at boot (appended 2026-12-07, designs
      * G48/G58 - the M0.1 table above): VCR_FS_* bits, 0 = the proven vertex
-     * transport. Absent (an older miniport): off */
+     * transport; VCR_FS_DEFAULT (0x11) when the Diag value is absent, since
+     * 2026-12-23 - the miniport decides it, so a miniport before that sends
+     * 0 for an absent value. Absent from vcr_info (an older miniport): off */
     vcr_u32 d3d_fastsetup;
     /* Diag\\D3DCmdFifo as read at boot (appended 2026-12-22, design G47 - the
      * M0.1 table above): VCR_D3DCMDFIFO_* bits, 0 = no command FIFO of the

@@ -1089,7 +1089,9 @@ void VcrDd2dInit(VCR_PDEV *pd)
         /* Diag\\D3DFastSetup (G48/G58): the word only, here - an appended
          * field, so an older miniport's shorter vcr_info arms nothing. It is
          * armed (fast_arm) once the register window below is mapped: the
-         * credit's reserve is read from the chip */
+         * credit's reserve is read from the chip. The default for an absent
+         * Diag value is the MINIPORT's (VCR_FS_DEFAULT = 0x11 since
+         * 2026-12-23): this DLL acts on the word it is given, 0 included */
         fastword = VCR_INFO_HAS(info, d3d_fastsetup) ? info.d3d_fastsetup : 0;
         /* Diag\\D3DCmdFifo (G47): likewise the word only - an appended field,
          * absent from an older miniport's vcr_info. Judged (VcrDdCfInit) once
@@ -1121,7 +1123,7 @@ void VcrDd2dInit(VCR_PDEV *pd)
           pd->g2d_ok, "2D engine %s (registers at %p, FIFO free when empty %u)",
           pd->g2d_ok ? "on" : pd->g2d_disabled ? "off by registry" : "off: FIFO reads full",
           pd->pjRegs, pd->g2d_fifo_full);
-    if (fastword)                       /* absent (the default): nothing read, nothing logged */
+    if (fastword)                       /* 0 (Diag 0, an older miniport): nothing read or logged */
         fast_arm(pd, fastword);
     if (cfword)                         /* absent (the default): nothing read, nothing logged */
         VcrDdCfInit(pd, cfword, cfdev, cfsli);

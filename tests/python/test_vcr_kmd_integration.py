@@ -84,10 +84,8 @@ BASE_DIAG = {
 # 16 and 32 bpp, the residue A/B, one game A/B), and an explicit D3DSafe
 # value then REPLACES the defaults (write 3 to arm bit 0 as well).
 # D3DFastSetup (2026-12-07, designs G48/G58): the Direct3D vertex transport -
-# the PCI FIFO credit, packed colour, TMU1's W from W0 - not yet run on
-# silicon; with it absent the register traffic is the proven driver's
-# (tests/python/test_vcr_kmd_fastsetup.py runs the vertex path against the
-# build before it).
+# the PCI FIFO credit, packed colour, TMU1's W from W0. It was here, OFF,
+# until 2026-12-23, when its default MOVED to 0x11 (MOVED_DIAG below).
 # PalGuard (2026-12-14, include/vcr_palguard.h): no 8 bpp palette write while a
 # Glide program owns the chip (the inverted colours on .124) - not yet run on
 # the card, so OFF like the rest; with it off DrvSetPalette and the release are
@@ -98,7 +96,7 @@ BASE_DIAG = {
 # before it (tests/python/test_vcr_kmd_fastsetup.py runs the vertex path
 # with it absent; tests/python/test_vcr_kmd_cmdfifo.py pins the off path).
 NEW_DIAG = {"D3DBigTex": "0", "DdHeapFloor": "0", "ClutRead": "0", "D3DSafe": "0",
-            "D3DFeat": "0", "D3DFastSetup": "0", "PalGuard": "0", "D3DCmdFifo": "0"}
+            "D3DFeat": "0", "PalGuard": "0", "D3DCmdFifo": "0"}
 # KILL switches: they only gate an EXPLICIT request, so absent = the request is
 # honoured and the base behaviour is unchanged - nothing touches the hardware
 # until a caller asks. CoreClock (2026-09-29): 0 refuses IOCTL_VCR_CLOCK's
@@ -118,7 +116,15 @@ STATE_DIAG = {"SliAALive": "0", "PrevBootCount": "0"}
 # anyway (the level is read once at boot), so the ring is unchanged. Proven
 # on .124 with System Shock 2: ~210 events a frame dropped, 0.4 ms a frame
 # saved (evidence/perf_1207/prof/README.md, build P2). 0 = send everything.
-MOVED_DIAG = {"SliAAVendorRecipe": "1", "LogGate": "1"}
+# D3DFastSetup (2026-12-23, designs G58 parts A + B): absent = VCR_FS_DEFAULT
+# = 0x11 - packed colour and TMU1's W from W0, never the G48 credit - where it
+# was 0. On .124: System Shock 2 +1.8 % and pixel-exact (2026-12-08,
+# evidence/fastsetup_boots), then Counter-Strike: Source v34's timedemo
+# +5.2 %, 4.47 fps against 4.25, every B run above every A run, d3dprobe's
+# exactness set 12/12 alike (2026-12-23, evidence/perf_1223/css_fs). A value
+# that is present is used as it is: an explicit 0 is the proven transport.
+# tests/python/test_vcr_kmd_fastsetup.py runs the read from its true source.
+MOVED_DIAG = {"SliAAVendorRecipe": "1", "LogGate": "1", "D3DFastSetup": "VCR_FS_DEFAULT"}
 # PREPARED, NOT YET ON SILICON (2026-10-07): the SLI/AA disable also zeroes
 # every chip's 3D aaCtrl - for a killed AA client, whose AA enables otherwise
 # outlive it (vcr_sli.h VCR_SLI_F_OFF_AACTRL). OFF until a supervised run.
@@ -176,9 +182,16 @@ def test_the_display_driver_arms_nothing_new_without_its_flag():
 
 
 def test_the_readme_rows_say_off():
-    for name in ("D3DBigTex", "DdHeapFloor", "ClutRead", "D3DFastSetup", "PalGuard", "D3DCmdFifo"):
+    for name in ("D3DBigTex", "DdHeapFloor", "ClutRead", "PalGuard", "D3DCmdFifo"):
         row = next(ln for ln in README.splitlines() if ln.startswith(f"| `{name}` |"))
         assert re.search(r"default OFF|NOT yet on silicon", row, re.I), name
+    # D3DFastSetup left this list on 2026-12-23: its row leads with the
+    # default it moved to, and keeps "default OFF" only as dated history
+    row = next(ln for ln in README.splitlines() if ln.startswith("| `D3DFastSetup` |"))
+    status = row.split(" | ")[2]
+    assert status.startswith("**DEFAULT 0x11 SINCE 2026-12-23 (absent = `VCR_FS_DEFAULT`"), status[:80]
+    assert "an explicit 0 turns it off" in status
+    assert status.index("**Until 2026-12-23: default OFF (absent = 0).") > 0
     row = next(ln for ln in README.splitlines() if ln.startswith("| `ClutRead` |"))
     assert "absent = 0" in row and "0x2000" in row and "default ON" not in row
     row = next(ln for ln in README.splitlines() if ln.startswith("| `DdHeapFloor` |"))

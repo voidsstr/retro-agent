@@ -1205,6 +1205,15 @@ The user paused all work except updating the READMEs. State to resume from:
 - **Next:** a multi-game D3D check before 0x11 goes default; the credit's uncharged write (one entry, SS2 only);
   why the chain's DestroySurface skips the shadow blocks (a DestroySurface log line); Thief 2 on vcr-kmd; alt-tab
   in ddglide.
+- **2026-12-23 - the multi-game check, done:** Counter-Strike: Source v34's timedemo ran 5.2 % faster with 0x11
+  (4.47 fps against 4.25; three clean boots A/B/A2, every B run above every A run; d3dprobe's exactness set alike;
+  `vcr-kmd/evidence/perf_1223/css_fs/`). So 0x11 is the DEFAULT: vcrmp.sys reads an absent `D3DFastSetup` as
+  `VCR_FS_DEFAULT` (`include/vcr_ioctl.h`), and an explicit 0 turns it off. A D3D row measured on a vcrmp.sys from
+  then on with the value absent ran 0x11; the dataset tells those builds apart only by the md5 it records. Built
+  and host-tested 2026-12-23, NOT yet on `.124`. A boot plan that says "absent" for its baseline (G48 §7, G49 §8,
+  the 12-08 boots) means 0 only on an older vcrmp.sys: on a newer one write the baseline as REG_DWORD 0. The
+  designs' Status notes give the words; `css_fs_ab.py` writes 0 explicitly now, and `census_run.py` compares with
+  the chain arm that latched the same word.
 
 ### Resume point (2026-12-08) - System Shock 2 at 1280x960x32 through ddglide (85 fps, the CRT's cap at that mode), and its cutscenes play
 

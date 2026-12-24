@@ -257,6 +257,16 @@ TEST(every_d3dfastsetup_bit_has_one_owner) {
     CHECK_EQ_U(seen, VCR_FS_IMPLEMENTED | VCR_FS_RESERVED);
     CHECK_EQ_U(VCR_FS_IMPLEMENTED, VCR_FS_PACKED | VCR_FS_CREDIT | VCR_FS_W1SHARE |
                                    VCR_FS_VERIFY | VCR_FS_NORESERVE);
+    /* the word an ABSENT Diag value reads as (miniport/vcrmp.c, 2026-12-23;
+     * 0 before): G58 parts A and B, measured on .124 in System Shock 2 and
+     * Counter-Strike: Source - implemented bits only, never the credit nor
+     * the two bits that need it, never a reserved bit */
+    CHECK_EQ_U(VCR_FS_DEFAULT, 0x11u);
+    CHECK_EQ_U(VCR_FS_DEFAULT, VCR_FS_PACKED | VCR_FS_W1SHARE);
+    CHECK(VCR_FS_DEFAULT != 0, "an absent D3DFastSetup is no longer the old default 0");
+    CHECK_EQ_U(VCR_FS_DEFAULT & ~VCR_FS_IMPLEMENTED, 0u);
+    CHECK_EQ_U(VCR_FS_DEFAULT & (VCR_FS_CREDIT | VCR_FS_VERIFY | VCR_FS_NORESERVE), 0u);
+    CHECK_EQ_U(VCR_FS_DEFAULT & VCR_FS_RESERVED, 0u);
     /* the D3DSafe / D3DFeat words keep their bits: this is a word of its own */
     CHECK_EQ_U(VCR_D3DFEAT_IMPLEMENTED, VCR_D3DFEAT_TILEDRT | VCR_D3DFEAT_PROF);
 }

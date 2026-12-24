@@ -817,7 +817,9 @@ static int tpx(int t, int size) { return Q0 + (int)((t + 0.5) * (Q1 - Q0) / size
  * stage 0 on TMU1 (vcrdd_d3d.c compute_regs), so the stripes show TMU1's W:
  * sOow1 with D3DFastSetup bit 4 clear, W0 inherited with it set; stage 1 is a
  * solid white texture MODULATEd over it. Explicit, never in the default list;
- * both must pass with D3DFastSetup absent first - that validates the probe. */
+ * both must pass with D3DFastSetup bit 4 clear first - that validates the
+ * probe. Since 2026-12-23 that is an explicit D3DFastSetup 0: an ABSENT
+ * value is VCR_FS_DEFAULT (0x11), which sets bit 4. */
 static IDirect3DTexture8 *stripes64(DWORD c0, DWORD c1)
 {
     IDirect3DTexture8 *t = NULL;

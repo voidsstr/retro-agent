@@ -45,7 +45,10 @@ timed plays each after a warm-up (`chain.log`, `summary.json`):
   card has no T&L). That time is not broken down yet. The HAL's share fell from 24 % to 22 %.
 
 **Next:** make 0x11 the default when `D3DFastSetup` is absent (an explicit 0 keeps it off), in
-the next display-driver build, measured with this timedemo again.
+the next display-driver build, measured with this timedemo again. *Built 2026-12-23 in the
+miniport, not the display DLL: a vcrmp.sys from then on reads an absent value as `VCR_FS_DEFAULT`
+= 0x11 (`../../../include/vcr_ioctl.h`); host-tested, NOT yet on `.124`. So "absent" in the table
+above means 0 only on the vcrmp.sys these boots ran on (`boot_*/vcrctl_info.json`).*
 
 **The question.** Does `D3DFastSetup` 0x11 (the vertex colour as one packed sARGB write, and TMU1
 taking W from W0; the FIFO credit stays off) make a bus-bound Direct3D title faster, with the same
@@ -63,7 +66,10 @@ the multi-game check 0x11 waits on before it can be a default.
   result.
 - Three clean `safe-reboot.py` boots, because Diag is read at boot: **A** (absent), **B** (0x11),
   **A2** (absent again, the drift check). Each boot: a warm-up play with two GDI frames (not
-  timed), then three timed plays.
+  timed), then three timed plays. *Since 2026-12-23 `css_fs_ab.py` writes A and A2 as an explicit
+  REG_DWORD 0: on a vcrmp.sys from then on an absent value is 0x11, B's word, and boot A would stop
+  at its own check of the word `vcrctl info` reads back. Its read-back also accepts a 0 now (it read
+  one as -1).*
 - A and B also run `d3dprobe render --tests iterexact,texpersp,tex2persp,tex2persp_fogv`
   (windowed): the pixel-exactness set of 2026-12-08, on today's build.
 - After each boot's plays, with `hl2.exe` gone, the flight recorder is read: the driver's `prof`
@@ -82,16 +88,24 @@ what each drawing family drew and what the strip and fan planner would send if i
 run in shadow, so no register write changes. `census_run.py` starts when `css_fs_ab.py` has
 ended and:
 
-- refuses if another job holds `.124`, if `fsab_d2b.dem` is not on the box, or if
-  `D3DFastSetup` is still set (its plays are compared with the chain's absent arm);
-- keeps the box's current `vcrdd.dll` (52818d76: f1b3673f + the handle-table fix) on the box,
-  as `C:\vcr\htab\vcrdd_<md5>.dll`, and on the host;
+- refuses if another job holds `.124`, if `fsab_d2b.dem` is not on the box, if
+  `D3DFastSetup` is still set, or if this folder's `summary.json` (the chain's arms) cannot be read;
+- keeps the box's current `vcrdd.dll` (52818d76: f1b3673f + the handle-table fix) and
+  `vcrmp.sys` on the box, as `C:\vcr\htab\vcrdd_<md5>.dll` and `vcrmp_<md5>.sys`, and on the host;
 - installs the census build with `tools/deploy_box.py install` from the tree that built it -
   the DEPLOYED source (f1b3673f + the handle-table fix) plus the census commit's four source
   files, so nothing of master's default-off command FIFO (G47) reaches the box; its emitters'
   code (`vcrdd_3d.o`) is byte-identical to the deployed build's;
+- checks both installed files' md5 against the tree's, then reads the `D3DFastSetup` word the
+  miniport latched (`vcrctl info`) and picks the chain's arm that ran it: 0 -> A and A2 (4.25 fps),
+  0x11 -> B (4.47). Any other word stops it before the plays;
 - plays the timedemo once to warm up and twice timed, reads the flight recorder, runs
   `d3dprobe render` (the default set) and reads it again (`census/`).
 
-The census build stays installed afterwards if its timed plays match the chain's absent arm:
-it changes nothing the chip receives. The rollback is the kept DLL.
+The census build stays installed afterwards if its timed plays match that arm. The census changes
+nothing the chip receives, but `deploy_box.py` installs the tree's `vcrmp.sys` with the DLL, and
+a tree from 2026-12-23 on carries the 0x11 default: deployed from it, the box's default Direct3D
+stream changes too, which is why the arm follows the latched word and never defaults to A.
+`census/summary.json` records the word, the arm and both drivers' md5 before and after. The
+rollback is the kept pair (`deploy_box.py` from the tree that built it), or `D3DFastSetup` =
+REG_DWORD 0 for the transport alone.

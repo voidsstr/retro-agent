@@ -174,8 +174,10 @@ typedef struct VCR_EXT {
                                      * (vcr_ioctl.h M0.1); bit 0 = the stale command FIFO guard */
     ULONG     d3dfeat;              /* Diag\\D3DFeat (default 0): the feature word; bit 0 = tiled
                                      * render targets (vcr_tiledrt.h) - the display DLL acts on it */
-    ULONG     d3dfastsetup;         /* Diag\\D3DFastSetup (default 0): the Direct3D vertex transport
-                                     * (vcr_ioctl.h VCR_FS_*) - the display DLL acts on it */
+    ULONG     d3dfastsetup;         /* Diag\\D3DFastSetup (default VCR_FS_DEFAULT = 0x11 since
+                                     * 2026-12-23, 0 before; an explicit 0 = off): the Direct3D
+                                     * vertex transport (vcr_ioctl.h VCR_FS_*) - the display DLL
+                                     * acts on it */
     ULONG     d3dcmdfifo;           /* Diag\\D3DCmdFifo (default 0): the Direct3D command FIFO
                                      * (G47, vcr_ioctl.h VCR_D3DCMDFIFO_*) - the display DLL acts on it */
     ULONG     bridge_bus, bridge_slot, bridge_found;

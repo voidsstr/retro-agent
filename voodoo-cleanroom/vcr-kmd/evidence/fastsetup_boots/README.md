@@ -134,3 +134,8 @@ pixel-exact in the game as in the probes.
   titles is in what the chip does per triangle, not the transport.
 - `D3DFastSetup` was deleted again afterwards (`reg delete ... /v D3DFastSetup /f`; the rest of
   Diag read back intact). Default-on for 0x11 waits for a multi-game check.
+- **2026-12-23:** the multi-game check was Counter-Strike: Source's timedemo
+  (`../perf_1223/css_fs/`): 0x11 was 5.2 % faster, with the same d3dprobe exactness results.
+  Since then vcrmp.sys reads an ABSENT `D3DFastSetup` as 0x11 (`include/vcr_ioctl.h`
+  `VCR_FS_DEFAULT`). "Absent" in the tables above meant 0 on the builds measured here; to
+  repeat an A arm on a later build, write `D3DFastSetup` = 0.
