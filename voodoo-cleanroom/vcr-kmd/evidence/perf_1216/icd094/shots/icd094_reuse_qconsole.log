@@ -183,7 +183,7 @@ glprogs/heatHaze.vfp: GL_VERTEX_PROGRAM_ARB not available
 glprogs/heatHaze.vfp: GL_FRAGMENT_PROGRAM_ARB not available
 glprogs/heatHazeWithMask.vfp: GL_VERTEX_PROGRAM_ARB not available
 glprogs/heatHazeWithMask.vfp: GL_FRAGMENT_PROGRAM_ARB not available
-guid set to AQlbRik8+sU
+guid set to <redacted>
 Wrote screenshots/shot00001.tga
 removed 4 degenerate triangles
 Wrote screenshots/shot00002.tga

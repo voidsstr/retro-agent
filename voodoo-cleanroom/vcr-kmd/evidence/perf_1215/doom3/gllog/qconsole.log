@@ -185,7 +185,7 @@ glprogs/heatHaze.vfp: GL_VERTEX_PROGRAM_ARB not available
 glprogs/heatHaze.vfp: GL_FRAGMENT_PROGRAM_ARB not available
 glprogs/heatHazeWithMask.vfp: GL_VERTEX_PROGRAM_ARB not available
 glprogs/heatHazeWithMask.vfp: GL_FRAGMENT_PROGRAM_ARB not available
-guid set to AQlbRik8+sU
+guid set to <redacted>
 closing logfile 'C:\Games\Doom3\base\renderlog_1.txt' after 1 frames.
 stopped playing .
 421 frames rendered in 37.5 seconds = 11.2 fps
