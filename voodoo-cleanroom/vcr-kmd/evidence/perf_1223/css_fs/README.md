@@ -1,7 +1,51 @@
 # Diag\D3DFastSetup 0x11 on Counter-Strike: Source's timedemo (`.124`, vcr-kmd D3D HAL, clean-room lane)
 
-**Status: armed 2026-12-23 17:02, not yet run.** It starts when the ICD 0.1.106 PGO step
-(`../icd0106pgo`, in the q2once worktree's queue) has ended, about 19:25, and takes about 1.5 h.
+**Status: RUN 2026-12-23 19:23-20:10 on `.124`. 0x11 is 5.2 % faster on CS:S, with the same
+pixels on the exactness set.** With System Shock 2's +1.8 % (2026-12-08), that is the multi-game
+check 0x11 waited on before it could be a default.
+
+## Results
+
+The timedemo `fsab_d2b` (de_dust2, six bots, 220 frames), 800x600x32, three clean boots, three
+timed plays each after a warm-up (`chain.log`, `summary.json`):
+
+| boot | D3DFastSetup | timed fps | median |
+|---|---|---|---|
+| A | absent | 4.24, 4.25, 4.25 | 4.25 |
+| B | 0x11 | 4.43, 4.47, 4.47 | **4.47** |
+| A2 | absent | 4.25, 4.25, 4.27 | 4.25 |
+
+- **B is 5.2 % faster** (4.47 against 4.25), and every B run is above every A and A2 run (B's
+  lowest 4.43, A's highest 4.27). A2 equals A, so the box did not drift between boots.
+- **The work is identical:** every one of the twelve plays drew 4,258,457 triangles in 10,409
+  DrawPrimitives2 calls (513 what 2 in each boot's ring).
+- **Setup words per triangle:** 37.55 absent, 28.03 with 0x11 (159,919,632 and 119,348,388 for the
+  play; 513 what 35), 25.4 % fewer.
+- **The driver's profile** (`boot_*/prof_*.txt`, complete 256-frame windows, 1.954 GHz). A2 and B
+  had identical windows (1,024 frames, 12,357 triangles a frame), so they compare directly:
+
+  | | A2 (absent) | B (0x11) |
+  |---|---|---|
+  | frame | 314.6 ms | 299.6 ms |
+  | HAL (d3d) | 75.8 ms | 66.7 ms |
+  | HAL per triangle | 6.13 us | 5.40 us |
+  | FIFO room waits | 10.73 ms | 6.50 ms |
+  | status reads per triangle | 3.78 | 3.26 |
+
+  A's windows (which include the recording match) read 6.15 us a triangle, the same as A2.
+  These windows also hold the map loads, so their frame time is longer than the timedemo's.
+- **Pixels:** d3dprobe's exactness set (`iterexact,texpersp,tex2persp,tex2persp_fogv`, 12 checks)
+  passed in A and B, and every field of the two results is identical (`boot_A/d3dprobe_exact.txt`,
+  `boot_B/d3dprobe_exact.txt`).
+- **No timedemo frames were captured:** `css_td.py` takes them 200 s after the launch by default,
+  and a play ends about 120 s after it (it renders from about 68 s). The census run below takes
+  them at 80 s.
+- **What 0x11 does not touch:** about 233 ms of the 300 ms frame is outside our HAL: Source itself
+  and the Direct3D 9 runtime, which does the vertex processing in software on the Athlon XP (the
+  card has no T&L). That time is not broken down yet. The HAL's share fell from 24 % to 22 %.
+
+**Next:** make 0x11 the default when `D3DFastSetup` is absent (an explicit 0 keeps it off), in
+the next display-driver build, measured with this timedemo again.
 
 **The question.** Does `D3DFastSetup` 0x11 (the vertex colour as one packed sARGB write, and TMU1
 taking W from W0; the FIFO credit stays off) make a bus-bound Direct3D title faster, with the same
@@ -31,7 +75,7 @@ the multi-game check 0x11 waits on before it can be a default.
   If `.124` does not answer at that moment, it keeps trying for 20 minutes and then says, loudly,
   that the value may still be set and how to remove it.
 
-## Then: G49's census on the same timedemo (`census_run.py`, armed 2026-12-23 19:13, not yet run)
+## Then: G49's census on the same timedemo (`census_run.py`, armed 2026-12-23 19:13, not yet run; its first attempt refused at 20:11 on a status check of its own, before changing anything, and it was re-armed behind the NV10 S6a step)
 
 G49's census (`../../../docs/d3d-plan.md` G49; 513 what 45-50) counts, per Direct3D context,
 what each drawing family drew and what the strip and fan planner would send if it were built -

@@ -1,0 +1,23 @@
+{
+ "mode": "play",
+ "name": "fsab_d2b",
+ "tag": "B_3",
+ "t_start": "2026-12-23 19:54:07",
+ "display_before": "{\"width\":1280,\"height\":1024,\"bpp\":32,\"refresh\":85}",
+ "console_deleted": "OK",
+ "args": "-game cstrike -novid -fullscreen -w 800 -h 600 -freq 120 -condebug +sv_lan 1 +cl_showfps 0 +timedemoquit fsab_d2b",
+ "launch": "{\"pid\":1588,\"command\":\"C:\\\\vcr\\\\onbox\\\\td_play_B_3.bat\"}",
+ "exited_after_s": 110,
+ "shots": [],
+ "hl2_pids": [
+  500
+ ],
+ "display_after": "{\"width\":1280,\"height\":1024,\"bpp\":32,\"refresh\":85}",
+ "dialogs_after": [],
+ "frames": 220,
+ "seconds": 49.178,
+ "fps": 4.47,
+ "variability": 0.15,
+ "ok": true,
+ "t_end": "2026-12-23 19:56:04"
+}

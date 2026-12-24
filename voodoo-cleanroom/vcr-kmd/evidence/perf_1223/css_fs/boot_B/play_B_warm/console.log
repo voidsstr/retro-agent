@@ -1,0 +1,66 @@
+maxplayers set to 32
+maxplayers set to 32
+Heap: 256.00 Mb
+Steam config directory: C:\Games\CounterStrikeSourceV34\platform\config
+Parsed 359 text messages
+Couldn't find custom font file 'resource/HL2EP2.ttf'
+Couldn't find custom font file 'materials/vgui/fonts/buttons_32.vbf'
+execing config.cfg
+Can't use cheat cvar cl_upspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_upspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_forwardspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_forwardspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_backspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar cl_backspeed in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar dsp_dist_max in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar dsp_dist_max in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar dsp_dist_min in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar dsp_dist_min in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar r_ambientfraction in multiplayer, unless the server has sv_cheats set to 1.
+Can't use cheat cvar r_ambientfraction in multiplayer, unless the server has sv_cheats set to 1.
+1 CPU, Frequency: 2.0 Ghz,  Features: AuthenticAMD SSE MMX 3DNow RDTSC CMOV FCMOV
+execing valve.rc
+execing autoexec.cfg
+couldn't exec userconfig.cfg
+couldn't exec userconfig.cfg
+execing server.cfg
+--------------------------------------------------------
+sv_pure set to 1.
+--------------------------------------------------------
+couldn't exec banned_ip.cfg
+couldn't exec banned_ip.cfg
+Error: Material "debug/debuglightmap" uses unknown shader "LightmappedGeneric_dx8"
+Playing demo from fsab_d2b.dem.
+Playing demo from fsab_d2b.dem.
+
+Counter-Strike: Source
+Map: de_dust2
+Players:  1 / 32
+Build 3698
+Server Number 1
+
+Counter-Strike: Source
+Map: de_dust2
+Players:  1 / 32
+Build 3698
+Server Number 1
+Got pure server whitelist: sv_pure = 1.
+CAsyncWavDataCache:  0 .wavs total 0 bytes, 0.00 % of capacity
+Begin loading faces (loads materials)
+End loading faces (loads materials)
+Initializing renderer...
+Warning: using WorldTwoTextureBlend on a non-displacement surface.
+Support for this will go away soon.
+   - Material       : de_dust/groundsand_blend
+   - Surface center : -1920 2440 0
+Warning: using WorldTwoTextureBlend on a non-displacement surface (material: de_dust/groundsand_blend). Support for this will go away soon.
+Error: Material "engine/colorcorrection" uses unknown shader "ColorCorrection"
+Error: Material "engine/occlusionproxy" uses unknown shader "Occlusion"
+Tony killed Zim with usp.
+Zim killed Xavier with ak47.
+Cory killed Zim with xm1014.
+Cory killed Gabe with usp.
+220 frames 50.227 seconds  4.38 fps 0.166 fps variability
+220 frames 50.227 seconds  4.38 fps 0.166 fps variability
+Host_WriteConfiguration: Wrote cfg/config.cfg
+Host_WriteConfiguration: Wrote cfg/config.cfg

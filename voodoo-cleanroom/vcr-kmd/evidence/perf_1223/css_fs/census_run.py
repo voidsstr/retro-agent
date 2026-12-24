@@ -41,6 +41,8 @@ import css_fs_ab as css_fab  # noqa: E402  (diag_values, demo_present: the chain
 
 IP = "192.168.1.124"
 CHAIN = r"^python3 -u voodoo-cleanroom/vcr-kmd/evidence/perf_1223/css_fs/css_fs_ab\.py"
+S6A = r"^bash voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s6a/run_step\.sh"   # DOOM 3 NV10, S4
+RESP_ERROR = 0xFF           # client/retro_protocol.py: 0x00 text, 0x01 binary, 0xFF error
 VCRDD = r"C:\WINDOWS\system32\vcrdd.dll"
 CENSUS_WHATS = {2, 35, 45, 46, 47, 48, 49, 50}   # ctx gone, the payload line, the census
 
@@ -56,7 +58,7 @@ def sh(cmd, timeout, cwd=None):
 
 async def box_md5(path):
     st, data = await cb.call(f"DOWNLOAD {path}", 200)
-    if st != 0 or not data:
+    if st == RESP_ERROR or not data:
         raise RuntimeError(f"DOWNLOAD {path}: status {st}, {len(data or b'')} bytes")
     return hashlib.md5(data).hexdigest(), data
 
@@ -74,7 +76,7 @@ async def fetch_ring(out, tag):
     box = rf"C:\vcr\ring_census_{tag}.tsv"
     await cb.call(f"EXECW 300 cmd /c C:\\vcr\\vcrctl.exe log 0 > {box}", 320)
     st, data = await cb.call(f"DOWNLOAD {box}", 200)
-    if st != 0 or not data:
+    if st == RESP_ERROR or not data:
         raise RuntimeError(f"DOWNLOAD {box}: status {st}")
     tsv = out / f"ring_{tag}.tsv"
     tsv.write_bytes(data)
@@ -99,9 +101,10 @@ async def main(a):
         log(f"!!! {built} is {want[:8]}, not {a.want}")
         return 2
     if a.wait:
-        while subprocess.run(["pgrep", "-f", CHAIN], capture_output=True).returncode == 0:
+        while any(subprocess.run(["pgrep", "-f", pat], capture_output=True).returncode == 0
+                  for pat in (CHAIN, S6A)):
             time.sleep(60)
-        log("css_fs_ab.py has ended")
+        log("css_fs_ab.py and the S6a step have ended")
         time.sleep(60)
     rc, txt = sh([sys.executable, "scripts/fleet/deployhold.py", "show"], 30)
     if IP in txt and "census_run" not in txt:
@@ -143,7 +146,10 @@ async def main(a):
         (out / "vcrctl_info.txt").write_text(info)
         plays = []
         for i, tag in enumerate(["warm", "t1", "t2"]):
-            r = await css_td.play(td_args(name=a.demo, tag=f"census_{tag}", out=str(out), shots=(i == 0)))
+            # the warm-up's two GDI frames at 80 s and about 90 s: the demo renders from about 68 s
+            # to 120 s after the launch, so css_td's default 200 s never fires (as in css_fs_ab.py)
+            r = await css_td.play(td_args(name=a.demo, tag=f"census_{tag}", out=str(out), shots=(i == 0),
+                                          shot_at=80))
             plays.append(r)
             log(f"  play {tag}: {r.get('fps')} fps ok={r.get('ok')}")
         summary["plays"] = plays
@@ -178,5 +184,6 @@ if __name__ == "__main__":
     ap.add_argument("--demo", default="fsab_d2b")
     ap.add_argument("--settle", type=int, default=150)
     ap.add_argument("--hold-min", type=int, default=120)
-    ap.add_argument("--wait", action="store_true", help="start once css_fs_ab.py has ended")
+    ap.add_argument("--wait", action="store_true",
+                    help="start once css_fs_ab.py and the NV10 S6a step (icdnv10s6a/run_step.sh) have ended")
     sys.exit(asyncio.run(main(ap.parse_args())))

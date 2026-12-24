@@ -1,0 +1,30 @@
+{
+ "mode": "record",
+ "name": "fsab_d2b",
+ "t_start": "2026-12-23 19:28:08",
+ "args": "-game cstrike -novid -fullscreen -w 800 -h 600 -freq 120 -condebug +sv_lan 1 +cl_showfps 0 +bot_quota 6 +bot_join_after_player 0 +map de_dust2",
+ "display_before": "{\"width\":1280,\"height\":1024,\"bpp\":32,\"refresh\":85}",
+ "launch": "{\"pid\":700,\"command\":\"C:\\\\vcr\\\\onbox\\\\td_rec_fsab_d2b.bat\"}",
+ "hl2_pids": [
+  660
+ ],
+ "spectate_keys_sent": true,
+ "motd_ok": "OK",
+ "record_keys_sent": true,
+ "stop_keys_sent": true,
+ "recorded_s": 79.9,
+ "exit_keys_sent": true,
+ "survived": [],
+ "display_after": "{\"width\":1280,\"height\":1024,\"bpp\":32,\"refresh\":85}",
+ "dialogs_after": [],
+ "demo": {
+  "name": "fsab_d2b.dem",
+  "is_dir": false,
+  "size": 195751,
+  "modified": "2026-12-24 00:32:53",
+  "hidden": false,
+  "readonly": false
+ },
+ "ok": true,
+ "t_end": "2026-12-23 19:33:07"
+}

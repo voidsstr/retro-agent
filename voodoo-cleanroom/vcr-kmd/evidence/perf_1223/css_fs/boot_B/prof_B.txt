@@ -1,0 +1,75 @@
+    55     4.890s   dd inf DD_D3D             00000021 00000011 00000011 00000000  armed: D3DFastSetup 11 - credit off, reserve 0, full 31, verify off, sARGB ON, W1=W0 ON
+   109   194.328s   dd inf DD_D3D             00000023 00000001 0000016e 00000010  context 1 payload: 366 setup words for 16 triangles (D3DFastSetup 11)
+   110   194.328s   dd inf DD_D3D             0000002c 00000002 00000000 00000009  local gone: 2 names forgotten, 0 left, peak 9, 4096 slots
+   132   198.187s   dd inf DD_D3D             00000021 00000011 00000011 00000000  armed: D3DFastSetup 11 - credit off, reserve 0, full 31, verify off, sARGB ON, W1=W0 ON
+   177   198.890s   dd inf DD_D3D             00000021 00000011 00000011 00000000  armed: D3DFastSetup 11 - credit off, reserve 0, full 31, verify off, sARGB ON, W1=W0 ON
+   224   234.390s   dd inf DD_D3D             00000029 00000801 00002000 00000801  surface handle table grew to 8192 slots (2049 live)
+   225   248.875s   dd inf DD_D3D             00000029 00001001 00004000 00001001  surface handle table grew to 16384 slots (4097 live)
+   384   305.265s   dd inf DD_D3D             0000001c 00000100 0a5c6771 01fd5f7a  prof 256 frames 173827953 kc: d3d 33382266 kc/7613 calls, 3163369 tris (256 flips)
+   385   305.265s   dd inf DD_D3D             0000001d 0030e8f3 009d5f8f 002aab5a  prof room 3205363 kc/9601491 calls/10313615 reads, sync 2796378 kc/634
+   386   305.265s   dd inf DD_D3D             0000001e 000024e9 00000436 0011e70a  prof lock 9449 kc/1078 calls, copy 1173258 kc/257 copies
+   387   305.265s   dd inf DD_D3D             0000001f 002ab692 00000100 00000000  prof flip 2799250 kc/256 calls, 0 answered WASSTILLDRAWING
+   388   305.265s   dd inf DD_D3D             00000020 00000fcb 000000b9 00009a68  prof log 4043 kc/185 IOCTLs sent, 39528 dropped by the gate
+   398   324.484s   dd inf DD_D3D             0000001c 00000047 023e2c5f 00b651de  prof 71 frames 37629023 kc: d3d 11948510 kc/2771 calls, 1094638 tris (mode off)
+   399   324.484s   dd inf DD_D3D             0000001d 00115dd1 0035cdd8 000b98c4  prof room 1138129 kc/3324683 calls/3526104 reads, sync 760004 kc/154
+   400   324.484s   dd inf DD_D3D             0000001e 000009d0 0000003c 0004dde4  prof lock 2512 kc/60 calls, copy 318948 kc/70 copies
+   401   324.484s   dd inf DD_D3D             0000001f 000ba08e 00000047 00000000  prof flip 761998 kc/71 calls, 0 answered WASSTILLDRAWING
+   402   324.484s   dd inf DD_D3D             00000020 000000f4 00000009 00003d1b  prof log 244 kc/9 IOCTLs sent, 15643 dropped by the gate
+   418   324.531s   dd inf DD_D3D             00000021 00000011 00000011 00000000  armed: D3DFastSetup 11 - credit off, reserve 0, full 31, verify off, sARGB ON, W1=W0 ON
+   441   325.968s   dd WRN DD_D3D             0000002b 00000001 00000009 00000009  context 1: 9 texture refusals (9 logged)
+   443   325.968s   dd inf DD_D3D             00000023 00000001 071d1ca4 0040fa99  context 1 payload: 119348388 setup words for 4258457 triangles (D3DFastSetup 11)
+   448   326.234s   dd inf DD_D3D             0000002c 0000000e 00000000 000015a1  local gone: 14 names forgotten, 0 left, peak 5537, 4096 slots
+   470   363.515s   dd inf DD_D3D             00000021 00000011 00000011 00000000  armed: D3DFastSetup 11 - credit off, reserve 0, full 31, verify off, sARGB ON, W1=W0 ON
+   515   363.937s   dd inf DD_D3D             00000021 00000011 00000011 00000000  armed: D3DFastSetup 11 - credit off, reserve 0, full 31, verify off, sARGB ON, W1=W0 ON
+   562   382.750s   dd inf DD_D3D             00000029 00000801 00002000 00000801  surface handle table grew to 8192 slots (2049 live)
+   563   391.968s   dd inf DD_D3D             00000029 00001001 00004000 00001001  surface handle table grew to 16384 slots (4097 live)
+   722   447.593s   dd inf DD_D3D             0000001c 00000100 08b84dde 01fdae38  prof 256 frames 146296286 kc: d3d 33402424 kc/7613 calls, 3163369 tris (256 flips)
+   723   447.593s   dd inf DD_D3D             0000001d 00321f71 009d63ae 002ac014  prof room 3284849 kc/9601491 calls/10314670 reads, sync 2801684 kc/634
+   724   447.593s   dd inf DD_D3D             0000001e 00002690 00000436 0011e9c5  prof lock 9872 kc/1078 calls, copy 1173957 kc/257 copies
+   725   447.593s   dd inf DD_D3D             0000001f 002ad1bd 00000100 00000000  prof flip 2806205 kc/256 calls, 0 answered WASSTILLDRAWING
+   726   447.593s   dd inf DD_D3D             00000020 000015f5 000000b9 00009a68  prof log 5621 kc/185 IOCTLs sent, 39528 dropped by the gate
+   736   466.343s   dd inf DD_D3D             0000001c 00000047 02301f57 00b643ff  prof 71 frames 36708183 kc: d3d 11944959 kc/2771 calls, 1094638 tris (mode off)
+   737   466.343s   dd inf DD_D3D             0000001d 0011258f 0035d8aa 000b9fc5  prof room 1123727 kc/3324683 calls/3528874 reads, sync 761797 kc/154
+   738   466.343s   dd inf DD_D3D             0000001e 00000962 0000003c 0004e979  prof lock 2402 kc/60 calls, copy 321913 kc/70 copies
+   739   466.343s   dd inf DD_D3D             0000001f 000ba7a4 00000047 00000000  prof flip 763812 kc/71 calls, 0 answered WASSTILLDRAWING
+   740   466.343s   dd inf DD_D3D             00000020 000000d6 00000009 00003d1b  prof log 214 kc/9 IOCTLs sent, 15643 dropped by the gate
+   756   466.390s   dd inf DD_D3D             00000021 00000011 00000011 00000000  armed: D3DFastSetup 11 - credit off, reserve 0, full 31, verify off, sARGB ON, W1=W0 ON
+   779   467.718s   dd WRN DD_D3D             0000002b 00000001 00000009 00000009  context 1: 9 texture refusals (9 logged)
+   781   467.718s   dd inf DD_D3D             00000023 00000001 071d1ca4 0040fa99  context 1 payload: 119348388 setup words for 4258457 triangles (D3DFastSetup 11)
+   786   467.765s   dd inf DD_D3D             0000002c 0000000e 00000000 000015a1  local gone: 14 names forgotten, 0 left, peak 5537, 4096 slots
+   808   499.812s   dd inf DD_D3D             00000021 00000011 00000011 00000000  armed: D3DFastSetup 11 - credit off, reserve 0, full 31, verify off, sARGB ON, W1=W0 ON
+   853   500.218s   dd inf DD_D3D             00000021 00000011 00000011 00000000  armed: D3DFastSetup 11 - credit off, reserve 0, full 31, verify off, sARGB ON, W1=W0 ON
+   900   515.640s   dd inf DD_D3D             00000029 00000801 00002000 00000801  surface handle table grew to 8192 slots (2049 live)
+   901   524.000s   dd inf DD_D3D             00000029 00001001 00004000 00001001  surface handle table grew to 16384 slots (4097 live)
+  1060   578.906s   dd inf DD_D3D             0000001c 00000100 084d8039 01fd7185  prof 256 frames 139296825 kc: d3d 33386885 kc/7613 calls, 3163369 tris (256 flips)
+  1061   578.906s   dd inf DD_D3D             0000001d 0031651b 009d5614 002abb98  prof room 3237147 kc/9601491 calls/10311188 reads, sync 2800536 kc/634
+  1062   578.906s   dd inf DD_D3D             0000001e 000022bb 00000436 0011f01e  prof lock 8891 kc/1078 calls, copy 1175582 kc/257 copies
+  1063   578.906s   dd inf DD_D3D             0000001f 002acd96 00000100 00000000  prof flip 2805142 kc/256 calls, 0 answered WASSTILLDRAWING
+  1064   578.906s   dd inf DD_D3D             00000020 00000f41 000000b9 00009a68  prof log 3905 kc/185 IOCTLs sent, 39528 dropped by the gate
+  1074   597.468s   dd inf DD_D3D             0000001c 00000047 022a7661 00b6a0a5  prof 71 frames 36337249 kc: d3d 11968677 kc/2771 calls, 1094638 tris (mode off)
+  1075   597.468s   dd inf DD_D3D             0000001d 0011ca89 0035e531 000b9862  prof room 1165961 kc/3324683 calls/3532081 reads, sync 759906 kc/154
+  1076   597.468s   dd inf DD_D3D             0000001e 000009b4 0000003c 0004dc51  prof lock 2484 kc/60 calls, copy 318545 kc/70 copies
+  1077   597.468s   dd inf DD_D3D             0000001f 000ba0ef 00000047 00000000  prof flip 762095 kc/71 calls, 0 answered WASSTILLDRAWING
+  1078   597.468s   dd inf DD_D3D             00000020 000000ff 00000009 00003d1b  prof log 255 kc/9 IOCTLs sent, 15643 dropped by the gate
+  1094   597.500s   dd inf DD_D3D             00000021 00000011 00000011 00000000  armed: D3DFastSetup 11 - credit off, reserve 0, full 31, verify off, sARGB ON, W1=W0 ON
+  1117   599.078s   dd WRN DD_D3D             0000002b 00000001 00000009 00000009  context 1: 9 texture refusals (9 logged)
+  1119   599.078s   dd inf DD_D3D             00000023 00000001 071d1ca4 0040fa99  context 1 payload: 119348388 setup words for 4258457 triangles (D3DFastSetup 11)
+  1124   599.203s   dd inf DD_D3D             0000002c 0000000e 00000000 000015a1  local gone: 14 names forgotten, 0 left, peak 5537, 4096 slots
+  1146   635.984s   dd inf DD_D3D             00000021 00000011 00000011 00000000  armed: D3DFastSetup 11 - credit off, reserve 0, full 31, verify off, sARGB ON, W1=W0 ON
+  1191   636.359s   dd inf DD_D3D             00000021 00000011 00000011 00000000  armed: D3DFastSetup 11 - credit off, reserve 0, full 31, verify off, sARGB ON, W1=W0 ON
+  1238   650.843s   dd inf DD_D3D             00000029 00000801 00002000 00000801  surface handle table grew to 8192 slots (2049 live)
+  1239   659.328s   dd inf DD_D3D             00000029 00001001 00004000 00001001  surface handle table grew to 16384 slots (4097 live)
+  1398   714.531s   dd inf DD_D3D             0000001c 00000100 0857d235 01fd5159  prof 256 frames 139973173 kc: d3d 33378649 kc/7613 calls, 3163369 tris (256 flips)
+  1399   714.531s   dd inf DD_D3D             0000001d 00322313 009d660c 002ab94d  prof room 3285779 kc/9601491 calls/10315276 reads, sync 2799949 kc/634
+  1400   714.531s   dd inf DD_D3D             0000001e 0000238d 00000436 0011e05e  prof lock 9101 kc/1078 calls, copy 1171550 kc/257 copies
+  1401   714.531s   dd inf DD_D3D             0000001f 002ac690 00000100 00000000  prof flip 2803344 kc/256 calls, 0 answered WASSTILLDRAWING
+  1402   714.546s   dd inf DD_D3D             00000020 000012ec 000000b9 00009a68  prof log 4844 kc/185 IOCTLs sent, 39528 dropped by the gate
+  1412   733.234s   dd inf DD_D3D             0000001c 00000047 022e4ebe 00b68782  prof 71 frames 36589246 kc: d3d 11962242 kc/2771 calls, 1094638 tris (mode off)
+  1413   733.234s   dd inf DD_D3D             0000001d 0010d445 0035d06b 000b939a  prof room 1102917 kc/3324683 calls/3526763 reads, sync 758682 kc/154
+  1414   733.234s   dd inf DD_D3D             0000001e 000009c5 0000003c 0004df7d  prof lock 2501 kc/60 calls, copy 319357 kc/70 copies
+  1415   733.234s   dd inf DD_D3D             0000001f 000ba3af 00000047 00000000  prof flip 762799 kc/71 calls, 0 answered WASSTILLDRAWING
+  1416   733.234s   dd inf DD_D3D             00000020 000000d8 00000009 00003d1b  prof log 216 kc/9 IOCTLs sent, 15643 dropped by the gate
+  1432   733.265s   dd inf DD_D3D             00000021 00000011 00000011 00000000  armed: D3DFastSetup 11 - credit off, reserve 0, full 31, verify off, sARGB ON, W1=W0 ON
+  1455   734.937s   dd WRN DD_D3D             0000002b 00000001 00000009 00000009  context 1: 9 texture refusals (9 logged)
+  1457   734.937s   dd inf DD_D3D             00000023 00000001 071d1ca4 0040fa99  context 1 payload: 119348388 setup words for 4258457 triangles (D3DFastSetup 11)
+  1462   734.968s   dd inf DD_D3D             0000002c 0000000e 00000000 000015a1  local gone: 14 names forgotten, 0 left, peak 5537, 4096 slots
