@@ -341,7 +341,7 @@ Other speed items:
   - DOOM 3 gets no vertex buffers by default.
 - H9 (h5 Glide): a 32-bit partial-row texture download two texels wide drops a texel at an
   odd s. **Fixed** in Glide 094k (`perf_1222/glide094k/`; its gate passed 2026-12-22 23:25).
-- Found by NV10 stage 2, both open: the ICD refuses any bordered texture image (`fxddtex.c` `fxIsTexSupported`, `Border > 0`: such a texture gets no format), and our Glide 3 recorder's generated `grGet` fills only `params[0]` (`tools/glide3rec_gen.py`; a `GR_VIEWPORT` query leaves three ints of garbage - the NV10 Wine harnesses patch their own copies).
+- Found by NV10 stage 2: the ICD refuses any bordered texture image (`fxddtex.c` `fxIsTexSupported`, `Border > 0`: such a texture gets no format) - still open. The other, our Glide 3 recorder's generated `grGet` filling only `params[0]`, is **fixed 2026-12-24** in both `tools/glide3rec_gen.py` and `glide3pal_gen.py`: the six multi-int queries (GR_BITS_RGBA, FIFO_FULLNESS, VIDEO_POSITION, VIEWPORT 0 0 640 480, W/ZDEPTH_MIN_MAX) are answered in full as diget.c does (`tests/python/test_glide3rec_grget.py`). The NV10 harnesses' own patch still applies and still wins.
 - ICD bugs I4, I5, I7, I8 and I10. Independent triangles are culled twice. Mesa's
   `fxt1_decode_1` reads the wrong row for narrow levels. **Fixed** in candidate
   0.1.106-quality (`vcr-kmd/evidence/perf_1222/icd0106q/`; its gate passed 2026-12-23 01:09). They ship with

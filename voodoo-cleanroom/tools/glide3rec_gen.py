@@ -201,6 +201,27 @@ unsigned __stdcall grGet(unsigned pname, unsigned plength, int *params)
    case 0x01: v = 16; break;                 /* GR_BITS_DEPTH */
    default: v = 0;
    }
+   /* the queries that answer more than one int fill all of them, as h5 Glide's
+    * diget.c does: a GR_VIEWPORT query once left three ints of stack garbage. The
+    * screen is grQueryResolutions' 640x480 16 bpp (GR_BITS_DEPTH above) */
+   {
+      int n = 0, m[4] = { 0, 0, 0, 0 }, i;
+      switch (pname) {
+      case 0x02: n = 4; m[0] = 5; m[1] = 6; m[2] = 5; break;     /* GR_BITS_RGBA */
+      case 0x03: n = 2; m[0] = 0x1f; m[1] = 0x1f; break;         /* GR_FIFO_FULLNESS: idle */
+      case 0x25: n = 2; break;                                   /* GR_VIDEO_POSITION */
+      case 0x26: n = 4; m[2] = 640; m[3] = 480; break;           /* GR_VIEWPORT */
+      case 0x27: n = 2; m[1] = 0xffff; break;                    /* GR_WDEPTH_MIN_MAX */
+      case 0x28: n = 2; m[0] = 0xffff; break;                    /* GR_ZDEPTH_MIN_MAX */
+      }
+      if (n) {
+         if (!params || plength < (unsigned) (4 * n))
+            return 0;
+         for (i = 0; i < n; i++)
+            params[i] = m[i];
+         return (unsigned) (4 * n);
+      }
+   }
    if (params && plength >= 4) *params = v;
    return 4;
 }
