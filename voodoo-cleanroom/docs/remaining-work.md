@@ -507,14 +507,20 @@ Unproven:
         Why its runs beside our DLL differ more is not known. Finding out needs a
         recorder that loads in front of our Glide (g2rec imports 31 `pci*`/`pio*` names our DLL does
         not export). Half-Life keeps 3dfx's Glide (decision 11).
-      - **Our `grLfbReadRegion` drops the last column** of a read that starts part-way into a
-        128-byte block of the third colour buffer (x 608, width 32: 31 pixels a row). Whole-width
-        reads are not affected. The fork's own read path, in every build.
+      - ~~Our `grLfbReadRegion` drops the last column~~ **Fixed on the host 2026-12-24**: fork
+        `voodoo2-g3-lfbread` `efde34c`, one term removed in both cvg trees. All 1,049,600 host
+        reads are right, where the deployed source gets 48,640 wrong. The candidate is `cff8df2d`
+        plus one byte (`dc305adb`). Not yet replayed on `.243` (`voodoo2/results/lfbread1224/`).
       - The unpacked colour also changed the AA and polygon paths: untested, and neither game calls
         them.
       - The fork's `Makefile.DJ`, `Makefile.win32` and `Makefile.linux` still build Glide 2 cvg
         packed.
     - **Still to adopt:**
+      - **`voodoo2-g3-lfbread` (`efde34c`, G5)**: when `.243` is back, replay the iter1222 C3
+        script through `dc305adb`. Column 639 must equal 3dfx's after all 71 band reads. Then run
+        the Quake II smoke, and only then deploy it, under the hold. The branch descends from
+        `e2706dd` and touches only `glfb.c`, which xport2 does not, so it merges into
+        `voodoo2-g3-xport2` with no conflict.
       - `V2_PIN` moved to `e2706dd` (`voodoo2-g3-iter`) on 2026-12-23, and `voodoo2/out/` was
         rebuilt from it at 02:40 (`out/BUILD.txt`): its `glide2x_v2.dll` is `cff8df2d`, the deployed
         DLL byte for byte.

@@ -317,6 +317,7 @@ with the box not put back, and still look fine. The tools now refuse those.
 | `v2batch.py` | the batch's deployhold (finding C): under a live hold by the job (`--job-hold`, default the CLI's holder) it runs and never refreshes, shortens or releases it, and stops before a cell the hold would not cover; with no hold it holds under its own name and releases only that (`deployhold.release(by=...)`); anyone else's hold REFUSES it, that hold left alone. `summary.json` `hold` | [V] `test_v2run_proves_its_driver.py`, 8 hold tests (7 fail on the prep commit's `v2batch.py`) |
 | `tools/box243.py` | read-only, before a job and between its steps. `pre` PROVES "nothing Glide in this boot" from the agent's log after the last `AGENTRUN.BAT` boot line (a command clears only when it is known to run no Glide; a click or an unknown `EXEC` leaves it UNPROVEN) and from the Quake II folder's write times; both modes stop on a dialog, a game, an orphaned DOS VM, a busy GAMESYNC, the wrong box or no deployhold; `check` also stops on a new window or process, the agent or chat client gone or restarted, a lower uptime or a new console control event. Each record says what it was for and when (`what`, `label`, `require_boot_proven`, `base`, `t`, `t_end`) | [V] `test_v2_box243.py` (47 tests), `test_v2_bootproof.py` |
 | `gate.py`, `tools/inertjudge.py`, `tools/bootproof.py` | "one clean boot" is `summary.json` `reboot: true` (or `safe-reboot` in the batch log), or (finding B) a proven boot: `--boot-proof BEFORE.json --boot-after AFTER.json`, the `box243.py` reads either side of a batch run without `--reboot`. It passes only for the FIRST Glide batch of a boot box243 PROVED Glide-free: BEFORE a `check --require-boot-proven` with no stop, ended at most 900 s before the first cell; AFTER a `check` with no stop, begun at most 900 s after the last cell; same box, same boot (boot start and uptime); every Glide LAUNCH in the boot the batch's own (one `RUN.BAT` per cell that `launched`, its `DESKFIX9`, `GLRESET9`) and every other program-starting command one `v2run.py` sends | [V] `test_v2_bootproof.py` (10 tests, all failing on the prep commit's judges; 15 mutations, one per condition, each caught); `results/mglx1223/night_prep/dryrun.txt` |
+| `tools/pe_rebase_cmp.py` | a rebuild's md5 is not evidence it differs from the deployed DLL: `build-v2.sh` links with `--enable-auto-image-base` inside the fork tree, so another checkout gets another base. The tool moves the candidate to the reference's base with the candidate's own `.reloc` table (never pefile's `relocate_image`, which also rewrites the import thunks) and lists each byte that still differs. Exit 0 = the same DLL, 1 = bytes differ, 2 = not comparable. On 2026-12-24 it showed the `e2706dd` rebuild is `cff8df2d` and the G5 fix is `cff8df2d` plus one byte | [V] `test_v2_pe_rebase_cmp.py` |
 
 **The `TIMER9X.EXE` window on `.243` is the AGENT'S OWN CONSOLE (corrected 2026-12-23, hardware phase).**
 The review called it a finished DOS box and wrote `timer9xclose.py` to close it. It is not one, and
@@ -1331,11 +1332,17 @@ the same variable works with the stock 3.02.02 Glide.
   vertex-coloured models and particles (median 127 px of 307,200 more than 8 off, max 605, after
   the dither fix). The cause was the packed vertex colour. `cff8df2d` (fork `e2706dd`, deployed
   2026-12-23 01:07) draws all 28 fixed-clock frames as 3dfx's do. Details: `results/iter1222/`.
-- **Our `grLfbReadRegion` drops the last column of some reads** (found 2026-12-23, not fixed).
-  With three colour buffers, reading the third, a region that starts part-way into a 128-byte
-  block (x 608, width 32) gets 31 pixels a row: the last column is never written. 3dfx's Glide
-  returns all 32. Whole-width reads (the games' screenshots) are not affected. It is the fork's own
-  read path, the same in every build (`results/iter1222/apply/APPLY.md`).
+- **Fixed on the host 2026-12-24, not yet on `.243`: our `grLfbReadRegion` dropped the last
+  column of some reads** (found 2026-12-23). With three colour buffers, reading the third, a region
+  that starts part-way into a 64-pixel (128-byte) group and ends in its second half got one pixel
+  short a row: x 608, width 32 got 31. 3dfx's Glide returns all 32. Whole-width reads (the games'
+  screenshots) were never affected. The cause was one term in 3dfx's source,
+  `end - kTileSize - sizeof(FxU16)`, in the Glide 2 and the Glide 3 cvg trees. Fork
+  `voodoo2-g3-lfbread` (`efde34c`) removes it.
+  - On the host, every (x, width) of a 1024-pixel row is right: 1,049,600 reads, where the deployed
+    source gets 48,640 wrong (`tests/python/test_voodoo2_lfbread.py`).
+  - The candidate is the running `cff8df2d` plus one byte (`dc305adb`).
+  - Still owed: the v2play replay on `.243`. Details: `results/lfbread1224/`.
 - **The unpacked colour also changed the AA paths (`grAADraw*`) and the polygon paths
   (`grDrawPolygon*`), and those are untested.** Quake II and Half-Life call neither: a whole
   timedemo of each draws only `grDrawTriangle`. Points and lines are tested.
