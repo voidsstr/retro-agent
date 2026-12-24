@@ -26,6 +26,7 @@ Glide was staged and wrote no trace.
 COMMAND.COM keeps 127 characters of a batch line, so run_bat() refuses a longer game line; the
 renderer's +sets fit because the batch cds into the game folder and needs no +set basedir.
 """
+import ast
 import hashlib
 import importlib.util
 import json
@@ -544,14 +545,17 @@ def test_without_the_pins_the_box_decides_the_renderer_cvars(v2, monkeypatch, tm
     assert res["config_cfg"]["pins_held"] is None and res["unverified"] == []
 
 
-@pytest.mark.parametrize("kw,want", [
-    ({"log": None}, "no log came back"),
-    ({"log": GOOD_LOG + b"!!! STUB glArrayElement\r\n"}, "stub(s) - glArrayElement"),
-    ({"log": GOOD_LOG.replace(b"0.1.7", b"0.1.6")}, "first line"),
-    ({"log": GOOD_LOG, "dialog": True}, "left open"),
-    ({"log": GOOD_LOG, "rewrite": False}, "still ours"),
+@pytest.mark.parametrize("kw,want,err", [
+    ({"log": None}, "no log came back", None),
+    ({"log": GOOD_LOG + b"!!! STUB glArrayElement\r\n"}, "stub(s) - glArrayElement", None),
+    ({"log": GOOD_LOG.replace(b"0.1.7", b"0.1.6")}, "first line", None),
+    # a dialog up once quake2.exe has gone is not the job's: since 2026-12-23 (finding A) it also
+    # stops the batch, and it is left alone
+    ({"log": GOOD_LOG, "dialog": True}, "left open",
+     "a window this run did not open is up after it: 'QUAKE2 caused an invalid page fault' (class #32770"),
+    ({"log": GOOD_LOG, "rewrite": False}, "still ours", None),
 ])
-def test_what_mglx_cannot_prove_is_said_and_the_box_is_still_put_back(v2, monkeypatch, tmp_path, kw, want):
+def test_what_mglx_cannot_prove_is_said_and_the_box_is_still_put_back(v2, monkeypatch, tmp_path, kw, want, err):
     glide, gl = staged(tmp_path)
     box = FakeBox(box_files(), mglx_dll(), open(glide, "rb").read(), **kw)
     if box.log is None:
@@ -559,7 +563,12 @@ def test_what_mglx_cannot_prove_is_said_and_the_box_is_still_put_back(v2, monkey
     res, _ = run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl))
     assert any(want in x for x in res["unverified"]), res["unverified"]
     assert box.get(GD + "\\baseq2\\config.cfg") == BOX_CFG and res["config_cfg"]["restored"] is True
-    assert box.get(GD + "\\baseq2\\v2pins.cfg") is None and "restore_error" not in res
+    assert box.get(GD + "\\baseq2\\v2pins.cfg") is None
+    if err is None:
+        assert "restore_error" not in res
+    else:
+        assert err in res["restore_error"] and "dos_boxes_closed" not in res
+        assert res["windows_not_the_jobs"][0]["title"] == "QUAKE2 caused an invalid page fault"
 
 
 def test_a_log_an_earlier_run_left_does_not_stand_as_this_runs(v2, monkeypatch, tmp_path):
@@ -815,7 +824,7 @@ class StuckBox(FakeBox):
             self.running = False
             return 0, b"OK"
         if verb == "LAUNCH" and arg.upper().endswith("WINTEXT9.EXE"):
-            self.files[r"c:\retro_agent\wintext.txt"] = FAULT_TEXT.encode()
+            self.files[r"c:\retro_agent\wintext.txt"] = getattr(self, "fault_text", FAULT_TEXT).encode()
             return 0, b'{"pid": 11}'
         if verb == "LAUNCH" and arg.upper().endswith("GLRESET9.EXE"):
             self.files[r"c:\retro_agent\glreset.txt"] = self.glreset_out
@@ -942,6 +951,53 @@ def chat_cmds(box):
     return [t for t in box.cmds if t.startswith("PROCKILL %d" % CHAT_PID) or "retro_chat" in t.lower()]
 
 
+def recording(box):
+    """`box` with every command it is sent kept in box.cmds (with_chat keeps them already)"""
+    if hasattr(box, "cmds"):
+        return box
+    box.cmds = []
+    real = box.send_command
+
+    async def send(text, binary_payload=None):
+        box.cmds.append(text)
+        return await real(text, binary_payload)
+    box.send_command = send
+    return box
+
+
+def closes_nothing(box):
+    """no window closed, answered or typed into: no UIKEY, UICLICK, CLICKSHOT or PROCKILL, and no
+    WINKEY9X (win9xclose's closer) uploaded or started"""
+    acts = [t for t in box.cmds if t.split(" ", 1)[0] in ("UIKEY", "UICLICK", "CLICKSHOT", "PROCKILL")
+            or "WINKEY9X" in t.upper()]
+    assert acts == [], acts
+    return True
+
+
+A_PERSON = [  # windows a person at .243 may have up (finding A of the review of 2026-12-23)
+    {"hwnd": "00000A10", "title": "System Settings Change", "class": "#32770", "pid": -91234},
+    {"hwnd": "00000A20", "title": "Confirm File Delete", "class": "#32770", "pid": -123929},
+    {"hwnd": "00000A30", "title": "MS-DOS Prompt", "class": "tty", "pid": -80253},
+]
+
+
+def with_windows(box, before=(), after=()):
+    """`box` whose WINLIST also shows `before` from the start and `after` once the game has run (a
+    person who came to the box during the run); every command is kept in box.cmds"""
+    recording(box)
+    real = box.send_command
+
+    async def send(text, binary_payload=None):
+        st, d = await real(text, binary_payload)
+        if text == "WINLIST" and st != 0xFF:
+            j = json.loads(d)
+            j["windows"] += list(before) + (list(after) if box.bat is not None else [])
+            d = json.dumps(j).encode()
+        return st, d
+    box.send_command = send
+    return box
+
+
 def test_the_chat_client_is_left_running_and_the_run_says_so(v2, monkeypatch, tmp_path, capsys):
     glide, gl = staged(tmp_path)
     box = with_chat(FakeBox(box_files(), mglx_dll(), open(glide, "rb").read(), log=GOOD_LOG))
@@ -952,20 +1008,22 @@ def test_the_chat_client_is_left_running_and_the_run_says_so(v2, monkeypatch, tm
     assert cc["running"] is True and cc["pids"] == [CHAT_PID] and cc["vm_pids"] == [CHAT_VM]
     assert cc["image"] == "RETRO_CHAT.EXE" and cc["left_running"] is True and "WINOA386.MOD" in cc["why"]
     assert cc["after"] == {"running": True, "pids": [CHAT_PID], "vm_pids": [CHAT_VM]}
-    # how WINLIST named its console (here: by the program's own pid, so win9xclose spares it)
-    assert cc["windows"] == [{"hwnd": "0000039C", "title": "Retro Chat", "class": "tty", "pid": signed(CHAT_PID)}]
-    assert res["dos_box_sweep"] == "ran" and len(box.sweeps) == 1
+    # how WINLIST named its console (here: by the program's own pid)
+    assert cc["windows"] == [{"hwnd": "0000039C", "title": "Retro Chat", "class": "tty", "pid": CHAT_PID}]
+    assert res["dos_box_sweep"] == v2.SWEEP_NOT_RUN and box.sweeps == [] and closes_nothing(box)
     assert "restore_error" not in res and res["unverified"] == []
     assert "RETRO_CHAT.EXE runs (pid %d): left running" % CHAT_PID in capsys.readouterr().out
 
 
-def test_a_box_without_the_chat_client_says_so_and_is_swept_as_before(v2, monkeypatch, tmp_path):
+def test_a_box_without_the_chat_client_says_so_and_nothing_is_closed(v2, monkeypatch, tmp_path):
     glide, gl = staged(tmp_path)
-    box = FakeBox(box_files(), mglx_dll(), open(glide, "rb").read(), log=GOOD_LOG)
+    box = recording(FakeBox(box_files(), mglx_dll(), open(glide, "rb").read(), log=GOOD_LOG))
     res, _ = run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl))
     cc = res["chat_client"]
     assert cc["running"] is False and cc["pids"] == [] and cc["after"]["running"] is False
-    assert res["dos_box_sweep"] == "ran" and len(box.sweeps) == 1 and "restore_error" not in res
+    assert res["dos_box_sweep"] == v2.SWEEP_NOT_RUN and box.sweeps == [] and "restore_error" not in res
+    assert closes_nothing(box) and res["windows_before"] == res["windows_after"] == [
+        {"kind": "shell", "hwnd": "00010010", "title": "Program Manager", "class": "Progman", "pid": 1}]
 
 
 def test_a_kill_after_the_timedemo_kills_quake2_and_never_the_chat_client(v2, monkeypatch, tmp_path):
@@ -989,12 +1047,13 @@ def test_a_box_left_as_it_is_keeps_its_chat_client_and_the_error_says_nothing_of
     assert box.chat_up and res["chat_client"]["after"]["running"] is True and box.sweeps == []
 
 
-def test_the_sweep_never_runs_when_winlist_pins_the_chat_console_on_its_vm(v2, monkeypatch, tmp_path):
+def test_the_chat_console_on_its_vm_is_the_chat_clients_and_nothing_closes_it(v2, monkeypatch, tmp_path):
     # Which pid WINLIST gives a live console program's window on .243 is not observed for the chat
     # client (the agent's console carries the agent's pid; an orphaned console its WINOA386.MOD's).
     # The premise, on scripts/fleet/win9xclose.py itself: it spares the pids of RETRO_AGENT and
     # RETRO_CHAT and the title 'retro_chat', and the chat client titles its console "Retro Chat" -
-    # so a console WINLIST pins on the VM is one its sweep would close (WINKEY9X ... CLOSE).
+    # so a console WINLIST pins on the VM is one its sweep would close (WINKEY9X ... CLOSE). That is
+    # one reason v2run no longer runs the sweep at all (finding A of the review of 2026-12-23).
     real = _win9xclose_real()
     mine = real.agent_pids(json.dumps([
         {"name": "C:\\RETRO_AGENT\\RETRO_AGENT.EXE", "pid": AGENT_PID},
@@ -1007,9 +1066,9 @@ def test_the_sweep_never_runs_when_winlist_pins_the_chat_console_on_its_vm(v2, m
     box = with_chat(FakeBox(box_files(), mglx_dll(), open(glide, "rb").read(), log=GOOD_LOG),
                     window_pid=CHAT_VM)
     res, _ = run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl))
-    assert box.sweeps == [], "the sweep ran with the chat client's console in its way"
-    assert res["dos_box_sweep"].startswith("skipped: it would close the chat client's console 'Retro Chat'")
-    assert res["chat_client"]["windows"][0]["pid"] == signed(CHAT_VM)
+    assert box.sweeps == [] and closes_nothing(box) and res["dos_box_sweep"] == v2.SWEEP_NOT_RUN
+    assert res["chat_client"]["windows"][0]["pid"] == CHAT_VM                   # unsigned, as box243 gives it
+    assert [w["kind"] for w in res["windows_after"]] == ["shell", "chat"]       # the chat client's: no stop
     assert box.chat_up and chat_cmds(box) == [] and "restore_error" not in res
 
 
@@ -1025,7 +1084,7 @@ def test_a_chat_client_gone_after_the_run_is_a_restore_error_and_nothing_starts_
     res, _ = run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl))
     assert "RETRO_CHAT.EXE was running when the run began (pid %d) and is not now" % CHAT_PID \
         in res["restore_error"]
-    assert res["dos_box_sweep"].startswith("skipped: the chat client was running") and box.sweeps == []
+    assert res["dos_box_sweep"] == v2.SWEEP_NOT_RUN and box.sweeps == [] and closes_nothing(box)
     assert chat_cmds(box) == [] and res["chat_client"]["after"]["running"] is False
 
 
@@ -1044,32 +1103,168 @@ def test_another_chat_client_after_the_run_is_a_restore_error(v2, monkeypatch, t
     assert "ran as pid %d when the run began and as pid 4294836444 now" % CHAT_PID in res["restore_error"]
 
 
-def test_the_sweep_is_skipped_when_winkey9x_could_act_on_a_window_that_must_stay(v2):
-    foreign = _win9xclose_real().foreign
-    mine = {AGENT_PID}
-    nochat = {"running": False, "pids": [], "vm_pids": []}
-    agent = {"title": "C:\\RETRO_~1\\TIMER9X.EXE 2000 C:\\RETRO_AGENT\\TIMER9X.TXT", "class": "tty",
-             "pid": signed(AGENT_PID)}                               # .243, 2026-12-23 06:50
-    pm = {"title": "Program Manager", "class": "Progman", "pid": -123929}
-    box = {"title": "Finished - RUN", "class": "tty", "pid": 4242}
-    assert v2.sweep_hazard([agent, pm, box], mine, nochat, foreign) is None
-    # WINKEY9X acts on the first visible window whose title CONTAINS the one it is given
-    why = v2.sweep_hazard([agent, pm, dict(box, title="TIMER9X")], mine, nochat, foreign)
-    assert why and "TIMER9X.EXE 2000" in why
-    why = v2.sweep_hazard([agent, pm, dict(box, title="Manager")], mine, nochat, foreign)
-    assert why and "'Program Manager'" in why                        # WM_CLOSE there: Shut Down
-    why = v2.sweep_hazard([pm, {"title": "Shut Down Windows", "class": "#32770", "pid": 5}], mine, nochat, foreign)
-    assert why and "default button" in why
-    # a blank title: every title contains it, so WINKEY9X would close the first window it meets
-    for blank in ("", "   "):
-        why = v2.sweep_hazard([agent, pm, dict(box, title=blank)], mine, nochat, foreign)
-        assert why and "blank title" in why, blank
-    # the chat client's console by title alone, while it runs
-    chat = {"running": True, "pids": [CHAT_PID], "vm_pids": [CHAT_VM]}
-    why = v2.sweep_hazard([pm, {"title": "Retro Chat", "class": "tty", "pid": 77}], mine, chat, foreign)
-    assert why and "chat client's console" in why
-    assert v2.sweep_hazard([pm, {"title": "Retro Chat", "class": "tty", "pid": signed(CHAT_PID)}],
-                           mine | {CHAT_PID}, chat, foreign) is None
+def _box243():
+    spec = importlib.util.spec_from_file_location("box243_for_v2run", V2 / "tools" / "box243.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+WINDOW_PROCS = [
+    {"name": "C:\\WINDOWS\\EXPLORER.EXE", "pid": 4294843367},
+    {"name": "C:\\RETRO_AGENT\\RETRO_AGENT.EXE", "pid": AGENT_PID, "parent_pid": 4294780459},
+    {"name": "C:\\WINDOWS\\SYSTEM\\WINOA386.MOD", "pid": 4294787719, "parent_pid": AGENT_PID},
+    {"name": "C:\\RETRO_AGENT\\RETRO_CHAT.EXE", "pid": CHAT_PID, "parent_pid": 4294843367},
+    {"name": "C:\\WINDOWS\\SYSTEM\\WINOA386.MOD", "pid": CHAT_VM, "parent_pid": CHAT_PID},
+    {"name": "C:\\WINDOWS\\SYSTEM\\BLANK SCREEN.SCR", "pid": 4294700000, "parent_pid": 4294843367},
+]
+EVERY_KIND = [   # .243's own windows (2026-12-23 06:50) and the ones a person or the job may add
+    {"hwnd": "00000190", "title": "C:\\RETRO_~1\\TIMER9X.EXE 2000 C:\\RETRO_AGENT\\TIMER9X.TXT", "class": "tty",
+     "pid": signed(AGENT_PID)},
+    {"hwnd": "00000191", "title": "NETMAP \\\\nas\\files Z: fleet password123", "class": "tty",
+     "pid": signed(AGENT_PID)},
+    {"hwnd": "000001A0", "title": "Retro Chat", "class": "tty", "pid": signed(CHAT_PID)},
+    {"hwnd": "000001A1", "title": "", "class": "tty", "pid": signed(CHAT_VM)},
+    {"hwnd": "000001A2", "title": "Retro Chat", "class": "tty", "pid": 77},
+    {"hwnd": "00000104", "title": "Program Manager", "class": "Progman", "pid": -123929},
+    {"hwnd": "00000105", "title": "Welcome to Windows 98", "class": "Welcome", "pid": -123929},
+    {"hwnd": "00000106", "title": "", "class": "WindowsScreenSaverClass", "pid": 5},
+    {"hwnd": "00000107", "title": "Blank Screen", "class": "X", "pid": signed(4294700000)},
+    {"hwnd": "00000108", "title": "Finished - RUN", "class": "tty", "pid": -80000},
+    {"hwnd": "00000109", "title": "COMMAND", "class": "tty", "pid": -80001},
+    {"hwnd": "0000010A", "title": "finished - command ", "class": "tty", "pid": -80002},
+    {"hwnd": "0000010B", "title": "Program Manager", "class": "tty", "pid": -80003},
+    {"hwnd": "0000010C", "title": "Shut Down Windows", "class": "#32770", "pid": -123929},
+    {"hwnd": "0000010D", "title": "Notepad - README.TXT", "class": "Notepad", "pid": -80004},
+    {"hwnd": "0000010E", "title": "", "class": "tty", "pid": -80005},
+] + A_PERSON
+
+
+def test_v2run_judges_windows_as_box243_does(v2):
+    """the window kinds v2run stops on are box243's (its check before and after each batch): the
+    same constants, and the same kind and masked title for every window"""
+    b = _box243()
+    assert set(v2.JOB_TITLES) == b.JOB_WINDOWS and set(v2.SHELL_WINDOWS) == b.SHELL_WINDOWS
+    assert set(v2.SHELL_TITLES) == b.SHELL_TITLES and v2.TITLE_SECRET_RE.pattern == b.SECRET_RE.pattern
+    assert (v2.AGENT_IMAGE, v2.CHAT_IMAGE, v2.CHAT_TITLE.upper()) == (b.AGENT, b.CHAT, "RETRO CHAT")
+    for procs in (WINDOW_PROCS, [p for p in WINDOW_PROCS if "RETRO_CHAT" not in p["name"]]):
+        assert v2.window_kinds(EVERY_KIND, procs) == b.classify_windows(EVERY_KIND, procs)
+    kinds = [k["kind"] for k in v2.window_kinds(EVERY_KIND, WINDOW_PROCS)]
+    assert kinds == ["agent", "agent", "chat", "chat", "chat", "shell", "shell", "screensaver", "screensaver",
+                     "job", "job", "job", "other", "dialog", "other", "other", "dialog", "dialog", "other"]
+    assert v2.window_kinds(EVERY_KIND, WINDOW_PROCS)[1]["title"] == "<masked>"     # a NETMAP line, password and all
+    # with no chat client running, its title alone is a person's window, not the chat client's
+    nochat = [p for p in WINDOW_PROCS if "RETRO_CHAT" not in p["name"]]
+    assert v2.window_kinds([EVERY_KIND[4]], nochat)[0]["kind"] == "other"
+
+
+def test_the_window_verdict_reads_and_never_guesses(v2):
+    ps = json.dumps(WINDOW_PROCS)
+    wl = lambda ws: json.dumps({"windows": ws, "foreground": {}})
+    v = v2.window_verdict(wl(EVERY_KIND), ps)
+    assert v["unreadable"] is None and [w["kind"] for w in v["windows"]].count("agent") == 0
+    assert [w["title"] for w in v["foreign"]] == ["Program Manager", "Shut Down Windows", "Notepad - README.TXT",
+                                                  "", "System Settings Change", "Confirm File Delete",
+                                                  "MS-DOS Prompt"]
+    assert [w["title"] for w in v["job"]] == ["Finished - RUN", "COMMAND", "finished - command "]
+    quiet = v2.window_verdict(wl(EVERY_KIND[:3] + EVERY_KIND[5:6]), ps)
+    assert quiet["foreign"] == [] and quiet["job"] == [] and quiet["unreadable"] is None
+    assert v2.window_verdict(json.dumps(EVERY_KIND[:1]), ps)["unreadable"] is None     # an older agent's bare list
+    assert v2.window_verdict(None, ps)["unreadable"] == "WINLIST could not be read"
+    assert v2.window_verdict("not json", ps)["unreadable"].startswith("WINLIST could not be read (")
+    assert v2.window_verdict(wl(EVERY_KIND), "not json")["unreadable"].startswith("PROCLIST could not be read (")
+    full = [dict(EVERY_KIND[5], hwnd="%08X" % i) for i in range(v2.WINLIST_CAP)]
+    assert "its cap" in v2.window_verdict(wl(full), ps)["unreadable"]
+    assert v2.window_verdict(wl(full[:-1]), ps)["unreadable"] is None
+
+
+@pytest.mark.parametrize("win", A_PERSON, ids=lambda w: w["title"])
+def test_a_window_a_person_opened_during_the_run_is_left_alone_and_stops_the_batch(v2, monkeypatch, tmp_path, win):
+    """Finding A of the review of 2026-12-23: until then win9xclose's sweep ran after every cell -
+    WM_CLOSE + "Y" to a person's DOS prompt, RETURN to their "System Settings Change" (restart now?)
+    or "Confirm File Delete". Now nothing is closed, answered or typed, and the run is a
+    restore_error (v2batch stops); everything the run changed is still put back."""
+    glide, gl = staged(tmp_path)
+    box = with_windows(with_chat(FakeBox(box_files(), mglx_dll(), open(glide, "rb").read(), log=GOOD_LOG)),
+                       after=[win])
+    res, _ = run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl))
+    assert box.sweeps == [] and closes_nothing(box) and res["dos_box_sweep"] == v2.SWEEP_NOT_RUN
+    assert not [t for t in box.cmds if t.startswith("UPLOAD") and "WINKEY" in t.upper()]
+    assert "a window this run did not open is up after it: %r (class %s" % (win["title"], win["class"]) \
+        in res["restore_error"] and "left alone, nothing closed" in res["restore_error"]
+    assert [w["title"] for w in res["windows_not_the_jobs"]] == [win["title"]]
+    assert box.get(GD + "\\baseq2\\config.cfg") == BOX_CFG and box.get(GD + "\\glide2x.dll") == b"MZ box glide2x"
+    assert box.chat_up and chat_cmds(box) == []
+
+
+@pytest.mark.parametrize("win", A_PERSON, ids=lambda w: w["title"])
+def test_a_window_not_the_jobs_before_the_launch_refuses_the_run_with_nothing_changed(v2, monkeypatch, tmp_path, win):
+    glide, gl = staged(tmp_path)
+    files = box_files()
+    box = with_windows(FakeBox(files, mglx_dll(), open(glide, "rb").read(), log=GOOD_LOG), before=[win])
+    with pytest.raises(v2.Refused, match="before the launch"):
+        run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl))
+    assert box.cmds == ["HWPROFILE", "PROCLIST", "WINLIST"], box.cmds      # read only; changed nothing
+    assert box.files == {k.lower(): v for k, v in files.items()} and box.bat is None and box.sweeps == []
+    (out,) = sorted((tmp_path / "results").iterdir())
+    res = json.loads((out / "results.json").read_text())
+    assert "a window this run did not open is up: %r" % win["title"] in res["refused"]
+    assert res["launched"] is False and "restore_error" not in res
+    assert [w["title"] for w in res["windows_before"] if w["kind"] in ("dialog", "other")] == [win["title"]]
+
+
+def test_the_jobs_own_dos_box_left_open_is_reported_and_left_alone(v2, monkeypatch, tmp_path):
+    glide, gl = staged(tmp_path)
+    left = {"hwnd": "00000B10", "title": "Finished - RUN", "class": "tty", "pid": -80253}
+    saver = {"hwnd": "00000B20", "title": "", "class": "WindowsScreenSaverClass", "pid": -80300}
+    box = with_windows(with_chat(FakeBox(box_files(), mglx_dll(), open(glide, "rb").read(), log=GOOD_LOG)),
+                       after=[left, saver])
+    res, _ = run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl))
+    assert res["dos_boxes_left"] == ["Finished - RUN"] and "restore_error" not in res
+    assert closes_nothing(box) and res["unverified"] == [] and res["launched"] is True
+    assert [w["kind"] for w in res["windows_after"]] == ["shell", "chat", "job", "screensaver"]
+
+
+@pytest.mark.parametrize("when", ["before", "after"])
+@pytest.mark.parametrize("how", ["error", "full"])
+def test_a_winlist_that_cannot_show_a_persons_window_stops_the_run(v2, monkeypatch, tmp_path, when, how):
+    glide, gl = staged(tmp_path)
+    box = recording(FakeBox(box_files(), mglx_dll(), open(glide, "rb").read(), log=GOOD_LOG))
+    real = box.send_command
+
+    async def send(text, binary_payload=None):
+        st, d = await real(text, binary_payload)
+        if text == "WINLIST" and (when == "before" or box.bat is not None):
+            if how == "error":
+                return 0xFF, b"ERR WINLIST failed"
+            j = json.loads(d)
+            j["windows"] += [{"hwnd": "%08X" % i, "title": "Finished - RUN", "class": "tty", "pid": -9}
+                             for i in range(70)]
+            return st, json.dumps(j).encode()
+        return st, d
+    box.send_command = send
+    want = "WINLIST could not be read" if how == "error" else "its cap"
+    if when == "before":
+        with pytest.raises(v2.Refused, match=want):
+            run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl))
+        assert box.bat is None
+        return
+    res, _ = run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl))
+    assert want in res["restore_error"] and "restore not verified" in res["restore_error"]
+    assert closes_nothing(box) and box.get(GD + "\\glide2x.dll") == b"MZ box glide2x"
+
+
+def test_a_fault_dialog_that_is_not_quake2s_is_left_alone(v2, monkeypatch, tmp_path):
+    """quake2.exe will not quit and a fault dialog is up - another program's (a person's): it is
+    left alone, quake2.exe is not killed under it, and the batch stops"""
+    glide, gl = staged(tmp_path, mglx=False)
+    box = StuckBox(box_files(), focus=True, dlg="fault")
+    box.fault_text = FAULT_TEXT.replace('"QUAKE2"', '"Notepad"')
+    res, _ = run_main(v2, monkeypatch, tmp_path, box,
+                      ["--gl-driver", "mgl148", "--gl-dll", gl, "--dll", glide, "--cvar", "s_initsound=0"])
+    assert not [t for t in box.sent if t.startswith(("PROCKILL", "UICLICK", "UIKEY"))]
+    assert res["quit"] == "left" and box.running is True
+    assert "not quake2.exe's" in res["fault_close"]["what"] and "still running" in res["restore_error"]
 
 
 def test_the_chat_client_is_read_from_proclist(v2):
@@ -1089,6 +1284,29 @@ def test_v2run_kills_nothing_but_quake2_and_starts_no_chat_client():
     assert src.count('"PROCKILL %d"') == 1                      # Box.kill, the one PROCKILL
     assert re.findall(r"box\.kill\(([^)]*)\)", src) == ["IMAGE"]   # and it is called for quake2.exe
     assert not re.search(r"LAUNCH[^\n]*retro_chat", src, re.I)
+
+
+def test_v2run_closes_answers_and_types_into_no_window_but_quake2s():
+    """finding A of the review of 2026-12-23: no win9xclose, no WINKEY9X, and every command that
+    clicks, types or kills sits in the one place that acts on quake2.exe (quit_game: typed only
+    while it has the focus; fault_close: its own fault dialog's buttons; Box.kill)"""
+    src = (V2 / "v2run.py").read_text()
+    tree = ast.parse(src)
+    imported = [a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names] + \
+        [n.module or "" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)]
+    assert "hlrun" in imported and not [m for m in imported if "win9xclose" in m], imported
+    assert "close_dos_boxes(" not in src and not re.search(r"LAUNCH[^\n]*WINKEY", src, re.I)
+    acts = {}
+
+    def walk(node, fn):
+        for ch in ast.iter_child_nodes(node):
+            f = ch.name if isinstance(ch, (ast.FunctionDef, ast.AsyncFunctionDef)) else fn
+            if isinstance(ch, ast.Constant) and isinstance(ch.value, str) and \
+                    re.match(r"(UIKEY|UICLICK|CLICKSHOT|PROCKILL)\b", ch.value):
+                acts.setdefault(f, []).append(ch.value)
+            walk(ch, f)
+    walk(tree, None)
+    assert set(acts) == {"quit_game", "fault_close", "kill"}, acts
 
 
 # ---- v2batch.py: the box's own config.cfg, before the first cell and after the last -------------
@@ -1115,12 +1333,23 @@ def test_the_batch_reads_the_game_dir_its_cells_run_in(v2b):
         assert v2b.game_dir_of(json.loads((V2 / "plans" / (name + ".json")).read_text())) == GD
 
 
+def _deployhold():
+    sys.path.insert(0, str(ROOT / "scripts" / "fleet"))
+    import deployhold
+    return deployhold
+
+
 def run_batch(v2b, monkeypatch, tmp_path, box, plan, after_cell=None, cell_res=None, argv=()):
-    """v2batch.main() with the box faked, each v2run.py cell faked (it writes a results.json) and
-    no deployhold.py, safe-reboot.py or GAMESYNC: what is left is the batch's own bookkeeping.
+    """v2batch.main() with the box faked, each v2run.py cell faked (it writes a results.json), no
+    safe-reboot.py or GAMESYNC, and the deployhold files in tmp_path/holds (a `deployhold.py`
+    subprocess is run as the CLI would run it, there): what is left is the batch's own bookkeeping.
     cell_res(label) -> (rc, extra results) for a cell that ends otherwise than well"""
+    import subprocess as real_subprocess
     events = []
     real_send = box.send_command
+    dh = _deployhold()
+    monkeypatch.setattr(dh, "HOLD_DIR", str(tmp_path / "holds"))
+    monkeypatch.setattr(v2b, "HOLD_DIR", str(tmp_path / "holds"), raising=False)
 
     async def send(text, binary_payload=None):
         events.append(("agent", text))
@@ -1131,7 +1360,15 @@ def run_batch(v2b, monkeypatch, tmp_path, box, plan, after_cell=None, cell_res=N
 
     def run(args, **kw):
         if "deployhold.py" in " ".join(map(str, args)):
-            return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+            k = [i for i, x in enumerate(args) if str(x).endswith("deployhold.py")][0]
+            events.append(("deployhold", [str(x) for x in args[k + 1:]]))
+            try:
+                rc = dh.main([str(x) for x in args[k + 1:]])
+            except Exception:  # noqa: BLE001 - the CLI dies with a traceback: exit 1
+                rc = 1
+            if kw.get("check") and rc:
+                raise real_subprocess.CalledProcessError(rc, args)
+            return types.SimpleNamespace(returncode=rc, stdout="", stderr="")
         if args[0] == "journalctl":
             events.append(("journal", args))
             return types.SimpleNamespace(returncode=0, stderr="", stdout=json.dumps(
@@ -1236,6 +1473,94 @@ def plan_with(**kw):
     return json.loads(json.dumps(p))
 
 
+# ---- the batch's deployhold (finding C of the review of 2026-12-23) -----------------------------
+
+def hold_file(tmp_path, ip="fake"):
+    p = tmp_path / "holds" / (ip + ".json")
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def put_hold(tmp_path, by, minutes, why="x", ip="fake"):
+    (tmp_path / "holds").mkdir(exist_ok=True)
+    until = time.time() + minutes * 60
+    rec = {"ip": ip, "by": by, "why": why, "until": until,
+           "until_text": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(until))}
+    (tmp_path / "holds" / (ip + ".json")).write_text(json.dumps(rec))
+    return rec
+
+
+def test_the_batchs_cli_holder_is_the_one_deployhold_writes(v2b, monkeypatch, tmp_path):
+    dh = _deployhold()
+    monkeypatch.setattr(dh, "HOLD_DIR", str(tmp_path / "holds"))
+    assert dh.main(["hold", "1.2.3.4", "5", "a", "job"]) == 0
+    assert dh.read("1.2.3.4")[0]["by"] == v2b.cli_holder()
+
+
+def test_with_no_hold_the_batch_holds_the_box_itself_and_releases_only_that(v2b, monkeypatch, tmp_path):
+    seen = []
+    rc, bdir, events = run_batch(v2b, monkeypatch, tmp_path, FakeBox(box_files()), PLAN,
+                                 after_cell=lambda label, b: seen.append(hold_file(tmp_path)))
+    summ = json.loads((bdir / "summary.json").read_text())
+    assert rc == 0 and len(seen) == 2 and all(h["by"].startswith("v2batch.py pid ") for h in seen)
+    assert summ["hold"]["mode"] == "own" and summ["hold"]["released"] is True
+    assert hold_file(tmp_path) is None and summ["hold"]["after"] == "no hold"
+    assert not [e for e in events if e[0] == "deployhold"]          # in-process, never the CLI
+
+
+@pytest.mark.parametrize("by,argv", [(None, ()), ("coordinator v2-hw-1223-night", ("--job-hold",
+                                                                                 "coordinator v2-hw-1223-night"))])
+def test_the_jobs_hold_survives_the_batch_untouched(v2b, monkeypatch, tmp_path, by, argv):
+    job = put_hold(tmp_path, by or v2b.cli_holder(), 720, why="v2-mglx-m1-243 job")
+    seen = []
+    rc, bdir, events = run_batch(v2b, monkeypatch, tmp_path, FakeBox(box_files()), PLAN,
+                                 after_cell=lambda label, b: seen.append(hold_file(tmp_path)), argv=argv)
+    summ = json.loads((bdir / "summary.json").read_text())
+    assert seen == [job, job] and hold_file(tmp_path) == job, "the job's hold was shortened or released"
+    assert rc == 0
+    assert summ["hold"]["mode"] == "job" and summ["hold"]["released"] is False
+    assert summ["hold"]["after"].startswith("held by %s until " % job["by"])
+
+
+def test_another_jobs_hold_refuses_the_batch_and_is_left_alone(v2b, monkeypatch, tmp_path):
+    other = put_hold(tmp_path, "v56k_aa_round.py pid 4242", 30, why="benchmark round cfg 5")
+    rc, bdir, events = run_batch(v2b, monkeypatch, tmp_path, FakeBox(box_files()), PLAN)
+    summ = json.loads((bdir / "summary.json").read_text())
+    assert hold_file(tmp_path) == other, "another job's hold was changed or lifted"
+    assert rc == 1 and "REFUSED: fake is held by v56k_aa_round.py pid 4242" in summ["stopped"]
+    assert summ["hold"]["released"] is False
+    assert not [e for e in events if e[0] in ("cell", "agent")]              # nothing touched the box
+
+
+def test_a_job_hold_too_short_for_the_next_cell_stops_the_batch_and_is_kept(v2b, monkeypatch, tmp_path):
+    put_hold(tmp_path, v2b.cli_holder(), 720)
+    plan = plan_with(cells=[{"label": "a_1", "args": []}, {"label": "a_2", "args": []},
+                            {"label": "z_restore", "timing": False, "args": []}])
+
+    def nearly_out(label, b):
+        if label == "a_1":
+            put_hold(tmp_path, v2b.cli_holder(), 5)
+    rc, bdir, events = run_batch(v2b, monkeypatch, tmp_path, FakeBox(box_files()), plan, after_cell=nearly_out)
+    summ = json.loads((bdir / "summary.json").read_text())
+    assert rc == 1 and "the job's hold on fake ends at" in summ["stopped"] and "refresh it" in summ["stopped"]
+    assert [e[1] for e in events if e[0] == "cell"] == ["a_1"]
+    assert hold_file(tmp_path)["by"] == v2b.cli_holder() and summ["hold"]["released"] is False
+
+
+def test_a_hold_another_job_took_after_ours_lapsed_is_never_released_by_us(v2b, monkeypatch, tmp_path):
+    plan = plan_with(cells=[{"label": "a_1", "args": []}, {"label": "a_2", "args": []},
+                            {"label": "z_restore", "timing": False, "args": []}])
+    taken = {}
+
+    def lapse_and_take(label, b):
+        if label == "a_1":
+            taken.update(put_hold(tmp_path, "someone else", 60))
+    rc, bdir, events = run_batch(v2b, monkeypatch, tmp_path, FakeBox(box_files()), plan, after_cell=lapse_and_take)
+    summ = json.loads((bdir / "summary.json").read_text())
+    assert hold_file(tmp_path) == taken, "the hold another job took was lifted"
+    assert rc == 1 and "could not be refreshed" in summ["stopped"] and "someone else" in summ["stopped"]
+    assert summ["hold"]["released"] is False
+
+
 def test_the_batch_reads_the_game_folder_back_and_says_when_it_is_wrong(v2b, monkeypatch, tmp_path):
     rc, bdir, events = run_batch(v2b, monkeypatch, tmp_path, FakeBox(box_files()), plan_with(box_final=GOOD_BOX))
     summ = json.loads((bdir / "summary.json").read_text())
@@ -1308,6 +1633,20 @@ def test_a_kill_or_a_fault_stops_the_batch_and_the_next_one_needs_a_reboot(v2b, 
         rc3, bdir3, _ = run_batch(v2b, monkeypatch, d, FakeBox(box_files()), plan_with(step="X"))
         summ3 = json.loads((bdir3 / "summary.json").read_text())
         assert rc3 == 1 and "REFUSED" in summ3["stopped"] and summ3["needs_reboot"] is True
+
+
+def test_a_window_that_is_not_the_jobs_after_a_cell_stops_the_batch(v2b, monkeypatch, tmp_path):
+    """finding A of the review of 2026-12-23: v2run leaves a person's window alone and says so in
+    restore_error - the batch must stop there, before its next cell, and keep the hold rules"""
+    plan = plan_with(cells=[{"label": "a_1", "args": []}, {"label": "a_2", "args": []},
+                            {"label": "z_restore", "timing": False, "args": []}])
+    err = ("a window this run did not open is up after it: 'System Settings Change' (class #32770, pid "
+           "4294876062) - left alone, nothing closed (a person at the box, or a fault)")
+    rc, bdir, events = run_batch(v2b, monkeypatch, tmp_path, FakeBox(box_files()), plan,
+                                 cell_res=lambda l: (0, {"restore_error": err}) if l == "a_1" else (0, {}))
+    summ = json.loads((bdir / "summary.json").read_text())
+    assert rc == 1 and summ["stopped"] == "cell 1 (a_1): " + err and summ["needs_reboot"] is False
+    assert [e[1] for e in events if e[0] == "cell"] == ["a_1"]
 
 
 def test_a_batch_from_before_the_field_that_needed_a_kill_counts(v2b):

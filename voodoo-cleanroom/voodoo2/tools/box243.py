@@ -369,7 +369,9 @@ async def read_box(host, port, game_dir, connect=None):
         return [] if st_ == 0xFF else json.loads(d)
 
     try:
-        st = {"when": time.strftime("%Y-%m-%d %H:%M:%S"), "host": host, "port": port}
+        # t, t_end: the host's clock at the start and the end of the read (tools/bootproof.py puts a
+        # read before a batch's first cell or after its last one by them)
+        st = {"when": time.strftime("%Y-%m-%d %H:%M:%S"), "t": time.time(), "host": host, "port": port}
         st["ping"] = (await text("PING")).strip()
         si = json.loads(await text("SYSINFO"))
         st.update(uptime_s=si.get("uptime_seconds"), agent_version=si.get("agent_version"),
@@ -399,6 +401,7 @@ async def read_box(host, port, game_dir, connect=None):
             st["log_unreadable"] = "agent.log %s" % ("is not in %s" % LOGDIR if "agent.log" not in logs
                                                      else "would not DOWNLOAD")
         st["sent"] = sent
+        st["t_end"] = time.time()
         return st, raw
     finally:
         await c.close()
@@ -450,6 +453,10 @@ def main(argv=None, connect=None):
     except Exception as e:  # noqa: BLE001 - an unreadable box is its own exit code
         print("UNREADABLE: %s: %s" % (type(e).__name__, e), file=sys.stderr)
         return 2
+    # what this read was for: tools/bootproof.py takes a batch's boot proof only from a `check
+    # --require-boot-proven` (or a `pre`) with no stop
+    st.update(what=a.what, label=a.label or a.what, require_boot_proven=bool(a.require_boot_proven),
+              base=a.base)
     st["hold"] = hold_state(a.host, a.hold_dir)
     st["boot"] = boot_proof(raw.get("agent.log.1"), raw.get("agent.log"), st.get("agent_version"),
                             st.get("uptime_s"), st.get("log_mtime"), st["game"]["tree"])

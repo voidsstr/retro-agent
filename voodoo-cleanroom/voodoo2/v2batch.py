@@ -13,9 +13,14 @@ PLAN.json:
 What it adds to running v2run.py by hand, each for a reason this lane has paid for:
 
 - **It waits for GAMESYNC to be idle first, and holds retro-autodeploy off the box for
-  the whole batch** (scripts/fleet/deployhold.py, refreshed before every cell). A sync's
-  SMB reads and disk writes on a 166 MHz Pentium are not free; a cell measured under one
-  is not a timing.
+  the whole batch** (scripts/fleet/deployhold.py, in-process). A sync's SMB reads and disk
+  writes on a 166 MHz Pentium are not free; a cell measured under one is not a timing. With
+  no live hold it holds the box under its own name, refreshes that before every cell and
+  releases only that (deployhold.release by=its name). A live hold taken by hand
+  (`deployhold.py hold`, or --job-hold HOLDER) is the job's: the batch runs under it, never
+  refreshes, shortens or releases it, and stops before a cell it would not cover. Anyone
+  else's live hold: REFUSED, that hold left alone (the review of 2026-12-23, finding C).
+  summary.json "hold" says which, and what was left.
 - **`--reboot` starts from one clean boot** (scripts/fleet/safe-reboot.py), then settles.
 - **It stops at the first cell that needed a kill.** Every kill of quake2.exe left .243's
   DirectSound degraded until a reboot (fps 25 -> 16.6, then a hang at "Initializing
@@ -73,6 +78,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, ROOT)
 from client.retro_protocol import RetroConnection  # noqa: E402
+
+sys.path.insert(0, os.path.join(ROOT, "scripts", "fleet"))
+import deployhold  # noqa: E402
+
+HOLD_DIR = None                       # deployhold's own (~/.retro-fleet/autodeploy-holds); tests point it elsewhere
 
 SECRET = os.environ.get("RETRO_AGENT_SECRET", "retro-agent-secret")
 BUSY = ("sizing", "copying")          # agent/src/gamesync.c state names
@@ -147,14 +157,78 @@ async def ping(host, port):
         return False
 
 
-def hold(host, minutes, why):
-    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fleet", "deployhold.py"),
-                    "hold", host, str(minutes), why], check=True, capture_output=True)
+def cli_holder():
+    """who a hold taken by hand is by: scripts/fleet/deployhold.py's CLI writes this, always"""
+    return "deployhold.py (%s)" % os.environ.get("USER", "?")
 
 
-def release(host):
-    subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fleet", "deployhold.py"),
-                    "release", host], check=False, capture_output=True)
+class Holds:
+    """The batch's deployhold (finding C of the review of 2026-12-23). Until then each hold was a
+    `deployhold.py hold` (check=True) and the batch ended with an unconditional `deployhold.py
+    release`, which deletes ANY holder's hold: one that failed because another job held the box
+    then lifted that job's hold, and every batch lifted the night's own job hold.
+
+    Now, decided once, before anything else touches the box:
+    - no live hold: the batch holds the box under its OWN name, refreshes it before every cell and
+      releases it in the finally - deployhold.release(by=its name), so never another's;
+    - a live hold by `job` (default: the CLI's holder, i.e. a hold taken by hand with
+      deployhold.py hold): the batch runs UNDER it - never refreshes, shortens or releases it - and
+      stops before a cell (or the reboot) the hold would not cover by `need` minutes;
+    - a live hold by anyone else: REFUSED, nothing run, that hold left as it is."""
+
+    def __init__(self, host, own, job, why, hold_dir=None):
+        self.host, self.own, self.job, self.why, self.dir = host, own, job, why, hold_dir
+        self.mode, self.held, self.rec = None, False, None
+
+    def start(self, minutes):
+        cur, none = deployhold.read(self.host, self.dir)
+        if cur is None:
+            self.mode = "own"
+            self.refresh(minutes)
+            return "held %s until %s as %r (%s)" % (self.host, self.rec["until_text"], self.own, none)
+        if cur.get("by") == self.job:
+            self.mode, self.rec = "job", cur
+            self.cover(minutes)
+            return ("running under the job's hold: %s until %s (%s) - this batch neither refreshes nor "
+                    "releases it" % (cur["by"], cur.get("until_text"), cur.get("why")))
+        self.mode, self.rec = "refused", cur
+        raise RuntimeError("REFUSED: %s is held by %s until %s (%s) - not this batch's hold and not the job's "
+                           "(%s): another job may be using the box. Nothing was run; that hold is left as it is"
+                           % (self.host, cur.get("by"), cur.get("until_text"), cur.get("why"), self.job))
+
+    def refresh(self, minutes):
+        """before every cell: refresh the batch's own hold, or check the job's still covers it"""
+        if self.mode == "job":
+            return self.cover(minutes)
+        try:
+            self.rec = deployhold.hold(self.host, minutes, self.own, self.why, hold_dir=self.dir)
+        except deployhold.HoldTaken as e:
+            self.held = False           # ours lapsed and another job took the box: never released by us
+            raise RuntimeError("the batch's own hold on %s could not be refreshed: %s" % (self.host, e))
+        self.held = True
+
+    def cover(self, minutes):
+        cur, none = deployhold.read(self.host, self.dir)
+        if cur is None or cur.get("by") != self.job:
+            raise RuntimeError("the job's hold on %s is gone (%s) - stopped; take it again before any "
+                               "batch" % (self.host, none or "now held by %s" % cur.get("by")))
+        left = (cur["until"] - time.time()) / 60.0
+        if left < minutes:
+            raise RuntimeError("the job's hold on %s ends at %s, %.0f min from now - not the %d min the "
+                               "next step needs: refresh it (deployhold.py hold %s 720 ...) and run the "
+                               "rest" % (self.host, cur.get("until_text"), left, minutes, self.host))
+        self.rec = cur
+
+    def end(self):
+        """the finally: release the batch's own hold only - by its name - and say what is left"""
+        out = {"mode": self.mode, "by": (self.rec or {}).get("by"), "until": (self.rec or {}).get("until_text"),
+               "released": False}
+        if self.mode == "own" and self.held:
+            out["released"] = deployhold.release(self.host, self.dir, by=self.own)
+        cur, none = deployhold.read(self.host, self.dir)
+        out["after"] = ("held by %s until %s (%s)" % (cur["by"], cur.get("until_text"), cur.get("why"))
+                        if cur else none)
+        return out
 
 
 async def wait_sync_idle(fh, host, port, max_s):
@@ -431,6 +505,9 @@ async def main():
     ap.add_argument("--settle", type=int, default=150, help="seconds after the agent is back")
     ap.add_argument("--sync-wait", type=int, default=5400, help="the most to wait for GAMESYNC (s)")
     ap.add_argument("--cell-hold", type=int, default=20, help="minutes the hold is refreshed to, per cell")
+    ap.add_argument("--job-hold", default=None, metavar="HOLDER",
+                    help="a live deployhold by HOLDER is the job's own: run under it, never refresh or "
+                         "release it (default: the CLI's holder, %r)" % cli_holder())
     ap.add_argument("--step-c", action="store_true",
                     help='run a "step": "C" plan (mglx writes packets); never needed for any other')
     ap.add_argument("--attended", default="", metavar="OPERATOR",
@@ -450,6 +527,8 @@ async def main():
     json.dump(plan, open(os.path.join(bdir, "plan.json"), "w"), indent=1)
     fh = open(os.path.join(bdir, "batch.log"), "w")
     why = "v2batch.py pid %d (%s)" % (os.getpid(), plan.get("name", "batch"))
+    holds = Holds(a.host, why, a.job_hold or cli_holder(), "batch %s -> %s" % (plan.get("name"), bdir), HOLD_DIR)
+    hold_end = None
     cells_out = []
     cfgs = {}
     stopped = None
@@ -477,10 +556,10 @@ async def main():
         if prev_needs and not a.reboot:
             raise RuntimeError("REFUSED: the last batch on %s (%s) stopped needing a reboot (%s) - run "
                                "this one with --reboot" % (a.host, prev_dir, (prev or {}).get("stopped")))
-        hold(a.host, a.cell_hold + 30, why)
+        log(fh, holds.start(a.cell_hold + 30))
         await wait_sync_idle(fh, a.host, a.port, a.sync_wait)
         if a.reboot:
-            hold(a.host, a.cell_hold + 30, why)
+            holds.refresh(a.cell_hold + 30)
             log(fh, "safe-reboot ...")
             r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fleet", "safe-reboot.py"),
                                 a.host], capture_output=True, text=True)
@@ -519,7 +598,7 @@ async def main():
                 raise RuntimeError("REFUSED: the box is not as the plan expects before the first cell: "
                                    + "; ".join(bwhy))
         for i, cell in enumerate(plan["cells"], 1):
-            hold(a.host, a.cell_hold, why)
+            holds.refresh(a.cell_hold)
             args = [sys.executable, os.path.join(HERE, "v2run.py"), "--host", a.host, "--port", str(a.port),
                     "--label", cell["label"]] + absolutize(plan.get("common", [])) + absolutize(cell.get("args", []))
             if plan.get("step") == "C" and a.step_c:
@@ -586,7 +665,13 @@ async def main():
             except Exception as e:  # noqa: BLE001 - the summary says it could not be read
                 cfgs["after"] = {"error": "%s: %s" % (type(e).__name__, e)}
                 log(fh, "config.cfg after the last cell could not be read: %s" % cfgs["after"]["error"])
-        release(a.host)
+        try:
+            hold_end = holds.end()
+            log(fh, "hold: %s%s; now %s" % (hold_end["mode"], " (released)" if hold_end["released"] else "",
+                                            hold_end["after"]))
+        except Exception as e:  # noqa: BLE001 - said, never raised out of the finally
+            hold_end = {"mode": holds.mode, "error": "%s: %s" % (type(e).__name__, e)}
+            log(fh, "!!! the hold could not be settled: %s" % hold_end["error"])
         box_final = None
         if box["initial"] is not None:
             ok, bwhy = box_compare(box["final"], plan.get("box_final"), box["initial"])
@@ -611,7 +696,7 @@ async def main():
         needs = reboot_needed or (prev_needs and not rebooted)
         summ = {"name": plan.get("name"), "host": a.host, "port": a.port, "when": stamp, "stopped": stopped,
                 "reboot": bool(a.reboot), "needs_reboot": needs, "step": plan.get("step"),
-                "attended": attended, "config_cfg": cfgs, "box_initial": box["initial"],
+                "attended": attended, "hold": hold_end, "config_cfg": cfgs, "box_initial": box["initial"],
                 "box_final": box_final, "host_contacts": dict(contacts, source=(
                     "journalctl --user -u %s, lines naming %s; retro-gameindex is held off by deployhold, "
                     "retro-chat-daemon is not (its PROMPT_WAIT long-poll every 30 s and its keepalive "

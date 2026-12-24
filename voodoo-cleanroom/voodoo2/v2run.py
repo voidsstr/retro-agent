@@ -50,10 +50,15 @@ stdout): it is a console program, and on Win98 a PROCKILL of one orphans its
 DOS VM (WINOA386.MOD), after which Windows will not shut down until someone is
 at the box (.243, 2026-12-23). Until then this runner stopped it for the run
 and started it again. A chat client that is gone, or another one, after the run
-is a restore_error. The DOS-box sweep after the run (scripts/fleet/win9xclose.py)
-is skipped when it could close a window that must stay (sweep_hazard: the chat
-client's console, the agent's, Program Manager) or press a Shut Down dialog's
-default button. A Quake II that does not quit is asked to by console - typed only
+is a restore_error. The run closes, answers and types into no window but
+quake2.exe's own (the review of 2026-12-23, A; there was a DOS-box sweep after every
+run, scripts/fleet/win9xclose.py, that acted on any tty or dialog a person had
+open). It reads WINLIST before the launch and after the restore: a dialog, or any
+window that is not its own DOS box, the agent's console, the chat client's,
+Windows' shell or a screensaver, is a person or a fault - before the launch the
+run is REFUSED (exit 3, nothing changed), after it a restore_error (a batch
+stops); the window is left alone. Its own DOS box still up is reported
+(results.json "dos_boxes_left"). A Quake II that does not quit is asked to by console - typed only
 while quake2.exe has the focus - and then: a fault dialog over it is closed with
 its own Close button (hlrun.py's way; a faulted Win9x process is never
 PROCKILLed), any other dialog is left alone and the run says so (restore_error:
@@ -709,46 +714,107 @@ def is_chat_window(w, chat):
     return str(w.get("title", "")).strip().upper() == CHAT_TITLE.upper()
 
 
-SHUTDOWN_WORDS = ("SHUT DOWN", "LOG OFF")
+# ---- a run closes no window; one that is not the job's stops the batch (the review of 2026-12-23,
+# finding A) ---------------------------------------------------------------------------------------
+# Until 2026-12-23 every run ended with scripts/fleet/win9xclose.close_dos_boxes. Through WINKEY9X
+# (a case-blind SUBSTRING title match, first visible window wins, past the agent's UIKEY guard) it
+# sent WM_CLOSE + "Y" to every tty window and pressed the default button of every #32770 that was
+# not the agent's or the chat client's: a person's DOS prompt, a "Confirm File Delete", a "System
+# Settings Change ... restart now?". After each of a night's 90 cells. It came in (1a056ba3,
+# 2026-12-19) beside the PROCKILL of the chat client, whose orphaned DOS VM it was there to close,
+# and that PROCKILL is gone. No .243 run ever recorded it leaving or failing on a window. The run's
+# own DOS box closes by itself [I]: RUN.BAT echoes nothing, quake2.exe is a GUI program, and Win98
+# closes a DOS box whose screen is empty when its program ends (CLAUDE.md, measured on .243 with
+# three marker-proven PIFs) - not yet observed on .243 without the sweep. So a run now closes,
+# answers and types into no window but quake2.exe's own (quit_game, fault_close). It reads WINLIST
+# and PROCLIST before the launch and after the restore:
+#   - a dialog, or any window that is not the job's own DOS box, the agent's console, the chat
+#     client's, Windows' shell or a screensaver, is a person or a fault. Before the launch the run is
+#     REFUSED (nothing on the box has changed yet); after it, a restore_error, so v2batch stops.
+#     Either way the window is left alone;
+#   - the job's own DOS box still up is reported (results.json "dos_boxes_left") and left open;
+#   - an unreadable WINLIST or PROCLIST, or a WINLIST at its 64-window cap, cannot show a person's
+#     window: refused before the launch, a restore_error after it.
+# The kinds are tools/box243.py classify_windows' (its check before and after each batch); the
+# tests pin the two together. scripts/fleet/safe-reboot.py still closes the DOS boxes before a
+# reboot - that is where Windows needs them gone.
+JOB_TITLES = ("COMMAND", "RUN", "FINISHED - COMMAND", "FINISHED - RUN")   # = box243.JOB_WINDOWS
+SHELL_WINDOWS = (("Progman", "Program Manager"),)                         # = box243.SHELL_WINDOWS
+SHELL_TITLES = ("Welcome to Windows 98",)                                 # = box243.SHELL_TITLES
+AGENT_IMAGE = "RETRO_AGENT.EXE"
+WINLIST_CAP = 64                     # agent/src/input.c MAX_WINDOWS: a full list may hide a window
+TITLE_SECRET_RE = re.compile(r"(?i)(/user:\S*|password\S*|NETMAP\s.*|net use\s.*|AUTOMAP\s.*)")  # = box243
+SWEEP_NOT_RUN = ("not run: v2run closes, answers and types into no window (the review of 2026-12-23, "
+                 "A); a window that is not the job's stops the batch instead")
 
 
-def sweep_hazard(windows, mine, chat, foreign):
-    """why scripts/fleet/win9xclose.close_dos_boxes must not run now, or None when it may.
+def window_kinds(wins, procs):
+    """each WINLIST window with its kind - dialog, shell, agent, chat, screensaver, job or other -
+    as tools/box243.py classify_windows gives it. procs: PROCLIST's list. Titles are masked as
+    box243 masks them (the agent's console carries its last command)."""
+    def base(p):
+        return str(p.get("name", "")).split("\\")[-1].upper()
 
-    It closes, or answers with the default key, every class tty or #32770 window that its
-    foreign(windows, mine) returns, through WINKEY9X - which acts on the first visible window
-    whose title CONTAINS the one it is given (scripts/fleet/win9x/winkey9x.c). So it must not run
-    when
-      - a window it would close is the running chat client's. foreign() spares the pids of
-        RETRO_AGENT/RETRO_CHAT and the title 'retro_chat'; the chat client titles its console
-        "Retro Chat", and a console window may carry its WINOA386.MOD VM's pid. Which one WINLIST
-        gives for a live chat client on .243 has not been seen: checked here, never assumed;
-      - a title it would close is part of the title of a window it must leave (the agent's console,
-        whose title is the last command the agent EXECed in it; the chat client's; Program Manager,
-        where a WM_CLOSE opens Win98's Shut Down dialog; any other it leaves alone);
-      - a Shut Down or Log Off dialog is up: it would press that dialog's default button;
-      - a window it would close has a blank title: every title CONTAINS "", so WINKEY9X would act
-        on whichever visible window it meets first.
-    windows: WINLIST's; mine: win9xclose.agent_pids(PROCLIST); chat: chat_client(PROCLIST)."""
-    go, stay = [], []
-    for w in windows:
-        closes = bool(foreign([w], mine))
-        if closes and is_chat_window(w, chat):
-            return "it would close the chat client's console %r (pid %s)" % (w.get("title"), w.get("pid"))
-        if closes and not str(w.get("title") or "")[:40].strip():
-            return "a window it would close has a blank title %r (class %s, pid %s): WINKEY9X could act " \
-                   "on any window" % (w.get("title"), w.get("class"), w.get("pid"))
-        if closes and w.get("class") == "#32770" and any(
-                k in str(w.get("title", "")).upper() for k in SHUTDOWN_WORDS):
-            return "a %r dialog is up: the sweep would press its default button" % w.get("title")
-        (go if closes else stay).append(w)
-    for g in go:
-        t = str(g.get("title", ""))[:40].upper()
-        for s in stay:
-            if t and t in str(s.get("title", "")).upper():
-                return "WINKEY9X %r could act on %r (class %s, pid %s), a window that must stay" % (
-                    g.get("title"), s.get("title"), s.get("class"), s.get("pid"))
-    return None
+    def u32(x):
+        return None if x is None else int(x) & 0xFFFFFFFF
+    agent = {u32(p["pid"]) for p in procs if base(p) == AGENT_IMAGE}
+    chat = {u32(p["pid"]) for p in procs if base(p) == CHAT_IMAGE}
+    chat_vm = {u32(p["pid"]) for p in procs if base(p) == "WINOA386.MOD" and u32(p.get("parent_pid")) in chat}
+    savers = {u32(p["pid"]) for p in procs if base(p).endswith(".SCR")}
+    out = []
+    for w in wins:
+        cls, title, pid = str(w.get("class", "")), str(w.get("title", "")), u32(w.get("pid"))
+        if cls == "#32770":
+            kind = "dialog"
+        elif (cls, title) in SHELL_WINDOWS or title in SHELL_TITLES:
+            kind = "shell"
+        elif cls == "tty" and pid in agent:
+            kind = "agent"
+        elif chat and (pid in chat | chat_vm or title.strip().upper() == CHAT_TITLE.upper()):
+            kind = "chat"
+        elif cls == "WindowsScreenSaverClass" or pid in savers:
+            kind = "screensaver"
+        elif cls == "tty" and title.strip().upper() in JOB_TITLES:
+            kind = "job"
+        else:
+            kind = "other"
+        out.append({"kind": kind, "hwnd": w.get("hwnd"), "title": TITLE_SECRET_RE.sub("<masked>", title),
+                    "class": cls, "pid": pid})          # unsigned, as PROCLIST gives it
+    return out
+
+
+def window_verdict(winlist_text, proclist_text):
+    """the box's windows, read-only: {"windows": every one but the agent's console, with its kind;
+    "foreign": the dialogs and the 'other' windows (not the job's - a person, or a fault); "job":
+    the job's own DOS boxes; "unreadable": why the list cannot show a person's window, or None}"""
+    rec = {"windows": [], "foreign": [], "job": [], "unreadable": None}
+    try:
+        procs = _procs(proclist_text)
+    except (TypeError, ValueError, AttributeError) as e:
+        rec["unreadable"] = "PROCLIST could not be read (%s)" % e
+        return rec
+    if winlist_text is None:
+        rec["unreadable"] = "WINLIST could not be read"
+        return rec
+    try:
+        j = json.loads(winlist_text)
+        wins = j if isinstance(j, list) else j.get("windows", [])
+        kinds = window_kinds(wins, procs)
+    except (TypeError, ValueError, AttributeError, KeyError) as e:
+        rec["unreadable"] = "WINLIST could not be read (%s)" % e
+        return rec
+    if len(wins) >= WINLIST_CAP:
+        rec["unreadable"] = ("WINLIST holds %d windows, its cap: a window a person opened may not be in it"
+                             % len(wins))
+    rec["windows"] = [k for k in kinds if k["kind"] != "agent"]
+    rec["foreign"] = [k for k in kinds if k["kind"] in ("dialog", "other")]
+    rec["job"] = [k for k in kinds if k["kind"] == "job"]
+    return rec
+
+
+def windows_text(ws, most=4):
+    t = ", ".join("%r (class %s, pid %s)" % (w["title"][:60], w["class"], w["pid"]) for w in ws[:most])
+    return t + (" and %d more" % (len(ws) - most) if len(ws) > most else "")
 
 
 def run_bat(game_dir, exe, args, trace, shot_prefix, shot_list, env):
@@ -953,10 +1019,17 @@ async def read_dialogs(box):
     return None
 
 
+def is_game_fault(dialog):
+    """a Win9x fault dialog is titled with the faulting program's module name - "Hl" for hl.exe
+    (results/hl1222, .243), so "Quake2" for quake2.exe: only that one is the run's to close"""
+    return str(dialog.get("title", "")).strip().upper() == IMAGE.rsplit(".", 1)[0].upper()
+
+
 async def fault_close(box, out):
     """a Win9x fault dialog over quake2.exe: photograph it, open its Details (its own button), keep
     the text, then press its own Close button and wait for quake2.exe to go (hlrun.py fault_close;
-    the parsers are hlrun's). Any other dialog is left alone."""
+    the parsers are hlrun's). Any other dialog - another program's fault dialog too - is left
+    alone."""
     import hlrun   # here, not at the top: hlrun imports this module
     rec = {}
 
@@ -980,7 +1053,12 @@ async def fault_close(box, out):
     if not fd:
         rec["what"] = "the dialog is not a fault dialog - left alone"
         return rec
-    d = fd[0]
+    mine = [x for x in fd if is_game_fault(x)]
+    if not mine:     # another program's (a person's): never ours to close (the review of 2026-12-23, A)
+        rec["what"] = "the fault dialog is not quake2.exe's (%s) - left alone" % ", ".join(
+            repr(x["title"]) for x in fd)[:200]
+        return rec
+    d = mine[0]
     rec["title"] = d["title"]
     det = hlrun.button(d, "Details")
     if det:
@@ -990,7 +1068,7 @@ async def fault_close(box, out):
         if t2:
             with open(os.path.join(out, "fault_wintext_2.txt"), "w") as f:
                 f.write(t2)
-            fd2 = hlrun.fault_dialogs(hlrun.parse_wintext(t2))
+            fd2 = [x for x in hlrun.fault_dialogs(hlrun.parse_wintext(t2)) if is_game_fault(x)]
             if fd2:
                 d = fd2[0]
         await shot("fault_2.png")
@@ -1106,14 +1184,15 @@ async def restore_config(box, gd, cfg, saved, pins, out, res, ran=True):
 
 
 class Refused(RuntimeError):
-    """the run was refused before anything on the box changed (the step C guard)"""
+    """the run was refused before anything on the box changed (the step C guard; a window that is
+    not the job's before the launch)"""
 
 
-async def restore(box, res, a, gd, cfg, cfg_saved, cfg_touched, launched, stage, saved, touched, out,
-                  chat, c):
+async def restore(box, res, a, gd, cfg, cfg_saved, cfg_touched, launched, stage, saved, touched, out):
     """put back what this run changed, each step guarded: an exception is a restore_error ("restore
-    not verified: ..."), never a silent skip of the steps after it. chat: chat_client() as the run
-    began - the chat client is never stopped, so nothing here starts it (chat_after checks it)"""
+    not verified: ..."), never a silent skip of the steps after it. Last, the window check (closes
+    nothing): a window that is not the job's is a restore_error. The chat client is never stopped,
+    so nothing here starts it (chat_after checks it)"""
     try:
         if await box.running(IMAGE):
             add_restore_error(res, "quake2.exe still running - the game folder was left as it is")
@@ -1148,40 +1227,28 @@ async def restore(box, res, a, gd, cfg, cfg_saved, cfg_touched, launched, stage,
             await box.cmd("LAUNCH " + dfx)
     except Exception as e:  # noqa: BLE001
         add_restore_error(res, "restore not verified: bench.cfg / DESKFIX9 (%s)" % e)
+    # the window check (finding A of the review of 2026-12-23): read-only, it closes nothing
+    res["dos_box_sweep"] = SWEEP_NOT_RUN
     try:
-        import win9xclose
         st, d = await box.cmd("PROCLIST")
         if st == 0xFF:
             raise RuntimeError("PROCLIST -> %r" % d[:120])
-        now = chat_client(d)
-        mine = win9xclose.agent_pids(d)
-        wl = await box.winlist()
-        wins = None
-        if wl is not None:
-            j = json.loads(wl)
-            wins = j if isinstance(j, list) else j.get("windows", [])
-        if wins is not None:
-            # how WINLIST names the chat client's console on this box (by its pid or its VM's)
-            res.setdefault("chat_client", {})["windows"] = [
-                {k: w.get(k) for k in ("hwnd", "title", "class", "pid")} for w in wins if is_chat_window(w, now)]
-        if (chat or {}).get("running") and not now["running"]:
-            why = "the chat client was running when the run began and is not now - nothing closed"
-        elif wins is None:
-            why = "WINLIST could not be read - nothing closed blind"
-        else:
-            why = sweep_hazard(wins, mine, now, win9xclose.foreign)
-        if why:
-            res["dos_box_sweep"] = "skipped: %s" % why
-        else:
-            closed = []
-            left = await win9xclose.close_dos_boxes(c, log=lambda *x: closed.append(" ".join(map(str, x)).strip()))
-            res["dos_box_sweep"] = "ran"
-            if closed:
-                res["dos_boxes_closed"] = closed     # what it closed or answered is on record
-            if left:
-                res["dos_boxes_left"] = left
+        v = window_verdict(await box.winlist(), d)
+        res["windows_after"] = v["windows"]
+        # how WINLIST names the chat client's console on this box (by its pid or its VM's)
+        res.setdefault("chat_client", {})["windows"] = [
+            {k: w[k] for k in ("hwnd", "title", "class", "pid")} for w in v["windows"] if w["kind"] == "chat"]
+        if v["job"]:
+            res["dos_boxes_left"] = [w["title"] for w in v["job"]]     # the job's own: left open
+        if v["unreadable"]:
+            add_restore_error(res, "restore not verified: %s after the run - a window a person opened "
+                                   "would not be seen" % v["unreadable"])
+        if v["foreign"]:
+            res["windows_not_the_jobs"] = v["foreign"]
+            add_restore_error(res, "a window this run did not open is up after it: %s - left alone, "
+                                   "nothing closed (a person at the box, or a fault)" % windows_text(v["foreign"]))
     except Exception as e:  # noqa: BLE001
-        res["dos_box_close_error"] = str(e)
+        add_restore_error(res, "restore not verified: the window check after the run failed (%s)" % e)
 
 
 async def chat_after(box, res, chat):
@@ -1287,7 +1354,7 @@ async def main():
     if len({n.lower() for n, _, _ in extras}) != len(extras):
         raise SystemExit("--stage names a file twice")
     stage += extras
-    res = {"label": a.label, "host": a.host, "port": a.port, "when": stamp, "game_dir": gd,
+    res = {"label": a.label, "host": a.host, "port": a.port, "when": stamp, "game_dir": gd, "launched": False,
            "step_c": bool(a.step_c), "attended": a.attended.strip() or None,
            "gl_driver": a.gl_driver,
            "glide": {n: ("stock (SYSTEM)" if b is None else "%s md5 %s" % (os.path.basename(w), md5(b)))
@@ -1354,12 +1421,26 @@ async def main():
         if not may:
             res["refused"] = why
             raise Refused(why)
-        began = True
+        # the box as the run finds it, before anything on it changes: the chat client (never
+        # stopped) and every window. One that is not the job's is a person or a fault: nothing is
+        # staged or started, and nothing is closed (finding A of the review of 2026-12-23)
         st, d = await box.cmd("PROCLIST")
+        if st == 0xFF:
+            raise RuntimeError("PROCLIST -> %r" % d[:120])
         chat = chat_client(d)
         res["chat_client"] = dict(chat, image=CHAT_IMAGE, left_running=True, why=CHAT_WHY)
         print("%s %s" % (CHAT_IMAGE, "runs (pid %s): %s" % (", ".join(map(str, chat["pids"])), CHAT_WHY)
                          if chat["running"] else "is not running"), flush=True)
+        pre = window_verdict(await box.winlist(), d)
+        res["windows_before"] = pre["windows"]
+        if pre["unreadable"] or pre["foreign"]:
+            why = "before the launch, with nothing on the box changed: %s" % (
+                "%s - a window a person opened would not be seen" % pre["unreadable"] if pre["unreadable"] else
+                "a window this run did not open is up: %s - a person at the box, or a fault; nothing "
+                "closed" % windows_text(pre["foreign"]))
+            res["refused"] = why
+            raise Refused(why)
+        began = True
         if await box.running("QUAKE2.EXE"):
             raise RuntimeError("quake2.exe is already running on the box - not starting a second")
 
@@ -1441,6 +1522,7 @@ async def main():
         t0 = time.time()
         await box.ok(line)
         launched = True
+        res["launched"] = True      # gate.py / inertjudge.py --boot-proof count the launches
 
         frames = []
         if a.vmshot > 0:
@@ -1490,7 +1572,7 @@ async def main():
                     add_restore_error(res, "glreset9x after the %s: %s" % (
                         "kill" if res["quit"] == "killed" else "fault", res["glreset"]))
         await asyncio.sleep(3)
-        # before DESKFIX9 and close_dos_boxes (the finally), which answer what they find
+        # before DESKFIX9 (the finally); the window check after the restore reads them again
         res["dialogs_after"] = await box.winlist_dialogs()
         more += dialog_checks(res["dialogs_before"], res["dialogs_after"])
 
@@ -1544,7 +1626,7 @@ async def main():
         try:
             if began:
                 await restore(box, res, a, gd, cfg, cfg_saved, cfg_touched, launched, stage, saved,
-                              touched, out, chat, c)
+                              touched, out)
                 await chat_after(box, res, chat)
         finally:
             await c.close()

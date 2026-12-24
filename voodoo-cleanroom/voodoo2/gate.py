@@ -5,7 +5,10 @@
         --shots <shotmatch verdict>.json [--shots ...] [--json]
 
 The batch is plans/mglx_gate.json, or plans/mglx_gate_c.json (step C, three arms), run with
-v2batch.py --reboot. It prints PASS or FAIL with the numbers - both medians, the ratio, min(mglx)
+v2batch.py --reboot - or, on a night with no reboot, as the FIRST Glide batch of a boot that
+tools/box243.py proved Glide-free, with that proof read before it and a check after it
+(--boot-proof BEFORE.json --boot-after AFTER.json; tools/bootproof.py says what is required).
+It prints PASS or FAIL with the numbers - both medians, the ratio, min(mglx)
 against max(332ee07b), the pixel table - and every check that failed. Exit 0 PASS, 1 FAIL, 2 when
 the batch cannot be read.
 
@@ -84,6 +87,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import v2run  # noqa: E402  (MGLX_PINS, mglx_log_checks, config_cvars)
+sys.path.insert(0, os.path.join(HERE, "tools"))
+import bootproof  # noqa: E402  (clean_boot: --reboot, or a boot box243.py proved - finding B)
 
 A_MD5 = "332ee07bf420eae26476223be1cbab1d"     # Quake II 3.20's own 3dfxgl.dll (out/minigl/q2_3dfxgl.dll)
 M_MD5 = "4cfb7da7421ae4f7b919a1b9d30b5128"     # Kingpin's MiniGL 1.48 (out/minigl/mgl148.dll), .243's 3dfxgl.dll
@@ -366,7 +371,9 @@ def pixel_verdict(windows):
     return {"pass": ok, "windows": rows, "missing": missing, "why": why}
 
 
-def verdict(batch, windows=None, allow_packets=False, others=()):
+def verdict(batch, windows=None, allow_packets=False, others=(), boot=None):
+    """boot: (BEFORE, AFTER) tools/box243.py records for a batch run without --reboot
+    (tools/bootproof.py: the first Glide batch of a boot proven Glide-free)"""
     checks = []
 
     def check(name, ok, detail):
@@ -376,10 +383,7 @@ def verdict(batch, windows=None, allow_packets=False, others=()):
     cells = batch["cells"]
     check("batch ran whole", not summ.get("stopped") and cells,
           "stopped: %s" % summ.get("stopped") if summ.get("stopped") else "%d cells" % len(cells))
-    check("one clean boot", summ.get("reboot") is True or "safe-reboot" in batch["batch_log"],
-          "v2batch.py --reboot" if summ.get("reboot") is True else
-          ("batch.log names safe-reboot" if "safe-reboot" in batch["batch_log"] else
-           "the batch was not run with --reboot"))
+    check("one clean boot", *bootproof.clean_boot(batch, boot))
     step = (batch.get("plan") or {}).get("step")
     arms = [arm(c["res"], step) for c in cells]
     three = "T" in arms
@@ -585,15 +589,22 @@ def main(argv=None):
     ap.add_argument("--step-c", action="store_true",
                     help="allow mglx runs that wrote packets (plans/mglx_gate_c.json only: after the "
                          "86Box VM's clean step C, with the user present - plan 6.5)")
+    ap.add_argument("--boot-proof", metavar="BEFORE.json",
+                    help="a batch run without --reboot: tools/box243.py check --require-boot-proven, "
+                         "read just before it (tools/bootproof.py)")
+    ap.add_argument("--boot-after", metavar="AFTER.json", help="with --boot-proof: box243.py check, read just after it")
     a = ap.parse_args(argv)
+    if bool(a.boot_proof) != bool(a.boot_after):
+        ap.error("--boot-proof and --boot-after go together")
     try:
         batch = load_batch(a.batch)
         others = [load_batch(d) for d in a.other_batch]
         windows = load_shots(a.shots)
+        boot = (bootproof.load(a.boot_proof), bootproof.load(a.boot_after)) if a.boot_proof else None
     except (OSError, ValueError, KeyError) as e:
         print("cannot read the batch: %s" % e, file=sys.stderr)
         return 2
-    v = verdict(batch, windows, allow_packets=a.step_c, others=others)
+    v = verdict(batch, windows, allow_packets=a.step_c, others=others, boot=boot)
     print(json.dumps(v, indent=1) if a.json else render(v, a.batch))
     return 0 if v["pass"] else 1
 

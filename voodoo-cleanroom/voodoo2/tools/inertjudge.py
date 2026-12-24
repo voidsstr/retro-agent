@@ -11,7 +11,9 @@ R is cff8df2d (out/glide2x_v2.dll, fork voodoo2-g3-iter e2706dd) and X is 91c78e
 (results/xport2_1223/out/glide2x_v2.dll, voodoo2-g3-xport2 2c02e4c). Every run must stage the
 same MiniGL (--gl; default Kingpin's 1.48, 4cfb7da7) and no mglx: no mglx run, no step C.
 
-PASS needs every check: the batch ran whole after one clean boot; a warm-up over R first, not a
+PASS needs every check: the batch ran whole after one clean boot (v2batch.py --reboot, or the
+first Glide batch of a boot tools/box243.py proved Glide-free: --boot-proof BEFORE.json
+--boot-after AFTER.json, tools/bootproof.py); a warm-up over R first, not a
 timing; per sound setting (s_initsound 0, and the launcher's sound) the timed runs in the order
 R X X R R X X R R X; every run 688 frames of demo1 at 640x480, the plan's pins held, no '!!!'
 line, no dialog left open, the game folder and config.cfg put back; config.cfg names 3dfxgl
@@ -33,6 +35,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 V2 = os.path.dirname(HERE)
 sys.path.insert(0, V2)
 import gate     # noqa: E402  (load_batch, glide2x_md5, sound_off, v2run)
+sys.path.insert(0, HERE)
+import bootproof  # noqa: E402  (clean_boot: --reboot, or a boot box243.py proved - finding B)
 
 REF_MD5 = "cff8df2dc0681bf6608c34b6b32f42da"     # out/glide2x_v2.dll, fork e2706dd (deployed)
 CAND_MD5 = "91c78e4aef8adf72ede5a15063f5ec2b"    # results/xport2_1223/out/glide2x_v2.dll, 2c02e4c
@@ -41,7 +45,8 @@ ORDER = "RXXRRXXRRX"
 MAX_REL = 0.01          # |median X / median R - 1| at most 1 %, as well as inside R's spread
 
 
-def verdict(batch, ref=REF_MD5, cand=CAND_MD5, gl=GL_MD5):
+def verdict(batch, ref=REF_MD5, cand=CAND_MD5, gl=GL_MD5, boot=None):
+    """boot: (BEFORE, AFTER) tools/box243.py records for a batch run without --reboot"""
     checks = []
 
     def check(name, ok, detail):
@@ -50,10 +55,7 @@ def verdict(batch, ref=REF_MD5, cand=CAND_MD5, gl=GL_MD5):
     summ, cells = batch["summary"], batch["cells"]
     check("batch ran whole", not summ.get("stopped") and cells,
           "stopped: %s" % summ.get("stopped") if summ.get("stopped") else "%d cells" % len(cells))
-    check("one clean boot", summ.get("reboot") is True or "safe-reboot" in batch["batch_log"],
-          "v2batch.py --reboot" if summ.get("reboot") is True else
-          ("batch.log names safe-reboot" if "safe-reboot" in batch["batch_log"] else
-           "the batch was not run with --reboot"))
+    check("one clean boot", *bootproof.clean_boot(batch, boot))
     arms = []
     for c in cells:
         # z_restore puts .243 back as it was - 3dfxgl over cff8df2d - so it carries R's glide2x
@@ -154,13 +156,20 @@ def main(argv=None):
     ap.add_argument("--cand", default=CAND_MD5)
     ap.add_argument("--gl", default=GL_MD5)
     ap.add_argument("--json")
+    ap.add_argument("--boot-proof", metavar="BEFORE.json",
+                    help="a batch run without --reboot: tools/box243.py check --require-boot-proven, "
+                         "read just before it (tools/bootproof.py)")
+    ap.add_argument("--boot-after", metavar="AFTER.json", help="with --boot-proof: box243.py check, read just after it")
     a = ap.parse_args(argv)
+    if bool(a.boot_proof) != bool(a.boot_after):
+        ap.error("--boot-proof and --boot-after go together")
     try:
         batch = gate.load_batch(a.batch)
+        boot = (bootproof.load(a.boot_proof), bootproof.load(a.boot_after)) if a.boot_proof else None
     except (OSError, ValueError) as e:
         print("cannot read %s: %s" % (a.batch, e))
         return 2
-    v = verdict(batch, a.ref, a.cand, a.gl)
+    v = verdict(batch, a.ref, a.cand, a.gl, boot=boot)
     print(render(v, a.batch))
     if a.json:
         with open(a.json, "w") as f:
