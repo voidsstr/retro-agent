@@ -929,14 +929,17 @@ probably reads 0 through the blank.
 
 1. ~~**V5 desktop**~~ — done 2026-09-26: 123/123 vendor modes.
 2. ~~**Glide single chip**~~ — done 2026-09-26: the whole stack ours.
-3. ~~**Four-chip SLI**~~ — done 2026-09-26 (above). **AA** (cfg 1, 3, 4, 6,
-   7, 8): cfg 1/3/7 wedged `.124` on 2026-09-26; the safety net (kernel
-   refusals + `Diag\SliAA`, the SLIAA-GUARD Glide, `vcrctl sliaa`, the Glide
-   step trace, the flag-gated vendor recipe) is done offline and its refusals
-   are proven on the 86Box bed. Next, and only with the user at the box: plan
-   steps 15-20 in `docs/v56k-benchmark-plan.md` - the refusals on silicon, the
-   kernel state alone (`vcrctl sliaa`), a clean-boot traced cfg 7, the cfg 3
-   read-back, then vendor AA goldens (§4.1 of the plan).
+3. ~~**Four-chip SLI**~~ — done 2026-09-26 (above). ~~**AA**~~ — works in games
+   since 2026-09-30: 2x, 4x and 8x in Quake II, 4x in Quake III, CS 1.6 and UT99
+   Glide, 8x in Quake III and UT99. The fix was `cfgAALfbCtrl` READ_EN on the
+   master chip pair, as 3dfx's miniports write it (`docs/v56k-benchmark-plan.md`).
+   cfg 1/3/7 had wedged `.124` on 2026-09-26, which is why the safety net exists
+   (kernel refusals + `Diag\SliAA`, the SLIAA-GUARD Glide, `vcrctl sliaa`, the
+   Glide step trace, the flag-gated vendor recipe; its refusals proven on the
+   86Box bed). Since 2026-12-15 AA runs unattended, and only through
+   `scripts/benchmarks/v56k_aa_round.py`: one AA setting per clean boot, with
+   `Diag\SliAA` armed for that round only. Open: vendor AA goldens (§4.1 of the
+   plan).
 4. ~~**DDC/EDID**~~ — done 2026-09-26 (above). Benchmarks against the vendor
    still need the refresh pinned: our list is the monitor's, the vendor's is
    its own table.
