@@ -2083,8 +2083,13 @@ static void cs_b_end(vcr_d3dctx *c, cs_prim *cp, ULONG f)
  *       draws every triangle as it always did;
  *   1 - prepare() failed: today's first tri() would have skipped triangle 0
  *       after that very call, so today's loop draws the rest;
- *   n - it drew them all, or the engine was given up part-way (FAIL: the
- *       primitive stops, as every later write would fail at once);
+ *   n - it drew them all, or the engine was given up (FAIL with g2d_ok 0:
+ *       the primitive stops, as every later write would fail at once);
+ *   k + 1 - the G01 FIFO guard RECOVERED a stall at triangle k (FAIL with
+ *       g2d_ok still 1: the engine was reset and the stalled operation
+ *       dropped): triangle k is lost, as on today's path, and today's
+ *       tri()/imm_tri() draw k + 1..n-1, three vertices each - their
+ *       prepare() re-sends target and state first (g_vcr_eng_resets moved);
  *   k - the S/W guard stopped continuation at triangle k (RESTART, nothing
  *       of it written): today's tri()/imm_tri() draw k..n-1, three vertices
  *       each, and the planner is `single` for them.
@@ -2149,6 +2154,13 @@ static ULONG strip_a(dp2walk *w, cs_prim *cp, ULONG n, ULONG s, const UCHAR *idx
                 cp->st.single = 1;          /* the rest: today's three-vertex triangles */
                 trips++;
                 next = k;
+            } else if (pd->g2d_ok) {
+                /* the G01 guard RECOVERED the stall (the engine reset,
+                 * acceleration on): triangle k is lost, as on today's path,
+                 * and today's loop draws the rest - prepare() re-sends the
+                 * state first */
+                cp->st.single = 1;
+                next = k + 1;
             }
             break;
         }
@@ -2170,8 +2182,9 @@ static ULONG strip_a(dp2walk *w, cs_prim *cp, ULONG n, ULONG s, const UCHAR *idx
 
 /* a part A primitive is over. One strip_a took: its triangles and vertices
  * as SENT - the census's own count for it, today's loop's three-vertex rest
- * after a RESTART included - and a fan's SM_FAN put back, after that rest.
- * Not put back (the engine given up): the next draw sends the whole state */
+ * after a RESTART or a recovered stall included - and a fan's SM_FAN put
+ * back, after that rest. Not put back (the engine given up, or a stall the
+ * guard recovered right here): the next draw sends the whole state */
 static void strip_a_end(dp2walk *w, cs_prim *cp)
 {
     vcr_d3dctx *c = w->c;

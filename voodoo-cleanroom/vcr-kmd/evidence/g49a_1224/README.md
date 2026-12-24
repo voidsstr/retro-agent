@@ -1,9 +1,16 @@
 # G49 part A on `.124`: the supervised verification plan (clean-room lane, vcr-kmd D3D HAL)
 
-**Status: NOT RUN.** Written 2026-12-24 together with the build. Nothing was deployed or published,
-and no fleet box, VM or 86Box bed was used. Everything below is a plan, ready to run later. It
-follows design [`../d3dplan_1112/designs/G49.md`](../d3dplan_1112/designs/G49.md) §8, cut down to
-part A.
+**Status: NOT RUN.** Written 2026-12-24 together with the build, and revised the same day after
+its review (below). Nothing was deployed or published, and no fleet box, VM or 86Box bed was
+used. Everything below is a plan, ready to run later. It follows design
+[`../d3dplan_1112/designs/G49.md`](../d3dplan_1112/designs/G49.md) §8, cut down to part A.
+
+**The review (2026-12-24) found one driver defect, now fixed.** When the G01 FIFO guard
+RECOVERED a stall in the middle of a part A strip or fan, the first build stopped that primitive
+and lost the rest of its triangles; today's loop loses only the stalled one. `strip_a()` now
+hands triangles k + 1..n-1 to today's loop after a recovered stall at triangle k, and proof 3 of
+`tests/python/test_vcr_kmd_strip_a.py` holds both paths to one triangle per recovery. The same
+review added the y-tie A/B to boots A and B below.
 
 ## What is under test
 
@@ -19,20 +26,28 @@ part A.
 - **Bit 3** (part B, autostrip) is not built. It is reserved and never read.
 - **The default is unchanged.** An absent value is still `VCR_FS_DEFAULT` = 0x11, so bit 2 is off
   by default.
-- **The build** comes from this commit's tree (`make clean all imports`, mingw 13-win32):
+- **The build** comes from this commit's tree
+  (`make -C voodoo-cleanroom/vcr-kmd clean all out/d3dprobe.exe imports`, mingw 13-win32,
+  `.buildnum` 1), after the review's fix:
 
   | file | bytes | md5 |
   |---|---|---|
-  | `vcrdd.dll` | 162,776 | `8af5c228a83f0a91a01574a59f609c93` |
-  | `vcrmp.sys` | 138,035 | `8cd5af3a93be4f2629af4b880b07e6a8` |
-  | `out/d3dprobe.exe` | 541,647 | `94888a8ff1fdc4e7d30dc4ffcfb39757` |
+  | `vcrdd.dll` | 162,776 | `d4395251d8ec23718ca8f5b3db686e52` |
+  | `vcrmp.sys` | 138,035 | `d5a676993e8f7cec7189388fdb9ab7f7` |
+  | `out/d3dprobe.exe` | 541,647 | `03a9a55a416284655e602ec56dfdfc03` |
 
-  Rebuild from the commit that lands, and record the md5s that are deployed. A rebuild elsewhere
-  may differ.
+  The first build (before the review) was `vcrdd.dll` `8af5c228a83f0a91a01574a59f609c93`; it is
+  superseded and must not be deployed.
+
+  Rebuild from the commit that lands, and record the md5s that are deployed: every link stamps
+  the PE header with its time, so every rebuild has new md5s (with the time stamps and checksum
+  zeroed, `vcrmp.sys` and `d3dprobe.exe` above are the pre-review build's, and `vcrdd.dll`
+  differs from it in `strip_a()` only).
 - **Host proofs, already passing:**
   - `tests/python/test_vcr_kmd_strip_a.py`. With bit 2 clear, the register stream is the base
     build's (25830b52) byte for byte. With bit 2 set, a setup-unit model forms the same triangles
-    and culling.
+    and culling. With a stall the G01 guard recovers (proof 3), each recovery costs at most one
+    triangle on either path, and no vertex reaches the setup unit before the state is sent again.
   - `tests/python/test_vcr_kmd_strip_probe.py`: d3dprobe's A/B helpers.
   - The `test_vcr_kmd_d3d.py` §7.2 tests.
   - `tests/native/test_vcr_kmd_strip.c`.
@@ -50,8 +65,8 @@ part A.
   it as `python3 voodoo-cleanroom/vcr-kmd/evidence/g49a_1224/mutrun.py <scratch dir>`. It copies
   the part of the repo these tests read, runs the unmutated copy (which must pass), then makes
   one deliberate breakage at a time and runs the tests named for it.
-- **`mutrun.log`** is the 2026-12-24 run: **38 of 38 breakages caught**, each with the test that
-  caught it.
+- **`mutrun.log`** is the 2026-12-24 run, after the review: **40 of 40 breakages caught**, each
+  with the test that caught it.
   - Proof 2 by itself: d3dprobe's comparator, cull sign, strip winding, occluder, y jitter, guard
     margin, readback and wiring, plus the runner.
   - The driver, through the §7.2 tests: bit 2 ignored, NOGUARD without bit 2, the default gaining
@@ -59,8 +74,12 @@ part A.
     line per primitive, flat shading continued, refused primitives taken, the old winding changed.
   - The census and DP2-walk harnesses, the 513 pointer pins, the FS bit table, and the planner's
     256 guard (three ways).
-- **Driver mutants.** The 19 driver mutants of `tests/python/test_vcr_kmd_strip_a.py` (`MUTANTS`)
-  are part of that test and run with it.
+  - Proof 3's fake recovery against the guard's true one: a recovered stall that gives the engine
+    up, and an engine reset that does not move `g_vcr_eng_resets`.
+- **Driver mutants.** The 22 driver mutants of `tests/python/test_vcr_kmd_strip_a.py` (`MUTANTS`)
+  are part of that test and run with it. Three are proof 3's: the first build's behaviour (a
+  recovered stall stops the primitive: `P3_LOST`), a primitive that keeps continuing after the
+  reset (`P3_RESET`), and a census that counts the dropped triangle (`P3_CENSUS`).
 
 ## Before each boot (every boot below)
 
@@ -111,6 +130,11 @@ the silicon.
   - the same at `--res 1024x768 --bpp 32` (40/40);
   - windowed on the 32 bpp desktop, `render --pace 5000` (42/42);
   - `render --full --tests prims,strip_bigst --pace 5000`, which must be all identical;
+  - **the y-tie A/B:** `render --full --res 1024x768 --bpp 32 --tests
+    iterexact,texpersp,tex2persp,tex2persp_fogv --pace 5000`. Record iterexact's two CRC32s
+    (rgb, alpha) and each texpersp-family test's mismatch count. These quads are 2-triangle
+    TRIANGLESTRIPs whose vertices share a y two by two - the common axis-aligned case, which the
+    `prims` meshes avoid on purpose (no two vertices of a mesh share a y);
   - `perf --full --novsync --prim list|strip|fan --tex 0|1|2 --pace 5000`;
   - the census titles of G49 §8 boot A: UT2003 flyby, UT2004 botmatch, Halo `-timedemo`, Jedi
     Knight and MotS, SS2, CS:S `fsab_d2b`. Frames go into this folder.
@@ -123,6 +147,11 @@ the silicon.
     (`quad_c`, `quad_t2`), so the default matrix already runs part A;
   - `--tests prims,strip_bigst`: strip_ab, strip_ab_tex, strip_ab_tex2, fan_ab, istrip_ab,
     ifan_ab, cull_prims, clipfan, prim_mix;
+  - **the y-tie A/B**, the same line as boot A's. Boot B's iterexact CRC32s (rgb and alpha) and
+    its texpersp, tex2persp and tex2persp_fogv mismatch counts must EQUAL boot A's - not merely
+    pass: with bit 2 each quad's second triangle is a CONT, built from vertices the setup unit
+    already holds, and its y sort may order the two tied vertices otherwise than the START that
+    drew that triangle before;
   - `perf --prim list|strip|fan` against boot A;
   - the same titles. Compare Halo's timedemo frames at 30/60/90/120/180 s and UT2003's `avgfps`
     with boot A's, and JK/MotS frames by eye.
@@ -149,6 +178,10 @@ more clean boot. Its 513/33 line must show b = 0x11 and no 513/52.
 - **E1 fails on the default matrix** (2-triangle quads): register-mode continuation is not what
   the spec and packet 3 imply. Bit 2 stays off. A minimal probe separates "never continues" from
   "wrong vertex kept": one 2-triangle strip with its register stream logged.
+- **The y-tie A/B differs** (an iterexact CRC32 or a texpersp-family mismatch count is not boot
+  A's): a continued triangle with two vertices on one y is set up differently from the START
+  that drew it on the old path. Bit 2 stays off until a minimal probe (one 2-triangle quad, its
+  register stream logged, as for E1) shows why.
 - **E1 coverage is right but colours drift on continued triangles only:** this is the double
   PARMADJUST correction. Continuation is unusable in register mode, so the bits stay off. Record it
   in `retro-3dfx/FINDINGS.md`.
@@ -167,9 +200,12 @@ more clean boot. Its 513/33 line must show b = 0x11 and no 513/52.
 
 ## Limits that stay
 
-- **One divergence from today's path is not modelled on the host.** If the G01 FIFO guard
-  (armed only with a Glide command FIFO on) recovers a stall in the middle of a part A
-  primitive, that primitive stops at the failed write. Today's loop would draw its remaining
-  triangles. It happens once per stall.
+- **What a recovered stall costs the CHIP is larger with bit 2.** The G01 guard is armed by
+  `Diag\D3DSafe` bit 0 (absent = 0) and recovers only a stall while a Glide command FIFO is on.
+  Its engine reset discards what the 31-entry PCI FIFO still held, and the driver counts those
+  triangles as drawn, on today's path as on part A's. A continued triangle is one vertex, so
+  more of them fit in 31 entries. Measured by proof 3 over its streams (not a bound - a smaller
+  vertex fits more): one recovery cost the chip at most 3 triangles on today's path and at
+  most 6 with bit 2. The driver itself loses one triangle per recovery on both paths.
 - **The default does not change** until boots A, B and D pass and a title gains. That flip is a
   separate change, with its own boot.

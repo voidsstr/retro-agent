@@ -3,7 +3,7 @@ continued on the chip, Diag\\D3DFastSetup bit 2 (VCR_FS_STRIP), default OFF
 (2026-12-24). Host-proven here; NOT yet run on silicon.
 
 Design voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/designs/G49.md sections
-4.2 and 4.3. Two proofs, both from the driver's TRUE source - the walk's
+4.2 and 4.3. Three proofs, all from the driver's TRUE source - the walk's
 drawing cases, tri()/imm_tri()/prepare(), the census, strip_a()/strip_a_end(),
 vertex_seq()/emit()/VcrDd3dTriangle()/VcrDd3dStripStart()/Next()/SetupMode(),
 room_loop()/VcrDd3dRoom() and fast_arm() - pasted into one host program per
@@ -34,19 +34,38 @@ tree around a traced model of the PCI FIFO:
    a number) a START, the census counting what was sent, and the 513 what 51
    and 52 lines as documented.
 
-Each check names a category (P1_TRACE, P2_TRIS, P2_FAN, P2_GUARD, ...); the
-mutation tests at the end break the driver on purpose and assert which
-category catches each breakage, and STATS says how much each proof saw.
+3. A RECOVERED STALL COSTS ONE TRIANGLE. The FIFO guard (G01: armed by
+   Diag\\D3DSafe bit 0, absent = 0) can RECOVER a stall - one the status shows
+   is the command stream's, on a command FIFO no live Glide program owns, at
+   most VCR_FG_MAX_RECOVERIES (3) times per PDEV: the engine reset, the stalled
+   operation dropped, acceleration kept on. Proof 3's give-up does that
+   (k->recover: the reset's bookkeeping that the drawing path reads,
+   g_vcr_eng_resets moved; the chip's FIFO emptied, and while recoveries are
+   left the chip stalls again `restall` writes on). At every write of one
+   stream (every part A primitive, a list between, two calls) and every third
+   write of a longer one, once and three times, and in 240 random streams, both
+   paths - bit 2 and the three-vertex stream - are checked against the
+   three-vertex stream with no stall: in the DRIVER's view (every write it
+   made, as if the chip ran it) a path forms that stream's own triangles in its
+   order and loses at most one per recovery - today's loop's cost: after a
+   recovered FAIL at triangle k strip_a() hands k + 1..n-1 to today's loop (the
+   first part A build stopped the primitive there and lost them: the 2026-12-24
+   review's finding, mutant recovery-stops-the-primitive); in the CHIP's view
+   (what the PCI FIFO still held at a reset never ran) the chip still sets up
+   only that stream's triangles; after a reset no vertex command comes before
+   the state is sent again, nor a DRAW before its BEGIN; the census counts what
+   was drawn. The base tree recovers exactly as this tree's three-vertex path.
+   What the chip loses besides the dropped triangle - what its 31-entry FIFO
+   held - is measured, not hidden: STATS3 chip1_c and chip1_a, the most one
+   recovery cost the chip on each path (3 and 6: more continued triangles fit
+   in 31 entries).
 
-NOT modelled - the one difference bit 2 makes outside these proofs: the FIFO
-guard (G01, armed only with a Glide command FIFO on) can RECOVER a stall,
-dropping the stalled write and keeping the engine on. Today's loop then
-draws the rest of that primitive (prepare() re-sends the state); with bit 2
-the primitive stops at the failed emit (design 4.3) and loses its remaining
-triangles, once. The fake give-up here always turns the engine off, and
-then the two paths write the same (nothing). Everything else in these
-programs is the driver's own code: the fakes are the chip, the log,
-compute_regs' texture lookups and the target/state sends.
+Each check names a category (P1_TRACE, P2_TRIS, P2_FAN, P2_GUARD, P3_LOST,
+...); the mutation tests at the end break the driver on purpose and assert
+which category catches each breakage, and STATS/STATS3 say how much each
+proof saw. Everything else in these programs is the driver's own code: the
+fakes are the chip, the give-up, the log, compute_regs' texture lookups and
+the target/state sends.
 """
 import hashlib
 import io
@@ -75,6 +94,13 @@ FROZEN_QUICK = "912ff401a9b6ba4e2bd2162ba4a880f3"   # the shorter run the mutati
 FLOORS = {"live": 15000, "cont": 40000, "cont_cull_drawn": 12000, "cont_culled": 12000,
           "fan_cont": 20000, "trips": 3000, "gave_live": 1000, "refused": 2000,
           "mode_writes": 15000}
+# proof 3 (STATS3): runs, stalls recovered on each path (_a bit 2, _c the three-vertex
+# stream), and part A primitives drawn on after a recovery in their middle
+FLOORS3 = {"p3": 10000, "recov_a": 10000, "recov_c": 20000, "rec_mid": 1800}
+# the most ONE recovery cost the chip - the dropped triangle and what the 31-entry PCI
+# FIFO held at the reset - on each path, over proof 3's streams: measured 2026-12-24 as 3
+# today and 6 with bit 2, the bounds the plan's "Limits that stay" states
+CHIP1 = {"chip1_c": 3, "chip1_a": 6}
 
 
 def _code(src):
@@ -155,7 +181,9 @@ COMMON_H = r'''
 #ifndef H_H
 #define H_H
 typedef unsigned int hu32;
-enum { T_W = 1, T_R = 2, T_M = 3, T_C = 4 };
+/* a register write, a status read, a DP2 command's start, a call's start; proof 3's
+ * engine reset (the FIFO guard's recovery), and a write that reset discarded */
+enum { T_W = 1, T_R = 2, T_M = 3, T_C = 4, T_X = 5, T_D = 6 };
 typedef struct { int k; hu32 off, val; } tr_ent;
 #define TRMAX (1 << 17)
 extern tr_ent g_tr[TRMAX];
@@ -163,6 +191,7 @@ extern int g_ntr;
 void tr_add(int k, hu32 off, hu32 val);
 void chip_write(hu32 off, hu32 val);
 hu32 chip_read(hu32 off);
+void chip_reset(int again);
 typedef struct { hu32 lv, code, a, b, c, d; char msg[128]; char full[512]; } hlog;
 #define LGMAX 64
 extern hlog g_lg[LGMAX];
@@ -177,12 +206,15 @@ typedef struct {
     unsigned char vb[HV_MAX * HV_STRIDE_MAX];
     hu32 nverts, stride, stages, word, absent, prof_on, cf_on, period, stall_at;
     hu32 xstart[2];     /* the builder's command index where each call begins */
+    hu32 recover;       /* proof 3: how many stalls the FIFO guard recovers (0: a stall gives up) */
+    hu32 restall;       /* proof 3: after a recovery the chip stalls again this many writes on */
 } hcase;
 typedef struct {
     hu32 rc[2], prepared, d3d_fast, fs_default;
     hu32 tris, payload, vtx_sent, prof_tris, g2d_ok, busy, give_ups, pk3, dp2s;
     hu32 cs_cmds[8], cs_tris[8], st[6], au[6], cs_first, cs_mid;
     hu32 live[4];       /* part A sent: prims, tris, vertices, S/W trips (0 on the base side) */
+    hu32 recov;         /* proof 3: the stalls the guard recovered (after live[]: not in h_res) */
 } hres;
 int run_base(const hcase *k, hres *r);
 int run_new(const hcase *k, hres *r);
@@ -271,15 +303,40 @@ typedef struct VCR_PDEV {
 static VCR_PDEV P;
 static vcr_d3dctx g_ctx[MAX_CTX];
 static ULONG g_vcr_eng_resets, g_tex_writes;
-static int give_ups, pk3_calls;
+static int give_ups, pk3_calls, recover_left, recoveries;
 
 /* the chip: model.c's traced FIFO. regrd is vcrdd_2d.c's rd(pd, off),
  * renamed - vcrdd_d3d.c's rd(p) reads the command stream */
 static void w3(VCR_PDEV *pd, ULONG off, ULONG v) { (void)pd; chip_write(off, v); }
 static ULONG regrd(VCR_PDEV *pd, ULONG off) { (void)pd; return chip_read(off); }
-/* the give-up (vcrdd_2d.c give_up: the credit dropped, the engine off) */
+/* the give-up (vcrdd_2d.c give_up): the credit dropped, then the engine off.
+ * In proof 3 (k->recover) the stall is one the G01 FIFO guard RECOVERS -
+ * give_up's VCR_FG_RESET branch: the engine reset, the stalled operation
+ * dropped, the engine kept on. Of VcrDdEngineWasReset, what the drawing
+ * path reads: g2d_busy clear, the credit stale with the PDEV's full count,
+ * g_vcr_eng_resets moved (prepare() then re-sends target and state); the
+ * reset itself is model.c's chip_reset (the PCI FIFO emptied, what it held
+ * discarded). Not here: fog_valid (this harness loads no fog table), the 64
+ * status reads that learn the free count again (31 either way) and the
+ * guard's own log lines (proof 3 reads no log) */
 static void give_up(VCR_PDEV *pd, ULONG why, ULONG status)
-{ (void)why; (void)status; vcr_cr_drop(&pd->cr); pd->g2d_ok = 0; give_ups++; }
+{
+    (void)why;
+    (void)status;
+    vcr_cr_drop(&pd->cr);
+    if (recover_left > 0) {
+        recover_left--;
+        recoveries++;
+        pd->g2d_busy = 0;
+        vcr_cr_reserve_stale(&pd->cr);
+        pd->cr.full = pd->g2d_fifo_full;
+        g_vcr_eng_resets++;
+        chip_reset(recover_left > 0);
+        return;
+    }
+    pd->g2d_ok = 0;
+    give_ups++;
+}
 /* the log: what the ring keeps (msg), and the whole line */
 static void VcrDd(ULONG lv, ULONG code, ULONG a, ULONG b, ULONG c, ULONG d, const char *fmt, ...)
 {
@@ -394,7 +451,9 @@ int RUN_NAME(const hcase *k, hres *r)
     P.g2d_fifo_full = 31;
     P.napalm = 1;
     P.prof_on = k->prof_on;
-    give_ups = pk3_calls = 0;
+    give_ups = pk3_calls = recoveries = 0;
+    recover_left = (int)k->recover;
+    g_vcr_eng_resets = 0;               /* as when this context was created */
     fast_arm(&P, k->absent ? VCR_FS_DEFAULT : k->word);     /* the TRUE arming */
     r->d3d_fast = P.d3d_fast;
     r->fs_default = VCR_FS_DEFAULT;
@@ -461,6 +520,7 @@ int RUN_NAME(const hcase *k, hres *r)
 #endif
     ctx_free(c);                        /* 513 what 2, the census, 51, 34/35 */
     r->pk3 = (hu32)pk3_calls;
+    r->recov = (hu32)recoveries;
     return 0;
 }
 '''
@@ -489,9 +549,11 @@ int g_nlg;
 
 /* ---- the PCI FIFO: 31 entries, an entry retired every `period` accesses (0:
  * at once); from write `stall_at` on, nothing more retires: the room loop
- * spins out and the engine is given up ---- */
+ * spins out and the engine is given up - or, in proof 3, the guard's reset
+ * (chip_reset) empties it and, while recoveries are left, the chip stalls
+ * again `restall` writes later ---- */
 #define DEPTH 31u
-static hu32 f_used, f_period, f_tick, f_stall_at, f_writes, f_stalled;
+static hu32 f_used, f_period, f_tick, f_stall_at, f_writes, f_stalled, f_restall;
 void tr_add(int k, hu32 off, hu32 val)
 {
     if (g_ntr < TRMAX) {
@@ -535,6 +597,25 @@ hu32 chip_read(hu32 off)
     tr_add(T_R, off, s);
     f_step();
     return s;
+}
+/* proof 3: the engine reset the FIFO guard's recovery runs (VcrHwResetEngine:
+ * graphics core, FBI FIFO, 2D). The writes the PCI FIFO still held never
+ * reach the setup unit - marked T_D, which the chip's view of the model
+ * skips - and the setup unit starts again (T_X) */
+void chip_reset(int again)
+{
+    int i = g_ntr < TRMAX ? g_ntr : TRMAX;
+    hu32 q = f_used;
+    while (q && i > 0) {
+        i--;
+        if (g_tr[i].k == T_W) {
+            g_tr[i].k = T_D;
+            q--;
+        }
+    }
+    tr_add(T_X, f_used, 0);
+    f_used = f_tick = f_stalled = 0;
+    f_stall_at = again && f_restall ? f_writes + f_restall : 0;
 }
 void lg_add(hu32 lv, hu32 code, hu32 a, hu32 b, hu32 c, hu32 d, const char *msg, const char *full)
 {
@@ -589,6 +670,7 @@ static void run(int side, const hcase *k, snap *s, int buf)
     f_used = f_tick = f_writes = f_stalled = 0;
     f_period = k->period;
     f_stall_at = k->stall_at;
+    f_restall = k->restall;
 #ifdef HAVE_BASE
     if (!side)
         run_base(k, &s->r);
@@ -664,8 +746,16 @@ typedef struct {
     int ntri, cmds, fan_marks, payload, mode_writes, mode_fan_writes, bad;
     int span_big[MSPAN], span_tris[MSPAN], span_cmds[MSPAN];
     hu32 final_mode;
+    /* proof 3: engine resets seen; vertex commands after one before the state
+     * was sent again (or a DRAW before its BEGIN); spans drawn on after a
+     * reset that came after one of their triangles */
+    int resets, stale;
+    unsigned char span_mid[MSPAN];
 } mrun;
-static mrun MA, MB;
+static mrun MA, MB, MR;
+/* the view: 0 - the driver's, every write it made as if the chip ran it; 1 -
+ * the chip's, what a reset discarded (T_D) never ran */
+static int m_chip;
 static const hcase *MK;                 /* the case the model reads, for its command index */
 
 static float fb(hu32 u) { union { hu32 u; float f; } x; x.u = u; return x.f; }
@@ -751,15 +841,34 @@ static void model(const snap *s, mrun *m)
     mvtx cur, slot[3];
     unsigned age[3] = { 0, 0, 0 }, next_age = 0, held = 0, pp = 0;
     int i, since_begin = 0, in_state = 0, span = -1, next_x = 0, cur_big = 0;
+    /* proof 3: after a reset the state must be sent and a BEGIN must come
+     * before any vertex command; sSetupMode is the chip's again only once
+     * written */
+    int need_state = 0, need_begin = 0, mode_known = 1, x_span = -1, x_tris = 0;
     memset(m, 0, sizeof *m);
     memset(&cur, 0, sizeof cur);
     memset(slot, 0, sizeof slot);
     for (i = 0; i < s->n && i < TRMAX; i++) {
         const tr_ent *e = &s->t[i];
-        if (e->k == T_M || e->k == T_C) {
-            if (mode & SM_FAN)
+        int kind = e->k == T_D && !m_chip ? T_W : e->k;
+        if (kind == T_X) {                  /* proof 3: the engine reset */
+            m->resets++;
+            cur.n = 0;
+            cur_big = 0;
+            held = next_age = pp = 0;
+            since_begin = 0;
+            in_state = 0;
+            need_state = need_begin = 1;
+            mode_known = 0;
+            x_span = span;
+            x_tris = span >= 0 ? m->span_tris[span] : 0;
+            continue;
+        }
+        if (kind == T_M || kind == T_C) {
+            if ((mode & SM_FAN) && mode_known)
                 m->fan_marks++;
-            if (e->k == T_C) {
+            x_span = -1;
+            if (kind == T_C) {
                 next_x = e->off < 2 ? (int)MK->xstart[e->off] : 0;
             } else {
                 span = next_x < MSPAN ? next_x : -1;
@@ -767,14 +876,16 @@ static void model(const snap *s, mrun *m)
             }
             continue;
         }
-        if (e->k != T_W)
+        if (kind != T_W)
             continue;
         if (e->off == V3D_FBZCOLORPATH) {   /* a state send begins */
             in_state = 1;
+            need_state = 0;
             continue;
         }
         if (e->off == V3D_SSETUPMODE) {
             mode = e->val;
+            mode_known = 1;
             if (in_state) {
                 in_state = 0;
             } else {
@@ -798,6 +909,8 @@ static void model(const snap *s, mrun *m)
             continue;
         }
         if (e->off == V3D_SBEGINTRICMD || e->off == V3D_SDRAWTRICMD) {
+            if (need_state || (need_begin && e->off == V3D_SDRAWTRICMD))
+                m->stale++;
             m->payload++;
             m->cmds++;
             if (span >= 0) {
@@ -806,6 +919,7 @@ static void model(const snap *s, mrun *m)
                     m->span_big[span] = 1;
             }
             if (e->off == V3D_SBEGINTRICMD) {
+                need_begin = 0;
                 slot[0] = slot[1] = slot[2] = cur;
                 next_age = 0;
                 age[0] = next_age++;
@@ -831,6 +945,8 @@ static void model(const snap *s, mrun *m)
                 if (++held == 3) {
                     form(m, slot, mode, &pp, since_begin == 2, span);
                     held = 2;
+                    if (span >= 0 && span == x_span && x_tris > 0)
+                        m->span_mid[span] = 1;      /* drawn on after a mid-primitive reset */
                 }
             }
             cur.n = 0;
@@ -840,7 +956,7 @@ static void model(const snap *s, mrun *m)
         /* any other write: the target, the state's other registers */
     }
     m->final_mode = mode;
-    if (mode & SM_FAN)
+    if ((mode & SM_FAN) && mode_known)
         m->fan_marks++;                     /* the end of the run */
 }
 
@@ -1041,6 +1157,10 @@ static snap SA, SB, SC;
 static struct {
     long p1, p1_base, p2, live, cont, cont_cull_drawn, cont_culled, fan_cont, trips, gave, gave_live,
         refused, mode_writes;
+    /* proof 3, [0] the three-vertex path and [1] bit 2: stalls recovered, triangles lost
+     * (the driver's view; the chip's), the most the chip lost to ONE recovery, and spans
+     * drawn on after a reset in their middle */
+    long p3, recov[2], lost[2], chip_lost[2], chip1[2], rec_mid;
 } ST;
 
 /* ---- proof 1: bit 2 clear (or the value absent) - the base tree's run, exactly ---- */
@@ -1565,6 +1685,237 @@ static void t_random(int ncases)
     }
 }
 
+/* ---- proof 3: a stall the FIFO guard RECOVERS (G01: armed by Diag\D3DSafe bit 0, it
+ * recovers only a stall that is a Glide command FIFO's) - the engine reset and kept on,
+ * the stalled operation dropped. Each recovery costs at most ONE triangle, on either path:
+ * in the driver's view (every write it made, as if the chip ran it) each path forms the
+ * three-vertex stream's own triangles in its order, at most one short a recovery; in the
+ * chip's view (what the PCI FIFO held at a reset never ran) still only the reference's
+ * triangles; after a reset no vertex command comes before the state is sent again, and a
+ * BEGIN before any DRAW. Runs after every other proof: it consumes rnd() and prints no D
+ * line, so FROZEN_DIGEST and FROZEN_QUICK do not see it ---- */
+static snap SR;
+/* the reference: the three-vertex stream with no stall at all */
+static void p3_reference(hu32 word)
+{
+    hu32 w0 = K.word, s0 = K.stall_at, r0 = K.recover;
+    K.word = word & ~(FS_STRIP | FS_NOGUARD);
+    K.absent = 0;
+    K.stall_at = 0;
+    K.recover = 0;
+    cword = word;
+    MK = &K;
+    m_chip = 0;
+    run(1, &K, &SR, 3);
+    model(&SR, &MR);
+    if (SR.r.give_ups || SR.r.recov || MR.resets || MR.bad || MR.ntri > MTRI ||
+        MR.ntri != (int)SR.r.tris)
+        fail("P3_HARNESS", "the reference: %u give-ups, %u recoveries, %d formed, %u counted",
+             SR.r.give_ups, SR.r.recov, MR.ntri, SR.r.tris);
+    K.word = w0;
+    K.stall_at = s0;
+    K.recover = r0;
+}
+/* b's triangles are the reference's, in its order: none new, none changed, none moved
+ * (the earliest match each time: if any embedding exists, that one does) */
+static int subseq(const mrun *a, const mrun *b)
+{
+    int i, j = 0;
+    if (a->ntri > MTRI || b->ntri > MTRI)
+        return 0;
+    for (i = 0; i < b->ntri; i++) {
+        while (j < a->ntri && !same_tri(&a->tri[j], &b->tri[i]))
+            j++;
+        if (j == a->ntri)
+            return 0;
+        j++;
+    }
+    return 1;
+}
+static void p3_path(const char *path, const snap *s, mrun *m, hu32 word, int bit2)
+{
+    int lost, sp;
+    m_chip = 0;                             /* the driver's view */
+    model(s, m);
+    if (s->r.give_ups || m->resets != (int)s->r.recov)
+        fail("P3_HARNESS", "%s: %u give-ups, %d resets traced for %u recoveries", path,
+             s->r.give_ups, m->resets, s->r.recov);
+    if (m->bad)
+        fail("P3_MODEL", "%s: a vertex without x/y, or outside a command: %d", path, m->bad);
+    if (m->ntri != (int)s->r.tris)
+        fail("P3_COUNT", "%s: %d triangles formed, %u counted", path, m->ntri, s->r.tris);
+    if (!subseq(&MR, m))
+        fail("P3_TRIS", "%s: %d triangles, not the three-vertex stream's %d in order", path,
+             m->ntri, MR.ntri);
+    lost = MR.ntri - m->ntri;
+    if (lost > (int)s->r.recov)
+        fail("P3_LOST", "%s: %d triangle(s) lost to %u recovered stall(s)", path, lost, s->r.recov);
+    if (m->stale)
+        fail("P3_RESET", "%s: %d vertex command(s) after a reset before the state was sent "
+             "again, or a DRAW before its BEGIN", path, m->stale);
+    if (m->fan_marks)
+        fail("P3_FAN", "%s: sSetupMode's fan bit on at %d boundaries", path, m->fan_marks);
+    if ((s->r.d3d_fast || K.prof_on) && m->payload != (int)s->r.payload)
+        fail("P3_PAYLOAD", "%s: payload %u counted, %d written", path, s->r.payload, m->payload);
+    if (bit2) {
+        /* the census counts what was drawn - a START three vertices, a CONT one - and not
+         * the triangle a recovery dropped (nor what it wrote of it); 51 counts the
+         * primitives part A took, so no more */
+        int i, spans = 0, live_tris = 0, live_verts = 0;
+        for (sp = 0; sp < nx && sp < MSPAN; sp++)
+            if (span_live(sp, word)) {
+                spans++;
+                live_tris += m->span_tris[sp];
+                ST.rec_mid += m->span_mid[sp];
+            }
+        for (i = 0; i < m->ntri && i < MTRI; i++)
+            if (span_live(m->tri[i].span, word))
+                live_verts += m->tri[i].start ? 3 : 1;
+        if ((int)s->r.st[1] != live_tris || (int)s->r.st[2] != live_verts ||
+            s->r.live[1] > s->r.st[1] || s->r.live[2] > s->r.st[2] || (int)s->r.live[0] > spans)
+            fail("P3_CENSUS", "%s: census %u tris %u vertices, 51 %u prims %u tris %u vertices; "
+                 "the live spans formed %d (%d vertices) in %d", path, s->r.st[1], s->r.st[2],
+                 s->r.live[0], s->r.live[1], s->r.live[2], live_tris, live_verts, spans);
+    }
+    ST.recov[bit2] += s->r.recov;
+    ST.lost[bit2] += lost;
+    /* the chip's view. Its fan bit is judged by the triangles it set up, not at the
+     * boundaries: those are the driver's, and a write still queued at one runs - or is
+     * discarded with everything after it - before any later vertex */
+    m_chip = 1;
+    model(s, m);
+    m_chip = 0;
+    if (!subseq(&MR, m))
+        fail("P3_CHIP", "%s: the chip set up %d triangles, not the three-vertex stream's %d in "
+             "order", path, m->ntri, MR.ntri);
+    if (m->stale)
+        fail("P3_RESET", "%s, the chip's view: %d stale vertex command(s)", path, m->stale);
+    ST.chip_lost[bit2] += MR.ntri - m->ntri;
+    if (s->r.recov == 1 && MR.ntri - m->ntri > ST.chip1[bit2])
+        ST.chip1[bit2] = MR.ntri - m->ntri;
+}
+static void proof3(hu32 word, hu32 recover, hu32 restall)
+{
+    hu32 w0 = K.word;
+    K.absent = 0;
+    K.recover = recover;
+    K.restall = restall;
+    cword = word;
+    MK = &K;
+    K.word = word;
+    run(1, &K, &SB, 1);                     /* bit 2 */
+    K.word = word & ~(FS_STRIP | FS_NOGUARD);
+    run(1, &K, &SC, 2);                     /* the three-vertex stream, this tree */
+    if (have_base) {                        /* the base tree recovers as the three-vertex path */
+        K.word = word;
+        run(0, &K, &SA, 0);
+        if (!same_trace(&SA, &SC) || SA.r.tris != SC.r.tris || SA.r.recov != SC.r.recov)
+            fail("P3_BASE", "the base tree's run is not this tree's with bit 2 clear");
+    }
+    K.word = word;
+    ST.p3++;
+    p3_path("bit 2", &SB, &MB, word, 1);
+    p3_path("three-vertex", &SC, &MA, word, 0);
+    K.word = w0;
+    K.recover = K.restall = 0;
+}
+/* at every `step`th write of the stream in K: once, and three times (the next stall 1 or
+ * 23 writes after each reset) */
+static void p3_every_write(const char *name, hu32 step)
+{
+    static const hu32 W3[] = { 0x15, 0x17, 0x04, 0x56, 0x115 };
+    hu32 at, total, wi;
+    int i;
+    char nm[80];
+    for (wi = 0; wi < sizeof W3 / sizeof W3[0]; wi++) {
+        p3_reference(W3[wi]);
+        total = 0;
+        for (i = 0; i < SR.n && i < TRMAX; i++)
+            total += SR.t[i].k == T_W;
+        for (at = 1; at <= total + 1; at += step) {
+            K.stall_at = at;
+            snprintf(nm, sizeof nm, "%s-at%u", name, at);
+            cname = nm;
+            proof3(W3[wi], 1, 0);
+            proof3(W3[wi], 3, at & 1 ? 1 : 23);
+        }
+        K.stall_at = 0;
+    }
+}
+static void t_recover(int quick)
+{
+    int k;
+    char nm[64];
+    /* the stall stream: every part A primitive, a list between, two calls */
+    b_begin(14, 40, 2);
+    v_random(0);
+    prim(21, 0, 4);
+    prim(19, 1, 4);
+    prim(23, 0, 3);
+    b_list(2, 2);
+    prim(22, 0, 3);
+    b_call();
+    prim(21, 0, 3);
+    b_end();
+    K.period = 3;
+    p3_every_write("recover", quick ? 5 : 1);
+    /* long ones: a stall in the middle has a long rest */
+    b_begin(40, 44, 1);
+    v_random(0);
+    b_rs(22, 2);
+    prim(19, 0, 20);
+    prim(21, 3, 16);
+    prim(20, 1, 9);
+    prim(22, 2, 9);
+    prim(23, 0, 8);
+    b_end();
+    K.period = 7;
+    p3_every_write("recover-long", quick ? 19 : 3);
+    /* random streams, random stall positions, one to three recoveries */
+    for (k = 0; k < (quick ? 24 : 240); k++) {
+        hu32 j, ncmd = 2 + rnd() % 8, total;
+        int i;
+        b_begin(12 + rnd() % 40, rnd() % 4 == 0 ? 44 : 40, rnd() % 3);
+        v_random(1);
+        for (j = 0; j < ncmd; j++) {
+            static const hu32 ops[] = { 19, 21, 20, 22, 23, 18 };
+            hu32 op = ops[rnd() % 6], n = 1 + rnd() % 12, s = 0;
+            if (K.nverts > n + 2)
+                s = rnd() % (K.nverts - n - 1);
+            if (rnd() % 4 == 0)
+                b_rs(22, rnd() % 4);
+            if (op == 18)
+                b_list(s, n % 4);
+            else if (op == 23)
+                prim(23, 0, n % 9);
+            else if (op == 20 || op == 22)
+                prim(op, s % 8, n);
+            else
+                prim(op, s, n);
+        }
+        if (rnd() % 3 == 0) {
+            b_call();
+            prim(19 + 2 * (rnd() % 2), 0, 1 + rnd() % 6);
+        }
+        b_end();
+        K.period = (hu32)(k % 3 == 0 ? 3 : k % 3 == 1 ? 7 : 1);
+        K.prof_on = (hu32)(k & 1);
+        {
+            hu32 word = P2W[rnd() % NP2], rec = 1 + rnd() % 3, re = rnd() % 40;
+            p3_reference(word);
+            total = 0;
+            for (i = 0; i < SR.n && i < TRMAX; i++)
+                total += SR.t[i].k == T_W;
+            K.stall_at = 1 + rnd() % (total + 1);
+            snprintf(nm, sizeof nm, "recover-random-%d", k);
+            cname = nm;
+            proof3(word, rec, re);
+            K.stall_at = 0;
+        }
+    }
+    K.prof_on = 0;
+}
+
 int main(int argc, char **argv)
 {
     int quick = argc > 1 && !strcmp(argv[1], "quick");
@@ -1579,10 +1930,14 @@ int main(int argc, char **argv)
     t_sequences();
     t_stalls();
     t_random(quick ? 150 : 900);
+    t_recover(quick);                   /* last: see proof 3 */
     printf("STATS p1=%ld p1_base=%ld p2=%ld live=%ld cont=%ld cont_cull_drawn=%ld cont_culled=%ld "
            "fan_cont=%ld trips=%ld gave=%ld gave_live=%ld refused=%ld mode_writes=%ld\n", ST.p1,
            ST.p1_base, ST.p2, ST.live, ST.cont, ST.cont_cull_drawn, ST.cont_culled, ST.fan_cont,
            ST.trips, ST.gave, ST.gave_live, ST.refused, ST.mode_writes);
+    printf("STATS3 p3=%ld recov_a=%ld recov_c=%ld lost_a=%ld lost_c=%ld rec_mid=%ld chip_lost_a=%ld "
+           "chip_lost_c=%ld chip1_a=%ld chip1_c=%ld\n", ST.p3, ST.recov[1], ST.recov[0], ST.lost[1],
+           ST.lost[0], ST.rec_mid, ST.chip_lost[1], ST.chip_lost[0], ST.chip1[1], ST.chip1[0]);
     printf("%s: %d failure(s)\n", fails ? "FAILED" : "PASSED", fails);
     return fails != 0;
 }
@@ -1735,15 +2090,18 @@ def proof(fixed, tmp_path_factory):
 
 
 def test_part_a_from_its_true_source_default_off_is_exact_and_on_forms_the_same_triangles(proof):
-    """Both proofs (module docstring) over: every primitive kind x n 1-7 x 0/1/2
-    stages x every cull mode; a big S/W or T/W at every vertex of every kind,
-    and at the guard's edge (256.0 exactly is NOT big, nor 255.75 or -256;
-    257, -300, 1e30, NaN and stage 1's own T/W are); flat, wireframe, point,
-    out of range, the command FIFO on, n = 0, no stride; fans, strips and
-    lists in sequence over two calls; a chip that stops at every write of a
-    stream; 900 random streams (render-state changes, truncation, two calls).
-    Every explicit word with bit 2 clear, and the absent value, against the
-    base tree; seventeen words with bit 2 set against the model."""
+    """The three proofs (module docstring) over: every primitive kind x n 1-7 x
+    0/1/2 stages x every cull mode; a big S/W or T/W at every vertex of every
+    kind, and at the guard's edge (256.0 exactly is NOT big, nor 255.75 or
+    -256; 257, -300, 1e30, NaN and stage 1's own T/W are); flat, wireframe,
+    point, out of range, the command FIFO on, n = 0, no stride; fans, strips
+    and lists in sequence over two calls; a chip that stops at every write of
+    a stream; 900 random streams (render-state changes, truncation, two
+    calls). Every explicit word with bit 2 clear, and the absent value,
+    against the base tree; seventeen words with bit 2 set against the model;
+    and proof 3, a stall the FIFO guard recovers, once or three times, at
+    every write of one stream, every third of a longer one, and in 240
+    random streams."""
     rc, out, have_base = proof
     tail = "\n".join(out.splitlines()[-40:])
     assert "FAIL " not in out and rc == 0 and "PASSED: 0 failure(s)" in out, tail
@@ -1773,7 +2131,9 @@ def test_default_off_against_the_base_tree_or_its_frozen_digest(proof):
 def test_the_proof_exercised_what_it_claims(proof):
     """STATS: continued triangles (strip and fan), continued triangles culled
     and drawn under every cull mode, guard trips, engines given up with part A
-    live, refused primitives - and, with BASE, every proof-1 run compared."""
+    live, refused primitives - and, with BASE, every proof-1 run compared.
+    STATS3 (proof 3): stalls recovered on each path, and part A primitives
+    drawn on after a recovery in their middle - the case the review found."""
     rc, out, have_base = proof
     m = re.search(r"^STATS (.*)$", out, re.M)
     assert m, out[-2000:]
@@ -1782,6 +2142,62 @@ def test_the_proof_exercised_what_it_claims(proof):
         assert st[k] >= floor, (k, st[k], floor)
     assert st["p1"] == FROZEN_LINES and st["p2"] > 15000
     assert st["p1_base"] == (st["p1"] if have_base else 0)
+    m3 = re.search(r"^STATS3 (.*)$", out, re.M)
+    assert m3, out[-2000:]
+    s3 = {k: int(v) for k, v in (kv.split("=") for kv in m3.group(1).split())}
+    for k, floor in FLOORS3.items():
+        assert s3[k] >= floor, (k, s3[k], floor)
+
+
+def test_a_recovered_stall_costs_one_triangle_and_what_the_chip_lost_is_measured(proof):
+    """Proof 3's totals. Today's loop loses exactly the stalled triangle to
+    each recovery; part A at most that (a recovery in its put-back of the
+    fan bit costs nothing). What the CHIP lost to one recovery - the dropped
+    triangle and what the 31-entry PCI FIFO still held, which the reset
+    discards - is the documented residual: at most 3 triangles today, at
+    most 6 with bit 2, over these streams (evidence/g49a_1224/README.md)."""
+    rc, out, _ = proof
+    m3 = re.search(r"^STATS3 (.*)$", out, re.M)
+    assert m3, out[-2000:]
+    s3 = {k: int(v) for k, v in (kv.split("=") for kv in m3.group(1).split())}
+    assert s3["lost_c"] == s3["recov_c"], s3
+    assert s3["lost_a"] <= s3["recov_a"], s3
+    assert all(s3[k] <= v for k, v in CHIP1.items()), (s3, CHIP1)
+    assert s3["chip1_a"] > s3["chip1_c"] >= 1, s3       # the residual is real, and measured
+
+
+def test_the_fake_recovery_stands_for_the_guards_true_one():
+    """Proof 3's give-up does what the true one does on a recovered stall, as
+    far as the drawing path can see: vcrdd_2d.c's give_up() returns with the
+    engine ON after VcrDdFifoGuard() answers RESET, before the line that turns
+    it off; VcrDdEngineWasReset() - the guard's bookkeeping - moves
+    g_vcr_eng_resets (prepare() then sends target and state again), clears
+    g2d_busy, marks the room reservation stale and takes the FIFO's full
+    count again; the miniport's reset resets the graphics core and the FBI
+    FIFO (the queued writes never run). The guard is armed by Diag\\D3DSafe
+    bit 0 only, absent = 0."""
+    d2 = (KMD / "display/vcrdd_2d.c").read_text(encoding="latin-1")
+    gu = _code(_fn(d2, "static void give_up("))
+    rec = gu.index("VcrDdFifoGuard(pd, VCR_FG_AT_STALL) == VCR_FG_RESET")
+    ret = gu.index("return;", rec)
+    off = gu.index("pd->g2d_ok = 0;")
+    assert rec < ret < off and "vcr_cr_drop(&pd->cr);" in gu[:rec]
+    assert "pd->fifo_recoveries++" in gu[rec:ret]
+    er = _code(_fn(d2, "void VcrDdEngineWasReset("))
+    for s in ("g_vcr_eng_resets++", "pd->g2d_busy = 0;", "vcr_cr_reserve_stale(&pd->cr);",
+              "pd->cr.full = pd->g2d_fifo_full;"):
+        assert s in er, s
+    for s in ("g_vcr_eng_resets++;", "pd->g2d_busy = 0;", "vcr_cr_reserve_stale(&pd->cr);",
+              "pd->cr.full = pd->g2d_fifo_full;", "vcr_cr_drop(&pd->cr);"):
+        assert s in DRV_C, s
+    assert "pd->fifo_guard = (safe & VCR_D3DSAFE_FIFO) ? 1 : 0;" in d2
+    assert 'VcrDiagGet(L"D3DSafe", 0)' in (KMD / "miniport/vcrmp.c").read_text(encoding="latin-1")
+    hw = _code(_fn((KMD / "miniport/vcrmp_hw.c").read_text(encoding="latin-1"),
+                   "ULONG VcrHwResetEngine("))
+    assert "VCR_MI0_GRX_RESET" in hw and "VCR_MI0_FBI_FIFO_RESET" in hw
+    d3 = _code(_fn((KMD / "display/vcrdd_d3d.c").read_text(encoding="latin-1"),
+                   "static BOOL prepare("))
+    assert "g_vcr_eng_resets != c->eng_resets_seen" in d3
 
 
 def test_the_short_run_the_mutants_use_is_pinned_too(fixed, tmp_path):
@@ -1961,6 +2377,18 @@ MUTANTS = {
     "payload-not-counted": (
         "display/vcrdd_d3d.c", "    payload(w, sent);\n    c->st_live_prims", "    c->st_live_prims",
         {"P2_PAYLOAD"}),
+    # proof 3 - a stall the FIFO guard recovers. The first: the first part A build, which
+    # stopped the primitive at a recovered FAIL and lost the rest (the 2026-12-24 review)
+    "recovery-stops-the-primitive": (
+        "display/vcrdd_d3d.c", "            } else if (pd->g2d_ok) {\n",
+        "            } else if (0) {\n", {"P3_LOST"}),
+    "recovery-keeps-continuing": (
+        "display/vcrdd_d3d.c", "                cp->st.single = 1;\n                next = k + 1;\n",
+        "                continue;\n", {"P3_RESET", "P3_CHIP"}),
+    "census-counts-the-dropped-triangle": (
+        "display/vcrdd_d3d.c", "                cp->st.single = 1;\n                next = k + 1;\n",
+        "                cs_a_count(cp, &o);\n                cp->st.single = 1;\n"
+        "                next = k + 1;\n", {"P3_CENSUS"}),
 }
 
 

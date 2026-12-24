@@ -8,8 +8,8 @@ Copies the part of the repo these tests read into <scratch dir>/repo (never muta
 tree it runs from; refuses a scratch dir inside it), runs the unmutated copy first (it
 must pass), then applies each mutation in turn, runs the tests named for it and restores
 the file. Prints CAUGHT or MISSED per mutation, with the failing tests. `mutrun.log`
-beside this file is the 2026-12-24 run: 38 of 38 caught. The 19 driver mutants of
-tests/python/test_vcr_kmd_strip_a.py (MUTANTS) are part of that test itself.
+beside this file is the 2026-12-24 run, after the review: 40 of 40 caught. The 22 driver
+mutants of tests/python/test_vcr_kmd_strip_a.py (MUTANTS) are part of that test itself.
 Needs cc and i686-w64-mingw32-gcc (test_vcr_kmd_strip_probe.py builds d3dprobe).
 """
 import shutil
@@ -52,6 +52,7 @@ def make_copy():
 
 PROBE_T = "tests/python/test_vcr_kmd_strip_probe.py"
 D3D_T = "tests/python/test_vcr_kmd_d3d.py"
+RECOVER_T = "tests/python/test_vcr_kmd_strip_a.py::test_the_fake_recovery_stands_for_the_guards_true_one"
 
 MUT = [
     # name, file, old, new, [tests], description
@@ -159,6 +160,14 @@ MUT = [
     ("guard-signed-compare", KMD + "include/vcr_3dstrip.h",
      "return (bits & 0x7fffffffu) > VCR_ST_GUARD_BITS;", "return (int)bits > (int)VCR_ST_GUARD_BITS;",
      ["native:test_vcr_kmd_strip"]),
+    # the review (2026-12-24): proof 3's fake recovery stands for the guard's true one -
+    # a recovered stall keeps the engine on, and the reset moves g_vcr_eng_resets
+    ("recovery-gives-the-engine-up", KMD + "display/vcrdd_2d.c",
+     "              VCR_FG_MAX_RECOVERIES);\n        return;\n    }\n",
+     "              VCR_FG_MAX_RECOVERIES);\n    }\n", [RECOVER_T]),
+    ("engine-reset-not-counted", KMD + "display/vcrdd_2d.c",
+     "    pd->cr.full = pd->g2d_fifo_full;\n    g_vcr_eng_resets++;\n}\n",
+     "    pd->cr.full = pd->g2d_fifo_full;\n}\n", [RECOVER_T]),
 ]
 
 

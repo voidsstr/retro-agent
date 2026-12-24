@@ -274,8 +274,10 @@ These follow, roughly in this order. Each item is a design under `designs/`; mos
    and feeds both the same DP2 streams - every primitive type, the cull modes, the guard: with bit 2 clear (and
    the value absent) the register writes are byte-identical; with it a setup-unit model forms the same triangles,
    vertex values and culling as the three-vertex stream, from fewer vertex writes, and STARTs where the guard
-   trips. The `.124` plan (boots A absent, B 0x15, D 0x115): `../evidence/g49a_1224/README.md`. `Diag\D3DFastSetup`
-   bit 3 (part B) stays reserved and is not built.
+   trips; and a stall the G01 guard recovers costs one triangle on either path (the review's fix of 2026-12-24:
+   the first build stopped the primitive there). The `.124` plan (boots A absent, B 0x15, D 0x115, the y-tie A/B
+   in A and B): `../evidence/g49a_1224/README.md`. `Diag\D3DFastSetup` bit 3 (part B) stays reserved and is not
+   built.
 5. G50 turns on 2PPC (16 bpp, single texture).
 6. G47 builds a frame-buffer CMDFIFO with packet-3 vertices. **Phase 1a implemented 2026-12-22 behind
    `Diag\D3DCmdFifo` (bit 0 a VSA-100, bit 1 a Banshee/Voodoo3 for the 86Box bed; default OFF, NOT yet run on the

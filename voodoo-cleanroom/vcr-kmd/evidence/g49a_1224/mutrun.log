@@ -37,4 +37,6 @@ CAUGHT implemented-without-bit-2: tests/python/test_vcr_kmd_fastsetup.py::test_t
 CAUGHT guard-at-or-above-256: test_vcr_kmd_strip: -- vcr-kmd strip and fan planner (vcr_3dstrip.h, G49 4.1): 11/12 tests passed --
 CAUGHT guard-without-the-sign-mask: test_vcr_kmd_strip: -- vcr-kmd strip and fan planner (vcr_3dstrip.h, G49 4.1): 11/12 tests passed --
 CAUGHT guard-signed-compare: test_vcr_kmd_strip: -- vcr-kmd strip and fan planner (vcr_3dstrip.h, G49 4.1): 11/12 tests passed --
+CAUGHT recovery-gives-the-engine-up: tests/python/test_vcr_kmd_strip_a.py::test_the_fake_recovery_stands_for_the_guards_true_one
+CAUGHT engine-reset-not-counted: tests/python/test_vcr_kmd_strip_a.py::test_the_fake_recovery_stands_for_the_guards_true_one
 exit 0

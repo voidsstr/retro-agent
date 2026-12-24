@@ -34,13 +34,18 @@ make -C voodoo-cleanroom/vcr-kmd            # out/vcrmp.sys out/vcrdd.dll out/vc
 make -C voodoo-cleanroom/vcr-kmd imports    # every import checked against XP SP3
 ```
 
-Build notes (2026-12-24, G49 part A, `i686-w64-mingw32-gcc` 13-win32, `make clean` then
-`make all` and `make imports` - every import present on XP SP3; `.buildnum` NOT bumped, it
-still reads 1): `vcrdd.dll` 162,776 bytes md5 `8af5c228a83f0a91a01574a59f609c93`, `vcrmp.sys`
-138,035 bytes md5 `8cd5af3a93be4f2629af4b880b07e6a8`, `vcrctl.exe` 340,636 bytes md5
-`c943fc7c5385490ec82e7b3eec610954`, `vcrprobe.sys` 10,440 bytes md5
-`8a1429ea77b0435fe34a14af44d80602`, `out/d3dprobe.exe` 541,647 bytes md5
-`94888a8ff1fdc4e7d30dc4ffcfb39757`. Built in the worktree only - nothing was deployed or
+Build notes (2026-12-24, G49 part A after its review, `i686-w64-mingw32-gcc` 13-win32,
+`make -C voodoo-cleanroom/vcr-kmd clean all out/d3dprobe.exe imports` - every import present on
+XP SP3; `.buildnum` NOT bumped, it still reads 1): `vcrdd.dll` 162,776 bytes md5
+`d4395251d8ec23718ca8f5b3db686e52`, `vcrmp.sys` 138,035 bytes md5
+`d5a676993e8f7cec7189388fdb9ab7f7`, `vcrctl.exe` 340,636 bytes md5
+`9a08abe6e839250a55d2218dd9c19e76`, `vcrprobe.sys` 10,440 bytes md5
+`243b96b8b305821b68bb143adf0c2003`, `out/d3dprobe.exe` 541,647 bytes md5
+`03a9a55a416284655e602ec56dfdfc03`. Every link stamps the PE header with its time, so every
+rebuild has new md5s: with the time stamps and checksum zeroed, the four files other than
+`vcrdd.dll` are byte-identical to a build of the commit before the review's fix (41af3f4b), and
+`vcrdd.dll` differs from it in `strip_a()` only (objdump, function by function). The first part A
+build (`vcrdd.dll` `8af5c228`) is superseded. Built in the worktree only - nothing was deployed or
 published, so the pair last recorded as deployed on `.124` is unchanged (`vcrmp.sys`
 `acded001`, `vcrdd.dll` `52818d76`, `scripts/benchmarks/v56k_dataset.py` KNOWN_BUILDS). With `Diag\D3DFastSetup` bit 2 clear (and the value absent)
 this `vcrdd.dll` draws with the register stream of the build before it.
