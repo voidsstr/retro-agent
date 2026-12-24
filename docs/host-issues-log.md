@@ -165,6 +165,13 @@ Decode each line, concatenate the bytes, then gunzip. Joining the lines first fa
 
 ## Incident log (newest first)
 
+### 2026-12-24 13:03:56: hard stop after five minutes of memory pressure (likely memory exhaustion, consumer unproven); back 13:10:15
+- **Boots:** `fcb34fa0` (12-17 08:40:10) -> `440a9ff2` (12-24 13:10:15). The old boot's journal ENDS at 13:03:56 mid-stream (tailscaled lines): no `System is rebooting`, no unit stops, no flush - not an orderly reboot.
+- **Evidence:** the first `Under memory pressure, flushing caches` (journald, resolved) at 12:58:59, eighteen of them by the end; at 12:59:32 systemd-oomd killed `org.gnome.Shell@gdm.service` (pressure avg10 68.7 %). No OOM-killer kernel line, no Xid, NVRM, MCE or AER line in the boot. After the restart: 61 GB total, 6 GB used.
+- **Load:** one Claude Code session with four background workflows (Glide and ICD builds with mingw, Wine smoke runs, the host test suite, simulator runs over 28 MB traces), each with its scratch in `/tmp` - a RAM tmpfs here, so scratch files count as memory. From 12:39:56 `doom3-coop-server` (another session's Wine-in-Docker server) was stopped by a timeout KILL and restarted five times, then stayed up. Fleet boxes `.124` and `.243` were off. GPU cap 400 W, GPU idle.
+- **Cause:** likely memory exhaustion (the pressure and the oomd kill came first); which process held the memory is not in the journal. A power event or a hang triggered by the reclaim storm is not excluded. Unproven.
+- **Response:** the session resumed its work at most two workflows at a time and deletes its scratch as each step finishes. Everything verified had been pushed (master `d1a9f487`, retro-3dfx `399549b`); the session scratchpad (tmpfs) was lost.
+
 ### 2026-12-17 08:39:47: a REQUESTED reboot, clean (not an incident)
 - Boot `2669a104` -> `fcb34fa0` (up 08:40:10). At 08:39:17 user `remote` opened a Wayland session
   (the remote desktop); ~20 s later `systemd-logind: The system will reboot now!` / `System is
