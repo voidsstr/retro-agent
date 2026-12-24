@@ -36,3 +36,11 @@ $ python3 voodoo-cleanroom/tools/nvxref.py --check voodoo-cleanroom/tools/fixtur
   logs/d3/trace_compare.txt (scripts in logs/tools/, our own code)
 
 7. the key scan, the tests and the clean-up: logs/keyscan.txt, logs/tests.txt, README.md.
+
+8. the review of b99e9ed1 (same day). The NV20 call in design Appendix B.1, disassembled from the
+share's exe in place (logs/tools/dis.py: capstone 5.0.7, pefile 2024.8.26; python3 -P, because -I
+hides the user's site-packages that hold them):
+$ python3 -P logs/tools/dis.py /mnt/retro-share/Files/Games-Library/Doom3/DOOM3.exe 0x4bf690 0x4bf6c6   -> logs/nvxref/nv20_start_131.txt
+The gap table in Appendix B.1 and the README's cross-build line subtract the values in
+logs/d3/counts.txt. They were recomputed from the four check JSONs it reads, with the same result.
+Then a third key scan (logs/keyscan.txt) and this folder's MD5SUMS again.

@@ -91,10 +91,11 @@ The recorder (`glide3x.dll`) is built for each run and its md5 differs each time
 - absolute sequence numbers: window 1 starts at 42 in both. The other five start 2,757 to 10,961
   records earlier here.
 
-**Why: run to run, not 1.3 against 1.3.1.**
+**Why: the differences are the size two runs of one build show [V]. A small 1.3.1 effect cannot be
+ruled out [I].**
 
-- Run 132 repeated run 131 exactly. Its whole-run counts differ from run 131's as much as S4's two
-  1.3 runs differ from each other (`logs/d3/counts.txt`):
+- Run 132 repeated run 131's setup exactly. Its whole-run counts differ from run 131's by the same
+  order as S4's two 1.3 runs differ from each other (`logs/d3/counts.txt`):
 
   | | 131 | 132 | S4's 1 | S4's 43 |
   |---|---|---|---|---|
@@ -106,6 +107,11 @@ The recorder (`glide3x.dll`) is built for each run and its md5 differs each time
 
   In all four: 130 views, 205,860 calls with an error pending, spec 19.47-19.48 % of the checked
   draws.
+- Between the builds, the four pairs of a 1.3.1 run and a 1.3 run differ by 204 to 1,626 whole-run
+  draws, against 836 and 994 within a build. On the draws, the p4 line and the first pending error,
+  one pair differs more than either pair of one build: run 131 against S4's run 1, the lowest 1.3.1
+  run and the highest 1.3 run. Design Appendix B.1 has every gap [V]. [I] Two runs per build cannot
+  tell a build effect of that size from run-to-run variation.
 - Run 132's reduced trace keeps four of the fixture's windows: 1, 2 (at view 13, not 7), 5 and 6.
   Its windows 3 and 4 match the fixture's windows 4 and 3, record for record, but for one surface:
   5 draws with `count=342 verts=75` where the fixture has `count=204 verts=52`, and 5 the other way

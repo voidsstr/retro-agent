@@ -1065,8 +1065,11 @@ from Appendix B and from S0a's listing, and cannot be measured again.
 | the other enable of 0x8522 (not this list) | 0x4c03a6* | 0x4c05a6 |
 | the NV20 back end begins | 0x4bf4b1 | 0x4bf6b1 |
 
-At 0x4bf6b1, 1.3.1 has `push 3; push 0x854e; call [0x138c334]`: `CombinerParameteriNV(
-NUM_GENERAL_COMBINERS_NV, 3)` [V].
+The NV20 row's 1.3.1 address is a call's. At 0x4bf6b1 is `call [0x138c334]`, through the `i`
+pointer. Its arguments are pushed before it: `push 3` at 0x4bf6aa, then `push 0x854e` at 0x4bf6ac.
+So the call is `CombinerParameteriNV(NUM_GENERAL_COMBINERS_NV, 3)` [V: the evidence folder's
+`logs/tools/dis.py` (capstone) on the share's exe in place; output `logs/nvxref/nv20_start_131.txt`].
+[I] The renderer moved whole by +0x200, so Appendix B's 0x4bf4b1 is the same call in 1.3.
 
 **How the tools use it.**
 - `nvxref.py` `KNOWN_EXES` holds both builds: md5, size, version and these addresses.
@@ -1077,11 +1080,27 @@ NUM_GENERAL_COMBINERS_NV, 3)` [V].
 - The S0e harness, `tools/nv10s0e_d3wine.sh`, takes either exe. `tree_md5.txt` and `run.txt` name
   the version [V: `tests/python/test_nv10_trace.py`].
 
-**Live.** S4's reviewed ICD (`26623b36`) played demo1 on a 1.3.1 tree under the harness, twice. Every
-check of `nv10_trace_check.py` passes. The reduced trace holds the S4 fixture's six windows, once
-sequence numbers and the run-wide draw counters are made window-relative. Whole-run counts differ
-between 1.3 and 1.3.1 by no more than between two runs of one build [V: the evidence folder above,
-`logs/d3/`].
+**Live.** S4's reviewed ICD (`26623b36`) played demo1 on a 1.3.1 tree under the harness, twice (runs
+131 and 132). Every check of `nv10_trace_check.py` passes. The reduced trace holds the S4 fixture's
+six windows, once sequence numbers and the run-wide draw counters are made window-relative [V: the
+evidence folder above, `logs/d3/`].
+
+The gaps in whole-run counts, against S4's runs 1 and 43 on 1.3 [V: `logs/d3/counts.txt`]:
+
+| count | 131 vs 132 (1.3.1) | S4's 1 vs 43 (1.3) | a 1.3.1 run vs a 1.3 run (4 pairs) |
+|---|---|---|---|
+| whole-run draws, about 4.33 M | 836 | 994 | 204, 632, 790, 1,626 |
+| p4 line | 166 | 198 | 40, 126, 158, 324 |
+| first pending GL error, seq | 7,026 | 8,264 | 2,695, 3,933, 4,331, 10,959 |
+| D records | 13 | 49 | 14, 22, 27, 35 |
+
+- The gaps between the builds are of the same order as between two runs of one build. The largest
+  draws gap is 1,626 of about 4.33 M, under 0.04 % [V].
+- On the first three counts, one pair differs more than either pair of one build: run 131 against
+  S4's run 1, the lowest 1.3.1 run and the highest 1.3 run [V].
+- [I] Two runs per build cannot tell a build effect of that size from run-to-run variation. The
+  1.3.1 tree also differs from S0e's 1.3 tree in `gamex86.dll` and four paks, and has two more
+  paks (`logs/copy/treediff.txt`), so a small effect is possible.
 
 **[I]** 1.3.1 changed code before the entry-point lookups (their pushes moved +0x110), between them
 and the renderer (+0x200 from there on), and after the renderer (+0xde0 at the resolver). It did not

@@ -1,0 +1,22 @@
+$ python3 -P logs/tools/dis.py /mnt/retro-share/Files/Games-Library/Doom3/DOOM3.exe 0x4bf690 0x4bf6c6
+file /mnt/retro-share/Files/Games-Library/Doom3/DOOM3.exe: 5836800 bytes, md5 aeb70394c2fb93a8d16b727c66fcaf38
+0x4bf690  a1285c7d00     mov eax, dword ptr [0x7d5c28]
+0x4bf695  8b4824         mov ecx, dword ptr [eax + 0x24]
+0x4bf698  85c9           test ecx, ecx
+0x4bf69a  740e           je 0x4bf6aa
+0x4bf69c  8b0d7cc73801   mov ecx, dword ptr [0x138c77c]
+0x4bf6a2  51             push ecx
+0x4bf6a3  ff1570727001   call dword ptr [0x1707270]
+0x4bf6a9  c3             ret 
+0x4bf6aa  6a03           push 3
+0x4bf6ac  684e850000     push 0x854e
+0x4bf6b1  ff1534c33801   call dword ptr [0x138c334]
+0x4bf6b7  6807190000     push 0x1907
+0x4bf6bc  6838850000     push 0x8538
+0x4bf6c1  68c1840000     push 0x84c1
+rc=0
+# 2026-12-23, review of b99e9ed1 (the NV20 sentence in design Appendix B.1). capstone 5.0.7, pefile 2024.8.26.
+# The sweep from 0x4bf690 is aligned: the je at 0x4bf69a lands on 0x4bf6aa, an instruction it decoded.
+# 0x854e is GL_NUM_GENERAL_COMBINERS_NV. 0x138c334 is the i pointer, CombinerParameteriNV, in KNOWN_EXES 1.3.1.
+# So the call at 0x4bf6b1 is CombinerParameteriNV(GL_NUM_GENERAL_COMBINERS_NV, 3). Its arguments are pushed
+# before it: 3 at 0x4bf6aa, then 0x854e at 0x4bf6ac. Only the call is at 0x4bf6b1.
