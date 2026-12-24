@@ -11,6 +11,18 @@ How this list was made:
 
 ## Closed on 2026-12-23
 
+- **`.243` is back (19:42).** The 07:07 safe-reboot never came back, and a person powered the box on. Read at 22:05
+  over one connection: agent 1.106.2, no game running, Retro Chat in front, no dialog, GAMESYNC idle; Quake II's
+  `glide2x.dll` `cff8df2d` and `3dfxgl.dll` `4cfb7da7` as staged, no `mgl*.dll`. The V2 runs resume on this power-on
+  boot with no reboot (three of `.243`'s last six reboots needed a person).
+- **`D3DFastSetup` 0x11 is the default when the value is absent** (`0b63f390`; an explicit 0 keeps it off).
+  Counter-Strike: Source's timedemo is 5.2 % faster with the same pixels (`vcr-kmd/evidence/perf_1223/css_fs/`),
+  System Shock 2 1.8 %. Built (`vcrmp.sys` `bfc993ae`), **not deployed**: `.124` runs `acded001`, where absent
+  still means 0. It goes out with the next display-driver deploy.
+- **The DP2 walker reads nothing past a stream that ends inside an IMM alignment pad** (`b445368a`, host-only). A
+  14-byte stream used to draw 100 triangles from the bytes after it. Every well-formed stream walks as before (40,000
+  random streams against the frozen old walk). It rides with the next `vcrdd.dll`.
+- **The ICD 0.1.106 PGO+LTO step's evidence is in the repo** (`68f9200b`): see "Waiting on you" item 15.
 - **Counter-Strike: Source v34 runs on `.124`'s Direct3D HAL, and its maps draw** (`vcr-kmd/evidence/perf_1223/css_v5/`).
   - Asked for by the operator; staged by GAMESYNC under a TEST gate override (the rules refuse it on RAM and one GPU level).
   - dxlevel 60, the staged launcher, a clean quit. Valve's stress test: 28.8 fps at 640x480, 25.5 at 800x600, 14.6 at 1280x960.
@@ -147,7 +159,8 @@ How this list was made:
 
 These are decisions, or verdicts that need someone looking at the CRT:
 
-0. **`.243` (the Voodoo 2) needs someone at the machine, now (2026-12-23).** A safe-reboot at 07:07 went down and never came back: no ARP, no agent, nothing on 139. Most likely it is stuck at "Windows is shutting down" (an orphaned DOS console VM was up, and Win98 will not shut down while one runs) or at the POST F1 prompt. Look at the screen, then power it on. Nothing was half-done: the V2 job stopped before its first cell (`voodoo2/results/mglx1223/README.md`, "The reboot that did not come back").
+0. **Closed 2026-12-23 19:42: `.243` is back.** It never came back from the 07:07 safe-reboot, and a person
+   powered it on. See "Closed on 2026-12-23". Numbering kept: other notes cite these items by number.
 1. **Make ICD 0.1.104 and Glide 094i `.124`'s system drivers.** Both passed their gates on
    12-21 (0.1.104: Quake III 16-bit +2.8 %, TSE +1.8 %; 094i: TSE +6.3 %, RtCW +5.7 %, equal
    at 2x/4x/8x AA). The step is built and tested (`vcr-kmd/evidence/perf_1221/deploy0104/`): it
@@ -195,6 +208,10 @@ These are decisions, or verdicts that need someone looking at the CRT:
     The 86Box VM with a Voodoo 2 is W98BUILD, which another session uses. Either let this lane use it
     for one session, or be at `.243` for the first step C run. Everything before step C (the
     Glide-call mode, the transport build's inert check, the CPU-only timing) runs without you.
+15. **ICD 0.1.106 PGO+LTO as the shipping build?** A profile trained on `.124` made the same source
+    faster: DOOM 3 +9.28 %, Quake III 16-bit +4.17 %, TSE +4.15 % (`vcr-kmd/evidence/perf_1223/icd0106pgo/`).
+    The result is IN-SAMPLE: B was timed on the titles, modes and demos it was trained on. The next step is an
+    out-of-sample check (other demos, other modes) on `.124`. Adopting it after that is your call. Nothing is deployed.
 
 ## Voodoo 5 6000 (`.124`, clean-room lane) - open
 
