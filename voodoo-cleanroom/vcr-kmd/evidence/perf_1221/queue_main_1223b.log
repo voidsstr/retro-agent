@@ -1,0 +1,36 @@
+queue-main-c start 16:55:58
+chain ended 16:55:58
+== ../perf_1223/icd0106pgo start 16:55:58
+  d3_a2/d3_warm: pid 1648: board back 00:03:12 UTC (SLI/AA off: display reset), desktop mode +0.26 s, no 'released views' line in the window - bench: gone within the bench's close allowance
+  d3_a2/d3_a2: pid 708: board back 00:07:59 UTC (SLI/AA off: display reset), desktop mode +0.25 s, Glide's views released +4.89 s - bench: gone within the bench's close allowance
+
+== 7. DOOM 3's CD key (base\doomkey), as the bench's guard reports it (never the key)
+  d3_a1/d3_warm: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_a1/d3_a1: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_b/d3_warm: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_b/d3_b1: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_b/d3_b2: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_a2/d3_warm: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  d3_a2/d3_a2: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+
+== 8. THE ANSWER: is B (PGO+LTO, the same source) faster than plain 0.1.106 (A), with the same pictures?
+  * Quake III 1024x768x16          B FASTER, confirmed (7.22x A's spread, every B run above every A run; +4.17 %); the same frame
+  * Serious Sam TSE 1024x768x32    B FASTER, confirmed (20.03x A's spread, every B run above every A run; +4.15 %); frames not compared in this step
+  * Counter-Strike 1.6 1024x768x32 NO VERDICT; frames not compared in this step
+  * Quake II 1024x768x32           faster, NOT confirmed (4.31x A's spread; a confirm needs 5.47x and every B run above every A run; +1.00 %); frames not compared in this step
+  * RtCW 1024x768x16               within A's spread (+2.24 %); the same frame
+    Quake III 1024x768x32          faster, NOT confirmed (5.25x A's spread; a confirm needs 5.47x and every B run above every A run; +0.43 %); the same frame
+    DOOM 3 640x480x32              B FASTER, confirmed (78.40x A's spread, every B run above every A run; +9.28 %); frames not compared in this step (the host DOOM 3 stream proof, README, covers the host-trained builds, not this B)
+  (* = the titles the question names. B was trained on these same titles, modes and demos, so a gain here is IN-SAMPLE: it shows the profile fits these runs, not that other maps, demos or games gain. The answer stands only with RESULT: VALID below; the ANSWER NOTES say why a line is SLOWER or has no verdict.)
+
+ANSWER NOTES (what the answer says: a cost, a no-verdict, a different frame - never a fault of the step):
+  >>> speed cs: a round was still warming up (or slowed) when it was timed - cs_a2 (first timed 99.7, 11.3 % below cs_warm2's 112.3) - no verdict (rule: first timed run more than 3 % below the round's fastest, warm-ups included)
+
+PROBLEMS: none
+
+RESULT: VALID - every cell, log, shot, the training and the build are whole and right: the answer above stands (its ANSWER NOTES are part of it)
+done 19:20:31 (exit 0)
+RELEASE: the hold icd0106pgo/run_step.sh pid 3911956 wrote on 192.168.1.124 is removed
+== ../perf_1223/icd0106pgo end 19:20:31
+nothing runnable for 3 h; 1 step(s) not READY
+queue-main-c done 22:20:32
