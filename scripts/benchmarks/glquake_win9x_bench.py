@@ -15,9 +15,20 @@ must be opened (TILDE) before `quit` + Enter ends it cleanly
 (a force-kill of a fullscreen Glide app can leave the desktop unpainted; the
 DESKFIX9 helper repaints it at the end regardless).
 
-Quiesce: retro_chat.exe (the local chat client, three 1 s pollers on 9x) is
-stopped for the run and restarted afterwards. Everything else that ran is
-recorded in the result so a reader can judge the box state.
+The chat client RETRO_CHAT.EXE is LEFT RUNNING (since 2026-12-24, as
+voodoo2/v2run.py has done since 12-23). It is a console program, and on Win98 a
+PROCKILL of one orphans its DOS VM. Windows then will not shut down until
+someone is at the box. Its polls wait parked in the agent. Until then this tool
+stopped it for the run and started it again. No window is closed after the runs
+either: the DOS-box sweep (scripts/fleet/win9xclose.py) acted on a person's
+windows too (the review of 2026-12-23, finding A). The dialogs and DOS boxes up
+afterwards are recorded instead, read-only. A game that will not quit while a
+dialog is up is left alone: a PROCKILL of a faulted Win9x process froze the
+whole guest (CLAUDE.md). Everything that ran is recorded in the result, so a
+reader can judge the box state.
+
+--env NAME=VALUE (GLQuake) starts the game from C:\\Q1B\\RUN.BAT, which SETs each
+variable first (q1_run_bat). Without it the LAUNCH line is unchanged.
 
     python3 scripts/benchmarks/glquake_win9x_bench.py --host 192.168.1.243
 """
@@ -34,7 +45,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, REPO)
 from client.retro_protocol import RetroConnection  # noqa: E402
 sys.path.insert(0, os.path.join(REPO, "scripts", "fleet"))
-import win9xclose  # noqa: E402
+import libmeta  # noqa: E402  (the COMMAND.COM dialect check every generated Win9x batch must pass)
 
 # GLQuake 1.08 prints TWO spaces between the fields ("969 frames  22.4 seconds
 # 43.3 fps") - a single-space pattern missed a finished run on 2026-09-25.
@@ -136,6 +147,8 @@ async def read_file(c, path):
 
 async def exists(c, path):
     folder, name = path.rsplit("\\", 1)
+    if folder.endswith(":"):
+        folder += "\\"                 # "C:" alone is drive C's current folder, not its root
     st, d = await cmd(c, "DIRLIST " + folder)
     try:
         j = json.loads(d)
@@ -210,21 +223,259 @@ def renderer_check(expect, renderer):
     return None
 
 
+# --env NAME=VALUE (2026-12-24, GLQuake): a variable in the GAME's environment. A LAUNCH child gets
+# the agent's own environment, so with --env the game starts from a batch, Q1_WORK\RUN.BAT. That is
+# a work folder of its own: C:\Q2B is Quake II's, C:\V2 is v2run's. The batch SETs each variable,
+# cds into the tree and starts the game with the direct LAUNCH's own arguments. Every line is
+# measured before anything on the box changes. A line COMMAND.COM would cut is refused:
+# COMMAND.COM keeps 127 characters of a line and drops the rest silently (q2_run_bat). Without --env
+# the LAUNCH line is the old one, byte for byte (tests/python/test_glquake_win9x_bench.py pins it).
+#
+# Written for FX_GLIDE_SWAPINTERVAL=0 (voodoo-cleanroom/voodoo2/plans/glq_nosound_1224.sh).
+# GLQuake never calls wglSwapIntervalEXT. Kingpin's MiniGL 1.48 opens every context at swap
+# interval 1 and passes the interval to grBufferSwap, so every GLQuake run on .243 waited for the
+# 60 Hz retrace. Two Glide 2 builds read the variable when Glide starts and then use it in
+# grBufferSwap in place of the caller's interval:
+#   - 3dfx's 3.02.02 kit (disassembly);
+#   - ours (fork voodoo2-g3-iter gpci.c and gglide.c).
+# GLQuake's qconsole.log names no Glide setting. So a run records the env it was given and says it
+# is SET, not proven by the game.
+# Quake II needs no --env. ref_gl finds WGL_EXT_swap_control in MiniGL 1.48 (.243's logs say
+# "...enabling WGL_EXT_swap_control"), and bench.cfg sets gl_swapinterval 0.
+Q1_WORK = "C:\\Q1B"
+ENV_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,31}$")
+# Refused in a value:
+#   - COMMAND.COM expands % and redirects at < > |;
+#   - cmd.exe also reads ^ & ";
+#   - no value this project writes into a .bat carries a parenthesis (CLAUDE.md).
+ENV_BAD = '%<>|^&"()'
+ENV_PROOF = ("set, not proven by the game: RUN.BAT SETs it before the game starts, and GLQuake's "
+             "qconsole.log names no Glide setting")
+
+
+def parse_env(spec):
+    """(NAME, VALUE) for one --env NAME=VALUE, or ValueError when COMMAND.COM would not hand the game
+    exactly that. The name comes back upper-cased: COMMAND.COM's SET upper-cases it, and that is the
+    name the game's getenv sees."""
+    if "=" not in spec:
+        raise ValueError("--env wants NAME=VALUE, not %r" % spec)
+    name, value = spec.split("=", 1)
+    if not ENV_NAME_RE.match(name):
+        raise ValueError("--env name %r: a letter or _ first, then letters, digits and _ - no space, "
+                         "at most 32" % name)
+    if value == "":
+        raise ValueError("--env %s= has no value: COMMAND.COM's SET with no value REMOVES the "
+                         "variable" % name)
+    bad = sorted({ch for ch in value if ch in ENV_BAD})
+    if bad:
+        raise ValueError("--env %s: %s in the value - COMMAND.COM expands %% and redirects at < > |, "
+                         "cmd.exe also reads ^ & \", and no .bat value carries ( or )"
+                         % (name, " ".join(bad)))
+    if any(not " " <= ch <= "~" for ch in value):
+        raise ValueError("--env %s: a control or non-ASCII character in the value" % name)
+    if value != value.strip(" "):
+        raise ValueError("--env %s: a space at an end of the value - SET keeps it, and nothing "
+                         "shows it" % name)
+    return name.upper(), value
+
+
+def q1_game_args(base, w, h, bpp, extra, demo):
+    """GLQuake's arguments after the exe, the same for a direct LAUNCH and for RUN.BAT. -basedir
+    stays: a direct LAUNCH starts in C:\\ (agent/src/exec.c)."""
+    return "-basedir %s -width %d -height %d -bpp %d%s -condebug +timedemo %s" % (
+        base, w, h, bpp, (" " + extra) if extra else "", demo)
+
+
+def q1_run_bat(base, exe, args, env):
+    """The batch a GLQuake run with --env starts from. It is COMMAND.COM dialect: SET, the drive on
+    its own line, no cd /d. It SETs each variable, cds into the tree and starts the exe by its path
+    from there, with the arguments a direct LAUNCH passes. GLQuake builds its argv from the command
+    line after the program name, so the game gets the same arguments either way. A line that does
+    not fit COMMAND.COM's buffer, or that it would misread, is refused (ValueError). A cut line is
+    cut silently, and the game then starts without the tail of its command line."""
+    lines = ["@echo off", "rem written per run by glquake_win9x_bench.py"]
+    lines += ["set %s=%s" % kv for kv in env]
+    lines += [base[:2], "cd %s" % (base[2:] or "\\"), "%s %s" % (exe, args)]
+    for line in lines:
+        if len(line) > libmeta.COMMAND_COM_LINE_MAX:
+            raise ValueError("a RUN.BAT line is %d characters; COMMAND.COM keeps 127 (%s)" % (len(line), line))
+    data = "\r\n".join(lines + [""]).encode("ascii")
+    probs = libmeta.command_com_problems(data)
+    if probs:
+        raise ValueError("RUN.BAT would misbehave under COMMAND.COM: %s" % "; ".join(probs))
+    return data
+
+
+def env_args(a):
+    """--env, checked before anything on the box changes: [(NAME, VALUE)], or SystemExit. Every
+    cell's batch is built here once, so a line COMMAND.COM would cut stops the invocation before it
+    connects."""
+    try:
+        env = [parse_env(x) for x in (getattr(a, "env", None) or ())]
+    except ValueError as e:
+        raise SystemExit(str(e))
+    if len({n for n, _v in env}) != len(env):
+        raise SystemExit("--env names a variable twice: COMMAND.COM keeps the second, silently")
+    if env and a.game != "glquake":
+        raise SystemExit("--env is for --game glquake. Quake II needs none: its bench.cfg sets "
+                         "gl_swapinterval 0, which ref_gl hands MiniGL 1.48 through WGL_EXT_swap_control")
+    if env:
+        base = a.basedir.rstrip("\\")
+        for part in a.matrix.split(";"):
+            mode, demos = part.split(":")
+            w, h = (int(x) for x in mode.split("x"))
+            for demo in demos.split(","):
+                try:
+                    q1_run_bat(base, a.exe.replace("/", "\\"),
+                               q1_game_args(base, w, h, a.bpp, getattr(a, "game_args", ""), demo), env)
+                except ValueError as e:
+                    raise SystemExit("--env: %s - nothing was run" % e)
+    return env
+
+
+def env_fields(env):
+    """what a result carries about --env: nothing without it"""
+    if not env:
+        return {}
+    return {"env": dict(env), "env_shown_by_game": False, "env_proof": ENV_PROOF}
+
+
+# Which GLIDE2X.DLL a run's MiniGL loads. Windows 9x looks in this order (MSDN LoadLibrary, and
+# "Dynamic-Link Library Search Order" without SafeDllSearchMode, which 9x predates):
+#   1. the folder the application loaded from;
+#   2. the current directory;
+#   3. the system folder.
+# So a GLIDE2X.DLL beside GLQUAKE.EXE wins over C:\WINDOWS\SYSTEM's. On .243 that is proven by
+# q1shots.py: our Glide staged there wrote the FX_V2_SHOT frames, and only our fork writes them
+# (results/glq148_1221/shots). A direct LAUNCH starts the game in C:\ (LAUNCH_CWD,
+# agent/src/exec.c); a batch run starts it in the tree's folder. A GLIDE2X.DLL in either would
+# come before SYSTEM's.
+SYSTEM_GLIDE2X = "C:\\WINDOWS\\SYSTEM\\GLIDE2X.DLL"
+LAUNCH_CWD = "C:\\"
+
+
+async def glide2x_chain(c, exedir, cwd):
+    """{"beside_exe", "cwd", "system"}, each {"path", "md5"}. md5 is "absent" when there is no
+    file and "unreadable" when it cannot be read. There is no "cwd" entry when the game starts in
+    its own folder. SYSTEM is read with no DIRLIST (the folder holds about 1,500 entries), so there
+    "not read" covers absent and unreadable."""
+    out = {}
+    places = [("beside_exe", exedir.rstrip("\\") + "\\GLIDE2X.DLL")]
+    if cwd.rstrip("\\").upper() != exedir.rstrip("\\").upper():
+        places.append(("cwd", cwd.rstrip("\\") + "\\GLIDE2X.DLL"))
+    for key, path in places:
+        if await exists(c, path):
+            d = await read_file(c, path)
+            out[key] = {"path": path, "md5": _md5(d) if d is not None else "unreadable"}
+        else:
+            out[key] = {"path": path, "md5": "absent"}
+    d = await read_file(c, SYSTEM_GLIDE2X)
+    out["system"] = {"path": SYSTEM_GLIDE2X, "md5": _md5(d) if d is not None else "not read"}
+    return out
+
+
+# Where Glide 2 looks when the environment does not set a variable. 3dfx's 3.02.02 kit (the
+# strings of 33688d39) and ours (fork voodoo2-g3-iter glide2x/cvg/init/parse.c sst1InitGetenv)
+# read the same two keys under HKLM, in this order. Both read the environment first, so with --env
+# these keys change nothing. They tell what the runs WITHOUT it had: 3dfx's display property sheet
+# (3DFXV2PS.DLL) has the box "Don't sync buffer swaps to monitor refresh rate for Glide apps",
+# which writes FX_GLIDE_SWAPINTERVAL.
+GLIDE_REG_KEYS = ("Software\\3Dfx Interactive\\Voodoo2\\Glide", "Software\\3Dfx Interactive\\Voodoo2")
+
+
+async def glide_registry(c):
+    """{key: {value name: data} of the *SWAPINTERVAL values there (empty when none), or
+    "not read: ..."}, read-only"""
+    out = {}
+    for key in GLIDE_REG_KEYS:
+        st, d = await cmd(c, 'REGREAD HKLM "%s"' % key)
+        try:
+            j = json.loads(d) if st != 0xFF else None
+        except (ValueError, TypeError):
+            j = None
+        if not isinstance(j, dict):
+            out[key] = "not read: %s" % (d or b"").decode("ascii", "replace")[:80]
+            continue
+        out[key] = {str(v.get("name")): v.get("data") for v in j.get("values") or []
+                    if "SWAPINTERVAL" in str(v.get("name", "")).upper()}
+    return out
+
+
+def cwd_shadow(chain):
+    """None, or why the runs cannot start: the folder the game starts in holds a GLIDE2X.DLL, which
+    Windows would load before SYSTEM's whenever none is beside the exe"""
+    cwd = (chain or {}).get("cwd")
+    if cwd and cwd["md5"] != "absent":
+        return ("%s is there (%s). The game starts in that folder, and Windows searches it before "
+                "C:\\WINDOWS\\SYSTEM, so a run with nothing beside the exe would not draw on "
+                "SYSTEM's Glide. Nothing was run" % (cwd["path"], cwd["md5"]))
+    return None
+
+
+# The box's chat client is never stopped (as v2run.py CHAT_WHY, .243 2026-12-23)
+CHAT_IMAGE = "RETRO_CHAT.EXE"
+CHAT_WHY = ("left running: a console program - on Win98 a PROCKILL of one orphans its DOS VM "
+            "(WINOA386.MOD), after which Windows will not shut down or restart until someone is at "
+            "the box (.243, 2026-12-23). Its polls wait parked in the agent")
+# v2run.py's mask: the agent's console title carries its last command
+TITLE_SECRET_RE = re.compile(r"(?i)(/user:\S*|password\S*|NETMAP\s.*|net use\s.*|AUTOMAP\s.*)")
+
+
+def chat_pids(proclist_json):
+    """the chat client's pids in a PROCLIST answer, unsigned"""
+    j = json.loads(proclist_json)
+    lst = j if isinstance(j, list) else j.get("processes", [])
+    return sorted(int(p["pid"]) & 0xFFFFFFFF for p in lst
+                  if str(p.get("name", "")).split("\\")[-1].upper() == CHAT_IMAGE)
+
+
+async def windows_up(c):
+    """The DOS boxes (class tty) and dialogs (#32770) up now, read-only: [{title, class, pid}], with
+    titles masked as v2run masks them. None when WINLIST cannot be read."""
+    try:
+        st, d = await cmd(c, "WINLIST")
+        if st == 0xFF:
+            return None
+        j = json.loads(d)
+        wins = j if isinstance(j, list) else j.get("windows", [])
+        return [{"title": TITLE_SECRET_RE.sub("<masked>", str(w.get("title", ""))),
+                 "class": w.get("class"), "pid": w.get("pid")}
+                for w in wins if w.get("class") in ("tty", "#32770")]
+    except (ValueError, TypeError, AttributeError):
+        return None
+
+
 async def one_run(c, a, w, h, demo):
     base = a.basedir.rstrip("\\")
     image = a.exe.replace("/", "\\").split("\\")[-1].upper()   # GLQUAKE.EXE, WINQUAKE.EXE ...
     log = base + "\\%s\\QCONSOLE.LOG" % getattr(a, "gamedir", "ID1")
+    env = list(getattr(a, "env", None) or ())
+    args = q1_game_args(base, w, h, a.bpp, getattr(a, "game_args", ""), demo)
+    bat = None
+    if env:
+        # built before anything on the box changes (env_args already built every cell's)
+        try:
+            bat = q1_run_bat(base, a.exe.replace("/", "\\"), args, env)
+        except ValueError as e:
+            return dict({"demo": demo, "asked": "%dx%dx%d" % (w, h, a.bpp), "error": str(e)}, **env_fields(env))
     await cmd(c, "DELETE " + log)
-    extra = getattr(a, "game_args", "")
-    line = ("LAUNCH %s\\%s -basedir %s -width %d -height %d -bpp %d%s -condebug +timedemo %s"
-            % (base, a.exe, base, w, h, a.bpp, (" " + extra) if extra else "", demo))
+    if bat is None:
+        line = "LAUNCH %s\\%s %s" % (base, a.exe, args)
+    else:
+        await cmd(c, "MKDIR " + Q1_WORK)
+        await cmd(c, "UPLOAD %s\\RUN.BAT" % Q1_WORK, binary_payload=bat)
+        if await read_file(c, Q1_WORK + "\\RUN.BAT") != bat:
+            return dict({"demo": demo, "asked": "%dx%dx%d" % (w, h, a.bpp),
+                         "error": "%s\\RUN.BAT did not read back as written - not run" % Q1_WORK},
+                        **env_fields(env))
+        line = r"LAUNCH C:\WINDOWS\COMMAND.COM /E:4096 /C %s\RUN.BAT" % Q1_WORK
     t0 = time.time()
     st, d = await cmd(c, line)
     if st != 0:
         # Carry the cell: the CSV and the summary are keyed on it, and a bare
         # {"error"} used to raise KeyError there and lose EVERY run's result.
-        return {"demo": demo, "asked": "%dx%dx%d" % (w, h, a.bpp),
-                "error": "LAUNCH failed: " + d.decode("ascii", "replace")}
+        return dict({"demo": demo, "asked": "%dx%dx%d" % (w, h, a.bpp),
+                     "error": "LAUNCH failed: " + d.decode("ascii", "replace")}, **env_fields(env))
     text, m = "", None
     while time.time() - t0 < a.timeout:
         await asyncio.sleep(a.poll)
@@ -239,6 +490,7 @@ async def one_run(c, a, w, h, demo):
     res = {"demo": demo, "asked": "%dx%dx%d" % (w, h, a.bpp),
            "renderer": renderer.group(1).strip() if renderer else None,
            "wall_s": round(time.time() - t0, 1)}
+    res.update(env_fields(env))
     if m:
         res.update(frames=int(m.group(1)), seconds=float(m.group(2)), fps=float(m.group(3)))
     else:
@@ -265,8 +517,20 @@ async def one_run(c, a, w, h, demo):
             continue
         break
     else:
-        await kill_image(c, image)
-        res["note"] = "had to be killed"
+        # Never PROCKILL a faulted Win9x process: in the Win98 build VM that froze the whole guest
+        # (CLAUDE.md). A game that will not quit while a dialog is up - or when WINLIST cannot say
+        # whether one is - is left as it is, and the invocation stops.
+        wins = await windows_up(c)
+        up = None if wins is None else [x for x in wins if x["class"] == "#32770"]
+        if up is None or up:
+            res["left_running"] = True
+            res["note"] = ("%s did not quit and %s - NOT killed (a PROCKILL of a faulted Win9x process "
+                           "froze the guest); the box needs a person" % (
+                               image, "WINLIST could not be read" if up is None else
+                               "a dialog is up: " + ", ".join(repr(x["title"]) for x in up)[:200]))
+        else:
+            await kill_image(c, image)
+            res["note"] = "had to be killed"
     await asyncio.sleep(a.settle)
     return res
 
@@ -464,12 +728,17 @@ async def main():
                          "and put back afterwards; repeatable")
     ap.add_argument("--expect-renderer", dest="expect_renderer", default=None,
                     help="glquake: a run whose GL_RENDERER does not start with this is an error")
+    ap.add_argument("--env", action="append", default=[], metavar="NAME=VALUE",
+                    help="glquake: NAME=VALUE in the game's environment (e.g. FX_GLIDE_SWAPINTERVAL=0); "
+                         "the game then starts from C:\\Q1B\\RUN.BAT, which SETs each one first; "
+                         "repeatable. Quake II needs none: bench.cfg sets gl_swapinterval 0")
     a = ap.parse_args()
     stages = [parse_stage(x) for x in a.stage]
     if len({n for n, _d, _p in stages}) != len(stages):
         raise SystemExit("--stage names a file twice")
     if stages and a.game != "glquake":
         raise SystemExit("--stage is for --game glquake (v2run.py stages Quake II's files)")
+    a.env = env_args(a)             # SystemExit before anything on the box changes
 
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     outdir = os.path.join(REPO, "scripts", "benchmarks", "results",
@@ -478,16 +747,19 @@ async def main():
     c = RetroConnection(a.host, int(os.environ.get("RETRO_AGENT_PORT", "9898")))
     await c.connect(SECRET, timeout=15.0)
     results, meta = [], {}
-    chat_was_running = False
+    if a.env:
+        meta["env"] = dict(a.env)
+        meta["env_proof"] = ENV_PROOF
+        meta["batch"] = {"path": Q1_WORK + "\\RUN.BAT", "cwd": a.basedir.rstrip("\\")}
+        print("env: %s - %s" % (" ".join("%s=%s" % kv for kv in a.env), ENV_PROOF), flush=True)
+    chat_note = ""
     try:
         st, d = await cmd(c, "HWPROFILE")
         meta["hwprofile"] = json.loads(d)
         st, d = await cmd(c, "PROCLIST")
-        chat_was_running = "RETRO_CHAT.EXE" in names(d)
-        if chat_was_running:
-            await kill_image(c, "RETRO_CHAT.EXE")
-        await asyncio.sleep(3)
-        st, d = await cmd(c, "PROCLIST")
+        meta["chat_client"] = {"pids_before": chat_pids(d), "why": CHAT_WHY}
+        chat_note = "retro_chat left running" if meta["chat_client"]["pids_before"] else "retro_chat not running"
+        print("%s: %s" % (CHAT_IMAGE, CHAT_WHY if meta["chat_client"]["pids_before"] else "not running"), flush=True)
         meta["processes_during_run"] = sorted(set(names(d)))
         exedir = (a.basedir.rstrip("\\") + "\\" + a.exe.replace("/", "\\")).rsplit("\\", 1)[0]
         staged = []
@@ -499,15 +771,31 @@ async def main():
                 await stage_files(c, exedir, stages, staged, host=a.host)
                 meta["game_local_before"] = {h: b for h, _o, b in staged}
                 meta["staged"] = {exedir + "\\" + n: {"source": p, "md5": _md5(dd)} for n, dd, p in stages}
+            if a.game == "glquake":
+                # which GLIDE2X.DLL the MiniGL will load, read after staging and before any run, and
+                # what Glide reads when the environment does not set a variable
+                meta["glide2x"] = await glide2x_chain(c, exedir, a.basedir.rstrip("\\") if a.env else LAUNCH_CWD)
+                meta["glide_registry"] = await glide_registry(c)
+                print("glide2x: %s" % ", ".join("%s %s" % (k, v["md5"]) for k, v in meta["glide2x"].items()), flush=True)
+                print("glide registry: %s" % json.dumps(meta["glide_registry"]), flush=True)
+                shadow = cwd_shadow(meta["glide2x"])
+                if shadow:
+                    raise RuntimeError(shadow)
+            stop = False
             for part in a.matrix.split(";"):
                 mode, demos = part.split(":")
                 w, h = (int(x) for x in mode.split("x"))
                 for demo in demos.split(","):
                     for r in range(a.runs):
+                        if stop:
+                            break
                         res = await (one_run_q2 if a.game == "quake2" else one_run)(c, a, w, h, demo)
                         res["run"] = r + 1
                         results.append(res)
                         print(json.dumps(res), flush=True)
+                        if res.get("left_running"):
+                            print("!!! %s - the remaining cells are not run" % res["note"], flush=True)
+                            stop = True
         finally:
             if staged:
                 meta["game_local_after"] = await restore_files(c, staged)
@@ -515,21 +803,20 @@ async def main():
         try:
             await cmd(c, "LAUNCH %s\\%sDESKFIX9.EXE" % (a.basedir.rstrip("\\"),
                                                         "" if a.game == "quake2" else "VOODOO\\"))
-            # Leave no DOS box behind: on 9x every LAUNCH child gets its own
-            # console, and one left open after a killed run held .243's next
-            # restart at "Windows is shutting down" until someone walked over
-            # (2026-12-05). Closed BEFORE retro_chat comes back, so it is not
-            # mistaken for one.
+            # No window is closed (the review of 2026-12-23, A): the dialogs and DOS boxes up now
+            # are recorded, read-only. A DOS box left up holds a later restart at "Windows is
+            # shutting down" (.243, 2026-12-05); scripts/fleet/safe-reboot.py closes them first.
+            meta["windows_after"] = await windows_up(c)
+            if meta["windows_after"] is None:
+                print("WARNING: WINLIST could not be read after the runs", flush=True)
+            for x in meta["windows_after"] or ():
+                if x["class"] == "#32770":
+                    print("!!! a dialog is up after the runs: %r - left alone" % x["title"], flush=True)
             try:
-                left = await win9xclose.close_dos_boxes(c, log=print)
-                if left:
-                    print("WARNING: still open after the run, a restart will stall on: %s" % left,
-                          flush=True)
+                st, d = await cmd(c, "PROCLIST")
+                meta.setdefault("chat_client", {})["pids_after"] = chat_pids(d)
             except Exception as e:  # noqa: BLE001 - report, never lose the results
-                print("WARNING: could not close leftover DOS boxes: %s" % e, flush=True)
-            if chat_was_running:
-                await asyncio.sleep(5)
-                await cmd(c, r"LAUNCH C:\RETRO_AGENT\retro_chat.exe")
+                meta.setdefault("chat_client", {})["pids_after"] = "unreadable: %s" % e
         finally:
             await c.close()
     hw = meta.get("hwprofile", {})
@@ -538,7 +825,8 @@ async def main():
                "results": results, "meta": meta}
     with open(os.path.join(outdir, "results.json"), "w") as f:
         json.dump(summary, f, indent=2)
-    rows = [csv_row(r, a, hw, stamp) for r in results]
+    staged_md5 = {n: _md5(dd) for n, dd, _p in stages}
+    rows = [csv_row(r, a, hw, stamp, chat_note=chat_note, staged=staged_md5) for r in results]
     csv_path = a.csv or os.path.join(REPO, "scripts", "benchmarks", "results",
                                       "voodoo2_%s" % a.host, "results.csv")
     append_csv(csv_path, rows)
@@ -557,13 +845,27 @@ async def main():
     print("results:", outdir)
 
 
-def csv_row(r, a, hw, stamp):
+def env_note(r):
+    """the CSV notes' word on --env: what was set, and that the game does not show it"""
+    if not r.get("env"):
+        return ""
+    return "env %s set by RUN.BAT, not shown by the game" % " ".join(
+        "%s=%s" % kv for kv in sorted(r["env"].items()))
+
+
+def csv_row(r, a, hw, stamp, chat_note="", staged=None):
     """One results.csv row - also for a run that failed before it produced a
-    number (status "fail"), which is a result too."""
+    number (status "fail"), which is a result too. staged: {NAME: md5} of the
+    files --stage put beside the exe; a staged GLIDE2X.DLL is the row's Glide."""
     osd = hw.get("os") or {}
     gpu = hw.get("gpu") or {}
     ram = hw.get("ram_mb")
     w, h, bpp = r["asked"].split("x")
+    staged = staged or {}
+    driver_pkg = "3dfx Voodoo2 reference 3.02.02 (Glide 2.56)"
+    if "GLIDE2X.DLL" in staged:
+        driver_pkg = ("Glide 2 %s staged as GLIDE2X.DLL beside the exe; 3dfx 3.02.02 kit in SYSTEM"
+                      % staged["GLIDE2X.DLL"][:8])
     return ({
             "stamp": stamp,
             "title": (("Quake II software (%s)" if a.ref == "soft" else "Quake II (%s)") if a.game == "quake2"
@@ -577,14 +879,16 @@ def csv_row(r, a, hw, stamp):
             "width": w, "height": h, "colordepth": bpp, "chips": 1, "aa_label": "off",
             "avg_fps": r.get("fps", ""), "frames": r.get("frames", ""),
             "seconds": r.get("seconds", ""), "gl_renderer": r.get("renderer") or "",
-            "game_exe": "quake2.exe" if a.game == "quake2" else a.exe, "driver_pkg": "3dfx Voodoo2 reference 3.02.02 (Glide 2.56)",
+            "game_exe": "quake2.exe" if a.game == "quake2" else a.exe, "driver_pkg": driver_pkg,
             "os_build": "%s %s" % (osd.get("product") or osd.get("name", ""), osd.get("version", "")),
             "agent_ver": hw.get("agent_version", ""),
             "gpu": "%s + %s" % (a.card, gpu.get("name", "")), "cpu_mhz": (hw.get("cpu") or {}).get("mhz", ""),
             "mem_avail_mb": ram or "",
             "status": "ok" if r.get("fps") else "fail",
             "notes": "; ".join(x for x in ("run %d" % r.get("run", 0), r.get("error", ""), r.get("note", ""),
-                                            "retro_chat stopped for the run", a.notes) if x),
+                                            env_note(r),
+                                            " ".join("staged %s=%s" % (n, m[:8]) for n, m in sorted(staged.items())),
+                                            chat_note, a.notes) if x),
         })
 
 
