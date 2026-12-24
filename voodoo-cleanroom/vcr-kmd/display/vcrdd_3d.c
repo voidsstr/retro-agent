@@ -26,7 +26,7 @@
 #include "../include/vcr_texlod.h"
 #include "../include/vcr_tiled.h"    /* the tiled buffer lab's stride words */
 #include "../include/vcr_vtxplan.h"  /* what a vertex carries (D3DFastSetup bits 0, 4) */
-#include "../include/vcr_3dstrip.h"  /* vcr_strip_big: G49 part A's S/W guard (bit 2) */
+#include "../include/vcr_3dstrip.h"  /* vcr_strip_big: G49's S/W guard (bits 2 and 3) */
 
 /* one 3D register write. With the Direct3D command FIFO armed
  * (Diag\\D3DCmdFifo, vcrdd_cmdfifo.c) it is collected instead, in order, and
@@ -397,10 +397,11 @@ BOOL VcrDd3dTriangle(VCR_PDEV *pd, const vcr3d_draw *d, const UCHAR *a, const UC
     return TRUE;
 }
 
-/* ---- G49 part A: strips and fans continued on the chip (Diag\D3DFastSetup bit 2) ----
- * Design evidence/d3dplan_1112/designs/G49.md 4.2. vcrdd_d3d.c strip_a()
- * decides each step with the planner (include/vcr_3dstrip.h) and calls these
- * only with bit 2 armed and the command FIFO off. Each vertex is
+/* ---- G49 parts A and B: strips and fans continued on the chip (Diag\D3DFastSetup bits 2, 3) ----
+ * Design evidence/d3dplan_1112/designs/G49.md 4.2. vcrdd_d3d.c strip_a() (bit
+ * 2, explicit strips and fans) and strip_b() (bit 3, indexed lists
+ * autostripped) decide each step with the planner (include/vcr_3dstrip.h) and
+ * call these only with their bit armed and the command FIFO off. Each vertex is
  * vertex_seq()'s words - VcrDd3dTriangle's - through emit(), so packed colour
  * (G58), the credit (G48) and the payload count change both paths at once;
  * an sSetupMode write, when asked, goes in front of the vertex and in the same

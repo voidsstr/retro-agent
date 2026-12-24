@@ -1,4 +1,4 @@
-"""vcr-kmd G49 part A, the d3dprobe side (design
+"""vcr-kmd G49 parts A and B, the d3dprobe side (design
 evidence/d3dplan_1112/designs/G49.md section 6, 2026-12-24, clean-room lane;
 NOT YET RUN on the 86Box bed or on silicon).
 
@@ -21,6 +21,12 @@ pass for the right picture and can fail for a wrong one:
     trips), strip_bigst goes past it early and stays inside the iterator;
   - cull_prims: 40 triangles, 15 culled by D3DCULL_CW and 25 by D3DCULL_CCW,
     every centroid inside its own triangle and outside all the others;
+  - ilist_ab (part B, Diag\\D3DFastSetup bit 3): the 49-triangle indexed list
+    tiles its 6x4 grid (two triangles a quad, one degenerate), one row per
+    pattern as section 6 lists them; the planner the driver runs
+    (vcr_3dstrip.h) continues it as pinned, with culling on and off, so the
+    A/B really draws continued triangles; the y-tie grid is the same list
+    with every grid row on one y; ab_crc is zlib's CRC-32;
   - ab_count / ab_pass on synthetic frames in R5G6B5, X1R5G5B5 and X8R8G8B8:
     a pixel drawn in one copy only, a pixel 2 LSB apart and more than 1 %% of
     pixels at 1 LSB each fail; an empty frame fails;
@@ -34,6 +40,8 @@ pass for the right picture and can fail for a wrong one:
 import argparse
 import asyncio
 import re
+import struct
+import zlib
 import shutil
 import socket
 import subprocess
@@ -97,7 +105,7 @@ PROBE = _read("tools/d3dprobe.c")
 RUN = _read("tools/d3dprobe_run.py")
 
 AB_TESTS = ["strip_ab", "strip_ab_tex", "strip_ab_tex2", "fan_ab", "istrip_ab", "ifan_ab",
-            "cull_prims", "clipfan", "prim_mix"]
+            "cull_prims", "ilist_ab", "clipfan", "prim_mix"]
 ALL_TESTS = AB_TESTS + ["strip_bigst"]
 DEFAULT = ("clear,flat,gouraud,gouraudb,tex,modulate,blend,ztest,bigtex,present,fogtable,"
            "fogvertex,tex2mod,tex2add")
@@ -111,6 +119,7 @@ HARNESS = r'''
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "vcr_3dstrip.h"
 typedef unsigned int DWORD;
 typedef unsigned short WORD;
 typedef enum { D3DPT_TRIANGLELIST = 4, D3DPT_TRIANGLESTRIP = 5, D3DPT_TRIANGLEFAN = 6 } D3DPRIMITIVETYPE;
@@ -174,9 +183,12 @@ static int far_from(DWORD a, DWORD b, int d)
     return 0;
 }
 
-/* a mesh as section 6 needs it: sizes, the grid, copy A's half, unique y,
- * colours that cannot read as the clear, triangles one facing and judgeable */
-static void mesh_ok(const char *name, const ab_mesh *m, int nv, int nt, int facing)
+/* a mesh as section 6 needs it: sizes, the grid, copy A's half, unique y
+ * (but with `ties`), colours that cannot read as the clear, triangles one
+ * facing and judgeable - but the one at `degen` (-1: none), which must repeat
+ * an index and cover nothing */
+static void mesh_ok2(const char *name, const ab_mesh *m, int nv, int nt, int facing, int ties,
+                     int degen)
 {
     int i, j, t, k[3];
     double a;
@@ -190,19 +202,61 @@ static void mesh_ok(const char *name, const ab_mesh *m, int nv, int nt, int faci
         CHECK(v->x >= 0 && v->x <= AB_DX - 1 && v->y >= 0 && v->y <= BB - 1,
               "%s v%d (%g,%g) outside copy A's half", name, i, v->x, v->y);
         CHECK((v->c >> 16 & 255) < 248, "%s v%d R %u: the clear's R5 31", name, i, v->c >> 16 & 255);
-        for (j = 0; j < i; j++)
+        for (j = 0; j < i && !ties; j++)
             CHECK(m->v[j].y != v->y, "%s v%d and v%d share y %g", name, j, i, v->y);
     }
     for (t = 0; t < m->nt; t++) {
         ab_tri(m, t, k);
         for (i = 0; i < 3; i++)
             CHECK(k[i] >= 0 && k[i] < m->nv, "%s tri %d index %d", name, t, k[i]);
+        if (t == degen) {
+            CHECK((k[0] == k[1] || k[1] == k[2] || k[0] == k[2]) && tri_area(m, t) == 0.0,
+                  "%s tri %d: not degenerate", name, t);
+            continue;
+        }
+        CHECK(k[0] != k[1] && k[1] != k[2] && k[0] != k[2], "%s tri %d repeats an index", name, t);
         a = tri_area(m, t);
         CHECK(fabs(a) >= 40.0, "%s tri %d: twice the area %g, too thin to judge", name, t, a);
         if (facing)
             CHECK(facing > 0 ? a > 0 : a < 0, "%s tri %d: area %g, want facing %d", name, t, a,
                   facing);
     }
+}
+
+static void mesh_ok(const char *name, const ab_mesh *m, int nv, int nt, int facing)
+{
+    mesh_ok2(name, m, nv, nt, facing, 0, -1);
+}
+
+/* the indices two triangles of a mesh share */
+static int shared(const ab_mesh *m, int t, int u)
+{
+    int a[3], b[3], i, j, n = 0;
+    ab_tri(m, t, a);
+    ab_tri(m, u, b);
+    for (i = 0; i < 3; i++)
+        for (j = 0; j < 3; j++)
+            n += a[i] == b[j];
+    return n;
+}
+
+/* what the driver's autostrip (strip_b, one DP2 command, no guard trip)
+ * makes of a list: S or C per triangle, and the sSetupMode writes - the
+ * planner it runs, vcr_3dstrip.h, as it is */
+static void plan(const ab_mesh *m, unsigned cull, char *pat, int *modes)
+{
+    vcr_strip s;
+    vcr_strip_step o;
+    int t;
+    vcr_strip_open(&s);
+    *modes = 0;
+    for (t = 0; t < m->nt; t++) {
+        vcr_strip_tri(&s, m->li[3 * t], m->li[3 * t + 1], m->li[3 * t + 2], cull, &o);
+        pat[t] = o.kind == VCR_ST_CONT ? 'C' : 'S';
+        *modes += (int)o.set_mode;
+    }
+    *modes += (int)vcr_strip_close(&s);
+    pat[t] = 0;
 }
 
 /* a checked centroid: well inside its own triangle, outside every other,
@@ -216,7 +270,7 @@ static void centroid_ok(const char *name, const ab_mesh *m, int tri, int occ)
     CHECK(tri_in(m, tri, x, y) >= 2.0, "%s tri %d centroid (%d,%d) %.2f px inside", name, tri, x,
           y, tri_in(m, tri, x, y));
     for (t = 0; t < m->nt; t++)
-        if (t != tri)
+        if (t != tri && tri_area(m, t) != 0.0)       /* a degenerate one covers nothing */
             CHECK(tri_in(m, t, x, y) <= -1.0, "%s tri %d centroid (%d,%d) in tri %d", name, tri,
                   x, y, t);
     if (occ)
@@ -354,7 +408,8 @@ static void ab_cases(D3DFORMAT f, const char *name)
 
 int main(void)
 {
-    ab_mesh m, c[CULL_MESHES], mx[MIX_MESHES], fake;
+    ab_mesh m, c[CULL_MESHES], mx[MIX_MESHES], fake, yt;
+    char pat[AB_MAXT + 1];
     int st, ix, i, j, t, k[3], x, y, n, first_big, occ_n, kept[4], facing[CULL_MESHES][2];
     double sw, sw_tex = 0, sw_tex2 = 0, sw_big = 0, occ_z = 9, l[3], z;
     VT2 cv[3], out[PRIM_TRIS * 3], strip[PRIM_TRIS + 2];
@@ -566,10 +621,98 @@ int main(void)
         printf("CLIP out %d %d,%d %.1f\n", i, clip_out[i][0], clip_out[i][1], d);
     }
 
+    /* ilist_ab (part B): the pattern list */
+    ilist_mesh(&m, 0);
+    CHECK(m.prim == D3DPT_TRIANGLELIST && ILIST_TRIS == 49, "ilist: %d triangles", ILIST_TRIS);
+    mesh_ok2("ilist", &m, 35, 49, -1, 0, ILIST_DEGEN);
+    {
+        int w = ILIST_W + 1, nq[ILIST_W * ILIST_H] = { 0 }, tq[ILIST_W * ILIST_H][2], row,
+            lo_r, hi_r, lo_c, hi_c, q, jumps[ILIST_H] = { 0 };
+        /* two triangles a quad, one quad a triangle, and the row its list place says */
+        for (t = 0; t < m.nt; t++) {
+            if (t == ILIST_DEGEN)
+                continue;
+            ab_tri(&m, t, k);
+            lo_r = lo_c = 99;
+            hi_r = hi_c = -1;
+            for (i = 0; i < 3; i++) {
+                if (k[i] / w < lo_r) lo_r = k[i] / w;
+                if (k[i] / w > hi_r) hi_r = k[i] / w;
+                if (k[i] % w < lo_c) lo_c = k[i] % w;
+                if (k[i] % w > hi_c) hi_c = k[i] % w;
+            }
+            row = t < 2 * ILIST_W + 1 ? 0 : (t - 2 * ILIST_W - 1) / (2 * ILIST_W) + 1;
+            CHECK(hi_r == lo_r + 1 && hi_c == lo_c + 1 && lo_r == row,
+                  "ilist tri %d: not in one quad of row %d", t, row);
+            q = lo_r * ILIST_W + lo_c;
+            if (q >= 0 && q < ILIST_W * ILIST_H && nq[q] < 2)
+                tq[q][nq[q]] = t;
+            if (q >= 0 && q < ILIST_W * ILIST_H)
+                nq[q]++;
+        }
+        for (q = 0; q < ILIST_W * ILIST_H; q++)
+            CHECK(nq[q] == 2 && shared(&m, tq[q][0], tq[q][1]) == 2,
+                  "ilist quad %d: %d triangles, not two on a diagonal", q, nq[q]);
+        /* the patterns: row 0 a strip but at the degenerate; row 1 one jump;
+         * row 2 three fans of 4 around their pivots; row 3 mostly jumps */
+        for (t = 0; t + 1 < m.nt; t++) {
+            int r0 = t < 2 * ILIST_W + 1 ? 0 : (t - 2 * ILIST_W - 1) / (2 * ILIST_W) + 1;
+            int r1 = t + 1 < 2 * ILIST_W + 1 ? 0 : (t - 2 * ILIST_W) / (2 * ILIST_W) + 1;
+            if (r0 != r1 || t == ILIST_DEGEN || t + 1 == ILIST_DEGEN)
+                continue;
+            jumps[r0] += shared(&m, t, t + 1) < 2;
+        }
+        printf("ILIST jumps %d %d %d %d\n", jumps[0], jumps[1], jumps[2], jumps[3]);
+        CHECK(jumps[0] == 0 && jumps[1] == 1 && jumps[2] == 0 && jumps[3] >= 6,
+              "ilist: the rows' jumps %d %d %d %d", jumps[0], jumps[1], jumps[2], jumps[3]);
+        for (t = 4 * ILIST_W + 1; t < 6 * ILIST_W + 1; t++) {     /* row 2: B 5, B 3, B 1 */
+            int pivot = 3 * w + ILIST_W - 1 - 2 * ((t - (4 * ILIST_W + 1)) / 4);
+            ab_tri(&m, t, k);
+            CHECK(k[0] == pivot, "ilist tri %d: not around its pivot %d", t, pivot);
+        }
+        CHECK(shared(&m, ILIST_DEGEN - 1, ILIST_DEGEN) == 3 &&
+              m.li[3 * ILIST_DEGEN] == m.li[3 * ILIST_DEGEN + 1], "ilist: the degenerate");
+    }
+    for (i = 0; i < 4; i++)
+        centroid_ok("ilist", &m, ilist_cen[i], 0);
+    /* the autostrip's plan, culling off and on: it continues every pattern
+     * but the shuffle, writing the fan bit at the fans */
+    {
+        int modes;
+        plan(&m, 0, pat, &modes);
+        printf("PLAN 0 %s %d\n", pat, modes);
+        plan(&m, 1, pat, &modes);
+        printf("PLAN 1 %s %d\n", pat, modes);
+    }
+    /* the y-tie grid: the same list, every grid row on one y */
+    ilist_mesh(&yt, 1);
+    mesh_ok2("ilist y-tie", &yt, 35, 49, -1, 1, ILIST_DEGEN);
+    CHECK(!memcmp(yt.li, m.li, sizeof m.li), "ilist y-tie: another list");
+    for (i = 0; i < yt.nv; i++)
+        CHECK(yt.v[i].y == 20.0f + 36.0f * (float)(i / (ILIST_W + 1)) && yt.v[i].x == m.v[i].x &&
+              yt.v[i].c == m.v[i].c, "ilist y-tie v%d (%g,%g)", i, yt.v[i].x, yt.v[i].y);
+    for (t = 0; t < yt.nt; t++)
+        if (t != ILIST_DEGEN) {
+            ab_tri(&yt, t, k);
+            CHECK((yt.v[k[0]].y == yt.v[k[1]].y) + (yt.v[k[1]].y == yt.v[k[2]].y) +
+                  (yt.v[k[0]].y == yt.v[k[2]].y) == 1, "ilist y-tie tri %d: not two on one y", t);
+        }
+
     /* ab_count / ab_pass */
     ab_cases(D3DFMT_R5G6B5, "565");
     ab_cases(D3DFMT_X1R5G5B5, "1555");
     ab_cases(D3DFMT_X8R8G8B8, "8888");
+
+    /* ab_crc: the two halves of one frame equal; one LSB moves one; zlib's CRC-32 */
+    fmt_set(D3DFMT_R5G6B5);
+    frame_same();
+    CHECK(ab_crc(0) == ab_crc(AB_DX), "ab_crc: the same halves differ");
+    nudge_b(30, 55, 1);
+    CHECK(ab_crc(0) != ab_crc(AB_DX), "ab_crc: one LSB apart, the same CRC");
+    for (i = 0; i < BB * BB; i++)
+        g_px[i] = (DWORD)((unsigned)i * 2654435761u) & 0xffffffu;
+    g_rw = g_rh = BB;
+    printf("CRC %08x %08x\n", ab_crc(0), ab_crc(AB_DX));
 
     /* perf --prim: the scenes */
     for (n = 0; n < 5; n++) {
@@ -656,8 +799,8 @@ def _run_harness(tmp_path, probe=PROBE, strict=True):
     src = tmp_path / "g49probe.c"
     src.write_text(_harness_source(probe))
     exe = tmp_path / "g49probe"
-    r = subprocess.run([cc, "-std=gnu11", "-O1", "-Wall", str(src), "-o", str(exe), "-lm"],
-                       capture_output=True, text=True)
+    r = subprocess.run([cc, "-std=gnu11", "-O1", "-Wall", f"-I{KMD / 'include'}", str(src), "-o", str(exe),
+                        "-lm"], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     if strict:
         assert "warning" not in r.stderr, r.stderr
@@ -686,13 +829,51 @@ def test_the_ab_helpers_judge_right_on_the_host(tmp_path):
     assert float(sw[0]) < 240 and float(sw[1]) < 240 and float(sw[2]) == 3840.0 and sw[3] == "6", sw
     occ = _lines(out, "OCC")[0]
     assert int(occ[0]) > 500 and float(occ[1]) > 0.53, occ
-    # 4 + 4 centroids; 6 inside and 2 outside the clipped triangle
-    assert len(_lines(out, "CENTROID")) == 8, out
+    # 4 + 4 centroids (and ilist_ab's 4: the next test); 6 inside and 2 outside the clipped triangle
+    assert len([ln for ln in _lines(out, "CENTROID") if ln[0] in ("strip_ab", "fan_ab")]) == 8, out
     assert len([ln for ln in _lines(out, "CLIP") if ln[0] == "in"]) == 6
     assert len([ln for ln in _lines(out, "CLIP") if ln[0] == "out"]) == 2
     for fmt in ("565", "1555", "8888"):
         assert ["same", "1200", "0", "0", "0"] in [ln[1:] for ln in _lines(out, "AB") if ln[0] == fmt]
     assert _lines(out, "PRIM") == [["64", "300", "19200"]], out
+
+
+# what the driver's autostrip (Diag\\D3DFastSetup bit 3) makes of ilist_ab's list, one DP2
+# command: row 0 a strip broken only by the degenerate (and the START after it), row 1 two
+# strips around its jump, row 2 one START and eleven fan and strip steps, row 3 the shuffle,
+# STARTs but one; the same with culling on (every triangle counterclockwise, so no pair is
+# inconsistently wound), and 14 sSetupMode writes - the fan bit on and off at row 2's switches
+ILIST_PLAN = "SCCCCCSSCCCCC" "SCCCCCSCCCCC" "SCCCCCCCCCCC" "SSSSCSSSSSSS"
+
+
+def _crc_half(x0):
+    b = bytearray()
+    for y in range(256):
+        for x in range(x0, x0 + 128):
+            b += struct.pack("<I", ((y * 256 + x) * 2654435761) & 0xffffff)
+    return "%08x" % zlib.crc32(bytes(b))
+
+
+def test_ilist_ab_tiles_its_grid_and_the_driver_continues_it(tmp_path):
+    """ilist_ab (G49 part B) from its TRUE source: the 49-triangle list tiles
+    its 6x4 grid - two triangles on a diagonal a quad, every triangle in the
+    row its place in the list says, one degenerate - with the patterns of
+    section 6 (no jump in row 0 but at the degenerate, one in row 1, none in
+    row 2's fans, ten of eleven in row 3's shuffle); the planner the driver
+    runs continues 32 of its 49 triangles (83 vertex commands for 147) with
+    culling off and on, so the A/B really compares continued triangles; the
+    y-tie grid is the same list on rows of one y; the four centroids are
+    inside their triangles; ab_crc is zlib's CRC-32."""
+    rc, out = _run_harness(tmp_path)
+    assert rc == 0 and "PASSED: 0 failure(s)" in out, out
+    assert _lines(out, "ILIST") == [["jumps", "0", "1", "0", "10"]], out
+    plans = {ln[0]: ln[1:] for ln in _lines(out, "PLAN")}
+    assert plans == {"0": [ILIST_PLAN, "14"], "1": [ILIST_PLAN, "14"]}, plans
+    assert ILIST_PLAN.count("C") == 32 and 3 * ILIST_PLAN.count("S") + ILIST_PLAN.count("C") == 83
+    assert len([ln for ln in _lines(out, "CENTROID") if ln[0] == "ilist"]) == 4, out
+    assert _lines(out, "CRC") == [[_crc_half(0), _crc_half(128)]], out
+    # the frame's centroids are the harness's: one list, in the pure part
+    assert re.search(r"^static const int ilist_cen\[4\] = \{ 2, 15, 30, 44 \};", PROBE, re.M)
 
 
 # ---- the source: explicit tests, the alias, the frame each draws -------------------------
@@ -715,8 +896,9 @@ def test_the_strip_tests_are_explicit_and_wired():
     for name, fn in (("cull_prims", "test_cull_prims"), ("clipfan", "test_clipfan"),
                      ("prim_mix", "test_prim_mix")):
         assert re.search(r'!strcmp\(t, "%s"\)\) \{\s*%s\(t\);' % (name, fn), rt), name
-    # part B's indexed-list test is not built
-    assert "ilist_ab" not in _code(PROBE)
+    # part B's indexed-list test: its own function, dispatched once, never a test_ab mesh
+    assert re.search(r'\} else if \(!strcmp\(t, "ilist_ab"\)\) \{\s*test_ilist_ab\(t\);', rt)
+    assert _code(PROBE).count("test_ilist_ab(") == 2          # the definition and the call
 
 
 def test_each_ab_frame_draws_both_copies_and_reads_them_back():
@@ -744,6 +926,21 @@ def test_each_ab_frame_draws_both_copies_and_reads_them_back():
     assert "IDirect3DDevice8_DrawIndexedPrimitiveUP(g_dev, m->prim, 0, m->nv, m->nt, idx, D3DFMT_INDEX16," in da
     dl = _code(_fn(PROBE, "static void ab_draw_list("))
     assert "IDirect3DDevice8_DrawPrimitiveUP(g_dev, D3DPT_TRIANGLELIST, m->nt, buf, stride);" in dl
+    il = _code(_fn(PROBE, "static void test_ilist_ab("))
+    # the pattern list at NONE and CW, the y-tie grid at NONE: copy A indexed,
+    # copy B its list; the cull mode put back before the frame is read; the
+    # centroids only of frame 1 and only if read; the CRC verdict of frame 3
+    assert "{ D3DCULL_NONE, D3DCULL_CW, D3DCULL_NONE }" in il and "ilist_mesh(&m, f == 2);" in il
+    assert il.index("D3DRS_CULLMODE, mode[f]") < il.index("ab_draw_a(&m, 0, 1);") < \
+        il.index("ab_draw_list(&m, 0, (float)AB_DX);") < il.index("D3DRS_CULLMODE, D3DCULL_NONE") < \
+        il.index("read = ab_frame_end();") < il.index("ab_check(t, name[f]);")
+    assert "for (f = 0; f < 3 && !g_focus_lost; f++)" in il and "if (f == 0 && read)" in il
+    assert "ab_centroid(t, &m, ilist_cen[i]);" in il and "if (f == 2)\n            ab_exact(t, name[f]);" in il
+    ex = _code(_fn(PROBE, "static int ab_exact("))
+    assert "int whole = g_rw >= 2 * AB_DX && g_rh >= BB, ok;" in ex
+    assert "ok = whole && r.covered > 0 && ca == cb;" in ex
+    assert ex.index("ab_count(&r);") < ex.index("ok = whole")
+    assert "ca = ab_crc(0);" in ex and "cb = ab_crc(AB_DX);" in ex
     tx = _code(_fn(PROBE, "static void ab_textures_off("))
     for s in ("D3DTSS_COLOROP, D3DTOP_DISABLE", "SetTexture(g_dev, 0, NULL)", "SetTexture(g_dev, 1, NULL)",
               "untextured();"):

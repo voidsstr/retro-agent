@@ -960,32 +960,32 @@ ULONG VcrDdFifoEscape(VCR_PDEV *pd, ULONG cjIn, PVOID pvIn, ULONG cjOut, PVOID p
 
 /* Diag\\D3DFastSetup (designs G48/G58, include/vcr_ioctl.h VCR_FS_*), armed
  * once the register window is mapped and the engine judged usable: the
- * IMPLEMENTED bits only (a reserved G49 / G58 part C bit armed on this build
- * does nothing), VERIFY and NORESERVE only with the credit itself, and
- * nothing at all on an engine that is off. Any chip: the setup unit, sARGB
- * (0x26c in the GPL h3 and h5 h3regs.h alike) and status[4:0] are the
- * Banshee's, the Voodoo3's and the VSA-100's. The credit's reserve is the PCI
- * FIFO low-water mark the chip holds (fifo_mark), read ONLY when the credit is
- * armed: with bit 1 clear this adds no register access at all. The mark is NOT
- * fixed for the PDEV's life - h5 Glide's hwcInitVideo rewrites it at every
- * grSstWinOpen from SST_PCI_LOWTHRESH (capped at 15) and nothing restores it -
- * so it is read again after every other user of the chip (credit_follow). The
- * credit is REFUSED, the rest of the word kept, on a FIFO where a take of
- * VCR_CR_TAKE_MAX would not fit above the whole reserve in an empty FIFO
- * (vcr_cr_fits: full < reserve + 12 - a dead bus's mark of 31, a free count
- * learned short): the proven path, never a reserve cut below the mark. One
- * line, 513 what 33: b = the bits armed, c = the word as read (c & ~b: the
- * bits not acted on - reserved, needing bit 1, or a refused credit's), d = the
- * reserve; the text adds the learned free count ("full"), so a refusal says
- * why. It names the armed bits, so it fits the ring's 95 characters whatever
- * the word */
+ * IMPLEMENTED bits only (a reserved G58 part C bit armed on this build does
+ * nothing), VERIFY and NORESERVE only with the credit itself, NOGUARD only
+ * with G49's bit 2 or 3, and nothing at all on an engine that is off. Any
+ * chip: the setup unit, sARGB (0x26c in the GPL h3 and h5 h3regs.h alike) and
+ * status[4:0] are the Banshee's, the Voodoo3's and the VSA-100's. The credit's
+ * reserve is the PCI FIFO low-water mark the chip holds (fifo_mark), read ONLY
+ * when the credit is armed: with bit 1 clear this adds no register access at
+ * all. The mark is NOT fixed for the PDEV's life - h5 Glide's hwcInitVideo
+ * rewrites it at every grSstWinOpen from SST_PCI_LOWTHRESH (capped at 15) and
+ * nothing restores it - so it is read again after every other user of the chip
+ * (credit_follow). The credit is REFUSED, the rest of the word kept, on a FIFO
+ * where a take of VCR_CR_TAKE_MAX would not fit above the whole reserve in an
+ * empty FIFO (vcr_cr_fits: full < reserve + 12 - a dead bus's mark of 31, a
+ * free count learned short): the proven path, never a reserve cut below the
+ * mark. One line, 513 what 33: b = the bits armed, c = the word as read
+ * (c & ~b: the bits not acted on - reserved, needing bit 1, or a refused
+ * credit's), d = the reserve; the text adds the learned free count ("full"),
+ * so a refusal says why. It names the armed bits, so it fits the ring's 95
+ * characters whatever the word */
 static void fast_arm(VCR_PDEV *pd, ULONG word)
 {
     ULONG fast = pd->g2d_ok ? word & VCR_FS_IMPLEMENTED : 0, refused = 0;
     if (!(fast & VCR_FS_CREDIT))
         fast &= ~(VCR_FS_VERIFY | VCR_FS_NORESERVE);
-    if (!(fast & VCR_FS_STRIP))
-        fast &= ~VCR_FS_NOGUARD;            /* the guard's test switch: nothing without bit 2 */
+    if (!(fast & (VCR_FS_STRIP | VCR_FS_AUTOSTRIP)))
+        fast &= ~VCR_FS_NOGUARD;            /* the guard's test switch: none without 2 or 3 */
     vcr_cr_drop(&pd->cr);
     pd->cr.stale = 0;
     pd->cr.full = pd->g2d_fifo_full;
@@ -1007,6 +1007,11 @@ static void fast_arm(VCR_PDEV *pd, ULONG word)
     if (fast & VCR_FS_STRIP)
         VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 52, fast, word, (fast & VCR_FS_NOGUARD) ? 0 : 1,
               "armed: D3DFastSetup bit 2 - strip and fan continuation, S/W guard %s",
+              (fast & VCR_FS_NOGUARD) ? "OFF (test only)" : "on");
+    /* G49 part B (bit 3, default OFF, independent of bit 2): its own line too */
+    if (fast & VCR_FS_AUTOSTRIP)
+        VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 54, fast, word, (fast & VCR_FS_NOGUARD) ? 0 : 1,
+              "armed: D3DFastSetup bit 3 - autostrip of indexed lists, S/W guard %s",
               (fast & VCR_FS_NOGUARD) ? "OFF (test only)" : "on");
 }
 

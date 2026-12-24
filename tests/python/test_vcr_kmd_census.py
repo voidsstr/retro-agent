@@ -11,12 +11,16 @@ sections 4.1 and 4.6. What is pinned here:
 - the new 513 'what' codes 45-50 are used once each, documented in
   vcr_events.h and registered in vcr_ioctl.h, and vcrlog decodes the lines;
 - NOTHING on the drawing path changed: walk()'s tri()/imm_tri() lines are
-  the old ones, the census writes no register, never calls prepare(), and
-  Diag\\D3DFastSetup bit 3 stays reserved and unread. Bit 2 is G49 PART A
-  since 2026-12-24 (default off): with it set, strip_a() drives the chip
-  from the same planner state; with it clear - as here - strip_a() returns
-  0 before anything and the drawing path is today's, proven against the
-  build before it by tests/python/test_vcr_kmd_strip_a.py. Proven by running
+  the old ones, the census writes no register and never calls prepare().
+  Diag\\D3DFastSetup bit 2 is G49 PART A since 2026-12-24 (default off):
+  with it set, strip_a() drives the chip from the same planner state; with
+  it clear - as here - strip_a() returns 0 before anything and the drawing
+  path is today's, proven against the build before it by
+  tests/python/test_vcr_kmd_strip_a.py. Bit 3 is G49 PART B since the same
+  day (default off, independent of bit 2): with it set, strip_b() drives the
+  chip for the indexed lists; with it clear - as here - strip_b() returns 0
+  before anything, proven against part A's tree by
+  tests/python/test_vcr_kmd_strip_b.py. Proven by running
   the TRUE walk cases - today's and the FROZEN ones of origin/master 870ff1bd
   (2026-12-23, before the census) - side by side over random DP2 streams on
   the true tri()/imm_tri()/prepare(): the same triangles, in the same order,
@@ -30,7 +34,8 @@ The planner itself is checked against an independent model of the setup
 unit by tests/native/test_vcr_kmd_strip.c. NOT modelled by the census, and
 said so in its log line: the continuation guard of section 4.2 (S/W or T/W
 past 256), so its vertex counts are an upper bound on that axis - except for
-the primitives part A sent (bit 2), whose guard restarts reach the planner.
+the primitives part A sent (bit 2) and the lists part B sent (bit 3), whose
+guard restarts reach the planner.
 """
 import re
 import shutil
@@ -185,8 +190,8 @@ OLD_DRAW_LINES = (
 CENSUS_FUNCS = ("static ULONG cs_sat(", "static ULONG cs_x3(", "static void census_log(",
                 "static int strip_ok(", "static int cs_idx_ok(", "static void cs_begin(",
                 "static ULONG cs_family(", "static void cs_a_begin(", "static void cs_a_tri(",
-                "static void cs_a_end(", "static void cs_b_begin(", "static void cs_b_tri(",
-                "static void cs_b_end(")
+                "static void cs_a_end(", "static void cs_b_begin(", "static void cs_b_count(",
+                "static void cs_b_tri(", "static void cs_b_end(")
 
 
 # ---- the planner header -----------------------------------------------------------------
@@ -280,9 +285,15 @@ def test_the_walkers_draw_calls_are_unchanged():
               "for (i = strip_a(w, &cp, n, 0, NULL, v); i < n && w->stride; i++) {")    # IMM
     assert [cases.count(l) for l in part_a] == [2, 1, 1]
     assert cases.count("strip_a(") == 4 and cases.count("            strip_a_end(w, &cp);\n") == 4
+    # part B's two (G49 part B, bit 3: IL and IL2) at strip_b(), which with bit
+    # 3 clear returns 0 before anything (test_vcr_kmd_strip_b.py)
+    part_b = ("for (i = strip_b(w, &cp, n, p, 8, 0); i < n; i++) {",          # IL
+              "for (i = strip_b(w, &cp, n, p, 6, s); i < n; i++) {")          # IL2
+    assert [cases.count(l) for l in part_b] == [1, 1]
+    assert cases.count("strip_b(") == 2 and cases.count("            strip_b_end(w, &cp);\n") == 2
 
     def as_old(text):
-        return re.sub(r"for \(i = strip_a\(w, &cp, n, [^;]*\); ", "for (i = 0; ", text)
+        return re.sub(r"for \(i = strip_[ab]\(w, &cp, n, [^;]*\); ", "for (i = 0; ", text)
 
     for loop in ("for (i = 0; i < n; i++)", "for (i = 0; i < n && w->stride; i++)"):
         assert as_old(cases).count(loop) == FROZEN_OLD_CASES.count(loop), loop
@@ -296,8 +307,8 @@ def test_the_walkers_draw_calls_are_unchanged():
         in_call = census and not l.endswith(";")
         if l in olds or l == "}" or l.endswith("{") and l[:-1].strip() in olds:
             continue                              # the old code, a brace for a loop body
-        if l == "strip_a_end(w, &cp);":
-            continue                              # part A's: nothing unless strip_a() sent
+        if l in ("strip_a_end(w, &cp);", "strip_b_end(w, &cp);"):
+            continue                              # parts A and B: nothing unless they sent
         assert census or l in ("ULONG t0 = c->tris;",
                                "ULONG s, fan = op == D3DNTDP2OP_INDEXEDTRIANGLEFAN;",
                                # the IMM pad NEEDed before p steps over it
@@ -338,9 +349,10 @@ def test_the_census_writes_no_register_and_calls_no_prepare():
     assert "c->cs_first++;" in g53 and "c->cs_mid++;" in g53 and "w->state_sent = 1;" in g53
     for bad in ("VcrDd", "w3(", "regs", "target"):
         assert bad not in g53, bad
-    # no sSetupMode write was added but part A's: the state's one write, as
-    # before, and the two G49 part A sends (the mode before a strip/fan vertex,
-    # and putting it back) - reached only from strip_a()/strip_a_end(), bit 2
+    # no sSetupMode write was added but G49's: the state's one write, as
+    # before, and the two G49 sends (the mode before a strip/fan vertex, and
+    # putting it back) - reached only from strip_a()/strip_a_end() (bit 2) and
+    # strip_b()/strip_b_end() (bit 3)
     disp = {f.name: _code(f.read_text(encoding="latin-1")) for f in (KMD / "display").glob("*.c")}
     writes = [(n, m.group(0)) for n, s in disp.items() for m in re.finditer(r"w3\([^;]*SSETUPMODE[^;]*;", s)]
     assert writes == [("vcrdd_3d.c", "w3(pd, V3D_SSETUPMODE, r->setupMode);")], writes
@@ -350,10 +362,13 @@ def test_the_census_writes_no_register_and_calls_no_prepare():
     e3d = disp["vcrdd_3d.c"]
     assert ".off = V3D_SSETUPMODE;" in _fn(e3d, "static ULONG st_vertex(")
     assert ".off = V3D_SSETUPMODE;" in _fn(e3d, "BOOL VcrDd3dSetupMode(")
-    # the fan bit is set on the chip by part A alone
+    # the fan bit is set on the chip by parts A and B alone, once each
     fans = [(n, len(re.findall(r"\bSM_FAN\b", s))) for n, s in disp.items() if "SM_FAN" in s]
-    assert fans == [("vcrdd_d3d.c", 1)], fans
+    assert fans == [("vcrdd_d3d.c", 2)], fans
     assert "cp->mode | SM_FAN" in _code(_fn(D3D, "static ULONG strip_a("))
+    assert "cp->mode | (o.fan ? SM_FAN : 0)" in _code(_fn(D3D, "static ULONG strip_b("))
+    for f in ("static void strip_a_end(", "static void strip_b_end("):
+        assert "SM_FAN" not in _code(_fn(D3D, f)), f        # put back: the state's own mode
 
 
 def test_part_b_culls_exactly_where_compute_regs_sets_sm_cull():
@@ -376,29 +391,31 @@ def test_part_b_culls_exactly_where_compute_regs_sets_sm_cull():
     assert re.fullmatch(r"cull == D3DCULL_\w+ \|\| cull == D3DCULL_\w+", m.group(1)), m.group(1)
 
 
-def test_d3dfastsetup_bit_3_stays_reserved_and_unread_and_bit_2_is_read_where_part_a_is():
-    """Bit 3 (part B, autostrip) is reserved: nothing reads it. Bit 2 (part A,
-    2026-12-24, default off) is read in exactly two places - fast_arm, which
-    arms it (and its test-only guard switch, bit 8), and strip_a(), which acts
-    on it; the guard switch is read where the guard is."""
+def test_d3dfastsetup_bits_2_and_3_are_read_where_parts_a_and_b_are():
+    """Bit 2 (part A, 2026-12-24, default off) and bit 3 (part B, autostrip,
+    the same day, default off) are each read in exactly two places - fast_arm,
+    which arms them (and their test-only guard switch, bit 8, which needs one
+    of them), and strip_a() / strip_b(), which act on them; the guard switch
+    is read where the guard is. Nothing is reserved but PRUNE (bit 7)."""
     assert re.search(r"#define VCR_FS_STRIP\s+0x04u", IOH)
     assert re.search(r"#define VCR_FS_AUTOSTRIP\s+0x08u", IOH)
     assert re.search(r"#define VCR_FS_NOGUARD\s+0x100u", IOH)
-    assert re.search(r"#define VCR_FS_RESERVED\s+\(VCR_FS_AUTOSTRIP \| VCR_FS_PRUNE\)", IOH)
+    assert re.search(r"#define VCR_FS_RESERVED\s+\(VCR_FS_PRUNE\)", IOH)
     reads = {}
     for part in ("display", "miniport", "common"):
         for f in (KMD / part).glob("*.[ch]"):
             code = _code(f.read_text(encoding="latin-1"))
-            assert "VCR_FS_AUTOSTRIP" not in code, f.name
-            for bit in ("VCR_FS_STRIP", "VCR_FS_NOGUARD"):
+            for bit in ("VCR_FS_STRIP", "VCR_FS_AUTOSTRIP", "VCR_FS_NOGUARD"):
                 if bit in code:
                     reads[(f.name, bit)] = len(re.findall(rf"\b{bit}\b", code))
-    assert reads == {("vcrdd_2d.c", "VCR_FS_STRIP"): 2, ("vcrdd_2d.c", "VCR_FS_NOGUARD"): 3,
-                     ("vcrdd_d3d.c", "VCR_FS_STRIP"): 1, ("vcrdd_3d.c", "VCR_FS_NOGUARD"): 1}, reads
+    assert reads == {("vcrdd_2d.c", "VCR_FS_STRIP"): 2, ("vcrdd_2d.c", "VCR_FS_AUTOSTRIP"): 2,
+                     ("vcrdd_2d.c", "VCR_FS_NOGUARD"): 5, ("vcrdd_d3d.c", "VCR_FS_STRIP"): 1,
+                     ("vcrdd_d3d.c", "VCR_FS_AUTOSTRIP"): 1, ("vcrdd_3d.c", "VCR_FS_NOGUARD"): 1}, reads
     d2 = _code((KMD / "display" / "vcrdd_2d.c").read_text(encoding="latin-1"))
-    assert d2.count("VCR_FS_STRIP") == _code(_fn(d2, "static void fast_arm(")).count("VCR_FS_STRIP")
-    assert d2.count("VCR_FS_NOGUARD") == _code(_fn(d2, "static void fast_arm(")).count("VCR_FS_NOGUARD")
+    for bit in ("VCR_FS_STRIP", "VCR_FS_AUTOSTRIP", "VCR_FS_NOGUARD"):
+        assert d2.count(bit) == _code(_fn(d2, "static void fast_arm(")).count(bit), bit
     assert "VCR_FS_STRIP" in _code(_fn(D3D, "static ULONG strip_a("))
+    assert "VCR_FS_AUTOSTRIP" in _code(_fn(D3D, "static ULONG strip_b("))
     e3d = _code((KMD / "display" / "vcrdd_3d.c").read_text(encoding="latin-1"))
     assert "VCR_FS_NOGUARD" in _fn(e3d, "static ULONG st_big(")
 
@@ -428,13 +445,13 @@ def test_the_new_what_codes_are_unique_documented_and_registered():
         assert n == 1, what
         assert f"VCR_EV_DD_D3D, {what}," in cl, what
     used = sorted({int(w) for s in disp for w in re.findall(r"VCR_EV_DD_D3D, (\d+),", s)})
-    assert max(used) == 52, used        # 51-52: G49 part A's (test_vcr_kmd_strip_a.py); no more
+    assert max(used) == 54, used        # 51-52 G49 part A's, 53-54 part B's (test_vcr_kmd_strip_b.py)
     desc = re.search(r'VCR_EVENT\(VCR_EV_DD_D3D,\s*513,\s*"([^"]*)"\)', EVH).group(1)
     for text in ("45 G49 census", "46 G49 part A in shadow", "47 G49 part B in shadow",
                  "48 G49 shadow refusals", "49 G49 vertices", "50 G53 state sends"):
         assert text in desc, text
     # the allocation register names the range and moves its pointer on
-    assert "45-50: G49's census" in IOH and "next free 513 what 53" in IOH
+    assert "45-50: G49's census" in IOH and "next free 513 what 55" in IOH
     assert "next free 513 what 45" not in IOH and "next free 513 what 51" not in IOH
 
 
@@ -481,9 +498,10 @@ HARNESS = r'''
 /* G49's census and the DP2 walk's drawing cases from their TRUE source:
  * vcrdd_d3d.c's tri(), imm_tri(), prepare(), payload(), set_rs(), rw(),
  * rd(), the census helpers, census_log() and ctx_free(), part A's strip_a(),
- * strip_a_end() and strip_a_log() (D3DFastSetup bit 2: CLEAR here, every
- * other bit set - so part A sends nothing, and its chip calls are faked to
- * count that they never ran), its structs and
+ * strip_a_end() and strip_a_log() and part B's strip_b(), strip_b_end() and
+ * strip_b_log() (D3DFastSetup bits 2 and 3: CLEAR here, every other bit set -
+ * so parts A and B send nothing, and their chip calls are faked to count that
+ * they never ran), its structs and
  * limits, the walk's RENDERSTATE case and drawing cases - TODAY's and the
  * frozen ones of origin/master 870ff1bd - pasted in by the test. Faked:
  * prepare()'s callees (nothing armed), the chip (VcrDd3dTarget/State count
@@ -596,8 +614,9 @@ static BOOL VcrDd3dTriangle(VCR_PDEV *pd, const vcr3d_draw *d, const UCHAR *a, c
     nrec++;
     return !(fail_mod && nrec % fail_mod == fail_at);   /* the planned failure */
 }
-/* G49 part A's chip calls (vcrdd_3d.c): D3DFastSetup bit 2 is clear in this
- * program, so strip_a() must never reach them - counted, never reset */
+/* G49 parts A's and B's chip calls (vcrdd_3d.c): D3DFastSetup bits 2 and 3
+ * are clear in this program, so strip_a() and strip_b() must never reach
+ * them - counted, never reset */
 static int n_part_a;
 static ULONG VcrDd3dStripStart(VCR_PDEV *pd, const vcr3d_draw *d, ULONG smode, const UCHAR *a,
                                const UCHAR *b, const UCHAR *v2)
@@ -757,7 +776,7 @@ static void world(ULONG nverts, ULONG stride, int drawable)
 {
     memset(&P, 0, sizeof P);
     P.g2d_ok = 1;
-    P.d3d_fast = ~VCR_FS_STRIP;                         /* every D3DFastSetup bit but part A's */
+    P.d3d_fast = ~(VCR_FS_STRIP | VCR_FS_AUTOSTRIP);    /* every D3DFastSetup bit but G49's */
     memset(g_ctx, 0, sizeof g_ctx);
     C = &g_ctx[0];
     C->in_use = 1;
@@ -1430,14 +1449,16 @@ int main(void)
     t_part_b_counts();
     t_g53_counts();
     t_the_log();
-    CHECK_EQ(n_part_a, 0);                              /* part A sent nothing, anywhere */
+    CHECK_EQ(n_part_a, 0);                              /* parts A and B sent nothing, anywhere */
     printf("%s: %d failure(s)\n", fails ? "FAILED" : "PASSED", fails);
     return fails != 0;
 }
 '''
 
 PART_A_FUNCS = ("static void cs_a_count(", "static void strip_a_log(",
-                "static const UCHAR *st_vtx(", "static ULONG strip_a(", "static void strip_a_end(")
+                "static const UCHAR *st_vtx(", "static ULONG strip_a(", "static void strip_a_end(",
+                # part B's (bit 3, 2026-12-24)
+                "static void strip_b_log(", "static ULONG strip_b(", "static void strip_b_end(")
 HARNESS_FUNCS = ("static WORD rw(", "static DWORD rd(", "static void payload(",
                  "static BOOL prepare(", "static void tri(", "static const UCHAR *imm_tri(",
                  "static void set_rs(") + CENSUS_FUNCS + ("static void ctx_free(",) + PART_A_FUNCS
@@ -1455,20 +1476,21 @@ def _rs_case(walk):
 def _program():
     consts = [_define(D3D, n) for n in HARNESS_CONSTS]
     consts.append(_define(IOH, "VCR_DDE_FG_CTX_GONE"))
-    consts += [_define(IOH, "VCR_FS_STRIP")]
+    consts += [_define(IOH, "VCR_FS_STRIP"), _define(IOH, "VCR_FS_AUTOSTRIP")]
     consts += [_define(D3H, n) for n in ("VCR3D_NO_MODE", "VCR3D_ST_FAIL", "VCR3D_ST_OK",
                                          "VCR3D_ST_BIG", "VCR3D_ST_RESTART")]
     types = [_struct(D3H, n) for n in ("vcr3d_target", "vcr3d_regs", "vcr3d_draw")]
     types += [_struct(D3D, n) for n in ("vcr_d3dctx", "dp2walk", "cs_prim")]
     order = ("static WORD rw(", "static DWORD rd(", "static ULONG cs_sat(", "static ULONG cs_x3(",
-             "static void census_log(", "static void strip_a_log(", "static void ctx_free(",
-             "static void payload(",
+             "static void census_log(", "static void strip_a_log(", "static void strip_b_log(",
+             "static void ctx_free(", "static void payload(",
              "static BOOL prepare(", "static void tri(", "static const UCHAR *imm_tri(",
              "static void set_rs(", "static int strip_ok(", "static int cs_idx_ok(",
              "static void cs_begin(", "static ULONG cs_family(", "static void cs_a_begin(",
              "static void cs_a_count(", "static void cs_a_tri(", "static void cs_a_end(",
-             "static void cs_b_begin(", "static void cs_b_tri(", "static void cs_b_end(",
-             "static const UCHAR *st_vtx(", "static ULONG strip_a(", "static void strip_a_end(")
+             "static void cs_b_begin(", "static void cs_b_count(", "static void cs_b_tri(",
+             "static void cs_b_end(", "static const UCHAR *st_vtx(", "static ULONG strip_a(",
+             "static void strip_a_end(", "static ULONG strip_b(", "static void strip_b_end(")
     assert set(order) == set(HARNESS_FUNCS)
     funcs = [f"/* ---- vcrdd_d3d.c: {sig.strip('(')} */\n" + _fn(D3D, sig) for sig in order]
     return (HARNESS.replace("/*@CONSTS@*/", "".join(consts)).replace("/*@TYPES@*/", "\n".join(types))

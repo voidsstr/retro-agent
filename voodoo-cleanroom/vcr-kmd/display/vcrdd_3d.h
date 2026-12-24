@@ -75,8 +75,8 @@ BOOL VcrDd3dClear(VCR_PDEV *pd, const vcr3d_target *t, ULONG what, ULONG argb, U
                   const RECTL *rc, ULONG n);
 BOOL VcrDd3dTriangle(VCR_PDEV *pd, const vcr3d_draw *d, const UCHAR *a, const UCHAR *b,
                      const UCHAR *c);
-/* G49 part A (Diag\D3DFastSetup bit 2, design 4.2): the strip and fan
- * emitter. StripStart writes VcrDd3dTriangle's sequence - a vertex and
+/* G49 parts A and B (Diag\D3DFastSetup bits 2 and 3, design 4.2): the strip
+ * and fan emitter. StripStart writes VcrDd3dTriangle's sequence - a vertex and
  * sBeginTriCMD, then two with sDrawTriCMD - StripNext one vertex and
  * sDrawTriCMD; smode != VCR3D_NO_MODE writes sSetupMode = smode before the
  * first vertex, in the same reservation. The same builder (vertex_seq) and

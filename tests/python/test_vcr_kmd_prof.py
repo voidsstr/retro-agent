@@ -239,5 +239,5 @@ def test_the_report_lines_fit_the_ring():
     # D3DFastSetup (G48/G58) took 33-37 right after them (was 33)
     # 38-40 went to the tiled render targets (2026-12-08): the register moved on
     # (41-44 the surface handle table, 45-50 G49's census, 2026-12-23,
-    # 51-52 G49 part A, 2026-12-24)
-    assert "next free 513 what 53" in IOH
+    # 51-52 G49 part A and 53-54 G49 part B, 2026-12-24)
+    assert "next free 513 what 55" in IOH

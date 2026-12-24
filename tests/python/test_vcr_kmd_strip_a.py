@@ -18,7 +18,11 @@ tree around a traced model of the PCI FIFO:
    every explicit word that has bit 2 clear: every register write and every
    status read, in order, the same - and the counters, the census and every
    log line. A clone without that commit compares against the frozen digest
-   of the base tree's run (FROZEN_DIGEST) instead.
+   of the base tree's run (FROZEN_DIGEST) instead. Bit 3 is G49 part B's
+   since 2026-12-24 (indexed lists, VCR_FS_AUTOSTRIP), so the words here
+   have it clear too - its own proofs, against part A's tree, are
+   tests/python/test_vcr_kmd_strip_b.py; this side pastes part B's
+   functions (strip_b, strip_b_end, strip_b_log, cs_b_count), unarmed.
 
 2. THE SAME TRIANGLES. With bit 2 set, the register stream is fed to an
    independent model of the setup unit (the register-level twin of
@@ -85,10 +89,15 @@ BASE = "25830b52"           # origin/master 2026-12-24: the census, no part A
 # md5 of the base tree's proof-1 lines (its register stream, counters and log
 # lines, case by case: the program's E lines, which must equal its D lines) -
 # what a clone without BASE compares against. Changing the streams or the
-# fakes changes them: recompute with BASE present, from the E lines
-FROZEN_DIGEST = "7dde39f6c5e2648e517bcb52cec79487"
+# fakes changes them: recompute with BASE present, from the E lines. Changed
+# 2026-12-24 by G49 part B, which took bit 3: the words with bit 3 set (0x08,
+# 0x18b, 0xfffffffb in P1W; 0x0c, 0x1f, 0xffffffff in P2W) became 0x200,
+# 0x183, 0xfffffff3 and 0x24, 0x37, 0xfffffff7 - the old digests were
+# 7dde39f6c5e2648e517bcb52cec79487 and 912ff401a9b6ba4e2bd2162ba4a880f3, the
+# line count is the same
+FROZEN_DIGEST = "8a15939e290c43af0b6cb9faa4eedb84"
 FROZEN_LINES = 21712
-FROZEN_QUICK = "912ff401a9b6ba4e2bd2162ba4a880f3"   # the shorter run the mutation tests use
+FROZEN_QUICK = "43267506899c89cca7c6d21d93252897"   # the shorter run the mutation tests use
 # what the full run exercised at least (STATS) - so a proof that quietly stops
 # seeing continuations, culling, the guard or stalls fails instead of passing
 FLOORS = {"live": 15000, "cont": 40000, "cont_cull_drawn": 12000, "cont_culled": 12000,
@@ -215,6 +224,7 @@ typedef struct {
     hu32 cs_cmds[8], cs_tris[8], st[6], au[6], cs_first, cs_mid;
     hu32 live[4];       /* part A sent: prims, tris, vertices, S/W trips (0 on the base side) */
     hu32 recov;         /* proof 3: the stalls the guard recovered (after live[]: not in h_res) */
+    hu32 blive[4];      /* part B sent: lists, tris, vertices, S/W trips (0 where it is absent) */
 } hres;
 int run_base(const hcase *k, hres *r);
 int run_new(const hcase *k, hres *r);
@@ -517,6 +527,10 @@ int RUN_NAME(const hcase *k, hres *r)
 #ifdef HAVE_PART_A
     r->live[0] = c->st_live_prims; r->live[1] = c->st_live_tris;
     r->live[2] = c->st_live_verts; r->live[3] = c->st_live_trips;
+#endif
+#ifdef HAVE_PART_B
+    r->blive[0] = c->au_live_prims; r->blive[1] = c->au_live_tris;
+    r->blive[2] = c->au_live_verts; r->blive[3] = c->au_live_trips;
 #endif
     ctx_free(c);                        /* 513 what 2, the census, 51, 34/35 */
     r->pk3 = (hu32)pk3_calls;
@@ -1135,20 +1149,26 @@ static void v_t1(hu32 i, float t)
 
 /* ---- the words ---- */
 #define FS_STRIP 0x04u
+#define FS_AUTOSTRIP 0x08u
 #define FS_NOGUARD 0x100u
+/* fast_arm's rule (since 2026-12-24 bit 3 is implemented: part B, NOGUARD with bit 2 or 3).
+ * Every word below has bit 3 CLEAR - part B is test_vcr_kmd_strip_b.py's - so the base
+ * tree, which had no bit 3, is still the whole answer for each of them */
 static hu32 armed_new(hu32 w)
 {
-    hu32 f = w & 0x177u;
+    hu32 f = w & 0x17fu;
     if (!(f & 0x02u))
         f &= ~0x60u;
-    if (!(f & FS_STRIP))
+    if (!(f & (FS_STRIP | FS_AUTOSTRIP)))
         f &= ~FS_NOGUARD;
     return f;
 }
-static const hu32 P1W[] = { 0x00, 0x01, 0x02, 0x03, 0x08, 0x10, 0x11, 0x12, 0x13, 0x22, 0x42,
-                            0x53, 0x80, 0x100, 0x111, 0x18b, 0xfffffffbu };
-static const hu32 P2W[] = { 0x04, 0x05, 0x06, 0x07, 0x0c, 0x14, 0x15, 0x16, 0x17, 0x1f, 0x26,
-                            0x56, 0x84, 0x104, 0x115, 0x117, 0xffffffffu };
+/* bit 2 clear (and bit 3): 0x200 a free bit, 0x183 and 0xfffffff3 every other */
+static const hu32 P1W[] = { 0x00, 0x01, 0x02, 0x03, 0x200, 0x10, 0x11, 0x12, 0x13, 0x22, 0x42,
+                            0x53, 0x80, 0x100, 0x111, 0x183, 0xfffffff3u };
+/* bit 2 set, bit 3 clear: 0x24 (VERIFY without the credit), 0x37, 0xfffffff7 every other */
+static const hu32 P2W[] = { 0x04, 0x05, 0x06, 0x07, 0x24, 0x14, 0x15, 0x16, 0x17, 0x37, 0x26,
+                            0x56, 0x84, 0x104, 0x115, 0x117, 0xfffffff7u };
 #define NP1 (int)(sizeof P1W / sizeof P1W[0])
 #define NP2 (int)(sizeof P2W / sizeof P2W[0])
 static int have_base;
@@ -1174,9 +1194,11 @@ static void proof1(hu32 word, int absent)
     run(1, &K, &SB, 1);
     if (SB.r.live[0] || SB.r.live[1] || SB.r.live[2] || SB.r.live[3])
         fail("P1_LIVE", "part A sent with bit 2 clear: %u prims", SB.r.live[0]);
+    if (SB.r.blive[0] || SB.r.blive[1] || SB.r.blive[2] || SB.r.blive[3])
+        fail("P1_LIVE", "part B sent with bit 3 clear: %u lists", SB.r.blive[0]);
     for (i = 0; i < SB.nlg && i < LGMAX; i++)
-        if (SB.lg[i].code == VCR_EV_DD_D3D && (SB.lg[i].a == 51 || SB.lg[i].a == 52))
-            fail("P1_LOG", "513 what %u with bit 2 clear: %s", SB.lg[i].a, SB.lg[i].msg);
+        if (SB.lg[i].code == VCR_EV_DD_D3D && SB.lg[i].a >= 51 && SB.lg[i].a <= 54)
+            fail("P1_LOG", "513 what %u with bits 2 and 3 clear: %s", SB.lg[i].a, SB.lg[i].msg);
     if (absent && SB.r.fs_default != 0x11u)
         fail("P1_DEFAULT", "VCR_FS_DEFAULT is %x", SB.r.fs_default);
     printf("D %s %x %d %016llx %d %016llx %016llx\n", cname, word, absent, h_trace(&SB), SB.n,
@@ -1287,6 +1309,11 @@ static void proof2(hu32 word, const char *count_name)
         }
         if (n52 != 1 || n51 != (SB.r.live[0] != 0))
             fail("P2_LOG", "%d lines 52 (want 1), %d lines 51 (want %d)", n52, n51, SB.r.live[0] != 0);
+        for (i = 0; i < SB.nlg && i < LGMAX; i++)       /* bit 3 clear: part B says nothing */
+            if (SB.lg[i].code == VCR_EV_DD_D3D && (SB.lg[i].a == 53 || SB.lg[i].a == 54))
+                fail("P2_LOG", "513 what %u with bit 3 clear: %s", SB.lg[i].a, SB.lg[i].msg);
+        if (SB.r.blive[0] || SB.r.blive[1] || SB.r.blive[2] || SB.r.blive[3])
+            fail("P2_LOG", "part B sent with bit 3 clear: %u lists", SB.r.blive[0]);
     }
     if (gave) {                             /* the engine given up part-way: once, and off */
         if (SB.r.give_ups > 1 || SC.r.give_ups > 1 || !SB.r.give_ups != !!SB.r.g2d_ok ||
@@ -1944,7 +1971,8 @@ int main(int argc, char **argv)
 '''
 
 # the true functions pasted into a side, in an order that declares each before its use; a
-# leading '+' marks part A's (this tree only: absent from BASE, present here)
+# leading '+' marks part A's (absent from BASE), a leading '*' part B's (absent from BASE and
+# from part A's tree too: test_vcr_kmd_strip_b.py builds that side)
 D2_FUNCS = ("static BOOL room_loop(", "static void credit_miss(", "static ULONG fifo_mark(",
             "static BOOL credit_follow(", "BOOL VcrDd3dRoom(", "static void fast_arm(")
 D3_FUNCS = ("static void wu(", "static void wf(", "static ULONG vertex_seq(", "static BOOL emit(",
@@ -1955,12 +1983,14 @@ D3_FUNCS = ("static void wu(", "static void wf(", "static ULONG vertex_seq(", "s
 D3D_FUNCS = ("static WORD rw(", "static DWORD rd(", "static void vtx_plan(", "static BOOL prepare(",
              "static void payload(", "static void tri(", "static const UCHAR *imm_tri(",
              "static ULONG cs_sat(", "static ULONG cs_x3(", "static void fast_log(",
-             "static void census_log(", "+static void strip_a_log(", "static void ctx_free(",
+             "static void census_log(", "+static void strip_a_log(", "*static void strip_b_log(",
+             "static void ctx_free(",
              "static int strip_ok(", "static int cs_idx_ok(", "static void cs_begin(",
              "static ULONG cs_family(", "static void cs_a_begin(", "+static void cs_a_count(",
              "static void cs_a_tri(", "static void cs_a_end(", "static void cs_b_begin(",
-             "static void cs_b_tri(", "static void cs_b_end(", "+static const UCHAR *st_vtx(",
-             "+static ULONG strip_a(", "+static void strip_a_end(", "static void set_rs(")
+             "*static void cs_b_count(", "static void cs_b_tri(", "static void cs_b_end(",
+             "+static const UCHAR *st_vtx(", "+static ULONG strip_a(", "+static void strip_a_end(",
+             "*static ULONG strip_b(", "*static void strip_b_end(", "static void set_rs(")
 D3D_CONSTS = ("MAX_CTX", "RS_MAX", "TSS_MAX", "TEXREFUSE_LOGGED", "VCR_CS_L", "VCR_CS_S", "VCR_CS_F",
               "VCR_CS_IL", "VCR_CS_IL2", "VCR_CS_IS", "VCR_CS_IF", "VCR_CS_IMM", "VCR_CS_FAMILIES",
               "VCR_CS_NONE", "VCR_CS_A", "VCR_CS_A_STATE", "VCR_CS_A_RANGE", "VCR_CS_B",
@@ -1968,13 +1998,19 @@ D3D_CONSTS = ("MAX_CTX", "RS_MAX", "TSS_MAX", "TEXREFUSE_LOGGED", "VCR_CS_L", "V
 D3H_CONSTS_A = ("VCR3D_NO_MODE", "VCR3D_ST_FAIL", "VCR3D_ST_OK", "VCR3D_ST_BIG", "VCR3D_ST_RESTART")
 
 
-def _paste(src, sigs, part_a, rename_rd=False):
+def _level(part):
+    """a side's level: 0 the base tree, 1 part A's, 2 part B's (this one) - a bool is 0 or 2"""
+    return 2 if part is True else 0 if part is False else int(part)
+
+
+def _paste(src, sigs, part, rename_rd=False):
     out = []
+    lvl = _level(part)
     for sig in sigs:
-        new_only = sig.startswith("+")
-        sig = sig.lstrip("+")
-        if new_only and not part_a:
-            assert not _has_fn(src, sig), f"the base tree already has {sig!r}"
+        need = 2 if sig.startswith("*") else 1 if sig.startswith("+") else 0
+        sig = sig.lstrip("+*")
+        if need > lvl:
+            assert not _has_fn(src, sig), f"a tree of level {lvl} already has {sig!r}"
             continue
         text = _fn(src, sig)
         if not text.startswith("static "):
@@ -1987,10 +2023,11 @@ def _paste(src, sigs, part_a, rename_rd=False):
 
 
 def _side(srcs, part_a):
+    """one side's program; part_a: False the base tree, 1 part A's tree, True (or 2) this one"""
     d3d, d3, d3h, d2 = (srcs[r] for r in FILES)
     walk = _fn(d3d, "static HRESULT walk(")
     consts = [_define(d3d, n) for n in D3D_CONSTS] + [_define(d2, "ST_FIFO_FREE")]
-    if part_a:
+    if _level(part_a) >= 1:
         consts += [_define(d3h, n) for n in D3H_CONSTS_A]
     types = [_struct(d3h, n) for n in ("vcr3d_target", "vcr3d_regs", "vcr3d_draw")]
     types += [_struct(d3, "vtx_seq")]
@@ -2051,8 +2088,8 @@ def _with(tmp, fixed, srcs, root, strict=True):
     tmp = Path(tmp)
     tmp.mkdir(parents=True, exist_ok=True)
     (tmp / "h.h").write_text(COMMON_H)
-    o = _compile(tmp, "drv_new", _side(srcs, True), root, ["-DRUN_NAME=run_new", "-DHAVE_PART_A"],
-                 strict)
+    o = _compile(tmp, "drv_new", _side(srcs, True), root,
+                 ["-DRUN_NAME=run_new", "-DHAVE_PART_A", "-DHAVE_PART_B"], strict)
     return _link(tmp, fixed + [o])
 
 
@@ -2280,7 +2317,10 @@ def test_only_the_expected_definitions_changed_since_the_base_commit(tmp_path):
     want = {
         "display/vcrdd_d3d.c": {"fn:cs_a_count", "fn:cs_a_tri", "fn:ctx_free", "fn:st_vtx",
                                 "fn:strip_a", "fn:strip_a_end", "fn:strip_a_log", "fn:walk",
-                                "struct:cs_prim", "struct:vcr_d3dctx"},
+                                "struct:cs_prim", "struct:vcr_d3dctx",
+                                # part B (2026-12-24, test_vcr_kmd_strip_b.py)
+                                "fn:cs_b_count", "fn:cs_b_tri", "fn:strip_b", "fn:strip_b_end",
+                                "fn:strip_b_log"},
         "display/vcrdd_3d.c": {"fn:VcrDd3dSetupMode", "fn:VcrDd3dStripNext",
                                "fn:VcrDd3dStripStart", "fn:st_big", "fn:st_vertex"},
         "display/vcrdd_2d.c": {"fn:fast_arm"},
@@ -2359,7 +2399,8 @@ MUTANTS = {
         "#define VCR_FS_DEFAULT          (VCR_FS_PACKED | VCR_FS_W1SHARE | VCR_FS_STRIP)",
         {"P1_TRACE", "P1_DEFAULT", "P1_LIVE"}),
     "noguard-without-bit-2": (
-        "display/vcrdd_2d.c", "    if (!(fast & VCR_FS_STRIP))\n        fast &= ~VCR_FS_NOGUARD;", "",
+        "display/vcrdd_2d.c",
+        "    if (!(fast & (VCR_FS_STRIP | VCR_FS_AUTOSTRIP)))\n        fast &= ~VCR_FS_NOGUARD;", "",
         {"P1_RES", "P1_LOG"}),
     "line-52-without-bit-2": (
         "display/vcrdd_2d.c", "    if (fast & VCR_FS_STRIP)\n        VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 52,",

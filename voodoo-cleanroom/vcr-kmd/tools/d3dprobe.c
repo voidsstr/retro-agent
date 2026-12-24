@@ -148,7 +148,10 @@
  * halves pixel for pixel; centroids are checked where D3D fixes the colour,
  * and cull_prims checks every triangle against D3D's facing rule. Run them
  * with bit 2 clear first: both halves then take the old path, which proves
- * the comparator. See the section before run_test.
+ * the comparator. See the section before run_test. ilist_ab (bit 3, G49
+ * part B's autostrip of indexed lists; in `prims` too) does the same with an
+ * indexed list of six continuation patterns, at CULLMODE NONE and CW, and a
+ * y-tie quad grid whose two copies must be EXACTLY equal (their CRC32s).
  *
  * Every step is flushed to the log before the next, so a driver that hangs
  * the machine leaves the step it hung in. The final line is `RESULT {json}`;
@@ -2198,14 +2201,27 @@ out:
  *                  trivially; with Diag\D3DFastSetup bit 8 (VCR_FS_NOGUARD,
  *                  test only) it is experiment E4: does a continued triangle
  *                  mis-wrap a large S/W on this silicon?
+ *   ilist_ab       G49 part B (Diag\D3DFastSetup bit 3, the autostrip of
+ *                  indexed lists): a 6x4 quad grid as one 49-triangle indexed
+ *                  list, a row a pattern (strip order, rotated triangles with a
+ *                  jump, fans with their switches, a shuffle) and a
+ *                  degenerate triangle, through DrawIndexedPrimitiveUP. Three
+ *                  frames: CULLMODE NONE (A/B and a centroid a row), CW (it
+ *                  keeps every triangle, so with culling on a continuation
+ *                  the chip winds the other way shows as a hole), and the
+ *                  same list on a grid whose rows each lie on one y, as a
+ *                  terrain's - A/B, and the two copies' CRC32s, which must be
+ *                  EQUAL: with bit 3 a continued triangle's two tied vertices
+ *                  may reach the setup unit's y sort in another order than
+ *                  the START that drew it before
  *
  * The pure part - the meshes, D3D's order and facing, the plane, ab_count -
  * calls no Direct3D and is compiled on the host from this source by
  * tests/python/test_vcr_kmd_strip_probe.py. */
 #define AB_DX 128               /* copy B: this far right of copy A */
 #define AB_CLEAR 0x00ff00ffu    /* magenta: no mesh colour here reaches R 248 (R5 31) */
-#define AB_MAXV 32              /* vertices a mesh at most */
-#define AB_MAXT 32              /* triangles a mesh at most */
+#define AB_MAXV 40              /* vertices a mesh at most (ilist_ab: 35) */
+#define AB_MAXT 56              /* triangles a mesh at most (ilist_ab: 49) */
 #define AB_OCC_X0 72            /* the occluder (copy A; +AB_DX for B): the upper half */
 #define AB_OCC_X1 116           /* of the strip's right third, Z 0.5 - every strip pixel */
 #define AB_OCC_Y0 10            /* under it is deeper than 0.57, so it loses the Z test */
@@ -2575,6 +2591,116 @@ static void mix_meshes(ab_mesh m[MIX_MESHES])
     ab_grid(&m[4], 72.0f, 140.0f, 2, 2, 24.0f, 30.0f, -1);
 }
 
+/* ilist_ab (G49 part B, Diag\D3DFastSetup bit 3): a 6x4 quad grid, cells
+ * 19 x 36 from (8, 20), as one 49-triangle TRIANGLELIST, every triangle
+ * counterclockwise, one row of quads a pattern (T: a row's top vertices, B:
+ * its bottom ones):
+ *   row 0  strip order - (T i, B i, T i+1), (T i+1, B i, B i+1): Direct3D's
+ *          own expansion of a strip, the autostrip's best case - and after
+ *          its sixth triangle a degenerate one, that triangle's first index
+ *          twice (it draws nothing; the strip starts again after it);
+ *   row 1  each quad from its other diagonal - (B i, B i+1, T i),
+ *          (T i, B i+1, T i+1) - triangle q rotated by q mod 3, and the
+ *          row's second half first: one jump to a triangle sharing no edge;
+ *   row 2  three fans of 4, pivot first, around B 5, B 3 and B 1, each
+ *          ending on the edge the next one starts from: the fan steps, and
+ *          the switches between a fan and a strip step;
+ *   row 3  row 0's 12 triangles in ab_perm's order, the one in slot s
+ *          rotated by s mod 3: mostly jumps.
+ * ties 0 moves every tied vertex apart (ab_uniq_y); ties 1 keeps each grid
+ * row on one y, as a terrain's, so every triangle has two vertices on one y */
+#define ILIST_W 6               /* quads a row */
+#define ILIST_H 4               /* rows of quads */
+#define ILIST_DEGEN 6           /* the degenerate triangle's place in the list */
+#define ILIST_TRIS (2 * ILIST_W * ILIST_H + 1)
+static const int ilist_cen[4] = { 2, 15, 30, 44 };  /* frame 1's centroids: one a row */
+
+/* triangle (k0, k1, k2), rotated by r: the same winding */
+static void ilist_put(ab_mesh *m, int *n, int k0, int k1, int k2, int r)
+{
+    int k[3];
+    k[0] = k0;
+    k[1] = k1;
+    k[2] = k2;
+    m->li[3 * *n] = (WORD)k[r % 3];
+    m->li[3 * *n + 1] = (WORD)k[(r + 1) % 3];
+    m->li[3 * *n + 2] = (WORD)k[(r + 2) % 3];
+    (*n)++;
+}
+
+static void ilist_mesh(ab_mesh *m, int ties)
+{
+    WORD perm[2 * ILIST_W];
+    int i, j, q, s, n = 0, w = ILIST_W + 1, t0, b0;
+    memset(m, 0, sizeof *m);
+    m->prim = D3DPT_TRIANGLELIST;
+    m->nv = w * (ILIST_H + 1);
+    m->nt = ILIST_TRIS;
+    for (j = 0; j <= ILIST_H; j++)
+        for (i = 0; i < w; i++)
+            ab_vtx(&m->v[j * w + i], 8.0f + 19.0f * (float)i, 20.0f + 36.0f * (float)j, 0.5f,
+                   ab_colour(j * w + i));
+    for (q = 0; q < 2 * ILIST_W; q++) {            /* row 0: strip order */
+        i = q / 2;
+        if (q & 1)
+            ilist_put(m, &n, i + 1, w + i, w + i + 1, 0);
+        else
+            ilist_put(m, &n, i, w + i, i + 1, 0);
+        if (n == ILIST_DEGEN)
+            ilist_put(m, &n, m->li[3 * n - 3], m->li[3 * n - 3], m->li[3 * n - 2], 0);
+    }
+    t0 = w;                                         /* row 1: rotated, second half first */
+    b0 = 2 * w;
+    for (s = 0; s < 2 * ILIST_W; s++) {
+        q = (s + ILIST_W) % (2 * ILIST_W);
+        i = q / 2;
+        if (q & 1)
+            ilist_put(m, &n, t0 + i, b0 + i + 1, t0 + i + 1, q % 3);
+        else
+            ilist_put(m, &n, b0 + i, b0 + i + 1, t0 + i, q % 3);
+    }
+    t0 = 2 * w;                                     /* row 2: fans around B 5, B 3, B 1 */
+    b0 = 3 * w;
+    for (i = ILIST_W - 1; i > 0; i -= 2) {
+        ilist_put(m, &n, b0 + i, b0 + i + 1, t0 + i + 1, 0);
+        ilist_put(m, &n, b0 + i, t0 + i + 1, t0 + i, 0);
+        ilist_put(m, &n, b0 + i, t0 + i, t0 + i - 1, 0);
+        ilist_put(m, &n, b0 + i, t0 + i - 1, b0 + i - 1, 0);
+    }
+    t0 = 3 * w;                                     /* row 3: row 0's order, shuffled */
+    b0 = 4 * w;
+    ab_perm(perm, 2 * ILIST_W);
+    for (s = 0; s < 2 * ILIST_W; s++) {
+        q = perm[s];
+        i = q / 2;
+        if (q & 1)
+            ilist_put(m, &n, t0 + i + 1, b0 + i, b0 + i + 1, s % 3);
+        else
+            ilist_put(m, &n, t0 + i, b0 + i, t0 + i + 1, s % 3);
+    }
+    if (!ties)
+        ab_uniq_y(m);
+}
+
+/* CRC-32 (IEEE, reflected; zlib's) of one copy's half of the window read
+ * back - columns x0 .. x0 + AB_DX - 1, every row - each pixel as its
+ * 0x00RRGGBB, low byte first */
+static DWORD ab_crc(int x0)
+{
+    DWORD crc = 0xffffffffu, v;
+    int x, y, i, b;
+    for (y = 0; y < g_rh; y++)
+        for (x = x0; x < x0 + AB_DX; x++) {
+            v = px(x, y);
+            for (i = 0; i < 4; i++) {
+                crc ^= (v >> (8 * i)) & 0xff;
+                for (b = 0; b < 8; b++)
+                    crc = (crc >> 1) ^ (0xedb88320u & (0u - (crc & 1)));
+            }
+        }
+    return ~crc;
+}
+
 /* clipfan: the triangle, its samples inside (6) and outside (2) */
 static const float clip_tri[3][2] = { { -60.0f, 40.0f }, { 100.0f, 60.0f }, { -20.0f, 200.0f } };
 static const DWORD clip_col[3] = { 0xffff0000, 0xff00ff00, 0xff0000ff };
@@ -2921,6 +3047,57 @@ static void test_prim_mix(const char *t)
     ab_check(t, "fan, list, strip, fan, indexed list against lists");
 }
 
+/* the y-tie verdict of the frame just read back: the two copies' CRC32s
+ * EQUAL, not merely within ab_pass's rounding. Boot A's are equal (both
+ * copies take one path, 128 px apart on the 1/16 grid); with D3DFastSetup
+ * bit 3 a continued triangle's two tied vertices may reach the setup unit's
+ * y sort in another order than the START that drew it there */
+static int ab_exact(const char *t, const char *what)
+{
+    ab_res r;
+    DWORD ca, cb;
+    int whole = g_rw >= 2 * AB_DX && g_rh >= BB, ok;
+    ab_count(&r);
+    ca = ab_crc(0);
+    cb = ab_crc(AB_DX);
+    ok = whole && r.covered > 0 && ca == cb;
+    say("  %s %s: CRC32 copy A %08lx, copy B %08lx, %d covered%s -> %s", t, what, ca, cb,
+        r.covered, whole ? "" : " - NOT read back whole", ok ? "exact" : "FAIL");
+    js("%s{\"test\":\"%s\",\"at\":\"%s: exact\",\"crc_a\":\"%08lx\",\"crc_b\":\"%08lx\","
+       "\"covered\":%d,\"whole\":%d,\"ok\":%d}", sep(), t, what, ca, cb, r.covered, whole, ok);
+    if (ok) g_pass++; else g_fail++;
+    return ok;
+}
+
+/* ilist_ab (G49 part B): three frames - the pattern list at CULLMODE NONE
+ * (A/B, and a centroid a row), at CW (every triangle counterclockwise, so
+ * D3D keeps them all: culling on, a continuation the chip winds the other
+ * way culls a kept triangle), and on the y-tie grid (A/B, and exact) */
+static void test_ilist_ab(const char *t)
+{
+    static const DWORD mode[3] = { D3DCULL_NONE, D3DCULL_CW, D3DCULL_NONE };
+    static const char *const name[3] = { "list cull none", "list cull cw", "y-tie grid" };
+    ab_mesh m;
+    int f, i, read;
+    for (f = 0; f < 3 && !g_focus_lost; f++) {
+        ilist_mesh(&m, f == 2);
+        if (!frame_begin(AB_CLEAR))
+            return;
+        untextured();
+        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_CULLMODE, mode[f]);
+        ab_draw_a(&m, 0, 1);
+        ab_draw_list(&m, 0, (float)AB_DX);
+        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_CULLMODE, D3DCULL_NONE);
+        read = ab_frame_end();
+        ab_check(t, name[f]);
+        if (f == 0 && read)
+            for (i = 0; i < 4; i++)
+                ab_centroid(t, &m, ilist_cen[i]);
+        if (f == 2)
+            ab_exact(t, name[f]);
+    }
+}
+
 /* perf --prim list|strip|fan (design G49 section 6, the setup-bound mode):
  * PRIM_N primitives of PRIM_TRIS triangles a frame, about 1 px^2 each, one
  * Clear and one Present a frame. strip: bands of 151 columns 1 px apart and
@@ -3243,10 +3420,12 @@ static void run_test(const char *t)
         /* explicit: D3DFastSetup bit 0's proof - the colour and alpha, exactly */
         test_iterexact(t);
     } else if (!strcmp(t, "prims")) {
-        /* explicit: D3DFastSetup bit 2's proof (G49 part A) - every A/B test
-         * but strip_bigst, which is experiment E4 */
+        /* explicit: D3DFastSetup bit 2's proof (G49 part A) and bit 3's
+         * (part B: ilist_ab) - every A/B test but strip_bigst, which is
+         * experiment E4 */
         static const char *const grp[] = { "strip_ab", "strip_ab_tex", "strip_ab_tex2",
                                            "fan_ab", "istrip_ab", "ifan_ab", "cull_prims",
+                                           "ilist_ab",
                                            "clipfan", "prim_mix" };
         for (i = 0; i < (int)(sizeof grp / sizeof grp[0]) && !g_focus_lost; i++)
             run_test(grp[i]);
@@ -3261,6 +3440,9 @@ static void run_test(const char *t)
         test_clipfan(t);
     } else if (!strcmp(t, "prim_mix")) {
         test_prim_mix(t);
+    } else if (!strcmp(t, "ilist_ab")) {
+        /* explicit: indexed lists against their lists (G49 part B, bit 3) */
+        test_ilist_ab(t);
     } else if (!strcmp(t, "fifolap")) {
         /* explicit: D3DCmdFifo's wraps and fences, pixel by pixel (G47 5.1) */
         test_fifolap(t);

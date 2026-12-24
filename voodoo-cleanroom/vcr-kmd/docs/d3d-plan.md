@@ -115,9 +115,9 @@ ran 4-6 fps at 1280x960. The causes, from `reports/perf.md`:
   only; host-tested, NOT yet run on silicon): each context's end logs what every drawing family drew and what the
   strip and fan planner (`include/vcr_3dstrip.h`), run in shadow, would have sent (513 what 45-50). It does not
   model the S/W wrap guard (design 4.2), so its vertex counts are an upper bound. Part A - explicit strips and
-  fans continued on the chip - is built 2026-12-24 behind `Diag\D3DFastSetup` bit 2, DEFAULT OFF, host-proven,
-  NOT yet run on the 86Box bed or on silicon; part B (autostripped indexed lists, bit 3) is not built: see M4
-  item 4.*
+  fans continued on the chip - is built 2026-12-24 behind `Diag\D3DFastSetup` bit 2, and part B - indexed lists
+  autostripped - the same day behind bit 3; both DEFAULT OFF, host-proven, NOT yet run on the 86Box bed or on
+  silicon: see M4 item 4.*
 - **One pixel per clock.** 2PPC is never programmed; it is worth about 1.7x at 16 bpp (G50).
 - **One chip of four.** 3dfx defaulted D3D to 4-chip SLI (G51, effort XL).
 - **A full engine idle wait on every flip and every Lock** (G54, G56). Halo's Bink movies run about 10x slow.
@@ -276,8 +276,27 @@ These follow, roughly in this order. Each item is a design under `designs/`; mos
    vertex values and culling as the three-vertex stream, from fewer vertex writes, and STARTs where the guard
    trips; and a stall the G01 guard recovers costs one triangle on either path (the review's fix of 2026-12-24:
    the first build stopped the primitive there). The `.124` plan (boots A absent, B 0x15, D 0x115, the y-tie A/B
-   in A and B): `../evidence/g49a_1224/README.md`. `Diag\D3DFastSetup` bit 3 (part B) stays reserved and is not
-   built.
+   in A and B): `../evidence/g49a_1224/README.md`.
+   **Part B built 2026-12-24 behind `Diag\D3DFastSetup` bit 3 (0x08) - DEFAULT OFF (not in 0x11), independent of
+   bit 2, host-proven, NOT yet run on the 86Box bed or on silicon:** INDEXEDTRIANGLELIST and INDEXEDTRIANGLELIST2
+   (IL2 with its base vertex) send a triangle that shares the edge the setup unit keeps as one vertex and an
+   sDrawTriCMD, as a strip step or a fan step (the fan bit set mid-list where the planner switches, and put back
+   after the list), and any other triangle as three vertices - what 3dfx's NT HAL did (design 3.2). Each DP2
+   command starts the strip again; a degenerate triangle is a START and closes it; with culling on, a triangle
+   the chip would wind the other way starts again (parity as the planner keeps it). Part A's refusals all apply
+   (flat shading, a point or wireframe fill, the command FIFO); an out-of-range triangle is skipped and breaks
+   the strip; the S/W guard makes the rest of the list single; a stall the G01 guard recovers costs one
+   triangle, as today. TRIANGLELIST is never autostripped. `strip_b()`/`strip_b_end()` in
+   `display/vcrdd_d3d.c`; the census reports what was sent (513 what 53) and the arming says so (513 what 54);
+   bit 8 switches the guard off for bit 3 too. Proof: `tests/python/test_vcr_kmd_strip_b.py` compiles part A's
+   drawing path (its commit found by its subject, so a rebase loses nothing; frozen digests without it) and this one: with bit 3 clear - every word, with and
+   without bit 2, and the value absent - the register writes, reads, counters, census and log lines are part A's
+   byte for byte; with bit 3 set, an independent setup-unit model sees the same triangles, vertex words, culling
+   and parameters from fewer writes (18 -> 8 vertex commands for a 6-triangle strip-order list), STARTs where the
+   guard trips, no fan bit past a list, and one triangle lost per recovered stall; 27 planted driver bugs in the
+   test and 29 breakages of the touched tests (`../evidence/g49b_1224/mutrun.py`), all caught. d3dprobe `ilist_ab` (explicit, in `--tests prims`) is its pixel proof; `perf --prim ilist|ilist_strip`
+   (design 6) is not built. The `.124` plan, merged with part A's into one supervised session (boots A absent,
+   B 0x15, C 0x19, D 0x115, E 0x1d, F 0x11d): `../evidence/g49b_1224/README.md`.
 5. G50 turns on 2PPC (16 bpp, single texture).
 6. G47 builds a frame-buffer CMDFIFO with packet-3 vertices. **Phase 1a implemented 2026-12-22 behind
    `Diag\D3DCmdFifo` (bit 0 a VSA-100, bit 1 a Banshee/Voodoo3 for the 86Box bed; default OFF, NOT yet run on the
@@ -383,7 +402,7 @@ lenses' priorities, or *not reviewed* where the usage limit stopped the verify s
 | [G46](../evidence/d3dplan_1112/designs/G46.md) | needs-investigation | **P1** | P1 | not reviewed | M | In-game D3D performance is very low, and its CPU/HAL split is unmeasured: UT2003 flyby 9.41 fps at 640x480x16, with 116.7 ms of a 123 ms frame inside DrawPrimitive |
 | [G47](../evidence/d3dplan_1112/designs/G47.md) | fixable | **P2** | P2 | not reviewed | L | No command FIFO: every 3D register write is an uncached PIO store into chip 0's 31-entry PCI FIFO, so the CPU and the chip run one after the other, under the display lock |
 | [G48](../evidence/d3dplan_1112/designs/G48.md) | fixable | **P2** | P2 | not reviewed | M | A status-register read before every vertex, plus 27/36/45 uncached writes per untextured/1-texture/2-texture triangle (about 5-8 us each, inferred). **Built 2026-12-07 (`Diag\D3DFastSetup` bit 1); on `.124` 2026-12-08 the credit missed 1177 times in 60 s of SS2 and ran 4 % slower: OFF, and not in the 2026-12-23 default 0x11** (`evidence/fastsetup_boots`) |
-| [G49](../evidence/d3dplan_1112/designs/G49.md) | fixable | **P2** | P2 | not reviewed | M | Strips, fans, indexed primitives and immediate fans are sent as independent triangles, with three full vertices each. **Census + shadow planner built 2026-12-23** (host-tested, not on silicon; `include/vcr_3dstrip.h`, 513 what 45-50, an upper bound: no S/W guard). **Part A built 2026-12-24** (`Diag\D3DFastSetup` bit 2, default OFF, host-proven by `tests/python/test_vcr_kmd_strip_a.py`, NOT yet on the 86Box bed or on silicon; plan `evidence/g49a_1224`); part B not built |
+| [G49](../evidence/d3dplan_1112/designs/G49.md) | fixable | **P2** | P2 | not reviewed | M | Strips, fans, indexed primitives and immediate fans are sent as independent triangles, with three full vertices each. **Census + shadow planner built 2026-12-23** (host-tested, not on silicon; `include/vcr_3dstrip.h`, 513 what 45-50, an upper bound: no S/W guard). **Part A built 2026-12-24** (`Diag\D3DFastSetup` bit 2, default OFF, host-proven by `tests/python/test_vcr_kmd_strip_a.py`, NOT yet on the 86Box bed or on silicon; plan `evidence/g49a_1224`). **Part B built 2026-12-24** (bit 3, default OFF, independent of bit 2, host-proven by `tests/python/test_vcr_kmd_strip_b.py`, NOT yet on the bed or on silicon; plan `evidence/g49b_1224`, merged with part A's) |
 | [G50](../evidence/d3dplan_1112/designs/G50.md) | fixable | **P2** | P2 | not reviewed | M | Two pixels per clock, its band height and the column band are never programmed: D3D fills at about 1 textured pixel per clock per chip |
 | [G51](../evidence/d3dplan_1112/designs/G51.md) | fixable | **P2** | P2 | not reviewed | XL | Direct3D renders on one VSA-100 of four (no SLI), while 3dfx's D3D defaulted to 4-chip SLI and our kernel driver already runs SLI for Glide |
 | [G52](../evidence/d3dplan_1112/designs/G52.md) | fixable | **P2** | P2 | not reviewed | S | Logging on the drawing path: every VcrDd() call formats a message and makes an IOCTL whatever the level, and every texture bind logs a DEBUG event |

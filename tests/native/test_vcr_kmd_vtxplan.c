@@ -222,8 +222,8 @@ TEST(writes_per_triangle_45_36_33) {
 
 TEST(the_switch_bits_are_the_allocation_tables) {
     /* include/vcr_ioctl.h M0.1: one bit each, the IMPLEMENTED and RESERVED
-     * sets apart, G49 part B's 3 and G58 part C's 7 reserved; G49 part A's 2
-     * built (2026-12-24, default off) with its test-only 8 */
+     * sets apart, G58 part C's 7 reserved; G49 part A's 2 and part B's 3
+     * built (2026-12-24, both default off) with their test-only 8 */
     static const unsigned b[] = { VCR_FS_PACKED, VCR_FS_CREDIT, VCR_FS_STRIP, VCR_FS_AUTOSTRIP,
                                   VCR_FS_W1SHARE, VCR_FS_VERIFY, VCR_FS_NORESERVE, VCR_FS_PRUNE,
                                   VCR_FS_NOGUARD };
@@ -234,8 +234,8 @@ TEST(the_switch_bits_are_the_allocation_tables) {
         seen |= b[i];
         CHECK_EQ_U(b[i], 1u << i);                       /* bits 0..8 in perf.md P3's order */
     }
-    CHECK_EQ_U(VCR_FS_IMPLEMENTED, 0x177u);
-    CHECK_EQ_U(VCR_FS_RESERVED, 0x88u);
+    CHECK_EQ_U(VCR_FS_IMPLEMENTED, 0x17fu);             /* 0x177 until G49 part B took bit 3 */
+    CHECK_EQ_U(VCR_FS_RESERVED, 0x80u);                 /* 0x88 until then */
     CHECK_EQ_U(VCR_FS_IMPLEMENTED & VCR_FS_RESERVED, 0u);
     CHECK_EQ_U(VCR_FS_IMPLEMENTED | VCR_FS_RESERVED, 0x1ffu);
 }

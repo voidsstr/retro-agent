@@ -274,9 +274,9 @@ def test_the_read_absent_is_0x11_and_an_explicit_0_is_off(tmp_path):
 
 
 def test_the_bits_are_allocated_once_in_the_table():
-    # perf.md P3's order; G49 part B's 3 and G58 part C's 7 reserved, G49 part
-    # A's 2 built (2026-12-24, default off) with its test-only 8; defined in
-    # vcr_ioctl.h alone and documented in its M0.1 table
+    # perf.md P3's order; G58 part C's 7 reserved, G49 part A's 2 and part B's
+    # 3 built (2026-12-24, both default off, independent) with their test-only
+    # 8; defined in vcr_ioctl.h alone and documented in its M0.1 table
     bits = dict((n, int(v, 16)) for n, v in re.findall(r"#define (VCR_FS_\w+)\s+(0x[0-9a-f]+)u\b", IOH))
     assert bits == {"VCR_FS_PACKED": 0x01, "VCR_FS_CREDIT": 0x02, "VCR_FS_STRIP": 0x04,
                     "VCR_FS_AUTOSTRIP": 0x08, "VCR_FS_W1SHARE": 0x10, "VCR_FS_VERIFY": 0x20,
@@ -284,18 +284,20 @@ def test_the_bits_are_allocated_once_in_the_table():
     table = IOH[IOH.index("Diag\\D3DFastSetup  ONE DWORD"):IOH.index("*   lab ")]
     for bit, name in ((0, "VCR_FS_PACKED"), (1, "VCR_FS_CREDIT"),
                       (2, "VCR_FS_STRIP - strip and fan continuation \\(G49 part A"),
-                      (3, "VCR_FS_AUTOSTRIP, reserved"), (4, "VCR_FS_W1SHARE"),
+                      (3, "VCR_FS_AUTOSTRIP - autostrip of indexed lists \\(G49 part B"),
+                      (4, "VCR_FS_W1SHARE"),
                       (5, "VCR_FS_VERIFY"), (6, "VCR_FS_NORESERVE"), (7, "VCR_FS_PRUNE, reserved"),
                       (8, "VCR_FS_NOGUARD - TEST ONLY")):
         assert re.search(rf"bit {bit}\s+{name}", table), name
     assert "bits 9-31     free" in table and "bits 8-31" not in table
-    # bit 2 is built OFF by default: the table says so, and so do the masks
-    assert "default OFF, host-proven, NOT yet run on" in table
-    assert re.search(r"#define VCR_FS_RESERVED\s+\(VCR_FS_AUTOSTRIP \| VCR_FS_PRUNE\)\n", IOH)
+    # bits 2 and 3 are built OFF by default: the table says so, and so do the masks
+    assert table.count("default OFF, host-proven, NOT yet run on") == 2
+    assert "independent of bit 2" in table and "TRIANGLELIST is never autostripped" in table
+    assert re.search(r"#define VCR_FS_RESERVED\s+\(VCR_FS_PRUNE\)\n", IOH)
     impl = re.search(r"#define VCR_FS_IMPLEMENTED\s+\(([^)]*)\)", IOH).group(1)
     assert set(re.findall(r"VCR_FS_\w+", impl)) == {
         "VCR_FS_PACKED", "VCR_FS_CREDIT", "VCR_FS_W1SHARE", "VCR_FS_VERIFY", "VCR_FS_NORESERVE",
-        "VCR_FS_STRIP", "VCR_FS_NOGUARD"}
+        "VCR_FS_STRIP", "VCR_FS_AUTOSTRIP", "VCR_FS_NOGUARD"}
     # the default (2026-12-23): bits 0 and 4 by NAME, never a literal, never
     # the credit - and the table says absent is it, an explicit 0 is off, and
     # what absent was before
@@ -312,8 +314,9 @@ def test_the_bits_are_allocated_once_in_the_table():
     assert not elsewhere, elsewhere
     # 513 what 33-37, the next free one documented past them
     # (38-40: tiled targets; 41-44: the handle table; 45-50: G49's census, 2026-12-23;
-    # 51-52: G49 part A, 2026-12-24)
-    assert "33-37: Diag\\D3DFastSetup" in IOH and "next free 513 what 53" in IOH
+    # 51-52: G49 part A, 53-54: G49 part B, 2026-12-24)
+    assert "33-37: Diag\\D3DFastSetup" in IOH and "next free 513 what 55" in IOH
+    assert "53-54: G49 part B" in IOH
     # the Diag table says what a REG_SZ would read as (VcrDiagGet takes any
     # 4-byte value), and the code comment says where the ignored bits are
     assert 'a REG_SZ "19" would read as 0x00390031' in IOH
@@ -1144,23 +1147,37 @@ int main(void)
     CHECK(nlogs == 1 && lg[0].code == VCR_EV_DD_D3D && lg[0].a == 33 && lg[0].b == 0x11u &&
           lg[0].c == 0x11u && lg[0].d == 0 && lg[0].lv == VCR_LV_INFO);
     printf("ARMED_DEFAULT %s\n", lg[0].msg);
-    /* the reserved bits (3 and 7 since 2026-12-24, G49 part B and G58 part C)
-     * arm nothing, VERIFY nothing without the credit, NOGUARD nothing without
-     * bit 2 - and the word as read is in the line */
-    world(0, 0); fast_arm(&P, VCR_FS_PACKED | VCR_FS_W1SHARE | VCR_FS_VERIFY | VCR_FS_NOGUARD | 0x88);
+    /* the reserved bit (7 since 2026-12-24, G58 part C; bit 3 is G49 part B's
+     * now) arms nothing, VERIFY nothing without the credit, NOGUARD nothing
+     * without bit 2 or 3 - and the word as read is in the line */
+    world(0, 0); fast_arm(&P, VCR_FS_PACKED | VCR_FS_W1SHARE | VCR_FS_VERIFY | VCR_FS_NOGUARD | 0x80);
     CHECK(P.d3d_fast == 0x11u && count(T_R) == 0 && P.cr.reserve == 0);   /* no credit: no read */
-    CHECK(nlogs == 1 && lg[0].c == (VCR_FS_PACKED | VCR_FS_W1SHARE | VCR_FS_VERIFY | 0x188u));
+    CHECK(nlogs == 1 && lg[0].c == (VCR_FS_PACKED | VCR_FS_W1SHARE | VCR_FS_VERIFY | 0x180u));
     /* bit 2 (G49 part A, default off): armed, and a second line says so -
      * the first one unchanged; with bit 8 the S/W guard is off (test only) */
-    world(0, 0); fast_arm(&P, VCR_FS_PACKED | VCR_FS_W1SHARE | VCR_FS_VERIFY | 0x8c);
+    world(0, 0); fast_arm(&P, VCR_FS_PACKED | VCR_FS_W1SHARE | VCR_FS_VERIFY | 0x84);
     CHECK(P.d3d_fast == 0x15u && count(T_R) == 0 && P.cr.reserve == 0);
-    CHECK(nlogs == 2 && lg[0].a == 33 && lg[0].b == 0x15u && lg[0].c == 0xbdu);
-    CHECK(lg[1].code == VCR_EV_DD_D3D && lg[1].a == 52 && lg[1].b == 0x15u && lg[1].c == 0xbdu &&
+    CHECK(nlogs == 2 && lg[0].a == 33 && lg[0].b == 0x15u && lg[0].c == 0xb5u);
+    CHECK(lg[1].code == VCR_EV_DD_D3D && lg[1].a == 52 && lg[1].b == 0x15u && lg[1].c == 0xb5u &&
           lg[1].d == 1 && lg[1].lv == VCR_LV_INFO);
     printf("ARMED_STRIP %s\n", lg[1].msg);
     world(0, 0); fast_arm(&P, VCR_FS_DEFAULT | VCR_FS_STRIP | VCR_FS_NOGUARD);
     CHECK(P.d3d_fast == 0x115u && nlogs == 2 && lg[1].a == 52 && lg[1].d == 0);
     printf("ARMED_NOGUARD %s\n", lg[1].msg);
+    /* bit 3 (G49 part B, default off, independent of bit 2): armed, its own
+     * line after the first; bit 8 with bit 3 alone is armed too */
+    world(0, 0); fast_arm(&P, VCR_FS_PACKED | VCR_FS_W1SHARE | VCR_FS_VERIFY | 0x88);
+    CHECK(P.d3d_fast == 0x19u && count(T_R) == 0 && P.cr.reserve == 0);
+    CHECK(nlogs == 2 && lg[0].a == 33 && lg[0].b == 0x19u && lg[0].c == 0xb9u);
+    CHECK(lg[1].code == VCR_EV_DD_D3D && lg[1].a == 54 && lg[1].b == 0x19u && lg[1].c == 0xb9u &&
+          lg[1].d == 1 && lg[1].lv == VCR_LV_INFO);
+    printf("ARMED_AUTOSTRIP %s\n", lg[1].msg);
+    world(0, 0); fast_arm(&P, VCR_FS_DEFAULT | VCR_FS_AUTOSTRIP | VCR_FS_NOGUARD);
+    CHECK(P.d3d_fast == 0x119u && nlogs == 2 && lg[1].a == 54 && lg[1].d == 0);
+    printf("ARMED_AUTONOGUARD %s\n", lg[1].msg);
+    world(0, 0); fast_arm(&P, VCR_FS_DEFAULT | VCR_FS_STRIP | VCR_FS_AUTOSTRIP);
+    CHECK(P.d3d_fast == 0x1du && nlogs == 3 && lg[0].a == 33 && lg[1].a == 52 && lg[2].a == 54 &&
+          lg[1].d == 1 && lg[2].d == 1);
     world(0, 0); P.g2d_ok = 0; fast_arm(&P, VCR_FS_STRIP);
     CHECK(P.d3d_fast == 0 && nlogs == 1);                              /* an engine that is off */
     world(0, 0); fast_arm(&P, VCR_FS_CREDIT | VCR_FS_NORESERVE);
@@ -1191,11 +1208,14 @@ int main(void)
     world(0, 0); P.g2d_fifo_full = 22; fast_arm(&P, VCR_FS_CREDIT);  /* 22 = 10 + 12: it runs */
     CHECK(P.d3d_fast == VCR_FS_CREDIT && lg[0].lv == VCR_LV_INFO);
     /* every word through bit 8, both chips, every mark: the ring keeps every
-     * line whole - the second one (bit 2's, 52) is there exactly with bit 2 */
+     * line whole - bit 2's line (52) is there exactly with bit 2, bit 3's (54)
+     * exactly with bit 3, and NOGUARD armed exactly with one of them */
     { ULONG word, lwm; int worst = 0, i;
       for (word = 0; word < 0x200; word++) for (lwm = 0; lwm < 32; lwm += 9) {
         world(0, 0); reg_pciinit0 = lwm << 2; fast_arm(&P, word);
-        CHECK(nlogs == ((word & VCR_FS_STRIP) ? 2 : 1));
+        CHECK(nlogs == 1 + ((word & VCR_FS_STRIP) != 0) + ((word & VCR_FS_AUTOSTRIP) != 0));
+        CHECK(((P.d3d_fast & VCR_FS_NOGUARD) != 0) ==
+              ((word & VCR_FS_NOGUARD) && (word & (VCR_FS_STRIP | VCR_FS_AUTOSTRIP))));
         for (i = 0; i < nlogs && i < 16; i++) {
           CHECK(strcmp(lg[i].msg, lg[i].full) == 0);
           if ((int)strlen(lg[i].full) > worst) worst = (int)strlen(lg[i].full); } }
@@ -1368,7 +1388,8 @@ def test_the_vertex_path_runs_beside_the_build_before_it(tmp_path):
                if ln.split(" ", 1)[0] in ("OFF_SAME", "CREDIT_READS_2STAGE", "DIET_2STAGE", "MISS",
                                           "ARMED", "ARMED_WORST", "REFUSED", "MOVED", "MOVED_OLD_ZONE",
                                           "OFF", "BURST_MISSES", "DEFAULT_2STAGE", "ARMED_DEFAULT",
-                                          "ARMED_STRIP", "ARMED_NOGUARD"))
+                                          "ARMED_STRIP", "ARMED_NOGUARD", "ARMED_AUTOSTRIP",
+                                          "ARMED_AUTONOGUARD"))
     # 64 two-stage triangles: 2880 writes - 192 reads before, ceil(2880/21) = 138 with the credit
     assert got["CREDIT_READS_2STAGE"].split() == ["138", "2880"]
     # 0x13: 2880 writes and 192 reads before; 2112 writes (33 a triangle) and 101 reads after
@@ -1386,6 +1407,9 @@ def test_the_vertex_path_runs_beside_the_build_before_it(tmp_path):
     assert got["ARMED_STRIP"] == "armed: D3DFastSetup bit 2 - strip and fan continuation, S/W guard on"
     assert got["ARMED_NOGUARD"] == ("armed: D3DFastSetup bit 2 - strip and fan continuation, "
                                     "S/W guard OFF (test only)")
+    assert got["ARMED_AUTOSTRIP"] == "armed: D3DFastSetup bit 3 - autostrip of indexed lists, S/W guard on"
+    assert got["ARMED_AUTONOGUARD"] == ("armed: D3DFastSetup bit 3 - autostrip of indexed lists, "
+                                        "S/W guard OFF (test only)")
     assert got["MISS"].startswith("FIFO credit miss 1: status ")
     assert got["MOVED"] == "FIFO credit re-checked: reserve 10 -> 15, full 31 - the reserve follows the mark"
     assert int(got["MOVED_OLD_ZONE"]) > 0

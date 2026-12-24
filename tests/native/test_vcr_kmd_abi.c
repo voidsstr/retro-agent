@@ -225,16 +225,17 @@ TEST(every_d3dcmdfifo_bit_has_one_owner) {
         CHECK_EQ_U(whats[i], i + 1);            /* 1..10 in order, none skipped or shared */
     CHECK_EQ_U(VCR_CFE_NEXT_FREE, 11u);
     CHECK_EQ_U(VCR_EV_DD_CMDFIFO, 515);
-    /* its own word: the other switch words keep their bits */
+    /* its own word: the other switch words keep their bits (D3DFastSetup's
+     * bit 3, G49 part B, became implemented 2026-12-24) */
     CHECK_EQ_U(VCR_FS_IMPLEMENTED, VCR_FS_PACKED | VCR_FS_CREDIT | VCR_FS_W1SHARE |
                                    VCR_FS_VERIFY | VCR_FS_NORESERVE | VCR_FS_STRIP |
-                                   VCR_FS_NOGUARD);
+                                   VCR_FS_AUTOSTRIP | VCR_FS_NOGUARD);
 }
 
 /* Diag\D3DFastSetup (2026-12-07, designs G48/G58, include/vcr_ioctl.h M0.1):
- * one bit each in perf.md P3's order - G49 part B's and G58 part C's bits
- * reserved, G49 part A's bit 2 built (2026-12-24, default off) with its
- * test-only bit 8, nothing reused - and its four 513 'what' codes right
+ * one bit each in perf.md P3's order - G58 part C's bit reserved, G49 part
+ * A's bit 2 and part B's bit 3 built (2026-12-24, both default off) with
+ * their test-only bit 8, nothing reused - and its four 513 'what' codes right
  * after the profile report's 28-32 */
 TEST(every_d3dfastsetup_bit_has_one_owner) {
     static const unsigned bits[] = {
@@ -250,18 +251,18 @@ TEST(every_d3dfastsetup_bit_has_one_owner) {
     CHECK_EQ_U(VCR_FS_PACKED, 0x01u);           /* G58 part A */
     CHECK_EQ_U(VCR_FS_CREDIT, 0x02u);           /* G48 */
     CHECK_EQ_U(VCR_FS_STRIP, 0x04u);            /* G49 part A (2026-12-24), default off */
-    CHECK_EQ_U(VCR_FS_AUTOSTRIP, 0x08u);        /* reserved: G49 part B */
+    CHECK_EQ_U(VCR_FS_AUTOSTRIP, 0x08u);        /* G49 part B (2026-12-24), default off */
     CHECK_EQ_U(VCR_FS_W1SHARE, 0x10u);          /* G58 part B */
     CHECK_EQ_U(VCR_FS_VERIFY, 0x20u);           /* G48 */
     CHECK_EQ_U(VCR_FS_NORESERVE, 0x40u);        /* G48, supervised */
     CHECK_EQ_U(VCR_FS_PRUNE, 0x80u);            /* reserved: G58 part C */
-    CHECK_EQ_U(VCR_FS_NOGUARD, 0x100u);         /* G49 part A's E4, TEST ONLY: needs bit 2 */
+    CHECK_EQ_U(VCR_FS_NOGUARD, 0x100u);         /* G49's E4, TEST ONLY: needs bit 2 or 3 */
     CHECK_EQ_U(VCR_FS_IMPLEMENTED & VCR_FS_RESERVED, 0u);
     CHECK_EQ_U(seen, VCR_FS_IMPLEMENTED | VCR_FS_RESERVED);
     CHECK_EQ_U(VCR_FS_IMPLEMENTED, VCR_FS_PACKED | VCR_FS_CREDIT | VCR_FS_W1SHARE |
                                    VCR_FS_VERIFY | VCR_FS_NORESERVE | VCR_FS_STRIP |
-                                   VCR_FS_NOGUARD);
-    CHECK_EQ_U(VCR_FS_RESERVED, VCR_FS_AUTOSTRIP | VCR_FS_PRUNE);
+                                   VCR_FS_AUTOSTRIP | VCR_FS_NOGUARD);
+    CHECK_EQ_U(VCR_FS_RESERVED, VCR_FS_PRUNE);
     /* the word an ABSENT Diag value reads as (miniport/vcrmp.c, 2026-12-23;
      * 0 before): G58 parts A and B, measured on .124 in System Shock 2 and
      * Counter-Strike: Source - implemented bits only, never the credit nor
@@ -272,8 +273,8 @@ TEST(every_d3dfastsetup_bit_has_one_owner) {
     CHECK_EQ_U(VCR_FS_DEFAULT & ~VCR_FS_IMPLEMENTED, 0u);
     CHECK_EQ_U(VCR_FS_DEFAULT & (VCR_FS_CREDIT | VCR_FS_VERIFY | VCR_FS_NORESERVE), 0u);
     CHECK_EQ_U(VCR_FS_DEFAULT & VCR_FS_RESERVED, 0u);
-    /* G49 part A is OFF by default: an absent value never arms it */
-    CHECK_EQ_U(VCR_FS_DEFAULT & (VCR_FS_STRIP | VCR_FS_NOGUARD), 0u);
+    /* G49 parts A and B are OFF by default: an absent value never arms them */
+    CHECK_EQ_U(VCR_FS_DEFAULT & (VCR_FS_STRIP | VCR_FS_AUTOSTRIP | VCR_FS_NOGUARD), 0u);
     /* the D3DSafe / D3DFeat words keep their bits: this is a word of its own */
     CHECK_EQ_U(VCR_D3DFEAT_IMPLEMENTED, VCR_D3DFEAT_TILEDRT | VCR_D3DFEAT_PROF);
 }

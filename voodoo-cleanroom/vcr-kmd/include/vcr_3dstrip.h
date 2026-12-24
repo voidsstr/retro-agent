@@ -34,8 +34,9 @@
  * walk for every strip, fan and indexed list (513 what 45-50). With
  * Diag\D3DFastSetup bit 2 (VCR_FS_STRIP, G49 part A, default OFF) the same
  * planner drives the chip for the explicit strips and fans (strip_a()), and
- * 513 what 51 says what it sent. Part B - vcr_strip_tri on the chip, bit 3 -
- * is not built: bit 3 stays reserved and unread.
+ * 513 what 51 says what it sent; with bit 3 (VCR_FS_AUTOSTRIP, G49 part B,
+ * default OFF, independent of bit 2) vcr_strip_tri drives it for the indexed
+ * lists (strip_b()), and 513 what 53 says what that sent.
  */
 #ifndef VCR_3DSTRIP_H
 #define VCR_3DSTRIP_H
