@@ -1,0 +1,465 @@
+title,calibration,mirror,arm,rate_pct,rate_p0_convention_pct
+rt,A,aliased,P2,6.987,6.810
+rt,A,aliased,sparse,11.439,11.138
+rt,A,aliased,spread 2 us,11.414,11.113
+rt,A,aliased,spread 4 us,11.538,11.234
+rt,A,aliased,spread 8 us,11.284,10.987
+rt,A,plain,P2,1.763,1.720
+rt,A,plain,sparse,1.698,1.658
+rt,A,plain,spread 2 us,1.655,1.616
+rt,A,plain,spread 4 us,1.759,1.716
+rt,A,plain,spread 8 us,1.806,1.763
+rt,A-f0,aliased,P2,6.998,6.821
+rt,A-f0,aliased,sparse,11.382,11.082
+rt,A-f0,aliased,spread 2 us,11.354,11.056
+rt,A-f0,aliased,spread 4 us,11.480,11.177
+rt,A-f0,aliased,spread 8 us,11.239,10.944
+rt,A-f0,plain,P2,1.728,1.686
+rt,A-f0,plain,sparse,1.639,1.599
+rt,A-f0,plain,spread 2 us,1.596,1.557
+rt,A-f0,plain,spread 4 us,1.699,1.658
+rt,A-f0,plain,spread 8 us,1.747,1.705
+rt,A-call,aliased,P2,1.473,1.438
+rt,A-call,aliased,sparse,2.784,2.716
+rt,A-call,aliased,spread 2 us,2.788,2.720
+rt,A-call,aliased,spread 4 us,3.103,3.027
+rt,A-call,aliased,spread 8 us,3.141,3.065
+rt,A-call,plain,P2,-5.019,-4.906
+rt,A-call,plain,sparse,-5.228,-5.111
+rt,A-call,plain,spread 2 us,-5.265,-5.147
+rt,A-call,plain,spread 4 us,-5.155,-5.039
+rt,A-call,plain,spread 8 us,-5.114,-4.999
+rt,A-call150,aliased,P2,6.040,5.888
+rt,A-call150,aliased,sparse,9.806,9.551
+rt,A-call150,aliased,spread 2 us,9.788,9.534
+rt,A-call150,aliased,spread 4 us,9.998,9.738
+rt,A-call150,aliased,spread 8 us,9.908,9.651
+rt,A-call150,plain,P2,0.538,0.525
+rt,A-call150,plain,sparse,0.430,0.420
+rt,A-call150,plain,spread 2 us,0.388,0.379
+rt,A-call150,plain,spread 4 us,0.510,0.498
+rt,A-call150,plain,spread 8 us,0.558,0.545
+rt,A-joint,aliased,P2,5.613,5.473
+rt,A-joint,aliased,sparse,9.128,8.892
+rt,A-joint,aliased,spread 2 us,9.116,8.881
+rt,A-joint,aliased,spread 4 us,9.358,9.116
+rt,A-joint,aliased,spread 8 us,9.284,9.044
+rt,A-joint,plain,P2,0.037,0.036
+rt,A-joint,plain,sparse,-0.089,-0.087
+rt,A-joint,plain,spread 2 us,-0.133,-0.129
+rt,A-joint,plain,spread 4 us,-0.006,-0.006
+rt,A-joint,plain,spread 8 us,0.043,0.042
+rt,A-joint-rt3+,aliased,P2,4.730,4.613
+rt,A-joint-rt3+,aliased,sparse,7.767,7.569
+rt,A-joint-rt3+,aliased,spread 2 us,7.768,7.570
+rt,A-joint-rt3+,aliased,spread 4 us,8.053,7.847
+rt,A-joint-rt3+,aliased,spread 8 us,8.008,7.804
+rt,A-joint-rt3+,plain,P2,-0.969,-0.947
+rt,A-joint-rt3+,plain,sparse,-1.149,-1.122
+rt,A-joint-rt3+,plain,spread 2 us,-1.191,-1.163
+rt,A-joint-rt3+,plain,spread 4 us,-1.063,-1.038
+rt,A-joint-rt3+,plain,spread 8 us,-1.016,-0.992
+rt,A-joint-rt3-,aliased,P2,6.381,6.220
+rt,A-joint-rt3-,aliased,sparse,10.329,10.060
+rt,A-joint-rt3-,aliased,spread 2 us,10.312,10.043
+rt,A-joint-rt3-,aliased,spread 4 us,10.496,10.222
+rt,A-joint-rt3-,aliased,spread 8 us,10.372,10.101
+rt,A-joint-rt3-,plain,P2,0.942,0.919
+rt,A-joint-rt3-,plain,sparse,0.847,0.827
+rt,A-joint-rt3-,plain,spread 2 us,0.806,0.787
+rt,A-joint-rt3-,plain,spread 4 us,0.923,0.901
+rt,A-joint-rt3-,plain,spread 8 us,0.971,0.947
+rt,A-fsb,aliased,P2,6.246,6.089
+rt,A-fsb,aliased,sparse,9.827,9.572
+rt,A-fsb,aliased,spread 2 us,9.799,9.544
+rt,A-fsb,aliased,spread 4 us,9.916,9.658
+rt,A-fsb,aliased,spread 8 us,9.860,9.604
+rt,A-fsb,plain,P2,0.389,0.380
+rt,A-fsb,plain,sparse,0.246,0.240
+rt,A-fsb,plain,spread 2 us,0.203,0.198
+rt,A-fsb,plain,spread 4 us,0.301,0.294
+rt,A-fsb,plain,spread 8 us,0.348,0.340
+rt,A-room0,aliased,P2,7.296,7.111
+rt,A-room0,aliased,sparse,11.583,11.278
+rt,A-room0,aliased,spread 2 us,11.603,11.297
+rt,A-room0,aliased,spread 4 us,11.617,11.311
+rt,A-room0,aliased,spread 8 us,11.453,11.151
+rt,A-room0,plain,P2,1.666,1.626
+rt,A-room0,plain,sparse,1.742,1.700
+rt,A-room0,plain,spread 2 us,1.743,1.701
+rt,A-room0,plain,spread 4 us,1.750,1.708
+rt,A-room0,plain,spread 8 us,1.750,1.708
+rt,A-nowrap,aliased,P2,7.088,6.908
+rt,A-nowrap,aliased,sparse,11.497,11.194
+rt,A-nowrap,aliased,spread 2 us,11.473,11.170
+rt,A-nowrap,aliased,spread 4 us,11.597,11.292
+rt,A-nowrap,aliased,spread 8 us,11.341,11.042
+rt,A-nowrap,plain,P2,1.803,1.760
+rt,A-nowrap,plain,sparse,1.726,1.685
+rt,A-nowrap,plain,spread 2 us,1.683,1.643
+rt,A-nowrap,plain,spread 4 us,1.787,1.744
+rt,A-nowrap,plain,spread 8 us,1.834,1.790
+rt,A-gpu,aliased,P2,6.651,6.483
+rt,A-gpu,aliased,sparse,10.592,10.315
+rt,A-gpu,aliased,spread 2 us,10.556,10.280
+rt,A-gpu,aliased,spread 4 us,10.687,10.407
+rt,A-gpu,aliased,spread 8 us,10.600,10.323
+rt,A-gpu,plain,P2,1.013,0.989
+rt,A-gpu,plain,sparse,0.897,0.876
+rt,A-gpu,plain,spread 2 us,0.854,0.834
+rt,A-gpu,plain,spread 4 us,0.955,0.932
+rt,A-gpu,plain,spread 8 us,1.002,0.978
+rt,A-busLo,aliased,P2,6.927,6.752
+rt,A-busLo,aliased,sparse,11.779,11.468
+rt,A-busLo,aliased,spread 2 us,11.753,11.443
+rt,A-busLo,aliased,spread 4 us,11.885,11.571
+rt,A-busLo,aliased,spread 8 us,11.504,11.201
+rt,A-busLo,plain,P2,1.921,1.874
+rt,A-busLo,plain,sparse,2.060,2.010
+rt,A-busLo,plain,spread 2 us,2.017,1.968
+rt,A-busLo,plain,spread 4 us,2.122,2.071
+rt,A-busLo,plain,spread 8 us,2.170,2.117
+rt,A-busHi,aliased,P2,7.070,6.890
+rt,A-busHi,aliased,sparse,11.066,10.776
+rt,A-busHi,aliased,spread 2 us,11.036,10.747
+rt,A-busHi,aliased,spread 4 us,11.163,10.870
+rt,A-busHi,aliased,spread 8 us,11.050,10.760
+rt,A-busHi,plain,P2,1.433,1.398
+rt,A-busHi,plain,sparse,1.318,1.286
+rt,A-busHi,plain,spread 2 us,1.274,1.244
+rt,A-busHi,plain,spread 4 us,1.376,1.343
+rt,A-busHi,plain,spread 8 us,1.423,1.389
+rt,B,aliased,P2,4.448,4.338
+rt,B,aliased,sparse,9.056,8.822
+rt,B,aliased,spread 2 us,9.071,8.838
+rt,B,aliased,spread 4 us,9.203,8.965
+rt,B,aliased,spread 8 us,8.779,8.553
+rt,B,plain,P2,-0.538,-0.525
+rt,B,plain,sparse,-0.174,-0.170
+rt,B,plain,spread 2 us,-0.215,-0.209
+rt,B,plain,spread 4 us,-0.115,-0.112
+rt,B,plain,spread 8 us,-0.076,-0.074
+rt,B-f0,aliased,P2,4.457,4.346
+rt,B-f0,aliased,sparse,9.000,8.769
+rt,B-f0,aliased,spread 2 us,9.013,8.780
+rt,B-f0,aliased,spread 4 us,9.147,8.911
+rt,B-f0,aliased,spread 8 us,8.727,8.503
+rt,B-f0,plain,P2,-0.571,-0.557
+rt,B-f0,plain,sparse,-0.225,-0.220
+rt,B-f0,plain,spread 2 us,-0.266,-0.260
+rt,B-f0,plain,spread 4 us,-0.167,-0.163
+rt,B-f0,plain,spread 8 us,-0.127,-0.124
+rt,A+se,aliased,P2,7.140,6.959
+rt,A+se,aliased,sparse,11.828,11.515
+rt,A+se,aliased,spread 2 us,11.802,11.490
+rt,A+se,aliased,spread 4 us,11.933,11.617
+rt,A+se,aliased,spread 8 us,11.595,11.289
+rt,A+se,plain,P2,2.063,2.014
+rt,A+se,plain,sparse,2.078,2.028
+rt,A+se,plain,spread 2 us,2.035,1.986
+rt,A+se,plain,spread 4 us,2.140,2.088
+rt,A+se,plain,spread 8 us,2.188,2.135
+rt,A-se,aliased,P2,6.833,6.661
+rt,A-se,aliased,sparse,11.031,10.741
+rt,A-se,aliased,spread 2 us,10.998,10.709
+rt,A-se,aliased,spread 4 us,11.130,10.837
+rt,A-se,aliased,spread 8 us,10.966,10.679
+rt,A-se,plain,P2,1.411,1.377
+rt,A-se,plain,sparse,1.318,1.287
+rt,A-se,plain,spread 2 us,1.275,1.245
+rt,A-se,plain,spread 4 us,1.378,1.344
+rt,A-se,plain,spread 8 us,1.425,1.391
+rt,A-own,aliased,P2,6.834,6.662
+rt,A-own,aliased,sparse,11.030,10.740
+rt,A-own,aliased,spread 2 us,10.997,10.708
+rt,A-own,aliased,spread 4 us,11.128,10.836
+rt,A-own,aliased,spread 8 us,10.965,10.678
+rt,A-own,plain,P2,1.411,1.377
+rt,A-own,plain,sparse,1.317,1.285
+rt,A-own,plain,spread 2 us,1.274,1.243
+rt,A-own,plain,spread 4 us,1.376,1.343
+rt,A-own,plain,spread 8 us,1.423,1.389
+rt,P0,aliased,P2,8.193,7.983
+rt,P0,aliased,sparse,14.217,13.834
+rt,P0,aliased,spread 2 us,14.338,13.951
+rt,P0,aliased,spread 4 us,14.437,14.047
+rt,P0,aliased,spread 8 us,13.403,13.044
+rt,P0,plain,P2,3.426,3.342
+rt,P0,plain,sparse,4.316,4.209
+rt,P0,plain,spread 2 us,4.269,4.164
+rt,P0,plain,spread 4 us,4.369,4.262
+rt,P0,plain,spread 8 us,4.415,4.306
+q3,A,aliased,P2,0.783,0.766
+q3,A,aliased,sparse,0.845,0.826
+q3,A,aliased,spread 2 us,0.865,0.846
+q3,A,aliased,spread 4 us,0.939,0.918
+q3,A,aliased,spread 8 us,0.960,0.939
+q3,A,plain,P2,-3.999,-3.916
+q3,A,plain,sparse,-4.120,-4.035
+q3,A,plain,spread 2 us,-4.109,-4.024
+q3,A,plain,spread 4 us,-4.045,-3.962
+q3,A,plain,spread 8 us,-4.018,-3.935
+q3,A-f0,aliased,P2,0.792,0.775
+q3,A-f0,aliased,sparse,0.848,0.830
+q3,A-f0,aliased,spread 2 us,0.868,0.849
+q3,A-f0,aliased,spread 4 us,0.942,0.921
+q3,A-f0,aliased,spread 8 us,0.964,0.943
+q3,A-f0,plain,P2,-3.996,-3.914
+q3,A-f0,plain,sparse,-4.119,-4.034
+q3,A-f0,plain,spread 2 us,-4.109,-4.024
+q3,A-f0,plain,spread 4 us,-4.046,-3.962
+q3,A-f0,plain,spread 8 us,-4.018,-3.935
+q3,A-call,aliased,P2,-4.894,-4.794
+q3,A-call,aliased,sparse,-5.014,-4.911
+q3,A-call,aliased,spread 2 us,-4.981,-4.879
+q3,A-call,aliased,spread 4 us,-4.888,-4.788
+q3,A-call,aliased,spread 8 us,-4.862,-4.762
+q3,A-call,plain,P2,-9.181,-9.001
+q3,A-call,plain,sparse,-9.335,-9.152
+q3,A-call,plain,spread 2 us,-9.322,-9.140
+q3,A-call,plain,spread 4 us,-9.261,-9.080
+q3,A-call,plain,spread 8 us,-9.235,-9.054
+q3,A-call150,aliased,P2,-0.222,-0.217
+q3,A-call150,aliased,sparse,-0.213,-0.208
+q3,A-call150,aliased,spread 2 us,-0.185,-0.182
+q3,A-call150,aliased,spread 4 us,-0.099,-0.097
+q3,A-call150,aliased,spread 8 us,-0.081,-0.079
+q3,A-call150,plain,P2,-4.904,-4.803
+q3,A-call150,plain,sparse,-5.030,-4.927
+q3,A-call150,plain,spread 2 us,-5.018,-4.915
+q3,A-call150,plain,spread 4 us,-4.954,-4.852
+q3,A-call150,plain,spread 8 us,-4.927,-4.826
+q3,A-joint,aliased,P2,-0.638,-0.624
+q3,A-joint,aliased,sparse,-0.650,-0.636
+q3,A-joint,aliased,spread 2 us,-0.621,-0.607
+q3,A-joint,aliased,spread 4 us,-0.531,-0.520
+q3,A-joint,aliased,spread 8 us,-0.511,-0.500
+q3,A-joint,plain,P2,-5.282,-5.174
+q3,A-joint,plain,sparse,-5.409,-5.299
+q3,A-joint,plain,spread 2 us,-5.397,-5.287
+q3,A-joint,plain,spread 4 us,-5.333,-5.225
+q3,A-joint,plain,spread 8 us,-5.306,-5.198
+q3,A-joint-rt3+,aliased,P2,-1.506,-1.474
+q3,A-joint-rt3+,aliased,sparse,-1.547,-1.514
+q3,A-joint-rt3+,aliased,spread 2 us,-1.513,-1.481
+q3,A-joint-rt3+,aliased,spread 4 us,-1.420,-1.389
+q3,A-joint-rt3+,aliased,spread 8 us,-1.397,-1.368
+q3,A-joint-rt3+,plain,P2,-6.064,-5.941
+q3,A-joint-rt3+,plain,sparse,-6.193,-6.068
+q3,A-joint-rt3+,plain,spread 2 us,-6.180,-6.055
+q3,A-joint-rt3+,plain,spread 4 us,-6.118,-5.994
+q3,A-joint-rt3+,plain,spread 8 us,-6.091,-5.968
+q3,A-joint-rt3-,aliased,P2,0.111,0.109
+q3,A-joint-rt3-,aliased,sparse,0.137,0.134
+q3,A-joint-rt3-,aliased,spread 2 us,0.161,0.158
+q3,A-joint-rt3-,aliased,spread 4 us,0.244,0.239
+q3,A-joint-rt3-,aliased,spread 8 us,0.263,0.257
+q3,A-joint-rt3-,plain,P2,-4.604,-4.509
+q3,A-joint-rt3-,plain,sparse,-4.728,-4.631
+q3,A-joint-rt3-,plain,spread 2 us,-4.716,-4.620
+q3,A-joint-rt3-,plain,spread 4 us,-4.652,-4.557
+q3,A-joint-rt3-,plain,spread 8 us,-4.625,-4.530
+q3,A-fsb,aliased,P2,0.063,0.061
+q3,A-fsb,aliased,sparse,0.048,0.047
+q3,A-fsb,aliased,spread 2 us,0.067,0.066
+q3,A-fsb,aliased,spread 4 us,0.138,0.135
+q3,A-fsb,aliased,spread 8 us,0.161,0.158
+q3,A-fsb,plain,P2,-4.723,-4.626
+q3,A-fsb,plain,sparse,-4.844,-4.745
+q3,A-fsb,plain,spread 2 us,-4.834,-4.735
+q3,A-fsb,plain,spread 4 us,-4.772,-4.675
+q3,A-fsb,plain,spread 8 us,-4.745,-4.648
+q3,A-room0,aliased,P2,0.936,0.916
+q3,A-room0,aliased,sparse,1.144,1.119
+q3,A-room0,aliased,spread 2 us,1.155,1.130
+q3,A-room0,aliased,spread 4 us,1.158,1.133
+q3,A-room0,aliased,spread 8 us,1.148,1.123
+q3,A-room0,plain,P2,-3.901,-3.821
+q3,A-room0,plain,sparse,-3.851,-3.771
+q3,A-room0,plain,spread 2 us,-3.849,-3.769
+q3,A-room0,plain,spread 4 us,-3.849,-3.769
+q3,A-room0,plain,spread 8 us,-3.851,-3.771
+q3,A-nowrap,aliased,P2,0.838,0.820
+q3,A-nowrap,aliased,sparse,0.860,0.842
+q3,A-nowrap,aliased,spread 2 us,0.880,0.861
+q3,A-nowrap,aliased,spread 4 us,0.954,0.934
+q3,A-nowrap,aliased,spread 8 us,0.982,0.960
+q3,A-nowrap,plain,P2,-3.988,-3.905
+q3,A-nowrap,plain,sparse,-4.111,-4.026
+q3,A-nowrap,plain,spread 2 us,-4.100,-4.015
+q3,A-nowrap,plain,spread 4 us,-4.036,-3.953
+q3,A-nowrap,plain,spread 8 us,-4.009,-3.926
+q3,A-gpu,aliased,P2,0.396,0.388
+q3,A-gpu,aliased,sparse,0.406,0.398
+q3,A-gpu,aliased,spread 2 us,0.426,0.416
+q3,A-gpu,aliased,spread 4 us,0.499,0.488
+q3,A-gpu,aliased,spread 8 us,0.521,0.509
+q3,A-gpu,plain,P2,-4.398,-4.307
+q3,A-gpu,plain,sparse,-4.519,-4.426
+q3,A-gpu,plain,spread 2 us,-4.509,-4.416
+q3,A-gpu,plain,spread 4 us,-4.445,-4.354
+q3,A-gpu,plain,spread 8 us,-4.418,-4.327
+q3,A-busLo,aliased,P2,0.848,0.829
+q3,A-busLo,aliased,sparse,0.945,0.924
+q3,A-busLo,aliased,spread 2 us,0.966,0.945
+q3,A-busLo,aliased,spread 4 us,1.041,1.018
+q3,A-busLo,aliased,spread 8 us,1.061,1.038
+q3,A-busLo,plain,P2,-3.907,-3.826
+q3,A-busLo,plain,sparse,-4.027,-3.944
+q3,A-busLo,plain,spread 2 us,-4.016,-3.933
+q3,A-busLo,plain,spread 4 us,-3.952,-3.870
+q3,A-busLo,plain,spread 8 us,-3.925,-3.844
+q3,A-busHi,aliased,P2,0.653,0.638
+q3,A-busHi,aliased,sparse,0.673,0.658
+q3,A-busHi,aliased,spread 2 us,0.692,0.677
+q3,A-busHi,aliased,spread 4 us,0.765,0.749
+q3,A-busHi,aliased,spread 8 us,0.787,0.770
+q3,A-busHi,plain,P2,-4.156,-4.070
+q3,A-busHi,plain,sparse,-4.278,-4.189
+q3,A-busHi,plain,spread 2 us,-4.267,-4.179
+q3,A-busHi,plain,spread 4 us,-4.204,-4.117
+q3,A-busHi,plain,spread 8 us,-4.177,-4.091
+q3,B,aliased,P2,1.414,1.383
+q3,B,aliased,sparse,1.588,1.553
+q3,B,aliased,spread 2 us,1.612,1.577
+q3,B,aliased,spread 4 us,1.687,1.650
+q3,B,aliased,spread 8 us,1.706,1.669
+q3,B,plain,P2,-3.304,-3.236
+q3,B,plain,sparse,-3.426,-3.354
+q3,B,plain,spread 2 us,-3.413,-3.342
+q3,B,plain,spread 4 us,-3.348,-3.278
+q3,B,plain,spread 8 us,-3.321,-3.251
+q3,B-f0,aliased,P2,1.423,1.392
+q3,B-f0,aliased,sparse,1.593,1.559
+q3,B-f0,aliased,spread 2 us,1.617,1.581
+q3,B-f0,aliased,spread 4 us,1.692,1.655
+q3,B-f0,aliased,spread 8 us,1.712,1.674
+q3,B-f0,plain,P2,-3.301,-3.232
+q3,B-f0,plain,sparse,-3.424,-3.353
+q3,B-f0,plain,spread 2 us,-3.412,-3.341
+q3,B-f0,plain,spread 4 us,-3.347,-3.277
+q3,B-f0,plain,spread 8 us,-3.320,-3.250
+q3,A+se,aliased,P2,0.961,0.940
+q3,A+se,aliased,sparse,1.051,1.028
+q3,A+se,aliased,spread 2 us,1.072,1.049
+q3,A+se,aliased,spread 4 us,1.146,1.121
+q3,A+se,aliased,spread 8 us,1.167,1.142
+q3,A+se,plain,P2,-3.811,-3.732
+q3,A+se,plain,sparse,-3.932,-3.850
+q3,A+se,plain,spread 2 us,-3.921,-3.840
+q3,A+se,plain,spread 4 us,-3.857,-3.777
+q3,A+se,plain,spread 8 us,-3.829,-3.750
+q3,A-se,aliased,P2,0.601,0.588
+q3,A-se,aliased,sparse,0.637,0.623
+q3,A-se,aliased,spread 2 us,0.657,0.643
+q3,A-se,aliased,spread 4 us,0.730,0.715
+q3,A-se,aliased,spread 8 us,0.752,0.735
+q3,A-se,plain,P2,-4.188,-4.101
+q3,A-se,plain,sparse,-4.309,-4.220
+q3,A-se,plain,spread 2 us,-4.298,-4.210
+q3,A-se,plain,spread 4 us,-4.235,-4.148
+q3,A-se,plain,spread 8 us,-4.208,-4.121
+q3,A-own,aliased,P2,0.962,0.941
+q3,A-own,aliased,sparse,1.053,1.030
+q3,A-own,aliased,spread 2 us,1.074,1.050
+q3,A-own,aliased,spread 4 us,1.148,1.123
+q3,A-own,aliased,spread 8 us,1.169,1.143
+q3,A-own,plain,P2,-3.810,-3.731
+q3,A-own,plain,sparse,-3.930,-3.849
+q3,A-own,plain,spread 2 us,-3.919,-3.838
+q3,A-own,plain,spread 4 us,-3.855,-3.775
+q3,A-own,plain,spread 8 us,-3.828,-3.748
+q3,P0,aliased,P2,2.243,2.194
+q3,P0,aliased,sparse,2.441,2.387
+q3,P0,aliased,spread 2 us,2.459,2.405
+q3,P0,aliased,spread 4 us,2.531,2.475
+q3,P0,aliased,spread 8 us,2.557,2.501
+q3,P0,plain,P2,-2.578,-2.524
+q3,P0,plain,sparse,-2.701,-2.644
+q3,P0,plain,spread 2 us,-2.690,-2.633
+q3,P0,plain,spread 4 us,-2.625,-2.570
+q3,P0,plain,spread 8 us,-2.597,-2.543
+tse,A,aliased,P2,0.402,0.391
+tse,A,aliased,sparse,0.670,0.652
+tse,A,aliased,spread 2 us,0.652,0.635
+tse,A,aliased,spread 4 us,0.751,0.732
+tse,A,aliased,spread 8 us,0.769,0.748
+tse,A,plain,P2,-3.273,-3.190
+tse,A,plain,sparse,-3.441,-3.355
+tse,A,plain,spread 2 us,-3.483,-3.395
+tse,A,plain,spread 4 us,-3.394,-3.308
+tse,A,plain,spread 8 us,-3.355,-3.270
+tse,A-f0,aliased,P2,0.352,0.342
+tse,A-f0,aliased,sparse,0.611,0.595
+tse,A-f0,aliased,spread 2 us,0.591,0.576
+tse,A-f0,aliased,spread 4 us,0.690,0.672
+tse,A-f0,aliased,spread 8 us,0.710,0.691
+tse,A-f0,plain,P2,-3.335,-3.251
+tse,A-f0,plain,sparse,-3.505,-3.417
+tse,A-f0,plain,spread 2 us,-3.546,-3.457
+tse,A-f0,plain,spread 4 us,-3.457,-3.370
+tse,A-f0,plain,spread 8 us,-3.418,-3.332
+tse,A-call,aliased,P2,-4.957,-4.835
+tse,A-call,aliased,sparse,-5.037,-4.913
+tse,A-call,aliased,spread 2 us,-5.046,-4.921
+tse,A-call,aliased,spread 4 us,-4.929,-4.807
+tse,A-call,aliased,spread 8 us,-4.904,-4.783
+tse,A-call,plain,P2,-8.527,-8.324
+tse,A-call,plain,sparse,-8.705,-8.498
+tse,A-call,plain,spread 2 us,-8.733,-8.526
+tse,A-call,plain,spread 4 us,-8.651,-8.446
+tse,A-call,plain,spread 8 us,-8.616,-8.411
+tse,A-call150,aliased,P2,-0.529,-0.515
+tse,A-call150,aliased,sparse,-0.346,-0.337
+tse,A-call150,aliased,spread 2 us,-0.370,-0.360
+tse,A-call150,aliased,spread 4 us,-0.259,-0.253
+tse,A-call150,aliased,spread 8 us,-0.239,-0.233
+tse,A-call150,plain,P2,-4.190,-4.085
+tse,A-call150,plain,sparse,-4.363,-4.255
+tse,A-call150,plain,spread 2 us,-4.402,-4.292
+tse,A-call150,plain,spread 4 us,-4.311,-4.204
+tse,A-call150,plain,spread 8 us,-4.273,-4.167
+tse,A-joint,aliased,P2,-0.919,-0.895
+tse,A-joint,aliased,sparse,-0.770,-0.751
+tse,A-joint,aliased,spread 2 us,-0.792,-0.772
+tse,A-joint,aliased,spread 4 us,-0.678,-0.661
+tse,A-joint,aliased,spread 8 us,-0.659,-0.642
+tse,A-joint,plain,P2,-4.572,-4.458
+tse,A-joint,plain,sparse,-4.747,-4.630
+tse,A-joint,plain,spread 2 us,-4.785,-4.666
+tse,A-joint,plain,spread 4 us,-4.695,-4.578
+tse,A-joint,plain,spread 8 us,-4.656,-4.541
+tse,B,aliased,P2,0.889,0.865
+tse,B,aliased,sparse,1.299,1.265
+tse,B,aliased,spread 2 us,1.354,1.319
+tse,B,aliased,spread 4 us,1.455,1.417
+tse,B,aliased,spread 8 us,1.388,1.352
+tse,B,plain,P2,-2.588,-2.522
+tse,B,plain,sparse,-2.687,-2.619
+tse,B,plain,spread 2 us,-2.729,-2.660
+tse,B,plain,spread 4 us,-2.638,-2.571
+tse,B,plain,spread 8 us,-2.600,-2.534
+tse,P0,aliased,P2,1.464,1.426
+tse,P0,aliased,sparse,1.919,1.868
+tse,P0,aliased,spread 2 us,1.967,1.915
+tse,P0,aliased,spread 4 us,2.064,2.009
+tse,P0,aliased,spread 8 us,2.010,1.957
+tse,P0,plain,P2,-2.064,-2.012
+tse,P0,plain,sparse,-2.197,-2.141
+tse,P0,plain,spread 2 us,-2.240,-2.183
+tse,P0,plain,spread 4 us,-2.150,-2.095
+tse,P0,plain,spread 8 us,-2.110,-2.056
+ut,A,aliased,P2,0.693,0.667
+ut,A,plain,P2,-2.403,-2.318
+ut,A-f0,aliased,P2,0.656,0.632
+ut,A-f0,plain,P2,-2.438,-2.351
+ut,A-call,aliased,P2,-5.617,-5.424
+ut,A-call,plain,P2,-8.100,-7.828
+ut,A-call150,aliased,P2,-0.509,-0.491
+ut,A-call150,plain,P2,-3.439,-3.318
+ut,A-joint,aliased,P2,-1.005,-0.969
+ut,A-joint,plain,P2,-3.870,-3.734
+ut,B,aliased,P2,-0.576,-0.555
+ut,B,plain,P2,-3.622,-3.494
+ut,P0,aliased,P2,1.794,1.727
+ut,P0,plain,P2,-1.392,-1.342

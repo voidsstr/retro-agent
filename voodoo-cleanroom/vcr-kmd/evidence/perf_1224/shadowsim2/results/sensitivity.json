@@ -1,0 +1,195 @@
+{
+ "central": {
+  "miss_cpb": 0.0195,
+  "copy_mbps": 3746.4,
+  "room_cycles": 34.9,
+  "cb": 0.5834489342293219,
+  "f0": 0.0,
+  "qf": 125.1385173562491,
+  "copy_cycles": 34.9,
+  "fence_limit": 65536
+ },
+ "icd_share": 0.21587301587301588,
+ "central_sparse_pct": 11.43876504392798,
+ "break_even": {
+  "copy_cycles P2": {
+   "value": 512.8164512088637,
+   "rate_pct": 2.999795548793882,
+   "how": "solved"
+  },
+  "copy_cycles sparse": {
+   "value": 698.877818318264,
+   "rate_pct": 2.9963550321113974,
+   "how": "solved"
+  },
+  "cb P2": {
+   "value": 2.644664791598027,
+   "rate_pct": 2.994360262895923,
+   "how": "solved"
+  },
+  "cb sparse": {
+   "value": 2.851983546114323,
+   "rate_pct": 2.9904700279259178,
+   "how": "solved"
+  }
+ },
+ "points": {
+  "qf 0 (a fence waits for the bus to empty)": {
+   "P2": 6.970476816460502,
+   "sparse": 11.42390759211196
+  },
+  "qf inf (fences free)": {
+   "P2": 7.0470565142498165,
+   "sparse": 11.496322887338263
+  },
+  "cb 0 (the fitted per-byte cost absent)": {
+   "P2": 7.790855294653731,
+   "sparse": 13.600031151846537
+  }
+ },
+ "slice_fence": {
+  "A aliased": {
+   "P2": -7.001494684249277,
+   "sparse": -7.159777622010877
+  },
+  "A plain": {
+   "P2": -14.413771527742691,
+   "sparse": -14.54791446426038
+  },
+  "A-joint aliased": {
+   "P2": -5.672705692871228,
+   "sparse": -5.8275845000850035
+  },
+  "A-joint plain": {
+   "P2": -12.986747453892866,
+   "sparse": -13.125867008715296
+  }
+ },
+ "walk_to_p0": [
+  {
+   "step": "A (central)",
+   "P2": 6.986756875589917,
+   "sparse": 11.43876504392798
+  },
+  {
+   "step": "cb 0",
+   "P2": 7.790855294653731,
+   "sparse": 13.600031151846537
+  },
+  {
+   "step": "and fences free (qf inf)",
+   "P2": 7.85011441852721,
+   "sparse": 13.651546172522998
+  },
+  {
+   "step": "and the copy call free (copy_cycles 0)",
+   "P2": 8.105663937564977,
+   "sparse": 14.157991734686505
+  },
+  {
+   "step": "and no wraps: P0's terms",
+   "P2": 8.192815495546068,
+   "sparse": 14.21705393871835
+  }
+ ],
+ "bus_scan": [
+  {
+   "bus_mbps": 230.0,
+   "lead": 940.0,
+   "rt": {
+    "verdict": "PASS",
+    "meas_ms": 1.5758254953506043,
+    "model_ms": 1.4032712522416868
+   },
+   "q3": {
+    "verdict": "PASS",
+    "meas_ms": 0.30178872991279193,
+    "model_ms": 0.34192592922005455
+   }
+  },
+  {
+   "bus_mbps": 227.7,
+   "lead": 940.0,
+   "rt": {
+    "verdict": "PASS",
+    "meas_ms": 1.5757936041469562,
+    "model_ms": 1.6813001801421208
+   },
+   "q3": {
+    "verdict": "FAIL",
+    "meas_ms": 0.30166309410924524,
+    "model_ms": 0.39938489758021173
+   }
+  },
+  {
+   "bus_mbps": 232.3,
+   "lead": 940.0,
+   "rt": {
+    "verdict": "FAIL",
+    "meas_ms": 1.5759857874583183,
+    "model_ms": 1.1419438953240248
+   },
+   "q3": {
+    "verdict": "PASS",
+    "meas_ms": 0.30183631771474406,
+    "model_ms": 0.2934701830798428
+   }
+  },
+  {
+   "bus_mbps": 218.5,
+   "lead": 940.0,
+   "rt": {
+    "verdict": "FAIL",
+    "meas_ms": 1.582474694825636,
+    "model_ms": 3.0337717196579095
+   },
+   "q3": {
+    "verdict": "FAIL",
+    "meas_ms": 0.3014681113727842,
+    "model_ms": 0.6672331142202342
+   }
+  },
+  {
+   "bus_mbps": 241.5,
+   "lead": 940.0,
+   "rt": {
+    "verdict": "FAIL",
+    "meas_ms": 1.5746527931459013,
+    "model_ms": 0.5362679764234053
+   },
+   "q3": {
+    "verdict": "FAIL",
+    "meas_ms": 0.30206152858059,
+    "model_ms": 0.16898385722433465
+   }
+  },
+  {
+   "bus_mbps": 226.5,
+   "lead": 1034.0,
+   "rt": {
+    "verdict": "PASS",
+    "meas_ms": 1.5862099490605341,
+    "model_ms": 1.4092004023526974
+   },
+   "q3": {
+    "verdict": "PASS",
+    "meas_ms": 0.3004789745780936,
+    "model_ms": 0.2960684423784073
+   }
+  },
+  {
+   "bus_mbps": 233.5,
+   "lead": 893.0,
+   "rt": {
+    "verdict": "PASS",
+    "meas_ms": 1.572826413054118,
+    "model_ms": 1.2249941643325568
+   },
+   "q3": {
+    "verdict": "PASS",
+    "meas_ms": 0.3020419712042781,
+    "model_ms": 0.3333857061860176
+   }
+  }
+ ]
+}

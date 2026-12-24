@@ -1,0 +1,28 @@
+shadowsim2 sens - what would turn the decision (RtCW 16-bit; central calibration A from results/shadowsim2.json) [V: replays]
+  central: sparse aliased +11.44 % (the committed decision: +11.44 %)
+  P2     reaches +3 % at copy_cycles = 512.816 cycles a copy call (solved; central 34.900)
+  sparse reaches +3 % at copy_cycles = 698.878 cycles a copy call (solved; central 34.900)
+  P2     reaches +3 % at cb = 2.645 cycles a byte written to the mirror (solved; central 0.583)
+  sparse reaches +3 % at cb = 2.852 cycles a byte written to the mirror (solved; central 0.583)
+  qf 0 (a fence waits for the bus to empty): P2 +6.97 %, sparse +11.42 %
+  qf inf (fences free): P2 +7.05 %, sparse +11.50 %
+  cb 0 (the fitted per-byte cost absent): P2 +7.79 %, sparse +13.60 %
+  a fence after every trickle slice, A aliased: P2 -7.00 %, sparse -7.16 %
+  a fence after every trickle slice, A plain: P2 -14.41 %, sparse -14.55 %
+  a fence after every trickle slice, A-joint aliased: P2 -5.67 %, sparse -5.83 %
+  a fence after every trickle slice, A-joint plain: P2 -12.99 %, sparse -13.13 %
+  from A back to P0's terms, one term at a time (sparse, P2 in brackets):
+    A (central): +11.44 % (+6.99)
+    cb 0: +13.60 % (+7.79)
+    and fences free (qf inf): +13.65 % (+7.85)
+    and the copy call free (copy_cycles 0): +14.16 % (+8.11)
+    and no wraps: P0's terms: +14.22 % (+8.19)
+  TODAY's self-check (P0's, stall measured/model ms) at other buses - the bus variants keep to the ridge:
+     230.0 MB/s, lead  940 B: rt PASS (1.576/1.403), q3 PASS (0.302/0.342)
+     227.7 MB/s, lead  940 B: rt PASS (1.576/1.681), q3 FAIL (0.302/0.399)
+     232.3 MB/s, lead  940 B: rt FAIL (1.576/1.142), q3 PASS (0.302/0.293)
+     218.5 MB/s, lead  940 B: rt FAIL (1.582/3.034), q3 FAIL (0.301/0.667)
+     241.5 MB/s, lead  940 B: rt FAIL (1.575/0.536), q3 FAIL (0.302/0.169)
+     226.5 MB/s, lead 1034 B: rt PASS (1.586/1.409), q3 PASS (0.300/0.296)
+     233.5 MB/s, lead  893 B: rt PASS (1.573/1.225), q3 PASS (0.302/0.333)
+(ran 25 s)

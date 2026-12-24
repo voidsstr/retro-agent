@@ -1,0 +1,5612 @@
+{
+ "p0_md5": "4996dc6ffbd1d35912a298a9d4b39347",
+ "traces_md5": {
+  "fifostat_d3_fs.bin": "OK",
+  "fifostat_q3_fs.bin": "OK",
+  "fifostat_rt_fs.bin": "OK",
+  "fifostat_tse_fs.bin": "OK",
+  "fifostat_ut_fs.bin": "OK"
+ },
+ "ringcost": {
+  "measured": true,
+  "source": "ringcost ringcost.jsonl (md5 5fd6fd15) on AMD Athlon(tm) XP 2400+ at 2004.55 MHz: temp warm, pfw none, copy mov slice 896",
+  "miss_cpb": {
+   "plain": 2.6394,
+   "aliased": 0.0195
+  },
+  "copy_mbps": 3746.4,
+  "variant": {
+   "temp": "warm",
+   "pfw": "none",
+   "insn": "mov",
+   "slice": 896
+  },
+  "rule_3_5": {
+   "plain_ms_per_700kb": 0.9216,
+   "aliased_ms_per_700kb": 0.0068,
+   "threshold_ms": 0.3,
+   "aliased_into_p1": true
+  },
+  "tsc_hz": 2004545294,
+  "notes": [],
+  "site_cycles": 34.9,
+  "site_cycles_source": "ringcost's stand-in (RDTSC + sec. 5.2's arithmetic), not P1's code"
+ },
+ "p1_measured": {
+  "cs": {
+   "m2_pct": -10.678522298476024,
+   "m2_se": 0.38107765307204045,
+   "m3_pct": -6.34819386058616,
+   "m3_se": 0.4639759991815681,
+   "frames": 1045,
+   "trace": null
+  },
+  "q2": {
+   "m2_pct": -11.830443159922932,
+   "m2_se": 0.12780316999372765,
+   "m3_pct": -4.971098265895946,
+   "m3_se": 0.08644242549793292,
+   "frames": 688,
+   "trace": null
+  },
+  "q3_16": {
+   "m2_pct": -12.238290524498163,
+   "m2_se": 0.08655499996863679,
+   "m3_pct": -7.403410317289016,
+   "m3_se": 0.07609693653829429,
+   "frames": 1260,
+   "trace": "q3"
+  },
+  "q3_32": {
+   "m2_pct": -5.641864268192953,
+   "m2_se": 0.04454431321749045,
+   "m3_pct": -2.643772144998635,
+   "m3_se": 0.05343355459562437,
+   "frames": 1260,
+   "trace": null
+  },
+  "rt16": {
+   "m2_pct": -13.881798547025326,
+   "m2_se": 0.40785134619728614,
+   "m3_pct": -6.558020812880427,
+   "m3_se": 0.8793468652668548,
+   "frames": 421,
+   "trace": "rt"
+  }
+ },
+ "titles": {
+  "rt": {
+   "exe": "WolfMP.exe",
+   "frames": 100,
+   "frame_ms": 9.976652191255521,
+   "frame_nohook_ms": 9.740249147436728,
+   "selfcheck": "PASS",
+   "bytes_per_frame": 694348.0,
+   "packets_per_frame": 2871.0,
+   "mr_wait_ms": 0.12047612047946389,
+   "wraps": [
+    {
+     "frames": 100,
+     "wraps": 66,
+     "placed": 66,
+     "phase": 1011968,
+     "phase_window_bytes": 5888,
+     "mismatched_frames": 0
+    }
+   ]
+  },
+  "q3": {
+   "exe": "quake3.exe",
+   "frames": 100,
+   "frame_ms": 6.536070065019399,
+   "frame_nohook_ms": 6.395367557961259,
+   "selfcheck": "PASS",
+   "bytes_per_frame": 267341.72,
+   "packets_per_frame": 1718.78,
+   "mr_wait_ms": 0.012648078625216209,
+   "wraps": [
+    {
+     "frames": 100,
+     "wraps": 26,
+     "placed": 26,
+     "phase": 609920,
+     "phase_window_bytes": 20160,
+     "mismatched_frames": 0
+    }
+   ]
+  },
+  "tse": {
+   "exe": "SeriousSam.exe",
+   "frames": 100,
+   "frame_ms": 26.221156995951787,
+   "frame_nohook_ms": 25.540057693423755,
+   "selfcheck": "PASS",
+   "bytes_per_frame": 869287.72,
+   "packets_per_frame": 8273.5,
+   "mr_wait_ms": 0.03597212826769986,
+   "wraps": [
+    {
+     "frames": 100,
+     "wraps": 83,
+     "placed": 83,
+     "phase": 1019712,
+     "phase_window_bytes": 29952,
+     "mismatched_frames": 0
+    }
+   ]
+  },
+  "ut": {
+   "exe": "UnrealTournament.exe",
+   "frames": 100,
+   "frame_ms": 10.671114829365159,
+   "frame_nohook_ms": 10.282162391026768,
+   "selfcheck": "FAIL",
+   "bytes_per_frame": 252651.04,
+   "packets_per_frame": 4724.27,
+   "mr_wait_ms": 0.006280397948655465,
+   "wraps": [
+    {
+     "frames": 100,
+     "wraps": 24,
+     "placed": 24,
+     "phase": 473472,
+     "phase_window_bytes": 4224,
+     "mismatched_frames": 0
+    }
+   ]
+  },
+  "d3": {
+   "exe": "DOOM3.exe",
+   "frames": 12,
+   "frame_ms": 3.3648198089608883,
+   "frame_nohook_ms": 3.358481683101453,
+   "selfcheck": "NOTHING TO CHECK",
+   "bytes_per_frame": 3272.0,
+   "packets_per_frame": 76.0,
+   "mr_wait_ms": 0.0,
+   "wraps": [
+    {
+     "frames": 12,
+     "wraps": 0,
+     "placed": 0
+    }
+   ]
+  }
+ },
+ "uncalibrated": {
+  "rt m2 (no wraps)": {
+   "pred_pct": -11.9603601596448,
+   "meas_pct": -13.881798547025326,
+   "err_pp": 1.921438387380526,
+   "delta_ms": 1.3232322174336886,
+   "removed_ms": 1.5758254953506043,
+   "stall_ms": 2.6392938181024803,
+   "copy_ms": 0.1838391949604954,
+   "miss_ms": 0.006754550989818516,
+   "room_ms": 0.049985415177366224,
+   "read_wait_ms": 0.011520938665301463,
+   "mr_extra_ms": 0.007663794877388827,
+   "cap_copies": 40.91,
+   "wraps": 0.0,
+   "fences": 5.48
+  },
+  "rt m2": {
+   "pred_pct": -11.94877751412432,
+   "meas_pct": -13.881798547025326,
+   "err_pp": 1.9330210329010065,
+   "delta_ms": 1.3217768783792843,
+   "removed_ms": 1.5758254953506043,
+   "stall_ms": 2.6363520689769997,
+   "copy_ms": 0.1837321375186846,
+   "miss_ms": 0.006754550989818516,
+   "room_ms": 0.049985415177366224,
+   "read_wait_ms": 0.013823707451743264,
+   "mr_extra_ms": 0.006954493603846113,
+   "cap_copies": 40.6,
+   "wraps": 0.66,
+   "fences": 6.6
+  },
+  "rt m3 (no wraps)": {
+   "pred_pct": 0.8661303147913024,
+   "meas_pct": -6.558020812880427,
+   "err_pp": 7.424151127671729,
+   "delta_ms": -0.08363882934624717,
+   "removed_ms": 1.5758254953506043,
+   "stall_ms": 1.250109309275656,
+   "copy_ms": 0.185337390561612,
+   "miss_ms": 0.006754550989818516,
+   "room_ms": 0.049985415177366224,
+   "read_wait_ms": 0.0,
+   "mr_extra_ms": 0.0,
+   "cap_copies": 0.0,
+   "wraps": 0.0,
+   "fences": 2871.0
+  },
+  "rt m3": {
+   "pred_pct": 0.8661303147913024,
+   "meas_pct": -6.558020812880427,
+   "err_pp": 7.424151127671729,
+   "delta_ms": -0.08363882934624717,
+   "removed_ms": 1.5758254953506043,
+   "stall_ms": 1.250109309275656,
+   "copy_ms": 0.185337390561612,
+   "miss_ms": 0.006754550989818516,
+   "room_ms": 0.049985415177366224,
+   "read_wait_ms": 0.0,
+   "mr_extra_ms": 0.0,
+   "cap_copies": 0.0,
+   "wraps": 0.66,
+   "fences": 2872.32
+  },
+  "q3 m2 (no wraps)": {
+   "pred_pct": -11.41048154540517,
+   "meas_pct": -12.238290524498163,
+   "err_pp": 0.8278089790929926,
+   "delta_ms": 0.8237342833464175,
+   "removed_ms": 0.30178872991279193,
+   "stall_ms": 1.0139389560203884,
+   "copy_ms": 0.07073602391629297,
+   "miss_ms": 0.0026006771561751466,
+   "room_ms": 0.029924769384642495,
+   "read_wait_ms": 0.00478152666000787,
+   "mr_extra_ms": 0.00354106011751418,
+   "cap_copies": 15.52,
+   "wraps": 0.0,
+   "fences": 2.68
+  },
+  "q3 m2": {
+   "pred_pct": -11.405799827768071,
+   "meas_pct": -12.238290524498163,
+   "err_pp": 0.8324906967300922,
+   "delta_ms": 0.8233527934029589,
+   "removed_ms": 0.30178872991279193,
+   "stall_ms": 1.0135492845386287,
+   "copy_ms": 0.07073960068332266,
+   "miss_ms": 0.0026006771561751466,
+   "room_ms": 0.029924769384642495,
+   "read_wait_ms": 0.004513149156993312,
+   "mr_extra_ms": 0.0038140423918005414,
+   "cap_copies": 15.39,
+   "wraps": 0.26,
+   "fences": 3.11
+  },
+  "q3 m3 (no wraps)": {
+   "pred_pct": -1.2501855152715957,
+   "meas_pct": -7.403410317289016,
+   "err_pp": 6.153224802017421,
+   "delta_ms": 0.0809661863925579,
+   "removed_ms": 0.30178872991279193,
+   "stall_ms": 0.2788698391857951,
+   "copy_ms": 0.0713596305786873,
+   "miss_ms": 0.0026006771561751466,
+   "room_ms": 0.029924769384642495,
+   "read_wait_ms": 0.0,
+   "mr_extra_ms": 0.0,
+   "cap_copies": 0.0,
+   "wraps": 0.0,
+   "fences": 1718.78
+  },
+  "q3 m3": {
+   "pred_pct": -1.2501855152715957,
+   "meas_pct": -7.403410317289016,
+   "err_pp": 6.153224802017421,
+   "delta_ms": 0.0809661863925579,
+   "removed_ms": 0.30178872991279193,
+   "stall_ms": 0.2788698391857951,
+   "copy_ms": 0.0713596305786873,
+   "miss_ms": 0.0026006771561751466,
+   "room_ms": 0.029924769384642495,
+   "read_wait_ms": 0.0,
+   "mr_extra_ms": 0.0,
+   "cap_copies": 0.0,
+   "wraps": 0.26,
+   "fences": 1719.3
+  }
+ },
+ "calibrations": {
+  "A": {
+   "why": "CENTRAL: cb from mode 2; a fence waits for the bus to drain to qf bytes, from mode 3; a copy call costs a site check (34.9, ASSUMED); P0's removed stall; wraps placed",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 3746.4,
+    "room_cycles": 34.9,
+    "cb": 0.5834489342293219,
+    "f0": 0.0,
+    "qf": 125.1385173562491,
+    "copy_cycles": 34.9,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "qf"
+    ],
+    "removed": "measured",
+    "wraps": true,
+    "targets": null
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 0.6888200350858606,
+      "rate_pct": -13.88179935609971,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.478077833372783,
+      "rate_pct": -12.239213109720382,
+      "how": "solved"
+     }
+    },
+    "qf": {
+     "rt": {
+      "value": 138.16633939182273,
+      "rate_pct": -6.558020667780151,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 112.11069532067546,
+      "rate_pct": -7.403410260587395,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    230.0,
+    940.0
+   ],
+   "worst_err_pp": 0.6417389721717353,
+   "within_tol": true,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -13.603170326039816,
+     "meas_pct": -13.881798547025326,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": 0.2786282209855102,
+     "delta_ms": 1.5336010438190952
+    },
+    "rt m3": {
+     "pred_pct": -7.199759785052162,
+     "meas_pct": -6.558020812880427,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": -0.6417389721717353,
+     "delta_ms": 0.755681816616761
+    },
+    "q3 m2": {
+     "pred_pct": -12.408236133855855,
+     "meas_pct": -12.238290524498163,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": -0.16994560935769165,
+     "delta_ms": 0.9059668091997023
+    },
+    "q3 m3": {
+     "pred_pct": -6.9762882788206415,
+     "meas_pct": -7.403410317289016,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": 0.42712203846837493,
+     "delta_ms": 0.4796188725201868
+    }
+   },
+   "loo": {
+    "rt m2": {
+     "pred_pct": -13.323710410553124,
+     "meas_pct": -13.881798547025326,
+     "err_pp": 0.5580881364722021,
+     "from": "q3's cb 0.478 c/B, qf 112.1"
+    },
+    "rt m3": {
+     "pred_pct": -7.591129837281018,
+     "meas_pct": -6.558020812880427,
+     "err_pp": -1.0331090244005914,
+     "from": "q3's cb 0.478 c/B, qf 112.1"
+    },
+    "q3 m2": {
+     "pred_pct": -12.575611166243473,
+     "meas_pct": -12.238290524498163,
+     "err_pp": -0.3373206417453094,
+     "from": "rt's cb 0.689 c/B, qf 138.2"
+    },
+    "q3 m3": {
+     "pred_pct": -6.74907413277428,
+     "meas_pct": -7.403410317289016,
+     "err_pp": 0.6543361845147366,
+     "from": "rt's cb 0.689 c/B, qf 138.2"
+    }
+   }
+  },
+  "A-f0": {
+   "why": "a fence costs a FIXED f0 cycles, from mode 3, instead of waiting on the bus",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 3746.4,
+    "room_cycles": 34.9,
+    "cb": 0.608026226236056,
+    "f0": 687.6074017181718,
+    "qf": null,
+    "copy_cycles": 34.9,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "f0"
+    ],
+    "removed": "measured",
+    "wraps": true,
+    "targets": null
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 0.7102037435500059,
+      "rate_pct": -13.881799454618427,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.505848708922106,
+      "rate_pct": -12.239319466785181,
+      "how": "solved"
+     }
+    },
+    "f0": {
+     "rt": {
+      "value": 834.76556078112,
+      "rate_pct": -6.556263928601258,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 540.4492426552237,
+      "rate_pct": -7.403421739668903,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    230.0,
+    940.0
+   ],
+   "worst_err_pp": 1.3726105047064623,
+   "within_tol": false,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -13.61151528016048,
+     "meas_pct": -13.881798547025326,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": 0.27028326686484583,
+     "delta_ms": 1.5346900751050856
+    },
+    "rt m3": {
+     "pred_pct": -5.3842910461719296,
+     "meas_pct": -6.558020812880427,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": 1.1737297667084974,
+     "delta_ms": 0.5542878328758268
+    },
+    "q3 m2": {
+     "pred_pct": -12.403127626146127,
+     "meas_pct": -12.238290524498163,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": -0.16483710164796328,
+     "delta_ms": 0.9055410072059193
+    },
+    "q3 m3": {
+     "pred_pct": -8.776020821995479,
+     "meas_pct": -7.403410317289016,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": -1.3726105047064623,
+     "delta_ms": 0.6152535699354276
+    }
+   },
+   "loo": {
+    "rt m2": {
+     "pred_pct": -13.336938891409211,
+     "meas_pct": -13.881798547025326,
+     "err_pp": 0.5448596556161149,
+     "from": "q3's cb 0.506 c/B, f0 540.4"
+    },
+    "rt m3": {
+     "pred_pct": -4.115601632062171,
+     "meas_pct": -6.558020812880427,
+     "err_pp": 2.4424191808182556,
+     "from": "q3's cb 0.506 c/B, f0 540.4"
+    },
+    "q3 m2": {
+     "pred_pct": -12.568345315954543,
+     "meas_pct": -12.238290524498163,
+     "err_pp": -0.33005479145638006,
+     "from": "rt's cb 0.710 c/B, f0 834.8"
+    },
+    "q3 m3": {
+     "pred_pct": -10.236744265176522,
+     "meas_pct": -7.403410317289016,
+     "err_pp": -2.833333947887506,
+     "from": "rt's cb 0.710 c/B, f0 834.8"
+    }
+   }
+  },
+  "A-call": {
+   "why": "EXTREME: mode 3's per-packet cost is ALL the copy call (fences free), so P2's trickle pays it at every copy",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 3746.4,
+    "room_cycles": 34.9,
+    "cb": 0.5686658276174484,
+    "f0": 0.0,
+    "qf": null,
+    "copy_cycles": 726.5092416626322,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "copy_cycles"
+    ],
+    "removed": "measured",
+    "wraps": true,
+    "targets": null
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 0.6709689094834256,
+      "rate_pct": -13.881799278765039,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.46636274575147124,
+      "rate_pct": -12.23916984142468,
+      "how": "solved"
+     }
+    },
+    "copy_cycles": {
+     "rt": {
+      "value": 874.0125982314798,
+      "rate_pct": -6.5579548387166735,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 579.0058850937846,
+      "rate_pct": -7.403426548859571,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    230.0,
+    940.0
+   ],
+   "worst_err_pp": 1.373852521335805,
+   "within_tol": false,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -13.61195368089958,
+     "meas_pct": -13.881798547025326,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": 0.2698448661257462,
+     "delta_ms": 1.5347472929945873
+    },
+    "rt m3": {
+     "pred_pct": -5.383826074152243,
+     "meas_pct": -6.558020812880427,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": 1.1741947387281844,
+     "delta_ms": 0.554237242459275
+    },
+    "q3 m2": {
+     "pred_pct": -12.40366195008944,
+     "meas_pct": -12.238290524498163,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": -0.16537142559127638,
+     "delta_ms": 0.9055855416047437
+    },
+    "q3 m3": {
+     "pred_pct": -8.777262838624821,
+     "meas_pct": -7.403410317289016,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": -1.373852521335805,
+     "delta_ms": 0.6153490210070993
+    }
+   },
+   "loo": {
+    "rt m2": {
+     "pred_pct": -13.314535753758882,
+     "meas_pct": -13.881798547025326,
+     "err_pp": 0.567262793266444,
+     "from": "q3's cb 0.466 c/B, copy_cycles 579.0"
+    },
+    "rt m3": {
+     "pred_pct": -4.113908087715479,
+     "meas_pct": -6.558020812880427,
+     "err_pp": 2.444112725164948,
+     "from": "q3's cb 0.466 c/B, copy_cycles 579.0"
+    },
+    "q3 m2": {
+     "pred_pct": -12.58256368169819,
+     "meas_pct": -12.238290524498163,
+     "err_pp": -0.3442731572000266,
+     "from": "rt's cb 0.671 c/B, copy_cycles 874.0"
+    },
+    "q3 m3": {
+     "pred_pct": -10.23845674985806,
+     "meas_pct": -7.403410317289016,
+     "err_pp": -2.835046432569043,
+     "from": "rt's cb 0.671 c/B, copy_cycles 874.0"
+    }
+   }
+  },
+  "A-call150": {
+   "why": "a copy call costs 150 cycles (ASSUMED: 3-5 times h5sfCopy's own instructions), the rest of mode 3's per-packet cost is the fence",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 3746.4,
+    "room_cycles": 34.9,
+    "cb": 0.5773605348340177,
+    "f0": 0.0,
+    "qf": 161.85382587035315,
+    "copy_cycles": 150.0,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "qf"
+    ],
+    "removed": "measured",
+    "wraps": true,
+    "targets": null
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 0.6826768559597935,
+      "rate_pct": -13.881799329477928,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.47204421370824184,
+      "rate_pct": -12.239190711659486,
+      "how": "solved"
+     }
+    },
+    "qf": {
+     "rt": {
+      "value": 167.87678210174283,
+      "rate_pct": -6.5580197075727265,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 155.83086963896346,
+      "rate_pct": -7.403270359011227,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    230.0,
+    940.0
+   ],
+   "worst_err_pp": 0.27846557431922037,
+   "within_tol": true,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -13.603332972706106,
+     "meas_pct": -13.881798547025326,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": 0.27846557431922037,
+     "delta_ms": 1.533622267486778
+    },
+    "rt m3": {
+     "pred_pct": -6.795833559182151,
+     "meas_pct": -6.558020812880427,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": -0.23781274630172433,
+     "delta_ms": 0.710194775176458
+    },
+    "q3 m2": {
+     "pred_pct": -12.408138101444077,
+     "meas_pct": -12.238290524498163,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": -0.16984757694591401,
+     "delta_ms": 0.9059586375796258
+    },
+    "q3 m3": {
+     "pred_pct": -7.270594637696959,
+     "meas_pct": -7.403410317289016,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": 0.1328156795920572,
+     "delta_ms": 0.5014388358400597
+    }
+   },
+   "loo": {
+    "rt m2": {
+     "pred_pct": -13.32341907499539,
+     "meas_pct": -13.881798547025326,
+     "err_pp": 0.5583794720299355,
+     "from": "q3's cb 0.472 c/B, qf 155.8"
+    },
+    "rt m3": {
+     "pred_pct": -6.788060075655933,
+     "meas_pct": -6.558020812880427,
+     "err_pp": -0.2300392627755059,
+     "from": "q3's cb 0.472 c/B, qf 155.8"
+    },
+    "q3 m2": {
+     "pred_pct": -12.575909264700623,
+     "meas_pct": -12.238290524498163,
+     "err_pp": -0.3376187402024602,
+     "from": "rt's cb 0.683 c/B, qf 167.9"
+    },
+    "q3 m3": {
+     "pred_pct": -7.302777064296584,
+     "meas_pct": -7.403410317289016,
+     "err_pp": 0.10063325299243253,
+     "from": "rt's cb 0.683 c/B, qf 167.9"
+    }
+   }
+  },
+  "A-joint": {
+   "why": "CONSERVATIVE: mode 3's per-packet cost split so both titles agree - a fixed part charged to the copy CALL (P2's trickle pays it) plus a fence that waits on the bus; both FITTED, exactly",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 3746.4,
+    "room_cycles": 34.9,
+    "cb": 0.5750325721390315,
+    "f0": 0.0,
+    "qf": 181.33188500940867,
+    "copy_cycles": 198.87942855922728,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "copy_cycles",
+     "qf"
+    ],
+    "removed": "measured",
+    "wraps": true,
+    "targets": null
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 0.6803089680122968,
+      "rate_pct": -13.881799319338173,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.46975617626576605,
+      "rate_pct": -12.23918228484563,
+      "how": "solved"
+     }
+    },
+    "qf": {
+     "rt": {
+      "value": 181.4462160107405,
+      "rate_pct": -6.559937091845713,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 181.21755400807683,
+      "rate_pct": -7.402307131157326,
+      "how": "solved"
+     }
+    },
+    "copy_cycles": {
+     "rt": {
+      "value": 198.87942855922728,
+      "rate_pct": 0.22866200266366832,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 198.87942855922728,
+      "rate_pct": 0.22866200266366832,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    230.0,
+    940.0
+   ],
+   "worst_err_pp": 0.27804430120592727,
+   "within_tol": true,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -13.603754245819399,
+     "meas_pct": -13.881798547025326,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": 0.27804430120592727,
+     "delta_ms": 1.5336772395387268
+    },
+    "rt m3": {
+     "pred_pct": -6.564265530694646,
+     "meas_pct": -6.558020812880427,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": -0.006244717814219314,
+     "delta_ms": 0.6842947412148931
+    },
+    "q3 m2": {
+     "pred_pct": -12.408263195785063,
+     "meas_pct": -12.238290524498163,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": -0.1699726712868994,
+     "delta_ms": 0.9059690649854759
+    },
+    "q3 m3": {
+     "pred_pct": -7.4001873446661985,
+     "meas_pct": -7.403410317289016,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": 0.003222972622817899,
+     "delta_ms": 0.5110908619552984
+    }
+   },
+   "loo": {}
+  },
+  "A-joint-rt3+": {
+   "why": "A-joint with RtCW's mode 3 at its measured mean + 1 standard error (less cost)",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 3746.4,
+    "room_cycles": 34.9,
+    "cb": 0.5716348130292181,
+    "f0": 0.0,
+    "qf": 268.0303825390729,
+    "copy_cycles": 301.4036802085649,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "copy_cycles",
+     "qf"
+    ],
+    "removed": "measured",
+    "wraps": true,
+    "targets": "cell:rt:3:+"
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 0.6766098674439803,
+      "rate_pct": -13.881799303517294,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.46665975861445586,
+      "rate_pct": -12.239170938466803,
+      "how": "solved"
+     }
+    },
+    "qf": {
+     "rt": {
+      "value": 268.1383492332937,
+      "rate_pct": -5.6772592740495735,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 267.9224158448521,
+      "rate_pct": -7.402085153541149,
+      "how": "solved"
+     }
+    },
+    "copy_cycles": {
+     "rt": {
+      "value": 301.4036802085649,
+      "rate_pct": 0.2159333884416128,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 301.4036802085649,
+      "rate_pct": 0.2159333884416128,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    230.0,
+    940.0
+   ],
+   "worst_err_pp": 0.27712929989369783,
+   "within_tol": true,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -13.604669247131628,
+     "meas_pct": -13.881798547025326,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": 0.27712929989369783,
+     "delta_ms": 1.5337966401747123
+    },
+    "rt m3": {
+     "pred_pct": -5.678444102730462,
+     "meas_pct": -5.678673947613572,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": 0.00022984488311017515,
+     "delta_ms": 0.586392578072269
+    },
+    "q3 m2": {
+     "pred_pct": -12.407831532486647,
+     "meas_pct": -12.238290524498163,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": -0.16954100798848337,
+     "delta_ms": 0.905933083240707
+    },
+    "q3 m3": {
+     "pred_pct": -7.401327285946913,
+     "meas_pct": -7.403410317289016,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": 0.002083031342103858,
+     "delta_ms": 0.5111758843084876
+    }
+   },
+   "loo": {}
+  },
+  "A-joint-rt3-": {
+   "why": "A-joint with RtCW's mode 3 at its measured mean - 1 standard error (more cost)",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 3746.4,
+    "room_cycles": 34.9,
+    "cb": 0.5792443594076541,
+    "f0": 0.0,
+    "qf": 138.29396096953258,
+    "copy_cycles": 111.45132062513264,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "copy_cycles",
+     "qf"
+    ],
+    "removed": "measured",
+    "wraps": true,
+    "targets": "cell:rt:3:-"
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 0.6846399259350945,
+      "rate_pct": -13.88179933792234,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.4738487928802137,
+      "rate_pct": -12.239197383987532,
+      "how": "solved"
+     }
+    },
+    "qf": {
+     "rt": {
+      "value": 138.0731764154518,
+      "rate_pct": -7.437367712212717,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 138.51474552361336,
+      "rate_pct": -7.403407912396586,
+      "how": "solved"
+     }
+    },
+    "copy_cycles": {
+     "rt": {
+      "value": 111.45132062513264,
+      "rate_pct": -0.44156910816155914,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 111.45132062513264,
+      "rate_pct": -0.44156910816155914,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    230.0,
+    940.0
+   ],
+   "worst_err_pp": 0.2779714199135803,
+   "within_tol": true,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -13.603827127111746,
+     "meas_pct": -13.881798547025326,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": 0.2779714199135803,
+     "delta_ms": 1.5336867498943088
+    },
+    "rt m3": {
+     "pred_pct": -7.426778840476656,
+     "meas_pct": -7.4373676781472815,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": 0.010588837670625573,
+     "delta_ms": 0.7814211859874574
+    },
+    "q3 m2": {
+     "pred_pct": -12.408691838910924,
+     "meas_pct": -12.238290524498163,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": -0.17040131441276074,
+     "delta_ms": 0.9060047953315422
+    },
+    "q3 m3": {
+     "pred_pct": -7.410082292992525,
+     "meas_pct": -7.403410317289016,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": -0.00667197570350897,
+     "delta_ms": 0.5118289450087823
+    }
+   },
+   "loo": {}
+  },
+  "A-fsb": {
+   "why": "a copy into write-combined memory runs at the bus's 2133 MB/s, not 3746 (cached to cached, the one rate ringcost measured)",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 2133.0,
+    "room_cycles": 34.9,
+    "cb": 0.5835248572361496,
+    "f0": 0.0,
+    "qf": 128.16387822882112,
+    "copy_cycles": 34.9,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "qf"
+    ],
+    "removed": "measured",
+    "wraps": true,
+    "targets": null
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 0.6888908951578611,
+      "rate_pct": -13.881799356463098,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.478158819314438,
+      "rate_pct": -12.239213401283333,
+      "how": "solved"
+     }
+    },
+    "qf": {
+     "rt": {
+      "value": 140.15580653899454,
+      "rate_pct": -6.558020940147635,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 116.17194991864771,
+      "rate_pct": -7.401470810098532,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    230.0,
+    940.0
+   ],
+   "worst_err_pp": 0.5673890408622206,
+   "within_tol": true,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -13.603184335248175,
+     "meas_pct": -13.881798547025326,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": 0.2786142117771515,
+     "delta_ms": 1.5336028718692976
+    },
+    "rt m3": {
+     "pred_pct": -7.125409853742648,
+     "meas_pct": -6.558020812880427,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": -0.5673890408622206,
+     "delta_ms": 0.7472793919602659
+    },
+    "q3 m2": {
+     "pred_pct": -12.408228780834419,
+     "meas_pct": -12.238290524498163,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": -0.16993825633625548,
+     "delta_ms": 0.905966196278336
+    },
+    "q3 m3": {
+     "pred_pct": -7.015411982835573,
+     "meas_pct": -7.403410317289016,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": 0.3879983344534432,
+     "delta_ms": 0.48251155549000474
+    }
+   },
+   "loo": {
+    "rt m2": {
+     "pred_pct": -13.32364910332089,
+     "meas_pct": -13.881798547025326,
+     "err_pp": 0.558149443704437,
+     "from": "q3's cb 0.478 c/B, qf 116.2"
+    },
+    "rt m3": {
+     "pred_pct": -7.456238409751026,
+     "meas_pct": -6.558020812880427,
+     "err_pp": -0.898217596870599,
+     "from": "q3's cb 0.478 c/B, qf 116.2"
+    },
+    "q3 m2": {
+     "pred_pct": -12.57566628329746,
+     "meas_pct": -12.238290524498163,
+     "err_pp": -0.33737575879929693,
+     "from": "rt's cb 0.689 c/B, qf 140.2"
+    },
+    "q3 m3": {
+     "pred_pct": -6.872318173580128,
+     "meas_pct": -7.403410317289016,
+     "err_pp": 0.5310921437088885,
+     "from": "rt's cb 0.689 c/B, qf 140.2"
+    }
+   }
+  },
+  "A-room0": {
+   "why": "P1's room hook and P2's site check cost nothing (the 34.9 is ringcost's stand-in, not P1's code)",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 3746.4,
+    "room_cycles": 0.0,
+    "cb": 0.7680928237327254,
+    "f0": 0.0,
+    "qf": 124.46362826529668,
+    "copy_cycles": 34.9,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "qf"
+    ],
+    "removed": "measured",
+    "wraps": true,
+    "targets": null
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 0.8331237277933357,
+      "rate_pct": -13.881800190957861,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.703061919672115,
+      "rate_pct": -12.240224255875598,
+      "how": "solved"
+     }
+    },
+    "qf": {
+     "rt": {
+      "value": 139.24647964331888,
+      "rate_pct": -6.55802039804918,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 109.68077688727446,
+      "rate_pct": -7.403410424917034,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    230.0,
+    940.0
+   ],
+   "worst_err_pp": 0.7900213236664353,
+   "within_tol": true,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -13.710105137860229,
+     "meas_pct": -13.881798547025326,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": 0.17169340916509768,
+     "delta_ms": 1.5475721704570347
+    },
+    "rt m3": {
+     "pred_pct": -7.348042136546862,
+     "meas_pct": -6.558020812880427,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": -0.7900213236664353,
+     "delta_ms": 0.7724797490119899
+    },
+    "q3 m2": {
+     "pred_pct": -12.344654289946345,
+     "meas_pct": -12.238290524498163,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": -0.10636376544818127,
+     "delta_ms": 0.900670699780437
+    },
+    "q3 m3": {
+     "pred_pct": -6.916537052529492,
+     "meas_pct": -7.403410317289016,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": 0.48687326475952464,
+     "delta_ms": 0.4752057484598144
+    }
+   },
+   "loo": {
+    "rt m2": {
+     "pred_pct": -13.538849332754733,
+     "meas_pct": -13.881798547025326,
+     "err_pp": 0.3429492142705932,
+     "from": "q3's cb 0.703 c/B, qf 109.7"
+    },
+    "rt m3": {
+     "pred_pct": -7.955473734614293,
+     "meas_pct": -6.558020812880427,
+     "err_pp": -1.3974529217338665,
+     "from": "q3's cb 0.703 c/B, qf 109.7"
+    },
+    "q3 m2": {
+     "pred_pct": -12.447716951244093,
+     "meas_pct": -12.238290524498163,
+     "err_pp": -0.20942642674592982,
+     "from": "rt's cb 0.833 c/B, qf 139.2"
+    },
+    "q3 m3": {
+     "pred_pct": -6.550304691321962,
+     "meas_pct": -7.403410317289016,
+     "err_pp": 0.8531056259670544,
+     "from": "rt's cb 0.833 c/B, qf 139.2"
+    }
+   }
+  },
+  "A-nowrap": {
+   "why": "no wrap drains (P0's model)",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 3746.4,
+    "room_cycles": 34.9,
+    "cb": 0.577570492808196,
+    "f0": 0.0,
+    "qf": 124.8180309414623,
+    "copy_cycles": 34.9,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "qf"
+    ],
+    "removed": "measured",
+    "wraps": false,
+    "targets": null
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 0.6824859769368338,
+      "rate_pct": -13.88179933040793,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.47265500867955806,
+      "rate_pct": -12.23919314315085,
+      "how": "solved"
+     }
+    },
+    "qf": {
+     "rt": {
+      "value": 137.8353075696177,
+      "rate_pct": -6.558020859451419,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 111.80075431330691,
+      "rate_pct": -7.403410148364554,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    230.0,
+    940.0
+   ],
+   "worst_err_pp": 0.6415276851971186,
+   "within_tol": true,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -13.60436803293139,
+     "meas_pct": -13.881798547025326,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": 0.27743051409393615,
+     "delta_ms": 1.5337573337583115
+    },
+    "rt m3": {
+     "pred_pct": -7.1995484980775455,
+     "meas_pct": -6.558020812880427,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": -0.6415276851971186,
+     "delta_ms": 0.7556579196048039
+    },
+    "q3 m2": {
+     "pred_pct": -12.407509287054308,
+     "meas_pct": -12.238290524498163,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": -0.1692187625561452,
+     "delta_ms": 0.9059062223675592
+    },
+    "q3 m3": {
+     "pred_pct": -6.976536662867893,
+     "meas_pct": -7.403410317289016,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": 0.4268736544211231,
+     "delta_ms": 0.47963722957649446
+    }
+   },
+   "loo": {
+    "rt m2": {
+     "pred_pct": -13.326185359952902,
+     "meas_pct": -13.881798547025326,
+     "err_pp": 0.5556131870724244,
+     "from": "q3's cb 0.473 c/B, qf 111.8"
+    },
+    "rt m3": {
+     "pred_pct": -7.5917536579762634,
+     "meas_pct": -6.558020812880427,
+     "err_pp": -1.0337328450958365,
+     "from": "q3's cb 0.473 c/B, qf 111.8"
+    },
+    "q3 m2": {
+     "pred_pct": -12.574106054048585,
+     "meas_pct": -12.238290524498163,
+     "err_pp": -0.3358155295504215,
+     "from": "rt's cb 0.682 c/B, qf 137.8"
+    },
+    "q3 m3": {
+     "pred_pct": -6.748711982878763,
+     "meas_pct": -7.403410317289016,
+     "err_pp": 0.654698334410253,
+     "from": "rt's cb 0.682 c/B, qf 137.8"
+    }
+   }
+  },
+  "A-gpu": {
+   "why": "P1's slower frames absorbed all of direct mode's MakeRoom waits, so P1's CPU-side cost is larger by them",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 3746.4,
+    "room_cycles": 34.9,
+    "cb": 0.8048732138416238,
+    "f0": 0.0,
+    "qf": 124.08869980312619,
+    "copy_cycles": 34.9,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "qf"
+    ],
+    "removed": "measured",
+    "wraps": true,
+    "targets": "gpu"
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 1.0366391299857711,
+      "rate_pct": -14.789453653702234,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.5731072976974765,
+      "rate_pct": -12.391650387623299,
+      "how": "solved"
+     }
+    },
+    "qf": {
+     "rt": {
+      "value": 129.48930593163382,
+      "rate_pct": -7.62500655573124,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 118.68809367461857,
+      "rate_pct": -7.57267037277053,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    230.0,
+    940.0
+   ],
+   "worst_err_pp": 0.602470155924161,
+   "within_tol": true,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -14.186980093618162,
+     "meas_pct": -14.789450249542323,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": 0.602470155924161,
+     "delta_ms": 1.6103001725416433
+    },
+    "rt m3": {
+     "pred_pct": -7.915677603387039,
+     "meas_pct": -7.625659463706002,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": -0.2900181396810364,
+     "delta_ms": 0.8372833726863638
+    },
+    "q3 m2": {
+     "pred_pct": -12.761142066093544,
+     "meas_pct": -12.390350901222158,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": -0.3707911648713864,
+     "delta_ms": 0.9355027782901524
+    },
+    "q3 m3": {
+     "pred_pct": -7.396548796446211,
+     "meas_pct": -7.572670359535838,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": 0.17612156308962668,
+     "delta_ms": 0.5108194953737768
+    }
+   },
+   "loo": {
+    "rt m2": {
+     "pred_pct": -13.576263958101297,
+     "meas_pct": -14.789450249542323,
+     "err_pp": 1.2131862914410263,
+     "from": "q3's cb 0.573 c/B, qf 118.7"
+    },
+    "rt m3": {
+     "pred_pct": -7.518248818939122,
+     "meas_pct": -7.625659463706002,
+     "err_pp": 0.10741064476688056,
+     "from": "q3's cb 0.573 c/B, qf 118.7"
+    },
+    "q3 m2": {
+     "pred_pct": -13.127060416917736,
+     "meas_pct": -12.390350901222158,
+     "err_pp": -0.7367095156955781,
+     "from": "rt's cb 1.037 c/B, qf 129.5"
+    },
+    "q3 m3": {
+     "pred_pct": -7.6255397232642075,
+     "meas_pct": -7.572670359535838,
+     "err_pp": -0.05286936372836948,
+     "from": "rt's cb 1.037 c/B, qf 129.5"
+    }
+   }
+  },
+  "A-busLo": {
+   "why": "a slower bus with a longer lead: 226.5 MB/s, 1034 B (TODAY re-modelled, PASS on both traces)",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 3746.4,
+    "room_cycles": 34.9,
+    "cb": 0.5136975740347867,
+    "f0": 0.0,
+    "qf": 125.91280742379865,
+    "copy_cycles": 34.9,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "qf"
+    ],
+    "removed": "measured",
+    "wraps": true,
+    "targets": null
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 0.6389335992166901,
+      "rate_pct": -13.881799156956976,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.38846154885288314,
+      "rate_pct": -12.238901798903335,
+      "how": "solved"
+     }
+    },
+    "qf": {
+     "rt": {
+      "value": 138.5282078642061,
+      "rate_pct": -6.55792433932384,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 113.2974069833912,
+      "rate_pct": -7.4034102400651,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    226.5,
+    1034.0
+   ],
+   "worst_err_pp": 0.6072224121316481,
+   "within_tol": true,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -13.550439470705555,
+     "meas_pct": -13.881798547025326,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": 0.3313590763197709,
+     "delta_ms": 1.526724435541904
+    },
+    "rt m3": {
+     "pred_pct": -7.165243225012075,
+     "meas_pct": -6.558020812880427,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": -0.6072224121316481,
+     "delta_ms": 0.7517793619340225
+    },
+    "q3 m2": {
+     "pred_pct": -12.439710565920926,
+     "meas_pct": -12.238290524498163,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": -0.2014200414227627,
+     "delta_ms": 0.9085913477206323
+    },
+    "q3 m3": {
+     "pred_pct": -6.9938187605775415,
+     "meas_pct": -7.403410317289016,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": 0.40959155671147496,
+     "delta_ms": 0.48091471998529495
+    }
+   },
+   "loo": {
+    "rt m2": {
+     "pred_pct": -13.217463038252086,
+     "meas_pct": -13.881798547025326,
+     "err_pp": 0.6643355087732399,
+     "from": "q3's cb 0.388 c/B, qf 113.3"
+    },
+    "rt m3": {
+     "pred_pct": -7.457751496727372,
+     "meas_pct": -6.558020812880427,
+     "err_pp": -0.8997306838469452,
+     "from": "q3's cb 0.388 c/B, qf 113.3"
+    },
+    "q3 m2": {
+     "pred_pct": -12.638607079061604,
+     "meas_pct": -12.238290524498163,
+     "err_pp": -0.4003165545634406,
+     "from": "rt's cb 0.639 c/B, qf 138.5"
+    },
+    "q3 m3": {
+     "pred_pct": -6.808224387468242,
+     "meas_pct": -7.403410317289016,
+     "err_pp": 0.595185929820774,
+     "from": "rt's cb 0.639 c/B, qf 138.5"
+    }
+   }
+  },
+  "A-busHi": {
+   "why": "a faster bus with a shorter lead: 233.5 MB/s, 893 B (TODAY re-modelled, PASS on both traces)",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 3746.4,
+    "room_cycles": 34.9,
+    "cb": 0.6806673054555168,
+    "f0": 0.0,
+    "qf": 125.68170242745407,
+    "copy_cycles": 34.9,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "qf"
+    ],
+    "removed": "measured",
+    "wraps": true,
+    "targets": null
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 0.7807004980376001,
+      "rate_pct": -13.881799836685083,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.5806341128734336,
+      "rate_pct": -12.239632230914022,
+      "how": "solved"
+     }
+    },
+    "qf": {
+     "rt": {
+      "value": 138.3584397536861,
+      "rate_pct": -6.55802019917261,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 113.00496510122204,
+      "rate_pct": -7.403410091524954,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    233.5,
+    893.0
+   ],
+   "worst_err_pp": 0.6592733257545174,
+   "within_tol": true,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -13.617318621312846,
+     "meas_pct": -13.881798547025326,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": 0.2644799257124806,
+     "delta_ms": 1.5354475454421526
+    },
+    "rt m3": {
+     "pred_pct": -7.217294138634944,
+     "meas_pct": -6.558020812880427,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": -0.6592733257545174,
+     "delta_ms": 0.7576653690794269
+    },
+    "q3 m2": {
+     "pred_pct": -12.400105020971308,
+     "meas_pct": -12.238290524498163,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": -0.16181449647314494,
+     "delta_ms": 0.9052890917896368
+    },
+    "q3 m3": {
+     "pred_pct": -6.993662492909669,
+     "meas_pct": -7.403410317289016,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": 0.4097478243793473,
+     "delta_ms": 0.4809031665726568
+    }
+   },
+   "loo": {
+    "rt m2": {
+     "pred_pct": -13.352156303712858,
+     "meas_pct": -13.881798547025326,
+     "err_pp": 0.5296422433124679,
+     "from": "q3's cb 0.581 c/B, qf 113.0"
+    },
+    "rt m3": {
+     "pred_pct": -7.596923749730921,
+     "meas_pct": -6.558020812880427,
+     "err_pp": -1.0389029368504943,
+     "from": "q3's cb 0.581 c/B, qf 113.0"
+    },
+    "q3 m2": {
+     "pred_pct": -12.559037905525027,
+     "meas_pct": -12.238290524498163,
+     "err_pp": -0.3207473810268642,
+     "from": "rt's cb 0.781 c/B, qf 138.4"
+    },
+    "q3 m3": {
+     "pred_pct": -6.763102743507854,
+     "meas_pct": -7.403410317289016,
+     "err_pp": 0.6403075737811621,
+     "from": "rt's cb 0.781 c/B, qf 138.4"
+    }
+   }
+  },
+  "B": {
+   "why": "the stall a shadow mode removes is TODAY's MODELLED one, not the measured one",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 3746.4,
+    "room_cycles": 34.9,
+    "cb": 0.485226530097317,
+    "f0": 0.0,
+    "qf": 162.2491133154704,
+    "copy_cycles": 34.9,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "qf"
+    ],
+    "removed": "model",
+    "wraps": true,
+    "targets": null
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 0.19038912880445052,
+      "rate_pct": -13.882385660188223,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.7800639313901834,
+      "rate_pct": -12.238290586188649,
+      "how": "solved"
+     }
+    },
+    "qf": {
+     "rt": {
+      "value": 224.87820724899976,
+      "rate_pct": -6.556901345188082,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 99.62001938194105,
+      "rate_pct": -7.402192365574789,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    230.0,
+    940.0
+   ],
+   "worst_err_pp": 1.6559619601885904,
+   "within_tol": false,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -14.651696447279061,
+     "meas_pct": -13.881798547025326,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": -0.769897900253735,
+     "delta_ms": 1.6721032274643493
+    },
+    "rt m3": {
+     "pred_pct": -7.7991421015976,
+     "meas_pct": -6.558020812880427,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": -1.2411212887171734,
+     "delta_ms": 0.8239141038094414
+    },
+    "q3 m2": {
+     "pred_pct": -11.762281043319177,
+     "meas_pct": -12.238290524498163,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": 0.4760094811789859,
+     "delta_ms": 0.8525164916037383
+    },
+    "q3 m3": {
+     "pred_pct": -5.747448357100426,
+     "meas_pct": -7.403410317289016,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": 1.6559619601885904,
+     "delta_ms": 0.389984611804691
+    }
+   },
+   "loo": {
+    "rt m2": {
+     "pred_pct": -15.41284478241055,
+     "meas_pct": -13.881798547025326,
+     "err_pp": -1.531046235385224,
+     "from": "q3's cb 0.780 c/B, qf 99.6"
+    },
+    "rt m3": {
+     "pred_pct": -10.886334798977892,
+     "meas_pct": -6.558020812880427,
+     "err_pp": -4.328313986097465,
+     "from": "q3's cb 0.780 c/B, qf 99.6"
+    },
+    "q3 m2": {
+     "pred_pct": -11.276646190049078,
+     "meas_pct": -12.238290524498163,
+     "err_pp": 0.961644334449085,
+     "from": "rt's cb 0.190 c/B, qf 224.9"
+    },
+    "q3 m3": {
+     "pred_pct": -4.787043371150812,
+     "meas_pct": -7.403410317289016,
+     "err_pp": 2.6163669461382044,
+     "from": "rt's cb 0.190 c/B, qf 224.9"
+    }
+   }
+  },
+  "B-f0": {
+   "why": "TODAY's modelled stall removed, and a fixed fence cost f0",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 3746.4,
+    "room_cycles": 34.9,
+    "cb": 0.5092555798879232,
+    "f0": 579.944810034766,
+    "qf": null,
+    "copy_cycles": 34.9,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "f0"
+    ],
+    "removed": "model",
+    "wraps": true,
+    "targets": null
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 0.21139406850424547,
+      "rate_pct": -13.882539445023856,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.8071170912716011,
+      "rate_pct": -12.238290594429579,
+      "how": "solved"
+     }
+    },
+    "f0": {
+     "rt": {
+      "value": 583.0236049677246,
+      "rate_pct": -6.559495217647693,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 576.8660151018073,
+      "rate_pct": -7.40341843757345,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    230.0,
+    940.0
+   ],
+   "worst_err_pp": 0.7778012240910464,
+   "within_tol": true,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -14.659599771116373,
+     "meas_pct": -13.881798547025326,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": -0.7778012240910464,
+     "delta_ms": 1.6731601186474505
+    },
+    "rt m3": {
+     "pred_pct": -6.534579460725276,
+     "meas_pct": -6.558020812880427,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": 0.023441352155151307,
+     "delta_ms": 0.6809837440836363
+    },
+    "q3 m2": {
+     "pred_pct": -11.757268762886962,
+     "meas_pct": -12.238290524498163,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": 0.4810217616112009,
+     "delta_ms": 0.8521048041266246
+    },
+    "q3 m3": {
+     "pred_pct": -7.432244941854005,
+     "meas_pct": -7.403410317289016,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": -0.028834624564988864,
+     "delta_ms": 0.5134826717370194
+    }
+   },
+   "loo": {
+    "rt m2": {
+     "pred_pct": -15.423136561192486,
+     "meas_pct": -13.881798547025326,
+     "err_pp": -1.5413380141671595,
+     "from": "q3's cb 0.807 c/B, f0 576.9"
+    },
+    "rt m3": {
+     "pred_pct": -6.819027705870906,
+     "meas_pct": -6.558020812880427,
+     "err_pp": -0.26100689299047897,
+     "from": "q3's cb 0.807 c/B, f0 576.9"
+    },
+    "q3 m2": {
+     "pred_pct": -11.270981647162037,
+     "meas_pct": -12.238290524498163,
+     "err_pp": 0.9673088773361265,
+     "from": "rt's cb 0.211 c/B, f0 583.0"
+    },
+    "q3 m3": {
+     "pred_pct": -7.20266129119106,
+     "meas_pct": -7.403410317289016,
+     "err_pp": 0.20074902609795675,
+     "from": "rt's cb 0.211 c/B, f0 583.0"
+    }
+   }
+  },
+  "A+se": {
+   "why": "central, fitted to the measured arms + 1 standard error (less cost)",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 3746.4,
+    "room_cycles": 34.9,
+    "cb": 0.47971537360404004,
+    "f0": 0.0,
+    "qf": 130.7451373748379,
+    "copy_cycles": 34.9,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "qf"
+    ],
+    "removed": "measured",
+    "wraps": true,
+    "targets": "+se"
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 0.5350676265041083,
+      "rate_pct": -13.473947521728569,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.4243631207039717,
+      "rate_pct": -12.152470698667717,
+      "how": "solved"
+     }
+    },
+    "qf": {
+     "rt": {
+      "value": 152.4931969459048,
+      "rate_pct": -5.678673625067521,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 108.99707780377102,
+      "rate_pct": -7.327176482893671,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    230.0,
+    940.0
+   ],
+   "worst_err_pp": 0.9551687356548371,
+   "within_tol": true,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -13.326484977113928,
+     "meas_pct": -13.47394720082804,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": 0.14746222371411122,
+     "delta_ms": 1.4976118587366372
+    },
+    "rt m3": {
+     "pred_pct": -6.633842683268409,
+     "meas_pct": -5.678673947613572,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": -0.9551687356548371,
+     "delta_ms": 0.6920631885998717
+    },
+    "q3 m2": {
+     "pred_pct": -12.241570806210989,
+     "meas_pct": -12.151735524529526,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": -0.08983528168146293,
+     "delta_ms": 0.8921005709850174
+    },
+    "q3 m3": {
+     "pred_pct": -6.6317801973236445,
+     "meas_pct": -7.327313380750722,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": 0.6955331834270773,
+     "delta_ms": 0.4542516930828087
+    }
+   },
+   "loo": {
+    "rt m2": {
+     "pred_pct": -13.18025026739763,
+     "meas_pct": -13.47394720082804,
+     "err_pp": 0.29369693343040915,
+     "from": "q3's cb 0.424 c/B, qf 109.0"
+    },
+    "rt m3": {
+     "pred_pct": -7.5996875412225435,
+     "meas_pct": -5.678673947613572,
+     "err_pp": -1.9210135936089712,
+     "from": "q3's cb 0.424 c/B, qf 109.0"
+    },
+    "q3 m2": {
+     "pred_pct": -12.328888835822715,
+     "meas_pct": -12.151735524529526,
+     "err_pp": -0.17715331129318912,
+     "from": "rt's cb 0.535 c/B, qf 152.5"
+    },
+    "q3 m3": {
+     "pred_pct": -6.17100851822594,
+     "meas_pct": -7.327313380750722,
+     "err_pp": 1.1563048625247818,
+     "from": "rt's cb 0.535 c/B, qf 152.5"
+    }
+   }
+  },
+  "A-se": {
+   "why": "central, fitted to the measured arms - 1 standard error (more cost)",
+   "costs": {
+    "miss_cpb": 0.0195,
+    "copy_mbps": 3746.4,
+    "room_cycles": 34.9,
+    "cb": 0.6880265045003373,
+    "f0": 0.0,
+    "qf": 120.92446385143221,
+    "copy_cycles": 34.9,
+    "fence_limit": 65536,
+    "fitted": [
+     "cb",
+     "qf"
+    ],
+    "removed": "measured",
+    "wraps": true,
+    "targets": "-se"
+   },
+   "per_title": {
+    "cb": {
+     "rt": {
+      "value": 0.8440822333861678,
+      "rate_pct": -14.289651562565474,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 0.5319707756145067,
+      "rate_pct": -12.32597492344546,
+      "how": "solved"
+     }
+    },
+    "qf": {
+     "rt": {
+      "value": 126.52391747072642,
+      "rate_pct": -7.437249839282767,
+      "how": "solved"
+     },
+     "q3": {
+      "value": 115.325010232138,
+      "rate_pct": -7.479506908363476,
+      "how": "solved"
+     }
+    }
+   },
+   "bus": [
+    230.0,
+    940.0
+   ],
+   "worst_err_pp": 0.4094472961795006,
+   "within_tol": true,
+   "cells": {
+    "rt m2": {
+     "pred_pct": -13.880202597043112,
+     "meas_pct": -14.289649893222613,
+     "meas_se_pct": 0.40785134619728614,
+     "err_pp": 0.4094472961795006,
+     "delta_ms": 1.5698670409024469
+    },
+    "rt m3": {
+     "pred_pct": -7.739554091656697,
+     "meas_pct": -7.4373676781472815,
+     "meas_se_pct": 0.8793468652668548,
+     "err_pp": -0.3021864135094159,
+     "delta_ms": 0.8170910556587969
+    },
+    "q3 m2": {
+     "pred_pct": -12.575520045681287,
+     "meas_pct": -12.3248455244668,
+     "meas_se_pct": 0.08655499996863679,
+     "err_pp": -0.25067452121448675,
+     "delta_ms": 0.9199376761138932
+    },
+    "q3 m3": {
+     "pred_pct": -7.296314049547403,
+     "meas_pct": -7.479507253827311,
+     "meas_se_pct": 0.07609693653829429,
+     "err_pp": 0.18319320427990782,
+     "delta_ms": 0.5033522635778712
+    }
+   },
+   "loo": {
+    "rt m2": {
+     "pred_pct": -13.467163155632067,
+     "meas_pct": -14.289649893222613,
+     "err_pp": 0.8224867375905465,
+     "from": "q3's cb 0.532 c/B, qf 115.3"
+    },
+    "rt m3": {
+     "pred_pct": -7.577723733831487,
+     "meas_pct": -7.4373676781472815,
+     "err_pp": -0.1403560556842054,
+     "from": "q3's cb 0.532 c/B, qf 115.3"
+    },
+    "q3 m2": {
+     "pred_pct": -12.823159832932296,
+     "meas_pct": -12.3248455244668,
+     "err_pp": -0.4983143084654955,
+     "from": "rt's cb 0.844 c/B, qf 126.5"
+    },
+    "q3 m3": {
+     "pred_pct": -7.38555987433217,
+     "meas_pct": -7.479507253827311,
+     "err_pp": 0.09394737949514109,
+     "from": "rt's cb 0.844 c/B, qf 126.5"
+    }
+   }
+  }
+ },
+ "logs_vs_replay": {
+  "rt16 m2": {
+   "log_per_frame": {
+    "d_cap": 48.51163895486936,
+    "d_packet": 0.0,
+    "d_wrap": 0.7909738717339667,
+    "fences": 6.943467933491686
+   },
+   "replay_per_frame": {
+    "d_cap": 40.6,
+    "d_packet": 0.0,
+    "d_wrap": 0.66,
+    "fences": 6.6
+   }
+  },
+  "rt16 m3": {
+   "log_per_frame": {
+    "d_cap": 0.0,
+    "d_packet": 3180.7776722090257,
+    "d_wrap": 0.7909738717339667,
+    "fences": 3182.361995249406
+   },
+   "replay_per_frame": {
+    "d_cap": 0.0,
+    "d_packet": 2871.0,
+    "d_wrap": 0.66,
+    "fences": 2872.32
+   }
+  },
+  "q3_16 m2": {
+   "log_per_frame": {
+    "d_cap": 15.169312169312168,
+    "d_packet": 0.0,
+    "d_wrap": 0.2523809523809524,
+    "fences": 3.17037037037037
+   },
+   "replay_per_frame": {
+    "d_cap": 15.39,
+    "d_packet": 0.0,
+    "d_wrap": 0.26,
+    "fences": 3.11
+   }
+  },
+  "q3_16 m3": {
+   "log_per_frame": {
+    "d_cap": 0.0,
+    "d_packet": 1776.692857142857,
+    "d_wrap": 0.2523809523809524,
+    "fences": 1777.1984126984128
+   },
+   "replay_per_frame": {
+    "d_cap": 0.0,
+    "d_packet": 1718.78,
+    "d_wrap": 0.26,
+    "fences": 1719.3
+   }
+  },
+  "cs m3 apparent": {
+   "cycles_per_drain": 552.2447425680161,
+   "drains_per_frame": 1890.9078149920256
+  },
+  "q2 m3 apparent": {
+   "cycles_per_drain": 209.15777065609703,
+   "drains_per_frame": 2897.9563953488373
+  },
+  "q3_16 m3 apparent": {
+   "cycles_per_drain": 584.1155148212371,
+   "drains_per_frame": 1776.692857142857
+  },
+  "q3_32 m3 apparent": {
+   "cycles_per_drain": 249.81050291838685,
+   "drains_per_frame": 1781.715873015873
+  },
+  "rt16 m3 apparent": {
+   "cycles_per_drain": 434.21926889454994,
+   "drains_per_frame": 3180.7776722090257
+  }
+ },
+ "predictions": {
+  "rt": {
+   "_info": {
+    "selfcheck": "PASS",
+    "icd_frac": 0.21587301587301588,
+    "icd_src": "RtCW: the ICD's 2.04 of 9.45 ms (shadow-fifo.md sec. 7.1/7.2)",
+    "sites_per_frame": {
+     "sparse": 1009.29,
+     "spread 2 us": 1250.13,
+     "spread 4 us": 732.48,
+     "spread 8 us": 472.23
+    }
+   },
+   "A": {
+    "aliased": {
+     "rates": {
+      "P2": 6.986756875589917,
+      "sparse": 11.43876504392798,
+      "spread 2 us": 11.413511833293533,
+      "spread 4 us": 11.538291643729014,
+      "spread 8 us": 11.283814608721588
+     },
+     "rates_p0conv": {
+      "P2": 6.809927065084853,
+      "sparse": 11.137528188803492,
+      "spread 2 us": 11.113006334236886,
+      "spread 4 us": 11.234169557558538,
+      "spread 8 us": 10.987060648082792
+     },
+     "frame_ms": {
+      "P2": 9.104163386093873,
+      "sparse": 8.740449648376151,
+      "spread 2 us": 8.742430776269691,
+      "spread 4 us": 8.73265046818955,
+      "spread 8 us": 8.75261976028036
+     },
+     "trickled_share": {
+      "P2": 0.8257438633077362,
+      "sparse": 0.9738342156958759,
+      "spread 2 us": 0.9745079988708832,
+      "spread 4 us": 0.9738885976484414,
+      "spread 8 us": 0.9649395404033712
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +11.4 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": 1.7629141734367026,
+      "sparse": 1.6984324030154374,
+      "spread 2 us": 1.6553939393577854,
+      "spread 4 us": 1.7588014774919447,
+      "spread 8 us": 1.8060520332632501
+     },
+     "rates_p0conv": {
+      "P2": 1.7204221360168193,
+      "sparse": 1.6575199038913357,
+      "spread 2 us": 1.6155346364285395,
+      "spread 4 us": 1.7164102415821336,
+      "spread 8 us": 1.7625022229551979
+     },
+     "frame_ms": {
+      "P2": 9.571511612605956,
+      "sparse": 9.57758041818934,
+      "spread 2 us": 9.581635336780302,
+      "spread 4 us": 9.571898455969112,
+      "spread 8 us": 9.567455915346056
+     },
+     "trickled_share": {
+      "P2": 0.9943251510769816,
+      "sparse": 0.9985070310564733,
+      "spread 2 us": 0.9984839878562336,
+      "spread 4 us": 0.9984830661282238,
+      "spread 8 us": 0.9984766140321568
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +1.7 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-f0": {
+    "aliased": {
+     "rates": {
+      "P2": 6.997787346524587,
+      "sparse": 11.382038362777136,
+      "spread 2 us": 11.35445928662464,
+      "spread 4 us": 11.47953865032263,
+      "spread 8 us": 11.239424224617455
+     },
+     "rates_p0conv": {
+      "P2": 6.820660564739711,
+      "sparse": 11.08244395450022,
+      "spread 2 us": 11.055662860867255,
+      "spread 4 us": 11.177120336512502,
+      "spread 8 us": 10.943952498185826
+     },
+     "frame_ms": {
+      "P2": 9.103224832016213,
+      "sparse": 8.744901144394778,
+      "spread 2 us": 8.747066987560398,
+      "spread 4 us": 8.737252831650949,
+      "spread 8 us": 8.756112516160611
+     },
+     "trickled_share": {
+      "P2": 0.8269411879921883,
+      "sparse": 0.9742314804680073,
+      "spread 2 us": 0.9748425861383629,
+      "spread 4 us": 0.9742130459078157,
+      "spread 8 us": 0.9656630968908962
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +11.4 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": 1.7279066821453526,
+      "sparse": 1.6389390046897656,
+      "spread 2 us": 1.5957695157087892,
+      "spread 4 us": 1.6991097643983544,
+      "spread 8 us": 1.7470772575169269
+     },
+     "rates_p0conv": {
+      "P2": 1.68627242275865,
+      "sparse": 1.5994821450062702,
+      "spread 2 us": 1.557367870321702,
+      "spread 4 us": 1.6581806826909906,
+      "spread 8 us": 1.7049733374348452
+     },
+     "frame_ms": {
+      "P2": 9.574805444361193,
+      "sparse": 9.58318656493187,
+      "spread 2 us": 9.587258597348079,
+      "spread 4 us": 9.577516627236475,
+      "spread 8 us": 9.573001416821665
+     },
+     "trickled_share": {
+      "P2": 0.9945666438154931,
+      "sparse": 0.9985245438886553,
+      "spread 2 us": 0.9984978137763774,
+      "spread 4 us": 0.9984968920483678,
+      "spread 8 us": 0.9984913616803102
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +1.6 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-call": {
+    "aliased": {
+     "rates": {
+      "P2": 1.4734794519929206,
+      "sparse": 2.7842289952400234,
+      "spread 2 us": 2.7882098191331472,
+      "spread 4 us": 3.102626220575,
+      "spread 8 us": 3.141314845188181
+     },
+     "rates_p0conv": {
+      "P2": 1.4380623305481954,
+      "sparse": 2.7164627786882445,
+      "spread 2 us": 2.7203441477111845,
+      "spread 4 us": 3.0268822185345323,
+      "spread 8 us": 3.0645982687870665
+     },
+     "frame_ms": {
+      "P2": 9.598812615906047,
+      "sparse": 9.476404349822776,
+      "spread 2 us": 9.476037343753468,
+      "spread 4 us": 9.447139713588577,
+      "spread 8 us": 9.443596062408679
+     },
+     "trickled_share": {
+      "P2": 0.9210201224746093,
+      "sparse": 0.9888768168123189,
+      "spread 2 us": 0.9884620392080052,
+      "spread 4 us": 0.9881624776048897,
+      "spread 8 us": 0.9877347958084419
+     },
+     "gonogo": [
+      "RECORD THE MARKS FIRST",
+      "no marks; sparse +2.8 % < +3 %, only spread 8 us reaches it (+3.1 %) - spread sites are the assumption the gain rests on"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -5.018703643212463,
+      "sparse": -5.228183648040807,
+      "spread 2 us": -5.264954177393866,
+      "spread 4 us": -5.155035700322452,
+      "spread 8 us": -5.114443759804843
+     },
+     "rates_p0conv": {
+      "P2": -4.905616130511358,
+      "sparse": -5.110629859457905,
+      "spread 2 us": -5.146618515117862,
+      "spread 4 us": -5.039039167143722,
+      "spread 8 us": -4.999312465318317
+     },
+     "frame_ms": {
+      "P2": 10.254912831309943,
+      "sparse": 10.277579899137777,
+      "spread 2 us": 10.2815690464494,
+      "spread 4 us": 10.269653449033816,
+      "spread 8 us": 10.265260102159353
+     },
+     "trickled_share": {
+      "P2": 0.9987522107070229,
+      "sparse": 0.999074815510378,
+      "spread 2 us": 0.9990582244062055,
+      "spread 4 us": 0.9990582244062056,
+      "spread 8 us": 0.9990582244062056
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -5.2 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-call150": {
+    "aliased": {
+     "rates": {
+      "P2": 6.03978378362191,
+      "sparse": 9.805521846186105,
+      "spread 2 us": 9.787728357028058,
+      "spread 4 us": 9.997566338607133,
+      "spread 8 us": 9.90793774563208
+     },
+     "rates_p0conv": {
+      "P2": 5.88824026919883,
+      "sparse": 9.550982326767787,
+      "spread 2 us": 9.533690838646812,
+      "spread 4 us": 9.737599482353332,
+      "spread 8 us": 9.650505976539714
+     },
+     "frame_ms": {
+      "P2": 9.18546681244849,
+      "sparse": 8.870454767366542,
+      "spread 2 us": 8.871892417485478,
+      "spread 4 us": 8.854967861246287,
+      "spread 8 us": 8.862188980362177
+     },
+     "trickled_share": {
+      "P2": 0.8451314902613675,
+      "sparse": 0.9772270964991617,
+      "spread 2 us": 0.977391164084868,
+      "spread 4 us": 0.9769266131680369,
+      "spread 8 us": 0.9739485099690645
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +9.8 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": 0.5378178200542649,
+      "sparse": 0.4299535003729149,
+      "spread 2 us": 0.38810629191097235,
+      "spread 4 us": 0.5099766640935588,
+      "spread 8 us": 0.5582008561929808
+     },
+     "rates_p0conv": {
+      "P2": 0.5250069822703152,
+      "sparse": 0.4197227205354759,
+      "spread 2 us": 0.3788750264581031,
+      "spread 4 us": 0.49783228738995433,
+      "spread 8 us": 0.5449018623522761
+     },
+     "frame_ms": {
+      "P2": 9.688144579455791,
+      "sparse": 9.698549892687701,
+      "spread 2 us": 9.70259277440078,
+      "spread 4 us": 9.690828185135137,
+      "spread 8 us": 9.686180803260527
+     },
+     "trickled_share": {
+      "P2": 0.9961363466158181,
+      "sparse": 0.9986443685299013,
+      "spread 2 us": 0.9986139515055852,
+      "spread 4 us": 0.9986139515055852,
+      "spread 8 us": 0.9986139515055851
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +0.4 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-joint": {
+    "aliased": {
+     "rates": {
+      "P2": 5.6130295380211415,
+      "sparse": 9.127502754757,
+      "spread 2 us": 9.11582319424269,
+      "spread 4 us": 9.358033823980861,
+      "spread 8 us": 9.284370517906183
+     },
+     "rates_p0conv": {
+      "P2": 5.472746289583341,
+      "sparse": 8.891989076322426,
+      "spread 2 us": 8.88063540383559,
+      "spread 4 us": 9.116074937031371,
+      "spread 8 us": 9.04447377206925
+     },
+     "frame_ms": {
+      "P2": 9.222582848009484,
+      "sparse": 8.925567708926739,
+      "spread 2 us": 8.926523085563499,
+      "spread 4 us": 8.906752258470846,
+      "spread 8 us": 8.91275586918515
+     },
+     "trickled_share": {
+      "P2": 0.8519909901087063,
+      "sparse": 0.978103659836278,
+      "spread 2 us": 0.9782096585573805,
+      "spread 4 us": 0.9779119404102841,
+      "spread 8 us": 0.9757882790761981
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +9.1 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": 0.03684412872448917,
+      "sparse": -0.08887942088360301,
+      "spread 2 us": -0.1325950698719991,
+      "spread 4 us": -0.0058031568957117585,
+      "spread 8 us": 0.042837408576756886
+     },
+     "rates_p0conv": {
+      "P2": 0.035970769897542,
+      "sparse": -0.08677519467886752,
+      "spread 2 us": -0.1294572138043959,
+      "spread 4 us": -0.005665655236697376,
+      "spread 8 us": 0.041821924740648164
+     },
+     "frame_ms": {
+      "P2": 9.736661759244683,
+      "sparse": 9.748913925676309,
+      "spread 2 us": 9.753181385109055,
+      "spread 4 us": 9.740814422180566,
+      "spread 8 us": 9.73607846372587
+     },
+     "trickled_share": {
+      "P2": 0.9967391567340872,
+      "sparse": 0.9986978287544573,
+      "spread 2 us": 0.9986637248181026,
+      "spread 4 us": 0.9986637248181028,
+      "spread 8 us": 0.9986628030900931
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -0.1 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-joint-rt3+": {
+    "aliased": {
+     "rates": {
+      "P2": 4.729922659927355,
+      "sparse": 7.766856346818396,
+      "spread 2 us": 7.768239881740802,
+      "spread 4 us": 8.05250503332724,
+      "spread 8 us": 8.008291694011561
+     },
+     "rates_p0conv": {
+      "P2": 4.612674354059609,
+      "sparse": 7.568885985524054,
+      "spread 2 us": 7.570231778108694,
+      "spread 4 us": 7.846723597725314,
+      "spread 8 us": 7.803721729473323
+     },
+     "frame_ms": {
+      "P2": 9.300349795029138,
+      "sparse": 9.038260442608049,
+      "spread 2 us": 9.038144408895574,
+      "spread 4 us": 9.014366806611736,
+      "spread 8 us": 9.01805684977496
+     },
+     "trickled_share": {
+      "P2": 0.8659330479817037,
+      "sparse": 0.9805361000535755,
+      "spread 2 us": 0.9804955440211537,
+      "spread 4 us": 0.980238381906479,
+      "spread 8 us": 0.9791912988875895
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +7.8 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -0.9694693584401337,
+      "sparse": -1.1492412139011976,
+      "spread 2 us": -1.1907842545816116,
+      "spread 4 us": -1.0625375881899601,
+      "spread 8 us": -1.0160007340320742
+     },
+     "rates_p0conv": {
+      "P2": -0.9467146537464943,
+      "sparse": -1.1223148497598534,
+      "spread 2 us": -1.1628960004523403,
+      "spread 4 us": -1.0376213393225364,
+      "spread 8 us": -0.9921648195581168
+     },
+     "frame_ms": {
+      "P2": 9.835602297933224,
+      "sparse": 9.853489509891837,
+      "spread 2 us": 9.857632280507564,
+      "spread 4 us": 9.844854426217875,
+      "spread 8 us": 9.840225914963167
+     },
+     "trickled_share": {
+      "P2": 0.9976618064716828,
+      "sparse": 0.9987973753794926,
+      "spread 2 us": 0.9987641931711475,
+      "spread 4 us": 0.9987641931711476,
+      "spread 8 us": 0.9987641931711475
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -1.1 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-joint-rt3-": {
+    "aliased": {
+     "rates": {
+      "P2": 6.3807649304027825,
+      "sparse": 10.329335879889756,
+      "spread 2 us": 10.311916015039046,
+      "spread 4 us": 10.495810226880176,
+      "spread 8 us": 10.372033335820575
+     },
+     "rates_p0conv": {
+      "P2": 6.220164041325416,
+      "sparse": 10.059953022783974,
+      "spread 2 us": 10.043028811373267,
+      "spread 4 us": 10.221683587383868,
+      "spread 8 us": 10.101435003754645
+     },
+     "frame_ms": {
+      "P2": 9.156024732299176,
+      "sparse": 8.828340232230229,
+      "spread 2 us": 8.829734356267384,
+      "spread 4 us": 8.815039346231456,
+      "spread 8 us": 8.824924986025051
+     },
+     "trickled_share": {
+      "P2": 0.839818650014114,
+      "sparse": 0.975797496356294,
+      "spread 2 us": 0.9762242564247322,
+      "spread 4 us": 0.9756951845472299,
+      "spread 8 us": 0.9713446283419841
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +10.3 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": 0.9418721313883882,
+      "sparse": 0.8470911868678765,
+      "spread 2 us": 0.806390776535082,
+      "spread 4 us": 0.9229580047595665,
+      "spread 8 us": 0.970522971086929
+     },
+     "rates_p0conv": {
+      "P2": 0.9193486967255637,
+      "sparse": 0.8268528599467917,
+      "spread 2 us": 0.7871324355189557,
+      "spread 4 us": 0.9008909093018769,
+      "spread 8 us": 0.9473079654803263
+     },
+     "frame_ms": {
+      "P2": 9.649364472613092,
+      "sparse": 9.658433409237574,
+      "spread 2 us": 9.662332985444001,
+      "spread 4 us": 9.65117287483525,
+      "spread 8 us": 9.646626422075544
+     },
+     "trickled_share": {
+      "P2": 0.9956293962105458,
+      "sparse": 0.9986047342254891,
+      "spread 2 us": 0.9985733954731634,
+      "spread 4 us": 0.9985724737451538,
+      "spread 8 us": 0.998571552017144
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +0.8 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-fsb": {
+    "aliased": {
+     "rates": {
+      "P2": 6.246006628662837,
+      "sparse": 9.827328405654235,
+      "spread 2 us": 9.798646510693487,
+      "spread 4 us": 9.915869281030742,
+      "spread 8 us": 9.859624768742048
+     },
+     "rates_p0conv": {
+      "P2": 6.088991682532652,
+      "sparse": 9.57217346756456,
+      "spread 2 us": 9.544300979782673,
+      "spread 4 us": 9.658213322407082,
+      "spread 8 us": 9.603557970235999
+     },
+     "frame_ms": {
+      "P2": 9.1676378778918,
+      "sparse": 8.868693510835934,
+      "spread 2 us": 8.871010214582295,
+      "spread 4 us": 8.861549484299713,
+      "spread 8 us": 8.866086305992994
+     },
+     "trickled_share": {
+      "P2": 0.8449572836675557,
+      "sparse": 0.9764122889386877,
+      "spread 2 us": 0.9769063351518258,
+      "spread 4 us": 0.9762749514652596,
+      "spread 8 us": 0.9730046604872484
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +9.8 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": 0.38892097586800123,
+      "sparse": 0.24620694167865054,
+      "spread 2 us": 0.20286026426223902,
+      "spread 4 us": 0.30146179725953903,
+      "spread 8 us": 0.3482005955702583
+     },
+     "rates_p0conv": {
+      "P2": 0.3796702595405099,
+      "sparse": 0.24035889085340933,
+      "spread 2 us": 0.1980438430341458,
+      "spread 4 us": 0.29429744788183054,
+      "spread 8 us": 0.33992171725074627
+     },
+     "frame_ms": {
+      "P2": 9.702514035167424,
+      "sparse": 9.716326876191356,
+      "spread 2 us": 9.720530054480518,
+      "spread 4 us": 9.710974269871361,
+      "spread 8 us": 9.706451226457466
+     },
+     "trickled_share": {
+      "P2": 0.9968811028475635,
+      "sparse": 0.9986969070264478,
+      "spread 2 us": 0.9986720203701891,
+      "spread 4 us": 0.9986720203701891,
+      "spread 8 us": 0.9986720203701889
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +0.2 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-room0": {
+    "aliased": {
+     "rates": {
+      "P2": 7.296498618661107,
+      "sparse": 11.58314736661541,
+      "spread 2 us": 11.603337268098457,
+      "spread 4 us": 11.617317262136728,
+      "spread 8 us": 11.452951899529506
+     },
+     "rates_p0conv": {
+      "P2": 7.111308392959126,
+      "sparse": 11.277723447305865,
+      "spread 2 us": 11.297327082481146,
+      "spread 4 us": 11.310901021423359,
+      "spread 8 us": 11.151304051700329
+     },
+     "frame_ms": {
+      "P2": 9.077881639040452,
+      "sparse": 8.729139997668602,
+      "spread 2 us": 8.727560829151795,
+      "spread 4 us": 8.726467708018326,
+      "spread 8 us": 8.739337075806823
+     },
+     "trickled_share": {
+      "P2": 0.8398693450546412,
+      "sparse": 0.9762731080092404,
+      "spread 2 us": 0.9766906507975827,
+      "spread 4 us": 0.9762224129687131,
+      "spread 8 us": 0.9716736852414062
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +11.6 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": 1.6657940984393216,
+      "sparse": 1.7423131217226828,
+      "spread 2 us": 1.743260707285943,
+      "spread 4 us": 1.7503556706661483,
+      "spread 8 us": 1.7500339492073413
+     },
+     "rates_p0conv": {
+      "P2": 1.6256803711798495,
+      "sparse": 1.7003259342529553,
+      "spread 2 us": 1.7012503025608527,
+      "spread 4 us": 1.7081714156037764,
+      "spread 8 us": 1.7078575779004401
+     },
+     "frame_ms": {
+      "P2": 9.580655159202902,
+      "sparse": 9.573449677504057,
+      "spread 2 us": 9.573360515208273,
+      "spread 4 us": 9.572692973145811,
+      "spread 8 us": 9.57272324085805
+     },
+     "trickled_share": {
+      "P2": 0.995762125043926,
+      "sparse": 0.9986047342254893,
+      "spread 2 us": 0.9985816910252497,
+      "spread 4 us": 0.9985816910252495,
+      "spread 8 us": 0.9985816910252495
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +1.7 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-nowrap": {
+    "aliased": {
+     "rates": {
+      "P2": 7.087604265275704,
+      "sparse": 11.49711819970356,
+      "spread 2 us": 11.472687209767418,
+      "spread 4 us": 11.597439927447706,
+      "spread 8 us": 11.34066401582523
+     },
+     "rates_p0conv": {
+      "P2": 6.908057274581525,
+      "sparse": 11.19419026433044,
+      "spread 2 us": 11.17046747707855,
+      "spread 4 us": 11.291601005795936,
+      "spread 8 us": 11.042266616217876
+     },
+     "frame_ms": {
+      "P2": 9.095589741001525,
+      "sparse": 8.7358752447672,
+      "spread 2 us": 8.737789849012692,
+      "spread 4 us": 8.728022035065596,
+      "spread 8 us": 8.748150761928557
+     },
+     "trickled_share": {
+      "P2": 0.828284145702155,
+      "sparse": 0.9751882341419577,
+      "spread 2 us": 0.9758739997810897,
+      "spread 4 us": 0.975251833374619,
+      "spread 8 us": 0.9662318030728108
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +11.5 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": 1.8033540242315516,
+      "sparse": 1.726336103584325,
+      "spread 2 us": 1.6834967411090807,
+      "spread 4 us": 1.7869451337000797,
+      "spread 8 us": 1.8344139422742822
+     },
+     "rates_p0conv": {
+      "P2": 1.7598703963506157,
+      "sparse": 1.6847403143379847,
+      "spread 2 us": 1.642949830230478,
+      "spread 4 us": 1.7438639450807036,
+      "spread 8 us": 1.7901682080163184
+     },
+     "frame_ms": {
+      "P2": 9.567709473617462,
+      "sparse": 9.574953272197455,
+      "spread 2 us": 9.578987209926362,
+      "spread 4 us": 9.569251866870188,
+      "spread 8 us": 9.564791282599291
+     },
+     "trickled_share": {
+      "P2": 0.9956146485623923,
+      "sparse": 0.9993642381053881,
+      "spread 2 us": 0.9993430383611676,
+      "spread 4 us": 0.9993430383611677,
+      "spread 8 us": 0.999342116633158
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +1.7 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-gpu": {
+    "aliased": {
+     "rates": {
+      "P2": 6.650768666087248,
+      "sparse": 10.59200860354359,
+      "spread 2 us": 10.556183307115429,
+      "spread 4 us": 10.687057747259754,
+      "spread 8 us": 10.600040718044369
+     },
+     "rates_p0conv": {
+      "P2": 6.48295776090313,
+      "sparse": 10.31513493351104,
+      "spread 2 us": 10.280333157040399,
+      "spread 4 us": 10.407465690263518,
+      "spread 8 us": 10.322937491580731
+     },
+     "frame_ms": {
+      "P2": 9.13284476920411,
+      "sparse": 8.807371590793794,
+      "spread 2 us": 8.810225584921982,
+      "spread 4 us": 8.799808528362355,
+      "spread 8 us": 8.806731972430105
+     },
+     "trickled_share": {
+      "P2": 0.843222591553515,
+      "sparse": 0.9770160207849666,
+      "spread 2 us": 0.9773432342283698,
+      "spread 4 us": 0.9770077252328804,
+      "spread 8 us": 0.9730028170312294
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +10.6 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": 1.0128235484321513,
+      "sparse": 0.8974198304276371,
+      "spread 2 us": 0.8541550004683041,
+      "spread 4 us": 0.9552165530159806,
+      "spread 8 us": 1.0024673045000876
+     },
+     "rates_p0conv": {
+      "P2": 0.9885868021147548,
+      "sparse": 0.8759686294447233,
+      "spread 2 us": 0.8337465127883581,
+      "spread 4 us": 0.9323710593333923,
+      "spread 8 us": 0.9784807824540165
+     },
+     "frame_ms": {
+      "P2": 9.642586758072962,
+      "sparse": 9.653615685918027,
+      "spread 2 us": 9.65775693365484,
+      "spread 4 us": 9.648089004218715,
+      "spread 8 us": 9.643575456500516
+     },
+     "trickled_share": {
+      "P2": 0.9959999308703994,
+      "sparse": 0.9986250122417002,
+      "spread 2 us": 0.9986010473134509,
+      "spread 4 us": 0.9986010473134508,
+      "spread 8 us": 0.9986010473134509
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +0.9 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-busLo": {
+    "aliased": {
+     "rates": {
+      "P2": 6.927172288864725,
+      "sparse": 11.77874868375033,
+      "spread 2 us": 11.752890833711206,
+      "spread 4 us": 11.884706278661582,
+      "spread 8 us": 11.50409117963136
+     },
+     "rates_p0conv": {
+      "P2": 6.751945694325134,
+      "sparse": 11.467637099311577,
+      "spread 2 us": 11.442532146875894,
+      "spread 4 us": 11.570506344979602,
+      "spread 8 us": 11.200961062082705
+     },
+     "frame_ms": {
+      "P2": 9.109236631754701,
+      "sparse": 8.71386490020057,
+      "spread 2 us": 8.715881150609572,
+      "spread 4 us": 8.7056126537773,
+      "spread 8 us": 8.735328941200319
+     },
+     "trickled_share": {
+      "P2": 0.7942972688046915,
+      "sparse": 0.9688946752925047,
+      "spread 2 us": 0.9696403532522596,
+      "spread 4 us": 0.9690522907821438,
+      "spread 8 us": 0.9553305259034375
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +11.8 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": 1.9207500576368997,
+      "sparse": 2.059779237957704,
+      "spread 2 us": 2.0167580943398544,
+      "spread 4 us": 2.122085518062944,
+      "spread 8 us": 2.1697022925583953
+     },
+     "rates_p0conv": {
+      "P2": 1.874383582545902,
+      "sparse": 2.009990442996634,
+      "spread 2 us": 1.9680292550789957,
+      "spread 4 us": 2.0707601039020584,
+      "spread 8 us": 2.1172013278432766
+     },
+     "frame_ms": {
+      "P2": 9.55668903724565,
+      "sparse": 9.543670601840935,
+      "spread 2 us": 9.547695231041791,
+      "spread 4 us": 9.537847859280069,
+      "spread 8 us": 9.533402690697834
+     },
+     "trickled_share": {
+      "P2": 0.9861153196955993,
+      "sparse": 0.9984102496154666,
+      "spread 2 us": 0.998387206415227,
+      "spread 4 us": 0.9983862846872174,
+      "spread 8 us": 0.9983706153110544
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +2.1 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-busHi": {
+    "aliased": {
+     "rates": {
+      "P2": 7.069529172302191,
+      "sparse": 11.066179604065463,
+      "spread 2 us": 11.03644598732556,
+      "spread 4 us": 11.163374400044802,
+      "spread 8 us": 11.049850904495727
+     },
+     "rates_p0conv": {
+      "P2": 6.890469532000343,
+      "sparse": 10.775703465138697,
+      "spread 2 us": 10.746825845537256,
+      "spread 4 us": 10.870097301431535,
+      "spread 8 us": 10.75984490057098
+     },
+     "frame_ms": {
+      "P2": 9.097125225760712,
+      "sparse": 8.769770583772015,
+      "spread 2 us": 8.772118974835113,
+      "spread 4 us": 8.762102805897552,
+      "spread 8 us": 8.771060085270591
+     },
+     "trickled_share": {
+      "P2": 0.8467177841658651,
+      "sparse": 0.9768749963994999,
+      "spread 2 us": 0.9773441559563791,
+      "spread 4 us": 0.9769026482397876,
+      "spread 8 us": 0.9722377827832729
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +11.1 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": 1.4325779721390708,
+      "sparse": 1.3176012866665143,
+      "spread 2 us": 1.2742638039366483,
+      "spread 4 us": 1.3758927050324887,
+      "spread 8 us": 1.4233617393110576
+     },
+     "rates_p0conv": {
+      "P2": 1.3981575204891294,
+      "sparse": 1.2859783957525073,
+      "spread 2 us": 1.2436937953551386,
+      "spread 4 us": 1.3428522573438295,
+      "spread 8 us": 1.3891657581407868
+     },
+     "frame_ms": {
+      "P2": 9.602683222851859,
+      "sparse": 9.613580487242103,
+      "spread 2 us": 9.617694349566937,
+      "spread 4 us": 9.608052651903504,
+      "spread 8 us": 9.603555808445924
+     },
+     "trickled_share": {
+      "P2": 0.9959132884374983,
+      "sparse": 0.9986176384176235,
+      "spread 2 us": 0.9985936734893742,
+      "spread 4 us": 0.9985936734893742,
+      "spread 8 us": 0.9985936734893742
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +1.3 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "B": {
+    "aliased": {
+     "rates": {
+      "P2": 4.448344748293076,
+      "sparse": 9.055891094646196,
+      "spread 2 us": 9.071474427511127,
+      "spread 4 us": 9.202852635924575,
+      "spread 8 us": 8.778845428284377
+     },
+     "rates_p0conv": {
+      "P2": 4.338365512146947,
+      "sparse": 8.822374568494817,
+      "spread 2 us": 8.837523503983435,
+      "spread 4 us": 8.965235006065653,
+      "spread 8 us": 8.553033126785682
+     },
+     "frame_ms": {
+      "P2": 9.32542221794846,
+      "sparse": 8.931428691902092,
+      "spread 2 us": 8.930152634830378,
+      "spread 4 us": 8.919409074330781,
+      "spread 8 us": 8.954175886945107
+     },
+     "trickled_share": {
+      "P2": 0.7954199335203673,
+      "sparse": 0.9554392898085686,
+      "spread 2 us": 0.9573463450604021,
+      "spread 4 us": 0.957090104673737,
+      "spread 8 us": 0.9422982135759014
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +9.1 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -0.5378395001167213,
+      "sparse": -0.17362733106344175,
+      "spread 2 us": -0.21456735760879697,
+      "spread 4 us": -0.11461339679953442,
+      "spread 8 us": -0.07559376532585427
+     },
+     "rates_p0conv": {
+      "P2": -0.5251619841190824,
+      "sparse": -0.16952009674285895,
+      "spread 2 us": -0.20949370052431027,
+      "spread 4 us": -0.11190059936718733,
+      "spread 8 us": -0.07380384555244479
+     },
+     "frame_ms": {
+      "P2": 9.792919335839441,
+      "sparse": 9.757190296535384,
+      "spread 2 us": 9.761193482362916,
+      "spread 4 us": 9.751425587538986,
+      "spread 8 us": 9.747617738714993
+     },
+     "trickled_share": {
+      "P2": 0.9617899957946159,
+      "sparse": 0.9827602297407063,
+      "spread 2 us": 0.9827408734525049,
+      "spread 4 us": 0.9826818828598917,
+      "spread 8 us": 0.9824090513690541
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -0.2 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "B-f0": {
+    "aliased": {
+     "rates": {
+      "P2": 4.456670536097862,
+      "sparse": 9.000480578304648,
+      "spread 2 us": 9.012789908744523,
+      "spread 4 us": 9.146730349844677,
+      "spread 8 us": 8.727374925164245
+     },
+     "rates_p0conv": {
+      "P2": 4.346476890334361,
+      "sparse": 8.768507758640865,
+      "spread 2 us": 8.780474279863215,
+      "spread 4 us": 8.91068003834501,
+      "spread 8 us": 8.50299005398596
+     },
+     "frame_ms": {
+      "P2": 9.324678929021308,
+      "sparse": 8.935968993677461,
+      "spread 2 us": 8.934959976338895,
+      "spread 4 us": 8.923995355808282,
+      "spread 8 us": 8.95841470847689
+     },
+     "trickled_share": {
+      "P2": 0.7962872795773877,
+      "sparse": 0.9557231820355211,
+      "spread 2 us": 0.9575435948544534,
+      "spread 4 us": 0.9573500319724403,
+      "spread 8 us": 0.9426973218040522
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +9.0 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -0.5705994870498277,
+      "sparse": -0.22482047539760242,
+      "spread 2 us": -0.26641177557641393,
+      "spread 4 us": -0.1665127127579824,
+      "spread 8 us": -0.12687495091707746
+     },
+     "rates_p0conv": {
+      "P2": -0.5571541048026596,
+      "sparse": -0.2195049065399024,
+      "spread 2 us": -0.2601154016697582,
+      "spread 4 us": -0.16257350391710723,
+      "spread 8 us": -0.12387229329042793
+     },
+     "frame_ms": {
+      "P2": 9.79614590572545,
+      "sparse": 9.762196564161524,
+      "spread 2 us": 9.766267634449207,
+      "spread 4 us": 9.75649495185115,
+      "spread 8 us": 9.75262278280554
+     },
+     "trickled_share": {
+      "P2": 0.9621577652704407,
+      "sparse": 0.9830044876632466,
+      "spread 2 us": 0.9829584012627675,
+      "spread 4 us": 0.9829040193102018,
+      "spread 8 us": 0.982643170283489
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -0.2 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A+se": {
+    "aliased": {
+     "rates": {
+      "P2": 7.140365884180078,
+      "sparse": 11.827768976273534,
+      "spread 2 us": 11.801796082343197,
+      "spread 4 us": 11.932666096032985,
+      "spread 8 us": 11.594758371189018
+     },
+     "rates_p0conv": {
+      "P2": 6.959395446018046,
+      "sparse": 11.515229236170278,
+      "spread 2 us": 11.490013173044211,
+      "spread 4 us": 11.617066582690061,
+      "spread 8 us": 11.28899731901396
+     },
+     "frame_ms": {
+      "P2": 9.091110588483563,
+      "sparse": 8.710045131548062,
+      "spread 2 us": 8.712068579169278,
+      "spread 4 us": 8.701882557751327,
+      "spread 8 us": 8.72823176428994
+     },
+     "trickled_share": {
+      "P2": 0.816269421097202,
+      "sparse": 0.9715888862645244,
+      "spread 2 us": 0.9722211916791005,
+      "spread 4 us": 0.9717538755782403,
+      "spread 8 us": 0.9603327438114605
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +11.8 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": 2.063388391192267,
+      "sparse": 2.078414920626037,
+      "spread 2 us": 2.0353630723840777,
+      "spread 4 us": 2.1400576847014685,
+      "spread 8 us": 2.1875362260089792
+     },
+     "rates_p0conv": {
+      "P2": 2.013510634972504,
+      "sparse": 2.0281667139565585,
+      "spread 2 us": 1.986175948281499,
+      "spread 4 us": 2.088288701427121,
+      "spread 8 us": 2.134594712161797
+     },
+     "frame_ms": {
+      "P2": 9.543333119711788,
+      "sparse": 9.541928286220484,
+      "spread 2 us": 9.545954318334688,
+      "spread 4 us": 9.536169616727777,
+      "spread 8 us": 9.531738905901538
+     },
+     "trickled_share": {
+      "P2": 0.9914364554949392,
+      "sparse": 0.9984517273758979,
+      "spread 2 us": 0.9984305276316775,
+      "spread 4 us": 0.998429605903668,
+      "spread 8 us": 0.9984185451675529
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +2.1 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-se": {
+    "aliased": {
+     "rates": {
+      "P2": 6.833339339367694,
+      "sparse": 11.030857674524164,
+      "spread 2 us": 10.997594994177785,
+      "spread 4 us": 11.129738347726503,
+      "spread 8 us": 10.966481847411046
+     },
+     "rates_p0conv": {
+      "P2": 6.6606341522686074,
+      "sparse": 10.741398368622157,
+      "spread 2 us": 10.709092716846747,
+      "spread 4 us": 10.837431063576197,
+      "spread 8 us": 10.678874292853413
+     },
+     "frame_ms": {
+      "P2": 9.117237378956927,
+      "sparse": 8.77256048583295,
+      "spread 2 us": 8.775189361488092,
+      "spread 4 us": 8.764754864228467,
+      "spread 8 us": 8.777649777912623
+     },
+     "trickled_share": {
+      "P2": 0.833869817440246,
+      "sparse": 0.97511633935721,
+      "spread 2 us": 0.9755495515217152,
+      "spread 4 us": 0.9751928427820055,
+      "spread 8 us": 0.9689038925726005
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +11.0 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": 1.4113608383418574,
+      "sparse": 1.3183741931965143,
+      "spread 2 us": 1.2752071607639914,
+      "spread 4 us": 1.3775562812103237,
+      "spread 8 us": 1.4247482060021133
+     },
+     "rates_p0conv": {
+      "P2": 1.37745709215642,
+      "sparse": 1.2867325166707744,
+      "spread 2 us": 1.244614242611286,
+      "spread 4 us": 1.344475354880692,
+      "spread 8 us": 1.3905184585710328
+     },
+     "frame_ms": {
+      "P2": 9.604692281926377,
+      "sparse": 9.613507150108594,
+      "spread 2 us": 9.61760476280743,
+      "spread 4 us": 9.607894986557316,
+      "spread 8 us": 9.603424528748615
+     },
+     "trickled_share": {
+      "P2": 0.9952671571027785,
+      "sparse": 0.9985641781930675,
+      "spread 2 us": 0.9985420567208375,
+      "spread 4 us": 0.9985420567208375,
+      "spread 8 us": 0.9985392915368086
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +1.3 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-own": {
+    "aliased": {
+     "rates": {
+      "P2": 6.8343494970281915,
+      "sparse": 11.029563802854693,
+      "spread 2 us": 10.996561239688418,
+      "spread 4 us": 11.128322208721508,
+      "spread 8 us": 10.965146247542013
+     },
+     "rates_p0conv": {
+      "P2": 6.661617187329361,
+      "sparse": 10.740141733517984,
+      "spread 2 us": 10.708088697239692,
+      "spread 4 us": 10.836055744131667,
+      "spread 8 us": 10.677577090967993
+     },
+     "frame_ms": {
+      "P2": 9.117151172158982,
+      "sparse": 8.772662715969613,
+      "spread 2 us": 8.775271088266795,
+      "spread 4 us": 8.76486655592853,
+      "spread 8 us": 8.777755427553888
+     },
+     "costs": {
+      "miss_cpb": 0.0195,
+      "copy_mbps": 3746.4,
+      "room_cycles": 34.9,
+      "cb": 0.6888200350858606,
+      "f0": 0.0,
+      "qf": 138.16633939182273,
+      "copy_cycles": 34.9,
+      "fence_limit": 65536
+     },
+     "gonogo": [
+      "GO",
+      "no marks; sparse predicts +11.0 % >= +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": 1.4105926327438345,
+      "sparse": 1.3166848649381446,
+      "spread 2 us": 1.2735229204853482,
+      "spread 4 us": 1.3758686527556518,
+      "spread 8 us": 1.4229590173139073
+     },
+     "rates_p0conv": {
+      "P2": 1.3767075909328241,
+      "sparse": 1.2850842474369406,
+      "spread 2 us": 1.2429709040883585,
+      "spread 4 us": 1.3428287903049174,
+      "spread 8 us": 1.3887728439415437
+     },
+     "frame_ms": {
+      "P2": 9.604765039398615,
+      "sparse": 9.613667443246023,
+      "spread 2 us": 9.617764709423863,
+      "spread 4 us": 9.608054931494747,
+      "spread 8 us": 9.603593941460502
+     },
+     "costs": {
+      "miss_cpb": 0.0195,
+      "copy_mbps": 3746.4,
+      "room_cycles": 34.9,
+      "cb": 0.6888200350858606,
+      "f0": 0.0,
+      "qf": 138.16633939182273,
+      "copy_cycles": 34.9,
+      "fence_limit": 65536
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +1.3 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "P0": {
+    "aliased": {
+     "rates": {
+      "P2": 8.192815495546068,
+      "sparse": 14.21705393871835,
+      "spread 2 us": 14.338172402141435,
+      "spread 4 us": 14.436794125503827,
+      "spread 8 us": 13.403285329701298
+     },
+     "rates_p0conv": {
+      "P2": 7.983183516861736,
+      "sparse": 13.833569102306932,
+      "spread 2 us": 13.951021520266615,
+      "spread 4 us": 14.046653172694,
+      "spread 8 us": 13.04425759324712
+     }
+    },
+    "plain": {
+     "rates": {
+      "P2": 3.4260502518148828,
+      "sparse": 4.315856265521312,
+      "spread 2 us": 4.269058333273068,
+      "spread 4 us": 4.369478096837698,
+      "spread 8 us": 4.415244604908053
+     },
+     "rates_p0conv": {
+      "P2": 3.3421545961086707,
+      "sparse": 4.20928463284358,
+      "spread 2 us": 4.163688408277055,
+      "spread 4 us": 4.261528286082039,
+      "spread 8 us": 4.306117463060688
+     }
+    }
+   }
+  },
+  "q3": {
+   "_info": {
+    "selfcheck": "PASS",
+    "icd_frac": 0.163,
+    "icd_src": "candidate: retrogl.dll's 16.3 % of the samples (perf_1216 prof_q3_c, x32, older builds), as P0 used it - not the design's number [I]",
+    "sites_per_frame": {
+     "sparse": 686.4,
+     "spread 2 us": 652.81,
+     "spread 4 us": 398.73,
+     "spread 8 us": 281.15
+    }
+   },
+   "A": {
+    "aliased": {
+     "rates": {
+      "P2": 0.7829552137483375,
+      "sparse": 0.8446105976499974,
+      "spread 2 us": 0.8648935755406928,
+      "spread 4 us": 0.9388496683878644,
+      "spread 8 us": 0.9601852724156812
+     },
+     "rates_p0conv": {
+      "P2": 0.7659713712774074,
+      "sparse": 0.8262783633084192,
+      "spread 2 us": 0.8461174063341348,
+      "spread 4 us": 0.918453350128634,
+      "spread 8 us": 0.9393211291276682
+     },
+     "frame_ms": {
+      "P2": 6.345683696610667,
+      "sparse": 6.341804009217218,
+      "spread 2 us": 6.340528732300282,
+      "spread 4 us": 6.3358831401108855,
+      "spread 8 us": 6.33454419750218
+     },
+     "trickled_share": {
+      "P2": 0.9535397617700673,
+      "sparse": 0.9712620985605989,
+      "spread 2 us": 0.9719156441426351,
+      "spread 4 us": 0.9699980983140231,
+      "spread 8 us": 0.9692775224158805
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +0.8 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -3.9990955008380125,
+      "sparse": -4.119932804449222,
+      "spread 2 us": -4.109001826460023,
+      "spread 4 us": -4.0452762186921065,
+      "spread 8 us": -4.0181116204629275
+     },
+     "rates_p0conv": {
+      "P2": -3.9163782146998227,
+      "sparse": -4.034821166883262,
+      "spread 2 us": -4.024106528905003,
+      "spread 4 us": -3.961643148702565,
+      "spread 8 us": -3.9350171272573675
+     },
+     "frame_ms": {
+      "P2": 6.661778439824061,
+      "sparse": 6.670174255215823,
+      "spread 2 us": 6.669413896794732,
+      "spread 4 us": 6.664984594752265,
+      "spread 8 us": 6.663098284410003
+     },
+     "trickled_share": {
+      "P2": 0.9834903433702754,
+      "sparse": 0.9894680112030402,
+      "spread 2 us": 0.9897768294451014,
+      "spread 4 us": 0.9879598290906486,
+      "spread 8 us": 0.9877850714808
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -4.1 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-f0": {
+    "aliased": {
+     "rates": {
+      "P2": 0.791713480198708,
+      "sparse": 0.8483617941189125,
+      "spread 2 us": 0.867952311061515,
+      "spread 4 us": 0.9419644062343302,
+      "spread 8 us": 0.9640930677335513
+     },
+     "rates_p0conv": {
+      "P2": 0.7745381935908124,
+      "sparse": 0.829947470149861,
+      "spread 2 us": 0.8491091800800543,
+      "spread 4 us": 0.9214998031763733,
+      "spread 8 us": 0.943143217591258
+     },
+     "frame_ms": {
+      "P2": 6.34513229028265,
+      "sparse": 6.3415681169093725,
+      "spread 2 us": 6.340336461117911,
+      "spread 4 us": 6.335687635544243,
+      "spread 8 us": 6.334299020217824
+     },
+     "trickled_share": {
+      "P2": 0.9537288830190814,
+      "sparse": 0.9713626440347584,
+      "spread 2 us": 0.9720305532559603,
+      "spread 4 us": 0.9701034316679044,
+      "spread 8 us": 0.9693900375893445
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +0.8 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -3.996397615665892,
+      "sparse": -4.119014829977385,
+      "spread 2 us": -4.109232597158174,
+      "spread 4 us": -4.045568918809661,
+      "spread 8 us": -4.017851497099256
+     },
+     "rates_p0conv": {
+      "P2": -3.9137338576202385,
+      "sparse": -4.033921358524973,
+      "spread 2 us": -4.024332731792657,
+      "spread 4 us": -3.9619300473213603,
+      "spread 8 us": -3.9347621627158103
+     },
+     "frame_ms": {
+      "P2": 6.6615912310857786,
+      "sparse": 6.670110394277407,
+      "spread 2 us": 6.669429947404638,
+      "spread 4 us": 6.665004925671352,
+      "spread 8 us": 6.663080226598574
+     },
+     "trickled_share": {
+      "P2": 0.9835908888444349,
+      "sparse": 0.9895517990981729,
+      "spread 2 us": 0.9898486476409296,
+      "spread 4 us": 0.9880316472864769,
+      "spread 8 us": 0.9878592836164891
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -4.1 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-call": {
+    "aliased": {
+     "rates": {
+      "P2": -4.894115224700856,
+      "sparse": -5.013595057669962,
+      "spread 2 us": -4.981424964672909,
+      "spread 4 us": -4.88805730623093,
+      "spread 8 us": -4.861893865229783
+     },
+     "rates_p0conv": {
+      "P2": -4.793809778669866,
+      "sparse": -4.91096730477606,
+      "spread 2 us": -4.879421902249237,
+      "spread 4 us": -4.7878697675127535,
+      "spread 8 us": -4.76221573253085
+     },
+     "frame_ms": {
+      "P2": 6.724470912679275,
+      "sparse": 6.732929372202409,
+      "spread 2 us": 6.73064982881875,
+      "spread 4 us": 6.724042614240735,
+      "spread 8 us": 6.722193469882346
+     },
+     "trickled_share": {
+      "P2": 0.9743263415826008,
+      "sparse": 0.982719494735053,
+      "spread 2 us": 0.9827889189910202,
+      "spread 4 us": 0.9807660398085268,
+      "spread 8 us": 0.9805290397622939
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -5.0 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -9.181238955569826,
+      "sparse": -9.334876352208632,
+      "spread 2 us": -9.322063302967765,
+      "spread 4 us": -9.261078919650867,
+      "spread 8 us": -9.234716100617678
+     },
+     "rates_p0conv": {
+      "P2": -9.00138449539506,
+      "sparse": -9.152315535924082,
+      "spread 2 us": -9.139727808971088,
+      "spread 4 us": -9.079816812649966,
+      "spread 8 us": -9.053918493921653
+     },
+     "frame_ms": {
+      "P2": 7.041901347710007,
+      "sparse": 7.053834264656686,
+      "spread 2 us": 7.052837537899746,
+      "spread 4 us": 7.04809742260234,
+      "spread 8 us": 7.046050299419358
+     },
+     "trickled_share": {
+      "P2": 0.9941385878717321,
+      "sparse": 0.9988738009166697,
+      "spread 2 us": 0.9987924069613977,
+      "spread 4 us": 0.9976504976477296,
+      "spread 8 us": 0.9976217703693985
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -9.3 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-call150": {
+    "aliased": {
+     "rates": {
+      "P2": -0.22216953206147805,
+      "sparse": -0.21259403294453527,
+      "spread 2 us": -0.18549599873524114,
+      "spread 4 us": -0.0993723035941474,
+      "spread 8 us": -0.08052064870249787
+     },
+     "rates_p0conv": {
+      "P2": -0.21739726801450754,
+      "sparse": -0.2080270244803728,
+      "spread 2 us": -0.18151005945725718,
+      "spread 4 us": -0.09723518805672127,
+      "spread 8 us": -0.07878863991058749
+     },
+     "frame_ms": {
+      "P2": 6.4096077535142175,
+      "sparse": 6.408992694000555,
+      "spread 2 us": 6.4072527554514735,
+      "spread 4 us": 6.401729103641405,
+      "spread 8 us": 6.400521299231742
+     },
+     "trickled_share": {
+      "P2": 0.9592588840978507,
+      "sparse": 0.9732251292465689,
+      "spread 2 us": 0.9737853111740287,
+      "spread 4 us": 0.9718390380670852,
+      "spread 8 us": 0.9712142197633801
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -0.2 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -4.903919385686917,
+      "sparse": -5.02953112126141,
+      "spread 2 us": -5.017530835238892,
+      "spread 4 us": -4.953586365058593,
+      "spread 8 us": -4.926680007828632
+     },
+     "rates_p0conv": {
+      "P2": -4.803423150820818,
+      "sparse": -4.926594078138469,
+      "spread 2 us": -4.9148266860258305,
+      "spread 4 us": -4.852124235619715,
+      "spread 8 us": -4.825741008193973
+     },
+     "frame_ms": {
+      "P2": 6.725164188311122,
+      "sparse": 6.7340591590919425,
+      "spread 2 us": 6.733208363816644,
+      "spread 4 us": 6.728678456532697,
+      "spread 8 us": 6.726774197522369
+     },
+     "trickled_share": {
+      "P2": 0.9853097376645892,
+      "sparse": 0.9912538903393008,
+      "spread 2 us": 0.9914573752274807,
+      "spread 4 us": 0.9896355869933059,
+      "spread 8 us": 0.989477586962484
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -5.0 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-joint": {
+    "aliased": {
+     "rates": {
+      "P2": -0.6377541115672125,
+      "sparse": -0.6503781117484286,
+      "spread 2 us": -0.6205931009802823,
+      "spread 4 us": -0.5309542621393493,
+      "spread 8 us": -0.511373348919586
+     },
+     "rates_p0conv": {
+      "P2": -0.6241108114827587,
+      "sparse": -0.6364664797501307,
+      "spread 2 us": -0.6073146778341698,
+      "spread 4 us": -0.5195837548251259,
+      "spread 8 us": -0.5004200617421795
+     },
+     "frame_ms": {
+      "P2": 6.43641606606013,
+      "sparse": 6.437233918368373,
+      "spread 2 us": 6.4353046144254495,
+      "spread 4 us": 6.429505290334767,
+      "spread 8 us": 6.428239863427452
+     },
+     "trickled_share": {
+      "P2": 0.961439763311166,
+      "sparse": 0.9740342809195662,
+      "spread 2 us": 0.9745609476889728,
+      "spread 4 us": 0.9725979170030028,
+      "spread 8 us": 0.9720185835566556
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -0.7 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -5.281562264642603,
+      "sparse": -5.409189522662283,
+      "spread 2 us": -5.396567773836636,
+      "spread 4 us": -5.333358055420135,
+      "spread 8 us": -5.306415498039274
+     },
+     "rates_p0conv": {
+      "P2": -5.173748024560954,
+      "sparse": -5.298915736415388,
+      "spread 2 us": -5.286536918578055,
+      "spread 4 us": -5.224544811714371,
+      "spread 8 us": -5.1981217633797705
+     },
+     "frame_ms": {
+      "P2": 6.751977451137727,
+      "sparse": 6.761087600040678,
+      "spread 2 us": 6.760185552964079,
+      "spread 4 us": 6.755671719828471,
+      "spread 8 us": 6.753749571945749
+     },
+     "trickled_share": {
+      "P2": 0.9860710105403676,
+      "sparse": 0.991986435936748,
+      "spread 2 us": 0.9921611935465966,
+      "spread 4 us": 0.9903417992522829,
+      "spread 8 us": 0.9901909810410437
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -5.4 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-joint-rt3+": {
+    "aliased": {
+     "rates": {
+      "P2": -1.5062444817419474,
+      "sparse": -1.547042001445409,
+      "spread 2 us": -1.513379720353436,
+      "spread 4 us": -1.4196156331821808,
+      "spread 8 us": -1.3972597144711996
+     },
+     "rates_p0conv": {
+      "P2": -1.4742974770294182,
+      "sparse": -1.51424299645313,
+      "spread 2 us": -1.481283655320198,
+      "spread 4 us": -1.3894800806498409,
+      "spread 8 us": -1.367592148969321
+     },
+     "frame_ms": {
+      "P2": 6.493170581535733,
+      "sparse": 6.495861260009222,
+      "spread 2 us": 6.493641004028786,
+      "spread 4 us": 6.487464619902559,
+      "spread 8 us": 6.485993735510675
+     },
+     "trickled_share": {
+      "P2": 0.9649061882298058,
+      "sparse": 0.9757507357998596,
+      "spread 2 us": 0.9761744631552457,
+      "spread 4 us": 0.97419706883011,
+      "spread 8 us": 0.9737015232788957
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -1.5 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -6.063679744680728,
+      "sparse": -6.193360574364359,
+      "spread 2 us": -6.180369041416178,
+      "spread 4 us": -6.117813733862132,
+      "spread 8 us": -6.091024677171708
+     },
+     "rates_p0conv": {
+      "P2": -5.940901277948507,
+      "sparse": -6.068125929342227,
+      "spread 2 us": -6.055380137779687,
+      "spread 4 us": -5.994009094769826,
+      "spread 8 us": -5.967727700715808
+     },
+     "frame_ms": {
+      "P2": 6.808194679734767,
+      "sparse": 6.81760651177695,
+      "spread 2 us": 6.816662453921248,
+      "spread 4 us": 6.812120395057298,
+      "spread 8 us": 6.810177127347072
+     },
+     "trickled_share": {
+      "P2": 0.9876917078262235,
+      "sparse": 0.993554466545663,
+      "spread 2 us": 0.9936550120198225,
+      "spread 4 us": 0.9918811025828668,
+      "spread 8 us": 0.9917446480107933
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -6.2 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-joint-rt3-": {
+    "aliased": {
+     "rates": {
+      "P2": 0.11128050394455524,
+      "sparse": 0.13657108882492164,
+      "spread 2 us": 0.16144756304752317,
+      "spread 4 us": 0.24430170010052432,
+      "spread 8 us": 0.2631148289457874
+     },
+     "rates_p0conv": {
+      "P2": 0.10888235124253409,
+      "sparse": 0.13362718338074675,
+      "spread 2 us": 0.1579665782260209,
+      "spread 4 us": 0.23903002687934993,
+      "spread 8 us": 0.2574361533915326
+     },
+     "frame_ms": {
+      "P2": 6.388258671518312,
+      "sparse": 6.386645247008033,
+      "spread 2 us": 6.385059035748896,
+      "spread 4 us": 6.3797816429448435,
+      "spread 8 us": 6.378584556117268
+     },
+     "trickled_share": {
+      "P2": 0.9575687625560276,
+      "sparse": 0.9725883412435591,
+      "spread 2 us": 0.9731748565094891,
+      "spread 4 us": 0.9712261894626847,
+      "spread 8 us": 0.9705678560009265
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +0.1 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -4.603984467776612,
+      "sparse": -4.727895774601299,
+      "spread 2 us": -4.716351994501633,
+      "spread 4 us": -4.652363684659145,
+      "spread 8 us": -4.62536411654998
+     },
+     "rates_p0conv": {
+      "P2": -4.509343348821293,
+      "sparse": -4.630831138969516,
+      "spread 2 us": -4.6195128635945775,
+      "spread 4 us": -4.556775569785887,
+      "spread 8 us": -4.530304381061068
+     },
+     "frame_ms": {
+      "P2": 6.704019578051451,
+      "sparse": 6.712738854629297,
+      "spread 2 us": 6.711925594612217,
+      "spread 4 us": 6.707421185366378,
+      "spread 8 us": 6.705522384144715
+     },
+     "trickled_share": {
+      "P2": 0.9847040708797714,
+      "sparse": 0.9906697690132316,
+      "spread 2 us": 0.9908900114804379,
+      "spread 4 us": 0.9890706171861242,
+      "spread 8 us": 0.9889078292755804
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -4.7 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-fsb": {
+    "aliased": {
+     "rates": {
+      "P2": 0.06274474646867922,
+      "sparse": 0.047981006538933,
+      "spread 2 us": 0.06724871747536554,
+      "spread 4 us": 0.13825364744437518,
+      "spread 8 us": 0.16107466375137047
+     },
+     "rates_p0conv": {
+      "P2": 0.061393206009685564,
+      "sparse": 0.04694763062633722,
+      "spread 2 us": 0.06580009634711281,
+      "spread 4 us": 0.13527342402928078,
+      "spread 8 us": 0.15760173169467873
+     },
+     "frame_ms": {
+      "P2": 6.391357317016789,
+      "sparse": 6.392300467855788,
+      "spread 2 us": 6.391069645591641,
+      "spread 4 us": 6.38653793631888,
+      "spread 8 us": 6.385082807299155
+     },
+     "trickled_share": {
+      "P2": 0.9592947931957646,
+      "sparse": 0.9728875837261765,
+      "spread 2 us": 0.973452553533358,
+      "spread 4 us": 0.9714033410123943,
+      "spread 8 us": 0.9707785227086893
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +0.0 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -4.7227218755432565,
+      "sparse": -4.844254259237147,
+      "spread 2 us": -4.834400236600123,
+      "spread 4 us": -4.772481635292514,
+      "spread 8 us": -4.745233562509322
+     },
+     "rates_p0conv": {
+      "P2": -4.6257583037130345,
+      "sparse": -4.744919735509068,
+      "spread 2 us": -4.735257720582564,
+      "spread 4 us": -4.674546555287906,
+      "spread 8 us": -4.647830343523385
+     },
+     "frame_ms": {
+      "P2": 6.712374328753657,
+      "sparse": 6.720947335523439,
+      "spread 2 us": 6.720251407926164,
+      "spread 4 us": 6.715881782687999,
+      "spread 8 us": 6.713960673199604
+     },
+     "trickled_share": {
+      "P2": 0.9858028892759425,
+      "sparse": 0.9918068904471775,
+      "spread 2 us": 0.9919146177409197,
+      "spread 4 us": 0.990061708288553,
+      "spread 8 us": 0.989908496137453
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -4.8 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-room0": {
+    "aliased": {
+     "rates": {
+      "P2": 0.9361562090775211,
+      "sparse": 1.1443994374125577,
+      "spread 2 us": 1.154748716907683,
+      "spread 4 us": 1.15799085936239,
+      "spread 8 us": 1.1475241664051339
+     },
+     "rates_p0conv": {
+      "P2": 0.9158189365801928,
+      "sparse": 1.1194880661255402,
+      "spread 2 us": 1.1296095457072441,
+      "spread 4 us": 1.1327803154872473,
+      "spread 8 us": 1.1225440208793458
+     },
+     "frame_ms": {
+      "P2": 6.336052211770378,
+      "sparse": 6.3230071002781205,
+      "spread 2 us": 6.3223601848484385,
+      "spread 4 us": 6.32215755140154,
+      "spread 8 us": 6.3228117649620135
+     },
+     "trickled_share": {
+      "P2": 0.9576429746917168,
+      "sparse": 0.9725859473036981,
+      "spread 2 us": 0.9732418868255954,
+      "spread 4 us": 0.9713315228165661,
+      "spread 8 us": 0.9706851590541126
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +1.1 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -3.9014113704647913,
+      "sparse": -3.851079967062876,
+      "spread 2 us": -3.8491531423926806,
+      "spread 4 us": -3.8491223883726056,
+      "spread 8 us": -3.85122846052236
+     },
+     "rates_p0conv": {
+      "P2": -3.8206341711626624,
+      "sparse": -3.7713039638391677,
+      "spread 2 us": -3.7694154889734377,
+      "spread 4 us": -3.769385347066734,
+      "spread 8 us": -3.771449501881985
+     },
+     "frame_ms": {
+      "P2": 6.655006747930207,
+      "sparse": 6.651523028829069,
+      "spread 2 us": 6.651389734957147,
+      "spread 4 us": 6.6513876074989415,
+      "spread 8 us": 6.65153330153094
+     },
+     "trickled_share": {
+      "P2": 0.9848046163539309,
+      "sparse": 0.9906984962915629,
+      "spread 2 us": 0.9909666175559879,
+      "spread 4 us": 0.9891544050812571,
+      "spread 8 us": 0.9889916171707132
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -3.9 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-nowrap": {
+    "aliased": {
+     "rates": {
+      "P2": 0.837847925704871,
+      "sparse": 0.8604360511427211,
+      "spread 2 us": 0.8798945889494147,
+      "spread 4 us": 0.9544577760831618,
+      "spread 8 us": 0.9817608801792499
+     },
+     "rates_p0conv": {
+      "P2": 0.8196636679023817,
+      "sparse": 0.8417574589150822,
+      "spread 2 us": 0.8607899801533536,
+      "spread 4 us": 0.9337192382213866,
+      "spread 8 us": 0.9604234544150936
+     },
+     "frame_ms": {
+      "P2": 6.342229321150552,
+      "sparse": 6.340808951805836,
+      "spread 2 us": 6.339585884799111,
+      "spread 4 us": 6.334903578152215,
+      "spread 8 us": 6.33319076852872
+     },
+     "trickled_share": {
+      "P2": 0.9565010653780489,
+      "sparse": 0.9718725532251384,
+      "spread 2 us": 0.9724375230323199,
+      "spread 4 us": 0.9705534923617609,
+      "spread 8 us": 0.9702446741196998
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +0.9 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -3.9879873259181076,
+      "sparse": -4.110960302612798,
+      "spread 2 us": -4.100026112716771,
+      "spread 4 us": -4.036295935951828,
+      "spread 8 us": -4.009133978403034
+     },
+     "rates_p0conv": {
+      "P2": -3.905490454143068,
+      "sparse": -4.0260262402445735,
+      "spread 2 us": -4.0153084953750025,
+      "spread 4 us": -3.952840878349484,
+      "spread 8 us": -3.926217548239863
+     },
+     "frame_ms": {
+      "P2": 6.661007700849568,
+      "sparse": 6.669550115575431,
+      "spread 2 us": 6.668789676082814,
+      "spread 4 us": 6.6643608855415355,
+      "spread 8 us": 6.662475111457341
+     },
+     "trickled_share": {
+      "P2": 0.9839978586207945,
+      "sparse": 0.9897385264073264,
+      "spread 2 us": 0.9900425567696655,
+      "spread 4 us": 0.9882303442949347,
+      "spread 8 us": 0.9880555866850861
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -4.1 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-gpu": {
+    "aliased": {
+     "rates": {
+      "P2": 0.3964641562714366,
+      "sparse": 0.40640985411464214,
+      "spread 2 us": 0.42557371176767944,
+      "spread 4 us": 0.49860226224918147,
+      "spread 8 us": 0.5205194000050817
+     },
+     "rates_p0conv": {
+      "P2": 0.3878963345767872,
+      "sparse": 0.3976262488353255,
+      "spread 2 us": 0.4163742066374043,
+      "spread 4 us": 0.48781645162514486,
+      "spread 8 us": 0.5092570733356006
+     },
+     "frame_ms": {
+      "P2": 6.370112345795956,
+      "sparse": 6.369481358066082,
+      "spread 2 us": 6.36826589242762,
+      "spread 4 us": 6.363638313369443,
+      "spread 8 us": 6.362250808227455
+     },
+     "trickled_share": {
+      "P2": 0.9583683384695812,
+      "sparse": 0.9728516746282624,
+      "spread 2 us": 0.973495644450855,
+      "spread 4 us": 0.9715900683215475,
+      "spread 8 us": 0.9709508863786768
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +0.4 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -4.3975391044376755,
+      "sparse": -4.518655827263118,
+      "spread 2 us": -4.508536703978727,
+      "spread 4 us": -4.445459354994563,
+      "spread 8 us": -4.41826287394862
+     },
+     "rates_p0conv": {
+      "P2": -4.306950150847932,
+      "sparse": -4.425687378696419,
+      "spread 2 us": -4.415766821430678,
+      "spread 4 us": -4.353928205025093,
+      "spread 8 us": -4.327266335556345
+     },
+     "frame_ms": {
+      "P2": 6.689542819350291,
+      "sparse": 6.698028408975155,
+      "spread 2 us": 6.697318626415611,
+      "spread 4 us": 6.692897600461166,
+      "spread 8 us": 6.690993227636331
+     },
+     "trickled_share": {
+      "P2": 0.9850703436784952,
+      "sparse": 0.9909378902776569,
+      "spread 2 us": 0.9912060115420818,
+      "spread 4 us": 0.989393799067351,
+      "spread 8 us": 0.9892334050966681
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -4.5 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-busLo": {
+    "aliased": {
+     "rates": {
+      "P2": 0.8475243138133415,
+      "sparse": 0.9447456108313546,
+      "spread 2 us": 0.9657988007575335,
+      "spread 4 us": 1.0407508636958607,
+      "spread 8 us": 1.0614269754264605
+     },
+     "rates_p0conv": {
+      "P2": 0.829128317429606,
+      "sparse": 0.9242200316152083,
+      "spread 2 us": 0.9448115379883104,
+      "spread 4 us": 1.0181184333843296,
+      "spread 8 us": 1.0383402966043453
+     },
+     "frame_ms": {
+      "P2": 6.341620779961248,
+      "sparse": 6.335513076249743,
+      "spread 2 us": 6.334192007515,
+      "spread 4 us": 6.329493301755665,
+      "spread 8 us": 6.328198353577891
+     },
+     "trickled_share": {
+      "P2": 0.9495562458414647,
+      "sparse": 0.9702973407966405,
+      "spread 2 us": 0.9709532803185378,
+      "spread 4 us": 0.969100370866171,
+      "spread 8 us": 0.9683414919302533
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +0.9 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -3.9073731002294165,
+      "sparse": -4.027476512608342,
+      "spread 2 us": -4.0160823392396905,
+      "spread 4 us": -3.9518791085816574,
+      "spread 8 us": -3.924793610337829
+     },
+     "rates_p0conv": {
+      "P2": -3.8264773806167995,
+      "sparse": -3.94419631189743,
+      "spread 2 us": -3.9330280919309013,
+      "spread 4 us": -3.8700990754557463,
+      "spread 8 us": -3.8435516537193015
+     },
+     "frame_ms": {
+      "P2": 6.655419634465761,
+      "sparse": 6.663748462132963,
+      "spread 2 us": 6.662957413933295,
+      "spread 4 us": 6.658503569467197,
+      "spread 8 us": 6.656626405800164
+     },
+     "trickled_share": {
+      "P2": 0.9822861916202231,
+      "sparse": 0.9883165261299285,
+      "spread 2 us": 0.9885032534390819,
+      "spread 4 us": 0.9868394652357291,
+      "spread 8 us": 0.9866623136860196
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -4.0 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-busHi": {
+    "aliased": {
+     "rates": {
+      "P2": 0.6526239622807406,
+      "sparse": 0.6727045054767622,
+      "spread 2 us": 0.692409386305104,
+      "spread 4 us": 0.765291912052235,
+      "spread 8 us": 0.7872848804708399
+     },
+     "rates_p0conv": {
+      "P2": 0.6384851722993412,
+      "sparse": 0.6581278354832243,
+      "spread 2 us": 0.6774028630015305,
+      "spread 4 us": 0.7486940677742915,
+      "spread 8 us": 0.770206401240614
+     },
+     "frame_ms": {
+      "P2": 6.353900480883541,
+      "sparse": 6.3526331088218075,
+      "spread 2 us": 6.351389937870605,
+      "spread 4 us": 6.346796041183629,
+      "spread 8 us": 6.345411095800305
+     },
+     "trickled_share": {
+      "P2": 0.9573652776678478,
+      "sparse": 0.9724399169721809,
+      "spread 2 us": 0.9730838867947734,
+      "spread 4 us": 0.9711400076276909,
+      "spread 8 us": 0.9704864620456546
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +0.7 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -4.156153020534637,
+      "sparse": -4.277641490137296,
+      "spread 2 us": -4.2674032246300175,
+      "spread 4 us": -4.204178219538434,
+      "spread 8 us": -4.176854541902331
+     },
+     "rates_p0conv": {
+      "P2": -4.070324892711408,
+      "sparse": -4.1894141846550825,
+      "spread 2 us": -4.17937786580953,
+      "spread 4 us": -4.11740093568026,
+      "spread 8 us": -4.090617155777753
+     },
+     "frame_ms": {
+      "P2": 6.672694971573368,
+      "sparse": 6.681163792367606,
+      "spread 2 us": 6.680449265329711,
+      "spread 4 us": 6.6760401853618765,
+      "spread 8 us": 6.67413653286708
+     },
+     "trickled_share": {
+      "P2": 0.9848740406098981,
+      "sparse": 0.9908014357055832,
+      "spread 2 us": 0.9910575872707038,
+      "spread 4 us": 0.9892238293372243,
+      "spread 8 us": 0.9890610414266806
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -4.3 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "B": {
+    "aliased": {
+     "rates": {
+      "P2": 1.4136128110550983,
+      "sparse": 1.588168621685604,
+      "spread 2 us": 1.612070420315015,
+      "spread 4 us": 1.6871051888028177,
+      "spread 8 us": 1.7064100286562578
+     },
+     "rates_p0conv": {
+      "P2": 1.3827610667183077,
+      "sparse": 1.553448884817299,
+      "spread 2 us": 1.576820043915328,
+      "spread 4 us": 1.6501874169512654,
+      "spread 8 us": 1.6690628884439063
+     },
+     "frame_ms": {
+      "P2": 6.306221995933173,
+      "sparse": 6.295386209566994,
+      "spread 2 us": 6.293905371189692,
+      "spread 4 us": 6.289261107479612,
+      "spread 8 us": 6.288067346157764
+     },
+     "trickled_share": {
+      "P2": 0.9400092136760398,
+      "sparse": 0.9649444912675809,
+      "spread 2 us": 0.9657464611209954,
+      "spread 4 us": 0.9637858243748862,
+      "spread 8 us": 0.962890490866895
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +1.6 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -3.304398821464394,
+      "sparse": -3.4256260833414487,
+      "spread 2 us": -3.4127050863786867,
+      "spread 4 us": -3.3477893268925807,
+      "spread 8 us": -3.3206241782228307
+     },
+     "rates_p0conv": {
+      "P2": -3.235566351421293,
+      "sparse": -3.3543559817377444,
+      "spread 2 us": -3.341694504104098,
+      "spread 4 us": -3.2780836498482624,
+      "spread 8 us": -3.2514650899008624
+     },
+     "frame_ms": {
+      "P2": 6.613917779106685,
+      "sparse": 6.622220055477981,
+      "spread 2 us": 6.62133416582448,
+      "spread 4 us": 6.616886994536908,
+      "spread 8 us": 6.61502776947045
+     },
+     "trickled_share": {
+      "P2": 0.9784247666245285,
+      "sparse": 0.9845819799468635,
+      "spread 2 us": 0.9849291012266999,
+      "spread 4 us": 0.9830929493533596,
+      "spread 8 us": 0.9828942523449017
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -3.4 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "B-f0": {
+    "aliased": {
+     "rates": {
+      "P2": 1.4227042381719013,
+      "sparse": 1.593365409511871,
+      "spread 2 us": 1.616618728257091,
+      "spread 4 us": 1.691608306963821,
+      "spread 8 us": 1.7118899606642035
+     },
+     "rates_p0conv": {
+      "P2": 1.3916513529245833,
+      "sparse": 1.55853032014599,
+      "spread 2 us": 1.5812673484629114,
+      "spread 4 us": 1.6545903930888395,
+      "spread 8 us": 1.6744209100337137
+     },
+     "frame_ms": {
+      "P2": 6.305656712665594,
+      "sparse": 6.295064182766486,
+      "spread 2 us": 6.293623659200604,
+      "spread 4 us": 6.288982605778402,
+      "spread 8 us": 6.287728563921669
+     },
+     "trickled_share": {
+      "P2": 0.940198334925054,
+      "sparse": 0.965054612501184,
+      "spread 2 us": 0.9658470065951548,
+      "spread 4 us": 0.9638815819693239,
+      "spread 8 us": 0.963010187859942
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +1.6 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -3.3008467183592627,
+      "sparse": -3.42390910059589,
+      "spread 2 us": -3.411992238220529,
+      "spread 4 us": -3.346787871491652,
+      "spread 8 us": -3.3195733146513695
+     },
+     "rates_p0conv": {
+      "P2": -3.2320857673853065,
+      "sparse": -3.3526734806764824,
+      "spread 2 us": -3.3409959756138363,
+      "spread 4 us": -3.2771023391549914,
+      "spread 8 us": -3.250435376966665
+     },
+     "frame_ms": {
+      "P2": 6.613674826432509,
+      "sparse": 6.622102322015519,
+      "spread 2 us": 6.621285298413567,
+      "spread 4 us": 6.616818434816315,
+      "spread 8 us": 6.614955867722127
+     },
+     "trickled_share": {
+      "P2": 0.9785468575574363,
+      "sparse": 0.984682525421023,
+      "spread 2 us": 0.9850583739791905,
+      "spread 4 us": 0.9832222221058503,
+      "spread 8 us": 0.9830235250973923
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -3.4 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A+se": {
+    "aliased": {
+     "rates": {
+      "P2": 0.9605714439455459,
+      "sparse": 1.0511814311992884,
+      "spread 2 us": 1.0721759312937174,
+      "spread 4 us": 1.1463744997844971,
+      "spread 8 us": 1.1672681494340642
+     },
+     "rates_p0conv": {
+      "P2": 0.9396988313223442,
+      "sparse": 1.0283198666719118,
+      "spread 2 us": 1.048853029754171,
+      "spread 4 us": 1.1214196585140002,
+      "spread 8 us": 1.1418533504176986
+     },
+     "frame_ms": {
+      "P2": 6.334519968037265,
+      "sparse": 6.328839967413489,
+      "spread 2 us": 6.327525354068429,
+      "spread 4 us": 6.322883632348963,
+      "spread 8 us": 6.32157779383216
+     },
+     "trickled_share": {
+      "P2": 0.95099739763775,
+      "sparse": 0.9704960378050984,
+      "spread 2 us": 0.9711878864249097,
+      "spread 4 us": 0.9692679466564367,
+      "spread 8 us": 0.968506673780658
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +1.1 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -3.81120686664167,
+      "sparse": -3.931871371021245,
+      "spread 2 us": -3.9206908795375695,
+      "spread 4 us": -3.856584530173024,
+      "spread 8 us": -3.8294037035587203
+     },
+     "rates_p0conv": {
+      "P2": -3.732224781636395,
+      "sparse": -3.850488778750205,
+      "spread 2 us": -3.8395304541840924,
+      "spread 4 us": -3.7766989776589655,
+      "spread 8 us": -3.7500592158008272
+     },
+     "frame_ms": {
+      "P2": 6.648765775753706,
+      "sparse": 6.657116828683711,
+      "spread 2 us": 6.656342157855098,
+      "spread 4 us": 6.651903852914753,
+      "spread 8 us": 6.650023816269001
+     },
+     "trickled_share": {
+      "P2": 0.982726676554636,
+      "sparse": 0.9887617989440632,
+      "spread 2 us": 0.9890825868854289,
+      "spread 4 us": 0.9872584047113934,
+      "spread 8 us": 0.9870812531616839
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -3.9 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-se": {
+    "aliased": {
+     "rates": {
+      "P2": 0.6011966732129226,
+      "sparse": 0.6371468758912036,
+      "spread 2 us": 0.6568861578116758,
+      "spread 4 us": 0.7304311789785967,
+      "spread 8 us": 0.7517761920014854
+     },
+     "rates_p0conv": {
+      "P2": 0.588178541854556,
+      "sparse": 0.6233454662271098,
+      "spread 2 us": 0.6426544398071554,
+      "spread 4 us": 0.7145947648760309,
+      "spread 8 us": 0.7354736196110601
+     },
+     "frame_ms": {
+      "P2": 6.357148592114266,
+      "sparse": 6.354877653525114,
+      "spread 2 us": 6.353631432562384,
+      "spread 4 us": 6.3489925369205675,
+      "spread 8 us": 6.347647455637588
+     },
+     "trickled_share": {
+      "P2": 0.9559313076911454,
+      "sparse": 0.9720233714363776,
+      "spread 2 us": 0.9726601594393873,
+      "spread 4 us": 0.9707521893702189,
+      "spread 8 us": 0.9700675225699904
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +0.6 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -4.1878485025532814,
+      "sparse": -4.308828766265782,
+      "spread 2 us": -4.298292143249083,
+      "spread 4 us": -4.2348985155663765,
+      "spread 8 us": -4.207714985488575
+     },
+     "rates_p0conv": {
+      "P2": -4.101393845145907,
+      "sparse": -4.219986574168766,
+      "spread 2 us": -4.209657644670505,
+      "spread 4 us": -4.147514595663749,
+      "spread 8 us": -4.120867840535403
+     },
+     "frame_ms": {
+      "P2": 6.674902356338055,
+      "sparse": 6.68334129001306,
+      "spread 2 us": 6.682605463566053,
+      "spread 4 us": 6.678181778986378,
+      "spread 8 us": 6.676286672765385
+     },
+     "trickled_share": {
+      "P2": 0.9842540101859149,
+      "sparse": 0.9901622537627125,
+      "spread 2 us": 0.9904638901851909,
+      "spread 4 us": 0.9886468898307381,
+      "spread 8 us": 0.9884793140404724
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -4.3 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-own": {
+    "aliased": {
+     "rates": {
+      "P2": 0.9619559970034386,
+      "sparse": 1.0528286319875901,
+      "spread 2 us": 1.0738563902845222,
+      "spread 4 us": 1.148081488218189,
+      "spread 8 us": 1.1689263741214262
+     },
+     "rates_p0conv": {
+      "P2": 0.9410530184876587,
+      "sparse": 1.029930878274854,
+      "spread 2 us": 1.0504965540089062,
+      "spread 4 us": 1.1230890757939926,
+      "spread 8 us": 1.1434750626834633
+     },
+     "frame_ms": {
+      "P2": 6.334433098890313,
+      "sparse": 6.3287368048368,
+      "spread 2 us": 6.32742015231547,
+      "spread 4 us": 6.322776926526478,
+      "spread 8 us": 6.321474179049079
+     },
+     "costs": {
+      "miss_cpb": 0.0195,
+      "copy_mbps": 3746.4,
+      "room_cycles": 34.9,
+      "cb": 0.478077833372783,
+      "f0": 0.0,
+      "qf": 112.11069532067546,
+      "copy_cycles": 34.9,
+      "fence_limit": 65536
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +1.1 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -3.8096640486521616,
+      "sparse": -3.930282990166767,
+      "spread 2 us": -3.919111412718612,
+      "spread 4 us": -3.8549609100213433,
+      "spread 8 us": -3.8277858326977943
+     },
+     "rates_p0conv": {
+      "P2": -3.73071269637848,
+      "sparse": -3.8489319573049796,
+      "spread 2 us": -3.8379823771174215,
+      "spread 4 us": -3.775107668720301,
+      "spread 8 us": -3.748473560307486
+     },
+     "frame_ms": {
+      "P2": 6.648659134734674,
+      "sparse": 6.657006762398041,
+      "spread 2 us": 6.656232734724978,
+      "spread 4 us": 6.651791520908391,
+      "spread 8 us": 6.6499119452899444
+     },
+     "costs": {
+      "miss_cpb": 0.0195,
+      "copy_mbps": 3746.4,
+      "room_cycles": 34.9,
+      "cb": 0.478077833372783,
+      "f0": 0.0,
+      "qf": 112.11069532067546,
+      "copy_cycles": 34.9,
+      "fence_limit": 65536
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -3.9 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "P0": {
+    "aliased": {
+     "rates": {
+      "P2": 2.243486145462592,
+      "sparse": 2.441021422081646,
+      "spread 2 us": 2.4593546454977133,
+      "spread 4 us": 2.53106273505046,
+      "spread 8 us": 2.5573287076881224
+     },
+     "rates_p0conv": {
+      "P2": 2.194130767429492,
+      "sparse": 2.3872189198496985,
+      "spread 2 us": 2.4051385739176867,
+      "spread 4 us": 2.4752276813197804,
+      "spread 8 us": 2.50090009544337
+     }
+    },
+    "plain": {
+     "rates": {
+      "P2": -2.5780047376616544,
+      "sparse": -2.700964420320484,
+      "spread 2 us": -2.689774797775435,
+      "spread 4 us": -2.6249161474333094,
+      "spread 8 us": -2.5970168487916445
+     },
+     "rates_p0conv": {
+      "P2": -2.5239085132835903,
+      "sparse": -2.644358073914954,
+      "spread 2 us": -2.6333966145353105,
+      "spread 4 us": -2.569861512003224,
+      "spread 8 us": -2.5425320906305893
+     }
+    }
+   }
+  },
+  "tse": {
+   "_info": {
+    "selfcheck": "PASS",
+    "icd_frac": 0.22277227722772278,
+    "icd_src": "Serious Sam TSE: the ICD's 4.5 of 20.2 ms (sec. 7.2) - the same exe name as TFE, for which the design has no number",
+    "sites_per_frame": {
+     "sparse": 2736.48,
+     "spread 2 us": 3400.48,
+     "spread 4 us": 2019.54,
+     "spread 8 us": 1403.18
+    }
+   },
+   "A": {
+    "aliased": {
+     "rates": {
+      "P2": 0.4019208044875988,
+      "sparse": 0.6699634128583654,
+      "spread 2 us": 0.6522085612787221,
+      "spread 4 us": 0.7513131294627495,
+      "spread 8 us": 0.7685601507915862
+     },
+     "rates_p0conv": {
+      "P2": 0.39143997259041274,
+      "sparse": 0.6524474502037192,
+      "spread 2 us": 0.6351597218575922,
+      "spread 4 us": 0.7316548487734664,
+      "spread 8 us": 0.7484472454774682
+     },
+     "frame_ms": {
+      "P2": 25.43781781143196,
+      "sparse": 25.370087390099894,
+      "spread 2 us": 25.37456262360557,
+      "spread 4 us": 25.349602799325766,
+      "spread 8 us": 25.345264093488314
+     },
+     "trickled_share": {
+      "P2": 0.946782683183423,
+      "sparse": 0.9823766980166245,
+      "spread 2 us": 0.9843321380405557,
+      "spread 4 us": 0.9842305376176256,
+      "spread 8 us": 0.982543823349995
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +0.7 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -3.2725670339882718,
+      "sparse": -3.4414019141712715,
+      "spread 2 us": -3.482610896826255,
+      "spread 4 us": -3.393516527541396,
+      "spread 8 us": -3.354760054518968
+     },
+     "rates_p0conv": {
+      "P2": -3.190273421063683,
+      "sparse": -3.3550099543195544,
+      "spread 2 us": -3.3952208139004014,
+      "spread 4 us": -3.3082854822905516,
+      "spread 8 us": -3.2704694578803206
+     },
+     "frame_ms": {
+      "P2": 26.404151242593265,
+      "sparse": 26.45031949482301,
+      "spread 2 us": 26.461612700818417,
+      "spread 4 us": 26.437208741486728,
+      "spread 8 us": 26.426606947048054
+     },
+     "trickled_share": {
+      "P2": 0.9966456675587226,
+      "sparse": 0.9975070624487827,
+      "spread 2 us": 0.9975019088041415,
+      "spread 4 us": 0.9975011725691927,
+      "spread 8 us": 0.9974805579906272
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -3.4 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-f0": {
+    "aliased": {
+     "rates": {
+      "P2": 0.35150192203867725,
+      "sparse": 0.6111056479479737,
+      "spread 2 us": 0.5914640641951907,
+      "spread 4 us": 0.6904693546936125,
+      "spread 8 us": 0.709947095807939
+     },
+     "rates_p0conv": {
+      "P2": 0.34234033915525597,
+      "sparse": 0.595137598407991,
+      "spread 2 us": 0.576012183016883,
+      "spread 4 us": 0.6724136902946709,
+      "spread 8 us": 0.6913785942413098
+     },
+     "frame_ms": {
+      "P2": 25.450598351049468,
+      "sparse": 25.38492895882877,
+      "spread 2 us": 25.389885643899834,
+      "spread 4 us": 25.364920689222334,
+      "spread 8 us": 25.360015003410584
+     },
+     "trickled_share": {
+      "P2": 0.9474673816857784,
+      "sparse": 0.9827028500989293,
+      "spread 2 us": 0.9845132518379531,
+      "spread 4 us": 0.9844359471683324,
+      "spread 8 us": 0.982897952360353
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +0.6 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -3.3346122739626893,
+      "sparse": -3.5046002741058735,
+      "spread 2 us": -3.5457792194194537,
+      "spread 4 us": -3.4568339765874256,
+      "spread 8 us": -3.4180435429612244
+     },
+     "rates_p0conv": {
+      "P2": -3.250810876120247,
+      "sparse": -3.4166779388629664,
+      "spread 2 us": -3.4568608087748975,
+      "spread 4 us": -3.370068135722748,
+      "spread 8 us": -3.3322177289972332
+     },
+     "frame_ms": {
+      "P2": 26.42109890026791,
+      "sparse": 26.46764277465363,
+      "spread 2 us": 26.478942535364737,
+      "spread 4 us": 26.454547479031362,
+      "spread 8 us": 26.443922478195383
+     },
+     "trickled_share": {
+      "P2": 0.9966662821372883,
+      "sparse": 0.9975181059730144,
+      "spread 2 us": 0.9975114798584754,
+      "spread 4 us": 0.997510007388578,
+      "spread 8 us": 0.9974923377498075
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -3.5 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-call": {
+    "aliased": {
+     "rates": {
+      "P2": -4.957479421632449,
+      "sparse": -5.0372119860424664,
+      "spread 2 us": -5.046091671926833,
+      "spread 4 us": -4.929077846355034,
+      "spread 8 us": -4.903887991724676
+     },
+     "rates_p0conv": {
+      "P2": -4.834934009151826,
+      "sparse": -4.912797519078637,
+      "spread 2 us": -4.921469251264532,
+      "spread 4 us": -4.807198990717487,
+      "spread 8 us": -4.782600659889336
+     },
+     "frame_ms": {
+      "P2": 26.87224364211241,
+      "sparse": 26.89480608938093,
+      "spread 2 us": 26.89732117732412,
+      "spread 4 us": 26.864215803175064,
+      "spread 8 us": 26.857099784690714
+     },
+     "trickled_share": {
+      "P2": 0.9875318151279073,
+      "sparse": 0.9969593036468984,
+      "spread 2 us": 0.9968518133443781,
+      "spread 4 us": 0.9967664100903207,
+      "spread 8 us": 0.9966714357819296
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -5.0 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -8.52731769781373,
+      "sparse": -8.704759147082319,
+      "spread 2 us": -8.73346221510739,
+      "spread 4 us": -8.651488388659523,
+      "spread 8 us": -8.616215991759002
+     },
+     "rates_p0conv": {
+      "P2": -8.324257190973427,
+      "sparse": -8.497865779992464,
+      "spread 2 us": -8.525950348703182,
+      "spread 4 us": -8.445744022617962,
+      "spread 8 us": -8.411233214255642
+     },
+     "frame_ms": {
+      "P2": 27.920967277476816,
+      "sparse": 27.975234475333032,
+      "spread 2 us": 27.984032607459568,
+      "spread 4 us": 27.95892044972638,
+      "spread 8 us": 27.948128839926948
+     },
+     "trickled_share": {
+      "P2": 0.9975416654913749,
+      "sparse": 0.997998131159612,
+      "spread 2 us": 0.9979892963402267,
+      "spread 4 us": 0.9979863514004316,
+      "spread 8 us": 0.9979811977557902
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -8.7 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-call150": {
+    "aliased": {
+     "rates": {
+      "P2": -0.5291378735278296,
+      "sparse": -0.34558445150066897,
+      "spread 2 us": -0.36962740668833316,
+      "spread 4 us": -0.25939824269772815,
+      "spread 8 us": -0.23913511141697708
+     },
+     "rates_p0conv": {
+      "P2": -0.5154642691574063,
+      "sparse": -0.33663805149001247,
+      "spread 2 us": -0.36006083778825637,
+      "spread 4 us": -0.2526773515462155,
+      "spread 8 us": -0.23293800270762777
+     },
+     "frame_ms": {
+      "P2": 25.67591870366104,
+      "sparse": 25.628626240845332,
+      "spread 2 us": 25.634810980460287,
+      "spread 4 us": 25.606480453737486,
+      "spread 8 us": 25.601279341300746
+     },
+     "trickled_share": {
+      "P2": 0.9560607160078138,
+      "sparse": 0.9858141789924285,
+      "spread 2 us": 0.9864893064404499,
+      "spread 4 us": 0.9864171554154706,
+      "spread 8 us": 0.985742027967449
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -0.3 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -4.189857849768575,
+      "sparse": -4.363164218420479,
+      "spread 2 us": -4.401621453279336,
+      "spread 4 us": -4.311295674635296,
+      "spread 8 us": -4.273129863629032
+     },
+     "rates_p0conv": {
+      "P2": -4.085471846846689,
+      "sparse": -4.254652204243337,
+      "spread 2 us": -4.292195931450538,
+      "spread 4 us": -4.2040169278013355,
+      "spread 8 us": -4.166759449486756
+     },
+     "frame_ms": {
+      "P2": 26.656945830825137,
+      "sparse": 26.705251679126537,
+      "spread 2 us": 26.71599464518309,
+      "spread 4 us": 26.690775963045112,
+      "spread 8 us": 26.68013448788182
+     },
+     "trickled_share": {
+      "P2": 0.9968871526219191,
+      "sparse": 0.9976307499201761,
+      "spread 2 us": 0.9976219151007908,
+      "spread 4 us": 0.9976204426308932,
+      "spread 8 us": 0.9976152889862518
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -4.4 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "A-joint": {
+    "aliased": {
+     "rates": {
+      "P2": -0.9191243299555674,
+      "sparse": -0.7704224171942831,
+      "spread 2 us": -0.7924831583477565,
+      "spread 4 us": -0.6784919225197084,
+      "spread 8 us": -0.6590172876205891
+     },
+     "rates_p0conv": {
+      "P2": -0.8954636957720141,
+      "sparse": -0.7505607565391204,
+      "spread 2 us": -0.7720571919149322,
+      "spread 4 us": -0.66098446350914,
+      "spread 8 us": -0.6420090939202594
+     },
+     "frame_ms": {
+      "P2": 25.776980189876735,
+      "sparse": 25.73835172492892,
+      "spread 2 us": 25.744075153285934,
+      "spread 4 us": 25.714528693523324,
+      "spread 8 us": 25.70948766167286
+     },
+     "trickled_share": {
+      "P2": 0.960023868737039,
+      "sparse": 0.9871614889486764,
+      "spread 2 us": 0.9875656819355506,
+      "spread 4 us": 0.9874891135008786,
+      "spread 8 us": 0.9870164506637688
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -0.8 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -4.571953641029946,
+      "sparse": -4.747458440696439,
+      "spread 2 us": -4.784641737398976,
+      "spread 4 us": -4.69474104801062,
+      "spread 8 us": -4.656447589622504
+     },
+     "rates_p0conv": {
+      "P2": -4.458491101786988,
+      "sparse": -4.629851699995169,
+      "spread 2 us": -4.666158994331315,
+      "spread 4 us": -4.578377481408813,
+      "spread 8 us": -4.540987938930085
+     },
+     "frame_ms": {
+      "P2": 26.76368077090267,
+      "sparse": 26.812993412383328,
+      "spread 2 us": 26.82346436484024,
+      "spread 4 us": 26.798162005193984,
+      "spread 8 us": 26.787398883035422
+     },
+     "trickled_share": {
+      "P2": 0.996982863165259,
+      "sparse": 0.9976734515472047,
+      "spread 2 us": 0.9976668254326658,
+      "spread 4 us": 0.9976653529627683,
+      "spread 8 us": 0.9976609355530757
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -4.7 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "B": {
+    "aliased": {
+     "rates": {
+      "P2": 0.8885581193096792,
+      "sparse": 1.2994847267179255,
+      "spread 2 us": 1.3544950173523196,
+      "spread 4 us": 1.45486919979394,
+      "spread 8 us": 1.3881803964055361
+     },
+     "rates_p0conv": {
+      "P2": 0.8652779510970765,
+      "sparse": 1.2653032806472453,
+      "spread 2 us": 1.3188477503844442,
+      "spread 4 us": 1.4165433900999558,
+      "spread 8 us": 1.3516347834845233
+     },
+     "frame_ms": {
+      "P2": 25.315118155638984,
+      "sparse": 25.212426067442294,
+      "spread 2 us": 25.19874198875066,
+      "spread 4 us": 25.17381166115152,
+      "spread 8 us": 25.1903699164614
+     },
+     "trickled_share": {
+      "P2": 0.9157275568093841,
+      "sparse": 0.9628392311811331,
+      "spread 2 us": 0.9704217149185081,
+      "spread 4 us": 0.9702001081989288,
+      "spread 8 us": 0.9619719464114826
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse +1.3 % and every spread placement < +3 %"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -2.5877718836183172,
+      "sparse": -2.687474476903684,
+      "spread 2 us": -2.7285752327591117,
+      "spread 4 us": -2.6375091180911303,
+      "spread 8 us": -2.5998699192869124
+     },
+     "rates_p0conv": {
+      "P2": -2.5222494418866703,
+      "sparse": -2.619495448427933,
+      "spread 2 us": -2.659584983980501,
+      "spread 4 us": -2.570760563335983,
+      "spread 8 us": -2.534049123594584
+     },
+     "frame_ms": {
+      "P2": 26.218533532474158,
+      "sparse": 26.245396012625356,
+      "spread 2 us": 26.256485658083157,
+      "spread 4 us": 26.23192716423138,
+      "spread 8 us": 26.22179012724042
+     },
+     "trickled_share": {
+      "P2": 0.9851103383814049,
+      "sparse": 0.9918733926208,
+      "spread 2 us": 0.9919352363564966,
+      "spread 4 us": 0.9919021057838019,
+      "spread 8 us": 0.9917798907823063
+     },
+     "gonogo": [
+      "NO-GO",
+      "no marks; sparse -2.7 % and every spread placement < +3 %"
+     ]
+    }
+   },
+   "P0": {
+    "aliased": {
+     "rates": {
+      "P2": 1.4644475605161578,
+      "sparse": 1.9186476070312652,
+      "spread 2 us": 1.9667093614791353,
+      "spread 4 us": 2.063999597616384,
+      "spread 8 us": 2.009881596232521
+     },
+     "rates_p0conv": {
+      "P2": 1.4258658806030944,
+      "sparse": 1.8678794887114103,
+      "spread 2 us": 1.9146456207615792,
+      "spread 4 us": 2.0093095878111367,
+      "spread 8 us": 1.9566530471012866
+     }
+    },
+    "plain": {
+     "rates": {
+      "P2": -2.064204896962607,
+      "sparse": -2.1965943846993685,
+      "spread 2 us": -2.23987543162828,
+      "spread 4 us": -2.1498229443184025,
+      "spread 8 us": -2.1097243481873695
+     },
+     "rates_p0conv": {
+      "P2": -2.01166541756187,
+      "sparse": -2.140758899134476,
+      "spread 2 us": -2.1829643357652806,
+      "spread 4 us": -2.095150878932417,
+      "spread 8 us": -2.0560506015351976
+     }
+    }
+   }
+  },
+  "ut": {
+   "_info": {
+    "selfcheck": "FAIL",
+    "icd_frac": 0.0,
+    "icd_src": "UE1 via g2on3: the hook adds nothing (sec. 7.2), so P3 = P2",
+    "sites_per_frame": {}
+   },
+   "A": {
+    "aliased": {
+     "rates": {
+      "P2": 0.6926482752366958
+     },
+     "rates_p0conv": {
+      "P2": 0.6672334226163867
+     },
+     "frame_ms": {
+      "P2": 10.211433075949255
+     },
+     "trickled_share": {
+      "P2": 0.9958424869337565
+     },
+     "gonogo": [
+      "NO DECISION",
+      "neither marks nor sparse was predicted: sec. 7.4 decides on the marks, or without marks on sparse"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -2.4031290405071792
+     },
+     "rates_p0conv": {
+      "P2": -2.31756717120023
+     },
+     "frame_ms": {
+      "P2": 10.535340211157319
+     },
+     "trickled_share": {
+      "P2": 0.9988417225593055
+     },
+     "gonogo": [
+      "NO DECISION",
+      "neither marks nor sparse was predicted: sec. 7.4 decides on the marks, or without marks on sparse"
+     ]
+    }
+   },
+   "A-f0": {
+    "aliased": {
+     "rates": {
+      "P2": 0.6563219193117087
+     },
+     "rates_p0conv": {
+      "P2": 0.6322483331937079
+     },
+     "frame_ms": {
+      "P2": 10.21511833034111
+     },
+     "trickled_share": {
+      "P2": 0.9958956828358988
+     },
+     "gonogo": [
+      "NO DECISION",
+      "neither marks nor sparse was predicted: sec. 7.4 decides on the marks, or without marks on sparse"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -2.4379213416747425
+     },
+     "rates_p0conv": {
+      "P2": -2.3511505569857927
+     },
+     "frame_ms": {
+      "P2": 10.539097293156495
+     },
+     "trickled_share": {
+      "P2": 0.9988518551120945
+     },
+     "gonogo": [
+      "NO DECISION",
+      "neither marks nor sparse was predicted: sec. 7.4 decides on the marks, or without marks on sparse"
+     ]
+    }
+   },
+   "A-call": {
+    "aliased": {
+     "rates": {
+      "P2": -5.617237455408752
+     },
+     "rates_p0conv": {
+      "P2": -5.423598704306309
+     },
+     "frame_ms": {
+      "P2": 10.894110443280304
+     },
+     "trickled_share": {
+      "P2": 0.9985504116666212
+     },
+     "gonogo": [
+      "NO DECISION",
+      "neither marks nor sparse was predicted: sec. 7.4 decides on the marks, or without marks on sparse"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -8.100103124924596
+     },
+     "rates_p0conv": {
+      "P2": -7.827973144202227
+     },
+     "frame_ms": {
+      "P2": 11.188437354836076
+     },
+     "trickled_share": {
+      "P2": 0.9991634311103568
+     },
+     "gonogo": [
+      "NO DECISION",
+      "neither marks nor sparse was predicted: sec. 7.4 decides on the marks, or without marks on sparse"
+     ]
+    }
+   },
+   "A-call150": {
+    "aliased": {
+     "rates": {
+      "P2": -0.509019540886424
+     },
+     "rates_p0conv": {
+      "P2": -0.49055725574173037
+     },
+     "frame_ms": {
+      "P2": 10.334768381594436
+     },
+     "trickled_share": {
+      "P2": 0.9969570677405483
+     },
+     "gonogo": [
+      "NO DECISION",
+      "neither marks nor sparse was predicted: sec. 7.4 decides on the marks, or without marks on sparse"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -3.4393785299153046
+     },
+     "rates_p0conv": {
+      "P2": -3.318176047196575
+     },
+     "frame_ms": {
+      "P2": 10.648401216237273
+     },
+     "trickled_share": {
+      "P2": 0.9989683794691682
+     },
+     "gonogo": [
+      "NO DECISION",
+      "neither marks nor sparse was predicted: sec. 7.4 decides on the marks, or without marks on sparse"
+     ]
+    }
+   },
+   "A-joint": {
+    "aliased": {
+     "rates": {
+      "P2": -1.0052780387143079
+     },
+     "rates_p0conv": {
+      "P2": -0.9689916205157356
+     },
+     "frame_ms": {
+      "P2": 10.386576362169953
+     },
+     "trickled_share": {
+      "P2": 0.9972610443242189
+     },
+     "gonogo": [
+      "NO DECISION",
+      "neither marks nor sparse was predicted: sec. 7.4 decides on the marks, or without marks on sparse"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -3.8698796001580438
+     },
+     "rates_p0conv": {
+      "P2": -3.734093077936118
+     },
+     "frame_ms": {
+      "P2": 10.696088123326298
+     },
+     "trickled_share": {
+      "P2": 0.998996243989338
+     },
+     "gonogo": [
+      "NO DECISION",
+      "neither marks nor sparse was predicted: sec. 7.4 decides on the marks, or without marks on sparse"
+     ]
+    }
+   },
+   "B": {
+    "aliased": {
+     "rates": {
+      "P2": -0.5762979823582426
+     },
+     "rates_p0conv": {
+      "P2": -0.55540911127272
+     },
+     "frame_ms": {
+      "P2": 10.341761755363223
+     },
+     "trickled_share": {
+      "P2": 0.9955841068376365
+     },
+     "gonogo": [
+      "NO DECISION",
+      "neither marks nor sparse was predicted: sec. 7.4 decides on the marks, or without marks on sparse"
+     ]
+    },
+    "plain": {
+     "rates": {
+      "P2": -3.6216424881550413
+     },
+     "rates_p0conv": {
+      "P2": -3.4942495148214903
+     },
+     "frame_ms": {
+      "P2": 10.668538722257313
+     },
+     "trickled_share": {
+      "P2": 0.9979551241902664
+     },
+     "gonogo": [
+      "NO DECISION",
+      "neither marks nor sparse was predicted: sec. 7.4 decides on the marks, or without marks on sparse"
+     ]
+    }
+   },
+   "P0": {
+    "aliased": {
+     "rates": {
+      "P2": 1.7939380531446725
+     },
+     "rates_p0conv": {
+      "P2": 1.7274211253526683
+     }
+    },
+    "plain": {
+     "rates": {
+      "P2": -1.3924899698141258
+     },
+     "rates_p0conv": {
+      "P2": -1.3424163191379068
+     }
+    }
+   }
+  }
+ },
+ "decision": {
+  "decision": "GO",
+  "why": "no marks; sparse predicts +11.4 % >= +3 %",
+  "central_pct": 11.43876504392798,
+  "central_p0conv_pct": 11.137528188803492,
+  "central_P2_pct": 6.986756875589917,
+  "range_pct": [
+   2.7842289952400234,
+   11.827768976273534
+  ],
+  "range_plausible_pct": [
+   7.766856346818396,
+   11.827768976273534
+  ],
+  "extreme": [
+   "A-call"
+  ],
+  "within_tol": [
+   "A",
+   "A+se",
+   "A-busHi",
+   "A-busLo",
+   "A-call150",
+   "A-fsb",
+   "A-gpu",
+   "A-joint",
+   "A-joint-rt3+",
+   "A-joint-rt3-",
+   "A-nowrap",
+   "A-room0",
+   "A-se",
+   "B-f0"
+  ],
+  "by_variant": {
+   "A": 11.43876504392798,
+   "A-f0": 11.382038362777136,
+   "A-call": 2.7842289952400234,
+   "A-call150": 9.805521846186105,
+   "A-joint": 9.127502754757,
+   "A-joint-rt3+": 7.766856346818396,
+   "A-joint-rt3-": 10.329335879889756,
+   "A-fsb": 9.827328405654235,
+   "A-room0": 11.58314736661541,
+   "A-nowrap": 11.49711819970356,
+   "A-gpu": 10.59200860354359,
+   "A-busLo": 11.77874868375033,
+   "A-busHi": 11.066179604065463,
+   "B": 9.055891094646196,
+   "B-f0": 9.000480578304648,
+   "A+se": 11.827768976273534,
+   "A-se": 11.030857674524164,
+   "A-own": 11.029563802854693
+  },
+  "plain_by_variant": {
+   "A": 1.6984324030154374,
+   "A-f0": 1.6389390046897656,
+   "A-call": -5.228183648040807,
+   "A-call150": 0.4299535003729149,
+   "A-joint": -0.08887942088360301,
+   "A-joint-rt3+": -1.1492412139011976,
+   "A-joint-rt3-": 0.8470911868678765,
+   "A-fsb": 0.24620694167865054,
+   "A-room0": 1.7423131217226828,
+   "A-nowrap": 1.726336103584325,
+   "A-gpu": 0.8974198304276371,
+   "A-busLo": 2.059779237957704,
+   "A-busHi": 1.3176012866665143,
+   "B": -0.17362733106344175,
+   "B-f0": -0.22482047539760242,
+   "A+se": 2.078414920626037,
+   "A-se": 1.3183741931965143,
+   "A-own": 1.3166848649381446
+  },
+  "variants_below_go": [
+   "A-call"
+  ]
+ }
+}
