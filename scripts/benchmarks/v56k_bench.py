@@ -55,6 +55,7 @@ present (--resume, the default).
 import argparse
 import asyncio
 import csv
+import hashlib
 import json
 import os
 import re
@@ -4447,31 +4448,65 @@ def ue1_g2on3_env_problems(specs, env):
 # --------------------------------------------------------------------------- #
 
 # Game-local wins at load time, so a DLL sitting beside a game's exe decides
-# which Glide that game gets regardless of what is in system32.  Two are known
-# to be staged in this library, and they are NOT the same kind of problem:
+# which Glide that game gets regardless of what is in system32.  Two kinds are
+# known, and they are NOT the same kind of problem:
 #
-#   989,027  the clean-room/open glide3x_h5.dll.  FINDINGS 2026-09-04: on this
-#            4-chip board it does not hang the game, it HARD-FREEZES THE BOX -
-#            100% ping loss, agent gone, physical power cycle.  It is staged
-#            game-local in Quake2Complete right now.  Refuse to run rather
-#            than discover that again unattended.
-#   1,310,720  the nGlide WRAPPER (contains "E:\glide\nglide\logs\log.wri"),
-#            staged in UnrealGold\System and Carmageddon2.  It translates
-#            Glide to Direct3D, so on the one box with real Glide silicon it
-#            guarantees the card is bypassed - which already cost a session on
-#            .171.  Harmless to move aside, so move it aside and say so.
+#   989,027  the clean-room/open glide3x_h5.dll from before the H1-H7 fixes.
+#            FINDINGS 2026-09-04: on this 4-chip board it does not hang the
+#            game, it HARD-FREEZES THE BOX - 100% ping loss, agent gone,
+#            physical power cycle.  Refuse to run rather than discover that
+#            again unattended.  Keyed on SIZE on purpose: two builds of that
+#            size are on record with different md5s (1f1473bd..., the
+#            2026-09-12 out/ build in voodoo-cleanroom/README.md section 8;
+#            b97ea5f9..., archived 2026-12-02), because a rebuild of the same
+#            source keeps its size and changes its timestamp.  An md5 key
+#            would let such a rebuild through; a size key can only refuse too
+#            much, which is the safe side.  The refusal names the md5.
+#   nGlide   the WRAPPER (2.61, the files stage-fleetres.py stages as
+#            .nglide: glide2x.dll 1,310,720 B, glide3x.dll 1,331,200 B).  It
+#            translates Glide to Direct3D, so on a box with real Glide silicon
+#            it guarantees the card is bypassed - which already cost a session
+#            on .171.  Moved aside, and said so.  Moving a file changes the
+#            box, so it happens only to a file whose md5 IS nGlide's.  A file
+#            of an nGlide size with another md5 is NOT moved and the title is
+#            refused: the bench cannot say which Glide that title would load.
+#            Until 2026-12-24 this was keyed on 1,310,720 B alone, so any DLL
+#            of that size was renamed .v56kbak, and nGlide's 1,331,200-byte
+#            glide3x.dll was not recognised at all.
 DANGEROUS_GLIDE = {989027: ("open-glide3x-h5",
                             "clean-room Glide: hard-freezes this 4-chip board "
                             "(FINDINGS 2026-09-04) - physical power cycle")}
-WRAPPER_GLIDE = {1310720: ("nglide-wrapper",
-                           "nGlide translates Glide to D3D and shadows the "
-                           "real card")}
+# builds of a DANGEROUS_GLIDE size whose md5 is on record (only named in the refusal)
+DANGEROUS_GLIDE_BUILDS = {
+    "b97ea5f9ef673efa0e1b5f912345604b": "the open glide3x_h5.dll archived 2026-12-02",
+}
+# nGlide 2.61 - the same md5s as stage-fleetres.py NGLIDE_MD5 (a test pins them together)
+WRAPPER_GLIDE = {
+    "e4867e049c2ece234254c15f441ffc48": ("nglide-wrapper", "glide2x.dll", 1310720,
+                                         "nGlide translates Glide to D3D and shadows the real card"),
+    "8b6ba2452e0e317a501899893af8c641": ("nglide-wrapper", "glide3x.dll", 1331200,
+                                         "nGlide translates Glide to D3D and shadows the real card"),
+}
+WRAPPER_GLIDE_SIZES = {v[2] for v in WRAPPER_GLIDE.values()}
+
+
+async def _glide_md5(box, path):
+    """md5 of a box file read with DOWNLOAD (never through EXEC), or None."""
+    try:
+        data = await box.download(path)
+    except Exception:                           # unreadable is an answer, not a crash
+        return None
+    return None if data is None else hashlib.md5(data).hexdigest()
 
 
 async def preflight_title_dlls(box, title, allow_open_glide=False):
     """Inspect the DLLs beside this title's exe before measuring it.
 
     Returns (ok, notes).  ok=False means do not run this title at all.
+    A file is read (DOWNLOAD) only when its size is one of the sizes above.
+    `allow_open_glide` (--allow-open-glide) runs a title with the open Glide
+    beside it anyway, loudly - for a person at the box; until 2026-12-24 the
+    flag was accepted and ignored.
     """
     notes = []
     root = getattr(title, "root", None)
@@ -4493,18 +4528,34 @@ async def preflight_title_dlls(box, title, allow_open_glide=False):
             continue
         if size in DANGEROUS_GLIDE:
             tag, why = DANGEROUS_GLIDE[size]
-            log(f"    !! REFUSING {title.name}: {path} is the {tag} ({size} B)")
+            md5 = await _glide_md5(box, path)
+            which = (DANGEROUS_GLIDE_BUILDS.get(md5, "a build of that size not on record")
+                     if md5 else "unreadable")
+            what = f"{tag} at {path} ({size} B, md5 {md5 or '?'}: {which})"
+            if allow_open_glide:
+                log(f"    !! --allow-open-glide: RUNNING {title.name} with the {what}")
+                log(f"       {why}")
+                notes.append(f"--allow-open-glide: ran with the {what}")
+                continue
+            log(f"    !! REFUSING {title.name}: {path} is the {tag} ({size} B, md5 {md5 or '?'}: {which})")
             log(f"       {why}")
-            return False, f"blocked: {tag} at {path} - {why}"
-        if size in WRAPPER_GLIDE:
-            tag, why = WRAPPER_GLIDE[size]
+            return False, f"blocked: {what} - {why}"
+        if size in WRAPPER_GLIDE_SIZES:
+            md5 = await _glide_md5(box, path)
+            if md5 not in WRAPPER_GLIDE:
+                log(f"    !! REFUSING {title.name}: {path} is {size} B, an nGlide size, but its md5 "
+                    f"{md5 or '(unreadable)'} is not nGlide's - not moved")
+                return False, (f"blocked: {path} is {size} B like nGlide's but its md5 "
+                               f"{md5 or '(unreadable)'} is not - left in place; which Glide "
+                               f"this title loads is unknown")
+            tag, name, _, why = WRAPPER_GLIDE[md5]
             await box.exec_(f'cmd /c move /Y "{path}" "{path}.v56kbak"', timeout=60)
             still = await box.exec_(f'cmd /c if exist "{path}" echo STILL_THERE',
                                     timeout=60)
             if "STILL_THERE" in still:
                 log(f"    !! could not move {tag} aside at {path}")
                 return False, f"blocked: {tag} at {path} could not be moved aside"
-            log(f"    moved {tag} aside: {path} ({why})")
+            log(f"    moved {tag} ({name}, md5 {md5[:8]}) aside: {path} ({why})")
             notes.append(f"{tag} moved aside at {path}")
     return True, "; ".join(notes)
 

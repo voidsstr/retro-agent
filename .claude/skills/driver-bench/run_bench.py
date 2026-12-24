@@ -323,12 +323,47 @@ async def capture_crash_logs(c):
     return {k: v for k, v in out.items() if v and "__ERR__" not in v}
 
 
+
+GL_BUILD_TAG = re.compile(r"\[(?:voodoo-cleanroom|retro3dfx) ([0-9.]+)\]")
+
+
+class GLIdent(str):
+    """The GL_RENDERER a game logged - still that string everywhere it is stored -
+    carrying the GL_VERSION of the same log in .version. Since 0.1.83 our ICD's
+    build tag `[voodoo-cleanroom 0.1.N]` is in GL_VERSION, not GL_RENDERER
+    (id Tech 3 and Torque reset their graphics whenever GL_RENDERER changes), so a
+    version parsed from GL_RENDERER alone read "unknown" for every build after that."""
+
+    def __new__(cls, renderer, version):
+        obj = super().__new__(cls, renderer)
+        obj.version = version
+        return obj
+
+
+def gl_ident(renderer, version):
+    """renderer, carrying version when there is one (None stays None)."""
+    if renderer is None or version is None:
+        return renderer
+    return GLIdent(renderer, version)
+
+
+def gl_build_version(gl):
+    """The build tag's version from GL_VERSION first, then GL_RENDERER (builds before
+    0.1.83, and the vintage lane's `[retro3dfx 0.x]`), else None."""
+    for text in (getattr(gl, "version", None), gl):
+        if text:
+            m = GL_BUILD_TAG.search(text)
+            if m:
+                return m.group(1)
+    return None
+
 async def timedemo(ip, q3dir, mode, env, gldriver="retrogl", extra="", capture=False):
     """One timedemo run. Returns (fps, gl_renderer, crash_logs).
 
     gldriver: r_glDriver value ("retrogl" = MesaFX lane; "3dfxogl" = pure-3dfx
     ICD lane). extra: extra +set cvars appended. capture: on no-fps, pull the
     driver crash logs (for the pure-3dfx debug cycle)."""
+    glv = None                  # GL_VERSION: our ICD's build tag lives there since 0.1.83
     envcmd = ""
     if env:
         envcmd = "".join("set %s^& " % kv for kv in env.split())
@@ -349,6 +384,8 @@ async def timedemo(ip, q3dir, mode, env, gldriver="retrogl", extra="", capture=F
         log = await exw(c, r'cmd /c type C:\q3home\baseq3\qconsole.log 2>nul', 20)
         m = re.search(r"frames, [\d.]+ seconds: ([\d.]+) fps", log)
         gl = next((l.split("GL_RENDERER:", 1)[1].strip() for l in log.splitlines() if "GL_RENDERER" in l), gl)
+        glv = next((l.split("GL_VERSION", 1)[1].lstrip(":) ").strip() for l in log.splitlines()
+                    if "GL_VERSION" in l), glv)
         if m:
             fps = float(m.group(1))
             break
@@ -356,7 +393,7 @@ async def timedemo(ip, q3dir, mode, env, gldriver="retrogl", extra="", capture=F
     crash = await capture_crash_logs(c) if (capture and fps is None) else None
     await kill_wait(c)
     await c.close()
-    return fps, gl, crash
+    return fps, gl_ident(gl, glv), crash
 
 
 async def cs16_timedemo(ip, cs16dir, demo, env):
@@ -375,6 +412,7 @@ async def cs16_timedemo(ip, cs16dir, demo, env):
     (spawn via chooseteam/menuselect, `record <demo>`, wait, `stop` + flush waits,
     `quit`) — see the driver-bench SKILL. `quit`/`record`/`stop` are NOT blocked.
     """
+    glv = None                  # GL_VERSION: our ICD's build tag lives there since 0.1.83
     envcmd = "".join("set %s^& " % kv for kv in env.split()) if env else ""
     logs = (r"%s\qconsole.log" % cs16dir, r"%s\cstrike\qconsole.log" % cs16dir)
     c = await connect(ip)
@@ -401,13 +439,15 @@ async def cs16_timedemo(ip, cs16dir, demo, env):
                 if float(mm.group(2)) > 0] \
             or [mm for mm in re.finditer(r"frames, [\d.]+ seconds: ([\d.]+) fps", txt)]
         gl = next((l.split("GL_RENDERER:", 1)[1].strip() for l in txt.splitlines() if "GL_RENDERER" in l), gl)
+        glv = next((l.split("GL_VERSION", 1)[1].lstrip(":) ").strip() for l in txt.splitlines()
+                    if "GL_VERSION" in l), glv)
         if cand:
             fps = float(cand[-1].group(cand[-1].lastindex))
             break
         await asyncio.sleep(10)
     await kill_wait(c, CS16_EXE)
     await c.close()
-    return fps, gl
+    return fps, gl_ident(gl, glv)
 
 
 async def quake2_timedemo(ip, q2dir, demo, gl_mode, gl_driver, env):
@@ -417,6 +457,7 @@ async def quake2_timedemo(ip, q2dir, demo, gl_mode, gl_driver, env):
     under timedemo, and scrapes baseq2\\qconsole.log (logfile 2) for the fps
     line (same "frames, ... seconds: ... fps" shape as Q3) and GL_RENDERER
     (carries the [retro3dfx 0.1.N] stamp)."""
+    glv = None                  # GL_VERSION: our ICD's build tag lives there since 0.1.83
     envcmd = "".join("set %s^& " % kv for kv in env.split()) if env else ""
     log = r"%s\baseq2\qconsole.log" % q2dir
     c = await connect(ip)
@@ -453,6 +494,8 @@ async def quake2_timedemo(ip, q2dir, demo, gl_mode, gl_driver, env):
         m = re.search(r"frames,?\s+[\d.]+ seconds:?\s+([\d.]+) fps", txt) \
             or re.search(r"([\d.]+) frames\s+[\d.]+ seconds\s+([\d.]+) fps", txt)
         gl = next((l.split("GL_RENDERER:", 1)[1].strip() for l in txt.splitlines() if "GL_RENDERER" in l), gl)
+        glv = next((l.split("GL_VERSION", 1)[1].lstrip(":) ").strip() for l in txt.splitlines()
+                    if "GL_VERSION" in l), glv)
         if m:
             fps = float(m.group(m.lastindex))
             break
@@ -465,7 +508,7 @@ async def quake2_timedemo(ip, q2dir, demo, gl_mode, gl_driver, env):
         except Exception:
             pass
     await c.close()
-    return fps, gl
+    return fps, gl_ident(gl, glv)
 
 
 async def ut_ensure_binds(c):
@@ -514,6 +557,7 @@ async def ut_timedemo(ip, mode=3):
     """One UT99 UTbench.dem timedemo run at `mode`'s resolution, FULLY AUTOMATED.
     Returns (fps, gl). Needs our ICD staged as UT System\\opengl32.dll + glide3x.dll
     + UTbench.dem (auto-staged by ut_ensure_binds)."""
+    glv = None                  # GL_VERSION: our ICD's build tag lives there since 0.1.83
     log = r"%s\bench.log" % UT_DIR
     c = await connect(ip)
     await kill_wait(c, "UnrealTournament.exe")
@@ -547,17 +591,20 @@ async def ut_timedemo(ip, mode=3):
     if m:
         fps = float(m.group(1))
     gl = next((l.split("GL_RENDERER):", 1)[1].strip() for l in txt.splitlines() if "GL_RENDERER" in l), gl)
+    glv = next((l.split("GL_VERSION", 1)[1].lstrip(":) ").strip() for l in txt.splitlines()
+                if "GL_VERSION" in l), glv)
     try:
         await c.command_text("DISPLAYCFG set 1024 768 32 75", timeout=20)
     except Exception:
         pass
     await c.close()
-    return fps, gl
+    return fps, gl_ident(gl, glv)
 
 
 async def rtcw_timedemo(ip, mode=3):
     """One RtCW WolfMP wolfbench timedemo run at r_mode `mode`. Returns (fps, gl).
     Needs our ICD at RT_DIR\\gl\\openglv5.dll + main\\demos\\wolfbench.dm_60 staged."""
+    glv = None                  # GL_VERSION: our ICD's build tag lives there since 0.1.83
     log = r"%s\Main\rtcwconsole.log" % RT_DIR
     rcopy = r"%s\Main\rtcw_r.log" % RT_DIR
     res = MODE_RES.get(mode, "640x480")
@@ -582,6 +629,8 @@ async def rtcw_timedemo(ip, mode=3):
         txt = await exw(c, r'cmd /c type "%s" 2>nul' % rcopy, 20)
         m = re.search(r"\d+ frames,?\s+[\d.]+ seconds:?\s+([\d.]+) fps", txt)
         gl = next((l.split("GL_RENDERER:", 1)[1].strip() for l in txt.splitlines() if "GL_RENDERER" in l), gl)
+        glv = next((l.split("GL_VERSION", 1)[1].lstrip(":) ").strip() for l in txt.splitlines()
+                    if "GL_VERSION" in l), glv)
         if m:
             fps = float(m.group(1))
             break
@@ -592,7 +641,7 @@ async def rtcw_timedemo(ip, mode=3):
     except Exception:
         pass
     await c.close()
-    return fps, gl
+    return fps, gl_ident(gl, glv)
 
 
 async def mount_iso(c, image, dtdir=MOHAA_DT_DIR):
@@ -634,6 +683,7 @@ async def mohaa_timedemo(ip, cd_image=MOHAA_CD_IMAGE):
     MOHAA-local glide3x.dll (344064), and a demo staged at main\\<MOHAA_DEMO>.dm_.
     MOHAA crashes on command-line +set of logfile/r_mode/r_gldriver, so the timedemo
     is driven by a staged startup cfg exec'd via +exec (safe)."""
+    glv = None                  # GL_VERSION: our ICD's build tag lives there since 0.1.83
     log = r"%s\main\moh_bench.log" % MOHAA_DIR
     c = await connect(ip)
     await kill_wait(c, MOHAA_EXE)
@@ -672,6 +722,8 @@ async def mohaa_timedemo(ip, cd_image=MOHAA_CD_IMAGE):
                 or re.search(r"([\d.]+)\s*fps", txt)
             gl = next((l.split("GL_RENDERER:", 1)[1].strip() for l in txt.splitlines()
                        if "GL_RENDERER" in l), gl)
+            glv = next((l.split("GL_VERSION", 1)[1].lstrip(":) ").strip() for l in txt.splitlines()
+                        if "GL_VERSION" in l), glv)
             if m:
                 fps = float(m.groups()[-1]); break
             await asyncio.sleep(10)
@@ -680,7 +732,7 @@ async def mohaa_timedemo(ip, cd_image=MOHAA_CD_IMAGE):
         gl = "render-only (no demo staged; stage main\\%s.dm_ for fps)" % MOHAA_DEMO
     await kill_wait(c, MOHAA_EXE)
     await c.close()
-    return fps, gl
+    return fps, gl_ident(gl, glv)
 
 
 # scenes for quality capture: (label, extra-cvars). "menu" exercises the 2D
@@ -778,7 +830,7 @@ def track(machine_specs, cpu, ip, stack, runs, args, shot_path):
                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,'driver-bench-skill')""",
             (mid, r.get("benchmark", "q3-timedemo-four"),
              json.dumps({**r.get("settings", {}), "run_index": r["run"], "env": args.env or "none"}),
-             json.dumps({**stack, "icd_version": r["driver_version"], "gl_renderer": r.get("gl_renderer"),
+             json.dumps({**stack, "icd_version": r["driver_version"], "gl_renderer": r.get("gl_renderer"), "gl_version": r.get("gl_version"),
                          "changes": args.changes or None}),
              r["driver_version"], r.get("fps"), json.dumps(r), args.lever, args.notes))
         n += 1
@@ -871,11 +923,7 @@ async def main():
     def ver_of(gl):
         if args.driver_version:               # explicit (pure-3dfx ICD has no retro3dfx stamp)
             return args.driver_version
-        if gl:
-            m = re.search(r"\[retro3dfx ([0-9.]+)\]", gl)
-            if m:
-                return m.group(1)
-        return "unknown"
+        return gl_build_version(gl) or "unknown"
 
     capture = bool(args.stack_name)           # pull driver crash logs on no-fps in the debug lane
     # quality profiles to run (permutation coverage): --quality-sweep wins,
@@ -895,7 +943,7 @@ async def main():
                                                     capture=capture)
                     ver = ver_of(gl)
                     rec = {"benchmark": "q3-timedemo-four", "resolution": label, "mode": mode,
-                           "run": run, "fps": fps, "gl_renderer": gl, "driver_version": ver,
+                           "run": run, "fps": fps, "gl_renderer": gl, "gl_version": getattr(gl, "version", None), "driver_version": ver,
                            "settings": {"resolution": label, "r_mode": mode,
                                         "demo": "four.dm_66", "q3_version": "1.32", **qsettings}}
                     if crash:
@@ -908,7 +956,7 @@ async def main():
             fps, gl = await cs16_timedemo(args.ip, args.cs16dir, args.cs16demo, args.env)
             ver = ver_of(gl)
             runs.append({"benchmark": "cs16-timedemo", "resolution": CS16_RES, "mode": None,
-                         "run": run, "fps": fps, "gl_renderer": gl, "driver_version": ver,
+                         "run": run, "fps": fps, "gl_renderer": gl, "gl_version": getattr(gl, "version", None), "driver_version": ver,
                          "settings": {"resolution": CS16_RES, "engine": "GoldSrc/hl.exe",
                                       "demo": args.cs16demo + ".dem",
                                       "renderer": "OpenGL (our ICD)", "colorbits": "16",
@@ -926,7 +974,7 @@ async def main():
                                                 mode, args.gldriver, args.env)
                 ver = ver_of(gl)
                 runs.append({"benchmark": "q2-timedemo", "resolution": label, "mode": mode,
-                             "run": run, "fps": fps, "gl_renderer": gl, "driver_version": ver,
+                             "run": run, "fps": fps, "gl_renderer": gl, "gl_version": getattr(gl, "version", None), "driver_version": ver,
                              "settings": {"resolution": label, "gl_mode": mode,
                                           "engine": "idTech2/quake2.exe", "demo": args.q2demo,
                                           "renderer": "OpenGL (our ICD via gl_driver)",
@@ -942,7 +990,7 @@ async def main():
                 fps, gl = await ut_timedemo(args.ip, mode)
                 ver = ver_of(gl)
                 runs.append({"benchmark": "ut99-utbench", "resolution": label, "mode": mode,
-                             "run": run, "fps": fps, "gl_renderer": gl, "driver_version": ver,
+                             "run": run, "fps": fps, "gl_renderer": gl, "gl_version": getattr(gl, "version", None), "driver_version": ver,
                              "settings": {"resolution": label, "engine": "UT99 v436/OpenGLDrv",
                                           "demo": UT_DEMO, "map": "DM-Gothic", "colorbits": "16",
                                           "renderer": "OpenGL (our ICD)",
@@ -956,7 +1004,7 @@ async def main():
                 fps, gl = await rtcw_timedemo(args.ip, mode)
                 ver = ver_of(gl)
                 runs.append({"benchmark": "rtcw-wolfbench", "resolution": label, "mode": mode,
-                             "run": run, "fps": fps, "gl_renderer": gl, "driver_version": ver,
+                             "run": run, "fps": fps, "gl_renderer": gl, "gl_version": getattr(gl, "version", None), "driver_version": ver,
                              "settings": {"resolution": label, "r_mode": mode,
                                           "engine": "idTech3/RtCW WolfMP",
                                           "demo": "wolfbench.dm_60", "map": "mp_beach", "colorbits": "16",
@@ -969,7 +1017,7 @@ async def main():
             fps, gl = await mohaa_timedemo(args.ip, args.mohaa_cd)
             ver = ver_of(gl)
             runs.append({"benchmark": "mohaa-timedemo", "resolution": "unknown", "run": run,
-                         "fps": fps, "gl_renderer": gl, "driver_version": ver,
+                         "fps": fps, "gl_renderer": gl, "gl_version": getattr(gl, "version", None), "driver_version": ver,
                          "settings": {"engine": "idTech3/MOHAA (Ritual)",
                                       "demo": "%s.dm_" % MOHAA_DEMO,
                                       "renderer": "OpenGL (our ICD via MOHAA opengl32/3dfxvgl)",

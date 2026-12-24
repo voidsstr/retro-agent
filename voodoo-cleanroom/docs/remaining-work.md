@@ -9,6 +9,23 @@ How this list was made:
 - An item's state is the newest evidence for it. The plan's resume points remain the hand-off
   for each run.
 
+## Closed on 2026-12-24
+
+- **The bench's game-local Glide guard (T4, README §16.5).** `v56k_bench.py` renamed **any**
+  1,310,720-byte `glide2x`/`glide3x.dll` beside a game to `.v56kbak` on the box and measured
+  system32's Glide instead, and it missed nGlide's 1,331,200-byte `glide3x.dll`. The move now
+  happens only for nGlide 2.61's md5s. A same-size file with another md5 is left alone and the
+  title is refused. The refusal of the box-freezing 989,027-byte open Glide stays keyed on size, on
+  purpose, and now names the md5. `--allow-open-glide`, accepted and ignored until now, works.
+- **driver-bench and `benchmarks/ingest.py` name our ICD's build again (T1).** Since 0.1.83 the tag
+  is in GL_VERSION, which neither read, so every current build was recorded as `unknown` /
+  `unversioned`. Both read it now, and rows record `gl_version`
+  (`tests/python/test_bench_version_parse.py`).
+- **AmigaMerlin removal step 3 waits only on your decision** ("Waiting on you" 2). The bench's
+  ICD stamping was already right, and retiring `3dfxOGL.dll` ends three comparison lanes, not one.
+- **The `.243` night job's host side is on `master`** (`8d1425cb`). `.243` left the network at 00:33,
+  before the job's first command, so nothing ran on the box (`voodoo2/results/v2night1223/`).
+
 ## Closed on 2026-12-23
 
 - **Unattended `.124` jobs now ask whether a person is using the box** (`bd702196`): `scripts/fleet/boxbusy.py`
@@ -349,10 +366,10 @@ Unproven:
 
 ### Tooling, tests and docs
 
-- Tooling defects T1-T4:
-  - `driver-bench` records `driver_version=unknown`;
-  - `game_sweep.py` uses stale paths;
-  - `v56k_bench` recognises our Glide only by size.
+- Tooling defect T2 (README §16.5): `game_sweep.py`'s clean-room defaults name paths that no longer
+  exist, so it stops with "no icd artifact found". Pointing it at `voodoo-cleanroom/out/` would copy
+  that folder's September builds into every game. It needs a manifest of the deployed builds; until
+  then pass `--icd`/`--glide2`/`--glide3`. (T1 and T4 were closed on 12-24.)
 - `aaf_cell_problem()` refuses Glide 2 lanes. `apply_aa_config` writes a key our Glide never
   reads.
 - GLQuake (MiniGL) has no fps cell. PIXSTATS has never run on silicon.

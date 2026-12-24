@@ -356,6 +356,9 @@ Neither title has a `provisioning/discmount/specs` entry, so `make-mount-launche
 ## 6. Tooling T1, T2, T4
 
 **T1 (VERIFIED, still present).**
+- **Update 2026-12-24: fixed**, and wider than the regex. The tag is in GL_VERSION since 0.1.83, which
+  neither file read, so `run_bench.py`'s six runners now take the GL_VERSION line too and rows
+  record `gl_version` (`tests/python/test_bench_version_parse.py`).
 - `.claude/skills/driver-bench/run_bench.py:875` uses `re.search(r"\[retro3dfx ([0-9.]+)\]", gl)`.
 - `benchmarks/ingest.py:30` uses the same regex; it also writes the `retro3dfx-{ver}.json` filename (line 115) and the icd label "retro3dfx-gl" (76).
 - Since 0.1.83, `GL_VERSION` carries `[voodoo-cleanroom 0.1.N]`, so both report "unknown" for every current build.
@@ -373,6 +376,9 @@ Neither title has a `provisioning/discmount/specs` entry, so `make-mount-launche
 The real artifacts are `voodoo-cleanroom/out/opengl32_retail.dll`, `out/glide3x_h5.dll` and so on, all present.
 - Not in the v56k lane: the deploys there use their own scripts.
 - Fix: point the lists at `voodoo-cleanroom/out/`.
+- **Update 2026-12-24: not applied, because it would do harm.** `out/` holds September builds and
+  is not kept current, so this fix would copy stale drivers into every game. Today the sweep stops
+  with "no icd artifact found", which is the safe failure. It needs a manifest of the deployed builds.
 
 **T4 (VERIFIED; the line number has moved to ~3157).** `v56k_bench.py`:
 - `DANGEROUS_GLIDE = {989027: ...}`
@@ -388,6 +394,13 @@ Fix: key the table on md5:
 - the 989,027-byte build's md5, read from FINDINGS.
 
 Add a test.
+
+**Update 2026-12-24: T4 fixed, with one change to the plan.** The refusal of the 989,027-byte
+build stays keyed on SIZE: a second build of that size is on record with another md5 (b97ea5f9,
+archived 2026-12-02), so an md5 key would let a rebuild of the broken source through. It names
+the md5 now. The nGlide move-aside is keyed on md5 as planned and also covers nGlide's
+1,331,200-byte glide3x.dll. `--allow-open-glide` was dead (`preflight_title_dlls` never read it)
+and now works. Tests in `tests/python/test_v56k_bench.py`.
 
 ---
 

@@ -17,20 +17,32 @@ from specpicks_dsn import resolve_dsn  # noqa: E402
 DSN = resolve_dsn()
 
 
+GL_BUILD_TAG = re.compile(r"\[(?:voodoo-cleanroom|retro3dfx) ([0-9.]+)\]")
+
+
+def driver_version(data, argv):
+    """--driver-version, else the build tag in the GL strings, else "unversioned".
+    Since 0.1.83 our ICD's tag `[voodoo-cleanroom 0.1.N]` is in GL_VERSION, not
+    GL_RENDERER; `[retro3dfx X]` is the older builds' and the vintage lane's.
+    Until 2026-12-24 only `[retro3dfx X]` in gl_renderer was read, so every
+    current build ingested as "unversioned"."""
+    if "--driver-version" in argv:
+        return argv[argv.index("--driver-version") + 1]
+    drv = data.get("driver", {}) or {}
+    for text in (drv.get("gl_version") or "", drv.get("gl_renderer") or ""):
+        m = GL_BUILD_TAG.search(text)
+        if m:
+            return m.group(1)
+    return "unversioned"
+
+
 def main():
     path = sys.argv[1]
     data = json.load(open(path))
     ip = data["machine_ip"]
 
-    # driver version: --driver-version flag, else parse from gl_renderer
-    ver = None
-    if "--driver-version" in sys.argv:
-        ver = sys.argv[sys.argv.index("--driver-version") + 1]
+    ver = driver_version(data, sys.argv)
     gl = data.get("driver", {}).get("gl_renderer") or ""
-    m = re.search(r"\[retro3dfx ([0-9.]+)\]", gl)
-    if not ver and m:
-        ver = m.group(1)
-    ver = ver or "unversioned"
 
     sysinfo = data.get("specs", {}).get("sysinfo", {}) or {}
     vdiag = data.get("specs", {}).get("videodiag", {}) or {}

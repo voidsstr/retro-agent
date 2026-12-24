@@ -203,12 +203,121 @@ def test_suspected_and_measured_are_kept_apart(bench):
 
 
 def test_the_dangerous_game_local_glide_is_refused_not_merely_noted(bench):
-    """989,027 bytes is the clean-room glide3x_h5, which hard-freezes this
-    4-chip board (FINDINGS 2026-09-04) and is staged in Quake2Complete right
-    now. 1,310,720 is the nGlide wrapper, which merely bypasses the card."""
+    """989,027 bytes is the clean-room glide3x_h5 from before the H1-H7 fixes,
+    which hard-freezes this 4-chip board (FINDINGS 2026-09-04). It stays keyed
+    on SIZE: a refusal is the safe side, and a rebuild of the same source keeps
+    its size but not its md5 (two such builds are on record). nGlide, which is
+    moved aside, is keyed on md5 and covers both its glide2x and glide3x."""
     assert 989027 in bench.DANGEROUS_GLIDE
-    assert 1310720 in bench.WRAPPER_GLIDE
-    assert not set(bench.DANGEROUS_GLIDE) & set(bench.WRAPPER_GLIDE)
+    assert set(bench.WRAPPER_GLIDE_SIZES) == {1310720, 1331200}
+    assert all(len(k) == 32 for k in bench.WRAPPER_GLIDE)
+    assert not set(bench.DANGEROUS_GLIDE) & set(bench.WRAPPER_GLIDE_SIZES)
+
+
+def test_the_bench_knows_the_same_nglide_the_library_stages(bench):
+    """The md5s the bench moves aside are the ones stage-fleetres.py stages as
+    .nglide - read from that file, so the two cannot drift apart unnoticed."""
+    src = (REPO / "scripts" / "fleet" / "stage-fleetres.py").read_text()
+    block = src[src.index("NGLIDE_MD5 = {"):]
+    block = block[:block.index("}") + 1]
+    staged = dict(re.findall(r'"(glide[23]x\.dll)":\s*"([0-9a-f]{32})"', block))
+    assert set(staged) == {"glide2x.dll", "glide3x.dll"}
+    for name, md5 in staged.items():
+        assert md5 in bench.WRAPPER_GLIDE, name
+        assert bench.WRAPPER_GLIDE[md5][1] == name
+
+
+class _GlideBox:
+    """A box with one Glide DLL beside a title: what preflight_title_dlls reads and sends."""
+
+    def __init__(self, path, data):
+        self.path, self.data, self.sent, self.downloads, self.moved = path, data, [], [], False
+
+    async def exec_(self, cmd, timeout=60):
+        self.sent.append(cmd)
+        if cmd.startswith("cmd /c dir /s /b"):
+            return self.path + "\r\n"
+        if "%~zI" in cmd:
+            return f"{len(self.data)}\r\n"
+        if cmd.startswith("cmd /c move /Y"):
+            self.moved = True
+            return "        1 file(s) moved.\r\n"
+        if "echo STILL_THERE" in cmd:
+            return "" if self.moved else "STILL_THERE\r\n"
+        raise AssertionError(f"unexpected EXEC {cmd!r}")
+
+    async def download(self, remote):
+        self.downloads.append(remote)
+        return self.data if remote == self.path else None
+
+
+def _preflight(bench, data, allow_open_glide=False, path=r"C:\Games\T\glide3x.dll"):
+    import asyncio
+    import types
+    box = _GlideBox(path, data)
+    title = types.SimpleNamespace(root=r"C:\Games\T", name="T")
+    ok, why = asyncio.run(bench.preflight_title_dlls(box, title, allow_open_glide))
+    return ok, why, box
+
+
+def test_a_dll_of_nglides_size_but_not_nglide_is_left_alone_and_the_title_refused(bench):
+    """The fix: until 2026-12-24 any glide DLL of 1,310,720 B was renamed .v56kbak on
+    the box, whatever it was, and the run then measured system32's Glide. Now a
+    same-size file with another md5 is not moved, and the title is refused."""
+    data = b"\x00" * 1310720                      # nGlide's size, not nGlide's bytes
+    ok, why, box = _preflight(bench, data)
+    assert not ok
+    assert "left in place" in why
+    assert not any(c.startswith("cmd /c move") for c in box.sent), "the old code moved this file"
+    assert box.downloads == [r"C:\Games\T\glide3x.dll"]
+
+
+def test_real_nglide_is_moved_aside_and_its_glide3x_is_recognised(bench, monkeypatch):
+    """A file whose md5 IS nGlide's is moved aside, as before - and nGlide's
+    1,331,200-byte glide3x.dll, which the old size table did not know, is too."""
+    import hashlib
+    for size, name in ((1310720, "glide2x.dll"), (1331200, "glide3x.dll")):
+        data = bytes([7]) * size
+        md5 = hashlib.md5(data).hexdigest()
+        monkeypatch.setitem(bench.WRAPPER_GLIDE, md5,
+                            ("nglide-wrapper", name, size, "test: stands in for nGlide 2.61"))
+        monkeypatch.setattr(bench, "WRAPPER_GLIDE_SIZES", {v[2] for v in bench.WRAPPER_GLIDE.values()})
+        ok, why, box = _preflight(bench, data, path=rf"C:\Games\T\{name}")
+        assert ok, why
+        assert "moved aside" in why
+        assert any(c.startswith("cmd /c move /Y") and name in c for c in box.sent)
+
+
+def test_the_open_glide_is_refused_by_size_and_the_refusal_names_its_md5(bench):
+    """Any 989,027-byte glide3x is refused (a rebuild of the broken source keeps the
+    size), and the refusal says which build it is so a person can tell."""
+    import hashlib
+    data = b"\x01" * 989027
+    ok, why, box = _preflight(bench, data)
+    assert not ok
+    assert hashlib.md5(data).hexdigest() in why
+    assert "a build of that size not on record" in why
+    assert not any(c.startswith("cmd /c move") for c in box.sent)
+
+
+def test_allow_open_glide_now_does_what_its_help_says(bench):
+    """--allow-open-glide was accepted and ignored until 2026-12-24 (the refusal never
+    looked at it). With it, the title runs and the notes say with what."""
+    data = b"\x01" * 989027
+    ok, why, _ = _preflight(bench, data, allow_open_glide=True)
+    assert ok
+    assert "--allow-open-glide: ran with the open-glide3x-h5" in why
+    ok2, _, _ = _preflight(bench, data, allow_open_glide=False)
+    assert not ok2
+
+
+def test_an_ordinary_glide_is_neither_read_nor_touched(bench):
+    """Our own builds are not those sizes: the preflight sizes them and moves on,
+    with no DOWNLOAD and no move."""
+    ok, why, box = _preflight(bench, b"\x02" * 1005435)
+    assert ok and why == ""
+    assert box.downloads == []
+    assert not any(c.startswith("cmd /c move") for c in box.sent)
 
 
 # --------------------------------------------------------------------------- #
