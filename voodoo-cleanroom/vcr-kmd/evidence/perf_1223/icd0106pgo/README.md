@@ -151,7 +151,7 @@ matches its record, and `pgo_build.sh` refuses a coverage mismatch.
 All from the clone `build/cand-pgo/build/retro3dfx-gl` on branch `retro3dfx-0106-pgo`: `88d45a2` plus one
 commit, `b71c1e2`. That commit adds `fxpgo.c` (code only under `RETROGL_PGO_GEN`) and `fxaudit.c` (only
 under `RETROGL_THREAD_AUDIT`). Makefile.mgw does not list them; the script compiles each into
-`build/cand-pgo/obj/` and links it into its own build only. The branch was local until 2026-12-23 23:00; it is now on the fork (`voidsstr/retro3dfx-gl` `retro3dfx-0106-pgo`). The step's A and B DLLs are archived outside git, md5-checked, in `~/.retro-fleet/v5-builds/q2once-1223/` (the repo is public).
+`build/cand-pgo/obj/` and links it into its own build only. The branch was local until 2026-12-23 23:00; it is now on the fork (`voidsstr/retro3dfx-gl` `retro3dfx-0106-pgo`). The step's A and B DLLs are archived outside git, md5-checked, in `~/.retro-fleet/v5-builds/q2once-1223-full/` at their paths in this folder (the repo is public; corrected 2026-12-23 23:35 - they were not in `q2once-1223`, which an earlier line here named).
 
 Toolchain: `i686-w64-mingw32-gcc` 13-win32, GNU ld 2.45.90.20260125. Stock flags (Makefile.mgw):
 `-Wall -O2 -ffast-math -march=pentium3 -mtune=pentium4 -mfpmath=sse -DNDEBUG`. A mode adds flags only
