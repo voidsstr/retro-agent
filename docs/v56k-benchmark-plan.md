@@ -21,7 +21,9 @@ Companion documents:
 2. **A setting is applied only when the rendering changes.** Readback is not
    evidence. AA settings (cfg 1/3/4/6/7/8) do NOT engage with AmigaMerlin
    3.1-R11 through the registry/env route — do not spend boots on them until
-   the 3dfx Tools route (§4) makes a frame's md5 change.
+   the 3dfx Tools route (§4) makes a frame's md5 change. *(2026-12-24: on our
+   kernel driver `vcr-kmd`, AA engages since 2026-09-30 - see the note at the top
+   of §4.)*
 3. **Never compare hosts.** Host 1 (`.191`, EP-8RDA+, dead BIOS) and host 2
    (`.124`) get separate tables. Only within-host comparisons are valid.
 4. **Results go in the repo tree** (`scripts/benchmarks/results/...`), never the
@@ -201,6 +203,20 @@ Results live in `scripts/benchmarks/results/<name>/results.csv` (+ `versions.jso
 The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 
 ## 2. Status of the matrix (host 2, `.124`, AmigaMerlin 3.1-R11)
+
+> **2026-12-24: `.124` runs the clean-room stack, not AmigaMerlin.** The table below is kept as
+> history: most of its rows were measured on AmigaMerlin 3.1-R11 in September (the Unreal Gold /
+> Deus Ex row was updated on 2026-12-20). What the box runs now (`voodoo-cleanroom/README.md` §1,
+> `voodoo-cleanroom/docs/remaining-work.md`):
+> - kernel driver: our `vcr-kmd` since 2026-09-26, today `vcrmp.sys` `acded001` + `vcrdd.dll` `52818d76`;
+> - Glide 3: our h5 Glide, the 094 C build `d2c099dc` in system32 since about 21:54 on 2026-12-16;
+> - Glide 2: our g2on3 `2902ff25` in system32 since 2026-12-18, in place of AmigaMerlin's translator;
+> - OpenGL: our ICD 0.1.100 `aa5b20e2`, the system ICD and every game-local copy, since 2026-12-20 02:28.
+>
+> ICD 0.1.104 and Glide 094i passed their gates on 2026-12-21 and are not deployed: `deploy0104` waits
+> for the user's READY (`remaining-work.md`, "Waiting on you" 1). Today's cells are in the resume points
+> below, newest first, and in `remaining-work.md`'s "Speed against the published rows". The AA row's
+> "blocked" is history too: in-game AA works since 2026-09-30 (§4).
 
 | title (api) | 16-bit | 32-bit | notes |
 |---|---|---|---|
@@ -2797,6 +2813,13 @@ Host 1 (`.191`): four verified Quake III cells at 640×480 only; board written o
 
 ## 3. Execution plan (this session and next)
 
+> **2026-12-24:** this list is the AmigaMerlin-era plan, kept as history; items 4 and 7 name AmigaMerlin's
+> ICD and its 3dfx Tools route. The plan in force is `voodoo-cleanroom/docs/remaining-work.md` ("Waiting
+> on you" and the `.124` queue), and step 3 of the AmigaMerlin removal there retires the bench lanes that
+> still load AmigaMerlin's `3dfxOGL.dll`. Item 6's Part 7 (datasets A-D and the method and corrections,
+> from the open-driver rows) was queued on 2026-12-15 (`voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/`,
+> editorial_topics #3308616); this plan does not record it published.
+
 1. ✅ Watchdog-paused re-measurement of cfg 5 / cfg 0 at 640×480 → resolve the
    repeatability caveat in the dossier and Part 3/5/6 (update the articles via
    the publisher if the finding changes).
@@ -2821,6 +2844,21 @@ Host 1 (`.191`): four verified Quake III cells at 640×480 only; board written o
    height), the 256 MB switch (user flips it), other drivers.
 
 ## 4. Unblocking FSAA (the first experiment after the sweep)
+
+> **2026-12-24: FSAA is unblocked, on our kernel driver.** In-game AA works on the V5 6000 since
+> 2026-09-30: vcr-kmd sets `cfgAALfbCtrl` READ_EN on the master chip pair, as both of 3dfx's miniports
+> write it (`voodoo-cleanroom/vcr-kmd/evidence/glidelab/aa_vendor_0930/README.md`, "What fixed it").
+> With the fix, Quake II ran 2x five times, 4x twice and 8x three times, every quit clean, and the user
+> saw the picture right at every rate. The same evening Quake III, Counter-Strike 1.6 and UT 436 ran
+> 4x, and Quake III and UT 436 8x (`vcr-kmd/evidence/glidelab/aa_multigame_0930/`).
+>
+> Since 2026-12-15 AA runs unattended, only through `scripts/benchmarks/v56k_aa_round.py`: one setting
+> per clean `safe-reboot.py` boot, `Diag\SliAA` armed and read back for that round only, and disarmed
+> with cfg 5 in a `finally` (CLAUDE.md). The first unattended rounds read Quake III 1024x768x32 61.7 fps
+> at 2x, 32.9 at 4x and 12.9 at 8x, against 121.8 with no AA on a clean boot
+> (`vcr-kmd/evidence/perf_1215/aa_rounds/`, rounds `cfg6_2x`, `cfg7_4x`, `cfg8_8x` and `passB_cfg5`;
+> resume point 2026-12-15 16:30). The 3dfx Tools route below is the AmigaMerlin-era plan, kept as
+> history.
 
 The value alone never engages AA. `3dfxvs.dll` owns enables
 (`SSTH3_ANTIALIAS`, `SSTH3_DIGITAL_SLI_AA`, `SSTH3_AA_ENABLE_OUTOFMEMORY`,
@@ -2914,6 +2952,13 @@ seen on `.124` was our malformed cfg 1, and it wedged):
    `Diag\SliAAState` for the same tuple. Roll back; commit the diffs + golden.
 
 ## 5. What "done" looks like for the second instalment
+
+> **2026-12-24:** AA engages on our kernel driver since 2026-09-30: the user saw it right on the CRT at
+> 2x, 4x and 8x, and the frame rate falls with the sample count (§4). Of §4's three proofs, a frame the
+> engine reads back cannot show 4x or 8x: it holds one chip's sample (resume point 2026-12-15 16:30).
+> The dossier's AA retraction now carries a dated correction (`docs/specpicks-voodoo5-6000.md`,
+> "Correction 2026-12-24"). The published articles are not changed: that is the operator's decision.
+> The criteria below are kept as written.
 
 - every row in the matrix above has a number or an explicit "engine cannot"
 - AA either engages (with the three proofs) or the route that fails is named

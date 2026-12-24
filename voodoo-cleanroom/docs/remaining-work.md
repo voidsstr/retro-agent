@@ -269,7 +269,7 @@ These are decisions, or verdicts that need someone looking at the CRT:
 
 | title | ours | published | gap | known cause / next |
 |---|---|---|---|---|
-| Serious Sam TSE 1024x768x32 Speed | 52.0-53.3 (0.1.104 + 094i, `swappend2`) | DGv 104 (183 MHz card); fair rows RG 50.8 (1.4 GHz), 3DC ~63 (scaled to 2 GHz) | ahead of RG, ~17 % behind 3DC | CPU side: engine 43 %, our ICD 22 %, our Glide 21 % (`tsestk`). `__grSstStatus` 6.5 % is the board draining under each lens-flare depth read: keep the read lock open between flare reads. `tsestk2` re-profiles on 0.1.104 |
+| Serious Sam TSE 1024x768x32 Speed | 52.0-53.3 (0.1.104 + 094i, `swappend2`) | DGv 104 (183 MHz card); fair rows RG 50.8 (1.4 GHz), 3DC ~63 (scaled to 2 GHz) | ahead of RG, ~17 % behind 3DC | CPU side on 0.1.104 + 094i (`perf_1221/tsestk2`): engine 44.3 %, our ICD 22.5 %, our Glide 22.5 %. `grFinish` before the lens-flare depth reads is 5.2 % of the frame. No driver change is planned (2026-12-22): the first read of a frame has to wait for the chips to draw it; the later reads are worth about 0.5 % of the frame (if TSE makes about ten a frame), inside the ~1 % run-to-run spread (`swappend2`), and cannot be sized without a read counter in the lock path |
 | UT99 Glide 1024x768x16 | 63.3 (65.4 on g2on3 with 094g, 65.6 with 094i: `ue1gate`) | DGv 84 (Barton 3000+) | 22-25 % | CPU-bound: the game's modules 71-80 %, our glide3x 14-23 %, g2on3 under 1 % (`ue1prof`, 094g). `ue1gate` passed (094i +0.2 %, inside the spread). `ue1prof3`: TLSFAST removed `TlsGetValue` from the frame, but glide3x + kernel32 moved only 18.0 -> 17.1 % (the lookup's memory access, not the call). Left: a single-context fast path, worth 1-2 % at most |
 | RtCW 1024x768x16 | 104.3-105.8 (0.1.104 + 094i). Runs at 98.6-102.7 are the game's first demo frame; the body runs 105.2-106.3 profiled | Wicked3D 118.0, same box | 11 % | `__grDrawTriangleList` is 2.66 ms of a 9.45 ms frame: the CPU stalled on the bus (`rtmodes`). COPYPLAN neutral, exact strips slower, CPU cull equal. The CPU runs 940 B ahead of the bus (`overlap2`), so the shadow-FIFO "software bus master" was built: its P1 mirror costs 6.6-13.9 % in RtCW (`perf_1223/glide094m_shadow`), several times the model, and waits on a re-calibrated simulation. The fused vertex path (+1-2 %) |
 | Quake III 32-bit, uncompressed | 1024x768x32: 121.8 / 61.7 / 32.9 / 12.9 (none / 2x / 4x / 8x) | X86 130.3 / 66.6 / 37 / 14.2 | 1-14 % | texture bandwidth (the 32-bit fill gap); attended band-height and SDRAM-timing work proposed |
@@ -372,21 +372,48 @@ Unproven:
   then pass `--icd`/`--glide2`/`--glide3`. (T1 and T4 were closed on 12-24.)
 - `aaf_cell_problem()` refuses Glide 2 lanes. `apply_aa_config` writes a key our Glide never
   reads.
-- GLQuake (MiniGL) has no fps cell. PIXSTATS has never run on silicon.
+- GLQuake (MiniGL) has no fps cell.
+- PIXSTATS has run on silicon (corrected 2026-12-24): `b187da7` (`deb3a584`) on 2026-12-15
+  (`vcr-kmd/evidence/perf_1215/reinventfx/pixstats_cfg5/`), and its merge onto 094g,
+  `retro3dfx-094g-stats` `0a391c6` (`6f7937a6`), in the RtCW rounds of 2026-12-19
+  (`vcr-kmd/evidence/perf_1219/rtcw/`). It is in none of the 094i/094k/094l/094m branches.
 - The g2on3 and vcrsplash branches are not on the integration branch or in `build-stack.sh`.
 - Test debt:
   - §12 has fixes without regression tests;
   - two ICD 0.1.94 checks were never run;
   - SiN demo timing was never re-measured (I12);
   - our ICD on the V5 5500 (`.143`) has not been re-tested since September (I11).
-- Docs drift:
-  - plan §2-5 still describe the AmigaMerlin era;
-  - several "not yet run on hardware" labels sit on builds that ran;
-  - FORKS branch heads are stale;
-  - HSR's status disagrees between README §1 and §15.3;
-  - `docs/fxt1-encoder.md`'s status is stale;
-  - the specpicks editorial record still says the card never anti-aliased;
-  - the 3dfx Control Panel's AA warnings still describe September's freeze.
+- Docs drift. Fixed on 2026-12-24, each change backed by the evidence it cites:
+  - plan §2-§5 (`docs/v56k-benchmark-plan.md`): each opens with a dated note on the clean-room stack `.124` runs
+    now and on AA since 2026-09-30. The AmigaMerlin-era text below the notes is kept as history.
+  - "not yet run" labels on builds that ran: README §1, §15.1, §15.3 and the switch table; `vcr-kmd/README.md`
+    (`D3DBigTex`, `D3DSafe`, the tiled lab and its port, the G03 baseline, d3dprobe's tests); `d3d-plan.md`
+    M1.2; the CHANGELOG's 0.1.88, 0.1.91, 0.1.99, 0.1.104 and 0.1.105; `tools/vcrsamp/README.md`; the PIXSTATS
+    line above; README §17's 0.1.106 merge. The labels that are true stay, e.g. G5 (`efde34c`) and the NV10
+    stages, HSR's review fix `4429ef6`, `D3DCmdFifo`, `SliOffAaCtrl`.
+  - FORKS: the main table's heads and a "Branch heads (read 2026-12-24)" table from the clones' refs (last
+    fetch 2026-12-23 23:02; `voodoo2-g3-lfbread` was pushed after it, on 2026-12-24 at 02:19). Each head
+    is placed on a box only where a repo file records it.
+  - HSR: README §1, §15.3 and FORKS agree. `be8c774` ran on 2026-12-15 and was a net loss; `4429ef6` never ran.
+  - `docs/fxt1-encoder.md`: on `.124` since 2026-12-17, in every ICD since 0.1.98, with its on-box load times.
+  - the specpicks record: a dated "Correction 2026-12-24" in `docs/specpicks-voodoo5-6000.md` and
+    `docs/evidence/voodoo5-6000-fsaa/README.md`. AA works since 2026-09-30.
+  - the 3dfx Control Panel's AA warnings, in the source only: the confirmation, the 6/7/8 mode evidence and the
+    chip-mode help. They name the freezes before the fix and keep the warnings for the risks that remain.
+    Its tests pin the new text (`scripts/3dfx/3dfxctl/DEPLOY.md`, "Source only").
+  - the Serious Sam TSE row under "Speed against the published rows".
+- Docs drift still open (2026-12-24):
+  - correcting the published specpicks articles is outward-facing, so it is the operator's decision;
+  - the panel's new AA text reaches a box only with the next panel build. The committed `3dfxctl.exe` is
+    2.4.6, and that build takes a new number;
+  - `docs/v2-minigl-plan.md`'s D1 texround row says "not yet run on silicon" beside host figures from the V5
+    lane's 0.1.105. 0.1.105 ran on the V5 6000 in its gate, but the row may mean the Voodoo 2, so it is left as
+    it is;
+  - `vcr-kmd/evidence/perf_1221/ue1prof/README.md` says the sampler costs 3-5 %, while its own table gives 7.7 %
+    in Deus Ex. The evidence record is left as it is; `tools/vcrsamp/README.md` gives the figure per title;
+  - `scripts/3dfx/3dfxctl/DEPLOY.md` has no build entries for 2.4.5 and 2.4.6;
+  - FORKS leaves out the gl clone's local-only `retro3dfx-0108-nv10s5` (`5f1b383`, 2026-12-24), which no repo
+    file records.
 - Not a driver item, but it touches every round: the GAMESYNC/favourites fight still rewrites
   7 files and 10 values on every `.124` pass (`scripts/gameindex/README.md`).
 

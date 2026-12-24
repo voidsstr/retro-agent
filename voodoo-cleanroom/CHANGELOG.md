@@ -12,7 +12,7 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
-## 0.1.105 candidate — `RETROGL_TEXROUND`: 16-bit texels rounded for the texture unit's MSB replication, not truncated (2026-12-21, built; host-only, NOT YET RUN ON SILICON)
+## 0.1.105 candidate — `RETROGL_TEXROUND`: 16-bit texels rounded for the texture unit's MSB replication, not truncated (2026-12-21, built; its gate on `.124` passed the same day, not deployed)
 
 Fork branch `retro3dfx-0105-texround`: `54b8096` (sources) and `088f007` (the build stamp), on
 0.1.104 `372aa8a`. Built **`d5f799ba`** (2,932,009 bytes, stamped 0.1.105, no SSE2,
@@ -44,10 +44,13 @@ nearest for every 8-bit value at 4/5/6 bits, the first input where rounding and 
 the quoted figures, the table fill; rounding replaced by truncation fails 3 of them, checked) and
 `python/test_icd_texround_source.py` (8, true source; `icd_fork_history.TEXROUND`).
 
-**Gate still to run on `.124`.** Speed, the switch on against `RETROGL_TEXROUND=0`, in Quake III
-at `r_texturebits 16`; and a picture check with `vcrctl fbshot --clut`, the same frame both ways.
+**Gate on `.124`, 2026-12-21 21:30-21:47: passed** (`vcr-kmd/evidence/perf_1221/icd0105tr/`).
+Speed, the switch on against `RETROGL_TEXROUND=0`, in Quake III at `r_texturebits 16`: equal
+(1024x768x16 155.07 against 155.10 fps; 800x600x16 -0.39 %, inside the box's spread there).
+Picture, `vcrctl fbshot --clut`, the same frozen frame each way: 3.32 dB nearer the
+32-bit-texture reference with a 32 bpp framebuffer, 2.06 dB with a 16 bpp one.
 
-## 0.1.104 — `RETROGL_UBCOLOR` on by default: a byte colour array goes into the vertex as its own bytes; the 0.1.101-0.1.103 candidates' switches and the stack profiler ride along, off (2026-12-21, built; release gate queued on `.124`)
+## 0.1.104 — `RETROGL_UBCOLOR` on by default: a byte colour array goes into the vertex as its own bytes; the 0.1.101-0.1.103 candidates' switches and the stack profiler ride along, off (2026-12-21, built; its release gate on `.124` passed the same day, not deployed)
 
 Fork `retro3dfx-0104`, three commits on the stacked candidates:
 - `a83861e` merges 0.1.100-stkprof (`e257237`, `RETROGL_PROF_STACK`) onto 0.1.103-ubcolor1
@@ -94,7 +97,10 @@ The frozen Quake III frames were identical at 16 and 32 bpp.
 - three runs of 0.1.100 itself;
 - frozen frames of 0.1.104 on, 0.1.104 off and 0.1.100, which must be the same frame.
 
-**Not yet on hardware as 0.1.104. `.124` still runs 0.1.100 (`aa5b20e2`).**
+**Ran on `.124` as 0.1.104 in that gate on 2026-12-21 and passed** (`vcr-kmd/evidence/perf_1221/icd0104/`):
+Quake III 1024x768x16 +2.8 % and Serious Sam TSE +1.8 % against the same DLL with the switch off,
+every other title equal, the 32 bpp frames identical. **Not deployed: `.124` still runs 0.1.100
+(`aa5b20e2`)**; the deploy is `perf_1221/deploy0104/`, the user's decision.
 
 **Tests.**
 - `test_icd_ubcolor.c` asserts the new default. Against the 0.1.103 header it fails 3 of its 4
@@ -232,9 +238,10 @@ sky the skip default leaves black (`perf_1217/d3sky/`).
 **Build check:** `tools/pe_compare.py` against 0.1.98's DLL: the same 190 imports and 967 exports,
 0 SSE2 instructions.
 
-**Not yet run on hardware.** The on-box run (DOOM 3 with nothing set should log
-`RETROGL_CUBEMAP=doom3 (face: in RETROGL_EMULATE's scope)` and a `cubeface totals` line) is the
-operator's.
+**Run on `.124` on 2026-12-18** (`vcr-kmd/evidence/perf_1218/icd099/`, one boot, cfg 5, `b28e5e02`):
+DOOM 3 640x480x32 12.1 fps like 0.1.98, Quake III 1024x768x32 133.4 against 133.5. With nothing set
+the DOOM 3 log reads `RETROGL_CUBEMAP=doom3 (face: in RETROGL_EMULATE's scope)` and
+`cubeface totals: ... 4510 cube draw(s) drawn on the card face by face`. It stayed as the system ICD.
 
 **3dfx Control Panel 2.4.6** goes with it: the cube map row's default choice reads "On - DOOM 3
 draws skies/reflections face by face (default)", "skip" is a value it can write, and the help says
@@ -1382,7 +1389,7 @@ Original operator plan:
   store, rewrites texels it was not given.
 - 0.1.91's statetex and color16 tests pass unchanged.
 
-## 0.1.91 — 0.1.90 + the 0.1.89 review fixes: a game's generic `GL_COMPRESSED_RGB[A]` stored as FXT1 on a Voodoo4/5, every compressed request counted, `RETROGL_EXT_SHADOW` names a value it does not know (2026-12-15, NOT yet run on hardware)
+## 0.1.91 — 0.1.90 + the 0.1.89 review fixes: a game's generic `GL_COMPRESSED_RGB[A]` stored as FXT1 on a Voodoo4/5, every compressed request counted, `RETROGL_EXT_SHADOW` names a value it does not know (2026-12-15; build `ecfe084e` checked on `.124` the same day, 15:11-15:33, as the system ICD: `vcr-kmd/evidence/perf_1215/aa_rounds/run_icd091.log`)
 
 **What it is.** Fork branch `retro3dfx-091`, commit `841ae17` = a merge of two
 branches that both start at 0.1.89's `676acf3`:
@@ -1770,7 +1777,7 @@ values against `GL/gl.h`/`GL/glext.h`; the format table against
 `fxDDChooseTextureFormat`'s cases; Mesa's own lists; the 0.1.86 reference
 against fork 64f9764; the call site), `tests/python/test_icd_statetex_source.py`.
 
-## 0.1.88 — RETROGL_EXT_SHADOW / RETROGL_EAGER_TEX, both opt-in (2026-12-15, NOT yet measured on hardware)
+## 0.1.88 — RETROGL_EXT_SHADOW / RETROGL_EAGER_TEX, both opt-in (2026-12-15; this build measured on `.124` the same day)
 
 Two switches for the card/bus-bound Quake III cell (1024x768x32, vsync off, 97.5
 fps; the profile put ~17 % of render-thread samples in Glide waiting on the card).
@@ -1892,6 +1899,11 @@ and rely on the hardware's 2PPC broadcast (3dfx's own comment in distate.c) -
 compare screenshots of single-textured content (HUD, sky, models) switch on vs
 off; if anything differs, repeat with `FX_GLIDE_2PPC=-1` to separate 2PPC from
 the shadow.
+
+**Run on `.124` on 2026-12-15** (round 1 in `vcr-kmd/evidence/perf_1215/README.md`, `opt_round1/U0`-`U3`;
+each arm's `results.csv` carries md5 `aef9b508`): Quake III 1024x768x32, neither switch 108.0 fps
+against 0.1.86's 107.8 / 108.4, `RETROGL_EXT_SHADOW=1` 109.7, `RETROGL_EAGER_TEX=1` 107.8, both 109.4.
+`RETROGL_EXT_SHADOW` is on by default since 0.1.89.
 Tests: `tests/native/test_icd_statetex.c`, `tests/python/test_icd_statetex_source.py`.
 
 ## 0.1.86 — no forced LOD bias by default: RtCW +21.5%, Quake III +3.7% (2026-12-06)

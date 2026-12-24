@@ -16,6 +16,32 @@ Same rule as `docs/fleet-inventory.md` and `docs/staged-library.md`: a
 hand-copied benchmark table goes stale the moment another cell is measured,
 and a stale table in an editorial piece is worse than no table.
 
+## Correction 2026-12-24: the card does anti-alias, on our kernel driver
+
+Retraction 0 below says the card never anti-aliased. That was true of what it
+measured: AmigaMerlin 3.1-R11 on `.124` in September
+(`docs/evidence/voodoo5-6000-fsaa/README.md`, 2026-09-15). **In-game AA works on
+the Voodoo 5 6000 since 2026-09-30**, on our clean-room kernel driver `vcr-kmd`
+with our h5 Glide. The fix: vcr-kmd sets `cfgAALfbCtrl` READ_EN on the master
+chip pair, as both of 3dfx's miniports write it (CLAUDE.md;
+`docs/v56k-benchmark-plan.md` §4).
+
+- **2026-09-30, the user at the box:** Quake II at 2x, 4x and 8x, every quit
+  clean and the picture right at every rate
+  (`voodoo-cleanroom/vcr-kmd/evidence/glidelab/aa_vendor_0930/README.md`). The
+  same evening: 4x in Quake III, Counter-Strike 1.6 and UT 436, and 8x in Quake
+  III and UT 436 (`voodoo-cleanroom/vcr-kmd/evidence/glidelab/aa_multigame_0930/README.md`).
+- **2026-12-15, unattended** (`scripts/benchmarks/v56k_aa_round.py`, one setting
+  per clean boot): Quake III 1024x768x32 ran 61.7 fps at 2x, 32.9 at 4x and 12.9
+  at 8x, against 121.8 with no AA on a clean boot
+  (`voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/`, rounds `cfg6_2x`,
+  `cfg7_4x`, `cfg8_8x` and `passB_cfg5`; `docs/v56k-benchmark-plan.md`, resume
+  point 2026-12-15 16:30). Real AA costs fill, and these rounds show that cost.
+
+Nothing below is rewritten: it is the record of what was measured then. This
+file does not change the published articles. Correcting them is outward-facing,
+so it is the operator's decision.
+
 ---
 
 ## The headline result
@@ -232,6 +258,10 @@ reports chips *present*, not chips *ganged* (see retraction 2 below).
   miniport-escape diff between the two boots would answer it.
 
 ### 0. THE AA AXIS IS NOT MEASURED — the card never anti-aliased
+
+> **Correction 2026-12-24:** AA works on this card since 2026-09-30, on our kernel
+> driver - see "Correction 2026-12-24" at the top of this file. This section is
+> the AmigaMerlin 3.1-R11 record, kept as it was written.
 
 **This is the most important correction in the file, and it invalidates every
 AA number this campaign has produced so far.** It belongs near the top of the

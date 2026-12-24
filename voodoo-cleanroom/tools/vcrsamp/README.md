@@ -363,15 +363,18 @@ The VM checks only work when the build VM's agent answers PING at
 127.0.0.1:19898. They use only `C:\vcrsamp_test` and never start, stop or
 reboot the VM.
 
-**Not yet run on `.124`.** `voodoo-cleanroom/vcr-kmd/evidence/perf_1221/ue1prof/`
-holds the step: `run_ue1prof.sh`, `ue1prof.py` and `cells_{ut,ug,dx}.json`.
+**Run on `.124` on 2026-12-22, 02:28-03:04**, with this build (the script refuses any other md5):
+`voodoo-cleanroom/vcr-kmd/evidence/perf_1221/ue1prof/` holds the step (`run_ue1prof.sh`,
+`ue1prof.py`, `cells_{ut,ug,dx}.json`) and its results. Profiled against unprofiled, the
+sampler cost 3.8 % in UT 436 (63.1 / 65.6 fps), 4.4 % in Unreal Gold (172.7 / 180.7) and 7.7 %
+in Deus Ex (126.7 / 137.2). The box was left as found (`box_state_after.txt`).
 
 - It takes one clean cfg 5 boot.
 - Then one round per title: a warm-up, the profiled run (`--nth 2`), and an
   unprofiled run that measures the sampler's cost.
 - The output is icdprof's flat and stack reports and a timeline per title.
-- Its cells were checked only with `v56k_aa_round.py --dry-run`, with every
-  socket connect refused: 0 attempts.
+- Before that run, its cells were checked only with `v56k_aa_round.py --dry-run`,
+  with every socket connect refused: 0 attempts.
 - The script's offline pre-checks (the md5, this README's md5 line, the three
   cells files) pass as written.
 - It runs only when `.124` is in one of its two reviewed states, and it

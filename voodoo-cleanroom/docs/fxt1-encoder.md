@@ -1,8 +1,23 @@
 # FXT1 encoder (ICD 0.1.98, clean-room lane)
 
-**Status (2026-12-17):** fork `retro3dfx-gl` branch `retro3dfx-098-fxt1`
-(`5dbd112` on 0.1.97 `972c3b9`). Measured on the host only; **not yet run on
-hardware.** Test DLL: `voodoo-cleanroom/out/opengl32_retail_v0.1.98-fxt1test.dll`
+**Status (2026-12-24): on `.124` since 2026-12-17, in every ICD since 0.1.98.**
+The change is fork `retro3dfx-gl` branch `retro3dfx-098-fxt1` (`5dbd112` on
+0.1.97 `972c3b9`); with the build tag `c52be77` it went into fork master. It ran
+on `.124` on 2026-12-17 (`vcr-kmd/evidence/perf_1217/icd098/`): the test build
+`44e5ba3d` in one cfg 5 boot against 0.1.97, then the release `c5816ebb` (fork
+master `c52be77`), which became the system ICD at 12:51. On the card the glass t
+bias went from -0.026 to 0.000, and speed and load time stayed 0.1.97's
+("Speed" below; `CHANGELOG.md`, 0.1.98). The fork refs read on 2026-12-24 have
+`5dbd112` in master's head `0faa1de` (0.1.100, `.124`'s system ICD `aa5b20e2`
+since 2026-12-20) and in every later release branch: `retro3dfx-0104` `372aa8a`,
+`retro3dfx-0105` `b42ed8d`, `retro3dfx-0106` `88d45a2` and `retro3dfx-0107-nv10`
+`6406e7a`. 0.1.106-quality (`retro3dfx-0106-quality` `455aae9`) also fixes the
+FXT1 fetch row, the block-rounded width in every texel fetch; its gate passed on
+2026-12-23 and it is not deployed (`README.md` §15.1).
+
+*As first written (2026-12-17):* fork `retro3dfx-gl` branch `retro3dfx-098-fxt1`
+(`5dbd112` on 0.1.97 `972c3b9`). Measured on the host only; not yet run on
+hardware. Test DLL: `voodoo-cleanroom/out/opengl32_retail_v0.1.98-fxt1test.dll`
 (md5 `44e5ba3d5d10f77c7316c4dc979566a0`, 2,883,590 bytes; built with
 `build-mesafx-retail.sh` in a scratch copy, so `.buildnum` was not bumped).
 Against a 0.1.97 build made the same way it has the same imports (190) and
@@ -142,7 +157,9 @@ the new one it is within 0.26 on every game texture.
   XP 2400+. Only the factor (about 12.6x Mesa's) carries over.
 * DOOM 3 compresses at load, so its load time grows by about that factor of
   Mesa's FXT1 encode time. That is the encode share only, not the whole load.
-  It has not been measured on the box.
+  On the box (2026-12-17, `vcr-kmd/evidence/perf_1217/icd098/`, one boot) DOOM
+  3 loaded in 102-111 s against 0.1.97's 96-114 s, and Quake III in 32 s against
+  31 s.
 * If the load time hurts, `RETROGL_FXT1ENC=fast` keeps about half the gain at
   3.5x.
 

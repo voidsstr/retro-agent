@@ -1,5 +1,10 @@
 # FSAA evidence — Voodoo 5 6000 + AmigaMerlin 3.1-R11 on .124 (2026-09-15)
 
+> **Correction 2026-12-24:** these frames are AmigaMerlin 3.1-R11's, and they
+> stand as the record of that stack. In-game AA works on this card since
+> 2026-09-30, on our clean-room kernel driver `vcr-kmd` (`cfgAALfbCtrl` READ_EN on
+> the master chip pair): `docs/specpicks-voodoo5-6000.md`, "Correction 2026-12-24".
+
 Requesting FSAA changes nothing, on **either** rendering path. These are the
 frames behind that claim. Every capture is the ENGINE'S OWN screenshot: the
 agent's GDI `SCREENSHOT` of a Glide exclusive-fullscreen surface returns dark
