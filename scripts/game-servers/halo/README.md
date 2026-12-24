@@ -77,6 +77,24 @@ N distinct keys; seven are vaulted (`fleet-gamekey-halo-pc`, `-3` ... `-8`;
 `-2` is tagged REJECTED deliberately). `scripts/halo/audit_keys.py` reports
 which key each box PLAYS on, as a fingerprint, never a key.
 
+## Proven on hardware (2026-12-24)
+
+`.197` (ADMIN-PC, Windows 7), from its staged tree:
+
+    EXEC cmd /c cd /d "C:\Games\Halo" ^&^& start "" halo.exe -connect 192.168.1.132:2306
+
+The server's player count went 0 -> 1 and the map cycle advanced
+deathisland -> bloodgulch with the client on it. The frame
+(`docs/evidence/halo-retail/197-joined-halo-server-2306.png`) shows the game in
+3D on Blood Gulch with the scoreboard up and the overlay reading
+**`Server IP Address - 192.168.1.132:2306`** - which is the evidence, not the
+player count: a count can be a bot or a stale slot, an address in the frame
+cannot.
+
+`-connect` is also how this is tested with nobody at the keyboard: Halo's menu
+ignores synthetic keyboard input AND absolute clicks, so the shell cannot be
+driven by the agent at all.
+
 ## Files
 
 | | |
