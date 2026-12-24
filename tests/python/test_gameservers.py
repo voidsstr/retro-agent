@@ -745,7 +745,7 @@ def test_serioussam_map_comes_from_mapname_not_maptitle(canned):
 
 
 def _d3_reply(challenge, name=b"NSC Retro Fleet Arena (DOOM 3)",
-              mapname=b"game/mp/d3dm1"):
+              mapname=b"game/mp/d3dm1", players=(), idle=b"0"):
     r"""Build an id Tech 4 infoResponse the way the engine really lays it out.
 
     `\xff\xff` + "infoResponse\0" + the echoed CHALLENGE (4 bytes) + the
@@ -757,10 +757,35 @@ def _d3_reply(challenge, name=b"NSC Retro Fleet Arena (DOOM 3)",
     import struct
     body = b""
     for k, v in ((b"si_name", name), (b"si_map", mapname),
-                 (b"si_maxPlayers", b"4"), (b"gamename", b"baseDOOM-1")):
+                 (b"si_maxPlayers", b"4"), (b"si_idleServer", idle),
+                 (b"gamename", b"baseDOOM-1")):
         body += k + b"\x00" + v + b"\x00"
+    body += b"\x00\x00"                  # empty key AND empty value: dict ends
+    for num, ping, rate, pname in (players or ()):
+        body += (bytes([num]) + struct.pack("<H", ping) + struct.pack("<I", rate)
+                 + pname + b"\x00")
+    body += bytes([32]) + b"\xff\xff\xff\xff"   # MAX_ASYNC_CLIENTS, then OS mask
     return (b"\xff\xffinfoResponse\x00" + struct.pack("<i", challenge)
-            + struct.pack("<I", 0x00010028) + body + b"\x00\x00")
+            + struct.pack("<I", 0x00010028) + body)
+
+
+# The co-op server's REAL reply, captured off 192.168.1.132:27667 on 2026-12-24
+# while it was holding the stuck slot. Everything after "baseDOOM-1" is the
+# whole point: 00 (ends the string), 00 00 (the dict's empty key AND empty
+# value), then clientNum 00, ping 0000, rate 00003e80, "Player", then 0x20.
+_D3_COOP_GHOST_CAPTURE = bytes.fromhex(
+    "ffff696e666f526573706f6e736500"            # \xff\xff "infoResponse\0"
+    "0000000000290001"                          # challenge 0, protocol 1.41
+) + (
+    b"si_idleServer\x001\x00"
+    b"net_serverDedicated\x002\x00"
+    b"fs_game\x00opencoop\x00"
+    b"si_maxPlayers\x004\x00"
+    b"si_map\x00game/mars_city1\x00"
+    b"si_gameType\x00oc_doom3\x00"
+    b"si_name\x00NSC Retro Fleet Co-op (DOOM 3)\x00"
+    b"gamename\x00baseDOOM-1\x00"
+) + bytes.fromhex("0000" "00" "0000" "803e0000") + b"Player\x00" + bytes.fromhex("20ffffffff")
 
 
 def test_idtech4_pairs_start_at_offset_23(monkeypatch):
@@ -785,6 +810,95 @@ def test_idtech4_rejects_a_reply_to_someone_elses_challenge(monkeypatch):
 
     monkeypatch.setattr(gameservers, "_ask", fake_ask)
     assert gameservers.probe_idtech4(27666) is None
+
+
+def _d3_capture_for(payload):
+    """The real capture with OUR challenge pasted in.
+
+    The probe rejects a reply whose echoed challenge is not the one it sent --
+    which is correct and is why the capture cannot be replayed verbatim.
+    """
+    import struct
+    i = len(b"\xff\xffinfoResponse\x00")
+    return (_D3_COOP_GHOST_CAPTURE[:i] + payload[-4:]
+            + _D3_COOP_GHOST_CAPTURE[i + 4:])
+
+
+def test_idtech4_reads_the_player_list_from_the_real_capture(monkeypatch):
+    """The stuck co-op slot, from the bytes the server actually sent.
+
+    Both DOOM 3 rows reported `-` players because the list was never parsed, so
+    a client the server never released was invisible: on 2026-12-24 the co-op
+    server had been advertising this entry for twelve hours after the session
+    ended -- one of four slots gone -- and neither the board nor the watchdog
+    could see it.
+    """
+    monkeypatch.setattr(gameservers, "_ask",
+                        lambda port, payload, *a, **k: (_d3_capture_for(payload), 0.4))
+    r = gameservers.probe_idtech4(27667)
+    assert r["name"] == "NSC Retro Fleet Co-op (DOOM 3)"
+    assert r["map"] == "game/mars_city1"
+    assert r["players"] == 1
+    assert r["bots"] == 0                      # DOOM 3 has no bots
+    assert r["player_list"] == [
+        {"num": 0, "ping": 0, "rate": 16000, "name": "Player"}]
+
+
+def test_idtech4_flags_a_slot_held_while_the_server_calls_itself_idle(monkeypatch):
+    """ping 0 next to si_idleServer=1 is the tell, and it must be SAID.
+
+    The server answers every query perfectly in this state, so liveness alone
+    reports it healthy for as long as the slot stays held.
+    """
+    monkeypatch.setattr(gameservers, "_ask",
+                        lambda port, payload, *a, **k: (_d3_capture_for(payload), 0.4))
+    problem = gameservers.probe_idtech4(27667).get("problem", "")
+    assert "never released" in problem and "Player" in problem
+    assert "1 of 4" in problem
+
+
+def test_idtech4_an_empty_server_is_zero_players_and_no_problem(monkeypatch):
+    def fake_ask(port, payload, timeout=None, host=None):
+        import struct
+        return _d3_reply(struct.unpack("<i", payload[-4:])[0]), 0.5
+
+    monkeypatch.setattr(gameservers, "_ask", fake_ask)
+    r = gameservers.probe_idtech4(27666)
+    assert r["players"] == 0 and r["player_list"] == []
+    assert "problem" not in r
+
+
+def test_idtech4_a_playing_client_is_not_flagged(monkeypatch):
+    """A real player has a ping and the server is not idle -- nothing to report.
+
+    Without this the fix would flag every busy server, which is the failure
+    mode that trains people to ignore the field.
+    """
+    def fake_ask(port, payload, timeout=None, host=None):
+        import struct
+        return _d3_reply(struct.unpack("<i", payload[-4:])[0],
+                         players=((0, 34, 16000, b"Mike"),), idle=b"0"), 0.5
+
+    monkeypatch.setattr(gameservers, "_ask", fake_ask)
+    r = gameservers.probe_idtech4(27666)
+    assert r["players"] == 1 and "problem" not in r
+
+
+def test_idtech4_a_truncated_player_list_is_not_zero_players(monkeypatch):
+    """A list we stopped understanding must read as UNKNOWN, never as empty.
+
+    Reporting 0 would make a probe that lost the format claim every server is
+    deserted -- the reassuring answer, and the wrong one.
+    """
+    def fake_ask(port, payload, timeout=None, host=None):
+        import struct
+        full = _d3_reply(struct.unpack("<i", payload[-4:])[0],
+                         players=((0, 34, 16000, b"Mike"),))
+        return full[:-8], 0.5                  # cut inside the player entry
+
+    monkeypatch.setattr(gameservers, "_ask", fake_ask)
+    r = gameservers.probe_idtech4(27666)
+    assert r is not None and "players" not in r
 
 
 def test_idtech4_ignores_a_quake3_style_reply(monkeypatch):

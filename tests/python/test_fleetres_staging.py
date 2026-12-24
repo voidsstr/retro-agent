@@ -1519,6 +1519,27 @@ def test_no_staged_launcher_caps_doom3():
         assert sf.MARK in text, '%s does not call FLEETRES.BAT' % name
 
 
+def test_doom3_multiplayer_launchers_name_the_box():
+    """Both DOOM 3 launchers that reach other players pass
+    +set ui_name %COMPUTERNAME% (2026-12-24).
+
+    The server reports NAMES, and the name is the only thing that tells two
+    clients apart: four clients called "Player" is what left a held co-op slot
+    unreadable for twelve hours (scripts/game-servers/doom3-coop/README.md).
+    Single-player "Play DOOM 3.bat" deliberately does not carry it - it never
+    appears in anybody's player list, and changing a cvar the player may have
+    set for themselves is not this launcher's business."""
+    want = '+set ui_name %COMPUTERNAME%'
+    for name, (exe, extra) in sf.TITLES['Doom3']['new'].items():
+        args = sf.doom3_args(extra or '')
+        multiplayer = ('+connect' in args) or ('+spawnServer' in args)
+        if multiplayer:
+            assert want in args, '%s does not name the box' % name
+        else:
+            assert want not in args, (
+                '%s is single player and must not set ui_name' % name)
+
+
 def _doom3_launchers():
     return {name: sf.NEW_DOOM3.format(title='t', exe=exe, block=sf.CALL,
                                       normalmaps="\n".join(sf.doom3_normalmaps()),

@@ -533,6 +533,20 @@ def probe_idtech4(port, timeout=DEFAULT_TIMEOUT, host=None):
     stray datagram cannot be read as an answer.
 
     DOOM 3 multiplayer has no bots, so the count is always human.
+
+    THE PLAYER LIST IS PARSED, and that is not a nicety. Without it both DOOM 3
+    rows showed `-` for players, so a client the server never released was
+    invisible: on 2026-12-24 the co-op server had been advertising `client 0,
+    ping 0, name "Player"` for twelve hours after that session ended -- one of
+    four slots gone, with `si_idleServer 1` next to it, and nothing on the
+    board or in the watchdog could see it.
+
+    The dict is terminated by an empty key AND an empty value (two NULs), not
+    one, and the player list follows it: per client a byte clientNum, a short
+    ping, an int rate and a NUL-terminated name, ending at clientNum == 32
+    (MAX_ASYNC_CLIENTS), then the four-byte OS mask. Reading one NUL as the
+    terminator lands the cursor inside the first client's ping and the name
+    comes out as rubbish.
     """
     challenge = int.from_bytes(os.urandom(4), "little", signed=True)
     query = struct.pack("<H", 0xFFFF) + b"getInfo\x00" + struct.pack("<i", challenge)
@@ -541,13 +555,7 @@ def probe_idtech4(port, timeout=DEFAULT_TIMEOUT, host=None):
         return None
     if len(data) < 23 or struct.unpack("<i", data[15:19])[0] != challenge:
         return None
-    fields = data[23:].split(b"\x00")
-    kv = {}
-    for i in range(0, len(fields) - 1, 2):
-        k = fields[i].decode("latin-1", "replace")
-        if not k:
-            break
-        kv[k] = fields[i + 1].decode("latin-1", "replace")
+    kv, i = _idtech4_dict(data, 23)
     if "si_name" not in kv:
         return None
     out = {"name": kv["si_name"], "map": kv.get("si_map", "?"), "rtt_ms": rtt}
@@ -555,7 +563,77 @@ def probe_idtech4(port, timeout=DEFAULT_TIMEOUT, host=None):
         out["max_players"] = int(kv.get("si_maxPlayers", "0"))
     except ValueError:
         pass
+    players = _idtech4_players(data, i)
+    if players is not None:
+        out["players"] = len(players)
+        out["bots"] = 0             # DOOM 3 has no bots
+        out["player_list"] = players
+        idle = kv.get("si_idleServer", "")
+        stuck = [p for p in players if p["ping"] == 0]
+        if idle == "1" and stuck:
+            # Reported, NOT restarted: the watchdog leaves a `problem` row
+            # alone, which is right here -- it must never bounce a server
+            # somebody is playing on. Freeing the slot is a restart of the
+            # unit; see scripts/game-servers/doom3-coop/README.md.
+            out["problem"] = (
+                "%d of %s client slot(s) held by a client the server never "
+                "released (%s, ping 0) while si_idleServer=1"
+                % (len(stuck), kv.get("si_maxPlayers", "?"),
+                   ", ".join(p["name"] or "?" for p in stuck)))
     return out
+
+
+def _idtech4_dict(data, i):
+    """id Tech 4 key/value dict -> (dict, offset just past its terminator).
+
+    Terminated by an empty key AND an empty value, i.e. two NULs. Returns the
+    offset of the player list that follows.
+    """
+    kv = {}
+    while i < len(data):
+        e = data.find(b"\x00", i)
+        if e < 0:
+            return kv, len(data)
+        k = data[i:e].decode("latin-1", "replace")
+        i = e + 1
+        e = data.find(b"\x00", i)
+        if e < 0:
+            return kv, len(data)
+        v = data[i:e].decode("latin-1", "replace")
+        i = e + 1
+        if not k:
+            return kv, i            # empty key + its empty value: dict ends
+        kv[k] = v
+    return kv, i
+
+
+_IDTECH4_END_OF_PLAYERS = 32        # MAX_ASYNC_CLIENTS
+
+
+def _idtech4_players(data, i):
+    """The player list after the dict: clientNum, ping, rate, name per client.
+
+    None when the list is absent or malformed - which must NOT read as zero
+    players, or a probe that stopped understanding the reply would quietly
+    report every server as empty.
+    """
+    players = []
+    while i < len(data):
+        cn = data[i]
+        if cn == _IDTECH4_END_OF_PLAYERS:
+            return players
+        if i + 7 > len(data):
+            return None
+        ping, rate = struct.unpack_from("<HI", data, i + 1)
+        e = data.find(b"\x00", i + 7)
+        if e < 0:
+            return None
+        players.append({"num": cn, "ping": ping, "rate": rate,
+                        "name": data[i + 7:e].decode("latin-1", "replace")})
+        i = e + 1
+        if len(players) > _IDTECH4_END_OF_PLAYERS:
+            return None
+    return None
 
 
 # Torque request -> expected response type. Tribes 2 answers a ping (0x0E) with

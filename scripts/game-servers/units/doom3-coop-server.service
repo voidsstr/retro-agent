@@ -6,9 +6,24 @@ Wants=network-online.target
 [Service]
 Type=simple
 WorkingDirectory=/home/voidsstr/doom3-coop-server
+# RECLAIM THE CONTAINER NAME BEFORE STARTING, AND WAIT FOR IT.
+#
+# `docker run --rm --name X` fails with exit 125, "container name is already in
+# use", whenever X still exists -- and a SIGKILLed client (a stop that timed
+# out) leaves it behind. That took this unit down on 2026-12-23.
+#
+# A single `docker rm -f` is NOT enough, measured 2026-12-24: the leftover sat
+# in Docker's `Dead` state and `rm -f` answered "removal of container X is
+# already in progress", exit 1, while the next `docker run` still hit 125. With
+# Restart=always the retries then RACED that in-progress removal and kept it
+# from completing -- three failed starts in 40 s, and the name freed within a
+# second of the loop being stopped. So wait for the name to actually go away.
+ExecStartPre=-/usr/bin/docker rm -f d3coopsrv
+ExecStartPre=/bin/bash -c 'for i in $(seq 60); do docker inspect d3coopsrv >/dev/null 2>&1 || exit 0; sleep 1; done; echo "container name d3coopsrv never freed" >&2; exit 1'
 ExecStart=/home/voidsstr/doom3-coop-server/_run/run-d3coop-server.sh
 ExecStop=/usr/bin/docker stop -t 10 d3coopsrv
 Restart=always
+TimeoutStopSec=45
 RestartSec=20
 StandardOutput=append:/home/voidsstr/doom3-coop-server/server.log
 StandardError=append:/home/voidsstr/doom3-coop-server/server.log

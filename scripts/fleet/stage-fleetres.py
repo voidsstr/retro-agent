@@ -2168,13 +2168,21 @@ TITLES = {
                 "DOOM3.exe",
                 '+set si_name "Fleet DOOM 3" +set si_map "game/mp/d3dm1" '
                 '+set si_gameType "Deathmatch" +set si_maxPlayers 4 '
-                '+set net_LANServer 1 +spawnServer'),
+                '+set net_LANServer 1 +set ui_name %COMPUTERNAME% '
+                '+spawnServer'),
             # Co-op: OpenCoop (opencoop/, needs the 1.3.1 tree) joined straight
             # to the always-on campaign server on the dev host, so a player
             # drops into the game in progress. scripts/game-servers/doom3-coop/
+            # ui_name is the box's own name: the server reports NAMES, and
+            # four clients all called "Player" cannot be told apart - which is
+            # what hid a slot the co-op server never released for twelve hours
+            # (scripts/game-servers/doom3-coop/README.md). ui_name is
+            # CVAR_ARCHIVE, so a +set survives the DoomConfig.cfg exec the same
+            # way r_mode does.
             "Play DOOM 3 - Co-op.bat": (
                 "DOOM3.exe",
-                '+set fs_game opencoop +connect 192.168.1.132:27667'),
+                '+set fs_game opencoop +set ui_name %COMPUTERNAME% '
+                '+connect 192.168.1.132:27667'),
         },
         "launch_txt": [
             ("Play DOOM 3.bat", "DOOM 3", "DOOM3.exe"),
