@@ -1281,3 +1281,60 @@ def test_halo_mp_is_two_ports_clear_of_the_coop_server():
         assert 2303 in _EXTRA_PORTS.get(row["unit"], []), (
             "%s: declare the 2303 every haloceded.exe binds, in _EXTRA_PORTS and "
             "_SHARED_EXTRA_PORTS, so the clash test can see it" % row["unit"])
+
+
+# ---------------------------------------------------------------------------
+# Every docker unit must be able to RESTART (2026-12-24)
+#
+# `docker run --rm --name X` exits 125, "container name is already in use",
+# whenever X still exists, and a stop that timed out leaves it behind. That is
+# not a theoretical risk: it took doom3-server down on 2026-12-23, and on
+# 2026-12-24 the leftover sat in docker's Dead state where `rm -f` answers
+# "removal already in progress" while Restart=always raced that removal and
+# kept it from completing. The guard is therefore TWO ExecStartPre lines - a
+# reclaim AND a wait - and a unit that has only the first one is the version
+# that was measured to be insufficient.
+#
+# This is a unit-FILE test, so it also catches the next server somebody adds.
+# ---------------------------------------------------------------------------
+
+_UNITS_DIR = os.path.join(_GS_DIR, "units")
+
+
+def _docker_units():
+    out = []
+    for name in sorted(os.listdir(_UNITS_DIR)):
+        if not name.endswith(".service"):
+            continue
+        text = open(os.path.join(_UNITS_DIR, name)).read()
+        if "docker run" in text or "docker stop" in text:
+            out.append((name, text))
+    return out
+
+
+def test_there_are_docker_units_to_check():
+    """A test that silently checks nothing passes forever."""
+    assert len(_docker_units()) >= 10
+
+
+@pytest.mark.parametrize("name,text", _docker_units(), ids=lambda v: v if isinstance(v, str) and v.endswith(".service") else "")
+def test_a_docker_unit_reclaims_its_container_name_and_waits(name, text):
+    import re
+    m = re.search(r"^ExecStop=.*docker stop(?: -t \d+)? (\S+)\s*$", text, re.M)
+    assert m, "%s: no `docker stop <name>` line, so the container name is unknown" % name
+    container = m.group(1)
+
+    pre = re.findall(r"^ExecStartPre=(.*)$", text, re.M)
+    assert any("docker rm -f %s" % container in p for p in pre), (
+        "%s does not reclaim the container name %s before starting - a leftover "
+        "container makes `docker run --rm --name` exit 125 and the unit never "
+        "comes back" % (name, container))
+    assert any("docker inspect %s" % container in p for p in pre), (
+        "%s reclaims %s but does not WAIT for the name: one `docker rm -f` is "
+        "not enough, the removal can be in progress while the next `docker "
+        "run` still fails" % (name, container))
+
+    assert "TimeoutStopSec=" in text, (
+        "%s has no TimeoutStopSec - the game under Wine does not exit on "
+        "SIGTERM and `docker stop -t 10` needs room to finish inside systemd's "
+        "stop timeout, or the container is SIGKILLed and left behind" % name)
