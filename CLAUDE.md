@@ -692,7 +692,7 @@ whether anything is down — walk past the monitor.
 | `retro-knowledge` | `--user` | **shared memory for every chat** - the one writer of `~/.retro-fleet/knowledge/{memory,index}.db`: every chat turn, `/remember` note and digest, plus the fleet records, the host and the code of the indexed repos, redacted then searchable (FTS5 + CPU embeddings) over a socket the brain queries per prompt; the brain degrades to read-only keyword search when it is down. Docs: [`scripts/README-knowledge.md`](scripts/README-knowledge.md) |
 | `retro-omen-fan` | system | root owner of the host's case fans (HP WMI, board 8D2C): status + AUTO/MAX-with-lease only, socket `/run/retro-omen-fan/omen.sock`, hands-off while the omenfan TUI runs; installed from a root-owned copy in `/opt` by `scripts/omen/install-omen-fan-service.sh` (sudo). Its first fan change loads `acpi_call` (out-of-tree: taints the kernel O+E - note it in crash triage) |
 | `retro-gameindex` | `--user` | **the favourites agent** — keeps every box's in-game server list full of live servers |
-| `retro-gameservers-watch` | `--user` | **game-server watchdog** — probes all 33 servers every 20s and restarts what dies |
+| `retro-gameservers-watch` | `--user` | **game-server watchdog** — probes all 34 servers every 20s and restarts what dies |
 | `retro-dosgames-http` | `--user` | HTTP bridge for the DOS game catalog |
 | `retro-pxe` | system | proxyDHCP + TFTP for network-installing the fleet |
 | `retro-dashboard-collector` | system | gathers everything into `/run/retro-dashboard/state.json` |
@@ -770,9 +770,9 @@ time the retro machines are switched off.
 
 ### The game servers have two process managers
 
-Thirty-two are `systemd --user` units; **Tribes 2 is a docker container**
+Thirty-three are `systemd --user` units; **Tribes 2 is a docker container**
 (`tribes2-server`), because it needs a 2001 userland. **Seventeen** of the
-thirty-two run a WINDOWS binary under Wine inside a container while still being
+thirty-three run a WINDOWS binary under Wine inside a container while still being
 an ordinary user unit (`descent3-server`, `farcry-server`, `doom3-server`,
 `doom3-coop-server`, `deusex-server`, `unrealgold-server`, `ut2003-server`,
 `ssam-tfe-server`, `ssam-tse-server`, `shogo-server`, `carmageddon2-server`,

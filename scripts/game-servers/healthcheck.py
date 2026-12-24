@@ -259,6 +259,9 @@ CHECKS = [
     # lists it. :27963 is deliberate: the Q3 engine's LAN scan broadcasts to
     # 27960-27963 only, so a port outside that range would never self-announce.
     ("rtcw-server",        "Return to Castle Wolfenstein", 27963, q3),
+    # Call of Duty 2 1.0 - plain Q3 getstatus. Registered 2026-12-24; it had
+    # been running, disabled and unlisted.
+    ("cod2-server",        "Call of Duty 2",      28960, q3),
     ("quake2-server",      "Quake 2",             27910, q2),
     ("quake1-server",      "Quake 1 (NetQuake)",  26000, nq),
     ("quakeworld-server",  "QuakeWorld",          27502, qw),

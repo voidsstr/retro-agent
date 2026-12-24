@@ -1346,3 +1346,60 @@ def test_a_docker_unit_reclaims_its_container_name_and_waits(name, text):
         "%s has no TimeoutStopSec - the game under Wine does not exit on "
         "SIGTERM and `docker stop -t 10` needs room to finish inside systemd's "
         "stop timeout, or the container is SIGKILLed and left behind" % name)
+
+
+# ---------------------------------------------------------------------------
+# A unit file with no row on the board (2026-12-24)
+#
+# `cod2-server` was found `active` and `disabled`, answering a Q3 getstatus on
+# UDP 28960, with no row in SERVERS at all. Both halves are faults and they
+# compound: nothing on the status wall showed it, so its absence after a reboot
+# would have looked like nothing at all. This file's own header says a server
+# the board cannot see is worse than a missing one, because the board reads
+# complete - so the general guard is that a unit file must either be on the
+# board or be explicitly excused, by name, with a reason.
+#
+# Add to the excuse list ONLY something that is not a game server, and say why.
+# An excuse for a thing that IS one renders a real outage as silence.
+# ---------------------------------------------------------------------------
+
+_UNITS_NOT_ON_THE_BOARD = {
+    # not a game server
+    "retro-autodeploy": "the library-sync service, not a game server",
+    # a2s translation proxy; gameservers.py tracks the proxies separately,
+    # in its own PROXIES table, not as a server row.
+    "a2s-proxy-ts": "an a2s browser proxy - gameservers.py has a PROXIES table",
+    # A deliberate rollback artefact. Its own Description says "ROLLBACK ONLY,
+    # keep disabled" and it would fight unrealgold-server for the same port.
+    "unrealgold227-server": "a disabled rollback unit for unrealgold-server",
+}
+
+
+def _repo_unit_files():
+    return {n[:-len(".service")] for n in os.listdir(_UNITS_DIR)
+            if n.endswith(".service")}
+
+
+def test_every_unit_file_is_on_the_board_or_explicitly_excused():
+    on_board = {r["unit"] for r in gameservers.SERVERS}
+    orphans = _repo_unit_files() - on_board - set(_UNITS_NOT_ON_THE_BOARD)
+    assert not orphans, (
+        "unit file(s) with no row in gameservers.SERVERS, so a running server "
+        "is invisible on the status wall and its absence after a reboot looks "
+        "like nothing: %s. Add a row, or an entry to _UNITS_NOT_ON_THE_BOARD "
+        "with the reason it is not a game server." % sorted(orphans))
+
+
+def test_the_excuse_list_does_not_excuse_a_registered_server():
+    """An excuse must never shadow a real row - that is how a server ends up
+    both listed and excused, and the next person deletes the wrong one."""
+    on_board = {r["unit"] for r in gameservers.SERVERS}
+    both = on_board & set(_UNITS_NOT_ON_THE_BOARD)
+    assert not both, "excused AND on the board: %s" % sorted(both)
+
+
+def test_the_excuse_list_names_only_units_that_exist():
+    """A stale excuse is dead weight that outlives the thing it excused."""
+    stale = set(_UNITS_NOT_ON_THE_BOARD) - _repo_unit_files()
+    assert not stale, (
+        "excuse(s) for unit file(s) that no longer exist: %s" % sorted(stale))

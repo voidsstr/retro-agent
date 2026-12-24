@@ -1033,6 +1033,16 @@ SERVERS = [
     # and the bots' names carry a ^4[BOT]^7 prefix.
     {"unit": "rtcw-server",        "label": "RTCW",            "engine": "q3",
      "probe": "q3",  "port": 27963, "join": 27963},
+    # Call of Duty 2 1.0, Wine in Docker. REGISTERED 2026-12-24, long after it
+    # was built: the unit was `active` and `disabled`, and absent from this
+    # table - so it answered players while being invisible on the board AND
+    # would not have come back after a reboot. That is the exact failure this
+    # file's header warns about; an unregistered running server is worse than a
+    # missing one, because the board reads complete. Plain Q3 getstatus
+    # (protocol 115, `sv_hostname`/`mapname`), so the stock q3 probe reads it.
+    # No bots: CoD2 1.0 has no bot system.
+    {"unit": "cod2-server",        "label": "Call of Duty 2",  "engine": "cod2",
+     "probe": "q3", "port": 28960, "join": 28960},
     {"unit": "quake2-server",      "label": "Quake 2",         "engine": "q2",
      "probe": "q2",  "port": 27910, "join": 27910},
     # NetQuake, not QuakeWorld. GLQUAKE.EXE cannot join 27502 and mvdsv cannot
