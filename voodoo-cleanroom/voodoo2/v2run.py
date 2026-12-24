@@ -44,8 +44,16 @@ never carries either flag (v2batch.py refuses one that does). The verdict is res
 
 Rules this follows (CLAUDE.md, the Win9x sections): agent-internal commands
 plus LAUNCH only - no EXEC of a shell; DOWNLOAD to read a file; a LAUNCH line
-under 127 characters; a graceful close; RETRO_CHAT.EXE stopped for the run and
-started again. A Quake II that does not quit is asked to by console - typed only
+under 127 characters; a graceful close. RETRO_CHAT.EXE, the box's chat client,
+is LEFT RUNNING, and the run says so (results.json "chat_client", and a line on
+stdout): it is a console program, and on Win98 a PROCKILL of one orphans its
+DOS VM (WINOA386.MOD), after which Windows will not shut down until someone is
+at the box (.243, 2026-12-23). Until then this runner stopped it for the run
+and started it again. A chat client that is gone, or another one, after the run
+is a restore_error. The DOS-box sweep after the run (scripts/fleet/win9xclose.py)
+is skipped when it could close a window that must stay (sweep_hazard: the chat
+client's console, the agent's, Program Manager) or press a Shut Down dialog's
+default button. A Quake II that does not quit is asked to by console - typed only
 while quake2.exe has the focus - and then: a fault dialog over it is closed with
 its own Close button (hlrun.py's way; a faulted Win9x process is never
 PROCKILLed), any other dialog is left alone and the run says so (restore_error:
@@ -662,6 +670,87 @@ def names(proclist_json):
     return [p["name"].split("\\")[-1].upper() for p in json.loads(proclist_json)]
 
 
+# ---- the box's chat client is never stopped (.243, 2026-12-23) ----------------------------------
+CHAT_IMAGE = "RETRO_CHAT.EXE"       # agent/tools/retro_chat.c; the agent starts it at logon
+CHAT_TITLE = "Retro Chat"           # the title it gives its console (retro_chat.c SetConsoleTitleA)
+CHAT_WHY = ("left running: a console program - on Win98 a PROCKILL of one orphans its DOS VM "
+            "(WINOA386.MOD), after which Windows will not shut down or restart until someone is at "
+            "the box (agent 1.85.4, agent/src/handlers.c; .243, 2026-12-23). Its polls wait parked "
+            "in the agent")
+
+
+def _procs(proclist_json):
+    j = json.loads(proclist_json)
+    return j if isinstance(j, list) else j.get("processes", [])
+
+
+def chat_client(proclist_json):
+    """the chat client in a PROCLIST answer: {"running", "pids", "vm_pids"}, pids unsigned (WINLIST
+    gives a Win9x pid signed). vm_pids: the WINOA386.MOD processes it parents - Win98 runs a console
+    program's console in one, and a WINLIST window may carry that pid rather than the program's"""
+    procs = _procs(proclist_json)
+
+    def base(p):
+        return str(p.get("name", "")).split("\\")[-1].upper()
+    pids = sorted(int(p["pid"]) & 0xFFFFFFFF for p in procs if base(p) == CHAT_IMAGE)
+    vms = sorted(int(p["pid"]) & 0xFFFFFFFF for p in procs if base(p) == "WINOA386.MOD"
+                 and p.get("parent_pid") is not None and (int(p["parent_pid"]) & 0xFFFFFFFF) in pids)
+    return {"running": bool(pids), "pids": pids, "vm_pids": vms}
+
+
+def is_chat_window(w, chat):
+    """a WINLIST window of the RUNNING chat client: its pid or its console VM's (modulo 2**32), or
+    the title it gives its console"""
+    if not (chat or {}).get("running"):
+        return False
+    pid = w.get("pid")
+    if pid is not None and (int(pid) & 0xFFFFFFFF) in set(chat["pids"]) | set(chat["vm_pids"]):
+        return True
+    return str(w.get("title", "")).strip().upper() == CHAT_TITLE.upper()
+
+
+SHUTDOWN_WORDS = ("SHUT DOWN", "LOG OFF")
+
+
+def sweep_hazard(windows, mine, chat, foreign):
+    """why scripts/fleet/win9xclose.close_dos_boxes must not run now, or None when it may.
+
+    It closes, or answers with the default key, every class tty or #32770 window that its
+    foreign(windows, mine) returns, through WINKEY9X - which acts on the first visible window
+    whose title CONTAINS the one it is given (scripts/fleet/win9x/winkey9x.c). So it must not run
+    when
+      - a window it would close is the running chat client's. foreign() spares the pids of
+        RETRO_AGENT/RETRO_CHAT and the title 'retro_chat'; the chat client titles its console
+        "Retro Chat", and a console window may carry its WINOA386.MOD VM's pid. Which one WINLIST
+        gives for a live chat client on .243 has not been seen: checked here, never assumed;
+      - a title it would close is part of the title of a window it must leave (the agent's console,
+        whose title is the last command the agent EXECed in it; the chat client's; Program Manager,
+        where a WM_CLOSE opens Win98's Shut Down dialog; any other it leaves alone);
+      - a Shut Down or Log Off dialog is up: it would press that dialog's default button;
+      - a window it would close has a blank title: every title CONTAINS "", so WINKEY9X would act
+        on whichever visible window it meets first.
+    windows: WINLIST's; mine: win9xclose.agent_pids(PROCLIST); chat: chat_client(PROCLIST)."""
+    go, stay = [], []
+    for w in windows:
+        closes = bool(foreign([w], mine))
+        if closes and is_chat_window(w, chat):
+            return "it would close the chat client's console %r (pid %s)" % (w.get("title"), w.get("pid"))
+        if closes and not str(w.get("title") or "")[:40].strip():
+            return "a window it would close has a blank title %r (class %s, pid %s): WINKEY9X could act " \
+                   "on any window" % (w.get("title"), w.get("class"), w.get("pid"))
+        if closes and w.get("class") == "#32770" and any(
+                k in str(w.get("title", "")).upper() for k in SHUTDOWN_WORDS):
+            return "a %r dialog is up: the sweep would press its default button" % w.get("title")
+        (go if closes else stay).append(w)
+    for g in go:
+        t = str(g.get("title", ""))[:40].upper()
+        for s in stay:
+            if t and t in str(s.get("title", "")).upper():
+                return "WINKEY9X %r could act on %r (class %s, pid %s), a window that must stay" % (
+                    g.get("title"), s.get("title"), s.get("class"), s.get("pid"))
+    return None
+
+
 def run_bat(game_dir, exe, args, trace, shot_prefix, shot_list, env):
     """The batch the game starts from. COMMAND.COM dialect (Win98): no cd /d,
     no %~dp0; the drive is changed on its own line."""
@@ -1023,11 +1112,11 @@ class Refused(RuntimeError):
 async def restore(box, res, a, gd, cfg, cfg_saved, cfg_touched, launched, stage, saved, touched, out,
                   chat, c):
     """put back what this run changed, each step guarded: an exception is a restore_error ("restore
-    not verified: ..."), never a silent skip of the steps after it"""
+    not verified: ..."), never a silent skip of the steps after it. chat: chat_client() as the run
+    began - the chat client is never stopped, so nothing here starts it (chat_after checks it)"""
     try:
         if await box.running(IMAGE):
-            add_restore_error(res, "quake2.exe still running - the game folder was left as it is%s" % (
-                " and retro_chat.exe was not started again" if chat else ""))
+            add_restore_error(res, "quake2.exe still running - the game folder was left as it is")
             return
     except Exception as e:  # noqa: BLE001
         add_restore_error(res, "restore not verified: PROCLIST failed (%s) - nothing was put back" % e)
@@ -1061,20 +1150,65 @@ async def restore(box, res, a, gd, cfg, cfg_saved, cfg_touched, launched, stage,
         add_restore_error(res, "restore not verified: bench.cfg / DESKFIX9 (%s)" % e)
     try:
         import win9xclose
-        closed = []
-        left = await win9xclose.close_dos_boxes(c, log=lambda *x: closed.append(" ".join(map(str, x)).strip()))
-        if closed:
-            res["dos_boxes_closed"] = closed     # what it closed or answered is on record
-        if left:
-            res["dos_boxes_left"] = left
+        st, d = await box.cmd("PROCLIST")
+        if st == 0xFF:
+            raise RuntimeError("PROCLIST -> %r" % d[:120])
+        now = chat_client(d)
+        mine = win9xclose.agent_pids(d)
+        wl = await box.winlist()
+        wins = None
+        if wl is not None:
+            j = json.loads(wl)
+            wins = j if isinstance(j, list) else j.get("windows", [])
+        if wins is not None:
+            # how WINLIST names the chat client's console on this box (by its pid or its VM's)
+            res.setdefault("chat_client", {})["windows"] = [
+                {k: w.get(k) for k in ("hwnd", "title", "class", "pid")} for w in wins if is_chat_window(w, now)]
+        if (chat or {}).get("running") and not now["running"]:
+            why = "the chat client was running when the run began and is not now - nothing closed"
+        elif wins is None:
+            why = "WINLIST could not be read - nothing closed blind"
+        else:
+            why = sweep_hazard(wins, mine, now, win9xclose.foreign)
+        if why:
+            res["dos_box_sweep"] = "skipped: %s" % why
+        else:
+            closed = []
+            left = await win9xclose.close_dos_boxes(c, log=lambda *x: closed.append(" ".join(map(str, x)).strip()))
+            res["dos_box_sweep"] = "ran"
+            if closed:
+                res["dos_boxes_closed"] = closed     # what it closed or answered is on record
+            if left:
+                res["dos_boxes_left"] = left
     except Exception as e:  # noqa: BLE001
         res["dos_box_close_error"] = str(e)
-    if chat:
-        try:
-            await asyncio.sleep(3)
-            await box.cmd(r"LAUNCH C:\RETRO_AGENT\retro_chat.exe")
-        except Exception as e:  # noqa: BLE001
-            add_restore_error(res, "restore not verified: retro_chat.exe not started again (%s)" % e)
+
+
+async def chat_after(box, res, chat):
+    """the chat client as the run leaves it (results.json "chat_client" "after"). One that was
+    running as the run began and is gone, or runs under another pid, is a restore_error: this run
+    never stops or starts it, so a person at the box or a fault did - and a batch stops there."""
+    rec = res.setdefault("chat_client", {})
+    try:
+        st, d = await box.cmd("PROCLIST")
+        if st == 0xFF:
+            raise RuntimeError("PROCLIST -> %r" % d[:120])
+        rec["after"] = after = chat_client(d)
+    except Exception as e:  # noqa: BLE001
+        if (chat or {}).get("running"):
+            add_restore_error(res, "restore not verified: %s after the run (%s)" % (CHAT_IMAGE, e))
+        return
+    if not (chat or {}).get("running"):
+        return
+    if not after["running"]:
+        add_restore_error(res, "%s was running when the run began (pid %s) and is not now - this run "
+                               "never stops it: a person at the box, or it died; nothing was started in "
+                               "its place" % (CHAT_IMAGE, ", ".join(map(str, chat["pids"]))))
+    elif after["pids"] != chat["pids"]:
+        add_restore_error(res, "%s ran as pid %s when the run began and as pid %s now - this run never "
+                               "stops or starts it: something else did" % (
+                                   CHAT_IMAGE, ", ".join(map(str, chat["pids"])),
+                                   ", ".join(map(str, after["pids"]))))
 
 
 async def main():
@@ -1195,7 +1329,7 @@ async def main():
     await c.connect(SECRET, timeout=20.0)
     box = Box(c)
     saved = {}
-    chat = False
+    chat = {}             # chat_client() as the run began: never stopped, never started (CHAT_WHY)
     try:
         res["hwprofile"] = json.loads(await box.ok("HWPROFILE"))
         # step C on silicon never by accident: judged against the glide2x.dll the game will load,
@@ -1222,9 +1356,10 @@ async def main():
             raise Refused(why)
         began = True
         st, d = await box.cmd("PROCLIST")
-        chat = "RETRO_CHAT.EXE" in names(d)
-        if chat:
-            await box.kill("RETRO_CHAT.EXE")
+        chat = chat_client(d)
+        res["chat_client"] = dict(chat, image=CHAT_IMAGE, left_running=True, why=CHAT_WHY)
+        print("%s %s" % (CHAT_IMAGE, "runs (pid %s): %s" % (", ".join(map(str, chat["pids"])), CHAT_WHY)
+                         if chat["running"] else "is not running"), flush=True)
         if await box.running("QUAKE2.EXE"):
             raise RuntimeError("quake2.exe is already running on the box - not starting a second")
 
@@ -1410,6 +1545,7 @@ async def main():
             if began:
                 await restore(box, res, a, gd, cfg, cfg_saved, cfg_touched, launched, stage, saved,
                               touched, out, chat, c)
+                await chat_after(box, res, chat)
         finally:
             await c.close()
             with open(os.path.join(out, "results.json"), "w") as f:

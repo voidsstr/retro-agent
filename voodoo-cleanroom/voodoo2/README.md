@@ -312,6 +312,9 @@ with the box not put back, and still look fine. The tools now refuse those.
 | `tools/probejudge.py` | `plans/xport2_probe.json`: PASS only when the transport answered with ABI 1, 44 bytes, flags 0 and a layout step C could use, no packet in any log, the box put back | [V] `test_v2_gate_stepb.py` (12 failure cases) |
 | `tools/shotmatch.py --batch` | a window whose run is no evidence (an `unverified` line, no `results.json`, a packet) is UNVERIFIED | [V] `test_shotmatch.py` |
 | `tools/timer9xclose.py` | closes a finished `TIMER9X.EXE` DOS box, gracefully, and only that; **never a window owned by the agent's own process**, whatever its title (below: on `.243` the TIMER9X window IS the agent's console) | [V] `test_v2_timer9xclose.py` |
+| `v2run.py` | **never stops `RETRO_CHAT.EXE`** (below). `results.json` `chat_client` and a stdout line say it ran; the chat client gone or replaced after the run is a `restore_error`; the DOS-box sweep is skipped (`dos_box_sweep`) when it could close the chat console, act on a window that must stay, or press a Shut Down dialog's default button. It kills nothing but `QUAKE2.EXE` | [V] `test_v2run_proves_its_driver.py` (10 tests, each fails on the old `v2run.py`) |
+| `tools/box243.py` | read-only, before a job and between its steps. `pre` PROVES "nothing Glide in this boot" from the agent's log after the last `AGENTRUN.BAT` boot line (a command clears only when it is known to run no Glide; a click or an unknown `EXEC` leaves it UNPROVEN) and from the Quake II folder's write times; both modes stop on a dialog, a game, an orphaned DOS VM, a busy GAMESYNC, the wrong box or no deployhold; `check` also stops on a new window or process, the agent or chat client gone or restarted, a lower uptime or a new console control event | [V] `test_v2_box243.py` (45 tests) |
+| `gate.py`, `tools/inertjudge.py` | "one clean boot" is `summary.json` `reboot: true` (or `safe-reboot` in the batch log). A batch run without `--reboot` FAILs that check and nothing else; no flag accepts a power-on boot that `box243.py` proved | [V] dry run, 2026-12-23 |
 
 **The `TIMER9X.EXE` window on `.243` is the AGENT'S OWN CONSOLE (corrected 2026-12-23, hardware phase).**
 The review called it a finished DOS box and wrote `timer9xclose.py` to close it. It is not one, and
@@ -337,6 +340,20 @@ closing it would have stopped the agent (WM_CLOSE on the agent's console is `CTR
   own console by pid, never by title; a dialog still stops it whoever owns it. [V] pkttime then ran
   (`results/mglx1223/`).
 - After the next reboot the console reads `RETRO_~2` again, until the next EXEC retitles it.
+
+**`v2run.py` leaves the chat client running (2026-12-23, night).** It used to `PROCKILL RETRO_CHAT.EXE`
+before each run and `LAUNCH` it again after.
+- [V] On Win98 a Win32 console program's console is a DOS VM, `WINOA386.MOD`, whose PROCLIST parent is the
+  program. The morning's PROCLIST on `.243` held a `WINOA386.MOD` (4294887043) whose parent was gone, and
+  the untitled console in the foreground was its window (`results/mglx1223/state/pre_065032.json`).
+- [I] Win98 will not shut down while a DOS VM runs, and the 07:07 `safe-reboot.py` reboot went down and
+  never came back until someone was at the box. That orphan is the likely reason; it is not proven.
+- So the run never stops it. Its polls wait parked in the agent (agent 1.85.0+). Timings taken with it
+  running are compared only within their own batch: earlier `.243` rows had it stopped.
+- [I] How WINLIST attributes a live chat client's console is not observed: the agent's console carries the
+  agent's pid, so the chat console probably carries the chat client's. If it carries its DOS VM's,
+  `win9xclose.py` would treat it as a DOS box to close (its shell titles list `retro_chat`, but the
+  console's title is `Retro Chat`), so `v2run.py` skips the sweep then and says so.
 
 ### Reading the emulated chip when it stops: `tools/vmsup.py`
 

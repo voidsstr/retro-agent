@@ -416,17 +416,30 @@ class FakeBox:
         return 0xFF, b"ERR unknown command " + verb.encode()
 
 
-async def _no_dos_boxes(c, log=None):
-    return []
+def _win9xclose_real():
+    """scripts/fleet/win9xclose.py itself: v2run's sweep check uses its agent_pids and foreign"""
+    spec = importlib.util.spec_from_file_location("win9xclose_real", ROOT / "scripts" / "fleet" / "win9xclose.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
 
 
 def run_main(v2, monkeypatch, tmp_path, box, args):
+    """v2run.main() against `box`; win9xclose's close_dos_boxes does nothing and is recorded in
+    box.sweeps (its agent_pids and foreign are the real ones)"""
     async def at_once(*a, **k):
         return None
+    real = _win9xclose_real()
+    box.sweeps = []
+
+    async def no_dos_boxes(c, log=None, **kw):
+        box.sweeps.append(kw)
+        return []
     monkeypatch.setattr(v2, "RetroConnection", lambda host, port: box)
     monkeypatch.setattr(v2, "HERE", str(tmp_path))
     monkeypatch.setattr(v2, "asyncio", types.SimpleNamespace(sleep=at_once))
-    monkeypatch.setitem(sys.modules, "win9xclose", types.SimpleNamespace(close_dos_boxes=_no_dos_boxes))
+    monkeypatch.setitem(sys.modules, "win9xclose", types.SimpleNamespace(
+        close_dos_boxes=no_dos_boxes, agent_pids=real.agent_pids, foreign=real.foreign))
     monkeypatch.setattr(sys, "argv", ["v2run.py", "--host", "fake", "--poll", "0", "--timeout", "5",
                                       "--game-dir", GD] + args)
     try:
@@ -875,6 +888,207 @@ def test_an_exception_before_the_save_loop_touches_no_file(v2, monkeypatch, tmp_
         run_main(v2, monkeypatch, tmp_path, box,
                  ["--gl-driver", "mgl148", "--gl-dll", gl, "--dll", glide, "--cvar", "s_initsound=0"])
     assert box.files == {k.lower(): v for k, v in files.items()}
+
+
+# ---- the box's chat client is never stopped (.243, 2026-12-23) ---------------------------------
+# v2run.py stopped RETRO_CHAT.EXE with a PROCKILL before every run and started it again after. It
+# is a console program: on Win98 its console is a WINOA386.MOD DOS VM, a PROCKILL orphans that VM,
+# and Windows then will not shut down until someone is at the box. On .243 at 06:50 an orphaned
+# WINOA386.MOD (pid 4294887043, its parent gone) was up, and the 07:07 reboot never came back
+# (results/mglx1223/README.md). So the chat client is left running and every run records it.
+# Each test below fails on the v2run.py before this change: a "PROCKILL <chat pid>" at the start,
+# a "LAUNCH C:\RETRO_AGENT\retro_chat.exe" at the end, no "chat_client" record, and a DOS-box
+# sweep that ran whatever window it would close.
+
+CHAT_PID, CHAT_VM, AGENT_PID = 4294836000, 4294836100, 4294787963
+
+
+def signed(pid):
+    """WINLIST's view of a Win9x pid (PROCLIST's is unsigned)"""
+    return pid - 2 ** 32 if pid >= 2 ** 31 else pid
+
+
+def with_chat(box, window_pid=CHAT_PID, title="Retro Chat"):
+    """`box` with the chat client running: RETRO_CHAT.EXE, the WINOA386.MOD VM its console lives in
+    (PROCLIST, parent_pid) and its console window (WINLIST, signed pid: window_pid says which pid
+    WINLIST gives it). A PROCKILL of it stops it, as on Win98. Every command is kept in box.cmds."""
+    box.chat_up, box.cmds = True, []
+    real = box.send_command
+
+    async def send(text, binary_payload=None):
+        box.cmds.append(text)
+        verb, _, arg = text.partition(" ")
+        st, d = await real(text, binary_payload)
+        if verb == "PROCLIST" and st != 0xFF:
+            ps = json.loads(d) + [
+                {"name": "C:\\RETRO_AGENT\\RETRO_AGENT.EXE", "pid": AGENT_PID, "parent_pid": 4294780459}]
+            if box.chat_up:
+                ps += [{"name": "C:\\RETRO_AGENT\\RETRO_CHAT.EXE", "pid": CHAT_PID, "parent_pid": AGENT_PID},
+                       {"name": "C:\\WINDOWS\\SYSTEM\\WINOA386.MOD", "pid": CHAT_VM, "parent_pid": CHAT_PID}]
+            d = json.dumps(ps).encode()
+        elif verb == "WINLIST" and box.chat_up and st != 0xFF:
+            j = json.loads(d)
+            j["windows"].append({"hwnd": "0000039C", "title": title, "class": "tty", "pid": signed(window_pid)})
+            d = json.dumps(j).encode()
+        elif verb == "PROCKILL" and arg.strip() == str(CHAT_PID):
+            box.chat_up = False
+        return st, d
+
+    box.send_command = send
+    return box
+
+
+def chat_cmds(box):
+    return [t for t in box.cmds if t.startswith("PROCKILL %d" % CHAT_PID) or "retro_chat" in t.lower()]
+
+
+def test_the_chat_client_is_left_running_and_the_run_says_so(v2, monkeypatch, tmp_path, capsys):
+    glide, gl = staged(tmp_path)
+    box = with_chat(FakeBox(box_files(), mglx_dll(), open(glide, "rb").read(), log=GOOD_LOG))
+    res, _ = run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl))
+    assert not [t for t in box.cmds if t.startswith("PROCKILL")], box.cmds   # a clean run kills nothing
+    assert chat_cmds(box) == [] and box.chat_up                               # nor starts it again
+    cc = res["chat_client"]
+    assert cc["running"] is True and cc["pids"] == [CHAT_PID] and cc["vm_pids"] == [CHAT_VM]
+    assert cc["image"] == "RETRO_CHAT.EXE" and cc["left_running"] is True and "WINOA386.MOD" in cc["why"]
+    assert cc["after"] == {"running": True, "pids": [CHAT_PID], "vm_pids": [CHAT_VM]}
+    # how WINLIST named its console (here: by the program's own pid, so win9xclose spares it)
+    assert cc["windows"] == [{"hwnd": "0000039C", "title": "Retro Chat", "class": "tty", "pid": signed(CHAT_PID)}]
+    assert res["dos_box_sweep"] == "ran" and len(box.sweeps) == 1
+    assert "restore_error" not in res and res["unverified"] == []
+    assert "RETRO_CHAT.EXE runs (pid %d): left running" % CHAT_PID in capsys.readouterr().out
+
+
+def test_a_box_without_the_chat_client_says_so_and_is_swept_as_before(v2, monkeypatch, tmp_path):
+    glide, gl = staged(tmp_path)
+    box = FakeBox(box_files(), mglx_dll(), open(glide, "rb").read(), log=GOOD_LOG)
+    res, _ = run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl))
+    cc = res["chat_client"]
+    assert cc["running"] is False and cc["pids"] == [] and cc["after"]["running"] is False
+    assert res["dos_box_sweep"] == "ran" and len(box.sweeps) == 1 and "restore_error" not in res
+
+
+def test_a_kill_after_the_timedemo_kills_quake2_and_never_the_chat_client(v2, monkeypatch, tmp_path):
+    glide, gl = staged(tmp_path, mglx=False)
+    box = with_chat(StuckBox(box_files(), focus=False))
+    res, _ = run_main(v2, monkeypatch, tmp_path, box,
+                      ["--gl-driver", "mgl148", "--gl-dll", gl, "--dll", glide, "--cvar", "s_initsound=0"])
+    assert res["quit"] == "killed" and res["glreset"].startswith("OK")
+    assert [t for t in box.cmds if t.startswith("PROCKILL")] == ["PROCKILL 7"]   # quake2.exe only
+    assert chat_cmds(box) == [] and box.chat_up and res["chat_client"]["after"]["running"] is True
+
+
+def test_a_box_left_as_it_is_keeps_its_chat_client_and_the_error_says_nothing_of_it(v2, monkeypatch, tmp_path):
+    glide, gl = staged(tmp_path, mglx=False)
+    box = with_chat(StuckBox(box_files(), focus=True, dlg="other"))
+    res, _ = run_main(v2, monkeypatch, tmp_path, box,
+                      ["--gl-driver", "mgl148", "--gl-dll", gl, "--dll", glide, "--cvar", "s_initsound=0"])
+    assert res["quit"] == "left" and "still running" in res["restore_error"]
+    assert not [t for t in box.cmds if t.startswith(("PROCKILL", "UICLICK", "UIKEY"))]
+    assert "retro_chat" not in res["restore_error"].lower() and chat_cmds(box) == []
+    assert box.chat_up and res["chat_client"]["after"]["running"] is True and box.sweeps == []
+
+
+def test_the_sweep_never_runs_when_winlist_pins_the_chat_console_on_its_vm(v2, monkeypatch, tmp_path):
+    # Which pid WINLIST gives a live console program's window on .243 is not observed for the chat
+    # client (the agent's console carries the agent's pid; an orphaned console its WINOA386.MOD's).
+    # The premise, on scripts/fleet/win9xclose.py itself: it spares the pids of RETRO_AGENT and
+    # RETRO_CHAT and the title 'retro_chat', and the chat client titles its console "Retro Chat" -
+    # so a console WINLIST pins on the VM is one its sweep would close (WINKEY9X ... CLOSE).
+    real = _win9xclose_real()
+    mine = real.agent_pids(json.dumps([
+        {"name": "C:\\RETRO_AGENT\\RETRO_AGENT.EXE", "pid": AGENT_PID},
+        {"name": "C:\\RETRO_AGENT\\RETRO_CHAT.EXE", "pid": CHAT_PID},
+        {"name": "C:\\WINDOWS\\SYSTEM\\WINOA386.MOD", "pid": CHAT_VM, "parent_pid": CHAT_PID}]))
+    console = {"title": "Retro Chat", "class": "tty"}
+    assert real.foreign([dict(console, pid=signed(CHAT_VM))], mine) == [console]     # it would close it
+    assert real.foreign([dict(console, pid=signed(CHAT_PID))], mine) == []          # by the program's pid: spared
+    glide, gl = staged(tmp_path)
+    box = with_chat(FakeBox(box_files(), mglx_dll(), open(glide, "rb").read(), log=GOOD_LOG),
+                    window_pid=CHAT_VM)
+    res, _ = run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl))
+    assert box.sweeps == [], "the sweep ran with the chat client's console in its way"
+    assert res["dos_box_sweep"].startswith("skipped: it would close the chat client's console 'Retro Chat'")
+    assert res["chat_client"]["windows"][0]["pid"] == signed(CHAT_VM)
+    assert box.chat_up and chat_cmds(box) == [] and "restore_error" not in res
+
+
+def test_a_chat_client_gone_after_the_run_is_a_restore_error_and_nothing_starts_it(v2, monkeypatch, tmp_path):
+    glide, gl = staged(tmp_path)
+    box = with_chat(FakeBox(box_files(), mglx_dll(), open(glide, "rb").read(), log=GOOD_LOG))
+    game = box.run_game
+
+    def a_person_closes_the_chat_client():
+        game()
+        box.chat_up = False
+    box.run_game = a_person_closes_the_chat_client
+    res, _ = run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl))
+    assert "RETRO_CHAT.EXE was running when the run began (pid %d) and is not now" % CHAT_PID \
+        in res["restore_error"]
+    assert res["dos_box_sweep"].startswith("skipped: the chat client was running") and box.sweeps == []
+    assert chat_cmds(box) == [] and res["chat_client"]["after"]["running"] is False
+
+
+def test_another_chat_client_after_the_run_is_a_restore_error(v2, monkeypatch, tmp_path):
+    glide, gl = staged(tmp_path)
+    box = with_chat(FakeBox(box_files(), mglx_dll(), open(glide, "rb").read(), log=GOOD_LOG))
+    real = box.send_command
+
+    async def restarted(text, binary_payload=None):
+        st, d = await real(text, binary_payload)
+        if text == "PROCLIST" and box.bat is not None:          # after the game ran
+            d = d.replace(str(CHAT_PID).encode(), b"4294836444")
+        return st, d
+    box.send_command = restarted
+    res, _ = run_main(v2, monkeypatch, tmp_path, box, mglx_args(glide, gl))
+    assert "ran as pid %d when the run began and as pid 4294836444 now" % CHAT_PID in res["restore_error"]
+
+
+def test_the_sweep_is_skipped_when_winkey9x_could_act_on_a_window_that_must_stay(v2):
+    foreign = _win9xclose_real().foreign
+    mine = {AGENT_PID}
+    nochat = {"running": False, "pids": [], "vm_pids": []}
+    agent = {"title": "C:\\RETRO_~1\\TIMER9X.EXE 2000 C:\\RETRO_AGENT\\TIMER9X.TXT", "class": "tty",
+             "pid": signed(AGENT_PID)}                               # .243, 2026-12-23 06:50
+    pm = {"title": "Program Manager", "class": "Progman", "pid": -123929}
+    box = {"title": "Finished - RUN", "class": "tty", "pid": 4242}
+    assert v2.sweep_hazard([agent, pm, box], mine, nochat, foreign) is None
+    # WINKEY9X acts on the first visible window whose title CONTAINS the one it is given
+    why = v2.sweep_hazard([agent, pm, dict(box, title="TIMER9X")], mine, nochat, foreign)
+    assert why and "TIMER9X.EXE 2000" in why
+    why = v2.sweep_hazard([agent, pm, dict(box, title="Manager")], mine, nochat, foreign)
+    assert why and "'Program Manager'" in why                        # WM_CLOSE there: Shut Down
+    why = v2.sweep_hazard([pm, {"title": "Shut Down Windows", "class": "#32770", "pid": 5}], mine, nochat, foreign)
+    assert why and "default button" in why
+    # a blank title: every title contains it, so WINKEY9X would close the first window it meets
+    for blank in ("", "   "):
+        why = v2.sweep_hazard([agent, pm, dict(box, title=blank)], mine, nochat, foreign)
+        assert why and "blank title" in why, blank
+    # the chat client's console by title alone, while it runs
+    chat = {"running": True, "pids": [CHAT_PID], "vm_pids": [CHAT_VM]}
+    why = v2.sweep_hazard([pm, {"title": "Retro Chat", "class": "tty", "pid": 77}], mine, chat, foreign)
+    assert why and "chat client's console" in why
+    assert v2.sweep_hazard([pm, {"title": "Retro Chat", "class": "tty", "pid": signed(CHAT_PID)}],
+                           mine | {CHAT_PID}, chat, foreign) is None
+
+
+def test_the_chat_client_is_read_from_proclist(v2):
+    ps = json.dumps([{"name": "C:\\RETRO_AGENT\\retro_chat.exe", "pid": CHAT_PID, "parent_pid": AGENT_PID},
+                     {"name": "C:\\WINDOWS\\SYSTEM\\WINOA386.MOD", "pid": CHAT_VM, "parent_pid": CHAT_PID},
+                     {"name": "C:\\WINDOWS\\SYSTEM\\WINOA386.MOD", "pid": 4294787719, "parent_pid": AGENT_PID}])
+    assert v2.chat_client(ps) == {"running": True, "pids": [CHAT_PID], "vm_pids": [CHAT_VM]}
+    assert v2.chat_client(json.dumps({"processes": []})) == {"running": False, "pids": [], "vm_pids": []}
+    chat = v2.chat_client(ps)
+    assert v2.is_chat_window({"title": "x", "pid": signed(CHAT_VM)}, chat)
+    assert not v2.is_chat_window({"title": "x", "pid": signed(4294787719)}, chat)   # the agent's VM
+    assert not v2.is_chat_window({"title": "Retro Chat", "pid": 1}, v2.chat_client("[]"))
+
+
+def test_v2run_kills_nothing_but_quake2_and_starts_no_chat_client():
+    src = (V2 / "v2run.py").read_text()
+    assert src.count('"PROCKILL %d"') == 1                      # Box.kill, the one PROCKILL
+    assert re.findall(r"box\.kill\(([^)]*)\)", src) == ["IMAGE"]   # and it is called for quake2.exe
+    assert not re.search(r"LAUNCH[^\n]*retro_chat", src, re.I)
 
 
 # ---- v2batch.py: the box's own config.cfg, before the first cell and after the last -------------
