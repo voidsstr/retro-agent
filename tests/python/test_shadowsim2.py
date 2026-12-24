@@ -2,28 +2,35 @@
 
 `voodoo-cleanroom/vcr-kmd/evidence/perf_1224/shadowsim2/shadowsim2.py` replays P1's modes as built
 (fork retro3dfx-094m-shadow 7b4d28e: h5shadowx.h, fifo.c) with P0's machinery
-(`perf_1222/shadowsim/shadowsim.py`, loaded as committed) and fits the two costs P1 constrains: cb
-(cycles a byte through the mirror, on mode 2) and the card-side fence (qf: it waits until the bus
-has drained to qf bytes, on mode 3). What is pinned:
+(`perf_1222/shadowsim/shadowsim.py`, loaded as committed) and fits the costs P1 constrains: cb
+(cycles a byte through the mirror, on mode 2) and mode 3's per-packet cost (a fence that waits until
+the bus has drained to qf bytes, a fixed fence f0, the copy call, or a split of the call and qf).
+What is pinned:
 
-* P1's arms are read from `perf_1223/glide094m_shadow/speed.txt` as recorded;
+* P1's arms are read from `perf_1223/glide094m_shadow/speed.txt` as recorded, and every run from its
+  results row in time order; a target set moves only the arm it names (RtCW's mode 3 from its last
+  three runs is -5.46 %, all five -6.56 %);
 * with the new terms at zero and no wraps, policy p2 IS P0's model_shadow, frame for frame (synthetic
   traces, Glide's sites and P3's);
 * mode 2 never trickles and its cap copies the whole backlog (keep 0), where P2 copies down to
-  cap - lead; mode 3 drains and fences at every packet end;
+  cap - lead; mode 3 drains and fences at every packet end; m3nf (mode 3 without its per-packet
+  fence, not built) drains at every packet end and fences only where mode 2 does;
 * a fence costs f0, or waits until the bus has drained to qf bytes; cb is charged once a byte;
 * a counted wrap is placed at a room check and copies the lap's tail; with wraps off nothing is;
-* the sensitivity run's slice-fence switch (`sens`) adds one priced fence per trickle copy and
-  changes nothing in modes 2 and 3;
-* with the archived FIFOSTAT traces (skipped LOUDLY when absent): they match their MD5SUMS; the
-  central calibration committed in results/ reproduces P1's four traced cells within 1 point and
-  is what this code computes; the committed decision follows from it; P0's own +13.8 % is
-  reproduced with the new terms off.
+* the sensitivity run's switches change only what they name: a slice fence after every trickle copy
+  (sec. 3.3 says P2 takes none), and copies that end on a packet boundary (sec. 5.3);
+* calibrate() fits cb on mode 2 as the titles' mean and the mode-3 term on mode 3; the joint split's
+  range ends at the smaller title's call alone; a calibration whose solve did not converge (NO ROOT,
+  the iteration limit) is NOT within the tolerance, however close its cells;
+* the committed decision (results/shadowsim2.json) is what decide() makes of the committed rates, and
+  every committed joint calibration converged with its titles' qf agreeing, or says it did not;
+* with the archived FIFOSTAT traces (skipped LOUDLY when absent): they match their MD5SUMS; this code
+  re-fits the committed central calibration, which reproduces P1's four traced cells within 1 point;
+  the committed decision follows from it; P0's own +13.8 % is reproduced with the new terms off.
 
 SHADOWSIM2_PATH, SHADOWSIM_PATH and GENTRACE_PATH override the modules' paths (shadowsim2/mutate2.py
 runs these tests against planted faults, with SHADOWSIM2_EVIDENCE pointing its copy at the evidence
-folder); FIFOSTAT_TRACES the traces' folder. Nothing here talks
-to a network or a fleet box.
+folder); FIFOSTAT_TRACES the traces' folder. Nothing here talks to a network or a fleet box.
 """
 import importlib.util
 import json
@@ -158,7 +165,7 @@ def test_mode_2_never_trickles_and_its_cap_copies_the_whole_backlog():
 
 
 def test_the_slice_fence_switch_fences_after_every_trickle_copy_and_nothing_else():
-    """the sensitivity run's 'against sec. 5.3' switch: one more fence per trickle copy, priced; modes
+    """the sensitivity run's 'against sec. 3.3' switch: one more fence per trickle copy, priced; modes
     2 and 3 never trickle, so they do not change"""
     tr = trace_of(big_then_small())
     rows, P, intr = setup(tr)
@@ -187,6 +194,53 @@ def test_mode_3_drains_and_fences_at_every_packet_end():
     m2 = frame_of(s2.model2(ss, tr, rows, P, intr, p1_params(16384.0), s2.Costs(miss_cpb=0.0, room_cycles=0.0),
                             "m2"), 1)
     assert m2["packet_n"] == 0
+
+
+def _burst_scene(frames=3, packets=40, size=480):
+    """after the calibration frame: back-to-back packets of one size (the bus the limit), then a swap"""
+    sc = gt.Scene(first=0, count=frames)
+    calib(sc)
+    for _ in range(frames - 1):
+        sc.gap(us=20)
+        sc.burst(packets, size, gap_cycles=40)
+        sc.gap(us=20)
+        sc.swap(read_cycles=60000)
+    return sc
+
+
+def test_mode_3_without_its_fence_drains_every_packet_and_fences_only_where_mode_2_does():
+    """m3nf, the discriminator the design does not have yet: mode 3's copies without its fences"""
+    tr = trace_of(_burst_scene())
+    rows, P, intr = setup(tr)
+    S = p1_params(16384.0)
+    K = s2.Costs(miss_cpb=0.0, room_cycles=0.0, qf=0.0)               # a fence waits for the bus to empty
+    m2, m3, nf = (frame_of(s2.model2(ss, tr, rows, P, intr, S, K, pol), 1) for pol in ("m2", "m3", "m3nf"))
+    assert nf["packet_n"] == m3["packet_n"] == nf["sessions"] == 41
+    assert nf["copies"] == m3["copies"] == 41
+    assert m3["fences"] == 41 and nf["fences"] == m2["fences"] < m3["fences"]
+    assert nf["fence"] < m3["fence"] and nf["frame_b"] < m3["frame_b"]
+
+
+def test_a_packet_bounded_copy_ends_on_a_packet_end():
+    """the sensitivity run's sec. 5.3 switch: the trickle rounds DOWN to a packet end, the cap UP"""
+    tr = trace_of(_burst_scene())
+    rows, P, intr = setup(tr)
+    K = s2.Costs(miss_cpb=0.0, room_cycles=35.0)
+    S = ss.ShadowParams(cap=2048.0, policy_lead=896.0, slice_bytes=896.0, line=64, miss_cpb=0.0, site_cycles=35.0,
+                        session_cycles=0.0)
+    free = frame_of(s2.model2(ss, tr, rows, P, intr, S, K, "p2"), 1)
+    bound = frame_of(s2.model2(ss, tr, rows, P, intr, S, K, "p2", pkt_bound=True), 1)
+    assert free["trickled"] % 480 and free["forced"] % 480                  # the scene ends copies mid-packet
+    assert bound["trickled"] > 0 and bound["trickled"] % 480 == 0
+    assert bound["forced_n"] > 0 and bound["forced"] % 480 == 0
+    # the cap's copy is rounded UP: never less than the cap asks for, so the cap copies less often
+    assert bound["forced_n"] < free["forced_n"]
+    assert bound["trickled"] + bound["forced"] + bound["drained"] == free["trickled"] + free["forced"] + free["drained"]
+    # modes 2 and 3 copy whole packets anyway
+    for pol in ("m2", "m3"):
+        a = s2.model2(ss, tr, rows, P, intr, p1_params(16384.0), K, pol)
+        b = s2.model2(ss, tr, rows, P, intr, p1_params(16384.0), K, pol, pkt_bound=True)
+        assert a == b, pol
 
 
 def test_a_fence_costs_f0_or_waits_for_the_bus_to_drain_to_qf():
@@ -256,6 +310,151 @@ def test_the_fit_solves_a_monotone_target_and_says_when_it_cannot():
     assert how.startswith("NO ROOT") and x == 8.0
 
 
+def test_the_runs_are_read_in_time_order_and_a_target_set_moves_only_what_it_names():
+    runs = s2.read_runs(s2.P1_DIR)
+    assert runs["rt16"][3] == [92.3, 94.7, 96.1, 96.3, 96.5]          # they rise: the stamps' order
+    assert runs["rt16"][0] == [102.7, 102.0, 100.2, 102.7, 101.7]
+    sp = s2.read_speed(s2.P1_DIR / "speed.txt")
+    for cell in s2.P1_CELL_TRACE:
+        for mo in (0, 2, 3):
+            assert sorted(runs[cell][mo]) == sorted(sp[cell][f"m{mo}"]), (cell, mo)
+    meas = {s2.P1_CELL_TRACE[c]: {mo: s2.meas_rate(sp, c, mo) for mo in (2, 3)} for c in s2.P1_CELL_TRACE}
+    rt_runs = {s2.P1_CELL_TRACE[c]: runs[c] for c in s2.P1_CELL_TRACE}
+    last = s2.targets_for("cell:rt:3:last3", meas, rt_runs)
+    assert last["rt"][3][0] == pytest.approx(-5.46, abs=0.01) and meas["rt"][3][0] == pytest.approx(-6.56, abs=0.01)
+    up = s2.targets_for("cell:rt:3:+", meas)
+    assert up["rt"][3][0] == pytest.approx(meas["rt"][3][0] + meas["rt"][3][1])
+    for t in (last, up):
+        assert t["rt"][2] == meas["rt"][2] and t["q3"] == meas["q3"]
+    allup = s2.targets_for("+se", meas)
+    assert all(allup[k][mo][0] == pytest.approx(meas[k][mo][0] + meas[k][mo][1]) for k in meas for mo in (2, 3))
+    with pytest.raises(ValueError):
+        s2.targets_for("cell:rt:3:sideways", meas)
+
+
+def _two_titles():
+    """two synthetic titles: back-to-back packets (the bus the limit) and packets with room between"""
+    def scene(kind):
+        sc = gt.Scene(first=0, count=6)
+        calib(sc)
+        for _ in range(5):
+            if kind == "bus":
+                sc.gap(us=20)
+                sc.burst(60, 480, gap_cycles=40)
+            else:
+                for _k in range(60):
+                    sc.session(256)
+                    sc.gap(us=1.6)
+            sc.gap(us=20)
+            sc.swap(read_cycles=60000)
+        return sc
+    out = {k: s2.Title(ss, k, None, trace=trace_of(scene(kind))) for k, kind in (("rt", "bus"), ("q3", "gappy"))}
+    for T in out.values():
+        assert T.error is None
+    return out
+
+
+def test_calibrate_fits_cb_on_mode_2_as_the_titles_mean_and_qf_on_mode_3():
+    titles = _two_titles()
+    true = {"rt": s2.Costs(miss_cpb=0.02, room_cycles=35.0, copy_cycles=35.0, cb=0.7, qf=200.0),
+            "q3": s2.Costs(miss_cpb=0.02, room_cycles=35.0, copy_cycles=35.0, cb=0.4, qf=200.0)}
+    meas = {k: {mo: (s2.run(ss, T, true[k], f"m{mo}")["rate_pct"], 0.1) for mo in (2, 3)} for k, T in titles.items()}
+    cal = s2.judge(s2.calibrate(ss, titles, meas, s2.Costs(miss_cpb=0.02, room_cycles=35.0, copy_cycles=35.0), "qf"))
+    pt = cal["per_title"]
+    assert all(x["how"] == "solved" for d in pt.values() for x in d.values()) and cal["problems"] == []
+    assert pt["cb"]["rt"]["value"] == pytest.approx(0.7, abs=0.02) and pt["cb"]["q3"]["value"] == pytest.approx(0.4, abs=0.02)
+    K = cal["costs"]
+    assert K.cb == pytest.approx((pt["cb"]["rt"]["value"] + pt["cb"]["q3"]["value"]) / 2, abs=1e-12)
+    assert K.qf == pytest.approx((pt["qf"]["rt"]["value"] + pt["qf"]["q3"]["value"]) / 2, abs=1e-12)
+    assert K.qf == pytest.approx(200.0, abs=15.0) and K.f0 == 0 and K.copy_cycles == 35.0
+    for key, T in titles.items():                      # each title's cb reproduces its own mode 2
+        r = s2.run(ss, T, K.copy(cb=pt["cb"][key]["value"]), "m2")["rate_pct"]
+        assert r == pytest.approx(meas[key][2][0], abs=0.05), key
+    assert cal["within_tol"] is True
+
+
+def test_the_joint_splits_range_ends_at_the_smaller_call_alone():
+    assert s2.joint_call_bound({"rt": (622.2, -6.5, "solved"), "q3": (614.8, -7.4, "solved")}) == (0.0, 614.8)
+    assert s2.joint_call_bound({"rt": (874.0, 0, "solved"), "q3": (579.0, 0, "solved")}) == (0.0, 579.0)
+
+
+def test_a_joint_split_without_a_root_is_not_within_the_tolerance():
+    """finding: a NO ROOT joint was kept as within tolerance because its cells were. Here the two
+    titles' qf never agree inside the range, the solve says NO ROOT, and every cell is still within
+    one point: the calibration must say it is OUTSIDE, and why"""
+    titles = _two_titles()
+    true = s2.Costs(miss_cpb=0.02, room_cycles=35.0, cb=0.6, qf=300.0, copy_cycles=200.0)
+    meas = {k: {mo: (s2.run(ss, T, true, f"m{mo}")["rate_pct"], 0.1) for mo in (2, 3)} for k, T in titles.items()}
+    cal = s2.judge(s2.calibrate(ss, titles, meas, s2.Costs(miss_cpb=0.02, room_cycles=35.0, copy_cycles=35.0),
+                                "joint"))
+    assert cal["worst_err_pp"] <= s2.TOL_PP                       # the cells alone would pass it
+    assert cal["problems"] and all("NO ROOT" in p for p in cal["problems"])
+    assert cal["within_tol"] is False and "NO ROOT" in cal["outside_why"]
+    assert cal["joint_call_range"][0] == 0.0
+    assert cal["joint_call_range"][1] == pytest.approx(min(v["value"] for v in cal["call_alone"].values()))
+
+
+def test_judge_fails_a_calibration_whose_solve_did_not_converge():
+    cells = {"rt m2": {"err_pp": 0.3}, "rt m3": {"err_pp": -0.6}}
+    ok = s2.judge({"cells": dict(cells), "problems": []})
+    assert ok["within_tol"] is True and ok["worst_err_pp"] == pytest.approx(0.6) and ok["outside_why"] == ""
+    it = s2.judge({"cells": dict(cells), "problems": ["qf rt: iterations"]})
+    assert it["within_tol"] is False and "iterations" in it["outside_why"]
+    far = s2.judge({"cells": {"rt m2": {"err_pp": 1.2}}, "problems": []})
+    assert far["within_tol"] is False and "1.20 pp" in far["outside_why"]
+
+
+# ---- the committed results: the decision and the joint calibrations ------------------------------
+@pytest.fixture(scope="module")
+def committed():
+    if not RESULTS.exists():
+        pytest.skip(f"{RESULTS} is missing - the committed decision is NOT tested")
+    return json.loads(RESULTS.read_text())
+
+
+def test_the_committed_decision_is_what_decide_makes_of_the_committed_rates(committed):
+    js = committed
+    for vid, c in js["calibrations"].items():          # within the tolerance: the cells AND every solve
+        j = s2.judge({"cells": c["cells"], "problems": c["problems"]})
+        assert j["within_tol"] == c["within_tol"], vid
+    rt = js["predictions"]["rt"]
+    vs = list(js["calibrations"])
+    rates = s2.rt_rates(rt, vs)
+    info = {v: {"within_tol": js["calibrations"][v]["within_tol"],
+                "copy_cycles": js["calibrations"][v]["costs"]["copy_cycles"],
+                "removed": js["calibrations"][v]["costs"]["removed"]} for v in vs}
+    got = s2.decide(rates, info)
+    got["packet_bounded"] = s2.decide(rates, info, arm="sparse_pkt")
+    got = json.loads(json.dumps(got))
+    want = {k: v for k, v in js["decision"].items() if k != "central_p0conv_pct"}
+    assert got == want
+    for d, arm in ((got, "sparse"), (got["packet_bounded"], "sparse_pkt")):
+        assert d["robust"] == (not d["against_central_within_tol"])
+        wt = set(d["within_tol"])
+        assert wt == {v for v in vs if js["calibrations"][v]["within_tol"]}
+        assert set(d["below_go_within_tol"]) == {v for v in d["below_go"] if v in wt}
+        assert set(d["below_go"]) == {v for v in vs if rates[v][arm] < s2.GO_PCT}
+        assert d["range_within_tol_pct"] == [min(rates[v][arm] for v in wt), max(rates[v][arm] for v in wt)]
+        assert d["range_pct"] == [min(rates[v][arm] for v in vs), max(rates[v][arm] for v in vs)]
+
+
+def test_every_committed_joint_calibration_converged_or_says_it_did_not(committed):
+    joints = {v: c for v, c in committed["calibrations"].items() if c["costs"]["fitted"] == ["cb", "copy_cycles", "qf"]}
+    assert {"A-joint", "B-joint"} <= set(joints)
+    for vid, c in joints.items():
+        lo, hi = c["joint_call_range"]
+        assert lo == 0.0 and hi == pytest.approx(min(x["value"] for x in c["call_alone"].values())), vid
+        q = c["per_title"]["qf"]
+        if c["problems"]:
+            assert c["within_tol"] is False, vid
+            continue
+        assert all(x["how"] == "solved" for d in c["per_title"].values() for x in d.values()), vid
+        assert abs(q["rt"]["value"] - q["q3"]["value"]) < 0.5, vid
+        assert lo <= c["costs"]["copy_cycles"] <= hi, vid
+    for vid in ("A-joint", "B-joint"):                  # the two the decision rests on solved
+        assert joints[vid]["problems"] == [], vid
+
+
 # ---- the archived traces: the calibration and the decision ----------------------------------------
 @pytest.fixture(scope="module")
 def real():
@@ -292,6 +491,25 @@ def test_the_central_calibration_reproduces_p1_within_one_point(real):
             assert got == pytest.approx(cal["cells"][f"{key} m{mode}"]["pred_pct"], abs=0.01), (cell, mode)
 
 
+def test_the_code_reproduces_the_committed_central_fit(real):
+    """calibrate() itself, from ringcost's costs, on P1's arms: not only the committed costs replayed"""
+    titles, js = real
+    ring = js["ringcost"]
+    K0 = s2.Costs(miss_cpb=ring["miss_cpb"]["aliased"], copy_mbps=ring["copy_mbps"], room_cycles=ring["site_cycles"],
+                  copy_cycles=ring["site_cycles"])
+    sp = s2.read_speed(s2.P1_DIR / "speed.txt")
+    meas = {s2.P1_CELL_TRACE[c]: {mo: s2.meas_rate(sp, c, mo) for mo in (2, 3)} for c in s2.P1_CELL_TRACE}
+    cal = s2.judge(s2.calibrate(ss, titles, meas, K0, "qf"))
+    K, want = cal["costs"], js["calibrations"]["A"]
+    assert K.cb == pytest.approx(want["costs"]["cb"], rel=1e-9) and K.qf == pytest.approx(want["costs"]["qf"], rel=1e-9)
+    assert K.cb == pytest.approx(0.583, abs=1e-2) and K.qf == pytest.approx(125.1, abs=1e-1)
+    assert all(x["how"] == "solved" for d in cal["per_title"].values() for x in d.values())
+    assert cal["problems"] == [] and cal["within_tol"] is True
+    for name, e in cal["cells"].items():
+        assert abs(e["err_pp"]) <= s2.TOL_PP, name
+        assert e["pred_pct"] == pytest.approx(want["cells"][name]["pred_pct"], abs=1e-6), name
+
+
 def test_p0s_terms_alone_already_predict_most_of_mode_2(real):
     """the '6-11 times' was a comparison with P0's P2 row; P0's own machinery run under P1's
     mode 2 (keep 0) already predicts most of the measured cost"""
@@ -312,6 +530,9 @@ def test_the_committed_decision_follows_from_the_central_calibration(real):
     dec = js["decision"]
     assert r == pytest.approx(dec["central_pct"], abs=0.01)
     assert (dec["decision"] == "GO") == (r >= s2.GO_PCT)        # sec. 7.4 without marks: sparse decides
+    rp = s2.run(ss, T, K, "p2", plc["sparse"][0], pkt_bound=True)["rate_pct"]   # sec. 5.3's packet-bounded P2
+    assert rp == pytest.approx(dec["packet_bounded"]["central_pct"], abs=0.01)
+    assert (dec["packet_bounded"]["decision"] == "GO") == (rp >= s2.GO_PCT)
     # P0's own prediction, with the new terms off and its convention: +13.8 % (perf_1222/shadowsim)
     K0 = s2.Costs(miss_cpb=js["ringcost"]["miss_cpb"]["aliased"], room_cycles=js["ringcost"]["site_cycles"])
     assert s2.run(ss, T, K0, "p2", plc["sparse"][0], wraps=False)["rate_p0conv_pct"] == pytest.approx(13.8, abs=0.05)

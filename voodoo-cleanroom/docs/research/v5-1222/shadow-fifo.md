@@ -2,8 +2,12 @@
 
 Clean-room lane. A read-only design study: nothing was built, changed or run on the card.
 
-**Status 2026-12-24:** P1's measured arms re-calibrated the model in [`vcr-kmd/evidence/perf_1224/shadowsim2/`](../../../vcr-kmd/evidence/perf_1224/shadowsim2/README.md)
-(host only): GO for P2/P3 with the aliased mirror only, RtCW sparse +11.4 % (+7.8 to +11.8 %), if P2's trickle takes no fence per slice (§5.3).
+**Status 2026-12-24 (after review):** P1's measured arms re-calibrated the model in [`vcr-kmd/evidence/perf_1224/shadowsim2/`](../../../vcr-kmd/evidence/perf_1224/shadowsim2/README.md)
+(host only). By §7.4's no-marks rule the central calibration predicts RtCW sparse, aliased, +11.4 %: GO for P2/P3 [I], but
+NOT ROBUST. The 29 of 41 calibrations that reproduce P1 within 1 point span +1.3 to +11.8 %, and five of them (TODAY's
+modelled stall removed, a copy call of 550-675 cycles) are below +3 %. P2 may be built as §9.2's measurement step, its
+trickle ending on packet boundaries (§5.3), and its RtCW cell decides P3's code: central +5.9 %, the five +0.6 to +1.2 %.
+The plain mirror is NO-GO. P2 takes no fence per slice (§3.3).
 
 - **Glide base:** fork `retro3dfx-glide`, branch `retro3dfx-094i` @ `2b5366c` (0.94g + TLSFAST + ENV-ONCE +
   TRILIST), checked out at `voodoo-cleanroom/build/retro3dfx-glide-094i/`. Paths are under

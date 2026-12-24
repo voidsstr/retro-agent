@@ -1,5 +1,33 @@
-shadowsim2 sens - what would turn the decision (RtCW 16-bit; central calibration A from results/shadowsim2.json) [V: replays]
-  central: sparse aliased +11.44 % (the committed decision: +11.44 %)
+shadowsim2 sens - what would turn the decision (RtCW 16-bit; the calibrations from results/shadowsim2.json) [V: replays]
+  central A: sparse aliased +11.44 % (the committed decision: +11.44 %)
+
+== 1. the copy call FIXED, cb and qf refitted on P1's four traced cells (A: the measured stall removed; B: TODAY's modelled one) ==
+  A copy call  34.9: cb 0.583, qf 125.1 B (RtCW 138.2, Quake III 112.1: they differ by +26.1); worst cell 0.64 pp within; RtCW P2 +6.99 %, sparse +11.44 %
+  A copy call 150.0: cb 0.577, qf 161.9 B (RtCW 167.9, Quake III 155.8: they differ by +12.0); worst cell 0.28 pp within; RtCW P2 +6.04 %, sparse +9.81 %
+  A copy call 250.0: cb 0.573, qf 206.4 B (RtCW 197.3, Quake III 215.5: they differ by -18.2); worst cell 0.28 pp within; RtCW P2 +5.17 %, sparse +8.44 %
+  A copy call 350.0: cb 0.569, qf 289.3 B (RtCW 236.7, Quake III 341.9: they differ by -105.3); worst cell 0.72 pp within; RtCW P2 +4.33 %, sparse +7.14 %
+  A copy call 450.0: cb 0.567, qf 419.4 B (RtCW 295.3, Quake III 543.5: they differ by -248.2); worst cell 0.95 pp within; RtCW P2 +3.54 %, sparse +5.89 %
+  A copy call 500.0: cb 0.567, qf 507.4 B (RtCW 339.7, Quake III 675.2: they differ by -335.5); worst cell 1.08 pp OUTSIDE: the tolerance; RtCW P2 +3.15 %, sparse +5.31 %
+  A copy call 550.0: cb 0.568, qf 611.2 B (RtCW 390.1, Quake III 832.4: they differ by -442.2); worst cell 1.22 pp OUTSIDE: the tolerance; RtCW P2 +2.78 %, sparse +4.73 %
+  A copy call 600.0: cb 0.568, qf 694.8 B (RtCW 449.6, Quake III 940.0: they differ by -490.4); worst cell 1.21 pp OUTSIDE: qf q3: NO ROOT: at the high end; RtCW P2 +2.40 %, sparse +4.18 %
+  A copy call 650.0: cb 0.566, qf 729.9 B (RtCW 519.9, Quake III 940.0: they differ by -420.1); worst cell 1.20 pp OUTSIDE: qf q3: NO ROOT: at the high end; RtCW P2 +2.03 %, sparse +3.63 %
+  A copy call 700.0: cb 0.564, qf 769.0 B (RtCW 598.0, Quake III 940.0: they differ by -342.0); worst cell 1.54 pp OUTSIDE: qf q3: NO ROOT: at the high end; RtCW P2 +1.67 %, sparse +3.09 %
+  B copy call  34.9: cb 0.485, qf 162.2 B (RtCW 224.9, Quake III 99.6: they differ by +125.3); worst cell 1.66 pp OUTSIDE: the tolerance; RtCW P2 +4.45 %, sparse +9.06 %
+  B copy call 150.0: cb 0.480, qf 214.3 B (RtCW 293.0, Quake III 135.7: they differ by +157.3); worst cell 1.25 pp OUTSIDE: the tolerance; RtCW P2 +3.66 %, sparse +7.49 %
+  B copy call 250.0: cb 0.476, qf 274.6 B (RtCW 359.8, Quake III 189.5: they differ by +170.3); worst cell 1.00 pp OUTSIDE: the tolerance; RtCW P2 +2.94 %, sparse +6.19 %
+  B copy call 350.0: cb 0.473, qf 371.4 B (RtCW 451.5, Quake III 291.2: they differ by +160.3); worst cell 0.77 pp within; RtCW P2 +2.14 %, sparse +4.95 %
+  B copy call 450.0: cb 0.472, qf 532.2 B (RtCW 594.6, Quake III 469.8: they differ by +124.8); worst cell 0.77 pp within; RtCW P2 +1.33 %, sparse +3.77 %
+  B copy call 500.0: cb 0.472, qf 632.9 B (RtCW 682.5, Quake III 583.4: they differ by +99.1); worst cell 0.77 pp within; RtCW P2 +0.94 %, sparse +3.20 %
+  B copy call 550.0: cb 0.473, qf 748.8 B (RtCW 777.3, Quake III 720.4: they differ by +56.9); worst cell 0.78 pp within; RtCW P2 +0.56 %, sparse +2.63 %
+  B copy call 600.0: cb 0.475, qf 885.1 B (RtCW 886.0, Quake III 884.3: they differ by +1.7); worst cell 0.78 pp within; RtCW P2 +0.18 %, sparse +2.08 %
+  B copy call 650.0: cb 0.474, qf 940.0 B (RtCW 940.0, Quake III 940.0: they differ by +0.0); worst cell 0.78 pp OUTSIDE: qf rt: NO ROOT: at the high end; qf q3: NO ROOT: at the high end; RtCW P2 -0.19 %, sparse +1.54 %
+  B copy call 700.0: cb 0.471, qf 940.0 B (RtCW 940.0, Quake III 940.0: they differ by +0.0); worst cell 0.79 pp OUTSIDE: qf rt: NO ROOT: at the high end; qf q3: NO ROOT: at the high end; RtCW P2 -0.55 %, sparse +1.02 %
+  A: the titles' qf agree between 150 and 250 cycles (1 sign change of their difference between converged points of the grid); the joint calibration found 198.7 cycles (converged)
+  B: the titles' qf difference changes sign between no two converged points of the grid (closest: +1.7 B at 600 cycles); the joint calibration found 601.3 cycles (converged)
+  A: RtCW sparse does not cross +3 % on the grid; the last refit within the tolerance is at 450.0 cycles
+  B: RtCW sparse crosses +3 % at a copy call of about 517 cycles (between 500 and 550, both within the tolerance); refitted there: sparse +3.00 %, P2 +0.81 %, worst cell 0.77 pp within; the last refit within the tolerance is at 600.0 cycles
+
+== 2. one value moved from A, the rest central, no refit ==
   P2     reaches +3 % at copy_cycles = 512.816 cycles a copy call (solved; central 34.900)
   sparse reaches +3 % at copy_cycles = 698.878 cycles a copy call (solved; central 34.900)
   P2     reaches +3 % at cb = 2.645 cycles a byte written to the mirror (solved; central 0.583)
@@ -7,17 +35,72 @@ shadowsim2 sens - what would turn the decision (RtCW 16-bit; central calibration
   qf 0 (a fence waits for the bus to empty): P2 +6.97 %, sparse +11.42 %
   qf inf (fences free): P2 +7.05 %, sparse +11.50 %
   cb 0 (the fitted per-byte cost absent): P2 +7.79 %, sparse +13.60 %
-  a fence after every trickle slice, A aliased: P2 -7.00 %, sparse -7.16 %
-  a fence after every trickle slice, A plain: P2 -14.41 %, sparse -14.55 %
-  a fence after every trickle slice, A-joint aliased: P2 -5.67 %, sparse -5.83 %
-  a fence after every trickle slice, A-joint plain: P2 -12.99 %, sparse -13.13 %
-  from A back to P0's terms, one term at a time (sparse, P2 in brackets):
+
+== 3. what would tell the copy call from the fence, by calibration: RtCW P2 (the design's next card step) and mode 3 without its per-packet fence (m3nf, not built), both titles; m3 is fitted ==
+  A             within  call   34.9: RtCW P2  +6.99 % (packet-bounded  +5.93), sparse +11.44 % (+11.32); m3nf RtCW  +0.18 % (m3  -7.20), Quake III  -2.11 % (m3  -6.98)
+  A-rt3+        OUTSIDE call   34.9: RtCW P2  +6.99 % (packet-bounded  +5.94), sparse +11.44 % (+11.32); m3nf RtCW  +0.18 % (m3  -6.69), Quake III  -2.11 % (m3  -6.66)
+  A-rt3-        within  call   34.9: RtCW P2  +6.99 % (packet-bounded  +5.93), sparse +11.44 % (+11.32); m3nf RtCW  +0.18 % (m3  -7.67), Quake III  -2.11 % (m3  -7.26)
+  A-last3       OUTSIDE call   34.9: RtCW P2  +6.99 % (packet-bounded  +5.93), sparse +11.44 % (+11.32); m3nf RtCW  +0.18 % (m3  -6.56), Quake III  -2.11 % (m3  -6.57)
+  A-f0          OUTSIDE call   34.9: RtCW P2  +7.00 % (packet-bounded  +5.96), sparse +11.38 % (+11.26); m3nf RtCW  +0.16 % (m3  -5.38), Quake III  -2.14 % (m3  -8.78)
+  A-f0-rt3+     within  call   34.9: RtCW P2  +7.00 % (packet-bounded  +5.96), sparse +11.38 % (+11.27); m3nf RtCW  +0.16 % (m3  -4.94), Quake III  -2.14 % (m3  -8.26)
+  A-f0-rt3-     OUTSIDE call   34.9: RtCW P2  +7.00 % (packet-bounded  +5.96), sparse +11.38 % (+11.26); m3nf RtCW  +0.16 % (m3  -5.83), Quake III  -2.14 % (m3  -9.30)
+  A-f0-last3    within  call   34.9: RtCW P2  +7.00 % (packet-bounded  +5.96), sparse +11.38 % (+11.27); m3nf RtCW  +0.16 % (m3  -4.83), Quake III  -2.14 % (m3  -8.13)
+  A-call        OUTSIDE call  726.5: RtCW P2  +1.47 % (packet-bounded  +2.27), sparse  +2.78 % ( +4.65); m3nf RtCW  -5.38 % (m3  -5.38), Quake III  -8.78 % (m3  -8.78)
+  A-call-rt3+   within  call  670.8: RtCW P2  +1.87 % (packet-bounded  +2.63), sparse  +3.39 % ( +5.20); m3nf RtCW  -4.94 % (m3  -4.94), Quake III  -8.26 % (m3  -8.26)
+  A-call-rt3-   OUTSIDE call  783.0: RtCW P2  +1.08 % (packet-bounded  +1.92), sparse  +2.20 % ( +4.10); m3nf RtCW  -5.83 % (m3  -5.83), Quake III  -9.30 % (m3  -9.30)
+  A-call-last3  within  call  656.9: RtCW P2  +1.97 % (packet-bounded  +2.72), sparse  +3.53 % ( +5.33); m3nf RtCW  -4.83 % (m3  -4.83), Quake III  -8.14 % (m3  -8.14)
+  A-joint       within  call  198.7: RtCW P2  +5.61 % (packet-bounded  +5.27), sparse  +9.13 % ( +9.84); m3nf RtCW  -1.14 % (m3  -6.57), Quake III  -3.74 % (m3  -7.40)
+  A-joint-rt3+  within  call  301.5: RtCW P2  +4.73 % (packet-bounded  +4.80), sparse  +7.77 % ( +8.85); m3nf RtCW  -1.96 % (m3  -5.68), Quake III  -4.75 % (m3  -7.40)
+  A-joint-rt3-  within  call  107.7: RtCW P2  +6.42 % (packet-bounded  +5.65), sparse +10.38 % (+10.67); m3nf RtCW  -0.41 % (m3  -7.44), Quake III  -2.84 % (m3  -7.40)
+  A-joint-last3 within  call  339.3: RtCW P2  +4.41 % (packet-bounded  +4.61), sparse  +7.27 % ( +8.48); m3nf RtCW  -2.26 % (m3  -5.46), Quake III  -5.12 % (m3  -7.40)
+  B             OUTSIDE call   34.9: RtCW P2  +4.45 % (packet-bounded  +3.26), sparse  +9.06 % ( +8.56); m3nf RtCW  -1.79 % (m3  -7.80), Quake III  -1.82 % (m3  -5.75)
+  B-rt3+        OUTSIDE call   34.9: RtCW P2  +4.45 % (packet-bounded  +3.26), sparse  +9.05 % ( +8.55); m3nf RtCW  -1.79 % (m3  -7.05), Quake III  -1.82 % (m3  -5.30)
+  B-rt3-        OUTSIDE call   34.9: RtCW P2  +4.45 % (packet-bounded  +3.26), sparse  +9.06 % ( +8.56); m3nf RtCW  -1.79 % (m3  -8.54), Quake III  -1.82 % (m3  -6.19)
+  B-last3       OUTSIDE call   34.9: RtCW P2  +4.45 % (packet-bounded  +3.27), sparse  +9.05 % ( +8.55); m3nf RtCW  -1.79 % (m3  -6.88), Quake III  -1.82 % (m3  -5.20)
+  B-f0          within  call   34.9: RtCW P2  +4.46 % (packet-bounded  +3.29), sparse  +9.00 % ( +8.51); m3nf RtCW  -1.82 % (m3  -6.53), Quake III  -1.84 % (m3  -7.43)
+  B-f0-rt3+     within  call   34.9: RtCW P2  +4.46 % (packet-bounded  +3.29), sparse  +9.00 % ( +8.51); m3nf RtCW  -1.82 % (m3  -6.09), Quake III  -1.84 % (m3  -6.92)
+  B-f0-rt3-     within  call   34.9: RtCW P2  +4.46 % (packet-bounded  +3.29), sparse  +9.00 % ( +8.51); m3nf RtCW  -1.82 % (m3  -6.97), Quake III  -1.84 % (m3  -7.94)
+  B-f0-last3    within  call   34.9: RtCW P2  +4.46 % (packet-bounded  +3.29), sparse  +9.00 % ( +8.51); m3nf RtCW  -1.82 % (m3  -5.98), Quake III  -1.84 % (m3  -6.79)
+  B-call        within  call  618.5: RtCW P2  +0.05 % (packet-bounded  +0.91), sparse  +1.87 % ( +3.52); m3nf RtCW  -6.53 % (m3  -6.53), Quake III  -7.44 % (m3  -7.44)
+  B-call-rt3+   within  call  563.6: RtCW P2  +0.45 % (packet-bounded  +1.16), sparse  +2.47 % ( +4.00); m3nf RtCW  -6.09 % (m3  -6.09), Quake III  -6.93 % (m3  -6.93)
+  B-call-rt3-   within  call  673.3: RtCW P2  -0.36 % (packet-bounded  +0.64), sparse  +1.30 % ( +3.04); m3nf RtCW  -6.97 % (m3  -6.97), Quake III  -7.95 % (m3  -7.95)
+  B-call-last3  within  call  549.9: RtCW P2  +0.56 % (packet-bounded  +1.23), sparse  +2.62 % ( +4.12); m3nf RtCW  -5.98 % (m3  -5.98), Quake III  -6.80 % (m3  -6.80)
+  B-joint       within  call  601.3: RtCW P2  +0.17 % (packet-bounded  +0.99), sparse  +2.06 % ( +3.67); m3nf RtCW  -6.39 % (m3  -6.56), Quake III  -7.28 % (m3  -7.40)
+  B-joint-rt3+  OUTSIDE call    0.0: RtCW P2  +4.68 % (packet-bounded  +3.39), sparse  +9.53 % ( +8.85); m3nf RtCW  -1.50 % (m3  -7.06), Quake III  -1.48 % (m3  -5.17)
+  B-joint-rt3-  within  call  411.7: RtCW P2  +1.64 % (packet-bounded  +1.80), sparse  +4.22 % ( +5.36); m3nf RtCW  -4.85 % (m3  -7.44), Quake III  -5.47 % (m3  -7.40)
+  B-joint-last3 OUTSIDE call    0.0: RtCW P2  +4.68 % (packet-bounded  +3.39), sparse  +9.53 % ( +8.85); m3nf RtCW  -1.50 % (m3  -6.87), Quake III  -1.48 % (m3  -5.06)
+  A-call150     within  call  150.0: RtCW P2  +6.04 % (packet-bounded  +5.48), sparse  +9.81 % (+10.29); m3nf RtCW  -0.75 % (m3  -6.80), Quake III  -3.26 % (m3  -7.27)
+  A-fsb         within  call   34.9: RtCW P2  +6.25 % (packet-bounded  +5.36), sparse  +9.83 % ( +9.89); m3nf RtCW  -0.02 % (m3  -7.13), Quake III  -2.41 % (m3  -7.02)
+  A-room0       within  call   34.9: RtCW P2  +7.30 % (packet-bounded  +6.29), sparse +11.58 % (+11.62); m3nf RtCW  +0.56 % (m3  -7.35), Quake III  -1.82 % (m3  -6.92)
+  A-nowrap      within  call   34.9: RtCW P2  +7.09 % (packet-bounded  +6.04), sparse +11.50 % (+11.38); m3nf RtCW  +0.18 % (m3  -7.20), Quake III  -2.11 % (m3  -6.98)
+  A-gpu         within  call   34.9: RtCW P2  +6.65 % (packet-bounded  +5.66), sparse +10.59 % (+10.63); m3nf RtCW  +0.02 % (m3  -7.92), Quake III  -2.31 % (m3  -7.40)
+  A-busLo       within  call   34.9: RtCW P2  +6.93 % (packet-bounded  +5.97), sparse +11.78 % (+11.53); m3nf RtCW  +0.33 % (m3  -7.17), Quake III  -1.92 % (m3  -6.99)
+  A-busHi       within  call   34.9: RtCW P2  +7.07 % (packet-bounded  +6.04), sparse +11.07 % (+11.11); m3nf RtCW  +0.24 % (m3  -7.22), Quake III  -2.20 % (m3  -6.99)
+  A+se          within  call   34.9: RtCW P2  +7.14 % (packet-bounded  +6.07), sparse +11.83 % (+11.62); m3nf RtCW  +0.25 % (m3  -6.63), Quake III  -2.02 % (m3  -6.63)
+  A-se          within  call   34.9: RtCW P2  +6.83 % (packet-bounded  +5.80), sparse +11.03 % (+11.01); m3nf RtCW  +0.10 % (m3  -7.74), Quake III  -2.20 % (m3  -7.30)
+  within the tolerance, P2: -0.36 to +7.30 %
+  within the tolerance, P2_pkt: +0.64 to +6.29 %
+  within the tolerance, sparse_pkt: +3.04 to +11.62 %
+  within the tolerance, rt m3nf: -6.97 to +0.56 %
+  within the tolerance, q3 m3nf: -8.26 to -1.82 %
+
+== 4. P2 and P3 sparse with a fence after every trickle slice (sec. 3.3 says P2 takes none) ==
+  A aliased: P2 -7.00 %, sparse -7.16 %
+  A plain: P2 -14.41 %, sparse -14.55 %
+  A-joint aliased: P2 -5.67 %, sparse -5.83 %
+  A-joint plain: P2 -12.99 %, sparse -13.13 %
+  B-f0 aliased: P2 +0.23 %, sparse +1.87 %
+  B-call aliased: P2 +0.05 %, sparse +1.87 %
+  B-joint aliased: P2 +0.17 %, sparse +2.06 %
+
+== 5. from A back to P0's terms, one term at a time (sparse, P2 in brackets) ==
     A (central): +11.44 % (+6.99)
     cb 0: +13.60 % (+7.79)
     and fences free (qf inf): +13.65 % (+7.85)
     and the copy call free (copy_cycles 0): +14.16 % (+8.11)
     and no wraps: P0's terms: +14.22 % (+8.19)
-  TODAY's self-check (P0's, stall measured/model ms) at other buses - the bus variants keep to the ridge:
+
+== 6. TODAY's self-check (P0's, stall measured/model ms) at other buses - the bus variants keep to the ridge ==
      230.0 MB/s, lead  940 B: rt PASS (1.576/1.403), q3 PASS (0.302/0.342)
      227.7 MB/s, lead  940 B: rt PASS (1.576/1.681), q3 FAIL (0.302/0.399)
      232.3 MB/s, lead  940 B: rt FAIL (1.576/1.142), q3 PASS (0.302/0.293)
@@ -25,4 +108,4 @@ shadowsim2 sens - what would turn the decision (RtCW 16-bit; central calibration
      241.5 MB/s, lead  940 B: rt FAIL (1.575/0.536), q3 FAIL (0.302/0.169)
      226.5 MB/s, lead 1034 B: rt PASS (1.586/1.409), q3 PASS (0.300/0.296)
      233.5 MB/s, lead  893 B: rt PASS (1.573/1.225), q3 PASS (0.302/0.333)
-(ran 25 s)
+(ran 124 s, 12 jobs)

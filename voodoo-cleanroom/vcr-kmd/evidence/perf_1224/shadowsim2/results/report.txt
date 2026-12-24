@@ -1,6 +1,6 @@
 shadowsim2 - the shadow FIFO model re-calibrated on P1 (clean-room lane, V5 6000 .124), host only
 P0 module: shadowsim.py md5 4996dc6ffbd1d35912a298a9d4b39347 (as committed) [V]
-traces: /tmp/claude-1000/s/853737761776/scratchpad/shadowsim2/traces; against its MD5SUMS: fifostat_d3_fs.bin OK, fifostat_q3_fs.bin OK, fifostat_rt_fs.bin OK, fifostat_tse_fs.bin OK, fifostat_ut_fs.bin OK
+traces: a copy of the archive ~/.retro-fleet/v5-evidence/2026-12-23/fifostat-traces (archive against its MD5SUMS: fifostat_d3_fs.bin OK, fifostat_q3_fs.bin OK, fifostat_rt_fs.bin OK, fifostat_tse_fs.bin OK, fifostat_ut_fs.bin OK; the copy's MD5SUMS IDENTICAL to the archive's); the files read, against MD5SUMS: fifostat_d3_fs.bin OK, fifostat_q3_fs.bin OK, fifostat_rt_fs.bin OK, fifostat_tse_fs.bin OK, fifostat_ut_fs.bin OK
 MEASURED (ringcost costs.json md5 61b994d3): misses 0.0195 c/B aliased, 2.6394 plain; copy 3746.4 MB/s (cached to cached: the write-combined destination was refused); site check 34.9 cycles (stand-in) [V]
 P1 measured (speed.txt md5 aca59b34; aliased mirror, cap 16384, cfg 5) [V]:
   cs     m0  130.12 fps  m2 -10.68 +- 0.38 %  m3  -6.35 +- 0.46 %  (1045 demo frames; trace: none)
@@ -8,6 +8,9 @@ P1 measured (speed.txt md5 aca59b34; aliased mirror, cap 16384, cfg 5) [V]:
   q3_16  m0  154.43 fps  m2 -12.24 +- 0.09 %  m3  -7.40 +- 0.08 %  (1260 demo frames; trace: q3)
   q3_32  m0  122.30 fps  m2  -5.64 +- 0.04 %  m3  -2.64 +- 0.05 %  (1260 demo frames; trace: none)
   rt16   m0  101.86 fps  m2 -13.88 +- 0.41 %  m3  -6.56 +- 0.88 %  (421 demo frames; trace: rt)
+  rt16 in time order (results.csv stamps; the same runs as speed.txt): m0 102.7 102 100.2 102.7 101.7; m2 87.7 87.3 87.7 88.1 87.8; m3 92.3 94.7 96.1 96.3 96.5
+    mode 3's last three runs: -5.46 +- 0.44 % (all 5: -6.56 %)
+  q3_16 in time order (results.csv stamps; the same runs as speed.txt): m0 154.3 154.5 154.5; m2 135.7 135.6 135.3; m3 142.9 142.9 143.2
   trace rt (WolfMP.exe): 100 frames, 9.977 ms (9.740 without FIFOSTAT's hook), 678.1 KiB and 2871 packets a frame; MakeRoom waits 0.120 ms a frame; TODAY self-check PASS (stall measured 1.576, model 1.403 ms); wraps 66 counted, 66 placed, phase window 5888 B, 0 frames off
   trace q3 (quake3.exe): 100 frames, 6.536 ms (6.395 without FIFOSTAT's hook), 261.1 KiB and 1719 packets a frame; MakeRoom waits 0.013 ms a frame; TODAY self-check PASS (stall measured 0.302, model 0.342 ms); wraps 26 counted, 26 placed, phase window 20160 B, 0 frames off
   trace tse (SeriousSam.exe): 100 frames, 26.221 ms (25.540 without FIFOSTAT's hook), 848.9 KiB and 8274 packets a frame; MakeRoom waits 0.036 ms a frame; TODAY self-check PASS (stall measured 0.999, model 1.180 ms); wraps 83 counted, 83 placed, phase window 29952 B, 0 frames off
@@ -24,7 +27,7 @@ P1 measured (speed.txt md5 aca59b34; aliased mirror, cap 16384, cfg 5) [V]:
   q3 m3 (no wraps): predicted -1.25 %, measured -7.40 % (error +6.15 pp); the frame +0.081 ms = -0.302 removed, +0.279 bus stall in copies, +0.071 copy, +0.003 misses, +0.030 room hook, +0.000 read waits, +0.000 MakeRoom; 0.0 cap copies, 0.00 wraps, 1718.8 fences a frame
   q3 m3: predicted -1.25 %, measured -7.40 % (error +6.15 pp); the frame +0.081 ms = -0.302 removed, +0.279 bus stall in copies, +0.071 copy, +0.003 misses, +0.030 room hook, +0.000 read waits, +0.000 MakeRoom; 0.0 cap copies, 0.26 wraps, 1719.3 fences a frame
 
-== 2. calibration A: CENTRAL: cb from mode 2; a fence waits for the bus to drain to qf bytes, from mode 3; a copy call costs a site check (34.9, ASSUMED); P0's removed stall; wraps placed ==
+== 2. calibration A: CENTRAL: cb from mode 2; a fence waits for the bus to drain to qf bytes, from mode 3; a copy call costs 34.9 cycles (ASSUMED: ringcost's site-check stand-in); P0's removed stall (the measured one); wraps placed ==
     round 1: cb 0.613 c/B (rt 0.715, q3 0.512); qf 126.8 (rt 139.9, q3 113.7)
     round 2: cb 0.583 c/B (rt 0.689, q3 0.478); qf 125.1 (rt 138.2, q3 112.1)
   FITTED cb 0.583 c/B, qf 125.1 B; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
@@ -34,11 +37,62 @@ P1 measured (speed.txt md5 aca59b34; aliased mirror, cap 16384, cfg 5) [V]:
   rt m3: predicted -7.20 %, measured -6.56 +- 0.88 % (error -0.64 pp); cb 0.202 ms, fences 1.837 ms (2872), copy calls 0.050 ms (2871)
   q3 m2: predicted -12.41 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.078 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
   q3 m3: predicted -6.98 %, measured -7.40 +- 0.08 % (error +0.43 pp); cb 0.078 ms, fences 0.570 ms (1719), copy calls 0.030 ms (1719)
-  worst cell error 0.64 pp: WITHIN the 1-point tolerance
+  worst cell error 0.64 pp: WITHIN the tolerance (1 point, every solve converged)
   leave-one-out rt m2: predicted -13.32 %, measured -13.88 % (error +0.56 pp) from q3's cb 0.478 c/B, qf 112.1
   leave-one-out rt m3: predicted -7.59 %, measured -6.56 % (error -1.03 pp) from q3's cb 0.478 c/B, qf 112.1
   leave-one-out q3 m2: predicted -12.58 %, measured -12.24 % (error -0.34 pp) from rt's cb 0.689 c/B, qf 138.2
   leave-one-out q3 m3: predicted -6.75 %, measured -7.40 % (error +0.65 pp) from rt's cb 0.689 c/B, qf 138.2
+
+== 2. calibration A-rt3+: CENTRAL: cb from mode 2; a fence waits for the bus to drain to qf bytes, from mode 3; a copy call costs 34.9 cycles (ASSUMED: ringcost's site-check stand-in); P0's removed stall (the measured one); wraps placed; RtCW's mode 3 at its mean + 1 standard error (less cost) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -5.68 +- 0.88 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.613 c/B (rt 0.715, q3 0.512); qf 137.1 (rt 160.4, q3 113.7)
+    round 2: cb 0.584 c/B (rt 0.689, q3 0.479); qf 135.4 (rt 158.7, q3 112.1)
+  FITTED cb 0.584 c/B, qf 135.4 B; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.689 (solved), q3 0.479 (solved)
+    per title qf: rt 158.678 (solved), q3 112.131 (solved)
+  rt m2: predicted -13.60 %, measured -13.88 +- 0.41 % (error +0.28 pp); cb 0.202 ms, fences 0.011 ms (7), copy calls 0.001 ms (45)
+  rt m3: predicted -6.69 %, measured -5.68 +- 0.88 % (error -1.01 pp); cb 0.202 ms, fences 1.780 ms (2872), copy calls 0.050 ms (2871)
+  q3 m2: predicted -12.41 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.078 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
+  q3 m3: predicted -6.66 %, measured -7.40 +- 0.08 % (error +0.74 pp); cb 0.078 ms, fences 0.546 ms (1719), copy calls 0.030 ms (1719)
+  worst cell error 1.01 pp: OUTSIDE the tolerance: worst cell 1.01 pp
+  leave-one-out rt m2: predicted -13.32 %, measured -13.88 % (error +0.56 pp) from q3's cb 0.479 c/B, qf 112.1
+  leave-one-out rt m3: predicted -7.59 %, measured -5.68 % (error -1.91 pp) from q3's cb 0.479 c/B, qf 112.1
+  leave-one-out q3 m2: predicted -12.57 %, measured -12.24 % (error -0.34 pp) from rt's cb 0.689 c/B, qf 158.7
+  leave-one-out q3 m3: predicted -6.27 %, measured -7.40 % (error +1.13 pp) from rt's cb 0.689 c/B, qf 158.7
+
+== 2. calibration A-rt3-: CENTRAL: cb from mode 2; a fence waits for the bus to drain to qf bytes, from mode 3; a copy call costs 34.9 cycles (ASSUMED: ringcost's site-check stand-in); P0's removed stall (the measured one); wraps placed; RtCW's mode 3 at its mean - 1 standard error (more cost) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -7.44 +- 0.88 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.613 c/B (rt 0.715, q3 0.512); qf 118.0 (rt 122.4, q3 113.7)
+    round 2: cb 0.583 c/B (rt 0.689, q3 0.478); qf 116.4 (rt 120.7, q3 112.1)
+  FITTED cb 0.583 c/B, qf 116.4 B; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.689 (solved), q3 0.478 (solved)
+    per title qf: rt 120.741 (solved), q3 112.093 (solved)
+  rt m2: predicted -13.60 %, measured -13.88 +- 0.41 % (error +0.28 pp); cb 0.202 ms, fences 0.012 ms (7), copy calls 0.001 ms (45)
+  rt m3: predicted -7.67 %, measured -7.44 +- 0.88 % (error -0.23 pp); cb 0.202 ms, fences 1.891 ms (2872), copy calls 0.050 ms (2871)
+  q3 m2: predicted -12.41 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.078 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
+  q3 m3: predicted -7.26 %, measured -7.40 +- 0.08 % (error +0.14 pp); cb 0.078 ms, fences 0.591 ms (1719), copy calls 0.030 ms (1719)
+  worst cell error 0.28 pp: WITHIN the tolerance (1 point, every solve converged)
+  leave-one-out rt m2: predicted -13.32 %, measured -13.88 % (error +0.56 pp) from q3's cb 0.478 c/B, qf 112.1
+  leave-one-out rt m3: predicted -7.59 %, measured -7.44 % (error -0.15 pp) from q3's cb 0.478 c/B, qf 112.1
+  leave-one-out q3 m2: predicted -12.58 %, measured -12.24 % (error -0.34 pp) from rt's cb 0.689 c/B, qf 120.7
+  leave-one-out q3 m3: predicted -7.30 %, measured -7.40 % (error +0.10 pp) from rt's cb 0.689 c/B, qf 120.7
+
+== 2. calibration A-last3: CENTRAL: cb from mode 2; a fence waits for the bus to drain to qf bytes, from mode 3; a copy call costs 34.9 cycles (ASSUMED: ringcost's site-check stand-in); P0's removed stall (the measured one); wraps placed; RtCW's mode 3 from its last three runs (the five rise in time order) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -5.46 +- 0.44 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.613 c/B (rt 0.715, q3 0.512); qf 139.9 (rt 166.1, q3 113.7)
+    round 2: cb 0.584 c/B (rt 0.689, q3 0.479); qf 138.2 (rt 164.3, q3 112.1)
+  FITTED cb 0.584 c/B, qf 138.2 B; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.689 (solved), q3 0.479 (solved)
+    per title qf: rt 164.289 (solved), q3 112.137 (solved)
+  rt m2: predicted -13.60 %, measured -13.88 +- 0.41 % (error +0.28 pp); cb 0.202 ms, fences 0.011 ms (7), copy calls 0.001 ms (45)
+  rt m3: predicted -6.56 %, measured -5.46 +- 0.44 % (error -1.10 pp); cb 0.202 ms, fences 1.765 ms (2872), copy calls 0.050 ms (2871)
+  q3 m2: predicted -12.41 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.078 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
+  q3 m3: predicted -6.57 %, measured -7.40 +- 0.08 % (error +0.83 pp); cb 0.078 ms, fences 0.540 ms (1719), copy calls 0.030 ms (1719)
+  worst cell error 1.10 pp: OUTSIDE the tolerance: worst cell 1.10 pp
+  leave-one-out rt m2: predicted -13.33 %, measured -13.88 % (error +0.56 pp) from q3's cb 0.479 c/B, qf 112.1
+  leave-one-out rt m3: predicted -7.59 %, measured -5.46 % (error -2.13 pp) from q3's cb 0.479 c/B, qf 112.1
+  leave-one-out q3 m2: predicted -12.57 %, measured -12.24 % (error -0.34 pp) from rt's cb 0.689 c/B, qf 164.3
+  leave-one-out q3 m3: predicted -6.16 %, measured -7.40 % (error +1.25 pp) from rt's cb 0.689 c/B, qf 164.3
 
 == 2. calibration A-f0: a fence costs a FIXED f0 cycles, from mode 3, instead of waiting on the bus ==
     round 1: cb 0.613 c/B (rt 0.715, q3 0.512); f0 687.1 (rt 834.2, q3 540.0)
@@ -50,13 +104,64 @@ P1 measured (speed.txt md5 aca59b34; aliased mirror, cap 16384, cfg 5) [V]:
   rt m3: predicted -5.38 %, measured -6.56 +- 0.88 % (error +1.17 pp); cb 0.211 ms, fences 0.985 ms (2872), copy calls 0.050 ms (2871)
   q3 m2: predicted -12.40 %, measured -12.24 +- 0.09 % (error -0.16 pp); cb 0.081 ms, fences 0.001 ms (3), copy calls 0.000 ms (18)
   q3 m3: predicted -8.78 %, measured -7.40 +- 0.08 % (error -1.37 pp); cb 0.081 ms, fences 0.590 ms (1719), copy calls 0.030 ms (1719)
-  worst cell error 1.37 pp: OUTSIDE the 1-point tolerance
+  worst cell error 1.37 pp: OUTSIDE the tolerance: worst cell 1.37 pp
   leave-one-out rt m2: predicted -13.34 %, measured -13.88 % (error +0.54 pp) from q3's cb 0.506 c/B, f0 540.4
   leave-one-out rt m3: predicted -4.12 %, measured -6.56 % (error +2.44 pp) from q3's cb 0.506 c/B, f0 540.4
   leave-one-out q3 m2: predicted -12.57 %, measured -12.24 % (error -0.33 pp) from rt's cb 0.710 c/B, f0 834.8
   leave-one-out q3 m3: predicted -10.24 %, measured -7.40 % (error -2.83 pp) from rt's cb 0.710 c/B, f0 834.8
 
-== 2. calibration A-call: EXTREME: mode 3's per-packet cost is ALL the copy call (fences free), so P2's trickle pays it at every copy ==
+== 2. calibration A-f0-rt3+: a fence costs a FIXED f0 cycles, from mode 3, instead of waiting on the bus; RtCW's mode 3 at its mean + 1 standard error (less cost) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -5.68 +- 0.88 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.613 c/B (rt 0.715, q3 0.512); f0 631.8 (rt 723.7, q3 540.0)
+    round 2: cb 0.608 c/B (rt 0.711, q3 0.506); f0 632.3 (rt 724.2, q3 540.4)
+  FITTED cb 0.608 c/B, f0 632.3 cycles; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.711 (solved), q3 0.506 (solved)
+    per title f0: rt 724.215 (solved), q3 540.410 (solved)
+  rt m2: predicted -13.61 %, measured -13.88 +- 0.41 % (error +0.27 pp); cb 0.211 ms, fences 0.002 ms (7), copy calls 0.001 ms (45)
+  rt m3: predicted -4.94 %, measured -5.68 +- 0.88 % (error +0.74 pp); cb 0.211 ms, fences 0.906 ms (2872), copy calls 0.050 ms (2871)
+  q3 m2: predicted -12.40 %, measured -12.24 +- 0.09 % (error -0.16 pp); cb 0.081 ms, fences 0.001 ms (3), copy calls 0.000 ms (18)
+  q3 m3: predicted -8.26 %, measured -7.40 +- 0.08 % (error -0.86 pp); cb 0.081 ms, fences 0.542 ms (1719), copy calls 0.030 ms (1719)
+  worst cell error 0.86 pp: WITHIN the tolerance (1 point, every solve converged)
+  leave-one-out rt m2: predicted -13.34 %, measured -13.88 % (error +0.54 pp) from q3's cb 0.506 c/B, f0 540.4
+  leave-one-out rt m3: predicted -4.12 %, measured -5.68 % (error +1.56 pp) from q3's cb 0.506 c/B, f0 540.4
+  leave-one-out q3 m2: predicted -12.57 %, measured -12.24 % (error -0.33 pp) from rt's cb 0.711 c/B, f0 724.2
+  leave-one-out q3 m3: predicted -9.21 %, measured -7.40 % (error -1.81 pp) from rt's cb 0.711 c/B, f0 724.2
+
+== 2. calibration A-f0-rt3-: a fence costs a FIXED f0 cycles, from mode 3, instead of waiting on the bus; RtCW's mode 3 at its mean - 1 standard error (more cost) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -7.44 +- 0.88 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.613 c/B (rt 0.715, q3 0.512); f0 743.2 (rt 946.5, q3 540.0)
+    round 2: cb 0.608 c/B (rt 0.710, q3 0.505); f0 743.8 (rt 947.1, q3 540.5)
+  FITTED cb 0.608 c/B, f0 743.8 cycles; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.710 (solved), q3 0.505 (solved)
+    per title f0: rt 947.097 (solved), q3 540.489 (solved)
+  rt m2: predicted -13.61 %, measured -13.88 +- 0.41 % (error +0.27 pp); cb 0.210 ms, fences 0.002 ms (7), copy calls 0.001 ms (45)
+  rt m3: predicted -5.83 %, measured -7.44 +- 0.88 % (error +1.60 pp); cb 0.210 ms, fences 1.065 ms (2872), copy calls 0.050 ms (2871)
+  q3 m2: predicted -12.40 %, measured -12.24 +- 0.09 % (error -0.16 pp); cb 0.081 ms, fences 0.001 ms (3), copy calls 0.000 ms (18)
+  q3 m3: predicted -9.30 %, measured -7.40 +- 0.08 % (error -1.89 pp); cb 0.081 ms, fences 0.638 ms (1719), copy calls 0.030 ms (1719)
+  worst cell error 1.89 pp: OUTSIDE the tolerance: worst cell 1.89 pp
+  leave-one-out rt m2: predicted -13.34 %, measured -13.88 % (error +0.55 pp) from q3's cb 0.505 c/B, f0 540.5
+  leave-one-out rt m3: predicted -4.12 %, measured -7.44 % (error +3.32 pp) from q3's cb 0.505 c/B, f0 540.5
+  leave-one-out q3 m2: predicted -12.57 %, measured -12.24 % (error -0.33 pp) from rt's cb 0.710 c/B, f0 947.1
+  leave-one-out q3 m3: predicted -11.27 %, measured -7.40 % (error -3.86 pp) from rt's cb 0.710 c/B, f0 947.1
+
+== 2. calibration A-f0-last3: a fence costs a FIXED f0 cycles, from mode 3, instead of waiting on the bus; RtCW's mode 3 from its last three runs (the five rise in time order) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -5.46 +- 0.44 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.613 c/B (rt 0.715, q3 0.512); f0 618.1 (rt 696.2, q3 540.0)
+    round 2: cb 0.609 c/B (rt 0.711, q3 0.506); f0 618.6 (rt 696.7, q3 540.4)
+  FITTED cb 0.609 c/B, f0 618.6 cycles; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.711 (solved), q3 0.506 (solved)
+    per title f0: rt 696.733 (solved), q3 540.400 (solved)
+  rt m2: predicted -13.61 %, measured -13.88 +- 0.41 % (error +0.27 pp); cb 0.211 ms, fences 0.002 ms (7), copy calls 0.001 ms (45)
+  rt m3: predicted -4.83 %, measured -5.46 +- 0.44 % (error +0.63 pp); cb 0.211 ms, fences 0.886 ms (2872), copy calls 0.050 ms (2871)
+  q3 m2: predicted -12.40 %, measured -12.24 +- 0.09 % (error -0.16 pp); cb 0.081 ms, fences 0.001 ms (3), copy calls 0.000 ms (18)
+  q3 m3: predicted -8.13 %, measured -7.40 +- 0.08 % (error -0.73 pp); cb 0.081 ms, fences 0.530 ms (1719), copy calls 0.030 ms (1719)
+  worst cell error 0.73 pp: WITHIN the tolerance (1 point, every solve converged)
+  leave-one-out rt m2: predicted -13.34 %, measured -13.88 % (error +0.54 pp) from q3's cb 0.506 c/B, f0 540.4
+  leave-one-out rt m3: predicted -4.12 %, measured -5.46 % (error +1.34 pp) from q3's cb 0.506 c/B, f0 540.4
+  leave-one-out q3 m2: predicted -12.57 %, measured -12.24 % (error -0.33 pp) from rt's cb 0.711 c/B, f0 696.7
+  leave-one-out q3 m3: predicted -8.96 %, measured -7.40 % (error -1.55 pp) from rt's cb 0.711 c/B, f0 696.7
+
+== 2. calibration A-call: mode 3's per-packet cost is ALL the copy call (fences free), so P2's trickle pays it at every copy ==
     round 1: cb 0.616 c/B (rt 0.717, q3 0.514); copy_cycles 721.9 (rt 869.1, q3 574.7)
     round 2: cb 0.569 c/B (rt 0.671, q3 0.466); copy_cycles 726.5 (rt 874.0, q3 579.0)
   FITTED cb 0.569 c/B, copy_cycles 726.5 cycles; copy call 726.5 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
@@ -66,11 +171,373 @@ P1 measured (speed.txt md5 aca59b34; aliased mirror, cap 16384, cfg 5) [V]:
   rt m3: predicted -5.38 %, measured -6.56 +- 0.88 % (error +1.17 pp); cb 0.197 ms, fences 0.000 ms (2872), copy calls 1.041 ms (2871)
   q3 m2: predicted -12.40 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.076 ms, fences 0.000 ms (3), copy calls 0.006 ms (18)
   q3 m3: predicted -8.78 %, measured -7.40 +- 0.08 % (error -1.37 pp); cb 0.076 ms, fences 0.000 ms (1719), copy calls 0.623 ms (1719)
-  worst cell error 1.37 pp: OUTSIDE the 1-point tolerance
+  worst cell error 1.37 pp: OUTSIDE the tolerance: worst cell 1.37 pp
   leave-one-out rt m2: predicted -13.31 %, measured -13.88 % (error +0.57 pp) from q3's cb 0.466 c/B, copy_cycles 579.0
   leave-one-out rt m3: predicted -4.11 %, measured -6.56 % (error +2.44 pp) from q3's cb 0.466 c/B, copy_cycles 579.0
   leave-one-out q3 m2: predicted -12.58 %, measured -12.24 % (error -0.34 pp) from rt's cb 0.671 c/B, copy_cycles 874.0
   leave-one-out q3 m3: predicted -10.24 %, measured -7.40 % (error -2.84 pp) from rt's cb 0.671 c/B, copy_cycles 874.0
+
+== 2. calibration A-call-rt3+: mode 3's per-packet cost is ALL the copy call (fences free), so P2's trickle pays it at every copy; RtCW's mode 3 at its mean + 1 standard error (less cost) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -5.68 +- 0.88 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.616 c/B (rt 0.717, q3 0.514); copy_cycles 666.5 (rt 758.4, q3 574.7)
+    round 2: cb 0.572 c/B (rt 0.674, q3 0.470); copy_cycles 670.8 (rt 762.8, q3 578.7)
+  FITTED cb 0.572 c/B, copy_cycles 670.8 cycles; copy call 670.8 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.674 (solved), q3 0.470 (solved)
+    per title copy_cycles: rt 762.843 (solved), q3 578.672 (solved)
+  rt m2: predicted -13.61 %, measured -13.88 +- 0.41 % (error +0.27 pp); cb 0.198 ms, fences 0.000 ms (7), copy calls 0.015 ms (45)
+  rt m3: predicted -4.94 %, measured -5.68 +- 0.88 % (error +0.74 pp); cb 0.198 ms, fences 0.000 ms (2872), copy calls 0.961 ms (2871)
+  q3 m2: predicted -12.40 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.076 ms, fences 0.000 ms (3), copy calls 0.006 ms (18)
+  q3 m3: predicted -8.26 %, measured -7.40 +- 0.08 % (error -0.86 pp); cb 0.076 ms, fences 0.000 ms (1719), copy calls 0.575 ms (1719)
+  worst cell error 0.86 pp: WITHIN the tolerance (1 point, every solve converged)
+  leave-one-out rt m2: predicted -13.32 %, measured -13.88 % (error +0.56 pp) from q3's cb 0.470 c/B, copy_cycles 578.7
+  leave-one-out rt m3: predicted -4.11 %, measured -5.68 % (error +1.56 pp) from q3's cb 0.470 c/B, copy_cycles 578.7
+  leave-one-out q3 m2: predicted -12.58 %, measured -12.24 % (error -0.34 pp) from rt's cb 0.674 c/B, copy_cycles 762.8
+  leave-one-out q3 m3: predicted -9.21 %, measured -7.40 % (error -1.81 pp) from rt's cb 0.674 c/B, copy_cycles 762.8
+
+== 2. calibration A-call-rt3-: mode 3's per-packet cost is ALL the copy call (fences free), so P2's trickle pays it at every copy; RtCW's mode 3 at its mean - 1 standard error (more cost) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -7.44 +- 0.88 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.616 c/B (rt 0.717, q3 0.514); copy_cycles 777.9 (rt 981.1, q3 574.7)
+    round 2: cb 0.565 c/B (rt 0.667, q3 0.463); copy_cycles 783.0 (rt 986.6, q3 579.3)
+  FITTED cb 0.565 c/B, copy_cycles 783.0 cycles; copy call 783.0 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.667 (solved), q3 0.463 (solved)
+    per title copy_cycles: rt 986.567 (solved), q3 579.344 (solved)
+  rt m2: predicted -13.61 %, measured -13.88 +- 0.41 % (error +0.27 pp); cb 0.196 ms, fences 0.000 ms (7), copy calls 0.018 ms (45)
+  rt m3: predicted -5.83 %, measured -7.44 +- 0.88 % (error +1.60 pp); cb 0.196 ms, fences 0.000 ms (2872), copy calls 1.121 ms (2871)
+  q3 m2: predicted -12.40 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.075 ms, fences 0.000 ms (3), copy calls 0.007 ms (18)
+  q3 m3: predicted -9.30 %, measured -7.40 +- 0.08 % (error -1.89 pp); cb 0.075 ms, fences 0.000 ms (1719), copy calls 0.671 ms (1719)
+  worst cell error 1.89 pp: OUTSIDE the tolerance: worst cell 1.89 pp
+  leave-one-out rt m2: predicted -13.30 %, measured -13.88 % (error +0.58 pp) from q3's cb 0.463 c/B, copy_cycles 579.3
+  leave-one-out rt m3: predicted -4.11 %, measured -7.44 % (error +3.32 pp) from q3's cb 0.463 c/B, copy_cycles 579.3
+  leave-one-out q3 m2: predicted -12.59 %, measured -12.24 % (error -0.35 pp) from rt's cb 0.667 c/B, copy_cycles 986.6
+  leave-one-out q3 m3: predicted -11.26 %, measured -7.40 % (error -3.86 pp) from rt's cb 0.667 c/B, copy_cycles 986.6
+
+== 2. calibration A-call-last3: mode 3's per-packet cost is ALL the copy call (fences free), so P2's trickle pays it at every copy; RtCW's mode 3 from its last three runs (the five rise in time order) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -5.46 +- 0.44 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.616 c/B (rt 0.717, q3 0.514); copy_cycles 652.8 (rt 730.9, q3 574.7)
+    round 2: cb 0.573 c/B (rt 0.675, q3 0.471); copy_cycles 656.9 (rt 735.3, q3 578.6)
+  FITTED cb 0.573 c/B, copy_cycles 656.9 cycles; copy call 656.9 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.675 (solved), q3 0.471 (solved)
+    per title copy_cycles: rt 735.269 (solved), q3 578.589 (solved)
+  rt m2: predicted -13.61 %, measured -13.88 +- 0.41 % (error +0.27 pp); cb 0.199 ms, fences 0.000 ms (7), copy calls 0.015 ms (45)
+  rt m3: predicted -4.83 %, measured -5.46 +- 0.44 % (error +0.63 pp); cb 0.199 ms, fences 0.000 ms (2872), copy calls 0.941 ms (2871)
+  q3 m2: predicted -12.40 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.076 ms, fences 0.000 ms (3), copy calls 0.006 ms (18)
+  q3 m3: predicted -8.14 %, measured -7.40 +- 0.08 % (error -0.73 pp); cb 0.076 ms, fences 0.000 ms (1719), copy calls 0.563 ms (1719)
+  worst cell error 0.73 pp: WITHIN the tolerance (1 point, every solve converged)
+  leave-one-out rt m2: predicted -13.33 %, measured -13.88 % (error +0.56 pp) from q3's cb 0.471 c/B, copy_cycles 578.6
+  leave-one-out rt m3: predicted -4.11 %, measured -5.46 % (error +1.34 pp) from q3's cb 0.471 c/B, copy_cycles 578.6
+  leave-one-out q3 m2: predicted -12.57 %, measured -12.24 % (error -0.34 pp) from rt's cb 0.675 c/B, copy_cycles 735.3
+  leave-one-out q3 m3: predicted -8.96 %, measured -7.40 % (error -1.55 pp) from rt's cb 0.675 c/B, copy_cycles 735.3
+
+== 2. calibration A-joint: mode 3's per-packet cost split so both titles agree: a copy call (P2's trickle pays it) plus a fence that waits on the bus; both FITTED ==
+    round 1: cb 0.613 c/B (rt 0.715, q3 0.512); the call alone rt 869.3, q3 574.9 cycles, so the split's range is 0-574.9; copy call 196.9 cycles (solved: the titles' qf differ by +0.35 B); qf 183.1 (rt 183.3, q3 183.0)
+    round 2: cb 0.575 c/B (rt 0.680, q3 0.470); the call alone rt 873.3, q3 578.4 cycles, so the split's range is 0-578.4; copy call 198.7 cycles (solved: the titles' qf differ by +0.28 B); qf 181.3 (rt 181.4, q3 181.1)
+  FITTED cb 0.575 c/B, qf 181.3 B; copy call 198.7 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.680 (solved), q3 0.470 (solved)
+    per title qf: rt 181.396 (solved), q3 181.115 (solved)
+    per title copy_cycles: rt 198.699 (solved), q3 198.699 (solved)
+  rt m2: predicted -13.60 %, measured -13.88 +- 0.41 % (error +0.28 pp); cb 0.199 ms, fences 0.011 ms (7), copy calls 0.004 ms (45)
+  rt m3: predicted -6.57 %, measured -6.56 +- 0.88 % (error -0.01 pp); cb 0.199 ms, fences 1.534 ms (2872), copy calls 0.285 ms (2871)
+  q3 m2: predicted -12.41 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.077 ms, fences 0.005 ms (3), copy calls 0.002 ms (18)
+  q3 m3: predicted -7.40 %, measured -7.40 +- 0.08 % (error +0.00 pp); cb 0.077 ms, fences 0.462 ms (1719), copy calls 0.170 ms (1719)
+  worst cell error 0.28 pp: WITHIN the tolerance (1 point, every solve converged)
+
+== 2. calibration A-joint-rt3+: mode 3's per-packet cost split so both titles agree: a copy call (P2's trickle pays it) plus a fence that waits on the bus; both FITTED; RtCW's mode 3 at its mean + 1 standard error (less cost) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -5.68 +- 0.88 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.613 c/B (rt 0.715, q3 0.512); the call alone rt 758.6, q3 574.9 cycles, so the split's range is 0-574.9; copy call 298.6 cycles (solved: the titles' qf differ by +0.17 B); qf 269.3 (rt 269.4, q3 269.2)
+    round 2: cb 0.572 c/B (rt 0.677, q3 0.467); the call alone rt 762.9, q3 578.7 cycles, so the split's range is 0-578.7; copy call 301.5 cycles (solved: the titles' qf differ by +0.17 B); qf 268.1 (rt 268.2, q3 268.0)
+  FITTED cb 0.572 c/B, qf 268.1 B; copy call 301.5 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.677 (solved), q3 0.467 (solved)
+    per title qf: rt 268.200 (solved), q3 268.034 (solved)
+    per title copy_cycles: rt 301.489 (solved), q3 301.489 (solved)
+  rt m2: predicted -13.60 %, measured -13.88 +- 0.41 % (error +0.28 pp); cb 0.198 ms, fences 0.009 ms (7), copy calls 0.007 ms (45)
+  rt m3: predicted -5.68 %, measured -5.68 +- 0.88 % (error +0.00 pp); cb 0.198 ms, fences 1.290 ms (2872), copy calls 0.432 ms (2871)
+  q3 m2: predicted -12.41 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.076 ms, fences 0.004 ms (3), copy calls 0.003 ms (18)
+  q3 m3: predicted -7.40 %, measured -7.40 +- 0.08 % (error +0.00 pp); cb 0.076 ms, fences 0.374 ms (1719), copy calls 0.259 ms (1719)
+  worst cell error 0.28 pp: WITHIN the tolerance (1 point, every solve converged)
+
+== 2. calibration A-joint-rt3-: mode 3's per-packet cost split so both titles agree: a copy call (P2's trickle pays it) plus a fence that waits on the bus; both FITTED; RtCW's mode 3 at its mean - 1 standard error (more cost) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -7.44 +- 0.88 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.613 c/B (rt 0.715, q3 0.512); the call alone rt 981.4, q3 574.9 cycles, so the split's range is 0-574.9; copy call 106.3 cycles (solved: the titles' qf differ by +0.25 B); qf 138.6 (rt 138.7, q3 138.5)
+    round 2: cb 0.579 c/B (rt 0.685, q3 0.474); the call alone rt 985.0, q3 578.0 cycles, so the split's range is 0-578.0; copy call 107.7 cycles (solved: the titles' qf differ by +0.09 B); qf 137.1 (rt 137.2, q3 137.1)
+  FITTED cb 0.579 c/B, qf 137.1 B; copy call 107.7 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.685 (solved), q3 0.474 (solved)
+    per title qf: rt 137.168 (solved), q3 137.079 (solved)
+    per title copy_cycles: rt 107.684 (solved), q3 107.684 (solved)
+  rt m2: predicted -13.60 %, measured -13.88 +- 0.41 % (error +0.28 pp); cb 0.201 ms, fences 0.011 ms (7), copy calls 0.002 ms (45)
+  rt m3: predicted -7.44 %, measured -7.44 +- 0.88 % (error -0.00 pp); cb 0.201 ms, fences 1.762 ms (2872), copy calls 0.154 ms (2871)
+  q3 m2: predicted -12.41 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.077 ms, fences 0.005 ms (3), copy calls 0.001 ms (18)
+  q3 m3: predicted -7.40 %, measured -7.40 +- 0.08 % (error -0.00 pp); cb 0.077 ms, fences 0.540 ms (1719), copy calls 0.092 ms (1719)
+  worst cell error 0.28 pp: WITHIN the tolerance (1 point, every solve converged)
+
+== 2. calibration A-joint-last3: mode 3's per-packet cost split so both titles agree: a copy call (P2's trickle pays it) plus a fence that waits on the bus; both FITTED; RtCW's mode 3 from its last three runs (the five rise in time order) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -5.46 +- 0.44 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.613 c/B (rt 0.715, q3 0.512); the call alone rt 731.1, q3 574.9 cycles, so the split's range is 0-574.9; copy call 336.2 cycles (solved: the titles' qf differ by +0.16 B); qf 324.8 (rt 324.8, q3 324.7)
+    round 2: cb 0.571 c/B (rt 0.676, q3 0.466); the call alone rt 735.5, q3 578.8 cycles, so the split's range is 0-578.8; copy call 339.3 cycles (solved: the titles' qf differ by +0.22 B); qf 323.8 (rt 324.0, q3 323.7)
+  FITTED cb 0.571 c/B, qf 323.8 B; copy call 339.3 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.676 (solved), q3 0.466 (solved)
+    per title qf: rt 323.953 (solved), q3 323.735 (solved)
+    per title copy_cycles: rt 339.273 (solved), q3 339.273 (solved)
+  rt m2: predicted -13.61 %, measured -13.88 +- 0.41 % (error +0.28 pp); cb 0.198 ms, fences 0.009 ms (7), copy calls 0.008 ms (45)
+  rt m3: predicted -5.46 %, measured -5.46 +- 0.44 % (error -0.00 pp); cb 0.198 ms, fences 1.212 ms (2872), copy calls 0.486 ms (2871)
+  q3 m2: predicted -12.41 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.076 ms, fences 0.004 ms (3), copy calls 0.003 ms (18)
+  q3 m3: predicted -7.40 %, measured -7.40 +- 0.08 % (error +0.00 pp); cb 0.076 ms, fences 0.342 ms (1719), copy calls 0.291 ms (1719)
+  worst cell error 0.28 pp: WITHIN the tolerance (1 point, every solve converged)
+
+== 2. calibration B: A, with TODAY's MODELLED stall removed instead of the measured one ==
+    round 1: cb 0.514 c/B (rt 0.215, q3 0.812); qf 163.8 (rt 227.0, q3 100.7)
+    round 2: cb 0.485 c/B (rt 0.190, q3 0.780); qf 162.2 (rt 224.9, q3 99.6)
+  FITTED cb 0.485 c/B, qf 162.2 B; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.190 (solved), q3 0.780 (solved)
+    per title qf: rt 224.878 (solved), q3 99.620 (solved)
+  rt m2: predicted -14.65 %, measured -13.88 +- 0.41 % (error -0.77 pp); cb 0.168 ms, fences 0.011 ms (7), copy calls 0.001 ms (45)
+  rt m3: predicted -7.80 %, measured -6.56 +- 0.88 % (error -1.24 pp); cb 0.168 ms, fences 1.767 ms (2872), copy calls 0.050 ms (2871)
+  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.065 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
+  q3 m3: predicted -5.75 %, measured -7.40 +- 0.08 % (error +1.66 pp); cb 0.065 ms, fences 0.533 ms (1719), copy calls 0.030 ms (1719)
+  worst cell error 1.66 pp: OUTSIDE the tolerance: worst cell 1.66 pp
+  leave-one-out rt m2: predicted -15.41 %, measured -13.88 % (error -1.53 pp) from q3's cb 0.780 c/B, qf 99.6
+  leave-one-out rt m3: predicted -10.89 %, measured -6.56 % (error -4.33 pp) from q3's cb 0.780 c/B, qf 99.6
+  leave-one-out q3 m2: predicted -11.28 %, measured -12.24 % (error +0.96 pp) from rt's cb 0.190 c/B, qf 224.9
+  leave-one-out q3 m3: predicted -4.79 %, measured -7.40 % (error +2.62 pp) from rt's cb 0.190 c/B, qf 224.9
+
+== 2. calibration B-rt3+: A, with TODAY's MODELLED stall removed instead of the measured one; RtCW's mode 3 at its mean + 1 standard error (less cost) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -5.68 +- 0.88 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.514 c/B (rt 0.215, q3 0.812); qf 197.5 (rt 294.2, q3 100.7)
+    round 2: cb 0.486 c/B (rt 0.191, q3 0.781); qf 195.9 (rt 292.1, q3 99.7)
+  FITTED cb 0.486 c/B, qf 195.9 B; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.191 (solved), q3 0.781 (solved)
+    per title qf: rt 292.072 (solved), q3 99.668 (solved)
+  rt m2: predicted -14.65 %, measured -13.88 +- 0.41 % (error -0.77 pp); cb 0.169 ms, fences 0.011 ms (7), copy calls 0.001 ms (45)
+  rt m3: predicted -7.05 %, measured -5.68 +- 0.88 % (error -1.37 pp); cb 0.169 ms, fences 1.681 ms (2872), copy calls 0.050 ms (2871)
+  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.065 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
+  q3 m3: predicted -5.30 %, measured -7.40 +- 0.08 % (error +2.10 pp); cb 0.065 ms, fences 0.501 ms (1719), copy calls 0.030 ms (1719)
+  worst cell error 2.10 pp: OUTSIDE the tolerance: worst cell 2.10 pp
+  leave-one-out rt m2: predicted -15.42 %, measured -13.88 % (error -1.53 pp) from q3's cb 0.781 c/B, qf 99.7
+  leave-one-out rt m3: predicted -10.89 %, measured -5.68 % (error -5.21 pp) from q3's cb 0.781 c/B, qf 99.7
+  leave-one-out q3 m2: predicted -11.27 %, measured -12.24 % (error +0.96 pp) from rt's cb 0.191 c/B, qf 292.1
+  leave-one-out q3 m3: predicted -4.34 %, measured -7.40 % (error +3.07 pp) from rt's cb 0.191 c/B, qf 292.1
+
+== 2. calibration B-rt3-: A, with TODAY's MODELLED stall removed instead of the measured one; RtCW's mode 3 at its mean - 1 standard error (more cost) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -7.44 +- 0.88 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.514 c/B (rt 0.215, q3 0.812); qf 139.8 (rt 178.9, q3 100.7)
+    round 2: cb 0.484 c/B (rt 0.190, q3 0.779); qf 138.3 (rt 177.0, q3 99.6)
+  FITTED cb 0.484 c/B, qf 138.3 B; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.190 (solved), q3 0.779 (solved)
+    per title qf: rt 177.005 (solved), q3 99.585 (solved)
+  rt m2: predicted -14.65 %, measured -13.88 +- 0.41 % (error -0.77 pp); cb 0.168 ms, fences 0.011 ms (7), copy calls 0.001 ms (45)
+  rt m3: predicted -8.54 %, measured -7.44 +- 0.88 % (error -1.10 pp); cb 0.168 ms, fences 1.853 ms (2872), copy calls 0.050 ms (2871)
+  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.065 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
+  q3 m3: predicted -6.19 %, measured -7.40 +- 0.08 % (error +1.21 pp); cb 0.065 ms, fences 0.566 ms (1719), copy calls 0.030 ms (1719)
+  worst cell error 1.21 pp: OUTSIDE the tolerance: worst cell 1.21 pp
+  leave-one-out rt m2: predicted -15.41 %, measured -13.88 % (error -1.53 pp) from q3's cb 0.779 c/B, qf 99.6
+  leave-one-out rt m3: predicted -10.89 %, measured -7.44 % (error -3.45 pp) from q3's cb 0.779 c/B, qf 99.6
+  leave-one-out q3 m2: predicted -11.28 %, measured -12.24 % (error +0.96 pp) from rt's cb 0.190 c/B, qf 177.0
+  leave-one-out q3 m3: predicted -5.24 %, measured -7.40 % (error +2.17 pp) from rt's cb 0.190 c/B, qf 177.0
+
+== 2. calibration B-last3: A, with TODAY's MODELLED stall removed instead of the measured one; RtCW's mode 3 from its last three runs (the five rise in time order) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -5.46 +- 0.44 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.514 c/B (rt 0.215, q3 0.812); qf 206.6 (rt 312.5, q3 100.7)
+    round 2: cb 0.487 c/B (rt 0.192, q3 0.782); qf 205.0 (rt 310.4, q3 99.7)
+  FITTED cb 0.487 c/B, qf 205.0 B; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.192 (solved), q3 0.782 (solved)
+    per title qf: rt 310.411 (solved), q3 99.681 (solved)
+  rt m2: predicted -14.65 %, measured -13.88 +- 0.41 % (error -0.77 pp); cb 0.169 ms, fences 0.010 ms (7), copy calls 0.001 ms (45)
+  rt m3: predicted -6.88 %, measured -5.46 +- 0.44 % (error -1.42 pp); cb 0.169 ms, fences 1.662 ms (2872), copy calls 0.050 ms (2871)
+  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.065 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
+  q3 m3: predicted -5.20 %, measured -7.40 +- 0.08 % (error +2.20 pp); cb 0.065 ms, fences 0.494 ms (1719), copy calls 0.030 ms (1719)
+  worst cell error 2.20 pp: OUTSIDE the tolerance: worst cell 2.20 pp
+  leave-one-out rt m2: predicted -15.42 %, measured -13.88 % (error -1.54 pp) from q3's cb 0.782 c/B, qf 99.7
+  leave-one-out rt m3: predicted -10.89 %, measured -5.46 % (error -5.43 pp) from q3's cb 0.782 c/B, qf 99.7
+  leave-one-out q3 m2: predicted -11.27 %, measured -12.24 % (error +0.97 pp) from rt's cb 0.192 c/B, qf 310.4
+  leave-one-out q3 m3: predicted -4.22 %, measured -7.40 % (error +3.18 pp) from rt's cb 0.192 c/B, qf 310.4
+
+== 2. calibration B-f0: A-f0, with TODAY's modelled stall removed ==
+    round 1: cb 0.514 c/B (rt 0.215, q3 0.812); f0 579.5 (rt 582.5, q3 576.5)
+    round 2: cb 0.509 c/B (rt 0.211, q3 0.807); f0 579.9 (rt 583.0, q3 576.9)
+  FITTED cb 0.509 c/B, f0 579.9 cycles; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.211 (solved), q3 0.807 (solved)
+    per title f0: rt 583.024 (solved), q3 576.866 (solved)
+  rt m2: predicted -14.66 %, measured -13.88 +- 0.41 % (error -0.78 pp); cb 0.176 ms, fences 0.002 ms (7), copy calls 0.001 ms (45)
+  rt m3: predicted -6.53 %, measured -6.56 +- 0.88 % (error +0.02 pp); cb 0.176 ms, fences 0.831 ms (2872), copy calls 0.050 ms (2871)
+  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.068 ms, fences 0.001 ms (3), copy calls 0.000 ms (18)
+  q3 m3: predicted -7.43 %, measured -7.40 +- 0.08 % (error -0.03 pp); cb 0.068 ms, fences 0.497 ms (1719), copy calls 0.030 ms (1719)
+  worst cell error 0.78 pp: WITHIN the tolerance (1 point, every solve converged)
+  leave-one-out rt m2: predicted -15.42 %, measured -13.88 % (error -1.54 pp) from q3's cb 0.807 c/B, f0 576.9
+  leave-one-out rt m3: predicted -6.82 %, measured -6.56 % (error -0.26 pp) from q3's cb 0.807 c/B, f0 576.9
+  leave-one-out q3 m2: predicted -11.27 %, measured -12.24 % (error +0.97 pp) from rt's cb 0.211 c/B, f0 583.0
+  leave-one-out q3 m3: predicted -7.20 %, measured -7.40 % (error +0.20 pp) from rt's cb 0.211 c/B, f0 583.0
+
+== 2. calibration B-f0-rt3+: A-f0, with TODAY's modelled stall removed; RtCW's mode 3 at its mean + 1 standard error (less cost) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -5.68 +- 0.88 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.514 c/B (rt 0.215, q3 0.812); f0 525.1 (rt 473.8, q3 576.5)
+    round 2: cb 0.510 c/B (rt 0.212, q3 0.808); f0 525.6 (rt 474.3, q3 576.8)
+  FITTED cb 0.510 c/B, f0 525.6 cycles; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.212 (solved), q3 0.808 (solved)
+    per title f0: rt 474.300 (solved), q3 576.827 (solved)
+  rt m2: predicted -14.66 %, measured -13.88 +- 0.41 % (error -0.78 pp); cb 0.177 ms, fences 0.001 ms (7), copy calls 0.001 ms (45)
+  rt m3: predicted -6.09 %, measured -5.68 +- 0.88 % (error -0.42 pp); cb 0.177 ms, fences 0.753 ms (2872), copy calls 0.050 ms (2871)
+  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.068 ms, fences 0.001 ms (3), copy calls 0.000 ms (18)
+  q3 m3: predicted -6.92 %, measured -7.40 +- 0.08 % (error +0.48 pp); cb 0.068 ms, fences 0.451 ms (1719), copy calls 0.030 ms (1719)
+  worst cell error 0.78 pp: WITHIN the tolerance (1 point, every solve converged)
+  leave-one-out rt m2: predicted -15.42 %, measured -13.88 % (error -1.54 pp) from q3's cb 0.808 c/B, f0 576.8
+  leave-one-out rt m3: predicted -6.82 %, measured -5.68 % (error -1.14 pp) from q3's cb 0.808 c/B, f0 576.8
+  leave-one-out q3 m2: predicted -11.27 %, measured -12.24 % (error +0.97 pp) from rt's cb 0.212 c/B, f0 474.3
+  leave-one-out q3 m3: predicted -6.18 %, measured -7.40 % (error +1.23 pp) from rt's cb 0.212 c/B, f0 474.3
+
+== 2. calibration B-f0-rt3-: A-f0, with TODAY's modelled stall removed; RtCW's mode 3 at its mean - 1 standard error (more cost) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -7.44 +- 0.88 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.514 c/B (rt 0.215, q3 0.812); f0 633.8 (rt 691.1, q3 576.5)
+    round 2: cb 0.509 c/B (rt 0.211, q3 0.807); f0 634.3 (rt 691.8, q3 576.9)
+  FITTED cb 0.509 c/B, f0 634.3 cycles; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.211 (solved), q3 0.807 (solved)
+    per title f0: rt 691.752 (solved), q3 576.905 (solved)
+  rt m2: predicted -14.66 %, measured -13.88 +- 0.41 % (error -0.78 pp); cb 0.176 ms, fences 0.002 ms (7), copy calls 0.001 ms (45)
+  rt m3: predicted -6.97 %, measured -7.44 +- 0.88 % (error +0.46 pp); cb 0.176 ms, fences 0.909 ms (2872), copy calls 0.050 ms (2871)
+  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.068 ms, fences 0.001 ms (3), copy calls 0.000 ms (18)
+  q3 m3: predicted -7.94 %, measured -7.40 +- 0.08 % (error -0.54 pp); cb 0.068 ms, fences 0.544 ms (1719), copy calls 0.030 ms (1719)
+  worst cell error 0.78 pp: WITHIN the tolerance (1 point, every solve converged)
+  leave-one-out rt m2: predicted -15.42 %, measured -13.88 % (error -1.54 pp) from q3's cb 0.807 c/B, f0 576.9
+  leave-one-out rt m3: predicted -6.82 %, measured -7.44 % (error +0.62 pp) from q3's cb 0.807 c/B, f0 576.9
+  leave-one-out q3 m2: predicted -11.27 %, measured -12.24 % (error +0.97 pp) from rt's cb 0.211 c/B, f0 691.8
+  leave-one-out q3 m3: predicted -8.21 %, measured -7.40 % (error -0.81 pp) from rt's cb 0.211 c/B, f0 691.8
+
+== 2. calibration B-f0-last3: A-f0, with TODAY's modelled stall removed; RtCW's mode 3 from its last three runs (the five rise in time order) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -5.46 +- 0.44 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.514 c/B (rt 0.215, q3 0.812); f0 511.5 (rt 446.5, q3 576.5)
+    round 2: cb 0.510 c/B (rt 0.212, q3 0.808); f0 511.9 (rt 447.0, q3 576.8)
+  FITTED cb 0.510 c/B, f0 511.9 cycles; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.212 (solved), q3 0.808 (solved)
+    per title f0: rt 447.026 (solved), q3 576.818 (solved)
+  rt m2: predicted -14.66 %, measured -13.88 +- 0.41 % (error -0.78 pp); cb 0.177 ms, fences 0.001 ms (7), copy calls 0.001 ms (45)
+  rt m3: predicted -5.98 %, measured -5.46 +- 0.44 % (error -0.53 pp); cb 0.177 ms, fences 0.733 ms (2872), copy calls 0.050 ms (2871)
+  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.068 ms, fences 0.001 ms (3), copy calls 0.000 ms (18)
+  q3 m3: predicted -6.79 %, measured -7.40 +- 0.08 % (error +0.61 pp); cb 0.068 ms, fences 0.439 ms (1719), copy calls 0.030 ms (1719)
+  worst cell error 0.78 pp: WITHIN the tolerance (1 point, every solve converged)
+  leave-one-out rt m2: predicted -15.42 %, measured -13.88 % (error -1.54 pp) from q3's cb 0.808 c/B, f0 576.8
+  leave-one-out rt m3: predicted -6.82 %, measured -5.46 % (error -1.36 pp) from q3's cb 0.808 c/B, f0 576.8
+  leave-one-out q3 m2: predicted -11.27 %, measured -12.24 % (error +0.97 pp) from rt's cb 0.212 c/B, f0 447.0
+  leave-one-out q3 m3: predicted -5.92 %, measured -7.40 % (error +1.49 pp) from rt's cb 0.212 c/B, f0 447.0
+
+== 2. calibration B-call: A-call, with TODAY's modelled stall removed ==
+    round 1: cb 0.516 c/B (rt 0.217, q3 0.814); copy_cycles 614.1 (rt 617.1, q3 611.1)
+    round 2: cb 0.476 c/B (rt 0.178, q3 0.774); copy_cycles 618.5 (rt 622.2, q3 614.8)
+  FITTED cb 0.476 c/B, copy_cycles 618.5 cycles; copy call 618.5 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.178 (solved), q3 0.774 (solved)
+    per title copy_cycles: rt 622.192 (solved), q3 614.844 (solved)
+  rt m2: predicted -14.66 %, measured -13.88 +- 0.41 % (error -0.78 pp); cb 0.165 ms, fences 0.000 ms (7), copy calls 0.014 ms (45)
+  rt m3: predicted -6.53 %, measured -6.56 +- 0.88 % (error +0.03 pp); cb 0.165 ms, fences 0.000 ms (2872), copy calls 0.886 ms (2871)
+  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.064 ms, fences 0.000 ms (3), copy calls 0.006 ms (18)
+  q3 m3: predicted -7.44 %, measured -7.40 +- 0.08 % (error -0.03 pp); cb 0.064 ms, fences 0.000 ms (1719), copy calls 0.530 ms (1719)
+  worst cell error 0.78 pp: WITHIN the tolerance (1 point, every solve converged)
+  leave-one-out rt m2: predicted -15.42 %, measured -13.88 % (error -1.54 pp) from q3's cb 0.774 c/B, copy_cycles 614.8
+  leave-one-out rt m3: predicted -6.81 %, measured -6.56 % (error -0.25 pp) from q3's cb 0.774 c/B, copy_cycles 614.8
+  leave-one-out q3 m2: predicted -11.27 %, measured -12.24 % (error +0.97 pp) from rt's cb 0.178 c/B, copy_cycles 622.2
+  leave-one-out q3 m3: predicted -7.21 %, measured -7.40 % (error +0.19 pp) from rt's cb 0.178 c/B, copy_cycles 622.2
+
+== 2. calibration B-call-rt3+: A-call, with TODAY's modelled stall removed; RtCW's mode 3 at its mean + 1 standard error (less cost) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -5.68 +- 0.88 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.516 c/B (rt 0.217, q3 0.814); copy_cycles 559.8 (rt 508.4, q3 611.1)
+    round 2: cb 0.480 c/B (rt 0.182, q3 0.777); copy_cycles 563.6 (rt 512.7, q3 614.5)
+  FITTED cb 0.480 c/B, copy_cycles 563.6 cycles; copy call 563.6 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.182 (solved), q3 0.777 (solved)
+    per title copy_cycles: rt 512.745 (solved), q3 614.517 (solved)
+  rt m2: predicted -14.66 %, measured -13.88 +- 0.41 % (error -0.78 pp); cb 0.166 ms, fences 0.000 ms (7), copy calls 0.013 ms (45)
+  rt m3: predicted -6.09 %, measured -5.68 +- 0.88 % (error -0.41 pp); cb 0.166 ms, fences 0.000 ms (2872), copy calls 0.807 ms (2871)
+  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.064 ms, fences 0.000 ms (3), copy calls 0.005 ms (18)
+  q3 m3: predicted -6.93 %, measured -7.40 +- 0.08 % (error +0.48 pp); cb 0.064 ms, fences 0.000 ms (1719), copy calls 0.483 ms (1719)
+  worst cell error 0.78 pp: WITHIN the tolerance (1 point, every solve converged)
+  leave-one-out rt m2: predicted -15.43 %, measured -13.88 % (error -1.55 pp) from q3's cb 0.777 c/B, copy_cycles 614.5
+  leave-one-out rt m3: predicted -6.81 %, measured -5.68 % (error -1.13 pp) from q3's cb 0.777 c/B, copy_cycles 614.5
+  leave-one-out q3 m2: predicted -11.27 %, measured -12.24 % (error +0.97 pp) from rt's cb 0.182 c/B, copy_cycles 512.7
+  leave-one-out q3 m3: predicted -6.19 %, measured -7.40 % (error +1.22 pp) from rt's cb 0.182 c/B, copy_cycles 512.7
+
+== 2. calibration B-call-rt3-: A-call, with TODAY's modelled stall removed; RtCW's mode 3 at its mean - 1 standard error (more cost) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -7.44 +- 0.88 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.516 c/B (rt 0.217, q3 0.814); copy_cycles 668.4 (rt 725.7, q3 611.1)
+    round 2: cb 0.473 c/B (rt 0.175, q3 0.770); copy_cycles 673.3 (rt 731.4, q3 615.2)
+  FITTED cb 0.473 c/B, copy_cycles 673.3 cycles; copy call 673.3 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.175 (solved), q3 0.770 (solved)
+    per title copy_cycles: rt 731.353 (solved), q3 615.171 (solved)
+  rt m2: predicted -14.66 %, measured -13.88 +- 0.41 % (error -0.78 pp); cb 0.164 ms, fences 0.000 ms (7), copy calls 0.015 ms (45)
+  rt m3: predicted -6.97 %, measured -7.44 +- 0.88 % (error +0.47 pp); cb 0.164 ms, fences 0.000 ms (2872), copy calls 0.964 ms (2871)
+  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.063 ms, fences 0.000 ms (3), copy calls 0.006 ms (18)
+  q3 m3: predicted -7.95 %, measured -7.40 +- 0.08 % (error -0.54 pp); cb 0.063 ms, fences 0.000 ms (1719), copy calls 0.577 ms (1719)
+  worst cell error 0.78 pp: WITHIN the tolerance (1 point, every solve converged)
+  leave-one-out rt m2: predicted -15.41 %, measured -13.88 % (error -1.53 pp) from q3's cb 0.770 c/B, copy_cycles 615.2
+  leave-one-out rt m3: predicted -6.81 %, measured -7.44 % (error +0.63 pp) from q3's cb 0.770 c/B, copy_cycles 615.2
+  leave-one-out q3 m2: predicted -11.28 %, measured -12.24 % (error +0.96 pp) from rt's cb 0.175 c/B, copy_cycles 731.4
+  leave-one-out q3 m3: predicted -8.22 %, measured -7.40 % (error -0.82 pp) from rt's cb 0.175 c/B, copy_cycles 731.4
+
+== 2. calibration B-call-last3: A-call, with TODAY's modelled stall removed; RtCW's mode 3 from its last three runs (the five rise in time order) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -5.46 +- 0.44 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.516 c/B (rt 0.217, q3 0.814); copy_cycles 546.0 (rt 480.9, q3 611.1)
+    round 2: cb 0.481 c/B (rt 0.183, q3 0.778); copy_cycles 549.9 (rt 485.3, q3 614.4)
+  FITTED cb 0.481 c/B, copy_cycles 549.9 cycles; copy call 549.9 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.183 (solved), q3 0.778 (solved)
+    per title copy_cycles: rt 485.335 (solved), q3 614.434 (solved)
+  rt m2: predicted -14.66 %, measured -13.88 +- 0.41 % (error -0.78 pp); cb 0.166 ms, fences 0.000 ms (7), copy calls 0.012 ms (45)
+  rt m3: predicted -5.98 %, measured -5.46 +- 0.44 % (error -0.52 pp); cb 0.166 ms, fences 0.000 ms (2872), copy calls 0.788 ms (2871)
+  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.064 ms, fences 0.000 ms (3), copy calls 0.005 ms (18)
+  q3 m3: predicted -6.80 %, measured -7.40 +- 0.08 % (error +0.61 pp); cb 0.064 ms, fences 0.000 ms (1719), copy calls 0.471 ms (1719)
+  worst cell error 0.78 pp: WITHIN the tolerance (1 point, every solve converged)
+  leave-one-out rt m2: predicted -15.43 %, measured -13.88 % (error -1.55 pp) from q3's cb 0.778 c/B, copy_cycles 614.4
+  leave-one-out rt m3: predicted -6.81 %, measured -5.46 % (error -1.35 pp) from q3's cb 0.778 c/B, copy_cycles 614.4
+  leave-one-out q3 m2: predicted -11.26 %, measured -12.24 % (error +0.97 pp) from rt's cb 0.183 c/B, copy_cycles 485.3
+  leave-one-out q3 m3: predicted -5.93 %, measured -7.40 % (error +1.48 pp) from rt's cb 0.183 c/B, copy_cycles 485.3
+
+== 2. calibration B-joint: A-joint, with TODAY's modelled stall removed ==
+    round 1: cb 0.514 c/B (rt 0.215, q3 0.812); the call alone rt 617.4, q3 611.4 cycles, so the split's range is 0-611.4; copy call 600.2 cycles (solved: the titles' qf differ by +0.03 B); qf 898.2 (rt 898.2, q3 898.2)
+    round 2: cb 0.476 c/B (rt 0.178, q3 0.773); the call alone rt 622.3, q3 614.9 cycles, so the split's range is 0-614.9; copy call 601.3 cycles (solved: the titles' qf differ by +0.09 B); qf 889.0 (rt 889.1, q3 889.0)
+  FITTED cb 0.476 c/B, qf 889.0 B; copy call 601.3 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.178 (solved), q3 0.773 (solved)
+    per title qf: rt 889.093 (solved), q3 889.001 (solved)
+    per title copy_cycles: rt 601.253 (solved), q3 601.253 (solved)
+  rt m2: predicted -14.66 %, measured -13.88 +- 0.41 % (error -0.78 pp); cb 0.165 ms, fences 0.001 ms (7), copy calls 0.013 ms (45)
+  rt m3: predicted -6.56 %, measured -6.56 +- 0.88 % (error -0.00 pp); cb 0.165 ms, fences 0.184 ms (2872), copy calls 0.861 ms (2871)
+  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.063 ms, fences 0.000 ms (3), copy calls 0.005 ms (18)
+  q3 m3: predicted -7.40 %, measured -7.40 +- 0.08 % (error +0.00 pp); cb 0.063 ms, fences 0.048 ms (1719), copy calls 0.516 ms (1719)
+  worst cell error 0.78 pp: WITHIN the tolerance (1 point, every solve converged)
+
+== 2. calibration B-joint-rt3+: A-joint, with TODAY's modelled stall removed; RtCW's mode 3 at its mean + 1 standard error (less cost) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -5.68 +- 0.88 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.514 c/B (rt 0.215, q3 0.812); the call alone rt 508.7, q3 611.4 cycles, so the split's range is 0-508.7; copy call 0.0 cycles (NO ROOT: at the low end: the titles' qf differ by +179.66 B); qf 182.1 (rt 272.0, q3 92.3)
+    round 2: cb 0.488 c/B (rt 0.193, q3 0.783); the call alone rt 511.7, q3 613.7 cycles, so the split's range is 0-511.7; copy call 0.0 cycles (NO ROOT: at the low end: the titles' qf differ by +178.65 B); qf 180.7 (rt 270.0, q3 91.3)
+  FITTED cb 0.488 c/B, qf 180.7 B; copy call 0.0 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.193 (solved), q3 0.783 (solved)
+    per title qf: rt 269.975 (solved), q3 91.329 (solved)
+    per title copy_cycles: rt 0.000 (NO ROOT: at the low end), q3 0.000 (NO ROOT: at the low end)
+  rt m2: predicted -14.65 %, measured -13.88 +- 0.41 % (error -0.77 pp); cb 0.169 ms, fences 0.011 ms (7), copy calls 0.000 ms (45)
+  rt m3: predicted -7.06 %, measured -5.68 +- 0.88 % (error -1.38 pp); cb 0.169 ms, fences 1.732 ms (2872), copy calls 0.000 ms (2871)
+  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.065 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
+  q3 m3: predicted -5.17 %, measured -7.40 +- 0.08 % (error +2.24 pp); cb 0.065 ms, fences 0.521 ms (1719), copy calls 0.000 ms (1719)
+  worst cell error 2.24 pp: OUTSIDE the tolerance: worst cell 2.24 pp; copy_cycles rt: NO ROOT: at the low end; copy_cycles q3: NO ROOT: at the low end
+
+== 2. calibration B-joint-rt3-: A-joint, with TODAY's modelled stall removed; RtCW's mode 3 at its mean - 1 standard error (more cost) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -7.44 +- 0.88 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.514 c/B (rt 0.215, q3 0.812); the call alone rt 726.0, q3 611.4 cycles, so the split's range is 0-611.4; copy call 409.1 cycles (solved: the titles' qf differ by +0.03 B); qf 394.4 (rt 394.4, q3 394.4)
+    round 2: cb 0.470 c/B (rt 0.174, q3 0.765); the call alone rt 731.8, q3 615.5 cycles, so the split's range is 0-615.5; copy call 411.7 cycles (solved: the titles' qf differ by +0.13 B); qf 392.5 (rt 392.5, q3 392.4)
+  FITTED cb 0.470 c/B, qf 392.5 B; copy call 411.7 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.174 (solved), q3 0.765 (solved)
+    per title qf: rt 392.545 (solved), q3 392.418 (solved)
+    per title copy_cycles: rt 411.696 (solved), q3 411.696 (solved)
+  rt m2: predicted -14.65 %, measured -13.88 +- 0.41 % (error -0.77 pp); cb 0.163 ms, fences 0.008 ms (7), copy calls 0.009 ms (45)
+  rt m3: predicted -7.44 %, measured -7.44 +- 0.88 % (error -0.00 pp); cb 0.163 ms, fences 1.192 ms (2872), copy calls 0.590 ms (2871)
+  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.063 ms, fences 0.004 ms (3), copy calls 0.004 ms (18)
+  q3 m3: predicted -7.40 %, measured -7.40 +- 0.08 % (error +0.00 pp); cb 0.063 ms, fences 0.334 ms (1719), copy calls 0.353 ms (1719)
+  worst cell error 0.77 pp: WITHIN the tolerance (1 point, every solve converged)
+
+== 2. calibration B-joint-last3: A-joint, with TODAY's modelled stall removed; RtCW's mode 3 from its last three runs (the five rise in time order) ==
+  targets: rt m2 -13.88 +- 0.41 %, rt m3 -5.46 +- 0.44 %, q3 m2 -12.24 +- 0.09 %, q3 m3 -7.40 +- 0.08 %
+    round 1: cb 0.514 c/B (rt 0.215, q3 0.812); the call alone rt 481.2, q3 611.4 cycles, so the split's range is 0-481.2; copy call 0.0 cycles (NO ROOT: at the low end: the titles' qf differ by +197.58 B); qf 191.1 (rt 289.9, q3 92.3)
+    round 2: cb 0.488 c/B (rt 0.193, q3 0.784); the call alone rt 484.3, q3 613.7 cycles, so the split's range is 0-484.3; copy call 0.0 cycles (NO ROOT: at the low end: the titles' qf differ by +196.56 B); qf 189.6 (rt 287.9, q3 91.3)
+  FITTED cb 0.488 c/B, qf 189.6 B; copy call 0.0 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
+    per title cb: rt 0.193 (solved), q3 0.784 (solved)
+    per title qf: rt 287.902 (solved), q3 91.342 (solved)
+    per title copy_cycles: rt 0.000 (NO ROOT: at the low end), q3 0.000 (NO ROOT: at the low end)
+  rt m2: predicted -14.65 %, measured -13.88 +- 0.41 % (error -0.77 pp); cb 0.169 ms, fences 0.011 ms (7), copy calls 0.000 ms (45)
+  rt m3: predicted -6.87 %, measured -5.46 +- 0.44 % (error -1.42 pp); cb 0.169 ms, fences 1.711 ms (2872), copy calls 0.000 ms (2871)
+  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.065 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
+  q3 m3: predicted -5.06 %, measured -7.40 +- 0.08 % (error +2.34 pp); cb 0.065 ms, fences 0.514 ms (1719), copy calls 0.000 ms (1719)
+  worst cell error 2.34 pp: OUTSIDE the tolerance: worst cell 2.34 pp; copy_cycles rt: NO ROOT: at the low end; copy_cycles q3: NO ROOT: at the low end
 
 == 2. calibration A-call150: a copy call costs 150 cycles (ASSUMED: 3-5 times h5sfCopy's own instructions), the rest of mode 3's per-packet cost is the fence ==
     round 1: cb 0.606 c/B (rt 0.707, q3 0.504); qf 163.7 (rt 169.6, q3 157.8)
@@ -82,50 +549,11 @@ P1 measured (speed.txt md5 aca59b34; aliased mirror, cap 16384, cfg 5) [V]:
   rt m3: predicted -6.80 %, measured -6.56 +- 0.88 % (error -0.24 pp); cb 0.200 ms, fences 1.629 ms (2872), copy calls 0.215 ms (2871)
   q3 m2: predicted -12.41 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.077 ms, fences 0.005 ms (3), copy calls 0.001 ms (18)
   q3 m3: predicted -7.27 %, measured -7.40 +- 0.08 % (error +0.13 pp); cb 0.077 ms, fences 0.494 ms (1719), copy calls 0.129 ms (1719)
-  worst cell error 0.28 pp: WITHIN the 1-point tolerance
+  worst cell error 0.28 pp: WITHIN the tolerance (1 point, every solve converged)
   leave-one-out rt m2: predicted -13.32 %, measured -13.88 % (error +0.56 pp) from q3's cb 0.472 c/B, qf 155.8
   leave-one-out rt m3: predicted -6.79 %, measured -6.56 % (error -0.23 pp) from q3's cb 0.472 c/B, qf 155.8
   leave-one-out q3 m2: predicted -12.58 %, measured -12.24 % (error -0.34 pp) from rt's cb 0.683 c/B, qf 167.9
   leave-one-out q3 m3: predicted -7.30 %, measured -7.40 % (error +0.10 pp) from rt's cb 0.683 c/B, qf 167.9
-
-== 2. calibration A-joint: CONSERVATIVE: mode 3's per-packet cost split so both titles agree - a fixed part charged to the copy CALL (P2's trickle pays it) plus a fence that waits on the bus; both FITTED, exactly ==
-    round 1: cb 0.613 c/B (rt 0.715, q3 0.512); copy call 197.0 cycles (solved: the titles' qf differ by +0.30 B); qf 183.2 (rt 183.4, q3 183.0)
-    round 2: cb 0.575 c/B (rt 0.680, q3 0.470); copy call 198.9 cycles (solved: the titles' qf differ by +0.23 B); qf 181.3 (rt 181.4, q3 181.2)
-  FITTED cb 0.575 c/B, qf 181.3 B; copy call 198.9 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
-    per title cb: rt 0.680 (solved), q3 0.470 (solved)
-    per title qf: rt 181.446 (solved), q3 181.218 (solved)
-    per title copy_cycles: rt 198.879 (solved), q3 198.879 (solved)
-  rt m2: predicted -13.60 %, measured -13.88 +- 0.41 % (error +0.28 pp); cb 0.199 ms, fences 0.011 ms (7), copy calls 0.004 ms (45)
-  rt m3: predicted -6.56 %, measured -6.56 +- 0.88 % (error -0.01 pp); cb 0.199 ms, fences 1.534 ms (2872), copy calls 0.285 ms (2871)
-  q3 m2: predicted -12.41 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.077 ms, fences 0.005 ms (3), copy calls 0.002 ms (18)
-  q3 m3: predicted -7.40 %, measured -7.40 +- 0.08 % (error +0.00 pp); cb 0.077 ms, fences 0.462 ms (1719), copy calls 0.171 ms (1719)
-  worst cell error 0.28 pp: WITHIN the 1-point tolerance
-
-== 2. calibration A-joint-rt3+: A-joint with RtCW's mode 3 at its measured mean + 1 standard error (less cost) ==
-    round 1: cb 0.613 c/B (rt 0.715, q3 0.512); copy call 298.5 cycles (solved: the titles' qf differ by +0.20 B); qf 269.2 (rt 269.3, q3 269.1)
-    round 2: cb 0.572 c/B (rt 0.677, q3 0.467); copy call 301.4 cycles (solved: the titles' qf differ by +0.22 B); qf 268.0 (rt 268.1, q3 267.9)
-  FITTED cb 0.572 c/B, qf 268.0 B; copy call 301.4 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
-    per title cb: rt 0.677 (solved), q3 0.467 (solved)
-    per title qf: rt 268.138 (solved), q3 267.922 (solved)
-    per title copy_cycles: rt 301.404 (solved), q3 301.404 (solved)
-  rt m2: predicted -13.60 %, measured -13.88 +- 0.41 % (error +0.28 pp); cb 0.198 ms, fences 0.009 ms (7), copy calls 0.007 ms (45)
-  rt m3: predicted -5.68 %, measured -5.68 +- 0.88 % (error +0.00 pp); cb 0.198 ms, fences 1.290 ms (2872), copy calls 0.432 ms (2871)
-  q3 m2: predicted -12.41 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.076 ms, fences 0.004 ms (3), copy calls 0.003 ms (18)
-  q3 m3: predicted -7.40 %, measured -7.40 +- 0.08 % (error +0.00 pp); cb 0.076 ms, fences 0.374 ms (1719), copy calls 0.258 ms (1719)
-  worst cell error 0.28 pp: WITHIN the 1-point tolerance
-
-== 2. calibration A-joint-rt3-: A-joint with RtCW's mode 3 at its measured mean - 1 standard error (more cost) ==
-    round 1: cb 0.613 c/B (rt 0.715, q3 0.512); copy call 106.6 cycles (solved: the titles' qf differ by +0.21 B); qf 138.7 (rt 138.8, q3 138.6)
-    round 2: cb 0.579 c/B (rt 0.685, q3 0.474); copy call 111.5 cycles (solved: the titles' qf differ by -0.44 B); qf 138.3 (rt 138.1, q3 138.5)
-  FITTED cb 0.579 c/B, qf 138.3 B; copy call 111.5 cycles (FITTED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
-    per title cb: rt 0.685 (solved), q3 0.474 (solved)
-    per title qf: rt 138.073 (solved), q3 138.515 (solved)
-    per title copy_cycles: rt 111.451 (solved), q3 111.451 (solved)
-  rt m2: predicted -13.60 %, measured -13.88 +- 0.41 % (error +0.28 pp); cb 0.201 ms, fences 0.011 ms (7), copy calls 0.003 ms (45)
-  rt m3: predicted -7.43 %, measured -7.44 +- 0.88 % (error +0.01 pp); cb 0.201 ms, fences 1.755 ms (2872), copy calls 0.160 ms (2871)
-  q3 m2: predicted -12.41 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.077 ms, fences 0.005 ms (3), copy calls 0.001 ms (18)
-  q3 m3: predicted -7.41 %, measured -7.40 +- 0.08 % (error -0.01 pp); cb 0.077 ms, fences 0.537 ms (1719), copy calls 0.096 ms (1719)
-  worst cell error 0.28 pp: WITHIN the 1-point tolerance
 
 == 2. calibration A-fsb: a copy into write-combined memory runs at the bus's 2133 MB/s, not 3746 (cached to cached, the one rate ringcost measured) ==
     round 1: cb 0.613 c/B (rt 0.715, q3 0.512); qf 129.8 (rt 141.9, q3 117.8)
@@ -137,7 +565,7 @@ P1 measured (speed.txt md5 aca59b34; aliased mirror, cap 16384, cfg 5) [V]:
   rt m3: predicted -7.13 %, measured -6.56 +- 0.88 % (error -0.57 pp); cb 0.202 ms, fences 1.689 ms (2872), copy calls 0.050 ms (2871)
   q3 m2: predicted -12.41 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.078 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
   q3 m3: predicted -7.02 %, measured -7.40 +- 0.08 % (error +0.39 pp); cb 0.078 ms, fences 0.519 ms (1719), copy calls 0.030 ms (1719)
-  worst cell error 0.57 pp: WITHIN the 1-point tolerance
+  worst cell error 0.57 pp: WITHIN the tolerance (1 point, every solve converged)
   leave-one-out rt m2: predicted -13.32 %, measured -13.88 % (error +0.56 pp) from q3's cb 0.478 c/B, qf 116.2
   leave-one-out rt m3: predicted -7.46 %, measured -6.56 % (error -0.90 pp) from q3's cb 0.478 c/B, qf 116.2
   leave-one-out q3 m2: predicted -12.58 %, measured -12.24 % (error -0.34 pp) from rt's cb 0.689 c/B, qf 140.2
@@ -153,7 +581,7 @@ P1 measured (speed.txt md5 aca59b34; aliased mirror, cap 16384, cfg 5) [V]:
   rt m3: predicted -7.35 %, measured -6.56 +- 0.88 % (error -0.79 pp); cb 0.266 ms, fences 1.840 ms (2872), copy calls 0.050 ms (2871)
   q3 m2: predicted -12.34 %, measured -12.24 +- 0.09 % (error -0.11 pp); cb 0.102 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
   q3 m3: predicted -6.92 %, measured -7.40 +- 0.08 % (error +0.49 pp); cb 0.102 ms, fences 0.571 ms (1719), copy calls 0.030 ms (1719)
-  worst cell error 0.79 pp: WITHIN the 1-point tolerance
+  worst cell error 0.79 pp: WITHIN the tolerance (1 point, every solve converged)
   leave-one-out rt m2: predicted -13.54 %, measured -13.88 % (error +0.34 pp) from q3's cb 0.703 c/B, qf 109.7
   leave-one-out rt m3: predicted -7.96 %, measured -6.56 % (error -1.40 pp) from q3's cb 0.703 c/B, qf 109.7
   leave-one-out q3 m2: predicted -12.45 %, measured -12.24 % (error -0.21 pp) from rt's cb 0.833 c/B, qf 139.2
@@ -169,14 +597,14 @@ P1 measured (speed.txt md5 aca59b34; aliased mirror, cap 16384, cfg 5) [V]:
   rt m3: predicted -7.20 %, measured -6.56 +- 0.88 % (error -0.64 pp); cb 0.200 ms, fences 1.839 ms (2871), copy calls 0.050 ms (2871)
   q3 m2: predicted -12.41 %, measured -12.24 +- 0.09 % (error -0.17 pp); cb 0.077 ms, fences 0.006 ms (3), copy calls 0.000 ms (18)
   q3 m3: predicted -6.98 %, measured -7.40 +- 0.08 % (error +0.43 pp); cb 0.077 ms, fences 0.571 ms (1719), copy calls 0.030 ms (1719)
-  worst cell error 0.64 pp: WITHIN the 1-point tolerance
+  worst cell error 0.64 pp: WITHIN the tolerance (1 point, every solve converged)
   leave-one-out rt m2: predicted -13.33 %, measured -13.88 % (error +0.56 pp) from q3's cb 0.473 c/B, qf 111.8
   leave-one-out rt m3: predicted -7.59 %, measured -6.56 % (error -1.03 pp) from q3's cb 0.473 c/B, qf 111.8
   leave-one-out q3 m2: predicted -12.57 %, measured -12.24 % (error -0.34 pp) from rt's cb 0.682 c/B, qf 137.8
   leave-one-out q3 m3: predicted -6.75 %, measured -7.40 % (error +0.65 pp) from rt's cb 0.682 c/B, qf 137.8
 
 == 2. calibration A-gpu: P1's slower frames absorbed all of direct mode's MakeRoom waits, so P1's CPU-side cost is larger by them ==
-  targets: rt m2 -14.79 %, rt m3 -7.63 %, q3 m2 -12.39 %, q3 m3 -7.57 %
+  targets: rt m2 -14.79 +- 0.41 %, rt m3 -7.63 +- 0.88 %, q3 m2 -12.39 +- 0.09 %, q3 m3 -7.57 +- 0.08 %
     round 1: cb 0.835 c/B (rt 1.063, q3 0.607); qf 125.7 (rt 131.1, q3 120.2)
     round 2: cb 0.805 c/B (rt 1.037, q3 0.573); qf 124.1 (rt 129.5, q3 118.7)
   FITTED cb 0.805 c/B, qf 124.1 B; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
@@ -186,7 +614,7 @@ P1 measured (speed.txt md5 aca59b34; aliased mirror, cap 16384, cfg 5) [V]:
   rt m3: predicted -7.92 %, measured -7.63 +- 0.88 % (error -0.29 pp); cb 0.279 ms, fences 1.842 ms (2872), copy calls 0.050 ms (2871)
   q3 m2: predicted -12.76 %, measured -12.39 +- 0.09 % (error -0.37 pp); cb 0.107 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
   q3 m3: predicted -7.40 %, measured -7.57 +- 0.08 % (error +0.18 pp); cb 0.107 ms, fences 0.571 ms (1719), copy calls 0.030 ms (1719)
-  worst cell error 0.60 pp: WITHIN the 1-point tolerance
+  worst cell error 0.60 pp: WITHIN the tolerance (1 point, every solve converged)
   leave-one-out rt m2: predicted -13.58 %, measured -14.79 % (error +1.21 pp) from q3's cb 0.573 c/B, qf 118.7
   leave-one-out rt m3: predicted -7.52 %, measured -7.63 % (error +0.11 pp) from q3's cb 0.573 c/B, qf 118.7
   leave-one-out q3 m2: predicted -13.13 %, measured -12.39 % (error -0.74 pp) from rt's cb 1.037 c/B, qf 129.5
@@ -203,7 +631,7 @@ P1 measured (speed.txt md5 aca59b34; aliased mirror, cap 16384, cfg 5) [V]:
   rt m3: predicted -7.17 %, measured -6.56 +- 0.88 % (error -0.61 pp); cb 0.178 ms, fences 1.868 ms (2872), copy calls 0.050 ms (2871)
   q3 m2: predicted -12.44 %, measured -12.24 +- 0.09 % (error -0.20 pp); cb 0.069 ms, fences 0.006 ms (3), copy calls 0.000 ms (18)
   q3 m3: predicted -6.99 %, measured -7.40 +- 0.08 % (error +0.41 pp); cb 0.069 ms, fences 0.579 ms (1719), copy calls 0.030 ms (1719)
-  worst cell error 0.61 pp: WITHIN the 1-point tolerance
+  worst cell error 0.61 pp: WITHIN the tolerance (1 point, every solve converged)
   leave-one-out rt m2: predicted -13.22 %, measured -13.88 % (error +0.66 pp) from q3's cb 0.388 c/B, qf 113.3
   leave-one-out rt m3: predicted -7.46 %, measured -6.56 % (error -0.90 pp) from q3's cb 0.388 c/B, qf 113.3
   leave-one-out q3 m2: predicted -12.64 %, measured -12.24 % (error -0.40 pp) from rt's cb 0.639 c/B, qf 138.5
@@ -220,45 +648,14 @@ P1 measured (speed.txt md5 aca59b34; aliased mirror, cap 16384, cfg 5) [V]:
   rt m3: predicted -7.22 %, measured -6.56 +- 0.88 % (error -0.66 pp); cb 0.236 ms, fences 1.803 ms (2872), copy calls 0.050 ms (2871)
   q3 m2: predicted -12.40 %, measured -12.24 +- 0.09 % (error -0.16 pp); cb 0.091 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
   q3 m3: predicted -6.99 %, measured -7.40 +- 0.08 % (error +0.41 pp); cb 0.091 ms, fences 0.558 ms (1719), copy calls 0.030 ms (1719)
-  worst cell error 0.66 pp: WITHIN the 1-point tolerance
+  worst cell error 0.66 pp: WITHIN the tolerance (1 point, every solve converged)
   leave-one-out rt m2: predicted -13.35 %, measured -13.88 % (error +0.53 pp) from q3's cb 0.581 c/B, qf 113.0
   leave-one-out rt m3: predicted -7.60 %, measured -6.56 % (error -1.04 pp) from q3's cb 0.581 c/B, qf 113.0
   leave-one-out q3 m2: predicted -12.56 %, measured -12.24 % (error -0.32 pp) from rt's cb 0.781 c/B, qf 138.4
   leave-one-out q3 m3: predicted -6.76 %, measured -7.40 % (error +0.64 pp) from rt's cb 0.781 c/B, qf 138.4
 
-== 2. calibration B: the stall a shadow mode removes is TODAY's MODELLED one, not the measured one ==
-    round 1: cb 0.514 c/B (rt 0.215, q3 0.812); qf 163.8 (rt 227.0, q3 100.7)
-    round 2: cb 0.485 c/B (rt 0.190, q3 0.780); qf 162.2 (rt 224.9, q3 99.6)
-  FITTED cb 0.485 c/B, qf 162.2 B; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
-    per title cb: rt 0.190 (solved), q3 0.780 (solved)
-    per title qf: rt 224.878 (solved), q3 99.620 (solved)
-  rt m2: predicted -14.65 %, measured -13.88 +- 0.41 % (error -0.77 pp); cb 0.168 ms, fences 0.011 ms (7), copy calls 0.001 ms (45)
-  rt m3: predicted -7.80 %, measured -6.56 +- 0.88 % (error -1.24 pp); cb 0.168 ms, fences 1.767 ms (2872), copy calls 0.050 ms (2871)
-  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.065 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
-  q3 m3: predicted -5.75 %, measured -7.40 +- 0.08 % (error +1.66 pp); cb 0.065 ms, fences 0.533 ms (1719), copy calls 0.030 ms (1719)
-  worst cell error 1.66 pp: OUTSIDE the 1-point tolerance
-  leave-one-out rt m2: predicted -15.41 %, measured -13.88 % (error -1.53 pp) from q3's cb 0.780 c/B, qf 99.6
-  leave-one-out rt m3: predicted -10.89 %, measured -6.56 % (error -4.33 pp) from q3's cb 0.780 c/B, qf 99.6
-  leave-one-out q3 m2: predicted -11.28 %, measured -12.24 % (error +0.96 pp) from rt's cb 0.190 c/B, qf 224.9
-  leave-one-out q3 m3: predicted -4.79 %, measured -7.40 % (error +2.62 pp) from rt's cb 0.190 c/B, qf 224.9
-
-== 2. calibration B-f0: TODAY's modelled stall removed, and a fixed fence cost f0 ==
-    round 1: cb 0.514 c/B (rt 0.215, q3 0.812); f0 579.5 (rt 582.5, q3 576.5)
-    round 2: cb 0.509 c/B (rt 0.211, q3 0.807); f0 579.9 (rt 583.0, q3 576.9)
-  FITTED cb 0.509 c/B, f0 579.9 cycles; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
-    per title cb: rt 0.211 (solved), q3 0.807 (solved)
-    per title f0: rt 583.024 (solved), q3 576.866 (solved)
-  rt m2: predicted -14.66 %, measured -13.88 +- 0.41 % (error -0.78 pp); cb 0.176 ms, fences 0.002 ms (7), copy calls 0.001 ms (45)
-  rt m3: predicted -6.53 %, measured -6.56 +- 0.88 % (error +0.02 pp); cb 0.176 ms, fences 0.831 ms (2872), copy calls 0.050 ms (2871)
-  q3 m2: predicted -11.76 %, measured -12.24 +- 0.09 % (error +0.48 pp); cb 0.068 ms, fences 0.001 ms (3), copy calls 0.000 ms (18)
-  q3 m3: predicted -7.43 %, measured -7.40 +- 0.08 % (error -0.03 pp); cb 0.068 ms, fences 0.497 ms (1719), copy calls 0.030 ms (1719)
-  worst cell error 0.78 pp: WITHIN the 1-point tolerance
-  leave-one-out rt m2: predicted -15.42 %, measured -13.88 % (error -1.54 pp) from q3's cb 0.807 c/B, f0 576.9
-  leave-one-out rt m3: predicted -6.82 %, measured -6.56 % (error -0.26 pp) from q3's cb 0.807 c/B, f0 576.9
-  leave-one-out q3 m2: predicted -11.27 %, measured -12.24 % (error +0.97 pp) from rt's cb 0.211 c/B, f0 583.0
-  leave-one-out q3 m3: predicted -7.20 %, measured -7.40 % (error +0.20 pp) from rt's cb 0.211 c/B, f0 583.0
-
 == 2. calibration A+se: central, fitted to the measured arms + 1 standard error (less cost) ==
+  targets: rt m2 -13.47 +- 0.41 %, rt m3 -5.68 +- 0.88 %, q3 m2 -12.15 +- 0.09 %, q3 m3 -7.33 +- 0.08 %
     round 1: cb 0.509 c/B (rt 0.561, q3 0.458); qf 132.4 (rt 154.3, q3 110.5)
     round 2: cb 0.480 c/B (rt 0.535, q3 0.424); qf 130.7 (rt 152.5, q3 109.0)
   FITTED cb 0.480 c/B, qf 130.7 B; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
@@ -268,13 +665,14 @@ P1 measured (speed.txt md5 aca59b34; aliased mirror, cap 16384, cfg 5) [V]:
   rt m3: predicted -6.63 %, measured -5.68 +- 0.88 % (error -0.96 pp); cb 0.166 ms, fences 1.810 ms (2872), copy calls 0.050 ms (2871)
   q3 m2: predicted -12.24 %, measured -12.15 +- 0.09 % (error -0.09 pp); cb 0.064 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
   q3 m3: predicted -6.63 %, measured -7.33 +- 0.08 % (error +0.70 pp); cb 0.064 ms, fences 0.558 ms (1719), copy calls 0.030 ms (1719)
-  worst cell error 0.96 pp: WITHIN the 1-point tolerance
+  worst cell error 0.96 pp: WITHIN the tolerance (1 point, every solve converged)
   leave-one-out rt m2: predicted -13.18 %, measured -13.47 % (error +0.29 pp) from q3's cb 0.424 c/B, qf 109.0
   leave-one-out rt m3: predicted -7.60 %, measured -5.68 % (error -1.92 pp) from q3's cb 0.424 c/B, qf 109.0
   leave-one-out q3 m2: predicted -12.33 %, measured -12.15 % (error -0.18 pp) from rt's cb 0.535 c/B, qf 152.5
   leave-one-out q3 m3: predicted -6.17 %, measured -7.33 % (error +1.16 pp) from rt's cb 0.535 c/B, qf 152.5
 
 == 2. calibration A-se: central, fitted to the measured arms - 1 standard error (more cost) ==
+  targets: rt m2 -14.29 +- 0.41 %, rt m3 -7.44 +- 0.88 %, q3 m2 -12.32 +- 0.09 %, q3 m3 -7.48 +- 0.08 %
     round 1: cb 0.718 c/B (rt 0.870, q3 0.566); qf 122.5 (rt 128.2, q3 116.9)
     round 2: cb 0.688 c/B (rt 0.844, q3 0.532); qf 120.9 (rt 126.5, q3 115.3)
   FITTED cb 0.688 c/B, qf 120.9 B; copy call 34.9 cycles (ASSUMED); copy 3746 MB/s (MEASURED), misses 0.0195 c/B (MEASURED); room check 34.9 cycles
@@ -284,7 +682,7 @@ P1 measured (speed.txt md5 aca59b34; aliased mirror, cap 16384, cfg 5) [V]:
   rt m3: predicted -7.74 %, measured -7.44 +- 0.88 % (error -0.30 pp); cb 0.238 ms, fences 1.863 ms (2872), copy calls 0.050 ms (2871)
   q3 m2: predicted -12.58 %, measured -12.32 +- 0.09 % (error -0.25 pp); cb 0.092 ms, fences 0.005 ms (3), copy calls 0.000 ms (18)
   q3 m3: predicted -7.30 %, measured -7.48 +- 0.08 % (error +0.18 pp); cb 0.092 ms, fences 0.580 ms (1719), copy calls 0.030 ms (1719)
-  worst cell error 0.41 pp: WITHIN the 1-point tolerance
+  worst cell error 0.41 pp: WITHIN the tolerance (1 point, every solve converged)
   leave-one-out rt m2: predicted -13.47 %, measured -14.29 % (error +0.82 pp) from q3's cb 0.532 c/B, qf 115.3
   leave-one-out rt m3: predicted -7.58 %, measured -7.44 % (error -0.14 pp) from q3's cb 0.532 c/B, qf 115.3
   leave-one-out q3 m2: predicted -12.82 %, measured -12.32 % (error -0.50 pp) from rt's cb 0.844 c/B, qf 126.5
@@ -304,113 +702,228 @@ P1 measured (speed.txt md5 aca59b34; aliased mirror, cap 16384, cfg 5) [V]:
 
 == 4. P2 and P3 (frame-rate change against direct mode; sec. 7.4 decides on RtCW, aliased, sparse) ==
   RtCW 16-bit (WolfMP.exe): self-check PASS; ICD share 21.6 % (RtCW: the ICD's 2.04 of 9.45 ms (shadow-fifo.md sec. 7.1/7.2)); P3 placements: sparse, spread 2 us, spread 4 us, spread 8 us
-    A         aliased: P2  +7.0 %; sparse +11.4 %, spread 2 us +11.4 %, spread 4 us +11.5 %, spread 8 us +11.3 %  -> GO
-    A         plain  : P2  +1.8 %; sparse  +1.7 %, spread 2 us  +1.7 %, spread 4 us  +1.8 %, spread 8 us  +1.8 %  -> NO-GO
-    A-f0      aliased: P2  +7.0 %; sparse +11.4 %, spread 2 us +11.4 %, spread 4 us +11.5 %, spread 8 us +11.2 %  -> GO
-    A-f0      plain  : P2  +1.7 %; sparse  +1.6 %, spread 2 us  +1.6 %, spread 4 us  +1.7 %, spread 8 us  +1.7 %  -> NO-GO
-    A-call    aliased: P2  +1.5 %; sparse  +2.8 %, spread 2 us  +2.8 %, spread 4 us  +3.1 %, spread 8 us  +3.1 %  -> RECORD THE MARKS FIRST
-    A-call    plain  : P2  -5.0 %; sparse  -5.2 %, spread 2 us  -5.3 %, spread 4 us  -5.2 %, spread 8 us  -5.1 %  -> NO-GO
-    A-call150 aliased: P2  +6.0 %; sparse  +9.8 %, spread 2 us  +9.8 %, spread 4 us +10.0 %, spread 8 us  +9.9 %  -> GO
-    A-call150 plain  : P2  +0.5 %; sparse  +0.4 %, spread 2 us  +0.4 %, spread 4 us  +0.5 %, spread 8 us  +0.6 %  -> NO-GO
-    A-joint   aliased: P2  +5.6 %; sparse  +9.1 %, spread 2 us  +9.1 %, spread 4 us  +9.4 %, spread 8 us  +9.3 %  -> GO
-    A-joint   plain  : P2  +0.0 %; sparse  -0.1 %, spread 2 us  -0.1 %, spread 4 us  -0.0 %, spread 8 us  +0.0 %  -> NO-GO
-    A-joint-rt3+ aliased: P2  +4.7 %; sparse  +7.8 %, spread 2 us  +7.8 %, spread 4 us  +8.1 %, spread 8 us  +8.0 %  -> GO
-    A-joint-rt3+ plain  : P2  -1.0 %; sparse  -1.1 %, spread 2 us  -1.2 %, spread 4 us  -1.1 %, spread 8 us  -1.0 %  -> NO-GO
-    A-joint-rt3- aliased: P2  +6.4 %; sparse +10.3 %, spread 2 us +10.3 %, spread 4 us +10.5 %, spread 8 us +10.4 %  -> GO
-    A-joint-rt3- plain  : P2  +0.9 %; sparse  +0.8 %, spread 2 us  +0.8 %, spread 4 us  +0.9 %, spread 8 us  +1.0 %  -> NO-GO
-    A-fsb     aliased: P2  +6.2 %; sparse  +9.8 %, spread 2 us  +9.8 %, spread 4 us  +9.9 %, spread 8 us  +9.9 %  -> GO
-    A-fsb     plain  : P2  +0.4 %; sparse  +0.2 %, spread 2 us  +0.2 %, spread 4 us  +0.3 %, spread 8 us  +0.3 %  -> NO-GO
-    A-room0   aliased: P2  +7.3 %; sparse +11.6 %, spread 2 us +11.6 %, spread 4 us +11.6 %, spread 8 us +11.5 %  -> GO
-    A-room0   plain  : P2  +1.7 %; sparse  +1.7 %, spread 2 us  +1.7 %, spread 4 us  +1.8 %, spread 8 us  +1.8 %  -> NO-GO
-    A-nowrap  aliased: P2  +7.1 %; sparse +11.5 %, spread 2 us +11.5 %, spread 4 us +11.6 %, spread 8 us +11.3 %  -> GO
-    A-nowrap  plain  : P2  +1.8 %; sparse  +1.7 %, spread 2 us  +1.7 %, spread 4 us  +1.8 %, spread 8 us  +1.8 %  -> NO-GO
-    A-gpu     aliased: P2  +6.7 %; sparse +10.6 %, spread 2 us +10.6 %, spread 4 us +10.7 %, spread 8 us +10.6 %  -> GO
-    A-gpu     plain  : P2  +1.0 %; sparse  +0.9 %, spread 2 us  +0.9 %, spread 4 us  +1.0 %, spread 8 us  +1.0 %  -> NO-GO
-    A-busLo   aliased: P2  +6.9 %; sparse +11.8 %, spread 2 us +11.8 %, spread 4 us +11.9 %, spread 8 us +11.5 %  -> GO
-    A-busLo   plain  : P2  +1.9 %; sparse  +2.1 %, spread 2 us  +2.0 %, spread 4 us  +2.1 %, spread 8 us  +2.2 %  -> NO-GO
-    A-busHi   aliased: P2  +7.1 %; sparse +11.1 %, spread 2 us +11.0 %, spread 4 us +11.2 %, spread 8 us +11.0 %  -> GO
-    A-busHi   plain  : P2  +1.4 %; sparse  +1.3 %, spread 2 us  +1.3 %, spread 4 us  +1.4 %, spread 8 us  +1.4 %  -> NO-GO
-    B         aliased: P2  +4.4 %; sparse  +9.1 %, spread 2 us  +9.1 %, spread 4 us  +9.2 %, spread 8 us  +8.8 %  -> GO
-    B         plain  : P2  -0.5 %; sparse  -0.2 %, spread 2 us  -0.2 %, spread 4 us  -0.1 %, spread 8 us  -0.1 %  -> NO-GO
-    B-f0      aliased: P2  +4.5 %; sparse  +9.0 %, spread 2 us  +9.0 %, spread 4 us  +9.1 %, spread 8 us  +8.7 %  -> GO
-    B-f0      plain  : P2  -0.6 %; sparse  -0.2 %, spread 2 us  -0.3 %, spread 4 us  -0.2 %, spread 8 us  -0.1 %  -> NO-GO
-    A+se      aliased: P2  +7.1 %; sparse +11.8 %, spread 2 us +11.8 %, spread 4 us +11.9 %, spread 8 us +11.6 %  -> GO
-    A+se      plain  : P2  +2.1 %; sparse  +2.1 %, spread 2 us  +2.0 %, spread 4 us  +2.1 %, spread 8 us  +2.2 %  -> NO-GO
-    A-se      aliased: P2  +6.8 %; sparse +11.0 %, spread 2 us +11.0 %, spread 4 us +11.1 %, spread 8 us +11.0 %  -> GO
-    A-se      plain  : P2  +1.4 %; sparse  +1.3 %, spread 2 us  +1.3 %, spread 4 us  +1.4 %, spread 8 us  +1.4 %  -> NO-GO
-    A-own     aliased: P2  +6.8 %; sparse +11.0 %, spread 2 us +11.0 %, spread 4 us +11.1 %, spread 8 us +11.0 %  (this title's own cb 0.689 c/B, qf 138.2)
-    A-own     plain  : P2  +1.4 %; sparse  +1.3 %, spread 2 us  +1.3 %, spread 4 us  +1.4 %, spread 8 us  +1.4 %  (this title's own cb 0.689 c/B, qf 138.2)
-    P0 terms  aliased: P2  +8.2 %; sparse +14.2 %, spread 2 us +14.3 %, spread 4 us +14.4 %, spread 8 us +13.4 %  (P0's convention, FIFOSTAT's hook left in: sparse +13.8 %)
+    A             aliased: P2  +7.0 %; sparse +11.4 %, spread 2 us +11.4 %, spread 4 us +11.5 %, spread 8 us +11.3 %  -> GO  (packet-bounded: P2  +5.9 %, sparse +11.3 %)
+    A             plain  : P2  +1.8 %; sparse  +1.7 %, spread 2 us  +1.7 %, spread 4 us  +1.8 %, spread 8 us  +1.8 %  -> NO-GO
+    A-rt3+        aliased: P2  +7.0 %; sparse +11.4 %, spread 2 us +11.4 %, spread 4 us +11.5 %, spread 8 us +11.3 %  -> GO  (packet-bounded: P2  +5.9 %, sparse +11.3 %)
+    A-rt3+        plain  : P2  +1.8 %; sparse  +1.7 %, spread 2 us  +1.7 %, spread 4 us  +1.8 %, spread 8 us  +1.8 %  -> NO-GO
+    A-rt3-        aliased: P2  +7.0 %; sparse +11.4 %, spread 2 us +11.4 %, spread 4 us +11.5 %, spread 8 us +11.3 %  -> GO  (packet-bounded: P2  +5.9 %, sparse +11.3 %)
+    A-rt3-        plain  : P2  +1.8 %; sparse  +1.7 %, spread 2 us  +1.7 %, spread 4 us  +1.8 %, spread 8 us  +1.8 %  -> NO-GO
+    A-last3       aliased: P2  +7.0 %; sparse +11.4 %, spread 2 us +11.4 %, spread 4 us +11.5 %, spread 8 us +11.3 %  -> GO  (packet-bounded: P2  +5.9 %, sparse +11.3 %)
+    A-last3       plain  : P2  +1.8 %; sparse  +1.7 %, spread 2 us  +1.7 %, spread 4 us  +1.8 %, spread 8 us  +1.8 %  -> NO-GO
+    A-f0          aliased: P2  +7.0 %; sparse +11.4 %, spread 2 us +11.4 %, spread 4 us +11.5 %, spread 8 us +11.2 %  -> GO  (packet-bounded: P2  +6.0 %, sparse +11.3 %)
+    A-f0          plain  : P2  +1.7 %; sparse  +1.6 %, spread 2 us  +1.6 %, spread 4 us  +1.7 %, spread 8 us  +1.7 %  -> NO-GO
+    A-f0-rt3+     aliased: P2  +7.0 %; sparse +11.4 %, spread 2 us +11.4 %, spread 4 us +11.5 %, spread 8 us +11.2 %  -> GO  (packet-bounded: P2  +6.0 %, sparse +11.3 %)
+    A-f0-rt3+     plain  : P2  +1.7 %; sparse  +1.6 %, spread 2 us  +1.6 %, spread 4 us  +1.7 %, spread 8 us  +1.7 %  -> NO-GO
+    A-f0-rt3-     aliased: P2  +7.0 %; sparse +11.4 %, spread 2 us +11.4 %, spread 4 us +11.5 %, spread 8 us +11.2 %  -> GO  (packet-bounded: P2  +6.0 %, sparse +11.3 %)
+    A-f0-rt3-     plain  : P2  +1.7 %; sparse  +1.6 %, spread 2 us  +1.6 %, spread 4 us  +1.7 %, spread 8 us  +1.7 %  -> NO-GO
+    A-f0-last3    aliased: P2  +7.0 %; sparse +11.4 %, spread 2 us +11.4 %, spread 4 us +11.5 %, spread 8 us +11.2 %  -> GO  (packet-bounded: P2  +6.0 %, sparse +11.3 %)
+    A-f0-last3    plain  : P2  +1.7 %; sparse  +1.6 %, spread 2 us  +1.6 %, spread 4 us  +1.7 %, spread 8 us  +1.7 %  -> NO-GO
+    A-call        aliased: P2  +1.5 %; sparse  +2.8 %, spread 2 us  +2.8 %, spread 4 us  +3.1 %, spread 8 us  +3.1 %  -> RECORD THE MARKS FIRST  (packet-bounded: P2  +2.3 %, sparse  +4.7 %)
+    A-call        plain  : P2  -5.0 %; sparse  -5.2 %, spread 2 us  -5.3 %, spread 4 us  -5.2 %, spread 8 us  -5.1 %  -> NO-GO
+    A-call-rt3+   aliased: P2  +1.9 %; sparse  +3.4 %, spread 2 us  +3.4 %, spread 4 us  +3.7 %, spread 8 us  +3.7 %  -> GO  (packet-bounded: P2  +2.6 %, sparse  +5.2 %)
+    A-call-rt3+   plain  : P2  -4.5 %; sparse  -4.7 %, spread 2 us  -4.8 %, spread 4 us  -4.6 %, spread 8 us  -4.6 %  -> NO-GO
+    A-call-rt3-   aliased: P2  +1.1 %; sparse  +2.2 %, spread 2 us  +2.2 %, spread 4 us  +2.5 %, spread 8 us  +2.6 %  -> NO-GO  (packet-bounded: P2  +1.9 %, sparse  +4.1 %)
+    A-call-rt3-   plain  : P2  -5.5 %; sparse  -5.7 %, spread 2 us  -5.8 %, spread 4 us  -5.7 %, spread 8 us  -5.6 %  -> NO-GO
+    A-call-last3  aliased: P2  +2.0 %; sparse  +3.5 %, spread 2 us  +3.5 %, spread 4 us  +3.9 %, spread 8 us  +3.9 %  -> GO  (packet-bounded: P2  +2.7 %, sparse  +5.3 %)
+    A-call-last3  plain  : P2  -4.4 %; sparse  -4.6 %, spread 2 us  -4.6 %, spread 4 us  -4.5 %, spread 8 us  -4.5 %  -> NO-GO
+    A-joint       aliased: P2  +5.6 %; sparse  +9.1 %, spread 2 us  +9.1 %, spread 4 us  +9.4 %, spread 8 us  +9.3 %  -> GO  (packet-bounded: P2  +5.3 %, sparse  +9.8 %)
+    A-joint       plain  : P2  +0.0 %; sparse  -0.1 %, spread 2 us  -0.1 %, spread 4 us  -0.0 %, spread 8 us  +0.0 %  -> NO-GO
+    A-joint-rt3+  aliased: P2  +4.7 %; sparse  +7.8 %, spread 2 us  +7.8 %, spread 4 us  +8.1 %, spread 8 us  +8.0 %  -> GO  (packet-bounded: P2  +4.8 %, sparse  +8.8 %)
+    A-joint-rt3+  plain  : P2  -1.0 %; sparse  -1.2 %, spread 2 us  -1.2 %, spread 4 us  -1.1 %, spread 8 us  -1.0 %  -> NO-GO
+    A-joint-rt3-  aliased: P2  +6.4 %; sparse +10.4 %, spread 2 us +10.4 %, spread 4 us +10.5 %, spread 8 us +10.4 %  -> GO  (packet-bounded: P2  +5.6 %, sparse +10.7 %)
+    A-joint-rt3-  plain  : P2  +1.0 %; sparse  +0.9 %, spread 2 us  +0.8 %, spread 4 us  +1.0 %, spread 8 us  +1.0 %  -> NO-GO
+    A-joint-last3 aliased: P2  +4.4 %; sparse  +7.3 %, spread 2 us  +7.3 %, spread 4 us  +7.6 %, spread 8 us  +7.5 %  -> GO  (packet-bounded: P2  +4.6 %, sparse  +8.5 %)
+    A-joint-last3 plain  : P2  -1.3 %; sparse  -1.5 %, spread 2 us  -1.6 %, spread 4 us  -1.4 %, spread 8 us  -1.4 %  -> NO-GO
+    B             aliased: P2  +4.4 %; sparse  +9.1 %, spread 2 us  +9.1 %, spread 4 us  +9.2 %, spread 8 us  +8.8 %  -> GO  (packet-bounded: P2  +3.3 %, sparse  +8.6 %)
+    B             plain  : P2  -0.5 %; sparse  -0.2 %, spread 2 us  -0.2 %, spread 4 us  -0.1 %, spread 8 us  -0.1 %  -> NO-GO
+    B-rt3+        aliased: P2  +4.4 %; sparse  +9.1 %, spread 2 us  +9.1 %, spread 4 us  +9.2 %, spread 8 us  +8.8 %  -> GO  (packet-bounded: P2  +3.3 %, sparse  +8.6 %)
+    B-rt3+        plain  : P2  -0.5 %; sparse  -0.2 %, spread 2 us  -0.2 %, spread 4 us  -0.1 %, spread 8 us  -0.1 %  -> NO-GO
+    B-rt3-        aliased: P2  +4.4 %; sparse  +9.1 %, spread 2 us  +9.1 %, spread 4 us  +9.2 %, spread 8 us  +8.8 %  -> GO  (packet-bounded: P2  +3.3 %, sparse  +8.6 %)
+    B-rt3-        plain  : P2  -0.5 %; sparse  -0.2 %, spread 2 us  -0.2 %, spread 4 us  -0.1 %, spread 8 us  -0.1 %  -> NO-GO
+    B-last3       aliased: P2  +4.4 %; sparse  +9.1 %, spread 2 us  +9.1 %, spread 4 us  +9.2 %, spread 8 us  +8.8 %  -> GO  (packet-bounded: P2  +3.3 %, sparse  +8.6 %)
+    B-last3       plain  : P2  -0.5 %; sparse  -0.2 %, spread 2 us  -0.2 %, spread 4 us  -0.1 %, spread 8 us  -0.1 %  -> NO-GO
+    B-f0          aliased: P2  +4.5 %; sparse  +9.0 %, spread 2 us  +9.0 %, spread 4 us  +9.1 %, spread 8 us  +8.7 %  -> GO  (packet-bounded: P2  +3.3 %, sparse  +8.5 %)
+    B-f0          plain  : P2  -0.6 %; sparse  -0.2 %, spread 2 us  -0.3 %, spread 4 us  -0.2 %, spread 8 us  -0.1 %  -> NO-GO
+    B-f0-rt3+     aliased: P2  +4.5 %; sparse  +9.0 %, spread 2 us  +9.0 %, spread 4 us  +9.1 %, spread 8 us  +8.7 %  -> GO  (packet-bounded: P2  +3.3 %, sparse  +8.5 %)
+    B-f0-rt3+     plain  : P2  -0.6 %; sparse  -0.2 %, spread 2 us  -0.3 %, spread 4 us  -0.2 %, spread 8 us  -0.1 %  -> NO-GO
+    B-f0-rt3-     aliased: P2  +4.5 %; sparse  +9.0 %, spread 2 us  +9.0 %, spread 4 us  +9.1 %, spread 8 us  +8.7 %  -> GO  (packet-bounded: P2  +3.3 %, sparse  +8.5 %)
+    B-f0-rt3-     plain  : P2  -0.6 %; sparse  -0.2 %, spread 2 us  -0.3 %, spread 4 us  -0.2 %, spread 8 us  -0.1 %  -> NO-GO
+    B-f0-last3    aliased: P2  +4.5 %; sparse  +9.0 %, spread 2 us  +9.0 %, spread 4 us  +9.1 %, spread 8 us  +8.7 %  -> GO  (packet-bounded: P2  +3.3 %, sparse  +8.5 %)
+    B-f0-last3    plain  : P2  -0.6 %; sparse  -0.2 %, spread 2 us  -0.3 %, spread 4 us  -0.2 %, spread 8 us  -0.1 %  -> NO-GO
+    B-call        aliased: P2  +0.0 %; sparse  +1.9 %, spread 2 us  +1.9 %, spread 4 us  +2.2 %, spread 8 us  +2.2 %  -> NO-GO  (packet-bounded: P2  +0.9 %, sparse  +3.5 %)
+    B-call        plain  : P2  -5.6 %; sparse  -5.8 %, spread 2 us  -5.8 %, spread 4 us  -5.7 %, spread 8 us  -5.7 %  -> NO-GO
+    B-call-rt3+   aliased: P2  +0.5 %; sparse  +2.5 %, spread 2 us  +2.5 %, spread 4 us  +2.8 %, spread 8 us  +2.8 %  -> NO-GO  (packet-bounded: P2  +1.2 %, sparse  +4.0 %)
+    B-call-rt3+   plain  : P2  -5.2 %; sparse  -5.3 %, spread 2 us  -5.3 %, spread 4 us  -5.2 %, spread 8 us  -5.2 %  -> NO-GO
+    B-call-rt3-   aliased: P2  -0.4 %; sparse  +1.3 %, spread 2 us  +1.3 %, spread 4 us  +1.6 %, spread 8 us  +1.6 %  -> NO-GO  (packet-bounded: P2  +0.6 %, sparse  +3.0 %)
+    B-call-rt3-   plain  : P2  -6.1 %; sparse  -6.3 %, spread 2 us  -6.3 %, spread 4 us  -6.2 %, spread 8 us  -6.1 %  -> NO-GO
+    B-call-last3  aliased: P2  +0.6 %; sparse  +2.6 %, spread 2 us  +2.6 %, spread 4 us  +3.0 %, spread 8 us  +2.9 %  -> NO-GO  (packet-bounded: P2  +1.2 %, sparse  +4.1 %)
+    B-call-last3  plain  : P2  -5.0 %; sparse  -5.2 %, spread 2 us  -5.2 %, spread 4 us  -5.1 %, spread 8 us  -5.0 %  -> NO-GO
+    B-joint       aliased: P2  +0.2 %; sparse  +2.1 %, spread 2 us  +2.1 %, spread 4 us  +2.4 %, spread 8 us  +2.4 %  -> NO-GO  (packet-bounded: P2  +1.0 %, sparse  +3.7 %)
+    B-joint       plain  : P2  -5.5 %; sparse  -5.6 %, spread 2 us  -5.7 %, spread 4 us  -5.5 %, spread 8 us  -5.5 %  -> NO-GO
+    B-joint-rt3+  aliased: P2  +4.7 %; sparse  +9.5 %, spread 2 us  +9.6 %, spread 4 us  +9.7 %, spread 8 us  +9.2 %  -> GO  (packet-bounded: P2  +3.4 %, sparse  +8.9 %)
+    B-joint-rt3+  plain  : P2  -0.2 %; sparse  +0.2 %, spread 2 us  +0.2 %, spread 4 us  +0.2 %, spread 8 us  +0.3 %  -> NO-GO
+    B-joint-rt3-  aliased: P2  +1.6 %; sparse  +4.2 %, spread 2 us  +4.2 %, spread 4 us  +4.5 %, spread 8 us  +4.5 %  -> GO  (packet-bounded: P2  +1.8 %, sparse  +5.4 %)
+    B-joint-rt3-  plain  : P2  -3.8 %; sparse  -3.9 %, spread 2 us  -3.9 %, spread 4 us  -3.8 %, spread 8 us  -3.8 %  -> NO-GO
+    B-joint-last3 aliased: P2  +4.7 %; sparse  +9.5 %, spread 2 us  +9.6 %, spread 4 us  +9.7 %, spread 8 us  +9.2 %  -> GO  (packet-bounded: P2  +3.4 %, sparse  +8.9 %)
+    B-joint-last3 plain  : P2  -0.2 %; sparse  +0.2 %, spread 2 us  +0.2 %, spread 4 us  +0.2 %, spread 8 us  +0.3 %  -> NO-GO
+    A-call150     aliased: P2  +6.0 %; sparse  +9.8 %, spread 2 us  +9.8 %, spread 4 us +10.0 %, spread 8 us  +9.9 %  -> GO  (packet-bounded: P2  +5.5 %, sparse +10.3 %)
+    A-call150     plain  : P2  +0.5 %; sparse  +0.4 %, spread 2 us  +0.4 %, spread 4 us  +0.5 %, spread 8 us  +0.6 %  -> NO-GO
+    A-fsb         aliased: P2  +6.2 %; sparse  +9.8 %, spread 2 us  +9.8 %, spread 4 us  +9.9 %, spread 8 us  +9.9 %  -> GO  (packet-bounded: P2  +5.4 %, sparse  +9.9 %)
+    A-fsb         plain  : P2  +0.4 %; sparse  +0.2 %, spread 2 us  +0.2 %, spread 4 us  +0.3 %, spread 8 us  +0.3 %  -> NO-GO
+    A-room0       aliased: P2  +7.3 %; sparse +11.6 %, spread 2 us +11.6 %, spread 4 us +11.6 %, spread 8 us +11.5 %  -> GO  (packet-bounded: P2  +6.3 %, sparse +11.6 %)
+    A-room0       plain  : P2  +1.7 %; sparse  +1.7 %, spread 2 us  +1.7 %, spread 4 us  +1.8 %, spread 8 us  +1.8 %  -> NO-GO
+    A-nowrap      aliased: P2  +7.1 %; sparse +11.5 %, spread 2 us +11.5 %, spread 4 us +11.6 %, spread 8 us +11.3 %  -> GO  (packet-bounded: P2  +6.0 %, sparse +11.4 %)
+    A-nowrap      plain  : P2  +1.8 %; sparse  +1.7 %, spread 2 us  +1.7 %, spread 4 us  +1.8 %, spread 8 us  +1.8 %  -> NO-GO
+    A-gpu         aliased: P2  +6.7 %; sparse +10.6 %, spread 2 us +10.6 %, spread 4 us +10.7 %, spread 8 us +10.6 %  -> GO  (packet-bounded: P2  +5.7 %, sparse +10.6 %)
+    A-gpu         plain  : P2  +1.0 %; sparse  +0.9 %, spread 2 us  +0.9 %, spread 4 us  +1.0 %, spread 8 us  +1.0 %  -> NO-GO
+    A-busLo       aliased: P2  +6.9 %; sparse +11.8 %, spread 2 us +11.8 %, spread 4 us +11.9 %, spread 8 us +11.5 %  -> GO  (packet-bounded: P2  +6.0 %, sparse +11.5 %)
+    A-busLo       plain  : P2  +1.9 %; sparse  +2.1 %, spread 2 us  +2.0 %, spread 4 us  +2.1 %, spread 8 us  +2.2 %  -> NO-GO
+    A-busHi       aliased: P2  +7.1 %; sparse +11.1 %, spread 2 us +11.0 %, spread 4 us +11.2 %, spread 8 us +11.0 %  -> GO  (packet-bounded: P2  +6.0 %, sparse +11.1 %)
+    A-busHi       plain  : P2  +1.4 %; sparse  +1.3 %, spread 2 us  +1.3 %, spread 4 us  +1.4 %, spread 8 us  +1.4 %  -> NO-GO
+    A+se          aliased: P2  +7.1 %; sparse +11.8 %, spread 2 us +11.8 %, spread 4 us +11.9 %, spread 8 us +11.6 %  -> GO  (packet-bounded: P2  +6.1 %, sparse +11.6 %)
+    A+se          plain  : P2  +2.1 %; sparse  +2.1 %, spread 2 us  +2.0 %, spread 4 us  +2.1 %, spread 8 us  +2.2 %  -> NO-GO
+    A-se          aliased: P2  +6.8 %; sparse +11.0 %, spread 2 us +11.0 %, spread 4 us +11.1 %, spread 8 us +11.0 %  -> GO  (packet-bounded: P2  +5.8 %, sparse +11.0 %)
+    A-se          plain  : P2  +1.4 %; sparse  +1.3 %, spread 2 us  +1.3 %, spread 4 us  +1.4 %, spread 8 us  +1.4 %  -> NO-GO
+    A-own         aliased: P2  +6.8 %; sparse +11.0 %, spread 2 us +11.0 %, spread 4 us +11.1 %, spread 8 us +11.0 %  (this title's own cb 0.689 c/B, qf 138.2)
+    A-own         plain  : P2  +1.4 %; sparse  +1.3 %, spread 2 us  +1.3 %, spread 4 us  +1.4 %, spread 8 us  +1.4 %  (this title's own cb 0.689 c/B, qf 138.2)
+    P0 terms      aliased: P2  +8.2 %; sparse +14.2 %, spread 2 us +14.3 %, spread 4 us +14.4 %, spread 8 us +13.4 %  (P0's convention, FIFOSTAT's hook left in: sparse +13.8 %)
   Quake III 16-bit (quake3.exe): self-check PASS; ICD share 16.3 % (candidate: retrogl.dll's 16.3 % of the samples (perf_1216 prof_q3_c, x32, older builds), as P0 used it - not the design's number [I]); P3 placements: sparse, spread 2 us, spread 4 us, spread 8 us
-    A         aliased: P2  +0.8 %; sparse  +0.8 %, spread 2 us  +0.9 %, spread 4 us  +0.9 %, spread 8 us  +1.0 %
-    A         plain  : P2  -4.0 %; sparse  -4.1 %, spread 2 us  -4.1 %, spread 4 us  -4.0 %, spread 8 us  -4.0 %
-    A-f0      aliased: P2  +0.8 %; sparse  +0.8 %, spread 2 us  +0.9 %, spread 4 us  +0.9 %, spread 8 us  +1.0 %
-    A-f0      plain  : P2  -4.0 %; sparse  -4.1 %, spread 2 us  -4.1 %, spread 4 us  -4.0 %, spread 8 us  -4.0 %
-    A-call    aliased: P2  -4.9 %; sparse  -5.0 %, spread 2 us  -5.0 %, spread 4 us  -4.9 %, spread 8 us  -4.9 %
-    A-call    plain  : P2  -9.2 %; sparse  -9.3 %, spread 2 us  -9.3 %, spread 4 us  -9.3 %, spread 8 us  -9.2 %
-    A-call150 aliased: P2  -0.2 %; sparse  -0.2 %, spread 2 us  -0.2 %, spread 4 us  -0.1 %, spread 8 us  -0.1 %
-    A-call150 plain  : P2  -4.9 %; sparse  -5.0 %, spread 2 us  -5.0 %, spread 4 us  -5.0 %, spread 8 us  -4.9 %
-    A-joint   aliased: P2  -0.6 %; sparse  -0.7 %, spread 2 us  -0.6 %, spread 4 us  -0.5 %, spread 8 us  -0.5 %
-    A-joint   plain  : P2  -5.3 %; sparse  -5.4 %, spread 2 us  -5.4 %, spread 4 us  -5.3 %, spread 8 us  -5.3 %
-    A-joint-rt3+ aliased: P2  -1.5 %; sparse  -1.5 %, spread 2 us  -1.5 %, spread 4 us  -1.4 %, spread 8 us  -1.4 %
-    A-joint-rt3+ plain  : P2  -6.1 %; sparse  -6.2 %, spread 2 us  -6.2 %, spread 4 us  -6.1 %, spread 8 us  -6.1 %
-    A-joint-rt3- aliased: P2  +0.1 %; sparse  +0.1 %, spread 2 us  +0.2 %, spread 4 us  +0.2 %, spread 8 us  +0.3 %
-    A-joint-rt3- plain  : P2  -4.6 %; sparse  -4.7 %, spread 2 us  -4.7 %, spread 4 us  -4.7 %, spread 8 us  -4.6 %
-    A-fsb     aliased: P2  +0.1 %; sparse  +0.0 %, spread 2 us  +0.1 %, spread 4 us  +0.1 %, spread 8 us  +0.2 %
-    A-fsb     plain  : P2  -4.7 %; sparse  -4.8 %, spread 2 us  -4.8 %, spread 4 us  -4.8 %, spread 8 us  -4.7 %
-    A-room0   aliased: P2  +0.9 %; sparse  +1.1 %, spread 2 us  +1.2 %, spread 4 us  +1.2 %, spread 8 us  +1.1 %
-    A-room0   plain  : P2  -3.9 %; sparse  -3.9 %, spread 2 us  -3.8 %, spread 4 us  -3.8 %, spread 8 us  -3.9 %
-    A-nowrap  aliased: P2  +0.8 %; sparse  +0.9 %, spread 2 us  +0.9 %, spread 4 us  +1.0 %, spread 8 us  +1.0 %
-    A-nowrap  plain  : P2  -4.0 %; sparse  -4.1 %, spread 2 us  -4.1 %, spread 4 us  -4.0 %, spread 8 us  -4.0 %
-    A-gpu     aliased: P2  +0.4 %; sparse  +0.4 %, spread 2 us  +0.4 %, spread 4 us  +0.5 %, spread 8 us  +0.5 %
-    A-gpu     plain  : P2  -4.4 %; sparse  -4.5 %, spread 2 us  -4.5 %, spread 4 us  -4.4 %, spread 8 us  -4.4 %
-    A-busLo   aliased: P2  +0.8 %; sparse  +0.9 %, spread 2 us  +1.0 %, spread 4 us  +1.0 %, spread 8 us  +1.1 %
-    A-busLo   plain  : P2  -3.9 %; sparse  -4.0 %, spread 2 us  -4.0 %, spread 4 us  -4.0 %, spread 8 us  -3.9 %
-    A-busHi   aliased: P2  +0.7 %; sparse  +0.7 %, spread 2 us  +0.7 %, spread 4 us  +0.8 %, spread 8 us  +0.8 %
-    A-busHi   plain  : P2  -4.2 %; sparse  -4.3 %, spread 2 us  -4.3 %, spread 4 us  -4.2 %, spread 8 us  -4.2 %
-    B         aliased: P2  +1.4 %; sparse  +1.6 %, spread 2 us  +1.6 %, spread 4 us  +1.7 %, spread 8 us  +1.7 %
-    B         plain  : P2  -3.3 %; sparse  -3.4 %, spread 2 us  -3.4 %, spread 4 us  -3.3 %, spread 8 us  -3.3 %
-    B-f0      aliased: P2  +1.4 %; sparse  +1.6 %, spread 2 us  +1.6 %, spread 4 us  +1.7 %, spread 8 us  +1.7 %
-    B-f0      plain  : P2  -3.3 %; sparse  -3.4 %, spread 2 us  -3.4 %, spread 4 us  -3.3 %, spread 8 us  -3.3 %
-    A+se      aliased: P2  +1.0 %; sparse  +1.1 %, spread 2 us  +1.1 %, spread 4 us  +1.1 %, spread 8 us  +1.2 %
-    A+se      plain  : P2  -3.8 %; sparse  -3.9 %, spread 2 us  -3.9 %, spread 4 us  -3.9 %, spread 8 us  -3.8 %
-    A-se      aliased: P2  +0.6 %; sparse  +0.6 %, spread 2 us  +0.7 %, spread 4 us  +0.7 %, spread 8 us  +0.8 %
-    A-se      plain  : P2  -4.2 %; sparse  -4.3 %, spread 2 us  -4.3 %, spread 4 us  -4.2 %, spread 8 us  -4.2 %
-    A-own     aliased: P2  +1.0 %; sparse  +1.1 %, spread 2 us  +1.1 %, spread 4 us  +1.1 %, spread 8 us  +1.2 %  (this title's own cb 0.478 c/B, qf 112.1)
-    A-own     plain  : P2  -3.8 %; sparse  -3.9 %, spread 2 us  -3.9 %, spread 4 us  -3.9 %, spread 8 us  -3.8 %  (this title's own cb 0.478 c/B, qf 112.1)
-    P0 terms  aliased: P2  +2.2 %; sparse  +2.4 %, spread 2 us  +2.5 %, spread 4 us  +2.5 %, spread 8 us  +2.6 %  (P0's convention, FIFOSTAT's hook left in: sparse +2.4 %)
+    A             aliased: P2  +0.8 %; sparse  +0.8 %, spread 2 us  +0.9 %, spread 4 us  +0.9 %, spread 8 us  +1.0 %  (packet-bounded: P2  +0.7 %, sparse  +0.9 %)
+    A             plain  : P2  -4.0 %; sparse  -4.1 %, spread 2 us  -4.1 %, spread 4 us  -4.0 %, spread 8 us  -4.0 %
+    A-rt3+        aliased: P2  +0.8 %; sparse  +0.8 %, spread 2 us  +0.9 %, spread 4 us  +0.9 %, spread 8 us  +1.0 %  (packet-bounded: P2  +0.7 %, sparse  +0.9 %)
+    A-rt3+        plain  : P2  -4.0 %; sparse  -4.1 %, spread 2 us  -4.1 %, spread 4 us  -4.0 %, spread 8 us  -4.0 %
+    A-rt3-        aliased: P2  +0.8 %; sparse  +0.8 %, spread 2 us  +0.9 %, spread 4 us  +0.9 %, spread 8 us  +1.0 %  (packet-bounded: P2  +0.7 %, sparse  +0.9 %)
+    A-rt3-        plain  : P2  -4.0 %; sparse  -4.1 %, spread 2 us  -4.1 %, spread 4 us  -4.0 %, spread 8 us  -4.0 %
+    A-last3       aliased: P2  +0.8 %; sparse  +0.8 %, spread 2 us  +0.9 %, spread 4 us  +0.9 %, spread 8 us  +1.0 %  (packet-bounded: P2  +0.7 %, sparse  +0.9 %)
+    A-last3       plain  : P2  -4.0 %; sparse  -4.1 %, spread 2 us  -4.1 %, spread 4 us  -4.0 %, spread 8 us  -4.0 %
+    A-f0          aliased: P2  +0.8 %; sparse  +0.8 %, spread 2 us  +0.9 %, spread 4 us  +0.9 %, spread 8 us  +1.0 %  (packet-bounded: P2  +0.7 %, sparse  +0.9 %)
+    A-f0          plain  : P2  -4.0 %; sparse  -4.1 %, spread 2 us  -4.1 %, spread 4 us  -4.0 %, spread 8 us  -4.0 %
+    A-f0-rt3+     aliased: P2  +0.8 %; sparse  +0.8 %, spread 2 us  +0.9 %, spread 4 us  +0.9 %, spread 8 us  +1.0 %  (packet-bounded: P2  +0.7 %, sparse  +0.9 %)
+    A-f0-rt3+     plain  : P2  -4.0 %; sparse  -4.1 %, spread 2 us  -4.1 %, spread 4 us  -4.0 %, spread 8 us  -4.0 %
+    A-f0-rt3-     aliased: P2  +0.8 %; sparse  +0.8 %, spread 2 us  +0.9 %, spread 4 us  +0.9 %, spread 8 us  +1.0 %  (packet-bounded: P2  +0.7 %, sparse  +0.9 %)
+    A-f0-rt3-     plain  : P2  -4.0 %; sparse  -4.1 %, spread 2 us  -4.1 %, spread 4 us  -4.0 %, spread 8 us  -4.0 %
+    A-f0-last3    aliased: P2  +0.8 %; sparse  +0.8 %, spread 2 us  +0.9 %, spread 4 us  +0.9 %, spread 8 us  +1.0 %  (packet-bounded: P2  +0.7 %, sparse  +0.9 %)
+    A-f0-last3    plain  : P2  -4.0 %; sparse  -4.1 %, spread 2 us  -4.1 %, spread 4 us  -4.0 %, spread 8 us  -4.0 %
+    A-call        aliased: P2  -4.9 %; sparse  -5.0 %, spread 2 us  -5.0 %, spread 4 us  -4.9 %, spread 8 us  -4.9 %  (packet-bounded: P2  -4.2 %, sparse  -4.6 %)
+    A-call        plain  : P2  -9.2 %; sparse  -9.3 %, spread 2 us  -9.3 %, spread 4 us  -9.3 %, spread 8 us  -9.2 %
+    A-call-rt3+   aliased: P2  -4.5 %; sparse  -4.6 %, spread 2 us  -4.5 %, spread 4 us  -4.5 %, spread 8 us  -4.4 %  (packet-bounded: P2  -3.8 %, sparse  -4.1 %)
+    A-call-rt3+   plain  : P2  -8.8 %; sparse  -8.9 %, spread 2 us  -8.9 %, spread 4 us  -8.9 %, spread 8 us  -8.8 %
+    A-call-rt3-   aliased: P2  -5.3 %; sparse  -5.5 %, spread 2 us  -5.4 %, spread 4 us  -5.3 %, spread 8 us  -5.3 %  (packet-bounded: P2  -4.6 %, sparse  -5.0 %)
+    A-call-rt3-   plain  : P2  -9.6 %; sparse  -9.7 %, spread 2 us  -9.7 %, spread 4 us  -9.7 %, spread 8 us  -9.6 %
+    A-call-last3  aliased: P2  -4.4 %; sparse  -4.5 %, spread 2 us  -4.4 %, spread 4 us  -4.3 %, spread 8 us  -4.3 %  (packet-bounded: P2  -3.7 %, sparse  -4.0 %)
+    A-call-last3  plain  : P2  -8.7 %; sparse  -8.8 %, spread 2 us  -8.8 %, spread 4 us  -8.8 %, spread 8 us  -8.7 %
+    A-joint       aliased: P2  -0.6 %; sparse  -0.6 %, spread 2 us  -0.6 %, spread 4 us  -0.5 %, spread 8 us  -0.5 %  (packet-bounded: P2  -0.5 %, sparse  -0.4 %)
+    A-joint       plain  : P2  -5.3 %; sparse  -5.4 %, spread 2 us  -5.4 %, spread 4 us  -5.3 %, spread 8 us  -5.3 %
+    A-joint-rt3+  aliased: P2  -1.5 %; sparse  -1.5 %, spread 2 us  -1.5 %, spread 4 us  -1.4 %, spread 8 us  -1.4 %  (packet-bounded: P2  -1.2 %, sparse  -1.3 %)
+    A-joint-rt3+  plain  : P2  -6.1 %; sparse  -6.2 %, spread 2 us  -6.2 %, spread 4 us  -6.1 %, spread 8 us  -6.1 %
+    A-joint-rt3-  aliased: P2  +0.1 %; sparse  +0.2 %, spread 2 us  +0.2 %, spread 4 us  +0.3 %, spread 8 us  +0.3 %  (packet-bounded: P2  +0.2 %, sparse  +0.3 %)
+    A-joint-rt3-  plain  : P2  -4.6 %; sparse  -4.7 %, spread 2 us  -4.7 %, spread 4 us  -4.6 %, spread 8 us  -4.6 %
+    A-joint-last3 aliased: P2  -1.8 %; sparse  -1.9 %, spread 2 us  -1.8 %, spread 4 us  -1.7 %, spread 8 us  -1.7 %  (packet-bounded: P2  -1.4 %, sparse  -1.6 %)
+    A-joint-last3 plain  : P2  -6.3 %; sparse  -6.5 %, spread 2 us  -6.5 %, spread 4 us  -6.4 %, spread 8 us  -6.4 %
+    B             aliased: P2  +1.4 %; sparse  +1.6 %, spread 2 us  +1.6 %, spread 4 us  +1.7 %, spread 8 us  +1.7 %  (packet-bounded: P2  +1.3 %, sparse  +1.6 %)
+    B             plain  : P2  -3.3 %; sparse  -3.4 %, spread 2 us  -3.4 %, spread 4 us  -3.3 %, spread 8 us  -3.3 %
+    B-rt3+        aliased: P2  +1.4 %; sparse  +1.6 %, spread 2 us  +1.6 %, spread 4 us  +1.7 %, spread 8 us  +1.7 %  (packet-bounded: P2  +1.3 %, sparse  +1.6 %)
+    B-rt3+        plain  : P2  -3.3 %; sparse  -3.4 %, spread 2 us  -3.4 %, spread 4 us  -3.3 %, spread 8 us  -3.3 %
+    B-rt3-        aliased: P2  +1.4 %; sparse  +1.6 %, spread 2 us  +1.6 %, spread 4 us  +1.7 %, spread 8 us  +1.7 %  (packet-bounded: P2  +1.3 %, sparse  +1.6 %)
+    B-rt3-        plain  : P2  -3.3 %; sparse  -3.4 %, spread 2 us  -3.4 %, spread 4 us  -3.3 %, spread 8 us  -3.3 %
+    B-last3       aliased: P2  +1.4 %; sparse  +1.6 %, spread 2 us  +1.6 %, spread 4 us  +1.7 %, spread 8 us  +1.7 %  (packet-bounded: P2  +1.3 %, sparse  +1.6 %)
+    B-last3       plain  : P2  -3.3 %; sparse  -3.4 %, spread 2 us  -3.4 %, spread 4 us  -3.3 %, spread 8 us  -3.3 %
+    B-f0          aliased: P2  +1.4 %; sparse  +1.6 %, spread 2 us  +1.6 %, spread 4 us  +1.7 %, spread 8 us  +1.7 %  (packet-bounded: P2  +1.3 %, sparse  +1.6 %)
+    B-f0          plain  : P2  -3.3 %; sparse  -3.4 %, spread 2 us  -3.4 %, spread 4 us  -3.3 %, spread 8 us  -3.3 %
+    B-f0-rt3+     aliased: P2  +1.4 %; sparse  +1.6 %, spread 2 us  +1.6 %, spread 4 us  +1.7 %, spread 8 us  +1.7 %  (packet-bounded: P2  +1.3 %, sparse  +1.6 %)
+    B-f0-rt3+     plain  : P2  -3.3 %; sparse  -3.4 %, spread 2 us  -3.4 %, spread 4 us  -3.3 %, spread 8 us  -3.3 %
+    B-f0-rt3-     aliased: P2  +1.4 %; sparse  +1.6 %, spread 2 us  +1.6 %, spread 4 us  +1.7 %, spread 8 us  +1.7 %  (packet-bounded: P2  +1.3 %, sparse  +1.6 %)
+    B-f0-rt3-     plain  : P2  -3.3 %; sparse  -3.4 %, spread 2 us  -3.4 %, spread 4 us  -3.3 %, spread 8 us  -3.3 %
+    B-f0-last3    aliased: P2  +1.4 %; sparse  +1.6 %, spread 2 us  +1.6 %, spread 4 us  +1.7 %, spread 8 us  +1.7 %  (packet-bounded: P2  +1.3 %, sparse  +1.6 %)
+    B-f0-last3    plain  : P2  -3.3 %; sparse  -3.4 %, spread 2 us  -3.4 %, spread 4 us  -3.3 %, spread 8 us  -3.3 %
+    B-call        aliased: P2  -3.4 %; sparse  -3.5 %, spread 2 us  -3.5 %, spread 4 us  -3.4 %, spread 8 us  -3.3 %  (packet-bounded: P2  -2.7 %, sparse  -3.0 %)
+    B-call        plain  : P2  -7.8 %; sparse  -7.9 %, spread 2 us  -7.9 %, spread 4 us  -7.8 %, spread 8 us  -7.8 %
+    B-call-rt3+   aliased: P2  -3.0 %; sparse  -3.1 %, spread 2 us  -3.0 %, spread 4 us  -2.9 %, spread 8 us  -2.9 %  (packet-bounded: P2  -2.3 %, sparse  -2.6 %)
+    B-call-rt3+   plain  : P2  -7.4 %; sparse  -7.5 %, spread 2 us  -7.5 %, spread 4 us  -7.4 %, spread 8 us  -7.4 %
+    B-call-rt3-   aliased: P2  -3.9 %; sparse  -4.0 %, spread 2 us  -3.9 %, spread 4 us  -3.8 %, spread 8 us  -3.8 %  (packet-bounded: P2  -3.1 %, sparse  -3.4 %)
+    B-call-rt3-   plain  : P2  -8.2 %; sparse  -8.3 %, spread 2 us  -8.3 %, spread 4 us  -8.2 %, spread 8 us  -8.2 %
+    B-call-last3  aliased: P2  -2.9 %; sparse  -3.0 %, spread 2 us  -2.9 %, spread 4 us  -2.8 %, spread 8 us  -2.8 %  (packet-bounded: P2  -2.2 %, sparse  -2.5 %)
+    B-call-last3  plain  : P2  -7.3 %; sparse  -7.4 %, spread 2 us  -7.4 %, spread 4 us  -7.3 %, spread 8 us  -7.3 %
+    B-joint       aliased: P2  -3.3 %; sparse  -3.4 %, spread 2 us  -3.3 %, spread 4 us  -3.2 %, spread 8 us  -3.2 %  (packet-bounded: P2  -2.6 %, sparse  -2.9 %)
+    B-joint       plain  : P2  -7.7 %; sparse  -7.8 %, spread 2 us  -7.8 %, spread 4 us  -7.7 %, spread 8 us  -7.7 %
+    B-joint-rt3+  aliased: P2  +1.7 %; sparse  +1.9 %, spread 2 us  +1.9 %, spread 4 us  +2.0 %, spread 8 us  +2.0 %  (packet-bounded: P2  +1.5 %, sparse  +1.9 %)
+    B-joint-rt3+  plain  : P2  -3.0 %; sparse  -3.1 %, spread 2 us  -3.1 %, spread 4 us  -3.1 %, spread 8 us  -3.0 %
+    B-joint-rt3-  aliased: P2  -1.8 %; sparse  -1.8 %, spread 2 us  -1.8 %, spread 4 us  -1.7 %, spread 8 us  -1.6 %  (packet-bounded: P2  -1.3 %, sparse  -1.4 %)
+    B-joint-rt3-  plain  : P2  -6.2 %; sparse  -6.4 %, spread 2 us  -6.4 %, spread 4 us  -6.3 %, spread 8 us  -6.3 %
+    B-joint-last3 aliased: P2  +1.7 %; sparse  +1.9 %, spread 2 us  +1.9 %, spread 4 us  +2.0 %, spread 8 us  +2.0 %  (packet-bounded: P2  +1.5 %, sparse  +1.9 %)
+    B-joint-last3 plain  : P2  -3.0 %; sparse  -3.1 %, spread 2 us  -3.1 %, spread 4 us  -3.1 %, spread 8 us  -3.0 %
+    A-call150     aliased: P2  -0.2 %; sparse  -0.2 %, spread 2 us  -0.2 %, spread 4 us  -0.1 %, spread 8 us  -0.1 %  (packet-bounded: P2  -0.1 %, sparse  -0.1 %)
+    A-call150     plain  : P2  -4.9 %; sparse  -5.0 %, spread 2 us  -5.0 %, spread 4 us  -5.0 %, spread 8 us  -4.9 %
+    A-fsb         aliased: P2  +0.1 %; sparse  +0.0 %, spread 2 us  +0.1 %, spread 4 us  +0.1 %, spread 8 us  +0.2 %  (packet-bounded: P2  -0.0 %, sparse  +0.1 %)
+    A-fsb         plain  : P2  -4.7 %; sparse  -4.8 %, spread 2 us  -4.8 %, spread 4 us  -4.8 %, spread 8 us  -4.7 %
+    A-room0       aliased: P2  +0.9 %; sparse  +1.1 %, spread 2 us  +1.2 %, spread 4 us  +1.2 %, spread 8 us  +1.1 %  (packet-bounded: P2  +0.8 %, sparse  +1.2 %)
+    A-room0       plain  : P2  -3.9 %; sparse  -3.9 %, spread 2 us  -3.8 %, spread 4 us  -3.8 %, spread 8 us  -3.9 %
+    A-nowrap      aliased: P2  +0.8 %; sparse  +0.9 %, spread 2 us  +0.9 %, spread 4 us  +1.0 %, spread 8 us  +1.0 %  (packet-bounded: P2  +0.7 %, sparse  +0.9 %)
+    A-nowrap      plain  : P2  -4.0 %; sparse  -4.1 %, spread 2 us  -4.1 %, spread 4 us  -4.0 %, spread 8 us  -4.0 %
+    A-gpu         aliased: P2  +0.4 %; sparse  +0.4 %, spread 2 us  +0.4 %, spread 4 us  +0.5 %, spread 8 us  +0.5 %  (packet-bounded: P2  +0.3 %, sparse  +0.4 %)
+    A-gpu         plain  : P2  -4.4 %; sparse  -4.5 %, spread 2 us  -4.5 %, spread 4 us  -4.4 %, spread 8 us  -4.4 %
+    A-busLo       aliased: P2  +0.8 %; sparse  +0.9 %, spread 2 us  +1.0 %, spread 4 us  +1.0 %, spread 8 us  +1.1 %  (packet-bounded: P2  +0.8 %, sparse  +1.0 %)
+    A-busLo       plain  : P2  -3.9 %; sparse  -4.0 %, spread 2 us  -4.0 %, spread 4 us  -4.0 %, spread 8 us  -3.9 %
+    A-busHi       aliased: P2  +0.7 %; sparse  +0.7 %, spread 2 us  +0.7 %, spread 4 us  +0.8 %, spread 8 us  +0.8 %  (packet-bounded: P2  +0.6 %, sparse  +0.7 %)
+    A-busHi       plain  : P2  -4.2 %; sparse  -4.3 %, spread 2 us  -4.3 %, spread 4 us  -4.2 %, spread 8 us  -4.2 %
+    A+se          aliased: P2  +1.0 %; sparse  +1.1 %, spread 2 us  +1.1 %, spread 4 us  +1.1 %, spread 8 us  +1.2 %  (packet-bounded: P2  +0.9 %, sparse  +1.1 %)
+    A+se          plain  : P2  -3.8 %; sparse  -3.9 %, spread 2 us  -3.9 %, spread 4 us  -3.9 %, spread 8 us  -3.8 %
+    A-se          aliased: P2  +0.6 %; sparse  +0.6 %, spread 2 us  +0.7 %, spread 4 us  +0.7 %, spread 8 us  +0.8 %  (packet-bounded: P2  +0.5 %, sparse  +0.7 %)
+    A-se          plain  : P2  -4.2 %; sparse  -4.3 %, spread 2 us  -4.3 %, spread 4 us  -4.2 %, spread 8 us  -4.2 %
+    A-own         aliased: P2  +1.0 %; sparse  +1.1 %, spread 2 us  +1.1 %, spread 4 us  +1.1 %, spread 8 us  +1.2 %  (this title's own cb 0.478 c/B, qf 112.1)
+    A-own         plain  : P2  -3.8 %; sparse  -3.9 %, spread 2 us  -3.9 %, spread 4 us  -3.9 %, spread 8 us  -3.8 %  (this title's own cb 0.478 c/B, qf 112.1)
+    P0 terms      aliased: P2  +2.2 %; sparse  +2.4 %, spread 2 us  +2.5 %, spread 4 us  +2.5 %, spread 8 us  +2.6 %  (P0's convention, FIFOSTAT's hook left in: sparse +2.4 %)
   Serious Sam TSE 32-bit (SeriousSam.exe): self-check PASS; ICD share 22.3 % (Serious Sam TSE: the ICD's 4.5 of 20.2 ms (sec. 7.2) - the same exe name as TFE, for which the design has no number); P3 placements: sparse, spread 2 us, spread 4 us, spread 8 us
-    A         aliased: P2  +0.4 %; sparse  +0.7 %, spread 2 us  +0.7 %, spread 4 us  +0.8 %, spread 8 us  +0.8 %
-    A         plain  : P2  -3.3 %; sparse  -3.4 %, spread 2 us  -3.5 %, spread 4 us  -3.4 %, spread 8 us  -3.4 %
-    A-f0      aliased: P2  +0.4 %; sparse  +0.6 %, spread 2 us  +0.6 %, spread 4 us  +0.7 %, spread 8 us  +0.7 %
-    A-f0      plain  : P2  -3.3 %; sparse  -3.5 %, spread 2 us  -3.5 %, spread 4 us  -3.5 %, spread 8 us  -3.4 %
-    A-call    aliased: P2  -5.0 %; sparse  -5.0 %, spread 2 us  -5.0 %, spread 4 us  -4.9 %, spread 8 us  -4.9 %
-    A-call    plain  : P2  -8.5 %; sparse  -8.7 %, spread 2 us  -8.7 %, spread 4 us  -8.7 %, spread 8 us  -8.6 %
-    A-call150 aliased: P2  -0.5 %; sparse  -0.3 %, spread 2 us  -0.4 %, spread 4 us  -0.3 %, spread 8 us  -0.2 %
-    A-call150 plain  : P2  -4.2 %; sparse  -4.4 %, spread 2 us  -4.4 %, spread 4 us  -4.3 %, spread 8 us  -4.3 %
-    A-joint   aliased: P2  -0.9 %; sparse  -0.8 %, spread 2 us  -0.8 %, spread 4 us  -0.7 %, spread 8 us  -0.7 %
-    A-joint   plain  : P2  -4.6 %; sparse  -4.7 %, spread 2 us  -4.8 %, spread 4 us  -4.7 %, spread 8 us  -4.7 %
-    B         aliased: P2  +0.9 %; sparse  +1.3 %, spread 2 us  +1.4 %, spread 4 us  +1.5 %, spread 8 us  +1.4 %
-    B         plain  : P2  -2.6 %; sparse  -2.7 %, spread 2 us  -2.7 %, spread 4 us  -2.6 %, spread 8 us  -2.6 %
-    P0 terms  aliased: P2  +1.5 %; sparse  +1.9 %, spread 2 us  +2.0 %, spread 4 us  +2.1 %, spread 8 us  +2.0 %  (P0's convention, FIFOSTAT's hook left in: sparse +1.9 %)
+    A             aliased: P2  +0.4 %; sparse  +0.7 %, spread 2 us  +0.7 %, spread 4 us  +0.8 %, spread 8 us  +0.8 %  (packet-bounded: P2  +0.3 %, sparse  +0.6 %)
+    A             plain  : P2  -3.3 %; sparse  -3.4 %, spread 2 us  -3.5 %, spread 4 us  -3.4 %, spread 8 us  -3.4 %
+    A-f0          aliased: P2  +0.4 %; sparse  +0.6 %, spread 2 us  +0.6 %, spread 4 us  +0.7 %, spread 8 us  +0.7 %  (packet-bounded: P2  +0.2 %, sparse  +0.5 %)
+    A-f0          plain  : P2  -3.3 %; sparse  -3.5 %, spread 2 us  -3.5 %, spread 4 us  -3.5 %, spread 8 us  -3.4 %
+    A-call        aliased: P2  -5.0 %; sparse  -5.0 %, spread 2 us  -5.0 %, spread 4 us  -4.9 %, spread 8 us  -4.9 %  (packet-bounded: P2  -4.7 %, sparse  -4.8 %)
+    A-call        plain  : P2  -8.5 %; sparse  -8.7 %, spread 2 us  -8.7 %, spread 4 us  -8.7 %, spread 8 us  -8.6 %
+    A-joint       aliased: P2  -0.9 %; sparse  -0.8 %, spread 2 us  -0.8 %, spread 4 us  -0.7 %, spread 8 us  -0.7 %  (packet-bounded: P2  -0.9 %, sparse  -0.7 %)
+    A-joint       plain  : P2  -4.6 %; sparse  -4.7 %, spread 2 us  -4.8 %, spread 4 us  -4.7 %, spread 8 us  -4.7 %
+    B             aliased: P2  +0.9 %; sparse  +1.3 %, spread 2 us  +1.4 %, spread 4 us  +1.5 %, spread 8 us  +1.4 %  (packet-bounded: P2  +0.7 %, sparse  +1.2 %)
+    B             plain  : P2  -2.6 %; sparse  -2.7 %, spread 2 us  -2.7 %, spread 4 us  -2.6 %, spread 8 us  -2.6 %
+    B-f0          aliased: P2  +0.8 %; sparse  +1.2 %, spread 2 us  +1.3 %, spread 4 us  +1.4 %, spread 8 us  +1.3 %  (packet-bounded: P2  +0.7 %, sparse  +1.2 %)
+    B-f0          plain  : P2  -2.6 %; sparse  -2.7 %, spread 2 us  -2.8 %, spread 4 us  -2.7 %, spread 8 us  -2.7 %
+    B-call        aliased: P2  -3.6 %; sparse  -3.6 %, spread 2 us  -3.6 %, spread 4 us  -3.5 %, spread 8 us  -3.5 %  (packet-bounded: P2  -3.4 %, sparse  -3.3 %)
+    B-call        plain  : P2  -7.0 %; sparse  -7.2 %, spread 2 us  -7.3 %, spread 4 us  -7.2 %, spread 8 us  -7.1 %
+    B-joint       aliased: P2  -3.5 %; sparse  -3.4 %, spread 2 us  -3.4 %, spread 4 us  -3.3 %, spread 8 us  -3.3 %  (packet-bounded: P2  -3.2 %, sparse  -3.2 %)
+    B-joint       plain  : P2  -6.9 %; sparse  -7.1 %, spread 2 us  -7.1 %, spread 4 us  -7.0 %, spread 8 us  -7.0 %
+    A-call150     aliased: P2  -0.5 %; sparse  -0.3 %, spread 2 us  -0.4 %, spread 4 us  -0.3 %, spread 8 us  -0.2 %  (packet-bounded: P2  -0.6 %, sparse  -0.3 %)
+    A-call150     plain  : P2  -4.2 %; sparse  -4.4 %, spread 2 us  -4.4 %, spread 4 us  -4.3 %, spread 8 us  -4.3 %
+    P0 terms      aliased: P2  +1.5 %; sparse  +1.9 %, spread 2 us  +2.0 %, spread 4 us  +2.1 %, spread 8 us  +2.0 %  (P0's convention, FIFOSTAT's hook left in: sparse +1.9 %)
   UT (UE1 via g2on3) 16-bit (UnrealTournament.exe): self-check FAIL; ICD share 0.0 % (UE1 via g2on3: the hook adds nothing (sec. 7.2), so P3 = P2); P3 placements: none
-    A         aliased: P2  +0.7 %; 
-    A         plain  : P2  -2.4 %; 
-    A-f0      aliased: P2  +0.7 %; 
-    A-f0      plain  : P2  -2.4 %; 
-    A-call    aliased: P2  -5.6 %; 
-    A-call    plain  : P2  -8.1 %; 
-    A-call150 aliased: P2  -0.5 %; 
-    A-call150 plain  : P2  -3.4 %; 
-    A-joint   aliased: P2  -1.0 %; 
-    A-joint   plain  : P2  -3.9 %; 
-    B         aliased: P2  -0.6 %; 
-    B         plain  : P2  -3.6 %; 
-    P0 terms  aliased: P2  +1.8 %; 
+    A             aliased: P2  +0.7 %
+    A             plain  : P2  -2.4 %
+    A-f0          aliased: P2  +0.7 %
+    A-f0          plain  : P2  -2.4 %
+    A-call        aliased: P2  -5.6 %
+    A-call        plain  : P2  -8.1 %
+    A-joint       aliased: P2  -1.0 %
+    A-joint       plain  : P2  -3.9 %
+    B             aliased: P2  -0.6 %
+    B             plain  : P2  -3.6 %
+    B-f0          aliased: P2  -0.6 %
+    B-f0          plain  : P2  -3.7 %
+    B-call        aliased: P2  -5.8 %
+    B-call        plain  : P2  -8.4 %
+    B-joint       aliased: P2  -5.7 %
+    B-joint       plain  : P2  -8.3 %
+    A-call150     aliased: P2  -0.5 %
+    A-call150     plain  : P2  -3.4 %
+    P0 terms      aliased: P2  +1.8 %; 
 
 == 5. DECISION (sec. 7.4: RtCW 16-bit, aliased mirror, sparse ICD sites, central calibration A): GO - no marks; sparse predicts +11.4 % >= +3 % ==
-  RtCW sparse, aliased, by calibration: A +11.4 %, A-f0 +11.4 %, A-call +2.8 %, A-call150 +9.8 %, A-joint +9.1 %, A-joint-rt3+ +7.8 %, A-joint-rt3- +10.3 %, A-fsb +9.8 %, A-room0 +11.6 %, A-nowrap +11.5 %, A-gpu +10.6 %, A-busLo +11.8 %, A-busHi +11.1 %, B +9.1 %, B-f0 +9.0 %, A+se +11.8 %, A-se +11.0 %, A-own +11.0 %
-  RtCW sparse, plain, by calibration:   A +1.7 %, A-f0 +1.6 %, A-call -5.2 %, A-call150 +0.4 %, A-joint -0.1 %, A-joint-rt3+ -1.1 %, A-joint-rt3- +0.8 %, A-fsb +0.2 %, A-room0 +1.7 %, A-nowrap +1.7 %, A-gpu +0.9 %, A-busLo +2.1 %, A-busHi +1.3 %, B -0.2 %, B-f0 -0.2 %, A+se +2.1 %, A-se +1.3 %, A-own +1.3 %
-  below +3 %: A-call; the calibrations within the 1-point tolerance on all four cells: A, A+se, A-busHi, A-busLo, A-call150, A-fsb, A-gpu, A-joint, A-joint-rt3+, A-joint-rt3-, A-nowrap, A-room0, A-se, B-f0
-  plausible range (all but A-call): +7.8 to +11.8 %; with it: +2.8 to +11.8 %
-(ran 1151 s)
+  RtCW sparse, aliased, by calibration: A +11.4 %, A-rt3+ +11.4 %, A-rt3- +11.4 %, A-last3 +11.4 %, A-f0 +11.4 %, A-f0-rt3+ +11.4 %, A-f0-rt3- +11.4 %, A-f0-last3 +11.4 %, A-call +2.8 %, A-call-rt3+ +3.4 %, A-call-rt3- +2.2 %, A-call-last3 +3.5 %, A-joint +9.1 %, A-joint-rt3+ +7.8 %, A-joint-rt3- +10.4 %, A-joint-last3 +7.3 %, B +9.1 %, B-rt3+ +9.1 %, B-rt3- +9.1 %, B-last3 +9.1 %, B-f0 +9.0 %, B-f0-rt3+ +9.0 %, B-f0-rt3- +9.0 %, B-f0-last3 +9.0 %, B-call +1.9 %, B-call-rt3+ +2.5 %, B-call-rt3- +1.3 %, B-call-last3 +2.6 %, B-joint +2.1 %, B-joint-rt3+ +9.5 %, B-joint-rt3- +4.2 %, B-joint-last3 +9.5 %, A-call150 +9.8 %, A-fsb +9.8 %, A-room0 +11.6 %, A-nowrap +11.5 %, A-gpu +10.6 %, A-busLo +11.8 %, A-busHi +11.1 %, A+se +11.8 %, A-se +11.0 %
+  RtCW P2, aliased, by calibration:     A +7.0 %, A-rt3+ +7.0 %, A-rt3- +7.0 %, A-last3 +7.0 %, A-f0 +7.0 %, A-f0-rt3+ +7.0 %, A-f0-rt3- +7.0 %, A-f0-last3 +7.0 %, A-call +1.5 %, A-call-rt3+ +1.9 %, A-call-rt3- +1.1 %, A-call-last3 +2.0 %, A-joint +5.6 %, A-joint-rt3+ +4.7 %, A-joint-rt3- +6.4 %, A-joint-last3 +4.4 %, B +4.4 %, B-rt3+ +4.4 %, B-rt3- +4.4 %, B-last3 +4.4 %, B-f0 +4.5 %, B-f0-rt3+ +4.5 %, B-f0-rt3- +4.5 %, B-f0-last3 +4.5 %, B-call +0.0 %, B-call-rt3+ +0.5 %, B-call-rt3- -0.4 %, B-call-last3 +0.6 %, B-joint +0.2 %, B-joint-rt3+ +4.7 %, B-joint-rt3- +1.6 %, B-joint-last3 +4.7 %, A-call150 +6.0 %, A-fsb +6.2 %, A-room0 +7.3 %, A-nowrap +7.1 %, A-gpu +6.7 %, A-busLo +6.9 %, A-busHi +7.1 %, A+se +7.1 %, A-se +6.8 %
+  RtCW sparse, plain, by calibration:   A +1.7 %, A-rt3+ +1.7 %, A-rt3- +1.7 %, A-last3 +1.7 %, A-f0 +1.6 %, A-f0-rt3+ +1.6 %, A-f0-rt3- +1.6 %, A-f0-last3 +1.6 %, A-call -5.2 %, A-call-rt3+ -4.7 %, A-call-rt3- -5.7 %, A-call-last3 -4.6 %, A-joint -0.1 %, A-joint-rt3+ -1.2 %, A-joint-rt3- +0.9 %, A-joint-last3 -1.5 %, B -0.2 %, B-rt3+ -0.2 %, B-rt3- -0.2 %, B-last3 -0.2 %, B-f0 -0.2 %, B-f0-rt3+ -0.2 %, B-f0-rt3- -0.2 %, B-f0-last3 -0.2 %, B-call -5.8 %, B-call-rt3+ -5.3 %, B-call-rt3- -6.3 %, B-call-last3 -5.2 %, B-joint -5.6 %, B-joint-rt3+ +0.2 %, B-joint-rt3- -3.9 %, B-joint-last3 +0.2 %, A-call150 +0.4 %, A-fsb +0.2 %, A-room0 +1.7 %, A-nowrap +1.7 %, A-gpu +0.9 %, A-busLo +2.1 %, A-busHi +1.3 %, A+se +2.1 %, A-se +1.3 %
+  within the tolerance (1 point on all four cells of their own targets, every solve converged): 29 of 41: A, A+se, A-busHi, A-busLo, A-call-last3, A-call-rt3+, A-call150, A-f0-last3, A-f0-rt3+, A-fsb, A-gpu, A-joint, A-joint-last3, A-joint-rt3+, A-joint-rt3-, A-nowrap, A-room0, A-rt3-, A-se, B-call, B-call-last3, B-call-rt3+, B-call-rt3-, B-f0, B-f0-last3, B-f0-rt3+, B-f0-rt3-, B-joint, B-joint-rt3-
+  RtCW sparse, aliased: every calibration +1.3 to +11.8 %; those within the tolerance +1.3 to +11.8 %
+  below +3 %: A-call, A-call-rt3-, B-call, B-call-last3, B-call-rt3+, B-call-rt3-, B-joint; of them within the tolerance: B-call, B-call-last3, B-call-rt3+, B-call-rt3-, B-joint
+  ROBUST: NO - 5 within the tolerance are on the other side: B-call +1.9 % (copy call 619 cycles), B-call-last3 +2.6 % (copy call 550 cycles), B-call-rt3+ +2.5 % (copy call 564 cycles), B-call-rt3- +1.3 % (copy call 673 cycles), B-joint +2.1 % (copy call 601 cycles)
+  within the tolerance, the measured stall removed (A): GO with a copy call up to 671 cycles, no NO-GO
+  within the tolerance, the model stall removed (B): GO with a copy call up to 412 cycles, NO-GO from 550
+  with every trickle and cap copy ending on a packet boundary (sec. 5.3 requires it of P2): central +11.3 % sparse (GO), P2 +5.9 %; within the tolerance +3.0 to +11.6 %; below +3 % within the tolerance: none; ROBUST: yes
+  RtCW sparse, packet-bounded, by calibration: A +11.3 %, A-rt3+ +11.3 %, A-rt3- +11.3 %, A-last3 +11.3 %, A-f0 +11.3 %, A-f0-rt3+ +11.3 %, A-f0-rt3- +11.3 %, A-f0-last3 +11.3 %, A-call +4.7 %, A-call-rt3+ +5.2 %, A-call-rt3- +4.1 %, A-call-last3 +5.3 %, A-joint +9.8 %, A-joint-rt3+ +8.8 %, A-joint-rt3- +10.7 %, A-joint-last3 +8.5 %, B +8.6 %, B-rt3+ +8.6 %, B-rt3- +8.6 %, B-last3 +8.6 %, B-f0 +8.5 %, B-f0-rt3+ +8.5 %, B-f0-rt3- +8.5 %, B-f0-last3 +8.5 %, B-call +3.5 %, B-call-rt3+ +4.0 %, B-call-rt3- +3.0 %, B-call-last3 +4.1 %, B-joint +3.7 %, B-joint-rt3+ +8.9 %, B-joint-rt3- +5.4 %, B-joint-last3 +8.9 %, A-call150 +10.3 %, A-fsb +9.9 %, A-room0 +11.6 %, A-nowrap +11.4 %, A-gpu +10.6 %, A-busLo +11.5 %, A-busHi +11.1 %, A+se +11.6 %, A-se +11.0 %
+(ran 285 s, 14 jobs)

@@ -15,8 +15,9 @@ V5 6000, and by how much?**
 
 ## Result: GO for P1, with the aliased mirror (2026-12-23)
 
-**Superseded for P2/P3 (2026-12-24):** P1's measured arms re-calibrated this model, unchanged, in [`../../perf_1224/shadowsim2/`](../../perf_1224/shadowsim2/README.md):
-RtCW sparse, aliased, +11.4 % (+7.8 to +11.8 %), still GO; the plain mirror is NO-GO.
+**Superseded for P2/P3 (2026-12-24, after review):** P1's measured arms re-calibrated this model, unchanged, in [`../../perf_1224/shadowsim2/`](../../perf_1224/shadowsim2/README.md):
+RtCW sparse, aliased, central +11.4 %: GO by the rule, but NOT ROBUST. The 29 of 41 calibrations within 1 point of P1
+span +1.3 to +11.8 %, and five are below +3 %. P2's RtCW cell is the discriminator. The plain mirror is NO-GO.
 
 Run on the real traces (`../glide094l_fifostat/traces/`, archived with md5s) with the costs the ring-cost step
 measured on `.124` (`../ringcost/costs.json`: **MEASURED**). The reports are in `results/`.

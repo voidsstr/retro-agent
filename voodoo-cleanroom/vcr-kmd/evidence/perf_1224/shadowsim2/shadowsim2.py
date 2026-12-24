@@ -11,42 +11,48 @@ modes. This script:
      archived FIFOSTAT traces with P0's machinery - the trace reader, TODAY's model, the removed
      stall, the bus (R, L), the drains, MakeRoom, the read waits and the lock count are P0's,
      loaded from its own file, which is not changed:
-       m2  no trickle; a room check that finds more than the cap pending copies ALL of it (keep 0,
-           no fence); every sync point drains and fences (h5sfDrainAll);
-       m3  m2, plus a drain and a fence at EVERY packet end (_grShadowPacketEnd, wtAlways);
+       m2    no trickle; a room check that finds more than the cap pending copies ALL of it (keep 0,
+             no fence); every sync point drains and fences (h5sfDrainAll);
+       m3    m2, plus a drain and a fence at EVERY packet end (_grShadowPacketEnd, wtAlways);
+       m3nf  m3 without the per-packet fence: NOT BUILT, the one mode that would separate the copy
+             call's cost from the fence's on the card;
      and, for every policy, the FIFO wrap P0 did not have: the lap's tail is copied at the room
      check that wraps (_grShadowWrap). Its fences replace direct mode's own fence-jump-fence, so
      they cost nothing extra [I]. The trace counts wraps per frame without a time; they are placed
      where the frames' bytes cross the FIFO's size (wrap_sessions) [I];
-  2. adds the cost terms P1 constrains and P0 did not have:
-       cb  cycles a byte for every byte that passes through the mirror, over ringcost's measured
-           misses and copy issue (cache pollution, write-allocate, the game's own data evicted):
-           FITTED on mode 2;
-       qf  a card-side fence (h5sfFence: a locked xchg, which drains the write-combining buffers)
-           waits until the bus has drained to qf bytes: FITTED on mode 3. This is the central
-           calibration A, the one that reproduces all four traced P1 cells within one point;
-     and, as sensitivity axes, what P1 does not separate: a FIXED fence cost f0 instead (A-f0);
-     mode 3's per-packet cost charged to the copy call (copy_cycles, which P2's trickle pays too):
-     all of it (A-call, the extreme), 150 cycles of it (A-call150), or the split for which both
-     titles agree (A-joint, both fitted); a copy into write-combined memory at the front-side bus's
-     rate; the room check's cost; no wraps; the bus's rate and lead along the ridge TODAY's
-     self-check allows; the stall a shadow mode removes (the measured one, P0's, or TODAY's modelled
-     one); the GPU absorbing P1's extra time in direct mode's MakeRoom waits; and the measured arms
-     moved by one standard error;
+  2. adds the cost terms P1 constrains and P0 did not have, and CALIBRATES them:
+       cb    cycles a byte for every byte that passes through the mirror, over ringcost's measured
+             misses and copy issue: FITTED on mode 2;
+       mode 3's per-packet cost, FITTED on mode 3, in one of four places. P1 cannot tell them apart:
+       mode 3 copies once and fences once per packet. qf: a card-side fence (h5sfFence, a locked
+       xchg) waits until the bus has drained to qf bytes; f0: a fence costs a fixed f0 cycles;
+       call: all of it is the copy CALL (fences free), which P2's trickle would pay at every copy;
+       joint: a copy call plus a qf fence, split so both titles agree;
+     each under two readings of the stall a shadow mode removes: A, the session's measured stall
+     (P0's); B, TODAY's modelled one. That grid (A, A-f0, A-call, A-joint, B, B-f0, B-call, B-joint)
+     is fitted to P1's arms as measured, with RtCW's mode 3 - the loosest arm - one standard error
+     either way (-rt3+, -rt3-), and with RtCW's mode 3 from its last three runs (-last3: its five
+     runs rise in time order). Under A only: a 150-cycle copy call, a write-combined copy at the
+     front-side bus's rate, the room check free, no wraps, the bus along the ridge TODAY's
+     self-check allows, the GPU absorbing P1's extra time, all four arms one standard error either
+     way. A calibration is WITHIN tolerance when all four traced cells are within 1 point of its own
+     targets AND every solve converged;
   3. PREDICTS P2 and P3 (sparse, spread, marks when a trace has them), plain and aliased mirror, with
-     each calibration, and applies shadow-fifo.md sec. 7.4's rule (P0's gonogo) to the central one;
-  4. (`sens`) moves one value at a time from the central calibration until RtCW reaches the +3 %
-     line, replays P2/P3 with a fence after every trickle slice (sec. 5.3 says P2 needs none), and
-     walks from the central calibration back to P0's terms one term at a time.
-
-The A-joint-rt3+/- variants are A-joint with RtCW's mode-3 target moved by one standard error, the
-widest of the four cells' errors: A-joint's call/fence split moves with that one cell.
+     each calibration, applies shadow-fifo.md sec. 7.4's rule (P0's gonogo) to the central
+     calibration A, and reports the range over every calibration and over those within tolerance.
+     The decision is ROBUST only when every calibration within tolerance agrees with it;
+  4. (`sens`) refits with the copy call FIXED from 35 to 550 cycles under A and B (the one number P1
+     cannot see), moves one value at a time from A until RtCW reaches the +3 % line, predicts what
+     would separate the copy call from the fence (P2's RtCW cell, the m3nf mode) with each
+     calibration, replays P2/P3 with every trickle and cap copy ending on a packet boundary (sec.
+     5.3: P2 must) and with a fence after every trickle slice (sec. 3.3: P2 takes none), and walks
+     from A back to P0's terms one term at a time.
 
 A fitted value is FITTED, never MEASURED; an assumed one is ASSUMED. Nothing here talks to a network
 or a fleet box. Usage:
-  shadowsim2.py all [--traces DIR] [--out DIR]          calibrate, predict, write the reports
-  shadowsim2.py sens [--traces DIR] [--results DIR]     what would turn the decision (after `all`)
-  shadowsim2.py replay TRACE --mode m2|m3|p2 [knobs]    one replay, printed
+  shadowsim2.py all [--traces DIR] [--out DIR] [--jobs N]        calibrate, predict, write the reports
+  shadowsim2.py sens [--traces DIR] [--results DIR] [--jobs N]   what would turn the decision (after `all`)
+  shadowsim2.py replay TRACE --mode m2|m3|m3nf|p2 [knobs]        one replay, printed
 """
 import argparse
 import csv
@@ -67,8 +73,8 @@ P0_PATH = Path(os.environ.get("SHADOWSIM_PATH", EVID / "perf_1222/shadowsim/shad
 P0_MD5 = "4996dc6ffbd1d35912a298a9d4b39347"                  # perf_1222/shadowsim/shadowsim.py as committed
 P1_DIR = EVID / "perf_1223/glide094m_shadow"
 RINGCOST = EVID / "perf_1222/ringcost/costs.json"
-TRACE_DIR = Path(os.environ.get("FIFOSTAT_TRACES",
-                                Path.home() / ".retro-fleet/v5-evidence/2026-12-23/fifostat-traces"))
+ARCHIVE = Path.home() / ".retro-fleet/v5-evidence/2026-12-23/fifostat-traces"     # read-only, with MD5SUMS
+TRACE_DIR = Path(os.environ.get("FIFOSTAT_TRACES", ARCHIVE))
 TRACES = {"rt": "fifostat_rt_fs.bin", "q3": "fifostat_q3_fs.bin", "tse": "fifostat_tse_fs.bin",
           "ut": "fifostat_ut_fs.bin", "d3": "fifostat_d3_fs.bin"}
 # P1's cells that a FIFOSTAT trace was taken in: the same title, cell, depth, resolution and cfg 5.
@@ -194,13 +200,69 @@ def arm(fps):
     return mean, sd, sd / math.sqrt(n)
 
 
-def meas_rate(speed, cell, mode):
-    """(rate %, its standard error %) of mode m against m0: mean fps over mean fps - 1"""
-    z, _, sz = arm(speed[cell]["m0"])
-    m, _, sm = arm(speed[cell][f"m{mode}"])
+def rate_of(m0, mx):
+    """(rate %, its standard error %) of the runs mx against the runs m0: mean fps over mean fps - 1"""
+    z, _, sz = arm(m0)
+    m, _, sm = arm(mx)
     r = m / z
     se = r * math.sqrt((sm / m) ** 2 + (sz / z) ** 2)
     return 100.0 * (r - 1.0), 100.0 * se
+
+
+def meas_rate(speed, cell, mode):
+    """(rate %, its standard error %) of mode m against m0, every run"""
+    return rate_of(speed[cell]["m0"], speed[cell][f"m{mode}"])
+
+
+def read_runs(p1_dir):
+    """{cell: {mode: [fps, ...]}} in TIME order, from every round's <cell>_m<mode>_<run>/results.csv
+    (its stamp) [V]. The warm-up runs are left out."""
+    got = {}
+    for p in sorted(Path(p1_dir).glob("round_*/*/results.csv")):
+        m = re.fullmatch(r"(.+)_m([023])_(\d+)", p.parent.name)
+        if not m:
+            continue
+        with open(p) as f:
+            for row in csv.DictReader(f):
+                try:
+                    got.setdefault(m.group(1), {}).setdefault(int(m.group(2)), []).append(
+                        (row["stamp"], float(row["avg_fps"])))
+                except (KeyError, ValueError):
+                    pass
+    return {c: {mo: [v for _, v in sorted(x)] for mo, x in d.items()} for c, d in got.items()}
+
+
+def targets_for(spec, meas, runs=None, titles=None):
+    """the arms a calibration is fitted to. meas: {title: {2: (rate, se), 3: (rate, se)}}; spec:
+      None           as measured;
+      "+se" / "-se"  every arm moved by one standard error (+: less cost);
+      "gpu"          P1's slower frames absorbed direct mode's MakeRoom waits (gpu_absorbed; titles);
+      "cell:<title>:<mode>:+" / ":-"      one arm moved by one standard error;
+      "cell:<title>:<mode>:last<N>"       one arm from its LAST N runs in time order (runs: the
+                                          traced cell's {0: [...], mode: [...]}, from read_runs)"""
+    if spec is None:
+        return meas
+    if spec in ("+se", "-se"):
+        sg = 1.0 if spec == "+se" else -1.0
+        return {k: {mo: (x[mo][0] + sg * x[mo][1], x[mo][1]) for mo in (2, 3)} for k, x in meas.items()}
+    if spec == "gpu":
+        return {k: {mo: (gpu_absorbed(titles[k], x[mo][0]), x[mo][1]) for mo in (2, 3)} for k, x in meas.items()}
+    if spec.startswith("cell:"):
+        _, ck, cm, cs = spec.split(":")
+        cm = int(cm)
+        if cs in ("+", "-"):
+            sg = 1.0 if cs == "+" else -1.0
+            return {k: {mo: (x[mo][0] + (sg * x[mo][1] if (k == ck and mo == cm) else 0.0), x[mo][1])
+                        for mo in (2, 3)} for k, x in meas.items()}
+        mm = re.fullmatch(r"last(\d+)", cs)
+        if mm:
+            n = int(mm.group(1))
+            r = runs[ck]
+            if len(r[cm]) < n or n < 2:
+                raise ValueError(f"{spec}: {ck} mode {cm} has {len(r[cm])} runs")
+            moved = rate_of(r[0], r[cm][-n:])
+            return {k: {mo: (moved if (k == ck and mo == cm) else x[mo]) for mo in (2, 3)} for k, x in meas.items()}
+    raise ValueError(f"unknown targets {spec!r}")
 
 
 def verify_traces(folder):
@@ -339,11 +401,11 @@ class Costs:
                     else getattr(self, k)) for k in self.KEYS}
 
 
-POLICIES = ("p2", "m2", "m3")
+POLICIES = ("p2", "m2", "m3", "m3nf")
 
 
 def model2(ss, trace, rows, P, intr, S, K, policy="p2", sites=None, removed="measured", today=None, wraps=None,
-           slice_fence=False):
+           slice_fence=False, pkt_bound=False):
     """Per-frame replay. ss: P0's module; P: ss.Params (R, L, the copy rate C); S: ss.ShadowParams
     (the cap, the trickle's lead and slice, lines, misses, the site check, the lock and drain
     switches); K: Costs; policy:
@@ -352,7 +414,12 @@ def model2(ss, trace, rows, P, intr, S, K, policy="p2", sites=None, removed="mea
             inf) and wraps None it IS ss.model_shadow, frame for frame;
       "m2"  P1's mode 2: no trickle (a site costs S.site, P1's room hook), the cap copies everything
             pending (keep 0), sync points drain and fence;
-      "m3"  P1's mode 3: m2 plus a drain and a fence at every packet end.
+      "m3"  P1's mode 3: m2 plus a drain and a fence at every packet end;
+      "m3nf" mode 3 without the per-packet fence (not built): a drain at every packet end, the fence
+            left to the next sync point.
+    pkt_bound: every trickle copy ends on a packet boundary (rounded DOWN to the last packet end it
+    reaches) and every cap copy too (rounded UP to the next one), as sec. 5.3 requires of P2; P1's
+    copies and every drain copy whole packets already.
     removed: "measured" (P0's: a session's removed stall is its measured dur - I(B) - delta) or
     "model" (TODAY's modelled stall of that session; `today` = ss.model_today for these rows).
     wraps: {frame: {session start times}} from wrap_sessions, or None (P0: no wraps). The shadow
@@ -361,7 +428,8 @@ def model2(ss, trace, rows, P, intr, S, K, policy="p2", sites=None, removed="mea
         raise ValueError(f"unknown policy {policy!r}")
     a, c, delta = ss._intr(intr)
     trickle = policy == "p2"
-    every_end = policy == "m3"
+    every_end = policy in ("m3", "m3nf")
+    end_fence = policy == "m3"
     fence_bytes = (K.fence_limit - 1) * 4.0
     priced = K.fence_costs()
     sm_by_frame = {}
@@ -382,7 +450,7 @@ def model2(ss, trace, rows, P, intr, S, K, policy="p2", sites=None, removed="mea
     for row in rows:
         if prev_frame is None or row["frame"] != prev_frame + 1:
             st = {"Q": 0.0, "tq": float(row["t0"]), "off": 0.0, "pending": 0.0, "lock": 0, "zero": 0,
-                  "unfenced": False, "since": 0.0}
+                  "unfenced": False, "since": 0.0, "pk": []}       # pk: the pending packets' sizes (pkt_bound)
         prev_frame = row["frame"]
         off0 = st["off"]
         acc = dict.fromkeys(keys, 0.0)
@@ -433,6 +501,12 @@ def model2(ss, trace, rows, P, intr, S, K, policy="p2", sites=None, removed="mea
             acc[key] += n
             acc["copies"] += 1
             st["pending"] -= n
+            if pkt_bound:                                  # whole packets only, oldest first
+                left = n
+                while st["pk"] and st["pk"][0] <= left + 1e-6:
+                    left -= st["pk"].pop(0)
+                if left > 1e-6:
+                    raise AssertionError(f"pkt_bound: a copy of {n} B ends inside a packet")
             st["off"] += t
             st["tq"] += t
             st["unfenced"] = True
@@ -440,12 +514,27 @@ def model2(ss, trace, rows, P, intr, S, K, policy="p2", sites=None, removed="mea
             if st["since"] >= fence_bytes:
                 fence()
 
-        def drain_all(key):
+        def drain_all(key, fenced=True):
             """h5sfDrainAll: everything pending, then a fence when a card store came since the last one"""
             if st["pending"] > 0:
                 push(st["pending"], key)
-            if st["unfenced"]:
+            if fenced and st["unfenced"]:
                 fence()
+
+        def whole(n, up):
+            """n bytes from the oldest pending, moved to a packet end: down to the last one at or before
+            n (a trickle) or up to the first one at or past n (the cap)"""
+            c = 0.0
+            for b in st["pk"]:
+                if up:
+                    c += b
+                    if c >= n - 1e-6:
+                        return c
+                else:
+                    if c + b > n + 1e-6:
+                        return c
+                    c += b
+            return c
 
         def site(key):
             st["off"] += S.site                            # P0's convention: the bus pauses for a check
@@ -456,9 +545,11 @@ def model2(ss, trace, rows, P, intr, S, K, policy="p2", sites=None, removed="mea
             n = min(S.slice, st["pending"], max(0.0, S.policy_lead - st["Q"]))
             if S.line > 0:
                 n = math.floor(n / S.line) * S.line
+            if pkt_bound:
+                n = whole(n, False)
             if n > 0:
                 push(n, key)
-                if slice_fence:                            # against sec. 5.3: a fence after every slice
+                if slice_fence:                            # against sec. 3.3: a fence after every slice
                     fence()
 
         ex = row["frame"] in sites if sites else False
@@ -478,6 +569,8 @@ def model2(ss, trace, rows, P, intr, S, K, policy="p2", sites=None, removed="mea
                 site("trickled")
                 if st["pending"] > S.cap:                  # the cap at the room check
                     n = st["pending"] if not trickle else st["pending"] - max(0.0, S.cap - S.policy_lead)
+                    if pkt_bound:
+                        n = whole(n, True)
                     acc["forced_n"] += 1
                     push(n, "forced")
                 I = a + c * B
@@ -496,12 +589,14 @@ def model2(ss, trace, rows, P, intr, S, K, policy="p2", sites=None, removed="mea
                     st["off"] += B * K.cb
                     acc["cbcost"] += B * K.cb
                 st["pending"] += B
+                if pkt_bound:
+                    st["pk"].append(float(B))
                 peak = max(peak, st["pending"])
                 if every_end or (S.lock_wt and st["lock"] > 0 and st["zero"] == 0):
                     decay(s + (d if not noend else I + delta))   # the packet's end
                     if every_end:
                         acc["packet_n"] += 1
-                        drain_all("packet")
+                        drain_all("packet", end_fence)
                     elif st["pending"] > 0:                # the lock window's write-through (sec. 4.2)
                         acc["through_n"] += 1
                         drain_all("through")
@@ -537,6 +632,7 @@ def model2(ss, trace, rows, P, intr, S, K, policy="p2", sites=None, removed="mea
                     acc["mr_hidden"] += t - extra
                     acc["mr_drained"] += n
                     st["pending"] = 0.0
+                    st["pk"] = []
                     st["off"] += extra
                     st["tq"] += t
                     st["unfenced"] = False
@@ -574,10 +670,12 @@ def model2(ss, trace, rows, P, intr, S, K, policy="p2", sites=None, removed="mea
 
 # ---- one title: the trace, its TODAY fit, its self-check ------------------------------------------
 class Title:
-    def __init__(self, ss, key, path, bus_mbps=230.0, lead=940.0, tol=0.25):
+    """trace: an ss.Trace already in memory (a synthetic one in the tests) instead of a file"""
+
+    def __init__(self, ss, key, path, bus_mbps=230.0, lead=940.0, tol=0.25, trace=None):
         self.key = key
-        self.path = Path(path)
-        self.trace = ss.Trace.load(str(path))
+        self.path = Path(path) if path is not None else None
+        self.trace = trace if trace is not None else ss.Trace.load(str(path))
         self.hz = self.trace.h["tsc_hz"]
         self.bus_mbps, self.lead = float(bus_mbps), float(lead)
         P = ss.Params(self.hz, bus_mbps, lead)
@@ -613,19 +711,20 @@ class Title:
 def shadow_params(ss, K, miss, policy):
     """P1's modes: the cap 16384, keep 0, no trickle, the room hook at room_cycles. P2/P3: P0's
     policy (cap 16384 down to cap - 896, slice 896, lines 64) with a site check at room_cycles"""
-    if policy in ("m2", "m3"):
+    if policy in ("m2", "m3", "m3nf"):
         return ss.ShadowParams(cap=P1_CAP, policy_lead=P1_CAP, slice_bytes=0.0, line=ss.LINE_BYTES,
                                miss_cpb=miss, site_cycles=K.room_cycles, session_cycles=0.0)
     return ss.ShadowParams(cap=ss.CAP_BYTES, policy_lead=ss.POLICY_LEAD, slice_bytes=ss.SLICE_BYTES,
                            line=ss.LINE_BYTES, miss_cpb=miss, site_cycles=K.room_cycles, session_cycles=0.0)
 
 
-def run(ss, T, K, policy, sites=None, removed="measured", miss=None, wraps=True, slice_fence=False):
+def run(ss, T, K, policy, sites=None, removed="measured", miss=None, wraps=True, slice_fence=False,
+        pkt_bound=False):
     """frame-rate change % (meas / pred - 1, FIFOSTAT's hook taken out of both), the same with it
     left in (P0's convention), the frame change in ms, and the per-frame totals"""
     S = shadow_params(ss, K, K.miss_cpb if miss is None else miss, policy)
     fr = model2(ss, T.trace, T.rows, T.P(ss, K), T.intr, S, K, policy, sites, removed,
-                T.today if removed == "model" else None, T.wraps if wraps else None, slice_fence)
+                T.today if removed == "model" else None, T.wraps if wraps else None, slice_fence, pkt_bound)
     fb = sum(f["frame_b"] for f in fr)
     tot = {k: sum(f[k] for f in fr) / T.n for k in fr[0] if k not in ("frame", "cycles", "frame_b")}
     return {"rate_pct": 100.0 * (T.meas / (fb - T.hooks) - 1.0), "rate_p0conv_pct": 100.0 * (T.raw / fb - 1.0),
@@ -661,18 +760,27 @@ def solve(fn, target, lo, hi, tol=0.002, it=40):
 
 
 FIT_RANGE = {"cb": (0.0, 8.0), "f0": (0.0, 4000.0), "qf": (0.0, 940.0), "copy_cycles": (0.0, 4000.0)}
-JOINT_CALL_RANGE = (0.0, 560.0)     # above ~579 cycles a call alone costs more than Quake III's mode 3
+
+
+def joint_call_bound(call_alone):
+    """the joint split's copy-call range from each title's call-alone fit {title: (call, rate, how)} -
+    mode 3's per-packet cost all in the copy call, fences free: 0 to the SMALLEST of them. Past it,
+    that title's fences would have to cost less than nothing. Derived per run, so a calibration
+    under other assumptions (B: TODAY's modelled stall) gets its own range"""
+    return 0.0, min(v[0] for v in call_alone.values())
 
 
 def calibrate(ss, titles, meas, K0, m3_param="f0", removed="measured", rounds=2, wraps=True, log=None):
-    """Fit cb on mode 2 and m3_param (f0, qf or copy_cycles) on mode 3: each title alone, then the
-    titles' mean, twice round. meas: {title: {2: (rate, se), 3: (rate, se)}}. Returns the per-title
-    solutions, the calibrated Costs, every cell predicted vs measured with the shared values, and
-    each title's cells predicted from the OTHER title's values (leave one out)."""
+    """Fit cb on mode 2 and m3_param (f0, qf, copy_cycles, or joint: copy_cycles and qf) on mode 3:
+    each title alone, then the titles' mean, twice round. meas: {title: {2: (rate, se), 3: (rate,
+    se)}}. Returns the last round's per-title solutions, the calibrated Costs, every cell predicted
+    vs measured with the shared values, each title's cells predicted from the OTHER title's values
+    (leave one out), and `problems`: every last-round solve that did not converge (NO ROOT, or the
+    iteration limit). judge() fails a calibration that has one."""
     K = K0.copy()
     if m3_param in ("qf", "copy_cycles", "joint"):
         K = K.copy(f0=0.0)
-    per = {}
+    per, extra = {}, {}
     for rnd in range(rounds):
         cbs = {}
         for key, T in titles.items():
@@ -682,8 +790,14 @@ def calibrate(ss, titles, meas, K0, m3_param="f0", removed="measured", rounds=2,
         if m3_param == "joint":
             # mode 3's per-packet cost split into a fixed part charged to the copy CALL (so P2's trickle
             # pays it too) and a fence that waits for the bus to drain to qf: the one split for which
-            # both titles' qf agree. Two cells, two values: exact by construction, no check left
+            # both titles' qf agree. Two cells, two values: exact when a root exists in the range
             keys = list(titles)
+            alone = {}
+            for key in keys:
+                alone[key] = solve(lambda v: run(ss, titles[key], K.copy(copy_cycles=v, qf=math.inf), "m3",
+                                                 removed=removed, wraps=wraps)["rate_pct"],
+                                   meas[key][3][0], *FIT_RANGE["copy_cycles"])
+            jr = joint_call_bound(alone)
             memo = {}
 
             def qf_at(key, cc):
@@ -694,14 +808,17 @@ def calibrate(ss, titles, meas, K0, m3_param="f0", removed="measured", rounds=2,
                 memo[cc] = {k: qf_at(k, cc) for k in keys}
                 return memo[cc][keys[0]][0] - memo[cc][keys[1]][0]
 
-            cc, gv, how = solve(gap_at, 0.0, *JOINT_CALL_RANGE, tol=0.5)
+            cc, gv, how = solve(gap_at, 0.0, *jr, tol=0.5)
             r = memo[cc] if cc in memo else {k: qf_at(k, cc) for k in keys}
             K = K.copy(copy_cycles=cc, qf=sum(v[0] for v in r.values()) / len(r))
             per = {"cb": cbs, "qf": r, "copy_cycles": {k: (cc, gv, how) for k in keys}}
+            extra = {"joint_call_range": list(jr),
+                     "call_alone": {k: {"value": v[0], "rate_pct": v[1], "how": v[2]} for k, v in alone.items()}}
             if log:
                 log(f"    round {rnd + 1}: cb {K.cb:.3f} c/B ({', '.join(f'{k} {v[0]:.3f}' for k, v in cbs.items())}); "
-                    f"copy call {cc:.1f} cycles ({how}: the titles' qf differ by {gv:+.2f} B); qf {K.qf:.1f} "
-                    f"({', '.join(f'{k} {v[0]:.1f}' for k, v in r.items())})")
+                    f"the call alone {', '.join(f'{k} {v[0]:.1f}' for k, v in alone.items())} cycles, so the split's "
+                    f"range is {jr[0]:.0f}-{jr[1]:.1f}; copy call {cc:.1f} cycles ({how}: the titles' qf differ by "
+                    f"{gv:+.2f} B); qf {K.qf:.1f} ({', '.join(f'{k} {v[0]:.1f}' for k, v in r.items())})")
             continue
         m3s = {}
         for key, T in titles.items():
@@ -712,6 +829,11 @@ def calibrate(ss, titles, meas, K0, m3_param="f0", removed="measured", rounds=2,
         if log:
             log(f"    round {rnd + 1}: cb {K.cb:.3f} c/B ({', '.join(f'{k} {v[0]:.3f}' for k, v in cbs.items())}); "
                 f"{m3_param} {getattr(K, m3_param):.1f} ({', '.join(f'{k} {v[0]:.1f}' for k, v in m3s.items())})")
+    problems = []
+    for p_, d in per.items():
+        for k, v in d.items():
+            if v[2] != "solved":
+                problems.append(f"{p_} {k}: {v[2]}")
     cells = {}
     for key, T in titles.items():
         for mode in (2, 3):
@@ -731,10 +853,28 @@ def calibrate(ss, titles, meas, K0, m3_param="f0", removed="measured", rounds=2,
                                          "err_pp": r["rate_pct"] - meas[key][mode][0],
                                          "from": f"{other}'s cb {per['cb'][other][0]:.3f} c/B, "
                                                  f"{m3_param} {per[m3_param][other][0]:.1f}"}
-    return {"costs": K, "m3_param": m3_param, "removed": removed, "wraps": wraps,
-            "per_title": {p: {k: {"value": v[0], "rate_pct": v[1], "how": v[2]} for k, v in d.items()}
-                          for p, d in per.items()},
-            "cells": cells, "loo": loo}
+    out = {"costs": K, "m3_param": m3_param, "removed": removed, "wraps": wraps,
+           "per_title": {p_: {k: {"value": v[0], "rate_pct": v[1], "how": v[2]} for k, v in d.items()}
+                         for p_, d in per.items()},
+           "cells": cells, "loo": loo, "problems": problems}
+    out.update(extra)
+    return out
+
+
+def judge(cal, tol=TOL_PP):
+    """WITHIN tolerance: every cell within tol of the calibration's own targets AND every solve
+    converged - a NO ROOT leaves a value at the end of its range, and the cells it then reproduces
+    say nothing about the term it was meant to fit"""
+    worst = max(abs(e["err_pp"]) for e in cal["cells"].values())
+    cal["worst_err_pp"] = worst
+    cal["solves_ok"] = not cal["problems"]
+    cal["within_tol"] = worst <= tol and cal["solves_ok"]
+    why = []
+    if worst > tol:
+        why.append(f"worst cell {worst:.2f} pp")
+    why += cal["problems"]
+    cal["outside_why"] = "; ".join(why)
+    return cal
 
 
 def gpu_absorbed(T, rate_pct):
@@ -777,30 +917,43 @@ def predict(ss, T, K, kind, plc, removed="measured", miss_plain=2.6394, wraps=Tr
 
 
 # ---- the run ------------------------------------------------------------------------------------
-def V(vid, why, m3="qf", chg=None, removed="measured", wraps=True, targets=None, bus=None):
+def V(vid, why, m3="qf", chg=None, removed="measured", wraps=True, targets=None, bus=None, family=None, tset=""):
     return {"id": vid, "why": why, "m3": m3, "chg": chg or {}, "removed": removed, "wraps": wraps,
-            "targets": targets, "bus": bus}
+            "targets": targets, "bus": bus, "family": family or vid, "tset": tset}
 
 
-# The central calibration is the one that reproduces all four traced P1 cells within TOL_PP with one
-# shared set of values: cb on mode 2, and a card-side fence that waits until the bus has drained to
-# qf bytes (the design's own reading of a locked instruction, sec. 5.3: "can wait on the bus" [I]).
-VARIANTS = (
-    V("A", "CENTRAL: cb from mode 2; a fence waits for the bus to drain to qf bytes, from mode 3; a copy "
-           "call costs a site check (34.9, ASSUMED); P0's removed stall; wraps placed"),
-    V("A-f0", "a fence costs a FIXED f0 cycles, from mode 3, instead of waiting on the bus", m3="f0"),
-    V("A-call", "EXTREME: mode 3's per-packet cost is ALL the copy call (fences free), so P2's trickle pays "
-                "it at every copy", m3="copy_cycles", chg={"copy_cycles": 0.0}),
+# Where mode 3's per-packet cost lives, under the two readings of the stall a shadow mode removes. P1
+# cannot tell the four places apart: mode 3 copies once and fences once per packet (2,871 copy calls
+# and 2,872 fences a RtCW frame in the replay). The central calibration A charges it to a fence that
+# waits on the bus, with the measured stall removed and the copy call at ringcost's 34.9 cycles. That
+# choice is [I] physics (a locked instruction waits on the bus; h5sfCopy has none, and ringcost's
+# copy loop costs about 8-12 cycles a call), NOT the best fit: A-joint and a 150-250-cycle call fit
+# the four cells closer (README).
+FAMILIES = (
+    ("A", "qf", "measured", {}, "CENTRAL: cb from mode 2; a fence waits for the bus to drain to qf bytes, from "
+                                "mode 3; a copy call costs 34.9 cycles (ASSUMED: ringcost's site-check stand-in); "
+                                "P0's removed stall (the measured one); wraps placed"),
+    ("A-f0", "f0", "measured", {}, "a fence costs a FIXED f0 cycles, from mode 3, instead of waiting on the bus"),
+    ("A-call", "copy_cycles", "measured", {"copy_cycles": 0.0},
+     "mode 3's per-packet cost is ALL the copy call (fences free), so P2's trickle pays it at every copy"),
+    ("A-joint", "joint", "measured", {}, "mode 3's per-packet cost split so both titles agree: a copy call (P2's "
+                                         "trickle pays it) plus a fence that waits on the bus; both FITTED"),
+    ("B", "qf", "model", {}, "A, with TODAY's MODELLED stall removed instead of the measured one"),
+    ("B-f0", "f0", "model", {}, "A-f0, with TODAY's modelled stall removed"),
+    ("B-call", "copy_cycles", "model", {"copy_cycles": 0.0}, "A-call, with TODAY's modelled stall removed"),
+    ("B-joint", "joint", "model", {}, "A-joint, with TODAY's modelled stall removed"),
+)
+# RtCW's mode 3 is the loosest of the four arms (5 runs, +-0.88 pp), and its runs rise in time order
+TARGET_SETS = (
+    ("", None, ""),
+    ("-rt3+", "cell:rt:3:+", "RtCW's mode 3 at its mean + 1 standard error (less cost)"),
+    ("-rt3-", "cell:rt:3:-", "RtCW's mode 3 at its mean - 1 standard error (more cost)"),
+    ("-last3", "cell:rt:3:last3", "RtCW's mode 3 from its last three runs (the five rise in time order)"),
+)
+VARIANTS = tuple(V(f + suf, why + (f"; {tw}" if tw else ""), m3, chg, removed, targets=tg, family=f, tset=suf)
+                 for f, m3, removed, chg, why in FAMILIES for suf, tg, tw in TARGET_SETS) + (
     V("A-call150", "a copy call costs 150 cycles (ASSUMED: 3-5 times h5sfCopy's own instructions), the rest "
                    "of mode 3's per-packet cost is the fence", chg={"copy_cycles": 150.0}),
-    V("A-joint", "CONSERVATIVE: mode 3's per-packet cost split so both titles agree - a fixed part charged to "
-                 "the copy CALL (P2's trickle pays it) plus a fence that waits on the bus; both FITTED, exactly",
-      m3="joint"),
-    # the joint split rests on RtCW's mode 3, the one P1 arm with a wide spread (5 runs, +-0.88 pp)
-    V("A-joint-rt3+", "A-joint with RtCW's mode 3 at its measured mean + 1 standard error (less cost)",
-      m3="joint", targets="cell:rt:3:+"),
-    V("A-joint-rt3-", "A-joint with RtCW's mode 3 at its measured mean - 1 standard error (more cost)",
-      m3="joint", targets="cell:rt:3:-"),
     V("A-fsb", f"a copy into write-combined memory runs at the bus's {FSB_MBPS:.0f} MB/s, not 3746 (cached "
                "to cached, the one rate ringcost measured)", chg={"copy_mbps": FSB_MBPS}),
     V("A-room0", "P1's room hook and P2's site check cost nothing (the 34.9 is ringcost's stand-in, not "
@@ -814,13 +967,170 @@ VARIANTS = (
       bus=(226.5, 1034.0)),
     V("A-busHi", "a faster bus with a shorter lead: 233.5 MB/s, 893 B (TODAY re-modelled, PASS on both traces)",
       bus=(233.5, 893.0)),
-    V("B", "the stall a shadow mode removes is TODAY's MODELLED one, not the measured one", removed="model"),
-    V("B-f0", "TODAY's modelled stall removed, and a fixed fence cost f0", m3="f0", removed="model"),
     V("A+se", "central, fitted to the measured arms + 1 standard error (less cost)", targets="+se"),
     V("A-se", "central, fitted to the measured arms - 1 standard error (more cost)", targets="-se"),
 )
-MAIN_VARIANTS = ("A", "A-f0", "A-call", "A-call150", "A-joint", "B")   # the ones TSE and UT get too
-EXTREME = ("A-call",)          # excluded from the decision's plausible range, and why: README "A-call"
+CENTRAL = "A"
+MAIN_VARIANTS = ("A", "A-f0", "A-call", "A-call150", "A-joint", "B", "B-f0", "B-call", "B-joint")  # TSE and UT too
+
+
+def decide(rates, info, central=CENTRAL, go_pct=GO_PCT, arm="sparse"):
+    """sec. 7.4's rule on the central calibration, and how far the other calibrations agree with it.
+    rates: {calibration: {"sparse": %, "P2": %, "plain": %, "sparse_pkt": %, "P2_pkt": %, "gonogo":
+    [decision, why]}} for RtCW (the aliased mirror unless "plain"; _pkt: the copies end on packet
+    boundaries, sec. 5.3); info: {calibration: {"within_tol": bool, "copy_cycles": cycles, "removed":
+    "measured"|"model"}}; arm: the rate the line is drawn on ("sparse" or "sparse_pkt"). The decision
+    is ROBUST only when every calibration WITHIN the tolerance is on the central one's side of the
+    line. The copy calls on either side are reported for each reading of the removed stall, because
+    the copy call is what P1 cannot see (README)."""
+    sp = {v: r[arm] for v, r in rates.items()}
+    wt = sorted(v for v in rates if info[v]["within_tol"])
+    go = {v: sp[v] >= go_pct for v in rates}
+    other = [v for v in wt if go[v] != go[central]]
+    split = {}
+    for rem in sorted({info[v]["removed"] for v in rates}):
+        cg = [info[v]["copy_cycles"] for v in wt if go[v] and info[v]["removed"] == rem]
+        cn = [info[v]["copy_cycles"] for v in wt if not go[v] and info[v]["removed"] == rem]
+        split[rem] = {"go_max_cycles": max(cg) if cg else None, "nogo_min_cycles": min(cn) if cn else None}
+    p2 = "P2_pkt" if arm.endswith("_pkt") else "P2"
+    return {"arm": arm, "decision": rates[central]["gonogo"][0] if arm == "sparse" else
+            ("GO" if sp[central] >= go_pct else "NO-GO"),
+            "why": rates[central]["gonogo"][1] if arm == "sparse" else
+            f"no marks; sparse with packet-bounded copies predicts {sp[central]:+.1f} %", "central": central,
+            "central_pct": sp[central], "central_P2_pct": rates[central][p2],
+            "central_within_tol": info[central]["within_tol"],
+            "range_pct": [min(sp.values()), max(sp.values())],
+            "within_tol": wt,
+            "range_within_tol_pct": [min(sp[v] for v in wt), max(sp[v] for v in wt)] if wt else None,
+            "below_go": sorted(v for v in rates if not go[v]),
+            "below_go_within_tol": [v for v in wt if not go[v]],
+            "robust": not other, "against_central_within_tol": other,
+            "copy_call_within_tol": split,
+            "by_variant": sp, "P2_by_variant": {v: r[p2] for v, r in rates.items()},
+            "plain_by_variant": {v: r["plain"] for v, r in rates.items()} if arm == "sparse" else None}
+
+
+def rt_rates(rt, vs):
+    """decide()'s rates from the RtCW predictions of the calibrations vs"""
+    return {v: {"sparse": rt[v]["aliased"]["rates"]["sparse"], "P2": rt[v]["aliased"]["rates"]["P2"],
+                "sparse_pkt": rt[v]["aliased"]["rates_pkt"]["sparse"], "P2_pkt": rt[v]["aliased"]["rates_pkt"]["P2"],
+                "plain": rt[v]["plain"]["rates"]["sparse"], "gonogo": rt[v]["aliased"]["gonogo"]} for v in vs}
+
+
+def home_path(p):
+    """a path with the home folder as ~ (the reports are committed)"""
+    s, h = str(p), str(Path.home())
+    return "~" + s[len(h):] if s == h or s.startswith(h + os.sep) else s
+
+
+_W = {}         # what a worker needs; set before the pool forks, so the workers share it unpickled
+
+
+def _calibrate_variant(vid):
+    """one calibration and its predictions, in a pool worker or in-process (--jobs 1). Returns (vid,
+    the calibration with its Costs as a dict, its log lines, {title: {mirror: predictions}})."""
+    w = _W
+    ss, v, ring = w["ss"], w["vmap"][vid], w["ring"]
+    lines = []
+    log = lines.append
+    mp, tgt = v["m3"], v["targets"]
+    ft = w["fit_t"]
+    if v["bus"]:
+        ft = {}
+        for key in w["fit_t"]:
+            Tb = Title(ss, key, Path(w["traces"]) / TRACES[key], *v["bus"])
+            if Tb.error:
+                raise ValueError(f"{key} under bus {v['bus']}: {Tb.error}")
+            ft[key] = Tb
+    mv = targets_for(tgt, w["meas"], w["runs"], ft)
+    log("")
+    log(f"== 2. calibration {vid}: {v['why']} ==")
+    if tgt:
+        log("  targets: " + ", ".join(f"{k} m{mo} {mv[k][mo][0]:+.2f} +- {mv[k][mo][1]:.2f} %" for k in mv for mo in (2, 3)))
+    if v["bus"]:
+        log("  TODAY's self-check under this bus: " + ", ".join(
+            f"{k} {T.verdict} (stall measured {T.ms(T.summ['selfcheck']['meas_stall_cycles'] / T.n):.3f}, "
+            f"model {T.ms(T.summ['selfcheck']['model_stall_cycles'] / T.n):.3f} ms)" for k, T in ft.items()))
+    cal = judge(calibrate(ss, ft, mv, w["K0"].copy(**v["chg"]), mp, v["removed"], wraps=v["wraps"], log=log))
+    cal.update({"why": v["why"], "targets": tgt, "bus": v["bus"] or (230.0, 940.0), "family": v["family"],
+                "tset": v["tset"]})
+    K = cal["costs"]
+    fitted = f"qf {K.qf:.1f} B" if mp == "joint" else (f"{mp} {getattr(K, mp):.1f}" + (" B" if mp == "qf" else " cycles"))
+    log(f"  FITTED cb {K.cb:.3f} c/B, {fitted}"
+        + f"; copy call {K.copy_cycles:.1f} cycles ({'FITTED' if mp in ('copy_cycles', 'joint') else 'ASSUMED'}); "
+        f"copy {K.copy_mbps:.0f} MB/s ({'MEASURED' if K.copy_mbps == ring['copy_mbps'] else 'ASSUMED'}), "
+        f"misses {K.miss_cpb} c/B (MEASURED); room check {K.room_cycles} cycles")
+    for p_, d in cal["per_title"].items():
+        log(f"    per title {p_}: " + ", ".join(f"{k} {x['value']:.3f} ({x['how']})" for k, x in d.items()))
+    for name, e in cal["cells"].items():
+        T = ft[name.split()[0]]
+        pf = e["per_frame"]
+        log(f"  {name}: predicted {e['pred_pct']:+.2f} %, measured {e['meas_pct']:+.2f} +- {e['meas_se_pct']:.2f} % "
+            f"(error {e['err_pp']:+.2f} pp); cb {T.ms(pf['cbcost']):.3f} ms, fences {T.ms(pf['fence']):.3f} ms "
+            f"({pf['fences']:.0f}), copy calls {T.ms(pf['ovh']):.3f} ms ({pf['copies']:.0f})")
+    log(f"  worst cell error {cal['worst_err_pp']:.2f} pp: "
+        + ("WITHIN the tolerance (1 point, every solve converged)" if cal["within_tol"]
+           else f"OUTSIDE the tolerance: {cal['outside_why']}"))
+    for name, e in cal["loo"].items():
+        log(f"  leave-one-out {name}: predicted {e['pred_pct']:+.2f} %, measured {e['meas_pct']:+.2f} % "
+            f"(error {e['err_pp']:+.2f} pp) from {e['from']}")
+    preds = {}
+    for key in w["pred_keys"]:
+        if key not in w["fit_t"] and vid not in MAIN_VARIANTS:
+            continue
+        T, plc = w["titles"][key], w["plc"][key]
+        if key in ft and ft[key] is not w["fit_t"][key]:            # its own bus: its own sites too
+            T, plc = ft[key], placements(ss, ft[key], w["frac"][key])
+        preds[key] = {}
+        for kind in ("aliased", "plain"):
+            res = predict(ss, T, K, kind, plc, cal["removed"], ring["miss_cpb"]["plain"], cal["wraps"])
+            rates = {n: r["rate_pct"] for n, r in res.items() if n != "P2"}
+            preds[key][kind] = {"rates": {n: r["rate_pct"] for n, r in res.items()},
+                                "rates_p0conv": {n: r["rate_p0conv_pct"] for n, r in res.items()},
+                                "frame_ms": {n: r["frame_ms"] for n, r in res.items()},
+                                "trickled_share": {n: (r["per_frame"]["trickled"] + r["per_frame"]["icd"])
+                                                   / max(1.0, T.bytes) for n, r in res.items()},
+                                "gonogo": list(ss.gonogo(rates))}
+        if plc:                    # sec. 5.3: every trickle and cap copy ends on a packet boundary
+            sp_sites = plc[ss.placement_label("sparse")][0]
+            preds[key]["aliased"]["rates_pkt"] = {
+                n: run(ss, T, K, "p2", st_, cal["removed"], K.miss_cpb, cal["wraps"], pkt_bound=True)["rate_pct"]
+                for n, st_ in (("P2", None), ("sparse", sp_sites))}
+    cal["costs"] = K.as_dict()
+    return vid, cal, lines, preds
+
+
+def pool_map(fn, items, jobs, note=None):
+    """[fn(x) for x in items], in `jobs` forked workers when jobs > 1 (the results in items' order)"""
+    if jobs <= 1 or len(items) <= 1:
+        out = []
+        for i, x in enumerate(items):
+            out.append(fn(x))
+            if note:
+                note(i + 1, len(items), x)
+        return out
+    import multiprocessing
+    global _FN
+    _FN = fn                    # the workers fork after this: they call it without pickling it
+    got = {}
+    with multiprocessing.get_context("fork").Pool(min(jobs, len(items))) as pool:
+        for n, (i, r) in enumerate(pool.imap_unordered(_indexed, list(enumerate(items)))):
+            got[i] = r
+            if note:
+                note(n + 1, len(items), items[i])
+    return [got[i] for i in range(len(items))]
+
+
+_FN = None
+
+
+def _indexed(job):
+    i, x = job
+    return i, _FN(x)
+
+
+def default_jobs():
+    return max(1, min(12, (os.cpu_count() or 2) - 2))
 
 
 def main_all(a):
@@ -834,12 +1144,27 @@ def main_all(a):
         if not a.quiet:
             print(s, flush=True)
 
+    def note(n, tot, x):
+        if not a.quiet:
+            print(f"  ({n}/{tot} done: {x})", file=sys.stderr, flush=True)
+
     ss = load_p0(a.p0)
     log("shadowsim2 - the shadow FIFO model re-calibrated on P1 (clean-room lane, V5 6000 .124), host only")
     log(f"P0 module: {P0_PATH.name} md5 {ss.P0_FILE_MD5} "
         f"({'as committed' if ss.P0_FILE_MD5 == P0_MD5 else 'NOT the committed P0 file ' + P0_MD5}) [V]")
     tv = verify_traces(a.traces)
-    log(f"traces: {a.traces}; against its MD5SUMS: " + (", ".join(f"{k} {v}" for k, v in sorted(tv.items())) or "no MD5SUMS"))
+    src = Path(a.traces)
+    if src.resolve() == ARCHIVE.resolve():
+        where = f"the archive {home_path(ARCHIVE)}"
+    else:
+        av = verify_traces(ARCHIVE) if (ARCHIVE / "MD5SUMS").exists() else {}
+        same = av and (ARCHIVE / "MD5SUMS").read_bytes() == (src / "MD5SUMS").read_bytes() \
+            if (src / "MD5SUMS").exists() else False
+        where = (f"a copy of the archive {home_path(ARCHIVE)} (archive against its MD5SUMS: "
+                 + (", ".join(f"{k} {v}" for k, v in sorted(av.items())) or "not found")
+                 + f"; the copy's MD5SUMS {'IDENTICAL to' if same else 'NOT the same as'} the archive's)")
+    log(f"traces: {where}; the files read, against MD5SUMS: "
+        + (", ".join(f"{k} {v}" for k, v in sorted(tv.items())) or "no MD5SUMS"))
     if any(v != "OK" for v in tv.values()):
         log("  WARNING: a trace does not match its MD5SUMS")
     ring = json.load(open(RINGCOST))
@@ -851,6 +1176,7 @@ def main_all(a):
     speed = read_speed(P1_DIR / "speed.txt")
     logs = read_sflogs(P1_DIR / "sflogs")
     frames = read_frames(P1_DIR)
+    runs = read_runs(P1_DIR)
     log(f"P1 measured (speed.txt md5 {md5_file(P1_DIR / 'speed.txt')[:8]}; aliased mirror, cap 16384, cfg 5) [V]:")
     meas_all = {}
     for cell, d in speed.items():
@@ -859,12 +1185,23 @@ def main_all(a):
         meas_all[cell] = {2: (r2, s2), 3: (r3, s3)}
         log(f"  {cell:6s} m0 {arm(d['m0'])[0]:7.2f} fps  m2 {r2:+6.2f} +- {s2:.2f} %  m3 {r3:+6.2f} +- {s3:.2f} %  "
             f"({frames.get(cell)} demo frames; trace: {P1_CELL_TRACE.get(cell, 'none')})")
+    for cell in P1_CELL_TRACE:                      # the runs in time order, from the results rows' stamps
+        rr = runs.get(cell, {})
+        same = all(sorted(rr.get(mo, [])) == sorted(speed[cell][f"m{mo}"]) for mo in (0, 2, 3))
+        log(f"  {cell} in time order (results.csv stamps; {'the same runs as' if same else 'NOT the runs of'} "
+            f"speed.txt): " + "; ".join(f"m{mo} " + " ".join(f"{x:g}" for x in rr.get(mo, [])) for mo in (0, 2, 3)))
+        if not same:
+            raise ValueError(f"{cell}: the results rows and speed.txt disagree")
+        if len(rr[3]) > 3:
+            r3l = rate_of(rr[0], rr[3][-3:])
+            log(f"    mode 3's last three runs: {r3l[0]:+.2f} +- {r3l[1]:.2f} % (all {len(rr[3])}: "
+                f"{meas_all[cell][3][0]:+.2f} %)")
 
     titles = {}
     for key in ("rt", "q3", "tse", "ut", "d3"):
         p = Path(a.traces) / TRACES[key]
         if not p.exists():
-            log(f"  {key}: {p} MISSING - not modelled")
+            log(f"  {key}: {p.name} MISSING - not modelled")
             continue
         T = Title(ss, key, p)
         if T.error:
@@ -881,6 +1218,7 @@ def main_all(a):
                                    for w in T.wrap_info))
     fit_t = {P1_CELL_TRACE[c]: titles[P1_CELL_TRACE[c]] for c in P1_CELL_TRACE if P1_CELL_TRACE[c] in titles}
     meas = {P1_CELL_TRACE[c]: meas_all[c] for c in P1_CELL_TRACE if P1_CELL_TRACE[c] in titles}
+    runs_t = {P1_CELL_TRACE[c]: runs[c] for c in P1_CELL_TRACE if P1_CELL_TRACE[c] in titles}
     if len(fit_t) < 2:
         log("NOT CALIBRATED: the RtCW and Quake III traces are both needed")
         (out / "report.txt").write_text("\n".join(lines) + "\n")
@@ -910,65 +1248,26 @@ def main_all(a):
                     f"hook, +{T.ms(pf['read_wait']):.3f} read waits, +{T.ms(pf['mr_extra']):.3f} MakeRoom; "
                     f"{pf['forced_n']:.1f} cap copies, {pf['wrap_n']:.2f} wraps, {pf['fences']:.1f} fences a frame")
 
-    # 2. the calibrations
-    cals = {}
-    vtitles = {}                  # a variant with its own bus: its own Title objects (TODAY re-modelled)
+    # 2. the calibrations, each with its predictions (4.), in parallel
+    pred_keys = [k for k in ("rt", "q3", "tse", "ut") if k in titles]
+    fracs, plcs = {}, {}
+    for key in pred_keys:
+        fracs[key] = icd_frac(ss, titles[key])
+        plcs[key] = placements(ss, titles[key], fracs[key][0])
+    _W.clear()
+    _W.update({"ss": ss, "vmap": {v["id"]: v for v in VARIANTS}, "fit_t": fit_t, "titles": titles, "meas": meas,
+               "runs": runs_t, "K0": K0, "ring": ring, "traces": a.traces, "plc": plcs,
+               "frac": {k: f[0] for k, f in fracs.items()}, "pred_keys": pred_keys})
+    order = sorted(VARIANTS, key=lambda v: (v["m3"] != "joint", v["bus"] is None))    # the long ones first
+    done = {r[0]: r for r in pool_map(_calibrate_variant, [v["id"] for v in order], a.jobs, note)}
+    cals, vpreds = {}, {}
     for v in VARIANTS:
-        vid, mp, tgt = v["id"], v["m3"], v["targets"]
-        ft = fit_t
-        if v["bus"]:
-            ft = {}
-            for key in fit_t:
-                Tb = Title(ss, key, Path(a.traces) / TRACES[key], *v["bus"])
-                if Tb.error:
-                    raise ValueError(f"{key} under bus {v['bus']}: {Tb.error}")
-                ft[key] = Tb
-            vtitles[vid] = ft
-        Kv = K0.copy(**v["chg"])
-        mv = meas
-        if tgt in ("+se", "-se"):
-            sg = 1.0 if tgt == "+se" else -1.0
-            mv = {k: {mo: (x[mo][0] + sg * x[mo][1], x[mo][1]) for mo in (2, 3)} for k, x in meas.items()}
-        elif tgt == "gpu":
-            mv = {k: {mo: (gpu_absorbed(ft[k], x[mo][0]), x[mo][1]) for mo in (2, 3)} for k, x in meas.items()}
-        elif tgt and tgt.startswith("cell:"):          # one cell moved by one standard error
-            _, ck, cm, cs = tgt.split(":")
-            sg = 1.0 if cs == "+" else -1.0
-            mv = {k: {mo: (x[mo][0] + (sg * x[mo][1] if (k == ck and mo == int(cm)) else 0.0), x[mo][1])
-                      for mo in (2, 3)} for k, x in meas.items()}
-        log("")
-        log(f"== 2. calibration {vid}: {v['why']} ==")
-        if tgt == "gpu":
-            log("  targets: " + ", ".join(f"{k} m{mo} {mv[k][mo][0]:+.2f} %" for k in mv for mo in (2, 3)))
-        if v["bus"]:
-            log("  TODAY's self-check under this bus: " + ", ".join(
-                f"{k} {T.verdict} (stall measured {T.ms(T.summ['selfcheck']['meas_stall_cycles'] / T.n):.3f}, "
-                f"model {T.ms(T.summ['selfcheck']['model_stall_cycles'] / T.n):.3f} ms)" for k, T in ft.items()))
-        cal = calibrate(ss, ft, mv, Kv, mp, v["removed"], wraps=v["wraps"], log=log)
-        cal.update({"why": v["why"], "targets": tgt, "bus": v["bus"] or (230.0, 940.0)})
-        cals[vid] = cal
-        K = cal["costs"]
-        worst = max(abs(e["err_pp"]) for e in cal["cells"].values())
-        cal["worst_err_pp"] = worst
-        cal["within_tol"] = worst <= TOL_PP
-        fitted = f"qf {K.qf:.1f} B" if mp == "joint" else (f"{mp} {getattr(K, mp):.1f}" + (" B" if mp == "qf" else " cycles"))
-        log(f"  FITTED cb {K.cb:.3f} c/B, {fitted}"
-            + f"; copy call {K.copy_cycles:.1f} cycles ({'FITTED' if mp in ('copy_cycles', 'joint') else 'ASSUMED'}); "
-            f"copy {K.copy_mbps:.0f} MB/s ({'MEASURED' if K.copy_mbps == ring['copy_mbps'] else 'ASSUMED'}), "
-            f"misses {K.miss_cpb} c/B (MEASURED); room check {K.room_cycles} cycles")
-        for p_, d in cal["per_title"].items():
-            log(f"    per title {p_}: " + ", ".join(f"{k} {x['value']:.3f} ({x['how']})" for k, x in d.items()))
-        for name, e in cal["cells"].items():
-            T = ft[name.split()[0]]
-            pf = e["per_frame"]
-            log(f"  {name}: predicted {e['pred_pct']:+.2f} %, measured {e['meas_pct']:+.2f} +- {e['meas_se_pct']:.2f} % "
-                f"(error {e['err_pp']:+.2f} pp); cb {T.ms(pf['cbcost']):.3f} ms, fences {T.ms(pf['fence']):.3f} ms "
-                f"({pf['fences']:.0f}), copy calls {T.ms(pf['ovh']):.3f} ms ({pf['copies']:.0f})")
-        log(f"  worst cell error {worst:.2f} pp: {'WITHIN' if worst <= TOL_PP else 'OUTSIDE'} the {TOL_PP:g}-point "
-            f"tolerance")
-        for name, e in cal["loo"].items():
-            log(f"  leave-one-out {name}: predicted {e['pred_pct']:+.2f} %, measured {e['meas_pct']:+.2f} % "
-                f"(error {e['err_pp']:+.2f} pp) from {e['from']}")
+        _, cal, ln, pr = done[v["id"]]
+        cal["costs"] = costs_from_json(cal["costs"])
+        cals[v["id"]] = cal
+        vpreds[v["id"]] = pr
+        for x in ln:
+            log(x)
 
     # 3. P1's logs against the central replay
     log("")
@@ -978,11 +1277,11 @@ def main_all(a):
     for cell, key in P1_CELL_TRACE.items():
         fr = frames.get(cell)
         for mode in (2, 3):
-            runs = logs.get(cell, {}).get(mode, [])
-            if not runs or not fr:
+            rl = logs.get(cell, {}).get(mode, [])
+            if not rl or not fr:
                 continue
-            pf = cals["A"]["cells"][f"{key} m{mode}"]["per_frame"]
-            lg = {k: sum((r[k][0] if isinstance(r.get(k), tuple) else r.get(k, 0)) for r in runs) / len(runs) / fr
+            pf = cals[CENTRAL]["cells"][f"{key} m{mode}"]["per_frame"]
+            lg = {k: sum((r[k][0] if isinstance(r.get(k), tuple) else r.get(k, 0)) for r in rl) / len(rl) / fr
                   for k in ("d_cap", "d_packet", "d_wrap", "fences")}
             logcmp[f"{cell} m{mode}"] = {"log_per_frame": lg, "replay_per_frame": {
                 "d_cap": pf["forced_n"], "d_packet": pf["packet_n"], "d_wrap": pf["wrap_n"], "fences": pf["fences"]}}
@@ -997,10 +1296,10 @@ def main_all(a):
     hz = titles["rt"].hz
     for cell in speed:
         fr = frames.get(cell)
-        runs = logs.get(cell, {}).get(3, [])
-        if not runs or not fr:
+        rl = logs.get(cell, {}).get(3, [])
+        if not rl or not fr:
             continue
-        pk = sum(r.get("d_packet", (0, 0))[0] for r in runs) / len(runs) / fr
+        pk = sum(r.get("d_packet", (0, 0))[0] for r in rl) / len(rl) / fr
         z, m3 = arm(speed[cell]["m0"])[0], arm(speed[cell]["m3"])[0]
         d = (1.0 / m3 - 1.0 / z) * hz
         logcmp.setdefault(f"{cell} m3 apparent", {})["cycles_per_drain"] = d / pk if pk else None
@@ -1008,7 +1307,7 @@ def main_all(a):
         tr = P1_CELL_TRACE.get(cell)
         extra = ""
         if tr:
-            e = cals["A"]["cells"][f"{tr} m3"]
+            e = cals[CENTRAL]["cells"][f"{tr} m3"]
             pf = e["per_frame"]
             per = e["delta_ms"] * hz / 1000.0 / max(1.0, pf["packet_n"])
             extra = (f"; the central replay the same way: {per:.0f} cycles each over its {pf['packet_n']:.0f} drains "
@@ -1020,40 +1319,29 @@ def main_all(a):
     log("")
     log("== 4. P2 and P3 (frame-rate change against direct mode; sec. 7.4 decides on RtCW, aliased, sparse) ==")
     preds = {}
-    for key in ("rt", "q3", "tse", "ut"):
-        if key not in titles:
-            continue
+    for key in pred_keys:
         T = titles[key]
-        frac, src = icd_frac(ss, T)
-        plc = placements(ss, T, frac)
+        frac, src_ = fracs[key]
+        plc = plcs[key]
         log(f"  {TITLE_NAMES[key]} ({T.exe}): self-check {T.verdict}; ICD share "
-            f"{'none' if frac is None else f'{100 * frac:.1f} %'} ({src}); P3 placements: {', '.join(plc) or 'none'}")
-        preds[key] = {"_info": {"selfcheck": T.verdict, "icd_frac": frac, "icd_src": src,
+            f"{'none' if frac is None else f'{100 * frac:.1f} %'} ({src_}); P3 placements: {', '.join(plc) or 'none'}")
+        preds[key] = {"_info": {"selfcheck": T.verdict, "icd_frac": frac, "icd_src": src_,
                                 "sites_per_frame": {n: inf.get("sites_per_frame") for n, (s, inf) in plc.items()}}}
-        for vid, cal in cals.items():
-            if key not in fit_t and vid not in MAIN_VARIANTS:
+        for v in VARIANTS:
+            vid = v["id"]
+            if key not in vpreds[vid]:
                 continue
-            Tv, plcv = T, plc
-            if vid in vtitles:
-                Tv = vtitles[vid][key]
-                plcv = placements(ss, Tv, frac)
-            K = cal["costs"]
-            preds[key][vid] = {}
+            preds[key][vid] = vpreds[vid][key]
             for kind in ("aliased", "plain"):
-                res = predict(ss, Tv, K, kind, plcv, cal["removed"], ring["miss_cpb"]["plain"], cal["wraps"])
-                rates = {n: r["rate_pct"] for n, r in res.items() if n != "P2"}
-                dec, why = ss.gonogo(rates)
-                preds[key][vid][kind] = {"rates": {n: r["rate_pct"] for n, r in res.items()},
-                                         "rates_p0conv": {n: r["rate_p0conv_pct"] for n, r in res.items()},
-                                         "frame_ms": {n: r["frame_ms"] for n, r in res.items()},
-                                         "trickled_share": {n: (r["per_frame"]["trickled"] + r["per_frame"]["icd"])
-                                                            / max(1.0, Tv.bytes) for n, r in res.items()},
-                                         "gonogo": [dec, why]}
-                log(f"    {vid:9s} {kind:7s}: P2 {res['P2']['rate_pct']:+5.1f} %; "
-                    + ", ".join(f"{n} {r['rate_pct']:+5.1f} %" for n, r in res.items() if n != "P2")
-                    + (f"  -> {dec}" if key == "rt" else ""))
+                rs = vpreds[vid][key][kind]["rates"]
+                pk = vpreds[vid][key][kind].get("rates_pkt")
+                log(f"    {vid:13s} {kind:7s}: P2 {rs['P2']:+5.1f} %"
+                    + "".join(f"; {n} {x:+5.1f} %" if i == 0 else f", {n} {x:+5.1f} %"
+                              for i, (n, x) in enumerate((n, x) for n, x in rs.items() if n != "P2"))
+                    + (f"  -> {vpreds[vid][key][kind]['gonogo'][0]}" if key == "rt" else "")
+                    + (f"  (packet-bounded: P2 {pk['P2']:+5.1f} %, sparse {pk['sparse']:+5.1f} %)" if pk else ""))
         if key in fit_t:                      # the title with its OWN fitted values, not the two titles' mean
-            ca = cals["A"]
+            ca = cals[CENTRAL]
             Ko = ca["costs"].copy(**{pp: ca["per_title"][pp][key]["value"] for pp in ("cb", ca["m3_param"])})
             preds[key]["A-own"] = {}
             for kind in ("aliased", "plain"):
@@ -1063,7 +1351,7 @@ def main_all(a):
                                              "rates_p0conv": {n: r["rate_p0conv_pct"] for n, r in res.items()},
                                              "frame_ms": {n: r["frame_ms"] for n, r in res.items()},
                                              "costs": Ko.as_dict(), "gonogo": list(ss.gonogo(rates))}
-                log(f"    {'A-own':9s} {kind:7s}: P2 {res['P2']['rate_pct']:+5.1f} %; "
+                log(f"    {'A-own':13s} {kind:7s}: P2 {res['P2']['rate_pct']:+5.1f} %; "
                     + ", ".join(f"{n} {r['rate_pct']:+5.1f} %" for n, r in res.items() if n != "P2")
                     + f"  (this title's own cb {Ko.cb:.3f} c/B, {ca['m3_param']} {getattr(Ko, ca['m3_param']):.1f})")
         p0 = {}
@@ -1073,38 +1361,54 @@ def main_all(a):
                         "rates_p0conv": {n: r["rate_p0conv_pct"] for n, r in res.items()}}
         preds[key]["P0"] = p0
         sp0 = p0["aliased"]["rates_p0conv"].get("sparse")
-        log(f"    P0 terms  aliased: P2 {p0['aliased']['rates']['P2']:+5.1f} %; "
-            + ", ".join(f"{n} {v:+5.1f} %" for n, v in p0["aliased"]["rates"].items() if n != "P2")
+        log(f"    P0 terms      aliased: P2 {p0['aliased']['rates']['P2']:+5.1f} %; "
+            + ", ".join(f"{n} {x:+5.1f} %" for n, x in p0["aliased"]["rates"].items() if n != "P2")
             + (f"  (P0's convention, FIFOSTAT's hook left in: sparse {sp0:+.1f} %)" if sp0 is not None else ""))
 
     # 5. the decision
     dec = None
     rt = preds.get("rt")
     if rt:
-        vs = [v for v in rt if not v.startswith("_") and v != "P0"]
-        sp = {v: rt[v]["aliased"]["rates"]["sparse"] for v in vs}
-        plain = {v: rt[v]["plain"]["rates"]["sparse"] for v in vs}
-        g = rt["A"]["aliased"]["gonogo"]
-        dec = {"decision": g[0], "why": g[1], "central_pct": sp["A"],
-               "central_p0conv_pct": rt["A"]["aliased"]["rates_p0conv"]["sparse"],
-               "central_P2_pct": rt["A"]["aliased"]["rates"]["P2"],
-               "range_pct": [min(sp.values()), max(sp.values())],
-               "range_plausible_pct": [min(v for k, v in sp.items() if k not in EXTREME),
-                                       max(v for k, v in sp.items() if k not in EXTREME)],
-               "extreme": list(EXTREME),
-               "within_tol": sorted(k for k, c in cals.items() if c["within_tol"]),
-               "by_variant": sp, "plain_by_variant": plain,
-               "variants_below_go": sorted(k for k, v in sp.items() if v < GO_PCT)}
+        vs = [v["id"] for v in VARIANTS]
+        rates = rt_rates(rt, vs)
+        info = {v: {"within_tol": cals[v]["within_tol"], "copy_cycles": cals[v]["costs"].copy_cycles,
+                    "removed": cals[v]["removed"]} for v in vs}
+        dec = decide(rates, info)
+        dec["central_p0conv_pct"] = rt[CENTRAL]["aliased"]["rates_p0conv"]["sparse"]
+        dec["packet_bounded"] = decide(rates, info, arm="sparse_pkt")
+        sp = dec["by_variant"]
         log("")
-        log(f"== 5. DECISION (sec. 7.4: RtCW 16-bit, aliased mirror, sparse ICD sites, central calibration A): "
-            f"{g[0]} - {g[1]} ==")
-        log("  RtCW sparse, aliased, by calibration: " + ", ".join(f"{k} {v:+.1f} %" for k, v in sp.items()))
-        log("  RtCW sparse, plain, by calibration:   " + ", ".join(f"{k} {v:+.1f} %" for k, v in plain.items()))
-        log(f"  below +{GO_PCT:g} %: {', '.join(dec['variants_below_go']) or 'none'}; the calibrations within the "
-            f"{TOL_PP:g}-point tolerance on all four cells: {', '.join(dec['within_tol']) or 'none'}")
-        log(f"  plausible range (all but {', '.join(EXTREME)}): {dec['range_plausible_pct'][0]:+.1f} to "
-            f"{dec['range_plausible_pct'][1]:+.1f} %; with it: {dec['range_pct'][0]:+.1f} to {dec['range_pct'][1]:+.1f} %")
-    log(f"(ran {time.time() - t_start:.0f} s)")
+        log(f"== 5. DECISION (sec. 7.4: RtCW 16-bit, aliased mirror, sparse ICD sites, central calibration "
+            f"{CENTRAL}): {dec['decision']} - {dec['why']} ==")
+        log("  RtCW sparse, aliased, by calibration: " + ", ".join(f"{k} {x:+.1f} %" for k, x in sp.items()))
+        log("  RtCW P2, aliased, by calibration:     " + ", ".join(f"{k} {x:+.1f} %" for k, x in dec["P2_by_variant"].items()))
+        log("  RtCW sparse, plain, by calibration:   " + ", ".join(f"{k} {x:+.1f} %" for k, x in dec["plain_by_variant"].items()))
+        log(f"  within the tolerance ({TOL_PP:g} point on all four cells of their own targets, every solve converged): "
+            f"{len(dec['within_tol'])} of {len(vs)}: {', '.join(dec['within_tol']) or 'none'}")
+        rw = dec["range_within_tol_pct"]
+        log(f"  RtCW sparse, aliased: every calibration {dec['range_pct'][0]:+.1f} to {dec['range_pct'][1]:+.1f} %; "
+            + (f"those within the tolerance {rw[0]:+.1f} to {rw[1]:+.1f} %" if rw else "none within the tolerance"))
+        log(f"  below +{GO_PCT:g} %: {', '.join(dec['below_go']) or 'none'}; of them within the tolerance: "
+            f"{', '.join(dec['below_go_within_tol']) or 'none'}")
+        n_o = len(dec["against_central_within_tol"])
+        log(f"  ROBUST: {'yes' if dec['robust'] else 'NO'} - "
+            + ("every calibration within the tolerance is on the central one's side of the line" if dec["robust"] else
+               f"{n_o} within the tolerance {'is' if n_o == 1 else 'are'} on the other side: "
+               + ", ".join(f"{v} {sp[v]:+.1f} % (copy call {info[v]['copy_cycles']:.0f} cycles)"
+                           for v in dec["against_central_within_tol"])))
+        for rem, cc in dec["copy_call_within_tol"].items():
+            log(f"  within the tolerance, the {rem} stall removed ({'A' if rem == 'measured' else 'B'}): "
+                + (f"GO with a copy call up to {cc['go_max_cycles']:.0f} cycles" if cc["go_max_cycles"] is not None
+                   else "no GO")
+                + (f", NO-GO from {cc['nogo_min_cycles']:.0f}" if cc["nogo_min_cycles"] is not None else ", no NO-GO"))
+        pk = dec["packet_bounded"]
+        rwp = pk["range_within_tol_pct"]
+        log(f"  with every trickle and cap copy ending on a packet boundary (sec. 5.3 requires it of P2): central "
+            f"{pk['central_pct']:+.1f} % sparse ({pk['decision']}), P2 {pk['central_P2_pct']:+.1f} %; within the "
+            f"tolerance {rwp[0]:+.1f} to {rwp[1]:+.1f} %; below +{GO_PCT:g} % within the tolerance: "
+            f"{', '.join(pk['below_go_within_tol']) or 'none'}; ROBUST: {'yes' if pk['robust'] else 'NO'}")
+        log("  RtCW sparse, packet-bounded, by calibration: " + ", ".join(f"{k} {x:+.1f} %" for k, x in pk["by_variant"].items()))
+    log(f"(ran {time.time() - t_start:.0f} s, {a.jobs} job{'s' if a.jobs != 1 else ''})")
 
     (out / "report.txt").write_text("\n".join(lines) + "\n")
 
@@ -1119,12 +1423,16 @@ def main_all(a):
     js = {"p0_md5": ss.P0_FILE_MD5, "traces_md5": tv, "ringcost": ring,
           "p1_measured": {c: {"m2_pct": v[2][0], "m2_se": v[2][1], "m3_pct": v[3][0], "m3_se": v[3][1],
                               "frames": frames.get(c), "trace": P1_CELL_TRACE.get(c)} for c, v in meas_all.items()},
+          "p1_runs_in_time_order": {c: runs.get(c) for c in P1_CELL_TRACE},
           "titles": {k: {"exe": T.exe, "frames": T.n, "frame_ms": T.ms(T.raw / T.n), "frame_nohook_ms": T.ms(T.meas / T.n),
                          "selfcheck": T.verdict, "bytes_per_frame": T.bytes, "packets_per_frame": T.sessions,
                          "mr_wait_ms": T.ms(T.mr_wait), "wraps": T.wrap_info} for k, T in titles.items()},
           "uncalibrated": unc,
-          "calibrations": {vid: {"why": c["why"], "costs": costs_json(c), "per_title": c["per_title"],
-                                 "bus": c["bus"], "worst_err_pp": c["worst_err_pp"], "within_tol": c["within_tol"],
+          "calibrations": {vid: {"why": c["why"], "family": c["family"], "tset": c["tset"], "costs": costs_json(c),
+                                 "per_title": c["per_title"], "bus": c["bus"], "worst_err_pp": c["worst_err_pp"],
+                                 "solves_ok": c["solves_ok"], "problems": c["problems"], "within_tol": c["within_tol"],
+                                 "outside_why": c["outside_why"],
+                                 "joint_call_range": c.get("joint_call_range"), "call_alone": c.get("call_alone"),
                                  "cells": {k: {kk: vv for kk, vv in v.items() if kk != "per_frame"}
                                            for k, v in c["cells"].items()},
                                  "loo": c["loo"]} for vid, c in cals.items()},
@@ -1146,8 +1454,8 @@ def main_all(a):
                 if vid.startswith("_"):
                     continue
                 for kind, kd in vd.items():
-                    for n, v in kd["rates"].items():
-                        f.write(f"{t},{vid},{kind},{n},{v:.3f},{kd['rates_p0conv'][n]:.3f}\n")
+                    for n, x in kd["rates"].items():
+                        f.write(f"{t},{vid},{kind},{n},{x:.3f},{kd['rates_p0conv'][n]:.3f}\n")
     return 0
 
 
@@ -1159,7 +1467,7 @@ def main_replay(a):
         return 2
     K = Costs(miss_cpb=a.miss_cpb, copy_mbps=a.copy_mbps, room_cycles=a.room_cycles, cb=a.cb, f0=a.f0,
               qf=a.qf if a.qf is not None else math.inf, copy_cycles=a.copy_cycles)
-    r = run(ss, T, K, a.mode, removed=a.removed, wraps=not a.no_wraps)
+    r = run(ss, T, K, a.mode, removed=a.removed, wraps=not a.no_wraps, pkt_bound=a.pkt_bound)
     pf = r["per_frame"]
     print(f"{a.trace}: {a.mode} frame {r['meas_ms']:.3f} -> {r['frame_ms']:.3f} ms ({r['rate_pct']:+.2f} % rate; "
           f"{r['rate_p0conv_pct']:+.2f} % with FIFOSTAT's hook left in); "
@@ -1174,27 +1482,82 @@ def costs_from_json(d):
     return Costs(**{k: (math.inf if (k == "qf" and d.get(k) is None) else d[k]) for k in Costs.KEYS})
 
 
+CALL_SCAN = (34.9, 150.0, 250.0, 350.0, 450.0, 500.0, 550.0, 600.0, 650.0, 700.0)   # the copy call FIXED, cb, qf refitted
+KEY_CALS = ("A", "A-joint", "B-f0", "B-call", "B-joint")
+
+
+def _sens_refit(job):
+    """one refit with the copy call FIXED (cb and qf fitted on P1's arms as measured) and its RtCW
+    P2 and sparse, in a worker"""
+    removed, cc = job
+    w = _W
+    ss = w["ss"]
+    cal = judge(calibrate(ss, w["titles"], w["meas"], w["K0"].copy(copy_cycles=cc), "qf", removed))
+    K, T = cal["costs"], w["titles"]["rt"]
+    return {"removed": removed, "copy_cycles": cc, "cb": K.cb, "qf": K.qf, "worst_err_pp": cal["worst_err_pp"],
+            "within_tol": cal["within_tol"], "problems": cal["problems"],
+            "P2": run(ss, T, K, "p2", None, removed)["rate_pct"],
+            "sparse": run(ss, T, K, "p2", w["sparse"][(230.0, 940.0)], removed)["rate_pct"],
+            "per_title": {p_: {k: x["value"] for k, x in d.items()} for p_, d in cal["per_title"].items()}}
+
+
+def _sens_discriminate(vid):
+    """with one committed calibration: RtCW's P2 and sparse as designed and with every trickle and
+    cap copy ending on a packet boundary, and both titles' m3 and m3nf (mode 3 without the
+    per-packet fence), in a worker"""
+    w = _W
+    ss = w["ss"]
+    c = w["js"]["calibrations"][vid]
+    K = costs_from_json(c["costs"])
+    rem, wr, bus = c["costs"]["removed"], c["costs"]["wraps"], tuple(c["bus"])
+    ts, sp = w["bus_titles"][bus], w["sparse"][bus]
+    out = {"within_tol": c["within_tol"], "copy_cycles": K.copy_cycles, "family": c.get("family"),
+           "tset": c.get("tset")}
+    for name, sites, pb in (("P2", None, False), ("P2_pkt", None, True), ("sparse", sp, False), ("sparse_pkt", sp, True)):
+        out[name] = run(ss, ts["rt"], K, "p2", sites, rem, wraps=wr, pkt_bound=pb)["rate_pct"]
+    for key in ("rt", "q3"):
+        for pol in ("m3", "m3nf"):
+            out[f"{key} {pol}"] = run(ss, ts[key], K, pol, None, rem, wraps=wr)["rate_pct"]
+    return vid, out
+
+
 def main_sens(a):
-    """What would turn the decision: one value at a time moved from the central calibration A until
-    RtCW (sparse ICD sites, aliased mirror) reaches the +3 % line, and P2/P3 with a fence after every
-    trickle slice (sec. 5.3 says P2 needs none), the walk from A back to P0's terms one term at a
-    time, and TODAY's self-check at other buses. Reads the committed results; replays RtCW only
-    (the bus scan rebuilds Quake III's TODAY model too)."""
+    """What would turn the decision. Reads the committed results (results/shadowsim2.json) and
+    replays RtCW and Quake III: (1) refits with the copy call FIXED from 35 to 550 cycles under A
+    and B, and where RtCW crosses +3 %; (2) one value at a time moved from A until RtCW reaches the
+    +3 % line, with no refit; (3) what would separate the copy call from the fence, with every
+    committed calibration: RtCW's P2 (on the card it is the design's next step) and mode 3 without
+    its per-packet fence (m3nf); (4) P2/P3 with every trickle and cap copy ending on a packet
+    boundary (sec. 5.3), and with a fence after every trickle slice (sec. 3.3 says P2 takes none);
+    (5) the walk from A back to P0's terms; (6) TODAY's self-check at other buses."""
     t_start = time.time()
     res_dir = Path(a.results)
     js = json.loads((res_dir / "shadowsim2.json").read_text())
     ss = load_p0(a.p0)
     tv = verify_traces(Path(a.traces))
-    if tv.get(TRACES["rt"]) != "OK":
-        raise ValueError(f"{TRACES['rt']}: {tv.get(TRACES['rt'])} against MD5SUMS")
-    T = Title(ss, "rt", Path(a.traces) / TRACES["rt"])
-    if T.error:
-        raise ValueError(T.error)
+    for key in ("rt", "q3"):
+        if tv.get(TRACES[key]) != "OK":
+            raise ValueError(f"{TRACES[key]}: {tv.get(TRACES[key])} against MD5SUMS")
+    titles = {k: Title(ss, k, Path(a.traces) / TRACES[k]) for k in ("rt", "q3")}
+    for T in titles.values():
+        if T.error:
+            raise ValueError(T.error)
+    T = titles["rt"]
     frac, _src = icd_frac(ss, T)
-    sparse = placements(ss, T, frac)[ss.placement_label("sparse")][0]
-    plain = js["ringcost"]["miss_cpb"]["plain"]
+    bus_titles = {(230.0, 940.0): titles}
+    for c in js["calibrations"].values():
+        b = tuple(c["bus"])
+        if b not in bus_titles:
+            bus_titles[b] = {k: Title(ss, k, Path(a.traces) / TRACES[k], *b) for k in ("rt", "q3")}
+    sparse_by_bus = {b: placements(ss, ts["rt"], frac)[ss.placement_label("sparse")][0] for b, ts in bus_titles.items()}
+    sparse = sparse_by_bus[(230.0, 940.0)]
+    ring = js["ringcost"]
+    plain = ring["miss_cpb"]["plain"]
+    K0 = Costs(miss_cpb=ring["miss_cpb"]["aliased"], copy_mbps=ring["copy_mbps"], room_cycles=ring["site_cycles"],
+               copy_cycles=ring["site_cycles"])
+    speed = read_speed(P1_DIR / "speed.txt")
+    meas = {P1_CELL_TRACE[c]: {2: meas_rate(speed, c, 2), 3: meas_rate(speed, c, 3)} for c in P1_CELL_TRACE}
     KA = costs_from_json(js["calibrations"]["A"]["costs"])
-    KJ = costs_from_json(js["calibrations"]["A-joint"]["costs"])
     lines = []
 
     def log(x=""):
@@ -1202,21 +1565,90 @@ def main_sens(a):
         if not a.quiet:
             print(x, flush=True)
 
-    def rate(K, sites, miss=None, sf=False):
-        return run(ss, T, K, "p2", sites, "measured", K.miss_cpb if miss is None else miss, True, sf)["rate_pct"]
+    def note(n, tot, x):
+        if not a.quiet:
+            print(f"  ({n}/{tot} done: {x})", file=sys.stderr, flush=True)
 
+    def rate(K, sites, miss=None, sf=False, removed="measured", pb=False):
+        return run(ss, T, K, "p2", sites, removed, K.miss_cpb if miss is None else miss, True, sf, pb)["rate_pct"]
+
+    _W.clear()
+    _W.update({"ss": ss, "titles": titles, "meas": meas, "K0": K0, "js": js, "bus_titles": bus_titles,
+               "sparse": sparse_by_bus})
     out = {"central": KA.as_dict(), "icd_share": frac}
-    log("shadowsim2 sens - what would turn the decision (RtCW 16-bit; central calibration A from results/shadowsim2.json) [V: replays]")
+    log("shadowsim2 sens - what would turn the decision (RtCW 16-bit; the calibrations from results/shadowsim2.json) "
+        "[V: replays]")
     base = rate(KA, sparse)
     out["central_sparse_pct"] = base
-    log(f"  central: sparse aliased {base:+.2f} % (the committed decision: {js['decision']['central_pct']:+.2f} %)")
+    log(f"  central A: sparse aliased {base:+.2f} % (the committed decision: {js['decision']['central_pct']:+.2f} %)")
+
+    # 1. the copy call, which P1 cannot see: refit with it fixed
+    log("")
+    log("== 1. the copy call FIXED, cb and qf refitted on P1's four traced cells (A: the measured stall removed; "
+        "B: TODAY's modelled one) ==")
+    jobs = [(rem, cc) for rem in ("measured", "model") for cc in CALL_SCAN]
+    scan = pool_map(_sens_refit, jobs, a.jobs, note)
+    for r in scan:
+        q = r["per_title"]["qf"]
+        r["qf_gap"] = q["rt"] - q["q3"]
+        log(f"  {'A' if r['removed'] == 'measured' else 'B'} copy call {r['copy_cycles']:5.1f}: cb {r['cb']:.3f}, qf "
+            f"{r['qf']:.1f} B (RtCW {q['rt']:.1f}, Quake III {q['q3']:.1f}: they differ by {r['qf_gap']:+.1f}); worst "
+            f"cell {r['worst_err_pp']:.2f} pp "
+            f"{'within' if r['within_tol'] else 'OUTSIDE: ' + ('; '.join(r['problems']) or 'the tolerance')}; "
+            f"RtCW P2 {r['P2']:+.2f} %, sparse {r['sparse']:+.2f} %")
+    out["call_scan"] = scan
+    for rem in ("measured", "model"):        # where the titles' qf agree: the joint split's roots on this grid
+        pts = [r for r in scan if r["removed"] == rem and not r["problems"]]
+        flips = [(p_["copy_cycles"], q_["copy_cycles"]) for p_, q_ in zip(pts, pts[1:])
+                 if (p_["qf_gap"] > 0) != (q_["qf_gap"] > 0)]
+        jc = js["calibrations"]["A-joint" if rem == "measured" else "B-joint"]
+        near = min(pts, key=lambda r: abs(r["qf_gap"])) if pts else None
+        log(f"  {'A' if rem == 'measured' else 'B'}: "
+            + (f"the titles' qf agree between " + ", ".join(f"{x:.0f} and {y:.0f}" for x, y in flips)
+               + f" cycles ({len(flips)} sign change{'s' if len(flips) != 1 else ''} of their difference between "
+               f"converged points of the grid)"
+               if flips else "the titles' qf difference changes sign between no two converged points of the grid"
+               + (f" (closest: {near['qf_gap']:+.1f} B at {near['copy_cycles']:.0f} cycles)" if near else ""))
+            + f"; the joint calibration found {jc['costs']['copy_cycles']:.1f} cycles "
+            f"({'converged' if not jc['problems'] else 'did NOT converge'})")
+        out.setdefault("qf_agree_between", {})["A" if rem == "measured" else "B"] = flips
+    cross = {}
+    for rem in ("measured", "model"):
+        pts = [r for r in scan if r["removed"] == rem and not r["problems"]]       # every converged refit
+        hit = None
+        for p_, q_ in zip(pts, pts[1:]):
+            if (p_["sparse"] - GO_PCT) * (q_["sparse"] - GO_PCT) <= 0 and p_["sparse"] != q_["sparse"]:
+                hit = (p_["copy_cycles"] + (GO_PCT - p_["sparse"]) * (q_["copy_cycles"] - p_["copy_cycles"])
+                       / (q_["sparse"] - p_["sparse"]), p_, q_)
+                break
+        lab = "A" if rem == "measured" else "B"
+        last_in = max((r["copy_cycles"] for r in pts if r["within_tol"]), default=None)
+        if hit is None:
+            cross[lab] = {"last_within_cycles": last_in}
+            log(f"  {lab}: RtCW sparse does not cross +{GO_PCT:g} % on the grid; the last refit within the tolerance "
+                f"is at {last_in} cycles")
+            continue
+        chk = _sens_refit((rem, hit[0]))
+        chk["last_within_cycles"] = last_in
+        cross[lab] = chk
+        log(f"  {lab}: RtCW sparse crosses +{GO_PCT:g} % at a copy call of about {hit[0]:.0f} cycles (between "
+            f"{hit[1]['copy_cycles']:.0f} and {hit[2]['copy_cycles']:.0f}, "
+            f"{'both within' if hit[1]['within_tol'] and hit[2]['within_tol'] else 'NOT both within'} the tolerance); "
+            f"refitted there: sparse {chk['sparse']:+.2f} %, P2 {chk['P2']:+.2f} %, worst cell "
+            f"{chk['worst_err_pp']:.2f} pp {'within' if chk['within_tol'] else 'OUTSIDE'}; the last refit within the "
+            f"tolerance is at {last_in} cycles")
+    out["call_crossing"] = cross
+
+    # 2. one value at a time from A, no refit
+    log("")
+    log("== 2. one value moved from A, the rest central, no refit ==")
     be = {}
     for name, lo, hi, unit in (("copy_cycles", KA.copy_cycles, 3000.0, "cycles a copy call"),
                                ("cb", KA.cb, 8.0, "cycles a byte written to the mirror")):
-        for arm, sites in (("P2", None), ("sparse", sparse)):
+        for arm_, sites in (("P2", None), ("sparse", sparse)):
             x, y, how = solve(lambda v: rate(KA.copy(**{name: v}), sites), GO_PCT, lo, hi, tol=0.01)
-            be[f"{name} {arm}"] = {"value": x, "rate_pct": y, "how": how}
-            log(f"  {arm:6s} reaches +{GO_PCT:g} % at {name} = {x:.3f} {unit} ({how}; central {getattr(KA, name):.3f})")
+            be[f"{name} {arm_}"] = {"value": x, "rate_pct": y, "how": how}
+            log(f"  {arm_:6s} reaches +{GO_PCT:g} % at {name} = {x:.3f} {unit} ({how}; central {getattr(KA, name):.3f})")
     out["break_even"] = be
     pts = {}
     for label, K in (("qf 0 (a fence waits for the bus to empty)", KA.copy(qf=0.0)),
@@ -1225,17 +1657,45 @@ def main_sens(a):
         pts[label] = {"P2": rate(K, None), "sparse": rate(K, sparse)}
         log(f"  {label}: P2 {pts[label]['P2']:+.2f} %, sparse {pts[label]['sparse']:+.2f} %")
     out["points"] = pts
+
+    # 3. what would separate the copy call from the fence
+    log("")
+    log("== 3. what would tell the copy call from the fence, by calibration: RtCW P2 (the design's next card step) "
+        "and mode 3 without its per-packet fence (m3nf, not built), both titles; m3 is fitted ==")
+    vids = list(js["calibrations"])
+    disc = dict(pool_map(_sens_discriminate, vids, a.jobs, note))
+    for vid in vids:
+        d = disc[vid]
+        log(f"  {vid:13s} {'within ' if d['within_tol'] else 'OUTSIDE'} call {d['copy_cycles']:6.1f}: RtCW P2 "
+            f"{d['P2']:+6.2f} % (packet-bounded {d['P2_pkt']:+6.2f}), sparse {d['sparse']:+6.2f} % "
+            f"({d['sparse_pkt']:+6.2f}); m3nf RtCW {d['rt m3nf']:+6.2f} % (m3 {d['rt m3']:+6.2f}), "
+            f"Quake III {d['q3 m3nf']:+6.2f} % (m3 {d['q3 m3']:+6.2f})")
+    out["discriminators"] = disc
+    wt = [v for v in vids if disc[v]["within_tol"]]
+    for k in ("P2", "P2_pkt", "sparse_pkt", "rt m3nf", "q3 m3nf"):
+        xs = [disc[v][k] for v in wt]
+        log(f"  within the tolerance, {k}: {min(xs):+.2f} to {max(xs):+.2f} %")
+
+    # 4. the trickle's two rules: packet boundaries (sec. 5.3) and no fence per slice (sec. 3.3)
+    log("")
+    log("== 4. P2 and P3 sparse with a fence after every trickle slice (sec. 3.3 says P2 takes none) ==")
     sf = {}
-    for cid, K in (("A", KA), ("A-joint", KJ)):
+    for cid in KEY_CALS:
+        c = js["calibrations"][cid]
+        K, rem = costs_from_json(c["costs"]), c["costs"]["removed"]
         for kind, miss in (("aliased", K.miss_cpb), ("plain", plain)):
-            r2 = rate(K, None, miss, True)
-            r3 = rate(K, sparse, miss, True)
+            if kind == "plain" and cid not in ("A", "A-joint"):
+                continue
+            r2 = rate(K, None, miss, True, rem)
+            r3 = rate(K, sparse, miss, True, rem)
             sf[f"{cid} {kind}"] = {"P2": r2, "sparse": r3}
-            log(f"  a fence after every trickle slice, {cid} {kind}: P2 {r2:+.2f} %, sparse {r3:+.2f} %")
+            log(f"  {cid} {kind}: P2 {r2:+.2f} %, sparse {r3:+.2f} %")
     out["slice_fence"] = sf
-    # the way back to P0's prediction, one term at a time: what each new term costs RtCW
+
+    # 5. the way back to P0's prediction, one term at a time: what each new term costs RtCW
     walk, K = [], KA
-    log("  from A back to P0's terms, one term at a time (sparse, P2 in brackets):")
+    log("")
+    log("== 5. from A back to P0's terms, one term at a time (sparse, P2 in brackets) ==")
     for label, chg, wr in (("A (central)", {}, True),
                            ("cb 0", {"cb": 0.0}, True),
                            ("and fences free (qf inf)", {"qf": math.inf}, True),
@@ -1247,25 +1707,27 @@ def main_sens(a):
         walk.append({"step": label, "P2": r2, "sparse": r3})
         log(f"    {label}: {r3:+.2f} % ({r2:+.2f})")
     out["walk_to_p0"] = walk
-    # why A-busLo/A-busHi move the rate and the lead together: TODAY's self-check along the way
-    log("  TODAY's self-check (P0's, stall measured/model ms) at other buses - the bus variants keep to the ridge:")
-    scan = []
+
+    # 6. why A-busLo/A-busHi move the rate and the lead together: TODAY's self-check along the way
+    log("")
+    log("== 6. TODAY's self-check (P0's, stall measured/model ms) at other buses - the bus variants keep to the ridge ==")
+    scan_b = []
     for r_mbps, lead in ((230.0, 940.0), (230.0 * 0.99, 940.0), (230.0 * 1.01, 940.0), (230.0 * 0.95, 940.0),
                          (230.0 * 1.05, 940.0), (226.5, 1034.0), (233.5, 893.0)):
         row = {"bus_mbps": r_mbps, "lead": lead}
         for key in ("rt", "q3"):
-            Tb = T if (key == "rt" and (r_mbps, lead) == (T.bus_mbps, T.lead)) else \
+            Tb = bus_titles[(r_mbps, lead)][key] if (r_mbps, lead) in bus_titles else \
                 Title(ss, key, Path(a.traces) / TRACES[key], r_mbps, lead)
             if Tb.error:
                 raise ValueError(f"{key} under bus {r_mbps}/{lead}: {Tb.error}")
             sc = Tb.summ["selfcheck"]
             row[key] = {"verdict": Tb.verdict, "meas_ms": Tb.ms(sc["meas_stall_cycles"] / Tb.n),
                         "model_ms": Tb.ms(sc["model_stall_cycles"] / Tb.n)}
-        scan.append(row)
+        scan_b.append(row)
         log(f"    {r_mbps:6.1f} MB/s, lead {lead:4.0f} B: " + ", ".join(
             f"{k} {row[k]['verdict']} ({row[k]['meas_ms']:.3f}/{row[k]['model_ms']:.3f})" for k in ("rt", "q3")))
-    out["bus_scan"] = scan
-    log(f"(ran {time.time() - t_start:.0f} s)")
+    out["bus_scan"] = scan_b
+    log(f"(ran {time.time() - t_start:.0f} s, {a.jobs} job{'s' if a.jobs != 1 else ''})")
     (res_dir / "sensitivity.txt").write_text("\n".join(lines) + "\n")
     (res_dir / "sensitivity.json").write_text(json.dumps(out, indent=1, default=str) + "\n")
     return 0
@@ -1278,11 +1740,13 @@ def main(argv=None):
     p.add_argument("--traces", default=str(TRACE_DIR))
     p.add_argument("--out", default=str(HERE / "results"))
     p.add_argument("--p0", default=None)
+    p.add_argument("--jobs", type=int, default=default_jobs(), help="forked workers (1: in-process)")
     p.add_argument("--quiet", action="store_true")
     p = sub.add_parser("sens")
     p.add_argument("--traces", default=str(TRACE_DIR))
     p.add_argument("--results", default=str(HERE / "results"))
     p.add_argument("--p0", default=None)
+    p.add_argument("--jobs", type=int, default=default_jobs(), help="forked workers (1: in-process)")
     p.add_argument("--quiet", action="store_true")
     p = sub.add_parser("replay")
     p.add_argument("trace")
@@ -1299,6 +1763,7 @@ def main(argv=None):
     p.add_argument("--copy-cycles", type=float, default=0.0)
     p.add_argument("--removed", choices=("measured", "model"), default="measured")
     p.add_argument("--no-wraps", action="store_true")
+    p.add_argument("--pkt-bound", action="store_true", help="every trickle and cap copy ends on a packet end (sec. 5.3)")
     a = ap.parse_args(argv)
     try:
         return {"all": main_all, "sens": main_sens, "replay": main_replay}[a.cmd](a)
