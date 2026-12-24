@@ -114,6 +114,11 @@ How this list was made:
     is not assured.
   - **Not run:** mglx's milestone-1 gate (step B) and the transport's inert check. The first safe-reboot left
     `.243` dark (see "Waiting on you"); rerun from `plans/xport2_inert.json` once the box is back.
+    **Not run on 12-24 either:** the no-reboot night job (`voodoo2/results/v2night1223/`) was ready on the host,
+    but `.243` left the network at 00:33:48 with four other boxes (most likely switched off) before it sent the
+    box a command. Its host side stands: `v2run.py` closes no window but Quake II's and never kills the chat
+    client, `tools/box243.py` proves a power-on boot Glide-free, and `tools/bootproof.py` lets that boot count as
+    the clean boot for the first Glide batch.
   - **Step C does not run on silicon yet:** the plan wants a clean step C in the 86Box VM first, and that VM
     belongs to another session (below).
 - **Voodoo 2: the FIFO write rate is measured** (WP13, `voodoo2/results/20261222-100457_fiforate`).
@@ -174,8 +179,12 @@ How this list was made:
 
 These are decisions, or verdicts that need someone looking at the CRT:
 
-0. **Closed 2026-12-23 19:42: `.243` is back.** It never came back from the 07:07 safe-reboot, and a person
-   powered it on. See "Closed on 2026-12-23". Numbering kept: other notes cite these items by number.
+0. **`.243` (and `.124`) are off again since 2026-12-24 00:33.** `.243` was back from 19:42 to 00:33 (the 07:07
+   safe-reboot had left it dark until a person powered it on). Before you power it on next time, have a
+   deployhold on it: `python3 scripts/fleet/deployhold.py hold 192.168.1.243 720 "V2 runs"`. Without one,
+   retro-gameindex rewrites `Quake2Win9x\baseq2\autoexec.cfg` after the boot, and `box243.py` then cannot
+   prove the boot Glide-free, so the night job stops at its first check. The current hold lasts to 12-24
+   12:40. Numbering kept: other notes cite these items by number.
 1. **Make ICD 0.1.104 and Glide 094i `.124`'s system drivers.** Both passed their gates on
    12-21 (0.1.104: Quake III 16-bit +2.8 %, TSE +1.8 %; 094i: TSE +6.3 %, RtCW +5.7 %, equal
    at 2x/4x/8x AA). The step is built and tested (`vcr-kmd/evidence/perf_1221/deploy0104/`): it
@@ -378,7 +387,7 @@ Unproven:
   SiN, Half-Life, Turok 2, Shogo and UT 436 have no fair row (every one is on a faster CPU or
   another demo), and 23 more Glide titles on `.243` have no published Voodoo 2 number: for
   those the yardstick stays 3dfx's kit on the same box (the ab1220 method). Everything waits
-  for `.243` to come back.
+  for `.243` to come back (it was back 12-23 19:42 to 12-24 00:33, then off again; "Waiting on you" 0).
 - **The FIFO write rate is measured** (12-22, WP13): 7.56 clocks a word back to back, 1.64
   exposed when spread between FP work. That is the cost model for mglx's step C
   (`docs/v2-minigl-plan.md` §3.3).
