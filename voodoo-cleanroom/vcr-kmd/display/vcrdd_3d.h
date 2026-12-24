@@ -94,6 +94,9 @@ BOOL VcrDd3dTriangle(VCR_PDEV *pd, const vcr3d_draw *d, const UCHAR *a, const UC
 ULONG VcrDd3dStripStart(VCR_PDEV *pd, const vcr3d_draw *d, ULONG smode, const UCHAR *a,
                         const UCHAR *b, const UCHAR *c);
 ULONG VcrDd3dStripNext(VCR_PDEV *pd, const vcr3d_draw *d, ULONG smode, const UCHAR *v);
+/* part B's tie rule: the sVy word the builder writes for vertex v (its IEEE
+ * bits; computed here, the FPU file - the walk runs inside the FP bracket) */
+ULONG VcrDd3dStripY(const vcr3d_draw *d, const UCHAR *v);
 BOOL VcrDd3dSetupMode(VCR_PDEV *pd, ULONG smode);
 void VcrDd3dTexScale(vcr3d_draw *d, ULONG w, ULONG h);
 BOOL VcrDd3dTexFlush(VCR_PDEV *pd, ULONG base, ULONG addr);

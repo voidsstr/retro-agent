@@ -240,20 +240,78 @@ static int shared(const ab_mesh *m, int t, int u)
     return n;
 }
 
+/* the y sort of the setup unit (86Box's voodoo_setup.c; the native test
+ * pins it on all 13 orderings): three slots by sVy ascending, a tie the
+ * higher slot first - its (A, B, C) as vertex ids */
+static void ysort_ids(const ab_mesh *m, const int slot[3], int abc[3])
+{
+    int i, j, t, o[3] = { 2, 1, 0 };
+    for (i = 1; i < 3; i++)
+        for (j = i; j > 0 && m->v[slot[o[j]]].y + 0.5f < m->v[slot[o[j - 1]]].y + 0.5f; j--) {
+            t = o[j];
+            o[j] = o[j - 1];
+            o[j - 1] = t;
+        }
+    for (i = 0; i < 3; i++)
+        abc[i] = slot[o[i]];
+}
+
+static unsigned ykey(const ab_mesh *m, int v)       /* the sVy word: y + the 0.5 bias */
+{
+    float f = m->v[v].y + 0.5f;
+    unsigned u;
+    memcpy(&u, &f, sizeof u);
+    return u;
+}
+
 /* what the driver's autostrip (strip_b, one DP2 command, no guard trip)
  * makes of a list: S or C per triangle, and the sSetupMode writes - the
- * planner it runs, vcr_3dstrip.h, as it is */
-static void plan(const ab_mesh *m, unsigned cull, char *pat, int *modes)
+ * planner it runs, vcr_3dstrip.h, as it is, given the sVy keys as strip_b
+ * gives them (keyed) or none (the census's shadow, and part B before the
+ * review). And a model of the setup unit's physical slots under it: the
+ * triangles a continuation would set up from another (A, B, C) than the
+ * START of the three-vertex stream (sorts), and of those how many from
+ * another vertex A - another start value (sort_a) */
+static void plan(const ab_mesh *m, unsigned cull, int keyed, char *pat, int *modes, int *sorts,
+                 int *sort_a)
 {
     vcr_strip s;
     vcr_strip_step o;
-    int t;
+    int t, k, slot[3] = { -1, -1, -1 }, age[3] = { 0, 0, 0 }, nage = 0, got[3], ref[3], tv[3];
+    unsigned y[3];
     vcr_strip_open(&s);
-    *modes = 0;
+    *modes = *sorts = *sort_a = 0;
     for (t = 0; t < m->nt; t++) {
-        vcr_strip_tri(&s, m->li[3 * t], m->li[3 * t + 1], m->li[3 * t + 2], cull, &o);
+        for (k = 0; k < 3; k++) {
+            tv[k] = m->li[3 * t + k];
+            y[k] = ykey(m, tv[k]);
+        }
+        vcr_strip_tri(&s, tv[0], tv[1], tv[2], cull, keyed ? y : NULL, &o);
         pat[t] = o.kind == VCR_ST_CONT ? 'C' : 'S';
         *modes += (int)o.set_mode;
+        if (o.kind == VCR_ST_START) {           /* slots 0 1 2, ages 0 1 2 */
+            for (k = 0; k < 3; k++) {
+                slot[k] = (int)o.v[k];
+                age[k] = nage++;
+            }
+        } else {                                /* over the oldest, or (a fan) the median age */
+            int lo = 0, mid = -1, w;
+            for (k = 1; k < 3; k++)
+                if (age[k] < age[lo])
+                    lo = k;
+            for (k = 0; k < 3; k++)
+                if (k != lo && (mid < 0 || age[k] < age[mid]))
+                    mid = k;
+            w = o.fan ? mid : lo;
+            slot[w] = (int)o.v[0];
+            age[w] = nage++;
+        }
+        ysort_ids(m, slot, got);
+        ysort_ids(m, tv, ref);
+        if (memcmp(got, ref, sizeof got)) {
+            (*sorts)++;
+            *sort_a += got[0] != ref[0];
+        }
     }
     *modes += (int)vcr_strip_close(&s);
     pat[t] = 0;
@@ -676,13 +734,16 @@ int main(void)
     for (i = 0; i < 4; i++)
         centroid_ok("ilist", &m, ilist_cen[i], 0);
     /* the autostrip's plan, culling off and on: it continues every pattern
-     * but the shuffle, writing the fan bit at the fans */
+     * but the shuffle, writing the fan bit at the fans; no two vertices on
+     * one y, so with the keys or without, and no (A, B, C) changes */
     {
-        int modes;
-        plan(&m, 0, pat, &modes);
-        printf("PLAN 0 %s %d\n", pat, modes);
-        plan(&m, 1, pat, &modes);
-        printf("PLAN 1 %s %d\n", pat, modes);
+        int modes, sorts, sort_a, c, keyed;
+        for (keyed = 1; keyed >= 0; keyed--)
+            for (c = 0; c < 2; c++) {
+                plan(&m, (unsigned)c, keyed, pat, &modes, &sorts, &sort_a);
+                printf("PLAN%s %d %s %d %d %d\n", keyed ? "" : "FREE", c, pat, modes, sorts,
+                       sort_a);
+            }
     }
     /* the y-tie grid: the same list, every grid row on one y */
     ilist_mesh(&yt, 1);
@@ -697,6 +758,19 @@ int main(void)
             CHECK((yt.v[k[0]].y == yt.v[k[1]].y) + (yt.v[k[1]].y == yt.v[k[2]].y) +
                   (yt.v[k[0]].y == yt.v[k[2]].y) == 1, "ilist y-tie tri %d: not two on one y", t);
         }
+    /* the y-tie grid's plan: with the keys (strip_b) a triangle whose tied pair
+     * the setup unit would take in another order than the START is a START, so
+     * no (A, B, C) changes; without them (the census's shadow, and part B as
+     * the review found it) the pattern list's plan, and its changes */
+    {
+        int modes, sorts, sort_a, c, keyed;
+        for (keyed = 1; keyed >= 0; keyed--)
+            for (c = 0; c < 2; c++) {
+                plan(&yt, (unsigned)c, keyed, pat, &modes, &sorts, &sort_a);
+                printf("PLANY%s %d %s %d %d %d\n", keyed ? "" : "FREE", c, pat, modes, sorts,
+                       sort_a);
+            }
+    }
 
     /* ab_count / ab_pass */
     ab_cases(D3DFMT_R5G6B5, "565");
@@ -844,6 +918,15 @@ def test_the_ab_helpers_judge_right_on_the_host(tmp_path):
 # STARTs but one; the same with culling on (every triangle counterclockwise, so no pair is
 # inconsistently wound), and 14 sSetupMode writes - the fan bit on and off at row 2's switches
 ILIST_PLAN = "SCCCCCSSCCCCC" "SCCCCCSCCCCC" "SCCCCCCCCCCC" "SSSSCSSSSSSS"
+# the same list on the y-tie grid (every grid row on one y), with the y-tie rule (2026-12-24
+# review): a triangle whose tied pair the setup unit's y sort (a tie the higher slot first,
+# 86Box's voodoo_setup.c) would take in another order than the START's is a START - 17 of 49
+# continue (113 vertex commands for 147) and the slot model finds 0 triangles set up from
+# another (A, B, C). Without the keys (the census's shadow, and part B as the review found it)
+# the plan is ILIST_PLAN, and 14 of its triangles reach the sort in another order, 10 of them
+# with another vertex A (the review's 86Box re-implementation: those 10 render 1 LSB apart on
+# vertex pixels) - the y-tie frame's copy A would not equal copy B
+ILIST_PLAN_YTIE = "SSCSCSSSSCSCS" "SCCCCSSCCCCS" "SSSCCSSCCSSC" "SSSSSSSSSSSS"
 
 
 def _crc_half(x0):
@@ -862,14 +945,26 @@ def test_ilist_ab_tiles_its_grid_and_the_driver_continues_it(tmp_path):
     row 2's fans, ten of eleven in row 3's shuffle); the planner the driver
     runs continues 32 of its 49 triangles (83 vertex commands for 147) with
     culling off and on, so the A/B really compares continued triangles; the
-    y-tie grid is the same list on rows of one y; the four centroids are
+    y-tie grid is the same list on rows of one y, where the y-tie rule
+    continues 17 (113 commands) and no triangle is set up from another
+    (A, B, C) than the three-vertex stream's - without the rule 14 would be,
+    10 with another vertex A; the four centroids are
     inside their triangles; ab_crc is zlib's CRC-32."""
     rc, out = _run_harness(tmp_path)
     assert rc == 0 and "PASSED: 0 failure(s)" in out, out
     assert _lines(out, "ILIST") == [["jumps", "0", "1", "0", "10"]], out
-    plans = {ln[0]: ln[1:] for ln in _lines(out, "PLAN")}
-    assert plans == {"0": [ILIST_PLAN, "14"], "1": [ILIST_PLAN, "14"]}, plans
+    # PLAN* lines: cull, pattern, sSetupMode writes, triangles set up from another (A, B, C)
+    # than the three-vertex stream's, and of those how many from another vertex A
+    for tag in ("PLAN", "PLANFREE"):            # no ties: the keys change nothing
+        plans = {ln[0]: ln[1:] for ln in _lines(out, tag)}
+        assert plans == {"0": [ILIST_PLAN, "14", "0", "0"], "1": [ILIST_PLAN, "14", "0", "0"]}, (tag, plans)
     assert ILIST_PLAN.count("C") == 32 and 3 * ILIST_PLAN.count("S") + ILIST_PLAN.count("C") == 83
+    plans = {ln[0]: ln[1:] for ln in _lines(out, "PLANY")}
+    assert plans == {"0": [ILIST_PLAN_YTIE, "12", "0", "0"], "1": [ILIST_PLAN_YTIE, "12", "0", "0"]}, plans
+    assert ILIST_PLAN_YTIE.count("C") == 17 and \
+        3 * ILIST_PLAN_YTIE.count("S") + ILIST_PLAN_YTIE.count("C") == 113
+    plans = {ln[0]: ln[1:] for ln in _lines(out, "PLANYFREE")}
+    assert plans == {"0": [ILIST_PLAN, "14", "14", "10"], "1": [ILIST_PLAN, "14", "14", "10"]}, plans
     assert len([ln for ln in _lines(out, "CENTROID") if ln[0] == "ilist"]) == 4, out
     assert _lines(out, "CRC") == [[_crc_half(0), _crc_half(128)]], out
     # the frame's centroids are the harness's: one list, in the pure part

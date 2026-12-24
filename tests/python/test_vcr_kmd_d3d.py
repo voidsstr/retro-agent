@@ -1912,10 +1912,10 @@ def test_strip_continuation_is_a_default_off_d3dfastsetup_switch():
     sbb = ccode(defn(D3D, "static ULONG strip_b("))
     body = sbb[sbb.index("{") + 1:]
     stmts = [s.strip() for s in body.split(";") if s.strip()]
-    assert stmts[:5] == ["vcr_d3dctx *c = w->c", "VCR_PDEV *pd = c->pd", "vcr_strip_step o",
+    assert stmts[:6] == ["vcr_d3dctx *c = w->c", "VCR_PDEV *pd = c->pd", "vcr_strip_step o",
                          "ULONG i, q, r, fan0, smode, id[3], before = 0, trips = 0, next = n",
-                         "cp->live = 0"], stmts[:5]
-    assert stmts[5] == "if (!(pd->d3d_fast & VCR_FS_AUTOSTRIP))\n        return 0", stmts[5]
+                         "unsigned yk[3]", "cp->live = 0"], stmts[:6]
+    assert stmts[6] == "if (!(pd->d3d_fast & VCR_FS_AUTOSTRIP))\n        return 0", stmts[6]
     sb = ccode(defn(E3D, "static ULONG st_big("))
     assert sb.index("if (pd->d3d_fast & VCR_FS_NOGUARD)\n        return 0;") < sb.index("vcr_strip_big(")
 
@@ -2020,7 +2020,17 @@ def test_flat_and_wireframe_take_the_old_path():
     _seq(sb, r"if \(id\[0\] >= w->nverts \|\| id\[1\] >= w->nverts \|\| id\[2\] >= w->nverts\) \{",
              r"vcr_strip_break\(&cp->st\);", r"continue;", r"if \(!cp->live\) \{",
              r"if \(!prepare\(w\)\) \{", r"cp->live = 1;", r"cp->mode = c->regs.setupMode;",
-             r"cp->cull = \(cp->mode & SM_CULL\) != 0;", r"vcr_strip_tri\(&cp->st, id\[0\], id\[1\], id\[2\], cp->cull, &o\);")
+             r"cp->cull = \(cp->mode & SM_CULL\) != 0;", r"fan0 = cp->st.fan;",
+             r"for \(q = 0; q < 3; q\+\+\)\s*yk\[q\] = VcrDd3dStripY\(&w->d, w->vb \+ id\[q\] \* w->stride\);",
+             r"vcr_strip_tri\(&cp->st, id\[0\], id\[1\], id\[2\], cp->cull, yk, &o\);")
+    # the y-tie rule's keys (2026-12-24 review): the sVy word vertex_seq writes for the same
+    # vertex - the same expression, in the FPU file - in the planner's own type; the census's
+    # shadow passes none (it sees no vertex)
+    assert re.search(r"^    unsigned yk\[3\];", sb, re.M)
+    sy = ccode(defn(E3D, "ULONG VcrDd3dStripY("))
+    assert "x.f = ((const float *)v)[1] + d->xy_bias;" in sy and "return x.u;" in sy
+    assert "wf(&q, V3D_SVY, p[1] + d->xy_bias);" in ccode(defn(E3D, "static ULONG vertex_seq("))
+    assert "vcr_strip_tri(&cp->st, a, b, cc, cp->cull, NULL, &o);" in ccode(defn(D3D, "static void cs_b_tri("))
     # a failed prepare(): today's loop draws the list from triangle i + 1 (its
     # tri(i) is the one that failed), the census's planner single for them
     assert re.search(r"if \(!prepare\(w\)\) \{\s*vcr_strip_break\(&cp->st\);\s*cp->st\.single = 1;"

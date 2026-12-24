@@ -752,7 +752,10 @@ static u64 h_log(const snap *s)
 
 /* ---- the setup unit, register by register (independent of the driver) ---- */
 typedef struct { int n; hu32 off[20], val[20]; } mvtx;
-typedef struct { u64 h[3]; int drawn, start, big, span, j; hu32 mode, raw; } mtri;
+/* h: the vertex SET (sorted hashes); s: the vertices as the setup unit takes them - sorted by
+ * sVy, a tie the higher slot first (86Box's voodoo_setup.c): its A (the start values) and the
+ * (A, B, C) its gradients are taken in. Part A's proofs compare h; part B's compare s too */
+typedef struct { u64 h[3], s[3]; int drawn, start, big, span, j; hu32 mode, raw; } mtri;
 #define MSPAN 160
 #define MTRI 8192
 typedef struct {
@@ -823,8 +826,21 @@ static void form(mrun *m, const mvtx *slot, hu32 mode, unsigned *pp, int start, 
     *pp = !*pp;
     if (m->ntri < MTRI) {
         mtri *t = &m->tri[m->ntri];
-        for (i = 0; i < 3; i++)
+        double ys[3];
+        int o3[3] = { 2, 1, 0 }, x;
+        ys[0] = y0;
+        ys[1] = y1;
+        ys[2] = y2;
+        for (i = 1; i < 3; i++)             /* the y sort: stable, from 2 1 0 */
+            for (j = i; j > 0 && ys[o3[j]] < ys[o3[j - 1]]; j--) {
+                x = o3[j];
+                o3[j] = o3[j - 1];
+                o3[j - 1] = x;
+            }
+        for (i = 0; i < 3; i++) {
             t->h[i] = vhash(&slot[i]);
+            t->s[i] = vhash(&slot[o3[i]]);
+        }
         for (i = 0; i < 2; i++)             /* the vertex SET: sorted */
             for (j = 0; j < 2 - i; j++)
                 if (t->h[j] > t->h[j + 1]) {
@@ -1977,7 +1993,8 @@ D2_FUNCS = ("static BOOL room_loop(", "static void credit_miss(", "static ULONG 
             "static BOOL credit_follow(", "BOOL VcrDd3dRoom(", "static void fast_arm(")
 D3_FUNCS = ("static void wu(", "static void wf(", "static ULONG vertex_seq(", "static BOOL emit(",
             "BOOL VcrDd3dTriangle(", "+static ULONG st_vertex(", "+static ULONG st_big(",
-            "+ULONG VcrDd3dStripStart(", "+ULONG VcrDd3dStripNext(", "+BOOL VcrDd3dSetupMode(",
+            "+ULONG VcrDd3dStripStart(", "+ULONG VcrDd3dStripNext(", "*ULONG VcrDd3dStripY(",
+            "+BOOL VcrDd3dSetupMode(",
             "void VcrDd3dTexScale(", "void VcrDd3dTexScale1(", "void VcrDd3dDrawTarget(",
             "void VcrDd3dDrawInit(")
 D3D_FUNCS = ("static WORD rw(", "static DWORD rd(", "static void vtx_plan(", "static BOOL prepare(",
@@ -2322,7 +2339,9 @@ def test_only_the_expected_definitions_changed_since_the_base_commit(tmp_path):
                                 "fn:cs_b_count", "fn:cs_b_tri", "fn:strip_b", "fn:strip_b_end",
                                 "fn:strip_b_log"},
         "display/vcrdd_3d.c": {"fn:VcrDd3dSetupMode", "fn:VcrDd3dStripNext",
-                               "fn:VcrDd3dStripStart", "fn:st_big", "fn:st_vertex"},
+                               "fn:VcrDd3dStripStart", "fn:st_big", "fn:st_vertex",
+                               # part B's y-tie rule (2026-12-24 review): the sVy word
+                               "fn:VcrDd3dStripY"},
         "display/vcrdd_2d.c": {"fn:fast_arm"},
         "display/vcrdd_3d.h": {"def:VCR3D_NO_MODE", "def:VCR3D_ST_BIG", "def:VCR3D_ST_FAIL",
                                "def:VCR3D_ST_OK", "def:VCR3D_ST_RESTART"},
@@ -2335,11 +2354,17 @@ def test_only_the_expected_definitions_changed_since_the_base_commit(tmp_path):
     wb = _fn(base_srcs["display/vcrdd_d3d.c"], "static HRESULT walk(")
     wn = _fn((KMD / "display/vcrdd_d3d.c").read_text(encoding="latin-1"), "static HRESULT walk(")
     assert wb.replace(_cases(wb), "@") == wn.replace(_cases(wn), "@")
-    # the headers the sides include: only the switch's bits and the guard's helper
+    # the headers the sides include: only the switch's bits, the guard's helper and part B's tie rule
     for rel, names in (("include/vcr_ioctl.h", {"def:VCR_FS_STRIP", "def:VCR_FS_AUTOSTRIP",
                                                 "def:VCR_FS_NOGUARD", "def:VCR_FS_IMPLEMENTED",
                                                 "def:VCR_FS_RESERVED"}),
-                       ("include/vcr_3dstrip.h", {"def:VCR_ST_GUARD_BITS", "fn:vcr_strip_big"}),
+                       ("include/vcr_3dstrip.h", {"def:VCR_ST_GUARD_BITS", "fn:vcr_strip_big",
+                                                  # part B's y-tie rule (2026-12-24 review)
+                                                  "def:VCR_ST_WHY_TIE", "struct:vcr_strip",
+                                                  "fn:vcr_strip_open", "fn:vcr_strip_start_",
+                                                  "fn:vcr_strip_cont_", "fn:vcr_strip_tri",
+                                                  "fn:vcr_strip_yeq", "fn:vcr_strip_ynan",
+                                                  "fn:vcr_strip_slot_", "fn:vcr_strip_ytie_"}),
                        ("include/vcr_events.h", {"def:VCR_EVENT_TABLE"})):
         a = defs((base_root / rel).read_text(encoding="latin-1"))
         b2 = defs((KMD / rel).read_text(encoding="latin-1"))

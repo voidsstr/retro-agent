@@ -8,9 +8,10 @@ Copies the part of the repo these tests read into <scratch dir>/repo (never muta
 tree it runs from; refuses a scratch dir inside it), runs the unmutated copy first (it
 must pass), then applies each mutation in turn, runs the tests named for it and restores
 the file. Prints CAUGHT or MISSED per mutation, with the failing tests. `mutrun.log`
-beside this file is the 2026-12-24 run: 29 of 29 caught - 25 of part B's, and part A's four
+beside this file is the 2026-12-24 run: 29 of 29 caught (and, after the review's y-tie rule,
+the four `planner-*`/`strip_b-gives-*`/`the-y-key-*` breakages: `mutrun_ytie.log`) - 25 of part B's, and part A's four
 whose lines part B changed, re-anchored (`g49a:`); part A's own runner ran its other 36 on
-this tree unchanged, 36 of 36 caught (`mutrun_g49a_here.log`). The 27 driver mutants of
+this tree unchanged, 36 of 36 caught (`mutrun_g49a_here.log`). The 35 driver mutants of
 tests/python/test_vcr_kmd_strip_b.py (MUTANTS: the planner, strip_b(), strip_b_end(),
 fast_arm(), the census, the logs) are part of that test itself and run with it. Needs cc and
 i686-w64-mingw32-gcc (test_vcr_kmd_strip_probe.py builds d3dprobe).
@@ -66,6 +67,8 @@ PR = KMD + "tools/d3dprobe.c"
 DD = KMD + "display/vcrdd_d3d.c"
 D2 = KMD + "display/vcrdd_2d.c"
 IO = KMD + "include/vcr_ioctl.h"
+ST = KMD + "include/vcr_3dstrip.h"
+E3 = KMD + "display/vcrdd_3d.c"
 
 MUT = [
     # name, file, old, new, [tests]
@@ -108,6 +111,17 @@ MUT = [
     ("strip_b-armed-with-bit-3-clear", DD, "    if (!(pd->d3d_fast & VCR_FS_AUTOSTRIP))\n        return 0;\n",
      "", [DP2_T, CENSUS_T]),
     ("census-part-b-culls-uncounted", DD, "    cp->culls += o->why == VCR_ST_WHY_CULL;\n", "", [CENSUS_T]),
+    # the y-tie rule (2026-12-24 review): the planner keeps the setup unit's y sort - the probe's
+    # y-tie plan (17 of 49, 0 reordered) and the native planner tests see a planner without it
+    ("planner-strip-step-ignores-a-tie", ST, "        if (y && vcr_strip_ytie_(s, 0, n, v, y)) {",
+     "        if (0) {", [PROBE_T, "native:test_vcr_kmd_strip"]),
+    ("planner-fan-step-ignores-a-tie", ST, "        if (y && vcr_strip_ytie_(s, 1, n, v, y)) {",
+     "        if (0) {", [PROBE_T, "native:test_vcr_kmd_strip"]),
+    ("strip_b-gives-the-planner-no-y", DD,
+     "vcr_strip_tri(&cp->st, id[0], id[1], id[2], cp->cull, yk, &o);",
+     "vcr_strip_tri(&cp->st, id[0], id[1], id[2], cp->cull, NULL, &o);", [D3D_T]),
+    ("the-y-key-without-the-bias", E3, "    x.f = ((const float *)v)[1] + d->xy_bias;",
+     "    x.f = ((const float *)v)[1];", [D3D_T]),
     # the switch: vcr_ioctl.h, fast_arm()
     ("implemented-without-bit-3", IO,
      "                                 VCR_FS_NORESERVE | VCR_FS_STRIP | VCR_FS_AUTOSTRIP | VCR_FS_NOGUARD)",

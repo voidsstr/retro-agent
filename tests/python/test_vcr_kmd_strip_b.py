@@ -49,7 +49,18 @@ per tree) with a third side and part B's own proofs:
    STARTs, sSetupMode's fan bit is never on outside a list (each list's mode
    writes counted against the oracle's), the census and 513 what 53/54 count
    what was sent, and where no list is part B's the stream is part A's
-   tree's register for register.
+   tree's register for register. And (the 2026-12-24 review) every triangle
+   is set up from the same (A, B, C) as the three-vertex stream's: the model
+   sorts the three slots by sVy as 86Box's setup unit does - a tie the higher
+   slot first - and part B's triangles must sort as the three-vertex
+   stream's do (P2_SORT), while the oracle STARTs a continuation whose slots
+   sort otherwise than the START's, or that has a NaN y (BW_TIE). Streams
+   with ties run in proof 2 only (t_ties: a quad grid on rows of one y, a
+   band strip, a fan with rim pairs on one y at both parities, two y's the
+   0.5 bias makes one, a NaN y, 400 random lists on two to four rows), so
+   proof 1's streams and digest are untouched; part A's strip and fan on the
+   same vertices are COUNTED (asort), not failed - part A applies no tie
+   rule and its stream is proven unchanged.
 
 3. A RECOVERED STALL COSTS ONE TRIANGLE. As part A's proof 3, for bit 3: at
    every write of a stream of lists, every third write of a longer one, once
@@ -57,8 +68,10 @@ per tree) with a third side and part B's own proofs:
    forms the three-vertex stream's own triangles in order, at most one short
    a recovery; in the chip's view only those; no vertex command after a reset
    before the state, no DRAW before its BEGIN; the census counts what was
-   drawn; and with bit 3 clear the recovery is part A's tree's. What the chip
-   lost to one recovery is measured (STATSB3 chip1_b, chip1_c).
+   drawn; with bit 3 clear the recovery is part A's tree's; and in a stream
+   of lists with ties (the last), what is drawn is set up from the
+   three-vertex stream's (A, B, C) (P3_SORT). What the chip lost to one
+   recovery is measured (STATSB3 chip1_b, chip1_c).
 
 Every check names a category (P1_TRACE, P2_PATTERN, P2_GUARD, P2_FAN,
 P3_LOST, ...); the mutation tests break the driver on purpose and assert
@@ -89,15 +102,18 @@ PART_A_GREP = "^vcr-kmd D3D G49 part A (clean-room lane): a stall the FIFO guard
 FROZEN_B = "21b901b36e344118d50b4a8f88a736f5"
 FROZEN_B_LINES = 20249
 FROZEN_B_QUICK = "b8e869effef2d2e6826709aa25a8865b"
-# what the full run exercised at least (STATSB; 2026-12-24 measured blive 21157, bcont 141931,
-# bfan_cont 46055, bswitch 23397, bcull_drawn 51884, bculled 52044, bcull_starts 6626, brestart
-# 2807, btrips 5010, bgave_live 4238, brefused 287, bskipped 4214, brepeat 7035, alive 502,
-# both 251, p2 20870, p2_pa 528)
+# what the full run exercised at least (STATSB; 2026-12-24, with the y-tie rule and t_ties,
+# measured blive 21978, bcont 140414, bfan_cont 48332, bswitch 23083, bcull_drawn 51258, bculled
+# 51991, bcull_starts 7370, brestart 2807, btrips 5010, bgave_live 4238, brefused 287, bskipped
+# 4306, brepeat 7519, alive 504, both 251, p2 21692, p2_pa 529; btie 9860 tie STARTs, btie_cont
+# 3787 continued triangles with two vertices on one y, asort 6 - part A's continued triangles
+# on t_ties' band and fan set up from another (A, B, C), counted: the sort model sees it)
 FLOORS = {"blive": 15000, "bcont": 100000, "bfan_cont": 30000, "bswitch": 15000, "bcull_drawn": 35000,
           "bculled": 35000, "bcull_starts": 4500, "brestart": 2000, "btrips": 3500, "bgave_live": 3000,
           "brefused": 200, "bskipped": 3000, "brepeat": 5000, "alive": 350, "both": 150, "p2": 15000,
-          "p2_pa": 350}
-# STATSB3 (measured p3 8128, recov_b 8839, recov_c 15502, rec_mid 1919)
+          "p2_pa": 350, "btie": 7000, "btie_cont": 2500, "asort": 1}
+# STATSB3 (measured p3 14842, recov_b 18966, recov_c 28281, rec_mid 5625; before the tied
+# stream was added 8128, 8839, 15502, 1919)
 FLOORS3 = {"p3": 6000, "recov_b": 6000, "recov_c": 10000, "rec_mid": 1300}
 # the most ONE recovery cost the chip on each path (STATSB3), measured: the three-vertex path
 # 3 triangles, bit 3 6 - part A's bit 2 measured 6 too (test_vcr_kmd_strip_a.py CHIP1)
@@ -177,6 +193,10 @@ static struct {
     long p1, p1_pa, p1_base, p2, p2_pa, blive, alive, both, bcont, bfan_cont, bswitch,
         bcull_drawn, bculled, bcull_starts, brestart, btrips, bgave, bgave_live, brefused,
         bskipped, brepeat;
+    /* the y sort (2026-12-24 review): part B's tie STARTs, its continued triangles with two
+     * vertices on one y (the rule let them through), and part A's continued triangles set up
+     * from another (A, B, C) than the three-vertex stream's - its own exposure, measured */
+    long btie, btie_cont, asort;
     /* proof 3, [0] the three-vertex path and [1] bit 3 */
     long p3, p3_pa, recov[2], lost[2], chip_lost[2], chip1[2], rec_mid;
 } ST;
@@ -198,6 +218,11 @@ static int same_tri(const mtri *a, const mtri *b)
 {
     return a->h[0] == b->h[0] && a->h[1] == b->h[1] && a->h[2] == b->h[2] && a->drawn == b->drawn &&
            a->mode == b->mode && a->span == b->span;
+}
+/* set up from the same (A, B, C): the setup unit's y sort of the slots (the model's s) */
+static int same_sort(const mtri *a, const mtri *b)
+{
+    return a->s[0] == b->s[0] && a->s[1] == b->s[1] && a->s[2] == b->s[2];
 }
 /* ref against b: the trace entry by entry, the counters, every log line */
 static void cmp_run(const snap *ref, const snap *b, const char *ct, const char *cr, const char *cl,
@@ -317,15 +342,51 @@ static int a_live(int sp, hu32 word)
  * and the slot it drops is the OLDEST (a strip step: SM_FAN clear) or the SECOND-OLDEST (a
  * fan step: SM_FAN set) - never the newest. With culling on, the chip takes the area sign in
  * slot order, inverted when m (the triangles since sBeginTriCMD) is odd: the same decision as
- * Direct3D's exactly when the permutation from D3D order to the slots has m's parity. A
- * repeated index, `single` (after the S/W guard), no strip open, any other sharing, or the
- * wrong parity: a START, the fan bit as it is ---- */
-enum { BW_CONT = 0, BW_REPEAT, BW_SINGLE, BW_OPEN, BW_EDGE, BW_CULL };
+ * Direct3D's exactly when the permutation from D3D order to the slots has m's parity. And
+ * (the 2026-12-24 review) the setup unit sets a triangle up from its slots SORTED by sVy - a
+ * vertex's y plus the builder's 0.5 bias - a tie the higher slot first (86Box's
+ * voodoo_setup.c): a continuation whose slots sort into another (A, B, C) than the START's
+ * slots 0 1 2 (the triangle in D3D order) would get another vertex's start values. A
+ * repeated index, `single` (after the S/W guard), no strip open, any other sharing, the
+ * wrong parity, another sort or a NaN y: a START, the fan bit as it is. The generator
+ * (gen_walk) runs it with no y (noties): it makes index patterns, it predicts nothing ---- */
+enum { BW_CONT = 0, BW_REPEAT, BW_SINGLE, BW_OPEN, BW_EDGE, BW_CULL, BW_TIE };
 typedef struct {
-    int open, single, fan, m;
+    int open, single, fan, m, noties;
     hu32 sl[3], ag[3], nage, ti;
-    int modes, culls, switches, restarts, repeats, skipped;
+    int modes, culls, switches, restarts, repeats, skipped, ties;
 } borc;
+/* a vertex's sVy, the single the builder writes: y + 0.5 */
+static float bo_y(hu32 id)
+{
+    hvtx v;
+    v_get(id, &v);
+    return v.y + 0.5f;
+}
+/* the setup unit's y sort of the vertices in slots sl[0..2] (a strict compare, so a tie
+ * keeps the higher slot first): abc = A B C. 1: a y is NaN */
+static int bo_sort(const hu32 sl[3], hu32 abc[3])
+{
+    float y[3];
+    int o[3] = { 2, 1, 0 }, i, j, t;
+    for (i = 0; i < 3; i++)
+        if (isnan(y[i] = bo_y(sl[i])))
+            return 1;
+    for (i = 1; i < 3; i++)
+        for (j = i; j > 0 && y[o[j]] < y[o[j - 1]]; j--) {
+            t = o[j];
+            o[j] = o[j - 1];
+            o[j - 1] = t;
+        }
+    for (i = 0; i < 3; i++)
+        abc[i] = sl[o[i]];
+    return 0;
+}
+static int bo_tied(const hu32 v[3])         /* two of the three on one sVy */
+{
+    float a = bo_y(v[0]), b = bo_y(v[1]), c = bo_y(v[2]);
+    return a == b || b == c || a == c;
+}
 typedef struct { int start, fan, why, restart; } bstep;
 static void bo_open(borc *o) { memset(o, 0, sizeof *o); }
 static void bo_start(borc *o, hu32 a, hu32 b, hu32 c)
@@ -397,6 +458,13 @@ static int bo_decide(const borc *o, hu32 a, hu32 b, hu32 c, int cull, int *why, 
         *why = BW_CULL;
         return 0;
     }
+    if (!o->noties) {                       /* the slots after the step, sorted, against the START's */
+        hu32 s0[3], s1[3];
+        if (bo_sort(v, s0) || bo_sort(P, s1) || memcmp(s0, s1, sizeof s0)) {
+            *why = BW_TIE;
+            return 0;
+        }
+    }
     *why = BW_CONT;
     return *r == lo ? 1 : 2;
 }
@@ -433,6 +501,7 @@ static void bo_step(borc *o, hu32 a, hu32 b, hu32 c, int cull, int big, bstep *s
     if (big)
         o->single = 1;
     o->culls += why == BW_CULL;
+    o->ties += why == BW_TIE;
     o->restarts += s->restart;
 }
 
@@ -448,6 +517,7 @@ static void gen_walk(hu32 n, hu32 V, int cull, hu32 *ix)
     borc o;
     hu32 k;
     bo_open(&o);
+    o.noties = 1;                           /* patterns only: the stream is generated as before */
     for (k = 0; k < n; k++) {
         hu32 *t = ix + 3 * k, r = rnd() % 100, lo = 0, hi = 0, mid, q, nn = 0, rot;
         int found = 0, tries;
@@ -654,7 +724,7 @@ static void proof2b(hu32 word, const char *count_name)
 {
     hu32 w0 = K.word, armed = armed_new(word);
     int i, sp, ti, gave, guard = !(armed & FS_NOGUARD), bit2 = (armed & FS_STRIP) != 0;
-    int any_b = 0, any_a = 0, pbad = 0;
+    int any_b = 0, any_a = 0, pbad = 0, sbad = 0;
     long b_tris = 0, b_starts = 0, b_conts = 0, b_modes = 0, b_culls = 0, b_ref = 0;
     long bl_spans = 0, bl_tris = 0, bl_cmds = 0, bl_big = 0;
     long al_spans = 0, al_tris = 0, al_cmds = 0, al_big = 0;
@@ -795,6 +865,18 @@ static void proof2b(hu32 word, const char *count_name)
                 starts++;
             else
                 conts++;
+            /* the y sort: every triangle set up from the three-vertex stream's (A, B, C) - but
+             * part A's, whose continuations predate the rule (counted, not failed) */
+            if (MA.ntri == MB.ntri && !same_sort(t, &MA.tri[ti])) {
+                if (la) {
+                    ST.asort++;
+                } else if (!sbad) {
+                    fail("P2_SORT", "span %d (op %u) triangle %d (%s): set up from another (A, B, C) "
+                         "than the three-vertex stream's", sp, X[sp].op, t->j,
+                         t->start ? "START" : "CONT");
+                    sbad = 1;
+                }
+            }
             if (lb) {
                 const bspan *b = &BS[sp];
                 bstep s;
@@ -811,6 +893,8 @@ static void proof2b(hu32 word, const char *count_name)
                 }
                 bo_step(&o, b->id[o.ti][0], b->id[o.ti][1], b->id[o.ti][2], (int)b->cull,
                         guard && t->big, &s);
+                if (!s.start && bo_tied(b->id[o.ti]))
+                    ST.btie_cont++;         /* continued with two on one y: the slot order kept */
                 o.ti++;
                 want = s.start;
                 wfan = s.fan;
@@ -872,6 +956,7 @@ static void proof2b(hu32 word, const char *count_name)
             ST.bcull_starts += o.culls;
             ST.brestart += o.restarts;
             ST.brepeat += o.repeats;
+            ST.btie += o.ties;
             ST.bskipped += o.skipped;
         }
         if (la && formed) {
@@ -1292,6 +1377,162 @@ static void t_random(int ncases)
     K.prof_on = 0;
 }
 
+/* ties (the 2026-12-24 review): lists with vertices on one y. The setup unit sorts a
+ * triangle's three vertices by sVy and breaks a tie by the slot, so a continuation that leaves
+ * a tied pair in the other slot order than a START's is set up from another (A, B, C): the
+ * planner STARTs it (VCR_ST_WHY_TIE), the oracle too (BW_TIE), and the model checks every
+ * triangle's (A, B, C) against the three-vertex stream's (P2_SORT). Proof 2 only - bit 3 clear
+ * is proof 1's, whose streams carry the y-grid already - so no D line, and the rng put back:
+ * every other stream is as it was */
+static void v_xy(hu32 i, float x, float y)
+{
+    hvtx v;
+    v_get(i, &v);
+    v.x = x;
+    v.y = y;
+    v_put(i, &v);
+}
+/* a band at `s`: n + 2 vertices, the even ones on row y0, the odd ones on row y1 (a strip's
+ * triangles each have two on one row) */
+static void v_band(hu32 s, hu32 n, float y0, float y1)
+{
+    hu32 i;
+    for (i = 0; i < n + 2; i++)
+        v_xy(s + i, 32.0f + 12.0f * (float)(i / 2), (i & 1) ? y1 : y0);
+}
+/* the tied fan at `s`: the pivot on the first rim vertex's y; rim pairs on one y at both
+ * parities - (3,4) kept in slot order by the fan steps, (4,5) not */
+static void v_tfan(hu32 s)
+{
+    static const float xy[8][2] = { { 100, 100 }, { 160, 100 }, { 150, 130 }, { 120, 150 },
+                                    { 80, 150 },  { 50, 150 },  { 40, 110 },  { 60, 70 } };
+    hu32 i;
+    for (i = 0; i < 8; i++)
+        v_xy(s + i, xy[i][0], xy[i][1]);
+}
+static void t_ties(void)
+{
+    static const hu32 W[] = { 0x19, 0x1d, 0x119 };
+    hu32 rng0 = rng, k, i, il2;
+    char nm[80];
+    /* named (COUNT): a quad grid on rows of one y, IL and IL2 */
+    for (il2 = 0; il2 < 2; il2++) {
+        hu32 s = il2 ? 3 : 0;
+        bb_begin(16 + s, 40, 2);
+        v_random(0);
+        v_grid(s, 2, 24.0f, 16.0f);
+        gen(SH_GRID, 12, 16, IX);
+        if (il2)
+            bb_il2(s, 12, IX);
+        else
+            bb_il(12, IX);
+        b_end();
+        cname = il2 ? "ytie-grid12-il2" : "ytie-grid12";
+        for (i = 0; i < 3; i++)
+            proof2b(W[i], cname);
+    }
+    /* a band strip, culling on and off */
+    for (k = 0; k < 2; k++) {
+        bb_begin(16, 40, 2);
+        v_random(0);
+        v_band(0, 8, 40.0f, 72.0f);
+        if (k)
+            bb_rs(22, 1);
+        gen(SH_STRIP, 8, 16, IX);
+        bb_il(8, IX);
+        b_end();
+        cname = k ? "ytie-band8-nocull" : "ytie-band8";
+        for (i = 0; i < 3; i++)
+            proof2b(W[i], cname);
+    }
+    /* the tied fan */
+    bb_begin(16, 40, 2);
+    v_random(0);
+    v_tfan(0);
+    gen(SH_FAN, 6, 16, IX);
+    bb_il(6, IX);
+    b_end();
+    cname = "ytie-fan6";
+    for (i = 0; i < 3; i++)
+        proof2b(W[i], cname);
+    /* the bias makes two y's one: 2^23 + 1 and 2^23 + 2 are one sVy (2^23 + 2), so a band
+     * whose odd row alternates the two ties where the raw y's do not */
+    bb_begin(16, 40, 2);
+    v_random(0);
+    v_band(0, 8, 8388640.0f, 8388609.0f);
+    for (i = 3; i < 10; i += 4)
+        v_xy(i, 32.0f + 12.0f * (float)(i / 2), 8388610.0f);
+    gen(SH_STRIP, 8, 16, IX);
+    bb_il(8, IX);
+    b_end();
+    cname = "ytie-bias8";
+    for (i = 0; i < 3; i++)
+        proof2b(W[i], cname);
+    /* a NaN y: no triangle with it continues */
+    bb_begin(16, 40, 2);
+    v_random(0);
+    {
+        hvtx v;
+        v_get(3, &v);
+        v.y = NAN;
+        v_put(3, &v);
+    }
+    gen(SH_STRIP, 6, 16, IX);
+    bb_il(6, IX);
+    b_end();
+    cname = "ytie-nan6";
+    for (i = 0; i < 3; i++)
+        proof2b(W[i], cname);
+    /* part A's strip and fan on the same band and fan, with bit 2 (0x1d): part A applies no
+     * tie rule - its stream is proven unchanged - so its continued triangles may be set up from
+     * another (A, B, C): counted (asort), the measure of part A's own exposure, not failed */
+    bb_begin(20, 40, 2);
+    v_random(0);
+    v_band(0, 8, 40.0f, 72.0f);
+    v_tfan(10);
+    prim(19, 0, 8);
+    prim(21, 10, 6);
+    b_end();
+    cname = "ytie-parta";
+    proof2b(0x1d, cname);
+    /* random: every shape with its vertices on two to four rows (some on a band), IL and IL2,
+     * every cull mode, stages 0-2, the payload and period varied */
+    for (k = 0; k < (quick ? 60u : 400u); k++) {
+        hu32 V = 8 + rnd() % 40, rows = 2 + rnd() % 3, n = 1 + rnd() % 30, s = 0;
+        int kind = (int)(rnd() % SH_NSHAPES);
+        il2 = rnd() & 1;
+        if (il2)
+            s = rnd() % 4;
+        bb_begin(V + s, rnd() % 4 == 0 ? 44 : 40, rnd() % 3);
+        v_random(0);
+        if (k % 5 == 4) {
+            v_band(s, V - 2, 24.0f, 64.0f);
+        } else {
+            for (i = 0; i < V + s; i++) {
+                hvtx v;
+                v_get(i, &v);
+                v.y = 24.0f + 40.0f * (float)(rnd() % rows);
+                v_put(i, &v);
+            }
+        }
+        bb_rs(22, rnd() % 4);
+        gen(kind, n, V, IX);
+        if (il2)
+            bb_il2(s, n, IX);
+        else
+            bb_il(n, IX);
+        b_end();
+        K.period = k % 3 == 0 ? 0 : k % 3 == 1 ? 3 : 7;
+        K.prof_on = (k >> 1) & 1;
+        snprintf(nm, sizeof nm, "ytie-random-%u", k);
+        cname = nm;
+        proof2b(0x19, NULL);
+        proof2b(P2W[k % NP2], NULL);
+    }
+    K.prof_on = 0;
+    rng = rng0;
+}
+
 /* ---- proof 3: a stall the FIFO guard RECOVERS (part A's proof 3, for bit 3). Runs after
  * every other proof: it consumes rnd() and prints no D line ---- */
 static snap SR;
@@ -1329,6 +1570,24 @@ static int subseq(const mrun *a, const mrun *b)
     }
     return 1;
 }
+/* b's triangles matched to a's as subseq() matches them: each in a list part B took set up
+ * from its match's (A, B, C) - the y sort (2026-12-24 review) */
+static int sort_kept(const mrun *a, const mrun *b)
+{
+    int i, j = 0;
+    if (a->ntri > MTRI || b->ntri > MTRI)
+        return 0;
+    for (i = 0; i < b->ntri; i++) {
+        while (j < a->ntri && !same_tri(&a->tri[j], &b->tri[i]))
+            j++;
+        if (j == a->ntri)
+            return 0;
+        if (b_part(b->tri[i].span) && !same_sort(&a->tri[j], &b->tri[i]))
+            return 0;
+        j++;
+    }
+    return 1;
+}
 static void p3_path(const char *path, const snap *s, mrun *m, hu32 word, int bit3)
 {
     int lost, sp, i;
@@ -1344,6 +1603,9 @@ static void p3_path(const char *path, const snap *s, mrun *m, hu32 word, int bit
     if (!subseq(&MR, m))
         fail("P3_TRIS", "%s: %d triangles, not the three-vertex stream's %d in order", path,
              m->ntri, MR.ntri);
+    else if (!sort_kept(&MR, m))
+        fail("P3_SORT", "%s: a triangle set up from another (A, B, C) than the three-vertex "
+             "stream's", path);
     lost = MR.ntri - m->ntri;
     if (lost > (int)s->r.recov)
         fail("P3_LOST", "%s: %d triangle(s) lost to %u recovered stall(s)", path, lost, s->r.recov);
@@ -1401,6 +1663,8 @@ static void p3_path(const char *path, const snap *s, mrun *m, hu32 word, int bit
     if (!subseq(&MR, m))
         fail("P3_CHIP", "%s: the chip set up %d triangles, not the three-vertex stream's %d in "
              "order", path, m->ntri, MR.ntri);
+    else if (!sort_kept(&MR, m))
+        fail("P3_SORT", "%s, the chip's view: a triangle set up from another (A, B, C)", path);
     if (m->stale)
         fail("P3_RESET", "%s, the chip's view: %d stale vertex command(s)", path, m->stale);
     ST.chip_lost[bit3] += MR.ntri - m->ntri;
@@ -1544,6 +1808,23 @@ static void t_recover(void)
         }
     }
     K.prof_on = 0;
+    /* ties (2026-12-24 review), last: a quad grid on rows of one y, a band (IL2) and the tied
+     * fan (IL2) - a stall anywhere, and the (A, B, C) of what is drawn still the three-vertex
+     * stream's (P3_SORT) */
+    bb_begin(30, 40, 2);
+    v_random(0);
+    v_grid(0, 2, 24.0f, 16.0f);
+    v_band(12, 8, 40.0f, 72.0f);
+    v_tfan(22);
+    gen(SH_GRID, 12, 12, IX);
+    bb_il(12, IX);
+    gen(SH_STRIP, 8, 10, IX);
+    bb_il2(12, 8, IX);
+    gen(SH_FAN, 6, 8, IX);
+    bb_il2(22, 6, IX);
+    b_end();
+    K.period = 3;
+    p3_every_write("recover-ytie", quick ? 5 : 1);
 }
 
 int main(int argc, char **argv)
@@ -1563,14 +1844,15 @@ int main(int argc, char **argv)
     t_sequences();
     t_stalls();
     t_random(quick ? 120 : 700);
+    t_ties();                           /* proof 2 only, the rng put back */
     t_recover();                        /* last: see proof 3 */
     printf("STATSB p1=%ld p1_pa=%ld p1_base=%ld p2=%ld p2_pa=%ld blive=%ld alive=%ld both=%ld "
            "bcont=%ld bfan_cont=%ld bswitch=%ld bcull_drawn=%ld bculled=%ld bcull_starts=%ld "
            "brestart=%ld btrips=%ld bgave=%ld bgave_live=%ld brefused=%ld bskipped=%ld "
-           "brepeat=%ld\n", ST.p1, ST.p1_pa, ST.p1_base, ST.p2, ST.p2_pa, ST.blive, ST.alive,
-           ST.both, ST.bcont, ST.bfan_cont, ST.bswitch, ST.bcull_drawn, ST.bculled,
-           ST.bcull_starts, ST.brestart, ST.btrips, ST.bgave, ST.bgave_live, ST.brefused,
-           ST.bskipped, ST.brepeat);
+           "brepeat=%ld btie=%ld btie_cont=%ld asort=%ld\n", ST.p1, ST.p1_pa, ST.p1_base, ST.p2,
+           ST.p2_pa, ST.blive, ST.alive, ST.both, ST.bcont, ST.bfan_cont, ST.bswitch,
+           ST.bcull_drawn, ST.bculled, ST.bcull_starts, ST.brestart, ST.btrips, ST.bgave,
+           ST.bgave_live, ST.brefused, ST.bskipped, ST.brepeat, ST.btie, ST.btie_cont, ST.asort);
     printf("STATSB3 p3=%ld p3_pa=%ld recov_b=%ld recov_c=%ld lost_b=%ld lost_c=%ld rec_mid=%ld "
            "chip_lost_b=%ld chip_lost_c=%ld chip1_b=%ld chip1_c=%ld\n", ST.p3, ST.p3_pa, ST.recov[1],
            ST.recov[0], ST.lost[1], ST.lost[0], ST.rec_mid, ST.chip_lost[1], ST.chip_lost[0],
@@ -1687,10 +1969,12 @@ def test_the_proof_exercised_what_it_claims(proof):
     """STATSB: lists part B took, continued triangles (strip and fan steps,
     mode switches inside a list, culled and drawn under culling), culling
     restarts, the guard's restarts and trips, repeats and skipped triangles,
-    engines given up with part B live, lists refused, both parts in one run -
-    and every proof-1 run compared with part A's tree. STATSB3: stalls
-    recovered on each path, and lists drawn on after a recovery in their
-    middle."""
+    engines given up with part B live, lists refused, both parts in one run,
+    the y-tie rule's STARTs and the continued triangles with a tied pair it
+    let through, part A's tied triangles set up from another (A, B, C) (its
+    own exposure: counted, and the proof that the sort model sees one) - and
+    every proof-1 run compared with part A's tree. STATSB3: stalls recovered
+    on each path, and lists drawn on after a recovery in their middle."""
     rc, out, have_base, have_pa = proof
     st = _stats(out, "STATSB")
     for k, floor in FLOORS.items():
@@ -1755,7 +2039,24 @@ def test_autostrip_sends_fewer_vertices_and_starts_where_it_must(proof):
         first triangle is a strip's odd one, so the next is a fan step: 10 of
         18, two mode writes;
       - bits 2 and 3: a part A fan, a fan list and a part A strip all
-        continue (18 of 36); bit 3 alone only the list (30)."""
+        continue (18 of 36); bit 3 alone only the list (30).
+    The y-tie rule (2026-12-24 review; the setup unit sorts by sVy, a tie
+    the higher slot first, so a continuation may keep a tied pair in the
+    other slot order than the START that drew the triangle before):
+      - the 3x2 grid on rows of one y: in row 0 every strip step STARTs (it
+        writes the new vertex into a lower slot than the kept vertex on its
+        row) and the fan steps continue; row 1 STARTs every triangle - 32 of
+        36, not 16;
+      - a band strip (even vertices on one row, odd on another): every odd
+        triangle STARTs, every even one after the first continues as a fan
+        step - 18 of 24, with culling on or off; the same where the odd row's
+        y's differ but the 0.5 bias makes them one (2^23 + 1 and 2^23 + 2);
+      - a fan: its pivot stays in slot 0, so a tie with the pivot never
+        matters; a rim pair on one y continues where the fan steps keep it
+        in slot order (3, 4) and STARTs where not (4, 5) - 10 of 18;
+      - a NaN y: the three triangles with it START - 14 of 18;
+      - part A's strip and fan on the same band and fan continue everything
+        (18 of 42): part A applies no rule (counted in STATSB asort)."""
     rc, out, _, _ = proof
     got = A._counts(out)
     want = {
@@ -1772,6 +2073,14 @@ def test_autostrip_sends_fewer_vertices_and_starts_where_it_must(proof):
         ("il-fanstrip8", "19"): (24, 10, 4, "SCCCCCCC"), ("il2-fanstrip8", "19"): (24, 10, 4, "SCCCCCCC"),
         ("il-split3-3", "19"): (18, 10, 2, "SCCSCC"),
         ("mix-a-b", "19"): (36, 30, 2, "SSSSSCCCSSSS"), ("mix-a-b", "1d"): (36, 18, 4, "SCCCSCCCSCCC"),
+        # the y-tie rule (2026-12-24 review)
+        ("ytie-grid12", "19"): (36, 32, 2, "SSCSCSSSSSSS"),
+        ("ytie-grid12-il2", "1d"): (36, 32, 2, "SSCSCSSSSSSS"),
+        ("ytie-grid12", "119"): (36, 32, 2, "SSCSCSSSSSSS"),
+        ("ytie-band8", "19"): (24, 18, 2, "SSCSCSCS"), ("ytie-band8-nocull", "19"): (24, 18, 2, "SSCSCSCS"),
+        ("ytie-bias8", "19"): (24, 18, 2, "SSCSCSCS"),
+        ("ytie-fan6", "19"): (18, 10, 2, "SCCSCC"), ("ytie-nan6", "19"): (18, 14, 2, "SSSSCC"),
+        ("ytie-parta", "1d"): (42, 18, 2, "SCCCCCCCSCCCCC"),
     }
     for key, (ref, new, modew, pat) in want.items():
         assert key in got, (key, sorted(got))
@@ -1787,8 +2096,11 @@ def test_only_part_b_changed_since_part_a(tmp_path):
     only definitions that differ are part B's (strip_b, strip_b_end,
     strip_b_log, cs_b_count and cs_b_tri, which now counts through it), the
     walk's two list loops, ctx_free (one call), the two structs' fields,
-    fast_arm and the switch's bits and event text; every other function -
-    vcrdd_3d.c's emitters among them - is byte for byte part A's."""
+    fast_arm and the switch's bits and event text, and the y-tie rule of the
+    2026-12-24 review - VcrDd3dStripY (the sVy word, in the FPU file) and the
+    planner's slot tracking and tie check in vcr_3dstrip.h (vcr_strip_seq,
+    part A's, untouched); every other function - vcrdd_3d.c's emitters among
+    them - is byte for byte part A's."""
     pa = _part_a_commit()
     p = _git_tree(pa, tmp_path) if pa else None
     if p is None:
@@ -1811,7 +2123,7 @@ def test_only_part_b_changed_since_part_a(tmp_path):
         "display/vcrdd_d3d.c": {"fn:cs_b_count", "fn:cs_b_tri", "fn:strip_b", "fn:strip_b_end",
                                 "fn:strip_b_log", "fn:ctx_free", "fn:walk", "struct:cs_prim",
                                 "struct:vcr_d3dctx"},
-        "display/vcrdd_3d.c": set(),
+        "display/vcrdd_3d.c": {"fn:VcrDd3dStripY"},
         "display/vcrdd_2d.c": {"fn:fast_arm"},
         "display/vcrdd_3d.h": set(),
     }
@@ -1832,7 +2144,11 @@ def test_only_part_b_changed_since_part_a(tmp_path):
     for rel, names in (("include/vcr_ioctl.h", {"def:VCR_FS_AUTOSTRIP", "def:VCR_FS_NOGUARD",
                                                 "def:VCR_FS_IMPLEMENTED", "def:VCR_FS_RESERVED"}),
                        ("include/vcr_events.h", {"def:VCR_EVENT_TABLE"}),
-                       ("include/vcr_3dstrip.h", set())):
+                       ("include/vcr_3dstrip.h", {"def:VCR_ST_WHY_TIE", "struct:vcr_strip",
+                                                  "fn:vcr_strip_open", "fn:vcr_strip_start_",
+                                                  "fn:vcr_strip_cont_", "fn:vcr_strip_tri",
+                                                  "fn:vcr_strip_yeq", "fn:vcr_strip_ynan",
+                                                  "fn:vcr_strip_slot_", "fn:vcr_strip_ytie_"})):
         a = defs((pa_root / rel).read_text(encoding="latin-1"))
         b2 = defs((KMD / rel).read_text(encoding="latin-1"))
         assert {k for k in set(a) | set(b2) if a.get(k) != b2.get(k)} == names, rel
@@ -1864,7 +2180,7 @@ MUTANTS = {
     # the planner (vcr_3dstrip.h): the census runs it with every word, so a planner fault
     # moves bit-3-clear counters too - the catch that matters is the chip's triangles
     "continue-on-a-non-shared-edge": (
-        S3, "    if (x != s->c && y != s->c) {\n        vcr_strip_start_(s, s->fan, a, b, c, "
+        S3, "    if (x != s->c && z != s->c) {\n        vcr_strip_start_(s, s->fan, a, b, c, "
             "VCR_ST_WHY_EDGE, o);\n        return;\n    }\n", "", {"P2_TRIS", "P2_PATTERN"}),
     "wrong-parity-after-a-fan-to-strip-switch": (
         S3, "        vcr_strip_cont_(s, 0, n, s->odd ^ 1u, o);",
@@ -1875,6 +2191,24 @@ MUTANTS = {
         {"P2_TRIS", "P2_PATTERN"}),
     "never-continue": (
         S3, "    if (s->single || s->c == VCR_ST_NONE) {", "    if (1) {", {"P2_PATTERN"}),
+    # the y-tie rule (2026-12-24 review): the setup unit sorts a triangle by sVy, a tie the
+    # higher slot first - a continuation that leaves a tied pair in the other slot order than
+    # a START's is set up from another (A, B, C): P2_SORT sees it, the oracle (BW_TIE) too
+    "a-strip-step-ignores-a-tie": (
+        S3, "        if (y && vcr_strip_ytie_(s, 0, n, v, y)) {", "        if (0) {",
+        {"P2_SORT", "P2_PATTERN"}),
+    "a-fan-step-ignores-a-tie": (
+        S3, "        if (y && vcr_strip_ytie_(s, 1, n, v, y)) {", "        if (0) {",
+        {"P2_SORT", "P2_PATTERN"}),
+    "the-new-vertex-tracked-in-the-wrong-slot": (
+        S3, "    unsigned p = fan ? s->pb : s->pa;   /* the slot n goes to */",
+        "    unsigned p = fan ? s->pa : s->pb;   /* the slot n goes to */", {"P2_SORT", "P2_PATTERN"}),
+    "a-tie-checks-the-slots-the-wrong-way": (
+        S3, "                vcr_strip_slot_(s, n, p, v[i]) > vcr_strip_slot_(s, n, p, v[j]))",
+        "                vcr_strip_slot_(s, n, p, v[i]) < vcr_strip_slot_(s, n, p, v[j]))",
+        {"P2_SORT", "P2_PATTERN"}),
+    "a-nan-y-continues": (
+        S3, "        if (vcr_strip_ynan(y[i]))\n            return 1;\n", "", {"P2_PATTERN"}),
     # strip_b (vcrdd_d3d.c)
     "arm-with-bit-3-clear": (
         D3D, "    if (!(pd->d3d_fast & VCR_FS_AUTOSTRIP))\n        return 0;\n", "", {"P1_TRACE", "P1_LIVE"}),
@@ -1929,6 +2263,15 @@ MUTANTS = {
         D3D, "strip_b(w, &cp, n, p, 6, s)", "strip_b(w, &cp, n, p, 6, 0)", {"P2_TRIS"}),
     "il-read-with-il2s-record": (
         D3D, "strip_b(w, &cp, n, p, 8, 0)", "strip_b(w, &cp, n, p, 6, 0)", {"P2_TRIS"}),
+    "strip_b-gives-the-planner-no-y": (
+        D3D, "vcr_strip_tri(&cp->st, id[0], id[1], id[2], cp->cull, yk, &o);",
+        "vcr_strip_tri(&cp->st, id[0], id[1], id[2], cp->cull, NULL, &o);", {"P2_SORT", "P2_PATTERN"}),
+    "the-y-keys-of-one-vertex": (
+        D3D, "            yk[q] = VcrDd3dStripY(&w->d, w->vb + id[q] * w->stride);",
+        "            yk[q] = VcrDd3dStripY(&w->d, w->vb + id[0] * w->stride);", {"P2_PATTERN"}),
+    "the-y-key-without-the-bias": (
+        "display/vcrdd_3d.c", "    x.f = ((const float *)v)[1] + d->xy_bias;",
+        "    x.f = ((const float *)v)[1];", {"P2_SORT", "P2_PATTERN"}),
     "53-without-a-list": (
         D3D, "    if (c->au_live_prims)\n        VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 53,",
         "    if (1)\n        VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 53,", {"P1_LOG"}),

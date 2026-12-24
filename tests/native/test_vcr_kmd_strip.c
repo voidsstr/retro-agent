@@ -27,6 +27,15 @@
  * previous triangle as sent after a START) - re-implemented here from that
  * description, not from any vendor source.
  *
+ * And the y sort (part B's tie rule, the review of 2026-12-24): the model
+ * also sets each triangle up from its vertices sorted by y, a tie putting
+ * the HIGHER physical slot first - what 86Box's voodoo_setup.c does, pinned
+ * below on all 13 weak orderings of three y's. A triangle's start values
+ * and gradients come from that (A, B, C), so with the y keys the planner
+ * must give every triangle the (A, B, C) the three-vertex stream gives it;
+ * without them (the census's shadow) it does not, on tied rows, and the
+ * tests say so. And every tie START is one that sort needed.
+ *
  * And the continuation guard's threshold (vcr_strip_big, section 4.2, G49
  * part A 2026-12-24): decided on an IEEE single's bits, checked here against
  * the host's own float compare - every edge and 2^24 random words - with the
@@ -64,6 +73,7 @@ static unsigned rnd(void)                   /* xorshift32: the same run every ti
 /* ---- vertices: integer screen positions, y down ------------------------------------- */
 #define MAXV 8192
 static long long VX[MAXV], VY[MAXV];
+static float VF[MAXV];          /* the y the setup unit sorts on (sVy): VY, or -0, or a NaN */
 
 static void random_positions(unsigned nv)
 {
@@ -71,7 +81,30 @@ static void random_positions(unsigned nv)
     for (i = 0; i < nv; i++) {
         VX[i] = (long long)(rnd() % 2001) - 1000;
         VY[i] = (long long)(rnd() % 2001) - 1000;
+        VF[i] = (float)VY[i];
     }
+}
+
+/* positions on few y's - rows, as a terrain's or a HUD's - so two vertices of
+ * a triangle often share one; a 0 is -0 half the time (the sort calls them
+ * equal) and one vertex in `nan_in` (0: none) has a NaN y for the sort */
+static void tied_positions(unsigned nv, unsigned rows, unsigned nan_in)
+{
+    unsigned i;
+    for (i = 0; i < nv; i++) {
+        VX[i] = (long long)(rnd() % 2001) - 1000;
+        VY[i] = (long long)(rnd() % rows) * 37 - 37;
+        VF[i] = VY[i] == 0 && (rnd() & 1) ? -0.0f : (float)VY[i];
+        if (nan_in && rnd() % nan_in == 0)
+            VF[i] = NAN;
+    }
+}
+
+static unsigned ykey(unsigned v)                    /* the sVy word the planner is given */
+{
+    unsigned u;
+    memcpy(&u, &VF[v], sizeof u);
+    return u;
 }
 
 /* (x1-x0)(y2-y0) - (x2-x0)(y1-y0): positive is clockwise on screen (G49 3.5) */
@@ -110,7 +143,25 @@ typedef struct chip {
     unsigned ft[3];                 /*   its physical slots */
     int      fdrawn;                /*   and whether it was drawn */
     unsigned fpp;                   /*   the ping-pong it was set up with */
+    unsigned fs[3];                 /*   its vertices as the y sort takes them: (A, B, C) */
+    unsigned fl[3];                 /*   the same with a tie's LOWER slot first */
 } chip;
+
+/* the y sort: the physical slots by y ascending, a tie the higher slot
+ * first (hi = 1) or the lower (hi = 0). A stable insertion sort with a
+ * strict compare - so a NaN, which compares false both ways, moves nothing */
+static void y_sort(const float y[3], int hi, unsigned o[3])
+{
+    unsigned i, j, t;
+    for (i = 0; i < 3; i++)
+        o[i] = hi ? 2 - i : i;
+    for (i = 1; i < 3; i++)
+        for (j = i; j > 0 && y[o[j]] < y[o[j - 1]]; j--) {
+            t = o[j];
+            o[j] = o[j - 1];
+            o[j - 1] = t;
+        }
+}
 
 static void chip_reset(chip *m, unsigned mode)
 {
@@ -139,6 +190,18 @@ static void chip_setup(chip *m)                         /* the third vertex: set
     memcpy(m->ft, m->slot, sizeof m->ft);
     m->fdrawn = drawn;
     m->fpp = m->pingpong;
+    {
+        float y[3];
+        unsigned o[3], i;
+        for (i = 0; i < 3; i++)
+            y[i] = VF[m->slot[i]];
+        y_sort(y, 1, o);
+        for (i = 0; i < 3; i++)
+            m->fs[i] = m->slot[o[i]];
+        y_sort(y, 0, o);
+        for (i = 0; i < 3; i++)
+            m->fl[i] = m->slot[o[i]];
+    }
     m->pingpong = !m->pingpong;
     m->tris++;
 }
@@ -212,6 +275,11 @@ static int planner_is_chip(const vcr_strip *s, const chip *m)
     unsigned i, j, inv = 0, pos[3];
     const unsigned age[3] = { s->a, s->b, s->c };
     if (!m->formed)
+        return 0;
+    /* the slot each age is in (pa pb pc, for part B's tie rule): the chip's */
+    if (s->pa > 2 || s->pb > 2 || s->pc > 2 || s->pa == s->pb || s->pb == s->pc ||
+        s->pa == s->pc || m->slot[s->pa] != s->a || m->slot[s->pb] != s->b ||
+        m->slot[s->pc] != s->c)
         return 0;
     if (m->ft[0] == m->ft[1] || m->ft[1] == m->ft[2] || m->ft[0] == m->ft[2])
         return 1;
@@ -299,27 +367,62 @@ static unsigned run_seq(int fan, const unsigned *v, unsigned n, int cull, unsign
     return m.verts;
 }
 
-/* a list through part B: every triangle checked; returns the vertex count */
+/* a list through part B: every triangle checked; returns the vertex count.
+ * ykeys: the planner gets each triangle's three sVy words (strip_b), or none
+ * (the census's shadow). Either way each triangle the chip forms is set up
+ * from the (A, B, C) the y sort takes - compared with the three-vertex
+ * stream's (sort_diff: a tie the higher slot first, as 86Box; sort_diff_low:
+ * the lower first) - and every tie START is checked to be one the sort
+ * needed: the continuation it refused would have taken another (A, B, C)
+ * (tie_unneeded counts the others; a NaN key is a START by rule, tie_nan) */
 typedef struct list_run {
     unsigned verts, starts, conts, mode_writes, cull_starts, repeats, bad;
+    unsigned ties, tie_nan, tie_unneeded, sort_diff, sort_diff_low;
 } list_run;
 
-static void run_list(const unsigned (*t)[3], unsigned n, int cull, list_run *r)
+static int y_nan(unsigned a, unsigned b, unsigned c)
 {
-    vcr_strip s;
-    vcr_strip_step o;
-    chip m;
-    unsigned i;
+    return isnan(VF[a]) || isnan(VF[b]) || isnan(VF[c]);
+}
+
+static void run_list_y(const unsigned (*t)[3], unsigned n, int cull, int ykeys, list_run *r)
+{
+    vcr_strip s, pre;
+    vcr_strip_step o, o2;
+    chip m, old, mpre;
+    unsigned i, y[3];
     memset(r, 0, sizeof *r);
     chip_reset(&m, mode_of(cull));
+    chip_reset(&old, mode_of(cull));
     vcr_strip_open(&s);
     for (i = 0; i < n; i++) {
-        vcr_strip_tri(&s, t[i][0], t[i][1], t[i][2], cull != CULL_NONE, &o);
+        y[0] = ykey(t[i][0]);
+        y[1] = ykey(t[i][1]);
+        y[2] = ykey(t[i][2]);
+        pre = s;
+        mpre = m;
+        vcr_strip_tri(&s, t[i][0], t[i][1], t[i][2], cull != CULL_NONE, ykeys ? y : NULL, &o);
         send(&m, &o);
+        send_old(&old, t[i][0], t[i][1], t[i][2]);
         if (!formed_is(&m, cull, t[i][0], t[i][1], t[i][2]))
             r->bad++;
         if (o.why != VCR_ST_WHY_REPEAT && !planner_is_chip(&s, &m))
             r->bad++;                               /* a repeat closes the strip: no slots */
+        r->sort_diff += memcmp(m.fs, old.fs, sizeof m.fs) != 0;
+        r->sort_diff_low += memcmp(m.fl, old.fl, sizeof m.fl) != 0;
+        if (o.why == VCR_ST_WHY_TIE) {
+            /* the step without the keys: the continuation the rule refused */
+            r->ties++;
+            vcr_strip_tri(&pre, t[i][0], t[i][1], t[i][2], cull != CULL_NONE, NULL, &o2);
+            if (!ykeys || o2.kind != VCR_ST_CONT) {
+                r->bad++;
+            } else if (y_nan(t[i][0], t[i][1], t[i][2])) {
+                r->tie_nan++;
+            } else {
+                send(&mpre, &o2);
+                r->tie_unneeded += !memcmp(mpre.fs, old.fs, sizeof mpre.fs);
+            }
+        }
         if (o.kind == VCR_ST_START) {
             r->starts++;
             r->cull_starts += o.why == VCR_ST_WHY_CULL;
@@ -334,6 +437,11 @@ static void run_list(const unsigned (*t)[3], unsigned n, int cull, list_run *r)
         r->bad++;
     r->verts = m.verts;
     r->mode_writes = m.mode_writes;
+}
+
+static void run_list(const unsigned (*t)[3], unsigned n, int cull, list_run *r)
+{
+    run_list_y(t, n, cull, 0, r);
 }
 
 static void rotate(unsigned *t, unsigned by)        /* keeps the winding */
@@ -582,23 +690,23 @@ TEST(autostrip_restarts_where_it_must) {
     random_positions(64);
     /* the first triangle: no strip open */
     vcr_strip_open(&s);
-    vcr_strip_tri(&s, 0, 1, 2, 0, &o);
+    vcr_strip_tri(&s, 0, 1, 2, 0, NULL, &o);
     CHECK(o.kind == VCR_ST_START && o.why == VCR_ST_WHY_OPEN, "first");
     CHECK(o.v[0] == 0 && o.v[1] == 1 && o.v[2] == 2 && !o.set_mode, "as sent, no mode write");
     /* a jump: no shared vertex */
-    vcr_strip_tri(&s, 10, 11, 12, 0, &o);
+    vcr_strip_tri(&s, 10, 11, 12, 0, NULL, &o);
     CHECK(o.kind == VCR_ST_START && o.why == VCR_ST_WHY_EDGE, "jump");
     /* a shared edge without the newest vertex (a,b): the chip cannot keep it */
-    vcr_strip_tri(&s, 11, 10, 13, 0, &o);
+    vcr_strip_tri(&s, 11, 10, 13, 0, NULL, &o);
     CHECK(o.kind == VCR_ST_START && o.why == VCR_ST_WHY_EDGE, "(a,b) never kept");
     /* one shared vertex only (two new) */
-    vcr_strip_tri(&s, 13, 20, 21, 0, &o);
+    vcr_strip_tri(&s, 13, 20, 21, 0, NULL, &o);
     CHECK(o.kind == VCR_ST_START && o.why == VCR_ST_WHY_EDGE, "two new");
     /* the same triangle again (none new) */
-    vcr_strip_tri(&s, 20, 21, 13, 0, &o);
+    vcr_strip_tri(&s, 20, 21, 13, 0, NULL, &o);
     CHECK(o.kind == VCR_ST_START && o.why == VCR_ST_WHY_EDGE, "none new");
     /* a shared edge with the newest (the slots hold 20 21 13): continues */
-    vcr_strip_tri(&s, 21, 13, 22, 0, &o);
+    vcr_strip_tri(&s, 21, 13, 22, 0, NULL, &o);
     CHECK(o.kind == VCR_ST_CONT && o.v[0] == 22, "continues");
     /* a repeated index: START, and it closes the strip - its neighbour starts
      * too. In each of the three positions, culling off and on: the slots hold
@@ -614,33 +722,33 @@ TEST(autostrip_restarts_where_it_must) {
         for (cull = 0; cull < 2; cull++)
             for (j = 0; j < 3; j++) {
                 s = held;
-                vcr_strip_tri(&s, rep[j][0], rep[j][1], rep[j][2], cull, &o);
+                vcr_strip_tri(&s, rep[j][0], rep[j][1], rep[j][2], cull, NULL, &o);
                 CHECK(o.kind == VCR_ST_START && o.why == VCR_ST_WHY_REPEAT, "repeated index");
                 CHECK(o.v[0] == rep[j][0] && o.v[1] == rep[j][1] && o.v[2] == rep[j][2], "as sent");
                 CHECK_EQ_U(s.c, VCR_ST_NONE);
             }
     }
-    vcr_strip_tri(&s, 22, 23, 24, 0, &o);
+    vcr_strip_tri(&s, 22, 23, 24, 0, NULL, &o);
     CHECK(o.kind == VCR_ST_START && o.why == VCR_ST_WHY_OPEN, "a degenerate never seeds one");
     /* an out-of-range triangle skipped (today's tri() drops it): break, then START */
-    vcr_strip_tri(&s, 24, 23, 25, 0, &o);
+    vcr_strip_tri(&s, 24, 23, 25, 0, NULL, &o);
     CHECK(o.kind == VCR_ST_CONT, "continues before the skip");
     vcr_strip_break(&s);
-    vcr_strip_tri(&s, 25, 23, 26, 0, &o);
+    vcr_strip_tri(&s, 25, 23, 26, 0, NULL, &o);
     CHECK(o.kind == VCR_ST_START && o.why == VCR_ST_WHY_OPEN, "after the skip");
     /* single: every triangle a START */
     s.single = 1;
-    vcr_strip_tri(&s, 26, 23, 27, 0, &o);
+    vcr_strip_tri(&s, 26, 23, 27, 0, NULL, &o);
     CHECK(o.kind == VCR_ST_START && o.why == VCR_ST_WHY_SINGLE, "single");
     /* an inconsistently wound pair: (0,1,2) then (1,2,3) traverses 1->2 twice.
      * Culling on: START (the chip would cull the wrong one); off: CONT */
     vcr_strip_open(&s);
-    vcr_strip_tri(&s, 0, 1, 2, 1, &o);
-    vcr_strip_tri(&s, 1, 2, 3, 1, &o);
+    vcr_strip_tri(&s, 0, 1, 2, 1, NULL, &o);
+    vcr_strip_tri(&s, 1, 2, 3, 1, NULL, &o);
     CHECK(o.kind == VCR_ST_START && o.why == VCR_ST_WHY_CULL, "wound against, culling on");
     vcr_strip_open(&s);
-    vcr_strip_tri(&s, 0, 1, 2, 0, &o);
-    vcr_strip_tri(&s, 1, 2, 3, 0, &o);
+    vcr_strip_tri(&s, 0, 1, 2, 0, NULL, &o);
+    vcr_strip_tri(&s, 1, 2, 3, 0, NULL, &o);
     CHECK(o.kind == VCR_ST_CONT, "wound against, culling off: the set is all that matters");
     /* the same through the model chip, culling on, so the claim is the chip's */
     {
@@ -719,9 +827,9 @@ TEST(a_start_leaves_the_fan_bit_as_it_is) {
     unsigned i, j, k;
     /* a fan's first continuation sets the bit: (0,1,2), then (0,2,3) */
     vcr_strip_open(&fan_on);
-    vcr_strip_tri(&fan_on, 0, 1, 2, 1, &o);
+    vcr_strip_tri(&fan_on, 0, 1, 2, 1, NULL, &o);
     CHECK(o.kind == VCR_ST_START && !o.set_mode && o.fan == 0, "the first triangle: no write");
-    vcr_strip_tri(&fan_on, 0, 2, 3, 1, &o);
+    vcr_strip_tri(&fan_on, 0, 2, 3, 1, NULL, &o);
     CHECK(o.kind == VCR_ST_CONT && o.set_mode && o.fan == 1,
           "the fan bit set at the first continuation");
     CHECK(fan_on.a == 0 && fan_on.b == 2 && fan_on.c == 3 && fan_on.odd == 0 && fan_on.fan == 1,
@@ -734,7 +842,8 @@ TEST(a_start_leaves_the_fan_bit_as_it_is) {
             if (cs[i].brk)
                 vcr_strip_break(&s);
             for (j = 0; j < cs[i].n; j++) {
-                vcr_strip_tri(&s, cs[i].t[j][0], cs[i].t[j][1], cs[i].t[j][2], culls[k], &o);
+                vcr_strip_tri(&s, cs[i].t[j][0], cs[i].t[j][1], cs[i].t[j][2], culls[k], NULL,
+                              &o);
                 if (o.kind != cs[i].kind[j] || o.why != cs[i].why[j]) {
                     fprintf(stderr, "    %s, step %u, cull %u: kind %u why %u\n", cs[i].what, j,
                             culls[k], o.kind, o.why);
@@ -814,7 +923,7 @@ TEST(our_fan_decision_is_the_vendors_xor_rule) {
         vcr_strip_open(&s);
         p[0] = 0; p[1] = 1; p[2] = 2;
         nv = 3;
-        vcr_strip_tri(&s, p[0], p[1], p[2], cull != CULL_NONE, &o);
+        vcr_strip_tri(&s, p[0], p[1], p[2], cull != CULL_NONE, NULL, &o);
         send(&m, &o);
         bad += !formed_is(&m, cull, p[0], p[1], p[2]);
         last_strip = 0;
@@ -828,7 +937,7 @@ TEST(our_fan_decision_is_the_vendors_xor_rule) {
             t[2] = nv++;
             fan_want = det_strip == last_strip;
             last_strip = det_strip;
-            vcr_strip_tri(&s, t[0], t[1], t[2], cull != CULL_NONE, &o);
+            vcr_strip_tri(&s, t[0], t[1], t[2], cull != CULL_NONE, NULL, &o);
             if (o.kind != VCR_ST_CONT || o.fan != fan_want)
                 mism++;
             send(&m, &o);
@@ -929,11 +1038,298 @@ TEST(the_planner_keeps_no_state_outside_its_struct) {
     for (k = 0; k < 38; k++) {
         d3d_tri(1, v, k, t);
         vcr_strip_seq(&s1, 1, k, t[0], t[1], t[2], &o1);
-        vcr_strip_tri(&s2, t[0], t[1], t[2], 1, &o2);
+        vcr_strip_tri(&s2, t[0], t[1], t[2], 1, NULL, &o2);
         vcr_strip_seq(&a1, 1, k, t[0], t[1], t[2], &oa);
         CHECK(!memcmp(&o1, &oa, sizeof o1), "interleaving changes nothing");
         (void)o2;
     }
+}
+
+
+/* ---- the y sort (part B's tie rule, the review of 2026-12-24) ------------------------ */
+static unsigned fbits(float f);
+
+TEST(the_y_sort_is_86boxs_on_every_weak_ordering) {
+    /* 86Box's voodoo_setup.c (voodoo_triangle_setup, read 2026-12-24): the
+     * (A, B, C) its strict-< decision tree on the three slots' sVy gives, for
+     * each of the 13 weak orderings - r: the ranks of slots 0, 1 and 2 */
+    static const struct { unsigned r[3], abc[3]; } box[13] = {
+        { { 0, 1, 2 }, { 0, 1, 2 } }, { { 0, 2, 1 }, { 0, 2, 1 } }, { { 1, 2, 0 }, { 2, 0, 1 } },
+        { { 1, 0, 2 }, { 1, 0, 2 } }, { { 2, 0, 1 }, { 1, 2, 0 } }, { { 2, 1, 0 }, { 2, 1, 0 } },
+        { { 0, 0, 1 }, { 1, 0, 2 } }, { { 1, 1, 0 }, { 2, 1, 0 } }, { { 0, 1, 0 }, { 2, 0, 1 } },
+        { { 1, 0, 1 }, { 1, 2, 0 } }, { { 1, 0, 0 }, { 2, 1, 0 } }, { { 0, 1, 1 }, { 0, 2, 1 } },
+        { { 0, 0, 0 }, { 2, 1, 0 } },
+    };
+    unsigned i, k, o[3], lo[3], differ = 0, ties = 0;
+    float y[3];
+    for (i = 0; i < 13; i++) {
+        for (k = 0; k < 3; k++)
+            y[k] = 16.0f * (float)box[i].r[k] + 20.5f;
+        y_sort(y, 1, o);
+        if (memcmp(o, box[i].abc, sizeof o)) {
+            printf("    ranks %u %u %u: model %u %u %u, 86Box %u %u %u\n", box[i].r[0], box[i].r[1],
+                   box[i].r[2], o[0], o[1], o[2], box[i].abc[0], box[i].abc[1], box[i].abc[2]);
+            CHECK(0, "the model's y sort is 86Box's");
+        }
+        y_sort(y, 0, lo);
+        ties += box[i].r[0] == box[i].r[1] || box[i].r[1] == box[i].r[2] ||
+                box[i].r[0] == box[i].r[2];
+        differ += memcmp(o, lo, sizeof o) != 0;
+    }
+    CHECK_EQ_U(ties, 7u);
+    CHECK_EQ_U(differ, 7u);                 /* the two priorities part at a tie, and only there */
+    /* -0 and +0 are one y to a float compare, and to the planner */
+    y[0] = 0.0f; y[1] = -0.0f; y[2] = 16.0f;
+    y_sort(y, 1, o);
+    CHECK(o[0] == 1 && o[1] == 0 && o[2] == 2, "-0 ties +0: the higher slot first");
+    CHECK_EQ_U(vcr_strip_yeq(fbits(0.0f), fbits(-0.0f)), 1u);
+    CHECK_EQ_U(vcr_strip_yeq(fbits(0.0f), 0x00000001u), 0u);   /* the least denormal is not 0 */
+    /* the planner's compare is the float compare on every word that is not a NaN */
+    {
+        unsigned n_eq = 0, n = 0;
+        rng = 0x6c8e9cf5u;
+        for (k = 0; k < (1u << 20); k++) {
+            unsigned u = rnd(), v = (k & 3) == 0 ? u : (k & 3) == 1 ? u ^ 0x80000000u :
+                                   (k & 3) == 2 ? (u & 0x80000000u) : rnd();
+            float fu, fv;
+            memcpy(&fu, &u, sizeof fu);
+            memcpy(&fv, &v, sizeof fv);
+            CHECK_EQ_U(vcr_strip_ynan(u), (unsigned)(isnan(fu) != 0));
+            if (isnan(fu) || isnan(fv))
+                continue;
+            n++;
+            n_eq += !(fu < fv) && !(fv < fu);
+            if (vcr_strip_yeq(u, v) != (unsigned)(!(fu < fv) && !(fv < fu))) {
+                printf("    words %08x %08x\n", u, v);
+                CHECK(0, "vcr_strip_yeq is the float compare");
+                break;
+            }
+        }
+        CHECK(n_eq > n / 5 && n_eq < n, "the words cover both answers");
+    }
+}
+
+/* a triangle (0,1,2) START, then t2 continued or not, with the y keys given:
+ * the step, and the planner after it */
+static vcr_strip_step tie_step(const unsigned t2[3], const float yv[4], int keyed, vcr_strip *s)
+{
+    vcr_strip_step o;
+    unsigned y[3], k;
+    for (k = 0; k < 4; k++)
+        VF[k] = yv[k];
+    vcr_strip_open(s);
+    for (k = 0; k < 3; k++)
+        y[k] = ykey(k);
+    vcr_strip_tri(s, 0, 1, 2, 0, keyed ? y : NULL, &o);
+    for (k = 0; k < 3; k++)
+        y[k] = ykey(t2[k]);
+    vcr_strip_tri(s, t2[0], t2[1], t2[2], 0, keyed ? y : NULL, &o);
+    return o;
+}
+
+TEST(the_tie_rule_on_its_own_terms) {
+    /* after the START (0,1,2) the slots hold 0 1 2. A strip step (1,3,2)
+     * writes 3 over slot 0 (the oldest): 1 is in slot 1, 3 in 0, 2 in 2, where
+     * a START would put them in 0, 1, 2 - so 1 and 3 swap order and 2 keeps
+     * its place after both. A fan step (0,2,3) writes 3 over slot 1 (the second
+     * oldest): 0 0, 2 2, 3 1 - so 2 and 3 swap. A tie that keeps its order
+     * continues; one that swaps is a START, why TIE; no keys (the census):
+     * today's CONT */
+    static const unsigned strip2[3] = { 1, 3, 2 }, fan2[3] = { 0, 2, 3 };
+    static const struct {
+        const char *what;
+        const unsigned *t2;
+        float y[4];
+        unsigned kind;
+    } cs[] = {
+        { "strip, no tie", strip2, { 20.5f, 36.5f, 52.5f, 68.5f }, VCR_ST_CONT },
+        { "strip, 1 and 2 tied: kept", strip2, { 20.5f, 36.5f, 36.5f, 68.5f }, VCR_ST_CONT },
+        { "strip, 3 and 2 tied: kept", strip2, { 20.5f, 36.5f, 52.5f, 52.5f }, VCR_ST_CONT },
+        { "strip, 1 and 3 tied: swapped", strip2, { 20.5f, 36.5f, 52.5f, 36.5f }, VCR_ST_START },
+        { "strip, all three tied", strip2, { 20.5f, 36.5f, 36.5f, 36.5f }, VCR_ST_START },
+        { "fan, 0 and 2 tied: kept", fan2, { 36.5f, 20.5f, 36.5f, 68.5f }, VCR_ST_CONT },
+        { "fan, 0 and 3 tied: kept", fan2, { 36.5f, 20.5f, 52.5f, 36.5f }, VCR_ST_CONT },
+        { "fan, 2 and 3 tied: swapped", fan2, { 20.5f, 36.5f, 52.5f, 52.5f }, VCR_ST_START },
+        { "fan, +0 and -0: one y", fan2, { 20.5f, 36.5f, 0.0f, -0.0f }, VCR_ST_START },
+        { "fan, 0 and the least denormal: two", fan2, { 20.5f, 36.5f, 0.0f, 1e-45f }, VCR_ST_CONT },
+        { "fan, a NaN", fan2, { NAN, 36.5f, 52.5f, 68.5f }, VCR_ST_START },
+        { "strip, a NaN at the new vertex", strip2, { 20.5f, 36.5f, 52.5f, NAN }, VCR_ST_START },
+    };
+    vcr_strip s;
+    vcr_strip_step o;
+    unsigned i;
+    CHECK_EQ_U(VCR_ST_WHY_TIE, 6u);
+    for (i = 0; i < sizeof cs / sizeof cs[0]; i++) {
+        o = tie_step(cs[i].t2, cs[i].y, 1, &s);
+        if (o.kind != cs[i].kind ||
+            o.why != (cs[i].kind == VCR_ST_CONT ? VCR_ST_WHY_CONT : VCR_ST_WHY_TIE)) {
+            printf("    %s: kind %u why %u\n", cs[i].what, o.kind, o.why);
+            CHECK(0, "the tie rule");
+        }
+        if (o.kind == VCR_ST_START)
+            CHECK(o.v[0] == cs[i].t2[0] && o.v[1] == cs[i].t2[1] && o.v[2] == cs[i].t2[2] &&
+                  s.pa == 0 && s.pb == 1 && s.pc == 2, "a tie START: as sent, slots 0 1 2");
+        o = tie_step(cs[i].t2, cs[i].y, 0, &s);
+        CHECK(o.kind == VCR_ST_CONT && o.v[0] == 3, "no keys: today's continuation");
+        if (cs[i].t2 == strip2)
+            CHECK(s.a == 1 && s.b == 2 && s.c == 3 && s.pa == 1 && s.pb == 2 && s.pc == 0,
+                  "strip: (1,2,3) in slots 1 2 0");
+        else
+            CHECK(s.a == 0 && s.b == 2 && s.c == 3 && s.pa == 0 && s.pb == 2 && s.pc == 1,
+                  "fan: (0,2,3) in slots 0 2 1");
+    }
+    /* the rule needs no lookahead of its own: a third triangle on the
+     * continued strip, (2,3,4) - 4 over slot 1 (the oldest, 1) - with 2 and 4
+     * on one y: 2 is in slot 2, 4 in 1, a START's order 0 then 2: swapped */
+    {
+        unsigned y[3], k;
+        static const float yv[5] = { 20.5f, 36.5f, 52.5f, 68.5f, 52.5f };
+        for (k = 0; k < 5; k++)
+            VF[k] = yv[k];
+        vcr_strip_open(&s);
+        y[0] = ykey(0); y[1] = ykey(1); y[2] = ykey(2);
+        vcr_strip_tri(&s, 0, 1, 2, 0, y, &o);
+        y[0] = ykey(1); y[1] = ykey(3); y[2] = ykey(2);
+        vcr_strip_tri(&s, 1, 3, 2, 0, y, &o);
+        CHECK(o.kind == VCR_ST_CONT, "(1,3,2) on four y's");
+        y[0] = ykey(2); y[1] = ykey(3); y[2] = ykey(4);
+        vcr_strip_tri(&s, 2, 3, 4, 0, y, &o);
+        CHECK(o.kind == VCR_ST_START && o.why == VCR_ST_WHY_TIE, "(2,3,4): 2 and 4 swapped");
+        VF[4] = 84.5f;
+        vcr_strip_tri(&s, 3, 4, 5, 0, NULL, &o);   /* (any next one: the slots are a START's) */
+        CHECK(s.pa == 1 && s.pb == 2 && s.pc == 0, "a strip step after the START");
+    }
+}
+
+/* the tied layouts: n random grid walks (positions tied_positions or a
+ * regular grid, every row one y), each rotated at random, some wound the
+ * wrong way, some degenerate */
+static unsigned tie_walk(unsigned (*t)[3], unsigned n)
+{
+    unsigned k, cur = rnd() % GT;
+    for (k = 0; k < n; k++) {
+        memcpy(t[k], gt[cur], sizeof t[k]);
+        rotate(t[k], rnd());
+        if (rnd() % 32 == 0) {
+            unsigned x = t[k][1];
+            t[k][1] = t[k][2];
+            t[k][2] = x;
+        }
+        if (rnd() % 16 == 0) {
+            unsigned j = rnd() % 3;
+            t[k][(j + 1) % 3] = t[k][j];
+        }
+        cur = rnd() % 16 == 0 ? rnd() % GT : gnb[cur][rnd() % gnn[cur]];
+    }
+    return n;
+}
+
+TEST(autostrip_never_changes_the_y_sort) {
+    /* on layouts where two vertices of a triangle share a y all the time:
+     * with the keys every triangle the chip forms is set up from the (A, B, C)
+     * of the three-vertex stream - with a tie's higher slot first (86Box) and
+     * with its lower first - every tie START was one the sort needed, and
+     * never more vertices than the old walk; without them (the census's
+     * shadow, and part B before the review) the sort differs, which is the
+     * defect the rule removes */
+    static const char *const lname[4] = { "random x, four rows", "a regular grid, rows on one y",
+                                          "random x, two rows, NaNs", "random, no ties" };
+    static unsigned t[1000][3];
+    unsigned total = 0, round = 0, k, n, v[302];
+    unsigned ties = 0, nans = 0, diff_free = 0, diff_low_free = 0, a_conts = 0, a_diff = 0;
+    unsigned lt[4] = { 0 }, lk[4] = { 0 }, lf[4] = { 0 };
+    int cull;
+    list_run r, f;
+    grid_build();
+    while (total < 120000) {
+        unsigned layout = round++ % 4;
+        cull = (int)(rnd() % 3);
+        if (layout == 0) {                              /* random x, four rows */
+            tied_positions(GW * GH, 4, 0);
+        } else if (layout == 1) {                       /* the regular grid: a terrain */
+            for (k = 0; k < GW * GH; k++) {
+                VX[k] = (long long)(k % GW) * 19;
+                VY[k] = (long long)(k / GW) * 36;
+                VF[k] = (float)VY[k];
+            }
+        } else if (layout == 2) {                       /* random x, two rows, NaNs */
+            tied_positions(GW * GH, 2, 40);
+        } else {                                        /* no ties at all: no cost */
+            random_positions(GW * GH);
+        }
+        n = tie_walk(t, 1 + rnd() % 1000);
+        run_list_y((const unsigned (*)[3])t, n, cull, 1, &r);
+        run_list_y((const unsigned (*)[3])t, n, cull, 0, &f);
+        CHECK_EQ_U(r.bad, 0u);
+        CHECK_EQ_U(f.bad, 0u);
+        CHECK_EQ_U(r.sort_diff, 0u);
+        CHECK_EQ_U(r.sort_diff_low, 0u);
+        CHECK_EQ_U(r.tie_unneeded, 0u);
+        CHECK(r.verts <= 3 * n, "never more than the old walk");
+        CHECK_EQ_U(r.verts, 3 * r.starts + r.conts);
+        if (layout == 3)
+            CHECK(r.verts == f.verts || r.ties > 0, "no tie, no cost");
+        lt[layout] += n;
+        lk[layout] += r.verts;
+        lf[layout] += f.verts;
+        ties += r.ties;
+        nans += r.tie_nan;
+        diff_free += f.sort_diff;
+        diff_low_free += f.sort_diff_low;
+        total += n;
+    }
+    CHECK(ties > total / 50, "the tie rule was met, often");
+    CHECK(nans > 0, "and a NaN key");
+    CHECK(diff_free > total / 50, "without the keys the sort differs (part B before the review)");
+    CHECK(diff_low_free > total / 50, "under either tie priority");
+    /* strips and fans as lists on two rows - a band, a HUD bar - and part A's
+     * own stream over the same strip, which the rule does not touch (its y-tie
+     * A/B on .124 decides it): counted, not asserted */
+    for (k = 0; k < 302; k++) {
+        v[k] = k;
+        VX[k] = (long long)k * 10;
+        VY[k] = (k & 1) ? 100 : 0;
+        VF[k] = (float)VY[k];
+    }
+    for (n = 2; n <= 300; n += 11) {
+        unsigned fan;
+        for (fan = 0; fan < 2; fan++) {
+            for (k = 0; k < n; k++)
+                d3d_tri((int)fan, v, k, t[k]);
+            for (cull = CULL_NONE; cull <= CULL_CCW; cull++) {
+                run_list_y((const unsigned (*)[3])t, n, cull, 1, &r);
+                CHECK_EQ_U(r.bad, 0u);
+                CHECK_EQ_U(r.sort_diff, 0u);
+                CHECK_EQ_U(r.tie_unneeded, 0u);
+                ties += r.ties;
+            }
+            {
+                vcr_strip s;
+                vcr_strip_step o;
+                chip m, old;
+                unsigned tt[3];
+                chip_reset(&m, 0);
+                chip_reset(&old, 0);
+                vcr_strip_open(&s);
+                for (k = 0; k < n; k++) {
+                    d3d_tri((int)fan, v, k, tt);
+                    vcr_strip_seq(&s, fan, k, tt[0], tt[1], tt[2], &o);
+                    send(&m, &o);
+                    send_old(&old, tt[0], tt[1], tt[2]);
+                    a_conts += o.kind == VCR_ST_CONT;
+                    a_diff += o.kind == VCR_ST_CONT && memcmp(m.fs, old.fs, sizeof m.fs) != 0;
+                }
+                vcr_strip_close(&s);
+            }
+        }
+    }
+    printf("    the y sort: %u triangles, %u tie STARTs (%u for a NaN); without the keys %u "
+           "(lower-first %u) took another (A, B, C)\n", total, ties, nans, diff_free, diff_low_free);
+    for (k = 0; k < 4; k++)
+        printf("    %-30s %6u triangles: %6u vertices with the keys, %6u without, %6u old\n",
+               lname[k], lt[k], lk[k], lf[k], 3 * lt[k]);
+    printf("    part A on the two-row strip and fan (not changed here): %u of %u continued "
+           "triangles take another (A, B, C)\n", a_diff, a_conts);
 }
 
 /* ---- the S/W guard's threshold (4.2): on the bits, against the host's float compare ---- */
@@ -1010,5 +1406,8 @@ MUNIT_MAIN("vcr-kmd strip and fan planner (vcr_3dstrip.h, G49 4.1)", {
     RUN(our_fan_decision_is_the_vendors_xor_rule);
     RUN(random_meshes);
     RUN(the_planner_keeps_no_state_outside_its_struct);
+    RUN(the_y_sort_is_86boxs_on_every_weak_ordering);
+    RUN(the_tie_rule_on_its_own_terms);
+    RUN(autostrip_never_changes_the_y_sort);
     RUN(the_guard_is_256_in_magnitude_on_the_bits);
 })

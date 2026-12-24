@@ -1,0 +1,6 @@
+CONTROL rc=0 114 passed, 2 skipped in 3.66s failed/skipped=['SKIPPED [1] tests/python/test_vcr_kmd_census.py:1546: commit 870ff1bd is not in this clone - the frozen cases were NOT compared', 'SKIPPED [1] tests/python/test_vcr_kmd_dp2walk.py:1850: commit eb7d0ce5 is not in this clone - the frozen walk was NOT compared']
+CAUGHT planner-strip-step-ignores-a-tie: tests/python/test_vcr_kmd_strip_probe.py::test_ilist_ab_tiles_its_grid_and_the_driver_continues_it; test_vcr_kmd_strip: -- vcr-kmd strip and fan planner (vcr_3dstrip.h, G49 4.1): 13/15 tests passed --
+CAUGHT planner-fan-step-ignores-a-tie: tests/python/test_vcr_kmd_strip_probe.py::test_ilist_ab_tiles_its_grid_and_the_driver_continues_it; test_vcr_kmd_strip: -- vcr-kmd strip and fan planner (vcr_3dstrip.h, G49 4.1): 13/15 tests passed --
+CAUGHT strip_b-gives-the-planner-no-y: tests/python/test_vcr_kmd_d3d.py::test_flat_and_wireframe_take_the_old_path
+CAUGHT the-y-key-without-the-bias: tests/python/test_vcr_kmd_d3d.py::test_flat_and_wireframe_take_the_old_path
+rc=0

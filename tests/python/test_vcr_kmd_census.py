@@ -631,6 +631,12 @@ static ULONG VcrDd3dStripNext(VCR_PDEV *pd, const vcr3d_draw *d, ULONG smode, co
     n_part_a++;
     return VCR3D_ST_FAIL;
 }
+static ULONG VcrDd3dStripY(const vcr3d_draw *d, const UCHAR *v)   /* part B's y keys */
+{
+    (void)d; (void)v;
+    n_part_a++;
+    return 0;
+}
 static BOOL VcrDd3dSetupMode(VCR_PDEV *pd, ULONG smode)
 {
     (void)pd; (void)smode;
@@ -659,10 +665,12 @@ static void spy_seq(vcr_strip *s, unsigned fan, unsigned k, unsigned v0, unsigne
     vcr_strip_seq(s, fan, k, v0, v1, v2, o);
 }
 static void spy_tri(vcr_strip *s, unsigned a, unsigned b, unsigned c, unsigned cull,
-                    vcr_strip_step *o)
+                    const unsigned *y, vcr_strip_step *o)
 {
     spy_rec(a, b, c);
-    vcr_strip_tri(s, a, b, c, cull, o);
+    if (y)                              /* the shadow passes none (strip_b alone has keys) */
+        n_part_a++;
+    vcr_strip_tri(s, a, b, c, cull, y, o);
 }
 #define vcr_strip_seq spy_seq
 #define vcr_strip_tri spy_tri

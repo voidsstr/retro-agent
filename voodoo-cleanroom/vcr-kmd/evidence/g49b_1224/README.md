@@ -24,6 +24,17 @@ which is design §8's boot C). Part A's boot D keeps its letter and value.
   - any other triangle as three vertices (a START);
   - each DP2 command starts the strip again; a degenerate triangle is a START and closes it;
   - with culling on (`SM_CULL`), a triangle the chip would wind the other way is a START;
+  - **the y-tie rule** (added 2026-12-24 after review): the setup unit sets a triangle up from
+    its three slots sorted by sVy, and breaks a tie by the slot (86Box's `voodoo_setup.c`: the
+    higher slot first). A continuation leaves the two kept vertices where they were and writes
+    the new one over the slot it drops, so a tied pair can reach the sort in the other order
+    than a START would give it - another vertex A, other start values and gradients, 1 LSB
+    here and there. The planner tracks which physical slot each age is in and STARTs any
+    triangle whose tied pair would change order, or that has a NaN y
+    (`VCR_ST_WHY_TIE`; `strip_b` hands it the sVy words `vertex_seq` writes, bias included).
+    Without a tie the sort is the vertices' own and nothing changes. The rule gives the same
+    (A, B, C) as a START under either fixed slot priority, but NOT under a setup unit that
+    breaks a tie by age: only the y-tie frame on silicon decides that (boot C);
   - part A's refusals all apply: flat shading, a point or wireframe fill, the command FIFO on or
     armed (`Diag\D3DCmdFifo`, default off);
   - a triangle with an index out of range is skipped, as today, and breaks the strip;
@@ -56,16 +67,17 @@ From this commit's tree: `make -C voodoo-cleanroom/vcr-kmd clean all out/d3dprob
 
 | file | bytes | md5 |
 |---|---|---|
-| `vcrdd.dll` | 165,479 | `a228bcb1e54febfd87299a118449b47c` |
-| `vcrmp.sys` | 138,035 | `b7e733bc5ebb0aa77cad9cacaebd2b1e` |
-| `vcrctl.exe` | 340,636 | `9aa8fa7e5ba5593e580b9db7390de4b1` |
-| `vcrprobe.sys` | 10,440 | `460566ae2a89d773fef67306cf057fbf` |
-| `out/d3dprobe.exe` | 543,531 | `7f55773b4ae88dee258e84ce11705201` |
+| `vcrdd.dll` | 166,542 | `e6f7cc79582242541ad9ed6872efe252` |
+| `vcrmp.sys` | 138,035 | `cdde0edb381ad685f79e4068c5a495fb` |
+| `vcrctl.exe` | 340,636 | `6433849fa19d4d39f38327ee97462466` |
+| `vcrprobe.sys` | 10,440 | `78406c7a2c01db9d248d765aa4e28ba6` |
+| `out/d3dprobe.exe` | 543,531 | `c28d4ae37312a107da955b500ef8b9d4` |
 
 - Every link stamps the PE header with its time, so every rebuild has new md5s. With the time
   stamps and checksum zeroed, `vcrmp.sys`, `vcrctl.exe` and `vcrprobe.sys` are byte-identical to a
   build of part A's commit made beside it the same day. `vcrdd.dll` gains `strip_b()`,
-  `strip_b_end()` and the planner's `vcr_strip_tri`; its context grows by part B's counters, so
+  `strip_b_end()`, the planner's `vcr_strip_tri` with the y-tie rule and `VcrDd3dStripY`
+  (rebuilt after the 2026-12-24 review); its context grows by part B's counters, so
   the functions that reach past them differ too. `d3dprobe.exe` gains `ilist_ab`.
 - **Part A's build (`vcrdd.dll` `d4395251`) is superseded**: this one contains it. Rebuild from the
   commit that lands and record the md5s that are deployed.
@@ -86,7 +98,7 @@ From this commit's tree: `make -C voodoo-cleanroom/vcr-kmd clean all out/d3dprob
     bit 2) give part A's register writes, status reads, counters, census and log lines byte for
     byte. 10,033 of them (the value absent, or bits 2 and 3 clear) also equal the base tree
     (25830b52, before part A).
-  - Proof 2, bit 3 set: 20,870 runs over 19 words (alone and with bit 2, the credit, VERIFY,
+  - Proof 2, bit 3 set: 20,870 runs over 19 words before the tied streams below (alone and with bit 2, the credit, VERIFY,
     NORESERVE, the reserved bit 7, the guard off). An independent setup-unit model sees the same
     triangles, vertex words, culling and parameters as the three-vertex stream. Each triangle is
     a START or a CONT exactly where a second formulation of §4.1, which tracks the chip's physical
@@ -98,17 +110,37 @@ From this commit's tree: `make -C voodoo-cleanroom/vcr-kmd clean all out/d3dprob
     - 287 lists refused (flat shading, a point or wireframe fill, the command FIFO), 4,214
       out-of-range triangles skipped, and 7,035 repeated-index starts;
     - 528 runs with no list for part B, whose stream equals part A's tree's.
-  - Proof 3, a recovered stall: 8,128 runs, 8,839 recoveries with bit 3. Each recovery costs at
+  - **The y sort** (2026-12-24 review). The setup-unit model sorts each triangle's slots by sVy
+    as 86Box does and checks every triangle part B draws is set up from the three-vertex
+    stream's own (A, B, C) (P2_SORT); the oracle STARTs a continuation whose slots would sort
+    otherwise (BW_TIE). Tied streams run in proof 2 only (`t_ties`: a quad grid on rows of one
+    y, a band strip with culling on and off, a fan with rim pairs on one y at both parities,
+    two y's the 0.5 bias makes one, a NaN y, 400 random lists on two to four rows), so proof
+    1's streams and digest are untouched. With them proof 2 is 21,692 runs: 9,860 tie STARTs,
+    3,787 continued triangles with a tied pair kept in order. Part A's strip and fan on the same
+    tied vertices are counted, not failed (`asort` 6): part A applies no tie rule (its own y-tie
+    A/B on silicon is its plan's question). Proof 3 ends with a tied stream (P3_SORT). Eight
+    more MUTANTS break the rule (a strip or fan step ignoring a tie, the new vertex tracked in
+    the wrong slot, the slot test reversed, a NaN continuing, `strip_b` passing no y, one
+    vertex's y for all three, the y without the bias): each is caught.
+  - Counts with ties: the 3x2 grid on rows of one y 36 -> 32 (16 without the rule); a band strip
+    24 -> 18; a tied fan 18 -> 10; a NaN in a 6-triangle strip 18 -> 14.
+  - Proof 3, a recovered stall: 14,842 runs, 18,966 recoveries with bit 3 (8,128 and 8,839
+    before the tied stream was added). Each recovery costs at
     most one of the three-vertex stream's own triangles, in its order; the census counts what was
     drawn; and no vertex reaches the setup unit after the reset before the state is sent again.
-  - 27 planted driver bugs (`MUTANTS`), each caught in its named category.
+  - 35 planted driver bugs (`MUTANTS`, 27 + the 8 above), each caught in its named category.
   - The vertex counts: 18 vertex commands become 8 for a 6-triangle list in strip order (88
     payload words for 198), 8 with two mode writes as a fan, 16 of 36 for a 12-triangle grid, 10
     of 24 for a fan that turns into a strip and back. Under culling, a list wound against itself
     stays at 18, every triangle a START.
 - **`tests/python/test_vcr_kmd_strip_probe.py`** checks `ilist_ab` on the host. The driver's own
   planner, run over the probe's 49-triangle list, continues 32 of them: 83 vertex commands for
-  147.
+  147. On the y-tie frame (the same list, every grid row on one y) the y-tie rule continues 17:
+  113 for 147, and a slot model of the setup unit finds 0 triangles set up from another
+  (A, B, C). Without the rule (part B as first built) 32 continue and 14 reach the sort in
+  another order, 10 with another vertex A - the review's re-implementation of 86Box's setup and
+  span arithmetic had those 10 render 27 pixels 1 LSB apart, so copy A could not equal copy B.
 - **`tests/python/test_vcr_kmd_d3d.py`** (§7.2): bit 3 is read only by `fast_arm` and `strip_b`,
   as its first statement. `prepare()` runs once, before any vertex. The two list loops are
   today's after `strip_b()`. A RESTART keeps the chip's fan bit, a FAIL counts it on, and 513/53
@@ -228,7 +260,9 @@ failure and read "What each outcome means" before going on.
     - `ilist_ab`'s CULLMODE NONE frame passes A/B with its 4 centroids;
     - its CW frame passes A/B. D3D keeps every triangle there, so a continuation the chip winds
       the other way shows as a hole;
-    - its y-tie frame is **exact**: copy A's CRC32 equals copy B's, and copy B's equals boot A's;
+    - its y-tie frame is **exact**: copy A's CRC32 equals copy B's, and copy B's equals boot A's.
+      This is what the y-tie rule predicts (17 of 49 continue, none with its tied pair
+      reordered); on the 86Box bed it must hold, since 86Box is the model the rule follows;
     - `cull_prims`' 12-triangle indexed list, at NONE, CW and CCW: every centroid as D3D's
       facing says;
     - `prim_mix`: its indexed list is drawn after a fan;
@@ -297,8 +331,12 @@ plan's, unchanged. Part B adds these:
   the parity does not survive a mid-list `sSetupMode` write in register mode. The fallback has
   part B continue only in the current mode (no switch), or not continue with culling on.
 - **The y-tie frame is not exact** (copy A's CRC32 is not copy B's) while A/B passes: a continued
-  triangle with two vertices on one y is set up differently from the START that drew it. This is
-  part A's y-tie question, asked of lists. Bit 3 stays off until a minimal probe shows why.
+  triangle with two vertices on one y is set up differently from the START that drew it, even
+  with the y-tie rule. On the 86Box bed that is a planner bug (the rule follows 86Box's sort).
+  On `.124` alone it says the VSA-100 does not break a tie by fixed slot priority (by age, say).
+  This is part A's y-tie question, asked of lists. Bit 3 stays off; the known fallback is the
+  stricter rule - START every triangle with two vertices on one y - which is exact by
+  construction but leaves the y-tie frame no continuation to test.
 - **`prim_mix` fails with bit 3 alone:** sSetupMode's fan bit outlived a list, or a list drawn
   after a fan inherited it. `strip_b_end` should prevent both, so read 513/53 and the frame
   before anything else.
@@ -313,7 +351,10 @@ plan's, unchanged. Part B adds these:
 ## What the gain is - measured and estimated
 
 - **Measured, on the host only:** the vertex commands the driver sends for the test streams (the
-  counts under "Host proofs", and `ilist_ab`'s 83 for 147). That is writes saved, not time.
+  counts under "Host proofs", and `ilist_ab`'s 83 for 147 - 113 for 147 on its y-tie frame).
+  That is writes saved, not time. Content with many vertices on one screen row (axis-aligned
+  grids, UI, terrain seen square on) gains less: the y-tie rule STARTs those triangles, and the
+  census's shadow planner (513/47) does not apply it, so its f is an upper bound there.
   Nothing has run on silicon, so no frame time has been measured.
 - **Estimated** (G49 §9, an inferred model): an indexed list with fraction f of its triangles
   continued costs 36 - 24f setup writes a triangle instead of 36. For UT2003's flyby, f = 0.5

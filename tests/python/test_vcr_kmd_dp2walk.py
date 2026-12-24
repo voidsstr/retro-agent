@@ -712,6 +712,13 @@ static ULONG VcrDd3dStripNext(VCR_PDEV *pd, const vcr3d_draw *d, ULONG smode, co
     n_part_a++;
     return VCR3D_ST_FAIL;
 }
+static ULONG VcrDd3dStripY(const vcr3d_draw *d, const UCHAR *v)   /* part B's y keys */
+{
+    (void)d;
+    ev_add(EV_PARTA, 0, pcode(v), 0, 0, 3, 0);
+    n_part_a++;
+    return 0;
+}
 static BOOL VcrDd3dSetupMode(VCR_PDEV *pd, ULONG smode)
 {
     (void)pd;

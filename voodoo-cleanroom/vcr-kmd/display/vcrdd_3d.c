@@ -473,6 +473,18 @@ ULONG VcrDd3dStripNext(VCR_PDEV *pd, const vcr3d_draw *d, ULONG smode, const UCH
     return VCR3D_ST_OK;
 }
 
+/* the sVy word vertex_seq writes for vertex v - the key the setup unit's y
+ * sort compares - for part B's tie rule (vcr_3dstrip.h vcr_strip_tri). The
+ * same expression, stored through the same union, so the bits are the
+ * register's: the bias can make two y's one (2^23 + 1 and 2^23 + 2 both give
+ * 2^23 + 2), so the raw y would miss a tie the chip sees */
+ULONG VcrDd3dStripY(const vcr3d_draw *d, const UCHAR *v)
+{
+    union { float f; ULONG u; } x;
+    x.f = ((const float *)v)[1] + d->xy_bias;
+    return x.u;
+}
+
 /* sSetupMode alone: the fan bit put back after a fan (design 4.3) */
 BOOL VcrDd3dSetupMode(VCR_PDEV *pd, ULONG smode)
 {

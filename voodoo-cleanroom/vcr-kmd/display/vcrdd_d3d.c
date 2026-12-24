@@ -1413,7 +1413,11 @@ static void fast_log(vcr_d3dctx *c)
  *     passes 256 restarts the primitive), so the vertex counts are an UPPER
  *     BOUND on that axis - except for the primitives strip_a() (bit 2) and
  *     strip_b() (bit 3) took, whose guard restarts reach the planner and are
- *     counted as sent.
+ *     counted as sent. Nor part B's y-tie rule (vcr_3dstrip.h: a triangle
+ *     with two vertices on one y the chip's sort would order otherwise is a
+ *     START): the shadow sees no vertex (cs_b_tri passes no y), so part B's
+ *     counts are an upper bound on that axis too - again except for the
+ *     lists strip_b() took, which apply it.
  *   - A primitive that draws nothing - n = 0, an IMM with no stride, no
  *     target - is counted in neither column (its command still is).
  * Integer only - a few compares a triangle, no FPU, no chip, no allocation.
@@ -2085,7 +2089,7 @@ static void cs_b_tri(cs_prim *cp, ULONG a, ULONG b, ULONG cc, int drawn)
         vcr_strip_break(&cp->st);
         return;
     }
-    vcr_strip_tri(&cp->st, a, b, cc, cp->cull, &o);
+    vcr_strip_tri(&cp->st, a, b, cc, cp->cull, NULL, &o);   /* no y: the shadow sees no vertex */
     cs_b_count(cp, &o);
 }
 
@@ -2259,13 +2263,19 @@ static void strip_a_end(dp2walk *w, cs_prim *cp)
  * (compute_regs sets it for CW and CCW - the census's cull too). Each DP2
  * command opens the planner (cs_b_begin): no autostrip across commands
  * (4.9). The planner is the census's (cp->st), so for a list taken here 47
- * counts what was sent; strip_b_end() puts SM_FAN back after the case's loop */
+ * counts what was sent; strip_b_end() puts SM_FAN back after the case's loop.
+ * The y-tie rule (2026-12-24 review): the planner gets the three sVy words
+ * the builder writes (VcrDd3dStripY - the FPU file; the walk runs inside the
+ * FP bracket) and continues no triangle whose two vertices on one y the
+ * setup unit's y sort would take in another order than a START - its start
+ * values and gradients would be another vertex's, a LSB apart */
 static ULONG strip_b(dp2walk *w, cs_prim *cp, ULONG n, const UCHAR *t, ULONG rec, ULONG base)
 {
     vcr_d3dctx *c = w->c;
     VCR_PDEV *pd = c->pd;
     vcr_strip_step o;
     ULONG i, q, r, fan0, smode, id[3], before = 0, trips = 0, next = n;
+    unsigned yk[3];                             /* the planner's y keys: its own type */
     cp->live = 0;
     if (!(pd->d3d_fast & VCR_FS_AUTOSTRIP))
         return 0;
@@ -2294,7 +2304,9 @@ static ULONG strip_b(dp2walk *w, cs_prim *cp, ULONG n, const UCHAR *t, ULONG rec
             before = pd->vtx_sent;
         }
         fan0 = cp->st.fan;                      /* what the chip holds */
-        vcr_strip_tri(&cp->st, id[0], id[1], id[2], cp->cull, &o);
+        for (q = 0; q < 3; q++)                 /* the y sort's keys: the sVy words */
+            yk[q] = VcrDd3dStripY(&w->d, w->vb + id[q] * w->stride);
+        vcr_strip_tri(&cp->st, id[0], id[1], id[2], cp->cull, yk, &o);
         smode = o.set_mode ? cp->mode | (o.fan ? SM_FAN : 0) : VCR3D_NO_MODE;
         if (o.kind == VCR_ST_CONT)
             r = VcrDd3dStripNext(pd, &w->d, smode, w->vb + o.v[0] * w->stride);
