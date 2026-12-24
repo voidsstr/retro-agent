@@ -10,9 +10,12 @@ e2706dd built in a new worktree gave bbb0a00f, not the deployed cff8df2d).
 This moves CANDIDATE to REFERENCE's image base by applying the candidate's own .reloc table
 (every IMAGE_REL_BASED_HIGHLOW entry gets the delta; that is what the Windows loader does when a
 DLL cannot load at its preferred base), sets ImageBase, recomputes the PE checksum, and lists
-every byte that still differs from REFERENCE. pefile's relocate_image() is NOT used: it also
-rewrites the import thunks, which no loader or linker does, and reports hundreds of false
-differences in the import table.
+every byte that still differs from REFERENCE. It does not use pefile's relocate_image(): that
+fixes the bytes correctly, but it also adds the delta to pefile's parsed import entries, and an
+image saved with pefile's write() then differs in its import table (84 bytes of .idata on
+tests/python/test_v2_pe_rebase_cmp.py's DLLs). pefile's __data__ after relocate_image() is
+sound, and voodoo-cleanroom/tools/glide_dll_check.py compares that. Applying the .reloc
+entries here keeps --write's saved image free of the trap.
 
     python3 pe_rebase_cmp.py REFERENCE.dll CANDIDATE.dll [--write OUT.dll]
 

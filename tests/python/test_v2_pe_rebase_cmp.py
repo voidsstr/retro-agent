@@ -9,9 +9,9 @@ and the grLfbReadRegion fix (fork efde34c) differs from it in two bytes: the dis
 PE checksum.
 
 Built here from two tiny DLLs that import a kernel32 function and address a global by absolute
-address, linked with mingw at two bases. A tool that used pefile's relocate_image() would also
-rewrite the import thunks and call the second link different. SKIPS loudly with no mingw or no
-pefile.
+address, linked with mingw at two bases. pefile's relocate_image() image saved with write() would
+call the second link different: write() stores pefile's adjusted import entries, and 84 bytes of
+.idata differ (its __data__ matches). SKIPS loudly with no mingw or no pefile.
 """
 import importlib.util
 import shutil
