@@ -13,6 +13,10 @@
                                         (the triangle path: small triangles, tris_s)
     d3dprobe_run.py 192.168.1.124 render --full --tests fifolap,fifosync --expect-fifo on
                                         (Diag\\D3DCmdFifo: the probe's checks, then the ring)
+    d3dprobe_run.py 192.168.1.124 render --full --tests prims,strip_bigst
+                                        (Diag\\D3DFastSetup bit 2: strips and fans against lists)
+    d3dprobe_run.py 192.168.1.124 perf --full --novsync --prim strip --tex 1
+                                        (the strip path: 64 x 300 tiny triangles, us_per_tri)
 
 Uploads out/d3dprobe.exe to C:\\vcr\\d3dprobe\\, runs it through `start /wait`
 (a normal desktop window - a device needs one) under EXECW, and prints the
@@ -171,6 +175,9 @@ def lab_args(a, log):
         args += f" --scene {a.scene} --tex {getattr(a, 'tex', 1)}"
         if getattr(a, "tris", None) is not None:
             args += f" --tris {a.tris}"
+    if getattr(a, "prim", None):
+        # perf --prim: the strip path's scene (G49 section 6)
+        args += f" --prim {a.prim} --tex {getattr(a, 'tex', 1)}"
     fill = getattr(a, "fill", None)
     if fill is not None:
         # perf --fill: the fill-rate mode (L full-screen quads a frame)
@@ -214,13 +221,21 @@ def arg_refusal(a):
             return f"--tris {tris}: 1-{SCENE_TRIS_MAX} triangles a frame"
     elif tris is not None:
         return "--tris without --scene: it sizes the setup scene only"
+    prim = getattr(a, "prim", None)
+    if prim is not None:
+        if a.mode != "perf":
+            return f"--prim with {a.mode}: the --prim scenes are perf scenes"
+        if scene is not None or fill is not None:
+            return "--prim with --scene or --fill: one perf scene at a time"
+        if getattr(a, "tex", 1) not in (0, 1, 2):
+            return f"--tex {a.tex} with --prim {prim}: 0, 1 or 2 texture stages"
     expect = getattr(a, "expect_fifo", None)
     if expect is not None and a.mode == "caps":
         return "--expect-fifo with caps: caps creates no device - nothing for a command FIFO to carry"
     if getattr(a, "expect_wraps", LAP_WRAPS_DEFAULT) < 0:
         return f"--expect-wraps {a.expect_wraps}: a count of wraps a fifolap frame, 0 or more"
     fill_opts = [f"--{n}" for n in ("zt", "blend", "point") if getattr(a, n, False)]
-    if getattr(a, "tex", 1) != 1 and scene is None:
+    if getattr(a, "tex", 1) != 1 and scene is None and prim is None:
         fill_opts.append("--tex")
     if getattr(a, "minify", 1) != 1:
         fill_opts.append("--minify")
@@ -570,7 +585,8 @@ def main():
     ap.add_argument("--fill", type=int, default=None, metavar="L",
                     help="perf: the fill-rate mode - L full-screen quads a frame (0-64; 0 = Clear "
                          "+ Present only, the control); RESULT mpix_s = L*w*h*fps")
-    ap.add_argument("--tex", type=int, default=1, help="--fill: texture stages, 0-2 (default 1)")
+    ap.add_argument("--tex", type=int, default=1,
+                    help="--fill / --prim: texture stages, 0-2 (default 1); --scene: 0-1")
     ap.add_argument("--zt", action="store_true", help="--fill: Z test + write, every pixel passes")
     ap.add_argument("--blend", action="store_true", help="--fill: SRCALPHA/INVSRCALPHA blending")
     ap.add_argument("--point", action="store_true", help="--fill: point sampling (default bilinear)")
@@ -580,6 +596,10 @@ def main():
                          "one Present a frame; --tex 0|1, --tris N")
     ap.add_argument("--tris", type=int, default=None,
                     help=f"--scene setup: triangles a frame, 1-{SCENE_TRIS_MAX} (default 20000)")
+    ap.add_argument("--prim", choices=("list", "strip", "fan"), default=None,
+                    help="perf: the strip path's scene (G49 section 6) - 64 primitives of 300 "
+                         "triangles of about 1 px^2 a frame; list is the strips' triangles as a "
+                         "TRIANGLELIST (the proven path); --tex 0-2; RESULT us_per_tri")
     ap.add_argument("--expect-fifo", choices=("on", "off"), default=None,
                     help="Diag\\D3DCmdFifo: read the flight recorder before and after the run and "
                          "fail unless the Direct3D command FIFO ran (on: armed, no failure or refusal, "

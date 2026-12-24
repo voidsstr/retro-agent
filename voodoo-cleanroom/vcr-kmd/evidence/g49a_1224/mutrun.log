@@ -1,0 +1,40 @@
+CONTROL rc=0 failed=[]
+CAUGHT ab_pass-allows-2-percent: tests/python/test_vcr_kmd_strip_probe.py::test_the_ab_helpers_judge_right_on_the_host
+CAUGHT ab_pass-ignores-coverage: tests/python/test_vcr_kmd_strip_probe.py::test_the_ab_helpers_judge_right_on_the_host
+CAUGHT over-only-at-3-lsb: tests/python/test_vcr_kmd_strip_probe.py::test_the_ab_helpers_judge_right_on_the_host
+CAUGHT cull-signs-swapped: tests/python/test_vcr_kmd_strip_probe.py::test_the_ab_helpers_judge_right_on_the_host
+CAUGHT strip-odd-triangle-not-swapped: tests/python/test_vcr_kmd_strip_probe.py::test_the_ab_helpers_judge_right_on_the_host
+CAUGHT prims-alias-drops-clipfan: tests/python/test_vcr_kmd_strip_probe.py::test_the_strip_tests_are_explicit_and_wired
+CAUGHT default-list-gains-strip_ab: tests/python/test_vcr_kmd_strip_probe.py::test_the_strip_tests_are_explicit_and_wired
+CAUGHT occluder-over-a-checked-centroid: tests/python/test_vcr_kmd_strip_probe.py::test_the_ab_helpers_judge_right_on_the_host
+CAUGHT a-failed-readback-judges-the-last-frame: tests/python/test_vcr_kmd_strip_probe.py::test_each_ab_frame_draws_both_copies_and_reads_them_back
+CAUGHT centroids-of-an-unread-frame: tests/python/test_vcr_kmd_strip_probe.py::test_each_ab_frame_draws_both_copies_and_reads_them_back; tests/python/test_vcr_kmd_strip_probe.py::test_d3dprobe_builds_with_the_makefiles_own_line
+CAUGHT y-ties-kept: tests/python/test_vcr_kmd_strip_probe.py::test_the_ab_helpers_judge_right_on_the_host
+CAUGHT tex-strip-past-the-guard: tests/python/test_vcr_kmd_strip_probe.py::test_the_ab_helpers_judge_right_on_the_host
+CAUGHT copy-b-not-shifted: tests/python/test_vcr_kmd_strip_probe.py::test_each_ab_frame_draws_both_copies_and_reads_them_back
+CAUGHT perf-list-is-not-the-strips-triangles: tests/python/test_vcr_kmd_strip_probe.py::test_the_ab_helpers_judge_right_on_the_host
+CAUGHT prim-tex-3-accepted: tests/python/test_vcr_kmd_strip_probe.py::test_perf_prim_is_refused_where_it_cannot_mean_what_it_says
+CAUGHT runner-drops-prim: tests/python/test_vcr_kmd_strip_probe.py::test_the_runner_passes_prim_through_only_when_given
+CAUGHT runner-refuses-prim-tex: tests/python/test_vcr_kmd_strip_probe.py::test_the_runner_accepts_the_prim_scenes
+CAUGHT prim-result-not-said-before-the-release: tests/python/test_vcr_kmd_fifoguard.py::test_every_d3dprobe_result_after_the_first_read_carries_the_fifo
+CAUGHT lab_run-reads-prim-as-a-switch: tests/python/test_glidelab_trace.py::test_lab_run_knows_every_option_of_every_lab_that_takes_a_value[d3dprobe]
+CAUGHT strip_a-ignores-bit-2: tests/python/test_vcr_kmd_d3d.py::test_strip_continuation_is_a_default_off_d3dfastsetup_switch
+CAUGHT noguard-without-bit-2: tests/python/test_vcr_kmd_d3d.py::test_strip_continuation_is_a_default_off_d3dfastsetup_switch
+CAUGHT default-includes-bit-2: tests/python/test_vcr_kmd_d3d.py::test_strip_continuation_is_a_default_off_d3dfastsetup_switch
+CAUGHT next-writes-before-the-guard: tests/python/test_vcr_kmd_d3d.py::test_the_strip_emitter_follows_the_setup_unit_protocol
+CAUGHT start-writes-the-mode-on-every-vertex: tests/python/test_vcr_kmd_d3d.py::test_the_strip_emitter_follows_the_setup_unit_protocol
+CAUGHT imm-case-loses-strip_a_end: tests/python/test_vcr_kmd_d3d.py::test_d3d_baseline_is_a_default_off_switch_written_once_per_call; tests/python/test_vcr_kmd_d3d.py::test_with_the_switch_off_the_walk_is_the_old_expansion; tests/python/test_vcr_kmd_d3d.py::test_a_fan_restores_ssetupmode_before_the_next_primitive
+CAUGHT fan-bit-never-put-back: tests/python/test_vcr_kmd_d3d.py::test_d3d_baseline_is_a_default_off_switch_written_once_per_call; tests/python/test_vcr_kmd_d3d.py::test_a_fan_restores_ssetupmode_before_the_next_primitive
+CAUGHT fan-smode-without-sm_fan: tests/python/test_vcr_kmd_d3d.py::test_a_fan_restores_ssetupmode_before_the_next_primitive
+CAUGHT a-log-line-per-primitive: tests/python/test_vcr_kmd_d3d.py::test_the_census_is_logged_at_context_gone
+CAUGHT flat-shading-continued: tests/python/test_vcr_kmd_d3d.py::test_flat_and_wireframe_take_the_old_path
+CAUGHT strip_a-takes-refused-primitives: tests/python/test_vcr_kmd_d3d.py::test_flat_and_wireframe_take_the_old_path
+CAUGHT old-strip-loop-winding-changed: tests/python/test_vcr_kmd_d3d.py::test_with_the_switch_off_the_walk_is_the_old_expansion
+CAUGHT unarmed-skips-the-old-loop: tests/python/test_vcr_kmd_dp2walk.py::test_the_harness_passes; tests/python/test_vcr_kmd_dp2walk.py::test_every_wellformed_stream_walks_as_the_frozen_walk; tests/python/test_vcr_kmd_dp2walk.py::test_a_stream_ending_in_an_imm_pad_is_short_today; tests/python/test_vcr_kmd_dp2walk.py::test_todays_walk_reads_nothing_past_the_end; tests/python/test_vcr_kmd_census.py::test_the_census_and_the_old_drawing_path_from_their_true_source
+CAUGHT census-counts-a-cont-as-2: tests/python/test_vcr_kmd_census.py::test_the_census_and_the_old_drawing_path_from_their_true_source
+CAUGHT next-free-what-not-moved: tests/python/test_vcr_kmd_htab.py::test_the_new_codes_are_registered_and_used_once; tests/python/test_vcr_kmd_prof.py::test_the_report_lines_fit_the_ring; tests/python/test_vcr_kmd_tiledrt.py::test_the_tiled_target_log_lines_fit_the_ring
+CAUGHT implemented-without-bit-2: tests/python/test_vcr_kmd_fastsetup.py::test_the_bits_are_allocated_once_in_the_table; test_vcr_kmd_abi: -- vcr-kmd HWCEXT ABI: 14/16 tests passed --; test_vcr_kmd_vtxplan: -- vcr-kmd vertex payload (vcr_vtxplan.h, D3DFastSetup bits 0 and 4): 8/9 tests passed --
+CAUGHT guard-at-or-above-256: test_vcr_kmd_strip: -- vcr-kmd strip and fan planner (vcr_3dstrip.h, G49 4.1): 11/12 tests passed --
+CAUGHT guard-without-the-sign-mask: test_vcr_kmd_strip: -- vcr-kmd strip and fan planner (vcr_3dstrip.h, G49 4.1): 11/12 tests passed --
+CAUGHT guard-signed-compare: test_vcr_kmd_strip: -- vcr-kmd strip and fan planner (vcr_3dstrip.h, G49 4.1): 11/12 tests passed --
+exit 0

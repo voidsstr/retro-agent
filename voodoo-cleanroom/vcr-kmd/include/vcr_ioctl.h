@@ -113,8 +113,17 @@
  *                   write at a time, the low-water mark kept in reserve and
  *                   read again after any other user of the chip; refused on
  *                   a FIFO where full < reserve + 12 (G48, vcr_fifocredit.h)
- *     bit 2         VCR_FS_STRIP, reserved - strip/fan continuation (G49)
- *     bit 3         VCR_FS_AUTOSTRIP, reserved - autostrip (G49)
+ *     bit 2         VCR_FS_STRIP - strip and fan continuation (G49 part A,
+ *                   2026-12-24; default OFF, host-proven, NOT yet run on
+ *                   silicon): TRIANGLESTRIP, TRIANGLEFAN, INDEXEDTRIANGLE-
+ *                   STRIP/FAN and TRIANGLEFAN_IMM reach the setup unit as one
+ *                   vertex and an sDrawTriCMD a triangle after the first, a
+ *                   fan with SM_FAN set at its start and put back after it;
+ *                   a vertex whose S/W or T/W passes 256 sends the rest of
+ *                   its primitive as three-vertex triangles (the S/W guard).
+ *                   Refused - the old path - on a flat or wireframe state, a
+ *                   vertex out of range, or with Diag\D3DCmdFifo's ring on
+ *     bit 3         VCR_FS_AUTOSTRIP, reserved - autostrip (G49 part B)
  *     bit 4         VCR_FS_W1SHARE - TMU1 takes W from W0: sSetupMode W1 clear,
  *                   no sOow1 (G58 part B)
  *     bit 5         VCR_FS_VERIFY - the credit checked at a status read before
@@ -122,7 +131,10 @@
  *     bit 6         VCR_FS_NORESERVE - the credit spends the whole free count
  *                   (G48, an experiment for supervised runs); nothing without bit 1
  *     bit 7         VCR_FS_PRUNE, reserved - Glide's parameter pruning (G58 part C)
- *     bits 8-31     free
+ *     bit 8         VCR_FS_NOGUARD - TEST ONLY: bit 2 without its S/W guard
+ *                   (G49 experiment E4 - design 4.2's "bit 7", which G58 part
+ *                   C holds); nothing without bit 2; never left armed
+ *     bits 9-31     free
  *   Diag\D3DCmdFifo  ONE DWORD for the Direct3D HAL's own COMMAND FIFO (design
  *                   G47, 2026-12-22), absent = 0 = every bit off, read at boot,
  *                   reported in vcr_info.d3d_cmdfifo. NOT yet run on silicon.
@@ -186,8 +198,10 @@
  *                   45-50: G49's census, always on, log only (vcr_3dstrip.h in
  *                   shadow, 2026-12-23) - 45 a drawing family's commands and
  *                   triangles, 46 part A's shadow, 47 part B's, 48 their
- *                   refusals, 49 the vertices, 50 G53's state sends -
- *                   next free 513 what 51
+ *                   refusals, 49 the vertices, 50 G53's state sends;
+ *                   51-52: G49 part A (D3DFastSetup bit 2, 2026-12-24) - 51
+ *                   what it SENT at a context's end, 52 its arming -
+ *                   next free 513 what 53
  * ------------------------------------------------------------------------------------- */
 #define VCR_D3DSAFE_FIFO        0x1u    /* Diag\D3DSafe bit 0: the stale command FIFO guard (G01) */
 #define VCR_D3DSAFE_BASELINE    0x2u    /* Diag\D3DSafe bit 1: the Direct3D baseline (G03, VSA-100) */
@@ -206,21 +220,24 @@
 #define VCR_D3DFEAT_PROF        0x2u    /* Diag\D3DFeat bit 1: frame profile counters (log-only) */
 #define VCR_D3DFEAT_IMPLEMENTED (VCR_D3DFEAT_TILEDRT | VCR_D3DFEAT_PROF)
 /* Diag\D3DFastSetup (the table above): the Direct3D vertex transport. The
- * display DLL acts on IMPLEMENTED bits only - a RESERVED bit (a G49 or G58
- * part C build's) armed on this build does nothing. The armed line (513 what
+ * display DLL acts on IMPLEMENTED bits only - a RESERVED bit (a G49 part B or
+ * G58 part C build's) armed on this build does nothing. The armed line (513 what
  * 33) has b = the bits armed and c = the word as read, so c & ~b names every
- * bit not acted on; d is the credit's reserve */
+ * bit not acted on; d is the credit's reserve. VERIFY and NORESERVE act only
+ * with CREDIT, NOGUARD only with STRIP; with STRIP armed a second line
+ * follows, 513 what 52, saying whether the S/W guard is on */
 #define VCR_FS_PACKED           0x01u   /* bit 0: sARGB, one write (G58 A) */
 #define VCR_FS_CREDIT           0x02u   /* bit 1: the PCI FIFO credit (G48) */
-#define VCR_FS_STRIP            0x04u   /* bit 2, reserved: strip/fan continuation (G49) */
-#define VCR_FS_AUTOSTRIP        0x08u   /* bit 3, reserved: autostrip (G49) */
+#define VCR_FS_STRIP            0x04u   /* bit 2: strip/fan continuation (G49 part A, default off) */
+#define VCR_FS_AUTOSTRIP        0x08u   /* bit 3, reserved: autostrip (G49 part B) */
 #define VCR_FS_W1SHARE          0x10u   /* bit 4: TMU1 takes W0, no sOow1 (G58 B) */
 #define VCR_FS_VERIFY           0x20u   /* bit 5: the credit checked at every take (G48; needs bit 1) */
 #define VCR_FS_NORESERVE        0x40u   /* bit 6: no low-water reserve (G48, supervised; needs bit 1) */
 #define VCR_FS_PRUNE            0x80u   /* bit 7, reserved: parameter pruning (G58 C) */
+#define VCR_FS_NOGUARD          0x100u  /* bit 8, TEST ONLY: bit 2 without its S/W guard (G49 E4; needs bit 2) */
 #define VCR_FS_IMPLEMENTED      (VCR_FS_PACKED | VCR_FS_CREDIT | VCR_FS_W1SHARE | VCR_FS_VERIFY | \
-                                 VCR_FS_NORESERVE)
-#define VCR_FS_RESERVED         (VCR_FS_STRIP | VCR_FS_AUTOSTRIP | VCR_FS_PRUNE)
+                                 VCR_FS_NORESERVE | VCR_FS_STRIP | VCR_FS_NOGUARD)
+#define VCR_FS_RESERVED         (VCR_FS_AUTOSTRIP | VCR_FS_PRUNE)
 /* the word when Diag\\D3DFastSetup is ABSENT (miniport/vcrmp.c VcrFindAdapter;
  * since 2026-12-23, 0 before): G58 parts A and B, packed colour and TMU1's W
  * from W0. The FIFO credit (bit 1, G48: 1177 misses in 60 s of SS2 on

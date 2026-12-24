@@ -106,6 +106,10 @@ typedef struct vcr_d3dctx {
     ULONG               st_prims, st_tris, st_verts, st_modes, st_ref_state, st_ref_range;
     ULONG               au_tris, au_start, au_cont, au_modes, au_cull, au_refused;
     ULONG               cs_first, cs_mid;
+    /* G49 part A on the chip (Diag\D3DFastSetup bit 2; strip_a): what it
+     * SENT - primitives, triangles, vertices (3 a START, 1 a CONT) and the
+     * S/W guard's trips - for 513 what 51. Saturating, zero unarmed */
+    ULONG               st_live_prims, st_live_tris, st_live_verts, st_live_trips;
 } vcr_d3dctx;
 
 static vcr_d3dctx g_ctx[MAX_CTX];
@@ -1384,10 +1388,14 @@ static void fast_log(vcr_d3dctx *c)
 /* ---- G49's census: the strip and fan planner in SHADOW (always on, 2026-12-23) -------------
  * Design evidence/d3dplan_1112/designs/G49.md section 4.6. Per context: what
  * each DP2 drawing family drew, and what the planner (include/vcr_3dstrip.h)
- * would have sent for it - run BESIDE the walk, which still sends every
- * triangle as three vertices through tri()/imm_tri(). Nothing here writes a
- * register, calls prepare() or reaches the chip, and D3DFastSetup bits 2 and
- * 3 (VCR_FS_STRIP, VCR_FS_AUTOSTRIP) stay reserved and unread.
+ * would have sent for it - run BESIDE the walk, which (D3DFastSetup bit 2
+ * clear, the default) sends every triangle as three vertices through
+ * tri()/imm_tri(). Nothing here writes a register, calls prepare(), reaches
+ * the chip or reads a switch; bit 3 (VCR_FS_AUTOSTRIP, part B) stays reserved
+ * and unread. With bit 2 (VCR_FS_STRIP, G49 part A, 2026-12-24) strip_a()
+ * drives the chip with the SAME planner state (cs_prim's st) for the part A
+ * primitives it takes, so for those the counts are what was sent - and the
+ * sent line, strip_a_log (513 what 51), says so on its own.
  *   - Part A (explicit strips and fans: S, F, IS, IF, IMM) would take a
  *     primitive strip_ok() allows with every vertex in range (each of
  *     IS/IF's n + 2 indices, checked first); part B (indexed lists: IL, IL2)
@@ -1398,7 +1406,8 @@ static void fast_log(vcr_d3dctx *c)
  *     as it will on the real path.
  *   - NOT modelled: the continuation guard (4.2: a vertex whose S/W or T/W
  *     passes 256 restarts the primitive), so the vertex counts are an UPPER
- *     BOUND on that axis.
+ *     BOUND on that axis - except for the primitives strip_a() took (bit 2),
+ *     whose guard restarts reach the planner and are counted as sent.
  *   - A primitive that draws nothing - n = 0, an IMM with no stride, no
  *     target - is counted in neither column (its command still is).
  * Integer only - a few compares a triangle, no FPU, no chip, no allocation.
@@ -1472,6 +1481,20 @@ static void census_log(vcr_d3dctx *c)
           c->cs_mid);
 }
 
+/* G49 part A on the chip (Diag\D3DFastSetup bit 2, strip_a below): what it
+ * SENT this context - 513 what 51, only when it took a primitive (never with
+ * the bit clear). Beside the census's part A line (46): for the primitives
+ * taken here the census's planner IS the one that drove the chip, so 46
+ * counts what was sent for them, the S/W guard's starts included */
+static void strip_a_log(vcr_d3dctx *c)
+{
+    ULONG id = (ULONG)(c - g_ctx) + 1;
+    if (c->st_live_prims)
+        VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 51, id, c->st_live_tris, c->st_live_verts,
+              "context %u part A sent: %u tris -> %u vertices, %u prims, %u S/W trips", id,
+              c->st_live_tris, c->st_live_verts, c->st_live_prims, c->st_live_trips);
+}
+
 static void ctx_free(vcr_d3dctx *c)
 {
     /* the Direct3D baseline (G03), armed: its count, right after the
@@ -1487,6 +1510,7 @@ static void ctx_free(vcr_d3dctx *c)
           "%u texture flushes", (ULONG)(c - g_ctx) + 1, c->dp2s, c->tris, bl, c->clears,
           c->unparsed, c->tex_flushes);
     census_log(c);              /* G49's census and shadow planner (45-50): only if it drew */
+    strip_a_log(c);             /* G49 part A, D3DFastSetup bit 2 (51): only if it sent */
     if (c->tex_refusals)        /* textures the chip could not use; 0 on a clean run */
         VcrDd(VCR_LV_WARN, VCR_EV_DD_D3D, 43, (ULONG)(c - g_ctx) + 1, c->tex_refusals,
               c->tex_refusals < TEXREFUSE_LOGGED ? c->tex_refusals : TEXREFUSE_LOGGED,
@@ -1918,6 +1942,8 @@ typedef struct cs_prim {
     ULONG         cull;         /* part B: culling on - compute_regs' SM_CULL */
     ULONG         t0;           /* c->tris when the primitive began */
     ULONG         tris, verts, starts, conts, modes, culls;  /* its steps (< 2^16 triangles) */
+    ULONG         live;         /* part A on the chip took it (strip_a, D3DFastSetup bit 2) */
+    ULONG         mode;         /* ... with the state's sSetupMode: strip_a_end puts it back */
 } cs_prim;
 
 /* the planner may continue on this state (G49 4.3): Gouraud shading and a
@@ -1966,6 +1992,15 @@ static void cs_a_begin(vcr_d3dctx *c, cs_prim *cp, int in_range, ULONG fan)
     cp->fan = fan;
 }
 
+/* a part A step that reached the chip, counted: three vertices for a START,
+ * one for a CONT, and a mode write when it had one */
+static void cs_a_count(cs_prim *cp, const vcr_strip_step *o)
+{
+    cp->tris++;
+    cp->verts += o->kind == VCR_ST_START ? 3 : 1;
+    cp->modes += o->set_mode;
+}
+
 /* triangle k of a part A primitive, its D3D vertices (tri()'s order) and
  * whether it reached the chip */
 static void cs_a_tri(cs_prim *cp, ULONG k, ULONG v0, ULONG v1, ULONG v2, int drawn)
@@ -1978,9 +2013,7 @@ static void cs_a_tri(cs_prim *cp, ULONG k, ULONG v0, ULONG v1, ULONG v2, int dra
         return;
     }
     vcr_strip_seq(&cp->st, cp->fan, k, v0, v1, v2, &o);
-    cp->tris++;
-    cp->verts += o.kind == VCR_ST_START ? 3 : 1;
-    cp->modes += o.set_mode;
+    cs_a_count(cp, &o);
 }
 
 static void cs_a_end(vcr_d3dctx *c, cs_prim *cp, ULONG f)
@@ -2039,6 +2072,121 @@ static void cs_b_end(vcr_d3dctx *c, cs_prim *cp, ULONG f)
     } else {
         c->au_refused = cs_sat(c->au_refused, drew);
     }
+}
+
+/* ---- G49 part A on the chip: explicit strips and fans continued (D3DFastSetup bit 2) --------
+ * Design evidence/d3dplan_1112/designs/G49.md 4.3; default OFF. strip_a() runs
+ * at the head of each part A case's loop and answers where today's loop
+ * starts:
+ *   0 - unarmed (bit 2 clear: nothing read, written or counted - today's
+ *       walk, register for register), refused, or nothing to draw: the case
+ *       draws every triangle as it always did;
+ *   1 - prepare() failed: today's first tri() would have skipped triangle 0
+ *       after that very call, so today's loop draws the rest;
+ *   n - it drew them all, or the engine was given up part-way (FAIL: the
+ *       primitive stops, as every later write would fail at once);
+ *   k - the S/W guard stopped continuation at triangle k (RESTART, nothing
+ *       of it written): today's tri()/imm_tri() draw k..n-1, three vertices
+ *       each, and the planner is `single` for them.
+ * It takes what the census's part A takes - strip_ok() and every vertex in
+ * range: cp->part == VCR_CS_A - with a triangle to draw, a stride, and the
+ * command FIFO off (its ring carries independent triangles: G47's packet 3
+ * takes this plan in P6, 4.7). prepare() ONCE: nothing between two
+ * triangles of one primitive can change the state (4.3). The planner is the
+ * census's own (cp->st), so the shadow's counts for a primitive taken here
+ * are what was sent. strip_a_end() after the case's loop puts SM_FAN back:
+ * outside a strip or fan primitive the chip's sSetupMode is the state's */
+
+/* vertex j of a part A primitive - s + j (S, F), s + index j (IS, IF: idx),
+ * or inline vertex j (IMM: imm) - its data, and its id for the planner (a
+ * vertex number; an IMM's inline position, as the census names it) */
+static const UCHAR *st_vtx(const dp2walk *w, ULONG s, const UCHAR *idx, const UCHAR *imm,
+                           ULONG j, ULONG *id)
+{
+    if (imm) {
+        *id = j;
+        return imm + j * w->stride;
+    }
+    *id = idx ? s + rw(idx + j * 2) : s + j;
+    return w->vb + *id * w->stride;
+}
+
+static ULONG strip_a(dp2walk *w, cs_prim *cp, ULONG n, ULONG s, const UCHAR *idx,
+                     const UCHAR *imm)
+{
+    vcr_d3dctx *c = w->c;
+    VCR_PDEV *pd = c->pd;
+    vcr_strip_step o;
+    ULONG k, r, sent, trips = 0, next = n;
+    cp->live = 0;
+    if (!(pd->d3d_fast & VCR_FS_STRIP))
+        return 0;
+    if (pd->cf.on || pd->cf.armed || cp->part != VCR_CS_A || !n || !w->stride)
+        return 0;
+    if (!prepare(w)) {                      /* today's tri(0) after the same call */
+        vcr_strip_break(&cp->st);           /* ... and the census's cs_a_tri(0, not drawn) */
+        return 1;
+    }
+    cp->live = 1;
+    cp->mode = c->regs.setupMode;           /* what prepare() sent: SM_FAN clear */
+    sent = pd->vtx_sent;
+    for (k = 0; k < n; k++) {
+        /* triangle k in D3D order - tri()'s: a strip's odd one swaps its first
+         * two, a fan's is (0, k + 1, k + 2) - so its new vertex is the third */
+        ULONG j0 = cp->fan ? 0 : (k & 1) ? k + 1 : k, j1 = cp->fan || !(k & 1) ? k + 1 : k;
+        ULONG i0, i1, i2, smode;
+        const UCHAR *v0 = st_vtx(w, s, idx, imm, j0, &i0), *v1 = st_vtx(w, s, idx, imm, j1, &i1),
+                    *v2 = st_vtx(w, s, idx, imm, k + 2, &i2);
+        vcr_strip_seq(&cp->st, cp->fan, k, i0, i1, i2, &o);
+        smode = !o.set_mode ? VCR3D_NO_MODE : o.fan ? cp->mode | SM_FAN : cp->mode;
+        if (o.kind == VCR_ST_START)
+            r = VcrDd3dStripStart(pd, &w->d, smode, v0, v1, v2);
+        else
+            r = VcrDd3dStripNext(pd, &w->d, smode, v2);
+        if (r == VCR3D_ST_FAIL || r == VCR3D_ST_RESTART) {
+            vcr_strip_break(&cp->st);       /* not drawn here */
+            if (r == VCR3D_ST_RESTART) {
+                cp->st.single = 1;          /* the rest: today's three-vertex triangles */
+                trips++;
+                next = k;
+            }
+            break;
+        }
+        c->tris++;
+        if (pd->prof_on)                    /* D3DFeat bit 1 */
+            pd->prof.tris++;
+        cs_a_count(cp, &o);                 /* the census counts what was sent */
+        if (r == VCR3D_ST_BIG && !cp->st.single) {  /* drawn; no continuation from here */
+            vcr_strip_break(&cp->st);
+            cp->st.single = 1;
+            trips++;
+        }
+    }
+    payload(w, sent);
+    c->st_live_prims = cs_sat(c->st_live_prims, 1);
+    c->st_live_trips = cs_sat(c->st_live_trips, trips);
+    return next;
+}
+
+/* a part A primitive is over. One strip_a took: its triangles and vertices
+ * as SENT - the census's own count for it, today's loop's three-vertex rest
+ * after a RESTART included - and a fan's SM_FAN put back, after that rest.
+ * Not put back (the engine given up): the next draw sends the whole state */
+static void strip_a_end(dp2walk *w, cs_prim *cp)
+{
+    vcr_d3dctx *c = w->c;
+    VCR_PDEV *pd = c->pd;
+    ULONG sent;
+    if (!cp->live)
+        return;
+    c->st_live_tris = cs_sat(c->st_live_tris, cp->tris);
+    c->st_live_verts = cs_sat(c->st_live_verts, cp->verts);
+    if (!cp->st.fan)
+        return;
+    sent = pd->vtx_sent;
+    if (!VcrDd3dSetupMode(pd, cp->mode))
+        w->prepared = 0;
+    payload(w, sent);
 }
 
 static void set_rs(dp2walk *w, DWORD st, DWORD v, LPDWORD rstates)
@@ -2299,7 +2447,7 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
             s = rw(p);
             p += 2;
             cs_a_begin(c, &cp, s + n + 1 < w->nverts, 0);       /* census: part A */
-            for (i = 0; i < n; i++) {
+            for (i = strip_a(w, &cp, n, s, NULL, NULL); i < n; i++) {     /* G49 A: bit 2 */
                 ULONG t0 = c->tris;
                 if (i & 1)
                     tri(w, s + i + 1, s + i, s + i + 2);    /* keep the winding */
@@ -2308,6 +2456,7 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
                 cs_a_tri(&cp, i, (i & 1) ? s + i + 1 : s + i, (i & 1) ? s + i : s + i + 1,
                          s + i + 2, c->tris != t0);
             }
+            strip_a_end(w, &cp);
             cs_a_end(c, &cp, VCR_CS_S);
             break;
         }
@@ -2317,11 +2466,12 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
             s = rw(p);
             p += 2;
             cs_a_begin(c, &cp, s + n + 1 < w->nverts, 1);       /* census: part A */
-            for (i = 0; i < n; i++) {
+            for (i = strip_a(w, &cp, n, s, NULL, NULL); i < n; i++) {     /* G49 A: bit 2 */
                 ULONG t0 = c->tris;
                 tri(w, s, s + i + 1, s + i + 2);
                 cs_a_tri(&cp, i, s, s + i + 1, s + i + 2, c->tris != t0);
             }
+            strip_a_end(w, &cp);
             cs_a_end(c, &cp, VCR_CS_F);
             break;
         }
@@ -2359,7 +2509,7 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
             s = rw(p);
             p += 2;
             cs_a_begin(c, &cp, cs_idx_ok(p, n + 2, s, w->nverts), fan);    /* census: part A */
-            for (i = 0; i < n; i++) {
+            for (i = strip_a(w, &cp, n, s, p, NULL); i < n; i++) {        /* G49 A: bit 2 */
                 ULONG a = s + rw(p + i * 2), b = s + rw(p + (i + 1) * 2),
                       cc = s + rw(p + (i + 2) * 2);
                 ULONG t0 = c->tris;
@@ -2372,6 +2522,7 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
                 cs_a_tri(&cp, i, fan ? s + rw(p) : (i & 1) ? b : a, fan ? b : (i & 1) ? a : b, cc,
                          c->tris != t0);
             }
+            strip_a_end(w, &cp);
             cs_a_end(c, &cp, fan ? VCR_CS_IF : VCR_CS_IS);
             p += (n + 2) * 2;
             break;
@@ -2384,11 +2535,12 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
             NEED((n + 2) * w->stride);
             v = p;
             cs_a_begin(c, &cp, 1, 1);               /* census: part A, inline: in range */
-            for (i = 0; i < n && w->stride; i++) {
+            for (i = strip_a(w, &cp, n, 0, NULL, v); i < n && w->stride; i++) {  /* G49 A */
                 ULONG t0 = c->tris;
                 imm_tri(w, v, v + (i + 1) * w->stride, v + (i + 2) * w->stride);
                 cs_a_tri(&cp, i, 0, i + 1, i + 2, c->tris != t0);  /* ids: the inline positions */
             }
+            strip_a_end(w, &cp);
             cs_a_end(c, &cp, VCR_CS_IMM);
             p += (n + 2) * w->stride;
             break;

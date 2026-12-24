@@ -75,6 +75,26 @@ BOOL VcrDd3dClear(VCR_PDEV *pd, const vcr3d_target *t, ULONG what, ULONG argb, U
                   const RECTL *rc, ULONG n);
 BOOL VcrDd3dTriangle(VCR_PDEV *pd, const vcr3d_draw *d, const UCHAR *a, const UCHAR *b,
                      const UCHAR *c);
+/* G49 part A (Diag\D3DFastSetup bit 2, design 4.2): the strip and fan
+ * emitter. StripStart writes VcrDd3dTriangle's sequence - a vertex and
+ * sBeginTriCMD, then two with sDrawTriCMD - StripNext one vertex and
+ * sDrawTriCMD; smode != VCR3D_NO_MODE writes sSetupMode = smode before the
+ * first vertex, in the same reservation. The same builder (vertex_seq) and
+ * transport (emit) as VcrDd3dTriangle. The S/W guard: a vertex whose S/W or
+ * T/W passes 256 (vcr_3dstrip.h vcr_strip_big) is BIG - StripStart still
+ * draws, and says so; StripNext writes NOTHING and answers RESTART.
+ * VCR_FS_NOGUARD (test only) turns the guard off. SetupMode is the fan bit's
+ * put-back: sSetupMode alone. Direct writes only - never with the command
+ * FIFO on (the walker refuses there) */
+#define VCR3D_NO_MODE       0xffffffffu
+#define VCR3D_ST_FAIL       0u      /* a write never got room: the engine was given up */
+#define VCR3D_ST_OK         1u
+#define VCR3D_ST_BIG        2u      /* drawn; a vertex passed the guard: no continuation from here */
+#define VCR3D_ST_RESTART    3u      /* nothing written: the new vertex passes the guard - a START instead */
+ULONG VcrDd3dStripStart(VCR_PDEV *pd, const vcr3d_draw *d, ULONG smode, const UCHAR *a,
+                        const UCHAR *b, const UCHAR *c);
+ULONG VcrDd3dStripNext(VCR_PDEV *pd, const vcr3d_draw *d, ULONG smode, const UCHAR *v);
+BOOL VcrDd3dSetupMode(VCR_PDEV *pd, ULONG smode);
 void VcrDd3dTexScale(vcr3d_draw *d, ULONG w, ULONG h);
 BOOL VcrDd3dTexFlush(VCR_PDEV *pd, ULONG base, ULONG addr);
 void VcrDd3dTexScale1(vcr3d_draw *d, ULONG w, ULONG h);

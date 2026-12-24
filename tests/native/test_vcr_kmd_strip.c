@@ -26,8 +26,16 @@
  * detected type equals the last one; section 3.4: the slots hold the
  * previous triangle as sent after a START) - re-implemented here from that
  * description, not from any vendor source.
+ *
+ * And the continuation guard's threshold (vcr_strip_big, section 4.2, G49
+ * part A 2026-12-24): decided on an IEEE single's bits, checked here against
+ * the host's own float compare - every edge and 2^24 random words - with the
+ * naive compares it must not be (a signed compare, the vendor's positive-only
+ * 257) shown to get it wrong. Part A's register streams themselves are
+ * checked by tests/python/test_vcr_kmd_strip_a.py.
  */
 #include "munit.h"
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -928,6 +936,68 @@ TEST(the_planner_keeps_no_state_outside_its_struct) {
     }
 }
 
+/* ---- the S/W guard's threshold (4.2): on the bits, against the host's float compare ---- */
+static unsigned fbits(float f)
+{
+    unsigned u;
+    memcpy(&u, &f, sizeof u);
+    return u;
+}
+static float bitsf(unsigned u)
+{
+    float f;
+    memcpy(&f, &u, sizeof f);
+    return f;
+}
+static int big_by_float(float f) { return isnan(f) || fabsf(f) > 256.0f; }
+
+TEST(the_guard_is_256_in_magnitude_on_the_bits) {
+    static const float edge[] = { 0.0f, -0.0f, 1.0f, -1.0f, 255.0f, 255.99998f, 256.0f, -256.0f,
+                                  256.00003f, -256.00003f, 257.0f, -257.0f, 300.0f, -300.0f,
+                                  65536.0f, 1e30f, -1e30f, 1e-40f, -1e-40f, 3.4028235e38f };
+    unsigned i, k, n_big = 0, wrong_signed = 0, wrong_vendor = 0;
+    CHECK_EQ_U(VCR_ST_GUARD_BITS, fbits(256.0f));
+    for (i = 0; i < sizeof edge / sizeof edge[0]; i++)
+        CHECK_EQ_U(vcr_strip_big(fbits(edge[i])), (unsigned)big_by_float(edge[i]));
+    /* the next float either side of 256, both signs */
+    CHECK_EQ_U(vcr_strip_big(fbits(nextafterf(256.0f, 1e9f))), 1u);
+    CHECK_EQ_U(vcr_strip_big(fbits(nextafterf(256.0f, 0.0f))), 0u);
+    CHECK_EQ_U(vcr_strip_big(fbits(nextafterf(-256.0f, -1e9f))), 1u);
+    CHECK_EQ_U(vcr_strip_big(fbits(nextafterf(-256.0f, 0.0f))), 0u);
+    /* infinities and every kind of NaN: big */
+    CHECK_EQ_U(vcr_strip_big(fbits(INFINITY)), 1u);
+    CHECK_EQ_U(vcr_strip_big(fbits(-INFINITY)), 1u);
+    CHECK_EQ_U(vcr_strip_big(0x7fc00000u), 1u);         /* quiet */
+    CHECK_EQ_U(vcr_strip_big(0xffc00000u), 1u);         /* negative quiet */
+    CHECK_EQ_U(vcr_strip_big(0x7f800001u), 1u);         /* signalling */
+    CHECK_EQ_U(vcr_strip_big(0xffffffffu), 1u);
+    /* 2^24 random words, every exponent: the bit test is the float compare */
+    rng = 0x2545f491u;
+    for (k = 0; k < (1u << 24); k++) {
+        unsigned u = rnd();
+        int want = big_by_float(bitsf(u));
+        if (vcr_strip_big(u) != (unsigned)want) {
+            CHECK(0, "vcr_strip_big disagrees with the float compare");
+            printf("    word %08x\n", u);
+            break;
+        }
+        n_big += (unsigned)want;
+        /* old-buggy shapes, counted: a signed compare of the whole word calls
+         * every negative value small; 3dfx's NT HAL rule (positive past 257)
+         * misses -300 and 256.5 alike */
+        wrong_signed += (unsigned)((int)u > (int)VCR_ST_GUARD_BITS) != (unsigned)want;
+        wrong_vendor += (unsigned)(!isnan(bitsf(u)) && bitsf(u) > 257.0f) != (unsigned)want;
+    }
+    CHECK(n_big > (1u << 24) / 4 && n_big < (1u << 24), "the words cover both answers");
+    CHECK(wrong_signed > (1u << 24) / 8, "a signed compare of the word would be wrong");
+    CHECK(wrong_vendor > (1u << 24) / 8, "the positive-only 257 rule would be wrong");
+    CHECK_EQ_U(vcr_strip_big(fbits(-300.0f)), 1u);
+    CHECK_EQ_U((unsigned)((int)fbits(-300.0f) > (int)VCR_ST_GUARD_BITS), 0u);   /* the signed bug */
+    CHECK_EQ_U(vcr_strip_big(fbits(256.5f)), 1u);       /* inside the vendor's 257 */
+    printf("    the_guard: %u of 2^24 random words big, the signed compare wrong on %u, "
+           "the 257 rule on %u\n", n_big, wrong_signed, wrong_vendor);
+}
+
 MUNIT_MAIN("vcr-kmd strip and fan planner (vcr_3dstrip.h, G49 4.1)", {
     RUN(the_model_uses_the_setup_units_bits);
     RUN(explicit_strip_sends_n_plus_2_vertices_the_old_walk_sent_3n);
@@ -940,4 +1010,5 @@ MUNIT_MAIN("vcr-kmd strip and fan planner (vcr_3dstrip.h, G49 4.1)", {
     RUN(our_fan_decision_is_the_vendors_xor_rule);
     RUN(random_meshes);
     RUN(the_planner_keeps_no_state_outside_its_struct);
+    RUN(the_guard_is_256_in_magnitude_on_the_bits);
 })

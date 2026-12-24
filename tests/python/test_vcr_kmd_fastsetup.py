@@ -274,18 +274,28 @@ def test_the_read_absent_is_0x11_and_an_explicit_0_is_off(tmp_path):
 
 
 def test_the_bits_are_allocated_once_in_the_table():
-    # perf.md P3's order; G49's 2/3 and G58 part C's 7 reserved; defined in
+    # perf.md P3's order; G49 part B's 3 and G58 part C's 7 reserved, G49 part
+    # A's 2 built (2026-12-24, default off) with its test-only 8; defined in
     # vcr_ioctl.h alone and documented in its M0.1 table
     bits = dict((n, int(v, 16)) for n, v in re.findall(r"#define (VCR_FS_\w+)\s+(0x[0-9a-f]+)u\b", IOH))
     assert bits == {"VCR_FS_PACKED": 0x01, "VCR_FS_CREDIT": 0x02, "VCR_FS_STRIP": 0x04,
                     "VCR_FS_AUTOSTRIP": 0x08, "VCR_FS_W1SHARE": 0x10, "VCR_FS_VERIFY": 0x20,
-                    "VCR_FS_NORESERVE": 0x40, "VCR_FS_PRUNE": 0x80}
+                    "VCR_FS_NORESERVE": 0x40, "VCR_FS_PRUNE": 0x80, "VCR_FS_NOGUARD": 0x100}
     table = IOH[IOH.index("Diag\\D3DFastSetup  ONE DWORD"):IOH.index("*   lab ")]
-    for bit, name in ((0, "VCR_FS_PACKED"), (1, "VCR_FS_CREDIT"), (2, "VCR_FS_STRIP, reserved"),
+    for bit, name in ((0, "VCR_FS_PACKED"), (1, "VCR_FS_CREDIT"),
+                      (2, "VCR_FS_STRIP - strip and fan continuation \\(G49 part A"),
                       (3, "VCR_FS_AUTOSTRIP, reserved"), (4, "VCR_FS_W1SHARE"),
-                      (5, "VCR_FS_VERIFY"), (6, "VCR_FS_NORESERVE"), (7, "VCR_FS_PRUNE, reserved")):
+                      (5, "VCR_FS_VERIFY"), (6, "VCR_FS_NORESERVE"), (7, "VCR_FS_PRUNE, reserved"),
+                      (8, "VCR_FS_NOGUARD - TEST ONLY")):
         assert re.search(rf"bit {bit}\s+{name}", table), name
-    assert "bits 8-31     free" in table
+    assert "bits 9-31     free" in table and "bits 8-31" not in table
+    # bit 2 is built OFF by default: the table says so, and so do the masks
+    assert "default OFF, host-proven, NOT yet run on" in table
+    assert re.search(r"#define VCR_FS_RESERVED\s+\(VCR_FS_AUTOSTRIP \| VCR_FS_PRUNE\)\n", IOH)
+    impl = re.search(r"#define VCR_FS_IMPLEMENTED\s+\(([^)]*)\)", IOH).group(1)
+    assert set(re.findall(r"VCR_FS_\w+", impl)) == {
+        "VCR_FS_PACKED", "VCR_FS_CREDIT", "VCR_FS_W1SHARE", "VCR_FS_VERIFY", "VCR_FS_NORESERVE",
+        "VCR_FS_STRIP", "VCR_FS_NOGUARD"}
     # the default (2026-12-23): bits 0 and 4 by NAME, never a literal, never
     # the credit - and the table says absent is it, an explicit 0 is off, and
     # what absent was before
@@ -301,8 +311,9 @@ def test_the_bits_are_allocated_once_in_the_table():
                  for m in defined.findall(f.read_text(encoding="latin-1"))]
     assert not elsewhere, elsewhere
     # 513 what 33-37, the next free one documented past them
-    # (38-40: tiled targets; 41-44: the handle table; 45-50: G49's census, 2026-12-23)
-    assert "33-37: Diag\\D3DFastSetup" in IOH and "next free 513 what 51" in IOH
+    # (38-40: tiled targets; 41-44: the handle table; 45-50: G49's census, 2026-12-23;
+    # 51-52: G49 part A, 2026-12-24)
+    assert "33-37: Diag\\D3DFastSetup" in IOH and "next free 513 what 53" in IOH
     # the Diag table says what a REG_SZ would read as (VcrDiagGet takes any
     # 4-byte value), and the code comment says where the ignored bits are
     assert 'a REG_SZ "19" would read as 0x00390031' in IOH
@@ -1133,9 +1144,25 @@ int main(void)
     CHECK(nlogs == 1 && lg[0].code == VCR_EV_DD_D3D && lg[0].a == 33 && lg[0].b == 0x11u &&
           lg[0].c == 0x11u && lg[0].d == 0 && lg[0].lv == VCR_LV_INFO);
     printf("ARMED_DEFAULT %s\n", lg[0].msg);
-    world(0, 0); fast_arm(&P, VCR_FS_PACKED | VCR_FS_W1SHARE | VCR_FS_VERIFY | 0x8c);
+    /* the reserved bits (3 and 7 since 2026-12-24, G49 part B and G58 part C)
+     * arm nothing, VERIFY nothing without the credit, NOGUARD nothing without
+     * bit 2 - and the word as read is in the line */
+    world(0, 0); fast_arm(&P, VCR_FS_PACKED | VCR_FS_W1SHARE | VCR_FS_VERIFY | VCR_FS_NOGUARD | 0x88);
     CHECK(P.d3d_fast == 0x11u && count(T_R) == 0 && P.cr.reserve == 0);   /* no credit: no read */
-    CHECK(lg[0].c == (VCR_FS_PACKED | VCR_FS_W1SHARE | VCR_FS_VERIFY | 0x8cu));
+    CHECK(nlogs == 1 && lg[0].c == (VCR_FS_PACKED | VCR_FS_W1SHARE | VCR_FS_VERIFY | 0x188u));
+    /* bit 2 (G49 part A, default off): armed, and a second line says so -
+     * the first one unchanged; with bit 8 the S/W guard is off (test only) */
+    world(0, 0); fast_arm(&P, VCR_FS_PACKED | VCR_FS_W1SHARE | VCR_FS_VERIFY | 0x8c);
+    CHECK(P.d3d_fast == 0x15u && count(T_R) == 0 && P.cr.reserve == 0);
+    CHECK(nlogs == 2 && lg[0].a == 33 && lg[0].b == 0x15u && lg[0].c == 0xbdu);
+    CHECK(lg[1].code == VCR_EV_DD_D3D && lg[1].a == 52 && lg[1].b == 0x15u && lg[1].c == 0xbdu &&
+          lg[1].d == 1 && lg[1].lv == VCR_LV_INFO);
+    printf("ARMED_STRIP %s\n", lg[1].msg);
+    world(0, 0); fast_arm(&P, VCR_FS_DEFAULT | VCR_FS_STRIP | VCR_FS_NOGUARD);
+    CHECK(P.d3d_fast == 0x115u && nlogs == 2 && lg[1].a == 52 && lg[1].d == 0);
+    printf("ARMED_NOGUARD %s\n", lg[1].msg);
+    world(0, 0); P.g2d_ok = 0; fast_arm(&P, VCR_FS_STRIP);
+    CHECK(P.d3d_fast == 0 && nlogs == 1);                              /* an engine that is off */
     world(0, 0); fast_arm(&P, VCR_FS_CREDIT | VCR_FS_NORESERVE);
     CHECK(P.d3d_fast == 0x42u && P.cr.reserve == 0 && count(T_R) == 0);
     world(0, 0); P.g2d_ok = 0; fast_arm(&P, 0xffffffffu);
@@ -1163,12 +1190,15 @@ int main(void)
     CHECK(strstr(lg[0].msg, "credit REFUSED, reserve 10, full 21") != NULL && lg[0].lv == VCR_LV_WARN);
     world(0, 0); P.g2d_fifo_full = 22; fast_arm(&P, VCR_FS_CREDIT);  /* 22 = 10 + 12: it runs */
     CHECK(P.d3d_fast == VCR_FS_CREDIT && lg[0].lv == VCR_LV_INFO);
-    /* every word, both chips, every mark: the ring keeps the whole line */
-    { ULONG word, lwm; int worst = 0;
-      for (word = 0; word < 0x100; word++) for (lwm = 0; lwm < 32; lwm += 9) {
+    /* every word through bit 8, both chips, every mark: the ring keeps every
+     * line whole - the second one (bit 2's, 52) is there exactly with bit 2 */
+    { ULONG word, lwm; int worst = 0, i;
+      for (word = 0; word < 0x200; word++) for (lwm = 0; lwm < 32; lwm += 9) {
         world(0, 0); reg_pciinit0 = lwm << 2; fast_arm(&P, word);
-        CHECK(strcmp(lg[0].msg, lg[0].full) == 0);
-        if ((int)strlen(lg[0].full) > worst) worst = (int)strlen(lg[0].full); }
+        CHECK(nlogs == ((word & VCR_FS_STRIP) ? 2 : 1));
+        for (i = 0; i < nlogs && i < 16; i++) {
+          CHECK(strcmp(lg[i].msg, lg[i].full) == 0);
+          if ((int)strlen(lg[i].full) > worst) worst = (int)strlen(lg[i].full); } }
       printf("ARMED_WORST %d\n", worst); }
 
     /* 11. the mark MOVED (h5 Glide's hwcInitVideo rewrites pciInit0's mark
@@ -1337,7 +1367,8 @@ def test_the_vertex_path_runs_beside_the_build_before_it(tmp_path):
     got = dict(ln.split(" ", 1) for ln in out.splitlines()
                if ln.split(" ", 1)[0] in ("OFF_SAME", "CREDIT_READS_2STAGE", "DIET_2STAGE", "MISS",
                                           "ARMED", "ARMED_WORST", "REFUSED", "MOVED", "MOVED_OLD_ZONE",
-                                          "OFF", "BURST_MISSES", "DEFAULT_2STAGE", "ARMED_DEFAULT"))
+                                          "OFF", "BURST_MISSES", "DEFAULT_2STAGE", "ARMED_DEFAULT",
+                                          "ARMED_STRIP", "ARMED_NOGUARD"))
     # 64 two-stage triangles: 2880 writes - 192 reads before, ceil(2880/21) = 138 with the credit
     assert got["CREDIT_READS_2STAGE"].split() == ["138", "2880"]
     # 0x13: 2880 writes and 192 reads before; 2112 writes (33 a triangle) and 101 reads after
@@ -1352,6 +1383,9 @@ def test_the_vertex_path_runs_beside_the_build_before_it(tmp_path):
     assert got["REFUSED"] == ("armed: D3DFastSetup 1 - credit REFUSED, reserve 31, full 31, verify off, "
                               "sARGB ON, W1=W0 off")
     assert int(got["ARMED_WORST"]) <= 95
+    assert got["ARMED_STRIP"] == "armed: D3DFastSetup bit 2 - strip and fan continuation, S/W guard on"
+    assert got["ARMED_NOGUARD"] == ("armed: D3DFastSetup bit 2 - strip and fan continuation, "
+                                    "S/W guard OFF (test only)")
     assert got["MISS"].startswith("FIFO credit miss 1: status ")
     assert got["MOVED"] == "FIFO credit re-checked: reserve 10 -> 15, full 31 - the reserve follows the mark"
     assert int(got["MOVED_OLD_ZONE"]) > 0

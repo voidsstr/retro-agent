@@ -96,8 +96,9 @@ def test_the_table_says_what_it_did_and_cannot_flood_the_ring():
 
 def test_the_new_codes_are_registered_and_used_once():
     ioh = _read("include/vcr_ioctl.h")
-    # the pointer moved on past them: 45-50 went to G49's census (2026-12-23)
-    assert "41-44: the surface handle table" in ioh and "next free 513 what 51" in ioh
+    # the pointer moved on past them: 45-50 went to G49's census (2026-12-23),
+    # 51-52 to G49 part A (2026-12-24)
+    assert "41-44: the surface handle table" in ioh and "next free 513 what 53" in ioh
     ev = _read("include/vcr_events.h")
     for what in ("41 handle table grew", "42 handle table could not grow",
                  "43 a context's texture refusals", "44 a DD local's surface names forgotten"):

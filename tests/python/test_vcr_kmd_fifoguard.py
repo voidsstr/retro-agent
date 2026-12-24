@@ -791,12 +791,14 @@ def test_every_d3dprobe_result_after_the_first_read_carries_the_fifo():
             assert js and "cmdfifo_json()" in js[-1].group(0), stmt
         said += 1
     # 10: perf --scene setup (G47 5.3, 2026-12-22) says its numbers twice like
-    # the plain perf - before the release ("after":null) and after it
-    assert said == 10, said
-    assert re.search(r'int rc = perf_setup\(id\.Description, \(int\)pp\.BackBufferWidth, '
-                     r'\(int\)pp\.BackBufferHeight\);\s+if \(!rc\)\s+say\("RESULT %s%s\}", g_json, '
-                     r'cmdfifo_json_held\(\)\);\s+if \(!release_device\(\)\) \{\s+say_not_released\("perf"\);',
-                     pm)
+    # the plain perf - before the release ("after":null) and after it; 12:
+    # perf --prim (G49 section 6, 2026-12-24) the same pair
+    assert said == 12, said
+    for fn in ("perf_setup", "perf_prim"):
+        assert re.search(r'int rc = ' + fn + r'\(id\.Description, \(int\)pp\.BackBufferWidth, '
+                         r'\(int\)pp\.BackBufferHeight\);\s+if \(!rc\)\s+say\("RESULT %s%s\}", g_json, '
+                         r'cmdfifo_json_held\(\)\);\s+if \(!release_device\(\)\) \{\s+say_not_released\("perf"\);',
+                         pm), fn
     # the two partial RESULTs of a refused release, then why: the LAST line
     for tail in ('say("RESULT %s%s}", g_json, cmdfifo_json_held());\n        if (!release_device()) {\n'
                  '            say_not_released("perf");',
@@ -819,7 +821,14 @@ def test_every_d3dprobe_result_after_the_first_read_carries_the_fifo():
         setup.index("release_device()") < setup.index('say("RESULT %s%s}", g_json, cmdfifo_json());')
     ps = _code(_fn(PROBE, "static int perf_setup("))
     assert ps.count("cmdfifo_json_held()") == 1 and "cmdfifo_json()" not in ps
-    assert pm.count("cmdfifo_json_held()") == 2 and PROBE.count("cmdfifo_json_held(") == 4
+    # ... and by perf --prim's pair and its own error RESULT (G49, 2026-12-24)
+    prim = pm[pm.index('if (!strcmp(mode, "perf") && g_prim) {'):]
+    prim = prim[:prim.index('if (!strcmp(mode, "perf") && g_scene_setup) {')]
+    assert prim.index('say("RESULT %s%s}", g_json, cmdfifo_json_held());') < \
+        prim.index("release_device()") < prim.index('say("RESULT %s%s}", g_json, cmdfifo_json());')
+    pp = _code(_fn(PROBE, "static int perf_prim("))
+    assert pp.count("cmdfifo_json_held()") == 1 and "cmdfifo_json()" not in pp
+    assert pm.count("cmdfifo_json_held()") == 3 and PROBE.count("cmdfifo_json_held(") == 6
 
 
 # ---- d3dprobe_run: a stale FIFO is a failure that names itself ----------------------------

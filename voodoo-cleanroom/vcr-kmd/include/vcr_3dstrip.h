@@ -24,16 +24,18 @@
  * vcr_strip_close says when the fan bit must be put back.
  *
  * What it does NOT know: the continuation guard (4.2, a vertex whose S/W or
- * T/W passes 256 forces START for the rest of the primitive) lives in the
- * float emitter; the caller reports a trip with vcr_strip_break and sets
- * `single`. Integer only, Win32-free, no state outside the two structs: the
- * host test compiles this file as it is.
+ * T/W passes 256 forces START for the rest of the primitive) is decided in
+ * the float emitter (vcrdd_3d.c, on the words it built: vcr_strip_big below);
+ * the caller reports a trip with vcr_strip_break and sets `single`. Integer
+ * only, Win32-free, no state outside the two structs: the host test compiles
+ * this file as it is.
  *
- * Use today (2026-12-23): SHADOW only. display/vcrdd_d3d.c's census runs it
- * beside the walk, which still sends every triangle as three vertices, and
- * logs what it would have sent (513 what 45-50). Nothing it decides reaches
- * the chip; D3DFastSetup bits 2 and 3 (VCR_FS_STRIP, VCR_FS_AUTOSTRIP) stay
- * reserved and unread.
+ * Use (2026-12-24): display/vcrdd_d3d.c's census runs it in SHADOW beside the
+ * walk for every strip, fan and indexed list (513 what 45-50). With
+ * Diag\D3DFastSetup bit 2 (VCR_FS_STRIP, G49 part A, default OFF) the same
+ * planner drives the chip for the explicit strips and fans (strip_a()), and
+ * 513 what 51 says what it sent. Part B - vcr_strip_tri on the chip, bit 3 -
+ * is not built: bit 3 stays reserved and unread.
  */
 #ifndef VCR_3DSTRIP_H
 #define VCR_3DSTRIP_H
@@ -200,6 +202,20 @@ static __inline void vcr_strip_tri(vcr_strip *s, unsigned a, unsigned b, unsigne
         }
         vcr_strip_cont_(s, 1, n, s->odd, o);
     }
+}
+
+/* the continuation guard (4.2): a vertex is BIG when a texture coordinate it
+ * sends - S/W or T/W, the value written to sSow0/sTow0/sSow1/sTow1 for an
+ * active stage - is above 256.0 in magnitude, or not a number. Decided on
+ * the IEEE single's bits, so no float is needed here: magnitude bits above
+ * 256.0f's (0x43800000), which counts +-Inf and every NaN as big. 3dfx's NT
+ * HAL forced single triangles past 257.0, positive only, after its texel
+ * offset (design 4.2); 256 on either sign is the conservative side of it */
+#define VCR_ST_GUARD_BITS 0x43800000u   /* 256.0f */
+
+static __inline unsigned vcr_strip_big(unsigned bits)
+{
+    return (bits & 0x7fffffffu) > VCR_ST_GUARD_BITS;
 }
 
 /* the next triangle is a START: one was skipped (out of range, or it never

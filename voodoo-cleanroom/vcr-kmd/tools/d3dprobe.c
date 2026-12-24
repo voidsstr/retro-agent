@@ -47,6 +47,13 @@
  *             one Clear and one Present a frame - "tris_s" is the HAL's setup
  *             and transport, not fill. --tex 0: diffuse only; 1 (default): a
  *             64x64 checker MODULATE. --novsync for the HAL's number.
+ *   d3dprobe perf --prim list|strip|fan [--tex 0|1|2] ...
+ *             THE STRIP PATH (design G49 section 6): 64 primitives of 300
+ *             triangles of about 1 px^2 a frame - strips, fans, or the strips'
+ *             triangles as a TRIANGLELIST (the proven path, what
+ *             Diag\D3DFastSetup bit 2 is measured against): "tris_s" and
+ *             "us_per_tri". --tex: texture stages (default 1, a 64x64 checker
+ *             MODULATE; 2 adds a second stage). --novsync for the HAL's number.
  *   --pace MS  raise the floor between display-mode switches (never below
  *             vcr_pace.h's 3 s; decimal, at most 30000 - anything else is
  *             refused before anything switches); only --full switches modes.
@@ -132,6 +139,17 @@
  * `glidelab residue` leaves each class on purpose, and tools/residue_ab.py
  * runs the A/B.
  *
+ * Strips and fans against their lists (vcr-kmd Diag\D3DFastSetup bit 2,
+ * design G49 part A; explicit, never in the default list - `--tests prims`
+ * runs every one but strip_bigst): strip_ab strip_ab_tex strip_ab_tex2 fan_ab
+ * istrip_ab ifan_ab cull_prims clipfan prim_mix strip_bigst. Each draws its
+ * mesh through the primitive under test and, 128 px to the right, as the
+ * same triangles in a TRIANGLELIST (the proven path), and compares the two
+ * halves pixel for pixel; centroids are checked where D3D fixes the colour,
+ * and cull_prims checks every triangle against D3D's facing rule. Run them
+ * with bit 2 clear first: both halves then take the old path, which proves
+ * the comparator. See the section before run_test.
+ *
  * Every step is flushed to the log before the next, so a driver that hangs
  * the machine leaves the step it hung in. The final line is `RESULT {json}`;
  * the host reads the LAST one.
@@ -139,6 +157,7 @@
 #include <windows.h>
 #include <d3d8.h>
 #include <io.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -2120,6 +2139,918 @@ out:
         IDirect3DTexture8_Release(grey);
 }
 
+/* ---- strips and fans, A/B: the G49 part A tests (vcr-kmd Diag\D3DFastSetup bit 2) ----
+ * Design evidence/d3dplan_1112/designs/G49.md section 6. Explicit, never in
+ * the default list; `--tests prims` runs them all but strip_bigst.
+ *
+ * Bit 2 sends a strip or a fan as n + 2 vertices - one a triangle after the
+ * first three, the setup unit keeping the other two - where the proven path
+ * sends every triangle as three. Each test draws its mesh TWICE in one
+ * frame: copy A through the primitive under test, in the left half of the
+ * readback window, and copy B AB_DX (128) px to the right as the same
+ * triangles in a non-indexed TRIANGLELIST, in Direct3D's own order (an odd
+ * strip triangle as (i+1, i, i+2), a fan's as (0, i+1, i+2)): the proven
+ * path, which bit 2 never touches. Every x and y is on the setup unit's 1/16
+ * grid, so the 128 px shift is exact and the copies rasterize alike, and no
+ * two vertices of a mesh share a y (the setup unit sorts a triangle's
+ * vertices by y; a tie is inferred to matter, so none is left to its order).
+ * ab_count then compares the halves pixel for pixel: a pixel drawn in one
+ * copy only, a pixel more than one native LSB apart on any channel (565:
+ * 5/6/5 bits; 32 bpp: 8), and the one-LSB pixels. A pass is 0, 0 and at most
+ * 1 % of the covered pixels (the rounding of a triangle given in another
+ * vertex order), with something drawn and the window read back whole. With
+ * bit 2 clear both copies take the old path, so every test must pass there
+ * first (boot A): that proves the comparator before any armed run. Where
+ * Direct3D fixes the answer the colour is checked as well: at an untextured
+ * triangle's centroid pixel the plane of its three vertex colours (tol 24,
+ * the gouraud tests'), and in cull_prims each centroid shows its colour or
+ * the clear one as D3D's facing rule says.
+ *
+ *   strip_ab       a 24-triangle band strip, steep per-vertex colours, Z 0.1
+ *                  to 0.9 under an occluder at Z 0.5 over the upper half of
+ *                  its right third: A/B, and the centroids of triangles 0, 1,
+ *                  11 and 23 (none occluded)
+ *   strip_ab_tex   the strip with a 64x64 white/grey checker MODULATE, point
+ *                  sampled, rhw 1 -> 0.4, |S/W| and |T/W| under 256 at every
+ *                  vertex (the guard never trips); strip_ab_tex2 adds the
+ *                  second stage, its coordinates the other way round
+ *   fan_ab         a 16-triangle fan, pivot (64, 72), 17 rim vertices on r 44
+ *                  from 0 to 300 degrees: A/B and 4 centroids
+ *   istrip_ab, ifan_ab   the strip and the fan through DrawIndexedPrimitiveUP,
+ *                  the vertex array shuffled (non-sequential WORD indices)
+ *   cull_prims     two 6-triangle strips and two 8-triangle fans, one of each
+ *                  facing, and a 12-triangle indexed list with one triangle
+ *                  listed the other way round, in three frames - CULLMODE
+ *                  NONE, CW, CCW: every centroid of both copies against D3D's
+ *                  facing rule, and A/B each frame. Also the first silicon
+ *                  check of the HAL's CW/CCW mapping on the old path (G74)
+ *   clipfan        one triangle across the viewport's left edge (the runtime
+ *                  may clip it into a fan - the census says what came): 6
+ *                  inside samples at its barycentric colour, 2 outside it at
+ *                  the clear
+ *   prim_mix       a fan, a 1-triangle list, a strip, a fan and an indexed list
+ *                  in one frame against all of them as lists: a fan that left
+ *                  the setup unit in fan mode breaks the strip drawn after it
+ *   strip_bigst    the two-stage strip with u 0 -> 15 and rhw 0.25 -> 1, so
+ *                  |S/W| reaches 3840 (inside the 16.32 iterator, G89). With
+ *                  the S/W guard on (the default) the first vertex past 256
+ *                  makes the rest three-vertex triangles and A/B passes
+ *                  trivially; with Diag\D3DFastSetup bit 8 (VCR_FS_NOGUARD,
+ *                  test only) it is experiment E4: does a continued triangle
+ *                  mis-wrap a large S/W on this silicon?
+ *
+ * The pure part - the meshes, D3D's order and facing, the plane, ab_count -
+ * calls no Direct3D and is compiled on the host from this source by
+ * tests/python/test_vcr_kmd_strip_probe.py. */
+#define AB_DX 128               /* copy B: this far right of copy A */
+#define AB_CLEAR 0x00ff00ffu    /* magenta: no mesh colour here reaches R 248 (R5 31) */
+#define AB_MAXV 32              /* vertices a mesh at most */
+#define AB_MAXT 32              /* triangles a mesh at most */
+#define AB_OCC_X0 72            /* the occluder (copy A; +AB_DX for B): the upper half */
+#define AB_OCC_X1 116           /* of the strip's right third, Z 0.5 - every strip pixel */
+#define AB_OCC_Y0 10            /* under it is deeper than 0.57, so it loses the Z test */
+#define AB_OCC_Y1 64            /* by thousands of D16 LSBs */
+
+typedef struct {
+    D3DPRIMITIVETYPE prim;      /* D3DPT_TRIANGLESTRIP, _TRIANGLEFAN or _TRIANGLELIST */
+    int nv, nt;                 /* vertices, triangles */
+    VT2 v[AB_MAXV];
+    WORD li[AB_MAXT * 3];       /* a TRIANGLELIST's triangles, as indices into v */
+} ab_mesh;
+
+/* a coordinate on the setup unit's 1/16 grid */
+static float ab_snap(float f)
+{
+    return (float)(floor((double)f * 16.0 + 0.5) / 16.0);
+}
+
+/* no two vertices of the mesh at one y: a tie moves down 1/16 until it is alone */
+static void ab_uniq_y(ab_mesh *m)
+{
+    int i, j, again;
+    for (i = 1; i < m->nv; i++)
+        do {
+            again = 0;
+            for (j = 0; j < i; j++)
+                if (m->v[j].y == m->v[i].y) {
+                    m->v[i].y += 1.0f / 16.0f;
+                    again = 1;
+                }
+        } while (again);
+}
+
+/* the steep per-vertex colours: R 37j, G 255 - 23j, B 61j, each mod 256 */
+static DWORD ab_colour(int j)
+{
+    return 0xff000000u | (DWORD)(37 * j & 255) << 16 | (DWORD)((255 - 23 * j) & 255) << 8 |
+           (DWORD)(61 * j & 255);
+}
+
+static void ab_vtx(VT2 *v, float x, float y, float z, DWORD c)
+{
+    v->x = ab_snap(x);
+    v->y = ab_snap(y);
+    v->z = z;
+    v->rhw = 1.0f;
+    v->c = c;
+    v->u0 = v->v0 = v->u1 = v->v1 = 0.0f;
+}
+
+/* a band strip: `cols` columns dx apart from x0, vertex 2k on the top row
+ * (about `top`), 2k+1 on the bottom (about `bot`) - the rows lean 3/16 a
+ * column, so no two vertices share a y - and Z 0.1 -> 0.9 along it */
+static void ab_strip(ab_mesh *m, float x0, float top, float bot, int cols, float dx)
+{
+    int j, k;
+    m->prim = D3DPT_TRIANGLESTRIP;
+    m->nv = 2 * cols;
+    m->nt = m->nv - 2;
+    for (j = 0; j < m->nv; j++) {
+        k = j / 2;
+        ab_vtx(&m->v[j], x0 + dx * (float)k,
+               (j & 1) ? bot - 0.1875f * (float)k : top + 0.1875f * (float)k,
+               0.1f + 0.8f * (float)j / (float)(m->nv - 1), ab_colour(j));
+    }
+    ab_uniq_y(m);
+}
+
+/* a fan: the pivot (cx, cy), then nrim rim vertices on radius r from a0 to a1 degrees */
+static void ab_fan(ab_mesh *m, float cx, float cy, float r, int nrim, float a0, float a1)
+{
+    int j;
+    m->prim = D3DPT_TRIANGLEFAN;
+    m->nv = nrim + 1;
+    m->nt = nrim - 1;
+    ab_vtx(&m->v[0], cx, cy, 0.5f, ab_colour(0));
+    for (j = 0; j < nrim; j++) {
+        double a = ((double)a0 + (double)(a1 - a0) * j / (nrim - 1)) * 3.14159265358979 / 180.0;
+        ab_vtx(&m->v[j + 1], cx + r * (float)cos(a), cy + r * (float)sin(a), 0.5f,
+               ab_colour(j + 1));
+    }
+    ab_uniq_y(m);
+}
+
+/* a w x h grid of quads (cell cw x ch from x0, y0) as a 2*w*h-triangle
+ * TRIANGLELIST: the first row in strip order - (TL, BL, TR), (TR, BL, BR) -
+ * the others around each quad's corners - (BL, BR, TL), (TL, BR, TR) - all
+ * one facing, but for triangle `odd` (if >= 0), listed with its first two
+ * vertices swapped */
+static void ab_grid(ab_mesh *m, float x0, float y0, int w, int h, float cw, float ch, int odd)
+{
+    int i, j, n = 0;
+    m->prim = D3DPT_TRIANGLELIST;
+    m->nv = (w + 1) * (h + 1);
+    m->nt = 2 * w * h;
+    for (j = 0; j <= h; j++)
+        for (i = 0; i <= w; i++)
+            ab_vtx(&m->v[j * (w + 1) + i], x0 + cw * (float)i, y0 + ch * (float)j,
+                   0.5f, ab_colour(j * (w + 1) + i));
+    for (j = 0; j < h; j++)
+        for (i = 0; i < w; i++) {
+            WORD tl = (WORD)(j * (w + 1) + i), tr = (WORD)(tl + 1), bl = (WORD)(tl + w + 1),
+                 br = (WORD)(bl + 1);
+            WORD t[6];
+            if (j == 0) {
+                t[0] = tl; t[1] = bl; t[2] = tr; t[3] = tr; t[4] = bl; t[5] = br;
+            } else {
+                t[0] = bl; t[1] = br; t[2] = tl; t[3] = tl; t[4] = br; t[5] = tr;
+            }
+            memcpy(&m->li[n], t, sizeof t);
+            n += 6;
+        }
+    if (odd >= 0 && odd < m->nt) {
+        WORD s = m->li[3 * odd];
+        m->li[3 * odd] = m->li[3 * odd + 1];
+        m->li[3 * odd + 1] = s;
+    }
+    ab_uniq_y(m);
+}
+
+/* triangle t in Direct3D's order, as indices into m->v: a strip's odd
+ * triangle as (t+1, t, t+2) - the walker's own swap, D3D's winding - a
+ * fan's as (0, t+1, t+2), a list's as listed */
+static void ab_tri(const ab_mesh *m, int t, int k[3])
+{
+    if (m->prim == D3DPT_TRIANGLESTRIP) {
+        k[0] = t + (t & 1);
+        k[1] = t + !(t & 1);
+        k[2] = t + 2;
+    } else if (m->prim == D3DPT_TRIANGLEFAN) {
+        k[0] = 0;
+        k[1] = t + 1;
+        k[2] = t + 2;
+    } else {
+        k[0] = m->li[3 * t];
+        k[1] = m->li[3 * t + 1];
+        k[2] = m->li[3 * t + 2];
+    }
+}
+
+/* twice the signed area of (a, b, c) in that order: above 0 is clockwise on
+ * the screen (y down) - G49 section 3.5 */
+static double ab_area(const VT2 *a, const VT2 *b, const VT2 *c)
+{
+    return ((double)b->x - a->x) * ((double)c->y - a->y) -
+           ((double)c->x - a->x) * ((double)b->y - a->y);
+}
+
+/* Direct3D's cull: D3DCULL_CW drops the clockwise, D3DCULL_CCW the counterclockwise */
+static int ab_culled(DWORD cull, double area)
+{
+    return (cull == D3DCULL_CW && area > 0) || (cull == D3DCULL_CCW && area < 0);
+}
+
+/* the barycentric weights of pixel (x, y) in triangle (a, b, c) - D3D
+ * samples a pixel at its integer coordinate (the HAL's +0.5 puts the chip's
+ * sample there) */
+static void ab_bary(const VT2 *a, const VT2 *b, const VT2 *c, int x, int y, double l[3])
+{
+    double den = ab_area(a, b, c);
+    l[1] = (((double)x - a->x) * ((double)c->y - a->y) -
+            ((double)c->x - a->x) * ((double)y - a->y)) / den;
+    l[2] = (((double)b->x - a->x) * ((double)y - a->y) -
+            ((double)x - a->x) * ((double)b->y - a->y)) / den;
+    l[0] = 1.0 - l[1] - l[2];
+}
+
+/* the plane of the three vertex colours at pixel (x, y), as 0x00RRGGBB */
+static DWORD ab_plane(const VT2 *a, const VT2 *b, const VT2 *c, int x, int y)
+{
+    double l[3], ch;
+    DWORD out = 0;
+    int s;
+    ab_bary(a, b, c, x, y, l);
+    for (s = 0; s < 24; s += 8) {
+        ch = l[0] * (double)(a->c >> s & 255) + l[1] * (double)(b->c >> s & 255) +
+             l[2] * (double)(c->c >> s & 255);
+        out |= (DWORD)(ch < 0 ? 0 : ch > 255 ? 255 : (int)(ch + 0.5)) << s;
+    }
+    return out;
+}
+
+/* the pixel nearest triangle t's centroid */
+static void ab_centroid_px(const ab_mesh *m, int t, int *x, int *y)
+{
+    int k[3];
+    ab_tri(m, t, k);
+    *x = (int)floor(((double)m->v[k[0]].x + m->v[k[1]].x + m->v[k[2]].x) / 3.0 + 0.5);
+    *y = (int)floor(((double)m->v[k[0]].y + m->v[k[1]].y + m->v[k[2]].y) / 3.0 + 0.5);
+}
+
+/* a fixed shuffle of 0..n-1 (Fisher-Yates over an LCG): the indexed copies' vertex order */
+static void ab_perm(WORD *p, int n)
+{
+    unsigned s = 0x2545f491u;
+    int i, j;
+    WORD t;
+    for (i = 0; i < n; i++)
+        p[i] = (WORD)i;
+    for (i = n - 1; i > 0; i--) {
+        s = s * 1664525u + 1013904223u;
+        j = (int)((s >> 8) % (unsigned)(i + 1));
+        t = p[i];
+        p[i] = p[j];
+        p[j] = t;
+    }
+}
+
+/* a read-back pixel's channels in the back buffer's own bits (expand() widened them) */
+static void ab_native(DWORD c, int ch[3])
+{
+    if (g_fmt == D3DFMT_R5G6B5) {
+        ch[0] = (int)(c >> 19 & 31);
+        ch[1] = (int)(c >> 10 & 63);
+        ch[2] = (int)(c >> 3 & 31);
+    } else if (g_fmt == D3DFMT_X1R5G5B5 || g_fmt == D3DFMT_A1R5G5B5) {
+        ch[0] = (int)(c >> 19 & 31);
+        ch[1] = (int)(c >> 11 & 31);
+        ch[2] = (int)(c >> 3 & 31);
+    } else {
+        ch[0] = (int)(c >> 16 & 255);
+        ch[1] = (int)(c >> 8 & 255);
+        ch[2] = (int)(c & 255);
+    }
+}
+
+/* the largest channel difference of two read-back pixels, in native LSBs */
+static int ab_lsb(DWORD a, DWORD b)
+{
+    int p[3], q[3], i, d, m = 0;
+    ab_native(a, p);
+    ab_native(b, q);
+    for (i = 0; i < 3; i++) {
+        d = abs(p[i] - q[i]);
+        if (d > m)
+            m = d;
+    }
+    return m;
+}
+
+typedef struct {
+    int covered;                /* copy A's pixels that are not the clear colour */
+    int cov_mis;                /* drawn in one copy only */
+    int over;                   /* both drawn, more than 1 LSB apart on a channel */
+    int one_lsb;                /* both drawn, 1 LSB apart */
+    int fx, fy;                 /* the first failing pixel (copy A's), -1 if none */
+} ab_res;
+
+/* copy A (x below AB_DX) against copy B (x + AB_DX), every row read back */
+static void ab_count(ab_res *r)
+{
+    int x, y, ca, cb, d;
+    DWORD a, b;
+    memset(r, 0, sizeof *r);
+    r->fx = r->fy = -1;
+    for (y = 0; y < g_rh; y++)
+        for (x = 0; x < AB_DX && x + AB_DX < g_rw; x++) {
+            a = px(x, y);
+            b = px(x + AB_DX, y);
+            ca = ab_lsb(a, AB_CLEAR) != 0;
+            cb = ab_lsb(b, AB_CLEAR) != 0;
+            r->covered += ca;
+            d = ca != cb ? -1 : ca ? ab_lsb(a, b) : 0;
+            if (d < 0)
+                r->cov_mis++;
+            else if (d > 1)
+                r->over++;
+            else if (d == 1)
+                r->one_lsb++;
+            if ((d < 0 || d > 1) && r->fx < 0) {
+                r->fx = x;
+                r->fy = y;
+            }
+        }
+}
+
+/* the A/B pass: something drawn, nothing in one copy only, nothing over 1
+ * LSB, and 1-LSB pixels at most 1 % of the covered */
+static int ab_pass(const ab_res *r)
+{
+    return r->covered > 0 && !r->cov_mis && !r->over && r->one_lsb * 100 <= r->covered;
+}
+
+/* the strip's texture coordinates and rhw: stage 0 u 0 -> umax along it, v 0
+ * on the top row and 0.9 on the bottom; stage 1 (u1, v1) = (0.9 v, u / 2) -
+ * the other way round, so a stage given the other's coordinates shows; rhw
+ * r0 -> r1 along it */
+static void ab_strip_uv(ab_mesh *m, float umax, float r0, float r1)
+{
+    int j, cols = m->nv / 2;
+    for (j = 0; j < m->nv; j++) {
+        float f = (float)(j / 2) / (float)(cols - 1);
+        m->v[j].u0 = umax * f;
+        m->v[j].v0 = (j & 1) ? 0.9f : 0.0f;
+        m->v[j].u1 = 0.9f * m->v[j].v0;
+        m->v[j].v1 = 0.5f * m->v[j].u0;
+        m->v[j].rhw = r0 + (r1 - r0) * f;
+    }
+}
+
+/* the meshes, by test name: 1 and the mesh, or 0 for a name that has none.
+ * *stages: texture stages; *indexed: copy A through DrawIndexedPrimitiveUP */
+static int ab_mesh_of(const char *t, ab_mesh *m, int *stages, int *indexed)
+{
+    int strip = !strcmp(t, "strip_ab") || !strcmp(t, "strip_ab_tex") ||
+                !strcmp(t, "strip_ab_tex2") || !strcmp(t, "istrip_ab") ||
+                !strcmp(t, "strip_bigst");
+    int fan = !strcmp(t, "fan_ab") || !strcmp(t, "ifan_ab");
+    memset(m, 0, sizeof *m);
+    *stages = !strcmp(t, "strip_ab_tex") ? 1 : (!strcmp(t, "strip_ab_tex2") ||
+                                               !strcmp(t, "strip_bigst")) ? 2 : 0;
+    *indexed = t[0] == 'i';
+    if (strip) {
+        ab_strip(m, 8.0f, 16.0f, 112.0f, 13, 8.5f);
+        if (!strcmp(t, "strip_bigst"))
+            ab_strip_uv(m, 15.0f, 0.25f, 1.0f);
+        else if (*stages)
+            ab_strip_uv(m, 2.0f, 1.0f, 0.4f);
+        return 1;
+    }
+    if (fan) {
+        ab_fan(m, 64.0f, 72.0f, 44.0f, 17, 0.0f, 300.0f);
+        return 1;
+    }
+    return 0;
+}
+
+/* the cull_prims meshes: [0] a CCW strip, [1] the mirrored (CW) strip, [2] a
+ * CW fan, [3] a CCW fan, [4] the 12-triangle list, triangle 9 the other way
+ * round - each one colour, so a centroid shows it or the clear */
+#define CULL_MESHES 5
+static void cull_meshes(ab_mesh m[CULL_MESHES])
+{
+    static const DWORD col[CULL_MESHES] = { 0xffe02020, 0xff20e020, 0xff2020e0, 0xffe0e020,
+                                            0xff20e0e0 };
+    int i, j;
+    memset(m, 0, CULL_MESHES * sizeof m[0]);
+    ab_strip(&m[0], 8.0f, 14.0f, 70.0f, 4, 14.0f);
+    ab_strip(&m[1], 106.0f, 14.0f, 70.0f, 4, -14.0f);
+    ab_fan(&m[2], 34.0f, 122.0f, 28.0f, 9, 0.0f, 240.0f);
+    ab_fan(&m[3], 96.0f, 122.0f, 28.0f, 9, 240.0f, 0.0f);
+    ab_grid(&m[4], 10.0f, 176.0f, 3, 2, 30.0f, 32.0f, 9);
+    for (i = 0; i < CULL_MESHES; i++)
+        for (j = 0; j < m[i].nv; j++)
+            m[i].v[j].c = col[i];
+}
+
+/* the prim_mix meshes, drawn in this order: a fan, a 1-triangle list, a
+ * strip, a fan, an indexed list */
+#define MIX_MESHES 5
+static void mix_meshes(ab_mesh m[MIX_MESHES])
+{
+    memset(m, 0, MIX_MESHES * sizeof m[0]);
+    ab_fan(&m[0], 30.0f, 34.0f, 22.0f, 7, 0.0f, 270.0f);
+    m[1].prim = D3DPT_TRIANGLELIST;
+    m[1].nv = 3;
+    m[1].nt = 1;
+    ab_vtx(&m[1].v[0], 66.0f, 12.0f, 0.5f, ab_colour(3));
+    ab_vtx(&m[1].v[1], 118.0f, 24.0f, 0.5f, ab_colour(8));
+    ab_vtx(&m[1].v[2], 78.0f, 56.0f, 0.5f, ab_colour(13));
+    m[1].li[0] = 0;
+    m[1].li[1] = 1;
+    m[1].li[2] = 2;
+    ab_uniq_y(&m[1]);
+    ab_strip(&m[2], 8.0f, 72.0f, 118.0f, 7, 17.0f);
+    ab_fan(&m[3], 36.0f, 170.0f, 26.0f, 9, 0.0f, 300.0f);
+    ab_grid(&m[4], 72.0f, 140.0f, 2, 2, 24.0f, 30.0f, -1);
+}
+
+/* clipfan: the triangle, its samples inside (6) and outside (2) */
+static const float clip_tri[3][2] = { { -60.0f, 40.0f }, { 100.0f, 60.0f }, { -20.0f, 200.0f } };
+static const DWORD clip_col[3] = { 0xffff0000, 0xff00ff00, 0xff0000ff };
+static const int clip_in[6][2] = { { 44, 84 }, { 72, 72 }, { 16, 96 }, { 20, 112 }, { 12, 142 },
+                                   { 28, 82 } };
+static const int clip_out[2][2] = { { 100, 30 }, { 90, 150 } };
+
+static void clip_verts(VT2 v[3])
+{
+    int i;
+    for (i = 0; i < 3; i++)
+        ab_vtx(&v[i], clip_tri[i][0], clip_tri[i][1], 0.5f, clip_col[i]);
+}
+
+/* ---- the Direct3D side of the A/B tests ---- */
+static int ab_stride(int stages)
+{
+    return stages == 0 ? (int)sizeof(VC) : stages == 1 ? (int)sizeof(VT) : (int)sizeof(VT2);
+}
+
+static DWORD ab_fvf(int stages)
+{
+    return stages == 0 ? FVF_C : stages == 1 ? FVF_T : FVF_T2;
+}
+
+/* one vertex, dx to the right, in the layout of `stages` texture stages: VC, VT or VT2 */
+static void ab_put(unsigned char *o, const VT2 *v, int stages, float dx)
+{
+    VT2 w = *v;
+    w.x += dx;
+    if (stages == 0) {
+        VC c;
+        c.x = w.x; c.y = w.y; c.z = w.z; c.rhw = w.rhw; c.c = w.c;
+        memcpy(o, &c, sizeof c);
+    } else if (stages == 1) {
+        VT t;
+        t.x = w.x; t.y = w.y; t.z = w.z; t.rhw = w.rhw; t.c = w.c; t.u = w.u0; t.v = w.v0;
+        memcpy(o, &t, sizeof t);
+    } else {
+        memcpy(o, &w, sizeof w);
+    }
+}
+
+/* copy B (dx AB_DX) - or a list's copy A (dx 0): the triangles as a
+ * non-indexed TRIANGLELIST in Direct3D's order */
+static void ab_draw_list(const ab_mesh *m, int stages, float dx)
+{
+    static unsigned char buf[AB_MAXT * 3 * sizeof(VT2)];
+    int t, q, k[3], n = 0, stride = ab_stride(stages);
+    for (t = 0; t < m->nt; t++) {
+        ab_tri(m, t, k);
+        for (q = 0; q < 3; q++)
+            ab_put(buf + stride * n++, &m->v[k[q]], stages, dx);
+    }
+    IDirect3DDevice8_SetVertexShader(g_dev, ab_fvf(stages));
+    IDirect3DDevice8_DrawPrimitiveUP(g_dev, D3DPT_TRIANGLELIST, m->nt, buf, stride);
+}
+
+/* copy A: the mesh through its own primitive; indexed, the vertex array in
+ * ab_perm's order and the WORD indices following it */
+static void ab_draw_a(const ab_mesh *m, int stages, int indexed)
+{
+    static unsigned char buf[AB_MAXV * sizeof(VT2)];
+    WORD perm[AB_MAXV], idx[AB_MAXT * 3];
+    int i, ni, stride = ab_stride(stages);
+    if (m->prim == D3DPT_TRIANGLELIST && !indexed) {
+        ab_draw_list(m, stages, 0.0f);
+        return;
+    }
+    IDirect3DDevice8_SetVertexShader(g_dev, ab_fvf(stages));
+    if (!indexed) {
+        for (i = 0; i < m->nv; i++)
+            ab_put(buf + stride * i, &m->v[i], stages, 0.0f);
+        IDirect3DDevice8_DrawPrimitiveUP(g_dev, m->prim, m->nt, buf, stride);
+        return;
+    }
+    ab_perm(perm, m->nv);
+    for (i = 0; i < m->nv; i++)
+        ab_put(buf + stride * perm[i], &m->v[i], stages, 0.0f);
+    ni = m->prim == D3DPT_TRIANGLELIST ? 3 * m->nt : m->nv;
+    for (i = 0; i < ni; i++)
+        idx[i] = perm[m->prim == D3DPT_TRIANGLELIST ? m->li[i] : i];
+    IDirect3DDevice8_DrawIndexedPrimitiveUP(g_dev, m->prim, 0, m->nv, m->nt, idx, D3DFMT_INDEX16,
+                                            buf, stride);
+}
+
+/* frame_end, and whether this frame was read back: readback() sets g_rw
+ * and g_rh only when it succeeds, so they are zeroed first - a failed read
+ * must not leave the last test's frame (a passing one) to be judged */
+static int ab_frame_end(void)
+{
+    g_rw = g_rh = 0;
+    frame_end();
+    return g_rw > 0 && g_rh > 0;
+}
+
+/* the A/B verdict of the frame just read back: one RESULT entry */
+static int ab_check(const char *t, const char *what)
+{
+    ab_res r;
+    int whole = g_rw >= 2 * AB_DX && g_rh >= BB, ok;
+    ab_count(&r);
+    ok = whole && ab_pass(&r);
+    say("  %s %s: A/B %d covered, %d drawn in one copy only, %d over 1 LSB, %d at 1 LSB%s -> %s",
+        t, what, r.covered, r.cov_mis, r.over, r.one_lsb, whole ? "" : " - NOT read back whole",
+        ok ? "ok" : "FAIL");
+    if (r.fx >= 0)
+        say("    first: (%d,%d) A %06lx B %06lx", r.fx, r.fy, px(r.fx, r.fy),
+            px(r.fx + AB_DX, r.fy));
+    js("%s{\"test\":\"%s\",\"at\":\"%s\",\"covered\":%d,\"coverage_mismatch\":%d,"
+       "\"over_1lsb\":%d,\"one_lsb\":%d,\"first\":\"%d,%d\",\"whole\":%d,\"ok\":%d}", sep(), t,
+       what, r.covered, r.cov_mis, r.over, r.one_lsb, r.fx, r.fy, whole, ok);
+    if (ok) g_pass++; else g_fail++;
+    return ok;
+}
+
+/* the plane colour at triangle `tri`'s centroid pixel (copy A), tol 24 */
+static void ab_centroid(const char *t, const ab_mesh *m, int tri)
+{
+    int k[3], x, y;
+    char what[32];
+    ab_tri(m, tri, k);
+    ab_centroid_px(m, tri, &x, &y);
+    _snprintf(what, sizeof what, "tri %d centroid", tri);
+    what[sizeof what - 1] = 0;
+    expect(t, what, x, y, ab_plane(&m->v[k[0]], &m->v[k[1]], &m->v[k[2]], x, y), 24);
+}
+
+/* the occluder of a strip test, dx to the right: two triangles at Z 0.5 */
+static void ab_occluder(float dx)
+{
+    VC q[6];
+    static const float c[6][2] = { { AB_OCC_X0, AB_OCC_Y0 }, { AB_OCC_X1, AB_OCC_Y0 },
+                                   { AB_OCC_X0, AB_OCC_Y1 }, { AB_OCC_X1, AB_OCC_Y0 },
+                                   { AB_OCC_X1, AB_OCC_Y1 }, { AB_OCC_X0, AB_OCC_Y1 } };
+    int i;
+    for (i = 0; i < 6; i++) {
+        q[i].x = c[i][0] + dx; q[i].y = c[i][1]; q[i].z = 0.5f; q[i].rhw = 1.0f;
+        q[i].c = 0xff404040;
+    }
+    IDirect3DDevice8_SetVertexShader(g_dev, FVF_C);
+    IDirect3DDevice8_DrawPrimitiveUP(g_dev, D3DPT_TRIANGLELIST, 2, q, sizeof q[0]);
+}
+
+/* stage 0 (and stage 1 with two): white/grey checkers MODULATE, point
+ * sampled, WRAP; 0 when a texture was not made */
+static int ab_textures(int stages, IDirect3DTexture8 **a, IDirect3DTexture8 **b)
+{
+    int k;
+    *a = *b = NULL;
+    if (!stages)
+        return 1;
+    if (!(*a = checker(64, 0xffffffff, 0xff808080)) ||
+        (stages == 2 && !(*b = checker_n(32, 2, 0xffffffff, 0xffc0c0c0)))) {
+        if (*a)
+            IDirect3DTexture8_Release(*a);
+        *a = NULL;
+        return 0;
+    }
+    IDirect3DDevice8_SetTexture(g_dev, 0, (IDirect3DBaseTexture8 *)*a);
+    IDirect3DDevice8_SetTexture(g_dev, 1, (IDirect3DBaseTexture8 *)*b);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_TEXCOORDINDEX, 0);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_COLOROP,
+                                          stages == 2 ? D3DTOP_MODULATE : D3DTOP_DISABLE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_COLORARG2, D3DTA_CURRENT);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_ALPHAOP,
+                                          stages == 2 ? D3DTOP_SELECTARG2 : D3DTOP_DISABLE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_TEXCOORDINDEX, 1);
+    for (k = 0; k < 2; k++) {
+        IDirect3DDevice8_SetTextureStageState(g_dev, k, D3DTSS_MINFILTER, D3DTEXF_POINT);
+        IDirect3DDevice8_SetTextureStageState(g_dev, k, D3DTSS_MAGFILTER, D3DTEXF_POINT);
+        IDirect3DDevice8_SetTextureStageState(g_dev, k, D3DTSS_MIPFILTER, D3DTEXF_NONE);
+        IDirect3DDevice8_SetTextureStageState(g_dev, k, D3DTSS_ADDRESSU, D3DTADDRESS_WRAP);
+        IDirect3DDevice8_SetTextureStageState(g_dev, k, D3DTSS_ADDRESSV, D3DTADDRESS_WRAP);
+    }
+    return 1;
+}
+
+static void ab_textures_off(IDirect3DTexture8 *a, IDirect3DTexture8 *b)
+{
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+    IDirect3DDevice8_SetTexture(g_dev, 0, NULL);
+    IDirect3DDevice8_SetTexture(g_dev, 1, NULL);
+    if (a)
+        IDirect3DTexture8_Release(a);
+    if (b)
+        IDirect3DTexture8_Release(b);
+    untextured();
+}
+
+/* strip_ab, strip_ab_tex, strip_ab_tex2, fan_ab, istrip_ab, ifan_ab, strip_bigst */
+static void test_ab(const char *t)
+{
+    static const int strip_tris[4] = { 0, 1, 11, 23 }, fan_tris[4] = { 0, 5, 10, 15 };
+    ab_mesh m;
+    IDirect3DTexture8 *a, *b;
+    int stages, indexed, i, strip, z, read;
+    if (!ab_mesh_of(t, &m, &stages, &indexed)) {
+        say("  unknown test %s", t);
+        return;
+    }
+    strip = m.prim == D3DPT_TRIANGLESTRIP;
+    z = strip && !g_noz;            /* the occluder needs the depth buffer */
+    if (strip && g_noz)
+        say("  %s: no depth buffer (--noz) - drawn without its occluder", t);
+    if (!frame_begin(AB_CLEAR))
+        return;
+    untextured();
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_CULLMODE, D3DCULL_NONE);
+    if (z) {
+        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZENABLE, D3DZB_TRUE);
+        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZWRITEENABLE, TRUE);
+        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+        ab_occluder(0.0f);
+        ab_occluder((float)AB_DX);
+    }
+    if (!ab_textures(stages, &a, &b)) {
+        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZENABLE, D3DZB_FALSE);
+        IDirect3DDevice8_EndScene(g_dev);
+        js("%s{\"test\":\"%s\",\"error\":\"texture\",\"ok\":0}", sep(), t);
+        g_fail++;
+        return;
+    }
+    ab_draw_a(&m, stages, indexed);
+    ab_draw_list(&m, stages, (float)AB_DX);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZENABLE, D3DZB_FALSE);
+    read = ab_frame_end();
+    ab_textures_off(a, b);
+    ab_check(t, strip ? "strip against its list" : "fan against its list");
+    if (read && !stages && !indexed)
+        for (i = 0; i < 4; i++)
+            ab_centroid(t, &m, strip ? strip_tris[i] : fan_tris[i]);
+}
+
+/* cull_prims: three frames - CULLMODE NONE, CW, CCW */
+static void test_cull_prims(const char *t)
+{
+    static const DWORD mode[3] = { D3DCULL_NONE, D3DCULL_CW, D3DCULL_CCW };
+    static const char *const name[3] = { "cull none", "cull cw", "cull ccw" };
+    ab_mesh m[CULL_MESHES];
+    int f, i, tri, side, sh, k[3], x, y, checked, wrong, kept, gone, bad, whole, ok;
+    DWORD want, got;
+    cull_meshes(m);
+    for (f = 0; f < 3 && !g_focus_lost; f++) {
+        if (!frame_begin(AB_CLEAR))
+            return;
+        untextured();
+        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_CULLMODE, mode[f]);
+        for (i = 0; i < CULL_MESHES; i++) {
+            ab_draw_a(&m[i], 0, m[i].prim == D3DPT_TRIANGLELIST);
+            ab_draw_list(&m[i], 0, (float)AB_DX);
+        }
+        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_CULLMODE, D3DCULL_NONE);
+        ab_frame_end();
+        ab_check(t, name[f]);
+        /* every centroid of both copies: its colour where D3D keeps the
+         * triangle (tol 24), the clear where it culls it (tol 8) */
+        whole = g_rw >= 2 * AB_DX && g_rh >= BB;
+        checked = wrong = kept = 0;
+        for (i = 0; i < CULL_MESHES && whole; i++)
+            for (tri = 0; tri < m[i].nt; tri++) {
+                ab_tri(&m[i], tri, k);
+                ab_centroid_px(&m[i], tri, &x, &y);
+                gone = ab_culled(mode[f], ab_area(&m[i].v[k[0]], &m[i].v[k[1]], &m[i].v[k[2]]));
+                kept += !gone;
+                want = gone ? AB_CLEAR : m[i].v[0].c & 0xffffff;
+                for (side = 0; side < 2; side++) {
+                    got = px(x + side * AB_DX, y);
+                    bad = 0;
+                    for (sh = 0; sh < 24; sh += 8)
+                        if (abs((int)(got >> sh & 255) - (int)(want >> sh & 255)) > (gone ? 8 : 24))
+                            bad = 1;
+                    checked++;
+                    if (bad && wrong++ < 8)
+                        say("  %s %s: mesh %d tri %d copy %c (%d,%d) got %06lx want %06lx", t,
+                            name[f], i, tri, side ? 'B' : 'A', x + side * AB_DX, y, got, want);
+                }
+            }
+        ok = whole && checked > 0 && !wrong;
+        say("  %s %s: %d centroids, %d of the triangles kept, %d wrong%s -> %s", t, name[f],
+            checked, kept, wrong, whole ? "" : " - NOT read back whole", ok ? "ok" : "FAIL");
+        js("%s{\"test\":\"%s\",\"at\":\"%s: every centroid\",\"checked\":%d,\"kept\":%d,"
+           "\"wrong\":%d,\"ok\":%d}", sep(), t, name[f], checked, kept, wrong, ok);
+        if (ok) g_pass++; else g_fail++;
+    }
+}
+
+/* clipfan: one draw, no A/B - valid whichever path the runtime takes */
+static void test_clipfan(const char *t)
+{
+    VT2 v[3];
+    unsigned char buf[3 * sizeof(VC)];
+    char what[32];
+    int i;
+    clip_verts(v);
+    for (i = 0; i < 3; i++)
+        ab_put(buf + i * sizeof(VC), &v[i], 0, 0.0f);
+    if (!frame_begin(AB_CLEAR))
+        return;
+    untextured();
+    IDirect3DDevice8_SetVertexShader(g_dev, FVF_C);
+    IDirect3DDevice8_DrawPrimitiveUP(g_dev, D3DPT_TRIANGLELIST, 1, buf, sizeof(VC));
+    if (!ab_frame_end()) {
+        say("  %s: the frame was not read back -> FAIL", t);
+        js("%s{\"test\":\"%s\",\"error\":\"readback\",\"ok\":0}", sep(), t);
+        g_fail++;
+        return;
+    }
+    for (i = 0; i < 6; i++) {
+        _snprintf(what, sizeof what, "inside %d", i);
+        what[sizeof what - 1] = 0;
+        expect(t, what, clip_in[i][0], clip_in[i][1],
+               ab_plane(&v[0], &v[1], &v[2], clip_in[i][0], clip_in[i][1]), 24);
+    }
+    for (i = 0; i < 2; i++) {
+        _snprintf(what, sizeof what, "outside %d", i);
+        what[sizeof what - 1] = 0;
+        expect(t, what, clip_out[i][0], clip_out[i][1], AB_CLEAR, 8);
+    }
+}
+
+/* prim_mix: panel A in the primitives' order, panel B all lists */
+static void test_prim_mix(const char *t)
+{
+    ab_mesh m[MIX_MESHES];
+    int i;
+    mix_meshes(m);
+    if (!frame_begin(AB_CLEAR))
+        return;
+    untextured();
+    for (i = 0; i < MIX_MESHES; i++)
+        ab_draw_a(&m[i], 0, i == 4);
+    for (i = 0; i < MIX_MESHES; i++)
+        ab_draw_list(&m[i], 0, (float)AB_DX);
+    ab_frame_end();
+    ab_check(t, "fan, list, strip, fan, indexed list against lists");
+}
+
+/* perf --prim list|strip|fan (design G49 section 6, the setup-bound mode):
+ * PRIM_N primitives of PRIM_TRIS triangles a frame, about 1 px^2 each, one
+ * Clear and one Present a frame. strip: bands of 151 columns 1 px apart and
+ * 2 px tall (302 vertices); list: the same triangles as a non-indexed
+ * TRIANGLELIST in D3D's order (900 vertices) - the proven path, what bit 2
+ * is measured against; fan: a pivot and 301 rim vertices 1.2 degrees apart
+ * on a 10 px circle. --tex 0: diffuse; 1 (the default): a 64x64 checker
+ * MODULATE, point sampled; 2: a second stage MODULATE. |S/W| and |T/W| stay
+ * under 256 (the guard never trips). The vertices are made before the clock
+ * starts. */
+#define PRIM_N 64
+#define PRIM_TRIS 300
+static int g_prim;              /* perf --prim: 1 list, 2 strip, 3 fan (0: off) */
+static const char *const g_prim_name[4] = { "", "list", "strip", "fan" };
+
+/* primitive k of the --prim scene in a w x h back buffer, into out (VT2):
+ * the vertex count */
+static int prim_scene(int prim, int k, int w, int h, VT2 *out)
+{
+    int i, n = 0, cols, rows, dy;
+    if (prim == 3) {
+        double a;
+        float cx, cy;
+        cols = (w - 16) / 24 > 0 ? (w - 16) / 24 : 1;
+        cx = (float)(20 + (k % cols) * 24);
+        cy = (float)(20 + (k / cols) * 24);
+        memset(out, 0, (PRIM_TRIS + 2) * sizeof *out);
+        out[0].x = cx; out[0].y = cy; out[0].u0 = out[0].u1 = 0.5f; out[0].v0 = out[0].v1 = 0.5f;
+        for (i = 0; i <= PRIM_TRIS; i++) {
+            a = 1.2 * i * 3.14159265358979 / 180.0;
+            out[i + 1].x = cx + 10.0f * (float)cos(a);
+            out[i + 1].y = cy + 10.0f * (float)sin(a);
+            out[i + 1].u0 = out[i + 1].u1 = 0.5f + 0.4f * (float)cos(a);
+            out[i + 1].v0 = out[i + 1].v1 = 0.5f + 0.4f * (float)sin(a);
+        }
+        n = PRIM_TRIS + 2;
+    } else {
+        VT2 s[PRIM_TRIS + 2];
+        float x0, y0;
+        cols = (w - 16) / 160 > 0 ? (w - 16) / 160 : 1;
+        rows = (PRIM_N + cols - 1) / cols;
+        dy = (h - 18) / rows > 3 ? (h - 18) / rows : 3;
+        x0 = (float)(8 + (k % cols) * 160);
+        y0 = (float)(8 + (k / cols) * dy);
+        memset(s, 0, sizeof s);
+        for (i = 0; i < PRIM_TRIS + 2; i++) {
+            s[i].x = x0 + (float)(i / 2);
+            s[i].y = y0 + ((i & 1) ? 2.0f : 0.0f);
+            s[i].u0 = s[i].u1 = 0.5f * (float)(i / 2) / (float)(PRIM_TRIS / 2);
+            s[i].v0 = s[i].v1 = (i & 1) ? 0.5f : 0.0f;
+        }
+        if (prim == 2) {
+            memcpy(out, s, sizeof s);
+            n = PRIM_TRIS + 2;
+        } else {
+            ab_mesh m;              /* only for ab_tri's strip order */
+            int t, q, kk[3];
+            memset(&m, 0, sizeof m);
+            m.prim = D3DPT_TRIANGLESTRIP;
+            for (t = 0; t < PRIM_TRIS; t++) {
+                ab_tri(&m, t, kk);
+                for (q = 0; q < 3; q++)
+                    out[n++] = s[kk[q]];
+            }
+        }
+    }
+    for (i = 0; i < n; i++) {
+        out[i].z = 0.5f;
+        out[i].rhw = 1.0f;
+        out[i].c = 0xffffffff;
+    }
+    return n;
+}
+
+static int perf_prim(const char *adapter, int w, int h)
+{
+    IDirect3DTexture8 *ta = NULL, *tb = NULL;
+    VT2 one[PRIM_TRIS * 3];
+    unsigned char *buf;
+    double t_start, dt;
+    int f, k, i, nv = 0, per = g_prim == 1 ? PRIM_TRIS * 3 : PRIM_TRIS + 2,
+        stride = ab_stride(g_fill_tex);
+    D3DPRIMITIVETYPE pt = g_prim == 1 ? D3DPT_TRIANGLELIST : g_prim == 2 ? D3DPT_TRIANGLESTRIP
+                                                                           : D3DPT_TRIANGLEFAN;
+    buf = (unsigned char *)malloc((size_t)PRIM_N * per * stride);
+    if (!buf || !ab_textures(g_fill_tex, &ta, &tb)) {
+        const char *what = buf ? "texture" : "vertex array";
+        free(buf);
+        say("RESULT {\"mode\":\"perf\",\"sub\":\"prim\",\"adapter\":\"%s\","
+            "\"error\":\"the --prim scene's %s was not created\"%s}", adapter, what,
+            cmdfifo_json_held());
+        return 3;
+    }
+    if (!g_fill_tex)
+        untextured();
+    for (k = 0; k < PRIM_N; k++) {
+        int n = prim_scene(g_prim, k, w, h, one);
+        for (i = 0; i < n; i++)
+            ab_put(buf + (size_t)stride * (k * per + i), &one[i], g_fill_tex, 0.0f);
+        nv += n;
+    }
+    IDirect3DDevice8_SetVertexShader(g_dev, ab_fvf(g_fill_tex));
+    say("prim: %d %s primitives of %d triangles a frame (%d vertices), %d texture stage(s)",
+        PRIM_N, g_prim_name[g_prim], PRIM_TRIS, nv, g_fill_tex);
+    t_start = now_s();
+    for (f = 0; f < g_frames && !g_focus_lost; f++) {
+        pump();
+        IDirect3DDevice8_Clear(g_dev, 0, NULL, D3DCLEAR_TARGET, 0x00202060, 1.0f, 0);
+        IDirect3DDevice8_BeginScene(g_dev);
+        for (k = 0; k < PRIM_N; k++)
+            IDirect3DDevice8_DrawPrimitiveUP(g_dev, pt, PRIM_TRIS, buf + (size_t)stride * k * per,
+                                             stride);
+        IDirect3DDevice8_EndScene(g_dev);
+        IDirect3DDevice8_Present(g_dev, NULL, NULL, NULL, NULL);
+    }
+    dt = now_s() - t_start;
+    ab_textures_off(ta, tb);
+    free(buf);
+    /* the RESULT without its closing brace: main says it before the release
+     * ("after":null) and again after it, as perf --scene setup does */
+    js("{\"mode\":\"perf\",\"sub\":\"prim\",\"prim\":\"%s\",\"adapter\":\"%s\",\"w\":%d,\"h\":%d,"
+       "\"bpp\":%d,\"fmt\":%u,\"tex\":%d,\"prims_per_frame\":%d,\"tris_per_frame\":%d,"
+       "\"verts_per_frame\":%d,\"frames\":%d,\"frames_run\":%d,\"seconds\":%.3f,\"fps\":%.2f,"
+       "\"tris_s\":%.0f,\"us_per_tri\":%.4f%s", g_prim_name[g_prim], adapter, w, h, g_bpp,
+       (unsigned)g_fmt, g_fill_tex, PRIM_N, PRIM_N * PRIM_TRIS, nv, g_frames, f, dt,
+       dt > 0 ? f / dt : 0.0, dt > 0 ? (double)PRIM_N * PRIM_TRIS * f / dt : 0.0,
+       f > 0 ? dt * 1e6 / ((double)PRIM_N * PRIM_TRIS * f) : 0.0, focus_json());
+    return 0;
+}
+
 static void run_test(const char *t)
 {
     int i;
@@ -2311,6 +3242,25 @@ static void run_test(const char *t)
     } else if (!strcmp(t, "iterexact")) {
         /* explicit: D3DFastSetup bit 0's proof - the colour and alpha, exactly */
         test_iterexact(t);
+    } else if (!strcmp(t, "prims")) {
+        /* explicit: D3DFastSetup bit 2's proof (G49 part A) - every A/B test
+         * but strip_bigst, which is experiment E4 */
+        static const char *const grp[] = { "strip_ab", "strip_ab_tex", "strip_ab_tex2",
+                                           "fan_ab", "istrip_ab", "ifan_ab", "cull_prims",
+                                           "clipfan", "prim_mix" };
+        for (i = 0; i < (int)(sizeof grp / sizeof grp[0]) && !g_focus_lost; i++)
+            run_test(grp[i]);
+    } else if (!strcmp(t, "strip_ab") || !strcmp(t, "strip_ab_tex") ||
+               !strcmp(t, "strip_ab_tex2") || !strcmp(t, "fan_ab") || !strcmp(t, "istrip_ab") ||
+               !strcmp(t, "ifan_ab") || !strcmp(t, "strip_bigst")) {
+        /* explicit: strips and fans against their lists (G49 part A) */
+        test_ab(t);
+    } else if (!strcmp(t, "cull_prims")) {
+        test_cull_prims(t);
+    } else if (!strcmp(t, "clipfan")) {
+        test_clipfan(t);
+    } else if (!strcmp(t, "prim_mix")) {
+        test_prim_mix(t);
     } else if (!strcmp(t, "fifolap")) {
         /* explicit: D3DCmdFifo's wraps and fences, pixel by pixel (G47 5.1) */
         test_fifolap(t);
@@ -2518,7 +3468,7 @@ int main(int argc, char **argv)
     HRESULT hr;
     int i;
     DWORD pace;
-    const char *bad_pace = NULL, *bad_zfmt = NULL, *bad_scene = NULL;
+    const char *bad_pace = NULL, *bad_zfmt = NULL, *bad_scene = NULL, *bad_prim = NULL;
 
     /* A crash must die at once, not sit behind a Watson / "has encountered a
      * problem" box: that box keeps the process - and a fullscreen mode it
@@ -2557,6 +3507,13 @@ int main(int argc, char **argv)
             i++;
         }
         else if (!strcmp(a, "--tris") && v) { g_tris = atoi(v); g_tris_given = 1; i++; }
+        else if (!strcmp(a, "--prim") && v) {
+            /* perf --prim: the strip path's scene (G49 section 6) */
+            g_prim = !strcmp(v, "list") ? 1 : !strcmp(v, "strip") ? 2 : !strcmp(v, "fan") ? 3 : 0;
+            if (!g_prim)
+                bad_prim = v;
+            i++;
+        }
         else if (!strcmp(a, "--zfmt") && v) {
             if ((g_zfmt = zfmt_named(v)) == D3DFMT_UNKNOWN)
                 bad_zfmt = v;
@@ -2601,6 +3558,15 @@ int main(int argc, char **argv)
         say("RESULT {\"mode\":\"%s\",\"error\":\"--scene %s: the one scene is setup, perf only and"
             " not with --fill; --tex 0 or 1; --tris 1-100000, with --scene only\"}", mode,
             bad_scene ? bad_scene : g_scene_setup ? "setup" : "(none)");
+        return 2;
+    }
+    /* perf --prim: refused before any device or switch when it cannot mean
+     * what it says - another name, outside perf, beside --fill or --scene, a
+     * --tex other than 0-2 */
+    if (bad_prim || (g_prim && (strcmp(mode, "perf") || g_fill >= 0 || g_scene_setup ||
+                                g_fill_tex < 0 || g_fill_tex > 2))) {
+        say("RESULT {\"mode\":\"%s\",\"error\":\"--prim %s: list, strip or fan; perf only, not with"
+            " --fill or --scene; --tex 0-2\"}", mode, bad_prim ? bad_prim : g_prim_name[g_prim]);
         return 2;
     }
 
@@ -2800,6 +3766,20 @@ int main(int argc, char **argv)
     IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZENABLE, D3DZB_FALSE);
     IDirect3DDevice8_SetRenderState(g_dev, D3DRS_DITHERENABLE, FALSE);
 
+    if (!strcmp(mode, "perf") && g_prim) {
+        int rc = perf_prim(id.Description, (int)pp.BackBufferWidth, (int)pp.BackBufferHeight);
+        /* as perf --scene setup: flushed before the release, "after":null -
+         * and again once the device is gone, with the FIFO's "after" */
+        if (!rc)
+            say("RESULT %s%s}", g_json, cmdfifo_json_held());
+        if (!release_device()) {
+            say_not_released("perf");
+            return 4;
+        }
+        if (!rc)
+            say("RESULT %s%s}", g_json, cmdfifo_json());
+        return rc ? rc : (g_focus_lost ? 5 : 0);
+    }
     if (!strcmp(mode, "perf") && g_scene_setup) {
         int rc = perf_setup(id.Description, (int)pp.BackBufferWidth, (int)pp.BackBufferHeight);
         /* flushed before the release, "after":null - and again once the

@@ -960,9 +960,10 @@ DISPLAY = sorted((KMD / "display").glob("*.[ch]"))
 BASELINE_ONLY = ("V3D_COMBINEMODE", "V3D_SLICTRL", "V3D_CHIPMASK", "V3D_AACTRL",
                  "V3D_CHROMARANGE", "V3D_TMU01", "VCR_3D_CHIPMASK_ALL")
 CLIP1 = ("V3D_CLIPLEFTRIGHT1", "V3D_CLIPBOTTOMTOP1")
-# vcrdd_3d.c's writers of chip 0's 3D registers that the HAL draws with
+# vcrdd_3d.c's writers of chip 0's 3D registers that the HAL draws with -
+# the last three G49 part A's (D3DFastSetup bit 2, 2026-12-24, default off)
 HAL_WRITERS = ("VcrDd3dTarget", "VcrDd3dState", "VcrDd3dClear", "VcrDd3dTriangle",
-               "VcrDd3dTexFlush")
+               "VcrDd3dTexFlush", "VcrDd3dStripStart", "VcrDd3dStripNext", "VcrDd3dSetupMode")
 
 
 def ccode(src):
@@ -1103,7 +1104,20 @@ def test_d3d_baseline_is_a_default_off_switch_written_once_per_call():
     # ... and those two cover every 3D write the HAL makes: each writer is reached only
     # through them, the texture flush only from inside prepare(), a triangle only after it
     reach = sorted(f for f, b in fns.items() if any(calls(b, w) for w in HAL_WRITERS))
-    assert reach == ["clear_rects", "flush_written", "imm_tri", "prepare", "tri"], reach
+    assert reach == ["clear_rects", "flush_written", "imm_tri", "prepare", "strip_a",
+                     "strip_a_end", "tri"], reach
+    # G49 part A (bit 2): its vertices only after prepare() succeeded, and the
+    # fan bit put back only for a primitive whose vertices went - so after it
+    sa, se = fns["strip_a"], fns["strip_a_end"]
+    assert calls(sa, "prepare") == 1 and "if (!prepare(w)) {" in sa
+    assert sa.index("cp->live = 0;") < sa.index("if (!prepare(w)) {") < sa.index("cp->live = 1;")
+    assert sa.index("cp->live = 1;") < min(sa.index("VcrDd3dStripStart("), sa.index("VcrDd3dStripNext("))
+    assert not calls(sa, "VcrDd3dSetupMode") and not calls(se, "prepare")
+    assert se.index("if (!cp->live)\n        return;") < se.index("VcrDd3dSetupMode(")
+    assert [f for f, b in fns.items() if re.search(r"cp->live = 1;", b)] == ["strip_a"]
+    assert {f: calls(b, "strip_a_end") for f, b in fns.items()
+            if f != "strip_a_end" and calls(b, "strip_a_end")} == {"walk": 4} == \
+        {f: calls(b, "strip_a") for f, b in fns.items() if f != "strip_a" and calls(b, "strip_a")}
     assert [f for f, b in fns.items() if f != "flush_written" and calls(b, "flush_written")] == \
         ["prepare"]
     assert "|| !prepare(w))\n        return;" in fns["tri"]
@@ -1597,10 +1611,11 @@ int main(void)
 '''
 
 G03_FUNCS = (("display/vcrdd_3d.c", ("BOOL VcrDd3dBaseline(", "BOOL VcrDd3dResidue(")),
-             # ctx_free logs G49's census (2026-12-23) through census_log - which
-             # writes nothing here: these contexts drew no triangle
+             # ctx_free logs G49's census (2026-12-23) through census_log, and
+             # part A's (2026-12-24) through strip_a_log - which write nothing
+             # here: these contexts drew no triangle, part A sent none
              ("display/vcrdd_d3d.c", ("static ULONG cs_sat(", "static ULONG cs_x3(",
-                                      "static void census_log(",
+                                      "static void census_log(", "static void strip_a_log(",
                                       "static void ctx_free(", "static BOOL baseline(",
                                       "static void flip_check(", "static BOOL prepare(",
                                       "static void clear_rects(")))
@@ -1797,3 +1812,193 @@ def test_the_wait_is_flip_dones_rule_bounded_and_counted():
     # no other what-16 on the DirectDraw event: one meaning per code
     assert len(re.findall(r"VCR_EV_DD_DDRAW, 16,", "".join(
         p.read_text(encoding="latin-1") for p in DISPLAY))) == 1
+
+
+# ---- G49 part A: strips and fans continued on the chip (Diag\D3DFastSetup bit 2) ----------
+# Design evidence/d3dplan_1112/designs/G49.md 7.2, adapted to the plumbing as
+# built (2026-12-24): fast_arm arms the bit, strip_a()/strip_a_end() drive the
+# chip, VcrDd3dStripStart/Next/SetupMode emit. Default OFF; host-proven by
+# tests/python/test_vcr_kmd_strip_a.py (the register stream, both ways), NOT
+# yet run on silicon.
+
+D2D = (KMD / "display" / "vcrdd_2d.c").read_text(encoding="latin-1")
+CASES = ("S", "F", "IS/IF", "IMM")
+
+
+def _fs_bits():
+    """the VCR_FS_* words of vcr_ioctl.h, evaluated"""
+    defs = dict(re.findall(r"^#define (VCR_FS_\w+)\s+(0x[0-9a-fA-F]+)u", IOH, re.M))
+    vals = {k: int(v, 16) for k, v in defs.items()}
+    for name in ("VCR_FS_IMPLEMENTED", "VCR_FS_RESERVED", "VCR_FS_DEFAULT"):
+        expr = re.search(rf"^#define {name}\s+\((.*?)\)\n", IOH, re.M | re.S).group(1)
+        vals[name] = 0
+        for part in re.split(r"\s*\|\s*\\?\s*", expr.strip()):
+            vals[name] |= vals[part.strip()]
+    return vals
+
+
+def _seq(body, *patterns):
+    """each regex found AFTER the one before it (a repeated pattern is a new match)"""
+    pos = 0
+    for pat in patterns:
+        m = re.compile(pat).search(body, pos)
+        assert m, f"{pat!r} not found after offset {pos}"
+        pos = m.end()
+
+
+def _walk_cases():
+    walk = defn(D3D, "static HRESULT walk(")
+    body = walk[walk.index("        case D3DNTDP2OP_TRIANGLESTRIP: {"):
+                walk.index("        case D3DNTDP2OP_LINELIST_IMM:")]
+    return ccode(body)
+
+
+def test_strip_continuation_is_a_default_off_d3dfastsetup_switch():
+    fs = _fs_bits()
+    assert fs["VCR_FS_STRIP"] == 0x04 and fs["VCR_FS_AUTOSTRIP"] == 0x08 and fs["VCR_FS_NOGUARD"] == 0x100
+    # bit 2 is built, bit 3 (part B) is not; NEITHER is in the absent value
+    assert fs["VCR_FS_STRIP"] & fs["VCR_FS_IMPLEMENTED"] and fs["VCR_FS_NOGUARD"] & fs["VCR_FS_IMPLEMENTED"]
+    assert not fs["VCR_FS_AUTOSTRIP"] & fs["VCR_FS_IMPLEMENTED"] and fs["VCR_FS_AUTOSTRIP"] & fs["VCR_FS_RESERVED"]
+    assert fs["VCR_FS_DEFAULT"] == 0x11 and not fs["VCR_FS_DEFAULT"] & (fs["VCR_FS_STRIP"] | fs["VCR_FS_NOGUARD"])
+    assert not fs["VCR_FS_IMPLEMENTED"] & fs["VCR_FS_RESERVED"]
+    assert re.search(r"#define VCR_FS_NOGUARD\s+0x100u\s+/\* bit 8, TEST ONLY", IOH)
+    # the miniport reads the one DWORD, absent = VCR_FS_DEFAULT, and hands it over
+    fa = ccode(defn(MPC, "static VP_STATUS VcrFindAdapter(")) if "static VP_STATUS VcrFindAdapter(" in MPC \
+        else ccode(MPC)
+    assert 'x->d3dfastsetup = VcrDiagGet(L"D3DFastSetup", VCR_FS_DEFAULT);' in fa
+    assert "v->d3d_fastsetup = x->d3dfastsetup;" in ccode(MPC)
+    # fast_arm: the IMPLEMENTED bits only, NOGUARD nothing without STRIP, the
+    # 52 line only with STRIP - so a word without bit 2 arms what it always did
+    arm = ccode(defn(D2D, "static void fast_arm("))
+    assert "ULONG fast = pd->g2d_ok ? word & VCR_FS_IMPLEMENTED : 0, refused = 0;" in arm
+    assert arm.index("if (!(fast & VCR_FS_STRIP))\n        fast &= ~VCR_FS_NOGUARD;") < \
+        arm.index("pd->d3d_fast = fast;")
+    assert re.search(r"if \(fast & VCR_FS_STRIP\)\s+VcrDd\(VCR_LV_INFO, VCR_EV_DD_D3D, 52,", arm)
+    # who reads the bits: fast_arm and strip_a (STRIP), fast_arm and st_big
+    # (NOGUARD); bit 3 by nobody
+    readers = {}
+    for p in DISPLAY:
+        for name, body in c_functions(p.read_text(encoding="latin-1")).items():
+            for bit in ("VCR_FS_STRIP", "VCR_FS_NOGUARD", "VCR_FS_AUTOSTRIP"):
+                if re.search(rf"\b{bit}\b", body):
+                    readers.setdefault(bit, set()).add(name)
+    assert readers == {"VCR_FS_STRIP": {"fast_arm", "strip_a"},
+                       "VCR_FS_NOGUARD": {"fast_arm", "st_big"}}, readers
+    # strip_a: the bit is the FIRST thing it asks - unarmed it touches nothing
+    sa = ccode(defn(D3D, "static ULONG strip_a("))
+    body = sa[sa.index("{") + 1:]
+    stmts = [s.strip() for s in body.split(";") if s.strip()]
+    assert stmts[:5] == ["vcr_d3dctx *c = w->c", "VCR_PDEV *pd = c->pd", "vcr_strip_step o",
+                         "ULONG k, r, sent, trips = 0, next = n", "cp->live = 0"], stmts[:5]
+    assert stmts[5] == "if (!(pd->d3d_fast & VCR_FS_STRIP))\n        return 0", stmts[5]
+    sb = ccode(defn(E3D, "static ULONG st_big("))
+    assert sb.index("if (pd->d3d_fast & VCR_FS_NOGUARD)\n        return 0;") < sb.index("vcr_strip_big(")
+
+
+def test_with_the_switch_off_the_walk_is_the_old_expansion():
+    """each part A case still holds today's loop, from wherever strip_a()
+    says - 0 unarmed, so the loop is the base build's - and strip_a_end()
+    after it; the triangle sequence and the vertex builder are unchanged"""
+    cases = _walk_cases()
+    for start, old in (
+            ("for (i = strip_a(w, &cp, n, s, NULL, NULL); i < n; i++) {",
+             "if (i & 1)\n                    tri(w, s + i + 1, s + i, s + i + 2);"),
+            ("for (i = strip_a(w, &cp, n, s, NULL, NULL); i < n; i++) {",
+             "tri(w, s, s + i + 1, s + i + 2);"),
+            ("for (i = strip_a(w, &cp, n, s, p, NULL); i < n; i++) {",
+             "tri(w, b, a, cc);"),
+            ("for (i = strip_a(w, &cp, n, 0, NULL, v); i < n && w->stride; i++) {",
+             "imm_tri(w, v, v + (i + 1) * w->stride, v + (i + 2) * w->stride);")):
+        assert start in cases and old in cases, (start, old)
+        assert cases.index(start) < cases.index(old, cases.index(start))
+    assert len(re.findall(r"for \(i = strip_a\(", cases)) == 4
+    assert cases.count("strip_a_end(w, &cp);") == 4
+    # nothing else of the cases' loops changed: strip_a() replaced by 0 and
+    # strip_a_end() dropped, each part A loop starts at 0
+    old_style = re.sub(r"strip_a\(w, &cp, n, [^;]*?\)", "0", cases).replace("strip_a_end(w, &cp);\n", "")
+    assert len(re.findall(r"for \(i = 0; i < n(?: && w->stride)?; i\+\+\) \{", old_style)) >= 4
+    # one triangle: BEGIN after the first vertex, DRAW after the other two, all through vertex_seq/emit
+    t = ccode(defn(E3D, "BOOL VcrDd3dTriangle("))
+    assert t.count("vertex_seq(") == 3 and t.count("emit(") >= 3
+    in_order(t, r"vertex_seq\(d, a, V3D_SBEGINTRICMD", r"vertex_seq\(d, b, V3D_SDRAWTRICMD",
+             r"vertex_seq\(d, c, V3D_SDRAWTRICMD")
+    assert "V3D_SSETUPMODE" not in t
+
+
+def test_the_strip_emitter_follows_the_setup_unit_protocol():
+    st = ccode(defn(E3D, "static ULONG st_vertex("))
+    # sSetupMode only when asked, and only in FRONT of the vertex's payload
+    assert st.index("if (smode != VCR3D_NO_MODE) {") < st.index("w[0].off = V3D_SSETUPMODE;") < \
+        st.index("return n + vertex_seq(d, v, cmd, w + n);")
+    start = ccode(defn(E3D, "ULONG VcrDd3dStripStart("))
+    _seq(start, r"st_vertex\(d, a, V3D_SBEGINTRICMD, smode, w\)", r"emit\(pd, w, n\)",
+         r"st_vertex\(d, b, V3D_SDRAWTRICMD, VCR3D_NO_MODE, w\)", r"emit\(pd, w, n\)",
+         r"st_vertex\(d, c, V3D_SDRAWTRICMD, VCR3D_NO_MODE, w\)", r"emit\(pd, w, n\)",
+         r"pd->g2d_busy = 1;", r"return big \? VCR3D_ST_BIG : VCR3D_ST_OK;")
+    assert start.count("if (!emit(pd, w, n))\n        return VCR3D_ST_FAIL;") == 3
+    assert start.count("st_big(pd, w, n)") == 3 and "vcr_regw w[VCR_VTX_SEQ_MAX + 1];" in start
+    nxt = ccode(defn(E3D, "ULONG VcrDd3dStripNext("))
+    # one vertex and DRAW; past the guard NOTHING is written
+    assert nxt.count("st_vertex(") == 1 and "st_vertex(d, v, V3D_SDRAWTRICMD, smode, w)" in nxt
+    in_order(nxt, r"if \(st_big\(pd, w, n\)\)\s+return VCR3D_ST_RESTART;", r"emit\(pd, w, n\)",
+             r"pd->g2d_busy = 1;")
+    assert "vcr_regw w[VCR_VTX_SEQ_MAX + 1];" in nxt
+    sm = ccode(defn(E3D, "BOOL VcrDd3dSetupMode("))
+    assert "w[0].off = V3D_SSETUPMODE;" in sm and "return emit(pd, w, 1);" in sm
+    # sSetupMode's writers in vcrdd_3d.c: the state send, st_vertex, SetupMode
+    fns = c_functions(E3D)
+    assert sorted(f for f, b in fns.items() if "V3D_SSETUPMODE" in b) == \
+        ["VcrDd3dSetupMode", "VcrDd3dState", "st_vertex"]
+    # the same builder and transport as a triangle
+    assert calls(fns["st_vertex"], "vertex_seq") == 1 and calls(fns["VcrDd3dTriangle"], "vertex_seq") == 3
+    # the guard: the four texture-coordinate words of the vertex built, by vcr_strip_big
+    sb = fns["st_big"]
+    for reg in ("V3D_SSOW0", "V3D_STOW0", "V3D_SSOW1", "V3D_STOW1"):
+        assert reg in sb, reg
+    assert "vcr_strip_big(w[i].val)" in sb
+
+
+def test_flat_and_wireframe_take_the_old_path():
+    ok = ccode(defn(D3D, "static int strip_ok("))
+    for s in ("c->rs[D3DRENDERSTATE_SHADEMODE] != D3DSHADE_FLAT", "fill != D3DFILL_POINT",
+              "fill != D3DFILL_WIREFRAME"):
+        assert s in ok, s
+    begin = ccode(defn(D3D, "static void cs_a_begin("))
+    assert "!strip_ok(c) ? VCR_CS_A_STATE : !in_range ? VCR_CS_A_RANGE : VCR_CS_A" in begin
+    # strip_a takes only VCR_CS_A (strip_ok and every vertex in range), with
+    # the command FIFO off and something to draw
+    sa = ccode(defn(D3D, "static ULONG strip_a("))
+    assert "if (pd->cf.on || pd->cf.armed || cp->part != VCR_CS_A || !n || !w->stride)\n        return 0;" in sa
+    # prepare() once, before any vertex; a failed one is today's tri(0)
+    in_order(sa, r"if \(!prepare\(w\)\) \{", r"cp->live = 1;", r"cp->mode = c->regs.setupMode;",
+             r"VcrDd3dStripStart\(")
+    assert re.search(r"if \(!prepare\(w\)\) \{\s*vcr_strip_break\(&cp->st\);\s*return 1;\s*\}", sa)
+
+
+def test_a_fan_restores_ssetupmode_before_the_next_primitive():
+    cases = _walk_cases()
+    # every part A case: its loop, then strip_a_end, then the census's end
+    for fam in ("VCR_CS_S", "VCR_CS_F", "fan ? VCR_CS_IF : VCR_CS_IS", "VCR_CS_IMM"):
+        end = cases.index(f"cs_a_end(c, &cp, {fam});")
+        assert cases.rindex("strip_a_end(w, &cp);", 0, end) > cases.rindex("for (i = strip_a(", 0, end), fam
+    se = ccode(defn(D3D, "static void strip_a_end("))
+    in_order(se, r"if \(!cp->live\)\s+return;", r"if \(!cp->st\.fan\)\s+return;",
+             r"if \(!VcrDd3dSetupMode\(pd, cp->mode\)\)\s+w->prepared = 0;", r"payload\(w, sent\);")
+    sa = ccode(defn(D3D, "static ULONG strip_a("))
+    # the fan bit on top of the state's own word, never another bit changed
+    assert "smode = !o.set_mode ? VCR3D_NO_MODE : o.fan ? cp->mode | SM_FAN : cp->mode;" in sa
+    assert sa.count("SM_FAN") == 1
+
+
+def test_the_census_is_logged_at_context_gone():
+    fns = c_functions(D3D)
+    cf = fns["ctx_free"]
+    in_order(cf, r"census_log\(c\);", r"strip_a_log\(c\);")
+    assert [f for f, b in fns.items() if f != "strip_a_log" and calls(b, "strip_a_log")] == ["ctx_free"]
+    log = fns["strip_a_log"]
+    assert re.search(r"if \(c->st_live_prims\)\s+VcrDd\(VCR_LV_INFO, VCR_EV_DD_D3D, 51,", log)
+    # nothing logs per primitive or per triangle (perf-07)
+    for f in ("strip_a", "strip_a_end", "st_vtx", "cs_a_count"):
+        assert not calls(fns[f], "VcrDd"), f
+    for f in ("VcrDd3dStripStart", "VcrDd3dStripNext", "VcrDd3dSetupMode", "st_vertex", "st_big"):
+        assert not calls(c_functions(E3D)[f], "VcrDd"), f

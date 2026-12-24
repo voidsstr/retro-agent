@@ -82,6 +82,7 @@ VALUE_OPTS = {"--res", "--bpp", "--frames", "--pace", "--log", "--tests", "--ref
               "--ov-k", "--ov-spin",                           # glidelab overlap (2026-12-22)
               "--fill", "--minify", "--zfmt",                  # d3dprobe
               "--scene", "--tris",                             # d3dprobe perf (G47, 2026-12-22)
+              "--prim",                                        # d3dprobe perf (G49, 2026-12-24)
               "--src", "--work-us", "--zbits"}                 # ddlab
 # glidelab's two that take the next argument only when it is one they accept
 # (its argv loop: --aa-jitter only "zero", --maplog anything not an option)

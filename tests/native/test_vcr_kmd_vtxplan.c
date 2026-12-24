@@ -222,20 +222,22 @@ TEST(writes_per_triangle_45_36_33) {
 
 TEST(the_switch_bits_are_the_allocation_tables) {
     /* include/vcr_ioctl.h M0.1: one bit each, the IMPLEMENTED and RESERVED
-     * sets apart, G49's 2/3 and G58 part C's 7 reserved */
+     * sets apart, G49 part B's 3 and G58 part C's 7 reserved; G49 part A's 2
+     * built (2026-12-24, default off) with its test-only 8 */
     static const unsigned b[] = { VCR_FS_PACKED, VCR_FS_CREDIT, VCR_FS_STRIP, VCR_FS_AUTOSTRIP,
-                                  VCR_FS_W1SHARE, VCR_FS_VERIFY, VCR_FS_NORESERVE, VCR_FS_PRUNE };
+                                  VCR_FS_W1SHARE, VCR_FS_VERIFY, VCR_FS_NORESERVE, VCR_FS_PRUNE,
+                                  VCR_FS_NOGUARD };
     unsigned i, seen = 0;
     for (i = 0; i < sizeof b / sizeof b[0]; i++) {
         CHECK(b[i] && !(b[i] & (b[i] - 1)), "one bit");
         CHECK(!(seen & b[i]), "no two share a bit");
         seen |= b[i];
-        CHECK_EQ_U(b[i], 1u << i);                       /* bits 0..7 in perf.md P3's order */
+        CHECK_EQ_U(b[i], 1u << i);                       /* bits 0..8 in perf.md P3's order */
     }
-    CHECK_EQ_U(VCR_FS_IMPLEMENTED, 0x73u);
-    CHECK_EQ_U(VCR_FS_RESERVED, 0x8cu);
+    CHECK_EQ_U(VCR_FS_IMPLEMENTED, 0x177u);
+    CHECK_EQ_U(VCR_FS_RESERVED, 0x88u);
     CHECK_EQ_U(VCR_FS_IMPLEMENTED & VCR_FS_RESERVED, 0u);
-    CHECK_EQ_U(VCR_FS_IMPLEMENTED | VCR_FS_RESERVED, 0xffu);
+    CHECK_EQ_U(VCR_FS_IMPLEMENTED | VCR_FS_RESERVED, 0x1ffu);
 }
 
 MUNIT_MAIN("vcr-kmd vertex payload (vcr_vtxplan.h, D3DFastSetup bits 0 and 4)", {

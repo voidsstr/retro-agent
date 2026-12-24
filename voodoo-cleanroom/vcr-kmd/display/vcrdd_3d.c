@@ -26,6 +26,7 @@
 #include "../include/vcr_texlod.h"
 #include "../include/vcr_tiled.h"    /* the tiled buffer lab's stride words */
 #include "../include/vcr_vtxplan.h"  /* what a vertex carries (D3DFastSetup bits 0, 4) */
+#include "../include/vcr_3dstrip.h"  /* vcr_strip_big: G49 part A's S/W guard (bit 2) */
 
 /* one 3D register write. With the Direct3D command FIFO armed
  * (Diag\\D3DCmdFifo, vcrdd_cmdfifo.c) it is collected instead, in order, and
@@ -394,6 +395,90 @@ BOOL VcrDd3dTriangle(VCR_PDEV *pd, const vcr3d_draw *d, const UCHAR *a, const UC
         return FALSE;
     pd->g2d_busy = 1;
     return TRUE;
+}
+
+/* ---- G49 part A: strips and fans continued on the chip (Diag\D3DFastSetup bit 2) ----
+ * Design evidence/d3dplan_1112/designs/G49.md 4.2. vcrdd_d3d.c strip_a()
+ * decides each step with the planner (include/vcr_3dstrip.h) and calls these
+ * only with bit 2 armed and the command FIFO off. Each vertex is
+ * vertex_seq()'s words - VcrDd3dTriangle's - through emit(), so packed colour
+ * (G58), the credit (G48) and the payload count change both paths at once;
+ * an sSetupMode write, when asked, goes in front of the vertex and in the same
+ * emit, so one reservation carries both */
+
+/* a vertex and its command, an sSetupMode write first when smode asks for one
+ * (w holds VCR_VTX_SEQ_MAX + 1): the count */
+static ULONG st_vertex(const vcr3d_draw *d, const UCHAR *v, ULONG cmd, ULONG smode, vcr_regw *w)
+{
+    ULONG n = 0;
+    if (smode != VCR3D_NO_MODE) {
+        w[0].off = V3D_SSETUPMODE;
+        w[0].val = smode;
+        n = 1;
+    }
+    return n + vertex_seq(d, v, cmd, w + n);
+}
+
+/* the S/W guard (4.2) on a built vertex: a texture coordinate it sends -
+ * sSow0/sTow0, sSow1/sTow1, i.e. exactly the active stages' - above 256 in
+ * magnitude, or not a number. VCR_FS_NOGUARD (test only, experiment E4):
+ * nothing is big */
+static ULONG st_big(const VCR_PDEV *pd, const vcr_regw *w, ULONG n)
+{
+    ULONG i;
+    if (pd->d3d_fast & VCR_FS_NOGUARD)
+        return 0;
+    for (i = 0; i < n; i++)
+        if ((w[i].off == V3D_SSOW0 || w[i].off == V3D_STOW0 || w[i].off == V3D_SSOW1 ||
+             w[i].off == V3D_STOW1) && vcr_strip_big(w[i].val))
+            return 1;
+    return 0;
+}
+
+/* a START: VcrDd3dTriangle's sequence, sSetupMode first when asked. It draws
+ * whatever its vertices hold; BIG says one of them passed the guard */
+ULONG VcrDd3dStripStart(VCR_PDEV *pd, const vcr3d_draw *d, ULONG smode, const UCHAR *a,
+                        const UCHAR *b, const UCHAR *c)
+{
+    vcr_regw w[VCR_VTX_SEQ_MAX + 1];
+    ULONG n, big;
+    n = st_vertex(d, a, V3D_SBEGINTRICMD, smode, w);
+    big = st_big(pd, w, n);
+    if (!emit(pd, w, n))
+        return VCR3D_ST_FAIL;
+    n = st_vertex(d, b, V3D_SDRAWTRICMD, VCR3D_NO_MODE, w);
+    big |= st_big(pd, w, n);
+    if (!emit(pd, w, n))
+        return VCR3D_ST_FAIL;
+    n = st_vertex(d, c, V3D_SDRAWTRICMD, VCR3D_NO_MODE, w);
+    big |= st_big(pd, w, n);
+    if (!emit(pd, w, n))
+        return VCR3D_ST_FAIL;
+    pd->g2d_busy = 1;
+    return big ? VCR3D_ST_BIG : VCR3D_ST_OK;
+}
+
+/* a CONT: one vertex and sDrawTriCMD - the chip forms the next triangle from
+ * the two it keeps. A vertex past the guard is never written: RESTART */
+ULONG VcrDd3dStripNext(VCR_PDEV *pd, const vcr3d_draw *d, ULONG smode, const UCHAR *v)
+{
+    vcr_regw w[VCR_VTX_SEQ_MAX + 1];
+    ULONG n = st_vertex(d, v, V3D_SDRAWTRICMD, smode, w);
+    if (st_big(pd, w, n))
+        return VCR3D_ST_RESTART;
+    if (!emit(pd, w, n))
+        return VCR3D_ST_FAIL;
+    pd->g2d_busy = 1;
+    return VCR3D_ST_OK;
+}
+
+/* sSetupMode alone: the fan bit put back after a fan (design 4.3) */
+BOOL VcrDd3dSetupMode(VCR_PDEV *pd, ULONG smode)
+{
+    vcr_regw w[1];
+    w[0].off = V3D_SSETUPMODE;
+    w[0].val = smode;
+    return emit(pd, w, 1);
 }
 
 /* The TMU's texture cache does not see the CPU write texture memory. Glide's

@@ -19,7 +19,10 @@ What is pinned here:
 - the WHOLE walk, today's against a frozen copy of origin/master eb7d0ce5's
   (byte for byte, md5 pinned), both compiled from their true source on the
   true callees (set_rs, prepare, tri, imm_tri, payload, rec_size, rw, rd,
-  the census helpers). Every other callee is faked and traced: N random DP2
+  the census helpers, and G49 part A's strip_a/strip_a_end - with
+  Diag\\D3DFastSetup bit 2 CLEAR and every other bit set, so part A sends
+  nothing: its chip calls are faked to trace and count, and never run).
+  Every other callee is faked and traced: N random DP2
   streams over every opcode. A well-formed stream walks the same: the same
   answer and error offset, the same ordered trace of every callee call with
   its arguments (triangles, their vertex pointers and the bytes read from
@@ -52,6 +55,7 @@ KMD = REPO / "voodoo-cleanroom" / "vcr-kmd"
 D3D = (KMD / "display" / "vcrdd_d3d.c").read_text(encoding="latin-1")
 D3H = (KMD / "display" / "vcrdd_3d.h").read_text(encoding="latin-1")
 FGH = (KMD / "include" / "vcr_fifoguard.h").read_text(encoding="latin-1")
+IOH = (KMD / "include" / "vcr_ioctl.h").read_text(encoding="latin-1")
 FROZEN_AT = "eb7d0ce5"
 
 
@@ -507,8 +511,9 @@ _Static_assert(sizeof(RECT) == 16, "RECT");
 /*@CONSTS@*/
 
 typedef struct VCR_PDEV {
-    ULONG g2d_ok, exclusive_pid, vtx_sent, prof_on;
+    ULONG g2d_ok, exclusive_pid, vtx_sent, prof_on, d3d_fast;
     struct { unsigned long tris; } prof;
+    struct { int on, armed; } cf;
 } VCR_PDEV;
 /*@TYPES@*/
 
@@ -519,7 +524,7 @@ static PFND3DNTPARSEUNKNOWNCOMMAND g_parse_unknown;
 /* ---- the trace ---- */
 enum { EV_TRT = 1, EV_FLIP, EV_BASE, EV_REGS, EV_FLUSH, EV_TS0, EV_TS1, EV_VPLAN, EV_TARGET,
        EV_STATE, EV_TRI, EV_HGET, EV_VIDMEM, EV_TOF, EV_TREF, EV_DRAWT, EV_FIFO, EV_CLEAR,
-       EV_TEXBLT, EV_PARSE, EV_LOG };
+       EV_TEXBLT, EV_PARSE, EV_LOG, EV_PARTA };
 typedef struct { ULONG kind, a, b, c, d, e, f; char msg[VCR_LOG_MSG_LEN]; } ev_t;
 #define EV_MAX 16384
 typedef struct {
@@ -687,6 +692,33 @@ static BOOL VcrDd3dTriangle(VCR_PDEV *pd, const vcr3d_draw *d, const UCHAR *a, c
     return ok;
 }
 
+/* G49 part A's chip calls (vcrdd_3d.c): D3DFastSetup bit 2 is clear in this
+ * program, so strip_a() must never reach them - traced (the frozen walk has
+ * no such event) and counted, never reset */
+static int n_part_a;
+static ULONG VcrDd3dStripStart(VCR_PDEV *pd, const vcr3d_draw *d, ULONG smode, const UCHAR *a,
+                               const UCHAR *b, const UCHAR *v2)
+{
+    (void)pd; (void)d;
+    ev_add(EV_PARTA, smode, pcode(a), pcode(b), pcode(v2), 0, 0);
+    n_part_a++;
+    return VCR3D_ST_FAIL;
+}
+static ULONG VcrDd3dStripNext(VCR_PDEV *pd, const vcr3d_draw *d, ULONG smode, const UCHAR *v)
+{
+    (void)pd; (void)d;
+    ev_add(EV_PARTA, smode, pcode(v), 0, 0, 1, 0);
+    n_part_a++;
+    return VCR3D_ST_FAIL;
+}
+static BOOL VcrDd3dSetupMode(VCR_PDEV *pd, ULONG smode)
+{
+    (void)pd;
+    ev_add(EV_PARTA, smode, 0, 0, 0, 2, 0);
+    n_part_a++;
+    return FALSE;
+}
+
 /* ---- the walk's own callees ---- */
 static PDD_SURFACE_LOCAL handle_get(PDD_DIRECTDRAW_LOCAL l, DWORD h)
 {
@@ -826,6 +858,7 @@ static void world(const world_t *wd)
     P.g2d_ok = (ULONG)wd->g2d_ok;
     P.exclusive_pid = (ULONG)wd->excl;
     P.prof_on = (ULONG)wd->prof_on;
+    P.d3d_fast = ~VCR_FS_STRIP;                         /* every D3DFastSetup bit but part A's */
     C.in_use = 1;
     C.pd = &P;
     C.ddlcl = (PDD_DIRECTDRAW_LOCAL)&P;
@@ -1618,6 +1651,7 @@ int main(void)
     t_the_guard();
     t_the_short_streams();
     t_every_stream();
+    CHECK(n_part_a == 0);                               /* part A sent nothing, anywhere */
     printf("%s: %d failure(s)\n", fails ? "FAILED" : "PASSED", fails);
     return fails != 0;
 }
@@ -1628,8 +1662,11 @@ HARNESS_FUNCS = ("static WORD rw(", "static DWORD rd(", "static ULONG cs_sat(", 
                  "static BOOL prepare(", "static void tri(", "static const UCHAR *imm_tri(",
                  "static void set_rs(", "static int strip_ok(", "static int cs_idx_ok(",
                  "static void cs_begin(", "static ULONG cs_family(", "static void cs_a_begin(",
+                 "static void cs_a_count(",
                  "static void cs_a_tri(", "static void cs_a_end(", "static void cs_b_begin(",
-                 "static void cs_b_tri(", "static void cs_b_end(", "static ULONG rec_size(")
+                 "static void cs_b_tri(", "static void cs_b_end(", "static ULONG rec_size(",
+                 # G49 part A (D3DFastSetup bit 2, 2026-12-24): clear here
+                 "static const UCHAR *st_vtx(", "static ULONG strip_a(", "static void strip_a_end(")
 HARNESS_CONSTS = ("RS_MAX", "TSS_MAX", "VCR_CS_L", "VCR_CS_S", "VCR_CS_F", "VCR_CS_IL",
                   "VCR_CS_IL2", "VCR_CS_IS", "VCR_CS_IF", "VCR_CS_IMM", "VCR_CS_FAMILIES",
                   "VCR_CS_NONE", "VCR_CS_A", "VCR_CS_A_STATE", "VCR_CS_A_RANGE", "VCR_CS_B",
@@ -1644,6 +1681,9 @@ def _fg_at_setrt():
 
 def _program():
     consts = [_define(D3D, n) for n in HARNESS_CONSTS] + [_fg_at_setrt()]
+    consts += [_define(IOH, "VCR_FS_STRIP")]
+    consts += [_define(D3H, n) for n in ("VCR3D_NO_MODE", "VCR3D_ST_FAIL", "VCR3D_ST_OK",
+                                         "VCR3D_ST_BIG", "VCR3D_ST_RESTART")]
     types = [_struct(D3H, n) for n in ("vcr3d_target", "vcr3d_regs", "vcr3d_draw")]
     types += [_struct(D3D, n) for n in ("vcr_d3dctx", "dp2walk", "cs_prim")]
     recs = "".join(f"typedef struct {{ BYTE b[{size}]; }} D3DNTHAL_DP2{name};\n"

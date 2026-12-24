@@ -984,6 +984,8 @@ static void fast_arm(VCR_PDEV *pd, ULONG word)
     ULONG fast = pd->g2d_ok ? word & VCR_FS_IMPLEMENTED : 0, refused = 0;
     if (!(fast & VCR_FS_CREDIT))
         fast &= ~(VCR_FS_VERIFY | VCR_FS_NORESERVE);
+    if (!(fast & VCR_FS_STRIP))
+        fast &= ~VCR_FS_NOGUARD;            /* the guard's test switch: nothing without bit 2 */
     vcr_cr_drop(&pd->cr);
     pd->cr.stale = 0;
     pd->cr.full = pd->g2d_fifo_full;
@@ -1000,6 +1002,12 @@ static void fast_arm(VCR_PDEV *pd, ULONG word)
           "W1=W0 %s", fast, refused ? "REFUSED" : (fast & VCR_FS_CREDIT) ? "ON" : "off",
           pd->cr.reserve, pd->cr.full, (fast & VCR_FS_VERIFY) ? "ON" : "off",
           (fast & VCR_FS_PACKED) ? "ON" : "off", (fast & VCR_FS_W1SHARE) ? "ON" : "off");
+    /* G49 part A (bit 2, default OFF): its own line, so the line above reads
+     * as it always did for every word without it */
+    if (fast & VCR_FS_STRIP)
+        VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 52, fast, word, (fast & VCR_FS_NOGUARD) ? 0 : 1,
+              "armed: D3DFastSetup bit 2 - strip and fan continuation, S/W guard %s",
+              (fast & VCR_FS_NOGUARD) ? "OFF (test only)" : "on");
 }
 
 /* the registers, from the miniport - Voodoo only (the Bochs test backend
