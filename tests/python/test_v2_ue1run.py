@@ -122,7 +122,7 @@ class FakeConn:
     """one agent connection (RetroConnection's interface)"""
 
     def __init__(self, box):
-        self.box, self.open = box, False
+        self.box, self.open, self.dead = box, False, False
 
     async def connect(self, secret, timeout=None):
         self.box.tick()
@@ -143,7 +143,13 @@ class FakeConn:
         if not self.open:
             self.box.violations.append("a command on a closed connection: " + text[:60])
             raise ConnectionError("fake: not connected")
-        return self.box.command(text, binary_payload)
+        if self.dead:
+            raise ConnectionResetError("fake: the agent dropped this connection")
+        try:
+            return self.box.command(text, binary_payload)
+        except ConnectionError:
+            self.dead = True              # the agent dropped it: every later command on it fails too
+            raise
 
 
 class FakeUE1Box:
@@ -166,10 +172,15 @@ class FakeUE1Box:
         self.gamesync, self.already_running = gamesync, already_running
         self.glresets = self.deskfixes = 0
         self.corrupt, self.undeletable, self.unreadable = set(), set(), set()
+        self.blind = set()                 # folders DIRLIST answers [] for (a folder it cannot open)
+        # the last GAMESYNC run: started an hour before, done; elapsed_s counts from its start
+        self.sync_started, self.files_written, self.titles_done = clock.t - 3600.0, 0, 46
         self.k = dict(version="226", map_seen=None, device=None, res_fallback=False, banner_seen=None,
                       cycles_logged=None, galaxy_using="DirectSound", audio_fail=False,
                       sound_ignores_switch=False, stuck=None, fault_at=50.0, engine_writes=(),
-                      dialog_after=None, chat_restarts=False, focus_elsewhere=False, no_start=False)
+                      dialog_after=None, chat_restarts=False, focus_elsewhere=False, no_start=False,
+                      vanish_at=None, sst_fail=False, glreset_fail=False, glide_reg=(), reg_unreadable=False,
+                      cpu=None, ram_mb=63, also_bound=None, missing=())
         bad = set(knobs) - set(self.k)
         assert not bad, bad
         self.k.update(knobs)
@@ -194,6 +205,8 @@ class FakeUE1Box:
             self.put("C:\\WINDOWS\\SYSTEM\\GLIDE2X.DLL", system_glide)
         for n in ("RETRO_AGENT.EXE", "RETRO_CHAT.EXE", "WINTEXT9.EXE", "GLRESET9.EXE"):
             self.put("C:\\RETRO_AGENT\\" + n, b"MZ " + n.encode())
+        for n in self.k["missing"]:
+            self.delete(SYS + "\\" + n)
 
     # ---- files ----
     def put(self, path, data):
@@ -312,6 +325,8 @@ class FakeUE1Box:
         flyby = seen_map.lower() == "unreal.unr"
         at(t0 + 15, "Log: Game class is '%s'" % ("Intro" if flyby else "UPakGameInfo"))
         at(t0 + 20, "Log: Bound to %s.dll" % dev)
+        if k["also_bound"]:
+            at(t0 + 20.5, "Log: Bound to %s.dll" % k["also_bound"])
         if dev == "GlideDrv":
             code = RES.get((w, h), 7)
             at(t0 + 20, "Init: Initializing Glide...")
@@ -320,6 +335,8 @@ class FakeUE1Box:
             if k["res_fallback"]:
                 at(t0 + 21, "Init: Glide: Resolution %d failed, falling back..." % code)
                 code = 3
+            if k["sst_fail"]:
+                at(t0 + 21, "Init: grSstOpen failed (0, %d)" % code)
             at(t0 + 21, "Init: grSstOpen Res=0 Ref=%d Buffers=3" % code)      # GlideDrv 226: labels swapped
         at(t0 + STARTUP, "Init: Game engine initialized")
         at(t0 + STARTUP, "Log: Startup time: %.6f seconds" % STARTUP)
@@ -389,9 +406,19 @@ class FakeUE1Box:
             else:
                 self.dialog = {"kind": "critical", "hwnd": "00000ABD", "title": "Critical Error", "pid": GAME,
                                "buttons": {"OK": (360, 290, 440, 314)}}
+        if self.k["vanish_at"] is not None and g["how"] is None and t >= g["t_cycles"] + self.k["vanish_at"]:
+            self.end_game("vanished", at=g["t_cycles"] + self.k["vanish_at"])
+            return
         if g["stuck"] == "foreign" and t >= g["t_cycles"] + 60 and self.dialog is None:
             self.dialog = {"kind": "foreign", "hwnd": "00000ABE", "title": "Insert Disk", "pid": EXPLORER,
                            "buttons": {"OK": (360, 290, 440, 314)}}
+        if g["stuck"] == "foreign_fault" and t >= g["t_cycles"] + 60 and self.dialog is None:   # Explorer's fault
+            self.dialog = {"kind": "foreign_fault", "hwnd": "00000ABF", "title": "Explorer", "pid": EXPLORER,
+                           "details": False,
+                           "buttons": {"&Close": (520, 256, 580, 280), "&Details >>": (520, 312, 580, 336)}}
+        if g["stuck"] == "foreign_critical" and t >= g["t_cycles"] + 60 and self.dialog is None:
+            self.dialog = {"kind": "foreign_critical", "hwnd": "00000AC0", "title": "Critical Error",
+                           "pid": EXPLORER, "buttons": {"OK": (360, 290, 440, 314)}}
         if g["t_end"] is not None and t >= g["t_end"]:
             self.end_game(g["how"] or "clean", at=g["t_end"])
 
@@ -437,14 +464,14 @@ class FakeUE1Box:
             out.append('DIALOG hwnd=%s "%s" rect=198,224,602,348 fg=1' % (d["hwnd"], d["title"]))
             for i, (label, r) in enumerate(d["buttons"].items()):
                 out.append('  [Button] id=%d  rect=%d,%d,%d,%d text="%s"' % (i + 1, r[0], r[1], r[2], r[3], label))
-            if d["kind"] == "fault":
+            if d["kind"] in ("fault", "foreign_fault"):
                 out.append('  [Static] id=3  rect=254,257,485,333 text="This program has performed an illegal '
                            'operation and will be shut down.\n\nIf the problem persists, contact the program vendor."')
                 if d["details"]:
                     out.append('  [Edit] id=8  rect=212,348,589,481 text="UNREAL caused an invalid page fault in\r\n'
                                'module GLIDE2X.DLL at 0167:10003f2a.\r\nRegisters:\r\nEAX=00000000 CS=0167 '
                                'EIP=10003f2a EFLGS=00010246\r\n"')
-            elif d["kind"] == "critical":
+            elif d["kind"] in ("critical", "foreign_critical"):
                 out.append('  [Static] id=65535  rect=270,220,530,280 text="General protection fault!\n\nHistory: '
                            'UGlideRenderDevice::Lock <- URender::DrawWorld <- UGameEngine::Draw"')
             else:
@@ -461,12 +488,27 @@ class FakeUE1Box:
         if verb in ("EXEC", "EXECW", "REBOOT", "SHUTDOWN", "RESTART", "QUIT", "REGWRITE", "REGDELETE", "FILECOPY"):
             self.violations.append("%s was sent: %s" % (verb, text[:80]))
             return 0xFF, b"ERR not on this box"
-        if verb == "HWPROFILE":
-            return 0, b'{"cpu": {"vendor": "GenuineIntel", "family": 5, "mhz": 166}, "os": "Windows 98 4.10"}'
+        if verb == "HWPROFILE":          # .243: a P54C at 165 MHz (no MMX), 63 MB with MaxPhysPage=4000
+            cpu = self.k["cpu"] or {"vendor": "GenuineIntel", "family": 5, "model": 2, "mhz": 165, "features": ["fpu"]}
+            return 0, json.dumps({"cpu": cpu, "ram_mb": self.k["ram_mb"], "os": "Windows 98 4.10"}).encode()
         if text == "GAMESYNC STATUS":
             if self.gamesync is None:
                 return 0xFF, b"ERR busy"
-            return 0, json.dumps({"state": self.gamesync, "current_title": "Quake2Win9x"}).encode()
+            return 0, json.dumps({"state": self.gamesync, "current_title": "Quake2Win9x",
+                                  "files_written": self.files_written, "titles_done": self.titles_done,
+                                  "elapsed_s": int(t - self.sync_started)}).encode()
+        if verb == "REGREAD":            # agent/src/registry.c: a quoted path, no value name -> the key's values
+            m = re.fullmatch(r'HKLM "([^"]+)"', arg)
+            key = m.group(1).lower() if m else None
+            vals = {"software\\3dfx interactive\\voodoo2\\glide":
+                    [{"name": n, "type": "REG_SZ", "data": "1.30"} for n in ("SSTV2_RGAMMA", "SSTV2_GGAMMA", "SSTV2_BGAMMA")],
+                    "software\\3dfx interactive\\voodoo2": []}
+            if key not in vals or self.k["reg_unreadable"]:
+                return 0xFF, b"ERR Cannot open key: error 2"
+            extra = [{"name": n, "type": ty, "data": d} for kk, n, ty, d in self.k["glide_reg"] if kk.lower() == key]
+            subs = [] if key.endswith("glide") else ["D3D", "Glide", "PropPage"]
+            return 0, json.dumps({"root": "HKLM", "path": m.group(1), "values": vals[key] + extra,
+                                  "subkeys": subs}).encode()
         if verb == "PROCLIST":
             if self.k["chat_restarts"] and self.games:
                 self.chat_pid = CHAT + 5
@@ -475,6 +517,8 @@ class FakeUE1Box:
             return 0, json.dumps(self.windows()).encode()
         if verb == "DIRLIST":
             f = arg.rstrip("\\").lower()
+            if f in self.blind:
+                return 0, b"[]"
             ents = [{"name": v[0].rsplit("\\", 1)[1], "is_dir": False, "size": len(v[1]),
                      "modified": "2026-08-27 16:09:22", "hidden": False, "readonly": False}
                     for k, v in self.files.items() if k.rsplit("\\", 1)[0] == f]
@@ -510,7 +554,8 @@ class FakeUE1Box:
                 self.put("C:\\RETRO_AGENT\\WINTEXT.TXT", self.wintext())
             elif arg.upper() == "C:\\RETRO_AGENT\\GLRESET9.EXE":
                 self.glresets += 1
-                self.put("C:\\RETRO_AGENT\\GLRESET.TXT", b"OK the Voodoo 2 pass-through is off: the 2D card has the monitor\r\n")
+                self.put("C:\\RETRO_AGENT\\GLRESET.TXT", b"FAIL grSstWinOpen: 0\r\n" if self.k["glreset_fail"] else
+                         b"OK the Voodoo 2 pass-through is off: the 2D card has the monitor\r\n")
             elif arg.upper() == (GD + "\\DESKFIX9.EXE").upper():
                 self.deskfixes += 1
             else:
@@ -531,7 +576,7 @@ class FakeUE1Box:
             d = self.dialog
             for label, (l, tp, r, b) in (d or {}).get("buttons", {}).items():
                 if ((l + r) // 2, (tp + b) // 2) == (x, y):
-                    if d["kind"] == "foreign":
+                    if d["kind"].startswith("foreign"):
                         self.violations.append("clicked %r on a dialog that is not the game's" % label)
                     elif label.startswith("&Details"):
                         d["details"] = True
@@ -634,7 +679,9 @@ def test_an_accepted_run_is_s2s_setup_and_leaves_the_box_as_found(ue1, monkeypat
     assert res["accepted"] and res["refusals"] == [] and res["unverified"] == []
     (g,) = box.games
     # what the game ran with: the castle flyby, Glide, 640x480x16, vsync off, the asked sound, 3 cycles
-    assert g["cmdline"] == "Unreal.unr -INI=V2UE1.INI -EXEC=V2UE1TD.TXT" + (" -nosound" if sound == "off" else "")
+    # the run's own exec file: V2T + the second it started, mod 100000 (the fake clock's is 0)
+    assert g["cmdline"] == "Unreal.unr -INI=V2UE1.INI -EXEC=V2T00000.TXT" + (" -nosound" if sound == "off" else "")
+    assert res["exec_file"] == {"name": "V2T00000.TXT", "text": "timedemo 1 0 3"}
     assert g["device"] == "GlideDrv" and g["res"] == (640, 480) and g["bits"] == "16" and g["vsync_off"] is True
     assert g["ini_values"][("engine.engine", "windowedrenderdevice")] == "GlideDrv.GlideRenderDevice"
     assert g["ini_values"][("windrv.windowsclient", "startupfullscreen")] == "True"
@@ -703,6 +750,8 @@ REFUSE = [
      ["the log says Found Glide: '2.60.00.0415 g2on3 0.1', the arm's GLIDE2X.DLL is '2.56.00.0459'"]),
     ("sound off ignored", dict(sound_ignores_switch=True), ["sound off was asked, and the log shows Galaxy bound"]),
     ("a cycle missing", dict(cycles_logged=[1, 2]), ["the log holds cycles [1, 2], the run asked for 1..3"]),
+    ("a grSstOpen that failed first", dict(sst_fail=True), ["grSstOpen failed [[0, 7]] before Glide opened"]),
+    ("a second render device", dict(also_bound="SoftDrv"), ["the renderer is not GlideDrv: bound SoftDrv.dll"]),
 ]
 
 
@@ -803,6 +852,8 @@ BEFORE_REFUSE = [
     ("unreal.exe already running", dict(already_running=True), {}, "unreal.exe is already running"),
     ("GAMESYNC copying", dict(gamesync="copying"), {}, "GAMESYNC is copying"),
     ("GAMESYNC unreadable", dict(gamesync=None), {}, "GAMESYNC STATUS could not be read"),
+    ("GAMESYNC unknown", dict(gamesync="unknown"), {}, "GAMESYNC STATUS could not be read"),
+    ("no GlideDrv.dll", dict(missing=("GlideDrv.dll",)), {}, "has no GlideDrv.dll - not an UnrealGold tree"),
     ("a first-run Default.ini", dict(default_ini=DEFAULT_INI.replace(b"FirstRun=226", b"FirstRun=0")), {},
      "FirstRun is '0'"),
     ("not the tree", {}, {"--game-dir": "E:\\GAMES\\Nothing"}, "lists nothing"),
@@ -1012,17 +1063,408 @@ def test_ue1s_own_critical_error_box_is_closed_with_its_ok(ue1, monkeypatch, tmp
     box_rules_kept(box)
 
 
+class SnapAtLaunch(FakeUE1Box):
+    """records System right after the game started (the run's files in, the game's Running.ini)"""
+    def command(self, text, payload=None):
+        r = super().command(text, payload)
+        if text == "LAUNCH " + RUN_LAUNCH:
+            self.at_launch = sys_files(self)
+        return r
+
+
 def test_a_strangers_dialog_over_the_game_is_left_alone(ue1, monkeypatch, tmp_path):
-    box = FakeUE1Box(Clock(), stuck="foreign")
-    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", "stock", "--sound", "off", "--timeout", "260")
+    box = SnapAtLaunch(Clock(), stuck="foreign")
+    rc, res, out = run(ue1, monkeypatch, tmp_path, box, "--dll", ours_dll(tmp_path), "--sound", "off",
+                       "--timeout", "260")
     assert rc == 4 and res["quit"] == "left"
     assert not box.cmds("PROCKILL") and not box.cmds("UICLICK") and not box.cmds("UIKEY")
     assert "it needs a person" in res["restore_error"] and "unreal.exe still running" in res["restore_error"]
     assert box.dialog["title"] == "Insert Disk" and box.game is not None
+    # nothing in the game folder was written while the game runs, and the error says what is left
+    assert sys_files(box) == box.at_launch and box.get(SYS + "\\GLIDE2X.DLL") == OURS
+    assert "; left on the box: System\\GLIDE2X.DLL (written by this run), System\\3DfxSpl2.dll (set aside; " \
+           "the original is %s)" % (out / "3DFXSPL2.DLL.original") in res["restore_error"], res["restore_error"]
+    assert (out / "3DFXSPL2.DLL.original").read_bytes() == SPLASH
+    assert "System\\V2UE1.INI (written by this run), System\\V2T00000.TXT (written by this run)" in res["restore_error"]
+    box_rules_kept(box)
+
+
+@pytest.mark.parametrize("stuck,title", [("foreign_fault", "Explorer"), ("foreign_critical", "Critical Error")])
+def test_another_programs_fault_dialog_or_error_box_is_never_clicked(ue1, monkeypatch, tmp_path, stuck, title):
+    """a Win9x fault dialog titled with another program's name, a Critical Error box another pid
+    owns: fault_close leaves both alone (only unreal.exe's own are closed)"""
+    box = FakeUE1Box(Clock(), stuck=stuck)
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", "stock", "--sound", "off", "--timeout", "260")
+    assert rc == 4 and res["quit"] == "left" and box.dialog["title"] == title and box.game is not None
+    assert not box.cmds("UICLICK") and not box.cmds("PROCKILL") and not box.cmds("UIKEY")
+    assert "left alone" in res["fault_close"]["what"] and "it needs a person" in res["restore_error"]
+    box_rules_kept(box)
+
+
+def test_a_glreset_that_fails_is_a_restore_error_and_needs_a_reboot(ue1, v2b, monkeypatch, tmp_path):
+    box = FakeUE1Box(Clock(), stuck="console", focus_elsewhere=True, glreset_fail=True)
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", "stock", "--sound", "off", "--timeout", "260")
+    assert rc == 4 and res["quit"] == "killed" and box.glresets == 1
+    assert res["restore_error"] == "glreset9x after the kill: FAIL grSstWinOpen: 0", res["restore_error"]
+    assert v2b.needs_reboot(res) is True
+    box_rules_kept(box)
+
+
+def test_a_game_that_vanished_mid_flyby_gets_its_glreset_and_a_reboot(ue1, v2b, monkeypatch, tmp_path):
+    """no dialog, no exit lines (a crash with no dialog up, a fault dialog someone dismissed)"""
+    box = FakeUE1Box(Clock(), vanish_at=60.0)
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", ours_dll(tmp_path), "--sound", "off")
+    assert rc == 4 and res["quit"] == "exited" and box.games[0]["how"] == "vanished"
+    assert box.glresets == 1 and res["glreset"].startswith("OK") and res["note"] == ue1.NO_EXIT
+    assert "killed" not in res["note"] and not res.get("restore_error")
+    assert any("no Cycle #2" in r for r in res["refusals"]) and any("no appRequestExit(0)" in r for r in res["refusals"])
+    assert box.get(SYS + "\\Running.ini") is None and v2b.needs_reboot(res) is True
+    box_rules_kept(box)
+
+
+def test_a_game_that_ends_after_its_cycles_without_the_timedemos_exit_is_refused(ue1, v2b, monkeypatch, tmp_path):
+    """every cycle logged, then gone without appRequestExit(0): that alone refuses the run"""
+    box = FakeUE1Box(Clock(), vanish_at=131.0)
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", "stock", "--sound", "off")
+    assert [c["n"] for c in res["cycles"]] == [1, 2, 3] and res["quit"] == "exited"
+    assert rc == 4 and res["refusals"] == ["no appRequestExit(0) in the log - the timedemo did not end the game"]
+    assert box.glresets == 1 and v2b.needs_reboot(res) is True
     box_rules_kept(box)
 
 
 # ---- the chat client --------------------------------------------------------------------------------
+# ---- the poll after the LAUNCH fails: tried again, then the put-back follows the game -------------
+class PollTrouble(FakeUE1Box):
+    """the Nth PROCLIST after the LAUNCH answers ERR (err_at) or drops the connection (drop_at);
+    from the gone_from-th on the agent is gone: that PROCLIST drops and every connect is refused"""
+
+    def __init__(self, clock, err_at=(), drop_at=(), gone_from=None, **kw):
+        super().__init__(clock, **kw)
+        self.err_at, self.drop_at, self.gone_from = set(err_at), set(drop_at), gone_from
+        self.n_after = None
+
+    def command(self, text, payload=None):
+        if text == "PROCLIST" and self.n_after is not None:
+            self.n_after += 1
+            n = self.n_after
+            gone = self.gone_from is not None and n >= self.gone_from
+            if n in self.err_at or n in self.drop_at or gone:
+                self.tick()
+                self.events.append((self.clock.t, text))
+                if gone:
+                    self.refuse_connect = True
+                if n in self.err_at:
+                    return 0xFF, b"ERR transient"
+                raise ConnectionResetError("fake: the agent dropped the connection")
+        r = super().command(text, payload)
+        if text == "LAUNCH " + RUN_LAUNCH:
+            self.n_after = 0
+        return r
+
+
+@pytest.mark.parametrize("trouble", [dict(err_at=[2]), dict(drop_at=[2])], ids=["an ERR", "a dropped connection"])
+def test_a_poll_that_fails_once_is_tried_again_on_a_new_connection(ue1, monkeypatch, tmp_path, trouble):
+    box = PollTrouble(Clock(), **trouble)
+    before = sys_files(box)
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", ours_dll(tmp_path), "--sound", "off",
+                     "--quiet-for", "60")
+    assert rc == 0 and res["accepted"] and res["quit"] == "exited" and box.games[0]["how"] == "clean"
+    (pe,) = res["poll_errors"]
+    assert pe["at_s"] == 70.0 and ("ERR transient" in pe["error"] or "ConnectionResetError" in pe["error"])
+    # the retry is a contact too: inside the warm cycles, so the run is measured but not [S2]'s
+    assert 80.0 in res["contacts_s"] and res["period_comparable"]["ok"] is False
+    assert any("a poll found unreal.exe still running at 60.0" in x for x in res["unverified"])
+    assert sys_files(box) == before and not res.get("restore_error")
+    box_rules_kept(box)
+
+
+def test_a_poll_that_keeps_failing_ends_the_run_and_the_put_back_follows_the_game(ue1, monkeypatch, tmp_path):
+    """three failures in a row: the run stops (exit 1), and the finally - on a fresh connection -
+    waits for the timedemo to end the game, then puts System back as found"""
+    box = PollTrouble(Clock(), err_at=[2, 3, 4])
+    before = sys_files(box)
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", ours_dll(tmp_path), "--sound", "off",
+                     "--quiet-for", "60")
+    assert rc == 1 and "the poll after the LAUNCH failed 3 times (last: RuntimeError" in res["error"]
+    assert len(res["poll_errors"]) == 3 and res["quit"] == "exited"
+    assert res["quit_seen_by"] == "the put-back, after the error" and box.games[0]["how"] == "clean"
+    assert sys_files(box) == before and box.get(SYS + "\\GLIDE2X.DLL") is None
+    assert box.get(SYS + "\\3DfxSpl2.dll") == SPLASH and not res.get("restore_error")
+    assert box.glresets == 0 and res["log"]["exit_requested"] is True
+    box_rules_kept(box)
+
+
+def test_a_connection_lost_after_the_game_ended_is_replaced_for_the_put_back(ue1, monkeypatch, tmp_path):
+    """the agent drops the connection at the log's DOWNLOAD after the run: the run stops (exit 1)
+    and the finally puts System back on a new connection, never on the dead one"""
+    class DropAtLog(FakeUE1Box):
+        dropped = False
+
+        def command(self, text, payload=None):
+            if (not self.dropped and self.games and self.game is None
+                    and text.lower() == ("DOWNLOAD " + SYS + "\\Unreal.log").lower()):
+                self.dropped = True
+                self.tick()
+                self.events.append((self.clock.t, text))
+                raise ConnectionResetError("fake: the agent dropped the connection")
+            return super().command(text, payload)
+    box = DropAtLog(Clock())
+    before = sys_files(box)
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", ours_dll(tmp_path), "--sound", "off")
+    assert rc == 1 and box.dropped and res["error"].startswith("ConnectionResetError"), res.get("error")
+    assert sys_files(box) == before and not res.get("restore_error")
+    assert res["log"]["exit_requested"] is True and box.glresets == 0     # the log read again, on the new one
+    box_rules_kept(box)
+
+
+def test_a_box_that_stops_answering_says_what_it_left_and_the_batch_keeps_its_hold(ue1, v2b, monkeypatch, tmp_path):
+    box = PollTrouble(Clock(), gone_from=2)
+    rc, res, out = run(ue1, monkeypatch, tmp_path, box, "--dll", ours_dll(tmp_path), "--sound", "off",
+                       "--quiet-for", "60")
+    assert rc == 1 and "ConnectionRefusedError" in res["error"]
+    re_ = res["restore_error"]
+    assert re_.startswith("restore not verified: the box did not answer after the run (")
+    assert "; left on the box: System\\GLIDE2X.DLL (written by this run), System\\3DfxSpl2.dll (set aside; " \
+           "the original is %s)" % (out / "3DFXSPL2.DLL.original") in re_, re_
+    assert "System\\User.ini (the engine rewrites it at exit; the original is %s)" % (out / "User.ini.original") in re_
+    assert (out / "3DFXSPL2.DLL.original").read_bytes() == SPLASH and box.get(SYS + "\\GLIDE2X.DLL") == OURS
+    assert v2b.box_left_unrestored(res) == re_ and v2b.needs_reboot(res) is False
+    assert box.violations == [] and box.max_conns <= 1 and box.conns == 0
+
+
+def test_an_undeletable_run_file_is_a_restore_error(ue1, monkeypatch, tmp_path):
+    """DELETE answers OK and the file stays: the put-back says so (exit 5), never 'as found'"""
+    class Sticky(FakeUE1Box):
+        def command(self, text, payload=None):
+            r = super().command(text, payload)
+            if text == "LAUNCH " + RUN_LAUNCH:
+                self.undeletable.add((SYS + "\\glide2x.dll").lower())
+            return r
+    box = Sticky(Clock())
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", ours_dll(tmp_path), "--sound", "off")
+    assert rc == 5 and res["accepted"] is True
+    assert res["restore_error"] == "System\\GLIDE2X.DLL is still in the game folder", res["restore_error"]
+    assert box.get(SYS + "\\GLIDE2X.DLL") == OURS
+
+
+def test_a_file_whose_folder_cannot_be_listed_is_not_proven_gone(ue1, monkeypatch, tmp_path):
+    """DIRLIST answers [] for a folder it cannot open: an empty listing is no proof a file is gone
+    (a System that lists nothing before the run is refused outright - BEFORE_REFUSE)"""
+    class BlindOnce(FakeUE1Box):
+        armed = False
+
+        def command(self, text, payload=None):
+            if self.armed and text.startswith("DIRLIST "):
+                self.armed = False
+                self.tick()
+                self.events.append((self.clock.t, text))
+                return 0, b"[]"
+            r = super().command(text, payload)
+            if text.lower() == ("DELETE " + SYS + "\\Unreal.log").lower():
+                self.armed = True
+            return r
+    box = BlindOnce(Clock())
+    before = sys_files(box)
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", "stock", "--sound", "off")
+    assert rc == 1 and box.games == [] and "LAUNCH " + RUN_LAUNCH not in box.cmds("LAUNCH")
+    assert res["error"] == ("RuntimeError: %s could not be listed (the listing has no %s) - UNREAL.log not "
+                            "proven deleted" % (SYS, ue1.IMAGE)), res["error"]
+    assert sys_files(box) == before and not res.get("restore_error")       # the finally put it back
+    box_rules_kept(box, launched=False)
+
+
+def test_a_listing_that_misses_a_file_still_there_is_not_proof_it_is_gone(ue1, monkeypatch, tmp_path):
+    """DELETE answers OK and the file stays, and from then on DIRLIST leaves it out (the folder's
+    two views disagree): the DOWNLOAD that still reads it is what says so"""
+    class Hides(FakeUE1Box):
+        hide = False
+
+        def command(self, text, payload=None):
+            st, d = super().command(text, payload)
+            if text.lower() == ("DELETE " + SYS + "\\Unreal.log").lower():
+                self.hide = True
+            if self.hide and text.startswith("DIRLIST ") and st == 0:
+                d = json.dumps([e for e in json.loads(d) if e["name"].lower() != "unreal.log"]).encode()
+            return st, d
+    good = FakeUE1Box(Clock())
+    (tmp_path / "earlier").mkdir()
+    assert run(ue1, monkeypatch, tmp_path / "earlier", good, "--dll", "stock", "--sound", "off")[0] == 0
+    box = Hides(Clock(), old_log=good.get(SYS + "\\Unreal.log"), no_start=True)
+    box.undeletable.add((SYS + "\\Unreal.log").lower())
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", "stock", "--sound", "off")
+    assert rc == 1 and res["error"] == "RuntimeError: %s\\UNREAL.log could not be deleted" % SYS, res.get("error")
+    assert res.get("cycle2_fps") is None and "LAUNCH " + RUN_LAUNCH not in box.cmds("LAUNCH")
+
+
+@pytest.mark.parametrize("cycles", [2, 4])
+def test_the_timedemo_runs_the_cycles_asked(ue1, monkeypatch, tmp_path, cycles):
+    box = FakeUE1Box(Clock())
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", "stock", "--sound", "off", "--cycles", str(cycles))
+    assert rc == 0 and box.games[0]["exec_text"] == b"timedemo 1 0 %d\r\n" % cycles
+    assert [c["n"] for c in res["cycles"]] == list(range(1, cycles + 1)) and res["warm"]["cycles"] == list(range(2, cycles + 1))
+    assert res["exec_file"]["text"] == "timedemo 1 0 %d" % cycles
+
+
+def test_the_kits_banner_in_an_ours_run_is_refused(ue1, monkeypatch, tmp_path):
+    """the arm's GLIDE2X.DLL says 2.56; a log that says the kit's 2.56.00.0459 ran another Glide -
+    a prefix match would accept it"""
+    box = FakeUE1Box(Clock(), banner_seen="2.56.00.0459")
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", ours_dll(tmp_path), "--sound", "off")
+    assert rc == 4 and res["accepted"] is False
+    assert any("Found Glide: '2.56.00.0459'" in r and "'2.56'" in r for r in res["refusals"]), res["refusals"]
+
+
+def test_an_undeletable_earlier_log_is_never_read_as_this_runs(ue1, monkeypatch, tmp_path):
+    """an earlier run's complete Unreal.log that DELETE answers OK for and keeps, and a game that
+    never starts: the run stops before the launch, never reads that log's cycle 2"""
+    good = FakeUE1Box(Clock())
+    (tmp_path / "earlier").mkdir()
+    assert run(ue1, monkeypatch, tmp_path / "earlier", good, "--dll", "stock", "--sound", "off")[0] == 0
+    box = FakeUE1Box(Clock(), old_log=good.get(SYS + "\\Unreal.log"), no_start=True)
+    box.undeletable.add((SYS + "\\Unreal.log").lower())
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", "stock", "--sound", "off")
+    assert rc == 1 and not res.get("accepted") and res.get("cycle2_fps") is None
+    assert res["error"] == "RuntimeError: %s\\UNREAL.log could not be deleted" % SYS, res["error"]
+    assert "LAUNCH " + RUN_LAUNCH not in box.cmds("LAUNCH")
+    box_rules_kept(box, launched=False)
+
+
+def test_an_earlier_runs_log_with_another_exec_name_is_refused(ue1):
+    """the exec file is named per run, so a log that names another run's - even one of ue1run's
+    own - is not this run's"""
+    p = ue1.parse_log("\r\n".join([
+        "Init: Command line: Unreal.unr -INI=V2UE1.INI -EXEC=V2T12345.TXT -nosound", "Log: Execing V2T12345.TXT"]))
+    bad = ue1.log_refusals(p, {"res": "640x480", "sound": "off", "banner": None, "cycles": 3, "exec": "V2T54321.TXT"})
+    assert ("the log's command line is 'Unreal.unr -INI=V2UE1.INI -EXEC=V2T12345.TXT -nosound', not this run's "
+            "(-INI=V2UE1.INI -EXEC=V2T54321.TXT) - the log is not this run's") in bad, bad
+    assert "Unreal never ran V2T54321.TXT (no 'Execing' line for it): no timedemo of this run's" in bad
+    ok = ue1.log_refusals(p, {"res": "640x480", "sound": "off", "banner": None, "cycles": 3, "exec": "V2T12345.TXT"})
+    assert not [b for b in ok if "command line" in b or "Execing" in b], ok
+
+
+def test_every_fact_of_the_log_is_required_on_its_own(ue1, monkeypatch, tmp_path):
+    """remove one fact at a time from a good log: each removal alone refuses the run"""
+    box = FakeUE1Box(Clock())
+    rc, res, out = run(ue1, monkeypatch, tmp_path, box, "--dll", "stock", "--sound", "off")
+    assert rc == 0
+    good = (out / "Unreal.log").read_bytes().decode("latin-1")
+    want = {"res": "640x480", "sound": "off", "banner": "2.56.00.0459", "cycles": 3, "exec": res["exec_file"]["name"]}
+    assert ue1.log_refusals(ue1.parse_log(good), want) == []
+    cuts = [("-nosound", lambda t: t.replace(" -nosound", ""), "no -nosound on the command line"),
+            ("the map", lambda t: t.replace("Log: LoadMap: Unreal.unr", "Log: LoadMap: NyLeve.unr"),
+             "the map is NyLeve.unr (game class 'EntryGameInfo', 'Intro')"),
+            ("the Intro class", lambda t: t.replace("Log: Game class is 'Intro'", "Log: Game class is 'UPakGameInfo'"),
+             "the map is Unreal.unr (game class 'EntryGameInfo', 'UPakGameInfo')"),
+            ("the resolution", lambda t: t.replace("Ref=7", "Ref=3"), "opened Glide resolution 3, not 7 (640x480)"),
+            ("a fallback", lambda t: t.replace("Init: grSstOpen Res=0",
+                                               "Init: Glide: Resolution 7 failed, falling back...\r\nInit: grSstOpen Res=0"),
+             "GlideDrv fell back: Resolution 7"),
+            ("the exit", lambda t: t.replace("Log: appRequestExit(0)", "Log: x"), "appRequestExit(0)")]
+    for name, cut, text in cuts:
+        t = cut(good)
+        assert t != good, name
+        bad = ue1.log_refusals(ue1.parse_log(t), want)
+        assert bad and any(text in b for b in bad), (name, bad)
+
+
+def test_a_sync_during_the_flyby_refuses_the_run_even_without_a_hold(ue1, monkeypatch, tmp_path):
+    class SyncMidRun(FakeUE1Box):
+        def command(self, text, payload=None):
+            r = super().command(text, payload)
+            if text == "LAUNCH " + RUN_LAUNCH:
+                self.t_launch = self.clock.t
+            return r
+
+        def tick(self):
+            super().tick()
+            if getattr(self, "t_launch", None) and self.clock.t >= self.t_launch + 30 and self.gamesync == "done":
+                self.gamesync, self.files_written, self.sync_started = "copying", 3, self.t_launch + 30
+    box = SyncMidRun(Clock())
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", "stock", "--sound", "off", hold=None)
+    assert rc == 4 and res["accepted"] is False and res["gamesync_after"]["state"] == "copying"
+    assert any("GAMESYNC" in r and "copying" in r for r in res["refusals"]), res["refusals"]
+    assert "no deployhold - a GAMESYNC could have run during the flyby" in res["period_comparable"]["why"]
+    assert [c for c in box.cmds() if c.startswith("GAMESYNC")] == ["GAMESYNC STATUS"] * 2
+
+
+def test_gamesync_problem_reads_both_reads(ue1):
+    done = {"state": "done", "files_written": 0, "titles_done": 46, "elapsed_s": 3600}
+    assert ue1.gamesync_problem(done, dict(done, elapsed_s=3600 + 200), 200.0) is None
+    assert "could not be read after the run" in ue1.gamesync_problem(done, None, 200.0)
+    assert "could not be read after the run" in ue1.gamesync_problem(done, dict(done, state="unknown"), 200.0)
+    assert "copying" in ue1.gamesync_problem(done, dict(done, state="copying"), 200.0)
+    assert "GAMESYNC changed during the run" in ue1.gamesync_problem(done, dict(done, files_written=2,
+                                                                                 elapsed_s=3800), 200.0)
+    # a run that started and finished between the two reads: its clock restarted
+    assert "GAMESYNC's clock moved" in ue1.gamesync_problem(done, dict(done, elapsed_s=40), 200.0)
+    assert ue1.gamesync_problem(dict(done, elapsed_s=0), dict(done, elapsed_s=0), 200.0) is None   # no run since start
+
+
+GOOD_HW = {"cpu": {"vendor": "GenuineIntel", "family": 5, "mhz": 165, "features": ["fpu"]}, "ram_mb": 63}
+
+
+def period(ue1, **kw):
+    r = {"accepted": True, "vsync": "off", "env": {}, "default_ini": {"md5": ue1.DEFAULT_INI_MD5},
+         "contacts_inside_warm": [], "sound": "off", "deployhold": {"by": "v2batch.py pid 1"}, "hwprofile": GOOD_HW,
+         "glide_registry": {k: {"values": [], "subkeys": []} for k in ue1.GLIDE_REG_KEYS},
+         "log": {"cpu_mhz": 166.2, "cpu_features": "FPU RDTSC"}}
+    r.update(kw)
+    return ue1.period_check(r)["why"]
+
+
+def test_period_check_needs_the_p166_the_cached_64_mb_and_a_hold(ue1):
+    assert period(ue1) == []
+    assert period(ue1, hwprofile=dict(GOOD_HW, ram_mb=127)) == [
+        "HWPROFILE's ram_mb is 127 - not the cached 64 MB box (MaxPhysPage=4000)"]
+    assert period(ue1, hwprofile=dict(GOOD_HW, ram_mb=None))[0].startswith("HWPROFILE's ram_mb is None")
+    assert any("Pentium 166" in w for w in period(ue1, hwprofile=dict(GOOD_HW, cpu=dict(GOOD_HW["cpu"], mhz=233))))
+    assert any("Pentium 166" in w for w in period(ue1, hwprofile=dict(GOOD_HW, cpu=dict(GOOD_HW["cpu"], family=6))))
+    assert any("mmx" in w.lower() for w in period(ue1, hwprofile=dict(GOOD_HW, cpu=dict(GOOD_HW["cpu"],
+                                                                                         features=["fpu", "mmx"]))))
+    assert any("450" in w for w in period(ue1, log={"cpu_mhz": 450.0, "cpu_features": "FPU RDTSC"}))
+    assert any("MMX" in w for w in period(ue1, log={"cpu_mhz": 166.2, "cpu_features": "FPU RDTSC MMX"}))
+    assert period(ue1, deployhold={"none": "no hold"}) == ["no deployhold - a GAMESYNC could have run during the flyby"]
+    assert any("still running" in w for w in period(ue1, contacts_while_running=[60.0]))
+    # the SLACK_S estimate alone: a contact that may have landed in the warm cycles, with no poll
+    # that found the game up (the game had ended earlier than the estimate allows)
+    assert period(ue1, contacts_inside_warm=[90.0]) == [
+        "an agent contact may have landed inside the warm cycles (90.0 s after the launch)"]
+
+
+def test_a_glide_setting_in_the_registry_makes_the_run_not_s2s(ue1, monkeypatch, tmp_path):
+    key = ue1.GLIDE_REG_KEYS[0]
+    box = FakeUE1Box(Clock(), glide_reg=[(key, "FX_GLIDE_SWAPINTERVAL", "REG_SZ", "1")])
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", "stock", "--sound", "off")
+    assert rc == 0 and res["accepted"] and res["period_comparable"]["ok"] is False
+    assert any("FX_GLIDE_SWAPINTERVAL" in w for w in res["period_comparable"]["why"]), res["period_comparable"]
+    assert [v["name"] for v in res["glide_registry"][key]["values"]] == [
+        "SSTV2_RGAMMA", "SSTV2_GGAMMA", "SSTV2_BGAMMA", "FX_GLIDE_SWAPINTERVAL"]
+    assert ue1.registry_problems({key: {"values": [{"name": "FX_GLIDE_SWAPINTERVAL", "type": "REG_DWORD",
+                                                    "data": 0}]}}, "off") == []
+    assert ue1.registry_problems({key: {"values": [{"name": "SSTV2_GAMMA", "type": "REG_SZ", "data": "1.7"}]}},
+                                 "off") == []
+    assert any("SSTV2_SCREENREFRESH" in w for w in ue1.registry_problems(
+        {key: {"values": [{"name": "SSTV2_SCREENREFRESH", "type": "REG_SZ", "data": "75"}]}}, "off"))
+    # only REGREAD, and only the two Glide keys - read-only, agent-internal
+    assert box.cmds("REGREAD") == ['REGREAD HKLM "%s"' % k for k in ue1.GLIDE_REG_KEYS]
+
+
+def test_a_glide_registry_key_that_cannot_be_read_is_not_s2s(ue1, monkeypatch, tmp_path):
+    box = FakeUE1Box(Clock(), reg_unreadable=True)
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", "stock", "--sound", "off")
+    assert rc == 0 and res["period_comparable"]["ok"] is False
+    assert any("could not be read" in w and "a Glide setting there would not be seen" in w
+               for w in res["period_comparable"]["why"]), res["period_comparable"]
+
+
+def test_the_stale_trace_is_deleted_before_the_launch(ue1, monkeypatch, tmp_path):
+    box = FakeUE1Box(Clock())
+    box.put("C:\\V2\\T.LOG", b"an earlier run's trace\r\n")
+    rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", "stock", "--sound", "off")
+    assert rc == 0 and res.get("trace_lines") in (None, 0) and "DELETE C:\\V2\\T.LOG" in box.cmds("DELETE")
+    assert box.get("C:\\V2\\T.LOG") is None
+
+
 def test_the_chat_client_is_left_running_and_a_new_pid_is_a_restore_error(ue1, monkeypatch, tmp_path):
     box = FakeUE1Box(Clock(), chat_restarts=True)
     rc, res, _ = run(ue1, monkeypatch, tmp_path, box, "--dll", "stock", "--sound", "off")
@@ -1099,7 +1541,8 @@ def test_the_243_log_reads_as_measured(ue1):
     assert p["galaxy"] == {"bound": True, "using": "DirectSound", "initialized": True}
     assert p["maps"] == ["Entry", "Unreal.unr"] and p["game_classes"] == ["EntryGameInfo", "Intro"]
     assert p["startup_s"] == 26.237502 and p["cycles"] == [] and p["exit_requested"] is True
-    bad = ue1.log_refusals(p, {"res": "640x480", "sound": "on", "banner": "2.56.00.0459", "cycles": 3})
+    bad = ue1.log_refusals(p, {"res": "640x480", "sound": "on", "banner": "2.56.00.0459", "cycles": 3,
+                               "exec": "V2T00000.TXT"})
     assert any("not this run's" in b for b in bad) and any("no Cycle #2" in b for b in bad)
 
 
@@ -1110,17 +1553,25 @@ def test_the_124_timedemo_log_reads_as_measured(ue1):
     assert p["cycles"][1]["frames"] == 8969 and p["flyby_path"] and p["galaxy"]["bound"] is False
     assert p["glide"].startswith("2.60.00.0415 g2on3") and p["sst_open"] == [{"refresh": 7, "res": 7, "buffers": 3}]
     assert p["exit_requested"] and p["crash"] == []
-    bad = ue1.log_refusals(p, {"res": "640x480", "sound": "off", "banner": p["glide"], "cycles": 3})
-    assert bad == ["the log's command line is 'Unreal.unr -nosound -EXEC=V56KTD.TXT', not this run's - the log "
-                   "is not this run's", "Unreal never ran V2UE1TD.TXT (no 'Execing' line): no timedemo"]
+    bad = ue1.log_refusals(p, {"res": "640x480", "sound": "off", "banner": p["glide"], "cycles": 3,
+                               "exec": "V2T00000.TXT"})
+    assert bad == ["the log's command line is 'Unreal.unr -nosound -EXEC=V56KTD.TXT', not this run's (-INI=V2UE1.INI "
+                   "-EXEC=V2T00000.TXT) - the log is not this run's",
+                   "Unreal never ran V2T00000.TXT (no 'Execing' line for it): no timedemo of this run's"]
+    # the same log with this run's name in it: every other check passes
+    assert ue1.log_refusals(dict(p, command_line="Unreal.unr -INI=V2UE1.INI -nosound -EXEC=V2T00000.TXT",
+                                 execed=["V2T00000.TXT"]), {"res": "640x480", "sound": "off", "banner": p["glide"],
+                                                            "cycles": 3, "exec": "V2T00000.TXT"}) == []
 
 
 @pytest.mark.parametrize("sound", ["on", "off"])
 def test_every_batch_line_fits_command_com(ue1, sound):
-    lines = ue1.bat_lines(ue1.GAME_DIR_DEFAULT, ue1.WORK + "\\T.LOG", [], sound)
+    x = ue1.exec_name(1767012345.7)
+    assert x == "V2T12345.TXT" and len(x) == len(ue1.exec_name(0)) == 12 and ue1.exec_name(99999.0) == "V2T99999.TXT"
+    lines = ue1.bat_lines(ue1.GAME_DIR_DEFAULT, ue1.WORK + "\\T.LOG", [], sound, x)
     assert ue1.line_problems(lines, ue1.launch_line()) == []
-    assert lines[-3:] == ["E:", "cd \\GAMES\\UnrealGold\\System", ue1.game_line(sound)]
-    assert ue1.game_line(sound) == "Unreal.exe Unreal.unr -INI=V2UE1.INI -EXEC=V2UE1TD.TXT" + (
+    assert lines[-3:] == ["E:", "cd \\GAMES\\UnrealGold\\System", ue1.game_line(sound, x)]
+    assert ue1.game_line(sound, x) == "Unreal.exe Unreal.unr -INI=V2UE1.INI -EXEC=V2T12345.TXT" + (
         " -nosound" if sound == "off" else "")
     assert len(ue1.launch_line()) - len("LAUNCH ") <= 127
 
@@ -1130,8 +1581,12 @@ def test_contacts_inside_and_the_period_check(ue1):
     assert ue1.contacts_inside([10.0, 30.0, 80.0, 170.0, 200.0], p) == ([30.0, 80.0, 170.0], [80.0, 170.0])
     assert ue1.contacts_inside([5.0], {"startup_s": None, "cycles": []}) == ([5.0], [5.0])
     ok = {"accepted": True, "vsync": "off", "env": {}, "default_ini": {"md5": ue1.DEFAULT_INI_MD5},
-          "contacts_inside_warm": [], "sound": "off"}
-    assert ue1.period_check(ok)["ok"] is True
+          "contacts_inside_warm": [], "sound": "off", "deployhold": {"by": "v2batch.py pid 1"},
+          "hwprofile": {"cpu": {"vendor": "GenuineIntel", "family": 5, "mhz": 165, "features": ["fpu"]}, "ram_mb": 63},
+          "glide_registry": {k: {"values": [{"name": "SSTV2_RGAMMA", "type": "REG_SZ", "data": "1.30"}]}
+                             for k in ue1.GLIDE_REG_KEYS},
+          "log": {"cpu_mhz": 166.196131, "cpu_features": "FPU RDTSC"}}
+    assert ue1.period_check(ok) == {"ok": True, "why": [], "sound": "off - [S2] does not state its sound; both are measured"}
     assert "vsync on" in ue1.period_check(dict(ok, vsync="on"))["why"][0]
     assert "--env" in ue1.period_check(dict(ok, env={"A": "1"}))["why"][0]
 
@@ -1267,6 +1722,98 @@ def test_a_ue1run_fault_stops_the_batch_and_needs_a_reboot(v2b, monkeypatch, tmp
                         cell_rc=lambda l: (4, {"quit": "fault closed"}) if l == "ue1_stock_ns" else (0, {}))
     summ = json.loads((bdir / "summary.json").read_text())
     assert rc == 1 and summ["needs_reboot"] is True and "ue1run exit 4" in summ["stopped"]
+
+
+LEFT = ("restore not verified: the box did not answer after the run (ConnectionRefusedError: fake); left on the "
+        "box: System\\GLIDE2X.DLL (written by this run)")
+
+
+@pytest.mark.parametrize("job", [False, True], ids=["the batch's own hold", "a job's hold"])
+def test_a_cell_that_left_its_files_on_the_box_keeps_the_hold(v2b, monkeypatch, tmp_path, job):
+    """the box was not put back: no GAMESYNC may run over that folder before someone does"""
+    if job:
+        put_hold(tmp_path, "deployhold.py (tester)", 720)
+        monkeypatch.setenv("USER", "tester")
+    rc, bdir, argvs = batch(v2b, monkeypatch, tmp_path, FakeUE1Box(Clock()), ue1_plan(tmp_path),
+                            cell_rc=lambda l: (1, {"accepted": False, "error": "RuntimeError: x", "restore_error": LEFT}))
+    summ = json.loads((bdir / "summary.json").read_text())
+    assert rc == 1 and len(argvs) == 1 and summ["stopped"] == (
+        "cell 1 (ue1_stock_ns): ue1run exit 1 - RuntimeError: x; the put-back: " + LEFT)
+    h = summ["hold"]
+    assert h["released"] is False and h["kept"] == "the last cell did not put the game folder back: " + LEFT
+    held = json.loads((tmp_path / "holds" / "fake.json").read_text())
+    if job:
+        assert held["by"] == "deployhold.py (tester)" and held["until"] > time.time() + 700 * 60
+    else:
+        assert held["by"].startswith("v2batch.py pid ") and held["until"] > time.time() + 59 * 60
+    assert h["mode"] == ("job" if job else "own") and h["after"].startswith("held by %s until " % held["by"])
+    assert "!!! hold kept" in (bdir / "batch.log").read_text()
+
+
+def test_a_cell_that_put_the_box_back_releases_the_hold(v2b, monkeypatch, tmp_path):
+    """a restore_error that is not about the game folder (a window left up): the hold goes"""
+    why = "a window this run did not open is up after it: 'Insert Disk' - left alone, it needs a person"
+    rc, bdir, _ = batch(v2b, monkeypatch, tmp_path, FakeUE1Box(Clock()), ue1_plan(tmp_path),
+                        cell_rc=lambda l: (5, {"restore_error": why}))
+    summ = json.loads((bdir / "summary.json").read_text())
+    assert rc == 1 and summ["hold"]["released"] is True and "kept" not in summ["hold"]
+    assert not (tmp_path / "holds" / "fake.json").exists() and v2b.box_left_unrestored({"restore_error": why}) is None
+
+
+@pytest.mark.parametrize("re_", ["unreal.exe still running - the game folder was left as it is; left on the box: x",
+                                 "restore not verified: PROCLIST failed (x) - nothing was put back; left on the box: x",
+                                 "the original System\\3DfxSpl2.dll was NOT put back",
+                                 "System\\GLIDE2X.DLL is still in the game folder",
+                                 "restore not verified: System\\V2UE1.INI (x)",
+                                 "quake2.exe still running - the game folder was left as it is"])
+def test_every_words_for_a_folder_not_put_back_keep_the_hold(v2b, re_):
+    assert v2b.box_left_unrestored({"restore_error": re_}) == re_
+    assert v2b.box_left_unrestored({"restore_error": "glreset9x after the kill: FAIL x"}) is None
+    assert v2b.box_left_unrestored({}) is None
+
+
+def test_needs_reboot_reads_the_game_still_up_and_the_logs_end(v2b):
+    assert v2b.needs_reboot({"restore_error": "unreal.exe still running - the game folder was left as it is"})
+    assert v2b.needs_reboot({"quit": "exited", "log": {"exit_requested": True, "crash": ["Critical: x"]}})
+    assert v2b.needs_reboot({"quit": "exited", "log": {"exit_requested": False, "crash": []}})
+    assert not v2b.needs_reboot({"quit": "exited", "log": {"exit_requested": True, "crash": []}})
+    assert not v2b.needs_reboot({"quit": "exited", "log": "not a dict"}) and not v2b.needs_reboot({})
+
+
+def test_box_compare_says_what_a_cell_left_in_the_game_folder(v2b):
+    dlls = v2b.RUNNERS["ue1run"]["dlls"]
+    initial = {"md5": {"glide2x.dll": None, "glide3x.dll": None, "3dfxspl2.dll": md5(SPLASH)},
+               "dlls": ["3DfxSpl2.dll", "GlideDrv.dll"]}
+    final = {"md5": dict(initial["md5"], **{"glide2x.dll": md5(OURS)}), "dlls": ["3DfxSpl2.dll", "GLIDE2X.DLL", "GlideDrv.dll"]}
+    ok, why = v2b.box_compare(final, None, initial, dlls=dlls)
+    assert ok is False and "left in the game folder: GLIDE2X.DLL" in why
+    assert "glide2x.dll is %s, it was None before the first cell" % md5(OURS) in why
+    assert v2b.box_compare(initial, None, initial, dlls=dlls) == (True, [])
+
+
+def test_the_committed_plans_box_final_refuses_a_game_local_glide_before_the_first_cell(v2b, monkeypatch, tmp_path):
+    committed = json.loads((V2 / "plans" / "ue1p1224.json").read_text())
+    assert committed["box_final"] == {"glide2x.dll": None, "glide3x.dll": None}
+    box = FakeUE1Box(Clock(), local_glide=NGLIDE)
+    rc, bdir, argvs = batch(v2b, monkeypatch, tmp_path, box, ue1_plan(tmp_path, box_final=committed["box_final"]))
+    summ = json.loads((bdir / "summary.json").read_text())
+    assert rc == 1 and argvs == [] and summ["stopped"] == (
+        "RuntimeError: REFUSED: the box is not as the plan expects before the first cell: glide2x.dll is %s, "
+        "the plan expects None" % md5(NGLIDE))
+    # a clean System passes it, and after the last cell matches it again
+    rc, bdir, argvs = batch(v2b, monkeypatch, tmp_path, FakeUE1Box(Clock()),
+                            ue1_plan(tmp_path, box_final=committed["box_final"]))
+    summ = json.loads((bdir / "summary.json").read_text())
+    assert rc == 0 and len(argvs) == 2 and summ["box_final"]["match"] is True
+
+
+def test_a_ue1run_row_carries_the_cells_clock_and_ram(v2b, monkeypatch, tmp_path):
+    rc, bdir, _ = batch(v2b, monkeypatch, tmp_path, FakeUE1Box(Clock()), ue1_plan(tmp_path),
+                        cell_rc=lambda l: (0, {"hwprofile": {"cpu": {"vendor": "GenuineIntel", "mhz": 165},
+                                                             "ram_mb": 63}} if l == "ue1_stock_ns" else {}))
+    rows = json.loads((bdir / "summary.json").read_text())["cells"]
+    assert rc == 0 and (rows[0]["cpu_mhz"], rows[0]["ram_mb"]) == (165, 63)
+    assert (rows[1]["cpu_mhz"], rows[1]["ram_mb"]) == (None, None)
 
 
 PLAN_BAD = [

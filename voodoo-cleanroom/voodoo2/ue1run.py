@@ -33,56 +33,88 @@ What one run does:
     [S2] does not state its sound, so a run must say which, and the log must show it: no
     "Bound to Galaxy.dll" with off, Galaxy bound and initialized with on;
   - the start: C:\\V2\\RUN.BAT (COMMAND.COM dialect) cds to System and starts
-    `Unreal.exe Unreal.unr -INI=V2UE1.INI -EXEC=V2UE1TD.TXT [-nosound]` directly - not the
+    `Unreal.exe Unreal.unr -INI=V2UE1.INI -EXEC=V2Tnnnnn.TXT [-nosound]` directly - not the
     launcher, which deletes System\\GLIDE2X.DLL. The map is named: a bare command line once
     opened UPack.unr, which has no flyby path, so no cycle is ever logged and the game never
     exits. FX_V2_TRACE=C:\\V2\\T.LOG (our fork's init/close-path flight recorder) is set for both
     arms, so the two start from the same environment; the kit ignores it. Every batch line and the
     LAUNCH line are measured BEFORE anything on the box changes: COMMAND.COM keeps 127
     characters of a line, silently;
-  - the timing: V2UE1TD.TXT holds `timedemo 1 0 <cycles>`. Engine.u's TimeDemo logs
-    "ScriptLog: Cycle #k: F FPS (N frames, S seconds)" to Unreal.log and runs "exit" after the
-    last cycle. Cycle #1 is cold; cycle #2 is [S2]'s figure; the warm cycles 2..n are reported too;
+  - the timing: V2Tnnnnn.TXT holds `timedemo 1 0 <cycles>`. Its name is the run's own (nnnnn: the
+    second the run started, mod 100000 - runs are minutes long and one at a time, so no earlier
+    run's log names it), and the log must name it twice: on its command line and in its
+    "Execing" line. Engine.u's TimeDemo logs "ScriptLog: Cycle #k: F FPS (N frames, S seconds)"
+    to Unreal.log and runs "exit" after the last cycle. Cycle #1 is cold; cycle #2 is [S2]'s
+    figure; the warm cycles 2..n are reported too;
   - the quiet window: after the LAUNCH the runner closes its connection and sends nothing for
     --quiet-for seconds (default 60 + 55 per cycle: .243's startup was 26 s and a cycle at
     ~17 fps is about 45-52 s), then reconnects and polls PROCLIST every --poll seconds until
-    unreal.exe has gone. Every contact time is kept; one that may have landed inside the warm
-    cycles (estimated from the log's startup time and cycle lengths) gets an '!!!' line;
+    unreal.exe has gone. A poll that fails (an ERR, a dropped connection) is tried twice more,
+    each time on a new connection (close, 10 s, connect). Every contact time is kept; one that
+    may have landed inside the warm cycles (estimated from the log's startup time and cycle
+    lengths) gets an '!!!' line, and so does every poll that found unreal.exe still running
+    (a measured fact, where the estimate is not: raise --quiet-for);
   - the log: UE1 holds System\\Unreal.log open while it runs, so it is read with DOWNLOAD once the
     game has gone (the previous one is kept in the results folder and deleted first, so the log
     read is this run's). A run is ACCEPTED only when that log shows: Init: Version 226, this
-    run's command line, Unreal.unr loaded with game class 'Intro' (the castle flyby), our
-    V2UE1TD.TXT exec'd, GlideDrv bound and no other render device, every grSstOpen at the
-    asked resolution, the Glide banner of the arm's own GLIDE2X.DLL ("Found Glide: <the DLL's
-    @#% ident>": 2.56.00.0459 for the kit, 2.56 for our fork), the asked sound, cycles 1..n with
-    a cycle #2, the timedemo's own exit (appRequestExit(0)) and no crash; and when the game left
-    by itself and no dialog is up afterwards. Otherwise results.json says why ("refusals") and
-    the exit code is 4. NB GlideDrv 226 prints its grSstOpen line with the labels SWAPPED:
-    "grSstOpen Res=<refresh> Ref=<resolution>" (the disassembly, SetRes; .243 at 640x480 60 Hz
-    logged "Res=0 Ref=7");
+    run's command line, Unreal.unr loaded with game class 'Intro' (the castle flyby), this
+    run's V2Tnnnnn.TXT exec'd, GlideDrv bound and no other render device, every grSstOpen at
+    the asked resolution and none failed, the Glide banner of the arm's own GLIDE2X.DLL ("Found
+    Glide: <the DLL's @#% ident>": 2.56.00.0459 for the kit, 2.56 for our fork), the asked
+    sound, cycles 1..n with a cycle #2, the timedemo's own exit (appRequestExit(0)) and no
+    crash; and when the game left by itself, no dialog is up afterwards, and GAMESYNC STATUS
+    read again after the run shows no sync during it (not sizing or copying, the same state,
+    files_written and titles_done as before the launch, and the same sync run's clock).
+    Otherwise results.json says why ("refusals") and the exit code is 4. NB GlideDrv 226 prints
+    its grSstOpen line with the labels SWAPPED: "grSstOpen Res=<refresh> Ref=<resolution>" (the
+    disassembly, SetRes; .243 at 640x480 60 Hz logged "Res=0 Ref=7");
   - quitting: only the timedemo's own exit is a clean run. A game still up at --timeout is asked
     to by its console (TILDE, `exit`, RETURN - typed only while unreal.exe has the focus); a
     Windows fault dialog titled "Unreal" is closed with its own Close button after its Details,
     UE1's own "Critical Error" box (the game's pid) with its own OK button; any other dialog is
     left alone and the run says so; only with no dialog up is unreal.exe killed. A faulted Win9x
-    process is never PROCKILLed. After a kill or a fault close, glreset9x hands the monitor back
-    to the 2D card;
+    process is never PROCKILLed. After a kill, a fault close, or an end without the timedemo's
+    own exit (a crash with no dialog up, a fault dialog someone dismissed: the log has no
+    appRequestExit(0), or records a crash), glreset9x hands the monitor back to the 2D card,
+    and v2batch marks the box as needing a reboot;
   - putting the box back (each read back and compared): GLIDE2X.DLL and 3DFXSPL2.DLL as found,
-    V2UE1.INI and V2UE1TD.TXT gone (the engine rewrites the run ini at exit: that copy is kept
+    V2UE1.INI and the exec file gone (the engine rewrites the run ini at exit: that copy is kept
     as run_ini.after.ini), User.ini as found (UE1 rewrites it at exit). Running.ini - left by a
     crash or a kill, it raises the Recovery Mode dialog - is kept in the results folder and
     deleted, before and after, never put back (the launcher deletes it at every start too).
-    The run's own Unreal.log is left on the box: the game writes one at every start.
+    The run's own Unreal.log is left on the box: the game writes one at every start. A file
+    that must be gone is believed gone only from a listing of its folder that can be trusted
+    (DIRLIST answers an empty list for a folder it cannot open, so a listing of System that
+    does not show Unreal.exe is no listing) and a DOWNLOAD of it that fails. Nothing in the
+    game folder is written while unreal.exe runs: a game still up at the put-back leaves the
+    folder as it is;
+  - when the end-of-run poll fails for good (three tries) or any other step raises after the
+    box began to change, the finally connects afresh (never two connections at once), follows
+    the game as the poll would have - its own exit until --timeout from the LAUNCH, then
+    quitting as above - and puts the box back. A put-back that cannot run says what it leaves
+    on the box and where each original is ("left on the box: ..." in restore_error); v2batch then keeps
+    its hold on the box instead of releasing it.
 
 Box holds (as v2run and v2batch): it refuses, before anything changes, a box where unreal.exe
 already runs, where a window that is not the job's is up (a person, or a fault - v2run's window
 check, which closes nothing), where GAMESYNC is busy or cannot be read, or which a live
-deployhold of another job holds. With no deployhold at all it runs and says so ('!!!'): run it
-from a v2batch.py plan ("runner": "ue1run"; the batch holds the box and passes --held-by), or
-under `scripts/fleet/deployhold.py hold <ip> 60 <why>` by hand. RETRO_CHAT.EXE is left running
-(v2run CHAT_WHY) and must be the same process afterwards. boxbusy.py is not used: on a Win9x box
-it reads BUSY unless the box's system processes are passed in; the window check is this lane's
-"a person at the box" test.
+deployhold of another job holds. With no deployhold at all it runs and says so ('!!!'), and the
+run is not period-comparable: run it from a v2batch.py plan ("runner": "ue1run"; the batch holds
+the box and passes --held-by), or under `scripts/fleet/deployhold.py hold <ip> 60 <why>` by hand.
+RETRO_CHAT.EXE is left running (v2run CHAT_WHY) and must be the same process afterwards.
+boxbusy.py is not used: on a Win9x box it reads BUSY unless the box's system processes are
+passed in; the window check is this lane's "a person at the box" test.
+
+Period-comparable (results.json "period_comparable", [S2]'s setup): the accepted run's version,
+flyby, cycle 2 and log checks, plus Default.ini's settings (the library's md5), vsync off, no
+--env, no agent contact inside the warm cycles and no poll that found the game running, a live
+deployhold, HWPROFILE's CPU a Pentium 166 without MMX (GenuineIntel family 5, 150-180 MHz; the
+log's "CPU Speed" agrees) and its ram_mb at most 64 (.243's cached box, MaxPhysPage=4000), and
+no Glide setting in the registry but the gamma ones: both Glides read FX_*/SSTV2_* names from
+HKLM\\Software\\3Dfx Interactive\\Voodoo2\\Glide, then \\Voodoo2, whenever the environment has
+none (init/parse.c sst1InitGetenv; REG_SZ and REG_DWORD values), so a registry
+FX_GLIDE_SWAPINTERVAL or SSTV2_GRXCLK changes both arms. Both keys are read before the launch
+(REGREAD, agent-internal) into results.json "glide_registry".
 
 Results: voodoo-cleanroom/voodoo2/results/<stamp>_<label>/results.json (the Glide md5, arm,
 sound, resolution, every cycle, the cycle-2 fps, the period target and the gap), Unreal.log,
@@ -96,7 +128,8 @@ refused before anything changed, 4 ran but not accepted, 5 accepted but the box 
 
 Rules this follows (CLAUDE.md, the Win9x sections): agent-internal commands plus LAUNCH only, no
 EXEC; DOWNLOAD to read a file; every batch line and the LAUNCH line under 127 characters; graceful
-connection closes (a Win98 Winsock does not survive an RST); never PROCKILL a faulted process;
+connection closes (a Win98 Winsock does not survive an RST), one connection at a time; never
+PROCKILL a faulted process, never the chat client; keys only while unreal.exe has the focus;
 nothing reboots.
 """
 import argparse
@@ -127,7 +160,8 @@ SYSTEM_GLIDE2X = v2run.SYSTEM_GLIDE2X     # C:\WINDOWS\SYSTEM\GLIDE2X.DLL: 3dfx'
 KIT_MD5 = "33688d39d219b8531397665d5d57e455"     # Files\Drivers\3DFX\Win9x\voodoo2-30202-fleet\GLIDE2X.DLL
 DEFAULT_INI_MD5 = "37ea958c97c5c4c710984ebfb0354c56"   # Games-Library\UnrealGold\System\Default.ini (2026-08-29)
 RUN_INI = "V2UE1.INI"                     # 8.3 names: the run ini and the exec file, both in System
-EXEC_FILE = "V2UE1TD.TXT"
+EXEC_PREFIX = "V2T"                       # the exec file: V2Tnnnnn.TXT, the run's own (exec_name)
+OLD_EXEC_RE = re.compile(r"^(v2t\d{5}|v2ue1td)\.txt$")    # an earlier run's (V2UE1TD.TXT: before 2026-12-24)
 MAP = "Unreal.unr"                        # the castle flyby
 INTRO_CLASS = "Intro"                     # its game class
 VERSION = "226"
@@ -147,6 +181,15 @@ WINTEXT_OUT = v2run.WINTEXT_OUT
 BAT_LINE_MAX = 126                        # COMMAND.COM keeps 127 characters of a batch line (v2run.run_bat)
 LAUNCH_MAX = 127                          # ... and of a command line
 SLACK_S = 20.0                            # COMMAND.COM and Unreal.exe's load before the engine's clock runs
+POLL_TRIES = 3                            # an end-of-run PROCLIST: tried this often, each retry on a new connection
+RETRY_WAIT_S = 10.0
+GLIDE_REG_KEYS = ("Software\\3Dfx Interactive\\Voodoo2\\Glide",   # sst1InitGetenv's REGSTR_PATH_GLIDE,
+                  "Software\\3Dfx Interactive\\Voodoo2")          # then REGSTR_PATH_3DFXSW (init/parse.c)
+GLIDE_REG_TYPES = ("REG_SZ", "REG_DWORD")  # the only types GetRegistryKey returns to Glide
+GAMMA_NAMES = ("SSTV2_RGAMMA", "SSTV2_GGAMMA", "SSTV2_BGAMMA", "SSTV2_GAMMA")   # colour only: .243 sets 1.30
+CPU_MHZ = (150, 180)                      # [S2]'s Pentium 166 (.243's TSC reads 165)
+RAM_MB_MAX = 64                           # the 430HX caches the first 64 MB: .243's MaxPhysPage=4000 reads 63
+SYNC_CLOCK_SLACK_S = 30                   # GAMESYNC elapsed_s across the run: the same sync run's clock, +/- this
 ENV_NAME_RE = re.compile(r"^[A-Z][A-Z0-9_]{0,31}$")
 ENV_VALUE_RE = re.compile(r"^[A-Za-z0-9_.:\\,=+-]{0,80}$")
 
@@ -262,11 +305,18 @@ def exec_file(cycles):
     return ("timedemo 1 0 %d\r\n" % cycles).encode("ascii")
 
 
-def game_line(sound):
-    return "Unreal.exe %s -INI=%s -EXEC=%s%s" % (MAP, RUN_INI, EXEC_FILE, " -nosound" if sound == "off" else "")
+def exec_name(t):
+    """the run's own exec file, 8.3: V2T + the second the run started (mod 100000) + .TXT - always
+    12 characters. Runs are minutes long and one at a time, so an earlier run's Unreal.log never
+    names this run's file (log_refusals requires it on the command line and in "Execing")."""
+    return "%s%05d.TXT" % (EXEC_PREFIX, int(t) % 100000)
 
 
-def bat_lines(game_dir, trace, env, sound):
+def game_line(sound, xname):
+    return "Unreal.exe %s -INI=%s -EXEC=%s%s" % (MAP, RUN_INI, xname, " -nosound" if sound == "off" else "")
+
+
+def bat_lines(game_dir, trace, env, sound, xname):
     """RUN.BAT. COMMAND.COM dialect (Win98): the drive on its own line, no cd /d. Unreal.exe is a
     GUI program, so the batch ends at once and its DOS box closes (nothing is echoed)."""
     sysdir = game_dir.rstrip("\\") + "\\System"
@@ -274,7 +324,7 @@ def bat_lines(game_dir, trace, env, sound):
     if trace:
         lines.append("set FX_V2_TRACE=%s" % trace)
     lines += ["set %s=%s" % kv for kv in env]
-    return lines + [sysdir[:2], "cd %s" % sysdir[2:], game_line(sound)]
+    return lines + [sysdir[:2], "cd %s" % sysdir[2:], game_line(sound, xname)]
 
 
 def launch_line():
@@ -331,24 +381,29 @@ def parse_log(text):
 
 
 def log_refusals(p, want):
-    """why this log does not prove the run asked for (want: res, sound, banner, cycles); [] = it does"""
+    """why this log does not prove the run asked for (want: res, sound, banner, cycles, exec - the
+    run's own exec file); [] = it does"""
     bad = []
     if p["version"] != VERSION:
         bad.append("the log's Init: Version is %s, not %s - not the Unreal [S2] timed" % (p["version"], VERSION))
-    cl = (p["command_line"] or "").lower()
-    if p["command_line"] is None or "-ini=%s" % RUN_INI.lower() not in cl or "-exec=%s" % EXEC_FILE.lower() not in cl:
-        bad.append("the log's command line is %r, not this run's - the log is not this run's" % (p["command_line"],))
+    args = (p["command_line"] or "").lower().split()
+    if p["command_line"] is None or "-ini=%s" % RUN_INI.lower() not in args \
+            or "-exec=%s" % want["exec"].lower() not in args:
+        bad.append("the log's command line is %r, not this run's (-INI=%s -EXEC=%s) - the log is not this run's"
+                   % (p["command_line"], RUN_INI, want["exec"]))
     if not p["maps"] or p["maps"][-1].lower() != MAP.lower() or INTRO_CLASS not in p["game_classes"]:
         bad.append("the map is %s (game class %s), not %s's castle flyby (game class '%s')" % (
             p["maps"][-1] if p["maps"] else None, ", ".join(repr(x) for x in p["game_classes"]) or "none",
             MAP, INTRO_CLASS))
-    if not any(x.lower() == EXEC_FILE.lower() for x in p["execed"]):
-        bad.append("Unreal never ran %s (no 'Execing' line): no timedemo" % EXEC_FILE)
+    if not any(x.lower() == want["exec"].lower() for x in p["execed"]):
+        bad.append("Unreal never ran %s (no 'Execing' line for it): no timedemo of this run's" % want["exec"])
     others = [b for b in p["bound"] if b.lower() in {x.lower() for x in OTHER_DEVICES}]
     if "glidedrv.dll" not in [b.lower() for b in p["bound"]] or others:
         bad.append("the renderer is not GlideDrv: bound %s" % (", ".join(others) or "no GlideDrv.dll"))
-    if not p["sst_open"] or p["sst_failed"]:
-        bad.append("Glide was not opened (grSstOpen lines %d, failed %s)" % (len(p["sst_open"]), p["sst_failed"]))
+    if not p["sst_open"]:
+        bad.append("Glide was not opened (grSstOpen lines 0, failed %s)" % p["sst_failed"])
+    elif p["sst_failed"]:
+        bad.append("grSstOpen failed %s before Glide opened - not the open the run asked for" % p["sst_failed"])
     code = RES_CODE[want["res"]]
     wrong = [o["res"] for o in p["sst_open"] if o["res"] != code]
     if wrong or any(f.startswith("Resolution") for f in p["fallbacks"]):
@@ -360,12 +415,13 @@ def log_refusals(p, want):
             p["glide"], want["banner"]))
     g = p["galaxy"]
     if want["sound"] == "off":
-        if "-nosound" not in cl or g["bound"] or g["initialized"]:
-            bad.append("sound off was asked, and the log shows %s" % (
-                "Galaxy bound" if g["bound"] else "no -nosound on the command line"))
-    elif not (g["bound"] and g["initialized"]) or p["audio_failed"] or "-nosound" in cl:
+        shows = [x for x, hit in (("no -nosound on the command line", "-nosound" not in args),
+                                  ("Galaxy bound", g["bound"]), ("Galaxy initialized", g["initialized"])) if hit]
+        if shows:
+            bad.append("sound off was asked, and the log shows %s" % ", ".join(shows))
+    elif not (g["bound"] and g["initialized"]) or p["audio_failed"] or "-nosound" in args:
         bad.append("sound on was asked, and the log shows %s" % (
-            "-nosound" if "-nosound" in cl else "Audio initialization failed" if p["audio_failed"]
+            "-nosound" if "-nosound" in args else "Audio initialization failed" if p["audio_failed"]
             else "no Galaxy initialized"))
     ns = [c["n"] for c in p["cycles"]]
     if 2 not in ns:
@@ -402,9 +458,43 @@ def warm_of(cycles):
             "fps": round(fr / s, 3) if s else None}
 
 
+def glide_registry_settings(reg):
+    """[(key, name, data)] of the values in the Glide registry keys (results.json "glide_registry")
+    that a Glide reads as a setting: an FX_* or SSTV2_* name, REG_SZ or REG_DWORD"""
+    out = []
+    for key, rec in (reg or {}).items():
+        for v in (rec or {}).get("values") or []:
+            name = str(v.get("name", ""))
+            if name.upper().startswith(("FX_", "SSTV2_")) and v.get("type") in GLIDE_REG_TYPES:
+                out.append((key, name, str(v.get("data"))))
+    return out
+
+
+def registry_problems(reg, vsync):
+    """why the Glide registry keys are not the driver's defaults [S2] ran (gamma aside: colour
+    only), [] when they are. FX_GLIDE_SWAPINTERVAL=0 with vsync off changes nothing."""
+    why = []
+    for key, rec in (reg or {}).items():
+        if (rec or {}).get("error"):
+            why.append("HKLM\\%s could not be read (%s): a Glide setting there would not be seen" % (key, rec["error"]))
+    for key, name, data in glide_registry_settings(reg):
+        if name.upper() in GAMMA_NAMES:
+            continue
+        if name.upper() == "FX_GLIDE_SWAPINTERVAL":
+            if data.strip() == "0" and vsync == "off":
+                continue
+            why.append("HKLM\\%s sets FX_GLIDE_SWAPINTERVAL=%s: both Glides take the swap interval from it, "
+                       "not from the run ini's DisableVSync" % (key, data))
+        else:
+            why.append("HKLM\\%s sets %s=%s: both Glides read it - not the driver defaults [S2] ran" % (key, name, data))
+    return why
+
+
 def period_check(res):
     """is this run [S2]'s setup? {"ok", "why": [...]}: version, flyby, cycle 2 and the log checks
-    are the accepted run's; the settings are Default.ini's; 16-bit; vsync off; no --env; quiet"""
+    are the accepted run's; the settings are Default.ini's; 16-bit; vsync off; no --env; quiet
+    (no contact in the warm cycles, no poll that found the game up); a live deployhold; a
+    Pentium 166 without MMX and the cached 64 MB; no Glide setting in the registry"""
     why = []
     if not res.get("accepted"):
         why.append("the run was not accepted")
@@ -418,8 +508,58 @@ def period_check(res):
     if res.get("contacts_inside_warm"):
         why.append("an agent contact may have landed inside the warm cycles (%s s after the launch)"
                    % ", ".join(map(str, res["contacts_inside_warm"])))
+    if res.get("contacts_while_running"):
+        why.append("a poll found unreal.exe still running (%s s after the launch): the agent was talking to the "
+                   "box while the game ran - raise --quiet-for" % ", ".join(map(str, res["contacts_while_running"])))
+    if not (res.get("deployhold") or {}).get("by"):
+        why.append("no deployhold - a GAMESYNC could have run during the flyby")
+    hw = res.get("hwprofile") or {}
+    cpu = hw.get("cpu") or {}
+    feats = [str(x).lower() for x in cpu.get("features") or []]
+    mhz = cpu.get("mhz")
+    if cpu.get("vendor") != "GenuineIntel" or cpu.get("family") != 5 or "mmx" in feats \
+            or not isinstance(mhz, (int, float)) or not CPU_MHZ[0] <= mhz <= CPU_MHZ[1]:
+        why.append("HWPROFILE's CPU is %s family %s %s MHz%s - [S2] is a Pentium 166 without MMX" % (
+            cpu.get("vendor"), cpu.get("family"), mhz, " with MMX" if "mmx" in feats else ""))
+    lg = res.get("log") or {}
+    if lg.get("cpu_mhz") is not None and not CPU_MHZ[0] <= lg["cpu_mhz"] <= CPU_MHZ[1]:
+        why.append("the log's Init: CPU Speed is %s MHz - [S2] is a Pentium 166" % lg["cpu_mhz"])
+    if "MMX" in (lg.get("cpu_features") or "").upper().split():
+        why.append("the log's Init: CPU Features are %s - [S2] is a Pentium 166 without MMX" % lg["cpu_features"])
+    ram = hw.get("ram_mb")
+    if not isinstance(ram, (int, float)) or not 0 < ram <= RAM_MB_MAX:
+        why.append("HWPROFILE's ram_mb is %s - not the cached %d MB box (MaxPhysPage=4000)" % (ram, RAM_MB_MAX))
+    if "glide_registry" not in res:
+        why.append("the Glide registry keys were not read")
+    else:
+        why += registry_problems(res.get("glide_registry"), res.get("vsync"))
     return {"ok": not why, "why": why,
             "sound": "%s - [S2] does not state its sound; both are measured" % res.get("sound")}
+
+
+def gamesync_problem(before, after, seconds):
+    """why GAMESYNC STATUS read after the run (`after`, `seconds` after the read before the launch)
+    does not show the box with no sync during the run; None when it does. A sync that ran and
+    finished in between changes state, files_written or titles_done - or, for one that copied
+    nothing, restarts the sync clock: elapsed_s counts from the last sync's start (agent/src/
+    gamesync.c handle_gamesync), so the same run's clock moved by `seconds`."""
+    if not isinstance(after, dict) or after.get("state") in (None, "unknown"):
+        return "GAMESYNC STATUS could not be read after the run (%r) - a sync during the flyby cannot be " \
+               "ruled out" % (after,)
+    if after.get("state") in ("sizing", "copying"):
+        return "GAMESYNC is %s after the run (%s) - the flyby may have run under it" % (
+            after.get("state"), after.get("current_title"))
+    diff = [k for k in ("state", "files_written", "titles_done") if (before or {}).get(k) != after.get(k)]
+    if diff:
+        return "GAMESYNC changed during the run (%s) - a sync ran during the flyby" % ", ".join(
+            "%s %r -> %r" % (k, (before or {}).get(k), after.get(k)) for k in diff)
+    eb, ea = (before or {}).get("elapsed_s"), after.get("elapsed_s")
+    if isinstance(eb, int) and isinstance(ea, int) and (eb or ea):
+        moved = ea - eb
+        if not eb or abs(moved - seconds) > SYNC_CLOCK_SLACK_S:
+            return ("GAMESYNC's clock moved %d s in %.0f s (elapsed_s %d -> %d): a sync started during the run, "
+                    "or the agent restarted" % (moved, seconds, eb, ea))
+    return None
 
 
 # ---- the box ---------------------------------------------------------------------------------------
@@ -465,8 +605,17 @@ async def game_pids(box):
             if str(p.get("name", "")).split("\\")[-1].upper() == IMAGE}
 
 
-async def gone_check(box, path):
-    if await box.exists(path):
+async def gone_check(box, path, anchor=None):
+    """raise unless path is shown gone: its folder's listing (DIRLIST) answers, holds `anchor` when
+    one is given (DIRLIST answers an empty list for a folder it cannot open - agent/src/files.c -
+    so a listing of System without Unreal.exe proves nothing), and does not name it; and a
+    DOWNLOAD of it fails. Box.exists alone answers 'absent' for a DIRLIST that failed."""
+    folder, name = path.rsplit("\\", 1)
+    lst = await listing(box, folder)
+    if lst is None or (anchor and anchor.lower() not in lst):
+        raise RuntimeError("%s could not be listed (%s) - %s not proven deleted" % (
+            folder, "DIRLIST failed" if lst is None else "the listing has no %s" % anchor, name))
+    if name.lower() in lst or await box.read(path) is not None:
         raise RuntimeError("%s could not be deleted" % path)
 
 
@@ -579,6 +728,116 @@ async def glreset(box):
     return "no verdict in 30 s"
 
 
+async def reset_monitor(box, res, after):
+    """glreset9x once the game is gone (`after`: what ended it); a verdict that is not OK is a
+    restore_error, and v2batch.needs_reboot reads 'glreset9x' there"""
+    res["glreset"] = await glreset(box)
+    if not res["glreset"].startswith("OK"):
+        add_restore_error(res, "glreset9x after %s: %s" % (after, res["glreset"]))
+
+
+NO_EXIT = "unreal.exe ended without the timedemo's exit"
+
+
+def ended_badly(p):
+    """the log of a game that ended by itself, and did not end by the timedemo's appRequestExit(0)
+    or records a crash: Glide may still hold the Voodoo 2 (a crash, a fault dialog someone
+    dismissed). Its own log is the proof Glide could have been opened: UE1 writes it from
+    appInit, long before GlideDrv loads, so no log means no Glide was opened."""
+    return bool(p["crash"]) or not p["exit_requested"]
+
+
+LOG_KEYS = ("version", "command_line", "os", "cpu_mhz", "cpu_features", "maps", "game_classes", "flyby_path",
+            "execed", "glide", "glide_info", "sst_open", "fallbacks", "galaxy", "startup_s", "exit_requested",
+            "crash")
+
+
+async def finish_game(box, res, out, deadline, poll, sysdir):
+    """The run raised after the LAUNCH before it saw the game end and handed the Voodoo 2 back (the
+    end-of-run poll failed three times, a step after it raised): follow the game as the poll would
+    have - its own exit until `deadline`, then quit_game - and hand back as the run would have
+    (glreset9x after a kill, a fault close, or an end without the timedemo's exit). What fails
+    here is a restore_error; restore() then decides from a fresh PROCLIST whether the folder can be
+    put back."""
+    try:
+        if res.get("quit") is None:
+            while await game_pids(box):
+                if now() >= deadline:
+                    res["quit"] = await quit_game(box, res, out)
+                    break
+                await asyncio.sleep(poll)
+            else:
+                res["quit"] = "exited"
+            res["quit_seen_by"] = "the put-back, after the error"
+        if res["quit"] in ("killed", "fault closed"):
+            if "glreset" not in res:
+                await reset_monitor(box, res, "the kill" if res["quit"] == "killed" else "the fault")
+        elif res["quit"] == "exited" and "glreset" not in res:
+            log = await box.read(sysdir + "\\Unreal.log")
+            if log is not None:
+                p = parse_log(log.decode("latin-1", "replace"))
+                res.setdefault("log", {k: p[k] for k in LOG_KEYS})
+                if ended_badly(p):
+                    res["note"] = NO_EXIT
+                    await reset_monitor(box, res, NO_EXIT)
+    except Exception as e:  # noqa: BLE001
+        add_restore_error(res, "restore not verified: following unreal.exe after the error failed (%s: %s)"
+                          % (type(e).__name__, e))
+
+
+def left_text(items, keep, out):
+    """'; left on the box: ...' - what this run changed in System, and where each original is - for
+    a put-back that did not run (v2batch keeps its hold on the box when it reads this)"""
+    parts = []
+    for key, it in items.items():
+        if not (it["deleted"] or it["written"]):
+            continue
+        if it["before"] is None:
+            parts.append("System\\%s (written by this run)" % it["name"])
+        else:
+            parts.append("System\\%s (%s; the original is %s)" % (
+                it["name"], "replaced by this run's" if it["written"] else "set aside",
+                os.path.join(out, key + ".original")))
+    u = keep["user"]
+    parts.append("System\\User.ini (the engine rewrites it at exit; %s)" % (
+        "the original is %s" % os.path.join(out, "User.ini.original") if u["before"] is not None
+        else "there was none before the run"))
+    return "; left on the box: " + ", ".join(parts)
+
+
+async def read_gamesync(box):
+    """GAMESYNC STATUS as a dict, or None when it cannot be read"""
+    st, d = await box.cmd("GAMESYNC STATUS")
+    if st == 0xFF:
+        return None
+    try:
+        gs = json.loads(d)
+    except ValueError:
+        return None
+    return gs if isinstance(gs, dict) else None
+
+
+async def read_glide_registry(box):
+    """the keys both Glides read their settings from when the environment has none
+    (GLIDE_REG_KEYS), through REGREAD (agent-internal, read-only): {key: {"values": [{name, type,
+    data}], "subkeys": [...]}} or {key: {"error": text}}. An error is kept as one: on Win9x the
+    agent's error number is GetLastError after RegOpenKeyEx, which need not say 'no such key'."""
+    out = {}
+    for key in GLIDE_REG_KEYS:
+        st, d = await box.cmd('REGREAD HKLM "%s"' % key)
+        text = d.decode("latin-1", "replace") if isinstance(d, bytes) else str(d)
+        if st == 0xFF:
+            out[key] = {"error": text.strip()[:160]}
+            continue
+        try:
+            j = json.loads(text)
+            out[key] = {"values": [v for v in j.get("values", []) if isinstance(v, dict)],
+                        "subkeys": [str(x) for x in j.get("subkeys", [])]}
+        except (ValueError, AttributeError):
+            out[key] = {"error": "unparsable REGREAD answer %r" % text[:120]}
+    return out
+
+
 async def kill(box):
     st, d = await box.cmd("PROCLIST")
     for p in v2run._procs(d):
@@ -650,10 +909,12 @@ async def restore(box, res, sysdir, gd, items, keep, out):
     check (closes nothing): a window that is not the job's is a restore_error."""
     try:
         if await game_pids(box):
-            add_restore_error(res, "unreal.exe still running - the game folder was left as it is")
+            add_restore_error(res, "unreal.exe still running - the game folder was left as it is"
+                              + left_text(items, keep, out))
             return
     except Exception as e:  # noqa: BLE001
-        add_restore_error(res, "restore not verified: PROCLIST failed (%s) - nothing was put back" % e)
+        add_restore_error(res, "restore not verified: PROCLIST failed (%s) - nothing was put back%s"
+                          % (e, left_text(items, keep, out)))
         return
     after = res.setdefault("system_after", {})
     for key, it in items.items():
@@ -670,8 +931,15 @@ async def restore(box, res, sysdir, gd, items, keep, out):
             after[key] = info(back)
             if it["before"] is not None and (back is None or md5(back) != md5(it["before"])):
                 add_restore_error(res, "the original System\\%s was NOT put back" % it["name"])
-            if it["before"] is None and back is not None:
-                add_restore_error(res, "System\\%s is still in the game folder" % key)
+            if it["before"] is None:
+                if back is not None:
+                    add_restore_error(res, "System\\%s is still in the game folder" % key)
+                else:
+                    try:
+                        await gone_check(box, here, anchor=IMAGE)
+                    except RuntimeError as e:
+                        add_restore_error(res, "System\\%s is still in the game folder, or not proven gone (%s)"
+                                          % (key, e))
         except Exception as e:  # noqa: BLE001
             add_restore_error(res, "restore not verified: System\\%s (%s)" % (key, e))
     # User.ini: UE1 rewrites it at exit
@@ -684,7 +952,7 @@ async def restore(box, res, sysdir, gd, items, keep, out):
         if was is None:
             if cur is not None:
                 await box.cmd("DELETE " + path)
-                await gone_check(box, path)
+                await gone_check(box, path, anchor=IMAGE)
                 ui["deleted"] = True
         elif cur is None or md5(cur) != md5(was):
             if cur is not None:
@@ -706,7 +974,7 @@ async def restore(box, res, sysdir, gd, items, keep, out):
         if cur is not None:
             save(out, "Running.ini.after_run.original", cur)
             await box.cmd("DELETE " + path)
-            await gone_check(box, path)
+            await gone_check(box, path, anchor=IMAGE)
             ri["deleted_after"] = True
             res.setdefault("notes", []).append(
                 "unreal.exe left Running.ini (it did not exit cleanly): deleted, as the launcher does at "
@@ -817,7 +1085,9 @@ def static_problems(a):
     if not re.match(r"^[A-Za-z]:\\[^\\]", gd):
         bad.append("--game-dir %s: a drive and a folder (X:\\...)" % a.game_dir)
     else:
-        bad += line_problems(bat_lines(gd, None if a.no_trace else WORK + "\\T.LOG", env, a.sound), launch_line())
+        # exec_name() is always 12 characters, so the lines are measured with any run's
+        bad += line_problems(bat_lines(gd, None if a.no_trace else WORK + "\\T.LOG", env, a.sound, exec_name(0)),
+                             launch_line())
     return bad
 
 
@@ -834,6 +1104,7 @@ async def main(argv=None):
     held_by = a.held_by or "deployhold.py (%s)" % os.environ.get("USER", "?")
     env = [tuple(kv.split("=", 1)) for kv in a.env if "=" in kv]      # the others: static_problems
     trace = None if a.no_trace else WORK + "\\T.LOG"
+    xname = exec_name(now())        # this run's exec file: no earlier run's log names it
     res = {"label": a.label, "host": a.host, "port": a.port, "when": stamp, "game_dir": gd,
            "arm": "stock" if a.dll == "stock" else "ours", "sound": a.sound, "vsync": a.vsync, "res": a.res,
            "cycles_asked": a.cycles, "env": dict(env), "trace": trace, "quiet_for": quiet, "timeout": timeout,
@@ -843,6 +1114,8 @@ async def main(argv=None):
     c = None
     began = False         # nothing on the box was changed before this turns True
     launched = False
+    t0 = None             # the LAUNCH
+    handed_back = False   # the game seen gone and the Voodoo 2 handed back (glreset9x when it had to)
     chat = {}
     box = None
     items = {}            # System\<key>: {"name", "before", "deleted", "written"} - what the run set aside or wrote
@@ -856,7 +1129,7 @@ async def main(argv=None):
                 ours = f.read()
         if bad:
             raise Refused("before anything on the box changed: " + "; ".join(bad))
-        lines = bat_lines(gd, trace, env, a.sound)
+        lines = bat_lines(gd, trace, env, a.sound, xname)
         bat = ("\r\n".join(lines) + "\r\n").encode("ascii")
         res["bat"] = lines
 
@@ -876,6 +1149,7 @@ async def main(argv=None):
                                      "during the run - run it from a v2batch.py plan, or under "
                                      "deployhold.py hold %s 60 <why>" % (a.host, none, a.host))
         st, d = await box.cmd("GAMESYNC STATUS")
+        t_sync = now()
         try:
             gs = json.loads(d) if st != 0xFF else None
         except ValueError:
@@ -925,7 +1199,13 @@ async def main(argv=None):
         res["run_ini"] = {"name": RUN_INI, "changes": changes, "md5": md5(ini)}
         save(out, "run_ini.ini", ini)
         xf = exec_file(a.cycles)
-        res["exec_file"] = {"name": EXEC_FILE, "text": xf.decode("ascii").strip()}
+        res["exec_file"] = {"name": xname, "text": xf.decode("ascii").strip()}
+        old = sorted(n for k, n in have.items() if OLD_EXEC_RE.match(k) and k != xname.lower())
+        if old:
+            res.setdefault("notes", []).append("an earlier run's exec file is in System: %s - left as it is "
+                                               "(this run's is %s)" % (", ".join(old), xname))
+        # the Glide settings both arms read from the registry when the environment has none
+        res["glide_registry"] = await read_glide_registry(box)
         # the arm's Glide and the banner it must print
         if ours is not None:
             g2 = ours
@@ -944,7 +1224,7 @@ async def main(argv=None):
             res["unverified"].append("!!! %s is md5 %s, not 3dfx's 3.02.02 kit (%s)" % (
                 SYSTEM_GLIDE2X, md5(g2), KIT_MD5))
         # everything the run will change, read first (a file that cannot be read is not touched)
-        for key in SET_ASIDE + (RUN_INI, EXEC_FILE):
+        for key in SET_ASIDE + (RUN_INI, xname):
             name = have.get(key.lower())
             before = None
             if name:
@@ -977,7 +1257,7 @@ async def main(argv=None):
             if key in extra:
                 path = sysdir + "\\" + extra[key][0]
                 await box.ok("DELETE " + path)
-                await gone_check(box, path)
+                await gone_check(box, path, anchor=IMAGE)
                 if key == "Running.ini":
                     res["running_ini"]["deleted_before"] = True
         for key in SET_ASIDE:
@@ -986,11 +1266,11 @@ async def main(argv=None):
                 path = sysdir + "\\" + it["name"]
                 it["deleted"] = True
                 await box.ok("DELETE " + path)
-                await gone_check(box, path)
+                await gone_check(box, path, anchor=IMAGE)
         if ours is not None:
             items["GLIDE2X.DLL"]["written"] = True
             await box.put(sysdir + "\\GLIDE2X.DLL", ours)
-        for key, data in ((RUN_INI, ini), (EXEC_FILE, xf)):
+        for key, data in ((RUN_INI, ini), (xname, xf)):
             items[key]["written"] = True
             if items[key]["before"] is not None:
                 await box.cmd("DELETE " + sysdir + "\\" + items[key]["name"])
@@ -1008,28 +1288,42 @@ async def main(argv=None):
         await asyncio.sleep(max(0.0, quiet))
         c = await connect(a.host, a.port, tries=6, wait=20.0)
         box = Box(c)
-        contacts = [round(now() - t0, 1)]
+        contacts = res["contacts_s"] = [round(now() - t0, 1)]       # every contact, seconds after the LAUNCH
+        up = res["contacts_while_running"] = []                      # the polls that found unreal.exe up
         gone_at = None
         while True:
-            pids = await game_pids(box)
+            for k in range(POLL_TRIES):
+                try:
+                    pids = await game_pids(box)
+                    break
+                except Exception as e:  # noqa: BLE001 - tried again on a new connection, then raised
+                    contacts.append(round(now() - t0, 1))
+                    res.setdefault("poll_errors", []).append(
+                        {"at_s": contacts[-1], "error": "%s: %s" % (type(e).__name__, str(e)[:160])})
+                    await close(c)          # one connection at a time, and never an abandoned one
+                    c, box = None, None
+                    if k + 1 == POLL_TRIES:
+                        raise RuntimeError("the poll after the LAUNCH failed %d times (last: %s)"
+                                           % (POLL_TRIES, res["poll_errors"][-1]["error"]))
+                    await asyncio.sleep(RETRY_WAIT_S)
+                    c = await connect(a.host, a.port, tries=3, wait=RETRY_WAIT_S)
+                    box = Box(c)
+                    contacts.append(round(now() - t0, 1))
             contacts.append(round(now() - t0, 1))
             if not pids:
                 gone_at = contacts[-1]
                 break
+            up.append(contacts[-1])
             if now() - t0 >= timeout:
                 break
             await asyncio.sleep(a.poll)
-        res["contacts_s"] = contacts
         res["gone_at_s"] = gone_at
         if gone_at is not None:
             res["quit"] = "exited"
         else:
             res["quit"] = await quit_game(box, res, out)
-            if res["quit"] in ("killed", "fault closed"):
-                res["glreset"] = await glreset(box)
-                if not res["glreset"].startswith("OK"):
-                    add_restore_error(res, "glreset9x after the %s: %s" % (
-                        "kill" if res["quit"] == "killed" else "fault", res["glreset"]))
+        if res["quit"] in ("killed", "fault closed"):
+            await reset_monitor(box, res, "the kill" if res["quit"] == "killed" else "the fault")
         await asyncio.sleep(3)
         res["dialogs_after"] = await box.winlist_dialogs()
         left_open = dialog_checks(res["dialogs_before"], res["dialogs_after"])
@@ -1042,18 +1336,24 @@ async def main(argv=None):
         else:
             save(out, "Unreal.log", log)
         p = parse_log(log.decode("latin-1", "replace") if log else "")
-        res["log"] = {k: p[k] for k in ("version", "command_line", "os", "cpu_mhz", "cpu_features", "maps",
-                                        "game_classes", "flyby_path", "execed", "glide", "glide_info",
-                                        "sst_open", "fallbacks", "galaxy", "startup_s", "exit_requested",
-                                        "crash")}
+        res["log"] = {k: p[k] for k in LOG_KEYS}
+        if res["quit"] == "exited" and log is not None and ended_badly(p):
+            res["note"] = NO_EXIT
+            await reset_monitor(box, res, NO_EXIT)
+        handed_back = True
         res["cycles"] = p["cycles"]
         res["renderer"] = next((b[:-4] for b in p["bound"] if b.lower() in RENDER_DLLS), None)
         if log is not None:
             refusals += log_refusals(p, {"res": a.res, "sound": a.sound, "banner": res["banner_expected"],
-                                         "cycles": a.cycles})
+                                         "cycles": a.cycles, "exec": xname})
         if res["quit"] != "exited":
             refusals.append("unreal.exe did not end by the timedemo's own exit (quit: %s)" % res["quit"])
         refusals += [x.lstrip("! ") for x in left_open]
+        # GAMESYNC again: a sync that ran during the flyby (one that ignores the hold, or no hold)
+        res["gamesync_after"] = await read_gamesync(box)
+        why_sync = gamesync_problem(res["gamesync"], res["gamesync_after"], now() - t_sync)
+        if why_sync:
+            refusals.append(why_sync)
         tr = await box.read(trace) if trace else None
         if tr is not None:
             save(out, "trace.log", tr)
@@ -1080,6 +1380,10 @@ async def main(argv=None):
         if warm:
             res["unverified"].append("!!! %d agent contact(s) may have landed inside the warm cycles: %s s after "
                                      "the launch (--quiet-for %s)" % (len(warm), ", ".join(map(str, warm)), quiet))
+        if up:
+            res["unverified"].append("!!! a poll found unreal.exe still running at %s s after the launch: the agent "
+                                     "talked to the box while the game ran (--quiet-for %s)"
+                                     % (", ".join(map(str, up)), quiet))
         res["refusals"] = refusals
         res["accepted"] = not refusals
         two = [x for x in p["cycles"] if x["n"] == 2]
@@ -1102,13 +1406,19 @@ async def main(argv=None):
     finally:
         try:
             if began:
-                if box is None:
+                if box is None or rc == 1:
+                    # after an error the connection may be dead: a fresh one, the old one closed first
+                    await close(c)
+                    c, box = None, None
                     try:
                         c = await connect(a.host, a.port, tries=3, wait=20.0)
                         box = Box(c)
                     except Exception as e:  # noqa: BLE001
-                        add_restore_error(res, "restore not verified: the box did not answer after the run (%s)" % e)
+                        add_restore_error(res, "restore not verified: the box did not answer after the run (%s)%s"
+                                          % (e, left_text(items, keep, out)))
                 if box is not None:
+                    if t0 is not None and not handed_back:
+                        await finish_game(box, res, out, t0 + timeout, a.poll, sysdir)
                     await restore(box, res, sysdir, gd, items, keep, out)
                     await chat_after(box, res, chat)
         finally:

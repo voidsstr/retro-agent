@@ -70,7 +70,17 @@ What it adds to running v2run.py by hand, each for a reason this lane has paid f
   holder> (ue1run refuses a box another job holds, as the batch does), and judges every
   cell's arguments with ue1run's own parser before anything on the box changes; such a plan
   has no "step", carries none of the batch's own flags (--host, --port, --label, --held-by)
-  and pins the md5 of every file it stages. Every refusal above applies to it as well.
+  and pins the md5 of every file it stages. Every refusal above applies to it as well. Each
+  ue1run row carries the cell's HWPROFILE clock and RAM (cpu_mhz, ram_mb).
+- **A cell that did not put the game folder back keeps the hold.** When the last cell's
+  restore_error says so (NOT_PUT_BACK: a put-back that never ran - the game still up, the box
+  not answering; ue1run's "left on the box: ..." - or a file that did not land), the batch
+  does not release its own hold: it refreshes it for max(--cell-hold, 60) min, so it lapses
+  by itself, and a job's hold is left as it is either way. retro-autodeploy then does not
+  sync that folder before someone puts it back. summary.json "hold" says "kept" and why;
+  `deployhold.py release <ip>` once the box is put back.
+- **needs_reboot also reads ue1run's log facts**: a game that recorded a crash, or ended by
+  itself without the timedemo's appRequestExit(0), may have left Glide holding the Voodoo 2.
 
 The batch's own folder is results/batch_<stamp>_<name>/: plan.json, batch.log, and the
 summary; each cell's run folder is the usual results/<stamp>_<label>/, named in the summary.
@@ -110,7 +120,7 @@ RUNNERS = {
     "v2run": {"script": "v2run.py", "game_dir": GAME_DIR_DEFAULT, "box_dir": "", "dlls": BOX_DLLS,
               "config": "baseq2\\config.cfg", "config_name": "config.cfg",
               "config_files": ("config_before.cfg", "config_after.cfg"), "image": "quake2.exe",
-              "held_by": False, "row_extra": ()},
+              "held_by": False, "row_extra": (), "row_hw": False},
     "ue1run": {"script": "ue1run.py", "game_dir": r"E:\GAMES\UnrealGold", "box_dir": "\\System",
                "dlls": ("glide2x.dll", "glide3x.dll", "3dfxspl2.dll"),
                "config": "System\\User.ini", "config_name": "User.ini",
@@ -118,7 +128,8 @@ RUNNERS = {
                "held_by": True,
                "row_extra": ("arm", "sound", "res", "vsync", "cycles", "cycle2_fps", "warm", "target_fps",
                              "gap_fps", "gap_pct", "accepted", "refusals", "period_comparable",
-                             "glide2x_md5", "glide2x_is_kit", "banner_expected")},
+                             "glide2x_md5", "glide2x_is_kit", "banner_expected"),
+               "row_hw": True},
 }
 BATCH_OWN = ("--host", "--port", "--label", "--held-by")    # the batch passes these to a ue1run cell
 
@@ -506,11 +517,32 @@ def box_compare(state, expect, initial=None, dlls=BOX_DLLS):
 
 
 def needs_reboot(res):
-    """does a cell's results.json say the box needs a reboot before the next Glide timing?"""
+    """does a cell's results.json say the box needs a reboot before the next Glide timing? A kill,
+    a fault, a failed glreset9x, the game still up - and (ue1run's "log") a game that recorded a
+    crash or ended by itself without the timedemo's appRequestExit(0): a crash with no dialog up,
+    or a fault dialog someone dismissed, ends the game as quietly as the timedemo does"""
     re_ = res.get("restore_error") or ""
+    lg = res.get("log") if isinstance(res.get("log"), dict) else {}
     return bool(res.get("killed") or "killed" in (res.get("note") or "")
                 or res.get("quit") in ("killed", "fault closed", "left")
-                or "glreset9x" in re_ or "still running" in re_)
+                or "glreset9x" in re_ or "still running" in re_
+                or lg.get("crash") or (res.get("quit") == "exited" and lg.get("exit_requested") is False))
+
+
+# what a cell's restore_error says when its runner did not put the game folder back - the
+# put-back never ran (the game still up, PROCLIST failed, the box did not answer; ue1run adds what
+# is left, "left on the box: ...") or a file of it did not land (both runners' words): the batch
+# then keeps its hold on the box. A restore_error about anything else (a window, glreset9x, the
+# chat client) is not one of these: the reboot it may need is needs_reboot's
+NOT_PUT_BACK = ("left on the box:", "the game folder was left as it is", "nothing was put back",
+                "did not answer after the run", "was NOT put back", "is still in the game folder",
+                "restore not verified: System\\", "restore not verified: Running.ini")
+
+
+def box_left_unrestored(res):
+    """the restore_error's own words for 'this cell's files are still in the game folder', or None"""
+    re_ = (res or {}).get("restore_error") or ""
+    return next((x for x in NOT_PUT_BACK if x in re_), None) and re_
 
 
 def previous_batch(host, before):
@@ -607,6 +639,7 @@ async def main():
     rebooted = False
     prev_needs = False
     box = {"initial": None, "final": None}
+    last_res = {}               # the last cell's results.json: did it put the game folder back?
     attended = None
     t_start = time.time()
     gd = game_dir_of(plan)
@@ -702,7 +735,12 @@ async def main():
                    "glreset": res.get("glreset"), "step_c_guard": (res.get("step_c_guard") or {}).get("verdict"),
                    "runner": rn, "start": t0, "end": time.time()}
             row.update({k: res.get(k) for k in R["row_extra"]})
+            if R["row_hw"]:             # the machine the cell measured, as HWPROFILE said (period_check)
+                hw = res.get("hwprofile") if isinstance(res.get("hwprofile"), dict) else {}
+                row["cpu_mhz"] = (hw.get("cpu") or {}).get("mhz") if isinstance(hw.get("cpu"), dict) else None
+                row["ram_mb"] = hw.get("ram_mb")
             cells_out.append(row)
+            last_res = res
             log(fh, "[%d/%d] %-10s fps %-6s %s%s" % (i, len(plan["cells"]), cell["label"], row["fps"],
                     ", ".join("%s=%s" % (k, v.split(" md5 ")[-1][:8] if " md5 " in v else v)
                               for k, v in (row["glide"] or {}).items()),
@@ -714,6 +752,8 @@ async def main():
             if r.returncode != 0:
                 fh.write(r.stdout[-3000:] + r.stderr[-3000:])
                 detail = res.get("refused") or res.get("error") or res.get("restore_error")
+                if detail and res.get("restore_error") and detail != res["restore_error"]:
+                    detail += "; the put-back: " + res["restore_error"]     # an error AND a box not put back
                 stopped = "cell %d (%s): %s exit %d%s%s" % (
                     i, cell["label"], rn, r.returncode, "" if res else " and no results.json",
                     " - %s" % detail if detail else "")
@@ -747,9 +787,28 @@ async def main():
                 cfgs["after"] = {"error": "%s: %s" % (type(e).__name__, e)}
                 log(fh, "%s after the last cell could not be read: %s" % (R["config_name"], cfgs["after"]["error"]))
         try:
-            hold_end = holds.end()
-            log(fh, "hold: %s%s; now %s" % (hold_end["mode"], " (released)" if hold_end["released"] else "",
-                                            hold_end["after"]))
+            kept = box_left_unrestored(last_res)
+            if kept and holds.mode in ("own", "job"):
+                # the cell's files are still in the game folder: a GAMESYNC now would copy the
+                # library's over them (or sync around them) before anyone puts the box back
+                if holds.mode == "own" and holds.held:
+                    try:
+                        holds.refresh(max(a.cell_hold, 60))
+                    except RuntimeError as e:     # ours lapsed and another job holds the box now
+                        log(fh, "!!! the batch's own hold could not be kept: %s" % e)
+                cur, none = deployhold.read(a.host, HOLD_DIR)
+                hold_end = {"mode": holds.mode, "by": (holds.rec or {}).get("by"),
+                            "until": (holds.rec or {}).get("until_text"), "released": False,
+                            "kept": "the last cell did not put the game folder back: " + kept[:300],
+                            "after": ("held by %s until %s (%s)" % (cur["by"], cur.get("until_text"), cur.get("why"))
+                                      if cur else none)}
+                log(fh, "!!! hold kept (%s): the last cell left its files in the game folder - release it with "
+                        "`deployhold.py release %s` once the box is put back; now %s"
+                    % (holds.mode, a.host, hold_end["after"]))
+            else:
+                hold_end = holds.end()
+                log(fh, "hold: %s%s; now %s" % (hold_end["mode"], " (released)" if hold_end["released"] else "",
+                                                hold_end["after"]))
         except Exception as e:  # noqa: BLE001 - said, never raised out of the finally
             hold_end = {"mode": holds.mode, "error": "%s: %s" % (type(e).__name__, e)}
             log(fh, "!!! the hold could not be settled: %s" % hold_end["error"])
