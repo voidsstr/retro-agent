@@ -1,0 +1,26 @@
+[
+ [
+  "d3_1024_warm",
+  "doom3:retrogl",
+  "1024x768",
+  32,
+  [
+   "--max-run",
+   "1800",
+   "--cvar",
+   "image_useNormalCompression=1"
+  ]
+ ],
+ [
+  "d3_1024_a2",
+  "doom3:retrogl",
+  "1024x768",
+  32,
+  [
+   "--max-run",
+   "1800",
+   "--cvar",
+   "image_useNormalCompression=1"
+  ]
+ ]
+]

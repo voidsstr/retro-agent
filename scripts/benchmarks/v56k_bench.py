@@ -1886,6 +1886,13 @@ class Quake2:
     engine = "quake2.exe (3.20)"
     proc = "quake2.exe"
     api = "opengl-minigl"
+    # The demo the timedemo plays (baseq2\pak0.pak's demos\), and the map it must load. demo_map None:
+    # not checked, as before 2026-12-24 - demo1.dm2 is every existing Quake II row. TITLES "quake2d2"
+    # (2026-12-24, the ICD PGO step's out-of-sample cells) plays demo2.dm2, whose map is waste2
+    # ("Pumping Station 1"); demo1.dm2 is base2 ("Installation"). verify_mode refuses a row whose log
+    # says the timedemo loaded another map, so a demo name the box does not have cannot pass as demo1.
+    demo = "demo1.dm2"
+    demo_map = None
 
     # id Tech 2's fixed mode table.
     MODES = {(320, 240): 0, (400, 300): 1, (512, 384): 2, (640, 480): 3,
@@ -1912,7 +1919,8 @@ class Quake2:
             'set gl_picmip "0"',
             'set gl_finish "0"',
             'set timedemo "1"',
-            'demomap demo1.dm2',
+            # getattr: a caller may hand bench_cfg a bare namespace (test_q2_bench_nextserver.py does)
+            f'demomap {getattr(self, "demo", Quake2.demo)}',
             # Clean exit after the demo (see Quake3.bench_cfg): killserver
             # first so the timedemo line is printed by the disconnect.
             # AFTER demomap, not before: retail 3.20's SV_Map resets
@@ -1990,6 +1998,16 @@ class Quake2:
         want = 16 if depth < 32 else 32
         if bits and int(bits[-1]) != want:
             return f"asked {want}-bit, ran at {bits[-1]}-bit"
+        demo_map = getattr(self, "demo_map", None)
+        if demo_map:
+            # CL_PrepRefresh prints "Map: <name>\r" as the demo's level loads (qconsole.log, logfile 2);
+            # on .124 it follows the level name's own line ("\x02Installation\r\nMap: base2\r"), and a
+            # line its \r ended is taken too
+            maps = re.findall(r"(?m)(?:^|\r)Map: ([A-Za-z0-9_/]+)", raw)
+            if not maps:
+                return f"asked {self.demo} (map {demo_map}), and the log names no map it loaded"
+            if maps[-1].lower() != demo_map:
+                return f"asked {self.demo} (map {demo_map}), the timedemo played map {maps[-1]}"
         return None
 
     async def prepare(self, box, w, h, depth, env):
@@ -3016,6 +3034,12 @@ class SeriousSam:
         played = re.findall(r"Started playing demo:\s*([^\r\n]+)", raw)
         if self.demo and played and not played[0].strip().lower().endswith(self.DEMO_FIRST):
             return f"the attract loop played {played[0].strip()} first, not {self.demo} (as {self.DEMO_FIRST})"
+        if not self.demo and played and played[0].strip().lower().endswith(self.DEMO_FIRST):
+            # 2026-12-24: a named-demo run's copy LEFT BEHIND - a bench cancelled (SIGINT) or killed at
+            # v56k_aa_round's cell timeout never reaches cleanup() - is played before the title's own
+            # first demo, so the row would time another demo (TSE's auto-demo0002 since serioussam2_d2)
+            return (f"the attract loop played {played[0].strip()} first - a named-demo run's copy left in "
+                    f"Demos (a bench cut off before its cleanup), not the title's own first demo")
         m = re.findall(r"Starting display mode:\s*(\d+)x(\d+)x(\d+)", raw)
         if not m:
             return None
@@ -4382,6 +4406,22 @@ def run_stem(tid, res, depth, cfg):
     return f"{tid}_{res}_{depth}_cfg{cfg}".replace(":", "-")
 
 
+def quake2_demo2(api="retrogl"):
+    """Quake II timing demo2.dm2 instead of demo1.dm2 (2026-12-24, for the ICD PGO step's out-of-sample
+    cells, perf_1223/icd0106pgo_oos): the same class as "quake2" with that api, its demo and the map
+    the log must show (waste2) changed, and its own title id, so its rows and files are never filed
+    as demo1's. The clean-room lanes only: the AmigaMerlin/MiniGL row attribution keys on tid
+    "quake2" and was not extended."""
+    cls = {"retrogl": Quake2Cleanroom, "allours": Quake2AllOurs}.get(api)
+    if cls is None:
+        raise SystemExit(f"quake2d2: api must be retrogl or allours (the clean-room lanes), not {api!r}")
+    t = cls()
+    t.demo, t.demo_map = "demo2.dm2", "waste2"
+    t.tid = "quake2d2" + t.tid[len("quake2"):]
+    t.name = f"{t.name} (demo2.dm2)"
+    return t
+
+
 TITLES = {
     "cs16": lambda api=None: CS16(local_glide=(api == "allours")),
     # doom3:allours (2026-12-20): stock DOOM3.exe on our system ICD with the pinned h5 Glide beside
@@ -4393,6 +4433,7 @@ TITLES = {
                                  if api in ("retrogl", "allours") else Doom3(exe="DOOM3_V5.exe")),
     "quake3": lambda api=None: {"retrogl": Quake3Cleanroom, "allours": Quake3AllOurs}.get(api, Quake3)(),
     "quake2": lambda api=None: {"retrogl": Quake2Cleanroom, "allours": Quake2AllOurs}.get(api, Quake2)(),
+    "quake2d2": lambda api="retrogl": quake2_demo2(api),
     "glquake": lambda api=None: GLQuake(),
     "ut": lambda api="glide": _ut(api),
     "ut99": lambda api="glide": UT99Bench(api),
@@ -4413,6 +4454,11 @@ TITLES = {
     "serioussam2": lambda api="opengl": SeriousSam(
         "serioussam2", "Serious Sam - The Second Encounter",
         r"C:\Games\SeriousSamSecondEncounter", api=api),
+    # TSE's second auto-demo, played first as Demos\auto-0000v56k.dem (the serioussam_mp1 route, proven on
+    # TFE 2026-12-15); 2026-12-24, for the ICD PGO step's out-of-sample cells (perf_1223/icd0106pgo_oos)
+    "serioussam2_d2": lambda api="opengl": SeriousSam(
+        "serioussam2_d2", "Serious Sam - The Second Encounter (auto-demo0002)",
+        r"C:\Games\SeriousSamSecondEncounter", api=api, demo="auto-demo0002"),
 }
 
 # The titles whose factory builds an Unreal1 - the only ones that run g2on3 (on their Glide

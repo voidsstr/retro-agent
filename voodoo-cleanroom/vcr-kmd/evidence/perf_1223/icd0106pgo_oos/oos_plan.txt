@@ -1,0 +1,16 @@
+# the out-of-sample cells (checks/mkcells_oos.py writes this file; --check compares it)
+# key  title  mode  axis | plays: game folder | demo | WxHxD | the training's cells of that game
+q2d2 quake2d2:retrogl 1024x768x32 demo | c:\games\quake2complete | demo2 | 1024x768x32 | training: tq2_32_warm: demo1 1024x768x32 (differs in demo)
+    library: \\192.168.1.122\files\Files\Games-Library\Quake2Complete\baseq2\pak0.pak: demos/demo2.dm2 140969 B (protocol 26, maps/waste2.bsp, 'Pumping Station 1')
+q2_16 quake2:retrogl 1024x768x16 mode | c:\games\quake2complete | demo1 | 1024x768x16 | training: tq2_32_warm: demo1 1024x768x32 (differs in mode)
+    library: \\192.168.1.122\files\Files\Games-Library\Quake2Complete\baseq2\pak0.pak: demos/demo1.dm2 132293 B (protocol 26, map base2)
+q3_640 quake3:retrogl 640x480x32 mode | c:\games\quake3-teamarena | four | 640x480x32 | training: tq3_32_warm: four 1024x768x32 (differs in mode); tq3_16_warm: four 1024x768x16 (differs in mode)
+    library: \\192.168.1.122\files\Files\Games-Library\Quake3-TeamArena\baseq3\pak6.pk3 demos/four.dm_66 and pak8.pk3 demos/four.dm_68, 152158 B each (the only demo the 1.32 exe plays there)
+rt_640 rtcw:retrogl 640x480x16 mode | c:\games\returntocastlewolfenstein | wolfbench | 640x480x16 | training: trt16_warm: wolfbench 1024x768x16 (differs in mode)
+    library: scripts\benchmarks\demos\wolfbench.dm_60 27146 B (the bench's own demo; game tree \\192.168.1.122\files\Files\Games-Library\ReturnToCastleWolfenstein, WolfMP.exe 1077310 B)
+tsed2 serioussam2_d2:opengl-speed 1024x768x32 demo | c:\games\serioussamsecondencounter | auto-demo0002 | 1024x768x32 | training: ttse_warm: auto-demo0001 1024x768x32 (differs in demo)
+    library: \\192.168.1.122\files\Files\Games-Library\SeriousSamSecondEncounter\Demos\auto-demo0002.dem 2592877 B (NEVER played by the bench on .124 before this step)
+tfe serioussam_mp1:opengl-quality 1024x768x16 title | c:\games\serioussamfirstencounter | auto-demomp0001 | 1024x768x16 | training: none - no training cell plays this game folder
+    library: \\192.168.1.122\files\Files\Games-Library\SeriousSamFirstEncounter\Demos\auto-demoMP0001.dem 1645431 B (run on .124 2026-12-15, perf_1215/reinventfx/tfe_mp1_cfg5)
+d3_1024 doom3:retrogl 1024x768x32 mode | c:\games\doom3 | demo1 | 1024x768x32 | training: td3_warm: demo1 640x480x32 (differs in mode)
+    library: \\192.168.1.122\files\Files\Games-Library\Doom3\base\pak000.pk4: demos/demo1.demo 74967621 B

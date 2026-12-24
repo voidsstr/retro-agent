@@ -1,0 +1,30 @@
+[
+ [
+  "tsed2_warm",
+  "serioussam2_d2:opengl-speed",
+  "1024x768",
+  32,
+  []
+ ],
+ [
+  "tsed2_a2",
+  "serioussam2_d2:opengl-speed",
+  "1024x768",
+  32,
+  []
+ ],
+ [
+  "tfe_warm",
+  "serioussam_mp1:opengl-quality",
+  "1024x768",
+  16,
+  []
+ ],
+ [
+  "tfe_a2",
+  "serioussam_mp1:opengl-quality",
+  "1024x768",
+  16,
+  []
+ ]
+]

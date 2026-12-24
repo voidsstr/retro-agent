@@ -1,0 +1,12 @@
+# the two arms, copied in by run_step.sh from the in-sample step's archive (full md5 checked) - never committed
+*.dll
+*.exe
+# the Quake II pictures' raw screenshots (v56k_shots keeps the PNG beside each), and any bitmap
+*.tga
+*.bmp
+# the kernel's ring as v56k_aa_round saves it (committed only as ring_cfg5.txt.xz)
+ring_cfg5.txt
+# the arming file the queue and run_step.sh read (README.md, "Arming it")
+READY
+# a dry run's output (checks/dryrun.sh keeps its summary in dryrun.txt)
+dryrun/
