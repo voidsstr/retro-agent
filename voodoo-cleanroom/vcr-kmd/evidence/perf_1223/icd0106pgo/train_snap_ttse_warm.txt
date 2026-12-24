@@ -1,0 +1,1 @@
+TRAIN ttse_warm: COUNTED - SeriousSam.exe: 1 process(es), 7200 swaps, 12 dump line(s) (no detach dump: closed by force?), other_thread_swaps 0; context.gcda runs 5, fxdd.gcda runs 5; fxdd arcs +37589739

@@ -31,3 +31,4 @@ deploy0104 deploy0104/run_deploy.sh
 ../perf_1223/icd0106 ../perf_1223/icd0106/run_gate.sh
 ../perf_1223/glide094m_shadow ../perf_1223/glide094m_shadow/run_gate.sh
 ../perf_1223/cswarm ../perf_1223/cswarm/run_cswarm.sh
+../perf_1223/icd0106pgo ../perf_1223/icd0106pgo/run_step.sh

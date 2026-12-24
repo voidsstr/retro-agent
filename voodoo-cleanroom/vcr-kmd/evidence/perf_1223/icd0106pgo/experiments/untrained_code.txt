@@ -1,0 +1,53 @@
+Untrained code in a profile-use build is not compiled as in lto (ICD 0.1.106 PGO step, review 2 finding 1,
+2026-12-23). Host only. The finding was right; this file keeps what shows it, because the reviewer's scratch
+folder goes at the end of the session.
+
+1. -fprofile-use turns on a set of optimizations for EVERY function, trained or not. gcc 13's
+   -Q --help=optimizers, the stock flags against the stock flags + the use flags (pgo_build.sh's P):
+     enabled by -fprofile-use: -fbranch-probabilities -fgcse-after-reload -fipa-cp-clone -floop-interchange
+       -floop-unroll-and-jam -fpeel-loops -fpredictive-commoning -fprofile-reorder-functions -fsplit-loops
+       -ftracer -ftree-loop-distribution -funroll-completely-grow-size -funswitch-loops -fvpt
+       -fversion-loops-for-strides, and the vectorizer's cost model very-cheap -> dynamic
+     disabled by it: -fdevirtualize-speculatively
+   -fprofile-partial-training makes gcc ignore the profile for a function the training never ran: gcc's
+   manual says such functions are "optimized as if they were compiled without profile feedback", that is
+   from static guesses instead of being optimized for SIZE. That is about the counts. The flags above still
+   apply to the function, so it is not compiled as in lto, and "the other 4,415 functions are optimized as
+   if there were no profile" (the README before the review) was wrong.
+
+2. The instructions. pgo-host-hot (1ca764db) against lto (4c96ce0c), per function, addresses and symbol
+   names masked, with the gate's disassembler (tests/python/test_icd0106_gate.py _disasm):
+     _light_* (fixed-function lighting, tnl/t_vb_light.c)  20 functions, 0 identical
+     texgen (tnl/t_vb_texgen.c)                              4 functions, 0 identical
+     _mesa_convolve_* (main/convolve.c)                      3 functions, 0 identical
+                                                             (_mesa_convolve_2d_image 451 -> 750 instructions)
+   Which of them the training ran: the fixture profile (host-train), each record named through a .gcno
+   made in scratch with the gen build's own compile line (-ftest-coverage added; for t_vb_light.c in a
+   copy of the tree with the build's relative paths, since gcc hashes a static function's id with the
+   object's base name). Every record was matched by ident and both checksums:
+     t_vb_light.c   2 of 28 functions ran: check_lighting and dtr. None of the 20 light_* functions ran.
+     convolve.c     1 of 27 ran: _mesa_adjust_image_for_convolution. _mesa_convolve_2d_image has a
+                    record with all 7 arc counts 0.
+     t_vb_texgen.c  8 of 13 ran (build_f3 ran 9,020 times): texgen is partly trained, so its 4 functions
+                    are no evidence about untrained code; they differ as trained code is expected to.
+   So the lighting and convolve functions above are untrained code, and they are not compiled as in lto.
+
+3. The numbers. The reviewer's harness (untrained_convolve/: a stub glide3x.dll from g3stub.S/.def that
+   answers every Glide call with 0, and loader.c + run2.c, which LoadLibrary each ICD and call its own
+   _mesa_convolve_2d_image at the RVA in rvas.txt on a seeded 64x64 RGBA image and a 7x7 filter; run2.sh ran
+   it under Wine 8 in the retro-wine-gl image, the folder at /w). Every output float, compared with plain
+   (8b5f1da7):
+     GL_REDUCE (mode 0, 58x58 out)           lto: 13,456 of 13,456 words equal; pgo-host-hot: all equal
+     GL_CONSTANT_BORDER (mode 1, 64x64 out)  lto: 16,384 of 16,384 equal;      pgo-host-hot: 297 differ,
+                                                                                 max relative 8.5e-5
+   Output md5s (the files themselves were not kept):
+     mode 0: plain, lto, pgo-host-hot all d80dd49ce9795e1880136ea25f86edd0
+     mode 1: plain and lto 7f63557289dd8b7285e0bcba2ab6af68, pgo-host-hot 40b98c1fd31cd967bfe2e95a46fc06d4
+   The harness's exact compile line and docker command were not kept: run2.c was compiled with the stock
+   flags against the clone's Mesa headers, loader.c with -O2, linked into conv2.exe.
+
+What it means. A PGO build can change results in code the training never reached, not only in code it
+made cold: here an imaging path (convolution with a constant border), in rounding, by up to 8.5e-5
+relative. The step's picture checks cover Quake III 16/32 and RtCW 16 only; the rest is in the README's
+Unproven list. No recipe change: B stays PGO_HOTALL=1, and the README's risk list now names the untrained
+fixed-function lighting, texgen and imaging paths.

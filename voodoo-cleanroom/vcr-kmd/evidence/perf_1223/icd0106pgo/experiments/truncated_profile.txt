@@ -1,0 +1,25 @@
+A truncated profile, built with the fixed pgo_build.sh (ICD 0.1.106 PGO step, the review of 2026-12-23).
+Host only. Shows that the build now stops on what the review found passing every verdict.
+
+The profile: the fixture (fixture_profile/host-train.tar.xz, md5 df1742d0cd14a8dd6dccbcc12ba7b9ce),
+extracted to a scratch folder, with ONE file cut at a record boundary:
+    truncate -s 32 'drivers#glide#fxvb.gcda'     (13,500 bytes -> 32: the header and the object summary,
+                                                  no function record; gcov-dump reads it as a valid file)
+profstat.py, whole fixture: 145 .gcda, runs [2], 5184 function records, 769 with non-zero arc counts
+profstat.py, cut copy:      145 .gcda, runs [2], 4924 function records, 748 with non-zero arc counts, arc sum 11885386944
+
+The build:  PGO_HOTALL=1 bash pgo_build.sh use <cut copy> trunctest
+gcc's log (cand-pgo/logs/trunctest-20261223T200218Z.log, not kept), the verdicts counted the way
+pgo_build.sh counts them:
+    missing-profile 0, missing-function 260, coverage mismatches 0, corrupted 0
+    e.g. drivers/glide/fxvb.c:841:6: warning: profile for function 'fxFreeVB' not found in profile data [-Wmissing-profile]
+Before the fix the three old verdicts were all 0 here, so the build went on and made a DLL whose fxvb.c
+functions had no counts. Now:
+    PGO_BUILD FAILED: 260 function(s) have no record in their unit's .gcda - a truncated or partial profile (<cand-pgo>/logs/trunctest-20261223T200218Z.log)
+pgo_build.sh exit 1; nothing was written into icd0106pgo/ (no DLL, no builds/trunctest.txt, MD5SUMS
+unchanged). The step has a second check before the build: train_done stops unless profstat reads 145
+.gcda and 5184 function records (run_step.sh PROF_GCDA/PROF_FUNCS; pgosum.py checks pgo_124_stat.txt
+the same way).
+
+Cut MID-record instead (truncate -s 730, 255 records lost), gcc stops by itself: "fxvb.gcda is
+corrupted" (an error, make fails). Only a cut at a record boundary needed the new verdict.

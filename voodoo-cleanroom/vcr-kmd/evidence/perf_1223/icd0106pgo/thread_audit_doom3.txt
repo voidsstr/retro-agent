@@ -1,0 +1,48 @@
+thread audit (RETROGL_THREAD_AUDIT build) detach
+exe Z:\d3\DOOM3.exe
+pid 304
+image_base 63380000
+swaps 4573
+threads 4
+lost_threads 0
+first_overlap tid 0 fn_rva 0x0 inside 0
+thread 308 entries 1583258916 outer 64935881 overlap 0 maxdepth 22 fns 32 fn_other 40006493
+  fn 0x1f41cb 2  _DllMain@12
+  fn 0x1f4376 9  _wglGetCurrentDC
+  fn 0x1f4322 6  _wglGetCurrentContext
+  fn 0x1f60f7 10  _wglChoosePixelFormat
+  fn 0x1f5c64 29  _wglDescribePixelFormat
+  fn 0x1f5ed6 10  _wglSetPixelFormat
+  fn 0x1f691b 12  _wglCreateContext
+  fn 0x1f4e69 19  _wglMakeCurrent
+  fn 0x1f5dd3 1804  _wglGetProcAddress
+  fn 0x3faf0 20  __mesa_GetString@4
+  fn 0x1f56e5 7  _wglGetExtensionsStringARB@4
+  fn 0x3c1f2 23  __mesa_GetIntegerv@8
+  fn 0x3fd67 6  __mesa_GetFloatv@8
+  fn 0x3fa83 4713  __mesa_GetError@0
+  fn 0x95990 3  __mesa_SecondaryColorPointerEXT@16
+  fn 0x845d3 2696  __mesa_GenTextures@8
+  fn 0x8472e 2983290  __mesa_BindTexture@8
+  fn 0x82bd3 1183  __mesa_TexImage2D@36
+  fn 0x893e5 3  __mesa_GetTexLevelParameteriv@16
+  fn 0x84059 2693  __mesa_DeleteTextures@8
+  fn 0x1f4a95 9  _wglDeleteContext
+  fn 0x16de3 2  __mesa_ColorTable@24
+  fn 0x37b94 8123747  __mesa_Enable@4
+  fn 0x86d46 14114  __mesa_TexParameterf@12
+  fn 0x8605c 2  __mesa_TexParameterfv@12
+  fn 0x37c1d 8146951  __mesa_Disable@4
+  fn 0x86d96 28  __mesa_TexParameteri@12
+  fn 0x80a9c 20492  __mesa_CompressedTexImage2DARB@32
+  fn 0x1e3f0 4573  __mesa_ClearDepth@8
+  fn 0x9868b 2  _neutral_Color4f@16
+  fn 0x34b2c 2818799  __mesa_EnableClientState@4
+  fn 0x34bb5 2804131  __mesa_DisableClientState@4
+thread 328 entries 1 outer 1 overlap 0 maxdepth 1 fns 1 fn_other 0
+  fn 0x1f41cb 1  _DllMain@12
+thread 428 entries 1 outer 1 overlap 0 maxdepth 1 fns 1 fn_other 0
+  fn 0x1f41cb 1  _DllMain@12
+thread 432 entries 1 outer 1 overlap 0 maxdepth 1 fns 1 fn_other 0
+  fn 0x1f41cb 1  _DllMain@12
+end

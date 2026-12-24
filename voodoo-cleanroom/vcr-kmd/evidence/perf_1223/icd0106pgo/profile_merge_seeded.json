@@ -1,0 +1,27 @@
+{
+ "a": {
+  "dir": "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/profiles/host-train",
+  "files": 145,
+  "runs": [
+   2
+  ],
+  "functions": 5184,
+  "with_counts": 769,
+  "arc_sum": 14091625529
+ },
+ "b": {
+  "dir": "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/profiles/seeded-merge",
+  "files": 145,
+  "runs": [
+   3
+  ],
+  "functions": 5184,
+  "with_counts": 769,
+  "arc_sum": 21138002894
+ },
+ "merge": {
+  "files_runs_grew": 145,
+  "files_runs_same": 0,
+  "files_lost_or_a_counter_shrank": 0
+ }
+}

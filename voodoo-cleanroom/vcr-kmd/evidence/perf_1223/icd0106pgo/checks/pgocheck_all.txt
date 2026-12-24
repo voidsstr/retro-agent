@@ -1,0 +1,114 @@
+pgo_build.sh --check on every DLL MD5SUMS lists (ICD 0.1.106 PGO step, after the review, 2026-12-23T20:14Z); reference 8b5f1da7
+
+== opengl32_retail_v0.1.106-audit_58f37749.dll
+PASS reference              opengl32_retail_v0.1.106_8b5f1da7.dll md5 8b5f1da7c7a72098219d5c37441ffd48
+PASS gl_version-tag         found ['[voodoo-cleanroom 0.1.106-thraudit]'], want [voodoo-cleanroom 0.1.106-thraudit]
+PASS exports                966 named (EAT 966); reference 966 named (EAT 966)
+PASS imports                196 imports, 1 beyond the reference's 195, each in the XP SP3 table of its DLL: kernel32.dll!CreateDirectoryA
+PASS no-sse2                6760 functions, 506601 instructions, 0 SSE2
+PASS athlon-xp-isa          0 instruction(s) of an extension past SSE2 the Athlon XP lacks; mnemonics the reference does not use (for the record): fidivl x1, sarl x2, xadd x1
+PASS no-crtfastmath         symbols none
+PASS instrumentation        -finstrument-functions hooks ['___cyg_profile_func_enter', '___cyg_profile_func_exit'], no __gcov_, no swap wrapper
+PASS no-lto-sections        sections: .bss .data .debug_abbrev .debug_aranges .debug_info .debug_line .debug_line_str .debug_loclists .debug_rnglists .debug_str .edata .eh_frame .idata .rdata .reloc .rsrc .text .tls
+PASS pe-fields              equal to the reference; .tls 8 (reference 8)
+size 3604784 bytes, md5 58f37749295cc70b98fa5f8e4ec5d4f4, ALL PASS
+rc 0
+
+== opengl32_retail_v0.1.106-gen_136444e9.dll
+PASS reference              opengl32_retail_v0.1.106_8b5f1da7.dll md5 8b5f1da7c7a72098219d5c37441ffd48
+PASS gl_version-tag         found ['[voodoo-cleanroom 0.1.106-pgogen]'], want [voodoo-cleanroom 0.1.106-pgogen]
+PASS exports                966 named (EAT 966); reference 966 named (EAT 966)
+PASS imports                209 imports, 14 beyond the reference's 195, each in the XP SP3 table of its DLL: kernel32.dll!CreateDirectoryA, msvcrt.dll!_access, msvcrt.dll!_close, msvcrt.dll!_fdopen, msvcrt.dll!_getpid, msvcrt.dll!_locking, msvcrt.dll!_mkdir, msvcrt.dll!_open, msvcrt.dll!atol, msvcrt.dll!feof, msvcrt.dll!fread, msvcrt.dll!fseek, msvcrt.dll!strcat, msvcrt.dll!strrchr
+PASS no-sse2                6077 functions, 667370 instructions, 0 SSE2
+PASS athlon-xp-isa          0 instruction(s) of an extension past SSE2 the Athlon XP lacks; mnemonics the reference does not use (for the record): cmpxchg8b x3, fdivrl x1
+PASS no-crtfastmath         symbols none
+PASS instrumentation        5220 __gcov_ symbols, swap wrapper ['___wrap_grBufferSwap@4'], no -finstrument-functions hook
+PASS no-lto-sections        sections: .bss .data .debug_abbrev .debug_aranges .debug_info .debug_line .debug_line_str .debug_loclists .debug_rnglists .debug_str .edata .eh_frame .idata .rdata .reloc .rsrc .text .tls
+PASS pe-fields              equal to the reference; .tls 8 (reference 8)
+size 6139899 bytes, md5 136444e953d30f40026e925548a178de, ALL PASS
+rc 0
+
+== opengl32_retail_v0.1.106-gen_fe275ffe.dll
+PASS reference              opengl32_retail_v0.1.106_8b5f1da7.dll md5 8b5f1da7c7a72098219d5c37441ffd48
+PASS gl_version-tag         found ['[voodoo-cleanroom 0.1.106-pgogen]'], want [voodoo-cleanroom 0.1.106-pgogen]
+PASS exports                966 named (EAT 966); reference 966 named (EAT 966)
+PASS imports                209 imports, 14 beyond the reference's 195, each in the XP SP3 table of its DLL: kernel32.dll!CreateDirectoryA, msvcrt.dll!_access, msvcrt.dll!_close, msvcrt.dll!_fdopen, msvcrt.dll!_getpid, msvcrt.dll!_locking, msvcrt.dll!_mkdir, msvcrt.dll!_open, msvcrt.dll!atol, msvcrt.dll!feof, msvcrt.dll!fread, msvcrt.dll!fseek, msvcrt.dll!strcat, msvcrt.dll!strrchr
+PASS no-sse2                6077 functions, 667370 instructions, 0 SSE2
+PASS athlon-xp-isa          0 instruction(s) of an extension past SSE2 the Athlon XP lacks; mnemonics the reference does not use (for the record): cmpxchg8b x3, fdivrl x1
+PASS no-crtfastmath         symbols none
+PASS instrumentation        5220 __gcov_ symbols, swap wrapper ['___wrap_grBufferSwap@4'], no -finstrument-functions hook
+PASS no-lto-sections        sections: .bss .data .debug_abbrev .debug_aranges .debug_info .debug_line .debug_line_str .debug_loclists .debug_rnglists .debug_str .edata .eh_frame .idata .rdata .reloc .rsrc .text .tls
+PASS pe-fields              equal to the reference; .tls 8 (reference 8)
+size 6139899 bytes, md5 fe275ffec899acf94ba2d3cea9b49e75, ALL PASS
+rc 0
+
+== opengl32_retail_v0.1.106-lto_4c96ce0c.dll
+PASS reference              opengl32_retail_v0.1.106_8b5f1da7.dll md5 8b5f1da7c7a72098219d5c37441ffd48
+PASS gl_version-tag         found ['[voodoo-cleanroom 0.1.106-lto]'], want [voodoo-cleanroom 0.1.106-lto]
+PASS exports                966 named (EAT 966); reference 966 named (EAT 966)
+PASS imports                194 imports, reference 195; dropped dead import(s): msvcrt.dll!exp (slot 0x6363e5ec unreferenced in the reference)
+PASS no-sse2                6096 functions, 412318 instructions, 0 SSE2
+PASS athlon-xp-isa          0 instruction(s) of an extension past SSE2 the Athlon XP lacks; mnemonics the reference does not use (for the record): fstcw x1, fsubl x1
+PASS no-crtfastmath         symbols none
+PASS instrumentation        no __gcov_, no __cyg_profile_func, no swap wrapper (found 0/0/0)
+PASS no-lto-sections        sections: .bss .data .debug_abbrev .debug_aranges .debug_info .debug_line .debug_line_str .debug_loclists .debug_rnglists .debug_str .edata .eh_frame .idata .rdata .reloc .rsrc .text .tls
+PASS pe-fields              equal to the reference; .tls 8 (reference 8)
+size 2978299 bytes, md5 4c96ce0c201a63cbdf3af20b466d12e6, ALL PASS
+rc 0
+
+== opengl32_retail_v0.1.106-pgo-host-hot_1ca764db.dll
+PASS reference              opengl32_retail_v0.1.106_8b5f1da7.dll md5 8b5f1da7c7a72098219d5c37441ffd48
+PASS gl_version-tag         found ['[voodoo-cleanroom 0.1.106-pgo-host-hot]'], want [voodoo-cleanroom 0.1.106-pgo-host-hot]
+PASS exports                966 named (EAT 966); reference 966 named (EAT 966)
+PASS imports                194 imports, reference 195; dropped dead import(s): msvcrt.dll!exp (slot 0x6363e5ec unreferenced in the reference)
+PASS no-sse2                6211 functions, 475750 instructions, 0 SSE2
+PASS athlon-xp-isa          0 instruction(s) of an extension past SSE2 the Athlon XP lacks; mnemonics the reference does not use (for the record): addw x1, cmpleps(xmm) x1, cmpltps(xmm) x2, cmpneqps(xmm) x8, fstcw x1, fsubl x1, rsqrtps(xmm) x3, sarl x1
+PASS no-crtfastmath         symbols none
+PASS instrumentation        no __gcov_, no __cyg_profile_func, no swap wrapper (found 0/0/0)
+PASS no-lto-sections        sections: .bss .data .debug_abbrev .debug_aranges .debug_info .debug_line .debug_line_str .debug_loclists .debug_rnglists .debug_str .edata .eh_frame .idata .rdata .reloc .rsrc .text .tls
+PASS pe-fields              equal to the reference; .tls 8 (reference 8)
+size 3287176 bytes, md5 1ca764db93e9fb27b4b00c49f5bad2dc, ALL PASS
+rc 0
+
+== opengl32_retail_v0.1.106-pgo-host-tg_8b3621c3.dll
+PASS reference              opengl32_retail_v0.1.106_8b5f1da7.dll md5 8b5f1da7c7a72098219d5c37441ffd48
+PASS gl_version-tag         found ['[voodoo-cleanroom 0.1.106-pgo-host-tg]'], want [voodoo-cleanroom 0.1.106-pgo-host-tg]
+PASS exports                966 named (EAT 966); reference 966 named (EAT 966)
+PASS imports                194 imports, reference 195; dropped dead import(s): msvcrt.dll!exp (slot 0x6363e5ec unreferenced in the reference)
+PASS no-sse2                6178 functions, 455987 instructions, 0 SSE2
+PASS athlon-xp-isa          0 instruction(s) of an extension past SSE2 the Athlon XP lacks; mnemonics the reference does not use (for the record): addw x1, cmpleps(xmm) x1, cmpltps(xmm) x2, cmpltss(xmm) x1, cmpneqps(xmm) x6, cmpnltss(xmm) x3, fcmovnb x1, fdivrl x1, fstcw x1, fsubl x1, rsqrtps(xmm) x1
+PASS no-crtfastmath         symbols none
+PASS instrumentation        no __gcov_, no __cyg_profile_func, no swap wrapper (found 0/0/0)
+PASS no-lto-sections        sections: .bss .data .debug_abbrev .debug_aranges .debug_info .debug_line .debug_line_str .debug_loclists .debug_rnglists .debug_str .edata .eh_frame .idata .rdata .reloc .rsrc .text .tls
+PASS pe-fields              equal to the reference; .tls 8 (reference 8)
+size 3187087 bytes, md5 8b3621c32cfbe60301f121fc3cb2235d, ALL PASS
+rc 0
+
+== opengl32_retail_v0.1.106-pgo-host_56551f39.dll
+PASS reference              opengl32_retail_v0.1.106_8b5f1da7.dll md5 8b5f1da7c7a72098219d5c37441ffd48
+PASS gl_version-tag         found ['[voodoo-cleanroom 0.1.106-pgo-host]'], want [voodoo-cleanroom 0.1.106-pgo-host]
+PASS exports                966 named (EAT 966); reference 966 named (EAT 966)
+PASS imports                194 imports, reference 195; dropped dead import(s): msvcrt.dll!exp (slot 0x6363e5ec unreferenced in the reference)
+PASS no-sse2                6178 functions, 456484 instructions, 0 SSE2
+PASS athlon-xp-isa          0 instruction(s) of an extension past SSE2 the Athlon XP lacks; mnemonics the reference does not use (for the record): addw x1, cmpleps(xmm) x1, cmpltps(xmm) x2, cmpltss(xmm) x1, cmpneqps(xmm) x7, cmpnltss(xmm) x3, fcmovnb x1, fdivrl x1, fstcw x1, fsubl x1, rsqrtps(xmm) x2
+PASS no-crtfastmath         symbols none
+PASS instrumentation        no __gcov_, no __cyg_profile_func, no swap wrapper (found 0/0/0)
+PASS no-lto-sections        sections: .bss .data .debug_abbrev .debug_aranges .debug_info .debug_line .debug_line_str .debug_loclists .debug_rnglists .debug_str .edata .eh_frame .idata .rdata .reloc .rsrc .text .tls
+PASS pe-fields              equal to the reference; .tls 8 (reference 8)
+size 3189135 bytes, md5 56551f390f6451d1de0c4cb7c4e0ad39, ALL PASS
+rc 0
+
+== opengl32_retail_v0.1.106-plain_8b5f1da7.dll
+PASS reference              opengl32_retail_v0.1.106_8b5f1da7.dll md5 8b5f1da7c7a72098219d5c37441ffd48
+PASS byte-identical         md5 8b5f1da7c7a72098219d5c37441ffd48, reference 8b5f1da7c7a72098219d5c37441ffd48
+PASS gl_version-tag         found ['[voodoo-cleanroom 0.1.106]'], want [voodoo-cleanroom 0.1.106]
+PASS exports                966 named (EAT 966); reference 966 named (EAT 966)
+PASS imports                195 imports, reference 195
+PASS no-sse2                5975 functions, 395915 instructions, 0 SSE2
+PASS athlon-xp-isa          0 instruction(s) of an extension past SSE2 the Athlon XP lacks; mnemonics the reference does not use (for the record): none
+PASS no-crtfastmath         symbols none
+PASS instrumentation        no __gcov_, no __cyg_profile_func, no swap wrapper (found 0/0/0)
+PASS no-lto-sections        sections: .bss .data .debug_abbrev .debug_aranges .debug_info .debug_line .debug_line_str .debug_loclists .debug_rnglists .debug_str .edata .eh_frame .idata .rdata .reloc .rsrc .text .tls
+PASS pe-fields              equal to the reference; .tls 8 (reference 8)
+size 2941498 bytes, md5 8b5f1da7c7a72098219d5c37441ffd48, ALL PASS
+rc 0

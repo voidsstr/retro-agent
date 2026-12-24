@@ -1,0 +1,23 @@
+LTO partitioning for the 0.1.106 ICD - measured 2026-12-23 on the dev host (32 threads), gcc 13-win32 (mingw)
+The same LTO IR objects (pgo_build.sh lto's), the same link line, SOURCE_DATE_EPOCH=1798009680, -o ../../lib/opengl32.dll
+(the -o STRING matters: --enable-auto-image-base hashes it into the ImageBase, 0x63380000 for "../../lib/opengl32.dll";
+the same link to another output name gives another base and ~84 KB of different bytes - every absolute address moves).
+
+                       link wall   link user   max RSS    size (bytes)  md5        lto_priv syms  exports
+-flto-partition=one     17.3 s      17.0 s     ~350 MB    2,978,299     4c96ce0c   54             966 = reference
+  (twice: 4c96ce0c both times; the same as both pgo_build.sh lto runs)
+default (balanced)       1.6 s      20.7 s      ~78 MB    3,011,520     a4b5d28a   1571           967 - FAILS the export check
+  (three times with -flto=auto and once with -flto=1: a4b5d28a every time - the job count does not change the output)
+
+Why partition=one:
+ 1. The balanced build's export table is WRONG: a partial-inlining clone of fxMesaDestroyContext is promoted to a
+    global (_fxMesaDestroyContext@4.part.0) so another partition can call it, and --kill-at strips everything from
+    the '@', so ld exports it as a SECOND "fxMesaDestroyContext" (967 exports). GetProcAddress on that name could
+    return the split-off tail of the function. partition=one keeps every clone local: 966 exports, names and ordinals
+    equal to 8b5f1da7's. pgocheck.py's export check refuses the balanced DLL.
+ 2. One LTRANS unit = the whole ICD compiled as one unit: the late IPA passes that only see their own unit (-fipa-ra,
+    the caller-saved-register knowledge of callees; function ordering) apply across all of it, with no static
+    promoted to a global (54 lto_priv renames, from same-named statics in different files, against 1571).
+ 3. Both are deterministic, so determinism does not decide it; the price of one partition is a 17 s serial link.
+-flto=auto is kept on the link (and -flto on every compile) so the IR is written once; with one partition it changes
+nothing (one LTRANS job), and the measurement above shows the job count never changes the output anyway.

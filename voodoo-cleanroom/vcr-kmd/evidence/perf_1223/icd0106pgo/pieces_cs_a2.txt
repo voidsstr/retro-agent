@@ -1,0 +1,1 @@
+all - cs_warm,cs_warm2,cs_warm3,cs_warm4,cs_a3,cs_a4

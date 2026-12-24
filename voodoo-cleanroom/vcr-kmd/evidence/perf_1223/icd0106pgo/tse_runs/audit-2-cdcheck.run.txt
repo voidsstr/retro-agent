@@ -1,0 +1,7 @@
+tsewine.sh audit-2 2026-12-23T14:53:28Z, 240 s
+icd 58f37749295cc70b98fa5f8e4ec5d4f4 /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/opengl32_retail_v0.1.106-audit_58f37749.dll
+glide3x.dll (recorder) cdab44346c0c75636cbb78a8f2f0cc30 /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/audit-1/rec/glide3x.dll
+SeriousSam.exe 1056ad7cd4dc6883bad2c59a3eece21d, CD-check file 1056ad7cd4dc6883bad2c59a3eece21d
+cd check: GetDriveTypeA(D:\)=5 (DRIVE_CDROM), fopen D:\Install\Bin\SeriousSam.exe ok
+tse: stopped after 240s (still running, as v1.05 never quits by itself)
+wall 255 s (container)

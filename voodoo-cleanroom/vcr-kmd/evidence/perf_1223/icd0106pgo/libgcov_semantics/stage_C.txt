@@ -1,0 +1,38 @@
+### stage C: hooklog
+periodic dump+reset swaps=10 dumps=1
+periodic dump+reset swaps=10 dumps=1
+DllMain PROCESS_DETACH reserved=00000001
+destructor (DLL_PROCESS_DETACH): dump swaps=10 dumps=1
+DllMain PROCESS_DETACH reserved=00000000
+destructor (DLL_PROCESS_DETACH): dump swaps=0 dumps=0
+### stage C: C:\pgo listing
+total 16
+drwxr-xr-x 2 root root 4096 Dec 23 13:33 .
+drwxr-xr-x 7 root root 4096 Dec 23 13:33 ..
+-rw-r--r-- 1 root root  188 Dec 23 13:33 sub#api.gcda
+-rw-r--r-- 1 root root  104 Dec 23 13:33 sub#work.gcda
+### stage C: gcov-dump -l sub#api.gcda
+C/sub#api.gcda:data:magic `gcda':version `B30*'
+C/sub#api.gcda:stamp 2736432837
+C/sub#api.gcda:checksum 3871638126
+C/sub#api.gcda:  a1000000:   8:OBJECT_SUMMARY runs=3, sum_max=400
+C/sub#api.gcda:  01000000:  12:FUNCTION ident=782050908, lineno_checksum=0x87225dca, cfg_checksum=0xb5b45dc6
+C/sub#api.gcda:    01a10000:  48:COUNTERS arcs 6 counts
+C/sub#api.gcda:                   0: 5 2 2 0 2 2 
+C/sub#api.gcda:    01af0000:   8:COUNTERS time_profiler 1 counts
+C/sub#api.gcda:                   0: 1 
+C/sub#api.gcda:  01000000:  12:FUNCTION ident=177447254, lineno_checksum=0x30b61c20, cfg_checksum=0xc0bbb23e
+C/sub#api.gcda:    01a10000:  16:COUNTERS arcs 2 counts
+C/sub#api.gcda:                   0: 12 12 
+C/sub#api.gcda:    01af0000:   8:COUNTERS time_profiler 1 counts
+C/sub#api.gcda:                   0: 2 
+### stage C: gcov-dump -l sub#work.gcda
+C/sub#work.gcda:data:magic `gcda':version `B30*'
+C/sub#work.gcda:stamp 2736432819
+C/sub#work.gcda:checksum 3948429232
+C/sub#work.gcda:  a1000000:   8:OBJECT_SUMMARY runs=3, sum_max=400
+C/sub#work.gcda:  01000000:  12:FUNCTION ident=1766846873, lineno_checksum=0x1409a079, cfg_checksum=0x7b43d724
+C/sub#work.gcda:    01a10000:  24:COUNTERS arcs 3 counts
+C/sub#work.gcda:                   0: 12 600 600 
+C/sub#work.gcda:    01af0000:   8:COUNTERS time_profiler 1 counts
+C/sub#work.gcda:                   0: 3 

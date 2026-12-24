@@ -1,0 +1,5 @@
+*.dll
+*.exe
+*.gcda
+# the kernel ring dumps are committed xz-compressed (ring_cfg5.txt.xz; `xz -dk` restores the file pgosum.py reads)
+ring_cfg5.txt

@@ -1,0 +1,1 @@
+TRAIN tq2_32_warm: COUNTED - quake2.exe: 1 process(es), 802 swaps, 2 dump line(s) incl. the detach dump, other_thread_swaps 0; context.gcda runs 1, fxdd.gcda runs 1; fxdd arcs +3127575

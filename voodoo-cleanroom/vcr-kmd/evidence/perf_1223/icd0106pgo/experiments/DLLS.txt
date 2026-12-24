@@ -1,0 +1,15 @@
+Bisection experiment DLLs (2026-12-23). Untracked; they stay in build/cand-pgo/experiments/. Each is pgo-host's make
+line (profile host-train) with one change. GL_VERSION tag 0.1.106-pgo-host, except flagx builds (0.1.106-x-<name>).
+Frame 2155 = streamcmp --set against vd-plain-1/2/3 (equivalence/doom3_demo1_f2155.json; permille1000: one run).
+
+file                                         md5                                    bytes  change -> frame 2155
+opengl32_v0.1.106-buildf3-hot_56551f39.dll   56551f390f6451d1de0c4cb7c4e0ad39     3189135  __attribute__((hot)) on build_f3 (source edit, reverted) -> byte-identical to pgo-host: no effect
+opengl32_v0.1.106-fpcontract-off_56551f39.dll 56551f390f6451d1de0c4cb7c4e0ad39     3189135  -ffp-contract=off on all 151 compiles -> byte-identical to pgo-host: no effect
+opengl32_v0.1.106-noprof-texgen_b71af3fe.dll b71af3fe49ff7ecf680484632ead3a79     3187087  t_vb_texgen.c + t_vb_texmat.c without the profile -> no unexplained difference
+opengl32_v0.1.106-noprof-texgenonly_8315366a.dll 8315366a40fa2fb9abfc2cfce60393e5     3187087  t_vb_texgen.c without the profile -> no unexplained difference (code = pgo-host-tg)
+opengl32_v0.1.106-noprof-texmat_92d24d7a.dll 92d24d7ab12316f522e68fc96e021b0f     3189647  t_vb_texmat.c without the profile -> the 980 geometry words
+opengl32_v0.1.106-noprof-tnl_9d015065.dll    9d01506584a4b9490e714dc123ae1b5e     3168086  all 24 tnl/*.c without the profile -> no unexplained difference
+opengl32_v0.1.106-null-wrapper_56551f39.dll  56551f390f6451d1de0c4cb7c4e0ad39     3189135  the compiler wrapper alone -> byte-identical to pgo-host
+opengl32_v0.1.106-permille1000_01f50860.dll  01f5086000175990024e08d8351e95a3     3287176  --param=hot-bb-count-ws-permille=1000 on compile+link -> no unexplained difference (code = pgo-host-hot)
+opengl32_v0.1.106-pgo-host-fxvbnovec_cb8895dd.dll cb8895ddfe1f75bbea1ae3d848b06e63     3188623  drivers/glide/fxvb.c -fno-tree-vectorize -> the 980 (+ the 6 game-side colour words)
+opengl32_v0.1.106-texgen-novec_42d0d854.dll  42d0d854a240481de7feef682490a2f7     3186575  t_vb_texgen.c with the profile + -fno-tree-vectorize -> the 980

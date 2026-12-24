@@ -1,0 +1,23 @@
+K_CONFIRM (pgosum.py) 5.4679; closed form sqrt(1.5)/(sqrt(2) tan(0.05 pi)) 5.4679
+closed forms: 2-run, no round effect: P(1x) 0.1959, P(K) 0.0409; worst case: P(1x) 0.2272, P(K) 0.0500
+
+B IS A - how often each rule says FASTER (200000 trials a row, seed 1):
+  layout  round sd  run sd     1x       K   confirm
+  4-run      0.000   1.000   0.026   0.000     0.000
+  4-run      0.500   1.000   0.043   0.001     0.000
+  4-run      1.000   1.000   0.075   0.001     0.001
+  4-run      2.000   1.000   0.126   0.003     0.003
+  4-run      1.000   0.001   0.228   0.050     0.050
+  2-run      0.000   1.000   0.195   0.041     0.033
+  2-run      0.500   1.000   0.202   0.042     0.035
+  2-run      1.000   1.000   0.212   0.046     0.041
+  2-run      2.000   1.000   0.222   0.048     0.047
+  2-run      1.000   0.001   0.228   0.050     0.050
+
+A REAL gain (round sd 0, run sd 1) - how often the confirm rule says FASTER (50000 trials a row):
+  layout  gain 1.0 sd  gain 2.0 sd  gain 4.0 sd  gain 8.0 sd
+  4-run         0.002        0.008        0.048        0.274
+  2-run         0.101        0.198        0.391        0.697
+
+KCONFIRM OK: every false-confirm rate is at most 5 % (+3 Monte Carlo sd)
+GUARD: nothing tried to leave the process (rc 0)

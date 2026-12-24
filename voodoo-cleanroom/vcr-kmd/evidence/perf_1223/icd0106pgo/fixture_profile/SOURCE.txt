@@ -1,0 +1,24 @@
+fixture_profile/ - the profile run_step.sh's DRY RUN builds B from (clean-room lane, 2026-12-23)
+
+host-train.tar.xz   the host profile of this folder's toolchain work, packed: one directory host-train/
+                    with 145 .gcda files (391,148 bytes) and pgo_status.txt (2,588 bytes)
+MD5SUMS.files       md5 of every file in host-train/ (the dry run checks the extract against it)
+MD5SUMS.tarball     md5 of host-train.tar.xz (df1742d0cd14a8dd6dccbcc12ba7b9ce)
+
+Where it came from: build/cand-pgo/profiles/host-train, written by the gen build 136444e9 (the
+reproducible gen build is fe275ffe; they differ only in coverage stamps and merge - README sections 1
+and 3) while DOOM 3 1.3 ran timedemo demo1 twice under Wine 8 (d3wine.sh, RETROGL_PGO_EVERY=500).
+profstat.py: 145 .gcda, runs [2], 5184 function records, 769 with non-zero arc counts, arc sum
+14091625529. pgo_status.txt: two DOOM3.exe processes (both pid 304 - Wine in a fresh container reuses
+the pid, so the step's per-cell check reads the lines APPENDED since the last check, never pids), 9
+periodic dumps and a detach dump each, other_thread_swaps 0.
+
+Why a tarball and not the .gcda files themselves: this folder's .gitignore drops *.gcda (and *.dll,
+*.exe), so loose files would never reach the repository; the tarball (74,132 bytes) can be committed.
+
+What the dry run does with it: extracts it into a scratch tree under build/cand-pgo/dryrun/, checks
+every file against MD5SUMS.files (145 .gcda + pgo_status.txt, the byte totals above), and runs
+`PGO_HOTALL=1 pgo_build.sh use <that copy> pgo124h` and `pgo_build.sh --check` on the scratch tree's
+own copy of pgo_build.sh, clone and reference DLL. The DLL that comes out is a stand-in for B in the
+dry run's ICD and plan checks; it is deleted with the scratch tree. It is NOT the .124 candidate: B
+is trained on .124 by the step itself.

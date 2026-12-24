@@ -1,0 +1,40 @@
+  file 'Levels\LevelsMP\Deathmatch\WeGotSkullsNBonesToo.wld' : 'We Got Skulls'n'Bones Too' spawn=0x00020000
+  file 'Levels\LevelsMP\Deathmatch\Yodeller.wld' : 'Yodeller' spawn=0x00020000
+  file 'Levels\LevelsMP\Intro.wld' : 'Intro' spawn=0x0001000f
+  file 'Levels\LevelsMP\Technology\TechTest.wld' : 'Technology Test' spawn=0x0001000f
+Reading demos directory...
+  Demos\auto-demo0001.dem
+  Demos\auto-demo0002.dem
+  Demos\auto-demo0003.dem
+  Demos\auto-demoMP0001.dem
+  Demos\auto-demoMP0002.dem
+
+* START NEW DISPLAY MODE ...
+  Starting display mode: 640x480xdesktop (window)
+  CDS: mode reset to original desktop settings
+
+Pixel Format Description:
+  Number:     6 (TYPE_RGBA)
+  Flags:      DRAW_TO_WINDOW SUPPORT_OPENGL DOUBLEBUFFER SWAP_COPY 
+  Color bits: 32 (8:8:8:8)
+  Depth bits: 24 (8 for stencil)
+
+
+* OpenGL context created: *----------------------------------
+  (Brian Paul, Mesa Glide v0.62 Voodoo5 (tm), 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.106-thraudit])
+
+All textures reloaded.
+
+Automatic 3D-board preferences adjustment...
+Detected: Brian Paul - Mesa Glide v0.62 Voodoo5 (tm) - 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.106-thraudit]
+Matching: *Voodoo5* (3Dfx Voodoo5)
+Different than last, applying new preferences.
+Mode: normal
+GLSET: Initial setup.
+All models reloaded.
+GLSET: Normal video preferences.
+All textures reloaded.
+All shadows uncached.
+Done.
+
+Started playing demo: Demos\auto-demo0001.dem

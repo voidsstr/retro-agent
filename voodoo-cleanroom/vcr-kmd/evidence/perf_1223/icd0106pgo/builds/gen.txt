@@ -1,0 +1,22 @@
+variant gen  (gen)  GL_VERSION tag [voodoo-cleanroom 0.1.106-pgogen]
+dll opengl32_retail_v0.1.106-gen_fe275ffe.dll  md5 fe275ffec899acf94ba2d3cea9b49e75  size 6139899 bytes
+built 20261223T160812Z by pgo_build.sh gen 
+clone HEAD b71c1e2 (base 88d45a2)
+toolchain i686-w64-mingw32-gcc (GCC) 13-win32 / GNU ld (GNU Binutils) 2.45.90.20260125
+SOURCE_DATE_EPOCH 1798009680 (8b5f1da7's link time)
+make CC=i686-w64-mingw32-gcc -fprofile-generate=C:/pgo -fprofile-prefix-path=/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/build/retro3dfx-gl/src/mesa -fprofile-update=single -frandom-seed=retrogl-0106-pgo-gen
+make LD=i686-w64-mingw32-gcc -fprofile-generate=C:/pgo -Wl,--wrap=grBufferSwap@4 /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/obj/fxpgo.o
+make AR=i686-w64-mingw32-ar rcu RANLIB=i686-w64-mingw32-ranlib (archives made: no)
+stock CFLAGS (Makefile.mgw): -Wall -O2 -ffast-math -march=pentium3 -mtune=pentium4 -mfpmath=sse -DNDEBUG + Mesa's -D/-I flags
+make wall time 5.0 s (-j24); compiler warnings 545; lto-type-mismatch/odr warnings 0
+checks (pgocheck.py):
+  PASS reference              opengl32_retail_v0.1.106_8b5f1da7.dll md5 8b5f1da7c7a72098219d5c37441ffd48
+  PASS gl_version-tag         found ['[voodoo-cleanroom 0.1.106-pgogen]'], want [voodoo-cleanroom 0.1.106-pgogen]
+  PASS exports                966 named (EAT 966); reference 966 named (EAT 966)
+  PASS imports                209 imports, 14 beyond the reference's 195, each in the XP SP3 table of its DLL: kernel32.dll!CreateDirectoryA, msvcrt.dll!_access, msvcrt.dll!_close, msvcrt.dll!_fdopen, msvcrt.dll!_getpid, msvcrt.dll!_locking, msvcrt.dll!_mkdir, msvcrt.dll!_open, msvcrt.dll!atol, msvcrt.dll!feof, msvcrt.dll!fread, msvcrt.dll!fseek, msvcrt.dll!strcat, msvcrt.dll!strrchr
+  PASS no-sse2                6077 functions, 667370 instructions, 0 SSE2
+  PASS no-crtfastmath         symbols none
+  PASS instrumentation        5220 __gcov_ symbols, swap wrapper ['___wrap_grBufferSwap@4'], no -finstrument-functions hook
+  PASS no-lto-sections        sections: .bss .data .debug_abbrev .debug_aranges .debug_info .debug_line .debug_line_str .debug_loclists .debug_rnglists .debug_str .edata .eh_frame .idata .rdata .reloc .rsrc .text .tls
+  PASS pe-fields              equal to the reference; .tls 8 (reference 8)
+  size 6139899 bytes, md5 fe275ffec899acf94ba2d3cea9b49e75, ALL PASS

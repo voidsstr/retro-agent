@@ -1,0 +1,26 @@
+pid 1376 quake2.exe: first swap (instrumented build, RETROGL_PGO_GEN) - swap 0, dumps 0, every 600, first-swap tid 1144, other_thread_swaps 0, 0 ms
+pid 1376 quake2.exe: dump+reset - swap 600, dumps 1, every 600, first-swap tid 1144, other_thread_swaps 0, 7078 ms
+pid 1376 quake2.exe: detach dump - swap 802, dumps 1, every 600, first-swap tid 1144, other_thread_swaps 0, 9140 ms
+pid 1196 WolfMP.exe: first swap (instrumented build, RETROGL_PGO_GEN) - swap 0, dumps 0, every 600, first-swap tid 1156, other_thread_swaps 0, 0 ms
+pid 1196 WolfMP.exe: detach dump - swap 507, dumps 0, every 600, first-swap tid 1156, other_thread_swaps 0, 34000 ms
+pid 1220 quake3.exe: first swap (instrumented build, RETROGL_PGO_GEN) - swap 0, dumps 0, every 600, first-swap tid 824, other_thread_swaps 0, 0 ms
+pid 1220 quake3.exe: dump+reset - swap 600, dumps 1, every 600, first-swap tid 824, other_thread_swaps 0, 11422 ms
+pid 1220 quake3.exe: dump+reset - swap 1200, dumps 2, every 600, first-swap tid 824, other_thread_swaps 0, 16922 ms
+pid 1220 quake3.exe: detach dump - swap 1294, dumps 2, every 600, first-swap tid 824, other_thread_swaps 0, 18282 ms
+pid 224 quake3.exe: first swap (instrumented build, RETROGL_PGO_GEN) - swap 0, dumps 0, every 600, first-swap tid 1700, other_thread_swaps 0, 0 ms
+pid 224 quake3.exe: dump+reset - swap 600, dumps 1, every 600, first-swap tid 1700, other_thread_swaps 0, 6094 ms
+pid 224 quake3.exe: dump+reset - swap 1200, dumps 2, every 600, first-swap tid 1700, other_thread_swaps 0, 10766 ms
+pid 224 quake3.exe: detach dump - swap 1294, dumps 2, every 600, first-swap tid 1700, other_thread_swaps 0, 11875 ms
+pid 208 SeriousSam.exe: first swap (instrumented build, RETROGL_PGO_GEN) - swap 0, dumps 0, every 600, first-swap tid 640, other_thread_swaps 0, 0 ms
+pid 208 SeriousSam.exe: dump+reset - swap 600, dumps 1, every 600, first-swap tid 640, other_thread_swaps 0, 28907 ms
+pid 208 SeriousSam.exe: dump+reset - swap 1200, dumps 2, every 600, first-swap tid 640, other_thread_swaps 0, 42750 ms
+pid 208 SeriousSam.exe: dump+reset - swap 1800, dumps 3, every 600, first-swap tid 640, other_thread_swaps 0, 59110 ms
+pid 208 SeriousSam.exe: dump+reset - swap 2400, dumps 4, every 600, first-swap tid 640, other_thread_swaps 0, 74704 ms
+pid 208 SeriousSam.exe: dump+reset - swap 3000, dumps 5, every 600, first-swap tid 640, other_thread_swaps 0, 92750 ms
+pid 208 SeriousSam.exe: dump+reset - swap 3600, dumps 6, every 600, first-swap tid 640, other_thread_swaps 0, 110204 ms
+pid 208 SeriousSam.exe: dump+reset - swap 4200, dumps 7, every 600, first-swap tid 640, other_thread_swaps 0, 122891 ms
+pid 208 SeriousSam.exe: dump+reset - swap 4800, dumps 8, every 600, first-swap tid 640, other_thread_swaps 0, 132782 ms
+pid 208 SeriousSam.exe: dump+reset - swap 5400, dumps 9, every 600, first-swap tid 640, other_thread_swaps 0, 145422 ms
+pid 208 SeriousSam.exe: dump+reset - swap 6000, dumps 10, every 600, first-swap tid 640, other_thread_swaps 0, 153907 ms
+pid 208 SeriousSam.exe: dump+reset - swap 6600, dumps 11, every 600, first-swap tid 640, other_thread_swaps 0, 163860 ms
+pid 208 SeriousSam.exe: dump+reset - swap 7200, dumps 12, every 600, first-swap tid 640, other_thread_swaps 0, 178672 ms

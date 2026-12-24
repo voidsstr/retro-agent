@@ -1,0 +1,5 @@
+pid 1376 quake2.exe: first swap (instrumented build, RETROGL_PGO_GEN) - swap 0, dumps 0, every 600, first-swap tid 1144, other_thread_swaps 0, 0 ms
+pid 1376 quake2.exe: dump+reset - swap 600, dumps 1, every 600, first-swap tid 1144, other_thread_swaps 0, 7078 ms
+pid 1376 quake2.exe: detach dump - swap 802, dumps 1, every 600, first-swap tid 1144, other_thread_swaps 0, 9140 ms
+pid 1196 WolfMP.exe: first swap (instrumented build, RETROGL_PGO_GEN) - swap 0, dumps 0, every 600, first-swap tid 1156, other_thread_swaps 0, 0 ms
+pid 1196 WolfMP.exe: detach dump - swap 507, dumps 0, every 600, first-swap tid 1156, other_thread_swaps 0, 34000 ms

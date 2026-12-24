@@ -1,0 +1,10 @@
+icd 8b5f1da7c7a72098219d5c37441ffd48 2941498 opengl32_retail_v0.1.106-plain_8b5f1da7.dll
+opengl32.dll in the tree 8b5f1da7c7a72098219d5c37441ffd48
+glide3x.dll (recorder) 4de039abe169c82891de81dcd00e5376, source 70a7e1b4ab58f2121e194477995c6579
+DOOM3.exe 7cd77c22b38c223ef1047083e374875a
+image retro-wine-gl:bookworm d1b913d86a3c, container icdpgo-plain-a
+pgo dir (none), RETROGL_PGO_EVERY (unset), vdump (none)
+doom3: exited rc=0 after 120s
+wall 134 s (container)
+2148 frames rendered in 86.6 seconds = 24.8 fps
+frames logged: 4573

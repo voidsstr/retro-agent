@@ -1,0 +1,40 @@
+Desktop settings...
+  Color Depth: 32bit
+  Screen: 1024x768
+  Virtual screen: 1024x768
+  Monitors directly reported: 1
+
+Current display: 'Wine Display Driver' version 1025 - 1024x768x32
+
+Initializing sound...
+  vorbisfile.dll loaded, ogg playing enabled
+MPX playing disabled: Cannot load amp11lib.dll.
+  Detected devices: 0
+
+
+WARNING: Gamma, brightness and contrast are not adjustable!
+
+IFeel mouse not found.
+Command line: '+script Scripts\pgoaudit.ini'
+
+  joysticks found: 16
+  joysticks allowed: 8
+  joy 1:  error 0x000000a5
+  joy 2:  error 0x000000a5
+  joy 3:  error 0x000000a5
+  joy 4:  error 0x000000a5
+  joy 5:  error 0x000000a5
+  joy 6:  error 0x000000a5
+  joy 7:  error 0x000000a5
+  joy 8:  error 0x000000a5
+Loading game library 'Z:\tse\Bin\GameMP.dll'...
+Cannot load variable from 'Data\Var\DefaultPlayer.var':
+Cannot open file `Z:\tse\Data\Var\DefaultPlayer.var' (No such file or directory) ()
+include "Scripts\PersistentSymbols.ini";
+<command>(1): Cannot load script file 'Scripts\PersistentSymbols.ini"': Cannot open file `Z:\tse\Scripts\PersistentSymbols.ini' (No such file or directory) ()
+Cannot load game settings:
+Cannot open file `Z:\tse\Data\SeriousSam.gms' (No such file or directory) ()
+  Using defaults
+SeriousSam is starting for the first time.
+If you experience any problems, please consult
+ReadMe file for troubleshooting information.

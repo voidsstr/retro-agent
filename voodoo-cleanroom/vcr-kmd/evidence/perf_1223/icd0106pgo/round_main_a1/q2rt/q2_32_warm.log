@@ -1,0 +1,20 @@
+[17:39:59] box 192.168.1.124 NSC-C543575F526  agent 1.106.2
+[17:40:00] crash dialogs suppressed: {'DoReport': '0x0', 'ShowUI': '0x0', 'ErrorMode': '0x2', 'VisualNotification': '0x0'}
+[17:40:00] gpu  vcr-kmd Voodoo 5 6000 (open driver)  64 MB  (0x121A:0x0009)
+[17:40:00] glide settings key: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide
+[17:40:00] quiescing background processes
+[17:40:01] matrix: 1 run(s)
+[17:40:01] capturing software versions (driver files, game binaries, OS, agent)
+[17:40:03]   Glide settings in force (env > HKCU > HKLM 3dfxvs\Device0\glide): FX_GLIDE_2PPC=1 FX_GLIDE_ALLOC_COLOR=-1 FX_GLIDE_ANALOG_SLI=1 FX_GLIDE_BPP=16 FX_GLIDE_LOD_BIAS=0 FX_GLIDE_LOD_DITHER=0 FX_GLIDE_SWAPINTERVAL=1 FX_GLIDE_SWAPPENDINGCOUNT=1 FX_GLIDE_TAA_TOGGLE_KEY=* FX_GL_16BPP_ZPRECISION=1 FX_GL_32BPP_ZPRECISION=1 FX_GL_COMPRESS_LEGACY_TEXTURES=1 FX_GL_FORCE_16BPP_TEXTURES=0 FX_GL_GUARDBAND_ENABLED=0 FX_GL_HSR=0 SSTH3_ALPHADITHERMODE=3 SSTH3_SLI_AA_CONFIGURATION=5
+[17:40:03]   every launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per cell> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) RETROGL_COLOR16=(unset) RETROGL_EMULATE=(unset) RETROGL_DOT3=(unset) RETROGL_CUBEMAP=(unset) RETROGL_STENCIL2S=(unset) RETROGL_ZBIAS=(unset) RETROGL_AA_LOD_BIAS=(unset) RETROGL_TNL_COMPACT=(unset) RETROGL_TNL_REUSE=(unset) RETROGL_VBO=(unset) FX_GLIDE_OSD=(blank: unset, over the Glide key) FX_GLIDE_OSD_KEY=(blank: unset, over the Glide key) FX_GLIDE_OSD_POS=(blank: unset, over the Glide key) FX_GLIDE_AA_FILTER=(blank: unset, over the Glide key) FX_GLIDE_AA_LOD_BIAS=(blank: unset, over the Glide key) FX_GLIDE_AA8_ROOKS=(blank: unset, over the Glide key) - a value above for one of these names does not reach a run
+[17:40:03]   Quake II: C:\Games\Quake2Complete\quake2.exe  362496 B  md5 57dd2cf4ba17
+[17:40:03]   glide3x: 1096413 B  md5 d2c099dcec69
+[17:40:03]   icd: 2646009 B  md5 8912a1388a15
+[17:40:03]   vcr_display: 140670 B  md5 52818d769bdd
+[17:40:03]   vcr_miniport: 138035 B  md5 acded001a955
+[17:40:03] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/round_main_a1/q2rt/q2_32_warm/versions.json
+[17:40:06]     quake2:retrogl loads icd C:\Games\Quake2Complete\retrogl.dll md5 8b5f1da7c7a7, glide3x C:\WINDOWS\system32\glide3x.dll md5 d2c099dcec69
+[17:40:06] [1/1]
+[17:40:12] --- Quake II [opengl-cleanroom-0.1.106]  1024x768x32  cfg=5 (4chip-noaa)
+[17:40:31]     -> 169.3 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=166MB
+[17:40:31] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/round_main_a1/q2rt/q2_32_warm/results.csv

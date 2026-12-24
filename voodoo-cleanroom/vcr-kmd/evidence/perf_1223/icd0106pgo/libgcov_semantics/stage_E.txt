@@ -1,0 +1,98 @@
+### stage E (2026-12-23): does libgcov 13 merge into a .gcda written by ANOTHER build of the same source?
+Sources: the stage A-D test DLL (libgcov_semantics/src: api.c, hook.c, work.c, drv.c), built with the same
+flags as stages A-D. pgot_A and pgot_B: the same source linked twice WITHOUT -frandom-seed (they differ in
+6 bytes: the coverage stamps). pgot_R1 and pgot_R2: built twice WITH -frandom-seed (byte-identical).
+
+d127475bfe82e425b34d8eb74379f146  pgot_A.dll
+af90dda0ad3931ec26cf2f91d054fbf8  pgot_B.dll
+dc6f73aa2acbead146c4afb54fdb894e  pgot_R1.dll
+dc6f73aa2acbead146c4afb54fdb894e  pgot_R2.dll
+
+### container half (Wine 8, retro-wine-gl:bookworm, --network none): stage_E_run.sh
+Each step copies one build to pgot.dll and runs "drv.exe <work calls> 0 0 free" (that many work calls, no
+swaps, then FreeLibrary: the gcov destructor dumps), then copies C:\pgo aside. E1-E3 use one C:\pgo; it is deleted before R1.
+
+### E1: pgot_A, 3 work calls - gcov-dump -l sub#api.gcda
+E1/sub#api.gcda:data:magic `gcda':version `B30*'
+E1/sub#api.gcda:stamp 2745637346
+E1/sub#api.gcda:checksum 3871638126
+E1/sub#api.gcda:  a1000000:   8:OBJECT_SUMMARY runs=1, sum_max=150
+E1/sub#api.gcda:  01000000:  12:FUNCTION ident=782050908, lineno_checksum=0x87225dca, cfg_checksum=0xb5b45dc6
+E1/sub#api.gcda:    01a10000:  48:COUNTERS arcs 6 counts
+E1/sub#api.gcda:                   0: 2 1 1 0 1 1 
+E1/sub#api.gcda:    01af0000:   8:COUNTERS time_profiler 1 counts
+E1/sub#api.gcda:                   0: 1 
+E1/sub#api.gcda:  01000000:  12:FUNCTION ident=177447254, lineno_checksum=0x30b61c20, cfg_checksum=0xc0bbb23e
+E1/sub#api.gcda:    01a10000:  16:COUNTERS arcs 2 counts
+E1/sub#api.gcda:                   0: 3 3 
+E1/sub#api.gcda:    01af0000:   8:COUNTERS time_profiler 1 counts
+E1/sub#api.gcda:                   0: 2 
+
+### E2: pgot_B, 2 work calls - gcov-dump -l sub#api.gcda
+E2/sub#api.gcda:data:magic `gcda':version `B30*'
+E2/sub#api.gcda:stamp 2745638974
+E2/sub#api.gcda:checksum 3871638126
+E2/sub#api.gcda:  a1000000:   8:OBJECT_SUMMARY runs=2, sum_max=250
+E2/sub#api.gcda:  01000000:  12:FUNCTION ident=782050908, lineno_checksum=0x87225dca, cfg_checksum=0xb5b45dc6
+E2/sub#api.gcda:    01a10000:  48:COUNTERS arcs 6 counts
+E2/sub#api.gcda:                   0: 4 2 2 0 2 2 
+E2/sub#api.gcda:    01af0000:   8:COUNTERS time_profiler 1 counts
+E2/sub#api.gcda:                   0: 1 
+E2/sub#api.gcda:  01000000:  12:FUNCTION ident=177447254, lineno_checksum=0x30b61c20, cfg_checksum=0xc0bbb23e
+E2/sub#api.gcda:    01a10000:  16:COUNTERS arcs 2 counts
+E2/sub#api.gcda:                   0: 5 5 
+E2/sub#api.gcda:    01af0000:   8:COUNTERS time_profiler 1 counts
+E2/sub#api.gcda:                   0: 2 
+
+### E3: pgot_A, 1 work call - gcov-dump -l sub#api.gcda
+E3/sub#api.gcda:data:magic `gcda':version `B30*'
+E3/sub#api.gcda:stamp 2745637346
+E3/sub#api.gcda:checksum 3871638126
+E3/sub#api.gcda:  a1000000:   8:OBJECT_SUMMARY runs=3, sum_max=300
+E3/sub#api.gcda:  01000000:  12:FUNCTION ident=782050908, lineno_checksum=0x87225dca, cfg_checksum=0xb5b45dc6
+E3/sub#api.gcda:    01a10000:  48:COUNTERS arcs 6 counts
+E3/sub#api.gcda:                   0: 6 3 3 0 3 3 
+E3/sub#api.gcda:    01af0000:   8:COUNTERS time_profiler 1 counts
+E3/sub#api.gcda:                   0: 1 
+E3/sub#api.gcda:  01000000:  12:FUNCTION ident=177447254, lineno_checksum=0x30b61c20, cfg_checksum=0xc0bbb23e
+E3/sub#api.gcda:    01a10000:  16:COUNTERS arcs 2 counts
+E3/sub#api.gcda:                   0: 6 6 
+E3/sub#api.gcda:    01af0000:   8:COUNTERS time_profiler 1 counts
+E3/sub#api.gcda:                   0: 2 
+
+### R1: pgot_R1, 3 work calls (fresh C:\pgo) - gcov-dump -l sub#api.gcda
+R1/sub#api.gcda:data:magic `gcda':version `B30*'
+R1/sub#api.gcda:stamp 4294967295
+R1/sub#api.gcda:checksum 3871638126
+R1/sub#api.gcda:  a1000000:   8:OBJECT_SUMMARY runs=1, sum_max=150
+R1/sub#api.gcda:  01000000:  12:FUNCTION ident=782050908, lineno_checksum=0x87225dca, cfg_checksum=0xb5b45dc6
+R1/sub#api.gcda:    01a10000:  48:COUNTERS arcs 6 counts
+R1/sub#api.gcda:                   0: 2 1 1 0 1 1 
+R1/sub#api.gcda:    01af0000:   8:COUNTERS time_profiler 1 counts
+R1/sub#api.gcda:                   0: 1 
+R1/sub#api.gcda:  01000000:  12:FUNCTION ident=177447254, lineno_checksum=0x30b61c20, cfg_checksum=0xc0bbb23e
+R1/sub#api.gcda:    01a10000:  16:COUNTERS arcs 2 counts
+R1/sub#api.gcda:                   0: 3 3 
+R1/sub#api.gcda:    01af0000:   8:COUNTERS time_profiler 1 counts
+R1/sub#api.gcda:                   0: 2 
+
+### R2: pgot_R2, 2 work calls - gcov-dump -l sub#api.gcda
+R2/sub#api.gcda:data:magic `gcda':version `B30*'
+R2/sub#api.gcda:stamp 4294967295
+R2/sub#api.gcda:checksum 3871638126
+R2/sub#api.gcda:  a1000000:   8:OBJECT_SUMMARY runs=2, sum_max=250
+R2/sub#api.gcda:  01000000:  12:FUNCTION ident=782050908, lineno_checksum=0x87225dca, cfg_checksum=0xb5b45dc6
+R2/sub#api.gcda:    01a10000:  48:COUNTERS arcs 6 counts
+R2/sub#api.gcda:                   0: 4 2 2 0 2 2 
+R2/sub#api.gcda:    01af0000:   8:COUNTERS time_profiler 1 counts
+R2/sub#api.gcda:                   0: 1 
+R2/sub#api.gcda:  01000000:  12:FUNCTION ident=177447254, lineno_checksum=0x30b61c20, cfg_checksum=0xc0bbb23e
+R2/sub#api.gcda:    01a10000:  16:COUNTERS arcs 2 counts
+R2/sub#api.gcda:                   0: 5 5 
+R2/sub#api.gcda:    01af0000:   8:COUNTERS time_profiler 1 counts
+R2/sub#api.gcda:                   0: 2 
+
+### verdict
+E1 -> E2 -> E3: runs 1 -> 2 -> 3 and sum_max 150 -> 250 -> 300 across two builds whose stamps differ: libgcov merges
+across builds of the same source; the file carries the stamp of the last writer. R1 -> R2: with -frandom-seed
+the stamp is 0xffffffff (4294967295) in both builds, which are byte-identical, and they merge the same way.

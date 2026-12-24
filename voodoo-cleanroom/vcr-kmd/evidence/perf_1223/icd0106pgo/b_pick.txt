@@ -1,0 +1,9 @@
+v56k_bench CLEANROOM_ICD = /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll
+  md5 5599d4d2  build tag 0.1.106-pgo124h
+  the box before it: quake2complete\retrogl.dll 0.1.106, quake3-teamarena\retrogl.dll 0.1.106, system32\retroicd.dll 0.1.106
+  stage quake2:retrogl   (the guard reads retrogl.dll 0.1.106, retroicd.dll 0.1.106): allowed
+  stage quake2:retrogl   (the guard reads retrogl.dll 0.1.106-pgo124h, retroicd.dll 0.1.106): allowed  (x9)
+  stage rtcw:retrogl     (the guard reads retroicd.dll 0.1.106): allowed
+  stage rtcw:retrogl     (the guard reads retroicd.dll 0.1.106-pgo124h): allowed  (x9)
+  V56K_ALLOW_ICD_DOWNGRADE unset; needed here: no
+GUARD: nothing tried to leave the process (rc 0)

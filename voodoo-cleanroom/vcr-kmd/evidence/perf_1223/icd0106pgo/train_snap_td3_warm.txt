@@ -1,0 +1,1 @@
+TRAIN td3_warm: COUNTED - DOOM3.exe: 1 process(es), 8400 swaps, 14 dump line(s) (no detach dump: closed by force?), other_thread_swaps 0; context.gcda runs 6, fxdd.gcda runs 6; fxdd arcs +80759194

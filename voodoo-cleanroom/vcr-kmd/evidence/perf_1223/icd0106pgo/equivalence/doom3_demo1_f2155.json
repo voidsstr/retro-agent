@@ -1,0 +1,1480 @@
+{
+ "frame": 2155,
+ "base": [
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-1",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-2",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-3"
+ ],
+ "cand": [
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-4",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-5",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-c2",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-c4",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-lto-1",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-lto-2",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-lto-3",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-1",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-2",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-tg-1",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-tg-2",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-fxvbnovec",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-noprof-tnl",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-noprof-texgen",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-noprof-texmat",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-noprof-texgenonly",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-texgen-novec",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-permille1000",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-hot-1",
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-hot-2"
+ ],
+ "frames_txt_vs_base0": {
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-2": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2129,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-3": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2128,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-4": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2129,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-5": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2128,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-c2": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2127,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-c4": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2113,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-lto-1": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2126,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-lto-2": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2125,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-lto-3": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2125,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-1": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2396,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-2": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2397,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-tg-1": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2126,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-tg-2": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2127,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-fxvbnovec": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2396,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-noprof-tnl": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 1856,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-noprof-texgen": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2126,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-noprof-texmat": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2397,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-noprof-texgenonly": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2127,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-texgen-novec": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2397,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-permille1000": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2126,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-hot-1": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2129,
+   "of": 2419
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-hot-2": {
+   "frames_before_2155_differing": 0,
+   "first": [],
+   "frames_from_2155_differing": 2125,
+   "of": 2419
+  }
+ },
+ "calls": 20526,
+ "words": 1795664,
+ "base_variance": {
+  "words": 11753,
+  "by_param": {
+   "pargb": 11753
+  },
+  "state_entries": 0,
+  "state_by_entry": {}
+ },
+ "candidates": {
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-4": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 11753,
+   "explained": 11753,
+   "unexplained": 0,
+   "unexplained_by_param": {},
+   "unexplained_max": {},
+   "unexplained_examples": [],
+   "state_entries_differing": 0,
+   "state_unexplained": 0,
+   "state_unexplained_examples": [],
+   "unexplained_geometry_words": 0,
+   "unexplained_colour_words": 0,
+   "unexplained_packed_colour_max_channel_delta": 0,
+   "state_unexplained_colour": 0,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 0,
+   "verdict": "NO UNEXPLAINED DIFFERENCE at frame 2155"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-5": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 0,
+   "explained": 0,
+   "unexplained": 0,
+   "unexplained_by_param": {},
+   "unexplained_max": {},
+   "unexplained_examples": [],
+   "state_entries_differing": 0,
+   "state_unexplained": 0,
+   "state_unexplained_examples": [],
+   "unexplained_geometry_words": 0,
+   "unexplained_colour_words": 0,
+   "unexplained_packed_colour_max_channel_delta": 0,
+   "state_unexplained_colour": 0,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 0,
+   "verdict": "NO UNEXPLAINED DIFFERENCE at frame 2155"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-c2": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 11485,
+   "explained": 11485,
+   "unexplained": 0,
+   "unexplained_by_param": {},
+   "unexplained_max": {},
+   "unexplained_examples": [],
+   "state_entries_differing": 0,
+   "state_unexplained": 0,
+   "state_unexplained_examples": [],
+   "unexplained_geometry_words": 0,
+   "unexplained_colour_words": 0,
+   "unexplained_packed_colour_max_channel_delta": 0,
+   "state_unexplained_colour": 0,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 0,
+   "verdict": "NO UNEXPLAINED DIFFERENCE at frame 2155"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-plain-c4": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 0,
+   "explained": 0,
+   "unexplained": 0,
+   "unexplained_by_param": {},
+   "unexplained_max": {},
+   "unexplained_examples": [],
+   "state_entries_differing": 0,
+   "state_unexplained": 0,
+   "state_unexplained_examples": [],
+   "unexplained_geometry_words": 0,
+   "unexplained_colour_words": 0,
+   "unexplained_packed_colour_max_channel_delta": 0,
+   "state_unexplained_colour": 0,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 0,
+   "verdict": "NO UNEXPLAINED DIFFERENCE at frame 2155"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-lto-1": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 6,
+   "explained": 0,
+   "unexplained": 6,
+   "unexplained_by_param": {
+    "pargb": 6
+   },
+   "unexplained_max": {
+    "pargb": {
+     "ulp_or_int_delta": 263173,
+     "base": NaN,
+     "cand": NaN,
+     "call": 24562,
+     "vertex": 0
+    }
+   },
+   "unexplained_examples": [
+    {
+     "call": 24562,
+     "vertex": 0,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 1,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 2,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 3,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 4,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 5,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    }
+   ],
+   "state_entries_differing": 6,
+   "state_unexplained": 6,
+   "state_unexplained_examples": [
+    {
+     "call_index": 20329,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    },
+    {
+     "call_index": 20330,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    },
+    {
+     "call_index": 20331,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    },
+    {
+     "call_index": 20332,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    },
+    {
+     "call_index": 20333,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    },
+    {
+     "call_index": 20334,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    }
+   ],
+   "unexplained_geometry_words": 0,
+   "unexplained_colour_words": 6,
+   "unexplained_packed_colour_max_channel_delta": 5,
+   "state_unexplained_colour": 6,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 5,
+   "verdict": "COLOUR ONLY at frame 2155: 6 packed/float colour words (max channel delta 5), 6 colour state entries (max channel delta 5); every geometry word and other state entry equal"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-lto-2": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 11759,
+   "explained": 11753,
+   "unexplained": 6,
+   "unexplained_by_param": {
+    "pargb": 6
+   },
+   "unexplained_max": {
+    "pargb": {
+     "ulp_or_int_delta": 263173,
+     "base": NaN,
+     "cand": NaN,
+     "call": 24562,
+     "vertex": 0
+    }
+   },
+   "unexplained_examples": [
+    {
+     "call": 24562,
+     "vertex": 0,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 1,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 2,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 3,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 4,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 5,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    }
+   ],
+   "state_entries_differing": 6,
+   "state_unexplained": 6,
+   "state_unexplained_examples": [
+    {
+     "call_index": 20329,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a86"
+    },
+    {
+     "call_index": 20330,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a86"
+    },
+    {
+     "call_index": 20331,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a86"
+    },
+    {
+     "call_index": 20332,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a86"
+    },
+    {
+     "call_index": 20333,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a86"
+    },
+    {
+     "call_index": 20334,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a86"
+    }
+   ],
+   "unexplained_geometry_words": 0,
+   "unexplained_colour_words": 6,
+   "unexplained_packed_colour_max_channel_delta": 5,
+   "state_unexplained_colour": 6,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 5,
+   "verdict": "COLOUR ONLY at frame 2155: 6 packed/float colour words (max channel delta 5), 6 colour state entries (max channel delta 5); every geometry word and other state entry equal"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-lto-3": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 11753,
+   "explained": 11753,
+   "unexplained": 0,
+   "unexplained_by_param": {},
+   "unexplained_max": {},
+   "unexplained_examples": [],
+   "state_entries_differing": 0,
+   "state_unexplained": 0,
+   "state_unexplained_examples": [],
+   "unexplained_geometry_words": 0,
+   "unexplained_colour_words": 0,
+   "unexplained_packed_colour_max_channel_delta": 0,
+   "state_unexplained_colour": 0,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 0,
+   "verdict": "NO UNEXPLAINED DIFFERENCE at frame 2155"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-1": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 12733,
+   "explained": 11753,
+   "unexplained": 980,
+   "unexplained_by_param": {
+    "st0": 310,
+    "st1": 310,
+    "q0": 175,
+    "q1": 175,
+    "xy": 5,
+    "q": 5
+   },
+   "unexplained_max": {
+    "st0": {
+     "ulp_or_int_delta": 13,
+     "base": 1.6939666271209717,
+     "cand": 1.6939681768417358,
+     "call": 24717,
+     "vertex": 2
+    },
+    "st1": {
+     "ulp_or_int_delta": 13,
+     "base": 1.6939666271209717,
+     "cand": 1.6939681768417358,
+     "call": 24717,
+     "vertex": 2
+    },
+    "q0": {
+     "ulp_or_int_delta": 13,
+     "base": 0.006617057137191296,
+     "cand": 0.006617063190788031,
+     "call": 24717,
+     "vertex": 2
+    },
+    "q1": {
+     "ulp_or_int_delta": 13,
+     "base": 0.006617057137191296,
+     "cand": 0.006617063190788031,
+     "call": 24717,
+     "vertex": 2
+    },
+    "xy": {
+     "ulp_or_int_delta": 9,
+     "base": 256.06329345703125,
+     "cand": 256.0630187988281,
+     "call": 24717,
+     "vertex": 2
+    },
+    "q": {
+     "ulp_or_int_delta": 8,
+     "base": 0.008476745337247849,
+     "cand": 0.008476752787828445,
+     "call": 24717,
+     "vertex": 2
+    }
+   },
+   "unexplained_examples": [
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "st0",
+     "word": 0,
+     "base_hex": "3f362bb8",
+     "cand_hex": "3f362bb6"
+    },
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "st0",
+     "word": 1,
+     "base_hex": "4014d17a",
+     "cand_hex": "4014d178"
+    },
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "st1",
+     "word": 0,
+     "base_hex": "3f362bb8",
+     "cand_hex": "3f362bb6"
+    },
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "st1",
+     "word": 1,
+     "base_hex": "4014d17a",
+     "cand_hex": "4014d178"
+    },
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "q0",
+     "word": 0,
+     "base_hex": "3c1576b4",
+     "cand_hex": "3c1576b3"
+    },
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "q1",
+     "word": 0,
+     "base_hex": "3c1576b4",
+     "cand_hex": "3c1576b3"
+    }
+   ],
+   "state_entries_differing": 0,
+   "state_unexplained": 0,
+   "state_unexplained_examples": [],
+   "unexplained_geometry_words": 980,
+   "unexplained_colour_words": 0,
+   "unexplained_packed_colour_max_channel_delta": 0,
+   "state_unexplained_colour": 0,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 0,
+   "verdict": "UNEXPLAINED at frame 2155: 980 geometry words, 0 colour words, 0 non-colour state entries"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-2": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 12739,
+   "explained": 11753,
+   "unexplained": 986,
+   "unexplained_by_param": {
+    "pargb": 6,
+    "st0": 310,
+    "st1": 310,
+    "q0": 175,
+    "q1": 175,
+    "xy": 5,
+    "q": 5
+   },
+   "unexplained_max": {
+    "pargb": {
+     "ulp_or_int_delta": 263173,
+     "base": NaN,
+     "cand": NaN,
+     "call": 24562,
+     "vertex": 0
+    },
+    "st0": {
+     "ulp_or_int_delta": 13,
+     "base": 1.6939666271209717,
+     "cand": 1.6939681768417358,
+     "call": 24717,
+     "vertex": 2
+    },
+    "st1": {
+     "ulp_or_int_delta": 13,
+     "base": 1.6939666271209717,
+     "cand": 1.6939681768417358,
+     "call": 24717,
+     "vertex": 2
+    },
+    "q0": {
+     "ulp_or_int_delta": 13,
+     "base": 0.006617057137191296,
+     "cand": 0.006617063190788031,
+     "call": 24717,
+     "vertex": 2
+    },
+    "q1": {
+     "ulp_or_int_delta": 13,
+     "base": 0.006617057137191296,
+     "cand": 0.006617063190788031,
+     "call": 24717,
+     "vertex": 2
+    },
+    "xy": {
+     "ulp_or_int_delta": 9,
+     "base": 256.06329345703125,
+     "cand": 256.0630187988281,
+     "call": 24717,
+     "vertex": 2
+    },
+    "q": {
+     "ulp_or_int_delta": 8,
+     "base": 0.008476745337247849,
+     "cand": 0.008476752787828445,
+     "call": 24717,
+     "vertex": 2
+    }
+   },
+   "unexplained_examples": [
+    {
+     "call": 24562,
+     "vertex": 0,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 1,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 2,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 3,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 4,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 5,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    }
+   ],
+   "state_entries_differing": 6,
+   "state_unexplained": 6,
+   "state_unexplained_examples": [
+    {
+     "call_index": 20329,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a86"
+    },
+    {
+     "call_index": 20330,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a86"
+    },
+    {
+     "call_index": 20331,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a86"
+    },
+    {
+     "call_index": 20332,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a86"
+    },
+    {
+     "call_index": 20333,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a86"
+    },
+    {
+     "call_index": 20334,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a86"
+    }
+   ],
+   "unexplained_geometry_words": 980,
+   "unexplained_colour_words": 6,
+   "unexplained_packed_colour_max_channel_delta": 5,
+   "state_unexplained_colour": 6,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 5,
+   "verdict": "UNEXPLAINED at frame 2155: 980 geometry words, 6 colour words, 0 non-colour state entries"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-tg-1": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 274,
+   "explained": 268,
+   "unexplained": 6,
+   "unexplained_by_param": {
+    "pargb": 6
+   },
+   "unexplained_max": {
+    "pargb": {
+     "ulp_or_int_delta": 263173,
+     "base": NaN,
+     "cand": NaN,
+     "call": 24562,
+     "vertex": 0
+    }
+   },
+   "unexplained_examples": [
+    {
+     "call": 24562,
+     "vertex": 0,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 1,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 2,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 3,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 4,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 5,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    }
+   ],
+   "state_entries_differing": 6,
+   "state_unexplained": 6,
+   "state_unexplained_examples": [
+    {
+     "call_index": 20329,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    },
+    {
+     "call_index": 20330,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    },
+    {
+     "call_index": 20331,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    },
+    {
+     "call_index": 20332,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    },
+    {
+     "call_index": 20333,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    },
+    {
+     "call_index": 20334,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    }
+   ],
+   "unexplained_geometry_words": 0,
+   "unexplained_colour_words": 6,
+   "unexplained_packed_colour_max_channel_delta": 5,
+   "state_unexplained_colour": 6,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 5,
+   "verdict": "COLOUR ONLY at frame 2155: 6 packed/float colour words (max channel delta 5), 6 colour state entries (max channel delta 5); every geometry word and other state entry equal"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-tg-2": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 0,
+   "explained": 0,
+   "unexplained": 0,
+   "unexplained_by_param": {},
+   "unexplained_max": {},
+   "unexplained_examples": [],
+   "state_entries_differing": 0,
+   "state_unexplained": 0,
+   "state_unexplained_examples": [],
+   "unexplained_geometry_words": 0,
+   "unexplained_colour_words": 0,
+   "unexplained_packed_colour_max_channel_delta": 0,
+   "state_unexplained_colour": 0,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 0,
+   "verdict": "NO UNEXPLAINED DIFFERENCE at frame 2155"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-fxvbnovec": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 986,
+   "explained": 0,
+   "unexplained": 986,
+   "unexplained_by_param": {
+    "pargb": 6,
+    "st0": 310,
+    "st1": 310,
+    "q0": 175,
+    "q1": 175,
+    "xy": 5,
+    "q": 5
+   },
+   "unexplained_max": {
+    "pargb": {
+     "ulp_or_int_delta": 263173,
+     "base": NaN,
+     "cand": NaN,
+     "call": 24562,
+     "vertex": 0
+    },
+    "st0": {
+     "ulp_or_int_delta": 13,
+     "base": 1.6939666271209717,
+     "cand": 1.6939681768417358,
+     "call": 24717,
+     "vertex": 2
+    },
+    "st1": {
+     "ulp_or_int_delta": 13,
+     "base": 1.6939666271209717,
+     "cand": 1.6939681768417358,
+     "call": 24717,
+     "vertex": 2
+    },
+    "q0": {
+     "ulp_or_int_delta": 13,
+     "base": 0.006617057137191296,
+     "cand": 0.006617063190788031,
+     "call": 24717,
+     "vertex": 2
+    },
+    "q1": {
+     "ulp_or_int_delta": 13,
+     "base": 0.006617057137191296,
+     "cand": 0.006617063190788031,
+     "call": 24717,
+     "vertex": 2
+    },
+    "xy": {
+     "ulp_or_int_delta": 9,
+     "base": 256.06329345703125,
+     "cand": 256.0630187988281,
+     "call": 24717,
+     "vertex": 2
+    },
+    "q": {
+     "ulp_or_int_delta": 8,
+     "base": 0.008476745337247849,
+     "cand": 0.008476752787828445,
+     "call": 24717,
+     "vertex": 2
+    }
+   },
+   "unexplained_examples": [
+    {
+     "call": 24562,
+     "vertex": 0,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 1,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 2,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 3,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 4,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    },
+    {
+     "call": 24562,
+     "vertex": 5,
+     "param": "pargb",
+     "word": 0,
+     "base_hex": "ff83969f",
+     "cand_hex": "ff879aa4"
+    }
+   ],
+   "state_entries_differing": 6,
+   "state_unexplained": 6,
+   "state_unexplained_examples": [
+    {
+     "call_index": 20329,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    },
+    {
+     "call_index": 20330,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    },
+    {
+     "call_index": 20331,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    },
+    {
+     "call_index": 20332,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    },
+    {
+     "call_index": 20333,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    },
+    {
+     "call_index": 20334,
+     "entry": "8/0",
+     "fn": "grConstantColorValueExt",
+     "base": "0,ff9f9582",
+     "cand": "0,ffa39a82"
+    }
+   ],
+   "unexplained_geometry_words": 980,
+   "unexplained_colour_words": 6,
+   "unexplained_packed_colour_max_channel_delta": 5,
+   "state_unexplained_colour": 6,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 5,
+   "verdict": "UNEXPLAINED at frame 2155: 980 geometry words, 6 colour words, 0 non-colour state entries"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-noprof-tnl": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 11753,
+   "explained": 11753,
+   "unexplained": 0,
+   "unexplained_by_param": {},
+   "unexplained_max": {},
+   "unexplained_examples": [],
+   "state_entries_differing": 0,
+   "state_unexplained": 0,
+   "state_unexplained_examples": [],
+   "unexplained_geometry_words": 0,
+   "unexplained_colour_words": 0,
+   "unexplained_packed_colour_max_channel_delta": 0,
+   "state_unexplained_colour": 0,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 0,
+   "verdict": "NO UNEXPLAINED DIFFERENCE at frame 2155"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-noprof-texgen": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 11753,
+   "explained": 11753,
+   "unexplained": 0,
+   "unexplained_by_param": {},
+   "unexplained_max": {},
+   "unexplained_examples": [],
+   "state_entries_differing": 0,
+   "state_unexplained": 0,
+   "state_unexplained_examples": [],
+   "unexplained_geometry_words": 0,
+   "unexplained_colour_words": 0,
+   "unexplained_packed_colour_max_channel_delta": 0,
+   "state_unexplained_colour": 0,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 0,
+   "verdict": "NO UNEXPLAINED DIFFERENCE at frame 2155"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-noprof-texmat": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 12733,
+   "explained": 11753,
+   "unexplained": 980,
+   "unexplained_by_param": {
+    "st0": 310,
+    "st1": 310,
+    "q0": 175,
+    "q1": 175,
+    "xy": 5,
+    "q": 5
+   },
+   "unexplained_max": {
+    "st0": {
+     "ulp_or_int_delta": 13,
+     "base": 1.6939666271209717,
+     "cand": 1.6939681768417358,
+     "call": 24717,
+     "vertex": 2
+    },
+    "st1": {
+     "ulp_or_int_delta": 13,
+     "base": 1.6939666271209717,
+     "cand": 1.6939681768417358,
+     "call": 24717,
+     "vertex": 2
+    },
+    "q0": {
+     "ulp_or_int_delta": 13,
+     "base": 0.006617057137191296,
+     "cand": 0.006617063190788031,
+     "call": 24717,
+     "vertex": 2
+    },
+    "q1": {
+     "ulp_or_int_delta": 13,
+     "base": 0.006617057137191296,
+     "cand": 0.006617063190788031,
+     "call": 24717,
+     "vertex": 2
+    },
+    "xy": {
+     "ulp_or_int_delta": 9,
+     "base": 256.06329345703125,
+     "cand": 256.0630187988281,
+     "call": 24717,
+     "vertex": 2
+    },
+    "q": {
+     "ulp_or_int_delta": 8,
+     "base": 0.008476745337247849,
+     "cand": 0.008476752787828445,
+     "call": 24717,
+     "vertex": 2
+    }
+   },
+   "unexplained_examples": [
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "st0",
+     "word": 0,
+     "base_hex": "3f362bb8",
+     "cand_hex": "3f362bb6"
+    },
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "st0",
+     "word": 1,
+     "base_hex": "4014d17a",
+     "cand_hex": "4014d178"
+    },
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "st1",
+     "word": 0,
+     "base_hex": "3f362bb8",
+     "cand_hex": "3f362bb6"
+    },
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "st1",
+     "word": 1,
+     "base_hex": "4014d17a",
+     "cand_hex": "4014d178"
+    },
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "q0",
+     "word": 0,
+     "base_hex": "3c1576b4",
+     "cand_hex": "3c1576b3"
+    },
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "q1",
+     "word": 0,
+     "base_hex": "3c1576b4",
+     "cand_hex": "3c1576b3"
+    }
+   ],
+   "state_entries_differing": 0,
+   "state_unexplained": 0,
+   "state_unexplained_examples": [],
+   "unexplained_geometry_words": 980,
+   "unexplained_colour_words": 0,
+   "unexplained_packed_colour_max_channel_delta": 0,
+   "state_unexplained_colour": 0,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 0,
+   "verdict": "UNEXPLAINED at frame 2155: 980 geometry words, 0 colour words, 0 non-colour state entries"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-noprof-texgenonly": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 268,
+   "explained": 268,
+   "unexplained": 0,
+   "unexplained_by_param": {},
+   "unexplained_max": {},
+   "unexplained_examples": [],
+   "state_entries_differing": 0,
+   "state_unexplained": 0,
+   "state_unexplained_examples": [],
+   "unexplained_geometry_words": 0,
+   "unexplained_colour_words": 0,
+   "unexplained_packed_colour_max_channel_delta": 0,
+   "state_unexplained_colour": 0,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 0,
+   "verdict": "NO UNEXPLAINED DIFFERENCE at frame 2155"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-texgen-novec": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 1248,
+   "explained": 268,
+   "unexplained": 980,
+   "unexplained_by_param": {
+    "st0": 310,
+    "st1": 310,
+    "q0": 175,
+    "q1": 175,
+    "xy": 5,
+    "q": 5
+   },
+   "unexplained_max": {
+    "st0": {
+     "ulp_or_int_delta": 13,
+     "base": 1.6939666271209717,
+     "cand": 1.6939681768417358,
+     "call": 24717,
+     "vertex": 2
+    },
+    "st1": {
+     "ulp_or_int_delta": 13,
+     "base": 1.6939666271209717,
+     "cand": 1.6939681768417358,
+     "call": 24717,
+     "vertex": 2
+    },
+    "q0": {
+     "ulp_or_int_delta": 13,
+     "base": 0.006617057137191296,
+     "cand": 0.006617063190788031,
+     "call": 24717,
+     "vertex": 2
+    },
+    "q1": {
+     "ulp_or_int_delta": 13,
+     "base": 0.006617057137191296,
+     "cand": 0.006617063190788031,
+     "call": 24717,
+     "vertex": 2
+    },
+    "xy": {
+     "ulp_or_int_delta": 9,
+     "base": 256.06329345703125,
+     "cand": 256.0630187988281,
+     "call": 24717,
+     "vertex": 2
+    },
+    "q": {
+     "ulp_or_int_delta": 8,
+     "base": 0.008476745337247849,
+     "cand": 0.008476752787828445,
+     "call": 24717,
+     "vertex": 2
+    }
+   },
+   "unexplained_examples": [
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "st0",
+     "word": 0,
+     "base_hex": "3f362bb8",
+     "cand_hex": "3f362bb6"
+    },
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "st0",
+     "word": 1,
+     "base_hex": "4014d17a",
+     "cand_hex": "4014d178"
+    },
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "st1",
+     "word": 0,
+     "base_hex": "3f362bb8",
+     "cand_hex": "3f362bb6"
+    },
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "st1",
+     "word": 1,
+     "base_hex": "4014d17a",
+     "cand_hex": "4014d178"
+    },
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "q0",
+     "word": 0,
+     "base_hex": "3c1576b4",
+     "cand_hex": "3c1576b3"
+    },
+    {
+     "call": 24685,
+     "vertex": 0,
+     "param": "q1",
+     "word": 0,
+     "base_hex": "3c1576b4",
+     "cand_hex": "3c1576b3"
+    }
+   ],
+   "state_entries_differing": 0,
+   "state_unexplained": 0,
+   "state_unexplained_examples": [],
+   "unexplained_geometry_words": 980,
+   "unexplained_colour_words": 0,
+   "unexplained_packed_colour_max_channel_delta": 0,
+   "state_unexplained_colour": 0,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 0,
+   "verdict": "UNEXPLAINED at frame 2155: 980 geometry words, 0 colour words, 0 non-colour state entries"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-x-permille1000": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 11753,
+   "explained": 11753,
+   "unexplained": 0,
+   "unexplained_by_param": {},
+   "unexplained_max": {},
+   "unexplained_examples": [],
+   "state_entries_differing": 0,
+   "state_unexplained": 0,
+   "state_unexplained_examples": [],
+   "unexplained_geometry_words": 0,
+   "unexplained_colour_words": 0,
+   "unexplained_packed_colour_max_channel_delta": 0,
+   "state_unexplained_colour": 0,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 0,
+   "verdict": "NO UNEXPLAINED DIFFERENCE at frame 2155"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-hot-1": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 11753,
+   "explained": 11753,
+   "unexplained": 0,
+   "unexplained_by_param": {},
+   "unexplained_max": {},
+   "unexplained_examples": [],
+   "state_entries_differing": 0,
+   "state_unexplained": 0,
+   "state_unexplained_examples": [],
+   "unexplained_geometry_words": 0,
+   "unexplained_colour_words": 0,
+   "unexplained_packed_colour_max_channel_delta": 0,
+   "state_unexplained_colour": 0,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 0,
+   "verdict": "NO UNEXPLAINED DIFFERENCE at frame 2155"
+  },
+  "/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/d3work/vd-pgo-hot-2": {
+   "calls": 20526,
+   "words": 1795664,
+   "words_differing": 0,
+   "explained": 0,
+   "unexplained": 0,
+   "unexplained_by_param": {},
+   "unexplained_max": {},
+   "unexplained_examples": [],
+   "state_entries_differing": 0,
+   "state_unexplained": 0,
+   "state_unexplained_examples": [],
+   "unexplained_geometry_words": 0,
+   "unexplained_colour_words": 0,
+   "unexplained_packed_colour_max_channel_delta": 0,
+   "state_unexplained_colour": 0,
+   "state_unexplained_other": 0,
+   "state_unexplained_colour_max_channel_delta": 0,
+   "verdict": "NO UNEXPLAINED DIFFERENCE at frame 2155"
+  }
+ },
+ "verdict": "vd-plain-4: NO UNEXPLAINED DIFFERENCE at frame 2155; vd-plain-5: NO UNEXPLAINED DIFFERENCE at frame 2155; vd-plain-c2: NO UNEXPLAINED DIFFERENCE at frame 2155; vd-plain-c4: NO UNEXPLAINED DIFFERENCE at frame 2155; vd-lto-1: COLOUR ONLY at frame 2155: 6 packed/float colour words (max channel delta 5), 6 colour state entries (max channel delta 5); every geometry word and other state entry equal; vd-lto-2: COLOUR ONLY at frame 2155: 6 packed/float colour words (max channel delta 5), 6 colour state entries (max channel delta 5); every geometry word and other state entry equal; vd-lto-3: NO UNEXPLAINED DIFFERENCE at frame 2155; vd-pgo-1: UNEXPLAINED at frame 2155: 980 geometry words, 0 colour words, 0 non-colour state entries; vd-pgo-2: UNEXPLAINED at frame 2155: 980 geometry words, 6 colour words, 0 non-colour state entries; vd-pgo-tg-1: COLOUR ONLY at frame 2155: 6 packed/float colour words (max channel delta 5), 6 colour state entries (max channel delta 5); every geometry word and other state entry equal; vd-pgo-tg-2: NO UNEXPLAINED DIFFERENCE at frame 2155; vd-pgo-fxvbnovec: UNEXPLAINED at frame 2155: 980 geometry words, 6 colour words, 0 non-colour state entries; vd-x-noprof-tnl: NO UNEXPLAINED DIFFERENCE at frame 2155; vd-x-noprof-texgen: NO UNEXPLAINED DIFFERENCE at frame 2155; vd-x-noprof-texmat: UNEXPLAINED at frame 2155: 980 geometry words, 0 colour words, 0 non-colour state entries; vd-x-noprof-texgenonly: NO UNEXPLAINED DIFFERENCE at frame 2155; vd-x-texgen-novec: UNEXPLAINED at frame 2155: 980 geometry words, 0 colour words, 0 non-colour state entries; vd-x-permille1000: NO UNEXPLAINED DIFFERENCE at frame 2155; vd-pgo-hot-1: NO UNEXPLAINED DIFFERENCE at frame 2155; vd-pgo-hot-2: NO UNEXPLAINED DIFFERENCE at frame 2155"
+}

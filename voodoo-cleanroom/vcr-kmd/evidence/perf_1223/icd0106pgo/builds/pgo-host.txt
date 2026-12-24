@@ -1,0 +1,27 @@
+variant pgo-host  (use)  GL_VERSION tag [voodoo-cleanroom 0.1.106-pgo-host]
+dll opengl32_retail_v0.1.106-pgo-host_56551f39.dll  md5 56551f390f6451d1de0c4cb7c4e0ad39  size 3189135 bytes
+built 20261223T201319Z by pgo_build.sh use /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/profiles/host-train pgo-host
+clone HEAD b71c1e2 (base 88d45a2)
+toolchain i686-w64-mingw32-gcc (GCC) 13-win32 / GNU ld (GNU Binutils) 2.45.90.20260125
+SOURCE_DATE_EPOCH 1798009680 (8b5f1da7's link time)
+make CC=i686-w64-mingw32-gcc -flto -fprofile-use=/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/profiles/pgo-host-20261223T201319Z -fprofile-prefix-path=/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/build/retro3dfx-gl/src/mesa -fprofile-partial-training -fprofile-correction
+make LD=i686-w64-mingw32-gcc -O2 -ffast-math -march=pentium3 -mtune=pentium4 -mfpmath=sse -flto=auto -flto-partition=one -fprofile-use=/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/profiles/pgo-host-20261223T201319Z -fprofile-prefix-path=/home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/build/retro3dfx-gl/src/mesa -fprofile-partial-training -fprofile-correction
+make AR=i686-w64-mingw32-gcc-ar rcu RANLIB=i686-w64-mingw32-gcc-ranlib (archives made: no)
+stock CFLAGS (Makefile.mgw): -Wall -O2 -ffast-math -march=pentium3 -mtune=pentium4 -mfpmath=sse -DNDEBUG + Mesa's -D/-I flags
+make wall time 20.8 s (-j24); compiler warnings 59; lto-type-mismatch/odr warnings 0
+profile /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/profiles/host-train -> /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/profiles/pgo-host-20261223T201319Z (145 .gcda, md5 list /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/profiles/pgo-host-20261223T201319Z.src.md5)
+profile verdicts: missing-profile 0, missing-function 0, coverage mismatches 0, corrupted 0
+compiled without the profile (PGO_NOPROF, via pgo_cc.sh): (none)
+every executed block counted hot (PGO_HOTALL=1, --param=hot-bb-count-ws-permille=1000): no
+checks (pgocheck.py):
+  PASS reference              opengl32_retail_v0.1.106_8b5f1da7.dll md5 8b5f1da7c7a72098219d5c37441ffd48
+  PASS gl_version-tag         found ['[voodoo-cleanroom 0.1.106-pgo-host]'], want [voodoo-cleanroom 0.1.106-pgo-host]
+  PASS exports                966 named (EAT 966); reference 966 named (EAT 966)
+  PASS imports                194 imports, reference 195; dropped dead import(s): msvcrt.dll!exp (slot 0x6363e5ec unreferenced in the reference)
+  PASS no-sse2                6178 functions, 456484 instructions, 0 SSE2
+  PASS athlon-xp-isa          0 instruction(s) of an extension past SSE2 the Athlon XP lacks; mnemonics the reference does not use (for the record): addw x1, cmpleps(xmm) x1, cmpltps(xmm) x2, cmpltss(xmm) x1, cmpneqps(xmm) x7, cmpnltss(xmm) x3, fcmovnb x1, fdivrl x1, fstcw x1, fsubl x1, rsqrtps(xmm) x2
+  PASS no-crtfastmath         symbols none
+  PASS instrumentation        no __gcov_, no __cyg_profile_func, no swap wrapper (found 0/0/0)
+  PASS no-lto-sections        sections: .bss .data .debug_abbrev .debug_aranges .debug_info .debug_line .debug_line_str .debug_loclists .debug_rnglists .debug_str .edata .eh_frame .idata .rdata .reloc .rsrc .text .tls
+  PASS pe-fields              equal to the reference; .tls 8 (reference 8)
+  size 3189135 bytes, md5 56551f390f6451d1de0c4cb7c4e0ad39, ALL PASS

@@ -1,0 +1,288 @@
+benchfeat: v56k_bench.py: md5 54c0b054 - the one the gate was dry-run with; v56k_aa_round.py: md5 b197dd02 - the one the gate was dry-run with
+benchfeat: ok - DOOM 3 closes get >= 60 s (close_allowance_s, read by close_wait_s), and its CD key is checked before the launch, after the close, after the cell
+GUARD: nothing tried to leave the process (rc 0)
+start 15:11:03 - DRY RUN: nothing below talks to the box
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py [--glide 877684c2 --icd c8a1f86d] > voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/box_state_before.txt
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/local_glides.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/local_glides_before.txt (no glide3x.dll beside a game)
+DRY: planning for box state 0100; output /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/dryrun/out-3679791
+box state 0100: system32 glide3x d2c099dc (every arm runs over it; never written here), ICD aa5b20e2 (put back after the training and at the end)
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105/gatebox.py hold --by "icd0106pgo/run_step.sh pid <pid>" 300 "ICD 0.1.106 PGO step (perf_1223/icd0106pgo/run_step.sh)" (refreshed before every step - before a piece for its cells x 40 min + 30, 300..720; exit 3 = another job's hold is live: not run) + traps: EXIT puts the box back unless the end path did (games_gone.py; restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local; once T may be on the box: pgobox.py rescue voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgo_left + pgobox.py absent; box_state.py; local_glides.py) and releases the hold by name; INT/TERM/HUP/USR1/USR2/ALRM stop the running step with SIGINT first (any other signal bash ends on: the EXIT trap does, then bash ends with it)
+== PHASE T 15:11:03: training with arm T (opengl32_retail_v0.1.106-gen_fe275ffe.dll), 7 cell(s)
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgobox.py --host 192.168.1.124 preflight voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgo_leftover (C:\pgo must be absent; a leftover of ours is fetched there and removed; anything else in it, or C:\pgo a file: not run)
+== round_train 15:11:03: arm T, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-gen_fe275ffe.dll (fe275ffe), 7 piece(s) - INSTRUMENTED: its fps are not results
+DRY (not run): icdlog.py clear
+DRY train/tq2_32_warm ICD choice and downgrade guard: ok, nothing left the process
+DRY round_train/tq2_32_warm plan (hold 300 min): ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgobox.py --host 192.168.1.124 snap voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/train --cell tq2_32_warm --cells voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/cells_train.json (its counts must have arrived in C:\pgo, or the step stops)
+DRY train/trt16_warm ICD choice and downgrade guard: ok, nothing left the process
+DRY round_train/trt16_warm plan (hold 300 min, --no-reboot): ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgobox.py --host 192.168.1.124 snap voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/train --cell trt16_warm --cells voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/cells_train.json (its counts must have arrived in C:\pgo, or the step stops)
+DRY train/tq3_32_warm ICD choice and downgrade guard: ok, nothing left the process
+DRY round_train/tq3_32_warm plan (hold 300 min, --no-reboot): ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgobox.py --host 192.168.1.124 snap voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/train --cell tq3_32_warm --cells voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/cells_train.json (its counts must have arrived in C:\pgo, or the step stops)
+DRY train/tq3_16_warm ICD choice and downgrade guard: ok, nothing left the process
+DRY round_train/tq3_16_warm plan (hold 300 min, --no-reboot): ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgobox.py --host 192.168.1.124 snap voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/train --cell tq3_16_warm --cells voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/cells_train.json (its counts must have arrived in C:\pgo, or the step stops)
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/games_gone.py --host 192.168.1.124; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.106-gen_fe275ffe.dll --want fe275ffe
+DRY train/ttse_warm ICD choice and downgrade guard: ok, nothing left the process
+DRY round_train/ttse_warm plan (hold 300 min, --no-reboot): ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgobox.py --host 192.168.1.124 snap voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/train --cell ttse_warm --cells voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/cells_train.json (its counts must have arrived in C:\pgo, or the step stops)
+DRY train/td3_warm ICD choice and downgrade guard: ok, nothing left the process
+DRY round_train/td3_warm plan (hold 300 min, --no-reboot): ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgobox.py --host 192.168.1.124 snap voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/train --cell td3_warm --cells voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/cells_train.json (its counts must have arrived in C:\pgo, or the step stops)
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/games_gone.py --host 192.168.1.124; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.106-gen_fe275ffe.dll --want fe275ffe
+DRY train/tcs_warm ICD choice and downgrade guard: ok, nothing left the process
+DRY round_train/tcs_warm plan (hold 300 min, --no-reboot): ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgobox.py --host 192.168.1.124 snap voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/train --cell tcs_warm --cells voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/cells_train.json (its counts must have arrived in C:\pgo, or the step stops)
+DRY (not run): icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/icdlog_train.log
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/games_gone.py --host 192.168.1.124; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgobox.py --host 192.168.1.124 fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgo_124 (every file by DOWNLOAD, size-checked, FETCH_MANIFEST.txt); python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/games_gone.py; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local (T off the box first); python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgobox.py --host 192.168.1.124 clean (each file DELETEd by name, C:\pgo read back empty, then the folder, C:\ read back without it); python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/box_state_after_train.txt; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/local_glides.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/local_glides_after_train.txt; profstat.py -> pgo_124_stat.txt (must read 145 .gcda and 5184 function records); tar cJf pgo_124.tar.xz
+== PHASE B 15:11:04: building B from the box's profile
+  fixture: 145 .gcda (391148 bytes) + pgo_status.txt, every file as MD5SUMS.files lists it
+  /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/dryrun/b-3679791-1798056664/profile/host-train: 145 .gcda, runs [2], 5184 function records, 769 with non-zero arc counts, arc sum 14091625529
+DRY train_done's whole-profile check on the fixture: ok - 145 .gcda, 5184 function records
+DRY: B is built for real, from the FIXTURE profile (the host's Wine training), in the scratch copy /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/dryrun/b-3679791-1798056664
+  PGO_HOTALL=1 bash /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/dryrun/b-3679791-1798056664/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgo_build.sh use /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/build/cand-pgo/dryrun/b-3679791-1798056664/profile/host-train pgo124h
+  B = opengl32_retail_v0.1.106-pgo124h_75ff06fb.dll: md5 75ff06fb, tag 0.1.106-pgo124h, 10 pgocheck checks PASS, the profile used whole (145 .gcda; 0 missing units, 0 missing functions, 0 mismatched, 0 corrupted)
+DRY B (opengl32_retail_v0.1.106-pgo124h_75ff06fb.dll) as main_b's first stage: md5, tag and the bench's guard: ok, nothing left the process
+DRY (not run): the real step builds B from voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgo_124 in place: PGO_HOTALL=1 bash voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgo_build.sh use /home/voidsstr/development/retro-agent/.claude/worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgo_124 pgo124h > voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgo_build_b.log -> b_arm.txt -> icdpick.py main_b/q2rt B > voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/b_pick.txt
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/games_gone.py --host 192.168.1.124; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.106-plain_8b5f1da7.dll --want 8b5f1da7
+== round_cs_a1 15:11:30: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll (8b5f1da7), 1 piece(s)
+DRY (not run): icdlog.py clear
+DRY cs_a1/all ICD choice and downgrade guard: ok, nothing left the process
+DRY round_cs_a1/all plan (hold 470 min): ok - 11 bench runs = 11 cells, nothing left the process
+DRY (not run): icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/icdlog_cs_a1.log
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/games_gone.py --host 192.168.1.124; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.106-pgo124h_75ff06fb.dll --want 75ff06fb
+== round_cs_b 15:11:30: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_75ff06fb.dll (75ff06fb) --no-reboot, 1 piece(s)
+DRY (not run): icdlog.py clear
+DRY cs_b/all ICD choice and downgrade guard: ok, nothing left the process
+DRY round_cs_b/all plan (hold 350 min, --no-reboot): ok - 8 bench runs = 8 cells, nothing left the process
+DRY (not run): icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/icdlog_cs_b.log
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/games_gone.py --host 192.168.1.124; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.106-plain_8b5f1da7.dll --want 8b5f1da7
+== round_cs_a2 15:11:31: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll (8b5f1da7) --no-reboot, 1 piece(s)
+DRY (not run): icdlog.py clear
+DRY cs_a2/all ICD choice and downgrade guard: ok, nothing left the process
+DRY round_cs_a2/all plan (hold 300 min, --no-reboot): ok - 6 bench runs = 6 cells, nothing left the process
+DRY (not run): icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/icdlog_cs_a2.log
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --calib after_cs
+== round_main_a1 15:11:31: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll (8b5f1da7) --no-reboot, 5 piece(s)
+DRY (not run): icdlog.py clear
+DRY main_a1/q2rt ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_a1/q2rt plan (hold 300 min, --no-reboot): ok - 6 bench runs = 6 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_a1/q3_32_warm --when before
+DRY main_a1/q3_32_warm ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_a1/q3_32_warm plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_a1/q3_32_warm --when after
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_a1/q3_32_a1 --when before
+DRY main_a1/q3_32_a1 ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_a1/q3_32_a1 plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_a1/q3_32_a1 --when after
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_a1/q3_32_a2 --when before
+DRY main_a1/q3_32_a2 ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_a1/q3_32_a2 plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_a1/q3_32_a2 --when after
+DRY main_a1/q316 ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_a1/q316 plan (hold 300 min, --no-reboot): ok - 3 bench runs = 3 cells, nothing left the process
+DRY (not run): icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/icdlog_main_a1.log
+== round_main_b 15:11:31: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_75ff06fb.dll (75ff06fb) --no-reboot, 7 piece(s)
+DRY (not run): icdlog.py clear
+DRY main_b/q2rt ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_b/q2rt plan (hold 430 min, --no-reboot): ok - 10 bench runs = 10 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_b/q3_32_warm --when before
+DRY main_b/q3_32_warm ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_b/q3_32_warm plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_b/q3_32_warm --when after
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_b/q3_32_b1 --when before
+DRY main_b/q3_32_b1 ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_b/q3_32_b1 plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_b/q3_32_b1 --when after
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_b/q3_32_b2 --when before
+DRY main_b/q3_32_b2 ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_b/q3_32_b2 plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_b/q3_32_b2 --when after
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_b/q3_32_b3 --when before
+DRY main_b/q3_32_b3 ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_b/q3_32_b3 plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_b/q3_32_b3 --when after
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_b/q3_32_b4 --when before
+DRY main_b/q3_32_b4 ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_b/q3_32_b4 plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_b/q3_32_b4 --when after
+DRY main_b/q316 ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_b/q316 plan (hold 300 min, --no-reboot): ok - 5 bench runs = 5 cells, nothing left the process
+DRY (not run): icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/icdlog_main_b.log
+== round_main_a2 15:11:33: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll (8b5f1da7) --no-reboot, 5 piece(s)
+DRY (not run): icdlog.py clear
+DRY main_a2/q2rt ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_a2/q2rt plan (hold 300 min, --no-reboot): ok - 6 bench runs = 6 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_a2/q3_32_warm --when before
+DRY main_a2/q3_32_warm ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_a2/q3_32_warm plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_a2/q3_32_warm --when after
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_a2/q3_32_a3 --when before
+DRY main_a2/q3_32_a3 ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_a2/q3_32_a3 plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_a2/q3_32_a3 --when after
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_a2/q3_32_a4 --when before
+DRY main_a2/q3_32_a4 ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_a2/q3_32_a4 plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step main_a2/q3_32_a4 --when after
+DRY main_a2/q316 ICD choice and downgrade guard: ok, nothing left the process
+DRY round_main_a2/q316 plan (hold 300 min, --no-reboot): ok - 3 bench runs = 3 cells, nothing left the process
+DRY (not run): icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/icdlog_main_a2.log
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/games_gone.py --host 192.168.1.124; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.106-plain_8b5f1da7.dll --want 8b5f1da7
+== round_tse_a1 15:11:33: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll (8b5f1da7) --no-reboot, 1 piece(s)
+DRY (not run): icdlog.py clear
+DRY tse_a1/all ICD choice and downgrade guard: ok, nothing left the process
+DRY round_tse_a1/all plan (hold 300 min, --no-reboot): ok - 2 bench runs = 2 cells, nothing left the process
+DRY (not run): icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/icdlog_tse_a1.log
+== round_d3_a1 15:11:33: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll (8b5f1da7) --no-reboot, 2 piece(s)
+DRY (not run): icdlog.py clear
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step d3_a1/d3_warm --when before
+DRY d3_a1/d3_warm ICD choice and downgrade guard: ok, nothing left the process
+DRY round_d3_a1/d3_warm plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step d3_a1/d3_warm --when after
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step d3_a1/d3_a1 --when before
+DRY d3_a1/d3_a1 ICD choice and downgrade guard: ok, nothing left the process
+DRY round_d3_a1/d3_a1 plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step d3_a1/d3_a1 --when after
+DRY (not run): icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/icdlog_d3_a1.log
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/games_gone.py --host 192.168.1.124; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.106-pgo124h_75ff06fb.dll --want 75ff06fb
+== round_tse_b 15:11:34: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_75ff06fb.dll (75ff06fb) --no-reboot, 1 piece(s)
+DRY (not run): icdlog.py clear
+DRY tse_b/all ICD choice and downgrade guard: ok, nothing left the process
+DRY round_tse_b/all plan (hold 300 min, --no-reboot): ok - 3 bench runs = 3 cells, nothing left the process
+DRY (not run): icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/icdlog_tse_b.log
+== round_d3_b 15:11:34: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_75ff06fb.dll (75ff06fb) --no-reboot, 3 piece(s)
+DRY (not run): icdlog.py clear
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step d3_b/d3_warm --when before
+DRY d3_b/d3_warm ICD choice and downgrade guard: ok, nothing left the process
+DRY round_d3_b/d3_warm plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step d3_b/d3_warm --when after
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step d3_b/d3_b1 --when before
+DRY d3_b/d3_b1 ICD choice and downgrade guard: ok, nothing left the process
+DRY round_d3_b/d3_b1 plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step d3_b/d3_b1 --when after
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step d3_b/d3_b2 --when before
+DRY d3_b/d3_b2 ICD choice and downgrade guard: ok, nothing left the process
+DRY round_d3_b/d3_b2 plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step d3_b/d3_b2 --when after
+DRY (not run): icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/icdlog_d3_b.log
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/games_gone.py --host 192.168.1.124; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.106-plain_8b5f1da7.dll --want 8b5f1da7
+== round_tse_a2 15:11:34: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll (8b5f1da7) --no-reboot, 1 piece(s)
+DRY (not run): icdlog.py clear
+DRY tse_a2/all ICD choice and downgrade guard: ok, nothing left the process
+DRY round_tse_a2/all plan (hold 300 min, --no-reboot): ok - 2 bench runs = 2 cells, nothing left the process
+DRY (not run): icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/icdlog_tse_a2.log
+== round_d3_a2 15:11:34: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll (8b5f1da7) --no-reboot, 2 piece(s)
+DRY (not run): icdlog.py clear
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step d3_a2/d3_warm --when before
+DRY d3_a2/d3_warm ICD choice and downgrade guard: ok, nothing left the process
+DRY round_d3_a2/d3_warm plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step d3_a2/d3_warm --when after
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step d3_a2/d3_a2 --when before
+DRY d3_a2/d3_a2 ICD choice and downgrade guard: ok, nothing left the process
+DRY round_d3_a2/d3_a2 plan (hold 300 min, --no-reboot), page reads around it: ok - 1 bench runs = 1 cells, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --step d3_a2/d3_a2 --when after
+DRY (not run): icdlog.py fetch voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/icdlog_d3_a2.log
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.py --out voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pagereads.csv --calib after_d3
+DRY shot q3a32 ICD choice and downgrade guard: ok, nothing left the process
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/shots python3 xshot.py trishot.py q3a32 --title quake3 --depth 32  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3a32.log; gatebox.py alive
+DRY shot q3b32 ICD choice and downgrade guard: ok, nothing left the process
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_75ff06fb.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/shots python3 xshot.py trishot.py q3b32 --title quake3 --depth 32  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3b32.log; gatebox.py alive
+DRY shot q3a32r ICD choice and downgrade guard: ok, nothing left the process
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/shots python3 xshot.py trishot.py q3a32r --title quake3 --depth 32  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3a32r.log; gatebox.py alive
+DRY shot q3a16 ICD choice and downgrade guard: ok, nothing left the process
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/shots python3 xshot.py trishot.py q3a16 --title quake3 --depth 16  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3a16.log; gatebox.py alive
+DRY shot q3b16 ICD choice and downgrade guard: ok, nothing left the process
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_75ff06fb.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/shots python3 xshot.py trishot.py q3b16 --title quake3 --depth 16  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3b16.log; gatebox.py alive
+DRY shot q3a16r ICD choice and downgrade guard: ok, nothing left the process
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/shots python3 xshot.py trishot.py q3a16r --title quake3 --depth 16  --lane retrogl --at 300; icdlog fetch icdlog_shot_q3a16r.log; gatebox.py alive
+DRY shot rta16 ICD choice and downgrade guard: ok, nothing left the process
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/shots python3 xshot.py trishot.py rta16 --title rtcw --depth 16 --texmode GL_LINEAR_MIPMAP_NEAREST --lane retrogl --at 300; icdlog fetch icdlog_shot_rta16.log; gatebox.py alive
+DRY shot rtb16 ICD choice and downgrade guard: ok, nothing left the process
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_75ff06fb.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/shots python3 xshot.py trishot.py rtb16 --title rtcw --depth 16 --texmode GL_LINEAR_MIPMAP_NEAREST --lane retrogl --at 300; icdlog fetch icdlog_shot_rtb16.log; gatebox.py alive
+DRY shot rta16r ICD choice and downgrade guard: ok, nothing left the process
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/shots python3 xshot.py trishot.py rta16r --title rtcw --depth 16 --texmode GL_LINEAR_MIPMAP_NEAREST --lane retrogl --at 300; icdlog fetch icdlog_shot_rta16r.log; gatebox.py alive
+DRY shot q3a32L ICD choice and downgrade guard: ok, nothing left the process
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/shots python3 xshot.py trishot.py q3a32L --title quake3 --depth 32 --env FX_LOD_BIAS=1 --lane retrogl --at 300; icdlog fetch icdlog_shot_q3a32L.log; gatebox.py alive
+DRY shot q3b32L ICD choice and downgrade guard: ok, nothing left the process
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_75ff06fb.dll TRISHOT_DIR=voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/shots python3 xshot.py trishot.py q3b32L --title quake3 --depth 32 --env FX_LOD_BIAS=1 --lane retrogl --at 300; icdlog fetch icdlog_shot_q3b32L.log; gatebox.py alive
+DRY trishot.py (through xshot.py) takes every option the shots pass: ok, nothing left the process
+  q3o32 vs q3x32: 58 pixel(s) differ in 1 of 747 rows compared (1024x768; 17 and 4 rows left out as flip races); first rows 19
+  q3o32 vs q3o32b: 58 pixel(s) differ in 1 of 739 rows compared (1024x768; 17 and 15 rows left out as flip races); first rows 19
+DRY framecmp.py on the xstrips gate's real frames: ok, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/framecmp.py voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/shots q3a32 q3b32  q3a32 q3a32r  q3a16 q3b16  q3a16 q3a16r  rta16 rtb16  rta16 rta16r  q3a32 q3a32L  q3a32L q3b32L > voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/framecmp.txt
+DRY (not run): put_back - gatebox.py hold (60 min); python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/games_gone.py --host 192.168.1.124 (wait, WM_CLOSE, never forced); python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1219/lsplit/restore_icd.py --icd opengl32_retail_v0.1.100.dll --want aa5b20e2 --local (up to 3 tries); python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgobox.py --host 192.168.1.124 rescue voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgo_left; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgobox.py --host 192.168.1.124 absent; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/box_state.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/box_state_after.txt; python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1221/glide094i/local_glides.py > voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/local_glides_after.txt; then CLEANED=1
+DRY: no evidence of an earlier run in the folder
+DRY: the step's 48 steps are icdpick.py's plan in its order, and ALLOW is exactly the steps the bench's guard would refuse: none
+  SELFTEST ok: 40 of 40 checks
+DRY pgobox.py --selftest (preflight, snap's counted/not-counted decisions, fetch, clean, rescue, absent; simulated box): ok, nothing left the process
+  SELFTEST ok (11 checks)
+DRY games_gone.py --selftest (every wait/close decision, simulated box): ok, nothing left the process
+  SELFTEST ok: the parser, the rows, the calibration order, the fallback
+DRY pagereads.py --selftest (the parser, the rows, the calibration order, the fallback): ok, nothing left the process
+  tq2_32_warm  quake2:retrogl             1024x768x32: fps 171.1 (instrumented, not a result); quake2.exe: 1 process(es), 4800 swaps, 2 dump line(s), other_thread_swaps 0 -> COUNTED
+  trt16_warm   rtcw:retrogl               1024x768x16: fps 89.9 (instrumented, not a result); WolfMP.exe: 1 process(es), 4800 swaps, 2 dump line(s), other_thread_swaps 0 -> COUNTED
+  tq3_32_warm  quake3:retrogl             1024x768x32: fps 122.2 (instrumented, not a result); quake3.exe: 1 process(es), 4800 swaps, 2 dump line(s), other_thread_swaps 0 -> COUNTED
+  tq3_16_warm  quake3:retrogl             1024x768x16: fps 155.6 (instrumented, not a result); quake3.exe: 1 process(es), 4800 swaps, 2 dump line(s), other_thread_swaps 0 -> COUNTED
+  ttse_warm    serioussam2:opengl-speed   1024x768x32: fps 49.3 (instrumented, not a result); SeriousSam.exe: 1 process(es), 4800 swaps, 2 dump line(s), other_thread_swaps 0 -> COUNTED
+  td3_warm     doom3:retrogl              640x480x32: fps 11.9 (instrumented, not a result); DOOM3.exe: 1 process(es), 4800 swaps, 2 dump line(s), other_thread_swaps 0 -> COUNTED
+  tcs_warm     cs16                       1024x768x32: fps 51.2 (instrumented, not a result); hl.exe: 1 process(es), 4800 swaps, 2 dump line(s), other_thread_swaps 0 -> COUNTED
+  B: opengl32_retail_v0.1.106-pgo124h_bbbbbbbb.dll, md5 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, tag 0.1.106-pgo124h
+  builds/pgo124h.txt: missing-profile 0, missing-function 0, coverage mismatches 0, corrupted 0; pgocheck ALL PASS
+  cs cs_a1: 43.5 60.3 60.3 62.1 67.4 87.1 111.7 130.2 130.2 131.8 131.7  -> first timed cs_a1 131.8 against the round's fastest 131.8 (cs_a1): warm
+  cs cs_b: 108.1 127.7 122.8 118.3 128.3 127.4 131.5 130.6  -> first timed cs_b1 128.3 against the round's fastest 131.5 (cs_b3): warm
+  cs cs_a2: 51.2 109.8 129.5 130.2 130.5 130.1  -> first timed cs_a3 130.5 against the round's fastest 130.5 (cs_a3): warm
+  cs     A mean  131.007 (range 1.703, resolution 0.001, spread used 1.703)  B mean  129.449  B-A -1.19 % = -0.91x the spread  -> within A's spread  [fps: avg_fps]
+  d3     A mean   11.920 (range 0.026, resolution 0.012, spread used 0.026)  B mean   11.904  B-A -0.14 % = -0.62x the spread  -> within A's spread  [fps: frames/seconds]
+  q2_32  A mean  173.575 (range 0.500, resolution 0.100, spread used 0.500)  B mean  173.500  B-A -0.04 % = -0.15x the spread  -> within A's spread  [fps: avg_fps]
+  q3_16  A mean  156.425 (range 0.600, resolution 0.100, spread used 0.600)  B mean  156.850  B-A +0.27 % = +0.71x the spread  -> within A's spread  [fps: avg_fps]
+  q3_32  A mean  122.275 (range 0.100, resolution 0.100, spread used 0.100)  B mean  122.375  B-A +0.08 % = +1.00x the spread  -> within A's spread  [fps: avg_fps]
+  rt16   A mean  100.500 (range 3.200, resolution 0.100, spread used 3.200)  B mean  101.675  B-A +1.17 % = +0.37x the spread  -> within A's spread  [fps: avg_fps]
+  tse    A mean   50.205 (range 0.132, resolution 0.036, spread used 0.132)  B mean   50.364  B-A +0.32 % = +1.20x the spread  -> faster by 0.160 fps, beyond A's spread but NOT confirmed (1.20x, under
+  Quake III 1024x768x32: q3a32/q3b32/q3a32r, 733 of 768 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise, bound 1000); B-specific 0 px -> SAME FRAME
+  Quake III 1024x768x16: q3a16/q3b16/q3a16r, 736 of 768 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise, bound 1000); B-specific 0 px -> SAME FRAME
+  RtCW 1024x768x16: rta16/rtb16/rta16r, 740 of 768 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise, bound 1000); B-specific 0 px -> SAME FRAME
+  CONTROL (FX_LOD_BIAS=1 as B): q3a32/q3a32L/q3a32r, 723 of 768 rows stable in all three; B vs A1 7 px, B vs A2 7 px, A1 vs A2 0 px (repeat noise, bound 1000); B-specific 7 px -> the comparison sees a
+  d3     run : page reads per cell median 41000 (min 41000, max 41000, 4 cell(s)); page writes per cell median 9000 (min 9000, max 9000, 4 cell(s)); pages out per cell median 45000 (min 45000, max 450
+  d3     warm: page reads per cell median 41000 (min 41000, max 41000, 3 cell(s)); page writes per cell median 9000 (min 9000, max 9000, 3 cell(s)); pages out per cell median 45000 (min 45000, max 450
+  q3_32  run : page reads per cell median 600 (min 600, max 600, 8 cell(s)); page writes per cell median 3 (min 3, max 3, 8 cell(s)); pages out per cell median 15 (min 15, max 15, 8 cell(s))
+  q3_32  warm: page reads per cell median 600 (min 600, max 600, 3 cell(s)); page writes per cell median 3 (min 3, max 3, 3 cell(s)); pages out per cell median 15 (min 15, max 15, 3 cell(s))
+  * Quake III 1024x768x16          within A's spread (+0.27 %); the same frame
+  * Serious Sam TSE 1024x768x32    faster, NOT confirmed (1.20x A's spread; a confirm needs 5.47x and every B run above every A run; +0.32 %); frames not compared in this step
+  * Counter-Strike 1.6 1024x768x32 within A's spread (-1.19 %); frames not compared in this step
+  * Quake II 1024x768x32           within A's spread (-0.04 %); frames not compared in this step
+  * RtCW 1024x768x16               within A's spread (+1.17 %); the same frame
+    Quake III 1024x768x32          within A's spread (+0.08 %); the same frame
+    DOOM 3 640x480x32              within A's spread (-0.14 %); frames not compared in this step (the host DOOM 3 stream proof, README, covers the host-trained builds, not this B)
+PROBLEMS: none
+RESULT: VALID - every cell, log, shot, the training and the build are whole and right: the answer above stands (its ANSWER NOTES are part of it)
+DRY pgosum.py on a synthetic good set (RESULT: VALID, no answer note, exit 0 wanted): ok, nothing left the process
+  >>> speed cs: a round was still warming up (or slowed) when it was timed - cs_a1 (first timed 76.6, 41.2 % below cs_warm8's 130.2); cs_a2 (first timed 108.8, 17.3 % below cs_warm2's 131.5) - no verd
+  >>> speed d3: B SLOWER - its mean 11.802 is 0.118 fps below A's 11.920, 4.46x A's own spread 0.026 fps
+  >>> speed q2_32: B SLOWER - its mean 172.800 is 0.775 fps below A's 173.575, 1.55x A's own spread 0.500 fps
+  >>> Quake II: B slower than A in every pair (-0.35 -0.63 -0.52 -0.29 %), mean -0.45 % <= -0.25 % - a cost in Quake II
+  >>> speed tse: A 1 run(s), B 2 - no verdict (A needs a run on each side of B)
+  >>> Quake III 1024x768x16: B DIFFERS from both A shots in 3 px (rows [165, 167, 212]) - the PGO+LTO build must draw plain 0.1.106's frame
+  >>> RtCW 1024x768x16: B DIFFERS from both A shots in 1 px (rows [527]) - the PGO+LTO build must draw plain 0.1.106's frame; rtb16's log printed 'lodbias:' (the title set its own LOD bias), which doe
+  >>> control: FX_LOD_BIAS=1 made no B-specific pixel - the frame verdicts give no verdict
+  !!! round_train/trt16_warm/trt16_warm: its counts did not arrive in C:\pgo: no 'first swap' line from WolfMP.exe since the last check: the instrumented ICD never drew there; no dump line from WolfMP
+  !!! round_train/tq3_16_warm/tq3_16_warm: icd md5 8b5f1da7 (want T fe275ffe)
+  !!! pgo_124_stat.txt: the fetched profile is not whole - want 145 .gcda and 5184 function records (a .gcda cut short loses records), read: profstat (synthetic): 145 .gcda, runs [7], 5156 function re
+  !!! builds/pgo124h.txt: the profile was not used whole (a unit or a function missing from it, coverage mismatched or counts corrupted)
+  !!! round_cs_b/all/cs_b3: icd md5 8b5f1da7 (want B bbbbbbbb)
+  !!! round_tse_a2/all/tse_a2: no results.csv row
+  !!! I7: tse_a1 process #1 (SeriousSam.exe) wrote 193 lines, one of them x150: a per-frame writer?
+  !!! shot q3a32: its game log names build 0.1.106-pgo124h (want 0.1.106)
+DRY: pgosum.py reports all fourteen planted faults (8 problem lines, 8 answer notes), RESULT: INVALID, exit 1
+  * Serious Sam TSE 1024x768x32    faster, NOT confirmed (1.20x A's spread; a confirm needs 5.47x and every B run above every A run; +0.32 %); frames not compared in this step
+    Quake III 1024x768x32          B FASTER, confirmed (6.75x A's spread, every B run above every A run; +0.55 %); no frame verdict
+RESULT: VALID - every cell, log, shot, the training and the build are whole and right: the answer above stands (its ANSWER NOTES are part of it)
+DRY: pgosum.py on the answers set: 7 answer notes, no problem, one CONFIRMED and one unconfirmed gain, RESULT: VALID, exit 0
+    pid 988: board back 02:56:48 UTC (SLI/AA off: display reset), desktop mode +0.19 s, Glide's views released +9.94 s
+DRY pgosum.py --ring on the d3redo ring (FINDINGS 23:40: the last clean close released 9.94 s after): ok, nothing left the process
+DRY (not run): python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgosum.py voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo --glide d2c099dc > voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/pgosum.txt
+DRY (not run): the EXIT trap - python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105/gatebox.py release --by "icd0106pgo/run_step.sh pid <pid>"
+DRY RESULT: every step planned, B built from the fixture, nothing talked to the box
+done 15:11:37
+DRY RUN OK

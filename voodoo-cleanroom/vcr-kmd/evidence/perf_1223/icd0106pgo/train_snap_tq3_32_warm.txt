@@ -1,0 +1,1 @@
+TRAIN tq3_32_warm: COUNTED - quake3.exe: 1 process(es), 1294 swaps, 3 dump line(s) incl. the detach dump, other_thread_swaps 0; context.gcda runs 3, fxdd.gcda runs 3; fxdd arcs +1997387
