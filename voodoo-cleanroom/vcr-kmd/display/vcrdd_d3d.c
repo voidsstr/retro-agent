@@ -43,6 +43,7 @@
 #include "../include/vcr_tiledrt.h"     /* tiled render targets (D3DFeat bit 0) */
 #include "../include/vcr_vtxplan.h"     /* what a vertex carries (D3DFastSetup bits 0, 4) */
 #include "../include/vcr_htab.h"        /* the surface names (handle_set/get/forget) */
+#include "../include/vcr_3dstrip.h"     /* G49's strip and fan planner: the census's shadow */
 
 /* the DX5 execute buffer's last instruction (d3dtypes.h D3DOP_EXIT) */
 #define VCR_D3DOP_EXIT 11
@@ -94,6 +95,17 @@ typedef struct vcr_d3dctx {
      * so its context-gone lines say what THIS context cost */
     ULONG               payload;
     ULONG               cr_reads0, cr_waits0, cr_entries0, cr_misses0;
+    /* G49's census (always on, log only; census_log, 513 what 45-50): per DP2
+     * drawing family (VCR_CS_*, 8 of them) its commands and the triangles
+     * that reached the chip; what the strip and fan planner, run in SHADOW,
+     * would have sent - part A (st_*: explicit strips and fans) and part B
+     * (au_*: autostripped indexed lists); and how often prepare() sent target
+     * + state (G53): the first time in a DP2 call, or again within it.
+     * Saturating, so hours of play stay a lower bound, never a wrap */
+    ULONG               cs_cmds[8], cs_tris[8];
+    ULONG               st_prims, st_tris, st_verts, st_modes, st_ref_state, st_ref_range;
+    ULONG               au_tris, au_start, au_cont, au_modes, au_cull, au_refused;
+    ULONG               cs_first, cs_mid;
 } vcr_d3dctx;
 
 static vcr_d3dctx g_ctx[MAX_CTX];
@@ -1369,6 +1381,97 @@ static void fast_log(vcr_d3dctx *c)
           c->payload, c->tris, pd->d3d_fast);
 }
 
+/* ---- G49's census: the strip and fan planner in SHADOW (always on, 2026-12-23) -------------
+ * Design evidence/d3dplan_1112/designs/G49.md section 4.6. Per context: what
+ * each DP2 drawing family drew, and what the planner (include/vcr_3dstrip.h)
+ * would have sent for it - run BESIDE the walk, which still sends every
+ * triangle as three vertices through tri()/imm_tri(). Nothing here writes a
+ * register, calls prepare() or reaches the chip, and D3DFastSetup bits 2 and
+ * 3 (VCR_FS_STRIP, VCR_FS_AUTOSTRIP) stay reserved and unread.
+ *   - Part A (explicit strips and fans: S, F, IS, IF, IMM) would take a
+ *     primitive strip_ok() allows with every vertex in range (each of
+ *     IS/IF's n + 2 indices, checked first); part B (indexed lists: IL, IL2)
+ *     would autostrip any list strip_ok() allows, culling as compute_regs
+ *     sets SM_CULL. TRIANGLELIST is never stripped (4.3).
+ *   - The planner sees the triangles that reached the chip (c->tris moved);
+ *     one that did not - out of range, or the engine gone - breaks the strip,
+ *     as it will on the real path.
+ *   - NOT modelled: the continuation guard (4.2: a vertex whose S/W or T/W
+ *     passes 256 restarts the primitive), so the vertex counts are an UPPER
+ *     BOUND on that axis.
+ *   - A primitive that draws nothing - n = 0, an IMM with no stride, no
+ *     target - is counted in neither column (its command still is).
+ * Integer only - a few compares a triangle, no FPU, no chip, no allocation.
+ * ctx_free logs it (census_log, 513 what 45-50) when the context drew. */
+#define VCR_CS_L        0       /* TRIANGLELIST */
+#define VCR_CS_S        1       /* TRIANGLESTRIP */
+#define VCR_CS_F        2       /* TRIANGLEFAN */
+#define VCR_CS_IL       3       /* INDEXEDTRIANGLELIST */
+#define VCR_CS_IL2      4       /* INDEXEDTRIANGLELIST2 */
+#define VCR_CS_IS       5       /* INDEXEDTRIANGLESTRIP */
+#define VCR_CS_IF       6       /* INDEXEDTRIANGLEFAN */
+#define VCR_CS_IMM      7       /* TRIANGLEFAN_IMM */
+#define VCR_CS_FAMILIES 8       /* vcr_d3dctx's cs_cmds[8], cs_tris[8] */
+
+static ULONG cs_sat(ULONG a, ULONG b)       /* a + b, saturating */
+{
+    return a > 0xffffffffu - b ? 0xffffffffu : a + b;
+}
+
+static ULONG cs_x3(ULONG a)                 /* 3a, saturating: vertices at three a triangle */
+{
+    return a > 0x55555555u ? 0xffffffffu : 3u * a;
+}
+
+/* the census at a context's end, INFO, only when it drew (b is the context,
+ * as on 513 what 2):
+ *   45 each family it used: c=commands d=triangles (the family in the text)
+ *   46 part A, if it had S/F/IS/IF/IMM: c=triangles taken d=their vertices
+ *   47 part B, if it had IL/IL2: c=STARTs d=CONTs
+ *   48 the refusals, if any: c=part A primitives d=part B triangles
+ *   49 c=vertices today (three a triangle) d=with parts A and B, an upper bound
+ *   50 G53: c=target + state sent first in a call d=again mid-call */
+static void census_log(vcr_d3dctx *c)
+{
+    static const char *const fam[VCR_CS_FAMILIES] = { "L", "S", "F", "IL", "IL2", "IS", "IF",
+                                                      "IMM" };
+    ULONG id = (ULONG)(c - g_ctx) + 1, f, t = 0, keep, sent;
+    for (f = 0; f < VCR_CS_FAMILIES; f++)
+        t = cs_sat(t, c->cs_tris[f]);
+    if (!t)
+        return;                             /* drew nothing: no lines */
+    for (f = 0; f < VCR_CS_FAMILIES; f++)
+        if (c->cs_cmds[f])
+            VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 45, id, c->cs_cmds[f], c->cs_tris[f],
+                  "context %u census %s: %u commands, %u triangles", id, fam[f], c->cs_cmds[f],
+                  c->cs_tris[f]);
+    if (c->cs_cmds[VCR_CS_S] || c->cs_cmds[VCR_CS_F] || c->cs_cmds[VCR_CS_IS] ||
+        c->cs_cmds[VCR_CS_IF] || c->cs_cmds[VCR_CS_IMM])
+        VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 46, id, c->st_tris, c->st_verts,
+              "context %u part A: %u tris -> %u vertices, %u prims, %u mode writes", id,
+              c->st_tris, c->st_verts, c->st_prims, c->st_modes);
+    if (c->cs_cmds[VCR_CS_IL] || c->cs_cmds[VCR_CS_IL2])
+        VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 47, id, c->au_start, c->au_cont,
+              "context %u part B: %u START + %u CONT, %u mode writes, %u cull starts", id,
+              c->au_start, c->au_cont, c->au_modes, c->au_cull);
+    if (c->st_ref_state || c->st_ref_range || c->au_refused)
+        VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 48, id, cs_sat(c->st_ref_state, c->st_ref_range),
+              c->au_refused,
+              "context %u refused: part A %u by state + %u by range prims, part B %u tris", id,
+              c->st_ref_state, c->st_ref_range, c->au_refused);
+    /* sent: three for each triangle neither part takes, the shadow's own
+     * count for the rest. Under saturation the parts may exceed the whole */
+    keep = t - (c->st_tris < t ? c->st_tris : t);
+    keep -= c->au_tris < keep ? c->au_tris : keep;
+    sent = cs_sat(cs_sat(cs_x3(keep), c->st_verts), cs_sat(cs_x3(c->au_start), c->au_cont));
+    VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 49, id, cs_x3(t), sent,
+          "context %u vertices %u -> %u by parts A+B, an upper bound: no S/W guard", id, cs_x3(t),
+          sent);
+    VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 50, id, c->cs_first, c->cs_mid,
+          "context %u state sent %u times first in a call, %u again mid-call", id, c->cs_first,
+          c->cs_mid);
+}
+
 static void ctx_free(vcr_d3dctx *c)
 {
     /* the Direct3D baseline (G03), armed: its count, right after the
@@ -1383,6 +1486,7 @@ static void ctx_free(vcr_d3dctx *c)
           "context %u gone: %u DrawPrimitives2, %u triangles%s, %u clears, %u unparsed, "
           "%u texture flushes", (ULONG)(c - g_ctx) + 1, c->dp2s, c->tris, bl, c->clears,
           c->unparsed, c->tex_flushes);
+    census_log(c);              /* G49's census and shadow planner (45-50): only if it drew */
     if (c->tex_refusals)        /* textures the chip could not use; 0 on a clean run */
         VcrDd(VCR_LV_WARN, VCR_EV_DD_D3D, 43, (ULONG)(c - g_ctx) + 1, c->tex_refusals,
               c->tex_refusals < TEXREFUSE_LOGGED ? c->tex_refusals : TEXREFUSE_LOGGED,
@@ -1460,6 +1564,8 @@ typedef struct dp2walk {
                                  * (flip_check, Diag\\D3DSafe bit 4); SETRENDERTARGET clears it */
     int           trt_ok;       /* this call's target and Z had their DRAW use (trt_check,
                                  * Diag\\D3DFeat bit 0); SETRENDERTARGET clears it */
+    int           state_sent;   /* G49's census for G53: prepare() sent target + state in
+                                 * this call already (c->cs_first, then c->cs_mid) */
 } dp2walk;
 
 static BOOL fvf_layout(DWORD fvf, ULONG *stride, ULONG *diff, ULONG *tex, ULONG *spec,
@@ -1732,6 +1838,15 @@ static BOOL prepare(dp2walk *w)
     if (!VcrDd3dTarget(c->pd, &c->target) || !VcrDd3dState(c->pd, &c->regs))
         return FALSE;
     w->prepared = 1;
+    /* G49's census, for G53: target + state really sent - the call's first,
+     * or again mid-call. Counts only; saturating */
+    if (!w->state_sent) {
+        w->state_sent = 1;
+        if (c->cs_first != 0xffffffffu)
+            c->cs_first++;
+    } else if (c->cs_mid != 0xffffffffu) {
+        c->cs_mid++;
+    }
     return TRUE;
 }
 
@@ -1786,6 +1901,144 @@ static WORD rw(const UCHAR *p)
 static DWORD rd(const UCHAR *p)
 {
     return (DWORD)p[0] | ((DWORD)p[1] << 8) | ((DWORD)p[2] << 16) | ((DWORD)p[3] << 24);
+}
+
+/* ---- G49's census, the walk's side (see census_log): one primitive's shadow ---------------- */
+#define VCR_CS_NONE      0      /* a TRIANGLELIST: no part takes it */
+#define VCR_CS_A         1      /* part A takes it */
+#define VCR_CS_A_STATE   2      /* part A refuses it: strip_ok() */
+#define VCR_CS_A_RANGE   3      /* part A refuses it: a vertex or index out of range */
+#define VCR_CS_B         4      /* part B autostrips it */
+#define VCR_CS_B_STATE   5      /* part B refuses it: strip_ok() */
+
+typedef struct cs_prim {
+    vcr_strip     st;           /* the planner */
+    ULONG         part;         /* VCR_CS_NONE ... VCR_CS_B_STATE */
+    ULONG         fan;          /* part A: a fan (F, IF, IMM) */
+    ULONG         cull;         /* part B: culling on - compute_regs' SM_CULL */
+    ULONG         t0;           /* c->tris when the primitive began */
+    ULONG         tris, verts, starts, conts, modes, culls;  /* its steps (< 2^16 triangles) */
+} cs_prim;
+
+/* the planner may continue on this state (G49 4.3): Gouraud shading and a
+ * solid fill - an unset 0 counts as both (ctx_defaults leaves them 0). Flat
+ * is drawn Gouraud on either path today; this is where a feature that needs
+ * per-triangle setup (G24 flat, wireframe, G25's two passes) will refuse */
+static int strip_ok(const vcr_d3dctx *c)
+{
+    DWORD fill = c->rs[D3DRENDERSTATE_FILLMODE];
+    return c->rs[D3DRENDERSTATE_SHADEMODE] != D3DSHADE_FLAT && fill != D3DFILL_POINT &&
+           fill != D3DFILL_WIREFRAME;
+}
+
+/* each of the n relative indices at p names a vertex of the buffer */
+static int cs_idx_ok(const UCHAR *p, ULONG n, ULONG s, ULONG nverts)
+{
+    ULONG j;
+    for (j = 0; j < n; j++)
+        if (s + rw(p + j * 2) >= nverts)
+            return 0;
+    return 1;
+}
+
+static void cs_begin(vcr_d3dctx *c, cs_prim *cp, ULONG part)
+{
+    cp->part = part;
+    cp->t0 = c->tris;
+    cp->tris = cp->verts = cp->starts = cp->conts = cp->modes = cp->culls = 0;
+    vcr_strip_open(&cp->st);
+}
+
+/* a primitive's end: its family's command and the triangles it drew */
+static ULONG cs_family(vcr_d3dctx *c, const cs_prim *cp, ULONG f)
+{
+    ULONG drew = c->tris - cp->t0;
+    c->cs_cmds[f] = cs_sat(c->cs_cmds[f], 1);
+    c->cs_tris[f] = cs_sat(c->cs_tris[f], drew);
+    return drew;
+}
+
+/* part A (S, F, IS, IF, IMM): would the strip path take it. One that draws
+ * nothing (n = 0 among them) is counted by cs_a_end in neither column */
+static void cs_a_begin(vcr_d3dctx *c, cs_prim *cp, int in_range, ULONG fan)
+{
+    cs_begin(c, cp, !strip_ok(c) ? VCR_CS_A_STATE : !in_range ? VCR_CS_A_RANGE : VCR_CS_A);
+    cp->fan = fan;
+}
+
+/* triangle k of a part A primitive, its D3D vertices (tri()'s order) and
+ * whether it reached the chip */
+static void cs_a_tri(cs_prim *cp, ULONG k, ULONG v0, ULONG v1, ULONG v2, int drawn)
+{
+    vcr_strip_step o;
+    if (cp->part != VCR_CS_A)
+        return;
+    if (!drawn) {
+        vcr_strip_break(&cp->st);
+        return;
+    }
+    vcr_strip_seq(&cp->st, cp->fan, k, v0, v1, v2, &o);
+    cp->tris++;
+    cp->verts += o.kind == VCR_ST_START ? 3 : 1;
+    cp->modes += o.set_mode;
+}
+
+static void cs_a_end(vcr_d3dctx *c, cs_prim *cp, ULONG f)
+{
+    if (!cs_family(c, cp, f))
+        return;                             /* drew nothing: neither taken nor refused */
+    if (cp->part == VCR_CS_A) {
+        c->st_prims = cs_sat(c->st_prims, 1);
+        c->st_tris = cs_sat(c->st_tris, cp->tris);
+        c->st_verts = cs_sat(c->st_verts, cp->verts);
+        c->st_modes = cs_sat(c->st_modes, cp->modes + vcr_strip_close(&cp->st));
+    } else if (cp->part == VCR_CS_A_STATE) {
+        c->st_ref_state = cs_sat(c->st_ref_state, 1);
+    } else if (cp->part == VCR_CS_A_RANGE) {
+        c->st_ref_range = cs_sat(c->st_ref_range, 1);
+    }
+}
+
+/* part B (IL, IL2): culling as compute_regs sets SM_CULL - the state the
+ * triangles are drawn with, constant within a primitive */
+static void cs_b_begin(vcr_d3dctx *c, cs_prim *cp)
+{
+    DWORD cull = c->rs[D3DRENDERSTATE_CULLMODE];
+    cs_begin(c, cp, strip_ok(c) ? VCR_CS_B : VCR_CS_B_STATE);
+    cp->cull = cull == D3DCULL_CCW || cull == D3DCULL_CW;
+}
+
+static void cs_b_tri(cs_prim *cp, ULONG a, ULONG b, ULONG cc, int drawn)
+{
+    vcr_strip_step o;
+    if (cp->part != VCR_CS_B)
+        return;
+    if (!drawn) {
+        vcr_strip_break(&cp->st);
+        return;
+    }
+    vcr_strip_tri(&cp->st, a, b, cc, cp->cull, &o);
+    cp->tris++;
+    if (o.kind == VCR_ST_START)
+        cp->starts++;
+    else
+        cp->conts++;
+    cp->modes += o.set_mode;
+    cp->culls += o.why == VCR_ST_WHY_CULL;
+}
+
+static void cs_b_end(vcr_d3dctx *c, cs_prim *cp, ULONG f)
+{
+    ULONG drew = cs_family(c, cp, f);
+    if (cp->part == VCR_CS_B) {
+        c->au_tris = cs_sat(c->au_tris, cp->tris);
+        c->au_start = cs_sat(c->au_start, cp->starts);
+        c->au_cont = cs_sat(c->au_cont, cp->conts);
+        c->au_modes = cs_sat(c->au_modes, cp->modes + vcr_strip_close(&cp->st));
+        c->au_cull = cs_sat(c->au_cull, cp->culls);
+    } else {
+        c->au_refused = cs_sat(c->au_refused, drew);
+    }
 }
 
 static void set_rs(dp2walk *w, DWORD st, DWORD v, LPDWORD rstates)
@@ -1986,6 +2239,7 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
 {
     const UCHAR *p = cmds, *end = cmds + len;
     vcr_d3dctx *c = w->c;
+    cs_prim cp;                 /* G49's census: the drawing case's shadow (counts only) */
     while (p < end) {
         const UCHAR *hdr = p;
         BYTE op;
@@ -2027,8 +2281,10 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
             NEED(2);
             s = rw(p);
             p += 2;
+            cs_begin(c, &cp, VCR_CS_NONE);          /* census: counted, never stripped */
             for (i = 0; i < n; i++)
                 tri(w, s + 3 * i, s + 3 * i + 1, s + 3 * i + 2);
+            cs_family(c, &cp, VCR_CS_L);
             break;
         }
         case D3DNTDP2OP_TRIANGLESTRIP: {
@@ -2036,12 +2292,17 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
             NEED(2);
             s = rw(p);
             p += 2;
+            cs_a_begin(c, &cp, s + n + 1 < w->nverts, 0);       /* census: part A */
             for (i = 0; i < n; i++) {
+                ULONG t0 = c->tris;
                 if (i & 1)
                     tri(w, s + i + 1, s + i, s + i + 2);    /* keep the winding */
                 else
                     tri(w, s + i, s + i + 1, s + i + 2);
+                cs_a_tri(&cp, i, (i & 1) ? s + i + 1 : s + i, (i & 1) ? s + i : s + i + 1,
+                         s + i + 2, c->tris != t0);
             }
+            cs_a_end(c, &cp, VCR_CS_S);
             break;
         }
         case D3DNTDP2OP_TRIANGLEFAN: {
@@ -2049,14 +2310,24 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
             NEED(2);
             s = rw(p);
             p += 2;
-            for (i = 0; i < n; i++)
+            cs_a_begin(c, &cp, s + n + 1 < w->nverts, 1);       /* census: part A */
+            for (i = 0; i < n; i++) {
+                ULONG t0 = c->tris;
                 tri(w, s, s + i + 1, s + i + 2);
+                cs_a_tri(&cp, i, s, s + i + 1, s + i + 2, c->tris != t0);
+            }
+            cs_a_end(c, &cp, VCR_CS_F);
             break;
         }
         case D3DNTDP2OP_INDEXEDTRIANGLELIST:          /* absolute v1 v2 v3 wFlags */
             NEED(n * 8);
-            for (i = 0; i < n; i++)
+            cs_b_begin(c, &cp);                     /* census: part B */
+            for (i = 0; i < n; i++) {
+                ULONG t0 = c->tris;
                 tri(w, rw(p + i * 8), rw(p + i * 8 + 2), rw(p + i * 8 + 4));
+                cs_b_tri(&cp, rw(p + i * 8), rw(p + i * 8 + 2), rw(p + i * 8 + 4), c->tris != t0);
+            }
+            cs_b_end(c, &cp, VCR_CS_IL);
             p += n * 8;
             break;
         case D3DNTDP2OP_INDEXEDTRIANGLELIST2: {       /* start, then v1 v2 v3 relative */
@@ -2064,27 +2335,38 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
             NEED(2 + n * 6);
             s = rw(p);
             p += 2;
-            for (i = 0; i < n; i++)
+            cs_b_begin(c, &cp);                     /* census: part B */
+            for (i = 0; i < n; i++) {
+                ULONG t0 = c->tris;
                 tri(w, s + rw(p + i * 6), s + rw(p + i * 6 + 2), s + rw(p + i * 6 + 4));
+                cs_b_tri(&cp, s + rw(p + i * 6), s + rw(p + i * 6 + 2), s + rw(p + i * 6 + 4),
+                         c->tris != t0);
+            }
+            cs_b_end(c, &cp, VCR_CS_IL2);
             p += n * 6;
             break;
         }
         case D3DNTDP2OP_INDEXEDTRIANGLESTRIP:
         case D3DNTDP2OP_INDEXEDTRIANGLEFAN: {         /* start, then n + 2 relative indices */
-            ULONG s;
+            ULONG s, fan = op == D3DNTDP2OP_INDEXEDTRIANGLEFAN;
             NEED(2 + (n + 2) * 2);
             s = rw(p);
             p += 2;
+            cs_a_begin(c, &cp, cs_idx_ok(p, n + 2, s, w->nverts), fan);    /* census: part A */
             for (i = 0; i < n; i++) {
                 ULONG a = s + rw(p + i * 2), b = s + rw(p + (i + 1) * 2),
                       cc = s + rw(p + (i + 2) * 2);
+                ULONG t0 = c->tris;
                 if (op == D3DNTDP2OP_INDEXEDTRIANGLEFAN)
                     tri(w, s + rw(p), b, cc);
                 else if (i & 1)
                     tri(w, b, a, cc);
                 else
                     tri(w, a, b, cc);
+                cs_a_tri(&cp, i, fan ? s + rw(p) : (i & 1) ? b : a, fan ? b : (i & 1) ? a : b, cc,
+                         c->tris != t0);
             }
+            cs_a_end(c, &cp, fan ? VCR_CS_IF : VCR_CS_IS);
             p += (n + 2) * 2;
             break;
         }
@@ -2095,8 +2377,13 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
             p = cmds + ((p - cmds + 3) & ~3);       /* vertex data is DWORD aligned */
             NEED((n + 2) * w->stride);
             v = p;
-            for (i = 0; i < n && w->stride; i++)
+            cs_a_begin(c, &cp, 1, 1);               /* census: part A, inline: in range */
+            for (i = 0; i < n && w->stride; i++) {
+                ULONG t0 = c->tris;
                 imm_tri(w, v, v + (i + 1) * w->stride, v + (i + 2) * w->stride);
+                cs_a_tri(&cp, i, 0, i + 1, i + 2, c->tris != t0);  /* ids: the inline positions */
+            }
+            cs_a_end(c, &cp, VCR_CS_IMM);
             p += (n + 2) * w->stride;
             break;
         }

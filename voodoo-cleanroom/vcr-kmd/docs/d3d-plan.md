@@ -108,7 +108,11 @@ ran 4-6 fps at 1280x960. The causes, from `reports/perf.md`:
 - **No command FIFO.** Every register write is an uncached PCI store into chip 0's 31-entry FIFO, with a status read
   before every vertex (G47, G48). *G47 phase 1a is built behind `Diag\D3DCmdFifo` (2026-12-22, default OFF, NOT yet
   run on the 86Box bed or on silicon): see M4 item 6.*
-- **Strips and fans are sent as independent triangles** (G49).
+- **Strips and fans are sent as independent triangles** (G49). *G49's census is built (2026-12-23, always on, log
+  only; host-tested, NOT yet run on silicon): each context's end logs what every drawing family drew and what the
+  strip and fan planner (`include/vcr_3dstrip.h`), run in shadow, would have sent (513 what 45-50). It does not
+  model the S/W wrap guard (design 4.2), so its vertex counts are an upper bound. Parts A and B - the setup-mode
+  writes - are not built: see M4 item 4.*
 - **One pixel per clock.** 2PPC is never programmed; it is worth about 1.7x at 16 bpp (G50).
 - **One chip of four.** 3dfx defaulted D3D to 4-chip SLI (G51, effort XL).
 - **A full engine idle wait on every flip and every Lock** (G54, G56). Halo's Bink movies run about 10x slow.
@@ -241,7 +245,14 @@ These follow, roughly in this order. Each item is a design under `designs/`; mos
 1. G52 removes logging from the drawing path.
 2. G48 removes the per-vertex status read.
 3. G53 stops re-sending all state per DP2.
-4. G49 adds strip and fan setup mode.
+4. G49 adds strip and fan setup mode. **Census and shadow planner built 2026-12-23** (host-tested only, not on
+   silicon): `include/vcr_3dstrip.h` (design 4.1) runs beside the DP2 walk, which still sends three vertices a
+   triangle; the context-gone lines 513 what 45-50 count each drawing family, part A (explicit strips and fans)
+   and part B (autostripped indexed lists) in shadow, their refusals, the vertices today against the shadow's (an
+   upper bound: the S/W guard is not modelled) and G53's state sends. Nothing it decides reaches the chip;
+   `Diag\D3DFastSetup` bits 2 and 3 stay reserved. Parts A and B are NOT built. Tests:
+   `tests/native/test_vcr_kmd_strip.c` (the planner against an independent setup-unit model),
+   `tests/python/test_vcr_kmd_census.py` (the census and the unchanged drawing path, from their true source).
 5. G50 turns on 2PPC (16 bpp, single texture).
 6. G47 builds a frame-buffer CMDFIFO with packet-3 vertices. **Phase 1a implemented 2026-12-22 behind
    `Diag\D3DCmdFifo` (bit 0 a VSA-100, bit 1 a Banshee/Voodoo3 for the 86Box bed; default OFF, NOT yet run on the
@@ -347,7 +358,7 @@ lenses' priorities, or *not reviewed* where the usage limit stopped the verify s
 | [G46](../evidence/d3dplan_1112/designs/G46.md) | needs-investigation | **P1** | P1 | not reviewed | M | In-game D3D performance is very low, and its CPU/HAL split is unmeasured: UT2003 flyby 9.41 fps at 640x480x16, with 116.7 ms of a 123 ms frame inside DrawPrimitive |
 | [G47](../evidence/d3dplan_1112/designs/G47.md) | fixable | **P2** | P2 | not reviewed | L | No command FIFO: every 3D register write is an uncached PIO store into chip 0's 31-entry PCI FIFO, so the CPU and the chip run one after the other, under the display lock |
 | [G48](../evidence/d3dplan_1112/designs/G48.md) | fixable | **P2** | P2 | not reviewed | M | A status-register read before every vertex, plus 27/36/45 uncached writes per untextured/1-texture/2-texture triangle (about 5-8 us each, inferred) |
-| [G49](../evidence/d3dplan_1112/designs/G49.md) | fixable | **P2** | P2 | not reviewed | M | Strips, fans, indexed primitives and immediate fans are sent as independent triangles, with three full vertices each |
+| [G49](../evidence/d3dplan_1112/designs/G49.md) | fixable | **P2** | P2 | not reviewed | M | Strips, fans, indexed primitives and immediate fans are sent as independent triangles, with three full vertices each. **Census + shadow planner built 2026-12-23** (host-tested, not on silicon; `include/vcr_3dstrip.h`, 513 what 45-50, an upper bound: no S/W guard); parts A and B not built |
 | [G50](../evidence/d3dplan_1112/designs/G50.md) | fixable | **P2** | P2 | not reviewed | M | Two pixels per clock, its band height and the column band are never programmed: D3D fills at about 1 textured pixel per clock per chip |
 | [G51](../evidence/d3dplan_1112/designs/G51.md) | fixable | **P2** | P2 | not reviewed | XL | Direct3D renders on one VSA-100 of four (no SLI), while 3dfx's D3D defaulted to 4-chip SLI and our kernel driver already runs SLI for Glide |
 | [G52](../evidence/d3dplan_1112/designs/G52.md) | fixable | **P2** | P2 | not reviewed | S | Logging on the drawing path: every VcrDd() call formats a message and makes an IOCTL whatever the level, and every texture bind logs a DEBUG event |

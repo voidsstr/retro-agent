@@ -114,7 +114,8 @@ def test_the_bits_are_allocated_once_in_the_table():
                  for m in defined.findall(f.read_text(encoding="latin-1"))]
     assert not elsewhere, elsewhere
     # 513 what 33-37, the next free one documented past them
-    assert "33-37: Diag\\D3DFastSetup" in IOH and "next free 513 what 45" in IOH   # 38-40: tiled targets
+    # (38-40: tiled targets; 41-44: the handle table; 45-50: G49's census, 2026-12-23)
+    assert "33-37: Diag\\D3DFastSetup" in IOH and "next free 513 what 51" in IOH
     # the Diag table says what a REG_SZ would read as (VcrDiagGet takes any
     # 4-byte value), and the code comment says where the ignored bits are
     assert 'a REG_SZ "19" would read as 0x00390031' in IOH

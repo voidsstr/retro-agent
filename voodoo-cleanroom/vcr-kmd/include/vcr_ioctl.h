@@ -177,8 +177,12 @@
  *                   drop's new surface (size, pitch, caps);
  *                   41-44: the surface handle table (vcr_htab.h, 2026-12-23) -
  *                   41 it grew, 42 the pool refused a growth, 43 a context's
- *                   texture refusals, 44 a DirectDraw local's names forgotten -
- *                   next free 513 what 45
+ *                   texture refusals, 44 a DirectDraw local's names forgotten;
+ *                   45-50: G49's census, always on, log only (vcr_3dstrip.h in
+ *                   shadow, 2026-12-23) - 45 a drawing family's commands and
+ *                   triangles, 46 part A's shadow, 47 part B's, 48 their
+ *                   refusals, 49 the vertices, 50 G53's state sends -
+ *                   next free 513 what 51
  * ------------------------------------------------------------------------------------- */
 #define VCR_D3DSAFE_FIFO        0x1u    /* Diag\D3DSafe bit 0: the stale command FIFO guard (G01) */
 #define VCR_D3DSAFE_BASELINE    0x2u    /* Diag\D3DSafe bit 1: the Direct3D baseline (G03, VSA-100) */

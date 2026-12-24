@@ -1597,13 +1597,21 @@ int main(void)
 '''
 
 G03_FUNCS = (("display/vcrdd_3d.c", ("BOOL VcrDd3dBaseline(", "BOOL VcrDd3dResidue(")),
-             ("display/vcrdd_d3d.c", ("static void ctx_free(", "static BOOL baseline(",
+             # ctx_free logs G49's census (2026-12-23) through census_log - which
+             # writes nothing here: these contexts drew no triangle
+             ("display/vcrdd_d3d.c", ("static ULONG cs_sat(", "static ULONG cs_x3(",
+                                      "static void census_log(",
+                                      "static void ctx_free(", "static BOOL baseline(",
                                       "static void flip_check(", "static BOOL prepare(",
                                       "static void clear_rects(")))
 G03_TYPES = (("display/vcrdd_3d.h", ("vcr3d_target", "vcr3d_regs", "vcr3d_draw")),
              ("display/vcrdd_d3d.c", ("vcr_d3dctx", "dp2walk")))
 G03_CONSTS = (("display/vcrdd_d3d.c", ("MAX_CTX", "RS_MAX", "TSS_MAX",
-                                       "TEXREFUSE_LOGGED")),   # ctx_free's refusal summary (2026-12-23)
+                                       "TEXREFUSE_LOGGED",     # ctx_free's refusal summary (2026-12-23)
+                                       # census_log's families (G49, 2026-12-23)
+                                       "VCR_CS_S", "VCR_CS_F", "VCR_CS_IL", "VCR_CS_IL2",
+                                       "VCR_CS_IS", "VCR_CS_IF", "VCR_CS_IMM",
+                                       "VCR_CS_FAMILIES")),
               ("display/vcrdd_3d.h", ("VCR3D_CLEAR_COLOR", "VCR3D_CLEAR_Z")),
               # the 514 'what' names (G01's allocation table; integration 2026-12-05)
               ("include/vcr_ioctl.h", ("VCR_DDE_FG_CTX_GONE", "VCR_DDE_G03_RESIDUE")))
