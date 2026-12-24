@@ -441,7 +441,7 @@ Unproven:
   |---|---|---|---|
   | Quake II `demo1` | 26.7 (second check 25.8) | beaten with sound off: ours 30.2, 3dfx's kit 30.4 | 512x384 and 800x600 with sound off, and 640x480 with 8-bit textures off |
   | GLQuake `demo1`, `-nosound` | 60.5 | never run without sound (51.5 with it) | `glquake_win9x_bench.py` with `-nosound -nocdaudio` |
-  | Unreal Gold, `timedemo 1` cycle 2 | 17.06 | never run | by hand (no Win9x runner) |
+  | Unreal Gold, `timedemo 1` cycle 2 | 17.06 | never run; the runner is ready (`voodoo2/ue1run.py`, 2026-12-24, proven only against a fake box) | copy our build to `voodoo2/out/` (the plan's `why`), then `v2batch.py --host 192.168.1.243 --plan voodoo-cleanroom/voodoo2/plans/ue1p1224.json`: kit and ours ABBA, sound off then on (`voodoo2/README.md`) |
   | Incoming game index, `-nosound` | 23.02 | never run; Direct3D, so it rates the box | needs DAEMON Tools on `.243` |
 
   SiN, Half-Life, Turok 2, Shogo and UT 436 have no fair row (every one is on a faster CPU or

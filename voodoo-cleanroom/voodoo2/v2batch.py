@@ -60,6 +60,18 @@ What it adds to running v2run.py by hand, each for a reason this lane has paid f
   not, and is not stopped - it serves every Win98 agent, and a Win98 box's Winsock does not
   survive an RST. Its long-poll and keepalive are not journaled at all.
 
+- **A plan names the runner its cells run under** ("runner", default "v2run"; RUNNERS):
+  "ue1run" runs each cell with ue1run.py - Unreal Gold's castle-flyby timedemo, the [S2]
+  period target (plans/ue1p1224.json). One runner per plan (a cell may repeat the plan's,
+  never name another): the batch reads one game folder. For a ue1run plan the batch reads
+  <game dir>\\System (where GlideDrv loads GLIDE2X.DLL from: glide2x.dll, glide3x.dll and
+  3dfxspl2.dll, and every DLL there) and System\\User.ini (UE1 rewrites it at exit) instead
+  of the Quake II folder and baseq2\\config.cfg, passes each cell --held-by <the live hold's
+  holder> (ue1run refuses a box another job holds, as the batch does), and judges every
+  cell's arguments with ue1run's own parser before anything on the box changes; such a plan
+  has no "step", carries none of the batch's own flags (--host, --port, --label, --held-by)
+  and pins the md5 of every file it stages. Every refusal above applies to it as well.
+
 The batch's own folder is results/batch_<stamp>_<name>/: plan.json, batch.log, and the
 summary; each cell's run folder is the usual results/<stamp>_<label>/, named in the summary.
 """
@@ -92,6 +104,32 @@ NEVER_IN_A_PLAN = ("--step-c", "--attended")
 FILE_FLAGS = ("--dll", "--dll3", "--gl-dll")       # v2run.py: FILE, or keep / stock (not --gl-dll)
 BOX_DLLS = ("glide2x.dll", "glide3x.dll", "3dfxgl.dll")
 JOURNAL_UNITS = ("retro-gameindex", "retro-chat-daemon")
+# what each runner's cells need from the batch. v2run: Quake II (v2run.py). ue1run: Unreal Gold's
+# castle-flyby timedemo (ue1run.py), which runs in <game dir>\System and rewrites System\User.ini
+RUNNERS = {
+    "v2run": {"script": "v2run.py", "game_dir": GAME_DIR_DEFAULT, "box_dir": "", "dlls": BOX_DLLS,
+              "config": "baseq2\\config.cfg", "config_name": "config.cfg",
+              "config_files": ("config_before.cfg", "config_after.cfg"), "image": "quake2.exe",
+              "held_by": False, "row_extra": ()},
+    "ue1run": {"script": "ue1run.py", "game_dir": r"E:\GAMES\UnrealGold", "box_dir": "\\System",
+               "dlls": ("glide2x.dll", "glide3x.dll", "3dfxspl2.dll"),
+               "config": "System\\User.ini", "config_name": "User.ini",
+               "config_files": ("user_ini_before.ini", "user_ini_after.ini"), "image": "unreal.exe",
+               "held_by": True,
+               "row_extra": ("arm", "sound", "res", "vsync", "cycles", "cycle2_fps", "warm", "target_fps",
+                             "gap_fps", "gap_pct", "accepted", "refusals", "period_comparable",
+                             "glide2x_md5", "glide2x_is_kit", "banner_expected")},
+}
+BATCH_OWN = ("--host", "--port", "--label", "--held-by")    # the batch passes these to a ue1run cell
+
+
+def runner_name(plan):
+    return plan.get("runner") or "v2run"
+
+
+def runner_of(plan):
+    """the plan's RUNNERS entry (v2run's for a runner plan_problems refuses)"""
+    return RUNNERS.get(runner_name(plan), RUNNERS["v2run"])
 
 
 def log(fh, msg):
@@ -123,8 +161,8 @@ async def agent_download(host, port, path, timeout=20.0):
 
 def game_dir_of(plan):
     """the --game-dir the plan's cells run in: the last one given, as argparse takes it, from the
-    common args and then the first cell's"""
-    gd = GAME_DIR_DEFAULT
+    common args and then the first cell's (default: the runner's own default)"""
+    gd = runner_of(plan)["game_dir"]
     args = list(plan.get("common", [])) + list((plan.get("cells") or [{}])[0].get("args", []))
     for i, x in enumerate(args[:-1]):
         if x == "--game-dir":
@@ -132,12 +170,15 @@ def game_dir_of(plan):
     return gd.rstrip("\\")
 
 
-def config_record(bdir, name, data):
-    """config.cfg as found: saved under bdir/name, summarised (v2run.cfg_info) - None if absent"""
+def config_record(bdir, name, data, quake=True):
+    """config.cfg as found: saved under bdir/name, summarised (v2run.cfg_info) - None if absent.
+    quake False (a ue1run plan's User.ini): its size and md5 only"""
     if data is None:
         return None
     with open(os.path.join(bdir, name), "wb") as f:
         f.write(data)
+    if not quake:
+        return {"size": len(data), "md5": hashlib.md5(data).hexdigest(), "file": name}
     here = os.path.dirname(os.path.abspath(__file__))
     if here not in sys.path:
         sys.path.insert(0, here)
@@ -277,6 +318,13 @@ def v2run_module():
     return v2run
 
 
+def ue1run_module():
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import ue1run
+    return ue1run
+
+
 def file_md5(path):
     with open(path, "rb") as f:
         return hashlib.md5(f.read()).hexdigest()
@@ -364,6 +412,28 @@ def plan_problems(plan, step_c=False, attended="", record=None, host="", port=0)
         bad.append("--step-c given for a plan that is not a step C plan")
     pins = plan.get("md5")
     files = plan_files(plan)
+    rn = runner_name(plan)
+    if rn not in RUNNERS:
+        bad.append('"runner" is %r: one of %s' % (rn, ", ".join(sorted(RUNNERS))))
+    for c in plan.get("cells", []):
+        if c.get("runner") not in (None, rn):
+            bad.append("%s: its runner %r is not the plan's (%r) - one runner per plan: the batch reads "
+                       "one game folder" % (c.get("label"), c.get("runner"), rn))
+    if rn == "ue1run":
+        if step is not None:
+            bad.append('a ue1run plan has no "step" (that is an mglx plan\'s)')
+        if pins is None and files:
+            bad.append('a ue1run plan pins the md5 of every file it stages ("md5": {path: md5})')
+        ue1 = ue1run_module()
+        for c in plan.get("cells", []):
+            args = cell_args(plan, c)
+            own = sorted({x.split("=", 1)[0] for x in args if x.split("=", 1)[0] in BATCH_OWN})
+            if own:
+                bad.append("%s: a ue1run plan never carries %s - the batch passes its own"
+                           % (c.get("label"), ", ".join(own)))
+            for p in ue1.arg_problems(["--host", host or "plan-check", "--label", str(c.get("label"))]
+                                      + absolutize(args)):
+                bad.append("%s: %s" % (c.get("label"), p))
     if pins is None:
         if step is not None and files:
             bad.append('a plan with "step" pins the md5 of every file it stages ("md5": {path: md5})')
@@ -384,9 +454,10 @@ def plan_problems(plan, step_c=False, attended="", record=None, host="", port=0)
     return sorted(set(bad), key=bad.index)
 
 
-async def box_state(host, port, gd):
-    """the game folder as the box has it: the md5 of each of BOX_DLLS (None: absent) and every DLL
-    there. One connection, closed gracefully; DIRLIST and DOWNLOAD only."""
+async def box_state(host, port, gd, dlls=BOX_DLLS):
+    """the game folder as the box has it: the md5 of each of `dlls` (BOX_DLLS: Quake II's; None:
+    absent) and every DLL there. One connection, closed gracefully; DIRLIST and DOWNLOAD only."""
+    want = dlls
     c = RetroConnection(host, port)
     await c.connect(SECRET, timeout=20.0)
     try:
@@ -396,7 +467,7 @@ async def box_state(host, port, gd):
         names = sorted(e["name"] for e in json.loads(d) if not e.get("is_dir"))
         dlls = sorted(n for n in names if n.lower().endswith(".dll"))
         md5s = {}
-        for n in BOX_DLLS:
+        for n in want:
             hit = [x for x in dlls if x.lower() == n]
             if not hit:
                 md5s[n] = None
@@ -409,15 +480,15 @@ async def box_state(host, port, gd):
         await c.close()
 
 
-def box_compare(state, expect, initial=None):
+def box_compare(state, expect, initial=None, dlls=BOX_DLLS):
     """(match, why) for the game folder read back: every md5 the plan's "box_final" names (or, for
-    a DLL it does not name, the one found before the first cell), nothing in its "absent" list,
-    and no DLL that was not there before"""
+    a DLL of `dlls` it does not name, the one found before the first cell), nothing in its
+    "absent" list, and no DLL that was not there before"""
     why = []
     if not state:
         return False, ["the game folder could not be read"]
     expect = expect or {}
-    for n in BOX_DLLS:
+    for n in dlls:
         if n in expect:
             if state["md5"].get(n) != expect[n]:
                 why.append("%s is %s, the plan expects %s" % (n, state["md5"].get(n), expect[n]))
@@ -539,6 +610,14 @@ async def main():
     attended = None
     t_start = time.time()
     gd = game_dir_of(plan)
+    rn, R = runner_name(plan), runner_of(plan)
+    folder = gd + R["box_dir"]          # the folder the cells' Glide loads from: box_initial / box_final
+    quake = rn == "v2run"
+
+    def cfg_text(rec):
+        if rec is None:
+            return "none on the box"
+        return ("%(size)d bytes, gl_driver %(gl_driver)s" if quake else "%(size)d bytes, md5 %(md5)s") % rec
     try:
         log(fh, "batch %s on %s:%d - %d cell(s)" % (plan.get("name"), a.host, a.port, len(plan["cells"])))
         # read before anything can refuse: a refused batch carries the last one's need for a reboot
@@ -575,32 +654,33 @@ async def main():
             log(fh, "agent back; settling %d s" % a.settle)
             await asyncio.sleep(a.settle)
             await wait_sync_idle(fh, a.host, a.port, a.sync_wait)
-        cfg_path = game_dir_of(plan) + "\\baseq2\\config.cfg"
+        cfg_path = gd + "\\" + R["config"]
         cfgs["path"] = cfg_path
         try:
             before = await agent_download(a.host, a.port, cfg_path)
         except Exception as e:  # noqa: BLE001 - no cell runs without the box's own config.cfg on record
             raise RuntimeError("%s could not be read before the first cell (%s: %s)"
                                % (cfg_path, type(e).__name__, e))
-        cfgs["before"] = config_record(bdir, "config_before.cfg", before)
-        log(fh, "config.cfg before the first cell: %s" % (
-            "none on the box" if cfgs["before"] is None else "%(size)d bytes, gl_driver %(gl_driver)s" % cfgs["before"]))
+        cfgs["before"] = config_record(bdir, R["config_files"][0], before, quake)
+        log(fh, "%s before the first cell: %s" % (R["config_name"], cfg_text(cfgs["before"])))
         try:
-            box["initial"] = await box_state(a.host, a.port, gd)
+            box["initial"] = await box_state(a.host, a.port, folder, R["dlls"])
         except Exception as e:  # noqa: BLE001 - no cell runs without the game folder on record
             raise RuntimeError("the game folder %s could not be read before the first cell (%s: %s)"
-                               % (gd, type(e).__name__, e))
+                               % (folder, type(e).__name__, e))
         log(fh, "game folder before the first cell: %s" % ", ".join(
             "%s %s" % (n, (m or "absent")[:8]) for n, m in box["initial"]["md5"].items()))
         if plan.get("box_final"):
-            ok, bwhy = box_compare(box["initial"], plan["box_final"])
+            ok, bwhy = box_compare(box["initial"], plan["box_final"], dlls=R["dlls"])
             if not ok:
                 raise RuntimeError("REFUSED: the box is not as the plan expects before the first cell: "
                                    + "; ".join(bwhy))
         for i, cell in enumerate(plan["cells"], 1):
             holds.refresh(a.cell_hold)
-            args = [sys.executable, os.path.join(HERE, "v2run.py"), "--host", a.host, "--port", str(a.port),
+            args = [sys.executable, os.path.join(HERE, R["script"]), "--host", a.host, "--port", str(a.port),
                     "--label", cell["label"]] + absolutize(plan.get("common", [])) + absolutize(cell.get("args", []))
+            if R["held_by"]:            # the live hold is the run's: ue1run refuses a box anyone else holds
+                args += ["--held-by", (holds.rec or {}).get("by") or holds.own]
             if plan.get("step") == "C" and a.step_c:
                 args += ["--step-c"] + (["--attended", a.attended.strip()] if a.attended.strip() else [])
             t0 = time.time()
@@ -620,7 +700,8 @@ async def main():
                    "mglx": (res.get("mglx") or {}).get("expected"), "pins": res.get("pins"),
                    "dialogs_after": res.get("dialogs_after"), "quit": res.get("quit"),
                    "glreset": res.get("glreset"), "step_c_guard": (res.get("step_c_guard") or {}).get("verdict"),
-                   "start": t0, "end": time.time()}
+                   "runner": rn, "start": t0, "end": time.time()}
+            row.update({k: res.get(k) for k in R["row_extra"]})
             cells_out.append(row)
             log(fh, "[%d/%d] %-10s fps %-6s %s%s" % (i, len(plan["cells"]), cell["label"], row["fps"],
                     ", ".join("%s=%s" % (k, v.split(" md5 ")[-1][:8] if " md5 " in v else v)
@@ -632,17 +713,18 @@ async def main():
                 reboot_needed = True
             if r.returncode != 0:
                 fh.write(r.stdout[-3000:] + r.stderr[-3000:])
-                stopped = "cell %d (%s): v2run exit %d%s%s" % (
-                    i, cell["label"], r.returncode, "" if res else " and no results.json",
-                    " - %s" % res["refused"] if res.get("refused") else "")
+                detail = res.get("refused") or res.get("error") or res.get("restore_error")
+                stopped = "cell %d (%s): %s exit %d%s%s" % (
+                    i, cell["label"], rn, r.returncode, "" if res else " and no results.json",
+                    " - %s" % detail if detail else "")
                 break
             if res.get("note") and "killed" in res["note"]:
                 stopped = ("cell %d (%s) needed a kill: DirectSound may be degraded for every later "
                            "cell in this boot" % (i, cell["label"]))
                 break
             if res.get("quit") == "fault closed":
-                stopped = ("cell %d (%s): quake2.exe faulted (its fault dialog was closed): every later "
-                           "cell in this boot would measure the damage" % (i, cell["label"]))
+                stopped = ("cell %d (%s): %s faulted (its fault dialog was closed): every later "
+                           "cell in this boot would measure the damage" % (i, cell["label"], R["image"]))
                 break
             if res.get("restore_error"):
                 stopped = "cell %d (%s): %s" % (i, cell["label"], res["restore_error"])
@@ -652,19 +734,18 @@ async def main():
     finally:
         if box["initial"] is not None:
             try:
-                box["final"] = await box_state(a.host, a.port, gd)
+                box["final"] = await box_state(a.host, a.port, folder, R["dlls"])
             except Exception as e:  # noqa: BLE001 - a box that cannot be read back does not match
                 box["final"] = None
                 box["final_error"] = "%s: %s" % (type(e).__name__, e)
         if "path" in cfgs:
             try:
-                cfgs["after"] = config_record(bdir, "config_after.cfg",
-                                              await agent_download(a.host, a.port, cfgs["path"]))
-                log(fh, "config.cfg after the last cell: %s" % (
-                    "none on the box" if cfgs["after"] is None else "%(size)d bytes, gl_driver %(gl_driver)s" % cfgs["after"]))
+                cfgs["after"] = config_record(bdir, R["config_files"][1],
+                                              await agent_download(a.host, a.port, cfgs["path"]), quake)
+                log(fh, "%s after the last cell: %s" % (R["config_name"], cfg_text(cfgs["after"])))
             except Exception as e:  # noqa: BLE001 - the summary says it could not be read
                 cfgs["after"] = {"error": "%s: %s" % (type(e).__name__, e)}
-                log(fh, "config.cfg after the last cell could not be read: %s" % cfgs["after"]["error"])
+                log(fh, "%s after the last cell could not be read: %s" % (R["config_name"], cfgs["after"]["error"]))
         try:
             hold_end = holds.end()
             log(fh, "hold: %s%s; now %s" % (hold_end["mode"], " (released)" if hold_end["released"] else "",
@@ -674,7 +755,7 @@ async def main():
             log(fh, "!!! the hold could not be settled: %s" % hold_end["error"])
         box_final = None
         if box["initial"] is not None:
-            ok, bwhy = box_compare(box["final"], plan.get("box_final"), box["initial"])
+            ok, bwhy = box_compare(box["final"], plan.get("box_final"), box["initial"], dlls=R["dlls"])
             if box.get("final_error"):
                 bwhy = ["the game folder could not be read back (%s)" % box["final_error"]]
             box_final = dict(box["final"] or {}, match=ok, why=bwhy, expected=plan.get("box_final"))
@@ -694,7 +775,8 @@ async def main():
         if stopped:
             log(fh, "STOPPED: %s" % stopped)
         needs = reboot_needed or (prev_needs and not rebooted)
-        summ = {"name": plan.get("name"), "host": a.host, "port": a.port, "when": stamp, "stopped": stopped,
+        summ = {"name": plan.get("name"), "runner": rn, "host": a.host, "port": a.port, "when": stamp,
+                "stopped": stopped,
                 "reboot": bool(a.reboot), "needs_reboot": needs, "step": plan.get("step"),
                 "attended": attended, "hold": hold_end, "config_cfg": cfgs, "box_initial": box["initial"],
                 "box_final": box_final, "host_contacts": dict(contacts, source=(
@@ -710,13 +792,13 @@ async def main():
                               for k, v in (c["glide"] or {}).items())
                 notes = "; ".join(x for x in ((None if c["timing"] else "not a timing"),
                                               c["note"], c["error"], *c.get("unverified", [])) if x)
-                f.write("| %d | %s | %s | %s | %s | %s |\n" % (c["cell"], c["label"], c["gl_driver"], g,
-                                                               c["fps"], notes))
+                f.write("| %d | %s | %s | %s | %s | %s |\n" % (c["cell"], c["label"], c["gl_driver"] or c["renderer"],
+                                                               g, c["fps"], notes))
             for k in ("before", "after"):
                 v = cfgs.get(k)
                 if k in cfgs:
-                    f.write("\nconfig.cfg %s: %s\n" % (k, "none" if v is None else v.get("error") or
-                                                       "gl_driver %s, md5 %s" % (v.get("gl_driver"), v.get("md5"))))
+                    f.write("\n%s %s: %s\n" % (R["config_name"], k, "none" if v is None else v.get("error") or (
+                        "gl_driver %s, md5 %s" % (v.get("gl_driver"), v.get("md5")) if quake else "md5 %s" % v.get("md5"))))
             if box_final is not None:
                 f.write("\ngame folder after the last cell: %s\n" % (
                     "as it should be" if box_final["match"] else "**NOT AS IT SHOULD BE: %s**" % "; ".join(box_final["why"])))

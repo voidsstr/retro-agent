@@ -10,7 +10,7 @@ These are the published Voodoo 2 frame rates our Voodoo 2 stack must beat on `.2
 |---|---|---|
 | Quake II (`Quake2Win9x`) | [S2] Phil's Computer Lab, Pentium 166, `demo1`, 640x480, no sound: **26.7 fps**. Second check: [S3] soldcentralfl.com, P-166, sound off: 25.8 | Beaten on the cached box by both Glides with sound off: 3dfx's kit 30.4, ours 30.2 (MiniGL 1.48). So this target no longer tells the two Glides apart. |
 | GLQuake (`Quake1`) | [S2] Pentium 166, `+timedemo demo1 -nosound -nocdaudio`, 640x480: **60.5 fps** | Not run without sound. With its own sound on: 51.5 (MiniGL 1.48, 3dfx's Glide). |
-| Unreal Gold (`UnrealGold`) | [S2] Pentium 166, Unreal 2.26 `timedemo 1`, cycle #2, defaults, Glide, 640x480: **17.06 fps** (sound not stated) | Not run. |
+| Unreal Gold (`UnrealGold`) | [S2] Pentium 166, Unreal 2.26 `timedemo 1`, cycle #2, defaults, Glide, 640x480: **17.06 fps** (sound not stated) | Not run. The runner `voodoo2/ue1run.py` and its plan `voodoo2/plans/ue1p1224.json` are ready (2026-12-24); so far they have run only against a fake box. |
 | Incoming (`Incoming`) | [S2] Pentium 166, game index with `-nosound`, 640x480: **23.02 fps** | Not run. It is Direct3D on `.243`, so it rates the box, not our Glide. Its launcher needs DAEMON Tools, which `.243` does not have. |
 | SiN, Half-Life, Turok 2, Shogo, Unreal Tournament 436 | None. Every row is on a faster CPU, or uses a different demo. | Compare ours with 3dfx's kit on the box (the ab1220 method). |
 | 23 more Glide titles on `.243` | None. No published Voodoo 2 number was found. | The same. |
@@ -486,14 +486,21 @@ Quake II 3.20, `timedemo` of `demo1` (688 frames), 640x480x16, unless a cell say
 
 | | Phil | `.243` |
 |---|---|---|
-| game version | Unreal 2.26 | Unreal Gold. Its `Voodoo.tpl` carries `FirstRun=226`, so the engine is 226 [I]. What the Return to Na Pali content changes was not checked |
-| test | `timedemo 1` on the intro flyby, cycle #2 | the same. [I] Where Unreal 226 prints the cycle figure (on screen or in `Unreal.log`) was not checked |
-| settings | Unreal's defaults | `Voodoo.tpl` is the lighter-detail profile above. Use a default `Unreal.ini` with `GlideDrv` at 640x480x16 for this run |
-| resolution | 640x480, 16-bit, Glide | the same |
-| sound | not stated | `Voodoo.tpl` has DirectSound at 11025 Hz. Run with and without sound, and say which |
-| Glide | V2-1000: 2.56.00.0459 | kit arm: yes. Ours: copy it in as `System\GLIDE2X.DLL` and start `Unreal.exe` directly, because the launcher deletes that file |
+| game version | Unreal 2.26 | Unreal Gold, engine 226: [V] `.243`'s log says `Init: Version: 226`, and `ue1run.py` accepts a run only when its own log says so. Gold's log loads the map with `Class=UPak.UPakFemaleOne`, Return to Na Pali's player class. Whether that, or any other Na Pali content, changes the flyby's cost was not checked |
+| test | `timedemo 1` on the intro flyby, cycle #2 | the same. [V] The engine writes every cycle to `Unreal.log` as `ScriptLog: Cycle #k: F FPS (N frames, S seconds)` and ends the game itself after the last one (`vcr-kmd/evidence/perf_1220/ue1_timedemo`, `.124`). The map must be named: started bare, the game once opened `UPack.unr`, which logs no cycle and never exits |
+| settings | Unreal's defaults | `ue1run.py` does not use `Voodoo.tpl`. It writes `V2UE1.INI` from the box's own `Default.ini`, whose md5 it checks against the library's, and changes eight keys: the three render devices to `GlideDrv`, the resolution, 16 bit, `StartupFullscreen=True` and `DisableVSync=True`. [I] What Unreal's first run set on Phil's P166 is not known: [S2] says only "defaults" |
+| resolution | 640x480, 16-bit, Glide | the same. [V] Each run checks it in the log's `grSstOpen` line. GlideDrv 226 swaps that line's labels: `Ref=` is the resolution (7 = 640x480) and `Res=` the refresh |
+| sound | not stated | Both are measured. `--sound off` adds `-nosound`, and the log must show no Galaxy. `--sound on` uses `Default.ini`'s audio settings (DirectSound, 22050 Hz), not `Voodoo.tpl`'s 11025. Its log must show `Galaxy initialized`, and a Galaxy that fell back to WinMM gets a `!!!` line |
+| Glide | V2-1000: 2.56.00.0459 | kit arm: yes. It is the system kit (md5 `33688d39`), and the log must say `Found Glide: 2.56.00.0459`. Our arm copies our DLL in as `System\GLIDE2X.DLL`, and the log must say `Found Glide: 2.56` (the fork's `grGlideGetVersion` copies its `@#%` string). `ue1run.py` starts `Unreal.exe` directly, because the launcher deletes that file |
 
-**Where `.243` stands:** not run.
+**Where `.243` stands:** not run. The runner is ready (2026-12-24): `voodoo2/ue1run.py`, the plan `voodoo2/plans/ue1p1224.json`, and the commands in `voodoo2/README.md` ("Unreal Gold's castle flyby"). So far it has run only against `tests/python/test_v2_ue1run.py`'s fake Win98 box. What building it found:
+
+- [V] **Vsync.** GlideDrv 226 takes its swap interval from `DisableVSync` (`grBufferSwap(DisableVSync == 0)`, from the disassembly of the library's `GlideDrv.dll`). The library's `Default.ini` does not set it, so the staged defaults run with vsync on, and [S2] ran with it off. The run ini sets `DisableVSync=True`, and `--vsync on` is recorded as not [S2]'s setup.
+- [V] **The resolution line.** `.243`'s own log reads `grSstOpen Res=0 Ref=7`: 60 Hz at 640x480, with the labels swapped.
+- [V] **Sound.** `-nosound` keeps the audio subsystem from starting at all: `.124`'s `-nosound` log has no Galaxy or audio line. `.243`'s log with sound shows `Bound to Galaxy.dll`, `Galaxy is using DirectSound` and `Galaxy initialized`.
+- [V] **The splash plugin.** `.243`'s `System` held an active `3DfxSpl2.dll` (3dfx's splash; the library ships it inert) in the 2026-11-11 listing (`.claude/evidence-readiness-2026-11-11/scout-UnrealGold/probe_243.json`). The launcher deletes it, so every run sets it aside and puts it back.
+- [V] **Version.** The log carries `Init: Version: 226`, so the runner reads the version from there, not from `FirstRun`.
+- [V] `.243`'s one Unreal start on record logged `Startup time: 26.237502 seconds`. [I] A cold disk is the likely cause, so the plan opens each sound setting with one untimed warm-up cell.
 
 | CPU | MHz | test | res | fps | board, RAM, OS | Voodoo 2, driver | sound | source |
 |---|---|---|---|---|---|---|---|---|
@@ -945,10 +952,12 @@ For every batch:
    - Our arm adds `--stage GLIDE2X.DLL=voodoo-cleanroom/voodoo2/out/glide2x_v2.dll`. The runner puts the file beside `GLQUAKE.EXE` and restores the original afterwards.
    - Vsync is the one setting this cannot match yet: the runner has no option for an environment variable, so it cannot set `FX_GLIDE_SWAPINTERVAL=0`. Record that with the result.
 3. **Unreal Gold, `timedemo 1`, cycle #2, 640x480x16 Glide, default detail.** The target is [S2] P166 17.06 (512x384: 17.78; 800x600: 15.97).
-   - There is no runner for Unreal on Win9x yet [I: none was found in `voodoo2/`].
-   - By hand: start `E:\GAMES\UnrealGold\System\Unreal.exe -INI=<a default ini with GlideDrv at 640x480x16>`. Wait for the intro flyby, type `timedemo 1` at the console, and read cycle #2.
-   - Delete `System\Running.ini` first, as the launcher does. The kit arm uses 3dfx's system Glide, as staged. For our arm, copy our DLL in as `System\GLIDE2X.DLL` and remove it after.
-   - Say whether sound was on.
+   - The runner is `voodoo2/ue1run.py` (2026-12-24). It runs each figure with sound off and on, for 3dfx's kit and for ours, and puts `System` back itself (`voodoo2/README.md`). The whole ABBA set is one plan:
+   ```
+   python3 voodoo-cleanroom/voodoo2/v2batch.py --host 192.168.1.243 --plan voodoo-cleanroom/voodoo2/plans/ue1p1224.json
+   ```
+   - First copy our build into `voodoo2/out/`, which is not tracked. The plan's `why` gives the `cp` line, and its md5 pin refuses any other file.
+   - The plan is 640x480 only. For 512x384 or 800x600, pass `--res` to single `ue1run.py` runs.
 4. **Incoming game index, without sound.** The target is [S2] P166 23.02.
    - This only works after DAEMON Tools 3.47 is installed on `.243`, because the launcher needs it.
    - Run `incoming.exe -gameindex -secondary -screenmode -nosound` in `E:\GAMES\Incoming`, after the launcher's mount and CD-drive steps, and read `fps.txt`. [I: the switches come from the strings in the retail exe; its game index has never been run.]

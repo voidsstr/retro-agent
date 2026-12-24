@@ -318,6 +318,8 @@ with the box not put back, and still look fine. The tools now refuse those.
 | `tools/box243.py` | read-only, before a job and between its steps. `pre` PROVES "nothing Glide in this boot" from the agent's log after the last `AGENTRUN.BAT` boot line (a command clears only when it is known to run no Glide; a click or an unknown `EXEC` leaves it UNPROVEN) and from the Quake II folder's write times; both modes stop on a dialog, a game, an orphaned DOS VM, a busy GAMESYNC, the wrong box or no deployhold; `check` also stops on a new window or process, the agent or chat client gone or restarted, a lower uptime or a new console control event. Each record says what it was for and when (`what`, `label`, `require_boot_proven`, `base`, `t`, `t_end`) | [V] `test_v2_box243.py` (47 tests), `test_v2_bootproof.py` |
 | `gate.py`, `tools/inertjudge.py`, `tools/bootproof.py` | "one clean boot" is `summary.json` `reboot: true` (or `safe-reboot` in the batch log), or (finding B) a proven boot: `--boot-proof BEFORE.json --boot-after AFTER.json`, the `box243.py` reads either side of a batch run without `--reboot`. It passes only for the FIRST Glide batch of a boot box243 PROVED Glide-free: BEFORE a `check --require-boot-proven` with no stop, ended at most 900 s before the first cell; AFTER a `check` with no stop, begun at most 900 s after the last cell; same box, same boot (boot start and uptime); every Glide LAUNCH in the boot the batch's own (one `RUN.BAT` per cell that `launched`, its `DESKFIX9`, `GLRESET9`) and every other program-starting command one `v2run.py` sends | [V] `test_v2_bootproof.py` (10 tests, all failing on the prep commit's judges; 15 mutations, one per condition, each caught); `results/mglx1223/night_prep/dryrun.txt` |
 | `tools/pe_rebase_cmp.py` | a rebuild's md5 is not evidence it differs from the deployed DLL: `build-v2.sh` links with `--enable-auto-image-base` inside the fork tree, so another checkout gets another base. The tool moves the candidate to the reference's base with the candidate's own `.reloc` table (not pefile's `relocate_image()` + `write()`: `write()` stores pefile's adjusted import entries, so the saved image differs in its import table) and lists each byte that still differs. Exit 0 = the same DLL, 1 = bytes differ, 2 = not comparable. On 2026-12-24 it showed the `e2706dd` rebuild is `cff8df2d` and the G5 fix is `cff8df2d` plus one byte | [V] `test_v2_pe_rebase_cmp.py` |
+| `ue1run.py` | (below) accepts an Unreal Gold run (exit 0) only when the run's own `Unreal.log` shows `Init: Version: 226`, this run's command line, `Unreal.unr` with game class `Intro`, `V2UE1TD.TXT` exec'd, `GlideDrv` and no other render device, every `grSstOpen` at the asked resolution, the arm's own Glide banner, the asked sound, cycles 1..n with a cycle #2, `appRequestExit(0)` and no crash; the game must leave by itself with no dialog up afterwards. Otherwise exit 4, `refusals`. Before anything changes it refuses (exit 3): another job's deployhold, GAMESYNC busy or unreadable, `unreal.exe` running, a window that is not the job's, a `Default.ini` below `FirstRun=226`, and a batch or LAUNCH line COMMAND.COM would cut. It sends nothing during the flyby; a contact that may land in the warm cycles gets a `!!!` line. It puts back `GLIDE2X.DLL`, `3DfxSpl2.dll` and `User.ini`, removes its own two files, and reads each back (exit 5 otherwise). It leaves `RETRO_CHAT.EXE` running, sends no EXEC, never PROCKILLs a faulted game and closes no window but `unreal.exe`'s own | [V] `test_v2_ue1run.py` (77 tests against a fake Win98 box; 55 mutations of `ue1run.py` and `v2batch.py`, each caught by at least one) |
+| `v2batch.py` | a plan with `"runner": "ue1run"` (`plans/ue1p1224.json`) runs each cell through `ue1run.py`: the plan check includes ue1run's own argument check, each cell gets `--held-by` with the batch's holder, the game folder is read in `System`, and each row carries ue1run's fields (arm, sound, cycle 2, gap). A plan that passes `--held-by` itself, or a cell that names another runner, is refused | [V] `test_v2_ue1run.py` (9 plan checks, 4 batch runs) |
 
 **The `TIMER9X.EXE` window on `.243` is the AGENT'S OWN CONSOLE (corrected 2026-12-23, hardware phase).**
 The review called it a finished DOS box and wrote `timer9xclose.py` to close it. It is not one, and
@@ -357,6 +359,55 @@ before each run and `LAUNCH` it again after.
   agent's pid, so the chat console probably carries the chat client's. `v2run.py` and `box243.py` take
   the chat client's pid, its DOS VM's or the title `Retro Chat`. Since the second review of 2026-12-23
   no run closes any window, so a console judged wrongly REFUSES the run - a stop, never a close.
+
+### Unreal Gold's castle flyby: `ue1run.py` (2026-12-24, not run on `.243` yet)
+
+`ue1run.py` times [S2]'s Unreal test on a Win9x Voodoo 2 box. [S2] is Phil's Computer Lab, Pentium
+166: Unreal 2.26, `timedemo 1`, cycle #2, defaults, Glide 16-bit, vsync off. Its targets are 17.06 fps
+at 640x480, 17.78 at 512x384 and 15.97 at 800x600. [S2] does not say whether sound was on, so the runner
+measures both. What each setting matches, and what it cannot, is in
+[`docs/research/v2-period-benchmarks.md`](../docs/research/v2-period-benchmarks.md) (Unreal Gold).
+It has run only against the fake box in `tests/python/test_v2_ue1run.py`. Run these from the repo root,
+under a deployhold:
+
+    python3 scripts/fleet/deployhold.py hold 192.168.1.243 60 ue1run flyby
+    python3 voodoo-cleanroom/voodoo2/ue1run.py --host 192.168.1.243 --dll stock --sound off --label ue1_stock_ns
+    python3 voodoo-cleanroom/voodoo2/ue1run.py --host 192.168.1.243 --dll stock --sound on --label ue1_stock_snd
+    mkdir -p voodoo-cleanroom/voodoo2/out && cp ~/.retro-fleet/v2-evidence/2026-12-23/deploy_20261223-010734/glide2x_v2.dll voodoo-cleanroom/voodoo2/out/
+    python3 voodoo-cleanroom/voodoo2/ue1run.py --host 192.168.1.243 --dll voodoo-cleanroom/voodoo2/out/glide2x_v2.dll --sound off --label ue1_ours_ns
+    python3 voodoo-cleanroom/voodoo2/ue1run.py --host 192.168.1.243 --dll voodoo-cleanroom/voodoo2/out/glide2x_v2.dll --sound on --label ue1_ours_snd
+    python3 scripts/fleet/deployhold.py release 192.168.1.243
+
+Or run the whole set from one plan, sound off then sound on, each set ABBA after an untimed warm-up
+(10 cells, about an hour). The batch takes the hold itself:
+
+    python3 voodoo-cleanroom/voodoo2/v2batch.py --host 192.168.1.243 --plan voodoo-cleanroom/voodoo2/plans/ue1p1224.json
+
+- **The arms.**
+  - `--dll stock` leaves no `System\GLIDE2X.DLL`: any game-local one is set aside, so the game loads
+    3dfx's 3.02.02 kit from `C:\WINDOWS\SYSTEM`. The run says `!!!` if that file is not the kit's
+    md5 (`33688d39`).
+  - `--dll FILE` copies FILE in as `System\GLIDE2X.DLL`. `out/glide2x_v2.dll` is not tracked. The copy
+    above is the build deployed on `.243` since 12-23 01:07 (`cff8df2d`, fork `voodoo2-g3-iter`
+    `e2706dd`), and the plan pins that md5.
+  - Both arms set aside 3dfx's splash plugin `System\3DfxSpl2.dll` (`.243` has it active). Both start
+    `Unreal.exe` directly, not through the staged launcher, which deletes a game-local Glide.
+- **The settings.** `V2UE1.INI` is the box's own `Default.ini` with exactly eight keys changed. The
+  three render devices become `GlideDrv`. The resolution becomes the asked one at 16 bit.
+  `StartupFullscreen` stays True, and `DisableVSync=True` is added (vsync off, as [S2]). The md5 of
+  `Default.ini` is checked against the library's (`37ea958c`). `V2UE1TD.TXT` holds
+  `timedemo 1 0 <cycles>`. The timedemo logs every cycle to `Unreal.log` and ends the game itself.
+- **What it found in the binaries** ([V], from the library's files and two tracked logs):
+  - `GlideDrv` 226 swaps the labels in its `grSstOpen Res=%i Ref=%i` line: `Res=` is the refresh and
+    `Ref=` the resolution (7 = 640x480). `.243`'s log reads `Res=0 Ref=7`, which is 60 Hz at 640x480.
+  - `DisableVSync` decides the swap interval. `Default.ini` does not set it, so the default is vsync
+    on.
+  - `Found Glide:` prints the DLL's `@#%` version string: `2.56.00.0459` for the kit (`.243`'s log) and
+    `2.56` for our fork (`diglide.c`: `grGlideGetVersion` copies `glideIdent+3`).
+  - The cycle figure is a `ScriptLog: Cycle #k: F FPS (N frames, S seconds)` line in `Unreal.log`
+    (`.124`'s log in `vcr-kmd/evidence/perf_1220/ue1_timedemo`).
+- **Not proven yet:** a run on `.243`. The fake box replays what the logs show; only the box can show
+  the real flyby, its timing and its dialogs.
 
 ### Reading the emulated chip when it stops: `tools/vmsup.py`
 
