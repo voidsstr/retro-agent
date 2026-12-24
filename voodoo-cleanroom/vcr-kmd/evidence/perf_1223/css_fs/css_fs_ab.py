@@ -187,13 +187,22 @@ async def main(a):
         log(f"!!! stopped: {summary['error']}")
         rc_all = 1
     finally:
-        try:
-            vals = await set_fastsetup(None)
-            summary["diag_after"] = vals
-            log("  D3DFastSetup absent (the next boot is the default)")
-        except Exception as e:  # noqa: BLE001
-            summary["diag_after_error"] = f"{type(e).__name__}: {e}"
-            log(f"!!! could not clear D3DFastSetup: {e}")
+        # the box may be rebooting or wedged right now: keep trying for 20 minutes, because a 0x11
+        # left behind would arm every later boot of .124
+        for attempt in range(1, 21):
+            try:
+                vals = await set_fastsetup(None)
+                summary["diag_after"] = vals
+                log(f"  D3DFastSetup absent (the next boot is the default; try {attempt})")
+                summary.pop("diag_after_error", None)
+                break
+            except Exception as e:  # noqa: BLE001
+                summary["diag_after_error"] = f"{type(e).__name__}: {e}"
+                log(f"!!! could not clear D3DFastSetup (try {attempt} of 20): {e}")
+                time.sleep(60)
+        if "diag_after_error" in summary:
+            log("!!! D3DFastSetup may STILL BE SET on .124 - remove it by hand: "
+                'EXEC reg delete "HKLM\\' + DIAG + '" /v D3DFastSetup /f, then read it back')
             rc_all = 1
         sh([sys.executable, "scripts/fleet/deployhold.py", "release", IP], 30)
         summary["t_end"] = time.strftime("%Y-%m-%d %H:%M:%S")

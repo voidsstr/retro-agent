@@ -28,3 +28,26 @@ the multi-game check 0x11 waits on before it can be a default.
 - The value is written with `REGWRITE` and read back, and removed with `reg delete /v` (never
   `REGDELETE` on `Services\vcrmp\Diag`) and read back absent. The script's `finally` removes it
   whatever happens, and releases its deploy hold.
+  If `.124` does not answer at that moment, it keeps trying for 20 minutes and then says, loudly,
+  that the value may still be set and how to remove it.
+
+## Then: G49's census on the same timedemo (`census_run.py`, armed 2026-12-23 19:13, not yet run)
+
+G49's census (`../../../docs/d3d-plan.md` G49; 513 what 45-50) counts, per Direct3D context,
+what each drawing family drew and what the strip and fan planner would send if it were built -
+run in shadow, so no register write changes. `census_run.py` starts when `css_fs_ab.py` has
+ended and:
+
+- refuses if another job holds `.124`, if `fsab_d2b.dem` is not on the box, or if
+  `D3DFastSetup` is still set (its plays are compared with the chain's absent arm);
+- keeps the box's current `vcrdd.dll` (52818d76: f1b3673f + the handle-table fix) on the box,
+  as `C:\vcr\htab\vcrdd_<md5>.dll`, and on the host;
+- installs the census build with `tools/deploy_box.py install` from the tree that built it -
+  the DEPLOYED source (f1b3673f + the handle-table fix) plus the census commit's four source
+  files, so nothing of master's default-off command FIFO (G47) reaches the box; its emitters'
+  code (`vcrdd_3d.o`) is byte-identical to the deployed build's;
+- plays the timedemo once to warm up and twice timed, reads the flight recorder, runs
+  `d3dprobe render` (the default set) and reads it again (`census/`).
+
+The census build stays installed afterwards if its timed plays match the chain's absent arm:
+it changes nothing the chip receives. The rollback is the kept DLL.

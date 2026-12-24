@@ -316,6 +316,10 @@ source: fork `voodoo2-g3` `9b594e6`, which `79b8644c` was built from (`voodoo2/o
   colour cast.
 - **If our Glide ever ships to a Voodoo 2 (decision 11),** its default should be 4x4 with
   subtraction, or the launcher should set the variable. Not changed here.
+  - **Later the same day it was** (fork `eb967c4`, 12-22 16:53): our Glide now answers `grDitherMode`
+    as 3dfx's does - 4x4 with subtraction when asked, as Half-Life's MiniGL asks - and the Quake II
+    `glide2x.dll` carries it (`f469ceea`, then `cff8df2d`). Half-Life was not re-measured on it
+    (`../dither1222/README.md`).
 
 ## Two runs our Glide stopped on: hl.exe's own "Loading..." window, not an error
 
@@ -408,8 +412,8 @@ The three kills are the Direct3D proof and the two runs stopped by the launcher 
 - **Decision 12 (the user's):** look at 800x600 on `.243`'s monitor; if approved, an additional
   800x600 shortcut as above, never a change to the shared 640x480 launcher.
 - **Decision 11 (the user's):** how our Glide could reach a title beyond Quake II. For Half-Life
-  it is not wanted on this evidence; if it ever ships, its dither default comes first, and the
-  speed of `SSTH3_ALPHADITHERMODE=3` is unmeasured.
+  it is not wanted on this evidence. Its dither default was fixed after this run (fork `eb967c4`,
+  above), so the default now matches 3dfx's 4x4; a Half-Life run on it has not been made.
 - **The quit fault's real site** is unknown (an open defect of the staged path).
 - **Gamma at the monitor**, and whether our Glide's ramp equals 3dfx's.
 - **Hold `retro-gameindex` and `retro-chat-daemon` off the box** in the next timed campaign.
