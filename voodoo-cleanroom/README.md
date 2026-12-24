@@ -1177,7 +1177,7 @@ run each check on the fix's parent commit, where it must fail:
 | `tests/python/test_icd_batching_source.py` | One `grDrawVertexArrayContiguous` per vertex buffer, indexed triangles in 768-vertex `grDrawVertexArray` chunks, no `grDrawTriangle` per triangle | ICD 0.1.3 (fork `3a4e790`) |
 | `tests/python/test_icd_swap_defaults_source.py` | The three swap defaults are set with `_putenv` and `SetEnvironmentVariableA` before `grGlideInit`, never over the user's value; `FX_GLIDE_SWAPINTERVAL` is read with `getenv`, default 0, not through Glide's `grGetRegistryOrEnvironmentStringExt`. Both were measured inert over the retail Glide, which reads its environment at DLL load (CHANGELOG 0.1.4, 0.1.6) | ICD 0.1.4 (`424bd32`), 0.1.6 (`06497b2`) |
 | `tests/python/test_icd_gamma_dither_pfd_source.py` | Gamma 1.3 ramp after the board opens (`FX_GAMMA`), the identity back before `grSstWinClose`; 4x4 dither unless `FX_DITHER=0`; a pre-Napalm board is shown 4 formats, ARGB1555 among them, no 32-bit one; the 24/32-bit remap tests the board type, not `qt_valid_pix > 2` | ICD 0.1.20–0.1.22 (`007a478`, `942514e`) |
-| `tests/python/test_icd_vidrestart_source.py` | `fxCloseHardware` calls `grGlideShutdown` only at process exit or with `FX_GLIDE_SHUTDOWN` set; `grGlideInit` runs only while Glide is not initialised | ICD 0.1.31 (`b3dcce9`) |
+| `tests/python/test_icd_vidrestart_source.py` | In `fxapi.c`, `grGlideShutdown` is called only in the exit handler `cleangraphics` and in `fxCloseHardware` at process exit or with `FX_GLIDE_SHUTDOWN` set; `grGlideInit` runs only while Glide is not initialised | ICD 0.1.31 (`b3dcce9`); the exit case, 0.1.62 (in `a30d353`) |
 | `tests/native/test_fx_best_refresh.c` | Monitor-max refresh snapped to Glide's rates | ICD 0.1.34 — **code lost**, see §15.4 |
 | `tests/native/test_fx_cursor_overlay.c` | Software cursor never writes transparent pixels, clips at edges | ICD 0.1.35 — **code lost**, see §15.4 |
 | `tests/native/test_glide_linaddr_guard.c` | h3 `hwcMapBoard` rejects `rv≤0`, `resStatus≠1`, zero base | Glide `2387787`, 2026-07-22 |
@@ -1187,7 +1187,7 @@ run each check on the fix's parent commit, where it must fail:
 | `tests/python/test_glide_artifact_naming.py` | `out/glide3x.dll` is always the h3 build | naming trap, 2026-07-25 |
 | `tests/python/test_voodoo2_cvg_stack.py` | `-mfpmath=387` alone keeps SSE; cvg relink needs pcilib; SGIS stays opt-in; the Voodoo 2 patch shape | 0.1.41–0.1.60, 2026-08-29 |
 | `scripts/3dfx` `make test` | fxD3D DP2 parser, D3D→Glide glue, kernel-backend packets/layout/state/FIFO/surfaces — **not run by `run_all.sh`** | M1–M4c-2 |
-| `tests/python/test_glideprobe_window.py` | glideprobe opens Glide on a `WS_POPUP` window of its own (hWnd=0 hangs), pumps messages around the open and after every swap, and destroys the window at the end; only `--nowindow` passes hWnd=0 | glideprobe `830183ed`, 2026-09-12 |
+| `tests/python/test_glideprobe_window.py` | glideprobe opens Glide on a `WS_POPUP` window of its own (hWnd=0 hangs), pumps messages around the open and after every swap, and destroys the window at the end; hWnd=0 reaches Glide only with `--nowindow`, or after a failed `CreateWindow`, which the log names (`glideprobe.c` lines 306–316) | glideprobe `830183ed`, 2026-09-12 |
 | `tests/python/test_v56k_bench.py` | since 2026-12-24 the bench moves a game-local nGlide aside only when its md5 is nGlide 2.61's, leaves any other same-size DLL in place and refuses the title, and still refuses the 989,027-byte open `glide3x_h5.dll` by size, naming its md5 | 2026-09-12; 2026-12-24 (§16.5 T4) |
 | `tests/python/test_voodoo2_install.py`, `test_voodoo2_unreal_glide.py`, `test_q3_voodoo2_gl.py` | `.171` platform facts the Voodoo 2 lane depends on (`DEV_0002` identity, Start=1 services, SLI matching, UE1 GlideDrv, ioquake3 cannot reach the card) | 2026-08-28 → 09-01 |
 
@@ -1201,7 +1201,8 @@ normal play, found on `.124` on 2026-10-01 (`v56k_bench.py`
 nothing on its own (§15.2). LOD bias (0.1.11) needs no test of its own: 0.1.86
 removed its −0.5 default, and `test_icd_lodbias_default.py` asserts the 0
 default and the `FX_LOD_BIAS` reader. The h5 lane's H1–H7 are
-`test_h5_glide_fixes.py`'s (§16.1). (`wglGetProcAddress` order,
+`test_h5_glide_fixes.py`'s, except H2's `grGetString(GR_EXTENSION)` guard, which
+is `test_h5_mapboard_guard_source.py`'s (§16.1). (`wglGetProcAddress` order,
 `point_parameters`, `-static-libgcc` and the SSE warning are covered by
 `test_voodoo2_cvg_stack.py`.)
 

@@ -9,7 +9,9 @@ call across the DLL boundary per triangle, and the indexed GL_TRIANGLES path did
   GL_TRIANGLES entry of fx_render_tab_verts;
 * fx_render_triangles_elts_batched gathers the indexed vertices into chunks of FX_ELT_CHUNK = 768
   pointers (a multiple of 3, so no triangle is split) and submits each with grDrawVertexArray;
-  fxDDInitTriFuncs installs it as fx_render_tab_elts[GL_TRIANGLES].
+  fxDDInitTriFuncs installs it as fx_render_tab_elts[GL_TRIANGLES]. That is the only assignment
+  to the entry in fxtris.c, so any other one - a later one that puts the per-triangle
+  fx_render_triangles_elts back, say - is reported too.
 
 Measured +0.9 % in Quake III at 640x480 on the Voodoo 3 (57.6 -> 58.1, tuned environment): retail
 glide3x loops per triangle internally, so only the call boundary was saved. At 0.1.104 the chunk
@@ -68,6 +70,23 @@ def _after(text, pattern, flags=0):
     return _block(text, m.end() - 1) if m else None
 
 
+def _blank_strings(text):
+    """String and character literals blanked to spaces (offsets kept): code is counted, text is not."""
+    out, i, n = list(text), 0, len(text)
+    while i < n:
+        if text[i] in "\"'":
+            q, j = text[i], i + 1
+            while j < n and text[j] != q:
+                j += 2 if text[j] == "\\" else 1
+            for k in range(i + 1, min(j, n)):
+                if out[k] != "\n":
+                    out[k] = " "
+            i = j + 1
+        else:
+            i += 1
+    return "".join(out)
+
+
 def check_batching(fxtris):
     """0.1.3's invariant; the problems found, [] when there are none."""
     t = strip_comments(fxtris)
@@ -115,6 +134,12 @@ def check_batching(fxtris):
     if init is None or not re.search(r"\bfx_render_tab_elts\s*\[\s*GL_TRIANGLES\s*\]\s*=\s*"
                                      r"fx_render_triangles_elts_batched\s*;", init):
         probs.append("fxDDInitTriFuncs does not install fx_render_triangles_elts_batched for GL_TRIANGLES")
+    elts = re.compile(r"\bfx_render_tab_elts\s*\[\s*(?:GL_TRIANGLES|0*4)\s*\]\s*=(?!=)([^;]*);")
+    sets = [" ".join(m.group(1).split()) for m in elts.finditer(_blank_strings(t))]
+    if sets and sets != ["fx_render_triangles_elts_batched"]:
+        probs.append("GL_TRIANGLES elts entry is overwritten after the batched install: fxtris.c sets "
+                     f"fx_render_tab_elts[GL_TRIANGLES] to {', '.join(sets)}, want only "
+                     "fx_render_triangles_elts_batched")
     return probs
 
 

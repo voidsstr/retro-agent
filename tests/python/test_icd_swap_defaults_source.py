@@ -10,7 +10,9 @@ voidsstr/retro3dfx-gl 424bd32 and 06497b2, 2026-07-16; clean-room lane, CHANGELO
   default 0, instead of Glide's grGetRegistryOrEnvironmentStringExt, through which a system-wide
   FX_GLIDE_SWAPINTERVAL=1 planted by the 3dfx tools reached the ICD. The value is what
   fxMesaSwapBuffers hands grBufferSwap. Inert over the hybrid too (retail Glide ignores the
-  argument); on our own glide3x the default is ours in code.
+  argument); on our own glide3x the default is ours in code. The getenv if/else's two branches
+  are the only assignments to swapInterval in fxapi.c (wglSwapIntervalEXT's is in fxwgl.c), so
+  any other one there - an override of the default after the if/else, say - is reported too.
 
 Read at the deployed ICD (0.1.100, fork master 0faa1de: .124's system ICD since 2026-12-20,
 README 1 and 15.1) and at fork_source_support.PENDING_ICD_PIN_REF (0.1.104, passed its gate,
@@ -68,6 +70,28 @@ def _after(text, pattern, flags=0):
     return _block(text, m.end() - 1) if m else None
 
 
+def _blank_strings(text):
+    """String and character literals blanked to spaces (offsets kept): code is counted, text is not."""
+    out, i, n = list(text), 0, len(text)
+    while i < n:
+        if text[i] in "\"'":
+            q, j = text[i], i + 1
+            while j < n and text[j] != q:
+                j += 2 if text[j] == "\\" else 1
+            for k in range(i + 1, min(j, n)):
+                if out[k] != "\n":
+                    out[k] = " "
+            i = j + 1
+        else:
+            i += 1
+    return "".join(out)
+
+
+# An assignment to swapInterval: plain or compound, or an increment/decrement either side.
+SWAPINTERVAL_SET = re.compile(r"\bswapInterval\s*(?:<<|>>|[-+*/%&|^])?=(?!=)|\bswapInterval\s*(?:\+\+|--)"
+                              r"|(?:\+\+|--)\s*(?:\w+\s*(?:->|\.)\s*)*swapInterval\b")
+
+
 def check_injection(fxapi):
     """0.1.4's invariant; the problems found, [] when there are none."""
     t = strip_comments(fxapi)
@@ -112,10 +136,14 @@ def check_swapinterval_read(fxapi):
     if cc is None:
         return ["no fxMesaCreateContext() definition"]
     probs = []
-    if not re.search(r'if\s*\(\s*\(\s*str\s*=\s*getenv\s*\(\s*"FX_GLIDE_SWAPINTERVAL"\s*\)\s*\)\s*\)\s*\{\s*'
+    read = re.search(r'if\s*\(\s*\(\s*str\s*=\s*getenv\s*\(\s*"FX_GLIDE_SWAPINTERVAL"\s*\)\s*\)\s*\)\s*\{\s*'
                      r"fxMesa->swapInterval\s*=\s*atoi\s*\(\s*str\s*\)\s*;\s*\}\s*else\s*\{\s*"
-                     r"fxMesa->swapInterval\s*=\s*0\s*;\s*\}", cc):
+                     r"fxMesa->swapInterval\s*=\s*0\s*;\s*\}", cc)
+    if not read:
         probs.append("fxMesaCreateContext does not read FX_GLIDE_SWAPINTERVAL with getenv, default 0 (0.1.6)")
+    sets = SWAPINTERVAL_SET.findall(_blank_strings(t))
+    if read and len(sets) != 2:
+        probs.append(f"fxapi.c assigns swapInterval outside the getenv if/else ({len(sets)} assignments, want 2)")
     if re.search(r'grGetRegistryOrEnvironmentStringExt\s*\(\s*"FX_GLIDE_SWAPINTERVAL"\s*\)', t):
         probs.append("FX_GLIDE_SWAPINTERVAL is still read through Glide's "
                      "grGetRegistryOrEnvironmentStringExt (pre-0.1.6)")
