@@ -154,6 +154,10 @@ KNOWN_BUILDS = {
     "97ac2aae06e9d976af235614195add84": "voodoo-cleanroom ICD 0.1.86 (voodoo-cleanroom/CHANGELOG.md)",
     "a47e964cbc51541f80111b8d58f0e2aa": "vcr-kmd vcrmp.sys, master f1b3673f (docs/v56k-benchmark-plan.md)",
     "f8364ee63bf1341166534e4190058760": "vcr-kmd vcrdd.dll, master f1b3673f (docs/v56k-benchmark-plan.md)",
+    "acded001a9557f87e8ff8891c2590913": "vcr-kmd vcrmp.sys, f1b3673f + the G42 handle-table fix (8f116c66), "
+                                        "on .124 since 2026-12-23 (vcr-kmd/evidence/perf_1223/css_fs/README.md)",
+    "52818d769bdde94bdadcb96c943771f8": "vcr-kmd vcrdd.dll, f1b3673f + the G42 handle-table fix (8f116c66), "
+                                        "on .124 since 2026-12-23 (vcr-kmd/evidence/perf_1223/css_fs/README.md)",
     "83ee5503255fd9f9c2291253221cb466": "AmigaMerlin 3.1-R11 3dfxvsm.sys, the vendor miniport "
                                         "(docs/specpicks-voodoo5-6000.md)",
     "95634e870d73a33e64ddd138074f523b": "AmigaMerlin 3.1-R11 3dfxvs.dll, the vendor display driver "
