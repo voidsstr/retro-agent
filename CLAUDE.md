@@ -1429,6 +1429,9 @@ box. It has an HDA sound card (no host output) because a DirectSound game
 will not start without one - the XP VM has none, which is why Black Thorn would
 not start there. `W7_DATA=<raw image>` attaches a payload disk read-only over USB;
 put payloads on a FAT32 image built on the host, not through slirp SMB.
+**A 64-bit twin, `~/retro-vm/run-build-w7x64.sh`** (Win7 SP1 x64, `W7X64`, 8 GB, agent
+`127.0.0.1:19941`, VNC `:8`, monitor `~/retro-vm/w7x64mon.sock`), was built the same way on
+2026-12-23 for repack decompressors that need 64-bit Windows and memory.
 
 ### The WINDOWS 98 SE build VM (86Box) - for Win9x/DOS titles (2026-09-30)
 
