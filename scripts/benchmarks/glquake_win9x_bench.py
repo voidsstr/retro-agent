@@ -28,7 +28,10 @@ whole guest (CLAUDE.md). Everything that ran is recorded in the result, so a
 reader can judge the box state.
 
 --env NAME=VALUE (GLQuake) starts the game from C:\\Q1B\\RUN.BAT, which SETs each
-variable first (q1_run_bat). Without it the LAUNCH line is unchanged.
+variable first (q1_run_bat). The batch is DELETEd after the runs, and that is read
+back (meta.batch.removed). Without --env the LAUNCH line is unchanged. Every run
+records "polls", its DOWNLOADs of qconsole.log: 1 means the first, --poll s after
+the launch, already found the timedemo line, so no poll landed inside the demo.
 
     python3 scripts/benchmarks/glquake_win9x_bench.py --host 192.168.1.243
 """
@@ -249,8 +252,10 @@ ENV_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,31}$")
 #   - cmd.exe also reads ^ & ";
 #   - no value this project writes into a .bat carries a parenthesis (CLAUDE.md).
 ENV_BAD = '%<>|^&"()'
-ENV_PROOF = ("set, not proven by the game: RUN.BAT SETs it before the game starts, and GLQuake's "
-             "qconsole.log names no Glide setting")
+ENV_PROOF = ("set by RUN.BAT before the game starts. That such a batch's variables reach the game's "
+             "Glide is shown on .243 by q1shots.py (the same LAUNCH line; our Glide read FX_V2_SHOT "
+             "from it and wrote the frames, results/glq148_1221/shots). Its effect is not proven by "
+             "the game: GLQuake's qconsole.log names no Glide setting")
 
 
 def parse_env(spec):
@@ -383,21 +388,29 @@ async def glide2x_chain(c, exedir, cwd):
 GLIDE_REG_KEYS = ("Software\\3Dfx Interactive\\Voodoo2\\Glide", "Software\\3Dfx Interactive\\Voodoo2")
 
 
+# REGREAD's answer for a key it cannot open: "Cannot open key: error N", N being GetLastError after
+# RegOpenKeyEx (agent/src/registry.c). Error 2 or 3 says the key is not there; on Win9x that number
+# need not be set, so any other answer is "not read" - the key may hold a setting nobody saw.
+REG_ABSENT_RE = re.compile(r"Cannot open key: error [23]\b")
+
+
 async def glide_registry(c):
-    """{key: {value name: data} of the *SWAPINTERVAL values there (empty when none), or
-    "not read: ..."}, read-only"""
+    """{key: {value name: data} of EVERY value there (both Glides read any FX_* or SSTV2_* name from
+    these keys, not only the swap interval), or "absent: ..." when REGREAD says the key is not
+    there, or "not read: ..." when it cannot say}, read-only"""
     out = {}
     for key in GLIDE_REG_KEYS:
         st, d = await cmd(c, 'REGREAD HKLM "%s"' % key)
+        text = (d or b"").decode("ascii", "replace")
         try:
             j = json.loads(d) if st != 0xFF else None
         except (ValueError, TypeError):
             j = None
         if not isinstance(j, dict):
-            out[key] = "not read: %s" % (d or b"").decode("ascii", "replace")[:80]
+            out[key] = "%s: %s" % ("absent" if st == 0xFF and REG_ABSENT_RE.search(text) else "not read",
+                                   re.sub(r"^ERR ", "", text.strip())[:80])
             continue
-        out[key] = {str(v.get("name")): v.get("data") for v in j.get("values") or []
-                    if "SWAPINTERVAL" in str(v.get("name", "")).upper()}
+        out[key] = {str(v.get("name")): v.get("data") for v in j.get("values") or [] if isinstance(v, dict)}
     return out
 
 
@@ -476,9 +489,10 @@ async def one_run(c, a, w, h, demo):
         # {"error"} used to raise KeyError there and lose EVERY run's result.
         return dict({"demo": demo, "asked": "%dx%dx%d" % (w, h, a.bpp),
                      "error": "LAUNCH failed: " + d.decode("ascii", "replace")}, **env_fields(env))
-    text, m = "", None
+    text, m, polls = "", None, 0
     while time.time() - t0 < a.timeout:
         await asyncio.sleep(a.poll)
+        polls += 1
         st, d = await cmd(c, "DOWNLOAD " + log)
         if st == 1 or (st == 0 and d and not d.startswith(b"ERR")):
             text = d.decode("latin-1", "replace")
@@ -489,7 +503,10 @@ async def one_run(c, a, w, h, demo):
     mode = re.search(r"(\d+)x(\d+)x?(\d+)? ?(?:fullscreen)?", text)
     res = {"demo": demo, "asked": "%dx%dx%d" % (w, h, a.bpp),
            "renderer": renderer.group(1).strip() if renderer else None,
-           "wall_s": round(time.time() - t0, 1)}
+           "wall_s": round(time.time() - t0, 1),
+           # DOWNLOADs of qconsole.log, the first --poll s after the launch: 1 = the first already found
+           # the timedemo line, so no poll landed inside the timed demo
+           "polls": polls, "poll_s": a.poll}
     res.update(env_fields(env))
     if m:
         res.update(frames=int(m.group(1)), seconds=float(m.group(2)), fps=float(m.group(3)))
@@ -684,8 +701,18 @@ async def one_run_q2(c, a, w, h, demo):
             if not await running(c, "QUAKE2.EXE"):
                 break
         if await running(c, "QUAKE2.EXE"):
-            await kill_image(c, "QUAKE2.EXE")
-            res["note"] = "had to be killed"
+            # the same guard as one_run: never PROCKILL a faulted Win9x process
+            wins = await windows_up(c)
+            up = None if wins is None else [x for x in wins if x["class"] == "#32770"]
+            if up is None or up:
+                res["left_running"] = True
+                res["note"] = ("QUAKE2.EXE did not quit and %s - NOT killed (a PROCKILL of a faulted Win9x "
+                               "process froze the guest); the box needs a person" % (
+                                   "WINLIST could not be read" if up is None else
+                                   "a dialog is up: " + ", ".join(repr(x["title"]) for x in up)[:200]))
+            else:
+                await kill_image(c, "QUAKE2.EXE")
+                res["note"] = "had to be killed"
     await asyncio.sleep(a.settle)
     return res
 
@@ -801,6 +828,17 @@ async def main():
                 meta["game_local_after"] = await restore_files(c, staged)
     finally:
         try:
+            if a.env:
+                # the batch holds the last cell's SET lines and command line: not left for another tool
+                # to take for current. Read back: a DELETE's OK is not the post-condition.
+                try:
+                    await cmd(c, "DELETE %s\\RUN.BAT" % Q1_WORK)
+                    meta["batch"]["removed"] = not await exists(c, Q1_WORK + "\\RUN.BAT")
+                except Exception as e:  # noqa: BLE001 - report, never lose the results
+                    meta["batch"]["removed"] = "unknown: %s" % e
+                if meta["batch"]["removed"] is not True:
+                    print("WARNING: %s\\RUN.BAT is still on the box (%s)" % (Q1_WORK, meta["batch"]["removed"]),
+                          flush=True)
             await cmd(c, "LAUNCH %s\\%sDESKFIX9.EXE" % (a.basedir.rstrip("\\"),
                                                         "" if a.game == "quake2" else "VOODOO\\"))
             # No window is closed (the review of 2026-12-23, A): the dialogs and DOS boxes up now

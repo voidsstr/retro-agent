@@ -105,6 +105,8 @@ class FakeBox:
         self.corrupt = {x.upper() for x in corrupt}
         self.unreadable = {x.upper() for x in unreadable}
         self.log = []
+        self.uploads = {}               # every UPLOAD's bytes, last per path (a file may be deleted later)
+        self.undeletable = set()
 
     async def cmd(self, c, text, **kw):
         self.log.append(text)
@@ -121,9 +123,11 @@ class FakeBox:
         if verb == "UPLOAD":
             data = kw["binary_payload"]
             self.files[key] = (data[:-1] + b"X") if key in self.corrupt else data
+            self.uploads[key] = data
             return 0, b"OK"
         if verb == "DELETE":
-            self.files.pop(key, None)
+            if key not in self.undeletable:
+                self.files.pop(key, None)
             return 0, b"OK"
         if verb == "PROCLIST":
             return 0, b"[]"
@@ -314,8 +318,9 @@ class GameBox(FakeBox):
     - WINLIST answers `windows`, and fails when it is None;
     - REGREAD answers `reg` by key;
     - every PROCKILL is logged."""
-    def __init__(self, files, launch_writes=None, procs=(), windows=(), reg=None, **kw):
+    def __init__(self, files, launch_writes=None, procs=(), windows=(), reg=None, hw=None, **kw):
         super().__init__(files, **kw)
+        self.hw = hw or {"agent_version": "1.106.2", "cpu": {"mhz": 166}}
         self.launch_writes = launch_writes or {}
         self.procs = list(procs)
         self.windows = windows
@@ -346,7 +351,7 @@ class GameBox(FakeBox):
             return 0xFF, b"ERR Cannot open key: error 2"
         if verb == "HWPROFILE":
             self.log.append(text)
-            return 0, b'{"agent_version": "1.106.2", "cpu": {"mhz": 166}}'
+            return 0, _json.dumps(self.hw).encode()
         return await super().cmd(c, text, **kw)
 
 
@@ -474,6 +479,20 @@ def _stuck(m, monkeypatch, windows):
     return box, asyncio.run(m.one_run(None, glq(), 640, 480, "demo1"))
 
 
+def run_one(m, monkeypatch, box, a):
+    """one GLQuake run against `box`, with no real sleeps"""
+    fake(m, monkeypatch, box)
+    monkeypatch.setattr(m.asyncio, "sleep", _no_sleep)
+    return asyncio.run(m.one_run(None, a, 640, 480, "demo1"))
+
+
+def q2_once(m, monkeypatch, box):
+    """one Quake II run whose QUAKE2.EXE never leaves PROCLIST, with no real sleeps"""
+    fake(m, monkeypatch, box)
+    monkeypatch.setattr(m.asyncio, "sleep", _no_sleep)
+    return asyncio.run(m.one_run_q2(None, args(timeout=0), 640, 480, "demo1"))
+
+
 def test_a_game_that_will_not_quit_with_a_dialog_up_is_left_alone(monkeypatch):
     m = load()
     box, res = _stuck(m, monkeypatch, [{"hwnd": 1, "title": "GLQUAKE", "class": "#32770", "pid": 9}])
@@ -540,18 +559,39 @@ def test_the_windows_left_up_are_recorded_with_what_a_title_can_carry_masked(mon
     assert asyncio.run(m.windows_up(None)) is None
 
 
-def test_the_glide_registry_read_keeps_the_swap_interval_values():
+# .243 as it read on 2026-12-22 (results/iter1222/box_final.json): gamma only in the Glide key
+HW243 = {"agent_version": "1.106.2", "ram_mb": 63,
+         "cpu": {"vendor": "GenuineIntel", "family": 5, "model": 2, "mhz": 165, "features": ["fpu"]}}
+REG243 = {r"Software\3Dfx Interactive\Voodoo2\Glide": [
+              {"name": "(Default)", "type": "REG_SZ", "data": ""},
+              {"name": "SSTV2_RGAMMA", "type": "REG_SZ", "data": "1.30"},
+              {"name": "SSTV2_GGAMMA", "type": "REG_SZ", "data": "1.30"},
+              {"name": "SSTV2_BGAMMA", "type": "REG_SZ", "data": "1.30"}],
+          r"Software\3Dfx Interactive\Voodoo2": [{"name": "(Default)", "type": "REG_SZ", "data": ""}]}
+
+
+def test_the_glide_registry_read_keeps_every_value_and_tells_absent_from_unreadable():
+    """Both Glides read any FX_*/SSTV2_* name from these keys (sst1InitGetenv), so every value is
+    kept - an SSTV2_SCREENREFRESH there changes every arm. REGREAD's error 2 is a missing key; any
+    other answer is "not read", because on Win9x the agent's error number need not be set."""
     m = load()
     box = GameBox({}, reg={r"Software\3Dfx Interactive\Voodoo2\Glide": [
         {"name": "FX_GLIDE_SWAPINTERVAL", "type": "REG_SZ", "data": "0"},
-        {"name": "SST_GAMMA", "type": "REG_SZ", "data": "1.3"}]})
+        {"name": "SST_GAMMA", "type": "REG_SZ", "data": "1.3"},
+        {"name": "SSTV2_SCREENREFRESH", "type": "REG_SZ", "data": "75"}]})
 
     async def go():
         m.cmd = box.cmd
         return await m.glide_registry(None)
     reg = asyncio.run(go())
-    assert reg[r"Software\3Dfx Interactive\Voodoo2\Glide"] == {"FX_GLIDE_SWAPINTERVAL": "0"}
-    assert reg[r"Software\3Dfx Interactive\Voodoo2"].startswith("not read")
+    assert reg[r"Software\3Dfx Interactive\Voodoo2\Glide"] == {
+        "FX_GLIDE_SWAPINTERVAL": "0", "SST_GAMMA": "1.3", "SSTV2_SCREENREFRESH": "75"}
+    assert reg[r"Software\3Dfx Interactive\Voodoo2"].startswith("absent: Cannot open key: error 2")
+
+    async def odd(c, text, **kw):
+        return 0xFF, b"ERR Cannot open key: error 0"
+    m.cmd = odd
+    assert all(v.startswith("not read: ") for v in asyncio.run(m.glide_registry(None)).values())
     assert box.log == ['REGREAD HKLM "Software\\3Dfx Interactive\\Voodoo2\\Glide"',
                        'REGREAD HKLM "Software\\3Dfx Interactive\\Voodoo2"']
 
@@ -655,7 +695,9 @@ def test_main_leaves_the_chat_client_running_and_closes_no_window(monkeypatch, t
     assert meta["chat_client"]["pids_before"] == [123] and meta["chat_client"]["pids_after"] == [123]
     assert meta["windows_after"] == [{"title": w["title"], "class": "tty", "pid": w["pid"]} for w in CHAT_WINDOWS]
     assert meta["env"] == {"FX_GLIDE_SWAPINTERVAL": "0"} and "not proven" in meta["env_proof"]
-    assert meta["batch"] == {"path": r"C:\Q1B\RUN.BAT", "cwd": Q1}
+    assert meta["batch"] == {"path": r"C:\Q1B\RUN.BAT", "cwd": Q1, "removed": True}
+    assert r"C:\Q1B\RUN.BAT" not in box.files
+    assert box.log.index(r"DELETE C:\Q1B\RUN.BAT") < box.log.index(r"LAUNCH E:\GAMES\Quake1\VOODOO\DESKFIX9.EXE")
     assert meta["glide2x"]["beside_exe"]["md5"] == m._md5(OURS) and meta["glide2x"]["system"]["md5"] == m._md5(KIT)
     assert meta["glide2x"]["cwd"] == {"path": Q1 + r"\GLIDE2X.DLL", "md5": "absent"}
     assert set(meta["glide_registry"]) == set(m.GLIDE_REG_KEYS)
@@ -680,6 +722,43 @@ def test_main_stops_the_matrix_when_a_game_is_left_running(monkeypatch, tmp_path
     assert len(j["results"]) == 1 and j["results"][0]["left_running"] is True
     assert [x for x in box.log if x.startswith("LAUNCH")] == [BATCH_LAUNCH, r"LAUNCH E:\GAMES\Quake1\VOODOO\DESKFIX9.EXE"]
     assert not [x for x in box.log if x.startswith("PROCKILL")]
+
+
+def test_a_batch_that_will_not_go_is_reported_and_no_batch_is_deleted_without_env(monkeypatch, tmp_path, capsys):
+    m = load()
+    box = GameBox({SYSG: KIT, Q1 + r"\VOODOO\GLQUAKE.EXE": b"MZexe"}, launch_writes={Q1LOG: QCONSOLE})
+    box.undeletable = {r"C:\Q1B\RUN.BAT"}
+    j = run_main(m, monkeypatch, tmp_path, box, env_argv(tmp_path))
+    assert j["meta"]["batch"]["removed"] is False and "RUN.BAT is still on the box" in capsys.readouterr().out
+    box = GameBox({SYSG: KIT, Q1 + r"\VOODOO\GLQUAKE.EXE": b"MZexe"}, launch_writes={Q1LOG: QCONSOLE})
+    argv = env_argv(tmp_path)
+    i = argv.index("--env")
+    j = run_main(m, monkeypatch, tmp_path / "noenv", box, argv[:i] + argv[i + 2:])
+    assert not [x for x in box.log if x.startswith("DELETE C:\\Q1B")] and "batch" not in j["meta"]
+
+
+def test_each_run_counts_its_polls(monkeypatch):
+    """polls 1 = the first DOWNLOAD of qconsole.log, --poll s after the launch, already found the
+    timedemo line: no poll landed inside the timed demo"""
+    m = load()
+    box = GameBox({SYSG: KIT, Q1 + r"\VOODOO\GLQUAKE.EXE": b"MZexe"}, launch_writes={Q1LOG: QCONSOLE})
+    a = glq(env=list(ENV0), poll=45)
+    res = run_one(m, monkeypatch, box, a)
+    assert res["polls"] == 1 and res["poll_s"] == 45
+
+
+def test_quake2_that_will_not_quit_with_a_dialog_up_is_left_alone(monkeypatch):
+    m = load()
+    box = GameBox({}, procs=[("QUAKE2.EXE", 9)], windows=[{"title": "Quake 2", "class": "#32770", "pid": 9}])
+    res = q2_once(m, monkeypatch, box)
+    assert res["left_running"] is True and "NOT killed" in res["note"]
+    assert not [x for x in box.log if x.startswith("PROCKILL")]
+    box = GameBox({}, procs=[("QUAKE2.EXE", 9)], windows=None)
+    res = q2_once(m, monkeypatch, box)
+    assert res["left_running"] is True and "WINLIST could not be read" in res["note"]
+    box = GameBox({}, procs=[("QUAKE2.EXE", 9)], windows=[])
+    res = q2_once(m, monkeypatch, box)
+    assert not res.get("left_running") and res["note"] == "had to be killed"
 
 
 def test_main_refuses_a_bad_env_before_it_connects(monkeypatch, tmp_path):
@@ -710,7 +789,7 @@ def test_main_refuses_a_glide2x_in_the_batch_folder_and_still_puts_the_stage_bac
 #   - --go runs against a fake runner and fake holds;
 #   - the plan's own check and summary code runs for real.
 PLAN = ROOT / "voodoo-cleanroom" / "voodoo2" / "plans" / "glq_nosound_1224.sh"
-ARMS = "w k g g k k g".split()
+ARMS = "w k n g g n k k g".split()
 needs_dll = pytest.mark.skipif(not ARCHIVED.exists(), reason="our Glide 2 build is not archived on this "
                                "host (%s): the plan's --go path is NOT tested" % ARCHIVED)
 
@@ -747,17 +826,28 @@ if hit("nojson"):
 here = "E:\\GAMES\\Quake1\\VOODOO\\GLIDE2X.DLL"
 staged = [s.split("=", 1)[1] for s in opts.get("--stage", [])]
 env = dict(e.split("=", 1) for e in opts.get("--env", []))
-meta = {"env": {} if hit("env") else env,
+GLIDE_KEY = "Software\\3Dfx Interactive\\Voodoo2\\Glide"
+reg = {GLIDE_KEY: {"(Default)": "", "SSTV2_RGAMMA": "1.30", "SSTV2_GGAMMA": "1.30", "SSTV2_BGAMMA": "1.30"},
+       "Software\\3Dfx Interactive\\Voodoo2": {"(Default)": ""}}
+if hit("regset"):
+    reg[GLIDE_KEY]["SSTV2_SCREENREFRESH"] = "75"
+if hit("regunread"):
+    reg["Software\\3Dfx Interactive\\Voodoo2"] = "not read: Cannot open key: error 0"
+hwp = {"agent_version": "1.106.2", "ram_mb": 128 if hit("ram") else 63,
+       "cpu": {"vendor": "GenuineIntel", "family": 5, "mhz": 166, "features": ["fpu", "mmx"] if hit("mmx") else ["fpu"]}}
+meta = {"env": {} if hit("env") else env, "hwprofile": hwp,
         "glide2x": {"beside_exe": {"path": here, "md5": "@OURS@" if staged or hit("beside") else "absent"},
-                    "cwd": {"path": "E:\\GAMES\\Quake1\\GLIDE2X.DLL", "md5": "absent"},
+                    "cwd": {"path": "E:\\GAMES\\Quake1\\GLIDE2X.DLL", "md5": "1" * 32 if hit("cwd") else "absent"},
                     "system": {"path": "C:\\WINDOWS\\SYSTEM\\GLIDE2X.DLL", "md5": "0" * 32 if hit("system") else "@KIT@"}},
-        "glide_registry": {"Software\\3Dfx Interactive\\Voodoo2\\Glide": {}},
+        "glide_registry": reg,
         "windows_after": [{"title": "GLQUAKE", "class": "#32770", "pid": 9}] if hit("dialog") else []}
-if staged:
-    meta["staged"] = {here: {"source": staged[0], "md5": "@OURS@"}}
+if staged or hit("kstaged"):
+    meta["staged"] = {here: {"source": staged[0] if staged else "x", "md5": "@OURS@"}}
     meta["game_local_after"] = {here: {"after": "absent", "ok": not hit("restore")}}
-results = [{"demo": d, "asked": "640x480x16", "renderer": "3Dfx Interactive Voodoo^2(tm)", "env": env, "run": 1,
-            "fps": (61.0 if staged else 59.0) if d == "demo1" else 55.0} for d in ("demo1", "demo2")]
+fps1 = 61.0 if staged else 59.0 if "FX_GLIDE_SWAPINTERVAL" in env else 50.0
+results = [{"demo": d, "asked": "640x480x16", "renderer": "3Dfx Interactive Voodoo^2(tm)",
+            "env": {} if hit("runenv") else env, "run": 1, "polls": 2 if hit("polls") and d == "demo1" else 1,
+            "fps": fps1 if d == "demo1" else 55.0} for d in ("demo1", "demo2")]
 if hit("left"):
     results = results[:1]
     results[0].update(left_running=True, note="GLQUAKE.EXE did not quit - NOT killed")
@@ -807,11 +897,13 @@ def test_the_plan_pins_our_glide_the_kit_the_order_and_the_conditions():
     assert os.access(PLAN, os.X_OK)
     assert "OURS_MD5=" + OURS_MD5 in s and "KIT_MD5=" + KIT_MD5 in s
     assert '[ "$GOT" = "$OURS_MD5" ] ||' in s and "GOT=$(md5sum < \"$DLL\" | cut -d' ' -f1)" in s
-    assert 'ARMS="w k g g k k g"' in s and s.count("ARMS=") == 1 and "TARGET=60.5" in s
+    assert 'ARMS="w k n g g n k k g"' in s and s.count("ARMS=") == 1 and "TARGET=60.5" in s
     for want in ("--env FX_GLIDE_SWAPINTERVAL=0", "'--game-args=-nosound -nocdaudio'", "--matrix 640x480:demo1,demo2",
                  '--expect-renderer "$RENDERER"', "RENDERER='3Dfx Interactive Voodoo^2(tm)'", "--bpp 16",
                  "HOST=192.168.1.243", "R=voodoo-cleanroom/voodoo2/results/glq_nosound_1224/$STAMP",
-                 '[ "$1" = k ] || printf \'%s\\n\' --stage "GLIDE2X.DLL=$DLL"'):
+                 '[ "$1" = n ] || printf \'%s\\n\' --env FX_GLIDE_SWAPINTERVAL=0', "--poll 45",
+                 '--env "GLQ_PLAN_ARM=$1"', 'case $1 in w|g) printf \'%s\\n\' --stage "GLIDE2X.DLL=$DLL" ;; esac',
+                 "KEEP_MIN=720", "trap - EXIT"):
         assert want in s, want
     # never the main tree's built drivers, and never a copy of ours into the repo
     assert not re.search(r"(^|[^A-Za-z_])out/", s)
@@ -845,10 +937,11 @@ def test_the_plan_prints_what_it_will_do_and_runs_nothing_without_go(tmp_path):
     p, calls = run_plan(tmp_path, [str(ARCHIVED)])
     assert p.returncode == 0 and calls == [] and "printed only - add --go" in p.stdout
     assert not (repo / "voodoo-cleanroom" / "voodoo2" / "results").exists()
-    lines = [x for x in p.stdout.splitlines() if re.match(r"  \d [wkg]: python3 ", x)]
+    lines = [x for x in p.stdout.splitlines() if re.match(r"  \d [wkgn]: python3 ", x)]
     assert [x.split()[1].rstrip(":") for x in lines] == ARMS
     for x in lines:
-        assert ("--stage GLIDE2X.DLL=" + str(ARCHIVED.resolve()) in x) == (x.split()[1] != "k:")
+        assert ("--stage GLIDE2X.DLL=" + str(ARCHIVED.resolve()) in x) == (x.split()[1] in ("w:", "g:"))
+        assert ("--env FX_GLIDE_SWAPINTERVAL=0" in x) == (x.split()[1] != "n:")
 
 
 @needs_dll
@@ -859,12 +952,14 @@ def test_the_plan_runs_its_arms_in_order_under_its_own_hold(tmp_path):
     runner = [c for c in calls if c[:1] == ["scripts/benchmarks/glquake_win9x_bench.py"]]
     got = []
     for i, c in enumerate(runner, 1):
-        note = re.search(r"arm (\d)/7 ([wkg])$", c[c.index("--notes") + 1])
+        note = re.search(r"arm (\d)/9 ([wkgn])$", c[c.index("--notes") + 1])
         assert note and int(note.group(1)) == i
         got.append(note.group(2))
         assert [c[j + 1] for j, x in enumerate(c) if x == "--stage"] == (
-            [] if note.group(2) == "k" else ["GLIDE2X.DLL=" + str(ARCHIVED.resolve())])
-        for k, v in (("--env", "FX_GLIDE_SWAPINTERVAL=0"), ("--matrix", "640x480:demo1,demo2"),
+            [] if note.group(2) in "kn" else ["GLIDE2X.DLL=" + str(ARCHIVED.resolve())])
+        assert [c[j + 1] for j, x in enumerate(c) if x == "--env"] == ["GLQ_PLAN_ARM=" + note.group(2)] + (
+            [] if note.group(2) == "n" else ["FX_GLIDE_SWAPINTERVAL=0"])
+        for k, v in (("--poll", "45"), ("--matrix", "640x480:demo1,demo2"),
                      ("--host", "192.168.1.243"), ("--basedir", Q1), ("--exe", r"VOODOO\GLQUAKE.EXE"),
                      ("--runs", "1"), ("--bpp", "16"), ("--expect-renderer", "3Dfx Interactive Voodoo^2(tm)")):
             assert c[c.index(k) + 1] == v, k
@@ -882,42 +977,80 @@ def test_the_plan_runs_its_arms_in_order_under_its_own_hold(tmp_path):
         ["arm%d_%s.%s" % (i, a, ext) for i, a in enumerate(ARMS, 1) for ext in ("json", "log")] + ["summary.md"])
     md = (stamp / "summary.md").read_text()
     assert "| 2 | k | 3dfx 3.02.02 kit | 59.0 | -2.5% | 55.0 | 3Dfx Interactive Voodoo^2(tm) |  |" in md
-    assert "- k (3dfx 3.02.02 kit) demo1: mean 59.0 fps over 3 (59.0, 59.0, 59.0), -2.5% against 60.5" in md
+    assert "- k (3dfx 3.02.02 kit) demo1: mean 59.0 fps over 3 (59.0, 59.0, 59.0), -2.5% against 60.5\n" in md
+    assert ("- n (3dfx 3.02.02 kit, no FX_GLIDE_SWAPINTERVAL) demo1: mean 50.0 fps over 2 (50.0, 50.0), "
+            "-17.4% against 60.5\n") in md
     assert ("- g (ours cff8df2d) demo1: mean 61.0 fps over 3 (61.0, 61.0, 61.0), +0.8% against 60.5; "
-            "above 60 fps") in md
-    assert "STOPPED" not in md
+            "above 60 fps: above the refresh the MiniGL asked for only if that refresh was 60 Hz - "
+            "not recorded [I]\n") in md
+    assert "- the variable's measured effect, k - n demo1: +9.0 fps (k 59.0, n 50.0), both on 3dfx's kit" in md
+    assert "- the variable's measured effect, k - n demo2: +0.0 fps (k 55.0, n 55.0)" in md
+    nm = md.split("## Not matched with [S2]")[1]
+    for want in ("VIA MVP3", "430HX", "ram_mb 63", "GenuineIntel family 5 at 166 MHz", "MiniGL 1.48 (4cfb7da7)",
+                 "0.97", "STB 12 MB at 90 MHz", "-condebug", "RETRO_CHAT.EXE left running",
+                 "none - every run's first poll (45 s) found its result"):
+        assert want in nm, want
+    assert '"SSTV2_RGAMMA": "1.30"' in md
+    assert "STOPPED" not in md and "NEEDS A PERSON" not in p.stdout
 
 
 @needs_dll
-@pytest.mark.parametrize("fail,arm,why", [
-    ("1:restore", 1, "NOT PUT BACK"),
-    ("2:beside", 2, "a GLIDE2X.DLL is beside GLQUAKE.EXE"),
-    ("3:env", 3, "the env recorded is {}"),
-    ("4:system", 4, "not 3dfx's 3.02.02 kit"),
-    ("5:dialog", 5, "a dialog is up after the arm"),
-    ("6:left", 6, "NOT killed"),
-    ("7:nojson", 7, "no results.json")])
-def test_the_plan_stops_at_an_arm_that_is_not_what_it_says(tmp_path, fail, arm, why):
+@pytest.mark.parametrize("fail,arm,why,person", [
+    ("1:restore", 1, "NOT PUT BACK", True),
+    ("2:beside", 2, "a GLIDE2X.DLL is beside GLQUAKE.EXE", False),
+    ("3:env", 3, "the env recorded is {}", False),
+    ("4:system", 4, "not 3dfx's 3.02.02 kit", False),
+    ("5:dialog", 5, "a dialog is up after the arm", True),
+    ("6:left", 6, "NOT killed", True),
+    ("7:nojson", 7, "no results.json", True),
+    ("2:cwd", 2, "the batch's folder holds a GLIDE2X.DLL", False),
+    ("3:kstaged", 3, "files were staged in a n arm", False),
+    ("7:kstaged", 7, "files were staged in a k arm", False),
+    ("8:runenv", 8, "demo1: the run's env is {}", False),
+    ("4:ram", 4, "HWPROFILE's ram_mb is 128", False),
+    ("2:mmx", 2, "with MMX", False),
+    ("1:regset", 1, "sets SSTV2_SCREENREFRESH=75", False),
+    ("6:regunread", 6, "not read: Cannot open key: error 0", False)])
+def test_the_plan_stops_at_an_arm_that_is_not_what_it_says(tmp_path, fail, arm, why, person):
     repo, plan = plan_repo(tmp_path)
     p, calls = run_plan(tmp_path, [str(ARCHIVED), "--go"], mode="go", fail=fail, plan=plan)
     assert p.returncode != 0
     assert len([c for c in calls if c[:1] == ["scripts/benchmarks/glquake_win9x_bench.py"]]) == arm
     assert why in p.stdout, p.stdout
     holder = [c for c in calls if c[:2] == ["-", "hold"]][0][3]
-    assert calls[-1] == ["-", "release", "192.168.1.243", holder, "45"]
+    if person:
+        # the box needs a person: the hold is kept, extended to deployhold's maximum, never released
+        assert calls[-1] == ["-", "hold", "192.168.1.243", holder, "720"]
+        assert not [c for c in calls if c[:2] == ["-", "release"]]
+        assert "NEEDS A PERSON" in p.stdout and "GLIDE2X.DLL must be ABSENT" in p.stdout
+    else:
+        assert calls[-1] == ["-", "release", "192.168.1.243", holder, "45"]
+        assert "NEEDS A PERSON" not in p.stdout
     (stamp,) = (repo / "voodoo-cleanroom" / "voodoo2" / "results" / "glq_nosound_1224").iterdir()
     md = (stamp / "summary.md").read_text()
     assert "!!! STOPPED: after arm %d %s" % (arm, ARMS[arm - 1]) in md
     if (stamp / ("arm%d_%s.json" % (arm, ARMS[arm - 1]))).exists():
         assert re.search(r"^\| %d \| %s \|.*NOT COUNTED - it failed the plan's check" % (arm, ARMS[arm - 1]), md, re.M)
-    # the arm that failed is in no mean: k is arms 2, 5 and 6, g is 3, 4 and 7
-    k_n = len([i for i in (2, 5, 6) if i < arm])
-    g_n = len([i for i in (3, 4, 7) if i < arm])
-    for name, n in (("k (3dfx 3.02.02 kit)", k_n), ("g (ours cff8df2d)", g_n)):
+    # the arm that failed is in no mean: k is arms 2, 7 and 8, n is 3 and 6, g is 4, 5 and 9
+    k_n = len([i for i in (2, 7, 8) if i < arm])
+    n_n = len([i for i in (3, 6) if i < arm])
+    g_n = len([i for i in (4, 5, 9) if i < arm])
+    for name, n in (("k (3dfx 3.02.02 kit)", k_n), ("n (3dfx 3.02.02 kit, no FX_GLIDE_SWAPINTERVAL)", n_n),
+                    ("g (ours cff8df2d)", g_n)):
         if n:
             assert "- %s demo1: mean " % name in md and " over %d (" % n in md.split("- %s demo1: mean " % name)[1].split("\n")[0]
         else:
             assert "- %s demo1: no counted run" % name.split()[0] in md
+
+
+@needs_dll
+def test_a_run_whose_first_poll_missed_its_result_is_named_but_does_not_stop_the_batch(tmp_path):
+    repo, plan = plan_repo(tmp_path)
+    p, calls = run_plan(tmp_path, [str(ARCHIVED), "--go"], mode="go", fail="5:polls", plan=plan)
+    assert p.returncode == 0, p.stdout
+    assert "g demo1: 61.0 fps, +0.8% against 60.5  (polls 2: a poll may have landed inside the timed demo)" in p.stdout
+    (stamp,) = (repo / "voodoo-cleanroom" / "voodoo2" / "results" / "glq_nosound_1224").iterdir()
+    assert "- agent polls inside a timed demo: arm 5 g demo1: 2\n" in (stamp / "summary.md").read_text()
 
 
 @needs_dll
@@ -929,13 +1062,13 @@ def test_the_plan_runs_nothing_when_another_job_holds_the_box(tmp_path):
 
 
 @needs_dll
-@pytest.mark.parametrize("arm_i", [2, 3], ids=["k", "g"])
+@pytest.mark.parametrize("arm_i", [2, 3, 4], ids=["k", "n", "g"])
 def test_the_runner_takes_the_plans_arguments_and_passes_the_plans_check(monkeypatch, tmp_path, arm_i):
     """The contract between the two: the arguments the plan prints, run through the real runner
     against a fake box, give a results.json that the plan's own check accepts. A g arm's file does
     not pass as a k arm."""
     p, _ = run_plan(tmp_path, [str(ARCHIVED)])
-    line = [x for x in p.stdout.splitlines() if re.match(r"  %d [wkg]: python3 " % arm_i, x)][0]
+    line = [x for x in p.stdout.splitlines() if re.match(r"  %d [wkgn]: python3 " % arm_i, x)][0]
     arm = line.split()[1].rstrip(":")
     argv = shlex.split(line.split(": ", 1)[1])[2:]
     work = tmp_path / "cwd"
@@ -943,9 +1076,12 @@ def test_the_runner_takes_the_plans_arguments_and_passes_the_plans_check(monkeyp
     monkeypatch.chdir(work)                     # the plan's --csv is relative to the repo top
     m = load()
     box = GameBox({SYSG: KIT, Q1 + r"\VOODOO\GLQUAKE.EXE": b"MZexe"}, launch_writes={Q1LOG: QCONSOLE},
-                  procs=[("RETRO_CHAT.EXE", 123)], windows=CHAT_WINDOWS)
+                  procs=[("RETRO_CHAT.EXE", 123)], windows=CHAT_WINDOWS, hw=HW243, reg=REG243)
     j = run_main(m, monkeypatch, tmp_path, box, argv)
-    assert box.files[r"C:\Q1B\RUN.BAT"] == RUN_BAT.replace(b"demo1", b"demo2")
+    sets = b"set GLQ_PLAN_ARM=%s\r\n" % arm.encode() + (b"" if arm == "n" else b"set FX_GLIDE_SWAPINTERVAL=0\r\n")
+    want = RUN_BAT.replace(b"demo1", b"demo2").replace(b"set FX_GLIDE_SWAPINTERVAL=0\r\n", sets)
+    assert box.uploads[r"C:\Q1B\RUN.BAT"] == want
+    assert j["meta"]["batch"]["removed"] is True
     res = tmp_path / "arm.json"
     res.write_text(_json.dumps(j))
     src = PLAN.read_text()
@@ -955,5 +1091,5 @@ def test_the_runner_takes_the_plans_arguments_and_passes_the_plans_check(monkeyp
     ok = run(arm)
     assert ok.returncode == 0, ok.stdout + ok.stderr
     assert "%s demo1: 60.6 fps, +0.2%% against 60.5" % arm in ok.stdout
-    wrong = run("g" if arm == "k" else "k")
+    wrong = run({"k": "g", "g": "k", "n": "k"}[arm])
     assert wrong.returncode == 1 and "!!! arm" in wrong.stdout
