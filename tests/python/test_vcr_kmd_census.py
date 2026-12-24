@@ -16,7 +16,10 @@ sections 4.1 and 4.6. What is pinned here:
   the TRUE walk cases - today's and the FROZEN ones of origin/master 870ff1bd
   (2026-12-23, before the census) - side by side over random DP2 streams on
   the true tri()/imm_tri()/prepare(): the same triangles, in the same order,
-  from the same vertices, with the same state sends;
+  from the same vertices, with the same state sends. A stream that ends
+  inside an IMM's alignment pad is held to the frozen walk on the stream
+  WITHOUT that command: the frozen walk stepped past the end there and drew
+  from beyond it (fixed 2026-12-23, tests/python/test_vcr_kmd_dp2walk.py);
 - the census's counts, and its log lines, from their true source.
 
 The planner itself is checked against an independent model of the setup
@@ -278,7 +281,10 @@ def test_the_walkers_draw_calls_are_unchanged():
         if l in olds or l == "}" or l.endswith("{") and l[:-1].strip() in olds:
             continue                              # the old code, a brace for a loop body
         assert census or l in ("ULONG t0 = c->tris;",
-                               "ULONG s, fan = op == D3DNTDP2OP_INDEXEDTRIANGLEFAN;"), l
+                               "ULONG s, fan = op == D3DNTDP2OP_INDEXEDTRIANGLEFAN;",
+                               # the IMM pad NEEDed before p steps over it
+                               # (2026-12-23, test_vcr_kmd_dp2walk.py)
+                               "NEED_PAD4();"), l
     # vertex(), VcrDd3dTriangle and tri()/imm_tri() themselves are not the census's:
     # the FPU file (vertex(), VcrDd3dTriangle) has no reference to it at all
     for f in ("static void tri(", "static const UCHAR *imm_tri("):
@@ -714,7 +720,7 @@ static ULONG census_tris(void)
 }
 
 /* ---- 1. the drawing path is the old one ---- */
-static ULONG fam_end[512];
+static ULONG fam_end[512], pad_lo[512], pad_hi[512];    /* an IMM's pad: [pad_lo, pad_hi) */
 static int fam_of[512], ncmd;
 
 static void gen_tri_idx(ULONG *t, ULONG range, ULONG *prev, int have_prev)
@@ -738,6 +744,7 @@ static void gen_stream(ULONG nverts, ULONG stride)
         ULONG prev[3] = { 0, 0, 0 }, t[3];
         int fam = -1;
         range = nverts + 3;                             /* some out of range */
+        pad_lo[ncmd] = pad_hi[ncmd] = 0;
         switch (op) {
         case 0: {
             static const ULONG sts[4] = { D3DRENDERSTATE_SHADEMODE, D3DRENDERSTATE_FILLMODE,
@@ -781,8 +788,10 @@ static void gen_stream(ULONG nverts, ULONG stride)
             n = rnd() % 10;
             hdr(D3DNTDP2OP_TRIANGLEFAN_IMM, n);
             put32(rnd());                               /* edge flags */
+            pad_lo[ncmd] = blen;
             while (blen & 3)
                 put8(0);
+            pad_hi[ncmd] = blen;
             for (i = 0; i < (n + 2) * stride; i++)
                 put8(rnd());
             fam = VCR_CS_IMM;
@@ -837,32 +846,60 @@ static void check_census(int rc)
 static void t_the_drawing_path_is_the_old_one(void)
 {
     static uintptr_t old_rec[REC_MAX][3];
-    int trial, same = 1, drawn = 0;
+    int trial, same = 1, drawn = 0, padcuts = 0, past = 0;
     for (trial = 0; trial < 3000; trial++) {
         ULONG nverts = rnd() % 48, stride = rnd() % 16 == 0 ? 0 : (rnd() & 1) ? 16 : 32;
         int drawable = rnd() % 10 != 0, fm = rnd() % 3 == 0 ? 3 + rnd() % 5 : 0;
-        int fa = fm ? (int)(rnd() % fm) : 0, rc_old, rc_new, nrec_old, ns_old, nt_old;
-        ULONG tris_old, shade = rnd() % 4, fill = rnd() % 4, cull = 1 + rnd() % 3, cut;
+        int fa = fm ? (int)(rnd() % fm) : 0, rc_old, rc_new, nrec_old, ns_old, nt_old, k, pk = -1;
+        ULONG tris_old, shade = rnd() % 4, fill = rnd() % 4, cull = 1 + rnd() % 3, cut, olen;
         /* the same stream, the same world, twice */
         world(nverts, stride, drawable);
         gen_stream(nverts, stride);
         if (rnd() % 8 == 0 && blen) {                   /* a stream that ends inside a command */
-            int k;
+            int npad = 0;
             cut = rnd() % blen;
-            /* never inside an IMM: a stream that ends in its alignment pad
-             * makes BOTH walks step past the end, then draw from beyond it (a
-             * pre-existing walk() bug, found 2026-12-23 - its own change,
-             * since the fix is on the drawing path) */
             for (k = 0; k < ncmd; k++)
-                if (fam_of[k] == VCR_CS_IMM && cut < fam_end[k] && (k == 0 || cut >= fam_end[k - 1]))
-                    cut = k ? fam_end[k - 1] : 0;
+                npad += pad_hi[k] > pad_lo[k];
+            if (npad && rnd() % 4) {                    /* most inside an IMM's pad */
+                int j = (int)(rnd() % (ULONG)npad);
+                for (k = 0; k < ncmd; k++)
+                    if (pad_hi[k] > pad_lo[k] && j-- == 0)
+                        cut = pad_lo[k] + rnd() % (pad_hi[k] - pad_lo[k]);
+            }
             blen = cut;
         }
         cut = blen;
+        /* A stream that ends inside an IMM's alignment pad: the frozen walk
+         * stepped past the end there and drew from beyond it (fixed
+         * 2026-12-23, test_vcr_kmd_dp2walk.py). The fixed walk must say the
+         * stream is short (-1) having drawn exactly what the frozen walk
+         * draws on the stream WITHOUT that command - so that is the stream
+         * the frozen walk is given */
+        for (k = 0; k < ncmd; k++)
+            if (cut >= pad_lo[k] && cut < pad_hi[k])
+                pk = k;
+        olen = pk < 0 ? cut : pk ? fam_end[pk - 1] : 0;
+        if (pk >= 0) {                                  /* what the frozen walk did there */
+            int r;
+            C->rs[D3DRENDERSTATE_SHADEMODE] = shade; C->rs[D3DRENDERSTATE_FILLMODE] = fill;
+            C->rs[D3DRENDERSTATE_CULLMODE] = cull;
+            fail_mod = fm; fail_at = fa;
+            r = walk_old(&W, buf, cut);
+            padcuts++;
+            for (k = 0; k < nrec && k < REC_MAX; k++)
+                past += rec[k][2] >= (uintptr_t)(buf + cut) && rec[k][2] < (uintptr_t)(buf + sizeof buf);
+            CHECK_EQ(r, 0);                             /* it said all was well */
+            world(nverts, stride, drawable);
+            blen = cut;
+        }
         C->rs[D3DRENDERSTATE_SHADEMODE] = shade; C->rs[D3DRENDERSTATE_FILLMODE] = fill;
         C->rs[D3DRENDERSTATE_CULLMODE] = cull;
         fail_mod = fm; fail_at = fa;
-        rc_old = walk_old(&W, buf, blen);
+        rc_old = walk_old(&W, buf, olen);
+        if (pk >= 0) {
+            CHECK_EQ(rc_old, 0);
+            rc_old = -1;                                /* the fixed walk: short */
+        }
         nrec_old = nrec; ns_old = n_state; nt_old = n_target; tris_old = C->tris;
         memcpy(old_rec, rec, sizeof rec);
         world(nverts, stride, drawable);
@@ -884,8 +921,11 @@ static void t_the_drawing_path_is_the_old_one(void)
     }
     CHECK(same);
     CHECK(drawn > 20000);                               /* the streams did draw */
-    printf("  drawing path: 3000 random streams, %d triangles, the same as the frozen walk\n",
-           drawn);
+    CHECK(padcuts > 30 && past > 0);                    /* and ended in pads, often */
+    printf("  drawing path: 3000 random streams, %d triangles, the same as the frozen walk;\n"
+           "  %d ending inside an IMM's pad: -1, drawing what the frozen walk drew without that\n"
+           "  command (the frozen walk itself: 0, and %d triangles from past the end)\n",
+           drawn, padcuts, past);
 }
 
 /* ---- 2. the census's counts ---- */
@@ -1324,7 +1364,7 @@ HARNESS_FUNCS = ("static WORD rw(", "static DWORD rd(", "static void payload(",
 HARNESS_CONSTS = ("MAX_CTX", "RS_MAX", "TSS_MAX", "TEXREFUSE_LOGGED", "VCR_CS_L", "VCR_CS_S",
                   "VCR_CS_F", "VCR_CS_IL", "VCR_CS_IL2", "VCR_CS_IS", "VCR_CS_IF", "VCR_CS_IMM",
                   "VCR_CS_FAMILIES", "VCR_CS_NONE", "VCR_CS_A", "VCR_CS_A_STATE", "VCR_CS_A_RANGE",
-                  "VCR_CS_B", "VCR_CS_B_STATE", "NEED")
+                  "VCR_CS_B", "VCR_CS_B_STATE", "NEED", "NEED_PAD4")
 
 
 def _rs_case(walk):
@@ -1355,9 +1395,11 @@ def test_the_census_and_the_old_drawing_path_from_their_true_source(tmp_path):
     """The TRUE walk cases, today's against origin/master's, on the true
     tri()/imm_tri()/prepare(): 3,000 random DP2 streams (every drawing
     family, render-state changes, out-of-range vertices, failed triangles, an
-    undrawable call, truncated streams) give the same triangles, in the same
-    order, from the same vertices, with the same state sends. Then the
-    census's counts and lines, scenario by scenario."""
+    undrawable call, truncated streams - most of those inside an IMM's
+    alignment pad, held to the frozen walk on the stream without that
+    command) give the same triangles, in the same order, from the same
+    vertices, with the same state sends. Then the census's counts and lines,
+    scenario by scenario."""
     cc = shutil.which("gcc") or shutil.which("cc")
     if not cc:
         pytest.skip("no host C compiler - the census's true source was NOT run")

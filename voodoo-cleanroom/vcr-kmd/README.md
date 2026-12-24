@@ -700,6 +700,19 @@ probably reads 0 through the blank.
   to 16384`, peak 6,116 names, all given back at exit. Speed is unchanged (about 6.2 us of HAL time per
   triangle either way), so the table's scans were never the cost. Four 16:1 DXT5 textures are still
   refused: the texture unit stops at 8:1 (`MaxTextureAspectRatio = 8`).
+- **A DrawPrimitives2 stream that ended inside an IMM command's alignment pad was walked past its
+  end (2026-12-23, found by review; host-tested, not on silicon).** `walk()` in `display/vcrdd_d3d.c`
+  aligned p to the next DWORD for TRIANGLEFAN_IMM's and LINELIST_IMM's inline vertices BEFORE asking
+  whether the pad was in the stream. When the stream ended inside the pad, p stepped past `end`, and
+  `NEED()` read `end - p` as a huge unsigned length, so every later check passed: a 14-byte stream
+  answered DD_OK and drew 100 triangles from the 3,264 bytes after it - in kernel mode, where a read
+  off the end of the runtime's buffer can bug-check `.124`. The short-stream path's 513/6 line read
+  `p[0]` as well, one byte past the end whenever the failing check stood there. `NEED_PAD4()` now
+  checks the pad like any other bytes before p steps over it, and 513/6's b is the opcode the walk
+  saved. A well-formed stream walks exactly as before: `tests/python/test_vcr_kmd_dp2walk.py` runs
+  today's walk and a frozen copy of eb7d0ce5's from their true source on 40,000 random streams, each
+  also placed at the end of a mapping whose next page is PROT_NONE (today's never faults; the old one
+  faults exactly where it drew from past the end). No title is known to send such a stream.
 - **A stale tiled-shadow entry pasted an old frame over a new surface (2026-12-08,
   `.124`, D3DFeat bit 0).** The shadow table is keyed by the surface's linear block.
   A fullscreen session at the desktop's own mode (1024x768x32) changes no mode, so

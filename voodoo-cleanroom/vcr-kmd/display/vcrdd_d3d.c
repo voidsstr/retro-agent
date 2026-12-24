@@ -2234,18 +2234,24 @@ static ULONG rec_size(BYTE op)
 }
 
 #define NEED(n)  do { if ((ULONG)(end - p) < (ULONG)(n)) goto bad; } while (0)
+/* to the stream's next DWORD (cmds-relative: an IMM's vertex data starts
+ * there), NEEDing the pad like any other bytes. Aligning first stepped p past
+ * end when the stream ended inside the pad, and NEED reads a negative
+ * remainder as a huge one: every later check passed, and a 14-byte stream
+ * drew 100 triangles from the 3,264 bytes after it (2026-12-23) */
+#define NEED_PAD4() do { ULONG pad_ = (0u - (ULONG)(p - cmds)) & 3; NEED(pad_); p += pad_; } while (0)
 
 static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, DWORD *erroff)
 {
     const UCHAR *p = cmds, *end = cmds + len;
     vcr_d3dctx *c = w->c;
     cs_prim cp;                 /* G49's census: the drawing case's shadow (counts only) */
+    BYTE op = 0;                /* the command being walked: bad: logs it, never p[0] (p may be end) */
     while (p < end) {
         const UCHAR *hdr = p;
-        BYTE op;
         ULONG n, i, sz;
+        op = p[0];              /* p < end: in the stream, even when the header is not */
         NEED(sizeof(D3DNTHAL_DP2COMMAND));
-        op = p[0];
         n = rw(p + 2);
         p += sizeof(D3DNTHAL_DP2COMMAND);
         switch (op) {
@@ -2374,7 +2380,7 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
             const UCHAR *v;
             NEED(4);
             p += 4;
-            p = cmds + ((p - cmds + 3) & ~3);       /* vertex data is DWORD aligned */
+            NEED_PAD4();                            /* vertex data is DWORD aligned */
             NEED((n + 2) * w->stride);
             v = p;
             cs_a_begin(c, &cp, 1, 1);               /* census: part A, inline: in range */
@@ -2388,7 +2394,7 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
             break;
         }
         case D3DNTDP2OP_LINELIST_IMM:                 /* 2n inline vertices: not drawn yet */
-            p = cmds + ((p - cmds + 3) & ~3);
+            NEED_PAD4();
             NEED(2 * n * w->stride);
             p += 2 * n * w->stride;
             break;
@@ -2515,7 +2521,7 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
     }
     return DD_OK;
 bad:
-    VcrDd(VCR_LV_WARN, VCR_EV_DD_D3D, 6, p[0], (ULONG)(p - cmds), len,
+    VcrDd(VCR_LV_WARN, VCR_EV_DD_D3D, 6, op, (ULONG)(p - cmds), len,
           "DP2: stream ends inside a command at %u of %u", (ULONG)(p - cmds), len);
     *erroff = (DWORD)(p - cmds);
     return D3DNTERR_COMMAND_UNPARSED;
