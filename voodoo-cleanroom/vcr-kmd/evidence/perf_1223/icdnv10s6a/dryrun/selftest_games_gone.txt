@@ -7,5 +7,17 @@
   ok   no PROCLIST answer at the start: rc 2, closed [], 0 s simulated
   ok   the agent stops answering during the wait: rc 2, closed [], 10 s simulated
   ok   a process that does not load the ICD is ignored: rc 0, closed [], 0 s simulated
-SELFTEST ok (11 checks)
+  ok   no --mine: DOOM 3 and a Quake 2 both waited for and both asked to close, as before: rc 0, closed ['doom3.exe', 'quake2.exe'], 310 s simulated
+  ok   --mine doom3.exe, Quake 2 runs (a person's, 2026-12-23): rc 4 at once, nothing sent: rc 4, closed [], 0 s simulated
+  ok   --mine doom3.exe, DOOM 3 AND Quake 2 run: rc 4, NOT EVEN DOOM 3 asked to close: rc 4, closed [], 0 s simulated
+  ok   --mine doom3.exe, only DOOM 3: waited for, WM_CLOSE to it, gone: rc 0, closed ['doom3.exe'], 310 s simulated
+  ok   --mine doom3.exe, a Quake 2 starts during the wait: rc 4, nothing sent: rc 4, closed [], 20 s simulated
+  ok   --mine doom3.exe, DOOM 3 leaves and a Quake 2 is there in the same look: rc 4: rc 4, closed [], 10 s simulated
+  ok   --mine doom3.exe, a Quake 2 starts after DOOM 3's WM_CLOSE: rc 4, nothing more sent: rc 4, closed ['doom3.exe'], 310 s simulated
+  ok   --mine doom3.exe, a process outside GAMES is not someone else's game here (boxbusy.py asks that): rc 0, closed ['doom3.exe'], 310 s simulated
+  ok   --mine doom3.exe, the agent does not answer: rc 2 as before: rc 2, closed [], 0 s simulated
+  ok   --mine none, a DOOM 3 runs (a person's: the caller's own is gone): rc 4 at once, nothing sent: rc 4, closed [], 0 s simulated
+  ok   --mine none, no game runs: rc 0 at once: rc 0, closed [], 0 s simulated
+  ok   --mine none, the agent does not answer: rc 2: rc 2, closed [], 0 s simulated
+SELFTEST ok (25 checks)
 GUARD: nothing tried to leave the process (rc 0)

@@ -88,6 +88,20 @@ what each drawing family drew and what the strip and fan planner would send if i
 run in shadow, so no register write changes. `census_run.py` starts when `css_fs_ab.py` has
 ended and:
 
+- refuses, before it holds or deploys anything, if a person or another job is using `.124`
+  (added 2026-12-23 after the stop at 20:31): `scripts/fleet/boxbusy.py 192.168.1.124` must say
+  idle (exit 0). Busy (1) and "could not ask" (2) both refuse; when unsure, the box is busy. With
+  `--wait`, once `css_fs_ab.py` and the S6a step have ended, it waits up to `--idle-wait` (default
+  43200 s) for two idle looks in a row, `--idle-every` (default 180 s) apart, and is not run if they
+  do not come. A job that starts during that wait is waited for again. `tests/python/test_boxbusy.py`
+  pins the order: boxbusy first, then the hold;
+- looks again, one `boxbusy.py` look each, right before the deploy (`DRVUPDATE` and a
+  safe-reboot), before each of the three plays and before `d3dprobe` (added after the review on
+  2026-12-23: a person who sits down during the run must not be rebooted under). When the box is
+  not free, the run stops there and does nothing more on the box, and its hold is released.
+  `css_td.py` `record` and `play` also refuse to launch while an `hl2.exe` already runs, so
+  nothing is typed into a person's CS:S and nothing closes it. Before this, `play` closed every
+  `hl2.exe` it saw at its bound;
 - refuses if another job holds `.124`, if `fsab_d2b.dem` is not on the box, if
   `D3DFastSetup` is still set, or if this folder's `summary.json` (the chain's arms) cannot be read;
 - keeps the box's current `vcrdd.dll` (52818d76: f1b3673f + the handle-table fix) and

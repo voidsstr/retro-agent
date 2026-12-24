@@ -7,9 +7,17 @@ primitive family, and runs the part A / part B strip planner in shadow mode - wh
 if strips, fans and edge-sharing list triangles were sent as one-vertex continuations - with no change to
 what the chip receives. This script:
 
-  1. waits for css_fs_ab.py to end (--wait); reads the A/B chain's arms from its summary.json (the
-     D3DFastSetup word each boot latched, and its median fps); refuses if another job holds .124, and
-     holds it itself;
+  1. waits for css_fs_ab.py and the NV10 S6a step to end, and then for nobody to be using .124
+     (--wait); reads the A/B chain's arms from its summary.json (the D3DFastSetup word each boot
+     latched, and its median fps); refuses if a person or another job is using .124 - scripts/fleet/boxbusy.py says busy
+     (1) or cannot ask (2): unsure = busy - or another job holds it; and holds it itself. (2026-12-23:
+     this run, queued behind the S6a step, was stopped by hand at 20:31 because a person was playing
+     at the box - it deploys a display driver and safe-reboots .124, and nothing had asked.)
+     And it LOOKS AGAIN - one boxbusy.py look - right before each thing it starts on the box: the
+     deploy (DRVUPDATE + a safe-reboot), each of the three plays, d3dprobe. Not free = stopped there,
+     nothing more done on the box, the hold released (a person who sits down during the run is never
+     rebooted under, and never has `exit` typed into their CS:S - css_td.py also refuses to launch
+     over an hl2.exe that is already running, and closes only the one it started).
   2. keeps the box's current vcrdd.dll and vcrmp.sys on the box (C:\\vcr\\htab\\vcrdd_<md5>.dll,
      C:\\vcr\\htab\\vcrmp_<md5>.sys) and on the host;
   3. installs the census build with its tree's own tools/deploy_box.py (DRVUPDATE + safe-reboot.py):
@@ -53,6 +61,9 @@ import css_bots as cb  # noqa: E402
 import css_fs_ab as css_fab  # noqa: E402  (diag_values, demo_present, vcrctl_info: the chain's own readers)
 
 IP = "192.168.1.124"
+BOXBUSY = "scripts/fleet/boxbusy.py"   # is a person (or another job) using the box? 0 idle, 1 busy, 2 no answer
+BUSY_WHY = {1: "a person or another job is using .124 (boxbusy.py: busy - or, with --wait, never idle in time)",
+            2: ".124 could not be asked whether anyone is using it (boxbusy.py: no answer)"}
 CHAIN = r"^python3 -u voodoo-cleanroom/vcr-kmd/evidence/perf_1223/css_fs/css_fs_ab\.py"
 S6A = r"^bash voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s6a/run_step\.sh"   # DOOM 3 NV10, S4
 RESP_ERROR = 0xFF           # client/retro_protocol.py: 0x00 text, 0x01 binary, 0xFF error
@@ -69,6 +80,37 @@ def log(m):
 def sh(cmd, timeout, cwd=None):
     r = subprocess.run(cmd, cwd=cwd or REPO, capture_output=True, text=True, timeout=timeout)
     return r.returncode, (r.stdout or "") + (r.stderr or "")
+
+
+def jobs_running():
+    """css_fs_ab.py or the NV10 S6a step still runs on this host (anchored: a pattern never matches its
+    own pgrep)."""
+    return any(subprocess.run(["pgrep", "-f", pat], capture_output=True).returncode == 0
+               for pat in (CHAIN, S6A))
+
+
+def box_free(wait_s=0, every_s=180):
+    """boxbusy.py on .124: one look, or (wait_s > 0) up to wait_s s for two idle looks in a row, every_s
+    s apart. Its lines go straight to this run's log. 0 = nobody is using the box; anything else - 1
+    busy (or never idle in time), 2 no answer, a usage error, no verdict here - is not free."""
+    cmd = [sys.executable, BOXBUSY, IP]
+    if wait_s:
+        cmd += ["--wait", str(wait_s), "--every", str(every_s)]
+    try:
+        return subprocess.run(cmd, cwd=REPO, timeout=wait_s + 600).returncode
+    except subprocess.TimeoutExpired:
+        log(f"!!! boxbusy.py gave no verdict within {wait_s + 600} s")
+        return 2
+
+
+def still_free(before):
+    """one boxbusy.py look right before the run starts something on the box (the deploy, a play,
+    d3dprobe): the first look was minutes - or a deploy and a reboot - ago. Not free = RuntimeError,
+    so main's finally releases the hold and nothing more is done on the box."""
+    busy = box_free()
+    if busy != 0:
+        raise RuntimeError(f"before {before}: {BUSY_WHY.get(busy, f'boxbusy.py exit {busy}: not known to be free')}"
+                           f" - stopped, nothing more done on the box")
 
 
 async def box_md5(path):
@@ -107,6 +149,20 @@ def arms_text(arms):
     return ", ".join("0x%x: %s" % (w, "/".join(t)) for w, t in sorted(arms.items())) or "none"
 
 
+def load_arms():
+    """(arms, None), or (None, why) when the A/B chain's summary cannot give the plays anything to be
+    compared with: a host-only refusal, made before .124 is asked anything"""
+    try:
+        arms = chain_arms()
+    except (OSError, ValueError, TypeError, AttributeError) as e:
+        return None, (f"!!! the A/B chain's {CHAIN_SUMMARY} cannot be read ({type(e).__name__}: {e}): "
+                      "nothing to compare the plays with - not run, nothing changed")
+    if not arms:
+        return None, (f"!!! the A/B chain's {CHAIN_SUMMARY} has no finished boot: nothing to compare the plays "
+                      "with - not run, nothing changed")
+    return arms, None
+
+
 async def fetch_ring(out, tag):
     """the whole ring, after the game is gone; decoded with master's vcrlog.py (513 is decoded
     generically: what, a..d and the message, so it reads the census lines as they are)"""
@@ -141,22 +197,33 @@ async def main(a):
         log(f"!!! {built} is {want[:8]}, not {a.want}")
         return 2
     if a.wait:
-        while any(subprocess.run(["pgrep", "-f", pat], capture_output=True).returncode == 0
-                  for pat in (CHAIN, S6A)):
+        while True:
+            while jobs_running():
+                time.sleep(60)
+            log("css_fs_ab.py and the S6a step have ended")
             time.sleep(60)
-        log("css_fs_ab.py and the S6a step have ended")
-        time.sleep(60)
-    # read after the wait: the chain writes its summary as it goes
-    try:
-        arms = chain_arms()
-    except (OSError, ValueError, TypeError, AttributeError) as e:
-        log(f"!!! the A/B chain's {CHAIN_SUMMARY} cannot be read ({type(e).__name__}: {e}): "
-            "nothing to compare the plays with - not run, nothing changed")
-        return 2
-    if not arms:
-        log(f"!!! the A/B chain's {CHAIN_SUMMARY} has no finished boot: nothing to compare the plays "
-            "with - not run, nothing changed")
-        return 2
+            # read after the wait (the chain writes its summary as it goes) and before .124 is asked:
+            # a host-only refusal never touches the box
+            arms, why = load_arms()
+            if why:
+                log(why)
+                return 2
+            log(f"waiting up to {a.idle_wait} s for nobody to be using .124 (boxbusy.py: two idle looks in a "
+                f"row, {a.idle_every} s apart)")
+            busy = box_free(a.idle_wait, a.idle_every)
+            if busy != 0 or not jobs_running():
+                break
+            log("a job started while .124 was watched - waiting for it to end again")
+    else:
+        arms, why = load_arms()
+        if why:
+            log(why)
+            return 2
+        busy = box_free()
+    if busy != 0:
+        log(f"!!! {BUSY_WHY.get(busy, f'boxbusy.py exit {busy}: not known to be free')} - not run: no hold "
+            f"taken, nothing deployed")
+        return 1
     rc, txt = sh([sys.executable, "scripts/fleet/deployhold.py", "show"], 30)
     if IP in txt and "census_run" not in txt:
         log(f"box held by another job - not run: {txt.strip()[:200]}")
@@ -188,6 +255,7 @@ async def main(a):
             log(f"the census build {want[:8]} is already installed (vcrmp.sys {mp_before[:8]}): not deployed")
             summary["vcrdd_after"], summary["vcrmp_after"] = before, mp_before
         else:
+            still_free("the deploy (deploy_box.py install: DRVUPDATE + safe-reboot)")
             await cb.text(rf"EXEC cmd /c copy /Y {VCRDD} C:\vcr\htab\vcrdd_{before[:8]}.dll", 60)
             await cb.text(rf"EXEC cmd /c copy /Y {VCRMP} C:\vcr\htab\vcrmp_{mp_before[:8]}.sys", 60)
             log(f"kept {before[:8]} as C:\\vcr\\htab\\vcrdd_{before[:8]}.dll and vcrmp.sys {mp_before[:8]} "
@@ -222,6 +290,7 @@ async def main(a):
             f"with the chain's arm {' / '.join(f'{t} {m} fps' for t, m in ref.items())}")
         plays = []
         for i, tag in enumerate(["warm", "t1", "t2"]):
+            still_free(f"play {tag}")
             # the warm-up's two GDI frames at 80 s and about 90 s: the demo renders from about 68 s
             # to 120 s after the launch, so css_td's default 200 s never fires (as in css_fs_ab.py)
             r = await css_td.play(td_args(name=a.demo, tag=f"census_{tag}", out=str(out), shots=(i == 0),
@@ -235,6 +304,7 @@ async def main(a):
         log(f"  CS:S census: {len(cs)} line(s)")
         # master's d3dprobe_run.py and out/d3dprobe.exe, as css_fs_ab.py uses them (the deployed
         # tree has no d3dprobe.exe); the default render set
+        still_free("d3dprobe_run.py render")
         rc, pr = sh([sys.executable, "-u", "voodoo-cleanroom/vcr-kmd/tools/d3dprobe_run.py", IP, "render"], 1800)
         (out / "d3dprobe_render.txt").write_text(pr)
         summary["d3dprobe_rc"] = rc
@@ -261,5 +331,9 @@ if __name__ == "__main__":
     ap.add_argument("--settle", type=int, default=150)
     ap.add_argument("--hold-min", type=int, default=120)
     ap.add_argument("--wait", action="store_true",
-                    help="start once css_fs_ab.py and the NV10 S6a step (icdnv10s6a/run_step.sh) have ended")
+                    help="start once css_fs_ab.py and the NV10 S6a step (icdnv10s6a/run_step.sh) have ended "
+                         "and nobody is using .124 (boxbusy.py --wait)")
+    ap.add_argument("--idle-wait", type=int, default=43200,
+                    help="with --wait: how long to wait for .124 to be idle, in s (then: not run)")
+    ap.add_argument("--idle-every", type=int, default=180, help="with --wait: seconds between boxbusy.py's looks")
     sys.exit(asyncio.run(main(ap.parse_args())))

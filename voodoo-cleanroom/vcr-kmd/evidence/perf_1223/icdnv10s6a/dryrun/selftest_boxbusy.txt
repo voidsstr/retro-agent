@@ -1,0 +1,26 @@
+  ok   .124 idle, the desktop has the focus: rc 0
+  ok   a game runs (12-23: Quake 2 from its launcher): rc 1 BUSY - not background: quake2.exe (pid 2104)
+  ok   Task Manager in the focus (a person; recorded on an XP box 2026-12-16): rc 1
+  ok   an Explorer folder window in the focus (explorer.exe is background, the window is not): rc 1
+  ok   a process nobody listed reads busy: rc 1
+  ok   the agent's own console in the focus, minimized (after a RESTART): rc 0
+  ok   the agent's own console in the focus, RESTORED (somebody opened it) reads busy: rc 1 BUSY - the focus is on window "Retro Remote Agent Version 1.106.2" (class ConsoleWindowCla
+  ok   the agent's console in the focus but not in WINLIST's list: its state unknown, busy: rc 1
+  ok   a console a person (or a desktop launcher) opened, in the focus (even minimized): rc 1
+  ok   a launcher's `retro_agent.exe -fav` console is not the agent's: rc 1
+  ok   the screensaver (10 min with no input) reads idle: rc 0
+  ok   a 'screensaver' window no .scr owns reads busy: rc 1
+  ok   no window has the focus: rc 0
+  ok   a 'Program Manager' window explorer.exe does not own reads busy: rc 1
+  ok   --extra-background takes a box's own harmless process: rc 0
+  ok   an empty PROCLIST (Toolhelp failed) is no answer, not idle: rc 2
+  ok   a WINLIST with no foreground (agent < 1.91.0) is no answer: rc 2
+  ok   PROCLIST not answered: rc 2
+  ok   an answer that is not JSON: rc 2
+  ok   Win9x: full paths and signed WINLIST pids are read (-123929 = 4294843367): rc 0
+  ok   --wait: two idle looks in a row: rc 0 2 looks, 100 s simulated
+  ok   --wait: busy, then two idle looks: rc 0 3 looks, 200 s simulated
+  ok   --wait: an interruption starts the count again: rc 0 6 looks, 500 s simulated
+  ok   --wait: never two in a row - exit 1 at the deadline: rc 1 7 looks, 600 s simulated
+SELFTEST ok (24 checks)
+GUARD: nothing tried to leave the process (rc 0)

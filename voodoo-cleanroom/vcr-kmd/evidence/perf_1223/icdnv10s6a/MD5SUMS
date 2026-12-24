@@ -1,10 +1,12 @@
 # NV10 S4 reduced S6 step (perf_1223/icdnv10s6a), written and dry-run 2026-12-23, NOT RUN. S4's review DLL 26623b36 is copied
 # from the q2once worktree's voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s4/ (fork retro3dfx-gl 6406e7a) and never committed;
 # every other file is this folder's own (dryrun/ holds the dry run's plans and selftest output)
+# 2026-12-23 21:16, after the run: boxbusy.py in the preflight, games_gone.py --mine doom3.exe in put_back, gone and sys_s4 (README "Done before the re-run"); run_step.sh, README.md and the dry run regenerated
+# 2026-12-23 22:39, after the review: two boxbusy.py looks in the preflight, one before every piece, S4 and each picture run, --mine none once the step's DOOM 3 is gone, a look before put_back writes anything (README "Done before the re-run", marked review); run_step.sh, README.md and the dry run regenerated
 26623b36a70aae11c9b9b8530ebeac0d  opengl32_retail_v0.1.107-nv10_26623b36.dll
 710379fd5e27a57582e6f7c6cea3a2d1  .gitignore
-b459113a08afe4abe74529cf84dab469  README.md
-0f3131aa8d2e282a82f641225fc29a8b  run_step.sh
+a4dac53b4528e77a9bf50bf3b1d1994e  README.md
+49666647ece7edf66b9fabca224a7e3d  run_step.sh
 2b5def0b9599c522abb9568c4ce34135  mkcells_s6a.py
 f1675663b9505a811b9f72a8f528a9fe  cells_s6a.json
 e2b05a4002e95f70be408fecd0afd623  pieces_s6a.txt
@@ -12,28 +14,29 @@ e2b05a4002e95f70be408fecd0afd623  pieces_s6a.txt
 3a47a7912da255d0818843d8b83fb35f  d3shots_s6a.py
 19de416b90ec1adbdc42370cf23cead3  d3cfg.py
 cd68dbb3f4cfac3ea9b0bb3332c9bd07  cmp_s6a.py
-43bd10518420ec4ad935c2922f76164d  dryrun.txt
-cea2837657af5aa081c4be560300d6fe  dryrun/endhold.txt
-9d6bfbb855fca4c8fc95e91d4c302b20  dryrun/icdpick.txt
-1c021e2c4aa7c9664351b4d590e17d22  dryrun/icdpick_allow.txt
+b1884730fb30e75698b1fb4387406089  dryrun.txt
+4fb52aff1a4f36bd5aa9e5003be267fe  dryrun/endhold.txt
+ab66a8beadf2d250f0f1daa34bfd684c  dryrun/icdpick.txt
+d3997cc39581b5d4f6e343d2f8ab6a8e  dryrun/icdpick_allow.txt
 192e71fcdc279e6ae6cdd26eb0fe1b68  dryrun/icdprof_smoke.txt
-a34f396584220fd2d1050a1ecb23d06d  dryrun/preflight.txt
-8592757e0d644517f3f25b677923c2df  dryrun/putback_sim.txt
-09589f6abc69030fafc024b1d0d507a3  dryrun/round_s6a.a1.plan
-9d7c064f9db1a35f4278492a0d7a3a81  dryrun/round_s6a.a2.plan
-1abe9089e81e1d17d442943eb51e1044  dryrun/round_s6a.a3.plan
-865100aa5178a7e0c333c7bbcc3da9a5  dryrun/round_s6a.b1.plan
-5ae1b177d4748420f5e9ed08f6d1ff75  dryrun/round_s6a.b2.plan
-5cac5d945d43332ebc3a15d9168fd8d7  dryrun/round_s6a.b3.plan
-7e172b46104a6abcafddeb30f6d77e6d  dryrun/round_s6a.c1.plan
-8a020fa7eb202f49c10c44f77c79c883  dryrun/round_s6a.c2.plan
-02c832a91e40c67b2ab8d270ea6562ea  dryrun/round_s6a.c3.plan
-0c52d06402ff0ec5cf20e1d3c4c82b4c  dryrun/round_s6a.c_prof.plan
-a475fc0a85f1a38d36473435976f9e23  dryrun/round_s6a.d3_warm.plan
-c660dae150f953d43316ddc06c3edd1b  dryrun/selftest_cmp_s6a.txt
+28ba6e794b8fd75ffc0aa65fcd526879  dryrun/preflight.txt
+6c4e731ec5b94dca8da570ed00a65f42  dryrun/putback_sim.txt
+41c2f76c3e4fc518288bcec7ffe31175  dryrun/round_s6a.a1.plan
+12a1022542bdf4d3b4bf48b57a834e83  dryrun/round_s6a.a2.plan
+7881455d2a54e7df5ec9fe517c3cfee1  dryrun/round_s6a.a3.plan
+11095d4595bb93a1ab25134d0d901e8d  dryrun/round_s6a.b1.plan
+e4387e1d9a76e3d08fe67687af76ebcc  dryrun/round_s6a.b2.plan
+ce7430eaa51ceb174eee21978d962ffe  dryrun/round_s6a.b3.plan
+50714ed42c804c402dc08b144c981332  dryrun/round_s6a.c1.plan
+174a83a7a59447de7737925bf2e6a77a  dryrun/round_s6a.c2.plan
+1c4f70c9a84ec686f1f4a7e170124eed  dryrun/round_s6a.c3.plan
+88981701277c48a97dfe9ebf8d01eb51  dryrun/round_s6a.c_prof.plan
+56a46c3a0a2709f3e82592fd9be4335f  dryrun/round_s6a.d3_warm.plan
+0b513b5b0c11a56774617a3dfc9c62b5  dryrun/selftest_cmp_s6a.txt
 068eae1994d123065c59bc8796b7c199  dryrun/selftest_d3cfg.txt
 e632e497be391bc00884d625931e19a4  dryrun/selftest_d3shots_s6a.txt
-838ca2b66e4b85aa77bffe69f0d3e0a4  dryrun/selftest_games_gone.txt
+c5376b73448e056debe3e4552b302bf7  dryrun/selftest_games_gone.txt
+5fedfa58657fbf9e99fe89344852ab6f  dryrun/selftest_boxbusy.txt
 331411848153ff11627d8fd92eab02ea  dryrun/shots_a.plan
 0395a6f503e977138e7deaa8919346a4  dryrun/shots_c.plan
 056b3a57df8d7d1c86f991a483863af9  dryrun/steps.txt

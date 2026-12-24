@@ -17,7 +17,11 @@ play:   DELETEs cstrike\\console.log, launches -condebug +timedemoquit <name>, w
         costs the game CPU).
 One agent connection per call, closed gracefully (css_v5/css_bots.py's helpers). Keys only
 while hl2.exe owns the foreground. A game still running at the bound is closed through its
-console, then WM_CLOSE by PID, then a forced kill by PID - never by image name. No
+console, then WM_CLOSE by PID, then a forced kill by PID - never by image name. An hl2.exe that
+already runs before the launch is not this run's - someone else's CS:S, or an earlier run's that
+was not closed - so record and play REFUSE (RuntimeError) before they delete, upload or launch
+anything: nothing is typed into it and nothing closes it (2026-12-23 review: play collected every
+hl2.exe it saw and closed it at the bound, a person's game included). No
 vcrctl/vcrlog while hl2.exe exists (the .124 D3D rule): the caller reads the ring after.
 """
 import argparse
@@ -39,6 +43,15 @@ CONSOLE = cb.TREE + r"\cstrike\console.log"
 def base_args(a):
     return (f"-game cstrike -novid -fullscreen -w {a.w} -h {a.h} -freq {a.hz} -condebug "
             f"+sv_lan 1 +cl_showfps 0")
+
+
+async def none_running(what):
+    """before a launch: refuse while any hl2.exe runs (a failed PROCLIST raises, it never reads as none)"""
+    pre = await cb.hl2_pids()
+    if pre:
+        raise RuntimeError(f"{what}: hl2.exe already runs (pid {', '.join(map(str, sorted(pre)))}) - not "
+                           f"launched, nothing typed into it or closed: someone else's CS:S, or an earlier "
+                           f"run's that was not closed")
 
 
 async def dialogs(skip):
@@ -86,6 +99,7 @@ async def record(a):
     out = Path(a.out) / f"record_{a.name}"
     out.mkdir(parents=True, exist_ok=True)
     rec = {"mode": "record", "name": a.name, "t_start": time.strftime("%Y-%m-%d %H:%M:%S")}
+    await none_running(f"record {a.name}")
     args = base_args(a) + f" +bot_quota {a.bots} +bot_join_after_player 0 +map {a.map}"
     rec["args"] = args
     rec["display_before"] = (await cb.text("DISPLAYCFG get")).strip()
@@ -145,6 +159,7 @@ async def play(a):
     out = Path(a.out) / f"play_{a.tag}"
     out.mkdir(parents=True, exist_ok=True)
     rec = {"mode": "play", "name": a.name, "tag": a.tag, "t_start": time.strftime("%Y-%m-%d %H:%M:%S")}
+    await none_running(f"play {a.tag}")
     rec["display_before"] = (await cb.text("DISPLAYCFG get")).strip()
     st, d = await cb.call(f"DELETE {CONSOLE}", 30)
     rec["console_deleted"] = d.decode("latin1", "replace").strip()[:80]

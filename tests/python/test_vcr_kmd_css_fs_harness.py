@@ -54,7 +54,15 @@ def ab(monkeypatch, no_network):
 
 @pytest.fixture
 def census(monkeypatch, no_network):
-    return _load("census_run_under_test", CSS_FS / "census_run.py", monkeypatch)
+    m = _load("census_run_under_test", CSS_FS / "census_run.py", monkeypatch)
+
+    def no_look(*a, **k):
+        # box_free runs scripts/fleet/boxbusy.py as a SUBPROCESS, which no_network cannot stop: a real
+        # look at .124 (on 2026-12-23 these tests made some while the merge was being fixed). A test that
+        # gets that far stubs it; test_boxbusy.py drives the busy and no-answer paths
+        raise AssertionError("a real boxbusy.py look at .124")
+    monkeypatch.setattr(m, "box_free", no_look)
+    return m
 
 
 # ---------------------------------------------------------------- css_fs_ab.py
@@ -192,6 +200,10 @@ def _drive_census(m, monkeypatch, tmp_path, latched, installed_mp=None, already=
     monkeypatch.setattr(m.css_fab, "vcrctl_info", info)
     monkeypatch.setattr(m.css_td, "play", play)
     monkeypatch.setattr(m, "sh", sh)
+    # census_run asks scripts/fleet/boxbusy.py (a SUBPROCESS, which the in-process no_network guard
+    # cannot stop) before its hold and before each thing it starts: always idle here -
+    # tests/python/test_boxbusy.py drives the busy and no-answer paths
+    monkeypatch.setattr(m, "box_free", lambda *a, **k: 0)
     monkeypatch.setattr(m.time, "sleep", lambda s: None)
     a = types.SimpleNamespace(out=str(tmp_path / "out"), tree=str(tree), want="", wait=False, settle=1,
                               hold_min=1, demo="fsab_d2b")

@@ -1,9 +1,15 @@
   ok   the box as found: released: put_back rc 0, KEEP_HOLD 0 - gatebox_release=0
+  ok   the step's DOOM 3 known gone (MAYRUN=0: --mine none), the box as found: released: put_back rc 0, KEEP_HOLD 0 - gatebox_release=0
   ok   DOOM 3 will not close (WM_CLOSE ignored): ICD untouched, key unchecked, hold KEPT: put_back rc 1, KEEP_HOLD 1 - gatebox_hold:720=0
   ok   the agent gone: hold KEPT: put_back rc 1, KEEP_HOLD 1 - gatebox_hold:720=0
   ok   DOOM 3 closes on the second try: restored, released: put_back rc 0, KEEP_HOLD 0 - gatebox_release=0
-  ok   restore_icd.py fails three times: hold KEPT: put_back rc 1, KEEP_HOLD 1 - gatebox_hold:720=0
+  ok   restore_icd.py fails three times (DOOM 3 gone at the first try, so --mine none after it): hold KEPT: put_back rc 1, KEEP_HOLD 1 - gatebox_hold:720=0
   ok   box_state.py reads another state than before: hold KEPT: put_back rc 1, KEEP_HOLD 1 - gatebox_hold:720=0
   ok   a glide3x.dll left beside a game: hold KEPT: put_back rc 1, KEEP_HOLD 1 - gatebox_hold:720=0
   ok   only DoomConfig's r_renderer not put back: a failure, released: put_back rc 1, KEEP_HOLD 0 - gatebox_release=0
   ok   the CD key could not be put back: a failure, released: put_back rc 1, KEEP_HOLD 0 - gatebox_release=0
+  ok   someone else's game runs (games_gone.py rc 4): nothing closed, nothing written (ICD, key, r_renderer), no retry, hold KEPT: put_back rc 1, KEEP_HOLD 1 - gatebox_hold:720=0
+  ok   DOOM 3 will not close, then someone else's game (rc 1, then 4): no third try, hold KEPT: put_back rc 1, KEEP_HOLD 1 - gatebox_hold:720=0
+  ok   a DOOM 3 once the step's own was gone (MAYRUN=0, --mine none rc 4: a person's): nothing closed, hold KEPT: put_back rc 1, KEEP_HOLD 1 - gatebox_hold:720=0
+  ok   no game, but a person at the box (boxbusy.py rc 1): nothing written, no retry, hold KEPT: put_back rc 1, KEEP_HOLD 1 - gatebox_hold:720=0
+  ok   no game, the box could not be asked (boxbusy.py rc 2): nothing written, hold KEPT: put_back rc 1, KEEP_HOLD 1 - gatebox_hold:720=0
