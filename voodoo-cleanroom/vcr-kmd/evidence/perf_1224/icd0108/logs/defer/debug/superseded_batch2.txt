@@ -1,0 +1,11 @@
+batch2 (superseded, 2026-12-24 07:43-07:46 local): the same six runs on debug builds made BEFORE
+fxdfchk.c got its #include <stdio.h> (an implicit _snprintf declaration warning at fxdfchk.c:194):
+check build md5 2ab3515f..., mutant md5 9bc2e160... (scratch only, never shipped). Those two differ
+in code from the committed-source builds (logs/tools/pecmp.py: 2459 ranges outside the build-time
+fields), so the runs were repeated as batch3 (this folder) on builds from the committed fork source
+33b83ec. batch2's verdict was the same as batch3's:
+  W3  vs X1/X2   42 arm(s), 3420 hash field(s), every out and dump EQUAL (rc 0)
+  W3t vs X1t/X2t 9 arm(s), 436 hash field(s), every out and dump EQUAL (rc 0)
+  W3  vs M1      27 arm(s) DIFFER (rc 1);  W3t vs M1t  6 arm(s) DIFFER (rc 1)
+  check lines: every X* run "0 made while calls were held"; every M1* run 4..23 made while calls
+  were held, first _grFlush@0.

@@ -1,0 +1,124 @@
+before the first case, the whole file as it is (DEFER124_TREE=/tmp/claude-1000/s/853737761776/scratchpad/icd0108/tree): rc 0, 16 passed in 4.32s
+RED        test_plan_is_the_contracts_with_the_frames_as_triples  <-  TIMED: the contract's A3 13 timed cells (6 + 6 + the warm-up) as 12
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/checks/mkcells_def.py
+           as it is: pass - 1 passed in 0.09s
+           mutant:   fail - AssertionError: assert ({'A3': 13, 'A... 'A6': 8, ...} == {'A3': 13, 'A... 'A6': 8, ...}
+RED        test_plan_is_the_contracts_with_the_frames_as_triples  <-  SHOTS: the contract's 1 + 1 frames (6): the three d0r frames and the FX_LOD_BIAS control dropped
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/checks/mkcells_def.py
+           as it is: pass - 1 passed in 0.09s
+           mutant:   fail - AssertionError: assert (6 == 10)
+RED        test_plan_is_the_contracts_with_the_frames_as_triples  <-  A3 not interleaved: six d0 runs, then six d940 runs (a drift in time becomes D's)
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/checks/mkcells_def.py
+           as it is: pass - 1 passed in 0.09s
+           mutant:   fail - assert 1 == 0
+RED        test_plan_is_the_contracts_with_the_frames_as_triples  <-  rotate() always in one order: B1's (and A8's) arms no longer at one mean position in time
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/checks/mkcells_def.py
+           as it is: pass - 1 passed in 0.09s
+           mutant:   fail - assert {30, 34, 38, 42, 46} == {38}
+RED        test_check_catches_a_cells_file_that_drifted_from_the_plan  <-  mkcells_def.py --check: a cells file in no round of the plan is not reported
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/checks/mkcells_def.py
+           as it is: pass - 1 passed in 0.15s
+           mutant:   fail - assert (0 == 1)
+RED        test_check_catches_a_cells_file_that_drifted_from_the_plan  <-  mkcells_def.py --check: a cells file's presence checked, not its text
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/checks/mkcells_def.py
+           as it is: pass - 1 passed in 0.17s
+           mutant:   fail - assert (0 == 1)
+RED        test_every_cell_states_its_arms_switches  <-  a/cells_a3.json: the first d940 cell runs RETROGL_DEFER=0 (both arms the same build)
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/a/cells_a3.json
+           as it is: pass - 1 passed in 0.06s
+           mutant:   fail - assert ({'FX_PROFILE'...L_TEST_WHITE'} == {'FX_PROFILE'...L_TEST_WHITE'}
+RED        test_every_cell_states_its_arms_switches  <-  b_env: FX_GLIDE_SHADOWFIFO_CAP from arm[2:] (k16384 -> 6384, k0 -> '')
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/checks/mkcells_def.py
+           as it is: pass - 1 passed in 0.06s
+           mutant:   fail - assert (not ({'FX_PROFILE', 'RETROGL_DEFER', 'RETROGL_TEST_WDEPTH', 'RETROGL_TEST_WHITE'} & {'FX_GLIDE_SHADOWFIFO', 'FX_GLIDE_SHADOWFIFO_CAP', 'FX_GLIDE_SHADOWFIFO_LOG'}) and {'FX_GLIDE_SH...384_m2_1.log'} == {'FX_GLIDE_SH...384_m
+RED        test_every_cell_states_its_arms_switches  <-  ENV: A0's c0 arm without FX_PROFILE=1 (no counters in the counter round)
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/checks/mkcells_def.py
+           as it is: pass - 1 passed in 0.06s
+           mutant:   fail - assert ({'FX_PROFILE'...L_TEST_WHITE'} == {'FX_PROFILE'...L_TEST_WHITE'}
+RED        test_planenv_on_real_plans_and_on_tampered_ones  <-  planenv_def.py judge(): finds no difference, ever
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/checks/planenv_def.py
+           as it is: pass - 1 passed in 1.00s
+           mutant:   fail - assert (0 == 1)
+RED        test_planenv_on_real_plans_and_on_tampered_ones  <-  planenv_def.py VARIED without FX_LOD_BIAS (an extra LOD bias on a cell's line goes unsaid)
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/checks/planenv_def.py
+           as it is: pass - 1 passed in 1.00s
+           mutant:   fail - assert (0 == 1)
+RED        test_planenv_on_real_plans_and_on_tampered_ones  <-  planenv_def.py planned(): reads only the first --env of the bench line
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/checks/planenv_def.py
+           as it is: pass - 1 passed in 1.02s
+           mutant:   fail - assert (1 == 0)
+RED        test_icdpick_lists_both_steps_and_refuses_the_wrong_dll  <-  icdpick_def.py: the staged DLL's md5 is not compared with the arm's
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/checks/icdpick_def.py
+           as it is: pass - 1 passed in 0.43s
+           mutant:   fail - assert (1 == 1 and 'want C 6ed90f9e' in 'v56k_bench CLEANROOM_ICD = /tmp/claude-1000/s/853737761776/scratchpad/icd0108/tree/voodoo-cleanroom/vcr-kmd/evidence/...nset; needed here: no\n!!! build tag 0.1.105, want C 0.1.108-defer\nG
+RED        test_defsum_on_the_synthetic_sets[A-answers]  <-  defsum.py D_RULE 1.5 -> 0.5 (RtCW +0.59 % would pass the D rule)
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/defsum.py
+           as it is: pass - 1 passed in 1.06s
+           mutant:   fail - assert (0, 0, 7) == (0, 0, 8)
+RED        test_defsum_on_the_synthetic_sets[A-good]  <-  defsum.py D_RULE 1.5 -> 2.5 (RtCW +2.08 % would fail it)
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/defsum.py
+           as it is: pass - 1 passed in 0.71s
+           mutant:   fail - assert (0, 0, 1) == (0, 0, 0)
+RED        test_defsum_on_the_synthetic_sets[A-faults]  <-  defsum.py switch_check(): reports nothing (a switch that never reached the ICD)
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/defsum.py
+           as it is: pass - 1 passed in 0.69s
+           mutant:   fail - assert (1, 14, 1) == (1, 16, 1)
+RED        test_defsum_on_the_synthetic_sets[A-faults]  <-  mksyn_def.py EXPECTED_FAULT_LINES_A 16 -> 15 (the dry run's count no longer pinned)
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/checks/mksyn_def.py
+           as it is: pass - 1 passed in 0.69s
+           mutant:   fail - assert (15, 1) == (16, 1)
+RED        test_defsum_on_the_synthetic_sets[B-answers]  <-  mksyn_def.py EXPECTED_ANSWER_NOTES_B 2 -> 3
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/checks/mksyn_def.py
+           as it is: pass - 1 passed in 0.19s
+           mutant:   fail - assert 3 == 2
+RED        test_keep_rings_keeps_the_rings_and_step_bs_map_logs  <-  run_step.sh keep_rings: the rings only (step B's Glide map logs left plain, uncommitted)
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/run_step.sh
+           as it is: pass - 1 passed in 0.13s
+           mutant:   fail - assert (True and False)
+RED        test_keep_rings_keeps_the_rings_and_step_bs_map_logs  <-  run_step.sh keep_rings: xz without -k (the plain ring the summary reads is deleted)
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/run_step.sh
+           as it is: pass - 1 passed in 0.13s
+           mutant:   fail - assert (False)
+RED        test_a_real_run_refuses_without_ready  <-  run_step.sh: the READY gate removed
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/run_step.sh
+           as it is: pass - 1 passed in 0.10s
+           mutant:   fail - assert 'a/READY is missing: step A is not armed' in '!!! /tmp/claude-1000/s/853737761776/scratchpad/icd0108/tree/voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/opengl32_retail_v0.1.108-defer_6ed90f9e.dll is , not 6ed90f9eb0e
+RED        test_a_real_run_refuses_without_ready  <-  run_step.sh: DRY_RUN unset reads as a dry run (so the gate never closes)
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/run_step.sh
+           as it is: pass - 1 passed in 0.10s
+           mutant:   fail - assert 'a/READY is missing: step A is not armed' in '!!! /tmp/claude-1000/s/853737761776/scratchpad/icd0108/tree/voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/opengl32_retail_v0.1.108-defer_6ed90f9e.dll is , not 6ed90f9eb0e
+RED        test_a_real_run_refuses_without_ready  <-  .gitignore without READY (an arming file could be committed)
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/.gitignore
+           as it is: pass - 1 passed in 0.10s
+           mutant:   fail - assert 'READY' in ["# the step's DLLs, copied in by run_step.sh from the build archive (full md5 and tag checked) - never committed", '*.dll', '*.exe', "# trishot's raw captures and any bitmap (every frame keeps its PNGs)", '*.tga
+RED        test_a_real_run_refuses_without_ready  <-  a/READY present (in the scratch tree only, removed at once)
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/a/READY
+           as it is: pass - 1 passed in 0.10s
+           mutant:   fail - assert not True
+RED        test_the_recorded_dry_run[A]  <-  dryrun_a.txt: the run did not end DRY RUN OK
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/dryrun_a.txt
+           as it is: pass - 1 passed in 0.06s
+           mutant:   fail - AssertionError: assert 'DRY RUN FAILED' == 'DRY RUN OK'
+RED        test_the_recorded_dry_run[A]  <-  dryrun_a.txt: a dry run of the contract's 1 + 1 frames (6)
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/dryrun_a.txt
+           as it is: pass - 1 passed in 0.06s
+           mutant:   fail - AssertionError: assert 'plan: 109 step(s) - 99 piece(s), 10 frame(s) (checks/mkcells_def.py --list A)' in 'benchfeat: v56k_bench.py: md5 f8fe9477 - NOT the one the gate was dry-run with (54c0b054): said, not refused; v56k_aa...eve
+RED        test_the_recorded_dry_run[B]  <-  dryrun_b.txt: one piece's planenv check failed
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/dryrun_b.txt
+           as it is: pass - 1 passed in 0.06s
+           mutant:   fail - AssertionError: assert 20 == 21
+RED        test_md5sums_cover_every_file_and_hold  <-  MD5SUMS: run_step.sh's md5 one digit off
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/MD5SUMS
+           as it is: pass - 1 passed in 0.08s
+           mutant:   fail - assert (1 == 0)
+RED        test_md5sums_cover_every_file_and_hold  <-  MD5SUMS: checks/planenv_def.py's line dropped
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/MD5SUMS
+           as it is: pass - 1 passed in 0.08s
+           mutant:   fail - assert {'.gitignore'...a5.json', ...} == {'.gitignore'...a5.json', ...}
+RED        test_md5sums_cover_every_file_and_hold  <-  a new file in the step folder that MD5SUMS does not list
+           file:     voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/notes.txt
+           as it is: pass - 1 passed in 0.08s
+           mutant:   fail - assert {'.gitignore'...a5.json', ...} == {'.gitignore'...a5.json', ...}
+after the last case, the whole file as it is: rc 0, 16 passed in 4.32s
+the step folder's 337 files before and after: identical (md5)
+summary: 30 RED, 0 not proven (0 skipped, not caught or base not passing); 34 s

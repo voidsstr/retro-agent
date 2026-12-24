@@ -1,0 +1,159 @@
+clone /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/build/cand-0108/build/retro3dfx-gl
+pin 736d51c3e57cdb8fc6b701e7f28aee34a8a62da7  base 15a6742d316f4e704d1d498f260a1e7c0ed22c19
+compiled (17): fxapi.c fxdd.c fxddspan.c fxddtex.c fxsetup.c fxtexman.c fxtris.c fxvb.c fxglidew.c fxg.c fxwgl.c fxicd.c fxprof.c fxwindow.c fxcube.c fxlsplit.c fxnvdraw.c
+CHECK gate at pin: ok
+CHECK gate at base: 1 problem(s)
+    fxdefer.h defines no gate macro
+CHECK fxg.h at pin: ok
+CHECK fxg.h at base: 1 problem(s)
+    fxg.h does not end in '#ifndef FX_TRAP_GLIDE_internal / #include "fxdefer.h"': ['#define TX_DITHER_ERR                                   0x00000002', '#define TX_COMPRESSION_STATISTICAL                      0x00000000', '#define TX_COMPRESSION_HEURISTIC                        0x00000010', '#endif']
+CHECK source calls at pin: ok
+CHECK source calls at base: ok
+CHECK shadow at pin: ok
+CHECK shadow at base: 1 problem(s)
+    fxsetup.c #undefs [], not the six shadowed names
+CHECK paren calls at pin: ok
+CHECK paren calls at base: 4 problem(s)
+    fxtris.c's paren calls {} are not the reviewed {('fxdf_make', 'grDrawTriangle'): 1, ('fxdf_make', 'grDrawVertexArray'): 1, ('fxdf_push', 'grDrawTriangle'): 1, ('fxdf_push', 'grDrawVertexArray'): 1, ('fxdf_hold_array', 'grDrawVertexArray'): 1}
+    fxtris.c has no fxdf_make
+    fxtris.c has no fxdf_push
+    fxtris.c has no fxdf_hold_array
+CHECK members at pin: ok
+CHECK members at base: 4 problem(s)
+    fxdf_hook_ext hooks [], not the 27 pointers
+    the thunks and their kinds differ from the hook list: [('grAlphaBlendFunctionExt', 'STATE'), ('grAlphaCombineExt', 'STATE'), ('grAuxBufferExt', 'STATE'), ('grBufferClearExt', 'CLEAR'), ('grChromaRangeExt', 'STATE'), ('grChromaRangeModeExt', 'STATE'), ('grColorCombineExt', 'STATE'), ('grColorMaskExt', 'STATE'), ('grConstantColorValueExt', 'STATE'), ('grGetGammaTableExt', 'QUERY'), ('grGetRegistryOrEnvironmentStringExt', 'QUERY'), ('grLfbConstantStencilExt', 'LFB'), ('grSetNumPendingBuffers', 'STATE'), ('grSstWinOpenExt', 'CTX'), ('grStencilFuncExt', 'STATE'), ('grStencilMaskExt', 'STATE'), ('grStencilOpExt', 'STATE'), ('grTBufferWriteMaskExt', 'STATE'), ('grTexAlphaCombineExt', 'STATE'), ('grTexChromaModeExt', 'STATE'), ('grTexChromaRangeExt', 'STATE'), ('grTexColorCombineExt', 'STATE'), ('grTexDownloadTableExt', 'TEXDL'), ('grTexDownloadTablePartialExt', 'TEXDL'), ('grTexNCCTableExt', 'TEXDL'), ('grTextureAuxBufferExt', 'STATE'), ('grTextureBufferExt', 'STATE')]
+    fxdf_hook_ext does not leave the table alone with both switches off
+    fxglidew.c calls ['tdfx_hook_glide'], not tdfx_hook_glide then fxdf_hook_ext on config->Glide
+CHECK pointers at pin: ok
+CHECK pointers at base: 9 problem(s)
+    fxtexman.c:766: row() in fxTMReloadSubRect with no FXDF_GATE(FXDF_K_TEXDL) before it
+    fxtexman.c:771: row() in fxTMReloadSubRect with no FXDF_GATE(FXDF_K_TEXDL) before it
+    fxtexman.c:774: row() in fxTMReloadSubRect with no FXDF_GATE(FXDF_K_TEXDL) before it
+    fxtexman.c:779: row() in fxTMReloadSubRect with no FXDF_GATE(FXDF_K_TEXDL) before it
+    fxtexman.c:782: row() in fxTMReloadSubRect with no FXDF_GATE(FXDF_K_TEXDL) before it
+    fxwindow.c:190: p_grSurfaceCreateContext() in fxWinOpen with no FXDF_GATE(FXDF_K_CTX) before it
+    fxwindow.c:252: p_grSurfaceReleaseContext() in fxWinClose with no FXDF_GATE(FXDF_K_CTX) before it
+    fxwindow.c:195: p_grSurfaceSetRendering() in fxWinOpen with no FXDF_GATE(FXDF_K_CTX) before it
+CHECK switches at pin: ok
+CHECK switches at base: 9 problem(s)
+    fxdf_budget does not start at 0
+    fxdf_wdepth does not start at 0
+    fxdf_white does not start at 0
+    FXDF_MAXBUDGET is not 16384
+    fxdf_read_switches lost: if (fxdf_known) return; fxdf_known = 1;
+    fxdf_read_switches lost: e = getenv("RETROGL_DEFER"); fxdf_budget = (e && *e) ? atoi(e) : 0; if (fxdf_budget < 0) fxdf_budget = 0; if (fxdf_budget > FXDF_MAXBUDGET) fxdf_budget = FXDF_MAXBUDGET;
+    fxdf_read_switches lost: e = getenv("RETROGL_TEST_WDEPTH"); fxdf_wdepth = (e && e[0] == '1' && e[1] == 0);
+    fxdf_read_switches lost: e = getenv("RETROGL_TEST_WHITE"); fxdf_white = (e && e[0] == '1' && e[1] == 0);
+CHECK knob scope at pin: ok
+CHECK knob scope at base: 5 problem(s)
+    RETROGL_TEST_WDEPTH's use in fxDDInitFxMesaContext is not one log line and grDepthBufferMode(W : Z): []
+    TEST_WHITE rewrites the classic calls []
+    TEST_WHITE's thunks are {}, not {'grColorCombineExt': 'fxdf_wx', 'grAlphaCombineExt': 'fxdf_wx', 'grTexColorCombineExt': 'fxdf_wtx', 'grTexAlphaCombineExt': 'fxdf_wtx', 'grConstantColorValueExt': 'fxdf_wc'}
+    fxdf_wx does not return its argument untouched with the knob off
+    fxdf_wtx does not return its argument untouched with the knob off
+CHECK glflush at pin: ok
+CHECK glflush at base: 2 problem(s)
+    fxdd.c: Driver.Flush is set to ['NULL'], not ['fxDDFlush']
+    fxdd.c: no fxDDFlush
+PREPROCESSED at base: 1 problem(s)
+    the bare calls are not the reviewed list: not reviewed [(('depthtmp.h', None, 'grLfbLock'), 6), (('depthtmp.h', None, 'grLfbUnlock'), 6), (('fxapi.c', 'cleangraphics', 'grGlideShutdown'), 1), (('fxapi.c', 'fxBestResolution', 'grQueryResolutions'), 2), (('fxapi.c', 'fxCloseHardware', 'grGlideShutdown
+    src/mesa/drivers/dri/common/depthtmp.h           bare         12
+    src/mesa/drivers/dri/common/spantmp.h            bare         36
+    src/mesa/drivers/glide/fxapi.c                   bare         25
+    src/mesa/drivers/glide/fxapi.c                   member-call  4
+    src/mesa/drivers/glide/fxcube.c                  bare         7
+    src/mesa/drivers/glide/fxcube.c                  member-call  1
+    src/mesa/drivers/glide/fxdd.c                    bare         69
+    src/mesa/drivers/glide/fxdd.c                    member       1
+    src/mesa/drivers/glide/fxdd.c                    member-call  17
+    src/mesa/drivers/glide/fxddspan.c                bare         10
+    src/mesa/drivers/glide/fxddtex.c                 bare         1
+    src/mesa/drivers/glide/fxg.c                     bare         33
+    src/mesa/drivers/glide/fxg.c                     member       38
+    src/mesa/drivers/glide/fxg.h                     decl         405
+    src/mesa/drivers/glide/fxglidew.c                bare         36
+    src/mesa/drivers/glide/fxlsplit.c                bare         7
+    src/mesa/drivers/glide/fxnvsetup.h               member-call  2
+    src/mesa/drivers/glide/fxsetup.c                 bare         36
+    src/mesa/drivers/glide/fxsetup.c                 member-call  17
+    src/mesa/drivers/glide/fxtexman.c                bare         25
+    src/mesa/drivers/glide/fxtris.c                  bare         27
+    src/mesa/drivers/glide/fxwgl.c                   bare         1
+    src/mesa/drivers/glide/fxwindow.c                bare         5
+    src/mesa/tnl_dd/t_dd_rendertmp.h                 bare         20
+    src/mesa/tnl_dd/t_dd_tritmp.h                    bare         160
+    src/mesa/tnl_dd/t_dd_unfilled.h                  bare         17
+PREPROCESSED at pin: ok
+    src/mesa/drivers/dri/common/depthtmp.h           gated        12
+    src/mesa/drivers/dri/common/spantmp.h            gated        36
+    src/mesa/drivers/glide/fxapi.c                   gated        25
+    src/mesa/drivers/glide/fxapi.c                   member-call  4
+    src/mesa/drivers/glide/fxcube.c                  gated        7
+    src/mesa/drivers/glide/fxcube.c                  member-call  1
+    src/mesa/drivers/glide/fxdd.c                    gated        69
+    src/mesa/drivers/glide/fxdd.c                    member       1
+    src/mesa/drivers/glide/fxdd.c                    member-call  17
+    src/mesa/drivers/glide/fxddspan.c                gated        10
+    src/mesa/drivers/glide/fxddtex.c                 gated        1
+    src/mesa/drivers/glide/fxg.c                     bare         33
+    src/mesa/drivers/glide/fxg.c                     member       38
+    src/mesa/drivers/glide/fxg.h                     decl         405
+    src/mesa/drivers/glide/fxglidew.c                gated        36
+    src/mesa/drivers/glide/fxlsplit.c                gated        7
+    src/mesa/drivers/glide/fxnvsetup.h               member-call  2
+    src/mesa/drivers/glide/fxsetup.c                 gated        36
+    src/mesa/drivers/glide/fxsetup.c                 member-call  17
+    src/mesa/drivers/glide/fxtexman.c                gated        25
+    src/mesa/drivers/glide/fxtris.c                  gated        27
+    src/mesa/drivers/glide/fxtris.c                  member       108
+    src/mesa/drivers/glide/fxtris.c                  paren        5
+    src/mesa/drivers/glide/fxwgl.c                   gated        1
+    src/mesa/drivers/glide/fxwindow.c                gated        5
+    src/mesa/tnl_dd/t_dd_rendertmp.h                 gated        20
+    src/mesa/tnl_dd/t_dd_tritmp.h                    gated        160
+    src/mesa/tnl_dd/t_dd_unfilled.h                  gated        17
+REVIEWED bare calls (file, function, name): count - reason
+    ('fxg.c', 'fake_grTexDownloadTableExt', 'grTexDownloadTable'): 1 - fxg.c never sees the gate (FX_TRAP_GLIDE_internal); this fake is reached only through Glide.grTexDownloadTableExt, which fxdf_hook_ext points at a gated thunk
+    ('fxg.c', 'fake_grTexDownloadTablePartialExt', 'grTexDownloadTablePartial'): 1 - as above, through Glide.grTexDownloadTablePartialExt
+    ('fxg.c', 'fake_grTexNCCTableExt', 'grTexNCCTable'): 1 - as above, through Glide.grTexNCCTableExt
+    ('fxg.c', 'tdfx_hook_glide', 'grGetProcAddress'): 30 - GET_EXT_ADDR fills the extension table: an address is read, nothing reaches the FIFO and no held call changes it
+    ('fxtris.c', 'fxdf_hold_array', 'grDrawVertexArray'): 1 - a split list's head, made right after fxdf_make_all(): nothing is held then
+    ('fxtris.c', 'fxdf_make', 'grDrawTriangle'): 1 - the delay line making a held call: (name)(...) keeps the gate away, which would make the line again
+    ('fxtris.c', 'fxdf_make', 'grDrawVertexArray'): 1 - as above
+    ('fxtris.c', 'fxdf_push', 'grDrawTriangle'): 1 - a call larger than the whole line, made right after fxdf_flush_site(FXDF_K_FULL) made everything held
+    ('fxtris.c', 'fxdf_push', 'grDrawVertexArray'): 1 - as above
+REVIEWED pointers (file, variable): called in - callees - gate - reason
+    ('fxtexman.c', 'fn'): ('fxTMReloadSubRect', ('row',), 'FXDF_K_TEXDL', 'RETRO3DFX_PARTIALROW: fxPartialRowExt returns it; fxTMReloadSubRect calls it as row')
+    ('fxwindow.c', 'p_grSurfaceCreateContext'): (None, ('p_grSurfaceCreateContext',), 'FXDF_K_CTX', 'the windowed surface extension')
+    ('fxwindow.c', 'p_grSurfaceReleaseContext'): (None, ('p_grSurfaceReleaseContext',), 'FXDF_K_CTX', 'as above')
+    ('fxwindow.c', 'p_grSurfaceSetAux'): (None, ('p_grSurfaceSetAux',), 'FXDF_K_CTX', 'as above')
+    ('fxwindow.c', 'p_grSurfaceSetRendering'): (None, ('p_grSurfaceSetRendering',), 'FXDF_K_CTX', 'as above')
+MUTANT pp_no_gate_header (check_preprocessed): CAUGHT - 18 problem(s): the bare calls are not the reviewed list: not reviewed [(('depthtmp.h', None, 'grLfbLock'), 6), (('depthtmp.h', None, 'grLfbUnlock'), 6), (('fxapi.c', 'cleangraphics', 'grGlideShutdown'), 1), (('fxapi.c', 'fxBestResolution', 'grQueryResolut
+MUTANT pp_template_bare (check_preprocessed): CAUGHT - 4 problem(s): the bare calls are not the reviewed list: not reviewed [(('fxtris.c', 'fxFastRenderClippedPoly', 'grDrawTriangle'), 2), (('t_dd_rendertmp.h', None, 'grDrawTriangle'), 10), (('t_dd_tritmp.h', None, 'grDrawTriangle'), 32)], reviewed and gone 
+MUTANT pp_undef_a_gate (check_preprocessed): CAUGHT - 2 problem(s): the bare calls are not the reviewed list: not reviewed [(('fxdd.c', 'fxDDClear_impl', 'grDepthMask'), 10)], reviewed and gone []
+MUTANT pp_unhooked_member (check_preprocessed): CAUGHT - 1 problem(s): src/mesa/drivers/glide/fxdd.c:1839: Glide.grFooExt() - a table pointer fxdf_hook_ext does not wrap
+MUTANT address_passed_on (check_pointers): CAUGHT - fxdd.c:1839: a Glide address from grGetProcAddress in fxDDInitFxMesaContext that no variable holds (passed on, returned or compared)
+MUTANT defer_on_by_default (check_switches): CAUGHT - fxdf_read_switches lost: e = getenv("RETROGL_DEFER"); fxdf_budget = (e && *e) ? atoi(e) : 0; if (fxdf_budget < 0) fxdf_budget = 0; if (fxdf_budget > FXDF_MAXBUDGET) fxdf_budget = FXDF_MAXBUDGET;
+MUTANT fxdefer_not_included (check_fxg_h): CAUGHT - fxg.h does not end in '#ifndef FX_TRAP_GLIDE_internal / #include "fxdefer.h"': ['#define TX_COMPRESSION_HEURISTIC                        0x00000010', '#ifndef FX_TRAP_GLIDE_internal', '#endif', '#endif']
+MUTANT gate_after_the_call (check_gate): CAUGHT - grBufferSwap: the gate counts it as None, not SWAP
+MUTANT gate_missing_a_name (check_gate): CAUGHT - the gate's names differ from the 64 imports: missing ['grLfbLock'], extra []
+MUTANT glflush_calls_glide (check_glflush): CAUGHT - fxDDFlush calls Glide: ['grFlush']
+MUTANT glflush_hook_gone (check_glflush): CAUGHT - fxdd.c: Driver.Flush is set to ['NULL'], not ['fxDDFlush']
+MUTANT glide_address (check_source_calls): CAUGHT - fxdd.c:1839: grFlush as a value in fxDDInitFxMesaContext - a Glide address that is not reviewed
+MUTANT hook_before_fill (check_members): CAUGHT - fxglidew.c calls ['tdfx_hook_glide'], not tdfx_hook_glide then fxdf_hook_ext on config->Glide
+MUTANT knob_any_value (check_switches): CAUGHT - fxdf_read_switches lost: e = getenv("RETROGL_TEST_WHITE"); fxdf_white = (e && e[0] == '1' && e[1] == 0);
+MUTANT knob_in_a_macro (check_knob_scope): CAUGHT - fxtris.c:96: fxdf_wdepth read in a macro: #define FXDF_PLANTED (fxdf_wdepth ? 1 : 0)
+MUTANT make_outside_flushing (check_paren_calls): CAUGHT - fxtris.c fxdf_make: a bare call at body offset 24 is not where nothing is held (flushing)
+MUTANT new_pointer (check_pointers): CAUGHT - fxdd.c:1839: pp holds a Glide address and is not reviewed
+MUTANT paren_in_a_macro (check_source_calls): CAUGHT - fxtris.c:1982: (grDrawTriangle)(...) in the macro RENDER_TRI - a call past the gate
+MUTANT pointer_without_gate (check_pointers): CAUGHT - fxtexman.c:768: row() in fxTMReloadSubRect with no FXDF_GATE(FXDF_K_TEXDL) before it
+MUTANT shadow_before_undef (check_shadow): CAUGHT - fxsetup.c #undefs ['grTexClampMode', 'grTexFilterMode', 'grTexMipMapMode', 'grTexSource', 'grAlphaCombine'], not the six shadowed names
+MUTANT switch_from_the_registry (check_switches): CAUGHT - fxdd.c:1839: RegQueryValueExA() in fxDDInitFxMesaContext - the driver sets its environment only in fxQueryHardware, from the fx_perf_defaults table
+MUTANT table_write (check_members): CAUGHT - fxdd.c:1839: writes the Glide table's grBufferClearExt outside tdfx_hook_glide and fxdf_hook_ext
+MUTANT undef_a_gate (check_source_calls): CAUGHT - fxdd.c:46: #undef grDepthMask - takes a name away from the gate and is not reviewed
+MUTANT ungated_import (check_source_calls): CAUGHT - fxdd.c:1839: grSstOrigin() in fxDDInitFxMesaContext - not a function fxdefer.h gates
+MUTANT ungated_in_a_macro (check_source_calls): CAUGHT - fxtris.c:1979: grSstOrigin() in the macro RENDER_LINE - not a function fxdefer.h gates
+MUTANT unhooked_pointer (check_members): CAUGHT - fxdf_hook_ext hooks ['grAlphaBlendFunctionExt', 'grAlphaCombineExt', 'grAuxBufferExt', 'grChromaRangeExt', 'grChromaRangeModeExt', 'grColorCombineExt', 'grColorMaskExt', 'grConstantColorValueExt', 'grGetGammaTableExt', 'grGetRegistryOrEnvir
+MUTANT unreviewed_paren_call (check_source_calls): CAUGHT - fxdd.c:1839: (grFlush)(...) in fxDDInitFxMesaContext - a call past the gate that is not reviewed
+MUTANT wdepth_elsewhere (check_knob_scope): CAUGHT - RETROGL_TEST_WDEPTH's use in fxDDInitFxMesaContext is not one log line and grDepthBufferMode(W : Z): ['grDepthBufferMode(fxdf_wdepth ? GR_DEPTHBUFFER_WBUFFER : GR_DEPTHBUFFER_ZBUFFER)', 'if (fxdf_budget > 0 || fxdf_wdepth || fxdf_white) rgl
+MUTANT white_on_fog (check_knob_scope): CAUGHT - TEST_WHITE rewrites the classic calls ['grAlphaCombine', 'grColorCombine', 'grConstantColorValue', 'grFogColorValue']

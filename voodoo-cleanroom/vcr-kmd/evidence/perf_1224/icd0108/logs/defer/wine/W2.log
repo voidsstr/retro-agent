@@ -1,0 +1,334 @@
+nv10s5_wine: S4's harness copied (HERE=/home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom, container nv10s5-s4arms-<n>; nothing else changed)
+glide3rec_gen: 67 glide3x entry points (recording vertices and the state)
+nv10s3_wine: recorder patched (palettes by content and counted, vertex colours, last combine call per unit, the layout's texture coordinates; GR_VIEWPORT answers 640x480)
+nv10s4_wine: S4 recorder patched (every vertex's XY, Q, ST0, Q0, ST1, Q1; every texture level downloaded, ALPHA_8 by content; every texture source)
+glide3pal_gen: 67 glide3x entry points (recording)
+u1 rc=0
+r1 rc=0
+u1d rc=0
+r1d rc=0
+u3 rc=0
+r3 rc=0
+f3 rc=0
+u3d rc=0
+r3d rc=0
+f3d rc=0
+s3v rc=0
+s3d rc=0
+s3vr rc=0
+s3dr rc=0
+pu rc=0
+pud rc=0
+pf rc=0
+pfd rc=0
+pr rc=0
+prd rc=0
+u4 rc=0
+r4 rc=0
+u4d rc=0
+r4d rc=0
+f4 rc=0
+f4d rc=0
+s4v rc=0
+s4d rc=0
+s4vr rc=0
+s4dr rc=0
+s4on rc=0
+s4rat rc=0
+s4fold rc=0
+s4nos rc=0
+nv10s3_check: ICD md5 2a627af581df26de0f240320f9d9705a, reference (0.1.105) md5 a73eb2b53d134e16d83e492016f6dbf2
+same u1   r1  : S1's probe unset - the extension string (1432 bytes), 8 steps (vertex and state hashes, calls, draws), SAFE, and the dump (5788 lines: every draw's state, palettes by content, vertex colours) byte for byte
+same u1   r1  : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same u1d  r1d : S1's probe unset - the extension string (1432 bytes), 8 steps (vertex and state hashes, calls, draws), SAFE, and the dump (5411 lines: every draw's state, palettes by content, vertex colours) byte for byte
+same u1d  r1d : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same u3   r3  : the S3 probe's 12 ARB cases (vertex and state hashes, draws, palette downloads), the dump (4180 lines) byte for byte; the extension string byte for byte
+same u3   r3  : C:\retrogl.log, 62 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same u3d  r3d : the S3 probe's 12 ARB cases (vertex and state hashes, draws, palette downloads), the dump (4180 lines) byte for byte; the extension string byte for byte
+same u3d  r3d : C:\retrogl.log, 62 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same f3   r3  : the S3 probe's 12 ARB cases (vertex and state hashes, draws, palette downloads), the dump (4180 lines) byte for byte; the extension string 0.1.105's plus GL_NV_register_combiners alone
+same f3   r3  : C:\retrogl.log, 62 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same f3d  r3d : the S3 probe's 12 ARB cases (vertex and state hashes, draws, palette downloads), the dump (4180 lines) byte for byte; the extension string 0.1.105's plus GL_NV_register_combiners alone
+same f3d  r3d : C:\retrogl.log, 62 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same pu   pr  : the d3pal probe's 14 steps (vertex hash, the palette as the card holds it, verts, calls, downloads) and DONE 14 steps
+same pu   pr  : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same pf   pr  : the d3pal probe's 14 steps (vertex hash, the palette as the card holds it, verts, calls, downloads) and DONE 14 steps
+same pf   pr  : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same pud  prd : the d3pal probe's 14 steps (vertex hash, the palette as the card holds it, verts, calls, downloads) and DONE 14 steps
+same pud  prd : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same pfd  prd : the d3pal probe's 14 steps (vertex hash, the palette as the card holds it, verts, calls, downloads) and DONE 14 steps
+same pfd  prd : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same s3v  u3  : the --nv run's 12 ARB cases - CASE lines and the first 11 recorded draws (state, palettes by content, vertex colours) - before any combiner call
+s3v  programming: 39 of 39 draws under combiners hold their kind's program (combines and which call set them, the TMUs' textures, TMU1's constant C1, the blend, the colour mask, the vertex layout's ST0/ST1)
+s3v  P2 under section 4.2's model: 13 of 13 draws with a constant light hold the model's table for their light texel (computed here from the probe's palette, and the flat term as every vertex's alpha)
+s3v  palette record (design 5.6, A for P4), by content: P2(flat key), A, P2(flat key) send 3 tables, the last P2's; P2, P2 with one key send 1; a P2 with no light after A sends the last DOT3 key (K1); A after a DOT3 table sends A's alone, then nothing; neither A nor P2 sends the global palette back; a P3 whose unit-0 texture is paletted sends it back after a DOT3 table and after A's (O8: the restore is skipped for A alone) and reads it; A's table kept for the same light, rebuilt for another, built from a bump map's own palette after it; each P2's table = its ARB twin's; P2 under an environment the board cannot combine sends p2c's; A's table kept across a draw under S1's rule
+s3v  the ICD's own counts: 39 draws under combiners classified, none to software or unknown, one converted by S1's rule (O7's stencil); drawn p1 2, a 12, a unpaletted 2, p3/p5 6, p2 16; A's table sent 9, kept 3; DOT3 setups that found an NV table 6, no-light render starts after one 1, P2 no-light starts drawn white 1
+same s3d  u3d : the --nv run's 12 ARB cases - CASE lines and the first 11 recorded draws (state, palettes by content, vertex colours) - before any combiner call
+s3d  programming: 39 of 39 draws under combiners hold their kind's program (combines and which call set them, the TMUs' textures, TMU1's constant C1, the blend, the colour mask, the vertex layout's ST0/ST1)
+s3d  P2 under section 4.2's model: 13 of 13 draws with a constant light hold the model's table for their light texel (computed here from the probe's palette)
+s3d  palette record (design 5.6, A for P4), by content: P2(flat key), A, P2(flat key) send 3 tables, the last P2's; P2, P2 with one key send 1; a P2 with no light after A sends the last DOT3 key (K1); A after a DOT3 table sends A's alone, then nothing; neither A nor P2 sends the global palette back; a P3 whose unit-0 texture is paletted sends it back after a DOT3 table and after A's (O8: the restore is skipped for A alone) and reads it; A's table kept for the same light, rebuilt for another, built from a bump map's own palette after it; each P2's table = its ARB twin's; P2 under an environment the board cannot combine sends p2c's; A's table kept across a draw under S1's rule
+s3d  the ICD's own counts: 39 draws under combiners classified, none to software or unknown, one converted by S1's rule (O7's stencil); drawn p1 2, a 12, a unpaletted 2, p3/p5 6, p2 16; A's table sent 9, kept 3; DOT3 setups that found an NV table 6, no-light render starts after one 1, P2 no-light starts drawn white 0
+same s3vr s3v : RETROGL_TNL_REUSE=1 - the probe's output (54 CASE lines) and the dump (19748 lines) byte for byte, C:\retrogl.log's nv10 lines the same; 49 of 52 draws reused the draw before's transformed positions (12348 vertices) across every kind change, 3 transformed (the first, O9's moved P1, O9's P2 under main's modelview again); the extension string s3v's plus GL_ARB_vertex_buffer_object alone
+same s3dr s3d : RETROGL_TNL_REUSE=1 - the probe's output (54 CASE lines) and the dump (19748 lines) byte for byte, C:\retrogl.log's nv10 lines the same; 49 of 52 draws reused the draw before's transformed positions (12348 vertices) across every kind change, 3 transformed (the first, O9's moved P1, O9's P2 under main's modelview again); the extension string s3d's plus GL_ARB_vertex_buffer_object alone
+s3v.p1                   P1, exact                                                      n=256     max 0.0000 mean 0.0000 <= 0.001
+s3v.a_pal                A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.a_pal_again          A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.a_pal2               A, the bump map paletted (A's table)                           n=65536   max 2.9412 mean 0.2910 <= 4.000
+s3v.a_flat               A unpaletted: _flat exact (faithful)                           n=256     max 0.9477 mean 0.3168 <= 0.999
+s3v.a_nmap               A unpaletted nmap: against GL at the flat normal (the program's reading) n=8192    max 0.9477 mean 0.3168 <= 0.999
+s3v.a_nmap.own           A unpaletted nmap against GL on its own normals: the bump detail not drawn (reported, not claimed) n=8192    max 200.0000 mean 60.8969 (reported)
+s3v.a_own                A, the bump map paletted (A's table)                           n=65536   max 2.8124 mean 0.3727 <= 4.000
+s3v.p3m                  P3/P5 (modulate)                                               n=17301504 max 2.7624 mean 0.6603 <= 3.000
+s3v.p3i                  P3/P5 (inverse)                                                n=17301504 max 2.7671 mean 0.6554 <= 3.000
+s3v.p3g                  P3/P5 (ignore)                                                 n=98304   max 1.7929 mean 0.5559 <= 3.000
+s3v.p5                   P3/P5 (modulate)                                               n=17301504 max 2.8695 mean 0.6089 <= 3.000
+s3v.p2c                  P2, the light constant over the draw (vertex mode)             n=256     max 6.3961 mean 1.8286 <= 10.000
+s3v.p2c=p2c_arb          P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3v.p2f                  P2, the light constant over the draw (vertex mode)             n=256     max 6.4196 mean 2.2631 <= 10.000
+s3v.p2f=p2f_arb          P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3v.p2n1                 P2, the light constant over the draw (vertex mode)             n=256     max 8.8431 mean 3.4519 <= 10.000
+s3v.p2n1=p2n1_arb        P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3v.p2nv=p2nv_arb        P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=24320   max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3v.p2inc=p2inc_arb      P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3v.p2g                  P2 vertex mode, cg (z 26): the ratio clamps - 2z, not GL       n=256     max 203.0000 mean 41.7481 >= 100.000 (section 4.2's model, not GL)
+s3v.p2g=p2g_arb          P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3v.p2b                  P2 vertex mode, cb (z 46): the ratio clamps - 2z, not GL       n=256     max 163.0000 mean 30.0679 >= 100.000 (section 4.2's model, not GL)
+s3v.p2b=p2b_arb          P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3v.o1_p2a               P2, the light constant over the draw (vertex mode)             n=256     max 6.4196 mean 2.2631 <= 10.000
+s3v.o1_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.o1_p2b               P2, the light constant over the draw (vertex mode)             n=256     max 6.4196 mean 2.2631 <= 10.000
+s3v.o2_p2a               P2, the light constant over the draw (vertex mode)             n=256     max 6.0588 mean 1.5220 <= 10.000
+s3v.o2_p2b               P2, the light constant over the draw (vertex mode)             n=256     max 6.0588 mean 1.5220 <= 10.000
+s3v.o3_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.o3_p2nol=o5_nol_arb  P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3v.o4_p2                P2, the light constant over the draw (vertex mode)             n=256     max 4.7255 mean 1.1220 <= 10.000
+s3v.o4_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.o4_a2                A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.o6_p2env             P2, the light constant over the draw (vertex mode)             n=256     max 6.3961 mean 1.8286 <= 10.000
+s3v.o6_p2env=p2c_arb     P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3v.o7_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.o7_a2                A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.o8_p2                P2, the light constant over the draw (vertex mode)             n=256     max 6.3961 mean 1.8286 <= 10.000
+s3v.o8_p3pal             P3/P5 (modulate), unit 0 paletted: the shared palette at 6666  n=17301504 max 2.7624 mean 0.6328 <= 3.000
+s3v.o8_p3pal.pal8        P3/P5 (modulate), against the shared palette's 8 bits          n=17301504 max 4.9558 mean 0.6543 (reported)
+s3v.o8_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.o8_p3pal2            P3/P5 (modulate), unit 0 paletted: the shared palette at 6666  n=17301504 max 2.7624 mean 0.6328 <= 3.000
+s3v.o8_p3pal2.pal8       P3/P5 (modulate), against the shared palette's 8 bits          n=17301504 max 4.9558 mean 0.6543 (reported)
+s3v.o9_p1m               P1, exact                                                      n=256     max 0.0000 mean 0.0000 <= 0.001
+s3v.o9_am                A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3v.o9_p2                P2, the light constant over the draw (vertex mode)             n=256     max 6.3961 mean 1.8286 <= 10.000
+s3d.p1                   P1, exact                                                      n=256     max 0.0000 mean 0.0000 <= 0.001
+s3d.a_pal                A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.a_pal_again          A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.a_pal2               A, the bump map paletted (A's table)                           n=65536   max 2.9412 mean 0.2910 <= 4.000
+s3d.a_flat               A unpaletted: _flat exact (faithful)                           n=256     max 0.9477 mean 0.3168 <= 0.999
+s3d.a_nmap               A unpaletted nmap: against GL at the flat normal (the program's reading) n=8192    max 0.9477 mean 0.3168 <= 0.999
+s3d.a_nmap.own           A unpaletted nmap against GL on its own normals: the bump detail not drawn (reported, not claimed) n=8192    max 200.0000 mean 60.8969 (reported)
+s3d.a_own                A, the bump map paletted (A's table)                           n=65536   max 2.8124 mean 0.3727 <= 4.000
+s3d.p3m                  P3/P5 (modulate)                                               n=17301504 max 2.7624 mean 0.6603 <= 3.000
+s3d.p3i                  P3/P5 (inverse)                                                n=17301504 max 2.7671 mean 0.6554 <= 3.000
+s3d.p3g                  P3/P5 (ignore)                                                 n=98304   max 1.7929 mean 0.5559 <= 3.000
+s3d.p5                   P3/P5 (modulate)                                               n=17301504 max 2.8695 mean 0.6089 <= 3.000
+s3d.p2c                  P2, the light constant over the draw (draw mode)               n=256     max 3.4941 mean 1.0912 <= 4.000
+s3d.p2c=p2c_arb          P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3d.p2f                  P2, the light constant over the draw (draw mode)               n=256     max 3.4628 mean 1.1129 <= 4.000
+s3d.p2f=p2f_arb          P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3d.p2n1                 P2, the light constant over the draw (draw mode)               n=256     max 3.4863 mean 1.0799 <= 4.000
+s3d.p2n1=p2n1_arb        P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3d.p2nv=p2nv_arb        P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3d.p2inc=p2inc_arb      P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3d.p2g                  P2, the light constant over the draw (draw mode)               n=256     max 3.4902 mean 0.8054 <= 4.000
+s3d.p2g=p2g_arb          P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3d.p2b                  P2, the light constant over the draw (draw mode)               n=256     max 3.4118 mean 0.7580 <= 4.000
+s3d.p2b=p2b_arb          P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3d.o1_p2a               P2, the light constant over the draw (draw mode)               n=256     max 3.4628 mean 1.1129 <= 4.000
+s3d.o1_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.o1_p2b               P2, the light constant over the draw (draw mode)               n=256     max 3.4628 mean 1.1129 <= 4.000
+s3d.o2_p2a               P2, the light constant over the draw (draw mode)               n=256     max 3.4902 mean 1.0466 <= 4.000
+s3d.o2_p2b               P2, the light constant over the draw (draw mode)               n=256     max 3.4902 mean 1.0466 <= 4.000
+s3d.o3_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.o3_p2nol=o5_nol_arb  P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3d.o4_p2                P2, the light constant over the draw (draw mode)               n=256     max 3.4510 mean 0.9239 <= 4.000
+s3d.o4_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.o4_a2                A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.o6_p2env             P2, the light constant over the draw (draw mode)               n=256     max 3.4941 mean 1.0912 <= 4.000
+s3d.o6_p2env=p2c_arb     P2 against its ARB twin (0.1.105's DOT3 pass, white)           n=256     max 0.0000 mean 0.0000: equal on every texel x vertex (neq 0)
+s3d.o7_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.o7_a2                A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.o8_p2                P2, the light constant over the draw (draw mode)               n=256     max 3.4941 mean 1.0912 <= 4.000
+s3d.o8_p3pal             P3/P5 (modulate), unit 0 paletted: the shared palette at 6666  n=17301504 max 2.7624 mean 0.6328 <= 3.000
+s3d.o8_p3pal.pal8        P3/P5 (modulate), against the shared palette's 8 bits          n=17301504 max 4.9558 mean 0.6543 (reported)
+s3d.o8_a                 A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.o8_p3pal2            P3/P5 (modulate), unit 0 paletted: the shared palette at 6666  n=17301504 max 2.7624 mean 0.6328 <= 3.000
+s3d.o8_p3pal2.pal8       P3/P5 (modulate), against the shared palette's 8 bits          n=17301504 max 4.9558 mean 0.6543 (reported)
+s3d.o9_p1m               P1, exact                                                      n=256     max 0.0000 mean 0.0000 <= 0.001
+s3d.o9_am                A, the bump map paletted (A's table)                           n=65536   max 2.7268 mean 0.3232 <= 4.000
+s3d.o9_p2                P2, the light constant over the draw (draw mode)               n=256     max 3.4941 mean 1.0912 <= 4.000
+RESULT: PASS
+nv10s4_check: ICD md5 2a627af581df26de0f240320f9d9705a, reference (0.1.105) md5 a73eb2b53d134e16d83e492016f6dbf2
+stage s5 (NV10_STAGE): s4rat (RETROGL_NV10=ratio) runs and is checked for its end and build tag only - P4 is the ratio's there, judged by tools/nv10s5_check.py, not by S1's rule as at S4
+same u4    r4  : the S4 probe's 15 ARB cases (S3's and S4's P4-shaped draws: vertex and state hashes, draws, palette downloads) and the dump byte for byte (10631 lines: 14 draws, 5292 vertices' coordinates and colours, 7 texture levels and 11 palettes by content); the extension string byte for byte
+same u4    r4  : C:\retrogl.log, 62 lines, byte for byte once pids and handles are out - beyond the candidate's one line "nv10: mode 0 ... GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105)" and RETROGL_NV10's six caps markers, nothing
+same u4d   r4d : the S4 probe's 15 ARB cases (S3's and S4's P4-shaped draws: vertex and state hashes, draws, palette downloads) and the dump byte for byte (10631 lines: 14 draws, 5292 vertices' coordinates and colours, 7 texture levels and 11 palettes by content); the extension string byte for byte
+same u4d   r4d : C:\retrogl.log, 62 lines, byte for byte once pids and handles are out - beyond the candidate's one line "nv10: mode 0 ... GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105)" and RETROGL_NV10's six caps markers, nothing
+same f4    r4  : the S4 probe's 15 ARB cases (S3's and S4's P4-shaped draws: vertex and state hashes, draws, palette downloads) and the dump byte for byte (10631 lines: 14 draws, 5292 vertices' coordinates and colours, 7 texture levels and 11 palettes by content); the extension string 0.1.105's plus GL_NV_register_combiners alone
+same f4    r4  : C:\retrogl.log, 62 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are out
+same f4d   r4d : the S4 probe's 15 ARB cases (S3's and S4's P4-shaped draws: vertex and state hashes, draws, palette downloads) and the dump byte for byte (10631 lines: 14 draws, 5292 vertices' coordinates and colours, 7 texture levels and 11 palettes by content); the extension string 0.1.105's plus GL_NV_register_combiners alone
+same f4d   r4d : C:\retrogl.log, 62 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are out
+same s4v   u4  : the --nv run's 15 ARB cases (S3's and S4's) - CASE lines and the dump through draw 14 (10631 lines: state, palettes, texture levels, every vertex) - before any combiner call
+s4v   P4 programming: 18 of 18 P4 draws hold P4's program (TMU0 passes its texture's alpha, the frame buffer the texture alpha - Ext combines), the blend DST_ALPHA, SRC_ALPHA, the alpha-only mask, TMU0 clamped, bilinear, no mipmaps, ST0 and Q0 and nothing of TMU1; 18 read the lobe as downloaded (64x64 ALPHA_8, byte for byte the table written out here: sum 281644, FNV 50324d99, 2536 texels above 0 = tools/nvspec_model.py's digests)
+s4v   P4 coordinates: 18 of 18 P4 draws carry, at every vertex, s/w, t/w, q/w = ((Hx/(2R) + Hz/2) x 256, (Hy/(2R) + Hz/2) x 256, Hz) x 1/w of the probe's own H (relative error <= 7.5e-08), or the zero corner (0, 0, 1/w) where unit 1 has 2 coordinates or a constant cube
+s4v   p4flat     = p4span's draw: its whole state, every vertex's coordinates and colour
+s4v   p4h3       = p4span's draw: its whole state, every vertex's coordinates and colour
+s4v   p4stale    = p4span's draw: its whole state, every vertex's coordinates and colour
+s4v   p4noscale  = p4span's draw: its whole state, every vertex's coordinates and colour
+s4v   o1p4_p4    = p4span's draw: every state but the palette tables the card holds (the P2 before it sent them; the lobe is ALPHA_8), every vertex's coordinates and colour
+s4v   o3p4_p4    = p4span's draw: every state but the palette tables the card holds (the P2 before it sent them; the lobe is ALPHA_8), every vertex's coordinates and colour
+s4v   p4noscale2 = p4span's draw: its whole state, every vertex's coordinates and colour
+s4v   p4sw       = p4span's draw: every state but TMU1's and the palette tables (the draw before's; P4 reads neither), every vertex's coordinates and colour
+s4v   s4_pre_zero by S1's rule: untextured, the frame buffer's alpha 0 (A under a two-sided stencil, unit 0 a texture never validated)
+s4v   p4sw      after s4_pre_sw (GL_FEEDBACK, drawn in software - no draw recorded): P4's program, the lobe and its coordinates (section 2; R4)
+s4v   p4evict   the lobe evicted from TMU0 and downloaded again: 2 downloads of its texels into TMU0 (with p4n's draw at 30000, and with p4evict's at c0000), the first one's start taken by a p4ev_fill texture 128 draw(s) into the fill; p4evict reads the table at TMU0's source (section 2; R6)
+s4v   p4h2     3528 samples: the zero corner (fewer than 3 coordinates) - source alpha 0 at every one, through the recorded state
+s4v   p4cc     3528 samples: the zero corner (unit 1 not the normalisation cube) - source alpha 0 at every one, through the recorded state
+s4v   palette record with P4 by its own program (the S3 review's F3): O1 = P2 flat key, P4, P2 flat key sends 1, 0, 0 tables (S3's A in P4's place sent 3), the card holding the flat key's (p2f's) throughout; O3 = P2 K1, P4, P2 with no light sends 1, 0, 0, K1's (o2_p2a's) kept; no P4 sends a table
+s4v   the ICD's own counts: 64 draws under combiners, spec 18, bump_l 21, unknown 1 (p4rgb: no form writes alpha and R, G, B); drawn with source alpha 0 2, dropped 1 (p4rgb); programs: p2 20 (S3's 16 + O1/O3's 4), p2 per vertex 1 (p2flat_v), the rest S3's; p4: drawn 18, setups 18, one table made, downloaded twice (the first, and after p4ev_fill evicted it), never outside TMU0, 18 render starts of which 1 not the cube and 1 under 3 coordinates at the corner; 3 render start(s) found no TMU0 scale (p4noscale's after S1's rule left 0, p4noscale2's after p4noscale's draw put that 0 back, p4afterv's after a P2 drawn per vertex left 0)
+same s4d   u4d : the --nv run's 15 ARB cases (S3's and S4's) - CASE lines and the dump through draw 14 (10631 lines: state, palettes, texture levels, every vertex) - before any combiner call
+s4d   P4 programming: 18 of 18 P4 draws hold P4's program (TMU0 passes its texture's alpha, the frame buffer the texture alpha - Ext combines), the blend DST_ALPHA, SRC_ALPHA, the alpha-only mask, TMU0 clamped, bilinear, no mipmaps, ST0 and Q0 and nothing of TMU1; 18 read the lobe as downloaded (64x64 ALPHA_8, byte for byte the table written out here: sum 281644, FNV 50324d99, 2536 texels above 0 = tools/nvspec_model.py's digests)
+s4d   P4 coordinates: 18 of 18 P4 draws carry, at every vertex, s/w, t/w, q/w = ((Hx/(2R) + Hz/2) x 256, (Hy/(2R) + Hz/2) x 256, Hz) x 1/w of the probe's own H (relative error <= 7.5e-08), or the zero corner (0, 0, 1/w) where unit 1 has 2 coordinates or a constant cube
+s4d   p4flat     = p4span's draw: its whole state, every vertex's coordinates and colour
+s4d   p4h3       = p4span's draw: its whole state, every vertex's coordinates and colour
+s4d   p4stale    = p4span's draw: its whole state, every vertex's coordinates and colour
+s4d   p4noscale  = p4span's draw: its whole state, every vertex's coordinates and colour
+s4d   o1p4_p4    = p4span's draw: every state but the palette tables the card holds (the P2 before it sent them; the lobe is ALPHA_8), every vertex's coordinates and colour
+s4d   o3p4_p4    = p4span's draw: every state but the palette tables the card holds (the P2 before it sent them; the lobe is ALPHA_8), every vertex's coordinates and colour
+s4d   p4noscale2 = p4span's draw: its whole state, every vertex's coordinates and colour
+s4d   p4sw       = p4span's draw: every state but TMU1's and the palette tables (the draw before's; P4 reads neither), every vertex's coordinates and colour
+s4d   s4_pre_zero by S1's rule: untextured, the frame buffer's alpha 0 (A under a two-sided stencil, unit 0 a texture never validated)
+s4d   p4sw      after s4_pre_sw (GL_FEEDBACK, drawn in software - no draw recorded): P4's program, the lobe and its coordinates (section 2; R4)
+s4d   p4evict   the lobe evicted from TMU0 and downloaded again: 2 downloads of its texels into TMU0 (with p4n's draw at 30000, and with p4evict's at c0000), the first one's start taken by a p4ev_fill texture 128 draw(s) into the fill; p4evict reads the table at TMU0's source (section 2; R6)
+s4d   p4h2     3528 samples: the zero corner (fewer than 3 coordinates) - source alpha 0 at every one, through the recorded state
+s4d   p4cc     3528 samples: the zero corner (unit 1 not the normalisation cube) - source alpha 0 at every one, through the recorded state
+s4d   palette record with P4 by its own program (the S3 review's F3): O1 = P2 flat key, P4, P2 flat key sends 1, 0, 0 tables (S3's A in P4's place sent 3), the card holding the flat key's (p2f's) throughout; O3 = P2 K1, P4, P2 with no light sends 1, 0, 0, K1's (o2_p2a's) kept; no P4 sends a table
+s4d   the ICD's own counts: 64 draws under combiners, spec 18, bump_l 21, unknown 1 (p4rgb: no form writes alpha and R, G, B); drawn with source alpha 0 2, dropped 2 (p4rgb, p2flat_v: no palette in the draw mode); programs: p2 20 (S3's 16 + O1/O3's 4), the rest S3's; p4: drawn 18, setups 18, one table made, downloaded twice (the first, and after p4ev_fill evicted it), never outside TMU0, 18 render starts of which 1 not the cube and 1 under 3 coordinates at the corner; 2 render start(s) found no TMU0 scale (p4noscale's after S1's rule left 0, p4noscale2's after p4noscale's draw put that 0 back; p4afterv's P2 was dropped and left p4ev_fill's)
+same s4on  s4v : RETROGL_NV10=1 - the probe's output, the dump (61909 lines) and C:\retrogl.log byte for byte
+same s4fold s4v : RETROGL_NV10=fold - every case before S4's (S3's and the ARB ones: 57 CASE lines, the dump through draw 55) as the flat mode
+s4fold RETROGL_NV10=fold: all 18 P4 draws by S1's rule (untextured, the frame buffer's alpha 0, the game's blend and mask), and s4_pre_zero as in the flat mode; O1/O3 send 1, 0, 0 tables as in the flat mode
+s4fold the ICD's own counts: 64 draws under combiners, spec 18, bump_l 21, unknown 1 (p4rgb: no form writes alpha and R, G, B); drawn with source alpha 0 20, dropped 1 (p4rgb); programs: p2 20 (S3's 16 + O1/O3's 4), p2 per vertex 1 (p2flat_v), the rest S3's; p4: nothing (P4 by S1's rule)
+same s4nos s4v : RETROGL_NV10=nospec - every case before S4's (S3's and the ARB ones: 57 CASE lines, the dump through draw 55) as the flat mode
+s4nos RETROGL_NV10=nospec: all 18 P4 draws by S1's rule (untextured, the frame buffer's alpha 0, the game's blend and mask), and s4_pre_zero as in the flat mode; O1/O3 send 1, 0, 0 tables as in the flat mode
+s4nos the ICD's own counts: 64 draws under combiners, spec 18, bump_l 21, unknown 1 (p4rgb: no form writes alpha and R, G, B); drawn with source alpha 0 20, dropped 1 (p4rgb); programs: p2 20 (S3's 16 + O1/O3's 4), p2 per vertex 1 (p2flat_v), the rest S3's; p4: nothing (P4 by S1's rule)
+same s4vr  s4v : RETROGL_TNL_REUSE=1 - the probe's output (86 CASE lines), the dump (61909 lines, every vertex's s/w, t/w, q/w included) and C:\retrogl.log's nv10 lines the same; 209 of 218 draws reused the draw before's transformed positions (19053 vertices) across every kind change, P4's included; 8 transformed (the first, O9's moved P1, O9's P2 back, P4 moved, the feedback draw, P4 back in GL_RENDER, the fill's one-triangle range, the whole range again), 1 dropped before the transform
+same s4dr  s4d : RETROGL_TNL_REUSE=1 - the probe's output (86 CASE lines), the dump (61152 lines, every vertex's s/w, t/w, q/w included) and C:\retrogl.log's nv10 lines the same; 208 of 218 draws reused the draw before's transformed positions (18801 vertices) across every kind change, P4's included; 8 transformed (the first, O9's moved P1, O9's P2 back, P4 moved, the feedback draw, P4 back in GL_RENDER, the fill's one-triangle range, the whole range again), 2 dropped before the transform
+s4v   p4n        3528 samples (2049 lit) through the recorded state, against nvref: source alpha max  3.000 LSB (lit  1.012), destination max  6.000 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.287
+s4v   p4span     3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4v   p4flat     3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4v   p4h3       3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4v   p4neg      3528 samples (   0 lit) through the recorded state, against nvref: source alpha max  0.000 LSB (lit  0.000), destination max  0.000 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 0.000
+s4v   p4cross    3528 samples ( 803 lit) through the recorded state, against nvref: source alpha max  2.433 LSB (lit  0.957), destination max  4.865 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.162
+s4v   p4far      3528 samples (   0 lit) through the recorded state, against nvref: source alpha max  0.000 LSB (lit  0.000), destination max  0.000 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 0.000
+s4v   p4stale    3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4v   p4noscale  3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4v   o1p4_p4    3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4v   o3p4_p4    3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4v   p4m        3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4v   p4noscale2 3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4v   p4sw       3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4v   p4evict    3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4v   p4afterv   3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4d   p4n        3528 samples (2049 lit) through the recorded state, against nvref: source alpha max  3.000 LSB (lit  1.012), destination max  6.000 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.287
+s4d   p4span     3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4d   p4flat     3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4d   p4h3       3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4d   p4neg      3528 samples (   0 lit) through the recorded state, against nvref: source alpha max  0.000 LSB (lit  0.000), destination max  0.000 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 0.000
+s4d   p4cross    3528 samples ( 803 lit) through the recorded state, against nvref: source alpha max  2.433 LSB (lit  0.957), destination max  4.865 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.162
+s4d   p4far      3528 samples (   0 lit) through the recorded state, against nvref: source alpha max  0.000 LSB (lit  0.000), destination max  0.000 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 0.000
+s4d   p4stale    3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4d   p4noscale  3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4d   o1p4_p4    3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4d   o3p4_p4    3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4d   p4m        3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4d   p4noscale2 3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4d   p4sw       3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4d   p4evict    3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4d   p4afterv   3528 samples (2631 lit) through the recorded state, against nvref: source alpha max  2.150 LSB (lit  1.106), destination max  4.301 - within 3.02 + 2 (each destination within 2d/255 x that + 2), and within the model's own error: 3.02 + 0.5, lit 0.68 + 0.5; with no half-texel offset the source alpha would be off by up to 9.279
+s4fold p4n        3528 samples (2049 lit) through the recorded state, against nvref: source alpha max 254.395 LSB (lit 254.395), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4fold p4span     3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4fold p4flat     3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4fold p4h3       3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4fold p4neg      3528 samples (   0 lit) through the recorded state, against nvref: source alpha max  0.000 LSB (lit  0.000), destination max  0.000 (S1's rule, the old behaviour: nothing lit)
+s4fold p4cross    3528 samples ( 803 lit) through the recorded state, against nvref: source alpha max 254.780 LSB (lit 254.780), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4fold p4far      3528 samples (   0 lit) through the recorded state, against nvref: source alpha max  0.000 LSB (lit  0.000), destination max  0.000 (S1's rule, the old behaviour: nothing lit)
+s4fold p4stale    3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4fold p4noscale  3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4fold o1p4_p4    3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4fold o3p4_p4    3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4fold p4m        3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4fold p4noscale2 3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4fold p4sw       3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4fold p4evict    3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4fold p4afterv   3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4nos p4n        3528 samples (2049 lit) through the recorded state, against nvref: source alpha max 254.395 LSB (lit 254.395), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4nos p4span     3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4nos p4flat     3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4nos p4h3       3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4nos p4neg      3528 samples (   0 lit) through the recorded state, against nvref: source alpha max  0.000 LSB (lit  0.000), destination max  0.000 (S1's rule, the old behaviour: nothing lit)
+s4nos p4cross    3528 samples ( 803 lit) through the recorded state, against nvref: source alpha max 254.780 LSB (lit 254.780), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4nos p4far      3528 samples (   0 lit) through the recorded state, against nvref: source alpha max  0.000 LSB (lit  0.000), destination max  0.000 (S1's rule, the old behaviour: nothing lit)
+s4nos p4stale    3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4nos p4noscale  3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4nos o1p4_p4    3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4nos o3p4_p4    3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4nos p4m        3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4nos p4noscale2 3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4nos p4sw       3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4nos p4evict    3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+s4nos p4afterv   3528 samples (2631 lit) through the recorded state, against nvref: source alpha max 255.000 LSB (lit 255.000), destination max 255.000 (S1's rule, the old behaviour: >= 250, outside)
+RESULT: PASS
+glide3rec_gen: 67 glide3x entry points (recording vertices and the state)
+nv10s3_wine: recorder patched (palettes by content and counted, vertex colours, last combine call per unit, the layout's texture coordinates; GR_VIEWPORT answers 640x480)
+nv10s4_wine: S4 recorder patched (every vertex's XY, Q, ST0, Q0, ST1, Q1; every texture level downloaded, ALPHA_8 by content; every texture source)
+r5 rc=0
+r5d rc=0
+r5r rc=0
+o5 rc=0
+f5 rc=0
+of5 rc=0
+u5 rc=0
+ou5 rc=0
+nv10s5_check: ICD md5 2a627af581df26de0f240320f9d9705a, S4's md5 26623b36a70aae11c9b9b8530ebeac0d
+same u5  ou5: unset - this DLL's probe output (but its ICD line), dump (8355 lines: every draw, vertex, palette and level) and C:\retrogl.log are S4's DLL's
+same f5  of5: RETROGL_NV10=flat - this DLL's probe output (but its ICD line), dump (62172 lines: every draw, vertex, palette and level) and C:\retrogl.log are S4's DLL's
+rule: 25 P4 cases - r_l0 ratio/0/2 (H0 18.0), r_keep ratio/0/2 (H0 18.0), r_l1 ratio/1/2 (H0 28.0), r_l2 ratio/2/2 (H0 38.0), r_l3 ratio/3/2 (H0 47.0), r_x4 ratio/3/4 (H0 60.0), r_far eff/1 (H0 78.0), r_mip eff/1 (H0 78.0), r_inc eff/0 (H0 1.9), r_flat flat (H0 18.0), r_flat78 cull (H0 78.0), r_unpal eff/2 (H0 18.0), r_unpal78 eff/2 (H0 78.0), r_nan eff/0 (H0 78.0), r_zero eff/0 (H0 78.0), r_garb ratio/0/2 (H0 18.0), r_farB eff/1 (H0 78.0), r_band eff/0 (H0 78.0), r_cull cull (H0 78.0), k_aw ratio/0/2 (H0 18.0), r_cull2 cull (H0 78.0), r_resp0 cull (H0 78.0), r_resp1 eff/1 (H0 78.0), r_sub0 cull (H0 78.0), r_sub1 eff/1 (H0 78.0)
+old  r_mip : beta_max over the base level alone (9.90755546 deg) culls it (new: eff/1)
+old  r_far : beta_max over entries 0-254 (9.90755546 deg) culls it (new: eff/1)
+old  r_nan : a NaN H left out of the spread pass culls it (new: eff/0)
+old  r_zero: a zero H left out of the spread pass culls it (new: eff/0)
+old  r_garb: H0 over the array's slots 47.73 deg (garbage read), over the index list 17.99 - r_l0's decision and G table
+cull r_cull  : nvref's F = 0 at all 2016 used normal x referenced H pairs
+cull r_cull2 : nvref's F = 0 at all 2016 used normal x referenced H pairs
+old  r_far   : the old rule's cull would drop a draw nvref lights at 252 of 2268 used normal x referenced H pairs (not culled: eff/1)
+cull r_flat78: nvref's F = 0 at all 252 used normal x referenced H pairs
+old  r_mip   : the old rule's cull would drop a draw nvref lights at 252 of 2268 used normal x referenced H pairs (not culled: eff/1)
+cull r_resp0 : nvref's F = 0 at all 2016 used normal x referenced H pairs
+cull r_sub0  : nvref's F = 0 at all 2016 used normal x referenced H pairs
+band r_band  : its farthest referenced H 35.71 deg from H0, past the cull's t 34.70 (31.4 + the 2-degree margin), inside 36.70 (31.4 alone): drawn (eff/0), not culled - and nvref's F = 0 at all 2016 used normal x referenced H pairs, so the margin is the rule's alone
+class r_farB: the effective lobe's class 2 (mB's texels' median tilt), r_far's class 0 (mA255's) - two different tables (sums 276732, 1403716)
+r5 : S5's 30 cases - culled r_flat78 r_cull r_cull2 r_resp0 r_sub0 and skipped k_p5 k_p5b (no draw), k_p5o k_p5a k_p5c drawn, r_resp1 r_sub1 decided again (drawn), every other P4 drawn as the rule decides (ratio 8, effective 11, _flat 1): the game's blend and mask, the combines over every input pair, the layout, TMU0's table byte for byte, the G table, TMU1's map, every vertex's TMU0 (and TMU1) coordinates; end to end at 6190 vertices (+1368 on a TMU1 texel edge, 1 with q <= 0, 1 NaN H: not judged) the recorded pipeline = the rule's integer model over 9 destination alphas
+r5d: S5's 30 cases - culled r_flat78 r_cull r_cull2 r_resp0 r_sub0 and skipped k_p5 k_p5b (no draw), k_p5o k_p5a k_p5c drawn, r_resp1 r_sub1 decided again (drawn), every other P4 drawn as the rule decides (ratio 8, effective 11, _flat 1): the game's blend and mask, the combines over every input pair, the layout, TMU0's table byte for byte, the G table, TMU1's map, every vertex's TMU0 (and TMU1) coordinates; end to end at 6190 vertices (+1368 on a TMU1 texel edge, 1 with q <= 0, 1 NaN H: not judged) the recorded pipeline = the rule's integer model over 9 destination alphas
+r5r: S5's 30 cases - culled r_flat78 r_cull r_cull2 r_resp0 r_sub0 and skipped k_p5 k_p5b (no draw), k_p5o k_p5a k_p5c drawn, r_resp1 r_sub1 decided again (drawn), every other P4 drawn as the rule decides (ratio 8, effective 11, _flat 1): the game's blend and mask, the combines over every input pair, the layout, TMU0's table byte for byte, the G table, TMU1's map, every vertex's TMU0 (and TMU1) coordinates; end to end at 6190 vertices (+1368 on a TMU1 texel edge, 1 with q <= 0, 1 NaN H: not judged) the recorded pipeline = the rule's integer model over 9 destination alphas
+r5 r_l0   against nvref's exact P4 at its 207 lit vertices (F > 0.02, destination 255; reported): mean  4.46, max  34.9 LSB - the old value, the flat mode's true lobe there: mean 36.14, max 203.5
+r5 r_keep against nvref's exact P4 at its 207 lit vertices (F > 0.02, destination 255; reported): mean  4.46, max  34.9 LSB - the old value, the flat mode's true lobe there: mean 36.14, max 203.5
+r5 r_l1   against nvref's exact P4 at its 133 lit vertices (F > 0.02, destination 255; reported): mean 13.46, max  31.5 LSB - the old value, the flat mode's true lobe there: mean 46.21, max 113.5
+r5 r_l2   against nvref's exact P4 at its 178 lit vertices (F > 0.02, destination 255; reported): mean  2.34, max  28.7 LSB - the old value, the flat mode's true lobe there: mean 229.84, max 255.0
+r5 r_l3   against nvref's exact P4 at its 152 lit vertices (F > 0.02, destination 255; reported): mean  3.09, max  34.9 LSB - the old value, the flat mode's true lobe there: mean 227.77, max 255.0
+r5 r_x4   against nvref's exact P4 at its 123 lit vertices (F > 0.02, destination 255; reported): mean  2.99, max  37.6 LSB - the old value, the flat mode's true lobe there: mean 212.53, max 255.0
+r5 r_garb against nvref's exact P4 at its 207 lit vertices (F > 0.02, destination 255; reported): mean  4.46, max  34.9 LSB - the old value, the flat mode's true lobe there: mean 36.14, max 203.5
+r5 k_aw   against nvref's exact P4 at its 207 lit vertices (F > 0.02, destination 255; reported): mean  4.46, max  34.9 LSB - the old value, the flat mode's true lobe there: mean 36.14, max 203.5
+o5  old value: S4's DLL in the ratio mode draws all 30 S5 cases once each - every P4 by S1's rule (source alpha 0), the culled P4s and the skipped P5s too
+r5 ratio line: x2 by lobe 4/1/1/1, x4 1; effective 8/2/1/0 (incoherent 4, beyond 75 5, unpaletted 2, one TMU 0); _flat 1; culled calls 5, runs 5, P5 skipped 2 = the cull counts 7 and 7; skips ended 5; bad H 2; G sent 7 kept 1; class tables 3; wrong TMUs 0, not P_8 0; totals: unknown, to software, other, unclassified 0, soft as S4's DLL's
+r5d ratio line: x2 by lobe 4/1/1/1, x4 1; effective 8/2/1/0 (incoherent 4, beyond 75 5, unpaletted 2, one TMU 0); _flat 1; culled calls 5, runs 5, P5 skipped 2 = the cull counts 7 and 7; skips ended 5; bad H 2; G sent 7 kept 1; class tables 3; wrong TMUs 0, not P_8 0; totals: unknown, to software, other, unclassified 0, soft as S4's DLL's
+r5r ratio line: x2 by lobe 4/1/1/1, x4 1; effective 8/2/1/0 (incoherent 4, beyond 75 5, unpaletted 2, one TMU 0); _flat 1; culled calls 5, runs 5, P5 skipped 2 = the cull counts 7 and 7; skips ended 5; bad H 2; G sent 7 kept 1; class tables 3; wrong TMUs 0, not P_8 0; totals: unknown, to software, other, unclassified 0, soft as S4's DLL's
+s4rat ratio line: x2 by lobe 0/0/0/0, x4 0; effective 0/0/0/15 (incoherent 14, beyond 75 1, unpaletted 0, one TMU 0); _flat 1; culled calls 0, runs 0, P5 skipped 0 = the cull counts 0 and 0; skips ended 0; bad H 0; G sent 0 kept 0; class tables 1; wrong TMUs 0, not P_8 0; totals: unknown, to software, other, unclassified 0, soft as S4's DLL's
+RESULT: PASS
+rc=0

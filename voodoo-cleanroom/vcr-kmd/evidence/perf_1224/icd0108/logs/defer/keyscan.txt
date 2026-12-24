@@ -1,0 +1,16 @@
+# Lever D's last key scan (2026-12-24T17:36Z): voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/s0e/keyscan_s0e.py
+# (every 8-character window of every non-English run in base/doomkey, dashes, spaces and case removed; counts only - the key is never printed).
+# --key: the staged tree's base/doomkey, read in place on the read-only share (/mnt/retro-share/Files/Games-Library/Doom3/base/doomkey);
+# nothing copied. Runs 11-14's traces and logs were scanned before the traces were deleted (logs/defer/d3/keyscan_run1*.txt);
+# the scratch game copy is deleted (logs/defer/d3/cleanup.txt).
+# Run last: after README.md, MD5SUMS (its first version), commands.txt, the test and mutant logs and the rest of this folder were in
+# their final form, before this file was written and MD5SUMS written again. Scanned: this evidence folder (339 files, the four
+# uncommitted DLLs and this file's previous version included), the step folder ../defer124 (35 files) and lever D's five test files.
+# command: cd <worktree> && python3 -I voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/s0e/keyscan_s0e.py --key <the share's doomkey> \
+#          voodoo-cleanroom/vcr-kmd/evidence/perf_1224/icd0108 voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124 \
+#          tests/python/test_icd_defer_real.py tests/python/test_icd_defer_source.py tests/python/test_defer124_step.py \
+#          tests/python/test_glide3rec_flat.py tests/native/harness/icd_defer_real.c
+runs used 2 of 4 (English words skipped), windows 14
+files 379, with a hit 0
+# guid lines: no file under logs/defer/ has one. In ../defer124 the phrase appears only in the redaction code, its checks and README,
+# and in two short strings run_step.sh's dry run plants in scratch logs to test the redaction (never a game's value).

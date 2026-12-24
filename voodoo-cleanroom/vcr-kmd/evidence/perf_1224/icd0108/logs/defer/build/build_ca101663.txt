@@ -1,0 +1,4 @@
+== driver version: 0.1.108-defer ==
+== building MesaFX (_grFoo@N glide3x link, import lib from our h5 glide3x) ==
+output: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/build/cand-0108/out/opengl32_retail.dll v0.1.108-defer (3093496 bytes)
+OK: imports _grFoo@N (binds our glide3x and retail/AmigaMerlin glide3x)

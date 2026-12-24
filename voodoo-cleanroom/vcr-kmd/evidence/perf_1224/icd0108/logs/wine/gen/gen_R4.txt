@@ -1,0 +1,12 @@
+genharness: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/tools/nv10s5_wine.sh (md5 2be2270e3d21c15ef9cbcfd29673f4f3)
+  replaced once: 'set -euo pipefail\nHERE="$(cd "$(dirname "$0")/.." && pwd)"'
+            by: 'set -euo pipefail\nHERE="/home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom"'
+  replaced once: '\nTAG=0.1.107-nv10s5\n'
+            by: '\nTAG=0.1.106\n'
+  replaced once: '\'--name "nv10s4-wine-$RUNNO"\': \'--name "nv10s5-s4arms-$RUNNO"\''
+            by: '\'--name "nv10s4-wine-$RUNNO"\': \'--name "icd0108-s4arms-$RUNNO"\''
+  replaced once: '--name "nv10s5-wine-$RUNNO"'
+            by: '--name "icd0108-s5-$RUNNO"'
+  replaced once: 's5 r5  retrogl.dll    --nv $N $IN RETROGL_NV10=ratio\ns5 r5d retrogl.dll    --nv $N $IN $D RETROGL_NV10=ratio\ns5 r5r retrogl.dll    --nv $N $IN RETROGL_NV10=ratio $R\ns5 o5  retrogl_s4.dll --nv $N $IN RETROGL_NV10=ratio\ns5 f5  retrogl.dll    --nv $N $IN RETROGL_NV10=flat\ns5 of5 retrogl_s4.dll --nv $N $IN RETROGL_NV10=flat\ns5 u5  retrogl.dll    "" $N $IN\ns5 ou5 retrogl_s4.dll "" $N $IN\n'
+            by: 's5 u5  retrogl.dll    "" $N $IN\n'
+genharness: wrote /tmp/claude-1000/s/853737761776/scratchpad/icd0108/wine/gen/nv10s5_wine_0106.sh (md5 c3b6b6130b265d89fbbd96e5c1e82b4d)

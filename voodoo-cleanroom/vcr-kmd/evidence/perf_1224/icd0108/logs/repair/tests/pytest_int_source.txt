@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/tests
+configfile: pytest.ini
+plugins: anyio-4.14.2, typeguard-4.4.4
+collected 15 items
+
+python/test_icd_0108_int_source.py ...............                       [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED python/test_icd_0108_int_source.py::test_int_the_merge_has_both_lines_as_its_parents
+PASSED python/test_icd_0108_int_source.py::test_int_every_path_is_one_lines_change_and_the_tag_is_the_one_conflict
+PASSED python/test_icd_0108_int_source.py::test_int_the_build_tag_is_the_integrations_and_gl_renderer_did_not_change
+PASSED python/test_icd_0108_int_source.py::test_int_every_icd_pin_equals_the_merged_file
+PASSED python/test_icd_0108_int_source.py::test_int_the_lod_bias_env_and_log_sites_are_both_lines_and_nothing_else
+PASSED python/test_icd_0108_int_source.py::test_int_the_context_moves_no_member_of_either_line
+PASSED python/test_icd_0108_int_source.py::test_int_i4_the_setup_paths_send_0106_qualitys_glide_calls
+PASSED python/test_icd_0108_int_source.py::test_int_i5_the_ext_combine_wrappers_drop_the_classic_shadows
+PASSED python/test_icd_0108_int_source.py::test_int_i10_wgl_unsubclasses_the_remembered_window
+PASSED python/test_icd_0108_int_source.py::test_int_fxt1_the_fetches_use_the_block_rounded_width
+PASSED python/test_icd_0108_int_source.py::test_int_the_dll_is_the_merge_build_with_no_sse2
+PASSED python/test_icd_0108_int_source.py::test_int_the_dll_has_both_lines_and_each_old_dll_only_its_own
+PASSED python/test_icd_0108_int_source.py::test_int_the_wine_probes_record_what_both_lines_record
+PASSED python/test_icd_0108_int_source.py::test_int_the_doom3_runs_pass_s5s_trace_check
+PASSED python/test_icd_0108_int_source.py::test_int_the_evidence_folder_holds_what_its_md5sums_say
+============================== 15 passed in 5.36s ==============================

@@ -1,0 +1,169 @@
+test file: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/tests/python/test_icd_defer_source.py
+fork clone: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/build/cand-0108/build/retro3dfx-gl  pin 413c1b29eac9ee605f6567d3a9146f972a2ca95a  base 15a6742d316f4e704d1d498f260a1e7c0ed22c19
+preprocessed census: pin problems 0, base problems 1
+
+RED        test_the_branch_is_three_commits_on_the_integration_head  <-  the last commit is said to change fxapi.c as well (CHANGED)
+           as it is: pass
+           mutant:   fail - assert
+RED        test_the_build_compiles_the_seventeen_driver_files_the_log_names  <-  the pin's build list without fxlsplit.c (a Makefile.mgw that dropped it)
+           as it is: pass
+           mutant:   fail - assert
+RED        test_the_gate_names_every_glide_function_the_icd_imports  <-  fork source with SRC_MUTANTS['gate_missing_a_name']
+           as it is: pass
+           mutant:   fail - assert
+RED        test_fxg_h_brings_the_gate_to_every_file_but_the_glide_wrapper  <-  fork source with SRC_MUTANTS['fxdefer_not_included']
+           as it is: pass
+           mutant:   fail - assert
+RED        test_every_direct_glide_call_line_names_a_gated_function  <-  fork source with SRC_MUTANTS['ungated_import']
+           as it is: pass
+           mutant:   fail - assert
+RED        test_every_direct_glide_call_line_names_a_gated_function  <-  fork source with SRC_MUTANTS['paren_in_a_macro']
+           as it is: pass
+           mutant:   fail - assert
+RED        test_the_shadow_block_points_six_names_at_wrappers_that_call_the_gate  <-  fork source with SRC_MUTANTS['shadow_before_undef']
+           as it is: pass
+           mutant:   fail - assert
+RED        test_the_delay_lines_own_calls_are_made_where_nothing_is_held  <-  fork source with SRC_MUTANTS['make_outside_flushing']
+           as it is: pass
+           mutant:   fail - assert
+RED        test_every_extension_call_goes_through_a_pointer_the_hook_wraps  <-  fork source with SRC_MUTANTS['unhooked_pointer']
+           as it is: pass
+           mutant:   fail - assert
+RED        test_every_call_through_a_glide_pointer_comes_after_a_gate  <-  fork source with SRC_MUTANTS['pointer_without_gate']
+           as it is: pass
+           mutant:   fail - assert
+RED        test_every_call_through_a_glide_pointer_comes_after_a_gate  <-  fork source with SRC_MUTANTS['address_passed_on']
+           as it is: pass
+           mutant:   fail - assert
+RED        test_every_call_through_a_glide_pointer_comes_after_a_gate  <-  fork source with SRC_MUTANTS['new_pointer']
+           as it is: pass
+           mutant:   fail - assert
+RED        test_the_switches_are_read_from_the_environment_only_and_default_off  <-  fork source with SRC_MUTANTS['defer_on_by_default']
+           as it is: pass
+           mutant:   fail - assert
+RED        test_each_knob_reaches_only_its_own_calls_in_the_source  <-  fork source with SRC_MUTANTS['white_on_fog']
+           as it is: pass
+           mutant:   fail - assert
+RED        test_each_knob_reaches_only_its_own_calls_in_the_source  <-  fork source with SRC_MUTANTS['knob_in_a_macro']
+           as it is: pass
+           mutant:   fail - assert
+RED        test_after_the_preprocessor_every_glide_call_is_the_gates_expansion  <-  the pin's tree with PP_MUTANTS['pp_undef_a_gate']
+           as it is: pass
+           mutant:   fail - the bare calls are not the reviewed list: not reviewed [(('fxdd.c', 'fxDDClear_impl', 'grDepthMask'), 10)], reviewed and gone []
+RED        test_after_the_preprocessor_every_glide_call_is_the_gates_expansion  <-  the pin's tree with PP_MUTANTS['pp_template_bare']
+           as it is: pass
+           mutant:   fail - the bare calls are not the reviewed list: not reviewed [(('fxtris.c', 'fxFastRenderClippedPoly', 'grDrawTriangle'), 2), (('t_dd_rendertmp.h', None, 'grDrawTriangle'), 10), (('t_dd_tritmp.h', None, 'grDrawTriangle'), 32)]
+RED        test_every_extension_call_after_the_preprocessor_is_a_hooked_pointer  <-  the pin's tree with PP_MUTANTS['pp_unhooked_member']
+           as it is: pass
+           mutant:   fail - assert
+RED        test_no_other_file_in_the_tree_calls_glide  <-  a grFlush() call planted in src/mesa/main/context.c
+           as it is: pass
+           mutant:   fail - assert
+RED        test_no_launcher_generator_or_panel_sets_the_switches  <-  glide3rec_gen.py with a line that sets RETROGL_DEFER=940 (bytes put back after, md5 262b2884)
+           as it is: pass
+           mutant:   fail - ['voodoo-cleanroom/tools/glide3rec_gen.py:453: sets a switch: os.environ["RETROGL_DEFER"] = "940"   # deliberate mutant, removed at once']
+           glide3rec_gen.py after the run: md5 262b2884
+RED        test_no_launcher_generator_or_panel_sets_the_switches  <-  the launcher search's pathspecs without :(glob) (voodoo-cleanroom/*.sh then reaches the evidence scripts)
+           as it is: pass
+           mutant:   fail - ["voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/run_step.sh:14: names a switch and is not reviewed: #       [voodoo-cleanroom 0.1.108-defer]: RETROGL_DEFER, B's step-0 counters, RETROGL_TEST_WDEPTH/WHITE", 'voodoo
+RED        test_no_launcher_generator_or_panel_sets_the_switches  <-  the launcher search's pathspecs without voodoo-cleanroom/tools
+           as it is: pass
+           mutant:   fail - {'voodoo-cleanroom/build-mesafx-retail.sh'}
+RED        test_the_release_dll_has_the_bases_imports_no_sse2_and_no_new_fpu_control  <-  the debug build 9f63b38a (make FXDF_CHECK=1) as the release
+           as it is: pass
+           mutant:   fail - assert
+RED        test_no_switch_set_means_nothing_is_held_and_nothing_is_logged  <-  the runs log with a switch line in the no-switch run
+           as it is: pass
+           mutant:   fail - assert
+RED        test_the_counters_do_not_change_the_glide_stream_in_the_evidence  <-  the runs log with one counters-on sequence's stream hash changed
+           as it is: pass
+           mutant:   fail - assert
+RED        test_each_knob_changes_only_its_own_calls_in_the_recorded_streams  <-  knob_V1_K2.txt with one more changed slot
+           as it is: pass
+           mutant:   fail - assert
+RED        test_the_evidence_folder_holds_what_its_md5sums_say  <-  MD5SUMS with its first md5 changed
+           as it is: pass
+           mutant:   fail - assert
+RED        test_each_source_check_reports_its_planted_fault[address_passed_on]  <-  check_pointers finds nothing
+           as it is: pass
+           mutant:   fail - ('address_passed_on', [])
+RED        test_each_source_check_reports_its_planted_fault[defer_on_by_default]  <-  check_switches finds nothing
+           as it is: pass
+           mutant:   fail - ('defer_on_by_default', [])
+RED        test_each_source_check_reports_its_planted_fault[fxdefer_not_included]  <-  check_fxg_h finds nothing
+           as it is: pass
+           mutant:   fail - ('fxdefer_not_included', [])
+RED        test_each_source_check_reports_its_planted_fault[gate_after_the_call]  <-  check_gate finds nothing
+           as it is: pass
+           mutant:   fail - ('gate_after_the_call', [])
+RED        test_each_source_check_reports_its_planted_fault[gate_missing_a_name]  <-  check_gate finds nothing
+           as it is: pass
+           mutant:   fail - ('gate_missing_a_name', [])
+RED        test_each_source_check_reports_its_planted_fault[glide_address]  <-  check_source_calls finds nothing
+           as it is: pass
+           mutant:   fail - ('glide_address', [])
+RED        test_each_source_check_reports_its_planted_fault[hook_before_fill]  <-  check_members finds nothing
+           as it is: pass
+           mutant:   fail - ('hook_before_fill', [])
+RED        test_each_source_check_reports_its_planted_fault[knob_any_value]  <-  check_switches finds nothing
+           as it is: pass
+           mutant:   fail - ('knob_any_value', [])
+RED        test_each_source_check_reports_its_planted_fault[knob_in_a_macro]  <-  check_knob_scope finds nothing
+           as it is: pass
+           mutant:   fail - ('knob_in_a_macro', [])
+RED        test_each_source_check_reports_its_planted_fault[make_outside_flushing]  <-  check_paren_calls finds nothing
+           as it is: pass
+           mutant:   fail - ('make_outside_flushing', [])
+RED        test_each_source_check_reports_its_planted_fault[new_pointer]  <-  check_pointers finds nothing
+           as it is: pass
+           mutant:   fail - ('new_pointer', [])
+RED        test_each_source_check_reports_its_planted_fault[paren_in_a_macro]  <-  check_source_calls finds nothing
+           as it is: pass
+           mutant:   fail - ('paren_in_a_macro', [])
+RED        test_each_source_check_reports_its_planted_fault[pointer_without_gate]  <-  check_pointers finds nothing
+           as it is: pass
+           mutant:   fail - ('pointer_without_gate', [])
+RED        test_each_source_check_reports_its_planted_fault[shadow_before_undef]  <-  check_shadow finds nothing
+           as it is: pass
+           mutant:   fail - ('shadow_before_undef', [])
+RED        test_each_source_check_reports_its_planted_fault[switch_from_the_registry]  <-  check_switches finds nothing
+           as it is: pass
+           mutant:   fail - ('switch_from_the_registry', [])
+RED        test_each_source_check_reports_its_planted_fault[table_write]  <-  check_members finds nothing
+           as it is: pass
+           mutant:   fail - ('table_write', [])
+RED        test_each_source_check_reports_its_planted_fault[undef_a_gate]  <-  check_source_calls finds nothing
+           as it is: pass
+           mutant:   fail - ('undef_a_gate', [])
+RED        test_each_source_check_reports_its_planted_fault[ungated_import]  <-  check_source_calls finds nothing
+           as it is: pass
+           mutant:   fail - ('ungated_import', [])
+RED        test_each_source_check_reports_its_planted_fault[ungated_in_a_macro]  <-  check_source_calls finds nothing
+           as it is: pass
+           mutant:   fail - ('ungated_in_a_macro', [])
+RED        test_each_source_check_reports_its_planted_fault[unhooked_pointer]  <-  check_members finds nothing
+           as it is: pass
+           mutant:   fail - ('unhooked_pointer', [])
+RED        test_each_source_check_reports_its_planted_fault[unreviewed_paren_call]  <-  check_source_calls finds nothing
+           as it is: pass
+           mutant:   fail - ('unreviewed_paren_call', [])
+RED        test_each_source_check_reports_its_planted_fault[wdepth_elsewhere]  <-  check_knob_scope finds nothing
+           as it is: pass
+           mutant:   fail - ('wdepth_elsewhere', [])
+RED        test_each_source_check_reports_its_planted_fault[white_on_fog]  <-  check_knob_scope finds nothing
+           as it is: pass
+           mutant:   fail - ('white_on_fog', [])
+RED        test_the_preprocessed_scan_reports_its_planted_fault[pp_no_gate_header]  <-  check_preprocessed finds nothing
+           as it is: pass
+           mutant:   fail - ('pp_no_gate_header', [])
+RED        test_the_preprocessed_scan_reports_its_planted_fault[pp_template_bare]  <-  check_preprocessed finds nothing
+           as it is: pass
+           mutant:   fail - ('pp_template_bare', [])
+RED        test_the_preprocessed_scan_reports_its_planted_fault[pp_undef_a_gate]  <-  check_preprocessed finds nothing
+           as it is: pass
+           mutant:   fail - ('pp_undef_a_gate', [])
+RED        test_the_preprocessed_scan_reports_its_planted_fault[pp_unhooked_member]  <-  check_preprocessed finds nothing
+           as it is: pass
+           mutant:   fail - ('pp_unhooked_member', [])
+
+summary: 54 RED, 0 not proven

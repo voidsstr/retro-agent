@@ -1,0 +1,22 @@
+d3off.out: out DIFFERS (27 lines, 52 hashes); dump DIFFERS (2135 lines)
+    A: STEP 01 fill                   hash=62f075740722338d verts=2607 calls=144 state=4a85c2bba1fef483 draws=144
+    B: STEP 01 fill                   hash=a4606408851d671e verts=2607 calls=161 state=cb7581bcc5c4998c draws=161
+d3on.out: out DIFFERS (27 lines, 52 hashes); dump DIFFERS (2135 lines)
+    A: STEP 01 fill                   hash=62f075740722338d verts=2607 calls=144 state=4a85c2bba1fef483 draws=144
+    B: STEP 01 fill                   hash=a4606408851d671e verts=2607 calls=161 state=cb7581bcc5c4998c draws=161
+d3skip.out: out DIFFERS (27 lines, 52 hashes); dump DIFFERS (2099 lines)
+    A: STEP 01 fill                   hash=62f075740722338d verts=2607 calls=144 state=4a85c2bba1fef483 draws=144
+    B: STEP 01 fill                   hash=a4606408851d671e verts=2607 calls=161 state=cb7581bcc5c4998c draws=161
+rd3off.out: out EQUAL (27 lines, 52 hashes); dump EQUAL (2135 lines)
+rd3skip.out: out EQUAL (27 lines, 52 hashes); dump EQUAL (2099 lines)
+rv3off.out: out EQUAL (23 lines, 44 hashes); dump EQUAL (1863 lines)
+v3d3.out: out DIFFERS (23 lines, 44 hashes); dump DIFFERS (1863 lines)
+    A: STEP 01 fill                   hash=41e920b5b9b9eb78 verts=2607 calls=144 state=94ae185a363a81c3 draws=144
+    B: STEP 01 fill                   hash=cbaf8e70bf57de9b verts=2607 calls=161 state=9d0c20619c217e66 draws=161
+v3off.out: out DIFFERS (23 lines, 44 hashes); dump DIFFERS (1863 lines)
+    A: STEP 01 fill                   hash=41e920b5b9b9eb78 verts=2607 calls=144 state=94ae185a363a81c3 draws=144
+    B: STEP 01 fill                   hash=cbaf8e70bf57de9b verts=2607 calls=161 state=9d0c20619c217e66 draws=161
+v3on.out: out DIFFERS (23 lines, 44 hashes); dump DIFFERS (1863 lines)
+    A: STEP 01 fill                   hash=41e920b5b9b9eb78 verts=2607 calls=144 state=94ae185a363a81c3 draws=144
+    B: STEP 01 fill                   hash=cbaf8e70bf57de9b verts=2607 calls=161 state=9d0c20619c217e66 draws=161
+defercmp: 9 arm(s), 436 hash field(s) compared, 0 line(s) with another calls=, 6 arm(s) DIFFER

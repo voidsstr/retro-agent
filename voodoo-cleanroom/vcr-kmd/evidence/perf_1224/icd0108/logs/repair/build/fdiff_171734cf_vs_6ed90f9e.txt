@@ -1,0 +1,5 @@
+NEW opengl32_retail_v0.1.108-defer_171734cf.dll
+OLD opengl32_retail_v0.1.108-defer_6ed90f9e.dll
+functions only in NEW: ['_fxDDFlush']
+functions only in OLD: []
+functions whose code differs (padding stripped, addresses aside): 0 []

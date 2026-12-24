@@ -1,0 +1,43 @@
+s4h/d3pal/pf.out: PASS out EQUAL with the state hash masked (15 lines, 0 with another state hash); no dump; changed slots {}
+s4h/d3pal/pfd.out: PASS out EQUAL with the state hash masked (15 lines, 0 with another state hash); no dump; changed slots {}
+s4h/d3pal/pr.out: PASS out EQUAL with the state hash masked (15 lines, 0 with another state hash); no dump; changed slots {}
+s4h/d3pal/prd.out: PASS out EQUAL with the state hash masked (15 lines, 0 with another state hash); no dump; changed slots {}
+s4h/d3pal/pu.out: PASS out EQUAL with the state hash masked (15 lines, 0 with another state hash); no dump; changed slots {}
+s4h/d3pal/pud.out: PASS out EQUAL with the state hash masked (15 lines, 0 with another state hash); no dump; changed slots {}
+s4h/f3.out: FAIL out EQUAL with the state hash masked (44 lines, 11 with another state hash); dump 4180 draws; changed slots {}; OTHER ids changed {21: 11}
+s4h/f3d.out: FAIL out EQUAL with the state hash masked (44 lines, 11 with another state hash); dump 4180 draws; changed slots {}; OTHER ids changed {21: 11}
+s4h/r1.out: PASS out EQUAL with the state hash masked (27 lines, 0 with another state hash); dump 5788 draws; changed slots {}
+s4h/r1d.out: PASS out EQUAL with the state hash masked (27 lines, 0 with another state hash); dump 5411 draws; changed slots {}
+s4h/r3.out: PASS out EQUAL with the state hash masked (44 lines, 0 with another state hash); dump 4180 draws; changed slots {}
+s4h/r3d.out: PASS out EQUAL with the state hash masked (44 lines, 0 with another state hash); dump 4180 draws; changed slots {}
+s4h/s3d.out: FAIL out EQUAL with the state hash masked (86 lines, 53 with another state hash); dump 19748 draws; changed slots {}; OTHER ids changed {21: 52}
+s4h/s3dr.out: FAIL out EQUAL with the state hash masked (86 lines, 53 with another state hash); dump 19748 draws; changed slots {}; OTHER ids changed {21: 52}
+s4h/s3v.out: FAIL out EQUAL with the state hash masked (86 lines, 53 with another state hash); dump 19748 draws; changed slots {}; OTHER ids changed {21: 52}
+s4h/s3vr.out: FAIL out EQUAL with the state hash masked (86 lines, 53 with another state hash); dump 19748 draws; changed slots {}; OTHER ids changed {21: 52}
+s4h/s4/f4.out: FAIL out EQUAL with the state hash masked (52 lines, 14 with another state hash); dump 10631 draws; changed slots {}; OTHER ids changed {21: 14}
+s4h/s4/f4d.out: FAIL out EQUAL with the state hash masked (52 lines, 14 with another state hash); dump 10631 draws; changed slots {}; OTHER ids changed {21: 14}
+s4h/s4/r4.out: PASS out EQUAL with the state hash masked (52 lines, 0 with another state hash); dump 10631 draws; changed slots {}
+s4h/s4/r4d.out: PASS out EQUAL with the state hash masked (52 lines, 0 with another state hash); dump 10631 draws; changed slots {}
+s4h/s4/s4d.out: FAIL out EQUAL with the state hash masked (124 lines, 85 with another state hash); dump 61152 draws; changed slots {}; OTHER ids changed {21: 215}
+s4h/s4/s4dr.out: FAIL out EQUAL with the state hash masked (124 lines, 85 with another state hash); dump 61152 draws; changed slots {}; OTHER ids changed {21: 215}
+s4h/s4/s4fold.out: FAIL out EQUAL with the state hash masked (124 lines, 85 with another state hash); dump 61901 draws; changed slots {}; OTHER ids changed {21: 216}
+s4h/s4/s4nos.out: FAIL out EQUAL with the state hash masked (124 lines, 85 with another state hash); dump 61901 draws; changed slots {}; OTHER ids changed {21: 216}
+s4h/s4/s4on.out: FAIL out EQUAL with the state hash masked (124 lines, 85 with another state hash); dump 61909 draws; changed slots {}; OTHER ids changed {21: 216}
+s4h/s4/s4rat.out: FAIL out EQUAL with the state hash masked (124 lines, 85 with another state hash); dump 61914 draws; changed slots {}; OTHER ids changed {21: 216}
+s4h/s4/s4v.out: FAIL out EQUAL with the state hash masked (124 lines, 85 with another state hash); dump 61909 draws; changed slots {}; OTHER ids changed {21: 216}
+s4h/s4/s4vr.out: FAIL out EQUAL with the state hash masked (124 lines, 85 with another state hash); dump 61909 draws; changed slots {}; OTHER ids changed {21: 216}
+s4h/s4/u4.out: FAIL out EQUAL with the state hash masked (52 lines, 14 with another state hash); dump 10631 draws; changed slots {}; OTHER ids changed {21: 14}
+s4h/s4/u4d.out: FAIL out EQUAL with the state hash masked (52 lines, 14 with another state hash); dump 10631 draws; changed slots {}; OTHER ids changed {21: 14}
+s4h/u1.out: FAIL out EQUAL with the state hash masked (27 lines, 8 with another state hash); dump 5788 draws; changed slots {}; OTHER ids changed {21: 367}
+s4h/u1d.out: FAIL out EQUAL with the state hash masked (27 lines, 8 with another state hash); dump 5411 draws; changed slots {}; OTHER ids changed {21: 347}
+s4h/u3.out: FAIL out EQUAL with the state hash masked (44 lines, 11 with another state hash); dump 4180 draws; changed slots {}; OTHER ids changed {21: 11}
+s4h/u3d.out: FAIL out EQUAL with the state hash masked (44 lines, 11 with another state hash); dump 4180 draws; changed slots {}; OTHER ids changed {21: 11}
+s5/f5.out: FAIL out EQUAL with the state hash masked (144 lines, 83 with another state hash); dump 62172 draws; changed slots {}; OTHER ids changed {21: 82}
+s5/o5.out: PASS out EQUAL with the state hash masked (144 lines, 0 with another state hash); dump 62165 draws; changed slots {}
+s5/of5.out: PASS out EQUAL with the state hash masked (144 lines, 0 with another state hash); dump 62172 draws; changed slots {}
+s5/ou5.out: PASS out EQUAL with the state hash masked (72 lines, 0 with another state hash); dump 8355 draws; changed slots {}
+s5/r5.out: FAIL out EQUAL with the state hash masked (144 lines, 83 with another state hash); dump 56912 draws; changed slots {}; OTHER ids changed {21: 75}
+s5/r5d.out: FAIL out EQUAL with the state hash masked (144 lines, 83 with another state hash); dump 56912 draws; changed slots {}; OTHER ids changed {21: 75}
+s5/r5r.out: FAIL out EQUAL with the state hash masked (144 lines, 83 with another state hash); dump 56912 draws; changed slots {}; OTHER ids changed {21: 75}
+s5/u5.out: FAIL out EQUAL with the state hash masked (72 lines, 11 with another state hash); dump 8355 draws; changed slots {}; OTHER ids changed {21: 11}
+knobcmp: 42 arm(s), allowed ids [6, 7, 8, 10, 14, 16, 36, 37], changed slots {}; 27 arm(s) FAIL; NOTHING CHANGED - the knob did not engage

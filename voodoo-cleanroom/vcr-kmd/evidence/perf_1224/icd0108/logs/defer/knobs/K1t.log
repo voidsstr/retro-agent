@@ -1,0 +1,237 @@
+glide3rec_gen: 67 glide3x entry points (recording vertices and the state)
+v3off rc=0
+v3on rc=0
+v3d3 rc=0
+d3off rc=0
+d3on rc=0
+d3skip rc=0
+rv3off rc=0
+rd3off rc=0
+rd3skip rc=0
+tnlreuse_wine: ICD md5 6ed90f9eb0ec3c10bf6cd2e34f2d779c
+reference ICD md5 8b5f1da7c7a72098219d5c37441ffd48
+  v3off ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.108-defer] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_TNL_REUSE=(unset) | plain
+  v3on  ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.108-defer] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_TNL_REUSE=1 | plain
+  v3d3  ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.108-defer] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_TNL_REUSE=doom3 | plain
+  d3off ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.108-defer] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_TNL_REUSE=(unset) | --doom3
+  d3on  ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.108-defer] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_TNL_REUSE=doom3 | --doom3
+  d3skip ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.108-defer] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_TNL_REUSE=(unset) | --doom3
+  rv3off ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.106] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_TNL_REUSE=(unset) | plain
+  rd3off ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.106] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_TNL_REUSE=(unset) | --doom3
+  rd3skip ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.106] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_TNL_REUSE=(unset) | --doom3
+-- the Voodoo3 runs: v3off vs v3on, v3d3
+ok   STEP 01 fill                   hash=41e920b5b9b9eb78 verts=2607 calls=144 state=fa5c6a0669a86f63 draws=144
+ok   STEP 02 3 passes gathered      hash=b2f36acaff07d514 verts=3714 calls=213 state=c325a8c583bf0e6c draws=213
+ok   STEP 03 3 passes rebased       hash=103af8b41c92b37b verts=4911 calls=240 state=6891bc65200beaa3 draws=240
+ok   STEP 04 2 passes range         hash=99259baeca8e7bb7 verts=9815 calls=500 state=a2189f36b12f6d2b draws=500
+ok   STEP 05 matrix between         hash=a2532f69240403a6 verts=10850 calls=577 state=d05e67c5421d1e34 draws=577
+ok   STEP 06 subdata between        hash=35679cababd6545b verts=11887 calls=655 state=550a010839352c18 draws=655
+ok   STEP 07 bufferdata between     hash=47838c51f9e3c677 verts=12571 calls=711 state=526082d35ed88a48 draws=711
+ok   STEP 08 client memory          hash=dcecbfea7b794b17 verts=13323 calls=733 state=71b159412112483c draws=733
+ok   STEP 09 drawarrays             hash=b49a45de96d53b87 verts=13643 calls=837 state=d949f63fb68e9a0c draws=837
+ok   STEP 10 drawrangeelements      hash=9932acb166e82d7f verts=18049 calls=1059 state=58240799e22502b0 draws=1059
+ok   STEP 11 clip plane             hash=1383648ea0084be1 verts=19018 calls=1166 state=129c387712ff1147 draws=1166
+ok   STEP 12 depth range            hash=10e7260a94d7fb63 verts=19927 calls=1247 state=49a0a7766f534df8 draws=1247
+ok   STEP 13 locked arrays          hash=f0465b8c0c0ebaeb verts=24141 calls=1457 state=2296b27f1f1b8ed4 draws=1457
+ok   STEP 14 immediate between      hash=0142188094d7574b verts=24736 calls=1508 state=164173a7070d02cb draws=1508
+ok   STEP 15 all clipped            hash=0142188094d7574b verts=24736 calls=1508 state=164173a7070d02cb draws=1508
+ok   STEP 16 w=0 volume clipped     hash=de0df8c643379f7f verts=24998 calls=1572 state=7e19160c0442714b draws=1572
+ok   STEP 17 ushort indices         hash=e0a3f1a4bc3c1f63 verts=25578 calls=1630 state=4cd359819862cf27 draws=1630
+ok   STEP 18 lighting eye coords    hash=793f1e29ed36baa3 verts=26130 calls=1680 state=8bf82f87f94abf63 draws=1680
+ok   STEP 19 mapped write between   hash=ac2a2656d51f2698 verts=26952 calls=1761 state=7942f44c1e309df4 draws=1761
+ok   STEP 20 a b a                  hash=f1b8e7a290fc6faa verts=27800 calls=1821 state=616a2276bdedc2bc draws=1821
+ok   STEP 21 two clip planes        hash=f0796cff4afc23ca verts=28034 calls=1859 state=4fafb4ff8c30be70 draws=1859
+ok   STEP 22 clipper-changed code   hash=4011038903466b92 verts=28046 calls=1863 state=c8bb65b84ca68348 draws=1863
+-- the DOOM 3 runs (Napalm, RETROGL_EMULATE=all, --doom3): d3off vs d3on
+ok   STEP 01 fill                   hash=62f075740722338d verts=2607 calls=144 state=0dc67273a8df3783 draws=144
+ok   STEP 02 3 passes gathered      hash=3c0449890461d7bb verts=3714 calls=213 state=1d783923663717c2 draws=213
+ok   STEP 03 3 passes rebased       hash=a2de0ffac5d5e9d1 verts=4911 calls=240 state=f40bf55cce3b62c3 draws=240
+ok   STEP 04 2 passes range         hash=e9dca351aa1b6e95 verts=9815 calls=500 state=18e9cc05fbc5dc23 draws=500
+ok   STEP 05 matrix between         hash=358a7e8e908d7596 verts=10850 calls=577 state=71dd8af94fc8d2a2 draws=577
+ok   STEP 06 subdata between        hash=1ec251feb3ae4dd7 verts=11887 calls=655 state=34683d5ddce0da92 draws=655
+ok   STEP 07 bufferdata between     hash=8b79dc5605b07837 verts=12571 calls=711 state=4be7673e986e4dd2 draws=711
+ok   STEP 08 client memory          hash=c45bc1037d6d8eff verts=13323 calls=733 state=75b5e50da29ea082 draws=733
+ok   STEP 09 drawarrays             hash=a6fe8403d9a00043 verts=13643 calls=837 state=818711953ee5dd42 draws=837
+ok   STEP 10 drawrangeelements      hash=5f305c677a062beb verts=18049 calls=1059 state=b66aa28fe3d133b2 draws=1059
+ok   STEP 11 clip plane             hash=993275df4d6d07f5 verts=19018 calls=1166 state=e914a883c84524b3 draws=1166
+ok   STEP 12 depth range            hash=ea2fba440262d584 verts=19927 calls=1247 state=57b1235f3a56df12 draws=1247
+ok   STEP 13 locked arrays          hash=d4378ea88604f7d4 verts=24141 calls=1457 state=8e61eb650d233022 draws=1457
+ok   STEP 14 immediate between      hash=01fbd2dfd4a195d6 verts=24736 calls=1508 state=526e90af039939a3 draws=1508
+ok   STEP 15 all clipped            hash=01fbd2dfd4a195d6 verts=24736 calls=1508 state=526e90af039939a3 draws=1508
+ok   STEP 16 w=0 volume clipped     hash=c2fe65b598a6619a verts=24998 calls=1572 state=b443c7efc396bba3 draws=1572
+ok   STEP 17 ushort indices         hash=ad9a49d4d0aeffea verts=25578 calls=1630 state=da7d67f40f499b33 draws=1630
+ok   STEP 18 lighting eye coords    hash=fd26d014fa34bae2 verts=26130 calls=1680 state=a069bfe6761dcfc3 draws=1680
+ok   STEP 19 mapped write between   hash=4e145157583b0267 verts=26952 calls=1761 state=78f10fca44cd97a2 draws=1761
+ok   STEP 20 a b a                  hash=df39096227c7fcf1 verts=27800 calls=1821 state=d7e54b9569b00282 draws=1821
+ok   STEP 21 two clip planes        hash=dd8a88785503f651 verts=28034 calls=1859 state=19471f8424142cb2 draws=1859
+ok   STEP 22 clipper-changed code   hash=902a6d4c611af225 verts=28046 calls=1863 state=53bd5a962557f1d2 draws=1863
+ok   STEP 23 dot3 vertex reused     hash=31ddd3e6f53840f1 verts=28808 calls=1941 state=5cc000c921a5dd22 draws=1941
+ok   STEP 24 dot3 palette reused    hash=400d4e3f9aac63bf verts=29690 calls=1971 state=ca53e47531290cea draws=1971
+ok   STEP 25 cube skip between      hash=e1b07aea4066979d verts=30444 calls=2019 state=8f237d580c989c52 draws=2019
+ok   STEP 26 two-sided stencil      hash=cd7f77629815f895 verts=30904 calls=2135 state=170d21c59da8f5ca draws=2135
+-- this build vs the reference, Voodoo3, reuse unset: v3off vs rv3off
+STAT STEP 01 fill                   hash=41e920b5b9b9eb78 verts=2607 calls=144 state=fa5c6a0669a86f63 draws=144
+     rv3off STEP 01 fill                   hash=41e920b5b9b9eb78 verts=2607 calls=144 state=94ae185a363a81c3 draws=144
+STAT STEP 02 3 passes gathered      hash=b2f36acaff07d514 verts=3714 calls=213 state=c325a8c583bf0e6c draws=213
+     rv3off STEP 02 3 passes gathered      hash=b2f36acaff07d514 verts=3714 calls=213 state=f4507f827c02df67 draws=213
+STAT STEP 03 3 passes rebased       hash=103af8b41c92b37b verts=4911 calls=240 state=6891bc65200beaa3 draws=240
+     rv3off STEP 03 3 passes rebased       hash=103af8b41c92b37b verts=4911 calls=240 state=c929cdf019e4a343 draws=240
+STAT STEP 04 2 passes range         hash=99259baeca8e7bb7 verts=9815 calls=500 state=a2189f36b12f6d2b draws=500
+     rv3off STEP 04 2 passes range         hash=99259baeca8e7bb7 verts=9815 calls=500 state=40134a6d6816fd73 draws=500
+STAT STEP 05 matrix between         hash=a2532f69240403a6 verts=10850 calls=577 state=d05e67c5421d1e34 draws=577
+     rv3off STEP 05 matrix between         hash=a2532f69240403a6 verts=10850 calls=577 state=f19fa4145598f1b7 draws=577
+STAT STEP 06 subdata between        hash=35679cababd6545b verts=11887 calls=655 state=550a010839352c18 draws=655
+     rv3off STEP 06 subdata between        hash=35679cababd6545b verts=11887 calls=655 state=29f7498141b7619f draws=655
+STAT STEP 07 bufferdata between     hash=47838c51f9e3c677 verts=12571 calls=711 state=526082d35ed88a48 draws=711
+     rv3off STEP 07 bufferdata between     hash=47838c51f9e3c677 verts=12571 calls=711 state=8e9beac0d165e23f draws=711
+STAT STEP 08 client memory          hash=dcecbfea7b794b17 verts=13323 calls=733 state=71b159412112483c draws=733
+     rv3off STEP 08 client memory          hash=dcecbfea7b794b17 verts=13323 calls=733 state=0067a60689ebd1c7 draws=733
+STAT STEP 09 drawarrays             hash=b49a45de96d53b87 verts=13643 calls=837 state=d949f63fb68e9a0c draws=837
+     rv3off STEP 09 drawarrays             hash=b49a45de96d53b87 verts=13643 calls=837 state=7509ff9bc8a074a7 draws=837
+STAT STEP 10 drawrangeelements      hash=9932acb166e82d7f verts=18049 calls=1059 state=58240799e22502b0 draws=1059
+     rv3off STEP 10 drawrangeelements      hash=9932acb166e82d7f verts=18049 calls=1059 state=aa10d90cb170ae4f draws=1059
+STAT STEP 11 clip plane             hash=1383648ea0084be1 verts=19018 calls=1166 state=129c387712ff1147 draws=1166
+     rv3off STEP 11 clip plane             hash=1383648ea0084be1 verts=19018 calls=1166 state=a80c97a5c817a6db draws=1166
+STAT STEP 12 depth range            hash=10e7260a94d7fb63 verts=19927 calls=1247 state=49a0a7766f534df8 draws=1247
+     rv3off STEP 12 depth range            hash=10e7260a94d7fb63 verts=19927 calls=1247 state=f2e84fbfac30d95f draws=1247
+STAT STEP 13 locked arrays          hash=f0465b8c0c0ebaeb verts=24141 calls=1457 state=2296b27f1f1b8ed4 draws=1457
+     rv3off STEP 13 locked arrays          hash=f0465b8c0c0ebaeb verts=24141 calls=1457 state=24ab54dc84a6c3f7 draws=1457
+STAT STEP 14 immediate between      hash=0142188094d7574b verts=24736 calls=1508 state=164173a7070d02cb draws=1508
+     rv3off STEP 14 immediate between      hash=0142188094d7574b verts=24736 calls=1508 state=9b529d513d03c3b3 draws=1508
+STAT STEP 15 all clipped            hash=0142188094d7574b verts=24736 calls=1508 state=164173a7070d02cb draws=1508
+     rv3off STEP 15 all clipped            hash=0142188094d7574b verts=24736 calls=1508 state=9b529d513d03c3b3 draws=1508
+STAT STEP 16 w=0 volume clipped     hash=de0df8c643379f7f verts=24998 calls=1572 state=7e19160c0442714b draws=1572
+     rv3off STEP 16 w=0 volume clipped     hash=de0df8c643379f7f verts=24998 calls=1572 state=86b2ac00863bb6b3 draws=1572
+STAT STEP 17 ushort indices         hash=e0a3f1a4bc3c1f63 verts=25578 calls=1630 state=4cd359819862cf27 draws=1630
+     rv3off STEP 17 ushort indices         hash=e0a3f1a4bc3c1f63 verts=25578 calls=1630 state=6134d4b06793e79b draws=1630
+STAT STEP 18 lighting eye coords    hash=793f1e29ed36baa3 verts=26130 calls=1680 state=8bf82f87f94abf63 draws=1680
+     rv3off STEP 18 lighting eye coords    hash=793f1e29ed36baa3 verts=26130 calls=1680 state=8df565be387905c3 draws=1680
+STAT STEP 19 mapped write between   hash=ac2a2656d51f2698 verts=26952 calls=1761 state=7942f44c1e309df4 draws=1761
+     rv3off STEP 19 mapped write between   hash=ac2a2656d51f2698 verts=26952 calls=1761 state=0cfd80ba8ac38637 draws=1761
+STAT STEP 20 a b a                  hash=f1b8e7a290fc6faa verts=27800 calls=1821 state=616a2276bdedc2bc draws=1821
+     rv3off STEP 20 a b a                  hash=f1b8e7a290fc6faa verts=27800 calls=1821 state=f87b685ed52664c7 draws=1821
+STAT STEP 21 two clip planes        hash=f0796cff4afc23ca verts=28034 calls=1859 state=4fafb4ff8c30be70 draws=1859
+     rv3off STEP 21 two clip planes        hash=f0796cff4afc23ca verts=28034 calls=1859 state=079f8249e2bc9acf draws=1859
+STAT STEP 22 clipper-changed code   hash=4011038903466b92 verts=28046 calls=1863 state=c8bb65b84ca68348 draws=1863
+     rv3off STEP 22 clipper-changed code   hash=4011038903466b92 verts=28046 calls=1863 state=834feca38593983f draws=1863
+-- this build vs the reference, DOOM 3 paths, reuse unset: d3off vs rd3off
+STAT STEP 01 fill                   hash=62f075740722338d verts=2607 calls=144 state=0dc67273a8df3783 draws=144
+     rd3off STEP 01 fill                   hash=62f075740722338d verts=2607 calls=144 state=4a85c2bba1fef483 draws=144
+STAT STEP 02 3 passes gathered      hash=3c0449890461d7bb verts=3714 calls=213 state=1d783923663717c2 draws=213
+     rd3off STEP 02 3 passes gathered      hash=3c0449890461d7bb verts=3714 calls=213 state=8c019e1973f7cef5 draws=213
+STAT STEP 03 3 passes rebased       hash=a2de0ffac5d5e9d1 verts=4911 calls=240 state=f40bf55cce3b62c3 draws=240
+     rd3off STEP 03 3 passes rebased       hash=a2de0ffac5d5e9d1 verts=4911 calls=240 state=9e95abda25d7fd43 draws=240
+STAT STEP 04 2 passes range         hash=e9dca351aa1b6e95 verts=9815 calls=500 state=18e9cc05fbc5dc23 draws=500
+     rd3off STEP 04 2 passes range         hash=e9dca351aa1b6e95 verts=9815 calls=500 state=e18987465c69f113 draws=500
+STAT STEP 05 matrix between         hash=358a7e8e908d7596 verts=10850 calls=577 state=71dd8af94fc8d2a2 draws=577
+     rd3off STEP 05 matrix between         hash=358a7e8e908d7596 verts=10850 calls=577 state=1c8ede1967b4ca65 draws=577
+STAT STEP 06 subdata between        hash=1ec251feb3ae4dd7 verts=11887 calls=655 state=34683d5ddce0da92 draws=655
+     rd3off STEP 06 subdata between        hash=1ec251feb3ae4dd7 verts=11887 calls=655 state=1c7d2a244b643b9d draws=655
+STAT STEP 07 bufferdata between     hash=8b79dc5605b07837 verts=12571 calls=711 state=4be7673e986e4dd2 draws=711
+     rd3off STEP 07 bufferdata between     hash=8b79dc5605b07837 verts=12571 calls=711 state=dafefec0c4b236bd draws=711
+STAT STEP 08 client memory          hash=c45bc1037d6d8eff verts=13323 calls=733 state=75b5e50da29ea082 draws=733
+     rd3off STEP 08 client memory          hash=c45bc1037d6d8eff verts=13323 calls=733 state=3177713f427655d5 draws=733
+STAT STEP 09 drawarrays             hash=a6fe8403d9a00043 verts=13643 calls=837 state=818711953ee5dd42 draws=837
+     rd3off STEP 09 drawarrays             hash=a6fe8403d9a00043 verts=13643 calls=837 state=cb35e530236b05b5 draws=837
+STAT STEP 10 drawrangeelements      hash=5f305c677a062beb verts=18049 calls=1059 state=b66aa28fe3d133b2 draws=1059
+     rd3off STEP 10 drawrangeelements      hash=5f305c677a062beb verts=18049 calls=1059 state=ea6354f12c21f6ad draws=1059
+STAT STEP 11 clip plane             hash=993275df4d6d07f5 verts=19018 calls=1166 state=e914a883c84524b3 draws=1166
+     rd3off STEP 11 clip plane             hash=993275df4d6d07f5 verts=19018 calls=1166 state=86df0dcf6152f86b draws=1166
+STAT STEP 12 depth range            hash=ea2fba440262d584 verts=19927 calls=1247 state=57b1235f3a56df12 draws=1247
+     rd3off STEP 12 depth range            hash=ea2fba440262d584 verts=19927 calls=1247 state=3678cf94ef2dc4dd draws=1247
+STAT STEP 13 locked arrays          hash=d4378ea88604f7d4 verts=24141 calls=1457 state=8e61eb650d233022 draws=1457
+     rd3off STEP 13 locked arrays          hash=d4378ea88604f7d4 verts=24141 calls=1457 state=7ea30eec3faf9325 draws=1457
+STAT STEP 14 immediate between      hash=01fbd2dfd4a195d6 verts=24736 calls=1508 state=526e90af039939a3 draws=1508
+     rd3off STEP 14 immediate between      hash=01fbd2dfd4a195d6 verts=24736 calls=1508 state=565dfa7ae950bad3 draws=1508
+STAT STEP 15 all clipped            hash=01fbd2dfd4a195d6 verts=24736 calls=1508 state=526e90af039939a3 draws=1508
+     rd3off STEP 15 all clipped            hash=01fbd2dfd4a195d6 verts=24736 calls=1508 state=565dfa7ae950bad3 draws=1508
+STAT STEP 16 w=0 volume clipped     hash=c2fe65b598a6619a verts=24998 calls=1572 state=b443c7efc396bba3 draws=1572
+     rd3off STEP 16 w=0 volume clipped     hash=c2fe65b598a6619a verts=24998 calls=1572 state=ec01c1118149abd3 draws=1572
+STAT STEP 17 ushort indices         hash=ad9a49d4d0aeffea verts=25578 calls=1630 state=da7d67f40f499b33 draws=1630
+     rd3off STEP 17 ushort indices         hash=ad9a49d4d0aeffea verts=25578 calls=1630 state=0351a880c9c2c6ab draws=1630
+STAT STEP 18 lighting eye coords    hash=fd26d014fa34bae2 verts=26130 calls=1680 state=a069bfe6761dcfc3 draws=1680
+     rd3off STEP 18 lighting eye coords    hash=fd26d014fa34bae2 verts=26130 calls=1680 state=8d1237beadd1fec3 draws=1680
+STAT STEP 19 mapped write between   hash=4e145157583b0267 verts=26952 calls=1761 state=78f10fca44cd97a2 draws=1761
+     rd3off STEP 19 mapped write between   hash=4e145157583b0267 verts=26952 calls=1761 state=30ee3743211f17e5 draws=1761
+STAT STEP 20 a b a                  hash=df39096227c7fcf1 verts=27800 calls=1821 state=d7e54b9569b00282 draws=1821
+     rd3off STEP 20 a b a                  hash=df39096227c7fcf1 verts=27800 calls=1821 state=58a7cd46687636d5 draws=1821
+STAT STEP 21 two clip planes        hash=dd8a88785503f651 verts=28034 calls=1859 state=19471f8424142cb2 draws=1859
+     rd3off STEP 21 two clip planes        hash=dd8a88785503f651 verts=28034 calls=1859 state=6e44160b52db362d draws=1859
+STAT STEP 22 clipper-changed code   hash=902a6d4c611af225 verts=28046 calls=1863 state=53bd5a962557f1d2 draws=1863
+     rd3off STEP 22 clipper-changed code   hash=902a6d4c611af225 verts=28046 calls=1863 state=090c9bf4745a68bd draws=1863
+STAT STEP 23 dot3 vertex reused     hash=31ddd3e6f53840f1 verts=28808 calls=1941 state=5cc000c921a5dd22 draws=1941
+     rd3off STEP 23 dot3 vertex reused     hash=31ddd3e6f53840f1 verts=28808 calls=1941 state=d159e3f8c505fbdd draws=1941
+STAT STEP 24 dot3 palette reused    hash=400d4e3f9aac63bf verts=29690 calls=1971 state=ca53e47531290cea draws=1971
+     rd3off STEP 24 dot3 palette reused    hash=400d4e3f9aac63bf verts=29690 calls=1971 state=5cface63b4278c75 draws=1971
+STAT STEP 25 cube skip between      hash=e1b07aea4066979d verts=30444 calls=2019 state=8f237d580c989c52 draws=2019
+     rd3off STEP 25 cube skip between      hash=e1b07aea4066979d verts=30444 calls=2019 state=5a7cf2628aa3a67d draws=2019
+STAT STEP 26 two-sided stencil      hash=cd7f77629815f895 verts=30904 calls=2135 state=170d21c59da8f5ca draws=2135
+     rd3off STEP 26 two-sided stencil      hash=cd7f77629815f895 verts=30904 calls=2135 state=9d1a0e5ad7dda18d draws=2135
+-- this build vs the reference, RETROGL_DOT3=skip (passes drawn after dropped ones): d3skip vs rd3skip
+STAT STEP 01 fill                   hash=62f075740722338d verts=2607 calls=144 state=0dc67273a8df3783 draws=144
+     rd3skip STEP 01 fill                   hash=62f075740722338d verts=2607 calls=144 state=4a85c2bba1fef483 draws=144
+     first non-palette state difference at draw 1: grDepthBufferMode ('2',) vs ('1',)
+STAT STEP 02 3 passes gathered      hash=3c0449890461d7bb verts=3714 calls=213 state=1d783923663717c2 draws=213
+     rd3skip STEP 02 3 passes gathered      hash=3c0449890461d7bb verts=3714 calls=213 state=8c019e1973f7cef5 draws=213
+STAT STEP 03 3 passes rebased       hash=a2de0ffac5d5e9d1 verts=4911 calls=240 state=f40bf55cce3b62c3 draws=240
+     rd3skip STEP 03 3 passes rebased       hash=a2de0ffac5d5e9d1 verts=4911 calls=240 state=9e95abda25d7fd43 draws=240
+STAT STEP 04 2 passes range         hash=e9dca351aa1b6e95 verts=9815 calls=500 state=18e9cc05fbc5dc23 draws=500
+     rd3skip STEP 04 2 passes range         hash=e9dca351aa1b6e95 verts=9815 calls=500 state=e18987465c69f113 draws=500
+STAT STEP 05 matrix between         hash=358a7e8e908d7596 verts=10850 calls=577 state=71dd8af94fc8d2a2 draws=577
+     rd3skip STEP 05 matrix between         hash=358a7e8e908d7596 verts=10850 calls=577 state=1c8ede1967b4ca65 draws=577
+STAT STEP 06 subdata between        hash=1ec251feb3ae4dd7 verts=11887 calls=655 state=34683d5ddce0da92 draws=655
+     rd3skip STEP 06 subdata between        hash=1ec251feb3ae4dd7 verts=11887 calls=655 state=1c7d2a244b643b9d draws=655
+STAT STEP 07 bufferdata between     hash=8b79dc5605b07837 verts=12571 calls=711 state=4be7673e986e4dd2 draws=711
+     rd3skip STEP 07 bufferdata between     hash=8b79dc5605b07837 verts=12571 calls=711 state=dafefec0c4b236bd draws=711
+STAT STEP 08 client memory          hash=c45bc1037d6d8eff verts=13323 calls=733 state=75b5e50da29ea082 draws=733
+     rd3skip STEP 08 client memory          hash=c45bc1037d6d8eff verts=13323 calls=733 state=3177713f427655d5 draws=733
+STAT STEP 09 drawarrays             hash=a6fe8403d9a00043 verts=13643 calls=837 state=818711953ee5dd42 draws=837
+     rd3skip STEP 09 drawarrays             hash=a6fe8403d9a00043 verts=13643 calls=837 state=cb35e530236b05b5 draws=837
+STAT STEP 10 drawrangeelements      hash=5f305c677a062beb verts=18049 calls=1059 state=b66aa28fe3d133b2 draws=1059
+     rd3skip STEP 10 drawrangeelements      hash=5f305c677a062beb verts=18049 calls=1059 state=ea6354f12c21f6ad draws=1059
+STAT STEP 11 clip plane             hash=993275df4d6d07f5 verts=19018 calls=1166 state=e914a883c84524b3 draws=1166
+     rd3skip STEP 11 clip plane             hash=993275df4d6d07f5 verts=19018 calls=1166 state=86df0dcf6152f86b draws=1166
+STAT STEP 12 depth range            hash=ea2fba440262d584 verts=19927 calls=1247 state=57b1235f3a56df12 draws=1247
+     rd3skip STEP 12 depth range            hash=ea2fba440262d584 verts=19927 calls=1247 state=3678cf94ef2dc4dd draws=1247
+STAT STEP 13 locked arrays          hash=d4378ea88604f7d4 verts=24141 calls=1457 state=8e61eb650d233022 draws=1457
+     rd3skip STEP 13 locked arrays          hash=d4378ea88604f7d4 verts=24141 calls=1457 state=7ea30eec3faf9325 draws=1457
+STAT STEP 14 immediate between      hash=01fbd2dfd4a195d6 verts=24736 calls=1508 state=526e90af039939a3 draws=1508
+     rd3skip STEP 14 immediate between      hash=01fbd2dfd4a195d6 verts=24736 calls=1508 state=565dfa7ae950bad3 draws=1508
+STAT STEP 15 all clipped            hash=01fbd2dfd4a195d6 verts=24736 calls=1508 state=526e90af039939a3 draws=1508
+     rd3skip STEP 15 all clipped            hash=01fbd2dfd4a195d6 verts=24736 calls=1508 state=565dfa7ae950bad3 draws=1508
+STAT STEP 16 w=0 volume clipped     hash=c2fe65b598a6619a verts=24998 calls=1572 state=b443c7efc396bba3 draws=1572
+     rd3skip STEP 16 w=0 volume clipped     hash=c2fe65b598a6619a verts=24998 calls=1572 state=ec01c1118149abd3 draws=1572
+STAT STEP 17 ushort indices         hash=ad9a49d4d0aeffea verts=25578 calls=1630 state=da7d67f40f499b33 draws=1630
+     rd3skip STEP 17 ushort indices         hash=ad9a49d4d0aeffea verts=25578 calls=1630 state=0351a880c9c2c6ab draws=1630
+STAT STEP 18 lighting eye coords    hash=fd26d014fa34bae2 verts=26130 calls=1680 state=a069bfe6761dcfc3 draws=1680
+     rd3skip STEP 18 lighting eye coords    hash=fd26d014fa34bae2 verts=26130 calls=1680 state=8d1237beadd1fec3 draws=1680
+STAT STEP 19 mapped write between   hash=4e145157583b0267 verts=26952 calls=1761 state=78f10fca44cd97a2 draws=1761
+     rd3skip STEP 19 mapped write between   hash=4e145157583b0267 verts=26952 calls=1761 state=30ee3743211f17e5 draws=1761
+STAT STEP 20 a b a                  hash=df39096227c7fcf1 verts=27800 calls=1821 state=d7e54b9569b00282 draws=1821
+     rd3skip STEP 20 a b a                  hash=df39096227c7fcf1 verts=27800 calls=1821 state=58a7cd46687636d5 draws=1821
+STAT STEP 21 two clip planes        hash=dd8a88785503f651 verts=28034 calls=1859 state=19471f8424142cb2 draws=1859
+     rd3skip STEP 21 two clip planes        hash=dd8a88785503f651 verts=28034 calls=1859 state=6e44160b52db362d draws=1859
+STAT STEP 22 clipper-changed code   hash=902a6d4c611af225 verts=28046 calls=1863 state=53bd5a962557f1d2 draws=1863
+     rd3skip STEP 22 clipper-changed code   hash=902a6d4c611af225 verts=28046 calls=1863 state=090c9bf4745a68bd draws=1863
+STAT STEP 23 dot3 vertex reused     hash=c3b1e5a5800cbcbd verts=28554 calls=1915 state=e2f1cff3530c7a6a draws=1915
+     rd3skip STEP 23 dot3 vertex reused     hash=c3b1e5a5800cbcbd verts=28554 calls=1915 state=ad07e60989e2292d draws=1915
+STAT STEP 24 dot3 palette reused    hash=14b73b85dc71029d verts=29142 calls=1935 state=0a8a72f5db93af92 draws=1935
+     rd3skip STEP 24 dot3 palette reused    hash=14b73b85dc71029d verts=29142 calls=1935 state=692e0ac89aa14e15 draws=1935
+STAT STEP 25 cube skip between      hash=d9017204383a3fef verts=29896 calls=1983 state=8f854977ac6daa22 draws=1983
+     rd3skip STEP 25 cube skip between      hash=d9017204383a3fef verts=29896 calls=1983 state=3594c98ee9407205 draws=1983
+STAT STEP 26 two-sided stencil      hash=53b81c2c26745957 verts=30356 calls=2099 state=a01fd2978e83245a draws=2099
+     rd3skip STEP 26 two-sided stencil      hash=53b81c2c26745957 verts=30356 calls=2099 state=f0906254db9075e5 draws=2099
+v3on totals: keyed/reused/transformed/client/other/dropped = (48, 18, 30, 2, 0, 0) (expected (48, 18, 30, 2, 0, 0)); 4152 vertices not transformed again
+d3on totals: keyed/reused/transformed/client/other/dropped = (59, 25, 34, 2, 0, 0) (expected (59, 24, 34, 2, 0, 1)); 5384 vertices not transformed again
+  v3off tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+  v3on  tnl reuse: RETROGL_TNL_REUSE=1 - on in every process: a draw that transforms the same buffer-object vertices with the same transform, clip planes and viewport as the draw before it reuses that draw's clip coordinates, projected coordinates and clip c
+  v3on  tnl reuse totals: RETROGL_TNL_REUSE=1 (this context) - 48 draw(s) keyed: 18 reused the draw before's transformed positions (4152 vertices not transformed again), 30 transformed (a new key), 0 dropped before the transform (the RETROGL_DOT3/CUBEMAP ski
+  v3d3  tnl reuse: RETROGL_TNL_REUSE=doom3 - off (this process is not in RETROGL_EMULATE's scope): every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+  d3off tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+  d3on  tnl reuse: RETROGL_TNL_REUSE=doom3 - on (this process is in RETROGL_EMULATE's scope): but nothing can be keyed: RETROGL_VBO withholds vertex buffers from this process, so its vertices are in its own memory, and only buffer-object vertices are keyed (
+  d3on  tnl reuse totals: RETROGL_TNL_REUSE=doom3 (this context) - 59 draw(s) keyed: 25 reused the draw before's transformed positions (5384 vertices not transformed again), 34 transformed (a new key), 0 dropped before the transform (the RETROGL_DOT3/CUBEMAP
+d3off doom3 totals: dot3_palette=2, palettes=2, kept=0, skip=0, nopal=0, vertex_only=1, cube_faces=6, cube_dropped=0, s2_walked=2, s2_soft=0
+d3on doom3 totals: dot3_palette=2, palettes=2, kept=0, skip=0, nopal=0, vertex_only=1, cube_faces=6, cube_dropped=0, s2_walked=2, s2_soft=0
+d3skip doom3 totals: dot3_palette=0, palettes=0, kept=0, skip=2, nopal=0, vertex_only=0, cube_faces=6, cube_dropped=0, s2_walked=2, s2_soft=0
+tnlreuse_wine: FAILED: Glide state differs at 01 (rv3off); Glide state differs at 02 (rv3off); Glide state differs at 03 (rv3off); Glide state differs at 04 (rv3off); Glide state differs at 05 (rv3off); Glide state differs at 06 (rv3off); Glide state differs at 07 (rv3off); Glide state differs at 08 (rv3off); Glide state differs at 09 (rv3off); Glide state differs at 10 (rv3off); Glide state differs at 11 (rv3off); Glide state differs at 12 (rv3off); Glide state differs at 13 (rv3off); Glide state differs at 14 (rv3off); Glide state differs at 15 (rv3off); Glide state differs at 16 (rv3off); Glide state differs at 17 (rv3off); Glide state differs at 18 (rv3off); Glide state differs at 19 (rv3off); Glide state differs at 20 (rv3off); Glide state differs at 21 (rv3off); Glide state differs at 22 (rv3off); Glide state differs at 01 (rd3off); Glide state differs at 02 (rd3off); Glide state differs at 03 (rd3off); Glide state differs at 04 (rd3off); Glide state differs at 05 (rd3off); Glide state differs at 06 (rd3off); Glide state differs at 07 (rd3off); Glide state differs at 08 (rd3off); Glide state differs at 09 (rd3off); Glide state differs at 10 (rd3off); Glide state differs at 11 (rd3off); Glide state differs at 12 (rd3off); Glide state differs at 13 (rd3off); Glide state differs at 14 (rd3off); Glide state differs at 15 (rd3off); Glide state differs at 16 (rd3off); Glide state differs at 17 (rd3off); Glide state differs at 18 (rd3off); Glide state differs at 19 (rd3off); Glide state differs at 20 (rd3off); Glide state differs at 21 (rd3off); Glide state differs at 22 (rd3off); Glide state differs at 23 (rd3off); Glide state differs at 24 (rd3off); Glide state differs at 25 (rd3off); Glide state differs at 26 (rd3off); Glide state differs at 01 (rd3skip); Glide state differs at 02 (rd3skip); Glide state differs at 03 (rd3skip); Glide state differs at 04 (rd3skip); Glide state differs at 05 (rd3skip); Glide state differs at 06 (rd3skip); Glide state differs at 07 (rd3skip); Glide state differs at 08 (rd3skip); Glide state differs at 09 (rd3skip); Glide state differs at 10 (rd3skip); Glide state differs at 11 (rd3skip); Glide state differs at 12 (rd3skip); Glide state differs at 13 (rd3skip); Glide state differs at 14 (rd3skip); Glide state differs at 15 (rd3skip); Glide state differs at 16 (rd3skip); Glide state differs at 17 (rd3skip); Glide state differs at 18 (rd3skip); Glide state differs at 19 (rd3skip); Glide state differs at 20 (rd3skip); Glide state differs at 21 (rd3skip); Glide state differs at 22 (rd3skip); Glide state differs at 23 (rd3skip); Glide state differs at 24 (rd3skip); Glide state differs at 25 (rd3skip); Glide state differs at 26 (rd3skip); d3on: the ICD's totals are not the probe's expectation; d3on: the creation line is not "tnl reuse: RETROGL_TNL_REUSE=doom3 - on (this process is in RETROGL_EMULATE's scope): a draw"; d3off: cube_dropped=0 - the DOOM 3 step for it did not take its path; d3on: cube_dropped=0 - the DOOM 3 step for it did not take its path; d3skip: cube_dropped=0 - the DOOM 3 step for it did not take its path
+rc=1

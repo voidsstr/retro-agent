@@ -1,0 +1,21 @@
+nv10s5_d3wine: nv10s0e_d3wine.sh copied to /tmp/claude-1000/s/853737761776/scratchpad/icd0108/d3w/nv10s5_d3wine_ratio.sh (HERE, RETROGL_NV10=ratio, container nv10s5-d3-<n>, the 1.3.1 exe; nothing else changed)
+nv10s0e: run 1 done:
+icd 2a627af581df26de0f240320f9d9705a 3059590 /tmp/claude-1000/s/853737761776/scratchpad/icd0108/dlls/opengl32_retail_v0.1.108-int_2a627af5.dll
+arm icd, cfg wait 2300;vid_restart;wait 120;quit
+opengl32.dll in the tree 2a627af581df26de0f240320f9d9705a
+glide3x.dll (recorder) 88d02ced62d8b9efdc37d7c0d1079512
+DOOM3.exe aeb70394c2fb93a8d16b727c66fcaf38
+frames 2300, trace MB 1000, image retro-wine-gl:bookworm d1b913d86a3c
+quitwait 90 s, MESA_DEBUG 0
+doom3: exited rc=0 after 155s
+total 2152
+total 1028284
+drwxrwxr-x 2 voidsstr voidsstr        160 Dec 24 05:01 .
+drwxrwxr-x 5 voidsstr voidsstr        160 Dec 24 04:58 ..
+-rw-r--r-- 1 voidsstr voidsstr 1052804054 Dec 24 04:59 nv10.trace
+-rw-r--r-- 1 voidsstr voidsstr      13128 Dec 24 05:01 qconsole.log
+-rw-r--r-- 1 voidsstr voidsstr     126497 Dec 24 05:01 retrogl.log
+-rwxrwxr-x 1 voidsstr voidsstr       3295 Dec 24 04:58 run.sh
+-rw-rw-r-- 1 voidsstr voidsstr        963 Dec 24 05:01 run.txt
+-rw-r--r-- 1 voidsstr voidsstr       1342 Dec 24 04:58 wine.out
+harness rc=0

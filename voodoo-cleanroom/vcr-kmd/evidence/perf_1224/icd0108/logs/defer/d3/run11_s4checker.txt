@@ -1,0 +1,50 @@
+nv10_trace_check (S0e): exe DOOM3.exe, RETROGL_NV10=ratio, cap 1000 MB
+tail: capped
+records: C 3194206, D 374914, K 2040, N 319996, S 336292, T 1, X 15
+views (clears with the depth bit) 130, stencil-only clears (shadowed lights) 1775, light segments checked 1775
+combiner calls: CombinerInputNV 889703, CombinerOutputNV 507241, CombinerParameterfvNV 127223, CombinerParameteriNV 320261, Disable 4683, Enable 4684, FinalCombinerInputNV 1340408, GetIntegerv 3; with an earlier error pending (err=?): 205860, first at seq 2444616
+replay: 319996 N line(s), 5222070 field(s) compared and 24 seeded from them; chg judged on 3194199 call(s), 7 not judgeable (the state was unknown); 0 model reset(s); 0 field(s) compared at draws
+programs drawn (fixture pass, P3/P5 variant): P1 - x65223, P2 - x65223, P3/P5 ignore x127223, P4 - x62327
+programs set: P1 - x65223, P2 - x65223, P3/P5 ignore x127487, P4 - x62327; set without a draw: P3/P5 ignore x264; loop calls 127223
+fixture programs never drawn: A, P3/P5 modulate, P3/P5 inverse
+draws under combiners 319996 (combiners off 54918): kinds bump_l 65223, color 127223, falloff 65223, spec 62327; color ignore 127223; why s2 319996; act cull 4174, p1 65223, p2 62736, p2v 2487, p35 125136, p4 60240; soft 0; unclassified 0
+acts by kind: bump_l p2 x62736, bump_l p2v x2487, color cull x2087, color p35 x125136, falloff p1 x65223, spec cull x2087, spec p4 x60240
+state checked (design section 2): bump_l 65223, color 127223, falloff 65223, spec 62327
+lists (Enable..Disable, by depth kind and stencil function): list ALWAYS x1653, list GEQUAL x2593, translucent ALWAYS x437; draws list 311942, translucent 8054
+P2 primary colour: 0,0,0,1 x65223
+combiners off: shadow 21267; blend lights, unit-1 current: none; fog lights, depth: none
+combiners off with texgen (named | u0 | texgen | u1 | texgen | blend | depth):
+       176  - | cube | r:refl s:refl t:refl | off |  | on,DST_ALPHA,ONE | on,LEQUAL,1
+array strides (pass, array, GL stride, byte stride):
+     29967  bump_l tc0 stride 8 bytes 8
+     35256  bump_l tc0 stride 60 bytes 60
+     65223  bump_l tc1 stride 12 bytes 12
+     59455  color tc0 stride 8 bytes 8
+     67768  color tc0 stride 60 bytes 60
+     29528  spec tc0 stride 8 bytes 8
+     32799  spec tc0 stride 60 bytes 60
+     32799  spec tc1 stride 0 bytes 16
+     29528  spec tc1 stride 16 bytes 16
+totals line (whole run): draws 4331098: falloff 912458, bump_l 912458, spec 799808, amb 0, color 1706374 (modulate 0, inverse 0, ignore 1706374), unknown 0; soft 0, to software 0, other 0, unclassified 0, unknown programs none - capped trace: each count may only be below the totals line (the rest was not recorded)
+totals line stage: S4; programs line: drawn p1 912458, a 0, av 0, p35 1679815, p2 805056, p2v 107402; p4 line: drawn 773331
+CHECKS:
+  format      pass
+  errors      pass
+  programs    pass
+  replay      pass
+  kinds       FAIL x64414
+      seq 235: act=p4 in the ratio mode: S4 draws P4 with its lobe in the flat mode only
+      seq 304: act=p4 in the ratio mode: S4 draws P4 with its lobe in the flat mode only
+      seq 369: act=p4 in the ratio mode: S4 draws P4 with its lobe in the flat mode only
+      seq 434: act=cull under combiners
+      seq 449: act=cull under combiners
+  state       pass
+  lists       pass
+  p2colour    pass
+  blendlight  pass
+  foglight    pass
+  lightlike   pass
+  totals      FAIL x1
+      seq -: the totals line: S1's acts 0 + unclassified 0 + programs 4278062, not its 4331098 draws
+RESULT: FAIL (kinds, totals)
+rc=1

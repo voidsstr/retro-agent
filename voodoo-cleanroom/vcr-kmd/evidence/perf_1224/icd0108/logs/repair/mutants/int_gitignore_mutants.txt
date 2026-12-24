@@ -1,0 +1,9 @@
+# test_icd_0108_int_source.py::test_int_the_evidence_folder_holds_what_its_md5sums_say against two .gitignore mutants (review repair finding 1), 2026-12-24T18:52:30Z
+# the evidence folder's .gitignore is overwritten for one run each and put back; md5 before: 5fe2f1308c3151743e5d2a193c8ddcfc
+# RED = the test does not pass with the mutant in place
+RED  G1: .gitignore = '*.dll' - the integration phase's own .gitignore (logs/build/ and logs/defer/build/ left to voodoo-cleanroom/.gitignore's build/)
+      E       AssertionError: assert ['*.dll'] == ['*.dll', '!build/'] E          E         Right contains one more item: '!build/' 
+RED  G2: .gitignore = '!build/' - no *.dll line (the DLLs no longer ignored)
+      E       AssertionError: assert ['!build/'] == ['*.dll', '!build/'] E          E         At index 0 diff: '!build/' != '*.dll' 
+the file as it is (put back): PASSED python/test_icd_0108_int_source.py::test_int_the_evidence_folder_holds_what_its_md5sums_say ; md5 after: 5fe2f1308c3151743e5d2a193c8ddcfc
+summary: 2 RED of 2

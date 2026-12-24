@@ -1,0 +1,5 @@
+run 1: mode ratio, dll 2a627af581df26de0f240320f9d9705a, trace 1052804054 bytes md5 c7adce190be3fadee943546343fd9997 (kept for the key scan, then deleted)
+batch done
+run 1's trace deleted at 2026-12-24T10:04:11Z, after its key scan (logs/d3/keyscan_trace.txt) and both checkers
+run 2: mode flat, dll 2a627af581df26de0f240320f9d9705a, trace 1052804498 bytes md5 d8bc9bc96efe6e7f7bf1f72e0cf5b353 (key-scanned, then deleted after the checks)
+batch2 done

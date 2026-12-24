@@ -1,0 +1,6 @@
+genharness: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/tools/nv10s5_d3wine.sh (md5 577564a5584704969b64d740e70fe7e6)
+  replaced once: 'set -euo pipefail\nHERE="$(cd "$(dirname "$0")/.." && pwd)"'
+            by: 'set -euo pipefail\nHERE="/home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom"'
+  replaced once: '\'--name "nv10s2-s0e-$RUNNO"\': \'--name "nv10s5-d3-$RUNNO"\''
+            by: '\'--name "nv10s2-s0e-$RUNNO"\': \'--name "icd0108-d3-$RUNNO"\''
+genharness: wrote /tmp/claude-1000/s/853737761776/scratchpad/icd0108/wine/gen/nv10s5_d3wine_icd0108.sh (md5 9320a85848413db77291f992710896d8)

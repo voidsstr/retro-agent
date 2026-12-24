@@ -1,0 +1,10 @@
+d3off.out: out EQUAL (27 lines, 52 hashes); dump EQUAL (2135 lines)
+d3on.out: out EQUAL (27 lines, 52 hashes); dump EQUAL (2135 lines)
+d3skip.out: out EQUAL (27 lines, 52 hashes); dump EQUAL (2099 lines)
+rd3off.out: out EQUAL (27 lines, 52 hashes); dump EQUAL (2135 lines)
+rd3skip.out: out EQUAL (27 lines, 52 hashes); dump EQUAL (2099 lines)
+rv3off.out: out EQUAL (23 lines, 44 hashes); dump EQUAL (1863 lines)
+v3d3.out: out EQUAL (23 lines, 44 hashes); dump EQUAL (1863 lines)
+v3off.out: out EQUAL (23 lines, 44 hashes); dump EQUAL (1863 lines)
+v3on.out: out EQUAL (23 lines, 44 hashes); dump EQUAL (1863 lines)
+defercmp: 9 arm(s), 436 hash field(s) compared, 0 line(s) with another calls=, every out and dump EQUAL

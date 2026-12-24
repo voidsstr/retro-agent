@@ -1,0 +1,116 @@
+# Every command of the REPAIR phase (the review findings on lever D and the evidence), in order (clean-room
+# lane, 2026-12-24). Host, Wine and Docker only: no fleet box, no VM, no share write. NOT RUN ON SILICON.
+#   $W  = the retro-agent worktree, /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108
+#   $M  = the main clone, /home/voidsstr/development/retro-agent (READ through git archive only)
+#   $D  = the build tree, $W/voodoo-cleanroom/build/cand-0108;  $F = $D/build/retro3dfx-gl (the fork worktree)
+#   $E  = this evidence folder, $W/voodoo-cleanroom/vcr-kmd/evidence/perf_1224/icd0108
+#   $P  = the step folder, $W/voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124
+#   $S  = the scratch folder, /tmp/claude-1000/s/853737761776/scratchpad/icd0108 (removed at the end)
+#   $V  = ~/.retro-fleet/v5-builds/icd0108 (the build archive)
+
+## 0. after the host reboot: the state, before anything was redone
+git -C $W status --short; git -C $F log --oneline -8 --all; git -C $F status --short; cat $D/.buildnum
+    # fork at 413c1b2 (retro3dfx-0108-defer) and 15a6742 (retro3dfx-0108-int), git status 0 lines,
+    # .buildnum 107, no scratch folder of this phase, no container: the repair had not started
+
+## 1. finding 2 (glFlush): the fork commit 736d51c on retro3dfx-0108-defer (no integration finding:
+##    retro3dfx-0108-int stays 15a6742, nothing rebased or merged)
+python3 <replace script, each anchor asserted to occur once>   # fxdd.c: fxDDFlush + Driver.Flush = fxDDFlush;
+                                                              # fxdefer.h: FXDF_K_FLUSH's comment
+cd $F && git add src/mesa/drivers/glide/fxdd.c src/mesa/drivers/glide/fxdefer.h && git commit -q -F -   # -> 736d51c
+git -C $F status --short | wc -l                               # 0
+
+## 2. the release build 171734cf (logs/repair/build/)
+cd $D && ( time DRVSUFFIX=-defer MESA_LOG=$S/build/mesa_r3.log bash ./build-mesafx-retail.sh ) > $S/build/r3.out 2>&1
+    # rc 0, 171 compile lines (6ed90f9e's build log has 171 too: a full build)
+cp -p $D/out/opengl32_retail.dll $S/build/r3.dll; echo 107 > $D/.buildnum
+cd $F && <rm the build's 6 untracked *.o, each listed> && git checkout -- . && git status --short | wc -l   # 0
+cp -p $S/build/r3.dll $E/opengl32_retail_v0.1.108-defer_171734cf.dll; cp -p $S/build/r3.dll $V/<the same>; md5sum both
+gzip -n -9 -c $S/build/mesa_r3.log > $E/logs/repair/build/mesa_build_171734cf.log.gz
+bash $E/logs/tools/impmd5.sh <171734cf> <6ed90f9e> <int 2a627af5>        # all 8a3216ff (195 names)
+python3 -I $E/logs/tools/fdiff2.py <171734cf> <6ed90f9e>                  # -> build/fdiff_171734cf_vs_6ed90f9e.txt
+python3 -I $E/logs/tools/dllcheck.py <171734cf> <int 2a627af5> <6ed90f9e>  # -> build/dllcheck_171734cf.txt
+i686-w64-mingw32-nm + objdump -d of _fxSetupDDPointers and _fxDDFlush     # -> build/driver_flush_store.txt
+cd $V && md5sum *.dll > MD5SUMS && md5sum -c MD5SUMS
+
+## 3. finding 3 (coverage): the harness and the real test
+python3 $S/harness_edit.py tests/native/harness/icd_defer_real.c           # VBSIZE 2048, held_after, the draw_ok probe,
+                                                                           # after_glflush, makecurrent_null, fullstore
+python3 <scratch probes: tests/python/test_icd_defer_real.py's build/run on 736d51c and 413c1b2, then a debug copy of
+    fxtris.c printing every fxdf_push / NOFIT> # fullstore redesigned twice from what they showed: the first design never
+    # reached the FULL flush, the second compacted only with vo = 0; the third (A: alternating one-out fans and unclipped
+    # triangles; B: two-out triangles) compacts with live copies (vo 56, 24, 10, 6, 2) and reaches FULL once
+python3 $S/test_edit.py tests/python/test_icd_defer_real.py; python3 $S/rec.py   # RECORDED from a run of 736d51c
+cd $W/tests && PYTHONDONTWRITEBYTECODE=1 TMPDIR=$S/tmp python3 -m pytest -p no:cacheprovider --basetemp=$S/pt -rA -v \
+    python/test_icd_defer_real.py                                          # -> tests/pytest_defer_real.txt: 390 passed
+cd $W && PYTHONDONTWRITEBYTECODE=1 TMPDIR=$S/tmp python3 tests/python/test_icd_defer_real.py $E/logs/repair/tests
+    # -> tests/icd_defer_real_runs.txt (every configuration's SEQ lines; 13 mutants, each CAUGHT)
+python3 <compare> logs/defer/tests/icd_defer_real_runs.txt logs/repair/tests/icd_defer_real_runs.txt
+    # -> tests/old_sequences_unchanged.txt: 420 of 420 shared SEQ lines equal (hash, events, tris, viol)
+
+## 4. the source test (tests/python/test_icd_defer_source.py: PIN 736d51c, the chain of four, check_glflush,
+##    the DLL 171734cf, the runs log logs/repair/tests/, two new planted faults)
+python3 $S/src_edit.py tests/python/test_icd_defer_source.py
+cd $W && PYTHONDONTWRITEBYTECODE=1 TMPDIR=$S/tmp python3 tests/python/test_icd_defer_source.py $E/logs/repair/tests
+    # -> tests/icd_defer_source.txt: 29 planted faults CAUGHT; against logs/defer/tests/icd_defer_source.txt the census
+    # differs only by fxdd.c's line numbers (+14) and the glflush lines
+
+## 5. finding 1 (.gitignore)
+printf '*.dll\n!build/\n' > $E/.gitignore
+git -C $W check-ignore -v <a file in logs/build/, logs/defer/build/, logs/repair/build/, a DLL>   # only the DLL ignored
+git -C $W add --dry-run voodoo-cleanroom/vcr-kmd/evidence/perf_1224 | grep -c /build/              # 0 before, 20 after; no .dll
+
+## 6. Wine batch 5 on 171734cf (logs/repair/wine/batch5.sh: Y1-Y3 and their tnlreuse twins)
+cp -p $E/logs/defer/knobs/nv10s5_wine_knob.sh $E/logs/defer/knobs/tnlreuse_wine_knob.sh $S/wine/gen/   # verbatim
+cp -p <171734cf, 0.1.105 a73eb2b5 from $V, S4's 26623b36 and 0.1.106's 8b5f1da7 from ~/.retro-fleet/v5-builds/q2once-1223*> $S/dlls/; md5sum
+setsid nohup bash $S/wine/batch5.sh > $S/wine/log/batch5.out 2>&1 < /dev/null &
+cd $S/wine && python3 -I $E/logs/tools/armsum.py Y1 Y1t Y2 Y2t Y3 Y3t > $E/logs/repair/wine/arms_md5_batch5.txt
+python3 -I $E/logs/tools/armref.py $E/logs/wine/arms_md5.txt R1|R5 <batch5> Y1|Y1t        # -> wine/armref_R1_Y1, R5_Y1t
+python3 -I $E/logs/tools/armref.py $E/logs/defer/wine/arms_md5_batch4.txt V1|V1t|V2|V2t|V3|V3t <batch5> Y1|...|Y3t
+python3 -I $E/logs/tools/armref.py $E/logs/wine/arms_md5.txt R1 <batch5> Y2               # negative control (flat)
+diff <V2/V3/V1t's FAIL lines> <Y2/Y3/Y1t's>                                               # equal
+
+## 7. the step folder $P on the new DLL (DRY RUN only, never armed)
+sed -i 's/<6ed90f9e's md5 and short md5>/<171734cf's>/g; <413c1b2 -> 736d51c in two descriptions>' \
+    README.md run_step.sh defsum.py checks/icdpick_def.py checks/mkcells_def.py checks/mksyn_def.py
+sed -i <the same> tests/python/test_defer124_step.py
+cd $M && git archive 995ff447 -- client scripts voodoo-cleanroom/vcr-kmd/tools voodoo-cleanroom/vcr-kmd/evidence | tar -x -C $S/tree
+rsync -a --exclude '*.dll' --exclude 'dryrun/' --exclude 'dryrun_*.txt' $P/ $S/tree/<the step folder>/
+cd $S/tree && git init -q . && git add -A && git commit -q -m scratch && git rm -r -q --cached -- <the step folder>
+cd $S/tree && python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106/checks/guard.py <the step folder>/checks/icdpick_def.py --list A|B
+cd $S/tree && TMPDIR=$S/tmp PYTHONDONTWRITEBYTECODE=1 bash voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/checks/dryrun.sh
+    # both steps: DRY RUN OK
+cp -p $S/tree/<the step folder>/dryrun_a.txt $S/tree/<the step folder>/dryrun_b.txt $P/
+cd $P && <the README's MD5SUMS recipe, 171734cf's line first> && md5sum -c --ignore-missing --quiet MD5SUMS   # 37 lines
+rsync -a --exclude '*.dll' --exclude 'dryrun/' $P/ $S/tree/<the step folder>/; rm -rf <the tree's checks/__pycache__>
+cd $W && TMPDIR=$S/tmp PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -p no:cacheprovider -rA -v tests/python/test_defer124_step.py
+    # 10 passed, 6 skipped loudly (pgosum.py is not in this worktree's base)
+cd $W && ... DEFER124_TREE=$S/tree python3 -m pytest ... tests/python/test_defer124_step.py                 # 16 passed
+cd $S && PYTHONDONTWRITEBYTECODE=1 TMPDIR=$S/tmp python3 $E/logs/tools/defer124_test_mutants.py $W $S/tree \
+    $E/logs/repair/mutants/defer124_test_mutants.txt                                     # 30 RED, 0 not proven
+
+## 8. DOOM 3 1.3.1 demo1 under Wine, runs 15 and 16 on 171734cf (logs/repair/d3/d3repair.sh)
+cp -p $E/logs/defer/d3/nv10s5_d3wine_defer.sh $S/wine/gen/                                 # verbatim
+setsid nohup bash $S/wine/d3repair.sh > $S/d3chk/d3repair.out 2>&1 < /dev/null &
+#   in the script: a fresh scratch game copy, then per run the harness, S5's and S4's checkers, keyscan_s0e.py on the
+#   trace and four logs (counts only), the trace deleted
+python3 -I $E/logs/tools/d3cmp.py run15|run16_check.json $E/logs/d3/run1_check.json       # -> d3/d3cmp_run1{5,6}_vs_int1.txt
+python3 -I $E/logs/tools/d3cmp.py run15_check.json $E/logs/defer/d3/run13_check.json      # -> d3/d3cmp_run15_vs_run13.txt
+python3 -I $E/logs/tools/d3cmp.py run16_check.json $E/logs/defer/d3/run14_check.json      # -> d3/d3cmp_run16_vs_run14.txt
+python3 -I $E/logs/tools/d3cmp.py run15_check.json $E/logs/d3/run2_check.json             # negative control: 40 OUT
+rm -rf $S/d3w                                                                              # -> d3/cleanup.txt
+
+## 9. the source test's mutation check (logs/tools/defer_source_mutants_repair.py: the original's copy, pointed
+##    at the chain of four, RUNS_LOG, the glflush planted faults and the superseded DLL), after an interim MD5SUMS
+cd $E && find . -type f ! -name '*.dll' ! -name MD5SUMS ! -path '*/__pycache__/*' | sort | sed 's#^\./##' | xargs md5sum > MD5SUMS
+cd $W && PYTHONDONTWRITEBYTECODE=1 TMPDIR=$S/mut python3 $E/logs/tools/defer_source_mutants_repair.py $W \
+    $E/logs/repair/mutants/source_test_mutants.txt
+    # (a first start before the interim MD5SUMS was stopped at once - its MD5SUMS baseline could not pass;
+    # glide3rec_gen.py read 262b2884... after)
+
+## 10. the end: README, MD5SUMS, the key scan, the final test runs (logs/repair/tests/final_runs.txt), cleanup
+cd $E && find . -type f ! -name '*.dll' ! -name MD5SUMS ! -path '*/__pycache__/*' | sort | sed 's#^\./##' | xargs md5sum > MD5SUMS
+cd $W && python3 -I voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/s0e/keyscan_s0e.py --key \
+    /mnt/retro-share/Files/Games-Library/Doom3/base/doomkey $E $P tests/python/test_icd_defer_real.py \
+    tests/python/test_icd_defer_source.py tests/python/test_defer124_step.py tests/native/harness/icd_defer_real.c
+    # -> logs/repair/keyscan.txt (counts only)

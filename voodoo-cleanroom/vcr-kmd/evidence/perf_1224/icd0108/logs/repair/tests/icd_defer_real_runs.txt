@@ -1,0 +1,1047 @@
+clone /home/voidsstr/development/retro-agent/voodoo-cleanroom/build/retro3dfx-gl
+pin 736d51c3e57cdb8fc6b701e7f28aee34a8a62da7
+base 15a6742d316f4e704d1d498f260a1e7c0ed22c19
+kold 33b83ecc0cf0b1f989e5aab3364e13d10989412d
+prev 413c1b29eac9ee605f6567d3a9146f972a2ca95a
+== pin c0 env={} rc=0
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=ca5c25a7 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=75abcddb viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=4 strips=0 hash=5fd3fa7d viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=9859bda7 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=2 strips=0 hash=f11f2edc viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=4de9c4fb viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=d8e750c9 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=5 strips=0 hash=1a868773 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=7 strips=0 hash=bd2141af viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=82629094 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=a9d3b397 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=4c9193fd viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=1b936cbd viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6dbabf74 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=f754fb21 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22cfac45 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6c3f8787 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=9857b85d viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=c7792403 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=81e104d9 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=42eabb5b viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=3 strips=0 hash=6002a7de viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=12 strips=0 hash=684576c5 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=0582b1f2 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=aab0c739 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=600 strips=0 hash=0a11ee22 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=df230cc9 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ gridcull events=452 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=cd4ea973 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22bfa311 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=ad7f828c viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=401 strips=0 hash=584378a8 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+DONE sequences=31
+== pin c940 env={'RETROGL_DEFER': 940} rc=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=ca5c25a7 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=75abcddb viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=8 strips=0 hash=5fd3fa7d viol=0 defer=1 budget=940 held_at_end=0 holds=4 drains=0 splits=4 elig=4 copies=0 f_pipe=3 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=9859bda7 viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=4 strips=0 hash=f11f2edc viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=4de9c4fb viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=d8e750c9 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=8 strips=0 hash=1a868773 viol=0 defer=1 budget=940 held_at_end=0 holds=5 drains=0 splits=3 elig=3 copies=4 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=10 strips=0 hash=bd2141af viol=0 defer=1 budget=940 held_at_end=0 holds=7 drains=0 splits=3 elig=3 copies=8 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=82629094 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=1 splits=2 elig=1 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=a9d3b397 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=1 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=4c9193fd viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=1 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=1b936cbd viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=1 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=6dbabf74 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=2 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=f754fb21 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=1 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=22cfac45 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=1 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=6c3f8787 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=2 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=9857b85d viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=2 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=c7792403 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=2 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=81e104d9 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=2 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=42eabb5b viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=6 strips=0 hash=6002a7de viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=1 splits=3 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=14 strips=0 hash=684576c5 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=1 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=5 strips=0 hash=0582b1f2 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=3 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=aab0c739 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=1 f_state=1 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=1000 strips=0 hash=0a11ee22 viol=0 defer=1 budget=940 held_at_end=0 holds=600 drains=0 splits=400 elig=400 copies=400 f_pipe=200 f_state=0 f_draw=0 f_clear=0 f_swap=200 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=6 strips=0 hash=df230cc9 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ gridcull events=452 tris=414 lines=0 points=0 drawcalls=6 strips=0 hash=cd4ea973 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=22bfa311 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=2 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=ad7f828c viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=1 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=402 strips=0 hash=584378a8 viol=0 defer=1 budget=940 held_at_end=0 holds=401 drains=388 splits=1 elig=2 copies=600 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 totals: deferrals 463 (478 KB held), holds 1070, drained 390, splits 464, eligible runs 466, copied vertices 1012; flushes by site: pipe 221 state 4 draw 1 clear 0 swap 224 lfb 2 texdl 2 flush 4 ctx 5 query 0 full 0
+DONE sequences=31
+== pin c16384 env={'RETROGL_DEFER': 16384} rc=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=ca5c25a7 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=75abcddb viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=4 strips=0 hash=5fd3fa7d viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=9859bda7 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=2 strips=0 hash=f11f2edc viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=4de9c4fb viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=d8e750c9 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=5 strips=0 hash=1a868773 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=7 strips=0 hash=bd2141af viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=82629094 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=a9d3b397 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=4c9193fd viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=1b936cbd viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6dbabf74 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=f754fb21 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22cfac45 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6c3f8787 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=9857b85d viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=c7792403 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=81e104d9 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=42eabb5b viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=3 strips=0 hash=6002a7de viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=12 strips=0 hash=684576c5 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=0582b1f2 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=aab0c739 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=600 strips=0 hash=0a11ee22 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=df230cc9 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ gridcull events=452 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=cd4ea973 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22bfa311 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=ad7f828c viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=401 strips=0 hash=584378a8 viol=0 defer=1 budget=16384 held_at_end=0 holds=400 drains=98 splits=0 elig=1 copies=600 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=1
+LOG RETROGL_DEFER=16384 totals: deferrals 2 (26 KB held), holds 400, drained 98, splits 0, eligible runs 1, copied vertices 600; flushes by site: pipe 1 state 0 draw 0 clear 0 swap 0 lfb 0 texdl 0 flush 0 ctx 0 query 0 full 1
+DONE sequences=31
+== pin c940prof env={'RETROGL_DEFER': 940, 'FX_PROFILE': 1} rc=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=ca5c25a7 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=75abcddb viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=8 strips=0 hash=5fd3fa7d viol=0 defer=1 budget=940 held_at_end=0 holds=4 drains=0 splits=4 elig=4 copies=0 f_pipe=3 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=9859bda7 viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=4 strips=0 hash=f11f2edc viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=4de9c4fb viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=d8e750c9 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=8 strips=0 hash=1a868773 viol=0 defer=1 budget=940 held_at_end=0 holds=5 drains=0 splits=3 elig=3 copies=4 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=10 strips=0 hash=bd2141af viol=0 defer=1 budget=940 held_at_end=0 holds=7 drains=0 splits=3 elig=3 copies=8 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=82629094 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=1 splits=2 elig=1 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=a9d3b397 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=1 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=4c9193fd viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=1 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=1b936cbd viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=1 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=6dbabf74 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=2 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=f754fb21 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=1 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=22cfac45 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=1 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=6c3f8787 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=2 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=9857b85d viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=2 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=c7792403 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=2 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=81e104d9 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=2 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=42eabb5b viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=6 strips=0 hash=6002a7de viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=1 splits=3 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=14 strips=0 hash=684576c5 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=1 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=5 strips=0 hash=0582b1f2 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=3 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=aab0c739 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=1 f_state=1 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+LOG DEFER f=100 budget=940 defer/f=2 heldB/f=2104 holds/f=2 drained/f=0 splits/f=2 elig/f=2 copies/f=1 flush/f: pipe=0 state=0 draw=0 clear=0 swap=0 lfb=0 texdl=0 flush=0 ctx=0 query=0 full=0
+LOG B0 f=100 runs/f=2 elig/f=1 eligKB/f=5 allKB/f=5 tris/elig=31 clipdraws/f=0 clipped/f=0 rejected/f=0 kcyc_vtx/f=70 kcyc_emit/f=6 verts/f=192 VSZ=28
+LOG DEFER f=200 budget=940 defer/f=2 heldB/f=2128 holds/f=3 drained/f=0 splits/f=2 elig/f=2 copies/f=2 flush/f: pipe=1 state=0 draw=0 clear=0 swap=1 lfb=0 texdl=0 flush=0 ctx=0 query=0 full=0
+LOG B0 f=200 runs/f=2 elig/f=2 eligKB/f=4 allKB/f=4 tris/elig=30 clipdraws/f=1 clipped/f=1 rejected/f=0 kcyc_vtx/f=108 kcyc_emit/f=6 verts/f=180 VSZ=28
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=1000 strips=0 hash=0a11ee22 viol=0 defer=1 budget=940 held_at_end=0 holds=600 drains=0 splits=400 elig=400 copies=400 f_pipe=200 f_state=0 f_draw=0 f_clear=0 f_swap=200 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=6 strips=0 hash=df230cc9 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ gridcull events=452 tris=414 lines=0 points=0 drawcalls=6 strips=0 hash=cd4ea973 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=22bfa311 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=2 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=ad7f828c viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=1 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=402 strips=0 hash=584378a8 viol=0 defer=1 budget=940 held_at_end=0 holds=401 drains=388 splits=1 elig=2 copies=600 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 totals: deferrals 463 (478 KB held), holds 1070, drained 390, splits 464, eligible runs 466, copied vertices 1012; flushes by site: pipe 221 state 4 draw 1 clear 0 swap 224 lfb 2 texdl 2 flush 4 ctx 5 query 0 full 0
+DONE sequences=31
+== pin c0prof env={'FX_PROFILE': 1} rc=0
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=ca5c25a7 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=75abcddb viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=4 strips=0 hash=5fd3fa7d viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=9859bda7 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=2 strips=0 hash=f11f2edc viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=4de9c4fb viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=d8e750c9 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=5 strips=0 hash=1a868773 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=7 strips=0 hash=bd2141af viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=82629094 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=a9d3b397 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=4c9193fd viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=1b936cbd viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6dbabf74 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=f754fb21 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22cfac45 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6c3f8787 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=9857b85d viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=c7792403 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=81e104d9 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=42eabb5b viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=3 strips=0 hash=6002a7de viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=12 strips=0 hash=684576c5 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=0582b1f2 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=aab0c739 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG B0 f=100 runs/f=2 elig/f=1 eligKB/f=5 allKB/f=5 tris/elig=31 clipdraws/f=0 clipped/f=0 rejected/f=0 kcyc_vtx/f=102 kcyc_emit/f=6 verts/f=192 VSZ=28
+LOG B0 f=200 runs/f=2 elig/f=2 eligKB/f=4 allKB/f=4 tris/elig=30 clipdraws/f=1 clipped/f=1 rejected/f=0 kcyc_vtx/f=121 kcyc_emit/f=6 verts/f=180 VSZ=28
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=600 strips=0 hash=0a11ee22 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=df230cc9 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ gridcull events=452 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=cd4ea973 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22bfa311 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=ad7f828c viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=401 strips=0 hash=584378a8 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+DONE sequences=31
+== pin strips0 env={'RETROGL_STRIPS': 1} rc=0
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=ca5c25a7 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=75abcddb viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=4 strips=0 hash=5fd3fa7d viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=9859bda7 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=2 strips=0 hash=f11f2edc viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=4de9c4fb viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=d8e750c9 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=5 strips=0 hash=1a868773 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=7 strips=0 hash=bd2141af viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=82629094 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=a9d3b397 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=4c9193fd viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=1b936cbd viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6dbabf74 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=f754fb21 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22cfac45 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6c3f8787 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=9857b85d viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=c7792403 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=81e104d9 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=42eabb5b viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=3 strips=0 hash=6002a7de viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=12 strips=0 hash=684576c5 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=0582b1f2 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=aab0c739 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=600 strips=0 hash=0a11ee22 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=33 strips=16 hash=8dd68643 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ gridcull events=452 tris=414 lines=0 points=0 drawcalls=25 strips=16 hash=05ee8f25 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22bfa311 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=ad7f828c viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=401 strips=0 hash=584378a8 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+DONE sequences=31
+== pin strips940 env={'RETROGL_STRIPS': 1, 'RETROGL_DEFER': 940} rc=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=ca5c25a7 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=75abcddb viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=8 strips=0 hash=5fd3fa7d viol=0 defer=1 budget=940 held_at_end=0 holds=4 drains=0 splits=4 elig=4 copies=0 f_pipe=3 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=9859bda7 viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=4 strips=0 hash=f11f2edc viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=4de9c4fb viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=d8e750c9 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=8 strips=0 hash=1a868773 viol=0 defer=1 budget=940 held_at_end=0 holds=5 drains=0 splits=3 elig=3 copies=4 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=10 strips=0 hash=bd2141af viol=0 defer=1 budget=940 held_at_end=0 holds=7 drains=0 splits=3 elig=3 copies=8 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=82629094 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=1 splits=2 elig=1 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=a9d3b397 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=1 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=4c9193fd viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=1 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=1b936cbd viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=1 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=6dbabf74 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=2 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=f754fb21 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=1 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=22cfac45 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=1 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=6c3f8787 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=2 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=9857b85d viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=2 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=c7792403 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=2 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=81e104d9 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=2 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=42eabb5b viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=6 strips=0 hash=6002a7de viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=1 splits=3 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=14 strips=0 hash=684576c5 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=1 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=5 strips=0 hash=0582b1f2 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=3 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=aab0c739 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=1 f_state=1 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=1000 strips=0 hash=0a11ee22 viol=0 defer=1 budget=940 held_at_end=0 holds=600 drains=0 splits=400 elig=400 copies=400 f_pipe=200 f_state=0 f_draw=0 f_clear=0 f_swap=200 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=34 strips=16 hash=8dd68643 viol=0 defer=1 budget=940 held_at_end=0 holds=33 drains=26 splits=1 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ gridcull events=452 tris=414 lines=0 points=0 drawcalls=26 strips=16 hash=05ee8f25 viol=0 defer=1 budget=940 held_at_end=0 holds=25 drains=20 splits=1 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=22bfa311 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=2 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=ad7f828c viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=1 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=402 strips=0 hash=584378a8 viol=0 defer=1 budget=940 held_at_end=0 holds=401 drains=388 splits=1 elig=2 copies=600 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 totals: deferrals 463 (479 KB held), holds 1122, drained 436, splits 460, eligible runs 466, copied vertices 1012; flushes by site: pipe 221 state 4 draw 1 clear 0 swap 224 lfb 2 texdl 2 flush 4 ctx 5 query 0 full 0
+DONE sequences=31
+== pin cull0 env={'RETROGL_CULL': 1} rc=0
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=ca5c25a7 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=75abcddb viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=4 strips=0 hash=5fd3fa7d viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=9859bda7 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=2 strips=0 hash=f11f2edc viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=4de9c4fb viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=d8e750c9 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=5 strips=0 hash=1a868773 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=7 strips=0 hash=bd2141af viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=82629094 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=a9d3b397 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=4c9193fd viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=1b936cbd viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6dbabf74 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=f754fb21 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22cfac45 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6c3f8787 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=9857b85d viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=c7792403 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=81e104d9 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=42eabb5b viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=3 strips=0 hash=6002a7de viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=12 strips=0 hash=684576c5 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=0582b1f2 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=aab0c739 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=600 strips=0 hash=0a11ee22 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=df230cc9 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ gridcull events=260 tris=222 lines=0 points=0 drawcalls=3 strips=0 hash=7b65a825 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22bfa311 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=ad7f828c viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=401 strips=0 hash=584378a8 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+DONE sequences=31
+== pin cull940 env={'RETROGL_CULL': 1, 'RETROGL_DEFER': 940} rc=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=ca5c25a7 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=75abcddb viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=8 strips=0 hash=5fd3fa7d viol=0 defer=1 budget=940 held_at_end=0 holds=4 drains=0 splits=4 elig=4 copies=0 f_pipe=3 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=9859bda7 viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=4 strips=0 hash=f11f2edc viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=4de9c4fb viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=d8e750c9 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=8 strips=0 hash=1a868773 viol=0 defer=1 budget=940 held_at_end=0 holds=5 drains=0 splits=3 elig=3 copies=4 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=10 strips=0 hash=bd2141af viol=0 defer=1 budget=940 held_at_end=0 holds=7 drains=0 splits=3 elig=3 copies=8 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=82629094 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=1 splits=2 elig=1 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=a9d3b397 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=1 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=4c9193fd viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=1 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=1b936cbd viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=1 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=6dbabf74 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=2 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=f754fb21 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=1 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=22cfac45 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=1 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=6c3f8787 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=2 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=9857b85d viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=2 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=c7792403 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=2 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=81e104d9 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=2 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=42eabb5b viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=6 strips=0 hash=6002a7de viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=1 splits=3 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=14 strips=0 hash=684576c5 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=1 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=5 strips=0 hash=0582b1f2 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=3 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=aab0c739 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=1 f_state=1 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=1000 strips=0 hash=0a11ee22 viol=0 defer=1 budget=940 held_at_end=0 holds=600 drains=0 splits=400 elig=400 copies=400 f_pipe=200 f_state=0 f_draw=0 f_clear=0 f_swap=200 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=6 strips=0 hash=df230cc9 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ gridcull events=260 tris=222 lines=0 points=0 drawcalls=6 strips=0 hash=7b65a825 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=22bfa311 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=2 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=ad7f828c viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=1 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=402 strips=0 hash=584378a8 viol=0 defer=1 budget=940 held_at_end=0 holds=401 drains=388 splits=1 elig=2 copies=600 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 totals: deferrals 463 (478 KB held), holds 1070, drained 390, splits 464, eligible runs 466, copied vertices 1012; flushes by site: pipe 221 state 4 draw 1 clear 0 swap 224 lfb 2 texdl 2 flush 4 ctx 5 query 0 full 0
+DONE sequences=31
+== pin wdepth env={'RETROGL_TEST_WDEPTH': 1} rc=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=04b0276a viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=4575e052 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=4 strips=0 hash=53236458 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=609c8876 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=2 strips=0 hash=03d85281 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=a9b9fd90 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=8e6db972 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=5 strips=0 hash=8233a7a6 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=7 strips=0 hash=f66e8f2e viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=2c9ed351 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6989a654 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=b969d2a6 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=2f557012 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=60ba9703 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=2bfe769e viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=bb40105a viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=4f41d8b2 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=23a4970c viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=bf1f53ab viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=f8417a29 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=7fe660be viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=3 strips=0 hash=0c5f0923 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=12 strips=0 hash=925c8f8c viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=a63e5ca7 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=ad12c942 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=600 strips=0 hash=a33f037d viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=a9e854e0 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ gridcull events=452 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=bfaa9598 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=238b0138 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=65300d41 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=1 RETROGL_TEST_WHITE=0 (a test knob: the picture is wrong on purpose)
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=401 strips=0 hash=d6df7929 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+DONE sequences=31
+== pin white env={'RETROGL_TEST_WHITE': 1} rc=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=21953f95 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=61899991 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=4 strips=0 hash=3b483ebb viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=5968aedd viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=2 strips=0 hash=260bb37e viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=6c3df3ed viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=651d4847 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=5 strips=0 hash=63532409 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=7 strips=0 hash=27ce3025 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=aa91f716 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=d1024f3d viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=121159d3 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=1e1b774f viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=4122758e viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=f9a06e33 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6857d2b7 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=2af7f5fd viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=8c25fee3 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=4c1d7e47 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=976f7941 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=2fe00b6d viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=3 strips=0 hash=9bd31420 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=12 strips=0 hash=38bd50e7 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=29fd781c viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=b6d90c13 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=600 strips=0 hash=17cdf9ec viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=278c1b17 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ gridcull events=452 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=b19aad01 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=ee72259b viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=bcdea9ca viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=0 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=401 strips=0 hash=71219b9a viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+DONE sequences=31
+== pin white940 env={'RETROGL_TEST_WHITE': 1, 'RETROGL_DEFER': 940} rc=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=21953f95 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=61899991 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=8 strips=0 hash=3b483ebb viol=0 defer=1 budget=940 held_at_end=0 holds=4 drains=0 splits=4 elig=4 copies=0 f_pipe=3 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=5968aedd viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=4 strips=0 hash=260bb37e viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=6c3df3ed viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=651d4847 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=8 strips=0 hash=63532409 viol=0 defer=1 budget=940 held_at_end=0 holds=5 drains=0 splits=3 elig=3 copies=4 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=10 strips=0 hash=27ce3025 viol=0 defer=1 budget=940 held_at_end=0 holds=7 drains=0 splits=3 elig=3 copies=8 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=aa91f716 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=1 splits=2 elig=1 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=d1024f3d viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=1 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=121159d3 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=1 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=1e1b774f viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=1 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=4122758e viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=2 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=f9a06e33 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=1 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=6857d2b7 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=1 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=2af7f5fd viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=2 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=8c25fee3 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=2 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=4c1d7e47 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=2 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=976f7941 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=2 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=2fe00b6d viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=6 strips=0 hash=9bd31420 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=1 splits=3 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=14 strips=0 hash=38bd50e7 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=1 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=5 strips=0 hash=29fd781c viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=3 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=b6d90c13 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=1 f_state=1 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=1000 strips=0 hash=17cdf9ec viol=0 defer=1 budget=940 held_at_end=0 holds=600 drains=0 splits=400 elig=400 copies=400 f_pipe=200 f_state=0 f_draw=0 f_clear=0 f_swap=200 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=6 strips=0 hash=278c1b17 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ gridcull events=452 tris=414 lines=0 points=0 drawcalls=6 strips=0 hash=b19aad01 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=ee72259b viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=2 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=bcdea9ca viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=1 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=1 (a test knob: the picture is wrong on purpose)
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=402 strips=0 hash=71219b9a viol=0 defer=1 budget=940 held_at_end=0 holds=401 drains=388 splits=1 elig=2 copies=600 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 totals: deferrals 463 (478 KB held), holds 1070, drained 390, splits 464, eligible runs 466, copied vertices 1012; flushes by site: pipe 221 state 4 draw 1 clear 0 swap 224 lfb 2 texdl 2 flush 4 ctx 5 query 0 full 0
+DONE sequences=31
+== base c0 env={} rc=0
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=ca5c25a7 viol=0 defer=0
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=75abcddb viol=0 defer=0
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=4 strips=0 hash=5fd3fa7d viol=0 defer=0
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=9859bda7 viol=0 defer=0
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=2 strips=0 hash=f11f2edc viol=0 defer=0
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=4de9c4fb viol=0 defer=0
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=d8e750c9 viol=0 defer=0
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=5 strips=0 hash=1a868773 viol=0 defer=0
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=7 strips=0 hash=bd2141af viol=0 defer=0
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=82629094 viol=0 defer=0
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=a9d3b397 viol=0 defer=0
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=4c9193fd viol=0 defer=0
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=1b936cbd viol=0 defer=0
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6dbabf74 viol=0 defer=0
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=f754fb21 viol=0 defer=0
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22cfac45 viol=0 defer=0
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6c3f8787 viol=0 defer=0
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=9857b85d viol=0 defer=0
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=c7792403 viol=0 defer=0
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=81e104d9 viol=0 defer=0
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=42eabb5b viol=0 defer=0
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=3 strips=0 hash=6002a7de viol=0 defer=0
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=12 strips=0 hash=684576c5 viol=0 defer=0
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=0582b1f2 viol=0 defer=0
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=aab0c739 viol=0 defer=0
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=600 strips=0 hash=0a11ee22 viol=0 defer=0
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=df230cc9 viol=0 defer=0
+SEQ gridcull events=452 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=cd4ea973 viol=0 defer=0
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22bfa311 viol=0 defer=0
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=ad7f828c viol=0 defer=0
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=401 strips=0 hash=584378a8 viol=0 defer=0
+DONE sequences=31
+== base c0prof env={'FX_PROFILE': 1} rc=0
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=ca5c25a7 viol=0 defer=0
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=75abcddb viol=0 defer=0
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=4 strips=0 hash=5fd3fa7d viol=0 defer=0
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=9859bda7 viol=0 defer=0
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=2 strips=0 hash=f11f2edc viol=0 defer=0
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=4de9c4fb viol=0 defer=0
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=d8e750c9 viol=0 defer=0
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=5 strips=0 hash=1a868773 viol=0 defer=0
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=7 strips=0 hash=bd2141af viol=0 defer=0
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=82629094 viol=0 defer=0
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=a9d3b397 viol=0 defer=0
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=4c9193fd viol=0 defer=0
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=1b936cbd viol=0 defer=0
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6dbabf74 viol=0 defer=0
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=f754fb21 viol=0 defer=0
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22cfac45 viol=0 defer=0
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6c3f8787 viol=0 defer=0
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=9857b85d viol=0 defer=0
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=c7792403 viol=0 defer=0
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=81e104d9 viol=0 defer=0
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=42eabb5b viol=0 defer=0
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=3 strips=0 hash=6002a7de viol=0 defer=0
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=12 strips=0 hash=684576c5 viol=0 defer=0
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=0582b1f2 viol=0 defer=0
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=aab0c739 viol=0 defer=0
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=600 strips=0 hash=0a11ee22 viol=0 defer=0
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=df230cc9 viol=0 defer=0
+SEQ gridcull events=452 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=cd4ea973 viol=0 defer=0
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22bfa311 viol=0 defer=0
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=ad7f828c viol=0 defer=0
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=401 strips=0 hash=584378a8 viol=0 defer=0
+DONE sequences=31
+== base strips0 env={'RETROGL_STRIPS': 1} rc=0
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=ca5c25a7 viol=0 defer=0
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=75abcddb viol=0 defer=0
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=4 strips=0 hash=5fd3fa7d viol=0 defer=0
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=9859bda7 viol=0 defer=0
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=2 strips=0 hash=f11f2edc viol=0 defer=0
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=4de9c4fb viol=0 defer=0
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=d8e750c9 viol=0 defer=0
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=5 strips=0 hash=1a868773 viol=0 defer=0
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=7 strips=0 hash=bd2141af viol=0 defer=0
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=82629094 viol=0 defer=0
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=a9d3b397 viol=0 defer=0
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=4c9193fd viol=0 defer=0
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=1b936cbd viol=0 defer=0
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6dbabf74 viol=0 defer=0
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=f754fb21 viol=0 defer=0
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22cfac45 viol=0 defer=0
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6c3f8787 viol=0 defer=0
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=9857b85d viol=0 defer=0
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=c7792403 viol=0 defer=0
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=81e104d9 viol=0 defer=0
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=42eabb5b viol=0 defer=0
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=3 strips=0 hash=6002a7de viol=0 defer=0
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=12 strips=0 hash=684576c5 viol=0 defer=0
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=0582b1f2 viol=0 defer=0
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=aab0c739 viol=0 defer=0
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=600 strips=0 hash=0a11ee22 viol=0 defer=0
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=33 strips=16 hash=8dd68643 viol=0 defer=0
+SEQ gridcull events=452 tris=414 lines=0 points=0 drawcalls=25 strips=16 hash=05ee8f25 viol=0 defer=0
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22bfa311 viol=0 defer=0
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=ad7f828c viol=0 defer=0
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=401 strips=0 hash=584378a8 viol=0 defer=0
+DONE sequences=31
+== base cull0 env={'RETROGL_CULL': 1} rc=0
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=ca5c25a7 viol=0 defer=0
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=75abcddb viol=0 defer=0
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=4 strips=0 hash=5fd3fa7d viol=0 defer=0
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=9859bda7 viol=0 defer=0
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=2 strips=0 hash=f11f2edc viol=0 defer=0
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=4de9c4fb viol=0 defer=0
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=d8e750c9 viol=0 defer=0
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=5 strips=0 hash=1a868773 viol=0 defer=0
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=7 strips=0 hash=bd2141af viol=0 defer=0
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=82629094 viol=0 defer=0
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=a9d3b397 viol=0 defer=0
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=4c9193fd viol=0 defer=0
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=1b936cbd viol=0 defer=0
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6dbabf74 viol=0 defer=0
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=f754fb21 viol=0 defer=0
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22cfac45 viol=0 defer=0
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6c3f8787 viol=0 defer=0
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=9857b85d viol=0 defer=0
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=c7792403 viol=0 defer=0
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=81e104d9 viol=0 defer=0
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=42eabb5b viol=0 defer=0
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=3 strips=0 hash=6002a7de viol=0 defer=0
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=12 strips=0 hash=684576c5 viol=0 defer=0
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=0582b1f2 viol=0 defer=0
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=aab0c739 viol=0 defer=0
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=600 strips=0 hash=0a11ee22 viol=0 defer=0
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=df230cc9 viol=0 defer=0
+SEQ gridcull events=260 tris=222 lines=0 points=0 drawcalls=3 strips=0 hash=7b65a825 viol=0 defer=0
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22bfa311 viol=0 defer=0
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=ad7f828c viol=0 defer=0
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=401 strips=0 hash=584378a8 viol=0 defer=0
+DONE sequences=31
+== prev c0 env={} rc=0
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=ca5c25a7 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=75abcddb viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=4 strips=0 hash=5fd3fa7d viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=9859bda7 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=2 strips=0 hash=f11f2edc viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=4de9c4fb viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=d8e750c9 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=5 strips=0 hash=1a868773 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=7 strips=0 hash=bd2141af viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=82629094 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=a9d3b397 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=4c9193fd viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=1b936cbd viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6dbabf74 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=f754fb21 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22cfac45 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6c3f8787 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=9857b85d viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=c7792403 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=81e104d9 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=42eabb5b viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=3 strips=0 hash=6002a7de viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=12 strips=0 hash=684576c5 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=0582b1f2 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=aab0c739 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=600 strips=0 hash=0a11ee22 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=df230cc9 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ gridcull events=452 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=cd4ea973 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22bfa311 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=ad7f828c viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=401 strips=0 hash=584378a8 viol=0 defer=1 budget=0 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+DONE sequences=31
+== prev c940 env={'RETROGL_DEFER': 940} rc=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=ca5c25a7 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=75abcddb viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=8 strips=0 hash=5fd3fa7d viol=0 defer=1 budget=940 held_at_end=0 holds=4 drains=0 splits=4 elig=4 copies=0 f_pipe=3 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=9859bda7 viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=4 strips=0 hash=f11f2edc viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=4de9c4fb viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=d8e750c9 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=8 strips=0 hash=1a868773 viol=0 defer=1 budget=940 held_at_end=0 holds=5 drains=0 splits=3 elig=3 copies=4 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=10 strips=0 hash=bd2141af viol=0 defer=1 budget=940 held_at_end=0 holds=7 drains=0 splits=3 elig=3 copies=8 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=82629094 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=1 splits=2 elig=1 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=a9d3b397 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=1 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=4c9193fd viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=1 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=1b936cbd viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=1 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=6dbabf74 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=2 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=f754fb21 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=1 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=22cfac45 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=1 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=6c3f8787 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=1 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=9857b85d viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=2 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=c7792403 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=2 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=81e104d9 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=2 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=42eabb5b viol=0 defer=1 budget=940 held_at_end=0 holds=0 drains=0 splits=0 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=6 strips=0 hash=6002a7de viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=1 splits=3 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=14 strips=0 hash=684576c5 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=1 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=5 strips=0 hash=0582b1f2 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=3 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=aab0c739 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=1 f_state=1 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=1000 strips=0 hash=0a11ee22 viol=0 defer=1 budget=940 held_at_end=0 holds=600 drains=0 splits=400 elig=400 copies=400 f_pipe=200 f_state=0 f_draw=0 f_clear=0 f_swap=200 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=6 strips=0 hash=df230cc9 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ gridcull events=452 tris=414 lines=0 points=0 drawcalls=6 strips=0 hash=cd4ea973 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_glflush events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=54c9a495 viol=2 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0 first=glFlush_left_1_call(s)_held
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=ad7f828c viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=1 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=402 strips=0 hash=584378a8 viol=0 defer=1 budget=940 held_at_end=0 holds=401 drains=388 splits=1 elig=2 copies=600 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=940 totals: deferrals 463 (478 KB held), holds 1070, drained 390, splits 464, eligible runs 466, copied vertices 1012; flushes by site: pipe 222 state 4 draw 1 clear 0 swap 226 lfb 2 texdl 2 flush 1 ctx 5 query 0 full 0
+DONE sequences=31
+== prev c16384 env={'RETROGL_DEFER': 16384} rc=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=ca5c25a7 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ cva2state events=141 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=75abcddb viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=4 strips=0 hash=5fd3fa7d viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ under22 events=81 tris=44 lines=0 points=0 drawcalls=2 strips=0 hash=9859bda7 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ over23 events=83 tris=46 lines=0 points=0 drawcalls=2 strips=0 hash=f11f2edc viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ under29c events=96 tris=58 lines=0 points=0 drawcalls=2 strips=0 hash=4de9c4fb viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ over30c events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=d8e750c9 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ clip1 events=121 tris=84 lines=0 points=0 drawcalls=5 strips=0 hash=1a868773 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=7 strips=0 hash=bd2141af viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=82629094 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_texdl events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=a9d3b397 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_subrect events=112 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=4c9193fd viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_clear events=103 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=1b936cbd viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_swap events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6dbabf74 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_lfb events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=f754fb21 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_readpixels events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22cfac45 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_finish events=98 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=6c3f8787 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_dither events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=9857b85d viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ makecurrent events=167 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=c7792403 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ destroy events=132 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=81e104d9 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=42eabb5b viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ bigprim events=367 tris=330 lines=0 points=0 drawcalls=3 strips=0 hash=6002a7de viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ trislines events=107 tris=60 lines=10 points=0 drawcalls=12 strips=0 hash=684576c5 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ verts events=127 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=0582b1f2 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ ctx32 events=153 tris=90 lines=0 points=0 drawcalls=3 strips=0 hash=aab0c739 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ frames events=12436 tris=12200 lines=0 points=0 drawcalls=600 strips=0 hash=0a11ee22 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ grid events=451 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=df230cc9 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ gridcull events=452 tris=414 lines=0 points=0 drawcalls=3 strips=0 hash=cd4ea973 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ after_glflush events=97 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=22bfa311 viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ makecurrent_null events=99 tris=60 lines=0 points=0 drawcalls=2 strips=0 hash=ad7f828c viol=0 defer=1 budget=16384 held_at_end=0 holds=0 drains=0 splits=0 elig=0 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+LOG RETROGL_DEFER=16384 RETROGL_TEST_WDEPTH=0 RETROGL_TEST_WHITE=0
+SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=401 strips=0 hash=584378a8 viol=0 defer=1 budget=16384 held_at_end=0 holds=400 drains=98 splits=0 elig=1 copies=600 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=1
+LOG RETROGL_DEFER=16384 totals: deferrals 2 (26 KB held), holds 400, drained 98, splits 0, eligible runs 1, copied vertices 600; flushes by site: pipe 1 state 0 draw 0 clear 0 swap 0 lfb 0 texdl 0 flush 0 ctx 0 query 0 full 1
+DONE sequences=31
+== kcyc pin: KCYC runs=10 timed=10 vs_runs=15 second_context_runs=5 timed=5
+== kcyc kold: KCYC runs=10 timed=1 vs_runs=15 second_context_runs=5 timed=1
+== mutant no_pipe_flush (no flush at fxRunPipeline's entry; fxtris.c; c940) rc=0
+   all 31 sequences in one run (rc=0): it changes the stream or counters of, or breaks, cva2 cva2state unlocked over23 over30c clip1 clip2 bigprim verts ctx32 frames grid gridcull fullstore
+   its own sequences alone:
+   cva2: stream DIFFERS viol=0 counters DIFFER -> CAUGHT
+   unlocked: stream DIFFERS viol=0 counters DIFFER -> CAUGHT
+   SEQ cva2 events=127 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=204187a9 viol=0 defer=1 budget=940 held_at_end=0 holds=3 drains=2 splits=3 elig=3 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+   SEQ unlocked events=155 tris=118 lines=0 points=0 drawcalls=8 strips=0 hash=febcebba viol=0 defer=1 budget=940 held_at_end=0 holds=4 drains=3 splits=4 elig=4 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+== mutant no_clip_copy (no copy of a held clipped polygon; fxtris.c; c940) rc=0
+   all 31 sequences in one run (rc=0): it changes the stream or counters of, or breaks, clip1 clip2 frames fullstore
+   its own sequences alone:
+   clip2: stream DIFFERS viol=0 counters DIFFER -> CAUGHT
+   SEQ clip2 events=123 tris=86 lines=0 points=0 drawcalls=10 strips=0 hash=786b7a83 viol=0 defer=1 budget=940 held_at_end=0 holds=7 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+== mutant static_ptrs (held calls on the batched function's static ptrs; fxtris.c; c940) rc=0
+   all 31 sequences in one run (rc=-11): it changes the stream or counters of, or breaks, clip1 clip2 twoprims after_texdl after_subrect after_clear after_swap after_lfb after_readpixels after_finish after_dither makecurrent destroy flat bigprim trislines verts ctx32 frames grid gridcull after_glflush makecurrent_null fullstore
+   its own sequences alone:
+   twoprims: stream DIFFERS viol=0 counters equal -> CAUGHT
+   SEQ twoprims events=97 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=ea833726 viol=0 defer=1 budget=940 held_at_end=0 holds=2 drains=1 splits=2 elig=1 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+== mutant render_index (deferral at render_index != 0; fxtris.c; c940) rc=0
+   all 31 sequences in one run (rc=0): it changes the stream or counters of, or breaks, flat
+   its own sequences alone:
+   flat: stream DIFFERS viol=0 counters DIFFER -> CAUGHT
+   SEQ flat events=97 tris=60 lines=0 points=0 drawcalls=60 strips=0 hash=eab04ba3 viol=0 defer=1 budget=940 held_at_end=0 holds=60 drains=36 splits=0 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0
+== mutant no_swap_flush (no flush before a swap; fxdefer.h; c940) rc=0
+   all 31 sequences in one run (rc=0): it changes the stream or counters of, or breaks, cva2 cva2state unlocked over23 over30c clip1 clip2 twoprims after_texdl after_subrect after_clear after_swap after_lfb after_readpixels makecurrent bigprim trislines verts ctx32 frames grid gridcull makecurrent_null fullstore
+   its own sequences alone:
+   after_swap: stream DIFFERS viol=2 counters DIFFER -> CAUGHT
+   SEQ after_swap events=100 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=76727834 viol=2 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=1 f_query=0 f_full=0 first=grBufferSwap_with_1_call(s)_held
+== mutant no_lfb_flush (no flush before an LFB lock; fxdefer.h; c940) rc=0
+   all 31 sequences in one run (rc=0): it changes the stream or counters of, or breaks, after_lfb after_readpixels
+   its own sequences alone:
+   after_lfb: stream DIFFERS viol=1 counters equal -> CAUGHT
+   after_readpixels: stream DIFFERS viol=1 counters equal -> CAUGHT
+   SEQ after_lfb events=100 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=3f3db709 viol=1 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=1 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0 first=grLfbLock_with_1_call(s)_held
+   SEQ after_readpixels events=100 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=4b9e9397 viol=1 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=1 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0 first=grLfbLock_with_1_call(s)_held
+== mutant no_texdl_gate (no gate before the partial-row download (fxtexman.c, called through a pointer); fxtexman.c; c940) rc=0
+   all 31 sequences in one run (rc=0): it changes the stream or counters of, or breaks, after_subrect
+   its own sequences alone:
+   after_subrect: stream DIFFERS viol=8 counters DIFFER -> CAUGHT
+   SEQ after_subrect events=120 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=8e3d704f viol=8 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0 first=grTexDownloadMipMapLevelPartialRowExt_with_1_call(s)_held
+== mutant glflush_null (Driver.Flush NULL again: glFlush leaves the last calls held (413c1b2's fault); fxdd.c; c940) rc=0
+   all 31 sequences in one run (rc=0): it changes the stream or counters of, or breaks, after_finish after_glflush
+   its own sequences alone:
+   after_glflush: stream DIFFERS viol=2 counters DIFFER -> CAUGHT
+   SEQ after_glflush events=99 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=54c9a495 viol=2 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0 first=glFlush_left_1_call(s)_held
+== mutant compact_noreloc (fxdf_compact moves the copies but not the held pointers to them; fxtris.c; c16384) rc=0
+   all 31 sequences in one run (rc=0): it changes the stream or counters of, or breaks, fullstore
+   its own sequences alone:
+   fullstore: stream DIFFERS viol=0 counters equal -> CAUGHT
+   SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=401 strips=0 hash=5ccc06c8 viol=0 defer=1 budget=16384 held_at_end=0 holds=400 drains=98 splits=0 elig=1 copies=600 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=1
+== mutant no_full_flush (no FULL flush: a call the full line cannot take is made ahead of the held ones; fxtris.c; c16384) rc=0
+   all 31 sequences in one run (rc=0): it changes the stream or counters of, or breaks, fullstore
+   its own sequences alone:
+   fullstore: stream DIFFERS viol=123 counters DIFFER -> CAUGHT
+   SEQ fullstore events=690 tris=530 lines=0 points=0 drawcalls=401 strips=0 hash=f7654641 viol=123 defer=1 budget=16384 held_at_end=0 holds=277 drains=98 splits=0 elig=1 copies=354 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0 first=grDrawTriangle_with_179_call(s)_held
+== mutant draw_ok_kept (fxdf_draw_ok left set after the pipeline run; fxtris.c; c940) rc=0
+   all 31 sequences in one run (rc=0): it changes the stream or counters of, or breaks, cva2 cva2state unlocked over23 over30c clip1 clip2 twoprims after_texdl after_subrect after_clear after_swap after_lfb after_readpixels after_finish after_dither makecurrent destroy flat bigprim trislines verts ctx32 frames grid gridcull after_glflush makecurrent_null fullstore
+   its own sequences alone:
+   cva2: stream DIFFERS viol=3 counters equal -> CAUGHT
+   SEQ cva2 events=130 tris=90 lines=0 points=0 drawcalls=6 strips=0 hash=dd4f9150 viol=3 defer=1 budget=940 held_at_end=0 holds=3 drains=0 splits=3 elig=3 copies=0 f_pipe=2 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=0 first=fxdf_draw_ok_still_1_after_fxRunPipeline
+== mutant no_drain (the delay line never drains its oldest calls; fxtris.c; c16384) rc=0
+   all 31 sequences in one run (rc=0): it changes the stream or counters of, or breaks, fullstore
+   its own sequences alone:
+   fullstore: stream equal viol=0 counters DIFFER -> CAUGHT
+   SEQ fullstore events=567 tris=530 lines=0 points=0 drawcalls=401 strips=0 hash=584378a8 viol=0 defer=1 budget=16384 held_at_end=0 holds=400 drains=0 splits=0 elig=1 copies=600 f_pipe=1 f_state=0 f_draw=0 f_clear=0 f_swap=0 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=0 f_query=0 f_full=2
+== mutant no_makecurrent_flush (no flush in fxMesaMakeCurrent (a make-current to no context makes no Glide call); fxapi.c; c940) rc=0
+   all 31 sequences in one run (rc=0): it changes the stream or counters of, or breaks, makecurrent_null
+   its own sequences alone:
+   makecurrent_null: stream DIFFERS viol=1 counters equal -> CAUGHT
+   SEQ makecurrent_null events=100 tris=60 lines=0 points=0 drawcalls=4 strips=0 hash=a003ac31 viol=1 defer=1 budget=940 held_at_end=0 holds=2 drains=0 splits=2 elig=2 copies=0 f_pipe=0 f_state=0 f_draw=0 f_clear=0 f_swap=1 f_lfb=0 f_texdl=0 f_flush=0 f_ctx=1 f_query=0 f_full=0 first=make-current(NULL)_left_1_call(s)_held

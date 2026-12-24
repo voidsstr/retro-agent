@@ -1,0 +1,28 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/tests
+configfile: pytest.ini
+plugins: anyio-4.14.2, typeguard-4.4.4
+collected 16 items
+
+python/test_defer124_step.py ................                            [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED python/test_defer124_step.py::test_plan_is_the_contracts_with_the_frames_as_triples
+PASSED python/test_defer124_step.py::test_check_catches_a_cells_file_that_drifted_from_the_plan
+PASSED python/test_defer124_step.py::test_every_cell_states_its_arms_switches
+PASSED python/test_defer124_step.py::test_planenv_on_real_plans_and_on_tampered_ones
+PASSED python/test_defer124_step.py::test_icdpick_lists_both_steps_and_refuses_the_wrong_dll
+PASSED python/test_defer124_step.py::test_defsum_on_the_synthetic_sets[A-good]
+PASSED python/test_defer124_step.py::test_defsum_on_the_synthetic_sets[A-faults]
+PASSED python/test_defer124_step.py::test_defsum_on_the_synthetic_sets[A-answers]
+PASSED python/test_defer124_step.py::test_defsum_on_the_synthetic_sets[B-good]
+PASSED python/test_defer124_step.py::test_defsum_on_the_synthetic_sets[B-faults]
+PASSED python/test_defer124_step.py::test_defsum_on_the_synthetic_sets[B-answers]
+PASSED python/test_defer124_step.py::test_keep_rings_keeps_the_rings_and_step_bs_map_logs
+PASSED python/test_defer124_step.py::test_a_real_run_refuses_without_ready
+PASSED python/test_defer124_step.py::test_the_recorded_dry_run[A]
+PASSED python/test_defer124_step.py::test_the_recorded_dry_run[B]
+PASSED python/test_defer124_step.py::test_md5sums_cover_every_file_and_hold
+============================== 16 passed in 3.96s ==============================

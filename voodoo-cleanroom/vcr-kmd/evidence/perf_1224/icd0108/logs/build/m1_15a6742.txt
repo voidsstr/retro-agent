@@ -1,0 +1,330 @@
+# step 4: the build of the merge 15a6742 (fork retro3dfx-0108-int) as ICD 0.1.108-int, and its DLL's checks.
+# NOT RUN ON SILICON.
+
+## the build
+tree  : voodoo-cleanroom/build/cand-0108 (the step-2 tree), fork worktree build/retro3dfx-gl at 15a6742d316f4e704d1d498f260a1e7c0ed22c19 (git status 0 lines)
+tag   : the committed fxdd.c tag is [voodoo-cleanroom 0.1.108-int]; the script writes DRVVER = VERSION.(buildnum+1)DRVSUFFIX
+        and refreshes only a digits-and-dots tag, so .buildnum was set to 107 (BUILD 108) and DRVSUFFIX=-int: its
+        tag check finds the committed tag; after the build .buildnum went back to 107 (a rebuild gives 0.1.108-int again)
+flags : -O2 -ffast-math -march=pentium3 -mtune=pentium4 -mfpmath=sse (the script's; make clean first, every object rebuilt)
+cd cand-0108 && echo 107 > .buildnum && DRVSUFFIX=-int MESA_LOG=<scratch>/mesa_m1.log bash ./build-mesafx-retail.sh   (rc 0)
+== driver version: 0.1.108-int ==
+== building MesaFX (_grFoo@N glide3x link, import lib from our h5 glide3x) ==
+output: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/build/cand-0108/out/opengl32_retail.dll v0.1.108-int (3059590 bytes)
+OK: imports _grFoo@N (binds our glide3x and retail/AmigaMerlin glide3x)
+
+real	0m31.739s
+user	0m27.996s
+sys	0m3.734s
+
+after: .buildnum 108 -> 107; the fork's 160 tracked build outputs restored (git checkout -- .) and the 6 new untracked objects removed:
+  src/mesa/drivers/glide/fxcube.o
+  src/mesa/drivers/glide/fxicd.o
+  src/mesa/drivers/glide/fxlsplit.o
+  src/mesa/drivers/glide/fxnvdraw.o
+  src/mesa/drivers/glide/fxprof.o
+  src/mesa/main/nvcombine.o
+git status after: 0 lines; HEAD 15a6742
+
+## the DLL
+opengl32_retail_v0.1.108-int_2a627af5.dll  md5 2a627af581df26de0f240320f9d9705a  3,059,590 bytes
+  in this folder (not committed: .gitignore *.dll) and in ~/.retro-fleet/v5-builds/icd0108/ (md5 checked after the copy):
+2a627af581df26de0f240320f9d9705a  <worktree>/voodoo-cleanroom/vcr-kmd/evidence/perf_1224/icd0108/opengl32_retail_v0.1.108-int_2a627af5.dll
+2a627af581df26de0f240320f9d9705a  ~/.retro-fleet/v5-builds/icd0108/opengl32_retail_v0.1.108-int_2a627af5.dll
+
+## the import md5 (logs/tools/impmd5.sh; S5's method: 8a3216ff for 26623b36 and f4cc1a6b)
+8a3216ffc4bb6f20d06d9b86bdce3648  opengl32_retail_v0.1.108-int_2a627af5.dll (195 names)
+8a3216ffc4bb6f20d06d9b86bdce3648  opengl32_retail_v0.1.106_8b5f1da7.dll (195 names)
+8a3216ffc4bb6f20d06d9b86bdce3648  opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll (195 names)
+8a3216ffc4bb6f20d06d9b86bdce3648  opengl32_retail_v0.1.105_a73eb2b5.dll (195 names)
+8a3216ffc4bb6f20d06d9b86bdce3648  opengl32_retail_v0.1.107-nv10_26623b36.dll (195 names)
+
+## the DLL checks against both parents' DLLs (logs/tools/dllcheck.py <merged> 8b5f1da7 f4cc1a6b; padding NOT stripped here)
+DLL opengl32_retail_v0.1.108-int_2a627af5.dll
+  md5 2a627af581df26de0f240320f9d9705a size 3059590
+  tags: ['[voodoo-cleanroom 0.1.108-int]']
+  imports: 195 {'gdi32.dll': 17, 'glide3x.dll': 67, 'kernel32.dll': 43, 'msvcrt.dll': 52, 'user32.dll': 16}  exports: 966
+  functions 6081 instructions 416238 SSE2 functions: []
+  fldcw/ldmxcsr: 604 in 58 function(s): {'___gdtoa': 14, '___strtodg': 4, '__mesa_ClearIndex@4': 2, '__mesa_ConvolutionParameterf@12': 2, '__mesa_ConvolutionParameterfv@12': 2, '__mesa_GetConvolutionParameteriv@12': 8, '__mesa_GetIntegerv@8': 84, '__mesa_GetLightiv@12': 24, '__mesa_GetMaterialiv@12': 8, '__mesa_GetPixelMapuiv@8': 16, '__mesa_GetTexEnviv@12': 8, '__mesa_GetTexParameteriv@12': 10, '__mesa_PointParameterfvEXT@8': 4, '__mesa_PopAttrib@0': 8, '__mesa_TexEnvfv@12': 2, '__mesa_TexParameterfv@12': 8, '__mesa_pack_depth_span': 4, '__mesa_pack_rgba_span_float': 196, '__mesa_test_os_sse_exception_support': 2, '__swrast_clear_depth_buffer': 10, '__swrast_depth_bounds_test': 4, '__swrast_fog_ci_span': 12, '__swrast_write_index_span': 2, '__swsetup_Translate': 2, '_antialiased_ci_point': 2, '_atten_general_ci_point': 2, '_copy_depth_pixels': 2, '_draw_depth_pixels': 2, '_exp': 2, '_exp2l': 2, '_extract_uint_indexes.constprop.0': 8, '_fetch_texel_1d_ycbcr': 6, '_fetch_texel_1d_ycbcr_rev': 6, '_fetch_texel_2d_ycbcr': 6, '_fetch_texel_2d_ycbcr_rev': 6, '_fetch_texel_3d_ycbcr': 6, '_fetch_texel_3d_ycbcr_rev': 6, '_fxDDChooseRenderState': 2, '_fxDDClear': 2, '_fxDDFogfv': 2, '_fxMesaCreateContext@16': 2, '_fxSetupFXUnits': 10, '_fxSetupTextureEnvNapalm_NoLock': 16, '_fxSetupTextureSingleTMU_NoLock': 8, '_fxnvSetupTexture_NoLock': 12, '_fxnv_lobe': 2, '_fxnvr_g_ensure': 2, '_fxt1_quantize': 4, '_general_ci_point': 2, '_pow': 14, '_size1_ci_point': 2, '_trans_1_GLdouble_1ui_raw': 2, '_translate_id': 2, '_triangle_offset_twoside': 6, '_triangle_offset_twoside_unfilled': 6, '_triangle_twoside': 6, '_triangle_twoside_unfilled': 6, '_write_hit_record': 4}
+BASE opengl32_retail_v0.1.106_8b5f1da7.dll
+  md5 8b5f1da7c7a72098219d5c37441ffd48 size 2941498
+  imports equal: True (only here [], only base [])
+  exports equal: True (966 vs 966; only here [], only base [])
+  base functions 5975 instructions 395915
+  functions only here: ['__mesa_CombinerInputNV@24', '__mesa_CombinerOutputNV@40', '__mesa_CombinerParameterfNV@8', '__mesa_CombinerParameterfvNV@8', '__mesa_CombinerParameteriNV@8', '__mesa_CombinerParameterivNV@8', '__mesa_FinalCombinerInputNV@16', '__mesa_GetCombinerInputParameterfvNV@20', '__mesa_GetCombinerInputParameterivNV@20', '__mesa_GetCombinerOutputParameterfvNV@16', '__mesa_GetCombinerOutputParameterivNV@16', '__mesa_GetFinalCombinerInputParameterfvNV@12', '__mesa_GetFinalCombinerInputParameterivNV@12', '__mesa_dlist_init_nvcombine', '__mesa_nvcombine_get', '__mesa_nvcombine_install', '_fxSetupTextureDoubleTMUNapalm_NoLock', '_fxSetupTextureNvZero_NoLock', '_fx_sh_grAlphaCombineExt', '_fx_sh_grColorCombineExt', '_fxcm_kind', '_fxdm_word.part.0', '_fxnvClassify', '_fxnvDestroy', '_fxnvEmitUnits', '_fxnvHwState', '_fxnvInstall', '_fxnvNoteFallback', '_fxnvRatioDrawn', '_fxnvRatioFree', '_fxnvRatioHooks', '_fxnvRatioRun', '_fxnvSetupTexture_NoLock', '_fxnvSpecDrawn', '_fxnvSpecFree', '_fxnvVertexUnits', '_fxnv_a8', '_fxnv_lobe', '_fxnv_p4_coords.isra.0', '_fxnv_p4_single', '_fxnv_p4_start', '_fxnv_run', '_fxnv_set_output', '_fxnvm_cmp', '_fxnvm_form', '_fxnvm_mark_fin', '_fxnvm_mark_read', '_fxnvm_x_blue', '_fxnvm_x_dot', '_fxnvm_x_fin', '_fxnvm_x_map', '_fxnvm_x_nary', '_fxnvm_x_out', '_fxnvm_x_read', '_fxnvr_class_e0', '_fxnvr_decide_now', '_fxnvr_g_ensure', '_fxnvr_run', '_nvc_param', '_nvr_Clear', '_nvr_CompressedTexImage2D', '_nvr_CompressedTexSubImage2D', '_nvr_DeleteTexture', '_nvr_DrawElements@16', '_nvr_DrawRangeElements@24', '_nvr_TexImage2D', '_nvr_TexSubImage2D', '_nvr_begin', '_nvt_Clear@4', '_nvt_CombinerInputNV@24', '_nvt_CombinerOutputNV@40', '_nvt_CombinerParameterfNV@8', '_nvt_CombinerParameterfvNV@8', '_nvt_CombinerParameteriNV@8', '_nvt_CombinerParameterivNV@8', '_nvt_Disable@4', '_nvt_Enable@4', '_nvt_FinalCombinerInputNV@16', '_nvt_GetBooleanv@8', '_nvt_GetCombinerInputParameterfvNV@20', '_nvt_GetCombinerInputParameterivNV@20', '_nvt_GetCombinerOutputParameterfvNV@16', '_nvt_GetCombinerOutputParameterivNV@16', '_nvt_GetDoublev@8', '_nvt_GetFinalCombinerInputParameterfvNV@12', '_nvt_GetFinalCombinerInputParameterivNV@12', '_nvt_GetFloatv@8', '_nvt_GetIntegerv@8', '_nvt_IsEnabled@4', '_nvt_PopAttrib@0', '_nvt_add', '_nvt_arg', '_nvt_array', '_nvt_draw', '_nvt_err', '_nvt_gen.part.0', '_nvt_glname', '_nvt_glname.cold', '_nvt_input', '_nvt_ival', '_nvt_put.part.0', '_nvt_write', '_save_CombinerInputNV@24', '_save_CombinerOutputNV@40', '_save_CombinerParameterfNV@8', '_save_CombinerParameterfvNV@8', '_save_CombinerParameteriNV@8', '_save_CombinerParameterivNV@8', '_save_FinalCombinerInputNV@16']
+  functions only in base: ['_fx_sh_grAlphaCombineExt.constprop.0', '_fx_sh_grColorCombineExt.constprop.0', '_fxst_word.part.0']
+  functions that differ (mnemonics and operands, addresses aside): 70
+    ___mingw_fprintf: 53 -> 37 instructions; fldcw/ldmxcsr 0 -> 0
+    __ac_import_elements: 87 -> 91 instructions; fldcw/ldmxcsr 0 -> 0
+    __ac_import_texcoord: 153 -> 152 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_ClipPlane@8: 142 -> 142 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_GetBooleanv@8: 2687 -> 2713 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_GetDoublev@8: 3190 -> 3215 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_GetError@0: 15 -> 24 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_GetFloatv@8: 3647 -> 3698 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_GetIntegerv@8: 2799 -> 2855 instructions; fldcw/ldmxcsr 82 -> 84
+    __mesa_GetProgramNamedParameterdvNV@16: 32 -> 31 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_GetVertexAttribdvNV@12: 99 -> 99 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_GetVertexAttribfvARB@12: 131 -> 131 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_GetVertexAttribfvNV@12: 105 -> 105 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_GetVertexAttribivNV@12: 95 -> 95 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_IsEnabled@4: 530 -> 550 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_PopAttrib@0: 2346 -> 2362 instructions; fldcw/ldmxcsr 8 -> 8
+    __mesa_ProgramParameters4dvNV@16: 68 -> 68 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_ProgramParameters4fvNV@16: 54 -> 54 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_PushAttrib@4: 684 -> 744 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_enable_sw_extensions: 32 -> 32 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_init_attrib: 13 -> 7 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_init_display_list: 72 -> 76 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_init_fog: 18 -> 24 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_init_lists: 157 -> 161 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_noop_MultiTexCoord1fARB@8: 13 -> 13 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_noop_MultiTexCoord1fvARB@8: 14 -> 14 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_noop_MultiTexCoord2fARB@12: 14 -> 14 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_noop_MultiTexCoord2fvARB@8: 15 -> 15 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_noop_MultiTexCoord3fARB@16: 15 -> 15 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_noop_MultiTexCoord3fvARB@8: 16 -> 16 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_noop_MultiTexCoord4fARB@20: 18 -> 19 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_noop_MultiTexCoord4fvARB@8: 17 -> 17 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_noop_VertexAttrib4fNV@20: 28 -> 28 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_noop_vtxfmt_init: 68 -> 69 instructions; fldcw/ldmxcsr 0 -> 0
+    __mesa_set_enable: 1852 -> 1888 instructions; fldcw/ldmxcsr 0 -> 0
+    __tnl_get_attr: 42 -> 42 instructions; fldcw/ldmxcsr 0 -> 0
+    _cleangraphics: 55 -> 51 instructions; fldcw/ldmxcsr 0 -> 0
+    _execute_list@8.part.0: 2201 -> 2283 instructions; fldcw/ldmxcsr 0 -> 0
+    _execute_program: 1827 -> 1827 instructions; fldcw/ldmxcsr 0 -> 0
+    _fetch_vector1: 70 -> 70 instructions; fldcw/ldmxcsr 0 -> 0
+    _fetch_vector4: 207 -> 207 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxCheckIsInHardware: 146 -> 248 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxChooseVertexState: 94 -> 99 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxColor16Switch: 69 -> 70 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxDDEnable: 97 -> 97 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxDDInitExtensions: 193 -> 220 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxDDInitFxMesaContext: 220 -> 225 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxDDInitTriFuncs: 155 -> 154 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxDoom3ReadSwitches.part.0: 3452 -> 3462 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxFreeVB: 21 -> 16 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxGetTexSetConfiguration.cold: 10 -> 4 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxMesaCreateContext@16: 1705 -> 1784 instructions; fldcw/ldmxcsr 2 -> 2
+    _fxMesaDestroyContext@4.part.0: 1525 -> 1528 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxRunPipeline: 181 -> 201 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxSetupDDPointers: 87 -> 98 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxSetupDoubleTMU_NoLock.constprop.0: 367 -> 367 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxSetupFXUnits: 253 -> 262 instructions; fldcw/ldmxcsr 10 -> 10
+    _fxSetupShadowReset: 520 -> 520 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxSetupSingleTMU_NoLock: 314 -> 313 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxSetupTextureEnvNapalm_NoLock: 1325 -> 1353 instructions; fldcw/ldmxcsr 16 -> 16
+    _fxSetupTextureNoneNapalm_NoLock: 15 -> 31 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxSetupTexture_NoLock: 432 -> 406 instructions; fldcw/ldmxcsr 0 -> 0
+    _fx_check_IsInHardware: 576 -> 618 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxd3PaletteForDraw: 621 -> 642 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxd3_ensure: 710 -> 737 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxd3_palette_for_setup: 48 -> 55 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxdm_off_word: 249 -> 248 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxdm_onoff: 520 -> 520 instructions; fldcw/ldmxcsr 0 -> 0
+    _rgl_log: 96 -> 120 instructions; fldcw/ldmxcsr 0 -> 0
+    _store_vector4: 418 -> 418 instructions; fldcw/ldmxcsr 0 -> 0
+  functions with MORE fldcw/ldmxcsr than in the base: {'__mesa_GetIntegerv@8': (82, 84), '_fxnv_lobe': (0, 2), '_fxnvr_g_ensure': (0, 2), '_fxnvSetupTexture_NoLock': (0, 12)}
+BASE opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll
+  md5 f4cc1a6b857671ebb929ab5fbad2334a size 3058335
+  imports equal: True (only here [], only base [])
+  exports equal: True (966 vs 966; only here [], only base [])
+  base functions 6078 instructions 416086
+  functions only here: ['_fxSetupDoubleTMU_NoLock.constprop.0', '_fxSetupLodBiasChanged', '_fxSetupLodBiasRule', '_rgl_unsubclass']
+  functions only in base: ['_fxSetupDoubleTMU_NoLock']
+  functions that differ (mnemonics and operands, addresses aside): 29
+    ___mingw_fprintf: 53 -> 37 instructions; fldcw/ldmxcsr 0 -> 0
+    _fetch_rgb_fxt1: 21 -> 23 instructions; fldcw/ldmxcsr 0 -> 0
+    _fetch_rgba_fxt1: 13 -> 15 instructions; fldcw/ldmxcsr 0 -> 0
+    _fetch_texel_2d_f_rgb_fxt1: 28 -> 30 instructions; fldcw/ldmxcsr 0 -> 0
+    _fetch_texel_2d_f_rgba_fxt1: 30 -> 32 instructions; fldcw/ldmxcsr 0 -> 0
+    _fetch_texel_2d_rgb_fxt1: 18 -> 20 instructions; fldcw/ldmxcsr 0 -> 0
+    _fetch_texel_2d_rgba_fxt1: 11 -> 21 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxDDEnable: 97 -> 97 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxDDTexEnv: 50 -> 26 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxDDTexImage2D: 1154 -> 1185 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxDDTexParam: 182 -> 182 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxSetupFXUnits: 253 -> 262 instructions; fldcw/ldmxcsr 10 -> 10
+    _fxSetupSingleTMU_NoLock: 317 -> 313 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxSetupTextureSingleTMUNapalm_NoLock: 117 -> 120 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxSetupTextureSingleTMU_NoLock: 376 -> 377 instructions; fldcw/ldmxcsr 8 -> 8
+    _fxSetupTexture_NoLock: 407 -> 406 instructions; fldcw/ldmxcsr 0 -> 0
+    _fx_sh_grAlphaCombineExt: 92 -> 91 instructions; fldcw/ldmxcsr 0 -> 0
+    _fx_sh_grColorCombineExt: 92 -> 91 instructions; fldcw/ldmxcsr 0 -> 0
+    _fx_sh_grTexCombineExtPair: 200 -> 178 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxd3_ensure: 738 -> 737 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxdm_off_word: 249 -> 248 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxdm_onoff: 516 -> 520 instructions; fldcw/ldmxcsr 0 -> 0
+    _fxnvr_decide_now: 1362 -> 1364 instructions; fldcw/ldmxcsr 0 -> 0
+    _tnlv_vbo_mode.constprop.0: 508 -> 508 instructions; fldcw/ldmxcsr 0 -> 0
+    _wglChoosePixelFormat@8: 424 -> 426 instructions; fldcw/ldmxcsr 0 -> 0
+    _wglCreateContext@4: 349 -> 356 instructions; fldcw/ldmxcsr 0 -> 0
+    _wglDeleteContext@4: 42 -> 31 instructions; fldcw/ldmxcsr 0 -> 0
+    _wglDescribePixelFormat@16: 54 -> 55 instructions; fldcw/ldmxcsr 0 -> 0
+    _wglSetLayerPaletteEntries@20: 14 -> 22 instructions; fldcw/ldmxcsr 0 -> 0
+  functions with MORE fldcw/ldmxcsr than in the base: {}
+
+## function by function, every difference attributed (logs/tools/funcdiff.py <merged> f4cc1a6b 8b5f1da7 a73eb2b5)
+## D(x, y) = the functions whose normalised code differs or that only one has; alignment padding stripped
+D(opengl32_retail_v0.1.108-int_2a627af5.dll, opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll) = 21 function(s); D(opengl32_retail_v0.1.106_8b5f1da7.dll, opengl32_retail_v0.1.105_a73eb2b5.dll) = 22; outside: 2
+   inside: ['_fetch_rgb_fxt1', '_fetch_rgba_fxt1', '_fetch_texel_2d_f_rgb_fxt1', '_fetch_texel_2d_f_rgba_fxt1', '_fetch_texel_2d_rgb_fxt1', '_fetch_texel_2d_rgba_fxt1', '_fxDDTexEnv', '_fxDDTexImage2D', '_fxSetupDoubleTMU_NoLock', '_fxSetupDoubleTMU_NoLock.constprop.0', '_fxSetupLodBiasChanged', '_fxSetupLodBiasRule', '_fxSetupSingleTMU_NoLock', '_fxSetupTextureSingleTMUNapalm_NoLock', '_fxSetupTextureSingleTMU_NoLock', '_fx_sh_grTexCombineExtPair', '_rgl_unsubclass', '_wglCreateContext@4', '_wglDeleteContext@4']
+   OUTSIDE _fx_sh_grAlphaCombineExt: 92 -> 91 instructions (in opengl32_retail_v0.1.106_8b5f1da7.dll: 0, in opengl32_retail_v0.1.105_a73eb2b5.dll: 0)
+      --- opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll
+      +++ opengl32_retail_v0.1.108-int_2a627af5.dll
+      @@ -10,3 +10,5 @@
+       test %esi,%esi
+      -jg X <>
+      +jle X <>
+      +mov %eax,X(%esp)
+      +mov %ecx,X(%esp)
+       mov X(%esp),%esi
+      @@ -25,32 +27,4 @@
+       mov %esi,X(%esp)
+      -mov X(%esp),%edi
+      -mov %edi,X(%esp)
+      -mov %edx,X(%esp)
+      -mov %eax,(%esp)
+      -call *X(%ebx)
+      -sub $X,%esp
+      -add $X,%esp
+      -pop %ebx
+      -pop %esi
+      -pop %edi
+      -pop %ebp
+      -ret 
+      -mov %eax,X(%esp)
+      -mov %ecx,X(%esp)
+      -mov X(%esp),%esi
+      -mov %esi,X(%esp)
+      -mov X(%esp),%edi
+      -mov %edi,X(%esp)
+      -mov X(%esp),%esi
+      -mov %esi,X(%esp)
+       mov X(%esp),%ecx
+       mov %ecx,X(%esp)
+      -mov X(%esp),%edi
+      -mov %edi,X(%esp)
+      -mov X(%esp),%esi
+      -mov %esi,X(%esp)
+      -mov X(%esp),%ecx
+      -mov %ecx,X(%esp)
+      -mov X(%esp),%edi
+      -mov %edi,X(%esp)
+       mov X,%ecx
+      @@ -84,3 +58,28 @@
+       movl $X,X
+      -jmp X <>
+      +mov X(%esp),%esi
+      +mov %esi,X(%esp)
+      +mov X(%esp),%edi
+      +mov %edi,X(%esp)
+      +mov X(%esp),%esi
+      +mov %esi,X(%esp)
+      +mov X(%esp),%edi
+      +mov %edi,X(%esp)
+      +mov X(%esp),%esi
+      +mov %esi,X(%esp)
+      +mov X(%esp),%edi
+      +mov %edi,X(%esp)
+      +mov X(%esp),%esi
+      +mov %esi,X(%esp)
+      +mov X(%esp),%edi
+      ... 12 more diff lines
+   OUTSIDE _fx_sh_grColorCombineExt: 92 -> 91 instructions (in opengl32_retail_v0.1.106_8b5f1da7.dll: 0, in opengl32_retail_v0.1.105_a73eb2b5.dll: 0)
+      --- opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll
+      +++ opengl32_retail_v0.1.108-int_2a627af5.dll
+      @@ -10,3 +10,5 @@
+       test %esi,%esi
+      -jg X <>
+      +jle X <>
+      +mov %eax,X(%esp)
+      +mov %ecx,X(%esp)
+       mov X(%esp),%esi
+      @@ -25,32 +27,4 @@
+       mov %esi,X(%esp)
+      -mov X(%esp),%edi
+      -mov %edi,X(%esp)
+      -mov %edx,X(%esp)
+      -mov %eax,(%esp)
+      -call *X(%ebx)
+      -sub $X,%esp
+      -add $X,%esp
+      -pop %ebx
+      -pop %esi
+      -pop %edi
+      -pop %ebp
+      -ret 
+      -mov %eax,X(%esp)
+      -mov %ecx,X(%esp)
+      -mov X(%esp),%esi
+      -mov %esi,X(%esp)
+      -mov X(%esp),%edi
+      -mov %edi,X(%esp)
+      -mov X(%esp),%esi
+      -mov %esi,X(%esp)
+       mov X(%esp),%ecx
+       mov %ecx,X(%esp)
+      -mov X(%esp),%edi
+      -mov %edi,X(%esp)
+      -mov X(%esp),%esi
+      -mov %esi,X(%esp)
+      -mov X(%esp),%ecx
+      -mov %ecx,X(%esp)
+      -mov X(%esp),%edi
+      -mov %edi,X(%esp)
+       mov X,%ecx
+      @@ -84,3 +58,28 @@
+       movl $X,X
+      -jmp X <>
+      +mov X(%esp),%esi
+      +mov %esi,X(%esp)
+      +mov X(%esp),%edi
+      +mov %edi,X(%esp)
+      +mov X(%esp),%esi
+      +mov %esi,X(%esp)
+      +mov X(%esp),%edi
+      +mov %edi,X(%esp)
+      +mov X(%esp),%esi
+      +mov %esi,X(%esp)
+      +mov X(%esp),%edi
+      +mov %edi,X(%esp)
+      +mov X(%esp),%esi
+      +mov %esi,X(%esp)
+      +mov X(%esp),%edi
+      ... 12 more diff lines
+D(opengl32_retail_v0.1.108-int_2a627af5.dll, opengl32_retail_v0.1.106_8b5f1da7.dll) = 161 function(s); D(opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll, opengl32_retail_v0.1.105_a73eb2b5.dll) = 162; outside: 0
+   inside: ['__ac_import_texcoord', '__mesa_ClipPlane@8', '__mesa_CombinerInputNV@24', '__mesa_CombinerOutputNV@40', '__mesa_CombinerParameterfNV@8', '__mesa_CombinerParameterfvNV@8', '__mesa_CombinerParameteriNV@8', '__mesa_CombinerParameterivNV@8', '__mesa_FinalCombinerInputNV@16', '__mesa_GetBooleanv@8', '__mesa_GetCombinerInputParameterfvNV@20', '__mesa_GetCombinerInputParameterivNV@20', '__mesa_GetCombinerOutputParameterfvNV@16', '__mesa_GetCombinerOutputParameterivNV@16', '__mesa_GetDoublev@8', '__mesa_GetFinalCombinerInputParameterfvNV@12', '__mesa_GetFinalCombinerInputParameterivNV@12', '__mesa_GetFloatv@8', '__mesa_GetIntegerv@8', '__mesa_GetVertexAttribdvNV@12', '__mesa_GetVertexAttribfvARB@12', '__mesa_GetVertexAttribfvNV@12', '__mesa_GetVertexAttribivNV@12', '__mesa_IsEnabled@4', '__mesa_PopAttrib@0', '__mesa_ProgramParameters4dvNV@16', '__mesa_ProgramParameters4fvNV@16', '__mesa_PushAttrib@4', '__mesa_dlist_init_nvcombine', '__mesa_enable_sw_extensions', '__mesa_init_lists', '__mesa_noop_MultiTexCoord1fARB@8', '__mesa_noop_MultiTexCoord1fvARB@8', '__mesa_noop_MultiTexCoord2fARB@12', '__mesa_noop_MultiTexCoord2fvARB@8', '__mesa_noop_MultiTexCoord3fARB@16', '__mesa_noop_MultiTexCoord3fvARB@8', '__mesa_noop_MultiTexCoord4fARB@20', '__mesa_noop_MultiTexCoord4fvARB@8', '__mesa_noop_VertexAttrib4fNV@20', '__mesa_nvcombine_get', '__mesa_nvcombine_install', '__mesa_set_enable', '__tnl_get_attr', '_execute_list@8.part.0', '_execute_program', '_fetch_vector1', '_fetch_vector4', '_fxCheckIsInHardware', '_fxChooseVertexState', '_fxDDInitExtensions', '_fxDoom3ReadSwitches.part.0', '_fxMesaCreateContext@16', '_fxMesaDestroyContext@4.part.0', '_fxRunPipeline', '_fxSetupDDPointers', '_fxSetupTextureDoubleTMUNapalm_NoLock', '_fxSetupTextureEnvNapalm_NoLock', '_fxSetupTextureNoneNapalm_NoLock', '_fxSetupTextureNvZero_NoLock', '_fxSetupTexture_NoLock', '_fx_check_IsInHardware', '_fx_sh_grAlphaCombineExt', '_fx_sh_grAlphaCombineExt.constprop.0', '_fx_sh_grColorCombineExt', '_fx_sh_grColorCombineExt.constprop.0', '_fxcm_kind', '_fxd3PaletteForDraw', '_fxd3_ensure', '_fxd3_palette_for_setup', '_fxdm_word.part.0', '_fxnvClassify', '_fxnvDestroy', '_fxnvEmitUnits', '_fxnvHwState', '_fxnvInstall', '_fxnvNoteFallback', '_fxnvRatioDrawn', '_fxnvRatioFree', '_fxnvRatioHooks', '_fxnvRatioRun', '_fxnvSetupTexture_NoLock', '_fxnvSpecDrawn', '_fxnvSpecFree', '_fxnvVertexUnits', '_fxnv_a8', '_fxnv_lobe', '_fxnv_p4_coords.isra.0', '_fxnv_p4_single', '_fxnv_p4_start', '_fxnv_run', '_fxnv_set_output', '_fxnvm_cmp', '_fxnvm_form', '_fxnvm_mark_fin', '_fxnvm_mark_read', '_fxnvm_x_blue', '_fxnvm_x_dot', '_fxnvm_x_fin', '_fxnvm_x_map', '_fxnvm_x_nary', '_fxnvm_x_out', '_fxnvm_x_read', '_fxnvr_class_e0', '_fxnvr_decide_now', '_fxnvr_g_ensure', '_fxnvr_run', '_fxst_word.part.0', '_nvc_param', '_nvr_Clear', '_nvr_CompressedTexImage2D', '_nvr_CompressedTexSubImage2D', '_nvr_DeleteTexture', '_nvr_DrawElements@16', '_nvr_DrawRangeElements@24', '_nvr_TexImage2D', '_nvr_TexSubImage2D', '_nvr_begin', '_nvt_Clear@4', '_nvt_CombinerInputNV@24', '_nvt_CombinerOutputNV@40', '_nvt_CombinerParameterfNV@8', '_nvt_CombinerParameterfvNV@8', '_nvt_CombinerParameteriNV@8', '_nvt_CombinerParameterivNV@8', '_nvt_Disable@4', '_nvt_Enable@4', '_nvt_FinalCombinerInputNV@16', '_nvt_GetBooleanv@8', '_nvt_GetCombinerInputParameterfvNV@20', '_nvt_GetCombinerInputParameterivNV@20', '_nvt_GetCombinerOutputParameterfvNV@16', '_nvt_GetCombinerOutputParameterivNV@16', '_nvt_GetDoublev@8', '_nvt_GetFinalCombinerInputParameterfvNV@12', '_nvt_GetFinalCombinerInputParameterivNV@12', '_nvt_GetFloatv@8', '_nvt_GetIntegerv@8', '_nvt_IsEnabled@4', '_nvt_PopAttrib@0', '_nvt_add', '_nvt_arg', '_nvt_array', '_nvt_draw', '_nvt_err', '_nvt_gen.part.0', '_nvt_glname', '_nvt_glname.cold', '_nvt_input', '_nvt_ival', '_nvt_put.part.0', '_nvt_write', '_rgl_log', '_save_CombinerInputNV@24', '_save_CombinerOutputNV@40', '_save_CombinerParameterfNV@8', '_save_CombinerParameterfvNV@8', '_save_CombinerParameteriNV@8', '_save_CombinerParameterivNV@8', '_save_FinalCombinerInputNV@16', '_store_vector4']
+
+## the two outside, attributed: the merge built again with I5's fxsetup.c hunks (18e4f5d) reverted in the working tree
+## (git apply -R; built as above; the DLL 5c73d620 not kept; then git checkout -- . and the objects removed: status 0 lines)
+## logs/tools/i5attr.py <merged> f4cc1a6b <merge without I5>
+D(opengl32_retail_v0.1.108-int_2a627af5.dll, opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll) = 21; D(x5_merge_without_I5_5c73d620.dll, opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll) = 18; D(opengl32_retail_v0.1.108-int_2a627af5.dll, x5_merge_without_I5_5c73d620.dll) = 3
+  only with I5 : ['_fx_sh_grAlphaCombineExt', '_fx_sh_grColorCombineExt', '_fx_sh_grTexCombineExtPair']
+  only without : []
+  D(merged, merged without I5): ['_fx_sh_grAlphaCombineExt', '_fx_sh_grColorCombineExt', '_fx_sh_grTexCombineExtPair']
+  _fx_sh_grAlphaCombineExt: without I5 == opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll: True; merged == opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll: False
+  _fx_sh_grColorCombineExt: without I5 == opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll: True; merged == opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll: False
+  _fx_sh_grTexCombineExtPair: without I5 == opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll: True; merged == opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll: False
+
+## the same comparison with the padding kept (logs/tools/funcdiff.py --keep-padding): the extra functions there differ
+## in alignment fillers alone (nop, xchg %ax,%ax, lea 0x0(%esi,%eiz,1),%esi), because their start addresses moved
+D(opengl32_retail_v0.1.108-int_2a627af5.dll, opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll) = 34 function(s); D(opengl32_retail_v0.1.106_8b5f1da7.dll, opengl32_retail_v0.1.105_a73eb2b5.dll) = 31; outside: 7
+   OUTSIDE _fxSetupFXUnits: 253 -> 262 instructions (in opengl32_retail_v0.1.106_8b5f1da7.dll: 253, in opengl32_retail_v0.1.105_a73eb2b5.dll: 253)
+   OUTSIDE _fxSetupTexture_NoLock: 407 -> 406 instructions (in opengl32_retail_v0.1.106_8b5f1da7.dll: 432, in opengl32_retail_v0.1.105_a73eb2b5.dll: 432)
+   OUTSIDE _fx_sh_grAlphaCombineExt: 92 -> 91 instructions (in opengl32_retail_v0.1.106_8b5f1da7.dll: 0, in opengl32_retail_v0.1.105_a73eb2b5.dll: 0)
+   OUTSIDE _fx_sh_grColorCombineExt: 92 -> 91 instructions (in opengl32_retail_v0.1.106_8b5f1da7.dll: 0, in opengl32_retail_v0.1.105_a73eb2b5.dll: 0)
+   OUTSIDE _fxd3_ensure: 738 -> 737 instructions (in opengl32_retail_v0.1.106_8b5f1da7.dll: 710, in opengl32_retail_v0.1.105_a73eb2b5.dll: 710)
+   OUTSIDE _fxnvr_decide_now: 1362 -> 1364 instructions (in opengl32_retail_v0.1.106_8b5f1da7.dll: 0, in opengl32_retail_v0.1.105_a73eb2b5.dll: 0)
+   OUTSIDE _tnlv_vbo_mode.constprop.0: 508 -> 508 instructions (in opengl32_retail_v0.1.106_8b5f1da7.dll: 508, in opengl32_retail_v0.1.105_a73eb2b5.dll: 508)
+D(opengl32_retail_v0.1.108-int_2a627af5.dll, opengl32_retail_v0.1.106_8b5f1da7.dll) = 182 function(s); D(opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll, opengl32_retail_v0.1.105_a73eb2b5.dll) = 184; outside: 2
+   OUTSIDE _fxSetupDoubleTMU_NoLock.constprop.0: 367 -> 367 instructions (in opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll: 0, in opengl32_retail_v0.1.105_a73eb2b5.dll: 0)
+   OUTSIDE _fxSetupFXUnits: 253 -> 262 instructions (in opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll: 253, in opengl32_retail_v0.1.105_a73eb2b5.dll: 253)
+
+## warnings: 543 in all, 87 distinct - the same counted lines as S5's (logs/build.txt of
+## perf_1223/icdnv10s5) and as the step-2 rebuild: diff of the sorted lists empty; the merge adds none
+
+## result: imports = 8b5f1da7's = f4cc1a6b's (195, md5 8a3216ff); exports equal (966); no SSE2 in 6,081 functions /
+## 416,238 instructions; fldcw/ldmxcsr 604 in 58 functions, as f4cc1a6b (none more in any function); against 8b5f1da7 the
+## functions with more are the NV10 line's own, with f4cc1a6b's counts. Every function that differs from f4cc1a6b is a
+## 0.1.106 change (19 also differ 8b5f1da7 vs a73eb2b5; the 2 Ext combine wrappers, constprop'd in 0.1.105/0.1.106, are
+## I5's: without I5 they are f4cc1a6b's), and every function that differs from 8b5f1da7 is an NV10 change.

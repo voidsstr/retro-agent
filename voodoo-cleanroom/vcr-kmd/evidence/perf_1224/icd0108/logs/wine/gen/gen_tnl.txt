@@ -1,0 +1,6 @@
+genharness: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/tools/tnlreuse_wine.sh (md5 da6650e5088742c07cca1cbae8434274)
+  replaced once: 'set -euo pipefail\nHERE="$(cd "$(dirname "$0")/.." && pwd)"'
+            by: 'set -euo pipefail\nHERE="/home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom"'
+  replaced once: 'timeout 3000 docker run --rm --init -e'
+            by: 'timeout 3000 docker run --rm --init --network none -e'
+genharness: wrote /tmp/claude-1000/s/853737761776/scratchpad/icd0108/wine/gen/tnlreuse_wine_nonet.sh (md5 21127771c3cf524c9b8ec697f632a06b)

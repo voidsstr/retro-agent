@@ -1,0 +1,98 @@
+NEW opengl32_retail_v0.1.108-defer_6ed90f9e.dll
+OLD opengl32_retail_v0.1.108-defer_ca101663.dll
+functions only in NEW: ['_fxb0_forget_vertex_stage']
+functions only in OLD: []
+functions whose code differs (padding stripped, addresses aside): 3 ['_fxDDDestroyFxMesaContext', '_fxb0_time_vertex_stage', '_fxb0_vtx_timed']
+--- _fxDDDestroyFxMesaContext: 35 -> 38 instructions
+   --- OLD
+   +++ NEW
+   @@ -3,2 +3,5 @@
+    mov X(%esp),%ebx
+   +call X <>
+   +mov X(%ebx),%eax
+   +mov %eax,(%esp)
+    call X <>
+--- _fxb0_time_vertex_stage: 25 -> 45 instructions
+   --- OLD
+   +++ NEW
+   @@ -1,3 +1,4 @@
+   +push %edi
+   +push %esi
+    push %ebx
+   -sub $X,%esp
+    mov X(%esp),%eax
+   @@ -14,12 +15,31 @@
+    je X <>
+   -mov X(%ebx),%eax
+   -cmp X,%eax
+   +mov X(%ebx),%edi
+   +cmp X,%edi
+    je X <>
+   -add $X,%esp
+    pop %ebx
+   +pop %esi
+   +pop %edi
+    ret 
+   -mov %eax,X
+   +lea X(%ebx),%esi
+   +mov $X,%ecx
+   +xor %eax,%eax
+   +mov X(,%eax,8),%edx
+   +cmp %esi,%edx
+   +je X <>
+   +test %ecx,%ecx
+   +jns X <>
+   +test %edx,%edx
+   +cmove %eax,%ecx
+   +add $X,%eax
+   +cmp $X,%eax
+   +jne X <>
+   +test %ecx,%ecx
+   +js X <>
+   +mov %ecx,%eax
+   +mov %esi,X(,%eax,8)
+   +mov %edi,X(,%eax,8)
+    movl $X,X(%ebx)
+   ... 5 more diff lines
+--- _fxb0_vtx_timed: 22 -> 45 instructions
+   --- OLD
+   +++ NEW
+   @@ -1,4 +1,21 @@
+   +push %ebp
+    push %edi
+    push %esi
+   +push %ebx
+    sub $X,%esp
+   +mov X(%esp),%ebp
+   +xor %ebx,%ebx
+   +cmp %ebp,X(,%ebx,8)
+   +je X <>
+   +add $X,%ebx
+   +cmp $X,%ebx
+   +jne X <>
+   +mov $X,%ecx
+   +mov %ecx,%eax
+   +add $X,%esp
+   +pop %ebx
+   +pop %esi
+   +pop %edi
+   +pop %ebp
+   +ret 
+    rdtsc 
+   @@ -6,7 +23,6 @@
+    mov %edx,%edi
+   -mov X(%esp),%eax
+   -mov %eax,X(%esp)
+   +mov %ebp,X(%esp)
+    mov X(%esp),%eax
+    mov %eax,(%esp)
+   -call *X
+   +call *X(,%ebx,8)
+    mov %eax,%ecx
+   @@ -17,6 +33,13 @@
+    adc %edx,X
+   +mov X(%ebp),%eax
+   +cmp $X,%eax
+   +je X <>
+   +mov %eax,X(,%ebx,8)
+   ... 8 more diff lines

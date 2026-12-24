@@ -1,0 +1,236 @@
+{
+ "act": {
+  "cull": 4174,
+  "p1": 65223,
+  "p2": 62736,
+  "p2v": 2487,
+  "p35": 125136,
+  "p4": 60240
+ },
+ "act_by_kind": {
+  "bump_l p2": 62736,
+  "bump_l p2v": 2487,
+  "color cull": 2087,
+  "color p35": 125136,
+  "falloff p1": 65223,
+  "spec cull": 2087,
+  "spec p4": 60240
+ },
+ "array_strides": {
+  "bump_l tc0 stride 60 bytes 60": 35256,
+  "bump_l tc0 stride 8 bytes 8": 29967,
+  "bump_l tc1 stride 12 bytes 12": 65223,
+  "color tc0 stride 60 bytes 60": 67768,
+  "color tc0 stride 8 bytes 8": 59455,
+  "spec tc0 stride 60 bytes 60": 32799,
+  "spec tc0 stride 8 bytes 8": 29528,
+  "spec tc1 stride 0 bytes 16": 32799,
+  "spec tc1 stride 16 bytes 16": 29528
+ },
+ "blend_light_unit1_t": {},
+ "calls": {
+  "CombinerInputNV": 889703,
+  "CombinerOutputNV": 507241,
+  "CombinerParameterfvNV": 127223,
+  "CombinerParameteriNV": 320261,
+  "Disable": 4683,
+  "Enable": 4684,
+  "FinalCombinerInputNV": 1340408,
+  "GetIntegerv": 3
+ },
+ "checks": {
+  "blendlight": {
+   "examples": [],
+   "failures": 0
+  },
+  "errors": {
+   "examples": [],
+   "failures": 0
+  },
+  "foglight": {
+   "examples": [],
+   "failures": 0
+  },
+  "format": {
+   "examples": [],
+   "failures": 0
+  },
+  "kinds": {
+   "examples": [
+    "seq 235: act=p4 in the ratio mode: S4 draws P4 with its lobe in the flat mode only",
+    "seq 304: act=p4 in the ratio mode: S4 draws P4 with its lobe in the flat mode only",
+    "seq 369: act=p4 in the ratio mode: S4 draws P4 with its lobe in the flat mode only",
+    "seq 434: act=cull under combiners",
+    "seq 449: act=cull under combiners"
+   ],
+   "failures": 64414
+  },
+  "lightlike": {
+   "examples": [],
+   "failures": 0
+  },
+  "lists": {
+   "examples": [],
+   "failures": 0
+  },
+  "p2colour": {
+   "examples": [],
+   "failures": 0
+  },
+  "programs": {
+   "examples": [],
+   "failures": 0
+  },
+  "replay": {
+   "examples": [],
+   "failures": 0
+  },
+  "state": {
+   "examples": [],
+   "failures": 0
+  },
+  "totals": {
+   "examples": [
+    "seq -: the totals line: S1's acts 0 + unclassified 0 + programs 4278062, not its 4331098 draws"
+   ],
+   "failures": 1
+  }
+ },
+ "color_variants": {
+  "ignore": 127223
+ },
+ "draws_nv0": 54918,
+ "draws_nv1": 319996,
+ "failed": [
+  "kinds",
+  "totals"
+ ],
+ "first_pending_error_seq": 2444616,
+ "fog_light_depth": {},
+ "header": {
+  "cap_mb": 1000,
+  "exe": "DOOM3.exe",
+  "mode": "ratio"
+ },
+ "kinds": {
+  "bump_l": 65223,
+  "color": 127223,
+  "falloff": 65223,
+  "spec": 62327
+ },
+ "light_segments_checked": 1775,
+ "list_draws": {
+  "list": 311942,
+  "translucent": 8054
+ },
+ "lists": {
+  "list ALWAYS": 1653,
+  "list GEQUAL": 2593,
+  "translucent ALWAYS": 437
+ },
+ "loop_calls": 127223,
+ "never_seen": [
+  "A",
+  "P3/P5 modulate",
+  "P3/P5 inverse"
+ ],
+ "nv0_kinds": {
+  "shadow": 21267
+ },
+ "nv0_texgen": {
+  "- | cube | r:refl s:refl t:refl | off |  | on,DST_ALPHA,ONE | on,LEQUAL,1": 176
+ },
+ "p2_primary_colour": {
+  "0,0,0,1": 65223
+ },
+ "p4_line": 773331,
+ "pass": false,
+ "pending_error_calls": 205860,
+ "programs_drawn": {
+  "P1 -": 65223,
+  "P2 -": 65223,
+  "P3/P5 ignore": 127223,
+  "P4 -": 62327
+ },
+ "programs_line": {
+  "a": 0,
+  "av": 0,
+  "p1": 912458,
+  "p2": 805056,
+  "p2v": 107402,
+  "p35": 1679815
+ },
+ "programs_set": {
+  "P1 -": 65223,
+  "P2 -": 65223,
+  "P3/P5 ignore": 127487,
+  "P4 -": 62327
+ },
+ "programs_set_without_draw": {
+  "P3/P5 ignore": 264
+ },
+ "records": {
+  "C": 3194206,
+  "D": 374914,
+  "K": 2040,
+  "N": 319996,
+  "S": 336292,
+  "T": 1,
+  "X": 15
+ },
+ "reduced": false,
+ "replay": {
+  "chg_judged": 3194199,
+  "chg_unjudged": 7,
+  "compared": 5222070,
+  "n_lines": 319996,
+  "seeded": 24
+ },
+ "soft": 0,
+ "stage": "S4",
+ "state_checked": {
+  "bump_l": 65223,
+  "color": 127223,
+  "falloff": 65223,
+  "spec": 62327
+ },
+ "stencil_clears": 1775,
+ "tail": "capped",
+ "tail_note": "",
+ "totals": {
+  "act_drop": 0,
+  "act_q": 0,
+  "act_rm": 0,
+  "act_sw": 0,
+  "act_zero": 0,
+  "amb": 0,
+  "bump_l": 912458,
+  "color": 1706374,
+  "draws": 4331098,
+  "falloff": 912458,
+  "ignore": 1706374,
+  "inverse": 0,
+  "lookups": 4327021,
+  "misses": 4,
+  "mode": "ratio",
+  "modulate": 0,
+  "soft": 0,
+  "spec": 799808,
+  "unclassified": 0,
+  "unknown": 0,
+  "unknown_programs": "none",
+  "why_form": 0,
+  "why_s2": 4331098,
+  "why_soft": 0,
+  "why_unit0": 0,
+  "why_unit1": 0
+ },
+ "totals_note": "capped trace: each count may only be below the totals line (the rest was not recorded)",
+ "unclassified": 0,
+ "unknown_keys": {},
+ "views": 130,
+ "why": {
+  "s2": 319996
+ },
+ "windows": 0
+}

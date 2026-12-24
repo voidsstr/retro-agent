@@ -1,0 +1,7 @@
+harness VBSIZE 1200 -> 2048 and the new probes: the old sequences' streams are unchanged
+old run (logs/defer/tests/icd_defer_real_runs.txt: pin 413c1b2, the harness before the repair): 420 (build, config, sequence) SEQ lines
+new run (logs/repair/tests/icd_defer_real_runs.txt: pin 736d51c, the repaired harness): 589
+in both (the 28 old sequences under the 15 configurations both runs have): 420
+hash, events, tris and viol equal: 420
+sequences only in the new run: ['after_glflush', 'fullstore', 'makecurrent_null']
+(build, config) only in the new run: [('pin', 'c16384'), ('prev', 'c0'), ('prev', 'c16384'), ('prev', 'c940')]

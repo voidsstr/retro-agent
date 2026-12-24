@@ -1,0 +1,10 @@
+d3off.out: PASS out EQUAL with the state hash masked (27 lines, 26 with another state hash); dump 2135 draws; changed slots {6: 220, 7: 220, 36: 2085, 37: 2085}
+d3on.out: PASS out EQUAL with the state hash masked (27 lines, 26 with another state hash); dump 2135 draws; changed slots {6: 220, 7: 220, 36: 2085, 37: 2085}
+d3skip.out: PASS out EQUAL with the state hash masked (27 lines, 26 with another state hash); dump 2099 draws; changed slots {6: 210, 7: 210, 36: 2059, 37: 2059}
+rd3off.out: PASS out EQUAL with the state hash masked (27 lines, 0 with another state hash); dump 2135 draws; changed slots {}
+rd3skip.out: PASS out EQUAL with the state hash masked (27 lines, 0 with another state hash); dump 2099 draws; changed slots {}
+rv3off.out: PASS out EQUAL with the state hash masked (23 lines, 0 with another state hash); dump 1863 draws; changed slots {}
+v3d3.out: PASS out EQUAL with the state hash masked (23 lines, 22 with another state hash); dump 1863 draws; changed slots {10: 1863, 14: 1863}
+v3off.out: PASS out EQUAL with the state hash masked (23 lines, 22 with another state hash); dump 1863 draws; changed slots {10: 1863, 14: 1863}
+v3on.out: PASS out EQUAL with the state hash masked (23 lines, 22 with another state hash); dump 1863 draws; changed slots {10: 1863, 14: 1863}
+knobcmp: 9 arm(s), allowed ids [6, 7, 8, 10, 14, 16, 36, 37], changed slots {6: 650, 7: 650, 10: 5589, 14: 5589, 36: 6229, 37: 6229}; every arm PASSES

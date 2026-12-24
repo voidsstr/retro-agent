@@ -1,0 +1,81 @@
+# the test runs of the INTEGRATE phase (clean-room lane, 2026-12-24), host only, NOT RUN ON SILICON.
+# Both ran after MD5SUMS v1 was written (this file a placeholder in it then), so the MD5SUMS test checked every other file.
+
+## 1. the new file alone, 2026-12-24T11:09:49Z - 2026-12-24T11:09:55Z
+# command: cd <worktree>/tests && PYTHONDONTWRITEBYTECODE=1 TMPDIR=<scratch>/tmp timeout 1800 python3 -m pytest -p no:cacheprovider --basetemp=<scratch>/pt -vv -rs python/test_icd_0108_int_source.py
+# (-vv, because tests/pytest.ini's addopts carry -q)
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.1.1, pluggy-1.6.0 -- /usr/bin/python3
+rootdir: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/tests
+configfile: pytest.ini
+plugins: anyio-4.14.2, typeguard-4.4.4
+collecting ... collected 15 items
+
+python/test_icd_0108_int_source.py::test_int_the_merge_has_both_lines_as_its_parents PASSED [  6%]
+python/test_icd_0108_int_source.py::test_int_every_path_is_one_lines_change_and_the_tag_is_the_one_conflict PASSED [ 13%]
+python/test_icd_0108_int_source.py::test_int_the_build_tag_is_the_integrations_and_gl_renderer_did_not_change PASSED [ 20%]
+python/test_icd_0108_int_source.py::test_int_every_icd_pin_equals_the_merged_file PASSED [ 26%]
+python/test_icd_0108_int_source.py::test_int_the_lod_bias_env_and_log_sites_are_both_lines_and_nothing_else PASSED [ 33%]
+python/test_icd_0108_int_source.py::test_int_the_context_moves_no_member_of_either_line PASSED [ 40%]
+python/test_icd_0108_int_source.py::test_int_i4_the_setup_paths_send_0106_qualitys_glide_calls PASSED [ 46%]
+python/test_icd_0108_int_source.py::test_int_i5_the_ext_combine_wrappers_drop_the_classic_shadows PASSED [ 53%]
+python/test_icd_0108_int_source.py::test_int_i10_wgl_unsubclasses_the_remembered_window PASSED [ 60%]
+python/test_icd_0108_int_source.py::test_int_fxt1_the_fetches_use_the_block_rounded_width PASSED [ 66%]
+python/test_icd_0108_int_source.py::test_int_the_dll_is_the_merge_build_with_no_sse2 PASSED [ 73%]
+python/test_icd_0108_int_source.py::test_int_the_dll_has_both_lines_and_each_old_dll_only_its_own PASSED [ 80%]
+python/test_icd_0108_int_source.py::test_int_the_wine_probes_record_what_both_lines_record PASSED [ 86%]
+python/test_icd_0108_int_source.py::test_int_the_doom3_runs_pass_s5s_trace_check PASSED [ 93%]
+python/test_icd_0108_int_source.py::test_int_the_evidence_folder_holds_what_its_md5sums_say PASSED [100%]
+
+============================== 15 passed in 5.04s ==============================
+rc=0
+
+## 2. the new file with the 18 neighbouring ICD test files, 2026-12-24T11:10:02Z - 2026-12-24T11:10:38Z
+# command: cd <worktree>/tests && PYTHONDONTWRITEBYTECODE=1 TMPDIR=<scratch>/tmp timeout 3000 python3 -m pytest -p no:cacheprovider --basetemp=<scratch>/pt -rs python/test_icd_0108_int_source.py python/test_icd_nv10_source.py python/test_nv10_trace.py python/test_nv10s5_trace.py python/test_icd0106_gate.py python/test_icd0106_layout.py python/test_icd0106_lodbias_exit.py python/test_icd0106q_gate.py python/test_icd_lodbias_real.py python/test_icd_lodbias_default.py python/test_icd_extshadow_classic_real.py python/test_icd_fxt1_fetch_real.py python/test_icd_fxt1_codec_host.py python/test_icd_unsubclass_real.py python/test_icd_quality_source.py python/test_icd_caps_source.py python/test_icd_caps_fit_panel.py python/test_fxt1_encoder_pin.py python/test_icd_xstrips_source.py
+# the one failure is pre-existing (logs/tests/before.txt: the same failure before this phase): test_nv10_trace.py pins DOOM3.exe 1.3, the library holds 1.3.1
+..........................ss........ss.....ss............ss...s......... [ 12%]
+...ss.........sss.........ss............................................ [ 24%]
+........................................................................ [ 37%]
+........................................................................ [ 49%]
+.................................................F...................... [ 62%]
+............................ssssssssssssssssssssssssssssssssssssssssssss [ 74%]
+sssssssss...................................ssssssssssssssssssssssssssss [ 87%]
+ss....ss......................................sss............s.......... [ 99%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+________________ test_harness_copy_makes_the_tree_a_run_accepts ________________
+
+tmp_path = PosixPath('<scratch>/pt/test_harness_copy_makes_the_tr0')
+
+    def test_harness_copy_makes_the_tree_a_run_accepts(tmp_path):
+        if not os.path.isfile(STAGED_EXE):
+            pytest.skip('%s is not readable here (share not mounted): the copy step is NOT '
+                        'checked' % STAGED_EXE)
+        with open(STAGED_EXE, 'rb') as f:
+            exe = f.read()
+>       assert hashlib.md5(exe).hexdigest() == D3_EXE_MD5
+E       AssertionError: assert 'aeb70394c2fb...b727c66fcaf38' == '7cd77c22b38c...47083e374875a'
+E         
+E         - 7cd77c22b38c223ef1047083e374875a
+E         + aeb70394c2fb93a8d16b727c66fcaf38
+
+python/test_nv10_trace.py:1549: AssertionError
+=========================== short test summary info ============================
+SKIPPED [2] python/test_icd_nv10_source.py:820: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10/opengl32_retail_v0.1.107-nv10_3451e92b.dll absent (it is never committed) - the candidate DLL was NOT checked
+SKIPPED [2] python/test_icd_nv10_source.py:1317: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/opengl32_retail_v0.1.107-nv10_eb55aa08.dll absent (it is never committed) - that S2 DLL was NOT checked
+SKIPPED [2] python/test_icd_nv10_source.py:1317: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/opengl32_retail_v0.1.107-nv10_16d935a0.dll absent (it is never committed) - that S2 DLL was NOT checked
+SKIPPED [2] python/test_icd_nv10_source.py:1317: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/opengl32_retail_v0.1.107-nv10_aed1d79c.dll absent (it is never committed) - that S2 DLL was NOT checked
+SKIPPED [1] python/test_icd_nv10_source.py:1317: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/opengl32_retail_v0.1.107-nv10_65630394.dll absent (it is never committed) - that S2 DLL was NOT checked
+SKIPPED [2] python/test_icd_nv10_source.py:1317: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s4/opengl32_retail_v0.1.107-nv10_2f1a1a9c.dll absent (it is never committed) - that S2 DLL was NOT checked
+SKIPPED [3] python/test_icd_nv10_source.py:1317: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s4/opengl32_retail_v0.1.107-nv10_26623b36.dll absent (it is never committed) - that S2 DLL was NOT checked
+SKIPPED [2] python/test_icd_nv10_source.py:1317: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s5/opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll absent (it is never committed) - that S2 DLL was NOT checked
+SKIPPED [2] python/test_icd0106_gate.py:146: SKIPPED LOUDLY: opengl32_retail_v0.1.106_8b5f1da7.dll is absent (never committed; it lives on the dev host) - the candidate DLL was NOT checked
+SKIPPED [1] python/test_icd0106_gate.py:199: SKIPPED LOUDLY: no file MD5SUMS names is in this checkout (the DLL lives on the dev host) - NOT checked
+SKIPPED [2] python/test_icd0106_gate.py:210: SKIPPED LOUDLY: the candidate clone /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/build/cand-0106/build/retro3dfx-gl is absent (gitignored) - the merge was NOT checked
+SKIPPED [48] python/test_icd0106_gate.py:357: SKIPPED LOUDLY: the gate md5-checks ['voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105/opengl32_retail_v0.1.105_a73eb2b5.dll', 'voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106/opengl32_retail_v0.1.106_8b5f1da7.dll'] first and this tree does not have it - run_gate.sh's put-back, arms and signal handling were NOT checked
+SKIPPED [32] python/test_icd0106q_gate.py:162: SKIPPED LOUDLY: the gate md5-checks ['voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/opengl32_retail_v0.1.106-quality_7cc87709.dll'] first and this tree does not have it - run_gate.sh's put-back and signal handling were NOT checked
+SKIPPED [2] python/test_icd_quality_source.py:712: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icd0106q/opengl32_retail_v0.1.106-quality_7cc87709.dll absent (it is never committed) - the candidate DLL was NOT checked
+SKIPPED [1] python/test_icd_quality_source.py:782: perf_1222/icd0106q: no file MD5SUMS names is in this checkout (the DLL lives on the dev host only) - NOT checked
+SKIPPED [1] python/test_fxt1_encoder_pin.py:51: no retro3dfx-gl clone carrying the FXT1E block (branch retro3dfx-098-fxt1) - pin NOT compared with the fork
+1 failed, 473 passed, 105 skipped in 35.29s
+rc=1

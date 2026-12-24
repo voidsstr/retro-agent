@@ -1,0 +1,67 @@
+test file: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/tests/python/test_glide3rec_flat.py (md5 cb8a8543162b7f4417220cf62d63739e)
+generators: glide3rec_gen.py 262b28842ac0e087f137bcfb8900c563, glide3pal_gen.py 9301ccc95e95c6dc5edfbd7735d929b1
+scratch: /tmp/claude-1000/s/853737761776/scratchpad/icd0108/fm
+
+unmutated copy: rc 0, 9 passed in 0.68s
+   PASSED  test_flat_sees_a_list_made_after_a_state_call_it_precedes[pal]
+   PASSED  test_flat_sees_a_list_made_after_a_state_call_it_precedes[rec]
+   PASSED  test_flat_still_sees_vertices_strips_and_triangles[pal]
+   PASSED  test_flat_still_sees_vertices_strips_and_triangles[rec]
+   PASSED  test_the_old_recorder_sees_the_split_and_flat_does_not[pal]
+   PASSED  test_the_old_recorder_sees_the_split_and_flat_does_not[rec]
+   PASSED  test_the_palette_recorder_folds_its_state_at_each_steps_first_draw
+   PASSED  test_unset_or_any_other_value_is_the_old_recorder[pal]
+   PASSED  test_unset_or_any_other_value_is_the_old_recorder[rec]
+
+RED        rec_header_kept  <-  glide3rec_gen.py: the state recorder hashes a GR_TRIANGLES list's header under FLAT too
+           2 failed, 7 passed in 0.67s
+           failed: test_flat_sees_a_list_made_after_a_state_call_it_precedes[rec] - AssertionError: the same vertices in the same order - only the state hash can tell
+           failed: test_the_old_recorder_sees_the_split_and_flat_does_not[rec]  (named) - AssertionError: ({'h': 'f258659b39c1b5c6', 'sh': 'c327e8bf29be1593', 'nv': '6', 'nc': '1', ...}, {'h': 'f771659294c087f3', 'sh': 'c327e8bf29be1593', '
+RED        rec_all_headers_dropped  <-  glide3rec_gen.py: FLAT drops every draw's header: strips and grDrawTriangle too
+           1 failed, 8 passed in 0.66s
+           failed: test_flat_still_sees_vertices_strips_and_triangles[rec]  (named) - AssertionError: strips keep their headers
+RED        rec_no_vertex_count  <-  glide3rec_gen.py: the state fold without the vertex count it starts at
+           1 failed, 8 passed in 0.66s
+           failed: test_flat_sees_a_list_made_after_a_state_call_it_precedes[rec]  (named) - AssertionError: moved_bad: a list made after the state call it precedes does not show
+RED        rec_state_call_not_dirty  <-  glide3rec_gen.py: a state call does not mark the state for the next draw's fold
+           1 failed, 8 passed in 0.67s
+           failed: test_flat_sees_a_list_made_after_a_state_call_it_precedes[rec]  (named) - AssertionError: moved_bad: a list made after the state call it precedes does not show
+RED        rec_any_value  <-  glide3rec_gen.py: FLAT on for any value of GLIDE3REC_FLAT, not only exactly 1
+           1 failed, 8 passed in 0.62s
+           failed: test_unset_or_any_other_value_is_the_old_recorder[rec]  (named) - AssertionError: ('one', '0')
+RED        rec_never_flat  <-  glide3rec_gen.py: GLIDE3REC_FLAT=1 ignored
+           3 failed, 6 passed in 0.68s
+           failed: test_flat_sees_a_list_made_after_a_state_call_it_precedes[rec] - AssertionError: the same vertices in the same order - only the state hash can tell
+           failed: test_the_old_recorder_sees_the_split_and_flat_does_not[rec]  (named) - AssertionError: ({'h': 'f258659b39c1b5c6', 'sh': '315446a086a23133', 'nv': '6', 'nc': '1', ...}, {'h': 'f771659294c087f3', 'sh': '47fe0d7eaf8e51e3', '
+           failed: test_unset_or_any_other_value_is_the_old_recorder[rec]  (named) - AssertionError: assert [{'h': 'f771659294c087f3', 'sh': '47fe0d7eaf8e51e3', 'nv': '6', 'nc': '2', ...}] != [{'h': 'f771659294c087f3', 'sh': '47fe0d7ea
+RED        rec_unset_folds_at_changes  <-  glide3rec_gen.py: the unset recorder folds the state only after a state call (no longer the old one)
+           1 failed, 8 passed in 0.64s
+           failed: test_unset_or_any_other_value_is_the_old_recorder[rec]  (named) - AssertionError: one
+RED        pal_header_kept  <-  glide3pal_gen.py: the palette recorder hashes a GR_TRIANGLES list's header under FLAT too
+           2 failed, 7 passed in 0.68s
+           failed: test_flat_sees_a_list_made_after_a_state_call_it_precedes[pal] - AssertionError: the same vertices in the same order - only the state hash can tell
+           failed: test_the_old_recorder_sees_the_split_and_flat_does_not[pal]  (named) - AssertionError: ({'h': 'f258659b39c1b5c6', 'sh': '7273a08d7a7acaa5', 'nv': '6', 'nc': '1', ...}, {'h': 'f771659294c087f3', 'sh': '7273a08d7a7acaa5', '
+RED        pal_all_headers_dropped  <-  glide3pal_gen.py: FLAT drops every draw's header: strips and grDrawTriangle too
+           1 failed, 8 passed in 0.66s
+           failed: test_flat_still_sees_vertices_strips_and_triangles[pal]  (named) - AssertionError: strips keep their headers
+RED        pal_no_vertex_count  <-  glide3pal_gen.py: the texture-state fold without the vertex count it starts at
+           1 failed, 8 passed in 0.67s
+           failed: test_flat_sees_a_list_made_after_a_state_call_it_precedes[pal]  (named) - AssertionError: moved_bad: a list made after the state call it precedes does not show
+RED        pal_source_not_dirty  <-  glide3pal_gen.py: a grTexSource does not mark the texture state
+           1 failed, 8 passed in 0.68s
+           failed: test_flat_sees_a_list_made_after_a_state_call_it_precedes[pal]  (named) - AssertionError: moved_bad: a list made after the state call it precedes does not show
+RED        pal_download_not_dirty  <-  glide3pal_gen.py: a palette download does not mark the texture state
+           1 failed, 8 passed in 0.67s
+           failed: test_flat_sees_a_list_made_after_a_state_call_it_precedes[pal]  (named) - AssertionError: pal_bad: a list made after the state call it precedes does not show
+RED        pal_step_not_dirty  <-  glide3pal_gen.py: a new step's first draw folds no texture state
+           1 failed, 8 passed in 0.66s
+           failed: test_the_palette_recorder_folds_its_state_at_each_steps_first_draw  (named) - AssertionError: ('1', {'h': 'c20b56bf21266d43', 'sh': '7273a08d7a7acaa5', 'nv': '6', 'nc': '1', ...}, {'h': 'c20b56bf21266d43', 'sh': '14650fb0739d038
+RED        pal_any_value  <-  glide3pal_gen.py: FLAT on for any value of GLIDE3REC_FLAT, not only exactly 1
+           1 failed, 8 passed in 0.62s
+           failed: test_unset_or_any_other_value_is_the_old_recorder[pal]  (named) - AssertionError: ('one', '0')
+RED        pal_unset_folds_at_changes  <-  glide3pal_gen.py: the unset recorder folds the texture state only where it changed (no longer the old one)
+           1 failed, 8 passed in 0.63s
+           failed: test_unset_or_any_other_value_is_the_old_recorder[pal]  (named) - AssertionError: split
+
+the worktree's generators and the test file before and after: identical (md5)
+summary: 15 RED, 0 not proven (skipped, not caught or not run); 13 s

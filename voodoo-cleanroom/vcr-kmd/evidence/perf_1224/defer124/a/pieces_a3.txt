@@ -1,0 +1,13 @@
+rt16_warm C rt16_warm
+rt16_d0_1 C rt16_d0_1
+rt16_d940_1 C rt16_d940_1
+rt16_d940_2 C rt16_d940_2
+rt16_d0_2 C rt16_d0_2
+rt16_d0_3 C rt16_d0_3
+rt16_d940_3 C rt16_d940_3
+rt16_d940_4 C rt16_d940_4
+rt16_d0_4 C rt16_d0_4
+rt16_d0_5 C rt16_d0_5
+rt16_d940_5 C rt16_d940_5
+rt16_d940_6 C rt16_d940_6
+rt16_d0_6 C rt16_d0_6

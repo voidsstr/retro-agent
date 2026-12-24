@@ -1,0 +1,120 @@
+# the 0.1.106-quality harnesses through test_icd_0108_int_source.py's helpers (logs/tools/qharness.py), host only, NOT RUN ON SILICON
+# command: cd <scratch> && PYTHONDONTWRITEBYTECODE=1 TMPDIR=<scratch>/tmp python3 logs/tools/qharness.py <scratch>/qh   (rc 0, finished 2026-12-24T10:55:59Z)
+# refs: int 15a6742, s5 30e2152, 0.1.106 88d45a2, i4 455aae9, i5 18e4f5d, i10 aad56e2, 0.1.104 372aa8a
+
+== I4: test_icd_lodbias_real's setup paths (12 = 2 boards x 6 scenarios)
+i4 (455aae9)       12 runs, 0 with a failure
+   v3       1: rc 0  stream f29743ed5e6ae9ab (18801 calls)  writes   0  failed []  PASSED: 0 failure(s)
+   v3       2: rc 0  stream 38824ee7035ab750 (2755 calls)  writes 188  failed []  PASSED: 0 failure(s)
+   v3       3: rc 0  stream c75c89b6711005ec (40 calls)  writes   5  failed []  PASSED: 0 failure(s)
+   v3       4: rc 0  stream 57add8d68e451d65 (2529 calls)  writes   2  failed []  PASSED: 0 failure(s)
+   v3       5: rc 0  stream ed709fe06758304c (1282 calls)  writes   4  failed []  PASSED: 0 failure(s)
+   v3       6: rc 0  stream cab8eb9c1f2a55ad (32125 calls)  writes 2562  failed []  PASSED: 0 failure(s)
+   v5       1: rc 0  stream 04eac84b9ea57a0b (18801 calls)  writes   0  failed []  PASSED: 0 failure(s)
+   v5       2: rc 0  stream aba8dd846d4b2815 (2755 calls)  writes 188  failed []  PASSED: 0 failure(s)
+   v5       3: rc 0  stream d985f8efeaa71e3c (40 calls)  writes   5  failed []  PASSED: 0 failure(s)
+   v5       4: rc 0  stream 03c5ae30ca553115 (2529 calls)  writes   2  failed []  PASSED: 0 failure(s)
+   v5       5: rc 0  stream c5a0854e82d65919 (1282 calls)  writes   4  failed []  PASSED: 0 failure(s)
+   v5       6: rc 0  stream 49a8c96a54fbc3c1 (32125 calls)  writes 2562  failed []  PASSED: 0 failure(s)
+0.1.106 (88d45a2)  12 runs, 0 with a failure
+   v3       1: rc 0  stream f29743ed5e6ae9ab (18801 calls)  writes   0  failed []  PASSED: 0 failure(s)
+   v3       2: rc 0  stream 38824ee7035ab750 (2755 calls)  writes 188  failed []  PASSED: 0 failure(s)
+   v3       3: rc 0  stream c75c89b6711005ec (40 calls)  writes   5  failed []  PASSED: 0 failure(s)
+   v3       4: rc 0  stream 57add8d68e451d65 (2529 calls)  writes   2  failed []  PASSED: 0 failure(s)
+   v3       5: rc 0  stream ed709fe06758304c (1282 calls)  writes   4  failed []  PASSED: 0 failure(s)
+   v3       6: rc 0  stream cab8eb9c1f2a55ad (32125 calls)  writes 2562  failed []  PASSED: 0 failure(s)
+   v5       1: rc 0  stream 04eac84b9ea57a0b (18801 calls)  writes   0  failed []  PASSED: 0 failure(s)
+   v5       2: rc 0  stream aba8dd846d4b2815 (2755 calls)  writes 188  failed []  PASSED: 0 failure(s)
+   v5       3: rc 0  stream d985f8efeaa71e3c (40 calls)  writes   5  failed []  PASSED: 0 failure(s)
+   v5       4: rc 0  stream 03c5ae30ca553115 (2529 calls)  writes   2  failed []  PASSED: 0 failure(s)
+   v5       5: rc 0  stream c5a0854e82d65919 (1282 calls)  writes   4  failed []  PASSED: 0 failure(s)
+   v5       6: rc 0  stream 49a8c96a54fbc3c1 (32125 calls)  writes 2562  failed []  PASSED: 0 failure(s)
+int (15a6742)      12 runs, 0 with a failure
+   v3       1: rc 0  stream f29743ed5e6ae9ab (18801 calls)  writes   0  failed []  PASSED: 0 failure(s)
+   v3       2: rc 0  stream 38824ee7035ab750 (2755 calls)  writes 188  failed []  PASSED: 0 failure(s)
+   v3       3: rc 0  stream c75c89b6711005ec (40 calls)  writes   5  failed []  PASSED: 0 failure(s)
+   v3       4: rc 0  stream 57add8d68e451d65 (2529 calls)  writes   2  failed []  PASSED: 0 failure(s)
+   v3       5: rc 0  stream ed709fe06758304c (1282 calls)  writes   4  failed []  PASSED: 0 failure(s)
+   v3       6: rc 0  stream cab8eb9c1f2a55ad (32125 calls)  writes 2562  failed []  PASSED: 0 failure(s)
+   v5       1: rc 0  stream 04eac84b9ea57a0b (18801 calls)  writes   0  failed []  PASSED: 0 failure(s)
+   v5       2: rc 0  stream aba8dd846d4b2815 (2755 calls)  writes 188  failed []  PASSED: 0 failure(s)
+   v5       3: rc 0  stream d985f8efeaa71e3c (40 calls)  writes   5  failed []  PASSED: 0 failure(s)
+   v5       4: rc 0  stream 03c5ae30ca553115 (2529 calls)  writes   2  failed []  PASSED: 0 failure(s)
+   v5       5: rc 0  stream c5a0854e82d65919 (1282 calls)  writes   4  failed []  PASSED: 0 failure(s)
+   v5       6: rc 0  stream 49a8c96a54fbc3c1 (32125 calls)  writes 2562  failed []  PASSED: 0 failure(s)
+s5 (30e2152)       12 runs, 10 with a failure
+   v3       1: rc 0  stream f29743ed5e6ae9ab (18801 calls)  writes   0  failed []  PASSED: 0 failure(s)
+   v3       2: rc 1  stream e709b1a9989ea158 (2571 calls)  writes   4  failed ['a bias on unit 0: a TMU given back to an unbiased unit gets the open-time bias', "a bias on unit 0: multitexture - each TMU its own unit's", 'a bias on unit 0: the split path, both TMUs, both ways', 'biases on both units: every setup path']  FAILED: 4 failure(s)
+   v3       3: rc 1  stream 3f44de5fdddf4704 (41 calls)  writes   6  failed ['a forced bias: every TMU of every path gets it', "a forced bias: the application's own bias wins on its unit"]  FAILED: 2 failure(s)
+   v3       4: rc 1  stream 29b0cd0034aaa941 (2814 calls)  writes 287  failed ['anti-aliasing: the AA LOD bias on every TMU of every path']  FAILED: 1 failure(s)
+   v3       5: rc 1  stream d152532c1c77de51 (1280 calls)  writes   2  failed ["two contexts: A, back, gives a TMU its unbiased unit's open-time bias again"]  FAILED: 1 failure(s)
+   v3       6: rc 1  stream df80815edc2d3f53 (31703 calls)  writes 2140  failed ["random streams: every TMU holds its unit's bias after every setup"]  FAILED: 1 failure(s)
+   v5       1: rc 0  stream 04eac84b9ea57a0b (18801 calls)  writes   0  failed []  PASSED: 0 failure(s)
+   v5       2: rc 1  stream 2f423caea94dec08 (2571 calls)  writes   4  failed ['a bias on unit 0: a TMU given back to an unbiased unit gets the open-time bias', "a bias on unit 0: multitexture - each TMU its own unit's", 'a bias on unit 0: the split path, both TMUs, both ways', 'biases on both units: every setup path']  FAILED: 4 failure(s)
+   v5       3: rc 1  stream 775acd00d45467b4 (41 calls)  writes   6  failed ['a forced bias: every TMU of every path gets it', "a forced bias: the application's own bias wins on its unit"]  FAILED: 2 failure(s)
+   v5       4: rc 1  stream 72fd877ec4d43691 (2814 calls)  writes 287  failed ['anti-aliasing: the AA LOD bias on every TMU of every path']  FAILED: 1 failure(s)
+   v5       5: rc 1  stream fb46771925e136b1 (1280 calls)  writes   2  failed ["two contexts: A, back, gives a TMU its unbiased unit's open-time bias again"]  FAILED: 1 failure(s)
+   v5       6: rc 1  stream f420d1b147ee81a3 (31703 calls)  writes 2140  failed ["random streams: every TMU holds its unit's bias after every setup"]  FAILED: 1 failure(s)
+0.1.104 (372aa8a)  12 runs, 10 with a failure
+   v3       1: rc 0  stream f29743ed5e6ae9ab (18801 calls)  writes   0  failed []  PASSED: 0 failure(s)
+   v3       2: rc 1  stream e709b1a9989ea158 (2571 calls)  writes   4  failed ['a bias on unit 0: a TMU given back to an unbiased unit gets the open-time bias', "a bias on unit 0: multitexture - each TMU its own unit's", 'a bias on unit 0: the split path, both TMUs, both ways', 'biases on both units: every setup path']  FAILED: 4 failure(s)
+   v3       3: rc 1  stream 3f44de5fdddf4704 (41 calls)  writes   6  failed ['a forced bias: every TMU of every path gets it', "a forced bias: the application's own bias wins on its unit"]  FAILED: 2 failure(s)
+   v3       4: rc 1  stream 29b0cd0034aaa941 (2814 calls)  writes 287  failed ['anti-aliasing: the AA LOD bias on every TMU of every path']  FAILED: 1 failure(s)
+   v3       5: rc 1  stream d152532c1c77de51 (1280 calls)  writes   2  failed ["two contexts: A, back, gives a TMU its unbiased unit's open-time bias again"]  FAILED: 1 failure(s)
+   v3       6: rc 1  stream df80815edc2d3f53 (31703 calls)  writes 2140  failed ["random streams: every TMU holds its unit's bias after every setup"]  FAILED: 1 failure(s)
+   v5       1: rc 0  stream 04eac84b9ea57a0b (18801 calls)  writes   0  failed []  PASSED: 0 failure(s)
+   v5       2: rc 1  stream 2f423caea94dec08 (2571 calls)  writes   4  failed ['a bias on unit 0: a TMU given back to an unbiased unit gets the open-time bias', "a bias on unit 0: multitexture - each TMU its own unit's", 'a bias on unit 0: the split path, both TMUs, both ways', 'biases on both units: every setup path']  FAILED: 4 failure(s)
+   v5       3: rc 1  stream 775acd00d45467b4 (41 calls)  writes   6  failed ['a forced bias: every TMU of every path gets it', "a forced bias: the application's own bias wins on its unit"]  FAILED: 2 failure(s)
+   v5       4: rc 1  stream 72fd877ec4d43691 (2814 calls)  writes 287  failed ['anti-aliasing: the AA LOD bias on every TMU of every path']  FAILED: 1 failure(s)
+   v5       5: rc 1  stream fb46771925e136b1 (1280 calls)  writes   2  failed ["two contexts: A, back, gives a TMU its unbiased unit's open-time bias again"]  FAILED: 1 failure(s)
+   v5       6: rc 1  stream f420d1b147ee81a3 (31703 calls)  writes 2140  failed ["random streams: every TMU holds its unit's bias after every setup"]  FAILED: 1 failure(s)
+
+== I5: test_icd_extshadow_classic_real's harness
+int (15a6742)      rc 0  stream on 85e1991de29a3881 (64210)  off f61e353aec3cc24b (67588)  PASSED: 0 failure(s)
+i5 (18e4f5d)       rc 0  stream on 85e1991de29a3881 (64210)  off f61e353aec3cc24b (67588)  PASSED: 0 failure(s)
+s5 (30e2152)       rc 1  stream on 85e1991de29a3881 (64210)  off 6dd85b2cc1cc663a (62932)  FAILED: 6 failure(s)
+   FAIL shadow off: grColorCombine after grColorCombineExt reaches the card: the classic combine was skipped: the card stays in GR_COMBINEEXT_MODE
+   FAIL shadow off: grAlphaCombine after grAlphaCombineExt reaches the card: the classic alpha combine was skipped
+   FAIL shadow off: both classic combines after an alpha extension: a classic combine was skipped after the other unit's extension
+   FAIL shadow off: TMU0 passthrough after a multitextured setup reaches the card: the passthrough grTexCombine was skipped: TMU0 stays on the multitexture combine
+   FAIL shadow off: a pair on one TMU drops the classic shadow of the other: TMU0's classic combine was skipped after TMU1's pair
+   FAIL off: random streams leave the card as every call unshadowed would: 13834 of 60000 steps diverged
+0.1.104 (372aa8a)  rc 1  stream on 85e1991de29a3881 (64210)  off 6dd85b2cc1cc663a (62932)  FAILED: 6 failure(s)
+   FAIL shadow off: grColorCombine after grColorCombineExt reaches the card: the classic combine was skipped: the card stays in GR_COMBINEEXT_MODE
+   FAIL shadow off: grAlphaCombine after grAlphaCombineExt reaches the card: the classic alpha combine was skipped
+   FAIL shadow off: both classic combines after an alpha extension: a classic combine was skipped after the other unit's extension
+   FAIL shadow off: TMU0 passthrough after a multitextured setup reaches the card: the passthrough grTexCombine was skipped: TMU0 stays on the multitexture combine
+   FAIL shadow off: a pair on one TMU drops the classic shadow of the other: TMU0's classic combine was skipped after TMU1's pair
+   FAIL off: random streams leave the card as every call unshadowed would: 13834 of 60000 steps diverged
+
+== I10: test_icd_unsubclass_real's scenarios (BOTH_RIGHT [1, 5, 7, 8, 10, 11], OLD_WRONG [2, 3, 4, 6, 9])
+int (15a6742)      11 scenarios, failing: []
+    1: rc 0  PASSED: 0 failure(s)  
+    2: rc 0  PASSED: 0 failure(s)  
+    3: rc 0  PASSED: 0 failure(s)  
+    4: rc 0  PASSED: 0 failure(s)  
+    5: rc 0  PASSED: 0 failure(s)  
+    6: rc 0  PASSED: 0 failure(s)  
+    7: rc 0  PASSED: 0 failure(s)  
+    8: rc 0  PASSED: 0 failure(s)  
+    9: rc 0  PASSED: 0 failure(s)  
+   10: rc 0  PASSED: 0 failure(s)  
+   11: rc 0  PASSED: 0 failure(s)  
+s5 (30e2152)       11 scenarios, failing: [2, 3, 4, 6, 9]
+    1: rc 0  PASSED: 0 failure(s)  
+    2: rc 1  FAILED: 2 failure(s)  FAIL checks ['a DC moved to another window']
+    3: rc 1  FAILED: 2 failure(s)  FAIL checks ['a released DC']
+    4: rc 1  FAILED: 1 failure(s)  FAIL checks ['a failed create leaves the window as it was']
+    5: rc 0  PASSED: 0 failure(s)  
+    6: rc 1  FAILED: 1 failure(s)  FAIL checks ['a window destroyed first']
+    7: rc 0  PASSED: 0 failure(s)  
+    8: rc 0  PASSED: 0 failure(s)  
+    9: rc 1  FAILED: 3 failure(s)  FAIL checks ['a create re-entered on a second window']
+   10: rc 0  PASSED: 0 failure(s)  
+   11: rc 0  PASSED: 0 failure(s)  
+
+== the FXT1 fetch row: test_icd_fxt1_fetch_real's harness (6 fetches x 49 sizes)
+int (15a6742)      294 fetches, 0 bad; widths [], heights []; per fetch {'fx_rgb': 0, 'fx_rgba': 0, 'mesa_f_rgb': 0, 'mesa_f_rgba': 0, 'mesa_rgb': 0, 'mesa_rgba': 0}
+s5 (30e2152)       294 fetches, 72 bad; widths [1, 2, 4], heights [8, 16, 32, 64]; per fetch {'fx_rgb': 12, 'fx_rgba': 12, 'mesa_f_rgb': 12, 'mesa_f_rgba': 12, 'mesa_rgb': 12, 'mesa_rgba': 12}
+
+qharness: done (022399b6d5839457a55f5ae6432dc465)

@@ -1,0 +1,3 @@
+# run 2's trace and four of its logs, before the trace was deleted (d3batch2.sh): S0e's keyscan_s0e.py, --key the scratch game copy's base/doomkey. Counts only.
+runs used 2 of 4 (English words skipped), windows 14
+files 5, with a hit 0

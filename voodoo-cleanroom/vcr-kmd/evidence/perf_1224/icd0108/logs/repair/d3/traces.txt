@@ -1,0 +1,4 @@
+run 15: RETROGL_DEFER=940, mode ratio, dll 171734cf0ecc54e0d6f1af1066cc3512, trace 1052803455 bytes md5 345effc0d74f31ff690f4af81d0599ee (checked, key-scanned, then deleted)
+run 15's trace deleted at 2026-12-24T18:43:04Z
+run 16: RETROGL_DEFER=940 FX_PROFILE=1, mode ratio, dll 171734cf0ecc54e0d6f1af1066cc3512, trace 1052804708 bytes md5 b9c22826b07d5c9d6692756a832b8aa3 (checked, key-scanned, then deleted)
+run 16's trace deleted at 2026-12-24T18:46:21Z

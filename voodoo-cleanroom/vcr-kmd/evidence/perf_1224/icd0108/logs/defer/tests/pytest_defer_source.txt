@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/tests
+configfile: pytest.ini
+plugins: anyio-4.14.2, typeguard-4.4.4
+collected 47 items
+
+tests/python/test_icd_defer_source.py .................................. [ 72%]
+.............                                                            [100%]
+
+============================= 47 passed in 21.54s ==============================

@@ -29,6 +29,14 @@ triangle with the same palette on the card, whatever palette downloads each
 made to get there; the download counts are reported beside them.
 `palrec_report(&vhash, &thash, &verts, &calls, &downloads)` (cdecl) hands one
 step's figures to the program driving the ICD and starts the next step.
+GLIDE3REC_FLAT=1 in the environment (read once; unset = the hashes above, byte
+for byte), as tools/glide3rec_gen.py reads it, for ICD 0.1.108-defer's
+RETROGL_DEFER, which splits a long GR_TRIANGLES list so that only its tail is
+held: a GR_TRIANGLES grDrawVertexArray's call header is left out of the
+vertex hash (its vertices stay in it, in order), and the texture state is
+folded in only at the first draw after a palette download or a texture
+source (and at a step's first draw), with the vertex count that draw starts
+at. calls= still counts calls.
 Clean-room: the public Glide 3 names and constants from glide.h.
 
 usage: python3 -I glide3pal_gen.py <icd.dll> <outdir>
@@ -73,6 +81,18 @@ static errcb cb;
 void __stdcall grErrorSetCallback(errcb f) { cb = f; }
 void __stdcall grGlideInit(void) { }
 void __stdcall grSstSelect(int i) { (void)i; }
+
+/* GLIDE3REC_FLAT=1: a GR_TRIANGLES list's calls as one stream, the texture
+ * state at its changes (read once; see the generator's text) */
+static int flat(void)
+{
+   static int v = -1;
+   if (v < 0) {
+      const char *e = getenv("GLIDE3REC_FLAT");
+      v = e && strcmp(e, "1") == 0;
+   }
+   return v;
+}
 
 /* the Napalm extension entry points the ICD calls (fxg.c tdfx_hook_glide):
  * no-ops whose stdcall size is the prototype's (fxg.h), so the stack stays
@@ -195,6 +215,7 @@ static void tab_rehash(void)
 }
 /* the last grTexSource per TMU: start, even/odd, small, large, aspect, format */
 static int src[2][6];
+static int th_dirty = 1;          /* GLIDE3REC_FLAT: the texture state changed since the last fold */
 
 static void table_store(int type, const unsigned *data, int start, int end)
 {
@@ -212,6 +233,7 @@ static void table_store(int type, const unsigned *data, int start, int end)
    }
    tabtype = type;
    tab_rehash();
+   th_dirty = 1;
    ndl++;
 }
 void __stdcall grTexDownloadTable(int type, void *data)
@@ -232,6 +254,7 @@ void __stdcall grTexSource(int tmu, unsigned start, unsigned evenodd, int *info)
    src[tmu][3] = info[1];
    src[tmu][4] = info[2];
    src[tmu][5] = info[3];
+   th_dirty = 1;
 }
 
 static void vtx(const void *v)
@@ -250,11 +273,18 @@ static void call(int kind, int mode, int count)
 {
    int w[3];
    w[0] = kind; w[1] = mode; w[2] = count;
-   mixh(&vh, w, sizeof(w));
-   /* the texture state this call draws with */
-   mixh(&th, &tabtype, sizeof(tabtype));
-   mixh(&th, &tabhash, sizeof(tabhash));
-   mixh(&th, src, sizeof(src));
+   if (!flat() || kind != 5 || mode != 6)   /* GLIDE3REC_FLAT: no GR_TRIANGLES list header */
+      mixh(&vh, w, sizeof(w));
+   /* the texture state this call draws with (GLIDE3REC_FLAT=1: where it changed, at its
+    * vertex count) */
+   if (!flat() || th_dirty) {
+      if (flat())
+         mixh(&th, &nverts, sizeof(nverts));
+      th_dirty = 0;
+      mixh(&th, &tabtype, sizeof(tabtype));
+      mixh(&th, &tabhash, sizeof(tabhash));
+      mixh(&th, src, sizeof(src));
+   }
    ncalls++;
 }
 void __stdcall grVertexLayout(unsigned param, int offset, unsigned mode)
@@ -298,6 +328,7 @@ void __cdecl palrec_report(unsigned long long *v, unsigned long long *t, unsigne
    *v = vh; *t = th; *nv = nverts; *nc = ncalls; *dl = ndl;
    vh = th = FNV0;
    nverts = ncalls = ndl = 0;
+   th_dirty = 1;
 }''']
 for n in names:
     base, nb = re.match(r"_(\w+)@(\d+)$", n).groups()

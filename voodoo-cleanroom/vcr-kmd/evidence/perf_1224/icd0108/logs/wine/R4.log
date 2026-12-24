@@ -1,0 +1,171 @@
+nv10s5_wine: S4's harness copied (HERE=/home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom, container nv10s5-s4arms-<n>; nothing else changed)
+glide3rec_gen: 67 glide3x entry points (recording vertices and the state)
+nv10s3_wine: recorder patched (palettes by content and counted, vertex colours, last combine call per unit, the layout's texture coordinates; GR_VIEWPORT answers 640x480)
+nv10s4_wine: S4 recorder patched (every vertex's XY, Q, ST0, Q0, ST1, Q1; every texture level downloaded, ALPHA_8 by content; every texture source)
+glide3pal_gen: 67 glide3x entry points (recording)
+u1 rc=0
+u1d rc=0
+u3 rc=0
+u3d rc=0
+pu rc=0
+pud rc=0
+u4 rc=0
+u4d rc=0
+nv10s3_check: ICD md5 8b5f1da7c7a72098219d5c37441ffd48, reference (0.1.105) md5 a73eb2b53d134e16d83e492016f6dbf2
+RESULT: FAIL
+  FAIL r1: no output (the arm did not run)
+  FAIL r1d: no output (the arm did not run)
+  FAIL r3: no output (the arm did not run)
+  FAIL f3: no output (the arm did not run)
+  FAIL r3d: no output (the arm did not run)
+  FAIL f3d: no output (the arm did not run)
+  FAIL s3v: no output (the arm did not run)
+  FAIL s3d: no output (the arm did not run)
+  FAIL s3vr: no output (the arm did not run)
+  FAIL s3dr: no output (the arm did not run)
+  FAIL pf: no output (the arm did not run)
+  FAIL pfd: no output (the arm did not run)
+  FAIL pr: no output (the arm did not run)
+  FAIL prd: no output (the arm did not run)
+  FAIL r3: glGetError at the end = None
+  FAIL f3: glGetError at the end = None
+  FAIL r3d: glGetError at the end = None
+  FAIL f3d: glGetError at the end = None
+  FAIL s3v: glGetError at the end = None
+  FAIL s3d: glGetError at the end = None
+  FAIL s3vr: glGetError at the end = None
+  FAIL s3dr: glGetError at the end = None
+  FAIL r1: glGetError after phase A = None
+  FAIL r1d: glGetError after phase A = None
+  FAIL r1: GL_NV_register_combiners advertised
+  FAIL r1: SAFE None, not 0.1.105's
+  FAIL u1 vs r1: the extension string differs
+  FAIL u1 vs r1: the STEP lines differ (8 vs 0)
+  FAIL u1 vs r1: the recorder's dumps differ
+  FAIL u1 vs r1: C:\retrogl.log differs beyond the nv10 lines and markers (64 vs 0 lines, first difference at line -)
+  FAIL r1d: GL_NV_register_combiners advertised
+  FAIL r1d: SAFE None, not 0.1.105's
+  FAIL u1d vs r1d: the extension string differs
+  FAIL u1d vs r1d: the STEP lines differ (8 vs 0)
+  FAIL u1d vs r1d: the recorder's dumps differ
+  FAIL u1d vs r1d: C:\retrogl.log differs beyond the nv10 lines and markers (64 vs 0 lines, first difference at line -)
+  FAIL r3: cases [], not the ARB cases
+  FAIL r3d: cases [], not the ARB cases
+  FAIL f3: cases [], not the ARB cases
+  FAIL f3d: cases [], not the ARB cases
+  FAIL u3 vs r3: the extension string differs (or names the extension)
+  FAIL r3: 0.1.105 advertises the extension
+  FAIL r3: the probe did not find shared palettes, cube maps, DOT3 and paletted textures (None)
+  FAIL u3 vs r3: the CASE lines differ
+  FAIL u3 vs r3: the recorder's dumps differ
+  FAIL u3 vs r3: C:\retrogl.log differs beyond the nv10 lines and markers (62 vs 0 lines, first difference at line -)
+  FAIL u3d vs r3d: the extension string differs (or names the extension)
+  FAIL r3d: 0.1.105 advertises the extension
+  FAIL r3d: the probe did not find shared palettes, cube maps, DOT3 and paletted textures (None)
+  FAIL u3d vs r3d: the CASE lines differ
+  FAIL u3d vs r3d: the recorder's dumps differ
+  FAIL u3d vs r3d: C:\retrogl.log differs beyond the nv10 lines and markers (62 vs 0 lines, first difference at line -)
+  FAIL f3: the extension string is not 0.1.105's plus GL_NV_register_combiners
+  FAIL r3: 0.1.105 advertises the extension
+  FAIL f3: the probe did not find shared palettes, cube maps, DOT3 and paletted textures (None)
+  FAIL r3: the probe did not find shared palettes, cube maps, DOT3 and paletted textures (None)
+  FAIL f3 vs r3: the CASE lines differ
+  FAIL f3 vs r3: the recorder's dumps differ
+  FAIL f3 vs r3: C:\retrogl.log differs beyond the nv10 lines and markers (0 vs 0 lines, first difference at line -)
+  FAIL f3d: the extension string is not 0.1.105's plus GL_NV_register_combiners
+  FAIL r3d: 0.1.105 advertises the extension
+  FAIL f3d: the probe did not find shared palettes, cube maps, DOT3 and paletted textures (None)
+  FAIL r3d: the probe did not find shared palettes, cube maps, DOT3 and paletted textures (None)
+  FAIL f3d vs r3d: the CASE lines differ
+  FAIL f3d vs r3d: the recorder's dumps differ
+  FAIL f3d vs r3d: C:\retrogl.log differs beyond the nv10 lines and markers (0 vs 0 lines, first difference at line -)
+  FAIL pu vs pr: the d3pal STEP lines differ (14 vs 0)
+  FAIL pu vs pr: C:\retrogl.log differs beyond the nv10 lines and markers (64 vs 0 lines, first difference at line -)
+  FAIL pf vs pr: the d3pal STEP lines differ (0 vs 0)
+  FAIL pf vs pr: C:\retrogl.log differs beyond the nv10 lines and markers (0 vs 0 lines, first difference at line -)
+  FAIL pud vs prd: the d3pal STEP lines differ (14 vs 0)
+  FAIL pud vs prd: C:\retrogl.log differs beyond the nv10 lines and markers (64 vs 0 lines, first difference at line -)
+  FAIL pfd vs prd: the d3pal STEP lines differ (0 vs 0)
+  FAIL pfd vs prd: C:\retrogl.log differs beyond the nv10 lines and markers (0 vs 0 lines, first difference at line -)
+  FAIL s3vr: the extension string is not s3v's plus GL_ARB_vertex_buffer_object alone
+  FAIL s3vr vs s3v: the probe's output differs beyond the extension string (CASE lines: vertex and state hashes, draws, palette downloads)
+  FAIL s3vr vs s3v: the recorder's dumps differ
+  FAIL s3vr vs s3v: C:\retrogl.log differs beyond the reuse and vbo lines
+  FAIL s3vr: RETROGL_TNL_REUSE is not on, or no reuse totals line
+  FAIL s3dr: the extension string is not s3d's plus GL_ARB_vertex_buffer_object alone
+  FAIL s3dr vs s3d: the probe's output differs beyond the extension string (CASE lines: vertex and state hashes, draws, palette downloads)
+  FAIL s3dr vs s3d: the recorder's dumps differ
+  FAIL s3dr vs s3d: C:\retrogl.log differs beyond the reuse and vbo lines
+  FAIL s3dr: RETROGL_TNL_REUSE is not on, or no reuse totals line
+nv10s4_check: ICD md5 8b5f1da7c7a72098219d5c37441ffd48, reference (0.1.105) md5 a73eb2b53d134e16d83e492016f6dbf2
+stage s5 (NV10_STAGE): s4rat (RETROGL_NV10=ratio) runs and is checked for its end and build tag only - P4 is the ratio's there, judged by tools/nv10s5_check.py, not by S1's rule as at S4
+RESULT: FAIL
+  FAIL r4: no output (the arm did not run)
+  FAIL r4d: no output (the arm did not run)
+  FAIL f4: no output (the arm did not run)
+  FAIL f4d: no output (the arm did not run)
+  FAIL s4v: no output (the arm did not run)
+  FAIL s4d: no output (the arm did not run)
+  FAIL s4vr: no output (the arm did not run)
+  FAIL s4dr: no output (the arm did not run)
+  FAIL s4on: no output (the arm did not run)
+  FAIL s4rat: no output (the arm did not run)
+  FAIL s4fold: no output (the arm did not run)
+  FAIL s4nos: no output (the arm did not run)
+  FAIL r4: cases [], not the ARB cases
+  FAIL r4d: cases [], not the ARB cases
+  FAIL f4: cases [], not the ARB cases
+  FAIL f4d: cases [], not the ARB cases
+  FAIL u4 vs r4: the extension string differs (or names the extension)
+  FAIL r4: 0.1.105 advertises the extension
+  FAIL u4 vs r4: the CASE lines differ
+  FAIL u4 vs r4: the recorder's dumps differ (10631 vs 0 lines, first at 1: pal 3 0 255 ff8080ff ffff8080 ff0080ff ff80ff80 ff8000ff ff808000 ff000000 ffffffff ff808080 ff0101f)
+  FAIL r4: the dump holds no vertex coordinates or texture levels
+  FAIL u4 vs r4: C:\retrogl.log differs beyond the nv10 lines and markers (62 vs 0 lines, first difference at line -)
+  FAIL u4d vs r4d: the extension string differs (or names the extension)
+  FAIL r4d: 0.1.105 advertises the extension
+  FAIL u4d vs r4d: the CASE lines differ
+  FAIL u4d vs r4d: the recorder's dumps differ (10631 vs 0 lines, first at 1: pal 3 0 255 ff8080ff ffff8080 ff0080ff ff80ff80 ff8000ff ff808000 ff000000 ffffffff ff808080 ff0101f)
+  FAIL r4d: the dump holds no vertex coordinates or texture levels
+  FAIL u4d vs r4d: C:\retrogl.log differs beyond the nv10 lines and markers (62 vs 0 lines, first difference at line -)
+  FAIL f4: the extension string is not 0.1.105's plus GL_NV_register_combiners
+  FAIL r4: 0.1.105 advertises the extension
+  FAIL f4 vs r4: the CASE lines differ
+  FAIL f4 vs r4: the recorder's dumps differ (0 vs 0 lines, first at 1: <end>)
+  FAIL f4: the dump holds no vertex coordinates or texture levels
+  FAIL r4: the dump holds no vertex coordinates or texture levels
+  FAIL f4 vs r4: C:\retrogl.log differs beyond the nv10 lines and markers (0 vs 0 lines, first difference at line -)
+  FAIL f4d: the extension string is not 0.1.105's plus GL_NV_register_combiners
+  FAIL r4d: 0.1.105 advertises the extension
+  FAIL f4d vs r4d: the CASE lines differ
+  FAIL f4d vs r4d: the recorder's dumps differ (0 vs 0 lines, first at 1: <end>)
+  FAIL f4d: the dump holds no vertex coordinates or texture levels
+  FAIL r4d: the dump holds no vertex coordinates or texture levels
+  FAIL f4d vs r4d: C:\retrogl.log differs beyond the nv10 lines and markers (0 vs 0 lines, first difference at line -)
+glide3rec_gen: 67 glide3x entry points (recording vertices and the state)
+nv10s3_wine: recorder patched (palettes by content and counted, vertex colours, last combine call per unit, the layout's texture coordinates; GR_VIEWPORT answers 640x480)
+nv10s4_wine: S4 recorder patched (every vertex's XY, Q, ST0, Q0, ST1, Q1; every texture level downloaded, ALPHA_8 by content; every texture source)
+u5 rc=0
+nv10s5_check: ICD md5 8b5f1da7c7a72098219d5c37441ffd48, S4's md5 26623b36a70aae11c9b9b8530ebeac0d
+rule: 0 P4 cases - 
+RESULT: FAIL
+FAIL r5: no output (the arm did not run)
+FAIL r5d: no output (the arm did not run)
+FAIL r5r: no output (the arm did not run)
+FAIL o5: no output (the arm did not run)
+FAIL f5: no output (the arm did not run)
+FAIL of5: no output (the arm did not run)
+FAIL ou5: no output (the arm did not run)
+FAIL the probe's inputs are missing (SPARSE 0, HV 0, MAP5 0)
+FAIL nv10s5_eval: 0 decisions, 8 tables, ['error r_l0: map mA or array h18 unknown, or count 0', 'error r_keep: map mA or array h18 unknown, or count 0', 'error r_l1: map mA or array h28 unknown, or count 0', 'error r_l2: map mB or array h38 unknown, or count 0', 'error r_l3: map mB or array h47 unknown, or count 0', 'error r_x4: map mB or array h60 unknown, or count 0', 'error r_far: map mA255 or array h78 unknown, or count 0', 'error r_mip: map mAmip or array h78 unknown, or count 0', 'error r_inc: map mA or array hinc unknown, or count 0', 'error r_flat: map flat or array h18 unknown, or count 0', 'error r_flat78: map flat or array h78 unknown, or count 0', 'error r_unpal: map nmap or array h18 unknown, or count 0', 'error r_unpal78: map nmap or array h78 unknown, or count 0', 'error r_nan: map mA or array hnan unknown, or count 0', 'error r_zero: map mA or array hzero unknown, or count 0', 'error r_garb: map mA or array hgarb unknown, or count 0', 'error r_farB: map mB or array h78 unknown, or count 0', 'error r_band: map mA or array hband unknown, or count 0', 'error r_cull: map mA or array h78 unknown, or count 0', 'error k_aw: map mA or array h18 unknown, or count 0', 'error r_cull2: map mA or array h78 unknown, or count 0', 'error r_resp0: map mA or array h78 unknown, or count 0', 'error r_resp1: map mA255 or array h78 unknown, or count 0', 'error r_sub0: map mA or array h78 unknown, or count 0', 'error r_sub1: map mAsub or array h78 unknown, or count 0', 'refbad 0']
+FAIL old value: r_mip - beta_max over the base level alone (None deg) culls it: expected, got None
+FAIL old value: r_far - beta_max over entries 0-254 (None deg) culls it: expected, got None
+FAIL old value: r_nan - a NaN H left out of the spread pass culls it: expected, got None
+FAIL old value: r_zero - a zero H left out of the spread pass culls it: expected, got None
+FAIL r_band: no decision or no hband
+FAIL o5 (S4's DLL, ratio): no CASE r_l0; no CASE r_keep; no CASE r_l1; no CASE r_l2; no CASE r_l3; no CASE r_x4
+FAIL r5: no "nv10 ratio" line
+FAIL r5d: no "nv10 ratio" line
+FAIL r5r: no "nv10 ratio" line
+FAIL s4rat: no "nv10 ratio" line
+R4 rc=1

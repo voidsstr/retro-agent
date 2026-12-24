@@ -1,0 +1,92 @@
+# step 2: the build tree proved - 30e2152 (NV10 S5, branch retro3dfx-0108-nv10s5) built UNCHANGED in cand-0108
+# and compared with S5's f4cc1a6b the way S5's logs/build.txt compares a rebuild (COFF and export time stamps and
+# the PE checksum zeroed). NOT RUN ON SILICON.
+
+## the tree
+cand-0108 = voodoo-cleanroom/build/cand-0108 (gitignored build/), made by copying from cand-nv10s5 only what
+build-mesafx-retail.sh reads: VERSION, .buildnum, build-mesafx-retail.sh, glide-implib/libglide3x_h5_icd.dll.a and
+out/sdk/include/*.h (the script stops with FATAL without these six headers). No DLL, object or other out/ file copied.
+1e85d27c4639f6730bb7624094413c74  VERSION
+110c85c5c036ef06f3746796fb3cbbe1  build-mesafx-retail.sh
+2bc26d1b83bcffdd7327b1862e3d5e97  glide-implib/libglide3x_h5_icd.dll.a
+d117abea7f84699f15b8b14d1a58969d  out/sdk/include/3dfx.h
+e9d3e2d64bb66ade66d0f6a236ec5ce5  out/sdk/include/g3ext.h
+cfb9d6f88954ad7fc9584dd7896c20e5  out/sdk/include/glide.h
+d74c40985c831411a62a94d21d38f049  out/sdk/include/glidesys.h
+3db22272701dee7d951061219387567e  out/sdk/include/glideutl.h
+fb728c12378a4bb564e71cf4cc202777  out/sdk/include/sst1vid.h
+the same files in cand-nv10s5 (read only):
+1e85d27c4639f6730bb7624094413c74  VERSION
+110c85c5c036ef06f3746796fb3cbbe1  build-mesafx-retail.sh
+2bc26d1b83bcffdd7327b1862e3d5e97  glide-implib/libglide3x_h5_icd.dll.a
+d117abea7f84699f15b8b14d1a58969d  out/sdk/include/3dfx.h
+e9d3e2d64bb66ade66d0f6a236ec5ce5  out/sdk/include/g3ext.h
+cfb9d6f88954ad7fc9584dd7896c20e5  out/sdk/include/glide.h
+d74c40985c831411a62a94d21d38f049  out/sdk/include/glidesys.h
+3db22272701dee7d951061219387567e  out/sdk/include/glideutl.h
+fb728c12378a4bb564e71cf4cc202777  out/sdk/include/sst1vid.h
+.buildnum: 106 in both before the build (the script raises it to 107 and the build is 0.1.107-nv10s5); put back to 106 after
+
+## the fork worktree
+git -C voodoo-cleanroom/build/retro3dfx-gl worktree add -b retro3dfx-0108-int <cand-0108>/build/retro3dfx-gl 30e2152ed39d0e1c6881d18470a3c057a2f945ab
+HEAD before the build: 30e2152ed39d0e1c6881d18470a3c057a2f945ab ; git status: 0 lines
+
+## the build
+cd cand-0108 && DRVSUFFIX=-nv10s5 MESA_LOG=<scratch>/mesa_b1_30e2152.log bash ./build-mesafx-retail.sh   (rc 0)
+== driver version: 0.1.107-nv10s5 ==
+== building MesaFX (_grFoo@N glide3x link, import lib from our h5 glide3x) ==
+output: /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/build/cand-0108/out/opengl32_retail.dll v0.1.107-nv10s5 (3058335 bytes)
+OK: imports _grFoo@N (binds our glide3x and retail/AmigaMerlin glide3x)
+
+real	0m31.547s
+user	0m27.758s
+sys	0m3.775s
+
+after: .buildnum 107 -> 106; in the fork worktree git checkout -- . (160 tracked build outputs) and the 6 new untracked
+objects removed:
+  src/mesa/drivers/glide/fxcube.o
+  src/mesa/drivers/glide/fxicd.o
+  src/mesa/drivers/glide/fxlsplit.o
+  src/mesa/drivers/glide/fxnvdraw.o
+  src/mesa/drivers/glide/fxprof.o
+  src/mesa/main/nvcombine.o
+git status after: 0 lines
+
+## the compare (logs/tools/penorm.py)
+<scratch>/opengl32_retail_v0.1.107-nv10s5_83c122e7.dll: raw md5 83c122e7bf0eecf230ceb992b1eb3d87 size 3058335 normalised md5 63d330ab4c065f70e1ef1d8818c5a2a5
+<nv10s5 worktree>/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s5/opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll: raw md5 f4cc1a6b857671ebb929ab5fbad2334a size 3058335 normalised md5 63d330ab4c065f70e1ef1d8818c5a2a5
+raw bytes differing: 6
+  0x88: fe e8  coff.TimeDateStamp
+  0x89: e6 d7  coff.TimeDateStamp
+  0xd8: b0 84  opt.CheckSum
+  0xd9: 7b 5d  opt.CheckSum
+  0x21b404: fe e8  export.TimeDateStamp
+  0x21b405: e6 d7  export.TimeDateStamp
+normalised equal: True ; differing bytes outside the three fields: 0
+
+## the import md5 (logs/tools/impmd5.sh: objdump -p's rows '<dll> <name>', sorted in en_US.UTF-8 - S5's 8a3216ff)
+8a3216ffc4bb6f20d06d9b86bdce3648  opengl32_retail_v0.1.107-nv10s5_83c122e7.dll (195 names)
+8a3216ffc4bb6f20d06d9b86bdce3648  opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll (195 names)
+
+## the DLL checks (logs/tools/dllcheck.py, the helpers of tests/python/test_icd_nv10_source.py)
+DLL <scratch>/opengl32_retail_v0.1.107-nv10s5_83c122e7.dll
+  md5 83c122e7bf0eecf230ceb992b1eb3d87 size 3058335
+  tags: ['[voodoo-cleanroom 0.1.107-nv10s5]']
+  imports: 195 {'gdi32.dll': 17, 'glide3x.dll': 67, 'kernel32.dll': 43, 'msvcrt.dll': 52, 'user32.dll': 16}  exports: 966
+  functions 6078 instructions 416086 SSE2 functions: []
+  fldcw/ldmxcsr: 604 in 58 function(s): {'___gdtoa': 14, '___strtodg': 4, '__mesa_ClearIndex@4': 2, '__mesa_ConvolutionParameterf@12': 2, '__mesa_ConvolutionParameterfv@12': 2, '__mesa_GetConvolutionParameteriv@12': 8, '__mesa_GetIntegerv@8': 84, '__mesa_GetLightiv@12': 24, '__mesa_GetMaterialiv@12': 8, '__mesa_GetPixelMapuiv@8': 16, '__mesa_GetTexEnviv@12': 8, '__mesa_GetTexParameteriv@12': 10, '__mesa_PointParameterfvEXT@8': 4, '__mesa_PopAttrib@0': 8, '__mesa_TexEnvfv@12': 2, '__mesa_TexParameterfv@12': 8, '__mesa_pack_depth_span': 4, '__mesa_pack_rgba_span_float': 196, '__mesa_test_os_sse_exception_support': 2, '__swrast_clear_depth_buffer': 10, '__swrast_depth_bounds_test': 4, '__swrast_fog_ci_span': 12, '__swrast_write_index_span': 2, '__swsetup_Translate': 2, '_antialiased_ci_point': 2, '_atten_general_ci_point': 2, '_copy_depth_pixels': 2, '_draw_depth_pixels': 2, '_exp': 2, '_exp2l': 2, '_extract_uint_indexes.constprop.0': 8, '_fetch_texel_1d_ycbcr': 6, '_fetch_texel_1d_ycbcr_rev': 6, '_fetch_texel_2d_ycbcr': 6, '_fetch_texel_2d_ycbcr_rev': 6, '_fetch_texel_3d_ycbcr': 6, '_fetch_texel_3d_ycbcr_rev': 6, '_fxDDChooseRenderState': 2, '_fxDDClear': 2, '_fxDDFogfv': 2, '_fxMesaCreateContext@16': 2, '_fxSetupFXUnits': 10, '_fxSetupTextureEnvNapalm_NoLock': 16, '_fxSetupTextureSingleTMU_NoLock': 8, '_fxnvSetupTexture_NoLock': 12, '_fxnv_lobe': 2, '_fxnvr_g_ensure': 2, '_fxt1_quantize': 4, '_general_ci_point': 2, '_pow': 14, '_size1_ci_point': 2, '_trans_1_GLdouble_1ui_raw': 2, '_translate_id': 2, '_triangle_offset_twoside': 6, '_triangle_offset_twoside_unfilled': 6, '_triangle_twoside': 6, '_triangle_twoside_unfilled': 6, '_write_hit_record': 4}
+BASE <nv10s5 worktree>/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s5/opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll
+  md5 f4cc1a6b857671ebb929ab5fbad2334a size 3058335
+  imports equal: True (only here [], only base [])
+  exports equal: True (966 vs 966; only here [], only base [])
+  base functions 6078 instructions 416086
+  functions only here: []
+  functions only in base: []
+  functions that differ (mnemonics and operands, addresses aside): 0
+  functions with MORE fldcw/ldmxcsr than in the base: {}
+
+## warnings: 543 in all, 87 distinct; the same counted lines as S5's logs/build.txt (diff of the sorted lists: empty)
+
+## result: the build tree builds S5's DLL. The rebuild 83c122e7 and S5's f4cc1a6b are EQUAL with the three fields
+## zeroed (63d330ab4c065f70e1ef1d8818c5a2a5 both); the raw bytes differ at 0x88-0x89 (COFF time stamp), 0xd8-0xd9
+## (checksum) and 0x21b404-0x21b405 (export time stamp) alone; no function differs. The rebuild is not kept.

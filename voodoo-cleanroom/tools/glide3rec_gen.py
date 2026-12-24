@@ -35,6 +35,17 @@ naming a file, every draw's state is also written there as one line,
 the source) maps the ids to names, and ids 902/903 are the two palettes.
 Not recorded: texture CONTENT (texels downloaded), the LFB, gamma, and state a
 grGlideSetState restores (the recorder sees only the call).
+
+GLIDE3REC_FLAT=1 in the environment (read once; unset = the hashes above, byte
+for byte) records a stream that does not see where a GR_TRIANGLES list is cut
+into calls, for ICD 0.1.108-defer's RETROGL_DEFER, which splits a long list so
+that only its tail is held: the call header of a GR_TRIANGLES
+grDrawVertexArray is left out of the vertex hash (its vertices stay in it, in
+order), and the state is folded in only at the first draw after a state call,
+together with the vertex count that draw starts at - so a draw that moved
+across a state call, or vertices that changed, still show. grDrawTriangle,
+strips, fans, lines and points keep their headers; draws= then counts the
+state folds.
 Clean-room: the public Glide 3 names and constants from glide.h.
 
 usage: python3 -I glide3rec_gen.py <icd.dll> <outdir>
@@ -101,6 +112,17 @@ static int napalm(void)
    if (v < 0) {
       const char *e = getenv("GLIDE3REC_BOARD");
       v = e && strcmp(e, "napalm") == 0;
+   }
+   return v;
+}
+/* GLIDE3REC_FLAT=1: a GR_TRIANGLES list's calls as one stream, the state at
+ * its changes (read once; see the generator's text) */
+static int flat(void)
+{
+   static int v = -1;
+   if (v < 0) {
+      const char *e = getenv("GLIDE3REC_FLAT");
+      v = e && strcmp(e, "1") == 0;
    }
    return v;
 }
@@ -209,11 +231,13 @@ static void mix(const void *p, int n)
 #define NST 512
 static struct { int fn, key, n; int a[12]; } st[NST];   /* sorted by (fn, key) */
 static int nst, st_full;
+static int st_dirty = 1;          /* GLIDE3REC_FLAT: a state call since the last fold */
 static unsigned long long sh = 1469598103934665603ULL;
 static unsigned long ndraws;
 static void st_set(int fn, int key, int n, const int *a)
 {
    int i, j;
+   st_dirty = 1;
    for (i = 0; i < nst; i++) {
       if (st[i].fn == fn && st[i].key == key) {
          st[i].n = n;
@@ -270,6 +294,12 @@ static void snap(void)
       if (e && *e)
          dumpf = fopen(e, "w");
    }
+   if (flat()) {         /* GLIDE3REC_FLAT=1: after a state call only, at its vertex count */
+      if (!st_dirty)
+         return;
+      st_dirty = 0;
+      smix(&nverts, sizeof(nverts));
+   }
    ndraws++;
    smix(&st_full, sizeof(st_full));
    for (i = 0; i < nst; i++) {
@@ -309,7 +339,8 @@ static void call(int kind, int mode, int count)
    int w[3];
    snap();
    w[0] = kind; w[1] = mode; w[2] = count;
-   mix(w, sizeof(w));
+   if (!flat() || kind != 5 || mode != 6)   /* GLIDE3REC_FLAT: no GR_TRIANGLES list header */
+      mix(w, sizeof(w));
    ncalls++;
 }
 void __stdcall grVertexLayout(unsigned param, int offset, unsigned mode)

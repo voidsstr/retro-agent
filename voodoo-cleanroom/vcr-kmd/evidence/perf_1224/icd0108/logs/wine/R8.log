@@ -1,0 +1,209 @@
+nv10s5_wine: S4's harness copied (HERE=/home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom, container nv10s5-s4arms-<n>; nothing else changed)
+glide3rec_gen: 67 glide3x entry points (recording vertices and the state)
+nv10s3_wine: recorder patched (palettes by content and counted, vertex colours, last combine call per unit, the layout's texture coordinates; GR_VIEWPORT answers 640x480)
+nv10s4_wine: S4 recorder patched (every vertex's XY, Q, ST0, Q0, ST1, Q1; every texture level downloaded, ALPHA_8 by content; every texture source)
+glide3pal_gen: 67 glide3x entry points (recording)
+u1 rc=0
+r1 rc=0
+u1d rc=0
+r1d rc=0
+u3 rc=0
+r3 rc=0
+f3 rc=0
+u3d rc=0
+r3d rc=0
+f3d rc=0
+s3v rc=0
+s3d rc=0
+s3vr rc=0
+s3dr rc=0
+pu rc=0
+pud rc=0
+pf rc=0
+pfd rc=0
+pr rc=0
+prd rc=0
+u4 rc=0
+r4 rc=0
+u4d rc=0
+r4d rc=0
+f4 rc=0
+f4d rc=0
+s4v rc=0
+s4d rc=0
+s4vr rc=0
+s4dr rc=0
+s4on rc=0
+s4rat rc=0
+s4fold rc=0
+s4nos rc=0
+nv10s3_check: ICD md5 8b5f1da7c7a72098219d5c37441ffd48, reference (0.1.105) md5 a73eb2b53d134e16d83e492016f6dbf2
+same u1   r1  : S1's probe unset - the extension string (1432 bytes), 8 steps (vertex and state hashes, calls, draws), SAFE, and the dump (5788 lines: every draw's state, palettes by content, vertex colours) byte for byte
+same u1   r1  : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same u1d  r1d : S1's probe unset - the extension string (1432 bytes), 8 steps (vertex and state hashes, calls, draws), SAFE, and the dump (5411 lines: every draw's state, palettes by content, vertex colours) byte for byte
+same u1d  r1d : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same u3   r3  : the S3 probe's 12 ARB cases (vertex and state hashes, draws, palette downloads), the dump (4180 lines) byte for byte; the extension string byte for byte
+same u3   r3  : C:\retrogl.log, 62 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same u3d  r3d : the S3 probe's 12 ARB cases (vertex and state hashes, draws, palette downloads), the dump (4180 lines) byte for byte; the extension string byte for byte
+same u3d  r3d : C:\retrogl.log, 62 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same f3   r3  : C:\retrogl.log, 62 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same f3d  r3d : C:\retrogl.log, 62 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same pu   pr  : the d3pal probe's 14 steps (vertex hash, the palette as the card holds it, verts, calls, downloads) and DONE 14 steps
+same pu   pr  : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same pf   pr  : the d3pal probe's 14 steps (vertex hash, the palette as the card holds it, verts, calls, downloads) and DONE 14 steps
+same pf   pr  : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same pud  prd : the d3pal probe's 14 steps (vertex hash, the palette as the card holds it, verts, calls, downloads) and DONE 14 steps
+same pud  prd : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+same pfd  prd : the d3pal probe's 14 steps (vertex hash, the palette as the card holds it, verts, calls, downloads) and DONE 14 steps
+same pfd  prd : C:\retrogl.log, 64 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are taken out
+RESULT: FAIL
+  FAIL f3: the extension string is not 0.1.105's plus GL_NV_register_combiners
+  FAIL f3d: the extension string is not 0.1.105's plus GL_NV_register_combiners
+  FAIL s3v: cases ['shared_palette', 'p2c_arb', 'p2f_arb', 'p2n1_arb', 'p2nv_arb', 'p2inc_arb', 'p2g_arb', 'p2b_arb', 'pal_after_dot3', 'two_tex', 'one_tex', 'own_pal'], not ['shared_palette', 'p2c_arb', 'p2f_arb', 'p2n1_arb', 'p2nv_arb', 'p2inc_arb', 'p2g_arb', 'p2b_arb', 'pal_after_dot3', 'two_tex', 'one_tex', 'own_pal', 'p1', 'a_pal', 'a_pal_again', 'a_pal2', 'a_flat', 'a_nmap', 'a_own', 'p3m', 'p3i', 'p3g', 'p5', 'p2c', 'p2f', 'p2n1', 'p2nv', 'p2inc', 'p2g', 'p2b', 'o1_reset', 'o1_p2a', 'o1_a', 'o1_p2b', 'o2_p2a', 'o2_p2b', 'o3_a', 'o3_p2nol', 'o4_p2', 'o4_a', 'o4_a2', 'o5_k1_arb', 'o5_nol_arb', 'o6_p2env', 'o7_a', 'o7_zero', 'o7_a2', 'o8_p2', 'o8_p3pal', 'o8_a', 'o8_p3pal2', 'o9_p1m', 'o9_am', 'o9_p2']
+  FAIL s3d: cases ['shared_palette', 'p2c_arb', 'p2f_arb', 'p2n1_arb', 'p2nv_arb', 'p2inc_arb', 'p2g_arb', 'p2b_arb', 'pal_after_dot3', 'two_tex', 'one_tex', 'own_pal'], not ['shared_palette', 'p2c_arb', 'p2f_arb', 'p2n1_arb', 'p2nv_arb', 'p2inc_arb', 'p2g_arb', 'p2b_arb', 'pal_after_dot3', 'two_tex', 'one_tex', 'own_pal', 'p1', 'a_pal', 'a_pal_again', 'a_pal2', 'a_flat', 'a_nmap', 'a_own', 'p3m', 'p3i', 'p3g', 'p5', 'p2c', 'p2f', 'p2n1', 'p2nv', 'p2inc', 'p2g', 'p2b', 'o1_reset', 'o1_p2a', 'o1_a', 'o1_p2b', 'o2_p2a', 'o2_p2b', 'o3_a', 'o3_p2nol', 'o4_p2', 'o4_a', 'o4_a2', 'o5_k1_arb', 'o5_nol_arb', 'o6_p2env', 'o7_a', 'o7_zero', 'o7_a2', 'o8_p2', 'o8_p3pal', 'o8_a', 'o8_p3pal2', 'o9_p1m', 'o9_am', 'o9_p2']
+  FAIL s3vr: reuse totals keyed 11 reused 10 (2520 vertices) transformed 1 dropped 0, not keyed 0+0 - want 11 keyed, 8 reused, 3 transformed, 0 else
+  FAIL s3dr: reuse totals keyed 11 reused 10 (2520 vertices) transformed 1 dropped 0, not keyed 0+0 - want 11 keyed, 8 reused, 3 transformed, 0 else
+nv10s4_check: ICD md5 8b5f1da7c7a72098219d5c37441ffd48, reference (0.1.105) md5 a73eb2b53d134e16d83e492016f6dbf2
+stage s5 (NV10_STAGE): s4rat (RETROGL_NV10=ratio) runs and is checked for its end and build tag only - P4 is the ratio's there, judged by tools/nv10s5_check.py, not by S1's rule as at S4
+same u4    r4  : the S4 probe's 15 ARB cases (S3's and S4's P4-shaped draws: vertex and state hashes, draws, palette downloads) and the dump byte for byte (10631 lines: 14 draws, 5292 vertices' coordinates and colours, 7 texture levels and 11 palettes by content); the extension string byte for byte
+same u4d   r4d : the S4 probe's 15 ARB cases (S3's and S4's P4-shaped draws: vertex and state hashes, draws, palette downloads) and the dump byte for byte (10631 lines: 14 draws, 5292 vertices' coordinates and colours, 7 texture levels and 11 palettes by content); the extension string byte for byte
+same f4    r4  : C:\retrogl.log, 62 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are out
+same f4d   r4d : C:\retrogl.log, 62 lines, once the nv10 lines, the RETROGL_NV10 caps markers, pids and handles are out
+same s4on  s4v : RETROGL_NV10=1 - the probe's output, the dump (10631 lines) and C:\retrogl.log byte for byte
+RESULT: FAIL
+  FAIL u4: unset, the candidate's log differs from 0.1.105's by more than its "not advertised" line and RETROGL_NV10's six caps markers: lines [], markers []
+  FAIL u4d: unset, the candidate's log differs from 0.1.105's by more than its "not advertised" line and RETROGL_NV10's six caps markers: lines [], markers []
+  FAIL f4: the extension string is not 0.1.105's plus GL_NV_register_combiners
+  FAIL f4d: the extension string is not 0.1.105's plus GL_NV_register_combiners
+  FAIL s4v: cases ['shared_palette', 'p2c_arb', 'p2f_arb', 'p2n1_arb', 'p2nv_arb', 'p2inc_arb', 'p2g_arb', 'p2b_arb', 'pal_after_dot3', 'two_tex', 'one_tex', 'own_pal', 's4a_p4shape', 's4a_u1proj', 's4a_2dq'], not ['shared_palette', 'p2c_arb', 'p2f_arb', 'p2n1_arb', 'p2nv_arb', 'p2inc_arb', 'p2g_arb', 'p2b_arb', 'pal_after_dot3', 'two_tex', 'one_tex', 'own_pal', 's4a_p4shape', 's4a_u1proj', 's4a_2dq', 'p1', 'a_pal', 'a_pal_again', 'a_pal2', 'a_flat', 'a_nmap', 'a_own', 'p3m', 'p3i', 'p3g', 'p5', 'p2c', 'p2f', 'p2n1', 'p2nv', 'p2inc', 'p2g', 'p2b', 'o1_reset', 'o1_p2a', 'o1_a', 'o1_p2b', 'o2_p2a', 'o2_p2b', 'o3_a', 'o3_p2nol', 'o4_p2', 'o4_a', 'o4_a2', 'o5_k1_arb', 'o5_nol_arb', 'o6_p2env', 'o7_a', 'o7_zero', 'o7_a2', 'o8_p2', 'o8_p3pal', 'o8_a', 'o8_p3pal2', 'o9_p1m', 'o9_am', 'o9_p2', 'p4n', 'p4span', 'p4flat', 'p4h3', 'p4h2', 'p4cc', 'p4neg', 'p4cross', 'p4far', 's4_pre_nmap', 'p4stale', 's4_pre_zero', 'p4noscale', 'p4noscale2', 'o1p4_reset', 'o1p4_p2a', 'o1p4_p4', 'o1p4_p2b', 'o3p4_p2', 'o3p4_p4', 'o3p4_p2nol', 'p4m', 's4_pre_sw', 'p4sw', 'p4rgb', 'p4ev_fill', 'p4evict', 'p2flat_v', 'p4afterv']
+  FAIL s4d: cases ['shared_palette', 'p2c_arb', 'p2f_arb', 'p2n1_arb', 'p2nv_arb', 'p2inc_arb', 'p2g_arb', 'p2b_arb', 'pal_after_dot3', 'two_tex', 'one_tex', 'own_pal', 's4a_p4shape', 's4a_u1proj', 's4a_2dq'], not ['shared_palette', 'p2c_arb', 'p2f_arb', 'p2n1_arb', 'p2nv_arb', 'p2inc_arb', 'p2g_arb', 'p2b_arb', 'pal_after_dot3', 'two_tex', 'one_tex', 'own_pal', 's4a_p4shape', 's4a_u1proj', 's4a_2dq', 'p1', 'a_pal', 'a_pal_again', 'a_pal2', 'a_flat', 'a_nmap', 'a_own', 'p3m', 'p3i', 'p3g', 'p5', 'p2c', 'p2f', 'p2n1', 'p2nv', 'p2inc', 'p2g', 'p2b', 'o1_reset', 'o1_p2a', 'o1_a', 'o1_p2b', 'o2_p2a', 'o2_p2b', 'o3_a', 'o3_p2nol', 'o4_p2', 'o4_a', 'o4_a2', 'o5_k1_arb', 'o5_nol_arb', 'o6_p2env', 'o7_a', 'o7_zero', 'o7_a2', 'o8_p2', 'o8_p3pal', 'o8_a', 'o8_p3pal2', 'o9_p1m', 'o9_am', 'o9_p2', 'p4n', 'p4span', 'p4flat', 'p4h3', 'p4h2', 'p4cc', 'p4neg', 'p4cross', 'p4far', 's4_pre_nmap', 'p4stale', 's4_pre_zero', 'p4noscale', 'p4noscale2', 'o1p4_reset', 'o1p4_p2a', 'o1p4_p4', 'o1p4_p2b', 'o3p4_p2', 'o3p4_p4', 'o3p4_p2nol', 'p4m', 's4_pre_sw', 'p4sw', 'p4rgb', 'p4ev_fill', 'p4evict', 'p2flat_v', 'p4afterv']
+  FAIL s4fold: cases ['shared_palette', 'p2c_arb', 'p2f_arb', 'p2n1_arb', 'p2nv_arb', 'p2inc_arb', 'p2g_arb', 'p2b_arb', 'pal_after_dot3', 'two_tex', 'one_tex', 'own_pal', 's4a_p4shape', 's4a_u1proj', 's4a_2dq']
+  FAIL s4nos: cases ['shared_palette', 'p2c_arb', 'p2f_arb', 'p2n1_arb', 'p2nv_arb', 'p2inc_arb', 'p2g_arb', 'p2b_arb', 'pal_after_dot3', 'two_tex', 'one_tex', 'own_pal', 's4a_p4shape', 's4a_u1proj', 's4a_2dq']
+  FAIL s4vr: reuse totals keyed 14 reused 13 (3276 vertices) transformed 1 dropped 0, not keyed 0+0 - want 16 keyed, 7 reused, 8 transformed, 1 dropped, 0 else
+  FAIL s4dr: reuse totals keyed 14 reused 13 (3276 vertices) transformed 1 dropped 0, not keyed 0+0 - want 17 keyed, 7 reused, 8 transformed, 2 dropped, 0 else
+glide3rec_gen: 67 glide3x entry points (recording vertices and the state)
+nv10s3_wine: recorder patched (palettes by content and counted, vertex colours, last combine call per unit, the layout's texture coordinates; GR_VIEWPORT answers 640x480)
+nv10s4_wine: S4 recorder patched (every vertex's XY, Q, ST0, Q0, ST1, Q1; every texture level downloaded, ALPHA_8 by content; every texture source)
+r5 rc=0
+r5d rc=0
+r5r rc=0
+o5 rc=0
+f5 rc=0
+of5 rc=0
+u5 rc=0
+ou5 rc=0
+nv10s5_check: ICD md5 8b5f1da7c7a72098219d5c37441ffd48, S4's md5 26623b36a70aae11c9b9b8530ebeac0d
+rule: 25 P4 cases - r_l0 ratio/0/2 (H0 18.0), r_keep ratio/0/2 (H0 18.0), r_l1 ratio/1/2 (H0 28.0), r_l2 ratio/2/2 (H0 38.0), r_l3 ratio/3/2 (H0 47.0), r_x4 ratio/3/4 (H0 60.0), r_far eff/1 (H0 78.0), r_mip eff/1 (H0 78.0), r_inc eff/0 (H0 1.9), r_flat flat (H0 18.0), r_flat78 cull (H0 78.0), r_unpal eff/2 (H0 18.0), r_unpal78 eff/2 (H0 78.0), r_nan eff/0 (H0 78.0), r_zero eff/0 (H0 78.0), r_garb ratio/0/2 (H0 18.0), r_farB eff/1 (H0 78.0), r_band eff/0 (H0 78.0), r_cull cull (H0 78.0), k_aw ratio/0/2 (H0 18.0), r_cull2 cull (H0 78.0), r_resp0 cull (H0 78.0), r_resp1 eff/1 (H0 78.0), r_sub0 cull (H0 78.0), r_sub1 eff/1 (H0 78.0)
+old  r_mip : beta_max over the base level alone (9.90755546 deg) culls it (new: eff/1)
+old  r_far : beta_max over entries 0-254 (9.90755546 deg) culls it (new: eff/1)
+old  r_nan : a NaN H left out of the spread pass culls it (new: eff/0)
+old  r_zero: a zero H left out of the spread pass culls it (new: eff/0)
+old  r_garb: H0 over the array's slots 47.73 deg (garbage read), over the index list 17.99 - r_l0's decision and G table
+cull r_cull  : nvref's F = 0 at all 2016 used normal x referenced H pairs
+cull r_cull2 : nvref's F = 0 at all 2016 used normal x referenced H pairs
+old  r_far   : the old rule's cull would drop a draw nvref lights at 252 of 2268 used normal x referenced H pairs (not culled: eff/1)
+cull r_flat78: nvref's F = 0 at all 252 used normal x referenced H pairs
+old  r_mip   : the old rule's cull would drop a draw nvref lights at 252 of 2268 used normal x referenced H pairs (not culled: eff/1)
+cull r_resp0 : nvref's F = 0 at all 2016 used normal x referenced H pairs
+cull r_sub0  : nvref's F = 0 at all 2016 used normal x referenced H pairs
+band r_band  : its farthest referenced H 35.71 deg from H0, past the cull's t 34.70 (31.4 + the 2-degree margin), inside 36.70 (31.4 alone): drawn (eff/0), not culled - and nvref's F = 0 at all 2016 used normal x referenced H pairs, so the margin is the rule's alone
+class r_farB: the effective lobe's class 2 (mB's texels' median tilt), r_far's class 0 (mA255's) - two different tables (sums 276732, 1403716)
+o5  old value: S4's DLL in the ratio mode draws all 30 S5 cases once each - every P4 by S1's rule (source alpha 0), the culled P4s and the skipped P5s too
+RESULT: FAIL
+FAIL u5 vs ou5 (unset): not S4's (probe output True, dump True, log False)
+FAIL f5 vs of5 (RETROGL_NV10=flat): not S4's (probe output False, dump False, log False)
+FAIL r5: no CASE r_l0
+FAIL r5: no CASE r_keep
+FAIL r5: no CASE r_l1
+FAIL r5: no CASE r_l2
+FAIL r5: no CASE r_l3
+FAIL r5: no CASE r_x4
+FAIL r5: no CASE r_far
+FAIL r5: no CASE r_mip
+FAIL r5: no CASE r_inc
+FAIL r5: no CASE r_flat
+FAIL r5: no CASE r_flat78
+FAIL r5: no CASE r_unpal
+FAIL r5: no CASE r_unpal78
+FAIL r5: no CASE r_nan
+FAIL r5: no CASE r_zero
+FAIL r5: no CASE r_garb
+FAIL r5: no CASE r_farB
+FAIL r5: no CASE r_band
+FAIL r5: no CASE r_cull
+FAIL r5: no CASE k_p5
+FAIL r5: no CASE k_p5b
+FAIL r5: no CASE k_p5o
+FAIL r5: no CASE k_aw
+FAIL r5: no CASE k_p5a
+FAIL r5: no CASE r_cull2
+FAIL r5: no CASE k_p5c
+FAIL r5: no CASE r_resp0
+FAIL r5: no CASE r_resp1
+FAIL r5: no CASE r_sub0
+FAIL r5: no CASE r_sub1
+FAIL r5d: no CASE r_l0
+FAIL r5d: no CASE r_keep
+FAIL r5d: no CASE r_l1
+FAIL r5d: no CASE r_l2
+FAIL r5d: no CASE r_l3
+FAIL r5d: no CASE r_x4
+FAIL r5d: no CASE r_far
+FAIL r5d: no CASE r_mip
+FAIL r5d: no CASE r_inc
+FAIL r5d: no CASE r_flat
+FAIL r5d: no CASE r_flat78
+FAIL r5d: no CASE r_unpal
+FAIL r5d: no CASE r_unpal78
+FAIL r5d: no CASE r_nan
+FAIL r5d: no CASE r_zero
+FAIL r5d: no CASE r_garb
+FAIL r5d: no CASE r_farB
+FAIL r5d: no CASE r_band
+FAIL r5d: no CASE r_cull
+FAIL r5d: no CASE k_p5
+FAIL r5d: no CASE k_p5b
+FAIL r5d: no CASE k_p5o
+FAIL r5d: no CASE k_aw
+FAIL r5d: no CASE k_p5a
+FAIL r5d: no CASE r_cull2
+FAIL r5d: no CASE k_p5c
+FAIL r5d: no CASE r_resp0
+FAIL r5d: no CASE r_resp1
+FAIL r5d: no CASE r_sub0
+FAIL r5d: no CASE r_sub1
+FAIL r5r: no CASE r_l0
+FAIL r5r: no CASE r_keep
+FAIL r5r: no CASE r_l1
+FAIL r5r: no CASE r_l2
+FAIL r5r: no CASE r_l3
+FAIL r5r: no CASE r_x4
+FAIL r5r: no CASE r_far
+FAIL r5r: no CASE r_mip
+FAIL r5r: no CASE r_inc
+FAIL r5r: no CASE r_flat
+FAIL r5r: no CASE r_flat78
+FAIL r5r: no CASE r_unpal
+FAIL r5r: no CASE r_unpal78
+FAIL r5r: no CASE r_nan
+FAIL r5r: no CASE r_zero
+FAIL r5r: no CASE r_garb
+FAIL r5r: no CASE r_farB
+FAIL r5r: no CASE r_band
+FAIL r5r: no CASE r_cull
+FAIL r5r: no CASE k_p5
+FAIL r5r: no CASE k_p5b
+FAIL r5r: no CASE k_p5o
+FAIL r5r: no CASE k_aw
+FAIL r5r: no CASE k_p5a
+FAIL r5r: no CASE r_cull2
+FAIL r5r: no CASE k_p5c
+FAIL r5r: no CASE r_resp0
+FAIL r5r: no CASE r_resp1
+FAIL r5r: no CASE r_sub0
+FAIL r5r: no CASE r_sub1
+FAIL r5: no "nv10 ratio" line
+FAIL r5d: no "nv10 ratio" line
+FAIL r5r: no "nv10 ratio" line
+FAIL s4rat: no "nv10 ratio" line
+R8 rc=1

@@ -1,0 +1,106 @@
+== X1: 42 icdlog(s), 31 with the check line; without it (reference-DLL arms):
+   X1/s4h/d3pal/prd.icdlog
+   X1/s4h/d3pal/pr.icdlog
+   X1/s4h/r1d.icdlog
+   X1/s4h/r1.icdlog
+   X1/s4h/r3d.icdlog
+   X1/s4h/r3.icdlog
+   X1/s4h/s4/r4d.icdlog
+   X1/s4h/s4/r4.icdlog
+   X1/s5/o5.icdlog
+   X1/s5/of5.icdlog
+   X1/s5/ou5.icdlog
+      1 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1138 Glide call(s) checked, 0 made while calls were held
+      3 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1140 Glide call(s) checked, 0 made while calls were held
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1471 Glide call(s) checked, 0 made while calls were held
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1656 Glide call(s) checked, 0 made while calls were held
+      3 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1662 Glide call(s) checked, 0 made while calls were held
+      1 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1668 Glide call(s) checked, 0 made while calls were held
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 211 Glide call(s) checked, 0 made while calls were held
+      3 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 213 Glide call(s) checked, 0 made while calls were held
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 263 Glide call(s) checked, 0 made while calls were held
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 265 Glide call(s) checked, 0 made while calls were held
+      1 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 615 Glide call(s) checked, 0 made while calls were held
+      1 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 643 Glide call(s) checked, 0 made while calls were held
+      4 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 697 Glide call(s) checked, 0 made while calls were held
+      4 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 8 extension pointer(s) wrapped, 216 Glide call(s) checked, 0 made while calls were held
+== X2: 42 icdlog(s), 31 with the check line; without it (reference-DLL arms):
+   X2/s4h/d3pal/prd.icdlog
+   X2/s4h/d3pal/pr.icdlog
+   X2/s4h/r1d.icdlog
+   X2/s4h/r1.icdlog
+   X2/s4h/r3d.icdlog
+   X2/s4h/r3.icdlog
+   X2/s4h/s4/r4d.icdlog
+   X2/s4h/s4/r4.icdlog
+   X2/s5/o5.icdlog
+   X2/s5/of5.icdlog
+   X2/s5/ou5.icdlog
+      1 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1138 Glide call(s) checked, 0 made while calls were held
+      3 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1140 Glide call(s) checked, 0 made while calls were held
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1471 Glide call(s) checked, 0 made while calls were held
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1656 Glide call(s) checked, 0 made while calls were held
+      3 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1662 Glide call(s) checked, 0 made while calls were held
+      1 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1668 Glide call(s) checked, 0 made while calls were held
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 211 Glide call(s) checked, 0 made while calls were held
+      3 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 213 Glide call(s) checked, 0 made while calls were held
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 263 Glide call(s) checked, 0 made while calls were held
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 265 Glide call(s) checked, 0 made while calls were held
+      1 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 627 Glide call(s) checked, 0 made while calls were held
+      1 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 655 Glide call(s) checked, 0 made while calls were held
+      4 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 697 Glide call(s) checked, 0 made while calls were held
+      4 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 8 extension pointer(s) wrapped, 216 Glide call(s) checked, 0 made while calls were held
+== M1: 42 icdlog(s), 31 with the check line; without it (reference-DLL arms):
+   M1/s4h/d3pal/prd.icdlog
+   M1/s4h/d3pal/pr.icdlog
+   M1/s4h/r1d.icdlog
+   M1/s4h/r1.icdlog
+   M1/s4h/r3d.icdlog
+   M1/s4h/r3.icdlog
+   M1/s4h/s4/r4d.icdlog
+   M1/s4h/s4/r4.icdlog
+   M1/s5/o5.icdlog
+   M1/s5/of5.icdlog
+   M1/s5/ou5.icdlog
+      8 RETROGL_DEFER check: by entry: _grFlush@0 x12
+      2 RETROGL_DEFER check: by entry: _grFlush@0 x4
+      5 RETROGL_DEFER check: by entry: _grFlush@0 x7
+      8 RETROGL_DEFER check: by entry: _grFlush@0 x8
+      4 RETROGL_DEFER check: by entry: _grFlush@0 x9
+      1 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1138 Glide call(s) checked, 8 made while calls were held (first: _grFlush@0)
+      3 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1140 Glide call(s) checked, 8 made while calls were held (first: _grFlush@0)
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1471 Glide call(s) checked, 12 made while calls were held (first: _grFlush@0)
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1656 Glide call(s) checked, 12 made while calls were held (first: _grFlush@0)
+      3 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1662 Glide call(s) checked, 12 made while calls were held (first: _grFlush@0)
+      1 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 1668 Glide call(s) checked, 12 made while calls were held (first: _grFlush@0)
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 211 Glide call(s) checked, 7 made while calls were held (first: _grFlush@0)
+      3 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 213 Glide call(s) checked, 7 made while calls were held (first: _grFlush@0)
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 263 Glide call(s) checked, 9 made while calls were held (first: _grFlush@0)
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 265 Glide call(s) checked, 9 made while calls were held (first: _grFlush@0)
+      1 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 615 Glide call(s) checked, 4 made while calls were held (first: _grFlush@0)
+      1 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 643 Glide call(s) checked, 4 made while calls were held (first: _grFlush@0)
+      4 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 697 Glide call(s) checked, 8 made while calls were held (first: _grFlush@0)
+      4 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 8 extension pointer(s) wrapped, 216 Glide call(s) checked, 0 made while calls were held
+== X1t: 9 icdlog(s), 6 with the check line; without it (reference-DLL arms):
+   X1t/rd3off.icdlog
+   X1t/rd3skip.icdlog
+   X1t/rv3off.icdlog
+      3 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 0 extension pointer(s) wrapped, 2139 Glide call(s) checked, 0 made while calls were held
+      1 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 2490 Glide call(s) checked, 0 made while calls were held
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 2539 Glide call(s) checked, 0 made while calls were held
+== X2t: 9 icdlog(s), 6 with the check line; without it (reference-DLL arms):
+   X2t/rd3off.icdlog
+   X2t/rd3skip.icdlog
+   X2t/rv3off.icdlog
+      3 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 0 extension pointer(s) wrapped, 2549 Glide call(s) checked, 0 made while calls were held
+      1 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 2972 Glide call(s) checked, 0 made while calls were held
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 3021 Glide call(s) checked, 0 made while calls were held
+== M1t: 9 icdlog(s), 6 with the check line; without it (reference-DLL arms):
+   M1t/rd3off.icdlog
+   M1t/rd3skip.icdlog
+   M1t/rv3off.icdlog
+      3 RETROGL_DEFER check: by entry: _grFlush@0 x20
+      3 RETROGL_DEFER check: by entry: _grFlush@0 x23
+      3 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 0 extension pointer(s) wrapped, 2139 Glide call(s) checked, 20 made while calls were held (first: _grFlush@0)
+      1 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 2490 Glide call(s) checked, 23 made while calls were held (first: _grFlush@0)
+      2 RETROGL_DEFER check (FXDF_CHECK debug build): installed; 67 glide3x import(s) and 14 extension pointer(s) wrapped, 2539 Glide call(s) checked, 23 made while calls were held (first: _grFlush@0)

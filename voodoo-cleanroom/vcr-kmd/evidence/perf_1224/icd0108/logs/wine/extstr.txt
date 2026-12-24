@@ -1,0 +1,23 @@
+# the extension string each DLL reports (the probe's EXTSTR line), md5 and length; the f3 and s3v arms set RETROGL_NV10=flat
+R1/s4h         u1   2717a965da2ffc202cc8659e4508babc 1441
+R4/s4h         u1   2717a965da2ffc202cc8659e4508babc 1441
+R1/s4h         u3   2717a965da2ffc202cc8659e4508babc 1441
+R4/s4h         u3   2717a965da2ffc202cc8659e4508babc 1441
+R2/s4h         u3   2717a965da2ffc202cc8659e4508babc 1441
+R2/s4h         r3   2717a965da2ffc202cc8659e4508babc 1441
+R1/s4h/s4      u4   2717a965da2ffc202cc8659e4508babc 1441
+R4/s4h/s4      u4   2717a965da2ffc202cc8659e4508babc 1441
+R1/s5          u5   2717a965da2ffc202cc8659e4508babc 1441
+R4/s5          u5   2717a965da2ffc202cc8659e4508babc 1441
+R1/s4h         s3v  a1b07cafb9d5981dc112b5401ed5a40e 1466
+R2/s4h         s3v  a1b07cafb9d5981dc112b5401ed5a40e 1466
+R1/s4h         f3   a1b07cafb9d5981dc112b5401ed5a40e 1466
+R8/s4h         u3   2717a965da2ffc202cc8659e4508babc 1441
+R8/s4h         f3   2717a965da2ffc202cc8659e4508babc 1441
+R8/s4h         s3v  2717a965da2ffc202cc8659e4508babc 1441
+# R1 s4h/s3v (RETROGL_NV10=flat) against R1 s4h/u3 (unset), as a word list:
+54d53
+< GL_NV_register_combiners
+diff rc=1 (1: the one word above)
+# old: 0.1.106 (R8) under RETROGL_NV10=flat (s3v) against its own unset u3, as a word list:
+diff rc=0 (0: the same words - 0.1.106 has no GL_NV_register_combiners to add)

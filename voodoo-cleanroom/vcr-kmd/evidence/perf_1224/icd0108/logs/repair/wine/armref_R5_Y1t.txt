@@ -1,0 +1,10 @@
+d3off: EQUAL out-without-ICD 3c6f1130652b7a2b02ad4050307e63d4 dump 53012900e4979bf60e52e8a5f23541f3
+d3on: EQUAL out-without-ICD 3c6f1130652b7a2b02ad4050307e63d4 dump 53012900e4979bf60e52e8a5f23541f3
+d3skip: EQUAL out-without-ICD c15631643b5447e8ae6c8e1879221a3c dump 7a0a1f532596e9996abdf3cf1f653ba9
+rd3off: EQUAL out-without-ICD 3c6f1130652b7a2b02ad4050307e63d4 dump 53012900e4979bf60e52e8a5f23541f3
+rd3skip: EQUAL out-without-ICD c15631643b5447e8ae6c8e1879221a3c dump 7a0a1f532596e9996abdf3cf1f653ba9
+rv3off: EQUAL out-without-ICD 4d98cf3706f43d6eec20bf4de83a5bf5 dump 1938739f7d3d129fa42e81c4bd9e2839
+v3d3: EQUAL out-without-ICD 4d98cf3706f43d6eec20bf4de83a5bf5 dump 1938739f7d3d129fa42e81c4bd9e2839
+v3off: EQUAL out-without-ICD 4d98cf3706f43d6eec20bf4de83a5bf5 dump 1938739f7d3d129fa42e81c4bd9e2839
+v3on: EQUAL out-without-ICD 4d98cf3706f43d6eec20bf4de83a5bf5 dump 1938739f7d3d129fa42e81c4bd9e2839
+armref: Y1t against R5: 9/9 arm(s) equal

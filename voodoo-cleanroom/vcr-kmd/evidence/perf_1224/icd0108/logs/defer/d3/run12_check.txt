@@ -1,0 +1,51 @@
+nv10s5_trace_check (S5): nv10_trace_check.py's checks, the ratio mode's acts
+nv10_trace_check (S0e): exe DOOM3.exe, RETROGL_NV10=ratio, cap 1000 MB
+tail: capped
+records: C 3194131, D 374867, K 2037, N 320004, S 336287, T 1, X 15
+views (clears with the depth bit) 130, stencil-only clears (shadowed lights) 1772, light segments checked 1772
+combiner calls: CombinerInputNV 889659, CombinerOutputNV 507207, CombinerParameterfvNV 127220, CombinerParameteriNV 320269, Disable 4688, Enable 4689, FinalCombinerInputNV 1340396, GetIntegerv 3; with an earlier error pending (err=?): 205860, first at seq 2440532
+replay: 320004 N line(s), 5221946 field(s) compared and 24 seeded from them; chg judged on 3194124 call(s), 7 not judgeable (the state was unknown); 0 model reset(s); 0 field(s) compared at draws
+programs drawn (fixture pass, P3/P5 variant): P1 - x65236, P2 - x65236, P3/P5 ignore x127220, P4 - x62312
+programs set: P1 - x65236, P2 - x65236, P3/P5 ignore x127484, P4 - x62312; set without a draw: P3/P5 ignore x264; loop calls 127220
+fixture programs never drawn: A, P3/P5 modulate, P3/P5 inverse
+draws under combiners 320004 (combiners off 54863): kinds bump_l 65236, color 127220, falloff 65236, spec 62312; color ignore 127220; why s2 320004; act cull 4170, p1 65236, p2 62719, p2v 2517, p35 125135, p4 60227; soft 0; unclassified 0
+acts by kind: bump_l p2 x62719, bump_l p2v x2517, color cull x2085, color p35 x125135, falloff p1 x65236, spec cull x2085, spec p4 x60227
+state checked (design section 2): bump_l 65236, color 127220, falloff 65236, spec 62312
+lists (Enable..Disable, by depth kind and stencil function): list ALWAYS x1662, list GEQUAL x2588, translucent ALWAYS x438; draws list 311858, translucent 8146
+P2 primary colour: 0,0,0,1 x65236
+combiners off: shadow 21213; blend lights, unit-1 current: none; fog lights, depth: none
+combiners off with texgen (named | u0 | texgen | u1 | texgen | blend | depth):
+       176  - | cube | r:refl s:refl t:refl | off |  | on,DST_ALPHA,ONE | on,LEQUAL,1
+array strides (pass, array, GL stride, byte stride):
+     29990  bump_l tc0 stride 8 bytes 8
+     35246  bump_l tc0 stride 60 bytes 60
+     65236  bump_l tc1 stride 12 bytes 12
+     59500  color tc0 stride 8 bytes 8
+     67720  color tc0 stride 60 bytes 60
+     29550  spec tc0 stride 8 bytes 8
+     32762  spec tc0 stride 60 bytes 60
+     32762  spec tc1 stride 0 bytes 16
+     29550  spec tc1 stride 16 bytes 16
+totals line (whole run): draws 4329969: falloff 912233, bump_l 912233, spec 799582, amb 0, color 1705921 (modulate 0, inverse 0, ignore 1705921), unknown 0; soft 0, to software 0, other 0, unclassified 0, unknown programs none - capped trace: each count may only be below the totals line (the rest was not recorded)
+totals line stage: S4; programs line: drawn p1 912233, a 0, av 0, p35 1679365, p2 804829, p2v 107404; p4 line: drawn 773108
+S5 (ratio mode): culled spec draws 2085, culled color draws 2085 (judged 2085, of those parts of a cut call 0; after a window not judged 0); skips ended by an alpha writer 2085, by a colour clear 0; colour clears with no alpha mask while armed 0; re-armed by another culled P4 0
+ratio line: x2 by lobe 3721/3261/5797/6231, x4 20043; effective by class 336976/323760/47117/9867 (incoherent 701730, beyond 75 15990, unpaletted 0, one TMU 0); _flat 2553; zero corner 0; no table 0; culled calls 26474, runs 26474, P5 skipped 26556 (53030 in all, cull counts 53030 and 53030); skips ended 26474; colour runs armed with no call 0; decisions from the call 799515 (indices 93185676, vertices 30919216), bad H 202, spanning too much 0, from the texture 0, reused 0; G sent 39053 kept 0; class tables 4; scans 212; wrong TMUs 0, not P_8 0, setups outside a draw 0
+the sum S4's checker makes (without the culled runs): the totals line: S1's acts 0 + unclassified 0 + programs 4276939, not its 4329969 draws
+CHECKS:
+  format      pass
+  errors      pass
+  programs    pass
+  replay      pass
+  kinds       pass
+  state       pass
+  lists       pass
+  p2colour    pass
+  blendlight  pass
+  foglight    pass
+  lightlike   pass
+  totals      pass
+  s5acts      pass
+  s5skip      pass
+  s5ratio     pass
+RESULT: PASS
+rc=0

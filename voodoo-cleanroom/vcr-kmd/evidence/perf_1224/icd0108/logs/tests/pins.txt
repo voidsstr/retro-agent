@@ -1,0 +1,32 @@
+# the ICD pins against the fork (logs/tools/pins.py), host only, NOT RUN ON SILICON
+# command: cd <scratch> && PYTHONDONTWRITEBYTECODE=1 TMPDIR=<scratch>/tmp python3 logs/tools/pins.py   (rc 0, 2026-12-24T10:57:26Z)
+# pin (tests/native)      fork file                                 pin       0.1.105   0.1.106   S5        merge     pin = merge
+## common: 14
+fxcolor16_pin.h          src/mesa/drivers/glide/fxcolor16.h        4192c39a  4192c39a  4192c39a  4192c39a  4192c39a  True
+fxcube_pin.h             src/mesa/drivers/glide/fxcube.h           eb65eca9  eb65eca9  eb65eca9  eb65eca9  eb65eca9  True
+fxd3pal_pin.h            src/mesa/drivers/glide/fxd3pal.h          9e6edbf0  9e6edbf0  9e6edbf0  9e6edbf0  9e6edbf0  True
+fxd3pal_sse_pin.h        src/mesa/drivers/glide/fxd3psse.h         bcfdc6da  bcfdc6da  bcfdc6da  bcfdc6da  bcfdc6da  True
+fxdoom3_pin.h            src/mesa/drivers/glide/fxdoom3.h          f2ac28e7  f2ac28e7  f2ac28e7  f2ac28e7  f2ac28e7  True
+fxlsplit_pin.h           src/mesa/drivers/glide/fxlsplit.h         6e574739  6e574739  6e574739  6e574739  6e574739  True
+fxstatetex_pin.h         src/mesa/drivers/glide/fxstatetex.h       2d81996f  2d81996f  2d81996f  2d81996f  2d81996f  True
+fxstrip_pin.h            src/mesa/drivers/glide/fxstrip.h          abefbf07  abefbf07  abefbf07  abefbf07  abefbf07  True
+fxtexcomp_pin.h          src/mesa/drivers/glide/fxtexcomp.h        4d06b272  4d06b272  4d06b272  4d06b272  4d06b272  True
+fxubcol_pin.h            src/mesa/drivers/glide/fxubcol.h          6fcc6029  6fcc6029  6fcc6029  6fcc6029  6fcc6029  True
+retrogen_pin.h           src/mesa/main/retrogen.h                  6dfc6fce  6dfc6fce  6dfc6fce  6dfc6fce  6dfc6fce  True
+texround16_pin.h         src/mesa/main/texround16.h                f3eed9a8  f3eed9a8  f3eed9a8  f3eed9a8  f3eed9a8  True
+t_reuse_pin.h            src/mesa/tnl/t_reuse.h                    a0d54b6d  a0d54b6d  a0d54b6d  a0d54b6d  a0d54b6d  True
+t_vboguard_pin.h         src/mesa/tnl/t_vboguard.h                 9b491b4a  9b491b4a  9b491b4a  9b491b4a  9b491b4a  True
+## NV10: 5
+fxnv10_pin.h             src/mesa/drivers/glide/fxnv10.h           fc795329  absent    absent    fc795329  fc795329  True
+fxnvhw_pin.h             src/mesa/drivers/glide/fxnvhw.h           8492c417  absent    absent    8492c417  8492c417  True
+fxnvmatch_pin.h          src/mesa/drivers/glide/fxnvmatch.h        a0f85cb9  absent    absent    a0f85cb9  a0f85cb9  True
+fxnvratio_pin.h          src/mesa/drivers/glide/fxnvratio.h        a8a4c805  absent    absent    a8a4c805  a8a4c805  True
+fxnvspec_pin.h           src/mesa/drivers/glide/fxnvspec.h         bf168f31  absent    absent    bf168f31  bf168f31  True
+## 0.1.106: 1
+fxlodbias_pin.h          src/mesa/drivers/glide/fxlodbias.h        0f59682d  absent    0f59682d  absent    0f59682d  True
+fxlbexit_pin.h part 2: 1445 chars, md5 45e41228; the merge's fxsetup.c text: 1445 chars, equal True
+fxlbexit_pin.h part 4: 711 chars, md5 664102ae; the merge's fxddtex.c text: 711 chars, equal True
+fxt1e_pin.h's encoder block (20565 chars) in 0.1.106's texcompress_fxt1.c: True
+fxt1e_pin.h's encoder block (20565 chars) in S5's texcompress_fxt1.c: True
+fxt1e_pin.h's encoder block (20565 chars) in merge's texcompress_fxt1.c: True
+pins: done (6ddc4c32f093e42cd6919d04baafe6e8)

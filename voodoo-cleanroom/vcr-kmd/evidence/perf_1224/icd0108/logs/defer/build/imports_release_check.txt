@@ -1,0 +1,21 @@
+# named imports (objdump -p rows '<dll> <name>', en_US.UTF-8 sort, logs/tools/impmd5.sh's pattern)
+8a3216ffc4bb6f20d06d9b86bdce3648  opengl32_retail_v0.1.108-int_2a627af5.dll (195 names)
+8a3216ffc4bb6f20d06d9b86bdce3648  opengl32_retail_v0.1.108-defer_ca101663.dll (195 names)
+ab62fa1b5c1a34c5a4ac4f85f5d7c6b4  opengl32_retail_v0.1.108-defercheck_9f63b38a.dll (196 names)
+ab62fa1b5c1a34c5a4ac4f85f5d7c6b4  opengl32_retail_v0.1.108-defercheckm1_1109a27e.dll (196 names)
+# release ca101663 vs integration 2a627af5 (diff, empty = equal):
+# debug check build 9f63b38a vs release ca101663 (diff):
+169a170
+> msvcrt.dll _stricmp
+# debug mutant 1109a27e vs debug check 9f63b38a (diff, empty = equal):
+# md5 and size
+ca10166353b7080132fdfbef8525485f 3093496 opengl32_retail_v0.1.108-defer_ca101663.dll
+9f63b38ac6aa5d37715516045b19f80c 3100289 opengl32_retail_v0.1.108-defercheck_9f63b38a.dll
+1109a27ea09d14db1a65d76fcd679ab5 3100289 opengl32_retail_v0.1.108-defercheckm1_1109a27e.dll
+# release 6ed90f9e (the kcyc fix, fork 413c1b2) - the DLL lever D ships as:
+8a3216ffc4bb6f20d06d9b86bdce3648  opengl32_retail_v0.1.108-int_2a627af5.dll (195 names)
+8a3216ffc4bb6f20d06d9b86bdce3648  opengl32_retail_v0.1.108-defer_6ed90f9e.dll (195 names)
+# release 6ed90f9e vs integration 2a627af5 (diff, empty = equal):
+# md5 and size
+6ed90f9eb0ec3c10bf6cd2e34f2d779c 3093543 opengl32_retail_v0.1.108-defer_6ed90f9e.dll
+6ed90f9eb0ec3c10bf6cd2e34f2d779c 3093543 /home/voidsstr/.retro-fleet/v5-builds/icd0108/opengl32_retail_v0.1.108-defer_6ed90f9e.dll

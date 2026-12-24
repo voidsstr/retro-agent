@@ -1,0 +1,71 @@
+run /tmp/claude-1000/s/853737761776/scratchpad/icd0108/d3chk/run15_check.json (pass True) against ref /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/voodoo-cleanroom/vcr-kmd/evidence/perf_1224/icd0108/logs/d3/run2_check.json (pass True)
+  p4_line                  run    773497 ref    799689 diff  -26192 tol   799 OUT
+  programs.a               run         0 ref         0 diff      +0 tol     0 ok
+  programs.av              run         0 ref         0 diff      +0 tol     0 ok
+  programs.p1              run    912622 ref    912336 diff    +286 tol   912 ok
+  programs.p2              run    805220 ref    804936 diff    +284 tol   804 ok
+  programs.p2v             run    107402 ref    107400 diff      +2 tol   107 ok
+  programs.p35             run   1680143 ref   1706133 diff  -25990 tol  1706 OUT
+  ratio.badh               run 202 ref None: MISSING
+  ratio.big                run 0 ref None: MISSING
+  ratio.calls              run 799909 ref None: MISSING
+  ratio.cls                run 4 ref None: MISSING
+  ratio.cullcall           run 26476 ref None: MISSING
+  ratio.cullrun            run 26476 ref None: MISSING
+  ratio.disarm             run 26476 ref None: MISSING
+  ratio.e0                 run 337089 ref None: MISSING
+  ratio.e1                 run 323983 ref None: MISSING
+  ratio.e2                 run 47139 ref None: MISSING
+  ratio.e3                 run 9855 ref None: MISSING
+  ratio.far                run 16005 ref None: MISSING
+  ratio.flat               run 2553 ref None: MISSING
+  ratio.fxcull             run 53034 ref None: MISSING
+  ratio.gkept              run 0 ref None: MISSING
+  ratio.gsent              run 39086 ref None: MISSING
+  ratio.idx                run 93199122 ref None: MISSING
+  ratio.incoh              run 702061 ref None: MISSING
+  ratio.l0                 run 3721 ref None: MISSING
+  ratio.l1                 run 3260 ref None: MISSING
+  ratio.l2                 run 5802 ref None: MISSING
+  ratio.l3                 run 6249 ref None: MISSING
+  ratio.nokey              run 0 ref None: MISSING
+  ratio.notab              run 0 ref None: MISSING
+  ratio.notp8              run 0 ref None: MISSING
+  ratio.nvdcull            run 53034 ref None: MISSING
+  ratio.one                run 0 ref None: MISSING
+  ratio.outrun             run 0 ref None: MISSING
+  ratio.place              run 0 ref None: MISSING
+  ratio.reuse              run 0 ref None: MISSING
+  ratio.runs               run 53034 ref None: MISSING
+  ratio.scans              run 212 ref None: MISSING
+  ratio.skip               run 26558 ref None: MISSING
+  ratio.tex                run 0 ref None: MISSING
+  ratio.unpal              run 0 ref None: MISSING
+  ratio.vtx                run 30924325 ref None: MISSING
+  ratio.x4                 run 20054 ref None: MISSING
+  ratio.zero               run 0 ref None: MISSING
+  totals.act_drop          run         0 ref         0 diff      +0 tol     0 ok
+  totals.act_q             run         0 ref         0 diff      +0 tol     0 ok
+  totals.act_rm            run         0 ref         0 diff      +0 tol     0 ok
+  totals.act_sw            run         0 ref         0 diff      +0 tol     0 ok
+  totals.act_zero          run         0 ref         0 diff      +0 tol     0 ok
+  totals.amb               run         0 ref         0 diff      +0 tol     0 ok
+  totals.bump_l            run    912622 ref    912336 diff    +286 tol   912 ok
+  totals.color             run   1706701 ref   1706133 diff    +568 tol  1706 ok
+  totals.draws             run   4331918 ref   4330494 diff   +1424 tol  4330 ok
+  totals.falloff           run    912622 ref    912336 diff    +286 tol   912 ok
+  totals.ignore            run   1706701 ref   1706133 diff    +568 tol  1706 ok
+  totals.inverse           run         0 ref         0 diff      +0 tol     0 ok
+  totals.lookups           run   4327816 ref   4326397 diff   +1419 tol  4326 ok
+  totals.misses            run         4 ref         4 diff      +0 tol    50 ok
+  totals.modulate          run         0 ref         0 diff      +0 tol     0 ok
+  totals.soft              run         0 ref         0 diff      +0 tol     0 ok
+  totals.spec              run    799973 ref    799689 diff    +284 tol   799 ok
+  totals.unclassified      run         0 ref         0 diff      +0 tol     0 ok
+  totals.unknown           run         0 ref         0 diff      +0 tol     0 ok
+  totals.why_form          run         0 ref         0 diff      +0 tol     0 ok
+  totals.why_s2            run   4331918 ref   4330494 diff   +1424 tol  4330 ok
+  totals.why_soft          run         0 ref         0 diff      +0 tol     0 ok
+  totals.why_unit0         run         0 ref         0 diff      +0 tol     0 ok
+  totals.why_unit1         run         0 ref         0 diff      +0 tol     0 ok
+d3cmp: 69 field(s), 40 OUT

@@ -1,0 +1,18 @@
+== opengl32_retail_v0.1.108-defer_171734cf.dll
+634b080a t _fxDDFinish
+634b07f3 t _fxDDFlush
+== opengl32_retail_v0.1.108-defer_6ed90f9e.dll
+634b07f3 t _fxDDFinish
+634b07f3 <_fxDDFlush>:
+634b07f3:	mov    0x635f7020,%eax
+634b07f8:	test   %eax,%eax
+634b07fa:	jne    634b07fd <_fxDDFlush+0xa>
+634b07fc:	ret
+634b07fd:	movl   $0x7,0x4(%esp)
+634b0805:	jmp    634e430e <_fxdf_flush_site>
+== opengl32_retail_v0.1.108-defer_171734cf.dll: fxSetupDDPointers' store of fxDDFinish (0x634b080a) and the store after it (Driver.Flush; fxDDFlush = 0x634b07f3)
+634b2558:	movl   $0x634b080a,0x154(%ebx)
+634b2562:	movl   $0x634b07f3,0x158(%ebx)
+== opengl32_retail_v0.1.108-defer_6ed90f9e.dll: fxSetupDDPointers' store of fxDDFinish (0x634b07f3) and the store after it (Driver.Flush; fxDDFlush = 0xNONE)
+634b253e:	movl   $0x634b07f3,0x154(%ebx)
+634b2548:	movl   $0x0,0x158(%ebx)

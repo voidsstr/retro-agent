@@ -1,0 +1,149 @@
+unmutated: the 14 tests pass, none skipped
+G1 the merge's parents in the other order (0.1.106 first): KILLED (test_int_the_merge_has_both_lines_as_its_parents)
+    test_int_the_merge_has_both_lines_as_its_parents: AssertionError at line 185: assert _parents(INT) == [S5R, CAND]             # ours (the NV10 S5 line) first, then 0.1.106
+G2 the merge base 0.1.106-quality's (455aae9), not 0.1.105's: KILLED (test_int_the_merge_has_both_lines_as_its_parents)
+    test_int_the_merge_has_both_lines_as_its_parents: AssertionError at line 186: assert _merge_base(S5R, CAND) == BASE           # both lines start at 0.1.105
+G3 a 0.1.106-only path (fxwgl.c) taken from S5 in the merge: KILLED (test_int_every_path_is_one_lines_change_and_the_tag_is_the_one_conflict)
+    test_int_every_path_is_one_lines_change_and_the_tag_is_the_one_conflict: AssertionError at line 199: assert _blob(INT, p) == _blob(CAND, p) != _blob(BASE, p), ("0.1.106's", p) -> ("0.1.106's", 'src/mesa/drivers/glide/fxwgl.c')
+G4 one more path changed in the merge than either line changed: KILLED (test_int_every_path_is_one_lines_change_and_the_tag_is_the_one_conflict)
+    test_int_every_path_is_one_lines_change_and_the_tag_is_the_one_conflict: AssertionError at line 195: assert _changed(BASE, INT) == po | pt              # no other path changed
+G5 S5 already holding 0.1.106-quality (455aae9 an ancestor of 30e2152): KILLED (test_int_the_merge_has_both_lines_as_its_parents)
+    test_int_the_merge_has_both_lines_as_its_parents: AssertionError at line 189: assert not _is_ancestor(CAND, S5R) and not _is_ancestor(S5R, CAND) and not _is_ancestor(Q, S5R)
+W1 the merge left on S5's build tag: KILLED (test_int_every_path_is_one_lines_change_and_the_tag_is_the_one_conflict, test_int_the_build_tag_is_the_integrations_and_gl_renderer_did_not_change)
+    test_int_every_path_is_one_lines_change_and_the_tag_is_the_one_conflict: AssertionError at line 203: assert merged not in (ours, theirs), p         # old: either parent's file lacks the other's hunks -> src/mesa/drivers/glide/fxdd.c
+    test_int_the_build_tag_is_the_integrations_and_gl_renderer_did_not_change: AssertionError at line 214: assert TAGLINE.findall(_show(ref, f"{GLIDE}/fxdd.c")) == [tag], ref[:8] -> 15a6742d
+W2 I4's rule reading unit 0's bias for every unit (fxSetupLodBiasRule): KILLED (test_int_every_icd_pin_equals_the_merged_file, test_int_every_path_is_one_lines_change_and_the_tag_is_the_one_conflict, test_int_i4_the_setup_paths_send_0106_qualitys_glide_calls)
+    test_int_every_icd_pin_equals_the_merged_file: AssertionError at line 271: assert lbx.pin_part(pin, 2) == lbx.x_setup(_show(INT, lbx.SETUP))
+    test_int_every_path_is_one_lines_change_and_the_tag_is_the_one_conflict: AssertionError at line 209: assert rc == 0 and out == merged, p -> src/mesa/drivers/glide/fxsetup.c
+    test_int_i4_the_setup_paths_send_0106_qualitys_glide_calls: AssertionError at line 404: assert rm == 0 and "PASSED: 0 failure(s)" in om, (k, om[-2000:]) -> (('v3', 2), "board Voodoo 3 (opens every TMU at 0)\nok a bias on unit 0: multitexture - each TMU its own unit'
+W3 I5 undone: S5's fx_sh_grColorCombineExt in the merge (the drop back inside the shadow block): KILLED (test_int_every_path_is_one_lines_change_and_the_tag_is_the_one_conflict, test_int_i5_the_ext_combine_wrappers_drop_the_classic_shadows)
+    test_int_every_path_is_one_lines_change_and_the_tag_is_the_one_conflict: AssertionError at line 209: assert rc == 0 and out == merged, p -> src/mesa/drivers/glide/fxsetup.c
+    test_int_i5_the_ext_combine_wrappers_drop_the_classic_shadows: AssertionError at line 440: assert m[0] == 0 and "PASSED: 0 failure(s)" in m[1] and "FAIL" not in m[1], m[1][-2000:] -> ok shadow on: grColorCombine after grColorCombineExt reaches the card
+W4 I10 undone: S5's fxwgl.c in the merge: KILLED (test_int_i10_wgl_unsubclasses_the_remembered_window)
+    test_int_i10_wgl_unsubclasses_the_remembered_window: AssertionError at line 460: assert src[INT] == src[CAND] != src[S5R]
+W5 the FXT1 fetch-row fix undone: S5's texcompress_fxt1.c in the merge: KILLED (test_int_every_icd_pin_equals_the_merged_file, test_int_fxt1_the_fetches_use_the_block_rounded_width)
+    test_int_every_icd_pin_equals_the_merged_file: AssertionError at line 281: assert fx[INT] == fx[CAND] != fx[S5R]
+    test_int_fxt1_the_fetches_use_the_block_rounded_width: AssertionError at line 502: assert [r for r in m if r[3]] == []
+W6 GL_RENDERER changed (v0.62 -> v0.63 in fxapi.c's sprintf): KILLED (test_int_the_build_tag_is_the_integrations_and_gl_renderer_did_not_change)
+    test_int_the_build_tag_is_the_integrations_and_gl_renderer_did_not_change: AssertionError at line 222: assert len(rs[INT]) == 1 and rs[INT] == rs[S5R] == rs[CAND] == rs[BASE]
+W7 the merge's fxnvratio.h not the pin (H0 from 16 samples): KILLED (test_int_every_icd_pin_equals_the_merged_file)
+    test_int_every_icd_pin_equals_the_merged_file: AssertionError at line 258: assert _bytes(INT, path) == _pin(name), f"tests/native/{name} is not {path} at {INT[:8]}" -> tests/native/fxnvratio_pin.h is not src/mesa/drivers/glide/fxnvratio.h at 15a6742d
+W8 0.1.106's fxcaps.h in the merge (the NV10 markers lost): KILLED (test_int_every_icd_pin_equals_the_merged_file)
+    test_int_every_icd_pin_equals_the_merged_file: AssertionError at line 267: assert caps[INT] == caps[S5R] != caps[CAND] == caps[BASE]
+W9 I8 undone at one site: fxDDTexImage2D reads FX_TRACE_TEX again: KILLED (test_int_the_lod_bias_env_and_log_sites_are_both_lines_and_nothing_else)
+    test_int_the_lod_bias_env_and_log_sites_are_both_lines_and_nothing_else: AssertionError at line 321: assert _delta(s[INT], s[CAND]) == dnv and _delta(s[INT], s[S5R]) == d106, what -> env
+W10 an NV10 log line gone from fxnvDestroy (the ratio line printed, not logged): KILLED (test_int_the_lod_bias_env_and_log_sites_are_both_lines_and_nothing_else)
+    test_int_the_lod_bias_env_and_log_sites_are_both_lines_and_nothing_else: AssertionError at line 321: assert _delta(s[INT], s[CAND]) == dnv and _delta(s[INT], s[S5R]) == d106, what -> log
+W11 a common pin's file edited in the merge only (fxdoom3.h, one trailing newline more): KILLED (test_int_every_icd_pin_equals_the_merged_file)
+    test_int_every_icd_pin_equals_the_merged_file: AssertionError at line 258: assert _bytes(INT, path) == _pin(name), f"tests/native/{name} is not {path} at {INT[:8]}" -> tests/native/fxdoom3_pin.h is not src/mesa/drivers/glide/fxdoom3.h at 15a6742d
+P1 fxnvspec_pin.h a stale copy (one byte): KILLED (test_int_every_icd_pin_equals_the_merged_file)
+    test_int_every_icd_pin_equals_the_merged_file: AssertionError at line 258: assert _bytes(INT, path) == _pin(name), f"tests/native/{name} is not {path} at {INT[:8]}" -> tests/native/fxnvspec_pin.h is not src/mesa/drivers/glide/fxnvspec.h at 15a6742d
+P2 fxlbexit_pin.h's 0.1.106 setup text edited (the idle mark dropped): KILLED (test_int_every_icd_pin_equals_the_merged_file)
+    test_int_every_icd_pin_equals_the_merged_file: AssertionError at line 271: assert lbx.pin_part(pin, 2) == lbx.x_setup(_show(INT, lbx.SETUP))
+P3 fxt1e_pin.h's encoder block edited: KILLED (test_int_every_icd_pin_equals_the_merged_file)
+    test_int_every_icd_pin_equals_the_merged_file: AssertionError at line 280: assert fxe._block(fx[INT]) == blk == fxe._block(fx[S5R])
+L1 the I4 fields after haveGlobalPaletteTexture in the merge (0.1.106-quality's placement): KILLED (test_int_the_context_moves_no_member_of_either_line)
+    test_int_the_context_moves_no_member_of_either_line: AssertionError at line 364: assert (m["sizeof"], m["align"]) == (s5["sizeof"], s5["align"]) == (2968, 4)
+L2 the merge's context measured as 0.1.106's (no NV10 members): KILLED (test_int_the_context_moves_no_member_of_either_line)
+    test_int_the_context_moves_no_member_of_either_line: AssertionError at line 364: assert (m["sizeof"], m["align"]) == (s5["sizeof"], s5["align"]) == (2968, 4)
+L3 two NV members of one size swapped in the merge (nvm and d3palDot3Key: the size kept, two offsets moved): KILLED (test_int_the_context_moves_no_member_of_either_line)
+    test_int_the_context_moves_no_member_of_either_line: AssertionError at line 366: assert t.moved(rows) == [], t.table(s5, m, "s5", "int", only_moved=True) -> member                           s5 off  size      int off  size  moved  line  line
+B1 the DLL replaced by S5's f4cc1a6b: KILLED (test_int_the_dll_has_both_lines_and_each_old_dll_only_its_own, test_int_the_dll_is_the_merge_build_with_no_sse2)
+    test_int_the_dll_has_both_lines_and_each_old_dll_only_its_own: AssertionError at line 521: assert hashlib.md5(data).hexdigest() == DLL_MD5 and len(data) == DLL_SIZE, "not the 0.1.108-int DLL" -> not the 0.1.108-int DLL
+    test_int_the_dll_is_the_merge_build_with_no_sse2: AssertionError at line 521: assert hashlib.md5(data).hexdigest() == DLL_MD5 and len(data) == DLL_SIZE, "not the 0.1.108-int DLL" -> not the 0.1.108-int DLL
+B2 one import renamed (_grAADrawTriangle@24): KILLED (test_int_the_dll_has_both_lines_and_each_old_dll_only_its_own, test_int_the_dll_is_the_merge_build_with_no_sse2, test_int_the_doom3_runs_pass_s5s_trace_check, test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_dll_has_both_lines_and_each_old_dll_only_its_own: AssertionError at line 606: assert sorted(_named_imports(DLL)) == sorted(_named_imports(d106)) == sorted(_named_imports(d5))
+    test_int_the_dll_is_the_merge_build_with_no_sse2: AssertionError at line 565: assert sorted(_named_imports(DLL)) == sorted(IMPORTS.read_text().splitlines()) and len(_named_imports(DLL)) ==
+    test_int_the_doom3_runs_pass_s5s_trace_check: AssertionError at line 760: assert f"opengl32.dll in the tree {DLL_MD5}" in txt and "doom3: exited rc=0" in txt
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 700: assert f"{chk}: ICD md5 {md5}" in log, (run, chk) -> ('R1', 'nv10s3_check')
+B3 one export renamed: KILLED (test_int_the_dll_has_both_lines_and_each_old_dll_only_its_own, test_int_the_dll_is_the_merge_build_with_no_sse2, test_int_the_doom3_runs_pass_s5s_trace_check, test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_dll_has_both_lines_and_each_old_dll_only_its_own: AssertionError at line 607: assert nv._exports(DLL) == nv._exports(d106) == nv._exports(d5)
+    test_int_the_dll_is_the_merge_build_with_no_sse2: AssertionError at line 566: assert sorted(nv._exports(DLL)) == EXPORTS.read_text().splitlines() and len(nv._exports(DLL)) == 966
+    test_int_the_doom3_runs_pass_s5s_trace_check: AssertionError at line 760: assert f"opengl32.dll in the tree {DLL_MD5}" in txt and "doom3: exited rc=0" in txt
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 700: assert f"{chk}: ICD md5 {md5}" in log, (run, chk) -> ('R1', 'nv10s3_check')
+B4 the tag replaced by 0.1.106's: KILLED (test_int_the_dll_is_the_merge_build_with_no_sse2, test_int_the_doom3_runs_pass_s5s_trace_check, test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_dll_is_the_merge_build_with_no_sse2: AssertionError at line 556: assert b"[voodoo-cleanroom 0.1.108-int]" in data
+    test_int_the_doom3_runs_pass_s5s_trace_check: AssertionError at line 760: assert f"opengl32.dll in the tree {DLL_MD5}" in txt and "doom3: exited rc=0" in txt
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 700: assert f"{chk}: ICD md5 {md5}" in log, (run, chk) -> ('R1', 'nv10s3_check')
+B5 one SSE1 movss made the SSE2 movsd: KILLED (test_int_the_dll_is_the_merge_build_with_no_sse2, test_int_the_doom3_runs_pass_s5s_trace_check, test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_dll_is_the_merge_build_with_no_sse2: AssertionError at line 570: assert bad == [], f"SSE2 in {bad[:20]}" -> SSE2 in ['_Parse_ScalarConstant']
+    test_int_the_doom3_runs_pass_s5s_trace_check: AssertionError at line 760: assert f"opengl32.dll in the tree {DLL_MD5}" in txt and "doom3: exited rc=0" in txt
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 700: assert f"{chk}: ICD md5 {md5}" in log, (run, chk) -> ('R1', 'nv10s3_check')
+B7 one fldcw made an fnstcw: KILLED (test_int_the_dll_has_both_lines_and_each_old_dll_only_its_own, test_int_the_dll_is_the_merge_build_with_no_sse2, test_int_the_doom3_runs_pass_s5s_trace_check, test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_dll_has_both_lines_and_each_old_dll_only_its_own: AssertionError at line 610: assert fm == f5
+    test_int_the_dll_is_the_merge_build_with_no_sse2: AssertionError at line 572: assert (sum(fp.values()), len(fp)) == (604, 58)
+    test_int_the_doom3_runs_pass_s5s_trace_check: AssertionError at line 760: assert f"opengl32.dll in the tree {DLL_MD5}" in txt and "doom3: exited rc=0" in txt
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 700: assert f"{chk}: ICD md5 {md5}" in log, (run, chk) -> ('R1', 'nv10s3_check')
+B6 the reference finder answering 0.1.106's DLL for S5's: KILLED (test_int_the_dll_has_both_lines_and_each_old_dll_only_its_own)
+    test_int_the_dll_has_both_lines_and_each_old_dll_only_its_own: AssertionError at line 604: assert NV_STR in b5 and LB_STR not in b5 and b"[voodoo-cleanroom 0.1.107-nv10s5]" in b5
+V1 R1 s4h/u1's dump differs from S5's: KILLED (test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 658: assert (noicd, dump) == (noicd2, dump2), arm -> s4h/u1
+V2 one of R1's checkers FAIL: KILLED (test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 698: assert log.count("RESULT: PASS") == 3 and f"{run} rc=0" in log, run -> R1
+V3 0.1.106's unset s5/u5 output differs from the merge's: KILLED (test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 669: assert a["R1"][arm][1:3] == a["R4"][arm][1:3] and a["R1"][arm][0] != a["R4"][arm][0], arm -> s5/u5
+V4 the merge's unset extension string not 0.1.106's (R1 u3): KILLED (test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 732: assert re.search(rf"(?m)^{re.escape(run)} +{arm} +2717a965da2ffc202cc8659e4508babc 1441$", ex), (run, arm) -> ('R1/s4h', 'u3')
+V5 one log delta not S5's: KILLED (test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 727: assert ld.count("rc=0") == 11 and ld.count("rc=1 (1 expected") == 1 and re.findall(r"rc=(\d)", ld).count("1") 
+V6 0.1.105's tnlreuse verdict different from the merge's: KILLED (test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 724: assert len(fails) == 1 and "d3on: the ICD's totals are not the probe's expectation" in fails.pop()
+V7 cmp_R1_R2.txt without its verdict: KILLED (test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 689: assert _ev(f"logs/wine/{f}").rstrip().endswith("armcmp: every out and dump EQUAL"), f -> cmp_R1_R2.txt
+V8 an arm of R1 run on S5's DLL (its ICD line names 0.1.107-nv10s5): KILLED (test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 662: assert tag == tag2 and out == out2 and tag in ("0.1.105", "0.1.107-nv10"), arm -> s4h/u3
+V9 0.1.106 passing a checker under all 42 arms (R8): KILLED (test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 704: assert "R8 rc=1" in r8 and r8.count("RESULT: FAIL") == 3 and "RESULT: PASS" not in r8
+V10 0.1.106's s5/r5 (ratio) recording the merge's draws (R8): KILLED (test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 677: assert tag == TAGS[CAND] and m[3] == TAGS[INT] and noicd != m[1], arm -> s5/r5
+V11 the merge differing from 0.1.106 in an unset arm (cmp_R1_R8): KILLED (test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 693: assert differ == NV_ARMS, differ -> ['s4h/f3', 's4h/f3d', 's4h/s3d', 's4h/s3dr', 's4h/s3v', 's4h/s3vr', 's4h/s4/f4', 's4h/s4/f4d', 's4h/s4/s4d', '
+V12 0.1.106 advertising GL_NV_register_combiners under RETROGL_NV10=flat (R8 f3): KILLED (test_int_the_wine_probes_record_what_both_lines_record)
+    test_int_the_wine_probes_record_what_both_lines_record: AssertionError at line 738: assert re.search(rf"(?m)^R8/s4h +{arm} +2717a965da2ffc202cc8659e4508babc 1441$", ex), arm -> f3
+D1 S5's checker failing run 1: KILLED (test_int_the_doom3_runs_pass_s5s_trace_check)
+    test_int_the_doom3_runs_pass_s5s_trace_check: AssertionError at line 763: assert r["pass"] and r["failed"] == [] and r["stage"] == "S4"
+D2 run 1 on S5's DLL: KILLED (test_int_the_doom3_runs_pass_s5s_trace_check)
+    test_int_the_doom3_runs_pass_s5s_trace_check: AssertionError at line 760: assert f"opengl32.dll in the tree {DLL_MD5}" in txt and "doom3: exited rc=0" in txt
+D3 S4's checker passing run 1 (the old value lost): KILLED (test_int_the_doom3_runs_pass_s5s_trace_check)
+    test_int_the_doom3_runs_pass_s5s_trace_check: AssertionError at line 776: assert old["failed"] == ["kinds", "totals"] and not old["pass"]
+D4 run 1's decisions outside the run-to-run variance (5,000 more calls): KILLED (test_int_the_doom3_runs_pass_s5s_trace_check)
+    test_int_the_doom3_runs_pass_s5s_trace_check: AssertionError at line 752: assert abs(a[k] - b[k]) <= max(50, b[k] // 1000), (k, a[k], b[k]) -> ('calls', 804771, 799684)
+D5 a LOD-bias line in run 1's retrogl.log: KILLED (test_int_the_doom3_runs_pass_s5s_trace_check)
+    test_int_the_doom3_runs_pass_s5s_trace_check: AssertionError at line 774: assert "lodbias:" not in log        # I4 changes nothing for DOOM 3 by default: no bias line
+D6 an unredacted GUID in run 1's qconsole: KILLED (test_int_the_doom3_runs_pass_s5s_trace_check)
+    test_int_the_doom3_runs_pass_s5s_trace_check: AssertionError at line 790: assert not re.search(r"guid set to (?!<redacted>)", qc, re.I)
+D7 run 2 in the ratio mode: KILLED (test_int_the_doom3_runs_pass_s5s_trace_check)
+    test_int_the_doom3_runs_pass_s5s_trace_check: AssertionError at line 794: assert r2["header"]["mode"] == "flat" and r2["pass"] and o2["pass"] and r8["pass"] and o2["failed"] == []
+D8 a key-scan hit in run 1's trace: KILLED (test_int_the_doom3_runs_pass_s5s_trace_check)
+    test_int_the_doom3_runs_pass_s5s_trace_check: AssertionError at line 802: assert "files 5, with a hit 0" in _ev(f), f -> logs/d3/keyscan_trace.txt
+D9 GL_RENDERER changed in run 1's qconsole: KILLED (test_int_the_doom3_runs_pass_s5s_trace_check)
+    test_int_the_doom3_runs_pass_s5s_trace_check: AssertionError at line 789: assert ren == re.findall(r"(?m)^GL_RENDERER: .*$", q7c) == ["GL_RENDERER: Mesa Glide v0.62 Voodoo5 (tm)"]
+M0 control: a copy of the folder with its own MD5SUMS: passed as it must
+M1 MD5SUMS without README.md: KILLED (test_int_the_evidence_folder_holds_what_its_md5sums_say)
+    test_int_the_evidence_folder_holds_what_its_md5sums_say: AssertionError at line 839: assert n in names, n -> README.md
+M2 a Wine log changed after MD5SUMS: KILLED (test_int_the_evidence_folder_holds_what_its_md5sums_say)
+    test_int_the_evidence_folder_holds_what_its_md5sums_say: AssertionError at line 850: assert hashlib.md5(p.read_bytes()).hexdigest() == md5, n -> logs/wine/R1.log
+M3 MD5SUMS listing a DLL: KILLED (test_int_the_evidence_folder_holds_what_its_md5sums_say)
+    test_int_the_evidence_folder_holds_what_its_md5sums_say: AssertionError at line 840: assert not [n for n in names if n.endswith(".dll")]        # never a DLL
+M4 the .gitignore ignoring more than the DLL: KILLED (test_int_the_evidence_folder_holds_what_its_md5sums_say)
+    test_int_the_evidence_folder_holds_what_its_md5sums_say: AssertionError at line 842: assert (EVID / ".gitignore").read_text().split() == ["*.dll"]
+M5 the final key scan with a hit (MD5SUMS rewritten to match): KILLED (test_int_the_evidence_folder_holds_what_its_md5sums_say)
+    test_int_the_evidence_folder_holds_what_its_md5sums_say: AssertionError at line 845: assert hits and set(hits) == {"0"}, hits -> ['1']
+TOTAL 55 mutants, 55 killed
+per test (15): the mutants each one fails under
+  test_int_every_icd_pin_equals_the_merged_file: 8 (W2, W5, W7, W8, W11, P1, P2, P3)
+  test_int_every_path_is_one_lines_change_and_the_tag_is_the_one_conflict: 5 (G3, G4, W1, W2, W3)
+  test_int_fxt1_the_fetches_use_the_block_rounded_width: 1 (W5)
+  test_int_i10_wgl_unsubclasses_the_remembered_window: 1 (W4)
+  test_int_i4_the_setup_paths_send_0106_qualitys_glide_calls: 1 (W2)
+  test_int_i5_the_ext_combine_wrappers_drop_the_classic_shadows: 1 (W3)
+  test_int_the_build_tag_is_the_integrations_and_gl_renderer_did_not_change: 2 (W1, W6)
+  test_int_the_context_moves_no_member_of_either_line: 3 (L1, L2, L3)
+  test_int_the_dll_has_both_lines_and_each_old_dll_only_its_own: 5 (B1, B2, B3, B7, B6)
+  test_int_the_dll_is_the_merge_build_with_no_sse2: 6 (B1, B2, B3, B4, B5, B7)
+  test_int_the_doom3_runs_pass_s5s_trace_check: 14 (B2, B3, B4, B5, B7, D1, D2, D3, D4, D5, D6, D7, D8, D9)
+  test_int_the_evidence_folder_holds_what_its_md5sums_say: 5 (M1, M2, M3, M4, M5)
+  test_int_the_lod_bias_env_and_log_sites_are_both_lines_and_nothing_else: 2 (W9, W10)
+  test_int_the_merge_has_both_lines_as_its_parents: 3 (G1, G2, G5)
+  test_int_the_wine_probes_record_what_both_lines_record: 17 (B2, B3, B4, B5, B7, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12)
+tests no mutant fails: 0

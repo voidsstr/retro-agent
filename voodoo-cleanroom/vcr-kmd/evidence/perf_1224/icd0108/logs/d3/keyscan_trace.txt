@@ -1,0 +1,4 @@
+# run 1's trace and four of its logs, before the trace was deleted: S0e's keyscan_s0e.py (voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/s0e/keyscan_s0e.py)
+# --key: the scratch game copy's base/doomkey (md5-equal to the staged tree's by the copy step, logs/d3/copy.log), deleted with the copy right after. Counts only.
+runs used 2 of 4 (English words skipped), windows 14
+files 5, with a hit 0

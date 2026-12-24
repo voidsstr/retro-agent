@@ -1,0 +1,17 @@
+# The game's key file against everything this phase writes (2026-12-24): voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/s0e/keyscan_s0e.py
+# (every 8-character window of every non-English run in base/doomkey, dashes, spaces and case removed; counts only - the key is never printed).
+# --key: the staged tree's base/doomkey, read in place on the read-only share (/mnt/retro-share/Files/Games-Library/Doom3/base/doomkey);
+# nothing copied. The harness's copy step had checked the scratch copy md5-equal to it (logs/d3/copy.log); that copy is deleted
+# (logs/d3/cleanup.txt). Both traces were scanned before they were deleted (logs/d3/keyscan_trace.txt, keyscan_trace2.txt).
+# Scanned: this evidence folder (88 files, the uncommitted DLL included) and tests/python/test_icd_0108_int_source.py.
+# command: cd <worktree> && python3 -I voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/s0e/keyscan_s0e.py --key <the share's doomkey> \
+#          voodoo-cleanroom/vcr-kmd/evidence/perf_1224/icd0108 tests/python/test_icd_0108_int_source.py
+runs used 2 of 4 (English words skipped), windows 14
+files 89, with a hit 0
+
+# The final scan (2026-12-24T11:11:05Z), the same script and the same --key (the share's doomkey, read in place, nothing copied), run last:
+# after README.md, MD5SUMS (its first version), logs/tests/python.txt and the rest of this folder were in their final form,
+# before this result was appended and MD5SUMS written again. Scanned: this folder (91 files, the uncommitted DLL included) and
+# tests/python/test_icd_0108_int_source.py. Counts only.
+runs used 2 of 4 (English words skipped), windows 14
+files 92, with a hit 0

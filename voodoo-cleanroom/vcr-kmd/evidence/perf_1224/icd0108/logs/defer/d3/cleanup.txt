@@ -1,0 +1,5 @@
+lever D's DOOM 3 runs 11-14 (clean-room lane, host only, NOT RUN ON SILICON): cleanup
+2026-12-24T13:51:15Z  docker ps -a: 0 container(s) named icd0108* (none of mine left); no d3defer/nv10s5_d3wine process running
+2026-12-24T13:51:15Z  rm -rf /tmp/claude-1000/s/853737761776/scratchpad/icd0108/d3w  (the scratch copy of the staged DOOM 3 1.3.1 tree, its CD key file and its .pk4 files; 1.5G) - then ls: gone
+each run's 1 GB NV10 trace was checked, key-scanned and deleted right after its run (traces.txt)
+copied here: each run's qconsole.log, retrogl.log, run.sh, run.txt, wine.out (no 'guid' line in any: grep -il guid found none), the checkers' txt/json, the d3cmp comparisons, the key scans (counts only), the harness logs and scripts

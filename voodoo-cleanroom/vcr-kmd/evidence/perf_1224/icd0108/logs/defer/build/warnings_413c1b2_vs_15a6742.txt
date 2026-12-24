@@ -1,0 +1,33 @@
+# the driver files lever D changes, compiled with mingw at the shipping flags at the head 413c1b2 and at the integration
+# head 15a6742 (git archive of each into the scratch dir; the fork worktree untouched), warnings compared (sort | uniq -c):
+#   i686-w64-mingw32-gcc -Wall -Wno-array-bounds -Wno-stringop-overflow -O2 -ffast-math -march=pentium3 -mtune=pentium4
+#     -mfpmath=sse -DNDEBUG -DBUILD_GL32 -D_OPENGL32_ <the tree's -I list, the build tree's out/sdk/include> -DFX
+#     -DUSE_X86_ASM -DUSE_MMX_ASM -DUSE_SSE_ASM -DUSE_3DNOW_ASM -c src/mesa/drivers/glide/<f>.c
+# fxdefer.h is a header (compiled in every file that includes fxg.h); fxdfchk.c is the debug build's only (-DFXDF_CHECK=1).
+base fxapi rc=0 warnings=3
+base fxdd rc=0 warnings=0
+base fxsetup rc=0 warnings=3
+base fxtexman rc=0 warnings=1
+base fxtris rc=0 warnings=154
+base fxvb rc=0 warnings=258
+base fxwindow rc=0 warnings=0
+base fxglidew rc=0 warnings=0
+head fxapi rc=0 warnings=3
+head fxdd rc=0 warnings=0
+head fxsetup rc=0 warnings=3
+head fxtexman rc=0 warnings=1
+head fxtris rc=0 warnings=154
+head fxvb rc=0 warnings=258
+head fxwindow rc=0 warnings=0
+head fxglidew rc=0 warnings=0
+fxapi: the same warnings at 413c1b2 as at 15a6742
+fxdd: the same warnings at 413c1b2 as at 15a6742
+fxsetup: the same warnings at 413c1b2 as at 15a6742
+fxtexman: the same warnings at 413c1b2 as at 15a6742
+fxtris: the same warnings at 413c1b2 as at 15a6742
+fxvb: the same warnings at 413c1b2 as at 15a6742
+fxwindow: the same warnings at 413c1b2 as at 15a6742
+fxglidew: the same warnings at 413c1b2 as at 15a6742
+head fxdfchk (-DFXDF_CHECK=1) rc=0 warnings=0
+# earlier, before e80328b was committed (12:09Z): fxtris.c had one new warning (fxdf_kname defined but not used) and
+# fxapi.c one (implicit declaration of rgl_log); both were fixed before the commit (12:20Z: fxtris, fxapi, fxdd, fxvb the same).

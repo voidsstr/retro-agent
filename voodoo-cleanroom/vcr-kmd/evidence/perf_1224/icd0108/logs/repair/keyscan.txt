@@ -1,0 +1,3 @@
+# the review repair's last key scan, 2026-12-24T18:57:53Z: keyscan_s0e.py --key <the share's Doom3/base/doomkey, read in place>, counts only, over this folder, ../defer124/ and the changed test files and harness
+runs used 2 of 4 (English words skipped), windows 14
+files 471, with a hit 0

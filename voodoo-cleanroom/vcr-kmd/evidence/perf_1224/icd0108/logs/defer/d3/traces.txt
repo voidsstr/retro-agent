@@ -1,0 +1,8 @@
+run 11: RETROGL_DEFER=940, mode ratio, dll ca10166353b7080132fdfbef8525485f, trace 1052803640 bytes md5 43451980aa5749c8e1a4ec45fd368af6 (checked, key-scanned, then deleted)
+run 11's trace deleted at 2026-12-24T13:10:13Z
+run 12: RETROGL_DEFER=940 FX_PROFILE=1, mode ratio, dll ca10166353b7080132fdfbef8525485f, trace 1052803506 bytes md5 389700b708e548253622e2bc10a9a511 (checked, key-scanned, then deleted)
+run 12's trace deleted at 2026-12-24T13:14:32Z
+run 13: RETROGL_DEFER=940, mode ratio, dll 6ed90f9eb0ec3c10bf6cd2e34f2d779c, trace 1052803465 bytes md5 06d87ef128eaf58bb262edf3206579fb (checked, key-scanned, then deleted)
+run 13's trace deleted at 2026-12-24T13:42:12Z
+run 14: RETROGL_DEFER=940 FX_PROFILE=1, mode ratio, dll 6ed90f9eb0ec3c10bf6cd2e34f2d779c, trace 1052803766 bytes md5 e95556d9b008a67e34c4fa1b61d30f44 (checked, key-scanned, then deleted)
+run 14's trace deleted at 2026-12-24T13:45:30Z

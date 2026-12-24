@@ -1,0 +1,133 @@
+# step 3: the merge (fork voidsstr/retro3dfx-gl, branch retro3dfx-0108-int, not pushed). NOT RUN ON SILICON.
+
+## before: git merge-tree --write-tree HEAD origin/retro3dfx-0106 at 30e2152 (the same as S5's logs/mergetree.txt)
+b568b806825e39584a906799f5a8f7b8ca37335e
+100644 e85455e1855739c6bf5d7f0ba777b3f92fd7dd71 1	src/mesa/drivers/glide/fxdd.c
+100644 e13ae34ce08f4844fa76d7a1aba6e2802ec9f6fa 2	src/mesa/drivers/glide/fxdd.c
+100644 04cd02511f4c7beba5e816ce282ccb73fecd54fc 3	src/mesa/drivers/glide/fxdd.c
+
+Auto-merging src/mesa/drivers/glide/fxdd.c
+CONFLICT (content): Merge conflict in src/mesa/drivers/glide/fxdd.c
+Auto-merging src/mesa/drivers/glide/fxdrv.h
+Auto-merging src/mesa/drivers/glide/fxsetup.c
+Auto-merging src/mesa/drivers/glide/fxsetup.h
+rc=1
+
+## the merge: git merge --no-ff --no-commit origin/retro3dfx-0106 (origin/retro3dfx-0106 = 88d45a2226304b65c39b60d6ea65a8cdf878f81a)
+Auto-merging src/mesa/drivers/glide/fxdd.c
+CONFLICT (content): Merge conflict in src/mesa/drivers/glide/fxdd.c
+Auto-merging src/mesa/drivers/glide/fxdrv.h
+Auto-merging src/mesa/drivers/glide/fxsetup.c
+Auto-merging src/mesa/drivers/glide/fxsetup.h
+Automatic merge failed; fix conflicts and then commit the result.
+
+## the conflict, resolved: fxdd.c line 1659
+<<<<<<< HEAD
+static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.107-nv10s5]";
+=======
+static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.106]";
+>>>>>>> origin/retro3dfx-0106
+  ->
+1659:static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.108-int]";
+
+## the commit
+commit 15a6742d316f4e704d1d498f260a1e7c0ed22c19
+parents 30e2152ed39d0e1c6881d18470a3c057a2f945ab 88d45a2226304b65c39b60d6ea65a8cdf878f81a
+author voidsstr (e-mail left out of this log) Thu Dec 24 04:43:33 2026 -0500
+
+Merge retro3dfx-0106 (88d45a2, ICD 0.1.106) into retro3dfx-0108-int (30e2152, NV10 S5): ICD 0.1.108-int = 0.1.106 + NV10 S5
+
+Parents:
+- 30e2152ed39d0e1c6881d18470a3c057a2f945ab, retro3dfx-0108-nv10s5 (ICD
+  0.1.107-nv10s5: 0.1.105 b42ed8d + NV10 S1-S5, DOOM 3's P4 in the ratio
+  mode; RETROGL_NV10 unset = 0.1.105's behaviour)
+- 88d45a2226304b65c39b60d6ea65a8cdf878f81a, retro3dfx-0106 (ICD 0.1.106:
+  0.1.105 + the 0.1.106-quality fixes I4, I5, I8, I10 and the FXT1 fetch
+  row, 455aae9 merged in 61e0fb9, + fxSetupLodBias's idle exit and the I4
+  fields moved into padding, 88d45a2)
+Merge base b42ed8da30da757a88d430e12394751b4f8ef2da (ICD 0.1.105).
+
+One conflict, one line, resolved to this integration's own tag:
+- fxdd.c rgl_build_tag: "[voodoo-cleanroom 0.1.107-nv10s5]" against
+  "[voodoo-cleanroom 0.1.106]" -> "[voodoo-cleanroom 0.1.108-int]".
+  GL_VERSION reads "1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.108-int]";
+  GL_RENDERER (fxapi.c) is not touched. build-mesafx-retail.sh's sed
+  rewrites only a tag of digits and dots, so a suffixed tag is committed
+  here and the build runs with .buildnum 107 and DRVSUFFIX=-int (BUILD 108),
+  as 0.1.107-nv10s5's ran with 106 and -nv10s5.
+
+Merged with no conflict:
+- fxdrv.h: I4's lodBiasSet[2] and lodBiasWritten sit in the padding after
+  fsaa (88d45a2); S5's nvr stays the context's last member.
+- fxsetup.c: the I4, I5 and 88d45a2 hunks and the NV10 hunks touch
+  different lines.
+- fxsetup.h: I4's unit arguments in the two Napalm wrappers
+  (fxSetupSingleTMU_NoLock(..., textureset), fxSetupDoubleTMU_NoLock(...,
+  1, 0)) and NV10 S3's P2 hunk.
+The NV paths reach the TMU setup only through those two wrappers
+(fxnvsetup.h fxnv_p4_single, fxnvr_setup_ratio, fxnvSetupTexture_NoLock),
+so I4's rule gives each TMU the bias of the GL unit whose texture - or the
+table swapped into that unit - it samples. No NV code writes
+grTexLodBiasValue.
+
+Checked hunk by hunk (git diff -U0, line numbers and context aside): every
+path only one parent changed is that parent's blob; for the four both
+changed (fxdd.c, fxdrv.h, fxsetup.c, fxsetup.h) the merge's diff from
+30e2152 is b42ed8d..88d45a2's hunks and its diff from 88d45a2 is
+b42ed8d..30e2152's hunks, the tag line alone excepted.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+## the merge is each parent's change and nothing else (logs/tools/mergecheck.py <fork> b42ed8d 30e2152 88d45a2 HEAD)
+ok  ours only   src/mesa/Makefile.mgw
+ok  ours only   src/mesa/drivers/glide/fxapi.c
+ok  ours only   src/mesa/drivers/glide/fxcaps.h
+DIF both        src/mesa/drivers/glide/fxdd.c: merged-ours 1 hunk(s) vs base-theirs 1; merged-theirs 14 vs base-ours 14
+      in merged-ours, not base-theirs:
+        -static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.107-nv10s5]";
+        +static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.108-int]";
+      in base-theirs, not merged-ours:
+        -static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.105]";
+        +static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.106]";
+      in merged-theirs, not base-ours:
+        -static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.106]";
+        +static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.108-int]";
+      in base-ours, not merged-theirs:
+        -static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.105]";
+        +static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.107-nv10s5]";
+ok  theirs only src/mesa/drivers/glide/fxddtex.c
+ok  both        src/mesa/drivers/glide/fxdrv.h: merged-ours 2 hunk(s) vs base-theirs 2; merged-theirs 5 vs base-ours 5
+ok  theirs only src/mesa/drivers/glide/fxlodbias.h
+ok  ours only   src/mesa/drivers/glide/fxnv10.h
+ok  ours only   src/mesa/drivers/glide/fxnvdraw.c
+ok  ours only   src/mesa/drivers/glide/fxnvhw.h
+ok  ours only   src/mesa/drivers/glide/fxnvmatch.h
+ok  ours only   src/mesa/drivers/glide/fxnvratio.h
+ok  ours only   src/mesa/drivers/glide/fxnvsetup.h
+ok  ours only   src/mesa/drivers/glide/fxnvspec.h
+ok  both        src/mesa/drivers/glide/fxsetup.c: merged-ours 18 hunk(s) vs base-theirs 18; merged-theirs 8 vs base-ours 8
+ok  both        src/mesa/drivers/glide/fxsetup.h: merged-ours 2 hunk(s) vs base-theirs 2; merged-theirs 1 vs base-ours 1
+ok  ours only   src/mesa/drivers/glide/fxtris.c
+ok  ours only   src/mesa/drivers/glide/fxvb.c
+ok  theirs only src/mesa/drivers/glide/fxwgl.c
+ok  ours only   src/mesa/main/attrib.c
+ok  ours only   src/mesa/main/dlist.c
+ok  ours only   src/mesa/main/dlist.h
+ok  ours only   src/mesa/main/enable.c
+ok  ours only   src/mesa/main/extensions.c
+ok  ours only   src/mesa/main/get.c
+ok  ours only   src/mesa/main/mtypes.h
+ok  ours only   src/mesa/main/nvcombine.c
+ok  ours only   src/mesa/main/nvcombine.h
+ok  theirs only src/mesa/main/texcompress_fxt1.c
+ok  ours only   src/mesa/sources
+paths changed by a parent: ours 26, theirs 8, both 4; not matching: 1
+
+## ancestry
+30e2152ed39d0e1c6881d18470a3c057a2f945ab is an ancestor of HEAD
+88d45a2226304b65c39b60d6ea65a8cdf878f81a is an ancestor of HEAD
+455aae9 is an ancestor of HEAD
+61e0fb9 is an ancestor of HEAD
+6406e7a is an ancestor of HEAD
+b42ed8d is an ancestor of HEAD
+git status: 0 lines

@@ -1,0 +1,8 @@
+# the repair's final test runs, 2026-12-24T18:57:02Z, from /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108/tests (PYTHONDONTWRITEBYTECODE=1, TMPDIR scratch, -p no:cacheprovider -rA -v); DEFER124_TREE = a scratch git archive of 995ff447 + the step folder
+== real: rc=0 ============================= 390 passed in 3.65s ==============================
+== source: rc=0 ============================= 50 passed in 22.38s ==============================
+== step_worktree: rc=0 ======================== 10 passed, 6 skipped in 1.62s =========================
+== step_master_tree: rc=0 ============================== 16 passed in 3.96s ==============================
+== glide3rec_flat: rc=0 ============================== 9 passed in 0.66s ===============================
+== glide3rec_state: rc=0 ============================== 8 passed in 0.21s ===============================
+== int_source: rc=0 ============================== 15 passed in 5.36s ==============================

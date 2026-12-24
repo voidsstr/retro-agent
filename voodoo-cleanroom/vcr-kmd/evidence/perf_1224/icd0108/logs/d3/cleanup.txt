@@ -1,0 +1,5 @@
+# the scratch DOOM 3 copy, removed after run 2's checks and key scan (the command's own output, copied here)
+# command: docker ps -a --format '{{.Names}}' | grep icd0108 || echo "no icd0108 containers"; rm -rf $S/d3w && echo "scratch game copy deleted at $(date -u +%FT%TZ)"
+no icd0108 containers
+scratch game copy deleted at 2026-12-24T10:07:58Z
+# checked again at 2026-12-24T10:45:45Z, before this folder's MD5SUMS: $S/d3w absent ("No such file or directory"), 0 containers named icd0108

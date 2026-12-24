@@ -1,0 +1,18 @@
+icd ca10166353b7080132fdfbef8525485f 3093496 /tmp/claude-1000/s/853737761776/scratchpad/icd0108/dlls/opengl32_retail_v0.1.108-defer_ca101663.dll
+arm icd, cfg wait 2300;vid_restart;wait 120;quit
+opengl32.dll in the tree ca10166353b7080132fdfbef8525485f
+glide3x.dll (recorder) 6b20418c1d05f36c650f85115314305b
+DOOM3.exe aeb70394c2fb93a8d16b727c66fcaf38
+frames 2300, trace MB 1000, image retro-wine-gl:bookworm d1b913d86a3c
+quitwait 90 s, MESA_DEBUG 0
+doom3: exited rc=0 after 155s
+total 2152
+drwxr-xr-x 2 root root    4096 Dec 24 13:07 .
+drwxr-xr-x 4 root root    4096 Dec 24 13:07 ..
+-rw-r--r-- 1 root root    5473 Dec 24 13:07 DoomConfig.cfg
+-rw-r--r-- 1 root root       0 Dec 24 13:07 config.spec
+-rwxr-xr-x 1 root root     130 Dec 24 13:07 doomkey
+-rw-r--r-- 1 root root 2158592 Dec 24 13:07 gamex86.dll
+-rw-r--r-- 1 root root   13130 Dec 24 13:09 qconsole.log
+-rw-r--r-- 1 root root      36 Dec 24 13:07 s0e.cfg
+-rw-r--r-- 1 root root     114 Dec 24 13:07 xpkey

@@ -1,0 +1,120 @@
+# Every command of the INTEGRATE phase, in order (clean-room lane, 2026-12-24). Host, Wine and Docker only: no fleet
+# box, no VM, no share write. NOT RUN ON SILICON. The logs named after each step hold that step's own output, and the
+# build and merge logs repeat their exact commands.
+#
+#   $W  = the retro-agent worktree, /home/voidsstr/development/retro-agent/.claude/worktrees/icd0108 (branch worktree-icd0108)
+#   $C  = the shared fork clone, /home/voidsstr/development/retro-agent/voodoo-cleanroom/build/retro3dfx-gl (READ: refs only)
+#   $D  = the build tree, $W/voodoo-cleanroom/build/cand-0108
+#   $F  = the fork worktree, $D/build/retro3dfx-gl (branch retro3dfx-0108-int)
+#   $E  = this folder, $W/voodoo-cleanroom/vcr-kmd/evidence/perf_1224/icd0108
+#   $T  = $W/voodoo-cleanroom/tools;  $S = the session's scratch dir (.../scratchpad/icd0108, removed at the end)
+#   $G  = $S/wine/gen (the harness copies);  $DL = $S/dlls (the DLLs under test, md5-checked copies)
+#   $R5 = .../worktrees/nv10s5 (S5's worktree, READ-ONLY)
+
+## 1. the build tree and the fork worktree
+SRC=$R5/voodoo-cleanroom/build/cand-nv10s5
+mkdir -p $D/glide-implib $D/out/sdk/include
+cp -p $SRC/VERSION $SRC/.buildnum $SRC/build-mesafx-retail.sh $D/
+cp -p $SRC/glide-implib/libglide3x_h5_icd.dll.a $D/glide-implib/
+cp -p $SRC/out/sdk/include/*.h $D/out/sdk/include/          # the 6 SDK headers the script's -I reads; no out/ DLL, no object
+(cd $D && find . -type f | sort | xargs md5sum); (cd $SRC && md5sum <the same files>)    # -> logs/build/b1_30e2152.txt
+git -C $C worktree add -b retro3dfx-0108-int $F 30e2152ed39d0e1c6881d18470a3c057a2f945ab
+
+## 2. the build tree proved: 30e2152 unchanged, DRVSUFFIX=-nv10s5 (logs/build/b1_30e2152.txt)
+cd $D && ( time DRVSUFFIX=-nv10s5 MESA_LOG=$S/build/mesa_b1_30e2152.log bash ./build-mesafx-retail.sh ) > $S/build/b1_30e2152.out 2>&1
+python3 -I $E/logs/tools/penorm.py $D/out/opengl32_retail.dll $R5/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s5/opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll
+python3 -I $E/logs/tools/dllcheck.py <rebuild 83c122e7> <f4cc1a6b>                    # functions, imports, SSE2
+echo 106 > $D/.buildnum                                                                 # put back
+cd $F && git checkout -- . && <rm the build's untracked *.o, each listed>               # git status 0 lines
+
+## 3. the merge (logs/merge/merge.txt)
+cd $F && git merge-tree --write-tree HEAD origin/retro3dfx-0106                         # preview: the fxdd.c tag alone
+cd $F && git merge --no-ff --no-commit origin/retro3dfx-0106                            # one conflict: fxdd.c
+python3 -I - src/mesa/drivers/glide/fxdd.c <<EOF ... EOF    # the conflict hunk (both tags) -> the 0.1.108-int line, asserted once
+cd $F && git commit -q -F $S/build/merge_msg.txt                                        # -> 15a6742
+python3 -I $E/logs/tools/mergecheck.py $F b42ed8da... 30e2152e... 88d45a22... HEAD    # hunk by hunk
+for c in 30e2152 88d45a2 455aae9 61e0fb9 6406e7a b42ed8d; do git merge-base --is-ancestor $c HEAD && echo ...; done
+
+## 4. the merge built as 0.1.108-int (logs/build/m1_15a6742.txt)
+echo 107 > $D/.buildnum; cd $D && ( time DRVSUFFIX=-int MESA_LOG=$S/build/mesa_m1.log bash ./build-mesafx-retail.sh ) > $S/build/m1.out 2>&1
+echo 107 > $D/.buildnum; cd $F && git checkout -- . && <rm the 6 untracked *.o>         # git status 0 lines
+cp -p $D/out/opengl32_retail.dll $E/opengl32_retail_v0.1.108-int_2a627af5.dll
+cp -p $D/out/opengl32_retail.dll ~/.retro-fleet/v5-builds/icd0108/opengl32_retail_v0.1.108-int_2a627af5.dll; md5sum <both>
+mkdir -p $DL; cp -p $R5/.../perf_1223/icdnv10s5/opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll \
+    ~/.retro-fleet/v5-builds/q2once-1223-full/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106/opengl32_retail_v0.1.106_8b5f1da7.dll \
+    .../worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1221/icd0105/opengl32_retail_v0.1.105_a73eb2b5.dll \
+    .../worktrees/q2once/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s4/opengl32_retail_v0.1.107-nv10_26623b36.dll $DL/
+md5sum $DL/*.dll                                                                        # each equal to its name
+bash $E/logs/tools/impmd5.sh <2a627af5> <8b5f1da7> <f4cc1a6b> <a73eb2b5> <26623b36>    # -> logs/build/imports_8a3216ff.txt
+python3 -I $E/logs/tools/dllcheck.py <2a627af5> <8b5f1da7> <f4cc1a6b>                  # -> logs/build/exports_caba8641.txt
+python3 -I $E/logs/tools/funcdiff.py <2a627af5> <f4cc1a6b> <8b5f1da7> <a73eb2b5> [--keep-padding]
+# I5's attribution: the merge built again with 18e4f5d's fxsetup.c hunks reverted, then restored
+cd $F && git -C $C show 18e4f5d -- src/mesa/drivers/glide/fxsetup.c > $S/build/i5.patch && git apply -R $S/build/i5.patch
+( DRVSUFFIX=-int MESA_LOG=$S/build/mesa_x5.log bash $D/build-mesafx-retail.sh > $S/build/x5.out 2>&1 )    # -> 5c73d620, not kept
+echo 107 > $D/.buildnum; git checkout -- .; <rm the untracked *.o>                     # status 0 lines, HEAD 15a6742
+python3 -I $E/logs/tools/i5attr.py <2a627af5> <f4cc1a6b> <5c73d620>
+
+## 4a/4b. the Wine harnesses (logs/wine/; each copy's exact edits in logs/wine/gen/gen_*.txt)
+python3 -I $E/logs/tools/genharness.py $T/nv10s5_wine.sh $G/nv10s5_wine_int.sh    <HERE> <TAG=0.1.108-int> <the two container names>
+python3 -I $E/logs/tools/genharness.py $T/nv10s5_wine.sh $G/nv10s5_wine_s5ref.sh  <HERE> <the two container names>
+python3 -I $E/logs/tools/genharness.py $T/nv10s5_wine.sh $G/nv10s5_wine_0106.sh   <HERE> <TAG=0.1.106> <the names> <S5's arms -> u5>
+python3 -I $E/logs/tools/genharness.py $T/nv10s5_wine.sh $G/nv10s5_wine_0106all.sh <HERE> <TAG=0.1.106> <the names>
+python3 -I $E/logs/tools/genharness.py $T/tnlreuse_wine.sh $G/tnlreuse_wine_nonet.sh <HERE> <docker run ... --network none>
+# R1 (the merge) and R2 (S5's f4cc1a6b), 42 arms each, in parallel, 09:51:44Z-09:54:39Z
+NV10_ICD_TAG=0.1.108-int NV10S5_RUN=1 bash $G/nv10s5_wine_int.sh $DL/<2a627af5> $S/wine/R1 $DL/<26623b36> $DL/<a73eb2b5> > R1.log 2>&1
+NV10S5_RUN=2 bash $G/nv10s5_wine_s5ref.sh $DL/<f4cc1a6b> $S/wine/R2 $DL/<26623b36> $DL/<a73eb2b5> > R2.log 2>&1
+# R4 (0.1.106, its 9 unset arms), R5 (the merge) and R6 (0.1.106) on tnlreuse, in parallel; then R7 (0.1.105) on tnlreuse
+NV10S4_ARMS="u1 u1d u3 u3d pu pud u4 u4d" NV10_ICD_TAG=0.1.106 NV10S5_RUN=4 bash $G/nv10s5_wine_0106.sh $DL/<8b5f1da7> $S/wine/R4 $DL/<26623b36> $DL/<a73eb2b5> > R4.log 2>&1
+bash $G/tnlreuse_wine_nonet.sh $DL/<2a627af5> $S/wine/R5 $DL/<8b5f1da7> > R5.log 2>&1
+bash $G/tnlreuse_wine_nonet.sh $DL/<8b5f1da7> $S/wine/R6 $DL/<f4cc1a6b> > R6.log 2>&1
+bash $G/tnlreuse_wine_nonet.sh $DL/<a73eb2b5> $S/wine/R7 > R7.log 2>&1
+# R8 (0.1.106 under all 42 arms: the old value of 4b), 10:50:54Z-10:52:09Z
+NV10_ICD_TAG=0.1.106 NV10S5_RUN=8 timeout 900 bash $G/nv10s5_wine_0106all.sh $DL/<8b5f1da7> $S/wine/R8 $DL/<26623b36> $DL/<a73eb2b5> > R8.log 2>&1
+# (each run line above is followed by: echo "R<n> rc=$?" >> R<n>.log; date -u +%FT%TZ > R<n>.start / R<n>.end around it)
+cd $S/wine
+python3 -I $E/logs/tools/armcmp.py R1 R2 s4h:u1,r1,u1d,r1d,u3,r3,f3,u3d,r3d,f3d,s3v,s3d,s3vr,s3dr s4h/d3pal:pu,pud,pf,pfd,pr,prd \
+    s4h/s4:u4,r4,u4d,r4d,f4,f4d,s4v,s4d,s4vr,s4dr,s4on,s4rat,s4fold,s4nos s5:r5,r5d,r5r,o5,f5,of5,u5,ou5 > cmp_R1_R2.txt
+python3 -I $E/logs/tools/armcmp.py R1 R4 s4h:u1,u1d,u3,u3d s4h/d3pal:pu,pud s4h/s4:u4,u4d s5:u5 > cmp_R1_R4.txt
+python3 -I $E/logs/tools/armcmp.py R5 R6 .:v3off,v3on,v3d3,d3off,d3on,d3skip > cmp_R5_R6.txt
+python3 -I $E/logs/tools/armcmp.py R4 R8 s4h:u1,u1d,u3,u3d s4h/d3pal:pu,pud s4h/s4:u4,u4d s5:u5 > cmp_R4_R8.txt
+python3 -I $E/logs/tools/armcmp.py R1 R8 <the 42 arms, as for R1 R2> > cmp_R1_R8.txt
+python3 -I $E/logs/tools/armsum.py R1 R2 R4 R5 R6 R7 R8 > arms_md5.txt
+for p in "s4h u1 r1" "s4h u1d r1d" "s4h u3 r3" "s4h u3d r3d" "s4h/d3pal pu pr" "s4h/d3pal pud prd" "s4h/s4 u4 r4" "s4h/s4 u4d r4d"; do
+    set -- $p; python3 -I $E/logs/tools/logdelta.py R1/$1 $2 R4/$1 $2 R2/$1 $2 R2/$1 $3; done        # -> logdelta.txt
+python3 -I $E/logs/tools/logdelta.py R1/s5 u5 R4/s5 u5 R2/s5 u5 R2/s5 ou5                            # expected to differ
+for a in v3off d3off d3skip; do python3 -I $E/logs/tools/logdelta.py R5 $a R6 $a R6 r$a R5 r$a; done
+for d in "R1/s4h u1" ... "R8/s4h s3v"; do <md5 and length of the arm's EXTSTR line>; done; diff <word lists>   # -> extstr.txt
+
+## 4c. the pins and the 0.1.106-quality harnesses (logs/tests/pins.txt, logs/tests/quality_harnesses.txt)
+cd $S && PYTHONDONTWRITEBYTECODE=1 TMPDIR=$S/tmp python3 $E/logs/tools/pins.py > pins.txt
+cd $S && PYTHONDONTWRITEBYTECODE=1 TMPDIR=$S/tmp python3 $E/logs/tools/qharness.py $S/qh > qharness.txt
+
+## the context layout (logs/layout.txt)
+cd $S && PYTHONDONTWRITEBYTECODE=1 python3 - $E/logs/layout.txt   # ctxlayout.measure_ref($C, <b42ed8d|88d45a2|30e2152|15a6742>, $S/lay), compare, table
+
+## 4d. DOOM 3 1.3.1 demo1 under Wine in Docker (logs/d3/; d3batch.sh and d3batch2.sh are the exact scripts)
+python3 -I $E/logs/tools/genharness.py $T/nv10s5_d3wine.sh $G/nv10s5_d3wine_icd0108.sh <HERE> <the container name>
+( time bash $G/nv10s5_d3wine_icd0108.sh copy $S/d3w ) > copy.log 2>&1     # the staged tree READ from /mnt/retro-share: 19 files, each equal
+bash d3batch.sh      # run 1: NV10S0E_ARM=icd NV10S0E_CFG='wait 2300;vid_restart;wait 120;quit' bash $G/nv10s5_d3wine_icd0108.sh ratio <2a627af5> $S/d3w/d3 $S/d3w 1 2300 1000
+                     #   then python3 -I $T/nv10s5_trace_check.py <trace> --totals <retrogl.log> --json run1_check.json
+                     #   and  python3 -I $T/nv10_trace_check.py   <trace> --totals <retrogl.log> --json run1_s4checker.json
+python3 -I $W/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/s0e/keyscan_s0e.py --key $S/d3w/d3/base/doomkey \
+    <run 1's trace> <retrogl.log> <qconsole.log> <run.txt> <wine.out> > keyscan_trace.txt          # counts only
+rm -f $S/d3w/run1/nv10.trace                                                                       # 10:04:11Z
+bash d3batch2.sh     # run 2: the same with flat, run number 2; the key scan of its trace inside the batch; the trace deleted
+grep -ci "guid" run1_qconsole.log run2_qconsole.log                                               # 0 and 0: nothing to redact
+docker ps -a --format '{{.Names}}' | grep icd0108 || echo "no icd0108 containers"; rm -rf $S/d3w  # -> logs/d3/cleanup.txt
+
+## the tests (logs/tests/)
+cd $W && timeout 1500 python3 -m pytest -p no:cacheprovider -q -rs <the 18 neighbouring files> > before.txt 2>&1   # the baseline, before any test was added
+cd $S && PYTHONDONTWRITEBYTECODE=1 TMPDIR=$S/tmp python3 $E/logs/mutation/py_mutants_0108.py $S/mut   # -> logs/mutation/py_mutants_0108.txt
+python3 -I $W/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/s0e/keyscan_s0e.py \
+    --key /mnt/retro-share/Files/Games-Library/Doom3/base/doomkey $E tests/python/test_icd_0108_int_source.py    # -> logs/keyscan.txt
+(cd $E && find . -type f ! -name '*.dll' ! -name MD5SUMS | sort | sed 's#^\./##' | xargs md5sum > MD5SUMS && md5sum -c --quiet MD5SUMS)
+cd $W/tests && PYTHONDONTWRITEBYTECODE=1 TMPDIR=$S/tmp python3 -m pytest -p no:cacheprovider --basetemp=$S/pt -v python/test_icd_0108_int_source.py
+cd $W/tests && PYTHONDONTWRITEBYTECODE=1 TMPDIR=$S/tmp timeout 3000 python3 -m pytest -p no:cacheprovider --basetemp=$S/pt -rs \
+    python/test_icd_0108_int_source.py <the 18 neighbouring files>                                  # -> logs/tests/python.txt
+<the final key scan, appended to logs/keyscan.txt>; <MD5SUMS written again>; md5sum -c MD5SUMS
+
+## the end
+rm -rf $S; <the fork worktree: git status 0 lines, HEAD 15a6742, .buildnum 107>; no container named icd0108

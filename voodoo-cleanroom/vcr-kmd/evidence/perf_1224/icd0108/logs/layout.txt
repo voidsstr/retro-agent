@@ -1,0 +1,172 @@
+# struct tfxMesaContext (fxdrv.h), measured with perf_1223/icd0106/checks/ctxlayout.py (the ICD build's compiler,
+# flags and includes; offsets read from the probe's assembly and checked against its DWARF)
+
+0.1.105         b42ed8da sizeof 2828 align 4 members 111 holes [(1057, 3, 'bgrOrder'), (1069, 3, 'clearA'), (1329, 3, 'snapVertices'), (1415, 1, 'windowed'), (1454, 2, 'haveGlobalPaletteTexture'), (2517, 3, 's2split')]
+0.1.106         88d45a22 sizeof 2828 align 4 members 113 holes [(1057, 3, 'bgrOrder'), (1069, 3, 'clearA'), (1329, 3, 'snapVertices'), (1415, 1, 'windowed'), (1454, 2, 'haveGlobalPaletteTexture'), (2517, 3, 's2split')]
+0.1.107-nv10s5  30e2152e sizeof 2968 align 4 members 123 holes [(1057, 3, 'bgrOrder'), (1069, 3, 'clearA'), (1329, 3, 'snapVertices'), (1415, 1, 'windowed'), (1454, 2, 'haveGlobalPaletteTexture'), (2517, 3, 's2split')]
+0.1.108-int     15a6742d sizeof 2968 align 4 members 125 holes [(1057, 3, 'bgrOrder'), (1069, 3, 'clearA'), (1329, 3, 'snapVertices'), (1415, 1, 'windowed'), (1454, 2, 'haveGlobalPaletteTexture'), (2517, 3, 's2split')]
+
+== 0.1.107-nv10s5 -> 0.1.108-int: members moved 0, added 2
+   added lodBiasSet       off  2577 size    2 line 40
+   added lodBiasWritten   off  2579 size    1 line 40
+
+== 0.1.106 -> 0.1.108-int: members moved 0, added 12
+   added nvm              off  2828 size    4 line 44
+   added d3palDot3Key     off  2832 size    4 line 44
+   added d3palNvLq        off  2836 size   12 line 44
+   added nvSerial         off  2848 size    4 line 44
+   added nvLobe           off  2852 size   16 line 44
+   added nvP4Vec          off  2868 size   28 line 44
+   added nvP4Zero         off  2896 size   28 line 45
+   added nvP4Cap          off  2924 size    4 line 45
+   added nvP4Zc           off  2928 size   16 line 45
+   added nvP4Scale        off  2944 size   16 line 46
+   added nvP4Put          off  2960 size    1 line 46
+   added nvr              off  2964 size    4 line 46
+
+== 0.1.105 -> 0.1.107-nv10s5: members moved 0, added 12
+   added nvm              off  2828 size    4 line 44
+   added d3palDot3Key     off  2832 size    4 line 44
+   added d3palNvLq        off  2836 size   12 line 44
+   added nvSerial         off  2848 size    4 line 44
+   added nvLobe           off  2852 size   16 line 44
+   added nvP4Vec          off  2868 size   28 line 44
+   added nvP4Zero         off  2896 size   28 line 45
+   added nvP4Cap          off  2924 size    4 line 45
+   added nvP4Zc           off  2928 size   16 line 45
+   added nvP4Scale        off  2944 size   16 line 46
+   added nvP4Put          off  2960 size    1 line 46
+   added nvr              off  2964 size    4 line 46
+
+== 0.1.105 -> 0.1.106: members moved 0, added 2
+   added lodBiasSet       off  2577 size    2 line 40
+   added lodBiasWritten   off  2579 size    1 line 40
+
+== the full table, 0.1.107-nv10s5 -> 0.1.108-int
+member                           s5 off  size      int off  size  moved  line  line
+glbPalType                            0     4            0     4     +0     0     0
+glbPalette                            4  1024            4  1024     +0     0     0
+glCtx                              1028     4         1028     4     +0    16    16
+glVis                              1032     4         1032     4     +0    16    16
+glBuffer                           1036     4         1036     4     +0    16    16
+board                              1040     4         1040     4     +0    16    16
+width                              1044     4         1044     4     +0    16    16
+height                             1048     4         1048     4     +0    16    16
+currentFB                          1052     4         1052     4     +0    16    16
+bgrOrder                           1056     1         1056     1     +0    16    16
+color                              1060     4         1060     4     +0    16    16
+clearC                             1064     4         1064     4     +0    16    16
+clearA                             1068     1         1068     1     +0    16    16
+constColor                         1072     4         1072     4     +0    16    16
+cullMode                           1076     4         1076     4     +0    16    16
+unitsState                         1080    80         1080    80     +0    16    16
+restoreUnitsState                  1160    80         1160    80     +0    18    18
+new_state                          1240     4         1240     4     +0    19    19
+new_gl_state                       1244     4         1244     4     +0    19    19
+texBindNumber                      1248     4         1248     4     +0    19    19
+tmuSrc                             1252     4         1252     4     +0    19    19
+lastUnitsMode                      1256     4         1256     4     +0    19    19
+freeTexMem                         1260     8         1260     8     +0    19    19
+tmPool                             1268     4         1268     4     +0    19    19
+tmFree                             1272     8         1272     8     +0    19    19
+fogTableMode                       1280     4         1280     4     +0    20    20
+fogDensity                         1284     4         1284     4     +0    20    20
+fogStart                           1288     4         1288     4     +0    20    20
+fogEnd                             1292     4         1292     4     +0    20    20
+fogTable                           1296     4         1296     4     +0    20    20
+textureAlign                       1300     4         1300     4     +0    20    20
+textureMaxLod                      1304     4         1304     4     +0    20    20
+tmu_source                         1308     8         1308     8     +0    20    20
+SetupIndex                         1316     4         1316     4     +0    20    20
+stw_hint_state                     1320     4         1320     4     +0    20    20
+verts                              1324     4         1324     4     +0    20    20
+snapVertices                       1328     1         1328     1     +0    20    20
+render_index                       1332     4         1332     4     +0    20    20
+fallback                           1336     4         1336     4     +0    20    20
+render_primitive                   1340     4         1340     4     +0    20    20
+raster_primitive                   1344     4         1344     4     +0    21    21
+draw_point                         1348     4         1348     4     +0    21    21
+draw_line                          1352     4         1352     4     +0    21    21
+draw_tri                           1356     4         1356     4     +0    21    21
+s0scale                            1360     4         1360     4     +0    21    21
+s1scale                            1364     4         1364     4     +0    21    21
+t0scale                            1368     4         1368     4     +0    21    21
+t1scale                            1372     4         1372     4     +0    21    21
+inv_s0scale                        1376     4         1376     4     +0    21    21
+inv_s1scale                        1380     4         1380     4     +0    21    21
+inv_t0scale                        1384     4         1384     4     +0    21    21
+inv_t1scale                        1388     4         1388     4     +0    21    21
+stats                              1392    16         1392    16     +0    21    21
+state                              1408     4         1408     4     +0    22    22
+verbose                            1412     1         1412     1     +0    22    22
+haveDefaultGamma                   1413     1         1413     1     +0    22    22
+windowed                           1414     1         1414     1     +0    22    22
+winDDObj                           1416     4         1416     4     +0    22    22
+winFront                           1420     4         1420     4     +0    22    22
+winBack                            1424     4         1424     4     +0    22    22
+winAux                             1428     4         1428     4     +0    22    22
+winClip                            1432     4         1432     4     +0    22    22
+winHwnd                            1436     4         1436     4     +0    22    22
+winW                               1440     4         1440     4     +0    22    22
+winH                               1444     4         1444     4     +0    22    22
+haveTwoTMUs                        1448     1         1448     1     +0    22    22
+haveHwAlpha                        1449     1         1449     1     +0    22    22
+haveHwStencil                      1450     1         1450     1     +0    22    22
+haveZBuffer                        1451     1         1451     1     +0    22    22
+haveDoubleBuffer                   1452     1         1452     1     +0    22    22
+haveGlobalPaletteTexture           1453     1         1453     1     +0    22    22
+d3state                            1456     4         1456     4     +0    22    22
+d3why                              1460     4         1460     4     +0    22    22
+cfUnit                             1464     4         1464     4     +0    22    22
+cfRasterOK                         1468     1         1468     1     +0    22    22
+cfFaceSetup                        1469     1         1469     1     +0    22    22
+lsCandidate                        1470     1         1470     1     +0    22    22
+d3palInHw                          1471     1         1471     1     +0    22    22
+d3palKey                           1472     4         1472     4     +0    23    23
+d3palSrc                           1476     4         1476     4     +0    23    23
+d3palGen                           1480     4         1480     4     +0    23    23
+d3palHw                            1484  1024         1484  1024     +0    23    23
+s2pass                             2508     4         2508     4     +0    39    39
+s2cullOverride                     2512     4         2512     4     +0    39    39
+s2split                            2516     1         2516     1     +0    39    39
+zbiasLevel                         2520     4         2520     4     +0    39    39
+zbiasValid                         2524     1         2524     1     +0    39    39
+zbiasOn                            2525     1         2525     1     +0    39    39
+zbiasWant                          2528     4         2528     4     +0    39    39
+zbiasExact                         2532     1         2532     1     +0    39    39
+swapInterval                       2536     4         2536     4     +0    39    39
+maxPendingSwapBuffers              2540     4         2540     4     +0    39    39
+glideContext                       2544     4         2544     4     +0    39    39
+screen_width                       2548     4         2548     4     +0    39    39
+screen_height                      2552     4         2552     4     +0    39    39
+clipMinX                           2556     4         2556     4     +0    39    39
+clipMaxX                           2560     4         2560     4     +0    40    40
+clipMinY                           2564     4         2564     4     +0    40    40
+clipMaxY                           2568     4         2568     4     +0    40    40
+colDepth                           2572     4         2572     4     +0    40    40
+fsaa                               2576     1         2576     1     +0    40    40
+type                               2580     4         2580     4     +0    40    40
+HavePalExt                         2584     4         2584     4     +0    40    40
+HavePixExt                         2588     4         2588     4     +0    40    40
+HaveTexFmt                         2592     4         2592     4     +0    40    40
+HaveCmbExt                         2596     4         2596     4     +0    40    40
+HaveMirExt                         2600     4         2600     4     +0    40    40
+HaveTexUma                         2604     4         2604     4     +0    40    40
+HaveTexus2                         2608     4         2608     4     +0    40    40
+Glide                              2612   120         2612   120     +0    40    40
+rendererString                     2732    96         2732    96     +0    42    42
+nvm                                2828     4         2828     4     +0    44    44
+d3palDot3Key                       2832     4         2832     4     +0    44    44
+d3palNvLq                          2836    12         2836    12     +0    44    44
+nvSerial                           2848     4         2848     4     +0    44    44
+nvLobe                             2852    16         2852    16     +0    44    44
+nvP4Vec                            2868    28         2868    28     +0    44    44
+nvP4Zero                           2896    28         2896    28     +0    45    45
+nvP4Cap                            2924     4         2924     4     +0    45    45
+nvP4Zc                             2928    16         2928    16     +0    45    45
+nvP4Scale                          2944    16         2944    16     +0    46    46
+nvP4Put                            2960     1         2960     1     +0    46    46
+nvr                                2964     4         2964     4     +0    46    46
+lodBiasSet                        (new)               2577     2                 40
+lodBiasWritten                    (new)               2579     1                 40
+sizeof s5 2968 (align 4), int 2968 (align 4)

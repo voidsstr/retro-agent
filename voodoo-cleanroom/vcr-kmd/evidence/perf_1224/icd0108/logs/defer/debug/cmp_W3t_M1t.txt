@@ -1,0 +1,22 @@
+d3off.out: out DIFFERS (27 lines, 52 hashes, 26 with another calls=); dump EQUAL (18 lines)
+    A: STEP 01 fill                   hash=0b4eac902af90d21 verts=2607 calls=N state=fcc1899e9cbb16bc draws=1
+    B: STEP 01 fill                   hash=bb0b5ee954e7f335 verts=2572 calls=N state=fcc1899e9cbb16bc draws=1
+d3on.out: out DIFFERS (27 lines, 52 hashes, 26 with another calls=); dump EQUAL (18 lines)
+    A: STEP 01 fill                   hash=0b4eac902af90d21 verts=2607 calls=N state=fcc1899e9cbb16bc draws=1
+    B: STEP 01 fill                   hash=bb0b5ee954e7f335 verts=2572 calls=N state=fcc1899e9cbb16bc draws=1
+d3skip.out: out DIFFERS (27 lines, 52 hashes, 26 with another calls=); dump EQUAL (16 lines)
+    A: STEP 01 fill                   hash=0b4eac902af90d21 verts=2607 calls=N state=fcc1899e9cbb16bc draws=1
+    B: STEP 01 fill                   hash=bb0b5ee954e7f335 verts=2572 calls=N state=fcc1899e9cbb16bc draws=1
+rd3off.out: out EQUAL (27 lines, 52 hashes, 0 with another calls=); dump EQUAL (18 lines)
+rd3skip.out: out EQUAL (27 lines, 52 hashes, 0 with another calls=); dump EQUAL (16 lines)
+rv3off.out: out EQUAL (23 lines, 44 hashes, 0 with another calls=); dump EQUAL (3 lines)
+v3d3.out: out DIFFERS (23 lines, 44 hashes, 22 with another calls=); dump EQUAL (3 lines)
+    A: STEP 01 fill                   hash=de36cb776ef31dd8 verts=2607 calls=N state=5f8205a4d8b35e56 draws=1
+    B: STEP 01 fill                   hash=14edab18bb08a959 verts=2572 calls=N state=5f8205a4d8b35e56 draws=1
+v3off.out: out DIFFERS (23 lines, 44 hashes, 22 with another calls=); dump EQUAL (3 lines)
+    A: STEP 01 fill                   hash=de36cb776ef31dd8 verts=2607 calls=N state=5f8205a4d8b35e56 draws=1
+    B: STEP 01 fill                   hash=14edab18bb08a959 verts=2572 calls=N state=5f8205a4d8b35e56 draws=1
+v3on.out: out DIFFERS (23 lines, 44 hashes, 22 with another calls=); dump EQUAL (3 lines)
+    A: STEP 01 fill                   hash=de36cb776ef31dd8 verts=2607 calls=N state=5f8205a4d8b35e56 draws=1
+    B: STEP 01 fill                   hash=14edab18bb08a959 verts=2572 calls=N state=5f8205a4d8b35e56 draws=1
+defercmp: 9 arm(s), 436 hash field(s) compared, 144 line(s) with another calls=, 6 arm(s) DIFFER

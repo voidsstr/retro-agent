@@ -1,0 +1,15 @@
+# the step's DLLs, copied in by run_step.sh from the build archive (full md5 and tag checked) - never committed
+*.dll
+*.exe
+# trishot's raw captures and any bitmap (every frame keeps its PNGs)
+*.tga
+*.bmp
+# the kernel's ring as v56k_aa_round saves it, and step B's copies of our Glide's maplog: committed only as
+# .xz (run_step.sh keep_rings: xz -k, then xz -t; `xz -dk` restores the file pgosum.py and sfstep.py read)
+ring_cfg5.txt
+b/glidelog/maplog_*.txt
+b/glidelog/maplog.txt.last
+# the arming file the queue and run_step.sh read (README.md, "Arming it") - never committed
+READY
+# a dry run's plans (checks/dryrun.sh keeps its output in dryrun_a.txt and dryrun_b.txt)
+dryrun/

@@ -1,0 +1,102 @@
+# the unset arms' C:\retrogl.log: what the merge (R1, 2a627af5) writes and 0.1.106 (R4, 8b5f1da7) does not, against what
+# S5's DLL (R2, f4cc1a6b) writes and 0.1.105 (R2's r* arms, a73eb2b5) does not - logs/tools/logdelta.py (armcmp.py's masking)
+== s4h/u1: R1 vs R4, against R2 s4h/u1 vs R2 s4h/r1
+lines only in the first:           ["nv10: mode 0, scope nv10_probe.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)"]
+lines only in the second:          []
+caps markers only in the first:    ['RETROGL_CAP:RETROGL_NV10=0', 'RETROGL_CAP:RETROGL_NV10=flat', 'RETROGL_CAP:RETROGL_NV10=fold', 'RETROGL_CAP:RETROGL_NV10=nospec', 'RETROGL_CAP:RETROGL_NV10=ratio', 'RETROGL_DEFAULT:RETROGL_NV10=0']
+caps markers only in the second:   []
+caps marker order kept:            True
+the same as R2/s4h/u1 against R2/s4h/r1: True
+rc=0
+== s4h/u1d: R1 vs R4, against R2 s4h/u1d vs R2 s4h/r1d
+lines only in the first:           ["nv10: mode 0, scope nv10_probe.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)"]
+lines only in the second:          []
+caps markers only in the first:    ['RETROGL_CAP:RETROGL_NV10=0', 'RETROGL_CAP:RETROGL_NV10=flat', 'RETROGL_CAP:RETROGL_NV10=fold', 'RETROGL_CAP:RETROGL_NV10=nospec', 'RETROGL_CAP:RETROGL_NV10=ratio', 'RETROGL_DEFAULT:RETROGL_NV10=0']
+caps markers only in the second:   []
+caps marker order kept:            True
+the same as R2/s4h/u1d against R2/s4h/r1d: True
+rc=0
+== s4h/u3: R1 vs R4, against R2 s4h/u3 vs R2 s4h/r3
+lines only in the first:           ["nv10: mode 0, scope nv10s3_probe.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)"]
+lines only in the second:          []
+caps markers only in the first:    ['RETROGL_CAP:RETROGL_NV10=0', 'RETROGL_CAP:RETROGL_NV10=flat', 'RETROGL_CAP:RETROGL_NV10=fold', 'RETROGL_CAP:RETROGL_NV10=nospec', 'RETROGL_CAP:RETROGL_NV10=ratio', 'RETROGL_DEFAULT:RETROGL_NV10=0']
+caps markers only in the second:   []
+caps marker order kept:            True
+the same as R2/s4h/u3 against R2/s4h/r3: True
+rc=0
+== s4h/u3d: R1 vs R4, against R2 s4h/u3d vs R2 s4h/r3d
+lines only in the first:           ["nv10: mode 0, scope nv10s3_probe.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)"]
+lines only in the second:          []
+caps markers only in the first:    ['RETROGL_CAP:RETROGL_NV10=0', 'RETROGL_CAP:RETROGL_NV10=flat', 'RETROGL_CAP:RETROGL_NV10=fold', 'RETROGL_CAP:RETROGL_NV10=nospec', 'RETROGL_CAP:RETROGL_NV10=ratio', 'RETROGL_DEFAULT:RETROGL_NV10=0']
+caps markers only in the second:   []
+caps marker order kept:            True
+the same as R2/s4h/u3d against R2/s4h/r3d: True
+rc=0
+== s4h/d3pal/pu: R1 vs R4, against R2 s4h/d3pal/pu vs R2 s4h/d3pal/pr
+lines only in the first:           ["nv10: mode 0, scope d3pal_probe.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)"]
+lines only in the second:          []
+caps markers only in the first:    ['RETROGL_CAP:RETROGL_NV10=0', 'RETROGL_CAP:RETROGL_NV10=flat', 'RETROGL_CAP:RETROGL_NV10=fold', 'RETROGL_CAP:RETROGL_NV10=nospec', 'RETROGL_CAP:RETROGL_NV10=ratio', 'RETROGL_DEFAULT:RETROGL_NV10=0']
+caps markers only in the second:   []
+caps marker order kept:            True
+the same as R2/s4h/d3pal/pu against R2/s4h/d3pal/pr: True
+rc=0
+== s4h/d3pal/pud: R1 vs R4, against R2 s4h/d3pal/pud vs R2 s4h/d3pal/prd
+lines only in the first:           ["nv10: mode 0, scope d3pal_probe.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)"]
+lines only in the second:          []
+caps markers only in the first:    ['RETROGL_CAP:RETROGL_NV10=0', 'RETROGL_CAP:RETROGL_NV10=flat', 'RETROGL_CAP:RETROGL_NV10=fold', 'RETROGL_CAP:RETROGL_NV10=nospec', 'RETROGL_CAP:RETROGL_NV10=ratio', 'RETROGL_DEFAULT:RETROGL_NV10=0']
+caps markers only in the second:   []
+caps marker order kept:            True
+the same as R2/s4h/d3pal/pud against R2/s4h/d3pal/prd: True
+rc=0
+== s4h/s4/u4: R1 vs R4, against R2 s4h/s4/u4 vs R2 s4h/s4/r4
+lines only in the first:           ["nv10: mode 0, scope nv10s4_probe.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)"]
+lines only in the second:          []
+caps markers only in the first:    ['RETROGL_CAP:RETROGL_NV10=0', 'RETROGL_CAP:RETROGL_NV10=flat', 'RETROGL_CAP:RETROGL_NV10=fold', 'RETROGL_CAP:RETROGL_NV10=nospec', 'RETROGL_CAP:RETROGL_NV10=ratio', 'RETROGL_DEFAULT:RETROGL_NV10=0']
+caps markers only in the second:   []
+caps marker order kept:            True
+the same as R2/s4h/s4/u4 against R2/s4h/s4/r4: True
+rc=0
+== s4h/s4/u4d: R1 vs R4, against R2 s4h/s4/u4d vs R2 s4h/s4/r4d
+lines only in the first:           ["nv10: mode 0, scope nv10s4_probe.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)"]
+lines only in the second:          []
+caps markers only in the first:    ['RETROGL_CAP:RETROGL_NV10=0', 'RETROGL_CAP:RETROGL_NV10=flat', 'RETROGL_CAP:RETROGL_NV10=fold', 'RETROGL_CAP:RETROGL_NV10=nospec', 'RETROGL_CAP:RETROGL_NV10=ratio', 'RETROGL_DEFAULT:RETROGL_NV10=0']
+caps markers only in the second:   []
+caps marker order kept:            True
+the same as R2/s4h/s4/u4d against R2/s4h/s4/r4d: True
+rc=0
+== s5/u5: R1 vs R4 (S5's own unset arm; its 0.1.105 counterpart is not in S5's arms: ou5 is S4's DLL, which has the NV10 line - so this one is expected to differ from that pair)
+lines only in the first:           ["nv10: mode 0, scope nv10s5_probe.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)"]
+lines only in the second:          []
+caps markers only in the first:    ['RETROGL_CAP:RETROGL_NV10=0', 'RETROGL_CAP:RETROGL_NV10=flat', 'RETROGL_CAP:RETROGL_NV10=fold', 'RETROGL_CAP:RETROGL_NV10=nospec', 'RETROGL_CAP:RETROGL_NV10=ratio', 'RETROGL_DEFAULT:RETROGL_NV10=0']
+caps markers only in the second:   []
+caps marker order kept:            True
+the same as R2/s5/u5 against R2/s5/ou5: False
+  differs in lines only in the first: ["nv10: mode 0, scope nv10s5_probe.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)"] vs []
+  differs in caps markers only in the first: ['RETROGL_CAP:RETROGL_NV10=0', 'RETROGL_CAP:RETROGL_NV10=flat', 'RETROGL_CAP:RETROGL_NV10=fold', 'RETROGL_CAP:RETROGL_NV10=nospec', 'RETROGL_CAP:RETROGL_NV10=ratio', 'RETROGL_DEFAULT:RETROGL_NV10=0'] vs []
+rc=1 (1 expected: R2 ou5 already has the nv10 line)
+
+# the tnlreuse probe: the merge (R5) vs 0.1.106 (R6), against S5's DLL (R6's r* arms, f4cc1a6b) vs 0.1.106 (R5's r* arms, 8b5f1da7)
+== v3off
+lines only in the first:           ["nv10: mode 0, scope tnlreuse_probe.exe (not in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)"]
+lines only in the second:          []
+caps markers only in the first:    ['RETROGL_CAP:RETROGL_NV10=0', 'RETROGL_CAP:RETROGL_NV10=flat', 'RETROGL_CAP:RETROGL_NV10=fold', 'RETROGL_CAP:RETROGL_NV10=nospec', 'RETROGL_CAP:RETROGL_NV10=ratio', 'RETROGL_DEFAULT:RETROGL_NV10=0']
+caps markers only in the second:   []
+caps marker order kept:            True
+the same as R6/rv3off against R5/rv3off: True
+rc=0
+== d3off
+lines only in the first:           ["nv10: mode 0, scope tnlreuse_probe.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)"]
+lines only in the second:          []
+caps markers only in the first:    ['RETROGL_CAP:RETROGL_NV10=0', 'RETROGL_CAP:RETROGL_NV10=flat', 'RETROGL_CAP:RETROGL_NV10=fold', 'RETROGL_CAP:RETROGL_NV10=nospec', 'RETROGL_CAP:RETROGL_NV10=ratio', 'RETROGL_DEFAULT:RETROGL_NV10=0']
+caps markers only in the second:   []
+caps marker order kept:            True
+the same as R6/rd3off against R5/rd3off: True
+rc=0
+== d3skip
+lines only in the first:           ["nv10: mode 0, scope tnlreuse_probe.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)"]
+lines only in the second:          []
+caps markers only in the first:    ['RETROGL_CAP:RETROGL_NV10=0', 'RETROGL_CAP:RETROGL_NV10=flat', 'RETROGL_CAP:RETROGL_NV10=fold', 'RETROGL_CAP:RETROGL_NV10=nospec', 'RETROGL_CAP:RETROGL_NV10=ratio', 'RETROGL_DEFAULT:RETROGL_NV10=0']
+caps markers only in the second:   []
+caps marker order kept:            True
+the same as R6/rd3skip against R5/rd3skip: True
+rc=0

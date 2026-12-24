@@ -1,0 +1,13 @@
+.........                                                                [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/python/test_glide3rec_flat.py::test_unset_or_any_other_value_is_the_old_recorder[rec]
+PASSED tests/python/test_glide3rec_flat.py::test_unset_or_any_other_value_is_the_old_recorder[pal]
+PASSED tests/python/test_glide3rec_flat.py::test_the_old_recorder_sees_the_split_and_flat_does_not[rec]
+PASSED tests/python/test_glide3rec_flat.py::test_the_old_recorder_sees_the_split_and_flat_does_not[pal]
+PASSED tests/python/test_glide3rec_flat.py::test_flat_sees_a_list_made_after_a_state_call_it_precedes[rec]
+PASSED tests/python/test_glide3rec_flat.py::test_flat_sees_a_list_made_after_a_state_call_it_precedes[pal]
+PASSED tests/python/test_glide3rec_flat.py::test_flat_still_sees_vertices_strips_and_triangles[rec]
+PASSED tests/python/test_glide3rec_flat.py::test_flat_still_sees_vertices_strips_and_triangles[pal]
+PASSED tests/python/test_glide3rec_flat.py::test_the_palette_recorder_folds_its_state_at_each_steps_first_draw
+9 passed in 0.67s
