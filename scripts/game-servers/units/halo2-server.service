@@ -1,0 +1,36 @@
+[Unit]
+Description=Halo 2 Vista Dedicated Server (h2server 11122 + Project Cartographer, Wine in Docker) - NSC Retro Fleet
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/voidsstr/halo2-server
+# A Halo 2 server takes ~2 minutes to reach the lobby (it loads mainmenu and
+# its map repository), so give it room before anything calls it down.
+#
+# RECLAIM THE CONTAINER NAME BEFORE STARTING, AND WAIT FOR IT.
+#
+# `docker run --rm --name X` fails with exit 125, "container name is already in
+# use", whenever X still exists -- and a SIGKILLed client (a stop that timed
+# out) leaves it behind. That took doom3-server down on 2026-12-23.
+#
+# A single `docker rm -f` is NOT enough, measured 2026-12-24: the leftover sat
+# in Docker's `Dead` state and `rm -f` answered "removal of container X is
+# already in progress", exit 1, while the next `docker run` still hit 125. With
+# Restart=always
+TimeoutStartSec=300 the retries then RACED that in-progress removal and kept it
+# from completing -- three failed starts in 40 s, and the name freed within a
+# second of the loop being stopped. So wait for the name to actually go away.
+ExecStartPre=-/usr/bin/docker rm -f h2srv
+ExecStartPre=/bin/bash -c 'for i in $(seq 60); do docker inspect h2srv >/dev/null 2>&1 || exit 0; sleep 1; done; echo "container name h2srv never freed" >&2; exit 1'
+ExecStart=/home/voidsstr/halo2-server/_run/run-halo2-server.sh
+ExecStop=/usr/bin/docker stop -t 10 h2srv
+Restart=always
+TimeoutStopSec=45
+RestartSec=30
+StandardOutput=append:/home/voidsstr/halo2-server/server.log
+StandardError=append:/home/voidsstr/halo2-server/server.log
+
+[Install]
+WantedBy=default.target

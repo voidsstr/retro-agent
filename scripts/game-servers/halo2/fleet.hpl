@@ -1,0 +1,98 @@
+[playlist]
+;Retro Fleet Halo 2 playlist - the 23 multiplayer maps staged in Games-Library/Halo2.
+;The display name is what h2server resolves; several differ from the .map filename
+;(Ivory Tower=cyclotron, Sanctuary=deltatap, Relic=dune), so a name this server
+;cannot resolve is reported in reports/<instance>/debug.txt - read it, do not guess.
+shuffle=on
+
+[match]
+variant=Team Slayer
+map=Lockout
+
+[match]
+variant=Team Slayer
+map=Midship
+
+[match]
+variant=Team Slayer
+map=Beaver Creek
+
+[match]
+variant=Multi Flag CTF
+map=Coagulation
+
+[match]
+variant=Team Slayer
+map=Zanzibar
+
+[match]
+variant=Multi Flag CTF
+map=Colossus
+
+[match]
+variant=Team Slayer
+map=Ascension
+
+[match]
+variant=Team Slayer
+map=Burial Mounds
+
+[match]
+variant=Multi Flag CTF
+map=Headlong
+
+[match]
+variant=Multi Flag CTF
+map=Waterworks
+
+[match]
+variant=Team Slayer
+map=Foundation
+
+[match]
+variant=Team Slayer
+map=Ivory Tower
+
+[match]
+variant=Team Slayer
+map=Containment
+
+[match]
+variant=Team Slayer
+map=Warlock
+
+[match]
+variant=Team Slayer
+map=Sanctuary
+
+[match]
+variant=Team Slayer
+map=Turf
+
+[match]
+variant=Team Slayer
+map=Backwash
+
+[match]
+variant=Team Slayer
+map=Elongation
+
+[match]
+variant=Team Slayer
+map=Gemini
+
+[match]
+variant=Team Slayer
+map=Relic
+
+[match]
+variant=Team Slayer
+map=Terminal
+
+[match]
+variant=Team Slayer
+map=District
+
+[match]
+variant=Team Slayer
+map=Uplift

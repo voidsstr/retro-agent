@@ -45,7 +45,7 @@ packet per engine**, which a single `getstatus` sweep does not.
 | 13 | HalfLife1 | **needs a decision** | (`hldm-server` :27020 exists) | The staged tree is the **WON build, protocol 45/46**; every fleet GoldSrc server is protocol 48, so this tree cannot join them. The client that can is the `CounterStrike16` tree's engine |
 | 14 | Halo | **`halo-server` :2306** | retail `haloded.exe` 1.0.10, Wine in Docker | Added 2026-12-24. `haloded.exe` **is** on the share (`Files/tmp/halo-build/_patch/`) - the old "not on the share" line here was wrong. It exists because a RETAIL client cannot join either Custom Edition server ("your client is newer than the server"). Still **one simultaneous player per CD key** (seven vaulted). `scripts/game-servers/halo/README.md` |
 | 14a | HaloCE | **SERVER ×2** | `haloce-coop-server` :2302, `haloce-mp-server` :2304 | SAPP 10.3.2 `haloceded.exe` under Wine. Co-op = Coop Evolved + Mimic (campaign AI synced to clients); MP = the eight LARGE maps only (Death Island, Blood Gulch, Sidewinder, Infinity, Ice Fields, Danger Canyon, Timberland, Gephyrophobia; user 2026-12-19), added 2026-12-15. **A retail `Halo` client cannot join a Custom Edition server** — that is why row 14 still stands. **No bots**: no bot system exists for a Halo PC/CE server |
-| 14b | Halo2 | **blocked** | — | The disc's official `h2server.exe` runs under Wine and dies in `XLiveInitialize`, which it reports as *"Another instance of the game or the server is already running."* — the same GFWL failure that stops the client on `.252`. Multiplayer only: no co-op, no bots. `scripts/game-servers/halo2/README.md` |
+| 14b | Halo2 | **`halo2-server` :23056** | `h2server.exe` **11122** + Project Cartographer, Wine in Docker | **Running since 2026-12-24** - this row said *blocked* until then. Cartographer's `xlive.dll` replaces GFWL (which never initialises under Wine; `h2server` reported that as *"Another instance of the game or the server is already running."*) and the server then signs in LOCALLY, no account. **It refuses the retail 11081 exe** - it reads ProductVersion and exits on anything but `1.00.00.11122`, printing nothing at all - so Microsoft's Oct-2007 server update is applied. Answers NO query packet: liveness is the port binding, and the player count is `-`, never 0. Multiplayer only: no co-op, no bots. **The CLIENT still needs the same two pieces** before a box can join. `scripts/game-servers/halo2/README.md` |
 | 15 | HexenII | peer by design | — | `h2ded` (uhexen2) refuses the staged retail 1.03 data: "You must patch your installation with Raven's 1.11 update". Hosted box-to-box |
 | 16 | HiddenAndDangerous | peer by design | — | No dedicated server binary; the client stops at profile creation |
 | 17 | JediAcademy | **SERVER** | `jka-server` :29070 | OpenJK `openjkded`, protocol 26 = retail `jamp.exe` 1.01 |
@@ -118,10 +118,10 @@ pinned by `tests/python/test_server_bots.py`.
 |---|---|
 | staged titles with a row here | 51 |
 | staged titles in `Games-Library/` | **180** title folders on 2026-12-16 — 129 have no row yet, `RainbowSix` among them (`HaloCE` and `Halo2` gained rows 14a/14b on 2026-12-15) |
-| titles with a dedicated server on this host | **21** (`UnrealTournament436` shares UT99's; `HaloCE` has two) |
+| titles with a dedicated server on this host | **23** on 2026-12-24 (`UnrealTournament436` shares UT99's; `HaloCE` has two; `Halo` and `Halo2` gained theirs that day) |
 | titles that cannot have one — peer by design or no multiplayer | **25** — Daggerfall (single-player) and Postal (peer, and gated off the pre-SSE2 boxes) added 2026-09-01 |
-| titles needing a decision (server possible, something else blocks it) | **3** — HalfLife1, Halo, RedFaction (BF1942 now has a server; its client is the blocker) |
-| titles whose server binary will not run here (blocked) | **1** — Halo2: `h2server.exe` dies in `XLiveInitialize` under Wine |
+| titles needing a decision (server possible, something else blocks it) | **2** on 2026-12-24 — HalfLife1, RedFaction (BF1942 now has a server; its client is the blocker. `Halo` left this list when `halo-server` was built) |
+| titles whose server binary will not run here (blocked) | **0** on 2026-12-24 — Halo2 was the last one and now runs (row 14b); its CLIENT is the remaining work |
 
 Servers running on `192.168.1.132`: **29** game servers plus 4 A2S proxies.
 

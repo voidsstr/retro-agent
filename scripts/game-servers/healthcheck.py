@@ -158,18 +158,27 @@ def d3(port):                       # Descent 3: TCP accept, not a text query
     finally:
         s.close()
 
-def udp_bound(port):                # Far Cry: LOCAL-ONLY liveness
+def udp_bound(port, what="map loaded"):   # Far Cry, Halo 2: LOCAL-ONLY liveness
     """Far Cry's LAN packet is proprietary and the server answers nothing we can
     spell, so this checks the post-condition instead: FarCry_WinSV.exe binds UDP
     49001 ONLY once a map is loaded. Works only ON this host -- which is where
-    healthcheck.py runs."""
+    healthcheck.py runs.
+
+    Halo 2 is in the same position (2026-12-24): GameSpy 1 and 2, a Q3 getinfo
+    and a bare NUL to 2000/2001/2002/23056 all timed out, because Halo 2
+    discovery is its own broadcast and Cartographer browses through its master
+    API. A bound 23056 is the post-condition there."""
     import subprocess
     try:
         out = subprocess.run(["ss", "-lnuH"], capture_output=True, text=True,
                              timeout=3).stdout
     except Exception:
         return None
-    return ("bound on UDP %d (map loaded)" % port) if re.search(r"[:\s]%d\s" % port, out) else None
+    return ("bound on UDP %d (%s)" % (port, what)) if re.search(r"[:\s]%d\s" % port, out) else None
+
+
+def halo2(port):                    # Halo 2 Vista: see udp_bound
+    return udp_bound(port, what="lobby up")
 
 def d3bfg(port):                    # DOOM 3: id Tech 4 connectionless getInfo
     r"""id Tech 4 speaks NEITHER `getstatus` NOR `\status\`.
@@ -282,6 +291,9 @@ CHECKS = [
     # Halo PC RETAIL (haloded 1.0.10) - the server the staged `Halo` title can
     # actually join; a retail client is refused by both Custom Edition servers.
     ("halo-server",        "Halo PC retail",      2306, halo),
+    # Halo 2 Vista (h2server 11122 + Project Cartographer): answers no query
+    # packet at all, so liveness is the port binding. No bots, no co-op.
+    ("halo2-server",       "Halo 2 Vista (local only)", 23056, halo2),
     # BF1942 answers GameSpy `\status\` on the LAN browse port, not 14567.
     ("bf1942-server",      "Battlefield 1942 (q 22000)", 22000, ut),
     # Wine-in-docker Windows servers. They were live on this host and absent

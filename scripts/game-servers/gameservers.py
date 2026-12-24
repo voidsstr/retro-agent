@@ -753,7 +753,7 @@ def probe_d3(port, timeout=DEFAULT_TIMEOUT, host=None):
         sock.close()
 
 
-def probe_udp_bound(port, timeout=DEFAULT_TIMEOUT, host=None):
+def probe_udp_bound(port, timeout=DEFAULT_TIMEOUT, host=None, label="Far Cry"):
     """LOCAL-ONLY liveness: is anything bound to this UDP port on this host?
 
     Far Cry's LAN discovery packet is proprietary and undocumented, and the
@@ -767,6 +767,15 @@ def probe_udp_bound(port, timeout=DEFAULT_TIMEOUT, host=None):
     It is honest about its limit: it can only be run ON the server host, so it
     returns None (reported as no reply) from anywhere else rather than
     pretending to know.
+
+    `label` is the name to report, because this is now shared: Halo 2 is in
+    the same position (2026-12-24).  Its server answers NOTHING on any port -
+    GameSpy 1 and 2, a Q3 getinfo and a bare NUL were all sent to 2000, 2001,
+    2002 and 23056 and every one timed out - because Halo 2 discovery is its
+    own broadcast and Project Cartographer lists servers through its master
+    API, not a query packet.  So a bound 23056 is the post-condition there too.
+    It cannot report a player count, which is `None` and renders as "-", never
+    as 0: claiming 0 players is a claim, and this probe has no way to make it.
     """
     if host not in (None, HOST, "127.0.0.1", "localhost"):
         return None
@@ -776,8 +785,13 @@ def probe_udp_bound(port, timeout=DEFAULT_TIMEOUT, host=None):
     except Exception:
         return None
     if re.search(r"[:\s]%d\s" % port, out):
-        return {"name": "Far Cry", "map": None, "rtt_ms": None}
+        return {"name": label, "map": None, "rtt_ms": None}
     return None
+
+
+def probe_halo2(port, timeout=DEFAULT_TIMEOUT, host=None):
+    """Halo 2 Vista + Project Cartographer: see probe_udp_bound's note."""
+    return probe_udp_bound(port, timeout, host, label="Halo 2 Vista")
 
 
 # --------------------------------------------------------------------------
@@ -953,6 +967,7 @@ PROBES = {
     "udp_bound": probe_udp_bound,
     "carma2": probe_carma2,
     "halo": probe_halo,
+    "halo2": probe_halo2,
 }
 
 
@@ -1118,6 +1133,19 @@ SERVERS = [
     # No bots - Halo has no server-side bot system of any kind.
     {"unit": "halo-server",        "label": "Halo (retail)",  "engine": "halo",
      "probe": "halo", "port": 2306, "join": 2306, "slow_start_sec": 120},
+    # Halo 2 VISTA, added 2026-12-24: Microsoft's own h2server.exe at the
+    # October 2007 update build (1.00.00.11122) plus Project Cartographer's
+    # xlive.dll, under Wine in Docker. The retail 11081 server the disc ships
+    # CANNOT be used - Cartographer reads the host's version resource and
+    # exits on anything but 11122 - and without Cartographer, Games for
+    # Windows - LIVE never initialises under Wine, which h2server reports as
+    # the misleading "Another instance of the game or the server is already
+    # running."  Queried by port binding only: it answers no query packet at
+    # all (scripts/game-servers/halo2/README.md).  No bots and no co-op -
+    # Halo 2 Vista is multiplayer only.  Port 23056 is Halo 2's own; it also
+    # holds Cartographer's base_port 2000 and the nine after it.
+    {"unit": "halo2-server",       "label": "Halo 2 Vista",   "engine": "halo2",
+     "probe": "halo2", "port": 23056, "join": 23056, "slow_start_sec": 240},
     # Battlefield 1942 v1.61 (2026-12-19): EA's own BF1942_w32ded.exe from the
     # staged tree under Wine in Docker. Game traffic is UDP 14567; the GameSpy
     # `\status\` reply comes from the LAN browse port 22000, so that is what
