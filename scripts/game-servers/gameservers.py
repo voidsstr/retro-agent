@@ -976,9 +976,15 @@ SERVERS = [
     {"unit": "deusex-server",      "label": "Deus Ex",         "engine": "unreal",
      "probe": "unreal227", "port": 7791, "join": 7790, "slow_start_sec": 120},
     # DOOM 3. Windows DOOM3DED.exe under Wine, because dhewm3 is not network
-    # compatible with retail 1.3 and the fleet's staged client IS retail 1.3.
+    # compatible with retail 1.3/1.3.1 and the fleet's staged client IS retail
+    # (1.3.1 since 2026-12-23, protocol 1.41 as 1.3).
     {"unit": "doom3-server",       "label": "DOOM 3",          "engine": "idtech4",
      "probe": "idtech4", "port": 27666, "join": 27666, "slow_start_sec": 120},
+    # DOOM 3 co-op: the same 1.3.1 DOOM3DED.exe with fs_game opencoop
+    # (OpenCoop 2.0 Alpha + unofficial patch 2.3a), campaign mode oc_doom3,
+    # on 27667 beside the deathmatch server. scripts/game-servers/doom3-coop/
+    {"unit": "doom3-coop-server",  "label": "DOOM 3 Co-op",    "engine": "idtech4",
+     "probe": "idtech4", "port": 27667, "join": 27667, "slow_start_sec": 120},
     # Serious Sam speaks GameSpy on game port + 1 and names the level
     # `mapname`, which probe_ut already falls back to. TSE is on 25610 rather
     # than 25601 because Serious Engine opens the port AND port+1.

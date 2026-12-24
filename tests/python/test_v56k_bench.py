@@ -2578,8 +2578,10 @@ def test_doom3_v5_patch_against_the_library_exe():
     stock = Path("/mnt/retro-share/Files/Games-Library/Doom3/DOOM3.exe")
     if not stock.exists():
         pytest.skip("SHARE NOT MOUNTED: the stock DOOM3.exe half of the patch is untested")
-    out = p.patch(stock.read_bytes())
-    assert hashlib.md5(out).hexdigest() == p.PATCHED_MD5
+    data = stock.read_bytes()
+    out = p.patch(data)
+    want = {p.STOCK_MD5: p.PATCHED_MD5, p.STOCK_131_MD5: p.PATCHED_131_MD5}
+    assert hashlib.md5(out).hexdigest() == want[hashlib.md5(data).hexdigest()]
 
 
 def test_doom3_v5_is_made_on_the_box_and_read_back(monkeypatch, tmp_path):

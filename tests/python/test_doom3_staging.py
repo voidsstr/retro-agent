@@ -55,6 +55,8 @@ TREE = os.path.join(LIB, 'Doom3')
 # The two binaries that must never be confused. Both are 5,832,704 bytes, which
 # is exactly why the size is not evidence and the digest is.
 OFFICIAL_1_3_MD5 = '7cd77c22b38c223ef1047083e374875a'   # from DOOM 3 UPDATE 1.3.exe
+# 2026-12-23: the tree is on the official 1.3.1 update (OpenCoop needs it).
+OFFICIAL_1_3_1_MD5 = 'aeb70394c2fb93a8d16b727c66fcaf38'   # from id's DOOM3-1.3.1.exe
 TNT_CRACK_MD5 = '362672e5e25f1ece5410750eb6192e7b'      # share PATCH\DOOM3.EXE - BLOCKED
 
 
@@ -186,8 +188,8 @@ def test_staged_exe_is_the_official_patch_not_the_scene_crack():
     assert got != TNT_CRACK_MD5, (
         'the staged DOOM3.exe IS the TNT scene crack - replace it with the '
         'exe from the official id 1.3 update')
-    assert got == OFFICIAL_1_3_MD5, (
-        'the staged DOOM3.exe is neither the official 1.3 exe nor the known '
+    assert got in (OFFICIAL_1_3_MD5, OFFICIAL_1_3_1_MD5), (
+        'the staged DOOM3.exe is neither the official 1.3 / 1.3.1 exe nor the known '
         'crack (md5 %s) - identify it before shipping it' % got)
 
 

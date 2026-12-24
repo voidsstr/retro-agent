@@ -4,7 +4,8 @@
 # WHY WINE: id shipped a Linux Doom 3 server only as a 32-bit 1.3.1 blob whose
 # libstdc++/SDL deps this host does not carry, and dhewm3 -- the maintained
 # port -- is NOT network compatible with retail 1.3.  The staged fleet client
-# IS retail 1.3 (Doom3/version.inf: ExtVersion=1.3).  DOOM3DED.exe from the
+# IS retail id 1.3.1 since 2026-12-23 (was 1.3; same network protocol 1.41,
+# and OpenCoop needs 1.3.1 - see ../doom3-coop/).  DOOM3DED.exe from the
 # same staged tree is therefore the ONLY server binary guaranteed to speak the
 # protocol our clients speak, and the host already runs two Windows servers
 # this way (Descent 3, Far Cry).

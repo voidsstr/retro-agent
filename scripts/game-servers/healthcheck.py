@@ -285,6 +285,7 @@ CHECKS = [
     # from THIS list, so the "one-shot check of every server" quietly checked
     # 18 of 20 -- an outage on either would have been invisible here.
     ("doom3-server",       "DOOM 3",              27666, d3bfg),
+    ("doom3-coop-server",  "DOOM 3 Co-op (OpenCoop)", 27667, d3bfg),
     ("descent3-server",    "Descent 3 (TCP 2092)", 2092, d3),
     ("farcry-server",      "Far Cry (local only)",49001, udp_bound),
 ]

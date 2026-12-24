@@ -40,7 +40,7 @@ packet per engine**, which a single `getstatus` sweep does not.
 | 8 | Descent2 | peer by design | — | D2X-Rebirth is UDP/IP native and still peer-hosted — there is no dedicated build |
 | 9 | Descent3 | **SERVER** | `descent3-server` :2092 | `main.exe -dedicated` under Wine in Docker |
 | 10 | DeusEx | **SERVER** | `deusex-server` :7790 (query **7791**) | NEW 2026-09-01. `DEUSEX.EXE <map>?game=DeusEx.DeusExMPGame -server` under Wine |
-| 11 | Doom3 | **SERVER** | `doom3-server` :27666 | NEW 2026-09-01. `DOOM3DED.exe` under Wine |
+| 11 | Doom3 | **SERVER ×2** | `doom3-server` :27666 · `doom3-coop-server` :27667 | NEW 2026-09-01. `DOOM3DED.exe` under Wine. **2026-12-23: tree and both servers on the official 1.3.1 update** (protocol 1.41, unchanged from 1.3). Co-op = **OpenCoop 2.0 Alpha + unofficial patch 2.3a** (`fs_game opencoop`, `si_gameType oc_doom3`, the whole campaign from `game/mars_city1`, 4 players), joined by `Play DOOM 3 - Co-op.bat`. Original campaign only - Resurrection of Evil is not staged. `scripts/game-servers/doom3-coop/` |
 | 12 | FarCry | **SERVER** | `farcry-server` :49001 | `FarCry_WinSV.exe` under Wine, driven by xdotool |
 | 13 | HalfLife1 | **needs a decision** | (`hldm-server` :27020 exists) | The staged tree is the **WON build, protocol 45/46**; every fleet GoldSrc server is protocol 48, so this tree cannot join them. The client that can is the `CounterStrike16` tree's engine |
 | 14 | Halo | **needs a decision** | — | `haloded.exe` is not on the share, and Halo allows **one simultaneous player per CD key** (seven keys vaulted) |
@@ -110,7 +110,7 @@ pinned by `tests/python/test_server_bots.py`.
 | `unrealgold-server` | 3, fixed | `InitialBots=3`, Hard |
 | `tribes2-server` | 3, fixed | Classic AI, difficulty 0.75 |
 | `rtcw-server` | 8, fixed | **Omni-Bot 0.93** (new 2026-11-13), difficulty 1 of 1..6 (easiest), moveskill 1, aim profile de-aimbotted (`def_bot.gm.fleet`). The engine CANNOT do this: no bot definitions and no `mp_*.aas` in any pak. Omni-Bot brings its own navigation and its own qagame, run as the mod `omnibot` |
-| `specialists-server`, `sof2-server`, `deusex-server`, `doom3-server`, `shogo-server`, `descent3-server`, `farcry-server`, `ssam-tfe-server`, `ssam-tse-server` | **none possible** | evidence per server in the skill (e.g. TS 3.0's Linux dll answers `addbot` with `Bots only in listen servers.`; Deus Ex's own source: `No support done for this one`) |
+| `specialists-server`, `sof2-server`, `deusex-server`, `doom3-server`, `doom3-coop-server` (the campaign's own monsters), `shogo-server`, `descent3-server`, `farcry-server`, `ssam-tfe-server`, `ssam-tse-server` | **none possible** | evidence per server in the skill (e.g. TS 3.0's Linux dll answers `addbot` with `Bots only in listen servers.`; Deus Ex's own source: `No support done for this one`) |
 
 ## Counting it honestly
 

@@ -1784,7 +1784,7 @@ class Doom3:
 
     async def stage_exe(self, box):
         """DOOM3_V5.exe is made ON THE BOX from that box's own stock DOOM3.exe
-        (doom3_v5patch.patch refuses anything but the stock 1.3 bytes), read
+        (doom3_v5patch.patch refuses anything but the stock 1.3 or 1.3.1 bytes), read
         back and md5-checked - id's binary never leaves the box or enters git."""
         if self.exe.lower() == "doom3.exe":
             return
@@ -1792,12 +1792,13 @@ class Doom3:
         import doom3_v5patch as p
         dest = rf"{self.root}\{self.exe}"
         have = await box.download(dest)
-        if have and hashlib.md5(have).hexdigest() == p.PATCHED_MD5:
+        done = (p.PATCHED_MD5, getattr(p, "PATCHED_131_MD5", None))
+        if have and hashlib.md5(have).hexdigest() in done:
             return
         out = p.patch(await box.download(rf"{self.root}\DOOM3.exe"))
         await box.upload(dest, out)
         have = await box.download(dest)
-        if not have or hashlib.md5(have).hexdigest() != p.PATCHED_MD5:
+        if not have or hashlib.md5(have).hexdigest() != hashlib.md5(out).hexdigest():
             raise RetroProtocolError(f"{dest}: the patched exe did not land intact")
 
     async def prepare(self, box, w, h, depth, env):

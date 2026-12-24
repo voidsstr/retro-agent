@@ -185,12 +185,13 @@ def test_build_output_differs_from_stock_only_on_the_edited_lines(tmp_path):
 
 
 @share
-def test_the_stock_gui_the_game_shows_today_is_pak007s():
-    """The patch is rebased on pak007; if a later stock pak ever carries these
-    GUIs the patch would silently revert newer content."""
+def test_the_stock_gui_the_game_shows_today_is_the_patch_source():
+    """The patch is rebased on SOURCE_PAK (zpak003, 1.3.1, since 2026-12-23;
+    pak007 before); if a later stock pak ever carries these GUIs the patch
+    would silently revert newer content."""
     for s in d3.MEMBERS:
         owners = d3.gui_owners(d3.LIBRARY, s["name"])
-        assert owners and owners[-1] == "pak007.pk4", owners
+        assert owners and owners[-1] == os.path.basename(d3.SOURCE_PAK["rel"]), owners
 
 
 # ------------------------------------------------ reviewer additions 2026-09-29
@@ -366,7 +367,7 @@ def test_publish_flow_backs_up_first_is_idempotent_and_stops_on_failure(tmp_path
 
 @share
 def test_literal_labels_equal_the_stock_language_string():
-    with zipfile.ZipFile(os.path.join(LIB_TITLE, d3.SOURCE_PAK["rel"])) as z:
+    with zipfile.ZipFile(os.path.join(LIB_TITLE, d3.LANG_PAK)) as z:
         lang = z.read("strings/english.lang").decode("latin-1")
     assert d3._lang_string(lang, "#str_04222") == d3.STOCK_MODES
     assert d3._lang_string(lang, "#str_02153") == "Screen Size"

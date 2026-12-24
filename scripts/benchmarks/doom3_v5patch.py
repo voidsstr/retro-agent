@@ -21,27 +21,42 @@ Refuses anything but the exact stock bytes (md5 and the 8 bytes at the patch sit
 import hashlib, sys
 from pathlib import Path
 
-STOCK_MD5 = "7cd77c22b38c223ef1047083e374875a"   # Games-Library/Doom3/DOOM3.exe (id 1.3)
+STOCK_MD5 = "7cd77c22b38c223ef1047083e374875a"   # id 1.3 DOOM3.exe (the library's until 2026-12-23)
 PATCHED_MD5 = "db404e04e35ab928288372ed025a9d30"
 OFF = 0xaac51
 ORIG = bytes.fromhex("381d17b438017408")
 NEW = bytes.fromhex("eb3517b438017408")
+
+# 2026-12-23 the library moved to the official 1.3.1 update (OpenCoop needs it). Its
+# R_CheckPortableExtensions tail is the same four compares - 38 1d <addr> 74 18/10/08, then
+# 38 1d <addr> 75 27 - matched ONCE in the 1.3.1 exe, at file 0xaad51; only the absolute
+# addresses differ. `jne ok` is still +0x27, so the patch is still eb 35.
+STOCK_131_MD5 = "aeb70394c2fb93a8d16b727c66fcaf38"   # id 1.3.1 DOOM3.exe (DOOM3-1.3.1.exe)
+PATCHED_131_MD5 = "6c2a293baba30b59d9ef2f756ce07263"
+VERSIONS = {
+    STOCK_MD5:     (OFF,     ORIG,                               NEW),
+    STOCK_131_MD5: (0xaad61, bytes.fromhex("381d97c338017408"), bytes.fromhex("eb3597c338017408")),
+}
+
 
 class NotStock(ValueError):
     pass
 
 
 def patch(data: bytes, check_md5: bool = True) -> bytes:
-    if check_md5 and hashlib.md5(data).hexdigest() != STOCK_MD5:
-        raise NotStock(f"not the stock DOOM3.exe 1.3 (md5 {hashlib.md5(data).hexdigest()})")
-    if data[OFF:OFF + len(ORIG)] != ORIG:
-        raise NotStock(f"unexpected bytes at {OFF:#x}: {data[OFF:OFF+len(ORIG)].hex()}")
-    out = data[:OFF] + NEW + data[OFF + len(NEW):]
+    md5 = hashlib.md5(data).hexdigest()
+    if check_md5 and md5 not in VERSIONS:
+        raise NotStock(f"not a stock DOOM3.exe 1.3 or 1.3.1 (md5 {md5})")
+    off, orig, new = VERSIONS.get(md5, (OFF, ORIG, NEW))
+    if data[off:off + len(orig)] != orig:
+        raise NotStock(f"unexpected bytes at {off:#x}: {data[off:off+len(orig)].hex()}")
+    out = data[:off] + new + data[off + len(new):]
     assert len(out) == len(data) and sum(a != b for a, b in zip(out, data)) == 2
     return out
+
 
 if __name__ == "__main__":
     src, dst = Path(sys.argv[1]), Path(sys.argv[2])
     out = patch(src.read_bytes())
     dst.write_bytes(out)
-    print(f"{dst}: md5 {hashlib.md5(out).hexdigest()} (2 bytes changed at {OFF:#x})")
+    print(f"{dst}: md5 {hashlib.md5(out).hexdigest()} (2 bytes changed)")

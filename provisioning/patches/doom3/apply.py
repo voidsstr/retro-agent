@@ -126,12 +126,19 @@ SERVER_UNIT = "doom3-server"
 PK4_NAME = "zz_fleetvideo.pk4"
 PK4_REL = "base/" + PK4_NAME            # relative to the title directory
 
-# The staged original the GUIs are taken from.
+# The staged original the GUIs are taken from. 2026-12-23: the tree moved to
+# the official 1.3.1 update (OpenCoop needs it), whose new base/zpak003.pk4
+# ships both GUIs and sorts after pak007 - so zpak003's copies are the ones the
+# game shows and the patch is rebased on them. mpmain.gui is byte-identical to
+# pak007's; mainmenu.gui is 1.3.1's (CRLF, a reworked intro sequence, the
+# Screen Size choiceDef unchanged six lines lower).
 SOURCE_PAK = {
-    "rel": "base/pak007.pk4",
-    "md5": "6319f086f930ec1618ab09b4c20c268c",
-    "size": 192031,
+    "rel": "base/zpak003.pk4",
+    "md5": "ce78bfe88215e003405c39d2d766cba7",
+    "size": 70096,
 }
+# #str_04222 is not in zpak003; the stock labels still come from pak007.
+LANG_PAK = "base/pak007.pk4"
 
 # Fixed zip timestamp so a rebuild is byte-identical (the md5 of the pk4
 # depends only on the inputs and zlib).
@@ -146,16 +153,16 @@ STOCK_MODES = "640x480;800x600;1024x768;1152x864;1280x1024;1600x1200"  # #str_04
 MEMBERS = [
     {
         "name": "guis/mainmenu.gui",
-        "size": 696570,
-        "crc": 0xB34AA79A,
-        "md5": "e90e5f71de393bc74622c82ec7c57e60",
-        "eol": b"\n",
+        "size": 718740,
+        "crc": 0xC37F4918,
+        "md5": "762be091c974b039316d4f924da82f8e",
+        "eol": b"\r\n",
         "edits": [
-            {"line": 4889,
+            {"line": 4895,
              "old": b'\t\t\t\tchoices\t\t"#str_04222"//320x240;400x300;512x384;',
              "new": b'\t\t\t\tchoices\t\t"' + STOCK_MODES.encode() + b";" + NATIVE_LABEL.encode()
                     + b'"//320x240;400x300;512x384;'},
-            {"line": 4890,
+            {"line": 4896,
              "old": b'\t\t\t\tvalues\t\t"3;4;5;6;7;8"//0;1;2;',
              "new": b'\t\t\t\tvalues\t\t"3;4;5;6;7;8;-1"//0;1;2;'},
         ],
@@ -509,7 +516,7 @@ def title_dir(library):
 
 
 def read_source(library):
-    """Open the staged pak007.pk4, check md5/size, return {member: bytes}."""
+    """Open the staged SOURCE_PAK, check md5/size, return {member: bytes}."""
     path = os.path.join(title_dir(library), SOURCE_PAK["rel"])
     if not os.path.isfile(path):
         raise PatchError("staged original missing: %s" % path)
@@ -595,7 +602,7 @@ def cmd_check(library):
         if labels[now] != NATIVE_LABEL:
             raise PatchError("%s: r_mode -1 would not select %r" % (spec["name"], NATIVE_LABEL))
     # the labels must be exactly what the stock control shows today
-    with zipfile.ZipFile(path) as z:
+    with zipfile.ZipFile(os.path.join(title_dir(library), LANG_PAK)) as z:
         lang = z.read("strings/english.lang").decode("latin-1")
     stock = _lang_string(lang, "#str_04222")
     if stock != STOCK_MODES:
@@ -623,8 +630,9 @@ def cmd_check(library):
         print("  %s is shipped by %s -> effective today: %s; after fix: %s"
               % (spec["name"], ", ".join(owners) or "(none)", owners[-1] if owners else "-", PK4_NAME))
         if not owners or owners[-1] != os.path.basename(SOURCE_PAK["rel"]):
-            raise PatchError("%s: the effective stock copy is %s, not pak007 - rebase the patch"
-                             % (spec["name"], owners[-1] if owners else None))
+            raise PatchError("%s: the effective stock copy is %s, not %s - rebase the patch"
+                             % (spec["name"], owners[-1] if owners else None,
+                                os.path.basename(SOURCE_PAK["rel"])))
     target = os.path.join(title_dir(library), PK4_REL)
     if os.path.exists(target):
         print("share already has %s: md5 %s" % (PK4_REL, md5_file(target)))
@@ -645,7 +653,7 @@ def cmd_build(library, outdir):
         built.append((spec["name"], new))
         d = difflib.unified_diff(
             old.decode("latin-1").splitlines(True), new.decode("latin-1").splitlines(True),
-            "pak007.pk4/" + spec["name"], PK4_NAME + "/" + spec["name"], n=6)
+            os.path.basename(SOURCE_PAK["rel"]) + "/" + spec["name"], PK4_NAME + "/" + spec["name"], n=6)
         diffs.append((spec["name"], "".join(d), lines, md5_bytes(new)))
     blob = build_pk4(built)
     # read the archive back: members intact, exactly these names, CRCs good
@@ -672,7 +680,7 @@ def cmd_build(library, outdir):
     manifest = {
         "key": KEY,
         "title": TITLE,
-        "note": "new file; derived from pak007.pk4's GUIs with only the Screen Size choiceDef edited",
+        "note": "new file; derived from zpak003.pk4's (1.3.1) GUIs with only the Screen Size choiceDef edited",
         "originals": [{"share_path": "%s/%s/%s" % (LIB_REL, TITLE, SOURCE_PAK["rel"]),
                        "md5": md5, "size": size}],
         "outputs": [{

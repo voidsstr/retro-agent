@@ -1,0 +1,17 @@
+[Unit]
+Description=DOOM 3 OpenCoop campaign server (Wine in Docker) - NSC Retro Fleet
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/voidsstr/doom3-coop-server
+ExecStart=/home/voidsstr/doom3-coop-server/_run/run-d3coop-server.sh
+ExecStop=/usr/bin/docker stop -t 10 d3coopsrv
+Restart=always
+RestartSec=20
+StandardOutput=append:/home/voidsstr/doom3-coop-server/server.log
+StandardError=append:/home/voidsstr/doom3-coop-server/server.log
+
+[Install]
+WantedBy=default.target
