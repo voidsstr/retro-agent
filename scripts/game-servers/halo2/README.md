@@ -70,23 +70,48 @@ players would be a claim this probe cannot make.
 Ports: Halo 2's own **UDP 23056**, plus Cartographer's `base_port` **2000 and
 the nine after it**. Nothing else on this host is in 2000-2009.
 
-## The remaining half: the CLIENT
+## The CLIENT is done too (2026-12-24)
 
-The server is up; **no fleet box can join it yet.** The staged `Halo2` title's
-`halo2.exe` is also `1.00.00.11081`, and a client needs the same two things:
+The staged `Halo2` title now carries Microsoft's **1.00.00.11122** build and
+Project Cartographer, so a fleet box can join this server. Verified fullscreen
+1280x1024 on `.197` (Windows 7): the overlay reads *Project Cartographer
+(v0.7.0.3)* / *Anti-cheat is enabled* and the **ONLINE ACCOUNTS** menu offers
+Play Offline / Create Account / Add Account. Each player makes a free
+Cartographer account in that menu; it is **not** one of the vaulted product
+keys.
 
-1. the October 2007 client update (halo2.exe -> 11122). Cartographer's
-   `cartographer_manual_update.zip` ships `Update.exe`, whose own README says
-   *"This updates halo2.exe to version 1.00.00.11122"*; the standalone
-   Microsoft client update is `halomaps.org/h2v/detail.cfm?fid=2232`.
-2. Cartographer's `xlive.dll` + `mods/` + `xinput9_1_0.dll` beside `halo2.exe`.
+Three things that cost real time, all of them written up in the title's own
+`README-FLEET.txt`:
 
-That is a change to the staged library, so it follows the staged-game fix loop
-in CLAUDE.md (fix the library, purge, redeploy, verify, then push to every
-box), not a hand-edit on one machine. **Until it is done, this server has
-nothing to serve** - which is also why the Halo 2 client on `.252` is stuck at
-"LIVE Gaming on Windows failed to initialize": GFWL is the same problem wearing
-the client's face, and Cartographer is the same answer.
+- **Microsoft's official client updater CANNOT update a staged tree.** Run
+  twice under Wine and twice on `.197` with `GameInstallDir` pointed at a copy
+  of the tree, it displayed *"Halo 2 for Windows Vista update has been
+  applied."* every time and left `halo2.exe` **byte-identical**. Its payload is
+  an MSI patch plus an RTPatch delta and it wants a game registered by its own
+  TnP installer; a GAMESYNC-copied tree is a file copy. Read the version back -
+  do not believe the dialog. (`RTPatchApply32` driven directly is no way round
+  it either: the syntax is `PATCH [options] [<update dir>] [<patch file>]`,
+  the directory needs its trailing backslash, and it still stops at *Error
+  Opening Patch File*.)
+- **The 1.1 binaries came from the nosTEAM repack already on the share**, where
+  everything dated 2007-08-29 is Microsoft's update and everything dated 2016
+  is that repack's crack. Only the 2007 files were taken, and all twelve PE
+  files were verified: `halo2.exe`'s Authenticode SHA-1 is listed in the
+  Microsoft-signed `halo2.exe.cat`, and every file's embedded
+  Microsoft-rooted signature matches its own computed hash. They are
+  Microsoft's unmodified binaries.
+- **Cartographer is Vista+ only, so its `xlive.dll` must not be staged under
+  its active name.** It statically imports `dwmapi.dll` and the Vista-only
+  kernel32 SRW-lock / condition-variable calls, and a game-local DLL shadows
+  the one in `system32` - staging it active would kill the game at load on
+  every XP box, before `main`, with nothing on screen. It ships as
+  `xlive.dll.cartographer` and `Play Halo 2.bat` puts it in place on Vista+
+  only, and deletes a stale one on XP. It also needs `d3dx9_43.dll`, the JUNE
+  2010 DirectX runtime - a different file from the `d3dx9_31.dll` the game
+  itself wants.
+
+`.252`'s *"LIVE Gaming on Windows failed to initialize"* was the same GFWL
+problem wearing the client's face, and this is its answer.
 
 Halo 2 Vista has **no campaign co-op and no bots** either way - it is
 multiplayer only, so neither is a gap this server could have filled. For Halo
