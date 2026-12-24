@@ -1,7 +1,7 @@
 #!/bin/bash
 # nv10s0e_d3wine.sh - NV10 stage S0e, the live fixture (clean-room lane, ICD 0.1.107-nv10).
 #
-# DOOM 3 1.3 (the staged tree's DOOM3.exe, md5 7cd77c22b38c223ef1047083e374875a) plays demo1 under
+# DOOM 3 (the staged tree's DOOM3.exe: 1.3 or 1.3.1, the two builds in EXES below) plays demo1 under
 # Wine 8 on OUR ICD over the recording fake glide3x (tools/glide3rec_gen.py, patched exactly as
 # tools/nv10s2_wine.sh patches it: GR_VIEWPORT answers 640x480, LFB lock/read/unlock counted), with
 # RETROGL_NV10=flat and RETROGL_NV10_TRACE, and +set r_renderer nv10 +set image_useNormalCompression 1
@@ -15,9 +15,16 @@
 # - copy: DOOM3.exe, version.inf and the files of base\ from the staged tree (default
 #   /mnt/retro-share/Files/Games-Library/Doom3, read only) to <workdir>/d3, after a free-space
 #   check; every file md5-equal to its source (<workdir>/tree_md5.txt: base/doomkey's hash is not
-#   written down), then the marker <workdir>/d3/NV10S0E_TREE, whose first line names the workdir.
+#   written down, DOOM3.exe's line names its version), then the marker <workdir>/d3/NV10S0E_TREE,
+#   whose first line names the workdir.
 #   A copy that fails is deleted. base/doomkey is the CD key file: never print it, and delete the
 #   workdir when the runs are done.
+# - EXES: copy, check and a run take a DOOM3.exe whose md5 is one of these two, and refuse any
+#   other exe before anything is written. run.txt and tree_md5.txt name the version.
+#     1.3    7cd77c22b38c223ef1047083e374875a  5,832,704 B  the library's until 2026-12-23
+#     1.3.1  aeb70394c2fb93a8d16b727c66fcaf38  5,836,800 B  the library's since 2026-12-23 (a748a8b3)
+#   No copy of the 1.3 exe is left on the host or the share, but a workdir copied from it still
+#   runs. tools/nvxref.py KNOWN_EXES holds the same two builds (test_nv10_trace.py checks it).
 # - THE TREE: a run changes it (it copies the ICD and the recorder in, or removes them for the
 #   mesa arm) and mounts it read-write into a root container, so a run, and check, accept only a
 #   copy made by "copy" for this workdir: inside <workdir> (symlinks resolved), with the marker
@@ -44,7 +51,7 @@
 #   own opengl32 on the image's Mesa llvmpipe, +set r_renderer arb, no RETROGL_* variable; the
 #   same command line and cfg otherwise. NV10S0E_CFG replaces the cfg: its ';'-separated commands,
 #   one per line (e.g. "wait 100;vid_restart;wait 30;quit"). DOOM 3 1.3 under Wine 8 HANGS in its
-#   quit (both arms, measured: run 1 on the ICD, run 2 on Mesa), so a run that must have the totals
+#   quit (both arms, measured: S0e's run 1 on the ICD, run 2 on Mesa; 1.3.1 not measured), so a run that must have the totals
 #   line ends its cfg with vid_restart, which destroys the GL context (fxnvDestroy writes the totals
 #   and flushes the trace), before the quit. NV10S0E_QUITWAIT: seconds after the demo's timing line
 #   before a process still running is declared hung, its threads' backtraces saved and killed (90).
@@ -56,8 +63,20 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 CROSS=i686-w64-mingw32-
 IMAGE=retro-wine-gl:bookworm
-EXE_MD5=7cd77c22b38c223ef1047083e374875a        # the staged DOOM 3 1.3 DOOM3.exe
 MARKER=NV10S0E_TREE
+exe_version() {   # FILE -> the DOOM 3 version of a known DOOM3.exe (EXES above); nothing for any other
+  case "$(md5sum < "$1" | cut -c1-32)" in
+    7cd77c22b38c223ef1047083e374875a) echo 1.3;;
+    aeb70394c2fb93a8d16b727c66fcaf38) echo 1.3.1;;
+  esac
+}
+need_known_exe() {   # FILE -> sets VER, or exits 2 naming the file's md5
+  [ -f "$1" ] || { echo "refused: no $1"; exit 2; }
+  VER=$(exe_version "$1")
+  [ -n "$VER" ] || {
+    echo "refused: $1 is not a DOOM 3 exe this harness knows (md5 $(md5sum < "$1" | cut -c1-32); it takes 1.3's 7cd77c22b38c223ef1047083e374875a or 1.3.1's aeb70394c2fb93a8d16b727c66fcaf38)"
+    exit 2; }
+}
 
 # ---- copy: the staged tree to <workdir>/d3, every file checked, the marker last ----------------
 if [ "${1:-}" = copy ]; then
@@ -68,8 +87,7 @@ if [ "${1:-}" = copy ]; then
   DST="$WORK/d3"
   if [ -e "$DST" ] || [ -L "$DST" ]; then
     echo "refused: $DST exists (delete it, or copy into another workdir)"; exit 2; fi
-  [ "$(md5sum < "$SRC/DOOM3.exe" | cut -c1-32)" = $EXE_MD5 ] || {
-    echo "refused: $SRC/DOOM3.exe is not the staged 1.3 exe (md5)"; exit 2; }
+  need_known_exe "$SRC/DOOM3.exe"
   [ -f "$SRC/base/doomkey" ] || { echo "refused: no base/doomkey in $SRC"; exit 2; }
   FILES="DOOM3.exe version.inf $(cd "$SRC" && find base -maxdepth 1 -type f | sort | tr '\n' ' ')"
   need=$(cd "$SRC" && du -ck $FILES | tail -1 | cut -f1)
@@ -86,6 +104,9 @@ if [ "${1:-}" = copy ]; then
     [ "$a" = "$b" ] || failcopy "$f differs from $SRC/$f"
     if [ "$f" = base/doomkey ]; then
       printf '%-34s %s (equal to the source)\n' '(not recorded)' "$f" >> "$WORK/tree_md5.txt"
+    elif [ "$f" = DOOM3.exe ]; then
+      [ "$(exe_version "$DST/$f")" = "$VER" ] || failcopy "$f changed while it was copied (it is not DOOM 3 $VER's now)"
+      printf '%s   %s (equal to the source; DOOM 3 %s)\n' "$a" "$f" "$VER" >> "$WORK/tree_md5.txt"
     else
       printf '%s   %s (equal to the source)\n' "$a" "$f" >> "$WORK/tree_md5.txt"
     fi
@@ -95,7 +116,7 @@ if [ "${1:-}" = copy ]; then
     echo "made by $(basename "$0") copy on $(date -u '+%Y-%m-%d %H:%M:%S UTC') from $SRC: $(echo $FILES | wc -w) files, each md5-equal to its source (../tree_md5.txt)."
     echo "A run changes this tree's opengl32.dll and glide3x.dll. base/doomkey is the CD key file: delete the workdir when the runs are done."
   } > "$DST/$MARKER"
-  echo "nv10s0e: copied $(echo $FILES | wc -w) files to $DST, each equal to its source; marker $MARKER written"
+  echo "nv10s0e: copied $(echo $FILES | wc -w) files to $DST, each equal to its source; marker $MARKER written; DOOM3.exe is DOOM 3 $VER's"
   exit 0
 fi
 
@@ -112,15 +133,14 @@ check_tree() {   # TREE WORK -> sets TREE and WORK to their real paths, or exits
     echo "refused: $TREE has no $MARKER marker (make the tree with: $0 copy $WORK)"; exit 2; }
   [ "$(head -n 1 "$TREE/$MARKER")" = "nv10s0e copy for workdir $WORK" ] || {
     echo "refused: $TREE/$MARKER was not written for the workdir $WORK"; exit 2; }
-  [ "$(md5sum < "$TREE/DOOM3.exe" | cut -c1-32)" = $EXE_MD5 ] || {
-    echo "refused: $TREE/DOOM3.exe is not the staged 1.3 exe (md5)"; exit 2; }
+  need_known_exe "$TREE/DOOM3.exe"
   [ -f "$TREE/base/doomkey" ] || { echo "refused: no base/doomkey in $TREE"; exit 2; }
 }
 if [ "${1:-}" = check ]; then
   TREE="${2:-}"; WORK="${3:-}"
   [ -d "$TREE" ] && [ -n "$WORK" ] || { echo "usage: $0 check <workdir>/d3 <workdir>"; exit 2; }
   check_tree
-  echo "nv10s0e: $TREE is a checked copy for the workdir $WORK"
+  echo "nv10s0e: $TREE is a checked copy for the workdir $WORK (DOOM 3 $VER)"
   exit 0
 fi
 
@@ -197,7 +217,7 @@ CFG="${NV10S0E_CFG:-}"
   echo "arm $ARM, cfg ${CFG:-wait $FRAMES;quit}"
   [ "$ARM" = icd ] && echo "opengl32.dll in the tree $(md5sum < "$TREE/opengl32.dll" | cut -c1-32)"
   echo "glide3x.dll (recorder) $(md5sum < "$REC/glide3x.dll" | cut -c1-32)"
-  echo "DOOM3.exe $(md5sum < "$TREE/DOOM3.exe" | cut -c1-32)"
+  echo "DOOM3.exe $(md5sum < "$TREE/DOOM3.exe" | cut -c1-32) (DOOM 3 $VER)"
   echo "frames $FRAMES, trace MB $TRACEMB, image $IMAGE $(docker image inspect -f '{{.Id}}' "$IMAGE" | cut -c8-19)"
   echo "quitwait ${NV10S0E_QUITWAIT:-90} s, MESA_DEBUG ${NV10S0E_MESADEBUG:-0}"
 } > "$OUT/run.txt"

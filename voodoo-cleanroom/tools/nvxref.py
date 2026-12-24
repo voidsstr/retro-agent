@@ -1,9 +1,19 @@
 #!/usr/bin/env python3
-"""nvxref.py - the GL_NV_register_combiners call sequences of DOOM 3 1.3's NV10
-back end, read from the retail executable. READ ONLY.
+"""nvxref.py - the GL_NV_register_combiners call sequences of DOOM 3's NV10
+back end, read from the retail executable (1.3 or 1.3.1). READ ONLY.
 
 Clean-room lane (voodoo-cleanroom): DOOM 3 NV10 design
-docs/research/doom3-v5/impl-nv10-design.md, step S0a and Appendix B.
+docs/research/doom3-v5/impl-nv10-design.md, step S0a and Appendix B (and its
+1.3.1 addendum).
+
+The builds (KNOWN_EXES, by md5)
+  1.3 (the library's DOOM3.exe until 2026-12-23; no copy is left) and 1.3.1
+  (the library's since then). Any other md5 is refused before the PE is parsed
+  (--any-md5 overrides). For a known build the analysis must also find exactly
+  the addresses its table entry holds, or the tool refuses. The two builds
+  issue the same calls (2026-12-23), so the fixture written from 1.3 stays
+  1.3's file: --check compares the calls alone (check_fixture), with the
+  fixture's own exe block, which must name a known build.
 
 What it does
   The exe is opened read-only where it lies (the share by default) and is never
@@ -50,9 +60,11 @@ rewritten for review):
      grouped as "alternatives"; a call inside a loop whose header lies inside
      its pass carries "loop": true.
 
-Exit codes: 0 done (and --check matched), 1 --check differed, 2 refused (wrong
-md5, a missing library, or an analysis rule broke). Nothing is guessed: every
-rule that does not hold stops the tool with the reason.
+Exit codes: 0 done (and --check matched), 1 --check differed, 2 refused (an
+md5 that is not a known build's, a known build whose addresses are not its
+table's, a file that is not a PE, a missing library, or an analysis rule
+broke). Nothing is guessed: every rule that does not hold stops the tool with
+the reason.
 
 Needs pefile and capstone (both were in the user site-packages on the dev host:
 pefile 2024.8.26, capstone 5.0.7).
@@ -66,8 +78,65 @@ import struct
 import sys
 
 DEFAULT_EXE = '/mnt/retro-share/Files/Games-Library/Doom3/DOOM3.exe'
-EXPECT_MD5 = '7cd77c22b38c223ef1047083e374875a'   # DOOM 3 1.3 Doom3.exe (official)
-EXPECT_SIZE = 5832704
+
+# The DOOM3.exe builds this tool knows, by md5. analyse() takes either. For a
+# known build the analysis must find exactly these addresses: equal calls alone
+# could hide a method that found another function.
+#   1.3: design Appendix B (the pointer globals, the anchor, the list function,
+#        the pass ranges, C1's loop call) and the S0a listing for the rest
+#        (vcr-kmd/evidence/perf_1222/icdnv10/s0abc/nvxref_listing.log); measured
+#        2026-12-22. No copy of this exe is left, so they cannot be re-measured.
+#   1.3.1: measured 2026-12-23 by this tool (--any-md5, before this table had
+#        the build) on the library's exe in place; design Appendix B, the 1.3.1
+#        addendum.
+# 'function' is (entry, end, tail calls); 'const0' is A's
+# CombinerParameterfvNV(CONSTANT_COLOR0) call and its static vector;
+# 'alternatives' are P3/P5's three B inputs; 'loop_calls' is C1's call.
+KNOWN_EXES = {
+    '7cd77c22b38c223ef1047083e374875a': {
+        'version': '1.3', 'file': 'DOOM3.exe', 'size': 5832704,
+        'staged': "the library's DOOM3.exe until 2026-12-23",
+        'addresses': {
+            'pointers': {
+                'CombinerParameterfvNV': 0x138b3c0, 'CombinerParameterivNV': 0x138b3bc,
+                'CombinerParameterfNV': 0x138b3b8, 'CombinerParameteriNV': 0x138b3b4,
+                'CombinerInputNV': 0x138b3b0, 'CombinerOutputNV': 0x138b3ac,
+                'FinalCombinerInputNV': 0x138b3a8},
+            'resolver': 0x50bcf0,
+            'anchor': (0x765230, 0x4be4a2),
+            'list': (0x4bf2d7, 0x4be440, 0x4bf2fe),
+            'function': (0x4be440, 0x4bf2cc, ((0x4bf2bf, 0x4cde20),)),
+            'passes': {'A': (0x4be72c, 0x4be894), 'P1': (0x4be93a, 0x4be9d9),
+                       'P2': (0x4bea7b, 0x4beb06), 'P4': (0x4bec68, 0x4bee21),
+                       'P3/P5': (0x4bef61, 0x4bf1da)},
+            'const0': (0x4be73c, 0x138ae7c),
+            'alternatives': ((0x4befb1, 0x4befe2, 0x4bf006),),
+            'loop_calls': (0x4bf1da,),
+        },
+    },
+    'aeb70394c2fb93a8d16b727c66fcaf38': {
+        'version': '1.3.1', 'file': 'DOOM3.exe', 'size': 5836800,
+        'staged': "the library's DOOM3.exe since 2026-12-23 (a748a8b3)",
+        'addresses': {
+            'pointers': {
+                'CombinerParameterfvNV': 0x138c340, 'CombinerParameterivNV': 0x138c33c,
+                'CombinerParameterfNV': 0x138c338, 'CombinerParameteriNV': 0x138c334,
+                'CombinerInputNV': 0x138c330, 'CombinerOutputNV': 0x138c32c,
+                'FinalCombinerInputNV': 0x138c328},
+            'resolver': 0x50cad0,
+            'anchor': (0x766390, 0x4be6a2),
+            'list': (0x4bf4d7, 0x4be640, 0x4bf4fe),
+            'function': (0x4be640, 0x4bf4cc, ((0x4bf4bf, 0x4ce020),)),
+            'passes': {'A': (0x4be92c, 0x4bea94), 'P1': (0x4beb3a, 0x4bebd9),
+                       'P2': (0x4bec7b, 0x4bed06), 'P4': (0x4bee68, 0x4bf021),
+                       'P3/P5': (0x4bf161, 0x4bf3da)},
+            'const0': (0x4be93c, 0x138bdfc),
+            'alternatives': ((0x4bf1b1, 0x4bf1e2, 0x4bf206),),
+            'loop_calls': (0x4bf3da,),
+        },
+    },
+}
+KNOWN = 'known'      # analyse(expect_md5=KNOWN): any build in KNOWN_EXES
 
 SCHEMA = 'nvxref/1'
 
@@ -516,6 +585,42 @@ def find_pointer_globals(dec, name_va, buggy_first_store=False):
 
 # --- the PE ---------------------------------------------------------------
 
+def file_md5(path):
+    h = hashlib.md5()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _known_list():
+    return ', '.join('DOOM 3 %s %s' % (k['version'], m) for m, k in KNOWN_EXES.items())
+
+
+def check_md5(path, expect_md5=KNOWN):
+    """(md5, size, its KNOWN_EXES entry or None), read before the PE is parsed.
+    expect_md5: KNOWN (any known build), one md5 (that exe only), or None (any
+    exe, --any-md5). A refusal raises NvxrefError."""
+    md5, size = file_md5(path), os.path.getsize(path)
+    known = KNOWN_EXES.get(md5)
+    if expect_md5 == KNOWN:
+        if known is None:
+            raise NvxrefError('%s has md5 %s, which is not a DOOM3.exe this tool knows '
+                              '(%s); refusing before the PE is parsed (--any-md5 '
+                              'overrides)' % (path, md5, _known_list()))
+    elif expect_md5 is not None and md5 != expect_md5:
+        want = KNOWN_EXES.get(expect_md5)
+        raise NvxrefError('%s has md5 %s, not the expected %s%s%s; refusing (--any-md5 '
+                          'overrides)' % (path, md5, expect_md5,
+                                          ' (DOOM 3 %s)' % want['version'] if want else '',
+                                          '; the file is DOOM 3 %s\'s' % known['version']
+                                          if known else ''))
+    if known is not None and size != known['size']:
+        raise NvxrefError('%s has DOOM 3 %s\'s md5 but %d bytes, not %d; refusing'
+                          % (path, known['version'], size, known['size']))
+    return md5, size, known
+
+
 class Exe:
     """The retail exe, opened read-only in place."""
 
@@ -525,14 +630,13 @@ class Exe:
         except ImportError as e:   # pragma: no cover - environment
             raise NvxrefError('pefile is not importable (%s)' % e)
         self.path = path
-        h = hashlib.md5()
-        with open(path, 'rb') as f:
-            for chunk in iter(lambda: f.read(1 << 20), b''):
-                h.update(chunk)
-        self.md5 = h.hexdigest()
+        self.md5 = file_md5(path)
         self.size = os.path.getsize(path)
         # pefile maps the named file read-only (mmap ACCESS_READ); no copy
-        self.pe = pefile.PE(path, fast_load=True)
+        try:
+            self.pe = pefile.PE(path, fast_load=True)
+        except pefile.PEFormatError as e:
+            raise NvxrefError('%s is not a PE file (%s)' % (path, e))
         self.pe.parse_data_directories(
             directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_IMPORT']])
         self.base = self.pe.OPTIONAL_HEADER.ImageBase
@@ -688,14 +792,68 @@ def group_pass(cfg, calls, start):
     return entries, loops
 
 
-def analyse(path=DEFAULT_EXE, expect_md5=EXPECT_MD5):
-    """Everything the listing and the fixture need, as a dict."""
+def _hex(x):
+    """A table value with its addresses in hex, for a refusal's text."""
+    if isinstance(x, bool) or x is None:
+        return repr(x)
+    if isinstance(x, int):
+        return '%#x' % x
+    if isinstance(x, dict):
+        return '{%s}' % ', '.join('%s: %s' % (k, _hex(v)) for k, v in sorted(x.items()))
+    if isinstance(x, (tuple, list)):
+        return '(%s)' % ', '.join(_hex(v) for v in x)
+    return repr(x)
+
+
+def found_addresses(res):
+    """An analysis's addresses, in the shape of a KNOWN_EXES 'addresses' entry."""
+    f = res['function']
+    rs = sorted({r for _, r, _ in res['pointers'].values()})
+    const0 = None
+    for p in res['passes']:
+        if p['label'] != 'A':
+            continue
+        fv = [c for e in p['entries'] for c in e if c[1] == 'CombinerParameterfvNV']
+        if fv:
+            src = fv[0][3][1]
+            const0 = (fv[0][0], int(src[4:], 16) if src.startswith('imm 0x') else src)
+    return {
+        'pointers': {k: v[0] for k, v in res['pointers'].items()},
+        'resolver': rs[0] if len(rs) == 1 else tuple(rs),
+        'anchor': (res['anchor']['string'], res['anchor']['push']),
+        'list': tuple(res['list']),
+        'function': (f['entry'], f['end'], tuple(tuple(t) for t in f['tail_calls'])),
+        'passes': {p['label']: (p['lo'], p['hi']) for p in res['passes']},
+        'const0': const0,
+        'alternatives': tuple(tuple(c[0] for c in e) for p in res['passes']
+                              for e in p['entries'] if len(e) > 1),
+        'loop_calls': tuple(sorted(a for p in res['passes'] for a in p['loops'])),
+    }
+
+
+def check_addresses(res, known):
+    """Refuse an analysis of a known build whose addresses are not its table's."""
+    want, got = known['addresses'], found_addresses(res)
+    bad = [k for k in sorted(set(want) | set(got)) if want.get(k) != got.get(k)]
+    if bad:
+        raise NvxrefError('%s is DOOM 3 %s by its md5, but the analysis found other '
+                          'addresses than KNOWN_EXES holds for that build: %s; refusing'
+                          % (res['path'], known['version'],
+                             '; '.join('%s found %s, the table has %s'
+                                       % (k, _hex(got.get(k)), _hex(want.get(k)))
+                                       for k in bad)))
+
+
+def analyse(path=DEFAULT_EXE, expect_md5=KNOWN):
+    """Everything the listing and the fixture need, as a dict. expect_md5 as
+    check_md5 takes it: the md5 is checked before the PE is parsed, and a
+    known build's addresses after the analysis."""
+    md5, _, known = check_md5(path, expect_md5)
     exe = Exe(path)
     try:
-        if expect_md5 and exe.md5 != expect_md5:
-            raise NvxrefError('%s has md5 %s, not the expected %s (DOOM 3 1.3 '
-                              'Doom3.exe); refusing (--any-md5 overrides)'
-                              % (path, exe.md5, expect_md5))
+        if exe.md5 != md5:
+            raise NvxrefError('%s changed while it was read (md5 %s, then %s); refusing'
+                              % (path, md5, exe.md5))
         dec = Decoder(exe.code, exe.text_va)
         name_va = {ours: exe.find_cstring(s) for s, ours, _ in ENTRY_POINTS}
         ptrs = find_pointer_globals(dec, name_va)
@@ -771,8 +929,9 @@ def analyse(path=DEFAULT_EXE, expect_md5=EXPECT_MD5):
             passes.append({'label': PASS_LABELS[k], 'lo': pc[0][0], 'hi': pc[-1][0],
                            'entries': entries, 'loops': loops})
 
-        return {
+        res = {
             'path': path, 'md5': exe.md5, 'size': exe.size, 'base': exe.base,
+            'version': known['version'] if known else None,
             'text': (exe.text_va, exe.text_va + len(exe.code)),
             'pointers': ptrs, 'name_va': name_va,
             'iat': {'glEnable': en_slot, 'glDisable': dis_slot},
@@ -788,6 +947,9 @@ def analyse(path=DEFAULT_EXE, expect_md5=EXPECT_MD5):
                          'back_edges': sorted(cfg.back_edges)},
             'calls': calls, 'passes': passes,
         }
+        if known is not None:
+            check_addresses(res, known)
+        return res
     finally:
         exe.close()
 
@@ -799,8 +961,17 @@ def _call_obj(c, loops):
     return o
 
 
-def fixture(res):
-    """The commit-ready fixture: enum arguments only."""
+def _what(version):
+    return ('GL_NV_register_combiners calls of DOOM 3 %s (NV10 back end), read '
+            'from the retail exe by voodoo-cleanroom/tools/nvxref.py: enum '
+            'arguments only, first argument first, passes in code order'
+            % (version or '(an exe this tool does not know)'))
+
+
+def fixture(res, as_exe=None):
+    """The commit-ready fixture: enum arguments only. as_exe, a KNOWN_EXES md5,
+    puts that build's provenance ('what' and 'exe') in place of the analysed
+    exe's, so that a comparison judges the calls alone."""
     passes = []
     for p in res['passes']:
         calls = []
@@ -810,13 +981,20 @@ def fixture(res):
             else:
                 calls.append({'alternatives': [_call_obj(c, p['loops']) for c in e]})
         passes.append({'label': p['label'], 'calls': calls})
+    if as_exe is None:
+        version = res.get('version')
+        exe = {'file': os.path.basename(res['path']), 'md5': res['md5'],
+               'size': res['size']}
+    else:
+        k = KNOWN_EXES.get(as_exe)
+        if k is None:
+            raise NvxrefError('%s is not the md5 of a build in KNOWN_EXES' % as_exe)
+        version = k['version']
+        exe = {'file': k['file'], 'md5': as_exe, 'size': k['size']}
     return {
         'schema': SCHEMA,
-        'what': ('GL_NV_register_combiners calls of DOOM 3 1.3 (NV10 back end), read '
-                 'from the retail exe by voodoo-cleanroom/tools/nvxref.py: enum '
-                 'arguments only, first argument first, passes in code order'),
-        'exe': {'file': os.path.basename(res['path']), 'md5': res['md5'],
-                'size': res['size']},
+        'what': _what(version),
+        'exe': exe,
         'list': {'enable': 'GL_REGISTER_COMBINERS_NV',
                  'loop_calls': 'the interaction function',
                  'disable': 'GL_REGISTER_COMBINERS_NV'},
@@ -824,9 +1002,9 @@ def fixture(res):
     }
 
 
-def fixture_text(res):
+def fixture_text(res, as_exe=None):
     """The fixture as JSON text, one call per line so a diff reads per call."""
-    fx = fixture(res)
+    fx = fixture(res, as_exe)
     one = lambda o: json.dumps(o, separators=(', ', ': '))
     out = ['{']
     for k in ('schema', 'what', 'exe', 'list'):
@@ -852,11 +1030,43 @@ def fixture_text(res):
     return text
 
 
+def check_fixture(res, text):
+    """'' if the fixture text holds the calls the analysis read, whichever known
+    build each came from; else why not. The fixture's exe block must be a
+    KNOWN_EXES build's (file, md5 and size as the table has them); the analysis
+    is rendered with that block and compared byte for byte."""
+    try:
+        fx = json.loads(text)
+    except ValueError as e:
+        return 'the fixture is not JSON (%s)' % e
+    ex = fx.get('exe') if isinstance(fx, dict) else None
+    k = KNOWN_EXES.get(ex.get('md5')) if isinstance(ex, dict) else None
+    if k is None:
+        return 'the fixture names an exe this tool does not know: %r' % (ex,)
+    if ex != {'file': k['file'], 'md5': ex['md5'], 'size': k['size']}:
+        return ("the fixture's exe block %r is not DOOM 3 %s's as KNOWN_EXES has it"
+                % (ex, k['version']))
+    want = fixture_text(res, as_exe=ex['md5']).split('\n')
+    have = text.split('\n')
+    if want != have:
+        diff = [i + 1 for i, (x, y) in enumerate(zip(want, have)) if x != y]
+        if len(want) != len(have):
+            diff.append('length %d, not %d lines' % (len(have), len(want)))
+        return ('it differs from the analysis (read as DOOM 3 %s\'s file) at line(s) %s'
+                % (k['version'], ', '.join(str(d) for d in diff[:8])))
+    return ''
+
+
 def listing(res):
     L = []
     w = L.append
     w('nvxref: %s' % res['path'])
     w('  size %d  md5 %s' % (res['size'], res['md5']))
+    v = res.get('version')
+    w('  build: %s' % ('DOOM 3 %s (KNOWN_EXES: %s); the addresses below are its table '
+                       'entry\'s' % (v, KNOWN_EXES[res['md5']]['staged']) if v else
+                       'NOT one this tool knows (--any-md5): its addresses were checked '
+                       'against no table'))
     w('  image base %#x  .text %#x-%#x' % (res['base'], *res['text']))
     w('entry-point pointers (name string, its push, resolver, store):')
     for _, ours, _ in ENTRY_POINTS:
@@ -909,10 +1119,10 @@ def main(argv=None):
     ap.add_argument('--check', metavar='PATH',
                     help='compare with this fixture; exit 1 if it differs')
     ap.add_argument('--any-md5', action='store_true',
-                    help='analyse an exe whose md5 is not DOOM 3 1.3\'s')
+                    help='analyse an exe whose md5 is not a known build\'s (1.3, 1.3.1)')
     a = ap.parse_args(argv)
     try:
-        res = analyse(a.exe, None if a.any_md5 else EXPECT_MD5)
+        res = analyse(a.exe, None if a.any_md5 else KNOWN)
     except (NvxrefError, OSError) as e:
         print('nvxref: REFUSED: %s' % e, file=sys.stderr)
         return 2
@@ -925,10 +1135,15 @@ def main(argv=None):
     if a.check:
         with open(a.check) as f:
             old = f.read()
-        if old != text:
-            print('nvxref: the exe does NOT match the fixture %s' % a.check, file=sys.stderr)
+        why = check_fixture(res, old)
+        if why:
+            print('nvxref: the exe does NOT match the fixture %s: %s' % (a.check, why),
+                  file=sys.stderr)
             return 1
-        print('fixture matches: %s' % a.check)
+        print('fixture matches: %s (the same calls; the fixture was read from DOOM 3 %s, '
+              'this exe is %s)' % (a.check, KNOWN_EXES[json.loads(old)['exe']['md5']]['version'],
+                                   'DOOM 3 %s' % res['version'] if res['version']
+                                   else 'not a known build'))
     return 0
 
 

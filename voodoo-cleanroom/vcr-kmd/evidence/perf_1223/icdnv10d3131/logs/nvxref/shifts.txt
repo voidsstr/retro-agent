@@ -1,0 +1,22 @@
+$ python3 -I logs/tools/shifts.py voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10/s0abc/nvxref_listing.log logs/nvxref/check_131.txt
+listing lines: 76 and 76
+lines whose shape differs with addresses masked: 1
+  < size 5832704  md5 7cd77c22b38c223ef1047083e374875a
+  > size 5836800  md5 aeb70394c2fb93a8d16b727c66fcaf38
+small values (enums, offsets) that differ: 0
+shift    +0x0:   2 distinct addresses, old 0x400000-0x401000
+shift  +0x110:   7 distinct addresses, old 0x4aa737-0x4aa78c
+shift  +0x200:  71 distinct addresses, old 0x4b9770-0x4ceda0
+shift  +0x800:   1 distinct addresses, old 0x749f94-0x749f94
+shift  +0xde0:   1 distinct addresses, old 0x50bcf0-0x50bcf0
+shift  +0xf80:   8 distinct addresses, old 0x138ae7c-0x138b3c0
+shift  +0xf90:   4 distinct addresses, old 0x1705ca0-0x1706204
+shift +0x1000:   2 distinct addresses, old 0x74a5a8-0x74a5cc
+shift +0x1078:   7 distinct addresses, old 0x7603bc-0x760444
+shift +0x1160:   1 distinct addresses, old 0x765230-0x765230
+
+$ python3 -I logs/tools/shifts.py logs/nvxref/listing_131_any_md5.txt logs/nvxref/check_131.txt   (the tool at a748a8b3 with --any-md5, against this change's, on the same exe)
+listing lines: 76 and 76
+lines whose shape differs with addresses masked: 0
+small values (enums, offsets) that differ: 0
+shift    +0x0: 104 distinct addresses, old 0x400000-0x1707194

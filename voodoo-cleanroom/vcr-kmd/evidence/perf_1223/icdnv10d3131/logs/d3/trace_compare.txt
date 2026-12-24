@@ -1,0 +1,116 @@
+$ python3 -I logs/tools/segcompare.py --why 8 <run131>/nv10.trace <run132>/nv10.trace voodoo-cleanroom/tools
+A /tmp/claude-1000/s/853737761776/scratchpad/nv10d3131/work/run131/nv10.trace
+B /tmp/claude-1000/s/853737761776/scratchpad/nv10d3131/work/run132/nv10.trace
+records scrubbed as a fixture is
+chunks: 2038 and 2040; records: 4227389 and 4227348; D records: 374881 and 374894
+chunks aligned as equal: 2017 of 2038 and 2040
+chunks outside the alignment: delete A 6, insert B 9, replace A 15, replace B 14
+replaced pairs with equal record counts: 0
+  insert  B chunk   11 from seq    7766:  2754 records, 225 D; its records occur 54x in the two traces
+  insert  B chunk   55 from seq   78386:  2754 records, 225 D; its records occur 54x in the two traces
+  replace A chunk   62 from seq   85541:  4004 records, 396 D; its records occur 5x in the two traces
+  replace B chunk   64 from seq   91049:  4007 records, 398 D; its records occur 7x in the two traces
+  replace A chunk  106 from seq  156099:  4002 records, 395 D; its records occur 8x in the two traces
+  replace B chunk  108 from seq  161610:  4005 records, 397 D; its records occur 20x in the two traces
+  delete  A chunk  216 from seq  336015:  2754 records, 225 D; its records occur 54x in the two traces
+  replace A chunk  225 from seq  348743:  4005 records, 397 D; its records occur 20x in the two traces
+  replace B chunk  226 from seq  351503:  4002 records, 395 D; its records occur 8x in the two traces
+  replace A chunk  328 from seq  512870:   409 records, 105 D; its records occur 1x in the two traces
+  replace B chunk  329 from seq  515627:   406 records, 103 D; its records occur 1x in the two traces
+  insert  B chunk  382 from seq  589716:  2754 records, 225 D; its records occur 54x in the two traces
+  insert  B chunk  521 from seq  796870:  2754 records, 225 D; its records occur 54x in the two traces
+  replace A chunk  530 from seq  807298:  1499 records, 227 D; its records occur 1x in the two traces
+  replace B chunk  533 from seq  815560:  1502 records, 229 D; its records occur 1x in the two traces
+  insert  B chunk  539 from seq  824344:  2754 records, 225 D; its records occur 54x in the two traces
+  replace A chunk  547 from seq  831885:  1368 records, 216 D; its records occur 1x in the two traces
+  replace B chunk  551 from seq  842904:  1371 records, 218 D; its records occur 1x in the two traces
+  replace A chunk  582 from seq  884108:  1490 records, 222 D; its records occur 1x in the two traces
+  replace B chunk  586 from seq  895130:  1487 records, 220 D; its records occur 1x in the two traces
+  delete  A chunk  606 from seq  919622:  2754 records, 225 D; its records occur 54x in the two traces
+  replace A chunk  618 from seq  938211:   999 records, 153 D; its records occur 1x in the two traces
+  replace B chunk  621 from seq  946476:   996 records, 151 D; its records occur 1x in the two traces
+  delete  A chunk  624 from seq  946492:  2754 records, 225 D; its records occur 54x in the two traces
+  insert  B chunk  831 from seq 1260498:  2234 records, 185 D; its records occur 29x in the two traces
+  delete  A chunk 1232 from seq 1901648:  2429 records, 200 D; its records occur 7x in the two traces
+  insert  B chunk 1544 from seq 2439045:  1713 records, 144 D; its records occur 1x in the two traces
+  delete  A chunk 1630 from seq 2626434:  1645 records, 139 D; its records occur 9x in the two traces
+  replace A chunk 1647 from seq 2669607:  2291 records, 317 D; its records occur 1x in the two traces
+  replace B chunk 1649 from seq 2674988:  2292 records, 318 D; its records occur 1x in the two traces
+  insert  B chunk 1655 from seq 2683538:  1645 records, 139 D; its records occur 9x in the two traces
+  replace A chunk 1668 from seq 2719029:  1664 records, 262 D; its records occur 1x in the two traces
+  replace B chunk 1671 from seq 2726056:  1665 records, 263 D; its records occur 1x in the two traces
+  insert  B chunk 1699 from seq 2784283:  1645 records, 139 D; its records occur 9x in the two traces
+  delete  A chunk 1739 from seq 2877124:  1714 records, 145 D; its records occur 1x in the two traces
+  replace A chunk 1989 from seq 4070004:  1022 records, 228 D; its records occur 1x in the two traces
+  replace B chunk 1992 from seq 4076963:  1021 records, 227 D; its records occur 1x in the two traces
+  replace A chunk 2005 from seq 4123966:   900 records, 227 D; its records occur 1x in the two traces
+  replace B chunk 2008 from seq 4130924:   901 records, 228 D; its records occur 1x in the two traces
+  replace A chunk 2026 from seq 4190720:  2813 records, 401 D; its records occur 1x in the two traces
+  replace B chunk 2029 from seq 4197679:  2812 records, 400 D; its records occur 1x in the two traces
+  replace A chunk 2036 from seq 4215808:  4660 records, 388 D; its records occur 1x in the two traces
+  replace A chunk 2037 from seq 4220468:  6921 records, 555 D; its records occur 1x in the two traces
+  replace B chunk 2039 from seq 4222766:  4582 records, 382 D; its records occur 1x in the two traces
+
+$ python3 -I logs/tools/segcompare.py --strict --list 12 --why 40 <run131>/nv10.trace <run132>/nv10.trace voodoo-cleanroom/tools
+A /tmp/claude-1000/s/853737761776/scratchpad/nv10d3131/work/run131/nv10.trace
+B /tmp/claude-1000/s/853737761776/scratchpad/nv10d3131/work/run132/nv10.trace
+strict: records compared unscrubbed
+chunks: 2038 and 2040; records: 4227389 and 4227348; D records: 374881 and 374894
+chunks aligned as equal: 1558 of 2038 and 2040
+chunks outside the alignment: replace A 480, replace B 482
+replaced pairs with equal record counts: 409
+  replace A chunk   11 from seq    7766:  3458 records, 272 D; its records occur 1x in the two traces
+  replace B chunk   11 from seq    7766:  2754 records, 225 D; its records occur 1x in the two traces
+  replace B chunk   12 from seq   10520:  3458 records, 272 D; its records occur 1x in the two traces
+  replace A chunk   13 from seq   12142:   730 records,  64 D; its records occur 1x in the two traces
+  replace A chunk   14 from seq   12872:   595 records,  48 D; its records occur 1x in the two traces
+  replace B chunk   14 from seq   14896:   730 records,  64 D; its records occur 1x in the two traces
+  replace B chunk   15 from seq   15626:   595 records,  48 D; its records occur 1x in the two traces
+  replace A chunk   25 from seq   29469:  2754 records, 225 D; its records occur 1x in the two traces
+  replace A chunk   26 from seq   32223:  3458 records, 272 D; its records occur 1x in the two traces
+  replace B chunk   26 from seq   32223:  2754 records, 225 D; its records occur 1x in the two traces
+  replace B chunk   27 from seq   34977:  3458 records, 272 D; its records occur 1x in the two traces
+  replace A chunk   28 from seq   36599:   730 records,  64 D; its records occur 1x in the two traces
+  ... 950 more
+the first differing record of the first 40 such pairs:
+  A13/B14 record 43 (C): 1 field(s) differ: 0.400186896,0.37603119,0.399830639,1 -> 0.350299895,0.479108006,0.509431303,1
+  A14/B15 record 15 (N): 1 field(s) differ: c1=0.400186896,0.37603119,0.399830639,1 -> 0.350299895,0.479108006,0.509431303,1
+  A25/B26 record 43 (C): 1 field(s) differ: 0.281639338,0.322456658,0.342865258,1 -> 0.280563712,0.321225137,0.341555804,1
+  A26/B27 record 17 (N): 1 field(s) differ: c1=0.281639338,0.322456658,0.342865258,1 -> 0.280563712,0.321225137,0.341555804,1
+  A28/B29 record 43 (C): 1 field(s) differ: 0.200848833,0.229957357,0.244511619,1 -> 0.204941109,0.234642699,0.249493495,1
+  A29/B30 record 15 (N): 1 field(s) differ: c1=0.200848833,0.229957357,0.244511619,1 -> 0.204941109,0.234642699,0.249493495,1
+  A34/B35 record 3875 (S): 1 field(s) differ: cur.col=0.540747464,0.619116724,0.658301234,1 -> 0.538682282,0.616752207,0.65578711,1
+  A42/B43 record 43 (C): 1 field(s) differ: 0.31874302,0.364937693,0.388034999,1 -> 0.355744302,0.407301456,0.433079988,1
+  A43/B44 record 15 (N): 1 field(s) differ: c1=0.31874302,0.364937693,0.388034999,1 -> 0.355744302,0.407301456,0.433079988,1
+  A56/B58 record 43 (C): 1 field(s) differ: 0.268270135,0.307149857,0.326589704,1 -> 0.299169451,0.34252733,0.364206254,1
+  A57/B59 record 15 (N): 1 field(s) differ: c1=0.268270135,0.307149857,0.326589704,1 -> 0.299169451,0.34252733,0.364206254,1
+  A68/B70 record 43 (C): 1 field(s) differ: 0.262267113,0.300276875,0.319281667,1 -> 0.00378451287,0.00433299318,0.0046072327
+  A69/B71 record 17 (N): 1 field(s) differ: c1=0.262267113,0.300276875,0.319281667,1 -> 0.00378451287,0.00433299318,0.0046072327
+  A71/B73 record 43 (C): 1 field(s) differ: 0.200794846,0.229895532,0.244445875,1 -> 0.200989261,0.219779089,0.233689159,1
+  A72/B74 record 15 (N): 1 field(s) differ: c1=0.200794846,0.229895532,0.244445875,1 -> 0.200989261,0.219779089,0.233689159,1
+  A77/B79 record 3875 (S): 1 field(s) differ: cur.col=0.529523373,0.606265903,0.644637108,1 -> 0.0197229385,0.0225813352,0.0240105316,1
+  A83/B85 record 43 (C): 1 field(s) differ: 0.279876947,0.320438862,0.340719759,1 -> 0.283145249,0.324180812,0.344698548,1
+  A84/B86 record 17 (N): 1 field(s) differ: c1=0.279876947,0.320438862,0.340719759,1 -> 0.283145249,0.324180812,0.344698548,1
+  A86/B88 record 43 (C): 1 field(s) differ: 0.212240115,0.242999539,0.258379251,1 -> 0.228033528,0.261081874,0.27760601,1
+  A87/B89 record 15 (N): 1 field(s) differ: c1=0.212240115,0.242999539,0.258379251,1 -> 0.228033528,0.261081874,0.27760601,1
+  A92/B94 record 3875 (S): 1 field(s) differ: cur.col=0.537363708,0.615242541,0.654181898,1 -> 0.543638825,0.622427106,0.661821187,1
+  A100/B102 record 43 (C): 1 field(s) differ: 0.300591499,0.34415549,0.365937442,1 -> 0.311259657,0.356369764,0.378924787,1
+  A101/B103 record 15 (N): 1 field(s) differ: c1=0.300591499,0.34415549,0.365937442,1 -> 0.311259657,0.356369764,0.378924787,1
+  A112/B114 record 43 (C): 1 field(s) differ: 0.27190572,0.321241349,0.34157303,1 -> 0.268114835,0.306972086,0.326400667,1
+  A113/B115 record 17 (N): 1 field(s) differ: c1=0.27190572,0.321241349,0.34157303,1 -> 0.268114835,0.306972086,0.326400667,1
+  A115/B117 record 43 (C): 1 field(s) differ: 0.206544116,0.236478046,0.251444995,1 -> 0.217971846,0.24956198,0.265357018,1
+  A116/B118 record 15 (N): 1 field(s) differ: c1=0.206544116,0.236478046,0.251444995,1 -> 0.217971846,0.24956198,0.265357018,1
+  A121/B123 record 3875 (S): 1 field(s) differ: cur.col=0.538709462,0.616783321,0.655820191,1 -> 0.514780462,0.589386344,0.626689255,1
+  A127/B129 record 43 (C): 1 field(s) differ: 0.280290633,0.32091248,0.341223389,1 -> 0.25984472,0.297503382,0.316332698,1
+  A128/B130 record 17 (N): 1 field(s) differ: c1=0.280290633,0.32091248,0.341223389,1 -> 0.25984472,0.297503382,0.316332698,1
+  A130/B132 record 43 (C): 1 field(s) differ: 0.377514601,0.432226866,0.459582984,1 -> 0.38564682,0.441537678,0.469483107,1
+  A131/B133 record 15 (N): 1 field(s) differ: c1=0.377514601,0.432226866,0.459582984,1 -> 0.38564682,0.441537678,0.469483107,1
+  A136/B138 record 3875 (S): 1 field(s) differ: cur.col=0.538158,0.616151929,0.655148864,1 -> 0.498901814,0.57120645,0.607358754,1
+  A142/B144 record 43 (C): 1 field(s) differ: 0.296677351,0.339674115,0.361172438,1 -> 0.293889791,0.336482525,0.357778877,1
+  A143/B145 record 17 (N): 1 field(s) differ: c1=0.296677351,0.339674115,0.361172438,1 -> 0.293889791,0.336482525,0.357778877,1
+  A145/B147 record 43 (C): 1 field(s) differ: 0.184697032,0.210149229,0.223449796,1 -> 0.203188077,0.232635632,0.247359395,1
+  A146/B148 record 15 (N): 1 field(s) differ: c1=0.184697032,0.210149229,0.223449796,1 -> 0.203188077,0.232635632,0.247359395,1
+  A151/B153 record 3875 (S): 1 field(s) differ: cur.col=0.54530257,0.624331951,0.663846552,1 -> 0.564268351,0.6460464,0.686935365,1
+  A157/B159 record 43 (C): 1 field(s) differ: 0.263779968,0.302008957,0.321123421,1 -> 0.268168449,0.307033449,0.326465935,1
+  A158/B160 record 17 (N): 1 field(s) differ: c1=0.263779968,0.302008957,0.321123421,1 -> 0.268168449,0.307033449,0.326465935,1
+by record type and field: C CombinerParameterfvNV GL_CONSTANT_COLOR1_NV value x17; N c1 x17; S cur.col x6

@@ -1,0 +1,18 @@
+Two key scans, 2026-12-23. Only counts are printed; the key is never copied by a scan.
+
+$ python3 -I voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/s0e/keyscan_s0e.py --key /tmp/claude-1000/s/853737761776/scratchpad/nv10d3131/work/d3/base/doomkey voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10d3131 voodoo-cleanroom/tools/nvxref.py voodoo-cleanroom/tools/nv10s0e_d3wine.sh tests/python/test_nvxref.py tests/python/test_nv10_trace.py voodoo-cleanroom/docs/research/doom3-v5/impl-nv10-design.md
+# 1. The key file was the harness's workdir copy (<work>/d3/base/doomkey, made by its copy step); the rest of the
+# game copy had been deleted, and the workdir was deleted after this scan.
+runs used 2 of 4 (English words skipped), windows 14
+files 38, with a hit 0
+# exit 0
+# 33 of the 38 files were this folder's: all of it but this file and MD5SUMS.
+
+$ python3 -I voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/s0e/keyscan_s0e.py --key /mnt/retro-share/Files/Games-Library/Doom3/base/doomkey voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10d3131 voodoo-cleanroom/tools/nvxref.py voodoo-cleanroom/tools/nv10s0e_d3wine.sh tests/python/test_nvxref.py tests/python/test_nv10_trace.py voodoo-cleanroom/docs/research/doom3-v5/impl-nv10-design.md
+# 2. After the design doc's last edit (two label lines). The key is read in place from the staged tree
+# (/mnt/retro-share, a read-only mount), as S4's final scan read it.
+runs used 2 of 4 (English words skipped), windows 14
+files 40, with a hit 0
+# exit 0
+# 35 of the 40 files are this folder's: all of it, with scan 1's version of this file and the MD5SUMS of
+# that moment; this file and MD5SUMS were then rewritten (this text, and md5sum's).

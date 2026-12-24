@@ -1,0 +1,11 @@
+$ python3 -I logs/tools/treediff.py voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/s0e/game_tree_md5.txt logs/copy/tree_md5.txt
+same (9): base/game00.pk4, base/pak000.pk4, base/pak001.pk4, base/pak002.pk4, base/pak003.pk4, base/pak004.pk4, base/pak005.pk4, base/pak006.pk4, base/pak007.pk4
+changed: DOOM3.exe 7cd77c22 -> aeb70394
+changed: base/game01.pk4 197f85d3 -> 660964d2
+changed: base/game02.pk4 425173e9 -> e8ccd6db
+changed: base/game03.pk4 882c1b0a -> cf84eae1
+changed: base/gamex86.dll e06f4eb6 -> b8fb03be
+changed: base/zz_fleetvideo.pk4 9608103a -> 375789c1
+changed: version.inf a7fb662c -> e84404fc
+added:   base/pak008.pk4 28750b78
+added:   base/zpak003.pk4 ce78bfe8

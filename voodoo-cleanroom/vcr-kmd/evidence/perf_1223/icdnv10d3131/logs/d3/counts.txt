@@ -1,0 +1,19 @@
+$ python3 -I logs/tools/counts.py 131=logs/d3/run131_check.json 132=logs/d3/run132_check.json S4.1=<icdnv10s4>/logs/d3/run1_check.json S4.43=<icdnv10s4>/logs/d3_review/run43_check.json
+key                                131           132          S4.1         S4.43
+records/D                       374881        374894        374916        374867
+draws_nv1                       320007        319988        319987        320009
+kinds/spec                       62313         62326         62325         62313
+kinds/falloff                    65237         65221         65221         65237
+kinds/color                     127221        127220        127220        127222
+light_segments_checked            1772          1774          1775          1771
+totals/draws                   4329471       4330307       4331097       4330103
+p4_line                         799484        799650        799808        799610
+first_pending_error_seq        2438422       2445448       2449381       2441117
+pass                              True          True          True          True
+spec / draws_nv1                0.19472       0.19478       0.19477       0.19472
+131 vs 132: 78 keys differ; totals/draws by 836, records/D by 13, spec by 13
+131 vs S4.1: 78 keys differ; totals/draws by 1626, records/D by 35, spec by 12
+131 vs S4.43: 62 keys differ; totals/draws by 632, records/D by 14, spec by 0
+132 vs S4.1: 50 keys differ; totals/draws by 790, records/D by 22, spec by 1
+132 vs S4.43: 78 keys differ; totals/draws by 204, records/D by 27, spec by 13
+S4.1 vs S4.43: 78 keys differ; totals/draws by 994, records/D by 49, spec by 12

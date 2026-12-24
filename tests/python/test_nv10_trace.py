@@ -76,6 +76,18 @@ pinned (the S2 fixture given S4's acts, _s4):
   * S4's DLL's live run (DOOM 3 demo1 under Wine, logs/d3/ of perf_1223/icdnv10s4), cut to
     tools/fixtures/nv10_live_demo1_s4.trace: every spec draw p4, every check passes, and the
     whole run's lines add up (nothing drawn with source alpha 0, the p4 line = spec).
+
+DOOM 3 1.3.1 (2026-12-23): the library's DOOM3.exe moved from 1.3 to 1.3.1 (a748a8b3) and no
+copy of 1.3 is left. What is pinned:
+  * the harness takes either build, by md5, and names the version in tree_md5.txt, in its
+    copy and check output and in run.txt; it refuses any other exe before it writes anything,
+    and refuses a copy whose exe changed while it was copied; the two builds are the two in
+    tools/nvxref.py KNOWN_EXES;
+  * 1.3 still works with no 1.3 exe on the host: a harness whose 1.3 row names a stand-in's
+    md5 copies and checks that stand-in as DOOM 3 1.3 (and the same for 1.3.1's row);
+  * the live proof (perf_1223/icdnv10d3131): its folder holds what its MD5SUMS say and no game
+    file, DLL or trace; its tree, its two runs of S4's reviewed DLL (26623b36) and its nvxref
+    check name 1.3.1, and both runs pass the checker.
 """
 
 import csv
@@ -83,6 +95,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import subprocess
 
 import pytest
@@ -1462,14 +1475,42 @@ def test_reducer_writes_s3s_programs_line(tmp_path):
 
 HARNESS = os.path.join(TOOLS, 'nv10s0e_d3wine.sh')
 STAGED_EXE = '/mnt/retro-share/Files/Games-Library/Doom3/DOOM3.exe'
-D3_EXE_MD5 = '7cd77c22b38c223ef1047083e374875a'
+# the DOOM3.exe builds the harness takes (= test_doom3_staging's two official md5s)
+D3_EXES = {'7cd77c22b38c223ef1047083e374875a': '1.3',     # the library's until 2026-12-23
+           'aeb70394c2fb93a8d16b727c66fcaf38': '1.3.1'}   # the library's since (a748a8b3)
 STAND_IN_KEY = b'a stand-in, not a key\n'
+NOT_KNOWN = 'is not a DOOM 3 exe this harness knows (md5 %s;'
 
 
-def _harness(*args):
-    p = subprocess.run(['bash', HARNESS] + [str(a) for a in args], capture_output=True,
-                       text=True, timeout=300)
+def _harness(*args, script=HARNESS, env=None):
+    p = subprocess.run(['bash', script] + [str(a) for a in args], capture_output=True,
+                       text=True, timeout=300, env=env)
     return p.returncode, p.stdout + p.stderr
+
+
+def _md5(data):
+    return hashlib.md5(data).hexdigest()
+
+
+def _harness_rows(text):
+    return dict(re.findall(r'^ +([0-9a-f]{32})\) echo ([0-9.]+);;$', text, re.M))
+
+
+def _harness_taking(tmp_path, version, stand_in):
+    """a copy of the harness whose row for that version names the stand-in exe's md5 (the
+    other row as it is): what a run on a kept 1.3 tree meets, with no 1.3 exe on the host"""
+    with open(HARNESS) as f:
+        text = f.read()
+    row = [m for m, v in _harness_rows(text).items() if v == version]
+    assert len(row) == 1, version
+    new = text.replace('    %s) echo %s;;' % (row[0], version),
+                       '    %s) echo %s;;' % (_md5(stand_in), version))
+    assert new.count(_md5(stand_in)) == 1 and _harness_rows(new)[_md5(stand_in)] == version
+    d = tmp_path / ('harness_' + version) / 'tools'
+    d.mkdir(parents=True)
+    script = d / 'nv10s0e_d3wine.sh'
+    script.write_text(new)
+    return str(script)
 
 
 def _tree(root, exe=b'MZ not DOOM 3\n'):
@@ -1521,16 +1562,18 @@ def test_harness_refuses_a_tree_its_copy_step_did_not_make(tmp_path):
     # past the place and the marker: refused at the exe's md5, still before anything is written
     for args in ((icd, inside, work, 7), ('check', inside, work)):
         rc, out = _harness(*args)
-        assert rc == 2 and 'is not the staged 1.3 exe (md5)' in out, out
+        assert rc == 2 and NOT_KNOWN % _md5(b'MZ not DOOM 3\n') in out, out
     os.remove(marker)
     assert {t: _files(t) for t in (inside, outside)} == before
     assert sorted(os.listdir(str(work))) == ['d3', 'link']   # no run7/, no rec/
 
 
 def test_harness_copy_refuses_before_it_writes(tmp_path):
-    src = _tree(tmp_path / 'src')                           # its exe is not DOOM 3 1.3
+    src = _tree(tmp_path / 'src')                   # its exe is neither 1.3 nor 1.3.1
     rc, out = _harness('copy', tmp_path / 'w1', src)
-    assert rc == 2 and 'is not the staged 1.3 exe (md5)' in out, out
+    assert rc == 2 and NOT_KNOWN % _md5(b'MZ not DOOM 3\n') in out, out
+    for m, v in D3_EXES.items():                    # the refusal names what it takes
+        assert "%s's %s" % (v, m) in out, out
     assert os.listdir(str(tmp_path / 'w1')) == []
     mine = tmp_path / 'w2' / 'd3'
     mine.mkdir(parents=True)
@@ -1546,22 +1589,27 @@ def test_harness_copy_makes_the_tree_a_run_accepts(tmp_path):
                     'checked' % STAGED_EXE)
     with open(STAGED_EXE, 'rb') as f:
         exe = f.read()
-    assert hashlib.md5(exe).hexdigest() == D3_EXE_MD5
+    md5 = _md5(exe)
+    assert md5 in D3_EXES, 'the library holds a DOOM3.exe the harness does not take'
+    ver = D3_EXES[md5]
     src = _tree(tmp_path / 'src', exe)          # the staged exe; stand-ins for the rest
     work = tmp_path / 'work'
     rc, out = _harness('copy', work, src)
     assert rc == 0 and 'copied 4 files' in out, out
+    assert out.rstrip().endswith("DOOM3.exe is DOOM 3 %s's" % ver), out
     d3 = str(work / 'd3')
     got = _files(d3)
     marker = got.pop('NV10S0E_TREE').decode().splitlines()
     assert got == _files(src)
     assert marker[0] == 'nv10s0e copy for workdir %s' % os.path.realpath(str(work))
     sums = (work / 'tree_md5.txt').read_text()
-    assert '%s   DOOM3.exe (equal to the source)' % D3_EXE_MD5 in sums
+    assert '%s   DOOM3.exe (equal to the source; DOOM 3 %s)\n' % (md5, ver) in sums
+    assert '%s   DOOM3.exe (equal to the source)\n' % md5 not in sums   # old: no version
     assert '(not recorded)                     base/doomkey (equal to the source)' in sums
     assert hashlib.md5(STAND_IN_KEY).hexdigest() not in sums
     rc, out = _harness('check', d3, work)
     assert rc == 0 and 'is a checked copy for the workdir' in out, out
+    assert out.rstrip().endswith('(DOOM 3 %s)' % ver), out
     rc, out = _harness('copy', work, src)                   # never over a copy
     assert rc == 2 and 'exists' in out, out
     if os.geteuid() == 0:
@@ -1574,6 +1622,65 @@ def test_harness_copy_makes_the_tree_a_run_accepts(tmp_path):
         os.chmod(pak, 0o644)
     assert rc == 1 and 'COPY FAILED: base/pak000.pk4 could not be copied' in out, out
     assert os.listdir(str(tmp_path / 'w3')) == []           # the partial copy is gone
+
+
+def test_harness_knows_the_two_builds_nvxref_knows():
+    with open(HARNESS) as f:
+        text = f.read()
+    assert _harness_rows(text) == D3_EXES
+    N = _load('nvxref_for_the_harness', 'nvxref.py')
+    assert {m: k['version'] for m, k in N.KNOWN_EXES.items()} == D3_EXES
+    # the header's EXES table names both builds, and the run log names the version
+    for m, v in D3_EXES.items():
+        assert re.search(r'^#\s+%s\s+%s\s' % (re.escape(v), m), text, re.M), v
+    assert 'echo "DOOM3.exe $(md5sum < "$TREE/DOOM3.exe" | cut -c1-32) (DOOM 3 $VER)"' in text
+    # old value: one md5 (1.3's), pinned in a variable the copy and check compared against
+    assert 'EXE_MD5=' not in text and 'staged 1.3 exe' not in text
+
+
+def test_harness_takes_either_build_and_records_which(tmp_path):
+    for ver in sorted(set(D3_EXES.values())):
+        stand_in = b'MZ a stand-in for DOOM 3 %s\n' % ver.encode()
+        script = _harness_taking(tmp_path, ver, stand_in)
+        src = _tree(tmp_path / ('src_' + ver), stand_in)
+        # old value: the harness as committed refuses the stand-in (its md5 is no build's)
+        rc, out = _harness('copy', tmp_path / ('plain_' + ver), src)
+        assert rc == 2 and NOT_KNOWN % _md5(stand_in) in out, out
+        work = tmp_path / ('work_' + ver)
+        rc, out = _harness('copy', work, src, script=script)
+        assert rc == 0 and out.rstrip().endswith("DOOM3.exe is DOOM 3 %s's" % ver), out
+        sums = (work / 'tree_md5.txt').read_text()
+        assert '%s   DOOM3.exe (equal to the source; DOOM 3 %s)\n' % (_md5(stand_in), ver) \
+            in sums
+        rc, out = _harness('check', work / 'd3', work, script=script)
+        assert rc == 0 and out.rstrip().endswith('(DOOM 3 %s)' % ver), out
+        # the other build's row still takes only its own md5: a third exe is refused
+        other = _tree(tmp_path / ('third_' + ver), b'MZ a third exe\n')
+        rc, out = _harness('copy', tmp_path / ('w3_' + ver), other, script=script)
+        assert rc == 2 and NOT_KNOWN % _md5(b'MZ a third exe\n') in out, out
+        assert os.listdir(str(tmp_path / ('w3_' + ver))) == []
+
+
+def test_harness_refuses_an_exe_that_changes_while_it_is_copied(tmp_path):
+    stand_in = b'MZ a stand-in for DOOM 3 1.3\n'
+    script = _harness_taking(tmp_path, '1.3', stand_in)
+    src = _tree(tmp_path / 'src', stand_in)
+    shim = tmp_path / 'bin'
+    shim.mkdir()
+    (shim / 'cp').write_text('#!/bin/sh\n'      # a cp that changes DOOM3.exe as it copies it
+                             'case "$1" in */DOOM3.exe) printf x >> "$1";; esac\n'
+                             'exec /bin/cp "$@"\n')
+    os.chmod(str(shim / 'cp'), 0o755)
+    env = dict(os.environ, PATH='%s:%s' % (shim, os.environ.get('PATH', '/usr/bin:/bin')))
+    work = tmp_path / 'work'
+    rc, out = _harness('copy', work, src, script=script, env=env)
+    assert rc == 1, out
+    assert "COPY FAILED: DOOM3.exe changed while it was copied (it is not DOOM 3 1.3's now)" \
+        in out, out
+    assert os.listdir(str(work)) == []                      # the partial copy is gone
+    # the source and its copy were equal (both changed), so the md5 compare alone passed it
+    with open(os.path.join(src, 'DOOM3.exe'), 'rb') as f:
+        assert f.read() == stand_in + b'x'
 
 
 # ---- provenance and the evidence (S0e review F3, F4, F6) -----------------------------------
@@ -1628,6 +1735,61 @@ def test_s0e_evidence_folder_holds_what_its_md5sums_say():
                 assert hashlib.md5(g.read()).hexdigest() == md5, name
     assert len(names) == len(set(names)) and 'README.md' in names and 'mutation.log' in names
     assert sorted(names) == sorted(set(os.listdir(S0E)) - {'MD5SUMS'})
+
+
+# the live proof on DOOM 3 1.3.1 (2026-12-23): S4's reviewed DLL 26623b36 under this harness
+D3131 = os.path.join(REPO, 'voodoo-cleanroom', 'vcr-kmd', 'evidence', 'perf_1223',
+                     'icdnv10d3131')
+
+
+def test_d3131_evidence_folder_holds_what_its_md5sums_say():
+    sums = os.path.join(D3131, 'MD5SUMS')
+    if not os.path.isfile(sums):
+        pytest.skip('%s absent: NOT checked' % sums)
+    names = []
+    with open(sums) as f:
+        for line in f.read().splitlines():
+            if not line.strip() or line.startswith('#'):
+                continue
+            md5, name = line.split(None, 1)
+            name = name.strip()
+            names.append(name)
+            with open(os.path.join(D3131, name), 'rb') as g:
+                assert hashlib.md5(g.read()).hexdigest() == md5, name
+    have = sorted(os.path.relpath(os.path.join(d, n), D3131)
+                  for d, dirs, fs in os.walk(D3131)
+                  if '__pycache__' not in d.split(os.sep) for n in fs)
+    assert len(names) == len(set(names)) and 'README.md' in names
+    assert sorted(names) == sorted(set(have) - {'MD5SUMS'})
+    # nothing of the game, the DLLs or the raw traces was kept
+    for name in have:
+        assert not name.lower().endswith(('.dll', '.exe', '.trace', '.tga', '.dmp', '.pk4')), name
+        assert 'doomkey' not in os.path.basename(name).lower(), name
+
+
+def test_d3131_evidence_records_the_build_each_step_ran_on():
+    log = os.path.join(D3131, 'logs')
+    if not os.path.isdir(log):
+        pytest.skip('%s absent: NOT checked' % log)
+    with open(os.path.join(log, 'copy', 'tree_md5.txt')) as f:
+        tree = f.read()
+    assert ('aeb70394c2fb93a8d16b727c66fcaf38   DOOM3.exe (equal to the source; DOOM 3 1.3.1)'
+            in tree.splitlines())
+    for run in ('run131', 'run132'):
+        with open(os.path.join(log, 'd3', run + '_run.txt')) as f:
+            text = f.read()
+        assert 'DOOM3.exe aeb70394c2fb93a8d16b727c66fcaf38 (DOOM 3 1.3.1)' in text.splitlines()
+        assert 'opengl32.dll in the tree 26623b36a70aae11c9b9b8530ebeac0d' in text.splitlines()
+        assert 'doom3: exited rc=0 after' in text
+        with open(os.path.join(log, 'd3', run + '_check.txt')) as f:
+            assert 'RESULT: PASS' in f.read().splitlines(), run
+        with open(os.path.join(log, 'd3', run + '_check.json')) as f:
+            d = json.load(f)
+        assert d['pass'] is True and d['failed'] == [] and d['stage'] == 'S4', run
+    with open(os.path.join(log, 'nvxref', 'check_131.txt')) as f:
+        text = f.read()
+    assert '  build: DOOM 3 1.3.1 (KNOWN_EXES' in text
+    assert 'fixture matches: ' in text and 'this exe is DOOM 3 1.3.1' in text
 
 
 # ---- S4 (2026-12-23): P4 with the flat mode's lobe -----------------------------------------

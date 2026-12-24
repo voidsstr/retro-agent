@@ -1,0 +1,148 @@
+$ python3 -I logs/tools/fxcompare.py voodoo-cleanroom/tools/fixtures/nv10_live_demo1_s4.trace <scratch>/run131_demo1.trace
+A voodoo-cleanroom/tools/fixtures/nv10_live_demo1_s4.trace
+B <scratch>/run131_demo1.trace
+lines: 1374 and 1374; CRLF: False and False
+body lines that differ once seq and the D counters n/serial/look are window-relative: 1
+  line 1373
+    < T +299062 truncated: RETROGL_NV10_TRACE_MB=1000 reached, nothing after this line is traced
+    > T +310047 truncated: RETROGL_NV10_TRACE_MB=1000 reached, nothing after this line is traced
+header lines: 7 and 7; differing (1-based): [2, 5, 6, 7]
+windows: 6 and 6; each window of B against A:
+  B1 (141 records) view segment of view 1 from its clear, lists -: the same records as A1 (view segment of view 1 from its clear, lists -)
+  B2 (139 records) the tail after the last list of a light segment of view 7: the same records as A2 (the tail after the last list of a light segment of view 7)
+  B3 (72 records) light segment of view 92 from its clear up to the end of a list, lists s LG: the same records as A3 (light segment of view 92 from its clear up to the end of a list, lists s LG)
+  B4 (269 records) light segment of view 93 from its clear, lists s LG LG: the same records as A4 (light segment of view 93 from its clear, lists s LG LG)
+  B5 (662 records) light segment of view 98 from its clear up to the end of a list, lists s LG TA: the same records as A5 (light segment of view 98 from its clear up to the end of a list, lists s LG TA)
+  B6 (65 records) one list of a light segment of view 118: the same records as A6 (one list of a light segment of view 118)
+
+$ python3 -I logs/tools/fxcompare.py voodoo-cleanroom/tools/fixtures/nv10_live_demo1_s4.trace <scratch>/run132_demo1.trace
+A voodoo-cleanroom/tools/fixtures/nv10_live_demo1_s4.trace
+B <scratch>/run132_demo1.trace
+lines: 1374 and 1374; CRLF: False and False
+body lines that differ once seq and the D counters n/serial/look are window-relative: 273
+  line 161
+    < # window: +0-+136, the tail after the last list of a light segment of view 7
+    > # window: +0-+136, the tail after the last list of a light segment of view 13
+  line 301
+    < # window: +0-+69, light segment of view 92 from its clear up to the end of a list, lists s LG
+    > # window: +0-+266, light segment of view 92 from its clear, lists s LG LG
+  line 374
+    < # window: +0-+266, light segment of view 93 from its clear, lists s LG LG
+    > C +70 Enable GL_REGISTER_COMBINERS_NV err=? chg=1
+  line 375
+    < S +-4 blend=on,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD mask=rgb- depth=on,EQUAL,0 stencil=on,GEQUAL,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,GREATER,0.5 cull=on,FRONT u0=2d,MODULATE u1=2d,MODULAT
+    > C +71 CombinerParameteriNV GL_NUM_GENERAL_COMBINERS_NV 1 err=? chg=0
+  line 376
+    < N +-3 num=1 clamp=1 c0=- c1=- s0rgb=GL_TEXTURE0_ARB/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_INVERT_NV/GL_RGB;GL_TEXTURE1_ARB/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_CONSTANT_COLOR1_NV/GL_UNSIGNED
+    > C +72 CombinerOutputNV GL_COMBINER0_NV GL_ALPHA GL_DISCARD_NV GL_DISCARD_NV GL_DISCARD_NV GL_NONE GL_NONE GL_FALSE GL_FALSE GL_FALSE err=? chg=0
+  line 377
+    < K +0 Clear 0x400
+    > C +73 FinalCombinerInputNV GL_VARIABLE_A_NV GL_ZERO GL_UNSIGNED_IDENTITY_NV GL_RGB err=? chg=1
+  line 378
+    < S +1 blend=on,ONE,ZERO,ONE,ZERO,FUNC_ADD mask=---- depth=on,LEQUAL,0 stencil=on,ALWAYS,1,0xff,0xff,KEEP,INCR_WRAP,KEEP stencil.back=on,ALWAYS,0,0xff,0xff,KEEP,DECR_WRAP,KEEP twoside=1 alpha=off,GREATE
+    > C +74 FinalCombinerInputNV GL_VARIABLE_B_NV GL_ZERO GL_UNSIGNED_IDENTITY_NV GL_RGB err=? chg=1
+  line 379
+    < D +2 n=+0 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=---- serial=+0 prims=1 count=492 verts=274
+    > C +75 FinalCombinerInputNV GL_VARIABLE_C_NV GL_ZERO GL_UNSIGNED_IDENTITY_NV GL_RGB err=? chg=0
+  line 380
+    < C +3 Enable GL_REGISTER_COMBINERS_NV err=? chg=1
+    > C +76 FinalCombinerInputNV GL_VARIABLE_D_NV GL_ZERO GL_UNSIGNED_IDENTITY_NV GL_RGB err=? chg=0
+  line 381
+    < C +4 CombinerParameteriNV GL_NUM_GENERAL_COMBINERS_NV 1 err=? chg=0
+    > C +77 FinalCombinerInputNV GL_VARIABLE_G_NV GL_TEXTURE0_ARB GL_UNSIGNED_IDENTITY_NV GL_ALPHA err=? chg=1
+header lines: 7 and 7; differing (1-based): [2, 5, 6, 7]
+windows: 6 and 6; each window of B against A:
+  B1 (141 records) view segment of view 1 from its clear, lists -: the same records as A1 (view segment of view 1 from its clear, lists -)
+  B2 (139 records) the tail after the last list of a light segment of view 13: the same records as A2 (the tail after the last list of a light segment of view 7)
+  B3 (269 records) light segment of view 92 from its clear, lists s LG LG: NOT a window of A
+  B4 (72 records) light segment of view 93 from its clear up to the end of a list, lists s LG: NOT a window of A
+  B5 (662 records) light segment of view 98 from its clear up to the end of a list, lists s LG TA: the same records as A5 (light segment of view 98 from its clear up to the end of a list, lists s LG TA)
+  B6 (65 records) one list of a light segment of view 118: the same records as A6 (one list of a light segment of view 118)
+
+$ python3 -I logs/tools/fxcompare.py <scratch>/run131_demo1.trace <scratch>/run132_demo1.trace
+A <scratch>/run131_demo1.trace
+B <scratch>/run132_demo1.trace
+lines: 1374 and 1374; CRLF: False and False
+body lines that differ once seq and the D counters n/serial/look are window-relative: 273
+  line 161
+    < # window: +0-+136, the tail after the last list of a light segment of view 7
+    > # window: +0-+136, the tail after the last list of a light segment of view 13
+  line 301
+    < # window: +0-+69, light segment of view 92 from its clear up to the end of a list, lists s LG
+    > # window: +0-+266, light segment of view 92 from its clear, lists s LG LG
+  line 374
+    < # window: +0-+266, light segment of view 93 from its clear, lists s LG LG
+    > C +70 Enable GL_REGISTER_COMBINERS_NV err=? chg=1
+  line 375
+    < S +-4 blend=on,DST_ALPHA,ONE,DST_ALPHA,ONE,FUNC_ADD mask=rgb- depth=on,EQUAL,0 stencil=on,GEQUAL,128,0xff,0xff,KEEP,KEEP,KEEP twoside=0 alpha=off,GREATER,0.5 cull=on,FRONT u0=2d,MODULATE u1=2d,MODULAT
+    > C +71 CombinerParameteriNV GL_NUM_GENERAL_COMBINERS_NV 1 err=? chg=0
+  line 376
+    < N +-3 num=1 clamp=1 c0=- c1=- s0rgb=GL_TEXTURE0_ARB/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_ZERO/GL_UNSIGNED_INVERT_NV/GL_RGB;GL_TEXTURE1_ARB/GL_UNSIGNED_IDENTITY_NV/GL_RGB;GL_CONSTANT_COLOR1_NV/GL_UNSIGNED
+    > C +72 CombinerOutputNV GL_COMBINER0_NV GL_ALPHA GL_DISCARD_NV GL_DISCARD_NV GL_DISCARD_NV GL_NONE GL_NONE GL_FALSE GL_FALSE GL_FALSE err=? chg=0
+  line 377
+    < K +0 Clear 0x400
+    > C +73 FinalCombinerInputNV GL_VARIABLE_A_NV GL_ZERO GL_UNSIGNED_IDENTITY_NV GL_RGB err=? chg=1
+  line 378
+    < S +1 blend=on,ONE,ZERO,ONE,ZERO,FUNC_ADD mask=---- depth=on,LEQUAL,0 stencil=on,ALWAYS,1,0xff,0xff,KEEP,INCR_WRAP,KEEP stencil.back=on,ALWAYS,0,0xff,0xff,KEEP,DECR_WRAP,KEEP twoside=1 alpha=off,GREATE
+    > C +74 FinalCombinerInputNV GL_VARIABLE_B_NV GL_ZERO GL_UNSIGNED_IDENTITY_NV GL_RGB err=? chg=1
+  line 379
+    < D +2 n=+0 nv=0 kind=- var=- why=- act=hw key=- raw=- soft=- look=- miss=- fb=0x0 d3=0 mask=---- serial=+0 prims=1 count=492 verts=274
+    > C +75 FinalCombinerInputNV GL_VARIABLE_C_NV GL_ZERO GL_UNSIGNED_IDENTITY_NV GL_RGB err=? chg=0
+  line 380
+    < C +3 Enable GL_REGISTER_COMBINERS_NV err=? chg=1
+    > C +76 FinalCombinerInputNV GL_VARIABLE_D_NV GL_ZERO GL_UNSIGNED_IDENTITY_NV GL_RGB err=? chg=0
+  line 381
+    < C +4 CombinerParameteriNV GL_NUM_GENERAL_COMBINERS_NV 1 err=? chg=0
+    > C +77 FinalCombinerInputNV GL_VARIABLE_G_NV GL_TEXTURE0_ARB GL_UNSIGNED_IDENTITY_NV GL_ALPHA err=? chg=1
+header lines: 7 and 7; differing (1-based): [2, 5, 6, 7]
+windows: 6 and 6; each window of B against A:
+  B1 (141 records) view segment of view 1 from its clear, lists -: the same records as A1 (view segment of view 1 from its clear, lists -)
+  B2 (139 records) the tail after the last list of a light segment of view 13: the same records as A2 (the tail after the last list of a light segment of view 7)
+  B3 (269 records) light segment of view 92 from its clear, lists s LG LG: NOT a window of A
+  B4 (72 records) light segment of view 93 from its clear up to the end of a list, lists s LG: NOT a window of A
+  B5 (662 records) light segment of view 98 from its clear up to the end of a list, lists s LG TA: the same records as A5 (light segment of view 98 from its clear up to the end of a list, lists s LG TA)
+  B6 (65 records) one list of a light segment of view 118: the same records as A6 (one list of a light segment of view 118)
+
+reduced traces (not kept; deleted with the scratch):
+  run131_demo1.trace: 318024 bytes, md5 169d15e09deca2cb819d1911792eb6a8
+  run132_demo1.trace: 318105 bytes, md5 0a4d76715ca9e2b8a9a1820968e452d7
+  the S4 fixture: 318024 bytes, md5 7f0746c378363912263a8dd895f06193
+
+$ python3 -I logs/tools/windiff.py voodoo-cleanroom/tools/fixtures/nv10_live_demo1_s4.trace <scratch>/run132_demo1.trace 4 3
+A4 light segment of view 93 from its clear, lists s LG LG (269 records) against B3 light segment of view 92 from its clear, lists s LG LG (269 records)
+  5 record(s) differ
+   @@ -16 +16 @@
+   -D +13 n=+1 nv=1 kind=falloff var=- why=s2 act=p1 key=f0e4df95 raw=0x0 soft=0 look=+0 miss=4 fb=0x0 d3=6 mask=---a serial=+4 prims=1 count=204 verts=52
+   +D +13 n=+1 nv=1 kind=falloff var=- why=s2 act=p1 key=f0e4df95 raw=0x0 soft=0 look=+0 miss=4 fb=0x0 d3=6 mask=---a serial=+4 prims=1 count=342 verts=75
+   @@ -24 +24 @@
+   -D +21 n=+2 nv=1 kind=bump_l var=- why=s2 act=p2 key=8ff2f1e7 raw=0x0 soft=0 look=+1 miss=4 fb=0x0 d3=1 mask=---a serial=+8 prims=1 count=204 verts=52
+   +D +21 n=+2 nv=1 kind=bump_l var=- why=s2 act=p2 key=8ff2f1e7 raw=0x0 soft=0 look=+1 miss=4 fb=0x0 d3=1 mask=---a serial=+8 prims=1 count=342 verts=75
+   @@ -39 +39 @@
+   -D +36 n=+3 nv=1 kind=color var=ignore why=s2 act=p35 key=a3b0e3f1 raw=0x0 soft=0 look=+2 miss=4 fb=0x0 d3=9 mask=rgb- serial=+14 prims=1 count=204 verts=52
+   +D +36 n=+3 nv=1 kind=color var=ignore why=s2 act=p35 key=a3b0e3f1 raw=0x0 soft=0 look=+2 miss=4 fb=0x0 d3=9 mask=rgb- serial=+14 prims=1 count=342 verts=75
+   @@ -56 +56 @@
+   -D +53 n=+4 nv=1 kind=spec var=- why=s2 act=p4 key=20b75b78 raw=0x0 soft=0 look=+3 miss=4 fb=0x0 d3=10 mask=---a serial=+22 prims=1 count=204 verts=52
+   +D +53 n=+4 nv=1 kind=spec var=- why=s2 act=p4 key=20b75b78 raw=0x0 soft=0 look=+3 miss=4 fb=0x0 d3=10 mask=---a serial=+22 prims=1 count=342 verts=75
+   @@ -71 +71 @@
+   -D +68 n=+5 nv=1 kind=color var=ignore why=s2 act=p35 key=a3b0e3f1 raw=0x0 soft=0 look=+4 miss=4 fb=0x0 d3=9 mask=rgb- serial=+30 prims=1 count=204 verts=52
+   +D +68 n=+5 nv=1 kind=color var=ignore why=s2 act=p35 key=a3b0e3f1 raw=0x0 soft=0 look=+4 miss=4 fb=0x0 d3=9 mask=rgb- serial=+30 prims=1 count=342 verts=75
+
+$ python3 -I logs/tools/windiff.py voodoo-cleanroom/tools/fixtures/nv10_live_demo1_s4.trace <scratch>/run132_demo1.trace 3 4
+A3 light segment of view 92 from its clear up to the end of a list, lists s LG (72 records) against B4 light segment of view 93 from its clear up to the end of a list, lists s LG (72 records)
+  5 record(s) differ
+   @@ -16 +16 @@
+   -D +13 n=+1 nv=1 kind=falloff var=- why=s2 act=p1 key=f0e4df95 raw=0x0 soft=0 look=+0 miss=4 fb=0x0 d3=6 mask=---a serial=+4 prims=1 count=342 verts=75
+   +D +13 n=+1 nv=1 kind=falloff var=- why=s2 act=p1 key=f0e4df95 raw=0x0 soft=0 look=+0 miss=4 fb=0x0 d3=6 mask=---a serial=+4 prims=1 count=204 verts=52
+   @@ -24 +24 @@
+   -D +21 n=+2 nv=1 kind=bump_l var=- why=s2 act=p2 key=8ff2f1e7 raw=0x0 soft=0 look=+1 miss=4 fb=0x0 d3=1 mask=---a serial=+8 prims=1 count=342 verts=75
+   +D +21 n=+2 nv=1 kind=bump_l var=- why=s2 act=p2 key=8ff2f1e7 raw=0x0 soft=0 look=+1 miss=4 fb=0x0 d3=1 mask=---a serial=+8 prims=1 count=204 verts=52
+   @@ -39 +39 @@
+   -D +36 n=+3 nv=1 kind=color var=ignore why=s2 act=p35 key=a3b0e3f1 raw=0x0 soft=0 look=+2 miss=4 fb=0x0 d3=9 mask=rgb- serial=+14 prims=1 count=342 verts=75
+   +D +36 n=+3 nv=1 kind=color var=ignore why=s2 act=p35 key=a3b0e3f1 raw=0x0 soft=0 look=+2 miss=4 fb=0x0 d3=9 mask=rgb- serial=+14 prims=1 count=204 verts=52
+   @@ -56 +56 @@
+   -D +53 n=+4 nv=1 kind=spec var=- why=s2 act=p4 key=20b75b78 raw=0x0 soft=0 look=+3 miss=4 fb=0x0 d3=10 mask=---a serial=+22 prims=1 count=342 verts=75
+   +D +53 n=+4 nv=1 kind=spec var=- why=s2 act=p4 key=20b75b78 raw=0x0 soft=0 look=+3 miss=4 fb=0x0 d3=10 mask=---a serial=+22 prims=1 count=204 verts=52
+   @@ -71 +71 @@
+   -D +68 n=+5 nv=1 kind=color var=ignore why=s2 act=p35 key=a3b0e3f1 raw=0x0 soft=0 look=+4 miss=4 fb=0x0 d3=9 mask=rgb- serial=+30 prims=1 count=342 verts=75
+   +D +68 n=+5 nv=1 kind=color var=ignore why=s2 act=p35 key=a3b0e3f1 raw=0x0 soft=0 look=+4 miss=4 fb=0x0 d3=9 mask=rgb- serial=+30 prims=1 count=204 verts=52
+

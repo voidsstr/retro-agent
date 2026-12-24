@@ -1,0 +1,7 @@
+$ diff voodoo-cleanroom/tools/fixtures/nv10_retail_calls.json <scratch>/fx131.json   (fx131.json: the fixture nvxref.py at a748a8b3 wrote from 1.3.1 with --any-md5 --json)
+4c4
+<  "exe": {"file": "DOOM3.exe", "md5": "7cd77c22b38c223ef1047083e374875a", "size": 5832704},
+---
+>  "exe": {"file": "DOOM3.exe", "md5": "aeb70394c2fb93a8d16b727c66fcaf38", "size": 5836800},
+diff rc=1
+fx131.json: 7718 bytes, md5 791e9e07a372fa73de3df1c690c55341 (not kept); the committed fixture: 7718 bytes, md5 faecc48ac505722283415b3da746da03

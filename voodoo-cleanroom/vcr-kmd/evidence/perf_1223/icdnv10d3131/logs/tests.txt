@@ -1,0 +1,35 @@
+Tests, 2026-12-23, in the worktree (branch worktree-nv10d3131, from a748a8b3), with every file of this change
+staged by explicit path. Run before this file, logs/keyscan.txt and the final MD5SUMS were written; the same
+commands were run again on the final staged tree (counts in the commit message).
+
+$ python3 -m pytest tests/python/test_nvxref.py tests/python/test_nv10_trace.py
+........................................................................ [ 26%]
+........................................................................ [ 53%]
+........................................................................ [ 80%]
+......................................................                   [100%]
+270 passed in 4.80s
+
+$ python3 -m pytest tests/python/test_nv10*.py      (the glob matches test_nv10_trace.py alone)
+........................................................................ [ 28%]
+........................................................................ [ 56%]
+........................................................................ [ 84%]
+.......................................                                  [100%]
+255 passed in 2.66s
+
+$ python3 -m pytest tests/python/test_no_committed_secrets.py
+.......                                                                  [100%]
+7 passed in 125.36s (0:02:05)
+
+$ python3 -m pytest tests/python/test_icd_nv10_source.py tests/python/test_doom3_staging.py tests/python/test_v56k_doom3_key.py   (not asked for: the other files that name the fixture or the exe)
+...........ss........ss.....ss............ss...s............ss.........s [ 61%]
+ss...........................................                            [100%]
+=========================== short test summary info ============================
+SKIPPED [2] tests/python/test_icd_nv10_source.py:820: /home/voidsstr/development/retro-agent/.claude/worktrees/nv10d3131/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10/opengl32_retail_v0.1.107-nv10_3451e92b.dll absent (it is never committed) - the candidate DLL was NOT checked
+SKIPPED [2] tests/python/test_icd_nv10_source.py:1317: /home/voidsstr/development/retro-agent/.claude/worktrees/nv10d3131/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/opengl32_retail_v0.1.107-nv10_eb55aa08.dll absent (it is never committed) - that S2 DLL was NOT checked
+SKIPPED [2] tests/python/test_icd_nv10_source.py:1317: /home/voidsstr/development/retro-agent/.claude/worktrees/nv10d3131/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/opengl32_retail_v0.1.107-nv10_16d935a0.dll absent (it is never committed) - that S2 DLL was NOT checked
+SKIPPED [2] tests/python/test_icd_nv10_source.py:1317: /home/voidsstr/development/retro-agent/.claude/worktrees/nv10d3131/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/opengl32_retail_v0.1.107-nv10_aed1d79c.dll absent (it is never committed) - that S2 DLL was NOT checked
+SKIPPED [1] tests/python/test_icd_nv10_source.py:1317: /home/voidsstr/development/retro-agent/.claude/worktrees/nv10d3131/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/opengl32_retail_v0.1.107-nv10_65630394.dll absent (it is never committed) - that S2 DLL was NOT checked
+SKIPPED [2] tests/python/test_icd_nv10_source.py:1317: /home/voidsstr/development/retro-agent/.claude/worktrees/nv10d3131/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s4/opengl32_retail_v0.1.107-nv10_2f1a1a9c.dll absent (it is never committed) - that S2 DLL was NOT checked
+SKIPPED [3] tests/python/test_icd_nv10_source.py:1317: /home/voidsstr/development/retro-agent/.claude/worktrees/nv10d3131/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icdnv10s4/opengl32_retail_v0.1.107-nv10_26623b36.dll absent (it is never committed) - that S2 DLL was NOT checked
+103 passed, 14 skipped in 13.06s
+# the 14 skips: DLLs that are never committed, so this worktree has none of them

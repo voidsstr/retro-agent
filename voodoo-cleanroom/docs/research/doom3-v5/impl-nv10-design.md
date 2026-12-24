@@ -13,11 +13,12 @@ Design only, 2026-12-22. No code was written and nothing ran on `.124`.
 
 **Labels.** **[M]** measured, on `.124` (a named run) or on the dev host (a named tool). **[S]** read
 from source, with a cite. **[I]** inferred: reasoning or a host model, not a measurement.
+**[V]** (Appendix B.1, 2026-12-23) verified on the dev host by the tool named.
 
 | source | what it is |
 |---|---|
 | GPL | id Software's DOOM 3 GPL release, commit `a9c49da5afb18201d31e3f0a429a037e56ce2b9a`. Files are under `neo/renderer/` unless named otherwise. Cites read `file#Lnnn`. It was read only to learn which GL calls the game makes. No code or comment from it is copied here, and none may go into our files. |
-| retail | `/mnt/retro-share/Files/Games-Library/Doom3/DOOM3.exe` (1.3), 5,832,704 bytes, md5 `7cd77c22b38c223ef1047083e374875a`. Disassembled in place, without making a copy (Appendix B). |
+| retail | `/mnt/retro-share/Files/Games-Library/Doom3/DOOM3.exe` (1.3), 5,832,704 bytes, md5 `7cd77c22b38c223ef1047083e374875a`. Disassembled in place, without making a copy (Appendix B). Since 2026-12-23 (`a748a8b3`) that path holds 1.3.1: 5,836,800 bytes, md5 `aeb70394c2fb93a8d16b727c66fcaf38`. Its addresses are in Appendix B.1. |
 | spec | `NV_register_combiners` from the Khronos OpenGL registry. |
 | ICD | `voodoo-cleanroom/build/retro3dfx-gl` at HEAD `088f007` (the 0.1.105 texround candidate). Paths are under `src/mesa/drivers/glide/` unless named otherwise. |
 | Glide | `voodoo-cleanroom/build/retro3dfx-glide-094i/glide3x/h5/glide3/src/`. |
@@ -233,6 +234,8 @@ These passes use common code with combiners disabled. Our ICD already draws them
 Disassembly of the retail exe found the seven pointer globals and the interaction function. Its five
 call sequences match §2.2 to §2.7 argument for argument. That includes the dead stage-1 RGB output in
 P4, and the third vertex-colour variant (`ZERO`) in P3 and P5. [M, Appendix B]
+
+1.3.1 issues the same calls, argument for argument, at addresses 0x200 higher. [V, Appendix B.1]
 
 What it does **not** prove: the `GL_State` bits, the texgen planes and the texcoord pointers of the
 retail build. Those come from the GPL source [S]. The ICD-side recorder (§5.1) checks them against the
@@ -1006,6 +1009,83 @@ Also used: `GL_RGB` 0x1907, `GL_ALPHA` 0x1906, `GL_BLUE` 0x1905, `TEXTURE0_ARB` 
 | 0x4bef61-0x4bf1da | P3, P5 | 1 general combiner; A `TEX0`; B `PRIMARY` id, `PRIMARY` inv or `ZERO` inv; C `TEX1`; D C1; out `SPARE0`, `SPARE1`; final A `SPARE1`, B `SPARE0`, C, D, G `ZERO`; C1 set per light stage at 0x4bf1da |
 | 0x4bf2d7, 0x4bf2fe | list | enable and disable of 0x8522 |
 | from 0x4bf4b1 | | the NV20 back end begins: not used here |
+
+### B.1 Addendum, 2026-12-23: DOOM 3 1.3.1
+
+Labels in this addendum: **[V]** verified on the dev host by the tool named. **[I]** inferred.
+
+**Why.** Commit `a748a8b3` moved the library's `DOOM3.exe` from 1.3 to 1.3.1: 5,836,800 bytes, md5
+`aeb70394c2fb93a8d16b727c66fcaf38` [V]. No copy of the 1.3 exe is left. So 1.3's values below come
+from Appendix B and from S0a's listing, and cannot be measured again.
+
+**Method.**
+- `voodoo-cleanroom/tools/nvxref.py` with S0a's rules, run on the share's exe in place, with no copy
+  made. First with `--any-md5`, before its table knew the build. Then with the table [V].
+- Its listing was paired line by line with S0a's 1.3 listing,
+  `vcr-kmd/evidence/perf_1222/icdnv10/s0abc/nvxref_listing.log` [V].
+- Evidence: `vcr-kmd/evidence/perf_1223/icdnv10d3131/logs/nvxref/`.
+
+**Result.**
+- Both listings have 76 lines. With every address masked, only the size and md5 line differs.
+  Enums and stack offsets are equal [V].
+- So every call and every argument is the same, in the same order. `nvxref.py --check` passes
+  against the 1.3 fixture `nv10_retail_calls.json` [V].
+- Every address moved by one of nine shifts. The renderer's code, 0x4b9770-0x4ceda0 in 1.3, moved
+  by +0x200 [V].
+
+**Data and imports** (* = from S0a's listing; the rest of the 1.3 column is Appendix B's):
+
+| what | 1.3 | 1.3.1 | shift |
+|---|---|---|---|
+| `.text` end | 0x749f94* | 0x74a794 | +0x800 |
+| pointer globals, `fv` … `Final` | 0x138b3c0 … 0x138b3a8 | 0x138c340 … 0x138c328 | +0xf80 |
+| A's constant 0 vector | 0x138ae7c | 0x138bdfc | +0xf80 |
+| the resolver called after each name push | 0x50bcf0* | 0x50cad0 | +0xde0 |
+| entry-point name strings, `fv` … `Final` | 0x760444 … 0x7603bc* | 0x7614bc … 0x761434 | +0x1078 |
+| their pushes | 0x4aa737 … 0x4aa78c* | 0x4aa847 … 0x4aa89c | +0x110 |
+| the anchor string | 0x765230 | 0x766390 | +0x1160 |
+| `opengl32` IAT slots of `glEnable`, `glDisable` | 0x74a5cc, 0x74a5a8* | 0x74b5cc, 0x74b5a8 | +0x1000 |
+| the pointer slots they lead to | 0x1705ca0 … 0x1706204* | 0x1706c30 … 0x1707194 | +0xf90 |
+
+**The renderer's code** (all +0x200):
+
+| what | 1.3 | 1.3.1 |
+|---|---|---|
+| anchor push | 0x4be4a2 | 0x4be6a2 |
+| interaction function | 0x4be440-0x4bf2cc*, 933 instructions* | 0x4be640-0x4bf4cc, 933 instructions |
+| its tail call | 0x4bf2bf → 0x4cde20* | 0x4bf4bf → 0x4ce020 |
+| A | 0x4be72c-0x4be894; constant 0 set at 0x4be73c* | 0x4be92c-0x4bea94; set at 0x4be93c |
+| P1 | 0x4be93a-0x4be9d9 | 0x4beb3a-0x4bebd9 |
+| P2 | 0x4bea7b-0x4beb06 | 0x4bec7b-0x4bed06 |
+| P4 | 0x4bec68-0x4bee21 | 0x4bee68-0x4bf021 |
+| P3, P5 | 0x4bef61-0x4bf1da | 0x4bf161-0x4bf3da |
+| P3/P5's three B inputs | 0x4befb1, 0x4befe2, 0x4bf006* | 0x4bf1b1, 0x4bf1e2, 0x4bf206 |
+| C1, set per light stage | 0x4bf1da | 0x4bf3da |
+| list: enable, call, disable | 0x4bf2d7, 0x4be440, 0x4bf2fe | 0x4bf4d7, 0x4be640, 0x4bf4fe |
+| the other enable of 0x8522 (not this list) | 0x4c03a6* | 0x4c05a6 |
+| the NV20 back end begins | 0x4bf4b1 | 0x4bf6b1 |
+
+At 0x4bf6b1, 1.3.1 has `push 3; push 0x854e; call [0x138c334]`: `CombinerParameteriNV(
+NUM_GENERAL_COMBINERS_NV, 3)` [V].
+
+**How the tools use it.**
+- `nvxref.py` `KNOWN_EXES` holds both builds: md5, size, version and these addresses.
+- An md5 that is neither build's is refused before the PE is parsed. A known md5 must give exactly
+  its entry's addresses, or the tool refuses [V: `tests/python/test_nvxref.py`].
+- The fixture stays 1.3's file. S0a's MD5SUMS records it, and no 1.3 exe is left to write it again.
+  `--check` compares the calls alone [V].
+- The S0e harness, `tools/nv10s0e_d3wine.sh`, takes either exe. `tree_md5.txt` and `run.txt` name
+  the version [V: `tests/python/test_nv10_trace.py`].
+
+**Live.** S4's reviewed ICD (`26623b36`) played demo1 on a 1.3.1 tree under the harness, twice. Every
+check of `nv10_trace_check.py` passes. The reduced trace holds the S4 fixture's six windows, once
+sequence numbers and the run-wide draw counters are made window-relative. Whole-run counts differ
+between 1.3 and 1.3.1 by no more than between two runs of one build [V: the evidence folder above,
+`logs/d3/`].
+
+**[I]** 1.3.1 changed code before the entry-point lookups (their pushes moved +0x110), between them
+and the renderer (+0x200 from there on), and after the renderer (+0xde0 at the resolver). It did not
+change the renderer: every renderer address moved by the same +0x200.
 
 ## Appendix C. The host model [I]
 

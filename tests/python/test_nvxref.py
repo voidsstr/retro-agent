@@ -11,9 +11,16 @@ What is pinned:
   * the fixture holds enum arguments only (no addresses, no code bytes);
   * the fixture equals the call lists of design section 2, pass by pass, under
     the reading convention stated at SECTION2 below;
-  * the share's exe, analysed now, equals the fixture byte for byte, and the
-    addresses the analysis finds equal Appendix B's (skips LOUDLY when the share
-    is not mounted, or pefile / capstone are missing);
+  * the share's exe, analysed now, holds the fixture's calls, and the
+    addresses the analysis finds equal its build's KNOWN_EXES entry (skips
+    LOUDLY when the share is not mounted, or pefile / capstone are missing);
+  * the two builds (2026-12-23): the library moved from 1.3 to 1.3.1 and no
+    copy of 1.3 is left. KNOWN_EXES holds both; its 1.3 entry is Appendix B's
+    (and the S0a listing's), its 1.3.1 entry is the Appendix B addendum's.
+    The fixture stays 1.3's file and the check compares the calls alone; an
+    md5 no entry has is refused before the PE is parsed, a claim of one build
+    on another build's file is refused, and a build whose addresses are not
+    its entry's is refused;
   * the three method rules that a scratch script got wrong or could get wrong,
     on synthetic code and on the real exe: the call-first pointer rule, the
     predecessor walk through P3/P5's shared pushes, and the function region
@@ -28,6 +35,7 @@ Each test asserts the right value and the old (buggy) one.
 import importlib.util
 import json
 import os
+import re
 import struct
 
 import pytest
@@ -40,6 +48,7 @@ FIXTURE = os.path.join(REPO, 'voodoo-cleanroom', 'tools', 'fixtures',
 SHARE_LIB = '/mnt/retro-share/Files/Games-Library'
 EXE = SHARE_LIB + '/Doom3/DOOM3.exe'
 OFFICIAL_1_3_MD5 = '7cd77c22b38c223ef1047083e374875a'   # = test_doom3_staging's
+OFFICIAL_1_3_1_MD5 = 'aeb70394c2fb93a8d16b727c66fcaf38'   # = test_doom3_staging's
 
 
 def _tool():
@@ -229,7 +238,12 @@ def _enum_only_problems(fx):
 def test_fixture_holds_enum_arguments_only():
     fx = _fixture()
     assert fx['schema'] == 'nvxref/1'
+    # the fixture stays the file S0a read from 1.3 (its md5 is recorded in
+    # perf_1222/icdnv10/s0abc/MD5SUMS); its exe block is 1.3's table entry
     assert fx['exe'] == {'file': 'DOOM3.exe', 'md5': OFFICIAL_1_3_MD5, 'size': 5832704}
+    k = N.KNOWN_EXES[fx['exe']['md5']]
+    assert (k['version'], k['file'], k['size']) == ('1.3', 'DOOM3.exe', 5832704)
+    assert fx['what'].startswith('GL_NV_register_combiners calls of DOOM 3 1.3 (NV10')
     assert _enum_only_problems(fx) == []
     # old value: the scratch listing printed addresses with the calls; a
     # fixture carrying one (A's constant pointer, 0x138ae7c) must be refused
@@ -272,6 +286,51 @@ APPENDIX_B_POINTERS = {
 APPENDIX_B_RANGES = {'A': (0x4be72c, 0x4be894), 'P1': (0x4be93a, 0x4be9d9),
                      'P2': (0x4bea7b, 0x4beb06), 'P4': (0x4bec68, 0x4bee21),
                      'P3/P5': (0x4bef61, 0x4bf1da)}
+# the rest of Appendix B (the anchor, the list function, C1's call), and what
+# only the S0a listing has (perf_1222/icdnv10/s0abc/nvxref_listing.log): the
+# resolver, the function's end and tail call, A's constant, P3/P5's B inputs
+APPENDIX_B_REST = {'anchor': (0x765230, 0x4be4a2), 'list': (0x4bf2d7, 0x4be440, 0x4bf2fe),
+                   'loop_calls': (0x4bf1da,)}
+S0A_LISTING_1_3 = {'resolver': 0x50bcf0,
+                   'function': (0x4be440, 0x4bf2cc, ((0x4bf2bf, 0x4cde20),)),
+                   'const0': (0x4be73c, 0x138ae7c),
+                   'alternatives': ((0x4befb1, 0x4befe2, 0x4bf006),)}
+# design Appendix B, the 1.3.1 addendum (measured 2026-12-23), transcribed
+ADDENDUM_1_3_1 = {
+    'pointers': {'CombinerParameterfvNV': 0x138c340, 'CombinerParameterivNV': 0x138c33c,
+                 'CombinerParameterfNV': 0x138c338, 'CombinerParameteriNV': 0x138c334,
+                 'CombinerInputNV': 0x138c330, 'CombinerOutputNV': 0x138c32c,
+                 'FinalCombinerInputNV': 0x138c328},
+    'resolver': 0x50cad0,
+    'anchor': (0x766390, 0x4be6a2),
+    'list': (0x4bf4d7, 0x4be640, 0x4bf4fe),
+    'function': (0x4be640, 0x4bf4cc, ((0x4bf4bf, 0x4ce020),)),
+    'passes': {'A': (0x4be92c, 0x4bea94), 'P1': (0x4beb3a, 0x4bebd9),
+               'P2': (0x4bec7b, 0x4bed06), 'P4': (0x4bee68, 0x4bf021),
+               'P3/P5': (0x4bf161, 0x4bf3da)},
+    'const0': (0x4be93c, 0x138bdfc),
+    'alternatives': ((0x4bf1b1, 0x4bf1e2, 0x4bf206),),
+    'loop_calls': (0x4bf3da,),
+}
+# a CFG with no function region follows the tail jump into the next function:
+# (its last instruction's end, instructions) per build - the old values below
+LOOSE_CFG = {OFFICIAL_1_3_MD5: (0x4cde59, 947), OFFICIAL_1_3_1_MD5: (0x4ce059, 947)}
+
+
+def test_known_exes_are_appendix_b_and_its_addendum():
+    assert {m: (k['version'], k['size']) for m, k in N.KNOWN_EXES.items()} == {
+        OFFICIAL_1_3_MD5: ('1.3', 5832704), OFFICIAL_1_3_1_MD5: ('1.3.1', 5836800)}
+    a13 = N.KNOWN_EXES[OFFICIAL_1_3_MD5]['addresses']
+    assert a13 == dict(pointers=APPENDIX_B_POINTERS, passes=APPENDIX_B_RANGES,
+                       **APPENDIX_B_REST, **S0A_LISTING_1_3)
+    a131 = N.KNOWN_EXES[OFFICIAL_1_3_1_MD5]['addresses']
+    assert a131 == ADDENDUM_1_3_1
+    # every address moved: a 1.3.1 entry that kept one of 1.3's would be wrong
+    assert sorted(a13) == sorted(a131)
+    assert [k for k in a13 if a13[k] == a131[k]] == []
+    assert set(a13['pointers'].values()).isdisjoint(a131['pointers'].values())
+    # the passes are the same five, in the same order, in both builds
+    assert list(a13['passes']) == list(a131['passes']) == list(N.PASS_LABELS)
 
 
 @pytest.fixture(scope='module')
@@ -280,61 +339,144 @@ def live():
     return N.analyse(EXE)
 
 
-def test_live_exe_equals_the_fixture(live):
-    assert live['md5'] == OFFICIAL_1_3_MD5 and live['size'] == 5832704
-    with open(FIXTURE) as f:
-        text = f.read()
-    assert N.fixture_text(live) == text
-    # Appendix B's addresses
-    assert {k: v[0] for k, v in live['pointers'].items()} == APPENDIX_B_POINTERS
-    assert {v[1] for v in live['pointers'].values()} == {0x50bcf0}
-    assert live['anchor']['string'] == 0x765230 and live['anchor']['push'] == 0x4be4a2
-    assert live['list'] == (0x4bf2d7, 0x4be440, 0x4bf2fe)
-    assert {p['label']: (p['lo'], p['hi']) for p in live['passes']} == APPENDIX_B_RANGES
-    f = live['function']
-    assert (f['entry'], f['end'], f['tail_calls']) == (0x4be440, 0x4bf2cc,
-                                                       [(0x4bf2bf, 0x4cde20)])
+def _table(live):
+    k = N.KNOWN_EXES.get(live['md5'])
+    assert k is not None, 'the library holds a DOOM3.exe no KNOWN_EXES entry has'
+    return k
+
+
+def test_live_exe_is_a_known_build_with_its_own_addresses(live):
+    k = _table(live)
+    assert (live['version'], live['size']) == (k['version'], k['size'])
+    assert N.found_addresses(live) == k['addresses']
     # A's constant is a static global; P3/P5's C1 is computed per light stage
     a_fv = [c for c in live['calls'] if c[1] == 'CombinerParameterfvNV']
-    assert [(c[0], c[3][1]) for c in a_fv][0] == (0x4be73c, 'imm 0x138ae7c')
+    assert (a_fv[0][0], a_fv[0][3][1]) == (k['addresses']['const0'][0],
+                                           'imm %#x' % k['addresses']['const0'][1])
     assert a_fv[1][3][1].startswith('reg edx')
-    # old value: the rule without "call first" shifts the pointers by one
+    if live['md5'] != OFFICIAL_1_3_MD5:
+        # old value: this build does not have 1.3's addresses (Appendix B's)
+        assert N.found_addresses(live) != N.KNOWN_EXES[OFFICIAL_1_3_MD5]['addresses']
+        assert {kk: v[0] for kk, v in live['pointers'].items()} != APPENDIX_B_POINTERS
+
+
+def test_live_exe_holds_the_fixture_calls_whatever_its_build(live):
+    with open(FIXTURE) as f:
+        text = f.read()
+    assert N.check_fixture(live, text) == ''
+    assert N.fixture_text(live, as_exe=OFFICIAL_1_3_MD5) == text
+    assert N.main([EXE, '--check', FIXTURE]) == 0
+    if live['md5'] != OFFICIAL_1_3_MD5:
+        # old value: a plain text compare (the old --check) calls a build with
+        # the same calls a mismatch, on the provenance lines alone
+        mine = N.fixture_text(live).split('\n')
+        old = text.split('\n')
+        assert len(mine) == len(old)
+        assert [i for i, (x, y) in enumerate(zip(mine, old)) if x != y] == [2, 3]
+        assert mine[2] == ' "what": %s,' % json.dumps(N._what(live['version']))
+        assert mine[3] == (' "exe": {"file": "DOOM3.exe", "md5": "%s", "size": %d},'
+                           % (live['md5'], live['size']))
+    # one call changed is caught, and so is a fixture that names no known build
+    bad = text.replace('"GL_UNSIGNED_INVERT_NV"', '"GL_UNSIGNED_IDENTITY_NV"', 1)
+    assert bad != text and 'differs from the analysis' in N.check_fixture(live, bad)
+    unknown = text.replace(OFFICIAL_1_3_MD5, '0' * 32)
+    assert 'does not know' in N.check_fixture(live, unknown)
+    size = text.replace('"size": 5832704', '"size": 5836800')
+    assert size != text and 'is not DOOM 3 1.3' in N.check_fixture(live, size)
+
+
+def test_live_a_claim_of_another_build_is_refused(live, monkeypatch):
+    other = [m for m in N.KNOWN_EXES if m != live['md5']]
+    assert len(other) == 1
+    # the file is one build; asked for the other build's md5, the tool refuses
+    with pytest.raises(N.NvxrefError, match='not the expected %s \\(DOOM 3 %s\\); the '
+                       'file is DOOM 3 %s' % (other[0], re.escape(N.KNOWN_EXES[other[0]]['version']),
+                                              re.escape(live['version']))):
+        N.analyse(EXE, expect_md5=other[0])
+    # a table that gave this build the other build's addresses is refused, key
+    # by key (the old value: no table, so any function with these calls passed)
+    k = dict(N.KNOWN_EXES[live['md5']])
+    k['addresses'] = N.KNOWN_EXES[other[0]]['addresses']
+    monkeypatch.setitem(N.KNOWN_EXES, live['md5'], k)
+    with pytest.raises(N.NvxrefError, match='found other addresses') as e:
+        N.analyse(EXE)
+    for key in ('pointers', 'resolver', 'anchor', 'list', 'function', 'passes', 'const0',
+                'alternatives', 'loop_calls'):
+        assert '%s found ' % key in str(e.value), key
+    # --any-md5 takes the file but still checks a known build against its entry
+    with pytest.raises(N.NvxrefError, match='found other addresses'):
+        N.analyse(EXE, expect_md5=None)
+
+
+def test_live_buggy_pointer_rule_still_shifts_on_this_build(live):
+    want = _table(live)['addresses']['pointers']
     exe = N.Exe(EXE)
     try:
         dec = N.Decoder(exe.code, exe.text_va)
+        right = N.find_pointer_globals(dec, live['name_va'])
         buggy = N.find_pointer_globals(dec, live['name_va'], buggy_first_store=True)
     finally:
         exe.close()
+    assert {kk: v[0] for kk, v in right.items()} == want
+    # old value: the rule without "call first" shifts the pointers by one
     order = [ours for _, ours, _ in N.ENTRY_POINTS]
     for prev, cur in zip(order, order[1:]):
-        assert buggy[cur][0] == APPENDIX_B_POINTERS[prev], cur
+        assert buggy[cur][0] == want[prev], cur
+    assert {kk: v[0] for kk, v in buggy.items()} != want
 
 
 def test_live_shared_pushes_need_the_predecessor_walk(live):
+    adr = _table(live)['addresses']
+    entry, _, ((_, tail),) = adr['function']
+    (b1, b2, b3), = adr['alternatives']
     exe = N.Exe(EXE)
     try:
         dec = N.Decoder(exe.code, exe.text_va)
-        cfg = N.Cfg(dec, 0x4be440, N.call_targets(exe.code, exe.text_va))
+        cfg = N.Cfg(dec, entry, N.call_targets(exe.code, exe.text_va))
         kinds = N.KINDS['CombinerInputNV']
-        right = {a: tuple(v for v, _ in N.recover_args(cfg, a, kinds))
-                 for a in (0x4befb1, 0x4befe2, 0x4bf006)}
-        assert right[0x4befe2] == (0x8550, 0x1907, 0x8524, 0x852c, 0x8537, 0x1907)
-        assert right[0x4bf006] == (0x8550, 0x1907, 0x8524, 0x0000, 0x8537, 0x1907)
+        right = {a: tuple(v for v, _ in N.recover_args(cfg, a, kinds)) for a in (b1, b2, b3)}
+        assert right[b1] == (0x8550, 0x1907, 0x8524, 0x852c, 0x8536, 0x1907)
+        assert right[b2] == (0x8550, 0x1907, 0x8524, 0x852c, 0x8537, 0x1907)
+        assert right[b3] == (0x8550, 0x1907, 0x8524, 0x0000, 0x8537, 0x1907)
         # old value: the walk in address order gets the first variant (its
         # pushes are all in line) and cannot recover the other two
-        assert tuple(v for v, _ in N.recover_args(cfg, 0x4befb1, kinds, linear=True)) \
-            == right[0x4befb1]
-        for a in (0x4befe2, 0x4bf006):
+        assert tuple(v for v, _ in N.recover_args(cfg, b1, kinds, linear=True)) == right[b1]
+        for a in (b2, b3):
             with pytest.raises(N.NvxrefError, match='walked into'):
                 N.recover_args(cfg, a, kinds, linear=True)
         # old value: a CFG with no function region follows the tail jump into
-        # the next function (the first draft read 947 instructions, to 0x4cde59)
-        loose = N.Cfg(dec, 0x4be440, set())
-        assert loose.tail_calls == [] and 0x4cde20 in loose.insns
-        assert loose.hi_end == 0x4cde59 and len(loose.insns) == 947
-        assert len(cfg.insns) == 933 and 0x4cde20 not in cfg.insns
+        # the next function (the first draft read 947 instructions on 1.3)
+        loose = N.Cfg(dec, entry, set())
+        assert loose.tail_calls == [] and tail in loose.insns
+        assert (loose.hi_end, len(loose.insns)) == LOOSE_CFG[live['md5']]
+        assert len(cfg.insns) == 933 and tail not in cfg.insns
     finally:
         exe.close()
+
+
+# --- the md5 first: no share needed -------------------------------------------
+
+def test_an_unknown_md5_is_refused_before_the_pe_is_parsed(tmp_path, capsys):
+    f = tmp_path / 'DOOM3.exe'
+    f.write_bytes(b'MZ not a DOOM 3 exe\n')
+    with pytest.raises(N.NvxrefError, match='not a DOOM3.exe this tool knows') as e:
+        N.analyse(str(f))
+    msg = str(e.value)
+    assert 'refusing before the PE is parsed' in msg
+    assert OFFICIAL_1_3_MD5 in msg and OFFICIAL_1_3_1_MD5 in msg
+    assert 'DOOM 3 1.3 ' in msg and 'DOOM 3 1.3.1 ' in msg
+    with pytest.raises(N.NvxrefError, match='not the expected %s \\(DOOM 3 1.3\\); refusing'
+                       % OFFICIAL_1_3_MD5):
+        N.analyse(str(f), expect_md5=OFFICIAL_1_3_MD5)
+    assert N.main([str(f)]) == 2
+    assert 'nvxref: REFUSED: ' in capsys.readouterr().err
+    # old value: with no md5 rule (--any-md5) the same file reaches the PE
+    # parse, which is what refuses it then
+    pytest.importorskip('pefile', reason='SKIPPED LOUDLY: pefile is not importable - the '
+                        'PE-parse half of this test was NOT run')
+    with pytest.raises(N.NvxrefError, match='is not a PE file'):
+        N.analyse(str(f), expect_md5=None)
+    assert N.main([str(f), '--any-md5']) == 2
 
 
 # --- synthetic code: the method rules without the share ------------------------

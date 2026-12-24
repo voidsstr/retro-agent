@@ -1,0 +1,37 @@
+# DOOM 3 1.3.1 on the NV10 lane (2026-12-23): this folder's own files - the README, every log and the
+# comparison scripts; no trace, DLL, exe or game file was kept;
+# tests/python/test_nv10_trace.py checks every listed file and that nothing else is here
+4174d064dd6cf2f88971805badf3123e  README.md
+245534c4df9e3a4f5f5ca9d838445ca4  logs/commands.txt
+7b17e7df7c6f6cbf6bc902b0cd614fa0  logs/copy/copy.txt
+dad9d94c290674bf4c5bb208ea1c98cd  logs/copy/tree_md5.txt
+23cba53416c511dd6f4756e62dcd1149  logs/copy/treediff.txt
+57a0f6dd970d2f7270e6f48f0ee860fd  logs/d3/counts.txt
+c9a988a56d3d701c58dd75b0a2b267b9  logs/d3/fixture_compare.txt
+6e74125307743e9184eb5095c9ccc691  logs/d3/run131_check.json
+b4874a4e763df5b10d7bdb6ad592dacd  logs/d3/run131_check.txt
+f397090e3a2fe15df87cf1953b4a70a8  logs/d3/run131_harness.txt
+b75585bd5261136224342babad4a34d0  logs/d3/run131_qconsole.log
+acde2acaa727ad7eba9bec378ef1b334  logs/d3/run131_reduce.txt
+0f6610785aaf9d1c33fcf736f8b6e864  logs/d3/run131_retrogl.log
+ba87b384afdb9f2750ecf780088c9bc0  logs/d3/run131_run.txt
+0abf3880bc5cf4924001abf557cdbab7  logs/d3/run132_check.json
+d4d1e624c280c66efdf46d6fa58b08f8  logs/d3/run132_check.txt
+ac6b0207d8b660189d914d0ef8105331  logs/d3/run132_harness.txt
+2adaa333a1f8994ac8edb20f9137c00b  logs/d3/run132_qconsole.log
+4fd855fc2d0c2d4929896b1b2adef7b3  logs/d3/run132_reduce.txt
+d95556f75a4ddf84a7ef3dba642cbe16  logs/d3/run132_retrogl.log
+7b3cdbb20375467e92760f36c9edad4c  logs/d3/run132_run.txt
+22f43567e49ccd06f6bdbd4999ae0358  logs/d3/trace_compare.txt
+d36027c9733bf06183c7c57856d01cf8  logs/keyscan.txt
+96ac035c601401b61f67d3ddb64735d5  logs/nvxref/check_131.txt
+869ad192d2156c70d7eedb90dbc5f404  logs/nvxref/fixture_131_diff.txt
+184fa535b3b6a48910d19269a757af23  logs/nvxref/listing_131_any_md5.txt
+d316e22a8d256b6b1ef91defc157d2db  logs/nvxref/shifts.txt
+830375a2af87a2e522d353fcac79baca  logs/tests.txt
+bbbfecabc7044a9d3f2c4b851bb1425e  logs/tools/counts.py
+2da660bc05397fbafb5854729c95482a  logs/tools/fxcompare.py
+976be71a81847ef02943ace1859e47ff  logs/tools/segcompare.py
+0aada8c80c3aa1ea1046474819684d63  logs/tools/shifts.py
+c135088032e92dae2fce965baa74a2bf  logs/tools/treediff.py
+3faa066b6045be52feeab540388b0cd8  logs/tools/windiff.py
