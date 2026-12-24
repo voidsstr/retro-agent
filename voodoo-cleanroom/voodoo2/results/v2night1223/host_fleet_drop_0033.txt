@@ -1,0 +1,39 @@
+# Host-side record of the fleet drop, 2026-12-24 (host clock, EST). Sources: journalctl --user -u retro-chat-daemon,
+# ~/.retro-fleet/autodeploy.log, retro-gameindex's journal, and this job's own commands. Archived raw:
+# /home/voidsstr/.retro-fleet/v2-evidence/2026-12-23/v2night1223/retro-chat-daemon_0020-0045.journal
+
+## retro-gameindex wrote .243's Quake II autoexec.cfg at 22:15 (before the coordinator's hold, 22:19:56)
+22:15:21 [192.168.1.243] quake2      q2       wrote 4 servers -> e:\Games\Quake2Complete\baseq2\autoexec.cfg (21aef5b3c074950a)
+22:15:21 [192.168.1.243] quake2      q2       wrote 4 servers -> e:\Games\Quake2Win9x\baseq2\autoexec.cfg (665b6dd5309d1e19)
+22:15:21 [192.168.1.243] unreal      unreal   wrote 1 servers -> e:\Games\UnrealGold\System\Unreal.ini (4247f8d22d6a31b5)
+22:15:21 [192.168.1.243] ut99        unreal   wrote 17 servers -> e:\Games\UnrealTournament436\System\UnrealTournament.ini (76cc26d602ff690a)
+
+## retro-chat-daemon: five boxes lose their connections within 65 s, four with a TCP reset
+00:29:25 [INFO] discovery: claimed 8 agents: ['192.168.1.110', '192.168.1.124', '192.168.1.133', '192.168.1.145', '192.168.1.171', '192.168.1.186', '192.168.1.240', '192.168.1.243']
+00:32:43 [WARNING] [192.168.1.240] wait conn lost: ConnectionResetError(104, 'Connection reset by peer'), reconnecting
+00:32:52 [WARNING] [192.168.1.145] wait conn lost: ConnectionResetError(104, 'Connection reset by peer'), reconnecting
+00:33:04 [WARNING] [192.168.1.186] wait conn lost: ConnectionResetError(104, 'Connection reset by peer'), reconnecting
+00:33:16 [WARNING] [192.168.1.124] wait conn lost: ConnectionResetError(104, 'Connection reset by peer'), reconnecting
+00:33:48 [WARNING] [192.168.1.243] wait conn lost: TimeoutError(), reconnecting
+00:34:24 [INFO] [192.168.1.240] no reply for 126s (OSError(113, "Connect call failed ('192.168.1.240', 9898)")) - releasing it; discovery reclaims it when it is back
+00:34:45 [INFO] [192.168.1.145] no reply for 136s (OSError(113, "Connect call failed ('192.168.1.145', 9898)")) - releasing it; discovery reclaims it when it is back
+00:35:05 [INFO] discovery: claimed 6 agents: ['192.168.1.110', '192.168.1.124', '192.168.1.133', '192.168.1.171', '192.168.1.186', '192.168.1.243']
+00:35:05 [INFO] [192.168.1.124] no reply for 135s (OSError(113, "Connect call failed ('192.168.1.124', 9898)")) - releasing it; discovery reclaims it when it is back
+00:35:08 [INFO] [192.168.1.243] no reply for 125s (OSError(113, "Connect call failed ('192.168.1.243', 9898)")) - releasing it; discovery reclaims it when it is back
+00:35:10 [INFO] [192.168.1.186] no reply for 126s (OSError(113, "Connect call failed ('192.168.1.186', 9898)")) - releasing it; discovery reclaims it when it is back
+00:36:13 [INFO] discovery: claimed 3 agents: ['192.168.1.110', '192.168.1.133', '192.168.1.171']
+
+## retro-autodeploy at its next pass
+2026-12-24 00:38:00 - 192.168.1.124 (NSC-C543575F526) no longer answers
+2026-12-24 00:38:00 - 192.168.1.145 (DELL2-PC) no longer answers
+2026-12-24 00:38:00 - 192.168.1.186 (PENTIUM-D-PC) no longer answers
+2026-12-24 00:38:00 - 192.168.1.240 (USER-41EA3B3330) no longer answers
+2026-12-24 00:38:00 - 192.168.1.243 (N5R5L9) no longer answers
+
+## this job (host clock)
+00:36:05  dryrun.py (host only): exit 0, every plan_problems none, every md5 pin OK
+00:40:19  deployhold.py show: deployhold.py (voidsstr) until 03:19:56 (the coordinator's, for this phase to take over)
+00:40:23  deployhold.py hold 192.168.1.243 720 v2-mglx-m1-243 job -> until 2026-12-24 12:40:23 (exit 0)
+00:40:34  box243.py pre --label pre_job -> UNREADABLE: OSError: [Errno 113] Connect call failed ('192.168.1.243', 9898); exit 2; no JSON written
+00:40:51  ip neigh 192.168.1.243: INCOMPLETE; TCP 9898, 9897, 139: No route to host
+00:4x     ip neigh .124 .145 .186: INCOMPLETE; .110 .133 .171: REACHABLE (the three the daemon still claims)

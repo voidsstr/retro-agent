@@ -1,0 +1,67 @@
+# python3 voodoo-cleanroom/voodoo2/results/mglx1223/night_prep/dryrun.py, run 2026-12-24 00:36 (host only, exit 0)
+# full output (archived, not committed): /home/voidsstr/.retro-fleet/v2-evidence/2026-12-23/v2night1223/dryrun_0036.txt  md5 68e2a18453174a02bfe6bf8d8efa079f
+# the prep's own run: results/mglx1223/night_prep/dryrun.txt  md5 0f9b6d70e82e02c80205be4db2737de0
+
+## plan_problems and md5 pins, as printed
+1:== plans/mglx_gate.json: 20 cell(s), step B, game dir E:\GAMES\Quake2Win9x
+2:   plan_problems: none
+3:   md5 pin ../minigl/out/mglx.dll       a271cca0  OK
+4:   md5 pin out/glide2x_v2.dll           cff8df2d  OK
+5:   md5 pin out/minigl/mgl148.dll        4cfb7da7  OK
+6:   md5 pin out/minigl/q2_3dfxgl.dll     332ee07b  OK
+29:== plans/mglx_shot.json: 21 cell(s), step B, game dir E:\GAMES\Quake2Win9x
+30:   plan_problems: none
+31:   md5 pin ../minigl/out/mglx.dll       a271cca0  OK
+32:   md5 pin out/glide2x_v2.dll           cff8df2d  OK
+33:   md5 pin out/minigl/q2_3dfxgl.dll     332ee07b  OK
+57:== plans/mglx_m1load.json: 3 cell(s), step B, game dir E:\GAMES\Quake2Win9x
+58:   plan_problems: none
+59:   md5 pin ../minigl/out/mglx.dll       a271cca0  OK
+60:   md5 pin out/glide2x_v2.dll           cff8df2d  OK
+61:   md5 pin out/minigl/q2_3dfxgl.dll     332ee07b  OK
+67:== plans/xport2_inert.json: 23 cell(s), step none, game dir E:\GAMES\Quake2Win9x
+68:   plan_problems: none
+69:   md5 pin out/glide2x_v2.dll           cff8df2d  OK
+70:   md5 pin out/minigl/mgl148.dll        4cfb7da7  OK
+71:   md5 pin results/xport2_1223/out/glide2x_v2.dll 91c78e4a  OK
+97:== plans/xport2_inert_shot.json: 21 cell(s), step none, game dir E:\GAMES\Quake2Win9x
+98:   plan_problems: none
+99:   md5 pin out/glide2x_v2.dll           cff8df2d  OK
+100:   md5 pin out/minigl/mgl148.dll        4cfb7da7  OK
+101:   md5 pin results/xport2_1223/out/glide2x_v2.dll 91c78e4a  OK
+125:== plans/xport2_probe.json: 2 cell(s), step B, game dir E:\GAMES\Quake2Win9x
+126:   plan_problems: none
+127:   md5 pin ../minigl/out/mglx.dll       a271cca0  OK
+128:   md5 pin out/glide2x_v2.dll           cff8df2d  OK
+129:   md5 pin results/xport2_1223/out/glide2x_v2.dll 91c78e4a  OK
+134:== v2batch.py without --reboot
+135:   previous batch on 192.168.1.243: batch_20261223-070736_xport2_inert
+136:   its summary: reboot True, needs_reboot False, stopped 'RuntimeError: safe-reboot.py exit 7', 0 cell(s)
+137:   previous_needs_reboot: False -> runs without --reboot (not refused)
+139:== the judges on synthetic batches shaped as the night's (test_v2_gate_stepb.py)
+154:== v2batch.py's holds on the night's configuration (a temporary hold folder)
+165:== F7 pkttime: (cd voodoo-cleanroom/minigl && tools/pkttime/run243.py out/pkttime_f7r --ux --host 192.168.1.243 --reps 5 --wait 150)
+166:   exit 0; 13 line(s); IDENTICAL to results/f7_1223/plan/dryrun.txt (md5 150452cd5162c9fcf8fbe033a689e325)
+180:   md5 pin out/pkttime_f7r/pkttime.exe  ec926a6d  OK
+181:   md5 pin out/pkttime_f7r/demo1.pktrec e18f7e4a  OK
+
+## diff against the prep's run, with batch stamps masked (only the simulated holds' clock times differ)
+156,158c156,158
+<    the job's 720-min CLI hold   mode=job     running under the job's hold: deployhold.py (voidsstr) until 2026-12-24 12:25:57 (v2-mglx-m1-243 job) - this batch neither refreshes nor releases it
+<                                 end: released=False; after: held by deployhold.py (voidsstr) until 2026-12-24 12:25:57 (v2-mglx-m1-243 job)
+<    no hold                      mode=own     held 192.168.1.243 until 2026-12-24 01:15:57 as 'v2batch.py pid 1 (dry run)' (no hold)
+---
+>    the job's 720-min CLI hold   mode=job     running under the job's hold: deployhold.py (voidsstr) until 2026-12-24 12:36:05 (v2-mglx-m1-243 job) - this batch neither refreshes nor releases it
+>                                 end: released=False; after: held by deployhold.py (voidsstr) until 2026-12-24 12:36:05 (v2-mglx-m1-243 job)
+>    no hold                      mode=own     held 192.168.1.243 until 2026-12-24 01:26:05 as 'v2batch.py pid 1 (dry run)' (no hold)
+160,163c160,163
+<    another job's hold           mode=refused REFUSED: 192.168.1.243 is held by coordinator other-job until 2026-12-24 02:25:57 (x) - not this batch's hold and not the job's (deployhold.py (voidsstr)
+<                                 end: released=False; after: held by coordinator other-job until 2026-12-24 02:25:57 (x)
+<    the job's hold, 30 min left  mode=job     the job's hold on 192.168.1.243 ends at 2026-12-24 00:55:57, 30 min from now - not the 50 min the next step needs: refresh it (deployhold.py hold 192.168
+<                                 end: released=False; after: held by deployhold.py (voidsstr) until 2026-12-24 00:55:57 (v2-mglx-m1-243 job)
+---
+>    another job's hold           mode=refused REFUSED: 192.168.1.243 is held by coordinator other-job until 2026-12-24 02:36:05 (x) - not this batch's hold and not the job's (deployhold.py (voidsstr)
+>                                 end: released=False; after: held by coordinator other-job until 2026-12-24 02:36:05 (x)
+>    the job's hold, 30 min left  mode=job     the job's hold on 192.168.1.243 ends at 2026-12-24 01:06:05, 30 min from now - not the 50 min the next step needs: refresh it (deployhold.py hold 192.168
+>                                 end: released=False; after: held by deployhold.py (voidsstr) until 2026-12-24 01:06:05 (v2-mglx-m1-243 job)
+(diff exit 0)

@@ -1,0 +1,36 @@
+# box243.boot_proof() run OFFLINE on the share mirror of .243's agent log (the box was off; nothing was read from it).
+# The script, verbatim:
+#   # box243.boot_proof() on the share mirror of .243's agent log (box clock), two made-up trees:
+#   # the agent log (agent.log modified 00:32:58, the mirror's write time) is real; the tree times are not
+#   # (the box was off): glide2x.dll at its deploy time, config.cfg at the last batch's, and
+#   # baseq2\autoexec.cfg at the time of retro-gameindex's UPLOAD in that log (22:15:40).
+#   import sys
+#   sys.path[:0] = ["tools", "."]
+#   import box243
+#   D = "/home/voidsstr/.retro-fleet/v2-evidence/2026-12-23/v2night1223/"
+#   l1 = open(D + "N5R5L9-agent.log.1.share-mirror", "rb").read()
+#   l0 = open(D + "N5R5L9-agent.log.share-mirror", "rb").read()
+#   up = (24 * 3600 + 32 * 60 + 58) - (19 * 3600 + 42 * 60 + 19)      # 00:32:58 - 19:42:19 = 17439 s
+#   base = [["glide2x.dll", "2026-12-23 01:07:40"], ["baseq2\\config.cfg", "2026-12-23 06:59:00"]]
+#   for name, tree in (("A: no write in the Quake II folder since the boot", base),
+#                      ("B: A + baseq2\\autoexec.cfg at 22:15:40 (the logged UPLOAD)",
+#                       base + [["baseq2\\autoexec.cfg", "2026-12-23 22:15:40"]])):
+#       r = box243.boot_proof(l1, l0, "1.106.2", up, "2026-12-24 00:32:58", tree)
+#       print(name)
+#       print("  verdict: %s" % r["verdict"])
+#       print("  why: %s" % r["why"])
+#       print("  lines since AGENTRUN.BAT: %s; commands that can start a program: %s; Glide LAUNCHes: %s; uncleared: %s"
+#             % (r.get("lines"), r.get("commands"), r.get("glide_commands"), r.get("uncleared_commands")))
+#       print("  agent starts: %s; console events: %s; reboot/shutdown lines: %s"
+#             % (r.get("agent_starts"), r.get("console_events"), r.get("ended")))
+# Its output:
+A: no write in the Quake II folder since the boot
+  verdict: PROVEN
+  why: 6362 line(s) since this boot's AGENTRUN.BAT line; 0 command(s) that can start a program, each known to run no Glide; nothing in the Quake II folder written since the boot began (2026-12-23 19:42:19; newest baseq2\config.cfg 2026-12-23 06:59:00)
+  lines since AGENTRUN.BAT: 6362; commands that can start a program: 0; Glide LAUNCHes: []; uncleared: []
+  agent starts: ['[19:42:20][MAIN ] Retro Remote Agent Version 1.106.2 starting (mode=console)']; console events: []; reboot/shutdown lines: []
+B: A + baseq2\autoexec.cfg at 22:15:40 (the logged UPLOAD)
+  verdict: UNPROVEN
+  why: the Quake II folder was written after this boot began (2026-12-23 19:42:19): baseq2\autoexec.cfg 2026-12-23 22:15:40 - a game run from the desktop leaves no line in the agent's log
+  lines since AGENTRUN.BAT: 6362; commands that can start a program: 0; Glide LAUNCHes: []; uncleared: []
+  agent starts: ['[19:42:20][MAIN ] Retro Remote Agent Version 1.106.2 starting (mode=console)']; console events: []; reboot/shutdown lines: []

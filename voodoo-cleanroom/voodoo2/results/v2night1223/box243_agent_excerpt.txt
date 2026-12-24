@@ -1,0 +1,66 @@
+# .243 (N5R5L9) agent log since the 2026-12-23 19:42 power-on, read from the agent's own share mirror
+# (\\192.168.1.122\files\Utility\Retro Automation\agent logs\N5R5L9-agent.log + .log.1, copied 2026-12-24 00:4x).
+# The box was off the network from ~00:33, so this is NOT a DOWNLOAD from the box. Box clock; full copies:
+# ~/.retro-fleet/v2-evidence/2026-12-23/v2night1223/N5R5L9-agent.log*.share-mirror
+# md5 agent.log.1 mirror 26ca2b1e, agent.log mirror 3d85994f
+
+## the boot (agent.log.1 line 4040 on): AGENTRUN.BAT, the agent start, GAMESYNC idle
+boot:   AGENTRUN.BAT starting 
+boot:   share via W: 
+boot:   share version: 
+1.106.2 
+boot:   already on the share's version 
+boot:   starting the agent - minimized 
+--- log opened (raw win32) ---
+[19:42:19][MAIN ] log: console echo on its own thread (8192-byte ring, idle priority) - a console that stops accepting output drops echo lines and cannot stall the agent
+[19:42:19][MAIN ] retro_agent v1.106.2: main() entered
+[19:42:19][MAIN ] log file: C:\RETRO_AGENT\agent.log (rotating, ~512KB x2)
+[19:42:19][MAIN ] platform: 4.10 build 67766446, platformId=1 (9x)
+[19:42:19][MAIN ] console: Win9x - no QuickEdit to clear
+[19:42:19][MAIN ] Win9x: client mode forced to multiplex (threaded TLS unsafe on 9x)
+[19:42:20][MAIN ] META agent=1.106.2 host=N5R5L9
+[19:42:20][MAIN ] Retro Remote Agent Version 1.106.2 starting (mode=console)
+[19:43:15][GAMESYNC] already provisioned (C:\RETRO_AGENT\gamesync.done present) - idle
+[19:43:15][GAMERES] gameres: ok: 10 title(s), 0 value(s) changed, 0 absent, target 800x600 (4:3 800x600); verify ok=36 wrong=0 absent=0
+
+## every command since that line, counted (CMD lines; none is LAUNCH, EXEC, EXECW, UICLICK, CLICKSHOT or UIKEY)
+    418 DOWNLOAD
+    314 PING
+    129 DIRLIST
+     50 UPLOAD
+     50 GAMESYNC
+     33 PROCLIST
+     32 GAMEINDEX
+     32 FAVAPPLY
+     14 MKDIR
+      3 HWPROFILE
+      2 SYSINFO
+      1 WINLIST
+      1 REGREAD
+      1 PROXY_GET
+      1 PROMPT_WAIT
+      1 LOG_WAIT
+      1 LOG_CLEAR
+      1 LOG_APPEND
+
+## 22:10: retro-autodeploy's GAMESYNC (new title Painkiller; gated here) - Quake2Win9x walked, nothing logged for it
+[22:10:35][MAIN ] [0] CMD: "GAMESYNC RESET" (14 bytes)
+[22:10:35][MAIN ] [0] CMD: "GAMESYNC START" (14 bytes)
+[22:12:23][GAMESYNC] ==> Quake2Win9x (199 MB)
+[22:14:50][GAMESYNC] done: 179/228 title(s) copied, 0 skipped (no room), 49 gated (machine cannot run), 0 file error(s), 5 file(s) written, 0 new/removed shortcut(s)
+
+## 22:15:40: retro-gameindex rewrites the game folder's baseq2\autoexec.cfg (4 Quake II servers)
+[22:15:40][MAIN ] [0] CMD: "UPLOAD e:\Games\Quake2Win9x\baseq2\autoexec.cfg" (47 bytes)
+[22:15:40][FILE ] UPLOAD: CreateFileA("e:\Games\Quake2Win9x\baseq2\autoexec.cfg") = OK
+[22:15:40][FILE ] UPLOAD: Complete, 5186 bytes to "e:\Games\Quake2Win9x\baseq2\autoexec.cfg"
+
+## after the coordinator's hold (22:19:56): the last favourites probe, then PINGs only
+[22:20:11][MAIN ] [0] CMD: "FAVAPPLY C:\__retro_favapply_probe__" (36 bytes)
+...
+## the last lines in the mirror (written 00:32:58 host time)
+[00:32:52][MAIN ] Connection from 192.168.1.132:59062
+[00:32:52][MAIN ] Assigned slot 0 (3/10 active)
+[00:32:52][PROTO] AUTH: success
+[00:32:52][MAIN ] Client 0 (192.168.1.132:59062) authenticated
+[00:32:52][MAIN ] Client 0 (192.168.1.132:59062) disconnected
+[00:32:53][MAIN ] [2] CMD: "PING" (4 bytes)
