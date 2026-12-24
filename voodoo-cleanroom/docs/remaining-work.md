@@ -190,8 +190,15 @@ These are decisions, or verdicts that need someone looking at the CRT:
    at 2x/4x/8x AA). The step is built and tested (`vcr-kmd/evidence/perf_1221/deploy0104/`): it
    stages both, runs a smoke round and rolls both back by itself if any title reads low. It
    runs when its folder gets a `READY` file. The rollback is 0.1.100 `aa5b20e2` + 0.94g `d2c099dc`.
-2. **AmigaMerlin removal, step 3**: retiring `3dfxOGL.dll` ends the "AmigaMerlin + Wicked3D"
-   RtCW comparison lane.
+2. **AmigaMerlin removal, step 3**: retiring `3dfxOGL.dll` ends the three bench lanes that load
+   AmigaMerlin's own ICD by name: Quake II's stock lane (`gl_driver 3dfxogl`), Quake III's stock lane
+   (`r_glDriver 3dfxogl`) and RtCW's `amigamerlin` lane. Those are the rows that compare our ICD with
+   AmigaMerlin's on `.124`. Do you want them ended? The bench side is ready: the "harness fix" the
+   12-19 cleanup plan asked for first is in (`registered_icd`, 2026-10-02; `by_name_icd`, 2026-12-19),
+   so every row records the ICD the title really loaded
+   (`test_the_stock_lane_names_the_registered_icd_not_3dfxogl`,
+   `test_a_driver_loaded_by_name_is_the_file_on_the_row_not_the_registered_icd`). What is left at
+   removal time is the box-side `OpenGLDrivers` read and one bench cell per title (cleanup plan §4).
 3. **AmigaMerlin removal, step 5**: the display driver, the miniport and the `3dfxvs` service
    key. This needs you present. Our Glide, the AA disarm and the AA tools still read that key,
    so it has to move first.

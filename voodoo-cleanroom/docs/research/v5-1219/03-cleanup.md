@@ -256,6 +256,13 @@ Also read before any removal:
    - Add a box-side `reg export` of `Services\3dfxvsm`, `Services\3dfxvs` (if present) and the OpenGLDrivers key, taken on `.124` at removal time and uploaded beside the package.
    - **Not** under `Files/Utility/Drivers/`, which is a different folder.
 2. **Fix the harness before removing 3dfxOGL (VERIFIED defect).**
+   - **Update 2026-12-24: done.** `collect_effective_drivers` stamps the stock lane with the ICD
+     `OpenGLDrivers` registers (`registered_icd`, since 2026-10-02), and a title that loads its ICD by name
+     with that file (`by_name_icd`, since 2026-12-19). `VERSION_FILES["icd"]` is only the package
+     record and the offline default. Pinned by `test_the_stock_lane_names_the_registered_icd_not_3dfxogl`
+     and `test_a_driver_loaded_by_name_is_the_file_on_the_row_not_the_registered_icd`. The lines below are
+     the plan as written on 12-19. Retiring the file also ends Quake II's and Quake III's stock lanes, which
+     load `3dfxogl` by name, not only the RtCW lane.
    - `v56k_bench.py VERSION_FILES` (line 163) maps `icd` to `system32\3dfxOGL.dll`.
    - `title_driver_paths()` (~470) defaults every title's ICD md5 to it, except RTCWCleanroom (~2982) and Doom3Cleanroom (~3048), which set `icd_path=SYSTEM_ICD_DLL` (`retroicd.dll`, 2964).
    - So today's rows record **AmigaMerlin's ICD md5 while our retroicd renders**. After removal they would read "-" (`file_identity` does not fail).
