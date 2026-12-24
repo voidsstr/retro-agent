@@ -279,6 +279,9 @@ CHECKS = [
     # Every haloceded also binds a fixed UDP 2303, so no Halo server may use
     # -port 2303: the MP server is on 2304 (see the gameservers.py row).
     ("haloce-mp-server",   "Halo CE MP (large maps)", 2304, halo),
+    # Halo PC RETAIL (haloded 1.0.10) - the server the staged `Halo` title can
+    # actually join; a retail client is refused by both Custom Edition servers.
+    ("halo-server",        "Halo PC retail",      2306, halo),
     # BF1942 answers GameSpy `\status\` on the LAN browse port, not 14567.
     ("bf1942-server",      "Battlefield 1942 (q 22000)", 22000, ut),
     # Wine-in-docker Windows servers. They were live on this host and absent

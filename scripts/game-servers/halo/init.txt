@@ -1,0 +1,20 @@
+// Halo PC RETAIL dedicated server - the fleet's `Halo` staged title joins THIS,
+// not the Halo Custom Edition servers on 2302/2304 (a retail client answers
+// "Connection rejected: Your client is newer than the server" there).
+sv_public 0
+sv_name "Retro Fleet Halo (retail)"
+sv_rcon 1
+sv_rcon_password retroadmin
+sv_maxplayers 16
+sv_timelimit 1
+// The eight LARGE maps, the same choice the operator made for the Custom
+// Edition MP server on 2026-12-19.
+sv_mapcycle_add "deathisland" "Team Slayer"
+sv_mapcycle_add "bloodgulch" "Team Slayer"
+sv_mapcycle_add "sidewinder" "Classic CTF"
+sv_mapcycle_add "infinity" "Team Slayer"
+sv_mapcycle_add "icefields" "Classic CTF"
+sv_mapcycle_add "dangercanyon" "Team Slayer"
+sv_mapcycle_add "timberland" "Classic CTF"
+sv_mapcycle_add "gephyrophobia" "Classic CTF"
+sv_mapcycle_begin

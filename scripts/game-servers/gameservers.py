@@ -1106,6 +1106,18 @@ SERVERS = [
     # own game port.  scripts/game-servers/haloce-mp/.
     {"unit": "haloce-mp-server",   "label": "Halo CE MP",     "engine": "halo",
      "probe": "halo", "port": 2304, "join": 2304, "slow_start_sec": 120},
+    # Halo PC RETAIL, added 2026-12-24: Gearbox/Microsoft's own haloded.exe
+    # 1.0.10 under Wine in Docker (scripts/game-servers/halo/). It exists
+    # because a RETAIL client cannot join either Custom Edition server above -
+    # it is refused with "Connection rejected: Your client is newer than the
+    # server", the two builds speaking different network protocol versions -
+    # so the staged `Halo` title had nothing on this LAN to play on.
+    # 2306, because 2302+2303 (co-op), 2304+2303 (MP) and now 2306+2303 are
+    # taken: EVERY Halo server also binds 2303 whatever its -port, and the
+    # three of them share it. Join: halo.exe -connect 192.168.1.132:2306.
+    # No bots - Halo has no server-side bot system of any kind.
+    {"unit": "halo-server",        "label": "Halo (retail)",  "engine": "halo",
+     "probe": "halo", "port": 2306, "join": 2306, "slow_start_sec": 120},
     # Battlefield 1942 v1.61 (2026-12-19): EA's own BF1942_w32ded.exe from the
     # staged tree under Wine in Docker. Game traffic is UDP 14567; the GameSpy
     # `\status\` reply comes from the LAN browse port 22000, so that is what

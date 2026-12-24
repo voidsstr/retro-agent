@@ -1209,14 +1209,19 @@ _EXTRA_PORTS = {
     # nothing is on 2305.
     "haloce-coop-server": [2303],
     "haloce-mp-server": [2303],
+    # 2026-12-24, same method, with the RETAIL server added: halosrv
+    # (a55d4df17a08) holds 0.0.0.0:2306 and 0.0.0.0:2303, so three servers
+    # share 2303 and it is still nobody's game port.  haloded.exe does this
+    # too, not just haloceded.exe.
+    "halo-server": [2303],
 }
 
 # port -> (units allowed to share it, why).  The ONLY ports two SERVERS may
 # both claim, and only as an _EXTRA_PORTS entry: a unit that declares one of
 # these as its game or join port still clashes (that was the bug).
 _SHARED_EXTRA_PORTS = {
-    2303: ({"haloce-coop-server", "haloce-mp-server"},
-           "every haloceded.exe binds UDP 2303 itself, whatever its -port"),
+    2303: ({"haloce-coop-server", "haloce-mp-server", "halo-server"},
+           "every Halo server binds UDP 2303 itself, whatever its -port"),
 }
 
 
@@ -1268,18 +1273,21 @@ def test_the_shared_halo_port_does_not_hide_a_server_on_2303():
 
 def test_halo_mp_is_two_ports_clear_of_the_coop_server():
     """The specific regression: no Halo server may sit on 2303, the port every
-    haloceded.exe binds for itself - so the MP server is two ports clear of the
-    co-op server's 2302, on 2304.  (Measured on haloceded.exe, Custom Edition.)"""
+    Halo server binds for itself - so the MP server is two ports clear of the
+    co-op server's 2302, on 2304, and the retail server clear of both on 2306.
+    (Measured on haloceded.exe and on haloded.exe alike.)"""
     by_unit = {r["unit"]: r for r in gameservers.SERVERS}
     assert by_unit["haloce-coop-server"]["port"] == 2302
     assert by_unit["haloce-mp-server"]["port"] == 2304
+    assert by_unit["halo-server"]["port"] == 2306
     halo = [r for r in gameservers.SERVERS if r.get("engine") == "halo"]
-    assert {r["unit"] for r in halo} >= {"haloce-coop-server", "haloce-mp-server"}
+    assert {r["unit"] for r in halo} >= {
+        "haloce-coop-server", "haloce-mp-server", "halo-server"}
     for row in halo:
         assert 2303 not in (row["port"], row.get("join")), (
             "%s is on 2303, which every haloceded.exe binds for itself" % row["unit"])
         assert 2303 in _EXTRA_PORTS.get(row["unit"], []), (
-            "%s: declare the 2303 every haloceded.exe binds, in _EXTRA_PORTS and "
+            "%s: declare the 2303 every Halo server binds, in _EXTRA_PORTS and "
             "_SHARED_EXTRA_PORTS, so the clash test can see it" % row["unit"])
 
 
