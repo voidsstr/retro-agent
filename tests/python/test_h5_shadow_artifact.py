@@ -1,7 +1,8 @@
 """OUR h5 Glide 3 (fork voidsstr/retro3dfx-glide, branch retro3dfx-094m-shadow; the clean-room lane, NOT the
 vintage retro-3dfx Glide): the BUILT shadow-FIFO DLLs (094m, design voodoo-cleanroom/docs/research/v5-1222/
 shadow-fifo.md, 9.3 "artifact"), as staged in voodoo-cleanroom/vcr-kmd/evidence/perf_1223/glide094m_shadow/
-with their md5 in their names, against 094k's (perf_1222/glide094k/).
+with their md5 in their names, against 094k's (perf_1222/glide094k/, or the read-only archive
+~/.retro-fleet/v5-builds/glide094k/ when the evidence folder has no copy).
 
 * both load on XP SP3 and export and import exactly what 094k does (names, ordinals; no new import);
 * no instruction needs SSE2 or later (the Athlon XP in .124 has none): the C build has none at all, the asm
@@ -38,7 +39,25 @@ from h5shadow_support import ROOT, SHADOW, SHADOW_P2, K094, clone_with
 
 EV = ROOT / "voodoo-cleanroom" / "vcr-kmd" / "evidence" / "perf_1223" / "glide094m_shadow"
 K = ROOT / "voodoo-cleanroom" / "vcr-kmd" / "evidence" / "perf_1222" / "glide094k"
-REF = {"c": K / "glide3x_h5_094k_c_1a9c053b.dll", "x86": K / "glide3x_h5_094k_x86_9b869ed6.dll"}
+# the read-only archive of the same two 094k DLLs (MD5SUMS beside them), for a checkout whose evidence folder
+# has no copy: the switched-off checks then still run (review 2026-12-24: they skipped on every checkout once
+# the evidence-folder copies were deleted)
+K_ARCHIVE = Path.home() / ".retro-fleet" / "v5-builds" / "glide094k"
+REF_NAMES = {"c": "glide3x_h5_094k_c_1a9c053b.dll", "x86": "glide3x_h5_094k_x86_9b869ed6.dll"}
+
+
+def _ref(name):
+    """the evidence folder's copy, else the archive's - either only when its md5 matches its name"""
+    for d in (K, K_ARCHIVE):
+        p = d / name
+        if p.exists():
+            tag = Path(name).stem.rsplit("_", 1)[1]
+            assert hashlib.md5(p.read_bytes()).hexdigest().startswith(tag), f"{p}: md5 does not match its name"
+            return p
+    return K / name                        # absent: every user skips loudly
+
+
+REF = {kind: _ref(name) for kind, name in REF_NAMES.items()}
 TOOLS = ROOT / "voodoo-cleanroom" / "tools"
 OBJDUMP = shutil.which("i686-w64-mingw32-objdump")
 MINGW = shutil.which("i686-w64-mingw32-gcc")

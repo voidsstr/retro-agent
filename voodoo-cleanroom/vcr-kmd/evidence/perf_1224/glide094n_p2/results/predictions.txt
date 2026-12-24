@@ -5,6 +5,10 @@ split = the share of the copied bytes at Glide's sites (the trickle) / forced (t
 RtCW 1024x768x16
   sim      central  +5.93 %  within  +0.64 to  +6.29 %  NO-GO  +0.64 to  +1.23 %   split  71.1 /  27.2 /   1.7 %  (site share 68.0-76.6 % within); cap copies 133.4, copies 1354, 678 KB a frame
   built    central  +5.16 %  within  -0.08 to  +5.54 %  NO-GO  -0.08 to  +0.53 %   split  77.2 /  21.6 /   1.2 %  (site share 72.9-82.8 % within); cap copies 9.0, copies 1361, 678 KB a frame
+  built_cost_c100 central  +4.65 %  within  -0.70 to  +5.13 %  NO-GO  -0.70 to  +0.05 %   split  78.1 /  20.7 /   1.2 %  (site share 74.2-83.2 % within); cap copies 8.6, copies 1377, 678 KB a frame
+  built_cost_c200 central  +4.32 %  within  -1.38 to  +4.42 %  NO-GO  -1.38 to  -0.55 %   split  79.5 /  19.3 /   1.2 %  (site share 75.6-84.5 % within); cap copies 8.0, copies 1388, 678 KB a frame
+  built_cost_c300 central  +3.75 %  within  -2.06 to  +4.03 %  NO-GO  -2.06 to  -1.24 %   split  80.3 /  18.7 /   1.0 %  (site share 76.8-85.2 % within); cap copies 7.8, copies 1418, 678 KB a frame
+  built_cost_c200_s60 central  +3.92 %  within  -1.74 to  +3.97 %  NO-GO  -1.74 to  -0.91 %   split  79.5 /  19.3 /   1.2 %  (site share 75.6-84.5 % within); cap copies 8.0, copies 1388, 678 KB a frame
 
 Quake III 1024x768x16
   sim      central  +0.68 %  within  -3.78 to  +1.31 %  NO-GO  -3.10 to  -2.23 %   split  93.6 /   2.0 /   4.3 %  (site share 92.0-95.6 % within); cap copies 4.1, copies 936, 261 KB a frame

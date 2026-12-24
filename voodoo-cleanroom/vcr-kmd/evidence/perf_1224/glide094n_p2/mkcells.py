@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""mkcells.py - the 094n shadow-FIFO P2 step's cells (clean-room lane, OUR h5 Glide on .124; 2026-12-24).
 
-ONE Glide for every cell - glide3x_h5_094n_p2_c_8da9eb23.dll, staged beside each game by the lanes
+ONE Glide for every cell - glide3x_h5_094n_p2_c_415b3dda.dll, staged beside each game by the lanes
 (V56K_CLEANROOM_GLIDE) - and the ARM is the cell's own process environment (v56k_bench --env, which reaches
 only that game's launch batch):
 

@@ -27,7 +27,8 @@ SHADOW_R1 = "e3c0992d3b875a78622883572ef19d79e228bc26"
 K094 = "83a06f24503bacbec7f947d5e684fcf7d21fa292"      # retro3dfx-094k-h9, the build 094m must equal when off
 # h5 SHADOWFIFO P2 (094n, branch retro3dfx-094n-trickle): mode 1, the trickle, on top of SHADOW. The
 # tests that judge P1 stay pinned to SHADOW; the P2 tests (and the P1 tests re-run on P2) use this.
-SHADOW_P2 = "185e73309174ef26773d9437fab5213a86ede907"
+# 6d23793 = 185e733 (the reviewed build) + the reviews' log fields (cyc_trickle, cyc_other, timed_copies) and comments
+SHADOW_P2 = "6d2379380ed5c971abd4e0a5cc0186975c4c4ae4"
 GIT = shutil.which("git")
 
 

@@ -41,7 +41,8 @@ CASES_P2.update({
     "m1_arm": C(A1, "o1w1s1w1w1d1w1c1", cfg={"requested": "1", "mode": "1", "lead": "940", "bw": "230"},
                 ctx={1: {"on": "0", "refused": "-", "disarm": "-", "keep": "0", "cap": "16384", "slice": "896"}},
                 result={"sleeps": "1", "qpc_calls": "3", "sections": "1", "sections_open": "0", "allocs_live": "0"},
-                lines=[M1_OPEN, dict(M1_CLOSE, trickle_copies="2", bytes_trickle="512", d_trickle="2/512")],
+                lines=[M1_OPEN, dict(M1_CLOSE, trickle_copies="2", bytes_trickle="512", d_trickle="2/512",
+                                            cyc_trickle="24", timed_copies="4")],
                 why="2 ms after the open the model has drained: the next two room checks trickle a 256-byte packet each (L 940 holds both)"),
     "m1_plain": C(A1 + ["env:FX_GLIDE_SHADOWFIFO_ALIAS=0"], "o1w1w1d1w1c1", cfg={"alias": "0"},
                   ctx={1: {"window": "0"}}, result={"sections": "0", "allocs_live": "0"},
@@ -72,9 +73,10 @@ CASES_P2.update({
     # reopen's counters start from 0
     "m1_counters_per_open": C(A1 + ["env:FX_GLIDE_SHADOWFIFO_ALIAS=0"], "o1W1w1d1r1w1c1",
                               lines=[dict(M1_OPEN, alias="0", views="0"),
-                                     dict(M1_CLOSE, at="reopen", trickle_misses="1", maxring="1"),
+                                     dict(M1_CLOSE, at="reopen", trickle_misses="1", maxring="1", cyc_other="24",
+                                          timed_copies="2"),
                                      dict(M1_OPEN, alias="0", views="0", open="2"),
-                                     dict(M1_CLOSE, trickle_misses="0", maxring="0")]),
+                                     dict(M1_CLOSE, trickle_misses="0", maxring="0", cyc_other="12", timed_copies="1")]),
     "m1_two_contexts": C(A1, "o1w1t1o2w2c1w2c2", ctx={1: {"disarm": "transport"}, 2: {"refused": "-"}},
                          result={"sections": "2", "sections_open": "0", "allocs_live": "0", "sleeps": "1"},
                          lines=[M1_OPEN, dict(M1_OPEN, open="1"), dict(M1_CLOSE, disarm="transport"), M1_CLOSE]),
@@ -117,7 +119,7 @@ CTXP2 = {
 # exact counts (they follow real time) are not expected; notsc is the simulated CPU's (the real one has a TSC)
 WIN32_HOST_ONLY = {"m1_no_tsc": "the simulated CPU's missing TSC bit (a real CPU reports one)"}
 SIM_ONLY_RESULT = ("sleeps", "qpc_calls", "tsc_reads")
-SIM_ONLY_LINE = ("tsc", "trickle_copies", "bytes_trickle", "d_trickle")
+SIM_ONLY_LINE = ("tsc", "trickle_copies", "bytes_trickle", "d_trickle", "cyc_trickle", "cyc_other", "timed_copies")
 
 
 def win32_cases():
@@ -179,6 +181,9 @@ MUTATIONS_P2 = {
                         "  if (!qpf(&f) || f.QuadPart <= 0 || !qpc(&q0))", "m1_no_qpc"),
     "stuck_counter_accepted": (SF, "  if (q1.QuadPart <= q0.QuadPart || t1 <= t0)\n    return 0;\n", "", "m1_qpc_stuck"),
     "rate_measured_every_open": (SF, "  if (sfgTscDone)\n    return sfgTscHz;\n", "", "m1_reopen"),
+    # the reviews' log fields (6d23793): per open, like every other counter
+    "cyc_not_zeroed_at_open": (SF, "  gc->sf.cycTrickle = gc->sf.cycOther = 0;\n  gc->sf.timedCopies = 0;\n", "",
+                               "m1_counters_per_open"),
     "ring_not_checked": (SF, "  if (!gc->sf.ring)\n    return H5SF_R_RING;\n", "", "m1_ring_fails"),
     "ring_not_freed": (SF, "  if (gc->sf.ring) {\n    if (sfgVfree)\n      sfgVfree(gc->sf.ring, 0, MEM_RELEASE);\n"
                            "    gc->sf.ring = NULL;\n  }\n", "", "m1_arm"),

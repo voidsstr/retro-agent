@@ -40,7 +40,11 @@
  *       every jump and before the first card store after it;
  *   (4) armed: at every read of a card register (the read pointers, status, depth - design 4.1),
  *       after a sync point's drain, after every packet end in mode 3 or while an LFB lock is
- *       held, at an application LFB access and at a swap, every dword written is on the card;
+ *       held, at an application LFB access and at a swap, every dword written is on the card -
+ *       and a card fence came after the last of them (design 3.3: the drain ENDS with a fence,
+ *       which is what puts a write-combining tail on the bus; in mode 1 it is the only flush a
+ *       trickle's mid-line tail gets). The same at the close, after the disarm (review 2026-12-24:
+ *       a drain without its fence passed every configuration);
  *   (5) armed: the backlog is within cap + the last packet when MakeRoom is entered, within
  *       the cap when a packet's stores begin, and (aliased) backlog + packet fit the window;
  *   (5b) armed: when a packet's stores begin, the copy pointer stands on a packet boundary -
@@ -70,8 +74,19 @@
  *   (13) at most one TSC read at a room check that copies nothing (two more a timed copy), and no TSC read
  *        at all while the trickle is not armed (modes 2 and 3 read no clock);
  *   (14) the packet-end ring holds only packet ends of the lap at or before fifoPtr, rising, a line apart;
+ *        and right after a room check that drained nothing (no cap, no alias window, no MakeRoom) no
+ *        entry at or before copyPtr (h5shadow.h: every entry in (copy, fp] - a stale head turns mode 1
+ *        into mode 2 on the card without one wrong copy; review 2026-12-24);
  *   (15) the arm trickles in mode 1 only (the model's constants are handed over in every mode);
- *   (16) on the model's own bus no trickle copy stalls (a cycle a copy of slack).
+ *   (16) on the model's own bus no trickle copy stalls (a cycle a copy of slack);
+ *   (17) liveness (review 2026-12-24): at a room check with no MakeRoom and no alias drain, the trickle
+ *        copies at least what the policy allows by the REFERENCE clock - to the last true packet end
+ *        within min(slice, L - out, backlog) in whole lines, out taken conservatively (the fixed-point
+ *        drift added) - less one line (the ring keeps its packet ends a line apart). A trickle that
+ *        waits longer than the model says, keeps coarser packet ends, or halves its budget is caught
+ *        here, not only by how much a quiet run happens to trickle;
+ *   (18) the log line's cyc_trickle / cyc_other / timed_copies are the sums of the timed copies' t1 - t0
+ *        the harness saw, the trickle's apart (6d23793).
  * Printed for the python test: the card-store trace hash (094k = 094m off), the stream hash
  * (the same in every mode for one workload), the counters, and the shadow's own log line
  * (h5sfFormat, the TRUE formatter).
@@ -263,6 +278,9 @@ static unsigned long long hxTrickles, hxTrickleBytes, hxTrickleStall, hxStallCyc
 static unsigned long long hxRoomReads, hxRoomTimed, hxRoomChecks, hxChain, hxMaxChain;
 static unsigned long hxTrBudget;
 static double hxRefDrain, hxTrRefOut, hxMaxErr, hxMaxOut;
+static int hxRoomTscSeen, hxTimedIsTrickle;           /* (17) the room check's first TSC read; (18) */
+static unsigned long long hxRoomTsc, hxCycTr, hxCycOt, hxLiveChecks, hxLiveCopied;
+static long hxTrEndAt;                                /* (17) where this room check's trickle ended, bytes; -1 none */
 static unsigned int *hxRing;
 #endif
 /* the run's configuration (lead .. cpuw: mode 1's knobs and the simulated bus and CPU) */
@@ -337,6 +355,7 @@ static h5sf_u64 hx_tsc(void)
   hxRoomReads++;
   if (!hx_gc->sf.trickle) FAIL("a TSC read while the trickle is not armed (mode %d)", cfg.mode);
   hxNow += 11;
+  if (!hxRoomTscSeen) { hxRoomTscSeen = 1; hxRoomTsc = hxNow; }
   return hxNow;
 }
 #endif
@@ -414,6 +433,7 @@ static void hx_fence(int kind)
 }
 
 static void hx_all_on_card(const char *where);
+static int hxFenceDue;                      /* (4) the close: after the disarm, the drain's fence is still owed */
 
 static void hx_direct_write(const char *what, FxU32 v)
 {
@@ -577,6 +597,8 @@ static void hx_trickle_end(GrGC *gc, unsigned long bytes)
   hxInTrickle = 0;
   hxTrickles++;
   hxTrickleBytes += bytes;
+  hxTimedIsTrickle = 1;
+  hxTrEndAt = (long) ((char *) gc->sf.copyPtr - (char *) gc->cmdTransportInfo.fifoStart);
   if (!bytes || bytes > hxTrBudget)
     FAIL("a trickle copied %lu bytes on a budget of %lu", bytes, hxTrBudget);
   /* the model never has more than L outstanding (design 5.2), by the reference */
@@ -602,6 +624,8 @@ static void hx_copy_timed(GrGC *gc, h5sf_u64 t0, h5sf_u64 t1, unsigned long byte
   hxTimed++;
   hxRoomTimed++;
   if (slow) hxSlow++;
+  if (hxTimedIsTrickle) hxCycTr += (t1 > t0) ? t1 - t0 : 0; else hxCycOt += (t1 > t0) ? t1 - t0 : 0;
+  hxTimedIsTrickle = 0;
   if (refslow != slow && fabs(took - thr) > 2.0)
     FAIL("a copy of %lu bytes took %.0f cycles against a threshold of %.0f: the engine says %s, the "
          "reference %s (the feedback rule)", bytes, took, thr, slow ? "slow" : "not slow", refslow ? "slow" : "not slow");
@@ -674,6 +698,9 @@ static void hx_all_on_card(const char *where)
   hxChecks++;
   if (hxCardData != hxExpLen)
     FAIL("%s: %llu of the %zu dwords written are on the card", where, hxCardData, hxExpLen);
+  if ((hx_armed() || hxFenceDue) && hxSinceFence != 0)
+    FAIL("%s: %ld card stores since the last card fence: a drain must end with one (design 3.3)", where, hxSinceFence);
+  hxFenceDue = 0;
 }
 
 /* a new FIFO, as grSstWinOpen sets it: the chips at its start, nothing stored */
@@ -775,9 +802,54 @@ static void hx_packet(unsigned nd, int end)
 #if HX_P2
   hx_cpu_work();
   hxRoomReads = hxRoomTimed = 0;
+  hxRoomTscSeen = 0;
+  hxTrEndAt = -1;
+  {
+    const int pre = gc->sf.trickle && !hxLost;
+    const unsigned long c0 = (unsigned long) ((char *) gc->sf.copyPtr - (char *) gc->cmdTransportInfo.fifoStart);
+    const unsigned long f0 = (unsigned long) ((char *) gc->cmdTransportInfo.fifoPtr - (char *) gc->cmdTransportInfo.fifoStart);
+    const unsigned long long mr0 = hxMakeRooms, now0 = hxNow;
+    const unsigned long forced0 = gc->sf.drains[H5SF_D_ALIAS] + gc->sf.drains[H5SF_D_CAP];
+    const unsigned long alias0 = gc->sf.drains[H5SF_D_ALIAS];
+    const double ref0 = hxRefDrain;
 #endif
   GR_SET_EXPECTED_SIZE(nd << 2, 1);
 #if HX_P2
+    if (pre && gc->sf.trickle && gc->sf.on && !hxLost && hxMakeRooms == mr0) {
+      const unsigned long cNow = (unsigned long) ((char *) gc->sf.copyPtr - (char *) gc->cmdTransportInfo.fifoStart);
+      /* (14) right after the room check's push and trickle: no entry at or before copyPtr - unless the cap or
+       * the alias window copied (an entry a drain copied past stays until the next push) */
+      if (gc->sf.drains[H5SF_D_ALIAS] + gc->sf.drains[H5SF_D_CAP] == forced0 && gc->sf.ringHead != gc->sf.ringTail &&
+          gc->sf.ring[gc->sf.ringHead & (H5SF_RING - 1)] <= cNow)
+        FAIL("the packet-end ring holds a copied entry after a room check (%u at or before copyPtr %lu): every entry "
+             "must lie in (copy, fp]", gc->sf.ring[gc->sf.ringHead & (H5SF_RING - 1)], cNow);
+      /* (17) liveness against the reference clock */
+      if (gc->sf.drains[H5SF_D_ALIAS] == alias0) {
+        const unsigned long long now = hxRoomTscSeen ? hxRoomTsc : now0 + 11;
+        const double drift = (hx_tol() + 2.0) / hxModelCpb + 1.0;
+        double out = (ref0 - (double) now) / hxModelCpb, room;
+        unsigned long budget = 0, e = 0, d, eng;
+        if (out < 0) out = 0;
+        if (out > (double) cfg.lead) out = (double) cfg.lead;
+        room = (double) cfg.lead - out - drift;
+        if (room >= (double) H5SF_LINE) {
+          budget = (unsigned long) room;
+          if (budget > gc->sf.slice) budget = gc->sf.slice;
+          if (budget > f0 - c0) budget = f0 - c0;
+          budget &= ~(H5SF_LINE - 1);
+        }
+        for (d = (c0 + budget) >> 2; budget && d > (c0 >> 2); d--)
+          if ((d << 2) <= f0 && hxBound[d]) { e = d << 2; break; }
+        eng = (hxTrEndAt >= 0) ? (unsigned long) hxTrEndAt : c0;
+        hxLiveChecks++;
+        if (e && eng >= e) hxLiveCopied++;
+        if (e && e > eng + H5SF_LINE)
+          FAIL("a room check copied the trickle to %lu where the policy allows the packet end %lu (copyPtr %lu, "
+               "fifoPtr %lu, budget %lu by the reference clock, %.1f outstanding): the trickle does less than the "
+               "model lets it (liveness)", eng, e, c0, f0, budget, out);
+      }
+    }
+  }
   /* the room check's clock: one TSC read when nothing is copied, two more for every timed copy
    * (design 5.2's fast path: at most one rdtsc; 9.3: no timer read per slice it does not need) */
   if (gc->sf.trickle) hxRoomChecks++;
@@ -1043,9 +1115,10 @@ static void hx_summary(const char *why)
 #if HX_P2
   printf(" p2=1 lead=%lu bw=%lu tsc=%lu simlead=%.0f simbw=%.1f trickles=%llu trickle_bytes=%llu trickle_stall=%llu "
          "stall_cycles=%llu tsc_reads=%llu timed=%llu slow=%llu room_checks=%llu max_err=%.2f max_chain=%llu "
-         "max_out=%.1f now=%llu",
+         "max_out=%.1f now=%llu cyc_tr=%llu cyc_ot=%llu live_checks=%llu live_copied=%llu",
          cfg.lead, cfg.bw, cfg.tsc, hxBusL, (double) cfg.tsc / hxBusCpb, hxTrickles, hxTrickleBytes, hxTrickleStall,
-         hxStallCycles, hxTscReads, hxTimed, hxSlow, hxRoomChecks, hxMaxErr, hxMaxChain, hxMaxOut, hxNow);
+         hxStallCycles, hxTscReads, hxTimed, hxSlow, hxRoomChecks, hxMaxErr, hxMaxChain, hxMaxOut, hxNow,
+         hxCycTr, hxCycOt, hxLiveChecks, hxLiveCopied);
 #endif
   printf("\n");
 #if HX_SHADOW
@@ -1187,7 +1260,7 @@ int main(int argc, char **argv)
   }
 
 #if HX_SHADOW
-  if (gc->sf.on) _grShadowDisarm(gc, H5SF_X_CLOSE);   /* grSstWinClose: the rest to the card */
+  if (gc->sf.on) { _grShadowDisarm(gc, H5SF_X_CLOSE); hxFenceDue = !hxLost; }   /* grSstWinClose: the rest to the card */
   hx_fence_limit("at the close");
 #endif
   hx_all_on_card("at the close");
@@ -1202,6 +1275,11 @@ int main(int argc, char **argv)
       FAIL("the trickle copies stalled %llu cycles over %llu copies on a bus that drains exactly as the model "
            "says: the model let more than L be outstanding", hxTrickleStall, hxTrickles);
   }
+  /* (18) the log line's timed cycles are the harness's own sums */
+  if (gc->sf.cycTrickle != hxCycTr || gc->sf.cycOther != hxCycOt || gc->sf.timedCopies != hxTimed)
+    FAIL("the log counts cyc_trickle %llu cyc_other %llu timed_copies %lu; the timed copies were %llu, %llu and %llu",
+         (unsigned long long) gc->sf.cycTrickle, (unsigned long long) gc->sf.cycOther, gc->sf.timedCopies, hxCycTr,
+         hxCycOt, hxTimed);
 #endif
   hx_summary("done");
   return hxFailures ? 1 : 0;

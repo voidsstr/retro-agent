@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 r"""sfstep.py - the 094n shadow-FIFO P2 step's chores and verdicts (clean-room lane, OUR h5 Glide on .124, fork
-voidsstr/retro3dfx-glide branch retro3dfx-094n-trickle 185e733; 2026-12-24). HOST-TESTED ONLY: NOT RUN.
+voidsstr/retro3dfx-glide branch retro3dfx-094n-trickle 6d23793 = 185e733 + the reviews' log fields; 2026-12-24). HOST-TESTED ONLY: NOT RUN.
 
 Every cell sets FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_<cell>.log (mkcells.py). The DLL appends a line
 there when the switch asks for the shadow - `at=open`, `at=close`, `at=reopen` - and writes NOTHING when the
@@ -23,7 +23,8 @@ read and delete only the cells' own logs and never judge an arm:
   sfstep.py forced <root> <files>...           after a round: exit 1 when an ARMED cell's log says FORCE-killed,
                                                WEDGE or hung-unkillable
   sfstep.py p2 <logdir> <root> <files>...      P2's reading (below): exit 1 when a title's split of the bytes is
-                                               more than 10 points from the prediction, or cannot be read
+                                               outside the prediction's range, its bytes a frame are not P1's, or
+                                               it cannot be read
   sfstep.py selftest                           every verdict on the TRUE glue's lines and synthetic rows; no network
   sfstep.py --plan                             what each chore asks the box; no connection
 
@@ -36,7 +37,7 @@ THE VERDICT PER CELL (judge):
     carried, no packet-end drain (mode 3's path), `disarm=-` (a disarm MID-RUN fails: the rest ran direct), and
     over the cell's close lines at least one trickle copy (`trickle_copies` > 0: mode 1 that never trickled is not
     the arm). `discards` > 0 is a NOTE;
-  * every cell: its results.csv row ok with an avg_fps, the Glide it loaded this step's 8da9eb23, the row's
+  * every cell: its results.csv row ok with an avg_fps, the Glide it loaded this step's 415b3dda, the row's
     environment carrying the cell's FX_GLIDE_SHADOWFIFO value, no WEDGE / FORCE / hung / Traceback / wrong- line;
   * per title with a fixed demo (Quake II, Quake III, RtCW): every cell's frame count present and the same.
 
@@ -46,11 +47,19 @@ adjacent pairs with its spread), the off arm's own spread, the SIMULATOR'S PREDI
 the 1-point tolerance and over the five NO-GO calibrations; Unreal Gold reads `built_ug` on the UT 436 trace),
 and the SPLIT: the share of the bytes the m1 cells' close lines carried at Glide's sites (bytes_trickle) against
 forced (bytes_forced: the cap and the alias window) and the sync drains (bytes_sync), against the prediction's.
-The split passes within 10 points (design 9.2's P2 row); a split beyond it, or a title with no m1 log, is exit 1.
-For RtCW it says which world the cell supports:
-  * central  (the change >= +3 %, the re-calibration's central A predicts +5.2 % for this build): build P3;
-  * NO-GO    (the change <= +1.5 %, the five NO-GO calibrations predict -0.1 to +0.5 %): close the line;
-  * undecided between, or when the pairs' spread is larger than the gap to either line.
+The split passes when the measured site share lies inside the prediction's site share over the calibrations within
+the tolerance, widened by 2 points (P1's mode-2 logs split within 0.3 points of the simulator's demo frames; review
+2026-12-24 - a 10-point window around the central split could not catch a weak trickle); a split outside it, a
+bytes-a-frame more than 10 % from what P1's committed mode-2 cells carried for the same demo (RtCW, Quake III: the
+stream is the same in every mode), or a title with no m1 log, is exit 1. Also printed: the slow copies' share of the
+timed copies, and the per-copy cost the trickle's own timing shows (cyc_trickle, 6d23793) - (cyc_trickle - its
+stores' time at 3746.4 MB/s) / trickle_copies - read against the re-calibration's worlds (A <= 350 cycles, B >= 450),
+a second reading independent of fps. For RtCW it says which world the cell supports, from the ABBA PAIRS - their
+mean change and its 95 % interval (t with n-1 degrees of freedom; the off arm's range is only printed, as drift):
+  * central  (the pairs' mean >= +3 % and the interval above +1.5 %): build P3. The `built` arm predicts +5.2 %;
+             at the as-built cost (predict_p2.py's built_cost arms, +100..+300 cycles a copy) +3.8 to +4.7 %;
+  * NO-GO    (the mean <= +1.5 % and the interval below +3 %): close the line (the NO-GO calibrations: -2.1 to +0.5 %);
+  * undecided otherwise - more RtCW pairs.
 Speed is REPORTED, never judged: the step's exit does not depend on it.
 """
 import argparse
@@ -83,7 +92,7 @@ def _p1():
 
 P1 = _p1()
 HOST, CR = P1.HOST, P1.CR
-GLIDE = "8da9eb23"
+GLIDE = "415b3dda"
 ARM_VALUE = {"m0": "0", "m1": "1"}
 DEFAULT_KNOBS = {"alias": "1", "cap": "16384", "slice": "896", "lead": "940", "bw": "230"}
 MIDRUN_DISARM = P1.MIDRUN_DISARM
@@ -94,8 +103,24 @@ LOGNAME = P1.LOGNAME
 FIXED_FRAMES = {"q2", "q3_16", "rt16"}
 # title prefix -> (predict_p2.py's title, its arm)
 PRED_OF = {"rt16": ("rt", "built"), "q3_16": ("q3", "built"), "tse": ("tse", "built"), "ug": ("ut", "built_ug")}
-SPLIT_TOL_PP = 10.0
+# the split: the measured site share must lie inside the prediction's site share over the calibrations within the
+# tolerance (site_pct_range), widened by SPLIT_TOL_PP. Review 2026-12-24: 10 points around the central split was ~30x
+# the agreement P1's own data shows - its mode-2 logs (the whole run, loading included) and the simulator's demo frames
+# split within 0.3 points (RtCW sync 2.6 against 2.9 %, Quake III 4.8 against 4.6 %) - so it could not catch a trickle
+# sending far less than the policy allows
+SPLIT_TOL_PP = 2.0
 GO_P3_PCT, CLOSE_PCT = 3.0, 1.5
+# the bytes a frame: an m1 cell's close lines must carry what P1's mode-2 cells carried for the same demo (the stream
+# is the same in every mode), within BYTES_TOL - a log that misses bytes, or another stream (an ICD that moved on)
+BYTES_TOL = 0.10
+P1_DIR = P1_SF.parent
+P1_ROUND = {"rt16": "rt", "q3_16": "q3"}
+# the per-copy cost the trickle's own timing shows (cyc_trickle), against the re-calibration's two worlds: A charges a
+# copy call ~35 cycles (plus what 094n's path adds, ~150-250 cycles [I], review 2026-12-24), B ~550-675
+COPY_MBPS = 3746.4            # shadowsim2's measured cached copy rate (ringcost): the stores' own time
+COST_A_MAX, COST_B_MIN = 350.0, 450.0
+# Student's t, two-sided 95 %, by degrees of freedom (the ABBA pairs' interval)
+T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228}
 
 
 # --------------------------------------------------------------------------- the cells
@@ -381,16 +406,63 @@ def predictions():
     return json.loads(PRED.read_text())
 
 
-def world(change, spread):
-    """which world a RtCW change supports (the re-calibration's README: central A ~ +5 %, NO-GO ~ +1 %)"""
-    if change is None:
+def pair_interval(pairs):
+    """(mean, lo, hi) of the ABBA pair changes: mean +- t(n-1, 0.975) x sd / sqrt(n); None with fewer than 2 pairs"""
+    if len(pairs) < 2:
+        return None
+    m = statistics.mean(pairs)
+    se = statistics.stdev(pairs) / len(pairs) ** 0.5
+    h = T975.get(len(pairs) - 1, 2.0) * se
+    return m, m - h, m + h
+
+
+def world(change, lo, hi):
+    """which world a RtCW cell supports, from the ABBA PAIRS: their mean change and its 95 % interval (lo, hi).
+    Review 2026-12-24: the off arm's range is a drift diagnostic, never this statistic (it ignores how much the
+    pairs disagree, and only grows as pairs are added). The re-calibration: central A ~ +5 %, NO-GO ~ +0 to +1 %;
+    at 094n's as-built cost (predict_p2.py's built_cost arms) the central world reads about +4 %."""
+    if change is None or lo is None:
+        return "no reading (fewer than 2 RtCW pairs)"
+    if change >= GO_P3_PCT and lo >= CLOSE_PCT:
+        return (f"CENTRAL (pairs {change:+.2f} %, 95 % {lo:+.2f} to {hi:+.2f}: >= +{GO_P3_PCT:g} %, the interval above "
+                f"+{CLOSE_PCT:g} %): the copy call is cheap - build P3 (the ICD hook)")
+    if change <= CLOSE_PCT and hi <= GO_P3_PCT:
+        return (f"NO-GO (pairs {change:+.2f} %, 95 % {lo:+.2f} to {hi:+.2f}: <= +{CLOSE_PCT:g} %, the interval below "
+                f"+{GO_P3_PCT:g} %): the copy call is expensive - close the shadow-FIFO line")
+    return (f"UNDECIDED (pairs {change:+.2f} %, 95 % {lo:+.2f} to {hi:+.2f}): between +{CLOSE_PCT:g} and "
+            f"+{GO_P3_PCT:g} %, or the interval reaches across a line - more RtCW pairs")
+
+
+def cost_world(overhead):
+    """the second, independent reading: the per-copy cost the trickle's own rdtsc timing shows"""
+    if overhead is None:
         return "no reading"
-    if change >= GO_P3_PCT and change - spread >= CLOSE_PCT:
-        return f"CENTRAL (>= +{GO_P3_PCT:g} %): the copy call is cheap - build P3 (the ICD hook)"
-    if change <= CLOSE_PCT and change + spread <= GO_P3_PCT:
-        return f"NO-GO (<= +{CLOSE_PCT:g} %): the copy call is expensive - close the shadow-FIFO line"
-    return (f"UNDECIDED: between +{CLOSE_PCT:g} and +{GO_P3_PCT:g} %, or the pairs' spread ({spread:.2f} pp) reaches "
-            "across a line - more RtCW pairs")
+    if overhead <= COST_A_MAX:
+        return f"A-like (<= {COST_A_MAX:.0f} cycles a copy beyond its stores)"
+    if overhead >= COST_B_MIN:
+        return f"B-like (>= {COST_B_MIN:.0f} cycles a copy beyond its stores)"
+    return f"between A and B ({COST_A_MAX:.0f}-{COST_B_MIN:.0f})"
+
+
+def p1_bytes_a_frame(t):
+    """what P1's committed mode-2 cells of the same demo carried a frame (their close lines' bytes over the row's
+    frames, the median), or None"""
+    rnd = P1_ROUND.get(t)
+    if not rnd:
+        return None
+    vals = []
+    for f in sorted((P1_DIR / "sflogs").glob(f"sf_{t}_m2_*.log")):
+        name = f.stem[3:]
+        row = last_row(P1_DIR / f"round_{rnd}" / name / "results.csv")
+        try:
+            frames = int((row or {}).get("frames") or "")
+        except ValueError:
+            continue
+        tot = sum(_int(d, "bytes_sites") + _int(d, "bytes_forced") for d in parse_lines(f.read_text(errors="replace"))
+                  if "_bad" not in d and d.get("at") in ("close", "reopen"))
+        if frames > 0 and tot > 0:
+            vals.append(tot / frames)
+    return statistics.median(vals) if vals else None
 
 
 def do_p2(logdir, root, files):
@@ -407,8 +479,10 @@ def do_p2(logdir, root, files):
             except ValueError:
                 pass
         if arm == "m1" and isinstance(lines, list):
-            s = split.setdefault(t, {"trickle": 0, "sync": 0, "forced": 0, "cells": 0, "slow": 0, "copies": 0})
+            s = split.setdefault(t, {"trickle": 0, "sync": 0, "forced": 0, "cells": 0, "slow": 0, "copies": 0,
+                                     "cyc": 0, "timed": 0, "tsc": 0, "bpf": []})
             s["cells"] += 1
+            cell_bytes = 0
             for d in lines:
                 if "_bad" in d or d.get("at") not in ("close", "reopen") or d.get("armed") != "1":
                     continue
@@ -417,10 +491,20 @@ def do_p2(logdir, root, files):
                 s["forced"] += _int(d, "bytes_forced")
                 s["slow"] += _int(d, "slow_copies")
                 s["copies"] += _int(d, "trickle_copies")
+                s["cyc"] += _int(d, "cyc_trickle")
+                s["timed"] += _int(d, "timed_copies")
+                s["tsc"] = s["tsc"] or _int(d, "tsc")
+                cell_bytes += _int(d, "bytes_sites") + _int(d, "bytes_forced")
+            try:
+                frames = int((row or {}).get("frames") or "")
+            except ValueError:
+                frames = 0
+            if frames > 0 and cell_bytes > 0:
+                s["bpf"].append(cell_bytes / frames)
     bad = 0
     print("P2 (FX_GLIDE_SHADOWFIFO=1) against off, per title [fps]; the prediction is predict_p2.py's `built` arm "
           "(094n's cap and L), central A, within the tolerance, and over the five NO-GO calibrations [I]")
-    rt_reading = None
+    rt_reading = rt_cost = None
     present = set()
     for name, rnd, arm, env in load(files):
         m = NAME.match(name)
@@ -433,40 +517,65 @@ def do_p2(logdir, root, files):
         key, arm = PRED_OF.get(t, (None, None))
         ps = pred["summary"].get(key, {}).get(arm) if pred and key else None
         line = f"{t:6s} m0 {' / '.join(f'{x:g}' for x in m0) or '-'}  m1 {' / '.join(f'{x:g}' for x in m1) or '-'}"
-        change = spread = None
+        change = spread = iv = None
         if m0 and m1:
             change = 100.0 * (statistics.mean(m1) - statistics.mean(m0)) / statistics.mean(m0)
             pairs = [100.0 * (b - a) / a for (_, a), (_, b) in zip(sorted(p["m0"]), sorted(p["m1"]))]
             pr = statistics.mean(pairs)
             psd = statistics.stdev(pairs) if len(pairs) > 1 else 0.0
+            iv = pair_interval(pairs)
             spread = 100.0 * (max(m0) - min(m0)) / statistics.mean(m0) if len(m0) > 1 else 0.0
-            line += (f"  change {change:+.2f} % (pairs {pr:+.2f} +- {psd:.2f} %, {len(pairs)} of them); off spread "
-                     f"{spread:.2f} %")
+            line += (f"  change {change:+.2f} % (pairs {pr:+.2f} +- {psd:.2f} % sd, {len(pairs)} of them"
+                     + (f", 95 % {iv[1]:+.2f} to {iv[2]:+.2f}" if iv else "") + f"); off arm's range {spread:.2f} % "
+                     "(drift, a diagnostic)")
         if ps:
             ng = ps["nogo_range_pct"]
             line += (f"  | predicted {ps['central_pct']:+.2f} % (within {ps['within_range_pct'][0]:+.2f} to "
                      f"{ps['within_range_pct'][1]:+.2f}, NO-GO {ng[0]:+.2f} to {ng[1]:+.2f})")
         print(line)
+        if pred and key:
+            for carm, cs in sorted((a, v) for a, v in pred["summary"].get(key, {}).items() if a.startswith("built_cost")):
+                print(f"       at the as-built cost {cs.get('cost', carm)}: predicted {cs['central_pct']:+.2f} % "
+                      f"(NO-GO {cs['nogo_range_pct'][0]:+.2f} to {cs['nogo_range_pct'][1]:+.2f})")
         s = split.get(t)
         if ps and s and (s["trickle"] + s["sync"] + s["forced"]) > 0:
             tot = s["trickle"] + s["sync"] + s["forced"]
             got = {"site": 100.0 * s["trickle"] / tot, "forced": 100.0 * s["forced"] / tot, "sync": 100.0 * s["sync"] / tot}
             want = ps["central_split"]
-            off = abs(got["site"] - want["site_pct"])
-            verdict = "ok" if off <= SPLIT_TOL_PP else "FAIL"
+            lo, hi = ps.get("site_pct_range") or (want["site_pct"], want["site_pct"])
+            lo, hi = lo - SPLIT_TOL_PP, hi + SPLIT_TOL_PP
+            verdict = "ok" if lo <= got["site"] <= hi else "FAIL"
             bad += verdict == "FAIL"
             print(f"       split (sites / forced / sync) measured {got['site']:.1f} / {got['forced']:.1f} / {got['sync']:.1f} % "
                   f"over {s['cells']} m1 cell(s), predicted {want['site_pct']:.1f} / {want['forced_pct']:.1f} / "
-                  f"{want['sync_pct']:.1f} %: {verdict} ({off:.1f} points; {SPLIT_TOL_PP:g} allowed); "
-                  f"{s['copies']} trickle copies, {s['slow']} slow copies (the feedback)")
+                  f"{want['sync_pct']:.1f} %: {verdict} (the site share must lie in {lo:.1f}-{hi:.1f} %: the "
+                  f"calibrations' range +- {SPLIT_TOL_PP:g}); {s['copies']} trickle copies, {s['slow']} slow copies "
+                  f"of {s['timed']} timed (the feedback; " + (f"{100.0 * s['slow'] / s['timed']:.1f} %" if s["timed"] else "-")
+                  + " - far above 0 is itself a sign of world B)")
+            ref = p1_bytes_a_frame(t)
+            if ref and s["bpf"]:
+                got_bpf = statistics.median(s["bpf"])
+                v = "ok" if abs(got_bpf / ref - 1.0) <= BYTES_TOL else "FAIL"
+                bad += v == "FAIL"
+                print(f"       bytes a frame {got_bpf / 1024:.0f} KB against P1's mode-2 cells' {ref / 1024:.0f} KB: {v} "
+                      f"({100.0 * (got_bpf / ref - 1.0):+.1f} %, {100 * BYTES_TOL:g} % allowed; the stream is the same "
+                      "in every mode - beyond it, a log missed bytes or the ICD moved on)")
+            if s["copies"] and s["tsc"]:
+                ovh = (s["cyc"] - s["trickle"] * s["tsc"] / COPY_MBPS) / s["copies"]
+                print(f"       the trickle's own timing: {s['cyc'] / s['copies']:.0f} cycles a copy, "
+                      f"{ovh:.0f} beyond its stores at {COPY_MBPS:g} MB/s - {cost_world(ovh)} [a second reading of the "
+                      "world, independent of fps; it includes any bus stall the feedback flags]")
+                if t == "rt16":
+                    rt_cost = ovh
         elif t in PRED_OF:
             bad += 1
             print(f"       split: FAIL - " + ("no prediction (results/predictions.json)" if not ps
                                              else "no m1 close line carried bytes"))
         if t == "rt16":
-            rt_reading = (change, spread)
+            rt_reading = (iv[0], iv[1], iv[2]) if iv else (change, None, None)
     if rt_reading is not None:
-        print("RtCW, which world: " + world(*rt_reading))
+        print("RtCW, which world (the ABBA pairs): " + world(*rt_reading))
+        print("RtCW, the per-copy cost: " + cost_world(rt_cost))
     else:
         print("RtCW, which world: no RtCW cells")
     print("P2: " + ("every split within its prediction" if not bad else f"{bad} split(s) beyond or missing")
@@ -575,10 +684,19 @@ def selftest():
     expect("judge: an off cell with no log passes", judge_log("m0", None), ([], []))
     f, _ = judge_log("m0", parse_lines("".join(G["m1_arm"])))
     expect("judge: an off cell WITH a log fails", bool(f), True)
-    expect("world: +5.2 % with a 1 % spread is the central world", world(5.2, 1.0).startswith("CENTRAL"), True)
-    expect("world: +0.5 % is the NO-GO world", world(0.5, 0.8).startswith("NO-GO"), True)
-    expect("world: +2.2 % is undecided", world(2.2, 0.5).startswith("UNDECIDED"), True)
-    expect("world: +3.2 % with a 2 pp spread is undecided (it reaches below +1.5 %)", world(3.2, 2.0).startswith("UNDECIDED"), True)
+    W = lambda pairs: world(*pair_interval(pairs))
+    expect("world: pairs +5.0 +5.4 +4.8 +5.6 +5.2 are the central world", W([5.0, 5.4, 4.8, 5.6, 5.2]).startswith("CENTRAL"), True)
+    expect("world: pairs +0.3 +0.8 +0.1 +0.6 +0.5 are the NO-GO world", W([0.3, 0.8, 0.1, 0.6, 0.5]).startswith("NO-GO"), True)
+    expect("world: pairs about +2.2 are undecided", W([2.0, 2.4, 2.1, 2.3, 2.2]).startswith("UNDECIDED"), True)
+    expect("world: NOISY pairs +10 -3 +8 -4 +6 (mean +3.4) are undecided, whatever the off arm did (review 2026-12-24)",
+           W([10.0, -3.0, 8.0, -4.0, 6.0]).startswith("UNDECIDED"), True)
+    expect("world: steady pairs at +3.95 are central (P1's off-arm range of 2.45 % no longer decides it)",
+           W([3.9, 4.0, 3.95, 3.92, 3.98]).startswith("CENTRAL"), True)
+    expect("world: one pair is no reading", world(5.0, None, None).startswith("no reading"), True)
+    expect("cost: 220 cycles a copy is A-like, 600 B-like, 400 between",
+           (cost_world(220).split()[0], cost_world(600).split()[0], cost_world(400).split()[0]), ("A-like", "B-like", "between"))
+    expect("bytes: P1's committed RtCW mode-2 cells carried about 807 KB a frame",
+           round((p1_bytes_a_frame("rt16") or 0) / 1024), 807)
 
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
@@ -646,17 +764,60 @@ def selftest():
         pred = predictions()
         expect("p2: the predictions file is there (predict_p2.py)", pred is not None, True)
         if pred is not None:
-            want = pred["summary"]["rt"]["built"]["central_split"]["site_pct"]
-            line = lambda site: [G["m1_arm"][0], tweak(G["m1_arm"][1], bytes_trickle=str(site), bytes_sites=str(site + 100),
-                                                       bytes_sync="100", bytes_forced=str(1000 - site - 100))]
-            site = int(round(want * 10))
-            for n in ("sf_rt16_m1_1.log", "sf_rt16_m1_2.log"):
-                (out / n).write_text("".join(line(site)))
+            rp = pred["summary"]["rt"]["built"]
+            want, rng = rp["central_split"]["site_pct"], rp["site_pct_range"]
+            # per mille of a frame's bytes, scaled so a cell (1000 frames) carries P1's RtCW bytes a frame
+            u = int(p1_bytes_a_frame("rt16"))
+
+            def line(site, scale=1.0, cyc_a_copy=220):
+                b = lambda x: str(int(x * u * scale))
+                copies = 1361000
+                return [G["m1_arm"][0], tweak(G["m1_arm"][1], bytes_trickle=b(site), bytes_sites=b(site + 12),
+                                              bytes_sync=b(12), bytes_forced=b(1000 - site - 12), trickle_copies=str(copies),
+                                              tsc="2005", timed_copies=str(copies + 10000),
+                                              cyc_trickle=str(int(site * u * scale * 2005 / COPY_MBPS + copies * cyc_a_copy)))]
+
+            def put(*a, **k):
+                for n in ("sf_rt16_m1_1.log", "sf_rt16_m1_2.log"):
+                    (out / n).write_text("".join(line(*a, **k)))
+            put(int(round(want * 10)))
             expect("p2: a split at the prediction passes", do_p2(out, root, [cf]), 0)
-            site = int(round((want - 15) * 10))
-            for n in ("sf_rt16_m1_1.log", "sf_rt16_m1_2.log"):
-                (out / n).write_text("".join(line(site)))
+            put(int(round((want - 15) * 10)))
             expect("p2: a split 15 points under it fails", do_p2(out, root, [cf]), 1)
+            put(int(round((rng[0] - 4.0) * 10)))
+            expect("p2: a site share 4 points below the calibrations' range fails (a weak trickle; 2 allowed)",
+                   do_p2(out, root, [cf]), 1)
+            put(int(round((rng[0] - 1.0) * 10)))
+            expect("p2: a site share 1 point below the calibrations' range passes", do_p2(out, root, [cf]), 0)
+            put(int(round(want * 10)), scale=0.8)
+            expect("p2: 20 % fewer bytes a frame than P1's mode-2 cells fails", do_p2(out, root, [cf]), 1)
+            put(int(round(want * 10)), scale=1.05)
+            expect("p2: 5 % more bytes a frame passes", do_p2(out, root, [cf]), 0)
+            import contextlib
+            import io
+            for cyc, word in ((220, "A-like"), (650, "B-like")):
+                put(int(round(want * 10)), cyc_a_copy=cyc)
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    do_p2(out, root, [cf])
+                expect(f"p2: {cyc} cycles a trickle copy reads {word}", f"RtCW, the per-copy cost: {word}" in buf.getvalue(), True)
+            # the world is read from the PAIRS, not the off arm's range (review 2026-12-24): a steady off arm (100,
+            # 100.2) with pairs of +10 and -2.2 % (means +3.9 %) is no central reading
+            put(int(round(want * 10)))
+            for name, fps_ in (("rt16_m0_1", 100.0), ("rt16_m1_1", 110.0), ("rt16_m1_2", 98.0), ("rt16_m0_2", 100.2)):
+                write_row(rdir / name, name, name.split("_")[1], fps=fps_)
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                do_p2(out, root, [cf])
+            expect("p2: noisy pairs under a steady off arm read UNDECIDED, not CENTRAL",
+                   "RtCW, which world (the ABBA pairs): UNDECIDED" in buf.getvalue(), True)
+            for name, fps_ in (("rt16_m0_1", 100.0), ("rt16_m1_1", 104.0), ("rt16_m1_2", 106.3), ("rt16_m0_2", 102.5)):
+                write_row(rdir / name, name, name.split("_")[1], fps=fps_)
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                do_p2(out, root, [cf])
+            expect("p2: steady pairs (+4.0, +3.7 %) under a drifting off arm (2.5 %) read CENTRAL",
+                   "RtCW, which world (the ABBA pairs): CENTRAL" in buf.getvalue(), True)
             (out / "sf_rt16_m1_1.log").unlink()
             (out / "sf_rt16_m1_2.log").unlink()
             (out / "absent.txt").write_text("rt16_m0_1\nrt16_m0_2\nrt16_warm\nrt16_m1_1\nrt16_m1_2\n")

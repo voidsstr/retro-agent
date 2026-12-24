@@ -2,8 +2,9 @@
 
 **UNARMED. `run_gate.sh` does NOTHING until a file named `READY` exists in this folder** (the coordinator writes
 it after review; `.gitignore` keeps it out of git). Without it the script prints `UNARMED: ...` and exits 0 before
-it reads a file of the box. **It never runs while another holder holds `.124`**: its first box step after the
-read-only baseline check is `gatebox.py hold`, which exits 3 on another job's live hold, and the step stops there.
+it reads a file of the box. **It never runs while another holder holds `.124`**: its first step is `gatebox.py hold`
+(a file on this host, no box contact), which exits 3 on another job's live hold, and the step stops there before it
+opens an agent connection (review 2026-12-24: the read-only baseline check used to come first).
 Built and host-tested 2026-12-24. **NOT RUN on silicon.**
 
 **Lane:** clean-room (`voodoo-cleanroom/`), OUR h5 Glide 3 on the Voodoo 5 6000 in `.124`. Not the vintage
@@ -14,7 +15,7 @@ arms re-calibrated the model; with every copy ending on a packet end it predicts
 +0.6 to +1.2 % under the five NO-GO calibrations, so RtCW's P2 cell decides whether P3 (the ICD hook) is built.
 Tags: **[V]** verified from code, a run or data; **[I]** inferred.
 
-## What mode 1 does, as built (fork `retro3dfx-094n-trickle` `185e733`)
+## What mode 1 does, as built (fork `retro3dfx-094n-trickle` `6d23793` = `185e733` + the reviews' log fields)
 
 `FX_GLIDE_SHADOWFIFO=1`: P1's shadow (the cached aliased mirror at the card's offsets, the drains at every sync
 point, the wrap, the lost-context discard, the 16 KB cap's forced drain of the whole backlog) **plus the trickle**
@@ -38,14 +39,19 @@ point, the wrap, the lost-context discard, the 16 KB cap's forced drain of the w
   over `Sleep(50)` against `QueryPerformanceCounter`/`Frequency` (resolved through `GetProcAddress`: no new import),
   and a 64 KB ring (`VirtualAlloc`; refused `ring-alloc`). Knobs `FX_GLIDE_SHADOWFIFO_LEAD` (L, 940) and `_BW` (230).
 - **The log line is v2**: v1's fields unchanged, then `lead bw tsc bytes_trickle bytes_sync trickle_copies
-  trickle_misses slow_copies maxring` - the split this step judges [V `golden_lines.txt`].
+  trickle_misses slow_copies maxring cyc_trickle cyc_other timed_copies` - the split this step judges, and (since
+  the reviews, 6d23793) the TSC cycles the timed copies took, the trickle's apart [V `golden_lines.txt`].
+- **The sync drain's fence is a trickle's only flush** [V code; I for the CPU]: a trickle copy ends on a packet end,
+  usually mid-line, so its last partial line can wait in a write-combining buffer; `h5sfDrainAll` fences whenever a
+  card store came since the last fence, which puts it on the bus before an uncached read, an LFB access, a swap or
+  the close. The engine harness now checks that every drain ends with that fence (review 2026-12-24).
 
 Modes 0, 2 and 3 are 094m's: the engine harness compares their card stores, values and fences in order [V host].
 
 ## The build
 
-`BUILT_FROM.txt`: `glide3x_h5_094n_p2_c_8da9eb23.dll` (the C triangle setup, the step's candidate) and
-`glide3x_h5_094n_p2_x86_2d4c2d2b.dll` (asm; the shadow refuses to arm there), built from `git archive 185e733`
+`BUILT_FROM.txt`: `glide3x_h5_094n_p2_c_415b3dda.dll` (the C triangle setup, the step's candidate) and
+`glide3x_h5_094n_p2_x86_8597581f.dll` (asm; the shadow refuses to arm there), built from `git archive 6d23793`
 with the byte-identical `build-stack.sh --h5-only` (mingw gcc-13, `-march=pentium3`). Archived in
 `~/.retro-fleet/v5-builds/glide094n/` with `MD5SUMS`; the DLLs are not committed. Exports and imports are 094m's
 exactly; the C DLL has no SSE2 instruction; `rdtsc` is new only in the shadow's own functions; switched off, the
@@ -77,16 +83,31 @@ the EXIT trap (never under a running game; the hold kept 720 min when something 
 
 - `sfstep.py judge`: every m0 cell left no shadow log; every m1 cell's v2 lines say `mode=1 armed=1 refused=-
   badknob=0`, a measured `tsc`, its knobs (the defaults, or Unreal Gold's), `disarm=-`, no packet-end drain, and at
-  least one trickle copy; every row ok, `glide3x 8da9eb23` loaded, frame counts equal per fixed demo.
+  least one trickle copy; every row ok, `glide3x 415b3dda` loaded, frame counts equal per fixed demo.
 - `cmp_tl.py` and `q2diff.py`: Quake II's frames, off against m1.
-- `sfstep.py p2` (`p2.txt`): per title the fps, the change (means, and the ABBA pairs with their spread), the off
-  spread, **the simulator's prediction for this build** and **the split** (bytes at sites = `bytes_trickle`, forced
-  = `bytes_forced`, sync = `bytes_sync`) against the predicted split: within 10 points passes, beyond fails. For
-  RtCW, **which world the cell supports** - the reading that decides P3:
-  - **CENTRAL** (change >= +3 %, and the pairs' spread does not reach +1.5 %): build P3;
-  - **NO-GO** (change <= +1.5 %, and the spread does not reach +3 %): close the shadow-FIFO line;
-  - **UNDECIDED** between, or when the spread reaches across a line: more RtCW pairs.
-  Speed is reported, never judged.
+- `sfstep.py p2` (`p2.txt`): per title the fps, the change (means, and the ABBA pairs with their standard deviation
+  and 95 % interval), the off arm's range (drift, a diagnostic only), **the simulator's prediction for this build**
+  (and for RtCW the `built_cost_*` band) and three checks that fail the exit:
+  - **the split** (bytes at sites = `bytes_trickle`, forced = `bytes_forced`, sync = `bytes_sync`): the measured
+    site share must lie inside the prediction's site share over the calibrations within the tolerance, +- 2 points.
+    P1's own data is the evidence for that width: its mode-2 logs (whole run, loading included) split within 0.3
+    points of the simulator's demo frames (RtCW sync 2.6 against 2.9 %, Quake III 4.8 against 4.6 %) [V data]. The
+    first draft allowed 10 points around the central split, ~30 times that, and could not catch a weak trickle;
+  - **the bytes a frame** (RtCW, Quake III): within 10 % of what P1's committed mode-2 cells carried for the same demo
+    (RtCW 807 KiB, Quake III 258 KiB: the stream is the same in every mode) - beyond, a log missed bytes or the ICD
+    moved on;
+  - a title with no m1 log.
+  Also printed: the slow copies' share of the timed copies (far above 0 is itself a sign of world B: the feedback
+  cannot tell CPU time inside a copy from a bus stall), and **the per-copy cost the trickle's own timing shows**:
+  `(cyc_trickle - bytes_trickle at 3746.4 MB/s) / trickle_copies`, read as A-like (<= 350 cycles), B-like (>= 450)
+  or between - a second reading of the world, independent of fps. For RtCW, **which world the cell supports**,
+  from the ABBA PAIRS (their mean, and its 95 % interval with t at n-1 degrees of freedom) - the reading that
+  decides P3:
+  - **CENTRAL** (the pairs' mean >= +3 %, and the interval above +1.5 %): build P3;
+  - **NO-GO** (the mean <= +1.5 %, and the interval below +3 %): close the shadow-FIFO line;
+  - **UNDECIDED** otherwise: more RtCW pairs.
+  The first draft judged on the off arm's range, not the pairs (review 2026-12-24): noisy pairs under a steady off
+  arm read CENTRAL. Speed is reported, never judged.
 
 ### What the simulator predicts for this build (`results/predictions.txt`, `predict_p2.py`)
 
@@ -103,8 +124,24 @@ traces (MD5SUMS checked), central A and the 29 calibrations within the 1-point t
 
 - The `sim` arm reproduces the re-calibration's own numbers (RtCW +5.93 % central, +0.64 to +1.23 % NO-GO) [V
   `test_glide094n_p2_step.py`]. The `built` arm is what 094n does; the judge reads it.
-- The split is predicted over the demo's frames; the log line covers the whole run, loading included [I: the
-  10-point tolerance absorbs that].
+- **`built` charges central A's 34.9-cycle copy call and site check**, and 094n's trickle path is more: two calls
+  (`h5sfCopyOut`, `h5sfModelCopy`, not inlined), two `rdtsc`, 64-bit multiplies and the ring's push/drop/take,
+  roughly 250-330 instructions a copy outside the store loop [V disassembly, review 2026-12-24], ~150-250 cycles on
+  an Athlon XP [I]. So RtCW also runs at the as-built cost [V run; I as a forecast]:
+
+  | RtCW arm | central | the five NO-GO |
+  |---|---|---|
+  | `built` | +5.16 % | -0.08 to +0.53 % |
+  | `built_cost_c100` (copy call +100 cycles) | +4.65 % | -0.70 to +0.05 % |
+  | `built_cost_c200` | +4.32 % | -1.38 to -0.55 % |
+  | `built_cost_c300` | +3.75 % | -2.06 to -1.24 % |
+  | `built_cost_c200_s60` (+ a 60-cycle site check) | +3.92 % | -1.74 to -0.91 % |
+
+  A reading near +4 % is the central world at the as-built cost, not a shortfall; the NO-GO world reads at or below
+  +0.5 % at every cost.
+- The split is predicted over the demo's frames; the log line covers the whole run, loading included [V: P1's mode-2
+  splits agreed within 0.3 points; the bytes a frame do not - RtCW's whole run carries ~19 % more than the demo's
+  678 KB, which is why the bytes check reads P1's measured cells, not the simulator].
 - Unreal Gold has no trace: the UT 436 trace (the same engine through g2on3) stands in [I]. Its plain mirror
   pays the measured plain-mirror misses (2.64 cycles a byte): predicted slower. The aliased arm on the same
   trace is +0.63 %.
@@ -124,17 +161,28 @@ Gold 5 x ~178 s, 15 min; logs, the put-back and the judges 7 min. **About 1 h 15
   whole-line budgets within the slice and L, the model never more than L outstanding by a reference model in
   doubles, the feedback and the start-full rule held to that reference, no fence per slice, at most one TSC read
   at a room check that copies nothing and none outside mode 1, the packet-end ring sound, and on the model's own
-  bus no trickle copy stalls. 094n's modes 2/3 store exactly 094m's; off stores exactly 094k's. 21 planted P2
-  mutations caught, 20 by their own check; P1's 22 mutations caught on 094n too.
-- **Policy** (`tests/native/test_h5_shadow_policy.c`, 20 tests on 094n; 12 on 094m): 30 planted P2 mutations
-  caught, and the 33 P1 mutations whose rule P2 keeps.
+  bus no trickle copy stalls. Since the reviews (2026-12-24) also: every drain ends with a card fence (check 4: a
+  drain that stored everything and never fenced passed every configuration), the ring holds no copied entry after
+  a room check that drained nothing (14), **liveness** - at every room check the trickle copies at least what the
+  policy allows by the reference clock, less a line (17) - and the log's timed cycles are the harness's own sums
+  (18). 094n's modes 2/3 store exactly 094m's; off stores exactly 094k's. 30 planted P2 mutations caught, each by
+  its own check but one (the reviews added `mode1_drain_without_fence`, `ring_push_does_not_drop`,
+  `ready_waits_until_empty`, `ring_four_lines_apart`, `ring_never_records`, `miss_at_a_line`, `half_budget`,
+  `cyc_swapped`, `timed_not_counted`); P1's 23 mutations (with `drain_without_fence`) caught on 094m and 094n.
+- **Policy** (`tests/native/test_h5_shadow_policy.c`, 20 tests on 094n; 12 on 094m): 32 planted P2 mutations
+  caught (two for the timed-cycle fields), and the 33 P1 mutations whose rule P2 keeps.
 - **Glue** (`tests/python/test_h5_shadowglue_p2.py`): 67 host cases (mode 1 arming, the TSC measured once, the
-  knobs, every refusal) and 34 glue mutations (13 of them P2's); **under Wine 8 against a real kernel32, QueryPerformanceCounter and
-  rdtsc: 64 of 64 cases** (`checks/glue_wine.txt`).
+  knobs, every refusal, the timed-cycle fields per open) and 35 glue mutations (14 of them P2's); **under Wine 8
+  against a real kernel32, QueryPerformanceCounter and rdtsc: 64 of 64 cases** (`checks/glue_wine.txt`, re-run on
+  6d23793; the cycle fields are judged on the host only - under Wine they are real time).
 - **Coverage and design** (`test_h5_shadow_coverage.py`, `test_h5_shadowfifo_design.py`): re-run on 094n with no
   change to what they pin (P2 touches only the shadow's own files).
-- **The step** (`tests/python/test_glide094n_p2_step.py`): unarmed without READY, the dry run, the cells,
-  `sfstep.py selftest` (50 checks on the TRUE v2 lines), the predictions against the committed simulator.
+- **Artifact** (`test_h5_shadow_artifact.py`): the switched-off checks read 094k's reference DLLs from the evidence
+  folder or, when it has none, from the read-only archive `~/.retro-fleet/v5-builds/glide094k/` (md5 checked against
+  the name) - they had been skipping on every checkout once the evidence copies were deleted.
+- **The step** (`tests/python/test_glide094n_p2_step.py`): unarmed without READY, the hold before every box contact
+  (and released on every early stop), the dry run, the cells, `sfstep.py selftest` (62 checks on the TRUE v2 lines),
+  the predictions against the committed simulator (and the `built_cost_*` arms' order).
 - **Dry run** (`checks/dryrun.log`): `DRY_RUN=1 bash run_gate.sh`, 4 of 4 rounds planned, every local tool under
   `guard.py`, no box contact.
 

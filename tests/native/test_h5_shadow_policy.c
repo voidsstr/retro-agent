@@ -352,6 +352,7 @@ TEST(log_line_exact)
 #ifdef H5SF_D_TRICKLE
         " lead=940 bw=230 tsc=0 bytes_trickle=0 bytes_sync=5000000064 trickle_copies=0 trickle_misses=0"
         " slow_copies=0 maxring=0"
+        " cyc_trickle=0 cyc_other=0 timed_copies=0"
 #endif
         "\r\n";
     h5sf_cfg c = cfg_of("2", NULL, NULL, NULL);
@@ -649,13 +650,16 @@ TEST(log_line_v2)
     s.lead = 940; s.bw = 230; s.tscMhz = 2005;
     s.bytes[H5SF_D_TRICKLE] = 4096; s.drains[H5SF_D_TRICKLE] = 8;
     s.trickleMisses = 3; s.slowCopies = 2; s.maxRing = 11;
+    s.cycTrickle = 5000000123ull; s.cycOther = 77; s.timedCopies = 19;
     h5sfFormat(buf, sizeof(buf), &s, &c, "close", 4242);
     CHECK(strstr(buf, "h5shadow v2 pid=4242 at=close open=3 mode=1 armed=1 ") == buf, "v2, mode 1");
     CHECK(strstr(buf, " bytes_sites=5000004160 bytes_forced=1024 ") != NULL, "v1's split: the trickle is a site");
     CHECK(strstr(buf, " d_trickle=8/4096 maxbacklog=30648 ") != NULL, "the trickle's drain type, last");
     CHECK(strstr(buf, " recycles=0 lead=940 bw=230 tsc=2005 bytes_trickle=4096 bytes_sync=5000000064"
-                      " trickle_copies=8 trickle_misses=3 slow_copies=2 maxring=11\r\n") != NULL,
-          "v2's fields: the knobs, P2's split (trickle against sync) and the counters");
+                      " trickle_copies=8 trickle_misses=3 slow_copies=2 maxring=11"
+                      " cyc_trickle=5000000123 cyc_other=77 timed_copies=19"
+                      "\r\n") != NULL,
+          "v2's fields: the knobs, P2's split (trickle against sync), the counters and (6d23793) the timed cycles");
     s.lead = 0; s.bw = 0;
     c.lead = 512; c.bw = 100;
     h5sfFormat(buf, sizeof(buf), &s, &c, "open", 1);

@@ -2,11 +2,11 @@
 # The shadow command FIFO's P2 step on .124 (V5 6000, 4 chips, vcr-kmd; clean-room lane, OUR h5 Glide 3).
 # Written 2026-12-24, host-tested only - UNARMED: THIS SCRIPT DOES NOTHING until a file named READY exists in its
 # folder (the coordinator writes it after review); without one it says so and exits 0, touching nothing. It never
-# runs while another holder holds .124: gatebox.py hold exits 3 on another job's live hold, and the step stops
-# there. README.md here has the why, the plan, the judges and how to read summary.txt.
+# runs while another holder holds .124: its first step is gatebox.py hold (a host file, no box contact), which exits
+# 3 on another job's live hold, and the step stops there before it opens an agent connection. README.md here has the why, the plan, the judges and how to read summary.txt.
 #
-# THE BUILD. glide3x_h5_094n_p2_c_8da9eb23.dll (beside this script, not committed; archived in
-# ~/.retro-fleet/v5-builds/glide094n/) = 094m (7b4d28e) + the shadow FIFO's P2 (185e733: FX_GLIDE_SHADOWFIFO=1,
+# THE BUILD. glide3x_h5_094n_p2_c_415b3dda.dll (beside this script, not committed; archived in
+# ~/.retro-fleet/v5-builds/glide094n/) = 094m (7b4d28e) + the shadow FIFO's P2 (185e733, + 6d23793's log fields: FX_GLIDE_SHADOWFIFO=1,
 # the trickle at Glide's own room checks, every copy ending on a packet end, no fence per slice), fork
 # voidsstr/retro3dfx-glide branch retro3dfx-094n-trickle, the C triangle setup (BUILT_FROM.txt). ONE Glide for every
 # cell, staged BESIDE each game by the lanes (V56K_CLEANROOM_GLIDE); system32 is never written. The ICD is the
@@ -35,15 +35,16 @@
 # closed, wedged or unkillable stops the step after its round (sfstep.py forced). After each capture: a wedged
 # board, a failed capture, or an armed capture whose shadow log has no at=close line stops it (sfstep.py closed).
 # THE JUDGES (summary.txt): sfstep.py judge (every arm proven by its log line, every row ok with an fps, glide3x
-# 8da9eb23 loaded, no forced close, frame counts equal per fixed-demo title); cmp_tl.py and q2diff.py (Quake II's
+# 415b3dda loaded, no forced close, frame counts equal per fixed-demo title); cmp_tl.py and q2diff.py (Quake II's
 # frames: no pixel the switch changes where each arm's runs agree); sfstep.py glidelog (no Glide error line);
 # sfstep.py p2 (per title the measured change, the simulator's prediction for this build - results/
-# predictions.json - and the split of the bytes at sites against forced, within 10 points of the prediction; for
-# RtCW which world the cell supports: central -> P3, the NO-GO calibrations -> close the line, or undecided);
+# predictions.json - the split of the bytes at sites against forced inside the calibrations' range +- 2 points, the
+# bytes a frame against P1's mode-2 cells, the trickle's per-copy cost; for RtCW which world the ABBA pairs support:
+# central -> P3, the NO-GO calibrations -> close the line, or undecided);
 # box_state.py and local_glides.py (the box put back). Speed is reported, never judged.
 # THE PUT-BACK, also from the EXIT trap and never under a running game (P1's): putback.py waits for this step's own
 # v56k processes, WM_CLOSEs any game on the box (never /f); when one still runs nothing is swapped and the hold is
-# KEPT (720 min). Else TSE's PersistentSymbols.ini is put back as found, unstage_glides.py --arm 8da9eb23 takes every
+# KEPT (720 min). Else TSE's PersistentSymbols.ini is put back as found, unstage_glides.py --arm 415b3dda takes every
 # staged copy away (listed gone), restore_icd.py --local reads the ICD back, and box_state.py + local_glides.py read
 # the box. All twelve catchable terminating signals are trapped and quieted for the put-back. The hold is released
 # by its holder name only. About 1 h 15 min (README.md, "Time"). Exit 1 when a round did not finish, a judge failed,
@@ -60,7 +61,7 @@ set -u
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" || exit 1
 E=voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2
 EV=voodoo-cleanroom/vcr-kmd/evidence
-GM=$PWD/$E/glide3x_h5_094n_p2_c_8da9eb23.dll
+GM=$PWD/$E/glide3x_h5_094n_p2_c_415b3dda.dll
 D100=$PWD/$EV/perf_1219/icd0100/opengl32_retail_v0.1.100.dll
 D104=$PWD/$EV/perf_1221/icd0104/opengl32_retail_v0.1.104.dll
 TG=$EV/perf_1220/trilist/gate                  # box_state.py, cmp_tl.py, and its Quake II frames for the dry run
@@ -85,7 +86,7 @@ fi
 export PYTHONDONTWRITEBYTECODE=1    # no bytecode lands in another step's folder, scripts/ or tools/
 
 md5is() { [ "$(md5sum < "$1" | cut -c1-8)" = "$2" ] || { echo "!!! $1 is not $2 - not run"; exit 1; }; }
-md5is "$GM" 8da9eb23
+md5is "$GM" 415b3dda
 md5is "$D100" aa5b20e2
 md5is "$D104" c8a1f86d
 for s in FX_GLIDE_SHADOWFIFO_LOG FX_GLIDE_SHADOWFIFO_LEAD FX_GLIDE_SHADOWFIFO_BW bytes_trickle "h5shadow v"; do
@@ -124,10 +125,19 @@ if [ "$DRY" = 1 ]; then
     0104) read -r FOUND_DLL FOUND_ICD FOUND_GLIDE <<< "$BASE_B" ;;
     *) echo "!!! DRY_STATE must be 0100 or 0104"; exit 1 ;;
   esac
-  echo "DRY (not run): box_state.py against $BASE_A / $BASE_B (which baseline .124 is in); planning for ICD $FOUND_ICD"
+  echo "DRY (not run): gatebox.py hold --by \"$HOLDBY\" 240 FIRST (a host file; exit 3 = another job holds .124: stop before any box contact)"
+  echo "DRY (not run):   box_state.py against $BASE_A / $BASE_B (which baseline .124 is in); planning for ICD $FOUND_ICD"
   echo "DRY (not run):   local_glides.py (a game-local glide3x.dll = not run); putback.py running (nothing may run)"
-  echo "DRY (not run):   gatebox.py hold --by \"$HOLDBY\" 240"
+  echo "DRY (not run):   any of them failing: stop; the hold's own EXIT trap runs gatebox.py release --by \"$HOLDBY\""
 else
+  # The hold FIRST (review 2026-12-24): it writes only ~/.retro-fleet/autodeploy-holds on this host and exits 3 on
+  # another job's live hold, so a step that finds .124 held stops before it opens one agent connection. Until the
+  # put-back's EXIT trap is set below, an EXIT trap of its own releases this step's hold (never another job's:
+  # release --by) - on an early stop and on a signal alike.
+  python3 $GB hold --by "$HOLDBY" 240 "$HOLDWHY" \
+    || { echo "!!! .124 could not be held off autodeploy for this gate (exit 3: another job holds it) - not run"; exit 1; }
+  trap 'python3 $GB release --by "$HOLDBY" || echo "!!! the gate'"'"'s hold could not be released (it expires)"' EXIT
+  early_stop() { exit 1; }
   : > $E/box_state_before.txt
   for base in "$BASE_A" "$BASE_B"; do   # read-only: which baseline is the box in?
     read -r dll icd glide <<< "$base"
@@ -140,18 +150,16 @@ else
   if [ -z "$FOUND_ICD" ]; then
     cat $E/box_state_before.txt
     echo "!!! .124 is in neither baseline (0.1.100 + 094g, or 0.1.104 + 094i), or could not be read - not run"
-    exit 1
+    early_stop
   fi
   echo "BASELINE: ICD $FOUND_ICD everywhere, system32 Glide $FOUND_GLIDE - put back at the end" >> $E/box_state_before.txt
   cat $E/box_state_before.txt
   python3 $K/local_glides.py > $E/local_glides_before.txt 2>&1 \
-    || { cat $E/local_glides_before.txt; echo "!!! a glide3x.dll is already beside a game - not run"; exit 1; }
+    || { cat $E/local_glides_before.txt; echo "!!! a glide3x.dll is already beside a game - not run"; early_stop; }
   cat $E/local_glides_before.txt
   python3 $PB running --host $HOST > $E/putback_start.txt 2>&1 \
-    || { cat $E/putback_start.txt; echo "!!! a game or a vcr-kmd tool runs on .124, or it could not be asked - not run"; exit 1; }
+    || { cat $E/putback_start.txt; echo "!!! a game or a vcr-kmd tool runs on .124, or it could not be asked - not run"; early_stop; }
   cat $E/putback_start.txt
-  python3 $GB hold --by "$HOLDBY" 240 "$HOLDWHY" \
-    || { echo "!!! .124 could not be held off autodeploy for this gate - not run"; exit 1; }
 fi
 
 fail=0 ok=1 restored=0 planned=0 keep_hold=0 dryok=1
@@ -199,7 +207,7 @@ restore() {   # put the box back as found, once; from the end of the script or t
     cat $E/unstage_after.txt
     case $rc in
       0) ;;
-      3) fail=1; echo "!!! a renamed copy of 8da9eb23 a game held is still on the box (it loads nowhere) - delete it by hand" ;;
+      3) fail=1; echo "!!! a renamed copy of 415b3dda a game held is still on the box (it loads nowhere) - delete it by hand" ;;
       *) fail=1; echo "!!! unstage rc=$rc: a game-local glide3x.dll may still load in place of system32's" ;;
     esac
     if ! python3 $RESTORE --icd $FOUND_DLL --want $FOUND_ICD --local > $E/restore_icd.txt 2>&1; then

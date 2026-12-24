@@ -11,17 +11,21 @@ decision.packet_bounded.within_tol), two arms:
          every Glide room check of min(slice 896, L 896 - queue, pending) whole lines, rounded DOWN to the last
          packet end; the cap at 16 KB copies down to cap - 896, rounded UP to a packet end. This is the arm the
          re-calibration's README predicts (RtCW central +5.9 %).
-  built  the same with what 094n (185e733) does differently: the cap copies the WHOLE backlog (keep 0, P1's
+  built  the same with what 094n (185e733, 6d23793) does differently: the cap copies the WHOLE backlog (keep 0, P1's
          forced drain, h5shadowx.h _grShadowRoom) and L is 940 B (FX_GLIDE_SHADOWFIFO_LEAD's default), the
          slice 896. For Unreal Gold the step runs a plain mirror with a 256 KB cap
          (FX_GLIDE_SHADOWFIFO_ALIAS=0, _CAP=0x40000) so a texture burst fits: built_ug is that arm on the UT 436
          trace (the only UE1 trace; Unreal Gold has none) with the plain mirror's measured misses.
+  built_cost_*  RtCW only: `built` with each calibration's copy call dearer by 100, 200 or 300 cycles (and one with a
+         60-cycle site check), the as-built trickle path's estimated cost (review 2026-12-24) [I] - the band the
+         RtCW cell is read against: a reading near +4 % is the central world at the as-built cost, not a shortfall.
 
 Per title and arm: the frame-rate change against direct mode (central, and the range over the calibrations
 within the tolerance, and over the five NO-GO calibrations of the re-calibration), and the SPLIT the step's
 judge compares with the log line: the share of the bytes copied at Glide's sites (trickled) against forced
 (the cap) and sync drains (drains, the wrap, MakeRoom, the lock window). The simulator covers the demo's frames;
-the log line covers the whole run, loading included [I: the 10-point tolerance is for that].
+the log line covers the whole run, loading included; P1's mode-2 logs split within 0.3 points of the simulator's
+demo frames, so sfstep.py judges the measured site share against the calibrations' range +- 2 points.
 
     predict_p2.py            write results/predictions.json and results/predictions.txt
     predict_p2.py --check    exit 1 if results/ differ from a fresh run (about 2 minutes, 4 jobs)
@@ -40,7 +44,16 @@ SIM2 = HERE.parent / "shadowsim2"
 SIM2_PY = SIM2 / "shadowsim2.py"
 SIM2_JSON = SIM2 / "results" / "shadowsim2.json"
 TITLES = ("rt", "q3", "tse", "ut")
-ARMS = ("sim", "built", "built_ug")         # the text's order
+# RtCW at the AS-BUILT cost (review 2026-12-24): every arm above charges a copy call the calibration's copy_cycles and a
+# site check its room_cycles (central A: 34.9, ringcost's stand-in). 094n's trickle path is two calls (h5sfCopyOut,
+# h5sfModelCopy - not inlined), two rdtsc, 64-bit multiplies and the ring's push/drop/take: roughly 250-330
+# instructions a copy outside the store loop and 70-90 with one rdtsc at a site that copies nothing, ~150-250 cycles
+# a copy on an Athlon XP [I: an instruction count, not a measurement]. So the deciding title also runs `built` with
+# copy_cycles + dc and (s60) a 60-cycle site check, on every calibration: the band a cell is read against.
+COST_SWEEP = (("built_cost_c100", 100.0, None), ("built_cost_c200", 200.0, None), ("built_cost_c300", 300.0, None),
+              ("built_cost_c200_s60", 200.0, 60.0))
+COST_TITLES = ("rt",)
+ARMS = ("sim", "built", "built_ug") + tuple(a for a, _, _ in COST_SWEEP)   # the text's order
 NOGO = ("B-call", "B-call-rt3+", "B-call-rt3-", "B-call-last3", "B-joint")
 BUILT_LEAD = 940.0          # FX_GLIDE_SHADOWFIFO_LEAD's default in 094n (h5shadow.h H5SF_DEF_LEAD)
 UG_CAP = 262144.0           # the step's Unreal Gold cells: FX_GLIDE_SHADOWFIFO_CAP=0x40000, ALIAS=0
@@ -123,6 +136,13 @@ def one(job):
     r = b.run(ss, T, K, "p2", None, rem, K.miss_cpb, wr, pkt_bound=True)
     out["built"] = {"rate_pct": r["rate_pct"], **split(r["per_frame"]), "cap_copies": r["per_frame"]["forced_n"],
                     "copies": r["per_frame"]["copies"]}
+    if key in COST_TITLES:
+        for arm, dc, site in COST_SWEEP:
+            Kc = K.copy(copy_cycles=K.copy_cycles + dc, **({"room_cycles": site} if site is not None else {}))
+            r = b.run(ss, T, Kc, "p2", None, rem, Kc.miss_cpb, wr, pkt_bound=True)
+            out[arm] = {"rate_pct": r["rate_pct"], **split(r["per_frame"]), "cap_copies": r["per_frame"]["forced_n"],
+                        "copies": r["per_frame"]["copies"],
+                        "cost": f"copy call +{dc:.0f} cycles" + (f", site check {site:.0f}" if site is not None else "")}
     if key == "ut":
         b.BUILT_CAP = UG_CAP
         miss_plain = d["ringcost"]["miss_cpb"]["plain"]
@@ -157,6 +177,8 @@ def compute():
                               "central_cap_copies_a_frame": res[key]["A"][arm]["cap_copies"],
                               "central_copies_a_frame": res[key]["A"][arm]["copies"],
                               "central_bytes_a_frame": res[key]["A"][arm]["bytes"]}
+            if "cost" in res[key]["A"][arm]:
+                summ[key][arm]["cost"] = res[key]["A"][arm]["cost"]
     return {"what": "the simulator's predictions for 094n (P2), per title: sim = shadowsim2's packet-bounded P2 arm; "
                     "built = 094n's cap (the whole backlog) and L 940; built_ug = built with a 256 KB cap and a plain "
                     "mirror (the step's Unreal Gold cells), on the UT 436 trace",

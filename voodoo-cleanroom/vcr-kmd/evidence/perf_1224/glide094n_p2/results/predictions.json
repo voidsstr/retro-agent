@@ -631,6 +631,46 @@
      "site_pct": 77.24664289376508,
      "sync_pct": 1.1855784131300158
     },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 8.63,
+     "copies": 1377.46,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 20.71011654098521,
+     "rate_pct": 4.6538680257029785,
+     "site_pct": 78.06986122232655,
+     "sync_pct": 1.2200222366882314
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 8.04,
+     "copies": 1387.82,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 19.2997689919176,
+     "rate_pct": 4.321687816239983,
+     "site_pct": 79.49250231872202,
+     "sync_pct": 1.2077286893603785
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 8.04,
+     "copies": 1387.82,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 19.2997689919176,
+     "rate_pct": 3.9215572267286003,
+     "site_pct": 79.49250231872202,
+     "sync_pct": 1.2077286893603785
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.81,
+     "copies": 1418.27,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 18.70380270411955,
+     "rate_pct": 3.7461131480888366,
+     "site_pct": 80.28033781331553,
+     "sync_pct": 1.0158594825649385
+    },
     "sim": {
      "bytes": 694348.0,
      "cap_copies": 133.44,
@@ -650,6 +690,46 @@
      "rate_pct": 5.202971893541708,
      "site_pct": 76.06049416142913,
      "sync_pct": 1.1291340941429946
+    },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 8.8,
+     "copies": 1361.0,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 21.09867674422624,
+     "rate_pct": 4.947306424026432,
+     "site_pct": 77.68788561355402,
+     "sync_pct": 1.2134376422197515
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 8.59,
+     "copies": 1375.65,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 20.607793210321045,
+     "rate_pct": 4.333305711789293,
+     "site_pct": 78.19257778520281,
+     "sync_pct": 1.1996290044761417
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 8.59,
+     "copies": 1375.65,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 20.607793210321045,
+     "rate_pct": 3.9330861674804485,
+     "site_pct": 78.19257778520281,
+     "sync_pct": 1.1996290044761417
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 8.01,
+     "copies": 1390.93,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 19.235219227246276,
+     "rate_pct": 3.9905050620351323,
+     "site_pct": 79.61279934557311,
+     "sync_pct": 1.1519814271806068
     },
     "sim": {
      "bytes": 694348.0,
@@ -671,6 +751,46 @@
      "site_pct": 78.9553941251361,
      "sync_pct": 1.2428522873256638
     },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 7.83,
+     "copies": 1402.9,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 18.778174632893016,
+     "rate_pct": 4.94371680284631,
+     "site_pct": 80.11318819957715,
+     "sync_pct": 1.1086371675298266
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.74,
+     "copies": 1430.6,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 18.52815591029282,
+     "rate_pct": 4.252199751161423,
+     "site_pct": 80.51322391653753,
+     "sync_pct": 0.9586201731696498
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.74,
+     "copies": 1430.6,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 18.52815591029282,
+     "rate_pct": 3.8526010123058008,
+     "site_pct": 80.51322391653753,
+     "sync_pct": 0.9586201731696498
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.29,
+     "copies": 1455.67,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 17.442331511000248,
+     "rate_pct": 3.7794317713089054,
+     "site_pct": 81.67369676300646,
+     "sync_pct": 0.883971725993306
+    },
     "sim": {
      "bytes": 694348.0,
      "cap_copies": 115.55,
@@ -690,6 +810,46 @@
      "rate_pct": 5.0154560039235685,
      "site_pct": 75.77762735688732,
      "sync_pct": 1.1397166838530537
+    },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 9.23,
+     "copies": 1352.88,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 22.10005357544056,
+     "rate_pct": 4.600697719302405,
+     "site_pct": 76.86250698497007,
+     "sync_pct": 1.0374394395893702
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 8.75,
+     "copies": 1366.9,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 20.995443207152608,
+     "rate_pct": 4.136881557375327,
+     "site_pct": 77.81701970769701,
+     "sync_pct": 1.1875370851503857
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 8.75,
+     "copies": 1366.9,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 20.995443207152608,
+     "rate_pct": 3.7381646701668547,
+     "site_pct": 77.81701970769701,
+     "sync_pct": 1.1875370851503857
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 8.42,
+     "copies": 1379.93,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 20.203413850115503,
+     "rate_pct": 3.612062617733236,
+     "site_pct": 78.60100122705042,
+     "sync_pct": 1.1955849228340831
     },
     "sim": {
      "bytes": 694348.0,
@@ -711,6 +871,46 @@
      "site_pct": 82.71734058426033,
      "sync_pct": 0.8248716781786655
     },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 6.68,
+     "copies": 1516.12,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 16.001492047215518,
+     "rate_pct": 1.1471430969865581,
+     "site_pct": 83.19303288840754,
+     "sync_pct": 0.8054750643769405
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0000000001,
+     "cap_copies": 6.2,
+     "copies": 1535.43,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 14.877237350723266,
+     "rate_pct": 0.6198504995374998,
+     "site_pct": 84.38802444883545,
+     "sync_pct": 0.7347382004412772
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0000000001,
+     "cap_copies": 6.2,
+     "copies": 1535.43,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 14.877237350723266,
+     "rate_pct": 0.24756252465232276,
+     "site_pct": 84.38802444883545,
+     "sync_pct": 0.7347382004412772
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 5.91,
+     "copies": 1563.4,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 14.17617102663218,
+     "rate_pct": -0.10202707896646013,
+     "site_pct": 85.10451819548699,
+     "sync_pct": 0.7193107778808322
+    },
     "sim": {
      "bytes": 694348.0,
      "cap_copies": 108.4,
@@ -730,6 +930,46 @@
      "rate_pct": 1.7668277083202844,
      "site_pct": 82.75469937264887,
      "sync_pct": 0.8123534596484759
+    },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 6.66,
+     "copies": 1517.73,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 15.95861441236959,
+     "rate_pct": 1.0493922742121464,
+     "site_pct": 83.24029449209905,
+     "sync_pct": 0.8010910955313474
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 6.15,
+     "copies": 1538.84,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 14.763236878337663,
+     "rate_pct": 0.5323410646094651,
+     "site_pct": 84.5080276748835,
+     "sync_pct": 0.7287354467788486
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 6.15,
+     "copies": 1538.84,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 14.763236878337663,
+     "rate_pct": 0.16069917236158915,
+     "site_pct": 84.5080276748835,
+     "sync_pct": 0.7287354467788486
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 5.89,
+     "copies": 1567.08,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 14.116667722813345,
+     "rate_pct": -0.2085969129937193,
+     "site_pct": 85.17140684498263,
+     "sync_pct": 0.7119254322040245
     },
     "sim": {
      "bytes": 694348.0,
@@ -751,6 +991,46 @@
      "site_pct": 78.15237316158468,
      "sync_pct": 1.2068933733516911
     },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 7.98,
+     "copies": 1389.74,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 19.159965896063646,
+     "rate_pct": 4.280866596628075,
+     "site_pct": 79.65340146439539,
+     "sync_pct": 1.1866326395409794
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.81,
+     "copies": 1421.62,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 18.69891178486868,
+     "rate_pct": 3.652549294082652,
+     "site_pct": 80.29355308865296,
+     "sync_pct": 1.0075351264783654
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.81,
+     "copies": 1421.62,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 18.69891178486868,
+     "rate_pct": 3.2575255450587592,
+     "site_pct": 80.29355308865296,
+     "sync_pct": 1.0075351264783654
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.58,
+     "copies": 1446.36,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 18.140200591058086,
+     "rate_pct": 3.0216134749945,
+     "site_pct": 80.9319707120925,
+     "sync_pct": 0.9278286968494185
+    },
     "sim": {
      "bytes": 694348.0,
      "cap_copies": 127.75,
@@ -770,6 +1050,46 @@
      "rate_pct": 5.247403708697873,
      "site_pct": 77.56458144907165,
      "sync_pct": 1.1760327674307407
+    },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 8.63,
+     "copies": 1380.18,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 20.70823275936562,
+     "rate_pct": 4.639674483436651,
+     "site_pct": 78.07944719362624,
+     "sync_pct": 1.2123200470081283
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.97,
+     "copies": 1390.73,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 19.12999245335192,
+     "rate_pct": 4.37007711554267,
+     "site_pct": 79.72659242915657,
+     "sync_pct": 1.1434151174915173
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.97,
+     "copies": 1390.73,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 19.12999245335192,
+     "rate_pct": 3.9695759529293273,
+     "site_pct": 79.72659242915657,
+     "sync_pct": 1.1434151174915173
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.81,
+     "copies": 1423.31,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 18.696682355245496,
+     "rate_pct": 3.7193394610004704,
+     "site_pct": 80.3060770679832,
+     "sync_pct": 0.997240576771302
     },
     "sim": {
      "bytes": 694348.0,
@@ -791,6 +1111,46 @@
      "site_pct": 77.56379798026352,
      "sync_pct": 1.1768162362388888
     },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 8.63,
+     "copies": 1380.18,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 20.70823275936562,
+     "rate_pct": 4.639626077781345,
+     "site_pct": 78.0788365488199,
+     "sync_pct": 1.212930691814479
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.97,
+     "copies": 1390.75,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 19.12999245335192,
+     "rate_pct": 4.37021047059809,
+     "site_pct": 79.72659242915657,
+     "sync_pct": 1.1434151174915173
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.97,
+     "copies": 1390.75,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 19.12999245335192,
+     "rate_pct": 3.9697082864069477,
+     "site_pct": 79.72659242915657,
+     "sync_pct": 1.1434151174915173
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.81,
+     "copies": 1423.33,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 18.697172023250587,
+     "rate_pct": 3.719157548366625,
+     "site_pct": 80.30558739997811,
+     "sync_pct": 0.997240576771302
+    },
     "sim": {
      "bytes": 694348.0,
      "cap_copies": 132.61,
@@ -810,6 +1170,46 @@
      "rate_pct": 4.751589863476191,
      "site_pct": 79.96216306520651,
      "sync_pct": 1.161031644074729
+    },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 7.79,
+     "copies": 1425.72,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 18.67350089580441,
+     "rate_pct": 4.075872627103694,
+     "site_pct": 80.3623370413683,
+     "sync_pct": 0.9641620628272854
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.49,
+     "copies": 1456.45,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 17.922701584796098,
+     "rate_pct": 3.5009389177724337,
+     "site_pct": 81.17894773226105,
+     "sync_pct": 0.8983506829428471
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.49,
+     "copies": 1456.45,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 17.922701584796098,
+     "rate_pct": 3.107067707877209,
+     "site_pct": 81.17894773226105,
+     "sync_pct": 0.8983506829428471
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 6.83,
+     "copies": 1478.12,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 16.3665481862121,
+     "rate_pct": 3.137734209585985,
+     "site_pct": 82.8060857091833,
+     "sync_pct": 0.8273661046046075
     },
     "sim": {
      "bytes": 694348.0,
@@ -831,6 +1231,46 @@
      "site_pct": 79.5896927765328,
      "sync_pct": 1.2568107058708313
     },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 7.8,
+     "copies": 1408.83,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 18.70639506414651,
+     "rate_pct": 4.443006732663202,
+     "site_pct": 80.22264916151555,
+     "sync_pct": 1.07095577433794
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.63,
+     "copies": 1435.58,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 18.257000812272807,
+     "rate_pct": 3.815568343123288,
+     "site_pct": 80.80012328112129,
+     "sync_pct": 0.9428759066059095
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.63,
+     "copies": 1435.58,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 18.257000812272807,
+     "rate_pct": 3.419303446878863,
+     "site_pct": 80.80012328112129,
+     "sync_pct": 0.9428759066059095
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.03,
+     "copies": 1459.91,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 16.821397915742537,
+     "rate_pct": 3.448045603115779,
+     "site_pct": 82.29524676387057,
+     "sync_pct": 0.8833553203868953
+    },
     "sim": {
      "bytes": 694348.0,
      "cap_copies": 118.4,
@@ -850,6 +1290,46 @@
      "rate_pct": 4.364292368739164,
      "site_pct": 78.5909716741461,
      "sync_pct": 1.20827020456601
+    },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 7.82,
+     "copies": 1403.82,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 18.76031039190723,
+     "rate_pct": 4.055308032844884,
+     "site_pct": 80.16599169292631,
+     "sync_pct": 1.0736979151664583
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.73,
+     "copies": 1434.48,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 18.485451099448692,
+     "rate_pct": 3.3412176908947266,
+     "site_pct": 80.55597481378214,
+     "sync_pct": 0.9585740867691706
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.73,
+     "copies": 1434.48,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 18.485451099448692,
+     "rate_pct": 2.9485588745811198,
+     "site_pct": 80.55597481378214,
+     "sync_pct": 0.9585740867691706
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.31,
+     "copies": 1457.38,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 17.50468065004868,
+     "rate_pct": 2.8289166610655725,
+     "site_pct": 81.61412432958689,
+     "sync_pct": 0.8811950203644282
     },
     "sim": {
      "bytes": 694348.0,
@@ -871,6 +1351,46 @@
      "site_pct": 80.26795209318671,
      "sync_pct": 1.0253878458640335
     },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 7.62,
+     "copies": 1443.66,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 18.232286980015786,
+     "rate_pct": 3.120094900051229,
+     "site_pct": 80.8200671709287,
+     "sync_pct": 0.9476458490555169
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.09,
+     "copies": 1466.15,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 16.977527118966282,
+     "rate_pct": 2.6815524277275404,
+     "site_pct": 82.1602020888661,
+     "sync_pct": 0.8622707921676163
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.09,
+     "copies": 1466.15,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 16.977527118966282,
+     "rate_pct": 2.2938811747714505,
+     "site_pct": 82.1602020888661,
+     "sync_pct": 0.8622707921676163
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 6.88,
+     "copies": 1490.91,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 16.452844971109588,
+     "rate_pct": 1.9782938585422682,
+     "site_pct": 82.7129220506144,
+     "sync_pct": 0.8342329782760229
+    },
     "sim": {
      "bytes": 694348.0,
      "cap_copies": 119.28,
@@ -890,6 +1410,46 @@
      "rate_pct": 4.0503090013737975,
      "site_pct": 80.14120873106857,
      "sync_pct": 1.074838553578321
+    },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 7.73,
+     "copies": 1435.24,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 18.486931625064088,
+     "rate_pct": 3.341127880755246,
+     "site_pct": 80.5563262225858,
+     "sync_pct": 0.9567421523501184
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.32,
+     "copies": 1457.95,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 17.528472754296118,
+     "rate_pct": 2.8210951845762944,
+     "site_pct": 81.58947386613053,
+     "sync_pct": 0.8820533795733552
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.32,
+     "copies": 1457.95,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 17.528472754296118,
+     "rate_pct": 2.432371531877786,
+     "site_pct": 81.58947386613053,
+     "sync_pct": 0.8820533795733552
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 6.91,
+     "copies": 1479.88,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 16.529204375903724,
+     "rate_pct": 2.2828418569246667,
+     "site_pct": 82.63386083059217,
+     "sync_pct": 0.8369347935041218
     },
     "sim": {
      "bytes": 694348.0,
@@ -911,6 +1471,46 @@
      "site_pct": 77.9673362636603,
      "sync_pct": 1.2569604866723891
     },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 8.35,
+     "copies": 1385.87,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 20.030802997920354,
+     "rate_pct": 4.324776972654454,
+     "site_pct": 78.76522435435834,
+     "sync_pct": 1.2039726477213155
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.82,
+     "copies": 1408.73,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 18.75167495261742,
+     "rate_pct": 3.9626935025736554,
+     "site_pct": 80.1935686428131,
+     "sync_pct": 1.0547564045694664
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.82,
+     "copies": 1408.73,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 18.75167495261742,
+     "rate_pct": 3.565306806903501,
+     "site_pct": 80.1935686428131,
+     "sync_pct": 1.0547564045694664
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.72,
+     "copies": 1437.47,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 18.461019546394603,
+     "rate_pct": 3.2554869071338866,
+     "site_pct": 80.5925674157627,
+     "sync_pct": 0.9464130378426956
+    },
     "sim": {
      "bytes": 694348.0,
      "cap_copies": 129.7,
@@ -930,6 +1530,46 @@
      "rate_pct": 5.220215691132624,
      "site_pct": 77.41887353315629,
      "sync_pct": 0.7087224273707132
+    },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 8.75,
+     "copies": 1378.28,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 21.001693675217613,
+     "rate_pct": 4.701443975986996,
+     "site_pct": 78.23503488164437,
+     "sync_pct": 0.763271443138023
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 8.19,
+     "copies": 1388.28,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 19.655953498821916,
+     "rate_pct": 4.361639483140767,
+     "site_pct": 79.62258118407486,
+     "sync_pct": 0.7214653171032392
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 8.19,
+     "copies": 1388.28,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 19.655953498821916,
+     "rate_pct": 3.9612029501335355,
+     "site_pct": 79.62258118407486,
+     "sync_pct": 0.7214653171032392
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.87,
+     "copies": 1418.17,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 18.84628457200136,
+     "rate_pct": 3.833346080751965,
+     "site_pct": 80.5561822025843,
+     "sync_pct": 0.5975332254143455
     },
     "sim": {
      "bytes": 694348.0,
@@ -951,6 +1591,46 @@
      "site_pct": 78.92990834567105,
      "sync_pct": 1.2707460812157592
     },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 7.81,
+     "copies": 1400.67,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 18.736806327662787,
+     "rate_pct": 5.127034828092558,
+     "site_pct": 80.12756139572664,
+     "sync_pct": 1.1356322766105758
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.75,
+     "copies": 1426.63,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 18.551579323336426,
+     "rate_pct": 4.422265415489823,
+     "site_pct": 80.47094540489783,
+     "sync_pct": 0.9774752717657428
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.75,
+     "copies": 1426.63,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 18.551579323336426,
+     "rate_pct": 3.4690248227481346,
+     "site_pct": 80.47094540489783,
+     "sync_pct": 0.9774752717657428
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.2,
+     "copies": 1453.07,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 17.225587169546106,
+     "rate_pct": 4.026689048078458,
+     "site_pct": 81.88325738678587,
+     "sync_pct": 0.8911554436680165
+    },
     "sim": {
      "bytes": 694348.0,
      "cap_copies": 120.19,
@@ -970,6 +1650,46 @@
      "rate_pct": 5.154352047853106,
      "site_pct": 77.21316112381687,
      "sync_pct": 1.1953199260313272
+    },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 8.63,
+     "copies": 1377.52,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 20.709857304982517,
+     "rate_pct": 4.653881728436149,
+     "site_pct": 78.07012045832924,
+     "sync_pct": 1.2200222366882314
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 8.04,
+     "copies": 1387.89,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 19.2997689919176,
+     "rate_pct": 4.321600518177071,
+     "site_pct": 79.49250231872202,
+     "sync_pct": 1.2077286893603785
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 8.04,
+     "copies": 1387.89,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 19.2997689919176,
+     "rate_pct": 3.9214705974577324,
+     "site_pct": 79.49250231872202,
+     "sync_pct": 1.2077286893603785
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.81,
+     "copies": 1418.21,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 18.704119548122843,
+     "rate_pct": 3.746514789499833,
+     "site_pct": 80.28002096931222,
+     "sync_pct": 1.0158594825649385
     },
     "sim": {
      "bytes": 694348.0,
@@ -991,6 +1711,46 @@
      "site_pct": 77.96849418447235,
      "sync_pct": 1.2418959945157184
     },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 8.08,
+     "copies": 1391.72,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 19.388779113643302,
+     "rate_pct": 4.649412694806898,
+     "site_pct": 79.39670021372568,
+     "sync_pct": 1.214520672631015
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.81,
+     "copies": 1411.02,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 18.721724553105936,
+     "rate_pct": 4.120241173939432,
+     "site_pct": 80.24551377695335,
+     "sync_pct": 1.0327616699407214
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.81,
+     "copies": 1411.02,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 18.721724553105936,
+     "rate_pct": 3.72165145522545,
+     "site_pct": 80.24551377695335,
+     "sync_pct": 1.0327616699407214
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.61,
+     "copies": 1438.72,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 18.213236014217653,
+     "rate_pct": 3.483703937024818,
+     "site_pct": 80.83449221427873,
+     "sync_pct": 0.9522717715036264
+    },
     "sim": {
      "bytes": 694348.0,
      "cap_copies": 127.02,
@@ -1010,6 +1770,46 @@
      "rate_pct": 0.2297610399167871,
      "site_pct": 80.0763363615939,
      "sync_pct": 1.0109224769135938
+    },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 7.59,
+     "copies": 1426.49,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 18.205925558941626,
+     "rate_pct": -0.35414631924497453,
+     "site_pct": 80.79307782264802,
+     "sync_pct": 1.000996618410365
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.44,
+     "copies": 1449.42,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 17.855870543301055,
+     "rate_pct": -1.0318847335553216,
+     "site_pct": 81.26011164430516,
+     "sync_pct": 0.8840178123937853
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.44,
+     "copies": 1449.42,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 17.855870543301055,
+     "rate_pct": -1.392072239699338,
+     "site_pct": 81.26011164430516,
+     "sync_pct": 0.8840178123937853
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.24,
+     "copies": 1473.07,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 17.375949811909877,
+     "rate_pct": -1.721547406521795,
+     "site_pct": 81.75721684227506,
+     "sync_pct": 0.8668333458150668
     },
     "sim": {
      "bytes": 694348.0,
@@ -1031,6 +1831,46 @@
      "site_pct": 79.36888131023636,
      "sync_pct": 1.029230299503995
     },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 7.77,
+     "copies": 1411.98,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 18.638336972238704,
+     "rate_pct": 0.05455466615245097,
+     "site_pct": 80.36850685823246,
+     "sync_pct": 0.9931561695288241
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.5,
+     "copies": 1433.93,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 17.991128367907734,
+     "rate_pct": -0.549854907613323,
+     "site_pct": 81.05880624701157,
+     "sync_pct": 0.9500653850806801
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.5,
+     "copies": 1433.93,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 17.991128367907734,
+     "rate_pct": -0.9135531379193873,
+     "site_pct": 81.05880624701157,
+     "sync_pct": 0.9500653850806801
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.35,
+     "copies": 1457.18,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 17.640111298657157,
+     "rate_pct": -1.2436799232753426,
+     "site_pct": 81.49097570670615,
+     "sync_pct": 0.8689129946366954
+    },
     "sim": {
      "bytes": 694348.0,
      "cap_copies": 112.55,
@@ -1050,6 +1890,46 @@
      "rate_pct": 0.4618462805850543,
      "site_pct": 79.44774666305656,
      "sync_pct": 1.0319839619326332
+    },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 7.73,
+     "copies": 1416.33,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 18.540587716822113,
+     "rate_pct": -0.021782323005314908,
+     "site_pct": 80.48588315945318,
+     "sync_pct": 0.9735291237247029
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.49,
+     "copies": 1436.92,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 17.970049600488515,
+     "rate_pct": -0.6462686512463733,
+     "site_pct": 81.09549678259317,
+     "sync_pct": 0.9344536169183176
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.49,
+     "copies": 1436.92,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 17.970049600488515,
+     "rate_pct": -1.0092633226898573,
+     "site_pct": 81.09549678259317,
+     "sync_pct": 0.9344536169183176
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.35,
+     "copies": 1460.48,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 17.640698900263267,
+     "rate_pct": -1.351990763527422,
+     "site_pct": 81.49931158439284,
+     "sync_pct": 0.859989515343891
     },
     "sim": {
      "bytes": 694348.0,
@@ -1071,6 +1951,46 @@
      "site_pct": 80.44295367740672,
      "sync_pct": 0.990344899099587
     },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 7.5,
+     "copies": 1437.68,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 17.994164309539308,
+     "rate_pct": -0.6994425826050921,
+     "site_pct": 81.07546071998479,
+     "sync_pct": 0.9303749704758999
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.32,
+     "copies": 1461.54,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 17.569311065920836,
+     "rate_pct": -1.3835234647755157,
+     "site_pct": 81.5659698018861,
+     "sync_pct": 0.8647191321930789
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.32,
+     "copies": 1461.54,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 17.569311065920836,
+     "rate_pct": -1.7411606136515267,
+     "site_pct": 81.5659698018861,
+     "sync_pct": 0.8647191321930789
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.08,
+     "copies": 1487.75,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 16.994573326343563,
+     "rate_pct": -2.057303441591818,
+     "site_pct": 82.18844729155985,
+     "sync_pct": 0.8169793820965856
+    },
     "sim": {
      "bytes": 694348.0,
      "cap_copies": 107.17,
@@ -1090,6 +2010,46 @@
      "rate_pct": 2.299668752263817,
      "site_pct": 72.95717997315467,
      "sync_pct": 1.1899623819756087
+    },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 10.27,
+     "copies": 1336.62,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 24.634108544994728,
+     "rate_pct": 1.9725890740972751,
+     "site_pct": 74.22751127676612,
+     "sync_pct": 1.1383801782391538
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 9.7,
+     "copies": 1352.98,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 23.268620345993654,
+     "rate_pct": 1.6458214157603068,
+     "site_pct": 75.58263003565935,
+     "sync_pct": 1.148749618346996
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 9.7,
+     "copies": 1352.98,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 23.268620345993654,
+     "rate_pct": 1.2659170089337257,
+     "site_pct": 75.58263003565935,
+     "sync_pct": 1.148749618346996
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 9.19,
+     "copies": 1372.26,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 22.040556032421783,
+     "rate_pct": 1.2755711216758003,
+     "site_pct": 76.83908933272654,
+     "sync_pct": 1.1203546348516882
     },
     "sim": {
      "bytes": 694348.0,
@@ -1111,6 +2071,46 @@
      "site_pct": 72.9328751577019,
      "sync_pct": 1.1898356443742908
     },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 10.27,
+     "copies": 1336.71,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 24.634171913795388,
+     "rate_pct": 1.9725587054582494,
+     "site_pct": 74.2276149711672,
+     "sync_pct": 1.1382131150374164
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 9.68,
+     "copies": 1353.33,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 23.221208961500572,
+     "rate_pct": 1.6593665330646434,
+     "site_pct": 75.63117053696418,
+     "sync_pct": 1.1476205015352532
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 9.68,
+     "copies": 1353.33,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 23.221208961500572,
+     "rate_pct": 1.2793610578644588,
+     "site_pct": 75.63117053696418,
+     "sync_pct": 1.1476205015352532
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 9.19,
+     "copies": 1372.26,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 22.040556032421783,
+     "rate_pct": 1.2754494516001191,
+     "site_pct": 76.83987280153468,
+     "sync_pct": 1.1195711660435401
+    },
     "sim": {
      "bytes": 694348.0,
      "cap_copies": 139.35,
@@ -1130,6 +2130,46 @@
      "rate_pct": 2.292150933750392,
      "site_pct": 72.9328751577019,
      "sync_pct": 1.1898356443742908
+    },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 10.27,
+     "copies": 1336.77,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 24.634206478595747,
+     "rate_pct": 1.9723718676379232,
+     "site_pct": 74.22758040636684,
+     "sync_pct": 1.1382131150374164
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 9.69,
+     "copies": 1353.07,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 23.24443650734214,
+     "rate_pct": 1.6524376750529424,
+     "site_pct": 75.60681387431086,
+     "sync_pct": 1.148749618346996
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 9.69,
+     "copies": 1353.07,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 23.24443650734214,
+     "rate_pct": 1.2724839019468082,
+     "site_pct": 75.60681387431086,
+     "sync_pct": 1.148749618346996
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 9.19,
+     "copies": 1372.24,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 22.040556032421783,
+     "rate_pct": 1.2754947223132085,
+     "site_pct": 76.83987280153468,
+     "sync_pct": 1.1195711660435401
     },
     "sim": {
      "bytes": 694348.0,
@@ -1151,6 +2191,46 @@
      "site_pct": 72.95717997315467,
      "sync_pct": 1.1899623819756087
     },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 10.27,
+     "copies": 1336.68,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 24.63411430579479,
+     "rate_pct": 1.9726756199322404,
+     "site_pct": 74.22750551596606,
+     "sync_pct": 1.1383801782391538
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 9.7,
+     "copies": 1353.02,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 23.26817676438904,
+     "rate_pct": 1.6456804350555743,
+     "site_pct": 75.58277981646091,
+     "sync_pct": 1.1490434191500516
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 9.7,
+     "copies": 1353.02,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 23.26817676438904,
+     "rate_pct": 1.2657770799713974,
+     "site_pct": 75.58277981646091,
+     "sync_pct": 1.1490434191500516
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 9.2,
+     "copies": 1372.01,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 22.06480323987395,
+     "rate_pct": 1.2752207800585946,
+     "site_pct": 76.83499340388393,
+     "sync_pct": 1.100203356242115
+    },
     "sim": {
      "bytes": 694348.0,
      "cap_copies": 139.36,
@@ -1171,6 +2251,46 @@
      "site_pct": 79.86703497381717,
      "sync_pct": 1.0320876563337118
     },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 7.64,
+     "copies": 1423.31,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 18.325634984186603,
+     "rate_pct": -0.24907124698605454,
+     "site_pct": 80.68763789915144,
+     "sync_pct": 0.986727116661962
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.46,
+     "copies": 1444.76,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 17.901743794178135,
+     "rate_pct": -0.9064376161932564,
+     "site_pct": 81.19495699562756,
+     "sync_pct": 0.9032992101943118
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.46,
+     "copies": 1444.76,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 17.901743794178135,
+     "rate_pct": -1.2675371472646302,
+     "site_pct": 81.19495699562756,
+     "sync_pct": 0.9032992101943118
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.24,
+     "copies": 1469.86,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 17.384746553601364,
+     "rate_pct": -1.5847176082535053,
+     "site_pct": 81.75232016222412,
+     "sync_pct": 0.8629332841745062
+    },
     "sim": {
      "bytes": 694348.0,
      "cap_copies": 110.32,
@@ -1190,6 +2310,46 @@
      "rate_pct": 0.9565044269353784,
      "site_pct": 77.3210666697391,
      "sync_pct": 1.1908265019845956
+    },
+    "built_cost_c100": {
+     "bytes": 694348.0,
+     "cap_copies": 8.41,
+     "copies": 1391.14,
+     "cost": "copy call +100 cycles",
+     "forced_pct": 20.184385927517614,
+     "rate_pct": 0.6093835588365071,
+     "site_pct": 78.67127722698127,
+     "sync_pct": 1.1443368455011032
+    },
+    "built_cost_c200": {
+     "bytes": 694348.0,
+     "cap_copies": 7.92,
+     "copies": 1406.51,
+     "cost": "copy call +200 cycles",
+     "forced_pct": 19.004706573648946,
+     "rate_pct": 0.22581355725717067,
+     "site_pct": 79.986634943861,
+     "sync_pct": 1.0086584824900482
+    },
+    "built_cost_c200_s60": {
+     "bytes": 694348.0,
+     "cap_copies": 7.92,
+     "copies": 1406.51,
+     "cost": "copy call +200 cycles, site check 60",
+     "forced_pct": 19.004706573648946,
+     "rate_pct": -0.14356963942401268,
+     "site_pct": 79.986634943861,
+     "sync_pct": 1.0086584824900482
+    },
+    "built_cost_c300": {
+     "bytes": 694348.0,
+     "cap_copies": 7.6,
+     "copies": 1425.5,
+     "cost": "copy call +300 cycles",
+     "forced_pct": 18.226935196760127,
+     "rate_pct": -0.32205376001219754,
+     "site_pct": 80.81670862449376,
+     "sync_pct": 0.9563561787461042
     },
     "sim": {
      "bytes": 694348.0,
@@ -2701,6 +3861,102 @@
     "within_range_pct": [
      -0.07868289866498346,
      5.53543437465287
+    ]
+   },
+   "built_cost_c100": {
+    "central_bytes_a_frame": 694348.0,
+    "central_cap_copies_a_frame": 8.63,
+    "central_copies_a_frame": 1377.46,
+    "central_pct": 4.6538680257029785,
+    "central_split": {
+     "forced_pct": 20.71011654098521,
+     "site_pct": 78.06986122232655,
+     "sync_pct": 1.2200222366882314
+    },
+    "cost": "copy call +100 cycles",
+    "nogo_range_pct": [
+     -0.6994425826050921,
+     0.05455466615245097
+    ],
+    "site_pct_range": [
+     74.22750551596606,
+     83.24029449209905
+    ],
+    "within_range_pct": [
+     -0.6994425826050921,
+     5.127034828092558
+    ]
+   },
+   "built_cost_c200": {
+    "central_bytes_a_frame": 694348.0,
+    "central_cap_copies_a_frame": 8.04,
+    "central_copies_a_frame": 1387.82,
+    "central_pct": 4.321687816239983,
+    "central_split": {
+     "forced_pct": 19.2997689919176,
+     "site_pct": 79.49250231872202,
+     "sync_pct": 1.2077286893603785
+    },
+    "cost": "copy call +200 cycles",
+    "nogo_range_pct": [
+     -1.3835234647755157,
+     -0.549854907613323
+    ],
+    "site_pct_range": [
+     75.58263003565935,
+     84.5080276748835
+    ],
+    "within_range_pct": [
+     -1.3835234647755157,
+     4.422265415489823
+    ]
+   },
+   "built_cost_c200_s60": {
+    "central_bytes_a_frame": 694348.0,
+    "central_cap_copies_a_frame": 8.04,
+    "central_copies_a_frame": 1387.82,
+    "central_pct": 3.9215572267286003,
+    "central_split": {
+     "forced_pct": 19.2997689919176,
+     "site_pct": 79.49250231872202,
+     "sync_pct": 1.2077286893603785
+    },
+    "cost": "copy call +200 cycles, site check 60",
+    "nogo_range_pct": [
+     -1.7411606136515267,
+     -0.9135531379193873
+    ],
+    "site_pct_range": [
+     75.58263003565935,
+     84.5080276748835
+    ],
+    "within_range_pct": [
+     -1.7411606136515267,
+     3.9697082864069477
+    ]
+   },
+   "built_cost_c300": {
+    "central_bytes_a_frame": 694348.0,
+    "central_cap_copies_a_frame": 7.81,
+    "central_copies_a_frame": 1418.27,
+    "central_pct": 3.7461131480888366,
+    "central_split": {
+     "forced_pct": 18.70380270411955,
+     "site_pct": 80.28033781331553,
+     "sync_pct": 1.0158594825649385
+    },
+    "cost": "copy call +300 cycles",
+    "nogo_range_pct": [
+     -2.057303441591818,
+     -1.2436799232753426
+    ],
+    "site_pct_range": [
+     76.83499340388393,
+     85.17140684498263
+    ],
+    "within_range_pct": [
+     -2.057303441591818,
+     4.026689048078458
     ]
    },
    "sim": {

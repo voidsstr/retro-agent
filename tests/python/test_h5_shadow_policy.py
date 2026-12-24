@@ -192,6 +192,9 @@ MUTATIONS_P2 = [
     ("log_v1", "#define H5SF_VERSION      2", "#define H5SF_VERSION      1"),
     ("log_lead_from_state_only", '  h5sfPutKV(&o, "lead", s->lead ? s->lead : c->lead);', '  h5sfPutKV(&o, "lead", s->lead);'),
     ("refuse_names_shifted", '"no-tsc", "ring-alloc"', '"ring-alloc", "no-tsc"'),
+    # the reviews' log fields (6d23793): the timed cycles, each under its own name
+    ("log_cyc_other_as_trickle", '  h5sfPutKV(&o, "cyc_other", s->cycOther);', '  h5sfPutKV(&o, "cyc_other", s->cycTrickle);'),
+    ("log_no_timed_copies", '  h5sfPutKV(&o, "timed_copies", s->timedCopies);\n', ''),
 ]
 
 

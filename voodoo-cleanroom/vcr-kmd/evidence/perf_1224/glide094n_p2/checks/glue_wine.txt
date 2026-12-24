@@ -1,8 +1,8 @@
-# glue_wine.txt - the shadow FIFO's TRUE glue against a REAL kernel32 (2026-12-24 14:20).
+# glue_wine.txt - the shadow FIFO's TRUE glue against a REAL kernel32 (2026-12-24 15:44).
 # GENERATED: python3 tests/python/test_h5_shadowglue_win32.py --wine --record
-# fork 185e73309174ef26773d9437fab5213a86ede907 (shadowfifo.c, h5shadow.h, h5shadowx.h, minihwc.c's hwcGetenv, from git show)
+# fork 6d2379380ed5c971abd4e0a5cc0186975c4c4ae4 (shadowfifo.c, h5shadow.h, h5shadowx.h, minihwc.c's hwcGetenv, from git show)
 # kernel32: Wine (retro-wine:bookworm): Microsoft Windows 6.1.7601
-# harness: tests/native/harness/h5_shadowglue.c, mingw (h5glue.exe md5 134db998437d9671d15941d1de08fb8e, h5glueasm.exe md5 54d27ece020f4bdb79baf80cfd16a856)
+# harness: tests/native/harness/h5_shadowglue.c, mingw (h5glue.exe md5 48b07f3fbdb155602de68f381eb97875, h5glueasm.exe md5 ffd89ea6abca01d09b6f586e265e519c)
 # The same cases and expectations as the host run (test_h5_shadowglue.py); host-only: log_max_path, log_too_long, m1_no_tsc.
 
 ok   arm_alias: RESULT calls=53 sections=1 sections_open=0 sections_alive=0 views_mapped=0 allocs_live=0 files_open=0 file_opens=2 view_calls=17 armed=0 fence=65536 card_stores=192 card_fences=3 reg_reads=10 more_data=0 alias_checks=1 win32=1 sleeps=0 qpc_calls=0 tsc_reads=0

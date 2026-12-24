@@ -50,15 +50,23 @@ def test_unarmed_without_ready():
 
 
 def test_ready_is_checked_before_the_box():
-    """the READY test sits before the first box step (box_state.py) in the script's text"""
+    """the READY test sits before the first box step (box_state.py) in the script's text; and (review 2026-12-24) the
+    hold - a host file that exits 3 on another job's hold - comes before every box contact, each early stop before the
+    EXIT trap releasing it"""
     t = (STEP / "run_gate.sh").read_text()
     i = t.index('[ ! -f "$E/READY" ]')
-    assert i < t.index("box_state.py --glide") and i < t.index("$GB hold --by")
+    hold = t.index('python3 $GB hold --by "$HOLDBY" 240')
+    assert i < hold < t.index("python3 $TG/box_state.py --glide")
+    assert hold < t.index("python3 $K/local_glides.py") and hold < t.index("python3 $PB running")
+    rel = t.index("trap 'python3 $GB release --by \"$HOLDBY\"", hold)
+    assert rel < t.index("python3 $TG/box_state.py --glide"), "the hold's own EXIT trap must precede the first box step"
+    pre_trap = t[rel:t.index("trap 'restore;")]
+    assert pre_trap.count("early_stop;") + pre_trap.count("    early_stop\n") == 3, pre_trap
     assert (STEP / ".gitignore").read_text().count("READY") == 1
 
 
 def test_dry_run(tmp_path):
-    if not (STEP / "glide3x_h5_094n_p2_c_8da9eb23.dll").exists():
+    if not (STEP / "glide3x_h5_094n_p2_c_415b3dda.dll").exists():
         pytest.skip("the P2 DLL is not staged in the step folder (it is not committed) - the dry run was NOT made")
     env = dict(os.environ, DRY_RUN="1", DRY_OUT=str(tmp_path / "out"), PYTHONDONTWRITEBYTECODE="1")
     r = subprocess.run(["bash", str(STEP / "run_gate.sh")], capture_output=True, text=True, timeout=900, env=env)
@@ -88,7 +96,7 @@ def test_sfstep_selftest():
     if not (STEP / "golden_lines.txt").exists():
         pytest.fail("golden_lines.txt is missing: python3 tests/python/test_h5_shadowglue_p2.py --golden")
     r = _py(str(STEP / "sfstep.py"), "selftest")
-    assert r.returncode == 0 and "SELFTEST: 50 ok, 0 FAIL" in r.stdout, r.stdout[-3000:]
+    assert r.returncode == 0 and "SELFTEST: 62 ok, 0 FAIL" in r.stdout, r.stdout[-3000:]
 
 
 def _load_predict():
@@ -116,6 +124,12 @@ def test_predictions_are_the_committed_simulator():
             assert abs(sp["site_pct"] + sp["forced_pct"] + sp["sync_pct"] - 100.0) < 1e-6, (key, arm, sp)
             assert s["within_range_pct"][0] <= s["central_pct"] <= s["within_range_pct"][1], (key, arm)
     assert set(p["summary"]["ut"]) == {"sim", "built", "built_ug"}
+    # review 2026-12-24: RtCW at the as-built cost - each dearer copy call costs the central prediction, monotonically
+    costs = ("built_cost_c100", "built_cost_c200", "built_cost_c300")
+    assert set(rt) == {"sim", "built", "built_cost_c200_s60", *costs}, set(rt)
+    cen = [rt["built"]["central_pct"]] + [rt[a]["central_pct"] for a in costs]
+    assert cen == sorted(cen, reverse=True) and cen[0] > cen[-1], cen
+    assert rt["built_cost_c200_s60"]["central_pct"] <= rt["built_cost_c200"]["central_pct"]
     assert (STEP / "results/predictions.txt").read_text() == _load_predict().text_of(p)
 
 

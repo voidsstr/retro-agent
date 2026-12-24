@@ -416,12 +416,19 @@ MUTATIONS = (
      "  gc->sf.cap = (cap > capMax) ? capMax : cap;\n",
      "  gc->sf.cap = cap;\n",
      "mode=2 alias=0 cap=0x80000 big=2 rate=256 bg=2 seed=62 ops=5000"),
+    # review 2026-12-24: a sync drain that stores every byte and never fences passed every configuration - the
+    # write-combining tail would wait in the CPU past the uncached read, the LFB access, the swap or the close
+    ("drain_without_fence", "h5shadowx.h",
+     "  if (gc->sf.unfenced) { h5sfFence(gc); fenced = 1; }",
+     "  (void) fenced;",
+     "mode=2 alias=1 chips=4 big=1 seed=1"),
 )
 # a mutation must be caught by the check that exists for it, not only by another one
 EXPECT = {
     "keep_cap_minus_slice": "the copy pointer stands inside a packet",
     "fence_limit_not_restored": "fenceLimit is -2147483648, expected",
     "cap_not_clamped": "the arm took cap",
+    "drain_without_fence": "card stores since the last card fence",
 }
 
 
@@ -522,6 +529,12 @@ def test_p2_true_code_passes(exes, name):
         assert int(log["bytes_trickle"]) == int(res["trickle_bytes"]), (log, res["trickle_bytes"])
         assert int(log["trickle_copies"]) == int(res["trickles"]), (log, res["trickles"])
         assert log["lead"] == res["lead"] and log["bw"] == res["bw"] and log["tsc"] == res["tsc"], log
+        # (18) the timed cycles (6d23793): the harness's own sums, the trickle's apart
+        assert (log["cyc_trickle"], log["cyc_other"], log["timed_copies"]) == (res["cyc_tr"], res["cyc_ot"], res["timed"]), log
+        assert int(log["cyc_trickle"]) > 0 or int(res["trickles"]) == 0, log
+        # (17) the liveness check ran where the trickle could copy
+        if int(res["trickles"]) > 10:              # m1_alias_huge disarms after one trickle
+            assert int(res["live_checks"]) > 0 and int(res["live_copied"]) > 0, res
         for d in drains.split():
             assert f"d_{d}" in log, f"{name}: no {d} drain in {log}"
         if "huge" in name:
@@ -595,7 +608,7 @@ MUTATIONS_P2 = (
     ('budget_ignores_the_slice', 'h5shadow.h', '  if (n > slice) n = slice;\n', '', 'mode=1 rate=256 bg=2 slice=128 seed=75 ops=20000'),
     ('budget_not_whole_lines', 'h5shadow.h', '  return n & ~(H5SF_LINE - 1);', '  return n;', 'mode=1 rate=256 bg=2 seed=76 ops=20000'),
     ('no_feedback', 'h5shadow.h', '  if (*slow) return full;\n', '', 'mode=1 rate=256 bg=2 simbw=115 seed=77 ops=20000'),
-    ('trickle_untimed', 'h5shadowx.h', '  h5sfModelCopy(gc, now, b);\n  h5sfRingDrop', '  h5sfRingDrop', 'mode=1 rate=256 bg=2 cpuw=100 seed=78 ops=20000'),
+    ('trickle_untimed', 'h5shadowx.h', '  h5sfModelCopy(gc, now, b, 1);\n  h5sfRingDrop', '  h5sfRingDrop', 'mode=1 rate=256 bg=2 cpuw=100 seed=78 ops=20000'),
     ('other_copies_untimed', 'h5shadowx.h', '  if (!gc->sf.trickle) return h5sfCopyOut(gc, end);', '  return h5sfCopyOut(gc, end);', 'mode=1 rate=256 bg=2 cpuw=100 seed=79 ops=20000'),
     ('a_second_clock_read', 'h5shadowx.h', '  h5sfRingPush(&gc->sf, copyOff, fpOff);\n', '  h5sfRingPush(&gc->sf, copyOff, fpOff);\n  (void) H5SF_TSC();\n', 'mode=1 rate=256 bg=2 seed=80 ops=20000'),
     ('clock_in_mode_2', 'h5shadowx.h', '  if (!gc->sf.trickle) return h5sfCopyOut(gc, end);', '  if (!gc->sf.trickle) { (void) H5SF_TSC(); return h5sfCopyOut(gc, end); }', 'mode=2 rate=256 bg=2 seed=81 ops=20000'),
@@ -609,6 +622,31 @@ MUTATIONS_P2 = (
     ('mode1_no_cap', 'h5shadowx.h', '  end = h5sfCapEnd((unsigned long) gc->sf.copyPtr, (unsigned long) fp, gc->sf.cap, gc->sf.keep);', '  end = (unsigned long) gc->sf.copyPtr;', 'mode=1 alias=0 seed=89 ops=20000'),
     ('trickle_before_the_alias_window', 'h5shadowx.h', '  if (h5sfAliasDrain(backlog, (unsigned long) writeSize, gc->sf.window)) {', '  if (gc->sf.trickle) h5sfTrickle(gc, fp);\n  if (h5sfAliasDrain(backlog, (unsigned long) writeSize, gc->sf.window)) {', 'mode=1 alias=1 big=3 cap=0x8000 rate=1024 bg=4 seed=90 ops=20000'),
     ('model_starts_empty', 'h5shadowx.h', '    gc->sf.tDrain = H5SF_TSC() + gc->sf.leadCyc;', '    gc->sf.tDrain = H5SF_TSC();', 'mode=1 rate=256 bg=2 seed=91 ops=2000'),
+    # the two reviews (2026-12-24). The sync drain's fence is a trickle's only flush (its copies end mid-line)
+    ('mode1_drain_without_fence', 'h5shadowx.h', '  if (gc->sf.unfenced) { h5sfFence(gc); fenced = 1; }',
+     '  if (gc->sf.unfenced && !gc->sf.trickle) { h5sfFence(gc); fenced = 1; }',
+     'mode=1 alias=1 chips=4 big=1 rate=256 bg=2 seed=301 ops=20000'),
+    # every ring entry lies in (copy, fp]: a push that keeps the copied entries leaves a stale head, and every
+    # later room check misses - mode 1 runs as mode 2 with no wrong copy
+    ('ring_push_does_not_drop', 'h5shadow.h', '  h5sfRingDrop(s, copyOff);\n  if (fpOff <= copyOff) return;',
+     '  if (fpOff <= copyOff) return;', 'mode=1 alias=0 chips=4 big=0 rate=1024 bg=4 cpuw=8000 slice=4096 lead=4000 '
+     'cap=0x8000 syncs=2 locks=1 swaps=2 seed=208'),
+    # efficiency faults: each is safe and sends less than the policy allows (liveness, check 17)
+    ('ready_waits_until_empty', 'h5shadow.h', '  return (tDrain > d) ? tDrain - d : 0;', '  return tDrain;',
+     'mode=1 rate=256 bg=2 seed=302 ops=20000'),
+    ('ring_four_lines_apart', 'h5shadow.h', '  if (n && (fpOff < s->ringLast + H5SF_LINE || n >= H5SF_RING)) return;',
+     '  if (n && (fpOff < s->ringLast + 4 * H5SF_LINE || n >= H5SF_RING)) return;', 'mode=1 rate=256 bg=2 seed=303 ops=20000'),
+    ('ring_never_records', 'h5shadow.h', '  h5sfRingDrop(s, copyOff);\n  if (fpOff <= copyOff) return;',
+     '  h5sfRingDrop(s, copyOff);\n  if (1) return;', 'mode=1 rate=256 bg=2 seed=304 ops=20000'),
+    ('miss_at_a_line', 'h5shadowx.h', '  if (h5sfRingFirst(&gc->sf, fpOff) - copyOff > gc->sf.slice) {',
+     '  if (h5sfRingFirst(&gc->sf, fpOff) - copyOff > H5SF_LINE) {', 'mode=1 rate=256 bg=2 seed=305 ops=20000'),
+    ('half_budget', 'h5shadowx.h', '  budget = h5sfBudget(gc->sf.lead, gc->sf.slice, out, fpOff - copyOff);',
+     '  budget = (h5sfBudget(gc->sf.lead, gc->sf.slice, out, fpOff - copyOff) / 2) & ~(H5SF_LINE - 1);',
+     'mode=1 rate=256 bg=2 seed=306 ops=20000'),
+    # the log line's timed cycles (6d23793): the trickle's and the rest, apart
+    ('cyc_swapped', 'h5shadowx.h', '  if (trickle) gc->sf.cycTrickle += took; else gc->sf.cycOther += took;',
+     '  if (!trickle) gc->sf.cycTrickle += took; else gc->sf.cycOther += took;', 'mode=1 rate=256 bg=2 seed=307 ops=5000'),
+    ('timed_not_counted', 'h5shadowx.h', '  gc->sf.timedCopies++;\n', '', 'mode=1 rate=256 bg=2 seed=308 ops=5000'),
 )
 # a mutation must be caught by the check that exists for it, not only by another one
 EXPECT_P2 = {
@@ -632,6 +670,15 @@ EXPECT_P2 = {
     "mode2_trickles": "the arm in mode 2 set trickle 1",
     "mode1_no_cap": "over the cap",
     "model_starts_empty": "it must start full",
+    "mode1_drain_without_fence": "card stores since the last card fence",
+    "ring_push_does_not_drop": "the packet-end ring holds a copied entry",
+    "ready_waits_until_empty": "the trickle does less than the model lets it",
+    "ring_four_lines_apart": "the trickle does less than the model lets it",
+    "ring_never_records": "the trickle does less than the model lets it",
+    "miss_at_a_line": "the trickle does less than the model lets it",
+    "half_budget": "the trickle does less than the model lets it",
+    "cyc_swapped": "the log counts cyc_trickle",
+    "timed_not_counted": "the log counts cyc_trickle",
 }
 
 
