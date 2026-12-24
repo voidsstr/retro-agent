@@ -303,14 +303,27 @@ unknown are not offered (fail-closed). What the panel says about it:
 |---|---|---|
 | 5 (or absent / 2) | SLI, all four chips | validated: fill 1124.6 Mpix/s = AmigaMerlin, Quake II 201 fps @640x480 (2026-09-26) |
 | 0 | single chip | validated: Quake II 146.8 fps, whole stack ours (2026-09-26) |
-| 6 | 2x AA | EXPERIMENTAL: runs (618.6 Mpix/s) but a ghost / double image (supervised, 2026-09-27; Glide treats 6 exactly as 3) |
-| 7 | 4x AA | EXPERIMENTAL: **froze the whole PC** in Glide's open (2026-09-26, confounded, not re-run) |
-| 8 | 8x AA | EXPERIMENTAL: never run on this board |
+| 6 | 2x AA | EXPERIMENTAL: runs since the kernel's AA fix of 2026-09-30 (Quake II, Quake III, UT 436); the ghost / double image of 2026-09-27 was very likely the setup window, not the AA output (`aa_supervised_0929`); Glide treats 6 exactly as 3 |
+| 7 | 4x AA | EXPERIMENTAL: **froze the whole PC** in Glide's open on 2026-09-26, before the kernel's AA fix of 2026-09-30; since it, runs in Quake II, Quake III, UT 436 and Counter-Strike 1.6 |
+| 8 | 8x AA | EXPERIMENTAL: froze on 2026-09-30, before that day's kernel fix; since it, runs in Quake II, Quake III and UT 436 |
 | 1 | single chip + 2x AA | **never offered**: refused by our guarded Glide on > 2 chips; an unguarded Glide froze `.124` with it |
 | 3, 4 | 2-chip AA values | **never offered on 4 chips**: our ICD renders without AA (`fxapi.c:589-606`) while Glide forces AA (`h5sliaa.h:33-58`) — 6/7 mean the same to both |
 
+The 6/7/8 rows were brought up to date on 2026-12-24. The fix was `cfgAALfbCtrl` READ_EN on the
+master chip pair (vcr-kmd, deployed 2026-09-30 16:43). Evidence:
+`voodoo-cleanroom/vcr-kmd/evidence/glidelab/aa_vendor_0930/` and `aa_multigame_0930/`, the
+unattended rounds in `perf_1215/aa_rounds/` and UT 436 in `perf_1219/g2on3_gates/aa/`. Since
+2026-12-15, AA runs unattended only through `scripts/benchmarks/v56k_aa_round.py`, one setting
+per clean boot (CLAUDE.md). What is still unproven, among it the kernel's AA safety net (shown
+only on the 86Box bed) and every two-chip shape: `voodoo-cleanroom/docs/remaining-work.md`, "AA".
+**The panel's own AA texts followed in the source only, and ship with the next panel build**
+(see "Source only" under Build). The committed 2.4.6 still shows the AA history as it stood
+in September: 4x froze, 2x drew a ghost, 8x never ran (its strings).
+
 AA modes are **not listed** until "Allow EXPERIMENTAL anti-aliasing modes" is
-ticked, which shows a warning (the freeze and ghost history, and every
+ticked, which shows a warning (the freeze and ghost history - in the source since
+2026-12-24 also what has run since the kernel's AA fix, and that its refusals are
+proven only in an emulator, so someone must be at the PC - and every
 `glide3x.dll` without our `RETRO3DFX_SLIAA_GUARD` in the system folder and
 `C:\Games\*`, `D:\Games\*`) whose **default button is No**. Choosing an AA
 mode and pressing Apply writes the value **and** arms the kernel's AA kill
@@ -449,6 +462,30 @@ the user watching; their evidence and the user's verdict on the CRT are not yet
 landed), and those helps say what the rounds showed once they are. The
 statistics hotkey (`FX_GLIDE_OSD_KEY`) has not been tried by hand. Each change
 comes in a rebuild with a new version number; 2.4.4 keeps its text.
+
+**Source only, ships with the next panel build (2026-12-24).** These are the AA warnings:
+
+- the confirmation (`aa_confirm`);
+- the mode list's evidence for 6/7/8 (`ctl_aa_describe`);
+- the chip-mode help (`CTL_ID_AA`);
+- the comments that carried September's history.
+
+They now say what ran on `.124` after the kernel's AA fix of 2026-09-30, and they keep a
+warning wherever a risk remains:
+
+- the freezes before that fix are still named;
+- the kernel's AA refusals are proven only in an emulator, so the confirmation still asks for
+  someone at the PC;
+- the scan for Glide DLLs without the SLI/AA guard stays;
+- the two-chip modes still say they never ran;
+- the AA quality settings ran on `.124` (`perf_1216/quincunx`) with no verdict on their picture
+  recorded.
+
+The tests pin the new text (`t_aa_modes_are_listed_only_when_allowed`,
+`test_the_confirmation_is_explicit_and_defaults_to_no`,
+`test_the_aa_confirmation_names_the_quality_settings_and_speed_says_force`). Nothing was built
+or published, and `CTL_VERSION` stays 2.4.6: the committed `3dfxctl.exe` is 2.4.6's and shows
+the old text until the next build, which takes a new number.
 
 ## The agent deploys it (agent 1.94.0+)
 

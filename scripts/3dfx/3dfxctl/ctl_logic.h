@@ -102,8 +102,9 @@ enum {
 #define CTL_F_NEEDS_PLUGIN  0x020   /* only meaningful when 3dfxspl3.dll is installed */
 #define CTL_F_TRIPLE        0x040   /* name is "A|B|C": one control writes all three */
 #define CTL_F_DESKTOP_GAMMA 0x080   /* vintage GammaTable: clamped so it cannot wash out */
-#define CTL_F_AA_QUALITY    0x100   /* 2.4.1: a value arms an anti-aliasing path never run on
-                                     * this board (our h5 Glide's AA resolve filters write
+#define CTL_F_AA_QUALITY    0x100   /* 2.4.1: a value arms an anti-aliasing path then never run
+                                     * on this board (it ran on .124 on 2026-12-16/17:
+                                     * perf_1216/quincunx; our h5 Glide's AA resolve filters write
                                      * slave-chip scaler registers at the next AA open):
                                      * listed only while experimental AA is allowed, written
                                      * only with the AA confirmation, deleted by "Disarm AA
@@ -542,7 +543,8 @@ static const ctl_row ctl_rows[] = {
       "Chips and anti-aliasing", "SLI / anti-aliasing",
       "How the VSA-100 chips share the work. SLI splits the screen between the chips; the "
       "anti-aliasing modes make the chips draw the same picture at offset sample positions. "
-      "Anti-aliasing is EXPERIMENTAL on this driver stack." },
+      "Anti-aliasing is EXPERIMENTAL on this driver stack: on four chips it runs since the "
+      "kernel driver's AA fix of 2026-09-30, on two it has never run." },
     /* 2.4.0: our h5 Glide's AA resolve filters (fork retro3dfx-quincunx). They act
      * only while a game renders with anti-aliasing, which the row above gates.
      * 2.4.5: the three AA quality rows ran on .124 (perf_1216/quincunx, 2026-12-16/17, cfg 7
@@ -1456,19 +1458,22 @@ CTL_FN void ctl_aa_describe(long cfg, unsigned nchips, ctl_aa_info *o)
         case 6:
             o->status = CTL_AA_EXPERIMENTAL;
             o->label = "2x anti-aliasing (EXPERIMENTAL)";
-            o->evidence = "runs (618.6 Mpix/s) but draws a ghost / double image - two "
-                          "misaligned copies (supervised, 2026-09-27)";
+            o->evidence = "runs since the kernel's AA fix of 2026-09-30: Quake II, Quake III, "
+                          "UT 436; the ghost / double image of 2026-09-27 was very likely "
+                          "the setup window (2026-09-29)";
             return;
         case 7:
             o->status = CTL_AA_EXPERIMENTAL;
             o->label = "4x anti-aliasing (EXPERIMENTAL)";
-            o->evidence = "FROZE THE WHOLE PC inside Glide's open (2026-09-26, confounded by "
-                          "an earlier session; not re-run since)";
+            o->evidence = "FROZE THE WHOLE PC on 2026-09-26, before the kernel's AA fix of "
+                          "2026-09-30; since it runs in Quake II, Quake III, UT 436 and "
+                          "Counter-Strike 1.6";
             return;
         case 8:
             o->status = CTL_AA_EXPERIMENTAL;
             o->label = "8x anti-aliasing (EXPERIMENTAL)";
-            o->evidence = "never run on this board";
+            o->evidence = "froze on 2026-09-30, before the kernel's AA fix that day; since it "
+                          "runs in Quake II, Quake III and UT 436";
             return;
         case 1:
             o->label = "single chip + 2x AA";

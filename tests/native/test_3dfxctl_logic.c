@@ -182,6 +182,19 @@ TEST(t_aa_modes_are_listed_only_when_allowed)
     CHECK(strstr(a.evidence, "ghost") != NULL, "cfg 6's evidence does not say ghost image");
     ctl_aa_describe(7, 4, &a);
     CHECK(strstr(a.evidence, "FROZE") != NULL, "cfg 7's evidence does not say it froze");
+    /* 2026-12-24 (source only, the next panel build): 2x/4x/8x ran on .124 after the
+     * kernel's AA fix of 2026-09-30 (vcr-kmd/evidence/glidelab/aa_vendor_0930,
+     * aa_multigame_0930; perf_1215/aa_rounds) - each says so, still EXPERIMENTAL, and
+     * 8x no longer says it never ran; the freeze before the fix is still named */
+    for (i = 6; i <= 8; i++) {
+        ctl_aa_describe(i, 4, &a);
+        CHECK_EQ_I(a.status, CTL_AA_EXPERIMENTAL);
+        CHECK(strstr(a.evidence, "fix of 2026-09-30") || strstr(a.evidence, "fix that day"),
+              "an AA mode's evidence does not name the kernel's AA fix of 2026-09-30");
+        CHECK(strstr(a.evidence, "never run") == NULL, "an AA mode still says it never ran");
+    }
+    ctl_aa_describe(8, 4, &a);
+    CHECK(strstr(a.evidence, "froze") != NULL, "cfg 8's evidence does not say it froze before the fix");
     /* two chips: 3/4 are the AA values, 6/7/8 are not */
     n = ctl_aa_choices(2, 1, out, 16);
     CHECK(in(out, n, 3) && in(out, n, 4) && !in(out, n, 6) && !in(out, n, 7) && !in(out, n, 8),

@@ -33,10 +33,13 @@
  * have moved since the clock was set (ctl_clock_startup); after a crash the
  * card stays at stock and the Clock tab says why.
  *
- * ANTI-ALIASING is experimental on the V5 6000 (a hard freeze, a ghost image,
- * modes never run). It is off unless a person ticks "allow experimental AA",
- * reads the warning and says yes; only then are AA modes listed, and choosing
- * one arms the kernel's AA switch (Diag\SliAA). Presets never select AA.
+ * ANTI-ALIASING is experimental in this panel. On the V5 6000 it froze the PC until
+ * the kernel driver's AA fix of 2026-09-30; since then 2x/4x/8x run, unattended only
+ * one setting per clean boot (voodoo-cleanroom/docs/remaining-work.md, "AA"), and
+ * the kernel's AA safety net is proven only on the 86Box bed. It is off unless a
+ * person ticks "allow experimental AA", reads the warning and says yes; only then
+ * are AA modes listed, and choosing one arms the kernel's AA switch (Diag\SliAA).
+ * Presets never select AA.
  *
  *   3dfxctl.exe                 the panel
  *   3dfxctl.exe /report FILE    write what the panel sees (stack, every value,
@@ -2854,19 +2857,27 @@ static int aa_confirm(HWND owner)
     SetCursor(old);
     _snprintf(msg, sizeof msg,
               "Anti-aliasing on this %s is EXPERIMENTAL on our driver stack.\r\n\r\n"
-              "What has happened so far on the Voodoo5 6000:\r\n"
-              "  - 4x AA FROZE THE WHOLE PC (only the power switch helped), 2026-09-26\r\n"
-              "  - 2x AA runs but draws a ghost / double image, 2026-09-27\r\n"
-              "  - 8x AA has never been run\r\n\r\n"
+              "What has happened so far on the Voodoo5 6000 (four chips):\r\n"
+              "  - before the kernel driver's AA fix of 2026-09-30, AA FROZE THE WHOLE PC: "
+              "4x on 2026-09-26 (only the power switch helped), 2x and 8x on 2026-09-30\r\n"
+              "  - since that fix, 2x, 4x and 8x have run in Quake II, Quake III and UT 436, "
+              "and 4x in Counter-Strike 1.6; since 2026-12-15 they run unattended, one AA "
+              "setting per clean boot\r\n"
+              "  - the 2x ghost / double image of 2026-09-27 was very likely the setup "
+              "window, not the AA output (2026-09-29)\r\n"
+              "  - on two chips (Voodoo5 5500) AA has never run on our stack\r\n\r\n"
               "Saying yes lists the AA modes. Choosing one and pressing Apply arms the "
               "driver's AA switch (Diag\\SliAA) and makes the next Glide or OpenGL game open "
-              "in AA. Do this only with someone at the PC who can power-cycle it, and set the "
-              "mode back to SLI afterwards (that disarms the switch).\r\n\r\n"
+              "in AA. The kernel driver's refusals of unsafe AA requests have been proven "
+              "only in an emulator, so do this only with someone at the PC who can "
+              "power-cycle it, and set the mode back to SLI afterwards (that disarms the "
+              "switch).\r\n\r\n"
               "Saying yes also lists the anti-aliasing quality settings below the chip mode "
               "(Quincunx edge filter, AA texture sharpening, 8x rook pattern), where the "
               "installed Glide offers them: at the next AA open they program the card's "
-              "scan-out filter registers, texture LOD bias and sample positions - never run "
-              "on this board. \"Disarm AA now\" removes them too.\r\n\r\n"
+              "scan-out filter registers, texture LOD bias and sample positions. They ran on "
+              "this board in Quake III (2026-12-16/17, perf_1216/quincunx); no verdict on "
+              "their picture is recorded yet. \"Disarm AA now\" removes them too.\r\n\r\n"
               "Glide DLLs WITHOUT the SLI/AA guard (a game using one can freeze the board even "
               "with the kernel switch):\r\n%s\r\n"
               "Allow experimental anti-aliasing?",

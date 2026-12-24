@@ -269,6 +269,13 @@ def test_the_confirmation_is_explicit_and_defaults_to_no():
     c = _body("aa_confirm", strings=False)
     assert "MB_DEFBUTTON2" in c and "return r == IDYES;" in c
     assert "FROZE THE WHOLE PC" in c and "ghost" in c
+    # 2026-12-24 (source only, ships with the next panel build): the warning says what ran
+    # after the kernel's AA fix of 2026-09-30 (vcr-kmd/evidence/glidelab/aa_vendor_0930,
+    # aa_multigame_0930) and keeps the risk that remains - the kernel's AA refusals are
+    # proven only on the 86Box bed (voodoo-cleanroom/docs/remaining-work.md, "AA"), so
+    # someone must be at the PC; 8x no longer reads "never been run"
+    assert "fix of 2026-09-30" in c and "only in an emulator" in c and "power-cycle" in c
+    assert "8x AA has never been run" not in c
     # every "confirmed" follows a yes from aa_confirm, in the same block
     for m in re.finditer(r"g_aa_confirmed = 1;", CODE):
         seg = CODE[max(0, m.start() - 300):m.start()]
@@ -1166,15 +1173,19 @@ def test_the_on_box_tooltip_check_names_the_longest_help():
 
 def test_the_aa_confirmation_names_the_quality_settings_and_speed_says_force():
     """Review of 2.4.1: the AA confirmation also unlocks the AA quality values (the
-    Quincunx filter and the rook pattern write never-run scan-out and sample registers
-    at the next AA open) but said only "Saying yes lists the AA modes"; and Maximum
-    speed asks for Force (FXT1 in every OpenGL game) while its button says "no vsync,
-    deeper frame queue"."""
+    Quincunx filter and the rook pattern write scan-out and sample registers at the next
+    AA open, then never run on this board) but said only "Saying yes lists the AA modes";
+    and Maximum speed asks for Force (FXT1 in every OpenGL game) while its button says "no
+    vsync, deeper frame queue". 2026-12-24 (source only): they ran on .124 on 2026-12-16/17
+    (perf_1216/quincunx) with no verdict on the picture recorded, and the text says that in
+    place of "never run"."""
     ac = _body("aa_confirm", strings=False)
     i = ac.index('"Saying yes also lists the anti-aliasing quality settings below the chip mode "')
-    assert ac.index('"Saying yes lists the AA modes.') < i < ac.index("Allow experimental anti-aliasing?")
-    for w in ("Quincunx", "8x rook pattern", "never run", "Disarm AA"):
-        assert w in ac[i:i + 600], w
+    end = ac.index("Allow experimental anti-aliasing?")
+    assert ac.index('"Saying yes lists the AA modes.') < i < end
+    for w in ("Quincunx", "8x rook pattern", "perf_1216/quincunx", "no verdict", "Disarm AA"):
+        assert w in ac[i:i + 700], w
+    assert "never run" not in ac[i:end]
     pa = _body("preset_apply", strings=False)
     k = pa.index("set_pend(&R[i], v);\n        n++;")
     assert pa.index("if ((say = ctl_preset_says(p, R[i].row, v)) != NULL) {", k) > k
