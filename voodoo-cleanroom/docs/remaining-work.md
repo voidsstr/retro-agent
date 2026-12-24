@@ -11,6 +11,21 @@ How this list was made:
 
 ## Closed on 2026-12-23
 
+- **Unattended `.124` jobs now ask whether a person is using the box** (`bd702196`): `scripts/fleet/boxbusy.py`
+  (one PROCLIST + one WINLIST: idle only with every process background and the focus on nothing, the shell, the
+  agent's own minimized console or the screensaver; unsure = busy). The NV10 S6a step looks twice before it
+  starts and once before every piece and picture run, and its put-back closes only its own game
+  (`games_gone.py --mine`) and keeps the hold, writing nothing, when someone else's runs. `census_run.py` does the
+  same around its deploy, plays and `d3dprobe`. Host-tested (58 tests, 15 whole-script runs on stubs); not yet
+  run on the box. Found when the 20:13 S6a step's put-back would have closed a person's Quake 2.
+- **The NV10 lane runs on DOOM 3 1.3.1** (`d58a821d`, `28bda6b4`): the library's `DOOM3.exe` moved to 1.3.1 at
+  22:16 and no 1.3 copy is left. `nvxref.py` and the S0e Wine harness take 1.3 or 1.3.1 by md5 and refuse
+  anything else; 1.3.1 issues the same combiner calls as 1.3 (renderer code at +0x200, design Appendix B.1). S4's
+  ICD `26623b36` played demo1 twice on a 1.3.1 tree under Wine: all 12 checks pass, and the reduced trace holds
+  S4's fixture's six windows. `doom3_v5patch.py` already knew 1.3.1 (`a748a8b3`).
+- **Everything that existed only in the q2once worktree is archived** (2.8 GB, 3,213 files, md5-verified) in
+  `~/.retro-fleet/v5-builds/q2once-1223-full/`, the ICD 0.1.106 PGO step's A and B DLLs included (`083fdb7f`
+  corrects the README that named the wrong folder).
 - **`.243` is back (19:42).** The 07:07 safe-reboot never came back, and a person powered the box on. Read at 22:05
   over one connection: agent 1.106.2, no game running, Retro Chat in front, no dialog, GAMESYNC idle; Quake II's
   `glide2x.dll` `cff8df2d` and `3dfxgl.dll` `4cfb7da7` as staged, no `mgl*.dll`. The V2 runs resume on this power-on
@@ -211,7 +226,9 @@ These are decisions, or verdicts that need someone looking at the CRT:
 15. **ICD 0.1.106 PGO+LTO as the shipping build?** A profile trained on `.124` made the same source
     faster: DOOM 3 +9.28 %, Quake III 16-bit +4.17 %, TSE +4.15 % (`vcr-kmd/evidence/perf_1223/icd0106pgo/`).
     The result is IN-SAMPLE: B was timed on the titles, modes and demos it was trained on. The next step is an
-    out-of-sample check (other demos, other modes) on `.124`. Adopting it after that is your call. Nothing is deployed.
+    out-of-sample check (other demos, other modes) on `.124`: that step is being built and reviewed on the host
+    (2026-12-24, `perf_1223/icd0106pgo_oos/`), to run when `.124` is free. Adopting it after that is your call.
+    Nothing is deployed.
 
 ## Voodoo 5 6000 (`.124`, clean-room lane) - open
 
