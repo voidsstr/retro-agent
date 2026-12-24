@@ -1,0 +1,12 @@
+# The S5 review's split probe (2026-12-24): end_to_end_effective's error per class, split at 80 degrees (the tables' cap),
+# by the two-line instrumentation in split.diff (a copy of tests/native/test_icd_nv10_ratio.c, never the test itself).
+# Built from the worktree root: patch a copy of the test with split.diff, then
+#   gcc -std=c11 -O0 -g -Wall -I tests/native -I tests/native/stubs <copy> -lm -o <scratch>/split && <scratch>/split
+# (0 warnings). The effective lines of its output, then its exit code:
+    effective: 10800 pixels (2427 differ by 1): E1 source 1 LSB, destination 2 LSB; E2 2; mean error against the class's E 0.53 LSB (old: S4's flat lobe 62.73; mean E 54.1)
+    SPLIT class 0: beyond 80 degrees 664 pixels, mean error 0.00; the rest 0.33 over 2036
+    SPLIT class 1: beyond 80 degrees 648 pixels, mean error 0.03; the rest 0.27 over 2052
+    SPLIT class 2: beyond 80 degrees 652 pixels, mean error 0.87; the rest 0.54 over 2048
+    SPLIT class 3: beyond 80 degrees 659 pixels, mean error 3.17; the rest 0.36 over 2041
+  [ ok ] end_to_end_effective
+probe exit 0 (24 tests ok)

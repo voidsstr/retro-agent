@@ -1,0 +1,78 @@
+T0 control: the tools as they are: PASSED as it must (34 passed in 0.21s)
+T1 act=cull not one of S1's rule's acts (the kinds check rejects it): KILLED (13 failed, 21 passed in 0.24s; test_s5_a_spec_draw_by_s1s_rule_fails_in_the_ratio_mode, test_s5_live_fixture_passes_s5s_checker_and_fails_s4s, test_s5acts_a_culled_spec_draw_is_p4s_alpha_only_draw, test_s5ratio_a_ratio_run_needs_its_ratio_line, test_s5ratio_the_ratio_line_adds_up[(53044 run(s) in all, the cull cou, test_s5ratio_the_ratio_line_adds_up[(53044 run(s) in all, the cull cou ...)
+T2 act=cull expected in d3 state 9, not 2: KILLED (14 failed, 20 passed in 0.24s; test_s5_a_spec_draw_by_s1s_rule_fails_in_the_ratio_mode, test_s5_live_fixture_passes_s5s_checker_and_fails_s4s, test_s5acts_a_culled_spec_draw_is_p4s_alpha_only_draw, test_s5ratio_a_ratio_run_needs_its_ratio_line, test_s5ratio_the_ratio_line_adds_up[(53044 run(s) in all, the cull cou, test_s5ratio_the_ratio_line_adds_up[(53044 run(s) in all, the cull cou ...)
+T3 P4 drawn by S1's rule in the ratio mode (no P4_MODE switch at the draw): KILLED (13 failed, 21 passed in 0.23s; test_s5_a_spec_draw_by_s1s_rule_fails_in_the_ratio_mode, test_s5_live_fixture_passes_s5s_checker_and_fails_s4s, test_s5acts_a_culled_spec_draw_is_p4s_alpha_only_draw, test_s5ratio_a_ratio_run_needs_its_ratio_line, test_s5ratio_the_ratio_line_adds_up[(53044 run(s) in all, the cull cou, test_s5ratio_the_ratio_line_adds_up[(53044 run(s) in all, the cull cou ...)
+T4 act=cull accepted in a flat trace: KILLED (2 failed, 32 passed in 0.21s; test_s5acts_a_cull_only_in_the_ratio_mode, test_sm_judges_cull_only_in_the_ratio_mode_and_under_combiners)
+T5 act=cull accepted with combiners off: KILLED (1 failed, 33 passed in 0.21s; test_sm_judges_cull_only_in_the_ratio_mode_and_under_combiners)
+T6 a culled spec draw that writes colour accepted: KILLED (1 failed, 33 passed in 0.21s; test_s5acts_a_culled_spec_draw_is_p4s_alpha_only_draw)
+T7 act=cull accepted for any kind: KILLED (1 failed, 33 passed in 0.21s; test_s5acts_a_cull_only_for_spec_and_color)
+T8 a color cull judged whatever the skip's state: KILLED (6 failed, 28 passed in 0.23s; test_s5skip_a_color_cull_needs_a_culled_p4_arming_it, test_s5skip_an_alpha_writer_ends_the_skip, test_sm_a_colour_clear_under_an_alpha_mask_ends_the_skip, test_sm_a_software_run_is_drawn_and_ends_the_skip, test_sm_after_a_window_line_a_color_cull_is_counted_not_judged, test_sm_armed_by_a_culled_p4_until_a_drawn_run_writes_alpha)
+T9 a color cull of any count accepted while armed (no count rule): KILLED (2 failed, 32 passed in 0.21s; test_s5skip_a_color_cull_above_the_p4s_count_is_not_that_call, test_sm_a_p4_cut_into_runs_arms_with_every_runs_count)
+T10 a color cull of a count below every armed one judged a whole call, not a part: KILLED (1 failed, 33 passed in 0.21s; test_s5skip_a_color_cull_above_the_p4s_count_is_not_that_call)
+T11 an alpha writer does not end the skip: KILLED (6 failed, 28 passed in 0.23s; test_s5_live_fixture_passes_s5s_checker_and_fails_s4s, test_s5_report_names_the_s5_counts_and_the_ratio_line, test_s5skip_a_color_cull_needs_a_culled_p4_arming_it, test_s5skip_an_alpha_writer_ends_the_skip, test_sm_a_software_run_is_drawn_and_ends_the_skip, test_sm_armed_by_a_culled_p4_until_a_drawn_run_writes_alpha)
+T12 a run not drawn (d3 2, not software) ends the skip: KILLED (1 failed, 33 passed in 0.21s; test_sm_what_does_not_end_the_skip[drop-spec----a-None])
+T13 a software run (act sw, d3 2) does not end the skip: KILLED (1 failed, 33 passed in 0.21s; test_sm_a_software_run_is_drawn_and_ends_the_skip)
+T14 a removed run (act rm) ends the skip: KILLED (1 failed, 33 passed in 0.21s; test_sm_what_does_not_end_the_skip[rm-falloff----a-6])
+T15 a colour clear under an alpha mask does not end the skip: KILLED (1 failed, 33 passed in 0.22s; test_sm_a_colour_clear_under_an_alpha_mask_ends_the_skip)
+T16 a depth clear ends the skip (any clear): KILLED (3 failed, 31 passed in 0.22s; test_s5_checker_passes_s4s_flat_fixture_with_s4s_verdicts, test_s5_live_fixture_passes_s5s_checker_and_fails_s4s, test_sm_a_colour_clear_under_an_alpha_mask_ends_the_skip)
+T17 a window line leaves the skip armed (state known): KILLED (1 failed, 33 passed in 0.21s; test_sm_after_a_window_line_a_color_cull_is_counted_not_judged)
+T18 a P4 cut into runs arms with its last run's count only: KILLED (1 failed, 33 passed in 0.21s; test_sm_a_p4_cut_into_runs_arms_with_every_runs_count)
+T19 no ratio line accepted in a ratio run: KILLED (1 failed, 33 passed in 0.22s; test_s5ratio_a_ratio_run_needs_its_ratio_line)
+T20 a ratio line accepted after a flat totals line: KILLED (1 failed, 33 passed in 0.22s; test_s5ratio_a_ratio_line_after_a_flat_totals_line_fails)
+T21 the totals sum without the culled runs (S4's): KILLED (12 failed, 22 passed in 0.24s; test_s5_live_fixture_passes_s5s_checker_and_fails_s4s, test_s5acts_a_culled_spec_draw_is_p4s_alpha_only_draw, test_s5ratio_a_ratio_run_needs_its_ratio_line, test_s5ratio_the_ratio_line_adds_up[(53044 run(s) in all, the cull cou, test_s5ratio_the_ratio_line_adds_up[(53044 run(s) in all, the cull cou, test_s5ratio_the_ratio_line_adds_up[47122/9872, of those-47122/9873, o ...)
+T22 the ratio line's run count not checked against its parts: KILLED (1 failed, 33 passed in 0.21s; test_s5ratio_the_ratio_line_adds_up[culled runs 26481,-culled runs 264)
+T23 the effective lobe's classes not checked against its reasons: KILLED (1 failed, 33 passed in 0.21s; test_s5ratio_the_ratio_line_adds_up[47122/9872, of those-47122/9873, o)
+T24 a complete trace's culls not compared exactly: KILLED (1 failed, 33 passed in 0.21s; test_s5ratio_a_complete_trace_holds_every_cull)
+T25 a capped trace may hold more culls than the line: KILLED (1 failed, 33 passed in 0.21s; test_s5ratio_a_capped_trace_holds_no_more_culls_than_the_line)
+T26 the wrong-TMU and not-P_8 counts not checked: KILLED (2 failed, 32 passed in 0.22s; test_s5ratio_the_ratio_line_adds_up[the textures on the wrong TMUs 0 (, test_s5ratio_the_ratio_line_adds_up[with a bump map not P_8 0;-with a )
+T27 S1's-rule message left in the flat mode's words in a ratio run: KILLED (1 failed, 33 passed in 0.20s; test_s5_a_spec_draw_by_s1s_rule_fails_in_the_ratio_mode)
+T28 S4's sum message not held back (both sums reported): KILLED (12 failed, 22 passed in 0.24s; test_s5_live_fixture_passes_s5s_checker_and_fails_s4s, test_s5acts_a_culled_spec_draw_is_p4s_alpha_only_draw, test_s5ratio_a_ratio_run_needs_its_ratio_line, test_s5ratio_the_ratio_line_adds_up[(53044 run(s) in all, the cull cou, test_s5ratio_the_ratio_line_adds_up[(53044 run(s) in all, the cull cou, test_s5ratio_the_ratio_line_adds_up[47122/9872, of those-47122/9873, o ...)
+T29 the ratio line taken from the first totals line, not the last: KILLED (1 failed, 33 passed in 0.21s; test_s5ratio_the_ratio_line_is_the_last_contexts)
+T30 act=cull with no ratio line accepted: KILLED (2 failed, 32 passed in 0.21s; test_s5acts_a_cull_only_in_the_ratio_mode, test_s5ratio_a_ratio_run_needs_its_ratio_line)
+T31 the S5 report line without its parts count: KILLED (2 failed, 32 passed in 0.22s; test_s5_checker_passes_s4s_flat_fixture_with_s4s_verdicts, test_s5_report_names_the_s5_counts_and_the_ratio_line)
+T32 the reducer puts the ratio line before the p4 line: KILLED (1 failed, 33 passed in 0.22s; test_reducer_keeps_the_ratio_line_after_the_p4_line)
+T33 the reducer reduces a log without a ratio line: KILLED (1 failed, 33 passed in 0.22s; test_reducer_refuses_a_log_without_a_ratio_line)
+T34 the reducer keeps a fixture without a cull pair: KILLED (1 failed, 33 passed in 0.21s; test_reducer_refuses_a_fixture_without_a_cull_pair)
+T35 the reducer pairs across a window line: KILLED (1 failed, 33 passed in 0.22s; test_reducer_counts_a_pair_only_within_one_window)
+T36 the reducer pairs a color cull of another count: KILLED (1 failed, 33 passed in 0.21s; test_reducer_counts_a_pair_only_within_one_window)
+T37 the s5ratio rule's message about culls above the line worded as S4's: KILLED (1 failed, 33 passed in 0.21s; test_s5ratio_a_capped_trace_holds_no_more_culls_than_the_line)
+T38 a re-arm by another culled P4 not counted: KILLED (1 failed, 33 passed in 0.22s; test_sm_a_p4_cut_into_runs_arms_with_every_runs_count)
+T39 the ratio line's counts not checked against each other at all: KILLED (3 failed, 31 passed in 0.22s; test_s5ratio_the_ratio_line_adds_up[(53044 run(s) in all, the cull cou, test_s5ratio_the_ratio_line_adds_up[(53044 run(s) in all, the cull cou, test_s5ratio_the_ratio_line_adds_up[culled runs 26481,-culled runs 264)
+T40 any drawn run ends the skip (alpha in its mask not needed): KILLED (1 failed, 33 passed in 0.21s; test_sm_what_does_not_end_the_skip[p35-color-rgb--None])
+TOTAL 40 mutants: 40 killed, 0 survived
+34 tests (a parametrised case each):
+  test_s5_live_fixture_passes_s5s_checker_and_fails_s4s: killed by T1, T2, T3, T11, T16, T21, T28
+  test_s5_checker_passes_s4s_flat_fixture_with_s4s_verdicts: killed by T16, T31
+  test_s5_report_names_the_s5_counts_and_the_ratio_line: killed by T11, T31
+  test_s5skip_a_color_cull_needs_a_culled_p4_arming_it: killed by T1, T2, T3, T8, T11, T21, T28
+  test_s5skip_an_alpha_writer_ends_the_skip: killed by T1, T2, T3, T8, T11, T21, T28
+  test_s5skip_a_color_cull_above_the_p4s_count_is_not_that_call: killed by T1, T2, T3, T9, T10, T21, T28
+  test_s5acts_a_cull_only_in_the_ratio_mode: killed by T4, T30
+  test_s5acts_a_cull_only_for_spec_and_color: killed by T7
+  test_s5acts_a_culled_spec_draw_is_p4s_alpha_only_draw: killed by T1, T2, T3, T6, T21, T28
+  test_s5ratio_a_ratio_run_needs_its_ratio_line: killed by T1, T2, T3, T19, T21, T28, T30
+  test_s5ratio_a_ratio_line_after_a_flat_totals_line_fails: killed by T20
+  test_s5ratio_the_ratio_line_adds_up[(53044 run(s) in all, the cull counts 53044 and 53044)-(53045 run(s) in all, the cull counts 53044 and 53044)-culled runs 26481 + P5 runs skipped 26563, the run count 53045, the cull counts 53044 and 53044: not all equal]: killed by T1, T2, T3, T21, T28, T39
+  test_s5ratio_the_ratio_line_adds_up[(53044 run(s) in all, the cull counts 53044 and 53044)-(53044 run(s) in all, the cull counts 53044 and 53043)-culled runs 26481 + P5 runs skipped 26563, the run count 53044, the cull counts 53044 and 53043: not all equal]: killed by T1, T2, T3, T21, T28, T39
+  test_s5ratio_the_ratio_line_adds_up[47122/9872, of those-47122/9873, of those-the effective lobe by class 337006/323855/47122/9873 does not add up to its reasons 701858/15997/0/0]: killed by T1, T2, T3, T21, T23, T28
+  test_s5ratio_the_ratio_line_adds_up[the textures on the wrong TMUs 0 (must be 0)-the textures on the wrong TMUs 1 (must be 0)-ratio setups with the textures on the wrong TMUs 1, with a bump map not P_8 0 (must be 0)]: killed by T1, T2, T3, T21, T26, T28
+  test_s5ratio_the_ratio_line_adds_up[with a bump map not P_8 0;-with a bump map not P_8 2;-ratio setups with the textures on the wrong TMUs 0, with a bump map not P_8 2 (must be 0)]: killed by T1, T2, T3, T21, T26, T28
+  test_s5ratio_the_ratio_line_adds_up[culled runs 26481,-culled runs 26480,-culled runs 26480 + P5 runs skipped 26563, the run count 53044, the cull counts 53044 and 53044: not all equal]: killed by T1, T2, T3, T21, T22, T28, T39
+  test_s5ratio_the_ratio_line_is_the_last_contexts: killed by T29
+  test_s5ratio_a_capped_trace_holds_no_more_culls_than_the_line: killed by T25, T37
+  test_s5ratio_a_complete_trace_holds_every_cull: killed by T24
+  test_s5_a_spec_draw_by_s1s_rule_fails_in_the_ratio_mode: killed by T1, T2, T3, T27
+  test_sm_armed_by_a_culled_p4_until_a_drawn_run_writes_alpha: killed by T8, T11
+  test_sm_what_does_not_end_the_skip[p35-color-rgb--None]: killed by T40
+  test_sm_what_does_not_end_the_skip[drop-spec----a-None]: killed by T2, T12
+  test_sm_what_does_not_end_the_skip[rm-falloff----a-6]: killed by T14
+  test_sm_a_software_run_is_drawn_and_ends_the_skip: killed by T8, T11, T13
+  test_sm_a_colour_clear_under_an_alpha_mask_ends_the_skip: killed by T8, T15, T16
+  test_sm_a_p4_cut_into_runs_arms_with_every_runs_count: killed by T9, T18, T38
+  test_sm_after_a_window_line_a_color_cull_is_counted_not_judged: killed by T8, T17
+  test_sm_judges_cull_only_in_the_ratio_mode_and_under_combiners: killed by T4, T5
+  test_reducer_keeps_the_ratio_line_after_the_p4_line: killed by T32
+  test_reducer_refuses_a_log_without_a_ratio_line: killed by T33
+  test_reducer_refuses_a_fixture_without_a_cull_pair: killed by T34
+  test_reducer_counts_a_pair_only_within_one_window: killed by T35, T36
+every test killed by at least one mutant

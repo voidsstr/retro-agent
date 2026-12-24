@@ -1,0 +1,31 @@
+# The game's key file against everything S5 writes (2026-12-24): voodoo-cleanroom/vcr-kmd/evidence/perf_1222/icdnv10s2/logs/s0e/keyscan_s0e.py
+# (every 8-character window of every non-English run in base/doomkey, dashes, spaces and case removed; counts only - the key is never printed).
+# --key: the scratch game copy's base/doomkey, deleted right after this scan. Scanned: this evidence folder (logs/d3's run logs and
+# qconsole logs included), tools/nv10s5_{probe.c,check.py,eval.c,wine.sh,trace_check.py,trace_reduce.py,d3wine.sh},
+# tools/fixtures/nv10_live_demo1_s5.trace, tools/nv10s3_check.py, tools/nv10s4_check.py, tests/native/test_icd_nv10_ratio.c,
+# tests/native/fxnvratio_pin.h, tests/python/test_nv10s5_trace.py, tests/python/test_icd_nv10_source.py
+runs used 2 of 4 (English words skipped), windows 14
+files 100, with a hit 0
+
+# The final scan (2026-12-24), the same script and the same files, run last: after README.md, MD5SUMS (its first version) and
+# logs/tests/python.txt were in their final form, before this result was appended and MD5SUMS written again.
+# --key: the staged tree's base/doomkey, read in place on the read-only share (/mnt/retro-share/Files/Games-Library/Doom3/base/doomkey);
+# nothing copied. The harness's copy step had checked the scratch copy md5-equal to it (logs/d3/copy.log). Counts only.
+runs used 2 of 4 (English words skipped), windows 14
+files 105, with a hit 0
+
+# The review's third scan (2026-12-24): run 7's full trace before it was deleted, with four of its logs (retrogl.log,
+# qconsole.log, run.txt, wine.out), the same script; --key: the staged tree's base/doomkey read in place on the read-only
+# share, nothing copied. The trace was deleted at 2026-12-24T08:43:39Z, after this scan and its checks. Counts only.
+runs used 2 of 4 (English words skipped), windows 14
+files 5, with a hit 0
+
+# The review's final scan (2026-12-24T09:20Z), the same script, run last: after README.md, logs/tests/python.txt and the
+# rest of this folder were in their final form, before this result was appended and MD5SUMS written for the last time.
+# --key: the staged tree's base/doomkey, read in place on the read-only share, nothing copied. Scanned: this evidence
+# folder (with the review's logs, logs/tests/probes and logs/d3's run 7 and 8 logs), tools/nv10s5_{probe.c,check.py,
+# eval.c,wine.sh,trace_check.py,trace_reduce.py,d3wine.sh}, tools/fixtures/nv10_live_demo1_s5.trace, tools/nv10s3_check.py,
+# tools/nv10s4_check.py, tests/native/test_icd_nv10_ratio.c, tests/native/fxnvratio_pin.h, tests/python/test_nv10s5_trace.py,
+# tests/python/test_icd_nv10_source.py. Counts only.
+runs used 2 of 4 (English words skipped), windows 14
+files 141, with a hit 0

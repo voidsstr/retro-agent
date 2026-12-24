@@ -1,0 +1,48 @@
+# tests/native/test_icd_nv10_ratio.c built and run as tests/run_all.sh builds every tests/native/test_*.c (2026-12-24):
+# /usr/bin/gcc -std=c11 -O0 -g -Wall -I tests/native -I tests/native/stubs tests/native/test_icd_nv10_ratio.c -lm
+# (gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0); the header it reads is tests/native/fxnvratio_pin.h, md5 b0d0883412c2dc79c0a12bc68728048f
+# compiler rc=0, warnings 0
+== ICD 0.1.107-nv10s5 S5: P4 in the ratio mode - H0, the cull, the G table, the effective lobe, the partner skip (fxnvratio.h) ==
+    header: pinned copy: tests/native/fxnvratio_pin.h (== the fork's S5 fxnvratio.h)
+  [ ok ] header_under_test
+  [ ok ] the_p4_rule
+  [ ok ] the_h_classes
+  [ ok ] the_index_list
+  [ ok ] h0_samples_indices_not_slots
+  [ ok ] the_spread_pass_sees_every_referenced_vertex
+  [ ok ] the_culls_angle
+  [ ok ] the_lobe_pick
+  [ ok ] the_g_bytes
+  [ ok ] the_g_table_against_the_oracle
+  [ ok ] the_g_key_and_keep
+  [ ok ] the_ratio_program
+  [ ok ] beta_max
+  [ ok ] map_e0_flat_and_tilt
+    class 0: E(0) 0.833149 (oracle 0.832694), curve within 0.30 LSB, table: 48 texels differ, at most 1
+    class 1: E(0) 0.494977 (oracle 0.495994), curve within 0.26 LSB, table: 28 texels differ, at most 1
+    class 2: E(0) 0.282051 (oracle 0.285330), curve within 0.84 LSB, table: 156 texels differ, at most 1
+    class 3: E(0) 0.174774 (oracle 0.174339), curve within 0.21 LSB, table: 172 texels differ, at most 1
+  [ ok ] the_effective_classes
+    plain              100 draws,  79 culled; an old rule culls   0 of the rest, nvref lights   0 of those
+    far H unsampled    100 draws,   0 culled; an old rule culls  91 of the rest, nvref lights  91 of those
+    small-level entry  100 draws,   0 culled; an old rule culls 100 of the rest, nvref lights 100 of those
+    index 255 real     100 draws,   0 culled; an old rule culls 100 of the rest, nvref lights 100 of those
+    zero or NaN H      100 draws,   0 culled; an old rule culls  85 of the rest, undefined H in  85 of those
+    long entry         100 draws,   0 culled; an old rule culls 100 of the rest, nvref lights 100 of those
+    _flat              100 draws, 100 culled; an old rule culls   0 of the rest, nvref lights   0 of those
+    far H at the edge  100 draws,  50 culled; an old rule culls  50 of the rest, nvref lights  50 of those
+    far H 0.3 degrees inside the cull's edge: 50 of 50 culled
+    53369 nvref checks in the culled draws, 0 lit
+  [ ok ] the_cull_never_fires_where_nvref_lights
+  [ ok ] an_unpaletted_map_is_never_culled
+  [ ok ] the_decision
+  [ ok ] the_analysis
+    ratio: 11200 pixels over 14 angles (3453 lit; 1 angle beyond 75 in float, the effective lobe's): E1 source 0 LSB, destination 0 LSB; E2 x2 -2..+2, x4 -3..+2
+    mean error against exact F: ours 4.75 LSB, old S4 flat mode 40.78, old S1 zero 39.62
+  [ ok ] end_to_end_ratio
+    effective: 4800 pixels (74 differ by 1): E1 source 1 LSB, destination 2 LSB; E2 1; mean error against the class's E 0.34 LSB (old: S4's flat lobe 12.57; mean E 17.7)
+  [ ok ] end_to_end_effective
+  [ ok ] the_partner_skip
+-- ICD 0.1.107-nv10s5 S5: P4 in the ratio mode - H0, the cull, the G table, the effective lobe, the partner skip (fxnvratio.h): 22/22 tests passed --
+# 0.15 s
+# exit 0

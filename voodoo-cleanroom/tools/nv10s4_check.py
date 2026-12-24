@@ -84,6 +84,7 @@ convention, the W clamp, the bilinear weights' precision and the TMU's
 rounding are the model's, unmeasured on silicon. Our own code (MIT, as the
 ICD)."""
 import math
+import os
 import re
 import struct
 import subprocess
@@ -111,6 +112,19 @@ REUSE = {"s4vr": "s4v", "s4dr": "s4d"}
 SAME = {"s4on": "s4v"}
 ZEROMODES = {"s4rat": "ratio", "s4fold": "fold", "s4nos": "nospec"}
 ARMS = list(UNSET) + REFS + list(FLAT0) + NVARMS + list(REUSE) + list(SAME) + list(ZEROMODES)
+# the stage this checker judges the candidate as (NV10_STAGE, default s4). At S5 (tools/
+# nv10s5_wine.sh, which also sets NV10_ICD_TAG) RETROGL_NV10=ratio draws P4 by the ratio
+# (fxnvratio.h), not by S1's rule: s4rat still has to run to its end on the candidate (section
+# 0) and tools/nv10s5_check.py reads its ratio line, but section 6 no longer judges it
+STAGE = os.environ.get("NV10_STAGE", "s4")
+ICDTAG = os.environ.get("NV10_ICD_TAG", "0.1.107-nv10")
+if STAGE == "s5":
+    del ZEROMODES["s4rat"]
+    lines.append("stage s5 (NV10_STAGE): s4rat (RETROGL_NV10=ratio) runs and is checked for its "
+                 "end and build tag only - P4 is the ratio's there, judged by "
+                 "tools/nv10s5_check.py, not by S1's rule as at S4")
+elif STAGE != "s4":
+    fail.append("NV10_STAGE=%s: this checker knows s4 and s5" % STAGE)
 o = {a: read(a + ".out") for a in ARMS}
 log = {a: read(a + ".icdlog") for a in ARMS}
 dumptext = {a: read(a + ".dump") for a in ARMS}
@@ -204,7 +218,7 @@ for a in ARMS:
         fail.append("%s: %s" % (a, ln))
     if not re.search(r"^DONE\b", o[a], re.M):
         fail.append("%s did not finish (no DONE)" % a)
-    want = "[voodoo-cleanroom 0.1.105]" if a in REFS else "[voodoo-cleanroom 0.1.107-nv10]"
+    want = "[voodoo-cleanroom 0.1.105]" if a in REFS else "[voodoo-cleanroom %s]" % ICDTAG
     if want not in (field(a, "ICD") or ""):
         fail.append("%s: the ICD line is not %s's: %s" % (a, want, field(a, "ICD")))
     if field(a, "ERR end") != "0":

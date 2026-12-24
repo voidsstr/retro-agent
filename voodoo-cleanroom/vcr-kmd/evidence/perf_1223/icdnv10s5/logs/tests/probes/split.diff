@@ -1,0 +1,28 @@
+--- tests/native/test_icd_nv10_ratio.c
++++ split.c
+@@ -2582,7 +2582,7 @@
+     const int nth = (int) (sizeof(TH) / sizeof(TH[0]));
+     int c, i, ti, px = 0, e1s = 0, e1d = 0, e2 = 0, d1 = 0, nax[4] = { 0, 0, 0, 0 };
+     double err_ours = 0.0, err_flat = 0.0, mean_t = 0.0, ax[4] = { 0, 0, 0, 0 },
+-        ax_old[4] = { 0, 0, 0, 0 }, cls_err[4] = { 0, 0, 0, 0 };
++        ax_old[4] = { 0, 0, 0, 0 }, cls_err[4] = { 0, 0, 0, 0 }, far_e[4] = { 0, 0, 0, 0 }; int far_n[4] = { 0, 0, 0, 0 };
+     make_tabs();
+     fxnvs_program(FXNVS_ST_NV_SPEC, FXNVM_V_NONE, 0, &p1);
+     model_bad = 0;
+@@ -2618,7 +2618,7 @@
+                 mean_t += Ex;
+                 e = fabs(src - Ex);
+                 err_ours += e;
+-                cls_err[c] += e;
++                cls_err[c] += e; if (th > 80.0) { far_e[c] += e; far_n[c]++; }
+                 if (th <= 5.0) {
+                     float co[4];
+                     fxnvs_coord(hf, (float) (1.0 / (2.0 * tan(80.0 * DEG))), co);
+@@ -2640,6 +2640,7 @@
+         printf("    class %d: mean error %.2f LSB over %d pixels; inside 5 degrees of the axis "
+                "%.2f over %d (old 64x64 over tan 80: %.2f)\n", c, cls_err[c] / (px / 4),
+                px / 4, ax[c] / nax[c], nax[c], ax_old[c] / nax[c]);
++    for (c = 0; c < 4; c++) printf("    SPLIT class %d: beyond 80 degrees %d pixels, mean error %.2f; the rest %.2f over %d\n", c, far_n[c], far_n[c] ? far_e[c] / far_n[c] : 0.0, (cls_err[c] - far_e[c]) / (px / 4 - far_n[c]), px / 4 - far_n[c]);
+     CHECK_EQ_I(model_bad, 0);
+     CHECK(e1s <= 1, "E1: the source within 1 LSB per pixel");
+     CHECK(e1d <= 2, "E1: the destination within 2 LSB");

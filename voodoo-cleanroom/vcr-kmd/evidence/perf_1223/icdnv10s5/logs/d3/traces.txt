@@ -1,0 +1,11 @@
+run 1: mode ratio, dll 828d3c0ac712c6faf5fb8424b665ccf5, trace 1052803413 bytes md5 afaa4ff82cb4f5556e3939c0ddd826ae (kept for the reducer and the final checkers, then deleted)
+run 2: mode flat, dll 828d3c0ac712c6faf5fb8424b665ccf5, trace 1052803529 bytes md5 f30c9dec5dc0659e5cdecdf4bea13868 (deleted after the checks)
+run 3: mode flat, dll 26623b36a70aae11c9b9b8530ebeac0d, trace 1052804525 bytes md5 4f7d39eaf7ff3e99334e9c75e27f2b69 (deleted after the checks)
+run 4: mode ratio, dll 26623b36a70aae11c9b9b8530ebeac0d, trace 1052803912 bytes md5 86f327bcb2b2bbd296350c0c44322aac (deleted after the checks)
+run 5: mode ratio, dll 828d3c0ac712c6faf5fb8424b665ccf5, trace 1052803646 bytes md5 12142e3ba6aad642714e065445be6783 (deleted after the checks)
+batch done
+run 6: mode ratio, dll 26623b36a70aae11c9b9b8530ebeac0d, trace 1052803375 bytes md5 77eddf17ef3b548e79f63129e451e1bd (deleted after the checks)
+batch2 done
+run 7: mode ratio, dll f4cc1a6b857671ebb929ab5fbad2334a, trace 1052803471 bytes md5 43af2ddc3097d4128af1d201d5895b87 (kept for the key scan - files 5, with a hit 0 - then deleted)
+run 8: mode flat, dll f4cc1a6b857671ebb929ab5fbad2334a, trace 1052804720 bytes md5 dfffb6d72799b3d15a7e6529ee2bcc0b (deleted after the checks)
+batch3 done

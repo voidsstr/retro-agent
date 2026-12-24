@@ -4030,3 +4030,618 @@ def test_s4r_dooms_p4_starts_with_no_tmu0_scale_follow_a_p2_drawn_per_vertex():
     n6 = int(re.search(r"render starts with no TMU0 scale (\d+)$", ol).group(1))
     d41 = int(re.match(r"nv10 p4: drawn (\d+) ", nl).group(1))
     assert n6 > 0 and abs(n6 / d6 - nos / d41) < 0.001
+
+
+# ==== S5: P4 in the ratio mode (2026-12-24) =======================================================
+#
+# Three commits on retro3dfx-0108-nv10s5, after the S4 review's 6406e7a (not pushed by the stage):
+#
+#   2dfbe4a  fxnvratio.h (new, pure C: H0 over the index list, the spread over every referenced
+#            vertex, the lobe pick with the x4 rule, the G table, the F = 0 cull with beta_max over
+#            every level, the effective lobe's classes, the partner skip's state machine - the
+#            native test's pin), fxnvsetup.h (the decision per GL call, the setup, the render
+#            start, the G download, the class tables), fxnvdraw.c (the recorded calls, the
+#            pipeline-run wrapper, the hooks, the ratio line), fxdrv.h (two members, a reason,
+#            the externs), fxvb.c (fxnvEmitUnits takes ctx), fxtris.c (the culled count),
+#            fxsetup.c (its definition), fxdd.c (the build tag "[voodoo-cleanroom 0.1.107-nv10s5]")
+#   5f1b383  fxdd.c fxSetupDDPointers puts the ratio mode's ctx->Driver hooks back after a
+#            make-current reassigns those slots (fxnvRatioHooks): 2dfbe4a lost them at the
+#            context's first make-current - its Wine run (logs/wine) drew k_p5c, r_resp1 and
+#            r_sub1 wrongly
+#   30e2152  the review (finding 1): the effective lobe's class tables 256 x 256 over a per-class
+#            half-width - fxnvratio.h fxnvr_class_deg / fxnvr_R_cls / fxnvr_k_cls (tan 52, 73.5,
+#            80, 80) for fxnvr_R_eff / fxnvr_k_eff (tan 80), fxnvr_class_table by the class and by
+#            one octant; fxnvsetup.h builds each table with its class and sets the effective draw's
+#            k from it. The design's 64 x 64 over tan 80 read the 10- and 20-degree classes' peaks
+#            13.5 and 6.2 LSB low
+#
+# The DLL is f4cc1a6b (built from 30e2152; evidence/perf_1223/icdnv10s5). S5's 828d3c0a (built
+# from 5f1b383, not kept in the folder) is the review's old value: under the review's eval its
+# Wine verdict fails at every effective draw's table and k. The rules run in
+# tests/native/test_icd_nv10_ratio.c (on fxnvratio_pin.h); the wiring under Wine
+# (tools/nv10s5_wine.sh) and in DOOM 3 (tools/nv10s5_d3wine.sh, tests/python/test_nv10s5_trace.py).
+# These checks SKIP loudly on a clone without both commits.
+
+S5 = "2dfbe4ad6b7c19e04d1205b114ac821314adddcc"
+S5H = "5f1b383595394e51f4797a88d69e46680d6d2566"     # the hooks after a make-current
+S5R = "30e2152ed39d0e1c6881d18470a3c057a2f945ab"     # the review's class tables: the head
+S5REFS = S4RREFS + (S5, S5H, S5R)
+BRANCH5 = "retro3dfx-0108-nv10s5"
+EVID5 = CR / "vcr-kmd/evidence/perf_1223/icdnv10s5"
+DLL8 = EVID5 / "opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll"
+DLL8_MD5 = "f4cc1a6b857671ebb929ab5fbad2334a"
+DLL8S_MD5 = "828d3c0ac712c6faf5fb8424b665ccf5"      # built from 5f1b383: S5 before its review (not kept)
+DLL8B1_MD5 = "0ea633ca90b6ea4b9374dde57acfc96f"     # built from 2dfbe4a: the hooks lost (never kept)
+WINE8 = EVID5 / "logs/wine"
+D3RUN8 = EVID5 / "logs/d3"
+S5FILES = ("fxdd.c", "fxdrv.h", "fxnvdraw.c", "fxnvratio.h", "fxnvsetup.h", "fxsetup.c",
+           "fxtris.c", "fxvb.c")
+S5HFILES = ("fxdd.c", "fxdrv.h", "fxnvdraw.c")
+S5RFILES = ("fxnvratio.h", "fxnvsetup.h")
+RATIO_ARGS = [
+    "n[FXNVR_C_RATIO2]", "n[FXNVR_C_RATIO2 + 1]", "n[FXNVR_C_RATIO2 + 2]", "n[FXNVR_C_RATIO2 + 3]",
+    "n[FXNVR_C_RATIO4]", "n[FXNVR_C_EFF]", "n[FXNVR_C_EFF + 1]", "n[FXNVR_C_EFF + 2]",
+    "n[FXNVR_C_EFF + 3]", "n[FXNVR_C_EFFWHY + FXNVR_EFF_INCOH]", "n[FXNVR_C_EFFWHY + FXNVR_EFF_FAR]",
+    "n[FXNVR_C_EFFWHY + FXNVR_EFF_UNPAL]", "n[FXNVR_C_EFFWHY + FXNVR_EFF_ONE]", "n[FXNVR_C_FLAT]",
+    "n[FXNVR_C_ZERO]", "n[FXNVR_C_NOTAB]", "n[FXNVR_C_CULLCALL]", "n[FXNVR_C_CULLRUN]",
+    "n[FXNVR_C_SKIP]", "n[FXNVR_C_CULLRUN] + n[FXNVR_C_SKIP]", "nvd_cull", "fxnv_culled",
+    "n[FXNVR_C_DISARM]", "n[FXNVR_C_NOKEY]", "n[FXNVR_C_CALLS]", "n[FXNVR_C_IDX]",
+    "n[FXNVR_C_VTX]", "n[FXNVR_C_BADH]", "n[FXNVR_C_BIG]", "n[FXNVR_C_RUNS]", "n[FXNVR_C_REUSE]",
+    "n[FXNVR_C_GSENT]", "n[FXNVR_C_GKEPT]", "n[FXNVR_C_CLASS]", "n[FXNVR_C_SCANS]",
+    "n[FXNVR_C_PLACE]", "n[FXNVR_C_NOTP8]", "n[FXNVR_C_OUTRUN]"]
+MODE5 = ("nv10: ratio mode - P4 by its call (H0 over the index list, the cull, the partner skip, "
+         "the ratio x2 / x4, the effective lobe's classes; fxnvratio.h)")
+
+
+@functools.lru_cache(maxsize=None)
+def _clone8():
+    if GIT is None:
+        return None
+    for c in _clones():
+        if all(fss.has_ref(c, r) for r in S5REFS):
+            return c
+    return None
+
+
+def _need8():
+    c = _clone8()
+    if c is None:
+        pytest.skip(f"no retro3dfx-gl clone under {CR / 'build'} or {fss.MAIN_CR / 'build'} holds "
+                    f"{S5[:8]}..{S5R[:8]} (branch {BRANCH5}, on the S4 review's {S4R[:8]}) - the "
+                    "ICD 0.1.107-nv10s5 S5 source checks did NOT run")
+    return c
+
+
+@functools.lru_cache(maxsize=None)
+def _src8(ref, path):
+    return fss.show(_need8(), ref, path)
+
+
+def _files8(ref, path):
+    rc, out = _git(_need8(), "ls-tree", "-r", "--name-only", ref, path + "/")
+    assert rc == 0
+    return tuple(p for p in out.split() if p.endswith((".c", ".h")))
+
+
+def _sites8(ref, name, path=GLIDE):
+    n = collections.Counter()
+    for p in _files8(ref, path):
+        for f, k in _sites(_src8(ref, p), name).items():
+            n[(p.rsplit("/", 1)[1], f)] += k
+    return dict(n)
+
+
+def _c_call(text, head):
+    """(format string, [argument expressions]) of the one call `head(` whose first argument
+    starts with a literal: the literals concatenated, the arguments split at depth 0, each
+    whitespace-normalised."""
+    i = text.index(head)
+    j, depth, strs, args, cur, fmt_done = i + len(head), 1, [], [], "", False
+    while depth:
+        ch = text[j]
+        if ch == '"':
+            k = j + 1
+            while text[k] != '"':
+                k += 2 if text[k] == "\\" else 1
+            if not fmt_done:
+                strs.append(text[j + 1:k])
+            else:
+                cur += text[j:k + 1]
+            j = k + 1
+            continue
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth -= 1
+        if depth == 1 and ch == ",":
+            if fmt_done:
+                args.append(_norm(cur))
+            fmt_done, cur = True, ""
+        elif depth >= 1 and fmt_done:
+            cur += ch
+        j += 1
+    args.append(_norm(cur))
+    return "".join(strs).replace('\\"', '"'), args
+
+
+def _ratio_call():
+    """fxnvDestroy's ratio line: (its format, its arguments)"""
+    body = _body(_src8(S5R, f"{GLIDE}/fxnvdraw.c"), "fxnvDestroy")
+    return _c_call(body[body.index('rgl_log("nv10 ratio: '):], "rgl_log(")
+
+
+def test_s5_the_commits_change_their_files_and_no_other():
+    c = _need8()
+    assert _parent(c, S5) == S4R and _parent(c, S5H) == S5
+    assert _changed(c, S4R, S5) == {f"{GLIDE}/{f}" for f in S5FILES}
+    assert _changed(c, S5, S5H) == {f"{GLIDE}/{f}" for f in S5HFILES}
+    # fxdd.c: the build tag, then the hooks' one call at the end of fxSetupDDPointers
+    a, b, h = (_src8(r, f"{GLIDE}/fxdd.c") for r in (S4R, S5, S5H))
+    assert _fn_diff(a, b) == (set(), set(), set(), (
+        ['static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.107-nv10]";'],
+        ['static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.107-nv10s5]";']))
+    assert _fn_diff(b, h) == ({"fxSetupDDPointers"}, set(), set(), ([], []))
+    old, new = (_norm(_code(_body(t, "fxSetupDDPointers"))) for t in (b, h))
+    assert old.endswith(" fxDDUpdateDDPointers(ctx, ~0); }")
+    assert new == old[:-1] + "if (fxMesa->nvr) fxnvRatioHooks(ctx); }"
+    # fxsetup.c: the culled counter's definition, nothing else
+    assert _fn_diff(*(_src8(r, f"{GLIDE}/fxsetup.c") for r in (S4R, S5))) == (
+        set(), set(), set(), ([], ["unsigned long fxnv_culled;"]))
+    # fxtris.c fxRunPipeline: the reasons 8 and 9 under one test, and 10 (the cull) counted
+    t0, t1 = (_norm(_code(_body(_src8(r, f"{GLIDE}/fxtris.c"), "fxRunPipeline"))) for r in (S4R, S5))
+    o = ("else if (fxMesa->d3why == FXD3_WHY_NV_UNKNOWN) fxnv_unknown++; else if (fxMesa->d3why "
+         "== FXD3_WHY_NV_SOFT) fxnv_softdrop++; else fxcm_skipped++")
+    n = ("else if (fxMesa->d3why >= FXD3_WHY_NV_UNKNOWN) { if (fxMesa->d3why == FXD3_WHY_NV_UNKNOWN) "
+         "fxnv_unknown++; else if (fxMesa->d3why == FXD3_WHY_NV_SOFT) fxnv_softdrop++; else "
+         "fxnv_culled++; } else fxcm_skipped++")
+    assert t0.count(o) == 1 and t1 == t0.replace(o, n)
+    # ... which counts nothing new unless the reason is 10: no reason above it exists
+    hdr = _src8(S5H, f"{GLIDE}/fxdrv.h")
+    why = {m.group(1): int(m.group(2)) for m in re.finditer(r"#define (FXD3_WHY_\w+)\s+(\d+)", hdr)}
+    assert max(why.values()) == why["FXD3_WHY_NV_CULL"] == 10 and why["FXD3_WHY_NV_UNKNOWN"] == 8
+    assert why["FXD3_WHY_NV_SOFT"] == 9
+    # fxvb.c: fxnvEmitUnits takes the context (the ratio mode's setup decides the units)
+    v0, v1 = (_norm(_code(_body(_src8(r, f"{GLIDE}/fxvb.c"), "fx_emit_units"))) for r in (S4R, S5))
+    assert v1 == v0.replace("return fxnvEmitUnits(st, ", "return fxnvEmitUnits(ctx, st, ") != v0
+    # fxdrv.h: the declarations S5 added, and fxnvEmitUnits' new signature
+    assert _fn_diff(*(_src8(r, f"{GLIDE}/fxdrv.h") for r in (S4R, S5))) == (set(), set(), set(), (
+        ["extern GLuint fxnvEmitUnits(GLuint st, GLuint enabled);"],
+        ["void *nvrTex;", "struct fxnvr_ctx;", "struct fxnvr_ctx *nvr;", "#define FXD3_WHY_NV_CULL 10",
+         "extern unsigned long fxnv_culled;", "extern unsigned long fxnvr_n[];",
+         "extern int fxnvRatioRun(GLcontext *ctx, GLuint st);",
+         "extern void fxnvRatioDrawn(GLcontext *ctx);", "extern void fxnvRatioFree(GLcontext *ctx);",
+         "extern GLuint fxnvEmitUnits(GLcontext *ctx, GLuint st, GLuint enabled);"]))
+    assert _fn_diff(*(_src8(r, f"{GLIDE}/fxdrv.h") for r in (S5, S5H))) == (set(), set(), set(), (
+        [], ["extern void fxnvRatioHooks(GLcontext *ctx);"]))
+    # the members are the structs' last: every other member keeps its offset
+    ti = re.search(r"\btypedef struct tfxTexInfo_t\s*\{(.*?)\}\s*tfxTexInfo;", strip_comments(hdr), re.S)
+    assert ti and _norm(ti.group(1)).endswith("void *nvrTex;")
+    mc = re.search(r"\bstruct tfxMesaContext\s*\{(.*?)\};", strip_comments(hdr), re.S)
+    assert mc and _norm(mc.group(1)).endswith("struct fxnvr_ctx *nvr;")
+    # 30e2152, the review: fxnvratio.h's class-table code and two lines of fxnvsetup.h, nothing else
+    assert _parent(c, S5R) == S5H
+    assert _changed(c, S5H, S5R) == {f"{GLIDE}/{f}" for f in S5RFILES}
+    for f in set(S5FILES) - set(S5RFILES):
+        assert _src8(S5H, f"{GLIDE}/{f}") == _src8(S5R, f"{GLIDE}/{f}"), f
+    r0, r1 = (_src8(r, f"{GLIDE}/fxnvratio.h") for r in (S5H, S5R))
+    assert _fn_diff(r0, r1) == ({"fxnvr_class_table"}, {"fxnvr_class_deg", "fxnvr_R_cls", "fxnvr_k_cls"},
+                                {"fxnvr_R_eff", "fxnvr_k_eff"},
+                                (["#define FXNVR_CLASS_SIZE 64"], ["#define FXNVR_CLASS_SIZE 256"]))
+    # the half-widths (old: tan 80 for every class) and k = 1 / (2 R_c) (old: 1 / (2 tan 80))
+    assert _norm(_code(_body(r1, "fxnvr_class_deg"))) == \
+        "{ return c == 0 ? 52.0 : c == 1 ? 73.5 : FXNVR_EFF_DEG; }"
+    assert _norm(_code(_body(r1, "fxnvr_k_cls"))) == "{ return (float) (1.0 / (2.0 * fxnvr_R_cls(c))); }"
+    assert _norm(_code(_body(r0, "fxnvr_R_eff"))) == "{ return tan(FXNVR_EFF_DEG * (FXNVS_PI / 180.0)); }"
+    assert re.search(r"#define FXNVR_EFF_DEG\s+80\.0\b", r0) and re.search(r"#define FXNVR_EFF_DEG\s+80\.0\b", r1)
+    u0, u1 = (_src8(r, f"{GLIDE}/fxnvsetup.h") for r in (S5H, S5R))
+    assert _fn_diff(u0, u1) == ({"fxnvr_class_obj", "fxnvr_p4_setup"}, set(), set(), ([], []))
+    for fn, old, new in (("fxnvr_class_obj", "fxnvr_class_table(curve, fxnvr_cls_bytes[c]);",
+                          "fxnvr_class_table(curve, c, fxnvr_cls_bytes[c]);"),
+                         ("fxnvr_p4_setup", "r->setk = fxnvr_k_eff();", "r->setk = fxnvr_k_cls(d.cls);")):
+        o, n = (_norm(_code(_body(x, fn))) for x in (u0, u1))
+        assert o.count(old) == 1 and n == o.replace(old, new), fn
+
+
+def test_s5_the_pin_is_the_forks_fxnvratio_h_and_the_new_code_is_ours():
+    pin = (NATIVE / "fxnvratio_pin.h").read_bytes()
+    assert pin == _src8(S5R, f"{GLIDE}/fxnvratio.h").encode("latin-1"), (
+        "tests/native/fxnvratio_pin.h differs from the fork's fxnvratio.h - copy it again")
+    assert _src8(S5, f"{GLIDE}/fxnvratio.h") == _src8(S5H, f"{GLIDE}/fxnvratio.h")
+    # old: S5's fxnvratio.h before the review (the 64 x 64 class tables over tan 80) is not the pin
+    assert _src8(S5H, f"{GLIDE}/fxnvratio.h").encode("latin-1") != pin
+    # old: no fxnvratio.h before S5; S4's pin is still the fork's fxnvspec.h
+    assert _git(_need8(), "cat-file", "-e", f"{S4R}:{GLIDE}/fxnvratio.h")[0] != 0
+    assert (NATIVE / "fxnvspec_pin.h").read_bytes() == _src8(S5R, f"{GLIDE}/fxnvspec.h").encode(
+        "latin-1")
+    # pure C: <math.h>, <string.h>, and fxnvspec.h (whose pin sits beside it) only when not yet in
+    hdr = strip_comments(pin.decode("latin-1"))
+    assert re.findall(r"^\s*#\s*include\s*(\S+)", hdr, re.M) == ["<math.h>", "<string.h>",
+                                                                 '"fxnvspec.h"']
+    assert re.search(r'#ifndef FXNVSPEC_H\s*#include "fxnvspec.h"\s*#endif', hdr)
+    assert not re.search(r"\bGL(?:enum|uint|int|float|boolean|ubyte|context)\b|\bGr\w+_t\b|"
+                         r"\bFx(?:U32|Bool)\b|\bctx->|\bfxMesa\b|\bgr[A-Z]\w*\s*\(", hdr)
+    # every function static inline: a file that includes it and reads none gets no code
+    fns = re.findall(r"^static __inline \w[\w\s\*]*?\n(\w+)\(", hdr, re.M)
+    assert len(fns) == 40 and not re.search(r"^(?!static __inline)\w[\w\s\*]*\n\w+\(", hdr, re.M)
+    old_fns = re.findall(r"^static __inline \w[\w\s\*]*?\n(\w+)\(",
+                         strip_comments(_src8(S5H, f"{GLIDE}/fxnvratio.h")), re.M)
+    assert len(old_fns) == 39 and set(fns) - set(old_fns) == {"fxnvr_class_deg", "fxnvr_R_cls",
+                                                             "fxnvr_k_cls"}
+    assert set(old_fns) - set(fns) == {"fxnvr_R_eff", "fxnvr_k_eff"}
+    # no file-scope object (the state is the context's: fxnvsetup.h, fxnvdraw.c): every line at
+    # column 0 that ends a statement closes a struct, and every static is a static inline function
+    assert set(ln for ln in hdr.split("\n") if re.match(r"\S.*;\s*$", ln)) == {"};"}
+    assert not re.findall(r"\bstatic\b(?!\s+__inline)", hdr)
+    # included by fxnvdraw.c and fxnvsetup.h alone
+    inc = collections.defaultdict(set)
+    for p in _files8(S5R, GLIDE):
+        for h in re.findall(r'^\s*#\s*include\s*"(fxnvratio\.h)"', strip_comments(_src8(S5R, p)),
+                            re.M):
+            inc[h].add(p.rsplit("/", 1)[1])
+    assert dict(inc) == {"fxnvratio.h": {"fxnvdraw.c", "fxnvsetup.h"}}
+    t = _src8(S5R, f"{GLIDE}/fxnvratio.h")
+    assert "Our own code (MIT, like the rest of the ICD)" in _norm(t[:600])
+    assert not re.search(r"\bGNU\b|General Public License|\bGPL\b", t)
+    # the lines S5 and its review added to the other files carry no GPL text either
+    for f in S5FILES:
+        p = f"{GLIDE}/{f}"
+        before = (set(_src8(S4R, p).splitlines())
+                  if _git(_need8(), "cat-file", "-e", f"{S4R}:{p}")[0] == 0 else set())
+        added = "\n".join(ln for ln in _src8(S5R, p).splitlines() if ln not in before)
+        assert added and not re.search(r"\bGNU\b|General Public License|\bGPL\b", added), f
+
+
+def test_s5_the_ratio_state_exists_only_in_the_ratio_mode():
+    """The ratio mode's state (fxMesa->nvr) is made in one place, fxnvRatioInit, whose one caller
+    is fxnvInstall under `advertised && fxnv10_mode_cur == FXNV_RATIO`; every S5 path tests it
+    first, so with RETROGL_NV10 unset or flat none of S5's code runs but those tests."""
+    dr = strip_comments(_src8(S5R, f"{GLIDE}/fxnvdraw.c"))
+    allcode = {p.rsplit("/", 1)[1]: strip_comments(_src8(S5R, p)) for p in _files8(S5R, "src/mesa")}
+    sets = {f: re.findall(r"->nvr\s*=(?!=)\s*([^;]+);", t) for f, t in allcode.items()}
+    assert {f: v for f, v in sets.items() if v} == {"fxnvdraw.c": ["r"], "fxnvsetup.h": ["NULL"]}
+    assert "fxMesa->nvr = r;" in _norm(_code(_body(_src8(S5R, f"{GLIDE}/fxnvdraw.c"),
+                                                   "fxnvRatioInit")))
+    assert "fxMesa->nvr = NULL;" in _norm(_code(_body(_src8(S5R, f"{GLIDE}/fxnvsetup.h"),
+                                                      "fxnvRatioFree")))
+    assert _sites8(S5R, "fxnvRatioInit") == {("fxnvdraw.c", "fxnvInstall"): 1}
+    inst = _norm(_code(_body(_src8(S5R, f"{GLIDE}/fxnvdraw.c"), "fxnvInstall")))
+    a, b = _if_region(inst, "advertised && fxnv10_mode_cur == FXNV_RATIO")
+    assert inst[a:b] == "fxnvRatioInit(ctx);"
+    # the entry points, each behind the state (or in a hook only fxnvRatioInit installs)
+    assert _sites8(S5R, "fxnvRatioHooks") == {("fxnvdraw.c", "fxnvRatioInit"): 1,
+                                              ("fxdd.c", "fxSetupDDPointers"): 1}
+    assert _sites8(S5R, "fxnvRatioRun") == {("fxnvdraw.c", "fxnvHwState"): 1}
+    hw = _norm(_code(_body(_src8(S5R, f"{GLIDE}/fxnvdraw.c"), "fxnvHwState")))
+    assert "if (fxMesa->nvr && fxnvRatioRun(ctx, (GLuint) st)) { *why = FXD3_WHY_NV_CULL; return " \
+           "FXD3S_SKIP; }" in hw
+    assert _sites8(S5R, "fxnvRatioDrawn") == {("fxnvdraw.c", "fxnvr_run"): 1}
+    assert _sites8(S5R, "fxnvRatioRenderStart") == {("fxnvsetup.h", "fxnv_p4_start"): 1}
+    st = _norm(_code(_body(_src8(S5R, f"{GLIDE}/fxnvsetup.h"), "fxnv_p4_start")))
+    assert "if (FX_CONTEXT(ctx)->nvr) fxnvRatioRenderStart(ctx); else fxnvSpecRenderStart(ctx);" in st
+    assert _sites8(S5R, "fxnvr_p4_setup") == {("fxnvsetup.h", "fxnvSetupTexture_NoLock"): 1}
+    su = _norm(_code(_body(_src8(S5R, f"{GLIDE}/fxnvsetup.h"), "fxnvSetupTexture_NoLock")))
+    assert "if (fxMesa->nvr) fxnvr_p4_setup(ctx); else fxnv_p4_setup(ctx);" in su
+    assert _sites8(S5R, "fxnvRatioFree") == {("fxnvdraw.c", "fxnvDestroy"): 1}
+    fr = _norm(_code(_body(_src8(S5R, f"{GLIDE}/fxnvsetup.h"), "fxnvRatioFree")))
+    assert fr.startswith("{ fxMesaContext fxMesa = FX_CONTEXT(ctx); struct fxnvr_ctx *r = "
+                         "fxMesa->nvr;") and "if (!r) return;" in fr
+    # the pipeline wrapper and the GL hooks are installed by fxnvRatioInit alone
+    for name in ("fxnvr_run", "nvr_DrawElements", "nvr_DrawRangeElements", "nvr_Clear",
+                 "nvr_TexImage2D", "nvr_TexSubImage2D", "nvr_CompressedTexImage2D",
+                 "nvr_CompressedTexSubImage2D", "nvr_DeleteTexture"):
+        uses = [f for f, t in allcode.items() if re.search(r"\b%s\b" % name, t)]
+        assert uses == ["fxnvdraw.c"], (name, uses)
+        own = [m.start() for m in re.finditer(r"\b%s\b" % name, dr)]
+        defs = [f for f, a, b in _functions(_code(dr)) if f and any(a < x < b for x in own)]
+        assert set(defs) <= {name, "fxnvRatioInit", "fxnvRatioHooks"}, (name, defs)
+    # S4's rule in every mode but flat and ratio: the ratio mode is P4's state too (old: flat only)
+    rule = _norm(_code(_body(_src8(S5R, f"{GLIDE}/fxnvratio.h"), "fxnvr_p4_rule")))
+    assert rule == "{ return (m == FXNVR_MODE_FLAT || m == FXNVR_MODE_RATIO) ? FXNVS_P4_FLAT : " \
+                   "FXNVS_P4_ZERO; }"
+    hw4 = _norm(_code(_body(_src8(S4R, f"{GLIDE}/fxnvdraw.c"), "fxnvHwState")))
+    assert "fxnvs_state(&in, fxnv10_mode_cur == FXNV_FLAT ? FXNVS_P4_FLAT : FXNVS_P4_ZERO, &w);" in hw4
+    assert "st = fxnvs_state(&in, fxnvr_p4_rule(fxnv10_mode_cur), &w);" in hw
+    # the S5 check ties fxnvratio.h's modes to fxnv10.h's
+    assert re.search(r"FXNV_CHK\(s5, FXNVR_MODE_FLAT == FXNV_FLAT && FXNVR_MODE_RATIO == FXNV_RATIO",
+                     _src8(S5R, f"{GLIDE}/fxnvsetup.h"))
+
+
+NVREF5 = NVREF4R + r"|\bfxnvr_\w+|\bFXNVR_\w+|\bfxnvRatio\w+|\bnvr\b|\bnvrTex\b|\bnvr_\w+"
+
+
+def _nv_map5(ref):
+    out = {}
+    for p in _files8(ref, "src/mesa"):
+        if not p.endswith(".c") or p in (f"{MAIN}/nvcombine.c", f"{GLIDE}/fxnvdraw.c"):
+            continue
+        t = _src8(ref, p)
+        if not re.search(NVREF5, t):
+            continue
+        r = _refs(t, NVREF5)
+        if r:
+            out[p.rsplit("/", 1)[1]] = r
+    return out
+
+
+def test_s5_every_new_reference_is_where_it_is_pinned():
+    """The .c files a game reaches hold S3's references and three more: fxdd.c fxSetupDDPointers'
+    test of the ratio state (one per make-current, outside every draw), fxtris.c's culled count
+    (reached only by a draw with reason 10, which only the ratio state sets) and fxsetup.c's
+    definition of that counter. The rest lives in fxnvdraw.c, fxnvsetup.h and fxnvratio.h."""
+    want = _nvrefs3()
+    want["fxdd.c"]["fxSetupDDPointers"] = {"nvr": 1, "fxnvRatioHooks": 1}
+    want["fxtris.c"]["fxRunPipeline"] = dict(want["fxtris.c"]["fxRunPipeline"],
+                                             FXD3_WHY_NV_UNKNOWN=2, fxnv_culled=1)
+    want["fxsetup.c"][None] = dict(want["fxsetup.c"][None], fxnv_culled=1)
+    assert _nv_map5(S5R) == _nv_map5(S5H) == want      # the review changed no .c file
+    # 2dfbe4a: no hook call in fxSetupDDPointers yet; S4R: S3's map (the S4 review's)
+    del want["fxdd.c"]["fxSetupDDPointers"]
+    assert _nv_map5(S5) == want
+    assert _nv_map5(S4R) == _nvrefs3()
+
+
+def test_s5_the_ratio_line_prints_what_the_checkers_read():
+    """fxnvDestroy's ratio line, its 38 counters in order, parsed by the S5 trace checker and the
+    Wine checker with one expression; printed only in the ratio mode, after the p4 line."""
+    src = strip_comments(_src8(S5R, f"{GLIDE}/fxnvdraw.c"))
+    body = _body(_src8(S5R, f"{GLIDE}/fxnvdraw.c"), "fxnvDestroy")
+    assert body.count('rgl_log("nv10 ratio: ') == 1 and src.count('"nv10 ratio: ') == 1
+    fmt, args = _ratio_call()
+    assert args == RATIO_ARGS, args
+    assert fmt.count("%lu") == len(RATIO_ARGS) == 38 and "%" not in fmt.replace("%lu", "")
+    nb = _norm(body)                                    # comments blanked, strings kept
+    a, b = _if_region(nb, "fxnv10_mode_cur == FXNV_RATIO")
+    assert 'rgl_log("nv10 ratio: ' in nb[a:b] and nb.index('rgl_log("nv10 p4: ') < a
+    # the checkers: one expression, one key list, every counter in its place
+    tools = CR / "tools"
+    paths = [tools / f for f in ("nv10s5_trace_check.py", "nv10s5_check.py")]
+    if not all(p.exists() for p in paths):
+        pytest.skip(f"{tools}: the S5 checkers are absent - the ratio line's readers NOT checked")
+    import ast
+
+    def assigned(path, name):
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.Assign) and [getattr(t, "id", None) for t in node.targets] == [name]:
+                return node.value
+        raise AssertionError((path.name, name))
+    pats = [ast.literal_eval(assigned(p, "RATIO").args[0]) for p in paths]
+    keys = [ast.literal_eval(assigned(p, "KEYS").func.value).split() for p in paths]
+    assert pats[0] == pats[1] and keys[0] == keys[1] and len(keys[0]) == 38
+    sample = fmt.replace("%lu", "{}").format(*(1000 + i for i in range(38)))
+    m = re.match(pats[0], sample)
+    assert m and [int(x) for x in m.groups()] == [1000 + i for i in range(38)]
+    got = dict(zip(keys[0], RATIO_ARGS))
+    assert (got["cullcall"], got["cullrun"], got["skip"], got["runs"], got["nvdcull"],
+            got["fxcull"], got["tex"], got["place"], got["notp8"], got["outrun"]) == (
+        "n[FXNVR_C_CULLCALL]", "n[FXNVR_C_CULLRUN]", "n[FXNVR_C_SKIP]",
+        "n[FXNVR_C_CULLRUN] + n[FXNVR_C_SKIP]", "nvd_cull", "fxnv_culled", "n[FXNVR_C_RUNS]",
+        "n[FXNVR_C_PLACE]", "n[FXNVR_C_NOTP8]", "n[FXNVR_C_OUTRUN]")
+    # old: S4's fxnvDestroy prints no ratio line, and S4's checker has no expression for one
+    assert '"nv10 ratio: ' not in _src8(S4R, f"{GLIDE}/fxnvdraw.c")
+    assert "nv10 ratio: " not in (tools / "nv10_trace_check.py").read_text()
+
+
+def _s5_dll_checks(path, md5):
+    data = _need_s2dll(path, md5)
+    assert data.count(b"[voodoo-cleanroom 0.1.107-nv10s5]") == 1
+    assert b"[voodoo-cleanroom 0.1.107-nv10]" not in data and b"[voodoo-cleanroom 0.1.105]" not in data
+    fmt = _ratio_call()[0]
+    # S4's lines unchanged (the totals line still names S4), S5's two once each
+    for s in (ADV_S4.encode(), b"nv10 totals: RETROGL_NV10=%s " + TOT_S4.encode(),
+              PROG_S3.encode(), P4_S4.encode(), S1TAIL.encode(), fmt.encode(), MODE5.encode(),
+              b"# retrogl nv10 trace v1 - exe %s, RETROGL_NV10=%s, at most %lu MB (icdnv10s2/README.md)\n"):
+        assert data.count(s) == 1, s[:60]
+    out = subprocess.run([MNM, str(path)], capture_output=True, text=True, check=True).stdout
+    syms = {p[2]: p[1] for p in (ln.split() for ln in out.splitlines()) if len(p) == 3}
+    for s in ("_fxnvRatioRun", "_fxnvRatioDrawn", "_fxnvRatioFree", "_fxnvRatioHooks",
+              "_fxnvEmitUnits", "_fxnvHwState", "_fxnvInstall", "_fxnvDestroy", "_fxnvSpecFree"):
+        assert syms.get(s) == "T", s
+    for s in ("_fxnvr_run", "_nvr_begin", "_nvr_Clear", "_nvr_TexImage2D", "_nvr_DeleteTexture",
+              "_fxnvr_g_ensure", "_fxnvr_decide_now"):
+        assert syms.get(s) == "t", s                            # static: reached through a hook
+    for s in ("_fxnv_culled", "_fxnvr_n"):
+        assert syms.get(s) == "B", s                            # the counters: counts only
+    funcs = _disasm(path)
+    assert len(funcs) > 3000 and sum(len(v) for v in funcs.values()) > 200000
+    bad = sorted({f for f, v in funcs.items() for i in v if _sse2(i[1], i[2])})
+    assert bad == [], f"SSE2 in {bad[:20]}"
+    return data, syms
+
+
+def test_s5_the_dll_carries_s5_and_no_sse2():
+    _s5_dll_checks(DLL8, DLL8_MD5)
+    # old: the S4 review's DLL - no ratio line, no ratio state, the S4 tag
+    d7 = _need_s2dll(DLL7, DLL7_MD5)
+    assert b"nv10 ratio: " not in d7 and MODE5.encode() not in d7
+    assert b"[voodoo-cleanroom 0.1.107-nv10]" in d7
+    out = subprocess.run([MNM, str(DLL7)], capture_output=True, text=True, check=True).stdout
+    assert not re.search(r"\b_(?:fxnvRatio\w+|fxnvr_\w+|nvr_\w+|fxnv_culled)\b", out)
+
+
+def test_s5_the_dll_imports_and_exports_what_0_1_105_does():
+    _s2_dll_tables(DLL8, DLL8_MD5)
+
+
+def test_s5_the_wine_run_passed_on_this_dll():
+    """tools/nv10s5_wine.sh on f4cc1a6b (logs/wine run 14): S3's and S4's arms (S4's checker at
+    stage s5: s4rat is the ratio mode's now) and S5's - unset and flat byte for byte as S4's DLL,
+    the 25 P4 cases decided by the rule, the cull never where nvref lights a used normal, a case
+    inside the cull's margin drawn, an effective lobe of class 2, the partner skip, the end-to-end
+    integer model, every effective draw on its class's 256 x 256 table at its class's k. Two old
+    values: S5's pre-review 828d3c0a (5f1b383) under the review's eval fails at every effective
+    draw's table (64 x 64) and k (run 15); 0ea633ca (2dfbe4a, the hooks lost at the first
+    make-current) fails on the skip's clear and the texture re-specification (run 13)."""
+    s5, s4, s3, b1, s8, h5 = (WINE8 / f for f in (
+        "s5_results.txt", "s4_results.txt", "s3_results.txt", "s5_results_old_dll_0ea633ca.txt",
+        "s5_results_old_dll_828d3c0a.txt", "s5_828d3c0a/s5_results.txt"))
+    if not all(p.exists() for p in (s5, s4, s3, b1, s8, h5)):
+        pytest.skip(f"{WINE8}: S5's Wine verdicts are absent - NOT checked")
+    lines = s5.read_text().splitlines()
+    assert lines[0] == f"nv10s5_check: ICD md5 {DLL8_MD5}, S4's md5 {DLL7_MD5}"
+    assert lines[-1] == "RESULT: PASS" and not [ln for ln in lines if re.match(r"\s*FAIL\b", ln)]
+    for arm, what in (("u5  ou5", "unset"), ("f5  of5", "RETROGL_NV10=flat")):
+        got = [ln for ln in lines if ln.startswith(f"same {arm}: {what} - ")]
+        assert len(got) == 1 and "dump (" in got[0] and "and C:\\retrogl.log are S4's DLL's" in got[0]
+    rule = [ln for ln in lines if ln.startswith("rule: 25 P4 cases - ")]
+    assert len(rule) == 1 and "r_x4 ratio/3/4 (H0 60.0)" in rule[0] and \
+        "r_far eff/1 (H0 78.0)" in rule[0] and "r_cull cull (H0 78.0)" in rule[0] and \
+        "r_farB eff/1 (H0 78.0)" in rule[0] and "r_band eff/0 (H0 78.0)" in rule[0]
+    # an H inside the cull's 2-degree margin: drawn although nvref's F is 0 at every pair (old: a
+    # cull with no margin drops it); the effective lobe's class the map's (old: class 0 for all)
+    band = [ln for ln in lines if ln.startswith("band r_band  : its farthest referenced H ")]
+    m = re.search(r"H (\S+) deg from H0, past the cull's t (\S+) \(31\.4 \+ the 2-degree margin\), "
+                  r"inside (\S+) \(31\.4 alone\): drawn \(eff/0\), not culled - and nvref's F = 0 at "
+                  r"all (\d+) used", band[0]) if len(band) == 1 else None
+    assert m and float(m.group(2)) < float(m.group(1)) < float(m.group(3)) and int(m.group(4)) > 0
+    cls = ("class r_farB: the effective lobe's class 2 (mB's texels' median tilt), r_far's class 0 "
+           "(mA255's) - two different tables (sums %s)")
+    assert cls % "276732, 1403716" in lines          # 256 x 256 tables (old: 64 x 64, below)
+    hist = h5.read_text().splitlines()
+    assert hist[0] == f"nv10s5_check: ICD md5 {DLL8S_MD5}, S4's md5 {DLL7_MD5}"
+    assert cls % "16940, 4468" in hist and hist[-1] == "RESULT: PASS"     # S5's own run, its own eval
+    culls = [ln for ln in lines if ln.startswith("cull ")]
+    assert len(culls) == 5 and all(re.search(r": nvref's F = 0 at all \d+ used normal x referenced "
+                                             r"H pairs$", ln) for ln in culls)
+    for c in ("r_mip", "r_far"):     # the old rule: a cull where nvref lights 252 pairs
+        assert any(ln.startswith(f"old  {c}   : the old rule's cull would drop a draw nvref "
+                                 "lights at 252 of 2268") for ln in lines), c
+    for arm in ("r5", "r5d", "r5r"):
+        e = [ln for ln in lines if ln.startswith(f"{arm:3s}: S5's 30 cases - culled r_flat78 r_cull "
+                                                  "r_cull2 r_resp0 r_sub0 and skipped k_p5 k_p5b")]
+        assert len(e) == 1 and "the recorded pipeline = the rule's integer model" in e[0], arm
+        rl = [ln for ln in lines if ln.startswith(f"{arm} ratio line: ")]
+        assert len(rl) == 1 and "culled calls 5, runs 5, P5 skipped 2 = the cull counts 7 and 7" \
+            in rl[0] and "wrong TMUs 0, not P_8 0" in rl[0] and "effective 8/2/1/0 " in rl[0] \
+            and "class tables 3;" in rl[0], rl
+    for ln in (x for x in lines if re.match(r"r5 r_\w+\s+against nvref's exact P4", x)):
+        m = re.search(r"mean\s+(\S+), max\s+(\S+) LSB - the old value, the flat mode's true lobe "
+                      r"there: mean\s+(\S+), max\s+(\S+)$", ln)
+        assert m and float(m.group(1)) < float(m.group(3)), ln     # nearer nvref than S4's lobe
+    assert any(ln.startswith("o5  old value: S4's DLL in the ratio mode draws all 30 S5 cases") for
+               ln in lines)
+    for p, head in ((s4, "nv10s4_check"), (s3, "nv10s3_check")):
+        t = p.read_text().splitlines()
+        assert t[0] == f"{head}: ICD md5 {DLL8_MD5}, reference (0.1.105) md5 {DLL105_MD5}"
+        assert t[-1] == "RESULT: PASS" and not [ln for ln in t if re.match(r"\s*FAIL\b", ln)]
+    t4 = s4.read_text()
+    assert "stage s5 (NV10_STAGE): s4rat (RETROGL_NV10=ratio) runs and is checked for its end and " \
+           "build tag only" in t4
+    for arm in ("u4    r4  ", "u4d   r4d ", "f4    r4  ", "f4d   r4d ", "s4v   u4  ", "s4d   u4d "):
+        assert re.search(r"^same %s" % re.escape(arm), t4, re.M), arm
+    # old: S5's DLL before the review (828d3c0a) under the review's eval - each of the 11 effective
+    # draws in each ratio arm reads a 64 x 64 table where the rule's is 256 x 256 (and, but for class
+    # 2's, at tan 80's k); everything else passes
+    o8 = s8.read_text().splitlines()
+    assert o8[0] == f"nv10s5_check: ICD md5 {DLL8S_MD5}, S4's md5 {DLL7_MD5}"
+    assert "RESULT: FAIL" in o8 and "RESULT: PASS" not in o8
+    f8 = [ln.strip() for ln in o8 if re.match(r"\s*FAIL\b", ln)]
+    eff = {"r_far", "r_mip", "r_inc", "r_unpal", "r_unpal78", "r_nan", "r_zero", "r_farB", "r_band",
+           "r_resp1", "r_sub1"}
+    assert len(f8) == 33 and {tuple(x.split()[1:3]) for x in f8} == {
+        (a, c) for a in ("r5", "r5d", "r5r") for c in eff}
+    assert all(": TMU0 reads a 64x64 format 2 table (FNV " in x and ", not the rule's 256x256 (FNV " in x
+               for x in f8)
+    assert all(("TMU0 s/w t/w q/w" in x) == (x.split()[2] != "r_farB") for x in f8)
+    for arm in ("u5  ou5", "f5  of5"):
+        assert any(ln.startswith(f"same {arm}: ") for ln in o8), arm
+    # old: 2dfbe4a's DLL - the clear that ends the skip and the re-specified textures not seen
+    old = b1.read_text().splitlines()
+    assert old[0] == f"nv10s5_check: ICD md5 {DLL8B1_MD5}, S4's md5 {DLL7_MD5}"
+    assert "RESULT: FAIL" in old and "RESULT: PASS" not in old
+    of = [ln.strip() for ln in old if re.match(r"\s*FAIL\b", ln)]
+    for arm in ("r5", "r5d", "r5r"):
+        assert f"FAIL {arm} k_p5c: 0 draw(s), not 1 (the partner skip)" in of, (arm, of)
+        assert f"FAIL {arm} r_resp1: 0 draw(s), not 1" in of and \
+            f"FAIL {arm} r_sub1: 0 draw(s), not 1" in of
+        assert f"FAIL {arm} ratio line: far 3 < 5 (S5's cases alone)" in of
+
+
+def test_s5_the_live_run_passes_s5s_trace_check_and_fails_s4s():
+    """DOOM 3 1.3.1 demo1 under Wine on f4cc1a6b with RETROGL_NV10=ratio (logs/d3 run 7): S5's
+    trace checker passes the whole 1000 MB trace; S4's fails it (act=cull, act=p4 in the ratio
+    mode, and the totals line's sum without the culled runs). Whole-run counts differ by about
+    1,000 draws between identical runs, so the counts are pinned as relations and bounds. Run 1,
+    S5's own run on its pre-review 828d3c0a, decided the same draws within that variance: the
+    review changed the class tables' texels and k, not a decision."""
+    import json
+    paths = [D3RUN8 / f for f in ("run7_check.json", "run7_s4checker.json", "run7_run.txt",
+                                  "run7_retrogl.log", "run1_check.json", "run1_run.txt")]
+    if not all(p.exists() for p in paths):
+        pytest.skip(f"{D3RUN8}: S5's live run is absent - NOT checked")
+    r, old, r1 = (json.loads(p.read_text()) for p in (paths[0], paths[1], paths[4]))
+    txt, log = paths[2].read_text(), paths[3].read_text()
+    assert ("opengl32.dll in the tree %s" % DLL8_MD5) in txt and "doom3: exited rc=0" in txt
+    assert "cfg wait 2300;vid_restart;wait 120;quit" in txt
+    assert r["header"] == {"exe": "DOOM3.exe", "mode": "ratio", "cap_mb": 1000}
+    assert r["pass"] and r["failed"] == [] and r["stage"] == "S4"
+    c = r["s5"]["counts"]
+    assert c["spec_culls"] == c["color_culls"] == c["color_culls_judged"] > 1000
+    assert c.get("color_culls_unjudged", 0) == 0
+    q = r["s5"]["ratio_line"]
+    assert q["runs"] == q["cullrun"] + q["skip"] == q["nvdcull"] == q["fxcull"] > 40000
+    assert q["cullcall"] == q["cullrun"] and q["place"] == q["notp8"] == q["outrun"] == 0
+    assert q["e0"] + q["e1"] + q["e2"] + q["e3"] == q["incoh"] + q["far"] + q["unpal"] + q["one"]
+    assert min(q["l0"], q["l1"], q["l2"], q["l3"], q["x4"]) > 0 and q["calls"] > 700000
+    t = r["totals"]
+    assert t["unknown"] == t["soft"] == t["unclassified"] == 0 and t["draws"] > 4000000
+    assert t["spec"] - q["cullrun"] == r["p4_line"]
+    assert t["color"] - q["skip"] == r["programs_line"]["p35"]
+    assert "nv10 ratio: P4 render starts" in log and MODE5 in log
+    # old: S4's checker on the same trace
+    assert old["failed"] == ["kinds", "totals"] and not old["pass"]
+    assert old["checks"]["kinds"]["failures"] == r["act"]["p4"] + r["act"]["cull"]
+    assert r["s5"]["s4_sum_without_cull"] == old["checks"]["totals"]["examples"][0][len("seq -: "):]
+    # old: run 1 on 828d3c0a (5f1b383) - the same decisions within the run-to-run variance, the
+    # same four class tables made (their texels are what changed, which the Wine arms judge)
+    assert ("opengl32.dll in the tree %s" % DLL8S_MD5) in paths[5].read_text() and r1["pass"]
+    q1 = r1["s5"]["ratio_line"]
+    assert q["cls"] == q1["cls"] == 4 and q["one"] == q1["one"] == 0
+    for k in ("l0", "l1", "l2", "l3", "x4", "e0", "e1", "e2", "e3", "incoh", "far", "flat", "cullcall"):
+        assert abs(q[k] - q1[k]) <= max(50, q1[k] // 1000), (k, q[k], q1[k])
+
+
+S5EVID = (DLL8.name, "README.md", ".gitignore", "logs/build.txt", "logs/mergetree.txt",
+          "logs/wine/commands.txt", "logs/wine/s3_results.txt", "logs/wine/s4_results.txt",
+          "logs/wine/s5_results.txt", "logs/wine/s5_results_old_dll_0ea633ca.txt",
+          "logs/wine/s5_results_old_dll_828d3c0a.txt", "logs/wine/run14.log",
+          "logs/wine/run13_old_dll_0ea633ca.log", "logs/wine/run15_old_dll_828d3c0a.log",
+          "logs/wine/r5_retrogl.log", "logs/wine/s5_828d3c0a/run12.log",
+          "logs/wine/s5_828d3c0a/s5_results.txt", "logs/tests/native_ratio.txt",
+          "logs/tests/python.txt", "logs/d3/commands.txt", "logs/d3/run7_check.txt",
+          "logs/d3/run7_check.json", "logs/d3/run7_s4checker.txt", "logs/d3/run7_s4checker.json",
+          "logs/d3/run7_run.txt", "logs/d3/run7_retrogl.log", "logs/d3/run1_check.json",
+          "logs/d3/run1_run.txt", "logs/d3/reduce_run1.txt", "logs/d3/traces.txt",
+          "logs/keyscan.txt", "logs/mutation/native_mutants_s5.txt",
+          "logs/mutation/native_mutants_s5_5f1b383.txt", "logs/mutation/dll_mutants_s5.txt",
+          "logs/mutation/dll_mutants_s5_review.txt", "logs/mutation/dll_mutants_s5_first_run.txt",
+          "logs/mutation/trace_mutants_s5.txt", "logs/mutation/py_mutants_s5.txt",
+          "logs/mutation/py_mutants_s5_5f1b383.txt", "partial/BASE", "partial/fxnvratio.h",
+          "partial/s5_partial_tracked.diff")
+
+
+def test_s5_the_evidence_folder_holds_what_its_md5sums_say():
+    sums = EVID5 / "MD5SUMS"
+    if not sums.exists():
+        pytest.skip("perf_1223/icdnv10s5/MD5SUMS absent - NOT checked")
+    names = {}
+    for line in sums.read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            md5, name = line.split(None, 1)
+            names[name.strip().lstrip("*")] = md5
+    for n in S5EVID:
+        assert n in names, n
+    assert names[DLL8.name] == DLL8_MD5
+    assert sorted(n for n in names if n.endswith(".dll")) == [DLL8.name]   # never another DLL
+    assert "MD5SUMS" not in names
+    assert (EVID5 / ".gitignore").read_text().split() == ["*.dll"]
+    # old: the dead implementer's header is kept as history, and it is not the shipped one
+    assert names["partial/fxnvratio.h"] != hashlib.md5(
+        (NATIVE / "fxnvratio_pin.h").read_bytes()).hexdigest()
+    checked = 0
+    for n, md5 in names.items():
+        p = EVID5 / n
+        if p.exists():
+            assert hashlib.md5(p.read_bytes()).hexdigest() == md5, n
+            checked += 1
+    if not checked:
+        pytest.skip("perf_1223/icdnv10s5: no file MD5SUMS names is in this checkout - NOT checked")

@@ -63,6 +63,7 @@ What it decides:
 Proves nothing about a real board, speed or the picture. Our own code (MIT, as
 the ICD)."""
 import math
+import os
 import re
 import subprocess
 import sys
@@ -77,6 +78,9 @@ def read(p):
     return p.read_text(encoding="latin-1") if p.exists() else ""
 
 
+# the candidate's build tag (its ICD line): S3 and S4 are 0.1.107-nv10; S5's harness
+# (tools/nv10s5_wine.sh) runs these arms on 0.1.107-nv10s5 with NV10_ICD_TAG set
+ICDTAG = os.environ.get("NV10_ICD_TAG", "0.1.107-nv10")
 lines.append("nv10s3_check: ICD md5 %s, reference (0.1.105) md5 %s" % (
     read("icd.md5").strip() or "?", read("ref.md5").strip() or "?"))
 
@@ -122,7 +126,7 @@ for a in ARMS + PALARMS:
         fail.append("%s: %s" % (a, ln))
     if not re.search(r"^DONE\b", o[a], re.M):
         fail.append("%s did not finish (no DONE)" % a)
-    want = "[voodoo-cleanroom 0.1.105]" if a in REFS else "[voodoo-cleanroom 0.1.107-nv10]"
+    want = "[voodoo-cleanroom 0.1.105]" if a in REFS else "[voodoo-cleanroom %s]" % ICDTAG
     if want not in (field(a, "ICD") or ""):
         fail.append("%s: the ICD line is not %s's: %s" % (a, want, field(a, "ICD")))
 for a in S3ARMS + NVARMS + list(REUSE):

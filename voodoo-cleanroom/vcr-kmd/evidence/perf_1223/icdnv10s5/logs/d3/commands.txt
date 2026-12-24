@@ -1,0 +1,64 @@
+# NV10 S5 live: DOOM 3 demo1 under Wine (retro-wine-gl:bookworm, image d1b913d86a3c, no network) in Docker over
+# the recording fake glide3x (527bd40f...), r_renderer nv10 - tools/nv10s5_d3wine.sh, which runs a copy of
+# tools/nv10s0e_d3wine.sh (S0e's pattern, as S4 did) with four lines changed and nothing else: its HERE, the
+# RETROGL_NV10 mode, the container name nv10s5-d3-<n>, and the DOOM3.exe md5 its copy step accepts.
+#
+# WHY THE EXE MD5: the library's staged Doom3 tree changed on 2026-12-23 21:14-21:26 (after S4's runs) to
+# DOOM 3 1.3.1 - DOOM3.exe aeb70394c2fb93a8d16b727c66fcaf38 (S4's 1.3: 7cd77c22b38c223ef1047083e374875a),
+# base/gamex86.dll, game01-03.pk4, pak008.pk4, version.inf ExtVersion=1.3.1. The 1.3 exe is on no staged tree
+# now, so nv10s0e_d3wine.sh's copy step refuses the share. Every S5 live run is DOOM 3 1.3.1, NOT S4's 1.3.
+#
+# The share was only READ (/mnt/retro-share, read-only). The copy holds the game's key file: never printed,
+# copied or committed; it goes with the scratch game copy, deleted after the runs (README.md says when).
+# $S = the session's scratch dir; $T = voodoo-cleanroom/tools.
+
+# the game copy (once)
+bash $T/nv10s5_d3wine.sh copy $S/d3w                       # -> copy.log: 19 files, each equal to its source
+
+# one run (d3batch.sh / d3batch2.sh are the exact scripts): DOOM 3 to demo1, 2300 frames, vid_restart, 120, quit;
+# the trace capped at 1000 MB; then S5's checker and S4's checker (unchanged, md5 eca44bf9...) on the trace
+NV10S0E_ARM=icd NV10S0E_CFG='wait 2300;vid_restart;wait 120;quit' \
+    bash $T/nv10s5_d3wine.sh <ratio|flat> <dll> $S/d3w/d3 $S/d3w <n> 2300 1000
+python3 -I $T/nv10s5_trace_check.py $S/d3w/run<n>/nv10.trace --totals $S/d3w/run<n>/retrogl.log --json run<n>_check.json
+python3 -I $T/nv10_trace_check.py   $S/d3w/run<n>/nv10.trace --totals $S/d3w/run<n>/retrogl.log --json run<n>_s4checker.json
+
+# the six runs (traces.txt: each trace's size and md5; every trace deleted after its checks)
+#   run 1  S5 828d3c0a  ratio  S5's checker PASS; S4's FAIL (kinds: act=p4 in the ratio mode, act=cull; totals: the sum
+#                              without the culled runs) - THE RUN; reduced to tools/fixtures/nv10_live_demo1_s5.trace
+#   run 2  S5 828d3c0a  flat   both checkers PASS; p4 = spec, p35 = color, no ratio line
+#   run 3  S4 26623b36  flat   both checkers PASS (the flat mode's old value: run 2 against it)
+#   run 4  S4 26623b36  ratio  S4's checker PASS (P4 by S1's rule outside flat); S5's FAIL (kinds x62321, s5ratio: no
+#                              ratio line) - the ratio mode's old value
+#   run 5  S5 828d3c0a  ratio  as run 1 (run-to-run variance: draws 4329492 against 4330654)
+#   run 6  S4 26623b36  ratio  run 4 again, checked by the final S5 checker (its ratio-mode wording of S1's rule)
+#
+# Which checker made each check: runs 1 (re-checked after the batch, from its kept trace) and 6 by the final
+# nv10s5_trace_check.py (its md5 in README.md, "Files"); runs 3-5 by it before the ratio-mode
+# wording of S1's rule (a failure message only: run 4's kinds lines read "in the flat mode" - run 6 is the same
+# configuration with the final wording); run 2 by it before the "parts of a cut call" rule (no cull in a flat
+# run: the verdict is unaffected). S4's checker never changed.
+
+# the reduction (from run 1's trace, by the final reducer; reproduced byte for byte before the trace was deleted)
+python3 -I $T/nv10s5_trace_reduce.py $S/d3w/run1/nv10.trace --totals $S/d3w/run1/retrogl.log \
+    --out $T/fixtures/nv10_live_demo1_s5.trace --allow-missing shadow_between,split      # -> reduce_run1.txt
+python3 -I $T/nv10s5_trace_check.py $T/fixtures/nv10_live_demo1_s5.trace --totals <the same>  # -> fixture_s5check.txt: PASS
+python3 -I $T/nv10_trace_check.py   $T/fixtures/nv10_live_demo1_s5.trace --totals <the same>  # -> fixture_s4check.txt: FAIL
+
+# ===== THE S5 REVIEW (2026-12-24): two more runs on the review's DLL f4cc1a6b (30e2152, the class tables 256 x 256
+# over a per-class half-width), the same harness and checkers; the game copied again first (the first copy had
+# been deleted after run 6) - nv10s5_d3wine.sh copy $S/d3w: 19 files, each equal to its source (1.5 GB, 59 s)
+# d3batch3.sh is the exact script: run 7 ratio (THE REVIEW'S RUN), run 8 flat
+#   run 7  review f4cc1a6b  ratio  S5's checker PASS (15 checks, 11.6 s); S4's FAIL (kinds, totals: the sum without
+#                                  the culled runs) - as run 1. Its decisions are run 1's within the run-to-run
+#                                  variance: effective by class 337025/323826/47148/9855 (run 1: 337006/323855/47122/
+#                                  9872), x2 by lobe 3721/3273/5797/6230 (3721/3255/5795/6243), x4 20044 (20046),
+#                                  culled calls 26483 (26481), class tables made 4, G sent 39065 (39060), draws 4330799
+#                                  (4330654). The review changed the four class tables' texels and the effective
+#                                  draws' k, not a decision - which the Wine arms judge (logs/wine run 14 and 15)
+#   run 8  review f4cc1a6b  flat   both checkers PASS; p4 = spec, p35 = color, no ratio line, lobe tables made 1 - as
+#                                  run 2 (draws 4331744 against 4330267: the variance)
+# run 7's trace was key-scanned before it was deleted (keyscan_s0e.py --key on the share's base/doomkey read in
+# place; with run 7's retrogl.log, qconsole.log, run.txt and wine.out: files 5, with a hit 0); run 8's was deleted
+# after its checks. The fixture tools/fixtures/nv10_live_demo1_s5.trace (reduced from run 1) is unchanged: the
+# reducer, the checkers and the trace tests did not change in the review, so the trace mutants were not re-run.
+# The scratch game copy $S/d3w, its base/doomkey with it, was deleted after run 8: 2026-12-24T08:46:14Z.

@@ -1,0 +1,52 @@
+glide3rec_gen: 67 glide3x entry points (recording vertices and the state)
+nv10s3_wine: recorder patched (palettes by content and counted, vertex colours, last combine call per unit, the layout's texture coordinates; GR_VIEWPORT answers 640x480)
+nv10s4_wine: S4 recorder patched (every vertex's XY, Q, ST0, Q0, ST1, Q1; every texture level downloaded, ALPHA_8 by content; every texture source)
+r5 rc=0
+r5d rc=0
+r5r rc=0
+o5 rc=0
+f5 rc=0
+of5 rc=0
+u5 rc=0
+ou5 rc=0
+nv10s5_check: ICD md5 0ea633ca90b6ea4b9374dde57acfc96f, S4's md5 26623b36a70aae11c9b9b8530ebeac0d
+same u5  ou5: unset - this DLL's probe output (but its ICD line), dump (8355 lines: every draw, vertex, palette and level) and C:\retrogl.log are S4's DLL's
+same f5  of5: RETROGL_NV10=flat - this DLL's probe output (but its ICD line), dump (62172 lines: every draw, vertex, palette and level) and C:\retrogl.log are S4's DLL's
+rule: 25 P4 cases - r_l0 ratio/0/2 (H0 18.0), r_keep ratio/0/2 (H0 18.0), r_l1 ratio/1/2 (H0 28.0), r_l2 ratio/2/2 (H0 38.0), r_l3 ratio/3/2 (H0 47.0), r_x4 ratio/3/4 (H0 60.0), r_far eff/1 (H0 78.0), r_mip eff/1 (H0 78.0), r_inc eff/0 (H0 1.9), r_flat flat (H0 18.0), r_flat78 cull (H0 78.0), r_unpal eff/2 (H0 18.0), r_unpal78 eff/2 (H0 78.0), r_nan eff/0 (H0 78.0), r_zero eff/0 (H0 78.0), r_garb ratio/0/2 (H0 18.0), r_farB eff/1 (H0 78.0), r_band eff/0 (H0 78.0), r_cull cull (H0 78.0), k_aw ratio/0/2 (H0 18.0), r_cull2 cull (H0 78.0), r_resp0 cull (H0 78.0), r_resp1 eff/1 (H0 78.0), r_sub0 cull (H0 78.0), r_sub1 eff/1 (H0 78.0)
+old  r_mip : beta_max over the base level alone (9.90755546 deg) culls it (new: eff/1)
+old  r_far : beta_max over entries 0-254 (9.90755546 deg) culls it (new: eff/1)
+old  r_nan : a NaN H left out of the spread pass culls it (new: eff/0)
+old  r_zero: a zero H left out of the spread pass culls it (new: eff/0)
+old  r_garb: H0 over the array's slots 47.73 deg (garbage read), over the index list 17.99 - r_l0's decision and G table
+cull r_cull  : nvref's F = 0 at all 2016 used normal x referenced H pairs
+cull r_cull2 : nvref's F = 0 at all 2016 used normal x referenced H pairs
+old  r_far   : the old rule's cull would drop a draw nvref lights at 252 of 2268 used normal x referenced H pairs (not culled: eff/1)
+cull r_flat78: nvref's F = 0 at all 252 used normal x referenced H pairs
+old  r_mip   : the old rule's cull would drop a draw nvref lights at 252 of 2268 used normal x referenced H pairs (not culled: eff/1)
+cull r_resp0 : nvref's F = 0 at all 2016 used normal x referenced H pairs
+cull r_sub0  : nvref's F = 0 at all 2016 used normal x referenced H pairs
+band r_band  : its farthest referenced H 35.71 deg from H0, past the cull's t 34.70 (31.4 + the 2-degree margin), inside 36.70 (31.4 alone): drawn (eff/0), not culled - and nvref's F = 0 at all 2016 used normal x referenced H pairs, so the margin is the rule's alone
+class r_farB: the effective lobe's class 2 (mB's texels' median tilt), r_far's class 0 (mA255's) - two different tables (sums 16940, 4468)
+r5 r_l0   against nvref's exact P4 at its 207 lit vertices (F > 0.02, destination 255; reported): mean  4.46, max  34.9 LSB - the old value, the flat mode's true lobe there: mean 36.14, max 203.5
+r5 r_keep against nvref's exact P4 at its 207 lit vertices (F > 0.02, destination 255; reported): mean  4.46, max  34.9 LSB - the old value, the flat mode's true lobe there: mean 36.14, max 203.5
+r5 r_l1   against nvref's exact P4 at its 133 lit vertices (F > 0.02, destination 255; reported): mean 13.46, max  31.5 LSB - the old value, the flat mode's true lobe there: mean 46.21, max 113.5
+r5 r_l2   against nvref's exact P4 at its 178 lit vertices (F > 0.02, destination 255; reported): mean  2.34, max  28.7 LSB - the old value, the flat mode's true lobe there: mean 229.84, max 255.0
+r5 r_l3   against nvref's exact P4 at its 152 lit vertices (F > 0.02, destination 255; reported): mean  3.09, max  34.9 LSB - the old value, the flat mode's true lobe there: mean 227.77, max 255.0
+r5 r_x4   against nvref's exact P4 at its 123 lit vertices (F > 0.02, destination 255; reported): mean  2.99, max  37.6 LSB - the old value, the flat mode's true lobe there: mean 212.53, max 255.0
+r5 r_garb against nvref's exact P4 at its 207 lit vertices (F > 0.02, destination 255; reported): mean  4.46, max  34.9 LSB - the old value, the flat mode's true lobe there: mean 36.14, max 203.5
+r5 k_aw   against nvref's exact P4 at its 207 lit vertices (F > 0.02, destination 255; reported): mean  4.46, max  34.9 LSB - the old value, the flat mode's true lobe there: mean 36.14, max 203.5
+o5  old value: S4's DLL in the ratio mode draws all 30 S5 cases once each - every P4 by S1's rule (source alpha 0), the culled P4s and the skipped P5s too
+RESULT: FAIL
+FAIL r5 k_p5c: 0 draw(s), not 1 (the partner skip)
+FAIL r5 r_resp1: 0 draw(s), not 1
+FAIL r5 r_sub1: 0 draw(s), not 1
+FAIL r5d k_p5c: 0 draw(s), not 1 (the partner skip)
+FAIL r5d r_resp1: 0 draw(s), not 1
+FAIL r5d r_sub1: 0 draw(s), not 1
+FAIL r5r k_p5c: 0 draw(s), not 1 (the partner skip)
+FAIL r5r r_resp1: 0 draw(s), not 1
+FAIL r5r r_sub1: 0 draw(s), not 1
+FAIL r5 ratio line: far 3 < 4 (S5's cases alone)
+FAIL r5d ratio line: far 3 < 4 (S5's cases alone)
+FAIL r5r ratio line: far 3 < 4 (S5's cases alone)
+rc=1

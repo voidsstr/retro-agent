@@ -1,0 +1,68 @@
+# NV10 S5: git merge-tree --write-tree HEAD origin/retro3dfx-0106 after each fork commit
+# (fork voidsstr/retro3dfx-gl, branch retro3dfx-0108-nv10s5; origin/retro3dfx-0106 = 88d45a2226304b65c39b60d6ea65a8cdf878f81a)
+# known and acceptable: fxdd.c's build tag, fxsetup.c's include line
+
+## after 2dfbe4a (NV10 S5: P4 in the ratio mode ...): rc 1, one conflict
+508b76775b3f5527236d03d5f9e555009a807906
+100644 e85455e1855739c6bf5d7f0ba777b3f92fd7dd71 1	src/mesa/drivers/glide/fxdd.c
+100644 907083c0d478792fec5c008d820a458b45a5bd62 2	src/mesa/drivers/glide/fxdd.c
+100644 04cd02511f4c7beba5e816ce282ccb73fecd54fc 3	src/mesa/drivers/glide/fxdd.c
+
+Auto-merging src/mesa/drivers/glide/fxdd.c
+CONFLICT (content): Merge conflict in src/mesa/drivers/glide/fxdd.c
+Auto-merging src/mesa/drivers/glide/fxdrv.h
+Auto-merging src/mesa/drivers/glide/fxsetup.c
+Auto-merging src/mesa/drivers/glide/fxsetup.h
+
+## after 5f1b383 (NV10 S5: keep the ratio mode's driver hooks across a make-current): rc 1, one conflict
+2ad74ada5be630f2152596692a89fe0e966761e6
+100644 e85455e1855739c6bf5d7f0ba777b3f92fd7dd71 1	src/mesa/drivers/glide/fxdd.c
+100644 e13ae34ce08f4844fa76d7a1aba6e2802ec9f6fa 2	src/mesa/drivers/glide/fxdd.c
+100644 04cd02511f4c7beba5e816ce282ccb73fecd54fc 3	src/mesa/drivers/glide/fxdd.c
+
+Auto-merging src/mesa/drivers/glide/fxdd.c
+CONFLICT (content): Merge conflict in src/mesa/drivers/glide/fxdd.c
+Auto-merging src/mesa/drivers/glide/fxdrv.h
+Auto-merging src/mesa/drivers/glide/fxsetup.c
+Auto-merging src/mesa/drivers/glide/fxsetup.h
+
+## the conflict in the merged tree 2ad74ada5be630f2152596692a89fe0e966761e6 (fxdd.c, its only conflict hunk)
+<<<<<<< HEAD
+static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.107-nv10s5]";
+=======
+static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.106]";
+>>>>>>> origin/retro3dfx-0106
+
+## 5f1b383's hook line merges cleanly (the merged fxdd.c, fxSetupDDPointers' end)
+
+   fxSetupDDSpanPointers(ctx);
+   fxDDUpdateDDPointers(ctx, ~0);
+   /* [S5] the ratio mode's hooks on the slots assigned above (fxnvdraw.c) */
+   if (fxMesa->nvr)
+      fxnvRatioHooks(ctx);
+}
+
+## result: the build tag is the ONLY conflict after both commits (fxsetup.c's include line does not conflict)
+
+## after 30e2152 (NV10 S5 review: the effective lobe's class tables 256 x 256 over a per-class half-width): rc 1, one conflict
+# git -C <fork> fetch -q origin (rc 0; origin/retro3dfx-0106 still 88d45a2226304b65c39b60d6ea65a8cdf878f81a) && git -C <fork> merge-tree --write-tree HEAD origin/retro3dfx-0106
+35f4f2fa3f232b2c0b3cccff30d584d8525f90cc
+100644 e85455e1855739c6bf5d7f0ba777b3f92fd7dd71 1	src/mesa/drivers/glide/fxdd.c
+100644 e13ae34ce08f4844fa76d7a1aba6e2802ec9f6fa 2	src/mesa/drivers/glide/fxdd.c
+100644 04cd02511f4c7beba5e816ce282ccb73fecd54fc 3	src/mesa/drivers/glide/fxdd.c
+
+Auto-merging src/mesa/drivers/glide/fxdd.c
+CONFLICT (content): Merge conflict in src/mesa/drivers/glide/fxdd.c
+Auto-merging src/mesa/drivers/glide/fxdrv.h
+Auto-merging src/mesa/drivers/glide/fxsetup.c
+Auto-merging src/mesa/drivers/glide/fxsetup.h
+
+## the conflict in the merged tree 35f4f2fa3f232b2c0b3cccff30d584d8525f90cc: the same one hunk (fxdd.c's stage-2 blob e13ae34c is 5f1b383's: the review
+## touched no file 0106 touches); the review's two files merge as the head's own blobs (fxnvratio.h 99fcc718, fxnvsetup.h 037c2018)
+<<<<<<< HEAD
+static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.107-nv10s5]";
+=======
+static const char rgl_build_tag[] = "[voodoo-cleanroom 0.1.106]";
+>>>>>>> origin/retro3dfx-0106
+
+## result: after all three commits the build tag is still the ONLY conflict

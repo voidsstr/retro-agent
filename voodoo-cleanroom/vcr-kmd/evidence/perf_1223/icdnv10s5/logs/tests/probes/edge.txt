@@ -1,0 +1,7 @@
+# The S5 review's edge probe (2026-12-24): 255 E(theta) of each class at angles around its half-width, from the pin
+# (tests/native/fxnvratio_pin.h = 30e2152's fxnvratio.h). Built from the worktree root:
+#   gcc -std=c11 -O0 -g -Wall -I tests/native -I tests/native/stubs <this folder>/edge.c -lm -o <scratch>/edge && <scratch>/edge
+class 0 half-width 52.0 deg, k 0.390643: 49.0:0.59 52.0:0.21 70.5:0.00 73.5:0.00 75.0:0.00 78.0:0.00 80.0:0.00 82.0:0.00 85.0:0.00 89.0:0.00 90.0:0.00
+class 1 half-width 73.5 deg, k 0.148107: 49.0:9.92 52.0:7.06 70.5:0.51 73.5:0.30 75.0:0.23 78.0:0.13 80.0:0.09 82.0:0.06 85.0:0.03 89.0:0.01 90.0:0.01
+class 2 half-width 80.0 deg, k 0.088163: 49.0:18.54 52.0:15.65 70.5:4.30 73.5:3.32 75.0:2.90 78.0:2.18 80.0:1.78 82.0:1.44 85.0:1.01 89.0:0.58 90.0:0.50
+class 3 half-width 80.0 deg, k 0.088163: 49.0:21.23 52.0:19.59 70.5:9.77 73.5:8.32 75.0:7.63 78.0:6.30 80.0:5.47 82.0:4.68 85.0:3.58 89.0:2.30 90.0:2.01

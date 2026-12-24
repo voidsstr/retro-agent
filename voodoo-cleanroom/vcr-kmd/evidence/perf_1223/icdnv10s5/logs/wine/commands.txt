@@ -1,0 +1,57 @@
+# NV10 S5 under Wine (clean-room lane, 2026-12-24): tools/nv10s5_wine.sh in the retro-wine-gl:bookworm image,
+# no network, over the recording fake glide3x; containers nv10s5-s4arms-<n> and nv10s5-wine-<n> (--rm).
+# $S = the session's scratch dir; the DLLs there are copies of the builds (logs/build.txt) and of the
+# reference DLLs: S4 review's 26623b36 and 0.1.105's a73eb2b5.
+
+# ===== THE S5 REVIEW (30e2152: the class tables 256 x 256 over a per-class half-width) =====
+# run 14: the review's DLL (f4cc1a6b, from 30e2152) - every arm, as run 12 below; the probe, the checkers and the eval
+# unchanged but for the eval's two lines (tools/nv10s5_eval.c lines 304-305: the class passed to fxnvr_class_table, and
+# the class's own k printed beside its table's side; the eval builds against tests/native's pin, so its rule is 30e2152's)
+NV10S5_RUN=14 bash tools/nv10s5_wine.sh $S/dlls/opengl32_retail_v0.1.107-nv10s5_f4cc1a6b.dll $S/wine14 \
+    $S/dlls/opengl32_retail_v0.1.107-nv10_26623b36.dll $S/dlls/opengl32_retail_v0.1.105_a73eb2b5.dll
+#   -> run14.log (rc=0, 4 min 6 s), s3_results.txt (nv10s3_check: PASS), s4_results.txt (nv10s4_check, stage s5: PASS),
+#      s5_results.txt (nv10s5_check: PASS); r5_retrogl.log, u5_retrogl_unset.log, ou5_retrogl_s4dll_unset.log as run 12's.
+#   Against run 12 (s5_828d3c0a/): s3_results.txt and s4_results.txt differ in their first line alone (the ICD's md5);
+#   s5_results.txt in its first line and the r_farB class line's two table sums (16940, 4468 -> 276732, 1403716: the
+#   tables are 16 times the texels). Every effective draw now reads its class's 256 x 256 table and its class's k.
+
+# run 15: the review's old value - S5's DLL before the review (828d3c0a, from 5f1b383), S5's arms only, judged by the
+# same checker with the review's eval
+NV10S5_RUN=15 NV10S5_PARTS=s5 bash tools/nv10s5_wine.sh $S/dlls/opengl32_retail_v0.1.107-nv10s5_828d3c0a.dll \
+    $S/wine15_828 $S/dlls/opengl32_retail_v0.1.107-nv10_26623b36.dll $S/dlls/opengl32_retail_v0.1.105_a73eb2b5.dll
+#   -> run15_old_dll_828d3c0a.log (rc=1), s5_results_old_dll_828d3c0a.txt: RESULT FAIL - 33 FAIL lines, the 11 effective
+#      draws in each of r5 r5d r5r: "TMU0 reads a 64x64 format 2 table ..., not the rule's 256x256", and, for every class
+#      but 2 (whose half-width is still tan 80), TMU0's coordinates at the old k; the ratio, _flat and culled cases, the
+#      unset and flat arms and the ratio line pass as before.
+
+# ===== S5 (5f1b383), before the review - its files moved to s5_828d3c0a/ (run12.log, s3/s4/s5_results.txt and the
+# three C:\retrogl.log copies); run 13's two files stay here =====
+
+# run 12: the DLL (828d3c0a, from 5f1b383) - S3's and S4's arms (S4's checker at NV10_STAGE=s5) and S5's,
+# with the probe's 30 S5 cases (25 P4)
+NV10S5_RUN=12 bash tools/nv10s5_wine.sh $S/dlls/opengl32_retail_v0.1.107-nv10s5_828d3c0a.dll $S/wine12 \
+    $S/dlls/opengl32_retail_v0.1.107-nv10_26623b36.dll $S/dlls/opengl32_retail_v0.1.105_a73eb2b5.dll
+#   -> (all in s5_828d3c0a/) run12.log (rc=0), s3_results.txt (nv10s3_check: PASS), s4_results.txt (nv10s4_check, stage s5: PASS),
+#      s5_results.txt (nv10s5_check: PASS); r5_retrogl.log = C:\retrogl.log of the ratio arm r5;
+#      u5_retrogl_unset.log / ou5_retrogl_s4dll_unset.log = the unset arm on this DLL and on S4's (equal but for
+#      the pid, window handle and context pointer lines, as s5_results.txt's first "same" line says).
+#   s5_results.txt is the checker's verdict as rewritten after the run with the ratio line's raised minimums
+#      (far 5, incoherent 4, class 2 one, class tables 3: what the 30 cases draw), on the run's own files:
+#      python3 -I tools/nv10s5_check.py $S/wine12/s5 $S/wine12/s4h/s4   -> rc 0, the same PASS
+
+# run 13: the old value - b1 (0ea633ca, from 2dfbe4a: the ctx->Driver hooks lost at the first make-current),
+# S5's arms only, the same harness; its verdict likewise rewritten with the final checker
+NV10S5_RUN=13 NV10S5_PARTS=s5 bash tools/nv10s5_wine.sh $S/dlls/opengl32_retail_v0.1.107-nv10s5_0ea633ca.dll \
+    $S/wine13_b1 $S/dlls/opengl32_retail_v0.1.107-nv10_26623b36.dll $S/dlls/opengl32_retail_v0.1.105_a73eb2b5.dll
+python3 -I tools/nv10s5_check.py $S/wine13_b1/s5      # -> rc 1
+#   -> run13_old_dll_0ea633ca.log (rc=1), s5_results_old_dll_0ea633ca.txt: RESULT FAIL - k_p5c (the colour clear
+#      that ends the partner skip is not seen: the P5 after it skipped), r_resp1 and r_sub1 (the re-specified
+#      textures not seen: the old decision culls them), and "far 3 < 5" (the two arms whose decision those
+#      lost hooks change); unset and flat are byte for byte S4's DLL's even there
+#   (judged with S5's eval before the review, its 64 x 64 class tables over tan 80: under the review's eval the same
+#   DLL would fail at the class tables too - run 15 shows that on 828d3c0a)
+
+# Runs 10 and 11 (the same DLLs, the probe's first 28 cases) gave the same verdicts; they are superseded:
+# the DLL mutation check (logs/mutation/dll_mutants_s5_first_run.txt) found two mutants that probe could not
+# see, and r_farB (an effective lobe of class 2) and r_band (an H inside the cull's 2-degree margin) were
+# added for them.

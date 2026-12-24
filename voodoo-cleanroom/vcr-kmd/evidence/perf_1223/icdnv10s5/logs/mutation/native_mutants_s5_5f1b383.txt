@@ -1,0 +1,73 @@
+N0 control: the pin unmutated: rc 0; 22/22 tests passed; header pinned copy: tests/native/fxnvratio_pin.h (== the fork's S5 fxnvratio.h); warnings 0
+N1 H0 sampled over the slots [0, count), not through the index list (the old fxd3_mean_dir way): KILLED (rc 1; h0_samples_indices_not_slots, the_analysis; first: [FAIL] h0_samples_indices_not_slots)
+N2 the spread pass over the first 32 referenced slots only (the samples' reach): KILLED (rc 1; the_spread_pass_sees_every_referenced_vertex, the_cull_never_fires_where_nvref_lights; first: [FAIL] the_spread_pass_sees_every_referenced_vertex)
+N3 the cull's margin 0 (t = theta0 - beta - 31.4): KILLED (rc 1; the_culls_angle, the_cull_never_fires_where_nvref_lights, the_analysis; first: [FAIL] the_culls_angle)
+N4 no x4 rule: beyond the x2 lobes always the effective lobe: KILLED (rc 1; the_lobe_pick, the_decision, end_to_end_ratio; first: [FAIL] the_lobe_pick)
+N5 the 75-degree lobe at x2, not x4 (the old value: G clipped at 2 at 70 degrees): KILLED (rc 1; the_lobe_pick, the_decision, end_to_end_ratio; first: [FAIL] the_lobe_pick)
+N6 G's six bits truncated, not rounded (G = 1 at x2 would be 0x7c, not 0x80): KILLED (rc 1; the_g_bytes, the_g_table_against_the_oracle, end_to_end_ratio; first: [FAIL] the_g_bytes)
+N7 the board's read-back without the replicated low bits (G = 1 reads 128, not 130): KILLED (rc 1; the_g_bytes, end_to_end_ratio; first: [FAIL] the_g_bytes)
+N8 no 1/16 floor under the denominator (G = f / f_c however small f_c is): KILLED (rc 1; the_g_table_against_the_oracle; first: [FAIL] the_g_table_against_the_oracle)
+N9 the G table's key without its shift: KILLED (rc 1; the_g_key_and_keep; first: [FAIL] the_g_key_and_keep)
+N10 the G keep ignores the source table's generation: KILLED (rc 1; the_g_key_and_keep; first: [FAIL] the_g_key_and_keep)
+N11 the ratio program shifted x2 at shift 4 too: KILLED (rc 1; the_lobe_pick, the_ratio_program, end_to_end_ratio; first: [FAIL] the_lobe_pick)
+N12 beta_max without the length widening (a long entry lights beyond its own tilt + 31.4): KILLED (rc 1; beta_max, the_cull_never_fires_where_nvref_lights; first: [FAIL] beta_max)
+N13 beta_max counts an entry too short to light anything (the null normal's 54.7 degrees): KILLED (rc 1; beta_max, the_cull_never_fires_where_nvref_lights; first: [FAIL] beta_max)
+N14 beta_max skips index 255 by number (design 3.5's rule: a map whose own palette holds a real normal there): KILLED (rc 1; beta_max, the_cull_never_fires_where_nvref_lights; first: [FAIL] beta_max)
+N15 E(0) of a map counts index 255: KILLED (rc 1; map_e0_flat_and_tilt; first: [FAIL] map_e0_flat_and_tilt)
+N16 _flat's blue with no tolerance: KILLED (rc 1; map_e0_flat_and_tilt; first: [FAIL] map_e0_flat_and_tilt)
+N17 a texel's tilt from its y, not its z: KILLED (rc 1; beta_max, map_e0_flat_and_tilt, the_cull_never_fires_where_nvref_lights; first: [FAIL] beta_max)
+N18 the classes' medians 5 degrees apart (5, 10, 15, 20): KILLED (rc 1; the_effective_classes, end_to_end_effective; first: [FAIL] the_effective_classes)
+N19 the law's mass from 70 degrees on dropped (f(cos 70) = 0: E(0) the same, the curve not): KILLED (rc 1; the_effective_classes; first: [FAIL] the_effective_classes)
+N20 the curve read at its point below, not interpolated: KILLED (rc 1; the_effective_classes; first: [FAIL] the_effective_classes)
+N21 the effective table's half-width tan 75, not tan 80: KILLED (rc 1; the_effective_classes, end_to_end_effective; first: [FAIL] the_effective_classes)
+N22 the effective table's k = 1 / R, not 1 / (2R): KILLED (rc 1; the_effective_classes, end_to_end_effective; first: [FAIL] the_effective_classes)
+N23 the class tables' texel centres with no half texel in u: KILLED (rc 1; the_effective_classes, end_to_end_effective; first: [FAIL] the_effective_classes)
+N24 the decision never culls: KILLED (rc 1; the_cull_never_fires_where_nvref_lights, the_decision; first: [FAIL] the_cull_never_fires_where_nvref_lights)
+N25 an unpaletted map takes the paletted class it was handed: KILLED (rc 1; an_unpaletted_map_is_never_culled, the_decision; first: [FAIL] an_unpaletted_map_is_never_culled)
+N26 a one-TMU board given the ratio: KILLED (rc 1; the_decision; first: [FAIL] the_decision)
+N27 an incoherent draw given the ratio: KILLED (rc 1; the_decision; first: [FAIL] the_decision)
+N28 the partner key ignores the count: KILLED (rc 1; the_partner_skip; first: [FAIL] the_partner_skip)
+N29 a COLOR run with no recorded call skipped while armed: KILLED (rc 1; the_partner_skip; first: [FAIL] the_partner_skip)
+N30 the skip ended by any run that writes alpha, the culled P4 too: KILLED (rc 1; the_partner_skip; first: [FAIL] the_partner_skip)
+N31 a zero-length H is OK: KILLED (rc 1; the_h_classes, the_spread_pass_sees_every_referenced_vertex; first: [FAIL] the_h_classes)
+N32 Inf and huge H not bad (NaN only): KILLED (rc 1; the_h_classes; first: [FAIL] the_h_classes)
+N33 a 2-byte index list read as 4-byte: KILLED (rc -11; header_under_test; first: signal 11 in header_under_test)
+N34 the range's high end never moves: KILLED (rc 1; the_index_list, the_spread_pass_sees_every_referenced_vertex, the_cull_never_fires_where_nvref_lights, the_analysis; first: [FAIL] the_index_list)
+N35 the mask counts a vertex at each reference: KILLED (rc 1; the_index_list, the_analysis; first: [FAIL] the_index_list)
+N36 the ratio mode draws P4 by S1's zero rule (S4's rule): KILLED (rc 1; the_p4_rule; first: [FAIL] the_p4_rule)
+N37 H0 from 16 samples: KILLED (rc 1; header_under_test, h0_samples_indices_not_slots, an_unpaletted_map_is_never_culled, the_analysis; first: [FAIL] header_under_test)
+N38 the lobes tried from the widest: KILLED (rc 1; the_lobe_pick, the_decision, end_to_end_ratio; first: [FAIL] the_lobe_pick)
+N39 H0 the plain sum of the samples (a long H weighs more): KILLED (rc 1; h0_samples_indices_not_slots; first: [FAIL] h0_samples_indices_not_slots)
+N40 the spread pass's coherence test without H's length: KILLED (rc 1; the_spread_pass_sees_every_referenced_vertex; first: [FAIL] the_spread_pass_sees_every_referenced_vertex)
+N41 the cull test made when none was asked (c2b < 0 passes every H): KILLED (rc 1; the_spread_pass_sees_every_referenced_vertex, the_cull_never_fires_where_nvref_lights, an_unpaletted_map_is_never_culled, the_analysis; first: [FAIL] the_spread_pass_sees_every_referenced_vertex)
+N42 a run with no readable call culled: KILLED (rc 1; the_decision; first: [FAIL] the_decision)
+N43 the light-angle without the cube's longest H: KILLED (rc 1; beta_max; first: [FAIL] beta_max)
+N44 the cull's t not capped at 89 (a cone of 90 or more is not convex): KILLED (rc 1; the_culls_angle; first: [FAIL] the_culls_angle)
+N45 a map's class the one whose E(0) is FARTHEST from the map's: KILLED (rc 1; the_effective_classes; first: [FAIL] the_effective_classes)
+N46 the class tables' outer ring 255, not 0: KILLED (rc 1; the_effective_classes, end_to_end_effective; first: [FAIL] the_effective_classes)
+N48 the spread pass's cull test without H's length: KILLED (rc 1; the_spread_pass_sees_every_referenced_vertex, the_cull_never_fires_where_nvref_lights; first: [FAIL] the_spread_pass_sees_every_referenced_vertex)
+N47 the G table's byte in the alpha channel only: KILLED (rc 1; the_g_table_against_the_oracle, end_to_end_ratio; first: [FAIL] the_g_table_against_the_oracle)
+TOTAL 48 mutants: 48 killed, 0 survived
+  header_under_test: killed by N33, N37
+  the_p4_rule: killed by N36
+  the_h_classes: killed by N31, N32
+  the_index_list: killed by N34, N35
+  h0_samples_indices_not_slots: killed by N1, N37, N39
+  the_spread_pass_sees_every_referenced_vertex: killed by N2, N31, N34, N40, N41, N48
+  the_culls_angle: killed by N3, N44
+  the_lobe_pick: killed by N4, N5, N11, N38
+  the_g_bytes: killed by N6, N7
+  the_g_table_against_the_oracle: killed by N6, N8, N47
+  the_g_key_and_keep: killed by N9, N10
+  the_ratio_program: killed by N11
+  beta_max: killed by N12, N13, N14, N17, N43
+  map_e0_flat_and_tilt: killed by N15, N16, N17
+  the_effective_classes: killed by N18, N19, N20, N21, N22, N23, N45, N46
+  the_cull_never_fires_where_nvref_lights: killed by N2, N3, N12, N13, N14, N17, N24, N34, N41, N48
+  an_unpaletted_map_is_never_culled: killed by N25, N37, N41
+  the_decision: killed by N4, N5, N24, N25, N26, N27, N38, N42
+  the_analysis: killed by N1, N3, N34, N35, N37, N41
+  end_to_end_ratio: killed by N4, N5, N6, N7, N11, N38, N47
+  end_to_end_effective: killed by N18, N21, N22, N23, N46
+  the_partner_skip: killed by N28, N29, N30
+every TEST killed by at least one mutant

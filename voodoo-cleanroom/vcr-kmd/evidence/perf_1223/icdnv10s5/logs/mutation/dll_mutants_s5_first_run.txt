@@ -1,0 +1,51 @@
+# The FIRST run of dll_mutants_s5.py (2026-12-24), on the probe's first 28 S5 cases (23 P4) and the checker
+# of that time (ratio-line minimums far 4, incoherent 1, class tables 1). D7 and D11 survived it, and r_farB and
+# r_band were added to tools/nv10s5_probe.c for them; dll_mutants_s5.txt is the run on the final probe.
+# D9 survives both runs: equivalent (see dll_mutants_s5.txt's NOTE).
+D0 control: unmutated, must PASS: md5 81c2bf36d39cd54273cf90b5d7751e80 (PE and export time/checksum zeroed 9e3adba897f6d727050a7b85650c453c), tag ok; equal to the shipped DLL but for the PE and export time stamps and the checksum
+  S5 checker: PASSED as it must (0 FAIL line(s); first: -)
+D1 beta_max from the base level's indices only (the old value: a small level's entries not seen): md5 100f49f58f5f724ead232f15b681370b (PE and export time/checksum zeroed 4f79d968422a6d04e996459c3c6d9ae1), tag ok
+  S5 checker: KILLED (6 FAIL line(s); first: FAIL r5 r_mip: 0 draw(s), not 1)
+      also: FAIL r5d r_mip: 0 draw(s), not 1
+      also: FAIL r5r r_mip: 0 draw(s), not 1
+      also: FAIL r5 ratio line: far 3 < 4 (S5's cases alone)
+D2 H0 sampled over the slots, not through the call's index list (the old fxd3_mean_dir way): md5 772c47e4c0a2f96d4cd1f40c699c24c1 (PE and export time/checksum zeroed b57359c071dace03928e4b7fa01560b0), tag ok
+  S5 checker: KILLED (12 FAIL line(s); first: FAIL r5 r_l0 (ratio/0/2): the last palette sent (type 3) is not the rule's G table)
+      also: FAIL r5 r_keep (ratio/0/2): the last palette sent (type 3) is not the rule's G table
+      also: FAIL r5 r_garb (ratio/0/2): combines: TMU1's alpha is not its texture's (at 1); layout Y1010 (ST0 ST1 Q0 Q1); TMU0 reads a 64x64 format 2 table (FNV 42bf69e1), not the rule's 64x64 (FNV 50324d99); the last palette sent (
+      also: FAIL r5 k_aw (ratio/0/2): the last palette sent (type 3) is not the rule's G table
+D3 the partner skip never skips a P5: md5 8ca6b3811c950c99928c7642185260ff (PE and export time/checksum zeroed 4f8abaa6a8e0afdfd788035ac8c8103f), tag ok
+  S5 checker: KILLED (9 FAIL line(s); first: FAIL r5 k_p5: 1 draw(s), not 0 (the partner skip))
+      also: FAIL r5 k_p5b: 1 draw(s), not 0 (the partner skip)
+      also: FAIL r5d k_p5: 1 draw(s), not 0 (the partner skip)
+      also: FAIL r5d k_p5b: 1 draw(s), not 0 (the partner skip)
+D4 no draw cullable: md5 5ec7a216417be6f34568dbd598467d99 (PE and export time/checksum zeroed 2c814da88cc8a2082d178b09193dc127), tag ok
+  S5 checker: KILLED (24 FAIL line(s); first: FAIL r5 r_flat78: culled by the rule, 1 draw(s) recorded)
+      also: FAIL r5 r_cull: culled by the rule, 1 draw(s) recorded
+      also: FAIL r5 k_p5: 1 draw(s), not 0 (the partner skip)
+      also: FAIL r5 k_p5b: 1 draw(s), not 0 (the partner skip)
+D5 the ratio mode's hooks not put back after fxSetupDDPointers (the first build's bug): md5 0ce1d0f7495e84595ec86352fbcdc2de (PE and export time/checksum zeroed 11c0383d3d2dfcde787fae151fe0223d), tag ok
+  S5 checker: KILLED (12 FAIL line(s); first: FAIL r5 k_p5c: 0 draw(s), not 1 (the partner skip))
+      also: FAIL r5 r_resp1: 0 draw(s), not 1
+      also: FAIL r5 r_sub1: 0 draw(s), not 1
+      also: FAIL r5d k_p5c: 0 draw(s), not 1 (the partner skip)
+D6 a G table never kept (sent at every decision): md5 45a004eec733a48fcbd06b374d0f09ec (PE and export time/checksum zeroed 9a685a3f8192214925cf6e3aeb557a26), tag ok
+  S5 checker: KILLED (6 FAIL line(s); first: FAIL r5 r_keep (ratio/0/2): its G table was sent again (r_l0's, nothing between: kept))
+      also: FAIL r5d r_keep (ratio/0/2): its G table was sent again (r_l0's, nothing between: kept)
+      also: FAIL r5r r_keep (ratio/0/2): its G table was sent again (r_l0's, nothing between: kept)
+      also: FAIL r5 ratio line: gkept 0 < 1 (S5's cases alone)
+D7 every paletted map's effective lobe the 10-degree class: md5 82cf259db8cb59bc386ed5bc3f3ab029 (PE and export time/checksum zeroed 2dbfa44e1985009d051fcc8b1f7b89ed), tag ok
+  S5 checker: SURVIVED (0 FAIL line(s); first: -)
+D8 the 75-degree lobe drawn at x2 (the old value: G clipped at 2 at 70 degrees): md5 b4f265e9dc27d733fbf0dcb41e38d585 (PE and export time/checksum zeroed 0a12bd5640a78a320454ce9ddb176da5), tag ok
+  S5 checker: KILLED (3 FAIL line(s); first: FAIL r5 r_x4 (ratio/3/4): combines: TMU0's alpha at lobe 5, G 45: 2, not 4; vertex 8 (grid 32): destination 1 -> 0 recorded, 1 the model)
+      also: FAIL r5d r_x4 (ratio/3/4): combines: TMU0's alpha at lobe 5, G 45: 2, not 4; vertex 8 (grid 32): destination 1 -> 0 recorded, 1 the model
+      also: FAIL r5r r_x4 (ratio/3/4): combines: TMU0's alpha at lobe 5, G 45: 2, not 4; vertex 8 (grid 32): destination 1 -> 0 recorded, 1 the model
+D9 the G table sent to TMU0, not to the bump map's TMU1: md5 01d9e1c96bf8f17a3940643d39ae05d7 (PE and export time/checksum zeroed 62531fe1e48943b4192f88e229e68526), tag ok
+  S5 checker: SURVIVED (0 FAIL line(s); first: -)
+D10 the skip not ended by an alpha writer: md5 2225e87dbbea8090c2996ce4c0b47a0b (PE and export time/checksum zeroed 3db045267bf6dd11799c559de21a0ab5), tag ok
+  S5 checker: KILLED (3 FAIL line(s); first: FAIL r5 k_p5a: 0 draw(s), not 1 (the partner skip))
+      also: FAIL r5d k_p5a: 0 draw(s), not 1 (the partner skip)
+      also: FAIL r5r k_p5a: 0 draw(s), not 1 (the partner skip)
+D11 the cull's margin 0 (t = theta0 - beta - 31.4): md5 9219e76ecfae048f53a12f0dae79ddee (PE and export time/checksum zeroed 057dd328a79f0646ac27b8f6eb2142aa), tag ok
+  S5 checker: SURVIVED (0 FAIL line(s); first: -)
+TOTAL 11 mutants: S5's checker killed 8, 3 survived; D0 control: passed

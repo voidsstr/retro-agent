@@ -1,0 +1,18 @@
+D0 control: unmutated, must PASS: md5 4a3bd06ed358c647247e37a1de5e35fd (PE and export time/checksum zeroed 63d330ab4c065f70e1ef1d8818c5a2a5), tag ok; equal to the shipped DLL but for the PE and export time stamps and the checksum
+  S5 checker: PASSED as it must (0 FAIL line(s); first: -)
+D12 the effective draw's k the old tan 80 one for every class (5f1b383's fxnvr_k_eff): md5 c16a3ecc8c0158cdb861b5c775e847ca (PE and export time/checksum zeroed 6ca39d283d02b274e917d175015b1365), tag ok
+  S5 checker: KILLED (30 FAIL line(s); first: FAIL r5 r_far (eff/1): vertex 0 (grid 0): TMU0 s/w t/w q/w ['3.938179', '3.444823', '0.0175131'], not ['9.758693', '7.572686', '0.0175131'])
+      also: FAIL r5 r_mip (eff/1): vertex 0 (grid 0): TMU0 s/w t/w q/w ['3.938179', '3.444823', '0.0175131'], not ['9.758693', '7.572686', '0.0175131']
+      also: FAIL r5 r_inc (eff/0): vertex 0 (grid 0): TMU0 s/w t/w q/w ['14.6139', '12.83816', '0.109891'], not ['16.49352', '8.625431', '0.109891']
+      also: FAIL r5 r_unpal (eff/2): vertex 0 (grid 0): TMU0 s/w t/w q/w ['11.90069', '11.74526', '0.08856136'], not ['12.28472', '12.02362', '0.08856136']
+D13 every class table built over tan 80 (5f1b383's one half-width), its k still the class's: md5 30d41ebf5b5090b6d37fea65c0a13669 (PE and export time/checksum zeroed f7a9f1adb44bf3d894043231d97b141d), tag ok
+  S5 checker: KILLED (30 FAIL line(s); first: FAIL r5 r_far (eff/1): TMU0 reads a 256x256 format 2 table (FNV ea2a5b39), not the rule's 256x256 (FNV 58d59789))
+      also: FAIL r5 r_mip (eff/1): TMU0 reads a 256x256 format 2 table (FNV ea2a5b39), not the rule's 256x256 (FNV 58d59789)
+      also: FAIL r5 r_inc (eff/0): TMU0 reads a 256x256 format 2 table (FNV ea2a5b39), not the rule's 256x256 (FNV 58d59789)
+      also: FAIL r5 r_unpal (eff/2): TMU0 reads a 256x256 format 2 table (FNV 0a0617b5), not the rule's 256x256 (FNV 959148f1)
+D14 the class tables 64 x 64 (the design's side; the eval, built from the pin, says 256): md5 2f988623b8e35dc9fb4632d57eb51345 (PE and export time/checksum zeroed 104d8cef355b4ba2b42dce4439a344ff), tag ok
+  S5 checker: KILLED (33 FAIL line(s); first: FAIL r5 r_far (eff/1): TMU0 reads a 64x64 format 2 table (FNV 0c4fe9c5), not the rule's 256x256 (FNV 58d59789))
+      also: FAIL r5 r_mip (eff/1): TMU0 reads a 64x64 format 2 table (FNV 0c4fe9c5), not the rule's 256x256 (FNV 58d59789)
+      also: FAIL r5 r_inc (eff/0): TMU0 reads a 64x64 format 2 table (FNV 0c4fe9c5), not the rule's 256x256 (FNV 58d59789)
+      also: FAIL r5 r_unpal (eff/2): TMU0 reads a 64x64 format 2 table (FNV efbafd5d), not the rule's 256x256 (FNV 959148f1)
+TOTAL 3 mutants: S5's checker killed 3, 0 survived; D0 control: passed

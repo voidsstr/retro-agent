@@ -1,0 +1,56 @@
+nv10s5_trace_check (S5): nv10_trace_check.py's checks, the ratio mode's acts
+nv10_trace_check (S0e): exe DOOM3.exe, RETROGL_NV10=ratio, cap 1000 MB
+tail: capped
+records: C 3193895, D 374879, K 2041, N 319965, S 336264, T 1, X 15
+views (clears with the depth bit) 130, stencil-only clears (shadowed lights) 1776, light segments checked 1776
+combiner calls: CombinerInputNV 889616, CombinerOutputNV 507192, CombinerParameterfvNV 127211, CombinerParameteriNV 320229, Disable 4681, Enable 4682, FinalCombinerInputNV 1340281, GetIntegerv 3; with an earlier error pending (err=?): 205860, first at seq 2445445
+replay: 319965 N line(s), 5221565 field(s) compared and 24 seeded from them; chg judged on 3193888 call(s), 7 not judgeable (the state was unknown); 0 model reset(s); 0 field(s) compared at draws
+programs drawn (fixture pass, P3/P5 variant): P1 - x65216, P2 - x65216, P3/P5 ignore x127211, P4 - x62321
+programs set: P1 - x65216, P2 - x65216, P3/P5 ignore x127475, P4 - x62321; set without a draw: P3/P5 ignore x264; loop calls 127211
+fixture programs never drawn: A, P3/P5 modulate, P3/P5 inverse
+draws under combiners 319964 (combiners off 54915): kinds bump_l 65216, color 127211, falloff 65216, spec 62321; color ignore 127211; why s2 319964; act p1 65216, p2 62729, p2v 2487, p35 127211, zero 62321; soft 0; unclassified 0
+acts by kind: bump_l p2 x62729, bump_l p2v x2487, color p35 x127211, falloff p1 x65216, spec zero x62321
+state checked (design section 2): bump_l 65216, color 127211, falloff 65216, spec 62321
+lists (Enable..Disable, by depth kind and stencil function): list ALWAYS x1649, list GEQUAL x2595, translucent ALWAYS x437; draws list 311910, translucent 8054
+P2 primary colour: 0,0,0,1 x65216
+combiners off: shadow 21270; blend lights, unit-1 current: none; fog lights, depth: none
+combiners off with texgen (named | u0 | texgen | u1 | texgen | blend | depth):
+       176  - | cube | r:refl s:refl t:refl | off |  | on,DST_ALPHA,ONE | on,LEQUAL,1
+array strides (pass, array, GL stride, byte stride):
+     29946  bump_l tc0 stride 8 bytes 8
+     35270  bump_l tc0 stride 60 bytes 60
+     65216  bump_l tc1 stride 12 bytes 12
+     59413  color tc0 stride 8 bytes 8
+     67798  color tc0 stride 60 bytes 60
+     29507  spec tc0 stride 8 bytes 8
+     32814  spec tc0 stride 60 bytes 60
+     32814  spec tc1 stride 0 bytes 16
+     29507  spec tc1 stride 16 bytes 16
+totals line (whole run): draws 4332388: falloff 912716, bump_l 912716, spec 800067, amb 0, color 1706889 (modulate 0, inverse 0, ignore 1706889), unknown 0; soft 0, to software 0, other 0, unclassified 0, unknown programs none - capped trace: each count may only be below the totals line (the rest was not recorded)
+totals line stage: S4; programs line: drawn p1 912716, a 0, av 0, p35 1706889, p2 805314, p2v 107402; p4 line: drawn 0
+S5 (ratio mode): culled spec draws 0, culled color draws 0 (judged 0, of those parts of a cut call 0; after a window not judged 0); skips ended by an alpha writer 0, by a colour clear 0; colour clears with no alpha mask while armed 0; re-armed by another culled P4 0
+ratio line: none (no --totals, or none in it)
+CHECKS:
+  format      pass
+  errors      pass
+  programs    pass
+  replay      pass
+  kinds       FAIL x62321
+      seq 235: a spec draw (why s2, alpha only) drawn by S1's rule under an S4 totals line in the flat mode: S4 draws it with the lobe (p4)
+      seq 304: a spec draw (why s2, alpha only) drawn by S1's rule under an S4 totals line in the flat mode: S4 draws it with the lobe (p4)
+      seq 369: a spec draw (why s2, alpha only) drawn by S1's rule under an S4 totals line in the flat mode: S4 draws it with the lobe (p4)
+      seq 434: a spec draw (why s2, alpha only) drawn by S1's rule under an S4 totals line in the flat mode: S4 draws it with the lobe (p4)
+      seq 499: a spec draw (why s2, alpha only) drawn by S1's rule under an S4 totals line in the flat mode: S4 draws it with the lobe (p4)
+  state       pass
+  lists       pass
+  p2colour    pass
+  blendlight  pass
+  foglight    pass
+  lightlike   pass
+  totals      pass
+  s5acts      pass
+  s5skip      pass
+  s5ratio     FAIL x1
+      seq -: a ratio run with no "nv10 ratio" line after its totals line
+RESULT: FAIL (kinds, s5ratio)
+rc=1

@@ -1,0 +1,12 @@
+# The S5 review's margin sweep (2026-12-24): tests/native/test_icd_nv10_ratio.c, unchanged, built against copies of the pin
+# (tests/native/fxnvratio_pin.h = 30e2152's fxnvratio.h) that differ from it only in FXNVR_CULL_MARGIN (and the header comment
+# that cites this sweep). Each line is the_cull_against_doom3s_cube's result line for that margin; the shipped 2.0 is
+# logs/tests/native_ratio.txt. 'culled' counts the sweep's pairs the decision culls, and 'nvref lights' those of them lit.
+margin 1.0  (pin: 7 changed lines, test same): 2840 H at face edges, 78278 normal x H pairs near f's cut-off, 606 culled: nvref lights 530 (rounded cube), 0 (truncated); a 1-degree margin would cull 530 and 0 lit pairs, the continuous model 0
+margin 1.2  (pin: 7 changed lines, test same): 2840 H at face edges, 78278 normal x H pairs near f's cut-off, 102 culled: nvref lights 82 (rounded cube), 0 (truncated); a 1-degree margin would cull 530 and 0 lit pairs, the continuous model 0
+margin 1.25 (pin: 7 changed lines, test same): 2840 H at face edges, 78278 normal x H pairs near f's cut-off, 102 culled: nvref lights 82 (rounded cube), 0 (truncated); a 1-degree margin would cull 530 and 0 lit pairs, the continuous model 0
+margin 1.3  (pin: 7 changed lines, test same): 2840 H at face edges, 78278 normal x H pairs near f's cut-off, 0 culled: nvref lights 0 (rounded cube), 0 (truncated); a 1-degree margin would cull 530 and 0 lit pairs, the continuous model 0
+margin 1.35 (pin: 7 changed lines, test same): 2840 H at face edges, 78278 normal x H pairs near f's cut-off, 0 culled: nvref lights 0 (rounded cube), 0 (truncated); a 1-degree margin would cull 530 and 0 lit pairs, the continuous model 0
+margin 1.4  (pin: 7 changed lines, test same): 2840 H at face edges, 78278 normal x H pairs near f's cut-off, 0 culled: nvref lights 0 (rounded cube), 0 (truncated); a 1-degree margin would cull 530 and 0 lit pairs, the continuous model 0
+margin 1.5  (pin: 7 changed lines, test same): 2840 H at face edges, 78278 normal x H pairs near f's cut-off, 0 culled: nvref lights 0 (rounded cube), 0 (truncated); a 1-degree margin would cull 530 and 0 lit pairs, the continuous model 0
+margin 2.0  (the shipped pin): 2840 H at face edges, 78278 normal x H pairs near f's cut-off, 0 culled: nvref lights 0 (rounded cube), 0 (truncated); a 1-degree margin would cull 530 and 0 lit pairs, the continuous model 0
