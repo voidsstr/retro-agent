@@ -12,6 +12,53 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.109-border candidate — a bordered texture image keeps its interior instead of being refused (2026-12-24, built; host only, NOT RUN ON SILICON, not deployed)
+
+Fork branch `retro3dfx-0109-border`: `b27a0b4` on the 0.1.108 integration `15a6742`
+(`drivers/glide/fxddtex.c` only). Built **`95002e67`** (3,059,590 bytes, stamped
+`[voodoo-cleanroom 0.1.109-border]`, the same 195 imports as 0.1.108-int (`8a3216ff`), no SSE2;
+`~/.retro-fleet/v5-builds/icd0109border/`, MD5SUMS beside it).
+
+**Why.** Found by the NV10 / DOOM 3 stage 2 work. `fxIsTexSupported` returns GL_FALSE for any
+image with `Border > 0` (Glide has no border texels), so `fxDDTexImage2D` - and
+`fxDDTexImage1D` and swrast's `glCopyTexImage2D`, which reach it - called `_mesa_problem` and
+returned. The level kept no texels and no format, and a draw with it lost its texture. Mesa
+6.2 upstream has the same refusal.
+
+**What.** `fxStripTexBorder` does what Mesa's later drivers without hardware borders do
+(Gallium's `st_TexImage` `strip_texture_border`, later core Mesa's
+`Const.StripTextureBorder`). A copy of the unpack state is pointed at the first interior
+texel: `SkipPixels` and (2D) `SkipRows` + border, and `RowLength` = the bordered width when the
+caller left it 0. The width (and a 2D image's height) loses 2 x border, and the level's fields
+are set again as an unbordered level of the interior size. The format choice, the 8:1 rescale,
+the store, the generate-mipmap chain (which now gets border 0) and the download all see an
+ordinary level. The alternative, keeping the border and letting `FX_FALLBACK_TEXTURE_BORDER`
+draw in software, is exact GL and a software rasterizer on a Pentium III for every draw with
+that texture.
+
+**GL semantics given up.**
+- GL_CLAMP with GL_LINEAR blends with the BORDER TEXELS at an edge; here it samples the edge
+  texel, as GL_CLAMP_TO_EDGE does. That is what this driver already did for an unbordered
+  GL_CLAMP: `GL_TEXTURE_BORDER_COLOR` is "TO DO" in `fxDDTexParam` and GL_CLAMP /
+  GL_CLAMP_TO_BORDER map to `GR_TEXTURECLAMP_CLAMP`. GL_REPEAT and GL_CLAMP_TO_EDGE never
+  sample the border, so they lose nothing.
+- `glGetTexLevelParameter` reads `GL_TEXTURE_BORDER` 0 and `GL_TEXTURE_WIDTH`/`HEIGHT` the
+  interior size; `glGetTexImage` returns the interior.
+- A later `glTexSubImage`/`glCopyTexSubImage` that reaches into the border (an offset of -1,
+  or past the interior) is refused by Mesa's own bounds check with GL_INVALID_VALUE, because
+  the level's Border is 0 now. One inside the interior lands where it should: Mesa adds the
+  Border (now 0) to the offsets.
+- A mip chain that mixes bordered and unbordered levels, incomplete in GL, becomes complete.
+- Cube faces are untouched (their path returns before the strip).
+
+**Tests.** `tests/python/test_icd_border_real.py` (16) runs the true `fxddtex.c` over Mesa
+6.2's texture core on the host, exported at `b27a0b4` and at `15a6742`. Five cases: 2D RGBA, a
+wider client row, a 64x1 interior that the 8:1 rescale widens to 64x8, a GL_LUMINANCE source at
+alignment 1, and 1D. In each, the candidate stores exactly what an unbordered upload of the
+interior stores. The base stores nothing (the old value). Four mutants are RED: the strip
+removed, SkipRows not advanced, the fields not re-initialised, and a 1D image stripped
+vertically.
+
 ## 0.1.105 candidate — `RETROGL_TEXROUND`: 16-bit texels rounded for the texture unit's MSB replication, not truncated (2026-12-21, built; its gate on `.124` passed the same day, not deployed)
 
 Fork branch `retro3dfx-0105-texround`: `54b8096` (sources) and `088f007` (the build stamp), on
