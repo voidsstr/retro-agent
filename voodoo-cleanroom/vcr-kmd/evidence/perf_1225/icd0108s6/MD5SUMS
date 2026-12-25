@@ -1,0 +1,13 @@
+2a627af581df26de0f240320f9d9705a  opengl32_retail_v0.1.108-int_2a627af5.dll
+9d22d57bac1e19e9a56cec6be5d48449  .gitignore
+cbcb72f052d7d6f0a631a6e3127c3262  README.md
+deac1697dbccfbf44a9dab31fb7cf324  cells_s6.json
+2f147a66dc42b7f239e129d444109bf8  checks/dryrun.sh
+6a40cdde31a090af4a72f36468505659  cmp_s6.py
+7a4b859bb835ab89eecec199fe2c0f8e  d3cfg.py
+eb4de970de7e9fc606cc194271528875  d3shots_s6.py
+64d5d4fa5e3dfe7f40d9c48312d0bc56  dryrun.txt
+735be7cd56f9dfaf70c30377ef9ec279  icdpick_s6.py
+43e744839dbc627c89367c31c706d9c2  mkcells_s6.py
+f97e4bb812eceac978678983fe68880c  pieces_s6.txt
+79de08062f91bbfa5056300071eb0128  run_step.sh

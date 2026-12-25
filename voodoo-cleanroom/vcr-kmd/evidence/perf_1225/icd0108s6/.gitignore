@@ -1,0 +1,13 @@
+# the step's DLL, copied in by run_step.sh from the build archive (full md5 and tag checked) - never committed
+*.dll
+*.exe
+# DOOM 3's raw screenshots and any bitmap (every frame keeps its PNG)
+*.tga
+*.bmp
+# the kernel's ring as v56k_aa_round saves it: committed only as .xz (run_step.sh keep_rings: xz -k, then xz -t)
+ring_cfg5.txt
+# the arming file run_step.sh reads (README.md, "Arming it") - never committed
+READY
+# a dry run's plans (checks/dryrun.sh keeps its output in dryrun.txt)
+dryrun/
+__pycache__/
