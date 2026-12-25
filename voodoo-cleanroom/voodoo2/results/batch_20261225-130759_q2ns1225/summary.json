@@ -1,0 +1,592 @@
+{
+ "name": "q2ns1225",
+ "runner": "v2run",
+ "host": "192.168.1.243",
+ "port": 9898,
+ "when": "20261225-130759",
+ "stopped": null,
+ "reboot": false,
+ "needs_reboot": false,
+ "step": null,
+ "attended": null,
+ "hold": {
+  "mode": "job",
+  "by": "deployhold.py (voidsstr)",
+  "until": "2026-12-26 01:06:53",
+  "released": false,
+  "after": "held by deployhold.py (voidsstr) until 2026-12-26 01:06:53 (V2 runs pending (Q2 sound-off): keep autodeploy and gameindex off until they run)"
+ },
+ "config_cfg": {
+  "path": "E:\\GAMES\\Quake2Win9x\\baseq2\\config.cfg",
+  "before": {
+   "size": 3450,
+   "md5": "0483ad1f71b1a31f76ac3d5a79d39e36",
+   "gl_driver": "3dfxgl",
+   "pins_seen": {
+    "gl_ext_multitexture": "1",
+    "gl_ext_palettedtexture": "1",
+    "gl_ext_swapinterval": "1",
+    "gl_ext_compiled_vertex_array": "1",
+    "gl_ext_pointparameters": "1",
+    "gl_vertex_arrays": "0",
+    "gl_finish": "0",
+    "gl_texturemode": "GL_LINEAR_MIPMAP_NEAREST",
+    "gl_texturealphamode": "default",
+    "gl_texturesolidmode": "default",
+    "gl_modulate": "1",
+    "gl_shadows": "0"
+   },
+   "file": "config_before.cfg"
+  },
+  "after": {
+   "size": 3432,
+   "md5": "5424a8a2079312ece22d476a09ddad3a",
+   "gl_driver": "3dfxgl",
+   "pins_seen": {
+    "gl_ext_multitexture": "1",
+    "gl_ext_palettedtexture": "1",
+    "gl_ext_swapinterval": "1",
+    "gl_ext_compiled_vertex_array": "1",
+    "gl_ext_pointparameters": "1",
+    "gl_vertex_arrays": "0",
+    "gl_finish": "0",
+    "gl_texturemode": "GL_LINEAR_MIPMAP_NEAREST",
+    "gl_texturealphamode": "default",
+    "gl_texturesolidmode": "default",
+    "gl_modulate": "1",
+    "gl_shadows": "0"
+   },
+   "file": "config_after.cfg"
+  }
+ },
+ "box_initial": {
+  "when": "2026-12-25 13:08:00",
+  "game_dir": "E:\\GAMES\\Quake2Win9x",
+  "md5": {
+   "glide2x.dll": "cff8df2dc0681bf6608c34b6b32f42da",
+   "glide3x.dll": null,
+   "3dfxgl.dll": "4cfb7da7421ae4f7b919a1b9d30b5128"
+  },
+  "dlls": [
+   "3dfxgl.dll",
+   "glide2x.dll",
+   "ref_gl.dll",
+   "ref_soft.dll"
+  ]
+ },
+ "box_final": {
+  "when": "2026-12-25 13:21:49",
+  "game_dir": "E:\\GAMES\\Quake2Win9x",
+  "md5": {
+   "glide2x.dll": "cff8df2dc0681bf6608c34b6b32f42da",
+   "glide3x.dll": null,
+   "3dfxgl.dll": "4cfb7da7421ae4f7b919a1b9d30b5128"
+  },
+  "dlls": [
+   "3dfxgl.dll",
+   "glide2x.dll",
+   "ref_gl.dll",
+   "ref_soft.dll"
+  ],
+  "match": true,
+  "why": [],
+  "expected": null
+ },
+ "host_contacts": {
+  "lines": [
+   {
+    "t": 1798222095.964842,
+    "unit": "retro-gameindex",
+    "msg": "13:08:15 [192.168.1.243] deployhold.py (voidsstr) holds 192.168.1.243 until 2026-12-26 01:06:53 (V2 runs pending (Q2 sound-off): keep autodeploy and gameindex off until they run) - left alone this pas"
+   },
+   {
+    "t": 1798222395.964895,
+    "unit": "retro-gameindex",
+    "msg": "13:13:15 [192.168.1.243] deployhold.py (voidsstr) holds 192.168.1.243 until 2026-12-26 01:06:53 (V2 runs pending (Q2 sound-off): keep autodeploy and gameindex off until they run) - left alone this pas"
+   },
+   {
+    "t": 1798222460.156575,
+    "unit": "retro-chat-daemon",
+    "msg": "2026-12-25 13:14:20,156 [INFO] discovery: claimed 4 agents: ['192.168.1.124', '192.168.1.224', '192.168.1.243', '192.168.1.82']"
+   },
+   {
+    "t": 1798222695.965007,
+    "unit": "retro-gameindex",
+    "msg": "13:18:15 [192.168.1.243] deployhold.py (voidsstr) holds 192.168.1.243 until 2026-12-26 01:06:53 (V2 runs pending (Q2 sound-off): keep autodeploy and gameindex off until they run) - left alone this pas"
+   }
+  ],
+  "counts": {
+   "retro-gameindex": 3,
+   "retro-chat-daemon": 1
+  },
+  "source": "journalctl --user -u retro-gameindex -u retro-chat-daemon, lines naming 192.168.1.243; retro-gameindex is held off by deployhold, retro-chat-daemon is not (its PROMPT_WAIT long-poll every 30 s and its keepalive PING are not journaled)"
+ },
+ "cells": [
+  {
+   "cell": 1,
+   "label": "w",
+   "timing": false,
+   "run": "results/20261225-130800_w",
+   "rc": 0,
+   "fps": 29.5,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "512x384",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": {},
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": "no mglx staged: no step C is possible",
+   "runner": "v2run",
+   "start": 1798222080.2601912,
+   "end": 1798222167.86111,
+   "host_contacts": [
+    {
+     "t": 1798222095.964842,
+     "unit": "retro-gameindex",
+     "msg": "13:08:15 [192.168.1.243] deployhold.py (voidsstr) holds 192.168.1.243 until 2026-12-26 01:06:53 (V2 runs pending (Q2 sound-off): keep autodeploy and gameindex off until they run) - left alone this pas"
+    }
+   ]
+  },
+  {
+   "cell": 2,
+   "label": "r512_ours_a",
+   "timing": true,
+   "run": "results/20261225-130927_r512_ours_a",
+   "rc": 0,
+   "fps": 30.2,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "512x384",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": {},
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": "no mglx staged: no step C is possible",
+   "runner": "v2run",
+   "start": 1798222167.8612506,
+   "end": 1798222239.1875455,
+   "host_contacts": []
+  },
+  {
+   "cell": 3,
+   "label": "r512_kit_a",
+   "timing": true,
+   "run": "results/20261225-131039_r512_kit_a",
+   "rc": 0,
+   "fps": 30.0,
+   "glide": {
+    "glide2x.dll": "stock (SYSTEM)"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "512x384",
+   "note": null,
+   "error": null,
+   "wedged": null,
+   "prof": false,
+   "shots_got": [],
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": {},
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": "no mglx staged: no step C is possible",
+   "runner": "v2run",
+   "start": 1798222239.187666,
+   "end": 1798222293.9158695,
+   "host_contacts": []
+  },
+  {
+   "cell": 4,
+   "label": "r512_kit_b",
+   "timing": true,
+   "run": "results/20261225-131133_r512_kit_b",
+   "rc": 0,
+   "fps": 30.0,
+   "glide": {
+    "glide2x.dll": "stock (SYSTEM)"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "512x384",
+   "note": null,
+   "error": null,
+   "wedged": null,
+   "prof": false,
+   "shots_got": [],
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": {},
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": "no mglx staged: no step C is possible",
+   "runner": "v2run",
+   "start": 1798222293.9159884,
+   "end": 1798222340.6384213,
+   "host_contacts": []
+  },
+  {
+   "cell": 5,
+   "label": "r512_ours_b",
+   "timing": true,
+   "run": "results/20261225-131220_r512_ours_b",
+   "rc": 0,
+   "fps": 30.0,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "512x384",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": {},
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": "no mglx staged: no step C is possible",
+   "runner": "v2run",
+   "start": 1798222340.6385427,
+   "end": 1798222419.9065716,
+   "host_contacts": [
+    {
+     "t": 1798222395.964895,
+     "unit": "retro-gameindex",
+     "msg": "13:13:15 [192.168.1.243] deployhold.py (voidsstr) holds 192.168.1.243 until 2026-12-26 01:06:53 (V2 runs pending (Q2 sound-off): keep autodeploy and gameindex off until they run) - left alone this pas"
+    }
+   ]
+  },
+  {
+   "cell": 6,
+   "label": "r800_ours_a",
+   "timing": true,
+   "run": "results/20261225-131339_r800_ours_a",
+   "rc": 0,
+   "fps": 30.1,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "800x600",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": {},
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": "no mglx staged: no step C is possible",
+   "runner": "v2run",
+   "start": 1798222419.906702,
+   "end": 1798222491.1634958,
+   "host_contacts": [
+    {
+     "t": 1798222460.156575,
+     "unit": "retro-chat-daemon",
+     "msg": "2026-12-25 13:14:20,156 [INFO] discovery: claimed 4 agents: ['192.168.1.124', '192.168.1.224', '192.168.1.243', '192.168.1.82']"
+    }
+   ]
+  },
+  {
+   "cell": 7,
+   "label": "r800_kit_a",
+   "timing": true,
+   "run": "results/20261225-131451_r800_kit_a",
+   "rc": 0,
+   "fps": 30.3,
+   "glide": {
+    "glide2x.dll": "stock (SYSTEM)"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "800x600",
+   "note": null,
+   "error": null,
+   "wedged": null,
+   "prof": false,
+   "shots_got": [],
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": {},
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": "no mglx staged: no step C is possible",
+   "runner": "v2run",
+   "start": 1798222491.163621,
+   "end": 1798222537.863604,
+   "host_contacts": []
+  },
+  {
+   "cell": 8,
+   "label": "r800_kit_b",
+   "timing": true,
+   "run": "results/20261225-131537_r800_kit_b",
+   "rc": 0,
+   "fps": 30.5,
+   "glide": {
+    "glide2x.dll": "stock (SYSTEM)"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "800x600",
+   "note": null,
+   "error": null,
+   "wedged": null,
+   "prof": false,
+   "shots_got": [],
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": {},
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": "no mglx staged: no step C is possible",
+   "runner": "v2run",
+   "start": 1798222537.8637202,
+   "end": 1798222585.2361717,
+   "host_contacts": []
+  },
+  {
+   "cell": 9,
+   "label": "r800_ours_b",
+   "timing": true,
+   "run": "results/20261225-131625_r800_ours_b",
+   "rc": 0,
+   "fps": 30.3,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "800x600",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": {},
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": "no mglx staged: no step C is possible",
+   "runner": "v2run",
+   "start": 1798222585.2362955,
+   "end": 1798222640.4698987,
+   "host_contacts": []
+  },
+  {
+   "cell": 10,
+   "label": "r640_pal_a",
+   "timing": true,
+   "run": "results/20261225-131720_r640_pal_a",
+   "rc": 0,
+   "fps": 30.3,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": {
+    "gl_ext_palettedtexture": "1"
+   },
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": "no mglx staged: no step C is possible",
+   "runner": "v2run",
+   "start": 1798222640.470028,
+   "end": 1798222695.7451682,
+   "host_contacts": []
+  },
+  {
+   "cell": 11,
+   "label": "r640_nopal_a",
+   "timing": true,
+   "run": "results/20261225-131815_r640_nopal_a",
+   "rc": 0,
+   "fps": 30.2,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": {
+    "gl_ext_palettedtexture": "0"
+   },
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": "no mglx staged: no step C is possible",
+   "runner": "v2run",
+   "start": 1798222695.745308,
+   "end": 1798222751.0940337,
+   "host_contacts": [
+    {
+     "t": 1798222695.965007,
+     "unit": "retro-gameindex",
+     "msg": "13:18:15 [192.168.1.243] deployhold.py (voidsstr) holds 192.168.1.243 until 2026-12-26 01:06:53 (V2 runs pending (Q2 sound-off): keep autodeploy and gameindex off until they run) - left alone this pas"
+    }
+   ]
+  },
+  {
+   "cell": 12,
+   "label": "r640_nopal_b",
+   "timing": true,
+   "run": "results/20261225-131911_r640_nopal_b",
+   "rc": 0,
+   "fps": 30.1,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": {
+    "gl_ext_palettedtexture": "0"
+   },
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": "no mglx staged: no step C is possible",
+   "runner": "v2run",
+   "start": 1798222751.094163,
+   "end": 1798222798.4604366,
+   "host_contacts": []
+  },
+  {
+   "cell": 13,
+   "label": "r640_pal_b",
+   "timing": true,
+   "run": "results/20261225-131958_r640_pal_b",
+   "rc": 0,
+   "fps": 30.4,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": {
+    "gl_ext_palettedtexture": "1"
+   },
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": "no mglx staged: no step C is possible",
+   "runner": "v2run",
+   "start": 1798222798.4605775,
+   "end": 1798222845.79415,
+   "host_contacts": []
+  },
+  {
+   "cell": 14,
+   "label": "z_restore",
+   "timing": false,
+   "run": "results/20261225-132045_z_restore",
+   "rc": 0,
+   "fps": 26.2,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": "3Dfx Interactive Voodoo^2(tm)",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": [],
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": {},
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": "no mglx staged: no step C is possible",
+   "runner": "v2run",
+   "start": 1798222845.7942886,
+   "end": 1798222909.0577834,
+   "host_contacts": []
+  }
+ ]
+}

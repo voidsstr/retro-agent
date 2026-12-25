@@ -1,0 +1,221 @@
+{
+  "label": "z_restore",
+  "host": "192.168.1.243",
+  "port": 9898,
+  "when": "20261225-132045",
+  "game_dir": "E:\\GAMES\\Quake2Win9x",
+  "launched": true,
+  "step_c": false,
+  "attended": null,
+  "gl_driver": "3dfxgl",
+  "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+  },
+  "gl_dll": null,
+  "demo": "demo1",
+  "mode": "640x480",
+  "env": {},
+  "cvars": {
+    "s_khz": "22",
+    "s_primary": "0"
+  },
+  "late": {},
+  "shots": "",
+  "pins": {},
+  "hwprofile": {
+    "profile_hash": "7ce4428f9d839a08",
+    "profile_version": 1,
+    "hostname": "N5R5L9",
+    "agent_version": "1.106.2",
+    "reported_at": "2026-12-25 13:21:05",
+    "cpu": {
+      "vendor": "GenuineIntel",
+      "brand": "",
+      "family": 5,
+      "model": 2,
+      "stepping": 12,
+      "mhz": 165,
+      "mhz_source": "tsc",
+      "count": 1,
+      "feature_bits": 1,
+      "features": [
+        "fpu"
+      ]
+    },
+    "ram_mb": 63,
+    "gpu": {
+      "name": "Cirrus Logic 5436 PCI",
+      "pci_ven": "0x1013",
+      "pci_dev": "0x00AC",
+      "hardware_id": "PCI\\VEN_1013&DEV_00AC&SUBSYS_00000000&REV_00\\BUS_00&DEV_0F&FUNC_00",
+      "vram_mb": 0,
+      "driver_version": "",
+      "driver_date": " 4-23-1999",
+      "feature_level": "none",
+      "feature_level_num": 0,
+      "source": "EnumDisplayDevices(active)"
+    },
+    "os": {
+      "product": "Windows 98",
+      "version": "4.10.2222",
+      "service_pack": " A ",
+      "level": "win9x",
+      "level_num": 1
+    },
+    "host_policy": {
+      "modern": false,
+      "managed": true,
+      "games_only": false
+    },
+    "directx": {
+      "version": "4.07.00.0700",
+      "major": 7
+    },
+    "capabilities": {
+      "disc_mount": false,
+      "disc_mount_evidence": "",
+      "glide": true,
+      "glide_evidence": "PCI\\VEN_121A&DEV_0002&SUBSYS_00000000&REV_02\\BUS_00&DEV_03&FUNC_00",
+      "bits": 2
+    },
+    "display": {
+      "width": 800,
+      "height": 600,
+      "bpp": 16,
+      "panel_w": 800,
+      "panel_h": 600,
+      "panel_source": "registry",
+      "edid_w": 0,
+      "edid_h": 0,
+      "panel_hz": 0,
+      "panel_digital": 0,
+      "panel_name": ""
+    },
+    "disk": [
+      {
+        "root": "C:\\",
+        "free_mb": 315,
+        "total_mb": 1220
+      },
+      {
+        "root": "D:\\",
+        "free_mb": 3693,
+        "total_mb": 4016
+      },
+      {
+        "root": "E:\\",
+        "free_mb": 56521,
+        "total_mb": 72277
+      }
+    ],
+    "video_cards": [
+      {
+        "instance": "0000",
+        "name": "Cirrus Logic 5436 PCI",
+        "pci_ven": "0x1013",
+        "pci_dev": "0x00AC",
+        "hardware_id": "PCI\\VEN_1013&DEV_00AC",
+        "driver_version": "",
+        "driver_date": " 4-23-1999",
+        "attached_to_desktop": true
+      }
+    ],
+    "accelerators": [
+      {
+        "device_key": "VEN_121A&DEV_0002&SUBSYS_00000000&REV_02",
+        "pci_ven": "0x121A",
+        "pci_dev": "0x0002",
+        "description": "Voodoo2 3D Accelerator",
+        "count": 1
+      }
+    ],
+    "network": {
+      "interfaces": [
+        {
+          "description": "ELNK3 Ethernet Adapter",
+          "mac": "00-A0-24-B9-E9-FB",
+          "ipv4": [
+            "192.168.1.243"
+          ]
+        }
+      ],
+      "source": "GetAdaptersInfo"
+    },
+    "ipx": {
+      "state": "active",
+      "mechanism": "win98se_template",
+      "winsock": true,
+      "installed": true,
+      "net": "00000000",
+      "node": "00a024b9e9fb",
+      "frame": "802.2"
+    }
+  },
+  "step_c_guard": {
+    "source": null,
+    "transport_exports": null,
+    "mglx_staged": false,
+    "may_run": true,
+    "verdict": "no mglx staged: no step C is possible"
+  },
+  "chat_client": {
+    "running": false,
+    "pids": [],
+    "vm_pids": [],
+    "image": "RETRO_CHAT.EXE",
+    "left_running": true,
+    "why": "left running: a console program - on Win98 a PROCKILL of one orphans its DOS VM (WINOA386.MOD), after which Windows will not shut down or restart until someone is at the box (agent 1.85.4, agent/src/handlers.c; .243, 2026-12-23). Its polls wait parked in the agent",
+    "windows": [],
+    "after": {
+      "running": false,
+      "pids": [],
+      "vm_pids": []
+    }
+  },
+  "windows_before": [
+    {
+      "kind": "shell",
+      "hwnd": "00000104",
+      "title": "Program Manager",
+      "class": "Progman",
+      "pid": 4294856407
+    }
+  ],
+  "game_local_before": {
+    "glide2x.dll": {
+      "size": 238606,
+      "md5": "cff8df2dc0681bf6608c34b6b32f42da"
+    }
+  },
+  "nextserver": "quit",
+  "dialogs_before": [],
+  "vm_frames": [],
+  "renderer": "3Dfx Interactive Voodoo^2(tm)",
+  "mode_ran": "640x480",
+  "wall_s": 56.1,
+  "frames": 688,
+  "seconds": 26.3,
+  "fps": 26.2,
+  "quit": "exited",
+  "dialogs_after": [],
+  "trace_lines": 250,
+  "wedged": [],
+  "shots_got": [],
+  "unverified": [],
+  "game_local_after": {
+    "glide2x.dll": {
+      "size": 238606,
+      "md5": "cff8df2dc0681bf6608c34b6b32f42da"
+    }
+  },
+  "dos_box_sweep": "not run: v2run closes, answers and types into no window (the review of 2026-12-23, A); a window that is not the job's stops the batch instead",
+  "windows_after": [
+    {
+      "kind": "shell",
+      "hwnd": "00000104",
+      "title": "Program Manager",
+      "class": "Progman",
+      "pid": 4294856407
+    }
+  ]
+}

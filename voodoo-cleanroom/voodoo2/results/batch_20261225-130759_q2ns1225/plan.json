@@ -1,0 +1,233 @@
+{
+ "name": "q2ns1225",
+ "why": "q2ns1225 (2026-12-25): the Voodoo 2 lane's open Quake II cells against the period P166 figures (26.7 fps demo1 640x480), all with SOUND OFF (s_initsound 0, as [S2]): 512x384 and 800x600, each ABBA ours (out/glide2x_v2.dll = cff8df2d, the build deployed on .243 since 2026-12-23) against 3dfx's 3.02.02 kit (stock); then 640x480 ours with 8-bit paletted textures on against off (gl_ext_palettedtexture 1/0 through --pin: config.cfg is put back after each run; ABBA). Over the MiniGL (3dfxgl), demo1. z_restore puts the staged sound settings (s_khz 22, s_primary 0). Copy our build to out/ first (the md5 pin refuses anything else).",
+ "md5": {
+  "out/glide2x_v2.dll": "cff8df2dc0681bf6608c34b6b32f42da"
+ },
+ "common": [
+  "--game-dir",
+  "E:\\GAMES\\Quake2Win9x"
+ ],
+ "cells": [
+  {
+   "label": "w",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--mode",
+    "512x384"
+   ]
+  },
+  {
+   "label": "r512_ours_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--mode",
+    "512x384"
+   ]
+  },
+  {
+   "label": "r512_kit_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0",
+    "--mode",
+    "512x384"
+   ]
+  },
+  {
+   "label": "r512_kit_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0",
+    "--mode",
+    "512x384"
+   ]
+  },
+  {
+   "label": "r512_ours_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--mode",
+    "512x384"
+   ]
+  },
+  {
+   "label": "r800_ours_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--mode",
+    "800x600"
+   ]
+  },
+  {
+   "label": "r800_kit_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0",
+    "--mode",
+    "800x600"
+   ]
+  },
+  {
+   "label": "r800_kit_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "stock",
+    "--cvar",
+    "s_initsound=0",
+    "--mode",
+    "800x600"
+   ]
+  },
+  {
+   "label": "r800_ours_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--mode",
+    "800x600"
+   ]
+  },
+  {
+   "label": "r640_pal_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--mode",
+    "640x480",
+    "--pin",
+    "gl_ext_palettedtexture=1"
+   ]
+  },
+  {
+   "label": "r640_nopal_a",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--mode",
+    "640x480",
+    "--pin",
+    "gl_ext_palettedtexture=0"
+   ]
+  },
+  {
+   "label": "r640_nopal_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--mode",
+    "640x480",
+    "--pin",
+    "gl_ext_palettedtexture=0"
+   ]
+  },
+  {
+   "label": "r640_pal_b",
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_initsound=0",
+    "--mode",
+    "640x480",
+    "--pin",
+    "gl_ext_palettedtexture=1"
+   ]
+  },
+  {
+   "label": "z_restore",
+   "timing": false,
+   "args": [
+    "--gl-driver",
+    "3dfxgl",
+    "--dll3",
+    "keep",
+    "--dll",
+    "out/glide2x_v2.dll",
+    "--cvar",
+    "s_khz=22",
+    "--cvar",
+    "s_primary=0"
+   ]
+  }
+ ]
+}

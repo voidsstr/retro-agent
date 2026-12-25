@@ -13,6 +13,7 @@ How this list was made:
 
 - **The shadow FIFO's P2 measured on `.124`: NO-GO, the line is closed** (`vcr-kmd/evidence/perf_1224/glide094n_p2/`, run 12:01-13:03, one boot, cfg 5). RtCW's pairs -0.44 % (95 % -1.27 to +0.39), Quake III -3.97 %, TSE -4.44 %, Unreal Gold -8.07 %; Quake II frames the same; 0 Glide errors; box put back. P3 is not built; the default stays off.
 - **The Voodoo 2's GLQuake and Unreal Gold period targets are beaten on `.243`** (vsync off; GLQuake sound off). GLQuake demo1: ours 63.7, kit 64.1 against 60.5 - vsync on costs 9.8 fps. Unreal Gold's flyby: ours 17.40, kit 17.17 against 17.06 (sound off); with sound, ours 13.43 against the kit's 13.14.
+- **Quake II on `.243` is CPU-bound at every mode** (sound off, demo1, MiniGL): about 30 fps at 512x384, 640x480 and 800x600, on our Glide 2 and 3dfx's kit alike (within 0.3 fps), and 8-bit paletted textures change nothing. So item 12's 800x600 launcher switch is free on speed; it still waits on your look at the monitor.
 - **`.124` was put back by hand** (12:00): the S6a waiter had given up at 08:01 while the box was off (it also counts DAEMON Tools' `daemon.exe` as in use). System ICD and game-local copies `aa5b20e2`, DOOM 3's key intact, box state as before (`perf_1223/icdnv10s6a/*_1225.txt`).
 
 ## Closed on 2026-12-24
@@ -454,7 +455,7 @@ Unproven:
 
   | title | fair target | `.243` today | next run |
   |---|---|---|---|
-  | Quake II `demo1` | 26.7 (second check 25.8) | beaten with sound off: ours 30.2, 3dfx's kit 30.4 | running 2026-12-25: `voodoo2/plans/q2ns1225.json` (512x384 and 800x600 sound off, ours against the kit ABBA; 640x480 8-bit textures on/off) |
+  | Quake II `demo1` | 26.7 (second check 25.8) | beaten with sound off at every mode (2026-12-25, `voodoo2/results/batch_20261225-130759_q2ns1225`, ABBA): 512x384 ours 30.1 / kit 30.0, 800x600 ours 30.2 / kit 30.4, 640x480 8-bit textures on 30.35 / off 30.15 - the P166 is the limit, so 800x600 and the palette cost nothing | - |
   | GLQuake `demo1`, `-nosound` | 60.5 | **beaten 2026-12-25** (`voodoo2/results/glq_nosound_1224/20261225-120205`, vsync off): ours 63.7 (+5.2 %), 3dfx's kit 64.1 (+6.0 %); vsync on 54.3 - every earlier run had it on | - |
   | Unreal Gold, `timedemo 1` cycle 2 | 17.06 | **beaten 2026-12-25** (`voodoo2/results/batch_20261225-122205_ue1p1224`, ABBA): sound off ours 17.40 (+2.0 %), 3dfx's kit 17.17 (+0.6 %); sound on ours 13.43, kit 13.14 | - |
   | Incoming game index, `-nosound` | 23.02 | never run; Direct3D, so it rates the box | needs DAEMON Tools on `.243` |
