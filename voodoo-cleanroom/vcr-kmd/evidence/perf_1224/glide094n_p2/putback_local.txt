@@ -1,0 +1,1 @@
+LOCAL: no v56k_aa_round.py or v56k_bench.py of /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2 runs on this host

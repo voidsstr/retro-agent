@@ -1,0 +1,22 @@
+P2 (FX_GLIDE_SHADOWFIFO=1) against off, per title [fps]; the prediction is predict_p2.py's `built` arm (094n's cap and L), central A, within the tolerance, and over the five NO-GO calibrations [I]
+q3_16  m0 154.6 / 154.6 / 154.3  m1 148.4 / 148.3 / 148.4  change -3.97 % (pairs -3.97 +- 0.13 % sd, 3 of them, 95 % -4.29 to -3.65); off arm's range 0.19 % (drift, a diagnostic)  | predicted +0.52 % (within -3.90 to +1.05, NO-GO -3.32 to -2.43)
+       split (sites / forced / sync) measured 87.6 / 8.7 / 3.7 % over 3 m1 cell(s), predicted 93.4 / 2.5 / 4.1 %: FAIL (the site share must lie in 89.4-97.5 %: the calibrations' range +- 2); 3406919 trickle copies, 46668 slow copies of 3422131 timed (the feedback; 1.4 % - far above 0 is itself a sign of world B)
+       bytes a frame 258 KB against P1's mode-2 cells' 258 KB: ok (+0.0 %, 10 % allowed; the stream is the same in every mode - beyond it, a log missed bytes or the ICD moved on)
+       the trickle's own timing: 373 cycles a copy, 236 beyond its stores at 3746.4 MB/s - A-like (<= 350 cycles a copy beyond its stores) [a second reading of the world, independent of fps; it includes any bus stall the feedback flags]
+rt16   m0 100.9 / 103.3 / 102.6 / 104 / 103.8  m1 101 / 102.7 / 103 / 102.8 / 102.8  change -0.45 % (pairs -0.44 +- 0.67 % sd, 5 of them, 95 % -1.27 to +0.39); off arm's range 3.01 % (drift, a diagnostic)  | predicted +5.16 % (within -0.08 to +5.54, NO-GO -0.08 to +0.53)
+       at the as-built cost copy call +100 cycles: predicted +4.65 % (NO-GO -0.70 to +0.05)
+       at the as-built cost copy call +200 cycles: predicted +4.32 % (NO-GO -1.38 to -0.55)
+       at the as-built cost copy call +200 cycles, site check 60: predicted +3.92 % (NO-GO -1.74 to -0.91)
+       at the as-built cost copy call +300 cycles: predicted +3.75 % (NO-GO -2.06 to -1.24)
+       split (sites / forced / sync) measured 65.3 / 33.1 / 1.5 % over 5 m1 cell(s), predicted 77.2 / 21.6 / 1.2 %: FAIL (the site share must lie in 70.9-84.8 %: the calibrations' range +- 2); 2794358 trickle copies, 113787 slow copies of 2838027 timed (the feedback; 4.0 % - far above 0 is itself a sign of world B)
+       bytes a frame 807 KB against P1's mode-2 cells' 807 KB: ok (+0.0 %, 10 % allowed; the stream is the same in every mode - beyond it, a log missed bytes or the ICD moved on)
+       the trickle's own timing: 643 cycles a copy, 425 beyond its stores at 3746.4 MB/s - between A and B (350-450) [a second reading of the world, independent of fps; it includes any bus stall the feedback flags]
+tse    m0 51.1 / 51.1 / 51.1  m1 48.9 / 48.8 / 48.8  change -4.44 % (pairs -4.44 +- 0.11 % sd, 3 of them, 95 % -4.72 to -4.16); off arm's range 0.00 % (drift, a diagnostic)  | predicted +0.00 % (within -4.47 to +0.38, NO-GO -4.04 to -3.18)
+       split (sites / forced / sync) measured 93.6 / 5.3 / 1.1 % over 3 m1 cell(s), predicted 91.5 / 7.9 / 0.6 %: ok (the site share must lie in 86.1-96.9 %: the calibrations' range +- 2); 59928017 trickle copies, 2026783 slow copies of 60659252 timed (the feedback; 3.3 % - far above 0 is itself a sign of world B)
+       the trickle's own timing: 375 cycles a copy, 257 beyond its stores at 3746.4 MB/s - A-like (<= 350 cycles a copy beyond its stores) [a second reading of the world, independent of fps; it includes any bus stall the feedback flags]
+ug     m0 180.32 / 181.06  m1 166.4 / 165.81  change -8.07 % (pairs -8.07 +- 0.50 % sd, 2 of them, 95 % -12.54 to -3.60); off arm's range 0.41 % (drift, a diagnostic)  | predicted -2.42 % (within -9.23 to -1.87, NO-GO -9.23 to -8.19)
+       split (sites / forced / sync) measured 99.2 / 0.0 / 0.7 % over 2 m1 cell(s), predicted 99.8 / 0.0 / 0.2 %: ok (the site share must lie in 97.8-101.9 %: the calibrations' range +- 2); 136568085 trickle copies, 1320331 slow copies of 136691545 timed (the feedback; 1.0 % - far above 0 is itself a sign of world B)
+       the trickle's own timing: 185 cycles a copy, 138 beyond its stores at 3746.4 MB/s - A-like (<= 350 cycles a copy beyond its stores) [a second reading of the world, independent of fps; it includes any bus stall the feedback flags]
+RtCW, which world (the ABBA pairs): NO-GO (pairs -0.44 %, 95 % -1.27 to +0.39: <= +1.5 %, the interval below +3 %): the copy call is expensive - close the shadow-FIFO line
+RtCW, the per-copy cost: between A and B (350-450)
+P2: 2 split(s) beyond or missing (speed reported, not judged)

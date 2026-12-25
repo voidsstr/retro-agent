@@ -1,0 +1,1 @@
+RUNNING: no game and no vcr-kmd tool on 192.168.1.124

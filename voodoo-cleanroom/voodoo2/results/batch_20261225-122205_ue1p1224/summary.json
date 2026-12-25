@@ -1,0 +1,1044 @@
+{
+ "name": "ue1p1224",
+ "runner": "ue1run",
+ "host": "192.168.1.243",
+ "port": 9898,
+ "when": "20261225-122205",
+ "stopped": null,
+ "reboot": false,
+ "needs_reboot": false,
+ "step": null,
+ "attended": null,
+ "hold": {
+  "mode": "own",
+  "by": "v2batch.py pid 2577191 (ue1p1224)",
+  "until": "2026-12-25 13:21:16",
+  "released": true,
+  "after": "no hold"
+ },
+ "config_cfg": {
+  "path": "E:\\GAMES\\UnrealGold\\System\\User.ini",
+  "before": {
+   "size": 5528,
+   "md5": "b532260a023c63d68eda60beb6887d8c",
+   "file": "user_ini_before.ini"
+  },
+  "after": {
+   "size": 5528,
+   "md5": "b532260a023c63d68eda60beb6887d8c",
+   "file": "user_ini_after.ini"
+  }
+ },
+ "box_initial": {
+  "when": "2026-12-25 12:26:07",
+  "game_dir": "E:\\GAMES\\UnrealGold\\System",
+  "md5": {
+   "glide2x.dll": null,
+   "glide3x.dll": null,
+   "3dfxspl2.dll": "08a1b06fe2fee5a1e3b33f1d71b84705"
+  },
+  "dlls": [
+   "3DfxSpl2.dll",
+   "Core.dll",
+   "D3DDrv.dll",
+   "Editor.dll",
+   "Engine.dll",
+   "Fire.dll",
+   "Galaxy.dll",
+   "GlideDrv.dll",
+   "IpDrv.dll",
+   "MSVCRT.dll",
+   "MeTaLDrv.dll",
+   "OpenGlDrv.dll",
+   "Render.dll",
+   "SoftDrv.dll",
+   "UPak.dll",
+   "WinDrv.dll",
+   "Window.dll"
+  ]
+ },
+ "box_final": {
+  "when": "2026-12-25 13:05:12",
+  "game_dir": "E:\\GAMES\\UnrealGold\\System",
+  "md5": {
+   "glide2x.dll": null,
+   "glide3x.dll": null,
+   "3dfxspl2.dll": "08a1b06fe2fee5a1e3b33f1d71b84705"
+  },
+  "dlls": [
+   "3DfxSpl2.dll",
+   "Core.dll",
+   "D3DDrv.dll",
+   "Editor.dll",
+   "Engine.dll",
+   "Fire.dll",
+   "Galaxy.dll",
+   "GlideDrv.dll",
+   "IpDrv.dll",
+   "MSVCRT.dll",
+   "MeTaLDrv.dll",
+   "OpenGlDrv.dll",
+   "Render.dll",
+   "SoftDrv.dll",
+   "UPak.dll",
+   "WinDrv.dll",
+   "Window.dll"
+  ],
+  "match": true,
+  "why": [],
+  "expected": {
+   "glide2x.dll": null,
+   "glide3x.dll": null
+  }
+ },
+ "host_contacts": {
+  "lines": [
+   {
+    "t": 1798219395.964171,
+    "unit": "retro-gameindex",
+    "msg": "12:23:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 13:12:05 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+   },
+   {
+    "t": 1798219399.825502,
+    "unit": "retro-chat-daemon",
+    "msg": "2026-12-25 12:23:19,825 [INFO] discovery: claimed 4 agents: ['192.168.1.124', '192.168.1.224', '192.168.1.243', '192.168.1.82']"
+   },
+   {
+    "t": 1798219695.964197,
+    "unit": "retro-gameindex",
+    "msg": "12:28:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 12:46:07 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+   },
+   {
+    "t": 1798219995.964359,
+    "unit": "retro-gameindex",
+    "msg": "12:33:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 12:50:01 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+   },
+   {
+    "t": 1798220011.892062,
+    "unit": "retro-chat-daemon",
+    "msg": "2026-12-25 12:33:31,891 [INFO] discovery: claimed 4 agents: ['192.168.1.124', '192.168.1.224', '192.168.1.243', '192.168.1.82']"
+   },
+   {
+    "t": 1798220295.964426,
+    "unit": "retro-gameindex",
+    "msg": "12:38:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 12:57:49 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+   },
+   {
+    "t": 1798220595.964482,
+    "unit": "retro-gameindex",
+    "msg": "12:43:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 13:01:44 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+   },
+   {
+    "t": 1798220623.959355,
+    "unit": "retro-chat-daemon",
+    "msg": "2026-12-25 12:43:43,959 [INFO] discovery: claimed 4 agents: ['192.168.1.124', '192.168.1.224', '192.168.1.243', '192.168.1.82']"
+   },
+   {
+    "t": 1798220895.964512,
+    "unit": "retro-gameindex",
+    "msg": "12:48:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 13:05:38 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+   },
+   {
+    "t": 1798221195.964623,
+    "unit": "retro-gameindex",
+    "msg": "12:53:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 13:09:33 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+   },
+   {
+    "t": 1798221236.027814,
+    "unit": "retro-chat-daemon",
+    "msg": "2026-12-25 12:53:56,027 [INFO] discovery: claimed 4 agents: ['192.168.1.124', '192.168.1.224', '192.168.1.243', '192.168.1.82']"
+   },
+   {
+    "t": 1798221495.96472,
+    "unit": "retro-gameindex",
+    "msg": "12:58:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 13:17:22 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+   },
+   {
+    "t": 1798221795.964711,
+    "unit": "retro-gameindex",
+    "msg": "13:03:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 13:21:16 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+   },
+   {
+    "t": 1798221848.088588,
+    "unit": "retro-chat-daemon",
+    "msg": "2026-12-25 13:04:08,088 [INFO] discovery: claimed 4 agents: ['192.168.1.124', '192.168.1.224', '192.168.1.243', '192.168.1.82']"
+   }
+  ],
+  "counts": {
+   "retro-gameindex": 9,
+   "retro-chat-daemon": 5
+  },
+  "source": "journalctl --user -u retro-gameindex -u retro-chat-daemon, lines naming 192.168.1.243; retro-gameindex is held off by deployhold, retro-chat-daemon is not (its PROMPT_WAIT long-poll every 30 s and its keepalive PING are not journaled)"
+ },
+ "cells": [
+  {
+   "cell": 1,
+   "label": "w_stock_ns",
+   "timing": false,
+   "run": "results/20261225-122607_w_stock_ns",
+   "rc": 0,
+   "fps": 17.416639,
+   "glide": {
+    "glide2x.dll": "stock (SYSTEM)"
+   },
+   "gl_driver": null,
+   "renderer": "GlideDrv",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": null,
+   "prof": false,
+   "shots_got": null,
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": null,
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": null,
+   "runner": "ue1run",
+   "start": 1798219567.5636535,
+   "end": 1798219801.08176,
+   "arm": "stock",
+   "sound": "off",
+   "res": "640x480",
+   "vsync": "off",
+   "cycles": [
+    {
+     "n": 1,
+     "fps": 17.839153,
+     "frames": 926,
+     "seconds": 51.908291
+    },
+    {
+     "n": 2,
+     "fps": 17.416639,
+     "frames": 904,
+     "seconds": 51.904388
+    },
+    {
+     "n": 3,
+     "fps": 17.581215,
+     "frames": 912,
+     "seconds": 51.87355
+    }
+   ],
+   "cycle2_fps": 17.416639,
+   "warm": {
+    "cycles": [
+     2,
+     3
+    ],
+    "frames": 1816,
+    "seconds": 103.778,
+    "fps": 17.499
+   },
+   "target_fps": 17.06,
+   "gap_fps": 0.357,
+   "gap_pct": 2.1,
+   "accepted": true,
+   "refusals": [],
+   "period_comparable": {
+    "ok": true,
+    "why": [],
+    "sound": "off - [S2] does not state its sound; both are measured"
+   },
+   "glide2x_md5": "33688d39d219b8531397665d5d57e455",
+   "glide2x_is_kit": true,
+   "banner_expected": "2.56.00.0459",
+   "cpu_mhz": 165,
+   "ram_mb": 63,
+   "host_contacts": [
+    {
+     "t": 1798219695.964197,
+     "unit": "retro-gameindex",
+     "msg": "12:28:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 12:46:07 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+    }
+   ]
+  },
+  {
+   "cell": 2,
+   "label": "ue1_stock_ns_a",
+   "timing": true,
+   "run": "results/20261225-123001_ue1_stock_ns_a",
+   "rc": 0,
+   "fps": 17.11253,
+   "glide": {
+    "glide2x.dll": "stock (SYSTEM)"
+   },
+   "gl_driver": null,
+   "renderer": "GlideDrv",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": null,
+   "prof": false,
+   "shots_got": null,
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": null,
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": null,
+   "runner": "ue1run",
+   "start": 1798219801.0820892,
+   "end": 1798220035.2922904,
+   "arm": "stock",
+   "sound": "off",
+   "res": "640x480",
+   "vsync": "off",
+   "cycles": [
+    {
+     "n": 1,
+     "fps": 17.354109,
+     "frames": 902,
+     "seconds": 51.976166
+    },
+    {
+     "n": 2,
+     "fps": 17.11253,
+     "frames": 887,
+     "seconds": 51.833366
+    },
+    {
+     "n": 3,
+     "fps": 17.312496,
+     "frames": 900,
+     "seconds": 51.985573
+    }
+   ],
+   "cycle2_fps": 17.11253,
+   "warm": {
+    "cycles": [
+     2,
+     3
+    ],
+    "frames": 1787,
+    "seconds": 103.819,
+    "fps": 17.213
+   },
+   "target_fps": 17.06,
+   "gap_fps": 0.053,
+   "gap_pct": 0.3,
+   "accepted": true,
+   "refusals": [],
+   "period_comparable": {
+    "ok": true,
+    "why": [],
+    "sound": "off - [S2] does not state its sound; both are measured"
+   },
+   "glide2x_md5": "33688d39d219b8531397665d5d57e455",
+   "glide2x_is_kit": true,
+   "banner_expected": "2.56.00.0459",
+   "cpu_mhz": 165,
+   "ram_mb": 63,
+   "host_contacts": [
+    {
+     "t": 1798219995.964359,
+     "unit": "retro-gameindex",
+     "msg": "12:33:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 12:50:01 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+    },
+    {
+     "t": 1798220011.892062,
+     "unit": "retro-chat-daemon",
+     "msg": "2026-12-25 12:33:31,891 [INFO] discovery: claimed 4 agents: ['192.168.1.124', '192.168.1.224', '192.168.1.243', '192.168.1.82']"
+    }
+   ]
+  },
+  {
+   "cell": 3,
+   "label": "ue1_ours_ns_a",
+   "timing": true,
+   "run": "results/20261225-123355_ue1_ours_ns_a",
+   "rc": 0,
+   "fps": 17.490473,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+   },
+   "gl_driver": null,
+   "renderer": "GlideDrv",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": null,
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": null,
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": null,
+   "runner": "ue1run",
+   "start": 1798220035.2926192,
+   "end": 1798220269.94616,
+   "arm": "ours",
+   "sound": "off",
+   "res": "640x480",
+   "vsync": "off",
+   "cycles": [
+    {
+     "n": 1,
+     "fps": 17.829481,
+     "frames": 925,
+     "seconds": 51.880363
+    },
+    {
+     "n": 2,
+     "fps": 17.490473,
+     "frames": 907,
+     "seconds": 51.856804
+    },
+    {
+     "n": 3,
+     "fps": 17.669222,
+     "frames": 918,
+     "seconds": 51.95475
+    }
+   ],
+   "cycle2_fps": 17.490473,
+   "warm": {
+    "cycles": [
+     2,
+     3
+    ],
+    "frames": 1825,
+    "seconds": 103.812,
+    "fps": 17.58
+   },
+   "target_fps": 17.06,
+   "gap_fps": 0.43,
+   "gap_pct": 2.5,
+   "accepted": true,
+   "refusals": [],
+   "period_comparable": {
+    "ok": true,
+    "why": [],
+    "sound": "off - [S2] does not state its sound; both are measured"
+   },
+   "glide2x_md5": "cff8df2dc0681bf6608c34b6b32f42da",
+   "glide2x_is_kit": false,
+   "banner_expected": "2.56",
+   "cpu_mhz": 165,
+   "ram_mb": 63,
+   "host_contacts": []
+  },
+  {
+   "cell": 4,
+   "label": "ue1_ours_ns_b",
+   "timing": true,
+   "run": "results/20261225-123749_ue1_ours_ns_b",
+   "rc": 0,
+   "fps": 17.301142,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+   },
+   "gl_driver": null,
+   "renderer": "GlideDrv",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": null,
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": null,
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": null,
+   "runner": "ue1run",
+   "start": 1798220269.9464862,
+   "end": 1798220504.819982,
+   "arm": "ours",
+   "sound": "off",
+   "res": "640x480",
+   "vsync": "off",
+   "cycles": [
+    {
+     "n": 1,
+     "fps": 17.700464,
+     "frames": 918,
+     "seconds": 51.863045
+    },
+    {
+     "n": 2,
+     "fps": 17.301142,
+     "frames": 899,
+     "seconds": 51.961891
+    },
+    {
+     "n": 3,
+     "fps": 17.441355,
+     "frames": 905,
+     "seconds": 51.888168
+    }
+   ],
+   "cycle2_fps": 17.301142,
+   "warm": {
+    "cycles": [
+     2,
+     3
+    ],
+    "frames": 1804,
+    "seconds": 103.85,
+    "fps": 17.371
+   },
+   "target_fps": 17.06,
+   "gap_fps": 0.241,
+   "gap_pct": 1.4,
+   "accepted": true,
+   "refusals": [],
+   "period_comparable": {
+    "ok": true,
+    "why": [],
+    "sound": "off - [S2] does not state its sound; both are measured"
+   },
+   "glide2x_md5": "cff8df2dc0681bf6608c34b6b32f42da",
+   "glide2x_is_kit": false,
+   "banner_expected": "2.56",
+   "cpu_mhz": 165,
+   "ram_mb": 63,
+   "host_contacts": [
+    {
+     "t": 1798220295.964426,
+     "unit": "retro-gameindex",
+     "msg": "12:38:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 12:57:49 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+    }
+   ]
+  },
+  {
+   "cell": 5,
+   "label": "ue1_stock_ns_b",
+   "timing": true,
+   "run": "results/20261225-124144_ue1_stock_ns_b",
+   "rc": 0,
+   "fps": 17.220945,
+   "glide": {
+    "glide2x.dll": "stock (SYSTEM)"
+   },
+   "gl_driver": null,
+   "renderer": "GlideDrv",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": null,
+   "prof": false,
+   "shots_got": null,
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": null,
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": null,
+   "runner": "ue1run",
+   "start": 1798220504.8203135,
+   "end": 1798220738.9849856,
+   "arm": "stock",
+   "sound": "off",
+   "res": "640x480",
+   "vsync": "off",
+   "cycles": [
+    {
+     "n": 1,
+     "fps": 17.563847,
+     "frames": 911,
+     "seconds": 51.867908
+    },
+    {
+     "n": 2,
+     "fps": 17.220945,
+     "frames": 894,
+     "seconds": 51.913525
+    },
+    {
+     "n": 3,
+     "fps": 17.428141,
+     "frames": 905,
+     "seconds": 51.927513
+    }
+   ],
+   "cycle2_fps": 17.220945,
+   "warm": {
+    "cycles": [
+     2,
+     3
+    ],
+    "frames": 1799,
+    "seconds": 103.841,
+    "fps": 17.325
+   },
+   "target_fps": 17.06,
+   "gap_fps": 0.161,
+   "gap_pct": 0.9,
+   "accepted": true,
+   "refusals": [],
+   "period_comparable": {
+    "ok": true,
+    "why": [],
+    "sound": "off - [S2] does not state its sound; both are measured"
+   },
+   "glide2x_md5": "33688d39d219b8531397665d5d57e455",
+   "glide2x_is_kit": true,
+   "banner_expected": "2.56.00.0459",
+   "cpu_mhz": 165,
+   "ram_mb": 63,
+   "host_contacts": [
+    {
+     "t": 1798220595.964482,
+     "unit": "retro-gameindex",
+     "msg": "12:43:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 13:01:44 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+    },
+    {
+     "t": 1798220623.959355,
+     "unit": "retro-chat-daemon",
+     "msg": "2026-12-25 12:43:43,959 [INFO] discovery: claimed 4 agents: ['192.168.1.124', '192.168.1.224', '192.168.1.243', '192.168.1.82']"
+    }
+   ]
+  },
+  {
+   "cell": 6,
+   "label": "w_stock_snd",
+   "timing": false,
+   "run": "results/20261225-124539_w_stock_snd",
+   "rc": 0,
+   "fps": 13.334966,
+   "glide": {
+    "glide2x.dll": "stock (SYSTEM)"
+   },
+   "gl_driver": null,
+   "renderer": "GlideDrv",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": null,
+   "prof": false,
+   "shots_got": null,
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": null,
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": null,
+   "runner": "ue1run",
+   "start": 1798220738.985305,
+   "end": 1798220973.1693587,
+   "arm": "stock",
+   "sound": "on",
+   "res": "640x480",
+   "vsync": "off",
+   "cycles": [
+    {
+     "n": 1,
+     "fps": 13.718159,
+     "frames": 711,
+     "seconds": 51.829113
+    },
+    {
+     "n": 2,
+     "fps": 13.334966,
+     "frames": 692,
+     "seconds": 51.893646
+    },
+    {
+     "n": 3,
+     "fps": 13.463703,
+     "frames": 700,
+     "seconds": 51.991638
+    }
+   ],
+   "cycle2_fps": 13.334966,
+   "warm": {
+    "cycles": [
+     2,
+     3
+    ],
+    "frames": 1392,
+    "seconds": 103.885,
+    "fps": 13.399
+   },
+   "target_fps": 17.06,
+   "gap_fps": -3.725,
+   "gap_pct": -21.8,
+   "accepted": true,
+   "refusals": [],
+   "period_comparable": {
+    "ok": true,
+    "why": [],
+    "sound": "on - [S2] does not state its sound; both are measured"
+   },
+   "glide2x_md5": "33688d39d219b8531397665d5d57e455",
+   "glide2x_is_kit": true,
+   "banner_expected": "2.56.00.0459",
+   "cpu_mhz": 165,
+   "ram_mb": 63,
+   "host_contacts": [
+    {
+     "t": 1798220895.964512,
+     "unit": "retro-gameindex",
+     "msg": "12:48:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 13:05:38 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+    }
+   ]
+  },
+  {
+   "cell": 7,
+   "label": "ue1_stock_snd_a",
+   "timing": true,
+   "run": "results/20261225-124933_ue1_stock_snd_a",
+   "rc": 0,
+   "fps": 13.247192,
+   "glide": {
+    "glide2x.dll": "stock (SYSTEM)"
+   },
+   "gl_driver": null,
+   "renderer": "GlideDrv",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": null,
+   "prof": false,
+   "shots_got": null,
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": null,
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": null,
+   "runner": "ue1run",
+   "start": 1798220973.1696794,
+   "end": 1798221207.6662192,
+   "arm": "stock",
+   "sound": "on",
+   "res": "640x480",
+   "vsync": "off",
+   "cycles": [
+    {
+     "n": 1,
+     "fps": 13.510036,
+     "frames": 700,
+     "seconds": 51.813332
+    },
+    {
+     "n": 2,
+     "fps": 13.247192,
+     "frames": 688,
+     "seconds": 51.935532
+    },
+    {
+     "n": 3,
+     "fps": 13.359945,
+     "frames": 694,
+     "seconds": 51.94632
+    }
+   ],
+   "cycle2_fps": 13.247192,
+   "warm": {
+    "cycles": [
+     2,
+     3
+    ],
+    "frames": 1382,
+    "seconds": 103.882,
+    "fps": 13.304
+   },
+   "target_fps": 17.06,
+   "gap_fps": -3.813,
+   "gap_pct": -22.3,
+   "accepted": true,
+   "refusals": [],
+   "period_comparable": {
+    "ok": true,
+    "why": [],
+    "sound": "on - [S2] does not state its sound; both are measured"
+   },
+   "glide2x_md5": "33688d39d219b8531397665d5d57e455",
+   "glide2x_is_kit": true,
+   "banner_expected": "2.56.00.0459",
+   "cpu_mhz": 165,
+   "ram_mb": 63,
+   "host_contacts": [
+    {
+     "t": 1798221195.964623,
+     "unit": "retro-gameindex",
+     "msg": "12:53:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 13:09:33 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+    }
+   ]
+  },
+  {
+   "cell": 8,
+   "label": "ue1_ours_snd_a",
+   "timing": true,
+   "run": "results/20261225-125327_ue1_ours_snd_a",
+   "rc": 0,
+   "fps": 13.39294,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+   },
+   "gl_driver": null,
+   "renderer": "GlideDrv",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": null,
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": null,
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": null,
+   "runner": "ue1run",
+   "start": 1798221207.6665547,
+   "end": 1798221442.1560817,
+   "arm": "ours",
+   "sound": "on",
+   "res": "640x480",
+   "vsync": "off",
+   "cycles": [
+    {
+     "n": 1,
+     "fps": 13.669359,
+     "frames": 709,
+     "seconds": 51.867828
+    },
+    {
+     "n": 2,
+     "fps": 13.39294,
+     "frames": 695,
+     "seconds": 51.893013
+    },
+    {
+     "n": 3,
+     "fps": 13.57784,
+     "frames": 704,
+     "seconds": 51.84919
+    }
+   ],
+   "cycle2_fps": 13.39294,
+   "warm": {
+    "cycles": [
+     2,
+     3
+    ],
+    "frames": 1399,
+    "seconds": 103.742,
+    "fps": 13.485
+   },
+   "target_fps": 17.06,
+   "gap_fps": -3.667,
+   "gap_pct": -21.5,
+   "accepted": true,
+   "refusals": [],
+   "period_comparable": {
+    "ok": true,
+    "why": [],
+    "sound": "on - [S2] does not state its sound; both are measured"
+   },
+   "glide2x_md5": "cff8df2dc0681bf6608c34b6b32f42da",
+   "glide2x_is_kit": false,
+   "banner_expected": "2.56",
+   "cpu_mhz": 165,
+   "ram_mb": 63,
+   "host_contacts": [
+    {
+     "t": 1798221236.027814,
+     "unit": "retro-chat-daemon",
+     "msg": "2026-12-25 12:53:56,027 [INFO] discovery: claimed 4 agents: ['192.168.1.124', '192.168.1.224', '192.168.1.243', '192.168.1.82']"
+    }
+   ]
+  },
+  {
+   "cell": 9,
+   "label": "ue1_ours_snd_b",
+   "timing": true,
+   "run": "results/20261225-125722_ue1_ours_snd_b",
+   "rc": 0,
+   "fps": 13.469859,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 cff8df2dc0681bf6608c34b6b32f42da"
+   },
+   "gl_driver": null,
+   "renderer": "GlideDrv",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": null,
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": null,
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": null,
+   "runner": "ue1run",
+   "start": 1798221442.1564105,
+   "end": 1798221676.878563,
+   "arm": "ours",
+   "sound": "on",
+   "res": "640x480",
+   "vsync": "off",
+   "cycles": [
+    {
+     "n": 1,
+     "fps": 13.703215,
+     "frames": 710,
+     "seconds": 51.81266
+    },
+    {
+     "n": 2,
+     "fps": 13.469859,
+     "frames": 699,
+     "seconds": 51.893639
+    },
+    {
+     "n": 3,
+     "fps": 13.640066,
+     "frames": 708,
+     "seconds": 51.905907
+    }
+   ],
+   "cycle2_fps": 13.469859,
+   "warm": {
+    "cycles": [
+     2,
+     3
+    ],
+    "frames": 1407,
+    "seconds": 103.8,
+    "fps": 13.555
+   },
+   "target_fps": 17.06,
+   "gap_fps": -3.59,
+   "gap_pct": -21.0,
+   "accepted": true,
+   "refusals": [],
+   "period_comparable": {
+    "ok": true,
+    "why": [],
+    "sound": "on - [S2] does not state its sound; both are measured"
+   },
+   "glide2x_md5": "cff8df2dc0681bf6608c34b6b32f42da",
+   "glide2x_is_kit": false,
+   "banner_expected": "2.56",
+   "cpu_mhz": 165,
+   "ram_mb": 63,
+   "host_contacts": [
+    {
+     "t": 1798221495.96472,
+     "unit": "retro-gameindex",
+     "msg": "12:58:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 13:17:22 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+    }
+   ]
+  },
+  {
+   "cell": 10,
+   "label": "ue1_stock_snd_b",
+   "timing": true,
+   "run": "results/20261225-130116_ue1_stock_snd_b",
+   "rc": 0,
+   "fps": 13.037544,
+   "glide": {
+    "glide2x.dll": "stock (SYSTEM)"
+   },
+   "gl_driver": null,
+   "renderer": "GlideDrv",
+   "mode_ran": "640x480",
+   "note": null,
+   "error": null,
+   "wedged": null,
+   "prof": false,
+   "shots_got": null,
+   "unverified": [],
+   "gl_dll_md5": null,
+   "mglx": null,
+   "pins": null,
+   "dialogs_after": [],
+   "quit": "exited",
+   "glreset": null,
+   "step_c_guard": null,
+   "runner": "ue1run",
+   "start": 1798221676.8788896,
+   "end": 1798221910.9292002,
+   "arm": "stock",
+   "sound": "on",
+   "res": "640x480",
+   "vsync": "off",
+   "cycles": [
+    {
+     "n": 1,
+     "fps": 13.413066,
+     "frames": 696,
+     "seconds": 51.889702
+    },
+    {
+     "n": 2,
+     "fps": 13.037544,
+     "frames": 675,
+     "seconds": 51.773556
+    },
+    {
+     "n": 3,
+     "fps": 13.205435,
+     "frames": 685,
+     "seconds": 51.872581
+    }
+   ],
+   "cycle2_fps": 13.037544,
+   "warm": {
+    "cycles": [
+     2,
+     3
+    ],
+    "frames": 1360,
+    "seconds": 103.646,
+    "fps": 13.122
+   },
+   "target_fps": 17.06,
+   "gap_fps": -4.022,
+   "gap_pct": -23.6,
+   "accepted": true,
+   "refusals": [],
+   "period_comparable": {
+    "ok": true,
+    "why": [],
+    "sound": "on - [S2] does not state its sound; both are measured"
+   },
+   "glide2x_md5": "33688d39d219b8531397665d5d57e455",
+   "glide2x_is_kit": true,
+   "banner_expected": "2.56.00.0459",
+   "cpu_mhz": 165,
+   "ram_mb": 63,
+   "host_contacts": [
+    {
+     "t": 1798221795.964711,
+     "unit": "retro-gameindex",
+     "msg": "13:03:15 [192.168.1.243] v2batch.py pid 2577191 (ue1p1224) holds 192.168.1.243 until 2026-12-25 13:21:16 (batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cl"
+    },
+    {
+     "t": 1798221848.088588,
+     "unit": "retro-chat-daemon",
+     "msg": "2026-12-25 13:04:08,088 [INFO] discovery: claimed 4 agents: ['192.168.1.124', '192.168.1.224', '192.168.1.243', '192.168.1.82']"
+    }
+   ]
+  }
+ ]
+}

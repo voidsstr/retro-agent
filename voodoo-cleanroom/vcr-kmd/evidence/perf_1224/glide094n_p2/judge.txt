@@ -1,0 +1,47 @@
+  ok   cells_rt    rt16_warm        m0  
+  ok   cells_rt    rt16_m0_1        m0  
+  ok   cells_rt    rt16_m1_1        m1  
+  ok   cells_rt    rt16_m1_2        m1  
+  ok   cells_rt    rt16_m0_2        m0  
+  ok   cells_rt    rt16_m0_3        m0  
+  ok   cells_rt    rt16_m1_3        m1  
+  ok   cells_rt    rt16_m1_4        m1  
+  ok   cells_rt    rt16_m0_4        m0  
+  ok   cells_rt    rt16_m0_5        m0  
+  ok   cells_rt    rt16_m1_5        m1  
+  ok   cells_q3    q3_16_warm       m0  
+  ok   cells_q3    q3_16_m0_1       m0  
+  ok   cells_q3    q3_16_m1_1       m1  
+  ok   cells_q3    q3_16_m1_2       m1  
+  ok   cells_q3    q3_16_m0_2       m0  
+  ok   cells_q3    q3_16_m0_3       m0  
+  ok   cells_q3    q3_16_m1_3       m1  
+  ok   cells_tse   tse_warm         m0  
+  ok   cells_tse   tse_m0_1         m0  
+  ok   cells_tse   tse_m1_1         m1  
+  ok   cells_tse   tse_m1_2         m1  
+  ok   cells_tse   tse_m0_2         m0  
+  ok   cells_tse   tse_m0_3         m0  
+  ok   cells_tse   tse_m1_3         m1  
+  ok   cells_ue1   ug_warm          m0  
+  ok   cells_ue1   ug_m0_1          m0  
+  ok   cells_ue1   ug_m1_1          m1  
+  ok   cells_ue1   ug_m1_2          m1  
+  ok   cells_ue1   ug_m0_2          m0  
+  ok   shots       shot_quake2_m0_1 m0  
+  ok   shots       shot_quake2_m1_1 m1  
+  ok   shots       shot_quake2_m1_2 m1  
+  ok   shots       shot_quake2_m0_2 m0  
+  ok   shots       shot_quake2_m0_3 m0  
+  ok   shots       shot_quake2_m1_3 m1  
+  ok   frames of rt16: 421 in all 11 cell(s), each of which recorded a count
+  ok   frames of q3_16: 1260 in all 7 cell(s), each of which recorded a count
+  --   frames of tse: none recorded - not judged (a flyby, or no count)
+  --   frames of ug: 16301, 16361, 17458, 17467, 17518 - not judged (a flyby, or no count)
+JUDGE: every cell proves its arm, ran, loaded 415b3dda and lost no frame
+UNPROVEN ON SILICON by this step (host-only, retro-agent tests/):
+  - drawing inside an LFB lock window (the write-through): no cell draws while a lock is held [V host: h5_shadowfifo.c]
+  - a lost context (alt-tab): no cell drives one [V host: h5_shadowfifo.c's lost phase, in mode 1 too]
+  - the model's L and BW against the bus while the chip renders: the log's slow_copies counts the feedback, nothing here measures the posted buffers [I]
+  - a transient ordering fault: every capture is taken after a drain and an idle wait [I]
+  - the transport hand-out and a second fullscreen context: no title here does either [V host: the glue harness]

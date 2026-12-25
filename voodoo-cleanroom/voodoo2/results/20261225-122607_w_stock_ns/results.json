@@ -1,0 +1,507 @@
+{
+  "label": "w_stock_ns",
+  "host": "192.168.1.243",
+  "port": 9898,
+  "when": "20261225-122607",
+  "game_dir": "E:\\GAMES\\UnrealGold",
+  "arm": "stock",
+  "sound": "off",
+  "vsync": "off",
+  "res": "640x480",
+  "cycles_asked": 3,
+  "env": {},
+  "trace": "C:\\V2\\T.LOG",
+  "quiet_for": 225.0,
+  "timeout": 525.0,
+  "renderer": "GlideDrv",
+  "gl_driver": null,
+  "launched": true,
+  "accepted": true,
+  "fps": 17.416639,
+  "cycle2_fps": 17.416639,
+  "target_fps": 17.06,
+  "target_source": "[S2] Phil's Computer Lab (2014-07), Pentium 166: Unreal 2.26, timedemo 1, cycle #2, defaults, Glide 16-bit, vsync off; sound not stated",
+  "unverified": [],
+  "bat": [
+    "@echo off",
+    "rem written per run by voodoo-cleanroom/voodoo2/ue1run.py",
+    "set FX_V2_TRACE=C:\\V2\\T.LOG",
+    "E:",
+    "cd \\GAMES\\UnrealGold\\System",
+    "Unreal.exe Unreal.unr -INI=V2UE1.INI -EXEC=V2T19567.TXT -nosound"
+  ],
+  "hwprofile": {
+    "profile_hash": "7ce4428f9d839a08",
+    "profile_version": 1,
+    "hostname": "N5R5L9",
+    "agent_version": "1.106.2",
+    "reported_at": "2026-12-25 12:26:27",
+    "cpu": {
+      "vendor": "GenuineIntel",
+      "brand": "",
+      "family": 5,
+      "model": 2,
+      "stepping": 12,
+      "mhz": 165,
+      "mhz_source": "tsc",
+      "count": 1,
+      "feature_bits": 1,
+      "features": [
+        "fpu"
+      ]
+    },
+    "ram_mb": 63,
+    "gpu": {
+      "name": "Cirrus Logic 5436 PCI",
+      "pci_ven": "0x1013",
+      "pci_dev": "0x00AC",
+      "hardware_id": "PCI\\VEN_1013&DEV_00AC&SUBSYS_00000000&REV_00\\BUS_00&DEV_0F&FUNC_00",
+      "vram_mb": 0,
+      "driver_version": "",
+      "driver_date": " 4-23-1999",
+      "feature_level": "none",
+      "feature_level_num": 0,
+      "source": "EnumDisplayDevices(active)"
+    },
+    "os": {
+      "product": "Windows 98",
+      "version": "4.10.2222",
+      "service_pack": " A ",
+      "level": "win9x",
+      "level_num": 1
+    },
+    "host_policy": {
+      "modern": false,
+      "managed": true,
+      "games_only": false
+    },
+    "directx": {
+      "version": "4.07.00.0700",
+      "major": 7
+    },
+    "capabilities": {
+      "disc_mount": false,
+      "disc_mount_evidence": "",
+      "glide": true,
+      "glide_evidence": "PCI\\VEN_121A&DEV_0002&SUBSYS_00000000&REV_02\\BUS_00&DEV_03&FUNC_00",
+      "bits": 2
+    },
+    "display": {
+      "width": 800,
+      "height": 600,
+      "bpp": 16,
+      "panel_w": 800,
+      "panel_h": 600,
+      "panel_source": "registry",
+      "edid_w": 0,
+      "edid_h": 0,
+      "panel_hz": 0,
+      "panel_digital": 0,
+      "panel_name": ""
+    },
+    "disk": [
+      {
+        "root": "C:\\",
+        "free_mb": 331,
+        "total_mb": 1220
+      },
+      {
+        "root": "D:\\",
+        "free_mb": 3693,
+        "total_mb": 4016
+      },
+      {
+        "root": "E:\\",
+        "free_mb": 56521,
+        "total_mb": 72277
+      }
+    ],
+    "video_cards": [
+      {
+        "instance": "0000",
+        "name": "Cirrus Logic 5436 PCI",
+        "pci_ven": "0x1013",
+        "pci_dev": "0x00AC",
+        "hardware_id": "PCI\\VEN_1013&DEV_00AC",
+        "driver_version": "",
+        "driver_date": " 4-23-1999",
+        "attached_to_desktop": true
+      }
+    ],
+    "accelerators": [
+      {
+        "device_key": "VEN_121A&DEV_0002&SUBSYS_00000000&REV_02",
+        "pci_ven": "0x121A",
+        "pci_dev": "0x0002",
+        "description": "Voodoo2 3D Accelerator",
+        "count": 1
+      }
+    ],
+    "network": {
+      "interfaces": [
+        {
+          "description": "ELNK3 Ethernet Adapter",
+          "mac": "00-A0-24-B9-E9-FB",
+          "ipv4": [
+            "192.168.1.243"
+          ]
+        }
+      ],
+      "source": "GetAdaptersInfo"
+    },
+    "ipx": {
+      "state": "active",
+      "mechanism": "win98se_template",
+      "winsock": true,
+      "installed": true,
+      "net": "00000000",
+      "node": "00a024b9e9fb",
+      "frame": "802.2"
+    }
+  },
+  "deployhold": {
+    "by": "v2batch.py pid 2577191 (ue1p1224)",
+    "until": "2026-12-25 12:46:07",
+    "why": "batch ue1p1224 -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cleanroom/voodoo2/results/batch_20261225-122205_ue1p1224"
+  },
+  "gamesync": {
+    "state": "done",
+    "percent": 100,
+    "titles_done": 179,
+    "titles_total": 228,
+    "titles_skipped": 0,
+    "titles_gated": 49,
+    "mb_done": 24723,
+    "mb_total": 24723,
+    "mbps": 0.0,
+    "current_title": "Kingpin",
+    "current_file": "CDFIND9.EXE",
+    "failed_files": 0,
+    "failed_file": "",
+    "elapsed_s": 245,
+    "provisioned": true,
+    "files_written": 4,
+    "shortcuts_changed": 0,
+    "gameres_changed": 4,
+    "gameres_kept": 7,
+    "gameres_verify_wrong": 0,
+    "gameres_verify_absent": 0,
+    "qbinds_written": 0,
+    "qbinds_not_executed": 0,
+    "dx_installed": 0,
+    "dx_failed": 0,
+    "dx_reboot_pending": false,
+    "since_progress_s": 0,
+    "stalled_s": 0,
+    "starved_s": 0,
+    "cpu_busy_pct": -1,
+    "new_image": false,
+    "dest": "E:\\GAMES",
+    "message": "complete - 179 title(s)"
+  },
+  "chat_client": {
+    "running": false,
+    "pids": [],
+    "vm_pids": [],
+    "image": "RETRO_CHAT.EXE",
+    "left_running": true,
+    "why": "left running: a console program - on Win98 a PROCKILL of one orphans its DOS VM (WINOA386.MOD), after which Windows will not shut down or restart until someone is at the box (agent 1.85.4, agent/src/handlers.c; .243, 2026-12-23). Its polls wait parked in the agent",
+    "windows": [],
+    "after": {
+      "running": false,
+      "pids": [],
+      "vm_pids": []
+    }
+  },
+  "windows_before": [
+    {
+      "kind": "shell",
+      "hwnd": "00000104",
+      "title": "Program Manager",
+      "class": "Progman",
+      "pid": 4294856407
+    }
+  ],
+  "default_ini": {
+    "size": 8764,
+    "md5": "37ea958c97c5c4c710984ebfb0354c56",
+    "library": true
+  },
+  "run_ini": {
+    "name": "V2UE1.INI",
+    "changes": [
+      {
+        "section": "Engine.Engine",
+        "key": "GameRenderDevice",
+        "value": "GlideDrv.GlideRenderDevice",
+        "default": "D3DDrv.D3DRenderDevice"
+      },
+      {
+        "section": "Engine.Engine",
+        "key": "WindowedRenderDevice",
+        "value": "GlideDrv.GlideRenderDevice",
+        "default": "SoftDrv.SoftwareRenderDevice"
+      },
+      {
+        "section": "Engine.Engine",
+        "key": "RenderDevice",
+        "value": "GlideDrv.GlideRenderDevice",
+        "default": "D3DDrv.D3DRenderDevice"
+      },
+      {
+        "section": "WinDrv.WindowsClient",
+        "key": "FullscreenViewportX",
+        "value": "640",
+        "default": "1024"
+      },
+      {
+        "section": "WinDrv.WindowsClient",
+        "key": "FullscreenViewportY",
+        "value": "480",
+        "default": "768"
+      },
+      {
+        "section": "WinDrv.WindowsClient",
+        "key": "FullscreenColorBits",
+        "value": "16",
+        "default": "32"
+      },
+      {
+        "section": "WinDrv.WindowsClient",
+        "key": "StartupFullscreen",
+        "value": "True",
+        "default": "True"
+      },
+      {
+        "section": "GlideDrv.GlideRenderDevice",
+        "key": "DisableVSync",
+        "value": "True",
+        "default": null
+      }
+    ],
+    "md5": "c4f586e644405b26b124eba42f055548"
+  },
+  "exec_file": {
+    "name": "V2T19567.TXT",
+    "text": "timedemo 1 0 3"
+  },
+  "glide_registry": {
+    "Software\\3Dfx Interactive\\Voodoo2\\Glide": {
+      "values": [
+        {
+          "name": "(Default)",
+          "type": "REG_SZ",
+          "data": ""
+        },
+        {
+          "name": "SSTV2_RGAMMA",
+          "type": "REG_SZ",
+          "data": "1.30"
+        },
+        {
+          "name": "SSTV2_GGAMMA",
+          "type": "REG_SZ",
+          "data": "1.30"
+        },
+        {
+          "name": "SSTV2_BGAMMA",
+          "type": "REG_SZ",
+          "data": "1.30"
+        }
+      ],
+      "subkeys": []
+    },
+    "Software\\3Dfx Interactive\\Voodoo2": {
+      "values": [
+        {
+          "name": "(Default)",
+          "type": "REG_SZ",
+          "data": ""
+        }
+      ],
+      "subkeys": [
+        "D3D",
+        "Glide",
+        "PropPage"
+      ]
+    }
+  },
+  "glide": {
+    "glide2x.dll": "stock (SYSTEM)"
+  },
+  "glide2x_md5": "33688d39d219b8531397665d5d57e455",
+  "glide2x_is_kit": true,
+  "banner_expected": "2.56.00.0459",
+  "system_before": {
+    "GLIDE2X.DLL": null,
+    "3DFXSPL2.DLL": {
+      "size": 1105408,
+      "md5": "08a1b06fe2fee5a1e3b33f1d71b84705"
+    },
+    "V2UE1.INI": null,
+    "V2T19567.TXT": null
+  },
+  "user_ini": {
+    "before": {
+      "size": 5528,
+      "md5": "b532260a023c63d68eda60beb6887d8c"
+    },
+    "after_run": {
+      "size": 5528,
+      "md5": "b532260a023c63d68eda60beb6887d8c"
+    },
+    "after": {
+      "size": 5528,
+      "md5": "b532260a023c63d68eda60beb6887d8c"
+    }
+  },
+  "running_ini": {
+    "before": null,
+    "after_run": null
+  },
+  "unreal_log_before": {
+    "size": 8192,
+    "md5": "d345d09073155ef910650e955a4d4316"
+  },
+  "dialogs_before": [],
+  "contacts_s": [
+    225.1,
+    225.1
+  ],
+  "contacts_while_running": [],
+  "gone_at_s": 225.1,
+  "quit": "exited",
+  "dialogs_after": [],
+  "log": {
+    "version": "226",
+    "command_line": "Unreal.unr -INI=V2UE1.INI -EXEC=V2T19567.TXT -nosound",
+    "os": "Microsoft Windows 98 4.10 (Build: 67766446)",
+    "cpu_mhz": 166.205044,
+    "cpu_features": "FPU RDTSC",
+    "maps": [
+      "Entry",
+      "Unreal.unr"
+    ],
+    "game_classes": [
+      "EntryGameInfo",
+      "Intro"
+    ],
+    "flyby_path": true,
+    "execed": [
+      "V2T19567.TXT"
+    ],
+    "glide": "2.56.00.0459",
+    "glide_info": "Type=0, fbRam=4 fbiRev=260 nTexelfx=2 Sli=0",
+    "sst_open": [
+      {
+        "refresh": 0,
+        "res": 7,
+        "buffers": 3
+      }
+    ],
+    "fallbacks": [],
+    "galaxy": {
+      "bound": false,
+      "using": null,
+      "initialized": false
+    },
+    "startup_s": 29.093811,
+    "exit_requested": true,
+    "crash": []
+  },
+  "cycles": [
+    {
+      "n": 1,
+      "fps": 17.839153,
+      "frames": 926,
+      "seconds": 51.908291
+    },
+    {
+      "n": 2,
+      "fps": 17.416639,
+      "frames": 904,
+      "seconds": 51.904388
+    },
+    {
+      "n": 3,
+      "fps": 17.581215,
+      "frames": 912,
+      "seconds": 51.87355
+    }
+  ],
+  "gamesync_after": {
+    "state": "done",
+    "percent": 100,
+    "titles_done": 179,
+    "titles_total": 228,
+    "titles_skipped": 0,
+    "titles_gated": 49,
+    "mb_done": 24723,
+    "mb_total": 24723,
+    "mbps": 0.0,
+    "current_title": "Kingpin",
+    "current_file": "CDFIND9.EXE",
+    "failed_files": 0,
+    "failed_file": "",
+    "elapsed_s": 475,
+    "provisioned": true,
+    "files_written": 4,
+    "shortcuts_changed": 0,
+    "gameres_changed": 4,
+    "gameres_kept": 7,
+    "gameres_verify_wrong": 0,
+    "gameres_verify_absent": 0,
+    "qbinds_written": 0,
+    "qbinds_not_executed": 0,
+    "dx_installed": 0,
+    "dx_failed": 0,
+    "dx_reboot_pending": false,
+    "since_progress_s": 0,
+    "stalled_s": 0,
+    "starved_s": 0,
+    "cpu_busy_pct": -1,
+    "new_image": false,
+    "dest": "E:\\GAMES",
+    "message": "complete - 179 title(s)"
+  },
+  "contacts_inside_cycles": [],
+  "contacts_inside_warm": [],
+  "refusals": [],
+  "warm": {
+    "cycles": [
+      2,
+      3
+    ],
+    "frames": 1816,
+    "seconds": 103.778,
+    "fps": 17.499
+  },
+  "gap_fps": 0.357,
+  "gap_pct": 2.1,
+  "mode_ran": "640x480",
+  "period_comparable": {
+    "ok": true,
+    "why": [],
+    "sound": "off - [S2] does not state its sound; both are measured"
+  },
+  "system_after": {
+    "3DFXSPL2.DLL": {
+      "size": 1105408,
+      "md5": "08a1b06fe2fee5a1e3b33f1d71b84705"
+    },
+    "V2UE1.INI": null,
+    "V2T19567.TXT": null
+  },
+  "deskfix": true,
+  "dos_box_sweep": "not run: v2run closes, answers and types into no window (the review of 2026-12-23, A); a window that is not the job's stops the batch instead",
+  "windows_after": [
+    {
+      "kind": "shell",
+      "hwnd": "00000104",
+      "title": "Program Manager",
+      "class": "Progman",
+      "pid": 4294856407
+    }
+  ],
+  "exit": 0
+}

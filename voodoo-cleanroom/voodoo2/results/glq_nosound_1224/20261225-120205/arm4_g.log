@@ -1,0 +1,12 @@
+env: GLQ_PLAN_ARM=g FX_GLIDE_SWAPINTERVAL=0 - set by RUN.BAT before the game starts. That such a batch's variables reach the game's Glide is shown on .243 by q1shots.py (the same LAUNCH line; our Glide read FX_V2_SHOT from it and wrote the frames, results/glq148_1221/shots). Its effect is not proven by the game: GLQuake's qconsole.log names no Glide setting
+RETRO_CHAT.EXE: not running
+glide2x: beside_exe cff8df2dc0681bf6608c34b6b32f42da, cwd absent, system 33688d39d219b8531397665d5d57e455
+glide registry: {"Software\\3Dfx Interactive\\Voodoo2\\Glide": {"(Default)": "", "SSTV2_RGAMMA": "1.30", "SSTV2_GGAMMA": "1.30", "SSTV2_BGAMMA": "1.30"}, "Software\\3Dfx Interactive\\Voodoo2": {"(Default)": ""}}
+{"demo": "demo1", "asked": "640x480x16", "renderer": "3Dfx Interactive Voodoo^2(tm)", "wall_s": 45.1, "polls": 1, "poll_s": 45, "env": {"GLQ_PLAN_ARM": "g", "FX_GLIDE_SWAPINTERVAL": "0"}, "env_shown_by_game": false, "env_proof": "set by RUN.BAT before the game starts. That such a batch's variables reach the game's Glide is shown on .243 by q1shots.py (the same LAUNCH line; our Glide read FX_V2_SHOT from it and wrote the frames, results/glq148_1221/shots). Its effect is not proven by the game: GLQuake's qconsole.log names no Glide setting", "frames": 969, "seconds": 15.3, "fps": 63.3, "run": 1}
+{"demo": "demo2", "asked": "640x480x16", "renderer": "3Dfx Interactive Voodoo^2(tm)", "wall_s": 45.1, "polls": 1, "poll_s": 45, "env": {"GLQ_PLAN_ARM": "g", "FX_GLIDE_SWAPINTERVAL": "0"}, "env_shown_by_game": false, "env_proof": "set by RUN.BAT before the game starts. That such a batch's variables reach the game's Glide is shown on .243 by q1shots.py (the same LAUNCH line; our Glide read FX_V2_SHOT from it and wrote the frames, results/glq148_1221/shots). Its effect is not proven by the game: GLQuake's qconsole.log names no Glide setting", "frames": 985, "seconds": 14.8, "fps": 66.7, "run": 1}
+csv: voodoo-cleanroom/voodoo2/results/glq_nosound_1224/20261225-120205/results.csv
+| mode | demo | runs (fps) | mean |
+|---|---|---|---|
+| 640x480x16 | demo1 | 63.3 | 63.3 |
+| 640x480x16 | demo2 | 66.7 | 66.7 |
+results: /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/scripts/benchmarks/results/192.168.1.243_glquake-voodoo2-12mb_20261225-120836

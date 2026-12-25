@@ -1,0 +1,15 @@
+[12:47:05] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 5 timed cell(s), shots none
+[12:47:05]   the box is already held by glide094n_p2/run_gate.sh pid 2554927 until 2026-12-25 16:47:05 (not this round's hold)
+[12:47:05]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[12:50:24]   [1/5] ug_warm        unrealgold:glide+ours 1024x768x16  180.5 fps
+[12:53:23]   [2/5] ug_m0_1        unrealgold:glide+ours 1024x768x16  180.3 fps
+[12:56:42]   [3/5] ug_m1_1        unrealgold:glide+ours 1024x768x16  166.4 fps
+[13:00:01]   [4/5] ug_m1_2        unrealgold:glide+ours 1024x768x16  165.8 fps
+[13:03:00]   [5/5] ug_m0_2        unrealgold:glide+ours 1024x768x16  181.1 fps
+[13:03:00]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 779740 bytes
+[13:03:00] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2/round_ue1/round.json
+[13:03:00]   ug_warm        1024x768x16  180.46
+[13:03:00]   ug_m0_1        1024x768x16  180.32
+[13:03:00]   ug_m1_1        1024x768x16  166.4
+[13:03:00]   ug_m1_2        1024x768x16  165.81
+[13:03:00]   ug_m0_2        1024x768x16  181.06

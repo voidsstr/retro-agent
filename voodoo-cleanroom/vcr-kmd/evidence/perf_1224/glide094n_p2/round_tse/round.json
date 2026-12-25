@@ -1,0 +1,166 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-25T12:21:27",
+ "cells": [
+  {
+   "name": "tse_warm",
+   "title": "serioussam2:opengl-speed+ours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_STATS=1",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_tse_warm.log"
+   ],
+   "fps": 51.1,
+   "seconds": 222.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "tse_m0_1",
+   "title": "serioussam2:opengl-speed+ours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_STATS=1",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_tse_m0_1.log"
+   ],
+   "fps": 51.1,
+   "seconds": 218.4,
+   "bench_rc": 0
+  },
+  {
+   "name": "tse_m1_1",
+   "title": "serioussam2:opengl-speed+ours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_STATS=1",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=1",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_tse_m1_1.log"
+   ],
+   "fps": 48.9,
+   "seconds": 214.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "tse_m1_2",
+   "title": "serioussam2:opengl-speed+ours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_STATS=1",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=1",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_tse_m1_2.log"
+   ],
+   "fps": 48.8,
+   "seconds": 217.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "tse_m0_2",
+   "title": "serioussam2:opengl-speed+ours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_STATS=1",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_tse_m0_2.log"
+   ],
+   "fps": 51.1,
+   "seconds": 231.4,
+   "bench_rc": 0
+  },
+  {
+   "name": "tse_m0_3",
+   "title": "serioussam2:opengl-speed+ours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_STATS=1",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=0",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_tse_m0_3.log"
+   ],
+   "fps": 51.1,
+   "seconds": 216.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "tse_m1_3",
+   "title": "serioussam2:opengl-speed+ours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_STATS=1",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO=1",
+    "--env",
+    "FX_GLIDE_SHADOWFIFO_LOG=C:\\RETRO_AGENT\\cr\\sf_tse_m1_3.log"
+   ],
+   "fps": 48.8,
+   "seconds": 215.2,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "autodeploy_hold": "held by glide094n_p2/run_gate.sh pid 2554927 until 2026-12-25 16:21:26 (not this round's hold)",
+ "gamesync_before": {
+  "state": "idle",
+  "current_title": "",
+  "elapsed_s": 0,
+  "files_written": 0,
+  "titles_done": 0,
+  "titles_total": 0
+ },
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2026-12-25T12:47:03",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-25T12:47:03"
+}

@@ -1,0 +1,251 @@
+cells: every file is mkcells.py's
+36 cell(s), 36 log name(s) under C:\RETRO_AGENT\cr: ok
+start 12:01:30
+HOLD: 192.168.1.124 held by glide094n_p2/run_gate.sh pid 2554927 until 2026-12-25 16:01:30
+== baseline ICD aa5b20e2, system32 Glide d2c099dc:
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+BASELINE: ICD aa5b20e2 everywhere, system32 Glide d2c099dc - put back at the end
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+RUNNING: no game and no vcr-kmd tool on 192.168.1.124
+regcheck: 7 key(s): 0 stored FX_GLIDE_SHADOWFIFO* value(s), 0 unreadable, 4 absent
+TSE SAVE: C:\Games\SeriousSamSecondEncounter\Scripts\PersistentSymbols.ini present, 21539 B md5 30d2a41b -> tse_persist_before.ini; v56kbench.ini absent, V56KBENCH.BAT absent
+clear: 36 name(s); 0 old copies found, 0 deleted and listed gone; none left
+glidelog before: 0 Glide error line(s)
+round rt 12:01:34: cfg 5, with its safe-reboot
+[12:07:22]   [1/11] rt16_warm      rtcw:allours    1024x768x16  86.5 fps
+[12:08:13]   [2/11] rt16_m0_1      rtcw:allours    1024x768x16  100.9 fps
+[12:09:02]   [3/11] rt16_m1_1      rtcw:allours    1024x768x16  101.0 fps
+[12:09:48]   [4/11] rt16_m1_2      rtcw:allours    1024x768x16  102.7 fps
+[12:10:35]   [5/11] rt16_m0_2      rtcw:allours    1024x768x16  103.3 fps
+[12:11:20]   [6/11] rt16_m0_3      rtcw:allours    1024x768x16  102.6 fps
+[12:12:06]   [7/11] rt16_m1_3      rtcw:allours    1024x768x16  103.0 fps
+[12:12:52]   [8/11] rt16_m1_4      rtcw:allours    1024x768x16  102.8 fps
+[12:13:38]   [9/11] rt16_m0_4      rtcw:allours    1024x768x16  104.0 fps
+[12:14:24]   [10/11] rt16_m0_5      rtcw:allours    1024x768x16  103.8 fps
+[12:15:09]   [11/11] rt16_m1_5      rtcw:allours    1024x768x16  102.8 fps
+fetch: 5 log(s) saved in voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2/sflogs, 6 cell(s) left none
+glidelog rt: 0 Glide error line(s)
+forced: 0 armed cell(s) forced closed, wedged or unkillable
+round q3 12:15:11: cfg 5, same boot
+[12:15:54]   [1/7] q3_16_warm     quake3:allours  1024x768x16  153.9 fps
+[12:16:29]   [2/7] q3_16_m0_1     quake3:allours  1024x768x16  154.6 fps
+[12:17:04]   [3/7] q3_16_m1_1     quake3:allours  1024x768x16  148.4 fps
+[12:17:39]   [4/7] q3_16_m1_2     quake3:allours  1024x768x16  148.3 fps
+[12:18:14]   [5/7] q3_16_m0_2     quake3:allours  1024x768x16  154.6 fps
+[12:18:49]   [6/7] q3_16_m0_3     quake3:allours  1024x768x16  154.3 fps
+[12:19:24]   [7/7] q3_16_m1_3     quake3:allours  1024x768x16  148.4 fps
+fetch: 3 log(s) saved in voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2/sflogs, 4 cell(s) left none
+glidelog q3: 0 Glide error line(s)
+forced: 0 armed cell(s) forced closed, wedged or unkillable
+shot shot_quake2_m0_1 12:19:25: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_1.log
+[12:19:46] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2/shots/shot_quake2_m0_1
+[12:19:46] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+closed shot_quake2_m0_1: an off cell (no shadow log expected)
+shot shot_quake2_m1_1 12:19:46: --env FX_GLIDE_SHADOWFIFO=1 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m1_1.log
+[12:20:04] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2/shots/shot_quake2_m1_1
+[12:20:04] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+closed shot_quake2_m1_1: the m1 context closed through Glide
+shot shot_quake2_m1_2 12:20:04: --env FX_GLIDE_SHADOWFIFO=1 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m1_2.log
+[12:20:22] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2/shots/shot_quake2_m1_2
+[12:20:22] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+closed shot_quake2_m1_2: the m1 context closed through Glide
+shot shot_quake2_m0_2 12:20:22: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_2.log
+[12:20:51] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2/shots/shot_quake2_m0_2
+[12:20:51] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+closed shot_quake2_m0_2: an off cell (no shadow log expected)
+shot shot_quake2_m0_3 12:20:51: --env FX_GLIDE_SHADOWFIFO=0 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m0_3.log
+[12:21:08] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2/shots/shot_quake2_m0_3
+[12:21:08] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+closed shot_quake2_m0_3: an off cell (no shadow log expected)
+shot shot_quake2_m1_3 12:21:09: --env FX_GLIDE_SHADOWFIFO=1 --env FX_GLIDE_SHADOWFIFO_LOG=C:\RETRO_AGENT\cr\sf_shot_quake2_m1_3.log
+[12:21:26] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2/shots/shot_quake2_m1_3
+[12:21:26] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+closed shot_quake2_m1_3: the m1 context closed through Glide
+fetch: 0 log(s) saved in voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2/sflogs, 3 cell(s) left none
+glidelog shots_quake2: 0 Glide error line(s)
+round tse 12:21:26: cfg 5, same boot
+[12:25:09]   [1/7] tse_warm       serioussam2:opengl-speed+ours 1024x768x32  51.1 fps
+[12:28:48]   [2/7] tse_m0_1       serioussam2:opengl-speed+ours 1024x768x32  51.1 fps
+[12:32:22]   [3/7] tse_m1_1       serioussam2:opengl-speed+ours 1024x768x32  48.9 fps
+[12:35:59]   [4/7] tse_m1_2       serioussam2:opengl-speed+ours 1024x768x32  48.8 fps
+[12:39:51]   [5/7] tse_m0_2       serioussam2:opengl-speed+ours 1024x768x32  51.1 fps
+[12:43:27]   [6/7] tse_m0_3       serioussam2:opengl-speed+ours 1024x768x32  51.1 fps
+[12:47:03]   [7/7] tse_m1_3       serioussam2:opengl-speed+ours 1024x768x32  48.8 fps
+fetch: 3 log(s) saved in voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2/sflogs, 4 cell(s) left none
+glidelog tse: 0 Glide error line(s)
+forced: 0 armed cell(s) forced closed, wedged or unkillable
+round ue1 12:47:05: cfg 5, same boot
+[12:50:24]   [1/5] ug_warm        unrealgold:glide+ours 1024x768x16  180.5 fps
+[12:53:23]   [2/5] ug_m0_1        unrealgold:glide+ours 1024x768x16  180.3 fps
+[12:56:42]   [3/5] ug_m1_1        unrealgold:glide+ours 1024x768x16  166.4 fps
+[13:00:01]   [4/5] ug_m1_2        unrealgold:glide+ours 1024x768x16  165.8 fps
+[13:03:00]   [5/5] ug_m0_2        unrealgold:glide+ours 1024x768x16  181.1 fps
+fetch: 2 log(s) saved in voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2/sflogs, 3 cell(s) left none
+glidelog ue1: 0 Glide error line(s)
+forced: 0 armed cell(s) forced closed, wedged or unkillable
+restore 13:03:00
+HOLD: 192.168.1.124 held by glide094n_p2/run_gate.sh pid 2554927 until 2026-12-25 13:33:00
+LOCAL: no v56k_aa_round.py or v56k_bench.py of /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2 runs on this host
+CLOSE: no game runs on 192.168.1.124
+TSE CHECK: PersistentSymbols.ini as found (21539 B, md5 30d2a41b)
+unstage on 192.168.1.124: the gate's Glides are glide3x_h5_094n_p2_c_415b3dda.dll (415b3dda)
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+UNSTAGE: no game-local glide3x.dll in any of the 9 folders - every title is on system32's Glide
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+h5 Glide 094n shadow FIFO P2 step - 12:01:30 to 13:03:05; exit 1
+== the cells (sfstep.py judge)
+  ok   cells_rt    rt16_warm        m0  
+  ok   cells_rt    rt16_m0_1        m0  
+  ok   cells_rt    rt16_m1_1        m1  
+  ok   cells_rt    rt16_m1_2        m1  
+  ok   cells_rt    rt16_m0_2        m0  
+  ok   cells_rt    rt16_m0_3        m0  
+  ok   cells_rt    rt16_m1_3        m1  
+  ok   cells_rt    rt16_m1_4        m1  
+  ok   cells_rt    rt16_m0_4        m0  
+  ok   cells_rt    rt16_m0_5        m0  
+  ok   cells_rt    rt16_m1_5        m1  
+  ok   cells_q3    q3_16_warm       m0  
+  ok   cells_q3    q3_16_m0_1       m0  
+  ok   cells_q3    q3_16_m1_1       m1  
+  ok   cells_q3    q3_16_m1_2       m1  
+  ok   cells_q3    q3_16_m0_2       m0  
+  ok   cells_q3    q3_16_m0_3       m0  
+  ok   cells_q3    q3_16_m1_3       m1  
+  ok   cells_tse   tse_warm         m0  
+  ok   cells_tse   tse_m0_1         m0  
+  ok   cells_tse   tse_m1_1         m1  
+  ok   cells_tse   tse_m1_2         m1  
+  ok   cells_tse   tse_m0_2         m0  
+  ok   cells_tse   tse_m0_3         m0  
+  ok   cells_tse   tse_m1_3         m1  
+  ok   cells_ue1   ug_warm          m0  
+  ok   cells_ue1   ug_m0_1          m0  
+  ok   cells_ue1   ug_m1_1          m1  
+  ok   cells_ue1   ug_m1_2          m1  
+  ok   cells_ue1   ug_m0_2          m0  
+  ok   shots       shot_quake2_m0_1 m0  
+  ok   shots       shot_quake2_m1_1 m1  
+  ok   shots       shot_quake2_m1_2 m1  
+  ok   shots       shot_quake2_m0_2 m0  
+  ok   shots       shot_quake2_m0_3 m0  
+  ok   shots       shot_quake2_m1_3 m1  
+  ok   frames of rt16: 421 in all 11 cell(s), each of which recorded a count
+  ok   frames of q3_16: 1260 in all 7 cell(s), each of which recorded a count
+  --   frames of tse: none recorded - not judged (a flyby, or no count)
+  --   frames of ug: 16301, 16361, 17458, 17467, 17518 - not judged (a flyby, or no count)
+JUDGE: every cell proves its arm, ran, loaded 415b3dda and lost no frame
+UNPROVEN ON SILICON by this step (host-only, retro-agent tests/):
+  - drawing inside an LFB lock window (the write-through): no cell draws while a lock is held [V host: h5_shadowfifo.c]
+  - a lost context (alt-tab): no cell drives one [V host: h5_shadowfifo.c's lost phase, in mode 1 too]
+  - the model's L and BW against the bus while the chip renders: the log's slow_copies counts the feedback, nothing here measures the posted buffers [I]
+  - a transient ordering fault: every capture is taken after a drain and an idle wait [I]
+  - the transport hand-out and a second fullscreen context: no title here does either [V host: the glue harness]
+== P2: the change, the prediction, the split, RtCW's world (sfstep.py p2)
+P2 (FX_GLIDE_SHADOWFIFO=1) against off, per title [fps]; the prediction is predict_p2.py's `built` arm (094n's cap and L), central A, within the tolerance, and over the five NO-GO calibrations [I]
+q3_16  m0 154.6 / 154.6 / 154.3  m1 148.4 / 148.3 / 148.4  change -3.97 % (pairs -3.97 +- 0.13 % sd, 3 of them, 95 % -4.29 to -3.65); off arm's range 0.19 % (drift, a diagnostic)  | predicted +0.52 % (within -3.90 to +1.05, NO-GO -3.32 to -2.43)
+       split (sites / forced / sync) measured 87.6 / 8.7 / 3.7 % over 3 m1 cell(s), predicted 93.4 / 2.5 / 4.1 %: FAIL (the site share must lie in 89.4-97.5 %: the calibrations' range +- 2); 3406919 trickle copies, 46668 slow copies of 3422131 timed (the feedback; 1.4 % - far above 0 is itself a sign of world B)
+       bytes a frame 258 KB against P1's mode-2 cells' 258 KB: ok (+0.0 %, 10 % allowed; the stream is the same in every mode - beyond it, a log missed bytes or the ICD moved on)
+       the trickle's own timing: 373 cycles a copy, 236 beyond its stores at 3746.4 MB/s - A-like (<= 350 cycles a copy beyond its stores) [a second reading of the world, independent of fps; it includes any bus stall the feedback flags]
+rt16   m0 100.9 / 103.3 / 102.6 / 104 / 103.8  m1 101 / 102.7 / 103 / 102.8 / 102.8  change -0.45 % (pairs -0.44 +- 0.67 % sd, 5 of them, 95 % -1.27 to +0.39); off arm's range 3.01 % (drift, a diagnostic)  | predicted +5.16 % (within -0.08 to +5.54, NO-GO -0.08 to +0.53)
+       at the as-built cost copy call +100 cycles: predicted +4.65 % (NO-GO -0.70 to +0.05)
+       at the as-built cost copy call +200 cycles: predicted +4.32 % (NO-GO -1.38 to -0.55)
+       at the as-built cost copy call +200 cycles, site check 60: predicted +3.92 % (NO-GO -1.74 to -0.91)
+       at the as-built cost copy call +300 cycles: predicted +3.75 % (NO-GO -2.06 to -1.24)
+       split (sites / forced / sync) measured 65.3 / 33.1 / 1.5 % over 5 m1 cell(s), predicted 77.2 / 21.6 / 1.2 %: FAIL (the site share must lie in 70.9-84.8 %: the calibrations' range +- 2); 2794358 trickle copies, 113787 slow copies of 2838027 timed (the feedback; 4.0 % - far above 0 is itself a sign of world B)
+       bytes a frame 807 KB against P1's mode-2 cells' 807 KB: ok (+0.0 %, 10 % allowed; the stream is the same in every mode - beyond it, a log missed bytes or the ICD moved on)
+       the trickle's own timing: 643 cycles a copy, 425 beyond its stores at 3746.4 MB/s - between A and B (350-450) [a second reading of the world, independent of fps; it includes any bus stall the feedback flags]
+tse    m0 51.1 / 51.1 / 51.1  m1 48.9 / 48.8 / 48.8  change -4.44 % (pairs -4.44 +- 0.11 % sd, 3 of them, 95 % -4.72 to -4.16); off arm's range 0.00 % (drift, a diagnostic)  | predicted +0.00 % (within -4.47 to +0.38, NO-GO -4.04 to -3.18)
+       split (sites / forced / sync) measured 93.6 / 5.3 / 1.1 % over 3 m1 cell(s), predicted 91.5 / 7.9 / 0.6 %: ok (the site share must lie in 86.1-96.9 %: the calibrations' range +- 2); 59928017 trickle copies, 2026783 slow copies of 60659252 timed (the feedback; 3.3 % - far above 0 is itself a sign of world B)
+       the trickle's own timing: 375 cycles a copy, 257 beyond its stores at 3746.4 MB/s - A-like (<= 350 cycles a copy beyond its stores) [a second reading of the world, independent of fps; it includes any bus stall the feedback flags]
+ug     m0 180.32 / 181.06  m1 166.4 / 165.81  change -8.07 % (pairs -8.07 +- 0.50 % sd, 2 of them, 95 % -12.54 to -3.60); off arm's range 0.41 % (drift, a diagnostic)  | predicted -2.42 % (within -9.23 to -1.87, NO-GO -9.23 to -8.19)
+       split (sites / forced / sync) measured 99.2 / 0.0 / 0.7 % over 2 m1 cell(s), predicted 99.8 / 0.0 / 0.2 %: ok (the site share must lie in 97.8-101.9 %: the calibrations' range +- 2); 136568085 trickle copies, 1320331 slow copies of 136691545 timed (the feedback; 1.0 % - far above 0 is itself a sign of world B)
+       the trickle's own timing: 185 cycles a copy, 138 beyond its stores at 3746.4 MB/s - A-like (<= 350 cycles a copy beyond its stores) [a second reading of the world, independent of fps; it includes any bus stall the feedback flags]
+RtCW, which world (the ABBA pairs): NO-GO (pairs -0.44 %, 95 % -1.27 to +0.39: <= +1.5 %, the interval below +3 %): the copy call is expensive - close the shadow-FIFO line
+RtCW, the per-copy cost: between A and B (350-450)
+P2: 2 split(s) beyond or missing (speed reported, not judged)
+== frames quake2, m0 against m1 (cmp_tl.py)
+arms: m0 x3, m1 x3; a pixel counts when a channel moves more than 8 levels
+frame                                     same max cross min cross max  verdict
+quake2_1024x768x32_cfg5_4chip-noaa.png      0.000%    0.000%    0.000%  same
+RESULT: no frame the switch changes beyond the runs' own spread
+== frames quake2, m0 against m1 (q2diff.py: a CHANGED line fails)
+arms: m0 x3, m1 x3; strong = a channel moved more than 8 levels
+quake2_1024x768x32_cfg5_4chip-noaa.png: no pixel differs across the arms where the runs agree; unstable (runs of one arm disagree) 30 px
+    -> voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2/q2diff_quake2_m1/quake2_1024x768x32_cfg5_4chip-noaa_diff.png
+== armed cells forced, wedged or unkillable (sfstep.py forced, after each round)
+forced: 0 armed cell(s) forced closed, wedged or unkillable
+forced: 0 armed cell(s) forced closed, wedged or unkillable
+forced: 0 armed cell(s) forced closed, wedged or unkillable
+forced: 0 armed cell(s) forced closed, wedged or unkillable
+== stored shadow knobs (sfstep.py regcheck)
+regcheck: 7 key(s): 0 stored FX_GLIDE_SHADOWFIFO* value(s), 0 unreadable, 4 absent
+== Glide error lines (sfstep.py glidelog: before the rounds, then after each)
+glidelog before: 0 Glide error line(s)
+glidelog q3: 0 Glide error line(s)
+glidelog rt: 0 Glide error line(s)
+glidelog shots_quake2: 0 Glide error line(s)
+glidelog tse: 0 Glide error line(s)
+glidelog ue1: 0 Glide error line(s)
+== the box after the put-back
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+done 13:03:05 (exit 1)
+RELEASE: the hold glide094n_p2/run_gate.sh pid 2554927 wrote on 192.168.1.124 is removed

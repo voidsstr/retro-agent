@@ -1,0 +1,238 @@
+{
+  "host": "192.168.1.243",
+  "card": "voodoo2-12mb",
+  "when": "20261225-121718",
+  "exe": "VOODOO\\GLQUAKE.EXE",
+  "bpp": 16,
+  "cpu_mhz": 165,
+  "agent": "1.106.2",
+  "results": [
+    {
+      "demo": "demo1",
+      "asked": "640x480x16",
+      "renderer": "3Dfx Interactive Voodoo^2(tm)",
+      "wall_s": 45.1,
+      "polls": 1,
+      "poll_s": 45,
+      "env": {
+        "GLQ_PLAN_ARM": "k",
+        "FX_GLIDE_SWAPINTERVAL": "0"
+      },
+      "env_shown_by_game": false,
+      "env_proof": "set by RUN.BAT before the game starts. That such a batch's variables reach the game's Glide is shown on .243 by q1shots.py (the same LAUNCH line; our Glide read FX_V2_SHOT from it and wrote the frames, results/glq148_1221/shots). Its effect is not proven by the game: GLQuake's qconsole.log names no Glide setting",
+      "frames": 969,
+      "seconds": 15.1,
+      "fps": 64.0,
+      "run": 1
+    },
+    {
+      "demo": "demo2",
+      "asked": "640x480x16",
+      "renderer": "3Dfx Interactive Voodoo^2(tm)",
+      "wall_s": 45.1,
+      "polls": 1,
+      "poll_s": 45,
+      "env": {
+        "GLQ_PLAN_ARM": "k",
+        "FX_GLIDE_SWAPINTERVAL": "0"
+      },
+      "env_shown_by_game": false,
+      "env_proof": "set by RUN.BAT before the game starts. That such a batch's variables reach the game's Glide is shown on .243 by q1shots.py (the same LAUNCH line; our Glide read FX_V2_SHOT from it and wrote the frames, results/glq148_1221/shots). Its effect is not proven by the game: GLQuake's qconsole.log names no Glide setting",
+      "frames": 985,
+      "seconds": 14.6,
+      "fps": 67.7,
+      "run": 1
+    }
+  ],
+  "meta": {
+    "env": {
+      "GLQ_PLAN_ARM": "k",
+      "FX_GLIDE_SWAPINTERVAL": "0"
+    },
+    "env_proof": "set by RUN.BAT before the game starts. That such a batch's variables reach the game's Glide is shown on .243 by q1shots.py (the same LAUNCH line; our Glide read FX_V2_SHOT from it and wrote the frames, results/glq148_1221/shots). Its effect is not proven by the game: GLQuake's qconsole.log names no Glide setting",
+    "batch": {
+      "path": "C:\\Q1B\\RUN.BAT",
+      "cwd": "E:\\GAMES\\Quake1",
+      "removed": true
+    },
+    "hwprofile": {
+      "profile_hash": "7ce4428f9d839a08",
+      "profile_version": 1,
+      "hostname": "N5R5L9",
+      "agent_version": "1.106.2",
+      "reported_at": "2026-12-25 12:17:38",
+      "cpu": {
+        "vendor": "GenuineIntel",
+        "brand": "",
+        "family": 5,
+        "model": 2,
+        "stepping": 12,
+        "mhz": 165,
+        "mhz_source": "tsc",
+        "count": 1,
+        "feature_bits": 1,
+        "features": [
+          "fpu"
+        ]
+      },
+      "ram_mb": 63,
+      "gpu": {
+        "name": "Cirrus Logic 5436 PCI",
+        "pci_ven": "0x1013",
+        "pci_dev": "0x00AC",
+        "hardware_id": "PCI\\VEN_1013&DEV_00AC&SUBSYS_00000000&REV_00\\BUS_00&DEV_0F&FUNC_00",
+        "vram_mb": 0,
+        "driver_version": "",
+        "driver_date": " 4-23-1999",
+        "feature_level": "none",
+        "feature_level_num": 0,
+        "source": "EnumDisplayDevices(active)"
+      },
+      "os": {
+        "product": "Windows 98",
+        "version": "4.10.2222",
+        "service_pack": " A ",
+        "level": "win9x",
+        "level_num": 1
+      },
+      "host_policy": {
+        "modern": false,
+        "managed": true,
+        "games_only": false
+      },
+      "directx": {
+        "version": "4.07.00.0700",
+        "major": 7
+      },
+      "capabilities": {
+        "disc_mount": false,
+        "disc_mount_evidence": "",
+        "glide": true,
+        "glide_evidence": "PCI\\VEN_121A&DEV_0002&SUBSYS_00000000&REV_02\\BUS_00&DEV_03&FUNC_00",
+        "bits": 2
+      },
+      "display": {
+        "width": 800,
+        "height": 600,
+        "bpp": 16,
+        "panel_w": 800,
+        "panel_h": 600,
+        "panel_source": "registry",
+        "edid_w": 0,
+        "edid_h": 0,
+        "panel_hz": 0,
+        "panel_digital": 0,
+        "panel_name": ""
+      },
+      "disk": [
+        {
+          "root": "C:\\",
+          "free_mb": 311,
+          "total_mb": 1220
+        },
+        {
+          "root": "D:\\",
+          "free_mb": 3693,
+          "total_mb": 4016
+        },
+        {
+          "root": "E:\\",
+          "free_mb": 56521,
+          "total_mb": 72277
+        }
+      ],
+      "video_cards": [
+        {
+          "instance": "0000",
+          "name": "Cirrus Logic 5436 PCI",
+          "pci_ven": "0x1013",
+          "pci_dev": "0x00AC",
+          "hardware_id": "PCI\\VEN_1013&DEV_00AC",
+          "driver_version": "",
+          "driver_date": " 4-23-1999",
+          "attached_to_desktop": true
+        }
+      ],
+      "accelerators": [
+        {
+          "device_key": "VEN_121A&DEV_0002&SUBSYS_00000000&REV_02",
+          "pci_ven": "0x121A",
+          "pci_dev": "0x0002",
+          "description": "Voodoo2 3D Accelerator",
+          "count": 1
+        }
+      ],
+      "network": {
+        "interfaces": [
+          {
+            "description": "ELNK3 Ethernet Adapter",
+            "mac": "00-A0-24-B9-E9-FB",
+            "ipv4": [
+              "192.168.1.243"
+            ]
+          }
+        ],
+        "source": "GetAdaptersInfo"
+      },
+      "ipx": {
+        "state": "active",
+        "mechanism": "win98se_template",
+        "winsock": true,
+        "installed": true,
+        "net": "00000000",
+        "node": "00a024b9e9fb",
+        "frame": "802.2"
+      }
+    },
+    "chat_client": {
+      "pids_before": [],
+      "why": "left running: a console program - on Win98 a PROCKILL of one orphans its DOS VM (WINOA386.MOD), after which Windows will not shut down or restart until someone is at the box (.243, 2026-12-23). Its polls wait parked in the agent",
+      "pids_after": []
+    },
+    "processes_during_run": [
+      "DESKFIX9.EXE",
+      "EXPLORER.EXE",
+      "KERNEL32.DLL",
+      "MMTASK.TSK",
+      "MPREXE.EXE",
+      "MSGSRV32.EXE",
+      "MSTASK.EXE",
+      "RETRO_AGENT.EXE",
+      "SYSTRAY.EXE",
+      "TASKMON.EXE",
+      "WINOA386.MOD"
+    ],
+    "glide2x": {
+      "beside_exe": {
+        "path": "E:\\GAMES\\Quake1\\VOODOO\\GLIDE2X.DLL",
+        "md5": "absent"
+      },
+      "cwd": {
+        "path": "E:\\GAMES\\Quake1\\GLIDE2X.DLL",
+        "md5": "absent"
+      },
+      "system": {
+        "path": "C:\\WINDOWS\\SYSTEM\\GLIDE2X.DLL",
+        "md5": "33688d39d219b8531397665d5d57e455"
+      }
+    },
+    "glide_registry": {
+      "Software\\3Dfx Interactive\\Voodoo2\\Glide": {
+        "(Default)": "",
+        "SSTV2_RGAMMA": "1.30",
+        "SSTV2_GGAMMA": "1.30",
+        "SSTV2_BGAMMA": "1.30"
+      },
+      "Software\\3Dfx Interactive\\Voodoo2": {
+        "(Default)": ""
+      }
+    },
+    "windows_after": [
+      {
+        "title": "Retro Remote Agent Version 1.106.2",
+        "class": "tty",
+        "pid": -86841
+      }
+    ]
+  }
+}

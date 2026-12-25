@@ -1,0 +1,19 @@
+[12:21:27] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 7 timed cell(s), shots none
+[12:21:27]   the box is already held by glide094n_p2/run_gate.sh pid 2554927 until 2026-12-25 16:21:26 (not this round's hold)
+[12:21:27]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[12:25:09]   [1/7] tse_warm       serioussam2:opengl-speed+ours 1024x768x32  51.1 fps
+[12:28:48]   [2/7] tse_m0_1       serioussam2:opengl-speed+ours 1024x768x32  51.1 fps
+[12:32:22]   [3/7] tse_m1_1       serioussam2:opengl-speed+ours 1024x768x32  48.9 fps
+[12:35:59]   [4/7] tse_m1_2       serioussam2:opengl-speed+ours 1024x768x32  48.8 fps
+[12:39:51]   [5/7] tse_m0_2       serioussam2:opengl-speed+ours 1024x768x32  51.1 fps
+[12:43:27]   [6/7] tse_m0_3       serioussam2:opengl-speed+ours 1024x768x32  51.1 fps
+[12:47:03]   [7/7] tse_m1_3       serioussam2:opengl-speed+ours 1024x768x32  48.8 fps
+[12:47:03]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 699375 bytes
+[12:47:03] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2/round_tse/round.json
+[12:47:03]   tse_warm       1024x768x32  51.1
+[12:47:03]   tse_m0_1       1024x768x32  51.1
+[12:47:03]   tse_m1_1       1024x768x32  48.9
+[12:47:03]   tse_m1_2       1024x768x32  48.8
+[12:47:03]   tse_m0_2       1024x768x32  51.1
+[12:47:03]   tse_m0_3       1024x768x32  51.1
+[12:47:03]   tse_m1_3       1024x768x32  48.8

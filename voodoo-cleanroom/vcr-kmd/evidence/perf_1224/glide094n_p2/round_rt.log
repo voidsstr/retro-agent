@@ -1,0 +1,29 @@
+[12:01:34] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 11 timed cell(s), shots none
+[12:01:34]   the box is already held by glide094n_p2/run_gate.sh pid 2554927 until 2026-12-25 16:01:34 (not this round's hold)
+[12:01:34] safe-reboot ...
+[12:03:50]   agent back; settling 150 s
+[12:06:20]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[12:07:22]   [1/11] rt16_warm      rtcw:allours    1024x768x16  86.5 fps
+[12:08:13]   [2/11] rt16_m0_1      rtcw:allours    1024x768x16  100.9 fps
+[12:09:02]   [3/11] rt16_m1_1      rtcw:allours    1024x768x16  101.0 fps
+[12:09:48]   [4/11] rt16_m1_2      rtcw:allours    1024x768x16  102.7 fps
+[12:10:35]   [5/11] rt16_m0_2      rtcw:allours    1024x768x16  103.3 fps
+[12:11:20]   [6/11] rt16_m0_3      rtcw:allours    1024x768x16  102.6 fps
+[12:12:06]   [7/11] rt16_m1_3      rtcw:allours    1024x768x16  103.0 fps
+[12:12:52]   [8/11] rt16_m1_4      rtcw:allours    1024x768x16  102.8 fps
+[12:13:38]   [9/11] rt16_m0_4      rtcw:allours    1024x768x16  104.0 fps
+[12:14:24]   [10/11] rt16_m0_5      rtcw:allours    1024x768x16  103.8 fps
+[12:15:09]   [11/11] rt16_m1_5      rtcw:allours    1024x768x16  102.8 fps
+[12:15:09]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 264298 bytes
+[12:15:09] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1224/glide094n_p2/round_rt/round.json
+[12:15:09]   rt16_warm      1024x768x16  86.5
+[12:15:09]   rt16_m0_1      1024x768x16  100.9
+[12:15:09]   rt16_m1_1      1024x768x16  101.0
+[12:15:09]   rt16_m1_2      1024x768x16  102.7
+[12:15:09]   rt16_m0_2      1024x768x16  103.3
+[12:15:09]   rt16_m0_3      1024x768x16  102.6
+[12:15:09]   rt16_m1_3      1024x768x16  103.0
+[12:15:09]   rt16_m1_4      1024x768x16  102.8
+[12:15:09]   rt16_m0_4      1024x768x16  104.0
+[12:15:09]   rt16_m0_5      1024x768x16  103.8
+[12:15:09]   rt16_m1_5      1024x768x16  102.8

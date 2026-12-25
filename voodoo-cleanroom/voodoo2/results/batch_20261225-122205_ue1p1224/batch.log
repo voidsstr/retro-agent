@@ -1,0 +1,24 @@
+[12:22:05] batch ue1p1224 on 192.168.1.243:9898 - 10 cell(s)
+[12:22:05] held 192.168.1.243 until 2026-12-25 13:12:05 as 'v2batch.py pid 2577191 (ue1p1224)' (no hold)
+[12:22:05] GAMESYNC sizing:  (0/0 titles) - waiting
+[12:23:05] GAMESYNC copying: ShadowWarrior (8/228 titles) - waiting
+[12:24:05] GAMESYNC copying: DOS-MortalKombat2 (55/228 titles) - waiting
+[12:25:05] GAMESYNC copying: Flight-StuntIsland (153/228 titles) - waiting
+[12:26:05] GAMESYNC done (titles 179/228, failed_files 0)
+[12:26:05] User.ini before the first cell: 5528 bytes, md5 b532260a023c63d68eda60beb6887d8c
+[12:26:07] game folder before the first cell: glide2x.dll absent, glide3x.dll absent, 3dfxspl2.dll 08a1b06f
+[12:30:01] [1/10] w_stock_ns fps 17.416639 glide2x.dll=stock (SYSTEM)
+[12:33:55] [2/10] ue1_stock_ns_a fps 17.11253 glide2x.dll=stock (SYSTEM)
+[12:37:49] [3/10] ue1_ours_ns_a fps 17.490473 glide2x.dll=cff8df2d
+[12:41:44] [4/10] ue1_ours_ns_b fps 17.301142 glide2x.dll=cff8df2d
+[12:45:38] [5/10] ue1_stock_ns_b fps 17.220945 glide2x.dll=stock (SYSTEM)
+[12:49:33] [6/10] w_stock_snd fps 13.334966 glide2x.dll=stock (SYSTEM)
+[12:53:27] [7/10] ue1_stock_snd_a fps 13.247192 glide2x.dll=stock (SYSTEM)
+[12:57:22] [8/10] ue1_ours_snd_a fps 13.39294 glide2x.dll=cff8df2d
+[13:01:16] [9/10] ue1_ours_snd_b fps 13.469859 glide2x.dll=cff8df2d
+[13:05:10] [10/10] ue1_stock_snd_b fps 13.037544 glide2x.dll=stock (SYSTEM)
+[13:05:12] User.ini after the last cell: 5528 bytes, md5 b532260a023c63d68eda60beb6887d8c
+[13:05:12] hold: own (released); now no hold
+[13:05:12] game folder after the last cell: as it should be (glide2x.dll absent, glide3x.dll absent, 3dfxspl2.dll 08a1b06f)
+[13:05:12] host services naming 192.168.1.243 in the journal: retro-chat-daemon 5, retro-gameindex 9
+[13:05:12] summary: voodoo-cleanroom/voodoo2/results/batch_20261225-122205_ue1p1224/summary.md

@@ -1,0 +1,1 @@
+regcheck: 7 key(s): 0 stored FX_GLIDE_SHADOWFIFO* value(s), 0 unreadable, 4 absent
