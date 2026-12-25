@@ -1,0 +1,7 @@
+  deployhold: 192.168.1.124: no hold
+  boxbusy: 13:04:18 192.168.1.124: look 1: idle (1 of 2 in a row)
+  boxbusy: 13:05:18 192.168.1.124: look 2: idle (2 of 2 in a row)
+  boxbusy: 192.168.1.124: IDLE (two looks in a row) - last look: IDLE - 19 processes, every one background; the focus is on the agent's own console, minimized
+  the host side again, after the looks:
+  deployhold: 192.168.1.124: no hold
+  no other job on .124: no hold, no CS:S job, no PGO, out-of-sample or S6a step, no S6a waiter, no defer124 step B, no v56k bench for .124, nobody using the box (boxbusy.py: two idle looks in a row)

@@ -1,0 +1,7 @@
+[14:26:09] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 1 timed cell(s), shots none
+[14:26:09]   the box is already held by defer124/run_step.sh A pid 2630518 until 2026-12-25 19:26:09 (not this round's hold)
+[14:26:09]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[14:29:52]   [1/1] tse_warm       serioussam2:opengl-speed 1024x768x32  50.3 fps
+[14:29:53]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1463367 bytes
+[14:29:53] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/a/round_a7t/tse_warm/round.json
+[14:29:53]   tse_warm       1024x768x32  50.3

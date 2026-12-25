@@ -1,0 +1,10 @@
+a2_rt16_d0 vs a2_rt16_d940: 982 pixel(s) differ in 1 of 746 rows compared (1024x768; 6 and 17 rows left out as flip races); first rows 64
+a2_rt16_d0r vs a2_rt16_d940: 0 pixel(s) differ in 0 of 733 rows compared (1024x768; 18 and 17 rows left out as flip races)
+a2_rt16_d0 vs a2_rt16_d0r: 0 pixel(s) differ in 0 of 744 rows compared (1024x768; 6 and 18 rows left out as flip races)
+a2_q3_16_d0 vs a2_q3_16_d940: 40 pixel(s) differ in 1 of 736 rows compared (1024x768; 9 and 26 rows left out as flip races); first rows 32
+a2_q3_16_d0r vs a2_q3_16_d940: 0 pixel(s) differ in 0 of 720 rows compared (1024x768; 24 and 26 rows left out as flip races)
+a2_q3_16_d0 vs a2_q3_16_d0r: 0 pixel(s) differ in 0 of 736 rows compared (1024x768; 9 and 24 rows left out as flip races)
+a2_q3_32_d0 vs a2_q3_32_d940: 34 pixel(s) differ in 1 of 735 rows compared (1024x768; 18 and 15 rows left out as flip races); first rows 397
+a2_q3_32_d0r vs a2_q3_32_d940: 76 pixel(s) differ in 1 of 733 rows compared (1024x768; 20 and 15 rows left out as flip races); first rows 393
+a2_q3_32_d0 vs a2_q3_32_d0r: 0 pixel(s) differ in 0 of 733 rows compared (1024x768; 18 and 20 rows left out as flip races)
+a2_q3_16_d0 vs a2_q3_16_d0L: 96336 pixel(s) differ in 667 of 741 rows compared (1024x768; 9 and 21 rows left out as flip races); first rows 2, 3, 4, 5, 6, 7, 8, 9

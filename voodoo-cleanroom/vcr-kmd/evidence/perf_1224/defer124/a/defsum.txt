@@ -1,0 +1,273 @@
+lever D on .124, step A: voodoo-cleanroom/vcr-kmd/evidence/perf_1224/defer124/a
+  C = opengl32_retail_v0.1.108-defer_171734cf.dll (0.1.108-defer), L = opengl32_retail_v0.1.105_a73eb2b5.dll (0.1.105); arms are cell environments (checks/mkcells_def.py ENV)
+
+== 1. CELLS: every planned cell's row (results.csv), the DLL it loaded and the switches it ran with
+  99 planned cell(s): 99 whole, 0 with a problem (left out of the speed parts)
+
+== 2. THE ICD LOG (C:\retrogl.log after every cell and frame): I7 on every log but A0's; the switch line; D's totals
+  a3/rt16_warm           d0    #1 WolfMP.exe         61 lines   9184 B, 0.145 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a3/rt16_d0_1           d0    #1 WolfMP.exe         61 lines   9187 B, 0.145 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a3/rt16_d940_1         d940  #1 WolfMP.exe         63 lines   9496 B, 0.150 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a3/rt16_d940_2         d940  #1 WolfMP.exe         63 lines   9496 B, 0.150 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a3/rt16_d0_2           d0    #1 WolfMP.exe         61 lines   9187 B, 0.145 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a3/rt16_d0_3           d0    #1 WolfMP.exe         61 lines   9187 B, 0.145 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a3/rt16_d940_3         d940  #1 WolfMP.exe         63 lines   9499 B, 0.150 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a3/rt16_d940_4         d940  #1 WolfMP.exe         63 lines   9496 B, 0.150 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a3/rt16_d0_4           d0    #1 WolfMP.exe         61 lines   9187 B, 0.145 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a3/rt16_d0_5           d0    #1 WolfMP.exe         61 lines   9187 B, 0.145 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a3/rt16_d940_5         d940  #1 WolfMP.exe         63 lines   9499 B, 0.150 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a3/rt16_d940_6         d940  #1 WolfMP.exe         63 lines   9499 B, 0.150 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a3/rt16_d0_6           d0    #1 WolfMP.exe         61 lines   9187 B, 0.145 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a4/q3_16_warm          d0    #1 quake3.exe         58 lines   8824 B, 0.046 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_16_d0_1          d0    #1 quake3.exe         58 lines   8824 B, 0.046 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_16_d940_1        d940  #1 quake3.exe         60 lines   9135 B, 0.048 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_16_d940_2        d940  #1 quake3.exe         60 lines   9139 B, 0.048 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_16_d0_2          d0    #1 quake3.exe         58 lines   8824 B, 0.046 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_16_d0_3          d0    #1 quake3.exe         58 lines   8821 B, 0.046 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_16_d940_3        d940  #1 quake3.exe         60 lines   9142 B, 0.048 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_16_d940_4        d940  #1 quake3.exe         60 lines   9139 B, 0.048 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_16_d0_4          d0    #1 quake3.exe         58 lines   8821 B, 0.046 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_32_warm          d0    #1 quake3.exe         58 lines   8762 B, 0.046 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_32_d0_1          d0    #1 quake3.exe         58 lines   8762 B, 0.046 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_32_d940_1        d940  #1 quake3.exe         60 lines   9079 B, 0.048 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_32_d940_2        d940  #1 quake3.exe         60 lines   9076 B, 0.048 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_32_d0_2          d0    #1 quake3.exe         58 lines   8762 B, 0.046 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_32_d0_3          d0    #1 quake3.exe         58 lines   8762 B, 0.046 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_32_d940_3        d940  #1 quake3.exe         60 lines   9079 B, 0.048 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_32_d940_4        d940  #1 quake3.exe         60 lines   9076 B, 0.048 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a4/q3_32_d0_4          d0    #1 quake3.exe         58 lines   8765 B, 0.046 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a8/rt16_warm           off   #1 WolfMP.exe         61 lines   9188 B, 0.145 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a8/rt16_off_1          off   #1 WolfMP.exe         61 lines   9184 B, 0.145 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a8/rt16_W_1            W     #1 WolfMP.exe         62 lines   9293 B, 0.147 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a8/rt16_white_1        white #1 WolfMP.exe         62 lines   9293 B, 0.147 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a8/rt16_both_1         both  #1 WolfMP.exe         62 lines   9293 B, 0.147 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a8/rt16_both_2         both  #1 WolfMP.exe         62 lines   9290 B, 0.147 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a8/rt16_white_2        white #1 WolfMP.exe         62 lines   9290 B, 0.147 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a8/rt16_W_2            W     #1 WolfMP.exe         62 lines   9293 B, 0.147 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a8/rt16_off_2          off   #1 WolfMP.exe         61 lines   9187 B, 0.145 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a8/rt16_off_3          off   #1 WolfMP.exe         61 lines   9184 B, 0.145 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a8/rt16_W_3            W     #1 WolfMP.exe         62 lines   9290 B, 0.147 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a8/rt16_white_3        white #1 WolfMP.exe         62 lines   9293 B, 0.147 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a8/rt16_both_3         both  #1 WolfMP.exe         62 lines   9290 B, 0.147 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a8/q3_16_warm          off   #1 quake3.exe         58 lines   8824 B, 0.046 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a8/q3_16_off_1         off   #1 quake3.exe         58 lines   8825 B, 0.046 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a8/q3_16_W_1           W     #1 quake3.exe         59 lines   8934 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a8/q3_16_white_1       white #1 quake3.exe         59 lines   8931 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a8/q3_16_both_1        both  #1 quake3.exe         59 lines   8934 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a8/q3_16_both_2        both  #1 quake3.exe         59 lines   8931 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a8/q3_16_white_2       white #1 quake3.exe         59 lines   8934 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a8/q3_16_W_2           W     #1 quake3.exe         59 lines   8934 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a8/q3_16_off_2         off   #1 quake3.exe         58 lines   8828 B, 0.046 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a8/q3_16_off_3         off   #1 quake3.exe         58 lines   8828 B, 0.046 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a8/q3_16_W_3           W     #1 quake3.exe         59 lines   8934 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a8/q3_16_white_3       white #1 quake3.exe         59 lines   8934 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a8/q3_16_both_3        both  #1 quake3.exe         59 lines   8931 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a7m/rt16_warm          L     #1 WolfMP.exe         60 lines   8847 B, 0.143 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a7m/rt16_L_1           L     #1 WolfMP.exe         60 lines   8847 B, 0.143 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a7m/rt16_L_2           L     #1 WolfMP.exe         60 lines   8844 B, 0.143 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a7m/rt16_C_1           C     #1 WolfMP.exe         61 lines   9191 B, 0.145 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a7m/rt16_C_2           C     #1 WolfMP.exe         61 lines   9191 B, 0.145 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a7m/rt16_L_3           L     #1 WolfMP.exe         60 lines   8840 B, 0.143 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a7m/rt16_L_4           L     #1 WolfMP.exe         60 lines   8847 B, 0.143 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  a7m/q3_16_warm         L     #1 quake3.exe         57 lines   8484 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a7m/q3_16_L_1          L     #1 quake3.exe         57 lines   8484 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a7m/q3_16_L_2          L     #1 quake3.exe         57 lines   8484 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a7m/q3_16_C_1          C     #1 quake3.exe         58 lines   8825 B, 0.046 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a7m/q3_16_C_2          C     #1 quake3.exe         58 lines   8828 B, 0.046 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a7m/q3_16_L_3          L     #1 quake3.exe         57 lines   8481 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a7m/q3_16_L_4          L     #1 quake3.exe         57 lines   8484 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a6q/q2_32_warm         d0    #1 quake2.exe         61 lines   9008 B, 0.089 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a6q/q2_32_d0_1         d0    #1 quake2.exe         61 lines   9011 B, 0.089 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a6q/q2_32_d940_1       d940  #1 quake2.exe         63 lines   9286 B, 0.092 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a6q/q2_32_d940_2       d940  #1 quake2.exe         63 lines   9286 B, 0.092 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a6q/q2_32_d0_2         d0    #1 quake2.exe         61 lines   9011 B, 0.089 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a6q/q2_32_d940_3       d940  #1 quake2.exe         63 lines   9286 B, 0.092 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a6q/q2_32_d0_3         d0    #1 quake2.exe         61 lines   9008 B, 0.089 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a5/tse_warm            d0    #1 SeriousSam.exe     47 lines   7557 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  a5/tse_d0_1            d0    #1 SeriousSam.exe     60 lines   8973 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  a5/tse_d940_1          d940  #1 SeriousSam.exe     62 lines   9294 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  a5/tse_d940_2          d940  #1 SeriousSam.exe     62 lines   9294 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  a5/tse_d0_2            d0    #1 SeriousSam.exe     60 lines   8973 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  a7t/tse_warm           L     #1 SeriousSam.exe     53 lines   8371 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  a7t/tse_L_1            L     #1 SeriousSam.exe     59 lines   8624 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  a7t/tse_L_2            L     #1 SeriousSam.exe     59 lines   8627 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  a7t/tse_C_1            C     #1 SeriousSam.exe     60 lines   8971 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  a7t/tse_C_2            C     #1 SeriousSam.exe     60 lines   8973 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  a7t/tse_L_3            L     #1 SeriousSam.exe     46 lines   7209 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  a7t/tse_L_4            L     #1 SeriousSam.exe     59 lines   8627 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  a6d/d3_warm            d0    #1 DOOM3.exe         162 lines  31863 B, 0.075 lines a frame over 2148 frames; most repeated x3: wglCreateContext(hdc=#) enter [curPFD=#]
+  a6d/d3_d0_1            d0    #1 DOOM3.exe         162 lines  31864 B, 0.075 lines a frame over 2148 frames; most repeated x3: wglCreateContext(hdc=#) enter [curPFD=#]
+  a6d/d3_d940_1          d940  #1 DOOM3.exe         168 lines  32734 B, 0.078 lines a frame over 2148 frames; most repeated x3: wglCreateContext(hdc=#) enter [curPFD=#]
+  shot_a2_rt16_d0        d0    #1 WolfMP.exe         61 lines   9199 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  shot_a2_rt16_d940      d940  #1 WolfMP.exe         63 lines   9518 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  shot_a2_rt16_d0r       d0    #1 WolfMP.exe         61 lines   9199 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  shot_a2_q3_16_d0       d0    #1 quake3.exe         59 lines   9089 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  shot_a2_q3_16_d940     d940  #1 quake3.exe         61 lines   9402 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  shot_a2_q3_16_d0L      d0    #1 quake3.exe         59 lines   9113 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  shot_a2_q3_16_d0r      d0    #1 quake3.exe         59 lines   9089 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  shot_a2_q3_32_d0       d0    #1 quake3.exe         59 lines   9029 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  shot_a2_q3_32_d940     d940  #1 quake3.exe         61 lines   9342 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  shot_a2_q3_32_d0r      d0    #1 quake3.exe         59 lines   9029 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  a0/rt16_warm           c0    #1 WolfMP.exe         76 lines  11790 B, 0.181 lines a frame over 421 frames; most repeated x5: PROF f=# setup/f=# dbl/f=# pipe/f=# verts/f=# kcyc_pipe/f=# 
+  a0/rt16_c0_1           c0    #1 WolfMP.exe         76 lines  11793 B, 0.181 lines a frame over 421 frames; most repeated x5: PROF f=# setup/f=# dbl/f=# pipe/f=# verts/f=# kcyc_pipe/f=# 
+  a0/rt16_c940_1         c940  #1 WolfMP.exe         79 lines  12387 B, 0.188 lines a frame over 421 frames; most repeated x4: PROF f=# setup/f=# dbl/f=# pipe/f=# verts/f=# kcyc_pipe/f=# 
+  a0/q3_16_warm          c0    #1 quake3.exe         94 lines  15041 B, 0.075 lines a frame over 1260 frames; most repeated x12: PROF f=# setup/f=# dbl/f=# pipe/f=# verts/f=# kcyc_pipe/f=# 
+  a0/q3_16_c0_1          c0    #1 quake3.exe         94 lines  15045 B, 0.075 lines a frame over 1260 frames; most repeated x12: PROF f=# setup/f=# dbl/f=# pipe/f=# verts/f=# kcyc_pipe/f=# 
+  a0/q3_16_c940_1        c940  #1 quake3.exe        108 lines  17745 B, 0.086 lines a frame over 1260 frames; most repeated x12: PROF f=# setup/f=# dbl/f=# pipe/f=# verts/f=# kcyc_pipe/f=# 
+
+  the switch line (fxdd.c:1826) and D's totals (fxtris.c:840):
+    a0/rt16_c940_1         c940  1 switch line(s); D totals: 35278 deferral(s) over 1 context(s)
+    a0/q3_16_c940_1        c940  1 switch line(s); D totals: 49320 deferral(s) over 1 context(s)
+    a3/rt16_d940_1         d940  1 switch line(s); D totals: 35278 deferral(s) over 1 context(s)
+    a3/rt16_d940_2         d940  1 switch line(s); D totals: 35278 deferral(s) over 1 context(s)
+    a3/rt16_d940_3         d940  1 switch line(s); D totals: 35278 deferral(s) over 1 context(s)
+    a3/rt16_d940_4         d940  1 switch line(s); D totals: 35278 deferral(s) over 1 context(s)
+    a3/rt16_d940_5         d940  1 switch line(s); D totals: 35278 deferral(s) over 1 context(s)
+    a3/rt16_d940_6         d940  1 switch line(s); D totals: 35278 deferral(s) over 1 context(s)
+    a4/q3_16_d940_1        d940  1 switch line(s); D totals: 49320 deferral(s) over 1 context(s)
+    a4/q3_16_d940_2        d940  1 switch line(s); D totals: 49320 deferral(s) over 1 context(s)
+    a4/q3_16_d940_3        d940  1 switch line(s); D totals: 49320 deferral(s) over 1 context(s)
+    a4/q3_16_d940_4        d940  1 switch line(s); D totals: 49320 deferral(s) over 1 context(s)
+    a4/q3_32_d940_1        d940  1 switch line(s); D totals: 49320 deferral(s) over 1 context(s)
+    a4/q3_32_d940_2        d940  1 switch line(s); D totals: 49320 deferral(s) over 1 context(s)
+    a4/q3_32_d940_3        d940  1 switch line(s); D totals: 49320 deferral(s) over 1 context(s)
+    a4/q3_32_d940_4        d940  1 switch line(s); D totals: 49320 deferral(s) over 1 context(s)
+    a6q/q2_32_d940_1       d940  1 switch line(s); D totals: 0 deferral(s) over 1 context(s)
+    a6q/q2_32_d940_2       d940  1 switch line(s); D totals: 0 deferral(s) over 1 context(s)
+    a6q/q2_32_d940_3       d940  1 switch line(s); D totals: 0 deferral(s) over 1 context(s)
+    a5/tse_d940_1          d940  1 switch line(s); D totals: 550466 deferral(s) over 1 context(s)
+    a5/tse_d940_2          d940  1 switch line(s); D totals: 551661 deferral(s) over 1 context(s)
+    a6d/d3_d940_1          d940  3 switch line(s); D totals: 531884 deferral(s) over 3 context(s)
+    shot_a2_rt16_d940      d940  1 switch line(s); D totals: 481850 deferral(s) over 1 context(s)
+    shot_a2_q3_16_d940     d940  1 switch line(s); D totals: 64949 deferral(s) over 1 context(s)
+    shot_a2_q3_32_d940     d940  1 switch line(s); D totals: 44699 deferral(s) over 1 context(s)
+  43 log(s) with switch lines, 66 without (each as its arm wants, or a PROBLEM below)
+
+== 3. A0: B's step-0 counters (B0 lines) and D's counters (DEFER lines), FX_PROFILE=1, untimed
+  a0/rt16_c0_1      5 B0 line(s): eligible 586 of 609 KB a frame = 0.962; kcyc_vtx 699 + kcyc_emit 582 = 0.639 ms a frame; elig/f 68, clipdraws/f 27, tris/elig 122
+  a0/rt16_c940_1    4 B0 line(s): eligible 580 of 602 KB a frame = 0.962; kcyc_vtx 711 + kcyc_emit 567 = 0.637 ms a frame; elig/f 68, clipdraws/f 27, tris/elig 122
+      4 DEFER line(s): defer/f 67.5 (model 90.8), pipe 66.8 (model 65.7 + 25.1 = 90.8: both kinds land there in this build), state 0.0 (0 expected), heldB/f 68747 - report only
+  a0/q3_16_c0_1     12 B0 line(s): eligible 247 of 314 KB a frame = 0.788; kcyc_vtx 363 + kcyc_emit 334 = 0.348 ms a frame; elig/f 40, clipdraws/f 44, tris/elig 94
+  a0/q3_16_c940_1   12 B0 line(s): eligible 247 of 314 KB a frame = 0.788; kcyc_vtx 358 + kcyc_emit 328 = 0.343 ms a frame; elig/f 40, clipdraws/f 44, tris/elig 94
+      12 DEFER line(s): defer/f 37.4, pipe 36.4, state 0.0 (0 expected), heldB/f 38313 - report only (rt_defer.txt models RtCW alone: no model for this title)
+  THE STOP RULE (RtCW c0): holds (share 0.962 >= 0.5, 0.639 ms >= 0.5)
+
+== 4. SPEED (A = d0, B = d940 unless said; pgosum.speed_verdict's lines)
+  A3 RtCW x16 - THE D RULE: d940's mean >= +1.5 % over d0's and every d940 run above d0's median
+    d0 6 runs mean 100.717 median 101.400; d940 6 runs mean 101.850: +1.13 %, 5 of 6 d940 runs above d0's median -> FAILS
+  rt16   A mean  100.717 (range 6.300, resolution 0.100, spread used 6.300)  B mean  101.850  B-A +1.13 % = +0.18x the spread  -> within A's spread
+         A's mean time - B's: +0.0 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +0.39 -0.20 +1.58 -2.73 +2.58 +5.40 %, mean +1.17 %
+         A 1=101.500 2=102.000 3=101.300 4=102.600 5=100.600 6=96.300   B 1=101.900 2=101.800 3=102.900 4=99.800 5=103.200 6=101.500
+  A4 Quake III x16:
+  q3_16  A mean  153.600 (range 0.400, resolution 0.100, spread used 0.400)  B mean  152.775  B-A -0.54 % = -2.06x the spread  -> B SLOWER than A by 0.825 fps, beyond A's own spread
+         A's mean time - B's: +0.0 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : -0.39 -0.65 -0.33 -0.78 %, mean -0.54 %
+         A 1=153.500 2=153.700 3=153.400 4=153.800   B 1=152.900 2=152.700 3=152.900 4=152.600
+  A4 Quake III x32:
+  q3_32  A mean  122.100 (range 0.000, resolution 0.100, spread used 0.100)  B mean  121.975  B-A -0.10 % = -1.25x the spread  -> B SLOWER than A by 0.125 fps, beyond A's own spread
+         A's mean time - B's: +0.0 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : -0.16 -0.08 -0.08 -0.08 %, mean -0.10 %
+         A 1=122.100 2=122.100 3=122.100 4=122.100   B 1=121.900 2=122.000 3=122.000 4=122.000
+  A5 TSE x32:
+  tse    A mean   50.078 (range 0.048, resolution 0.036, spread used 0.048)  B mean   49.774  B-A -0.61 % = -6.31x the spread  -> B SLOWER than A by 0.304 fps, beyond A's own spread
+         A's mean time - B's: -0.1 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : -0.71 -0.51 %, mean -0.61 %
+         A 1=50.102 2=50.054   B 1=49.747 2=49.801
+  A6Q Quake II x32:
+  q2_32  A mean  172.500 (range 0.500, resolution 0.100, spread used 0.500)  B mean  172.400  B-A -0.06 % = -0.20x the spread  -> within A's spread
+         A's mean time - B's: +0.2 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : -0.29 +0.12 +0.00 %, mean -0.06 %
+         Quake II rule: B slower in 1 of 3 pairs, mean -0.06 % (B SLOWER: every pair and <= -0.25 %) -> ok
+         A 1=172.800 2=172.400 3=172.300   B 1=172.300 2=172.600 3=172.300
+  A6 DOOM 3 640x480x32, 1 + 1 (reported, never a verdict): d0 11.751, d940 11.586 fps (frames/seconds): -1.40 %
+  A7 layout (A = L 0.1.105, B = C the candidate, both at d0):
+  rt16   A mean  103.325 (range 1.900, resolution 0.100, spread used 1.900)  B mean  101.950  B-A -1.33 % = -0.72x the spread  -> within A's spread
+         A's mean time - B's: +0.0 min (a drift linear in time adds that times its rate per minute to B - A)
+         A 1=102.200 2=103.700 3=103.300 4=104.100   B 1=101.800 2=102.100
+  q3_16  A mean  157.150 (range 0.800, resolution 0.100, spread used 0.800)  B mean  153.800  B-A -2.13 % = -4.19x the spread  -> B SLOWER than A by 3.350 fps, beyond A's own spread
+         A's mean time - B's: +0.0 min (a drift linear in time adds that times its rate per minute to B - A)
+         A 1=157.400 2=157.300 3=157.300 4=156.600   B 1=154.000 2=153.600
+    (layout, reported: speed q3_16: B SLOWER - its mean 153.800 is 3.350 fps below A's 157.150, 4.19x A's own spread 0.800 fps)
+  tse    A mean   50.512 (range 0.114, resolution 0.036, spread used 0.114)  B mean   50.120  B-A -0.77 % = -3.42x the spread  -> B SLOWER than A by 0.391 fps, beyond A's own spread
+         A's mean time - B's: -0.0 min (a drift linear in time adds that times its rate per minute to B - A)
+         A 1=50.542 2=50.536 3=50.427 4=50.542   B 1=50.157 2=50.084
+    (layout, reported: speed tse: B SLOWER - its mean 50.120 is 0.391 fps below A's 50.512, 3.42x A's own spread 0.114 fps)
+  A8 byte slope (RtCW x16 and Quake III x16, all at d0; the pictures are wrong by design - no picture verdict):
+    RtCW x16: off mean 102.100 (range 0.900, spread used 0.900), mean time +3.9 min; model: W +3.40 % (bytes only; +1.7..+3.5 % after the review), W + all colour +6.90 %
+      W      3 runs mean 107.367: +5.16 % (+0.409 % a % of the FIFO bytes cut, 12.6 % cut), beyond off's spread; mean time +4.1 min
+      white  3 runs mean 105.433: +3.26 % (+0.259 % a % of the FIFO bytes cut, 12.6 % cut), beyond off's spread; mean time +4.4 min
+      both   3 runs mean 108.067: +5.84 % (+0.232 % a % of the FIFO bytes cut, 25.2 % cut), beyond off's spread; mean time +4.7 min
+    Quake III x16: off mean 153.700 (range 0.300, spread used 0.300), mean time +3.0 min; model: W +1.71 %, W + all colour +3.37 %
+      W      3 runs mean 156.600: +1.89 % (+0.150 % a % of the FIFO bytes cut, 12.6 % cut), beyond off's spread; mean time +3.2 min
+      white  3 runs mean 156.900: +2.08 % (+0.165 % a % of the FIFO bytes cut, 12.6 % cut), beyond off's spread; mean time +3.4 min
+      both   3 runs mean 159.467: +3.75 % (+0.149 % a % of the FIFO bytes cut, 25.2 % cut), beyond off's spread; mean time +3.6 min
+
+== 5. FRAMES: each triple d0 / d940 / d0r frozen at demo frame 300, over rows stable in all three (pgosum's load_label and diffset); 0 px d940-specific wanted
+  RtCW 1024x768x16: a2_rt16_d0/a2_rt16_d940/a2_rt16_d0r, 728 of 768 rows stable in all three; middle vs d0 0 px, vs d0r 0 px, d0 vs d0r 0 px (repeat noise, bound 1000); specific 0 px -> SAME FRAME
+  (a2_q3_16_d0: trishot's own check says the frame MOVED between its two captures)
+  (a2_q3_16_d940: trishot's own check says the frame MOVED between its two captures)
+  (a2_q3_16_d0r: trishot's own check says the frame MOVED between its two captures)
+  Quake III 1024x768x16: a2_q3_16_d0/a2_q3_16_d940/a2_q3_16_d0r, 714 of 768 rows stable in all three; middle vs d0 0 px, vs d0r 0 px, d0 vs d0r 0 px (repeat noise, bound 1000); specific 0 px -> SAME FRAME
+  (a2_q3_32_d0: trishot's own check says the frame MOVED between its two captures)
+  (a2_q3_32_d940: trishot's own check says the frame MOVED between its two captures)
+  (a2_q3_32_d0r: trishot's own check says the frame MOVED between its two captures)
+  Quake III 1024x768x32: a2_q3_32_d0/a2_q3_32_d940/a2_q3_32_d0r, 717 of 768 rows stable in all three; middle vs d0 0 px, vs d0r 0 px, d0 vs d0r 0 px (repeat noise, bound 1000); specific 0 px -> SAME FRAME
+  (a2_q3_16_d0L: trishot's own check says the frame MOVED between its two captures)
+  CONTROL (FX_LOD_BIAS=1 as the middle): a2_q3_16_d0/a2_q3_16_d0L/a2_q3_16_d0r, 719 of 768 rows stable in all three; middle vs d0 93178 px, vs d0r 93178 px, d0 vs d0r 0 px (repeat noise, bound 1000); specific 93178 px -> the comparison sees a LOD-bias change
+
+== 6. CLOSES of DOOM 3 and TSE, from the kernel ring each piece saved (reported only)
+  (master's v56k bench records no close duration; FINDINGS 2026-12-22 23:40 read them from the ring. The ring does not say whether a close was forced: the row's note does. A time is a close time only on a row with no FORCE note)
+  a5/tse_warm: pid 1140: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  a5/tse_d0_1: pid 2020: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  a5/tse_d940_1: pid 1064: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: gone within the bench's close allowance
+  a5/tse_d940_2: pid 1792: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  a5/tse_d0_2: pid 1792: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  a7t/tse_warm: pid 1392: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  a7t/tse_L_1: pid 384: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: gone within the bench's close allowance
+  a7t/tse_L_2: pid 2000: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  a7t/tse_C_1: pid 200: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: gone within the bench's close allowance
+  a7t/tse_C_2: pid 1320: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  a7t/tse_L_3: pid 1148: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  a7t/tse_L_4: pid 1340: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: gone within the bench's close allowance
+  a6d/d3_warm: pid 912: board back 19:56:37 UTC (SLI/AA off: display reset), desktop mode +0.20 s, Glide's views released +3.55 s - bench: gone within the bench's close allowance
+  a6d/d3_d0_1: pid 188: board back 20:01:26 UTC (SLI/AA off: display reset), desktop mode +0.23 s, Glide's views released +5.45 s - bench: gone within the bench's close allowance
+  a6d/d3_d940_1: pid 800: board back 20:06:27 UTC (SLI/AA off: display reset), desktop mode +1.55 s, Glide's views released +12.56 s - bench: gone within the bench's close allowance
+
+== 7. DOOM 3's CD key (base\doomkey), as the bench's guard reports it (never the key)
+  a6d/d3_warm: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  a6d/d3_d0_1: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+  a6d/d3_d940_1: row no CD-key note (the bench notes a key only when it found it missing or judged it by shape); bench log no CD KEY line
+
+== 7b. DOOM 3's exe (the row's game_md5): both arms must run one exe, either build accepted
+  DOOM3.exe 7cd77c22b38c223ef1047083e374875a = 1.3 (5,832,704 B, what .124 had): 3 cell(s)
+
+== 7c. DOOM 3's 'guid set to' lines: redacted by run_step.sh after every DOOM 3 piece
+  168 file(s) read, 0 with an unredacted line
+
+== 7d. THE KERNEL DRIVER PAIR (vcr-kmd: vcrdd.dll, vcrmp.sys): it must not change during the step
+  kmd_before.txt  vcr_display 52818d769bdde94bdadcb96c943771f8 140670 B   vcr_miniport acded001a9557f87e8ff8891c2590913 138035 B
+  kmd_after.txt   vcr_display 52818d769bdde94bdadcb96c943771f8 140670 B   vcr_miniport acded001a9557f87e8ff8891c2590913 138035 B
+  cells' versions.json: vcr_display 52818d769bdde94bdadcb96c943771f8 vcr_miniport acded001a9557f87e8ff8891c2590913: 99 cell(s)
+
+== 8. DECISIONS (perf_1223/rtlevers/README.md section 3.4)
+  DECISION D: does NOT pass - RtCW's rule fails (+1.13 %); slower in q3_16, q3_32, tse
+  DECISION B: A0 holds; B step 1 still waits for A1 (glidelab's memory walk, section 3.1 item 4, is not built)
+  DECISION W: question 2 in section 4 (RtCW +5.16 %, +2 % or more)
+  DECISION C36: joins the build after next (white RtCW +3.26 % >= +1.7 %, beyond off's spread)
+
+ANSWER NOTES (what the answer says - never a fault of the step):
+  >>> D does NOT pass RtCW's rule: +1.13 % (want >= +1.5 %), 5 of 6 d940 runs above d0's median 101.400
+  >>> Quake III x16 (A = d0, B = d940): speed q3_16: B SLOWER - its mean 152.775 is 0.825 fps below A's 153.600, 2.06x A's own spread 0.400 fps
+  >>> D COSTS Quake III x16: d940 -0.54 % against d0, beyond d0's spread - D does not pass
+  >>> Quake III x32 (A = d0, B = d940): speed q3_32: B SLOWER - its mean 121.975 is 0.125 fps below A's 122.100, 1.25x A's own spread 0.100 fps
+  >>> D COSTS Quake III x32: d940 -0.10 % against d0, beyond d0's spread - D does not pass
+  >>> TSE x32 (A = d0, B = d940): speed tse: B SLOWER - its mean 49.774 is 0.304 fps below A's 50.078, 6.31x A's own spread 0.048 fps
+  >>> D COSTS TSE x32: d940 -0.61 % against d0, beyond d0's spread - D does not pass
+  >>> layout (A7) Quake III x16: the candidate C is SLOWER than 0.1.105 at d0 (-2.13 %) - code layout costs it; D's A3-A6 verdicts compare C with C, so it does not enter them
+  >>> layout (A7) TSE x32: the candidate C is SLOWER than 0.1.105 at d0 (-0.77 %) - code layout costs it; D's A3-A6 verdicts compare C with C, so it does not enter them
+
+PROBLEMS: none
+
+RESULT: VALID - every cell, log, frame and check is whole and right: the answer above stands (its ANSWER NOTES and DECISIONS are part of it)
+NOT RUN ON SILICON until run_step.sh runs: lever D's numbers come from .124 only.

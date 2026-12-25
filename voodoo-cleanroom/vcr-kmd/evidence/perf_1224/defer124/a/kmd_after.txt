@@ -1,0 +1,3 @@
+C:\WINDOWS\system32\vcrdd.dll: 52818d769bdde94bdadcb96c943771f8 140670 B
+C:\WINDOWS\system32\drivers\vcrmp.sys: acded001a9557f87e8ff8891c2590913 138035 B
+KMD STATE: read
