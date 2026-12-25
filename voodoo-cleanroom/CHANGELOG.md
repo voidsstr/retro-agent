@@ -12,6 +12,53 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.110-c36 candidate — a constant colour on the two-unit draws of one colour, `RETROGL_C36=1`, default OFF (2026-12-25, built; host only, NOT RUN ON SILICON, not deployed)
+
+Fork branch `retro3dfx-0110-c36`: `dd2420c` on the 0.1.109-border candidate `b27a0b4`
+(`drivers/glide/fxc36.h` new; `fxdrv.h`, `fxsetup.c`, `fxsetup.h`, `fxtris.c`; the log lines in
+`fxapi.c`, the tag in `fxdd.c`). Built **`94245806`** (3,064,100 bytes, stamped
+`[voodoo-cleanroom 0.1.110-c36]`, GL_RENDERER unchanged, the same 195 imports and 966 exports as
+0.1.109-border, no SSE2 function, no function with more fldcw/ldmxcsr than the base;
+`~/.retro-fleet/v5-builds/icd0110c36/`, MD5SUMS and README.txt beside it).
+
+**Why.** Lever 5 of `vcr-kmd/evidence/perf_1223/rtlevers/` (README 3.4/3.5,
+`bytes/README.md` s.6): when no colour or alpha combine reads the iterated colour, Glide's
+`_grUpdateParamIndex` stops sending PARGB, 4 of a two-unit vertex's 36 bytes. Quake III's and
+RtCW's lightmapped world is drawn rgbGen identity, every vertex white. The A8 test knob
+(`RETROGL_TEST_WHITE`, the same 12.6 % of the FIFO bytes, picture wrong by design) bought RtCW x16
++3.26 % and Quake III x16 +2.08 % on `.124`, so by the contract C36 is the next ICD build.
+
+**What.** With `RETROGL_C36=1`, `fxRunPipeline` scans the draw's byte colour array (the deferred
+`ColorUB` the pipeline already hands Glide) before the texture setup. When the draw is two-unit
+(both TMUs, MODULATE / REPLACE / DECAL / ADD on each unit) and every vertex carries one RGBA, the
+setup takes that colour from the constant register: on the Napalm path the unit that read
+ITRGB/ITALPHA reads TMU_CCOLOR/TMU_CALPHA with `grConstantColorValueExt` on that TMU (the per-TMU
+register, so the colour combine's GL_BLEND/combine constant is untouched); on the classic path the
+combine's local becomes GR_COMBINE_LOCAL_CONSTANT with `grConstantColorValue`. **It changes the
+colour mode only inside a texture setup that is pending anyway** (a bind, the one-unit <-> two-unit
+change). Two counted exceptions, the only state work C36 adds: a later draw of another colour
+rewrites the register (`c36_revalued`), and a draw that is not one colour while the constant is in
+force redoes the setup with the iterated colour (`c36_forced`). Never served: GL_BLEND or
+GL_COMBINE on a unit, lighting, a colour sum (its second pass draws the secondary colour through
+PARGB), a float colour array, a one-unit draw, a fallback, a vertex program, the d3state skip and
+the NV10 paths. Unset, `0` or a garbage value is 0.1.109-border's driver call for call. The log
+says `c36: RETROGL_C36=...` at context creation and `c36 totals: ...` at destroy.
+
+**Cost, measured on the host.** On Napalm the Quake III-shaped streams make 10 more combine calls
+over 24 setups (the iterated TMU's pair now differs between the one-unit and two-unit setups, so
+the state shadow drops fewer) and one constant write while the colour stays; no validation. On
+the classic path each two-unit setup writes the register and two more combine calls.
+
+**Tests.** `tests/python/test_icd_c36_real.py` (+ `tests/native/harness/icd_c36_real.c`): the
+fork's real driver over a recording Glide that models the combine state and Glide's PARGB rule,
+22 sequences on the Napalm path and 19 on the classic. Off = `b27a0b4`'s stream; on draws the same
+vertices; every draw's combine reads the same values (an iterated read = the colour of a draw of
+one colour); PARGB dropped exactly on the two-unit draws of one colour; validations on = off +
+forced + revalued, 0 added in every stream whose draws all had a setup pending; the counters
+recorded; 9 mutants caught. **Not run on silicon**; no `.124` step was written for it (the cells
+would be RtCW x16, Quake III x16/x32 and TSE x32, ABBA `RETROGL_C36=0/1` on one DLL, frames
+d0/d1/d0r 0 px, modelled on `perf_1224/defer124/`).
+
 ## 0.1.109-border candidate — a bordered texture image keeps its interior instead of being refused (2026-12-24, built; host only, NOT RUN ON SILICON, not deployed)
 
 Fork branch `retro3dfx-0109-border`: `b27a0b4` on the 0.1.108 integration `15a6742`
