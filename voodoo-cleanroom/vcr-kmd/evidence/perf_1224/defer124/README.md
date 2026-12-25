@@ -487,8 +487,12 @@ and the three DLLs from the archive. So `dryrun_a.txt` and `dryrun_b.txt` name t
     { printf '%s  %s\n' 171734cf0ecc54e0d6f1af1066cc3512 opengl32_retail_v0.1.108-defer_171734cf.dll \
         a73eb2b53d134e16d83e492016f6dbf2 opengl32_retail_v0.1.105_a73eb2b5.dll \
         f202aa9ae2aad657577af63222a3388e glide3x_h5_094m_shadow_c_f202aa9a.dll
-      find .gitignore README.md run_step.sh run_a.sh run_b.sh defsum.py dryrun_a.txt dryrun_b.txt \
-        checks a b -maxdepth 1 -type f | LC_ALL=C sort | xargs md5sum; } > MD5SUMS.new && mv MD5SUMS.new MD5SUMS
+      git ls-files --cached --others --exclude-standard . | grep -vx MD5SUMS | LC_ALL=C sort \
+        | xargs md5sum; } > MD5SUMS.new && mv MD5SUMS.new MD5SUMS
+
+Every committed file, a run's evidence under `a/` and `b/` included (`test_md5sums_cover_every_file_and_hold`
+wants all of them). The recorded dry runs stay the author's, the ones the tests read; a later dry run goes in
+the run's own folder (step A's of 2026-12-25: `a/dryrun_1225/`).
 
 In a clone without the DLLs, check it with `md5sum -c --ignore-missing MD5SUMS`.
 
