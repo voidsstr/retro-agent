@@ -172,9 +172,17 @@ fixed-clock frames now equal 3dfx's in every pixel, and the game runs 1.3%
 faster than the build before (26.03 against 25.70 fps with sound). 3dfx's own
 Glide is still 1.2% ahead there, 0.7% with sound off
 ([colour](voodoo-cleanroom/voodoo2/results/iter1222/README.md)).
-With sound off, demo1 runs at 30.2 fps on our Glide, ahead of the 26.7 fps
-published for a Pentium 166 with a Voodoo 2
-([the published numbers](voodoo-cleanroom/docs/research/v2-period-benchmarks.md)).
+**On the period's own terms the Voodoo 2 now beats what was published for a
+Pentium 166** ([the published numbers](voodoo-cleanroom/docs/research/v2-period-benchmarks.md),
+measured 2026-12-25 on our Glide 2):
+
+| title | period P166 + Voodoo 2 | ours on `.243` |
+|---|---|---|
+| Quake II `demo1`, sound off | 26.7 fps | **30.2 fps** (+13 %), the same at 800x600 |
+| GLQuake `demo1`, no sound | 60.5 fps | **63.7 fps** (+5 %) |
+| Unreal Gold flyby, sound off | 17.06 fps | **17.40 fps** (+2 %), 1.3 % ahead of 3dfx's own Glide |
+
+([scoreboard](voodoo-cleanroom/voodoo2/README.md#results-on-243-resultsq2csv))
 
 ### Where the code came from
 

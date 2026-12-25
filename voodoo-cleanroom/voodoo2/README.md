@@ -360,7 +360,7 @@ before each run and `LAUNCH` it again after.
   the chat client's pid, its DOS VM's or the title `Retro Chat`. Since the second review of 2026-12-23
   no run closes any window, so a console judged wrongly REFUSES the run - a stop, never a close.
 
-### Unreal Gold's castle flyby: `ue1run.py` (2026-12-24, not run on `.243` yet)
+### Unreal Gold's castle flyby: `ue1run.py` (2026-12-24; run on `.243` 2026-12-25, results above)
 
 `ue1run.py` times [S2]'s Unreal test on a Win9x Voodoo 2 box. [S2] is Phil's Computer Lab, Pentium
 166: Unreal 2.26, `timedemo 1`, cycle #2, defaults, Glide 16-bit, vsync off. Its targets are 17.06 fps
@@ -665,9 +665,20 @@ Two traps from writing it:
 
 **What "beating the period numbers" means here:** `../docs/research/v2-period-benchmarks.md` lists every
 published Voodoo 2 number for the titles on `.243` (578 rows, each checked against its source) and picks
-the fair ones - a Pentium 166 without MMX, 640x480. Quake II's (26.7 fps) is beaten with sound off, by
-our Glide (30.2) and by 3dfx's kit (30.4) alike. GLQuake (60.5 without sound), Unreal (17.06) and
-Incoming (23.02) have not been run the way their targets were.
+the fair ones - a Pentium 166 without MMX, 640x480. **Three of the four are beaten, on our Glide and on
+3dfx's kit alike** (measured 2026-12-25, each run the way its target was):
+
+| title | period P166 + Voodoo 2 | our Glide 2 | 3dfx 3.02.02 kit | evidence |
+|---|---|---|---|---|
+| Quake II `demo1`, sound off | 26.7 | **30.1-30.3** (+13 %) | 30.0-30.5 | `results/batch_20261225-130759_q2ns1225` |
+| GLQuake `demo1`, `-nosound`, vsync off | 60.5 | **63.7** (+5.2 %) | 64.1 | `results/glq_nosound_1224/20261225-120205` |
+| Unreal Gold flyby, cycle 2, sound off | 17.06 | **17.40** (+2.0 %) | 17.17 | `results/batch_20261225-122205_ue1p1224` |
+| Incoming game index, `-nosound` | 23.02 | not run (Direct3D; needs DAEMON Tools on `.243`) | | |
+
+Quake II is CPU-bound on the P166: 512x384, 640x480 and 800x600 all run at about 30 fps, and 8-bit
+paletted textures change nothing (30.35 on against 30.15 off). GLQuake had always been run with vsync
+on, which costs 9.8 fps (54.3); [S2] ran it off. With sound on, Unreal Gold runs 13.43 on ours and
+13.14 on the kit.
 
 Quake II 3.20, 3dfx MiniGL, timedemo, 640x480x16:
 
