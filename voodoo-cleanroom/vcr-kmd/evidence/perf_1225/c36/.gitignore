@@ -1,0 +1,7 @@
+*.dll
+*.exe
+*.tga
+*.bmp
+ring_cfg5.txt
+READY
+dryrun/

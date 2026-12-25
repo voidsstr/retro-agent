@@ -1,0 +1,10 @@
+shot s_rt16_c0 C rtcw 16 --texmode GL_LINEAR_MIPMAP_NEAREST --env RETROGL_C36=0 --env FX_PROFILE=
+shot s_rt16_c1 C rtcw 16 --texmode GL_LINEAR_MIPMAP_NEAREST --env RETROGL_C36=1 --env FX_PROFILE=
+shot s_rt16_c0r C rtcw 16 --texmode GL_LINEAR_MIPMAP_NEAREST --env RETROGL_C36=0 --env FX_PROFILE=
+shot s_q3_16_c0 C quake3 16 --env RETROGL_C36=0 --env FX_PROFILE=
+shot s_q3_16_c1 C quake3 16 --env RETROGL_C36=1 --env FX_PROFILE=
+shot s_q3_16_c0L C quake3 16 --env RETROGL_C36=0 --env FX_PROFILE= --env FX_LOD_BIAS=1
+shot s_q3_16_c0r C quake3 16 --env RETROGL_C36=0 --env FX_PROFILE=
+shot s_q3_32_c0 C quake3 32 --env RETROGL_C36=0 --env FX_PROFILE=
+shot s_q3_32_c1 C quake3 32 --env RETROGL_C36=1 --env FX_PROFILE=
+shot s_q3_32_c0r C quake3 32 --env RETROGL_C36=0 --env FX_PROFILE=
