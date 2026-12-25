@@ -1,0 +1,17 @@
+system ICD 2a627af5 (0.1.108-int), system32 glide3x d2c099dc
+DOOM3.exe pid [1912] up 5 s after the launch
+fbshot: ok - tc_clut_applied, kind ramp, 4 chip(s), 5 flip(s) during the read; PNG d_fbshot.png
+5 of 5 screenshot(s) 331 s after the launch
+game log: 2148 frames rendered in 268.6 seconds = 8.0 fps; GL_VERSION 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.108-int]; ACTIVE ['NV10']; renderSystem ['ARB', 'NV10']
+d_640x480_0.png: demo frame 300, 640x480
+d_640x480_1.png: demo frame 900, 640x480
+d_640x480_2.png: demo frame 1500, 640x480
+d_640x480_3.png: demo frame 1800, 640x480
+d_640x480_4.png: demo frame 2100, 640x480
+closed: WM_CLOSE, gone in 15 s
+  nv10: mode ratio, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.h); P1, A and P3/P5 are drawn 
+  nv10: ratio mode - P4 by its call (H0 over the index list, the cull, the partner skip, the ratio x2 / x4, the effective lobe's classes; fxnvratio.h)
+  nv10 totals: RETROGL_NV10=ratio (S4: P1, P2, A, P3/P5 and, in the flat mode, P4 drawn by programs of their own - the next two lines; unknown programs, and P4 in the other modes, by S1's rule) - 434456
+  nv10 p4: drawn 775829 (the flat mode's true lobe); texture setups 775766; lobe tables made 4; lobe downloads into TMU0 4 (the first, and each after an eviction); setups that left it outside TMU0 0 (mu
+  nv10 ratio: P4 render starts (the p4 line's drawn is every mapping's) - the ratio x2 by lobe (31.4/45/60/75 degrees) 3729/3267/5806/6259, x4 (75 degrees) 20107; the effective lobe by class (10/20/30/4
+d3shots_s6 d: exit 0 -> voodoo-cleanroom/vcr-kmd/evidence/perf_1225/icd0108s6/shots

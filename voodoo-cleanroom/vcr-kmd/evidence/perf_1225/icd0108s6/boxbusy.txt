@@ -1,0 +1,44 @@
+== before piece d3_warm 16:17:55 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the screensaver runs (ssstars.scr)
+== before piece a1 16:27:45 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece b1 16:32:31 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece c1 16:37:21 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece d1 16:43:36 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece e1 16:49:41 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece a2 16:54:43 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece b2 16:59:35 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece c2 17:04:24 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece d2 17:10:34 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece e2 17:16:45 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece a3 17:21:47 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece b3 17:26:40 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece c3 17:31:27 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece d3 17:37:33 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece e3 17:44:23 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before the ICD for the pictures 17:49:33 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shots a 17:49:35 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shots c 17:53:58 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shots d 17:59:43 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece c_prof 18:05:51 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece d_prof 18:12:10 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized

@@ -1,0 +1,63 @@
+samples 147120 (header: {'samples': 147120, 'idle': 22441, 'dropped': 0, 'frame_ms': 1000, 'frames_kept': 5302, 'frames_long': 5})
+
+by module:
+   47.5 %    69828  retroicd.dll
+   21.1 %    30985  glide3x.dll
+   20.8 %    30573  doom3.exe
+    7.1 %    10426  ntdll.dll
+    2.4 %     3475  kernel32.dll
+    0.6 %      869  opengl32.dll
+    0.5 %      791  msvcrt.dll
+    0.0 %       56  user32.dll
+    0.0 %       50  ?
+    0.0 %       24  advapi32.dll
+    0.0 %       12  winmm.dll
+    0.0 %        8  wsock32.dll
+    0.0 %        6  ws2_32.dll
+    0.0 %        5  ddraw.dll
+    0.0 %        5  gdi32.dll
+    0.0 %        3  dinput.dll
+    0.0 %        2  mswsock.dll
+    0.0 %        2  ws2help.dll
+
+top 40 functions:
+   20.8 %    30573  doom3.exe!?
+    7.3 %    10734  glide3x.dll!_internal_trisetup.isra.0
+    7.1 %    10426  ntdll.dll!?
+    4.0 %     5893  retroicd.dll!_tnl_compact2_drawelements
+    2.8 %     4143  retroicd.dll!_clip_tri_4
+    2.5 %     3605  retroicd.dll!_fxnvClassify
+    2.4 %     3475  kernel32.dll!?
+    2.1 %     3146  retroicd.dll!__mesa_sse_transform_points3_general
+    1.9 %     2760  glide3x.dll!_grLfbReadRegionOrigin.isra.0
+    1.7 %     2457  retroicd.dll!_tnlc_gather2
+    1.5 %     2213  retroicd.dll!_emit_wgt0
+    1.5 %     2194  glide3x.dll!_grDrawTriangle@12
+    1.4 %     2116  retroicd.dll!__mesa_x86_cliptest_points4
+    1.2 %     1798  glide3x.dll!_grDrawVertexArray@12
+    1.2 %     1715  retroicd.dll!_emit_wgpt0t1
+    1.1 %     1545  retroicd.dll!__mesa_update_texture
+    1.0 %     1543  retroicd.dll!__tnl_vb_bind_arrays
+    1.0 %     1535  retroicd.dll!_emit_wg
+    1.0 %     1518  glide3x.dll!_grTexColorCombineExt@44
+    1.0 %     1498  retroicd.dll!_interp_wg
+    0.9 %     1378  glide3x.dll!__grValidateTMUState
+    0.9 %     1252  retroicd.dll!_clip_elt_triangles
+    0.8 %     1154  glide3x.dll!__grDrawVertexList@20
+    0.8 %     1142  retroicd.dll!__ac_import_texcoord
+    0.7 %     1100  retroicd.dll!_fxnvm_mark_read
+    0.7 %      982  retroicd.dll!_fxd3PaletteForDraw
+    0.7 %      976  retroicd.dll!__mesa_set_enable
+    0.7 %      974  retroicd.dll!_fx_sh_grTexCombineExtPair
+    0.7 %      973  retroicd.dll!_fx_render_triangles_elts_batched
+    0.6 %      927  glide3x.dll!__grTexDownloadPalette@20
+    0.6 %      891  glide3x.dll!__trisetup_Default_win_cull_valid@12
+    0.6 %      869  opengl32.dll!?
+    0.6 %      859  glide3x.dll!_grTexAlphaCombineExt@44
+    0.6 %      818  glide3x.dll!__grValidateState
+    0.6 %      813  glide3x.dll!_grTexSource@16
+    0.5 %      791  msvcrt.dll!?
+    0.5 %      756  retroicd.dll!_dotprod_vec3
+    0.5 %      712  retroicd.dll!_emit_wgpt0
+    0.5 %      693  retroicd.dll!_fxd3s_build_ratio
+    0.4 %      655  retroicd.dll!__mesa_HashLookup

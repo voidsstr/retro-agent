@@ -1,0 +1,371 @@
+copied in: opengl32_retail_v0.1.108-int_2a627af5.dll from /home/voidsstr/.retro-fleet/v5-builds/icd0108 (md5 2a627af581df26de0f240320f9d9705a - its MD5SUMS line)
+benchfeat: v56k_bench.py: md5 f8fe9477 - NOT the one the gate was dry-run with (54c0b054): said, not refused; v56k_aa_round.py: md5 b197dd02 - the one the gate was dry-run with
+benchfeat: ok - DOOM 3 closes get >= 60 s (close_allowance_s, read by close_wait_s), and its CD key is checked before the launch, after the close, after the cell
+bench: v56k_bench.py f8fe9477 (the one this step was dry-run with); v56k_aa_round.py b197dd02 (the one this step was dry-run with)
+start 16:16:53
+ICD = opengl32_retail_v0.1.108-int_2a627af5.dll (2a627af581df26de0f240320f9d9705a, 0.1.108-int); put back at the end: opengl32_retail_v0.1.100.dll (aa5b20e20f4d8e4e973c2073b158aa31)
+== preflight 16:16:53
+  deployhold: 192.168.1.124: no hold
+  boxbusy: 16:16:53 192.168.1.124: look 1: idle (1 of 2 in a row)
+  boxbusy: 16:17:53 192.168.1.124: look 2: idle (2 of 2 in a row)
+  boxbusy: 192.168.1.124: IDLE (two looks in a row) - last look: IDLE - 20 processes, every one background; the screensaver runs (ssstars.scr)
+  the host side again, after the looks:
+  deployhold: 192.168.1.124: no hold
+  no other job on .124: no hold, no CS:S job, no queue step, no put-back job, no v56k bench for .124, nobody using the box (boxbusy.py: two idle looks in a row)
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\SeriousSamFirstEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\vcrdd.dll: 52818d769bdde94bdadcb96c943771f8 140670 B
+C:\WINDOWS\system32\drivers\vcrmp.sys: acded001a9557f87e8ff8891c2590913 138035 B
+KMD STATE: read
+HOLD: 192.168.1.124 held by icd0108s6/run_step.sh pid 3248331 until 2026-12-25 21:17:55
+r_renderer: best
+  (C:\Games\Doom3\base\DoomConfig.cfg: 5487 bytes; nothing of it is printed or kept)
+r_skipSpecular: 0
+  (C:\Games\Doom3\base\DoomConfig.cfg: 5487 bytes; nothing of it is printed or kept)
+== piece d3_warm 16:17:55: warm-up, A's knobs - not a result, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll - safe-reboots first (cfg 5, the one clean boot)
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the screensaver runs (ssstars.scr)
+[16:17:56] safe-reboot ...
+[16:20:10]   agent back; settling 150 s
+[16:27:45]   [1/1] d3_warm        doom3:retrogl   640x480x32  11.9 fps
+  icdlog_d3_warm.log: 1 process(es), 162 lines, 0 'nv10 totals:' line(s)
+    nv10: mode 0, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)
+== piece a1 16:27:45: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:32:29]   [1/1] a1             doom3:retrogl   640x480x32  12.1 fps
+  icdlog_a1.log: 1 process(es), 162 lines, 0 'nv10 totals:' line(s)
+    nv10: mode 0, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)
+== piece b1 16:32:31: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:37:18]   [1/1] b1             doom3:retrogl   640x480x32  12.1 fps
+  icdlog_b1.log: 1 process(es), 171 lines, 3 'nv10 totals:' line(s)
+    nv10: mode flat, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.h
+    nv10 totals (last): 0 draw(s) under combiners: falloff 0, bump_l 0, spec 0, amb 0, color 0 (modulate 0, inverse 0, ignore 0), unknown 0; why: s2 0, form 0, unit0 0, unit1 0, soft 0; drawn with source alpha 0 0, dropped 0, feedback/select 0, to software 0 (must be 0), other 0 (must be 0), unclassified 0; unknown programs (first 8
+    nv10 p4: drawn 0 (the flat mode's true lobe); texture setups 0; lobe tables made 0; lobe downloads into TMU0 0 (the first, and each after an eviction); setups that left it outside TMU0 0 (must be 0); 
+== piece c1 16:37:21: arm C, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:43:35]   [1/1] c1             doom3:retrogl   640x480x32  8.6 fps
+  icdlog_c1.log: 1 process(es), 171 lines, 3 'nv10 totals:' line(s)
+    nv10: mode flat, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.h
+    nv10 totals (last): 4341084 draw(s) under combiners: falloff 914466, bump_l 914466, spec 801796, amb 0, color 1710356 (modulate 0, inverse 0, ignore 1710356), unknown 0; why: s2 4341084, form 0, unit0 0, unit1 0, soft 0; drawn with source alpha 0 0, dropped 0, feedback/select 0, to software 0 (must be 0), other 0 (must be 0), un
+    nv10 p4: drawn 801796 (the flat mode's true lobe); texture setups 801732; lobe tables made 1; lobe downloads into TMU0 1 (the first, and each after an eviction); setups that left it outside TMU0 0 (mu
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== piece d1 16:43:36: arm D, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:49:36]   [1/1] d1             doom3:retrogl   640x480x32  8.4 fps
+  icdlog_d1.log: 1 process(es), 177 lines, 3 'nv10 totals:' line(s)
+    nv10: mode ratio, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.
+    nv10 totals (last): 4337071 draw(s) under combiners: falloff 913660, bump_l 913660, spec 800996, amb 0, color 1708755 (modulate 0, inverse 0, ignore 1708755), unknown 0; why: s2 4337071, form 0, unit0 0, unit1 0, soft 0; drawn with source alpha 0 0, dropped 0, feedback/select 0, to software 0 (must be 0), other 0 (must be 0), un
+    nv10 p4: drawn 774506 (the flat mode's true lobe); texture setups 774442; lobe tables made 4; lobe downloads into TMU0 4 (the first, and each after an eviction); setups that left it outside TMU0 0 (mu
+    nv10 ratio (last), not drawn: culled calls 26490, culled runs 26490, P5 runs skipped 26572 (53062 run(s) in all, the cull counts 53062 and 53062); skips ended by an alpha writer 26490; colour runs whi
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== piece e1 16:49:41: arm E, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:54:38]   [1/1] e1             doom3:retrogl   640x480x32  11.4 fps
+  icdlog_e1.log: 1 process(es), 177 lines, 3 'nv10 totals:' line(s)
+    nv10: mode ratio, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.
+    nv10 totals (last): 2735059 draw(s) under combiners: falloff 914286, bump_l 914286, spec 0, amb 0, color 906487 (modulate 0, inverse 0, ignore 906487), unknown 0; why: s2 2735059, form 0, unit0 0, unit1 0, soft 0; drawn with source alpha 0 0, dropped 0, feedback/select 0, to software 0 (must be 0), other 0 (must be 0), unclassif
+    nv10 p4: drawn 0 (the flat mode's true lobe); texture setups 0; lobe tables made 0; lobe downloads into TMU0 0 (the first, and each after an eviction); setups that left it outside TMU0 0 (must be 0); 
+    nv10 ratio (last), not drawn: culled calls 0, culled runs 0, P5 runs skipped 0 (0 run(s) in all, the cull counts 0 and 0); skips ended by an alpha writer 0; colour runs while armed with no recorded ca
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== piece a2 16:54:43: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:59:33]   [1/1] a2             doom3:retrogl   640x480x32  12.1 fps
+  icdlog_a2.log: 1 process(es), 162 lines, 0 'nv10 totals:' line(s)
+    nv10: mode 0, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)
+== piece b2 16:59:35: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[17:04:20]   [1/1] b2             doom3:retrogl   640x480x32  12.1 fps
+  icdlog_b2.log: 1 process(es), 171 lines, 3 'nv10 totals:' line(s)
+    nv10: mode flat, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.h
+    nv10 totals (last): 0 draw(s) under combiners: falloff 0, bump_l 0, spec 0, amb 0, color 0 (modulate 0, inverse 0, ignore 0), unknown 0; why: s2 0, form 0, unit0 0, unit1 0, soft 0; drawn with source alpha 0 0, dropped 0, feedback/select 0, to software 0 (must be 0), other 0 (must be 0), unclassified 0; unknown programs (first 8
+    nv10 p4: drawn 0 (the flat mode's true lobe); texture setups 0; lobe tables made 0; lobe downloads into TMU0 0 (the first, and each after an eviction); setups that left it outside TMU0 0 (must be 0); 
+== piece c2 17:04:23: arm C, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[17:10:32]   [1/1] c2             doom3:retrogl   640x480x32  8.7 fps
+  icdlog_c2.log: 1 process(es), 171 lines, 3 'nv10 totals:' line(s)
+    nv10: mode flat, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.h
+    nv10 totals (last): 4338894 draw(s) under combiners: falloff 914025, bump_l 914025, spec 801360, amb 0, color 1709484 (modulate 0, inverse 0, ignore 1709484), unknown 0; why: s2 4338894, form 0, unit0 0, unit1 0, soft 0; drawn with source alpha 0 0, dropped 0, feedback/select 0, to software 0 (must be 0), other 0 (must be 0), un
+    nv10 p4: drawn 801360 (the flat mode's true lobe); texture setups 801294; lobe tables made 1; lobe downloads into TMU0 1 (the first, and each after an eviction); setups that left it outside TMU0 0 (mu
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== piece d2 17:10:34: arm D, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[17:16:44]   [1/1] d2             doom3:retrogl   640x480x32  8.4 fps
+  icdlog_d2.log: 1 process(es), 177 lines, 3 'nv10 totals:' line(s)
+    nv10: mode ratio, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.
+    nv10 totals (last): 4339003 draw(s) under combiners: falloff 914048, bump_l 914048, spec 801380, amb 0, color 1709527 (modulate 0, inverse 0, ignore 1709527), unknown 0; why: s2 4339003, form 0, unit0 0, unit1 0, soft 0; drawn with source alpha 0 0, dropped 0, feedback/select 0, to software 0 (must be 0), other 0 (must be 0), un
+    nv10 p4: drawn 774875 (the flat mode's true lobe); texture setups 774809; lobe tables made 4; lobe downloads into TMU0 4 (the first, and each after an eviction); setups that left it outside TMU0 0 (mu
+    nv10 ratio (last), not drawn: culled calls 26505, culled runs 26505, P5 runs skipped 26587 (53092 run(s) in all, the cull counts 53092 and 53092); skips ended by an alpha writer 26505; colour runs whi
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== piece e2 17:16:45: arm E, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[17:21:46]   [1/1] e2             doom3:retrogl   640x480x32  11.5 fps
+  icdlog_e2.log: 1 process(es), 177 lines, 3 'nv10 totals:' line(s)
+    nv10: mode ratio, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.
+    nv10 totals (last): 2735613 draw(s) under combiners: falloff 914471, bump_l 914471, spec 0, amb 0, color 906671 (modulate 0, inverse 0, ignore 906671), unknown 0; why: s2 2735613, form 0, unit0 0, unit1 0, soft 0; drawn with source alpha 0 0, dropped 0, feedback/select 0, to software 0 (must be 0), other 0 (must be 0), unclassif
+    nv10 p4: drawn 0 (the flat mode's true lobe); texture setups 0; lobe tables made 0; lobe downloads into TMU0 0 (the first, and each after an eviction); setups that left it outside TMU0 0 (must be 0); 
+    nv10 ratio (last), not drawn: culled calls 0, culled runs 0, P5 runs skipped 0 (0 run(s) in all, the cull counts 0 and 0); skips ended by an alpha writer 0; colour runs while armed with no recorded ca
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== piece a3 17:21:47: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[17:26:38]   [1/1] a3             doom3:retrogl   640x480x32  12.1 fps
+  icdlog_a3.log: 1 process(es), 162 lines, 0 'nv10 totals:' line(s)
+    nv10: mode 0, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)
+== piece b3 17:26:40: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[17:31:23]   [1/1] b3             doom3:retrogl   640x480x32  12.1 fps
+  icdlog_b3.log: 1 process(es), 171 lines, 3 'nv10 totals:' line(s)
+    nv10: mode flat, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.h
+    nv10 totals (last): 0 draw(s) under combiners: falloff 0, bump_l 0, spec 0, amb 0, color 0 (modulate 0, inverse 0, ignore 0), unknown 0; why: s2 0, form 0, unit0 0, unit1 0, soft 0; drawn with source alpha 0 0, dropped 0, feedback/select 0, to software 0 (must be 0), other 0 (must be 0), unclassified 0; unknown programs (first 8
+    nv10 p4: drawn 0 (the flat mode's true lobe); texture setups 0; lobe tables made 0; lobe downloads into TMU0 0 (the first, and each after an eviction); setups that left it outside TMU0 0 (must be 0); 
+== piece c3 17:31:27: arm C, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[17:37:30]   [1/1] c3             doom3:retrogl   640x480x32  8.6 fps
+  icdlog_c3.log: 1 process(es), 171 lines, 3 'nv10 totals:' line(s)
+    nv10: mode flat, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.h
+    nv10 totals (last): 4339901 draw(s) under combiners: falloff 914227, bump_l 914227, spec 801561, amb 0, color 1709886 (modulate 0, inverse 0, ignore 1709886), unknown 0; why: s2 4339901, form 0, unit0 0, unit1 0, soft 0; drawn with source alpha 0 0, dropped 0, feedback/select 0, to software 0 (must be 0), other 0 (must be 0), un
+    nv10 p4: drawn 801561 (the flat mode's true lobe); texture setups 801498; lobe tables made 1; lobe downloads into TMU0 1 (the first, and each after an eviction); setups that left it outside TMU0 0 (mu
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== piece d3 17:37:33: arm D, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[17:44:22]   [1/1] d3             doom3:retrogl   640x480x32  8.4 fps
+  icdlog_d3.log: 1 process(es), 177 lines, 3 'nv10 totals:' line(s)
+    nv10: mode ratio, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.
+    nv10 totals (last): 4337070 draw(s) under combiners: falloff 913659, bump_l 913659, spec 800996, amb 0, color 1708756 (modulate 0, inverse 0, ignore 1708756), unknown 0; why: s2 4337070, form 0, unit0 0, unit1 0, soft 0; drawn with source alpha 0 0, dropped 0, feedback/select 0, to software 0 (must be 0), other 0 (must be 0), un
+    nv10 p4: drawn 774500 (the flat mode's true lobe); texture setups 774438; lobe tables made 4; lobe downloads into TMU0 4 (the first, and each after an eviction); setups that left it outside TMU0 0 (mu
+    nv10 ratio (last), not drawn: culled calls 26496, culled runs 26496, P5 runs skipped 26578 (53074 run(s) in all, the cull counts 53074 and 53074); skips ended by an alpha writer 26496; colour runs whi
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== piece e3 17:44:23: arm E, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[17:49:31]   [1/1] e3             doom3:retrogl   640x480x32  11.5 fps
+  icdlog_e3.log: 1 process(es), 177 lines, 3 'nv10 totals:' line(s)
+    nv10: mode ratio, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.
+    nv10 totals (last): 2735331 draw(s) under combiners: falloff 914377, bump_l 914377, spec 0, amb 0, color 906577 (modulate 0, inverse 0, ignore 906577), unknown 0; why: s2 2735331, form 0, unit0 0, unit1 0, soft 0; drawn with source alpha 0 0, dropped 0, feedback/select 0, to software 0 (must be 0), other 0 (must be 0), unclassif
+    nv10 p4: drawn 0 (the flat mode's true lobe); texture setups 0; lobe tables made 0; lobe downloads into TMU0 0 (the first, and each after an eviction); setups that left it outside TMU0 0 (must be 0); 
+    nv10 ratio (last), not drawn: culled calls 0, culled runs 0, P5 runs skipped 0 (0 run(s) in all, the cull counts 0 and 0); skips ended by an alpha writer 0; colour runs while armed with no recorded ca
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+no game that loads the ICD is running
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+system ICD before: 2a627af581df26de0f240320f9d9705a
+system ICD now:    2a627af581df26de0f240320f9d9705a - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+== shots a 17:49:35: arm A 
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+system ICD 2a627af5 (0.1.108-int), system32 glide3x d2c099dc
+DOOM3.exe pid [796] up 5 s after the launch
+5 of 5 screenshot(s) 225 s after the launch
+game log: 2148 frames rendered in 189.1 seconds = 11.4 fps; GL_VERSION 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.108-int]; ACTIVE ['ARB']; renderSystem ['ARB', 'ARB']
+closed: WM_CLOSE, gone in 18 s
+  nv10: mode 0, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)
+  nv10: mode 0, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)
+  nv10: mode 0, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners not advertised, none of its entry points installed (0.1.105) (fxnv10.h)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shots c 17:53:58: arm C --fbshot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+system ICD 2a627af5 (0.1.108-int), system32 glide3x d2c099dc
+DOOM3.exe pid [492] up 5 s after the launch
+fbshot: ok - tc_clut_applied, kind ramp, 4 chip(s), 5 flip(s) during the read; PNG c_fbshot.png
+5 of 5 screenshot(s) 305 s after the launch
+game log: 2148 frames rendered in 261.5 seconds = 8.2 fps; GL_VERSION 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.108-int]; ACTIVE ['NV10']; renderSystem ['ARB', 'NV10']
+closed: WM_CLOSE, gone in 24 s
+  nv10 totals: RETROGL_NV10=flat (S4: P1, P2, A, P3/P5 and, in the flat mode, P4 drawn by programs of their own - the next two lines; unknown programs, and P4 in the other modes, by S1's rule) - 0 draw(
+  nv10 p4: drawn 0 (the flat mode's true lobe); texture setups 0; lobe tables made 0; lobe downloads into TMU0 0 (the first, and each after an eviction); setups that left it outside TMU0 0 (must be 0); 
+  nv10: mode flat, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.h); P1, A and P3/P5 are drawn w
+  nv10 totals: RETROGL_NV10=flat (S4: P1, P2, A, P3/P5 and, in the flat mode, P4 drawn by programs of their own - the next two lines; unknown programs, and P4 in the other modes, by S1's rule) - 4345273
+  nv10 p4: drawn 802522 (the flat mode's true lobe); texture setups 802457; lobe tables made 1; lobe downloads into TMU0 1 (the first, and each after an eviction); setups that left it outside TMU0 0 (mu
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shots d 17:59:43: arm D --fbshot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+system ICD 2a627af5 (0.1.108-int), system32 glide3x d2c099dc
+DOOM3.exe pid [1912] up 5 s after the launch
+fbshot: ok - tc_clut_applied, kind ramp, 4 chip(s), 5 flip(s) during the read; PNG d_fbshot.png
+5 of 5 screenshot(s) 331 s after the launch
+game log: 2148 frames rendered in 268.6 seconds = 8.0 fps; GL_VERSION 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.108-int]; ACTIVE ['NV10']; renderSystem ['ARB', 'NV10']
+closed: WM_CLOSE, gone in 15 s
+  nv10: mode ratio, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.h); P1, A and P3/P5 are drawn 
+  nv10: ratio mode - P4 by its call (H0 over the index list, the cull, the partner skip, the ratio x2 / x4, the effective lobe's classes; fxnvratio.h)
+  nv10 totals: RETROGL_NV10=ratio (S4: P1, P2, A, P3/P5 and, in the flat mode, P4 drawn by programs of their own - the next two lines; unknown programs, and P4 in the other modes, by S1's rule) - 434456
+  nv10 p4: drawn 775829 (the flat mode's true lobe); texture setups 775766; lobe tables made 4; lobe downloads into TMU0 4 (the first, and each after an eviction); setups that left it outside TMU0 0 (mu
+  nv10 ratio: P4 render starts (the p4 line's drawn is every mapping's) - the ratio x2 by lobe (31.4/45/60/75 degrees) 3729/3267/5806/6259, x4 (75 degrees) 20107; the effective lobe by class (10/20/30/4
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== piece c_prof 18:05:51: C under RETROGL_PROF - not a result, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+  cleared: none of the 1 cell profile(s) (or a .stk) is in C:\RETRO_AGENT\cr
+[18:12:08]   [1/1] c_prof         doom3:retrogl   640x480x32  8.4 fps
+  icdlog_c_prof.log: 1 process(es), 173 lines, 3 'nv10 totals:' line(s)
+    nv10: mode flat, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.h
+    nv10 totals (last): 4337103 draw(s) under combiners: falloff 913668, bump_l 913668, spec 801001, amb 0, color 1708766 (modulate 0, inverse 0, ignore 1708766), unknown 0; why: s2 4337103, form 0, unit0 0, unit1 0, soft 0; drawn with source alpha 0 0, dropped 0, feedback/select 0, to software 0 (must be 0), other 0 (must be 0), un
+    nv10 p4: drawn 801001 (the flat mode's true lobe); texture setups 800940; lobe tables made 1; lobe downloads into TMU0 1 (the first, and each after an eviction); setups that left it outside TMU0 0 (mu
+  c_prof: profile 923135 B
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== piece d_prof 18:12:10: D under RETROGL_PROF - not a result, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.108-int_2a627af5.dll --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+  cleared: none of the 1 cell profile(s) (or a .stk) is in C:\RETRO_AGENT\cr
+[18:19:03]   [1/1] d_prof         doom3:retrogl   640x480x32  8.2 fps
+  icdlog_d_prof.log: 1 process(es), 179 lines, 3 'nv10 totals:' line(s)
+    nv10: mode ratio, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.
+    nv10 totals (last): 4337412 draw(s) under combiners: falloff 913728, bump_l 913728, spec 801064, amb 0, color 1708892 (modulate 0, inverse 0, ignore 1708892), unknown 0; why: s2 4337412, form 0, unit0 0, unit1 0, soft 0; drawn with source alpha 0 0, dropped 0, feedback/select 0, to software 0 (must be 0), other 0 (must be 0), un
+    nv10 p4: drawn 774540 (the flat mode's true lobe); texture setups 774479; lobe tables made 4; lobe downloads into TMU0 4 (the first, and each after an eviction); setups that left it outside TMU0 0 (mu
+    nv10 ratio (last), not drawn: culled calls 26524, culled runs 26524, P5 runs skipped 26606 (53130 run(s) in all, the cull counts 53130 and 53130); skips ended by an alpha writer 26524; colour runs whi
+  d_prof: profile 953233 B
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== put back 18:19:07
+no game that loads the ICD is running
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+system ICD before: 2a627af581df26de0f240320f9d9705a
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+  CD key: intact - C:\Games\Doom3\base\doomkey (130 bytes, key line 16 characters) matches the library's key (the 16 characters DOOM 3 reads)
+  r_renderer: nv10 -> best (put back; 5487 -> 5487 bytes, read back)
+  r_skipSpecular: 0 - already as found, not written
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\SeriousSamFirstEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\vcrdd.dll: 52818d769bdde94bdadcb96c943771f8 140670 B
+C:\WINDOWS\system32\drivers\vcrmp.sys: acded001a9557f87e8ff8891c2590913 138035 B
+KMD STATE: read
+  samples 147120 (header: {'samples': 147120, 'idle': 22441, 'dropped': 0, 'frame_ms': 1000, 'frames_kept': 5302, 'frames_long': 5})
+  
+  by module:
+     47.5 %    69828  retroicd.dll
+     21.1 %    30985  glide3x.dll
+     20.8 %    30573  doom3.exe
+      7.1 %    10426  ntdll.dll
+      2.4 %     3475  kernel32.dll
+      0.6 %      869  opengl32.dll
+      0.5 %      791  msvcrt.dll
+      0.0 %       56  user32.dll
+      0.0 %       50  ?
+  samples 156397 (header: {'samples': 156397, 'idle': 31125, 'dropped': 0, 'frame_ms': 1000, 'frames_kept': 6006, 'frames_long': 5})
+  
+  by module:
+     46.4 %    72581  retroicd.dll
+     19.9 %    31192  glide3x.dll
+     19.5 %    30575  doom3.exe
+     10.5 %    16423  ntdll.dll
+      2.3 %     3558  kernel32.dll
+      0.6 %      956  msvcrt.dll
+      0.6 %      862  opengl32.dll
+      0.1 %      101  user32.dll
+      0.0 %       53  ?
+cmp_s6.py - S6 for DOOM 3's NV10 back end on .124, ICD 0.1.108-int (voodoo-cleanroom/vcr-kmd/evidence/perf_1225/icd0108s6)
+CELLS - DOOM 3 timedemo demo1 usecache, 640x480x32, cfg 5 (4 chips, no AA), vsync off, 0.1.108-int as the system ICD over system32's glide3x
+  cell     arm     fps frames   secs   row status   mem  ICD build / nv10 mode / combiners / ACTIVE / renderSystem
+  d3_warm  W    11.947   2148  179.8  11.9 ok       129  0.1.108-int / 0 / not found / ARB / ARB
+  a1       A    12.088   2148  177.7  12.1 ok       181  0.1.108-int / 0 / not found / ARB / ARB
+  b1       B    12.067   2148  178.0  12.1 ok       183  0.1.108-int / flat / found / ARB / ARB
+  c1       C     8.616   2148  249.3   8.6 ok       183  0.1.108-int / flat / found / NV10 / NV10
+  d1       D     8.424   2148  255.0   8.4 ok       183  0.1.108-int / ratio / found / NV10 / NV10
+  e1       E    11.444   2148  187.7  11.4 ok       183  0.1.108-int / ratio / found / NV10 / NV10
+  a2       A    12.088   2148  177.7  12.1 ok       183  0.1.108-int / 0 / not found / ARB / ARB
+  b2       B    12.095   2148  177.6  12.1 ok       184  0.1.108-int / flat / found / ARB / ARB
+  c2       C     8.651   2148  248.3   8.7 ok       183  0.1.108-int / flat / found / NV10 / NV10
+  d2       D     8.414   2148  255.3   8.4 ok       183  0.1.108-int / ratio / found / NV10 / NV10
+  e2       E    11.462   2148  187.4  11.5 ok       183  0.1.108-int / ratio / found / NV10 / NV10
+  a3       A    12.067   2148  178.0  12.1 ok       183  0.1.108-int / 0 / not found / ARB / ARB
+  b3       B    12.081   2148  177.8  12.1 ok       183  0.1.108-int / flat / found / ARB / ARB
+  c3       C     8.627   2148  249.0   8.6 ok       183  0.1.108-int / flat / found / NV10 / NV10
+  d3       D     8.417   2148  255.2   8.4 ok       183  0.1.108-int / ratio / found / NV10 / NV10
+  e3       E    11.456   2148  187.5  11.5 ok       174  0.1.108-int / ratio / found / NV10 / NV10
+  c_prof   P     8.440   2148  254.5   8.4 ok       183  0.1.108-int / flat / found / NV10 / NV10
+  d_prof   Q     8.236   2148  260.8   8.2 ok       182  0.1.108-int / ratio / found / NV10 / NV10
+ARMS (fps from the log: frames / seconds; spread = max - min)
+  A  12.088 12.088 12.067       mean 12.081  spread 0.020 (0.17 %)
+  B  12.067 12.095 12.081       mean 12.081  spread 0.027 (0.22 %)
+  C  8.616 8.651 8.627          mean 8.631  spread 0.035 (0.40 %)
+  D  8.424 8.414 8.417          mean 8.418  spread 0.010 (0.12 %)
+  E  11.444 11.462 11.456       mean 11.454  spread 0.018 (0.16 %)
+  d3_warm (warm-up): 11.947 fps - not a result
+  c_prof (RETROGL_PROF): 8.440 fps - not a result
+  d_prof (RETROGL_PROF): 8.236 fps - not a result
+A vs B: B - A = +0.000 fps (+0.00 %), noise 0.50 % (the larger arm spread, at least 0.5 %): A = B within noise
+C vs A: C - A = -3.450 fps (-28.56 %); C spread 0.40 % - NV10 flat's cost as measured (design section 6.3 estimated 9.2-10.2 fps against ARB's 12.1)
+D vs A: D - A = -3.663 fps (-30.32 %); D spread 0.12 % - NV10 ratio's cost as measured
+D vs C: D - C = -0.213 fps (-2.47 %); D spread 0.12 % - the ratio mode against the flat one
+E vs D: E - D = +3.036 fps (+36.06 %); E spread 0.16 % - what r_skipSpecular 1 saves in the ratio mode (reported, not judged)
+ICD LOGS (the 'nv10 totals:' line with the most draws; a process writes one per context it closes)
+  d3_warm (W): mode 0, 0 totals line(s); DOT3 draws 902370 with 746485 palette download(s)
+  a1 (A): mode 0, 0 totals line(s); DOT3 draws 902864 with 746909 palette download(s)
+  b1 (B): mode flat, 3 totals line(s), the largest: 0 draw(s) - falloff 0, bump_l 0, spec 0, amb 0, color 0, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 0, lobe tables 0, downloads 0, outside TMU0 0; DOT3 draws 902694 with 746722 palette download(s)
+  c1 (C): mode flat, 3 totals line(s), the largest: 4341084 draw(s) - falloff 914466, bump_l 914466, spec 801796, amb 0, color 1710356, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 801796, lobe tables 1, downloads 1, outside TMU0 0; DOT3 draws 900389 with 745906 palette download(s)
+  d1 (D): mode ratio, 3 totals line(s), the largest: 4337071 draw(s) - falloff 913660, bump_l 913660, spec 800996, amb 0, color 1708755, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 774506, lobe tables 4, downloads 4, outside TMU0 0; ratio: culled calls 26490, P5 runs skipped 26572, wrong TMUs 0; DOT3 draws 899592 with 745303 palette download(s)
+  e1 (E): mode ratio, 3 totals line(s), the largest: 2735059 draw(s) - falloff 914286, bump_l 914286, spec 0, amb 0, color 906487, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 0, lobe tables 0, downloads 0, outside TMU0 0; ratio: culled calls 0, P5 runs skipped 0, wrong TMUs 0; DOT3 draws 900209 with 746176 palette download(s)
+  a2 (A): mode 0, 0 totals line(s); DOT3 draws 902664 with 746703 palette download(s)
+  b2 (B): mode flat, 3 totals line(s), the largest: 0 draw(s) - falloff 0, bump_l 0, spec 0, amb 0, color 0, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 0, lobe tables 0, downloads 0, outside TMU0 0; DOT3 draws 902861 with 746898 palette download(s)
+  c2 (C): mode flat, 3 totals line(s), the largest: 4338894 draw(s) - falloff 914025, bump_l 914025, spec 801360, amb 0, color 1709484, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 801360, lobe tables 1, downloads 1, outside TMU0 0; DOT3 draws 899966 with 745518 palette download(s)
+  d2 (D): mode ratio, 3 totals line(s), the largest: 4339003 draw(s) - falloff 914048, bump_l 914048, spec 801380, amb 0, color 1709527, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 774875, lobe tables 4, downloads 4, outside TMU0 0; ratio: culled calls 26505, P5 runs skipped 26587, wrong TMUs 0; DOT3 draws 899973 with 745669 palette download(s)
+  e2 (E): mode ratio, 3 totals line(s), the largest: 2735613 draw(s) - falloff 914471, bump_l 914471, spec 0, amb 0, color 906671, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 0, lobe tables 0, downloads 0, outside TMU0 0; ratio: culled calls 0, P5 runs skipped 0, wrong TMUs 0; DOT3 draws 900390 with 746342 palette download(s)
+  a3 (A): mode 0, 0 totals line(s); DOT3 draws 902339 with 746388 palette download(s)
+  b3 (B): mode flat, 3 totals line(s), the largest: 0 draw(s) - falloff 0, bump_l 0, spec 0, amb 0, color 0, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 0, lobe tables 0, downloads 0, outside TMU0 0; DOT3 draws 902828 with 746867 palette download(s)
+  c3 (C): mode flat, 3 totals line(s), the largest: 4339901 draw(s) - falloff 914227, bump_l 914227, spec 801561, amb 0, color 1709886, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 801561, lobe tables 1, downloads 1, outside TMU0 0; DOT3 draws 900155 with 745684 palette download(s)
+  d3 (D): mode ratio, 3 totals line(s), the largest: 4337070 draw(s) - falloff 913659, bump_l 913659, spec 800996, amb 0, color 1708756, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 774500, lobe tables 4, downloads 4, outside TMU0 0; ratio: culled calls 26496, P5 runs skipped 26578, wrong TMUs 0; DOT3 draws 899586 with 745292 palette download(s)
+  e3 (E): mode ratio, 3 totals line(s), the largest: 2735331 draw(s) - falloff 914377, bump_l 914377, spec 0, amb 0, color 906577, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 0, lobe tables 0, downloads 0, outside TMU0 0; ratio: culled calls 0, P5 runs skipped 0, wrong TMUs 0; DOT3 draws 900299 with 746278 palette download(s)
+  c_prof (P): mode flat, 3 totals line(s), the largest: 4337103 draw(s) - falloff 913668, bump_l 913668, spec 801001, amb 0, color 1708766, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 801001, lobe tables 1, downloads 1, outside TMU0 0; DOT3 draws 899587 with 745133 palette download(s)
+  d_prof (Q): mode ratio, 3 totals line(s), the largest: 4337412 draw(s) - falloff 913728, bump_l 913728, spec 801064, amb 0, color 1708892, unknown 0 (programs: none); soft 0/0; to software 0, other 0; P4 drawn 774540, lobe tables 4, downloads 4, outside TMU0 0; ratio: culled calls 26524, P5 runs skipped 26606, wrong TMUs 0; DOT3 draws 899674 with 745418 palette download(s)
+  DOT3 draws: A [902864, 902664, 902339], B [902694, 902861, 902828], C [900389, 899966, 900155], D [899592, 899973, 899586], E [900209, 900390, 900299] (B against A's range +- 0.1 %)
+  spec draws under combiners: D [800996, 801380, 800996], E [0, 0, 0] - E's against D's says what r_skipSpecular 1 did on the NV10 back end (reported, not judged)
+PICTURE RUNS (d3shots_s6.py: timedemo demo1 with +wait/+screenshot; their fps are not results)
+  shots a (arm A): 0.1.108-int / 0 / not found / ARB / ARB; exit 0, WM_CLOSE, gone in 18 s
+  shots c (arm C): 0.1.108-int / flat / found / NV10 / NV10; 4345273 draw(s) under combiners, unknown 0, soft 0; exit 0, WM_CLOSE, gone in 24 s
+  shots d (arm D): 0.1.108-int / ratio / found / NV10 / NV10; 4344569 draw(s) under combiners, unknown 0, soft 0; exit 0, WM_CLOSE, gone in 15 s
+PICTURES (DOOM 3's own screenshots; ref = perf_1217/d3ref llvmpipe ARB2 - a different specular curve)
+  frame  |A-ref|  |C-ref|  |D-ref|  lit A  lit C  lit D  |C-A|  |D-A| A lit,C blk A lit,D blk specks C specks D
+    300     6.27    10.71     9.24  0.719  1.409  1.372  10.30   9.52      0.000%      0.000%        0        0
+    900     5.92    10.64    10.07  0.887  1.390  1.334   8.73   7.84      0.000%      0.000%        0        0
+   1500     5.00     5.31     4.95  0.751  1.003  0.869   2.80   1.27      0.000%      0.000%        0        0
+   1800     8.85    11.55     9.12  0.616  0.882  0.797   5.06   3.74      0.000%      0.000%        0        0
+   2100     7.04     8.42     7.02  0.738  0.963  0.897   4.45   3.11      0.000%      0.000%        0        0
+  sheets: voodoo-cleanroom/vcr-kmd/evidence/perf_1225/icd0108s6/sheets (5: A | C | D / reference | |C - A| x4 | |D - A| x4) - READ THEM: no black draws, seams or specks is a call for eyes
+FBSHOT (C, during play): ok - tc_clut_applied, kind ramp, 4 chip(s), 5 flip(s) during the read; gate ok, sli_chips 4, cfgAALfbCtrl 00000000, PNG c_fbshot.png - a moving demo reads in bands: judge colours within one
+FBSHOT (D, during play): ok - tc_clut_applied, kind ramp, 4 chip(s), 5 flip(s) during the read; gate ok, sli_chips 4, cfgAALfbCtrl 00000000, PNG d_fbshot.png - a moving demo reads in bands: judge colours within one
+PROFILE (c_prof, RETROGL_PROF): 923135 B, # retrogl fxprof v1 samples=147120 idle=22441 dropped=0 frame_ms=1000 frames_kept=5302 frames_long=5; resolved: prof_c.txt
+PROFILE (d_prof, RETROGL_PROF): 953233 B, # retrogl fxprof v1 samples=156397 idle=31125 dropped=0 frame_ms=1000 frames_kept=6006 frames_long=5; resolved: prof_d.txt
+KERNEL PAIR: the same before and after - C:\WINDOWS\system32\vcrdd.dll: 52818d769bdde94bdadcb96c943771f8 140670 B; C:\WINDOWS\system32\drivers\vcrmp.sys: acded001a9557f87e8ff8891c2590913 138035 B
+box_state_after.txt: BOX STATE: as found
+local_glides_after.txt: LOCAL GLIDES: none - as found
+d3cfg_after.txt: r_renderer: nv10 -> best (put back; 5487 -> 5487 bytes, read back)
+d3cfg_after.txt: r_skipSpecular: 0 - already as found, not written
+PROBLEMS (0) - the data is not whole or not right:
+  none
+ANSWER NOTES (0) - not passed:
+  none
+RESULT: VALID - PASSED on the numbers (A = B; C's, D's and E's counters clean; every frame there); the pictures still need eyes (sheets/), and the costs are as measured
+done 18:19:18 (exit 0)
+RELEASE: the hold icd0108s6/run_step.sh pid 3248331 wrote on 192.168.1.124 is removed

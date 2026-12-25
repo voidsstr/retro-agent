@@ -1,0 +1,7 @@
+  deployhold: 192.168.1.124: no hold
+  boxbusy: 16:16:53 192.168.1.124: look 1: idle (1 of 2 in a row)
+  boxbusy: 16:17:53 192.168.1.124: look 2: idle (2 of 2 in a row)
+  boxbusy: 192.168.1.124: IDLE (two looks in a row) - last look: IDLE - 20 processes, every one background; the screensaver runs (ssstars.scr)
+  the host side again, after the looks:
+  deployhold: 192.168.1.124: no hold
+  no other job on .124: no hold, no CS:S job, no queue step, no put-back job, no v56k bench for .124, nobody using the box (boxbusy.py: two idle looks in a row)

@@ -1,0 +1,24 @@
+[
+ [
+  "c_prof",
+  "doom3:retrogl",
+  "640x480",
+  32,
+  [
+   "--max-run",
+   "1800",
+   "--cvar",
+   "image_useNormalCompression=1",
+   "--env",
+   "RETROGL_NV10=flat",
+   "--cvar",
+   "r_renderer=nv10",
+   "--cvar",
+   "r_skipSpecular=0",
+   "--env",
+   "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_s6_c.txt",
+   "--env",
+   "RETROGL_PROF_FRAME=1000"
+  ]
+ ]
+]
