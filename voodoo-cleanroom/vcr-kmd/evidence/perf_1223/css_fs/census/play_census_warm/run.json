@@ -1,0 +1,48 @@
+{
+ "mode": "play",
+ "name": "fsab_d2b",
+ "tag": "census_warm",
+ "t_start": "2026-12-25 19:50:03",
+ "display_before": "{\"width\":1280,\"height\":1024,\"bpp\":32,\"refresh\":85}",
+ "console_deleted": "OK",
+ "args": "-game cstrike -novid -fullscreen -w 800 -h 600 -freq 120 -condebug +sv_lan 1 +cl_showfps 0 +timedemoquit fsab_d2b",
+ "launch": "{\"pid\":944,\"command\":\"C:\\\\vcr\\\\onbox\\\\td_play_census_warm.bat\"}",
+ "exited_after_s": 143,
+ "shots": [
+  {
+   "file": "td_census_warm_00.png",
+   "size": [
+    800,
+    600
+   ],
+   "luma_extrema": [
+    0,
+    253
+   ],
+   "t": 80.1
+  },
+  {
+   "file": "td_census_warm_01.png",
+   "size": [
+    800,
+    600
+   ],
+   "luma_extrema": [
+    0,
+    252
+   ],
+   "t": 91.5
+  }
+ ],
+ "hl2_pids": [
+  1036
+ ],
+ "display_after": "{\"width\":1280,\"height\":1024,\"bpp\":32,\"refresh\":85}",
+ "dialogs_after": [],
+ "frames": 220,
+ "seconds": 52.745,
+ "fps": 4.17,
+ "variability": 0.174,
+ "ok": true,
+ "t_end": "2026-12-25 19:52:32"
+}

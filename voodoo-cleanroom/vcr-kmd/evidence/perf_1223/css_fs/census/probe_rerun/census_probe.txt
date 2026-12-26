@@ -1,0 +1,30 @@
+   402   517.156s   dd inf DD_D3D             00000002 00000001 000028a9 0040fa99  context 1 gone: 10409 DrawPrimitives2, 4258457 triangles, 10230 baselines, 1645 clears, 0 unpar
+   403   517.156s   dd inf DD_D3D             0000002d 00000001 0001251d 003d88f4  context 1 census IL2: 75037 commands, 4032756 triangles
+   404   517.156s   dd inf DD_D3D             0000002d 00000001 00024294 000371a5  context 1 census IMM: 148116 commands, 225701 triangles
+   405   517.156s   dd inf DD_D3D             0000002e 00000001 000371a5 0007f6cd  context 1 part A: 225701 tris -> 521933 vertices, 148116 prims, 296232 mode writes
+   406   517.156s   dd inf DD_D3D             0000002f 00000001 00120385 002b856f  context 1 part B: 1180549 START + 2852207 CONT, 913132 mode writes, 0 cull starts
+   407   517.156s   dd inf DD_D3D             00000031 00000001 00c2efcb 006986cb  context 1 vertices 12775371 -> 6915787 by parts A+B, an upper bound: no S/W guard
+   408   517.156s   dd inf DD_D3D             00000032 00000001 000027f1 00006433  context 1 state sent 10225 times first in a call, 25651 again mid-call
+   411   517.156s   dd inf DD_D3D             00000023 00000001 09882e10 0040fa99  context 1 payload: 159919632 setup words for 4258457 triangles (D3DFastSetup 0)
+   743   634.890s   dd inf DD_D3D             00000002 00000001 000028a9 0040fa99  context 1 gone: 10409 DrawPrimitives2, 4258457 triangles, 10230 baselines, 1645 clears, 0 unpar
+   744   634.890s   dd inf DD_D3D             0000002d 00000001 0001251d 003d88f4  context 1 census IL2: 75037 commands, 4032756 triangles
+   745   634.890s   dd inf DD_D3D             0000002d 00000001 00024294 000371a5  context 1 census IMM: 148116 commands, 225701 triangles
+   746   634.890s   dd inf DD_D3D             0000002e 00000001 000371a5 0007f6cd  context 1 part A: 225701 tris -> 521933 vertices, 148116 prims, 296232 mode writes
+   747   634.890s   dd inf DD_D3D             0000002f 00000001 00120385 002b856f  context 1 part B: 1180549 START + 2852207 CONT, 913132 mode writes, 0 cull starts
+   748   634.890s   dd inf DD_D3D             00000031 00000001 00c2efcb 006986cb  context 1 vertices 12775371 -> 6915787 by parts A+B, an upper bound: no S/W guard
+   749   634.890s   dd inf DD_D3D             00000032 00000001 000027f1 00006433  context 1 state sent 10225 times first in a call, 25651 again mid-call
+   752   634.890s   dd inf DD_D3D             00000023 00000001 09882e10 0040fa99  context 1 payload: 159919632 setup words for 4258457 triangles (D3DFastSetup 0)
+  1084   746.484s   dd inf DD_D3D             00000002 00000001 000028a9 0040fa99  context 1 gone: 10409 DrawPrimitives2, 4258457 triangles, 10230 baselines, 1645 clears, 0 unpar
+  1085   746.484s   dd inf DD_D3D             0000002d 00000001 0001251d 003d88f4  context 1 census IL2: 75037 commands, 4032756 triangles
+  1086   746.484s   dd inf DD_D3D             0000002d 00000001 00024294 000371a5  context 1 census IMM: 148116 commands, 225701 triangles
+  1087   746.484s   dd inf DD_D3D             0000002e 00000001 000371a5 0007f6cd  context 1 part A: 225701 tris -> 521933 vertices, 148116 prims, 296232 mode writes
+  1088   746.484s   dd inf DD_D3D             0000002f 00000001 00120385 002b856f  context 1 part B: 1180549 START + 2852207 CONT, 913132 mode writes, 0 cull starts
+  1089   746.484s   dd inf DD_D3D             00000031 00000001 00c2efcb 006986cb  context 1 vertices 12775371 -> 6915787 by parts A+B, an upper bound: no S/W guard
+  1090   746.484s   dd inf DD_D3D             00000032 00000001 000027f1 00006433  context 1 state sent 10225 times first in a call, 25651 again mid-call
+  1093   746.484s   dd inf DD_D3D             00000023 00000001 09882e10 0040fa99  context 1 payload: 159919632 setup words for 4258457 triangles (D3DFastSetup 0)
+  1131   858.921s   dd inf DD_D3D             00000002 00000001 0000001e 00000026  context 1 gone: 30 DrawPrimitives2, 38 triangles, 22 baselines, 15 clears, 0 unparsed, 7 textur
+  1132   858.921s   dd inf DD_D3D             0000002d 00000001 00000013 00000026  context 1 census S: 19 commands, 38 triangles
+  1133   858.921s   dd inf DD_D3D             0000002e 00000001 00000026 0000004c  context 1 part A: 38 tris -> 76 vertices, 19 prims, 0 mode writes
+  1134   858.921s   dd inf DD_D3D             00000031 00000001 00000072 0000004c  context 1 vertices 114 -> 76 by parts A+B, an upper bound: no S/W guard
+  1135   858.921s   dd inf DD_D3D             00000032 00000001 0000000d 00000000  context 1 state sent 13 times first in a call, 0 again mid-call
+  1137   858.921s   dd inf DD_D3D             00000023 00000001 00000480 00000026  context 1 payload: 1152 setup words for 38 triangles (D3DFastSetup 0)

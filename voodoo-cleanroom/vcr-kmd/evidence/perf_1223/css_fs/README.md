@@ -81,7 +81,81 @@ the multi-game check 0x11 waits on before it can be a default.
   If `.124` does not answer at that moment, it keeps trying for 20 minutes and then says, loudly,
   that the value may still be set and how to remove it.
 
-## Then: G49's census on the same timedemo (`census_run.py`, armed 2026-12-23 19:13, not yet run; its first attempt refused at 20:11 on a status check of its own, before changing anything; re-armed behind the NV10 S6a step, it was stopped at 20:31 because a person was using `.124` - it deploys a display driver and restarts the box, so it waits until they are done)
+## Then: G49's census on the same timedemo (`census_run.py`; RUN 2026-12-25 19:41-19:58 on `.124`, `census/` - results first, the method after them)
+
+**Result (2026-12-25).** Counter-Strike: Source's timedemo is **94.7 % indexed triangle lists**
+(INDEXEDTRIANGLELIST2), and the planner would send **45.9 % fewer vertices** - 12,775,371 to
+6,915,787 for the play, an upper bound. The census costs nothing measurable: the two timed plays ran
+4.22 and 4.27 fps against arm A/A2's 4.25, with the same work.
+
+**The build** (`~/.retro-fleet/v5-builds/census_g49_1225/`, MD5SUMS, `tree.patch`, `TREE.txt`). The
+12-23 tree (`kmd_f1b3`) was in a scratchpad and is gone, so it was rebuilt as f1b3673f plus
+`git apply --3way` of the handle-table fix 8f116c66 and the census commit 0b15329a. Only
+vcr-kmd's `display/` and `include/` changed: `vcrdd_d3d.c`, `vcr_htab.h`, `vcr_3dstrip.h`,
+`vcr_events.h` and `vcr_ioctl.h`. How it was checked:
+- **The base is the deployed build.** f1b3673f + 8f116c66 alone rebuilds the box's `vcrdd.dll`
+  52818d76 and `vcrmp.sys` acded001. The files are the same size, and `cmp` finds them identical
+  except the PE time stamp (bytes 137-139, and 110085-110087 in the DLL's export directory) and
+  the PE checksum (217-218).
+- **Nothing of G47 came in.** For `vcrdd_d3d.c`, `vcr_events.h` and `vcr_ioctl.h`, the rebuilt
+  file differs from 0b15329a's in exactly the hunks between f1b3673f and 8f116c66^, line numbers
+  aside. Those hunks are G47's command FIFO and its event text. The two new headers are the
+  commits' own.
+- **The emitters are the deployed build's.** `vcrdd_3d.o` 9cedfa1d is byte-identical between the
+  census build and the f1b3673f + 8f116c66 build.
+- **What was installed.** The census `vcrdd.dll` is f0ab04f8 (146,511 B). The tree's own
+  `vcrmp.sys` and `vcrctl.exe` differ from the box's copies only in the time stamp and checksum
+  bytes, so the box's own files (acded001, vcrctl 3bc5454b) went into `out/`. Only the DLL
+  changed: the miniport the box ran stayed byte for byte, and it reads an absent `D3DFastSetup`
+  as 0, as on the A/B chain's boots. A vcrmp.sys from the 0x11-default commit (0b63f390) was not
+  used. It would have moved the box's default stream and made the comparison arm B.
+
+**The run** (`census/run.log`, `summary.json`). boxbusy said idle and census_run took its own hold.
+It kept the old pair as `C:\vcr\htab\vcrdd_52818d76.dll` and `vcrmp_acded001.sys`, ran
+deploy_box.py (DRVUPDATE + safe-reboot; back, LastDecline 0) and checked both md5s. The latched
+word was **0**, so the plays compare with arm **A/A2 (4.25)**.
+
+| play | fps | A / A2 (12-23) |
+|---|---|---|
+| warm-up (not timed) | 4.17 | 4.26 / 4.24 |
+| t1 | 4.22 | A 4.24-4.25, A2 4.25-4.27 |
+| t2 | 4.27 | |
+
+- **The timed plays match the arm** (mean 4.245 against 4.25), so the census build stays
+  installed. The warm-up ran 2 % low (0.08 fps); both timed plays are back in A's range. Each of
+  the three plays drew 10,409 DrawPrimitives2 and 4,258,457 triangles, with 159,919,632 setup
+  words (513 what 35, `D3DFastSetup 0`), exactly arm A's. GDI frame `td_census_warm_01.png` is
+  textured.
+- **d3dprobe.** census_run's own d3dprobe step failed: the worktree had no `out/d3dprobe.exe`
+  (rc 1, traceback in `d3dprobe_render.txt`; the ring it read then was the CS:S one again).
+  After `make out/d3dprobe.exe` (c0fef759), the step was run alone under its own hold
+  (`census/probe_rerun/`): the default render set passed **42/42**.
+
+**What each drawing family drew** (513 what 45-50, `census_css.txt`; the same at every play's end):
+
+| family | commands | triangles |
+|---|---|---|
+| INDEXEDTRIANGLELIST2 | 75,037 | 4,032,756 (94.7 %) |
+| TRIANGLEFAN_IMM | 148,116 | 225,701 (5.3 %) |
+
+- **Part A** (strips and fans): the fans' 225,701 triangles would go as 521,933 vertices instead of
+  677,103 (-22.9 %), with 148,116 primitives and 296,232 sSetupMode writes.
+- **Part B** (autostripped indexed lists): 1,180,549 STARTs and **2,852,207 continuations**, so
+  70.7 % of the list triangles share the setup unit's edge. That is 6,393,854 vertices instead of
+  12,098,268, with 913,132 mode writes and 0 culling starts.
+- **No refusals** (no what 48 line: parts A and B refused nothing).
+- **State sends** (G53): 10,225 first in a DP2 call, and 25,651 again in the middle of one.
+- **Two upper bounds.** The census has no S/W guard. It also predates part B's y-tie rule
+  (74720f36), which makes some continuations STARTs. So 6,915,787 is the most the parts can save.
+  What part B actually wins on this title is measured by its bit 3 on silicon.
+- **d3dprobe's default set** drew 19 TRIANGLESTRIP commands (38 triangles: 114 vertices, 76 by
+  part A).
+
+### The census method (as armed 2026-12-23)
+
+(The 12-23 history: armed 19:13. The first attempt refused at 20:11 on a status check of its own,
+before changing anything (`census/attempt1/`). Re-armed behind the NV10 S6a step, it was stopped at
+20:31 because a person was using `.124`: it deploys a display driver and restarts the box.)
 
 G49's census (`../../../docs/d3d-plan.md` G49; 513 what 45-50) counts, per Direct3D context,
 what each drawing family drew and what the strip and fan planner would send if it were built -

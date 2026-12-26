@@ -1,0 +1,24 @@
+192.168.1.124: IDLE - 19 processes, every one background; the focus is on the agent's own console, minimized
+192.168.1.124: IDLE - 19 processes, every one background; the focus is on the agent's own console, minimized
+19:42:20 kept 52818d76 as C:\vcr\htab\vcrdd_52818d76.dll and vcrmp.sys acded001 as C:\vcr\htab\vcrmp_acded001.sys; installing f0ab04f8 with vcrmp.sys acded001
+19:47:32 settling 150 s
+19:50:03 D3DFastSetup latched 0x0 (vcrmp.sys acded001): the plays compare with the chain's arm A 4.25 fps / A2 4.25 fps
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+19:50:03 launched td_play_census_warm: {"pid":944,"command":"C:\\vcr\\onbox\\td_play_census_warm.bat"}
+19:51:03      60s hl2=[1036]
+19:52:06     123s hl2=[1036]
+19:52:32 play census_warm: ok=True fps=4.17 frames=220 s=52.745 var=0.174 display {"width":1280,"height":1024,"bpp":32,"refresh":85}
+19:52:32   play warm: 4.17 fps ok=True
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the desktop (Shell_TrayWnd)
+19:52:32 launched td_play_census_t1: {"pid":268,"command":"C:\\vcr\\onbox\\td_play_census_t1.bat"}
+19:53:32      60s hl2=[1780]
+19:54:28 play census_t1: ok=True fps=4.22 frames=220 s=52.073 var=0.141 display {"width":1280,"height":1024,"bpp":32,"refresh":85}
+19:54:28   play t1: 4.22 fps ok=True
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the desktop (Shell_TrayWnd)
+19:54:28 launched td_play_census_t2: {"pid":1332,"command":"C:\\vcr\\onbox\\td_play_census_t2.bat"}
+19:55:28      60s hl2=[1272]
+19:56:24 play census_t2: ok=True fps=4.27 frames=220 s=51.473 var=0.123 display {"width":1280,"height":1024,"bpp":32,"refresh":85}
+19:56:24   play t2: 4.27 fps ok=True
+19:56:25   CS:S census: 24 line(s)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+19:56:25   d3dprobe rc=1, census: 24 line(s)
