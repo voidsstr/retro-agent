@@ -1,0 +1,59 @@
+memosum.py - the NV10 program-memo step on .124, ICD 0.1.111-nv10memo (voodoo-cleanroom/vcr-kmd/evidence/perf_1225/nv10memo)
+CELLS - DOOM 3 timedemo demo1 usecache, 640x480x32, cfg 5 (4 chips, no AA), vsync off, RETROGL_NV10=ratio, 0.1.111-nv10memo as the system ICD over system32's glide3x
+  cell     arm     fps frames   secs status   build / mode / memo line / lookups / memo hits
+  d3_warm  W     8.440   2148  254.5 ok       0.1.111-nv10memo / ratio / 0 / 4333491 / 0
+  o1       O     8.457   2148  254.0 ok       0.1.111-nv10memo / ratio / 0 / 4333745 / 0
+  m1       M     8.728   2148  246.1 ok       0.1.111-nv10memo / ratio / 1 / 4334094 / 4334088
+  m2       M     8.728   2148  246.1 ok       0.1.111-nv10memo / ratio / 1 / 4334265 / 4334259
+  o2       O     8.450   2148  254.2 ok       0.1.111-nv10memo / ratio / 0 / 4333990 / 0
+  o3       O     8.457   2148  254.0 ok       0.1.111-nv10memo / ratio / 0 / 4333241 / 0
+  m3       M     8.735   2148  245.9 ok       0.1.111-nv10memo / ratio / 1 / 4334820 / 4334814
+  m4       M     8.732   2148  246.0 ok       0.1.111-nv10memo / ratio / 1 / 4335129 / 4335123
+  o4       O     8.463   2148  253.8 ok       0.1.111-nv10memo / ratio / 0 / 4332965 / 0
+  m_prof   Q     8.477   2148  253.4 ok       0.1.111-nv10memo / ratio / 1 / 4333671 / 4333665
+SAME WORK (the best 'nv10 totals:' line of each timed run; M's mean against O's range +- 0.1 %)
+  draws         O [4337857, 4338102, 4337353, 4337082]  M [4338196, 4338367, 4338932, 4339241]  M mean 4338684 within [4332745, 4342440]
+  spec          O [801153, 801203, 801053, 800999]  M [801222, 801255, 801368, 801429]  M mean 801318 within [800198, 802004]
+  color         O [1709070, 1709169, 1708870, 1708761]  M [1709208, 1709274, 1709500, 1709622]  M mean 1709401 within [1707052, 1710878]
+  lookups       O [4333745, 4333990, 4333241, 4332965]  M [4334094, 4334265, 4334820, 4335129]  M mean 4334577 within [4328632, 4338324]
+  p4_drawn      O [774648, 774701, 774565, 774502]  M [774716, 774749, 774858, 774916]  M mean 774810 within [773727, 775476]
+  culled_calls  O [26505, 26502, 26488, 26497]  M [26506, 26506, 26510, 26513]  M mean 26509 within [26462, 26532]
+  p5_skipped    O [26587, 26584, 26570, 26579]  M [26588, 26588, 26592, 26595]  M mean 26591 within [26543, 26614]
+  misses        O [4, 4, 4, 4]  M [4, 4, 4, 4]
+THE MEMO (M runs: hits / lookups; at least 99% wanted; O runs: 0 by the problems above)
+  m1: 4334088 of 4334094 lookups (99.9999%), 6 made, 0 stale
+  m2: 4334259 of 4334265 lookups (99.9999%), 6 made, 0 stale
+  m3: 4334814 of 4334820 lookups (99.9999%), 6 made, 0 stale
+  m4: 4335123 of 4335129 lookups (99.9999%), 6 made, 0 stale
+PICTURE RUNS
+  shots o (arm O): 0.1.111-nv10memo / ratio / memo 0 / NV10 / NV10; 4344268 draw(s) under combiners
+  shots m (arm M): 0.1.111-nv10memo / ratio / memo 1 / NV10 / NV10; 4346992 draw(s) under combiners
+  shots o2 (arm O): 0.1.111-nv10memo / ratio / memo 0 / NV10 / NV10; 4344358 draw(s) under combiners
+PICTURES (m-specific = m differs from BOTH o and o2, less o vs o2; 0 px wanted; no verdict beyond 1000 px of o-o2 noise)
+  frame   o!=o2    m!=o   m!=o2 m-specific
+    300   73469   69636   61198          0
+    900   41268   47445   47304       6435
+   1500  123584   61934  115961       4556
+   1800       0       0       0          0
+   2100       0       0       0          0
+  2 of 5 frames: 0 px m-specific with a verdict
+SPEED (fps = the log's frames / seconds)
+  O  8.457 8.450 8.457 8.463   mean 8.457  median 8.457  spread 0.16 %
+  M  8.728 8.728 8.735 8.732   mean 8.731  median 8.730  spread 0.08 %
+  d3_warm (warm-up): 8.440 fps - not a result
+  m_prof (RETROGL_PROF): 8.477 fps - not a result
+  M vs O: +0.274 fps (+3.24 %); every M run above O's median (8.457): yes; S6's D (this mode, 0.1.108-int): 8.418
+PROFILE (m_prof, RETROGL_PROF, reported): fxnvClassify 1.0 % (S6 d_prof 2.28 %); fxnvm_mark_read not in the list (S6 d_prof 0.69 %)
+KERNEL PAIR: the same before and after
+box_state_after.txt: BOX STATE: as found
+local_glides_after.txt: LOCAL GLIDES: none - as found
+d3cfg_after.txt: r_renderer: nv10 -> best (put back; 5487 -> 5487 bytes, read back)
+d3cfg_after.txt: r_skipSpecular: 0 - already as found, not written
+PROBLEMS (0) - the data is not whole or not right:
+  none
+ANSWER NOTES (3):
+  >>> frame 300: o and o2 differ in 73469 px (over 1000) - no verdict at this frame
+  >>> frame 900: o and o2 differ in 41268 px (over 1000) - no verdict at this frame
+  >>> frame 1500: o and o2 differ in 123584 px (over 1000) - no verdict at this frame
+RESULT: VALID
+DECISION: NOT PASSED - 3 answer note(s) (M +3.24 % over O)

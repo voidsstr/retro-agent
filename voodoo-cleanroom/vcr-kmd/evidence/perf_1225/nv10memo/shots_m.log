@@ -1,0 +1,18 @@
+system ICD 3dd4688d (0.1.111-nv10memo), system32 glide3x d2c099dc
+DOOM3.exe pid [1252] up 5 s after the launch
+5 of 5 screenshot(s) 310 s after the launch
+game log: 2148 frames rendered in 258.5 seconds = 8.3 fps; GL_VERSION 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.111-nv10memo]; ACTIVE ['NV10']; renderSystem ['ARB', 'NV10']
+m_640x480_0.png: demo frame 300, 640x480
+m_640x480_1.png: demo frame 900, 640x480
+m_640x480_2.png: demo frame 1500, 640x480
+m_640x480_3.png: demo frame 1800, 640x480
+m_640x480_4.png: demo frame 2100, 640x480
+closed: WM_CLOSE, gone in 36 s
+  nv10: mode ratio, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.h); P1, A and P3/P5 are drawn 
+  nv10 memo: RETROGL_NV10MEMO=1 (fxnvmatch.h) - a draw whose combiner program (constants aside) and colour mask equal one of the last 16 classified takes that one's answer while its cache entry still ho
+  nv10: ratio mode - P4 by its call (H0 over the index list, the cull, the partner skip, the ratio x2 / x4, the effective lobe's classes; fxnvratio.h)
+  nv10 totals: RETROGL_NV10=ratio (S4: P1, P2, A, P3/P5 and, in the flat mode, P4 drawn by programs of their own - the next two lines; unknown programs, and P4 in the other modes, by S1's rule) - 434699
+  nv10 memo totals: RETROGL_NV10MEMO=1 - 4342899 of the classifier's 4342905 lookup(s) answered by the program memo (no key built), 6 memo(s) made, 0 found stale (their cache entry rewritten since)
+  nv10 p4: drawn 776292 (the flat mode's true lobe); texture setups 776231; lobe tables made 4; lobe downloads into TMU0 4 (the first, and each after an eviction); setups that left it outside TMU0 0 (mu
+  nv10 ratio: P4 render starts (the p4 line's drawn is every mapping's) - the ratio x2 by lobe (31.4/45/60/75 degrees) 3730/3275/5816/6254, x4 (75 degrees) 20120; the effective lobe by class (10/20/30/4
+d3shots_memo m: exit 0 -> voodoo-cleanroom/vcr-kmd/evidence/perf_1225/nv10memo/shots

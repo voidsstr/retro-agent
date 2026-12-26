@@ -1,0 +1,123 @@
+{
+ "arm": "O",
+ "tag": "o2",
+ "frames": [
+  300,
+  900,
+  1500,
+  1800,
+  2100
+ ],
+ "said": [
+  "system ICD 3dd4688d (0.1.111-nv10memo), system32 glide3x d2c099dc",
+  "DOOM3.exe pid [1988] up 5 s after the launch",
+  "5 of 5 screenshot(s) 305 s after the launch",
+  "game log: 2148 frames rendered in 265.5 seconds = 8.1 fps; GL_VERSION 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.111-nv10memo]; ACTIVE ['NV10']; renderSystem ['ARB', 'NV10']",
+  "o2_640x480_0.png: demo frame 300, 640x480",
+  "o2_640x480_1.png: demo frame 900, 640x480",
+  "o2_640x480_2.png: demo frame 1500, 640x480",
+  "o2_640x480_3.png: demo frame 1800, 640x480",
+  "o2_640x480_4.png: demo frame 2100, 640x480",
+  "closed: WM_CLOSE, gone in 27 s",
+  "  nv10: mode ratio, scope DOOM3.exe (in RETROGL_EMULATE's scope) - GL_NV_register_combiners ADVERTISED. S4: every draw under combiners is classified and counted (fxnvmatch.h); P1, A and P3/P5 are drawn ",
+  "  nv10 memo: RETROGL_NV10MEMO=0 (fxnvmatch.h) - every classify whose serial moved builds and hashes the key (0.1.108-int)",
+  "  nv10: ratio mode - P4 by its call (H0 over the index list, the cull, the partner skip, the ratio x2 / x4, the effective lobe's classes; fxnvratio.h)",
+  "  nv10 totals: RETROGL_NV10=ratio (S4: P1, P2, A, P3/P5 and, in the flat mode, P4 drawn by programs of their own - the next two lines; unknown programs, and P4 in the other modes, by S1's rule) - 434435",
+  "  nv10 memo totals: RETROGL_NV10MEMO=0 - 0 of the classifier's 4340261 lookup(s) answered by the program memo (no key built), 0 memo(s) made, 0 found stale (their cache entry rewritten since)",
+  "  nv10 p4: drawn 775776 (the flat mode's true lobe); texture setups 775713; lobe tables made 4; lobe downloads into TMU0 4 (the first, and each after an eviction); setups that left it outside TMU0 0 (mu",
+  "  nv10 ratio: P4 render starts (the p4 line's drawn is every mapping's) - the ratio x2 by lobe (31.4/45/60/75 degrees) 3729/3260/5810/6258, x4 (75 degrees) 20115; the effective lobe by class (10/20/30/4"
+ ],
+ "shots": [
+  {
+   "frame": 300,
+   "tga": "shot00008.tga",
+   "png": "o2_640x480_0.png",
+   "size": [
+    640,
+    480
+   ],
+   "deleted_on_box": true
+  },
+  {
+   "frame": 900,
+   "tga": "shot00009.tga",
+   "png": "o2_640x480_1.png",
+   "size": [
+    640,
+    480
+   ],
+   "deleted_on_box": true
+  },
+  {
+   "frame": 1500,
+   "tga": "shot00010.tga",
+   "png": "o2_640x480_2.png",
+   "size": [
+    640,
+    480
+   ],
+   "deleted_on_box": true
+  },
+  {
+   "frame": 1800,
+   "tga": "shot00011.tga",
+   "png": "o2_640x480_3.png",
+   "size": [
+    640,
+    480
+   ],
+   "deleted_on_box": true
+  },
+  {
+   "frame": 2100,
+   "tga": "shot00012.tga",
+   "png": "o2_640x480_4.png",
+   "size": [
+    640,
+    480
+   ],
+   "deleted_on_box": true
+  }
+ ],
+ "started": "2026-12-25 21:54:27",
+ "knobs": {
+  "env": {
+   "RETROGL_NV10": "ratio",
+   "RETROGL_NV10MEMO": "0"
+  },
+  "cvars": {
+   "image_useNormalCompression": "1",
+   "r_renderer": "nv10",
+   "r_skipSpecular": "0"
+  }
+ },
+ "system_icd": "3dd4688d4a49ec6c8cd3cdf43d1fac71",
+ "system_glide": "d2c099dcec69fad30b6aace6d3eecf5f",
+ "key_before": {
+  "state": "intact",
+  "said": "C:\\Games\\Doom3\\base\\doomkey (130 bytes, key line 16 characters) matches the library's key (the 16 characters DOOM 3 reads)",
+  "by_shape": null
+ },
+ "screenshots_before": 7,
+ "pids": [
+  1988
+ ],
+ "shots_wait_s": 305,
+ "frames_line": "2148 frames rendered in 265.5 seconds = 8.1 fps",
+ "gl_version": "1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.111-nv10memo]",
+ "active": [
+  "NV10"
+ ],
+ "render_system": [
+  "ARB",
+  "NV10"
+ ],
+ "closed": "WM_CLOSE, gone in 27 s",
+ "key_after": {
+  "state": "intact",
+  "said": "C:\\Games\\Doom3\\base\\doomkey (130 bytes, key line 16 characters) matches the library's key (the 16 characters DOOM 3 reads)"
+ },
+ "icd_log_lines": 183,
+ "finished": "2026-12-25 22:00:14",
+ "exit": 0
+}

@@ -1,0 +1,28 @@
+== before piece d3_warm 20:41:30 (exit 0)
+192.168.1.124: IDLE - 21 processes, every one background; the screensaver runs (ssstars.scr)
+== before piece o1 20:52:34 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece m1 20:58:44 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece m2 21:05:18 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece o2 21:11:29 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece o3 21:17:46 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece m3 21:23:56 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece m4 21:29:49 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece o4 21:35:50 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before the ICD for the pictures 21:42:26 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shots o 21:42:28 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shots m 21:48:06 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shots o2 21:54:27 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece m_prof 22:00:16 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized

@@ -1,0 +1,9 @@
+[20:41:31] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 1 timed cell(s), shots none
+[20:41:31]   the box is already held by nv10memo/run_step.sh pid 3887797 until 2026-12-26 01:41:30 (not this round's hold)
+[20:41:31] safe-reboot ...
+[20:43:46]   agent back; settling 150 s
+[20:46:17]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[20:52:33]   [1/1] d3_warm        doom3:retrogl   640x480x32  8.4 fps
+[20:52:34]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 64743 bytes
+[20:52:34] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1225/nv10memo/round_memo/d3_warm/round.json
+[20:52:34]   d3_warm        640x480x32  8.4

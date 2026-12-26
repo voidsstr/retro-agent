@@ -1,0 +1,2 @@
+r_renderer: nv10 -> best (put back; 5487 -> 5487 bytes, read back)
+r_skipSpecular: 0 - already as found, not written
