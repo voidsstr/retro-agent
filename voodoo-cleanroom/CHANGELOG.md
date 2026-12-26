@@ -14,6 +14,8 @@ exact composition of all three layers, and `driver_version` = the ICD version.
 
 ## 0.1.110-c36 candidate — a constant colour on the two-unit draws of one colour, `RETROGL_C36=1`, default OFF (2026-12-25, built; host only, NOT RUN ON SILICON, not deployed)
 
+**Measured on `.124` 2026-12-25: NO-GO** (RtCW x16 -0.11 %, Quake III x16 +0.08 %, frames identical; `vcr-kmd/evidence/perf_1225/c36/`). Not a default; the switch stays off.
+
 Fork branch `retro3dfx-0110-c36`: `dd2420c` on the 0.1.109-border candidate `b27a0b4`
 (`drivers/glide/fxc36.h` new; `fxdrv.h`, `fxsetup.c`, `fxsetup.h`, `fxtris.c`; the log lines in
 `fxapi.c`, the tag in `fxdd.c`). Built **`94245806`** (3,064,100 bytes, stamped

@@ -1,0 +1,10 @@
+s_rt16_c0 vs s_rt16_c1: 0 pixel(s) differ in 0 of 736 rows compared (1024x768; 19 and 13 rows left out as flip races)
+s_rt16_c0r vs s_rt16_c1: 0 pixel(s) differ in 0 of 743 rows compared (1024x768; 15 and 13 rows left out as flip races)
+s_rt16_c0 vs s_rt16_c0r: 0 pixel(s) differ in 0 of 736 rows compared (1024x768; 19 and 15 rows left out as flip races)
+s_q3_16_c0 vs s_q3_16_c1: 0 pixel(s) differ in 0 of 735 rows compared (1024x768; 20 and 19 rows left out as flip races)
+s_q3_16_c0r vs s_q3_16_c1: 15 pixel(s) differ in 1 of 745 rows compared (1024x768; 10 and 19 rows left out as flip races); first rows 16
+s_q3_16_c0 vs s_q3_16_c0r: 15 pixel(s) differ in 1 of 743 rows compared (1024x768; 20 and 10 rows left out as flip races); first rows 16
+s_q3_32_c0 vs s_q3_32_c1: 31 pixel(s) differ in 1 of 735 rows compared (1024x768; 15 and 18 rows left out as flip races); first rows 396
+s_q3_32_c0r vs s_q3_32_c1: 0 pixel(s) differ in 0 of 732 rows compared (1024x768; 21 and 18 rows left out as flip races)
+s_q3_32_c0 vs s_q3_32_c0r: 31 pixel(s) differ in 1 of 732 rows compared (1024x768; 15 and 21 rows left out as flip races); first rows 396
+s_q3_16_c0 vs s_q3_16_c0L: 97434 pixel(s) differ in 666 of 739 rows compared (1024x768; 20 and 14 rows left out as flip races); first rows 3, 4, 5, 6, 7, 8, 9, 10

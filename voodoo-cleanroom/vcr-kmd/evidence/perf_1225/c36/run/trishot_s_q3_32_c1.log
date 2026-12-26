@@ -1,0 +1,9 @@
+xshot: trishot.py with graceful_kill waiting up to 60 s before a forced close
+[19:30:47]     q3config.cfg: 6404 bytes - kept, put back byte for byte after every run
+[19:30:47]     q3config.cfg: the box asks for r_ext_compressed_textures '1'
+[19:30:47]     fleetres.cfg: 257 bytes - kept, put back byte for byte after every run
+info: {"cur": "1024x768x32@100", "mode": null, "width": null, "height": null, "bpp": null, "refresh": null, "flags": 44944, "exclusive_pid": 836}
+displaycfg: {"width":1024,"height":768,"bpp":32,"refresh":100}
+fbshot 1: {"cmd": "fbshot", "vidProcCfg": "026c0101", "start": "03e7e000", "stride": "00000020", "w": 1024, "h": 768, "fmt": 3, "tiled": 1, "overlay": 1, "sli_active": 1, "lfb_view": 268435456, "layer": "overlay", "lfbMemoryConfig": "00a07dbe", "ap_base": "03dbe000", "ap_line": 8192, "ap_tiles": 32, "board_chips": 4, "sli_chips": 4, "cfgSliLfbCtrl": "1e1f0060", "cfgAALfbCtrl": "00000000", "sli_shift": 2, "pitch_bpp": 4, "gate": "ok", "method": "aperture", "mb1_first": "043be000", "mb1_end": "049bd000", "limit": "08000000", "io": "hwcext", "ok": true, "flips": 49, "rechecks": 61, "read_errors": 0, "buffers": ["03e7e000", "03dbe000"], "unmapped_lines": 0, "clut": 0, "clut_source": "n/a", "tc_clut_bank":
+still: False still_rows: False 18 b88576f2e6f2aa878ce53630196225d5 58640d4b25ff8dbfaad883dfdde4878f
+evidence -> /home/voidsstr/development/retro-agent/.claude/worktrees/v5run1225/voodoo-cleanroom/vcr-kmd/evidence/perf_1225/c36/run/shots/s_q3_32_c1

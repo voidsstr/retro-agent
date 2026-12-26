@@ -1,0 +1,549 @@
+copied in: opengl32_retail_v0.1.110-c36_94245806.dll from /home/voidsstr/.retro-fleet/v5-builds/icd0110c36 (md5 94245806a62c04a707e986a21d1b9cc1 - its MD5SUMS line)
+benchfeat: v56k_bench.py: md5 f8fe9477 - NOT the one the gate was dry-run with (54c0b054): said, not refused; v56k_aa_round.py: md5 b197dd02 - the one the gate was dry-run with
+benchfeat: ok - DOOM 3 closes get >= 60 s (close_allowance_s, read by close_wait_s), and its CD key is checked before the launch, after the close, after the cell
+bench: v56k_bench.py f8fe9477 (the one this step was dry-run with); v56k_aa_round.py b197dd02 (the one this step was dry-run with)
+start 18:19:30 - the C36 step
+C = opengl32_retail_v0.1.110-c36_94245806.dll (0.1.110-c36), arms c0 = RETROGL_C36=0 and c1 = RETROGL_C36=1 on it; put back at the end: opengl32_retail_v0.1.100.dll (aa5b20e2)
+plan: 64 step(s) - 54 piece(s), 10 frame(s) (checks/mkcells_c36.py --list)
+== preflight 18:19:30
+  deployhold: 192.168.1.124: no hold
+  boxbusy: 18:19:30 192.168.1.124: look 1: idle (1 of 2 in a row)
+  boxbusy: 18:20:30 192.168.1.124: look 2: idle (2 of 2 in a row)
+  boxbusy: 192.168.1.124: IDLE (two looks in a row) - last look: IDLE - 19 processes, every one background; the focus is on the agent's own console, minimized
+  the host side again, after the looks:
+  deployhold: 192.168.1.124: no hold
+  no other job on .124: no hold, no CS:S job, no PGO, out-of-sample, S6a or S6 step, no S6a waiter, no defer124 step, no v56k bench for .124, nobody using the box (boxbusy.py: two idle looks in a row)
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\SeriousSamFirstEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\vcrdd.dll: 52818d769bdde94bdadcb96c943771f8 140670 B
+C:\WINDOWS\system32\drivers\vcrmp.sys: acded001a9557f87e8ff8891c2590913 138035 B
+KMD STATE: read
+HOLD: 192.168.1.124 held by c36/run_step.sh pid 3469402 until 2026-12-25 23:20:32
+== round_p 18:20:32: 9 piece(s)
+== piece p/rt16_warm 18:20:32: C (opengl32_retail_v0.1.110-c36_94245806.dll), wolfmp.exe, hold 300 min - safe-reboots first (cfg 5, the step's one clean boot)
+  boxbusy: 192.168.1.124: IDLE - 19 processes, every one background; the focus is on the agent's own console, minimized
+[18:20:33] safe-reboot ...
+[18:22:53]   agent back; settling 150 s
+[18:26:24]   [1/1] rt16_warm      rtcw:retrogl    1024x768x16  93.3 fps
+  icdlog_p_rt16_warm.log: 1 process(es), 72 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece p/rt16_p0_1 18:26:24: C (opengl32_retail_v0.1.110-c36_94245806.dll), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:27:14]   [1/1] rt16_p0_1      rtcw:retrogl    1024x768x16  100.2 fps
+  icdlog_p_rt16_p0_1.log: 1 process(es), 72 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece p/rt16_p1_1 18:27:14: C (opengl32_retail_v0.1.110-c36_94245806.dll), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:28:01]   [1/1] rt16_p1_1      rtcw:retrogl    1024x768x16  100.9 fps
+  icdlog_p_rt16_p1_1.log: 1 process(es), 71 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece p/q3_16_warm 18:28:01: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:28:46]   [1/1] q3_16_warm     quake3:retrogl  1024x768x16  153.5 fps
+  icdlog_p_q3_16_warm.log: 1 process(es), 83 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece p/q3_16_p0_1 18:28:46: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:29:21]   [1/1] q3_16_p0_1     quake3:retrogl  1024x768x16  154.7 fps
+  icdlog_p_q3_16_p0_1.log: 1 process(es), 83 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece p/q3_16_p1_1 18:29:21: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:29:57]   [1/1] q3_16_p1_1     quake3:retrogl  1024x768x16  154.1 fps
+  icdlog_p_q3_16_p1_1.log: 1 process(es), 84 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece p/q3_32_warm 18:29:57: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:30:33]   [1/1] q3_32_warm     quake3:retrogl  1024x768x32  121.6 fps
+  icdlog_p_q3_32_warm.log: 1 process(es), 83 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece p/q3_32_p0_1 18:30:33: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:31:08]   [1/1] q3_32_p0_1     quake3:retrogl  1024x768x32  121.9 fps
+  icdlog_p_q3_32_p0_1.log: 1 process(es), 83 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece p/q3_32_p1_1 18:31:08: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:31:44]   [1/1] q3_32_p1_1     quake3:retrogl  1024x768x32  122.1 fps
+  icdlog_p_q3_32_p1_1.log: 1 process(es), 84 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== round_r 18:31:44: 13 piece(s)
+== piece r/rt16_warm 18:31:44: C (opengl32_retail_v0.1.110-c36_94245806.dll), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:32:30]   [1/1] rt16_warm      rtcw:retrogl    1024x768x16  100.5 fps
+  icdlog_r_rt16_warm.log: 1 process(es), 62 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece r/rt16_c0_1 18:32:30: C (opengl32_retail_v0.1.110-c36_94245806.dll), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:33:16]   [1/1] rt16_c0_1      rtcw:retrogl    1024x768x16  97.9 fps
+  icdlog_r_rt16_c0_1.log: 1 process(es), 62 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece r/rt16_c1_1 18:33:17: C (opengl32_retail_v0.1.110-c36_94245806.dll), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:34:02]   [1/1] rt16_c1_1      rtcw:retrogl    1024x768x16  102.3 fps
+  icdlog_r_rt16_c1_1.log: 1 process(es), 63 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece r/rt16_c1_2 18:34:02: C (opengl32_retail_v0.1.110-c36_94245806.dll), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:34:47]   [1/1] rt16_c1_2      rtcw:retrogl    1024x768x16  102.2 fps
+  icdlog_r_rt16_c1_2.log: 1 process(es), 63 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece r/rt16_c0_2 18:34:47: C (opengl32_retail_v0.1.110-c36_94245806.dll), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:35:32]   [1/1] rt16_c0_2      rtcw:retrogl    1024x768x16  101.7 fps
+  icdlog_r_rt16_c0_2.log: 1 process(es), 62 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece r/rt16_c0_3 18:35:33: C (opengl32_retail_v0.1.110-c36_94245806.dll), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:36:18]   [1/1] rt16_c0_3      rtcw:retrogl    1024x768x16  102.2 fps
+  icdlog_r_rt16_c0_3.log: 1 process(es), 62 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece r/rt16_c1_3 18:36:19: C (opengl32_retail_v0.1.110-c36_94245806.dll), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:37:04]   [1/1] rt16_c1_3      rtcw:retrogl    1024x768x16  100.6 fps
+  icdlog_r_rt16_c1_3.log: 1 process(es), 63 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece r/rt16_c1_4 18:37:04: C (opengl32_retail_v0.1.110-c36_94245806.dll), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:37:49]   [1/1] rt16_c1_4      rtcw:retrogl    1024x768x16  101.4 fps
+  icdlog_r_rt16_c1_4.log: 1 process(es), 63 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece r/rt16_c0_4 18:37:50: C (opengl32_retail_v0.1.110-c36_94245806.dll), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:38:35]   [1/1] rt16_c0_4      rtcw:retrogl    1024x768x16  102.4 fps
+  icdlog_r_rt16_c0_4.log: 1 process(es), 62 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece r/rt16_c0_5 18:38:35: C (opengl32_retail_v0.1.110-c36_94245806.dll), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:39:20]   [1/1] rt16_c0_5      rtcw:retrogl    1024x768x16  102.1 fps
+  icdlog_r_rt16_c0_5.log: 1 process(es), 62 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece r/rt16_c1_5 18:39:20: C (opengl32_retail_v0.1.110-c36_94245806.dll), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:40:08]   [1/1] rt16_c1_5      rtcw:retrogl    1024x768x16  104.2 fps
+  icdlog_r_rt16_c1_5.log: 1 process(es), 63 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece r/rt16_c1_6 18:40:08: C (opengl32_retail_v0.1.110-c36_94245806.dll), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:41:09]   [1/1] rt16_c1_6      rtcw:retrogl    1024x768x16  97.9 fps
+  icdlog_r_rt16_c1_6.log: 1 process(es), 63 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece r/rt16_c0_6 18:41:09: C (opengl32_retail_v0.1.110-c36_94245806.dll), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:41:56]   [1/1] rt16_c0_6      rtcw:retrogl    1024x768x16  103.0 fps
+  icdlog_r_rt16_c0_6.log: 1 process(es), 62 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== round_q 18:41:57: 18 piece(s)
+== piece q/q3_16_warm 18:41:57: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:42:40]   [1/1] q3_16_warm     quake3:retrogl  1024x768x16  154.4 fps
+  icdlog_q_q3_16_warm.log: 1 process(es), 59 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece q/q3_16_c0_1 18:42:41: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:43:16]   [1/1] q3_16_c0_1     quake3:retrogl  1024x768x16  154.9 fps
+  icdlog_q_q3_16_c0_1.log: 1 process(es), 59 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece q/q3_16_c1_1 18:43:16: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:43:51]   [1/1] q3_16_c1_1     quake3:retrogl  1024x768x16  154.7 fps
+  icdlog_q_q3_16_c1_1.log: 1 process(es), 60 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece q/q3_16_c1_2 18:43:52: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:44:27]   [1/1] q3_16_c1_2     quake3:retrogl  1024x768x16  155.1 fps
+  icdlog_q_q3_16_c1_2.log: 1 process(es), 60 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece q/q3_16_c0_2 18:44:27: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:45:02]   [1/1] q3_16_c0_2     quake3:retrogl  1024x768x16  154.7 fps
+  icdlog_q_q3_16_c0_2.log: 1 process(es), 59 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece q/q3_16_c0_3 18:45:03: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:45:38]   [1/1] q3_16_c0_3     quake3:retrogl  1024x768x16  154.7 fps
+  icdlog_q_q3_16_c0_3.log: 1 process(es), 59 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece q/q3_16_c1_3 18:45:38: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:46:13]   [1/1] q3_16_c1_3     quake3:retrogl  1024x768x16  155.1 fps
+  icdlog_q_q3_16_c1_3.log: 1 process(es), 60 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece q/q3_16_c1_4 18:46:14: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:46:49]   [1/1] q3_16_c1_4     quake3:retrogl  1024x768x16  154.7 fps
+  icdlog_q_q3_16_c1_4.log: 1 process(es), 60 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece q/q3_16_c0_4 18:46:49: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:47:24]   [1/1] q3_16_c0_4     quake3:retrogl  1024x768x16  154.8 fps
+  icdlog_q_q3_16_c0_4.log: 1 process(es), 59 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece q/q3_32_warm 18:47:24: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:48:00]   [1/1] q3_32_warm     quake3:retrogl  1024x768x32  121.8 fps
+  icdlog_q_q3_32_warm.log: 1 process(es), 59 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece q/q3_32_c0_1 18:48:00: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:48:35]   [1/1] q3_32_c0_1     quake3:retrogl  1024x768x32  121.7 fps
+  icdlog_q_q3_32_c0_1.log: 1 process(es), 59 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece q/q3_32_c1_1 18:48:36: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:49:11]   [1/1] q3_32_c1_1     quake3:retrogl  1024x768x32  122.2 fps
+  icdlog_q_q3_32_c1_1.log: 1 process(es), 60 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece q/q3_32_c1_2 18:49:12: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:49:47]   [1/1] q3_32_c1_2     quake3:retrogl  1024x768x32  122.1 fps
+  icdlog_q_q3_32_c1_2.log: 1 process(es), 60 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece q/q3_32_c0_2 18:49:47: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:50:23]   [1/1] q3_32_c0_2     quake3:retrogl  1024x768x32  122.0 fps
+  icdlog_q_q3_32_c0_2.log: 1 process(es), 59 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece q/q3_32_c0_3 18:50:23: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:50:58]   [1/1] q3_32_c0_3     quake3:retrogl  1024x768x32  121.8 fps
+  icdlog_q_q3_32_c0_3.log: 1 process(es), 59 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece q/q3_32_c1_3 18:50:59: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:51:34]   [1/1] q3_32_c1_3     quake3:retrogl  1024x768x32  122.3 fps
+  icdlog_q_q3_32_c1_3.log: 1 process(es), 60 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece q/q3_32_c1_4 18:51:34: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:52:09]   [1/1] q3_32_c1_4     quake3:retrogl  1024x768x32  122.1 fps
+  icdlog_q_q3_32_c1_4.log: 1 process(es), 60 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece q/q3_32_c0_4 18:52:10: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:52:45]   [1/1] q3_32_c0_4     quake3:retrogl  1024x768x32  122.0 fps
+  icdlog_q_q3_32_c0_4.log: 1 process(es), 59 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== round_t 18:52:46: 7 piece(s)
+== the system ICD for t/tse_warm 18:52:46: C (opengl32_retail_v0.1.110-c36_94245806.dll, 94245806)
+no game that loads the ICD is running
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+system ICD before: 94245806a62c04a707e986a21d1b9cc1
+system ICD now:    94245806a62c04a707e986a21d1b9cc1 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 94245806a62c04a707e986a21d1b9cc1
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+== piece t/tse_warm 18:52:47: C (opengl32_retail_v0.1.110-c36_94245806.dll), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[18:56:29]   [1/1] tse_warm       serioussam2:opengl-speed 1024x768x32  49.3 fps
+  icdlog_t_tse_warm.log: 1 process(es), 48 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece t/tse_c0_1 18:56:30: C (opengl32_retail_v0.1.110-c36_94245806.dll), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[19:00:24]   [1/1] tse_c0_1       serioussam2:opengl-speed 1024x768x32  50.5 fps
+  icdlog_t_tse_c0_1.log: 1 process(es), 61 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece t/tse_c1_1 19:00:25: C (opengl32_retail_v0.1.110-c36_94245806.dll), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[19:04:02]   [1/1] tse_c1_1       serioussam2:opengl-speed 1024x768x32  50.4 fps
+  icdlog_t_tse_c1_1.log: 1 process(es), 62 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece t/tse_c1_2 19:04:03: C (opengl32_retail_v0.1.110-c36_94245806.dll), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[19:07:37]   [1/1] tse_c1_2       serioussam2:opengl-speed 1024x768x32  50.4 fps
+  icdlog_t_tse_c1_2.log: 1 process(es), 62 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece t/tse_c0_2 19:07:38: C (opengl32_retail_v0.1.110-c36_94245806.dll), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[19:11:14]   [1/1] tse_c0_2       serioussam2:opengl-speed 1024x768x32  49.3 fps
+  icdlog_t_tse_c0_2.log: 1 process(es), 61 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece t/tse_c1_3 19:11:14: C (opengl32_retail_v0.1.110-c36_94245806.dll), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[19:14:52]   [1/1] tse_c1_3       serioussam2:opengl-speed 1024x768x32  49.2 fps
+  icdlog_t_tse_c1_3.log: 1 process(es), 48 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece t/tse_c0_3 19:14:52: C (opengl32_retail_v0.1.110-c36_94245806.dll), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[19:18:41]   [1/1] tse_c0_3       serioussam2:opengl-speed 1024x768x32  50.4 fps
+  icdlog_t_tse_c0_3.log: 1 process(es), 61 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== round_q2 19:18:42: 7 piece(s)
+== piece q2/q2_32_warm 19:18:42: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[19:19:13]   [1/1] q2_32_warm     quake2:retrogl  1024x768x32  169.6 fps
+  icdlog_q2_q2_32_warm.log: 1 process(es), 62 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece q2/q2_32_c0_1 19:19:14: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[19:19:43]   [1/1] q2_32_c0_1     quake2:retrogl  1024x768x32  172.6 fps
+  icdlog_q2_q2_32_c0_1.log: 1 process(es), 62 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece q2/q2_32_c1_1 19:19:43: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[19:20:12]   [1/1] q2_32_c1_1     quake2:retrogl  1024x768x32  172.4 fps
+  icdlog_q2_q2_32_c1_1.log: 1 process(es), 63 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece q2/q2_32_c1_2 19:20:12: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[19:20:41]   [1/1] q2_32_c1_2     quake2:retrogl  1024x768x32  172.1 fps
+  icdlog_q2_q2_32_c1_2.log: 1 process(es), 63 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece q2/q2_32_c0_2 19:20:42: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[19:21:10]   [1/1] q2_32_c0_2     quake2:retrogl  1024x768x32  172.1 fps
+  icdlog_q2_q2_32_c0_2.log: 1 process(es), 62 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== piece q2/q2_32_c1_3 19:21:11: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[19:21:39]   [1/1] q2_32_c1_3     quake2:retrogl  1024x768x32  172.2 fps
+  icdlog_q2_q2_32_c1_3.log: 1 process(es), 63 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+== piece q2/q2_32_c0_3 19:21:40: C (opengl32_retail_v0.1.110-c36_94245806.dll), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[19:22:09]   [1/1] q2_32_c0_3     quake2:retrogl  1024x768x32  172.3 fps
+  icdlog_q2_q2_32_c0_3.log: 1 process(es), 62 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+== shot s_rt16_c0 19:22:09: C rtcw 1024x768x16 --texmode GL_LINEAR_MIPMAP_NEAREST --env RETROGL_C36=0 --env FX_PROFILE=
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: False still_rows: True 19 a6e934c31cef8efaffe2f26943a903d2 f6e8b7fe37e3a90d3b228a829da32f7d
+  icdlog_shot_s_rt16_c0.log: 1 process(es), 62 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot s_rt16_c1 19:23:21: C rtcw 1024x768x16 --texmode GL_LINEAR_MIPMAP_NEAREST --env RETROGL_C36=1 --env FX_PROFILE=
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: False still_rows: False 13 de17316610a8eb016550353bc52e66bb aa5608d03c18c3e8c0419b2e6e5a2376
+  icdlog_shot_s_rt16_c1.log: 1 process(es), 63 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot s_rt16_c0r 19:24:50: C rtcw 1024x768x16 --texmode GL_LINEAR_MIPMAP_NEAREST --env RETROGL_C36=0 --env FX_PROFILE=
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: False still_rows: True 15 c24b2403a96e1e51602584bd27f97f8b 8aef02f908592d04f6a315fab162e8ec
+  icdlog_shot_s_rt16_c0r.log: 1 process(es), 62 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot s_q3_16_c0 19:26:14: C quake3 1024x768x16 --env RETROGL_C36=0 --env FX_PROFILE=
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: False still_rows: False 20 8710f7fb1620d7b9707667560a2975fc d4b11283107f29d6641ec548ada55cfe
+  icdlog_shot_s_q3_16_c0.log: 1 process(es), 60 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot s_q3_16_c1 19:27:09: C quake3 1024x768x16 --env RETROGL_C36=1 --env FX_PROFILE=
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: False still_rows: False 19 909ce44bedecd472747ca5fb6955f929 28946d36efbeb974e692634888a3178f
+  icdlog_shot_s_q3_16_c1.log: 1 process(es), 61 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot s_q3_16_c0L 19:28:03: C quake3 1024x768x16 --env RETROGL_C36=0 --env FX_PROFILE= --env FX_LOD_BIAS=1
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: False still_rows: False 14 0f6a9216a6b5576cbfd1a9f0ffcd12eb 7dbda40538b7c7153a7acbdc31f374be
+  icdlog_shot_s_q3_16_c0L.log: 1 process(es), 60 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot s_q3_16_c0r 19:28:57: C quake3 1024x768x16 --env RETROGL_C36=0 --env FX_PROFILE=
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: False still_rows: False 10 af707c5678758916883da2449fc13905 005a28a7b6cb07b1be13e6ac5d825c99
+  icdlog_shot_s_q3_16_c0r.log: 1 process(es), 60 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot s_q3_32_c0 19:29:48: C quake3 1024x768x32 --env RETROGL_C36=0 --env FX_PROFILE=
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: False still_rows: True 17 66efc18a7ebd4b71c70da46299803ab2 759352bbf42a2d362c862413459dbe20
+  icdlog_shot_s_q3_32_c0.log: 1 process(es), 60 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot s_q3_32_c1 19:30:45: C quake3 1024x768x32 --env RETROGL_C36=1 --env FX_PROFILE=
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: False still_rows: False 18 b88576f2e6f2aa878ce53630196225d5 58640d4b25ff8dbfaad883dfdde4878f
+  icdlog_shot_s_q3_32_c1.log: 1 process(es), 61 lines, 1 c36 switch line(s), 1 c36 totals line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot s_q3_32_c0r 19:31:40: C quake3 1024x768x32 --env RETROGL_C36=0 --env FX_PROFILE=
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: False still_rows: False 21 53e0065525062ad8c0642cb9b4812f5e 610e6b5bf398403aa924dc3729dfcc0e
+  icdlog_shot_s_q3_32_c0r.log: 1 process(es), 60 lines, 1 c36 switch line(s), 0 c36 totals line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+s_rt16_c0 vs s_rt16_c1: 0 pixel(s) differ in 0 of 736 rows compared (1024x768; 19 and 13 rows left out as flip races)
+s_rt16_c0r vs s_rt16_c1: 0 pixel(s) differ in 0 of 743 rows compared (1024x768; 15 and 13 rows left out as flip races)
+s_rt16_c0 vs s_rt16_c0r: 0 pixel(s) differ in 0 of 736 rows compared (1024x768; 19 and 15 rows left out as flip races)
+s_q3_16_c0 vs s_q3_16_c1: 0 pixel(s) differ in 0 of 735 rows compared (1024x768; 20 and 19 rows left out as flip races)
+s_q3_16_c0r vs s_q3_16_c1: 15 pixel(s) differ in 1 of 745 rows compared (1024x768; 10 and 19 rows left out as flip races); first rows 16
+s_q3_16_c0 vs s_q3_16_c0r: 15 pixel(s) differ in 1 of 743 rows compared (1024x768; 20 and 10 rows left out as flip races); first rows 16
+s_q3_32_c0 vs s_q3_32_c1: 31 pixel(s) differ in 1 of 735 rows compared (1024x768; 15 and 18 rows left out as flip races); first rows 396
+s_q3_32_c0r vs s_q3_32_c1: 0 pixel(s) differ in 0 of 732 rows compared (1024x768; 21 and 18 rows left out as flip races)
+s_q3_32_c0 vs s_q3_32_c0r: 31 pixel(s) differ in 1 of 732 rows compared (1024x768; 15 and 21 rows left out as flip races); first rows 396
+s_q3_16_c0 vs s_q3_16_c0L: 97434 pixel(s) differ in 666 of 739 rows compared (1024x768; 20 and 14 rows left out as flip races); first rows 3, 4, 5, 6, 7, 8, 9, 10
+== put back 19:32:37
+no game that loads the ICD is running
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+system ICD before: 94245806a62c04a707e986a21d1b9cc1
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 94245806a62c04a707e986a21d1b9cc1 -> aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake2Complete\retrogl.dll: 94245806a62c04a707e986a21d1b9cc1 -> aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\SeriousSamFirstEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\vcrdd.dll: 52818d769bdde94bdadcb96c943771f8 140670 B
+C:\WINDOWS\system32\drivers\vcrmp.sys: acded001a9557f87e8ff8891c2590913 138035 B
+KMD STATE: read
+ICD 0.1.110-c36 on .124: voodoo-cleanroom/vcr-kmd/evidence/perf_1225/c36/run
+  C = opengl32_retail_v0.1.110-c36_94245806.dll (0.1.110-c36); arms are cell environments (checks/mkcells_c36.py ENV): c0 RETROGL_C36=0, c1 RETROGL_C36=1
+
+== 1. CELLS: every planned cell's row (results.csv), the DLL it loaded and the switches it ran with
+  54 planned cell(s): 54 whole, 0 with a problem (left out of the speed parts)
+
+== 2. THE ICD LOG (C:\retrogl.log after every cell and frame): I7 on every log but round p's; the c36 switch line; C36's totals
+  r/rt16_warm            c0  #1 WolfMP.exe         62 lines   9272 B, 0.147 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  r/rt16_c0_1            c0  #1 WolfMP.exe         62 lines   9269 B, 0.147 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  r/rt16_c1_1            c1  #1 WolfMP.exe         63 lines   9644 B, 0.150 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  r/rt16_c1_2            c1  #1 WolfMP.exe         63 lines   9647 B, 0.150 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  r/rt16_c0_2            c0  #1 WolfMP.exe         62 lines   9272 B, 0.147 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  r/rt16_c0_3            c0  #1 WolfMP.exe         62 lines   9269 B, 0.147 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  r/rt16_c1_3            c1  #1 WolfMP.exe         63 lines   9644 B, 0.150 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  r/rt16_c1_4            c1  #1 WolfMP.exe         63 lines   9647 B, 0.150 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  r/rt16_c0_4            c0  #1 WolfMP.exe         62 lines   9269 B, 0.147 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  r/rt16_c0_5            c0  #1 WolfMP.exe         62 lines   9276 B, 0.147 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  r/rt16_c1_5            c1  #1 WolfMP.exe         63 lines   9648 B, 0.150 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  r/rt16_c1_6            c1  #1 WolfMP.exe         63 lines   9644 B, 0.150 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  r/rt16_c0_6            c0  #1 WolfMP.exe         62 lines   9272 B, 0.147 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  q/q3_16_warm           c0  #1 quake3.exe         59 lines   8906 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_16_c0_1           c0  #1 quake3.exe         59 lines   8909 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_16_c1_1           c1  #1 quake3.exe         60 lines   9282 B, 0.048 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_16_c1_2           c1  #1 quake3.exe         60 lines   9285 B, 0.048 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_16_c0_2           c0  #1 quake3.exe         59 lines   8909 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_16_c0_3           c0  #1 quake3.exe         59 lines   8913 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_16_c1_3           c1  #1 quake3.exe         60 lines   9282 B, 0.048 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_16_c1_4           c1  #1 quake3.exe         60 lines   9282 B, 0.048 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_16_c0_4           c0  #1 quake3.exe         59 lines   8913 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_32_warm           c0  #1 quake3.exe         59 lines   8854 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_32_c0_1           c0  #1 quake3.exe         59 lines   8851 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_32_c1_1           c1  #1 quake3.exe         60 lines   9227 B, 0.048 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_32_c1_2           c1  #1 quake3.exe         60 lines   9230 B, 0.048 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_32_c0_2           c0  #1 quake3.exe         59 lines   8854 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_32_c0_3           c0  #1 quake3.exe         59 lines   8854 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_32_c1_3           c1  #1 quake3.exe         60 lines   9227 B, 0.048 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_32_c1_4           c1  #1 quake3.exe         60 lines   9227 B, 0.048 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q/q3_32_c0_4           c0  #1 quake3.exe         59 lines   8854 B, 0.047 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  t/tse_warm             c0  #1 SeriousSam.exe     48 lines   7640 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  t/tse_c0_1             c0  #1 SeriousSam.exe     61 lines   9060 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  t/tse_c1_1             c1  #1 SeriousSam.exe     62 lines   9405 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  t/tse_c1_2             c1  #1 SeriousSam.exe     62 lines   9412 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  t/tse_c0_2             c0  #1 SeriousSam.exe     61 lines   9056 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  t/tse_c1_3             c1  #1 SeriousSam.exe     48 lines   7727 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  t/tse_c0_3             c0  #1 SeriousSam.exe     61 lines   9056 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Seri
+  q2/q2_32_warm          c0  #1 quake2.exe         62 lines   9093 B, 0.090 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q2/q2_32_c0_1          c0  #1 quake2.exe         62 lines   9093 B, 0.090 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q2/q2_32_c1_1          c1  #1 quake2.exe         63 lines   9445 B, 0.092 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q2/q2_32_c1_2          c1  #1 quake2.exe         63 lines   9448 B, 0.092 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q2/q2_32_c0_2          c0  #1 quake2.exe         62 lines   9096 B, 0.090 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q2/q2_32_c1_3          c1  #1 quake2.exe         63 lines   9445 B, 0.092 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  q2/q2_32_c0_3          c0  #1 quake2.exe         62 lines   9093 B, 0.090 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  shot_s_rt16_c0         c0  #1 WolfMP.exe         62 lines   9284 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  shot_s_rt16_c1         c1  #1 WolfMP.exe         63 lines   9666 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  shot_s_rt16_c0r        c0  #1 WolfMP.exe         62 lines   9282 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Retu
+  shot_s_q3_16_c0        c0  #1 quake3.exe         60 lines   9171 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  shot_s_q3_16_c1        c1  #1 quake3.exe         61 lines   9539 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  shot_s_q3_16_c0L       c0  #1 quake3.exe         60 lines   9195 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  shot_s_q3_16_c0r       c0  #1 quake3.exe         60 lines   9166 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  shot_s_q3_32_c0        c0  #1 quake3.exe         60 lines   9111 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  shot_s_q3_32_c1        c1  #1 quake3.exe         61 lines   9487 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  shot_s_q3_32_c0r       c0  #1 quake3.exe         60 lines   9114 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quak
+  p/rt16_warm            p0  #1 WolfMP.exe         72 lines  11058 B, 0.171 lines a frame over 421 frames; most repeated x5: PROF f=# setup/f=# dbl/f=# pipe/f=# verts/f=# kcyc_pipe/f=# 
+  p/rt16_p0_1            p0  #1 WolfMP.exe         72 lines  11058 B, 0.171 lines a frame over 421 frames; most repeated x5: PROF f=# setup/f=# dbl/f=# pipe/f=# verts/f=# kcyc_pipe/f=# 
+  p/rt16_p1_1            p1  #1 WolfMP.exe         71 lines  11090 B, 0.169 lines a frame over 421 frames; most repeated x4: PROF f=# setup/f=# dbl/f=# pipe/f=# verts/f=# kcyc_pipe/f=# 
+  p/q3_16_warm           p0  #1 quake3.exe         83 lines  13166 B, 0.066 lines a frame over 1260 frames; most repeated x12: PROF f=# setup/f=# dbl/f=# pipe/f=# verts/f=# kcyc_pipe/f=# 
+  p/q3_16_p0_1           p0  #1 quake3.exe         83 lines  13170 B, 0.066 lines a frame over 1260 frames; most repeated x12: PROF f=# setup/f=# dbl/f=# pipe/f=# verts/f=# kcyc_pipe/f=# 
+  p/q3_16_p1_1           p1  #1 quake3.exe         84 lines  13585 B, 0.067 lines a frame over 1260 frames; most repeated x12: PROF f=# setup/f=# dbl/f=# pipe/f=# verts/f=# kcyc_pipe/f=# 
+  p/q3_32_warm           p0  #1 quake3.exe         83 lines  13114 B, 0.066 lines a frame over 1260 frames; most repeated x12: PROF f=# setup/f=# dbl/f=# pipe/f=# verts/f=# kcyc_pipe/f=# 
+  p/q3_32_p0_1           p0  #1 quake3.exe         83 lines  13111 B, 0.066 lines a frame over 1260 frames; most repeated x12: PROF f=# setup/f=# dbl/f=# pipe/f=# verts/f=# kcyc_pipe/f=# 
+  p/q3_32_p1_1           p1  #1 quake3.exe         84 lines  13526 B, 0.067 lines a frame over 1260 frames; most repeated x12: PROF f=# setup/f=# dbl/f=# pipe/f=# verts/f=# kcyc_pipe/f=# 
+
+  the c36 switch line and C36's totals (fxapi.c):
+    p/rt16_p1_1            p1  1 switch line(s); totals: runs 60073 eligible 22260 one_colour 22260 asked 22260 in_force 22260 redone 0 rewrites 0 cdraws 22260 over 1 context(s)
+    p/q3_16_p1_1           p1  1 switch line(s); totals: runs 125842 eligible 38889 one_colour 38889 asked 38889 in_force 38889 redone 0 rewrites 0 cdraws 38889 over 1 context(s)
+    p/q3_32_p1_1           p1  1 switch line(s); totals: runs 125842 eligible 38889 one_colour 38889 asked 38889 in_force 38889 redone 0 rewrites 0 cdraws 38889 over 1 context(s)
+    r/rt16_c1_1            c1  1 switch line(s); totals: runs 60068 eligible 22260 one_colour 22260 asked 22260 in_force 22260 redone 0 rewrites 0 cdraws 22260 over 1 context(s)
+    r/rt16_c1_2            c1  1 switch line(s); totals: runs 60065 eligible 22260 one_colour 22260 asked 22260 in_force 22260 redone 0 rewrites 0 cdraws 22260 over 1 context(s)
+    r/rt16_c1_3            c1  1 switch line(s); totals: runs 60065 eligible 22260 one_colour 22260 asked 22260 in_force 22260 redone 0 rewrites 0 cdraws 22260 over 1 context(s)
+    r/rt16_c1_4            c1  1 switch line(s); totals: runs 60065 eligible 22260 one_colour 22260 asked 22260 in_force 22260 redone 0 rewrites 0 cdraws 22260 over 1 context(s)
+    r/rt16_c1_5            c1  1 switch line(s); totals: runs 60065 eligible 22260 one_colour 22260 asked 22260 in_force 22260 redone 0 rewrites 0 cdraws 22260 over 1 context(s)
+    r/rt16_c1_6            c1  1 switch line(s); totals: runs 60089 eligible 22260 one_colour 22260 asked 22260 in_force 22260 redone 0 rewrites 0 cdraws 22260 over 1 context(s)
+    q/q3_16_c1_1           c1  1 switch line(s); totals: runs 125842 eligible 38889 one_colour 38889 asked 38889 in_force 38889 redone 0 rewrites 0 cdraws 38889 over 1 context(s)
+    q/q3_16_c1_2           c1  1 switch line(s); totals: runs 125842 eligible 38889 one_colour 38889 asked 38889 in_force 38889 redone 0 rewrites 0 cdraws 38889 over 1 context(s)
+    q/q3_16_c1_3           c1  1 switch line(s); totals: runs 125842 eligible 38889 one_colour 38889 asked 38889 in_force 38889 redone 0 rewrites 0 cdraws 38889 over 1 context(s)
+    q/q3_16_c1_4           c1  1 switch line(s); totals: runs 125842 eligible 38889 one_colour 38889 asked 38889 in_force 38889 redone 0 rewrites 0 cdraws 38889 over 1 context(s)
+    q/q3_32_c1_1           c1  1 switch line(s); totals: runs 125842 eligible 38889 one_colour 38889 asked 38889 in_force 38889 redone 0 rewrites 0 cdraws 38889 over 1 context(s)
+    q/q3_32_c1_2           c1  1 switch line(s); totals: runs 125842 eligible 38889 one_colour 38889 asked 38889 in_force 38889 redone 0 rewrites 0 cdraws 38889 over 1 context(s)
+    q/q3_32_c1_3           c1  1 switch line(s); totals: runs 125842 eligible 38889 one_colour 38889 asked 38889 in_force 38889 redone 0 rewrites 0 cdraws 38889 over 1 context(s)
+    q/q3_32_c1_4           c1  1 switch line(s); totals: runs 125842 eligible 38889 one_colour 38889 asked 38889 in_force 38889 redone 0 rewrites 0 cdraws 38889 over 1 context(s)
+    t/tse_c1_1             c1  1 switch line(s); totals: runs 2479667 eligible 0 one_colour 0 asked 0 in_force 0 redone 0 rewrites 0 cdraws 0 over 1 context(s)
+    t/tse_c1_2             c1  1 switch line(s); totals: runs 2479436 eligible 0 one_colour 0 asked 0 in_force 0 redone 0 rewrites 0 cdraws 0 over 1 context(s)
+    t/tse_c1_3             c1  1 switch line(s); totals: none (no context destroyed: a forced close?)
+    q2/q2_32_c1_1          c1  1 switch line(s); totals: runs 154567 eligible 0 one_colour 0 asked 0 in_force 0 redone 0 rewrites 0 cdraws 0 over 1 context(s)
+    q2/q2_32_c1_2          c1  1 switch line(s); totals: runs 154567 eligible 0 one_colour 0 asked 0 in_force 0 redone 0 rewrites 0 cdraws 0 over 1 context(s)
+    q2/q2_32_c1_3          c1  1 switch line(s); totals: runs 154567 eligible 0 one_colour 0 asked 0 in_force 0 redone 0 rewrites 0 cdraws 0 over 1 context(s)
+    shot_s_rt16_c1         c1  1 switch line(s); totals: runs 880542 eligible 326639 one_colour 326639 asked 326639 in_force 326639 redone 0 rewrites 0 cdraws 326639 over 1 context(s)
+    shot_s_q3_16_c1        c1  1 switch line(s); totals: runs 439308 eligible 58198 one_colour 58198 asked 58198 in_force 58198 redone 0 rewrites 0 cdraws 58198 over 1 context(s)
+    shot_s_q3_32_c1        c1  1 switch line(s); totals: runs 235766 eligible 31788 one_colour 31788 asked 31788 in_force 31788 redone 0 rewrites 0 cdraws 31788 over 1 context(s)
+  64 log(s) with the switch line, 0 without (a PROBLEM above each)
+
+  round p (FX_PROFILE=1, untimed): the counters, p0 against p1 - printed, never judged
+    rt16 p0: 5 PROF line(s), 5 STATETEX line(s); last STATETEX: STATETEX f=500 issued/skipped per 100 f: cc 0/17000 ac 0/17000 tpair 5800/12200 ccv 0/0 hint 2000/9700 | eager downloads
+    rt16 p1: 4 PROF line(s), 4 STATETEX line(s); last STATETEX: STATETEX f=400 issued/skipped per 100 f: cc 0/17000 ac 0/17000 tpair 5900/12100 ccv 0/5300 hint 2000/9700 | eager downlo
+    q3_16 p0: 12 PROF line(s), 12 STATETEX line(s); last STATETEX: STATETEX f=1200 issued/skipped per 100 f: cc 0/15415 ac 0/15415 tpair 6908/9835 ccv 0/0 hint 2656/8576 | eager downloads
+    q3_16 p1: 12 PROF line(s), 12 STATETEX line(s); last STATETEX: STATETEX f=1200 issued/skipped per 100 f: cc 0/15415 ac 0/15415 tpair 6908/9835 ccv 0/4183 hint 2656/8576 | eager downlo
+    q3_32 p0: 12 PROF line(s), 12 STATETEX line(s); last STATETEX: STATETEX f=1200 issued/skipped per 100 f: cc 0/15415 ac 0/15415 tpair 6908/9835 ccv 0/0 hint 2656/8576 | eager downloads
+    q3_32 p1: 12 PROF line(s), 12 STATETEX line(s); last STATETEX: STATETEX f=1200 issued/skipped per 100 f: cc 0/15415 ac 0/15415 tpair 6908/9835 ccv 0/4183 hint 2656/8576 | eager downlo
+
+== 3. SPEED (A = c0, B = c1; pgosum.speed_verdict's lines)
+  RtCW x16 - THE C36 RULE: c1's mean >= +1.5 % over c0's and every c1 run above c0's median
+    c0 6 runs mean 101.550 median 102.150; c1 6 runs mean 101.433: -0.11 %, 3 of 6 c1 runs above c0's median -> FAILS
+  rt16   A mean  101.550 (range 5.100, resolution 0.100, spread used 5.100)  B mean  101.433  B-A -0.11 % = -0.02x the spread  -> within A's spread
+         A's mean time - B's: +0.0 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +4.49 +0.49 -1.57 -0.98 +2.06 -4.95 %, mean -0.08 %
+         A 1=97.900 2=101.700 3=102.200 4=102.400 5=102.100 6=103.000   B 1=102.300 2=102.200 3=100.600 4=101.400 5=104.200 6=97.900
+  round q Quake III x16:
+  q3_16  A mean  154.775 (range 0.200, resolution 0.100, spread used 0.200)  B mean  154.900  B-A +0.08 % = +0.62x the spread  -> within A's spread
+         A's mean time - B's: -0.0 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : -0.13 +0.26 +0.26 -0.06 %, mean +0.08 %
+         A 1=154.900 2=154.700 3=154.700 4=154.800   B 1=154.700 2=155.100 3=155.100 4=154.700
+  round q Quake III x32:
+  q3_32  A mean  121.875 (range 0.300, resolution 0.100, spread used 0.300)  B mean  122.175  B-A +0.25 % = +1.00x the spread  -> within A's spread
+         A's mean time - B's: +0.0 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +0.41 +0.08 +0.41 +0.08 %, mean +0.25 %
+         A 1=121.700 2=122.000 3=121.800 4=122.000   B 1=122.200 2=122.100 3=122.300 4=122.100
+  round t TSE x32:
+  tse    A mean   50.094 (range 1.198, resolution 0.036, spread used 1.198)  B mean   50.020  B-A -0.15 % = -0.06x the spread  -> within A's spread
+         A's mean time - B's: +1.1 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : -0.23 +2.21 -2.38 %, mean -0.13 %
+         A 1=50.542 2=49.343 3=50.397   B 1=50.427 2=50.433 3=49.199
+  round q2 Quake II x32:
+  q2_32  A mean  172.333 (range 0.500, resolution 0.100, spread used 0.500)  B mean  172.233  B-A -0.06 % = -0.20x the spread  -> within A's spread
+         A's mean time - B's: +0.2 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : -0.12 +0.00 -0.06 %, mean -0.06 %
+         Quake II rule: B slower in 2 of 3 pairs, mean -0.06 % (B SLOWER: every pair and <= -0.25 %) -> ok
+         A 1=172.600 2=172.100 3=172.300   B 1=172.400 2=172.100 3=172.200
+
+== 4. FRAMES: each triple c0 / c1 / c0r frozen at demo frame 300, over rows stable in all three (pgosum's load_label and diffset); 0 px c1-specific wanted
+  (s_rt16_c1: trishot's own check says the frame MOVED between its two captures)
+  RtCW 1024x768x16: s_rt16_c0/s_rt16_c1/s_rt16_c0r, 726 of 768 rows stable in all three; middle vs c0 0 px, vs c0r 0 px, c0 vs c0r 0 px (repeat noise, bound 1000); specific 0 px -> SAME FRAME
+  (s_q3_16_c0: trishot's own check says the frame MOVED between its two captures)
+  (s_q3_16_c1: trishot's own check says the frame MOVED between its two captures)
+  (s_q3_16_c0r: trishot's own check says the frame MOVED between its two captures)
+  Quake III 1024x768x16: s_q3_16_c0/s_q3_16_c1/s_q3_16_c0r, 732 of 768 rows stable in all three; middle vs c0 0 px, vs c0r 15 px, c0 vs c0r 15 px (repeat noise, bound 1000); specific 0 px -> SAME FRAME
+  (s_q3_32_c1: trishot's own check says the frame MOVED between its two captures)
+  (s_q3_32_c0r: trishot's own check says the frame MOVED between its two captures)
+  Quake III 1024x768x32: s_q3_32_c0/s_q3_32_c1/s_q3_32_c0r, 715 of 768 rows stable in all three; middle vs c0 0 px, vs c0r 0 px, c0 vs c0r 0 px (repeat noise, bound 1000); specific 0 px -> SAME FRAME
+  (s_q3_16_c0L: trishot's own check says the frame MOVED between its two captures)
+  CONTROL (FX_LOD_BIAS=1 as the middle): s_q3_16_c0/s_q3_16_c0L/s_q3_16_c0r, 735 of 768 rows stable in all three; middle vs c0 97274 px, vs c0r 97282 px, c0 vs c0r 15 px (repeat noise, bound 1000); specific 97269 px -> the comparison sees a LOD-bias change
+
+== 6. CLOSES of DOOM 3 and TSE, from the kernel ring each piece saved (reported only)
+  (master's v56k bench records no close duration; FINDINGS 2026-12-22 23:40 read them from the ring. The ring does not say whether a close was forced: the row's note does. A time is a close time only on a row with no FORCE note)
+  t/tse_warm: pid 860: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  t/tse_c0_1: pid 1472: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: gone within the bench's close allowance
+  t/tse_c1_1: pid 796: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: gone within the bench's close allowance
+  t/tse_c1_2: pid 2024: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  t/tse_c0_2: pid 1856: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  t/tse_c1_3: pid 900: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  t/tse_c0_3: pid 600: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: gone within the bench's close allowance
+
+== 5. THE KERNEL DRIVER PAIR (vcr-kmd: vcrdd.dll, vcrmp.sys): it must not change during the step
+  kmd_before.txt  vcr_display 52818d769bdde94bdadcb96c943771f8 140670 B   vcr_miniport acded001a9557f87e8ff8891c2590913 138035 B
+  kmd_after.txt   vcr_display 52818d769bdde94bdadcb96c943771f8 140670 B   vcr_miniport acded001a9557f87e8ff8891c2590913 138035 B
+  cells' versions.json: vcr_display 52818d769bdde94bdadcb96c943771f8 vcr_miniport acded001a9557f87e8ff8891c2590913: 54 cell(s)
+
+== 7. DECISION
+  DECISION C36: NO-GO - RtCW c1 -0.11 % against c0, under +1.0 %: the byte cut does not buy speed on the card; RETROGL_C36 stays off and is not made a default
+  (expected best case, RtCW +3.26 %, Quake III +2.08 % at most (A8's white knob, perf_1224/defer124) - a model, not a measurement)
+
+ANSWER NOTES (what the answer says - never a fault of the step):
+  >>> C36 did not engage in tse: 0 draws with the constant in force in every c1 cell's totals (2 cell(s)) - its speed is c0's by construction
+  >>> C36 did not engage in q2_32: 0 draws with the constant in force in every c1 cell's totals (3 cell(s)) - its speed is c0's by construction
+  >>> C36 does NOT pass RtCW's rule: -0.11 % (want >= +1.5 %), 3 of 6 c1 runs above c0's median 102.150
+
+PROBLEMS: none
+
+DECISION: NO-GO
+RESULT: VALID - every cell, log, frame and check is whole and right: the answer above stands (its ANSWER NOTES and DECISION are part of it)
+NOT RUN ON SILICON until run_step.sh runs: C36's numbers come from .124 only.
+done 19:32:48 (exit 0)
+RELEASE: the hold c36/run_step.sh pid 3469402 wrote on 192.168.1.124 is removed

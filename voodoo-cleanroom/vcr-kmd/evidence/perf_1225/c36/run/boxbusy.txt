@@ -1,0 +1,130 @@
+== before piece p/rt16_warm 18:20:32 (exit 0)
+192.168.1.124: IDLE - 19 processes, every one background; the focus is on the agent's own console, minimized
+== before piece p/rt16_p0_1 18:26:24 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece p/rt16_p1_1 18:27:14 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece p/q3_16_warm 18:28:01 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece p/q3_16_p0_1 18:28:46 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece p/q3_16_p1_1 18:29:22 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece p/q3_32_warm 18:29:57 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece p/q3_32_p0_1 18:30:33 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece p/q3_32_p1_1 18:31:09 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece r/rt16_warm 18:31:44 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece r/rt16_c0_1 18:32:30 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece r/rt16_c1_1 18:33:17 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece r/rt16_c1_2 18:34:02 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece r/rt16_c0_2 18:34:47 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece r/rt16_c0_3 18:35:33 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece r/rt16_c1_3 18:36:19 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece r/rt16_c1_4 18:37:04 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece r/rt16_c0_4 18:37:50 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece r/rt16_c0_5 18:38:35 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece r/rt16_c1_5 18:39:21 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece r/rt16_c1_6 18:40:08 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece r/rt16_c0_6 18:41:09 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_16_warm 18:41:57 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_16_c0_1 18:42:41 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_16_c1_1 18:43:16 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_16_c1_2 18:43:52 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_16_c0_2 18:44:27 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_16_c0_3 18:45:03 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_16_c1_3 18:45:38 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_16_c1_4 18:46:14 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_16_c0_4 18:46:49 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_32_warm 18:47:24 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_32_c0_1 18:48:00 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_32_c1_1 18:48:36 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_32_c1_2 18:49:12 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_32_c0_2 18:49:47 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_32_c0_3 18:50:23 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_32_c1_3 18:50:59 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_32_c1_4 18:51:34 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q/q3_32_c0_4 18:52:10 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before the system ICD for t/tse_warm 18:52:46 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece t/tse_warm 18:52:48 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece t/tse_c0_1 18:56:30 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece t/tse_c1_1 19:00:25 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece t/tse_c1_2 19:04:03 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece t/tse_c0_2 19:07:38 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece t/tse_c1_3 19:11:14 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece t/tse_c0_3 19:14:53 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q2/q2_32_warm 19:18:42 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q2/q2_32_c0_1 19:19:14 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q2/q2_32_c1_1 19:19:43 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q2/q2_32_c1_2 19:20:12 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q2/q2_32_c0_2 19:20:42 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q2/q2_32_c1_3 19:21:11 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece q2/q2_32_c0_3 19:21:40 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot s_rt16_c0 19:22:09 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot s_rt16_c1 19:23:21 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot s_rt16_c0r 19:24:50 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot s_q3_16_c0 19:26:14 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot s_q3_16_c1 19:27:09 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot s_q3_16_c0L 19:28:03 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot s_q3_16_c0r 19:28:57 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot s_q3_32_c0 19:29:48 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot s_q3_32_c1 19:30:45 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot s_q3_32_c0r 19:31:40 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
