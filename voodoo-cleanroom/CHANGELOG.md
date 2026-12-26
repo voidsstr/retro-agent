@@ -12,6 +12,40 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.111-nv10memo candidate — the NV10 classifier's program memo, `RETROGL_NV10MEMO=1`, default OFF (2026-12-25, built; host only, NOT RUN ON SILICON, not deployed)
+
+Fork branch `retro3dfx-0111-nv10memo`: `8d2970f` on 0.1.108-int `15a6742` (`drivers/glide/fxnvmatch.h`:
+the memo and the cache entries' generation; `fxnvdraw.c`: the switch, read once, and its two log lines;
+`fxdd.c`: the tag). Built **`3dd4688d`** (3,063,372 bytes, stamped `[voodoo-cleanroom 0.1.111-nv10memo]`,
+GL_RENDERER unchanged, the same 195 imports and 966 exports as 0.1.108-int `2a627af5`, no SSE2 function,
+no function with more fldcw/ldmxcsr than the base; `~/.retro-fleet/v5-builds/icd0111nv10memo/`, MD5SUMS,
+README.txt and dllcheck.txt beside it). Built by hand from `git archive 8d2970f` in a scratch copy with
+`build-mesafx-retail.sh`'s steps; `out/` not written.
+
+**Why.** S6's profile of the ratio mode (`vcr-kmd/evidence/perf_1225/icd0108s6/prof_d.txt`) spends
+2.97 % of its samples in `fxnvClassify` + `fxnvm_mark_read`. DOOM 3 sets the combiner program before every
+pass, so the serial+mask fast path never answers. Each S6 run did 4.33 M lookups for 4 misses, every one
+walking the liveness, building the 36-word key and hashing it (about 1.8 us a classify on `.124`).
+
+**What.** With `RETROGL_NV10MEMO=1`, step 0 of `fxnvm_classify` compares the program (its stages and final
+combiner, without constants or serial) and the mask against 16 memos. Each memo names a cache slot and
+that slot's generation. Every write of a cache entry bumps its generation, in both modes, so a memo
+answers only while its entry still holds the key it was made for: the answer is the key path's. Unset,
+0 or garbage: 0.1.108-int's classifier, and the memo is never entered. The ICD logs `nv10 memo:
+RETROGL_NV10MEMO=<n>` at install and `nv10 memo totals:` (hits, made, stale) at destroy.
+
+**Expected:** +2 to +3 % fps on DOOM 3's ratio mode (8.42 to about 8.64) [model, untested on silicon].
+On the host a classify of DOOM 3's five-pass stream costs 145.5 ns off and about 20 ns on.
+
+**Tests:** `tests/python/test_icd_nvmemo_real.py` runs the fork's own `fxnvmatch.h` at `8d2970f` and
+`15a6742` through `tests/native/harness/icd_nvmemo_real.c`. The streams are doom3, constants, evict (13
+programs over 8 entries), random and random2. Off = the base's digests; on = the same answer and the
+same cache state after every classify, and every memo hit's key equal to its entry's. 7 mutants RED.
+
+**The `.124` step** is written, dry-run (DRY RUN OK) and UNARMED: `vcr-kmd/evidence/perf_1225/nv10memo/`
+(O = memo off, M = on, ABBA x2, pictures o/m/o2, about 1 h 35 min; PASS >= +1.5 % with every M run above
+O's median, the same counters and 0 px; NO-GO under +1 %).
+
 ## 0.1.110-c36 candidate — a constant colour on the two-unit draws of one colour, `RETROGL_C36=1`, default OFF (2026-12-25, built; host only, NOT RUN ON SILICON, not deployed)
 
 **Measured on `.124` 2026-12-25: NO-GO** (RtCW x16 -0.11 %, Quake III x16 +0.08 %, frames identical; `vcr-kmd/evidence/perf_1225/c36/`). Not a default; the switch stays off.

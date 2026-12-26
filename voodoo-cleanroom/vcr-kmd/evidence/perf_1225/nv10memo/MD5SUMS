@@ -1,0 +1,13 @@
+3dd4688d4a49ec6c8cd3cdf43d1fac71  opengl32_retail_v0.1.111-nv10memo_3dd4688d.dll
+9d22d57bac1e19e9a56cec6be5d48449  .gitignore
+e11162cf21c2141156c1eda369073b51  README.md
+2a3649b41ea866e44bf5db965b36b807  cells_memo.json
+3393464d0940cb13fb9ff01caafc6627  checks/dryrun.sh
+7aac7a9be5ab271f76b6e3e685c036f0  d3cfg.py
+9200d81cc34d9d29062902f308b65534  d3shots_memo.py
+3e4b24a5c7a9bd3f17f74401210feeb0  dryrun.txt
+57b0e31593320da370bd68d965e217ec  icdpick_memo.py
+5211ba60d8840b6ad294f4af4af303dd  memosum.py
+68db3c8445656c6e793eaa1369ae02a5  mkcells_memo.py
+8e624ac13cbd35af43daa0539cb9d9e5  pieces_memo.txt
+7ac0f12d4d78e6d436f347dd450fbccb  run_step.sh
