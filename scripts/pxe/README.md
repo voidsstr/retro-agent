@@ -424,7 +424,7 @@ its **own disk**:
 | Entry | Legacy BIOS | UEFI |
 |---|---|---|
 | This PC's own disk (default) | yes | yes |
-| Ubuntu 26.04 Desktop, and safe graphics | yes | yes, Secure Boot can stay on |
+| Ubuntu 26.04 Desktop: normal, safe graphics, low memory | yes | yes, Secure Boot can stay on |
 | SystemRescue, Clonezilla, memory test | yes | Secure Boot must be off |
 | Windows 7 Setup | yes | no |
 | **Windows XP: wipes the disk** | yes, asks once | no |
@@ -447,8 +447,12 @@ UEFI:   ubuntu/bootx64.efi (signed shim) -> grubx64.efi -> grub/grub.cfg -> payl
   signed checksums, then builds the loaders and the menus. `make-boot-menu.sh` alone rewrites
   the menus, in a second. Ubuntu comes from `Files/OS`, SystemRescue and Clonezilla from
   `Files/Utility/Boot Media`; an image that is not staged is left out of the menu.
-- **RAM:** the 6.1 GB Ubuntu ISO is held in RAM. 10 GB works; `initramfs_options=size=90%` is
-  what makes less than 16 GB enough.
+- **RAM:** the normal Ubuntu entries hold the 6.1 GB ISO in RAM. 10 GB works, because of
+  `initramfs_options=size=90%`; with 8 GB the download stops with "No space left on device".
+- **Low memory entry** (an 8 GB VM installs with it, 2026-12-28): mounts `Files/OS/ubuntu-<release>-PXE` from the NAS as guest and reads from
+  it while running, so the NAS must stay up during the install. Build it once per ISO with
+  `python3 scripts/pxe/stage-ubuntu-share.py`, then `make-boot-menu.sh`; the entry only appears
+  when that folder exists. Its kernel must come from the same ISO.
 - **The Ubuntu installer stops with `rsync: [sender] read errors ... Input/output error (5)`:** that
   is not the target disk. The sender reads the ISO held in RAM. If the server's copy still matches
   `ubuntu/.iso.sha256`, run the memory test on that PC (first seen 2026-12-28).

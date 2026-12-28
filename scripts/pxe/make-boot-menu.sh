@@ -29,6 +29,13 @@ rel=$(sed -E 's/^ubuntu-([0-9.]+)-.*/\1/' <<<"$ubuntu")
 # The ISO is saved in the initramfs, which may use half the RAM by default: too little
 # below 16 GB (a 14 GB VM stopped at 95%, 2026-12-28).
 U="ip=dhcp url=$H/ubuntu/$ubuntu cloud-config-url=/dev/null initramfs_options=size=90%"
+# Low memory: read the unpacked image from the NAS instead of holding it in RAM
+# (stage-ubuntu-share.py). casper has no option for the mount options; the kernel hands an
+# unknown NAME=value to init as an environment variable, and casper reads NFSOPTS from it.
+# vers=2.0 because the NAS refuses anything newer. fsck.mode=skip: no 6 GB re-read at boot.
+NAS=${NAS:-192.168.1.122}; LOW=Files/OS/ubuntu-$rel-PXE
+UL="ip=dhcp netboot=cifs nfsroot=//$NAS/files/$LOW NFSOPTS=-oguest,vers=2.0,ro fsck.mode=skip cloud-config-url=/dev/null"
+lowmem() { [ -f "$TFTP/ubuntu/.share-$rel.verified" ]; }
 SR="archisobasedir=sysresccd archiso_http_srv=$H/sysrescue/ ip=dhcp iomem=relaxed"
 CZ="boot=live union=overlay username=user config components quiet noswap edd=on fetch=$H/clonezilla/live/filesystem.squashfs"
 
@@ -46,6 +53,7 @@ item --gap --      Linux
 iseq \${x64} 1 && item ubuntu Ubuntu $rel Desktop - try or install (asks before touching the disk) ||
 iseq \${x64} 1 && item ubuntusafe Ubuntu $rel Desktop - safe graphics (if the screen goes black) ||
 G
+lowmem && echo "iseq \${x64} 1 && item ubuntulow Ubuntu $rel Desktop - low memory (under 10 GB of RAM) ||"
 if have sysrescue/sysresccd/boot/x86_64/vmlinuz || have clonezilla/live/vmlinuz; then echo 'item --gap --      Tools'; fi
 have sysrescue/sysresccd/boot/x86_64/vmlinuz && echo 'iseq ${x64} 1 && item sysrescue SystemRescue - repair, partition, recover files ||'
 have clonezilla/live/vmlinuz && echo 'iseq ${x64} 1 && item clonezilla Clonezilla - copy or restore whole disks ||'
@@ -70,6 +78,10 @@ goto menu
 set extra nomodeset
 :ubuntu
 kernel $H/ubuntu/vmlinuz initrd=initrd $U \${extra} --- || goto fail
+initrd --name initrd $H/ubuntu/initrd || goto fail
+boot || goto fail
+:ubuntulow
+kernel $H/ubuntu/vmlinuz initrd=initrd $UL --- || goto fail
 initrd --name initrd $H/ubuntu/initrd || goto fail
 boot || goto fail
 :sysrescue
@@ -124,6 +136,7 @@ menuentry "This PC's own disk (starts by itself if you do nothing)" {
 G
 entry "Ubuntu $rel Desktop - try or install (asks before touching the disk)" /ubuntu/vmlinuz /ubuntu/initrd "$U ---"
 entry "Ubuntu $rel Desktop - safe graphics (if the screen goes black)" /ubuntu/vmlinuz /ubuntu/initrd "nomodeset $U ---"
+lowmem && entry "Ubuntu $rel Desktop - low memory (under 10 GB of RAM)" /ubuntu/vmlinuz /ubuntu/initrd "$UL ---"
 # These two kernels are not signed with a key Ubuntu's shim trusts.
 have sysrescue/sysresccd/boot/x86_64/vmlinuz && entry "SystemRescue (needs Secure Boot off)" \
   /sysrescue/sysresccd/boot/x86_64/vmlinuz /sysrescue/sysresccd/boot/x86_64/sysresccd.img "$SR"
