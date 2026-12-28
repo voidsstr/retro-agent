@@ -726,10 +726,13 @@ TEST(t_shared_files_use_the_launchers_number)
     CHECK(strstr(out, "seta r_displayRefresh \"75\"") == NULL,
           "using the per-target rate here would fight the launcher forever");
 
-    /* Serious Engine's Game_startup.ini is written by both, too. */
+    /* Serious Engine's Game_startup.ini is written by both, too - with
+     * FR_SE1HZ, which FLEETRES.EXE takes from the same gr_se1_rate(): 75 at
+     * the 1280x960 target, where 85 is not listed (2026-12-28). */
     CHECK_EQ_I(gr_expand(gr_cfg_body("ssam"), &t, out, sizeof(out)), 0);
-    CHECK(strstr(out, "gfx_iRefreshRate=85;") != NULL,
+    CHECK(strstr(out, "gfx_iRefreshRate=75;") != NULL,
           "Game_startup.ini is a shared file and takes the same number");
+    CHECK_EQ_I(t.se1_rate, gr_se1_rate(&l, t.w, t.h, t.fr_hz, t.hz));
 
     /* FR_HZ reproduces FLEETRES exactly, including its 60 fallback for a mode
      * whose rate the driver did not report. */
@@ -758,8 +761,10 @@ TEST(t_ssam_tse_writes_the_refresh_variable_its_engine_declares)
     gr_decide(&pan, &l, 1280, 1024, 85, 32, 0, 0, &t);
     t.os_major = 5;
     CHECK_EQ_I(gr_expand(gr_cfg_body("ssam-tse"), &t, out, sizeof(out)), 0);
-    CHECK(strstr(out, "gap_iRefreshRate=85;") != NULL, "TSE gets the variable it declares");
-    CHECK(strstr(out, "gfx_iRefreshRate=85;") != NULL, "and the line the launcher also writes");
+    /* 75, not the desktop's 85: the target 1280x960 is listed at 60/75 only
+     * (gr_se1_rate, 2026-12-28) */
+    CHECK(strstr(out, "gap_iRefreshRate=75;") != NULL, "TSE gets the variable it declares");
+    CHECK(strstr(out, "gfx_iRefreshRate=75;") != NULL, "and the line the launcher also writes");
     t.os_major = 6;
     CHECK_EQ_I(gr_expand(gr_cfg_body("ssam-tse"), &t, out, sizeof(out)), 0);
     CHECK(strstr(out, "gap_iRefreshRate=0;") != NULL, "Win7: no rate for TSE either");
@@ -786,19 +791,21 @@ TEST(t_ssam_refresh_is_zero_on_nt6_and_the_desktop_rate_before)
     /* GetVersionEx's shim says 6.2 on 8.1/10/11 - same side of the line */
     CHECK_EQ_I(gr_se1_hz(60, 6) == gr_se1_hz(60, 10), 1);
 
-    /* XP: the body carries the persisted desktop rate (the fixed AND the old
-     * behaviour agree here - this is what must not regress) */
+    /* XP: the body carries a rate the driver lists AT THE TARGET. The
+     * desktop is 1280x1024@85 and the target 1280x960 is listed at 60/75, so
+     * it is 75 - the best real rate there (gr_se1_rate, 2026-12-28); before
+     * that this fixture wrote 85, the 640x480 recovery-mode bug itself. */
     t.os_major = 5;
     CHECK_EQ_I(gr_expand(gr_cfg_body("ssam"), &t, out, sizeof(out)), 0);
-    CHECK(strstr(out, "gfx_iRefreshRate=85;") != NULL,
-          "XP keeps its best refresh in Game_startup.ini");
+    CHECK(strstr(out, "gfx_iRefreshRate=75;") != NULL,
+          "XP keeps its best refresh at the run mode in Game_startup.ini");
 
     /* Windows 7: the FIXED body asks for no rate at all */
     t.os_major = 6;
     CHECK_EQ_I(gr_expand(gr_cfg_body("ssam"), &t, out, sizeof(out)), 0);
     CHECK(strstr(out, "gfx_iRefreshRate=0;") != NULL,
           "Win7 must get gfx_iRefreshRate=0 or Serious Sam cannot set a mode");
-    CHECK(strstr(out, "gfx_iRefreshRate=85;") == NULL,
+    CHECK(strstr(out, "gfx_iRefreshRate=75;") == NULL,
           "a rate on Win7 is the fatal 'Cannot set display mode!'");
 
     /* ...and the OLD body (gfx_iRefreshRate=%FRHZ%) is exactly the bug: it
@@ -807,12 +814,83 @@ TEST(t_ssam_refresh_is_zero_on_nt6_and_the_desktop_rate_before)
     CHECK(strcmp(out, "gfx_iRefreshRate=85;") == 0,
           "the pre-fix token gives Win7 a rate - the defect this pins");
 
-    /* the token tracks a raised desktop rate on XP, as FR_HZ does */
+    /* the token is se1_rate before Vista, whatever that is */
     for (maj = 4; maj <= 5; maj++) {
         t.os_major = maj;
-        t.fr_hz = 100;
+        t.se1_rate = 100;
         CHECK_EQ_I(gr_expand("%SE1HZ%", &t, out, sizeof(out)), 0);
-        CHECK(strcmp(out, "100") == 0, "SE1HZ follows FRHZ before Vista");
+        CHECK(strcmp(out, "100") == 0, "SE1HZ follows se1_rate before Vista");
+    }
+}
+
+/* SERIOUS ENGINE 1: THE RATE MUST EXIST AT THE MODE THE GAME RUNS AT
+ * (fix 2026-12-28; gameres.h gr_se1_rate, FLEETRES.EXE FR_SE1HZ). A
+ * (resolution, rate) pair the driver does not list makes the engine's
+ * ChangeDisplaySettings fail with DISP_CHANGE_BADMODE, and it silently runs
+ * its 640x480 "recovery mode 0" - .124 (V5 6000), TSE asked for 1600x1200 at
+ * the desktop's 100 Hz where the driver lists 70 at most. */
+TEST(t_ssam_rate_is_listed_at_the_run_mode)
+{
+    static const int v56k[][3] = {
+        {640,480,60},{640,480,120},{1024,768,60},{1024,768,85},{1024,768,100},
+        {1280,960,60},{1280,960,75},{1280,960,85},
+        {1280,1024,60},{1280,1024,85},{1600,1200,60},{1600,1200,70}
+    };
+    gr_modes_t l; gr_target_t t; gr_panel_t pan = panel_crt43();
+    char out[1024];
+    size_t i;
+    gr_modes_reset(&l);
+    for (i = 0; i < sizeof(v56k)/sizeof(v56k[0]); i++)
+        gr_modes_add(&l, v56k[i][0], v56k[i][1], v56k[i][2]);
+
+    /* the measured case: 100 Hz is not a 1600x1200 rate. OLD answer = 100
+     * (the desktop rate, unconditionally) - and it is not listed there. */
+    CHECK_EQ_I(gr_has_rate(&l, 1600, 1200, 100), 0);
+    CHECK_EQ_I(gr_se1_rate(&l, 1600, 1200, 100, 70), 70);
+    CHECK_EQ_I(gr_se1_rate(&l, 1600, 1200, 100, 0), 0);   /* unknown -> no rate */
+    CHECK_EQ_I(gr_se1_rate(&l, 1600, 1200, 100, 100), 0); /* hz_wh is checked too */
+    /* where the desktop rate IS listed at the run mode, it is kept: every box
+     * on which the old answer worked keeps its number */
+    CHECK_EQ_I(gr_se1_rate(&l, 1024, 768, 100, 100), 100);
+    CHECK_EQ_I(gr_se1_rate(&l, 1280, 960, 75, 85), 75);
+    CHECK_EQ_I(gr_se1_rate(&l, 1600, 1200, 70, 70), 70);
+
+    /* through gr_decide: .124's tube with the desktop persisted at
+     * 1600x1200@70 runs TSE at 1600x1200@70 */
+    gr_decide(&pan, &l, 1600, 1200, 70, 32, 0, 0, &t);
+    t.os_major = 5;
+    CHECK_EQ_I(t.w, 1600); CHECK_EQ_I(t.h, 1200);
+    CHECK_EQ_I(t.se1_rate, 70);
+    CHECK_EQ_I(gr_expand(gr_cfg_body("ssam-tse"), &t, out, sizeof(out)), 0);
+    CHECK(strstr(out, "sam_iScreenSizeI=1600;") != NULL, "1600x1200 target");
+    CHECK(strstr(out, "gap_iRefreshRate=70;") != NULL, "a rate 1600x1200 has");
+
+    /* an LCD whose desktop is NOT native: 1024x768@75 on a 1080p panel that
+     * lists 1920x1080 at 60 only. OLD answer 75 -> recovery mode at the
+     * native target; FIXED 60. */
+    {
+        gr_panel_t lcd = panel_1080p();
+        modes_lcd1080(&l);
+        gr_modes_add(&l, 1024, 768, 75);
+        gr_decide(&lcd, &l, 1024, 768, 75, 32, 0, 0, &t);
+        t.os_major = 5;
+        CHECK_EQ_I(t.w, 1920); CHECK_EQ_I(t.h, 1080);
+        CHECK_EQ_I(t.fr_hz, 75);                         /* the old answer */
+        CHECK_EQ_I(gr_has_rate(&l, 1920, 1080, 75), 0);
+        CHECK_EQ_I(t.se1_rate, 60);
+        CHECK_EQ_I(gr_expand(gr_cfg_body("ssam"), &t, out, sizeof(out)), 0);
+        CHECK(strstr(out, "gfx_iRefreshRate=60;") != NULL, "TFE: 60 at 1920x1080");
+        t.os_major = 6;                                  /* Win7 still 0 */
+        CHECK_EQ_I(gr_expand(gr_cfg_body("ssam"), &t, out, sizeof(out)), 0);
+        CHECK(strstr(out, "gfx_iRefreshRate=0;") != NULL, "Win7 no rate");
+    }
+
+    /* no EDID, target larger than the desktop: nothing vouches -> 0 */
+    {
+        gr_panel_t none = panel_none();
+        modes_crt(&l);
+        gr_decide(&none, &l, 1024, 768, 100, 32, 0, 0, &t);
+        CHECK_EQ_I(gr_se1_rate(&l, 1280, 960, 100, 0), 0);
     }
 }
 
@@ -1639,6 +1717,7 @@ MUNIT_MAIN("gameres (per-box monitor detection and per-title resolution)",
     RUN(t_title_cap);
     RUN(t_d3_mode);
     RUN(t_ssam_refresh_is_zero_on_nt6_and_the_desktop_rate_before);
+    RUN(t_ssam_rate_is_listed_at_the_run_mode);
     RUN(t_ssam_tse_writes_the_refresh_variable_its_engine_declares);
     RUN(t_ue1_glidedrv_rate_matches_the_launchers);
 )

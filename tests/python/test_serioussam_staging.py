@@ -671,7 +671,8 @@ def test_gfx_irefreshrate_is_zero_on_windows7_and_the_desktop_rate_on_xp():
     assert 'if not defined FR_SE1HZ set FR_SE1HZ=0' in bat
     # and FLEETRES.EXE publishes it from the agent's own function
     c = _text(os.path.join(REPO, 'provisioning', 'fleetres', 'fleetres.c'))
-    assert 'FR_SE1HZ=%d' in c and 'gr_se1_hz(gr_fr_hz(reg_hz), os_major())' in c
+    assert 'FR_SE1HZ=%d' in c and ('gr_se1_hz(gr_se1_rate(&rl, tgt_w, tgt_h, '
+                                   'gr_fr_hz(reg_hz), hzw), os_major())') in c
     h = _text(os.path.join(REPO, 'agent', 'shared', 'gameres.h'))
     assert '"gfx_iRefreshRate=%SE1HZ%;\\n"' in h, (
         'GAMERES must write the same number the launcher does (%SE1HZ% = '

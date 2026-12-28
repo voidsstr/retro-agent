@@ -1042,7 +1042,7 @@ int main(int argc, char **argv)
                "  (%s; 0 = left alone)\n", hzw, tgt_w, tgt_h, hz43, t43_w, t43_h,
                hzq2, hzq3, gr_hz_src_name(src_w > src_43 ? src_w : src_43));
         printf("windows    : NT major %d  Serious Engine gfx_iRefreshRate %d\n",
-               os_major(), gr_se1_hz(gr_fr_hz(reg_hz), os_major()));
+               os_major(), gr_se1_hz(gr_se1_rate(&rl, tgt_w, tgt_h, gr_fr_hz(reg_hz), hzw), os_major()));
         printf("glide      : %s%s%s  render device %s\n",
                glide_n ? "3dfx silicon PRESENT " : "no 3dfx silicon",
                glide_n ? glide_dev : "",
@@ -1091,8 +1091,12 @@ int main(int argc, char **argv)
      * the engine's ChangeDisplaySettings carry DMDISPLAYFLAGS_TEXTMODE with
      * it, which Windows 7 refuses at every resolution - "Cannot set display
      * mode! ... unable to find display mode with OpenGL acceleration"
-     * (.195, 2026-09-29). gr_se1_hz() is the agent's own function. */
-    printf("set \"FR_SE1HZ=%d\"\n", gr_se1_hz(gr_fr_hz(reg_hz), os_major()));
+     * (.195, 2026-09-29). gr_se1_hz() is the agent's own function.
+     * And before Vista only a rate the driver LISTS AT tgt_w x tgt_h, the
+     * mode the launchers run Serious Sam at (gr_se1_rate, 2026-12-28): an
+     * unlisted pair drops the engine to its 640x480 recovery mode (.124,
+     * 100 Hz asked at 1600x1200, listed at 70 at most). */
+    printf("set \"FR_SE1HZ=%d\"\n", gr_se1_hz(gr_se1_rate(&rl, tgt_w, tgt_h, gr_fr_hz(reg_hz), hzw), os_major()));
     /* THE PER-TARGET RATES (agent/shared/gameres.h gr_target_hz). A title
      * asks for the one that matches the resolution IT runs at: FR_HZW at
      * FR_W x FR_H, FR_HZ43 at FR_W43 x FR_H43, FR_HZQ2 / FR_HZQ3 at the

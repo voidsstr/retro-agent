@@ -113,9 +113,12 @@ rem  FR_W43  / FR_H43  resolution for an engine that is 4:3-only
 rem  FR_HZ             refresh of the PERSISTED desktop mode, for an engine
 rem                    whose mode switch takes one (Halo's -vidmode w,h,hz).
 rem                    A hardcoded 60 there is wrong on every CRT box.
-rem  FR_SE1HZ          Serious Engine 1's gfx_iRefreshRate: FR_HZ before
-rem                    Vista, 0 on Windows 7 - where any rate there makes
-rem                    the game die with "Cannot set display mode!"
+rem  FR_SE1HZ          Serious Engine 1's gfx_iRefreshRate: 0 on Windows 7 -
+rem                    where any rate there makes the game die with "Cannot
+rem                    set display mode!" - and before Vista a rate the
+rem                    driver LISTS AT FR_W x FR_H (FR_HZ when listed there,
+rem                    else FR_HZW, else 0): an unlisted pair drops the game
+rem                    to its 640x480 recovery mode
 rem  FR_Q2MODE         id Tech 2 gl_mode index matching FR_W43/FR_H43
 rem  FR_Q2WIDE         gl_mode for the PATCHED id Tech 2 exes - Quake II, SiN,
 rem                    Soldier of Fortune - whose entry 9 is 1920x1080: 9 on a
@@ -1095,6 +1098,14 @@ def ssam_startup_ini(engine="tfe"):
     fullscreen 1920x1080 on the AMD ICD with gfx_iRefreshRate=0. FR_SE1HZ is
     agent/shared/gameres.h gr_se1_hz() - 0 on NT 6+, FR_HZ before - so XP's
     CRTs keep their 85/100 Hz and GAMERES writes the same number.
+
+    AND BEFORE VISTA THE RATE MUST BE LISTED AT FR_W x FR_H (2026-12-28).
+    FR_HZ is the DESKTOP mode's rate; Serious Sam runs at FR_W x FR_H, and
+    when the driver lists no such pair the engine's mode set fails with
+    DISP_CHANGE_BADMODE and it runs its 640x480 "recovery mode 0" with nothing
+    on screen saying so (.124, V5 6000: 100 Hz asked at 1600x1200, listed at
+    70 at most). FR_SE1HZ is therefore gr_se1_rate(): FR_HZ where the driver
+    lists it at the run mode, else FR_HZW (a listed rate or 0), else 0.
 
     THE LAUNCHER DELIBERATELY DOES NOT WRITE sam_iDriver. It used to pin it to
     0 (OpenGL), and that is a renderer choice this tool cannot make. In this

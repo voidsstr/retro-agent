@@ -385,6 +385,16 @@ WINDOWS 7: gfx_iRefreshRate MUST BE 0
     persisted desktop refresh on XP, so CRTs keep 85/100 Hz - and GAMERES
     writes the same number (agent/shared/gameres.h gr_se1_hz).
 
+    BEFORE VISTA THE RATE MUST EXIST AT THE MODE THE GAME RUNS AT (2026-12-28).
+    A resolution/rate pair the driver does not list makes the engine's mode
+    switch fail, and it silently runs its 640x480 "recovery mode 0" instead:
+    on .124 (Voodoo 5 6000) the desktop's 100 Hz at 1600x1200, where the
+    driver offers 70 at most. FR_SE1HZ is the desktop rate only where the
+    driver lists it at FR_W x FR_H, else the best listed rate there (FR_HZW),
+    else 0 (gameres.h gr_se1_rate). A resolution picked later in the game's
+    own Video menu is NOT covered: the launcher cannot know it, and a mode
+    that lacks this rate still falls back to 640x480 for that session.
+
     THE SECOND ENCOUNTER CALLS IT gap_iRefreshRate. The First Encounter's
     Engine.dll declares gfx_iRefreshRate; the Second Encounter's declares
     gap_iRefreshRate and no gfx_ one, so until 2026-10-03 TSE logged

@@ -141,6 +141,11 @@ typedef struct {
                                  * know it): 4 = 9x/NT4, 5 = 2000/XP, 6+ =
                                  * Vista and later. 0 = not known, treated
                                  * like 5. Read only by gr_se1_hz (%SE1HZ%). */
+    int  se1_rate;              /* Serious Engine 1's rate BEFORE the OS
+                                 * test: gr_se1_rate(l, w, h, fr_hz, hz) -
+                                 * a rate the driver lists AT w x h, the
+                                 * resolution the launcher runs it at, or 0.
+                                 * %SE1HZ% = gr_se1_hz(se1_rate, os_major). */
     int  bpp;
     int  fov;                   /* hor+ FOV preserving the 4:3 vertical FOV  */
     int  q2mode, q3mode;        /* id Tech 2 / id Tech 3 mode-table indices  */
@@ -387,9 +392,37 @@ GR_FN int gr_raise_worth(int cur_hz, int best_hz)
  * writers agree whichever of them each one uses.
  */
 #define GR_SE1_NO_RATE_FROM_NT_MAJOR 6
-GR_FN int gr_se1_hz(int fr_hz, int os_major)
+GR_FN int gr_se1_hz(int rate, int os_major)
 {
-    return os_major >= GR_SE1_NO_RATE_FROM_NT_MAJOR ? 0 : fr_hz;
+    return os_major >= GR_SE1_NO_RATE_FROM_NT_MAJOR ? 0 : rate;
+}
+
+/*
+ * ...AND BEFORE VISTA, THE RATE MUST EXIST AT THE MODE THE GAME RUNS AT
+ * (2026-12-28). Serious Engine 1 hands gfx_iRefreshRate / gap_iRefreshRate to
+ * ChangeDisplaySettings together with the resolution; when the driver has no
+ * such (resolution, rate) pair the call fails with DISP_CHANGE_BADMODE and the
+ * engine silently drops to "recovery mode 0", 640x480, with nothing on screen
+ * saying so. Measured on .124 (Voodoo 5 6000, vcr-kmd, Sony CPD-G200): the
+ * launcher's FR_HZ was the desktop's 100 Hz, the driver lists 1600x1200 at 70
+ * at most, and TSE "at 1600x1200" ran at 640x480 (retro-3dfx FINDINGS
+ * 2026-12-28 15:05). The persisted desktop rate is a rate of the DESKTOP's
+ * mode, and the launchers run Serious Sam at FR_W x FR_H, which is a different
+ * mode on every LCD whose desktop is not native and on every 5:4-desktop tube.
+ *
+ * So: the desktop rate (fr_hz) when the driver lists exactly that rate at
+ * w x h - every box where the old answer worked keeps its number - else
+ * hz_wh, the per-target rate gr_target_hz() already gave that resolution (a
+ * listed rate under the EDID ceiling, or 0), else 0: the engine then asks
+ * for no rate and the driver picks one it has. Never a rate the driver does
+ * not list at w x h. Both writers call this (GAMERES via gr_decide's
+ * se1_rate, FLEETRES.EXE for FR_SE1HZ), so Game_startup.ini stays one body.
+ */
+GR_FN int gr_se1_rate(const gr_modes_t *l, int w, int h, int fr_hz, int hz_wh)
+{
+    if (gr_has_rate(l, w, h, fr_hz))
+        return fr_hz;
+    return gr_has_rate(l, w, h, hz_wh) ? hz_wh : 0;
 }
 
 /*
@@ -790,6 +823,7 @@ GR_FN void gr_decide(const gr_panel_t *p, const gr_modes_t *l,
      * (gr_fr_hz). Any file BOTH writers touch has to use this, or the two
      * disagree by one number and each rewrites the other's copy forever. */
     t->fr_hz = gr_fr_hz(reg_hz);
+    t->se1_rate = gr_se1_rate(l, t->w, t->h, t->fr_hz, t->hz);
     t->bpp    = (bpp >= 16) ? bpp : 32;
     t->fov    = gr_horplus_fov(tgt_w, tgt_h);
     t->q2mode = gr_q2_mode_for(l, t->w43, t->h43);
@@ -868,8 +902,9 @@ GR_FN int gr_dark_sel(int w43)
  *   %DESKHZ%         the same, at the persisted desktop mode
  *   %FRHZ%           the persisted mode's OWN rate - exactly what FLEETRES
  *                    publishes as FR_HZ, for a file both writers touch
- *   %SE1HZ%          Serious Engine 1's gfx_iRefreshRate: %FRHZ% before
- *                    Vista, 0 on NT 6+ (gr_se1_hz) - FLEETRES's FR_SE1HZ
+ *   %SE1HZ%          Serious Engine 1's gfx_iRefreshRate: before Vista a
+ *                    rate the driver lists at %W%x%H% (se1_rate:
+ *                    gr_se1_rate), 0 on NT 6+ (gr_se1_hz) - FR_SE1HZ
  *   %HZOVERRIDE%     "True" when a rate is known, else "False"
  *   %GLIDEHZ%        UE1 GlideDrv's RefreshRate: "<rate>Hz", the largest of
  *                    GlideDrv's own rates not above %FRHZ% (gr_glide_hz) -
@@ -930,7 +965,7 @@ GR_FN int gr_expand(const char *tmpl, const gr_target_t *t,
                     else if (!strcmp(tok, "DESKHZ"))  sprintf(val, "%d", t->desk_hz);
                     else if (!strcmp(tok, "FRHZ"))    sprintf(val, "%d", t->fr_hz);
                     else if (!strcmp(tok, "SE1HZ"))
-                        sprintf(val, "%d", gr_se1_hz(t->fr_hz, t->os_major));
+                        sprintf(val, "%d", gr_se1_hz(t->se1_rate, t->os_major));
                     /* GlideDrv's RefreshRate string, e.g. "100Hz" */
                     else if (!strcmp(tok, "GLIDEHZ"))
                         sprintf(val, "%dHz", gr_glide_hz(t->fr_hz));
@@ -1356,8 +1391,9 @@ GR_FN const char *gr_reg_owner(const char *root, const char *subkey, const char 
  * `r_norefresh`.
  *
  * The ssam body is the one exception, and it still uses a number FLEETRES
- * publishes: %SE1HZ% = FR_SE1HZ, which is %FRHZ% except on Windows Vista and
- * later, where a refresh makes Serious Engine 1 unstartable (gr_se1_hz).
+ * publishes: %SE1HZ% = FR_SE1HZ - 0 on Windows Vista and later, where a
+ * refresh makes Serious Engine 1 unstartable (gr_se1_hz), and before that a
+ * rate the driver lists at %W%x%H% (gr_se1_rate).
  */
 GR_FN const char *gr_cfg_body(const char *kind)
 {

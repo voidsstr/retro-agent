@@ -185,13 +185,22 @@ def test_serious_engine_rate_is_one_function_and_one_os_test():
     gr_se1_hz(), fed by the SAME OS question - RtlGetVersion, else
     GetVersionEx - or one writes 0 and the other 60 and they fight forever."""
     h = _strip_comments(_src(GAMERES_H))
-    assert re.search(r"GR_FN int gr_se1_hz\(int fr_hz, int os_major\)\s*\{\s*"
-                     r"return os_major >= GR_SE1_NO_RATE_FROM_NT_MAJOR \? 0 : fr_hz;", h)
+    assert re.search(r"GR_FN int gr_se1_hz\(int rate, int os_major\)\s*\{\s*"
+                     r"return os_major >= GR_SE1_NO_RATE_FROM_NT_MAJOR \? 0 : rate;", h)
     assert "#define GR_SE1_NO_RATE_FROM_NT_MAJOR 6" in h
-    assert 'gr_se1_hz(t->fr_hz, t->os_major)' in h
+    assert 'gr_se1_hz(t->se1_rate, t->os_major)' in h
+    # ...and the rate is one the driver lists at the RUN mode (2026-12-28):
+    # both writers reach it through gr_se1_rate(modes, target w x h, FR_HZ,
+    # the per-target rate), never the desktop rate unconditionally
+    assert 't->se1_rate = gr_se1_rate(l, t->w, t->h, t->fr_hz, t->hz);' in h
+    fn = re.search(r"GR_FN int gr_se1_rate\(([^)]*)\)\s*\{(.*?)\n\}", h, re.S)
+    assert fn, 'gr_se1_rate() is gone'
+    assert 'gr_has_rate(l, w, h, fr_hz)' in fn.group(2)
+    assert 'gr_has_rate(l, w, h, hz_wh)' in fn.group(2)
 
     fr = _strip_comments(_src(FLEETRES))
-    assert 'gr_se1_hz(gr_fr_hz(reg_hz), os_major())' in fr
+    assert fr.count('gr_se1_hz(gr_se1_rate(&rl, tgt_w, tgt_h, gr_fr_hz(reg_hz), hzw), os_major())') == 2
+    assert 'gr_se1_hz(gr_fr_hz(reg_hz)' not in fr, 'the pre-2026-12-28 FR_SE1HZ: any rate at any mode' 
     assert '"RtlGetVersion"' in fr and "GetVersionExA" in fr
     # never a static import of ntdll - FLEETRES.EXE runs on Win9x
     assert 'LoadLibraryA("ntdll.dll")' in fr
