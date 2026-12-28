@@ -101,22 +101,128 @@ def _code(path):
 def test_the_243_deploy_tool_uses_only_agent_internal_commands():
     src = DEPLOY.read_text()
     cmds = set(re.findall(r'send_command\(\s*r?f?"([A-Z_]+)', src)) | set(re.findall(r'command_binary\(\s*r?f?"([A-Z_]+)', src))
-    assert cmds and cmds <= {"PROCLIST", "DOWNLOAD", "UPLOAD"}, cmds
+    assert cmds and cmds <= {"PROCLIST", "DOWNLOAD", "UPLOAD", "DELETE", "DIRLIST"}, cmds
     assert "EXEC" not in _code(DEPLOY) and "LAUNCH" not in _code(DEPLOY)
 
 
-def test_the_243_deploy_tool_refuses_while_quake2_runs_and_on_an_unexpected_file():
-    code = _code(DEPLOY)
-    assert re.search(r'if "QUAKE2\.EXE" in names:\s*\n\s*print\([^\n]*\)\s*\n\s*return 3', DEPLOY.read_text())
-    i_check = code.index("a.expect_now and not")
-    i_upload = code.index("UPLOAD")
-    assert i_check < i_upload                        # the md5 check comes before any write
+# ---- behaviour, against a fake .243 (2026-12-28: every applicable Glide 2 title) ----
+
+def _tool():
+    spec = importlib.util.spec_from_file_location("deploy_glide243", DEPLOY)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
 
 
-def test_the_243_deploy_tool_reads_back_what_it_wrote_and_keeps_what_it_replaced():
-    src = DEPLOY.read_text()
-    i_up = src.index('rf"UPLOAD {TARGET}"')
-    after = src[i_up:]
-    assert 'rf"DOWNLOAD {TARGET}"' in after and "back == new" in after
-    assert ".dll.original" in src[:i_up]             # the replaced file is saved before the write
-    assert "await c.close()" in src                  # a graceful close (Win98 Winsock)
+class _Box:
+    """The agent commands the tool sends, over a dict of path -> bytes."""
+    def __init__(self, files, procs=()):
+        self.files = {k.lower(): v for k, v in files.items()}
+        self.procs = list(procs)
+        self.sent = []
+        self.closed = False
+
+    def conn(self, *a, **k):
+        box = self
+
+        class C:
+            async def connect(self, *a, **k):
+                pass
+
+            async def close(self):
+                box.closed = True
+
+            async def send_command(self, cmd, binary_payload=None, timeout=None):
+                box.sent.append(cmd.split(" ", 1)[0])
+                verb, _, arg = cmd.partition(" ")
+                if verb == "PROCLIST":
+                    return 0, json.dumps([{"name": n, "pid": 1} for n in box.procs]).encode()
+                if verb == "DIRLIST":
+                    pre = arg.lower().rstrip("\\") + "\\"
+                    ents = [{"name": k[len(pre):], "is_dir": False, "size": len(v)}
+                            for k, v in box.files.items() if k.startswith(pre) and "\\" not in k[len(pre):]]
+                    return 0, json.dumps(ents).encode()
+                if verb == "UPLOAD":
+                    box.files[arg.lower()] = binary_payload
+                    return 0, b"OK"
+                if verb == "DELETE":
+                    box.files.pop(arg.lower(), None)
+                    return 0, b"OK"
+                raise AssertionError(cmd)
+
+            async def command_binary(self, cmd, timeout=None):
+                box.sent.append(cmd.split(" ", 1)[0])
+                return box.files[cmd.partition(" ")[2].lower()]
+        return C()
+
+
+def _run(tool, box, argv, tmp_path, monkeypatch):
+    import argparse
+    import asyncio
+    monkeypatch.setattr(tool, "RetroConnection", box.conn)
+    a = argparse.Namespace(dll=None, title=tool.DEFAULT, remove=False, list=False,
+                           archive=str(tmp_path / "keep"), host="x", port=1, expect_now=None)
+    for k, v in argv.items():
+        setattr(a, k, v)
+    return asyncio.run(tool.main(a))
+
+
+def test_the_243_deploy_tool_refuses_while_the_game_runs(tmp_path, monkeypatch):
+    tool = _tool()
+    dll = tmp_path / "g.dll"
+    dll.write_bytes(b"ours")
+    for title, (target, images, _) in tool.TITLES.items():
+        box = _Box({}, procs=["C:\\X\\" + images[0]])
+        assert _run(tool, box, {"dll": str(dll), "title": title}, tmp_path, monkeypatch) == 3, title
+        assert "UPLOAD" not in box.sent and box.closed
+
+
+def test_the_243_deploy_tool_refuses_an_unexpected_file_before_any_write(tmp_path, monkeypatch):
+    tool = _tool()
+    dll = tmp_path / "g.dll"
+    dll.write_bytes(b"ours")
+    t = tool.TITLES["SiNGold"][0]
+    box = _Box({t: b"someone else's"})
+    assert _run(tool, box, {"dll": str(dll), "title": "SiNGold", "expect_now": "absent"},
+                tmp_path, monkeypatch) == 2
+    assert box.files[t.lower()] == b"someone else's" and "UPLOAD" not in box.sent
+
+
+def test_the_243_deploy_tool_reads_back_and_keeps_what_it_replaced(tmp_path, monkeypatch):
+    tool = _tool()
+    dll = tmp_path / "g.dll"
+    dll.write_bytes(b"ours")
+    t = tool.TITLES[tool.DEFAULT][0]
+    old = b"the 12-23 build"
+    box = _Box({t: old})
+    assert _run(tool, box, {"dll": str(dll), "expect_now": tool.md5(old)[:8]},
+                tmp_path, monkeypatch) == 0
+    assert box.files[t.lower()] == b"ours"
+    kept = list((tmp_path / "keep").iterdir())
+    assert [k.read_bytes() for k in kept] == [old] and kept[0].name.endswith(".dll.original")
+    assert box.sent.index("UPLOAD") < len(box.sent) - 1 and box.sent[-1] == "DOWNLOAD"
+    assert box.closed, "a graceful close (Win98 Winsock)"
+
+
+def test_a_marker_title_gets_glide2x_kep_and_the_rollback_removes_both(tmp_path, monkeypatch):
+    """Unreal Gold's launcher deletes an unmarked game-local GLIDE2X.DLL (stage-win9x.py)."""
+    tool = _tool()
+    dll = tmp_path / "g.dll"
+    dll.write_bytes(b"ours")
+    t = tool.TITLES["UnrealGold"][0]
+    mk = tool.marker_of(t)
+    assert mk.lower().endswith("\\system\\glide2x.kep")
+    box = _Box({})
+    assert _run(tool, box, {"dll": str(dll), "title": "UnrealGold", "expect_now": "absent"},
+                tmp_path, monkeypatch) == 0
+    assert box.files[t.lower()] == b"ours" and box.files[mk.lower()].startswith(b"GLIDE2X.DLL here")
+    assert _run(tool, box, {"title": "UnrealGold", "remove": True, "expect_now": tool.md5(b"ours")[:8]},
+                tmp_path, monkeypatch) == 0
+    assert box.files == {}, "the rollback leaves neither the DLL nor the marker"
+
+
+def test_only_the_two_deleting_launchers_get_a_marker_and_never_system():
+    tool = _tool()
+    assert {t for t, v in tool.TITLES.items() if v[2]} == {"UnrealGold", "Carmageddon2"}
+    for t, (p, _, _) in tool.TITLES.items():
+        assert p.upper().startswith("E:\\GAMES\\") and p.lower().endswith("\\glide2x.dll"), t

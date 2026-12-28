@@ -183,7 +183,8 @@ def test_unreal_voodoo_ini_keeps_glide_in_a_window_too():
             edits[("WinDrv.WindowsClient", "FullscreenViewportY")]) == ("640", "480")
     cmds = _cmds(sw9.crlf(sw9.TITLES["UnrealGold"]["bats"]["Play Unreal Gold - Voodoo.bat"]))
     run = cmds.index("start /w Unreal.exe -INI=Voodoo.ini")
-    assert cmds.index("if exist System\\GLIDE2X.DLL del System\\GLIDE2X.DLL") < run
+    assert cmds.index("if not exist System\\GLIDE2X.KEP if exist System\\GLIDE2X.DLL "
+                      "del System\\GLIDE2X.DLL") < run
     assert cmds.index("if exist Running.ini del Running.ini") < run
 
 
@@ -493,3 +494,63 @@ def test_the_share_holds_the_generated_quake2win9x_launchers():
     r = sw9.Runner(LIB, check=True, writer=object(), titles={"Quake2Win9x": sw9.QUAKE2WIN9X})
     r.run()
     assert r.problems == [], r.problems
+
+
+# ---- GLIDE2X.KEP: a Glide deployed on purpose on ONE box survives its launcher ----
+# 2026-12-28 (voodoo-cleanroom/voodoo2/results/deploy_all_1228/): the user asked for our
+# Voodoo 2 Glide 2 in every applicable title on .243. Two launchers delete a game-local
+# GLIDE2X.DLL at every start (an older sync's nGlide), which would undo that deploy at the
+# next play. They now keep it when GLIDE2X.KEP sits beside it - a marker only
+# voodoo2/tools/deploy_glide243.py writes, on the box, and the library never ships.
+
+def _run_guarded_deletes(cmds, box):
+    """A COMMAND.COM model of the two forms the launchers use:
+    `if exist F del F` and `if not exist K if exist F del F`. Returns the box after."""
+    box = {n.upper() for n in box}
+    for line in cmds:
+        m = re.match(r"(?i)^if not exist (\S+) if exist (\S+) del (\S+)$", line)
+        if m:
+            if m.group(1).upper() not in box and m.group(2).upper() in box:
+                box.discard(m.group(3).upper())
+            continue
+        m = re.match(r"(?i)^if exist (\S+) del (\S+)$", line)
+        if m and m.group(1).upper() in box:
+            box.discard(m.group(2).upper())
+    return box
+
+
+_KEEPERS = (("UnrealGold", "Play Unreal Gold - Voodoo.bat", "System\\"),
+            ("Carmageddon2", "Play Carmageddon 2 - Voodoo.bat", ""))
+
+
+@pytest.mark.parametrize("title,bat,sub", _KEEPERS)
+def test_a_marked_game_local_glide_survives_the_launcher(title, bat, sub):
+    cmds = _cmds(sw9.crlf(sw9.TITLES[title]["bats"][bat]))
+    kept = _run_guarded_deletes(cmds, {sub + "GLIDE2X.DLL", sub + "GLIDE2X.KEP"})
+    assert (sub + "GLIDE2X.DLL").upper() in kept, "the deploy's Glide is kept"
+
+
+@pytest.mark.parametrize("title,bat,sub", _KEEPERS)
+def test_an_unmarked_game_local_glide_is_still_removed(title, bat, sub):
+    """Every box without the marker - all of them but .243 - behaves exactly as before."""
+    cmds = _cmds(sw9.crlf(sw9.TITLES[title]["bats"][bat]))
+    gone = _run_guarded_deletes(cmds, {sub + "GLIDE2X.DLL"})
+    assert (sub + "GLIDE2X.DLL").upper() not in gone, "an nGlide left by an older sync goes"
+    assert not any(re.match(r"(?i)^if exist (system\\)?glide2x\.dll del", c) for c in cmds), \
+        "no UNGUARDED delete of GLIDE2X.DLL is left in the launcher"
+
+
+def test_the_marker_only_guards_glide2x():
+    """GLIDE3X/GLIDE.DLL (nGlide) and the splash plugins are removed whatever the marker says."""
+    cmds = _cmds(sw9.crlf(sw9.TITLES["Carmageddon2"]["bats"]["Play Carmageddon 2 - Voodoo.bat"]))
+    after = _run_guarded_deletes(cmds, {"GLIDE2X.KEP", "GLIDE3X.DLL", "GLIDE.DLL", "3DFXSPL2.DLL"})
+    assert after == {"GLIDE2X.KEP"}
+
+
+def test_no_generator_ships_the_marker():
+    """The marker means 'put here by hand on this box'. A library copy of it would make every
+    box keep whatever glide2x.dll it has - the nGlide this guard exists to remove."""
+    for title, spec in sw9.TITLES.items():
+        for key in ("copies", "derive", "bats", "remove"):
+            for name in (spec.get(key) or {}):
+                assert not name.upper().endswith(".KEP"), (title, key, name)

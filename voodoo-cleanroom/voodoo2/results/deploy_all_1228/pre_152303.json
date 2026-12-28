@@ -1,0 +1,294 @@
+{
+ "when": "2026-12-28 15:23:01",
+ "t": 1798489381.0257843,
+ "host": "192.168.1.243",
+ "port": 9898,
+ "ping": "PONG",
+ "uptime_s": 343792,
+ "agent_version": "1.106.2",
+ "hostname": "N5R5L9",
+ "procs": [
+  {
+   "pid": 4293900527,
+   "name": "C:\\WINDOWS\\SYSTEM\\KERNEL32.DLL",
+   "threads": 4,
+   "parent_pid": 2124364487
+  },
+  {
+   "pid": 4294938463,
+   "name": "C:\\WINDOWS\\SYSTEM\\MSGSRV32.EXE",
+   "threads": 1,
+   "parent_pid": 4293900527
+  },
+  {
+   "pid": 4294965711,
+   "name": "C:\\WINDOWS\\SYSTEM\\MPREXE.EXE",
+   "threads": 1,
+   "parent_pid": 4294938463
+  },
+  {
+   "pid": 4294957055,
+   "name": "C:\\WINDOWS\\SYSTEM\\mmtask.tsk",
+   "threads": 1,
+   "parent_pid": 4294938463
+  },
+  {
+   "pid": 4294842267,
+   "name": "C:\\WINDOWS\\SYSTEM\\MSTASK.EXE",
+   "threads": 2,
+   "parent_pid": 4294965711
+  },
+  {
+   "pid": 4294856407,
+   "name": "C:\\WINDOWS\\EXPLORER.EXE",
+   "threads": 4,
+   "parent_pid": 4294938463
+  },
+  {
+   "pid": 4294884811,
+   "name": "C:\\WINDOWS\\TASKMON.EXE",
+   "threads": 1,
+   "parent_pid": 4294856407
+  },
+  {
+   "pid": 4294892871,
+   "name": "C:\\WINDOWS\\SYSTEM\\SYSTRAY.EXE",
+   "threads": 1,
+   "parent_pid": 4294856407
+  },
+  {
+   "pid": 4294880455,
+   "name": "C:\\RETRO_AGENT\\RETRO_AGENT.EXE",
+   "threads": 9,
+   "parent_pid": 4294880703
+  },
+  {
+   "pid": 4294796147,
+   "name": "C:\\WINDOWS\\SYSTEM\\WINOA386.MOD",
+   "threads": 1,
+   "parent_pid": 4294880455
+  },
+  {
+   "pid": 4294793139,
+   "name": "C:\\WINDOWS\\SYSTEM\\DDHELP.EXE",
+   "threads": 2,
+   "parent_pid": 4294958927
+  }
+ ],
+ "windows": [
+  {
+   "kind": "agent",
+   "class": "tty",
+   "title": "Retro Remote Agent Version 1.106.2",
+   "pid": 4294880455,
+   "hwnd": "00000190"
+  },
+  {
+   "kind": "shell",
+   "class": "Progman",
+   "title": "Program Manager",
+   "pid": 4294856407,
+   "hwnd": "00000104"
+  }
+ ],
+ "foreground": {
+  "hwnd": "00000104",
+  "pid": -110889,
+  "class": "Progman",
+  "title": "Program Manager"
+ },
+ "gamesync": {
+  "state": "done",
+  "percent": 100,
+  "titles_done": 179,
+  "titles_total": 228,
+  "titles_skipped": 0,
+  "titles_gated": 49,
+  "mb_done": 24723,
+  "mb_total": 24723,
+  "mbps": 0.0,
+  "current_title": "Kingpin",
+  "current_file": "CDFIND9.EXE",
+  "failed_files": 0,
+  "failed_file": "",
+  "elapsed_s": 270098,
+  "provisioned": true,
+  "files_written": 4,
+  "shortcuts_changed": 0,
+  "gameres_changed": 4,
+  "gameres_kept": 7,
+  "gameres_verify_wrong": 0,
+  "gameres_verify_absent": 0,
+  "qbinds_written": 0,
+  "qbinds_not_executed": 0,
+  "dx_installed": 0,
+  "dx_failed": 0,
+  "dx_reboot_pending": false,
+  "since_progress_s": 0,
+  "stalled_s": 0,
+  "starved_s": 0,
+  "cpu_busy_pct": -1,
+  "new_image": false,
+  "dest": "E:\\GAMES",
+  "message": "complete - 179 title(s)"
+ },
+ "game": {
+  "game_dir": "E:\\GAMES\\Quake2Win9x",
+  "md5": {
+   "glide2x.dll": "cff8df2dc0681bf6608c34b6b32f42da",
+   "glide3x.dll": null,
+   "3dfxgl.dll": "4cfb7da7421ae4f7b919a1b9d30b5128"
+  },
+  "dlls": [
+   "3dfxgl.dll",
+   "glide2x.dll",
+   "ref_gl.dll",
+   "ref_soft.dll"
+  ],
+  "tree": [
+   [
+    "3.20_Changes.txt",
+    "2026-09-25 04:43:22"
+   ],
+   [
+    "3dfxgl.dll",
+    "2026-12-22 00:49:50"
+   ],
+   [
+    "DESKFIX9.EXE",
+    "2026-09-25 04:44:12"
+   ],
+   [
+    "license.txt",
+    "2026-09-25 04:44:12"
+   ],
+   [
+    "Play Quake II.bat",
+    "2026-12-20 16:48:58"
+   ],
+   [
+    "Play Quake II - Voodoo.bat",
+    "2026-12-20 17:09:44"
+   ],
+   [
+    "Q2.ico",
+    "2026-09-25 04:44:12"
+   ],
+   [
+    "quake2.exe",
+    "2026-09-25 04:44:14"
+   ],
+   [
+    "README-FLEET.txt",
+    "2026-09-25 04:44:14"
+   ],
+   [
+    "readme.txt",
+    "2026-09-25 04:44:14"
+   ],
+   [
+    "ref_gl.dll",
+    "2026-09-25 04:44:14"
+   ],
+   [
+    "ref_soft.dll",
+    "2026-09-25 04:44:14"
+   ],
+   [
+    "requires.json",
+    "2026-09-25 04:44:14"
+   ],
+   [
+    "launch.txt",
+    "2026-09-25 04:44:14"
+   ],
+   [
+    "glide2x.dll",
+    "2026-12-25 18:22:10"
+   ],
+   [
+    "g2probe.log",
+    "2026-12-05 05:41:50"
+   ],
+   [
+    "baseq2\\autoexec.cfg",
+    "2026-12-28 20:07:50"
+   ],
+   [
+    "baseq2\\gamex86.dll",
+    "2026-09-25 04:43:22"
+   ],
+   [
+    "baseq2\\maps.lst",
+    "2026-09-25 04:43:22"
+   ],
+   [
+    "baseq2\\pak0.pak",
+    "2026-09-25 04:43:32"
+   ],
+   [
+    "baseq2\\pak1.pak",
+    "2026-09-25 04:43:42"
+   ],
+   [
+    "baseq2\\pak2.pak",
+    "2026-09-25 04:43:42"
+   ],
+   [
+    "baseq2\\fleetres.cfg",
+    "2026-12-25 18:21:06"
+   ],
+   [
+    "baseq2\\config.cfg",
+    "2026-12-25 18:21:58"
+   ],
+   [
+    "baseq2\\FLEETKEY.CFG",
+    "2026-10-01 07:46:38"
+   ],
+   [
+    "baseq2\\qconsole.log",
+    "2026-12-25 18:21:58"
+   ]
+  ]
+ },
+ "log_mtime": "2026-12-28 20:23:02",
+ "sent": [
+  "PING",
+  "SYSINFO",
+  "PROCLIST",
+  "WINLIST",
+  "GAMESYNC STATUS",
+  "DIRLIST E:\\GAMES\\Quake2Win9x",
+  "DOWNLOAD E:\\GAMES\\Quake2Win9x\\glide2x.dll",
+  "DOWNLOAD E:\\GAMES\\Quake2Win9x\\3dfxgl.dll",
+  "DIRLIST E:\\GAMES\\Quake2Win9x\\baseq2",
+  "DIRLIST C:\\RETRO_AGENT",
+  "DOWNLOAD C:\\RETRO_AGENT\\agent.log.1",
+  "DOWNLOAD C:\\RETRO_AGENT\\agent.log"
+ ],
+ "t_end": 1798489383.1952424,
+ "what": "pre",
+ "label": "pre",
+ "require_boot_proven": false,
+ "base": null,
+ "hold": {
+  "held": true,
+  "by": "deployhold.py (voidsstr)",
+  "why": "V2 deploy-all (glide2x cff8df2d game-local)",
+  "until": "2026-12-28 20:12:11",
+  "none": null
+ },
+ "boot": {
+  "verdict": "UNPROVEN",
+  "uptime_s": 343792,
+  "agent_version": "1.106.2",
+  "why": "no 'boot:   AGENTRUN.BAT starting' line in agent.log.1 + agent.log (12158 lines): this boot's start is not in the log"
+ },
+ "console_events_all": [],
+ "stop": [
+  "boot UNPROVEN: no 'boot:   AGENTRUN.BAT starting' line in agent.log.1 + agent.log (12158 lines): this boot's start is not in the log"
+ ],
+ "notes": [],
+ "evidence": "/home/voidsstr/.retro-fleet/v2-evidence/2026-12-23/box243/pre_152303"
+}

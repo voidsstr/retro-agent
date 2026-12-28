@@ -1,0 +1,75 @@
+## Quake2Win9x
+E:\GAMES\Quake2Win9x\glide2x.dll now: cff8df2dc0681bf6608c34b6b32f42da (238606 bytes)
+already cff8df2dc0681bf6608c34b6b32f42da
+E:\GAMES\Quake2Win9x\glide2x.dll: cff8df2dc0681bf6608c34b6b32f42da -> cff8df2dc0681bf6608c34b6b32f42da - OK
+rc=0
+## Quake2Complete
+E:\GAMES\Quake2Complete\glide2x.dll now: absent (0 bytes)
+E:\GAMES\Quake2Complete\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+rc=0
+## Quake1
+E:\GAMES\Quake1\VOODOO\glide2x.dll now: absent (0 bytes)
+E:\GAMES\Quake1\VOODOO\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+rc=0
+## HexenII
+E:\GAMES\HexenII\VOODOO\glide2x.dll now: absent (0 bytes)
+E:\GAMES\HexenII\VOODOO\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+rc=0
+## HalfLife1
+E:\GAMES\HalfLife1\glide2x.dll now: absent (0 bytes)
+E:\GAMES\HalfLife1\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+rc=0
+## SiNGold
+E:\GAMES\SiNGold\glide2x.dll now: absent (0 bytes)
+E:\GAMES\SiNGold\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+rc=0
+## Kingpin
+E:\GAMES\Kingpin\glide2x.dll now: absent (0 bytes)
+E:\GAMES\Kingpin\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+rc=0
+## UnrealGold
+E:\GAMES\UnrealGold\System\glide2x.dll now: absent (0 bytes)
+E:\GAMES\UnrealGold\System\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+E:\GAMES\UnrealGold\System\GLIDE2X.KEP: OK
+rc=0
+## UnrealTournament436
+E:\GAMES\UnrealTournament436\System\glide2x.dll now: absent (0 bytes)
+E:\GAMES\UnrealTournament436\System\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+rc=0
+## Carmageddon2
+E:\GAMES\Carmageddon2\glide2x.dll now: absent (0 bytes)
+E:\GAMES\Carmageddon2\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+E:\GAMES\Carmageddon2\GLIDE2X.KEP: OK
+rc=0
+## DieByTheSword
+E:\GAMES\DieByTheSword\glide2x.dll now: absent (0 bytes)
+E:\GAMES\DieByTheSword\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+rc=0
+## PODGold
+E:\GAMES\PODGold\glide2x.dll now: absent (0 bytes)
+E:\GAMES\PODGold\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+rc=0
+## Motorhead
+E:\GAMES\Motorhead\glide2x.dll now: absent (0 bytes)
+E:\GAMES\Motorhead\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+rc=0
+## NeedForSpeed2SE
+E:\GAMES\NeedForSpeed2SE\glide2x.dll now: absent (0 bytes)
+E:\GAMES\NeedForSpeed2SE\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+rc=0
+## Starsiege
+E:\GAMES\Starsiege\glide2x.dll now: absent (0 bytes)
+E:\GAMES\Starsiege\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+rc=0
+## WCProphecy
+E:\GAMES\WCProphecy\PROPHECY\glide2x.dll now: absent (0 bytes)
+E:\GAMES\WCProphecy\PROPHECY\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+rc=0
+## WCSecretOps
+E:\GAMES\WCProphecy\SECROPS\glide2x.dll now: absent (0 bytes)
+E:\GAMES\WCProphecy\SECROPS\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+rc=0
+## RogueSquadron
+E:\GAMES\RogueSquadron\ROGUE\glide2x.dll now: absent (0 bytes)
+E:\GAMES\RogueSquadron\ROGUE\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
+rc=0
