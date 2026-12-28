@@ -1,0 +1,20 @@
+192.168.1.124: IDLE - 20 processes, every one background; the screensaver runs (ssstars.scr)
+11:54:52 box before: {'vcrdd': 'f0ab04f8e31d3c1797275c2ada0205ea', 'vcrmp': 'acded001a9557f87e8ff8891c2590913'}
+11:54:52 == boot A: D3DFastSetup 0x11
+192.168.1.124: IDLE - 20 processes, every one background; the screensaver runs (ssstars.scr)
+11:54:52   REGWRITE: OK
+192.168.1.124: IDLE - 21 processes, every one background; the focus is on the agent's own console, minimized
+12:02:16   d3dprobe render: rc=0 | {"mode": "render", "adapter": "vcr-kmd Voodoo 5 6000 (open driver)", "window": "windowed", "fmt": 22, "zfmt": 77, "noz": 0, "checks": [{"test": "clear
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+12:02:18   d3dprobe prims: rc=0 | {"mode": "render", "adapter": "vcr-kmd Voodoo 5 6000 (open driver)", "window": "windowed", "fmt": 22, "zfmt": 77, "noz": 0, "checks": [{"test": "strip
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+12:02:18 launched td_play_A_warm: {"pid":1820,"command":"C:\\vcr\\onbox\\td_play_A_warm.bat"}
+12:03:18      60s hl2=[1396]
+12:04:20     122s hl2=[1396]
+12:04:46 play A_warm: ok=True fps=4.39 frames=220 s=50.166 var=0.178 display {"width":1280,"height":1024,"bpp":32,"refresh":85}
+12:04:46   play A_warm: {'tag': 'A_warm', 'ok': True, 'fps': 4.39, 'frames': 220, 'seconds': 50.166, 'variability': 0.178, 'bound_hit': None, 'stopped': None, 'fps_fine': 4.3854}
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the desktop (Shell_TrayWnd)
+12:05:07 launched td_play_A_1: {"pid":560,"command":"C:\\vcr\\onbox\\td_play_A_1.bat"}
+12:06:07      60s hl2=[1128]
+12:07:03 play A_1: ok=True fps=4.45 frames=220 s=49.488 var=0.161 display {"width":1280,"height":1024,"bpp":32,"refresh":85}
+12:07:03   play A_1: {'tag': 'A_1', 'ok': True, 'fps': 4.45, 'frames': 220, 'seconds': 49.488, 'variability': 0.161, 'bound_hit': None, 'stopped': None, 'fps_fine': 4.4455}

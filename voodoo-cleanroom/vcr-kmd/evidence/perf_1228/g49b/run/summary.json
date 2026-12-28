@@ -1,0 +1,45 @@
+{
+ "t_start": "2026-12-28 11:54:52",
+ "build": "21f30df82377ff8bb63af5bac8663d22",
+ "boots": [
+  {
+   "tag": "A",
+   "word": 17,
+   "t": "11:54:52",
+   "vcrdd": "21f30df82377ff8bb63af5bac8663d22",
+   "vcrmp": "acded001a9557f87e8ff8891c2590913",
+   "latched": 17,
+   "probe_render_rc": 0,
+   "probe_prims_rc": 0,
+   "plays": [
+    {
+     "tag": "A_warm",
+     "ok": true,
+     "fps": 4.39,
+     "frames": 220,
+     "seconds": 50.166,
+     "variability": 0.178,
+     "bound_hit": null,
+     "stopped": null,
+     "fps_fine": 4.3854
+    },
+    {
+     "tag": "A_1",
+     "ok": true,
+     "fps": 4.45,
+     "frames": 220,
+     "seconds": 49.488,
+     "variability": 0.161,
+     "bound_hit": null,
+     "stopped": null,
+     "fps_fine": 4.4455
+    }
+   ]
+  }
+ ],
+ "before": {
+  "vcrdd": "f0ab04f8e31d3c1797275c2ada0205ea",
+  "vcrmp": "acded001a9557f87e8ff8891c2590913"
+ },
+ "deployed": true
+}

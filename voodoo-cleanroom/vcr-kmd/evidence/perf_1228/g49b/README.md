@@ -1,7 +1,9 @@
 # G49 part B on `.124`: `Diag\D3DFastSetup` bit 3 on silicon for the first time (clean-room lane, vcr-kmd D3D HAL)
 
-**Status: rule written 2026-12-28 BEFORE the run.** Results are added below the rule, never
-above it, and the rule is not edited after the first play.
+**Status: ABANDONED by the user, 2026-12-28 12:08**, during boot A: Counter-Strike: Source (and
+DOOM 3) on the V5 6000 were dropped as too slow to be worth it, so this lane stops. No 0x19
+(bit 3) boot ran; part B is still NOT measured on silicon. The rule below was written at 10:53,
+before the run, and is unchanged.
 
 ## The question
 
@@ -98,6 +100,33 @@ a default on this title.
 f0ab04f8, `vcrmp.sys` acded001) re-installed with `deploy_box.py` and its md5s read back from the
 box.
 
-## Results
+## Results (incomplete: abandoned in boot A)
 
-(not yet run)
+`run/run.log`, `run/summary.json`, `run/boot_A/`. Run 11:54-12:08 (the dev host had crashed at
+11:23 and come back at 11:49 before the run; `.124` was not touched by then).
+- **Deploy:** `deploy_box.py install` (DRVUPDATE + safe-reboot) with `D3DFastSetup` = 0x11 written
+  first. The box came back on vcrdd.dll 21f30df8 / vcrmp.sys acded001, latched word **0x11** (17).
+- **d3dprobe, boot A (bit 3 off, so part B not exercised):** default render set **42/42**;
+  `prims,strip_bigst` **38/38**, `ilist_ab`'s y-tie frame crc_a = crc_b = `7a8fae85` (both copies on
+  today's path - the reference copy B's CRC for a bit-3 boot).
+- **CS:S `fsab_d2b`, 0x11:** warm-up 4.39 fps (220 frames / 50.166 s = 4.385), timed play 1
+  4.45 fps (220 / 49.488 = 4.446). The 12-23 0x11 arm read 4.43-4.47 on the old DLL, so this build
+  with bit 3 off is in that range. Timed plays 2 and 3 and boots B, A2, B2 never ran.
+- **Stopped** at 12:08 between plays (the runner killed by its PID; no `hl2.exe` was running -
+  PROCLIST read none). No verdict: the rule's V, P (for bit 3), R, S and U all need a 0x19 boot.
+
+## Afterwards
+
+`D3DFastSetup` removed by hand (`reg delete /v ... /f`; `reg query` then: value not found), and the
+census pair re-installed from the same build tree with its vcrdd.dll swapped back to f0ab04f8
+(`deploy_box.py install`, `run/restore_install.log`). The final state read back from the box is in
+the last section.
+
+## The box's final state (read back 2026-12-28 ~12:15)
+
+- `vcrdd.dll` **f0ab04f8** (146,511 B) and `vcrmp.sys` **acded001** (138,035 B): the census pair, as found.
+- `Diag\D3DFastSetup` **absent** (`reg query /v`: not found); `vcrctl info` `d3d_fastsetup` **0**.
+- Restore boot clean: `BootAttempts` 0, `LastDecline` 0, desktop 1280x1024x32@85;
+  `OpenGLDrivers\3dfx` DLL `retroicd.dll` as before. Deploy hold released; boxbusy: idle.
+- Two clean reboots in all, both via `deploy_box.py` -> `safe-reboot.py`.
+- The part B build stays archived in `~/.retro-fleet/v5-builds/g49b_silicon_1228/` (not deployed).

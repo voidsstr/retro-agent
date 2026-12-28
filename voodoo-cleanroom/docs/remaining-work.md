@@ -9,6 +9,10 @@ How this list was made:
 - An item's state is the newest evidence for it. The plan's resume points remain the hand-off
   for each run.
 
+## Closed on 2026-12-28
+
+- **G49 part B and the Direct3D CS:S lane: dropped by the user (2026-12-28)** - CS:S and DOOM 3 on the V5 6000 are too slow to be worth it; the part B A/B was abandoned in its first boot (0x11 only: d3dprobe 42/42 + 38/38, CS:S 4.39 / 4.45 fps), bit 3 never ran on silicon, `.124` put back on the census pair with `D3DFastSetup` absent (`vcr-kmd/evidence/perf_1228/g49b/`; build archived, `~/.retro-fleet/v5-builds/g49b_silicon_1228/`).
+
 ## Closed on 2026-12-25
 
 - **G49's census measured on `.124`: CS:S is 94.7 % indexed lists, and parts A+B would send 45.9 % fewer vertices (an upper bound)** (`vcr-kmd/evidence/perf_1223/css_fs/census/`, README section "Then: G49's census", 19:41-19:58; build `~/.retro-fleet/v5-builds/census_g49_1225/`). The build is f1b3673f + 8f116c66 + 0b15329a, rebuilt; the base reproduces the deployed 52818d76/acded001 except PE time stamps, and the emitters' object is identical. Only `vcrdd.dll` changed (f0ab04f8); the miniport stayed acded001, latched word 0 = arm A. Timed plays 4.22 / 4.27 against A's 4.25, with the same triangles and setup words, so it stays installed. d3dprobe's default set passed 42/42. The timedemo has 4,032,756 INDEXEDTRIANGLELIST2 triangles, of which part B would continue 70.7 %, and 225,701 TRIANGLEFAN_IMM triangles (part A: -22.9 % vertices). Nothing was refused. That is 12,775,371 vertices -> 6,915,787 without the S/W guard or part B's later y-tie rule. Part B (bit 3) on silicon is the lever this points at.
