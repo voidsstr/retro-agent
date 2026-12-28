@@ -28,7 +28,14 @@ which of the three differs from the nearest training cell:
     rt_640   rtcw:retrogl                  640x480x16   mode   wolfbench at 640x480, not 1024x768
     tsed2    serioussam2_d2:opengl-speed   1024x768x32  demo   TSE auto-demo0002, not auto-demo0001
     tfe      serioussam_mp1:opengl-quality 1024x768x16  title  The First Encounter (auto-demoMP0001)
-    d3_1024  doom3:retrogl                 1024x768x32  mode   demo1 at 1024x768, not 640x480
+
+DROPPED BY THE USER, 2026-12-28 (before the run): d3_1024 doom3:retrogl 1024x768x32 (mode, demo1 at
+1024x768, not 640x480). The user said that day that DOOM 3 and Counter-Strike: Source are abandoned on
+the V5 6000, so the step does not run its DOOM 3 cell. It is kept in DROPPED, out of ROWS and ORDER:
+no d3_* round, cells file or pieces file is part of the plan, oos_plan.txt names it as dropped, and
+oossum.py reports it as "dropped by the user" - never as a missing cell or a failure. --check refuses
+a cells_/pieces_ file of a round that is not in ORDER (a stale cells_d3_*.json would otherwise sit
+beside the plan looking live).
 
 A MODE cell runs the training's demo through mostly the same code at another size or depth (16 bpp
 does take other pixel paths in the ICD than 32): a gain there says less about generalisation than a
@@ -37,10 +44,11 @@ new demo or a new game does. The README says so beside the answer.
 Rounds (A B A, the in-sample step's order; arm = the ICD every cell of the round stages or finds):
 
     main_a1 (A)  main_b (B)  main_a2 (A)            Quake II (both cells), Quake III, RtCW
-    ss_a1 (A)  d3_a1 (A)  ss_b (B)  d3_b (B)  ss_a2 (A)  d3_a2 (A)   Serious Sam (TSE, TFE) and DOOM 3
+    ss_a1 (A)  ss_b (B)  ss_a2 (A)                  Serious Sam (TSE, TFE)
+    (d3_a1 d3_b d3_a2, which sat between them, were dropped with DOOM 3 on 2026-12-28)
 
 Counted runs: a1 a2 in main_a1 and a3 a4 in main_a2, b1 ... b4 in main_b (the in-sample's 2-4-2); the
-Serious Sam and DOOM 3 cells a1 / b1 b2 / a2, one A run each side of B (the in-sample's TSE and DOOM 3).
+Serious Sam cells a1 / b1 b2 / a2, one A run each side of B (the in-sample's TSE).
 One warm-up (*_warm) before every title in every round - v56k_aa_round refuses a cell list whose first
 cell for a title (the part of its title before ":") is not *_warm, and quake2d2 / quake2 and
 serioussam2_d2 / serioussam_mp1 are four titles to it. Warm-ups are never counted.
@@ -90,12 +98,17 @@ ROWS = {
     "tfe": ("serioussam_mp1:opengl-quality", "1024x768", 16, [], "title",
             rf"{L}\SeriousSamFirstEncounter\Demos\auto-demoMP0001.dem 1645431 B (run on .124 2026-12-15,"
             " perf_1215/reinventfx/tfe_mp1_cfg5)"),
-    "d3_1024": ("doom3:retrogl", "1024x768", 32, D3, "mode",
-                rf"{L}\Doom3\base\pak000.pk4: demos/demo1.demo 74967621 B"),
+}
+# rows the step had, dropped before the run: key -> (the row as it was, date, who, why). Not in ROWS, so
+# no round, cells file, pieces file or speed verdict has them; oos_plan.txt and oossum.py name them.
+DROPPED = {
+    "d3_1024": (("doom3:retrogl", "1024x768", 32, D3, "mode",
+                 rf"{L}\Doom3\base\pak000.pk4: demos/demo1.demo 74967621 B"),
+                "2026-12-28", "the user",
+                "DOOM 3 and Counter-Strike: Source are abandoned on the V5 6000"),
 }
 MAIN = ("q2d2", "q2_16", "q3_640", "rt_640")
 SS = ("tsed2", "tfe")
-D3K = ("d3_1024",)
 
 # round -> (arm, [(row key, warm-ups, counted run names)], pieces)
 # pieces: [(piece, 0, [row keys whose cells it runs] or "each:<key>" = one piece a cell of that key)].
@@ -112,15 +125,13 @@ for rnd, arm, runs in (("main_a1", "A", ["a1", "a2"]), ("main_b", "B", ["b1", "b
     _r(rnd, arm, [(k, 1, runs) for k in MAIN], [("each", 0, f"each:{k}") for k in MAIN])
 for rnd, arm, runs in (("ss_a1", "A", ["a1"]), ("ss_b", "B", ["b1", "b2"]), ("ss_a2", "A", ["a2"])):
     _r(rnd, arm, [(k, 1, runs) for k in SS], [("each", 0, f"each:{k}") for k in SS])
-for rnd, arm, runs in (("d3_a1", "A", ["a1"]), ("d3_b", "B", ["b1", "b2"]), ("d3_a2", "A", ["a2"])):
-    _r(rnd, arm, [(k, 1, runs) for k in D3K], [("each", 0, "each:d3_1024")])
 
-ORDER = ("main_a1", "main_b", "main_a2", "ss_a1", "d3_a1", "ss_b", "d3_b", "ss_a2", "d3_a2")
+ORDER = ("main_a1", "main_b", "main_a2", "ss_a1", "ss_b", "ss_a2")      # d3_a1 d3_b d3_a2 dropped 2026-12-28
 assert tuple(sorted(ORDER)) == tuple(sorted(ROUNDS)), "ORDER and ROUNDS disagree"
 
 # the game image a piece's cells start (games_gone.py --mine; v56k_bench Title.proc, lower case)
 IMAGE = {"q2d2": "quake2.exe", "q2_16": "quake2.exe", "q3_640": "quake3.exe", "rt_640": "wolfmp.exe",
-         "tsed2": "serioussam.exe", "tfe": "serioussam.exe", "d3_1024": "doom3.exe"}
+         "tsed2": "serioussam.exe", "tfe": "serioussam.exe"}
 
 
 def sysicd_first(rnd, i, piece):
@@ -235,6 +246,9 @@ def plan_text():
             near = "none - no training cell plays this game folder"
         out.append(f"{key} {title} {res}x{depth} {axis} | {p[0]} | {p[1]} | {p[2]} | training: {near}\n"
                    f"    library: {ev}\n")
+    for key, ((title, res, depth, _extra, axis, _ev), when, who, why) in DROPPED.items():
+        out.append(f"# DROPPED {when} by {who}, before the run: {key} {title} {res}x{depth} {axis} - {why};"
+                   f" not run, no round\n")
     return "".join(out)
 
 
@@ -262,6 +276,11 @@ def main():
     for x in found:
         print(f"!!! {x}")
         bad = 1
+    if "--check" in sys.argv:
+        for p in sorted(gate.glob("cells_*.json")) + sorted(gate.glob("pieces_*.txt")):
+            if p.name not in made:
+                print(f"!!! {p.name} is not part of the plan (no round {p.stem.split('_', 1)[1]} in ORDER) - remove it")
+                bad = 1
     for name, text in made.items():
         p = gate / name
         if "--check" in sys.argv:

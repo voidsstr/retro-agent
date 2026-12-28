@@ -9,6 +9,32 @@ it adds a Quake II frame comparison.
 empty scratch folder (`dryrun.txt`, ending `DRY RUN OK`). It is **not armed**: there is no `READY`
 file. A real run refuses while the box is in the NV10 S6a step's state (see "Before it runs").
 
+**DOOM 3 was dropped by the user on 2026-12-28, before the run** (see "Dropped by the user"). The step
+now has six cells and six rounds. The dry run was redone after the change (2026-12-28, `DRY RUN OK`).
+
+## Dropped by the user (2026-12-28, before the run)
+
+On 2026-12-28 the user said that DOOM 3 and Counter-Strike: Source are abandoned on the V5 6000. So
+this step does not run its DOOM 3 cell. This was decided before the step ever ran on `.124`; the
+decision rule below is unchanged.
+
+- **What was dropped:** the cell `d3_1024` (DOOM 3 demo1 1024x768x32, a mode cell) and its three
+  rounds `d3_a1`, `d3_b` and `d3_a2` (7 cells, 7 pieces, about 40 min). `cells_d3_*.json` and
+  `pieces_d3_*.txt` are deleted. `checks/mkcells_oos.py` keeps the row in `DROPPED`, outside `ROWS`
+  and `ORDER`, and `--check` refuses a `cells_`/`pieces_` file of a round that is not in `ORDER`.
+  `oos_plan.txt` names the row as dropped.
+- **What did not change:** the arms, the other six cells, their rounds and pieces, the frames, the
+  confirm rule, the guards and the put-back. The DOOM 3 machinery (the guid redaction, `oosbox.py key`,
+  `image_of`'s `doom3.exe`) stays in `run_step.sh`. With no DOOM 3 piece it never fires, and it is
+  still tested.
+- **How the summary treats it:** `oossum.py` gives verdicts for the six remaining cells. It prints
+  DOOM 3 in part 8 as `DROPPED by the user on 2026-12-28, before the run (...): not run, no verdict -
+  not a failure`. Its absence is never a problem and never an answer note.
+- **What the synthetic sets lost:** `checks/mksyn_oos.py`'s three DOOM 3 faults (another exe, an
+  unredacted guid line, a key not put back) and its DOOM 3 floor case. The faults set now expects 8
+  problems and 2 notes; the answers set still expects 5 notes. The dry run checks the dropped line in
+  both the good and the answers set.
+
 ## The question
 
 The in-sample step trained B on `../icd0106pgo/cells_train.json`, then timed B against A on the same
@@ -37,7 +63,7 @@ above. The copy goes to `<name>.part` first and is then renamed. At the end the 
 
 ## The cells
 
-Seven cells. Each one differs from every training cell in its demo, its mode or its title.
+Six cells (a seventh, DOOM 3, was dropped by the user on 2026-12-28). Each one differs from every training cell in its demo, its mode or its title.
 `checks/mkcells_oos.py --check` derives what each cell plays from `v56k_bench.py`'s own title classes:
 the config or launch line each class sends. It refuses a cell that a training cell played.
 `oos_plan.txt` names each cell's demo and where that demo is in the library.
@@ -50,15 +76,15 @@ the config or launch line each class sends. It refuses a cell that a training ce
 | `rt_640` | `rtcw:retrogl` | 640x480x16 | mode | `trt16_warm`: wolfbench at 1024x768x16 | `scripts/benchmarks/demos/wolfbench.dm_60`, 27,146 B (the bench's own demo) |
 | `tsed2` | `serioussam2_d2:opengl-speed` | 1024x768x32 | demo | `ttse_warm`: auto-demo0001 | `Games-Library\SeriousSamSecondEncounter\Demos\auto-demo0002.dem`, 2,592,877 B |
 | `tfe` | `serioussam_mp1:opengl-quality` | 1024x768x16 | title | none: no training cell plays The First Encounter | `Games-Library\SeriousSamFirstEncounter\Demos\auto-demoMP0001.dem`, 1,645,431 B |
-| `d3_1024` | `doom3:retrogl` | 1024x768x32 | mode | `td3_warm`: demo1 at 640x480x32 | `Games-Library\Doom3\base\pak000.pk4`: `demos/demo1.demo`, 74,967,621 B |
+| ~~`d3_1024`~~ | `doom3:retrogl` | 1024x768x32 | mode | `td3_warm`: demo1 at 640x480x32 | **dropped by the user, 2026-12-28** (was `pak000.pk4`: `demos/demo1.demo`) |
 
 **A MODE cell says less than a DEMO or TITLE cell.** It runs the training's own demo at another size or
 depth. That is mostly the same code; 16 bpp does take other pixel paths in the ICD than 32. A gain on a
 new demo or a new game is the stronger evidence that the profile generalises. `oossum.py` prints each
 cell's axis beside its answer.
 
-`tsed2` has **never been played by the bench on `.124`**. If it fails, the step stops in `ss_a1`,
-before any DOOM 3 cell (any failed piece ends the step).
+`tsed2` has **never been played by the bench on `.124`**. If it fails, the step stops in `ss_a1`
+(any failed piece ends the step).
 
 ### Two bench titles added for this step (`scripts/benchmarks/v56k_bench.py`)
 
@@ -123,11 +149,11 @@ A B A, in the in-sample step's order. The arm is the ICD that every cell of a ro
 | rounds | arm | cells |
 |---|---|---|
 | `main_a1`, `main_b`, `main_a2` | A, B, A | Quake II (both cells), Quake III, RtCW. Runs a1 a2, then b1-b4, then a3 a4 (the in-sample's 2-4-2) |
-| `ss_a1`, `d3_a1`, `ss_b`, `d3_b`, `ss_a2`, `d3_a2` | A, A, B, B, A, A | TSE and TFE, and DOOM 3. Runs a1, then b1 b2, then a2 |
+| `ss_a1`, `ss_b`, `ss_a2` | A, B, A | TSE and TFE. Runs a1, then b1 b2, then a2 (`d3_a1`, `d3_b`, `d3_a2` dropped 2026-12-28) |
 
 - Every title in every round starts with a warm-up (`*_warm`), which is never counted.
   `v56k_aa_round.py` refuses a cell list whose first cell for a title is not `*_warm`.
-- **One piece is one cell**, in every round: 65 pieces in all. A piece is one `v56k_aa_round.py`
+- **One piece is one cell**, in every round: 58 pieces in all (65 before DOOM 3 was dropped). A piece is one `v56k_aa_round.py`
   invocation (`pieces_<round>.txt`, one line a cell). It runs with `--only <cell>` against the round's
   whole cells file and with `--stop-on-cell-failure --no-shots --cell-timeout 2400`.
   `v56k_aa_round.py`'s `load_cells` checks the warm-up rule on the whole file before `--only` filters
@@ -144,7 +170,7 @@ A B A, in the in-sample step's order. The arm is the ICD that every cell of a ro
 How each title gets its ICD:
 
 - Quake II and Quake III: the bench stages the arm as the game-local `retrogl.dll`.
-- RtCW and DOOM 3: the bench stages the arm as the system ICD and reads it back.
+- RtCW: the bench stages the arm as the system ICD and reads it back.
 - Serious Sam stages nothing. Before each `ss_` round the step runs `games_gone.py`, one `boxbusy.py`
   look and then `restore_icd.py --icd <arm> --want <md5>`, which makes the arm the system ICD and
   reads it back.
@@ -187,7 +213,7 @@ frame tools do not fit as they are:
 
 Adapting one of them is a step of its own.
 
-## Time: about 2 h 24 min
+## Time: about 1 h 44 min (2 h 24 min before DOOM 3 was dropped)
 
 Per cell, these are medians of earlier `.124` cells of the same title and mode. Each is the time
 between consecutive `[i/n]` lines in earlier `v56k_aa_round.py` piece logs, December 2026, cfg 5:
@@ -205,7 +231,7 @@ between consecutive `[i/n]` lines in earlier `v56k_aa_round.py` piece logs, Dece
 The demo2.dm2 cells are taken at demo1's 29 s and TSE's demo0002 at demo0001's 218 s. Neither has been
 timed on `.124`, so both are guesses.
 
-Every piece is one cell, so the step starts `v56k_aa_round.py` 65 times. In the in-sample step a
+Every piece is one cell, so the step starts `v56k_aa_round.py` 58 times. In the in-sample step a
 one-cell piece took 35-36 s from its start to the next piece's start. A cell inside a three-cell piece
 took 35 s (Quake III 1024x768x32 and x16, 17:43:55-17:47:38 in `../icd0106pgo/run_step.log`).
 Starting and ending one `v56k_aa_round.py`, with two agent reads between pieces, therefore cost about
@@ -218,15 +244,15 @@ have not been timed on `.124`; the table takes about 5 s a piece in all.
 | the safe-reboot before the first piece | 1 | 6 min |
 | main rounds: Quake II 22 cells x 29 s, Quake III 11 x 42 s, RtCW 11 x 45 s, and 44 pieces x ~5 s of look, log and start-up | 44 cells | 30 min |
 | Serious Sam rounds: TSE 7 x 218 s, TFE 7 x ~190 s, 14 pieces x ~5 s and 3 system-ICD installs x ~10 s | 14 cells | 49 min |
-| DOOM 3 rounds: 7 x 335 s and 7 pieces x ~5 s | 7 cells | 40 min |
+| ~~DOOM 3 rounds: 7 x 335 s and 7 pieces x ~5 s~~ | dropped | ~~40 min~~ |
 | trishot frames: 8 x ~65 s | 8 | 9 min |
 | Quake II frames: 4 x ~60 s | 4 | 4 min |
 | looks and probes between the frames | | 2 min |
 | put-back, kernel read, summary | | 2 min |
-| **total** | | **about 144 min** |
+| **total** | | **about 104 min** |
 
-If a piece's look, log and start-up took the ~40 s an earlier draft of this table guessed, the 65 pieces
-would add about 38 min, for about 3 h 2 min.
+If a piece's look, log and start-up took the ~40 s an earlier draft of this table guessed, the 58 pieces
+would add about 34 min, for about 2 h 18 min.
 
 The hold is 300 min, refreshed before every piece, system-ICD install and picture. `hold_min` gives a
 piece more when its cells' timeouts need it (cells x 40 min + 30, at most 720 min). A one-cell piece
@@ -276,6 +302,33 @@ This step refuses to start:
   is running. The patterns are anchored, so none of them matches this step itself.
 - until `boxbusy.py` has read the box idle twice in a row, 60 s apart, within 300 s.
 
+### The guard on 2026-12-28, read before the run
+
+The box has left the S6a state since this was written. A matrix agent had just finished with `.124`,
+leaving ICD 0.1.100 `aa5b20e2`, glide3x 094g `d2c099dc`, the g2on3 glide2x `2902ff25`, the census
+kernel pair (`vcrdd.dll` `f0ab04f8`, `vcrmp.sys` `acded001`), cfg 5, AA disarmed and no hold. Read
+on the host at 15:20 on 2026-12-28:
+
+- **What the guard tests.** `box_state.py` checks system32's `glide3x.dll` against `d2c099dc` and the
+  system `retroicd.dll` and each game-local `retrogl.dll` (Quake II, Quake III) against `aa5b20e2`,
+  and that no `glide3x.dll` sits beside DOOM 3, Quake II or Quake III. The S6a case (`26623b36`) is
+  only the wording of a refusal. It is not a separate test. The process patterns refuse a live S6a
+  step or its waiter; none is running (`ps`), and `deployhold.py show` reads "no hold".
+- **It passes for the right reason.** `box_state.py` reads all seven lines `ok` and "BOX STATE: as
+  found": the ICD the step expects (0.1.100) is there. The ICD is not merely something other than S4.
+  `local_glides_oos.py` reads none beside the ten game folders. The guard is unchanged.
+- **The census kernel pair is a valid base for this A/B, and the guard does not reject it.**
+  `kmd_state.py` only REPORTS the pair; it requires no value (see "What a gain must be", the kernel
+  pair). Both arms run on the same pair, and `oossum.py` makes it a problem if the pair changes during
+  the step or if any cell's `versions.json` names another one. The census `vcrdd.dll` is the deployed
+  D3D HAL with G49's strip/fan planner running in shadow, log-only. It touches only Direct3D draws
+  (`perf_1223/css_fs/README.md`; FINDINGS 2026-12-25 19:58: it cost nothing measurable in CS:S).
+  Every cell here is OpenGL through the ICD and Glide, so the census code is not on their path, and
+  it is identical in both arms either way. The step runs on it. Its numbers are filed against that
+  pair, and `kmd_before.txt` names it.
+- The g2on3 `glide2x.dll` is not read by any guard and is not used by any cell here (every cell is
+  Glide 3 through the ICD). The step does not touch it.
+
 ## Arming it
 
     cd <a worktree that has this step>       # master, once it has landed
@@ -307,7 +360,7 @@ A slower, unconfirmed or different B is an answer, not a failure.
 - **One look before every cell and every picture.** Every piece is one cell, so a single `boxbusy.py`
   look comes before every cell, every system-ICD install and every picture. If the box is busy or does
   not answer, the step stops and starts nothing more. A person who sits down at `.124` meets at most the
-  rest of the one cell that is running (about 6 min at most for a DOOM 3 cell; the cell timeout is
+  rest of the one cell that is running (about 4 min at most for a TSE cell; the cell timeout is
   40 min).
 - **The arm's DLL, again.** Right after each of those looks, the step md5-checks the arm's DLL again
   (`arm_ok`, its full md5) and stops if the file is not the one it checked at its start.
@@ -321,7 +374,7 @@ A slower, unconfirmed or different B is an answer, not a failure.
   `base\doomkey` is never read, printed or kept.
 - **The kernel rings** are kept as `ring_cfg5.txt.xz` (`xz -k`, then `xz -t`). The plain ring is
   `.gitignore`d; `xz -dk` restores the file `pgosum.py` reads. Every piece saves one, so a whole run
-  leaves 65. Going by the in-sample step's 37 (2.0 MB as `.xz`), that is about 3.5 MB to commit.
+  leaves 58. Going by the in-sample step's 37 (2.0 MB as `.xz`), that is about 3.1 MB to commit.
 
 ## The restore
 
@@ -396,15 +449,17 @@ or written. It sets `PYTHONUSERBASE` so that numpy can still be imported. Nothin
 - Every piece is planned through `v56k_aa_round.py --dry-run`, and every stage's ICD choice and
   downgrade guard is replayed with `checks/icdpick_oos.py`. Both run under `../icd0106/checks/guard.py`,
   which fails a check that tries to open a connection. The step's 77 steps (65 pieces and 12 pictures)
-  must be `icdpick_oos.py --list`'s plan, in its order.
+  must be `icdpick_oos.py --list`'s plan, in its order. (They were 77 before DOOM 3 was dropped; now 70:
+  58 pieces and 12 pictures.)
 - The selftests of `games_gone.py`, `boxbusy.py`, `q2shot.py` and `oosbox.py`.
 - `oossum.py` on `checks/mksyn_oos.py`'s synthetic sets:
   - good: VALID;
-  - faults: 11 problems and 2 notes, INVALID;
-  - answers: 5 notes, with one CONFIRMED and one unconfirmed gain. Two cells test the spread's floor:
-    every A run is equal, and B is one unit of the title's resolution above A. Both must read "within
-    A's spread". They are Quake II 1024x768x16 (avg_fps, 0.1) and DOOM 3 (frames/seconds). With no
-    floor, a spread of 0 would make that one unit a CONFIRMED gain.
+  - faults: 8 problems and 2 notes, INVALID (11 before the DOOM 3 faults went with its cell);
+  - answers: 5 notes, with one CONFIRMED and one unconfirmed gain. One cell tests the spread's floor:
+    every A run is equal, and B is one unit of the title's resolution above A. It must read "within
+    A's spread". It is Quake II 1024x768x16 (avg_fps, 0.1); DOOM 3's floor case (frames/seconds) went
+    with its cell. With no floor, a spread of 0 would make that one unit a CONFIRMED gain. DOOM 3 must
+    read "DROPPED by the user" in the good and the answers set.
 - The redaction on a planted log.
 - `end_hold` both ways, through the real `gatebox.py` and `deployhold.py`, against a scratch hold
   folder.
@@ -443,7 +498,8 @@ In a clone without the DLLs, check it with `md5sum -c --ignore-missing MD5SUMS`.
 | `dryrun.txt` | the dry run's output |
 | `.gitignore` | `*.dll *.exe *.tga *.bmp ring_cfg5.txt READY dryrun/` |
 
-Tests: `tests/python/test_icd0106pgo_oos.py`, 67 tests. They run `run_step.sh` whole on stub tools:
+Tests: `tests/python/test_icd0106pgo_oos.py`, 68 tests (after the DOOM 3 drop of 2026-12-28: the DOOM 3
+run-path tests became Serious Sam ones, and two tests pin the drop itself). They run `run_step.sh` whole on stub tools:
 python3, pgrep, ps and md5sum go first on PATH, and HOME is a scratch folder. They also cover the
 bench additions both ways, the redaction, the host-side refusals, the plan and `oossum.py`'s
 synthetic sets. On 2026-12-24, 20 mutations of `run_step.sh`, the bench and `oossum.py` were run by
@@ -466,5 +522,5 @@ The promises are listed in `tests/README.md`, last section.
 - What a piece's look and ICD-log clear and fetch cost on `.124`; "Time" takes about 5 s a piece.
 - Whether `FX_LOD_BIAS=1` changes the Quake II picture enough to serve as its control.
 - `oosbox.py key` and `ssdemo` have run only against a simulated box.
-- Which DOOM 3 exe `.124` has now, 1.3 or 1.3.1. Either is accepted, as long as both arms run the
+- (Moot since DOOM 3 was dropped on 2026-12-28.) Which DOOM 3 exe `.124` has now, 1.3 or 1.3.1. Either is accepted, as long as both arms run the
   same one.

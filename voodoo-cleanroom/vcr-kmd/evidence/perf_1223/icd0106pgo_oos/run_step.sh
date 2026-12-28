@@ -10,17 +10,20 @@
 #   A = opengl32_retail_v0.1.106-plain_8b5f1da7.dll    plain 0.1.106 (8b5f1da7...), tag [voodoo-cleanroom 0.1.106]
 #   B = opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll  the in-sample PGO+LTO build (5599d4d2...), trained on
 #       .124 on cells_train.json, tag [voodoo-cleanroom 0.1.106-pgo124h]
-# THE CELLS (checks/mkcells_oos.py; oos_plan.txt names each one's demo in the library): seven, each differing
+# THE CELLS (checks/mkcells_oos.py; oos_plan.txt names each one's demo in the library): six, each differing
 # from every training cell in its demo, its mode or its title (mkcells_oos.py --check derives what each
 # cell plays from v56k_bench's own title classes and refuses one a training cell played):
 #   q2d2 Quake II demo2.dm2 1024x768x32 (demo) - q2_16 Quake II demo1.dm2 1024x768x16 (mode) - q3_640
 #   Quake III four 640x480x32 (mode) - rt_640 RtCW wolfbench 640x480x16 (mode) - tsed2 TSE auto-demo0002
 #   1024x768x32 (demo; never played by the bench on .124 before) - tfe TFE auto-demoMP0001 1024x768x16
-#   (title: never trained) - d3_1024 DOOM 3 demo1 1024x768x32 (mode). quake2d2 and serioussam2_d2 are
+#   (title: never trained). DROPPED BY THE USER 2026-12-28, before the run: d3_1024 DOOM 3 demo1 1024x768x32
+#   (mode) and its rounds d3_a1 d3_b d3_a2 - DOOM 3 (with CS:S) is abandoned on the V5 6000 (README.md,
+#   "Dropped by the user"; mkcells_oos.py DROPPED; oossum.py reports it as dropped, never as a failure).
+#   The DOOM 3 machinery below (image_of, the guid redaction, oosbox.py key) stays: with no DOOM 3 piece it
+#   never fires, and it stays tested. quake2d2 and serioussam2_d2 are
 #   v56k_bench titles added for this step (scripts/benchmarks/v56k_bench.py; tests/python/test_icd0106pgo_oos.py).
 # ROUNDS, A B A per group as the in-sample: main_a1 main_b main_a2 (Quake II both cells, Quake III, RtCW;
-#   runs a1 a2 | b1-b4 | a3 a4), then ss_a1 d3_a1 ss_b d3_b ss_a2 d3_a2 (Serious Sam TSE + TFE, DOOM 3;
-#   a1 | b1 b2 | a2). A warm-up before every title in every round (never counted). ONE PIECE = ONE CELL =
+#   runs a1 a2 | b1-b4 | a3 a4), then ss_a1 ss_b ss_a2 (Serious Sam TSE + TFE; a1 | b1 b2 | a2). A warm-up before every title in every round (never counted). ONE PIECE = ONE CELL =
 #   one v56k_aa_round invocation (pieces_<round>.txt; --only <cell> against the round's whole cells file,
 #   whose warm-up rule load_cells checks before --only filters), --stop-on-cell-failure --no-shots: so ONE
 #   LOOK before every cell, and one game image a piece (games_gone.py --mine must know it); its ICD log
@@ -72,7 +75,7 @@
 #   game running for put_back), then put the box back.
 # THE END: put_back, kmd_state.py again (kmd_after.txt), every ring kept as ring_cfg5.txt.xz (xz -k, tested;
 #   the plain ring is .gitignored), oossum.py (RESULT: VALID/INVALID; PROBLEMS void it, ANSWER NOTES are the
-#   answer). About 2 h 24 min (README.md, "Time"); the hold is 300 min (one cell a piece: hold_min gives
+#   answer). About 1 h 44 min (README.md, "Time"); the hold is 300 min (one cell a piece: hold_min gives
 #   every piece 300), refreshed before every step. Exit 1 when a step did not finish, the box was not put
 #   back as found, or oossum.py says RESULT: INVALID; a B that is slower, unconfirmed or draws another
 #   frame is the answer.
@@ -80,9 +83,9 @@
 #   CONTACT. Every piece planned through v56k_aa_round.py --dry-run and every stage's ICD choice and
 #   downgrade guard replayed (checks/icdpick_oos.py), all under ../icd0106/checks/guard.py; the selftests
 #   of games_gone.py, boxbusy.py, q2shot.py and oosbox.py; oossum.py on checks/mksyn_oos.py's synthetic sets
-#   (good: VALID; faults: 11 problems, 2 notes, INVALID; answers: 5 notes, one CONFIRMED and one
-#   unconfirmed gain, and two cells whose A runs are all equal and B one resolution unit above them read
-#   "within"); the redaction on a planted log; end_hold both ways through the real gatebox.py and
+#   (good: VALID; faults: 8 problems, 2 notes, INVALID; answers: 5 notes, one CONFIRMED and one
+#   unconfirmed gain, a cell whose A runs are all equal and B one resolution unit above them reads
+#   "within", and DOOM 3 reads "DROPPED by the user"); the redaction on a planted log; end_hold both ways through the real gatebox.py and
 #   deployhold.py against a scratch hold folder; put_back's decisions on stub tools (python3 itself a shim
 #   that refuses anything else); the preflight's host-side checks run for real and only REPORTED. It ends
 #   "DRY RUN OK" only when every check passed (dryrun/ beside it holds the plans; its stdout is dryrun.txt).
@@ -116,7 +119,7 @@ Q2S=$E/q2shot.py
 BB=scripts/fleet/boxbusy.py
 HOST=192.168.1.124
 ICDW=aa5b20e2 SYSG=d2c099dc
-CELL_MIN=40          # v56k_aa_round --cell-timeout, in minutes (the longest cell, DOOM 3 1024x768, takes ~6)
+CELL_MIN=40          # v56k_aa_round --cell-timeout, in minutes (the longest cell, TSE 1024x768, takes ~4)
 HOLD_MIN=300         # the step's autodeploy hold; a piece gets more when its cells' timeouts need it (hold_min)
 KEEP_MIN=720         # the hold KEPT when put_back left the box not as found: deployhold.MAX_MINUTES (12 h)
 GBHDIR=""            # gatebox.py --hold-dir for the hold's end; empty = deployhold's own folder (the dry run's
@@ -125,7 +128,8 @@ KEEP_HOLD=0          # set by put_back: 1 = the box is NOT as found where it mat
 HOLDBY="icd0106pgo_oos/run_step.sh pid $$"
 HOLDWHY="ICD 0.1.106 PGO out-of-sample step (perf_1223/icd0106pgo_oos/run_step.sh)"
 # the rounds in run order, round:arm - checks/mkcells_oos.py's ORDER (tests/python/test_icd0106pgo_oos.py)
-ROUNDS="main_a1:A main_b:B main_a2:A ss_a1:A d3_a1:A ss_b:B d3_b:B ss_a2:A d3_a2:A"
+# (d3_a1 d3_b d3_a2 were dropped by the user on 2026-12-28, before the run: README.md, "Dropped by the user")
+ROUNDS="main_a1:A main_b:B main_a2:A ss_a1:A ss_b:B ss_a2:A"
 ALLOW=""             # the steps v56k_bench's downgrade guard would refuse: none (icdpick_oos.py --list)
 DRY=${DRY_RUN:-0}
 STOP_WAIT=${GATE_STOP_WAIT:-180}
@@ -931,10 +935,12 @@ if [ "$DRY" = 1 ]; then
      && grep -q "Quake III four 640x480x32 .*B FASTER, confirmed" $DRYDIR/oossum_answers.txt \
      && grep -q "Serious Sam TSE demo0002 .*faster, NOT confirmed" $DRYDIR/oossum_answers.txt \
      && grep -q "^  Quake II demo1.dm2 1024x768x16 .*within A's spread" $DRYDIR/oossum_answers.txt \
-     && grep -q "^  DOOM 3 demo1 1024x768x32 .*within A's spread" $DRYDIR/oossum_answers.txt \
+     && grep -q "^  DOOM 3 demo1 1024x768x32 .*DROPPED by the user on 2026-12-28.*not a failure" $DRYDIR/oossum_answers.txt \
+     && grep -q "^  DOOM 3 demo1 1024x768x32 .*DROPPED by the user on 2026-12-28.*not a failure" $DRYDIR/oossum_good.txt \
      && grep -q "GUARD: nothing tried to leave the process (rc 0)" $DRYDIR/oossum_answers.txt; then
     echo "DRY: oossum.py on the answers set: $m answer notes, no problem, one CONFIRMED and one unconfirmed gain, the" \
-         "two floor cases (A's range 0, B one resolution unit above it) within A's spread, RESULT: VALID, exit 0"
+         "floor case (A's range 0, B one resolution unit above it) within A's spread, DOOM 3 DROPPED by the user (not" \
+         "a failure, in this set and the good one), RESULT: VALID, exit 0"
   else
     echo "!!! DRY: oossum.py on the answers set: rc $rc, $n problem line(s) of 0, $m answer note(s) of ${wanta:-?}"; DRYBAD=1
   fi

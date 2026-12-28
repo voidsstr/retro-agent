@@ -20,8 +20,14 @@ run_fps reads d3_1024 as d3 (frames/seconds) and tsed2 and tfe as tse (the note'
 v56k_bench's SeriousSam writes it for The First Encounter too); key_part, which looks for the key
 "d3", sees d3_1024 as d3 while it runs (pgosum.title_key, patched for that call and put back).
 
+DOOM 3 WAS DROPPED BY THE USER on 2026-12-28, before the run (DOOM 3 and Counter-Strike: Source are
+abandoned on the V5 6000): its cell d3_1024 is in checks/mkcells_oos.py's DROPPED, not in ROWS or ORDER.
+So this summary reads six cells, gives no speed verdict for d3_1024 and never counts its absence as a
+problem or an answer note; part 8 prints it as "DROPPED by the user". Parts 7, 7b and 7c still run (they
+find no DOOM 3 row, and an unredacted guid line anywhere in the folder is still a problem).
+
 What this file adds, because the in-sample step had no such thing:
-  2  the speed loop over this step's seven keys (pgosum.speed_part names the in-sample's seven and
+  2  the speed loop over this step's six keys (pgosum.speed_part names the in-sample's seven and
      adds a "no counted run" note for each of them): speed_verdict per key, the Quake II pair rule for
      BOTH Quake II cells (pgosum.Q2_KEY set to the key for that call: the same rule, the same title)
   4b QUAKE II FRAMES (q2shot.py, v56k_shots.py's end of demo1.dm2 at 1024x768x16): ONE picture a label
@@ -82,7 +88,7 @@ P.CONTROL = ("q3a640", "q3a640L", "q3a640r")     # A, A with FX_LOD_BIAS=1, A
 P.I4PAIR = ("q3a640L", "q3b640L")
 P.SHOT_ARM = {"q3a640": "A", "q3b640": "B", "q3a640r": "A", "rta640": "A", "rtb640": "B", "rta640r": "A",
               "q3a640L": "A", "q3b640L": "B"}
-P.CLOSE_KEYS = ("d3_1024", "tsed2", "tfe")
+P.CLOSE_KEYS = ("tsed2", "tfe")                  # d3_1024 dropped 2026-12-28 (MK.DROPPED)
 FAMILY = {"d3_1024": "d3", "tsed2": "tse", "tfe": "tse"}      # this step's keys -> pgosum's run_fps rules
 _RUN_FPS = P.run_fps
 P.run_fps = lambda key, row: _RUN_FPS(FAMILY.get(key, key), row)
@@ -114,7 +120,8 @@ GUID = re.compile(rb"guid set to (?!<redacted>)")
 
 # ---------------------------------------------------------------- 2: speed
 def speed_part(runs, notes):
-    """-> {key: verdict or None}, this step's seven keys in the plan's order (pgosum.speed_verdict each)"""
+    """-> {key: verdict or None}, this step's six keys in the plan's order (pgosum.speed_verdict each);
+    MK.DROPPED's keys are not timed and get no verdict (part 8 names them)"""
     print("\n== 2. SPEED: B against A (A's runs before and after B's); the answer")
     print(f"  rule (pgosum.speed_verdict, unchanged): A's spread = max(A's range, the title's resolution). B is"
           f" SLOWER when mean(A) - mean(B) > that spread; FASTER only when CONFIRMED: mean(B) - mean(A) >"
@@ -299,7 +306,8 @@ def d3exe_part(every, problems):
         if P.title_key(name) == "d3_1024" and row:
             seen[(row.get("game_md5") or "").lower()].append(f"{rnd}/{name}")
     if not seen:
-        print("  no DOOM 3 row")
+        print("  no DOOM 3 row" + (" (the DOOM 3 cell was dropped by the user before the run: not a problem)"
+                                  if "d3_1024" in MK.DROPPED else ""))
     for md5, cells in seen.items():
         print(f"  DOOM3.exe {md5 or '?'} = {D3_EXES.get(md5, 'NOT an exe this step knows')}: {len(cells)} cell(s)")
         if md5 not in D3_EXES:
@@ -339,6 +347,9 @@ def answer_part(speed, frames, q2frame):
         pic = ("frames not compared in this step (README.md, \"Frames\")" if fr is None else
                {"SAME": "the same frame", "DIFFERS": "a DIFFERENT frame"}.get(pics.get(fr), "no frame verdict"))
         print(f"  {NAME[key]:38s} [{MK.ROWS[key][4]:5s}] {sp}; {pic}")
+    for key, (row, when, who, why) in MK.DROPPED.items():
+        print(f"  {NAME[key]:38s} [{row[4]:5s}] DROPPED by {who} on {when}, before the run ({why}): not run, no"
+              f" verdict - not a failure")
     print("  ([axis] = what differs from the training's nearest cell, oos_plan.txt. A MODE cell runs a training"
           " demo at another size or depth through mostly the same code: weaker evidence that the profile"
           " generalises than a DEMO or TITLE cell. The answer stands only with RESULT: VALID below; the ANSWER"

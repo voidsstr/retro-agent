@@ -8,7 +8,8 @@ The step times the in-sample step's PGO+LTO build (B, 0.1.106-pgo124h 5599d4d2) 
 - the two bench titles the step adds to scripts/benchmarks/v56k_bench.py (quake2d2: demo2.dm2, with a
   map check; serioussam2_d2: TSE's auto-demo0002) and the leftover-copy refusal for Serious Sam's
   default demo - each both ways, the old titles unchanged;
-- DOOM 3's "guid set to" redaction (CRLF kept, read back);
+- DOOM 3's "guid set to" redaction (CRLF kept, read back) - kept although the DOOM 3 cell was dropped by
+  the user on 2026-12-28 (before the run), and that drop itself: no d3 round, oossum.py names it dropped;
 - the host-side refusals (another job's process, never this step);
 - run_step.sh itself, RUN on stub tools: python3, pgrep, ps and md5sum first on PATH, HOME a scratch
   folder - the python3 stub never runs a script, so nothing can reach a box or a real hold;
@@ -82,7 +83,32 @@ def test_the_rounds_are_mkcells_oos_order_a_b_a_with_their_arms():
     rounds = re.search(r'^ROUNDS="([^"]*)"$', STEP, re.M).group(1).split()
     assert rounds == [f"{r}:{MK.ROUNDS[r][0]}" for r in MK.ORDER]
     arms = [r.split(":")[1] for r in rounds]
-    assert arms == ["A", "B", "A", "A", "A", "B", "B", "A", "A"]     # main A B A; then ss/d3 A B A each
+    assert arms == ["A", "B", "A", "A", "B", "A"]     # main A B A; then ss A B A (d3 dropped 2026-12-28)
+
+
+def test_doom3_is_dropped_by_the_user_not_planned_and_reported_as_dropped():
+    """2026-12-28, before the run: the user abandoned DOOM 3 (and CS:S) on the V5 6000. d3_1024 is in
+    mkcells_oos.DROPPED, in no round, no cells/pieces file, no ROUNDS entry; oos_plan.txt names it as
+    dropped; --check refuses a stale cells_d3_*/pieces_d3_* file beside the plan"""
+    assert "d3_1024" not in MK.ROWS and "d3_1024" in MK.DROPPED
+    assert MK.DROPPED["d3_1024"][1:3] == ("2026-12-28", "the user")
+    assert not any(r.startswith("d3_") for r in MK.ORDER) and not any(r.startswith("d3_") for r in MK.ROUNDS)
+    assert "d3_" not in re.search(r'^ROUNDS="([^"]*)"$', STEP, re.M).group(1)
+    assert not list(OOS.glob("cells_d3_*")) and not list(OOS.glob("pieces_d3_*"))
+    assert re.search(r"^# DROPPED 2026-12-28 by the user, before the run: d3_1024 ",
+                     (OOS / "oos_plan.txt").read_text(), re.M)
+    assert "Dropped by the user" in (OOS / "README.md").read_text()
+
+
+def test_mkcells_check_refuses_a_stale_dropped_round_file(tmp_path):
+    for f in OOS.iterdir():
+        if f.is_file() and (f.name.startswith(("cells_", "pieces_")) or f.name == "oos_plan.txt"):
+            (tmp_path / f.name).write_bytes(f.read_bytes())
+    rc, out = _guarded(OOS / "checks" / "mkcells_oos.py", "--check", tmp_path)
+    assert rc == 0, out
+    (tmp_path / "cells_d3_a1.json").write_text("[]\n")
+    rc, out = _guarded(OOS / "checks" / "mkcells_oos.py", "--check", tmp_path)
+    assert rc == 1 and "cells_d3_a1.json is not part of the plan" in out, out
 
 
 def test_every_piece_starts_one_game_image_and_image_of_is_mkcells_image():
@@ -145,7 +171,7 @@ def test_every_piece_is_one_cell_named_after_it_so_one_look_comes_before_every_c
         assert (OOS / f"pieces_{rnd}.txt").read_text().splitlines() == [f"{c} - {c}" for c in cells], rnd
         assert MK.pieces(rnd) == [(c, 0, [c]) for c in cells], rnd
         total += len(cells)
-    assert total == 65                                   # 44 main, 14 Serious Sam, 7 DOOM 3
+    assert total == 58                                   # 44 main, 14 Serious Sam (7 DOOM 3 dropped 2026-12-28)
     # the bench's own rule still holds on the whole file: a title's first cell in a round is its warm-up
     for rnd in MK.ORDER:
         first = {}
@@ -398,13 +424,17 @@ def test_oossum_on_the_synthetic_sets(tmp_path, kind, rc, problems, notes):
         assert re.search(r"^  Serious Sam TSE demo0002 .*faster, NOT confirmed", out, re.M)
         # THE FLOOR (review 2026-12-24): every A run equal, B one unit of the title's resolution above - with
         # no floor A's spread is 0 and one unit is a CONFIRMED gain. Quake II's resolution is the printed
-        # avg_fps' 0.1, DOOM 3's its frames/seconds' (one unit of the seconds plus one frame)
-        for name, key in (("Quake II demo1.dm2 1024x768x16", "q2_16"), ("DOOM 3 demo1 1024x768x32", "d3_1024")):
+        # avg_fps' 0.1 (DOOM 3's floor case went with its cell, dropped by the user 2026-12-28)
+        for name, key in (("Quake II demo1.dm2 1024x768x16", "q2_16"),):
             line = re.search(rf"^  {re.escape(name)} .*$", out, re.M).group(0)
             assert "within A's spread" in line and "confirmed" not in line.lower(), line
             row = re.search(rf"^  {key} +A mean .*$", out, re.M).group(0)
             assert "(range 0.000," in row and "-> within A's spread" in row, row
         assert "resolution 0.100, spread used 0.100" in re.search(r"^  q2_16 .*$", out, re.M).group(0)
+    # DOOM 3, dropped by the user before the run: named as dropped in every set, never a problem or a note
+    line = re.search(r"^  DOOM 3 demo1 1024x768x32 .*$", out, re.M).group(0)
+    assert "DROPPED by the user on 2026-12-28" in line and "not a failure" in line, line
+    assert "d3_1024" not in "".join(re.findall(r"^  (?:!!!|>>>) .*$", out, re.M))
 
 
 @pytest.mark.parametrize("tool,args", [("q2shot.py", ["--selftest"]), ("oosbox.py", ["--selftest"])])
@@ -494,15 +524,15 @@ def test_the_recorded_dry_run_is_whole():
     for tool in ("games_gone.py", "boxbusy.py", "q2shot.py", "oosbox.py"):
         assert re.search(rf"^DRY selftest - {re.escape(tool)}: .*: ok, nothing left the process$", txt, re.M), tool
     n_steps = sum(len(MK.pieces(r)) for r in MK.ORDER) + 12          # every piece (= cell) and every picture
-    assert n_steps == 77
+    assert n_steps == 70
     for line in (f"DRY: the step's {n_steps} steps are icdpick_oos.py --list's plan in its order",
                  "DRY icdpick_oos.py refuses V56K_ALLOW_ICD_DOWNGRADE=1 where no stage needs it",
                  "DRY icdpick_oos.py refuses arm A's DLL for a B step: ok",
                  "DRY: every piece starts one game image",
-                 "DRY: oossum.py reports every planted fault (11 problem lines, 2 answer notes",
+                 "DRY: oossum.py reports every planted fault (8 problem lines, 2 answer notes",
                  "DRY: oossum.py on the answers set: 5 answer notes, no problem, one CONFIRMED and one unconfirmed"
-                 " gain, the two floor cases (A's range 0, B one resolution unit above it) within A's spread,"
-                 " RESULT: VALID, exit 0",
+                 " gain, the floor case (A's range 0, B one resolution unit above it) within A's spread, DOOM 3"
+                 " DROPPED by the user (not a failure, in this set and the good one), RESULT: VALID, exit 0",
                  "DRY redact on a planted DOOM 3 log: ok",
                  "DRY end_hold (the real gatebox.py + deployhold.py, a scratch hold folder): ok",
                  "DRY put_back + end_hold on stub tools: ok - 15 cases",
@@ -690,7 +720,8 @@ def _shot_calls():
     return calls
 
 
-PUT_BACK_OK = ["gatebox_hold:60", "games_gone:none", "boxbusy", "restore_icd:0.1.100", "oosbox_key",
+# no oosbox_key: no DOOM 3 piece runs since DOOM 3 was dropped by the user (2026-12-28)
+PUT_BACK_OK = ["gatebox_hold:60", "games_gone:none", "boxbusy", "restore_icd:0.1.100",
                "oosbox_ssdemo", "box_state", "local_glides_oos"]
 END_OK = ["kmd_state", "oossum", "gatebox_release"]
 
@@ -709,7 +740,7 @@ def test_run_step_on_stub_tools_an_idle_box_runs_the_whole_step_in_order_and_loo
     starts = [k for k, c in enumerate(calls)
               if c.startswith(("v56k_aa_round:", "xshot:", "q2shot:")) or re.match(r"restore_icd:[0-9a-f]{8}$", c)]
     n_pieces = sum(len(MK.pieces(r)) for r in MK.ORDER)
-    assert n_pieces == 65 and len(starts) == n_pieces + 3 + 12
+    assert n_pieces == 58 and len(starts) == n_pieces + 3 + 12
     for k in starts:
         j = k - 1
         while calls[j] == "icdlog_clear":
@@ -810,19 +841,20 @@ def test_run_step_on_stub_tools_refuses_before_it_holds_or_reads_the_box(step, s
     assert calls == want and looks == ""
 
 
-def test_run_step_a_failed_doom3_piece_leaves_its_game_to_close_and_checks_key_and_demo_copy(step):
-    """the bench did not end 0, so its DOOM 3 may still run: put_back passes --mine doom3.exe, then checks
-    the CD key (a DOOM 3 piece ran) and the Serious Sam demo copy (ss_a1 ran before it); the box as found:
-    the hold released, the exit 1"""
-    n_before = sum(len(MK.pieces(r)) for r in MK.ORDER[:MK.ORDER.index("d3_a1")])
+def test_run_step_a_failed_serious_sam_piece_leaves_its_game_to_close_and_checks_the_demo_copy(step):
+    """the bench did not end 0, so its Serious Sam may still run: put_back passes --mine serioussam.exe, then
+    checks the Serious Sam demo copy - and never the CD key (DOOM 3 was dropped by the user 2026-12-28: no
+    DOOM 3 piece runs); the box as found: the hold released, the exit 1"""
+    n_before = sum(len(MK.pieces(r)) for r in MK.ORDER[:MK.ORDER.index("ss_b")])
     rc, out, calls, d3, looks = step(SIM_V56K_AA_ROUND=",".join(["0"] * n_before + ["1"]))
     assert rc == 1, out[-3000:]
     runs = [c for c in calls if c.startswith("v56k_aa_round:")]
-    assert len(runs) == n_before + 1 and runs[-1] == "v56k_aa_round:d3_1024_warm"
-    assert "!!! round d3_a1 did not finish" in out
+    assert len(runs) == n_before + 1 and runs[-1] == "v56k_aa_round:tsed2_warm"
+    assert "!!! round ss_b did not finish" in out
     assert not any(c.startswith(("xshot", "q2shot", "framecmp")) for c in calls)
-    assert calls[-11:] == ["gatebox_hold:60", "games_gone:doom3.exe", "boxbusy", "restore_icd:0.1.100",
-                           "oosbox_key", "oosbox_ssdemo", "box_state", "local_glides_oos"] + END_OK
+    assert calls[-10:] == ["gatebox_hold:60", "games_gone:serioussam.exe", "boxbusy", "restore_icd:0.1.100",
+                           "oosbox_ssdemo", "box_state", "local_glides_oos"] + END_OK
+    assert "oosbox_key" not in calls and "oosbox.py key" not in out
 
 
 def test_run_step_stopped_before_serious_sam_checks_neither_key_nor_demo_copy(step):
@@ -862,10 +894,9 @@ PUT_BACK_BUSY = ["gatebox_hold:60", "games_gone:none", "boxbusy", "box_state", "
 @pytest.mark.parametrize("start,label,ran", [
     ("v56k_aa_round:q3_640_b2", "piece main_b/q3_640_b2", False),
     ("v56k_aa_round:tfe_b1", "piece ss_b/tfe_b1", True),
-    ("v56k_aa_round:d3_1024_b1", "piece d3_b/d3_1024_b1", True),
     ("xshot:q3b640", "shot q3b640", True),
     ("q2shot:q2b", "q2shot q2b", True),
-], ids=["a main piece", "a Serious Sam piece", "a DOOM 3 piece", "a trishot frame", "a Quake II frame"])
+], ids=["a main piece", "a Serious Sam piece", "a trishot frame", "a Quake II frame"])
 def test_run_step_a_busy_look_before_a_piece_or_picture_stops_the_step_there(step, start, label, ran):
     """review 2026-12-24: no test showed that a busy look before a piece or a picture stops the step -
     `look "piece $rnd/$pc" || true`, `look "shot $label" || true` and `look "q2shot $label" || true` all
@@ -881,8 +912,9 @@ def test_run_step_a_busy_look_before_a_piece_or_picture_stops_the_step_there(ste
     assert "the hold is KEPT for 720 min" in out
     recs = re.findall(r"^== before (.*) \d\d:\d\d:\d\d \(exit (\d+)\)$", looks, re.M)
     assert len(recs) == k + 1 and recs[-1] == (label, "1") and all(e == "0" for _w, e in recs[:-1]), recs[-3:]
-    for what in ("key", "ssdemo"):                     # a DOOM 3 / Serious Sam piece ran before it: said, not run
-        assert (f"!!! oosbox.py {what} NOT run: someone else is using .124" in out) == ran, what
+    # a Serious Sam piece ran before it: said, not run; the CD key never (no DOOM 3 piece: dropped 2026-12-28)
+    assert ("!!! oosbox.py ssdemo NOT run: someone else is using .124" in out) == ran
+    assert "oosbox.py key" not in out
 
 
 @pytest.mark.parametrize("swap,at,start,after,label,arm", [
@@ -921,35 +953,31 @@ def test_run_step_someone_elses_game_is_never_closed_and_nothing_is_written(step
     assert "oosbox.py key NOT run" not in out                  # no DOOM 3 piece ran: nothing to say
 
 
-def test_run_step_someone_elses_game_after_doom3_ran_leaves_key_and_demo_copy_unchecked_and_says_so(step):
-    """a DOOM 3 piece fails, and at the put-back games_gone.py exits 4 (a game the step did not start): nothing
-    is closed, the ICD is not put back, and neither oosbox.py check runs - each says so; the hold KEPT"""
-    n_before = sum(len(MK.pieces(r)) for r in MK.ORDER[:MK.ORDER.index("d3_a1")])
-    rc, out, calls, d3, looks = step(SIM_V56K_AA_ROUND=",".join(["0"] * n_before + ["1"]), SIM_GAMES_GONE="0,4")
+def test_run_step_someone_elses_game_after_serious_sam_ran_leaves_the_demo_copy_unchecked_and_says_so(step):
+    """a Serious Sam piece fails, and at the put-back games_gone.py exits 4 (a game the step did not start):
+    nothing is closed, the ICD is not put back, and the demo-copy check does not run - it says so; the hold
+    KEPT (the CD key check is not mentioned: no DOOM 3 piece ran, DOOM 3 was dropped 2026-12-28)"""
+    n_before = sum(len(MK.pieces(r)) for r in MK.ORDER[:MK.ORDER.index("ss_b")])
+    # games_gone.py: 0 before ss_a1's and ss_b's system ICD, then 4 at the put-back
+    rc, out, calls, d3, looks = step(SIM_V56K_AA_ROUND=",".join(["0"] * n_before + ["1"]), SIM_GAMES_GONE="0,0,4")
     assert rc == 1, out[-3000:]
-    assert calls[-7:] == ["gatebox_hold:60", "games_gone:doom3.exe", "box_state", "local_glides_oos", "kmd_state",
-                          "oossum", "gatebox_hold:720"]
+    assert calls[-7:] == ["gatebox_hold:60", "games_gone:serioussam.exe", "box_state", "local_glides_oos",
+                          "kmd_state", "oossum", "gatebox_hold:720"]
     assert not any(c.startswith(("oosbox", "restore_icd:0.1.100")) for c in calls), calls
-    for what in ("key", "ssdemo"):
-        assert f"!!! oosbox.py {what} NOT run: someone else is using .124" in out, what
+    assert "!!! oosbox.py ssdemo NOT run: someone else is using .124" in out
+    assert "oosbox.py key" not in out
     assert "the hold is KEPT for 720 min" in out
 
 
-def test_run_step_redacts_doom3s_guid_line_in_every_doom3_file_on_the_real_path(step):
+def test_run_step_never_runs_the_dropped_doom3_cell_on_the_real_path(step):
+    """DOOM 3 was dropped by the user (2026-12-28): the whole step on stub tools starts no DOOM 3 cell and
+    leaves no DOOM 3 file (the stub would write a guid line into one); the redaction stays tested above"""
     guid = "Zr\\9qrR"
     rc, out, calls, d3, looks = step(SIM_D3_GUID=guid, SIM_ICDLOG_GUID="Qr7")
     assert rc == 0, out[-3000:]
-    logs = {k: v for k, v in d3.items() if k.endswith(".log")}
-    game = [k for k in logs if k.endswith("doom3-retrogl_1024x768_32_cfg5.log")]
-    pieces = [k for k in logs if re.match(r"round_d3_\w+/d3_1024_\w+\.log$", k)]
-    icd = [k for k in logs if k.startswith("icdlog_d3_")]
-    assert len(game) == 7 and len(pieces) == 7 and len(icd) == 7, sorted(logs)
-    for k in game:
-        assert logs[k] == b"a\r\nguid set to <redacted>\r\nb\r\n", k
-    for k in pieces + icd:
-        assert b"guid set to <redacted>\r\n" in logs[k] and b"Qr7" not in logs[k] and guid.encode() not in logs[k], k
-    assert guid not in out and "Qr7" not in out
-    assert "UNREDACTED" not in calls, "a DOOM 3 piece's files were left unredacted until the end path"
+    assert not any("d3_1024" in c or "doom3" in c for c in calls), [c for c in calls if "d3" in c]
+    assert d3 == {}, sorted(d3)
+    assert guid not in out and "Qr7" not in out and "UNREDACTED" not in calls
 
 
 # --------------------------------------------------------------------------------------- the step's text
@@ -1015,7 +1043,8 @@ def test_md5sums_lists_the_arms_first_then_every_text_file_of_the_step():
     lines = [x for x in (OOS / "MD5SUMS").read_text().splitlines() if x.strip() and not x.startswith("#")]
     names = [x.split(None, 1)[1].strip().lstrip("*") for x in lines]
     assert names[:2] == ARM_FILES and len(names) == len(set(names))
-    assert sorted(names[2:]) == sorted(_own_files()), sorted(set(names[2:]) ^ _own_files())
+    # before a run: exactly the step's own files; after it, MD5SUMS also pins the committed evidence
+    assert _own_files() <= set(names[2:]), sorted(_own_files() - set(names[2:]))
     assert set(names) - set(ARM_FILES) <= set(_committable())             # every text file it pins is committable
     for line in lines:
         md5, name = line.split(None, 1)

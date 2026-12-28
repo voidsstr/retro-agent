@@ -6,18 +6,20 @@ under <out>. Nothing here talks to the box.
 
     python3 checks/mksyn_oos.py <out> [good|faults|answers]
 
-good: the nine rounds of checks/mkcells_oos.py (its cells and pieces files, copied), every cell a REAL .124
+DOOM 3 WAS DROPPED BY THE USER on 2026-12-28, before the run (mkcells_oos.py's DROPPED): the sets hold
+no DOOM 3 cell, and the three DOOM 3 faults (another DOOM3.exe, an unredacted guid line, a CD key not
+put back) and DOOM 3's floor case went with it. oossum.py must read the six remaining cells and name
+d3_1024 as dropped by the user in every set, never as a problem or an answer note.
+
+good: the six rounds of checks/mkcells_oos.py (its cells and pieces files, copied), every cell a REAL .124
 row of the same title and mode (TEMPLATES: Quake II 1024x768x16 and x32, Quake III 640x480x32, RtCW
-640x480x16, Serious Sam TSE, The First Encounter's auto-demoMP0001 at 1024x768x16, DOOM 3 1024x768x32 -
+640x480x16, Serious Sam TSE, The First Encounter's auto-demoMP0001 at 1024x768x16 -
 none has a row of demo2.dm2 or auto-demo0002, which never ran) with: icd_md5 = the round's arm (A
 8b5f1da7..., B 5599d4d2...), glide3x_md5 = d2c099dc..., status ok, the stamp a synthetic clock (a minute
 a cell in the plan's order) and the fps SET from GOOD_FPS - synthetic numbers, the row's other fields
-real. Serious Sam's fps is its note's "N frames in S s" (S kept, N set), DOOM 3's frames/seconds
-(frames kept, seconds set); DOOM 3's row note is emptied (the template's is a FORCE close). Beside each
-row: a real versions.json with this step's kernel pair (KMD) in files.vcr_display/vcr_miniport, and
-for DOOM 3 a synthetic game log whose "guid set to" line is redacted (the template's is not: it is
-never copied). The ICD logs are real .124 logs: per piece (every piece is one cell, so one log a cell),
-the 0106q gate's per-round logs; per shot, the xstrips gate's shot logs. The Serious Sam and DOOM 3
+real. Serious Sam's fps is its note's "N frames in S s" (S kept, N set). Beside each
+row: a real versions.json with this step's kernel pair (KMD) in files.vcr_display/vcr_miniport. The ICD logs are real .124 logs: per piece (every piece is one cell, so one log a cell),
+the 0106q gate's per-round logs; per shot, the xstrips gate's shot logs. The Serious Sam
 pieces get the 0106q gate's rings. Shots:
 the xstrips gate's real frozen frames, laid out as the in-sample mksyn.py lays them (q3o32 / q3x32 /
 q3o32b, rto16 / rtx16 / rto16, the control q3s32). Quake II pictures: three real end-of-demo pictures
@@ -27,7 +29,7 @@ step's x16 name) as q2a, q2b, q2ar - they differ in 0-30 px exactly and in none 
 kmd_before.txt and kmd_after.txt hold kmd_state.py's lines for today's pair.
 Expected: RESULT: VALID, no problem, no answer note, exit 0.
 
-faults: good, then eleven planted faults. oossum.py must report exactly EXPECTED_FAULT_LINES (11)
+faults: good, then eight planted faults. oossum.py must report exactly EXPECTED_FAULT_LINES (8)
 problem lines (!!!) and EXPECTED_FAULT_NOTES (2) answer notes (>>>), RESULT: INVALID, exit 1:
   1 a B Quake II demo2 cell (q2d2_b3) that loaded A's ICD; Quake II's pair rule then has 4 A and 3 B
     runs                                                                         1 problem, 1 note
@@ -37,10 +39,7 @@ problem lines (!!!) and EXPECTED_FAULT_NOTES (2) answer notes (>>>), RESULT: INV
   5 a Quake II picture whose game log names the A build (q2b)                   1 problem
   6 the kernel pair read after the step differs from the one before (vcrdd.dll) 1 problem
   7 a cell without its versions.json (rt_640_a3)                                 1 problem
-  8 a DOOM 3 cell that ran the other DOOM3.exe (d3_1024_b2: 1.3.1 among 1.3)     1 problem
-  9 a DOOM 3 game log whose "guid set to" line was not redacted (d3_1024_a2)     1 problem
- 10 a DOOM 3 row whose CD key the bench could NOT put back (d3_1024_b1)          1 problem
- 11 a TSE cell whose glide3x md5 is not the box's (tsed2_b1)                     1 problem
+  8 a TSE cell whose glide3x md5 is not the box's (tsed2_b1)                     1 problem
 
 answers: good, then what the answer may say without the step being wrong: Quake III 640's B runs a
 CONFIRMED gain (146.5 146.6 146.5 146.6 against A 145.1 145.3 145.2 145.1: 6.87x A's spread, every B
@@ -49,10 +48,10 @@ RtCW 640 B slower (107.6 107.7 107.6 107.7 against A's mean 108.25); Quake II de
 pair by -0.31 % (the pair rule) and beyond A's spread; a Quake II B picture with a 16x16 block raised
 (DIFFERS); a Quake III B shot that is the LOD-bias frame (q3s32: DIFFERS). And THE FLOOR of A's spread
 (the title's resolution, pgosum.speed_verdict's `floor`): Quake II 1024x768x16 with every A run 173.1
-and every B run 173.2 - A's range is 0, B is one unit of the printed fps higher - and DOOM 3 with both
-A runs 2148 frames in 226.1 s and both B runs in 226.0 s (one unit of the seconds). Both must read
-"within A's spread": with no floor, a range of 0 would make one unit a CONFIRMED gain (every B run above
-every A run). oossum.py must report no problem and exactly EXPECTED_ANSWER_NOTES (5) answer notes,
+and every B run 173.2 - A's range is 0, B is one unit of the printed fps higher. It must read "within
+A's spread": with no floor, a range of 0 would make one unit a CONFIRMED gain (every B run above every
+A run). (DOOM 3's floor case, one unit of its seconds, went with the DOOM 3 cell on 2026-12-28.)
+oossum.py must report no problem and exactly EXPECTED_ANSWER_NOTES (5) answer notes,
 RESULT: VALID, exit 0.
 """
 import csv
@@ -77,16 +76,14 @@ TAGS = {"A": "0.1.106", "B": "0.1.106-pgo124h"}
 GLIDE = "d2c099dcec69fad30b6aace6d3eecf5f"
 KMD = {"vcr_display": ("C:\\WINDOWS\\system32\\vcrdd.dll", "52818d769bdde94bdadcb96c943771f8", "140670"),
        "vcr_miniport": ("C:\\WINDOWS\\system32\\drivers\\vcrmp.sys", "acded001a9557f87e8ff8891c2590913", "138035")}
-D3_13, D3_131 = "7cd77c22b38c223ef1047083e374875a", "aeb70394c2fb93a8d16b727c66fcaf38"
 TEMPLATES = {"q2d2": EV / "perf_1223/icd0106pgo/round_main_a2/q2rt/q2_32_a3",
              "q2_16": EV / "perf_1221/icd0105_xstrips/round_xs_main/q2_o1",
              "q3_640": EV / "perf_1220/asmquake/ab_quake/q3_c_640_b",
              "rt_640": EV / "perf_1221/icd0105_xstrips/round_xs_rt/rt640_o3",
              "tsed2": EV / "perf_1223/icd0106pgo/round_tse_a2/all/tse_a2",
-             "tfe": EV / "perf_1215/reinventfx/tfe_mp1_cfg5/ss1mp_1024x16",
-             "d3_1024": EV / "perf_1219/icd0100/round_0100/d3_0100_unset_1024"}
+             "tfe": EV / "perf_1215/reinventfx/tfe_mp1_cfg5/ss1mp_1024x16"}
 VERSIONS = Q / "round_main_a1" / "q2_32_a1" / "versions.json"
-FAMILY = {"d3_1024": "d3", "tsed2": "tse", "tfe": "tse"}
+FAMILY = {"tsed2": "tse", "tfe": "tse"}
 NOTE_FRAMES = re.compile(r"(\d+) frames in ([\d.]+) s")
 CLOCK = "2026-12-25T00:00:00Z"
 # counted runs in time order: the main keys a1 a2 | b1 b2 b3 b4 | a3 a4, the others a1 | b1 b2 | a2
@@ -96,16 +93,14 @@ GOOD_FPS = {"q2d2": (160.1, 160.3, 160.2, 160.4, 160.3, 160.2, 160.2, 160.4),
             "q3_640": (145.1, 145.3, 145.2, 145.2, 145.4, 145.3, 145.2, 145.1),
             "rt_640": (108.1, 108.4, 108.3, 108.2, 108.5, 108.2, 108.2, 108.3),
             "tsed2": (50.20, 50.25, 50.24, 50.27),
-            "tfe": (75.10, 75.20, 75.25, 75.30),
-            "d3_1024": (9.50, 9.51, 9.51, 9.52)}
+            "tfe": (75.10, 75.20, 75.25, 75.30)}
 ANSWER_FPS = {"q3_640": {"b1": 146.5, "b2": 146.6, "b3": 146.5, "b4": 146.6},       # a confirmed gain
               "tsed2": {"b1": 50.40, "b2": 50.45},                                  # faster, not confirmed
               "rt_640": {"b1": 107.6, "b2": 107.7, "b3": 107.6, "b4": 107.7},       # slower
               "q2d2": {"b1": 159.6, "b2": 159.8, "b3": 159.7, "b4": 159.9},         # slower, every pair
               # the floor: A's range 0, B one unit of the resolution higher - within, never a confirmed gain
               "q2_16": {"a1": 173.1, "a2": 173.1, "a3": 173.1, "a4": 173.1,         # avg_fps: one unit = 0.1
-                        "b1": 173.2, "b2": 173.2, "b3": 173.2, "b4": 173.2},
-              "d3_1024": {"a1": 9.50, "a2": 9.50, "b1": 9.505, "b2": 9.505}}        # 2148 frames in 226.1 s / 226.0 s
+                        "b1": 173.2, "b2": 173.2, "b3": 173.2, "b4": 173.2}}
 SHOTS = {"q3a640": ("q3o32", "A"), "q3b640": ("q3x32", "B"), "q3a640r": ("q3o32b", "A"),
          "rta640": ("rto16", "A"), "rtb640": ("rtx16", "B"), "rta640r": ("rto16", "A"),
          "q3a640L": ("q3s32", "A"), "q3b640L": ("q3s32", "B")}
@@ -113,10 +108,9 @@ Q2SHOTS = {"q2a": ("shot_quake2_m0_1", "A"), "q2b": ("shot_quake2_m0_2", "B"), "
            "q2aL": ("shot_quake2_m0_1", "A")}
 Q2_SRC = "quake2_1024x768x32_cfg5_4chip-noaa.png"
 Q2_PNG = "quake2_1024x768x16_cfg5_4chip-noaa.png"
-LOGSRC = {"main": Q / "icdlog_main_a1.log", "ss": Q / "icdlog_tse_a1.log", "d3": Q / "icdlog_d3_a1.log"}
-RINGSRC = {"ss": Q / "round_tse_a1" / "ring_cfg5.txt", "d3": Q / "round_d3_a1" / "ring_cfg5.txt"}
-D3LOG = "doom3-retrogl_1024x768_32_cfg5.log"
-EXPECTED_FAULT_LINES = 11       # faults: problem lines (!!!)
+LOGSRC = {"main": Q / "icdlog_main_a1.log", "ss": Q / "icdlog_tse_a1.log"}
+RINGSRC = {"ss": Q / "round_tse_a1" / "ring_cfg5.txt"}
+EXPECTED_FAULT_LINES = 8       # faults: problem lines (!!!)
 EXPECTED_FAULT_NOTES = 2        # faults: answer notes (>>>)
 EXPECTED_ANSWER_NOTES = 5       # answers: answer notes (>>>), and no problem
 
@@ -147,10 +141,6 @@ def fps_fields(key, row, fps):
         n = round(fps * s)
         return {"notes": notes[:m.start()] + f"{n} frames in {m.group(2)} s" + notes[m.end():],
                 "avg_fps": f"{n / s:.1f}"}
-    if fam == "d3":
-        frames = int(row["frames"])
-        secs = f"{frames / fps:.1f}"
-        return {"seconds": secs, "avg_fps": f"{frames / float(secs):.1f}"}
     return {"avg_fps": f"{fps:.1f}"}
 
 
@@ -168,7 +158,7 @@ def stamp(i):
 
 
 def family_of(rnd):
-    return rnd.split("_", 1)[0]               # main / ss / d3
+    return rnd.split("_", 1)[0]               # main / ss
 
 
 def kmd_text(display_md5=None):
@@ -187,11 +177,6 @@ def versions_json(path):
     for k, (p, md5, size) in KMD.items():
         files[k] = {"path": p, "size": size, "md5": md5}
     path.write_text(json.dumps(d, indent=1) + "\n")
-
-
-def d3_log(path, guid="<redacted>"):
-    path.write_text("--------- Initializing File System ----------\nCurrent search path:\n  C:/Games/Doom3/base\n"
-                    f"guid set to {guid}\n--------- Game Map Shutdown ----------\nshutdown terminal support\n")
 
 
 def cell_dir(out, rnd, cell):
@@ -235,15 +220,10 @@ def good(out, table=None):
                 key = mk.key_of(cell)
                 run = cell.rsplit("_", 1)[1]
                 row = dict(tmpl[key])
-                if key == "d3_1024":
-                    row["notes"] = ""
-                    row["game_md5"] = D3_13
                 d = out / f"round_{rnd}" / piece / cell
                 write_row(d / "results.csv", row, icd_md5=MD5[arm], glide3x_md5=GLIDE, status="ok", stamp=stamp(i),
                           **fps_fields(key, row, run_fps_of(key, run, table)))
                 versions_json(d / "versions.json")
-                if key == "d3_1024":
-                    d3_log(d / D3LOG)
                 i += 1
             shutil.copy(LOGSRC[fam], out / f"icdlog_{rnd}_{piece}.log")
             if fam in RINGSRC:
@@ -282,11 +262,8 @@ def faults(out):
         f"GL_VERSION: 1.2 Mesa 6.2.2 [voodoo-cleanroom {TAGS['A']}]\n")
     (out / "kmd_after.txt").write_text(kmd_text(display_md5="f8364ee63bf1341166534e4190058760"))  # 6
     (cell_dir(out, "main_a2", "rt_640_a3") / "versions.json").unlink()                         # 7
-    set_row(out, "d3_b", "d3_1024_b2", game_md5=D3_131, game_size="5836800")                  # 8
-    d3_log(cell_dir(out, "d3_a2", "d3_1024_a2") / D3LOG, guid="SYNTHETIC0GUID")                # 9
-    set_row(out, "d3_b", "d3_1024_b1", notes="base\\doomkey could NOT be put back from the library")  # 10
-    set_row(out, "ss_b", "tsed2_b1", glide3x_md5="07c96fd9035cbe325a7b4d188b23ff37")           # 11
-    print(f"mksyn_oos: eleven faults planted ({EXPECTED_FAULT_LINES} problem lines and {EXPECTED_FAULT_NOTES}"
+    set_row(out, "ss_b", "tsed2_b1", glide3x_md5="07c96fd9035cbe325a7b4d188b23ff37")           # 8
+    print(f"mksyn_oos: eight faults planted ({EXPECTED_FAULT_LINES} problem lines and {EXPECTED_FAULT_NOTES}"
           f" answer notes expected)")
 
 
