@@ -4171,3 +4171,26 @@ def test_every_ue1_and_cs16_prepare_stages_or_clears_the_local_glide(bench):
         src = inspect.getsource(cls.prepare)
         assert "_stage_glide(box)" in src, cls.__name__
     assert "_stage_local_glide(box, self.local_glide_dir, self.local_glide)" in inspect.getsource(bench.CS16.identify)
+
+
+def test_serious_sam_takes_a_cvar_into_its_script_for_the_refresh_it_cannot_set(bench):
+    """2026-12-28, .124 (perf_1228/matrix_gaps): TSE at 1600x1200x16 and 1280x1024x16 asked the
+    driver for the launcher's persisted 100 Hz (gap_iRefreshRate = FR_SE1HZ), got
+    DISP_CHANGE_BADMODE and ran its 640x480 recovery mode, which verify_mode refuses
+    (wrong-mode). A cell can now state the rate: --cvar gap_iRefreshRate=0 becomes one more line
+    of the run's own +script (it runs after Game_startup.ini, so it wins), tagged on the row."""
+    t = bench.TITLES["serioussam2"]()
+    assert t.takes_cvars
+    assert "gap_iRefreshRate" not in t.bench_cfg(1600, 1200, 16)          # no knob: the box's own rate
+    t.cvars = {"gap_iRefreshRate": "0"}
+    lines = t.bench_cfg(1600, 1200, 16).split("\r\n")
+    assert "gap_iRefreshRate=0;" in lines
+    assert lines.index("gap_iRefreshRate=0;") > lines.index("sam_iScreenSizeJ=1200;")
+    assert bench.knob_tag({}, {}, t.cvars, t) == "[cvar gap_iRefreshRate=0]"   # on the row and the resume key
+    t.cvars = {"gap_iRefreshRate": "0; Quit()"}                               # a script line, not a value
+    with pytest.raises(SystemExit):
+        t.bench_cfg(1600, 1200, 16)
+    # the recovery mode it fell back to is still refused, never a number
+    raw = ("  Starting display mode: 1600x1200x16 (fullscreen)\nCDS error: DISP_CHANGE_BADMODE\n"
+           "Requested display mode could not be set!\n  Starting display mode: 640x480xdesktop (fullscreen)\n")
+    assert t.verify_mode(raw, 1600, 1200, 16)

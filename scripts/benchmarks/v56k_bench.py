@@ -2837,6 +2837,12 @@ class SeriousSam:
 
     proc = "SeriousSam.exe"
     PRESETS = {"speed": 0, "normal": 1, "quality": 2}
+    # --cvar NAME=VAL: one more `NAME=VAL;` line in the run's +script (2026-12-28). Made for
+    # gap_iRefreshRate (TSE's name; TFE's is gfx_iRefreshRate): the launcher persists the
+    # desktop's rate (FR_SE1HZ, 100 Hz on .124's CRT), and at 1280x1024 / 1600x1200 the driver
+    # offers no 100 Hz, so the engine's mode set failed (DISP_CHANGE_BADMODE) and it ran its
+    # 640x480 recovery mode - refused as wrong-mode (verify_mode), never a number.
+    takes_cvars = True
     up_re = r"Started playing demo"
 
     DEMO_FIRST = "auto-0000v56k.dem"     # sorts before auto-demo0001 in the engine's Demos\\Auto-*.dem scan
@@ -2902,6 +2908,10 @@ class SeriousSam:
         ]
         if self.preset:
             lines.append(f'sam_iVideoSetup={self.PRESETS[self.preset]};')
+        for k, v in (getattr(self, "cvars", None) or {}).items():
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", k) or not re.fullmatch(r"-?[0-9.]+|\"[^\"\r\n]*\"", v):
+                raise SystemExit(f"{self.tid}: --cvar {k}={v}: a Serious Engine variable takes a number or a quoted string")
+            lines.append(f'{k}={v};')
         lines += [
             'sam_bAutoPlayDemos=1;',
             'sam_strIntroLevel="";',
