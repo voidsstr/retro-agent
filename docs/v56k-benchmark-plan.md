@@ -234,6 +234,21 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-28 15:05) - the never-measured matrix cells are measured (Quake III, Quake II, TSE at 1280x1024 / 1600x1200, all four AA levels)
+
+- **Five clean boots, unattended** (`v56k_aa_round.py --cells-file`, cfg 5 / 6 / 7 / 8 + a cfg 5 TSE
+  follow-up), every round disarmed with cfg 5 and `SliAALive 0`; `.124` left at cfg 5, idle, no hold.
+  Stack on every row: ICD 0.1.100 `aa5b20e2`, glide3x 094g C `d2c099dc`, g2on3 `2902ff25`, vcrdd
+  `f0ab04f8` / vcrmp `acded001` (the G49 census pair; the 12-24 note above says `52818d76`).
+  Evidence and the table against the published rows: `voodoo-cleanroom/vcr-kmd/evidence/perf_1228/matrix_gaps/README.md`.
+- Anchors unchanged against dataset A: Quake III 1024x768x32 121.2 / 61.7 / 32.8 / 12.9, TSE
+  42.5 / 32.0 / 16.7 / 6.6. Dataset A's COLD 1600x1200 cells read the same warm.
+- **TSE at 1600x1200 could not set its mode** with the launcher's persisted 100 Hz
+  (`gap_iRefreshRate`; DISP_CHANGE_BADMODE, 640x480 recovery mode, refused as `wrong-mode`): run it with
+  `--cvar gap_iRefreshRate=0` (SeriousSam takes `--cvar` since 12-28). With vsync off the rate does
+  not move the fps (42.4 vs 42.5).
+- Not loaded into the specpicks DB, not published.
+
 ### Resume point (2026-12-22 16:15) - the UE1 094i gate passed; 0.1.106-quality, Glide 094k and the FIFOSTAT traces are queued behind the 0.1.105 gate
 
 - **`.124` still runs the 12-20 state** (ICD 0.1.100 `aa5b20e2`, system32 Glide 094g C `d2c099dc`).

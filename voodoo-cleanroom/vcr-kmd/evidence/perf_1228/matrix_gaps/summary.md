@@ -16,6 +16,11 @@
 | cfg5_noaa | tse_1600x16 | Serious Sam - The Second Encounter | 1600x1200x16 | none | (49.5, not a result) | wrong-mode | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
 | cfg5_noaa | tse_800x32 | Serious Sam - The Second Encounter | 800x600x32 | none | 48.8 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
 | cfg5_noaa | tse_warm | Serious Sam - The Second Encounter | 1024x768x32 | none | 42.4 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg5_tse_hz0 | tse_1024x32_anchor | Serious Sam - The Second Encounter | 1024x768x32 | none | 42.4 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg5_tse_hz0 | tse_1024x32_hz0 | Serious Sam - The Second Encounter | 1024x768x32 | none | 42.5 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg5_tse_hz0 | tse_1280x16 | Serious Sam - The Second Encounter | 1280x1024x16 | none | 41.8 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg5_tse_hz0 | tse_1600x16 | Serious Sam - The Second Encounter | 1600x1200x16 | none | 33.3 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg5_tse_hz0 | tse_warm | Serious Sam - The Second Encounter | 1024x768x32 | none | 40.0 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
 | cfg6_2x | q2_1600x16_c16 | Quake II | 1600x1200x16 | 2x | 58.2 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
 | cfg6_2x | q2_1600x32 | Quake II | 1600x1200x32 | 2x | 38.1 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
 | cfg6_2x | q2_warm | Quake II | 1024x768x16 | 2x | 123.6 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
@@ -40,5 +45,21 @@
 | cfg7_4x | q3_640x16 | Quake III Arena | 640x480x16 | 4x | 131.7 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
 | cfg7_4x | q3_warm | Quake III Arena | 1024x768x32 | 4x | 32.8 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
 | cfg7_4x | tse_1024x32_anchor | Serious Sam - The Second Encounter | 1024x768x32 | 4x | 16.7 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
-| cfg7_4x | tse_1600x16 |  | x | 4x | (, not a result) | no results.csv |  |  | f0ab04f8 / acded001 |
+| cfg7_4x | tse_1280x16 | Serious Sam - The Second Encounter | 1280x1024x16 | 4x | 16.7 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg7_4x | tse_1600x16 | Serious Sam - The Second Encounter | 1600x1200x16 | 4x | 11.7 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg7_4x | tse_800x32 | Serious Sam - The Second Encounter | 800x600x32 | 4x | 23.4 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
 | cfg7_4x | tse_warm | Serious Sam - The Second Encounter | 1024x768x32 | 4x | 16.7 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg8_8x | q2_1600x16_c16 | Quake II | 1600x1200x16 | 8x | 15.4 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg8_8x | q2_1600x32 | Quake II | 1600x1200x32 | 8x | 5.6 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg8_8x | q2_warm | Quake II | 1024x768x16 | 8x | 37.5 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg8_8x | q3_1024x32_anchor | Quake III Arena | 1024x768x32 | 8x | 12.9 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg8_8x | q3_1280x16 | Quake III Arena | 1280x1024x16 | 8x | 17.0 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg8_8x | q3_1600x16 | Quake III Arena | 1600x1200x16 | 8x | 11.2 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg8_8x | q3_1600x32 | Quake III Arena | 1600x1200x32 | 8x | 3.4 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg8_8x | q3_640x16 | Quake III Arena | 640x480x16 | 8x | 70.8 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg8_8x | q3_warm | Quake III Arena | 1024x768x32 | 8x | 12.9 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg8_8x | tse_1024x32_anchor | Serious Sam - The Second Encounter | 1024x768x32 | 8x | 6.6 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg8_8x | tse_1280x16 | Serious Sam - The Second Encounter | 1280x1024x16 | 8x | 7.7 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg8_8x | tse_1600x16 | Serious Sam - The Second Encounter | 1600x1200x16 | 8x | 5.1 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg8_8x | tse_800x32 | Serious Sam - The Second Encounter | 800x600x32 | 8x | 12.2 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |
+| cfg8_8x | tse_warm | Serious Sam - The Second Encounter | 1024x768x32 | 8x | 6.6 | ok | aa5b20e2 | d2c099dc | f0ab04f8 / acded001 |

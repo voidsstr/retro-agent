@@ -1,0 +1,17 @@
+[14:41:01] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 5 timed cell(s), shots none
+[14:41:01]   the box is already held by deployhold.py (voidsstr) until 2026-12-28 16:11:01 (not this round's hold)
+[14:41:01] safe-reboot ...
+[14:43:22]   agent back; settling 150 s
+[14:45:52]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[14:49:44]   [1/5] tse_warm       serioussam2     1024x768x32  40.0 fps
+[14:53:33]   [2/5] tse_1024x32_anchor serioussam2     1024x768x32  42.4 fps
+[14:57:16]   [3/5] tse_1024x32_hz0 serioussam2     1024x768x32  42.5 fps
+[15:01:02]   [4/5] tse_1600x16    serioussam2     1600x1200x16  33.3 fps
+[15:05:16]   [5/5] tse_1280x16    serioussam2     1280x1024x16  41.8 fps
+[15:05:18]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 126103 bytes
+[15:05:18] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1228/matrix_gaps/cfg5_tse_hz0/round.json
+[15:05:18]   tse_warm       1024x768x32  40.0
+[15:05:18]   tse_1024x32_anchor 1024x768x32  42.4
+[15:05:18]   tse_1024x32_hz0 1024x768x32  42.5
+[15:05:18]   tse_1600x16    1600x1200x16  33.3
+[15:05:18]   tse_1280x16    1280x1024x16  41.8

@@ -316,13 +316,21 @@ These are decisions, or verdicts that need someone looking at the CRT:
 | DOOM 3 | 12.0 fps 640x480x32 (D3SSE +0.69 %), 9.5 at 1024x768 | none for a V5 6000 | - | COMPACT2 in 0.1.105 (compaction is 8.1 % of the demo); the fused vertex path; P3 guard band (+1.5-3.5 %). P2 was the game's own `Sleep` after the demo (`d3stk`) |
 | Serious Sam TFE (ReinventFX demo) | 75-77 | their V5 5500 81.0 | 5-7 % | no named lever |
 
-Matrix cells never measured:
-- Quake III 640x480x16 8x, and 1280x1024x16 / 1600x1200x16 at every AA level;
-- the 1600x1200x32 AA cells;
-- Quake II 1600x1200x16;
-- TSE 800x600x32, 1280x1024x16 and 1600x1200x16.
-
-All of them can run unattended through `v56k_aa_round.py --cells-file`.
+Matrix cells never measured: **none left** (2026-12-28, `vcr-kmd/evidence/perf_1228/matrix_gaps/README.md`,
+0.1.100 + 094g C, vcrdd `f0ab04f8` / vcrmp `acded001`, none / 2x / 4x / 8x):
+- Quake III 640x480x16 153.5 / 152.3 / 131.7 / 70.8 (8x +37 % over VE); 1280x1024x16 131.5 / 65.5 /
+  37.1 / 17.0 (+25-56 % over VE's P3-800); 1600x1200x16 86.5 / 45.3 / 25.8 / 11.2 (SUD 87.0 none: -0.6 %);
+  1600x1200x32 warm 54.2 / 25.0 / 12.0 / 3.4 (SUD 63.0 / VE 29.8 / ML21 14.0: -14 to -16 %), the same as
+  dataset A's cold cells;
+- Quake II 1600x1200x16 (real 16-bit) 119.5 / 58.2 / 34.9 / 15.4 (ML21 Phenom 128 / 73 / 38 / 17), x32
+  88.6 / 38.1 / 19.1 / 5.6;
+- TSE (box preset) 800x600x32 48.8 / 44.7 / 23.4 / 12.2 (RG 52.2: -6.5 %), 1280x1024x16 41.7 / 30.8 /
+  16.7 / 7.7 (RG 45.2: -7.7 %), 1600x1200x16 33.3 / 21.3 / 11.7 / 5.1 (3DC 42.1: -21 %).
+  TSE at 1600x1200 needs `--cvar gap_iRefreshRate=0` (the persisted 100 Hz is not offered there:
+  DISP_CHANGE_BADMODE, refused as wrong-mode); `v56k_bench` takes it since 12-28.
+- Left open: Quake III 640x480x16 2x kept 99 % of no-AA with no matched screenshot (CPU-bound at
+  16-bit), so 2x applying there is not shown by the fps; the TSE rows are the box's preset, not the
+  published hosts' (unstated). Not loaded into the specpicks DB (operator's decision).
 
 Other speed items:
 - ICD **0.1.104** (`RETROGL_UBCOLOR` on by default, `c8a1f86d`) and Glide **094i** passed their

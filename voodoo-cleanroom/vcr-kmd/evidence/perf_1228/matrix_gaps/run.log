@@ -56,3 +56,58 @@
 [13:22:37]   tse_800x32     800x600x32  44.7
 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
 === 13:22:37 cfg 7 -> voodoo-cleanroom/vcr-kmd/evidence/perf_1228/matrix_gaps/cfg7_4x
+=== 13:56:33 cfg 7 exit 0
+[13:35:34]   [7/14] q2_warm        quake2:retrogl  1024x768x16  76.5 fps
+[13:36:20]   [8/14] q2_1600x16_c16 quake2:retrogl  1600x1200x16  34.9 fps
+[13:37:19]   [9/14] q2_1600x32     quake2:retrogl  1600x1200x32  19.1 fps
+[13:41:03]   [10/14] tse_warm       serioussam2     1024x768x32  16.7 fps
+[13:44:52]   [11/14] tse_1024x32_anchor serioussam2     1024x768x32  16.7 fps
+[13:48:57]   [12/14] tse_1600x16    serioussam2     1600x1200x16  11.7 fps
+[13:52:43]   [13/14] tse_1280x16    serioussam2     1280x1024x16  16.7 fps
+[13:56:33]   [14/14] tse_800x32     serioussam2     800x600x32  23.4 fps
+[13:56:33]   disarmed: SliAA=0 cfg(svc)=5 cfg(class)=5
+[13:56:33]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 306532 bytes
+[13:56:33] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1228/matrix_gaps/cfg7_4x/round.json
+[13:56:33]   q3_warm        1024x768x32  32.8
+[13:56:33]   q3_1024x32_anchor 1024x768x32  32.8
+[13:56:33]   q3_1600x32     1600x1200x32  12.0
+[13:56:33]   q3_1600x16     1600x1200x16  25.8
+[13:56:33]   q3_1280x16     1280x1024x16  37.1
+[13:56:33]   q3_640x16      640x480x16  131.7
+[13:56:33]   q2_warm        1024x768x16  76.5
+[13:56:33]   q2_1600x16_c16 1600x1200x16  34.9
+[13:56:33]   q2_1600x32     1600x1200x32  19.1
+[13:56:33]   tse_warm       1024x768x32  16.7
+[13:56:33]   tse_1024x32_anchor 1024x768x32  16.7
+[13:56:33]   tse_1600x16    1600x1200x16  11.7
+[13:56:33]   tse_1280x16    1280x1024x16  16.7
+[13:56:33]   tse_800x32     800x600x32  23.4
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+=== 13:56:34 cfg 8 -> voodoo-cleanroom/vcr-kmd/evidence/perf_1228/matrix_gaps/cfg8_8x
+=== 14:41:00 cfg 8 exit 0
+[14:18:03]   [7/14] q2_warm        quake2:retrogl  1024x768x16  37.5 fps
+[14:19:13]   [8/14] q2_1600x16_c16 quake2:retrogl  1600x1200x16  15.4 fps
+[14:21:48]   [9/14] q2_1600x32     quake2:retrogl  1600x1200x32  5.6 fps
+[14:25:31]   [10/14] tse_warm       serioussam2     1024x768x32  6.6 fps
+[14:29:15]   [11/14] tse_1024x32_anchor serioussam2     1024x768x32  6.6 fps
+[14:32:58]   [12/14] tse_1600x16    serioussam2     1600x1200x16  5.1 fps
+[14:37:09]   [13/14] tse_1280x16    serioussam2     1280x1024x16  7.7 fps
+[14:40:59]   [14/14] tse_800x32     serioussam2     800x600x32  12.2 fps
+[14:40:59]   disarmed: SliAA=0 cfg(svc)=5 cfg(class)=5
+[14:41:00]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 308652 bytes
+[14:41:00] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1228/matrix_gaps/cfg8_8x/round.json
+[14:41:00]   q3_warm        1024x768x32  12.9
+[14:41:00]   q3_1024x32_anchor 1024x768x32  12.9
+[14:41:00]   q3_1600x32     1600x1200x32  3.4
+[14:41:00]   q3_1600x16     1600x1200x16  11.2
+[14:41:00]   q3_1280x16     1280x1024x16  17.0
+[14:41:00]   q3_640x16      640x480x16  70.8
+[14:41:00]   q2_warm        1024x768x16  37.5
+[14:41:00]   q2_1600x16_c16 1600x1200x16  15.4
+[14:41:00]   q2_1600x32     1600x1200x32  5.6
+[14:41:00]   tse_warm       1024x768x32  6.6
+[14:41:00]   tse_1024x32_anchor 1024x768x32  6.6
+[14:41:00]   tse_1600x16    1600x1200x16  5.1
+[14:41:00]   tse_1280x16    1280x1024x16  7.7
+[14:41:00]   tse_800x32     800x600x32  12.2
+=== all rounds done 14:41:00
