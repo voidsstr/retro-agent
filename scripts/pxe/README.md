@@ -2,9 +2,11 @@
 
 Network-boot installer host for the fleet. Serves a **Windows XP SP3
 network install** (RIS-style: `startrom.n12` -> `ntldr`/setupldr -> `winnt.sif` ->
-SMB source), so a machine with no optical drive can be installed over the LAN -
-and, for a MAC listed in `bootfile_by_mac`, a **Windows 7** install instead
-(see "Windows 7 for ONE machine" below).
+SMB source), so a machine with no optical drive can be installed over the LAN.
+
+**Every PC first gets a boot menu**: own disk, Ubuntu, rescue tools, Windows 7, Windows XP
+(see "The boot menu" below). The XP install wipes the disk without asking, so a PC gets it
+only when it is picked there or released with `--release <mac>`.
 
 ```
 target PC  --DHCP DISCOVER(PXEClient)-->  router DHCP  (gives the IP)
@@ -413,6 +415,51 @@ first one on real hardware):
   listings, rooted at the TFTP root).
 - One wimboot (`wimboot.i386`) serves both: a BIOS bootmgr is 32-bit and loads
   the 64-bit winload itself.
+
+## The boot menu (2026-12-28)
+
+Every PC that network-boots gets a menu, and with no key pressed for 60 seconds it starts
+its **own disk**:
+
+| Entry | Legacy BIOS | UEFI |
+|---|---|---|
+| This PC's own disk (default) | yes | yes |
+| Ubuntu 26.04 Desktop, and safe graphics | yes | yes, Secure Boot can stay on |
+| SystemRescue, Clonezilla | yes | Secure Boot must be off |
+| Windows 7 Setup | yes | no |
+| **Windows XP: wipes the disk** | yes, asks once | no |
+
+```
+Legacy: ubuntu/undionly.kpxe (iPXE, TFTP) -> menu/menu.ipxe -> payloads   HTTP :8069
+UEFI:   ubuntu/bootx64.efi (signed shim) -> grubx64.efi -> grub/grub.cfg -> payloads
+```
+
+- **XP is never the default.** `unattended_bootfile` repartitions the disk without asking, so a
+  PC gets it only if XP was picked in its menu (valid 30 minutes) or it was named in
+  `--release <mac>` (24 hours). It is used once: the download clears it. Until 2026-12-28 it was
+  the default for every Legacy PC, and it took a brand-new one.
+- **Why XP restarts the PC first:** SETUPLDR reads its answer-file name from the boot ROM's own
+  DHCP reply. Chained from iPXE it asks for a garbage name and stops at "INF file is corrupt or
+  missing". So the menu calls `/choose/xp` and restarts; network-boot again and XP starts.
+- **Held PCs** (6 h after an XP install) still get no menu. `pxe_server.py --menu <mac>` drops
+  the hold and any chosen install, so the next network boot shows the menu.
+- **Build:** `bash scripts/pxe/make-ubuntu-source.sh [ISO]` checks the Ubuntu ISO against its
+  signed checksums, then builds the loaders and the menus. `make-boot-menu.sh` alone rewrites
+  the menus, in a second. Ubuntu comes from `Files/OS`, SystemRescue and Clonezilla from
+  `Files/Utility/Boot Media`; an image that is not staged is left out of the menu.
+- **RAM:** the 6.1 GB Ubuntu ISO is held in RAM. 10 GB works; `initramfs_options=size=90%` is
+  what makes less than 16 GB enough.
+- `MISS ubuntu/revocations.efi` and `MISS /grub/x86_64-efi/*.lst` in the log are normal.
+- Checked by `tests/test_pxe_boot_menu.py`.
+
+## Changes load by themselves (2026-12-28)
+
+The unit runs this checkout. The server compares its code and config with what is on disk every
+15 seconds and restarts itself in place, so no `sudo systemctl restart` is needed. Code counts
+once it is **committed** in the main checkout; `pxe_config.json` counts as soon as it is saved.
+It waits for 60 seconds without a transfer, and refuses a version that does not start
+(`reload:` lines in `pxe_server.log`). Menu files are read on every boot. A change to the unit
+file itself still needs sudo.
 
 ## `OemPreinstall = No` installs a machine that does nothing
 

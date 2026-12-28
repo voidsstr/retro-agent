@@ -8,7 +8,7 @@
 #
 #   bash scripts/vm/win98/build-w98vm.sh [VMDIR] [ISO]
 #     VMDIR  default ~/retro-vm/86box/vm98   (needs the 86Box AppImage one level up)
-#     ISO    default /mnt/retro-share/DiskImages/Windows 98 SE/faXcooL_win_98_se_bootable.iso
+#     ISO    default /mnt/retro-share/Files/OS/Windows 98 SE/faXcooL_win_98_se_bootable.iso
 #
 # Measured 2026-09-30 (first build):
 #  - The ISO's El Torito entry is the Win98 SE startup floppy (1.44 MB, IO.SYS,
@@ -30,7 +30,7 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../../.." && pwd)
 VMDIR=${1:-$HOME/retro-vm/86box/vm98}
-ISO=${2:-/mnt/retro-share/DiskImages/Windows 98 SE/faXcooL_win_98_se_bootable.iso}
+ISO=${2:-/mnt/retro-share/Files/OS/Windows 98 SE/faXcooL_win_98_se_bootable.iso}
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
 IMG=$VMDIR/w98.img; OFF=$((63*512)); I="$IMG@@$OFF"
 [ -e "$IMG" ] && { echo "REFUSED: $IMG exists - move it away first"; exit 1; }

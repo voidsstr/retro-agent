@@ -17,6 +17,7 @@ import json
 import os
 import socket
 import struct
+import subprocess
 import sys
 import threading
 import time
@@ -304,6 +305,54 @@ class BootHold:
                           for m, t in self.served.items())
 
 
+class ChosenInstalls:
+    """PCs whose NEXT network boot gets the unattended installer: {mac: expiry}.
+
+    WHY NOT CHAIN IT FROM THE MENU. XP's SETUPLDR reads the name of its answer
+    file out of the boot ROM's cached DHCP reply. Started from iPXE it finds
+    iPXE's reply there, asks for a garbage file name and stops at "INF file is
+    corrupt or missing" (measured 2026-12-28). So the menu records the choice
+    here and restarts the PC, and its own ROM then loads XP the normal way.
+
+    In a file because --release is a separate process. Used up when the PC
+    downloads the installer, so the reboot during Setup cannot start it again.
+    """
+    def __init__(self, path):
+        self.path = path
+        self.lock = threading.Lock()
+
+    def _load(self):
+        try:
+            with open(self.path, encoding='ascii') as fh:
+                data = json.load(fh)
+            now = time.time()
+            return {m: float(t) for m, t in data.items() if float(t) > now}
+        except (OSError, ValueError, AttributeError, TypeError):
+            return {}
+
+    def _save(self, data):
+        tmp = self.path + '.tmp'
+        with open(tmp, 'w', encoding='ascii') as fh:
+            json.dump(data, fh)
+        os.replace(tmp, self.path)
+
+    def wants(self, mac):
+        with self.lock:
+            return mac.lower() in self._load()
+
+    def choose(self, mac, seconds):
+        with self.lock:
+            data = self._load()
+            data[mac.lower()] = time.time() + seconds
+            self._save(data)
+
+    def clear(self, mac):
+        with self.lock:
+            data = self._load()
+            if data.pop((mac or '').lower(), None) is not None:
+                self._save(data)
+
+
 # --------------------------------------------------------------------------
 # proxyDHCP
 # --------------------------------------------------------------------------
@@ -324,13 +373,22 @@ class ProxyDHCP(threading.Thread):
 
         bootfile_by_mac is how ONE machine gets a different install (the
         Windows 7 iPXE chain, win7/undionly.kpxe) while every other machine
-        keeps the XP default. The XP path is unattended and repartitions the
-        disk, so a box meant for Windows 7 must be listed BEFORE it boots.
+        keeps the default. The default is the interactive boot menu.
+
+        unattended_bootfile (XP) repartitions the disk without asking, so a PC
+        gets it only when someone asked for it: XP picked in the menu, or
+        --release <mac>. It was the default until 2026-12-28, when a new PC
+        network-booted in Legacy mode and went straight into it.
         """
         by_mac = {m.strip().lower(): f
                   for m, f in self.cfg.get('bootfile_by_mac', {}).items()}
         if req.mac and req.mac.lower() in by_mac:
             return by_mac[req.mac.lower()]
+        unattended = self.cfg.get('unattended_bootfile')
+        chosen = self.cfg.get('_chosen')
+        if (unattended and chosen is not None and req.mac and req.arch == 0
+                and chosen.wants(req.mac)):
+            return unattended
         arches = self.cfg.get('bootfile_by_arch', {})
         return arches.get(str(req.arch)) or self.cfg['bootfile']
 
@@ -569,17 +627,110 @@ class ProxyDHCP(threading.Thread):
 OP_RRQ, OP_WRQ, OP_DATA, OP_ACK, OP_ERROR, OP_OACK = 1, 2, 3, 4, 5, 6
 
 
+class _Busy:
+    """Counts transfers in progress, so a reload never cuts one off."""
+    def __init__(self):
+        self.lock, self.n, self.last = threading.Lock(), 0, 0.0
+
+    def __call__(self):
+        return self
+
+    def __enter__(self):
+        with self.lock:
+            self.n += 1
+
+    def __exit__(self, *exc):
+        with self.lock:
+            self.n -= 1
+            self.last = time.time()
+
+    def idle_for(self):
+        return 0 if self.n else time.time() - self.last
+
+
+busy = _Busy()
+
+
+class SelfReload:
+    """Restart in place when this code or the config changes on disk.
+
+    WHY. The unit runs from the repo checkout, but a running server keeps the
+    old code, and restarting it needs sudo. On 2026-12-28 a config fix sat
+    unloaded for that reason while a new PC was sent into the XP installer.
+
+    CODE counts only once COMMITTED, so an edit in progress never goes live;
+    the config counts at once (--block edits it). A version that does not start
+    is refused and the old one keeps serving. Waits for 60 s without transfers.
+    """
+    def __init__(self, config, here=None):
+        self.config = os.path.abspath(config)
+        self.here = here or os.path.dirname(os.path.abspath(__file__))
+        self.code = [os.path.join(self.here, n)
+                     for n in ('pxe_server.py', 'binl.py', 'pxe_rogue.py')]
+        self.loaded = self.read()
+        self.refused = None
+
+    def read(self):
+        out = []
+        for path in self.code + [self.config]:
+            try:
+                with open(path, 'rb') as fh:
+                    out.append(fh.read())
+            except OSError:
+                out.append(None)
+        return out
+
+    def ready(self):
+        """True when there is a new version on disk that should be running."""
+        now = self.read()
+        if now == self.loaded or now == self.refused:
+            return False
+        if now[:-1] != self.loaded[:-1]:
+            try:
+                if subprocess.run(['git', '-C', self.here, 'diff', '--quiet', 'HEAD',
+                                   '--'] + self.code, timeout=30,
+                                  stderr=subprocess.DEVNULL).returncode:
+                    return False
+            except (OSError, subprocess.SubprocessError):
+                return False
+        try:
+            test = subprocess.run([sys.executable, self.code[0], '--config', self.config,
+                                   '--check'], capture_output=True, text=True, timeout=60)
+            error = test.stderr.strip()[-300:] if test.returncode else ''
+            failed = test.returncode != 0
+        except (OSError, subprocess.SubprocessError) as exc:
+            failed, error = True, str(exc)
+        if failed:
+            log(f'reload: the new version does not start, keeping the old one: {error}')
+            self.refused = now
+            return False
+        return self.read() == now       # changed again meanwhile: next round
+
+    def run(self):
+        while True:
+            time.sleep(15)
+            if busy.idle_for() > 60 and self.ready() and busy.idle_for() > 60:
+                log('reload: code or config changed, restarting in place')
+                os.execv(sys.executable, [sys.executable] + sys.argv)
+
+
 def norm_bootpath(name):
     """'\\win7\\undionly.kpxe' / '/win7/undionly.kpxe' -> 'win7/undionly.kpxe'."""
     return str(name).replace('\\', '/').strip('/').lower()
 
 
 def servable_bootfiles(cfg):
-    """Every boot file the proxy can hand out - what arms the boot hold."""
+    """Every boot file whose download arms the boot hold: all that the proxy
+    can hand out, minus `no_hold_bootfiles`. Only an INTERACTIVE image belongs
+    in that list (the Ubuntu menu): booting it again wipes nothing, and a hold
+    would refuse the retry after a failed first try. Never list an unattended
+    installer there - the hold is what stops it reinstalling in a loop."""
     files = [cfg.get('bootfile', '')]
     files += list(cfg.get('bootfile_by_arch', {}).values())
     files += list(cfg.get('bootfile_by_mac', {}).values())
-    return {norm_bootpath(f) for f in files if f}
+    files.append(cfg.get('unattended_bootfile', ''))
+    exempt = {norm_bootpath(f) for f in cfg.get('no_hold_bootfiles', ())}
+    return {norm_bootpath(f) for f in files if f} - exempt
 
 
 class HTTPServer(threading.Thread):
@@ -596,14 +747,51 @@ class HTTPServer(threading.Thread):
 
     def __init__(self, cfg):
         super().__init__(name='http')
+        self.cfg = cfg
         self.root = cfg['tftp_root']
         self.port = int(cfg.get('http_port', 8069))
+
+    def choose_xp(self, ip):
+        """The menu's XP entry. The MAC comes from ARP, never from the request,
+        so a PC can only choose for itself. Returns the iPXE script to run."""
+        mac, chosen = mac_for_ip(ip), self.cfg.get('_chosen')
+        hold = self.cfg.get('_hold')
+        if not mac or chosen is None or not self.cfg.get('unattended_bootfile'):
+            return None
+        if hold is not None:
+            if mac.lower() in hold.blocked:
+                return None
+            hold.release(mac)
+        chosen.choose(mac, 1800)
+        log(f'menu: {mac} chose the unattended installer for its next network boot')
+        return ('#!ipxe\necho\n'
+                'echo Windows XP will install the NEXT time this PC network-boots.\n'
+                'echo Pick network boot again after the restart, within 30 minutes.\n'
+                'prompt --timeout 15000 Press any key to restart now... ||\n'
+                'reboot\n')
 
     def run(self):
         import functools
         import http.server
 
+        server = self
+
         class Handler(http.server.SimpleHTTPRequestHandler):
+            def do_GET(self):
+                with busy():
+                    if self.path != '/choose/xp':
+                        super().do_GET()
+                        return
+                    body = server.choose_xp(self.client_address[0])
+                    if body is None:
+                        self.send_error(404)
+                        return
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'text/plain')
+                    self.send_header('Content-Length', str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body.encode('ascii'))
+
             def list_directory(self, path):
                 self.send_error(404)
                 return None
@@ -678,6 +866,10 @@ class TFTPServer(threading.Thread):
             threading.Thread(target=self.serve, args=(data, addr), daemon=True).start()
 
     def serve(self, data, addr):
+        with busy():
+            self._serve(data, addr)
+
+    def _serve(self, data, addr):
         fields = data[2:].split(b'\x00')
         filename = fields[0].decode('latin-1')
         options = {}
@@ -745,7 +937,11 @@ class TFTPServer(threading.Thread):
             # same name elsewhere does not.
             hold = self.cfg.get('_hold')
             if hold is not None and norm_bootpath(filename) in servable_bootfiles(self.cfg):
-                hold.arm(mac_for_ip(addr[0]))
+                mac = mac_for_ip(addr[0])
+                hold.arm(mac)
+                if (self.cfg.get('_chosen') is not None and norm_bootpath(filename)
+                        == norm_bootpath(self.cfg.get('unattended_bootfile', ''))):
+                    self.cfg['_chosen'].clear(mac)
         except OSError as exc:
             log(f'tftp {addr[0]} error on {filename}: {exc}')
         finally:
@@ -824,7 +1020,12 @@ DEFAULT_CONFIG = {
     'server_ip': 'auto',
     'tftp_root': os.path.join(_ROOT, 'tftp'),
     'bootfile': 'startrom.n12',
+    # Given only to a PC someone chose it for - see ProxyDHCP.bootfile().
+    'unattended_bootfile': '',
+    'choice_file': os.path.join(_ROOT, 'pxe_chosen.json'),
     'bootfile_by_arch': {},
+    # Boot files that do NOT arm the hold - see servable_bootfiles().
+    'no_hold_bootfiles': [],
     # {"aa:bb:cc:dd:ee:ff": "win7/undionly.kpxe"} - see ProxyDHCP.bootfile().
     'bootfile_by_mac': {},
     # iPXE payloads (win7/*) are fetched over HTTP from the TFTP root.
@@ -927,6 +1128,12 @@ def main():
     ap.add_argument('--release', metavar='MAC',
                     help="drop the serve-once hold on a MAC so it can install "
                          "again, then exit. 'all' needs --yes as well.")
+    ap.add_argument('--menu', metavar='MAC',
+                    help='drop the hold on a MAC WITHOUT choosing an install: '
+                         'its next network boot shows the boot menu')
+    ap.add_argument('--check', action='store_true',
+                    help='load the code and config, then exit (used by the '
+                         'automatic reload)')
     ap.add_argument('--arm', metavar='MAC',
                     help='arm the serve-once hold for a MAC WITHOUT it having '
                          'booted - use before rebooting a machine you do not '
@@ -948,6 +1155,9 @@ def main():
     if os.path.isfile(args.config):
         with open(args.config, encoding='ascii') as fh:
             cfg.update(json.load(fh))
+    if args.check:
+        servable_bootfiles(cfg)
+        return 0 if cfg['bootfile'] else 1
     LOGFILE = cfg.get('logfile')
     nicdb = binl.NicDb(cfg.get('nicdb'))
     cfg['_nicdb'] = nicdb
@@ -959,8 +1169,15 @@ def main():
                     cfg.get('retry_grace_seconds', 900),
                     cfg.get('never_offer', ()))
     cfg['_hold'] = hold
+    chosen = cfg['_chosen'] = ChosenInstalls(cfg['choice_file'])
 
+    if args.menu:
+        chosen.clear(args.menu)
+        hold.release(args.menu)
+        print(f'{args.menu} will get the boot menu')
+        return 0
     if args.arm:
+        chosen.clear(args.arm)
         hold.arm(args.arm)
         print(f'armed a hold for {args.arm} - it will not be offered a boot '
               f'file until released or the hold expires')
@@ -985,6 +1202,12 @@ def main():
             return 1
         n = hold.release(args.release)
         print(f'released {n} hold(s)')
+        # Releasing ONE machine means "reinstall it". 'all' must not: it has
+        # wiped a bystander before (see above), so those get the menu.
+        if cfg.get('unattended_bootfile') and str(args.release).lower() != 'all':
+            chosen.choose(args.release, 86400)
+            print(f'{args.release} gets the UNATTENDED installer, which WIPES ITS '
+                  f'DISK, if it network-boots in the next 24 h (--menu undoes this)')
         return 0
     if hold.blocked:
         print('PERMANENTLY BLOCKED (never_offer in pxe_config.json):')
@@ -1012,8 +1235,8 @@ def main():
         with open(tmp, 'w', encoding='ascii') as fh:
             json.dump(conf, fh, indent=2)
         os.replace(tmp, args.config)
-        print('restart retro-pxe for this to take effect: '
-              'sudo systemctl restart retro-pxe')
+        print('the running server picks this up by itself in about a minute '
+              '(watch pxe_server.log for "reload:")')
         return 0
 
     if args.list_holds:
@@ -1055,8 +1278,7 @@ def main():
     for t in threads:
         t.start()
     try:
-        while True:
-            time.sleep(3600)
+        SelfReload(args.config).run()
     except KeyboardInterrupt:
         log('shutting down')
     return 0

@@ -232,6 +232,9 @@ retro-agent/tests/
                                                   EVERY servable boot file; the
                                                   HTTP payload server lists nothing;
                                                   make-win7-source.sh's traps
+                          test_pxe_boot_menu.py  every PC gets the boot menu, and the
+                              disk-wiping XP install only when someone chose it; the
+                              server reloads itself on a commit
                           test_pxe_txtsetup.py, test_pxe_bind_device.py,
                           test_pxe_boot_hold.py, test_binl.py
 ```

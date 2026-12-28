@@ -45,7 +45,7 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 HEADER = os.path.join(REPO, "agent", "shared", "ipxplan.h")
-ISO = "/mnt/retro-share/DiskImages/Windows 98 SE/faXcooL_win_98_se_bootable.iso"
+ISO = "/mnt/retro-share/Files/OS/Windows 98 SE/faXcooL_win_98_se_bootable.iso"
 MNT = "/mnt/retro-share"
 DEST = "Utility/Retro Automation/ipx/win98se"
 MANIFEST = "MANIFEST.TXT"

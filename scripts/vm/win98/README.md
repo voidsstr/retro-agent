@@ -64,7 +64,7 @@ reports `glide: true`; `profile_hash` is unchanged (accelerators are not in it).
   ~20 min (error 53 everywhere, `net use` "Disconnected") while the NAS pinged
   fine. A later `GAMESYNC START` got through; the cause is not proven.
 - mtools prints `181 541 424 bytes`; a naive parse reads `181`.
-- The install ISO is `\DiskImages\Windows 98 SE\` on the NAS. The disc in `.110`
+- The install ISO is `\Files\OS\Windows 98 SE\` on the NAS. The disc in `.110`
   has one unreadable sector (247853, in `TOOLS\RESKIT\SYSFILES\MSVBVM50.DLL`),
   so no exact image of it exists; see `scripts/fleet/cdimage/`.
 

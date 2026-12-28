@@ -1,8 +1,18 @@
 {
   "_comment": "server_ip is PINNED, not 'auto'. This host also carries a macvlan (mac0, .133) used for VM testing, and auto-detection picks whichever address it finds first - which pointed real hardware at an interface it could not TFTP from. Pin it.",
   "server_ip": "192.168.1.132",
-  "bootfile": "startrom.n12",
-  "bootfile_by_arch": {},
+  "_bootfile_comment": "Legacy BIOS PCs get the boot menu (iPXE, menu/menu.ipxe; build: scripts/pxe/make-boot-menu.sh). unattended_bootfile is the XP install that WIPES THE DISK WITHOUT ASKING: only for a PC that picked it in the menu or was named in --release <mac>. Never make it the default again - it took the user's new PC on 2026-12-28.",
+  "bootfile": "ubuntu/undionly.kpxe",
+  "unattended_bootfile": "startrom.n12",
+  "_bootfile_by_arch_comment": "UEFI PCs (option 93: 7 or 9 = x64) get the same menu from signed GRUB, without the Windows entries (grub/grub.cfg; build: scripts/pxe/make-boot-menu.sh).",
+  "bootfile_by_arch": {
+    "7": "ubuntu/bootx64.efi",
+    "9": "ubuntu/bootx64.efi"
+  },
+  "no_hold_bootfiles": [
+    "ubuntu/bootx64.efi",
+    "ubuntu/undionly.kpxe"
+  ],
   "_never_offer_comment": "MACs here are NEVER offered a boot file, whatever the timed hold says. The 6h hold always expires and these boxes boot from the network FIRST, so an expired hold means a finished install gets silently reimaged. Remove a MAC here to allow it to install again.",
   "never_offer": [
     "00:04:61:2f:8f:84",
