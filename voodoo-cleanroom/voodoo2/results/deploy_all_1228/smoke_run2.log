@@ -1,0 +1,4 @@
+{"title": "HalfLife1", "refused": null, "seen_game": true, "waited_s": 38, "trace": true, "trace_lines": 252, "quit": "console quit", "exited_early": null, "dialog_during": null, "dialogs_at_quit": null, "after_running": [], "after_dialogs": []}
+   shots: [('s05_150.png', (10, 140)), ('s05_400.png', (10, 140))]
+{"title": "RogueSquadron", "refused": null, "seen_game": true, "waited_s": 423, "trace": false, "trace_lines": null, "quit": "killed (no dialog; GLRESET9 run)", "exited_early": null, "dialog_during": null, "dialogs_at_quit": null, "after_running": [], "after_dialogs": []}
+   shots: []

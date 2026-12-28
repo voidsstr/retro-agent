@@ -13,6 +13,28 @@ How this list was made:
 
 - **G49 part B and the Direct3D CS:S lane: dropped by the user (2026-12-28)** - CS:S and DOOM 3 on the V5 6000 are too slow to be worth it; the part B A/B was abandoned in its first boot (0x11 only: d3dprobe 42/42 + 38/38, CS:S 4.39 / 4.45 fps), bit 3 never ran on silicon, `.124` put back on the census pair with `D3DFastSetup` absent (`vcr-kmd/evidence/perf_1228/g49b/`; build archived, `~/.retro-fleet/v5-builds/g49b_silicon_1228/`).
 
+## Closed on 2026-12-28
+
+- **Our Voodoo 2 Glide 2 is in every applicable title on `.243`** (`voodoo2/results/deploy_all_1228/`, "Waiting on you" 11).
+  - **Deployed:** `cff8df2d` is game-local, read back by md5, in Quake II, the Quake II mission
+    packs, GLQuake, Hexen II, Half-Life/TFC/DMC, SiN, Unreal Gold, UT 436, Carmageddon 2, and
+    Wing Commander Prophecy and Secret Ops. Each started from its staged launcher, wrote our
+    `FX_V2_TRACE` and rendered frames.
+  - **Launchers:** the Unreal Gold and Carmageddon 2 launchers used to delete any game-local
+    `GLIDE2X.DLL`. They now keep one marked `GLIDE2X.KEP` (`scripts/fleet/stage-win9x.py`), which
+    only the deploy tool writes.
+  - **Excluded:**
+    - Die by the Sword faults in `DINPUT.DLL` on 3dfx's kit too.
+    - Rogue Squadron never reaches Glide on either Glide.
+    - Kingpin, POD Gold, Motorhead, NFS II SE and Starsiege have no shortcut: no DAEMON Tools on
+      `.243`.
+    - Turok 2 and NFS III are Glide 3, which is not deployed: our Glide 3 measured -0.7 % in
+      ab1220.
+  - **Half-Life:** it carries the known residual from `iter1222/apply/APPLY.md`.
+  - **Rollback:** `voodoo2/tools/deploy_glide243.py --title <T> --remove`.
+  - **Open, title defects found on the way (not Glide's):** Die by the Sword's DirectInput fault,
+    and Rogue Squadron's start-up hang on `.243`.
+
 ## Closed on 2026-12-25
 
 - **G49's census measured on `.124`: CS:S is 94.7 % indexed lists, and parts A+B would send 45.9 % fewer vertices (an upper bound)** (`vcr-kmd/evidence/perf_1223/css_fs/census/`, README section "Then: G49's census", 19:41-19:58; build `~/.retro-fleet/v5-builds/census_g49_1225/`). The build is f1b3673f + 8f116c66 + 0b15329a, rebuilt; the base reproduces the deployed 52818d76/acded001 except PE time stamps, and the emitters' object is identical. Only `vcrdd.dll` changed (f0ab04f8); the miniport stayed acded001, latched word 0 = arm A. Timed plays 4.22 / 4.27 against A's 4.25, with the same triangles and setup words, so it stays installed. d3dprobe's default set passed 42/42. The timedemo has 4,032,756 INDEXEDTRIANGLELIST2 triangles, of which part B would continue 70.7 %, and 225,701 TRIANGLEFAN_IMM triangles (part A: -22.9 % vertices). Nothing was refused. That is 12,775,371 vertices -> 6,915,787 without the S/W guard or part B's later y-tie rule. Part B (bit 3) on silicon is the lever this points at.
@@ -274,9 +296,10 @@ These are decisions, or verdicts that need someone looking at the CRT:
 9. **The fate of fxD3D and vcr-disp**, and three Direct3D plan decisions (Max Payne blocked).
 10. **The 12-17 plan draft** (`plan-for-review.md`): start it or drop it. Its steps 2-3 have since
     landed through `amigamerlin-removal.md`.
-11. **The Voodoo 2 deploy route beyond Quake II.** Quake II itself now runs the current build
-    (`cff8df2d`, fork `voodoo2-g3-iter` `e2706dd`, since 12-23 01:07; `f469ceea`, which it
-    replaced, is the rollback). Every other title on `.243` still runs 3dfx's 3.02.02 from SYSTEM.
+11. ~~**The Voodoo 2 deploy route beyond Quake II.**~~ **Closed 2026-12-28** (the user: "make sure
+    the latest drivers you tested on the voodoo 2 are installed on that computer for all applicable
+    installed games"). Our Glide 2 `cff8df2d` is game-local in 11 titles on `.243`, each smoked from
+    its staged launcher (see "Closed on 2026-12-28"). 7 are excluded, each with its reason.
 12. **Quake II at 800x600 on `.243`'s Voodoo 2.** It costs nothing there: 25.0 fps at both
     800x600 and 640x480 (`voodoo2/README.md`, 12-21 evening). The Voodoo launchers draw 640x480.
     Switching them is a launcher-only change, and it waits until you have seen 800x600 on

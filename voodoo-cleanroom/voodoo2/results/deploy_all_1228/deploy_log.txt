@@ -73,3 +73,31 @@ rc=0
 E:\GAMES\RogueSquadron\ROGUE\glide2x.dll now: absent (0 bytes)
 E:\GAMES\RogueSquadron\ROGUE\glide2x.dll: absent -> cff8df2dc0681bf6608c34b6b32f42da - OK
 rc=0
+## Kingpin (no desktop shortcut: disc_mount, no DAEMON Tools) - removing
+E:\GAMES\Kingpin\glide2x.dll now: cff8df2dc0681bf6608c34b6b32f42da (238606 bytes)
+E:\GAMES\Kingpin\glide2x.dll: removed - SYSTEM Glide loads again
+rc=0
+## PODGold (no desktop shortcut: disc_mount, no DAEMON Tools) - removing
+E:\GAMES\PODGold\glide2x.dll now: cff8df2dc0681bf6608c34b6b32f42da (238606 bytes)
+E:\GAMES\PODGold\glide2x.dll: removed - SYSTEM Glide loads again
+rc=0
+## Motorhead (no desktop shortcut: disc_mount, no DAEMON Tools) - removing
+E:\GAMES\Motorhead\glide2x.dll now: cff8df2dc0681bf6608c34b6b32f42da (238606 bytes)
+E:\GAMES\Motorhead\glide2x.dll: removed - SYSTEM Glide loads again
+rc=0
+## NeedForSpeed2SE (no desktop shortcut: disc_mount, no DAEMON Tools) - removing
+E:\GAMES\NeedForSpeed2SE\glide2x.dll now: cff8df2dc0681bf6608c34b6b32f42da (238606 bytes)
+E:\GAMES\NeedForSpeed2SE\glide2x.dll: removed - SYSTEM Glide loads again
+rc=0
+## Starsiege (no desktop shortcut: disc_mount, no DAEMON Tools) - removing
+E:\GAMES\Starsiege\glide2x.dll now: cff8df2dc0681bf6608c34b6b32f42da (238606 bytes)
+E:\GAMES\Starsiege\glide2x.dll: removed - SYSTEM Glide loads again
+rc=0
+## RogueSquadron: kit A/B - removing ours
+E:\GAMES\RogueSquadron\ROGUE\glide2x.dll now: cff8df2dc0681bf6608c34b6b32f42da (238606 bytes)
+E:\GAMES\RogueSquadron\ROGUE\glide2x.dll: removed - SYSTEM Glide loads again
+rc=0
+## DieByTheSword: kit A/B - removing ours
+E:\GAMES\DieByTheSword\glide2x.dll now: cff8df2dc0681bf6608c34b6b32f42da (238606 bytes)
+E:\GAMES\DieByTheSword\glide2x.dll: removed - SYSTEM Glide loads again
+rc=0

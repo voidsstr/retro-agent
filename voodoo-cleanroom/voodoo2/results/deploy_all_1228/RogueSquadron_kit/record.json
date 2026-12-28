@@ -1,0 +1,18 @@
+{
+ "title": "RogueSquadron",
+ "launcher": "E:\\GAMES\\RogueSquadron\\ROGUESQ.BAT",
+ "image": "ROGUE SQUADRON.EXE",
+ "swaps": "250,600",
+ "started": "16:07:56",
+ "seen_game": true,
+ "waited_s": 241,
+ "quit_notes": [
+  "no titled window of ROGUE SQUADRON.EXE"
+ ],
+ "glreset": "OK: Glide opened and closed on board 0 - the passthrough is back on the 2D card",
+ "quit": "killed (no dialog; GLRESET9 run)",
+ "trace": false,
+ "shots": [],
+ "after_running": [],
+ "after_dialogs": []
+}

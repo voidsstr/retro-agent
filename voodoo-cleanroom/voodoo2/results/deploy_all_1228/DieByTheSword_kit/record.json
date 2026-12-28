@@ -1,0 +1,31 @@
+{
+ "title": "DieByTheSword",
+ "launcher": "E:\\GAMES\\DieByTheSword\\DBTS.BAT",
+ "image": "WINDIE.EXE",
+ "swaps": "250,600",
+ "started": "16:06:40",
+ "dialog_during": [
+  {
+   "hwnd": "00000DB0",
+   "title": "Windie",
+   "pid": -1066769
+  }
+ ],
+ "seen_game": true,
+ "waited_s": 10,
+ "dialogs_at_quit": [
+  {
+   "hwnd": "00000DB0",
+   "title": "Windie",
+   "pid": -1066769
+  }
+ ],
+ "wintext": "DIALOG hwnd=00000DB0 \"Windie\" rect=198,224,602,348 fg=1\r\n  [Button] id=1  rect=513,257,588,280 text=\"&Close\"\r\n  [Button] id=4  rect=513,313,588,336 text=\"&Details>>\"\r\n  [Edit] id=8  rect=212,348,589,481 text=\"WINDIE caused an invalid page fault in\r\nmodule DINPUT.DLL at 0167:7000f4b7.\r\nRegisters:\r\nEAX=031ef04c CS=0167 EIP=7000f4b7 EFLGS=00210293\r\nEBX=70095f20 SS=016f ESP=008ef214 EBP=008ef31c\r\nECX=00000000 DS=016f ESI=006c01a0 FS=1157\r\nEDX=00000000 ES=016f EDI=00000001 GS=0ece\r\nBytes at CS:EIP:\r\n66 83 79 08 07 75 3e 0f b7 41 0a 8b 11 0f b7 49 \r\nStack dump:\r\n007c0cdd 006c01a0 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 \"\r\n  [Static] id=9  rect=212,257,244,289 text=\"\"\r\n  [Static] id=3  rect=254,257,485,333 text=\"This program has performed an illegal operation and will be shut down.\n\nIf the problem persists, contact the program vendor.\"\r\n  [Static] id=7  rect=201,493,201,493 text=\"\"\r\n--end--\r\n",
+ "fault": "closed 'Windie' with its Close button",
+ "glreset": "OK: Glide opened and closed on board 0 - the passthrough is back on the 2D card",
+ "quit": "fault dialog closed",
+ "trace": false,
+ "shots": [],
+ "after_running": [],
+ "after_dialogs": []
+}

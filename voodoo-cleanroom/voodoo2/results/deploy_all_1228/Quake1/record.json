@@ -1,0 +1,38 @@
+{
+ "title": "Quake1",
+ "launcher": "E:\\GAMES\\Quake1\\Q1V640.BAT",
+ "image": "GLQUAKE.EXE",
+ "swaps": "250,900",
+ "started": "15:33:06",
+ "seen_game": true,
+ "waited_s": 43,
+ "quit": "console quit",
+ "trace": true,
+ "trace_lines": 252,
+ "shots": [
+  {
+   "file": "s03_250.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    194
+   ]
+  },
+  {
+   "file": "s03_900.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    239
+   ]
+  }
+ ],
+ "after_running": [],
+ "after_dialogs": []
+}

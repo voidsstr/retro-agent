@@ -1,0 +1,38 @@
+{
+ "title": "SiNGold",
+ "launcher": "E:\\GAMES\\SiNGold\\Play SiN - Voodoo.bat",
+ "image": "SIN.EXE",
+ "swaps": "250,600",
+ "started": "15:37:50",
+ "seen_game": true,
+ "waited_s": 99,
+ "quit": "console quit",
+ "trace": true,
+ "trace_lines": 502,
+ "shots": [
+  {
+   "file": "s06_250.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "s06_600.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    255
+   ]
+  }
+ ],
+ "after_running": [],
+ "after_dialogs": []
+}

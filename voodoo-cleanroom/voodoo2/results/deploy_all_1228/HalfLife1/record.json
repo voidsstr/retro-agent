@@ -1,0 +1,38 @@
+{
+ "title": "HalfLife1",
+ "launcher": "E:\\GAMES\\HalfLife1\\Play Half-Life - Voodoo.bat",
+ "image": "HL.EXE",
+ "swaps": "150,400",
+ "started": "15:56:50",
+ "seen_game": true,
+ "waited_s": 38,
+ "quit": "console quit",
+ "trace": true,
+ "trace_lines": 252,
+ "shots": [
+  {
+   "file": "s05_150.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    10,
+    140
+   ]
+  },
+  {
+   "file": "s05_400.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    10,
+    140
+   ]
+  }
+ ],
+ "after_running": [],
+ "after_dialogs": []
+}

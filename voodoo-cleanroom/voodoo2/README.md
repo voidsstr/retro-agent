@@ -99,8 +99,40 @@ They skip loudly when the clone or the build is absent.
 ## Deploy / rollback
 
 Game-local, beside the exe. It shadows `C:\WINDOWS\SYSTEM\GLIDE2X.DLL` /
-`GLIDE3X.DLL` for that game only: `E:\GAMES\Quake2Win9x\glide2x.dll` (MiniGL)
-or `…\glide3x.dll` (3dfxvgl). Rollback = delete that file.
+`GLIDE3X.DLL` for that game only. The tool is `tools/deploy_glide243.py <dll> --title <T>
+--expect-now <md5 prefix|absent>`; the rollback is `--title <T> --remove --expect-now cff8df2d`
+(`--list` names the titles). SYSTEM's Glide stays 3dfx's 3.02.02 kit.
+
+**Since 2026-12-28 every applicable Glide 2 title on `.243` runs our Glide 2 `cff8df2d`** (the
+user's request; record and smoke frames in
+[`results/deploy_all_1228/`](results/deploy_all_1228/README.md)). Each one was started from its
+staged launcher, wrote our `FX_V2_TRACE` and rendered frames through our DLL:
+
+| title | game-local Glide | loads it through | smoke |
+|---|---|---|---|
+| Quake II | `E:\GAMES\Quake2Win9x\glide2x.dll` (since 12-23) | MiniGL 1.48 | in game |
+| Quake II mission packs | `E:\GAMES\Quake2Complete\glide2x.dll` | MiniGL 1.48 | in game (The Reckoning) |
+| GLQuake (all four Voodoo shortcuts) | `E:\GAMES\Quake1\VOODOO\glide2x.dll` | MiniGL 1.48 | demo1 |
+| Hexen II | `E:\GAMES\HexenII\VOODOO\glide2x.dll` | MiniGL 1.48 | main menu |
+| Half-Life, TFC, DMC | `E:\GAMES\HalfLife1\glide2x.dll` | MiniGL 1.45 | console; the Half-Life residual below still applies |
+| SiN, Wages of SiN | `E:\GAMES\SiNGold\glide2x.dll` | SiN's `3dfxgl.dll` | menu |
+| Unreal Gold | `E:\GAMES\UnrealGold\System\glide2x.dll` + `GLIDE2X.KEP` | GlideDrv | flyby |
+| Unreal Tournament 436 | `E:\GAMES\UnrealTournament436\System\glide2x.dll` | GlideDrv | intro flyby |
+| Carmageddon 2 | `E:\GAMES\Carmageddon2\glide2x.dll` + `GLIDE2X.KEP` | BRender `hardware_3dfx.bdd` | intro |
+| Wing Commander Prophecy / Secret Ops | `E:\GAMES\WCProphecy\PROPHECY\` and `\SECROPS\glide2x.dll` | `GL_00002.DLL` | title / callsign screen |
+
+**Not deployed**, each with its reason in the record:
+- Die by the Sword faults in `DINPUT.DLL` at 0167:7000f4b7 on 3dfx's kit as well.
+- Rogue Squadron never loads Glide on `.243`, on either Glide.
+- Kingpin, POD Gold, Motorhead, NFS II SE and Starsiege have no shortcut on `.243`: they need
+  DAEMON Tools, and the box has no mounter.
+- Turok 2 and NFS III are Glide 3, and our Glide 3 is not better than 3dfx's (ab1220 -0.7 %).
+- The DOS `GLIDE2X.OVL` titles are a different binary.
+
+**`GLIDE2X.KEP`.** The Unreal Gold and Carmageddon 2 Voodoo launchers delete any game-local
+`GLIDE2X.DLL` at start (an older sync's nGlide). Since 2026-12-28 they keep one that has this
+marker beside it (`scripts/fleet/stage-win9x.py`). Only the deploy tool writes the marker, on the
+box; the library never ships one, so every other box is unchanged.
 
 **Deployed on `.243` (2026-12-23 01:07): Quake II's `glide2x.dll` = `cff8df2d`** (fork
 `voodoo2-g3-iter` `e2706dd`: the vertex colour sent unpacked, as 3dfx's Glide does, with setup
@@ -1168,7 +1200,10 @@ The picture bar is the Quake II one above: median 0 and at most 11 of 307,200 pi
   - If the user approves it after the monitor check, it ships as an additional "Half-Life -
     3dfx Voodoo 800x600" shortcut with its own `.reg`, generated in `stage-win9x.py` as Quake's
     `Q1V800.BAT` is. The 640x480 launchers and `HLV9X.REG` stay.
-- **Our Glide is not deployed for Half-Life (decision 11).**
+- **Our Glide is not deployed for Half-Life (decision 11).** *Overridden on `.243` on
+  2026-12-28 by the user's "all applicable installed games": `cff8df2d` is now game-local in
+  `E:\GAMES\HalfLife1` there, with the residual below carried into the record
+  (`results/deploy_all_1228/`). The library rule at the end of this list is unchanged.*
   - It is not faster. Its default dither was 2x2 with no blend dither-subtraction, where
     3dfx's kit draws 4x4: `gpci.c` read `SSTH3_ALPHADITHERMODE` (any value but 3, and unset) as
     `disableDitherSub`, and `grDitherMode` then picked `SST_DITHER2x2`.

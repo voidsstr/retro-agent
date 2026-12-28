@@ -1,0 +1,38 @@
+{
+ "title": "Quake2Win9x",
+ "launcher": "E:\\GAMES\\Quake2Win9x\\Play Quake II - Voodoo.bat",
+ "image": "QUAKE2.EXE",
+ "swaps": "250,600",
+ "started": "15:30:05",
+ "seen_game": true,
+ "waited_s": 53,
+ "quit": "console quit",
+ "trace": true,
+ "trace_lines": 252,
+ "shots": [
+  {
+   "file": "s01_250.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    245
+   ]
+  },
+  {
+   "file": "s01_600.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    245
+   ]
+  }
+ ],
+ "after_running": [],
+ "after_dialogs": []
+}

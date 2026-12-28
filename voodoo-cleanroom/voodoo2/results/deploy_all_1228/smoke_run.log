@@ -1,0 +1,24 @@
+{"title": "Quake2Complete", "refused": null, "seen_game": true, "waited_s": 58, "trace": true, "trace_lines": 252, "quit": "console quit", "exited_early": null, "dialog_during": null, "dialogs_at_quit": null, "after_running": [], "after_dialogs": []}
+   shots: [('s02_250.png', (0, 126)), ('s02_600.png', (0, 245))]
+{"title": "Quake1", "refused": null, "seen_game": true, "waited_s": 43, "trace": true, "trace_lines": 252, "quit": "console quit", "exited_early": null, "dialog_during": null, "dialogs_at_quit": null, "after_running": [], "after_dialogs": []}
+   shots: [('s03_250.png', (0, 194)), ('s03_900.png', (0, 239))]
+{"title": "HexenII", "refused": null, "seen_game": true, "waited_s": 28, "trace": true, "trace_lines": 235, "quit": "killed (no dialog; GLRESET9 run)", "exited_early": null, "dialog_during": null, "dialogs_at_quit": null, "after_running": [], "after_dialogs": []}
+   shots: [('s04_250.png', (0, 155)), ('s04_600.png', (0, 155))]
+{"title": "HalfLife1", "refused": null, "seen_game": true, "waited_s": 10, "trace": false, "trace_lines": null, "quit": "fault dialog closed", "exited_early": null, "dialog_during": [{"hwnd": "00000A80", "title": "Half-Life", "pid": -163213}], "dialogs_at_quit": [{"hwnd": "00000B28", "title": "Hl", "pid": -1066769}], "after_running": [], "after_dialogs": []}
+   shots: []
+{"title": "SiNGold", "refused": null, "seen_game": true, "waited_s": 99, "trace": true, "trace_lines": 502, "quit": "console quit", "exited_early": null, "dialog_during": null, "dialogs_at_quit": null, "after_running": [], "after_dialogs": []}
+   shots: [('s06_250.png', (0, 255)), ('s06_600.png', (0, 255))]
+{"title": "UnrealGold", "refused": null, "seen_game": true, "waited_s": 79, "trace": true, "trace_lines": 253, "quit": "console exit", "exited_early": null, "dialog_during": null, "dialogs_at_quit": null, "after_running": [], "after_dialogs": []}
+   shots: [('s07_250.png', (0, 255)), ('s07_600.png', (0, 255))]
+{"title": "UnrealTournament436", "refused": null, "seen_game": true, "waited_s": 135, "trace": true, "trace_lines": 253, "quit": "console exit", "exited_early": null, "dialog_during": null, "dialogs_at_quit": null, "after_running": [], "after_dialogs": []}
+   shots: [('s08_250.png', (0, 239)), ('s08_600.png', (0, 34))]
+{"title": "Carmageddon2", "refused": null, "seen_game": true, "waited_s": 63, "trace": true, "trace_lines": 237, "quit": "killed (no dialog; GLRESET9 run)", "exited_early": null, "dialog_during": null, "dialogs_at_quit": null, "after_running": [], "after_dialogs": []}
+   shots: [('s09_250.png', (0, 255)), ('s09_600.png', (0, 187))]
+{"title": "DieByTheSword", "refused": null, "seen_game": true, "waited_s": 20, "trace": true, "trace_lines": 248, "quit": "fault dialog closed", "exited_early": null, "dialog_during": [{"hwnd": "00000C18", "title": "Windie", "pid": -1066769}], "dialogs_at_quit": [{"hwnd": "00000C18", "title": "Windie", "pid": -1066769}], "after_running": [], "after_dialogs": []}
+   shots: []
+{"title": "WCProphecy", "refused": null, "seen_game": true, "waited_s": 62, "trace": true, "trace_lines": 250, "quit": "killed (no dialog; GLRESET9 run)", "exited_early": null, "dialog_during": null, "dialogs_at_quit": null, "after_running": [], "after_dialogs": []}
+   shots: [('s11_250.png', (0, 255)), ('s11_600.png', (0, 255))]
+{"title": "WCSecretOps", "refused": null, "seen_game": true, "waited_s": 39, "trace": true, "trace_lines": 250, "quit": "killed (no dialog; GLRESET9 run)", "exited_early": null, "dialog_during": null, "dialogs_at_quit": null, "after_running": [], "after_dialogs": []}
+   shots: [('s12_250.png', (0, 255)), ('s12_600.png', (0, 255))]
+{"title": "RogueSquadron", "refused": null, "seen_game": true, "waited_s": 151, "trace": false, "trace_lines": null, "quit": "killed (no dialog; GLRESET9 run)", "exited_early": null, "dialog_during": null, "dialogs_at_quit": null, "after_running": [], "after_dialogs": []}
+   shots: []

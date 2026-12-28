@@ -1,0 +1,24 @@
+Quake2Win9x          cff8df2d   E:\GAMES\Quake2Win9x\glide2x.dll
+Quake2Complete       cff8df2d   E:\GAMES\Quake2Complete\glide2x.dll
+Quake1               cff8df2d   E:\GAMES\Quake1\VOODOO\glide2x.dll
+HexenII              cff8df2d   E:\GAMES\HexenII\VOODOO\glide2x.dll
+HalfLife1            cff8df2d   E:\GAMES\HalfLife1\glide2x.dll
+SiNGold              cff8df2d   E:\GAMES\SiNGold\glide2x.dll
+Kingpin              absent     E:\GAMES\Kingpin\glide2x.dll
+UnrealGold           cff8df2d   E:\GAMES\UnrealGold\System\glide2x.dll
+UnrealGold           3ed876d2   E:\GAMES\UnrealGold\System\GLIDE2X.KEP
+UnrealTournament436  cff8df2d   E:\GAMES\UnrealTournament436\System\glide2x.dll
+Carmageddon2         cff8df2d   E:\GAMES\Carmageddon2\glide2x.dll
+Carmageddon2         3ed876d2   E:\GAMES\Carmageddon2\GLIDE2X.KEP
+DieByTheSword        absent     E:\GAMES\DieByTheSword\glide2x.dll
+PODGold              absent     E:\GAMES\PODGold\glide2x.dll
+Motorhead            absent     E:\GAMES\Motorhead\glide2x.dll
+NeedForSpeed2SE      absent     E:\GAMES\NeedForSpeed2SE\glide2x.dll
+Starsiege            absent     E:\GAMES\Starsiege\glide2x.dll
+WCProphecy           cff8df2d   E:\GAMES\WCProphecy\PROPHECY\glide2x.dll
+WCSecretOps          cff8df2d   E:\GAMES\WCProphecy\SECROPS\glide2x.dll
+RogueSquadron        absent     E:\GAMES\RogueSquadron\ROGUE\glide2x.dll
+-                    89dae7a8   E:\GAMES\UnrealGold\Play Unreal Gold - Voodoo.bat
+-                    d7b1e4ab   E:\GAMES\Carmageddon2\Play Carmageddon 2 - Voodoo.bat
+-                    33688d39   C:\WINDOWS\SYSTEM\GLIDE2X.DLL
+-                    d3adeab7   C:\WINDOWS\SYSTEM\GLIDE3X.DLL

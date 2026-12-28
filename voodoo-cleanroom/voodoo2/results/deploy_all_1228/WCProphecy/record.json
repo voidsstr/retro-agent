@@ -1,0 +1,42 @@
+{
+ "title": "WCProphecy",
+ "launcher": "E:\\GAMES\\WCProphecy\\WCP.BAT",
+ "image": "PROPHECY.EXE",
+ "swaps": "250,600",
+ "started": "15:48:06",
+ "seen_game": true,
+ "waited_s": 62,
+ "quit_notes": [
+  "no titled window of PROPHECY.EXE"
+ ],
+ "glreset": "OK: Glide opened and closed on board 0 - the passthrough is back on the 2D card",
+ "quit": "killed (no dialog; GLRESET9 run)",
+ "trace": true,
+ "trace_lines": 250,
+ "shots": [
+  {
+   "file": "s11_250.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "s11_600.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    255
+   ]
+  }
+ ],
+ "after_running": [],
+ "after_dialogs": []
+}

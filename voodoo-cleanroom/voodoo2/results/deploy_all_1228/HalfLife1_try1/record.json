@@ -1,0 +1,31 @@
+{
+ "title": "HalfLife1",
+ "launcher": "E:\\GAMES\\HalfLife1\\Play Half-Life - Voodoo.bat",
+ "image": "HL.EXE",
+ "swaps": "150,400",
+ "started": "15:36:34",
+ "dialog_during": [
+  {
+   "hwnd": "00000A80",
+   "title": "Half-Life",
+   "pid": -163213
+  }
+ ],
+ "seen_game": true,
+ "waited_s": 10,
+ "dialogs_at_quit": [
+  {
+   "hwnd": "00000B28",
+   "title": "Hl",
+   "pid": -1066769
+  }
+ ],
+ "wintext": "DIALOG hwnd=00000B28 \"Hl\" rect=198,224,602,348 fg=1\r\n  [Button] id=1  rect=513,257,588,280 text=\"&Close\"\r\n  [Button] id=4  rect=513,313,588,336 text=\"&Details>>\"\r\n  [Edit] id=8  rect=212,348,589,481 text=\"HL caused an invalid page fault in\r\nmodule KERNEL32.DLL at 0167:bff9dfff.\r\nRegisters:\r\nEAX=0085fe38 CS=0167 EIP=bff9dfff EFLGS=00000212\r\nEBX=8162d060 SS=016f ESP=0085fc88 EBP=0085fe38\r\nECX=0000016f DS=016f ESI=00000305 FS=2e2f\r\nEDX=0085fe28 ES=016f EDI=00000d17 GS=0000\r\nBytes at CS:EIP:\r\ncc a1 e0 9c fc bf 8b 00 66 64 f7 05 1c 00 00 00 \r\nStack dump:\r\nbfdf0000 8162d0a4 8162e988 8162b8b4 00000d00 c15379d0 bff940a8 0085fce4 0000003c 81631228 00000024 bff7a3a0 81609000 0085fcfc 00000010 00000000 \"\r\n  [Static] id=9  rect=212,257,244,289 text=\"\"\r\n  [Static] id=3  rect=254,257,485,333 text=\"This program has performed an illegal operation and will be shut down.\n\nIf the problem persists, contact the program vendor.\"\r\n  [Static] id=7  rect=201,493,201,493 text=\"\"\r\n--end--\r\n",
+ "fault": "closed 'Hl' with its Close button",
+ "glreset": "OK: Glide opened and closed on board 0 - the passthrough is back on the 2D card",
+ "quit": "fault dialog closed",
+ "trace": false,
+ "shots": [],
+ "after_running": [],
+ "after_dialogs": []
+}

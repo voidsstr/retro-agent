@@ -1,0 +1,38 @@
+{
+ "title": "UnrealTournament436",
+ "launcher": "E:\\GAMES\\UnrealTournament436\\Play Unreal Tournament 436 - Voodoo.bat",
+ "image": "UNREALTOURNAMENT.EXE",
+ "swaps": "250,600",
+ "started": "15:41:45",
+ "seen_game": true,
+ "waited_s": 135,
+ "quit": "console exit",
+ "trace": true,
+ "trace_lines": 253,
+ "shots": [
+  {
+   "file": "s08_250.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    239
+   ]
+  },
+  {
+   "file": "s08_600.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    34
+   ]
+  }
+ ],
+ "after_running": [],
+ "after_dialogs": []
+}

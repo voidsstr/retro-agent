@@ -1,0 +1,4 @@
+{"title": "DieByTheSword", "refused": null, "seen_game": true, "waited_s": 10, "trace": false, "trace_lines": null, "quit": "fault dialog closed", "exited_early": null, "dialog_during": [{"hwnd": "00000DB0", "title": "Windie", "pid": -1066769}], "dialogs_at_quit": [{"hwnd": "00000DB0", "title": "Windie", "pid": -1066769}], "after_running": [], "after_dialogs": []}
+   shots: []
+{"title": "RogueSquadron", "refused": null, "seen_game": true, "waited_s": 241, "trace": false, "trace_lines": null, "quit": "killed (no dialog; GLRESET9 run)", "exited_early": null, "dialog_during": null, "dialogs_at_quit": null, "after_running": [], "after_dialogs": []}
+   shots: []

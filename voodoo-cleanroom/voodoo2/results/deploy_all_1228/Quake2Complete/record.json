@@ -1,0 +1,38 @@
+{
+ "title": "Quake2Complete",
+ "launcher": "E:\\GAMES\\Quake2Complete\\Play Quake II - The Reckoning - Voodoo.bat",
+ "image": "QUAKE2.EXE",
+ "swaps": "250,600",
+ "started": "15:31:39",
+ "seen_game": true,
+ "waited_s": 58,
+ "quit": "console quit",
+ "trace": true,
+ "trace_lines": 252,
+ "shots": [
+  {
+   "file": "s02_250.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    126
+   ]
+  },
+  {
+   "file": "s02_600.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    245
+   ]
+  }
+ ],
+ "after_running": [],
+ "after_dialogs": []
+}

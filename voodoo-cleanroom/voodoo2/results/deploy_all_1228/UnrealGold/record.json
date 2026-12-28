@@ -1,0 +1,38 @@
+{
+ "title": "UnrealGold",
+ "launcher": "E:\\GAMES\\UnrealGold\\Play Unreal Gold - Voodoo.bat",
+ "image": "UNREAL.EXE",
+ "swaps": "250,600",
+ "started": "15:39:57",
+ "seen_game": true,
+ "waited_s": 79,
+ "quit": "console exit",
+ "trace": true,
+ "trace_lines": 253,
+ "shots": [
+  {
+   "file": "s07_250.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "s07_600.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    255
+   ]
+  }
+ ],
+ "after_running": [],
+ "after_dialogs": []
+}

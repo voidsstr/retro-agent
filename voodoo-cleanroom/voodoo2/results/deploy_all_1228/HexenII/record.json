@@ -1,0 +1,39 @@
+{
+ "title": "HexenII",
+ "launcher": "E:\\GAMES\\HexenII\\Play Hexen II - Voodoo.bat",
+ "image": "GLH2.EXE",
+ "swaps": "250,600",
+ "started": "15:34:19",
+ "seen_game": true,
+ "waited_s": 28,
+ "glreset": "OK: Glide opened and closed on board 0 - the passthrough is back on the 2D card",
+ "quit": "killed (no dialog; GLRESET9 run)",
+ "trace": true,
+ "trace_lines": 235,
+ "shots": [
+  {
+   "file": "s04_250.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    155
+   ]
+  },
+  {
+   "file": "s04_600.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    155
+   ]
+  }
+ ],
+ "after_running": [],
+ "after_dialogs": []
+}

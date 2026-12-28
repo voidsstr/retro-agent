@@ -1,0 +1,42 @@
+{
+ "title": "Carmageddon2",
+ "launcher": "E:\\GAMES\\Carmageddon2\\Play Carmageddon 2 - Voodoo.bat",
+ "image": "CARMA2_HW.EXE",
+ "swaps": "250,600",
+ "started": "15:44:33",
+ "seen_game": true,
+ "waited_s": 63,
+ "quit_notes": [
+  "no titled window of CARMA2_HW.EXE"
+ ],
+ "glreset": "OK: Glide opened and closed on board 0 - the passthrough is back on the 2D card",
+ "quit": "killed (no dialog; GLRESET9 run)",
+ "trace": true,
+ "trace_lines": 237,
+ "shots": [
+  {
+   "file": "s09_250.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    255
+   ]
+  },
+  {
+   "file": "s09_600.png",
+   "size": [
+    640,
+    480
+   ],
+   "luma_extrema": [
+    0,
+    187
+   ]
+  }
+ ],
+ "after_running": [],
+ "after_dialogs": []
+}
