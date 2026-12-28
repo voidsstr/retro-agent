@@ -1,0 +1,7 @@
+[16:23:05] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 1 timed cell(s), shots none
+[16:23:05]   the box is already held by icd0106pgo_oos/run_step.sh pid 1037437 until 2026-12-28 21:23:04 (not this round's hold)
+[16:23:05]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[16:25:48]   [1/1] tsed2_b1       serioussam2_d2:opengl-speed 1024x768x32  104.3 fps
+[16:25:49]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1053854 bytes
+[16:25:49] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo_oos/round_ss_b/tsed2_b1/round.json
+[16:25:49]   tsed2_b1       1024x768x32  104.3

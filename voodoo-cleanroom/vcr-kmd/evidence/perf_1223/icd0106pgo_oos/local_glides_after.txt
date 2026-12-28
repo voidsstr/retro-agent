@@ -1,0 +1,11 @@
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\SeriousSamFirstEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found

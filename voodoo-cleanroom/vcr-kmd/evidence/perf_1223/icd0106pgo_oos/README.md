@@ -1,16 +1,55 @@
-# ICD 0.1.106 PGO on `.124`, out of sample: NOT RUN (built and dry-run on the host, 2026-12-24)
+# ICD 0.1.106 PGO on `.124`, out of sample: RUN 2026-12-28 15:35-16:59, VALID
 
 Clean-room lane. This step asks whether the in-sample step's PGO+LTO build (`../icd0106pgo`,
 `0.1.106-pgo124h`) is still faster than plain 0.1.106 on cells its training never ran. It has the same
 two arms, the same A B A rounds and the same confirm rule as the in-sample step. Its cells are new, and
 it adds a Quake II frame comparison.
 
-**Nothing here has touched `.124`.** The step was written, then dry-run on the host with HOME set to an
-empty scratch folder (`dryrun.txt`, ending `DRY RUN OK`). It is **not armed**: there is no `READY`
-file. A real run refuses while the box is in the NV10 S6a step's state (see "Before it runs").
+It was built and dry-run on the host on 2026-12-24. **DOOM 3 was dropped by the user on 2026-12-28,
+before the run** (see "Dropped by the user"), leaving six cells and six rounds; the dry run was redone
+(`dryrun.txt`, `DRY RUN OK`). It then ran once on `.124`, 2026-12-28 15:35:21-16:58:59
+(`run_step_1228_153520.log`), and `oossum.py` read it **RESULT: VALID** with no problems and no answer
+notes (`oossum.txt`).
 
-**DOOM 3 was dropped by the user on 2026-12-28, before the run** (see "Dropped by the user"). The step
-now has six cells and six rounds. The dry run was redone after the change (2026-12-28, `DRY RUN OK`).
+## Result (2026-12-28)
+
+B is faster than A in **all six** out-of-sample cells, and B and A draw the same frames wherever a frame
+is compared. Under the confirm rule written before the run (below, unchanged), **three of the six are
+CONFIRMED** and three are faster but not confirmed. None is within A's spread, and none is slower.
+
+| cell (axis) | A mean (runs) | B mean (runs) | B - A | x A's spread | every B above every A | verdict | frame |
+|---|---|---|---|---|---|---|---|
+| Quake II demo2.dm2 1024x768x32 (demo) | 175.600 (4) | 178.400 (4) | +1.59 % | 14.00x | yes | **CONFIRMED faster** | not compared |
+| Quake II demo1.dm2 1024x768x16 (mode) | 173.600 (4) | 175.225 (4) | +0.94 % | 8.13x | yes | **CONFIRMED faster** | same |
+| Quake III four 640x480x32 (mode) | 149.525 (4) | 156.000 (4) | +4.33 % | 3.60x | yes | faster, not confirmed | same |
+| RtCW wolfbench 640x480x16 (mode) | 107.875 (4) | 111.450 (4) | +3.31 % | 1.79x | no (b1 108.6 <= a4 108.7) | faster, not confirmed | same |
+| Serious Sam TSE demo0002 1024x768x32 (demo) | 97.596 (2) | 104.193 (2) | +6.76 % | 2.12x | yes | faster, not confirmed | not compared |
+| Serious Sam TFE demoMP0001 1024x768x16 (title) | 80.607 (2) | 84.653 (2) | +5.02 % | 59.12x | yes | **CONFIRMED faster** | not compared |
+| DOOM 3 demo1 1024x768x32 (mode) | - | - | - | - | - | dropped by the user before the run | - |
+
+- The confirmed cells include one of each axis that tests generalisation most: a **new demo** (Quake II
+  demo2) and a **new title** (TFE, a game the training never ran). That is the evidence the step was
+  built to get: the profile is not only fitting the code paths of its own cells.
+- The three unconfirmed cells are not confirmed because A's own spread is wide there (Quake III 1.8 fps,
+  RtCW 2.0, TSE 3.1 against 0.2 or less in the others), not because B is close to A. Quake III and TSE
+  have every B run above every A run; RtCW has one B run (b1, 108.6) just under one A run (a4, 108.7).
+- **Pictures.** Quake III 640x480x32, RtCW 640x480x16 and Quake II 1024x768x16: B against both A frames
+  0 px, B-specific 0 px -> SAME FRAME; each control (`FX_LOD_BIAS=1`) shows a difference (93,613 px in
+  Quake III, 12,321 counted px in Quake II), so the comparisons can see a change. There are no TSE, TFE
+  or Quake II demo2 frames in this step (see "Frames").
+- **The base.** All 58 cells ran on one kernel pair, the census pair (`vcrdd.dll` `f0ab04f8`,
+  `vcrmp.sys` `acded001`), read the same before, after and in every cell's `versions.json`. Every cell
+  loaded the ICD its arm names (part 1: 58 of 58 right). Glide was 094g `d2c099dc` throughout.
+- **A note the step printed, not a problem:** `v56k_bench.py`'s md5 (`65e19b93`) is not the one
+  `../icd0106/checks/benchfeat.py` records from its gate's dry run (`54c0b054`): the bench changed on
+  `master` since (among others, `61d8bb3c` added this step's two bench titles and `454f658f` gave
+  Serious Sam `--cvar`). `benchfeat.py` checked the features this step needs and passed them. Both arms of this step ran on the same bench.
+- **The put-back.** The step ended with ICD 0.1.100 `aa5b20e2` as the system ICD and beside Quake II and
+  Quake III (read back by md5), no glide3x beside any game, the hold released, and the box idle.
+- **What this decides.** Under the rule, B's gain holds out of sample: confirmed in three cells of
+  three kinds, faster in the other three, slower nowhere, the same frames. Whether 0.1.106 PGO+LTO
+  becomes `.124`'s shipping ICD is the user's call (remaining-work item 15). Nothing was deployed
+  beyond the step's own arms, and the box is back on 0.1.100.
 
 ## Dropped by the user (2026-12-28, before the run)
 
@@ -515,12 +554,14 @@ The promises are listed in `tests/README.md`, last section.
 
 ## Not verified
 
-- No part of the step has run on `.124`.
-- The bench additions (`quake2d2`, `serioussam2_d2`, the map check, the leftover-copy refusal) have
-  run only in tests, against the in-sample step's own Quake II log and a fake box.
-- `tsed2` (TSE auto-demo0002) and `q2d2` (demo2.dm2) have never been played by the bench on `.124`.
-- What a piece's look and ICD-log clear and fetch cost on `.124`; "Time" takes about 5 s a piece.
-- Whether `FX_LOD_BIAS=1` changes the Quake II picture enough to serve as its control.
-- `oosbox.py key` and `ssdemo` have run only against a simulated box.
-- (Moot since DOOM 3 was dropped on 2026-12-28.) Which DOOM 3 exe `.124` has now, 1.3 or 1.3.1. Either is accepted, as long as both arms run the
-  same one.
+Settled by the run of 2026-12-28: the step ran on `.124` whole; `quake2d2` and `serioussam2_d2` played
+demo2.dm2 and auto-demo0002 on the box (58 of 58 cells with a row, the ICD each arm names);
+`oosbox.py ssdemo` ran against the real box; `FX_LOD_BIAS=1` does change the Quake II picture (12,321
+counted px), so it serves as the control. The step took 1 h 24 min, against the 1 h 44 min estimated.
+
+Still not verified:
+
+- Frames for TSE, TFE and Quake II demo2.dm2: none are taken (see "Frames").
+- `oosbox.py key` (DOOM 3's CD key check) and the guid redaction have run only against a simulated box:
+  the DOOM 3 cell was dropped before the run.
+- Whether the gain holds on other boxes or cards: this is one box, the V5 6000 on `.124`.

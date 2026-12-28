@@ -1,0 +1,6 @@
+q3a640 vs q3b640: 0 pixel(s) differ in 0 of 480 rows compared (640x480; 0 and 0 rows left out as flip races)
+q3a640 vs q3a640r: 0 pixel(s) differ in 0 of 479 rows compared (640x480; 0 and 1 rows left out as flip races)
+rta640 vs rtb640: 0 pixel(s) differ in 0 of 472 rows compared (640x480; 7 and 5 rows left out as flip races)
+rta640 vs rta640r: 0 pixel(s) differ in 0 of 472 rows compared (640x480; 7 and 5 rows left out as flip races)
+q3a640 vs q3a640L: 94032 pixel(s) differ in 480 of 480 rows compared (640x480; 0 and 0 rows left out as flip races); first rows 0, 1, 2, 3, 4, 5, 6, 7
+q3a640L vs q3b640L: 0 pixel(s) differ in 0 of 480 rows compared (640x480; 0 and 0 rows left out as flip races)

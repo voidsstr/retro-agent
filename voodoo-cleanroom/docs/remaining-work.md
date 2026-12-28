@@ -11,6 +11,7 @@ How this list was made:
 
 ## Closed on 2026-12-28
 
+- **ICD 0.1.106 PGO out-of-sample step: RUN, VALID (2026-12-28 15:35-16:59)** - B (PGO+LTO `5599d4d2`) beat plain 0.1.106 (`8b5f1da7`) in all six cells the training never ran, three CONFIRMED (Quake II demo2 +1.59 %, Quake II 16-bit +0.94 %, TFE +5.02 %), three faster but not confirmed (Quake III 640 +4.33 %, RtCW 640 +3.31 %, TSE demo0002 +6.76 %); same frames; DOOM 3 dropped by the user before the run; `.124` put back on 0.1.100 `aa5b20e2` (`vcr-kmd/evidence/perf_1223/icd0106pgo_oos/`). The adoption question stays open as item 15.
 - **G49 part B and the Direct3D CS:S lane: dropped by the user (2026-12-28)** - CS:S and DOOM 3 on the V5 6000 are too slow to be worth it; the part B A/B was abandoned in its first boot (0x11 only: d3dprobe 42/42 + 38/38, CS:S 4.39 / 4.45 fps), bit 3 never ran on silicon, `.124` put back on the census pair with `D3DFastSetup` absent (`vcr-kmd/evidence/perf_1228/g49b/`; build archived, `~/.retro-fleet/v5-builds/g49b_silicon_1228/`).
 
 ## Closed on 2026-12-28
@@ -317,10 +318,14 @@ These are decisions, or verdicts that need someone looking at the CRT:
     Glide-call mode, the transport build's inert check, the CPU-only timing) runs without you.
 15. **ICD 0.1.106 PGO+LTO as the shipping build?** A profile trained on `.124` made the same source
     faster: DOOM 3 +9.28 %, Quake III 16-bit +4.17 %, TSE +4.15 % (`vcr-kmd/evidence/perf_1223/icd0106pgo/`).
-    The result is IN-SAMPLE: B was timed on the titles, modes and demos it was trained on. The next step is an
-    out-of-sample check (other demos, other modes) on `.124`: that step is being built and reviewed on the host
-    (2026-12-24, `perf_1223/icd0106pgo_oos/`), to run when `.124` is free. Adopting it after that is your call.
-    Nothing is deployed.
+    That was IN-SAMPLE. **The out-of-sample step ran on 2026-12-28 (VALID, `perf_1223/icd0106pgo_oos/`)**:
+    on six cells the training never ran, B was faster in all six, slower in none, with the same frames
+    wherever compared. Under the rule written before the run, three are CONFIRMED: Quake II demo2.dm2
+    1024x768x32 +1.59 % (14.00x A's spread, a new demo), Quake II 1024x768x16 +0.94 % (8.13x) and Serious
+    Sam TFE +5.02 % (59.12x, a title never trained). Three are faster but not confirmed, because A's spread
+    is wide there: Quake III 640x480x32 +4.33 % (3.60x), RtCW 640x480x16 +3.31 % (1.79x) and TSE demo0002
+    +6.76 % (2.12x). DOOM 3 was dropped by you before the run. So the gain holds out of sample. **Adopting
+    it as `.124`'s ICD is your call.** Nothing is deployed: `.124` is back on 0.1.100 `aa5b20e2`.
 16. **W-buffer depth for 16-bit opens?** Lever W cleared its +2 % bar on the card (A8: RtCW +5.16 %, Quake III +1.89 % with the depth bytes cut; `perf_1224/defer124/a/defsum.txt`). The real lever (`perf_1223/rtlevers/README.md` section 4, question 2) changes the picture: depth steps follow 1/w instead of Z (finer far away at 16 bpp, coarser close up), and glDepthRange, glPolygonOffset and depth reads must be emulated or the weapon pokes through walls and decals flicker. It would be 16-bit only and a large ICD job. **Build it, and will you judge its pictures before it ships?**
 
 

@@ -1,0 +1,9 @@
+[15:36:23] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 1 timed cell(s), shots none
+[15:36:23]   the box is already held by icd0106pgo_oos/run_step.sh pid 1037437 until 2026-12-28 20:36:23 (not this round's hold)
+[15:36:23] safe-reboot ...
+[15:38:39]   agent back; settling 150 s
+[15:41:09]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[15:41:41]   [1/1] q2d2_warm      quake2d2:retrogl 1024x768x32  169.9 fps
+[15:41:41]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 25984 bytes
+[15:41:41] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo_oos/round_main_a1/q2d2_warm/round.json
+[15:41:41]   q2d2_warm      1024x768x32  169.9

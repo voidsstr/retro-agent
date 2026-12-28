@@ -1,0 +1,576 @@
+benchfeat: v56k_bench.py: md5 65e19b93 - NOT the one the gate was dry-run with (54c0b054): said, not refused; v56k_aa_round.py: md5 b197dd02 - the one the gate was dry-run with
+benchfeat: ok - DOOM 3 closes get >= 60 s (close_allowance_s, read by close_wait_s), and its CD key is checked before the launch, after the close, after the cell
+start 15:35:21
+A = opengl32_retail_v0.1.106-plain_8b5f1da7.dll (0.1.106), B = opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll (0.1.106-pgo124h); put back at the end: opengl32_retail_v0.1.100.dll (aa5b20e2)
+== preflight 15:35:21
+  deployhold: 192.168.1.124: no hold
+  boxbusy: 15:35:21 192.168.1.124: look 1: idle (1 of 2 in a row)
+  boxbusy: 15:36:21 192.168.1.124: look 2: idle (2 of 2 in a row)
+  boxbusy: 192.168.1.124: IDLE (two looks in a row) - last look: IDLE - 20 processes, every one background; the screensaver runs (ssstars.scr)
+  the host side again, after the looks:
+  deployhold: 192.168.1.124: no hold
+  no other job on .124: no hold, no CS:S job, no PGO or S6a step, no S6a waiter, no v56k bench for .124, nobody using the box (boxbusy.py: two idle looks in a row)
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\SeriousSamFirstEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\vcrdd.dll: f0ab04f8e31d3c1797275c2ada0205ea 146511 B
+C:\WINDOWS\system32\drivers\vcrmp.sys: acded001a9557f87e8ff8891c2590913 138035 B
+KMD STATE: read
+HOLD: 192.168.1.124 held by icd0106pgo_oos/run_step.sh pid 1037437 until 2026-12-28 20:36:23
+== round_main_a1 15:36:23: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll (8b5f1da7), 12 piece(s)
+== piece main_a1/q2d2_warm 15:36:23: arm A, 1 cell(s) (q2d2_warm), quake2.exe, hold 300 min - safe-reboots first (cfg 5, the one clean boot)
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the screensaver runs (ssstars.scr)
+[15:36:23] safe-reboot ...
+[15:38:39]   agent back; settling 150 s
+[15:41:41]   [1/1] q2d2_warm      quake2d2:retrogl 1024x768x32  169.9 fps
+  icdlog_main_a1_q2d2_warm.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_a1/q2d2_a1 15:41:41: arm A, 1 cell(s) (q2d2_a1), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:42:10]   [1/1] q2d2_a1        quake2d2:retrogl 1024x768x32  175.5 fps
+  icdlog_main_a1_q2d2_a1.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_a1/q2d2_a2 15:42:10: arm A, 1 cell(s) (q2d2_a2), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:42:39]   [1/1] q2d2_a2        quake2d2:retrogl 1024x768x32  175.5 fps
+  icdlog_main_a1_q2d2_a2.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_a1/q2_16_warm 15:42:39: arm A, 1 cell(s) (q2_16_warm), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:43:08]   [1/1] q2_16_warm     quake2:retrogl  1024x768x16  172.8 fps
+  icdlog_main_a1_q2_16_warm.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_a1/q2_16_a1 15:43:08: arm A, 1 cell(s) (q2_16_a1), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:43:37]   [1/1] q2_16_a1       quake2:retrogl  1024x768x16  173.6 fps
+  icdlog_main_a1_q2_16_a1.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_a1/q2_16_a2 15:43:37: arm A, 1 cell(s) (q2_16_a2), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:44:06]   [1/1] q2_16_a2       quake2:retrogl  1024x768x16  173.7 fps
+  icdlog_main_a1_q2_16_a2.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_a1/q3_640_warm 15:44:06: arm A, 1 cell(s) (q3_640_warm), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:44:49]   [1/1] q3_640_warm    quake3:retrogl  640x480x32  149.4 fps
+  icdlog_main_a1_q3_640_warm.log: 1 process(es), 57 lines, 0 'lodbias:' line(s)
+== piece main_a1/q3_640_a1 15:44:50: arm A, 1 cell(s) (q3_640_a1), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:45:32]   [1/1] q3_640_a1      quake3:retrogl  640x480x32  149.1 fps
+  icdlog_main_a1_q3_640_a1.log: 1 process(es), 57 lines, 0 'lodbias:' line(s)
+== piece main_a1/q3_640_a2 15:45:33: arm A, 1 cell(s) (q3_640_a2), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:46:13]   [1/1] q3_640_a2      quake3:retrogl  640x480x32  148.5 fps
+  icdlog_main_a1_q3_640_a2.log: 1 process(es), 57 lines, 0 'lodbias:' line(s)
+== piece main_a1/rt_640_warm 15:46:13: arm A, 1 cell(s) (rt_640_warm), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:47:02]   [1/1] rt_640_warm    rtcw:retrogl    640x480x16  105.0 fps
+  icdlog_main_a1_rt_640_warm.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_a1/rt_640_a1 15:47:03: arm A, 1 cell(s) (rt_640_a1), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:47:49]   [1/1] rt_640_a1      rtcw:retrogl    640x480x16  106.7 fps
+  icdlog_main_a1_rt_640_a1.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_a1/rt_640_a2 15:47:50: arm A, 1 cell(s) (rt_640_a2), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:48:35]   [1/1] rt_640_a2      rtcw:retrogl    640x480x16  108.0 fps
+  icdlog_main_a1_rt_640_a2.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== round_main_b 15:48:36: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll (5599d4d2), 20 piece(s)
+== piece main_b/q2d2_warm 15:48:36: arm B, 1 cell(s) (q2d2_warm), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:49:09]   [1/1] q2d2_warm      quake2d2:retrogl 1024x768x32  175.5 fps
+  icdlog_main_b_q2d2_warm.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_b/q2d2_b1 15:49:09: arm B, 1 cell(s) (q2d2_b1), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:49:38]   [1/1] q2d2_b1        quake2d2:retrogl 1024x768x32  178.5 fps
+  icdlog_main_b_q2d2_b1.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_b/q2d2_b2 15:49:38: arm B, 1 cell(s) (q2d2_b2), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:50:07]   [1/1] q2d2_b2        quake2d2:retrogl 1024x768x32  178.3 fps
+  icdlog_main_b_q2d2_b2.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_b/q2d2_b3 15:50:07: arm B, 1 cell(s) (q2d2_b3), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:50:36]   [1/1] q2d2_b3        quake2d2:retrogl 1024x768x32  178.2 fps
+  icdlog_main_b_q2d2_b3.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_b/q2d2_b4 15:50:36: arm B, 1 cell(s) (q2d2_b4), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:51:05]   [1/1] q2d2_b4        quake2d2:retrogl 1024x768x32  178.6 fps
+  icdlog_main_b_q2d2_b4.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_b/q2_16_warm 15:51:06: arm B, 1 cell(s) (q2_16_warm), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:51:34]   [1/1] q2_16_warm     quake2:retrogl  1024x768x16  174.7 fps
+  icdlog_main_b_q2_16_warm.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_b/q2_16_b1 15:51:35: arm B, 1 cell(s) (q2_16_b1), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:52:03]   [1/1] q2_16_b1       quake2:retrogl  1024x768x16  175.2 fps
+  icdlog_main_b_q2_16_b1.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_b/q2_16_b2 15:52:04: arm B, 1 cell(s) (q2_16_b2), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:52:33]   [1/1] q2_16_b2       quake2:retrogl  1024x768x16  175.2 fps
+  icdlog_main_b_q2_16_b2.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_b/q2_16_b3 15:52:33: arm B, 1 cell(s) (q2_16_b3), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:53:02]   [1/1] q2_16_b3       quake2:retrogl  1024x768x16  175.2 fps
+  icdlog_main_b_q2_16_b3.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_b/q2_16_b4 15:53:02: arm B, 1 cell(s) (q2_16_b4), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:53:31]   [1/1] q2_16_b4       quake2:retrogl  1024x768x16  175.3 fps
+  icdlog_main_b_q2_16_b4.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_b/q3_640_warm 15:53:31: arm B, 1 cell(s) (q3_640_warm), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:54:14]   [1/1] q3_640_warm    quake3:retrogl  640x480x32  154.6 fps
+  icdlog_main_b_q3_640_warm.log: 1 process(es), 57 lines, 0 'lodbias:' line(s)
+== piece main_b/q3_640_b1 15:54:15: arm B, 1 cell(s) (q3_640_b1), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:54:50]   [1/1] q3_640_b1      quake3:retrogl  640x480x32  156.2 fps
+  icdlog_main_b_q3_640_b1.log: 1 process(es), 57 lines, 0 'lodbias:' line(s)
+== piece main_b/q3_640_b2 15:54:50: arm B, 1 cell(s) (q3_640_b2), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:55:26]   [1/1] q3_640_b2      quake3:retrogl  640x480x32  156.1 fps
+  icdlog_main_b_q3_640_b2.log: 1 process(es), 57 lines, 0 'lodbias:' line(s)
+== piece main_b/q3_640_b3 15:55:26: arm B, 1 cell(s) (q3_640_b3), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:56:01]   [1/1] q3_640_b3      quake3:retrogl  640x480x32  155.7 fps
+  icdlog_main_b_q3_640_b3.log: 1 process(es), 57 lines, 0 'lodbias:' line(s)
+== piece main_b/q3_640_b4 15:56:02: arm B, 1 cell(s) (q3_640_b4), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:56:43]   [1/1] q3_640_b4      quake3:retrogl  640x480x32  156.0 fps
+  icdlog_main_b_q3_640_b4.log: 1 process(es), 57 lines, 0 'lodbias:' line(s)
+== piece main_b/rt_640_warm 15:56:44: arm B, 1 cell(s) (rt_640_warm), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:57:33]   [1/1] rt_640_warm    rtcw:retrogl    640x480x16  110.3 fps
+  icdlog_main_b_rt_640_warm.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_b/rt_640_b1 15:57:33: arm B, 1 cell(s) (rt_640_b1), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:58:19]   [1/1] rt_640_b1      rtcw:retrogl    640x480x16  108.6 fps
+  icdlog_main_b_rt_640_b1.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_b/rt_640_b2 15:58:20: arm B, 1 cell(s) (rt_640_b2), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:59:05]   [1/1] rt_640_b2      rtcw:retrogl    640x480x16  111.8 fps
+  icdlog_main_b_rt_640_b2.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_b/rt_640_b3 15:59:05: arm B, 1 cell(s) (rt_640_b3), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[15:59:51]   [1/1] rt_640_b3      rtcw:retrogl    640x480x16  113.0 fps
+  icdlog_main_b_rt_640_b3.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_b/rt_640_b4 15:59:51: arm B, 1 cell(s) (rt_640_b4), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:00:38]   [1/1] rt_640_b4      rtcw:retrogl    640x480x16  112.4 fps
+  icdlog_main_b_rt_640_b4.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== round_main_a2 16:00:39: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll (8b5f1da7), 12 piece(s)
+== piece main_a2/q2d2_warm 16:00:39: arm A, 1 cell(s) (q2d2_warm), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:01:22]   [1/1] q2d2_warm      quake2d2:retrogl 1024x768x32  171.2 fps
+  icdlog_main_a2_q2d2_warm.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_a2/q2d2_a3 16:01:22: arm A, 1 cell(s) (q2d2_a3), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:01:50]   [1/1] q2d2_a3        quake2d2:retrogl 1024x768x32  175.7 fps
+  icdlog_main_a2_q2d2_a3.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_a2/q2d2_a4 16:01:51: arm A, 1 cell(s) (q2d2_a4), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:02:20]   [1/1] q2d2_a4        quake2d2:retrogl 1024x768x32  175.7 fps
+  icdlog_main_a2_q2d2_a4.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_a2/q2_16_warm 16:02:20: arm A, 1 cell(s) (q2_16_warm), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:02:49]   [1/1] q2_16_warm     quake2:retrogl  1024x768x16  172.6 fps
+  icdlog_main_a2_q2_16_warm.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_a2/q2_16_a3 16:02:49: arm A, 1 cell(s) (q2_16_a3), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:03:18]   [1/1] q2_16_a3       quake2:retrogl  1024x768x16  173.5 fps
+  icdlog_main_a2_q2_16_a3.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_a2/q2_16_a4 16:03:18: arm A, 1 cell(s) (q2_16_a4), quake2.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:03:47]   [1/1] q2_16_a4       quake2:retrogl  1024x768x16  173.6 fps
+  icdlog_main_a2_q2_16_a4.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_a2/q3_640_warm 16:03:47: arm A, 1 cell(s) (q3_640_warm), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:04:30]   [1/1] q3_640_warm    quake3:retrogl  640x480x32  149.7 fps
+  icdlog_main_a2_q3_640_warm.log: 1 process(es), 57 lines, 0 'lodbias:' line(s)
+== piece main_a2/q3_640_a3 16:04:31: arm A, 1 cell(s) (q3_640_a3), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:05:06]   [1/1] q3_640_a3      quake3:retrogl  640x480x32  150.2 fps
+  icdlog_main_a2_q3_640_a3.log: 1 process(es), 57 lines, 0 'lodbias:' line(s)
+== piece main_a2/q3_640_a4 16:05:06: arm A, 1 cell(s) (q3_640_a4), quake3.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:05:41]   [1/1] q3_640_a4      quake3:retrogl  640x480x32  150.3 fps
+  icdlog_main_a2_q3_640_a4.log: 1 process(es), 57 lines, 0 'lodbias:' line(s)
+== piece main_a2/rt_640_warm 16:05:42: arm A, 1 cell(s) (rt_640_warm), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:06:29]   [1/1] rt_640_warm    rtcw:retrogl    640x480x16  104.1 fps
+  icdlog_main_a2_rt_640_warm.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_a2/rt_640_a3 16:06:30: arm A, 1 cell(s) (rt_640_a3), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:07:16]   [1/1] rt_640_a3      rtcw:retrogl    640x480x16  108.1 fps
+  icdlog_main_a2_rt_640_a3.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== piece main_a2/rt_640_a4 16:07:17: arm A, 1 cell(s) (rt_640_a4), wolfmp.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:08:02]   [1/1] rt_640_a4      rtcw:retrogl    640x480x16  108.7 fps
+  icdlog_main_a2_rt_640_a4.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+== round_ss_a1 16:08:03: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll (8b5f1da7), 4 piece(s)
+== the system ICD for round ss_a1 16:08:03: arm A (opengl32_retail_v0.1.106-plain_8b5f1da7.dll, 8b5f1da7)
+no game that loads the ICD is running
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+system ICD before: 8b5f1da7c7a72098219d5c37441ffd48
+system ICD now:    8b5f1da7c7a72098219d5c37441ffd48 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 8b5f1da7c7a72098219d5c37441ffd48
+C:\Games\Quake2Complete\retrogl.dll: 8b5f1da7c7a72098219d5c37441ffd48
+== piece ss_a1/tsed2_warm 16:08:05: arm A, 1 cell(s) (tsed2_warm), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:10:54]   [1/1] tsed2_warm     serioussam2_d2:opengl-speed 1024x768x32  96.4 fps
+  icdlog_ss_a1_tsed2_warm.log: 1 process(es), 59 lines, 0 'lodbias:' line(s)
+== piece ss_a1/tsed2_a1 16:10:54: arm A, 1 cell(s) (tsed2_a1), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:13:45]   [1/1] tsed2_a1       serioussam2_d2:opengl-speed 1024x768x32  96.1 fps
+  icdlog_ss_a1_tsed2_a1.log: 1 process(es), 46 lines, 0 'lodbias:' line(s)
+== piece ss_a1/tfe_warm 16:13:46: arm A, 1 cell(s) (tfe_warm), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:17:02]   [1/1] tfe_warm       serioussam_mp1:opengl-quality 1024x768x16  80.8 fps
+  icdlog_ss_a1_tfe_warm.log: 1 process(es), 59 lines, 0 'lodbias:' line(s)
+== piece ss_a1/tfe_a1 16:17:03: arm A, 1 cell(s) (tfe_a1), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:20:02]   [1/1] tfe_a1         serioussam_mp1:opengl-quality 1024x768x16  80.6 fps
+  icdlog_ss_a1_tfe_a1.log: 1 process(es), 59 lines, 0 'lodbias:' line(s)
+== round_ss_b 16:20:02: arm B, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll (5599d4d2), 6 piece(s)
+== the system ICD for round ss_b 16:20:02: arm B (opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll, 5599d4d2)
+no game that loads the ICD is running
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+system ICD before: 8b5f1da7c7a72098219d5c37441ffd48
+system ICD now:    5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 8b5f1da7c7a72098219d5c37441ffd48
+C:\Games\Quake2Complete\retrogl.dll: 8b5f1da7c7a72098219d5c37441ffd48
+== piece ss_b/tsed2_warm 16:20:05: arm B, 1 cell(s) (tsed2_warm), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:23:04]   [1/1] tsed2_warm     serioussam2_d2:opengl-speed 1024x768x32  104.4 fps
+  icdlog_ss_b_tsed2_warm.log: 1 process(es), 59 lines, 0 'lodbias:' line(s)
+== piece ss_b/tsed2_b1 16:23:04: arm B, 1 cell(s) (tsed2_b1), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:25:48]   [1/1] tsed2_b1       serioussam2_d2:opengl-speed 1024x768x32  104.3 fps
+  icdlog_ss_b_tsed2_b1.log: 1 process(es), 53 lines, 0 'lodbias:' line(s)
+== piece ss_b/tsed2_b2 16:25:49: arm B, 1 cell(s) (tsed2_b2), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:28:29]   [1/1] tsed2_b2       serioussam2_d2:opengl-speed 1024x768x32  104.1 fps
+  icdlog_ss_b_tsed2_b2.log: 1 process(es), 46 lines, 0 'lodbias:' line(s)
+== piece ss_b/tfe_warm 16:28:30: arm B, 1 cell(s) (tfe_warm), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:31:51]   [1/1] tfe_warm       serioussam_mp1:opengl-quality 1024x768x16  84.3 fps
+  icdlog_ss_b_tfe_warm.log: 1 process(es), 59 lines, 0 'lodbias:' line(s)
+== piece ss_b/tfe_b1 16:31:52: arm B, 1 cell(s) (tfe_b1), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:34:48]   [1/1] tfe_b1         serioussam_mp1:opengl-quality 1024x768x16  84.6 fps
+  icdlog_ss_b_tfe_b1.log: 1 process(es), 59 lines, 0 'lodbias:' line(s)
+== piece ss_b/tfe_b2 16:34:48: arm B, 1 cell(s) (tfe_b2), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:37:41]   [1/1] tfe_b2         serioussam_mp1:opengl-quality 1024x768x16  84.7 fps
+  icdlog_ss_b_tfe_b2.log: 1 process(es), 59 lines, 0 'lodbias:' line(s)
+== round_ss_a2 16:37:42: arm A, V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-plain_8b5f1da7.dll (8b5f1da7), 4 piece(s)
+== the system ICD for round ss_a2 16:37:42: arm A (opengl32_retail_v0.1.106-plain_8b5f1da7.dll, 8b5f1da7)
+no game that loads the ICD is running
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+system ICD before: 5599d4d24d7e7fbc561f6a105bb03372
+system ICD now:    8b5f1da7c7a72098219d5c37441ffd48 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 8b5f1da7c7a72098219d5c37441ffd48
+C:\Games\Quake2Complete\retrogl.dll: 8b5f1da7c7a72098219d5c37441ffd48
+== piece ss_a2/tsed2_warm 16:37:45: arm A, 1 cell(s) (tsed2_warm), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:40:40]   [1/1] tsed2_warm     serioussam2_d2:opengl-speed 1024x768x32  99.3 fps
+  icdlog_ss_a2_tsed2_warm.log: 1 process(es), 59 lines, 0 'lodbias:' line(s)
+== piece ss_a2/tsed2_a2 16:40:41: arm A, 1 cell(s) (tsed2_a2), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:43:22]   [1/1] tsed2_a2       serioussam2_d2:opengl-speed 1024x768x32  99.1 fps
+  icdlog_ss_a2_tsed2_a2.log: 1 process(es), 46 lines, 0 'lodbias:' line(s)
+== piece ss_a2/tfe_warm 16:43:22: arm A, 1 cell(s) (tfe_warm), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:46:31]   [1/1] tfe_warm       serioussam_mp1:opengl-quality 1024x768x16  80.8 fps
+  icdlog_ss_a2_tfe_warm.log: 1 process(es), 59 lines, 0 'lodbias:' line(s)
+== piece ss_a2/tfe_a2 16:46:32: arm A, 1 cell(s) (tfe_a2), serioussam.exe, hold 300 min, --no-reboot
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:49:29]   [1/1] tfe_a2         serioussam_mp1:opengl-quality 1024x768x16  80.6 fps
+  icdlog_ss_a2_tfe_a2.log: 1 process(es), 59 lines, 0 'lodbias:' line(s)
+== shot q3a640 16:49:29: arm A quake3 640x480x32 
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: True still_rows: True None b8077b635d221a74999a15d38fc4b8cc b8077b635d221a74999a15d38fc4b8cc
+  icdlog_shot_q3a640.log: 1 process(es), 58 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot q3b640 16:50:25: arm B quake3 640x480x32 
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: True still_rows: True None b8077b635d221a74999a15d38fc4b8cc b8077b635d221a74999a15d38fc4b8cc
+  icdlog_shot_q3b640.log: 1 process(es), 58 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot q3a640r 16:51:18: arm A quake3 640x480x32 
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: False still_rows: True 1 f9df29a4fb0cfc918044cedec3aac9e5 b8077b635d221a74999a15d38fc4b8cc
+  icdlog_shot_q3a640r.log: 1 process(es), 58 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot rta640 16:52:08: arm A rtcw 640x480x16 --texmode GL_LINEAR_MIPMAP_NEAREST
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: False still_rows: True 7 718aff0a40941475d60d314bafbc2888 f38cd03714c196a27073edb0c8b90643
+  icdlog_shot_rta640.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot rtb640 16:53:22: arm B rtcw 640x480x16 --texmode GL_LINEAR_MIPMAP_NEAREST
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: False still_rows: True 5 dc081924e6403ca2ce2e2a022d7ed03c 97b5de811d3735340d0c0b773bfc061e
+  icdlog_shot_rtb640.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot rta640r 16:54:36: arm A rtcw 640x480x16 --texmode GL_LINEAR_MIPMAP_NEAREST
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: False still_rows: True 5 add16430e4315857879d5867fc34ee77 72c3ea6ddb4b799b826e8e02bdd6d325
+  icdlog_shot_rta640r.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot q3a640L 16:55:45: arm A quake3 640x480x32 --env FX_LOD_BIAS=1
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: True still_rows: True None 81477cf5dc2e94d0e853854396723d57 81477cf5dc2e94d0e853854396723d57
+  icdlog_shot_q3a640L.log: 1 process(es), 58 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== shot q3b640L 16:56:39: arm B quake3 640x480x32 --env FX_LOD_BIAS=1
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+still: True still_rows: True None 81477cf5dc2e94d0e853854396723d57 81477cf5dc2e94d0e853854396723d57
+  icdlog_shot_q3b640L.log: 1 process(es), 58 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== q2shot q2a 16:57:32: arm A quake2 1024x768x16 
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:57:53] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo_oos/shots_q2/q2a
+  icdlog_shot_q2a.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== q2shot q2b 16:57:53: arm B quake2 1024x768x16 
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:58:11] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo_oos/shots_q2/q2b
+  icdlog_shot_q2b.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== q2shot q2ar 16:58:11: arm A quake2 1024x768x16 
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:58:29] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo_oos/shots_q2/q2ar
+  icdlog_shot_q2ar.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+== q2shot q2aL 16:58:29: arm A quake2 1024x768x16 --env FX_LOD_BIAS=1
+  boxbusy: 192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+[16:58:46] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo_oos/shots_q2/q2aL
+  icdlog_shot_q2aL.log: 1 process(es), 60 lines, 0 'lodbias:' line(s)
+no game that loads the ICD is running
+  ALIVE: the agent answers and the board brings Glide up (glideprobe: probe-ok-noopen)
+q3a640 vs q3b640: 0 pixel(s) differ in 0 of 480 rows compared (640x480; 0 and 0 rows left out as flip races)
+q3a640 vs q3a640r: 0 pixel(s) differ in 0 of 479 rows compared (640x480; 0 and 1 rows left out as flip races)
+rta640 vs rtb640: 0 pixel(s) differ in 0 of 472 rows compared (640x480; 7 and 5 rows left out as flip races)
+rta640 vs rta640r: 0 pixel(s) differ in 0 of 472 rows compared (640x480; 7 and 5 rows left out as flip races)
+q3a640 vs q3a640L: 94032 pixel(s) differ in 480 of 480 rows compared (640x480; 0 and 0 rows left out as flip races); first rows 0, 1, 2, 3, 4, 5, 6, 7
+q3a640L vs q3b640L: 0 pixel(s) differ in 0 of 480 rows compared (640x480; 0 and 0 rows left out as flip races)
+== put back 16:58:47
+no game that loads the ICD is running
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+system ICD before: 8b5f1da7c7a72098219d5c37441ffd48
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372 -> aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake2Complete\retrogl.dll: 8b5f1da7c7a72098219d5c37441ffd48 -> aa5b20e20f4d8e4e973c2073b158aa31 - OK
+  C:\Games\SeriousSamSecondEncounter\Demos: no auto-0000v56k.dem - as it should be
+  C:\Games\SeriousSamFirstEncounter\Demos: no auto-0000v56k.dem - as it should be
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\SeriousSamFirstEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\vcrdd.dll: f0ab04f8e31d3c1797275c2ada0205ea 146511 B
+C:\WINDOWS\system32\drivers\vcrmp.sys: acded001a9557f87e8ff8891c2590913 138035 B
+KMD STATE: read
+ICD 0.1.106 PGO step, OUT OF SAMPLE: voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo_oos
+  A = 0.1.106 8b5f1da7 (plain), B = 0.1.106-pgo124h 5599d4d2 (PGO+LTO, trained on ../icd0106pgo/cells_train.json; none of this step's cells is one of those: oos_plan.txt)
+
+== 1. CELLS: the ICD each cell loaded (results.csv icd_md5), round by round
+  round_main_a1  arm A (8b5f1da7): 12 cells, 12 with a row, 12 right
+  round_main_b   arm B (5599d4d2): 20 cells, 20 with a row, 20 right
+  round_main_a2  arm A (8b5f1da7): 12 cells, 12 with a row, 12 right
+  round_ss_a1    arm A (8b5f1da7): 4 cells, 4 with a row, 4 right
+  round_ss_b     arm B (5599d4d2): 6 cells, 6 with a row, 6 right
+  round_ss_a2    arm A (8b5f1da7): 4 cells, 4 with a row, 4 right
+
+== 2. SPEED: B against A (A's runs before and after B's); the answer
+  rule (pgosum.speed_verdict, unchanged): A's spread = max(A's range, the title's resolution). B is SLOWER when mean(A) - mean(B) > that spread; FASTER only when CONFIRMED: mean(B) - mean(A) > 5.47 x that spread and every B run above every A run (beyond 1x but not that: faster, NOT confirmed). Both Quake II cells are also SLOWER when B is slower in every pair a1-b1 ... and their mean <= -0.25 % (the in-sample's Quake II rule)
+  q2d2   A mean  175.600 (range 0.200, resolution 0.100, spread used 0.200)  B mean  178.400  B-A +1.59 % = +14.00x the spread  -> B FASTER than A by 2.800 fps, CONFIRMED (14.00x >= 5.47x the spread, every B run above every A run)  [fps: avg_fps]
+         A's mean time - B's: +1.9 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +1.71 +1.60 +1.42 +1.65 %, mean +1.59 %
+         Quake II rule: B slower in 0 of 4 pairs, mean +1.59 % (B SLOWER: every pair and <= -0.25 %) -> ok
+         A a1=175.500 a2=175.500 a3=175.700 a4=175.700   B b1=178.500 b2=178.300 b3=178.200 b4=178.600
+  q2_16  A mean  173.600 (range 0.200, resolution 0.100, spread used 0.200)  B mean  175.225  B-A +0.94 % = +8.13x the spread  -> B FASTER than A by 1.625 fps, CONFIRMED (8.13x >= 5.47x the spread, every B run above every A run)  [fps: avg_fps]
+         A's mean time - B's: +0.9 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +0.92 +0.86 +0.98 +0.98 %, mean +0.94 %
+         Quake II rule: B slower in 0 of 4 pairs, mean +0.94 % (B SLOWER: every pair and <= -0.25 %) -> ok
+         A a1=173.600 a2=173.700 a3=173.500 a4=173.600   B b1=175.200 b2=175.200 b3=175.200 b4=175.300
+  q3_640 A mean  149.525 (range 1.800, resolution 0.100, spread used 1.800)  B mean  156.000  B-A +4.33 % = +3.60x the spread  -> faster by 6.475 fps, beyond A's spread but NOT confirmed (3.60x, under 5.47x)  [fps: avg_fps]
+         A's mean time - B's: -0.1 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +4.76 +5.12 +3.66 +3.79 %, mean +4.33 %
+         A a1=149.100 a2=148.500 a3=150.200 a4=150.300   B b1=156.200 b2=156.100 b3=155.700 b4=156.000
+  rt_640 A mean  107.875 (range 2.000, resolution 0.100, spread used 2.000)  B mean  111.450  B-A +3.31 % = +1.79x the spread  -> faster by 3.575 fps, beyond A's spread but NOT confirmed (1.79x, under 5.47x; a B run at or below an A run)  [fps: avg_fps]
+         A's mean time - B's: -1.5 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +1.78 +3.52 +4.53 +3.40 %, mean +3.31 %
+         A a1=106.700 a2=108.000 a3=108.100 a4=108.700   B b1=108.600 b2=111.800 b3=113.000 b4=112.400
+  tsed2  A mean   97.596 (range 3.113, resolution 0.102, spread used 3.113)  B mean  104.193  B-A +6.76 % = +2.12x the spread  -> faster by 6.597 fps, beyond A's spread but NOT confirmed (2.12x, under 5.47x)  [fps: the note's frames in s]
+         A's mean time - B's: +1.4 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +8.55 +5.02 %, mean +6.79 %
+         A a1=96.039 a2=99.153   B b1=104.255 b2=104.130
+  tfe    A mean   80.607 (range 0.028, resolution 0.068, spread used 0.068)  B mean   84.653  B-A +5.02 % = +59.12x the spread  -> B FASTER than A by 4.046 fps, CONFIRMED (59.12x >= 5.47x the spread, every B run above every A run)  [fps: the note's frames in s]
+         A's mean time - B's: -1.6 min (a drift linear in time adds that times its rate per minute to B - A)
+         pairs a1-b1 ... : +4.92 +5.12 %, mean +5.02 %
+         A a1=80.621 a2=80.593   B b1=84.588 b2=84.718
+
+== 3. C:\retrogl.log (I7: lines per process, judged; I4: 'lodbias:' lines, printed)
+  main_a1/q2d2_warm A #1 quake2.exe         60 lines   8659 B, 0.097 lines a frame over 617 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_a1/q2d2_a1 A #1 quake2.exe         60 lines   8662 B, 0.097 lines a frame over 617 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_a1/q2d2_a2 A #1 quake2.exe         60 lines   8659 B, 0.097 lines a frame over 617 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_a1/q2_16_warm A #1 quake2.exe         60 lines   8663 B, 0.087 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_a1/q2_16_a1 A #1 quake2.exe         60 lines   8663 B, 0.087 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_a1/q2_16_a2 A #1 quake2.exe         60 lines   8663 B, 0.087 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_a1/q3_640_warm A #1 quake3.exe         57 lines   8406 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  main_a1/q3_640_a1 A #1 quake3.exe         57 lines   8402 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  main_a1/q3_640_a2 A #1 quake3.exe         57 lines   8403 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  main_a1/rt_640_warm A #1 WolfMP.exe         60 lines   8821 B, 0.143 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  main_a1/rt_640_a1 A #1 WolfMP.exe         60 lines   8825 B, 0.143 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  main_a1/rt_640_a2 A #1 WolfMP.exe         60 lines   8821 B, 0.143 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  main_b/q2d2_warm B #1 quake2.exe         60 lines   8659 B, 0.097 lines a frame over 617 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_b/q2d2_b1 B #1 quake2.exe         60 lines   8663 B, 0.097 lines a frame over 617 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_b/q2d2_b2 B #1 quake2.exe         60 lines   8663 B, 0.097 lines a frame over 617 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_b/q2d2_b3 B #1 quake2.exe         60 lines   8663 B, 0.097 lines a frame over 617 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_b/q2d2_b4 B #1 quake2.exe         60 lines   8666 B, 0.097 lines a frame over 617 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_b/q2_16_warm B #1 quake2.exe         60 lines   8667 B, 0.087 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_b/q2_16_b1 B #1 quake2.exe         60 lines   8667 B, 0.087 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_b/q2_16_b2 B #1 quake2.exe         60 lines   8664 B, 0.087 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_b/q2_16_b3 B #1 quake2.exe         60 lines   8664 B, 0.087 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_b/q2_16_b4 B #1 quake2.exe         60 lines   8664 B, 0.087 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_b/q3_640_warm B #1 quake3.exe         57 lines   8407 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  main_b/q3_640_b1 B #1 quake3.exe         57 lines   8399 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  main_b/q3_640_b2 B #1 quake3.exe         57 lines   8407 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  main_b/q3_640_b3 B #1 quake3.exe         57 lines   8410 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  main_b/q3_640_b4 B #1 quake3.exe         57 lines   8410 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  main_b/rt_640_warm B #1 WolfMP.exe         60 lines   8832 B, 0.143 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  main_b/rt_640_b1 B #1 WolfMP.exe         60 lines   8825 B, 0.143 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  main_b/rt_640_b2 B #1 WolfMP.exe         60 lines   8828 B, 0.143 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  main_b/rt_640_b3 B #1 WolfMP.exe         60 lines   8828 B, 0.143 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  main_b/rt_640_b4 B #1 WolfMP.exe         60 lines   8825 B, 0.143 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  main_a2/q2d2_warm A #1 quake2.exe         60 lines   8659 B, 0.097 lines a frame over 617 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_a2/q2d2_a3 A #1 quake2.exe         60 lines   8662 B, 0.097 lines a frame over 617 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_a2/q2d2_a4 A #1 quake2.exe         60 lines   8659 B, 0.097 lines a frame over 617 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_a2/q2_16_warm A #1 quake2.exe         60 lines   8667 B, 0.087 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_a2/q2_16_a3 A #1 quake2.exe         60 lines   8667 B, 0.087 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_a2/q2_16_a4 A #1 quake2.exe         60 lines   8667 B, 0.087 lines a frame over 688 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  main_a2/q3_640_warm A #1 quake3.exe         57 lines   8410 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  main_a2/q3_640_a3 A #1 quake3.exe         57 lines   8403 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  main_a2/q3_640_a4 A #1 quake3.exe         57 lines   8410 B, 0.045 lines a frame over 1260 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  main_a2/rt_640_warm A #1 WolfMP.exe         60 lines   8829 B, 0.143 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  main_a2/rt_640_a3 A #1 WolfMP.exe         60 lines   8829 B, 0.143 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  main_a2/rt_640_a4 A #1 WolfMP.exe         60 lines   8829 B, 0.143 lines a frame over 421 frames; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  ss_a1/tsed2_warm A #1 SeriousSam.exe     59 lines   8601 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  ss_a1/tsed2_a1 A #1 SeriousSam.exe     46 lines   7203 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  ss_a1/tfe_warm A #1 SeriousSam.exe     59 lines   8653 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamFirs
+  ss_a1/tfe_a1   A #1 SeriousSam.exe     59 lines   8660 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamFirs
+  ss_b/tsed2_warm B #1 SeriousSam.exe     59 lines   8604 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  ss_b/tsed2_b1  B #1 SeriousSam.exe     53 lines   8347 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  ss_b/tsed2_b2  B #1 SeriousSam.exe     46 lines   7209 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  ss_b/tfe_warm  B #1 SeriousSam.exe     59 lines   8657 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamFirs
+  ss_b/tfe_b1    B #1 SeriousSam.exe     59 lines   8660 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamFirs
+  ss_b/tfe_b2    B #1 SeriousSam.exe     59 lines   8660 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamFirs
+  ss_a2/tsed2_warm A #1 SeriousSam.exe     59 lines   8601 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  ss_a2/tsed2_a2 A #1 SeriousSam.exe     46 lines   7203 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSeco
+  ss_a2/tfe_warm A #1 SeriousSam.exe     59 lines   8657 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamFirs
+  ss_a2/tfe_a2   A #1 SeriousSam.exe     59 lines   8660 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamFirs
+  shot_q3a640    A #1 quake3.exe         58 lines   8667 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3b640    B #1 quake3.exe         58 lines   8672 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3a640r   A #1 quake3.exe         58 lines   8669 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_rta640    A #1 WolfMP.exe         60 lines   8837 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  shot_rtb640    B #1 WolfMP.exe         60 lines   8841 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  shot_rta640r   A #1 WolfMP.exe         60 lines   8836 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\ReturnToCastle
+  shot_q3a640L   A #1 quake3.exe         58 lines   8695 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q3b640L   B #1 quake3.exe         58 lines   8693 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#-TeamAre
+  shot_q2a       A #1 quake2.exe         60 lines   8663 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  shot_q2b       B #1 quake2.exe         60 lines   8660 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  shot_q2ar      A #1 quake2.exe         60 lines   8664 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+  shot_q2aL      A #1 quake2.exe         60 lines   8691 B; most repeated x1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake#Complete
+
+== 4. FRAMES: one frozen frame per label (trishot.py), over rows stable in every label; the answer
+  Quake III 640x480x32: q3a640/q3b640/q3a640r, 479 of 480 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise, bound 1000); B-specific 0 px -> SAME FRAME
+  RtCW 640x480x16: rta640/rtb640/rta640r, 472 of 480 rows stable in all three; B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (repeat noise, bound 1000); B-specific 0 px -> SAME FRAME
+  CONTROL (FX_LOD_BIAS=1 as B): q3a640/q3a640L/q3a640r, 479 of 480 rows stable in all three; B vs A1 93613 px, B vs A2 93613 px, A1 vs A2 0 px (repeat noise, bound 1000); B-specific 93613 px -> the comparison sees a LOD-bias change
+  I4 q3a640L vs q3b640L (A and B, both FX_LOD_BIAS=1 - both 0.1.106 source, which gives both TMUs the forced bias): 0 px differ over 480 rows (reported only)
+
+== 4b. QUAKE II FRAMES: one picture a label (q2shot.py: v56k_shots.py's end of demo1.dm2), all rows; a pixel counts when a channel differs by more than 8 levels; the answer
+  Quake II 1024x768x16: q2a/q2b/q2ar, 1024x768; counted: B vs A1 0 px, B vs A2 0 px, A1 vs A2 0 px (bound 1000); B-specific 0 px   [exact, not judged: 36, 68, 46; B-specific 22] -> SAME FRAME
+  CONTROL (FX_LOD_BIAS=1 as B): q2a/q2aL/q2ar, 1024x768; counted: B vs A1 12321 px, B vs A2 12321 px, A1 vs A2 0 px (bound 1000); B-specific 12321 px   [exact, not judged: 83241, 83271, 46; B-specific 83225] -> the comparison sees a LOD-bias change
+
+== 5. THE KERNEL DRIVER PAIR (vcr-kmd: vcrdd.dll, vcrmp.sys): reported, never required to be a value; it must not change during the step
+  kmd_before.txt  vcr_display f0ab04f8e31d3c1797275c2ada0205ea 146511 B   vcr_miniport acded001a9557f87e8ff8891c2590913 138035 B
+  kmd_after.txt   vcr_display f0ab04f8e31d3c1797275c2ada0205ea 146511 B   vcr_miniport acded001a9557f87e8ff8891c2590913 138035 B
+  cells' versions.json: vcr_display f0ab04f8e31d3c1797275c2ada0205ea vcr_miniport acded001a9557f87e8ff8891c2590913: 58 cell(s)
+
+== 6. CLOSES of DOOM 3 and TSE, from the kernel ring each piece saved (reported only)
+  (master's v56k bench records no close duration; FINDINGS 2026-12-22 23:40 read them from the ring. The ring does not say whether a close was forced: the row's note does. A time is a close time only on a row with no FORCE note)
+  ss_a1/tsed2_warm: pid 548: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  ss_a1/tsed2_a1: pid 928: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  ss_a1/tfe_warm: pid 244: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: gone within the bench's close allowance
+  ss_a1/tfe_a1: pid 1992: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: gone within the bench's close allowance
+  ss_b/tsed2_warm: pid 1628: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: gone within the bench's close allowance
+  ss_b/tsed2_b1: pid 276: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  ss_b/tsed2_b2: pid 1040: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  ss_b/tfe_warm: pid 876: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: gone within the bench's close allowance
+  ss_b/tfe_b1: pid 1976: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: gone within the bench's close allowance
+  ss_b/tfe_b2: pid 1564: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: gone within the bench's close allowance
+  ss_a2/tsed2_warm: pid 264: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: gone within the bench's close allowance
+  ss_a2/tsed2_a2: pid 444: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: FORCE-killed after WM_CLOSE (row note)
+  ss_a2/tfe_warm: pid 628: the board never came back in the window (no 'SLI/AA off' after its last open) - bench: gone within the bench's close allowance
+  ss_a2/tfe_a2: pid 1196: board back 21:49:50 UTC (SLI/AA off: Glide asked), desktop mode +0.76 s, Glide's views released +1.54 s - bench: gone within the bench's close allowance
+
+== 7. DOOM 3's CD key (base\doomkey), as the bench's guard reports it (never the key)
+  no DOOM 3 cell
+
+== 7b. DOOM 3's exe (the row's game_md5): both arms must run one exe, either build accepted
+  no DOOM 3 row (the DOOM 3 cell was dropped by the user before the run: not a problem)
+
+== 7c. DOOM 3's 'guid set to' lines: redacted by run_step.sh after every DOOM 3 piece
+  99 file(s) read, 0 with an unredacted line
+
+== 8. THE ANSWER: does B (PGO+LTO, trained on the in-sample cells) beat plain 0.1.106 (A) on cells the training never ran, with the same pictures?
+  Quake II demo2.dm2 1024x768x32         [demo ] B FASTER, confirmed (14.00x A's spread, every B run above every A run; +1.59 %); frames not compared in this step (README.md, "Frames")
+  Quake II demo1.dm2 1024x768x16         [mode ] B FASTER, confirmed (8.13x A's spread, every B run above every A run; +0.94 %); the same frame
+  Quake III four 640x480x32              [mode ] faster, NOT confirmed (3.60x A's spread; a confirm needs 5.47x and every B run above every A run; +4.33 %); the same frame
+  RtCW wolfbench 640x480x16              [mode ] faster, NOT confirmed (1.79x A's spread; a confirm needs 5.47x and every B run above every A run; +3.31 %); the same frame
+  Serious Sam TSE demo0002 1024x768x32   [demo ] faster, NOT confirmed (2.12x A's spread; a confirm needs 5.47x and every B run above every A run; +6.76 %); frames not compared in this step (README.md, "Frames")
+  Serious Sam TFE demoMP0001 1024x768x16 [title] B FASTER, confirmed (59.12x A's spread, every B run above every A run; +5.02 %); frames not compared in this step (README.md, "Frames")
+  DOOM 3 demo1 1024x768x32               [mode ] DROPPED by the user on 2026-12-28, before the run (DOOM 3 and Counter-Strike: Source are abandoned on the V5 6000): not run, no verdict - not a failure
+  ([axis] = what differs from the training's nearest cell, oos_plan.txt. A MODE cell runs a training demo at another size or depth through mostly the same code: weaker evidence that the profile generalises than a DEMO or TITLE cell. The answer stands only with RESULT: VALID below; the ANSWER NOTES say why a line is SLOWER or has no verdict.)
+  For comparison, the in-sample step (../icd0106pgo, B timed on its own training cells): Quake III 1024x768x16 +4.17 % (7.22x), Serious Sam TSE +4.15 % (20.03x) and DOOM 3 640x480 +9.28 % (78.40x) CONFIRMED; Quake II 1024x768x32 +1.00 % (4.31x) and Quake III 1024x768x32 +0.43 % (5.25x) faster, not confirmed; RtCW 1024x768x16 within (+2.24 %); Counter-Strike no verdict.
+
+ANSWER NOTES: none
+
+PROBLEMS: none
+
+RESULT: VALID - every cell, log, shot, the kernel pair and DOOM 3's exe, key and guid lines are whole and right: the answer above stands (its ANSWER NOTES are part of it)
+done 16:58:59 (exit 0)
+RELEASE: the hold icd0106pgo_oos/run_step.sh pid 1037437 wrote on 192.168.1.124 is removed

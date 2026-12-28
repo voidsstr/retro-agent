@@ -1,0 +1,146 @@
+== before piece main_a1/q2d2_warm 15:36:23 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the screensaver runs (ssstars.scr)
+== before piece main_a1/q2d2_a1 15:41:41 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a1/q2d2_a2 15:42:10 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a1/q2_16_warm 15:42:39 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a1/q2_16_a1 15:43:08 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a1/q2_16_a2 15:43:37 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a1/q3_640_warm 15:44:06 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a1/q3_640_a1 15:44:50 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a1/q3_640_a2 15:45:33 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a1/rt_640_warm 15:46:13 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a1/rt_640_a1 15:47:03 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a1/rt_640_a2 15:47:50 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/q2d2_warm 15:48:36 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/q2d2_b1 15:49:09 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/q2d2_b2 15:49:38 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/q2d2_b3 15:50:07 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/q2d2_b4 15:50:37 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/q2_16_warm 15:51:06 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/q2_16_b1 15:51:35 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/q2_16_b2 15:52:04 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/q2_16_b3 15:52:33 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/q2_16_b4 15:53:02 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/q3_640_warm 15:53:31 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/q3_640_b1 15:54:15 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/q3_640_b2 15:54:50 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/q3_640_b3 15:55:26 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/q3_640_b4 15:56:02 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/rt_640_warm 15:56:44 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/rt_640_b1 15:57:33 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/rt_640_b2 15:58:20 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/rt_640_b3 15:59:06 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_b/rt_640_b4 15:59:51 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a2/q2d2_warm 16:00:39 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a2/q2d2_a3 16:01:22 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a2/q2d2_a4 16:01:51 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a2/q2_16_warm 16:02:20 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a2/q2_16_a3 16:02:49 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a2/q2_16_a4 16:03:18 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a2/q3_640_warm 16:03:48 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a2/q3_640_a3 16:04:31 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a2/q3_640_a4 16:05:06 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a2/rt_640_warm 16:05:42 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a2/rt_640_a3 16:06:30 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece main_a2/rt_640_a4 16:07:17 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before the system ICD for round ss_a1 16:08:03 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece ss_a1/tsed2_warm 16:08:05 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece ss_a1/tsed2_a1 16:10:54 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece ss_a1/tfe_warm 16:13:46 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece ss_a1/tfe_a1 16:17:03 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before the system ICD for round ss_b 16:20:02 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece ss_b/tsed2_warm 16:20:05 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece ss_b/tsed2_b1 16:23:05 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece ss_b/tsed2_b2 16:25:49 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece ss_b/tfe_warm 16:28:30 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece ss_b/tfe_b1 16:31:52 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece ss_b/tfe_b2 16:34:48 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before the system ICD for round ss_a2 16:37:42 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece ss_a2/tsed2_warm 16:37:45 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece ss_a2/tsed2_a2 16:40:41 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece ss_a2/tfe_warm 16:43:22 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before piece ss_a2/tfe_a2 16:46:32 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot q3a640 16:49:30 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot q3b640 16:50:25 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot q3a640r 16:51:18 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot rta640 16:52:08 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot rtb640 16:53:22 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot rta640r 16:54:36 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot q3a640L 16:55:45 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before shot q3b640L 16:56:39 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before q2shot q2a 16:57:32 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before q2shot q2b 16:57:54 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before q2shot q2ar 16:58:12 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+== before q2shot q2aL 16:58:30 (exit 0)
+192.168.1.124: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
