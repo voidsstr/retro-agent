@@ -425,7 +425,7 @@ its **own disk**:
 |---|---|---|
 | This PC's own disk (default) | yes | yes |
 | Ubuntu 26.04 Desktop, and safe graphics | yes | yes, Secure Boot can stay on |
-| SystemRescue, Clonezilla | yes | Secure Boot must be off |
+| SystemRescue, Clonezilla, memory test | yes | Secure Boot must be off |
 | Windows 7 Setup | yes | no |
 | **Windows XP: wipes the disk** | yes, asks once | no |
 
@@ -449,6 +449,9 @@ UEFI:   ubuntu/bootx64.efi (signed shim) -> grubx64.efi -> grub/grub.cfg -> payl
   `Files/Utility/Boot Media`; an image that is not staged is left out of the menu.
 - **RAM:** the 6.1 GB Ubuntu ISO is held in RAM. 10 GB works; `initramfs_options=size=90%` is
   what makes less than 16 GB enough.
+- **The Ubuntu installer stops with `rsync: [sender] read errors ... Input/output error (5)`:** that
+  is not the target disk. The sender reads the ISO held in RAM. If the server's copy still matches
+  `ubuntu/.iso.sha256`, run the memory test on that PC (first seen 2026-12-28).
 - `MISS ubuntu/revocations.efi` and `MISS /grub/x86_64-efi/*.lst` in the log are normal.
 - Checked by `tests/test_pxe_boot_menu.py`.
 

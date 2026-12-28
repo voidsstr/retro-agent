@@ -49,6 +49,7 @@ G
 if have sysrescue/sysresccd/boot/x86_64/vmlinuz || have clonezilla/live/vmlinuz; then echo 'item --gap --      Tools'; fi
 have sysrescue/sysresccd/boot/x86_64/vmlinuz && echo 'iseq ${x64} 1 && item sysrescue SystemRescue - repair, partition, recover files ||'
 have clonezilla/live/vmlinuz && echo 'iseq ${x64} 1 && item clonezilla Clonezilla - copy or restore whole disks ||'
+have clonezilla/live/mt86+x64.mbr && echo 'iseq ${x64} 1 && item memtest Memory test (Memtest86+) - finds bad RAM, runs until you stop it ||'
 if have win7/boot.ipxe || have startrom.n12; then echo 'item --gap --      Windows'; fi
 have win7/boot.ipxe && echo 'item win7 Windows 7 Setup'
 have startrom.n12 && echo 'item xp Windows XP - ERASES THE WHOLE DISK (asks once, then restarts)'
@@ -78,6 +79,9 @@ boot || goto fail
 :clonezilla
 kernel $H/clonezilla/live/vmlinuz initrd=initrd $CZ || goto fail
 initrd --name initrd $H/clonezilla/live/initrd.img || goto fail
+boot || goto fail
+:memtest
+kernel $H/clonezilla/live/mt86+x64.mbr || goto fail
 boot || goto fail
 :win7
 chain $H/win7/boot.ipxe || goto fail
@@ -124,6 +128,7 @@ entry "Ubuntu $rel Desktop - safe graphics (if the screen goes black)" /ubuntu/v
 have sysrescue/sysresccd/boot/x86_64/vmlinuz && entry "SystemRescue (needs Secure Boot off)" \
   /sysrescue/sysresccd/boot/x86_64/vmlinuz /sysrescue/sysresccd/boot/x86_64/sysresccd.img "$SR"
 have clonezilla/live/vmlinuz && entry "Clonezilla (needs Secure Boot off)" /clonezilla/live/vmlinuz /clonezilla/live/initrd.img "$CZ"
+have clonezilla/live/mt86+x64.efi && printf 'menuentry "Memory test (Memtest86+, needs Secure Boot off)" {\n    chainloader /clonezilla/live/mt86+x64.efi\n}\n'
 echo 'menuentry "UEFI firmware settings" { fwsetup }'
 echo 'menuentry "Restart" { reboot }'
 } > "$grub"
