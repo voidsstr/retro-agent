@@ -1,0 +1,15 @@
+dll ok: 5599d4d24d7e7fbc561f6a105bb03372 opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll
+dll ok: 1a9c053b882edd6bbd012b5e774d1a4d glide3x_h5_094k_c_1a9c053b.dll
+dll ok: aa5b20e20f4d8e4e973c2073b158aa31 opengl32_retail_v0.1.100.dll
+dll ok: d2c099dcec69fad30b6aace6d3eecf5f glide3x_h5_094g_c_d2c099dc.dll
+SELFTEST OK
+cells_smoke.json: accepted by v56k_aa_round.py --dry-run (14 cells)
+DRY (not run): boxbusy.py 192.168.1.124 --wait 7200 --every 60
+DRY (not run): deployhold hold 192.168.1.124 240 by 'deploy0106pgo run_deploy.sh pid 325209'
+DRY (not run): box_state.py (d2c099dc / aa5b20e2) > box_state_before.txt; local_glides.py > local_glides_before.txt
+DRY (not run): icd_sites.py census --out census_before.json --backup /home/voidsstr/.retro-fleet/v5-builds/deploy0106pgo-backup
+DRY (not run): games_gone.py --mine none; qx_glide.py stage /home/voidsstr/.retro-fleet/v5-builds/glide094k/glide3x_h5_094k_c_1a9c053b.dll --expect-now d2c099dc
+DRY (not run): icd_sites.py deploy --icd /home/voidsstr/.retro-fleet/v5-builds/q2once-1223-full/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll --want 5599d4d2; box_state.py --glide 1a9c053b --icd 5599d4d2
+DRY (not run): V56K_CLEANROOM_ICD=/home/voidsstr/.retro-fleet/v5-builds/q2once-1223-full/voodoo-cleanroom/vcr-kmd/evidence/perf_1223/icd0106pgo/opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll v56k_aa_round.py --cfg 5 --no-shots --cells-file cells_smoke.json
+DRY (not run): smoke_check.py round_smoke.log cells_smoke.json round_smoke -> keep, or rollback (094g + census backup)
+DRY RUN OK

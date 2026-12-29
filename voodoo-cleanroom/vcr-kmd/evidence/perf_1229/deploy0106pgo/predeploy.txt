@@ -1,0 +1,110 @@
+===== predeploy gate =====
+== source invariants (repo tree) ==
+PASS  D3TXTR mip-download addr line (black-texture fix)
+PASS  DDFLIP pending-swap spin-breaker
+PASS  CFIFO H3MakeRoom wedge-breaker
+PASS  D6DP2 parse-error ring logging
+PASS  DDFXNT promote-SLIAA ring logging
+PASS  DDGLOBAL FXBUSYWAIT wedge-breaker
+PASS  HW.H H3_GP_WAIT wedge-breaker
+PASS  HW.H 2D BitBlt spin-breaker (RETRO_GP_SPIN)
+PASS  BITBLT.C uses bounded RETRO_GP_SPIN
+PASS  CFIFO.C spin-breakers use RETRO_WEDGE_BREAK_SPINS
+PASS  DDFLIP.C spin-breakers use RETRO_WEDGE_BREAK_SPINS
+PASS  DDSURF.C spin-breakers use RETRO_WEDGE_BREAK_SPINS
+PASS  DDGLOBAL.H spin-breakers use RETRO_WEDGE_BREAK_SPINS
+PASS  HW.H spin-breakers use RETRO_WEDGE_BREAK_SPINS
+PASS  no raw 50M/100M spin bounds remain
+PASS  RETRO_WEDGE_BREAK_SPINS is watchdog-safe (2M ~= 2s)
+PASS  BITBLT DrvBitBlt psoSrc log-block null-guard
+PASS  BITBLT DrvCopyBits psoDst log-block null-guard
+PASS  DDBLT32 TEXBLT FourCC 7-arg adapter defined
+PASS  D6DP2 TEXBLT uses the FourCC adapter
+PASS  D6DP2 no raw Blt32_CopyFourCC PTEXBLTFUNC cast
+PASS  DDBLT32 texture-download walks global g_pHndlList (context-independent)
+PASS  DDBLT32 texture-download resolves both TXTRHNDLs from the RC handle list
+PASS  DDBLT32 sublevel blts walk up lpAttachListFrom to the texture root
+PASS  DDBLT32 sublevel LOD recovered by mmData dimension match
+PASS  DDBLT32 texture-download calls TEXTURELOAD with recovered LODs
+PASS  D3TXTR TEXTURELOAD tlog uses source LOD (nSrcLOD)
+PASS  D6MT stage0 ALPHA_P8 goes to textureModeT1
+PASS  D6MT stage1 ALPHA_P8 goes to textureModeT0
+PASS  LOGFILE registry-ring sink
+grep: toolchain-3dfx/prefix/drive_c/3dfx/H5/W2K/Src/Video/Miniport/H5/SLIAA.C: No such file or directory
+FAIL  v56k external-clock port present (build tree)  [toolchain-3dfx/prefix/drive_c/3dfx/H5/W2K/Src/Video/Miniport/H5/SLIAA.C : V56KFindHintBridge]
+diff: toolchain-3dfx/prefix/drive_c/3dfx/H5/W2K/Src/Video/Miniport/H5/SLIAA.C: No such file or directory
+PASS  v56k SLIAA.C changes purely additive (0 vintage lines touched)
+PASS  GGLIDE bounded-spin macro defined
+PASS  GGLIDE grBufferSwap swap-pending spin bounded
+PASS  GGLIDE no unbounded _grBufferNumPending spin
+PASS  GSST grFinish idle-wait time-bounded
+PASS  H3MODES refresh-force safety caps defined
+PASS  H3MODES refresh-force horizontal-freq cap defined
+PASS  H3MODES mode-set upgrades to highest safe refresh
+grep: toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/SST/sst_vertex.c: No such file or directory
+PASS  ICD sst_vertex.c vintage no-color skip removed
+grep: toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/SST/sst_vertex.c: No such file or directory
+test_source_invariants.sh: line 226: [: : integer expected
+FAIL  ICD _B color-store fix markers missing (found , want >=8)
+grep: toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/SST/sst_export.c: No such file or directory
+FAIL  ICD __r3dPerfDump maxFrame hitch tracking  [toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/SST/sst_export.c : maxFrame=%lums]
+grep: toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/GLCORE/S_CONTXT.C: No such file or directory
+FAIL  ICD renderer string current (>=0.4.0)  [toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/GLCORE/S_CONTXT.C : retro3dfx 0.4.0]
+PASS  goldsrc_bench timedemo harness present
+PASS  PALETTE DrvIcm case-A full-screen app -> transient (no desktop persist)
+PASS  PALETTE DrvIcm case-A routes app ramp to GAMMA_TRANSIENT
+PASS  PALETTE DrvIcm case-B rejects overbright desktop push (re-assert GAMMA_DESKTOP)
+PASS  PALETTE vAssertModePalette restores GAMMA_DESKTOP on desktop re-enable
+PASS  PALETTE bInitializePalette degenerate-gamma self-heal
+PASS  INF ships FX_GLIDE_SWAPINTERVAL=1 (vsync on by default)
+PASS  Voodoo5 INF no longer forces vsync off
+grep: toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/SST/sst_export.c: No such file or directory
+FAIL  ICD SST_RESOLUTION enum includes 1280x1024  [toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/SST/sst_export.c : SST_1280x1024,]
+grep: toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/SST/sst_export.c: No such file or directory
+FAIL  ICD __sstResTable has the 1280x1024 row (GR_RESOLUTION_1280x1024)  [toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/SST/sst_export.c : { 1280, 1024, GR_RESOLUTION_1280x1024, GR_REFRESH_75Hz }]
+grep: toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/SST/sst_export.c: No such file or directory
+FAIL  ICD __sstResTable carries a refresh column ([4])  [toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/SST/sst_export.c : __sstResTable\[SST_RESOLUTIONS\]\[4\]]
+grep: toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/SST/sst_export.c: No such file or directory
+FAIL  ICD mode-walk sentinel moved to SST_1280x1024  [toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/SST/sst_export.c : res == SST_1280x1024 )]
+grep: toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/SST/sst_export.c: No such file or directory
+FAIL  ICD grSstWinOpen uses per-resolution refresh (not hardcoded 60Hz)  [toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/SST/sst_export.c : resolution, __sstResTable\[res\]\[3\],]
+grep: toolchain-3dfx/prefix/drive_c/3dfx/SWLIBS/OPENGL/GLIDE3X/SST/sst_export.c: No such file or directory
+PASS  ICD no hardcoded GR_REFRESH_60Hz in grSstWinOpen
+PASS  glide2 grSstIdle bounded busy-poll (WEDGE-BREAK)
+PASS  glide2 fifo makeroom bounded stall (WEDGE-BREAK)
+PASS  flip-present promotion present in DDFLIP.C
+PASS  flip-present restores backing on surface destroy
+PASS  BACKBUFFER heap search includes the third tiled slot (B2)
+PASS  flip-present session generation bumped at 3D enter
+PASS  promoted swaps do not wait on vsync (33.8 vs 34.3 fps measured)
+PASS  flip-present never ping-pongs into the GDI desktop buffer
+== glide2 repo tree vs build tree sync ==
+FAIL  sync GLIDE/SRC/GSST.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync GLIDE/SRC/FIFO.C (repo tree != build tree — the build would not contain the repo fix)
+== repo tree vs build tree sync (fixed files must match) ==
+FAIL  sync D3TXTR.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync DDFLIP.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync D6DP2.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync DDFXNT.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync CFIFO.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync LOGFILE.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync LOGFILE.H (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync DEBUG.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync ENABLE.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync DDMEMMGR.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync D3CONTXT.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync DDGLOBAL.H (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync HW.H (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync D7D3D.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync DDINIT.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync MEMCHECK.H (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync BITBLT.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync DDSURF.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync DDOVL32.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync DDBLT32.C (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync FNPROTO.H (repo tree != build tree — the build would not contain the repo fix)
+FAIL  sync PALETTE.C (repo tree != build tree — the build would not contain the repo fix)
+
+FAIL  DLL not found: toolchain-3dfx/prefix/drive_c/3dfx/H5/W2K/Src/Video/Displays/H5/objfre/i386/3dfxvs.dll
+
+PREDEPLOY GATE: FAIL — do NOT deploy
