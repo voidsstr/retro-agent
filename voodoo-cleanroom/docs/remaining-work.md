@@ -261,11 +261,16 @@ These are decisions, or verdicts that need someone looking at the CRT:
    retro-gameindex rewrites `Quake2Win9x\baseq2\autoexec.cfg` after the boot, and `box243.py` then cannot
    prove the boot Glide-free, so the night job stops at its first check. The current hold lasts to 12-24
    12:40. Numbering kept: other notes cite these items by number.
-1. **Make ICD 0.1.104 and Glide 094i `.124`'s system drivers.** Both passed their gates on
-   12-21 (0.1.104: Quake III 16-bit +2.8 %, TSE +1.8 %; 094i: TSE +6.3 %, RtCW +5.7 %, equal
-   at 2x/4x/8x AA). The step is built and tested (`vcr-kmd/evidence/perf_1221/deploy0104/`): it
-   stages both, runs a smoke round and rolls both back by itself if any title reads low. It
-   runs when its folder gets a `READY` file. The rollback is 0.1.100 `aa5b20e2` + 0.94g `d2c099dc`.
+1. ~~**Make ICD 0.1.104 and Glide 094i `.124`'s system drivers.**~~ **Decided 2026-12-29: you chose
+   ICD 0.1.106-pgo124h (`5599d4d2`, item 15) + Glide 094k (`1a9c053b`) instead.** The 0.1.104 + 094i step
+   (`perf_1221/deploy0104/`) never ran and is retired. The new step is `vcr-kmd/evidence/perf_1229/deploy0106pgo/`:
+   it first finds every copy of our ICD on the box (the system ICD and any tagged copy in a games folder,
+   each one's bytes backed up). Then it puts 094k in system32 and the PGO build at every site, runs one
+   cfg 5 smoke round (DOOM 3 left out), and rolls both back by itself if a title reads below its
+   0.1.100 + 094g floor or a row names another ICD or Glide. It is built, dry-run and pushed. **`.124`
+   was powered off all of 2026-12-29**, so `wait_and_run.sh` was armed to start the step when the box
+   answers. That waiter lived on the host until 2026-12-30 13:06. Its evidence lands in the step folder.
+   If the box stays off past then, run `bash .../perf_1229/deploy0106pgo/run_deploy.sh` once it is on.
 2. **AmigaMerlin removal, step 3**: retiring `3dfxOGL.dll` ends the three bench lanes that load
    AmigaMerlin's own ICD by name: Quake II's stock lane (`gl_driver 3dfxogl`), Quake III's stock lane
    (`r_glDriver 3dfxogl`) and RtCW's `amigamerlin` lane. Those are the rows that compare our ICD with
@@ -325,7 +330,8 @@ These are decisions, or verdicts that need someone looking at the CRT:
     Sam TFE +5.02 % (59.12x, a title never trained). Three are faster but not confirmed, because A's spread
     is wide there: Quake III 640x480x32 +4.33 % (3.60x), RtCW 640x480x16 +3.31 % (1.79x) and TSE demo0002
     +6.76 % (2.12x). DOOM 3 was dropped by you before the run. So the gain holds out of sample. **Adopting
-    it as `.124`'s ICD is your call.** Nothing is deployed: `.124` is back on 0.1.100 `aa5b20e2`.
+    it as `.124`'s ICD is your call.** **Decided 2026-12-29: adopt it, with Glide 094k** - the deploy step is
+    item 1's (`perf_1229/deploy0106pgo/`), waiting on `.124` being powered on.
 16. **W-buffer depth for 16-bit opens?** Lever W cleared its +2 % bar on the card (A8: RtCW +5.16 %, Quake III +1.89 % with the depth bytes cut; `perf_1224/defer124/a/defsum.txt`). The real lever (`perf_1223/rtlevers/README.md` section 4, question 2) changes the picture: depth steps follow 1/w instead of Z (finer far away at 16 bpp, coarser close up), and glDepthRange, glPolygonOffset and depth reads must be emulated or the weapon pokes through walls and decals flicker. It would be 16-bit only and a large ICD job. **Build it, and will you judge its pictures before it ships?**
 
 
