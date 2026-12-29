@@ -22,8 +22,10 @@ and the ICDs' build tags, before anything else runs.
 
 - **0.1.106-pgo124h.** It has the 0.1.106 source, built with PGO (profile trained on `.124`) + LTO. In-sample against plain 0.1.106:
   DOOM 3 +9.28 %, Quake III 1024x768x16 +4.17 %, TSE +4.15 % (confirmed), Quake II x32 +1.00 % and
-  Quake III x32 +0.43 % (faster, not confirmed). The out-of-sample step (`../../perf_1223/icd0106pgo_oos`)
-  has NOT run. The user adopted the build without it.
+  Quake III x32 +0.43 % (faster, not confirmed). The out-of-sample step (`../../perf_1223/icd0106pgo_oos`,
+  2026-12-28) found B faster in all six cells the training never ran: three CONFIRMED (Quake II demo2
+  +1.59 %, Quake II 16-bit +0.94 %, TFE +5.02 %), three faster but not confirmed (Quake III 640 +4.33 %,
+  RtCW 640 +3.31 %, TSE demo0002 +6.76 %), with the same frames.
 - **094k.** It is 094i plus the H9 fix, which sends both texels of a 32-bit row patch two dwords wide. In its gate against 094i, no title was slower, and Quake II frames were identical.
 
 ## Where it goes: every place our ICD is deployed
@@ -92,7 +94,7 @@ state's worst run. It shows that the pair runs every title at no less than the o
 
 ## Not covered
 
-- **Other steps' put-backs.** The OOS step (`../../perf_1223/icd0106pgo_oos`) and the older unarmed steps
+- **Other steps' put-backs.** The steps written for the old baseline (the OOS step, which has run, and the unarmed ones)
   refuse a box that is not 0.1.100 + 094g (`box_state.py` defaults). So after this deploy they stop
   before touching `.124`; they do not silently revert it. Re-baseline one before it runs.
 - **The bench's default ICD** (`v56k_bench.py`, `_cleanroom_icd`) is still `$V56K_CLEANROOM_ICD` or the
