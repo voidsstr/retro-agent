@@ -105,3 +105,21 @@ state's worst run. It shows that the pair runs every title at no less than the o
   invariants and markers). It has nothing to say about this lane's ICD or Glide. Its run on 2026-12-29 is in
   `predeploy.txt`: FAIL, on the vintage tree's own state (`PALETTE.C` not synced to its build tree, no
   `3dfxvs.dll` built). That artifact is not deployed here, so the FAIL does not bear on this step. The smoke round is this step's post-deploy gate.
+
+## Run of 2026-12-31 13:48-14:21: INVALID (the box changed), rolled back
+
+The step ran after the user's cooler work on `.124` and failed its smoke round in five cells
+(Quake II x32 162.5 vs floor 168.0, Quake III x16 132.7 vs 148.4, x32 112.1 vs 118.3, TSE 45.9 vs
+47.1, UT99 Glide 56.2 vs 63.2), so it rolled both drivers back by itself, every site read back
+(`run_1231.log`, `smoke_check.txt`, `box_state_after_rollback.txt`: BOX STATE as found).
+
+**The verdict says nothing about the drivers.** Read after the rollback, the CPU runs at
+**1503 MHz on a 100 MHz bus** (`wmic cpu`: CurrentClockSpeed=MaxClockSpeed=1503, ExtClock=100;
+it now names itself "Athlon XP 1800+"), against 2004 MHz (15 x 133) in every earlier run. The box
+had shut off with a failed CPU cooler, and its BIOS came back at the 100 MHz bus. UT99's Glide
+cell does not load the ICD at all and fell 14 %, which a CPU 25 % slower explains. The floors are
+baselines measured at 2004 MHz. Re-run once the BIOS is back at 133 MHz and HWPROFILE reads
+~2004 MHz.
+
+A host-side temperature watch (ACPI `THRM_0`, shutdown at 70 C) ran throughout: 32.1 C idle,
+40.1 C under the smoke round's load, never near the limit.

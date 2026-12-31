@@ -1,0 +1,97 @@
+dll ok: 5599d4d24d7e7fbc561f6a105bb03372 opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll
+dll ok: 1a9c053b882edd6bbd012b5e774d1a4d glide3x_h5_094k_c_1a9c053b.dll
+dll ok: aa5b20e20f4d8e4e973c2073b158aa31 opengl32_retail_v0.1.100.dll
+dll ok: d2c099dcec69fad30b6aace6d3eecf5f glide3x_h5_094g_c_d2c099dc.dll
+SELFTEST OK
+cells_smoke.json: accepted by v56k_aa_round.py --dry-run (14 cells)
+start 2026-12-31 13:48:44
+13:48:45 192.168.1.124: look 1: idle (1 of 2 in a row)
+13:49:45 192.168.1.124: look 2: idle (2 of 2 in a row)
+192.168.1.124: IDLE (two looks in a row) - last look: IDLE - 22 processes, every one background; the screensaver runs (ssstars.scr)
+held until 2026-12-31 17:49:45
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+SITE  C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 [voodoo-cleanroom 0.1.100] 2900821 B
+SITE  C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 [voodoo-cleanroom 0.1.100] 2900821 B
+SITE  C:\Games\ReturnToCastleWolfenstein\retrogl.dll: cb1e1870 [voodoo-cleanroom 0.1.78] 2773619 B
+SITE  C:\WINDOWS\system32\retroicd.dll: aa5b20e2 [voodoo-cleanroom 0.1.100] 2900821 B
+other C:\Games\HexenII\Glroot-3dfx-minigl\opengl32.dll: 914847f5 (no voodoo-cleanroom build tag)
+other C:\Games\HexenII\VOODOO\OPENGL32.DLL: 4cfb7da7 (no voodoo-cleanroom build tag)
+other C:\Games\MedalOfHonorAlliedAssault\opengl32.dll: ee0c045f (no voodoo-cleanroom build tag)
+other C:\Games\Quake1\VOODOO\OPENGL32.DLL: 4cfb7da7 (no voodoo-cleanroom build tag)
+other C:\WINDOWS\system32\opengl32.dll: f5df4c09 (no voodoo-cleanroom build tag)
+other C:\WINDOWS\system32\dllcache\opengl32.dll: f5df4c09 (no voodoo-cleanroom build tag)
+CENSUS: 4 site(s) of our ICD, 6 other file(s) by those names
+system32 glide3x d2c099dcec69fad30b6aace6d3eecf5f -> 1a9c053b882edd6bbd012b5e774d1a4d (ok)
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 -> 5599d4d2 OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 -> 5599d4d2 OK
+C:\Games\ReturnToCastleWolfenstein\retrogl.dll: cb1e1870 -> 5599d4d2 OK
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 -> 5599d4d2 OK
+ALL SITES OK
+C:\WINDOWS\system32\glide3x.dll: 1a9c053b ok
+C:\WINDOWS\system32\retroicd.dll: 5599d4d2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d2 ok
+BOX STATE: as found
+[14:04:24]   [1/14] tse_warm       serioussam2:opengl-speed 1024x768x32  44.7 fps
+[14:08:14]   [2/14] tse_a1         serioussam2:opengl-speed 1024x768x32  45.9 fps
+[14:09:07]   [3/14] rt16_warm      rtcw:retrogl    1024x768x16  80.8 fps
+[14:10:03]   [4/14] rt16_a1        rtcw:retrogl    1024x768x16  93.7 fps
+[14:10:49]   [5/14] q3_16_warm     quake3:retrogl  1024x768x16  131.9 fps
+[14:11:25]   [6/14] q3_16_a1       quake3:retrogl  1024x768x16  132.7 fps
+[14:12:08]   [7/14] q3_32_warm     quake3:retrogl  1024x768x32  112.3 fps
+[14:12:50]   [8/14] q3_32_a1       quake3:retrogl  1024x768x32  112.1 fps
+[14:13:51]   [9/14] cs_warm        cs16            1024x768x32  48.9 fps
+[14:14:48]   [10/14] cs_a1          cs16            1024x768x32  61.1 fps
+[14:17:38]   [11/14] ut_warm        ut99:glide      1024x768x16  56.3 fps
+[14:20:26]   [12/14] ut_a1          ut99:glide      1024x768x16  56.2 fps
+[14:21:03]   [13/14] q2_warm        quake2:retrogl  1024x768x32  160.6 fps
+[14:21:32]   [14/14] q2_a1          quake2:retrogl  1024x768x32  162.5 fps
+  cell             fps   floor  0.1.100+094g A min  icd      glide3x
+  tse_warm        44.7       -                   -  5599d4d2 1a9c053b
+  tse_a1          45.9    47.1                48.6  5599d4d2 1a9c053b
+  rt16_warm       80.8       -                   -  5599d4d2 1a9c053b
+  rt16_a1         93.7    87.4                90.1  5599d4d2 1a9c053b
+  q3_16_warm     131.9       -                   -  5599d4d2 1a9c053b
+  q3_16_a1       132.7   148.4               153.0  5599d4d2 1a9c053b
+  q3_32_warm     112.3       -                   -  5599d4d2 1a9c053b
+  q3_32_a1       112.1   118.3               122.0  5599d4d2 1a9c053b
+  cs_warm         48.9       -                   -  5599d4d2 1a9c053b
+  cs_a1           61.1       -                   -  5599d4d2 1a9c053b
+  ut_warm         56.3       -                   -  5599d4d2 1a9c053b
+  ut_a1           56.2    63.2                65.2  5599d4d2 1a9c053b
+  q2_warm        160.6       -                   -  5599d4d2 1a9c053b
+  q2_a1          162.5   168.0               173.2  5599d4d2 1a9c053b
+SMOKE FAILED:
+  q2_a1: 162.5 fps < floor 168.0 (the replaced 0.1.100 + 094g state read 173.2)
+  q3_16_a1: 132.7 fps < floor 148.4 (the replaced 0.1.100 + 094g state read 153.0)
+  q3_32_a1: 112.1 fps < floor 118.3 (the replaced 0.1.100 + 094g state read 122.0)
+  tse_a1: 45.9 fps < floor 47.1 (the replaced 0.1.100 + 094g state read 48.6)
+  ut_a1: 56.2 fps < floor 63.2 (the replaced 0.1.100 + 094g state read 65.2)
+!!! ROLLING BACK: the smoke round did not pass (smoke_check.txt)
+no game that loads the ICD is running
+system32 glide3x 1a9c053b882edd6bbd012b5e774d1a4d -> d2c099dcec69fad30b6aace6d3eecf5f (ok)
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d2 -> aa5b20e2 OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d2 -> aa5b20e2 OK
+C:\Games\ReturnToCastleWolfenstein\retrogl.dll: 5599d4d2 -> cb1e1870 OK
+C:\WINDOWS\system32\retroicd.dll: 5599d4d2 -> aa5b20e2 OK
+ALL SITES OK
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+ROLLED BACK 2026-12-31 14:21:40
+hold released

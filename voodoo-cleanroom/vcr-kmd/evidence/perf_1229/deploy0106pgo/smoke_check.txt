@@ -1,0 +1,21 @@
+  cell             fps   floor  0.1.100+094g A min  icd      glide3x
+  tse_warm        44.7       -                   -  5599d4d2 1a9c053b
+  tse_a1          45.9    47.1                48.6  5599d4d2 1a9c053b
+  rt16_warm       80.8       -                   -  5599d4d2 1a9c053b
+  rt16_a1         93.7    87.4                90.1  5599d4d2 1a9c053b
+  q3_16_warm     131.9       -                   -  5599d4d2 1a9c053b
+  q3_16_a1       132.7   148.4               153.0  5599d4d2 1a9c053b
+  q3_32_warm     112.3       -                   -  5599d4d2 1a9c053b
+  q3_32_a1       112.1   118.3               122.0  5599d4d2 1a9c053b
+  cs_warm         48.9       -                   -  5599d4d2 1a9c053b
+  cs_a1           61.1       -                   -  5599d4d2 1a9c053b
+  ut_warm         56.3       -                   -  5599d4d2 1a9c053b
+  ut_a1           56.2    63.2                65.2  5599d4d2 1a9c053b
+  q2_warm        160.6       -                   -  5599d4d2 1a9c053b
+  q2_a1          162.5   168.0               173.2  5599d4d2 1a9c053b
+SMOKE FAILED:
+  q2_a1: 162.5 fps < floor 168.0 (the replaced 0.1.100 + 094g state read 173.2)
+  q3_16_a1: 132.7 fps < floor 148.4 (the replaced 0.1.100 + 094g state read 153.0)
+  q3_32_a1: 112.1 fps < floor 118.3 (the replaced 0.1.100 + 094g state read 122.0)
+  tse_a1: 45.9 fps < floor 47.1 (the replaced 0.1.100 + 094g state read 48.6)
+  ut_a1: 56.2 fps < floor 63.2 (the replaced 0.1.100 + 094g state read 65.2)
