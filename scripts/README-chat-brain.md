@@ -970,3 +970,28 @@ rows; the 40-row cap; a 5090 reply labelled with its full id, upper case in the
 model's name included), `test_brain_tools_omen.py`. They run
 under the suite's python; under `.brain-venv` two more tests build the real SDK
 message classes.
+
+
+## The idea builder (LAN party ideas, local AI only)
+
+`scripts/retro_idea_builder.py` (unit `retro-brain-idea-builder`) picks up every
+idea on the LAN party site's Ideas board that has not been built yet, oldest
+first, and builds it on this host with a local model only. Everything about it
+is in the script's docstring; in short:
+
+- **Model:** the first of `hosts` (default `["spark", "i7-5090"]`) that answers:
+  the Spark's `qwen3.8-flash-next`, or while the Spark is down the RTX 5090 PC's
+  `mistral-5-nano`. Calls go through the local AI chain with that explicit list,
+  so they never fall back to a hosted model, and the chain's per-host off switch
+  applies. Every prompt is cut to fit the 5090 PC's 16,384-token slot.
+- **Tracking:** the site's `ideas` table (`build_state` pending → working →
+  done | failed, `build_status`, `build_summary`, `build_model`,
+  `build_attempts`); the Ideas page shows it to everyone. A host can queue an
+  idea again (Build again). A build that stops reporting for 30 minutes is
+  re-queued, and fails after three tries. Declined and sandbox ideas are never built.
+- **Isolation:** `~/retro-idea-workshop/idea-<id>-<slug>/`, a git repo of its own.
+  The model can only list, read and write files there, and run commands in a
+  bubblewrap sandbox (no network, no /home, only that folder writable, 120 s).
+  It never touches the retro PCs, the share, the game servers or any repo.
+- **Config:** `~/.config/retro-chat-brain/idea-builder.json` (optional):
+  `{"hosts": [...], "max_steps": 40, "poll_s": 60}`.

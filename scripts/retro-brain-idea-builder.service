@@ -1,0 +1,40 @@
+# Retro Brain Idea Builder - systemd --user unit.
+#
+# The retro chat brain's idea builder (scripts/retro_idea_builder.py): picks up
+# every LAN party idea (retrogamecrew.com, Ideas tab) not built yet and builds
+# it with LOCAL AI only - the Spark (qwen3.8-flash-next) or, while the Spark is
+# down, the RTX 5090 PC (mistral-5-nano) - in ~/retro-idea-workshop/idea-<id>-*/,
+# reporting each step to the site. It connects OUT to the site (nothing
+# listens here) with the brain bridge's token, LANPARTY_BRAIN_BRIDGE_TOKEN,
+# which it reads from ~/.reusable-agents/secrets.env itself. Never put the token
+# in this file or a drop-in.
+#
+# Install (enables it; starts it ONLY with --start):
+#   bash scripts/install-idea-builder.sh [--start]
+#   journalctl --user -u retro-brain-idea-builder -f
+#   python3 scripts/retro_idea_builder.py --check     # token, hosts, which one answers now
+#
+# Stop it and nothing is lost: an idea it was building goes back in the site's
+# queue after 30 minutes and is picked up again (three tries at most).
+
+[Unit]
+Description=Retro Brain Idea Builder (LAN party ideas -> local AI builds on this host)
+After=network-online.target retro-chat-brain.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/voidsstr/development/retro-agent
+# Not -I: it imports the fleet's local AI chain from reusable-agents.
+ExecStart=/usr/bin/python3 /home/voidsstr/development/retro-agent/scripts/retro_idea_builder.py
+Restart=always
+RestartSec=30
+# 2 = a configuration error (a hosted host in "hosts", no token): restarting changes nothing.
+RestartPreventExitStatus=2
+TimeoutStopSec=30
+NoNewPrivileges=yes
+UMask=0077
+Nice=10
+
+[Install]
+WantedBy=default.target
