@@ -3,7 +3,7 @@
   "share": {
     "unc": "\\\\192.168.1.122\\files",
     "drive": "Z:",
-    "bench_subdir": "Utility\\Retro Automation\\Benchmarks",
+    "bench_subdir": "Files\\Utility\\Retro Automation\\Benchmarks",
     "_creds": "SMB user/pass come from env RETRO_SMB_USER / RETRO_SMB_PASS (do not hardcode secrets here)."
   },
   "cards": {

@@ -9,7 +9,7 @@ push_3dfxctl.py - put the 3dfx Control Panel on a box, and prove it landed.
     python3 push_3dfxctl.py <ip> --deploy            # install on that box only
 
 NOTHING IS PUBLISHED UNLESS YOU SAY --share (2.4.1). Until then --deploy also
-copied the exe to the share's `Utility\Retro Automation\3dfx`, the folder agent
+copied the exe to the share's `Files\Utility\Retro Automation\3dfx`, the folder agent
 1.94.0+ (agent/src/fxpanel.c fxpanel_ensure) copies from at EVERY agent start on
 every NT 5.x box with a Banshee/Voodoo3/4/5 - so testing a build on one box
 published it, unverified, to all of them at their next start. --no-share is
@@ -80,11 +80,11 @@ PORT = int(os.environ.get("RETRO_AGENT_PORT", "9898"))
 EXE = HERE / "3dfxctl.exe"
 ICO = HERE / "3dfxctl.ico"                   # the 3dfx logo (make_icon.py)
 ICO_NAME = "3dfxlogo.ico"                    # its name on the box and the share
-SHARE_DIR = r"Z:\Utility\Retro Automation\3dfx"
+SHARE_DIR = r"Z:\Files\Utility\Retro Automation\3dfx"
 # the same folder through the host's read-only CIFS mount (CLAUDE.md: read via
 # /mnt, which is a different mount from the one a publish writes through)
 SHARE_MNT = Path(os.environ.get("RETRO_SHARE_MNT", "/mnt/retro-share")) / \
-    "Utility" / "Retro Automation" / "3dfx"
+    "Files" / "Utility" / "Retro Automation" / "3dfx"
 STAGE = r"C:\RETRO_AGENT\stage"
 BOXDIR = r"C:\RETRO_AGENT"
 TARGET = BOXDIR + r"\3dfxctl.exe"

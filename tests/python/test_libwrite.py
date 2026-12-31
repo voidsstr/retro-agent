@@ -208,7 +208,7 @@ def test_a_new_title_directory_is_refused_before_anything_is_sent(tmp_path):
     LIB_MNT + "/_deploy_generation.txt",          # the fleet-wide deploy signal
     LIB_MNT + "/_priority.txt",
     LIB_MNT + "/Quake3",                          # a title directory itself
-    "/mnt/retro-share/Utility/Retro Automation/retro_agent.exe.ver",
+    "/mnt/retro-share/Files/Utility/Retro Automation/retro_agent.exe.ver",
     "/mnt/retro-share/Files/Games/DOSFILL/x.zip",
 ])
 def test_the_library_root_and_anything_outside_the_library_are_refused(tmp_path, path):

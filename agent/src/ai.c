@@ -11,6 +11,7 @@
  * agent protocol, so replies are forwarded verbatim.
  */
 
+#include "../shared/sharepath.h"
 #include "handlers.h"
 #include "protocol.h"
 #include "util.h"
@@ -105,7 +106,7 @@ static void agent_dir(char *buf, int cap)
 /* Share path to the engine binary (registry-overridable, same convention as
  * the agent/chat auto-update in autoupdate.c). */
 #define ENGINE_SHARE_DEFAULT \
-    "\\\\192.168.1.122\\files\\Utility\\Retro Automation\\retro-infer.exe"
+    RA_SHARE_DIR "\\retro-infer.exe"
 
 static DWORD file_size_of(const char *path)
 {

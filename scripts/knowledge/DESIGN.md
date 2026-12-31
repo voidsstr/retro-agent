@@ -607,7 +607,7 @@ empty; wclass `chat`.
 ### 6.2 Fleet and host (index.db; every 30 min unless noted; read-only)
 * **fleetbook** (`~/.retro-fleet/fleetbook.db`, `mode=ro`): one doc per recipe and per
   change. `trusted=0`, `inject=1`, wclass `fleetbook`.
-* **inventory** (`/mnt/retro-share/Utility/Retro Automation/fleet-inventory/*.json`):
+* **inventory** (`/mnt/retro-share/Files/Utility/Retro Automation/fleet-inventory/*.json`):
   ref `inventory:<hostname>`, ts = the file's mtime (never `reported_at` - dead-CMOS
   boxes report 2002). For each IPv4 address the newest-mtime record is current
   (`key` = IP, title `<ip> <hostname>`); older records for that IP get title

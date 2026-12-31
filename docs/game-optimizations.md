@@ -106,7 +106,7 @@ uniformly for consistency and known-good reliability.
 Full narrative: [`case-studies/003-red-alert-2-pentium3-sse2-cnc-ddraw.md`](case-studies/003-red-alert-2-pentium3-sse2-cnc-ddraw.md).
 
 Staged copies of the two binaries live on the share at
-`Z:\Utility\Retro Automation\ra2-opt\` (`ddraw_i486.dll`, `wsock32_stock.dll`)
+`Z:\Files\Utility\Retro Automation\ra2-opt\` (`ddraw_i486.dll`, `wsock32_stock.dll`)
 so any fleet box can pull them locally.
 
 ### Fleet rollout status

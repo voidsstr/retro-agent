@@ -4,7 +4,7 @@
 IPXSETUP (agent 1.97.0, agent/src/ipx9x.c) copies NWLINK.VXD and WSIPX.VXD into
 a Win98 SE box's SYSTEM folder from
 
-    \\\\192.168.1.122\\files\\Utility\\Retro Automation\\ipx\\win98se\\
+    \\\\192.168.1.122\\files\\Files\\Utility\\Retro Automation\\ipx\\win98se\\
 
 (HKLM\\Software\\RetroAgent\\IpxPayloadPath overrides it). Neither file is on a
 fleet box today, and the Win98 build VM has none either: they live only in the
@@ -47,7 +47,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 HEADER = os.path.join(REPO, "agent", "shared", "ipxplan.h")
 ISO = "/mnt/retro-share/Files/OS/Windows 98 SE/faXcooL_win_98_se_bootable.iso"
 MNT = "/mnt/retro-share"
-DEST = "Utility/Retro Automation/ipx/win98se"
+DEST = "Files/Utility/Retro Automation/ipx/win98se"
 MANIFEST = "MANIFEST.TXT"
 # Which cabinet each file is in (Win98 SE LAYOUT.INF: nwlink.vxd=9, wsipx.vxd=10),
 # plus the neighbours a spanned file may continue into.

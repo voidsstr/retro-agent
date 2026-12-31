@@ -4,7 +4,7 @@
 **This file is generated. Do not hand-edit it** - every change is overwritten
 the next time `scripts/fleet/inventory.py` runs. Each machine publishes its own
 record (`agent/src/hwpublish.c`, on every agent startup) to
-`\\192.168.1.122\files\Utility\Retro Automation\fleet-inventory\<host>.json`,
+`\\192.168.1.122\files\Files\Utility\Retro Automation\fleet-inventory\<host>.json`,
 and this document is nothing but those records rendered.
 
 To correct something here, fix the machine or the probe, not the file. Per-box
@@ -19,7 +19,7 @@ Regenerate with:
 python3 scripts/fleet/inventory.py
 ```
 
-*Rendered 2026-12-19 09:25 from records in `/mnt/retro-share/Utility/Retro Automation/fleet-inventory`.*
+*Rendered 2026-12-19 09:25 from records in `/mnt/retro-share/Files/Utility/Retro Automation/fleet-inventory`.*
 
 > **Every field here is a SNAPSHOT, stamped per box.** A box republishes on
 > every agent startup, so the fleet's records refresh themselves whenever the

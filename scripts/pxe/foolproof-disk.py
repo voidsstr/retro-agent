@@ -509,7 +509,7 @@ def stage_storage(root, image, workdir):
 # agent would have self-updated 15s after first boot and restarted itself, so
 # nothing was broken - but a first boot that reaches the right version WITHOUT
 # a download and a restart is one less thing that has to go right unattended.
-PUBLISH_DIR = '/mnt/retro-share/Utility/Retro Automation'
+PUBLISH_DIR = '/mnt/retro-share/Files/Utility/Retro Automation'
 PUBLISHED = ['retro_agent.exe', 'retro_chat.exe']
 
 

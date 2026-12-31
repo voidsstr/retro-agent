@@ -4,7 +4,7 @@ on the box it is tested on, and checks which panel answered.
 Review of panel 2.4.0 (2026-12-16, the panel track's one MAJOR finding): the hw
 plan said "deploy with `push_3dfxctl.py 192.168.1.124 --deploy`, do NOT publish
 to the share until verified" - and `--deploy` without `--no-share` DID publish:
-it copied the exe to `Utility\\Retro Automation\\3dfx`, the folder agent 1.94.0+
+it copied the exe to `Files\\Utility\\Retro Automation\\3dfx`, the folder agent 1.94.0+
 (agent/src/fxpanel.c fxpanel_ensure) copies from at every agent start on every
 NT 5.x box with a Banshee/Voodoo3/4/5. And the opposite route failed quietly:
 with `--no-share` the box's copy differs from the share's (2.3.0, md5 77d483b4)
@@ -267,7 +267,7 @@ def test_a_publish_that_cannot_be_read_back_is_never_reported_as_published(push,
     before anything is copied when the mount is not readable, unless --unverified;
     then, or when a read-back fails part-way, the run ends NOT VERIFIED, exit 4."""
     exe = push.EXE.read_bytes()
-    gone = tmp_path / "nomount" / "Utility" / "Retro Automation" / "3dfx"
+    gone = tmp_path / "nomount" / "Files" / "Utility" / "Retro Automation" / "3dfx"
     monkeypatch.setattr(push, "SHARE_MNT", gone)
     assert not push.share_readable() and push.share_readable(share)
     box = FakeBox(share, _version_of_source())

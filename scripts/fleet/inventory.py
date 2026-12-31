@@ -56,7 +56,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 
-DEFAULT_DIR = "/mnt/retro-share/Utility/Retro Automation/fleet-inventory"
+DEFAULT_DIR = "/mnt/retro-share/Files/Utility/Retro Automation/fleet-inventory"
 
 # Where the rendered document can ALSO be dropped so the retro boxes can read
 # it. Two mounts of the same share exist on this host and they are not the
@@ -67,7 +67,7 @@ DEFAULT_DIR = "/mnt/retro-share/Utility/Retro Automation/fleet-inventory"
 # copy that says so when it cannot be made.
 SHARE_RW = ("/run/user/1000/gvfs/"
             "smb-share:server=192.168.1.122,share=files,user=voidsstr"
-            "/Utility/Retro Automation/fleet-inventory")
+            "/Files/Utility/Retro Automation/fleet-inventory")
 DEFAULT_ROSTER = os.path.join(HERE, "fleet-roster.txt")
 DEFAULT_OUT = os.path.join(REPO, "docs", "fleet-inventory.md")
 # --snapshot: dated copies, because fleet-inventory.md is OVERWRITTEN on every
@@ -362,7 +362,7 @@ HEADER = """<!-- GENERATED FILE - DO NOT EDIT BY HAND -->
 **This file is generated. Do not hand-edit it** - every change is overwritten
 the next time `scripts/fleet/inventory.py` runs. Each machine publishes its own
 record (`agent/src/hwpublish.c`, on every agent startup) to
-`\\\\192.168.1.122\\files\\Utility\\Retro Automation\\fleet-inventory\\<host>.json`,
+`\\\\192.168.1.122\\files\\Files\\Utility\\Retro Automation\\fleet-inventory\\<host>.json`,
 and this document is nothing but those records rendered.
 
 To correct something here, fix the machine or the probe, not the file. Per-box

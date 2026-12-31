@@ -6,10 +6,10 @@
 #           make release BUMP=major (1.1.0 -> 2.0.0)
 #
 # Releases are tagged with retro-chat-vX.Y.Z and uploaded to:
-#   smb://192.168.1.122/files/Utility/Retro Automation/retro_chat/retro_chat_vX.Y.Z.exe
+#   smb://192.168.1.122/files/Files/Utility/Retro Automation/retro_chat/retro_chat_vX.Y.Z.exe
 #
 # A "latest pointer" is also written to:
-#   smb://192.168.1.122/files/Utility/Retro Automation/retro_chat.exe
+#   smb://192.168.1.122/files/Files/Utility/Retro Automation/retro_chat.exe
 
 CC = i686-w64-mingw32-gcc
 WINDRES = i686-w64-mingw32-windres
@@ -28,8 +28,8 @@ CFLAGS = -Wall -Wextra -Os -s \
 
 LDFLAGS = -lws2_32 -lkernel32 -luser32 -static
 
-SMB_BASE = smb://192.168.1.122/files/Utility/Retro%20Automation/retro_chat
-SMB_LATEST = smb://192.168.1.122/files/Utility/Retro%20Automation/retro_chat.exe
+SMB_BASE = smb://192.168.1.122/files/Files/Utility/Retro%20Automation/retro_chat
+SMB_LATEST = smb://192.168.1.122/files/Files/Utility/Retro%20Automation/retro_chat.exe
 SMB_CREDS = user:password  # EDIT: your SMB share credentials
 
 .PHONY: all clean release

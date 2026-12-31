@@ -16,7 +16,7 @@ WHAT IT DOES (over the retro-agent protocol):
 
 WHAT YOU STAGE FIRST (one-time, like the game ZIPs for onboarding):
   the DDK on the share as a single ZIP:
-      <share>\Utility\Retro Automation\DDK\winddk-3790.zip
+      <share>\Files\Utility\Retro Automation\DDK\winddk-3790.zip
   extracting to yield  C:\WINDDK\3790\bin\build.exe .
   The Windows Server 2003 DDK (build 3790.1830) is the canonical, freely
   redistributable DDK and builds Windows XP display drivers. See README.md for
@@ -24,7 +24,7 @@ WHAT YOU STAGE FIRST (one-time, like the game ZIPs for onboarding):
 
 Usage:
   python3 provision_ddk.py <target-ip> [--share \\\\192.168.1.122\\files]
-                          [--zip 'Utility\\Retro Automation\\DDK\\winddk-3790.zip']
+                          [--zip 'Files\\Utility\\Retro Automation\\DDK\\winddk-3790.zip']
                           [--basedir C:\\WINDDK\\3790] [--force]
 """
 
@@ -125,7 +125,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("host", help="target box IP (an XP/2000/2003 box to build on)")
     ap.add_argument("--share", default=r"\\192.168.1.122\files")
-    ap.add_argument("--zip", default=r"Utility\Retro Automation\DDK\winddk-3790.zip")
+    ap.add_argument("--zip", default=r"Files\Utility\Retro Automation\DDK\winddk-3790.zip")
     ap.add_argument("--basedir", default=r"C:\WINDDK\3790")
     ap.add_argument("--force", action="store_true", help="re-extract even if present")
     asyncio.run(amain(ap.parse_args()))

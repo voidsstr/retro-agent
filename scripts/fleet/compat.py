@@ -50,7 +50,7 @@ sys.path.insert(0, HERE)
 import compat_db as C  # noqa: E402
 
 LIBRARY = "/mnt/retro-share/Files/Games-Library"
-INVENTORY_DIR = "/mnt/retro-share/Utility/Retro Automation/fleet-inventory"
+INVENTORY_DIR = "/mnt/retro-share/Files/Utility/Retro Automation/fleet-inventory"
 LAN_DOC = os.path.join(REPO, "docs", "lan-multiplayer-status.md")
 ROSTER = os.path.join(HERE, "fleet-roster.txt")
 

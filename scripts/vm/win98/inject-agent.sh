@@ -9,7 +9,7 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/../../.." && pwd)
 VMDIR=${1:-$HOME/retro-vm/86box/vm98}; I="$VMDIR/w98.img@@32256"
 systemctl --user is-active --quiet w98box && { echo "REFUSED: stop the VM first (systemctl --user stop w98box)"; exit 1; }
-RA="/mnt/retro-share/Utility/Retro Automation"; W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+RA="/mnt/retro-share/Files/Utility/Retro Automation"; W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 cp "$RA/retro_agent.exe" "$W/RETRO_AGENT.EXE"; V=$(cat "$RA/retro_agent.exe.ver")
 strings "$W/RETRO_AGENT.EXE" | grep -qx "$V" || { echo "the share's exe does not carry version $V"; exit 1; }
 cp "$REPO/scripts/dosgames/AGENTRUN.BAT" "$W/"

@@ -2,7 +2,7 @@
  * the pure logic behind the fleet inventory publish (agent v1.73.0).
  *
  * Every box writes its own hardware record to
- *   \\192.168.1.122\files\Utility\Retro Automation\fleet-inventory\<host>.json
+ *   \\192.168.1.122\files\Files\Utility\Retro Automation\fleet-inventory\<host>.json
  * on every startup, so the fleet documentation is measured rather than
  * remembered. Two decisions in that job are cheap to write and expensive to
  * get wrong, and both are asserted here against BOTH the fixed and the

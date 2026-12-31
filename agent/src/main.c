@@ -59,6 +59,7 @@
  * ---------------------------------------------------------------------------
  */
 
+#include "../shared/sharepath.h"
 #include <winsock2.h>
 #include <windows.h>
 #include <stdio.h>
@@ -978,7 +979,7 @@ static void log_system_metadata(void)
  * to the local file, gets uploaded), then ONLY WHEN THE LOG HAS CHANGED -
  * see agent/shared/sharelog.h for what it used to cost. */
 #define SHARELOG_DIR_DEFAULT \
-    "\\\\192.168.1.122\\files\\Utility\\Retro Automation\\agent logs"
+    RA_SHARE_DIR "\\agent logs"
 #define SHARELOG_FIRST_MS   10000
 #define SHARELOG_PERIOD_MS  60000
 
@@ -1290,6 +1291,9 @@ void agent_run(void)
      * Glide on an unconfigured Voodoo maps it over RAM. See pcirescue.c. */
     /* A dead CMOS battery (.243) boots into 1980; set the clock from the NAS
      * first, so everything written afterwards carries a real date. */
+    /* Stored share paths first: every helper below may read one. */
+    sharepath_migrate();
+
     log_msg(LOG_MAIN, "startup: spawning clockfix thread");
     if (!spawn_helper(clockfix_thread, "clockfix"))
         clockfix_mark_finished();    /* or postskip would wait for it forever */

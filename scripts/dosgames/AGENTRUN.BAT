@@ -26,7 +26,7 @@ rem
 rem The previous build is kept as retro_agent_old.exe for rollback.
 rem ---------------------------------------------------------------
 SET AGDIR=C:\RETRO_AGENT
-SET AGSHARE=\\192.168.1.122\files\Utility\Retro Automation
+SET AGSHARE=\\192.168.1.122\files\Files\Utility\Retro Automation
 SET AGLOG=C:\RETRO_AGENT\agent.log
 
 echo boot:   AGENTRUN.BAT starting >> %AGLOG%
@@ -56,13 +56,13 @@ rem     started (.243, 2026-09-27). W: is above any local drive.
 SET AGTRY=
 :mapit
 net use W: \\192.168.1.122\files password /YES > nul
-if exist "W:\Utility\Retro Automation\retro_agent.exe.ver" goto mapped
+if exist "W:\Files\Utility\Retro Automation\retro_agent.exe.ver" goto mapped
 if "%AGTRY%"=="xxxxxx" goto nomap
 SET AGTRY=%AGTRY%x
 ping -n 6 127.0.0.1 > nul
 goto mapit
 :mapped
-SET AGSHARE=W:\Utility\Retro Automation
+SET AGSHARE=W:\Files\Utility\Retro Automation
 echo boot:   share via W: >> %AGLOG%
 :nomap
 SET AGTRY=

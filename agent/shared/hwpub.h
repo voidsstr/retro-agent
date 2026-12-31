@@ -2,7 +2,7 @@
  * hwpub.h - the pure logic behind the fleet inventory publish.
  *
  * The agent writes its own HWPROFILE JSON to
- *   \\192.168.1.122\files\Utility\Retro Automation\fleet-inventory\<host>.json
+ *   \\192.168.1.122\files\Files\Utility\Retro Automation\fleet-inventory\<host>.json
  * on every startup, so the fleet documentation is measured rather than
  * remembered.  Two small decisions in that job are easy to get subtly wrong and
  * expensive to get wrong, so they live here - header-only and free of Win32, so
@@ -37,6 +37,7 @@
 #ifndef RETRO_HWPUB_H
 #define RETRO_HWPUB_H
 
+#include "sharepath.h"
 #include <string.h>
 
 /* Header-only, and not every includer uses every function - hwpublish.c wants
@@ -53,7 +54,7 @@
  * two agents append to, because eight boxes publish concurrently and SMB gives
  * us no lock worth trusting. */
 #define HWPUB_DIR_DEFAULT \
-    "\\\\192.168.1.122\\files\\Utility\\Retro Automation\\fleet-inventory"
+    RA_SHARE_DIR "\\fleet-inventory"
 
 /* Hard cap on the record we will write. The JSON is a couple of KB; anything
  * near this means something has gone wrong upstream and we would rather write

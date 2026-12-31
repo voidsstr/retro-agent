@@ -16,13 +16,13 @@ is already published.** To build and publish a new version, see
 ## Where it lives on the share
 
 ```
-\\192.168.1.122\files\Utility\Retro Automation\iqlab\
+\\192.168.1.122\files\Files\Utility\Retro Automation\iqlab\
     iqlab.exe            <- latest pointer (install this)
     iqlab.exe.ver        <- version sidecar, e.g. "0.4.0"
     iqlab-<ver>.exe      <- versioned archive, to pin an exact build
 ```
 
-Boxes have the share mapped as `Z:`, so from a box that is `Z:\Utility\Retro
+Boxes have the share mapped as `Z:`, so from a box that is `Z:\Files\Utility\Retro
 Automation\iqlab\`.
 
 **Version decides the pull, never file size.** Read `iqlab.exe.ver` and compare it
@@ -36,11 +36,11 @@ Run these through the agent on the target box (`EXECW`):
 
 ```bat
 net use Z: \\192.168.1.122\files /persistent:yes
-if not exist "Z:\Utility\Retro Automation\iqlab\iqlab.exe" echo SHARE-MISSING
+if not exist "Z:\Files\Utility\Retro Automation\iqlab\iqlab.exe" echo SHARE-MISSING
 md C:\RETRO_AGENT\iqlab
 taskkill /f /im iqlab.exe 2>nul
-copy /Y "Z:\Utility\Retro Automation\iqlab\iqlab.exe"     "C:\RETRO_AGENT\iqlab\iqlab.exe"
-copy /Y "Z:\Utility\Retro Automation\iqlab\iqlab.exe.ver" "C:\RETRO_AGENT\iqlab\iqlab.ver"
+copy /Y "Z:\Files\Utility\Retro Automation\iqlab\iqlab.exe"     "C:\RETRO_AGENT\iqlab\iqlab.exe"
+copy /Y "Z:\Files\Utility\Retro Automation\iqlab\iqlab.exe.ver" "C:\RETRO_AGENT\iqlab\iqlab.ver"
 copy /Y "C:\RETRO_AGENT\iqlab\iqlab.exe" "%USERPROFILE%\Desktop\iqlab.exe"
 ```
 

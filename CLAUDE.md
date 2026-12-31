@@ -1796,12 +1796,21 @@ publish it to the SMB share so the fleet auto-updates.** A build that isn't on
 the share reaches no machine.
 
 **Canonical deploy location** — the **latest pointer**
-`\\192.168.1.122\files\Utility\Retro Automation\retro_agent.exe` is exactly what
+`\\192.168.1.122\files\Files\Utility\Retro Automation\retro_agent.exe` is exactly what
 every agent's auto-update reads. (Chat client: `…\retro_chat.exe`.)
 
-> **This path is hardcoded in the agent (`agent/src/autoupdate.c:39`) and a share
+> **THE FOLDER MOVED on 2026-12-31**, from the share root (`Utility\Retro
+> Automation`) to `Files\Utility\Retro Automation`; agent 1.107.0 is the first
+> that reads the new place, and it rewrites stored `UpdatePath`-style values
+> itself. A small **stub** stays at the old path, frozen at 1.107.0, so a box
+> that was switched off can still update. **Publish only to the new path; never
+> add to the stub.** `python3 scripts/fleet/share-move-status.py` lists the boxes
+> that have not moved yet; delete the stub when it lists none that matter.
+> `Utility\Drivers` at the share root did not move.
+
+> **This path is hardcoded in the agent (`agent/shared/sharepath.h`) and a share
 > rebuild WILL silently kill fleet-wide auto-update.** It happened on 2026-08-11:
-> the rebuilt share had no `Utility\Retro Automation\` at all, so every box was
+> the rebuilt share had no `Utility\Retro Automation\` at all (the folder's place until 2026-12-31), so every box was
 > stranded on whatever binary it already had, with no error anywhere. **After any
 > share rebuild, recreate this directory first** (latest pointer + `.ver` sidecar
 > + `retro_agent/` archive + the chat pair) and confirm with a `dir`. A box with
@@ -1913,7 +1922,7 @@ cd agent && make clean && make
 
 # Upload to SMB share (distribution point for all retro machines)
 curl --upload-file agent/retro_agent.exe -u YOUR-CREDS \
-  "smb://YOUR-SERVER/files/Utility/Retro%20Automation/retro_agent.exe"
+  "smb://YOUR-SERVER/files/Files/Utility/Retro%20Automation/retro_agent.exe"
 ```
 
 `make release` — bumps patch version, tags, builds, uploads to share in one step. `make release BUMP=minor|major` for minor/major bumps.
@@ -1960,7 +1969,7 @@ Use it for slow steps (game/benchmark launches, installers) instead of the
 ```bash
 cd agent-linux && make clean && make
 curl --upload-file agent-linux/retro_agent_linux -u YOUR-CREDS \
-  "smb://YOUR-SERVER/files/Utility/Retro%20Automation/retro_agent_linux"
+  "smb://YOUR-SERVER/files/Files/Utility/Retro%20Automation/retro_agent_linux"
 ```
 
 ## Hardware Capability Gate — only deploy a game a machine can RUN (agent v1.71.0+)
@@ -2823,7 +2832,7 @@ persistent connection and drives `CLICKSHOT`/`SCREENDIFF` deltas.
   (`IpxSetupBoot`). Read-only, no COM. **IPXSETUP apply [force] [retry]** installs it:
   XP via INetCfg `MS_NWIPX` (live with no reboot - the agent NEVER reboots NT); Win98 SE
   via the registry template + `NWLINK.VXD`/`WSIPX.VXD` from
-  `Utility\Retro Automation\ipx\win98se` (`scripts/fleet/stage-ipx98-payload.py`), live
+  `Files\Utility\Retro Automation\ipx\win98se` (`scripts/fleet/stage-ipx98-payload.py`), live
   after the box's next reboot (`IpxSetupReboot`=1 lets the agent do that one reboot); Win7:
   not supported - NWLink was removed in Vista. A startup pass does the same ~100 s after
   every start. `IpxSetup`=0 switches it off; `IpxSetup9xTemplateOk`=0 shuts only the
@@ -3361,7 +3370,7 @@ the agent when it loads.** `fxpanel_ensure()` (`agent/src/fxpanel.c`, decision
 modern-host guard: on Windows 2000/XP with a PRESENT Banshee/Voodoo3/4/5
 (`121A:0003/0004/0005/0009`, driver installed - a Voodoo 1/2 is 3D-only and does
 not qualify) it copies `3dfxctl.exe` + `3dfxlogo.ico` from
-`\\192.168.1.122\files\Utility\Retro Automation\3dfx\` into `C:\RETRO_AGENT`
+`\\192.168.1.122\files\Files\Utility\Retro Automation\3dfx\` into `C:\RETRO_AGENT`
 when missing or different, then `gs_place_tool_shortcuts()` places and CLAIMS the
 "3dfx Control Panel" desktop shortcut, so GAMESYNC's end sweep keeps it.
 `HKLM\Software\RetroAgent\FxPanel`=0 switches it off; `FxPanelBoot` records
@@ -3687,7 +3696,7 @@ the full list).
 > **That file is generated, and this section deliberately holds no CPU, no
 > card, no resolution, no free-space figure.** Each machine publishes its own
 > hardware record to the share on every agent startup
-> (`agent/src/hwpublish.c` → `…\Utility\Retro Automation\fleet-inventory\<host>.json`),
+> (`agent/src/hwpublish.c` → `…\Files\Utility\Retro Automation\fleet-inventory\<host>.json`),
 > and `scripts/fleet/inventory.py` renders those records into that document:
 >
 > ```bash
@@ -3833,9 +3842,9 @@ private `retro-agent-private` repo, not here.
 
 ## SMB File Share
 
-`smb://YOUR-SERVER/files/Utility/Retro Automation/` — distribution point for agent binaries.
+`smb://YOUR-SERVER/files/Files/Utility/Retro Automation/` — distribution point for agent binaries.
 
-Upload: `curl --upload-file file -u YOUR-CREDS "smb://YOUR-SERVER/files/Utility/Retro%20Automation/file"`
+Upload: `curl --upload-file file -u YOUR-CREDS "smb://YOUR-SERVER/files/Files/Utility/Retro%20Automation/file"`
 
 ## Game/dedicated-server tooling
 

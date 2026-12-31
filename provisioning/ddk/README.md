@@ -32,7 +32,7 @@ exactly like the game ZIPs for onboarding — you stage it on the share once:
   zip -r winddk-3790.zip 3790
   ```
 - **Put it on the share:**
-  `\\192.168.1.122\files\Utility\Retro Automation\DDK\winddk-3790.zip`
+  `\\192.168.1.122\files\Files\Utility\Retro Automation\DDK\winddk-3790.zip`
 
 (You can trim the package to just `bin\`, `inc\`, `lib\` to shrink it — those are
 all `build.exe` needs for our driver.)

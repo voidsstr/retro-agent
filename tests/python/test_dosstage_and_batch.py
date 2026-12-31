@@ -180,7 +180,7 @@ def test_agentrun_waits_for_the_network_and_uses_the_long_share_name():
     yet, so one attempt was usually no attempt."""
     src = _read(os.path.join(DG, "AGENTRUN.BAT"))
     assert not re.search(r"^if exist [EW]:\\Utility\\RETRO_~1", src, re.M)
-    assert re.search(r'^if exist "W:\\Utility\\Retro Automation\\retro_agent\.exe\.ver" goto mapped',
+    assert re.search(r'^if exist "W:\\Files\\Utility\\Retro Automation\\retro_agent\.exe\.ver" goto mapped',
                      src, re.M)
     assert re.search(r"^goto mapit", src, re.M), "the share is retried, not tried once"
     assert re.search(r'^if "%AGTRY%"=="x+" goto nomap', src, re.M), "and the retry is bounded"

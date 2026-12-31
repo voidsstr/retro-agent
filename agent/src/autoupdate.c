@@ -15,13 +15,14 @@
  *      then signal the agent to shut down so the batch can take over.
  *
  * The share paths are read from the registry under HKLM\Software\RetroAgent:
- *   UpdatePath     - retro_agent.exe (default: \\192.168.1.122\files\Utility\Retro Automation\retro_agent.exe)
- *   ChatUpdatePath - retro_chat.exe  (default: \\192.168.1.122\files\Utility\Retro Automation\retro_chat.exe)
+ *   UpdatePath     - retro_agent.exe (default: \\192.168.1.122\files\Files\Utility\Retro Automation\retro_agent.exe)
+ *   ChatUpdatePath - retro_chat.exe  (default: \\192.168.1.122\files\Files\Utility\Retro Automation\retro_chat.exe)
  *
  * Both checks happen on every start; the chat check runs first so its
  * binary is current even when the agent itself doesn't need an update.
  */
 
+#include "../shared/sharepath.h"
 #include "handlers.h"
 #include "protocol.h"
 #include "util.h"
@@ -38,9 +39,9 @@
 #define UPDATE_VALUE      "UpdatePath"
 #define CHAT_UPDATE_VALUE "ChatUpdatePath"
 #define DEFAULT_UPDATE_PATH \
-    "\\\\192.168.1.122\\files\\Utility\\Retro Automation\\retro_agent.exe"
+    RA_SHARE_DIR "\\retro_agent.exe"
 #define DEFAULT_CHAT_UPDATE_PATH \
-    "\\\\192.168.1.122\\files\\Utility\\Retro Automation\\retro_chat.exe"
+    RA_SHARE_DIR "\\retro_chat.exe"
 
 /* Delay before checking (seconds).  Gives network time to initialize. */
 #define UPDATE_DELAY_SEC  15
@@ -187,6 +188,26 @@ static void write_reg_str(const char *value_name, const char *val)
         RegSetValueExA(hKey, value_name, 0, REG_SZ,
                        (const BYTE *)val, (DWORD)(strlen(val) + 1));
         RegCloseKey(hKey);
+    }
+}
+
+/*
+ * Point stored share paths at the folder's new place (agent 1.107.0). Called
+ * from main() BEFORE any helper thread starts, so every reader of these values
+ * sees the new path on the first start of the new build. Idempotent.
+ */
+void sharepath_migrate(void)
+{
+    static const char *const names[] = RA_SHARE_VALUES;
+    char cur[512], moved[512];
+    int i;
+
+    for (i = 0; names[i]; i++) {
+        if (!read_reg_str(names[i], cur, sizeof(cur) - 1)) continue;
+        cur[sizeof(cur) - 1] = '\0';
+        if (!ra_share_path_moved(cur, moved, sizeof(moved))) continue;
+        write_reg_str(names[i], moved);
+        log_msg(LOG_UPDATE, "%s moved: %s -> %s", names[i], cur, moved);
     }
 }
 

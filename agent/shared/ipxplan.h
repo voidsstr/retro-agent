@@ -44,6 +44,7 @@
 #ifndef RETRO_IPXPLAN_H
 #define RETRO_IPXPLAN_H
 
+#include "sharepath.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -65,7 +66,7 @@
 #define IPX_REG_INSTALLED   "IpxInstalledAt"        /* DWORD: time() of the last install the agent made */
 #define IPX_REG_REBOOTLAST  "IpxRebootLast"         /* DWORD: time() of the last reboot IPXSETUP asked for */
 
-#define IPX_DEFAULT_PAYLOAD "\\\\192.168.1.122\\files\\Utility\\Retro Automation\\ipx\\win98se"
+#define IPX_DEFAULT_PAYLOAD RA_SHARE_DIR "\\ipx\\win98se"
 #define IPX_PAYLOAD_MANIFEST "MANIFEST.TXT"
 #define IPX_BACKUP_FILE     "C:\\RETRO_AGENT\\IPX9X.BAK"
 

@@ -39,7 +39,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "dosgame.c")
 TRACKED = os.path.join(HERE, "dosgame.exe")
-SHARE = "/mnt/retro-share/Utility/Retro Automation/dosgame/DOSGAME.EXE"
+SHARE = "/mnt/retro-share/Files/Utility/Retro Automation/dosgame/DOSGAME.EXE"
 WATCOM = os.environ.get("DOSGAME_WATCOM",
                         os.path.expanduser("~/development/toolchain-dos/watcom"))
 

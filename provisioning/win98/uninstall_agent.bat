@@ -1,7 +1,7 @@
 @echo off
 rem ============================================================
 rem  Retro Agent Uninstaller for Windows 98SE / XP
-rem  Run from: \\YOUR-SERVER\files\Utility\Retro Automation
+rem  Run from: \\YOUR-SERVER\files\Files\Utility\Retro Automation
 rem  or locally from any directory
 rem ============================================================
 

@@ -210,7 +210,7 @@ knows. That is not a hang.
 
 ### Both images are also on the share
 
-`\\192.168.1.122\files\Utility\Retro Automation\bios-recovery\` carries
+`\\192.168.1.122\files\Files\Utility\Retro Automation\bios-recovery\` carries
 `recovery.img`, `frdiag.img`, `8rda4729.bin` and a `README.txt` restating the
 status and the md5s - so a floppy can be re-written from a fleet box with no
 access to this repo. They are copies, not the source: both images are rebuilt

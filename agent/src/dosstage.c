@@ -43,6 +43,7 @@
  *   DosStaged     REG_SZ     timestamp of the last successful stage
  */
 
+#include "../shared/sharepath.h"
 #include "handlers.h"
 #include "protocol.h"
 #include "util.h"
@@ -60,7 +61,7 @@
 #define DOSSTAGE_MARKER   "DosStaged"
 
 #define DEFAULT_DOSSTAGE_PATH \
-    "\\\\192.168.1.122\\files\\Utility\\Retro Automation"
+    RA_SHARE_DIR
 
 /* Start after the update/wallpaper threads have had their turn. */
 #define DOSSTAGE_DELAY_SEC   45
@@ -227,7 +228,7 @@ static int dir_is_readable(const char *dir)
  *      the ONLY authenticated way in.
  *
  * For (2) we take the part of the UNC after \\server\share (e.g.
- * "Utility\Retro Automation") and look for a remote drive that has our
+ * "Files\Utility\Retro Automation") and look for a remote drive that has our
  * payload under it. Matching on the payload rather than on the remote name
  * keeps this free of mpr.dll, which 9x loads inconsistently.
  *
@@ -248,7 +249,7 @@ static int resolve_share_root(const char *configured, char *out, int outsize)
     /* Not a UNC path? Then there's no drive-letter fallback to try. */
     if (!(configured[0] == '\\' && configured[1] == '\\')) return 0;
 
-    /* Skip past \\server\share to the subpath ("Utility\Retro Automation"). */
+    /* Skip past \\server\share to the subpath ("Files\Utility\Retro Automation"). */
     sub = configured + 2;
     while (*sub && *sub != '\\') sub++;          /* end of server */
     if (*sub) sub++;

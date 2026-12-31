@@ -11,10 +11,10 @@ TARGET = retro_agent.exe
 # Version from highest git tag (e.g. v1.1.0 -> 1.1.0)
 VERSION = $(shell git tag -l 'v*' --sort=-v:refname 2>/dev/null | head -1 | sed 's/^v//' || echo "0.0.0")
 # Versioned upload: each build goes to its own filename in the retro_agent folder
-SMB_BASE = smb://192.168.1.122/files/Utility/Retro%20Automation/retro_agent
+SMB_BASE = smb://192.168.1.122/files/Files/Utility/Retro%20Automation/retro_agent
 SMB_VERSIONED = $(SMB_BASE)/retro_agent_v$(VERSION).exe
 # Latest pointer (overwritten on every release for backward compat with old installers)
-SMB_LATEST = smb://192.168.1.122/files/Utility/Retro%20Automation/retro_agent.exe
+SMB_LATEST = smb://192.168.1.122/files/Files/Utility/Retro%20Automation/retro_agent.exe
 SMB_CREDS = user:password  # EDIT: your SMB share credentials
 
 # compat.c MUST be first - provides CRT stubs for Win98SE

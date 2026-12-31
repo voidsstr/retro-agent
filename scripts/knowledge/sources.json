@@ -166,9 +166,9 @@
     "fleet": {
       "fleetbook_db": "~/.retro-fleet/fleetbook.db",
       "share_root": "/mnt/retro-share",
-      "share_sentinel_paths": ["/mnt/retro-share/Files/Games-Library/_priority.txt", "/mnt/retro-share/Utility/Retro Automation/fleet-inventory"],
+      "share_sentinel_paths": ["/mnt/retro-share/Files/Games-Library/_priority.txt", "/mnt/retro-share/Files/Utility/Retro Automation/fleet-inventory"],
       "share_timeout_s": 20,
-      "inventory_dir": "/mnt/retro-share/Utility/Retro Automation/fleet-inventory",
+      "inventory_dir": "/mnt/retro-share/Files/Utility/Retro Automation/fleet-inventory",
       "library_dir": "/mnt/retro-share/Files/Games-Library",
       "library_patch_files": ["README.txt", "PER-BOX-VALUES.txt"],
       "roster_file": "~/development/retro-agent/scripts/fleet/fleet-roster.txt",

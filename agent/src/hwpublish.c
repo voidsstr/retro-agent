@@ -14,7 +14,7 @@
  * that.  So the machine reports itself.  On every startup the agent writes its
  * own HWPROFILE JSON to
  *
- *   \\192.168.1.122\files\Utility\Retro Automation\fleet-inventory\<host>.json
+ *   \\192.168.1.122\files\Files\Utility\Retro Automation\fleet-inventory\<host>.json
  *
  * and scripts/fleet/inventory.py renders those into docs/fleet-inventory.md.
  * Pull a card out and the next boot says so.

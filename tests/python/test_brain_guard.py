@@ -126,7 +126,7 @@ def test_fleet_deploy_commands_are_allowed():
     for cmd in ("python3 scripts/retro-wallpaper/deploy_rotation.py 192.168.1.143",
                 "python3 provisioning/push_onboard.py 192.168.1.240",
                 "curl --upload-file agent/retro_agent.exe -u u:p "
-                "'smb://192.168.1.122/files/Utility/Retro%20Automation/retro_agent.exe'"):
+                "'smb://192.168.1.122/files/Files/Utility/Retro%20Automation/retro_agent.exe'"):
         assert denied("Bash", {"command": cmd}) is None, cmd
 
 

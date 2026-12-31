@@ -1,7 +1,7 @@
 """The Windows 98 SE IPX/SPX payload IPXSETUP installs (agent 1.97.0).
 
 agent/src/ipx9x.c copies NWLINK.VXD and WSIPX.VXD from
-\\\\192.168.1.122\\files\\Utility\\Retro Automation\\ipx\\win98se\\ into a Win98
+\\\\192.168.1.122\\files\\Files\\Utility\\Retro Automation\\ipx\\win98se\\ into a Win98
 box's SYSTEM folder - and only if each matches the size and CRC-32 compiled into
 it (agent/shared/ipxplan.h ipx9x_payload[]). scripts/fleet/stage-ipx98-payload.py
 puts them there from the Windows 98 SE CD. The two must agree on WHERE and on
@@ -46,9 +46,11 @@ def test_the_stager_takes_its_manifest_from_the_agent():
 
 def test_the_agent_looks_where_the_stager_writes():
     s = stager()
-    m = re.search(r'#define IPX_DEFAULT_PAYLOAD "([^"]+)"', HDR)
+    m = re.search(r'#define IPX_DEFAULT_PAYLOAD RA_SHARE_DIR "([^"]+)"', HDR)
     assert m
-    agent = m.group(1).replace("\\\\", "\\")
+    root = re.search(r'#define RA_SHARE_DIR +"([^"]+)"',
+                     (ROOT / "agent/shared/sharepath.h").read_text())
+    agent = (root.group(1) + m.group(1)).replace("\\\\", "\\")
     assert agent.lower().endswith("\\" + s.DEST.replace("/", "\\").lower()), (agent, s.DEST)
     assert agent.lower().startswith("\\\\192.168.1.122\\files\\")
     assert '#define IPX_PAYLOAD_MANIFEST "MANIFEST.TXT"' in HDR and s.MANIFEST == "MANIFEST.TXT"

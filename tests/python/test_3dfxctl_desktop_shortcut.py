@@ -88,5 +88,5 @@ def test_the_panel_is_copied_before_the_shortcuts_on_a_managed_box_only():
 def test_the_agent_deploys_the_files_the_push_tool_publishes():
     src = (REPO / "agent" / "src" / "fxpanel.c").read_text()
     assert '{ "3dfxctl.exe", "3dfxlogo.ico" }' in src
-    assert 'Utility\\\\Retro Automation\\\\3dfx' in src
+    assert 'RA_SHARE_DIR "\\\\3dfx"' in src
     assert '"3dfxlogo.ico"' in PUSH or "3dfxlogo.ico" in PUSH

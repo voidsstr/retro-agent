@@ -18,6 +18,7 @@
  * Off switch: HKLM\Software\RetroAgent\FxPanel = 0. The outcome of each start
  * is in HKLM\Software\RetroAgent\FxPanelBoot.
  */
+#include "../shared/sharepath.h"
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
@@ -29,7 +30,7 @@
 
 #define LOG_FXP          "FXPANEL"
 #define FXP_KEY          "Software\\RetroAgent"
-#define FXP_DEFAULT_SRC  "\\\\192.168.1.122\\files\\Utility\\Retro Automation\\3dfx"
+#define FXP_DEFAULT_SRC  RA_SHARE_DIR "\\3dfx"
 #define FXP_DEST         "C:\\RETRO_AGENT"
 
 static const char *const g_fxp_files[] = { "3dfxctl.exe", "3dfxlogo.ico" };

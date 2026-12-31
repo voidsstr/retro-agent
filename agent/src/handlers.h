@@ -249,6 +249,7 @@ void sysfix_apply_startup(void);
 
 /* Self-update from network share (runs as background thread) */
 DWORD WINAPI autoupdate_thread(LPVOID param);
+void sharepath_migrate(void);
 
 /* Apply staged retro wallpaper rotation + park desktop icons at startup.
  * retrowall_thread waits briefly for the shell then calls retrowall_apply_startup. */

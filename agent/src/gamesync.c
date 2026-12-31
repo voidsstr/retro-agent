@@ -29,6 +29,7 @@
  * skipped, so a machine that lost power halfway does not start over.
  */
 
+#include "../shared/sharepath.h"
 #include "handlers.h"
 #include "protocol.h"
 #include "util.h"
@@ -1174,7 +1175,7 @@ static void gs_restore_activation(void)
 {
     char dir[MAX_PATH], msg[512];
     _snprintf(dir, sizeof(dir) - 1,
-              "\\\\192.168.1.122\\files\\Files\\Utility\\Retro Automation\\wpa");
+              "%s\\wpa", RA_SHARE_DIR);
     dir[sizeof(dir) - 1] = 0;
     /* Both outcomes are logged, because "nothing was saved for this box" is
      * information the operator needs (it means a one-time activation is still

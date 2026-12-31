@@ -45,7 +45,7 @@ void thread_background(void) { SetThreadPriority(GetCurrentThread(), -15); }
 /* the real module under test */
 #include "../../agent/src/dosstage.c"
 
-#define SHARE "\\\\192.168.1.122\\files\\Utility\\Retro Automation"
+#define SHARE "\\\\192.168.1.122\\files\\Files\\Utility\\Retro Automation"
 
 /* Seed the share payload under an arbitrary root (UNC or mapped drive). */
 static void seed_payload(const char *root)
@@ -303,7 +303,7 @@ TEST(shutdown_stops_the_copy_midway) {
 TEST(falls_back_to_the_mapped_drive_when_unc_is_unreadable) {
     env_reset_empty(VER_PLATFORM_WIN32_WINDOWS);
     strcpy(g_env.remote_drives, "D");          /* D: is the mapped share */
-    seed_payload("D:\\Utility\\Retro Automation");
+    seed_payload("D:\\Files\\Utility\\Retro Automation");
     dosstage_run(0);
     CHECK(copied_contains("C:\\DOSCHAT\\DOSCHAT.EXE"),
           "must reach the payload through the mapped drive");
@@ -323,7 +323,7 @@ TEST(unreachable_share_stages_nothing_and_writes_no_marker) {
 TEST(local_drives_are_not_scanned_as_share_candidates) {
     env_reset_empty(VER_PLATFORM_WIN32_WINDOWS);
     /* a local disk that happens to hold the same layout is not the share */
-    seed_payload("E:\\Utility\\Retro Automation");
+    seed_payload("E:\\Files\\Utility\\Retro Automation");
     dosstage_run(0);
     CHECK_EQ_I(g_env.n_copied, 0);
 }
@@ -331,7 +331,7 @@ TEST(local_drives_are_not_scanned_as_share_candidates) {
 TEST(unc_is_preferred_when_it_works) {
     env_reset(VER_PLATFORM_WIN32_WINDOWS);        /* UNC payload seeded */
     strcpy(g_env.remote_drives, "D");
-    seed_payload("D:\\Utility\\Retro Automation");
+    seed_payload("D:\\Files\\Utility\\Retro Automation");
     dosstage_run(0);
     CHECK(copied_contains("C:\\DOSCHAT\\DOSCHAT.EXE"), "staged");
     /* both sources exist; the configured UNC wins, so the mapped-drive
