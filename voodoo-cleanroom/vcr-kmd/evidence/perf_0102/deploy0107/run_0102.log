@@ -1,0 +1,89 @@
+dll ok: db0685a67f7ca526e6b4404667665b00 opengl32_retail_v0.1.107-pgo124h_db0685a6.dll
+dll ok: 5599d4d24d7e7fbc561f6a105bb03372 opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll
+smoke_check.py selftest OK
+selftests OK: icd_sites, games_gone, boxbusy, hwmhz, smoke_check
+cells_smoke.json: accepted by v56k_aa_round.py --dry-run (14 cells)
+start 2027-01-02 05:39:51
+05:40:51 192.168.1.124: look 2: idle (2 of 2 in a row)
+192.168.1.124: IDLE (two looks in a row) - last look: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+held until 2027-01-02 09:40:51
+cpu.mhz 2004 >= 1950
+C:\WINDOWS\system32\glide3x.dll: 1a9c053b ok
+C:\WINDOWS\system32\retroicd.dll: 5599d4d2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d2 ok
+BOX STATE: as found
+SITE  C:\Games\Quake2Complete\retrogl.dll: 5599d4d2 [voodoo-cleanroom 0.1.106-pgo124h] 3289708 B
+SITE  C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d2 [voodoo-cleanroom 0.1.106-pgo124h] 3289708 B
+SITE  C:\Games\ReturnToCastleWolfenstein\retrogl.dll: 5599d4d2 [voodoo-cleanroom 0.1.106-pgo124h] 3289708 B
+SITE  C:\WINDOWS\system32\retroicd.dll: 5599d4d2 [voodoo-cleanroom 0.1.106-pgo124h] 3289708 B
+other C:\Games\HexenII\Glroot-3dfx-minigl\opengl32.dll: 914847f5 (no voodoo-cleanroom build tag)
+other C:\Games\HexenII\VOODOO\OPENGL32.DLL: 4cfb7da7 (no voodoo-cleanroom build tag)
+other C:\Games\MedalOfHonorAlliedAssault\opengl32.dll: ee0c045f (no voodoo-cleanroom build tag)
+other C:\Games\Quake1\VOODOO\OPENGL32.DLL: 4cfb7da7 (no voodoo-cleanroom build tag)
+other C:\WINDOWS\system32\opengl32.dll: f5df4c09 (no voodoo-cleanroom build tag)
+other C:\WINDOWS\system32\dllcache\opengl32.dll: f5df4c09 (no voodoo-cleanroom build tag)
+CENSUS: 4 site(s) of our ICD, 6 other file(s) by those names
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d2 -> db0685a6 OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d2 -> db0685a6 OK
+C:\Games\ReturnToCastleWolfenstein\retrogl.dll: 5599d4d2 -> db0685a6 OK
+C:\WINDOWS\system32\retroicd.dll: 5599d4d2 -> db0685a6 OK
+ALL SITES OK
+C:\WINDOWS\system32\glide3x.dll: 1a9c053b ok
+C:\WINDOWS\system32\retroicd.dll: db0685a6 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: db0685a6 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: db0685a6 ok
+BOX STATE: as found
+[05:55:18]   [1/14] tse_warm       serioussam2:opengl-speed 1024x768x32  53.4 fps
+[05:59:03]   [2/14] tse_a1         serioussam2:opengl-speed 1024x768x32  54.4 fps
+[05:59:53]   [3/14] rt16_warm      rtcw:retrogl    1024x768x16  97.7 fps
+[06:00:39]   [4/14] rt16_a1        rtcw:retrogl    1024x768x16  101.7 fps
+[06:01:24]   [5/14] q3_16_warm     quake3:retrogl  1024x768x16  163.3 fps
+[06:01:59]   [6/14] q3_16_a1       quake3:retrogl  1024x768x16  162.7 fps
+[06:02:34]   [7/14] q3_32_warm     quake3:retrogl  1024x768x32  121.9 fps
+[06:03:10]   [8/14] q3_32_a1       quake3:retrogl  1024x768x32  123.2 fps
+[06:04:11]   [9/14] cs_warm        cs16            1024x768x32  45.3 fps
+[06:04:58]   [10/14] cs_a1          cs16            1024x768x32  83.9 fps
+[06:07:47]   [11/14] ut_warm        ut99:glide      1024x768x16  65.7 fps
+[06:10:35]   [12/14] ut_a1          ut99:glide      1024x768x16  65.7 fps
+[06:11:11]   [13/14] q2_warm        quake2:retrogl  1024x768x32  159.9 fps
+[06:11:39]   [14/14] q2_a1          quake2:retrogl  1024x768x32  161.0 fps
+  cell             fps   floor  texture_mode (row)         icd      glide3x  why
+  tse_warm        53.4       -  -                          db0685a6 1a9c053b 
+  tse_a1          54.4    48.9  -                          db0685a6 1a9c053b A mean x 0.9
+  rt16_warm       97.7       -  GL_LINEAR_MIPMAP_NEAREST   db0685a6 1a9c053b 
+  rt16_a1        101.7   101.8  GL_LINEAR_MIPMAP_NEAREST   db0685a6 1a9c053b GL_LINEAR_MIPMAP_NEAREST (row): A min x 0.99
+  q3_16_warm     163.3       -  GL_LINEAR_MIPMAP_NEAREST   db0685a6 1a9c053b 
+  q3_16_a1       162.7   162.8  GL_LINEAR_MIPMAP_NEAREST   db0685a6 1a9c053b GL_LINEAR_MIPMAP_NEAREST (row): A min x 0.99
+  q3_32_warm     121.9       -  GL_LINEAR_MIPMAP_NEAREST   db0685a6 1a9c053b 
+  q3_32_a1       123.2   120.1  GL_LINEAR_MIPMAP_NEAREST   db0685a6 1a9c053b GL_LINEAR_MIPMAP_NEAREST (row): A min x 0.99
+  cs_warm         45.3       -  -                          db0685a6 1a9c053b 
+  cs_a1           83.9       -  -                          db0685a6 1a9c053b no floor
+  ut_warm         65.7       -  -                          db0685a6 1a9c053b 
+  ut_a1           65.7    63.2  -                          db0685a6 1a9c053b A min x 0.97
+  q2_warm        159.9       -  -                          db0685a6 1a9c053b 
+  q2_a1          161.0   157.7  -                          db0685a6 1a9c053b GL_LINEAR_MIPMAP_LINEAR (archived cfg): A mean x 0.90
+SMOKE FAILED:
+  rt16_a1: 101.7 fps < floor 101.8 (GL_LINEAR_MIPMAP_NEAREST (row): A min x 0.99)
+  q3_16_a1: 162.7 fps < floor 162.8 (GL_LINEAR_MIPMAP_NEAREST (row): A min x 0.99)
+!!! ROLLING BACK: the smoke round did not pass (smoke_check.txt)
+no game that loads the ICD is running
+C:\Games\Quake2Complete\retrogl.dll: db0685a6 -> 5599d4d2 OK
+C:\Games\Quake3-TeamArena\retrogl.dll: db0685a6 -> 5599d4d2 OK
+C:\Games\ReturnToCastleWolfenstein\retrogl.dll: db0685a6 -> 5599d4d2 OK
+C:\WINDOWS\system32\retroicd.dll: db0685a6 -> 5599d4d2 OK
+ALL SITES OK
+box back on 5599d4d2
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d2 [0.1.106-pgo124h] ok
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d2 [0.1.106-pgo124h] ok
+C:\Games\ReturnToCastleWolfenstein\retrogl.dll: 5599d4d2 [0.1.106-pgo124h] ok
+C:\WINDOWS\system32\retroicd.dll: 5599d4d2 [0.1.106-pgo124h] ok
+SITES: every one 5599d4d2
+ROLLED BACK 2027-01-02 06:11:49
+hold released

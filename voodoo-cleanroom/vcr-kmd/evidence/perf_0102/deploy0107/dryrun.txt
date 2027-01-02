@@ -1,0 +1,14 @@
+dll ok: db0685a67f7ca526e6b4404667665b00 opengl32_retail_v0.1.107-pgo124h_db0685a6.dll
+dll ok: 5599d4d24d7e7fbc561f6a105bb03372 opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll
+smoke_check.py selftest OK
+selftests OK: icd_sites, games_gone, boxbusy, hwmhz, smoke_check
+cells_smoke.json: accepted by v56k_aa_round.py --dry-run (14 cells)
+DRY (not run): boxbusy.py 192.168.1.124 --wait 7200 --every 60; deployhold hold 192.168.1.124 240 by 'deploy0107 run_deploy.sh pid 1852019'
+DRY (not run): hwmhz.py --out hwprofile.txt (cpu.mhz >= 1950 or not deployed)
+DRY (not run): box_state.py --glide 1a9c053b --icd 5599d4d2 > box_state_before.txt; local_glides.py
+DRY (not run): icd_sites.py census --out census_before.json --backup /home/voidsstr/.retro-fleet/v5-builds/deploy0107-backup (every site must be 5599d4d2)
+DRY (not run): games_gone.py --mine none; icd_sites.py deploy --icd opengl32_retail_v0.1.107-pgo124h_db0685a6.dll --want db0685a6
+DRY (not run): box_state.py --glide 1a9c053b --icd db0685a6 > box_state_deployed.txt
+DRY (not run): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll v56k_aa_round.py --cfg 5 --no-shots --cells-file cells_smoke.json --outdir round_smoke; icdlog fetch icdlog_smoke.log
+DRY (not run): smoke_check.py round_smoke.log cells_smoke.json round_smoke icdlog_smoke.log -> keep, or icd_sites.py rollback (5599d4d2)
+DRY RUN OK

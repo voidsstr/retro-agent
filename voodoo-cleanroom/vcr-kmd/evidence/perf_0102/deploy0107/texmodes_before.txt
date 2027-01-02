@@ -1,0 +1,7 @@
+texture modes archived on .124, read by DOWNLOAD 2027-01-02 05:37:08
+Quake II (quake2:retrogl): C:\Games\Quake2Complete\baseq2\config.cfg: set gl_texturemode "GL_LINEAR_MIPMAP_LINEAR"
+Quake III (quake3:retrogl): C:\Games\Quake3-TeamArena\baseq3\q3config.cfg: seta r_textureMode "GL_LINEAR_MIPMAP_LINEAR"
+Quake III per-user: C:\Documents and Settings\Administrator\Application Data\Quake3\baseq3\q3config.cfg: seta r_textureMode "GL_LINEAR_MIPMAP_LINEAR"
+RtCW (rtcw:retrogl): C:\Games\ReturnToCastleWolfenstein\main\wolfconfig.cfg: seta r_textureMode "GL_LINEAR_MIPMAP_LINEAR"
+RtCW MP cfg: C:\Games\ReturnToCastleWolfenstein\main\wolfconfig_mp.cfg: seta r_textureMode "GL_LINEAR_MIPMAP_LINEAR"
+Counter-Strike 1.6: C:\Games\CounterStrike16\cstrike\config.cfg: no gl_texturemode line (engine default)

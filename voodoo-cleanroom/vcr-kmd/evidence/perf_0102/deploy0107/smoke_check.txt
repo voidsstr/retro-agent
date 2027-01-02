@@ -1,0 +1,18 @@
+  cell             fps   floor  texture_mode (row)         icd      glide3x  why
+  tse_warm        53.4       -  -                          db0685a6 1a9c053b 
+  tse_a1          54.4    48.9  -                          db0685a6 1a9c053b A mean x 0.9
+  rt16_warm       97.7       -  GL_LINEAR_MIPMAP_NEAREST   db0685a6 1a9c053b 
+  rt16_a1        101.7   101.8  GL_LINEAR_MIPMAP_NEAREST   db0685a6 1a9c053b GL_LINEAR_MIPMAP_NEAREST (row): A min x 0.99
+  q3_16_warm     163.3       -  GL_LINEAR_MIPMAP_NEAREST   db0685a6 1a9c053b 
+  q3_16_a1       162.7   162.8  GL_LINEAR_MIPMAP_NEAREST   db0685a6 1a9c053b GL_LINEAR_MIPMAP_NEAREST (row): A min x 0.99
+  q3_32_warm     121.9       -  GL_LINEAR_MIPMAP_NEAREST   db0685a6 1a9c053b 
+  q3_32_a1       123.2   120.1  GL_LINEAR_MIPMAP_NEAREST   db0685a6 1a9c053b GL_LINEAR_MIPMAP_NEAREST (row): A min x 0.99
+  cs_warm         45.3       -  -                          db0685a6 1a9c053b 
+  cs_a1           83.9       -  -                          db0685a6 1a9c053b no floor
+  ut_warm         65.7       -  -                          db0685a6 1a9c053b 
+  ut_a1           65.7    63.2  -                          db0685a6 1a9c053b A min x 0.97
+  q2_warm        159.9       -  -                          db0685a6 1a9c053b 
+  q2_a1          161.0   157.7  -                          db0685a6 1a9c053b GL_LINEAR_MIPMAP_LINEAR (archived cfg): A mean x 0.90
+SMOKE FAILED:
+  rt16_a1: 101.7 fps < floor 101.8 (GL_LINEAR_MIPMAP_NEAREST (row): A min x 0.99)
+  q3_16_a1: 162.7 fps < floor 162.8 (GL_LINEAR_MIPMAP_NEAREST (row): A min x 0.99)

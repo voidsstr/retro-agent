@@ -287,8 +287,11 @@ These are decisions, or verdicts that need someone looking at the CRT:
    mip line for 1.5-8.6 %. Do you want it, and should it be the default? **Decided by the user: yes, the default.**
    0.1.107 makes it so; its gate (2027-01-02, `vcr-kmd/evidence/perf_0102/icd0107trilin/`) was VALID,
    NOT-PASS on a wrong premise: Quake II on `.124` does request trilinear (its archived `config.cfg`), so
-   its 7 % loss is the dither's known cost (`perf_0102/q2attrib/`). Next: a deploy step with rules that read
-   each title's real texture mode. `.124` stays on 0.1.106-pgo124h until then.
+   its 7 % loss is the dither's known cost (`perf_0102/q2attrib/`). Deploy step 1 (`perf_0102/deploy0107/`, 05:39-06:11)
+   read each title's archived mode (Quake II, III and RtCW all archive trilinear) and ROLLED BACK. Two
+   bilinear cells missed floors of 1 % under the lower of two earlier runs, by 0.1 fps each (Quake III x16
+   162.7 vs 162.8, RtCW x16 101.7 vs 101.8). `.124` is back on 0.1.106-pgo124h. Next: a deploy with same-boot
+   paired floors.
 5. **Picture verdicts at the CRT:**
    - the quincunx AA filters (AAF rounds 4-6);
    - **the video filter under 4x AA** (`vcr-kmd/evidence/perf_1221/aafilt/README.md`). Below 1024 px, point

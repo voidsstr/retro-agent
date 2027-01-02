@@ -1,0 +1,100 @@
+{
+ "host": "192.168.1.124",
+ "drives": [
+  "C"
+ ],
+ "searched": {
+  "names": [
+   "retrogl.dll",
+   "retroicd.dll",
+   "opengl32.dll",
+   "3dfxvgl.dll"
+  ],
+  "by_name": [
+   "C:\\Games\\HexenII\\Glroot-3dfx-minigl\\opengl32.dll",
+   "C:\\Games\\HexenII\\VOODOO\\OPENGL32.DLL",
+   "C:\\Games\\MedalOfHonorAlliedAssault\\opengl32.dll",
+   "C:\\Games\\Quake1\\VOODOO\\OPENGL32.DLL",
+   "C:\\Games\\Quake2Complete\\retrogl.dll",
+   "C:\\Games\\Quake3-TeamArena\\retrogl.dll",
+   "C:\\Games\\ReturnToCastleWolfenstein\\retrogl.dll",
+   "C:\\WINDOWS\\system32\\retroicd.dll",
+   "C:\\WINDOWS\\system32\\opengl32.dll",
+   "C:\\WINDOWS\\system32\\dllcache\\opengl32.dll"
+  ],
+  "by_tag_under_C_Games": [
+   "C:\\Games\\Quake2Complete\\retrogl.dll",
+   "C:\\Games\\Quake3-TeamArena\\retrogl.dll",
+   "C:\\Games\\ReturnToCastleWolfenstein\\retrogl.dll"
+  ]
+ },
+ "opengldrivers": "{\"root\":\"HKLM\",\"path\":\"SOFTWARE\\\\Microsoft\\\\Windows NT\\\\CurrentVersion\\\\OpenGLDrivers\",\"values\":[],\"subkeys\":[\"3dfx\"]}",
+ "sites": [
+  {
+   "path": "C:\\Games\\Quake2Complete\\retrogl.dll",
+   "md5": "5599d4d24d7e7fbc561f6a105bb03372",
+   "size": 3289708,
+   "version": "0.1.106-pgo124h",
+   "backup": "C_Games_Quake2Complete_retrogl.dll.bin"
+  },
+  {
+   "path": "C:\\Games\\Quake3-TeamArena\\retrogl.dll",
+   "md5": "5599d4d24d7e7fbc561f6a105bb03372",
+   "size": 3289708,
+   "version": "0.1.106-pgo124h",
+   "backup": "C_Games_Quake3-TeamArena_retrogl.dll.bin"
+  },
+  {
+   "path": "C:\\Games\\ReturnToCastleWolfenstein\\retrogl.dll",
+   "md5": "5599d4d24d7e7fbc561f6a105bb03372",
+   "size": 3289708,
+   "version": "0.1.106-pgo124h",
+   "backup": "C_Games_ReturnToCastleWolfenstein_retrogl.dll.bin"
+  },
+  {
+   "path": "C:\\WINDOWS\\system32\\retroicd.dll",
+   "md5": "5599d4d24d7e7fbc561f6a105bb03372",
+   "size": 3289708,
+   "version": "0.1.106-pgo124h",
+   "backup": "C_WINDOWS_system32_retroicd.dll.bin"
+  }
+ ],
+ "not_ours": [
+  {
+   "path": "C:\\Games\\HexenII\\Glroot-3dfx-minigl\\opengl32.dll",
+   "md5": "914847f5f901d552797df0a259bc0e5a",
+   "size": 126464,
+   "why": "no voodoo-cleanroom build tag"
+  },
+  {
+   "path": "C:\\Games\\HexenII\\VOODOO\\OPENGL32.DLL",
+   "md5": "4cfb7da7421ae4f7b919a1b9d30b5128",
+   "size": 141824,
+   "why": "no voodoo-cleanroom build tag"
+  },
+  {
+   "path": "C:\\Games\\MedalOfHonorAlliedAssault\\opengl32.dll",
+   "md5": "ee0c045f7f620fd15e5d0b8e10586325",
+   "size": 704512,
+   "why": "no voodoo-cleanroom build tag"
+  },
+  {
+   "path": "C:\\Games\\Quake1\\VOODOO\\OPENGL32.DLL",
+   "md5": "4cfb7da7421ae4f7b919a1b9d30b5128",
+   "size": 141824,
+   "why": "no voodoo-cleanroom build tag"
+  },
+  {
+   "path": "C:\\WINDOWS\\system32\\opengl32.dll",
+   "md5": "f5df4c09808dbd4d84a3871a5a3db91b",
+   "size": 713728,
+   "why": "no voodoo-cleanroom build tag"
+  },
+  {
+   "path": "C:\\WINDOWS\\system32\\dllcache\\opengl32.dll",
+   "md5": "f5df4c09808dbd4d84a3871a5a3db91b",
+   "size": 713728,
+   "why": "no voodoo-cleanroom build tag"
+  }
+ ]
+}
