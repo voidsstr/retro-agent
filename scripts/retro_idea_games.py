@@ -592,7 +592,42 @@ def launcher_name(gd, root_id):
     return gd.get("launcher_name") or f"Join Idea {int(root_id)} - LAN"
 
 
-def deploy_clients(ws_root, gd, root_id, title, port, games=None, share_put=None, discover=None, connect=None):
+LIBRARY = Path("/mnt/retro-share/Files/Games-Library")
+
+
+def _validator():
+    import importlib.util  # noqa: WPS433
+    spec = importlib.util.spec_from_file_location("validate_staged_library", REPO / "scripts" / "validate-staged-library.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def library_problems(new_dir, title, library=LIBRARY, check=None):
+    """What the fleet's library check (scripts/validate-staged-library.py) would newly FAIL on, were
+    new_dir's files added to the title: a temporary overlay of the live title (links to its entries)
+    plus the new files, checked the same way as the live title. -> [detail]."""
+    import tempfile  # noqa: WPS433
+    check = check or _validator().check_title
+    live = Path(library) / title
+    if not live.is_dir():
+        return [f"the library has no {title} title"]
+    before = {(p.check, p.detail) for p in check(str(library), title) if p.severity == "fail"}
+    with tempfile.TemporaryDirectory(prefix="idea-libcheck-") as tmp:
+        over = Path(tmp) / title
+        over.mkdir()
+        mine = {p.name.lower() for p in Path(new_dir).iterdir()}
+        for e in live.iterdir():
+            if e.name.lower() not in mine:
+                (over / e.name).symlink_to(e, target_is_directory=e.is_dir())
+        for e in Path(new_dir).iterdir():
+            (over / e.name).symlink_to(e.resolve(), target_is_directory=e.is_dir())
+        after = [p for p in check(tmp, title) if p.severity == "fail"]
+    return [f"{p.check}: {p.detail}" for p in after if (p.check, p.detail) not in before]
+
+
+def deploy_clients(ws_root, gd, root_id, title, port, games=None, share_put=None, discover=None, connect=None,
+                   vet=None):
     """Stages the mod + launcher into the game's title on the share, then onto every online box."""
     g = known(games)[gd["name"]]
     c = g["client"]
@@ -609,6 +644,14 @@ def deploy_clients(ws_root, gd, root_id, title, port, games=None, share_put=None
         launcher = c["default_launcher"].replace("@@MODDIR@@", moddir).replace("@@SERVER@@", server).encode()
     (tmp / f"{name}.bat").write_bytes(launcher)
     files = [str(f.relative_to(tmp)) for f in sorted(tmp.rglob("*")) if f.is_file()]
+    try:
+        bad = (vet or library_problems)(tmp, c["title"])
+    except Exception as e:  # noqa: BLE001 - a check that cannot run never lets files through
+        bad = [f"the library check could not run ({type(e).__name__}: {e})"]
+    if bad:
+        shutil.rmtree(tmp, ignore_errors=True)
+        return [f"Mod NOT copied to the retro PCs: the fleet's library check would fail the {c['title']} title "
+                f"with it - " + "; ".join(bad[:3])]
     if share_put is None:
         def share_put(local, dest):
             r = subprocess.run([sys.executable, str(REPO / "scripts" / "fleet" / "sharewrite.py"), "put", str(local), dest],

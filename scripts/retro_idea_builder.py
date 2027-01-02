@@ -139,7 +139,7 @@ DEFAULT_REPOS = {
 # Code runs ~3-3.5 characters a token, so 30,000 characters of prompt plus a
 # 3,500-token reply fits there with room to spare, and anywhere else trivially.
 PROMPT_CHARS = 30_000
-REPLY_TOKENS = 3_500
+REPLY_TOKENS = 6_000        # a whole answer; big files are written in parts (append)
 OBS_CHARS = 4_000          # one tool result, as the model sees it
 HISTORY_STEPS = 8          # the last N steps are shown in full; older ones as one line each
 MAX_FILE_BYTES = 200_000
@@ -206,8 +206,10 @@ Actions:
 "deploy": "<what goes where>", "risks": "<what could go wrong or harm, and how you avoid it>", \
 "games": ["<game key, when it is a mod for one>"]}
 - {"action": "list_files"}
-- {"action": "read_file", "path": "<relative path>"}
-- {"action": "write_file", "path": "<relative path>", "content": "<the whole file>"}
+- {"action": "write_file", "path": "<relative path>", "content": "<the whole file>"} - add "append": true to \
+add to the end of the file instead: write any file over ~150 lines in parts that way, or your answer is cut off
+- {"action": "read_file", "path": "<relative path>", "from_line": <optional, where to start>} - a long file comes \
+a page at a time, with line numbers
 - {"action": "run", "cmd": "<shell command, run in the workspace>"}
 - {"action": "finish", "summary": "<2-6 sentences for the site: what you made, which files, what a person must do next>", \
 "how_to_use": "<for the players, 1-4 plain sentences: how to use it on a retro PC (or the host) once it is \
@@ -473,10 +475,14 @@ class Workspace:
             raise ValueError(f"no such file: {rel}")
         return p.read_text(errors="replace")
 
-    def write(self, rel, content):
+    def write(self, rel, content, append=False):
         if not isinstance(content, str):
             raise ValueError("content must be text")
         data = content.encode()
+        if append:
+            old = self.path(rel)
+            if old.is_file() and not old.is_symlink():
+                data = old.read_bytes() + data
         if len(data) > MAX_FILE_BYTES:
             raise ValueError(f"a file may hold at most {MAX_FILE_BYTES} bytes")
         p = self.path(rel)
@@ -698,15 +704,41 @@ def describe(act):
     return str(a)[:40]
 
 
+def read_page(text, from_line=None):
+    """One page of a file, numbered, that fits a tool result; says where the rest starts."""
+    lines = text.splitlines()
+    try:
+        start = max(1, int(from_line or 1))
+    except (TypeError, ValueError):
+        start = 1
+    out, size, i = [], 0, start
+    while i <= len(lines):
+        row = f"{i:4d}| {lines[i - 1]}"
+        if size + len(row) + 1 > OBS_CHARS - 200 and out:
+            break
+        out.append(row)
+        size += len(row) + 1
+        i += 1
+    tail = (f"\n... lines {start}-{i - 1} of {len(lines)}: read on with \"from_line\": {i}" if i <= len(lines)
+            else f"\n(end of file, {len(lines)} lines)")
+    return "\n".join(out) + tail
+
+
+def truncated_write(text):
+    """An answer that began a write_file and was cut off before its end."""
+    t = text.lstrip("`json \n")
+    return t.startswith("{") and '"write_file"' in t[:200] and not t.rstrip().rstrip("`").rstrip().endswith("}")
+
+
 def do_action(ws, act):
     a = act["action"]
     if a == "list_files":
         return ws.tree(limit=300)
     if a == "read_file":
-        return clip(ws.read(act.get("path")), OBS_CHARS)
+        return read_page(ws.read(act.get("path")), act.get("from_line"))
     if a == "write_file":
-        n = ws.write(act.get("path"), act.get("content"))
-        return f"wrote {n} bytes"
+        n = ws.write(act.get("path"), act.get("content"), append=bool(act.get("append")))
+        return f"{'appended; the file now holds' if act.get('append') else 'wrote'} {n} bytes"
     if a == "run":
         return clip(ws.run(act.get("cmd")), OBS_CHARS)
     raise ValueError(f"unknown action {a!r}")
@@ -870,11 +902,16 @@ def model_loop(idea, settings, hosts, site, stopping, ws, repos=None):
         try:
             act = parse_action(text)
         except ValueError as e:
-            steps.append({"short": f"step {n}: (unreadable answer)", "obs": f"ERROR: {e}. Answer with ONE JSON object."})
+            why = (f"ERROR: your answer was cut off after {len(text)} characters, before the file ended. Write a big "
+                   f"file in parts: the first part with write_file, then the rest with write_file and "
+                   f"\"append\": true, about 150 lines at a time." if truncated_write(text)
+                   else f"ERROR: {e}. Answer with ONE JSON object.")
+            steps.append({"short": f"step {n}: (unreadable answer)", "obs": why})
             errors += 1
             if errors >= 6:
                 return Result("failed", "The local model kept giving answers that were not valid actions.", model_label, ws)
             continue
+        errors = 0  # six bad answers IN A ROW end a build, not six in all
         if act["action"] == "plan":
             if revisions >= MAX_PLAN_REVISIONS:
                 steps.append({"short": f"step {n}: plan", "obs": "ERROR: no more plan revisions; build what is approved."})

@@ -1057,6 +1057,13 @@ docstrings of `retro_idea_builder.py` and `retro_idea_ship.py`. In short:
       boxes that are off.
     - The same files are uploaded into `<GamesDir>\Quake2Complete\` on every
       box online now that has the title. Nothing is run.
+    - Before anything is staged, the fleet's own library check
+      (`scripts/validate-staged-library.py` `check_title`) runs on the title
+      as it would be with the new files. If it gains a failure, nothing is
+      copied. Build 1899's launcher (`%%RANDOM%%`) is why: it made the
+      library NOT DEPLOYABLE.
+    - The builder also refuses text files with control bytes, `%%VAR%%` in
+      a .bat, and malformed 3ZB bot lines.
     - **Refused outright:**
       - game code (`.so`, `.dll`, `.exe`: a server would load it natively);
       - a binary asset the plan's build did not make;
@@ -1096,6 +1103,11 @@ docstrings of `retro_idea_builder.py` and `retro_idea_ship.py`. In short:
   everyone, and a host can queue an idea again (Build again). A build that
   stops reporting for 30 minutes is re-queued, and fails after three tries.
   Declined and sandbox ideas are never built.
+- **Working with a small model:**
+  - A long file is read a page at a time (`read_file` with `from_line`).
+  - A big file is written in parts (`write_file` with `"append": true`).
+  - An answer cut off mid-file gets that advice back.
+  - A build ends after six bad answers in a row, not six in total.
 - **Isolation:** `~/retro-idea-workshop/idea-<id>-<slug>/`, a git repo of its own.
   The model can only list, read and write files there, and run commands in a
   bubblewrap sandbox: no network, no /home, only that folder writable, 120 s.

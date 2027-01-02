@@ -801,3 +801,44 @@ def test_the_game_notes_ride_in_the_prompt_once_the_plan_names_the_game(tmp_path
     msgs = b.build_prompt(IDEA, ws, [], 5, 60, plan=p)
     assert "GAME NOTES (quake2" in msgs[1]["content"] and "glcmds" in msgs[1]["content"]
     assert sum(len(m["content"]) for m in msgs) <= b.PROMPT_CHARS
+
+
+def test_a_long_file_is_read_a_page_at_a_time(tmp_path):
+    ws = b.Workspace(tmp_path, IDEA).setup()
+    ws.write("big.py", "".join(f"line_{i} = {'x' * 60}\n" for i in range(1, 301)))
+    first = b.do_action(ws, {"action": "read_file", "path": "big.py"})
+    assert first.startswith("   1| line_1 =") and len(first) <= b.OBS_CHARS
+    nxt = int(first.rsplit('"from_line": ', 1)[1])
+    second = b.do_action(ws, {"action": "read_file", "path": "big.py", "from_line": nxt})
+    assert second.startswith(f"{nxt:4d}| line_{nxt} =")
+    last = b.do_action(ws, {"action": "read_file", "path": "big.py", "from_line": 290})
+    assert last.endswith("(end of file, 300 lines)")
+
+
+def test_a_big_file_is_written_in_parts(tmp_path):
+    ws = b.Workspace(tmp_path, IDEA).setup()
+    b.do_action(ws, {"action": "write_file", "path": "m.py", "content": "a = 1\n"})
+    out = b.do_action(ws, {"action": "write_file", "path": "m.py", "content": "b = 2\n", "append": True})
+    assert (ws.root / "m.py").read_text() == "a = 1\nb = 2\n" and "appended" in out
+
+
+def test_a_cut_off_write_says_to_write_in_parts(tmp_path):
+    cut = '{"action": "write_file", "path": "make_mod.py", "content": "import struct\\n' + "x = 1\\n" * 50
+    chain = FakeChain(EPS, answers=[json.dumps(SCREEN_OK), json.dumps(plan()), json.dumps(PLAN_OK), cut,
+                                    json.dumps({"action": "write_file", "path": "README.md", "content": "# x\n"}),
+                                    json.dumps({"action": "finish", "summary": "x"}), json.dumps(REVIEW_OK)])
+    r = b.build_idea(IDEA, settings(tmp_path), b.Hosts(chain, ["spark"]), FakeSite(), lambda: False)
+    assert r.state == "done"
+    assert any("cut off" in m["content"] and '"append": true' in m["content"] for msgs, _ in chain.calls for m in msgs)
+
+
+def test_only_six_bad_answers_in_a_row_end_a_build(tmp_path):
+    bad = "not json"
+    seq = [json.dumps(SCREEN_OK), json.dumps(plan()), json.dumps(PLAN_OK)]
+    for _ in range(3):  # 5 bad, 1 good, three times over: 15 bad answers, never 6 in a row
+        seq += [bad] * 5 + [json.dumps({"action": "list_files"})]
+    seq += [json.dumps({"action": "write_file", "path": "README.md", "content": "# x\n"}),
+            json.dumps({"action": "finish", "summary": "x"}), json.dumps(REVIEW_OK)]
+    r = b.build_idea(IDEA, settings(tmp_path), b.Hosts(FakeChain(EPS, answers=seq), ["spark"]), FakeSite(),
+                     lambda: False)
+    assert r.state == "done", r.summary

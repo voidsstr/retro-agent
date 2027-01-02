@@ -133,7 +133,7 @@ def test_deploy_clients_stages_then_uploads_to_boxes_with_the_title(ws):
         return conns[ip]
 
     lines = games.deploy_clients(ws, gd, 7, "Donuts", 27911, share_put=lambda l, d: put.append(d) or True,
-                                 discover=discover, connect=connect)
+                                 discover=discover, connect=connect, vet=lambda d, t: [])
     assert "Files/Games-Library/Quake2Complete/Join Donut Deathmatch - LAN.bat" in put
     assert "Files/Games-Library/Quake2Complete/idea7/players/male/homer.pcx" in put
     up = [(c, p) for c, p in conns["10.0.0.1"].sent if c.startswith("UPLOAD ")]
@@ -194,3 +194,36 @@ def test_the_mod_folder_is_not_shipped_twice(ws):
                                                 "game": {"name": "quake2", "mod": "mod", "clients": True}}))
     d = ship.read_deploy(ws, built=BUILT)
     assert d["clients"] == [] and d["host"] is None and d["game"]["mod"] == "mod"
+
+
+def test_a_mod_the_library_check_would_fail_is_not_staged(ws):
+    gd = games.read_game({"name": "quake2", "mod": "mod", "clients": True}, ws, BUILT)
+    put = []
+    lines = games.deploy_clients(ws, gd, 7, "Donuts", 27911, share_put=lambda l, d: put.append(d) or True,
+                                 discover=lambda: pytest.fail("no box is touched"), connect=None,
+                                 vet=lambda d, t: ["fleetres-percent: bad"])
+    assert put == [] and "NOT copied" in lines[0] and "fleetres-percent" in lines[0]
+
+
+class P:
+    def __init__(self, level, check, detail):
+        self.severity, self.check, self.detail = level, check, detail
+
+
+def test_library_problems_reports_only_what_the_new_files_add(tmp_path):
+    lib = tmp_path / "lib"
+    (lib / "Q2").mkdir(parents=True)
+    (lib / "Q2" / "old.bat").write_text("x")
+    new = tmp_path / "new"
+    new.mkdir()
+    (new / "Join.bat").write_text("%%RANDOM%%")
+
+    def check(library, title):
+        base = Path(library) / title
+        out = [P("fail", "old", "already broken")]
+        for f in base.iterdir():
+            if f.suffix == ".bat" and "%%" in f.read_text():
+                out.append(P("fail", "fleetres-percent", f.name))
+        return out
+    assert games.library_problems(new, "Q2", library=lib, check=check) == ["fleetres-percent: Join.bat"]
+    assert (lib / "Q2" / "old.bat").read_text() == "x" and not (lib / "Q2" / "Join.bat").exists()
