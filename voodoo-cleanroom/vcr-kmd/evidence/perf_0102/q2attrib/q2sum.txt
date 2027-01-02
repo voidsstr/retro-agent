@@ -1,0 +1,9 @@
+q2attrib (box deployed: system32 glide3x 1a9c053b): A 0.1.106-pgo124h 5599d4d2, P6 0.1.106 plain 8b5f1da7, P7 0.1.107 plain 82b30ae8, B 0.1.107-pgo124h db0685a6
+fps (timed runs, per piece):
+  q2     a1 175.1 171.1  p6 166.8 173.4  p7 160.5 157.1  b 161.2 160.9  a2 175.2 175.2
+  q3_16  a1 162.0 164.7  p6 158.4 155.8  p7 156.8 159.1  b 164.2 164.4  a2 164.6 164.7
+  ut     a1 65.5 65.2  p6 65.5 65.5  p7 65.5 65.4  b 65.2 65.7  a2 65.7 65.4
+  q2     means A 174.1 P6 170.1 P7 158.8 B 161.1   P7/P6 -6.64 %   B/A -7.52 %   P6/A -2.33 %
+  q3_16  means A 164.0 P6 157.1 P7 157.9 B 164.3   P7/P6 +0.54 %   B/A +0.18 %   P6/A -4.21 %
+VERDICT: SOURCE - the 0.1.107 source change itself costs Quake II (P7 < P6 x 0.98)
+RESULT: VALID

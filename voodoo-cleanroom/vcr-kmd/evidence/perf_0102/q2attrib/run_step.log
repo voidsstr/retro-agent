@@ -1,0 +1,106 @@
+start 2027-01-02 04:28:25
+04:29:25 192.168.1.124: look 2: idle (2 of 2 in a row)
+192.168.1.124: IDLE (two looks in a row) - last look: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+held until 2027-01-02 08:29:25
+cpu.mhz 2004 >= 1950
+C:\WINDOWS\system32\glide3x.dll: 1a9c053b ok
+C:\WINDOWS\system32\retroicd.dll: 5599d4d2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d2 ok
+BOX STATE: as found
+system ICD before: 5599d4d24d7e7fbc561f6a105bb03372
+system ICD now:    5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372
+== piece a1 04:29:28: arm A 5599d4d2 (safe-reboot)
+[04:37:13]   [1/9] ut_warm        ut99:glide      1024x768x16  64.8 fps
+[04:40:00]   [2/9] ut_r1          ut99:glide      1024x768x16  65.5 fps
+[04:42:47]   [3/9] ut_r2          ut99:glide      1024x768x16  65.2 fps
+[04:43:30]   [4/9] q3_16_warm     quake3:retrogl  1024x768x16  163.8 fps
+[04:44:05]   [5/9] q3_16_r1       quake3:retrogl  1024x768x16  162.0 fps
+[04:44:40]   [6/9] q3_16_r2       quake3:retrogl  1024x768x16  164.7 fps
+[04:45:09]   [7/9] q2_warm        quake2:retrogl  1024x768x32  173.1 fps
+[04:45:38]   [8/9] q2_r1          quake2:retrogl  1024x768x32  175.1 fps
+[04:46:06]   [9/9] q2_r2          quake2:retrogl  1024x768x32  171.1 fps
+      1 trilinear: RETROGL_TRILINEAR=0 (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn from the nearest mip level
+system ICD before: 5599d4d24d7e7fbc561f6a105bb03372
+system ICD now:    8b5f1da7c7a72098219d5c37441ffd48 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372 -> 8b5f1da7c7a72098219d5c37441ffd48 - OK
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372 -> 8b5f1da7c7a72098219d5c37441ffd48 - OK
+== piece p6 04:46:11: arm P6 8b5f1da7 --no-reboot
+[04:48:57]   [1/9] ut_warm        ut99:glide      1024x768x16  65.9 fps
+[04:51:43]   [2/9] ut_r1          ut99:glide      1024x768x16  65.5 fps
+[04:54:30]   [3/9] ut_r2          ut99:glide      1024x768x16  65.5 fps
+[04:55:12]   [4/9] q3_16_warm     quake3:retrogl  1024x768x16  158.6 fps
+[04:55:47]   [5/9] q3_16_r1       quake3:retrogl  1024x768x16  158.4 fps
+[04:56:22]   [6/9] q3_16_r2       quake3:retrogl  1024x768x16  155.8 fps
+[04:56:51]   [7/9] q2_warm        quake2:retrogl  1024x768x32  168.6 fps
+[04:57:20]   [8/9] q2_r1          quake2:retrogl  1024x768x32  166.8 fps
+[04:57:48]   [9/9] q2_r2          quake2:retrogl  1024x768x32  173.4 fps
+      1 trilinear: RETROGL_TRILINEAR=0 (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn from the nearest mip level
+system ICD before: 8b5f1da7c7a72098219d5c37441ffd48
+system ICD now:    82b30ae8acc5d4123d72eee3350b49c2 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 8b5f1da7c7a72098219d5c37441ffd48 -> 82b30ae8acc5d4123d72eee3350b49c2 - OK
+C:\Games\Quake2Complete\retrogl.dll: 8b5f1da7c7a72098219d5c37441ffd48 -> 82b30ae8acc5d4123d72eee3350b49c2 - OK
+== piece p7 04:57:52: arm P7 82b30ae8 --no-reboot
+[05:00:38]   [1/9] ut_warm        ut99:glide      1024x768x16  65.6 fps
+[05:03:24]   [2/9] ut_r1          ut99:glide      1024x768x16  65.5 fps
+[05:06:10]   [3/9] ut_r2          ut99:glide      1024x768x16  65.4 fps
+[05:06:53]   [4/9] q3_16_warm     quake3:retrogl  1024x768x16  156.2 fps
+[05:07:28]   [5/9] q3_16_r1       quake3:retrogl  1024x768x16  156.8 fps
+[05:08:03]   [6/9] q3_16_r2       quake3:retrogl  1024x768x16  159.1 fps
+[05:08:32]   [7/9] q2_warm        quake2:retrogl  1024x768x32  158.6 fps
+[05:09:01]   [8/9] q2_r1          quake2:retrogl  1024x768x32  160.5 fps
+[05:09:29]   [9/9] q2_r2          quake2:retrogl  1024x768x32  157.1 fps
+      1 trilinear: RETROGL_TRILINEAR=dither (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn with the chip's LOD dither
+system ICD before: 82b30ae8acc5d4123d72eee3350b49c2
+system ICD now:    db0685a67f7ca526e6b4404667665b00 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 82b30ae8acc5d4123d72eee3350b49c2 -> db0685a67f7ca526e6b4404667665b00 - OK
+C:\Games\Quake2Complete\retrogl.dll: 82b30ae8acc5d4123d72eee3350b49c2 -> db0685a67f7ca526e6b4404667665b00 - OK
+== piece b 05:09:33: arm B db0685a6 --no-reboot
+[05:12:20]   [1/9] ut_warm        ut99:glide      1024x768x16  65.8 fps
+[05:15:06]   [2/9] ut_r1          ut99:glide      1024x768x16  65.2 fps
+[05:17:52]   [3/9] ut_r2          ut99:glide      1024x768x16  65.7 fps
+[05:18:35]   [4/9] q3_16_warm     quake3:retrogl  1024x768x16  163.7 fps
+[05:19:10]   [5/9] q3_16_r1       quake3:retrogl  1024x768x16  164.2 fps
+[05:19:53]   [6/9] q3_16_r2       quake3:retrogl  1024x768x16  164.4 fps
+[05:20:22]   [7/9] q2_warm        quake2:retrogl  1024x768x32  156.5 fps
+[05:20:52]   [8/9] q2_r1          quake2:retrogl  1024x768x32  161.2 fps
+[05:21:20]   [9/9] q2_r2          quake2:retrogl  1024x768x32  160.9 fps
+      1 trilinear: RETROGL_TRILINEAR=dither (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn with the chip's LOD dither
+system ICD before: db0685a67f7ca526e6b4404667665b00
+system ICD now:    5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: db0685a67f7ca526e6b4404667665b00 -> 5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake2Complete\retrogl.dll: db0685a67f7ca526e6b4404667665b00 -> 5599d4d24d7e7fbc561f6a105bb03372 - OK
+== piece a2 05:21:24: arm A 5599d4d2 --no-reboot
+[05:24:10]   [1/9] ut_warm        ut99:glide      1024x768x16  65.8 fps
+[05:26:57]   [2/9] ut_r1          ut99:glide      1024x768x16  65.7 fps
+[05:29:43]   [3/9] ut_r2          ut99:glide      1024x768x16  65.4 fps
+[05:30:26]   [4/9] q3_16_warm     quake3:retrogl  1024x768x16  161.0 fps
+[05:31:01]   [5/9] q3_16_r1       quake3:retrogl  1024x768x16  164.6 fps
+[05:31:36]   [6/9] q3_16_r2       quake3:retrogl  1024x768x16  164.7 fps
+[05:32:05]   [7/9] q2_warm        quake2:retrogl  1024x768x32  168.8 fps
+[05:32:34]   [8/9] q2_r1          quake2:retrogl  1024x768x32  175.2 fps
+[05:33:02]   [9/9] q2_r2          quake2:retrogl  1024x768x32  175.2 fps
+      1 trilinear: RETROGL_TRILINEAR=0 (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn from the nearest mip level
+== put back 05:33:03: ICD 5599d4d2
+no game that loads the ICD is running
+system ICD before: 5599d4d24d7e7fbc561f6a105bb03372
+system ICD now:    5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372
+box back as found (deployed)
+q2attrib (box deployed: system32 glide3x 1a9c053b): A 0.1.106-pgo124h 5599d4d2, P6 0.1.106 plain 8b5f1da7, P7 0.1.107 plain 82b30ae8, B 0.1.107-pgo124h db0685a6
+fps (timed runs, per piece):
+  q2     a1 175.1 171.1  p6 166.8 173.4  p7 160.5 157.1  b 161.2 160.9  a2 175.2 175.2
+  q3_16  a1 162.0 164.7  p6 158.4 155.8  p7 156.8 159.1  b 164.2 164.4  a2 164.6 164.7
+  ut     a1 65.5 65.2  p6 65.5 65.5  p7 65.5 65.4  b 65.2 65.7  a2 65.7 65.4
+  q2     means A 174.1 P6 170.1 P7 158.8 B 161.1   P7/P6 -6.64 %   B/A -7.52 %   P6/A -2.33 %
+  q3_16  means A 164.0 P6 157.1 P7 157.9 B 164.3   P7/P6 +0.54 %   B/A +0.18 %   P6/A -4.21 %
+VERDICT: SOURCE - the 0.1.107 source change itself costs Quake II (P7 < P6 x 0.98)
+RESULT: VALID
+end 2027-01-02 05:33:06 (q2sum rc 0)
+hold released

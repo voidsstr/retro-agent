@@ -127,8 +127,10 @@ are setup-time code. If the gate shows a cost there, retrain on `.124`. The plai
 
 **Gate (RUN 2027-01-02 02:32-04:24: VALID, NOT-PASS):** the picture rules passed (the dither reaches the
 chip, q3 A/B 146,630 px; the opt-out is 0.1.106's frame, 0 px) and the dither costs nothing measurable in
-the trilinear cells. Quake II x32 - which never asks for trilinear - fell 8.05 % (161.2 vs 175.3), so the
-cost is the build, most likely the reused PGO profile; `perf_0102/q2attrib/` attributes it.
+the trilinear cells. Quake II x32 fell 8.05 % (161.2 vs 175.3) under a rule that assumed it asks for no
+trilinear. It does: `.124`'s archived `config.cfg` sets `gl_texturemode GL_LINEAR_MIPMAP_LINEAR`. The plain
+builds lose the same (`perf_0102/q2attrib/`: P7 vs P6 -6.64 %), so this is the dither's own cost in Quake II,
+inside the known 1.5-8.6 % band. It is not a build fault.
 `vcr-kmd/evidence/perf_0102/icd0107trilin/` A/Bs 0.1.106-pgo124h `5599d4d2`
 against 0.1.107-pgo124h `db0685a6`, and against it with `RETROGL_TRILINEAR=0`. It runs the smoke and
 trilinear cells and compares frozen frames. The frames should show that the dither reaches the chip, and

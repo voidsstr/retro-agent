@@ -1,0 +1,6 @@
+# <piece> <arm A|P6|P7|B> <reboot 1|0> <cells file> - q2attrib plan (written before the run)
+a1 A 1 cells_a1.json
+p6 P6 0 cells_p6.json
+p7 P7 0 cells_p7.json
+b B 0 cells_b.json
+a2 A 0 cells_a2.json

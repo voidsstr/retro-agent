@@ -1,0 +1,23 @@
+[04:57:52] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 9 timed cell(s), shots none
+[04:57:52]   the box is already held by q2attrib run_step.sh pid 1651169 until 2027-01-02 08:57:52 (not this round's hold)
+[04:57:52]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[05:00:38]   [1/9] ut_warm        ut99:glide      1024x768x16  65.6 fps
+[05:03:24]   [2/9] ut_r1          ut99:glide      1024x768x16  65.5 fps
+[05:06:10]   [3/9] ut_r2          ut99:glide      1024x768x16  65.4 fps
+[05:06:53]   [4/9] q3_16_warm     quake3:retrogl  1024x768x16  156.2 fps
+[05:07:28]   [5/9] q3_16_r1       quake3:retrogl  1024x768x16  156.8 fps
+[05:08:03]   [6/9] q3_16_r2       quake3:retrogl  1024x768x16  159.1 fps
+[05:08:32]   [7/9] q2_warm        quake2:retrogl  1024x768x32  158.6 fps
+[05:09:01]   [8/9] q2_r1          quake2:retrogl  1024x768x32  160.5 fps
+[05:09:29]   [9/9] q2_r2          quake2:retrogl  1024x768x32  157.1 fps
+[05:09:29]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 498927 bytes
+[05:09:29] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_0102/q2attrib/round_p7/round.json
+[05:09:29]   ut_warm        1024x768x16  65.64
+[05:09:29]   ut_r1          1024x768x16  65.46
+[05:09:29]   ut_r2          1024x768x16  65.44
+[05:09:29]   q3_16_warm     1024x768x16  156.2
+[05:09:29]   q3_16_r1       1024x768x16  156.8
+[05:09:29]   q3_16_r2       1024x768x16  159.1
+[05:09:29]   q2_warm        1024x768x32  158.6
+[05:09:29]   q2_r1          1024x768x32  160.5
+[05:09:29]   q2_r2          1024x768x32  157.1

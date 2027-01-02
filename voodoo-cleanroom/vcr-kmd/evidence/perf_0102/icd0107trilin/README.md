@@ -177,12 +177,15 @@ Frames: q3 A/B 146,630 px and rt A/B 29,759 px (F1: the dither reaches the chip)
 opt-out is 0.1.106's picture); q3 Ad/B 0 px (F3: 0.1.107's dither is 0.1.106's dither); controls 12 and 0 px.
 
 **What it means.** The picture half passed outright, and the dither costs nothing measurable in the
-trilinear cells: B is within A's spread everywhere, and RtCW x32 A2 (52.2) is a noisy run, not a trend. What
-failed is a cell the default does **not** touch: Quake II never requests `GL_LINEAR_MIPMAP_LINEAR` (its ICD
-log has no trilinear request), yet both B runs sit 8 % under both A runs. So the cost is in the build, not in
-the dither. The suspect is the PGO profile: B reused 0.1.106's `.124` profile ("0 mismatches"), and the
-function layout it gives may not hold over the new code. `../q2attrib/` separates that from the source change
-(plain 0.1.106 vs plain 0.1.107 on Quake II). 0.1.107-pgo124h is not a ship candidate; `.124` stays on 0.1.106-pgo124h.
+RtCW and Quake III trilinear cells. B is within A's spread everywhere there, and RtCW x32 A2 (52.2) is a noisy run,
+not a trend. What failed is Quake II x32: both B runs sit 8 % under both A runs. S1 assumed Quake II requests no
+trilinear. **It does.** `.124`'s archived `baseq2\config.cfg` has `gl_texturemode "GL_LINEAR_MIPMAP_LINEAR"`,
+and the bench sets no texture mode, so Quake II was a trilinear cell. `../q2attrib/` shows the same loss with the
+plain builds (P7 vs P6 -6.64 %), so the PGO profile is not the cause. The loss is the dither's cost, inside the
+1.5-8.6 % band known before the decision; S2's 0.90 band would have passed it. The verdict stays NOT-PASS, because
+these rules do not change after a run. The premise was wrong, not the build. `.124` stays on 0.1.106-pgo124h
+until a deploy step, with rules that classify each title by the texture mode it really requests, puts 0.1.107
+on it.
 
 ## Files
 

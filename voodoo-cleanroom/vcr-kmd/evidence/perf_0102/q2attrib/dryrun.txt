@@ -1,0 +1,26 @@
+dll ok: 5599d4d24d7e7fbc561f6a105bb03372 [0.1.106-pgo124h] opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll
+dll ok: 8b5f1da7c7a72098219d5c37441ffd48 [0.1.106] opengl32_retail_v0.1.106_8b5f1da7.dll
+dll ok: 82b30ae8acc5d4123d72eee3350b49c2 [0.1.107] opengl32_retail_v0.1.107_82b30ae8.dll
+dll ok: db0685a67f7ca526e6b4404667665b00 [0.1.107-pgo124h] opengl32_retail_v0.1.107-pgo124h_db0685a6.dll
+q2sum.py, hwmhz.py, games_gone.py, boxbusy.py selftests OK
+cells_a1.json: accepted by v56k_aa_round.py --dry-run (9 cells, arm A)
+cells_p6.json: accepted by v56k_aa_round.py --dry-run (9 cells, arm P6)
+cells_p7.json: accepted by v56k_aa_round.py --dry-run (9 cells, arm P7)
+cells_b.json: accepted by v56k_aa_round.py --dry-run (9 cells, arm B)
+cells_a2.json: accepted by v56k_aa_round.py --dry-run (9 cells, arm A)
+DRY (not run): boxbusy.py 192.168.1.124 --wait 7200 --every 60; deployhold hold 192.168.1.124 by 'q2attrib run_step.sh pid 1650425'
+DRY (not run): hwmhz.py --out hwprofile.txt (cpu.mhz >= 1950 or not run)
+DRY (not run): box_state.py --glide 1a9c053b --icd 5599d4d2 (deployed, else not run); local_glides.py; games_gone.py --mine none
+DRY (not run): arm A: games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,hl.exe,unrealtournament.exe,serioussam.exe; restore_icd.py --icd opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll --want 5599d4d2 --local
+DRY (not run): piece a1 (safe-reboot: the clean boot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_a1.json --outdir round_a1; icdlog fetch icdlog_a1.log
+DRY (not run): arm P6: games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,hl.exe,unrealtournament.exe,serioussam.exe; restore_icd.py --icd opengl32_retail_v0.1.106_8b5f1da7.dll --want 8b5f1da7 --local
+DRY (not run): piece p6 (--no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106_8b5f1da7.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_p6.json --outdir round_p6; icdlog fetch icdlog_p6.log
+DRY (not run): arm P7: games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,hl.exe,unrealtournament.exe,serioussam.exe; restore_icd.py --icd opengl32_retail_v0.1.107_82b30ae8.dll --want 82b30ae8 --local
+DRY (not run): piece p7 (--no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107_82b30ae8.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_p7.json --outdir round_p7; icdlog fetch icdlog_p7.log
+DRY (not run): arm B: games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,hl.exe,unrealtournament.exe,serioussam.exe; restore_icd.py --icd opengl32_retail_v0.1.107-pgo124h_db0685a6.dll --want db0685a6 --local
+DRY (not run): piece b (--no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_b.json --outdir round_b; icdlog fetch icdlog_b.log
+DRY (not run): arm A: games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,hl.exe,unrealtournament.exe,serioussam.exe; restore_icd.py --icd opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll --want 5599d4d2 --local
+DRY (not run): piece a2 (--no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_a2.json --outdir round_a2; icdlog fetch icdlog_a2.log
+DRY (not run): put back: games_gone.py; restore_icd.py --icd opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll --want 5599d4d2 --local; box_state.py > box_state_after.txt
+DRY (not run): q2sum.py voodoo-cleanroom/vcr-kmd/evidence/perf_0102/q2attrib > q2sum.txt
+DRY RUN OK

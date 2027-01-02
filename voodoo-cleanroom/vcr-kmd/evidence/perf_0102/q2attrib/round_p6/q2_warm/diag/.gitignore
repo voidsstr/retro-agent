@@ -1,0 +1,4 @@
+# Dr Watson's user.dmp holds the crashed process's memory, and a game's memory holds the CD key it
+# read from the registry: the Half-Life key reached the public repo that way in four hl.exe dumps
+# (found and redacted 2026-12-23). Dumps stay on disk; drwtsn32.log and the decoded report are text.
+*.dmp
