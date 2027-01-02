@@ -966,7 +966,8 @@ def model_loop(idea, settings, hosts, site, stopping, ws, repos=None):
                 # binary and re-runs it, so this is checked again there for real.
                 ship.read_deploy(ws.root, built=ws.binaries() if plan.get("build") else {})
             except ValueError as e:
-                steps.append({"short": f"step {n}: finish", "obs": f"ERROR: {e}. Fix DEPLOY.json, then finish."})
+                fix = "Fix that, then finish." if "mod's files" in str(e) else "Fix DEPLOY.json, then finish."
+                steps.append({"short": f"step {n}: finish", "obs": f"ERROR: {e}. {fix}"})
                 continue
             ws.commit(f"idea {iid}: finish")
             r = Result("done", summary, model_label, ws)

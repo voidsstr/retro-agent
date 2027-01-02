@@ -234,7 +234,8 @@ def read_game(raw, root, built, games=None):
         raise ValueError("DEPLOY.json game.mod: the mod is too big")
     problems = lint_mod(mod, name) + asset_problems(mod, name, games)
     if problems:
-        raise ValueError("DEPLOY.json game.mod: " + "; ".join(problems[:4]))
+        raise ValueError("the mod's files are wrong (fix the script that makes them, run the build again; "
+                         "DEPLOY.json is fine): " + "; ".join(problems[:4]))
     out = {"name": name, "mod": str(mod.relative_to(root)), "server": bool(raw.get("server")) and bool(g.get("server")),
            "clients": bool(raw.get("clients")) and bool(g.get("client")), "server_cfg": None, "map": None,
            "launcher": None, "launcher_name": _clean_name(raw.get("launcher_name")) or None}
