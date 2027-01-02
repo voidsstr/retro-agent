@@ -1,0 +1,18 @@
+icd ok: db0685a67f7ca526e6b4404667665b00 opengl32_retail_v0.1.107-pgo124h_db0685a6.dll (reads FX_GLIDE_REFRESH_RATE)
+refsum.py selftest OK (20 cases)
+stack.py selftest OK (7 cases)
+selftests OK: icd_sites, games_gone, boxbusy, hwmhz, refsum, stack
+cells_a1.json: accepted by v56k_aa_round.py --dry-run (15 cells, arm A, every one '--env FX_GLIDE_REFRESH_RATE=')
+cells_b1.json: accepted by v56k_aa_round.py --dry-run (15 cells, arm B, every one '--env FX_GLIDE_REFRESH_RATE=85')
+cells_a2.json: accepted by v56k_aa_round.py --dry-run (15 cells, arm A, every one '--env FX_GLIDE_REFRESH_RATE=')
+cells_b2.json: accepted by v56k_aa_round.py --dry-run (15 cells, arm B, every one '--env FX_GLIDE_REFRESH_RATE=85')
+DRY (not run): boxbusy.py 192.168.1.124 --wait 7200 --every 60; deployhold hold 192.168.1.124 300 by 'refresh85 run_ab.sh pid 2605601'
+DRY (not run): hwmhz.py --out hwprofile.txt (cpu.mhz >= 1950 or not run)
+DRY (not run): stack.py --expect --out stack_before.json; box_state.py --glide 1a9c053b --icd db0685a6; local_glides.py
+DRY (not run): icd_sites.py census --out census_before.json --backup /home/voidsstr/.retro-fleet/v5-builds/refresh85-census (every site db0685a6); games_gone.py --mine none
+DRY (not run): round a1 (arm A): games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,unrealtournament.exe; icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll v56k_aa_round.py --cfg 5 --no-shots (safe-reboot: the clean boot) --stop-on-cell-failure --cells-file cells_a1.json --outdir round_a1; icdlog fetch icdlog_a1.log
+DRY (not run): round b1 (arm B): games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,unrealtournament.exe; icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll v56k_aa_round.py --cfg 5 --no-shots --no-reboot --stop-on-cell-failure --cells-file cells_b1.json --outdir round_b1; icdlog fetch icdlog_b1.log
+DRY (not run): round a2 (arm A): games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,unrealtournament.exe; icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll v56k_aa_round.py --cfg 5 --no-shots --no-reboot --stop-on-cell-failure --cells-file cells_a2.json --outdir round_a2; icdlog fetch icdlog_a2.log
+DRY (not run): round b2 (arm B): games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,unrealtournament.exe; icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll v56k_aa_round.py --cfg 5 --no-shots --no-reboot --stop-on-cell-failure --cells-file cells_b2.json --outdir round_b2; icdlog fetch icdlog_b2.log
+DRY (not run): refsum.py voodoo-cleanroom/vcr-kmd/evidence/perf_0102/refresh85 > refsum.txt; stack.py --compare stack_before.json; box_state.py; icd_sites.py check --want db0685a6; local_glides.py
+DRY RUN OK
