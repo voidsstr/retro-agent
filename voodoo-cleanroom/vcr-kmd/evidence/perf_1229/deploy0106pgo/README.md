@@ -111,7 +111,7 @@ state's worst run. It shows that the pair runs every title at no less than the o
 The step ran after the user's cooler work on `.124` and failed its smoke round in five cells
 (Quake II x32 162.5 vs floor 168.0, Quake III x16 132.7 vs 148.4, x32 112.1 vs 118.3, TSE 45.9 vs
 47.1, UT99 Glide 56.2 vs 63.2), so it rolled both drivers back by itself, every site read back
-(`run_1231.log`, `smoke_check.txt`, `box_state_after_rollback.txt`: BOX STATE as found).
+(in `run_1231_invalid/`: `run_1231.log`, `smoke_check.txt`, `box_state_after_rollback.txt`: BOX STATE as found).
 
 **The verdict says nothing about the drivers.** Read after the rollback, the CPU runs at
 **1503 MHz on a 100 MHz bus** (`wmic cpu`: CurrentClockSpeed=MaxClockSpeed=1503, ExtClock=100;
