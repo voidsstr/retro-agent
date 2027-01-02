@@ -214,8 +214,9 @@ a page at a time, with line numbers
 - THE WAY TO CHANGE PART OF A FILE: no need to write it all again
 - {"action": "run", "cmd": "<shell command, run in the workspace>"}
 - {"action": "finish", "summary": "<2-6 sentences for the site: what you made, which files, what a person must do next>", \
-"how_to_use": "<for the players, 1-4 plain sentences: how to use it on a retro PC (or the host) once it is \
-deployed - what to run, what to press, what to expect. The builder adds the exact folders and addresses.>", \
+"how_to_use": "<for the players, 1-4 plain sentences: what they will see and how to play or use it (keys, \
+rules, what to expect). Do NOT explain installing, servers, folders or addresses: the builder deploys it, runs any \
+server and writes those lines itself.>", \
 "home": "<optional: a better home for these files, as repo:folder>"}
 Finish when the work is done; do not loop.
 
