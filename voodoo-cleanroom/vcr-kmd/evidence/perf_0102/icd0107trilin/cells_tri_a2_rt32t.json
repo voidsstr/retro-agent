@@ -1,0 +1,30 @@
+[
+ [
+  "rt32t_warm",
+  "rtcw:retrogl",
+  "1024x768",
+  32,
+  [
+   "--cvar",
+   "r_textureMode=GL_LINEAR_MIPMAP_LINEAR",
+   "--cvar",
+   "r_ext_compressed_textures=1",
+   "--cvar",
+   "nextdemo=quit"
+  ]
+ ],
+ [
+  "rt32t_a2",
+  "rtcw:retrogl",
+  "1024x768",
+  32,
+  [
+   "--cvar",
+   "r_textureMode=GL_LINEAR_MIPMAP_LINEAR",
+   "--cvar",
+   "r_ext_compressed_textures=1",
+   "--cvar",
+   "nextdemo=quit"
+  ]
+ ]
+]

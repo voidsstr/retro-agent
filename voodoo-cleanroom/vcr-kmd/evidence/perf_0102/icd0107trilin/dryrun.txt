@@ -1,0 +1,56 @@
+dll ok: 5599d4d24d7e7fbc561f6a105bb03372 opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll
+dll ok: db0685a67f7ca526e6b4404667665b00 opengl32_retail_v0.1.107-pgo124h_db0685a6.dll
+dll ok: aa5b20e20f4d8e4e973c2073b158aa31 opengl32_retail_v0.1.100.dll
+plan OK: 15 pieces
+gatesum.py selftest OK
+hwmhz.py, games_gone.py, boxbusy.py selftests OK
+cells_smoke_a1.json: accepted by v56k_aa_round.py --dry-run (14 cells, arm A)
+cells_tri_a1_rt16t.json: accepted by v56k_aa_round.py --dry-run (2 cells, arm A)
+cells_tri_a1_rt32t.json: accepted by v56k_aa_round.py --dry-run (2 cells, arm A)
+cells_tri_a1_q3t32.json: accepted by v56k_aa_round.py --dry-run (2 cells, arm A)
+cells_smoke_b.json: accepted by v56k_aa_round.py --dry-run (21 cells, arm B)
+cells_tri_b_rt16t.json: accepted by v56k_aa_round.py --dry-run (3 cells, arm B)
+cells_tri_b_rt32t.json: accepted by v56k_aa_round.py --dry-run (3 cells, arm B)
+cells_tri_b_q3t32.json: accepted by v56k_aa_round.py --dry-run (3 cells, arm B)
+cells_tri_z_rt16t.json: accepted by v56k_aa_round.py --dry-run (3 cells, arm Z)
+cells_tri_z_rt32t.json: accepted by v56k_aa_round.py --dry-run (3 cells, arm Z)
+cells_tri_z_q3t32.json: accepted by v56k_aa_round.py --dry-run (3 cells, arm Z)
+cells_smoke_a2.json: accepted by v56k_aa_round.py --dry-run (14 cells, arm A)
+cells_tri_a2_rt16t.json: accepted by v56k_aa_round.py --dry-run (2 cells, arm A)
+cells_tri_a2_rt32t.json: accepted by v56k_aa_round.py --dry-run (2 cells, arm A)
+cells_tri_a2_q3t32.json: accepted by v56k_aa_round.py --dry-run (2 cells, arm A)
+trishot.py (through xshot.py) takes every option the shots pass
+DRY (not run): boxbusy.py 192.168.1.124 --wait 7200 --every 60; deployhold hold 192.168.1.124 480 by 'icd0107trilin run_step.sh pid 498919'
+DRY (not run): checks/hwmhz.py --out hwprofile.txt (cpu.mhz >= 1950 or not run)
+DRY (not run): box_state.py --glide 1a9c053b --icd 5599d4d2 (deployed) | box_state.py (old: d2c099dc / aa5b20e2) > box_state_before.txt; local_glides.py; games_gone.py --mine none
+DRY (not run): arm A: games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,hl.exe,unrealtournament.exe,serioussam.exe; restore_icd.py --icd opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll --want 5599d4d2 --local
+DRY (not run): piece smoke_a1 (arm A, safe-reboot: the clean boot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_smoke_a1.json --outdir round_smoke_a1; icdlog fetch icdlog_smoke_a1.log
+DRY (not run): piece tri_a1_rt16t (arm A, --no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_tri_a1_rt16t.json --outdir round_tri_a1_rt16t; icdlog fetch icdlog_tri_a1_rt16t.log
+DRY (not run): piece tri_a1_rt32t (arm A, --no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_tri_a1_rt32t.json --outdir round_tri_a1_rt32t; icdlog fetch icdlog_tri_a1_rt32t.log
+DRY (not run): piece tri_a1_q3t32 (arm A, --no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_tri_a1_q3t32.json --outdir round_tri_a1_q3t32; icdlog fetch icdlog_tri_a1_q3t32.log
+DRY (not run): arm B: games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,hl.exe,unrealtournament.exe,serioussam.exe; restore_icd.py --icd opengl32_retail_v0.1.107-pgo124h_db0685a6.dll --want db0685a6 --local
+DRY (not run): piece smoke_b (arm B, --no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_smoke_b.json --outdir round_smoke_b; icdlog fetch icdlog_smoke_b.log
+DRY (not run): piece tri_b_rt16t (arm B, --no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_tri_b_rt16t.json --outdir round_tri_b_rt16t; icdlog fetch icdlog_tri_b_rt16t.log
+DRY (not run): piece tri_b_rt32t (arm B, --no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_tri_b_rt32t.json --outdir round_tri_b_rt32t; icdlog fetch icdlog_tri_b_rt32t.log
+DRY (not run): piece tri_b_q3t32 (arm B, --no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_tri_b_q3t32.json --outdir round_tri_b_q3t32; icdlog fetch icdlog_tri_b_q3t32.log
+DRY (not run): arm Z: games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,hl.exe,unrealtournament.exe,serioussam.exe; restore_icd.py --icd opengl32_retail_v0.1.107-pgo124h_db0685a6.dll --want db0685a6 --local
+DRY (not run): piece tri_z_rt16t (arm Z, --no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_tri_z_rt16t.json --outdir round_tri_z_rt16t; icdlog fetch icdlog_tri_z_rt16t.log
+DRY (not run): piece tri_z_rt32t (arm Z, --no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_tri_z_rt32t.json --outdir round_tri_z_rt32t; icdlog fetch icdlog_tri_z_rt32t.log
+DRY (not run): piece tri_z_q3t32 (arm Z, --no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_tri_z_q3t32.json --outdir round_tri_z_q3t32; icdlog fetch icdlog_tri_z_q3t32.log
+DRY (not run): arm A: games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,hl.exe,unrealtournament.exe,serioussam.exe; restore_icd.py --icd opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll --want 5599d4d2 --local
+DRY (not run): piece smoke_a2 (arm A, --no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_smoke_a2.json --outdir round_smoke_a2; icdlog fetch icdlog_smoke_a2.log
+DRY (not run): piece tri_a2_rt16t (arm A, --no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_tri_a2_rt16t.json --outdir round_tri_a2_rt16t; icdlog fetch icdlog_tri_a2_rt16t.log
+DRY (not run): piece tri_a2_rt32t (arm A, --no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_tri_a2_rt32t.json --outdir round_tri_a2_rt32t; icdlog fetch icdlog_tri_a2_rt32t.log
+DRY (not run): piece tri_a2_q3t32 (arm A, --no-reboot): icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll v56k_aa_round.py --cfg 5 --no-shots --stop-on-cell-failure --cells-file cells_tri_a2_q3t32.json --outdir round_tri_a2_q3t32; icdlog fetch icdlog_tri_a2_q3t32.log
+DRY (not run): shot q3_A: arm A installed; icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll xshot.py trishot.py q3_A --title quake3 --depth 32 --lane retrogl --at 300; icdlog fetch icdlog_shot_q3_A.log
+DRY (not run): shot q3_B: arm B installed; icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll xshot.py trishot.py q3_B --title quake3 --depth 32 --lane retrogl --at 300; icdlog fetch icdlog_shot_q3_B.log
+DRY (not run): shot q3_Ar: arm A installed; icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll xshot.py trishot.py q3_Ar --title quake3 --depth 32 --lane retrogl --at 300; icdlog fetch icdlog_shot_q3_Ar.log
+DRY (not run): shot q3_Z: arm B installed; icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll xshot.py trishot.py q3_Z --title quake3 --depth 32 --env RETROGL_TRILINEAR=0 --lane retrogl --at 300; icdlog fetch icdlog_shot_q3_Z.log
+DRY (not run): shot q3_Ad: arm A installed; icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll xshot.py trishot.py q3_Ad --title quake3 --depth 32 --env RETROGL_TRILINEAR=dither --lane retrogl --at 300; icdlog fetch icdlog_shot_q3_Ad.log
+DRY (not run): shot rt_A: arm A installed; icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll xshot.py trishot.py rt_A --title rtcw --depth 16 --lane retrogl --at 300; icdlog fetch icdlog_shot_rt_A.log
+DRY (not run): shot rt_B: arm B installed; icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll xshot.py trishot.py rt_B --title rtcw --depth 16 --lane retrogl --at 300; icdlog fetch icdlog_shot_rt_B.log
+DRY (not run): shot rt_Ar: arm A installed; icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll xshot.py trishot.py rt_Ar --title rtcw --depth 16 --lane retrogl --at 300; icdlog fetch icdlog_shot_rt_Ar.log
+DRY (not run): framecmp.py shots q3_A q3_B q3_A q3_Ar q3_A q3_Z q3_Ad q3_B rt_A rt_B rt_A rt_Ar > framecmp.txt
+DRY (not run): put back: games_gone.py; restore_icd.py --icd <the ICD found: 5599d4d2 deployed | aa5b20e2 old> --local; box_state.py > box_state_after.txt
+DRY (not run): gatesum.py voodoo-cleanroom/vcr-kmd/evidence/perf_0102/icd0107trilin --state <deployed|old> > gatesum.txt
+DRY RUN OK

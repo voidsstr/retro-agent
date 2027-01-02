@@ -1,0 +1,16 @@
+# <piece> <arm A|B|Z> <reboot 1|0> <cells file> - written by checks/mkcells.py --write
+smoke_a1 A 1 cells_smoke_a1.json
+tri_a1_rt16t A 0 cells_tri_a1_rt16t.json
+tri_a1_rt32t A 0 cells_tri_a1_rt32t.json
+tri_a1_q3t32 A 0 cells_tri_a1_q3t32.json
+smoke_b B 0 cells_smoke_b.json
+tri_b_rt16t B 0 cells_tri_b_rt16t.json
+tri_b_rt32t B 0 cells_tri_b_rt32t.json
+tri_b_q3t32 B 0 cells_tri_b_q3t32.json
+tri_z_rt16t Z 0 cells_tri_z_rt16t.json
+tri_z_rt32t Z 0 cells_tri_z_rt32t.json
+tri_z_q3t32 Z 0 cells_tri_z_q3t32.json
+smoke_a2 A 0 cells_smoke_a2.json
+tri_a2_rt16t A 0 cells_tri_a2_rt16t.json
+tri_a2_rt32t A 0 cells_tri_a2_rt32t.json
+tri_a2_q3t32 A 0 cells_tri_a2_q3t32.json

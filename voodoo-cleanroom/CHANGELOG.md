@@ -12,6 +12,65 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.107 — `RETROGL_TRILINEAR=dither` is the default (2027-01-02, built, not yet gated on hardware)
+
+**The user's decision (2027-01-02):** the chip's LOD dither becomes the default for every GL
+`*_MIPMAP_LINEAR` texture. It costs 1.5 % to 8.6 % on `.124` (perf_1219/trilin, 0.1.101-cull3) and
+removes the hard mip line. Up to 0.1.106 it was opt-in (`RETROGL_TRILINEAR=dither`).
+
+**Version name.** Candidate builds already carry the number with a suffix: 0.1.107-nv10, -nv10s5,
+0.1.108-int, -defer, 0.1.109-border, 0.1.110-c36 and 0.1.111-nv10memo. This is the first UNSUFFIXED
+0.1.107. It is 0.1.106 plus this one change, and none of those candidates is in it.
+
+**Fork:** branch `retro3dfx-0107-trilin`, on 0.1.106 `88d45a2`:
+- `2a99f6b` is the source change.
+- `832dfc1` is the tag `[voodoo-cleanroom 0.1.107]`.
+
+**The change.**
+- `fxtrilin.h` `fxtri_mode()` now reads the switch with `fxdm_onoff`: it is on unless the value is an
+  off word. Up to 0.1.106 it used `fxdm_offon`, which was off unless the value was an on word.
+- `FXTRI_DEFAULT` = `FXTRI_DITHER`.
+- `fxcaps.h` carries `RETROGL_DEFAULT:RETROGL_TRILINEAR=dither`.
+- `fxtris.c` starts `fxtri_mode_cur` at 1.
+- The creation log's unknown-value note reads `[unknown value: dither applies]`.
+
+**Opt-out:** `RETROGL_TRILINEAR=0` (or `off`, `no`, `false`) is 0.1.106's nearest mip level. An unknown
+value is the default, and the log names it.
+
+**Every function keeps its source line.** `fxtri_mode` stays on line 36 of `fxtrilin.h`, and every `.c`
+keeps its line count. gcc's `-fprofile-use` checks a function's line checksum as well as its cfg
+checksum. The first PGO build moved `fxtri_mode` to line 46 and failed with
+`-Werror=coverage-mismatch`.
+
+**Builds.** Made with `vcr-kmd/evidence/perf_0102/icd0107trilin/build_0107.sh`, gcc 13, 0.1.106's flags.
+The DLLs are in `~/.retro-fleet/v5-builds/icd0107trilin/`, not in git.
+
+| build | md5 | notes |
+|---|---|---|
+| 0.1.106 rebuilt (`ref106`) | `8b5f1da7` | byte-identical to the release, so the recipe and tree are proven |
+| 0.1.107 plain | **`82b30ae8`** | 2,940,986 B, reproducible, every check passes |
+| 0.1.107-pgo124h | **`db0685a6`** | 3,289,708 B, pgo124h's PGO+LTO recipe |
+
+**Profile reuse.** The pgo124h build reused 0.1.106's `.124` profile (`perf_1223/icd0106pgo/pgo_124.tar.xz`).
+gcc accepted it with 0 coverage mismatches, 0 missing profiles or functions and 0 corrupted counts. That
+profile was trained under the nearest-mip default, so the dither-only branches are laid out cold. They
+are setup-time code. If the gate shows a cost there, retrain on `.124`. The plain build is the fallback.
+
+**Tests.**
+- `tests/native/test_icd_trilin_default.c` checks five things:
+  - the new default;
+  - the opt-out;
+  - the on words;
+  - an unknown value;
+  - 0.1.106's parser kept verbatim, where unset meant nearest.
+  It runs over `fxtrilin_pin.h`. The 0.1.106 header fails 3 of the 5.
+- `tests/python/test_icd_trilin_default_source.py` checks the pin against the branch and checks every
+  changed line.
+
+**Gate (prepared, not run):** `vcr-kmd/evidence/perf_0102/icd0107trilin/` A/Bs 0.1.106-pgo124h `5599d4d2`
+against 0.1.107-pgo124h `db0685a6`, and against it with `RETROGL_TRILINEAR=0`. It runs the smoke and
+trilinear cells and compares frozen frames. The frames should show that the dither reaches the chip, and
+that the opt-out gives 0.1.106's picture. Its README holds the decision rules.
 
 ## 2027-01-02 - ICD 0.1.106-pgo124h + Glide 094k are `.124`'s system drivers (clean-room lane)
 
@@ -24,6 +83,7 @@ exact composition of all three layers, and `driver_version` = the ICD version.
 - The 2026-12-31 run is INVALID (CPU at 1503 MHz after a cooler failure) and rolled back; kept in
   `vcr-kmd/evidence/perf_1229/deploy0106pgo/run_1231_invalid/`.
 - Rollback: the census backup `~/.retro-fleet/v5-builds/deploy0106pgo-backup` (0.1.100 `aa5b20e2`) + 094g `d2c099dc`.
+
 
 ## 0.1.111-nv10memo candidate — the NV10 classifier's program memo, `RETROGL_NV10MEMO=1`, default OFF (2026-12-25, built; host only, NOT RUN ON SILICON, not deployed)
 
