@@ -86,7 +86,7 @@ def test_manifest_last_and_one_verified_put_per_file():
 
 def test_the_published_payload_is_the_agents_build():
     s = stager()
-    if not os.path.isdir(os.path.join(s.MNT, "Utility")):
+    if not os.path.isdir(os.path.join(s.MNT, "Files", "Utility")):
         pytest.skip("SKIPPED LOUDLY: %s is not mounted - the published IPX payload was NOT "
                     "checked" % s.MNT)
     state = s.share_state(s.manifest_from_header())

@@ -740,7 +740,7 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
   `3dfxvs.dll`, the miniport, `glide2x_am31`/`glide3x_am31`) should load in no lane we run;
   removing them one class per clean boot, with that checked each time, is step 4 of
   `voodoo-cleanroom/docs/amigamerlin-removal.md` (steps 1-3 and 3b done; the R11
-  rollback package is on the share at `Utility/Drivers/AmigaMerlin-3.1-R11-xp-x86/`).
+  rollback package is on the share at `Files/Utility/Drivers/AmigaMerlin-3.1-R11-xp-x86/`).
 - **Released since 12-17:** 0.1.98 (our FXT1 encoder, 12-17) and 0.1.99 (`RETROGL_CUBEMAP`
   defaults to `doom3`: face mode in DOOM 3, 12-18). **Library, 12-19 (`beb34017`):** no
   game-local 3dfx splash plugin (Carmageddon 2, Unreal Gold ship `*.game`; the launchers delete a
@@ -1071,7 +1071,7 @@ The user paused all work except updating the READMEs. State to resume from:
   after; `--share` only once verified) - the agent otherwise puts the share's 2.3.0 back at the
   next agent start.
 - **Backup:** the 102 `v56k_stability_1204` PNGs (only ever in the v56k-bench worktree's gitignored
-  results) are on the share: `Utility\host-backup\voidsstr-OMEN-by-HP-45L-Gaming-Desktop-GT22-3xxx\cold\v56k-stability-1204-pngs-2026-12-16.tgz`
+  results) are on the share: `Files\Utility\host-backup\voidsstr-OMEN-by-HP-45L-Gaming-Desktop-GT22-3xxx\cold\v56k-stability-1204-pngs-2026-12-16.tgz`
   (md5 `23b02c693193985a68bd17d5e61393f7`, 102 entries).
 
 ### Resume point (2026-12-16 01:05) - the STOCK DOOM 3 runs on ICD 0.1.93: bump mapping (light per vertex), two-sided stencil; panel 2.3.0

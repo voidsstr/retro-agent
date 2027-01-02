@@ -126,7 +126,7 @@ are unchanged, and `FX_GLIDE_NO_PLUGIN=1` still means "no plugin at all".
 ## 4. Removing the files
 
 - **Before anything is removed,** keep a rollback copy on the share:
-  `Utility\Drivers\AmigaMerlin-3.1-R11-xp-x86\`, unless the package is already there.
+  `Files\Utility\Drivers\AmigaMerlin-3.1-R11-xp-x86\`, unless the package is already there.
   **It is (checked 2026-12-19):** `Files\Drivers\3DFX\WinXP\amigamerlin_3.1_r11.exe` (5,992,548 B,
   md5 `03fdb4d248bd5985bc2c81a3579552b0`) is a 7-Zip self-extractor, and its `driver2k\` holds the
   files `.124` runs, byte for byte where `.124`'s md5 is recorded (the bench's `versions.json`,
@@ -143,7 +143,7 @@ are unchanged, and `FX_GLIDE_NO_PLUGIN=1` still means "no plugin at all".
   | `3DfxSpl2.dll` | 1,105,408 | `b453996bc7985e7d1a8b48831daa7a7d` | same (read 2026-12-20; now `3dfxSpl2_am31.dll`) |
   | `dxtn.dll` | 0 | (empty) | AmigaMerlin ships the S3TC library as an empty file |
 
-  **Published 2026-12-19** at `Utility\Drivers\AmigaMerlin-3.1-R11-xp-x86\`: the installer under
+  **Published 2026-12-19** at `Files\Utility\Drivers\AmigaMerlin-3.1-R11-xp-x86\`: the installer under
   its own name, its `driver2k\` folder extracted on the host with `7z x` (never run on a box; the
   empty `dxtn.dll` left out), and `MD5SUMS`. Every file was read back through `/mnt` as it was
   written, and `md5sum -c` over `MD5SUMS` passes. A rollback is one `FILECOPY` from there. The

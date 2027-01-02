@@ -1806,7 +1806,9 @@ every agent's auto-update reads. (Chat client: `…\retro_chat.exe`.)
 > that was switched off can still update. **Publish only to the new path; never
 > add to the stub.** `python3 scripts/fleet/share-move-status.py` lists the boxes
 > that have not moved yet; delete the stub when it lists none that matter.
-> `Utility\Drivers` at the share root did not move.
+> The rest of the root `Utility` followed on 2027-01-01: `Drivers`, `host-backup`
+> and `BQ Level 2` are now under `Files\Utility\` too. Only the stub is left at the
+> root; put nothing new there.
 
 > **This path is hardcoded in the agent (`agent/shared/sharepath.h`) and a share
 > rebuild WILL silently kill fleet-wide auto-update.** It happened on 2026-08-11:
@@ -3611,17 +3613,17 @@ the next box with the same card) must find it there instead of re-hunting it.
 
 * **Look first.** The share already holds two driver libraries: the older
   `Files\Drivers\<Vendor or board>\` (`Nvidia\`, `ATI\`, `3DFX\`, per-board
-  packs such as `Asus P5QL EPU\`) and `Utility\Drivers\` below. Search both,
+  packs such as `Asus P5QL EPU\`) and `Files\Utility\Drivers\` below. Search both,
   case-insensitively, before downloading anything.
-* **Where a new package goes:** `\\192.168.1.122\files\Utility\Drivers\<Vendor>-<version>-<os>-<arch>\`
-  at the **share root** (`/mnt/retro-share/Utility/Drivers/...` on the host),
+* **Where a new package goes:** `\\192.168.1.122\files\Files\Utility\Drivers\<Vendor>-<version>-<os>-<arch>\`
+  (`/mnt/retro-share/Files/Utility/Drivers/...` on the host),
   e.g. `NVIDIA-472.12-win7-x64\`, `AMD-22.6.1-win7-x64\`,
   `NVIDIA-270.61-winxp-x86\`. The vendor's installer keeps its original file
   name. Prerequisites shared by many drivers go in `_`-prefixed folders
-  (`_win7-sha2\`, `_certs\`). **NOT** `Files\Utility\Drivers\` - that is a
-  different, per-model folder (`OptiPlex-390-XP\`), and a `sharewrite.py` path
-  that starts `Files/Utility/` lands there.
-* **How:** `scripts/fleet/sharewrite.py put <file> "Utility/Drivers/<folder>/<name>"`
+  (`_win7-sha2\`, `_certs\`). Until 2027-01-01 this
+  folder was at the share root (`Utility\Drivers\`); older notes and logs still
+  name it there.
+* **How:** `scripts/fleet/sharewrite.py put <file> "Files/Utility/Drivers/<folder>/<name>"`
   (md5 read back through `/mnt`). A headless session whose own `~/.azure` has no
   login can use `AZURE_CONFIG_DIR=/home/voidsstr/.azure` for the vault creds.
 * **Record it:** name the share path in the fleetbook `log` entry for the box,

@@ -121,7 +121,7 @@ AI, `haloce-coop-server` (campaign co-op via Mimic) is the one.
 
 | piece | share path |
 |---|---|
-| Microsoft's Oct-2007 dedicated-server update | `Utility/Drivers/../_patches` - see `Games-Library/_patches/Halo2/` |
+| Microsoft's Oct-2007 dedicated-server update | `Files/Utility/Drivers/../_patches` - see `Games-Library/_patches/Halo2/` |
 | Cartographer manual update bundle | `Games-Library/_patches/Halo2/` |
 
 The maps are the 23 multiplayer + `shared`/`mainmenu` maps from

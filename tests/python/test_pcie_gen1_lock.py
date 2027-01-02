@@ -22,7 +22,7 @@ non-zero exit), touch only NVIDIA display keys - including the Code 43 stub
 Control\Video\{GUID}\0000 that holds only "Device Description" - and change
 nothing on an argument it does not know.
 
-Boxes run the copy on the share (Utility/Drivers/NVIDIA-472.12-win7-x64/), so the
+Boxes run the copy on the share (Files/Utility/Drivers/NVIDIA-472.12-win7-x64/), so the
 last test fails when the repo copy and the published copy drift apart.
 """
 import hashlib
@@ -34,7 +34,7 @@ import pytest
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CMD = os.path.join(REPO, "provisioning", "win64", "pcie-gen1-lock.cmd")
 SHARE = "/mnt/retro-share"
-SHARE_COPY = os.path.join(SHARE, "Utility", "Drivers", "NVIDIA-472.12-win7-x64", "pcie-gen1-lock.cmd")
+SHARE_COPY = os.path.join(SHARE, "Files", "Utility", "Drivers", "NVIDIA-472.12-win7-x64", "pcie-gen1-lock.cmd")
 
 # NVIDIA open-gpu-kernel-modules src/nvidia/interface/nvrm_registry.h,
 # NV_REG_STR_RM_PCIE_LINK_SPEED "RMPcieLinkSpeed": GEN2-GEN5 and LOCK_AT_LOAD are
@@ -205,10 +205,10 @@ def _md5(path):
 
 
 def test_the_published_copy_is_the_repo_copy():
-    if not os.path.isdir(os.path.join(SHARE, "Utility")):
+    if not os.path.isdir(os.path.join(SHARE, "Files", "Utility")):
         pytest.skip(f"SHARE NOT MOUNTED at {SHARE}: the published pcie-gen1-lock.cmd was NOT compared")
     assert os.path.isfile(SHARE_COPY), f"missing from the share: {SHARE_COPY}"
     assert _md5(SHARE_COPY) == _md5(CMD), (
         "the share copy - the one boxes run - differs from the repo: publish with "
         "scripts/fleet/sharewrite.py put provisioning/win64/pcie-gen1-lock.cmd "
-        "'Utility/Drivers/NVIDIA-472.12-win7-x64/pcie-gen1-lock.cmd'")
+        "'Files/Utility/Drivers/NVIDIA-472.12-win7-x64/pcie-gen1-lock.cmd'")
