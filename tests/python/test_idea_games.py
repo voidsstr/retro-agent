@@ -89,7 +89,7 @@ def test_deploy_server_installs_mod_unit_and_probes(ws, tmp_path, monkeypatch):
     calls = []
     gd = games.read_game({"name": "quake2", "mod": "mod", "server": True, "server_cfg": "idea.cfg"}, ws, BUILT)
     ok, line, port = games.deploy_server(ws, gd, "idea-7-donuts", 7, "Donuts", systemctl=lambda *a: calls.append(a) or (0, ""),
-                                         probe=lambda n, p: True, port_free=lambda p: True)
+                                         probe=lambda n, p: True, port_free=lambda p: True, wait_s=1)
     assert ok and port == 27911 and "27911" in line
     cfg = (sdir / "idea7" / "idea-server.cfg").read_text()
     assert 'set zb_path "idea7/zb"' in cfg and "pwn" not in cfg and "set public 0" in cfg
@@ -98,8 +98,12 @@ def test_deploy_server_installs_mod_unit_and_probes(ws, tmp_path, monkeypatch):
     assert ("restart", "retro-idea-quake2-7") in calls
     # An update redeploys in place, on the same port.
     (ws / "mod" / "idea.cfg").write_text("set fraglimit 5\n")
-    ok, _, port2 = games.deploy_server(ws, gd, "idea-7-donuts", 7, "Donuts", systemctl=lambda *a: (0, ""),
-                                       probe=lambda n, p: True, port_free=lambda p: False)
+    def fighting(n, p):  # the server is up and its bots start fragging
+        (sdir / "idea7" / "server.log").write_text("Homer was blasted by Marge\nBart ate Lisa's rocket\nmap q2dm1\n")
+        return {"players": 0}
+    ok, line2, port2 = games.deploy_server(ws, gd, "idea-7-donuts", 7, "Donuts", systemctl=lambda *a: (0, ""),
+                                           probe=fighting, port_free=lambda p: False, wait_s=1)
+    assert "bots are fighting (2 kills" in line2
     assert ok and port2 == 27911 and "fraglimit 5" in (sdir / "idea7" / "idea-server.cfg").read_text()
 
 
@@ -278,3 +282,35 @@ def test_characters_must_look_different_and_not_be_one_flat_colour(tmp_path):
     assert games.asset_problems(tmp_path / "mod", "quake2", {"quake2": {"refs": {}}}) == []
     (d / "bart.pcx").write_bytes(_pcx(20, 20, [5] * 400))
     assert "one colour" in games.asset_problems(tmp_path / "mod", "quake2", {"quake2": {"refs": {}}})[0]
+
+
+def test_a_launcher_named_from_the_workspace_is_accepted(ws):
+    gd = games.read_game({"name": "quake2", "mod": "mod", "launcher": "mod/join.bat", "server_cfg": "mod/idea.cfg"},
+                         ws, BUILT)
+    assert gd["launcher"] == "join.bat" and gd["server_cfg"] == "idea.cfg"
+
+
+def test_an_update_that_renames_the_launcher_removes_the_old_one(ws, tmp_path, monkeypatch):
+    monkeypatch.setattr(games, "STATE_FILE", tmp_path / "s.json")
+    games._save_state({"quake2:idea-7-donuts": {"port": 27911, "launcher": "Old Name - LAN.bat"}})
+    gd = games.read_game({"name": "quake2", "mod": "mod", "clients": True, "launcher_name": "New Name - LAN"}, ws, BUILT)
+    removed, conns = [], {"10.0.0.1": FakeConn(True)}
+
+    async def discover():
+        return list(conns)
+
+    async def connect(ip):
+        return conns[ip]
+    lines = games.deploy_clients(ws, gd, 7, "Donuts", 27911, share_put=lambda l, d: True, discover=discover,
+                                 connect=connect, vet=lambda d, t: [], lineage="idea-7-donuts",
+                                 share_rm=lambda d: removed.append(d) or True)
+    assert removed == ["Files/Games-Library/Quake2Complete/Old Name - LAN.bat"]
+    assert r"DELETE E:\Games\Quake2Complete\Old Name - LAN.bat" in [c for c, _ in conns["10.0.0.1"].sent]
+    assert any("earlier launcher" in x for x in lines)
+    st = json.loads((tmp_path / "s.json").read_text())["quake2:idea-7-donuts"]
+    assert st == {"port": 27911, "launcher": "New Name - LAN.bat"}
+    # The same name again removes nothing.
+    conns["10.0.0.1"] = FakeConn(True)
+    games.deploy_clients(ws, gd, 7, "Donuts", 27911, share_put=lambda l, d: True, discover=discover, connect=connect,
+                         vet=lambda d, t: [], lineage="idea-7-donuts", share_rm=lambda d: removed.append(d) or True)
+    assert len(removed) == 1 and not any(c.startswith("DELETE") for c, _ in conns["10.0.0.1"].sent)

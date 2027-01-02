@@ -658,7 +658,7 @@ def test_a_game_mod_is_rebuilt_then_run_on_the_host_and_copied_to_the_game(tmp_p
     seen = {}
     monkeypatch.setattr(b.games, "deploy_server", lambda root, gd, label, rid, title: (
         seen.update(server=(gd["mod"], label, rid)), (True, "Mod server running on the host: x:27911", 27911))[1])
-    monkeypatch.setattr(b.games, "deploy_clients", lambda root, gd, rid, title, port: (
+    monkeypatch.setattr(b.games, "deploy_clients", lambda root, gd, rid, title, port, **kw: (
         seen.update(clients=(rid, port, sorted(p.name for p in (root / "mod").rglob("*.pcx")))), ["Copied"])[1])
     monkeypatch.setattr(b.games, "copied_game_files", lambda *a, **k: [])
     r = b.build_idea(IDEA, settings(tmp_path), b.Hosts(chain, ["spark"]), FakeSite(), lambda: False, FakeRepos())
@@ -755,7 +755,7 @@ def test_a_finished_mod_carries_how_to_use_it(tmp_path, monkeypatch):
     ans[-2] = json.dumps(fin)
     chain = FakeChain(EPS, answers=ans)
     monkeypatch.setattr(b.games, "deploy_server", lambda *a: (True, "up", 27911))
-    monkeypatch.setattr(b.games, "deploy_clients", lambda *a: ["Copied"])
+    monkeypatch.setattr(b.games, "deploy_clients", lambda *a, **kw: ["Copied"])
     monkeypatch.setattr(b.games, "copied_game_files", lambda *a, **k: [])
     r = b.build_idea(IDEA, settings(tmp_path), b.Hosts(chain, ["spark"]), FakeSite(), lambda: False, FakeRepos())
     if r.state == "failed" and "namespace" in (r.summary or ""):

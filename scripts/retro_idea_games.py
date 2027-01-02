@@ -241,6 +241,8 @@ def read_game(raw, root, built, games=None):
            "launcher": None, "launcher_name": _clean_name(raw.get("launcher_name")) or None}
     for key, sfx in (("server_cfg", ".cfg"), ("launcher", ".bat")):
         v = raw.get(key)
+        if v and str(v).replace("\\", "/").startswith(rel.rstrip("/") + "/"):
+            v = str(v).replace("\\", "/")[len(rel.rstrip("/")) + 1:]  # given from the workspace, not the mod folder
         if v:
             q = (mod / str(v)).resolve()
             if mod not in q.parents or not q.is_file() or q.suffix.lower() != sfx:
@@ -549,9 +551,9 @@ def allocate_port(lineage, game, g, port_free=_udp_free):
     """The lineage keeps its port; a new one gets the first free port of the game's range."""
     st = _state()
     key = f"{game}:{lineage}"
-    if key in st:
+    if (st.get(key) or {}).get("port"):
         return st[key]["port"], st
-    used = {v["port"] for v in st.values()}
+    used = {v.get("port") for v in st.values()}
     lo, hi = g["server"]["ports"]
     for port in range(lo, hi + 1):
         if port not in used and port_free(port):
@@ -562,6 +564,16 @@ def allocate_port(lineage, game, g, port_free=_udp_free):
 def _systemctl(*args):
     r = subprocess.run(["systemctl", "--user", *args], capture_output=True, text=True, timeout=60)
     return r.returncode, (r.stdout + r.stderr).strip()
+
+
+KILL_RE = re.compile(r" (was |ate |blew |almost dodged |tried to |saw the pretty lights|killed )")
+
+
+def _kills(log):
+    try:
+        return sum(1 for ln in Path(log).read_text(errors="replace").splitlines()[-2000:] if KILL_RE.search(ln))
+    except OSError:
+        return 0
 
 
 def _probe(game, port):
@@ -615,8 +627,9 @@ def deploy_server(ws_root, gd, lineage, root_id, title, games=None, systemctl=_s
     systemctl("daemon-reload")
     systemctl("enable", unit)
     rc, out = systemctl("restart", unit)
-    st[f"{gd['name']}:{lineage}"] = {"port": port, "unit": unit, "moddir": moddir, "idea": int(root_id),
-                                    "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    st.setdefault(f"{gd['name']}:{lineage}", {}).update(
+        {"port": port, "unit": unit, "moddir": moddir, "idea": int(root_id),
+         "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
     _save_state(st)
     if rc != 0:
         return False, f"The mod server unit {unit} did not start: {out[:200]}", port
@@ -624,9 +637,11 @@ def deploy_server(ws_root, gd, lineage, root_id, title, games=None, systemctl=_s
     while time.monotonic() < deadline:
         r = probe(gd["name"], port)
         if r:
-            bots = r.get("bots") if isinstance(r, dict) else None
+            # 3ZB bots are not real clients, so a status query never lists them: their kills in the log show them.
+            time.sleep(min(20, max(0, deadline - time.monotonic())))
+            kills = _kills(dst / "server.log")
             return True, (f"Mod server running on the host: {HOST_IP}:{port} ({unit}, not public)"
-                          + (f", {bots} bot(s) in the game" if bots is not None else "")), port
+                          + (f"; its bots are fighting ({kills} kills in the first seconds)" if kills else "")), port
         time.sleep(2)
     return False, f"The mod server {unit} started but does not answer on {HOST_IP}:{port} yet", port
 
@@ -643,8 +658,9 @@ def _probe_roots(status_text):
     return roots
 
 
-async def _to_boxes(files, title, discover, connect):
-    """files: [(relative windows path under the title, bytes)]. -> (done, failed, missing)."""
+async def _to_boxes(files, title, discover, connect, remove=()):
+    """files: [(relative windows path under the title, bytes)]; remove: [relative windows paths the
+    builder itself put there before, now replaced]. -> (done, failed, missing)."""
     done, failed, missing = [], [], []
     for ip in await discover():
         try:
@@ -683,6 +699,8 @@ async def _to_boxes(files, title, discover, connect):
                 if st == 0xFF:
                     good = False
                     break
+            for rel in remove if good else ():
+                await conn.send_command(f"DELETE {base}\\{rel}", timeout=30)  # a missing file is fine
             (done if good else failed).append(ip)
         except Exception:  # noqa: BLE001 - one dead box never stops the others
             failed.append(ip)
@@ -733,7 +751,7 @@ def library_problems(new_dir, title, library=LIBRARY, check=None):
 
 
 def deploy_clients(ws_root, gd, root_id, title, port, games=None, share_put=None, discover=None, connect=None,
-                   vet=None):
+                   vet=None, lineage=None, share_rm=None):
     """Stages the mod + launcher into the game's title on the share, then onto every online box."""
     g = known(games)[gd["name"]]
     c = g["client"]
@@ -786,8 +804,25 @@ def deploy_clients(ws_root, gd, root_id, title, port, games=None, share_put=None
             conn = RetroConnection(ip, 9898)
             await conn.connect("retro-agent-secret", timeout=10)
             return conn
+    # An update that renamed the launcher: the lineage's old launcher (the builder's own file) goes.
+    key = f"{gd['name']}:{lineage}" if lineage else None
+    st = _state() if key else {}
+    old = (st.get(key) or {}).get("launcher") if key else None
+    stale = [old] if old and old.lower() != f"{name}.bat".lower() and staged == len(files) else []
+    if stale:
+        if share_rm is None:
+            def share_rm(dest):
+                r = subprocess.run([sys.executable, str(REPO / "scripts" / "fleet" / "sharewrite.py"), "rm", dest],
+                                   capture_output=True, text=True, timeout=300)
+                return r.returncode == 0
+        gone = share_rm(f"Files/Games-Library/{c['title']}/{old}")
+        lines.append(f"The earlier launcher \"{old}\" {'was removed' if gone else 'could NOT be removed'} from the library")
+    if key and staged == len(files):
+        st = _state()
+        st.setdefault(key, {})["launcher"] = f"{name}.bat"
+        _save_state(st)
     payload = [(rel.replace("/", "\\"), (tmp / rel).read_bytes()) for rel in files]
-    done, failed, missing = asyncio.run(_to_boxes(payload, c["title"], discover, connect))
+    done, failed, missing = asyncio.run(_to_boxes(payload, c["title"], discover, connect, remove=stale))
     lines.append(f"Copied into {c['title']} on {len(done)} retro PC(s) online now ({', '.join(done) or 'none'})"
                  + (f"; failed on {', '.join(failed)}" if failed else "")
                  + (f"; {len(missing)} online PC(s) do not have {c['title']}" if missing else "")

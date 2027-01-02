@@ -1064,6 +1064,16 @@ docstrings of `retro_idea_builder.py` and `retro_idea_ship.py`. In short:
       library NOT DEPLOYABLE.
     - The builder also refuses text files with control bytes, `%%VAR%%` in
       a .bat, and malformed 3ZB bot lines.
+    - It also checks models and skins the way the game loads them:
+      - a replacement MD2 needs the original's frame count (from pak0),
+        glcmds, and offsets inside the file;
+      - character skins must differ from each other, and none may be one
+        flat colour.
+    - An update that renames its launcher removes the lineage's old one from
+      the library and the boxes. Only the builder's own file goes, recorded
+      in `~/.retro-fleet/idea-game-servers.json`.
+    - The deploy report counts the bots' kills in the server log: 3ZB bots
+      are not real clients, so a status query never lists them.
     - **Refused outright:**
       - game code (`.so`, `.dll`, `.exe`: a server would load it natively);
       - a binary asset the plan's build did not make;

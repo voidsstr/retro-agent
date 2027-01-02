@@ -734,7 +734,7 @@ def deploy(ws_root, plan, review, label, settings, share_put=None, uploader=None
             elif gd["server"]:
                 lines.append("Mod server not started: switched off on the host.")
             if gd["clients"] and settings.deploy_clients:
-                lines += (game_clients or games.deploy_clients)(ws_root, gd, root_id, title, port)
+                lines += (game_clients or games.deploy_clients)(ws_root, gd, root_id, title, port, lineage=label)
                 g = games.GAMES[gd["name"]]
                 facts["game"] = {"name": g["name"], "title": g["client"]["title"],
                                  "launcher": games.launcher_name(gd, root_id), "moddir": games.moddir_for(root_id)}
