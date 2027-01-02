@@ -280,6 +280,7 @@ These are decisions, or verdicts that need someone looking at the CRT:
    (`test_the_stock_lane_names_the_registered_icd_not_3dfxogl`,
    `test_a_driver_loaded_by_name_is_the_file_on_the_row_not_the_registered_icd`). What is left at
    removal time is the box-side `OpenGLDrivers` read and one bench cell per title (cleanup plan §4).
+   **Decided by the user (2027-01-02): yes, retire it.** Not run yet.
 3. **AmigaMerlin removal, step 5**: the display driver, the miniport and the `3dfxvs` service
    key. This needs you present. Our Glide, the AA disarm and the AA tools still read that key,
    so it has to move first.
@@ -302,12 +303,13 @@ These are decisions, or verdicts that need someone looking at the CRT:
      sampling (`SSTH3_OVERLAYMODE=-1`) or the 4x1 tap (`2`) is 7.5-15.7 % faster than the default 2x2 box
      filter: Quake III 800x600x32 46.8 -> 53.8, Quake II 800x600x16 71.5 -> 82.7. Is the picture as good?
      Turning the AA LOD dither off draws sharper textures for 2.6-3.6 %. Is that worth it?
+     **Decided by the user (2027-01-02): judge it from `fbshot --clut` captures, no eyes needed.** Not run yet.
    - the Voodoo 2 output filter threshold `0x180c18`;
    - the Voodoo 2 splash on the screen (it has been captured only from the back buffer).
-6. **The 85 Hz refresh A/B** (attended).
+6. **The 85 Hz refresh A/B.** **Decided by the user (2027-01-02): it may run unattended.** Not run yet.
 7. **Policy:** publish compressed-texture "as-played" rows beside the like-for-like ones? With
    FXT1, every Quake III AA cell beats the published X86 rows. Uncompressed, they trail by
-   1-14 %.
+   1-14 %. **Decided by the user (2027-01-02): yes, publish both, clearly labelled.** Not done yet.
 8. **The 3dfx Control Panel's icon** (it is AmigaMerlin's art), and how FORKS.md labels code
    taken from the vintage tree.
 9. **The fate of fxD3D and vcr-disp**, and three Direct3D plan decisions (Max Payne blocked).
