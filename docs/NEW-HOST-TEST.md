@@ -66,3 +66,9 @@ Secrets + full fleet handoff live in Azure Key Vault nsc-secrets-kv
   3. clone reusable-agents; bash install/recover-credentials.sh restore
 Docs: reusable-agents/docs/keep-the-lights-on.md (sections: secrets backup +
 host migration pull; whitebeast retro-agent).
+
+Host services (the fleet bridge, the brain, the idea builder, the game
+servers...): the "Host services" table in CLAUDE.md names each unit and how it
+is installed; `python3 scripts/fleet/host-duties.py` checks that every one is
+running, enabled and (for --user units) covered by linger. The idea builder's
+setup steps: scripts/README-chat-brain.md, "Setting up the idea builder on a host".

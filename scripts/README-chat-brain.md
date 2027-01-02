@@ -974,24 +974,97 @@ message classes.
 
 ## The idea builder (LAN party ideas, local AI only)
 
-`scripts/retro_idea_builder.py` (unit `retro-brain-idea-builder`) picks up every
-idea on the LAN party site's Ideas board that has not been built yet, oldest
-first, and builds it on this host with a local model only. Everything about it
-is in the script's docstring; in short:
+`scripts/retro_idea_builder.py` (unit `retro-brain-idea-builder`) builds the
+ideas a host has **approved** on the LAN party site's Ideas board, oldest first,
+on this host with a local model only. It checks each one is safe, commits the
+result to the `retro-ideas` repo and deploys it. The details are in the
+docstrings of `retro_idea_builder.py` and `retro_idea_ship.py`. In short:
 
+- **Approval:** nothing is built until a host (an admin, `ADMIN_EMAILS`) edits
+  the idea if it needs it and clicks **Build it**. Every idea starts in `review`.
 - **Model:** the first of `hosts` (default `["spark", "i7-5090"]`) that answers:
   the Spark's `qwen3.8-flash-next`, or while the Spark is down the RTX 5090 PC's
   `mistral-5-nano`. Calls go through the local AI chain with that explicit list,
   so they never fall back to a hosted model, and the chain's per-host off switch
   applies. Every prompt is cut to fit the 5090 PC's 16,384-token slot.
-- **Tracking:** the site's `ideas` table (`build_state` pending → working →
-  done | failed, `build_status`, `build_summary`, `build_model`,
-  `build_attempts`); the Ideas page shows it to everyone. A host can queue an
-  idea again (Build again). A build that stops reporting for 30 minutes is
-  re-queued, and fails after three tries. Declined and sandbox ideas are never built.
+- **Safety (fail-closed, `retro_idea_ship.py`):**
+  - **Before:** the idea is screened, first by a pattern list, then by the
+    local model. Malware, spying, stealing, attacking machines and the like are
+    **held** and never built.
+  - **After:** every file is pattern-scanned. Remote code download, encoded
+    execution, reverse shells, secrets, keylogging, autostart, destructive
+    commands, firewall/boot changes, miners and large encoded blobs all block.
+    In `.md`/`.txt` only the worst of those block, because a person reads those
+    and nothing runs them. The local model then reads every file as a
+    reviewer, which separately clears the web page and the client files.
+  - A block from either check **holds** the build: no commit, no deploy, and
+    the reason shows on the card.
+- **Commit:** every cleared build goes to `ideas/<label>/` in
+  `voidsstr/retro-ideas` (private), pushed, from the builder's own clone under
+  `~/retro-idea-workshop/_repos/`. If the model names a better home, the same
+  files also go on a branch `idea/<label>` of that repo, pushed only to its
+  local checkout and never to its default branch or GitHub. Today the only other
+  home is `retro-agent`: `scripts/game-servers/ideas`, `scripts/dosgames/ideas`
+  or `docs/ideas`.
+- **Deploy:** the builder acts on `DEPLOY.json`, never the model, and only on
+  what the review cleared:
+  - **Web page:** a static folder, copied to `~/retro-ideas-serve/<label>/` and
+    served by `retro-ideas-http` at `http://192.168.1.132:8182/<label>/`. It is
+    static only, carries a CSP and serves no links or dot-paths.
+  - **Files for the retro PCs:** text only, with no parentheses in names. Each
+    is staged on the share at `Files\Retro-Ideas\<label>\` (written and
+    verified one at a time by `sharewrite.py`), then uploaded to every box
+    online now at `C:\RETRO_IDEAS\<label>\`. **Nothing is ever run on a box.**
+  - Servers and services are never deployed automatically: `host_steps` says
+    what a host must do.
+- **Tracking:** the site's `ideas` table. `build_state` goes review → pending →
+  working → done | failed | held. It also records `build_status`,
+  `build_summary`, `build_commit`, `build_deploy`, `build_review`,
+  `build_model` and `build_attempts`. The Ideas page shows all of it to
+  everyone, and a host can queue an idea again (Build again). A build that
+  stops reporting for 30 minutes is re-queued, and fails after three tries.
+  Declined and sandbox ideas are never built.
 - **Isolation:** `~/retro-idea-workshop/idea-<id>-<slug>/`, a git repo of its own.
   The model can only list, read and write files there, and run commands in a
-  bubblewrap sandbox (no network, no /home, only that folder writable, 120 s).
-  It never touches the retro PCs, the share, the game servers or any repo.
+  bubblewrap sandbox: no network, no /home, only that folder writable, 120 s.
 - **Config:** `~/.config/retro-chat-brain/idea-builder.json` (optional):
-  `{"hosts": [...], "max_steps": 40, "poll_s": 60}`.
+  `{"hosts": [...], "max_steps": 40, "poll_s": 60, "deploy": {"serve": true, "clients": true},
+  "serve_root": "...", "serve_url": "...", "repos": {...}}`. Setting `"deploy": {"clients": false}`
+  stops it copying to the boxes.
+
+### Setting up the idea builder on a host
+
+Both units run from the **main checkout** (`~/development/retro-agent`), never a
+worktree, so pull `master` there first. Then:
+
+1. **Prerequisites**, each of which `--check` or the first build fails on:
+   - `bubblewrap`: `sudo apt install bubblewrap`. Without it the model's `run`
+     actions are refused.
+   - The local AI chain from `~/development/reusable-agents`, with the `spark`
+     and/or `i7-5090` endpoints configured (`docs/local-ai-chain.md` there).
+     The builder never calls a GPU host directly.
+   - `LANPARTY_BRAIN_BRIDGE_TOKEN` in `~/.reusable-agents/secrets.env`. This is
+     the same token the web bridge uses, and the site's `BRAIN_BRIDGE_TOKEN`
+     secret must match it.
+   - Push access to `git@github.com:voidsstr/retro-ideas.git` over SSH as the
+     host user (`ssh -T git@github.com` must name `voidsstr`). The builder keeps
+     its own clone under `~/retro-idea-workshop/_repos/`.
+   - The share credentials `scripts/fleet/sharewrite.py` uses, for staging
+     client files in `Files\Retro-Ideas\`.
+   - `loginctl enable-linger $USER`, or neither unit starts after a reboot
+     until somebody logs in.
+2. **Install, enable and start both units:**
+   `bash scripts/install-idea-builder.sh --start`. This runs `--check` first,
+   installs `retro-brain-idea-builder` and `retro-ideas-http` into
+   `~/.config/systemd/user/`, enables both (`WantedBy=default.target`) and
+   creates `~/retro-ideas-serve/`.
+3. **Verify:** `python3 scripts/fleet/host-duties.py` lists both as duties. It
+   also probes their output: the builder's
+   `$XDG_RUNTIME_DIR/retro-idea-builder/status.json`, and the web server's
+   index on `http://127.0.0.1:8182/`. A builder the site refuses reads DOWN.
+   "No local AI host answers" reads OK, because that is waiting, not a fault.
+4. **Admins:** the site's `ADMIN_EMAILS` secret decides who may click
+   **Build it**. An idea nobody approves is never built.
+
+Remove with `bash scripts/install-idea-builder.sh --uninstall`. That keeps the
+workshop and `~/retro-ideas-serve/`.

@@ -63,6 +63,11 @@ USER_UNITS = [
     # 2026-12-15: the retro chat's shared memory - every chat's turns, the fleet
     # records and the code, searchable by the brain (scripts/README-knowledge.md).
     ("retro-knowledge",         "shared memory + fleet/code search the chat brain draws on"),
+    # 2027-01-02: builds the LAN party ideas a host approved, with local AI only,
+    # and serves the web pages it made (scripts/README-chat-brain.md, "The idea
+    # builder"). Both installed by scripts/install-idea-builder.sh.
+    ("retro-brain-idea-builder", "builds host-approved LAN party ideas with local AI only"),
+    ("retro-ideas-http",        "serves the idea builder's web pages on the LAN (:8182)"),
 ]
 # GAME SERVERS ARE NOT LISTED HERE. They are read from
 # `scripts/game-servers/gameservers.py`, which is the one place that declares
@@ -228,6 +233,52 @@ def check_linger():
 BRIDGE_STATUS = os.path.join(os.environ.get("RETRO_CHAT_ROOT", "/tmp/retro-chat"),
                              "web-bridge.status.json")
 BRIDGE_STALE_S = 120
+
+
+IDEA_BUILDER_STATUS = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/run/user/%d" % os.getuid(),
+                                   "retro-idea-builder", "status.json")
+IDEA_BUILDER_STALE_S = 300       # idle ticks rewrite it every poll_s (60 s)
+IDEA_BUILD_MAX_S = 4 * 3600      # a build in progress writes nothing until it ends
+
+
+def check_idea_builder(path=None, now=None):
+    """Is the idea builder polling the site?  `down` (no status, stale, the
+    site refusing it), `unknown` (unreadable), `ok` - and ok when no local AI
+    host answers, because the Spark and the 5090 are switched off on purpose;
+    the detail says it is waiting."""
+    path = path or IDEA_BUILDER_STATUS
+    now = time.time() if now is None else now
+    probe = "idea builder polls the site"
+    try:
+        with open(path, encoding="utf-8") as fh:
+            st = json.load(fh)
+    except FileNotFoundError:
+        return {"probe": probe, "state": "down",
+                "detail": "no status file at %s - the builder is not running" % path}
+    except OSError as e:
+        return {"probe": probe, "state": "unknown", "detail": "cannot read %s: %s" % (path, e)}
+    except ValueError:
+        return {"probe": probe, "state": "unknown", "detail": "%s is not valid JSON" % path}
+    if not isinstance(st, dict) or not isinstance(st.get("updatedAt"), (int, float)):
+        return {"probe": probe, "state": "unknown", "detail": "%s has no updatedAt" % path}
+    age = now - st["updatedAt"]
+    building = st.get("idea") is not None
+    limit = IDEA_BUILD_MAX_S if building else max(IDEA_BUILDER_STALE_S, 3 * int(st.get("pollS") or 60))
+    if age > limit:
+        return {"probe": probe, "state": "down",
+                "detail": "status not updated for %.0fs (%s) - the builder is hung or dead"
+                          % (age, "building idea %s" % st["idea"] if building else "idle")}
+    if st.get("lastError"):
+        return {"probe": probe, "state": "down", "detail": str(st["lastError"])[:200]}
+    return {"probe": probe, "state": "ok", "detail": str(st.get("detail") or "polling")[:200]}
+
+
+def check_ideas_http(url="http://127.0.0.1:8182/"):
+    """The web-page server answers its index - `active` is not evidence."""
+    rc, so, se = _run(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", "5", url], timeout=10)
+    code = (so or "").strip()
+    return {"probe": "idea web pages served on :8182", "detail": "%s -> %s" % (url, code or "no answer"),
+            "state": "ok" if code == "200" else "down"}
 
 
 def check_web_bridge(path=None, now=None):
@@ -495,6 +546,10 @@ def probe_outputs():
 
     # The web bridge: `active` says nothing about the token or the site.
     out.append(check_web_bridge())
+
+    # The idea builder and its web pages (2027-01-02).
+    out.append(check_idea_builder())
+    out.append(check_ideas_http())
 
     # The shared memory: `active` says nothing about redaction pausing chat
     # memory, or the search running keyword-only.

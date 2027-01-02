@@ -569,3 +569,46 @@ def test_a_dead_knowledge_service_counts_as_a_host_fault(tmp_path, monkeypatch):
     probes = hd.probe_outputs()
     k = [p for p in probes if p["probe"] == "shared knowledge service (retro-knowledge)"]
     assert len(k) == 1 and k[0]["state"] == "down"
+
+
+# ── the idea builder (2027-01-02) ─────────────────────────────────────────
+def test_the_idea_builder_and_its_web_server_are_user_duties():
+    user = {x for x, _ in hd.USER_UNITS}
+    assert {"retro-brain-idea-builder", "retro-ideas-http"} <= user
+    for unit in ("retro-brain-idea-builder", "retro-ideas-http"):
+        assert "WantedBy=default.target" in _unit_text("scripts/%s.service" % unit)
+        assert unit not in hd.NEVER_INSTALLED_HERE
+    # the installer enables both, so they come back after a reboot (with linger)
+    inst = _unit_text("scripts/install-idea-builder.sh")
+    assert 'enable "$UNIT" "$HTTP"' in inst
+
+
+def _builder_status(tmp_path, **fields):
+    import json as _json
+    import time as _time
+    now = _time.time()
+    st = {"pid": 1, "version": "idea-builder-2", "startedAt": now - 3600, "updatedAt": now - 5,
+          "detail": "idle: nothing approved to build", "idea": None, "lastError": None, "pollS": 60}
+    st.update(fields)
+    p = tmp_path / "status.json"
+    p.write_text(_json.dumps(st))
+    return str(p), now
+
+
+def test_the_idea_builder_probe_reads_its_status_file(tmp_path):
+    path, now = _builder_status(tmp_path)
+    assert hd.check_idea_builder(path, now)["state"] == "ok"
+    # idle and stale -> down
+    path, now = _builder_status(tmp_path, updatedAt=__import__("time").time() - 900)
+    assert hd.check_idea_builder(path, now)["state"] == "down"
+    # a long build is not a hang...
+    path, now = _builder_status(tmp_path, idea="7", updatedAt=__import__("time").time() - 1800)
+    assert hd.check_idea_builder(path, now)["state"] == "ok"
+    # ...a site that refuses the builder is a fault
+    path, now = _builder_status(tmp_path, lastError="site: HTTP 401")
+    r = hd.check_idea_builder(path, now)
+    assert r["state"] == "down" and "401" in r["detail"]
+    # no local host answering is waiting, not an outage (the GPUs are off on purpose)
+    path, now = _builder_status(tmp_path, detail="no local AI host answers (spark: down); not claiming")
+    assert hd.check_idea_builder(path, now)["state"] == "ok"
+    assert hd.check_idea_builder(str(tmp_path / "none.json"))["state"] == "down"

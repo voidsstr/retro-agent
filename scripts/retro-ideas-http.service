@@ -1,0 +1,15 @@
+[Unit]
+Description=Retro ideas - the idea builder's web pages, static, on the LAN (:8182)
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/development/retro-agent/scripts/retro_ideas_http.py --root %h/retro-ideas-serve --port 8182
+Restart=always
+RestartSec=5
+Nice=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target
