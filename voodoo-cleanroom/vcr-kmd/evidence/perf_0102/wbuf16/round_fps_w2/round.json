@@ -1,0 +1,141 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2027-01-02T06:31:14",
+ "cells": [
+  {
+   "name": "q3_16_warm",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0",
+    "--env",
+    "RETROGL_WBUFFER=1"
+   ],
+   "fps": 161.2,
+   "seconds": 42.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_16_w2",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0",
+    "--env",
+    "RETROGL_WBUFFER=1"
+   ],
+   "fps": 160.1,
+   "seconds": 34.9,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_warm",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_textureMode=GL_LINEAR_MIPMAP_NEAREST",
+    "--cvar",
+    "r_ext_compressed_textures=1",
+    "--cvar",
+    "nextdemo=quit",
+    "--env",
+    "RETROGL_WBUFFER=1"
+   ],
+   "fps": 109.2,
+   "seconds": 49.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16_w2",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_textureMode=GL_LINEAR_MIPMAP_NEAREST",
+    "--cvar",
+    "r_ext_compressed_textures=1",
+    "--cvar",
+    "nextdemo=quit",
+    "--env",
+    "RETROGL_WBUFFER=1"
+   ],
+   "fps": 80.4,
+   "seconds": 49.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_16_warm",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_WBUFFER=1"
+   ],
+   "fps": 170.3,
+   "seconds": 36.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_16_w2",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_WBUFFER=1"
+   ],
+   "fps": 173.4,
+   "seconds": 28.4,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "autodeploy_hold": "held by wbuf16 run_step.sh pid 2090602 until 2027-01-02 11:01:14 (not this round's hold)",
+ "gamesync_before": {
+  "state": "idle",
+  "current_title": "",
+  "elapsed_s": 0,
+  "files_written": 0,
+  "titles_done": 0,
+  "titles_total": 0
+ },
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2027-01-02T06:35:14",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2027-01-02T06:35:14"
+}

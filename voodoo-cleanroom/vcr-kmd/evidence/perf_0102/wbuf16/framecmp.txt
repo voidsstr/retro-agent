@@ -1,0 +1,11 @@
+q3a_Z vs q3a_W: 69 pixel(s) differ in 27 of 736 rows compared (1024x768; 15 and 21 rows left out as flip races); first rows 154, 155, 171, 172, 187, 188, 204, 205
+q3a_Z vs q3a_Zr: 27 pixel(s) differ in 2 of 740 rows compared (1024x768; 15 and 14 rows left out as flip races); first rows 0, 13
+q3a_Z vs q3a_A: 30 pixel(s) differ in 1 of 740 rows compared (1024x768; 15 and 13 rows left out as flip races); first rows 24
+q3b_Z vs q3b_W: 103 pixel(s) differ in 89 of 768 rows compared (1024x768; 0 and 0 rows left out as flip races); first rows 86, 87, 89, 90, 227, 229, 230, 231
+q3b_Z vs q3b_Zr: 0 pixel(s) differ in 0 of 768 rows compared (1024x768; 0 and 0 rows left out as flip races)
+rta_Z vs rta_W: 3287 pixel(s) differ in 289 of 744 rows compared (1024x768; 11 and 13 rows left out as flip races); first rows 165, 173, 174, 175, 176, 177, 178, 179
+rta_Z vs rta_Zr: 1001 pixel(s) differ in 1 of 743 rows compared (1024x768; 11 and 16 rows left out as flip races); first rows 576
+rtb_Z vs rtb_W: 3316 pixel(s) differ in 285 of 744 rows compared (1024x768; 13 and 12 rows left out as flip races); first rows 165, 173, 174, 175, 176, 177, 178, 179
+rtb_Z vs rtb_Zr: 0 pixel(s) differ in 0 of 745 rows compared (1024x768; 13 and 12 rows left out as flip races)
+q2a_Z vs q2a_W: 50 pixel(s) differ in 6 of 761 rows compared (1024x768; 6 and 7 rows left out as flip races); first rows 739, 740, 741, 742, 743, 744
+q2a_Z vs q2a_Zr: 63 pixel(s) differ in 6 of 762 rows compared (1024x768; 6 and 6 rows left out as flip races); first rows 739, 740, 741, 742, 743, 744

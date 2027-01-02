@@ -141,3 +141,26 @@ Run either one from the repo root or from any directory inside the repo. The rea
 - `checks/mkcells.py`: the plan, written as `pieces.txt`, `shots.txt` and `cells_*.json` (`--check`).
   `checks/hwmhz.py`: the CPU clock check.
 - `builds/`: the build records (toolchain, warnings, every check). `dryrun.txt`: the DRY run. `MD5SUMS`: the DLL (outside git) first, then this folder's files.
+
+## Run of 2027-01-02 (about 1 h 30): INVALID
+
+`gatesum.txt` has the whole list. `.124` was put back as found on `5599d4d2` (`box_state_after.txt`). The
+result is INVALID for three reasons, each a fault in the step's design, not in the build:
+
+- **P3: Quake II never gets a 16-bit depth buffer.** Every Quake II context, the "x16" fps cell and the q2a
+  shots alike, logged `depth 24 bits, colour 32, Glide 32 bpp`. So `RETROGL_WBUFFER=1` correctly stayed
+  on Z there. Each fps piece's ICD log keeps only its last context's line (Quake II). Whether W engaged
+  for the Quake III and RtCW fps cells is therefore unproven, and the fps table (q3 +4.1 %, rt -4.1 % with
+  one 80.4 run, q2 +1.6 %) shows noise, not W's cost.
+- **P6/P7: drift and moving frames.** RtCW Z1 vs Z2 differed by 6.2 %. Most shots were not still.
+- **The views cannot show the effect.** Both RtCW views froze on the multiplayer scoreboard ("Connection
+  Interrupted", `sheet_rtb_zw.png`). Their 3,300 px difference is flip-race rows. Quake III's usable view
+  (q3b) is a close corner (`sheet_q3b_zw.png`). W engaged there (`the W-buffer ... depth 16 bits`), and
+  Z vs W differs by 103 px along edges, with no visible change. The W-buffer's case is distance
+  z-fighting, and no view had any distance.
+
+Look, recorded though no verdict is possible: q3b **same**. W draws correctly and nothing there is worse.
+
+**A re-run needs:** single-player RtCW and open Quake III maps with long sightlines, frozen at a far
+view; a per-context `wbuffer:` check in every fps piece; Quake II dropped, since its GL context is 32-bit on
+this box; and three or more Z rounds, or ABAB, against drift.

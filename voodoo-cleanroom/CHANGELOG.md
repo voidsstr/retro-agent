@@ -12,7 +12,7 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
-## 0.1.106-wbuf16 candidate — `RETROGL_WBUFFER=1`, the chip's W-buffer at 16 bpp (2027-01-02, built, not yet on hardware)
+## 0.1.106-wbuf16 candidate — `RETROGL_WBUFFER=1`, the chip's W-buffer at 16 bpp (2027-01-02, built; first .124 capture INVALID - views without distance, see perf_0102/wbuf16)
 
 **The user's decision (2027-01-02):** build a W-buffer depth mode for 16-bit colour, OPT-IN (default
 off). It will be judged by hardware captures on `.124` and a later comparison against llvmpipe.

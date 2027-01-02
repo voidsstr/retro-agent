@@ -1,0 +1,25 @@
+W-buffer step (box state deployed): Z = 0.1.106-wbuf16 584e701b, W = the same + RETROGL_WBUFFER=1, A = 0.1.106-pgo124h 5599d4d2 (reference frame)
+fps (timed runs, 1024x768x16):
+  q3_16  Z 152.8 156        W 161.3 160.1      W-Z  +4.08 %  S1 W mean >= Z mean x 0.97
+  rt16   Z 99.5 93.3        W 104.5 80.4       W-Z  -4.10 %  S1 W mean >= Z mean x 0.97
+  q2_16  Z 168 173.5        W 173.5 173.4      W-Z  +1.58 %  S1 W mean >= Z mean x 0.97
+frames (pixels differing): q2a_ZW 50, q2a_ZZ 63, q3a_ZA 30, q3a_ZW 69, q3a_ZZ 27, q3b_ZW 103, q3b_ZZ 0, rta_ZW 3287, rta_ZZ 1001, rtb_ZW 3316, rtb_ZZ 0
+usable views: q3b
+note: q2a: shot q2a_Z is not still (the frame moved between its two captures)
+note: q2a: shot q2a_W is not still (the frame moved between its two captures)
+note: q2a: shot q2a_Zr is not still (the frame moved between its two captures)
+PROBLEMS:
+  P3 fps_w1: arm W logged 'wbuffer: RETROGL_WBUFFER=1 (fxwbuf.h) - this context's depth is not 16 bits: the Z-buffer (depth 24 bits, colour 32, Gli'
+  P3 fps_w2: arm W logged 'wbuffer: RETROGL_WBUFFER=1 (fxwbuf.h) - this context's depth is not 16 bits: the Z-buffer (depth 24 bits, colour 32, Gli'
+  P3 shot q2a_W: arm W logged 'wbuffer: RETROGL_WBUFFER=1 (fxwbuf.h) - this context's depth is not 16 bits: the Z-buffer (depth 24 bits, colour 32, Gli'
+  P6 rt16: Z2 93.3 vs Z1 99.5 (-6.23 %, > 3 %): the box drifted
+  P6 q2_16: Z2 173.5 vs Z1 168.0 (+3.27 %, > 3 %): the box drifted
+  P7 shot q3a_Z is not still (the frame moved between its two captures)
+  P7 shot q3a_W is not still (the frame moved between its two captures)
+  P7 shot q3a_Zr is not still (the frame moved between its two captures)
+  P7 shot q3a_A is not still (the frame moved between its two captures)
+  P7 shot rta_W is not still (the frame moved between its two captures)
+  P7 the control rta Z vs Zr differs by 1001 px (> 1000): 'same' cannot be told
+  P7 shot rtb_W is not still (the frame moved between its two captures)
+  P7 shot rtb_Zr is not still (the frame moved between its two captures)
+RESULT: INVALID

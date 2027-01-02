@@ -1,0 +1,142 @@
+dll ok: 5599d4d24d7e7fbc561f6a105bb03372 opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll
+dll ok: 584e701bb8005cf5d671eda99e1ad0a5 opengl32_retail_v0.1.106-wbuf16_584e701b.dll
+dll ok: aa5b20e20f4d8e4e973c2073b158aa31 opengl32_retail_v0.1.100.dll
+plan OK: 4 pieces, 16 shots
+gatesum.py selftest OK
+hwmhz.py, games_gone.py, boxbusy.py selftests OK
+cells_fps_z1.json: accepted by v56k_aa_round.py --dry-run (6 cells, arm Z)
+cells_fps_w1.json: accepted by v56k_aa_round.py --dry-run (6 cells, arm W)
+cells_fps_z2.json: accepted by v56k_aa_round.py --dry-run (6 cells, arm Z)
+cells_fps_w2.json: accepted by v56k_aa_round.py --dry-run (6 cells, arm W)
+wbshot.py takes every shot of shots.txt
+start 2027-01-02 06:13:08
+06:14:08 192.168.1.124: look 2: idle (2 of 2 in a row)
+192.168.1.124: IDLE (two looks in a row) - last look: IDLE - 20 processes, every one background; the focus is on the agent's own console, minimized
+held until 2027-01-02 14:14:08
+cpu.mhz 2004 >= 1950
+C:\WINDOWS\system32\glide3x.dll: 1a9c053b ok
+C:\WINDOWS\system32\retroicd.dll: 5599d4d2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d2 ok
+BOX STATE: as found
+box state deployed: every arm runs over its system32 glide3x (never written here); ICD 5599d4d2 goes back at the end
+system ICD before: 5599d4d24d7e7fbc561f6a105bb03372
+system ICD now:    584e701bb8005cf5d671eda99e1ad0a5 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372 -> 584e701bb8005cf5d671eda99e1ad0a5 - OK
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372 -> 584e701bb8005cf5d671eda99e1ad0a5 - OK
+== piece fps_z1 06:14:13: arm Z (safe-reboot)
+[06:19:56]   [1/6] q3_16_warm     quake3:retrogl  1024x768x16  156.9 fps
+[06:20:31]   [2/6] q3_16_z1       quake3:retrogl  1024x768x16  152.8 fps
+[06:21:27]   [3/6] rt16_warm      rtcw:retrogl    1024x768x16  101.9 fps
+[06:22:15]   [4/6] rt16_z1        rtcw:retrogl    1024x768x16  99.5 fps
+[06:22:52]   [5/6] q2_16_warm     quake2:retrogl  1024x768x16  170.7 fps
+[06:23:20]   [6/6] q2_16_z1       quake2:retrogl  1024x768x16  168.0 fps
+      1 wbuffer: RETROGL_WBUFFER=0 (fxwbuf.h) - the Z-buffer (0.1.106) (depth 24 bits, colour 32, Glide 32 bpp, fsaa 1)
+== piece fps_w1 06:23:21: arm W --no-reboot
+[06:24:03]   [1/6] q3_16_warm     quake3:retrogl  1024x768x16  158.4 fps
+[06:24:38]   [2/6] q3_16_w1       quake3:retrogl  1024x768x16  161.3 fps
+[06:25:24]   [3/6] rt16_warm      rtcw:retrogl    1024x768x16  104.1 fps
+[06:26:10]   [4/6] rt16_w1        rtcw:retrogl    1024x768x16  104.5 fps
+[06:26:47]   [5/6] q2_16_warm     quake2:retrogl  1024x768x16  170.3 fps
+[06:27:15]   [6/6] q2_16_w1       quake2:retrogl  1024x768x16  173.5 fps
+      1 wbuffer: RETROGL_WBUFFER=1 (fxwbuf.h) - this context's depth is not 16 bits: the Z-buffer (depth 24 bits, colour 32, Glide 32 bpp, fsaa 1)
+== piece fps_z2 06:27:16: arm Z --no-reboot
+[06:27:58]   [1/6] q3_16_warm     quake3:retrogl  1024x768x16  155.6 fps
+[06:28:33]   [2/6] q3_16_z2       quake3:retrogl  1024x768x16  156.0 fps
+[06:29:22]   [3/6] rt16_warm      rtcw:retrogl    1024x768x16  90.7 fps
+[06:30:07]   [4/6] rt16_z2        rtcw:retrogl    1024x768x16  93.3 fps
+[06:30:45]   [5/6] q2_16_warm     quake2:retrogl  1024x768x16  166.8 fps
+[06:31:13]   [6/6] q2_16_z2       quake2:retrogl  1024x768x16  173.5 fps
+      1 wbuffer: RETROGL_WBUFFER=0 (fxwbuf.h) - the Z-buffer (0.1.106) (depth 24 bits, colour 32, Glide 32 bpp, fsaa 1)
+== piece fps_w2 06:31:14: arm W --no-reboot
+[06:31:56]   [1/6] q3_16_warm     quake3:retrogl  1024x768x16  161.2 fps
+[06:32:31]   [2/6] q3_16_w2       quake3:retrogl  1024x768x16  160.1 fps
+[06:33:20]   [3/6] rt16_warm      rtcw:retrogl    1024x768x16  109.2 fps
+[06:34:09]   [4/6] rt16_w2        rtcw:retrogl    1024x768x16  80.4 fps
+[06:34:45]   [5/6] q2_16_warm     quake2:retrogl  1024x768x16  170.3 fps
+[06:35:13]   [6/6] q2_16_w2       quake2:retrogl  1024x768x16  173.4 fps
+      1 wbuffer: RETROGL_WBUFFER=1 (fxwbuf.h) - this context's depth is not 16 bits: the Z-buffer (depth 24 bits, colour 32, Glide 32 bpp, fsaa 1)
+== shot q3a_Z 06:35:14: arm Z quake3 --at 300
+still: False still_rows: False 15 7d6b89f4089cf6a1927557e2d3e94a2f 2182a10635317bc178dd208898fa0438
+== shot q3a_W 06:36:08: arm W quake3 --at 300
+still: False still_rows: False 21 9931627486a5de1614526152c477e6fe 098ff6f0641f7bee779b348b1752d817
+== shot q3a_Zr 06:37:02: arm Z quake3 --at 300
+still: False still_rows: False 14 5031e3f4c14e0d0317c10687b2905d13 4fee56fda33875347ba57fd426983549
+== shot q3b_Z 06:37:55: arm Z quake3 --at 900
+still: True still_rows: True None 6e1259ce42ba03e6df34599116f407c5 6e1259ce42ba03e6df34599116f407c5
+== shot q3b_W 06:38:49: arm W quake3 --at 900
+still: True still_rows: True None 0dc9b0220123b0010f8458a1a43ae938 0dc9b0220123b0010f8458a1a43ae938
+== shot q3b_Zr 06:39:43: arm Z quake3 --at 900
+still: True still_rows: True None 6e1259ce42ba03e6df34599116f407c5 6e1259ce42ba03e6df34599116f407c5
+== shot rta_Z 06:40:37: arm Z rtcw --at 300
+still: False still_rows: True 11 b93a3b9247f64311136fe91acb55b144 00e16e3c05031cb33a8a61875b8a0931
+== shot rta_W 06:41:51: arm W rtcw --at 300
+still: False still_rows: False 13 4f1fe26b4532aab7707a211200871926 6cc3f460f1d1d5c22e18a77a4a5a91cd
+== shot rta_Zr 06:43:11: arm Z rtcw --at 300
+still: False still_rows: True 16 c3fea6906f116937a4b4cfa28a89b2bc bc3d341493215127d3b7e3f951934230
+== shot rtb_Z 06:44:35: arm Z rtcw --at 600
+still: False still_rows: True 13 840c6aa1656fd60e71aed9b607cd52a0 085f41979b0f96851b263d465f574322
+== shot rtb_W 06:46:01: arm W rtcw --at 600
+still: False still_rows: False 12 0dbfbc5143c8fec68b110c1277460ce0 9521249a201ea3f9d706aaa63a24f40c
+== shot rtb_Zr 06:47:19: arm Z rtcw --at 600
+still: False still_rows: False 12 fa91c5de7a15c5d0c82d877138959969 676aff717c929e2bc0c5d194c78f0989
+== shot q2a_Z 06:48:46: arm Z quake2 --at 200
+still: False still_rows: False 6 a47878c5f0540607b5003880e03bbbd0 d56a8a79914178456aa7e6e8b44a655f
+== shot q2a_W 06:50:56: arm W quake2 --at 200
+still: False still_rows: False 7 c701146fa6e7840911e9537cff657776 bd3d9a38bec5c76938fd55b690aad2a7
+== shot q2a_Zr 06:53:04: arm Z quake2 --at 200
+still: False still_rows: False 6 35986cf9bec96b52a48d8452ace3bb38 528e6ca1d747b4ab9e75f3482c9dbf43
+system ICD before: 584e701bb8005cf5d671eda99e1ad0a5
+system ICD now:    5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 584e701bb8005cf5d671eda99e1ad0a5 -> 5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake2Complete\retrogl.dll: 584e701bb8005cf5d671eda99e1ad0a5 -> 5599d4d24d7e7fbc561f6a105bb03372 - OK
+== shot q3a_A 06:55:17: arm A quake3 --at 300
+still: False still_rows: False 13 6dcca3eafb30f0c671a0a5bc25a5ee72 b915d81414dcdce4add6ec5a47124f35
+q3a_Z vs q3a_W: 69 pixel(s) differ in 27 of 736 rows compared (1024x768; 15 and 21 rows left out as flip races); first rows 154, 155, 171, 172, 187, 188, 204, 205
+q3a_Z vs q3a_Zr: 27 pixel(s) differ in 2 of 740 rows compared (1024x768; 15 and 14 rows left out as flip races); first rows 0, 13
+q3a_Z vs q3a_A: 30 pixel(s) differ in 1 of 740 rows compared (1024x768; 15 and 13 rows left out as flip races); first rows 24
+q3b_Z vs q3b_W: 103 pixel(s) differ in 89 of 768 rows compared (1024x768; 0 and 0 rows left out as flip races); first rows 86, 87, 89, 90, 227, 229, 230, 231
+q3b_Z vs q3b_Zr: 0 pixel(s) differ in 0 of 768 rows compared (1024x768; 0 and 0 rows left out as flip races)
+rta_Z vs rta_W: 3287 pixel(s) differ in 289 of 744 rows compared (1024x768; 11 and 13 rows left out as flip races); first rows 165, 173, 174, 175, 176, 177, 178, 179
+rta_Z vs rta_Zr: 1001 pixel(s) differ in 1 of 743 rows compared (1024x768; 11 and 16 rows left out as flip races); first rows 576
+rtb_Z vs rtb_W: 3316 pixel(s) differ in 285 of 744 rows compared (1024x768; 13 and 12 rows left out as flip races); first rows 165, 173, 174, 175, 176, 177, 178, 179
+rtb_Z vs rtb_Zr: 0 pixel(s) differ in 0 of 745 rows compared (1024x768; 13 and 12 rows left out as flip races)
+q2a_Z vs q2a_W: 50 pixel(s) differ in 6 of 761 rows compared (1024x768; 6 and 7 rows left out as flip races); first rows 739, 740, 741, 742, 743, 744
+q2a_Z vs q2a_Zr: 63 pixel(s) differ in 6 of 762 rows compared (1024x768; 6 and 6 rows left out as flip races); first rows 739, 740, 741, 742, 743, 744
+== put back 06:56:11: ICD 5599d4d2
+no game that loads the ICD is running
+system ICD before: 5599d4d24d7e7fbc561f6a105bb03372
+system ICD now:    5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372
+box back as found (deployed)
+W-buffer step (box state deployed): Z = 0.1.106-wbuf16 584e701b, W = the same + RETROGL_WBUFFER=1, A = 0.1.106-pgo124h 5599d4d2 (reference frame)
+fps (timed runs, 1024x768x16):
+  q3_16  Z 152.8 156        W 161.3 160.1      W-Z  +4.08 %  S1 W mean >= Z mean x 0.97
+  rt16   Z 99.5 93.3        W 104.5 80.4       W-Z  -4.10 %  S1 W mean >= Z mean x 0.97
+  q2_16  Z 168 173.5        W 173.5 173.4      W-Z  +1.58 %  S1 W mean >= Z mean x 0.97
+frames (pixels differing): q2a_ZW 50, q2a_ZZ 63, q3a_ZA 30, q3a_ZW 69, q3a_ZZ 27, q3b_ZW 103, q3b_ZZ 0, rta_ZW 3287, rta_ZZ 1001, rtb_ZW 3316, rtb_ZZ 0
+usable views: q3b
+note: q2a: shot q2a_Z is not still (the frame moved between its two captures)
+note: q2a: shot q2a_W is not still (the frame moved between its two captures)
+note: q2a: shot q2a_Zr is not still (the frame moved between its two captures)
+PROBLEMS:
+  P3 fps_w1: arm W logged 'wbuffer: RETROGL_WBUFFER=1 (fxwbuf.h) - this context's depth is not 16 bits: the Z-buffer (depth 24 bits, colour 32, Gli'
+  P3 fps_w2: arm W logged 'wbuffer: RETROGL_WBUFFER=1 (fxwbuf.h) - this context's depth is not 16 bits: the Z-buffer (depth 24 bits, colour 32, Gli'
+  P3 shot q2a_W: arm W logged 'wbuffer: RETROGL_WBUFFER=1 (fxwbuf.h) - this context's depth is not 16 bits: the Z-buffer (depth 24 bits, colour 32, Gli'
+  P6 rt16: Z2 93.3 vs Z1 99.5 (-6.23 %, > 3 %): the box drifted
+  P6 q2_16: Z2 173.5 vs Z1 168.0 (+3.27 %, > 3 %): the box drifted
+  P7 shot q3a_Z is not still (the frame moved between its two captures)
+  P7 shot q3a_W is not still (the frame moved between its two captures)
+  P7 shot q3a_Zr is not still (the frame moved between its two captures)
+  P7 shot q3a_A is not still (the frame moved between its two captures)
+  P7 shot rta_W is not still (the frame moved between its two captures)
+  P7 the control rta Z vs Zr differs by 1001 px (> 1000): 'same' cannot be told
+  P7 shot rtb_W is not still (the frame moved between its two captures)
+  P7 shot rtb_Zr is not still (the frame moved between its two captures)
+RESULT: INVALID
+end 2027-01-02 06:56:15 (gatesum rc 2)
+hold released
