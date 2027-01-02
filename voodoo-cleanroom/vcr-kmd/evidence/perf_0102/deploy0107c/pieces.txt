@@ -1,0 +1,5 @@
+# <round> <arm A|B> <reboot 1|0> <cells file>: one clean boot (a1 safe-reboots), then --no-reboot
+a1 A 1 cells_a1.json
+b1 B 0 cells_b1.json
+a2 A 0 cells_a2.json
+b2 B 0 cells_b2.json

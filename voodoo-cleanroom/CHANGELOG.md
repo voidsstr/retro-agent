@@ -136,6 +136,20 @@ against 0.1.107-pgo124h `db0685a6`, and against it with `RETROGL_TRILINEAR=0`. I
 trilinear cells and compares frozen frames. The frames should show that the dither reaches the chip, and
 that the opt-out gives 0.1.106's picture. Its README holds the decision rules.
 
+**Deploy (not deployed yet):**
+- Step 1, `perf_0102/deploy0107/` (05:39-06:11), ROLLED BACK: two bilinear cells missed floors from an
+  earlier boot by 0.1 fps.
+- Step 2, `perf_0102/deploy0107b/` (06:57-09:07), paired A1 B1 A2 B2 in one boot. Every floor was met:
+  - Quake II x32 -8.03 % (175.2 vs 161.1), against the 10 % trilinear allowance;
+  - Quake III x16 +0.02 %, x32 -0.59 %;
+  - RtCW x16 +3.2 %;
+  - TSE +0.2 %;
+  - UT99 Glide control +0.1 %.
+
+  It was still INVALID on I6: one RtCW baseline run read 94.5 against 106, and A1/A2 were 5.3 % apart.
+  It ROLLED BACK.
+- Step 3, `perf_0102/deploy0107c/`, is the same step run again unchanged.
+
 ## 2027-01-02 - ICD 0.1.106-pgo124h + Glide 094k are `.124`'s system drivers (clean-room lane)
 
 - User decision 2026-12-29 (remaining-work items 1 and 15). `deploy0106pgo` ran 2027-01-02 00:32-01:04 with the

@@ -1,0 +1,12 @@
+ICD 0.1.107-pgo124h deploy, paired in one boot: A 5599d4d2 (A1, A2) vs B db0685a6 (B1, B2); r1 r2 per round
+archived texture modes: {"q2": "GL_LINEAR_MIPMAP_LINEAR", "q3": "GL_LINEAR_MIPMAP_LINEAR", "rt16": "GL_LINEAR_MIPMAP_LINEAR", "cs": ""}
+  title              A1            A2            B1            B2  mean A  mean B     B-A  mode -> rule
+  tse         54.4 54.4     54.4 54.5     55.2 55.2     55.4 55.3   54.80   54.90  +0.18%  no mode (none recorded) -> B >= A x 0.98
+  rt16       106.5 94.5   106.2 106.7   105.2 106.5   106.7 106.4  103.17  106.50  +3.22%  GL_LINEAR_MIPMAP_NEAREST (row) -> B >= A x 0.98
+  q3_16     164.6 158.9   164.6 161.8   164.7 161.5   164.8 158.6  162.43  162.45  +0.02%  GL_LINEAR_MIPMAP_NEAREST (row) -> B >= A x 0.98
+  q3_32     123.2 123.0   122.0 121.7   123.2 123.0   123.0 122.8  123.10  122.38  -0.59%  GL_LINEAR_MIPMAP_NEAREST (row) -> B >= A x 0.98
+  cs          69.6 76.3     75.5 74.3     87.9 58.6   102.5 138.5   73.10   97.70 +33.65%  reported only
+  ut          65.8 65.4     65.8 65.5     65.8 65.2     65.6 65.5   65.55   65.60  +0.08%  I5 control (no ICD): |B-A| <= 3 %
+  q2        175.2 175.1   161.0 161.2   175.2 175.3   161.2 161.1  175.20  161.12  -8.03%  GL_LINEAR_MIPMAP_LINEAR (archived cfg) -> B >= A x 0.90
+PROBLEM I6 rt16: A1 100.5 vs A2 105.8 differ 5.32 % (> 3 %)
+RESULT: INVALID

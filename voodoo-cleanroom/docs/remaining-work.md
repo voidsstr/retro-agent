@@ -290,8 +290,11 @@ These are decisions, or verdicts that need someone looking at the CRT:
    its 7 % loss is the dither's known cost (`perf_0102/q2attrib/`). Deploy step 1 (`perf_0102/deploy0107/`, 05:39-06:11)
    read each title's archived mode (Quake II, III and RtCW all archive trilinear) and ROLLED BACK. Two
    bilinear cells missed floors of 1 % under the lower of two earlier runs, by 0.1 fps each (Quake III x16
-   162.7 vs 162.8, RtCW x16 101.7 vs 101.8). `.124` is back on 0.1.106-pgo124h. Next: a deploy with same-boot
-   paired floors.
+   162.7 vs 162.8, RtCW x16 101.7 vs 101.8). `.124` is back on 0.1.106-pgo124h. Step 2 (`perf_0102/deploy0107b/`,
+   06:57-09:07) paired A and B in one boot. Every floor was met (Quake II -8.0 % against the 10 % trilinear
+   allowance; bilinear titles -0.6 % to +3.2 %), but the run was INVALID: one RtCW baseline run read 94.5
+   against 106, putting A1 and A2 5.3 % apart (rule I6). It rolled back to 0.1.106-pgo124h. Step 3
+   (`perf_0102/deploy0107c/`) runs it again unchanged.
 5. **Picture verdicts at the CRT:**
    - the quincunx AA filters (AAF rounds 4-6);
    - **the video filter under 4x AA** (`vcr-kmd/evidence/perf_1221/aafilt/README.md`). Below 1024 px, point

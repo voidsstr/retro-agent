@@ -1,0 +1,20 @@
+dll ok: db0685a67f7ca526e6b4404667665b00 opengl32_retail_v0.1.107-pgo124h_db0685a6.dll
+dll ok: 5599d4d24d7e7fbc561f6a105bb03372 opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll
+pairsum.py selftest OK (14 cases)
+texmodes.py selftest OK
+selftests OK: icd_sites, games_gone, boxbusy, hwmhz, pairsum, texmodes
+cells_a1.json: accepted by v56k_aa_round.py --dry-run (21 cells, arm A)
+cells_b1.json: accepted by v56k_aa_round.py --dry-run (21 cells, arm B)
+cells_a2.json: accepted by v56k_aa_round.py --dry-run (21 cells, arm A)
+cells_b2.json: accepted by v56k_aa_round.py --dry-run (21 cells, arm B)
+DRY (not run): boxbusy.py 192.168.1.124 --wait 7200 --every 60; deployhold hold 192.168.1.124 300 by 'deploy0107c run_deploy.sh pid 2349893'
+DRY (not run): hwmhz.py --out hwprofile.txt (cpu.mhz >= 1950 or not run)
+DRY (not run): box_state.py --glide 1a9c053b --icd 5599d4d2 > box_state_before.txt; local_glides.py
+DRY (not run): texmodes.py --out texmodes_before.txt --json texmodes.json (DOWNLOAD only)
+DRY (not run): icd_sites.py census --out census_before.json --backup /home/voidsstr/.retro-fleet/v5-builds/deploy0107c-backup (every site must be 5599d4d2); games_gone.py --mine none
+DRY (not run): round a1: games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,hl.exe,unrealtournament.exe,serioussam.exe; icd_sites.py deploy --icd opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll --want 5599d4d2; icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll v56k_aa_round.py --cfg 5 --no-shots (safe-reboot: the clean boot) --stop-on-cell-failure --cells-file cells_a1.json --outdir round_a1; icdlog fetch icdlog_a1.log
+DRY (not run): round b1: games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,hl.exe,unrealtournament.exe,serioussam.exe; icd_sites.py deploy --icd opengl32_retail_v0.1.107-pgo124h_db0685a6.dll --want db0685a6; icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll v56k_aa_round.py --cfg 5 --no-shots --no-reboot --stop-on-cell-failure --cells-file cells_b1.json --outdir round_b1; icdlog fetch icdlog_b1.log
+DRY (not run): round a2: games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,hl.exe,unrealtournament.exe,serioussam.exe; icd_sites.py deploy --icd opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll --want 5599d4d2; icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll v56k_aa_round.py --cfg 5 --no-shots --no-reboot --stop-on-cell-failure --cells-file cells_a2.json --outdir round_a2; icdlog fetch icdlog_a2.log
+DRY (not run): round b2: games_gone.py --mine quake2.exe,quake3.exe,wolfsp.exe,hl.exe,unrealtournament.exe,serioussam.exe; icd_sites.py deploy --icd opengl32_retail_v0.1.107-pgo124h_db0685a6.dll --want db0685a6; icdlog clear; V56K_CLEANROOM_ICD=opengl32_retail_v0.1.107-pgo124h_db0685a6.dll v56k_aa_round.py --cfg 5 --no-shots --no-reboot --stop-on-cell-failure --cells-file cells_b2.json --outdir round_b2; icdlog fetch icdlog_b2.log
+DRY (not run): pairsum.py voodoo-cleanroom/vcr-kmd/evidence/perf_0102/deploy0107c > pairsum.txt -> PASS: icd_sites.py check --want db0685a6 + box_state --icd db0685a6 | else icd_sites.py rollback (5599d4d2)
+DRY RUN OK
