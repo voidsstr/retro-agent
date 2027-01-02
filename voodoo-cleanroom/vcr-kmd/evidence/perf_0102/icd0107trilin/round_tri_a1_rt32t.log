@@ -1,0 +1,9 @@
+[02:59:47] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 2 timed cell(s), shots none
+[02:59:47]   the box is already held by icd0107trilin run_step.sh pid 1283723 until 2027-01-02 04:49:47 (not this round's hold)
+[02:59:47]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[03:00:54]   [1/2] rt32t_warm     rtcw:retrogl    1024x768x32  62.4 fps
+[03:02:00]   [2/2] rt32t_a1       rtcw:retrogl    1024x768x32  67.8 fps
+[03:02:01]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 397732 bytes
+[03:02:01] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_0102/icd0107trilin/round_tri_a1_rt32t/round.json
+[03:02:01]   rt32t_warm     1024x768x32  62.4
+[03:02:01]   rt32t_a1       1024x768x32  67.8

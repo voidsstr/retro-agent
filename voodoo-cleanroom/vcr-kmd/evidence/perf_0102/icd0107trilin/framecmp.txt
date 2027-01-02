@@ -1,0 +1,6 @@
+q3_A vs q3_B: 146630 pixel(s) differ in 702 of 735 rows compared (1024x768; 17 and 16 rows left out as flip races); first rows 2, 4, 5, 7, 8, 9, 10, 12
+q3_A vs q3_Ar: 12 pixel(s) differ in 1 of 740 rows compared (1024x768; 17 and 11 rows left out as flip races); first rows 19
+q3_A vs q3_Z: 0 pixel(s) differ in 0 of 740 rows compared (1024x768; 17 and 12 rows left out as flip races)
+q3_Ad vs q3_B: 0 pixel(s) differ in 0 of 740 rows compared (1024x768; 12 and 16 rows left out as flip races)
+rt_A vs rt_B: 29759 pixel(s) differ in 496 of 719 rows compared (1024x768; 19 and 35 rows left out as flip races); first rows 0, 1, 2, 3, 4, 5, 6, 7
+rt_A vs rt_Ar: 0 pixel(s) differ in 0 of 733 rows compared (1024x768; 19 and 18 rows left out as flip races)

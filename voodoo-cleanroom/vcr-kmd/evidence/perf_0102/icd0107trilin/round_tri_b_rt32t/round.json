@@ -1,0 +1,98 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2027-01-02T03:35:44",
+ "cells": [
+  {
+   "name": "rt32t_warm",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_textureMode=GL_LINEAR_MIPMAP_LINEAR",
+    "--cvar",
+    "r_ext_compressed_textures=1",
+    "--cvar",
+    "nextdemo=quit"
+   ],
+   "fps": 38.3,
+   "seconds": 67.9,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt32t_b1",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_textureMode=GL_LINEAR_MIPMAP_LINEAR",
+    "--cvar",
+    "r_ext_compressed_textures=1",
+    "--cvar",
+    "nextdemo=quit"
+   ],
+   "fps": 64.5,
+   "seconds": 59.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt32t_b2",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_textureMode=GL_LINEAR_MIPMAP_LINEAR",
+    "--cvar",
+    "r_ext_compressed_textures=1",
+    "--cvar",
+    "nextdemo=quit"
+   ],
+   "fps": 62.9,
+   "seconds": 67.8,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "autodeploy_hold": "held by icd0107trilin run_step.sh pid 1283723 until 2027-01-02 06:05:43 (not this round's hold)",
+ "gamesync_before": {
+  "state": "idle",
+  "current_title": "",
+  "elapsed_s": 0,
+  "files_written": 0,
+  "titles_done": 0,
+  "titles_total": 0
+ },
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2027-01-02T03:39:00",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2027-01-02T03:39:00"
+}

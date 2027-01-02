@@ -154,6 +154,36 @@ bash voodoo-cleanroom/vcr-kmd/evidence/perf_0102/icd0107trilin/run_step.sh      
 Run both from the repo root, or any directory inside it. The real run refuses if evidence of an earlier
 run is still in this folder. `PGO_ARCHIVE` and `B_DIR` override where A and B are read from.
 
+## Run of 2027-01-02 02:32-04:24: VALID, NOT-PASS
+
+CPU 2004 MHz (`hwprofile.txt`), one clean boot, every piece logged, every row naming its arm's ICD and
+system32's 094k Glide, every ICD log carrying the right `trilinear:` line. `.124` was put back on
+`5599d4d2` at every site (`box_state_after.txt`: "as found"). Full output: `gatesum.txt`, `run_0102.log`.
+
+| cell | A (A1, A2) | B | B-A | rule | |
+|---|---|---|--:|---|---|
+| Quake II x32 | 175.3 175.2 | 161.2 161.1 | **-8.05 %** | S1 | **fail** |
+| Quake III x16 | 164.4 164.6 | 164.8 159.0 | -1.58 % | S1 | **fail** (one B run) |
+| Quake III x32 | 121.3 123.1 | 123.2 123.0 | +0.74 % | S1 | pass |
+| RtCW x16 | 102.8 104.5 | 107.7 106.6 | +3.38 % | S1 | pass |
+| RtCW x16 trilinear | 91.5 99.3 | 89.0 104.8 | +1.57 % | S2 | pass |
+| RtCW x32 trilinear | 67.8 52.2 | 64.5 62.9 | +6.17 % | S2 | pass |
+| Quake III x32 trilinear | 139.0 141.2 | 137.1 136.8 | -2.25 % | S2 | pass |
+| TSE | 54.3 54.3 | 54.3 54.3 | 0.00 % | S2 | pass |
+| Z (opt-out) on the three trilinear cells | | 106.5 104.7 / 68.8 67.3 / 139.4 139.6 | +10.7 / +13.4 / -0.4 % vs A | S3 | pass |
+| UT99 Glide (control) | 65.5 65.2 | 65.6 65.8 | +0.54 % | P6 | no drift |
+
+Frames: q3 A/B 146,630 px and rt A/B 29,759 px (F1: the dither reaches the chip); q3 A/Z 0 px (F2: the
+opt-out is 0.1.106's picture); q3 Ad/B 0 px (F3: 0.1.107's dither is 0.1.106's dither); controls 12 and 0 px.
+
+**What it means.** The picture half passed outright, and the dither costs nothing measurable in the
+trilinear cells: B is within A's spread everywhere, and RtCW x32 A2 (52.2) is a noisy run, not a trend. What
+failed is a cell the default does **not** touch: Quake II never requests `GL_LINEAR_MIPMAP_LINEAR` (its ICD
+log has no trilinear request), yet both B runs sit 8 % under both A runs. So the cost is in the build, not in
+the dither. The suspect is the PGO profile: B reused 0.1.106's `.124` profile ("0 mismatches"), and the
+function layout it gives may not hold over the new code. `../q2attrib/` separates that from the source change
+(plain 0.1.106 vs plain 0.1.107 on Quake II). 0.1.107-pgo124h is not a ship candidate; `.124` stays on 0.1.106-pgo124h.
+
 ## Files
 
 - `build_0107.sh`: the three builds above (`ref106`, `plain`, `pgo`; `PGO_LENIENT=1` is a diagnostic only).

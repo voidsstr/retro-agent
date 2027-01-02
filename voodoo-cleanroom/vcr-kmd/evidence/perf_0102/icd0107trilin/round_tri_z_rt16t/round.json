@@ -1,0 +1,104 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2027-01-02T03:41:15",
+ "cells": [
+  {
+   "name": "rt16t_warm",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_textureMode=GL_LINEAR_MIPMAP_LINEAR",
+    "--cvar",
+    "r_ext_compressed_textures=1",
+    "--cvar",
+    "nextdemo=quit",
+    "--env",
+    "RETROGL_TRILINEAR=0"
+   ],
+   "fps": 106.9,
+   "seconds": 49.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16t_z1",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_textureMode=GL_LINEAR_MIPMAP_LINEAR",
+    "--cvar",
+    "r_ext_compressed_textures=1",
+    "--cvar",
+    "nextdemo=quit",
+    "--env",
+    "RETROGL_TRILINEAR=0"
+   ],
+   "fps": 106.5,
+   "seconds": 45.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "rt16t_z2",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_textureMode=GL_LINEAR_MIPMAP_LINEAR",
+    "--cvar",
+    "r_ext_compressed_textures=1",
+    "--cvar",
+    "nextdemo=quit",
+    "--env",
+    "RETROGL_TRILINEAR=0"
+   ],
+   "fps": 104.7,
+   "seconds": 47.4,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "autodeploy_hold": "held by icd0107trilin run_step.sh pid 1283723 until 2027-01-02 06:11:15 (not this round's hold)",
+ "gamesync_before": {
+  "state": "idle",
+  "current_title": "",
+  "elapsed_s": 0,
+  "files_written": 0,
+  "titles_done": 0,
+  "titles_total": 0
+ },
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2027-01-02T03:43:38",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2027-01-02T03:43:38"
+}

@@ -1,0 +1,20 @@
+ICD 0.1.107 gate (box state deployed): A 0.1.106-pgo124h 5599d4d2, B 0.1.107-pgo124h db0685a6, Z = B RETROGL_TRILINEAR=0
+fps (timed runs):
+  q2     A 175.3 175.2              B 161.2 161.1              B-A  -8.05 %  S1 B mean >= A min x 0.99
+  q3_16  A 164.4 164.6              B 164.8 159                B-A  -1.58 %  S1 B mean >= A min x 0.99
+  q3_32  A 121.3 123.1              B 123.2 123                B-A  +0.74 %  S1 B mean >= A min x 0.99
+  rt16   A 102.8 104.5              B 107.7 106.6              B-A  +3.38 %  S1 B mean >= A min x 0.99
+  rt16t  A 91.5 99.3                B 89 104.8                 B-A  +1.57 %  S2 B mean >= A mean x 0.90
+  rt32t  A 67.8 52.2                B 64.5 62.9                B-A  +6.17 %  S2 B mean >= A mean x 0.90
+  q3t32  A 139 141.2                B 137.1 136.8              B-A  -2.25 %  S2 B mean >= A mean x 0.90
+  tse    A 54.3 54.3                B 54.3 54.3                B-A  +0.00 %  S2 B mean >= A mean x 0.90
+  rt16t  A 91.5 99.3                Z 106.5 104.7              Z-A +10.69 %  S3 Z mean >= A min x 0.99
+  rt32t  A 67.8 52.2                Z 68.8 67.3                Z-A +13.42 %  S3 Z mean >= A min x 0.99
+  q3t32  A 139 141.2                Z 139.4 139.6              Z-A  -0.43 %  S3 Z mean >= A min x 0.99
+  cs     A 85.6 72.5                B 85.7 95.4                B-A +14.55 %  reported only
+  ut     A 65.5 65.2                B 65.6 65.8                B-A  +0.54 %  P6 control (no ICD)
+frames (pixels differing): q3_ab 146630, q3_aa 12, q3_az 0, q3_db 0, rt_ab 29759, rt_aa 0
+ANSWER: NOT-PASS
+  S1 q2: B mean 161.15 < A min 175.2 x 0.99
+  S1 q3_16: B mean 161.90 < A min 164.4 x 0.99
+RESULT: VALID, NOT-PASS

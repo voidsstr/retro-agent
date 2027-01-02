@@ -12,7 +12,7 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
-## 0.1.107 — `RETROGL_TRILINEAR=dither` is the default (2027-01-02, built, not yet gated on hardware)
+## 0.1.107 — `RETROGL_TRILINEAR=dither` is the default (2027-01-02, built; the gate ran VALID, NOT-PASS)
 
 **The user's decision (2027-01-02):** the chip's LOD dither becomes the default for every GL
 `*_MIPMAP_LINEAR` texture. It costs 1.5 % to 8.6 % on `.124` (perf_1219/trilin, 0.1.101-cull3) and
@@ -67,7 +67,11 @@ are setup-time code. If the gate shows a cost there, retrain on `.124`. The plai
 - `tests/python/test_icd_trilin_default_source.py` checks the pin against the branch and checks every
   changed line.
 
-**Gate (prepared, not run):** `vcr-kmd/evidence/perf_0102/icd0107trilin/` A/Bs 0.1.106-pgo124h `5599d4d2`
+**Gate (RUN 2027-01-02 02:32-04:24: VALID, NOT-PASS):** the picture rules passed (the dither reaches the
+chip, q3 A/B 146,630 px; the opt-out is 0.1.106's frame, 0 px) and the dither costs nothing measurable in
+the trilinear cells. Quake II x32 - which never asks for trilinear - fell 8.05 % (161.2 vs 175.3), so the
+cost is the build, most likely the reused PGO profile; `perf_0102/q2attrib/` attributes it.
+`vcr-kmd/evidence/perf_0102/icd0107trilin/` A/Bs 0.1.106-pgo124h `5599d4d2`
 against 0.1.107-pgo124h `db0685a6`, and against it with `RETROGL_TRILINEAR=0`. It runs the smoke and
 trilinear cells and compares frozen frames. The frames should show that the dither reaches the chip, and
 that the opt-out gives 0.1.106's picture. Its README holds the decision rules.

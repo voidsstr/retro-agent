@@ -1,0 +1,244 @@
+dll ok: 5599d4d24d7e7fbc561f6a105bb03372 opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll
+dll ok: db0685a67f7ca526e6b4404667665b00 opengl32_retail_v0.1.107-pgo124h_db0685a6.dll
+dll ok: aa5b20e20f4d8e4e973c2073b158aa31 opengl32_retail_v0.1.100.dll
+plan OK: 15 pieces
+gatesum.py selftest OK
+hwmhz.py, games_gone.py, boxbusy.py selftests OK
+cells_smoke_a1.json: accepted by v56k_aa_round.py --dry-run (14 cells, arm A)
+cells_tri_a1_rt16t.json: accepted by v56k_aa_round.py --dry-run (2 cells, arm A)
+cells_tri_a1_rt32t.json: accepted by v56k_aa_round.py --dry-run (2 cells, arm A)
+cells_tri_a1_q3t32.json: accepted by v56k_aa_round.py --dry-run (2 cells, arm A)
+cells_smoke_b.json: accepted by v56k_aa_round.py --dry-run (21 cells, arm B)
+cells_tri_b_rt16t.json: accepted by v56k_aa_round.py --dry-run (3 cells, arm B)
+cells_tri_b_rt32t.json: accepted by v56k_aa_round.py --dry-run (3 cells, arm B)
+cells_tri_b_q3t32.json: accepted by v56k_aa_round.py --dry-run (3 cells, arm B)
+cells_tri_z_rt16t.json: accepted by v56k_aa_round.py --dry-run (3 cells, arm Z)
+cells_tri_z_rt32t.json: accepted by v56k_aa_round.py --dry-run (3 cells, arm Z)
+cells_tri_z_q3t32.json: accepted by v56k_aa_round.py --dry-run (3 cells, arm Z)
+cells_smoke_a2.json: accepted by v56k_aa_round.py --dry-run (14 cells, arm A)
+cells_tri_a2_rt16t.json: accepted by v56k_aa_round.py --dry-run (2 cells, arm A)
+cells_tri_a2_rt32t.json: accepted by v56k_aa_round.py --dry-run (2 cells, arm A)
+cells_tri_a2_q3t32.json: accepted by v56k_aa_round.py --dry-run (2 cells, arm A)
+trishot.py (through xshot.py) takes every option the shots pass
+start 2027-01-02 02:32:16
+02:33:16 192.168.1.124: look 2: idle (2 of 2 in a row)
+192.168.1.124: IDLE (two looks in a row) - last look: IDLE - 21 processes, every one background; the screensaver runs (ssstars.scr)
+held until 2027-01-02 10:33:16
+cpu.mhz 2004 >= 1950
+C:\WINDOWS\system32\glide3x.dll: 1a9c053b ok
+C:\WINDOWS\system32\retroicd.dll: 5599d4d2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d2 ok
+BOX STATE: as found
+box state deployed: every arm runs over its system32 glide3x (never written here); ICD 5599d4d2 goes back at the end
+system ICD before: 5599d4d24d7e7fbc561f6a105bb03372
+system ICD now:    5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372
+== piece smoke_a1 02:33:20: arm A 5599d4d2 (safe-reboot)
+[02:41:56]   [1/14] tse_warm       serioussam2:opengl-speed 1024x768x32  53.1 fps
+[02:45:36]   [2/14] tse_a1         serioussam2:opengl-speed 1024x768x32  54.3 fps
+[02:46:27]   [3/14] rt16_warm      rtcw:retrogl    1024x768x16  104.1 fps
+[02:47:13]   [4/14] rt16_a1        rtcw:retrogl    1024x768x16  102.8 fps
+[02:47:57]   [5/14] q3_16_warm     quake3:retrogl  1024x768x16  160.4 fps
+[02:48:32]   [6/14] q3_16_a1       quake3:retrogl  1024x768x16  164.4 fps
+[02:49:07]   [7/14] q3_32_warm     quake3:retrogl  1024x768x32  123.0 fps
+[02:49:42]   [8/14] q3_32_a1       quake3:retrogl  1024x768x32  121.3 fps
+[02:50:43]   [9/14] cs_warm        cs16            1024x768x32  51.2 fps
+[02:51:30]   [10/14] cs_a1          cs16            1024x768x32  85.6 fps
+[02:54:18]   [11/14] ut_warm        ut99:glide      1024x768x16  65.8 fps
+[02:57:07]   [12/14] ut_a1          ut99:glide      1024x768x16  65.5 fps
+[02:57:42]   [13/14] q2_warm        quake2:retrogl  1024x768x32  172.9 fps
+[02:58:11]   [14/14] q2_a1          quake2:retrogl  1024x768x32  175.3 fps
+      1 trilinear: RETROGL_TRILINEAR=0 (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn from the nearest mip level
+== piece tri_a1_rt16t 02:58:11: arm A 5599d4d2 --no-reboot
+[02:59:01]   [1/2] rt16t_warm     rtcw:retrogl    1024x768x16  105.0 fps
+[02:59:47]   [2/2] rt16t_a1       rtcw:retrogl    1024x768x16  91.5 fps
+      1 trilinear: RETROGL_TRILINEAR=0 (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn from the nearest mip level
+== piece tri_a1_rt32t 02:59:47: arm A 5599d4d2 --no-reboot
+[03:00:54]   [1/2] rt32t_warm     rtcw:retrogl    1024x768x32  62.4 fps
+[03:02:00]   [2/2] rt32t_a1       rtcw:retrogl    1024x768x32  67.8 fps
+      1 trilinear: RETROGL_TRILINEAR=0 (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn from the nearest mip level
+== piece tri_a1_q3t32 03:02:01: arm A 5599d4d2 --no-reboot
+[03:02:52]   [1/2] q3t32_warm     quake3:retrogl  1024x768x32  138.7 fps
+[03:03:33]   [2/2] q3t32_a1       quake3:retrogl  1024x768x32  139.0 fps
+      1 trilinear: RETROGL_TRILINEAR=0 (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn from the nearest mip level
+system ICD before: 5599d4d24d7e7fbc561f6a105bb03372
+system ICD now:    db0685a67f7ca526e6b4404667665b00 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372 -> db0685a67f7ca526e6b4404667665b00 - OK
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372 -> db0685a67f7ca526e6b4404667665b00 - OK
+== piece smoke_b 03:03:37: arm B db0685a6 --no-reboot
+[03:07:18]   [1/21] tse_warm       serioussam2:opengl-speed 1024x768x32  54.3 fps
+[03:11:02]   [2/21] tse_b1         serioussam2:opengl-speed 1024x768x32  54.3 fps
+[03:14:54]   [3/21] tse_b2         serioussam2:opengl-speed 1024x768x32  54.3 fps
+[03:15:42]   [4/21] rt16_warm      rtcw:retrogl    1024x768x16  104.1 fps
+[03:16:30]   [5/21] rt16_b1        rtcw:retrogl    1024x768x16  107.7 fps
+[03:17:16]   [6/21] rt16_b2        rtcw:retrogl    1024x768x16  106.6 fps
+[03:18:00]   [7/21] q3_16_warm     quake3:retrogl  1024x768x16  163.7 fps
+[03:18:35]   [8/21] q3_16_b1       quake3:retrogl  1024x768x16  164.8 fps
+[03:19:11]   [9/21] q3_16_b2       quake3:retrogl  1024x768x16  159.0 fps
+[03:19:46]   [10/21] q3_32_warm     quake3:retrogl  1024x768x32  121.6 fps
+[03:20:21]   [11/21] q3_32_b1       quake3:retrogl  1024x768x32  123.2 fps
+[03:20:57]   [12/21] q3_32_b2       quake3:retrogl  1024x768x32  123.0 fps
+[03:21:52]   [13/21] cs_warm        cs16            1024x768x32  53.5 fps
+[03:22:39]   [14/21] cs_b1          cs16            1024x768x32  85.7 fps
+[03:23:21]   [15/21] cs_b2          cs16            1024x768x32  95.4 fps
+[03:26:07]   [16/21] ut_warm        ut99:glide      1024x768x16  65.5 fps
+[03:28:54]   [17/21] ut_b1          ut99:glide      1024x768x16  65.6 fps
+[03:31:40]   [18/21] ut_b2          ut99:glide      1024x768x16  65.8 fps
+[03:32:16]   [19/21] q2_warm        quake2:retrogl  1024x768x32  158.8 fps
+[03:32:45]   [20/21] q2_b1          quake2:retrogl  1024x768x32  161.2 fps
+[03:33:13]   [21/21] q2_b2          quake2:retrogl  1024x768x32  161.1 fps
+      1 trilinear: RETROGL_TRILINEAR=dither (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn with the chip's LOD dither
+== piece tri_b_rt16t 03:33:14: arm B db0685a6 --no-reboot
+[03:34:04]   [1/3] rt16t_warm     rtcw:retrogl    1024x768x16  100.0 fps
+[03:34:54]   [2/3] rt16t_b1       rtcw:retrogl    1024x768x16  89.0 fps
+[03:35:42]   [3/3] rt16t_b2       rtcw:retrogl    1024x768x16  104.8 fps
+      1 trilinear: RETROGL_TRILINEAR=dither (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn with the chip's LOD dither
+== piece tri_b_rt32t 03:35:43: arm B db0685a6 --no-reboot
+[03:36:52]   [1/3] rt32t_warm     rtcw:retrogl    1024x768x32  38.3 fps
+[03:37:51]   [2/3] rt32t_b1       rtcw:retrogl    1024x768x32  64.5 fps
+[03:38:59]   [3/3] rt32t_b2       rtcw:retrogl    1024x768x32  62.9 fps
+      1 trilinear: RETROGL_TRILINEAR=dither (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn with the chip's LOD dither
+== piece tri_b_q3t32 03:39:00: arm B db0685a6 --no-reboot
+[03:39:51]   [1/3] q3t32_warm     quake3:retrogl  1024x768x32  135.9 fps
+[03:40:32]   [2/3] q3t32_b1       quake3:retrogl  1024x768x32  137.1 fps
+[03:41:13]   [3/3] q3t32_b2       quake3:retrogl  1024x768x32  136.8 fps
+      1 trilinear: RETROGL_TRILINEAR=dither (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn with the chip's LOD dither
+system ICD before: db0685a67f7ca526e6b4404667665b00
+system ICD now:    db0685a67f7ca526e6b4404667665b00 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: db0685a67f7ca526e6b4404667665b00
+C:\Games\Quake2Complete\retrogl.dll: db0685a67f7ca526e6b4404667665b00
+== piece tri_z_rt16t 03:41:15: arm Z db0685a6 --no-reboot
+[03:42:04]   [1/3] rt16t_warm     rtcw:retrogl    1024x768x16  106.9 fps
+[03:42:50]   [2/3] rt16t_z1       rtcw:retrogl    1024x768x16  106.5 fps
+[03:43:37]   [3/3] rt16t_z2       rtcw:retrogl    1024x768x16  104.7 fps
+      1 trilinear: RETROGL_TRILINEAR=0 (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn from the nearest mip level
+== piece tri_z_rt32t 03:43:38: arm Z db0685a6 --no-reboot
+[03:45:19]   [1/3] rt32t_warm     rtcw:retrogl    1024x768x32  28.9 fps
+[03:46:21]   [2/3] rt32t_z1       rtcw:retrogl    1024x768x32  68.8 fps
+[03:47:26]   [3/3] rt32t_z2       rtcw:retrogl    1024x768x32  67.3 fps
+      1 trilinear: RETROGL_TRILINEAR=0 (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn from the nearest mip level
+== piece tri_z_q3t32 03:47:28: arm Z db0685a6 --no-reboot
+[03:48:19]   [1/3] q3t32_warm     quake3:retrogl  1024x768x32  138.5 fps
+[03:49:00]   [2/3] q3t32_z1       quake3:retrogl  1024x768x32  139.4 fps
+[03:49:41]   [3/3] q3t32_z2       quake3:retrogl  1024x768x32  139.6 fps
+      1 trilinear: RETROGL_TRILINEAR=0 (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn from the nearest mip level
+system ICD before: db0685a67f7ca526e6b4404667665b00
+system ICD now:    5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: db0685a67f7ca526e6b4404667665b00 -> 5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake2Complete\retrogl.dll: db0685a67f7ca526e6b4404667665b00 -> 5599d4d24d7e7fbc561f6a105bb03372 - OK
+== piece smoke_a2 03:49:46: arm A 5599d4d2 --no-reboot
+[03:53:29]   [1/14] tse_warm       serioussam2:opengl-speed 1024x768x32  54.3 fps
+[03:57:05]   [2/14] tse_a2         serioussam2:opengl-speed 1024x768x32  54.3 fps
+[03:57:53]   [3/14] rt16_warm      rtcw:retrogl    1024x768x16  105.2 fps
+[03:58:39]   [4/14] rt16_a2        rtcw:retrogl    1024x768x16  104.5 fps
+[03:59:23]   [5/14] q3_16_warm     quake3:retrogl  1024x768x16  163.3 fps
+[03:59:58]   [6/14] q3_16_a2       quake3:retrogl  1024x768x16  164.6 fps
+[04:00:45]   [7/14] q3_32_warm     quake3:retrogl  1024x768x32  122.9 fps
+[04:01:20]   [8/14] q3_32_a2       quake3:retrogl  1024x768x32  123.1 fps
+[04:02:19]   [9/14] cs_warm        cs16            1024x768x32  48.2 fps
+[04:03:07]   [10/14] cs_a2          cs16            1024x768x32  72.5 fps
+[04:05:54]   [11/14] ut_warm        ut99:glide      1024x768x16  65.5 fps
+[04:08:40]   [12/14] ut_a2          ut99:glide      1024x768x16  65.2 fps
+[04:09:11]   [13/14] q2_warm        quake2:retrogl  1024x768x32  168.6 fps
+[04:09:40]   [14/14] q2_a2          quake2:retrogl  1024x768x32  175.2 fps
+      1 trilinear: RETROGL_TRILINEAR=0 (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn from the nearest mip level
+== piece tri_a2_rt16t 04:09:40: arm A 5599d4d2 --no-reboot
+[04:10:30]   [1/2] rt16t_warm     rtcw:retrogl    1024x768x16  104.1 fps
+[04:11:16]   [2/2] rt16t_a2       rtcw:retrogl    1024x768x16  99.3 fps
+      1 trilinear: RETROGL_TRILINEAR=0 (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn from the nearest mip level
+== piece tri_a2_rt32t 04:11:17: arm A 5599d4d2 --no-reboot
+[04:12:22]   [1/2] rt32t_warm     rtcw:retrogl    1024x768x32  67.9 fps
+[04:13:23]   [2/2] rt32t_a2       rtcw:retrogl    1024x768x32  52.2 fps
+      1 trilinear: RETROGL_TRILINEAR=0 (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn from the nearest mip level
+== piece tri_a2_q3t32 04:13:24: arm A 5599d4d2 --no-reboot
+[04:14:15]   [1/2] q3t32_warm     quake3:retrogl  1024x768x32  140.3 fps
+[04:14:55]   [2/2] q3t32_a2       quake3:retrogl  1024x768x32  141.2 fps
+      1 trilinear: RETROGL_TRILINEAR=0 (fxtrilin.h) - a *_MIPMAP_LINEAR request is drawn from the nearest mip level
+system ICD before: 5599d4d24d7e7fbc561f6a105bb03372
+system ICD now:    5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372
+== shot q3_A 04:14:58: arm A quake3 32bpp 
+still: False still_rows: False 17 9c4d9848aa87c7dd544a7a0405cab8b8 88e06f3c409a8d28ef6d582432c58010
+system ICD before: 5599d4d24d7e7fbc561f6a105bb03372
+system ICD now:    db0685a67f7ca526e6b4404667665b00 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372 -> db0685a67f7ca526e6b4404667665b00 - OK
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372 -> db0685a67f7ca526e6b4404667665b00 - OK
+== shot q3_B 04:15:58: arm B quake3 32bpp 
+still: False still_rows: False 17 4698eda26a650ddcfba4d944513ea36c 4a735ede90c4c57c9bc0d289295ea1fc
+system ICD before: db0685a67f7ca526e6b4404667665b00
+system ICD now:    5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: db0685a67f7ca526e6b4404667665b00 -> 5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake2Complete\retrogl.dll: db0685a67f7ca526e6b4404667665b00 -> 5599d4d24d7e7fbc561f6a105bb03372 - OK
+== shot q3_Ar 04:16:58: arm A quake3 32bpp 
+still: False still_rows: True 12 03eec336172d258bbe6c2e17a4ba4a11 2e440ce2f025e8d2c5a1f465d41a49ea
+system ICD before: 5599d4d24d7e7fbc561f6a105bb03372
+system ICD now:    db0685a67f7ca526e6b4404667665b00 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372 -> db0685a67f7ca526e6b4404667665b00 - OK
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372 -> db0685a67f7ca526e6b4404667665b00 - OK
+== shot q3_Z 04:17:57: arm B quake3 32bpp --env RETROGL_TRILINEAR=0
+still: False still_rows: True 12 795a561b94f3e5aff83ad607b346077a 8e86feeb613f122523bec1437e200720
+system ICD before: db0685a67f7ca526e6b4404667665b00
+system ICD now:    5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: db0685a67f7ca526e6b4404667665b00 -> 5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake2Complete\retrogl.dll: db0685a67f7ca526e6b4404667665b00 -> 5599d4d24d7e7fbc561f6a105bb03372 - OK
+== shot q3_Ad 04:18:56: arm A quake3 32bpp --env RETROGL_TRILINEAR=dither
+still: False still_rows: True 12 cb9623dfda989cb6a6ae0ca4c7ac15a6 7a211a4d5bba4b57e0af34b458764040
+system ICD before: 5599d4d24d7e7fbc561f6a105bb03372
+system ICD now:    5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372
+== shot rt_A 04:19:53: arm A rtcw 16bpp 
+still: False still_rows: False 19 7e61498d227e1866a4e1bd172fa4e626 efc6f853b22140226d5e1e3bcbf0eca4
+system ICD before: 5599d4d24d7e7fbc561f6a105bb03372
+system ICD now:    db0685a67f7ca526e6b4404667665b00 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372 -> db0685a67f7ca526e6b4404667665b00 - OK
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372 -> db0685a67f7ca526e6b4404667665b00 - OK
+== shot rt_B 04:21:14: arm B rtcw 16bpp 
+still: False still_rows: False 35 c6ca6ea90bc3836dccb97c94f47e11b1 55f3b5c7db9c40f25440c4acd8d73023
+system ICD before: db0685a67f7ca526e6b4404667665b00
+system ICD now:    5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: db0685a67f7ca526e6b4404667665b00 -> 5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake2Complete\retrogl.dll: db0685a67f7ca526e6b4404667665b00 -> 5599d4d24d7e7fbc561f6a105bb03372 - OK
+== shot rt_Ar 04:22:40: arm A rtcw 16bpp 
+still: False still_rows: False 18 38a1a3875407a20a5810dd7a2f5490fb d895c8a79f7d0dcf42d2a8ca21fad541
+q3_A vs q3_B: 146630 pixel(s) differ in 702 of 735 rows compared (1024x768; 17 and 16 rows left out as flip races); first rows 2, 4, 5, 7, 8, 9, 10, 12
+q3_A vs q3_Ar: 12 pixel(s) differ in 1 of 740 rows compared (1024x768; 17 and 11 rows left out as flip races); first rows 19
+q3_A vs q3_Z: 0 pixel(s) differ in 0 of 740 rows compared (1024x768; 17 and 12 rows left out as flip races)
+q3_Ad vs q3_B: 0 pixel(s) differ in 0 of 740 rows compared (1024x768; 12 and 16 rows left out as flip races)
+rt_A vs rt_B: 29759 pixel(s) differ in 496 of 719 rows compared (1024x768; 19 and 35 rows left out as flip races); first rows 0, 1, 2, 3, 4, 5, 6, 7
+rt_A vs rt_Ar: 0 pixel(s) differ in 0 of 733 rows compared (1024x768; 19 and 18 rows left out as flip races)
+== put back 04:23:58: ICD 5599d4d2
+no game that loads the ICD is running
+system ICD before: 5599d4d24d7e7fbc561f6a105bb03372
+system ICD now:    5599d4d24d7e7fbc561f6a105bb03372 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d24d7e7fbc561f6a105bb03372
+box back as found (deployed)
+ICD 0.1.107 gate (box state deployed): A 0.1.106-pgo124h 5599d4d2, B 0.1.107-pgo124h db0685a6, Z = B RETROGL_TRILINEAR=0
+fps (timed runs):
+  q2     A 175.3 175.2              B 161.2 161.1              B-A  -8.05 %  S1 B mean >= A min x 0.99
+  q3_16  A 164.4 164.6              B 164.8 159                B-A  -1.58 %  S1 B mean >= A min x 0.99
+  q3_32  A 121.3 123.1              B 123.2 123                B-A  +0.74 %  S1 B mean >= A min x 0.99
+  rt16   A 102.8 104.5              B 107.7 106.6              B-A  +3.38 %  S1 B mean >= A min x 0.99
+  rt16t  A 91.5 99.3                B 89 104.8                 B-A  +1.57 %  S2 B mean >= A mean x 0.90
+  rt32t  A 67.8 52.2                B 64.5 62.9                B-A  +6.17 %  S2 B mean >= A mean x 0.90
+  q3t32  A 139 141.2                B 137.1 136.8              B-A  -2.25 %  S2 B mean >= A mean x 0.90
+  tse    A 54.3 54.3                B 54.3 54.3                B-A  +0.00 %  S2 B mean >= A mean x 0.90
+  rt16t  A 91.5 99.3                Z 106.5 104.7              Z-A +10.69 %  S3 Z mean >= A min x 0.99
+  rt32t  A 67.8 52.2                Z 68.8 67.3                Z-A +13.42 %  S3 Z mean >= A min x 0.99
+  q3t32  A 139 141.2                Z 139.4 139.6              Z-A  -0.43 %  S3 Z mean >= A min x 0.99
+  cs     A 85.6 72.5                B 85.7 95.4                B-A +14.55 %  reported only
+  ut     A 65.5 65.2                B 65.6 65.8                B-A  +0.54 %  P6 control (no ICD)
+frames (pixels differing): q3_ab 146630, q3_aa 12, q3_az 0, q3_db 0, rt_ab 29759, rt_aa 0
+ANSWER: NOT-PASS
+  S1 q2: B mean 161.15 < A min 175.2 x 0.99
+  S1 q3_16: B mean 161.90 < A min 164.4 x 0.99
+RESULT: VALID, NOT-PASS
+end 2027-01-02 04:24:08 (gatesum rc 1)
+hold released

@@ -284,7 +284,10 @@ These are decisions, or verdicts that need someone looking at the CRT:
    key. This needs you present. Our Glide, the AA disarm and the AA tools still read that key,
    so it has to move first.
 4. **Trilinear on the V5.** Players get bilinear today. `RETROGL_TRILINEAR=dither` removes the
-   mip line for 1.5-8.6 %. Do you want it, and should it be the default?
+   mip line for 1.5-8.6 %. Do you want it, and should it be the default? **Decided by the user: yes, the default.**
+   0.1.107 makes it so; its gate (2027-01-02, `vcr-kmd/evidence/perf_0102/icd0107trilin/`) was VALID,
+   NOT-PASS: the picture passed and the dither cost nothing measurable, but the PGO build lost 8 % in
+   Quake II, where the default does not apply. Being attributed (`perf_0102/q2attrib/`); `.124` stays on 0.1.106-pgo124h.
 5. **Picture verdicts at the CRT:**
    - the quincunx AA filters (AAF rounds 4-6);
    - **the video filter under 4x AA** (`vcr-kmd/evidence/perf_1221/aafilt/README.md`). Below 1024 px, point

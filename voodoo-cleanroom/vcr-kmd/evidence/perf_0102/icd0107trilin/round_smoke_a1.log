@@ -1,0 +1,35 @@
+[02:33:20] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 14 timed cell(s), shots none
+[02:33:20]   the box is already held by icd0107trilin run_step.sh pid 1283723 until 2027-01-02 12:23:20 (not this round's hold)
+[02:33:20] safe-reboot ...
+[02:35:33]   agent back; settling 150 s
+[02:38:03]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[02:41:56]   [1/14] tse_warm       serioussam2:opengl-speed 1024x768x32  53.1 fps
+[02:45:36]   [2/14] tse_a1         serioussam2:opengl-speed 1024x768x32  54.3 fps
+[02:46:27]   [3/14] rt16_warm      rtcw:retrogl    1024x768x16  104.1 fps
+[02:47:13]   [4/14] rt16_a1        rtcw:retrogl    1024x768x16  102.8 fps
+[02:47:57]   [5/14] q3_16_warm     quake3:retrogl  1024x768x16  160.4 fps
+[02:48:32]   [6/14] q3_16_a1       quake3:retrogl  1024x768x16  164.4 fps
+[02:49:07]   [7/14] q3_32_warm     quake3:retrogl  1024x768x32  123.0 fps
+[02:49:42]   [8/14] q3_32_a1       quake3:retrogl  1024x768x32  121.3 fps
+[02:50:43]   [9/14] cs_warm        cs16            1024x768x32  51.2 fps
+[02:51:30]   [10/14] cs_a1          cs16            1024x768x32  85.6 fps
+[02:54:18]   [11/14] ut_warm        ut99:glide      1024x768x16  65.8 fps
+[02:57:07]   [12/14] ut_a1          ut99:glide      1024x768x16  65.5 fps
+[02:57:42]   [13/14] q2_warm        quake2:retrogl  1024x768x32  172.9 fps
+[02:58:11]   [14/14] q2_a1          quake2:retrogl  1024x768x32  175.3 fps
+[02:58:11]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 300668 bytes
+[02:58:11] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_0102/icd0107trilin/round_smoke_a1/round.json
+[02:58:11]   tse_warm       1024x768x32  53.1
+[02:58:11]   tse_a1         1024x768x32  54.3
+[02:58:11]   rt16_warm      1024x768x16  104.1
+[02:58:11]   rt16_a1        1024x768x16  102.8
+[02:58:11]   q3_16_warm     1024x768x16  160.4
+[02:58:11]   q3_16_a1       1024x768x16  164.4
+[02:58:11]   q3_32_warm     1024x768x32  123.0
+[02:58:11]   q3_32_a1       1024x768x32  121.3
+[02:58:11]   cs_warm        1024x768x32  51.178
+[02:58:11]   cs_a1          1024x768x32  85.578
+[02:58:11]   ut_warm        1024x768x16  65.76
+[02:58:11]   ut_a1          1024x768x16  65.54
+[02:58:11]   q2_warm        1024x768x32  172.9
+[02:58:11]   q2_a1          1024x768x32  175.3
