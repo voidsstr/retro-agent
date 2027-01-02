@@ -1,0 +1,47 @@
+[10:20:15] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 21 timed cell(s), shots none
+[10:20:15]   the box is already held by deploy0107c run_deploy.sh pid 2351904 until 2027-01-02 13:05:15 (not this round's hold)
+[10:20:15]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[10:23:55]   [1/21] tse_warm       serioussam2:opengl-speed 1024x768x32  54.4 fps
+[10:27:38]   [2/21] tse_r1         serioussam2:opengl-speed 1024x768x32  54.4 fps
+[10:31:22]   [3/21] tse_r2         serioussam2:opengl-speed 1024x768x32  54.3 fps
+[10:32:14]   [4/21] rt16_warm      rtcw:retrogl    1024x768x16  106.7 fps
+[10:32:59]   [5/21] rt16_r1        rtcw:retrogl    1024x768x16  105.3 fps
+[10:33:44]   [6/21] rt16_r2        rtcw:retrogl    1024x768x16  107.1 fps
+[10:34:28]   [7/21] q3_16_warm     quake3:retrogl  1024x768x16  163.9 fps
+[10:35:03]   [8/21] q3_16_r1       quake3:retrogl  1024x768x16  164.6 fps
+[10:35:38]   [9/21] q3_16_r2       quake3:retrogl  1024x768x16  158.9 fps
+[10:36:13]   [10/21] q3_32_warm     quake3:retrogl  1024x768x32  121.7 fps
+[10:36:49]   [11/21] q3_32_r1       quake3:retrogl  1024x768x32  123.1 fps
+[10:37:24]   [12/21] q3_32_r2       quake3:retrogl  1024x768x32  123.2 fps
+[10:38:24]   [13/21] cs_warm        cs16            1024x768x32  51.4 fps
+[10:39:06]   [14/21] cs_r1          cs16            1024x768x32  99.0 fps
+[10:39:48]   [15/21] cs_r2          cs16            1024x768x32  140.4 fps
+[10:42:36]   [16/21] ut_warm        ut99:glide      1024x768x16  65.7 fps
+[10:45:22]   [17/21] ut_r1          ut99:glide      1024x768x16  65.9 fps
+[10:48:09]   [18/21] ut_r2          ut99:glide      1024x768x16  65.2 fps
+[10:48:45]   [19/21] q2_warm        quake2:retrogl  1024x768x32  170.3 fps
+[10:49:13]   [20/21] q2_r1          quake2:retrogl  1024x768x32  175.3 fps
+[10:49:42]   [21/21] q2_r2          quake2:retrogl  1024x768x32  175.2 fps
+[10:49:43]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1344132 bytes
+[10:49:43] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_0102/deploy0107c/round_a2/round.json
+[10:49:43]   tse_warm       1024x768x32  54.4
+[10:49:43]   tse_r1         1024x768x32  54.4
+[10:49:43]   tse_r2         1024x768x32  54.3
+[10:49:43]   rt16_warm      1024x768x16  106.7
+[10:49:43]   rt16_r1        1024x768x16  105.3
+[10:49:43]   rt16_r2        1024x768x16  107.1
+[10:49:43]   q3_16_warm     1024x768x16  163.9
+[10:49:43]   q3_16_r1       1024x768x16  164.6
+[10:49:43]   q3_16_r2       1024x768x16  158.9
+[10:49:43]   q3_32_warm     1024x768x32  121.7
+[10:49:43]   q3_32_r1       1024x768x32  123.1
+[10:49:43]   q3_32_r2       1024x768x32  123.2
+[10:49:43]   cs_warm        1024x768x32  51.355
+[10:49:43]   cs_r1          1024x768x32  99.039
+[10:49:43]   cs_r2          1024x768x32  140.41
+[10:49:43]   ut_warm        1024x768x16  65.71
+[10:49:43]   ut_r1          1024x768x16  65.89
+[10:49:43]   ut_r2          1024x768x16  65.17
+[10:49:43]   q2_warm        1024x768x32  170.3
+[10:49:43]   q2_r1          1024x768x32  175.3
+[10:49:43]   q2_r2          1024x768x32  175.2

@@ -70,7 +70,7 @@ off). It will be judged by hardware captures on `.124` and a later comparison ag
 - The step puts `5599d4d2` back at the end.
 - Only its `DRY=1` mode has run.
 
-## 0.1.107 — `RETROGL_TRILINEAR=dither` is the default (2027-01-02, built; the gate ran VALID, NOT-PASS)
+## 0.1.107 — `RETROGL_TRILINEAR=dither` is the default (2027-01-02; DEPLOYED on `.124` 11:19 as 0.1.107-pgo124h `db0685a6`)
 
 **The user's decision (2027-01-02):** the chip's LOD dither becomes the default for every GL
 `*_MIPMAP_LINEAR` texture. It costs 1.5 % to 8.6 % on `.124` (perf_1219/trilin, 0.1.101-cull3) and
@@ -136,7 +136,7 @@ against 0.1.107-pgo124h `db0685a6`, and against it with `RETROGL_TRILINEAR=0`. I
 trilinear cells and compares frozen frames. The frames should show that the dither reaches the chip, and
 that the opt-out gives 0.1.106's picture. Its README holds the decision rules.
 
-**Deploy (not deployed yet):**
+**Deploy: DEPLOYED 2027-01-02 11:19 (step 3).**
 - Step 1, `perf_0102/deploy0107/` (05:39-06:11), ROLLED BACK: two bilinear cells missed floors from an
   earlier boot by 0.1 fps.
 - Step 2, `perf_0102/deploy0107b/` (06:57-09:07), paired A1 B1 A2 B2 in one boot. Every floor was met:
@@ -148,7 +148,18 @@ that the opt-out gives 0.1.106's picture. Its README holds the decision rules.
 
   It was still INVALID on I6: one RtCW baseline run read 94.5 against 106, and A1/A2 were 5.3 % apart.
   It ROLLED BACK.
-- Step 3, `perf_0102/deploy0107c/`, is the same step run again unchanged.
+- Step 3, `perf_0102/deploy0107c/` (09:09-11:19), the same step run again unchanged: **PASS**.
+  - Quake II x32 -8.61 % (175.3 vs 160.2), against the 10 % trilinear allowance;
+  - RtCW x16 +1.14 %;
+  - Quake III x16 -0.32 %, x32 +0.29 %;
+  - TSE -0.05 %;
+  - UT99 Glide control -0.11 %;
+  - CS 1.6 +25.6 % (reported only, noisy).
+
+  Every census site (system32 `retroicd.dll`, and `retrogl.dll` in Quake2Complete, Quake3-TeamArena and
+  RtCW) now reads `db0685a6`. system32 `glide3x.dll` stays 094k `1a9c053b`. The box was checked as found.
+  Rollback: `~/.retro-fleet/v5-builds/deploy0107c-backup` (`5599d4d2`), or `icd_sites.py rollback`.
+  Opt out per game: `RETROGL_TRILINEAR=0`.
 
 ## 2027-01-02 - ICD 0.1.106-pgo124h + Glide 094k are `.124`'s system drivers (clean-room lane)
 

@@ -283,7 +283,7 @@ These are decisions, or verdicts that need someone looking at the CRT:
 3. **AmigaMerlin removal, step 5**: the display driver, the miniport and the `3dfxvs` service
    key. This needs you present. Our Glide, the AA disarm and the AA tools still read that key,
    so it has to move first.
-4. **Trilinear on the V5.** Players get bilinear today. `RETROGL_TRILINEAR=dither` removes the
+4. **Trilinear on the V5 - DONE 2027-01-02 11:19 (0.1.107 deployed).** Until then players got bilinear. `RETROGL_TRILINEAR=dither` removes the
    mip line for 1.5-8.6 %. Do you want it, and should it be the default? **Decided by the user: yes, the default.**
    0.1.107 makes it so; its gate (2027-01-02, `vcr-kmd/evidence/perf_0102/icd0107trilin/`) was VALID,
    NOT-PASS on a wrong premise: Quake II on `.124` does request trilinear (its archived `config.cfg`), so
@@ -294,7 +294,8 @@ These are decisions, or verdicts that need someone looking at the CRT:
    06:57-09:07) paired A and B in one boot. Every floor was met (Quake II -8.0 % against the 10 % trilinear
    allowance; bilinear titles -0.6 % to +3.2 %), but the run was INVALID: one RtCW baseline run read 94.5
    against 106, putting A1 and A2 5.3 % apart (rule I6). It rolled back to 0.1.106-pgo124h. Step 3
-   (`perf_0102/deploy0107c/`) runs it again unchanged.
+   (`perf_0102/deploy0107c/`, 09:09-11:19) ran it again unchanged: **PASS, DEPLOYED** - 0.1.107-pgo124h
+   `db0685a6` at every site since 11:19 (Quake II -8.6 %, the dither's cost; bilinear titles within 0.4 %). **DONE.**
 5. **Picture verdicts at the CRT:**
    - the quincunx AA filters (AAF rounds 4-6);
    - **the video filter under 4x AA** (`vcr-kmd/evidence/perf_1221/aafilt/README.md`). Below 1024 px, point

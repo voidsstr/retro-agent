@@ -19,3 +19,30 @@ DRY=1 bash voodoo-cleanroom/vcr-kmd/evidence/perf_0102/deploy0107c/run_deploy.sh
 setsid nohup bash voodoo-cleanroom/vcr-kmd/evidence/perf_0102/deploy0107c/run_deploy.sh \
   > voodoo-cleanroom/vcr-kmd/evidence/perf_0102/deploy0107c/run_0102.log 2>&1 < /dev/null &
 ```
+
+## Run of 2027-01-02 09:09-11:19: PASS, DEPLOYED
+
+`pairsum.txt` has the table and `run_0102.log` has the whole run. Every row read its arm's ICD, Glide
+`1a9c053b` and a full-speed CPU. The B rounds' ICD log carried `trilinear: RETROGL_TRILINEAR=dither`.
+A1 and A2 agreed within 3 % on every floored cell.
+
+| title | mean A | mean B | B-A | rule | met |
+|---|---|---|---|---|---|
+| TSE x32 | 54.35 | 54.33 | -0.05 % | B >= A x 0.98 | yes |
+| RtCW x16 | 105.57 | 106.78 | +1.14 % | B >= A x 0.98 | yes |
+| Quake III x16 | 162.35 | 161.82 | -0.32 % | B >= A x 0.98 | yes |
+| Quake III x32 | 122.60 | 122.95 | +0.29 % | B >= A x 0.98 | yes |
+| Quake II x32 (trilinear) | 175.30 | 160.20 | -8.61 % | B >= A x 0.90 | yes |
+| UT99 Glide (control, I5) | 65.58 | 65.50 | -0.11 % | within 3 % | yes |
+| CS 1.6 | 95.17 | 119.53 | +25.58 % | reported only | - |
+
+B2 left every census site on `db0685a6`: system32 `retroicd.dll`, and `retrogl.dll` in Quake2Complete,
+Quake3-TeamArena and RtCW. Each was read back. system32 `glide3x.dll` is still `1a9c053b`, and no game has a
+local Glide (`box_state_after.txt`, `local_glides_after.txt`).
+
+**Quake II is 8.6 % slower by design.** It archives `GL_LINEAR_MIPMAP_LINEAR`, so it now gets the chip's LOD
+dither instead of the nearest mip level. To opt out per game, set `RETROGL_TRILINEAR=0`.
+
+**Rollback:** `~/.retro-fleet/v5-builds/deploy0107c-backup` holds `5599d4d2`.
+
+The rings are xz'd.

@@ -1,0 +1,11 @@
+ICD 0.1.107-pgo124h deploy, paired in one boot: A 5599d4d2 (A1, A2) vs B db0685a6 (B1, B2); r1 r2 per round
+archived texture modes: {"q2": "GL_LINEAR_MIPMAP_LINEAR", "q3": "GL_LINEAR_MIPMAP_LINEAR", "rt16": "GL_LINEAR_MIPMAP_LINEAR", "cs": ""}
+  title              A1            A2            B1            B2  mean A  mean B     B-A  mode -> rule
+  tse         54.3 54.4     54.3 54.4     54.4 54.3     54.2 54.4   54.35   54.33  -0.05%  no mode (none recorded) -> B >= A x 0.98
+  rt16      103.6 106.3   107.8 106.8   105.3 107.1   103.7 108.8  105.57  106.78  +1.14%  GL_LINEAR_MIPMAP_NEAREST (row) -> B >= A x 0.98
+  q3_16     161.3 164.6   164.6 159.0   164.6 158.9   164.7 159.0  162.35  161.82  -0.32%  GL_LINEAR_MIPMAP_NEAREST (row) -> B >= A x 0.98
+  q3_32     122.1 122.0   123.1 122.9   123.1 123.2   123.2 122.6  122.60  122.95  +0.29%  GL_LINEAR_MIPMAP_NEAREST (row) -> B >= A x 0.98
+  cs          63.0 78.3   109.7 118.7    99.0 140.4   108.1 141.6   95.17  119.53 +25.58%  reported only
+  ut          65.7 65.5     65.9 65.4     65.9 65.2     65.3 65.4   65.58   65.50  -0.11%  I5 control (no ICD): |B-A| <= 3 %
+  q2        175.5 175.2   161.0 161.2   175.3 175.2   161.0 157.6  175.30  160.20  -8.61%  GL_LINEAR_MIPMAP_LINEAR (archived cfg) -> B >= A x 0.90
+RESULT: PASS

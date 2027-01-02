@@ -1,0 +1,5 @@
+C:\Games\Quake2Complete\retrogl.dll: db0685a6 [0.1.107-pgo124h] ok
+C:\Games\Quake3-TeamArena\retrogl.dll: db0685a6 [0.1.107-pgo124h] ok
+C:\Games\ReturnToCastleWolfenstein\retrogl.dll: db0685a6 [0.1.107-pgo124h] ok
+C:\WINDOWS\system32\retroicd.dll: db0685a6 [0.1.107-pgo124h] ok
+SITES: every one db0685a6
