@@ -32,10 +32,10 @@
     },
     {
       "id": "icd_deploy",
-      "claim": "It runs the V5 6000 on .124 as the system ICD (retroicd.dll), 0.1.100 since 2026-12-20 02:28.",
+      "claim": "It runs the V5 6000 on .124 as the system ICD (retroicd.dll), 0.1.106-pgo124h since 2027-01-02 01:04.",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.100 since 2026-12-20 02:28, read back `aa5b20e2`"
+      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, **0.1.106-pgo124h `5599d4d2` since 2027-01-02 01:04**"
     },
     {
       "id": "icd_gamelocal",
