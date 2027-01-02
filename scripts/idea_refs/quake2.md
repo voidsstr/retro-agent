@@ -80,9 +80,11 @@ Weapon models (override them in your mod folder):
 - pickups on the floor: `models/weapons/g_<w>/tris.md2` for shotg, shotg2,
   machn, chain, launch, rocket, hyperb, rail, bfg
 - **the game code plays animation frames by number**: give every replacement
-  the SAME num_frames as the original (read it from the original's header in
-  pak0) or the renderer prints "no such frame" warnings. Frames may all be the
-  same donut, or bob it slightly per frame.
+  EXACTLY the original's num_frames (the builder refuses any other count):
+  v_blast 56, v_shotg 40, v_shotg2 62, v_machn 50, v_chain 65, v_launch 66,
+  v_rocket 55, v_hyperb 54, v_rail 62, v_bfg 59, v_handgr 49; every g_* is 1.
+  Frames may all be the same donut (write the same vertices num_frames times,
+  each frame 40 + 4*num_xyz bytes), or bob it slightly per frame.
 - view models sit near the eye: the original's frames put the gun roughly at
   x 0..30 (forward), y -10..10, z -20..0 in model units; put the donut there.
 - each model's skin: a PCX of its own (e.g. 64x64 pink frosting, brown dough),

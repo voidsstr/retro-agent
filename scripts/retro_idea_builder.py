@@ -210,6 +210,8 @@ Actions:
 add to the end of the file instead: write any file over ~150 lines in parts that way, or your answer is cut off
 - {"action": "read_file", "path": "<relative path>", "from_line": <optional, where to start>} - a long file comes \
 a page at a time, with line numbers
+- {"action": "edit_file", "path": "<relative path>", "old": "<exact text now in the file>", "new": "<replacement>"} \
+- THE WAY TO CHANGE PART OF A FILE: no need to write it all again
 - {"action": "run", "cmd": "<shell command, run in the workspace>"}
 - {"action": "finish", "summary": "<2-6 sentences for the site: what you made, which files, what a person must do next>", \
 "how_to_use": "<for the players, 1-4 plain sentences: how to use it on a retro PC (or the host) once it is \
@@ -697,7 +699,7 @@ def build_prompt(idea, ws, steps, step_no, max_steps, homes="", plan=None):
 
 def describe(act):
     a = act.get("action")
-    if a in ("read_file", "write_file"):
+    if a in ("read_file", "write_file", "edit_file"):
         return f"{a} {str(act.get('path'))[:80]}"
     if a == "run":
         return f"run {str(act.get('cmd'))[:80]}"
@@ -739,6 +741,17 @@ def do_action(ws, act):
     if a == "write_file":
         n = ws.write(act.get("path"), act.get("content"), append=bool(act.get("append")))
         return f"{'appended; the file now holds' if act.get('append') else 'wrote'} {n} bytes"
+    if a == "edit_file":
+        old, new = act.get("old"), act.get("new")
+        if not isinstance(old, str) or not old or not isinstance(new, str):
+            raise ValueError('edit_file needs "old" (text now in the file) and "new" (its replacement)')
+        text = ws.read(act.get("path"))
+        n = text.count(old)
+        if n != 1:
+            raise ValueError(f'"old" is in {act.get("path")} {n} times; it must be there exactly once (copy it '
+                             f'from read_file without the line numbers, with enough lines to be unique)')
+        size = ws.write(act.get("path"), text.replace(old, new))
+        return f"edited; the file now holds {size} bytes"
     if a == "run":
         return clip(ws.run(act.get("cmd")), OBS_CHARS)
     raise ValueError(f"unknown action {a!r}")
@@ -810,6 +823,8 @@ def doing(act):
     p = clip(str(act.get("path") or ""), 120)
     if a == "write_file":
         return f"Writing {p}"
+    if a == "edit_file":
+        return f"Editing {p}"
     if a == "read_file":
         return f"Reading {p}"
     if a == "list_files":
@@ -937,7 +952,7 @@ def model_loop(idea, settings, hosts, site, stopping, ws, repos=None):
             post_progress(site, iid, clip(f"Plan approved: {new['goal']} ({len(new['components'])} files; runs on "
                                           f"{', '.join(new['runs_on'])})", 480), model=model_label, ws=ws, percent=15)
             continue
-        if plan is None and act["action"] in ("write_file", "run", "finish"):
+        if plan is None and act["action"] in ("write_file", "edit_file", "run", "finish"):
             steps.append({"short": f"step {n}: {act['action']} before a plan",
                           "obs": "ERROR: make the plan first (the plan action). Nothing is written or run before it."})
             continue
@@ -978,7 +993,7 @@ def model_loop(idea, settings, hosts, site, stopping, ws, repos=None):
         what = describe(act)
         key = json.dumps({k: act.get(k) for k in ("action", "path", "cmd", "content", "from_line", "append")},
                          sort_keys=True)
-        if act["action"] != "write_file" and key in seen_since_write:
+        if act["action"] not in ("write_file", "edit_file") and key in seen_since_write:
             # Small models re-read the same file in a loop: nothing changed since, so say so.
             obs = "You already did exactly this and nothing has changed since. Do something new, or finish."
         else:
@@ -986,7 +1001,7 @@ def model_loop(idea, settings, hosts, site, stopping, ws, repos=None):
                 obs = do_action(ws, act)
             except (ValueError, OSError) as e:
                 obs = f"ERROR: {e}"
-        if act["action"] == "write_file":
+        if act["action"] in ("write_file", "edit_file"):
             seen_since_write.clear()
         else:
             seen_since_write.add(key)

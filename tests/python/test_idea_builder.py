@@ -858,3 +858,17 @@ def test_reading_the_next_page_is_not_a_repeat(tmp_path):
     prompts = [m["content"] for msgs, _ in chain.calls for m in msgs if m["role"] == "user"]
     assert any("  50| row 49" in p for p in prompts), "page 2 was served"
     assert "You already did exactly this" in prompts[-2], "the same page twice is a repeat"
+
+
+def test_edit_file_changes_one_exact_snippet(tmp_path):
+    ws = b.Workspace(tmp_path, IDEA).setup()
+    ws.write("make_mod.py", "FRAMES = 1\nprint(FRAMES)\nFRAMES2 = 1\n")
+    out = b.do_action(ws, {"action": "edit_file", "path": "make_mod.py", "old": "FRAMES = 1\n", "new": "FRAMES = 55\n"})
+    assert "edited" in out and (ws.root / "make_mod.py").read_text() == "FRAMES = 55\nprint(FRAMES)\nFRAMES2 = 1\n"
+    with pytest.raises(ValueError, match="exactly once"):
+        b.do_action(ws, {"action": "edit_file", "path": "make_mod.py", "old": "= ", "new": "="})
+    with pytest.raises(ValueError, match="0 times"):
+        b.do_action(ws, {"action": "edit_file", "path": "make_mod.py", "old": "nope", "new": "x"})
+    with pytest.raises(ValueError, match="written by the builder"):
+        (ws.root / "PLAN.md").write_text("# Plan\n")
+        b.do_action(ws, {"action": "edit_file", "path": "PLAN.md", "old": "# Plan", "new": "y"})
