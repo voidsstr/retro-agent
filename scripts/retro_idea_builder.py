@@ -975,7 +975,8 @@ def model_loop(idea, settings, hosts, site, stopping, ws, repos=None):
             r.plan = plan
             return r
         what = describe(act)
-        key = json.dumps({k: act.get(k) for k in ("action", "path", "cmd", "content")}, sort_keys=True)
+        key = json.dumps({k: act.get(k) for k in ("action", "path", "cmd", "content", "from_line", "append")},
+                         sort_keys=True)
         if act["action"] != "write_file" and key in seen_since_write:
             # Small models re-read the same file in a loop: nothing changed since, so say so.
             obs = "You already did exactly this and nothing has changed since. Do something new, or finish."

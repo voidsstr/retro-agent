@@ -842,3 +842,19 @@ def test_only_six_bad_answers_in_a_row_end_a_build(tmp_path):
     r = b.build_idea(IDEA, settings(tmp_path), b.Hosts(FakeChain(EPS, answers=seq), ["spark"]), FakeSite(),
                      lambda: False)
     assert r.state == "done", r.summary
+
+
+def test_reading_the_next_page_is_not_a_repeat(tmp_path):
+    ws = b.Workspace(tmp_path, IDEA).setup()
+    chain = FakeChain(EPS, answers=answers(
+        SCREEN_OK, plan(), PLAN_OK,
+        {"action": "write_file", "path": "README.md", "content": "".join(f"row {i} {'y' * 70}\n" for i in range(200))},
+        {"action": "read_file", "path": "README.md"},
+        {"action": "read_file", "path": "README.md", "from_line": 50},
+        {"action": "read_file", "path": "README.md", "from_line": 50},
+        {"action": "finish", "summary": "x"}, REVIEW_OK))
+    r = b.build_idea(IDEA, settings(tmp_path), b.Hosts(chain, ["spark"]), FakeSite(), lambda: False)
+    assert r.state == "done"
+    prompts = [m["content"] for msgs, _ in chain.calls for m in msgs if m["role"] == "user"]
+    assert any("  50| row 49" in p for p in prompts), "page 2 was served"
+    assert "You already did exactly this" in prompts[-2], "the same page twice is a repeat"

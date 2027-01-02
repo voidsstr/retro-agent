@@ -232,7 +232,7 @@ def read_game(raw, root, built, games=None):
         total += f.stat().st_size
     if total > MAX_MOD_BYTES:
         raise ValueError("DEPLOY.json game.mod: the mod is too big")
-    problems = lint_mod(mod, name)
+    problems = lint_mod(mod, name) + asset_problems(mod, name, games)
     if problems:
         raise ValueError("DEPLOY.json game.mod: " + "; ".join(problems[:4]))
     out = {"name": name, "mod": str(mod.relative_to(root)), "server": bool(raw.get("server")) and bool(g.get("server")),
@@ -288,6 +288,111 @@ def lint_mod(mod, game):
                                f"tab-separated \\model \\skin ... fields, like the [fleet] lines in "
                                f"/ref/quake2/3zb2/3ZBConfig.cfg")
                     break
+    return out
+
+
+def _pcx_pixels(data):
+    """(width, height, bytes) of an 8-bit PCX, or None."""
+    if len(data) < 129 or data[0] != 10 or data[3] != 8:
+        return None
+    x0, y0, x1, y1 = struct.unpack("<4h", data[4:12])
+    w, h = x1 - x0 + 1, y1 - y0 + 1
+    bpl = struct.unpack("<h", data[66:68])[0]
+    if w <= 0 or h <= 0 or bpl < w or w * h > 4_000_000:
+        return None
+    out, i, need = bytearray(), 128, bpl * h
+    while len(out) < need and i < len(data):
+        c = data[i]
+        i += 1
+        if c >= 0xC0 and i < len(data):
+            out += bytes([data[i]]) * (c & 0x3F)
+            i += 1
+        else:
+            out.append(c)
+    if len(out) < need:
+        return None
+    rows = b"".join(bytes(out[r * bpl:r * bpl + w]) for r in range(h))
+    return w, h, rows
+
+
+def _originals(name, games=None):
+    """{path: bytes} of the game's own files that a mod replaces (loose files and PAK entries)."""
+    g = known(games).get(name) or {}
+    out = {}
+    for key, src in g.get("refs", {}).items():
+        base = _x(src)
+        if not base.exists():
+            continue
+        for f in base.rglob("*.pak"):
+            for n, b in _pak_entries(f):
+                out.setdefault(n.lower(), b)
+        if key == "players":
+            for f in base.rglob("*.md2"):
+                out.setdefault(("players/" + str(f.relative_to(base))).lower(), f)
+    return out
+
+
+def asset_problems(mod, name, games=None):
+    """Assets the game would load wrong. -> [problem]."""
+    out = []
+    mod = Path(mod)
+    if name != "quake2":
+        return out
+    md2s = sorted(mod.rglob("*.md2"))
+    orig = _originals(name, games) if md2s else {}
+    for f in md2s:
+        rel = str(f.relative_to(mod)).replace("\\", "/")
+        data = f.read_bytes()
+        if len(data) < 68 or data[:4] != b"IDP2":
+            out.append(f"{rel} is not an MD2 model (it must start with IDP2)")
+            continue
+        h = struct.unpack("<4s16i", data[:68])
+        # (ident, version, skinw, skinh, framesize, skins, xyz, st, tris, glcmds, frames,
+        #  ofs_skins, ofs_st, ofs_tris, ofs_frames, ofs_glcmds, ofs_end)
+        wrong = []
+        if h[1] != 8:
+            wrong.append(f"version is {h[1]}, must be 8")
+        if h[9] <= 0:
+            wrong.append("num_glcmds is 0: the GL renderers draw from the glcmds, so it would be invisible")
+        if h[4] != 40 + 4 * h[6]:
+            wrong.append(f"framesize is {h[4]}, must be 40 + 4 * num_xyz = {40 + 4 * h[6]}")
+        for what, off, size in (("frames", h[14], h[10] * h[4]), ("glcmds", h[15], 4 * h[9]),
+                                ("triangles", h[13], 12 * h[8]), ("st", h[12], 4 * h[7])):
+            if off < 68 or off + size > len(data):
+                wrong.append(f"the {what} (offset {off}, {size} bytes) run past the end of the {len(data)}-byte file")
+        if wrong:
+            out.append(f"{rel}: " + "; ".join(wrong[:3]))
+            continue
+        o = orig.get(rel.lower())
+        if o is not None:
+            ob = o if isinstance(o, bytes) else o.read_bytes()
+            want = struct.unpack("<4s16i", ob[:68])[10]
+            if h[10] != want:
+                out.append(f"{rel} has {h[10]} frame(s) but the game plays frames 0-{want - 1} of the model it "
+                           f"replaces: give it exactly {want} frames (the same donut in each is fine)")
+    skins = {}
+    for f in sorted(mod.glob("players/*/*.pcx")):
+        if f.stem.endswith("_i"):
+            continue
+        px = _pcx_pixels(f.read_bytes())
+        if px:
+            skins[str(f.relative_to(mod))] = px
+    names = list(skins)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            (wa, ha, pa), (wb, hb, pb) = skins[a], skins[b]
+            if (wa, ha) == (wb, hb):
+                diff = sum(1 for x, y in zip(pa, pb) if x != y) / max(1, len(pa))
+                if diff < 0.05:
+                    out.append(f"{a} and {b} look the same ({diff:.0%} of pixels differ): each character needs "
+                               f"its own colours (skin, shirt, trousers or dress, hair)")
+                    return out
+    for k, (w, h, p) in skins.items():
+        top = max(p.count(v) for v in set(p)) / max(1, len(p))
+        if top > 0.6:
+            out.append(f"{k} is {top:.0%} one colour: recolour the original by regions (face, shirt, legs) and "
+                       f"keep its shading, or the player is a flat blob")
+            break
     return out
 
 

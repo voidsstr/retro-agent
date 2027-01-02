@@ -227,3 +227,54 @@ def test_library_problems_reports_only_what_the_new_files_add(tmp_path):
         return out
     assert games.library_problems(new, "Q2", library=lib, check=check) == ["fleetres-percent: Join.bat"]
     assert (lib / "Q2" / "old.bat").read_text() == "x" and not (lib / "Q2" / "Join.bat").exists()
+
+
+def _md2(frames, xyz=3, tris=1, glcmds=11):
+    framesize = 40 + 4 * xyz
+    ofs_st, ofs_tris = 68, 68 + 4 * 3
+    ofs_frames = ofs_tris + 12 * tris
+    ofs_gl = ofs_frames + frames * framesize
+    end = ofs_gl + 4 * glcmds
+    head = struct.pack("<4s16i", b"IDP2", 8, 64, 64, framesize, 0, xyz, 3, tris, glcmds, frames,
+                       68, ofs_st, ofs_tris, ofs_frames, ofs_gl, end)
+    return head + b"\0" * (end - 68)
+
+
+def _pcx(w, h, pixels):
+    head = struct.pack("<BBBB4h2h48sBBhh58s", 10, 5, 1, 8, 0, 0, w - 1, h - 1, 72, 72, b"\0" * 48, 0, 1, w, 1,
+                       b"\0" * 58)
+    body = b"".join(bytes([0xC1, p]) if p >= 0xC0 else bytes([p]) for p in pixels)
+    return head + body + b"\x0c" + bytes(768)
+
+
+def test_a_replacement_model_needs_the_frames_the_game_plays(tmp_path):
+    base = tmp_path / "baseq2"
+    base.mkdir()
+    orig = _md2(55)
+    name = b"models/weapons/v_rocket/tris.md2".ljust(56, b"\0")
+    (base / "pak0.pak").write_bytes(b"PACK" + struct.pack("<ii", 12 + len(orig), 64) + orig
+                                    + name + struct.pack("<ii", 12, len(orig)))
+    g = {"quake2": dict(games.GAMES["quake2"], refs={"baseq2": str(base)})}
+    mod = tmp_path / "mod" / "models" / "weapons" / "v_rocket"
+    mod.mkdir(parents=True)
+    (mod / "tris.md2").write_bytes(_md2(10))
+    assert "exactly 55 frames" in games.asset_problems(tmp_path / "mod", "quake2", g)[0]
+    (mod / "tris.md2").write_bytes(_md2(55))
+    assert games.asset_problems(tmp_path / "mod", "quake2", g) == []
+    (mod / "tris.md2").write_bytes(_md2(55, glcmds=0))
+    assert "invisible" in games.asset_problems(tmp_path / "mod", "quake2", g)[0]
+    (mod / "tris.md2").write_bytes(_md2(55)[:-20])
+    assert "run past the end" in games.asset_problems(tmp_path / "mod", "quake2", g)[0]
+
+
+def test_characters_must_look_different_and_not_be_one_flat_colour(tmp_path):
+    d = tmp_path / "mod" / "players" / "male"
+    d.mkdir(parents=True)
+    shaded = [(x * 7 + y) % 200 for y in range(20) for x in range(20)]
+    (d / "homer.pcx").write_bytes(_pcx(20, 20, shaded))
+    (d / "bart.pcx").write_bytes(_pcx(20, 20, shaded))
+    assert "look the same" in games.asset_problems(tmp_path / "mod", "quake2", {"quake2": {"refs": {}}})[0]
+    (d / "bart.pcx").write_bytes(_pcx(20, 20, [(p + 50) % 200 for p in shaded]))
+    assert games.asset_problems(tmp_path / "mod", "quake2", {"quake2": {"refs": {}}}) == []
+    (d / "bart.pcx").write_bytes(_pcx(20, 20, [5] * 400))
+    assert "one colour" in games.asset_problems(tmp_path / "mod", "quake2", {"quake2": {"refs": {}}})[0]
