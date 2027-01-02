@@ -987,10 +987,27 @@ docstrings of `retro_idea_builder.py` and `retro_idea_ship.py`. In short:
   `mistral-5-nano`. Calls go through the local AI chain with that explicit list,
   so they never fall back to a hosted model, and the chain's per-host off switch
   applies. Every prompt is cut to fit the 5090 PC's 16,384-token slot.
+- **Plan first:** the model's first action must be a plan. The plan lists the
+  goal, where it runs (host, retro PCs, web, docs), the platforms, every file
+  and its purpose, a build command, a test command, the deploy and the risks.
+  The plan is validated (README.md is required, and code needs a test) and
+  safety-reviewed. Nothing is written or run until the plan is approved, and
+  a refused plan holds the build. The model may revise the plan up to three
+  times; each revision is reviewed again. Finish is refused while a planned
+  file is missing or while the plan's build or test command fails in the
+  sandbox. The approved plan is kept as `PLAN.md`.
+- **What it may build:** any software or content for the host or the retro
+  PCs, as long as it causes no significant harm. `HARM_POLICY` in
+  `retro_idea_ship.py` is the one statement of that, and the system prompt and
+  all three checks quote it. The toolchains are python3, gcc, make, node and
+  `i686-w64-mingw32-gcc` for Win32/XP programs. **Binaries come only from
+  source:** before the review, the builder deletes every binary and re-runs
+  the plan's build command, so only those rebuilt binaries ship, and any other
+  binary blocks.
 - **Safety (fail-closed, `retro_idea_ship.py`):**
   - **Before:** the idea is screened, first by a pattern list, then by the
     local model. Malware, spying, stealing, attacking machines and the like are
-    **held** and never built.
+    **held** and never built. Then the plan is reviewed the same way.
   - **After:** every file is pattern-scanned. Remote code download, encoded
     execution, reverse shells, secrets, keylogging, autostart, destructive
     commands, firewall/boot changes, miners and large encoded blobs all block.
@@ -1011,7 +1028,10 @@ docstrings of `retro_idea_builder.py` and `retro_idea_ship.py`. In short:
   - **Web page:** a static folder, copied to `~/retro-ideas-serve/<label>/` and
     served by `retro-ideas-http` at `http://192.168.1.132:8182/<label>/`. It is
     static only, carries a CSP and serves no links or dot-paths.
-  - **Files for the retro PCs:** text only, with no parentheses in names. Each
+  - **Host files:** a folder copied to `~/retro-ideas-host/<label>/` for a
+    person to run. Nothing is started, enabled or installed.
+  - **Files for the retro PCs:** text files and programs built from source,
+    with no parentheses in names. Each
     is staged on the share at `Files\Retro-Ideas\<label>\` (written and
     verified one at a time by `sharewrite.py`), then uploaded to every box
     online now at `C:\RETRO_IDEAS\<label>\`. **Nothing is ever run on a box.**
@@ -1028,7 +1048,7 @@ docstrings of `retro_idea_builder.py` and `retro_idea_ship.py`. In short:
   The model can only list, read and write files there, and run commands in a
   bubblewrap sandbox: no network, no /home, only that folder writable, 120 s.
 - **Config:** `~/.config/retro-chat-brain/idea-builder.json` (optional):
-  `{"hosts": [...], "max_steps": 40, "poll_s": 60, "deploy": {"serve": true, "clients": true},
+  `{"hosts": [...], "max_steps": 60, "poll_s": 60, "deploy": {"serve": true, "clients": true, "host": true},
   "serve_root": "...", "serve_url": "...", "repos": {...}}`. Setting `"deploy": {"clients": false}`
   stops it copying to the boxes.
 
