@@ -70,11 +70,22 @@ GAMES = {
         # (the server has no player models: those come from the client title on the share)
         "refs": {"baseq2": "~/q2-server/baseq2", "3zb2": "~/q2-server/3zb2",
                  "players": "/mnt/retro-share/Files/Games-Library/Quake2Complete/baseq2/players"},
+        # Paths (inside the mod folder) a file must have to replace something in the game.
+        "overrides": [r"players/(male|female|cyborg|crakhor)/[a-z0-9_]+(_i)?\.pcx",
+                      r"players/(male|female|cyborg|crakhor)/[a-z0-9_]+\.(md2|wav)",
+                      r"models/weapons/[vg]_[a-z0-9]+/(tris\.md2|skin\.pcx)",
+                      r"models/items/[a-z0-9_]+/[a-z0-9_]+/(tris\.md2|skin\.pcx)",
+                      r"sound/[a-z0-9_/]+\.wav", r"pics/[a-z0-9_]+\.pcx", r"maps/[a-z0-9_]+\.bsp",
+                      r"textures/[a-z0-9_/]+\.wal", r"env/[a-z0-9_]+\.(pcx|tga)", r"zb/[A-Za-z0-9_]+\.(cfg|lst|LST)"],
+        "override_help": ("players/male/<skin>.pcx + players/male/<skin>_i.pcx (skins; also female, cyborg), "
+                          "models/weapons/v_<w>/tris.md2 + skin.pcx (held weapons) and g_<w>/ (pickups) for w in "
+                          "blast shotg shotg2 machn chain launch rocket hyperb rail bfg handgr, sound/..., pics/..., "
+                          "zb/3ZBConfig.cfg (bots), <name>.cfg, <name>.bat"),
         "mod_exts": [".pak", ".pcx", ".md2", ".sp2", ".wal", ".tga", ".wav", ".bsp", ".cfg", ".txt", ".lst", ".ent",
                      ".md", ".bat"],
         "server": {
             "dir": "~/q2-server",
-            "exec": ["{dir}/quake2", "-datadir", "{dir}", "+set", "dedicated", "1", "+set", "game", "{moddir}",
+            "exec": ["/usr/bin/stdbuf", "-oL", "-eL", "{dir}/quake2", "-datadir", "{dir}", "+set", "dedicated", "1", "+set", "game", "{moddir}",
                      "+set", "port", "{port}", "+exec", "idea-server.cfg"],
             "ports": [27911, 27919],
             "probe": "q2",
@@ -125,7 +136,8 @@ def describe(games=None):
             parts.append(f"the {g['client']['title']} folder on every retro PC")
         refs = ", ".join(f"/ref/{key}/{k}" for k in g.get("refs", {}))
         out.append(f'- "{key}" ({g["name"]}): deploys to {" and ".join(parts)}; game data read-only at {refs}; '
-                   f"notes at /ref/docs/{g.get('docs', '')}")
+                   f"notes at /ref/docs/{g.get('docs', '')}. A mod file only changes the game at the game's own "
+                   f"path inside the mod folder: {g.get('override_help', '')}")
     return "\n".join(out)
 
 
@@ -143,6 +155,33 @@ def sandbox_binds(names, games=None):
             if p.exists():
                 args += ["--ro-bind", str(p), f"/ref/{name}/{key}"]
     return args
+
+
+def notes(names, games=None, limit=8000):
+    """The format notes of the named games, for the build prompt."""
+    out = []
+    for name in names or []:
+        g = known(games).get(name)
+        p = DOCS_DIR / (g or {}).get("docs", "")
+        if g and p.is_file():
+            out.append(f"GAME NOTES ({name}, also at /ref/docs/{p.name}):\n{p.read_text()[:limit]}")
+    return "\n\n".join(out)
+
+
+def misplaced_assets(paths, names, games=None):
+    """Planned asset files that would replace nothing in the game: [(path, help)]."""
+    bad = []
+    for name in names or []:
+        g = known(games).get(name)
+        if not g or not g.get("overrides"):
+            continue
+        pats = [re.compile(r"[^/]+/" + o) for o in g["overrides"]]
+        assets = {".pcx", ".md2", ".wav", ".sp2", ".wal", ".tga", ".bsp", ".pak"}
+        for p in paths:
+            if Path(p).suffix.lower() in assets and not any(x.fullmatch(p) for x in pats) \
+                    and not (Path(p).suffix.lower() == ".pak" and re.fullmatch(r"[^/]+/pak[0-9]\.pak", p)):
+                bad.append((p, g.get("override_help", "")))
+    return bad
 
 
 # ── validation ─────────────────────────────────────────────────────────────
@@ -193,6 +232,9 @@ def read_game(raw, root, built, games=None):
         total += f.stat().st_size
     if total > MAX_MOD_BYTES:
         raise ValueError("DEPLOY.json game.mod: the mod is too big")
+    problems = lint_mod(mod, name)
+    if problems:
+        raise ValueError("DEPLOY.json game.mod: " + "; ".join(problems[:4]))
     out = {"name": name, "mod": str(mod.relative_to(root)), "server": bool(raw.get("server")) and bool(g.get("server")),
            "clients": bool(raw.get("clients")) and bool(g.get("client")), "server_cfg": None, "map": None,
            "launcher": None, "launcher_name": _clean_name(raw.get("launcher_name")) or None}
@@ -208,6 +250,44 @@ def read_game(raw, root, built, games=None):
         if not re.fullmatch(r"[a-z0-9_]{1,32}", str(m)):
             raise ValueError("DEPLOY.json game.map must be a plain map name like q2dm1")
         out["map"] = str(m)
+    return out
+
+
+CONTROL_RE = re.compile(rb"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+BAT_DOUBLED_RE = re.compile(r"%%(RANDOM|TIME|DATE|CD|ERRORLEVEL|[A-Z_][A-Z0-9_]*)%%", re.I)
+
+
+def lint_mod(mod, game):
+    """Mistakes a game would silently ignore, found before anything ships. -> [problem]."""
+    out = []
+    for f in sorted(Path(mod).rglob("*")):
+        if not f.is_file() or f.suffix.lower() not in TEXT_EXTS:
+            continue
+        rel = f.relative_to(mod)
+        data = f.read_bytes()
+        m = CONTROL_RE.search(data)
+        if m:
+            out.append(f"{rel} has a control byte 0x{m.group()[0]:02x} at offset {m.start()} (a text file written "
+                       f"from a Python string with \\0, \\7 ... escapes? write it with write_file, or use a raw "
+                       f"string r'...')")
+            continue
+        text = data.decode("utf-8", "replace")
+        if f.suffix.lower() == ".bat":
+            m = BAT_DOUBLED_RE.search(text)
+            if m:
+                out.append(f"{rel}: %%{m.group(1)}%% is the literal text %{m.group(1)}% in a .bat file; write "
+                           f"%{m.group(1)}% (double the % only for the modulo operator in set /a)")
+        if game == "quake2" and rel.parts[-1].lower() == "3zbconfig.cfg":
+            section = False
+            for n, ln in enumerate(text.splitlines(), 1):
+                s = ln.strip()
+                if s.startswith("["):
+                    section = True
+                elif section and s and not s.startswith(("#", ";", "//")) and not s.startswith("\\\\"):
+                    out.append(f"{rel} line {n}: a bot line starts with two backslashes and a name, then "
+                               f"tab-separated \\model \\skin ... fields, like the [fleet] lines in "
+                               f"/ref/quake2/3zb2/3ZBConfig.cfg")
+                    break
     return out
 
 
@@ -387,7 +467,9 @@ def _probe(game, port):
         r = fn(port)
     except Exception:  # noqa: BLE001
         return False
-    return bool(r) and (not isinstance(r, dict) or r.get("up", True) is not False)
+    if not r or (isinstance(r, dict) and r.get("up", True) is False):
+        return False
+    return r
 
 
 def deploy_server(ws_root, gd, lineage, root_id, title, games=None, systemctl=_systemctl, probe=_probe,
@@ -434,8 +516,11 @@ def deploy_server(ws_root, gd, lineage, root_id, title, games=None, systemctl=_s
         return False, f"The mod server unit {unit} did not start: {out[:200]}", port
     deadline = time.monotonic() + wait_s
     while time.monotonic() < deadline:
-        if probe(gd["name"], port):
-            return True, f"Mod server running on the host: {HOST_IP}:{port} ({unit}, not public)", port
+        r = probe(gd["name"], port)
+        if r:
+            bots = r.get("bots") if isinstance(r, dict) else None
+            return True, (f"Mod server running on the host: {HOST_IP}:{port} ({unit}, not public)"
+                          + (f", {bots} bot(s) in the game" if bots is not None else "")), port
         time.sleep(2)
     return False, f"The mod server {unit} started but does not answer on {HOST_IP}:{port} yet", port
 

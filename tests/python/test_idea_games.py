@@ -164,3 +164,33 @@ def test_sandbox_binds_are_read_only(tmp_path):
     args = games.sandbox_binds(["quake2", "nope"], games=g)
     assert ["--ro-bind", str(tmp_path), "/ref/quake2/baseq2"] == args[-3:]
     assert "--bind" not in args
+
+
+@pytest.mark.parametrize("path,content,why", [
+    ("zb/3ZBConfig.cfg", b"[simpsons]\nHomer\t male\t homer\t \x00\x07\x05\n", "control byte"),
+    ("zb/3ZBConfig.cfg", b"[simpsons]\nHomer\t\\male\t\\homer\n", "two backslashes"),
+    ("join.bat", b"set /a N=%%RANDOM%% %% 8\r\n", "literal text %RANDOM%"),
+])
+def test_mistakes_the_game_would_silently_ignore_are_refused(ws, path, content, why):
+    p = ws / "mod" / path
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(content)
+    with pytest.raises(ValueError, match=why):
+        games.read_game({"name": "quake2", "mod": "mod"}, ws, BUILT)
+
+
+def test_a_good_bot_list_and_launcher_pass(ws):
+    (ws / "mod" / "zb").mkdir()
+    (ws / "mod" / "zb" / "3ZBConfig.cfg").write_text(
+        "; bots\n[simpsons]\n# comment\n\\\\Homer\t\\male\t\\homer\t\t\\0\\7\\5\\5\\7\\1\\7\t\\090\\090\\08\\05\t\\1\\1\\1\\1\\0\t\\R\\1\n")
+    (ws / "mod" / "join.bat").write_text("set /a N=%RANDOM% %% 8\r\nif \"%N%\"==\"1\" set SKIN=male/bart\r\n")
+    assert games.read_game({"name": "quake2", "mod": "mod"}, ws, BUILT)["mod"] == "mod"
+
+
+def test_the_mod_folder_is_not_shipped_twice(ws):
+    sys.path.insert(0, str(REPO / "scripts"))
+    import retro_idea_ship as ship
+    (ws / "DEPLOY.json").write_text(json.dumps({"clients": ["mod/join.bat"], "host": "mod",
+                                                "game": {"name": "quake2", "mod": "mod", "clients": True}}))
+    d = ship.read_deploy(ws, built=BUILT)
+    assert d["clients"] == [] and d["host"] is None and d["game"]["mod"] == "mod"

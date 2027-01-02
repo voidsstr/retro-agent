@@ -763,3 +763,41 @@ def test_a_finished_mod_carries_how_to_use_it(tmp_path, monkeypatch):
     assert r.state == "done", r.summary
     assert 'run "Join Idea 42 - LAN"' in r.howto and "192.168.1.132:27911" in r.howto
     assert r.howto.endswith("every gun is a donut.")
+
+
+@pytest.mark.parametrize("extra,why", [
+    (dict(components=[{"path": "README.md", "purpose": "x"}, {"path": "mod/gamex86.dll", "purpose": "x"},
+                      {"path": "DEPLOY.json", "purpose": "x"}]), "no game code"),
+    (dict(components=[{"path": "README.md", "purpose": "x"}]), "DEPLOY.json"),
+    (dict(build=""), '"build" command'),
+    (dict(test=""), '"test" command'),
+])
+def test_a_game_mod_plan_is_assets_only_with_a_generator(tmp_path, extra, why):
+    ws = b.Workspace(tmp_path, IDEA).setup()
+    act = dict(plan("make_mod.py", "DEPLOY.json", build="python3 make_mod.py", test="python3 check_mod.py",
+                    runs_on=("host", "retro")), games=["quake2"])
+    act.update(extra)
+    with pytest.raises(ValueError, match=why):
+        b.validate_plan(act, ws)
+
+
+def test_a_mod_plan_must_put_assets_where_the_game_reads_them(tmp_path):
+    ws = b.Workspace(tmp_path, IDEA).setup()
+    act = dict(plan("make_mod.py", "DEPLOY.json", "mod/skins/default/default.pcx", "mod/models/weapons/donut.md2",
+                    build="python3 make_mod.py", test="python3 check_mod.py", runs_on=("host", "retro")),
+               games=["quake2"])
+    with pytest.raises(ValueError, match="would replace nothing.*players/male"):
+        b.validate_plan(act, ws)
+    act["components"] = [c for c in act["components"] if "default" not in c["path"] and "donut" not in c["path"]] + [
+        {"path": p, "purpose": "x"} for p in ("mod/players/male/homer.pcx", "mod/players/male/homer_i.pcx",
+                                              "mod/models/weapons/v_rocket/tris.md2", "mod/zb/3ZBConfig.cfg")]
+    assert b.validate_plan(act, ws)["games"] == ["quake2"]
+
+
+def test_the_game_notes_ride_in_the_prompt_once_the_plan_names_the_game(tmp_path):
+    ws = b.Workspace(tmp_path, IDEA).setup()
+    p = b.validate_plan(dict(plan("make_mod.py", "DEPLOY.json", build="python3 make_mod.py", test="true",
+                                  runs_on=("host",)), games=["quake2"]), ws)
+    msgs = b.build_prompt(IDEA, ws, [], 5, 60, plan=p)
+    assert "GAME NOTES (quake2" in msgs[1]["content"] and "glcmds" in msgs[1]["content"]
+    assert sum(len(m["content"]) for m in msgs) <= b.PROMPT_CHARS

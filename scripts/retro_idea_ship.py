@@ -475,6 +475,11 @@ def read_deploy(ws_root, built=None):
             raise ValueError("DEPLOY.json host: the folder is too big")
         host = str(q.relative_to(root))
     game = games.read_game(raw.get("game"), root, built)
+    if game:
+        # The game target already ships the mod folder: it is not shipped a second time.
+        out = [c for c in out if not (c == game["mod"] or c.startswith(game["mod"] + "/"))]
+        if host and (host == game["mod"] or host.startswith(game["mod"] + "/")):
+            host = None
     steps = " ".join(str(raw.get("host_steps") or "").split())[:600]
     return {"serve": serve, "clients": out, "host": host or None, "game": game, "host_steps": steps}
 

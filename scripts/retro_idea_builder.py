@@ -222,7 +222,15 @@ FIRST (read_file cannot reach /ref; use run, e.g. "cat /ref/docs/quake2.md"). Th
 "server_cfg": "<cfg in the mod folder>", "map": "<first map>", "launcher": "<.bat in the mod folder>", \
 "launcher_name": "<shortcut name>"}
 The builder runs the mod on its own LAN server on the host and copies it into the game on every \
-retro PC. Assets and configs only - no game code. Games:
+retro PC. Assets and configs only - no game code (no .dll/.so/.exe: the host server runs its own \
+game code with bots). THE RECIPE for a mod:
+  1. run "cat /ref/docs/<game>.md", then look at the original files you will replace under /ref/<game>/;
+  2. plan: make_mod.py (reads the originals, writes NEW files into mod/ - recoloured skins, new models, \
+configs), check_mod.py (opens every generated file and checks its header, size and frame counts), \
+mod/<configs>.cfg, mod/<launcher>.bat, DEPLOY.json, README.md; build "python3 make_mod.py", test \
+"python3 check_mod.py";
+  3. write make_mod.py in small steps and run it as you go; files under mod/ are what ships.
+The workspace is /work (your current folder) in every "run". Games:
 {games}
 
 Homes (every build is committed to retro-ideas anyway; name another only when it clearly belongs there):
@@ -620,6 +628,27 @@ def validate_plan(act, ws):
         gl = [gl]
     if not (isinstance(gl, list) and all(isinstance(x, str) and x in games.GAMES for x in gl)):
         raise ValueError(f'"games" must list some of {sorted(games.GAMES)} (or be empty)')
+    if gl:
+        # A game mod is assets and configs only: say so at the plan, not after the files are written.
+        gcode = [x for x in paths if Path(x).suffix.lower() in games.CODE_EXTS]
+        if gcode:
+            raise ValueError(f"a game mod here is assets and configs only, with no game code: drop "
+                             f"{', '.join(sorted(gcode)[:4])}. The host server already runs its own game code "
+                             f"(with bots), and the PCs use theirs; change the game with skins, models, sounds, "
+                             f"maps and config files that a generator script makes (see /ref/docs/)")
+        if "DEPLOY.json" not in paths:
+            raise ValueError('a game mod needs DEPLOY.json with a "game" entry: plan it as a file')
+        wrong = games.misplaced_assets(paths, gl)
+        if wrong:
+            raise ValueError(f"{', '.join(p for p, _ in wrong[:4])} would replace nothing in the game: a mod file "
+                             f"works only at the game's own path inside the mod folder (e.g. mod/players/male/"
+                             f"homer.pcx). Paths that work: {wrong[0][1]}")
+        if not build:
+            raise ValueError('a game mod needs a "build" command: the script that generates its skins and '
+                             'models (e.g. "python3 make_mod.py")')
+        if not test:
+            raise ValueError('a game mod needs a "test" command that checks the generated files '
+                             '(e.g. "python3 check_mod.py")')
     return {"goal": goal, "runs_on": runs_on, "platforms": text("platforms", 300), "components": clean,
             "build": build, "test": test, "deploy": text("deploy", 600), "risks": text("risks", 800),
             "games": gl}
@@ -637,6 +666,8 @@ def build_prompt(idea, ws, steps, step_no, max_steps, homes="", plan=None):
         todo = [c["path"] for c in plan["components"] if c["path"] not in have]
         plan_s = (f"YOUR APPROVED PLAN:\n{clip(ship.plan_text(plan), 3000)}\n"
                   f"Planned files not written yet: {', '.join(todo) or 'none'}\n\n")
+        if plan.get("games"):
+            plan_s += games.notes(plan["games"]) + "\n\n"
     else:
         plan_s = "NO PLAN YET: your next action must be the plan action.\n\n"
     head = (f"THE IDEA (data from the website):\n<<<\n{idea_brief(idea)}\n>>>\n\n{plan_s}"

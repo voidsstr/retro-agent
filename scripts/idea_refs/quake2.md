@@ -98,9 +98,15 @@ the originals) and put in your `server_cfg`:
     set botlist "mybots"
     set autospawn 1
 
-A `[mybots]` section in 3ZBConfig.cfg, one bot per line, tab separated:
-`\\Netname  \model  \skin  \0\7\5\5\7\1\7  \090\090\08\05  \1\1\1\1\0  \R\1`
-(the params are those of the fleet's section; the last `\1` auto-spawns it).
+A `[mybots]` section in 3ZBConfig.cfg, one bot per line, TAB separated, every field
+starting with a BACKSLASH (the line itself with two):
+
+    \\Homer	\male	\homer		\0\7\5\5\7\1\7	\090\090\08\05	\1\1\1\1\0	\R\1
+
+(copy the numbers from the `[fleet]` lines of `/ref/quake2/3zb2/3ZBConfig.cfg`; the last
+`\1` makes "autospawn 1" spawn it). WRITE THIS FILE WITH write_file, as plain text: from a
+Python string, `\0` `\7` become control bytes and the bots never appear (the builder refuses
+such a file). In Python use a raw string `r"..."`.
 Model and skin must be ones the clients have (male/female + your skins).
 
 ## Server config (`server_cfg`) and launcher
@@ -124,4 +130,15 @@ The launcher (`game.launcher`, a .bat in the mod folder) is copied to the
     start "" quake2.exe +set game @@MODDIR@@ +set skin %SKIN% +connect @@SERVER@@
     exit
 
-No parentheses in file names, and none inside `if` blocks.
+`%RANDOM%` has ONE % on each side; `%%` is only the modulo operator. No parentheses in
+file names, and none inside `if` blocks.
+
+## Skins are UV atlases: recolour, do not draw
+A skin is not a picture of the character: it is the model's unwrapped surface
+(face, torso, arms, legs in separate patches - open the original to see it). A
+flat or striped image makes a striped player. Start from the ORIGINAL skin's
+pixels (`/ref/quake2/players/male/grunt.pcx`) and recolour them: map each
+palette index to a new index by its colour (skin tones -> yellow, the shirt
+colours -> the character's shirt, the legs -> their trousers), keeping the
+shading (pick the new colour of the same brightness). Same for a weapon skin
+(from pak0): recolour the gun's own skin to dough brown and frosting pink.
