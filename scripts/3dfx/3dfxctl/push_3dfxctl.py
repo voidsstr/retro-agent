@@ -41,15 +41,15 @@ of a test plan.
   2. UPLOADs the exe to C:\RETRO_AGENT\stage\, copies it to
      C:\RETRO_AGENT\3dfxctl.exe, and DOWNLOADs it back to compare md5 - the
      post-condition, not the copy's return;
-  3. puts the 3dfx logo beside it as C:\RETRO_AGENT\3dfxlogo.ico (the same
-     artwork as the exe's icon, 3dfxctl.ico, under a NEW path - XP caches
+  3. puts our icon beside it as C:\RETRO_AGENT\fxpanel.ico (make_icon.py's
+     original artwork - not 3dfx's logo since 2027-01-02 - under a NEW path: XP caches
      icons by path) and makes "3dfx Control Panel" shortcuts wearing it in the
      All Users Start Menu and on the All Users desktop, and checks both exist;
   4. runs `3dfxctl.exe /report` there, prints what the panel sees (the driver
      stack, every setting, every override) - DOWNLOAD, never `type` - and
      checks its first line names this build's version.
 
---share copies the exe and the logo to the share through the box's Z: and
+--share copies the exe and the icon to the share through the box's Z: and
 reads both back through the host's /mnt/retro-share (a different mount from
 the one written through) - md5, not a size in a `dir` listing. A publish that
 cannot be read back is NOT a publish that worked (2.4.2, the review of 2.4.1:
@@ -78,8 +78,8 @@ from client.retro_protocol import RetroConnection  # noqa: E402
 SECRET = os.environ.get("RETRO_AGENT_SECRET", "retro-agent-secret")
 PORT = int(os.environ.get("RETRO_AGENT_PORT", "9898"))
 EXE = HERE / "3dfxctl.exe"
-ICO = HERE / "3dfxctl.ico"                   # the 3dfx logo (make_icon.py)
-ICO_NAME = "3dfxlogo.ico"                    # its name on the box and the share
+ICO = HERE / "fxpanel.ico"                   # our own icon (make_icon.py)
+ICO_NAME = "fxpanel.ico"                     # its name on the box and the share
 SHARE_DIR = r"Z:\Files\Utility\Retro Automation\3dfx"
 # the same folder through the host's read-only CIFS mount (CLAUDE.md: read via
 # /mnt, which is a different mount from the one a publish writes through)
@@ -254,7 +254,7 @@ def version_verdict(text, want):
 
 
 async def publish(conn, data, ico, md5):
-    """Copy the exe and the logo to the share and read each back through the host's
+    """Copy the exe and the icon to the share and read each back through the host's
     mount (md5). Returns 0, or EXIT_UNVERIFIED when a read-back was impossible - the
     copy may have been dropped or half-written, and the banner says so."""
     unverified = []

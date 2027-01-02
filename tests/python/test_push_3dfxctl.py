@@ -286,7 +286,7 @@ def test_a_publish_that_cannot_be_read_back_is_never_reported_as_published(push,
     monkeypatch.setattr(push, "share_copy", lambda name="3dfxctl.exe", mnt=None: None)
     box = FakeBox(share, _version_of_source())
     assert run(push, box, ["--share"]) == push.EXIT_UNVERIFIED
-    assert "PUBLISHED - NOT VERIFIED: 3dfxctl.exe, 3dfxlogo.ico" in capsys.readouterr().out
+    assert "PUBLISHED - NOT VERIFIED: 3dfxctl.exe, fxpanel.ico" in capsys.readouterr().out
     # --unverified qualifies --share and nothing else
     with pytest.raises(SystemExit):
         push.check_args(push.parse([HOST, "--deploy", "--unverified"]))

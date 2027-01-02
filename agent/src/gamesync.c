@@ -3588,7 +3588,9 @@ void gs_place_tool_shortcuts(void)
     gs_tool_shortcut(gs_tool_leaf("retro_chat.exe", chat, sizeof(chat)),
                      "Retro Chat", NULL);
 
-    /* The 3dfx Control Panel (scripts/3dfx/3dfxctl), wearing the 3dfx logo.
+    /* The 3dfx Control Panel (scripts/3dfx/3dfxctl), wearing our own icon
+     * (fxpanel.ico; until 2027-01-02 it was 3dfxlogo.ico, 3dfx's logo - a
+     * shortcut still naming that is rewritten once by gs_tool_shortcut()).
      * fxpanel_ensure() copies it onto a box whose card it serves; everywhere
      * else the exe is absent and this is a no-op. Without this line the
      * desktop shortcut lasted only until the next sync's sweep - .124 lost it
@@ -3598,7 +3600,7 @@ void gs_place_tool_shortcuts(void)
      * pair can never be split across two directories. */
     gs_tool_shortcut(gs_tool_leaf("3dfxctl.exe", fxexe, sizeof(fxexe)),
                      "3dfx Control Panel",
-                     gs_tool_sibling(fxexe, "3dfxlogo.ico", fxico, sizeof(fxico)));
+                     gs_tool_sibling(fxexe, "fxpanel.ico", fxico, sizeof(fxico)));
 
     if (we_initialised && g_gs_CoUninitialize)
         g_gs_CoUninitialize();

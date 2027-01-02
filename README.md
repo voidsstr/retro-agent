@@ -1764,7 +1764,7 @@ Third-party material keeps its own terms:
 | The real-DOS IPX kit in `provisioning/dali/`: DALI, mTCP's DHCP client, Crynwr packet drivers (its small helpers are ours) | GPL, as listed per file | [the kit](provisioning/dali/README.md) |
 | `agent/lib/libmsvcrt.a`: mingw-w64's `msvcrt` import library with two entry points Windows 98 SE lacks removed | mingw-w64's terms | [`agent/Makefile`](agent/Makefile) |
 | `voodoo-cleanroom/vcr-disp-h5/dist/`: a prebuilt copy of 3dfx's own H5 display driver from the vintage lane | not ours, and not clean-room code | [README](voodoo-cleanroom/vcr-disp-h5/README.md) |
-| `scripts/3dfx/3dfxctl/3dfx_logo_src.ico` and the panel icon made from it: 3dfx's logo, taken unchanged from the setup program of the AmigaMerlin 3.1 driver package | 3dfx's artwork | [make_icon.py](scripts/3dfx/3dfxctl/make_icon.py) |
+| The icon resource inside the committed `scripts/3dfx/3dfxctl/3dfxctl.exe` (panel 2.4.6 and earlier builds): 3dfx's logo, taken from the setup program of the AmigaMerlin 3.1 driver package. It goes at the panel's next build; the icon the agent deploys, `fxpanel.ico`, is our own, drawn by code | 3dfx's artwork | [make_icon.py](scripts/3dfx/3dfxctl/make_icon.py) |
 
 The forks keep their upstream licence files. Dependencies that a build fetches,
 such as the two forks and the GoldSrc bot adapter's SDKs, are not committed here

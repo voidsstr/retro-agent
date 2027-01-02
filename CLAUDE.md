@@ -3365,25 +3365,39 @@ async def try_host(ip):
 
 ## The 3dfx Control Panel deploys itself (agent 1.94.0)
 
-**User directive, 2026-09-29: the 3dfx Control Panel must be on the desktop,
-wearing the 3dfx logo, on every box with an applicable 3dfx card, put there by
-the agent when it loads.** `fxpanel_ensure()` (`agent/src/fxpanel.c`, decision
+**User directive, 2026-09-29: the 3dfx Control Panel must be on the desktop on
+every box with an applicable 3dfx card, put there by the agent when it loads.**
+`fxpanel_ensure()` (`agent/src/fxpanel.c`, decision
 `agent/shared/fxpanel.h`) runs in the gamesync startup thread after the
 modern-host guard: on Windows 2000/XP with a PRESENT Banshee/Voodoo3/4/5
 (`121A:0003/0004/0005/0009`, driver installed - a Voodoo 1/2 is 3D-only and does
-not qualify) it copies `3dfxctl.exe` + `3dfxlogo.ico` from
+not qualify) it copies `3dfxctl.exe` + `fxpanel.ico` from
 `\\192.168.1.122\files\Files\Utility\Retro Automation\3dfx\` into `C:\RETRO_AGENT`
 when missing or different, then `gs_place_tool_shortcuts()` places and CLAIMS the
 "3dfx Control Panel" desktop shortcut, so GAMESYNC's end sweep keeps it.
 `HKLM\Software\RetroAgent\FxPanel`=0 switches it off; `FxPanelBoot` records
 each start (`ok: 0 copied, 2 current` on a settled box). **So a new panel build
 reaches the fleet by publishing it there** (`push_3dfxctl.py`, or
-`sharewrite.py put`), not by touching boxes. The icon is 3dfx's own logo
-(AmigaMerlin 3.1's `Driver Setup.exe`, `make_icon.py`); it lives in a separate
-`3dfxlogo.ico` because XP caches icons by PATH. Copying an application changes
-no driver or setting, so this is outside the rule below. Verified on `.124`:
-files removed, restart -> both copied, logo on the desktop; second restart ->
-nothing copied, shortcut untouched.
+`sharewrite.py put`), not by touching boxes. Copying an application changes
+no driver or setting, so this is outside the rule below. Verified on `.124`
+(with the old icon): files removed, restart -> both copied, icon on the
+desktop; second restart -> nothing copied, shortcut untouched.
+
+**The icon is OUR OWN artwork, never 3dfx's logo (user decision 2027-01-02):
+3dfx's logo is a trademark.** `scripts/3dfx/3dfxctl/make_icon.py` draws it from
+code - a chip with a waveform on its die, green on black
+(`fxpanel_preview.png`) - as 16/32/48 px BMP images at 8 and 24 bits, so XP
+and Win9x both draw it. Until then the agent shipped `3dfxlogo.ico`, lifted
+from AmigaMerlin 3.1's `Driver Setup.exe`; that source is gone from the repo.
+The new picture has a NEW file name because XP caches icons by PATH: an old
+shortcut naming `3dfxlogo.ico` is rewritten once, and the agent deletes the
+retired `C:\RETRO_AGENT\3dfxlogo.ico` after `fxpanel.ico` is in place.
+**Publish `fxpanel.ico` to the share BEFORE the agent release that wants it**,
+or every box logs `FxPanelBoot` PARTIAL and keeps its old 3dfx-logo shortcut,
+and a fresh box gets the exe's own icon - which, in every panel build up to
+2.4.6, is still 3dfx's logo (`3dfxctl.rc` takes `3dfxctl.ico`, now our
+picture, at the next panel build).
+Tests: `python/test_3dfxctl_desktop_shortcut.py`, `native/test_fxpanel.c`.
 
 ## 3dfx DRIVERS ARE NEVER CHANGED AUTOMATICALLY (agent 1.87.0+) (REQUIRED)
 

@@ -5,18 +5,25 @@
  *
  * Called from the gamesync startup thread after its network delay and its
  * modern-host check, right before gs_place_tool_shortcuts() - which then puts
- * the "3dfx Control Panel" desktop shortcut down with the 3dfx logo
- * (3dfxlogo.ico) and claims it, so the end-of-sync sweep keeps it.
+ * the "3dfx Control Panel" desktop shortcut down wearing our own icon
+ * (fxpanel.ico, scripts/3dfx/3dfxctl/make_icon.py) and claims it, so the
+ * end-of-sync sweep keeps it.
  *
  * Source: the share's panel directory (HKLM\Software\RetroAgent\FxPanelPath
  * overrides), which push_3dfxctl.py publishes. Files: 3dfxctl.exe and
- * 3dfxlogo.ico into C:\RETRO_AGENT. Each is copied through a .new file and
+ * fxpanel.ico into C:\RETRO_AGENT. Each is copied through a .new file and
  * renamed over the old one, then its size is read back - the post-condition,
  * not CopyFile's return. A running panel holds its exe; that copy fails, is
  * logged, and is retried at the next agent start.
  *
  * Off switch: HKLM\Software\RetroAgent\FxPanel = 0. The outcome of each start
  * is in HKLM\Software\RetroAgent\FxPanelBoot.
+ *
+ * The icon was 3dfxlogo.ico - 3dfx's own logo, a trademark - until the user
+ * asked for an original one (2027-01-02). The new picture has a NEW name
+ * because XP caches icons by path; once fxpanel.ico is in place the retired
+ * 3dfxlogo.ico is deleted from C:\RETRO_AGENT (nothing reads it any more:
+ * the shortcut names fxpanel.ico, so gs_tool_shortcut() rewrites an old one).
  */
 #include "../shared/sharepath.h"
 #include <windows.h>
@@ -33,7 +40,9 @@
 #define FXP_DEFAULT_SRC  RA_SHARE_DIR "\\3dfx"
 #define FXP_DEST         "C:\\RETRO_AGENT"
 
-static const char *const g_fxp_files[] = { "3dfxctl.exe", "3dfxlogo.ico" };
+static const char *const g_fxp_files[] = { "3dfxctl.exe", "fxpanel.ico" };
+#define FXP_ICON         "fxpanel.ico"
+#define FXP_RETIRED_ICON "3dfxlogo.ico"   /* 3dfx's logo, shipped 1.94.0-1.107.x */
 
 static DWORD fxp_reg_dword(const char *name, DWORD dflt)
 {
@@ -184,6 +193,23 @@ void fxpanel_ensure(void)
         }
     }
     result[sizeof(result) - 1] = 0;
+    {
+        /* the retired 3dfx-logo icon: gone once ours is in place, never before
+         * (a box whose share copy of fxpanel.ico is missing keeps what it had) */
+        char ico[MAX_PATH], old[MAX_PATH];
+        unsigned long long s, t;
+        _snprintf(ico, sizeof(ico) - 1, "%s\\%s", FXP_DEST, FXP_ICON); ico[sizeof(ico) - 1] = 0;
+        _snprintf(old, sizeof(old) - 1, "%s\\%s", FXP_DEST, FXP_RETIRED_ICON);
+        old[sizeof(old) - 1] = 0;
+        if (fxp_stat(ico, &s, &t) && s > 0 && fxp_stat(old, &s, &t)) {
+            if (DeleteFileA(old))
+                log_msg(LOG_FXP, "removed the retired %s (the 3dfx logo) - the shortcut wears %s",
+                        old, FXP_ICON);
+            else
+                log_msg(LOG_FXP, "could not remove the retired %s (%lu) - harmless, nothing reads it",
+                        old, (unsigned long)GetLastError());
+        }
+    }
     {
         char rec[700];
         _snprintf(rec, sizeof(rec) - 1, "%s: %d copied, %d current, %d failed%s%s (card %s)",

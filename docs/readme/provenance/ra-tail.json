@@ -1837,24 +1837,24 @@
   },
   {
    "id": "l-logo",
-   "claim": "the panel icon is 3dfx's own artwork",
+   "claim": "the committed panel exe's icon resource is 3dfx's logo until its next build",
    "file": "scripts/3dfx/3dfxctl/make_icon.py",
-   "line": 4,
-   "quote": "The artwork is 3dfx's own: `3dfx_logo_src.ico` is the IDI_MAIN_ICON group of"
+   "line": 30,
+   "quote": "resource (3dfxctl.rc); it reaches the exe at the panel's next build."
   },
   {
    "id": "l-logo-src",
    "claim": "from the AmigaMerlin 3.1 setup program",
    "file": "scripts/3dfx/3dfxctl/make_icon.py",
-   "line": 5,
-   "quote": "the 3dfx \"Driver Setup.exe\" in the AmigaMerlin 3.1 R1 package on the share"
+   "line": 6,
+   "quote": "out of AmigaMerlin 3.1's \"Driver Setup.exe\"; that source file is gone from"
   },
   {
-   "id": "l-logo-unchanged",
-   "claim": "extracted unchanged",
+   "id": "l-logo-ours",
+   "claim": "the icon the agent deploys is our own, drawn by code",
    "file": "scripts/3dfx/3dfxctl/make_icon.py",
-   "line": 8,
-   "quote": "It was extracted unchanged"
+   "line": 2,
+   "quote": "\"\"\"make_icon.py - draws the 3dfx Control Panel's icon: OUR OWN artwork."
   },
   {
    "id": "l-fetched-forks",

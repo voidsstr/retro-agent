@@ -412,17 +412,19 @@ def test_the_committed_exe_loads_on_xp_sp3():
 
 
 def test_the_icon_is_readable_by_xp():
+    """Our own icon since 2027-01-02 (make_icon.py, no 3dfx logo): 16/32/48 px at
+    8 and 24 bits - BMP images XP and Win9x both decode."""
     ico = (CTL / "3dfxctl.ico").read_bytes()
     reserved, typ, count = struct.unpack_from("<HHH", ico)
-    assert (reserved, typ) == (0, 1) and count == 3
+    assert (reserved, typ) == (0, 1) and count == 6
     sizes = set()
     for i in range(count):
         w, h, _, _, _, bpp, size, off = struct.unpack_from("<BBBBHHII", ico, 6 + 16 * i)
-        sizes.add(w or 256)
+        sizes.add((w or 256, bpp))
         assert ico[off:off + 4] != b"\x89PNG", "a PNG-compressed icon entry - Vista and later only"
         assert struct.unpack_from("<I", ico, off)[0] == 40, "not a BITMAPINFOHEADER"
-        assert bpp == 32
-    assert sizes == {16, 32, 48}
+        assert struct.unpack_from("<H", ico, off + 14)[0] == bpp
+    assert sizes == {(n, b) for n in (16, 32, 48) for b in (8, 24)}
 
 
 def test_a_fresh_build_loads_on_xp_sp3(tmp_path):

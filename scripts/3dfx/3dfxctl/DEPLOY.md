@@ -368,7 +368,10 @@ Imports only kernel32, user32, gdi32, advapi32, comctl32 and msvcrt — every
 name checked against the real XP SP3 export tables in `xp_exports/`
 (`tests/python/test_3dfxctl_panel.py`); `uxtheme.dll` is loaded at run time.
 The comctl32 v6 manifest (XP visual styles) and the icon (`make icon` →
-`make_icon.py`, DIB entries XP can read) are resources. Rebuilds when
+`make_icon.py`, our own artwork in BMP entries XP and Win9x read) are resources.
+**The committed 2.4.6 exe still carries the old icon resource, 3dfx's logo**:
+`3dfxctl.ico` became our picture on 2027-01-02 and reaches the exe at the next
+build, which takes a new number. Rebuilds when
 `vcr_pace.h` or `vcr_ioctl.h` change.
 
 **A new binary gets a new number.** `CTL_VERSION` (`3dfxctl.c`: the title bar,
@@ -490,10 +493,18 @@ the old text until the next build, which takes a new number.
 ## The agent deploys it (agent 1.94.0+)
 
 Every XP/2000 box with a present Banshee/Voodoo3/4/5 gets `3dfxctl.exe` and
-`3dfxlogo.ico` (the 3dfx logo - `make_icon.py` builds `3dfxctl.ico` from
-`3dfx_logo_src.ico`, 3dfx's own artwork) copied from the share's
-`Utility\Retro Automation\3dfx\` at agent start, plus a "3dfx Control Panel"
-desktop shortcut wearing the logo that GAMESYNC keeps. To ship a new build:
+`fxpanel.ico` copied from the share's `Files\Utility\Retro Automation\3dfx\` at
+agent start, plus a "3dfx Control Panel" desktop shortcut wearing that icon
+that GAMESYNC keeps. **The icon is our own artwork** (user decision
+2027-01-02: 3dfx's logo is a trademark): `make_icon.py` draws it from code - a
+chip with a waveform on its die, green on black, preview
+`fxpanel_preview.png` - and writes `fxpanel.ico` and the identical
+`3dfxctl.ico` (the exe's resource): 16/32/48 px, 8- and 24-bit BMP images.
+Agents up to 1.107.x deployed `3dfxlogo.ico`, 3dfx's logo from AmigaMerlin
+3.1's `Driver Setup.exe`; the next agent copies `fxpanel.ico` instead,
+rewrites a shortcut that still names the old file, and deletes the retired
+`C:\RETRO_AGENT\3dfxlogo.ico` once `fxpanel.ico` is in place. **Publish
+`fxpanel.ico` to the share before that agent release.** To ship a new build:
 `make`, then publish BOTH files there (`push_3dfxctl.py <ip> --share` does it
 through a box's Z: and reads both back through `/mnt/retro-share`, or
 `sharewrite.py put`); each box picks it up at its next agent start.

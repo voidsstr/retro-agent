@@ -30,7 +30,7 @@ def test_the_agent_places_and_claims_the_panel_shortcut():
     # across two drives.
     assert re.search(r'gs_tool_shortcut\(gs_tool_leaf\("3dfxctl\.exe", fxexe, sizeof\(fxexe\)\),\s*'
                      r'"3dfx Control Panel",\s*'
-                     r'gs_tool_sibling\(fxexe, "3dfxlogo\.ico", fxico, sizeof\(fxico\)\)\);', body)
+                     r'gs_tool_sibling\(fxexe, "fxpanel\.ico", fxico, sizeof\(fxico\)\)\);', body)
 
 
 def test_the_panel_path_is_not_hard_coded_again():
@@ -87,6 +87,78 @@ def test_the_panel_is_copied_before_the_shortcuts_on_a_managed_box_only():
 
 def test_the_agent_deploys_the_files_the_push_tool_publishes():
     src = (REPO / "agent" / "src" / "fxpanel.c").read_text()
-    assert '{ "3dfxctl.exe", "3dfxlogo.ico" }' in src
+    assert '{ "3dfxctl.exe", "fxpanel.ico" }' in src
     assert 'RA_SHARE_DIR "\\\\3dfx"' in src
-    assert '"3dfxlogo.ico"' in PUSH or "3dfxlogo.ico" in PUSH
+    assert 'ICO_NAME = "fxpanel.ico"' in PUSH
+    assert 'ICO = HERE / "fxpanel.ico"' in PUSH
+
+
+# --- the icon is OURS (user decision 2027-01-02), and every Windows draws it ---
+
+CTL = REPO / "scripts" / "3dfx" / "3dfxctl"
+
+
+def test_the_agent_no_longer_deploys_3dfxs_logo():
+    """3dfxlogo.ico was 3dfx's trademark logo. The agent must not copy it or
+    point a shortcut at it again; the only mention left in fxpanel.c is the
+    retired name it deletes - and only once OUR icon is in place."""
+    src = (REPO / "agent" / "src" / "fxpanel.c").read_text()
+    assert '#define FXP_RETIRED_ICON "3dfxlogo.ico"' in src
+    assert src.count('"3dfxlogo.ico"') == 1, "3dfxlogo.ico is named somewhere besides the retired-file define"
+    assert '"3dfxlogo.ico"' not in GS, "gamesync.c points a shortcut at 3dfxlogo.ico again"
+    i = src.index("the retired 3dfx-logo icon")
+    block = src[i:src.index("char rec[700]", i)]
+    assert block.index("fxp_stat(ico,") < block.index("DeleteFileA(old)"), (
+        "the old icon is deleted before ours is checked to be in place")
+    assert not (CTL / "3dfx_logo_src.ico").exists(), "3dfx's logo is back in the repository"
+    assert "3dfx_logo_src" not in (CTL / "make_icon.py").read_text().split('"""', 2)[2], (
+        "make_icon.py reads the 3dfx logo again - the icon must be drawn by code")
+
+
+def _ico_entries(data):
+    import struct
+    reserved, kind, count = struct.unpack_from("<HHH", data, 0)
+    assert (reserved, kind) == (0, 1) and count > 0
+    out = []
+    for i in range(count):
+        w, h, _c, _r, _p, _b, size, off = struct.unpack_from("<BBBBHHII", data, 6 + 16 * i)
+        assert off + size <= len(data), "truncated icon image"
+        blob = data[off:off + size]
+        assert blob[:4] != b"\x89PNG", "a PNG-compressed entry - nothing before Vista decodes it"
+        hsize, bw, bh, planes, bpp = struct.unpack_from("<IiiHH", blob, 0)
+        assert hsize == 40 and bw == (w or 256) and bh == 2 * (h or 256) and planes == 1
+        out.append((bw, bpp))
+    return out
+
+
+def test_the_icon_is_bmp_images_that_xp_and_9x_both_draw():
+    """Windows 9x draws BMP icon images of 24 bits or fewer only, XP decodes no
+    PNG entry (scripts/validate-staged-library.py icon_9x_problem /
+    icon_xp_problem): fxpanel.ico is 16/32/48 px at 8 and 24 bits, nothing else."""
+    data = (CTL / "fxpanel.ico").read_bytes()
+    ents = _ico_entries(data)
+    assert all(bpp <= 24 for _, bpp in ents), ents
+    assert sorted(ents) == sorted((n, b) for n in (16, 32, 48) for b in (8, 24)), ents
+    # the exe's own icon resource (3dfxctl.rc) is the same picture
+    assert (CTL / "3dfxctl.ico").read_bytes() == data
+
+
+def test_the_icon_is_what_the_generator_draws():
+    """fxpanel.ico is make_icon.py's output, byte for byte - a hand-edited or
+    re-extracted file would pass the format check above."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("fx_make_icon", CTL / "make_icon.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    ico, _ = mod.build()
+    assert ico == (CTL / "fxpanel.ico").read_bytes(), "run python3 scripts/3dfx/3dfxctl/make_icon.py"
+
+
+def test_the_library_validator_accepts_the_icon():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("vsl", REPO / "scripts" / "validate-staged-library.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    path = str(CTL / "fxpanel.ico")
+    assert mod.icon_xp_problem(path) is None
+    assert mod.icon_9x_problem(path) is None

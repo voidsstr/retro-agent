@@ -61,7 +61,7 @@ LNKC_UNUSED static int lnk_bytes_name_path(const unsigned char *buf, size_t len,
  * case-insensitive)? XP's IShellLink saves the icon location this way
  * (IsUnicode), so a shortcut that points at the right exe but still names an
  * OLD icon is told apart from a current one. The count must equal the length:
- * "3dfxlogo.ico" does not match inside "3dfxlogo.ico.bak". (agent 1.94.0) */
+ * "fxpanel.ico" does not match inside "fxpanel.ico.bak". (agent 1.94.0) */
 LNKC_UNUSED static int lnk_bytes_counted_wstr(const unsigned char *buf, size_t len,
                                               const char *s)
 {

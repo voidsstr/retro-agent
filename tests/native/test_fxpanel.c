@@ -63,25 +63,28 @@ static size_t put_counted(unsigned char *out, const char *s)
     return k;
 }
 
-#define LOGO "C:\\RETRO_AGENT\\3dfxlogo.ico"
+#define OURICON "C:\\RETRO_AGENT\\fxpanel.ico"
 
-TEST(the_shortcut_names_the_logo_or_is_rewritten)
+TEST(the_shortcut_names_our_icon_or_is_rewritten)
 {
     unsigned char b[512];
     size_t n;
     memset(b, 0xCC, sizeof(b));
-    n = 40 + put_counted(b + 40, LOGO);
-    CHECK_EQ_I(lnk_bytes_counted_wstr(b, n, LOGO), 1);
-    CHECK_EQ_I(lnk_bytes_counted_wstr(b, n, "c:\\retro_agent\\3DFXLOGO.ICO"), 1);
+    n = 40 + put_counted(b + 40, OURICON);
+    CHECK_EQ_I(lnk_bytes_counted_wstr(b, n, OURICON), 1);
+    CHECK_EQ_I(lnk_bytes_counted_wstr(b, n, "c:\\retro_agent\\FXPANEL.ICO"), 1);
     /* the pushed shortcut before 1.94.0 named the exe: rewritten */
     n = 40 + put_counted(b + 40, "C:\\RETRO_AGENT\\3dfxctl.exe");
-    CHECK_EQ_I(lnk_bytes_counted_wstr(b, n, LOGO), 0);
+    CHECK_EQ_I(lnk_bytes_counted_wstr(b, n, OURICON), 0);
+    /* 1.94.0-1.107.x named 3dfx's logo (3dfxlogo.ico): rewritten to ours */
+    n = 40 + put_counted(b + 40, "C:\\RETRO_AGENT\\3dfxlogo.ico");
+    CHECK_EQ_I(lnk_bytes_counted_wstr(b, n, OURICON), 0);
     /* a longer string that starts the same is not a match (the count differs) */
-    n = 40 + put_counted(b + 40, LOGO ".bak");
-    CHECK_EQ_I(lnk_bytes_counted_wstr(b, n, LOGO), 0);
+    n = 40 + put_counted(b + 40, OURICON ".bak");
+    CHECK_EQ_I(lnk_bytes_counted_wstr(b, n, OURICON), 0);
     /* truncated buffer, empty needle */
-    n = 40 + put_counted(b + 40, LOGO);
-    CHECK_EQ_I(lnk_bytes_counted_wstr(b, n - 2, LOGO), 0);
+    n = 40 + put_counted(b + 40, OURICON);
+    CHECK_EQ_I(lnk_bytes_counted_wstr(b, n - 2, OURICON), 0);
     CHECK_EQ_I(lnk_bytes_counted_wstr(b, n, ""), 0);
 }
 
@@ -90,5 +93,5 @@ MUNIT_MAIN("3dfx Control Panel deploy (agent/shared/fxpanel.h, agent 1.94.0)",
     RUN(only_windows_2000_and_xp);
     RUN(the_decision_order);
     RUN(missing_or_different_is_copied_same_is_left_alone);
-    RUN(the_shortcut_names_the_logo_or_is_rewritten);
+    RUN(the_shortcut_names_our_icon_or_is_rewritten);
 )
