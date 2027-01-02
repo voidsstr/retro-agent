@@ -1035,12 +1035,64 @@ docstrings of `retro_idea_builder.py` and `retro_idea_ship.py`. In short:
     is staged on the share at `Files\Retro-Ideas\<label>\` (written and
     verified one at a time by `sharewrite.py`), then uploaded to every box
     online now at `C:\RETRO_IDEAS\<label>\`. **Nothing is ever run on a box.**
-  - Servers and services are never deployed automatically: `host_steps` says
-    what a host must do.
+  - **Game mods** (`"game"` in `DEPLOY.json`, code in
+    `scripts/retro_idea_games.py`). A mod holds assets and configs for a game
+    the fleet plays; today that is `quake2`. It spans the host and the boxes:
+    - The plan names the game (`"games": ["quake2"]`). Its installed data is
+      then mounted read-only in the sandbox at `/ref/quake2/baseq2` and
+      `/ref/quake2/3zb2`, with format notes at `/ref/docs/quake2.md`
+      (`scripts/idea_refs/`).
+    - **Host:** the mod folder goes to `~/q2-server/idea<N>/`, and its own
+      dedicated server runs as `retro-idea-quake2-<N>.service` (user unit) on
+      a port from 27911-27919. Ports are recorded in
+      `~/.retro-fleet/idea-game-servers.json`.
+    - The builder writes `idea-server.cfg` itself. It sets `public 0` and no
+      rcon, then includes the mod's cfg with the rcon, master, public, port,
+      ip, map, exec and quit lines removed, then the first map.
+    - The fleet's main Quake 2 server is never touched.
+    - The deploy checks that the server answers a Quake 2 status query.
+    - **Clients:** the mod and a join launcher (`Join ... - LAN.bat`) are
+      staged in the existing `Games-Library\Quake2Complete\` title. Each
+      write is verified, and it is not a new title, so GAMESYNC brings it to
+      boxes that are off.
+    - The same files are uploaded into `<GamesDir>\Quake2Complete\` on every
+      box online now that has the title. Nothing is run.
+    - **Refused outright:**
+      - game code (`.so`, `.dll`, `.exe`: a server would load it natively);
+      - a binary asset the plan's build did not make;
+      - any file byte-identical to a file of the game, loose or inside a PAK.
+    - Remove a mod server with
+      `systemctl --user disable --now retro-idea-quake2-<N>`.
+  - Other servers and services are never deployed automatically: `host_steps`
+    says what a host must do.
+- **Updates of earlier ideas:** an idea can say it updates an earlier idea
+  that was built. On the Ideas page this is the "Updates an earlier build"
+  picker; in the table it is `ideas.updates_idea_id`. Any kind of build can
+  be updated: a mod, a page, a tool.
+  - The claim carries `updates: {id, title, rootId, label}`, where `label` is
+    the build folder of the lineage's first idea.
+  - The builder starts the workspace from `ideas/<label>/` in retro-ideas and
+    tells the model it is an update.
+  - It commits over that same folder and deploys to the same places: the same
+    served path, host folder, mod folder, server port and unit, and client
+    folders.
+  - An update waits in the queue until the idea it updates has a finished
+    build. The site refuses an update of itself, or a loop.
 - **Tracking:** the site's `ideas` table. `build_state` goes review → pending →
   working → done | failed | held. It also records `build_status`,
   `build_summary`, `build_commit`, `build_deploy`, `build_review`,
-  `build_model` and `build_attempts`. The Ideas page shows all of it to
+  `build_model` and `build_attempts`. It also records `build_percent`, the
+  builder's live progress: 3 at screening, 15 at an approved plan, then up to
+  70 as the planned files are written, 75 rebuild, 80 review, 88 commit,
+  93 deploy, 100 done. It never goes backwards. Last, `build_howto`: how to use
+  the result on a retro PC or the host. The builder writes that from what was
+  actually deployed (the launcher to run, the server address, the folders, the
+  URL), then adds the model's `how_to_use` notes.
+
+  While a build works, each status line says what it is doing, for example
+  "Writing mod/make_skins.py (step 7 of at most 60)". The Ideas page shows the
+  line with a progress bar and refreshes every 5 s; a finished build shows
+  "How to use it" open on the card. The Ideas page shows all of it to
   everyone, and a host can queue an idea again (Build again). A build that
   stops reporting for 30 minutes is re-queued, and fails after three tries.
   Declined and sandbox ideas are never built.
@@ -1048,7 +1100,7 @@ docstrings of `retro_idea_builder.py` and `retro_idea_ship.py`. In short:
   The model can only list, read and write files there, and run commands in a
   bubblewrap sandbox: no network, no /home, only that folder writable, 120 s.
 - **Config:** `~/.config/retro-chat-brain/idea-builder.json` (optional):
-  `{"hosts": [...], "max_steps": 60, "poll_s": 60, "deploy": {"serve": true, "clients": true, "host": true},
+  `{"hosts": [...], "max_steps": 60, "poll_s": 60, "deploy": {"serve": true, "clients": true, "host": true, "game_server": true},
   "serve_root": "...", "serve_url": "...", "repos": {...}}`. Setting `"deploy": {"clients": false}`
   stops it copying to the boxes.
 

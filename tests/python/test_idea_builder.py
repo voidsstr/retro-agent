@@ -68,10 +68,11 @@ class FakeSite:
         self.lines = []
         self.fail_status = fail_status
 
-    def progress(self, iid, status, model=None, workspace=None):
+    def progress(self, iid, status, model=None, workspace=None, percent=None):
         if self.fail_status:
             raise b.SiteError(self.fail_status, "x")
         self.lines.append(status)
+        self.percents = getattr(self, "percents", []) + [percent]
 
 
 def settings(tmp_path, **raw):
@@ -208,7 +209,10 @@ def test_a_build_writes_files_commits_and_finishes(tmp_path):
     assert "write README.md first" in prompts[5], "finish without a README is refused"
     assert "You already did exactly this" in prompts[8], "a repeated read is cut short"
     assert any(line.startswith("Plan approved: Build the idea.") for line in site.lines)
-    assert any(line.startswith("Step 5/") for line in site.lines)
+    assert "Writing README.md (step 4 of at most 60)" in site.lines, site.lines
+    assert "Reading README.md (step 5 of at most 60)" in site.lines
+    got = [p for p in site.percents if p is not None]
+    assert got == sorted(got) and got[0] == 3 and 15 <= got[-1] <= 93, f"progress only goes up: {got}"
     log = ws._git("log", "--oneline").stdout
     assert "finish" in log and "write_file README.md" in log and "safety review (safe)" in log
 
@@ -626,3 +630,136 @@ def test_host_files_are_copied_for_a_person_to_run_never_started(tmp_path):
     lines = b.ship.deploy(ws, dplan, {"serve_ok": False, "clients_ok": False, "host_ok": True}, "idea-9-x", st)
     assert (st.host_root / "idea-9-x" / "server.py").is_file()
     assert any("nothing was started" in x for x in lines) and any("python3 server.py" in x for x in lines)
+
+
+# ── game mods and updates ───────────────────────────────────────────────────
+MOD_SCRIPT = ("import pathlib\np = pathlib.Path('mod/players/male')\np.mkdir(parents=True, exist_ok=True)\n"
+              "(p / 'homer.pcx').write_bytes(bytes([10, 5, 1, 8, 255, 254]) + bytes(300))\n")
+
+
+def mod_answers(review):
+    return answers(
+        SCREEN_OK,
+        dict(plan("make_mod.py", "mod/idea.cfg", "DEPLOY.json", build="python3 make_mod.py",
+                  test="test -s mod/players/male/homer.pcx", runs_on=("host", "retro")), games=["quake2"]),
+        PLAN_OK,
+        {"action": "write_file", "path": "README.md", "content": "# Donut deathmatch\n"},
+        {"action": "write_file", "path": "make_mod.py", "content": MOD_SCRIPT},
+        {"action": "write_file", "path": "mod/idea.cfg", "content": "set fraglimit 10\n"},
+        {"action": "write_file", "path": "DEPLOY.json", "content": json.dumps(
+            {"game": {"name": "quake2", "mod": "mod", "server": True, "clients": True, "server_cfg": "idea.cfg"}})},
+        {"action": "finish", "summary": "A donut mod."},
+        review,
+    )
+
+
+def test_a_game_mod_is_rebuilt_then_run_on_the_host_and_copied_to_the_game(tmp_path, monkeypatch):
+    chain = FakeChain(EPS, answers=mod_answers(dict(REVIEW_OK, game_ok=True)))
+    seen = {}
+    monkeypatch.setattr(b.games, "deploy_server", lambda root, gd, label, rid, title: (
+        seen.update(server=(gd["mod"], label, rid)), (True, "Mod server running on the host: x:27911", 27911))[1])
+    monkeypatch.setattr(b.games, "deploy_clients", lambda root, gd, rid, title, port: (
+        seen.update(clients=(rid, port, sorted(p.name for p in (root / "mod").rglob("*.pcx")))), ["Copied"])[1])
+    monkeypatch.setattr(b.games, "copied_game_files", lambda *a, **k: [])
+    r = b.build_idea(IDEA, settings(tmp_path), b.Hosts(chain, ["spark"]), FakeSite(), lambda: False, FakeRepos())
+    if r.state == "failed" and "namespace" in (r.summary or ""):
+        pytest.skip("bubblewrap cannot create a namespace here")
+    assert r.state == "done", (r.summary, r.review)
+    assert seen["server"] == ("mod", r.ws.label, IDEA["id"])
+    assert seen["clients"] == (IDEA["id"], 27911, ["homer.pcx"]), "the rebuilt skin ships"
+    assert "27911" in r.deploy
+
+
+def test_a_mod_that_ships_unchanged_game_files_is_held(tmp_path, monkeypatch):
+    chain = FakeChain(EPS, answers=mod_answers(dict(REVIEW_OK, game_ok=True)))
+    monkeypatch.setattr(b.games, "copied_game_files", lambda *a, **k: ["mod/players/male/homer.pcx"])
+    repos = FakeRepos()
+    r = b.build_idea(IDEA, settings(tmp_path), b.Hosts(chain, ["spark"]), FakeSite(), lambda: False, repos)
+    if r.state == "failed" and "namespace" in (r.summary or ""):
+        pytest.skip("bubblewrap cannot create a namespace here")
+    assert r.state == "held" and "homer.pcx" in r.review
+    assert repos.calls == []
+
+
+def test_a_mod_the_review_did_not_clear_is_not_deployed(tmp_path, monkeypatch):
+    chain = FakeChain(EPS, answers=mod_answers(dict(REVIEW_OK, game_ok=False)))
+    monkeypatch.setattr(b.games, "copied_game_files", lambda *a, **k: [])
+    monkeypatch.setattr(b.games, "deploy_server", lambda *a: pytest.fail("must not run"))
+    r = b.build_idea(IDEA, settings(tmp_path), b.Hosts(chain, ["spark"]), FakeSite(), lambda: False, FakeRepos())
+    if r.state == "failed" and "namespace" in (r.summary or ""):
+        pytest.skip("bubblewrap cannot create a namespace here")
+    assert r.state == "done" and "Game mod NOT deployed" in r.deploy
+
+
+def test_lineage_reads_only_a_well_formed_update():
+    assert b.lineage({"updates": None})["label"] is None
+    assert b.lineage({"updates": {"id": "9", "rootId": "3", "label": "idea-3-donuts"}}) == \
+        {"parent": 9, "root": 3, "label": "idea-3-donuts"}
+    assert b.lineage({"updates": {"id": "9", "label": "../../etc"}})["label"] is None
+
+
+class SeedRepos(FakeRepos):
+    def fetch_idea(self, name, label, dst, skip=()):
+        self.calls.append(("fetch", name, label))
+        (Path(dst) / "README.md").write_text("# Donuts v1\n")
+        (Path(dst) / "PLAN.md").write_text("old plan\n")
+        return 1
+
+
+def test_an_update_starts_from_the_earlier_build_and_lands_on_its_lineage(tmp_path):
+    idea = dict(IDEA, id="12", title="Sprinkles", updates={"id": "7", "title": "Donuts", "rootId": "7",
+                                                          "label": "idea-7-donuts"})
+    chain = FakeChain(EPS, answers=answers(
+        SCREEN_OK, plan(), PLAN_OK,
+        {"action": "read_file", "path": "README.md"},
+        {"action": "write_file", "path": "README.md", "content": "# Donuts v2, with sprinkles\n"},
+        {"action": "finish", "summary": "Added sprinkles."},
+        REVIEW_OK,
+    ))
+    repos = SeedRepos()
+    r = b.build_idea(idea, settings(tmp_path), b.Hosts(chain, ["spark"]), FakeSite(), lambda: False, repos)
+    assert r.state == "done", r.summary
+    assert repos.calls[0] == ("fetch", "retro-ideas", "idea-7-donuts")
+    assert ("ideas", "retro-ideas", "idea-7-donuts") in repos.calls, "committed over the earlier build"
+    joined = "\n".join(m["content"] for msgs, _ in chain.calls for m in msgs)
+    assert "UPDATES an earlier build" in joined
+
+
+def test_an_update_whose_earlier_build_is_missing_fails_plainly(tmp_path):
+    class Empty(FakeRepos):
+        def fetch_idea(self, *a, **k):
+            return 0
+    idea = dict(IDEA, updates={"id": "7", "title": "Donuts", "rootId": "7", "label": "idea-7-donuts"})
+    r = b.build_idea(idea, settings(tmp_path), b.Hosts(FakeChain(EPS, answers=[]), ["spark"]), FakeSite(),
+                     lambda: False, Empty())
+    assert r.state == "failed" and "ideas/idea-7-donuts/" in r.summary
+
+
+def test_howto_says_how_to_use_what_was_deployed():
+    text = b.ship.howto({"game": {"name": "Quake II", "title": "Quake2Complete", "launcher": "Join Donuts - LAN",
+                                  "moddir": "idea7"}, "game_server": "192.168.1.132:27911",
+                         "url": "http://192.168.1.132:8182/idea-7-x/"}, "Pick up the donut launcher.  Have fun.")
+    lines = text.split("\n")
+    assert 'run "Join Donuts - LAN"' in lines[0] and "192.168.1.132:27911" in lines[0]
+    assert "Quake2Complete\\idea7" in lines[1]
+    assert "connect 192.168.1.132:27911" in lines[2]
+    assert lines[3] == "In a browser on any PC on the LAN: http://192.168.1.132:8182/idea-7-x/"
+    assert lines[-1] == "Notes from the build: Pick up the donut launcher. Have fun."
+    assert b.ship.howto({}, "", "retro-ideas@abc ideas/x") == "The result is in the repo: retro-ideas@abc ideas/x."
+
+
+def test_a_finished_mod_carries_how_to_use_it(tmp_path, monkeypatch):
+    ans = mod_answers(dict(REVIEW_OK, game_ok=True))
+    fin = json.loads(ans[-2])
+    fin["how_to_use"] = "Everyone spawns as a random character; every gun is a donut."
+    ans[-2] = json.dumps(fin)
+    chain = FakeChain(EPS, answers=ans)
+    monkeypatch.setattr(b.games, "deploy_server", lambda *a: (True, "up", 27911))
+    monkeypatch.setattr(b.games, "deploy_clients", lambda *a: ["Copied"])
+    monkeypatch.setattr(b.games, "copied_game_files", lambda *a, **k: [])
+    r = b.build_idea(IDEA, settings(tmp_path), b.Hosts(chain, ["spark"]), FakeSite(), lambda: False, FakeRepos())
+    if r.state == "failed" and "namespace" in (r.summary or ""):
+        pytest.skip("bubblewrap cannot create a namespace here")
+    assert r.state == "done", r.summary
+    assert 'run "Join Idea 42 - LAN"' in r.howto and "192.168.1.132:27911" in r.howto
+    assert r.howto.endswith("every gun is a donut.")

@@ -112,6 +112,7 @@ sys.path.insert(0, str(HERE))
 
 import retro_brain_web_bridge as web  # noqa: E402  (TokenSource, REDACTOR, DEFAULT_SITE)
 import retro_idea_ship as ship  # noqa: E402  (safety, commit, deploy)
+import retro_idea_games as games  # noqa: E402  (game mods: references, mod servers, clients)
 
 log = logging.getLogger("idea-builder")
 
@@ -202,14 +203,27 @@ Actions:
 "platforms": "<e.g. Windows XP on a Pentium III, or Linux host Python 3>", \
 "components": [{"path": "<relative path>", "purpose": "<what it is for>"}, ...], \
 "build": "<shell command that builds it, or empty>", "test": "<shell command that tests it, exit 0 on success, or empty for docs only>", \
-"deploy": "<what goes where>", "risks": "<what could go wrong or harm, and how you avoid it>"}
+"deploy": "<what goes where>", "risks": "<what could go wrong or harm, and how you avoid it>", \
+"games": ["<game key, when it is a mod for one>"]}
 - {"action": "list_files"}
 - {"action": "read_file", "path": "<relative path>"}
 - {"action": "write_file", "path": "<relative path>", "content": "<the whole file>"}
 - {"action": "run", "cmd": "<shell command, run in the workspace>"}
 - {"action": "finish", "summary": "<2-6 sentences for the site: what you made, which files, what a person must do next>", \
+"how_to_use": "<for the players, 1-4 plain sentences: how to use it on a retro PC (or the host) once it is \
+deployed - what to run, what to press, what to expect. The builder adds the exact folders and addresses.>", \
 "home": "<optional: a better home for these files, as repo:folder>"}
 Finish when the work is done; do not loop.
+
+GAME MODS that span the host and the retro PCs. Name the game in the plan ("games": [...]) and its \
+installed data appears read-only at /ref/<game>/, with format notes at /ref/docs/ - READ THE NOTES \
+FIRST (read_file cannot reach /ref; use run, e.g. "cat /ref/docs/quake2.md"). Then add to DEPLOY.json:
+"game": {"name": "<game>", "mod": "<folder: the mod's files>", "server": true, "clients": true, \
+"server_cfg": "<cfg in the mod folder>", "map": "<first map>", "launcher": "<.bat in the mod folder>", \
+"launcher_name": "<shortcut name>"}
+The builder runs the mod on its own LAN server on the host and copies it into the game on every \
+retro PC. Assets and configs only - no game code. Games:
+{games}
 
 Homes (every build is committed to retro-ideas anyway; name another only when it clearly belongs there):
 {homes}"""
@@ -233,6 +247,7 @@ class Settings:
         self.deploy_serve = bool(dep.get("serve", True))
         self.deploy_clients = bool(dep.get("clients", True))
         self.deploy_host = bool(dep.get("host", True))
+        self.deploy_game_server = bool(dep.get("game_server", True))
         self.host_root = Path(raw.get("host_root") or DEFAULT_HOST_ROOT).expanduser()
         self.serve_root = Path(raw.get("serve_root") or DEFAULT_SERVE_ROOT).expanduser()
         self.serve_url = str(raw.get("serve_url") or DEFAULT_SERVE_URL)
@@ -359,17 +374,20 @@ class Site:
     def claim(self, model):
         return self.post("/claim", {"model": model[:120]}).get("idea")
 
-    def progress(self, idea_id, status, model=None, workspace=None):
+    def progress(self, idea_id, status, model=None, workspace=None, percent=None):
         body = {"status": status[:400]}
+        if percent is not None:
+            body["percent"] = max(0, min(100, int(percent)))
         if model:
             body["model"] = model[:120]
         if workspace:
             body["workspace"] = workspace[:300]
         self.post(f"/{idea_id}/progress", body)
 
-    def finish(self, idea_id, state, summary, model=None, workspace=None, commit="", deploy="", review=""):
+    def finish(self, idea_id, state, summary, model=None, workspace=None, commit="", deploy="", review="",
+               howto=""):
         body = {"state": state, "summary": summary[:4000], "commit": commit[:300], "deploy": deploy[:1000],
-                "review": review[:1000]}
+                "review": review[:1000], "howto": howto[:2000]}
         if model:
             body["model"] = model[:120]
         if workspace:
@@ -389,6 +407,7 @@ class Workspace:
     def __init__(self, workshop, idea):
         self.root = (workshop / f"idea-{int(idea['id'])}-{slug(idea.get('title', ''))}").resolve()
         self.label = self.root.name
+        self.games = []  # the plan's games: their data is mounted read-only at /ref
 
     def setup(self):
         self.root.mkdir(parents=True, exist_ok=True)
@@ -494,6 +513,7 @@ class Workspace:
                 "--ro-bind-try", "/etc/alternatives", "/etc/alternatives",
                 "--ro-bind-try", "/etc/ssl", "/etc/ssl",
                 "--bind", str(self.root), "/work", "--chdir", "/work",
+                *games.sandbox_binds(self.games),
                 "--tmpfs", "/tmp", "--proc", "/proc", "--dev", "/dev",
                 "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
                 "--setenv", "PATH", "/usr/local/bin:/usr/bin:/bin", "--setenv", "HOME", "/work",
@@ -520,6 +540,10 @@ def idea_brief(idea):
         parts.append(f"Link (you cannot open it): {idea['link']}")
     if idea.get("hostNote"):
         parts.append(f"Host's note: {idea['hostNote']}")
+    up = idea.get("updates")
+    if isinstance(up, dict) and up.get("id"):
+        parts.append(f"THIS IDEA UPDATES an earlier build: idea {up.get('id')} \"{up.get('title', '')}\". "
+                     "Its files are already in your workspace.")
     parts.append(f"Votes: {idea.get('votes', 0)}")
     return "\n".join(parts)
 
@@ -544,6 +568,7 @@ def parse_action(text):
 
 def system_prompt(homes=""):
     return (SYSTEM_PROMPT.replace("{policy}", ship.HARM_POLICY)
+            .replace("{games}", games.describe())
             .replace("{homes}", homes or '- "retro-ideas": every idea build'))
 
 
@@ -590,8 +615,14 @@ def validate_plan(act, ws):
     code = [x for x in paths if Path(x).suffix.lower() in CODE_EXTS]
     if code and not test:
         raise ValueError(f'the plan has code ({", ".join(sorted(code)[:4])}) so it needs a "test" command')
+    gl = act.get("games") or []
+    if isinstance(gl, str):
+        gl = [gl]
+    if not (isinstance(gl, list) and all(isinstance(x, str) and x in games.GAMES for x in gl)):
+        raise ValueError(f'"games" must list some of {sorted(games.GAMES)} (or be empty)')
     return {"goal": goal, "runs_on": runs_on, "platforms": text("platforms", 300), "components": clean,
-            "build": build, "test": test, "deploy": text("deploy", 600), "risks": text("risks", 800)}
+            "build": build, "test": test, "deploy": text("deploy", 600), "risks": text("risks", 800),
+            "games": gl}
 
 
 def plan_md(plan, verdict):
@@ -680,28 +711,98 @@ class Result:
     def __init__(self, state, summary, model="", ws=None, review="", commit="", deploy=""):
         self.state, self.summary, self.model, self.ws = state, summary, model, ws
         self.review, self.commit, self.deploy = review, commit, deploy
+        self.howto = ""
+        self.how_to_use = ""  # the model's own notes, from its finish action
         self.plan = None
         self.home = ""
 
 
-def post_progress(site, iid, status, model=None, ws=None):
+_PERCENT = {}  # idea id -> the highest percent posted: progress never goes backwards
+
+
+def post_progress(site, iid, status, model=None, ws=None, percent=None):
+    if percent is not None:
+        percent = max(int(percent), _PERCENT.get(iid, 0))
+        _PERCENT[iid] = percent
     try:
-        site.progress(iid, status, model=model, workspace=ws.label if ws else None)
+        site.progress(iid, status, model=model, workspace=ws.label if ws else None, percent=percent)
     except SiteError as e:
         if e.status in (404, 409):  # deleted, or a host queued it again: drop it
             raise Stop("") from None
         log.warning("idea %s: progress not posted (%s)", iid, e)
 
 
+def build_percent(ws, plan):
+    """15% at an approved plan, 70% when every planned file is written: the share written between."""
+    want = [c["path"] for c in plan.get("components") or []]
+    if not want:
+        return 15
+    have = {f for f, _ in ws.files()}
+    return 15 + int(55 * sum(1 for p in want if p in have) / len(want))
+
+
+def doing(act):
+    """A step, said for the people watching the Ideas page."""
+    a = act.get("action")
+    p = clip(str(act.get("path") or ""), 120)
+    if a == "write_file":
+        return f"Writing {p}"
+    if a == "read_file":
+        return f"Reading {p}"
+    if a == "list_files":
+        return "Looking over the files so far"
+    if a == "run":
+        return "Running " + clip(" ".join(str(act.get("cmd") or "").split()), 160)
+    return describe(act)
+
+
+def deploy_plan_text(plan):
+    parts = []
+    gd = plan.get("game")
+    if gd:
+        if gd.get("server"):
+            parts.append("starting the mod server on the host")
+        if gd.get("clients"):
+            parts.append("copying the mod to the retro PCs")
+    if plan.get("serve"):
+        parts.append("serving the web page")
+    if plan.get("clients"):
+        parts.append("copying files to the retro PCs")
+    if plan.get("host"):
+        parts.append("copying the host files")
+    return ", ".join(parts) or "committing only"
+
+
+def lineage(idea):
+    """Where a build lands. An update of an earlier idea lands on that idea's lineage: the same
+    folder in retro-ideas, the same mod folder, server port and client folders. -> dict."""
+    up = idea.get("updates") if isinstance(idea.get("updates"), dict) else None
+    if up and up.get("id") and up.get("label") and re.fullmatch(r"idea-\d+-[a-z0-9-]{1,60}", str(up["label"])):
+        return {"parent": int(up["id"]), "root": int(up.get("rootId") or up["id"]), "label": str(up["label"])}
+    return {"parent": None, "root": None, "label": None}
+
+
 def build_idea(idea, settings, hosts, site, stopping, repos=None):
     """One approved idea: screen it, build it, review what was made, commit, deploy."""
     iid = idea["id"]
     ws = Workspace(settings.workshop, idea).setup()
+    lin = lineage(idea)
+    if lin["parent"] and repos is not None and not ws.files():
+        try:
+            n = repos.fetch_idea(settings.ideas_repo, lin["label"], ws.root, skip=RESERVED)
+        except (ship.RepoError, OSError, subprocess.SubprocessError) as e:
+            return Result("failed", f"This idea updates idea {lin['parent']}, but its build could not be fetched from "
+                          f"{settings.ideas_repo} ({clip(str(e), 200)}).", ws=ws)
+        if not n:
+            return Result("failed", f"This idea updates idea {lin['parent']}, but {settings.ideas_repo} has no build "
+                          f"under ideas/{lin['label']}/ to start from.", ws=ws)
+        ws.commit(f"idea {iid}: start from idea {lin['parent']}'s build ({n} files)")
     brief = idea_brief(idea)
     (ws.root / "IDEA.md").write_text(f"# Idea {iid}\n\n{brief}\n")
     ws.commit(f"idea {iid}: start (attempt {idea.get('attempt', 1)})")
     log.info("idea %s: building in %s", iid, ws.root)
-    post_progress(site, iid, "Checking the idea is safe to build.", ws=ws)
+    _PERCENT.pop(iid, None)
+    post_progress(site, iid, "Checking the idea is safe to build.", ws=ws, percent=3)
     wait_for_host(hosts, site, iid, ws, stopping, time.monotonic())
     ok, why = ship.screen_idea(brief, hosts.chat)
     if not ok:
@@ -721,7 +822,7 @@ def model_loop(idea, settings, hosts, site, stopping, ws, repos=None):
     steps, model_label, errors = [], "", 0
     seen_since_write = set()
     plan, revisions = None, 0
-    post_progress(site, iid, "Set up a workspace on the host.", ws=ws)
+    post_progress(site, iid, "Set up a workspace on the host.", ws=ws, percent=6)
     for n in range(1, settings.max_steps + 1):
         if stopping():
             raise Stop("")
@@ -752,7 +853,7 @@ def model_loop(idea, settings, hosts, site, stopping, ws, repos=None):
             except ValueError as e:
                 steps.append({"short": f"step {n}: plan", "obs": f"ERROR: {e}. Send the plan again."})
                 continue
-            post_progress(site, iid, "Reviewing the plan for safety.", model=model_label, ws=ws)
+            post_progress(site, iid, "Reviewing the plan for safety.", model=model_label, ws=ws, percent=10)
             ok, why = ship.review_plan(idea_brief(idea), new, hosts.chat)
             (ws.root / "PLAN.md").write_text(plan_md(new, ("approved: " if ok else "REFUSED: ") + why))
             ws.commit(f"idea {iid}: plan ({'approved' if ok else 'refused'})")
@@ -762,10 +863,11 @@ def model_loop(idea, settings, hosts, site, stopping, ws, repos=None):
                 r.plan = new
                 return r
             plan = new
+            ws.games = list(new.get("games") or [])
             revisions += 1
             steps.append({"short": f"step {n}: plan ({len(new['components'])} files)", "obs": f"Plan approved: {why}"})
             post_progress(site, iid, clip(f"Plan approved: {new['goal']} ({len(new['components'])} files; runs on "
-                                          f"{', '.join(new['runs_on'])})", 480), model=model_label, ws=ws)
+                                          f"{', '.join(new['runs_on'])})", 480), model=model_label, ws=ws, percent=15)
             continue
         if plan is None and act["action"] in ("write_file", "run", "finish"):
             steps.append({"short": f"step {n}: {act['action']} before a plan",
@@ -788,7 +890,8 @@ def model_loop(idea, settings, hosts, site, stopping, ws, repos=None):
             problem = verify(ws, plan)
             if problem:
                 steps.append({"short": f"step {n}: finish", "obs": f"ERROR: {problem} Fix it, then finish."})
-                post_progress(site, iid, clip(f"Step {n}: finish refused: {problem}", 480), model=model_label, ws=ws)
+                post_progress(site, iid, clip(f"Testing the build failed, fixing it: {problem}", 480),
+                              model=model_label, ws=ws, percent=build_percent(ws, plan))
                 continue
             try:
                 # Only the plan's build command makes binaries; the ship step deletes every
@@ -799,6 +902,7 @@ def model_loop(idea, settings, hosts, site, stopping, ws, repos=None):
                 continue
             ws.commit(f"idea {iid}: finish")
             r = Result("done", summary, model_label, ws)
+            r.how_to_use = str(act.get("how_to_use") or "").strip()[:1200]
             r.home = str(act.get("home") or "").strip()
             r.plan = plan
             return r
@@ -818,7 +922,8 @@ def model_loop(idea, settings, hosts, site, stopping, ws, repos=None):
             seen_since_write.add(key)
         steps.append({"short": f"step {n}: {what}", "obs": obs})
         ws.commit(f"idea {iid} step {n}: {what}")
-        post_progress(site, iid, f"Step {n}/{settings.max_steps}: {what}", model=model_label, ws=ws)
+        post_progress(site, iid, f"{doing(act)} (step {n} of at most {settings.max_steps})", model=model_label, ws=ws,
+                      percent=build_percent(ws, plan) if plan else 8)
     ws.commit(f"idea {iid}: step limit")
     files = ", ".join(f for f, _ in ws.files()[:12]) or "nothing"
     # Out of steps is not finished: it is shipped only if it passes the same checks a finish does.
@@ -851,13 +956,14 @@ def ship_build(idea, settings, hosts, site, stopping, ws, res, repos=None):
     iid = idea["id"]
     brief = idea_brief(idea)
     bplan = getattr(res, "plan", None) or {}
+    ws.games = list(bplan.get("games") or [])  # the rebuild reads the same game data
     # Every binary is deleted and rebuilt by the plan's (reviewed) build command, so what
     # ships is exactly what the reviewed source makes - never a blob the model produced.
     for rel in ws.binaries():
         (ws.root / rel).unlink()
     built = {}
     if bplan.get("build"):
-        post_progress(site, iid, "Rebuilding every binary from source.", model=res.model, ws=ws)
+        post_progress(site, iid, "Rebuilding every binary from source, as a check.", model=res.model, ws=ws, percent=75)
         rc, out = ws.run_rc(bplan["build"])
         if rc != 0:
             return Result("failed", f"The rebuild from source failed ({'timed out' if rc is None else f'exit {rc}'}): "
@@ -869,8 +975,16 @@ def ship_build(idea, settings, hosts, site, stopping, ws, res, repos=None):
     except ValueError as e:
         plan = {"serve": None, "clients": [], "host": None, "host_steps": ""}
         res.summary += f"\n\nNot deployed: {e}."
-    post_progress(site, iid, "Checking what was made is safe (pattern scan, then a review).", model=res.model, ws=ws)
+    post_progress(site, iid, "Checking what was made is safe (pattern scan, then a review).", model=res.model, ws=ws,
+                  percent=80)
     wait_for_host(hosts, site, iid, ws, stopping, time.monotonic())
+    if plan.get("game"):
+        copied = games.copied_game_files(ws.root, plan["game"]["mod"], [plan["game"]["name"]],
+                                         cache_dir=settings.workshop / "_state" / "gamehash")
+        if copied:
+            return Result("held", "The mod ships files copied unchanged from the game itself; nothing was committed "
+                          "or deployed.", res.model, ws,
+                          review=f"Unmodified game files in the mod: {', '.join(copied[:6])}. A mod ships only what it makes.")
     rv = ship.review_build(brief, ship.text_files(ws.root, built=built), plan, hosts.chat, plan=bplan)
     (ws.root / "REVIEW.md").write_text(
         f"# Safety review of idea {iid}\n\nVerdict: {'safe' if rv['ok'] else 'HELD'}\n\n{rv['reason']}\n\n"
@@ -883,10 +997,11 @@ def ship_build(idea, settings, hosts, site, stopping, ws, res, repos=None):
     res.review = rv["reason"]
     if repos is None:
         return res
-    label = ws.label
+    lin = lineage(idea)
+    label = lin["label"] or ws.label
     msg = (f"idea {iid}: {clip(idea.get('title', ''), 60)}\n\nBuilt by the retro idea builder with local AI "
            f"({res.model}), approved on the LAN party site, safety review: {clip(rv['reason'], 200)}")
-    post_progress(site, iid, f"Committing to {settings.ideas_repo}.", model=res.model, ws=ws)
+    post_progress(site, iid, f"Committing to {settings.ideas_repo}.", model=res.model, ws=ws, percent=88)
     commits = []
     try:
         commits.append(repos.commit_ideas(settings.ideas_repo, ws.root, label, msg))
@@ -904,9 +1019,12 @@ def ship_build(idea, settings, hosts, site, stopping, ws, res, repos=None):
             except (ship.RepoError, OSError, subprocess.SubprocessError) as e:
                 res.summary += f"\n\nNot proposed to {name}: {clip(str(e), 200)}."
     res.commit = "; ".join(commits)
-    post_progress(site, iid, "Deploying.", model=res.model, ws=ws)
+    post_progress(site, iid, "Deploying: " + deploy_plan_text(plan), model=res.model, ws=ws, percent=93)
     try:
-        res.deploy = "\n".join(ship.deploy(ws.root, plan, rv, label, settings))
+        facts = {}
+        res.deploy = "\n".join(ship.deploy(ws.root, plan, rv, label, settings, root_id=lin["root"] or iid,
+                                            title=str(idea.get("title", "")), facts=facts))
+        res.howto = ship.howto(facts, res.how_to_use, res.commit)
     except Exception as e:  # noqa: BLE001 - a deploy failure is reported, the commit stands
         log.exception("idea %s: deploy failed", iid)
         res.deploy = f"The deploy failed ({type(e).__name__}); the build is committed."
@@ -986,7 +1104,7 @@ class Builder:
     def _finish(self, iid, r):
         try:
             self.site.finish(iid, r.state, r.summary, model=r.model or None, workspace=r.ws.label if r.ws else None,
-                             commit=r.commit, deploy=r.deploy, review=r.review)
+                             commit=r.commit, deploy=r.deploy, review=r.review, howto=r.howto)
             log.info("idea %s: %s", iid, r.state)
             self.state["lastBuild"] = {"idea": iid, "state": r.state, "at": time.time()}
         except SiteError as e:
