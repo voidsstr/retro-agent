@@ -1,0 +1,5 @@
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d2 [0.1.106-pgo124h] ok
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d2 [0.1.106-pgo124h] ok
+C:\Games\ReturnToCastleWolfenstein\retrogl.dll: 5599d4d2 [0.1.106-pgo124h] ok
+C:\WINDOWS\system32\retroicd.dll: 5599d4d2 [0.1.106-pgo124h] ok
+SITES: every one 5599d4d2

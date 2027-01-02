@@ -12,6 +12,19 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+
+## 2027-01-02 - ICD 0.1.106-pgo124h + Glide 094k are `.124`'s system drivers (clean-room lane)
+
+- User decision 2026-12-29 (remaining-work items 1 and 15). `deploy0106pgo` ran 2027-01-02 00:32-01:04 with the
+  CPU back at 2004 MHz (FSB 133): smoke round **14 of 14 cells, every floor met**, every row recording the
+  deployed pair. `system32\glide3x.dll` = 094k C `1a9c053b`; `system32\retroicd.dll` and the game-local
+  `retrogl.dll` in Quake2Complete, Quake3-TeamArena and RtCW = `5599d4d2`, each read back.
+- Smoke cells (1024x768, cfg 5, no AA): TSE x32 54.2, RtCW x16 105.0, Quake III x16 164.3 / x32 122.2,
+  UT99 Glide 65.4, Quake II x32 175.2, CS 1.6 107.8.
+- The 2026-12-31 run is INVALID (CPU at 1503 MHz after a cooler failure) and rolled back; kept in
+  `vcr-kmd/evidence/perf_1229/deploy0106pgo/run_1231_invalid/`.
+- Rollback: the census backup `~/.retro-fleet/v5-builds/deploy0106pgo-backup` (0.1.100 `aa5b20e2`) + 094g `d2c099dc`.
+
 ## 0.1.111-nv10memo candidate — the NV10 classifier's program memo, `RETROGL_NV10MEMO=1`, default OFF (2026-12-25, built; host only, NOT RUN ON SILICON, not deployed)
 
 Fork branch `retro3dfx-0111-nv10memo`: `8d2970f` on 0.1.108-int `15a6742` (`drivers/glide/fxnvmatch.h`:

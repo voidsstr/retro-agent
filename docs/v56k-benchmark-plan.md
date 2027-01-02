@@ -209,9 +209,10 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 > Deus Ex row was updated on 2026-12-20). What the box runs now (`voodoo-cleanroom/README.md` §1,
 > `voodoo-cleanroom/docs/remaining-work.md`):
 > - kernel driver: our `vcr-kmd` since 2026-09-26, today `vcrmp.sys` `acded001` + `vcrdd.dll` `52818d76`;
-> - Glide 3: our h5 Glide, the 094 C build `d2c099dc` in system32 since about 21:54 on 2026-12-16;
+> - Glide 3: our h5 Glide, **094k C `1a9c053b` in system32 since 2027-01-02 01:04** (`voodoo-cleanroom/vcr-kmd/evidence/perf_1229/deploy0106pgo/`); the 094 C build `d2c099dc` from 2026-12-16 until then;
 > - Glide 2: our g2on3 `2902ff25` in system32 since 2026-12-18, in place of AmigaMerlin's translator;
-> - OpenGL: our ICD 0.1.100 `aa5b20e2`, the system ICD and every game-local copy, since 2026-12-20 02:28.
+> - OpenGL: our ICD **0.1.106-pgo124h `5599d4d2`**, the system ICD and every game-local copy (Quake II, Quake III/TA, RtCW), since 2027-01-02 01:04; 0.1.100 `aa5b20e2` from 2026-12-20 02:28 until then.
+> - **Rows measured before 2027-01-02 were on 0.1.100 + 094g;** re-measure before publishing them as the current stack.
 >
 > ICD 0.1.104 and Glide 094i passed their gates on 2026-12-21 and are not deployed: `deploy0104` waits
 > for the user's READY (`remaining-work.md`, "Waiting on you" 1). Today's cells are in the resume points

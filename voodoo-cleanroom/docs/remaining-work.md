@@ -261,7 +261,7 @@ These are decisions, or verdicts that need someone looking at the CRT:
    retro-gameindex rewrites `Quake2Win9x\baseq2\autoexec.cfg` after the boot, and `box243.py` then cannot
    prove the boot Glide-free, so the night job stops at its first check. The current hold lasts to 12-24
    12:40. Numbering kept: other notes cite these items by number.
-1. ~~**Make ICD 0.1.104 and Glide 094i `.124`'s system drivers.**~~ **Decided 2026-12-29: you chose
+1. ~~**Make ICD 0.1.104 and Glide 094i `.124`'s system drivers.**~~ **DONE 2027-01-02 01:04: deploy0106pgo PASSED (smoke 14/14 at 2004 MHz), 0.1.106-pgo124h + 094k are `.124`'s system drivers.** Decided 2026-12-29: you chose
    ICD 0.1.106-pgo124h (`5599d4d2`, item 15) + Glide 094k (`1a9c053b`) instead.** The 0.1.104 + 094i step
    (`perf_1221/deploy0104/`) never ran and is retired. The new step is `vcr-kmd/evidence/perf_1229/deploy0106pgo/`:
    it first finds every copy of our ICD on the box (the system ICD and any tagged copy in a games folder,
@@ -321,7 +321,7 @@ These are decisions, or verdicts that need someone looking at the CRT:
     The 86Box VM with a Voodoo 2 is W98BUILD, which another session uses. Either let this lane use it
     for one session, or be at `.243` for the first step C run. Everything before step C (the
     Glide-call mode, the transport build's inert check, the CPU-only timing) runs without you.
-15. **ICD 0.1.106 PGO+LTO as the shipping build?** A profile trained on `.124` made the same source
+15. ~~**ICD 0.1.106 PGO+LTO as the shipping build?**~~ **DONE: deployed 2027-01-02 (item 1).** A profile trained on `.124` made the same source
     faster: DOOM 3 +9.28 %, Quake III 16-bit +4.17 %, TSE +4.15 % (`vcr-kmd/evidence/perf_1223/icd0106pgo/`).
     That was IN-SAMPLE. **The out-of-sample step ran on 2026-12-28 (VALID, `perf_1223/icd0106pgo_oos/`)**:
     on six cells the training never ran, B was faster in all six, slower in none, with the same frames

@@ -1,0 +1,99 @@
+dll ok: 5599d4d24d7e7fbc561f6a105bb03372 opengl32_retail_v0.1.106-pgo124h_5599d4d2.dll
+dll ok: 1a9c053b882edd6bbd012b5e774d1a4d glide3x_h5_094k_c_1a9c053b.dll
+dll ok: aa5b20e20f4d8e4e973c2073b158aa31 opengl32_retail_v0.1.100.dll
+dll ok: d2c099dcec69fad30b6aace6d3eecf5f glide3x_h5_094g_c_d2c099dc.dll
+SELFTEST OK
+cells_smoke.json: accepted by v56k_aa_round.py --dry-run (14 cells)
+start 2027-01-02 00:32:55
+00:32:55 192.168.1.124: look 1: idle (1 of 2 in a row)
+00:33:55 192.168.1.124: look 2: idle (2 of 2 in a row)
+192.168.1.124: IDLE (two looks in a row) - last look: IDLE - 21 processes, every one background; the focus is on the agent's own console, minimized
+held until 2027-01-02 04:33:55
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+SITE  C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 [voodoo-cleanroom 0.1.100] 2900821 B
+SITE  C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 [voodoo-cleanroom 0.1.100] 2900821 B
+SITE  C:\Games\ReturnToCastleWolfenstein\retrogl.dll: cb1e1870 [voodoo-cleanroom 0.1.78] 2773619 B
+SITE  C:\WINDOWS\system32\retroicd.dll: aa5b20e2 [voodoo-cleanroom 0.1.100] 2900821 B
+other C:\Games\HexenII\Glroot-3dfx-minigl\opengl32.dll: 914847f5 (no voodoo-cleanroom build tag)
+other C:\Games\HexenII\VOODOO\OPENGL32.DLL: 4cfb7da7 (no voodoo-cleanroom build tag)
+other C:\Games\MedalOfHonorAlliedAssault\opengl32.dll: ee0c045f (no voodoo-cleanroom build tag)
+other C:\Games\Quake1\VOODOO\OPENGL32.DLL: 4cfb7da7 (no voodoo-cleanroom build tag)
+other C:\WINDOWS\system32\opengl32.dll: f5df4c09 (no voodoo-cleanroom build tag)
+other C:\WINDOWS\system32\dllcache\opengl32.dll: f5df4c09 (no voodoo-cleanroom build tag)
+CENSUS: 4 site(s) of our ICD, 6 other file(s) by those names
+system32 glide3x d2c099dcec69fad30b6aace6d3eecf5f -> 1a9c053b882edd6bbd012b5e774d1a4d (ok)
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 -> 5599d4d2 OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 -> 5599d4d2 OK
+C:\Games\ReturnToCastleWolfenstein\retrogl.dll: cb1e1870 -> 5599d4d2 OK
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 -> 5599d4d2 OK
+ALL SITES OK
+C:\WINDOWS\system32\glide3x.dll: 1a9c053b ok
+C:\WINDOWS\system32\retroicd.dll: 5599d4d2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d2 ok
+BOX STATE: as found
+[00:48:22]   [1/14] tse_warm       serioussam2:opengl-speed 1024x768x32  51.8 fps
+[00:52:08]   [2/14] tse_a1         serioussam2:opengl-speed 1024x768x32  54.2 fps
+[00:53:01]   [3/14] rt16_warm      rtcw:retrogl    1024x768x16  100.3 fps
+[00:53:51]   [4/14] rt16_a1        rtcw:retrogl    1024x768x16  105.0 fps
+[00:54:34]   [5/14] q3_16_warm     quake3:retrogl  1024x768x16  163.8 fps
+[00:55:09]   [6/14] q3_16_a1       quake3:retrogl  1024x768x16  164.3 fps
+[00:55:45]   [7/14] q3_32_warm     quake3:retrogl  1024x768x32  121.8 fps
+[00:56:21]   [8/14] q3_32_a1       quake3:retrogl  1024x768x32  122.2 fps
+[00:57:22]   [9/14] cs_warm        cs16            1024x768x32  52.2 fps
+[00:58:03]   [10/14] cs_a1          cs16            1024x768x32  107.8 fps
+[01:00:51]   [11/14] ut_warm        ut99:glide      1024x768x16  65.5 fps
+[01:03:37]   [12/14] ut_a1          ut99:glide      1024x768x16  65.4 fps
+[01:04:13]   [13/14] q2_warm        quake2:retrogl  1024x768x32  172.1 fps
+[01:04:42]   [14/14] q2_a1          quake2:retrogl  1024x768x32  175.2 fps
+  cell             fps   floor  0.1.100+094g A min  icd      glide3x
+  tse_warm        51.8       -                   -  5599d4d2 1a9c053b
+  tse_a1          54.2    47.1                48.6  5599d4d2 1a9c053b
+  rt16_warm      100.3       -                   -  5599d4d2 1a9c053b
+  rt16_a1        105.0    87.4                90.1  5599d4d2 1a9c053b
+  q3_16_warm     163.8       -                   -  5599d4d2 1a9c053b
+  q3_16_a1       164.3   148.4               153.0  5599d4d2 1a9c053b
+  q3_32_warm     121.8       -                   -  5599d4d2 1a9c053b
+  q3_32_a1       122.2   118.3               122.0  5599d4d2 1a9c053b
+  cs_warm         52.2       -                   -  5599d4d2 1a9c053b
+  cs_a1          107.8       -                   -  5599d4d2 1a9c053b
+  ut_warm         65.5       -                   -  5599d4d2 1a9c053b
+  ut_a1           65.4    63.2                65.2  5599d4d2 1a9c053b
+  q2_warm        172.1       -                   -  5599d4d2 1a9c053b
+  q2_a1          175.2   168.0               173.2  5599d4d2 1a9c053b
+SMOKE OK: 14 of 14 cells, every floor met, every recorded ICD/Glide the deployed pair
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\ReturnToCastleWolfenstein\glide3x.dll: absent ok
+C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll: absent ok
+C:\Games\CounterStrike16\glide3x.dll: absent ok
+C:\Games\UnrealTournament436\System\glide3x.dll: absent ok
+C:\Games\UnrealGold\System\glide3x.dll: absent ok
+C:\Games\DeusEx\System\glide3x.dll: absent ok
+LOCAL GLIDES: none - as found
+C:\WINDOWS\system32\glide3x.dll: 1a9c053b ok
+C:\WINDOWS\system32\retroicd.dll: 5599d4d2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d2 ok
+BOX STATE: as found
+C:\Games\Quake2Complete\retrogl.dll: 5599d4d2 [0.1.106-pgo124h] ok
+C:\Games\Quake3-TeamArena\retrogl.dll: 5599d4d2 [0.1.106-pgo124h] ok
+C:\Games\ReturnToCastleWolfenstein\retrogl.dll: 5599d4d2 [0.1.106-pgo124h] ok
+C:\WINDOWS\system32\retroicd.dll: 5599d4d2 [0.1.106-pgo124h] ok
+SITES: every one 5599d4d2
+DEPLOYED 2027-01-02 01:04:46: system32 glide3x 1a9c053b (094k C), ICD 5599d4d2 (0.1.106-pgo124h) at every census site
+hold released

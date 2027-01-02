@@ -106,6 +106,37 @@ state's worst run. It shows that the pair runs every title at no less than the o
   `predeploy.txt`: FAIL, on the vintage tree's own state (`PALETTE.C` not synced to its build tree, no
   `3dfxvs.dll` built). That artifact is not deployed here, so the FAIL does not bear on this step. The smoke round is this step's post-deploy gate.
 
+## Run of 2027-01-02 00:32-01:04: PASS - DEPLOYED (the current system drivers of `.124`)
+
+Re-run at full speed after the user restored the BIOS bus: `wmic cpu` CurrentClockSpeed=MaxClockSpeed=2004,
+ExtClock=133 (HWPROFILE 2004 MHz, "Athlon XP 2400+"), agent 1.107.0, the ACPI temperature watch running
+(30 C idle). `run_0102.log`, `smoke_check.txt`, `round_smoke/` (ring `ring_cfg5.txt.xz`).
+
+**SMOKE OK: 14 of 14 cells, every floor met, every recorded ICD/Glide the deployed pair.** The step kept the
+deploy: `system32\glide3x.dll` = `1a9c053b` (094k C) and our ICD = `5599d4d2` (0.1.106-pgo124h) at every census
+site - `system32\retroicd.dll` and the game-local `retrogl.dll` in Quake2Complete, Quake3-TeamArena and
+ReturnToCastleWolfenstein - each read back (`sites_after.txt`, `box_state_after.txt`; no game-local
+`glide3x.dll` in the nine folders, `local_glides_after.txt`).
+
+| title (1024x768, cfg 5, no AA) | deployed `_a1` | floor | 0.1.100 + 094g A min | vs A min |
+|---|---|---|---|---|
+| Serious Sam TSE x32 | 54.2 | 47.1 | 48.6 | +11.5 % |
+| RtCW x16 | 105.0 | 87.4 | 90.1 | +16.5 % |
+| Quake III x16 | 164.3 | 148.4 | 153.0 | +7.4 % |
+| Quake III x32 | 122.2 | 118.3 | 122.0 | +0.2 % |
+| UT99 Glide x16 (no ICD) | 65.4 | 63.2 | 65.2 | +0.3 % |
+| Quake II x32 | 175.2 | 168.0 | 173.2 | +1.2 % |
+| Counter-Strike 1.6 | 107.8 | - | - | ran |
+
+The "vs A min" column compares one smoke cell against the old state's WORST gate run, so it overstates the
+gain; the measured gains are the OOS step's (perf_1223 / `e81c21d4`, `782de70d`: +0.9 to +6.8 %). It shows the
+pair is at least as fast as what it replaced in every title, at the box's real clock.
+
+**Rollback** (not needed): `bash run_deploy.sh` step 10 by hand, or restore each site from the census backup
+`~/.retro-fleet/v5-builds/deploy0106pgo-backup` and stage 094g (`d2c099dc`) with `qx_glide.py`.
+
+The invalid 2026-12-31 run below is kept in `run_1231_invalid/`.
+
 ## Run of 2026-12-31 13:48-14:21: INVALID (the box changed), rolled back
 
 The step ran after the user's cooler work on `.124` and failed its smoke round in five cells

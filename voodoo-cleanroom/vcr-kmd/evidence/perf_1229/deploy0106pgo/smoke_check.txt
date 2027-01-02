@@ -1,0 +1,16 @@
+  cell             fps   floor  0.1.100+094g A min  icd      glide3x
+  tse_warm        51.8       -                   -  5599d4d2 1a9c053b
+  tse_a1          54.2    47.1                48.6  5599d4d2 1a9c053b
+  rt16_warm      100.3       -                   -  5599d4d2 1a9c053b
+  rt16_a1        105.0    87.4                90.1  5599d4d2 1a9c053b
+  q3_16_warm     163.8       -                   -  5599d4d2 1a9c053b
+  q3_16_a1       164.3   148.4               153.0  5599d4d2 1a9c053b
+  q3_32_warm     121.8       -                   -  5599d4d2 1a9c053b
+  q3_32_a1       122.2   118.3               122.0  5599d4d2 1a9c053b
+  cs_warm         52.2       -                   -  5599d4d2 1a9c053b
+  cs_a1          107.8       -                   -  5599d4d2 1a9c053b
+  ut_warm         65.5       -                   -  5599d4d2 1a9c053b
+  ut_a1           65.4    63.2                65.2  5599d4d2 1a9c053b
+  q2_warm        172.1       -                   -  5599d4d2 1a9c053b
+  q2_a1          175.2   168.0               173.2  5599d4d2 1a9c053b
+SMOKE OK: 14 of 14 cells, every floor met, every recorded ICD/Glide the deployed pair
