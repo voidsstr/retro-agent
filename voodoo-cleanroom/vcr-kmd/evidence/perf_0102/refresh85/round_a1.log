@@ -1,0 +1,9 @@
+[11:39:21] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 15 timed cell(s), shots none
+[11:39:21]   the box is already held by refresh85 run_ab.sh pid 2607244 until 2027-01-02 13:54:20 (not this round's hold)
+[11:39:21] safe-reboot ...
+[11:41:45]   agent back; settling 150 s
+[11:44:15]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[11:47:03]   [1/15] ut_warm        ut99:glide      1024x768x16  65.3 fps
+[11:50:04]   [2/15] ut_r1          ut99:glide      1024x768x16  65.3 fps  (v56k_bench exit 3)
+[11:50:49]   !!! the agent stopped answering after ut_r1 - the box has probably frozen. A frozen .124 needs its power cut; on return the kernel disarms AA itself (SliAALive). Stopping.
+[11:51:13]   box not answering - nothing disarmed (the kernel does it at the next boot)

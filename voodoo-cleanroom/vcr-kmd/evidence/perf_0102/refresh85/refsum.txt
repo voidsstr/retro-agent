@@ -1,0 +1,61 @@
+85 Hz refresh A/B on .124, one boot: A = the ICD's own pick (1024x768 @100) A1 A2, B = FX_GLIDE_REFRESH_RATE=85 B1 B2; cfg 5, vsync off; r1 r2 per round
+  1024x768 mode sets in each round's part of the kernel ring (rate: count): a1 {}; b1 {}; a2 {}; b2 {}
+  title           A1          A2          B1          B2  mean A  mean B     B-A  rule
+  ut                                                         nan     nan   +nan%  I5 control: |B-A| <= 3 %
+  q3_32                                                      nan     nan   +nan%  JUDGED: PASS if B >= A x 1.02
+  q3_16                                                      nan     nan   +nan%  reported only
+  rt16                                                       nan     nan   +nan%  reported only
+  q2                                                         nan     nan   +nan%  reported only
+PROBLEM I1 round b1 is missing
+PROBLEM I1 round a2 is missing
+PROBLEM I1 round b2 is missing
+PROBLEM I1 a1 ut_r1: no fps
+PROBLEM I1 a1 ut_r2: no fps
+PROBLEM I1 a1 q3_32_r1: no fps
+PROBLEM I1 a1 q3_32_r2: no fps
+PROBLEM I1 a1 q3_16_r1: no fps
+PROBLEM I1 a1 q3_16_r2: no fps
+PROBLEM I1 a1 rt16_r1: no fps
+PROBLEM I1 a1 rt16_r2: no fps
+PROBLEM I1 a1 q2_r1: no fps
+PROBLEM I1 a1 q2_r2: no fps
+PROBLEM I1 b1 ut_r1: no fps
+PROBLEM I1 b1 ut_r2: no fps
+PROBLEM I1 b1 q3_32_r1: no fps
+PROBLEM I1 b1 q3_32_r2: no fps
+PROBLEM I1 b1 q3_16_r1: no fps
+PROBLEM I1 b1 q3_16_r2: no fps
+PROBLEM I1 b1 rt16_r1: no fps
+PROBLEM I1 b1 rt16_r2: no fps
+PROBLEM I1 b1 q2_r1: no fps
+PROBLEM I1 b1 q2_r2: no fps
+PROBLEM I1 a2 ut_r1: no fps
+PROBLEM I1 a2 ut_r2: no fps
+PROBLEM I1 a2 q3_32_r1: no fps
+PROBLEM I1 a2 q3_32_r2: no fps
+PROBLEM I1 a2 q3_16_r1: no fps
+PROBLEM I1 a2 q3_16_r2: no fps
+PROBLEM I1 a2 rt16_r1: no fps
+PROBLEM I1 a2 rt16_r2: no fps
+PROBLEM I1 a2 q2_r1: no fps
+PROBLEM I1 a2 q2_r2: no fps
+PROBLEM I1 b2 ut_r1: no fps
+PROBLEM I1 b2 ut_r2: no fps
+PROBLEM I1 b2 q3_32_r1: no fps
+PROBLEM I1 b2 q3_32_r2: no fps
+PROBLEM I1 b2 q3_16_r1: no fps
+PROBLEM I1 b2 q3_16_r2: no fps
+PROBLEM I1 b2 rt16_r1: no fps
+PROBLEM I1 b2 rt16_r2: no fps
+PROBLEM I1 b2 q2_r1: no fps
+PROBLEM I1 b2 q2_r2: no fps
+PROBLEM I2 no row records ICD db0685a6
+PROBLEM I4 a1 (A): the ICD log lacks `max 100 Hz (EnumDisplaySettings)`
+PROBLEM I4 b1 (B): the ICD log lacks `max 85 Hz (env)`
+PROBLEM I4 a2 (A): the ICD log lacks `max 100 Hz (EnumDisplaySettings)`
+PROBLEM I4 b2 (B): the ICD log lacks `max 85 Hz (env)`
+PROBLEM I4 a1: no kernel ring
+PROBLEM I4 b1: no kernel ring
+PROBLEM I4 a2: no kernel ring
+PROBLEM I4 b2: no kernel ring
+RESULT: INVALID

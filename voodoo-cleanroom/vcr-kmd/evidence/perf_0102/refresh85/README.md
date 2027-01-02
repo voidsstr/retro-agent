@@ -123,3 +123,44 @@ from its EXIT trap after an early end, it reads the box back: `stack.py --compar
 - `stack.py`: read-only stack and refresh-settings read-back, with a 7-case `--selftest`.
 - `pieces.txt`, `cells_{a1,b1,a2,b2}.json`: the plan.
 - `dryrun.txt`: output of the DRY run.
+- `readback_on_return.sh`: the read-only stack read-back once the box answers again (added after the run).
+
+## Run of 2027-01-02 11:33-11:51: INVALID (I1). `.124` went off the network during A1, and B never ran
+
+`run_0102.log` has the whole run, `round_a1.log` the round and `refsum.txt` the verdict.
+
+- **Before the box was touched, every check passed:** idle two looks in a row (the screensaver was
+  running), the hold was taken, CPU at 2004 MHz, and `STACK: as expected` (`stack_before.txt`). That is
+  ICD `db0685a6` at every census site, Glide `1a9c053b`, g2on3 `2902ff25`, vcrmp `acded001`, vcrdd
+  `f0ab04f8`, no refresh variable in the HKLM/HKCU environment, and GAMERES 1024x768 best @100.
+  `box_state.py` and `local_glides.py` read as found, and no game was running.
+- **A1** safe-rebooted at 11:39 (activation ok, PXE hold armed, back in 2.4 min), then settled 150 s; the
+  preflight was clean (SliAA 0). The first two cells, **UT99 Glide 1024x768x16**, ran: `ut_warm` 65.3 and
+  `ut_r1` 65.28 fps. That is this morning's value (deploy0107c 65.5-65.9), and both ran with arm A's
+  environment, which UT99 does not read anyway.
+- **At the end of `ut_r1` (11:49:49) the agent refused a connection** while the bench was reading g2on3's
+  log. It answered once more at 11:49:58-59 (the share's log mirror has a `DOWNLOAD bench.log` and a
+  `taskkill`/`tasklist` of UnrealTournament.exe, which had already exited). After that **the whole
+  machine left the network**: 9898, 9897, 445 and 139 all closed, `Errno 113` (no route), and the
+  host's ARP entry for `.124` stayed `FAILED` from 11:51 to at least 11:56. `v56k_aa_round.py` stopped
+  the round ("the box has probably frozen"), and `run_ab.sh` stopped the step. The rules were not
+  changed, and there was no re-run.
+- **Not an overheat shutdown, as far as the one sensor shows.** The temperature watchdog (`temp124.py`,
+  which sends SHUTDOWN at 70 C) read the ACPI zone at 44.6 C at its last poll (11:49:33) and never sent
+  SHUTDOWN. That zone is not the CPU die, though, and the CPU cooler failed once already (2026-12-30).
+  **The cause is unproven**: a hard freeze and a power-off look the same from here, and the kernel ring
+  could not be saved.
+- **No verdict.** `refsum.py`: I1 (3 rounds missing and 9 of the 10 timed runs of A1; only `ut_r1` has a number), I2 (no ICD row recorded) and I4 (no
+  rings, no ICD logs). The A/B question stays open.
+- **The box was not read back**, because it does not answer. The step wrote nothing persistent: arm B's
+  variable lives only in a launch batch, and B never ran. So the stack should read as found when the box
+  comes back. `readback_on_return.sh` was started detached: it waits up to 48 h for the agent, then
+  writes `stack_return.txt` (`stack.py --compare stack_before.json`) and `box_state_return.txt`.
+  `box_state_after.txt`, `stack_after.txt` and `sites_after.txt` here are the failed read-backs at 11:51.
+- **`.124` needs a person:** look at the screen (frozen picture, black, or off), power it back on, and
+  check the CPU cooler and `wmic cpu get CurrentClockSpeed,ExtClock` (2004 / 133) before any further
+  unattended step. The safe-reboot PXE hold from 11:39 is what the box boots through.
+
+The next try is this folder's `run_ab.sh` unchanged, in a fresh boot, once the box is back and healthy.
+It refuses to run while this run's evidence is in the folder, so move it to `run1_invalid/` first. The
+rules stay as written above.

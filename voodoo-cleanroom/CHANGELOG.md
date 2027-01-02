@@ -12,6 +12,21 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 2027-01-02 — the 85 Hz refresh A/B on `.124`: INVALID, the box left the network during A1 (no ICD change)
+
+Remaining-work item 6. The record defines the A/B in `vcr-kmd/evidence/perf_1216/quincunx/README.md` and
+`docs/research/v5-1219/02-speed-aa.md` R2(c)/R7: at 1024x768 our ICD opens Glide at the highest rate the
+driver lists (100 Hz on the CPD-G200). Does pinning 85 Hz (15 % less scan-out) give fill rate back?
+`vcr-kmd/evidence/perf_0102/refresh85/` has the step: A = the ICD's own pick, B = `FX_GLIDE_REFRESH_RATE=85`
+in each game's process environment, A1 B1 A2 B2 in one boot, cfg 5, vsync off. The judged cell is Quake
+III 1024x768x32, PASS at B >= A x 1.02. The rules were committed before the run (`dec663ef`). The Quincunx
+half (cfg 7) needs the AAF Glide and is not in it.
+**Run 11:33-11:51: INVALID (I1).** After A1's first two UT99 cells (65.3, 65.28 fps, this morning's
+value), `.124` dropped off the network at 11:50: no agent, no SMB, no ARP reply. The temperature
+watchdog's last reading was 44.6 C and it sent no SHUTDOWN. The cause is unproven. B never ran, and
+nothing persistent was written, so the stack should read as found on return (`readback_on_return.sh`).
+The box needs a person. The A/B question stays open.
+
 ## 0.1.106-wbuf16 candidate — `RETROGL_WBUFFER=1`, the chip's W-buffer at 16 bpp (2027-01-02, built; first .124 capture INVALID - views without distance, see perf_0102/wbuf16)
 
 **The user's decision (2027-01-02):** build a W-buffer depth mode for 16-bit colour, OPT-IN (default

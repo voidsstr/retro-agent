@@ -306,7 +306,12 @@ These are decisions, or verdicts that need someone looking at the CRT:
      **Decided by the user (2027-01-02): judge it from `fbshot --clut` captures, no eyes needed.** Not run yet.
    - the Voodoo 2 output filter threshold `0x180c18`;
    - the Voodoo 2 splash on the screen (it has been captured only from the back buffer).
-6. **The 85 Hz refresh A/B.** **Decided by the user (2027-01-02): it may run unattended.** Not run yet.
+6. **The 85 Hz refresh A/B.** **Decided by the user (2027-01-02): it may run unattended.** Defined and run
+   2027-01-02 (`vcr-kmd/evidence/perf_0102/refresh85/`). At 1024x768 the ICD opens Glide at 100 Hz (the driver's
+   best). A is that; B is `FX_GLIDE_REFRESH_RATE=85`. Cells at cfg 5, vsync off, judged on Quake III x32 (PASS at
+   +2 %). This answers R2(c) of `research/v5-1219/02-speed-aa.md`; the Quincunx half (cfg 7) is a later step.
+   **Run 1 INVALID:** `.124` left the network at 11:50 during A1, after two UT99 cells. No ARP, no agent;
+   the watchdog read 44.6 C; cause unproven. **Open:** the box needs a person. Re-run unchanged once it is back.
 7. **Policy:** publish compressed-texture "as-played" rows beside the like-for-like ones? With
    FXT1, every Quake III AA cell beats the published X86 rows. Uncompressed, they trail by
    1-14 %. **Decided by the user (2027-01-02): yes, publish both, clearly labelled.** Not done yet.

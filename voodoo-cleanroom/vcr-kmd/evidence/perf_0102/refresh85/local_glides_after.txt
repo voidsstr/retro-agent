@@ -1,0 +1,50 @@
+Traceback (most recent call last):
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/deploy0106pgo/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/local_glides.py", line 21, in <module>
+    sys.exit(asyncio.run(main()))
+             ~~~~~~~~~~~^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/runners.py", line 204, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/deploy0106pgo/voodoo-cleanroom/vcr-kmd/evidence/perf_1222/glide094k/local_glides.py", line 15, in main
+    names = {(it.get("name") or "").lower() for it in json.loads(await b.text(f"DIRLIST {d}") or "[]")}
+                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/deploy0106pgo/scripts/benchmarks/v56k_bench.py", line 211, in text
+    st, out = await self.cmd(command, timeout)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/deploy0106pgo/scripts/benchmarks/v56k_bench.py", line 203, in cmd
+    await c.connect(SECRET, timeout=20.0)
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/deploy0106pgo/client/retro_protocol.py", line 49, in connect
+    self._reader, self._writer = await asyncio.wait_for(
+                                 ^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    )
+    ^
+  File "/usr/lib/python3.14/asyncio/tasks.py", line 488, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/streams.py", line 48, in open_connection
+    transport, _ = await loop.create_connection(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda: protocol, host, port, **kwds)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/base_events.py", line 1168, in create_connection
+    raise exceptions[0]
+  File "/usr/lib/python3.14/asyncio/base_events.py", line 1143, in create_connection
+    sock = await self._connect_sock(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+        exceptions, addrinfo, laddr_infos)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/base_events.py", line 1042, in _connect_sock
+    await self.sock_connect(sock, address)
+  File "/usr/lib/python3.14/asyncio/selector_events.py", line 645, in sock_connect
+    return await fut
+           ^^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/selector_events.py", line 685, in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+OSError: [Errno 113] Connect call failed ('192.168.1.124', 9898)

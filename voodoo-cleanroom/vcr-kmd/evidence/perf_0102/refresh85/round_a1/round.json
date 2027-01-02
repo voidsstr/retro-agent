@@ -1,0 +1,80 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2027-01-02T11:39:21",
+ "cells": [
+  {
+   "name": "ut_warm",
+   "title": "ut99:glide",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_REFRESH_RATE=",
+    "--env",
+    "SSTV2_REFRESH_RATE=",
+    "--env",
+    "MESA_FX_REFRESH=",
+    "--env",
+    "FX_GLIDE_REFRESH="
+   ],
+   "fps": 65.33,
+   "seconds": 167.7,
+   "bench_rc": 0
+  },
+  {
+   "name": "ut_r1",
+   "title": "ut99:glide",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_REFRESH_RATE=",
+    "--env",
+    "SSTV2_REFRESH_RATE=",
+    "--env",
+    "MESA_FX_REFRESH=",
+    "--env",
+    "FX_GLIDE_REFRESH="
+   ],
+   "fps": 65.28,
+   "seconds": 181.6,
+   "bench_rc": 3
+  }
+ ],
+ "shots": null,
+ "stopped": "the agent stopped answering after ut_r1 - the box has probably frozen",
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "autodeploy_hold": "held by refresh85 run_ab.sh pid 2607244 until 2027-01-02 13:54:20 (not this round's hold)",
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 106s after going down",
+ "gamesync_before": {
+  "state": "idle",
+  "current_title": "",
+  "elapsed_s": 0,
+  "files_written": 0,
+  "titles_done": 0,
+  "titles_total": 0
+ },
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2027-01-02T11:51:13",
+ "finished": "2027-01-02T11:51:13"
+}

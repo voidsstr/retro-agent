@@ -1,0 +1,11 @@
+SITE  C:\Games\Quake2Complete\retrogl.dll: db0685a6 [voodoo-cleanroom 0.1.107-pgo124h] 3289708 B
+SITE  C:\Games\Quake3-TeamArena\retrogl.dll: db0685a6 [voodoo-cleanroom 0.1.107-pgo124h] 3289708 B
+SITE  C:\Games\ReturnToCastleWolfenstein\retrogl.dll: db0685a6 [voodoo-cleanroom 0.1.107-pgo124h] 3289708 B
+SITE  C:\WINDOWS\system32\retroicd.dll: db0685a6 [voodoo-cleanroom 0.1.107-pgo124h] 3289708 B
+other C:\Games\HexenII\Glroot-3dfx-minigl\opengl32.dll: 914847f5 (no voodoo-cleanroom build tag)
+other C:\Games\HexenII\VOODOO\OPENGL32.DLL: 4cfb7da7 (no voodoo-cleanroom build tag)
+other C:\Games\MedalOfHonorAlliedAssault\opengl32.dll: ee0c045f (no voodoo-cleanroom build tag)
+other C:\Games\Quake1\VOODOO\OPENGL32.DLL: 4cfb7da7 (no voodoo-cleanroom build tag)
+other C:\WINDOWS\system32\opengl32.dll: f5df4c09 (no voodoo-cleanroom build tag)
+other C:\WINDOWS\system32\dllcache\opengl32.dll: f5df4c09 (no voodoo-cleanroom build tag)
+CENSUS: 4 site(s) of our ICD, 6 other file(s) by those names

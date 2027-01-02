@@ -1,0 +1,12 @@
+C:\WINDOWS\system32\glide3x.dll: 1a9c053b
+C:\WINDOWS\system32\retroicd.dll: db0685a6
+C:\WINDOWS\system32\glide2x.dll: 2902ff25
+C:\Games\Quake2Complete\retrogl.dll: db0685a6
+C:\Games\Quake3-TeamArena\retrogl.dll: db0685a6
+C:\Games\ReturnToCastleWolfenstein\retrogl.dll: db0685a6
+C:\WINDOWS\system32\drivers\vcrmp.sys: acded001
+C:\WINDOWS\system32\vcrdd.dll: f0ab04f8
+HKLM env: FX_GLIDE_REFRESH_RATE=None SSTV2_REFRESH_RATE=None MESA_FX_REFRESH=None FX_GLIDE_SWAPINTERVAL='1'
+HKCU env: FX_GLIDE_REFRESH_RATE=None SSTV2_REFRESH_RATE=None MESA_FX_REFRESH=None FX_GLIDE_SWAPINTERVAL='1'
+GAMERES desktop {'persisted': '1280x1024', 'persisted_hz': 85, 'live': '1280x1024', 'bpp': 32}; 1024x768 best 1024x768@100
+STACK: as expected
