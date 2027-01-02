@@ -1,0 +1,5 @@
+# <piece> <arm Z|W> <reboot 1|0> <cells file> - written by checks/mkcells.py --write
+fps_z1 Z 1 cells_fps_z1.json
+fps_w1 W 0 cells_fps_w1.json
+fps_z2 Z 0 cells_fps_z2.json
+fps_w2 W 0 cells_fps_w2.json

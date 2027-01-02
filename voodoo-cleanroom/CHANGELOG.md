@@ -12,6 +12,64 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.106-wbuf16 candidate — `RETROGL_WBUFFER=1`, the chip's W-buffer at 16 bpp (2027-01-02, built, not yet on hardware)
+
+**The user's decision (2027-01-02):** build a W-buffer depth mode for 16-bit colour, OPT-IN (default
+off). It will be judged by hardware captures on `.124` and a later comparison against llvmpipe.
+**Version name:** a suffixed candidate on 0.1.106. 0.1.107 to 0.1.111 are already taken.
+
+**Fork:** branch `retro3dfx-0107-wbuf16`, on 0.1.106 `88d45a2`:
+- `a151e70`: the source change.
+- `20d4630`: the tag `[voodoo-cleanroom 0.1.106-wbuf16]`.
+
+**The change.**
+- New header `fxwbuf.h`. It holds the switch, the applicability rule and the polygon-offset level, all pure
+  logic, pinned by the tests. The switch follows the RETROGL_* pattern: unset or `0` gives the Z-buffer,
+  `1` gives the W-buffer. An unknown value is logged and 0 applies.
+- The switch applies only to a context with 16-bit depth, 15/16-bit colour and no AA, with Glide at
+  16 bpp. Every other context keeps the Z-buffer. Each context creation logs
+  `wbuffer: RETROGL_WBUFFER=<n> (fxwbuf.h) - <the mode, or why not>`.
+- `fxapi.c` decides it, and `fxdd.c` sets `grDepthBufferMode(GR_DEPTHBUFFER_WBUFFER)` at context init.
+  The chip's W iterator takes the vertex `oow` (1/w, always set by `fxvbtmp.h`).
+- `fxsetup.c` re-issues the depth mode whenever the fog-coordinate source changes. Glide chooses between
+  the W iterator and the float-Z-from-Q path only inside `grDepthBufferMode`, and `grVertexLayout` does
+  not update it.
+- `fxtris.c`: under W, polygon offset is given to the chip as `grDepthBiasLevel`, round(factor + units),
+  clamped to 16 bits, fill mode only. Mesa's software offset moves `ooz`, which W never reads.
+- `fxcaps.h` carries `RETROGL_CAP:RETROGL_WBUFFER=0/1` and `RETROGL_DEFAULT:RETROGL_WBUFFER=0`.
+- No GPL code was copied. The Glide source was read to understand it, and nothing more.
+
+**How it differs from GL (documented in `fxwbuf.h`):**
+- glDepthRange is ignored, so id Tech 3's weapon hack is inert and the gun may cut into walls.
+- Polygon offset is approximate: its units are W-float steps.
+- `glClearDepth` strictly between 0 and 1 is stored as a W-float.
+- Depth readback and swrast fallbacks see the raw W-float.
+- Orthographic drawing (w = 1) puts everything at one depth, and w < 1 saturates.
+- DOOM 3's split bias would be in W steps, but DOOM 3 runs at 32 bpp, where the switch never applies.
+
+**Build:** `voodoo-cleanroom/vcr-kmd/evidence/perf_0102/wbuf16/build_wbuf16.sh plain`, the shipping recipe
+(mingw gcc-13, `-O2 -ffast-math -march=pentium3 -mtune=pentium4 -mfpmath=sse`, no PGO).
+- Output: `opengl32_retail_v0.1.106-wbuf16_584e701b.dll`, md5 `584e701bb8005cf5d671eda99e1ad0a5`,
+  2,943,177 bytes, in `~/.retro-fleet/v5-builds/icd_wbuf16/` (not in git).
+- The build is reproducible, and its 543 warnings are the same as 0.1.106's.
+- Every icdcheck passes: tag, 966 exports, 195 imports, 0 SSE2, Athlon XP ISA, PE fields.
+- The same script's `ref106` mode rebuilds 0.1.106 `8b5f1da7` byte for byte.
+
+**Host evidence:** `tests/native/test_icd_wbuf16.c` (6 tests).
+- The far-plane model: near 4, far 8192, two planes 2 units apart, 500 to 8000 units. Z16 fights at more
+  than 3/4 of the distances. W never does.
+- Near the eye, Z is the finer of the two.
+- No llvmpipe harness runs our ICD on the host, so the host evidence is this model.
+- `tests/python/test_icd_wbuf16_source.py` pins the fork's source. `test_icd_caps_source.py` registers
+  the new switch.
+
+**Hardware: not yet.** The step is prepared in `vcr-kmd/evidence/perf_0102/wbuf16/`:
+- Z against W, the same DLL.
+- Frozen `fbshot --clut` frames at 16 bpp in Quake III, RtCW and Quake II, plus fps.
+- The decision rules were written first, and include a LOOK rule.
+- The step puts `5599d4d2` back at the end.
+- Only its `DRY=1` mode has run.
+
 ## 0.1.107 — `RETROGL_TRILINEAR=dither` is the default (2027-01-02, built; the gate ran VALID, NOT-PASS)
 
 **The user's decision (2027-01-02):** the chip's LOD dither becomes the default for every GL

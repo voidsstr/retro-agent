@@ -1,0 +1,5 @@
+*.dll
+*.exe
+*.gcda
+*.dmp
+ring_cfg5.txt

@@ -1,0 +1,17 @@
+# <label> <arm A|Z|W> <wbshot title> <--at frames> - written by checks/mkcells.py --write
+q3a_Z Z quake3 300
+q3a_W W quake3 300
+q3a_Zr Z quake3 300
+q3a_A A quake3 300
+q3b_Z Z quake3 900
+q3b_W W quake3 900
+q3b_Zr Z quake3 900
+rta_Z Z rtcw 300
+rta_W W rtcw 300
+rta_Zr Z rtcw 300
+rtb_Z Z rtcw 600
+rtb_W W rtcw 600
+rtb_Zr Z rtcw 600
+q2a_Z Z quake2 200
+q2a_W W quake2 200
+q2a_Zr Z quake2 200

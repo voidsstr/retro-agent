@@ -89,6 +89,9 @@ PARSERS = {
     "RETROGL_D3PALSSE": (("fxd3psse.h", "fxdoom3.h"), ("fxd3s_mode", "fxdm_on_word", "fxdm_off_word"),
                          WORD),
     "RETROGL_COMPACT2": ("fxdoom3.h", ("fxdm_on_word", "fxdm_off_word"), WORD),
+    # ICD 0.1.106-wbuf16 candidate (fork branch retro3dfx-0107-wbuf16): opt-in, fxwb_mode hands
+    # the string to fxdm_offon
+    "RETROGL_WBUFFER": ("fxdoom3.h", ("fxdm_on_word", "fxdm_off_word"), WORD),
     # numbers: fxaalb_bias ("auto", "0", [-2, 0], "*") and FX_LOD_BIAS (atof)
     "RETROGL_AA_LOD_BIAS": None,
     "FX_LOD_BIAS": None,
